@@ -60,10 +60,12 @@ export function imgKey(url: string): string | null {
  */
 /**
  * The hosts whose copies the pages ask for: those whose copy is complete. On 23 November 2026 iNaturalist's (3,829,568)
- * and GBIF's (111,110) were; Wikimedia Commons' was about a third done, its thumbnails made on request at two at a time,
- * so a Commons photograph is still loaded from Commons until its copy is, and a round then adds `commons` here.
+ * and GBIF's (111,110) were; Wikimedia Commons' was about a third done, its thumbnails made on request at two at a time.
+ * On 28 November 2026 the copy of every photograph the pages and the index ask (4,201,067) was done but for 252 gone at
+ * their source (bulk/img/gone.txt) and 28 of iNaturalist's not answered, so round 134 adds `commons`: no page asks
+ * upload.wikimedia.org now, and the site's image policy no longer names it.
  */
-export const SERVED: ReadonlySet<string> = new Set(['inat', 'gbif']);
+export const SERVED: ReadonlySet<string> = new Set(['inat', 'gbif', 'commons']);
 /** Whether the pages ask this copy (its path's first part is a served host's). */
 export const servedKey = (k: string | null): k is string => !!k && SERVED.has(k.split('/')[0]);
 export const imgUrl = (url: string): string => {

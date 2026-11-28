@@ -42,10 +42,10 @@ describe('r111a the copy\'s address', () => {
     expect(imgHosts([INAT, null])).toEqual([IMG_ORIGIN]);
     expect(imgHosts([`${IMG_ORIGIN}/inat/900/medium.jpg`])).toEqual([IMG_ORIGIN]);
     expect(imgHosts(['/app/og.png', undefined])).toEqual([]);
-    // Commons is not served from its copies yet (`SERVED`): its address stays the source's, and no preconnect to the copies.
+    // Round 134: Commons is served from its copies too (`SERVED`), so its address is the copy's.
     const C = 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/F.jpg/500px-F.jpg';
-    expect(imgUrl(C)).toBe(C);
-    expect(imgHosts([C])).toEqual([]);
+    expect(imgUrl(C)).toMatch(/^https:\/\/img\.cultifolio\.com\/commons\//);
+    expect(imgHosts([C])).toEqual([IMG_ORIGIN]);
     expect(imgUrl('https://api.gbif.org/v1/image/cache/fit-in/400x/occurrence/1234/media/0123456789abcdef0123456789abcdef')).toMatch(/^https:\/\/img\.cultifolio\.com\/gbif\//);
   });
 });
@@ -81,7 +81,7 @@ describe('r111a every page asks the copy', () => {
   it('the image policy names the copies\' host and no photograph host besides', () => {
     const cfg = readFileSync('svelte.config.js', 'utf8');
     const line = /'img-src':\s*\[([^\]]*)\]/.exec(cfg)![1];
-    expect([...line.matchAll(/https:\/\/([^'"]+)/g)].map((m) => m[1])).toEqual(['img.cultifolio.com', 'upload.wikimedia.org']); // Commons' until its copy is complete
+    expect([...line.matchAll(/https:\/\/([^'"]+)/g)].map((m) => m[1])).toEqual(['img.cultifolio.com']); // round 134: Commons' copy complete, its host no longer named
   });
 });
 

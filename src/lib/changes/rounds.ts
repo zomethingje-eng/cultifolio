@@ -109,6 +109,15 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 134,
+    date: '2026-11-28',
+    reader: 'Every photograph now comes from the site itself.',
+    lines: [
+      'Commons photographs come from its copies.',
+      'No other photograph host is asked.'
+    ]
+  },
+  {
     n: 133,
     date: '2026-11-27',
     reader: 'Literature can come back: no page lists papers yet.',

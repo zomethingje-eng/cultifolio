@@ -42,4 +42,7 @@ waits on the owner's decision of its cost. Built in the clone on 27 November 202
 
 ## Gate and deploy
 
-(Written at the gate.)
+- svelte-check 0 errors in 1,928 files. The app gate, Chromium at two workers, WebKit and Firefox at one: 6,618 unit tests,
+  3,100 browser tests, every test first time in every engine, on its first run.
+- Committed as 9181292 and pushed on 27 November 2026; `node scripts/deploy.mjs` deployed version 3b39929c on its first
+  try, live check 24 of 24. No page changed: the fill has not run.

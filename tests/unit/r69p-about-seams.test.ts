@@ -78,7 +78,7 @@ const read = parseDossier({ ...base, photos });
 
 describe('the photographs a page loads are on the image policy (R46-31)', () => {
   it('every address, of every shape, is on a host the CSP lets images come from', () => {
-    expect(policy.size).toBe(2); // round 111: img.cultifolio.com, and Commons' host until its copy is complete
+    expect(policy.size).toBe(1); // round 134: img.cultifolio.com alone, Commons' copy complete (round 111: and Commons' host)
     expect(read.photos.length).toBeGreaterThan(0);
     const off = read.photos.flatMap(addresses).filter((u) => !policy.has(new URL(u).host));
     expect(off).toEqual([]);

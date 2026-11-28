@@ -100,8 +100,8 @@ describe('the first page after a Leave (V6; S-A5)', () => {
     expect(await demo.finishLeaving(50)).toBe('blocked'); // base: deleted from under it, with no lock asked for
     expect(await exists()).toBe(true);
     release(); // that tab is told, and lets go (or closes)
-    await new Promise((r) => setTimeout(r, 20));
-    expect(await exists()).toBe(false); // and the delete that waited goes ahead
+    // and the delete that waited goes ahead: polled, as 20 ms was not always enough under the full suite's load (round 134's gate)
+    await expect.poll(() => exists(), { timeout: 2000 }).toBe(false);
   });
   it('with no other tab, it deletes at once', async () => {
     const demo = await leftBehind([ch(10, 'location', 'l9', 'name', 'Shelf')]);

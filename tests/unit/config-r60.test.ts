@@ -26,7 +26,7 @@ describe('svelte.config.js (round sixty)', () => {
   // Round 111: the four photograph hosts gave way to the site's own copies.
   it('images only from this site, data: and blob: URLs, and the photographs\' copies', () => {
     // Commons' host until its copy is complete (`SERVED`, src/lib/core/img.ts).
-    expect(kit.csp.directives['img-src']).toEqual(['self', 'data:', 'blob:', 'https://img.cultifolio.com', 'https://upload.wikimedia.org']);
+    expect(kit.csp.directives['img-src']).toEqual(['self', 'data:', 'blob:', 'https://img.cultifolio.com']); // round 134: Commons copied, its host no longer allowed
   });
 });
 
