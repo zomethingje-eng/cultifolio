@@ -336,7 +336,7 @@ h2.sec:first-child { margin-top: 14px; }
 /* section tabs under the ID card */
 /* Opaque like the top bar: headings must not ghost through a sticky row. */
 nav.tabs { display: flex; gap: 4px; flex-wrap: wrap; padding: 6px 0 5px; position: sticky; top: var(--bar-h, 53px); z-index: 50; background: var(--bg); border-bottom: 1px solid var(--rule); }
-nav.tabs a { white-space: nowrap; color: var(--ink2); font-weight: 600; font-size: var(--fs-md); padding: 0 13px; min-height: 40px; display: inline-flex; align-items: center; border-radius: 999px; }
+nav.tabs a { flex: none; white-space: nowrap; /* round 136: a label keeps its width, so a row too long for a phone scrolls instead of the labels running into each other */  color: var(--ink2); font-weight: 600; font-size: var(--fs-md); padding: 0 13px; min-height: 40px; display: inline-flex; align-items: center; border-radius: 999px; }
 nav.tabs a:hover { background: var(--sunk); color: var(--ink); text-decoration: none; }
 nav.tabs a.on { background: var(--ink); color: var(--bg); }
 
@@ -861,3 +861,8 @@ h1.q { font-size: 2rem; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --lead-mark: none; --lead-line: #ffd02e; } }
 :root[data-theme='dark'] { --lead-mark: none; --lead-line: #ffd02e; }
 @media print { :root:root:root { --lead-mark: linear-gradient(transparent 58%, #ffd02e 58%, #ffd02e 92%, transparent 92%); --lead-line: transparent; } }
+
+/* Round 136 (MYPLANTS 31 item 7): a plant page's folds of one line, their heading the summary and their state at its end. */
+details.fold1 > summary.secrule { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; cursor: pointer; list-style: none; }
+details.fold1 > summary.secrule::-webkit-details-marker { display: none; }
+details.fold1 > summary.secrule .n { color: var(--mut); font-size: var(--fs-sm); text-align: right; }

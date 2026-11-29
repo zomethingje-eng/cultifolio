@@ -24,11 +24,9 @@ type Spot = 'b1' | 'b2' | 'win';
 /** [name, reference key or null, cultivar, place, acquired days ago, price, last watered days ago (null: none recorded), own rhythm in days] */
 type P = [string, number | null, string | null, Spot, number, string | null, number | null, number?];
 /**
- * A plant's number takes the year of its acquired day, N days before today, so a plant moves into the next year's
- * numbers on the day N days after 1 January, and every number after it in that year moves by one. The tests name the
- * sample's plants by number, so the days are set where no plant crosses a year between 27 November and 26 December
- * (round 131: Lithops at 330 days crossed on 27 November, Ariocarpus at 700 would have on 2 December). The lasting fix is
- * tests that look a plant up by name; until then, a crossing moves the numbers the tests read.
+ * Each plant: its name, GBIF key, cultivar, space, days before `HISTORY_FROM` it was acquired, price and watering rhythm.
+ * (Round 131 set Lithops at 360 days and Ariocarpus at 725 so that no plant crossed a year before 27 December; round
+ * 136 fixed the history to calendar days, so none ever does.)
  */
 export const SAMPLE: P[] = [
   ['Copiapoa cinerea', 5384013, null, 'b1', 620, '24', 4],
@@ -46,6 +44,15 @@ export const SAMPLE: P[] = [
 export const POTTED = 2;
 
 const ago = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return localDate(d); };
+/**
+ * The day the example's history is counted back from (round 136, the owner's decision 3 of 28 November 2026): its plants'
+ * acquired days, the batch's sowing, germination and potting, and so every number those days give, are fixed calendar
+ * days, so no day of the year moves a number (a plant numbered by its acquired year crossed into the next year's numbers
+ * as today moved on: Lithops lesliei on 27 November 2026). The care since (waterings, feeds, what is due) stays counted
+ * from today, so the example still reads as a collection in use.
+ */
+export const HISTORY_FROM = '2026-11-28';
+const fixed = (n: number) => { const [y, m, d] = HISTORY_FROM.split('-').map(Number); const t = new Date(y, m - 1, d); t.setDate(t.getDate() - n); return localDate(t); };
 
 type Rec = { kind: 'location' | 'accession' | 'taxon' | 'sowing'; id: string; fields: Record<string, unknown> };
 
@@ -72,7 +79,7 @@ export function sampleRecords(scheme: NumberingScheme, wall: number = Date.now()
   for (const [name, key, cultivar, spot, days, price, , own] of SAMPLE) {
     const slug = speciesSlug(name);
     if (!taxa.has(slug)) taxa.set(slug, { name: speciesName(name), gbifKey: key });
-    const acquired = ago(days);
+    const acquired = fixed(days);
     const sourceFrom = days > 600 ? 'a club plant sale' : days < 200 ? 'a nursery' : null;
     const a: Accession = { id: id('r'), acc: number(acquired), taxonName: name, taxonKey: key, cultivar, nameKind: cultivar ? 'cultivar' : 'species', provenance: 'unknown', status: 'growing', acquired, sourceFrom, sourceForm: 'plant', price, locationId: where[spot], waterDays: own ?? null };
     made.push(a);
@@ -93,10 +100,10 @@ export function sampleRecords(scheme: NumberingScheme, wall: number = Date.now()
   line(5, 'note', 5, { note: 'Splitting into new leaves: no water until the old pair is papery.' });
   line(9, 'treat', 25, { used: 'systemic drench', note: 'mealybug at the stem' });
   // A seed batch with its counts, two of its seedlings potted up (as `potUp` writes them: seed of unstated provenance).
-  const sown = ago(60);
+  const sown = fixed(60);
   const batch: Sowing = { id: id('s'), no: nextAccession([], { mode: 'prefix', prefix: `S${sown.slice(0, 4)}`, width: 3 }), status: 'active', taxonName: 'Astrophytum asterias', method: 'seed', sown, count: 40, locationId: win, medium: 'fine grit over sieved loam', covered: true, sourceFrom: 'own pollination' } as Sowing;
-  events.push({ acc: batch.id, d: ago(46), t: 'germinate', n: 17 }, { acc: batch.id, d: ago(35), t: 'germinate', n: 23 });
-  const potted = ago(7);
+  events.push({ acc: batch.id, d: fixed(46), t: 'germinate', n: 17 }, { acc: batch.id, d: fixed(35), t: 'germinate', n: 23 });
+  const potted = fixed(7);
   const seedlings: Accession[] = Array.from({ length: POTTED }, () => ({ id: id('r'), acc: number(potted), taxonName: batch.taxonName, taxonKey: null, cultivar: null, nameKind: null, parentage: null, fieldNumber: null, provenance: 'unknown', status: 'growing', acquired: potted, sourceFrom: batch.sourceFrom ?? null, sourceRef: null, sourceForm: 'seedling', locationId: b1, sowingId: batch.id, notes: null }) as Accession);
   for (const a of seedlings) events.push({ acc: a.id, d: potted, t: 'acquire', note: `potted up from ${batch.no}` });
   events.push({ acc: batch.id, d: potted, t: 'potup', n: POTTED, plants: seedlings.map((a) => a.id), note: 'the two largest' });

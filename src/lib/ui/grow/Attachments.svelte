@@ -63,8 +63,9 @@
   }
 </script>
 
-<div class="att" id="attachments">
-  <div class="secrule"><h2>Papers</h2><div class="line"></div><span class="n">{list.length || ''}</span></div>
+<!-- One line with its state (round 136): how many papers, or "none yet"; opened by the reader. -->
+<details class="att fold1" id="attachments">
+  <summary class="secrule"><h2>Papers</h2><div class="line"></div><span class="n" id="papers-state">{list.length ? `${list.length} kept` : 'none yet'}</span></summary>
   {#if list.length}
     <ul class="files">
       {#each list as x (x.id)}
@@ -87,7 +88,7 @@
   {:else}
     <p class="small"><button class="linkish" type="button" id="att-add" onclick={() => (adding = true)}>Add a paper</button> <span class="muted">a CITES or phytosanitary certificate, an invoice: kept on this device with the plant, in its backups, and in the encrypted vault with sync on.</span></p>
   {/if}
-</div>
+</details>
 
 <style>
   .files { list-style: none; margin: 6px 0 0; padding: 0; }

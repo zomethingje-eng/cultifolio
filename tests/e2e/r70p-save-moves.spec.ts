@@ -19,6 +19,7 @@
  * src/routes/plants/[acc]/+page.svelte, which is no agent's file this round (docs/review-70/P.md).
  */
 import { test, expect, type Page, type Route } from '@playwright/test';
+import { openFold } from './helpers/smoke';
 import { inject } from './helpers/inject';
 
 // The service worker answers /api/search itself once it controls the page, past the page's route: the test holds the
@@ -62,6 +63,7 @@ test('r70p P1: a price edited on a plant with no key is saved by a Save pressed 
   // heads, whichever the check reaches first; either is the answer the Save is pressed across.
   await pressAcrossTheAnswer(page, hold, () => expect(status).toContainText(/kept as typed|GBIF 5411106/));
   await expect(page.locator('.editform')).toHaveCount(0);
+  await openFold(page, 'provenance'); // round 136: the section is folded to one line
   await expect(page.getByText('2025-03-01 · 12')).toBeVisible(); // the card's source line carries the price
 });
 

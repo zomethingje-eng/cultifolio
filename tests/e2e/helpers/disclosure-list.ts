@@ -43,7 +43,12 @@ export const DISCLOSURES: Disclosure[] = [
   { file: 'src/routes/plants/[acc]/+page.svelte', cls: 'hab', at: 'plant', sel: '#habitat' },
   { file: 'src/routes/plants/[acc]/+page.svelte', cls: 'why', at: 'plant-habitat', sel: '#habitat details.why' },
   { file: 'src/lib/ui/RefPhotoOffer.svelte', cls: 'rpo link', at: 'plant', sel: 'details.rpo.link >> nth=0' },
-  { file: 'src/lib/ui/ReplacedNotes.svelte', cls: 'replaced', at: 'plant', sel: 'details.replaced' },
+  // Round 136: the plant page's one-line folds; the replaced note now sits inside the notes' fold, opened first.
+  { file: 'src/routes/plants/[acc]/+page.svelte', cls: 'hab fold1', at: 'plant', sel: 'details#provenance' },
+  { file: 'src/routes/plants/[acc]/+page.svelte', cls: 'hab fold1', at: 'plant', sel: 'details#plant-notes' },
+  { file: 'src/lib/ui/grow/GrowingSeason.svelte', cls: 'season fold1', at: 'plant', sel: 'details#growing-season' },
+  { file: 'src/lib/ui/grow/Attachments.svelte', cls: 'att fold1', at: 'plant', sel: 'details#attachments' },
+  { file: 'src/lib/ui/ReplacedNotes.svelte', cls: 'replaced', at: 'plant-notes', sel: 'details.replaced' },
   { file: 'src/lib/ui/grow/PlantsFoot.svelte', cls: 'spend small', at: 'plants', sel: '#spend' },
   { file: 'src/lib/ui/StateNote.svelte', cls: 'why', at: 'parked', sel: '#waiting-notice details.why' },
   { file: 'src/routes/today/+page.svelte', cls: 'why howdecides', at: 'today', sel: '#how-today' },

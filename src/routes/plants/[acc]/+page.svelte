@@ -369,6 +369,14 @@
     };
   });
   const cond = $derived(a?.locationId ? collection.conditions(a.locationId) : null);
+  /** Provenance holds nothing stated (round 136: its line says "none yet"). */
+  const provEmpty = $derived(!!a && !a.sourceFrom && !a.sourceForm && !a.fieldNumber && (a.provenance ?? 'unknown') === 'unknown' && !a.sowingId && !a.nameAsReceived && kind !== 'hybrid' && !a.price && !a.sourceRef && !ident?.provType && !ident?.propHistory && !ident?.collector && !ident?.collected && !ident?.exChain.length && !ident?.clone && !ident?.idLevel && !ident?.idBy && !earlier.length && !qualifier && accPlants.length < 2);
+  /** Provenance in one line: where from, the day, the field number; what else it holds is under the fold. */
+  const provLine = $derived.by(() => {
+    if (!a || provEmpty) return 'none yet';
+    const parts = [a.sourceFrom ? `from ${a.sourceFrom}` : a.sourceForm ? `as ${a.sourceForm}` : '', a.acquired ?? '', a.fieldNumber ? `field no. ${a.fieldNumber}` : ''].filter(Boolean);
+    return parts.length ? parts.join(' · ') : 'stated, under the fold';
+  });
   /** The kinds of the plant's space and each above it, the space first (round 130): the lens's view is read from them. */
   const spaceKinds = $derived(a?.locationId ? collection.locationPath(a.locationId).reverse().map((l) => l.type ?? null) : []);
   /** The payoff card after the add form's save of this one plant (round 107): put away by Close or by leaving. */
@@ -1284,7 +1292,9 @@
 
   <!-- The grower's own notes come before the photographs when there are any: they are read more than anything below (round sixty; the grower review, §4). -->
   {#snippet plantNotes()}
-  <div class="secrule"><h2>Notes on this plant</h2><div class="line"></div></div>
+  <!-- One line with its state (round 136): the note's first words, or "none yet"; opened by the reader. -->
+  <details class="hab fold1" id="plant-notes">
+  <summary class="secrule"><h2>Notes on this plant</h2><div class="line"></div><span class="n" id="notes-state">{a.notes ? (a.notes.length > 48 ? `${a.notes.slice(0, 46).trimEnd()}…` : a.notes) : 'none yet'}</span></summary>
   <div class="cult">
     {#if editingNotes}
       <div class="fields"><textarea id="acc-notes" rows="4" bind:value={notesDraft}></textarea><div class="actions"><button class="btn" onclick={() => (editingNotes = false)}>Cancel</button><button class="btn pri" onclick={saveNotes}>Save</button></div></div>
@@ -1295,6 +1305,7 @@
     {/if}
     <ReplacedNotes kind="accession" id={a.id} />
   </div>
+  </details>
   {/snippet}
   {#if a.notes}{@render plantNotes()}{/if}
   <div class="secrule" id="photos"><h2>Photographs</h2><div class="line"></div><span class="n">{photos.length ? `${photos.length}` : ''}</span></div>
@@ -1369,8 +1380,11 @@
     </form>
   {/if}
   {/if}
-  <div class="secrule"><h2>Provenance</h2><div class="line"></div></div>
-  {#if !a.sourceFrom && !a.sourceForm && !a.fieldNumber && (a.provenance ?? 'unknown') === 'unknown' && !a.sowingId && !a.nameAsReceived && kind !== 'hybrid' && !a.price && !a.sourceRef && !ident?.provType && !ident?.propHistory && !ident?.collector && !ident?.collected && !ident?.exChain.length && !ident?.clone && !ident?.idLevel && !ident?.idBy && !earlier.length && !qualifier && accPlants.length < 2}
+  <!-- Provenance as one line with its state (round 136; MYPLANTS 31 item 7, the owner's decision of 28 November 2026): the
+       source, the day and the field number, or "none yet"; the rest one tap away. -->
+  <details class="hab fold1" id="provenance">
+  <summary class="secrule"><h2>Provenance</h2><div class="line"></div><span class="n" id="prov-state">{provLine}</span></summary>
+  {#if provEmpty}
     <p class="empty">Nothing stated yet. <button class="linkish" type="button" onclick={startEdit}>Add where it came from</button></p>
   {:else}
   <div class="factgrid">
@@ -1393,6 +1407,7 @@
     {#if kind === 'hybrid'}<div><b>Parentage</b>{a.parentage ?? 'not stated'}</div>{/if}
   </div>
   {/if}
+  </details>
 
   {#if deaccOpen}
     <!-- No longer held, with a reason, a day and a note: the honest form of a removal, which keeps the plant's page (round eighty-seven, t1; F1). -->

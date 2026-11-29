@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { openFold } from './helpers/smoke';
 import { inject } from './helpers/inject';
 
 /**
@@ -40,6 +41,7 @@ test('a notes draft is not carried by browser Back to the other plant (records r
   await page.goto('/plants/r-a'); await ready(page);
   await page.locator('#shared-number a').first().click();
   await expect(page.locator('h1')).toContainText('Welwitschia');
+  await openFold(page, 'plant-notes'); // round 136: the section is folded to one line
   await page.locator('.cult .foot .linkish', { hasText: 'Edit' }).first().click();
   await page.fill('#acc-notes', 'B: female, from seed; flowered 2026');
   await page.goBack();

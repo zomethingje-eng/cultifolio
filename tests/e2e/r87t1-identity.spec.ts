@@ -15,7 +15,7 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 import { injectChanges } from './helpers/inject';
-import { ready, localDay } from './helpers/smoke';
+import { ready, localDay, openFold } from './helpers/smoke';
 
 test.use({ serviceWorkers: 'block' });
 test.afterEach(async ({ page }) => { await page.unrouteAll({ behavior: 'ignoreErrors' }); });
@@ -80,6 +80,7 @@ test('r87t1 3: an offset split off is item A of its accession, with its provenan
   await expect(page.locator('.toast')).toContainText('2026-0012/A split off');
   await expect(page.locator('.tl')).toContainText('Item 2026-0012/A split off (offset)');
   await expect(page.locator('#accession-plants')).toContainText('2026-0012 (this one), 2026-0012/A');
+  await openFold(page, 'provenance'); // round 136: the section is folded to one line
   await page.locator('#accession-plants a', { hasText: '2026-0012/A' }).click();
   await expect(page).toHaveURL(/\/plants\/2026-0012%2FA$/);
   await expect(page.locator('#item-of')).toHaveText('item A of 2026-0012');

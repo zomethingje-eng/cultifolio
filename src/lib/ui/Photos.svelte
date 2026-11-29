@@ -15,7 +15,9 @@
   // The first row from as many observers as there are (round eighty-four; W2).
   const rest = $derived(spreadByObserver(photos.filter((p) => p !== hero), 6));
   let showAll = $state(false);
-  const LIMIT = 6;
+  /** Round 136 (the owner, 29 November 2026: the gallery made a phone's page very long): at most four of a kind and eight in all
+   *  before "Show all" (round 117: six of each kind, so eighteen). */
+  const LIMIT = 4, TOTAL = 8;
   /**
    * Round 117 (SPECIES 22): the rows by what each photograph's source marks, the wild, the cultivated, and those whose
    * source marks neither (Commons and GBIF carry no mark: never called wild, round thirty, R2-12), each with its count and
@@ -26,7 +28,11 @@
     { k: 'cult', label: 'In cultivation', is: (p) => p.captive === true },
     { k: 'none', label: 'Not marked by their source', is: (p) => p.captive == null }
   ];
-  const rows = $derived(KINDS.map((x) => ({ ...x, n: photos.filter(x.is).length, shown: spreadByObserver(rest.filter(x.is), LIMIT) })).filter((r) => r.shown.length));
+  const rows = $derived.by(() => {
+    // spreadByObserver orders, it does not cut: round 117's "six of each" drew every one, so each kind is sliced to its share.
+    let left = TOTAL;
+    return KINDS.map((x) => { const n = Math.min(LIMIT, left); const shown = spreadByObserver(rest.filter(x.is), n).slice(0, n); left -= shown.length; return { ...x, n: photos.filter(x.is).length, shown }; }).filter((r) => r.shown.length);
+  });
   const shown = $derived(showAll ? rest : rows.flatMap((r) => r.shown));
   // A credit names its licence only when the attribution does not already, and says so when the two disagree: one helper
   // for the gallery, compare and the tests (round sixty-two; outside review A35).
@@ -69,9 +75,13 @@
     </div>
     {/each}
     {/if}
+    {#if rest.length > shown.length || showAll}
+      <!-- The rest one press away (round 136): a button of its own under the grid, no longer a link in the credits' line. -->
+      <p class="showall"><button class="btn small" type="button" id="photos-all" aria-expanded={showAll} onclick={() => (showAll = !showAll)}>{showAll ? 'Show fewer' : `Show all ${photos.length} photographs`}</button></p>
+    {/if}
   {/if}
   {#if rest.length || leadCredit}
-    <p class="credits faint">{#if leadCredit}{rest.length ? 'The photograph at the top' : 'The photograph'}: {leadCredit}.{' '}{/if}{#if credits}Photographs: {credits}.{/if}{#if days}{' '}<span id="credit-days">{days}.</span>{/if} <a class="help" href="https://creativecommons.org/about/cclicenses/" rel="noopener">What each licence allows</a>.{#if rest.length > shown.length || showAll}{' '}<button class="linkish" type="button" onclick={() => (showAll = !showAll)}>{showAll ? 'Show fewer' : `Show all ${photos.length}`}</button>{/if}</p>
+    <p class="credits faint">{#if leadCredit}{rest.length ? 'The photograph at the top' : 'The photograph'}: {leadCredit}.{' '}{/if}{#if credits}Photographs: {credits}.{/if}{#if days}{' '}<span id="credit-days">{days}.</span>{/if} <a class="help" href="https://creativecommons.org/about/cclicenses/" rel="noopener">What each licence allows</a>.</p>
   {/if}
 {:else}
   <div class="empty card">
@@ -94,7 +104,8 @@
   .ph .tag { position: absolute; left: 0.35rem; bottom: 0.35rem; font-family: var(--ui); font-size: var(--fs-xs); padding: 0.1em 0.45em; border-radius: var(--r); background: rgba(0, 0, 0, 0.55); color: #fff; }
   .rowhead { margin: 14px 0 0; font-size: var(--fs-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--mut); font-weight: 600; }
   .credits { font-size: var(--fs-sm); margin: 0.45rem 0 0; line-height: 1.4; }
-  .linkish { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font-size: inherit; }
+  .showall { margin: 10px 0 0; }
+  .showall .btn { min-height: var(--tap); }
   .empty { padding: 1rem 1.2rem; }
   .small { font-size: var(--fs-md); }
 </style>

@@ -4,7 +4,7 @@ import { wipe } from './helpers/inject';
 import { fromAddress, docAddress, limitAddress } from './helpers/address';
 import { openDisclosure } from './helpers/disclosure';
 import { writeWait } from './helpers/pace';
-import { smokeSetup, ready, addPlant, year, more, syncRun } from './helpers/smoke';
+import { smokeSetup, ready, addPlant, year, more, syncRun, openFold } from './helpers/smoke';
 
 smokeSetup();
 
@@ -717,11 +717,13 @@ test('sync: two devices share one encrypted vault; changes and photos cross both
   await expect(a.locator('.tl .tlrow')).toHaveCount(4); // acquired, watered, photographed, fed
 
   // Concurrent edit of the same field: both change the notes offline; the later one wins on both.
+  await openFold(a, 'plant-notes'); // round 136: the section is folded to one line
   await a.getByRole('button', { name: 'Add a note' }).click();
   await a.fill('#acc-notes', 'A says sulky');
   await a.locator('#acc-notes').locator('..').getByRole('button', { name: 'Save' }).click();
   await expect(a.locator('#acc-notes')).toHaveCount(0); // the note is stored before the next device moves (round sixty; the harness review, 13)
   await b.goto(`/plants/${acc}`);
+  await openFold(b, 'plant-notes'); // round 136: the section is folded to one line
   await b.getByRole('button', { name: 'Add a note' }).click();
   await b.fill('#acc-notes', 'B says thriving');
   await b.locator('#acc-notes').locator('..').getByRole('button', { name: 'Save' }).click();

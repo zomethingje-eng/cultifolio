@@ -47,6 +47,12 @@ const setups: Record<string, (page: Page) => Promise<Page>> = {
     await page.goto('/plants/dp1'); await ready(page);
     return page;
   },
+  // Round 136: the notes folded to one line, opened to reach the replaced note inside them.
+  'plant-notes': async (page) => {
+    await setups.plant(page);
+    await page.locator('details#plant-notes').evaluate((d) => { (d as HTMLDetailsElement).open = true; });
+    return page;
+  },
   'plant-habitat': async (page) => {
     await setups.plant(page);
     await page.locator('#habitat').evaluate((d) => { (d as HTMLDetailsElement).open = true; });

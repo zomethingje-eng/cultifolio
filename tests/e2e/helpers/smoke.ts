@@ -73,3 +73,10 @@ export function smokeSetup(): void {
     await request.get('/', { timeout: 110_000 });
   });
 }
+
+/** Open one of a plant page's one-line folds (round 136: Provenance, Growing season, Papers, Notes), as a press on its line does. */
+export async function openFold(p: import('@playwright/test').Page, id: 'provenance' | 'growing-season' | 'attachments' | 'plant-notes'): Promise<void> {
+  const d = p.locator(`details#${id}`);
+  await d.waitFor({ state: 'attached' });
+  await d.evaluate((e) => { (e as HTMLDetailsElement).open = true; });
+}

@@ -8,7 +8,7 @@ import { fromAddress } from './helpers/address';
 import { allowWrites, writeWait, WEBKIT_MS_PER_REQUEST } from './helpers/pace';
 import { traceSave, markSave } from './helpers/save-trace';
 import { watchStorage, whileStoring } from './helpers/progress';
-import { smokeSetup, ready, addPlant, localDay, year, more, syncRun, WEBKIT_OFFLINE } from './helpers/smoke';
+import { smokeSetup, ready, addPlant, localDay, year, more, syncRun, WEBKIT_OFFLINE, openFold } from './helpers/smoke';
 
 smokeSetup();
 
@@ -739,10 +739,11 @@ test('round twenty-three: a name the reference does not hold is added on the sec
   await expect(page.locator('.pill', { hasText: 'failed' }).first()).toBeVisible();
   // the plants list keeps its query, chip and sort in the URL, matches every word, and searches notes (round twenty-five, 11)
   await page.goto(`/plants/${acc}`);
+  await openFold(page, 'plant-notes'); // round 136: the section is folded to one line
   await page.getByRole('button', { name: 'Add a note' }).click();
   await page.fill('#acc-notes', 'looks etiolated on the porch');
   await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.locator('.cult .body', { hasText: 'looks etiolated' })).toBeVisible();
+  await expect(page.locator('#notes-state')).toContainText('looks etiolated'); // round 136: the saved note is its fold's line
   // a second plant: the sort menu shows from two plants on (round fifty-eight)
   await page.goto('/plants/new?species=Welwitschia%20mirabilis&key=5411106'); await ready(page);
   await addPlant(page);
@@ -831,6 +832,7 @@ test('round twenty-eight: a batch edit saves its medium and container, keeps the
   await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
   await expect(page.locator('.fnchip', { hasText: 'KK 1462' })).toBeVisible();
   await expect(page.locator('.fnchip', { hasText: 'H-2026-77' })).toHaveCount(0);
+  await openFold(page, 'provenance'); // round 136: the section is folded to one line
   await expect(page.getByText('H-2026-77')).toBeVisible();
   // Mark done with plants still in the pot asks first (round twenty-eight, 10)
   await page.goto(url);
@@ -922,6 +924,7 @@ test('round twenty-eight: a backup of four hundred plants with long notes is wri
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.locator('#ed-date-bad')).toHaveCount(0);
   await expect(page.locator('.editform')).toHaveCount(0);
+  await openFold(page, 'provenance'); // round 136: the section is folded to one line
   await expect(page.getByText('12', { exact: false }).first()).toBeVisible();
 });
 
@@ -1523,7 +1526,7 @@ test('round fifty-two: a device a year ahead is corrected by the server\'s clock
   // Q: five years ahead, one reading only: its note is parked on A, listed on the record with Apply, and on the sync page.
   const Q = await shifted(5 * 365 * 86_400_000); const q = await Q.newPage();
   await join(q);
-  await q.goto(`/plants/${acc}`); await q.getByRole('button', { name: 'Add a note' }).click(); await q.locator('textarea').first().fill('from 2031'); await q.getByRole('button', { name: 'Save' }).first().click();
+  await q.goto(`/plants/${acc}`); await openFold(q, 'plant-notes'); /* round 136: the section is folded to one line */ await q.getByRole('button', { name: 'Add a note' }).click(); await q.locator('textarea').first().fill('from 2031'); await q.getByRole('button', { name: 'Save' }).first().click();
   await expect(q.locator('textarea')).toHaveCount(0); // the note is stored before the page is left (round fifty-nine: a navigation cancelled it on a Windows run)
   await syncNow(q); await syncNow(a);
   await a.goto(`/plants/${acc}`);

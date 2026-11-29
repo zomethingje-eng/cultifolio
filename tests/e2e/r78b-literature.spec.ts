@@ -49,7 +49,7 @@ test('r78b: a cultivated photograph is marked as grown in cultivation, as the pa
   // the page shows them as it showed the set before: a "cultivated" mark on the thumbnail, "in cultivation" in its credit.
   await page.goto('/species/welwitschia-mirabilis');
   await ready(page);
-  const all = page.locator('#s-photos ~ p.credits button', { hasText: 'Show all' });
+  const all = page.locator('#photos-all'); // round 136: a button of its own under the grid
   if (await all.count()) await all.click();
   const cult = page.locator('#s-photos ~ .grid a.ph:has(.tag)').first();
   await expect(cult.locator('.tag')).toHaveText('cultivated');

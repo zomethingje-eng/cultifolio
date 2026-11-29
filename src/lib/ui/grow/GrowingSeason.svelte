@@ -55,10 +55,13 @@
   }
   const restBad = $derived(f.season !== 'none' && (!f.rest.length || f.rest.length >= 12));
   const fromWords = (p: { from: SeasonFrom }) => (p.from === 'rain' ? "confirmed by you from its species page's rain rule" : p.from === 'cool' ? "confirmed by you from its species page's temperature rule" : p.from === 'spread' ? "confirmed by you from its species page's spread rain" : 'set by you');
+  /** The fold's line (round 136): the season set, the one suggested, or none yet. */
+  const stateLine = $derived(set ? `${seasonWords(set.season).replace(/^a /, '')}${set.season !== 'none' && set.rest.length ? `, resting ${runs(set.rest)}` : ''}` : suggestion ? `suggested: ${seasonWords(suggestion.season).replace(/^a /, '')}, to confirm` : 'none yet');
 </script>
 
-<div class="season" id="growing-season">
-  <div class="secrule"><h2>Growing season</h2><div class="line"></div></div>
+<!-- One line with its state (round 136; MYPLANTS 31 item 7): what is set, the suggestion to confirm, or "none yet"; opened by the reader. -->
+<details class="season fold1" id="growing-season">
+  <summary class="secrule"><h2>Growing season</h2><div class="line"></div><span class="n" id="season-state">{stateLine}</span></summary>
   {#if !editing}
     {#if set}
       <p id="season-set"><b>{seasonWords(set.season).replace(/^a /, 'A ').replace(/^no rest/, 'No rest')}</b>{#if set.season !== 'none'}, resting {set.rest.length ? runs(set.rest) : 'in no month'}{/if}; {fromWords(set)}. {#if set.season !== 'none'}Today does not count it as due in those months, and says it is resting.{:else}Today counts it as due by its rhythm all year, outside any months its space is kept dry.{/if} <button class="linkish" type="button" id="season-change" onclick={open}>Change</button></p>
@@ -85,7 +88,7 @@
       <p class="acts"><button class="btn pri small" type="submit" id="season-save" aria-disabled={busy || restBad}>Save</button> <button class="btn small" type="button" onclick={() => (editing = false)}>Cancel</button>{#if set}{' '}<button class="linkish" type="button" id="season-clear" onclick={() => write(null, [], null)}>Clear it, follow its space</button>{/if}</p>
     </form>
   {/if}
-</div>
+</details>
 
 <style>
   .season p { margin: 6px 0 0; font-size: var(--fs-md); line-height: 1.5; }

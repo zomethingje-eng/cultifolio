@@ -14,7 +14,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { unzipSync } from 'fflate';
 import { readFileSync } from 'node:fs';
 import { inject, type Row } from './helpers/inject';
-import { ready } from './helpers/smoke';
+import { ready, openFold } from './helpers/smoke';
 
 test.use({ serviceWorkers: 'block' });
 const DAY = 86_400_000;
@@ -51,6 +51,7 @@ test('r87t3 2.2: a plant\'s page suggests a season by its species page\'s rule a
   await expect(box.locator('#season-suggested')).toContainText('Suggested:', { timeout: 20_000 });
   await expect(box.locator('#season-suggested')).toContainText('by the');
   await expect(box).toContainText('nothing changes until you confirm it');
+  await openFold(page, 'growing-season'); // round 136: the section is folded to one line
   await box.locator('#season-confirm').click();
   await expect(box.locator('#season-set')).toContainText('confirmed by you from its species page');
   // the change set and cleared through its form
@@ -67,6 +68,7 @@ test('r87t3 2.3: a paper kept with a plant opens, downloads and is in the backup
   await open(page, plant('a1', '2026-0001', 'Refusia testii'), 'r87t3tttttttt003');
   await page.goto('/plants/2026-0001'); await ready(page);
   const pdf = Buffer.from('%PDF-1.4\n1 0 obj << >> endobj\ntrailer << >>\n%%EOF\n');
+  await openFold(page, 'attachments'); // round 136: the section is folded to one line
   await page.locator('#att-add').click();
   await page.locator('#att-file').setInputFiles({ name: 'CITES 2026.pdf', mimeType: 'application/pdf', buffer: pdf });
   await page.locator('#att-doc').selectOption('cites');
@@ -77,6 +79,7 @@ test('r87t3 2.3: a paper kept with a plant opens, downloads and is in the backup
   await expect(row).toContainText('CITES permit or certificate · Permit 26-GB-0001');
   await expect(row).toContainText('CITES 2026.pdf · PDF');
   // a file that is not a PDF, a JPEG or a PNG is refused, in a sentence
+  await openFold(page, 'attachments'); // round 136: the section is folded to one line
   await page.locator('#att-add').click();
   await page.locator('#att-file').setInputFiles({ name: 'evil.pdf', mimeType: 'application/pdf', buffer: Buffer.from('<html><script>alert(1)</script>') });
   await page.locator('#att-save').click();
