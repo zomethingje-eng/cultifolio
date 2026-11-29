@@ -12,5 +12,7 @@ expect let I /index: ([\d,]+) species/
 expect P >= 50000
 expect O >= 25000
 expect I >= 54372
+# The photographs a page or an index row newly asks, copied before the upload (the upload refuses an index newer than the copy).
+img --asked-once --served-only --hours 3
 upload
 live-check

@@ -238,7 +238,9 @@ export const MonthRow = v.object({
   dli: v.optional(v.number()),
   rh: v.optional(v.number()),
   vpdKpa: v.optional(v.number()),
-  windMs: v.optional(v.number())
+  windMs: v.optional(v.number()),
+  /** Round 137 (SPECIES 24): CHELSA V2.1's cloud area fraction, %, where the grid holds it. */
+  cloudPct: v.optional(v.number())
 });
 
 const Year = v.pipe(v.array(MonthRow), v.length(12));
@@ -308,6 +310,14 @@ export const Climate = v.variant('status', [
     hemispheres: v.optional(v.object({ north: v.number(), south: v.number(), used: v.picklist(['north', 'south']), equatorial: v.optional(v.number()) })),
     /** How much of the typical cell's NASA POWER cell (0.5°) is land, by sampling the climate grid: a figure read at a cell that is mostly sea is said to be (round thirty-one, 2). */
     landFraction: v.optional(v.number()),
+    /**
+     * Round 137 (SPECIES 24): across the cells read, the elevation (ETOPO 2022, each cell's land mean) and, where the grid
+     * holds them, CHELSA V2.1's snow cover days and frost change frequency a year: the 10th, 50th and 90th percentile and
+     * the cells each was read over. Absent on a page read before, or where no cell holds the measure.
+     */
+    elevationRange: v.optional(v.object({ p10: v.number(), p50: v.number(), p90: v.number(), cells: v.number() })),
+    snowDays: v.optional(v.object({ p10: v.number(), p50: v.number(), p90: v.number(), cells: v.number() })),
+    freezeThaw: v.optional(v.object({ p10: v.number(), p50: v.number(), p90: v.number(), cells: v.number() })),
     /** In-range cells left out because the elevation layer holds no land in them: a record placed at sea (round thirty-one, corpus). */
     seaCells: v.optional(v.number()),
     /**

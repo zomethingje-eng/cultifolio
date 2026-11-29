@@ -761,7 +761,7 @@
       <!-- The habitat in four figures on the first screen (round eighty-four on a phone, the owner's decision 3; at every width
            since round 103), in the card after the one primary action and before the secondary ones (round eighty-five;
            outside review B's 3, P3). -->
-      <HabitatLine months={d.climate.status === 'ok' ? d.climate.months : []} p10={d.climate.status === 'ok' ? d.climate.p10 : null} p90={d.climate.status === 'ok' ? d.climate.p90 : null} elevation={d.climate.status === 'ok' ? (d.climate.src.elevation ?? null) : null} extremes={glance.ex} annualRain={d.climate.status === 'ok' ? (d.climate.annualRain ?? null) : null} year={sheet.year} {readerLat} units={u} {few} fewHref="#few-records" {coarse} records={d.climate.status === 'ok' ? d.climate.records : null} cells={d.climate.status === 'ok' ? d.climate.cells : null} />
+      <HabitatLine months={d.climate.status === 'ok' ? d.climate.months : []} p10={d.climate.status === 'ok' ? d.climate.p10 : null} p90={d.climate.status === 'ok' ? d.climate.p90 : null} elevation={d.climate.status === 'ok' ? (d.climate.src.elevation ?? null) : null} elevationRange={d.climate.status === 'ok' ? (d.climate.elevationRange ?? null) : null} extremes={glance.ex} annualRain={d.climate.status === 'ok' ? (d.climate.annualRain ?? null) : null} year={sheet.year} {readerLat} units={u} {few} fewHref="#few-records" {coarse} records={d.climate.status === 'ok' ? d.climate.records : null} cells={d.climate.status === 'ok' ? d.climate.cells : null} />
     {:else if !unchecked && d.climate.status !== 'refused'}
       <!-- No habitat climate: the strip says the state and why, in the Climate section's words (round 103; rule 2), where
            the top of the page had only a pill. A page whose records were not asked says so once, under the name. -->
@@ -924,7 +924,7 @@
   {#if d.climate.status === 'ok'}
     <!-- The habitat's hardiness, its two scales beside "neither is a tested hardiness of the plant"; the grower's own place
          against the cold floor under it (round fifty, 3; under the figures until round 106). -->
-    <Hardiness hardiness={d.hardiness} {extremesShown} units={u} extremes={d.climate.extremes ?? null} />
+    <Hardiness hardiness={d.hardiness} {extremesShown} units={u} extremes={d.climate.extremes ?? null} snowDays={d.climate.status === 'ok' ? (d.climate.snowDays ?? null) : null} freezeThaw={d.climate.status === 'ok' ? (d.climate.freezeThaw ?? null) : null} />
     {#if placeLine}
       <a class="placeline" class:warn={placeLine.under} href={placeLine.href}>{placeLine.text}<span class="chev">›</span></a>
     {/if}

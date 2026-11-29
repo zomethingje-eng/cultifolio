@@ -109,6 +109,15 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 137,
+    date: '2026-11-29',
+    reader: 'New measures: cloud, snow, frost, the ground.',
+    lines: [
+      'Ground gives the elevation across the range.',
+      'How cold adds snow days and freeze-thaw.'
+    ]
+  },
+  {
     n: 136,
     date: '2026-11-29',
     reader: 'Shorter pages: eight photographs, then Show all.',

@@ -41,7 +41,8 @@ export interface GridHeader {
 }
 
 const CLIMATE_VARS = ['tasmax', 'tasmin', 'tas', 'pr', 'rsds', 'hurs', 'vpd', 'sfcWind'] as const;
-export type ClimateVar = (typeof CLIMATE_VARS)[number];
+/** Round 137 (SPECIES 24): cloud cover by month (`clt`), and snow cover days and frost change frequency a year (`scd`, `fcf`), packed where the grid holds them; a grid packed before has none, and the pages then show none. */
+export type ClimateVar = (typeof CLIMATE_VARS)[number] | 'clt';
 
 /** The quantisation the packer uses; the header carries it, this is the default it writes. */
 const QUANT: Record<ClimateVar | 'elev', { scale: number; unit: string }> = {
@@ -53,6 +54,7 @@ const QUANT: Record<ClimateVar | 'elev', { scale: number; unit: string }> = {
   hurs: { scale: 0.1, unit: '%' },
   vpd: { scale: 1, unit: 'Pa' },
   sfcWind: { scale: 0.01, unit: 'm/s' },
+  clt: { scale: 0.1, unit: '%' },
   elev: { scale: 1, unit: 'm' }
 };
 

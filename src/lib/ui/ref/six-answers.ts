@@ -24,6 +24,8 @@ export interface SixIn {
   annualRain?: { p10?: number; p90?: number; p50?: number | null } | null;
   extremes?: { minP01: number; maxP99?: number; years?: number; frostDaysPerYear?: number; frostNights?: number; lows?: { from: number; t: ReadonlyArray<number | null> } } | null;
   elevation?: string | null;
+  /** Round 137 (SPECIES 24): the elevation across the cells read, 10th, 50th and 90th percentile. */
+  elevationRange?: { p10: number; p50: number; p90: number; cells: number } | null;
 }
 export type Span = { min: number; max: number };
 export interface Six {
@@ -32,7 +34,7 @@ export interface Six {
   rain: { mm: number; acrossRange: boolean; p10: number | null; p90: number | null; dryMonths: number; fog: boolean };
   light: Span | null;
   air: { rh: Span | null; vpd: Span | null; wind: Span | null; gap: Span };
-  ground: { m: number | null };
+  ground: { m: number | null; range: { p10: number; p50: number; p90: number; cells: number } | null };
   /** The twelve values each sparkline draws (the yearly lows for Cold). */
   spark: { cold: number[]; heat: number[]; rain: number[]; light: number[]; air: number[] };
 }
@@ -65,7 +67,7 @@ export function sixAnswers(c: SixIn): Six | null {
     rain: { mm, acrossRange: c.annualRain?.p50 != null, p10: c.annualRain?.p10 ?? null, p90: c.annualRain?.p90 ?? null, dryMonths: m.filter((x) => x.precipMm < 5).length, fog: mm < FOG_RAIN_MM },
     light: span(m.map((x) => x.dli)),
     air: { rh: span(m.map((x) => x.rh)), vpd: span(m.map((x) => x.vpdKpa)), wind: span(m.map((x) => x.windMs)), gap: span(m.map((x) => x.tmax - x.tmin))! },
-    ground: { m: elevationOf(c.elevation) },
+    ground: { m: elevationOf(c.elevation), range: c.elevationRange ?? null },
     spark: {
       cold: c.extremes?.lows ? c.extremes.lows.t.map((x) => (x == null ? NaN : x)) : m.map((x) => x.tmin),
       heat: m.map((x) => x.tmax),

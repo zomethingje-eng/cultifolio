@@ -33,8 +33,14 @@ COLS, ROWS = 7200, 3600
 NORTH, WEST = 90.0, -180.0
 NODATA = -32768
 VARS = ["tasmax", "tasmin", "tas", "pr", "rsds", "hurs", "vpd", "sfcWind"]
+# Round 137 (SPECIES 24; docs/PLAN-SPECIES-24.md): cloud cover by month, and snow cover days and frost change frequency a
+# year, appended after the layers above so a grid packed before keeps every layer where it was (--extend copies them).
+# Evapotranspiration (pet_penman) is held until its unit is settled against published station figures.
+MONTHLY_MORE = ["clt"]
+ANNUAL = ["scd", "fcf"]
+ANNUAL_URL = "https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/bio/CHELSA_{var}_1981-2010_V.2.1.tif"
 # quantisation written to the file (physical = raw * scale); mirrors src/lib/climate/grid.ts QUANT
-QUANT = {"tasmax": (0.1, "°C"), "tasmin": (0.1, "°C"), "tas": (0.1, "°C"), "pr": (1, "mm/month"), "rsds": (0.01, "MJ/m²/day"), "hurs": (0.1, "%"), "vpd": (1, "Pa"), "sfcWind": (0.01, "m/s"), "elev": (1, "m")}
+QUANT = {"tasmax": (0.1, "°C"), "tasmin": (0.1, "°C"), "tas": (0.1, "°C"), "pr": (1, "mm/month"), "rsds": (0.01, "MJ/m²/day"), "hurs": (0.1, "%"), "vpd": (1, "Pa"), "sfcWind": (0.01, "m/s"), "clt": (0.1, "%"), "scd": (1, "days a year"), "fcf": (0.1, "events a year"), "elev": (1, "m")}
 # CHELSA storage: physical = raw * scale + offset, as the technical specification tabulates it. This table is
 # a FALLBACK: the GeoTIFF's own scale/offset tags are read first and win when present, and the header records
 # which was used for every layer, so the unit question is settled by the file, not by what looks plausible.
@@ -42,10 +48,11 @@ CHELSA = {"tas": (0.1, -273.15), "tasmax": (0.1, -273.15), "tasmin": (0.1, -273.
           # rsds: the tabulated 0.001 (MJ m-2 d-1) does not match the files, whose variable_unit tag says W m-2
           # (a daily-mean flux, raw values around 200). The packer reads that tag and converts with ×0.0864
           # (86,400 s in a day). The grid was first packed with ×0.1, 16% high; --redo rsds repacks it.
-          "rsds": (0.001, 0.0), "hurs": (0.01, 0.0), "vpd": (0.1, 0.0), "sfcWind": (0.001, 0.0)}
+          "rsds": (0.001, 0.0), "hurs": (0.01, 0.0), "vpd": (0.1, 0.0), "sfcWind": (0.001, 0.0),
+          "clt": (0.01, 0.0), "scd": (1.0, 0.0), "fcf": (1.0, 0.0)}
 
 # Physical ranges a whole-earth monthly layer must fall inside; a layer outside them is a unit mistake, not weather.
-SANE = {"tas": (-70, 50), "tasmax": (-60, 60), "tasmin": (-80, 45), "pr": (0, 5000), "rsds": (0, 45), "hurs": (0, 100), "vpd": (0, 8000), "sfcWind": (0, 30)}
+SANE = {"tas": (-70, 50), "tasmax": (-60, 60), "tasmin": (-80, 45), "pr": (0, 5000), "rsds": (0, 45), "hurs": (0, 100), "vpd": (0, 8000), "sfcWind": (0, 30), "clt": (0, 100), "scd": (0, 366), "fcf": (0, 366)}
 
 
 def raster_scaling(path):
@@ -91,8 +98,11 @@ def inspect(path, var):
         lo, hi = SANE.get(var, (-1e9, 1e9))
         print(f"  under {label} (×{s2} + {o2}): median {np.median(phys):.3g}, p1 {np.percentile(phys, 1):.3g}, p99 {np.percentile(phys, 99):.3g}, sane range {lo}..{hi}: {'OK' if lo <= np.percentile(phys, 1) and np.percentile(phys, 99) <= hi else 'OUT OF RANGE'}")
 
-CHELSA_URL = "https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/{var}/CHELSA_{var}_{mm}_1981-2010_V.2.1.tif"
-CHELSA_URL_ALT = "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/climatologies/{var}/1981-2010/CHELSA_{var}_{mm}_1981-2010_V.2.1.tif"
+CHELSA_URL = "https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/{var}/CHELSA_{name}_{mm}_1981-2010_V.2.1.tif"
+# The file's name where it is not the folder's (round 134; SPECIES 24): evapotranspiration's folder is `pet`, its files
+# `CHELSA_pet_penman_MM_…` (found on CHELSA's server on 27 November 2026).
+FILE_NAME = {"pet": "pet_penman"}
+CHELSA_URL_ALT = "https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/climatologies/{var}/1981-2010/CHELSA_{name}_{mm}_1981-2010_V.2.1.tif"
 ETOPO_URL = "https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/data/60s/60s_surface_elev_gtif/ETOPO_2022_v1_60s_N90W180_surface.tif"
 
 
@@ -102,6 +112,11 @@ def layers():
         for m in range(1, 13):
             out.append({"id": f"{v}_{m:02d}", "var": v, "month": m, "scale": QUANT[v][0], "offset": 0, "unit": QUANT[v][1]})
     out.append({"id": "elev", "var": "elev", "scale": 1, "offset": 0, "unit": "m"})
+    for v in MONTHLY_MORE:
+        for m in range(1, 13):
+            out.append({"id": f"{v}_{m:02d}", "var": v, "month": m, "scale": QUANT[v][0], "offset": 0, "unit": QUANT[v][1]})
+    for v in ANNUAL:
+        out.append({"id": v, "var": v, "scale": QUANT[v][0], "offset": 0, "unit": QUANT[v][1]})
     return out
 
 
@@ -210,7 +225,7 @@ def main():
     if args.inspect:
         v, mm_ = args.inspect[0], f"{int(args.inspect[1]):02d}"
         os.makedirs(os.path.join(args.out, "src"), exist_ok=True)
-        path = download(CHELSA_URL.format(var=v, mm=mm_), os.path.join(args.out, "src", f"CHELSA_{v}_{mm_}.tif"), alt=CHELSA_URL_ALT.format(var=v, mm=mm_))
+        path = download(CHELSA_URL.format(var=v, name=FILE_NAME.get(v, v), mm=mm_), os.path.join(args.out, "src", f"CHELSA_{v}_{mm_}.tif"), alt=CHELSA_URL_ALT.format(var=v, name=FILE_NAME.get(v, v), mm=mm_))
         inspect(path, v)
         return
     os.makedirs(args.out, exist_ok=True)
@@ -246,6 +261,27 @@ def main():
         print(f"repacking {len(redo)} layer(s): {', '.join(sorted(redo))}")
     src_dir = os.path.join(args.out, "src"); os.makedirs(src_dir, exist_ok=True)
 
+    # Round 137: a grid packed before with fewer layers (its header's ids the first of these) is copied into one with the
+    # new layers appended, a block of rows at a time, and only the new ones are read from CHELSA; the old grid is replaced
+    # once every layer is packed.
+    if os.path.exists(grid_path) and os.path.exists(hdr_path):
+        old_ids = [x["id"] for x in json.load(open(hdr_path))["layers"]]
+        if len(old_ids) < n and old_ids == [s_["id"] for s_ in L[: len(old_ids)]]:
+            ext_path = grid_path + ".new"
+            if not os.path.exists(ext_path):
+                print(f"extending {grid_path} from {len(old_ids)} to {n} layers: copying the {len(old_ids)} packed layers into {ext_path}")
+                old = np.memmap(grid_path, dtype="<i2", mode="r", shape=(ROWS, COLS, len(old_ids)))
+                ext = np.memmap(ext_path, dtype="<i2", mode="w+", shape=(ROWS, COLS, n))
+                ext[:] = NODATA
+                for r0 in range(0, ROWS, 200):
+                    ext[r0:r0 + 200, :, : len(old_ids)] = old[r0:r0 + 200, :, :]
+                ext.flush(); del ext, old
+            done = set(old_ids) | {d for d in done if d not in old_ids}
+            grid_path, extending = ext_path, True
+        else:
+            extending = False
+    else:
+        extending = False
     new = not os.path.exists(grid_path)
     mm = np.memmap(grid_path, dtype="<i2", mode="w+" if new else "r+", shape=(ROWS, COLS, n))
     if new:
@@ -257,12 +293,25 @@ def main():
         if spec["id"] in done:
             continue
         t0 = time.time()
-        if spec["var"] == "elev":
+        if spec["var"] in ANNUAL:
+            v = spec["var"]
+            path = download(ANNUAL_URL.format(var=v), os.path.join(src_dir, f"CHELSA_{v}.tif"))
+            rsc, roff, runit, rtags = raster_scaling(path)
+            sc, off, how = (rsc, roff, "raster tags") if rsc is not None else (CHELSA[v][0], CHELSA[v][1], "spec table")
+            arr = resample_to_grid(path, sc, off, nodata_in=65535)
+            import numpy as np
+            lo, hi = SANE[v]
+            p1, p99 = np.nanpercentile(arr, 1), np.nanpercentile(arr, 99)
+            if not (lo <= p1 and p99 <= hi):
+                raise SystemExit(f"{spec['id']}: values {p1:.3g}..{p99:.3g} (1st–99th percentile) fall outside {lo}..{hi} under {how} (×{sc} + {off}); not packed.")
+            spec["srcScale"], spec["srcOffset"], spec["srcUnit"], spec["scalingFrom"] = sc, off, runit, how
+            print(f"  {spec['id']}: scaled ×{sc} + {off} ({how}{', unit ' + runit if runit else ''}); p1 {p1:.3g}, p99 {p99:.3g}")
+        elif spec["var"] == "elev":
             path = download(ETOPO_URL, os.path.join(src_dir, "ETOPO_2022_v1_60s_surface.tif"))
             arr = resample_to_grid(path, 1, 0, nodata_in=-99999, is_elev=True)
         else:
             v, mm_ = spec["var"], f"{spec['month']:02d}"
-            path = download(CHELSA_URL.format(var=v, mm=mm_), os.path.join(src_dir, f"CHELSA_{v}_{mm_}.tif"), alt=CHELSA_URL_ALT.format(var=v, mm=mm_))
+            path = download(CHELSA_URL.format(var=v, name=FILE_NAME.get(v, v), mm=mm_), os.path.join(src_dir, f"CHELSA_{v}_{mm_}.tif"), alt=CHELSA_URL_ALT.format(var=v, name=FILE_NAME.get(v, v), mm=mm_))
             rsc, roff, runit, rtags = raster_scaling(path)
             unit_tag = (rtags.get("variable_unit") or runit or "").strip()
             if rsc is not None:
@@ -294,6 +343,9 @@ def main():
         elapsed = time.time() - t_start
         print(f"[{len(done)}/{n}] {spec['id']} packed in {time.time()-t0:.0f}s (elapsed {elapsed/60:.0f} min)")
 
+    if extending:  # every layer packed: the extended grid takes the old one's place
+        base = os.path.join(args.out, "climate.grid")
+        os.replace(grid_path, base); grid_path = base
     h = header()
     # Carry the per-layer provenance (which scale was used and where it came from) into the header, merging with any earlier run's.
     prev = json.load(open(hdr_path)) if os.path.exists(hdr_path) else {"layers": []}

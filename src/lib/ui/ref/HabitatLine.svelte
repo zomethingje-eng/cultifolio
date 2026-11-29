@@ -22,6 +22,7 @@
     p10 = null,
     p90 = null,
     elevation = null,
+    elevationRange = null,
     extremes = null,
     annualRain = null,
     year = null,
@@ -41,6 +42,8 @@
     p10?: M[] | null;
     p90?: M[] | null;
     elevation?: string | null;
+    /** Round 137 (SPECIES 24): the elevation across the cells read. */
+    elevationRange?: { p10: number; p50: number; p90: number; cells: number } | null;
     extremes?: Ex | null;
     annualRain?: { p10?: number; p90?: number; p50?: number | null } | null;
     year?: Year | null;
@@ -68,7 +71,8 @@
   const ok = $derived(state === 'ok' && months.length > 0);
   const n = (x: number, one: string, many: string) => `${x.toLocaleString('en-GB')} ${x === 1 ? one : many}`;
   // Round 114 (SPECIES 18, c): the six answers, the same six in the same order on every page.
-  const six = $derived(ok ? sixAnswers({ months, p10, p90, annualRain, extremes, elevation }) : null);
+  const elev = (m: number) => (units === 'us' ? `${Math.round(m * 3.28084).toLocaleString('en-GB')} ft` : `${m.toLocaleString('en-GB')} m`);
+  const six = $derived(ok ? sixAnswers({ months, p10, p90, annualRain, extremes, elevation, elevationRange }) : null);
   const minus = (x: string) => x.replace(/(^|[\s–(])-(?=\d)/g, '$1−');
   const t1 = (c: number) => minus(temp(c, units, 1));
   const t0 = (c: number) => minus(`${tempN(c, units, 0)}`);
@@ -151,8 +155,11 @@
       <div>
         <dt>Ground</dt>
         <dd>
-          {#if six.ground.m != null}<b>{units === 'us' ? `${Math.round(six.ground.m * 3.28084).toLocaleString('en-GB')} ft` : `${six.ground.m.toLocaleString('en-GB')} m`}</b><span>elevation of the typical cell</span>{:else}<b>–</b><span>elevation not in this page's record</span>{/if}
-          <span>Range across the cells, and soil pH and texture: not read yet</span>
+          {#if six.ground.range}
+            <!-- Round 137 (SPECIES 24): the median across the cells read leads, with its 10th to 90th percentile. -->
+            <b>{elev(six.ground.range.p50)}</b><span id="ground-range">the median elevation across {six.ground.range.cells} cells, 10th to 90th percentile {elev(six.ground.range.p10)} to {elev(six.ground.range.p90)}</span>
+          {:else if six.ground.m != null}<b>{elev(six.ground.m)}</b><span>elevation of the typical cell</span><span>Range across the cells: not read yet</span>{:else}<b>–</b><span>elevation not in this page's record</span>{/if}
+          <span>Soil pH and texture: not read yet</span>
           <i>ETOPO 2022</i>
         </dd>
       </div>

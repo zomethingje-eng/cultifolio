@@ -42,8 +42,27 @@ export interface ProviderOptions {
   noExtremes?: boolean;
 }
 
-type Month = { tmax: number; tmin: number; tmean: number; precipMm: number; dli?: number; rh?: number; vpdKpa?: number; windMs?: number };
-const VARS = ['tmax', 'tmin', 'tmean', 'precipMm', 'dli', 'rh', 'vpdKpa', 'windMs'] as const;
+type Month = { tmax: number; tmin: number; tmean: number; precipMm: number; dli?: number; rh?: number; vpdKpa?: number; windMs?: number; cloudPct?: number };
+const VARS = ['tmax', 'tmin', 'tmean', 'precipMm', 'dli', 'rh', 'vpdKpa', 'windMs', 'cloudPct'] as const;
+
+/**
+ * Round 137 (SPECIES 24): across the cells a page reads, the elevation's 10th, 50th and 90th percentile (ETOPO 2022, the
+ * grid's land mean of each cell), and where the grid holds them, CHELSA's snow cover days and frost change frequency a
+ * year, each the same three. A measure no cell holds is left out; one some cells hold is read over those that do, and says
+ * how many.
+ */
+type Spread = { p10: number; p50: number; p90: number; cells: number };
+function spread(xs: number[], d = 0): Spread | undefined {
+  if (!xs.length) return undefined;
+  const s = [...xs].sort((a, b) => a - b), f = (v: number) => +v.toFixed(d);
+  return { p10: f(quantile(s, 0.1)), p50: f(quantile(s, 0.5)), p90: f(quantile(s, 0.9)), cells: xs.length };
+}
+function spreadOf(cells: Array<{ elevationM?: number; scd?: number; fcf?: number }>): { elevationRange?: Spread; snowDays?: Spread; freezeThaw?: Spread } {
+  const elevationRange = spread(cells.map((c) => c.elevationM).filter((v): v is number => v != null));
+  const snowDays = spread(cells.map((c) => c.scd).filter((v): v is number => v != null));
+  const freezeThaw = spread(cells.map((c) => c.fcf).filter((v): v is number => v != null), 1);
+  return { ...(elevationRange ? { elevationRange } : {}), ...(snowDays ? { snowDays } : {}), ...(freezeThaw ? { freezeThaw } : {}) };
+}
 
 /** Month-by-month percentile across cells: each variable independently, absent where any cell lacks it. */
 function monthStat(cells: Month[][], q: number): Month[] {
@@ -51,7 +70,7 @@ function monthStat(cells: Month[][], q: number): Month[] {
     const out: Record<string, number | undefined> = {};
     for (const k of VARS) {
       const xs = cells.map((c) => c[i][k]).filter((x): x is number => typeof x === 'number');
-      out[k] = xs.length === cells.length ? +quantile([...xs].sort((a, b) => a - b), q).toFixed(k === 'vpdKpa' ? 2 : k === 'precipMm' || k === 'rh' ? 0 : 1) : undefined;
+      out[k] = xs.length === cells.length ? +quantile([...xs].sort((a, b) => a - b), q).toFixed(k === 'vpdKpa' ? 2 : k === 'precipMm' || k === 'rh' || k === 'cloudPct' ? 0 : 1) : undefined;
     }
     return out as Month;
   });
@@ -67,7 +86,7 @@ export function makeClimateProvider(o: ProviderOptions): ClimateProvider {
    * are the few basins whose whole cell lies below sea level (Death Valley's floor, the Qattara and Turfan depressions,
    * the Caspian shore), which read as sea here.
    */
-  async function readCell(lat: number, lon: number, drawnLand?: EnvelopeOptions['drawnLand']): Promise<{ id: string; months: Month[]; elevationM?: number; drawn?: true } | null> {
+  async function readCell(lat: number, lon: number, drawnLand?: EnvelopeOptions['drawnLand']): Promise<{ id: string; months: Month[]; elevationM?: number; drawn?: true; scd?: number; fcf?: number } | null> {
     const cell = await o.grid.cell(lat, lon);
     if (!cell) return null;
     const h = await o.grid.header();
@@ -93,9 +112,11 @@ export function makeClimateProvider(o: ProviderOptions): ClimateProvider {
       dli: m.rsds != null ? r1(m.rsds * DLI_PER_MJ) : undefined,
       rh: m.hurs != null ? Math.round(m.hurs) : undefined,
       vpdKpa: m.vpd != null ? r2(m.vpd / 1000) : undefined,
-      windMs: m.sfcWind != null ? r1(m.sfcWind) : undefined
+      windMs: m.sfcWind != null ? r1(m.sfcWind) : undefined,
+      cloudPct: m.clt != null ? Math.round(m.clt) : undefined
     }));
-    return { id: cell.id, months, ...(v.elevationM != null ? { elevationM: v.elevationM } : {}), ...(drawn ? { drawn } : {}) };
+    const scd = v.values.scd, fcf = v.values.fcf;
+    return { id: cell.id, months, ...(v.elevationM != null ? { elevationM: v.elevationM } : {}), ...(drawn ? { drawn } : {}), ...(scd != null ? { scd } : {}), ...(fcf != null ? { fcf } : {}) };
   }
 
   /** Daily extremes at one point, lapse-corrected to its cell's elevation (the land's: scripts/pack-climate.py leaves the sea floor out). A negative elevation, which only a grid packed before that could give, is not corrected for. */
@@ -185,7 +206,7 @@ export function makeClimateProvider(o: ProviderOptions): ClimateProvider {
         if (e) { e.n++; if (ADMISSIONS.indexOf(how) < ADMISSIONS.indexOf(e.how)) e.how = how; }
         else byCell.set(c.id, { ...cellCentre(h, c.row, c.col), n: 1, how });
       }
-      const read: Array<{ id: string; lat: number; lon: number; n: number; how: Admission; months: Month[]; elevationM?: number; drawn?: true }> = [];
+      const read: Array<{ id: string; lat: number; lon: number; n: number; how: Admission; months: Month[]; elevationM?: number; drawn?: true; scd?: number; fcf?: number }> = [];
       let sea = 0;
       try {
         for (const [, p] of byCell) {
@@ -248,7 +269,7 @@ export function makeClimateProvider(o: ProviderOptions): ClimateProvider {
       const admitted = { strict: 0, buffer: 0, coast: 0, island: 0 };
       for (const c of used) admitted[c.how]++;
       const edge = used.filter((c) => c.how !== 'strict').map((c) => [+c.lat.toFixed(3), +c.lon.toFixed(3), c.how] as [number, number, Exclude<Admission, 'strict'>]);
-      return { status: 'ok', cells: used.length, records, cell: typical.id, ...(points.some((p) => p[2]) ? { admitted, ...(edge.length ? { edge } : {}) } : {}), at: { lat: +typical.lat.toFixed(3), lon: +typical.lon.toFixed(3) }, months, p10, p90, annualRain, extremes, extremesStatus, ...(hemispheres ? { hemispheres } : {}), ...(sea ? { seaCells: sea } : {}), landFraction: r2(landFraction), src };
+      return { status: 'ok', cells: used.length, records, cell: typical.id, ...(points.some((p) => p[2]) ? { admitted, ...(edge.length ? { edge } : {}) } : {}), at: { lat: +typical.lat.toFixed(3), lon: +typical.lon.toFixed(3) }, months, p10, p90, annualRain, extremes, extremesStatus, ...(hemispheres ? { hemispheres } : {}), ...(sea ? { seaCells: sea } : {}), landFraction: r2(landFraction), ...spreadOf(used), src };
     },
     async coarse(points): Promise<Climate> {
       // Round 108 (`$core/coarse`; docs/PLAN-108.md): each record placed only to within 30 km is read as an area, the mean
@@ -318,7 +339,7 @@ export function makeClimateProvider(o: ProviderOptions): ClimateProvider {
       const admitted = { strict: 0, buffer: 0, coast: 0, island: 0 };
       for (const a of areas) admitted[a.how ?? 'strict']++;
       const counted = points.some((p) => p[2]);
-      return { status: 'ok', cells: areas.length, records, cell: typical.id, ...(counted ? { admitted } : {}), at: { lat: +typical.lat.toFixed(1), lon: +typical.lon.toFixed(1) }, months, p10, p90, annualRain, extremes: undefined, extremesStatus: 'coarse', coarse: { km: COARSE_KM, areas: areas.length, region: region?.id ?? 'unknown', ...(counted ? { how: typical.how ?? 'strict' } : {}) }, src };
+      return { status: 'ok', cells: areas.length, records, cell: typical.id, ...(counted ? { admitted } : {}), at: { lat: +typical.lat.toFixed(1), lon: +typical.lon.toFixed(1) }, months, p10, p90, annualRain, extremes: undefined, extremesStatus: 'coarse', coarse: { km: COARSE_KM, areas: areas.length, region: region?.id ?? 'unknown', ...(counted ? { how: typical.how ?? 'strict' } : {}) }, ...spreadOf(areas), src };
     },
     async at(lat, lon): Promise<Climate> {
       // One point: an envelope of one cell, for the plant page's bench comparison and for tests.

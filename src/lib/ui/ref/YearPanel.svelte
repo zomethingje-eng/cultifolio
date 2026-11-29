@@ -22,7 +22,7 @@
   import { collection } from '$lib/db/collection.svelte';
   import { readSetting, writeSetting } from '$lib/ui/stored';
   import type { Accession, Location } from '$lib/db/types';
-  type M = { tmax: number; tmin: number; tmean: number; precipMm: number; dli?: number; rh?: number; vpdKpa?: number; windMs?: number };
+  type M = { tmax: number; tmin: number; tmean: number; precipMm: number; dli?: number; rh?: number; vpdKpa?: number; windMs?: number; cloudPct?: number };
   type YearRead = { grow: string; fog: boolean; frozen: boolean; growMonths: number[] } | null;
   let { months, p10, p90, lat, shift = 0, floorC = null, units, year = null, dossierKey, name, src, plants = [], slug = '' }: {
     months: M[]; p10: M[]; p90: M[]; lat: number; shift?: number; floorC?: number | null; units: Units; year?: YearRead; dossierKey: string; name: string; src: string;
@@ -34,7 +34,7 @@
 
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   /** The fixed spans of the thin rows across every page (the corpus's 1st to 99th percentile rounded out; /about/how). */
-  const SPANS = { day: [0, 24], rh: [40, 75], vpd: [0, 2], wind: [0, 6] } as const;
+  const SPANS = { day: [0, 24], rh: [40, 75], vpd: [0, 2], wind: [0, 6], cloud: [0, 100] } as const; // round 137: cloud cover on the whole 0 to 100%
   let view = $state<'chart' | 'table'>('chart');
   let mine = $state(true);
   /** The 10th–90th span is shown only where it differs from the median, as the month table showed it (rounds 61 to 117). */
@@ -141,7 +141,7 @@
   const oDay = $derived(ocol((m) => T(m.tmax))), oNight = $derived(ocol((m) => T(m.tmin)));
   const oRain = $derived(ocol((m) => m.precipMm)), oDli = $derived(oth && oth.months.every((m) => m.dli != null) ? ocol((m) => m.dli) : null);
   const oDays = $derived(oth ? (() => { const d = dayLengths(oth.lat); return Array.from({ length: 12 }, (_, k) => d[(hm(k) + oS) % 12]); })() : null);
-  const oRow = (k: string) => (k === 'day' ? oDays : k === 'rh' ? ocol((m) => m.rh) : k === 'vpd' ? ocol((m) => m.vpdKpa) : k === 'wind' ? ocol((m) => m.windMs) : null);
+  const oRow = (k: string) => (k === 'day' ? oDays : k === 'rh' ? ocol((m) => m.rh) : k === 'vpd' ? ocol((m) => m.vpdKpa) : k === 'wind' ? ocol((m) => m.windMs) : k === 'cloud' ? ocol((m) => m.cloudPct) : null);
   const spLines = $derived(oth ? speciesLines({ name, other: oth.name, habitat: months, theirs: oth.months, floorC, theirFloorC: oth.floorC, temp: fmtT, mm: (n) => rain(n, units) }) : []);
   const KIND_WORD: Record<string, string> = { greenhouse: 'a greenhouse or cold frame', windowsill: 'a windowsill (or a room, shelf, bench or tray without a lamp)', lights: 'a room, shelf, bench or tray with a lamp' };
   const sm = $derived(Array.isArray(siteData) ? siteData : null);
@@ -183,6 +183,8 @@
   const rSc = $derived(scale([...(r90 as number[]), ...(sRain ?? []), ...((oRain ?? []) as number[])], rTop > 200 ? 100 : rTop > 60 ? 20 : 10, true));
   // Light: DLI with its band.
   const hasDli = $derived(months.every((m) => m.dli != null));
+  /** Round 137: cloud cover in the table where every month holds it. */
+  const hasCloud = $derived(months.every((m) => m.cloudPct != null));
   const lDli = $derived(col((m) => m.dli, months)), l10 = $derived(col((m) => m.dli, p10)), l90 = $derived(col((m) => m.dli, p90));
   const lSc = $derived(hasDli ? scale([...(l10 as number[]), ...(l90 as number[]), ...(spaceMol != null ? [spaceMol] : []), ...((oDli ?? []) as number[])], 10, true) : null);
   // Thin rows on fixed spans.
@@ -190,7 +192,9 @@
     { k: 'day', label: 'Day length', unit: 'h', v: Array.from({ length: 12 }, (_, k) => days[hm(k)]), lo: null as Array<number | undefined> | null, hi: null as Array<number | undefined> | null, span: SPANS.day, d: 1 },
     { k: 'rh', label: 'Humidity', unit: '%', v: col((m) => m.rh, months), lo: col((m) => m.rh, p10), hi: col((m) => m.rh, p90), span: SPANS.rh, d: 0 },
     { k: 'vpd', label: 'Dryness of the air', unit: 'kPa', v: col((m) => m.vpdKpa, months), lo: col((m) => m.vpdKpa, p10), hi: col((m) => m.vpdKpa, p90), span: SPANS.vpd, d: 2 },
-    { k: 'wind', label: 'Wind', unit: 'm/s', v: col((m) => m.windMs, months), lo: col((m) => m.windMs, p10), hi: col((m) => m.windMs, p90), span: SPANS.wind, d: 1 }
+    { k: 'wind', label: 'Wind', unit: 'm/s', v: col((m) => m.windMs, months), lo: col((m) => m.windMs, p10), hi: col((m) => m.windMs, p90), span: SPANS.wind, d: 1 },
+    // Round 137 (SPECIES 24): CHELSA V2.1's cloud area fraction, drawn only where every month holds it (a page read before has none).
+    { k: 'cloud', label: 'Cloud cover', unit: '%', v: col((m) => m.cloudPct, months), lo: col((m) => m.cloudPct, p10), hi: col((m) => m.cloudPct, p90), span: SPANS.cloud, d: 0 }
   ].filter((r) => r.v.every((v) => v != null)));
   const clamp = (v: number, sp: readonly [number, number]) => Math.max(sp[0], Math.min(sp[1], v));
   const fmt = (v: number | undefined, d: number) => (v == null ? '–' : v.toFixed(d));
@@ -380,11 +384,11 @@
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div class="scroll-x" class:sr={view === 'chart'} tabindex={view === 'table' ? 0 : -1} role="region" aria-label="Habitat climate by month">
     <table class="wx bymonth">
-      <thead><tr><th scope="col">Month</th>{#if s}<th scope="col">At the habitat</th>{/if}<th scope="col">Day {tu}</th><th scope="col">Night {tu}</th><th scope="col">Apart {tu}</th><th scope="col">Rain {rainUnit(units)}</th><th scope="col">DLI</th><th scope="col">RH %</th><th scope="col">VPD kPa</th><th scope="col">Wind m/s</th><th scope="col">Day h</th></tr></thead>
+      <thead><tr><th scope="col">Month</th>{#if s}<th scope="col">At the habitat</th>{/if}<th scope="col">Day {tu}</th><th scope="col">Night {tu}</th><th scope="col">Apart {tu}</th><th scope="col">Rain {rainUnit(units)}</th><th scope="col">DLI</th><th scope="col">RH %</th><th scope="col">VPD kPa</th><th scope="col">Wind m/s</th><th scope="col">Day h</th>{#if hasCloud}<th scope="col">Cloud %</th>{/if}</tr></thead>
       <tbody>
         {#each MON as mo, k (k)}
           {@const h = hm(k)}
-          <tr class:now={k === now}><td>{mo}</td>{#if s}<td>{MON[h]}</td>{/if}<td>{tempN(months[h].tmax, units, 0)}{#if spread(tempN(months[h].tmax, units, 0), tempN(p10[h].tmax, units, 0), tempN(p90[h].tmax, units, 0))}<span class="pp">{tempN(p10[h].tmax, units, 0)}–{tempN(p90[h].tmax, units, 0)}</span>{/if}</td><td>{tempN(months[h].tmin, units, 0)}{#if spread(tempN(months[h].tmin, units, 0), tempN(p10[h].tmin, units, 0), tempN(p90[h].tmin, units, 0))}<span class="pp">{tempN(p10[h].tmin, units, 0)}–{tempN(p90[h].tmin, units, 0)}</span>{/if}</td><td>{units === 'us' ? Math.round((months[h].tmax - months[h].tmin) * 1.8) : Math.round(months[h].tmax - months[h].tmin)}</td><td>{rain(months[h].precipMm, units).replace(/ (mm|in)$/, '')}{#if spread(rain(months[h].precipMm, units).replace(/ (mm|in)$/, ''), rain(p10[h].precipMm, units).replace(/ (mm|in)$/, ''), rain(p90[h].precipMm, units).replace(/ (mm|in)$/, ''))}<span class="pp">{rain(p10[h].precipMm, units).replace(/ (mm|in)$/, '')}–{rain(p90[h].precipMm, units).replace(/ (mm|in)$/, '')}</span>{/if}</td><td>{fmt(months[h].dli, 0)}{#if spread(fmt(months[h].dli, 0), fmt(p10[h].dli, 0), fmt(p90[h].dli, 0))}<span class="pp">{fmt(p10[h].dli, 0)}–{fmt(p90[h].dli, 0)}</span>{/if}</td><td>{fmt(months[h].rh, 0)}{#if spread(fmt(months[h].rh, 0), fmt(p10[h].rh, 0), fmt(p90[h].rh, 0))}<span class="pp">{fmt(p10[h].rh, 0)}–{fmt(p90[h].rh, 0)}</span>{/if}</td><td>{fmt(months[h].vpdKpa, 2)}{#if spread(fmt(months[h].vpdKpa, 2), fmt(p10[h].vpdKpa, 2), fmt(p90[h].vpdKpa, 2))}<span class="pp">{fmt(p10[h].vpdKpa, 2)}–{fmt(p90[h].vpdKpa, 2)}</span>{/if}</td><td>{fmt(months[h].windMs, 1)}{#if spread(fmt(months[h].windMs, 1), fmt(p10[h].windMs, 1), fmt(p90[h].windMs, 1))}<span class="pp">{fmt(p10[h].windMs, 1)}–{fmt(p90[h].windMs, 1)}</span>{/if}</td><td>{days[h].toFixed(1)}</td></tr>
+          <tr class:now={k === now}><td>{mo}</td>{#if s}<td>{MON[h]}</td>{/if}<td>{tempN(months[h].tmax, units, 0)}{#if spread(tempN(months[h].tmax, units, 0), tempN(p10[h].tmax, units, 0), tempN(p90[h].tmax, units, 0))}<span class="pp">{tempN(p10[h].tmax, units, 0)}–{tempN(p90[h].tmax, units, 0)}</span>{/if}</td><td>{tempN(months[h].tmin, units, 0)}{#if spread(tempN(months[h].tmin, units, 0), tempN(p10[h].tmin, units, 0), tempN(p90[h].tmin, units, 0))}<span class="pp">{tempN(p10[h].tmin, units, 0)}–{tempN(p90[h].tmin, units, 0)}</span>{/if}</td><td>{units === 'us' ? Math.round((months[h].tmax - months[h].tmin) * 1.8) : Math.round(months[h].tmax - months[h].tmin)}</td><td>{rain(months[h].precipMm, units).replace(/ (mm|in)$/, '')}{#if spread(rain(months[h].precipMm, units).replace(/ (mm|in)$/, ''), rain(p10[h].precipMm, units).replace(/ (mm|in)$/, ''), rain(p90[h].precipMm, units).replace(/ (mm|in)$/, ''))}<span class="pp">{rain(p10[h].precipMm, units).replace(/ (mm|in)$/, '')}–{rain(p90[h].precipMm, units).replace(/ (mm|in)$/, '')}</span>{/if}</td><td>{fmt(months[h].dli, 0)}{#if spread(fmt(months[h].dli, 0), fmt(p10[h].dli, 0), fmt(p90[h].dli, 0))}<span class="pp">{fmt(p10[h].dli, 0)}–{fmt(p90[h].dli, 0)}</span>{/if}</td><td>{fmt(months[h].rh, 0)}{#if spread(fmt(months[h].rh, 0), fmt(p10[h].rh, 0), fmt(p90[h].rh, 0))}<span class="pp">{fmt(p10[h].rh, 0)}–{fmt(p90[h].rh, 0)}</span>{/if}</td><td>{fmt(months[h].vpdKpa, 2)}{#if spread(fmt(months[h].vpdKpa, 2), fmt(p10[h].vpdKpa, 2), fmt(p90[h].vpdKpa, 2))}<span class="pp">{fmt(p10[h].vpdKpa, 2)}–{fmt(p90[h].vpdKpa, 2)}</span>{/if}</td><td>{fmt(months[h].windMs, 1)}{#if spread(fmt(months[h].windMs, 1), fmt(p10[h].windMs, 1), fmt(p90[h].windMs, 1))}<span class="pp">{fmt(p10[h].windMs, 1)}–{fmt(p90[h].windMs, 1)}</span>{/if}</td><td>{days[h].toFixed(1)}</td>{#if hasCloud}<td>{fmt(months[h].cloudPct, 0)}{#if spread(fmt(months[h].cloudPct, 0), fmt(p10[h].cloudPct, 0), fmt(p90[h].cloudPct, 0))}<span class="pp">{fmt(p10[h].cloudPct, 0)}–{fmt(p90[h].cloudPct, 0)}</span>{/if}</td>{/if}</tr>
         {/each}
       </tbody>
     </table>

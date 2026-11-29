@@ -12,7 +12,10 @@
   import { tempN, tempUnit, type Units } from '$core/units';
   // `extremes`: the shown daily extremes, for round 113's chart and tiles (SPECIES 21: "How cold it gets").
   type Shown = { years: number; minP01: number; maxP99: number; frostDaysPerYear: number; frostNights?: number; lows?: { from: number; t: Array<number | null> } };
-  let { hardiness, extremesShown, units, extremes = null }: { hardiness: HardinessFigures | null | undefined; extremesShown: boolean; units: Units; extremes?: Shown | null } = $props();
+  type Spread = { p10: number; p50: number; p90: number; cells: number };
+  /** Round 137 (SPECIES 24): CHELSA's snow cover days and frost change frequency a year across the cells read, shown only where not zero. */
+  let { hardiness, extremesShown, units, extremes = null, snowDays = null, freezeThaw = null }: { hardiness: HardinessFigures | null | undefined; extremesShown: boolean; units: Units; extremes?: Shown | null; snowDays?: Spread | null; freezeThaw?: Spread | null } = $props();
+  const range = (s: Spread, d = 0) => (s.p10 === s.p90 ? '' : ` (10th to 90th percentile ${s.p10.toFixed(d)} to ${s.p90.toFixed(d)})`);
   const h = $derived(extremesShown ? (hardiness ?? null) : null);
   const t = (c: number) => `${tempN(c, units, 1)} ${tempUnit(units)}`;
   const minus = (s: string) => s.replace(/(^|\s)-(?=\d)/g, '$1−');
@@ -34,6 +37,9 @@
         <div class="tile"><div class="tl">Hottest day in 100</div><div class="tv">{minus(t(extremes.maxP99))}</div></div>
       </div>
       {#if extremes.lows}<YearLows lows={extremes.lows} floorC={extremes.minP01} zone={u?.zone ?? null} {units} />{/if}
+      {#if (snowDays && snowDays.p50 > 0) || (freezeThaw && freezeThaw.p50 > 0)}
+        <p class="note" id="cold-chelsa">{#if snowDays && snowDays.p50 > 0}Snow covers the ground {snowDays.p50} days a year{range(snowDays)}. {/if}{#if freezeThaw && freezeThaw.p50 > 0}The temperature crosses 0 &deg;C, freezing or thawing, {freezeThaw.p50.toFixed(1)} times a year{range(freezeThaw, 1)}. {/if}The medians across {Math.max(snowDays?.cells ?? 0, freezeThaw?.cells ?? 0)} cells, CHELSA V2.1, 1981&ndash;2010.</p>
+      {/if}
     {/if}
     {#if h}
       <table>

@@ -65,7 +65,15 @@ layout even when someone has a my plant."
 
 ## The fill
 
-(Written when it has run.)
+- The daily run of 29 November asked 942 pages on the free dollar (1,001 requests): 453 with papers, 489 with none.
+- The backlog (scripts/corpus-plan-r135-literature.txt), started 29 November 10:52 UTC after round 136's deploy: 54,426
+  pages asked (the review's checks held: P 54,426, O 26,405 with papers, I 55,372), at about four a second with a pause of
+  about an hour (a throttle waited out); its upload first stopped, as it should, because the index was newer than the
+  photograph copy, and went through after `img-copy --asked-once` (the plan now holds that step); corpus
+  595fc7caee4a195b live, live check 24 of 24, at 15:45 UTC. About 26,900 pages show Literature.
+- Welwitschia mirabilis: "All 110 papers" (the hand-off counted 113 on 23 November), "Papers by decade", four "free to read".
+- OpenAlex's prepaid balance read $88.008 before and $30.40 after: about $57.60 for the backlog, near the plan's $53 to
+  $55 (the pages with more than 100 works ask three times).
 
 ## Gate and deploy
 
