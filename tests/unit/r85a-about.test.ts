@@ -264,9 +264,9 @@ describe('7. NOTICE names every source the build reads, and none it does not (A2
     expect(notice).toMatch(/IPNI's records of names/);
     expect(notice).toContain('No other data is used.');
   });
-  it('no OpenAlex, which no page now lists, and the page says no page lists papers', () => {
-    expect(notice).not.toMatch(/OpenAlex/);
-    expect(aboutText('how')).toContain('No species page lists published papers.');
+  it('OpenAlex credited, CC0, now that pages list its works (round 135), and /about/how says when a page does', () => {
+    expect(notice).toMatch(/OpenAlex \(the titles, authors, venues, years,\s+CC0 1\.0/);
+    expect(aboutText('how')).toContain('once the fill has asked OpenAlex for that page');
   });
   it('/about/how\'s table names the checklists and the islands too', () => {
     const table = raw(FILE.how).slice(raw(FILE.how).indexOf('<table class="src">'), raw(FILE.how).indexOf('</table>'));

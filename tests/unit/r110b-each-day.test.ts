@@ -30,8 +30,9 @@ describe('r110b 1: the mark and the rule', () => {
     const plan = parsePlan(text);
     expect(eachDay(text)).toBe(true);
     // Round 111: the day's photographs copied after the review and before the upload.
-    expect(plan.map((s) => s.kind)).toEqual(['dossier', 'dossier', 'dossier', 'dossier', 'dossier', 'dossier', 'review', 'img', 'upload', 'live-check']);
-    expect(plan[6].expects?.length).toBeGreaterThanOrEqual(7);
+    // Round 135: each day's new pages asked of OpenAlex after BHL.
+    expect(plan.map((s) => s.kind)).toEqual(['dossier', 'dossier', 'dossier', 'dossier', 'dossier', 'dossier', 'dossier', 'review', 'img', 'upload', 'live-check']);
+    expect(plan[7].expects?.length).toBeGreaterThanOrEqual(7);
   });
   it('each-day marks the plan and is not a step', () => {
     expect(parsePlan(PLAN).map((s) => s.line)).toEqual(['dossier --grow 3', 'daily dossier --fill bhl', 'dossier --index', 'upload']);

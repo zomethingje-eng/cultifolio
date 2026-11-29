@@ -221,7 +221,8 @@ describe('the front page and the README (A2, A10, A35, visitor-words 10, 16, 17)
     const server = code('src/routes/+page.server.ts');
     expect(server).not.toMatch(/feature\b/);
     expect(server.match(/getDossier\(/g)).toHaveLength(1);
-    expect(server).toMatch(/const lead = await leadFrom\(featured, async \(slug\) => \{ const k = await resolveSlug\(platform, fetch, slug, c\); return k \? getDossier\(platform, fetch, k, c\) : null; \}\)/);
+    // Round 135: Welwitschia mirabilis first (the owner's choice), the day's strip after it.
+    expect(server).toMatch(/const lead = await leadFrom\(\[\{ slug: LEAD_SLUG \}, \.\.\.featured\.filter\(\(f\) => f\.slug !== LEAD_SLUG\)\], async \(slug\) => \{ const k = await resolveSlug\(platform, fetch, slug, c\); return k \? getDossier\(platform, fetch, k, c\) : null; \}\)/);
     const how = readFileSync('src/routes/about/how/+page.svelte', 'utf8');
     // Round eighty-five: a summary, then the rules folded under it.
     expect(how).toMatch(/id="feature">The photographs on the front page<\/h3>\s*<p class="sum">The front page's photographs are picked by rule from the popular genera, not by hand\.<\/p>\s*<details class="full in-full"><summary>The rules in full(?:<span class="sr">[^<]*<\/span>)?<\/summary>\s*<ul class="rules">\s*<li>The front page's photographs are chosen by rule/);

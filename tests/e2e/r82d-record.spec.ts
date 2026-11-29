@@ -190,7 +190,7 @@ test('the frost bar: a night within 72 hours or below a space\'s floor, dated, r
   await goneQuiet(page); // a negative, read once the page has gone quiet (helpers/settled.ts): the frost bar would be drawn with the list
   await expect(page.locator('#frostbar')).toHaveCount(0);
   // The front page still says it, amber and dated.
-  await page.goto('/'); await ready(page);
+  await page.goto('/?view=mine'); await ready(page);
   const line = page.locator('.today .line', { hasText: 'Cold night ahead' });
   await expect(line).toContainText(/\((Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday) \d{1,2} [A-Z][a-z]+, \d{4}-\d\d-\d\d/);
   await expect(line).toHaveClass(/warn/);

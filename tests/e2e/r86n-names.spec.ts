@@ -147,7 +147,7 @@ test('r86n 5: the front page\'s tile of a name kept as typed says what its plant
   await expect(add(page)).toHaveText('Add as typed');
   await press(add(page));
   await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
-  await page.goto('/');
+  await page.goto('/?view=mine');
   await ready(page);
   const tile = page.locator('a.tile[href="/species/ceropegia-alstonii"]').first();
   await expect(tile).toContainText("GBIF's name for Hoodia alstonii", { timeout: 15_000 }); // base: "not in the reference"

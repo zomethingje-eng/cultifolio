@@ -64,8 +64,8 @@ describe('a page built now: not checked, with why, in one sentence', () => {
   });
   it('the about page says the same, and no longer that literature is carried', () => {
     const how = readFileSync('src/routes/about/how/+page.svelte', 'utf8');
-    // Round eighty-five (S4): every page is built since, so no page lists papers.
-    expect(how).toContain("No species page lists published papers. The reference does not ask OpenAlex for them, and each page's record of its sources says OpenAlex was not asked, and why."); // base: "Recent literature comes from OpenAlex."
+    // Round 135: literature by the title rule, filled by a fill of its own (round eighty-five said no page lists papers).
+    expect(how).toContain('A species page lists, under Literature, the published works whose title names its species, as OpenAlex counts them, once the fill has asked OpenAlex for that page');
     expect(how).not.toContain('What is carried is exact: literature,');
   });
 });

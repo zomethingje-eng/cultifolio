@@ -57,7 +57,7 @@ test('in the sample collection the front page writes no "this device has plants"
   await page.click('#try-sample');
   await expect(page.locator('.rows > *')).toHaveCount(12, { timeout: seedWait() });
   expect(await page.evaluate(() => localStorage.getItem('cultifolio.hasMine'))).toBeNull();
-  await page.goto('/'); await ready(page);
+  await page.goto('/?view=mine'); await ready(page); // round 135: the grower's species view has its own address
   await expect(page.getByRole('heading', { name: 'You grow' })).toBeVisible({ timeout: 20_000 }); // the front page read the sample as a grower's
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   expect(await page.evaluate(() => localStorage.getItem('cultifolio.hasMine'))).toBeNull();

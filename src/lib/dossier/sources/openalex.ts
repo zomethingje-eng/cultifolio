@@ -98,14 +98,14 @@ export type TitleLiterature = { papers: TitlePaper[]; total: number; decades: Ar
 type TWork = Work & { type?: string; cited_by_count?: number; open_access?: { is_oa?: boolean } };
 const SELECT = 'id,doi,title,display_name,publication_year,authorships,primary_location,type,cited_by_count,open_access';
 
-/** The asks: `all` (up to 200 works, most cited first: one request answers most pages whole), and, only where a page has more works than that, `newest` and `years`. */
+export const ALL_PAGE = 100;
+/** The asks: `all` (up to 100 works, most cited first: one request answers most pages whole; 100 is OpenAlex's `per_page` maximum, help.openalex.org/api/authentication, read 28 November 2026), and, only where a page has more works than that, `newest` and `years`. */
 export function titleQuery(scientificName: string, part: 'all' | 'newest' | 'years', apiKey?: string): string {
   const filter = `title.search:${encodeURIComponent(`"${scientificName}"`)},type:${LIT_TYPES.join('|')},has_doi:true`;
   const tail = apiKey ? `&api_key=${encodeURIComponent(apiKey)}` : '';
   if (part === 'years') return `https://api.openalex.org/works?filter=${filter}&group_by=publication_year${tail}`;
-  return `https://api.openalex.org/works?filter=${filter}&sort=${part === 'all' ? 'cited_by_count:desc' : 'publication_date:desc'}&per-page=${part === 'all' ? 200 : 10}&select=${SELECT}${tail}`;
+  return `https://api.openalex.org/works?filter=${filter}&sort=${part === 'all' ? 'cited_by_count:desc' : 'publication_date:desc'}&per-page=${part === 'all' ? ALL_PAGE : 10}&select=${SELECT}${tail}`;
 }
-export const ALL_PAGE = 200;
 
 /** A work as the page lists it, or null where it is not one to list (no DOI, a dataset, a specimen, the name not in its title). */
 export function titlePaper(w: TWork, scientificName: string, list: 'cited' | 'newest'): TitlePaper | null {
@@ -129,7 +129,7 @@ export function decadesOf(groups: Array<{ key: string; count: number }>): Array<
 }
 
 /**
- * One request a page where it has 200 works or fewer (OpenAlex's searches cost money past a key's free daily allowance:
+ * One request a page where it has 100 works or fewer (OpenAlex's searches cost money past a key's free daily allowance:
  * docs/PLAN-133.md): the most cited three, the newest three and the decades are all read from that one answer. A page
  * with more asks for its newest and its years as well.
  */

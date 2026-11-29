@@ -633,7 +633,7 @@ test('first run: the front page explains itself once, and stops once there is a 
   await page.locator('#species-name').blur();
   await page.getByRole('button', { name: /^Add/ }).click();
   await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
-  await page.goto('/'); // a grower's own page is the bare `/` (round 102 leaves it so)
+  await page.goto('/?view=mine'); // a grower's own page is the bare `/` (round 102 leaves it so)
   await expect(page.getByRole('heading', { name: 'You grow' })).toBeVisible();
   await expect(page.locator('#welcome')).toHaveCount(0);
   // and on a phone every button is a finger's size

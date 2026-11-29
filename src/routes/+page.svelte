@@ -541,7 +541,12 @@
   // And a search opened by its address: `?q=` is the catalogue's, so the catalogue is the view (round eighty-one; review-p 1).
   let browsing = $state(data.browse || !!sent);
   $effect(() => { if (data.browse) browsing = true; });
-  const yourView = $derived(hasMine && !browsing);
+  /**
+   * Round 135 (the owner's request, 28 November 2026): the bare address is the front page for everyone, the pitch and the
+   * one large search, a grower too; the grower's species view is its own address, `/?view=mine`, linked from the front page.
+   */
+  const mineAsked = $derived(page.url.searchParams.get('view') === 'mine');
+  const yourView = $derived(hasMine && !browsing && mineAsked);
   // And in three more cases the text stays here whichever view this is (round forty-nine, 3; round thirty-five, R1-2):
   // before the collection has opened (the view is not yet known, and a grower's first keystrokes were going to the
   // server), while the text matches one of the grower's plants, and when it is shaped like a plant number under the
@@ -549,7 +554,7 @@
   // Not the text sent on purpose (`sent`): that has been to the catalogue already, by its address or by the grower's step.
   const keepLocal = $derived(yourView || (q.trim() !== sent && (!collection.ready || plantHits.length > 0 || plantNumberShaped(q, collection.scheme))));
   // The hint says "your species" is coming; hold the catalogue back until the collection says which view this is.
-  const settling = $derived(expectMine && !collection.ready);
+  const settling = $derived(expectMine && !collection.ready && mineAsked);
   type Row = (typeof data.rows)[number];
   type Item = NonNullable<Row['items']>[number];
   // The search is the server's: the index never comes to the browser whole (round thirty-nine). Debounced a little,
@@ -756,7 +761,7 @@
   /** The welcome line is drawn: a visitor's page, not dismissed, no search typed. */
   const showWelcome = $derived(visitor && !welcomeHidden && !searchMode);
   /** The lead leads a visitor's page, with nothing typed (round eighty-seven): the head and the pitch are its, then. */
-  const leading = $derived(visitor && !!lead && !searchMode);
+  const leading = $derived((visitor || !mineAsked) && !!lead && !searchMode);
   /**
    * The front page (round 102; the launch review's round 1): a visitor's `/` with no catalogue address says what the site
    * is first, in one paragraph read from /about's own sentences, with one large search box (the page's own, `#search`),
@@ -765,7 +770,7 @@
    * `data.browse`) draws it as before, and so does a grower's "All" switch (`browsing`). A search typed here draws its
    * results in place, as it always has, and the front page's sections step aside while it does.
    */
-  const front = $derived(visitor && !data.browse && !browsing);
+  const front = $derived((visitor || !mineAsked) && !data.browse && !browsing);
   const frontIdle = $derived(front && !searchMode);
   /** "Changed lately" on the front page: one plain sentence a round, the newest three (round 102). */
   const readers = latestReaders(3);
@@ -854,6 +859,8 @@
   const stopBrowsing = () => {
     browsing = false;
     q = '';
+    // Round 135: the grower's species view is its own address; from the catalogue's, the switch goes there.
+    if (!mineAsked) void goto('/?view=mine');
   };
   /** The climate state in words: a refusal is never shown as an absence. */
   /** A page without a GBIF key (round seventy-nine; `$core/no-gbif`): a page (it has an id) whose entry carries no GBIF key. Its climate is not asked (round eighty-six: "not checked" here was the old word). */
@@ -898,13 +905,13 @@
     <meta property="og:image:alt" content={OG_ALT} />
     <meta name="twitter:card" content="summary_large_image" />
   {/if}
-  {#if visitor && lead?.photo && !searchMode}
+  {#if (visitor || !mineAsked) && lead?.photo && !searchMode}
     <!-- The lead's photograph is a visitor's largest first-screen paint since round eighty-seven, and the strip starts
          past a desktop's first screen (1,091 px at 1280): the lead's is preloaded at high priority, and the strip's first
          tile is not, where it once took the bandwidth from the photograph the page leads with (the review of stage 1, S6). -->
     <link rel="preload" as="image" href={lead.photo.src} fetchpriority="high" />
     {#each imgHosts([lead.photo.src]) as h (h)}<link rel="preconnect" href={h} />{/each}
-  {:else if visitor && data.featured.length}
+  {:else if (visitor || !mineAsked) && data.featured.length}
     <!-- A visitor's largest first-screen paint is a featured tile on a third party's host: the first is preloaded from the head and the
          hosts of the first three are preconnected, so the handshakes start with the stylesheet (round forty-two, 1). A grower's own
          page replaces the strip after the collection opens; the one small file this costs them is cached by then. -->
@@ -946,7 +953,7 @@
               <tr><th scope="row">Counted only</th><td>records inside Kew's native range and placed to within 10 km; <a href="/about/how#records">the rules</a></td></tr>
             </tbody>
           </table>
-          <p class="leadmore"><a href="/species/{lead.slug}">The whole page for <SpeciesName name={lead.name} /></a> <span class="muted2">(a different species each day, from pages with a habitat climate and an open photograph)</span></p>
+          <p class="leadmore"><a href="/species/{lead.slug}">The whole page for <SpeciesName name={lead.name} /></a>{#if lead.slug !== 'welwitschia-mirabilis'} <span class="muted2">(a different species each day, from pages with a habitat climate and an open photograph)</span>{/if}</p>
         </div>
         {#if lead.photo}
           <figure class="leadph">
@@ -1113,6 +1120,7 @@
         <p class="sechead frontkick">A plant reference</p>
         <h1 id="front-h">{fmtN(data.total)} species, and every figure says where it came from.</h1>
         <p class="frontwhat">Named as Kew's World Checklist names them, with wild records from GBIF and, for {fmtN(data.withClimate)} of them, the habitat's climate month by month. Every figure comes from a named source, and the day it was read. <span class="frontmore">There is no account, no tracking, no analytics and no advertising; your plants stay on your device unless you turn on sync, which encrypts them.</span></p>
+        {#if hasMine}<p class="frontmine small" id="front-mine"><a href="/?view=mine">Your species</a>: {grownN} you grow{followingN ? `, ${followingN} following` : ''}. <a href="/plants">My plants</a></p>{/if}
       </section>
     {/if}
   {:else if leading && lead}
@@ -1623,4 +1631,5 @@
     .leadmore { order: 6; }
     .leadph img { height: 160px; }
   }
+  .frontmine { margin: 8px 0 0; }
 </style>

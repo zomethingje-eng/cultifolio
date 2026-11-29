@@ -34,7 +34,7 @@ test('r81h tiles 1: the real round-eighty backup restores, and its hybrid and ge
   await page.click('#bk-merge');
   await whileStoring(page, (timeout) => expect(page.locator('#bk-done')).toContainText('300 plants', { timeout }), 45_000);
 
-  await page.goto('/');
+  await page.goto('/?view=mine');
   await ready(page);
   const grow = page.locator('.hgrid.mine').first();
   await expect(grow.locator('a.tile')).toHaveCount(43, { timeout: 30_000 });

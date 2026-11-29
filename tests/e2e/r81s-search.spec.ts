@@ -100,7 +100,7 @@ test('r81s 4: a grower\'s whole-catalogue search, a hit opened, Back: the catalo
   await addPlant(page);
   const asked = new Set<string>();
   await answers(page, 'Agave', 289, asked);
-  await page.goto('/');
+  await page.goto('/?view=mine');
   await ready(page);
   await page.getByLabel('Search your plants by number, name or field number, and species (on this device)').fill('agave');
   await page.locator('#search-catalogue').click();

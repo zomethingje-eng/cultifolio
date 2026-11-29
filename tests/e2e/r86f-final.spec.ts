@@ -59,7 +59,7 @@ test("r86f U3 1: with the sheets not reached, the tile of GBIF's name says only 
   await page.route(/\/api\/sheets\?/, (r) => r.abort()); // not reached when the plant is filed: no kind recorded
   await keptAsTyped(page, 'Ceropegia alstonii');
   expect(await stored(page, 'accession', 'olderKind')).toEqual([]);
-  await page.goto('/');
+  await page.goto('/?view=mine');
   await ready(page);
   const tile = page.locator('a.tile[href="/species/ceropegia-alstonii"]').first();
   await expect(tile).toContainText('the reference files it under Hoodia alstonii', { timeout: 15_000 }); // base: "an older name of Hoodia alstonii"
@@ -91,7 +91,7 @@ test("r86f U3 1b (round eighty-seven): a kind recorded when the plant was filed 
   expect(await stored(page, 'accession', 'olderKind')).toEqual(['gbif']);
   await page.unroute(/\/api\/sheets\?/);
   await page.route(/\/api\/sheets\?/, (r) => r.abort());
-  await page.goto('/');
+  await page.goto('/?view=mine');
   await ready(page);
   const tile = page.locator('a.tile[href="/species/ceropegia-alstonii"]').first();
   await expect(tile).toContainText("GBIF's name for Hoodia alstonii", { timeout: 15_000 });
@@ -105,7 +105,7 @@ test('r86f U3 2: guard: an older name, the sheets read, still says "an older nam
   await page.route(/\/api\/entries\?/, (r) => json(r, []));
   await page.route(/\/api\/sheets\?/, (r) => json(r, [SHEET]));
   await keptAsTyped(page, 'Trichocaulon alstonii');
-  await page.goto('/');
+  await page.goto('/?view=mine');
   await ready(page);
   await expect(page.locator('a.tile[href="/species/trichocaulon-alstonii"]').first()).toContainText('an older name of Hoodia alstonii', { timeout: 15_000 });
 });

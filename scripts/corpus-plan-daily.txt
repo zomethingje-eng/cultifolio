@@ -12,6 +12,7 @@ if-exists grow-keys.txt dossier --keys grow-keys.txt --grid climate --bulk bulk 
 dossier --fill elsewhere
 daily dossier --fill inat
 daily dossier --fill bhl
+daily dossier --fill openalex --bulk bulk
 dossier --index
 review Read the grow line ("grow: G species added … T to build"), the build's last line ("B built, K kept of T; index now N species") and drops.txt if one was written, the fills' lines (iNaturalist's, BHL's: "U not answered"), and the index's ("index: I species"). Stop, and paste the end of corpus-step.log back, if the build built fewer than it was given, if BHL says more than a few hundred "not answered", or if the index holds fewer species than the day before.
 expect let T /; ([\d,]+) to build/

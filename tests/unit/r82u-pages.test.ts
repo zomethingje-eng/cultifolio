@@ -143,8 +143,8 @@ describe('r82u: the about page is true of each change', () => {
     expect(how).toContain('A habitat climate read from fewer than 12 records, or from fewer than 5 grid cells, is marked "from few records" on the page\'s figures and in its climate section');
     expect(how).not.toContain('under a dozen the page says the evidence is thin');
   });
-  it('says a page built now has no Papers section, and why its record says so', () => {
-    expect(how).toContain("No species page lists published papers. The reference does not ask OpenAlex for them, and each page's record of its sources says OpenAlex was not asked, and why."); // round eighty-five: every page is built since
+  it('says a page lists its papers once the fill has asked for it, and that a page not asked says so', () => {
+    expect(how).toContain('A species page lists, under Literature, the published works whose title names its species, as OpenAlex counts them, once the fill has asked OpenAlex for that page; a page not yet asked says so in its record of sources'); // round 135 (round eighty-five: no page listed papers)
   });
   it('names the regions\' scheme where the species page links it', () => {
     expect(how).toMatch(/<span id="regions">A range is in Kew's units, the level-3 regions of the World Geographical Scheme/);

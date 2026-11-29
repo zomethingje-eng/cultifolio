@@ -64,7 +64,7 @@ test('r63fv front 3: a grower\'s own tiles on the front page credit the photogra
   });
   await page.goto('/plants'); await ready(page);
   await inject(page, [['accession', 'r63fvc', 'acc', '2026-0001'], ['accession', 'r63fvc', 'taxonName', 'Copiapoa cinerea'], ['accession', 'r63fvc', 'status', 'growing'], ['accession', 'r63fvc', 'nameKind', 'species']], Date.now() - 86_400_000, 'r63fvcreditaaaaa');
-  await page.goto('/'); await ready(page);
+  await page.goto('/?view=mine'); await ready(page);
   const cred = page.locator('a.tile .cred').first();
   await expect(cred).toHaveText('Photo: CC BY, Jane Doe', { timeout: 20_000 });
 });

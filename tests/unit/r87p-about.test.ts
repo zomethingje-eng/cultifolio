@@ -83,6 +83,7 @@ describe('r87p about 2: the sources are /about/how\'s table, row for row', () =>
     'CITES Appendices': /^CITES Appendices$/,
     ChromoDB: /^ChromoDB/,
     'WFO Plant List': /^WFO Plant List$/,
+    OpenAlex: /^OpenAlex$/,
     'Biodiversity Heritage Library': /^Biodiversity Heritage Library$/
   };
   it('the table has its rows', () => expect(rows.length).toBeGreaterThanOrEqual(11));

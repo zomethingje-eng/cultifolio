@@ -101,7 +101,7 @@ test('a grower\'s home says what needs them: sowings in the tray and plants with
   await page.fill('#f-date', `${ago.getFullYear()}-${String(ago.getMonth() + 1).padStart(2, '0')}-${String(ago.getDate()).padStart(2, '0')}`);
   await page.getByRole('button', { name: /^Add/ }).click();
   await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
-  await page.goto('/');
+  await page.goto('/?view=mine');
   await ready(page); // a server-drawn page: hydrated before the first press (round seventy-five; r75h-harness)
   const today = page.locator('.today');
   await expect(today.locator('.line', { hasText: 'without a photograph in the last twelve months' })).toBeVisible();
@@ -127,7 +127,7 @@ test('a grower\'s home says what needs them: sowings in the tray and plants with
   await page.goto('/plants');
   await expect(page.locator('.accrow .fig', { hasText: 'watered 21 d ago' })).toBeVisible();
   await expect(page.locator('.accrow .fig.due')).toHaveCount(1);
-  await page.goto('/');
+  await page.goto('/?view=mine');
   await ready(page); // a server-drawn page: hydrated before the first press (round seventy-five; r75h-harness)
   await expect(page.locator('.today .line', { hasText: '1 of 1 plants past their watering rhythm' })).toBeVisible(); // watered once, 21 days ago: overdue, not "no watering recorded" (round fifty-three, 3)
   await page.locator('.today .line', { hasText: 'past their watering rhythm' }).click();
@@ -355,7 +355,7 @@ test('the front page offline asks for the catalogue once and offers a retry, nev
   const withWorker = browserName === 'chromium';
   const ctx = await browser.newContext(withWorker ? {} : { serviceWorkers: 'block' });
   const page = await ctx.newPage();
-  await page.goto('/');
+  await page.goto('/?view=mine');
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
   if (withWorker) await page.evaluate(() => navigator.serviceWorker.ready); // a collection page registers it (round seventy-three)
   await page.getByRole('button', { name: /^Add/ }).click();
@@ -363,7 +363,7 @@ test('the front page offline asks for the catalogue once and offers a retry, nev
   // The reference unreachable: the route is on the context, so the worker's own fetch of the bucket fails too (worker network events are on in the config).
   let calls = 0;
   await ctx.route(/\/api\/(index|entries)/, (r) => { calls++; r.abort(); });
-  await page.goto('/');
+  await page.goto('/?view=mine');
   await ready(page); // a server-drawn page: hydrated before the first press (round seventy-five; r75h-harness)
   await expect(page.locator('.tile .im.ph', { hasText: 'reference not reached' })).toBeVisible();
   await goneQuiet(page, 1500); // a negative, read once the page has asked for nothing for 1500 ms (helpers/settled.ts): no request may follow
@@ -488,7 +488,7 @@ test('the one search box finds a plant by its number, and the cold floor is one 
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
   await page.getByRole('button', { name: /^Add/ }).click();
   await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
-  await page.goto('/');
+  await page.goto('/?view=mine');
   await page.waitForLoadState('networkidle'); // a value typed before hydration is dropped when the bound input hydrates
   await page.fill('.searchbar', `${year()}-0001`);
   await expect(page.locator('.plantsfound .accrow')).toHaveCount(1);
@@ -1006,7 +1006,7 @@ test('round thirty-four: a genus address opens the catalogue for a grower with p
   await page.getByRole('link', { name: 'Add one to my plants' }).click();
   await addPlant(page);
   // the front page is the grower's own species now
-  await page.goto('/');
+  await page.goto('/?view=mine');
   await expect(page.getByRole('button', { name: 'Your species' })).toHaveAttribute('aria-pressed', 'true');
   // but the genus page's own address (the sitemap's, a shared link's) shows the genus
   await page.goto('/?by=genus&open=copiapoa');
@@ -1060,7 +1060,7 @@ test('round forty: on "Your species" the search box stays on the device; the cat
   await addPlant(page);
   const searches: string[] = [];
   page.on('request', (r) => { if (r.url().includes('/api/search')) searches.push(r.url()); });
-  await page.goto('/');
+  await page.goto('/?view=mine');
   await ready(page); // a server-drawn page: hydrated before the first press (round seventy-five; r75h-harness)
   await expect(page.getByRole('button', { name: 'Your species' })).toHaveAttribute('aria-pressed', 'true');
   // A number, a field number, a name: found on the device, and nothing goes to the server or the URL (R2-1).
@@ -1407,7 +1407,7 @@ test('round fifty: on a phone the first screen of the catalogue, My plants and a
   const last = await placeRows.nth(1).boundingBox();
   expect(last!.y + last!.height).toBeLessThanOrEqual(fs.bottom + 1);
   // the grower's front page: Today under the toolrow, the own tiles three to a row, the second tile on the first screen
-  await page.goto('/'); // a grower's own page is the bare `/` (round 102 leaves it so)
+  await page.goto('/?view=mine'); // a grower's own page is the bare `/` (round 102 leaves it so)
   fs = await firstScreen(page);
   const own = page.locator('.hgrid.mine a.tile');
   await expect(own).toHaveCount(2);
@@ -1586,7 +1586,7 @@ test('round fifty-three: the Today tab lists what needs you by place, "no wateri
   await none.locator('.lookrow').click();
   await expect(none.locator('.why')).toContainText('added 25 d ago, no watering yet');
   // the front page's line says the two apart
-  await page.goto('/');
+  await page.goto('/?view=mine');
   await expect(page.locator('.today .line', { hasText: '1 of 2 plants past their watering rhythm, and 1 with no watering recorded yet' })).toBeVisible();
   // the frost in the forecast: on the front page as a line, on the Today tab as the card, and under the top bar on every other tab, going to the Today tab
   await expect(page.locator('.today .line', { hasText: 'Frost forecast: -2.0 °C' })).toBeVisible();
@@ -1615,7 +1615,7 @@ test('round fifty-three: the Today tab lists what needs you by place, "no wateri
 
 test('round fifty-four: the selected segment of "Your species / All" stays readable while hovered, as a phone leaves it after a tap (1)', async ({ page }) => {
   await page.goto('/plants/new?species=Refusia%20testii&key=999'); await ready(page); await addPlant(page);
-  await page.goto('/');
+  await page.goto('/?view=mine');
   const all = page.locator('.viewseg button', { hasText: 'All' });
   await all.click();
   const on = page.locator('.viewseg button.on');

@@ -47,7 +47,7 @@ const PAGES: Array<{ path: string; sels: string[]; open?: (p: Page) => Promise<v
   { path: '/browse?view=list', sels: ['.bv .rail', '.bv .rail .sec', '.bv .rail .note', '.bv .opener', '.bv .tip button', 'table.list td', 'table.list thead th', '.bv .tools', '.bv .foot'] },
   { path: '/browse?view=map', sels: ['.bv .legend', '.bv .foot'] },
   { path: '/region/chile-north', sels: ['section.lens', 'section.lens .sec', '.bv .count'] },
-  { path: '/', sels: ['section.pins .sec', 'section.pins li', 'section.pins .foot'] },
+  { path: '/?view=mine', sels: ['section.pins .sec', 'section.pins li', 'section.pins .foot'] },
   { path: '/browse', sels: ['dialog .listcol', 'dialog .src'], open: async (p) => { await p.getByRole('button', { name: 'Pick regions on a map' }).click(); await expect(p.locator('dialog .listcol')).toContainText('Southern Africa', { timeout: 20_000 }); } }
 ];
 
@@ -59,7 +59,7 @@ async function measured(context: BrowserContext, percent: number): Promise<Recor
   const out: Record<string, Record<string, number | null>> = {};
   for (const p of PAGES) {
     await page.goto(p.path); await ready(page);
-    if (p.path === '/') await expect(page.locator('section.pins li').first()).toBeVisible({ timeout: 15_000 });
+    if (p.path === '/?view=mine') await expect(page.locator('section.pins li').first()).toBeVisible({ timeout: 15_000 });
     if (p.path.startsWith('/region')) await expect(page.locator('section.lens')).toBeVisible({ timeout: 15_000 });
     if (p.path.includes('view=list')) await expect(page.locator('.bv .opener')).toBeVisible();
     await p.open?.(page);
@@ -115,7 +115,7 @@ test('r87s2u 1: a merge\'s preview says a file\'s pins as pinned views, not the 
 test('r87s2u 6: a pin of a region the reference no longer holds says so, and its page shows the rest of the view @phone', async ({ page }) => {
   allowWrites(60_000);
   await grower(page, pinRows('?r=XYZ&f=cactaceae', 'Cactaceae native to a region gone', ['k2735933', 'k2735990']));
-  await page.goto('/'); await ready(page);
+  await page.goto('/?view=mine'); await ready(page);
   const row = page.locator('section.pins li', { hasText: 'Cactaceae native to a region gone' });
   // 9311e8b: "2 species · …" of the family alone, and no word of the region.
   await expect(row).toContainText('its region XYZ is no longer in the reference', { timeout: 15_000 });
@@ -159,7 +159,7 @@ test('r87s2u 8: no chips, tags or filled cells outside the tracker; even footer 
     expect(box!.height).toBeGreaterThanOrEqual(40);
   }
   // You grow on a tile: a line under the name, not a chip over the photograph (9311e8b: absolute, green).
-  await page.goto('/'); await ready(page);
+  await page.goto('/?view=mine'); await ready(page);
   const chip = page.locator('a.tile .ownchip').first();
   await expect(chip).toHaveText('2026-0001', { timeout: 15_000 });
   expect(await chip.evaluate((e) => [getComputedStyle(e).position, getComputedStyle(e).backgroundColor, !!e.closest('.tx')])).toEqual(['static', 'rgba(0, 0, 0, 0)', true]);

@@ -36,7 +36,7 @@
   <section class="brief" aria-labelledby="brief-h">
     <h2 id="brief-h">In brief</h2>
     <ul>
-      <li>Each species page is built ahead of time from public data (GBIF, Kew's WCVP, CHELSA, ETOPO, NASA POWER, Natural Earth, iNaturalist, Wikimedia Commons, Wikidata, Wikipedia, Kew's extinction risk predictions, CITES Appendices, ChromoDB, WFO Plant List, Biodiversity Heritage Library), and every figure names its source.</li>
+      <li>Each species page is built ahead of time from public data (GBIF, Kew's WCVP, CHELSA, ETOPO, NASA POWER, Natural Earth, iNaturalist, Wikimedia Commons, Wikidata, Wikipedia, Kew's extinction risk predictions, CITES Appendices, ChromoDB, WFO Plant List, OpenAlex, Biodiversity Heritage Library), and every figure names its source.</li>
       <li>Nothing about a species is written for its page by a person or by AI, apart from credited quotations (<a href="#written">who wrote the templates</a>).</li>
       <li>A source that did not answer is said as "not checked", and one the build or this site did not ask as "not asked", each with why; never as "none".</li>
       <li>Your own plants are kept in this browser. They leave it only through sync, encrypted with a key only you hold, or a backup you download. A name you type or import may be looked up in the catalogue, as <a href="#privacy">the privacy section</a> says.</li>
@@ -73,6 +73,7 @@
       <tr><th scope="row">CITES Appendices</th><td>Whether the plant is listed in Appendix I, II or III, and by which listing, read from the Appendices themselves.</td><td>The Convention's text, transcribed by hand and linked; nothing of Species+ is used</td></tr>
       <tr><th scope="row">ChromoDB (IAPT/IOPB chromosome data)</th><td>Chromosome counts as published, each with its reference.</td><td><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></td></tr>
       <tr><th scope="row">WFO Plant List</th><td>Whether World Flora Online accepts the page's name, holds it as a synonym, or does not hold it.</td><td><a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></td></tr>
+      <tr><th scope="row">OpenAlex</th><td>The works whose title names the species (<a href="#papers">Published papers</a>).</td><td><a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></td></tr>
       <tr><th scope="row">Biodiversity Heritage Library</th><td>A link to the page where a name was published, where its resolver gives one page for exactly Kew's citation.</td><td>A link only: nothing of BHL's is copied</td></tr>
       <tr><th scope="row">National checklists, through GBIF</th><td>A country-level range, only for a name Kew's checklist has no entry for, said as that.</td><td>Per checklist, as GBIF publishes it</td></tr>
     </tbody>
@@ -472,7 +473,14 @@
   </details>
 
   <h3 id="papers">Published papers</h3>
-  <p class="sum">No species page lists published papers. The reference does not ask OpenAlex for them, and each page's record of its sources says OpenAlex was not asked, and why.</p>
+  <p class="sum">A species page lists, under Literature, the published works whose title names its species, as OpenAlex counts them, once the fill has asked OpenAlex for that page; a page not yet asked says so in its record of sources. Nothing is summarised.</p>
+  <details class="full in-full"><summary>The rules in full<span class="sr">: published papers</span></summary>
+  <ul class="rules">
+    <li id="lit-rule">The match: the page's accepted name as a phrase in the work's title, never in its abstract alone; an article, review, book chapter or preprint; with a DOI. A dataset's DOI (GBIF's, DiSSCo's), a specimen record and a work whose title does not name the species are never listed. On 200 pages spread through the reference, the rule kept papers on 107 of the 149 that had any under a title-or-abstract rule, and on no page that had none.</li>
+    <li>The lists: the three most cited, then the three newest that are not among them; each with its DOI in full, "book chapter" or "preprint" after the venue, and "free to read" where OpenAlex says a copy is free (not "open access": the flag covers copies free without an open licence). "Papers by decade" counts every work the rule finds, and the decades sum to "All N", which opens the same search on OpenAlex.</li>
+    <li>The asking: one request a page where it has 100 works or fewer (the most cited first; the newest and the decades read from the same answer), three where it has more; at five requests a second, under OpenAlex's thirty. OpenAlex's searches are paid past a free daily allowance; the site's are paid for. A page is asked once; its papers stay as read until it is asked again, and its record says on which day.</li>
+  </ul>
+  </details>
   </section>
 
   <!-- ─────────────────────────── The species list ─────────────────────────── -->

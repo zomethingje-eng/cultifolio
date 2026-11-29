@@ -1,4 +1,4 @@
-# Plan 135: new measures (SPECIES 24)
+# Plan: new measures (SPECIES 24)
 
 The species hand-off's round 24 is "a builder and corpus round: a plan, the counts, a dry run, then the fill. Each
 measure is drawn only after its plan states its source, licence, resolution and years." This is the plan, written 27
@@ -36,7 +36,7 @@ the sea (the inspect's own window, the Gulf of Guinea, held none):
   than the 10 to 15 mm usually published for it. **Before it is drawn**, the packed figure is checked against a published
   station series (FAO's CLIMWAT, or a national service's Penman–Monteith normals) for three places; the unit is not
   taken as settled until it agrees (rule 3).
-- The packer now names evapotranspiration's files (`FILE_NAME`: folder `pet`, files `pet_penman`), in the clone (round 135).
+- The packer now names evapotranspiration's files (`FILE_NAME`: folder `pet`, files `pet_penman`), in the clone (its code round).
 
 ## What it takes
 
@@ -67,7 +67,7 @@ the sea (the inspect's own window, the Gulf of Guinea, held none):
 
 ## The order
 
-1. Round 135 (code, gated): the packer's new layers, the builder's readers, the year panel's two rows, "How cold it
+1. Its code round (gated): the packer's new layers, the builder's readers, the year panel's two rows, "How cold it
    gets"'s two figures, the Ground slot's range, /about/how and the Data page with each source and licence (rule 5);
    tests on a fixture grid. Pages unchanged until the corpus step.
 2. The download and the pack (about 4.5 GB, then the grid), between daily runs.

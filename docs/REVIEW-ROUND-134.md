@@ -29,4 +29,10 @@ two requests at a time as Wikimedia asks, was complete. On 28 November 2026 it w
 
 ## Gate and deploy
 
-(Written at the gate.)
+- svelte-check 0 errors in 1,928 files. The app gate, Chromium at two workers, WebKit and Firefox at one, two runs: the
+  first stopped at its unit tests on r67v-leftover 3's 20 ms wait (now a poll); the second: 6,618 unit tests, 3,100
+  browser tests, every test first time in every engine.
+- Committed as 8001dbe and pushed on 28 November 2026; `node scripts/deploy.mjs` deployed version e5a2d9e0 on its first
+  try, live check 24 of 24 (the front page's seven photographs from the site's copies). The live Welwitschia mirabilis
+  page names 113 addresses on img.cultifolio.com and none on upload.wikimedia.org; the served policy is
+  `img-src 'self' data: blob: https://img.cultifolio.com`.

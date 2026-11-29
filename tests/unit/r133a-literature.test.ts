@@ -20,7 +20,7 @@ function fetcher(cited: unknown[], newest: unknown[], years: Array<{ key: string
   const f = (async (url: string) => {
     asked.push(url);
     if (url.includes('group_by=')) return { status: 'ok', data: { group_by: years } };
-    if (url.includes('per-page=200')) return { status: 'ok', data: { meta: { count }, results: cited } };
+    if (url.includes('per-page=100')) return { status: 'ok', data: { meta: { count }, results: cited } };
     return { status: 'ok', data: { results: newest } };
   }) as unknown as JsonFetcher;
   return { f, asked };
@@ -30,7 +30,7 @@ describe('literature by the name in the title', () => {
   it('asks the name as a phrase in the title, the four types, with a DOI; the key only when given', () => {
     const q = titleQuery('Welwitschia mirabilis', 'all');
     expect(q).toContain('filter=title.search:%22Welwitschia%20mirabilis%22,type:article|review|book-chapter|preprint,has_doi:true');
-    expect(q).toContain('sort=cited_by_count:desc&per-page=200');
+    expect(q).toContain('sort=cited_by_count:desc&per-page=100');
     expect(q).not.toContain('api_key');
     expect(titleQuery('Welwitschia mirabilis', 'newest', 'K')).toContain('sort=publication_date:desc');
     expect(titleQuery('Welwitschia mirabilis', 'years', 'K')).toMatch(/group_by=publication_year&api_key=K$/);
@@ -46,7 +46,7 @@ describe('literature by the name in the title', () => {
     expect(p).toMatchObject({ doi: '10.1/x', url: 'https://doi.org/10.1/x', kind: 'book chapter', free: true, cited: 5, venue: 'A Journal', list: 'cited' });
     expect(titlePaper(W({ open_access: { is_oa: false } }), n, 'cited')!.free).toBeUndefined();
   });
-  it('a page of 200 works or fewer: one ask; the three most cited and the three newest share no paper; the decades sum to All N', async () => {
+  it('a page of 100 works or fewer: one ask; the three most cited and the three newest share no paper; the decades sum to All N', async () => {
     const all = [
       ...[1, 2, 3].map((i) => W({ doi: `https://doi.org/10.1/c${i}`, cited_by_count: 100 - i, publication_year: 1990 + i })),
       ...[1, 2, 3].map((i) => W({ doi: `https://doi.org/10.1/n${i}`, cited_by_count: 10 - i, publication_year: 2026 - i })),
@@ -64,7 +64,7 @@ describe('literature by the name in the title', () => {
     expect(r.data.total).toBe(8);
     expect(JSON.stringify(r.data)).not.toContain('api_key');
   });
-  it('a page of more than 200 works asks for its newest and its years too', async () => {
+  it('a page of more than 100 works asks for its newest and its years too', async () => {
     const cited = [1, 2, 3, 4].map((i) => W({ doi: `https://doi.org/10.1/c${i}`, cited_by_count: 100 - i }));
     const newest = [W({ doi: 'https://doi.org/10.1/c1' }), ...[1, 2, 3].map((i) => W({ doi: `https://doi.org/10.1/n${i}` }))];
     const { f, asked } = fetcher(cited, newest, [{ key: '2019', count: 150 }, { key: '2024', count: 100 }], 250);

@@ -76,7 +76,7 @@ test.describe('phone', () => {
   test('Enter on a number two plants share opens the chooser at that number, not one of the two (records 4)', async ({ page }) => {
     await page.goto('/plants'); await ready(page);
     await inject(page, [...plant('r-two-a', '2026-0042', 'Copiapoa cinerea'), ...plant('r-two-b', '2026-0042', 'Copiapoa cinerea', { cultivar: 'B' })], Date.now() - 3_600_000);
-    await page.goto('/'); await ready(page);
+    await page.goto('/?view=mine'); await ready(page);
     const box = page.locator('input[type=search]').first();
     await box.fill('2026-0042');
     await expect(page.locator('.plantsfound a')).toHaveCount(2);

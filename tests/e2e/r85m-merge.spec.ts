@@ -37,7 +37,7 @@ test('r85m 1: /labels does not move as its plants arrive (W12) @phone', chromium
 test('r85m 2: two plants of one species are counted in words on the front page (W11) @phone', async ({ page }) => {
   await page.goto('/plants'); await ready(page);
   await inject(page, plants(2, () => 'Copiapoa cinerea'), Date.now() - 86_400_000, 'mmmmmmmmmmmmmmm2');
-  await page.goto('/'); await ready(page);
+  await page.goto('/?view=mine'); await ready(page);
   await expect(page.locator('a.tile .ownchip').first()).toHaveText('2 plants'); // r85base: "× 2"
 });
 

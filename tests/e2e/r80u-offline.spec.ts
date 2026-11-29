@@ -114,7 +114,7 @@ test('r80u offline 3: after the smaller install, with the network gone, every pa
   // owner's second predeploy; Safari has no idle callback and waited two seconds, so the region was not kept).
   await expect.poll(() => page.evaluate(async (us) => (await Promise.all(us.map((u) => caches.match(u)))).filter((r) => !r).length, maps), { timeout: 10_000 }).toBe(0);
   net.cut();
-  const pages: Array<[string, RegExp]> = [['/plants', /plants/i], [`/plants/${acc}`, /Copiapoa cinerea/], ['/plants/new', /Add a plant/], ['/places', /space/i], ['/propagation', /Batches/], ['/propagation/new', /./], ['/today', /Today/], ['/labels', /Labels/], ['/backup', /Backup/i], ['/settings', /Settings/], ['/', /Species/], ['/species/copiapoa-cinerea', /Copiapoa cinerea/]];
+  const pages: Array<[string, RegExp]> = [['/plants', /plants/i], [`/plants/${acc}`, /Copiapoa cinerea/], ['/plants/new', /Add a plant/], ['/places', /space/i], ['/propagation', /Batches/], ['/propagation/new', /./], ['/today', /Today/], ['/labels', /Labels/], ['/backup', /Backup/i], ['/settings', /Settings/], ['/?view=mine', /Species/], ['/species/copiapoa-cinerea', /Copiapoa cinerea/]];
   for (const [to, h] of pages) {
     await page.goto(to);
     await ready(page);

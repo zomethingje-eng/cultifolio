@@ -1,0 +1,16 @@
+# Round 135 (docs/REVIEW-ROUND-135.md, docs/PLAN-133.md): the backlog of literature, every page asked of OpenAlex once
+# by the title rule, under a day's allowance of 60,000 requests (the owner's prepaid usage; about $55 for 54,372 pages).
+# Resumable: a stop is run again with the same command. Then the index, a review that checks its own figures, the
+# upload and the live check.
+backup
+dossier --fill openalex --bulk bulk --openalex-budget 60000
+dossier --index
+review Read the fill's line ("OpenAlex on D: P pages asked (R requests; …): O with papers (L listed), N with none …, U not answered"). Stop if more than a few hundred were not answered, or if the pages with papers are far under half of those asked (the 200-page count found 107 of 200).
+expect let P /OpenAlex on [\d-]+: ([\d,]+) pages asked/
+expect let O /pages asked \([\d,]+ requests; [^)]*\): ([\d,]+) with papers/
+expect let I /index: ([\d,]+) species/
+expect P >= 50000
+expect O >= 25000
+expect I >= 54372
+upload
+live-check

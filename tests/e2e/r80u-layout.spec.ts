@@ -106,7 +106,7 @@ test('r80u layout 10: a "You grow" tile\'s number does not cover its placeholder
   await page.addInitScript(() => { try { localStorage.setItem('cultifolio.prefs', JSON.stringify({ referencePhotos: false })); } catch { /* fine */ } });
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
   await addPlant(page);
-  await page.goto('/'); await ready(page);
+  await page.goto('/?view=mine'); await ready(page);
   const tile = page.locator('a.tile', { has: page.locator('.ownchip') }).first();
   await expect(tile.locator('.ini')).toBeVisible();
   const chip = (await tile.locator('.ownchip').boundingBox())!;

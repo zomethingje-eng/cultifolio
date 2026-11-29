@@ -65,7 +65,9 @@ const MIN_GAP_MS: Record<string, number> = {
   'wikimedia': 350,
   // Wikidata's query service: a SPARQL query a second at most, inside its 60 s of processing a minute for a client.
   'query.wikidata.org': 1100,
-  'api.openalex.org': 1100,
+  // OpenAlex: 30 requests a second for a free key or prepaid usage, 10 with none (help.openalex.org/api/authentication,
+  // read 28 November 2026); asked at 5 a second (round 135), well inside it.
+  'api.openalex.org': 200,
   // IPNI's own records, asked by the Wikidata proof (round seventy-c; `ipniNames` in sources/wikimedia.ts): at most once a second.
   'www.ipni.org': 1100,
   'power.larc.nasa.gov': 2100,

@@ -121,7 +121,7 @@ test('r62a sheets: a sheets request still running after five seconds says so, an
 test('r62a sheets (grower 3): the front page\'s line says the resting months were not checked', async ({ page }) => {
   await seeded(page, plants(2));
   await page.route(/\/api\/sheets/, (r) => r.abort('internetdisconnected'));
-  await page.goto('/'); await ready(page);
+  await page.goto('/?view=mine'); await ready(page);
   await expect(page.locator('.today .line.withact', { hasText: 'past their' })).toContainText('resting months not checked: the species sheets did not answer', { timeout: 30_000 });
 });
 
@@ -435,7 +435,7 @@ test('r62a a11y-perf 61-5: a returning grower\'s front page at 1280 shifts by le
   const cdp = await page.context().newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   // Settled by the page's own signs, not a fixed pause (round sixty-two, at the merge; the words review's 24): the grower's
   // rows drawn, then fonts, two frames and a task.
-  await page.goto('/'); await ready(page); await page.locator('a.accrow, a.tile').first().waitFor(); await framesSettled(page);
+  await page.goto('/?view=mine'); await ready(page); await page.locator('a.accrow, a.tile').first().waitFor(); await framesSettled(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.1);
   expect(await page.evaluate(() => (window as unknown as { __sawHead: boolean }).__sawHead)).toBe(false);

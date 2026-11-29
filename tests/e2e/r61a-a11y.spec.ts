@@ -334,7 +334,7 @@ test('r61a a11y-perf 15: a space with more than 50 plants draws 50 rows and says
 test('r61a G11: Today\'s photograph count and the list its line opens agree', async ({ page }) => {
   const rows = plants(3);
   rows.push(['accession', 'ap1', 'acquired', dayAgo(400)], ['accession', 'ap2', 'acquired', dayAgo(400)], ['accession', 'ap3', 'acquired', dayAgo(20)]);
-  await seeded(page, rows, '/');
+  await seeded(page, rows, '/?view=mine'); // round 135: the grower's species view has its own address
   const line = page.locator('.today .line', { hasText: 'without a photograph' });
   await expect(line).toContainText('2 of 3 plants');
   await line.click();

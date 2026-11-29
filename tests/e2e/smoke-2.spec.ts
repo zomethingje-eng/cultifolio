@@ -141,12 +141,12 @@ test('every control has a name, headings do not jump, images have alt text, mute
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(page.locator('.tree .row', { hasText: 'Bench A' })).toBeVisible(); // the write is on screen before the page is left (round twenty-seven, R2-1)
   const findings: string[] = [];
-  for (const r of ['/', '/plants', '/plants/new', '/places', '/propagation', '/propagation/new', '/labels', '/backup', '/sync', '/today', '/offline', '/about/how', '/species/copiapoa-cinerea', '/species/refusia-testii', `/plants/${acc}`]) {
+  for (const r of ['/?view=mine', '/plants', '/plants/new', '/places', '/propagation', '/propagation/new', '/labels', '/backup', '/sync', '/today', '/offline', '/about/how', '/species/copiapoa-cinerea', '/species/refusia-testii', `/plants/${acc}`]) {
     await page.goto(r);
     await expect(page.locator('h1')).toBeVisible();
     // This reader grows a plant: `/` draws the visitor's front page until the collection opens, then the grower's. Scan
     // the grower's, not the moment between (round 102: WebKit once read it then, with no H1 drawn).
-    if (r === '/') await expect(page.locator('h1')).toHaveText('Species');
+    if (r === '/?view=mine') await expect(page.locator('h1')).toHaveText('Species');
     if (r === '/places') await page.getByRole('button', { name: 'New space' }).click();
     if (r === `/plants/${acc}`) { await page.getByRole('button', { name: 'Record…' }).click(); await page.locator('#ev-kinds input[value="measure"]').check(); await more(page, 'Edit'); await more(page, 'Move…'); } // round 125
     if (r === '/sync') await page.getByRole('button', { name: 'I have a key' }).click();
@@ -204,7 +204,7 @@ test('every control has a name, headings do not jump, images have alt text, mute
   });
   for (const scheme of ['dark', 'light'] as const) {
     await page.emulateMedia({ colorScheme: scheme });
-    await page.goto('/');
+    await page.goto('/?view=mine'); // round 135: the grower's species view
     await expect(page.locator('a.tile .ph .cap').first()).toBeVisible();
     const ph = await placeholder();
     expect(ph?.text).toBe('reference photograph off');
@@ -605,7 +605,7 @@ test('pages about your own plants ask no outside host for anything unless the re
   await expect(offer.locator('.why')).toBeHidden();
   await page.goto('/plants');
   await expect(page.locator('.accrow')).toHaveCount(1);
-  await page.goto('/');
+  await page.goto('/?view=mine');
   await page.waitForLoadState('networkidle');
   await expect(page.locator('a.tile', { hasText: 'Welwitschia' }).first()).toContainText('reference photograph off'); // the own tile, without its photograph
   await goneQuiet(page, 500); // a negative, read once the page has asked for nothing for 500 ms (helpers/settled.ts): no request may follow
@@ -647,7 +647,7 @@ test('hovering a species link on a page about your own plants sends nothing; the
   await page.getByRole('link', { name: 'Species page' }).hover();
   await goneQuiet(page, 700); // a negative, read once the page has asked for nothing for 700 ms (helpers/settled.ts): no request may follow
   expect(data.filter((u) => u.includes('/species/'))).toEqual([]);
-  await page.goto('/');
+  await page.goto('/?view=mine');
   await ready(page); // a server-drawn page: hydrated before the first press (round seventy-five; r75h-harness)
   await expect(page.locator('a.tile', { hasText: 'Copiapoa' }).first()).toBeVisible();
   await page.locator('a.tile', { hasText: 'Copiapoa' }).first().hover(); // an own tile
@@ -718,7 +718,7 @@ test('a returning grower never sees the catalogue or "You grow 0" while the coll
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
   await page.getByRole('button', { name: /^Add/ }).click();
   await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
-  await page.goto('/'); // a grower's own page is the bare `/` (round 102 leaves it so)
+  await page.goto('/?view=mine'); // a grower's own page is the bare `/` (round 102 leaves it so)
   await expect(page.getByRole('heading', { name: 'You grow' })).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('cultifolio.hasMine'))).toBe('1');
   // next load: the collection is slow to open; the page holds a skeleton, not the catalogue
@@ -732,7 +732,7 @@ test('a returning grower never sees the catalogue or "You grow 0" while the coll
       return req;
     } as typeof open;
   });
-  await page.goto('/'); // a grower's own page is the bare `/` (round 102 leaves it so)
+  await page.goto('/?view=mine'); // a grower's own page is the bare `/` (round 102 leaves it so)
   await expect(page.locator('.skeleton')).toBeVisible();
   await expect(page.locator('.chiprow')).toHaveCount(0);
   await expect(page.getByText('You grow 0')).toHaveCount(0);

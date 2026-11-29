@@ -42,7 +42,7 @@ test('W8: a plant filed under its genus has a genus tile, never "loading…" @ph
   allowWrites(30_000);
   await opened(page, '/');
   await inject(page, [...plant('g1', '2026-0001', 'Echeveria', [['accession', 'g1', 'cultivar', 'Lola'], ['accession', 'g1', 'nameKind', 'cultivar']]), ...plant('s1', '2026-0002', 'Copiapoa cinerea', [['accession', 's1', 'nameKind', 'species']])], Date.now() - 86_400_000, 'r85uuuuuuuuuuuu1');
-  await page.goto('/'); await ready(page);
+  await page.goto('/?view=mine'); await ready(page);
   const tile = page.locator('.hgrid.mine a.tile', { hasText: 'Echeveria' });
   await expect(tile).toBeVisible({ timeout: writeWait(15_000, 50) });
   // The species' tile has settled (its photograph or its placeholder), so the genus's has had every chance to.

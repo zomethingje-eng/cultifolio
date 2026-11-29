@@ -42,6 +42,9 @@ names the source of each figure and photograph, with its licence:
                                                   to the same search on iNaturalist
   Wikimedia Commons photographs                   CC0, public domain, CC BY, CC BY-SA per file
   Wikipedia summaries                             CC BY-SA 4.0
+  OpenAlex (the titles, authors, venues, years,   CC0 1.0
+    DOIs, citation counts and open-access flags
+    of the works whose title names a species)
 
 Read offline by the build from files, matched by identifiers (round
 eighty-seven):

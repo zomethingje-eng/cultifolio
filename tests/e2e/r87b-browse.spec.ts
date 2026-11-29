@@ -189,7 +189,7 @@ test('r87b 8: a grower\'s front page lists the pinned views with what changed si
     ['setting', id, 'href', `/browse${view}`], ['setting', id, 'view', view], ['setting', id, 'label', 'Species native to Namibia'],
     ['setting', id, 'made', '2026-10-01'], ['setting', id, 'seen', '2026-10-12'], ['setting', id, 'n', 2], ['setting', id, 'keys', encodeKeys(['k339841', 'k2735933'])]
   ], Date.now() - DAY);
-  await page.goto('/'); await ready(page);
+  await page.goto('/?view=mine'); await ready(page);
   const pins = page.locator('section.pins');
   await expect(pins.locator('h2')).toHaveText('Your pinned views');
   // After the Following tiles (base: no such section on the front page).
@@ -201,7 +201,7 @@ test('r87b 8: a grower\'s front page lists the pinned views with what changed si
   await expect(page).toHaveURL(/\/browse\?r=NAM$/);
   await expect(page.locator('#bv-since')).toContainText('Refusia testii');
   // No horizontal scroll on a phone's width.
-  await page.goto('/'); await ready(page);
+  await page.goto('/?view=mine'); await ready(page);
   await expect(page.locator('section.pins')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

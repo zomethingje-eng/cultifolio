@@ -10,6 +10,8 @@ import type { PageServerLoad } from './$types';
 /** Rows in the first window: a phone shows about ten; the rest come from /api/rows as the reader nears the end (round forty-seven, 1). */
 export { HOME_WINDOW as _WINDOW } from '$lib/server/catalogue';
 
+/** The front page's lead species (round 135, the owner's choice): its coldest night on record, and where it came from. */
+const LEAD_SLUG = 'welwitschia-mirabilis';
 export const load: PageServerLoad = async ({ platform, fetch, setHeaders, url, cookies, request, locals }) => {
   // One corpus for the whole page: the rows, the opened row's species and the strip (round fifty-eight).
   const c = locals?.corpus ?? (await corpusNow(platform, fetch)); // the hook's load when it held the page (round fifty-nine)
@@ -57,7 +59,9 @@ export const load: PageServerLoad = async ({ platform, fetch, setHeaders, url, c
   // The lead (round eighty-seven; plan D1): one figure from the reference and where it came from, read from the record of
   // the day's first species in the strip that holds it (`leadFrom`). A record that cannot be read leaves the lead out; the
   // page is drawn without it, never with a figure whose source it could not read.
-  const lead = await leadFrom(featured, async (slug) => { const k = await resolveSlug(platform, fetch, slug, c); return k ? getDossier(platform, fetch, k, c) : null; }).catch(() => null);
+  // Round 135 (the owner's decision, 28 November 2026): Welwitschia mirabilis leads every day; the day's strip is asked
+  // only where its record cannot give the lead (a corpus without its climate, as the test corpus is).
+  const lead = await leadFrom([{ slug: LEAD_SLUG }, ...featured.filter((f) => f.slug !== LEAD_SLUG)], async (slug) => { const k = await resolveSlug(platform, fetch, slug, c); return k ? getDossier(platform, fetch, k, c) : null; }).catch(() => null);
   // The Browse table (round eighty-seven; the review of stage 1, B1 and B2). Where the corpus has a browse table
   // (`hasBrowse`), its rows are the browse pages, each with the count its page lists: the TDWG level-3 regions /region
   // names, the families /family lists, the genera with a page /genus lists, and "Grown by someone", the species with

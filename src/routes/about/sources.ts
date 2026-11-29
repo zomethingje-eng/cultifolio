@@ -19,5 +19,7 @@ export const SOURCES = [
   'CITES Appendices',
   'ChromoDB',
   'WFO Plant List',
+  // Round 135: the works whose title names a species (literature, filled).
+  'OpenAlex',
   'Biodiversity Heritage Library'
 ] as const;
