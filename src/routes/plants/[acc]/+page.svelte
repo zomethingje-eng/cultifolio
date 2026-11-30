@@ -8,7 +8,11 @@
   import { site } from '$lib/ui/site.svelte';
   import { detailSentence } from '$lib/ui/ref/head';
   import { localDate, daysBetween } from '$core/dates';
-  import { temp, tempN, rain, deltaT, numberOrNull, fixed, mmToIn, inToMm } from '$core/units';
+  import { temp, tempN, rain, deltaT, numberOrNull, fixed, mmToIn, inToMm, fToC, tempUnit } from '$core/units';
+  import MediumFields from '$lib/ui/grow/MediumFields.svelte';
+  import { emptyMedium, fromFlat, toFlat, isSet as mediumSet, sameMedium, problem as mediumProblem, mediumLine, stepWords, shareOf, partLabel, type Medium } from '$core/medium';
+  import { ROOTS, OUTCOMES, LOW_RANGE, cameThrough, coldWords } from '$core/cold';
+  import { rememberMedium } from '$lib/ui/grow/last-medium';
   import { plural } from '$core/words';
   import { page } from '$app/state';
   import { accNo, sowNo } from '$lib/db/types';
@@ -543,7 +547,7 @@
     ed = k && t === 'note' ? k.ed : localDate(); // today as of opening the form, not as of loading the page (round twenty-four, 2)
     logOpen = true;
     // The first thing to fill: a measurement's first figure, a treatment's product, else the note.
-    setTimeout(() => (document.querySelector<HTMLElement>(t === 'measure' ? '.measures input' : t === 'treat' || t === 'feed' ? '#ev-used' : t === 'repot' ? '#ev-pot' : '#ev-note') ?? document.getElementById('ev-note'))?.focus(), 0);
+    setTimeout(() => (document.querySelector<HTMLElement>(t === 'measure' ? '.measures input' : t === 'treat' || t === 'feed' ? '#ev-used' : t === 'repot' ? '#ev-pot' : t === 'cold' ? '#ev-low' : '#ev-note') ?? document.getElementById('ev-note'))?.focus(), 0);
   }
   /** After a record or a cancel, focus returns to the verb bar and the log line is announced, so a keyboard user is not dropped on the page body. */
   /** The Undo a recorded death offers (round sixty). */
@@ -568,9 +572,9 @@
   backLayer('record', () => logOpen, () => closeLog(undefined, 'back'));
   /** The kind and date of a draft Back kept, for the next "Record…". */
   let kept: { et: EventType; ed: string } | null = null;
-  const draftTyped = () => !!(enote.trim() || eused.trim() || ecause.trim() || emedium.trim() || numberOrNull(epot) != null || Object.values(measures).some((v) => numberOrNull(v) != null) || epollen || escion || estock);
+  const draftTyped = () => !!(enote.trim() || eused.trim() || ecause.trim() || (!esame && mediumSet(emed)) || numberOrNull(elow) != null || numberOrNull(epot) != null || Object.values(measures).some((v) => numberOrNull(v) != null) || epollen || escion || estock);
   function clearDraft() {
-    enote = ''; eused = ''; ecause = ''; measures = {}; epot = ''; emedium = ''; evmsg = '';
+    enote = ''; eused = ''; ecause = ''; measures = {}; epot = ''; emed = emptyMedium(); esame = true; elow = ''; eroots = ''; eoutcome = ''; evmsg = '';
     epollen = null; escion = null; estock = null;
     kept = null;
   }
@@ -586,7 +590,34 @@
   let measures = $state<Record<string, string | number | null>>({});
   // A repot's pot size and medium, both optional, beside its free-text note (round fifty-eight; the grower review).
   let epot = $state<string | number | null>('');
-  let emedium = $state('');
+  /** Round 138 (GROWERS 32 a): a repot's medium as the group, "Same medium" by default where the plant holds one; a change is written on the line, its day the medium's date, and becomes the plant's own. */
+  let emed = $state<Medium>(emptyMedium());
+  let esame = $state(true);
+  let emedKey = $state(0);
+  /** Round 138 (GROWERS 32 b): a cold night's lowest, in the reader's unit; the roots then; the outcome. */
+  let elow = $state<string | number | null>('');
+  let eroots = $state('');
+  let eoutcome = $state('');
+  /** The medium the plant is in now, and the coldest night it came through (round 138). */
+  const medHere = $derived(fromFlat(a));
+  const medHistory = $derived(events.filter((e) => e.t === 'repot' && mediumSet(fromFlat(e))).sort((x, y) => (x.d < y.d ? 1 : -1)));
+  const coldLines = $derived(events.filter((e) => e.t === 'cold'));
+  const coldest = $derived(cameThrough(coldLines));
+  let medEditing = $state(false);
+  let medDraft = $state<Medium>(emptyMedium());
+  let medMsg = $state('');
+  function startMedium() { medDraft = fromFlat(a); medMsg = ''; medEditing = true; void focusNext('#pm input'); }
+  async function saveMedium(e: SubmitEvent) {
+    e.preventDefault();
+    const q = mediumProblem(medDraft);
+    if (q) { medMsg = q.text; return; }
+    await collection.put('accession', id, toFlat(medDraft));
+    if (a && mediumSet(medDraft)) rememberMedium(accNo(a), medDraft);
+    medEditing = false;
+    toast.show(mediumSet(medDraft) ? 'Medium saved.' : 'Medium cleared: not recorded.');
+  }
+  // The repot's medium starts as the plant's own each time the kind is chosen.
+  $effect(() => { if (et === 'repot') untrack(() => { emed = fromFlat(a); esame = true; emedKey++; }); });
   /** A pollinate line's pollen parent, which makes it a cross; a graft line's scion and stock plants (round eighty-seven, F4). Each one of the grower's plants, or none. */
   let epollen = $state<string | null>(null);
   let escion = $state<string | null>(null);
@@ -753,17 +784,26 @@
     evmsg = !ed ? 'Give the entry a date.' : ed > localDate() ? `${ed} is in the future.` : '';
     if (evmsg) { document.getElementById('ev-date')?.focus(); throw new Error(evmsg); }
     const potN = et === 'repot' ? numberOrNull(epot) : null;
+    // A cold night's lowest: typed in the reader's unit, stored in °C, checked as a space's floor is (round 138).
+    const lowN = et === 'cold' ? numberOrNull(elow) : null;
+    const lowC = lowN == null ? null : Math.round((u === 'us' ? fToC(lowN) : lowN) * 100) / 100; // two decimals, as a space's floor: a figure typed in °F reads back as typed
+    if (et === 'cold' && lowC == null) { evmsg = 'Give the lowest it got down to.'; document.getElementById('ev-low')?.focus(); throw new Error(evmsg); }
+    if (lowC != null && (lowC < LOW_RANGE.min || lowC > LOW_RANGE.max)) { evmsg = `${lowN} ${tempUnit(u)} is outside ${temp(LOW_RANGE.min, u)} to ${temp(LOW_RANGE.max, u)}; check the figure.`; document.getElementById('ev-low')?.focus(); throw new Error(evmsg); }
+    // A repot into a new medium: what the group asks is answered first, never fixed (round 138).
+    const medNow = fromFlat(a);
+    const medNew = et === 'repot' && (!esame || !mediumSet(medNow)) && mediumSet(emed) && !sameMedium(emed, medNow) ? emed : null;
+    if (medNew && mediumProblem(medNew)) { evmsg = mediumProblem(medNew)!.text; document.getElementById('ev-med-ask')?.scrollIntoView({ block: 'center' }); throw new Error(evmsg); }
     if (potN != null && potN <= 0) { evmsg = `A pot of ${potN} ${lu} is no pot; leave the size blank if it was not measured.`; document.getElementById('ev-pot')?.focus(); throw new Error(evmsg); }
     const m: Record<string, number> = {};
     // A length is typed in the grower's length units and stored in millimetres (round forty, R2-2; round fifty-eight); heads and leaves are counts.
     for (const [k, v] of Object.entries(measures)) { const n = numberOrNull(v); if (n != null) m[k] = MEASURES.find((x) => x.k === k)?.unit === 'mm' ? toMm(n) : n; } // a cleared box is no measurement, not 0
     if (potN != null) m[POT.k] = toMm(potN); // the pot, in millimetres, beside the plant's own measures (round fifty-eight; the grower review)
-    // The medium is words, so it goes in the note, ahead of whatever else was written (round fifty-eight; the grower review).
-    const note = [et === 'repot' && emedium.trim() ? `Medium: ${emedium.trim()}` : '', enote.trim()].filter(Boolean).join('; ');
+    // Round 138: the medium is the line's own fields now, not words in its note (round fifty-eight put it there).
+    const note = enote.trim();
     // A pollinate line with a pollen parent is a cross, this plant the seed parent; a graft line names the plants its scion
     // and stock came from. Only on their own kinds of line, and only when chosen: no other line carries the fields (round eighty-seven, F4).
     const links = et === 'pollinate' && epollen ? { pollen: epollen } : et === 'graft' && (escion || estock) ? { ...(escion ? { scion: escion } : {}), ...(estock ? { stock: estock } : {}) } : {};
-    const ev = { acc: id, d: ed, t: et, note: note || null, used: et === 'treat' || et === 'feed' ? eused.trim() || null : null, cause: et === 'death' ? ecause.trim() || null : null, measures: Object.keys(m).length ? m : null, followUp: et === 'treat' ? 10 : null, ...links };
+    const ev = { acc: id, d: ed, t: et, note: note || null, used: et === 'treat' || et === 'feed' ? eused.trim() || null : null, cause: et === 'death' ? ecause.trim() || null : null, measures: Object.keys(m).length ? m : null, followUp: et === 'treat' ? 10 : null, ...links, ...(medNew ? toFlat(medNew) : {}), ...(et === 'cold' ? { lowC, roots: eroots || null, outcome: eoutcome || null } : {}) };
     // A death is its line and the plant's status in one commit: closed between the two, the page left a dead plant marked growing (round forty-nine, 1).
     if (et === 'death') {
       // The death and the status in one commit, and one tap back: the toast's Undo removes the line and gives the plant
@@ -778,13 +818,17 @@
         void collection.putWith('accession', id, { status: was, deacc: null, deaccOn: null }, [], [{ kind: 'event', id: line.id, fields: { _deleted: true } }])
           .then(() => toast.show(`Undone: ${was === 'archived' ? 'archived' : 'growing'} again, the death line removed.`), () => toast.show('The Undo was not saved: the plant is still marked dead.'));
       } };
+    } else if (medNew) {
+      // The line and the plant's medium in one commit: the plant's own is the latest (round 138, GROWERS 32 a).
+      await collection.addEventWith(ev, 'accession', id, toFlat(medNew));
+      if (a) rememberMedium(accNo(a), medNew);
     } else await collection.addEvent(ev);
     enote = '';
     eused = '';
     ecause = '';
     measures = {};
     epot = '';
-    emedium = '';
+    esame = true; elow = ''; eroots = ''; eoutcome = '';
     epollen = null; escion = null; estock = null;
   }
   /** A log line removed is one tap from coming back: the record never left the log (round fifty-eight; the grower review). */
@@ -1206,7 +1250,17 @@
           <!-- Both optional: the pot in the grower's length units, stored in millimetres; the medium into the note (round fifty-eight; the grower review). -->
           <div class="row repot">
             <label><span class="lab">Pot size ({lu})</span><input id="ev-pot" type="number" step="any" min="0" inputmode="decimal" bind:value={epot} placeholder={lu === 'in' ? 'e.g. 3.5' : 'e.g. 90'} oninput={() => (evmsg = '')} /></label>
-            <label><span class="lab">Medium</span><input id="ev-medium" type="text" bind:value={emedium} placeholder="e.g. pumice and loam, 2:1" /></label>
+          </div>
+          <!-- Round 138 (GROWERS 32 a): "Same medium" by default; a change goes on this line with its day and becomes the plant's. -->
+          {#if mediumSet(medHere)}<label class="samemed"><input id="ev-same-medium" type="checkbox" bind:checked={esame} /> Same medium <span class="faint">({mediumLine(medHere)})</span></label>{/if}
+          {#if !mediumSet(medHere) || !esame}{#key emedKey}<MediumFields bind:value={emed} id="ev-med" potLabel="Pot, in words" />{/key}{/if}
+        {/if}
+        {#if et === 'cold'}
+          <!-- Round 138 (GROWERS 32 b): the lowest at the plant in the reader's unit, stored in °C; the roots then; the outcome, unset "not said". -->
+          <div class="row coldrow">
+            <label><span class="lab">Lowest at the plant ({tempUnit(u)})</span><input id="ev-low" type="number" step="0.1" inputmode="decimal" bind:value={elow} placeholder={u === 'us' ? 'e.g. 28' : 'e.g. -2'} oninput={() => (evmsg = '')} /></label>
+            <label><span class="lab">Roots then <span class="faint">(optional)</span></span><select id="ev-roots" bind:value={eroots}><option value="">Not said</option>{#each ROOTS as r (r.k)}<option value={r.k}>{r.label}</option>{/each}</select></label>
+            <label><span class="lab">How it came through <span class="faint">(optional)</span></span><select id="ev-outcome" bind:value={eoutcome}><option value="">Not said</option>{#each OUTCOMES as o (o.k)}<option value={o.k}>{o.label}</option>{/each}</select></label>
           </div>
         {/if}
         <label class="fl"><span class="eyebrow">Note (optional)</span><input id="ev-note" type="text" bind:value={enote} /></label>
@@ -1271,7 +1325,7 @@
           {@const which = `${e.t === 'audit' && e.note === 'not seen' ? 'Not seen at audit' : (EVENT_LABEL[e.t] ?? e.t)}, ${lineDates.get(e.id) ?? e.d}`}
           <div class="tlrow" class:auto={!!e.auto} title={e.auto ? 'Written by the app or by a space-wide action, not an observation of this plant' : undefined}>
             <span class="d">{lineDates.get(e.id) ?? e.d}</span>
-            <span class="t">{e.t === 'audit' && e.note === 'not seen' ? 'Not seen at audit' : (EVENT_LABEL[e.t] ?? e.t)}{#if e.t === 'pollinate' && linkId(e.pollen, e.acc)}<span class="x2">{' · × '}<PlantRef id={linkId(e.pollen, e.acc)!} short /> (pollen parent)</span>{/if}{#if e.t === 'graft' && linkId(e.scion, e.acc)}<span class="x2">{' · scion from '}<PlantRef id={linkId(e.scion, e.acc)!} short /></span>{/if}{#if e.t === 'graft' && linkId(e.stock, e.acc)}<span class="x2">{' · on stock '}<PlantRef id={linkId(e.stock, e.acc)!} short /></span>{/if}{#if e.used}<span class="x2">{' · '}{e.used}</span>{/if}{#if e.cause}<span class="x2">{' · '}{e.cause}</span>{/if}{#if e.measures}<span class="x2">{' · '}{Object.entries(e.measures).map(([k, v]) => { const m = measureOf(k); return `${m?.label ?? k} ${m?.unit ? len(v) : v}`; }).join(', ')}</span>{/if}{#if e.note && !(e.t === 'audit' && e.note === 'not seen')}<span class="x2">{' · '}{e.note}</span>{/if}</span>
+            <span class="t">{e.t === 'audit' && e.note === 'not seen' ? 'Not seen at audit' : (EVENT_LABEL[e.t] ?? e.t)}{#if e.t === 'pollinate' && linkId(e.pollen, e.acc)}<span class="x2">{' · × '}<PlantRef id={linkId(e.pollen, e.acc)!} short /> (pollen parent)</span>{/if}{#if e.t === 'graft' && linkId(e.scion, e.acc)}<span class="x2">{' · scion from '}<PlantRef id={linkId(e.scion, e.acc)!} short /></span>{/if}{#if e.t === 'graft' && linkId(e.stock, e.acc)}<span class="x2">{' · on stock '}<PlantRef id={linkId(e.stock, e.acc)!} short /></span>{/if}{#if e.used}<span class="x2">{' · '}{e.used}</span>{/if}{#if e.cause}<span class="x2">{' · '}{e.cause}</span>{/if}{#if e.t === 'cold'}<span class="x2">{' · '}{coldWords(e, (c) => temp(c, u, 1))}</span>{/if}{#if e.t === 'repot' && mediumSet(fromFlat(e))}<span class="x2">{' · into '}{mediumLine(fromFlat(e))}</span>{/if}{#if e.measures}<span class="x2">{' · '}{Object.entries(e.measures).map(([k, v]) => { const m = measureOf(k); return `${m?.label ?? k} ${m?.unit ? len(v) : v}`; }).join(', ')}</span>{/if}{#if e.note && !(e.t === 'audit' && e.note === 'not seen')}<span class="x2">{' · '}{e.note}</span>{/if}</span>
             <!-- each × named by its line, not five "Remove this entry" in a row (round eighty-one; the desktop review's 7) -->{#if confirmEvent === e.id}<button class="rm confirm" type="button" aria-label="Remove? {which}: press again to remove it" aria-describedby={e.t === 'pollinate' && crossNamedBy(e.id).length ? 'cross-named' : undefined} onclick={() => removeEntry(e.id)}>Remove?</button>{:else}<button class="rm" type="button" title="Remove this entry" aria-label="Remove this entry: {which}" onclick={() => { confirmEvent = e.id; void focusNext('.rm.confirm'); }}>×</button>{/if}
           </div>
           {#if confirmEvent === e.id && e.t === 'pollinate' && crossNamedBy(e.id).length}{@const named = crossNamedBy(e.id)}<p class="crossnamed small" id="cross-named" role="status">{named.length === 1 ? 'Batch' : 'Batches'} {named.join(', ')} {named.length === 1 ? 'names' : 'name'} this cross as {named.length === 1 ? 'its' : 'their'} seed's parents. Removing the line takes both parents off {named.length === 1 ? 'its' : 'their'} seedlings and the cross out of batches.csv. Press Remove? again to remove it.</p>{/if}
@@ -1326,6 +1380,39 @@
   {/if}
 
   <!-- Its growing season and its papers, each its own component (round eighty-seven, t3; plans F7 and F9). -->
+  <!-- Round 138 (GROWERS 32 a): the medium it is in now as one line, or "not recorded"; its history is the repot lines. -->
+  <details class="hab fold1" id="medium">
+  <summary class="secrule"><h2>Medium</h2><div class="line"></div><span class="n" id="medium-state">{mediumLine(medHere) ?? 'not recorded'}</span></summary>
+  {#if medEditing}
+    <form class="medform" onsubmit={saveMedium}>
+      <MediumFields bind:value={medDraft} id="pm" />
+      {#if medMsg}<p class="refuse" role="alert">{medMsg}</p>{/if}
+      <p class="faint small">A correction of what it is in now. A repot into a new medium goes on the timeline instead: Record, Repotted.</p>
+      <div class="actions"><button class="btn" type="button" onclick={() => (medEditing = false)}>Cancel</button><button class="btn pri" type="submit" id="pm-save">Save the medium</button></div>
+    </form>
+  {:else if !mediumSet(medHere)}
+    <p class="empty">Not recorded. <button class="linkish" type="button" id="medium-add" onclick={startMedium}>Record what it grows in</button></p>
+  {:else}
+    <div class="factgrid">
+      <div><b>Mineral share</b><span class="medbar" aria-hidden="true"><i style="width: {shareOf(medHere) ?? 0}%"></i></span> {stepWords(medHere)}</div>
+      <div><b>What is in it</b>{[...medHere.parts.map(partLabel), ...(medHere.other ? [medHere.other] : [])].join(', ') || 'not recorded'}</div>
+      <div><b>Pot</b>{medHere.pot || 'not recorded'}</div>
+      {#if medHere.why}<div><b>Why</b>{medHere.why}</div>{/if}
+      {#if medHistory.length}<div id="medium-history"><b>Repotted into</b>{#each medHistory as h, i (h.id)}{i ? '; ' : ''}{h.d}: {mediumLine(fromFlat(h))}{/each}</div>{/if}
+    </div>
+    <p class="small"><button class="linkish" type="button" id="medium-change" onclick={startMedium}>Correct it</button> <span class="faint">· a repot into a new one: Record, Repotted</span></p>
+  {/if}
+  </details>
+  <!-- Round 138 (GROWERS 32 b): two figures, never merged: the coldest night it came through, and the space's floor. -->
+  <details class="hab fold1" id="cold-nights">
+  <summary class="secrule"><h2>Cold nights</h2><div class="line"></div><span class="n" id="cold-state">{coldest ? `came through ${temp(coldest.lowC!, u, 1)}` : 'not recorded'}</span></summary>
+  <div class="factgrid">
+    <div id="cold-through"><b>The coldest night it has come through</b>{#if coldest}{temp(coldest.lowC!, u, 1)} on {coldest.d}{coldest.roots || coldest.outcome ? ` (${[coldest.roots ? `roots ${coldest.roots}` : '', coldest.outcome ? OUTCOMES.find((o) => o.k === coldest.outcome)?.label ?? coldest.outcome : 'outcome not said'].filter(Boolean).join(', ')})` : ''}{:else}not recorded{/if}</div>
+    <div id="cold-floor"><b>The space gets no colder than</b>{#if cond?.floorC != null}{temp(cond.floorC, u, 1)}{cond.floorHeld ? ', held by a heater' : ''}<span class="muted"> · the space's setting, not a night recorded</span>{:else}not set{/if}</div>
+    {#if coldLines.length}<div><b>Cold nights recorded</b>{coldLines.length}{coldLines.some((e) => e.outcome === 'died') ? `, ${coldLines.filter((e) => e.outcome === 'died').length} it did not come through` : ''}</div>{/if}
+  </div>
+  <p class="small"><button class="linkish" type="button" id="cold-record" onclick={() => quick('cold')}>Record a cold night</button></p>
+  </details>
   <GrowingSeason plant={a} year={habitat?.year ?? null} readerLat={cond?.lat ?? readerLat(collection.locations)} why={seasonWhy} />
   <Attachments acc={a.id} />
 
@@ -1577,4 +1664,11 @@
   .evk input { margin: 0; accent-color: var(--accent); }
   .measureit { display: grid; align-content: start; gap: 4px; }
   .quietfoot { margin: 22px 0 6px; }
+  /* Round 138: the medium and cold nights. */
+  .medbar { display: inline-block; vertical-align: middle; width: 64px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--warm) 38%, var(--sunk)); overflow: hidden; margin-right: 6px; }
+  .medbar i { display: block; height: 100%; background: var(--accent); }
+  .medform { display: grid; gap: 12px; margin: 6px 0 4px; }
+  .samemed { display: flex; align-items: center; gap: 8px; min-height: var(--tap); font-size: var(--fs-sm); }
+  .samemed input { margin: 0; accent-color: var(--accent); }
+  .coldrow { flex-wrap: wrap; }
 </style>

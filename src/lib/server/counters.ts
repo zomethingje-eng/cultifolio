@@ -51,6 +51,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { NET_FACTOR, UPSTREAM_ADDRESS_PART, UPSTREAM_RESERVE_PART, UPSTREAM_RESERVE_EACH, VAULT_WRITES_PER_HOUR, MAX_LIST_PAGES } from './caps';
 import { unnamedGenerations, receipt, repoint, STRAY_MS, PointerUnreadable } from './photogen';
+import { registryOp, speciesOp, type RegistryOp, type SpeciesOp } from './growers-do';
 
 export type Creation = 'ok' | 'address' | 'network' | 'day' | 'total' | 'unavailable';
 const DAY_MS = 86_400_000;
@@ -60,6 +61,14 @@ export { NET_FACTOR, UPSTREAM_ADDRESS_PART };
 export const nextMidnight = (now: number) => Math.floor(now / DAY_MS) * DAY_MS + DAY_MS;
 
 export class Counters extends DurableObject {
+  /** Round 140 (GROWERS 34, 35): the object named "growers": the registry of growers and reports, the limits, the desk (`growers-do.ts`). */
+  async growers(o: RegistryOp): Promise<unknown> {
+    return registryOp(this.ctx.storage as never, o);
+  }
+  /** Round 140: an object named "species:<page key>": that species' live reports as its page draws them, and their Helpful marks. */
+  async species(o: SpeciesOp): Promise<unknown> {
+    return speciesOp(this.ctx.storage as never, o);
+  }
   /**
    * Decide and count one creation. `address` is already keyed (an IPv4 address or an IPv6 /64); `day` is YYYY-MM-DD; `seed` is the count of vaults made before this object existed.
    * The address's and the /48's counts are taken here; the day's ceiling and the ceiling in all are only read, and are

@@ -344,6 +344,7 @@ def main():
         print(f"[{len(done)}/{n}] {spec['id']} packed in {time.time()-t0:.0f}s (elapsed {elapsed/60:.0f} min)")
 
     if extending:  # every layer packed: the extended grid takes the old one's place
+        mm.flush(); del mm  # Windows renames no file while it is mapped
         base = os.path.join(args.out, "climate.grid")
         os.replace(grid_path, base); grid_path = base
     h = header()

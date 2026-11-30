@@ -1,0 +1,179 @@
+/**
+ * Growers' reports on the Worker (round 140; GROWERS rounds 34 and 35). The objects decide (`growers-do.ts`); this module
+ * checks a request, keeps the documents in STORE and keeps the species' objects in step with the registry's answers.
+ *
+ * STORE's layout:
+ *   growers/v1/report/<report id>.json   { report, revisions: [{ at, report }], gid }: the document as posted, and each
+ *                                        earlier text a change replaced (a change keeps the report's address)
+ *   growers/v1/photo/<report id>         the photograph as posted (a JPEG or WebP with no metadata block)
+ *
+ * Posting is open only once the editor has set the secret (`EDITOR_KEY_HASH`, the SHA-256 of the editor's passphrase,
+ * which the owner sets on the Worker himself): with none set, a post is refused with words that say reports are not
+ * being taken yet, so nothing piles up unread (GROWERS 35 d). The passphrase is never held here: the desk presents it,
+ * and its hash is compared.
+ *
+ * The grower's words are kept as text: a page escapes them, and nothing a grower types is ever run or made into a link.
+ */
+import { json } from '@sveltejs/kit';
+import { checkReport, type Report } from '$lib/growers/report';
+import { photoCheck } from '$lib/growers/photo';
+import { matcher } from '$lib/growers/match';
+import { growerTokenHash, growerIdFor, nameProblem, cleanName } from '$lib/growers/key';
+import { getIndex, type Platform, type Fetch } from './dossiers';
+import { GROWER_DOC_BYTES, GROWER_PHOTO_BYTES } from './caps';
+import { clientIp, networkKey } from './sync';
+import type { RegistryOp, SpeciesOp, ViewChange, Card, ReportIndex, Grower } from './growers-do';
+
+export const NOT_YET = 'Growers\' reports are not being taken yet. Reading needs nothing; posting opens once the editor is ready to read them.';
+const NO_STORE = { 'cache-control': 'no-store' };
+export const refuse = (status: number, error: string, extra: Record<string, unknown> = {}) => json({ error, ...extra }, { status, headers: NO_STORE });
+
+type Ns = { idFromName(n: string): unknown; get(id: unknown): { growers?(o: RegistryOp): Promise<unknown>; species?(o: SpeciesOp): Promise<unknown> } };
+const ns = (platform: Platform) => platform?.env?.COUNTERS as unknown as Ns | undefined;
+export const store = (platform: Platform) => platform?.env?.STORE as unknown as R2Bucket | undefined;
+
+export async function registry<T>(platform: Platform, o: RegistryOp): Promise<T> {
+  const n = ns(platform);
+  if (!n) throw new Error('the counter objects are not bound');
+  return (await n.get(n.idFromName('growers')).growers!(o)) as T;
+}
+export async function species<T>(platform: Platform, key: string, o: SpeciesOp): Promise<T> {
+  const n = ns(platform);
+  if (!n) throw new Error('the counter objects are not bound');
+  return (await n.get(n.idFromName(`species:${key}`)).species!(o)) as T;
+}
+
+export const postingOpen = (platform: Platform): boolean => /^[0-9a-f]{64}$/.test(String((platform?.env as Record<string, unknown> | undefined)?.EDITOR_KEY_HASH ?? ''));
+
+const enc = new TextEncoder();
+const hexOf = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+/** The desk's passphrase against the Worker's hash, compared in constant time. */
+export async function editorOk(platform: Platform, presented: string | null): Promise<boolean> {
+  const want = String((platform?.env as Record<string, unknown> | undefined)?.EDITOR_KEY_HASH ?? '');
+  if (!/^[0-9a-f]{64}$/.test(want) || !presented) return false;
+  const got = hexOf(await crypto.subtle.digest('SHA-256', enc.encode(presented)));
+  let d = 0;
+  for (let i = 0; i < 64; i++) d |= got.charCodeAt(i) ^ want.charCodeAt(i);
+  return d === 0;
+}
+
+/**
+ * Why words are held, whoever wrote them: a web address, an email address or a phone number (GROWERS 35 b). A phone
+ * number is nine digits or more in one run, spaces, dots, dashes and brackets between them allowed; a year span or a
+ * measurement is not one.
+ */
+export function holdReason(text: string | undefined): string | null {
+  if (!text) return null;
+  if (/\bhttps?:\/\/|\bwww\.|\b[a-z0-9-]{2,}\.(?:com|net|org|io|co|uk|de|fr|nl|au|ca|info|biz|shop|store|xyz|app)\b/i.test(text)) return 'a web address';
+  if (/[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(text)) return 'an email address';
+  if (/(?:\+?\d[\s().-]{0,2}){9,}/.test(text.replace(/\b(1[89]|20)\d{2}\s*[–-]\s*(1[89]|20)?\d{2}\b/g, ''))) return 'a phone number';
+  return null;
+}
+
+export interface PostBody { gid: string; token: string; name?: string; report: unknown; photo?: string }
+
+/** The token and the id it derives, checked before anything else is read: a wrong pair is refused at once. */
+export async function tokenOf(body: { gid?: unknown; token?: unknown }): Promise<{ gid: string; hash: string } | null> {
+  if (typeof body.token !== 'string' || !/^[0-9a-f]{64}$/.test(body.token) || typeof body.gid !== 'string') return null;
+  if ((await growerIdFor(body.token)) !== body.gid) return null;
+  return { gid: body.gid, hash: await growerTokenHash(body.token) };
+}
+
+const b64 = (s: string): Uint8Array | null => {
+  try { const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; } catch { return null; }
+};
+const newRid = () => 'r' + [...crypto.getRandomValues(new Uint8Array(12))].map((b) => 'abcdefghjkmnpqrstvwxyz23456789'[b % 30]).join('');
+export const ridOk = (rid: string) => /^r[a-z0-9]{12}$/.test(rid);
+export const gidOk = (gid: string) => /^g[a-z0-9]{26}$/.test(gid);
+
+/**
+ * A post: the token, the document against the allow-list and the limits, the species against the index, the photograph
+ * by its first bytes and with no metadata block; then the registry decides its state, the documents are kept, and the
+ * species' object shows it where it is live. A post whose draft the grower already has replaces that report, its earlier
+ * text kept as a revision.
+ */
+export async function handlePost(platform: Platform, fetch: Fetch, getClientAddress: () => string, raw: Uint8Array): Promise<Response> {
+  if (!postingOpen(platform)) return refuse(503, NOT_YET, { notYet: true });
+  if (raw.length > GROWER_DOC_BYTES + Math.ceil(GROWER_PHOTO_BYTES * 4 / 3) + 4096) return refuse(413, 'the report is larger than a report can be');
+  let body: PostBody;
+  try { body = JSON.parse(new TextDecoder().decode(raw)); } catch { return refuse(400, 'the body is not JSON'); }
+  const who = await tokenOf(body);
+  if (!who) return refuse(403, 'the grower\'s key does not match');
+  const docText = JSON.stringify(body.report ?? null);
+  if (docText.length > GROWER_DOC_BYTES) return refuse(413, 'the report is larger than a report can be');
+  const checked = checkReport(body.report);
+  if (!checked.ok) return refuse(400, `refused: ${checked.why}`, { field: checked.field });
+  const report = checked.report;
+  if (report.photo && !body.photo) return refuse(400, 'refused: the report names a photograph and none was sent', { field: 'photo' });
+  if (!report.photo && body.photo) return refuse(400, 'refused: a photograph was sent and the report names none', { field: 'photo' });
+  let photo: { bytes: Uint8Array; type: string } | null = null;
+  if (body.photo) {
+    const bytes = typeof body.photo === 'string' ? b64(body.photo) : null;
+    if (!bytes) return refuse(400, 'refused: the photograph is not readable', { field: 'photo' });
+    const p = photoCheck(bytes);
+    if (!p.ok) return refuse(400, `refused: ${p.why}`, { field: 'photo' });
+    photo = { bytes, type: p.type };
+  }
+  let name: string | null = null;
+  if (body.name != null) {
+    const bad = nameProblem(String(body.name));
+    if (bad) return refuse(400, `refused: ${bad}`, { field: 'name' });
+    name = cleanName(String(body.name));
+  }
+  // The species against the index, by rule: the key, else the exact accepted name or a synonym one page alone holds.
+  const index = await getIndex(platform, fetch).catch(() => null);
+  if (!index) return refuse(503, 'The reference could not be read just now; nothing was posted.');
+  const m = matcher(index)(report.species);
+  if (!m.page) return refuse(400, 'refused: the species is not a page of the reference, by its key, its name or a synonym', { field: 'species' });
+  const ip = clientIp(getClientAddress);
+  const now = new Date().toISOString();
+  const hold = holdReason(report.words) ?? holdReason(report.photo?.caption) ?? holdReason(report.medium?.why) ?? holdReason(report.medium?.pot) ?? holdReason(report.medium?.other) ?? (typeof report.cause === 'object' ? holdReason(report.cause.other) : null);
+  const a = await registry<{ ok: boolean; why?: string; until?: string; rid?: string; state?: string; photo?: string | null; replaced?: boolean; first?: boolean; grower?: Grower; views?: ViewChange[] }>(platform, { op: 'post', gid: who.gid, hash: who.hash, name, rid: newRid(), key: m.page.key, draft: report.draft, hold, photo: !!photo, day: now.slice(0, 10), ip, net: networkKey(ip), now });
+  if (!a.ok) return refusal(a.why!, a.until);
+  const r2 = store(platform);
+  if (!r2) return refuse(503, 'the store is not bound');
+  const docKey = `growers/v1/report/${a.rid}.json`;
+  const prev = a.replaced ? ((await (await r2.get(docKey))?.json().catch(() => null)) as { report: Report; revisions: unknown[] } | null) : null;
+  await r2.put(docKey, JSON.stringify({ report, revisions: prev ? [...(prev.revisions ?? []), { at: now, report: prev.report }] : [], gid: who.gid, writtenAs: m.writtenAs }), { httpMetadata: { contentType: 'application/json' } });
+  if (photo) await r2.put(`growers/v1/photo/${a.rid}`, photo.bytes, { httpMetadata: { contentType: photo.type } });
+  await applyViews(platform, a.views ?? []);
+  return json({ ok: true, rid: a.rid, state: a.state, photo: a.photo, replaced: a.replaced, first: a.first, writtenAs: m.writtenAs, page: m.page.slug, key: m.page.key, held: hold }, { headers: NO_STORE });
+}
+
+export function refusal(why: string, until?: string): Response {
+  switch (why) {
+    case 'token': return refuse(403, 'the grower\'s key does not match');
+    case 'blocked': return refuse(403, 'this grower\'s posts are not taken');
+    case 'name': return refuse(400, 'refused: a first post chooses the name it is signed with', { field: 'name' });
+    case 'address': return refuse(429, `too many from this address today; the limit lifts at ${until ?? 'midnight UTC'}`, { limit: 'address' });
+    case 'network': return refuse(429, `too many from this network today; the limit lifts at ${until ?? 'midnight UTC'}`, { limit: 'network' });
+    case 'grower-day': return refuse(429, `ten reports posted or changed today, the most a grower may; the limit lifts at ${until ?? 'midnight UTC'}`, { limit: 'grower-day' });
+    case 'total': return refuse(503, 'the reports are at their ceiling for now; nothing was posted', { limit: 'total' });
+    case 'not-yours': return refuse(403, 'that report is not this grower\'s to change');
+    default: return refuse(400, why);
+  }
+}
+
+/**
+ * The species' objects put in step with the registry: a live report's card shown, with its grower's name, how many they
+ * have posted and Recognised, and its photograph where live; any other taken off. Each change names its species.
+ */
+export async function applyViews(platform: Platform, views: readonly ViewChange[]): Promise<void> {
+  const r2 = store(platform);
+  const counts = new Map<string, number>();
+  for (const v of views) {
+    if (!v.show) { await species(platform, v.key, { op: 'hide', rid: v.rid }); continue; }
+    const idx = await registry<ReportIndex | null>(platform, { op: 'report', rid: v.rid });
+    if (!idx) continue;
+    const g = await registry<{ grower: { id: string; name: string; recognised: string | null }; reports: Array<{ rid: string }> } | null>(platform, { op: 'grower', gid: idx.gid });
+    if (!g) continue;
+    counts.set(idx.gid, g.reports.length);
+    const doc = r2 ? ((await (await r2.get(`growers/v1/report/${v.rid}.json`))?.json().catch(() => null)) as { report: Report; writtenAs?: string | null } | null) : null;
+    if (!doc) continue;
+    const card: Omit<Card, 'helpful'> = { rid: v.rid, report: { ...doc.report, ...(doc.writtenAs ? { writtenAs: doc.writtenAs } : {}) }, grower: { id: idx.gid, name: g.grower.name, reports: counts.get(idx.gid)!, recognised: g.grower.recognised }, photo: idx.photo === 'live' ? `/api/growers/photo/${v.rid}` : null, posted: idx.posted, updated: idx.updated };
+    await species(platform, v.key, { op: 'show', card });
+  }
+}
+
+export const editorKeyOf = (request: Request) => request.headers.get('x-editor-key');
+export { clientIp };

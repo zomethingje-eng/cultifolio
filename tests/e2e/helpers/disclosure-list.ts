@@ -37,6 +37,9 @@ export const DISCLOSURES: Disclosure[] = [
   { file: 'src/routes/species/[slug]/+page.svelte', cls: 'why unchecked-why', at: 'species-unchecked', sel: '#records-unchecked details.unchecked-why' },
   { file: 'src/routes/plants/new/+page.svelte', cls: 'namehelp', at: 'add', sel: 'details.namehelp' },
   { file: 'src/routes/plants/new/+page.svelte', cls: 'moredetails', at: 'add', sel: 'details.moredetails' },
+  // Round 138 (GROWERS 32 a): the medium, folded and optional, on Add a plant and a new batch; the plant page's two lines.
+  { file: 'src/routes/plants/new/+page.svelte', cls: 'medfold', at: 'add', sel: 'details.medfold' },
+  { file: 'src/routes/propagation/new/+page.svelte', cls: 'medgroup', at: 'batch-new', sel: 'details.medgroup' },
   { file: 'src/routes/plants/new/+page.svelte', cls: 'ownmother', at: 'add', sel: 'details.ownmother' }, // "Taken from one of my plants" (round eighty-seven, t2)
   { file: 'src/routes/plants/new/+page.svelte', cls: 'own', at: 'add', sel: 'details.own' },
   { file: 'src/routes/plants/import/+page.svelte', cls: 'full', at: 'import', sel: '#imp-csv-paste-box' },
@@ -46,6 +49,8 @@ export const DISCLOSURES: Disclosure[] = [
   // Round 136: the plant page's one-line folds; the replaced note now sits inside the notes' fold, opened first.
   { file: 'src/routes/plants/[acc]/+page.svelte', cls: 'hab fold1', at: 'plant', sel: 'details#provenance' },
   { file: 'src/routes/plants/[acc]/+page.svelte', cls: 'hab fold1', at: 'plant', sel: 'details#plant-notes' },
+  { file: 'src/routes/plants/[acc]/+page.svelte', cls: 'hab fold1', at: 'plant', sel: 'details#medium' },
+  { file: 'src/routes/plants/[acc]/+page.svelte', cls: 'hab fold1', at: 'plant', sel: 'details#cold-nights' },
   { file: 'src/lib/ui/grow/GrowingSeason.svelte', cls: 'season fold1', at: 'plant', sel: 'details#growing-season' },
   { file: 'src/lib/ui/grow/Attachments.svelte', cls: 'att fold1', at: 'plant', sel: 'details#attachments' },
   { file: 'src/lib/ui/ReplacedNotes.svelte', cls: 'replaced', at: 'plant-notes', sel: 'details.replaced' },

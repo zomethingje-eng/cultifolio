@@ -13,6 +13,7 @@
  * A field this build already holds is left as it is. Pure.
  */
 import type { Dossier } from './schema';
+import { literatureOff } from './sources/openalex';
 
 type Carried = Pick<Dossier, 'ids'> & Partial<Pick<Dossier, 'flowering' | 'elsewhere' | 'parents'>>;
 
@@ -25,4 +26,22 @@ export function carryLinks(prev: Carried | null | undefined, d: Carried): void {
   const pub = d.elsewhere?.published ?? prev.elsewhere?.published;
   if (wd || pub) d.elsewhere = { ...(d.elsewhere ?? {}), ...(wd ? { wikidata: wd } : {}), ...(pub ? { published: pub } : {}) };
   if (!d.parents && prev.parents) d.parents = prev.parents;
+}
+
+type WithPapers = Pick<Dossier, 'name' | 'literature' | 'upstream'> & Partial<Pick<Dossier, 'literatureCounts'>>;
+
+/**
+ * The papers OpenAlex's fill wrote (round 133's title rule; round 137): carried through any build while the page's
+ * scientific name is the one the fill searched titles for, with their counts and the fill's own row (its day and words),
+ * since a build asks OpenAlex nothing and would otherwise leave the page with none (`literatureOff`). A refused asking
+ * is not carried: the fill asks again. A build that holds papers of its own keeps them. Pure.
+ */
+export function carryTitleLiterature(prev: WithPapers | null | undefined, d: WithPapers): void {
+  const row = prev?.upstream?.openalex;
+  if (!prev || !row || !/^title rule:/.test(row.detail ?? '') || (row.status !== 'ok' && row.status !== 'none')) return;
+  if (prev.name.scientific !== d.name.scientific) return;
+  if (d.literature.length || (d.upstream.openalex && !literatureOff(d.upstream.openalex))) return;
+  d.literature = prev.literature;
+  if (prev.literatureCounts) d.literatureCounts = prev.literatureCounts;
+  d.upstream.openalex = row;
 }

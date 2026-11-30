@@ -114,6 +114,9 @@ test('r85k 3: two taps on Add, 120 ms apart, file one plant @phone', async ({ pa
   await page.locator('#species-name').fill('Crassula ovata');
   await leave(page);
   await expect(page.locator('.picker .pill.ok')).toHaveText('GBIF 5362063');
+  // In view before it is measured: a tap at a point below the window lands nowhere (round 138's medium fold moved Add
+  // under the fold of a 720 px window).
+  await add(page).scrollIntoViewIfNeeded();
   const box = (await add(page).boundingBox())!;
   const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   const tap = () => (isPhone() ? page.touchscreen.tap(at.x, at.y) : page.mouse.click(at.x, at.y));

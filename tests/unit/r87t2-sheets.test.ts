@@ -78,7 +78,7 @@ describe('r87t2 sheets 2: the columns', () => {
   it('events.csv: the pollen parent, the scion and the stock, on their own lines only; fruit set by its label', () => {
     const sheet = rows(eventsCsv(live<PlantEvent & Record_>(state, 'event'), state));
     const p = col(sheet, 'pollen parent'), sc = col(sheet, 'scion from'), st = col(sheet, 'stock');
-    expect(sheet[0].slice(-4)).toEqual(['pollen parent', 'scion from', 'stock', 'record id']);
+    expect(sheet[0].slice(-8)).toEqual(['pollen parent', 'scion from', 'stock', 'lowest C', 'roots', 'outcome', 'repotted into', 'record id']); // round 138: a cold night's three and a repot's medium before the id
     const by = (entry: string) => sheet.find((r) => r[3] === entry)!;
     expect(by('Pollinated')[p]).toBe('2026-0002');
     expect([by('Grafted')[sc], by('Grafted')[st]]).toEqual(['2026-0002', '2026-0005']);
@@ -87,7 +87,7 @@ describe('r87t2 sheets 2: the columns', () => {
   });
   it('batches.csv: the cross, seed parent first, and the stock plant', () => {
     const sheet = rows(batchesCsv(live<Sowing & Record_>(state, 'sowing'), state));
-    expect(sheet[0].slice(-3)).toEqual(['cross', 'stock plant', 'id']);
+    expect(sheet[0].slice(-6)).toEqual(['cross', 'stock plant', 'mineral share', 'medium parts', 'why this medium', 'id']); // round 138: the medium's three before the id
     const by = (no: string) => sheet.find((r) => r[0] === no)!;
     expect(by('S2026-001')[col(sheet, 'cross')]).toBe('2026-0001 × 2026-0002, 2026-04-02');
     expect(by('S2026-002')[col(sheet, 'stock plant')]).toBe('2026-0005');

@@ -1,0 +1,38 @@
+# Round 137 (docs/REVIEW-ROUND-137.md; SPECIES 24, the owner's decision 4, A): every page's climate read again offline from
+# the extended grid (climate/climate.grid, 111 layers since 29 November 2026: CHELSA's cloud cover by month, snow cover days
+# and frost change frequency appended), so each page carries cloudPct, elevationRange, snowDays and freezeThaw; the
+# papers OpenAlex's fill wrote carried through the walk (carryTitleLiterature, round 137's follow-up: a walk would have
+# left every page with none); then the offline fills, the index, the checks, the upload and the live check.
+#   node scripts\corpus-step.mjs --plan scripts\corpus-plan-r137-walk.txt
+# Run only once round 137's code and its follow-up are deployed (an older app does not draw the new figures; an older
+# builder would drop the papers).
+# When: after a day's daily run has stopped, never near midnight UTC. A walk not finished by the next midnight is stopped
+# with Ctrl+C after its page and run again with the same command after that day's daily run: the walk resumes (walk.json).
+# Round 95's walk of 48,375 pages took 3 h 40 min at eight pages at once with the bulk cache; this one about 4 h 15 min.
+#
+# Not here, unlike round 95: the online rebuild of rebuild-offline.txt (21 hours at GBIF's pace in round 95). This walk
+# changes climates only, and a page whose range source the offline walk does not ask keeps its range, records and climate
+# from the build before, as every walk has.
+backup
+dossier --list-walk --again
+dossier --walk --offline --grid climate --bulk bulk
+stop Read the walk's report: its records admitted and dropped, "climates: G gained, L lost, …", the habitat figures ("N pages written: K given a Köppen–Geiger class …", K about the index's 43,322 climates), and drops.txt if one was written (each line expected, or stop). Then open static/s/v3/k339841.json (Welwitschia mirabilis): literature still its six papers and literatureCounts.total 110, upstream.openalex "title rule: …", and climate.elevationRange, climate.snowDays or its absence (the Namib has no snow), climate.freezeThaw and months[].cloudPct present. Stop and paste the end of corpus-step.log back if L is over 50, if K is far from 43,322, or if the papers are gone. Then --go-on.
+expect let L /climates: [\d,]+ gained, ([\d,]+) lost/
+expect let K /pages written: ([\d,]+) given a K/
+expect L <= 50
+expect K ~ 43322 ±2%
+expect no /COULD NOT BE READ/
+dossier --fill kew-published --bulk bulk
+dossier --fill sources --bulk bulk
+dossier --index
+dossier --check-ranges
+review Read the two offline fills ("Kew's file of 2026-06-04: …", the four sources lines, none "NOT the one its publisher gives"), the index's ("index: 55372 species" or the day's count, "nearest habitat climates for C species", C about 43,322) and --check-ranges' ("0 with a typical cell outside every native region, …", "ready to upload"). Stop and paste the end of corpus-step.log back if anything reads "NOT FIXED".
+expect let I /index: ([\d,]+) species/
+expect let C /nearest habitat climates for ([\d,]+) species/
+expect I >= 55372
+expect C ~ 43322 ±1%
+expect no /NOT FIXED/
+expect no /NOT the one its publisher gives/
+img --asked-once --served-only --hours 3
+upload
+live-check

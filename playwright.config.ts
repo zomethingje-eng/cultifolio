@@ -1,12 +1,13 @@
 import { defineConfig, devices, type PlaywrightTestProject } from '@playwright/test';
 import { CHROMIUM_ONLY, enginesNamed } from './tests/e2e/helpers/engines';
 import { engineWorkers } from './scripts/engine-pace.mjs';
+import { E2E_EDITOR_HASH } from './tests/e2e/helpers/editor';
 // Offline means offline for the service worker too: without this, a worker's own fetches ignore `context.setOffline` and
 // a page that should say "reference not reached" quietly gets its data through the worker.
 process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = '1';
 // The port is one setting: the server is started on it and every spec reaches it through `baseURL`, so a second copy of
 // the app can be tested beside the first (PW_PORT=4196) and no spec names 4173 (round sixty-one; docs/review-60/harness.md 18).
-// A server started by hand for PW_REUSE=1 is started as the webServer below is (`--var E2E_OFFLINE:1` too): `node scripts/dev/fresh-state.mjs` first,
+// A server started by hand for PW_REUSE=1 is started as the webServer below is (`--var E2E_OFFLINE:1` and the test editor's hash too, round 140): `node scripts/dev/fresh-state.mjs` first,
 // or the last run's vaults and counts are carried into this one (round sixty-two; the harness review's 9; each vault-making spec
 // now sends its own documentation address, tests/e2e/helpers/address.ts, so the per-address ceiling is no longer what that meets).
 const PORT = Number(process.env.PW_PORT ?? 4173);
@@ -86,7 +87,7 @@ export default defineConfig({
   // under a minute to over two (clearing the old output took 42 to 54 s), and 180 s ran out before the server answered
   // (round sixty-four, the PC's runs). Ten minutes is a budget for a slow disk, not a wait: the run starts the moment the
   // front page answers.
-  webServer: { command: `npm run build && node scripts/dev/fresh-state.mjs && npx wrangler dev --port ${PORT} --inspector-port ${INSPECTOR_PORT} --var E2E_OFFLINE:1`, url: `http://127.0.0.1:${PORT}/`, reuseExistingServer: !!process.env.PW_REUSE, timeout: 600000 },
+  webServer: { command: `npm run build && node scripts/dev/fresh-state.mjs && npx wrangler dev --port ${PORT} --inspector-port ${INSPECTOR_PORT} --var E2E_OFFLINE:1 --var EDITOR_KEY_HASH:${E2E_EDITOR_HASH}`, url: `http://127.0.0.1:${PORT}/`, reuseExistingServer: !!process.env.PW_REUSE, timeout: 600000 },
   // en-GB: the tests read metric figures; an en-US browser would be served Fahrenheit and inches on its first visit (by design).
   use: { baseURL: `http://127.0.0.1:${PORT}`, locale: 'en-GB' },
   projects

@@ -27,6 +27,9 @@
   import { plantHref } from '$lib/db/links';
   import { readSetting, writeSetting } from '$lib/ui/stored';
   import ExampleAddLine from '$lib/ui/grow/ExampleAddLine.svelte';
+  import MediumFields from '$lib/ui/grow/MediumFields.svelte';
+  import { emptyMedium, isSet as mediumSet, toFlat, fromFlat, problem as mediumProblem, mediumLine, type Medium, type MediumFlat } from '$core/medium';
+  import { lastMedium, rememberMedium } from '$lib/ui/grow/last-medium';
   import { CLOSED_WORDS } from '$lib/db/demo';
   // Round eighty-seven (t1): the collector, the collection date, earlier holders and a clone ($core/identity).
   import { readPartialDate, readExChain } from '$core/identity';
@@ -102,7 +105,7 @@
   function draftOf(): Omit<Draft, 'form'> {
     // With the place it sits inside, by name and kind (round seventy; triage-69 X2; S-D7a, IND-7).
     const place = carriedPlace(placeTyped ?? (locationId ? collection.location(locationId) : undefined), (id) => collection.location(id));
-    return { place, fields: { name, taxonKey, cultivar, kind, parentage, nameAsReceived, pickReceived, fieldNumber, collector, collected, exChain, clone, provenance, acquired, sourceFrom, price, sourceForm, notes, lastWatered, count, useOwnNumber, ownNumber, moreOpen, motherHow, motherOpen } }; // not the plant it was taken from, which is the example's (round eighty-seven, F4)
+    return { place, fields: { name, taxonKey, cultivar, kind, parentage, nameAsReceived, pickReceived, fieldNumber, collector, collected, exChain, clone, provenance, acquired, sourceFrom, price, sourceForm, notes, lastWatered, count, useOwnNumber, ownNumber, moreOpen, motherHow, motherOpen, medium: toFlat(medium), mediumOpen } }; // not the plant it was taken from, which is the example's (round eighty-seven, F4)
   }
   /** A draft carried from the example, field by field, each only as the type it holds; its place is the grower's own of that name, or a new one to make. */
   function applyDraft(d: Draft) {
@@ -112,6 +115,7 @@
     fieldNumber = str(f.fieldNumber, ''); collector = str(f.collector, ''); collected = str(f.collected, ''); exChain = str(f.exChain, ''); clone = str(f.clone, ''); provenance = oneOf(f.provenance, PROVENANCES, 'unknown'); acquired = str(f.acquired, acquired);
     sourceFrom = str(f.sourceFrom, ''); price = str(f.price, ''); sourceForm = oneOf(f.sourceForm, FORMS, 'plant'); notes = str(f.notes, '');
     lastWatered = str(f.lastWatered, ''); count = num(f.count, 1); useOwnNumber = bool(f.useOwnNumber, false); ownNumber = str(f.ownNumber, ''); moreOpen = bool(f.moreOpen, false); motherHow = oneOf(f.motherHow, MOTHER_HOW, 'offset'); motherOpen = bool(f.motherOpen, false);
+    medium = fromFlat(f.medium && typeof f.medium === 'object' ? (f.medium as MediumFlat) : null); mediumOpen = bool(f.mediumOpen, false); mediumKey++;
     const own = ownPlaceNamed(d.place, collection.locations);
     if (own) locationId = own; else startPlace = startFrom(d.place, collection.locations);
     setTimeout(() => { try { replaceState(withoutKept(location.href), page.state); } catch { /* the router not up yet: the address keeps it, and the draft is gone */ } }, 0);
@@ -127,6 +131,12 @@
     return () => setCrumb([]);
   });
 
+  /** Round 138 (GROWERS 32 a): the medium, folded and optional, the last one set offered ("Same as 2026-0011"). */
+  let medium = $state<Medium>(emptyMedium());
+  let mediumOpen = $state(false);
+  const prevMedium = lastMedium();
+  let mediumKey = $state(0);
+  function useLastMedium() { if (prevMedium) { medium = structuredClone($state.snapshot(prevMedium.m)); mediumKey++; } }
   let name = $state('');
   let taxonKey = $state<number | null>(null);
   let cultivar = $state<string | null>(null);
@@ -174,7 +184,7 @@
   /** "Save and add another" keeps the form open with the place, the date, the source and the provenance; the name and what belongs to the one plant are cleared (round forty-nine, 3). */
   let addAnother = $state(false);
   /** Whether the form has anything typed that leaving would lose; a save clears it before the page moves on. */
-  const dirty = $derived(!!(name.trim() || nameAsReceived.trim() || fieldNumber.trim() || collector.trim() || collected.trim() || exChain.trim() || clone.trim() || notes.trim() || sourceFrom.trim() || price.trim() || (count ?? 1) !== 1 || provenance !== 'unknown' || acquired !== acquiredDefault || !!lastWatered || placeTyped));
+  const dirty = $derived(!!(name.trim() || nameAsReceived.trim() || fieldNumber.trim() || collector.trim() || collected.trim() || exChain.trim() || clone.trim() || notes.trim() || sourceFrom.trim() || price.trim() || (count ?? 1) !== 1 || provenance !== 'unknown' || acquired !== acquiredDefault || !!lastWatered || placeTyped || mediumSet(medium)));
   let saved = $state(false);
   beforeNavigate((nav) => {
     // An in-app move away from a half-filled form asks first (a tab-bar tap, the back button); a full unload is asked about below (round forty-nine, 3; round fifty-one, 4).
@@ -242,6 +252,8 @@
     const collectedOut = collected.trim() ? readPartialDate(collected) : null;
     identMsg = collected.trim() && !collectedOut ? `Collected "${collected.trim()}" is not a day, a month or a year (2019-03-07, 2019-03 or 2019).` : collectedOut && collectedOut > localDate().slice(0, collectedOut.length) ? `Collected ${collectedOut} is in the future.` : '';
     if (identMsg) { moreOpen = true; setTimeout(() => document.getElementById('f-collected')?.focus(), 0); return; }
+    // The medium's question (a step to choose, or a step and a part that disagree) is asked, never fixed (round 138).
+    if (mediumProblem(medium)) { mediumOpen = true; setTimeout(() => document.getElementById('f-medium-ask')?.scrollIntoView({ block: 'center' }), 0); return; }
     checking = true;
     try {
       if (keyCheck) await keyCheck.catch(() => undefined /* the key check's own failure leaves the key unconfirmed, which the save below says */);
@@ -297,8 +309,10 @@
         ...(olderOf ? { olderOf } : {}),
         // Taken from one of the grower's plants: the link, and a provenance left unstated read as what it is, vegetative (round eighty-seven, F4).
         ...(motherAcc ? { motherAcc, motherHow, ...(provenance === 'unknown' ? { provenance: 'veg' as Provenance } : {}) } : {}),
-        ...(olderOf && olderKindFor(taxonName, olderOf) ? { olderKind: olderKindFor(taxonName, olderOf) } : {})
+        ...(olderOf && olderKindFor(taxonName, olderOf) ? { olderKind: olderKindFor(taxonName, olderOf) } : {}),
+        ...(mediumSet(medium) ? toFlat(medium) : {})
       });
+      if (mediumSet(medium)) rememberMedium(accNo(recs[0]), medium);
       // The last watering, one line per plant, as Water writes it; a second commit, after the plants exist.
       // The plants stand if it fails; the toast says the line did not, and why (round eighty-four; outside review A16: it was
       // caught silently and the toast said only "added").
@@ -414,6 +428,13 @@
   <label class="field"><span>Notes</span><textarea id="f-notes" rows="3" bind:value={notes}></textarea></label>
   </details>
 
+  <!-- Round 138 (GROWERS 32 a): what it grows in, folded and optional. -->
+  <details class="medfold" id="f-medium-fold" bind:open={mediumOpen}>
+    <summary class="faint">Medium and pot{#if mediumSet(medium)}: <span class="medsum">{mediumLine(medium)}</span>{/if}</summary>
+    {#if prevMedium && !mediumSet(medium)}<p class="small medlast"><button type="button" class="btn small" id="f-medium-same" onclick={useLastMedium}>Same as {prevMedium.no}</button> <span class="faint">{mediumLine(prevMedium.m)}</span></p>{/if}
+    {#key mediumKey}<MediumFields bind:value={medium} id="f-medium" />{/key}
+  </details>
+
   <details class="ownmother" bind:open={motherOpen}>
     <summary class="faint">Taken from one of my plants</summary>
     <!-- An offset, a cutting, a division, a leaf or a bulbil of a plant here: the two pages link each other (round eighty-seven, F4). -->
@@ -454,11 +475,11 @@
   .field .small { display: block; margin-top: 4px; font-size: var(--fs-sm); }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; align-items: start; }
   .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
-  .moredetails { margin-top: 8px; }
+  .moredetails, .medfold { margin-top: 8px; }
   .namehelp { margin: -6px 0 6px; }
   .namehelp > summary { font-size: var(--fs-md); display: flex; align-items: center; }
   .namehelp p { margin: 2px 0 6px; }
-  .moredetails > summary { cursor: pointer; font-size: var(--fs-md); padding: 8px 0; }
+  .moredetails > summary, .medfold > summary { cursor: pointer; font-size: var(--fs-md); padding: 8px 0; }
   .actions.sticky .cancel { order: 1; } .actions.sticky .another { order: 2; } .actions.sticky .add { order: 3; }
   @media (max-width: 640px) { .actions.sticky .btn { min-height: 44px; } } /* the pinned bar is the thumb's target: 44px, as the grower review asks of every tap (round fifty-eight; the grower review) */
   @media (max-width: 700px) { .actions.sticky { position: sticky; bottom: calc(56px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); padding: 10px 0; margin: 8px 0 0; z-index: 5; } }
@@ -480,4 +501,6 @@
   .accno.pending { position: relative; }
   .accno.pending .dots { position: absolute; left: 0; top: 0; }
   .accno.pending .room { visibility: hidden; }
+  .medsum { color: var(--ink2); }
+  .medlast { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 12px; }
 </style>

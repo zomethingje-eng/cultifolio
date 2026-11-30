@@ -307,7 +307,7 @@ import { fillFloweringGbif, floweringGbifLine, sharplyApart, COMPARE_MIN, type F
 import { fillElsewhere, elsewhereLine } from '../src/lib/dossier/elsewhere';
 import { fillKewPublished, kewPublishedLine, entryOf as kewEntryOfPage, type KewPublishedPage } from '../src/lib/dossier/kew-published';
 import { fillBhl, bhlLine, BHL_DAY_BUDGET } from '../src/lib/dossier/bhl';
-import { carryLinks } from '../src/lib/dossier/links-carry';
+import { carryLinks, carryTitleLiterature } from '../src/lib/dossier/links-carry';
 /** This checkout's folder: the builder's code, whose content the index's stamp holds (round eighty-one). */
 const CODE_ROOT = fileURLToPath(new URL('..', import.meta.url));
 // @ts-ignore a plain .mjs module, shared with scripts/corpus-step.mjs, with no declarations
@@ -3741,6 +3741,8 @@ async function main() {
     // The fills' fields (round eighty-seven, stage 2; `links-carry.ts`): flowering while the taxon is the same, the
     // other registers while the item is, Kew's citation and a hybrid's parents as they were (read again below with --bulk).
     carryLinks(prevFile, d);
+    // Round 137: the papers the OpenAlex fill wrote, while the name is the one it searched for (a walk would leave none).
+    carryTitleLiterature(prevFile, d);
     // The dry run (round eighty-six): what the rule changes on this page, beside the dossier on disk, and nothing written.
     if (dryRun) {
       deriveFigures(d);

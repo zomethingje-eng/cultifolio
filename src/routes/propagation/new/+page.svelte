@@ -1,5 +1,7 @@
 <script lang="ts">
   import { keepFieldsClearOf } from '$lib/ui/clear-of-bar';
+  import MediumFields from '$lib/ui/grow/MediumFields.svelte';
+  import { emptyMedium, toFlat, fromFlat, isSet as mediumSet, problem as mediumProblem, mediumLine, type Medium, type MediumFlat } from '$core/medium';
   import { readSetting, writeSetting } from '$lib/ui/stored';
   import { batchHref } from '$lib/db/links';
   import { units } from '$lib/ui/units.svelte';
@@ -66,6 +68,9 @@
   let fieldNumber = $state('');
   let provenance = $state<Provenance>('unknown');
   let medium = $state('');
+  /** Round 138 (GROWERS 32 a): the medium as a group beside the words; its pot is the container. */
+  let medGroup = $state<Medium>(emptyMedium());
+  let medGroupOpen = $state(false);
   let container = $state('');
   let treatment = $state('');
   let bottomHeat = $state<string | number | null>(''); // Svelte binds a cleared number input to null
@@ -150,7 +155,7 @@
   function draftOf(): Omit<Draft, 'form'> {
     // With the place it sits inside, by name and kind (round seventy; triage-69 X2; S-D7a, IND-7).
     const place = carriedPlace(placeTyped ?? (locationId ? collection.location(locationId) : undefined), (id) => collection.location(id));
-    return { place, fields: { name, taxonKey, cultivar, kind, parentage, method, sown, count, sourceFrom, sourceRef, fieldNumber, provenance, medium, container, treatment, bottomHeat, covered, notes } };
+    return { place, fields: { name, taxonKey, cultivar, kind, parentage, method, sown, count, sourceFrom, sourceRef, fieldNumber, provenance, medium, container, treatment, bottomHeat, covered, notes, medGroup: toFlat(medGroup), medGroupOpen } };
   }
   /** A draft carried from the example, field by field, each only as the type it holds. */
   function applyDraft(d: Draft) {
@@ -158,7 +163,7 @@
     name = str(f.name, ''); cultivar = typeof f.cultivar === 'string' ? f.cultivar : null; kind = oneOf(f.kind, ['species', 'cultivar', 'hybrid'] as const, 'species');
     parentage = typeof f.parentage === 'string' ? f.parentage : null; method = oneOf(f.method, METHODS, 'seed'); sown = str(f.sown, sown);
     count = num(f.count, null); sourceFrom = str(f.sourceFrom, ''); sourceRef = str(f.sourceRef, ''); fieldNumber = str(f.fieldNumber, '');
-    provenance = oneOf(f.provenance, SEED_PROV, 'unknown'); medium = str(f.medium, ''); container = str(f.container, ''); treatment = str(f.treatment, '');
+    provenance = oneOf(f.provenance, SEED_PROV, 'unknown'); medium = str(f.medium, ''); container = str(f.container, ''); treatment = str(f.treatment, ''); medGroup = fromFlat(f.medGroup && typeof f.medGroup === 'object' ? (f.medGroup as MediumFlat) : null); medGroupOpen = f.medGroupOpen === true;
     bottomHeat = typeof f.bottomHeat === 'number' || typeof f.bottomHeat === 'string' ? f.bottomHeat : ''; covered = bool(f.covered, false); notes = str(f.notes, '');
     const own = ownPlaceNamed(d.place, collection.locations);
     if (own) locationId = own; else startPlace = startFrom(d.place, collection.locations);
@@ -225,6 +230,8 @@
       document.getElementById('s-date')?.focus();
       return;
     }
+    // The medium's question is asked, never fixed (round 138).
+    if (mediumProblem(medGroup)) { medGroupOpen = true; return; }
     // Bottom heat outside anything a propagator does is a figure in the wrong units, not a setting: seed is not sown at 77 °C.
     const heat = heatCheck(bottomHeat, units.current);
     heatMsg = heat.msg;
@@ -272,6 +279,7 @@
         provenance: m.veg ? 'veg' : provenance,
         medium: medium.trim() || null,
         container: container.trim() || null,
+        ...(mediumSet(medGroup) ? (({ medPot: _p, ...rest }) => rest)(toFlat(medGroup)) : {}),
         treatment: treatment.trim() || null,
         bottomHeatC: heat.c,
         covered,
@@ -368,6 +376,11 @@
     <label class="field"><span>Medium</span><input id="s-medium" type="text" bind:value={medium} placeholder="e.g. 50/50 pumice and sieved loam" /></label>
     <label class="field"><span>Container</span><input id="s-container" type="text" bind:value={container} placeholder="e.g. 7 cm square, bagged" /></label>
   </div>
+  <details class="medgroup" bind:open={medGroupOpen}>
+    <summary class="faint">How much of it is mineral, and its parts{#if mediumSet(medGroup)}: {mediumLine(medGroup)}{/if}</summary>
+    <MediumFields bind:value={medGroup} id="s-med" pot={false} />
+    <p class="faint small">The plants potted up from this batch take it, with the container as their pot.</p>
+  </details>
   <div class="two">
     <label class="field"><span>Pre-treatment</span><input id="s-treat" type="text" bind:value={treatment} placeholder="soak, GA3, smoke, scarified, callused 5 days…" /></label>
     <label class="field"><span>Bottom heat {tempUnit(units.current)}</span><input id="s-heat" type="number" step="0.5" bind:value={bottomHeat} placeholder="blank if none" oninput={() => (heatMsg = '')} aria-invalid={!!heatMsg} aria-describedby={heatMsg ? 's-heat-bad' : undefined} />{#if heatMsg}<span class="bad small" id="s-heat-bad">{heatMsg}</span>{/if}</label>
@@ -408,4 +421,6 @@
   @media (max-width: 520px) { .two { grid-template-columns: 1fr; } }
   /* Round eighty-seven, stage-3 integration (DESIGN-87: data looks like data, no chips): a number as plain figures. */
   .accno { background: none; padding: 0; border-radius: 0; font-variant-numeric: tabular-nums lining-nums; }
+  .medgroup { margin: 4px 0 12px; }
+  .medgroup summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; }
 </style>

@@ -1,5 +1,7 @@
 <script lang="ts">
   import { imgUrl } from '$core/img';
+  import MediumFields from '$lib/ui/grow/MediumFields.svelte';
+  import { emptyMedium, fromFlat, toFlat, isSet as mediumSet, problem as mediumProblem, mediumLine, pottedMedium, type Medium } from '$core/medium';
   import { readSetting, writeSetting } from '$lib/ui/stored';
   import Parked from '$lib/ui/Parked.svelte';
   import { restoredWords } from '$lib/ui/held-words';
@@ -196,6 +198,12 @@
   let pn = $state<number | null>(1);
   let ploc = $state<string | null>(null);
   let pnote = $state('');
+  /** Round 138: the plants take the batch's medium, unless the pot-up gives them one of their own. */
+  let pOwnMed = $state(false);
+  let pmed = $state<Medium>(emptyMedium());
+  /** The batch's medium as a group, in its edit (round 138). */
+  let seMed = $state<Medium>(emptyMedium());
+  let seMedKey = $state(0);
   let potted = $state<string[]>([]);
   let pottedIds = $state<string[]>([]);
   let pmsg = $state('');
@@ -210,7 +218,8 @@
     pottingBusy = true;
     try {
       await settlePlaces('p-loc'); // this form's own picker (round sixty-seven; triage-66 R12): a new place named and not yet added is made, and the seedlings go there
-      const made = await collection.potUp(id, n, { date: pd, locationId: ploc, note: pnote.trim() || null });
+      if (pOwnMed && mediumProblem(pmed)) { pmsg = mediumProblem(pmed)!.text; return; }
+      const made = await collection.potUp(id, n, { date: pd, locationId: ploc, note: pnote.trim() || null, medium: pOwnMed ? pmed : null });
       potted = made.map((a) => accNo(a));
       pottedIds = made.map((a) => a.id); // the labels link carries identities, as the plant page's Label does (round fifty-eight; the grower review)
       // No toast: the notice under the cards says the same, with the numbers as links (round fifty-one, 5).
@@ -277,6 +286,7 @@
     if (!s) return;
     notesBaseStamp = collection.notesStamp('sowing', id);
     edMsg = '';
+    seMed = fromFlat(s); seMedKey++;
     f = { taxonName: s.taxonName, cultivar: s.cultivar ?? '', method: s.method, sown: s.sown, count: s.count, sourceFrom: s.sourceFrom ?? '', sourceRef: s.sourceRef ?? '', fieldNumber: s.fieldNumber ?? '', provenance: s.provenance ?? 'unknown', medium: s.medium ?? '', container: s.container ?? '', treatment: s.treatment ?? '', bottomHeatC: s.bottomHeatC == null ? '' : String(units.current === 'us' ? +cToF(s.bottomHeatC).toFixed(1) : s.bottomHeatC), covered: s.covered ?? false, locationId: s.locationId ?? null, notes: s.notes ?? '' };
     editing = true;
   }
@@ -286,6 +296,7 @@
   const editProblem = (): string => {
     if (!s) return '';
     // Only what this edit typed is judged, as on the plant form: a batch whose stored date or count is already wrong (an older file) can still have its medium edited, and the wrong field corrected when the grower gets to it (round twenty-nine, 5).
+    if (mediumProblem(seMed)) return mediumProblem(seMed)!.text;
     const sown = f.sown || s.sown;
     if (sown !== s.sown) {
       if (sown > today()) return `The ${m.veg ? 'start' : 'sowing'} date ${sown} is in the future.`;
@@ -330,6 +341,7 @@
       // Every line here is one field, on its own line: round twenty-seven's fix put this comment at the end of a line
       // that went on, and Medium and Container were never saved again (round twenty-eight, 1).
       medium: f.medium.trim() || null, container: f.container.trim() || null,
+      ...(({ medPot: _p, ...rest }) => rest)(toFlat(seMed)),
       treatment: f.treatment.trim() || null, bottomHeatC: heat.c, covered: f.covered, locationId: f.locationId ?? null, notes: f.notes.trim() || null, notesBase: notesBaseStamp
     });
     editing = false;
@@ -442,6 +454,7 @@
       {/if}
       <label><span>Medium</span><input id="se-medium" type="text" bind:value={f.medium} /></label>
       <label><span>Container</span><input id="se-container" type="text" bind:value={f.container} /></label>
+      <div class="wide"><span class="lbl">How much of it is mineral, and its parts</span>{#key seMedKey}<MediumFields bind:value={seMed} id="se-med" pot={false} />{/key}</div>
       <label><span>Pre-treatment</span><input id="se-treat" type="text" bind:value={f.treatment} /></label>
       <label><span>Bottom heat {tempUnit(units.current)}</span><input id="se-heat" type="number" step="0.5" bind:value={f.bottomHeatC} placeholder="blank if none" oninput={() => (heatMsg = '')} aria-invalid={!!heatMsg} aria-describedby={heatMsg ? 'se-heat-bad' : undefined} />{#if heatMsg}<span class="bad small" id="se-heat-bad">{heatMsg}</span>{/if}</label>
       <label class="row"><input id="se-covered" type="checkbox" bind:checked={f.covered} /> Covered</label>
@@ -506,6 +519,9 @@
           <div class="row"><label class="fl"><span class="eyebrow">Date potted up</span><input id="p-date" type="date" bind:value={pd} /></label><label class="fl"><span class="eyebrow">How many to pot up</span><input id="p-n" type="number" min="1" bind:value={pn} /></label></div>
           <LocationPicker bind:value={ploc} id="p-loc" label="Where they go" />
           <label class="fl"><span class="eyebrow">Note (optional)</span><input id="p-note" type="text" bind:value={pnote} /></label>
+          <!-- Round 138 (GROWERS 32 a): the batch's medium by default; a pot-up that sets one keeps its own. -->
+          <label class="samemed"><input id="p-own-medium" type="checkbox" bind:checked={pOwnMed} onchange={() => { if (pOwnMed) pmed = fromFlat({ ...s, medPot: s?.container ?? null }); }} /> A medium of their own <span class="faint">(else the batch's: {mediumLine(fromFlat({ ...s, medPot: s.container ?? null })) ?? 'not recorded'})</span></label>
+          {#if pOwnMed}<MediumFields bind:value={pmed} id="p-med" />{/if}
           {#if pmsg}<p class="refuse" role="alert">{pmsg}</p>{/if}
           <div class="end"><button class="btn" type="button" onclick={() => (potting = false)}>Cancel</button><button class="btn pri" type="submit" disabled={pottingBusy}>Pot up {Math.floor(numberOrNull(pn) ?? 0) || ''}</button></div>
         </form>
@@ -602,6 +618,7 @@
   <div class="factgrid">
     <div><b>Medium</b>{s.medium ?? 'not stated'}</div>
     <div><b>Container</b>{s.container ?? 'not stated'}</div>
+    <div id="batch-mineral"><b>Mineral share and parts</b>{mediumLine(fromFlat(s)) ?? 'not recorded'}</div>
     <div><b>Pre-treatment</b>{s.treatment ?? 'not stated'}</div><!-- a blank box is not "none": the grower never said the seed was untreated (round eighty-one; review W8) -->
     <div><b>Warmth and cover</b>{s.bottomHeatC != null ? `bottom heat ${temp(s.bottomHeatC, units.current, 1)}` : 'no bottom heat'}{s.covered ? ' · covered' : ''}</div>
     {#if s.notes}<div class="wide"><b>Notes</b><span style="white-space: pre-wrap">{s.notes}</span></div>{/if}
@@ -694,4 +711,6 @@
   @media (max-width: 720px) { .acts3 { grid-template-columns: 1fr; } .editform { grid-template-columns: 1fr 1fr; } .noteform { grid-template-columns: minmax(0, 1fr); } .hero { margin-top: 0; } }
   /* Round eighty-seven, stage-3 integration (DESIGN-87: data looks like data, no chips): a number as plain figures. */
   .accno { background: none; padding: 0; border-radius: 0; font-variant-numeric: tabular-nums lining-nums; }
+  .samemed { display: flex; align-items: center; gap: 8px; min-height: var(--tap); font-size: var(--fs-sm); flex-wrap: wrap; }
+  .samemed input { margin: 0; accent-color: var(--accent); }
 </style>

@@ -1590,6 +1590,8 @@ export const RATE = {
   index: { limit: 6, windowMs: 600_000 },
   /** A species or front page rendered that the page cache cannot hold (a `?was=` page, a client navigation's data, a HEAD the cache did not have): generous, since a reader clicks through many, but bounded (round sixty; the server review, 6). */
   render: { limit: 1200, windowMs: 600_000 },
+  /** Growers' reports (round 140): a post, a change, a withdrawal, a flag, a Helpful press, the desk; a grower makes a few, a reader a few dozen. The day's limits on each are counted exactly in the counter object besides (caps.ts). */
+  growers: { limit: 300, windowMs: 600_000 },
   /** Calls to another service under this site's name, for every address together: a pool of addresses could otherwise get the site's User-Agent blocked, and the frost watch would say "not checked" for everyone (round sixty; the server review, 16). Since round sixty-one each service (MET Norway, the NWS, GBIF) has a share of its own of this many a minute, counted in the counter object, and one address may take a tenth of a share (`upstreamCall`). */
   upstream: { limit: 600, windowMs: 60_000 }
 } as const;

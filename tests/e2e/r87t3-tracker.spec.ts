@@ -106,9 +106,14 @@ test('r87t3 2.3: a paper kept with a plant opens, downloads and is in the backup
 test('r87t3 2.4: the collection report lists the plants, and prints without the app around it (F11) @phone', async ({ page }) => {
   await open(page, [...plant('r1', '2026-0001', 'Refusia testii', { price: '£6', fieldNumber: 'KK 1001', provenance: 'wild' }), ...plant('r2', '2026-0002', 'Refusia otheri', { status: 'dead' })], 'r87t3tttttttt004');
   await page.goto('/plants'); await ready(page);
-  await page.locator('#plants-menu-btn').click();
-  await page.locator('#plants-report').click();
-  await expect(page).toHaveURL(/\/plants\/report$/);
+  // Round 143's gate: once in WebKit under the full run's load the press on the menu's item was lost and the page stayed
+  // on /plants (it passed on its retry). The menu is opened and its item pressed again until the report opens: what is
+  // tested is the report, not the tap.
+  await expect(async () => {
+    if (!(await page.locator('#plants-report').isVisible())) await page.locator('#plants-menu-btn').click();
+    await page.locator('#plants-report').click({ timeout: 3000 });
+    await expect(page).toHaveURL(/\/plants\/report$/, { timeout: 3000 });
+  }).toPass({ timeout: 20_000 });
   await expect(page.locator('#report .plant')).toHaveCount(1);
   await expect(page.locator('#report .plant').first()).toContainText('2026-0001');
   await expect(page.locator('#report .plant').first()).toContainText('KK 1001');

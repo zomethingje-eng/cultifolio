@@ -38,6 +38,7 @@ const setups: Record<string, (page: Page) => Promise<Page>> = {
   // A page without GBIF's records: the reason under the name behind "Why" (round eighty-four, E; the merge adds it here).
   'species-unchecked': async (page) => { await page.goto('/species/hesperocyparis-lusitanica'); await ready(page); return page; },
   add: async (page) => { await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page); return page; },
+  'batch-new': async (page) => { await page.goto('/propagation/new'); await ready(page); return page; },
   import: async (page) => { await page.goto('/plants/import'); await ready(page); await page.click('#imp-mode-csv'); return page; },
   plant: async (page) => {
     await page.goto('/plants'); await ready(page);

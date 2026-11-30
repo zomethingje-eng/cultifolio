@@ -6,6 +6,7 @@
    * second a plant; and a place's "Water all here" writes one line per plant, dated today, with Undo.
    */
   import NotChecked from '$lib/ui/NotChecked.svelte';
+  import DeskLine from '$lib/growers/DeskLine.svelte';
   import { units } from '$lib/ui/units.svelte';
   import { getForecast, forecastRefusal } from '$lib/weather/client';
   import { site, readerLat } from '$lib/ui/site.svelte';
@@ -471,6 +472,7 @@
 <div class="page">
   <PageHead title="Today" sub="What needs you, space by space, then the nights ahead." />
   <HeldNote />
+  <DeskLine />
 
   <!-- What needs you first, the frost watch under it: at 390 px the first stop started 570 px down, after the frost card and a method paragraph (round sixty; the grower review, §3 and §4). -->
   <!-- While it waits, the section keeps most of a screen, so what is drawn under it (the footer) does not jump down when the stops arrive (round sixty-one; the accessibility review, 5). -->

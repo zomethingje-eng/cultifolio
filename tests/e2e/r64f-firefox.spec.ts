@@ -192,7 +192,7 @@ test('r64f 7: on a first visit the second page is loaded once and keeps what was
   // left it out in 1 run of 10, so there the page may wait for its next navigation. In WebKit, then, a page left out is
   // allowed when the worker is activated, and the next page must be in its control. Elsewhere a worker that never takes
   // control fails here. Either way it says where the registration stood, and the reload and the typed name are checked.
-  test.setTimeout(90_000);
+  test.setTimeout(140_000);
   await context.addInitScript(() => {
     try { sessionStorage.setItem('__r64f_loads', String(Number(sessionStorage.getItem('__r64f_loads') ?? 0) + 1)); } catch { /* counted nowhere */ }
   });
@@ -212,10 +212,18 @@ test('r64f 7: on a first visit the second page is loaded once and keeps what was
     await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker?.controller), { timeout: webkit ? 20_000 : 30_000 }).toBe(true);
     console.log(`r64f 7: the first worker took control ${((Date.now() - t0) / 1000).toFixed(1)} s after the second page was asked for`);
   } catch (e) {
-    const st = await state();
-    if (!webkit || st.active !== 'activated') throw new Error(`r64f 7: no worker in control; the registration: ${JSON.stringify(st)}`, { cause: e });
-    leftOut = true;
-    console.log(`r64f 7: WebKit left the second page out of the first worker's claim; the registration: ${JSON.stringify(st)}`);
+    let st = await state();
+    // Round 143's gate: under the full run's load WebKit was still installing the first worker at 20 s (212 files to
+    // precache), not leaving the page out. An install still running is let finish, up to 45 s more, before the rule above.
+    if (webkit && st.installing) {
+      await expect.poll(async () => { st = await state(); return st.controller || (!st.installing && st.active === 'activated'); }, { timeout: 45_000 }).toBe(true).catch(() => {});
+      if (st.controller) console.log(`r64f 7: WebKit's first worker installed and took control ${((Date.now() - t0) / 1000).toFixed(1)} s after the second page was asked for`);
+    }
+    if (!st.controller) {
+      if (!webkit || st.active !== 'activated') throw new Error(`r64f 7: no worker in control; the registration: ${JSON.stringify(st)}`, { cause: e });
+      leftOut = true;
+      console.log(`r64f 7: WebKit left the second page out of the first worker's claim; the registration: ${JSON.stringify(st)}`);
+    }
   }
   await page.waitForTimeout(5000); // a negative, by the app's own rule: a takeover's reload comes within a page's first four seconds, so the page is read past them
   expect(await page.evaluate(() => sessionStorage.getItem('__r64f_loads'))).toBe('2');

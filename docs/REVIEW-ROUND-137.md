@@ -39,4 +39,16 @@ new layers and every page's figures come in the corpus steps after it.
 
 ## Gate and deploy
 
-(Written at the gate.)
+- svelte-check 0 errors in 1,931 files; the app gate: 6,626 unit tests, 3,123 browser tests, every test first time in
+  every engine (Chromium at two workers), on its first run. Committed as ab59c84, pushed and deployed 29 November 2026 as
+  version f6f313e9.
+- The pack (`scripts/pack-climate.py`) extended the grid to 111 layers (about 5.75 GB). Its last step, the swap of the
+  new grid for the old, was refused by Windows (WinError 32) while the old file was still mapped; the map is now closed
+  before the rename, and the pack ran again to the end.
+- **Before the walk, a follow-up (with rounds 138 to 140's commit):** a walk builds every page with literature off (round
+  87's rule), and would have emptied every page's papers. `carryTitleLiterature` (src/lib/dossier/links-carry.ts) keeps
+  a page's papers, their counts and OpenAlex's row through any build while the page's name is the one the fill asked
+  for and the row was answered by the title rule. Test r137b, FAILED on ab59c84; proved on Welwitschia mirabilis built
+  offline (its 6 papers listed and 110 counted kept, the elevation's range, cloud cover by month; no freeze-thaw in the
+  Namib, as its cells read none).
+- The walk: `node scripts\corpus-step.mjs --plan scripts\corpus-plan-r137-walk.txt`, after the daily run.

@@ -93,7 +93,9 @@ test('r80u offline 2: the install fetches what offline use needs, not the share 
   // header's sentences and figures): WebKit 188 on their gate (Chromium 128, Firefox 91), so 192, the margin kept.
   // Rounds 119 to 122 add the ways in, Today's spaces, the switch, the views and the walking order: WebKit 193 on their
   // gate, so 198, the margin kept.
-  expect(files.length, report).toBeLessThan(198);
+  // Rounds 138 to 143 add the medium's fields, the cold nights, the desk's line, a report's card, form and Helpful to the
+  // collection's pages: WebKit 205 on the clone with all of them, so 212, the margin kept.
+  expect(files.length, report).toBeLessThan(212);
   await ctx.close();
 });
 

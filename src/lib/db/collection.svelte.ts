@@ -4,6 +4,8 @@
  * IndexedDB first and to the in-memory state only once that has succeeded,
  * so the page never shows an edit the vault does not hold.
  */
+import { pottedMedium, type Medium } from '$core/medium';
+import { GROWER_SETTING } from '$lib/growers/key';
 import { SvelteMap } from 'svelte/reactivity';
 import { localDate, madeOn, daysBetween } from '$core/dates';
 import { dryHold, wateringGap } from '$core/watering';
@@ -164,7 +166,7 @@ class Collection {
         : kind === 'event' ? named(`A log line (${EVENT_LABEL[f('t') as keyof typeof EVENT_LABEL] ?? (f('t') || 'an entry')})`, plantWords(f('acc')), f('d'))
         : kind === 'photo' ? named('A photograph', plantWords(f('acc') || f('sowing')), f('d') ? `taken ${f('d')}` : '')
         : kind === 'taxon' ? `Your notes on ${f('name') || 'a species'}`
-        : kind === 'setting' ? (id.startsWith(KEPT_NUMBERS) ? 'The numbers kept from a replacement' : id.startsWith(PIN_RECORD) ? `A pinned view${f('label') ? ` (${f('label')})` : ''}` : 'The numbering scheme') : 'A record';
+        : kind === 'setting' ? (id.startsWith(KEPT_NUMBERS) ? 'The numbers kept from a replacement' : id.startsWith(PIN_RECORD) ? `A pinned view${f('label') ? ` (${f('label')})` : ''}` : id === GROWER_SETTING ? "Your grower's key and the name you sign with" : 'The numbering scheme') : 'A record';
       out.push({ kind, id, label, fields: fieldWords(kind, live) });
     }
     return out;
@@ -382,6 +384,17 @@ class Collection {
    * The accession numbering scheme: a synced setting record (so every device
    * mints and repairs numbers the same way), else the default.
    */
+  /**
+   * Round 140 (GROWERS 34 a): the grower's key and the name they sign with, a synced setting record, so it is in the
+   * backup and one person on two synced devices is one grower. Null until the first post makes one.
+   */
+  get grower(): { key: string; name: string | null } | null {
+    const r = this.state.get(recKey('setting', GROWER_SETTING));
+    return r && !r._deleted && typeof r.key === 'string' ? { key: r.key, name: typeof r.name === 'string' ? r.name : null } : null;
+  }
+  async setGrower(fields: { key?: string; name?: string }): Promise<void> {
+    await this.put('setting', GROWER_SETTING, fields);
+  }
   get scheme(): NumberingScheme {
     const r = this.state.get(recKey('setting', NUMBERING_SETTING));
     const s = r && !r._deleted ? r.scheme : null;
@@ -1347,7 +1360,7 @@ class Collection {
    * Pot up n plants from a sowing: n new accessions carrying the batch as provenance, one potup
    * event on the sowing naming them, one acquire event each. All in one commit.
    */
-  async potUp(sowingId: string, n: number, opts: { date?: string; locationId?: string | null; note?: string | null } = {}): Promise<Accession[]> {
+  async potUp(sowingId: string, n: number, opts: { date?: string; locationId?: string | null; note?: string | null; medium?: Medium | null } = {}): Promise<Accession[]> {
     if (!this.ready) await this.untilOpen(); // a write pressed while the collection is still opening waits for it (round seventy-four)
     const s = this.sowing(sowingId);
     if (!s || n < 1) return [];
@@ -1389,7 +1402,9 @@ class Collection {
         sourceForm: !known ? null : veg ? (m.k === 'graft' ? 'graft' : 'cutting') : 'seedling',
         locationId: opts.locationId ?? s.locationId ?? null,
         sowingId: s.id,
-        notes: null
+        notes: null,
+        // Round 138 (GROWERS 32 a): the batch's medium, its container the pot, unless the pot-up sets its own.
+        ...pottedMedium(s, opts.medium)
       };
       changes.push(...diff('accession', id, rec as unknown as Record<string, unknown>, undefined, this.tick));
       const eid = this.eventId();

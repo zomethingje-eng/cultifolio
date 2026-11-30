@@ -145,6 +145,13 @@ export interface Accession {
   restMonths?: number[] | null;
   /** What the season was confirmed from: the species page's rain rule, its temperature rule, its spread rain, or the grower alone. */
   seasonFrom?: string | null;
+  /** Round 138 (GROWERS 32 a): the medium it is in now, flat ($core/medium): the mineral share's step and exact share, the parts, a part not on the list, the pot, and why. Unset reads "not recorded". */
+  medStep?: string | null;
+  medPct?: number | null;
+  medParts?: string[] | null;
+  medOther?: string | null;
+  medPot?: string | null;
+  medWhy?: string | null;
 }
 /** Why a plant is no longer held ($core/identity's DEACC_REASONS). */
 export type DeaccReason = 'died' | 'given' | 'lost' | 'failed' | 'stolen' | 'reaccessioned';
@@ -186,7 +193,7 @@ export interface Photo {
   doc?: string | null;
 }
 
-export type EventType = 'acquire' | 'repot' | 'water' | 'dry' | 'feed' | 'treat' | 'prune' | 'flower' | 'pollinate' | 'fruit' | 'seed' | 'graft' | 'measure' | 'move' | 'note' | 'death' | 'propagate' | 'audit' | 'germinate' | 'potup' | 'loss';
+export type EventType = 'acquire' | 'repot' | 'water' | 'dry' | 'feed' | 'treat' | 'prune' | 'flower' | 'pollinate' | 'fruit' | 'seed' | 'graft' | 'measure' | 'move' | 'note' | 'death' | 'propagate' | 'audit' | 'germinate' | 'potup' | 'loss' | 'cold';
 
 export interface PlantEvent {
   id: string;
@@ -214,6 +221,17 @@ export interface PlantEvent {
   scion?: string | null;
   /** On a graft line, the plant the stock was, by its record id. */
   stock?: string | null;
+  /** Round 138 (GROWERS 32 a): on a repot line, the medium it was repotted into ($core/medium), the line's day its date. */
+  medStep?: string | null;
+  medPct?: number | null;
+  medParts?: string[] | null;
+  medOther?: string | null;
+  medPot?: string | null;
+  medWhy?: string | null;
+  /** Round 138 (GROWERS 32 b): on a cold line ($core/cold), the lowest temperature at the plant in °C, the roots then (dry, damp, wet) and the outcome (unharmed, marked, diedback, died); unset outcome reads "not said". */
+  lowC?: number | null;
+  roots?: string | null;
+  outcome?: string | null;
 }
 
 export interface Taxon {
@@ -253,7 +271,9 @@ export const EVENT_LABEL: Record<EventType, string> = {
   audit: 'Seen at audit',
   germinate: 'Germination count',
   potup: 'Potted up',
-  loss: 'Lost'
+  loss: 'Lost',
+  // Round 138 (GROWERS 32 b): the lowest temperature a night brought the plant ($core/cold).
+  cold: 'Cold night'
 };
 
 /**
@@ -290,6 +310,12 @@ export interface Sowing {
   provenance?: Provenance | null;
   medium?: string | null;
   container?: string | null;
+  /** Round 138 (GROWERS 32 a): the medium as a group beside the free-text `medium` ($core/medium); its pot is `container`. A plant potted up takes it unless the pot-up sets its own. */
+  medStep?: string | null;
+  medPct?: number | null;
+  medParts?: string[] | null;
+  medOther?: string | null;
+  medWhy?: string | null;
   /** Pre-treatment: soak, GA3, smoke, scarified, stratified… */
   treatment?: string | null;
   bottomHeatC?: number | null;

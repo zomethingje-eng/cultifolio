@@ -6,6 +6,7 @@
   import { localDate, daysBetween } from '$core/dates';
   import { toast } from '$lib/ui/toast.svelte';
   import { temp, tempN, tempUnit, cToF, fToC } from '$core/units';
+  import { ROOTS, LOW_RANGE } from '$core/cold';
   import { plural } from '$core/words';
   import { everyWords } from '$lib/ui/today-words';
   import { page } from '$app/state';
@@ -204,6 +205,30 @@
     const n = ids.length;
     // One tap wrote n lines; one tap takes exactly those back (round twenty-six, 5).
     toast.show(`${t === 'water' ? 'Watered' : 'Fed'} ${n} plant${n === 1 ? '' : 's'}.`, 8000, { label: 'Undo', run: () => { void collection.removeEvents(ids).then(() => toast.show(`Undone: the ${n} ${t === 'water' ? 'watering' : 'feeding'} line${n === 1 ? '' : 's'} removed.`)); } });
+  }
+
+  /* ---- a cold night for the whole space (round 138; GROWERS 32 b) ---- */
+  // One cold line on each plant here, written by a place-wide action (`auto`): the night is the space's, so it never
+  // counts as each plant being seen. The roots are the grower's to say; the outcome is each plant's, set on its own line.
+  let coldOpen = $state(false);
+  let coldD = $state(today());
+  let coldLow = $state<string | number | null>('');
+  let coldRoots = $state('');
+  let coldMsg = $state('');
+  function startCold() { coldD = today(); coldLow = ''; coldRoots = ''; coldMsg = ''; coldOpen = true; void focusNext('#cold-low'); }
+  async function coldAll(e: SubmitEvent) {
+    e.preventDefault();
+    if (busy) return;
+    const n0 = coldLow === '' || coldLow == null ? null : Number(coldLow);
+    const lowC = n0 == null || !Number.isFinite(n0) ? null : Math.round((units.current === 'us' ? fToC(n0) : n0) * 100) / 100; // two decimals, as the floor: a figure typed in °F reads back as typed
+    coldMsg = !coldD ? 'Give the night a date.' : coldD > today() ? `${coldD} is in the future.` : lowC == null ? 'Give the lowest it got down to.' : lowC < LOW_RANGE.min || lowC > LOW_RANGE.max ? `${n0} ${tempUnit(units.current)} is outside ${temp(LOW_RANGE.min, units.current)} to ${temp(LOW_RANGE.max, units.current)}; check the figure.` : '';
+    if (coldMsg) return;
+    busy = 'cold';
+    const ids = await collection.addEventsIds(deep.map((a) => ({ acc: a.id, d: coldD, t: 'cold' as const, lowC, roots: coldRoots || null, auto: true, note: `whole ${loc?.type ?? 'space'}: ${loc?.name ?? ''}` })));
+    busy = '';
+    coldOpen = false;
+    const n = ids.length;
+    toast.show(`A cold night of ${temp(lowC!, units.current, 1)} recorded on ${n} plant${n === 1 ? '' : 's'}.`, 8000, { label: 'Undo', run: () => { void collection.removeEvents(ids).then(() => toast.show(`Undone: the ${n} cold-night line${n === 1 ? '' : 's'} removed.`)); } });
   }
 
   /* ---- move plants here ---- */
@@ -441,6 +466,7 @@
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <div class="spacemenu" id="space-menu" role="group" aria-label="More for {loc.name}" hidden={!menuOpen} onkeydown={(e) => { if (e.key === 'Escape') { menuOpen = false; document.getElementById('space-menu-btn')?.focus(); } }}>
     {#if deep.length}<button class="btn" type="button" onclick={() => { menuOpen = false; void waterAll('feed'); }} aria-disabled={!!busy}>Feed all</button>{/if}
+    {#if deep.length}<button class="btn" type="button" id="cold-space" onclick={() => { menuOpen = false; startCold(); }}>Record a cold night here</button>{/if}
     {#if movable.length}<button class="btn" type="button" onclick={() => { menuOpen = false; startMove(); }} disabled={movingIn}>Move plants here</button>{/if}
     <a class="btn" href="/propagation/new?loc={id}" onclick={(e) => addLeavesExample(e, `/propagation/new?loc=${id}`)}>Start a batch here</a>
     <a class="btn" href="/labels?loc={id}">Labels</a>
@@ -448,6 +474,20 @@
     <button class="btn" type="button" onclick={() => { menuOpen = false; startEdit(); }}>Edit</button>
     <button class="btn danger" type="button" onclick={() => { menuOpen = false; confirmRemove = true; void focusNext('.dangerrow .btn.danger'); }}>Remove space</button>
   </div>
+
+  {#if coldOpen}
+    <form class="cult coldin" id="cold-form" onsubmit={coldAll}>
+      <div class="sum">A cold night in {loc.name} <span class="hint">one line on each of its {deep.length} plant{deep.length === 1 ? '' : 's'}; how each came through goes on its own page</span></div>
+      <div class="body coldbody">
+        <label><span class="lab">Night of</span><input id="cold-d" type="date" bind:value={coldD} /></label>
+        <label><span class="lab">Lowest at the plants ({tempUnit(units.current)})</span><input id="cold-low" type="number" step="0.1" inputmode="decimal" bind:value={coldLow} oninput={() => (coldMsg = '')} /></label>
+        <label><span class="lab">Roots then <span class="faint">(optional)</span></span><select id="cold-roots" bind:value={coldRoots}><option value="">Not said</option>{#each ROOTS as r (r.k)}<option value={r.k}>{r.label}</option>{/each}</select></label>
+      </div>
+      {#if coldMsg}<p class="bad small" role="alert">{coldMsg}</p>{/if}
+      <p class="faint small">Written for the whole space, so it does not count as each plant being seen. The space's own floor stays its setting: Edit.</p>
+      <div class="actions"><button class="btn" type="button" onclick={() => (coldOpen = false)}>Cancel</button><button class="btn pri" type="submit" id="cold-save" aria-disabled={!!busy}>Record on {deep.length} plant{deep.length === 1 ? '' : 's'}</button></div>
+    </form>
+  {/if}
 
   {#if movingIn}
     <div class="cult movein">
@@ -624,4 +664,7 @@
   .spacerows { list-style: none; margin: 18px 0 0; padding: 0; border-top: 1px solid var(--rule); }
   .spacerows li > * { display: grid; width: 100%; min-height: 56px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--rule); background: none; color: inherit; font: inherit; text-align: start; text-decoration: none; cursor: pointer; }
   .spacerows .t { font-weight: 600; }
+  .coldin { margin: 12px 0; }
+  .coldbody { display: flex; flex-wrap: wrap; gap: 10px 14px; }
+  .coldbody label { display: grid; gap: 4px; }
 </style>

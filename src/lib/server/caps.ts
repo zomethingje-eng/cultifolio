@@ -39,3 +39,22 @@ export const VAULT_WRITES_PER_HOUR = 3600;
  * object reserves the same figure the walk is bounded by.
  */
 export const MAX_LIST_PAGES = 50;
+
+/**
+ * Growers' reports (round 140; GROWERS round 34 d), counted in the object named "growers" as sync's are in theirs: a
+ * refusal says which limit, and that it lifts at midnight UTC. Addresses are kept for counting only, two days at most.
+ */
+/** Reports a grower may post or change in a UTC day. */
+export const GROWER_POSTS_PER_DAY = 10;
+/** New growers from one address in a day (a /48 or IPv4 /24 counts NET_FACTOR times), as new vaults are. */
+export const NEW_GROWERS_PER_ADDRESS = 5;
+/** Reports in all: a ceiling, as vaults have, so the store cannot be filled. */
+export const GROWER_REPORTS_MAX = 50_000;
+/** Helpful marks and flags from one address in a day. */
+export const GROWER_HELPFUL_PER_DAY = 60;
+export const GROWER_FLAGS_PER_DAY = 10;
+/** Flags from growers with an accepted report that hide a report until the editor looks. */
+export const FLAGS_TO_HIDE = 3;
+/** A report's document and its photograph, at most. */
+export const GROWER_DOC_BYTES = 16_000;
+export const GROWER_PHOTO_BYTES = 1_500_000;

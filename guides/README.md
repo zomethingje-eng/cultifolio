@@ -1,0 +1,12 @@
+# Guides
+
+A guide is a folder here, `guides/<name>/`, holding `guide.md` and its pictures (JPEG, PNG or WebP). The editor adds one
+as a commit, through the usual gate; `npx tsx scripts/check-guides.ts` reads every guide and says what it read.
+
+`guide.md` opens with a head between two `---` lines: `title`, `grower` (optional), `by`, `written`, `updated`
+(optional), `covers` ("species <name>", "genus <name>" or "family <name>", separated by ";"), `setting`, `hemisphere`,
+`climate` (optional), `years` and `licence` (CC-BY-4.0). The body is plain Markdown: headings, paragraphs, lists,
+emphasis, links and pictures from its own folder. No HTML: a tag is shown as text.
+
+Suggested headings, none required: What I grow, and where · Medium and pot · Water · Light and warmth · Rest · Raising
+it · What goes wrong · Where I depart from the habitat, and why. The last is the point of a guide.

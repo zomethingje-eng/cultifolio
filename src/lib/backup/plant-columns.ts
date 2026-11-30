@@ -17,6 +17,8 @@ import { attachmentOf, DOC_WORDS } from '$lib/attach/attach';
 import { isComplete, type Record_ } from '$core/log';
 import { SHEET_COLUMNS, sheetCells } from '$core/identity';
 import { linkId, howOf } from '$lib/db/lineage';
+import { fromFlat, stepWords, partLabel } from '$core/medium';
+import { cameThrough, type ColdLine } from '$core/cold';
 
 export interface PlantCtx {
   state: Map<string, Record_>;
@@ -25,17 +27,20 @@ export interface PlantCtx {
   /** Photographs and papers by plant, read once for the sheet (`plantCtx`), not once a row. */
   photos: Map<string, number>;
   papers: Map<string, string[]>;
+  /** Round 138: each plant's cold-night lines, read once for the sheet. */
+  cold?: Map<string, ColdLine[]>;
 }
 /** The sheet's context from the folded log: one pass over the records for the photographs and the papers. */
 export function plantCtx(state: Map<string, Record_>, loc: PlantCtx['loc']): PlantCtx {
-  const photos = new Map<string, number>(), papers = new Map<string, string[]>();
+  const photos = new Map<string, number>(), papers = new Map<string, string[]>(), cold = new Map<string, ColdLine[]>();
   for (const r of state.values()) {
+    if (r.kind === 'event' && !r._deleted && r.t === 'cold' && typeof r.acc === 'string' && isComplete(r)) (cold.get(r.acc) ?? cold.set(r.acc, []).get(r.acc)!).push(r as unknown as ColdLine);
     if (r.kind !== 'photo' || r._deleted || typeof r.acc !== 'string') continue;
     const x = attachmentOf(r);
     if (x) (papers.get(x.acc) ?? papers.set(x.acc, []).get(x.acc)!).push(`${DOC_WORDS[x.doc]}: ${x.fileName}`);
     else if (isComplete(r)) photos.set(r.acc, (photos.get(r.acc) ?? 0) + 1);
   }
-  return { state, loc, photos, papers };
+  return { state, loc, photos, papers, cold };
 }
 export interface PlantColumn {
   head: string;
@@ -125,7 +130,19 @@ const T3: PlantColumn[] = [
   { head: 'papers', cell: (a, c) => { const p = c.papers.get(a.id); return p?.length ? [...p].sort().join('; ') : null; }, own: true }
 ];
 
-export const PLANT_COLUMNS: readonly PlantColumn[] = [...BASE, ...EARLIER, ...T1, ...T2, ...T3, { head: 'id', cell: (a) => a.id }];
+/**
+ * Round 138 (GROWERS 32): the medium it is in now and the coldest night it came through, after the columns before them
+ * and before the record id, which stays last. The import does not read them back (`own`). Temperatures in °C, as stored.
+ */
+const R138: PlantColumn[] = [
+  { head: 'mineral share', cell: (a) => stepWords(fromFlat(a)), own: true },
+  { head: 'medium parts', cell: (a) => { const m = fromFlat(a); const p = [...m.parts.map(partLabel), ...(m.other ? [m.other] : [])]; return p.length ? p.join('; ') : null; }, own: true },
+  { head: 'pot', cell: (a) => fromFlat(a).pot || null, own: true },
+  { head: 'why this medium', cell: (a) => fromFlat(a).why || null, own: true },
+  { head: 'coldest night come through C', cell: (a, c) => cameThrough(c.cold?.get(a.id) ?? [])?.lowC ?? null, own: true }
+];
+
+export const PLANT_COLUMNS: readonly PlantColumn[] = [...BASE, ...EARLIER, ...T1, ...T2, ...T3, ...R138, { head: 'id', cell: (a) => a.id }];
 /** The heads the import names apart: the record's links inside the collection that wrote it, and the columns it does not read back. */
 export const OWN_HEADS: readonly string[] = ['sowing', 'id', ...PLANT_COLUMNS.filter((c) => c.own).map((c) => c.head)];
 /** The heads the import lists apart as restating other columns (round eighty-seven, t1). */

@@ -3,6 +3,7 @@
  * reader, a photo writer) so the same code is unit-tested in Node and run in
  * the browser; the vault wiring is in ./io.ts.
  */
+import { fromFlat, mediumLine, stepWords, partLabel } from '$core/medium';
 import { Zip, ZipPassThrough, ZipDeflate, unzipSync, strToU8, strFromU8 } from 'fflate';
 import * as v from 'valibot';
 import { materialise, apply, live, known, readChanges, changeError, isComplete, type Change, type Record_ } from '$core/log';
@@ -510,7 +511,7 @@ export function eventsCsv(events: Array<PlantEvent & Record_>, state: Map<string
   // Measurements are written as the label and the unit ("height 42 mm"), not the stored key in bare millimetres, which a
   // reader in inches misread; an entry on a removed record says so in its own column (round fifty-one, 5).
   // A cross's pollen parent and a graft's scion and stock plants, by their numbers (round eighty-seven, F4).
-  const head = ['date', 'number', 'species', 'entry', 'note', 'count', 'cause', 'used', 'measurements', 'by the app', 'record removed', 'pollen parent', 'scion from', 'stock', 'record id'];
+  const head = ['date', 'number', 'species', 'entry', 'note', 'count', 'cause', 'used', 'measurements', 'by the app', 'record removed', 'pollen parent', 'scion from', 'stock', 'lowest C', 'roots', 'outcome', 'repotted into', 'record id'];
   const rows = [...events]
     .sort((a, b) => a.d.localeCompare(b.d) || a.id.localeCompare(b.id))
     .map((e) => {
@@ -521,7 +522,7 @@ export function eventsCsv(events: Array<PlantEvent & Record_>, state: Map<string
       const measures = e.measures && typeof e.measures === 'object' ? Object.entries(e.measures).map(([k, v]) => { const m = MEASURES.find((x) => x.k === k) ?? (k === 'pot' ? { label: 'Pot size', unit: 'mm' } : undefined); /* a repot's pot, in mm (round fifty-eight) */ return `${(m?.label ?? k).toLowerCase()} ${v}${m?.unit ? ` ${m.unit}` : ''}`; }).join('; ') : null;
       const removed = (acc ?? sow)?._deleted ? 'yes' : null;
       const own = e.t === 'pollinate' || e.t === 'graft'; // the fields are read on their own kinds of line only, as the pages read them
-      return [e.d, no, name, EVENT_LABEL[e.t as keyof typeof EVENT_LABEL] ?? e.t, e.note, e.n, e.cause, e.used, measures, e.auto ? 'yes' : null, removed, own && e.t === 'pollinate' ? plantNoOf(state, e.pollen, e.acc) : null, own && e.t === 'graft' ? plantNoOf(state, e.scion, e.acc) : null, own && e.t === 'graft' ? plantNoOf(state, e.stock, e.acc) : null, e.acc].map(csvCell).join(',');
+      return [e.d, no, name, EVENT_LABEL[e.t as keyof typeof EVENT_LABEL] ?? e.t, e.note, e.n, e.cause, e.used, measures, e.auto ? 'yes' : null, removed, own && e.t === 'pollinate' ? plantNoOf(state, e.pollen, e.acc) : null, own && e.t === 'graft' ? plantNoOf(state, e.scion, e.acc) : null, own && e.t === 'graft' ? plantNoOf(state, e.stock, e.acc) : null, e.t === 'cold' ? e.lowC : null, e.t === 'cold' ? e.roots : null, e.t === 'cold' ? (e.outcome ?? null) : null, e.t === 'repot' ? mediumLine(fromFlat(e)) : null, e.acc].map(csvCell).join(',');
     });
   return csvSheet(head, rows);
 }
@@ -529,7 +530,7 @@ export function eventsCsv(events: Array<PlantEvent & Record_>, state: Map<string
 /** The propagation batches as a sheet, with the figures the batch page shows: what went in, the latest count, what was potted and lost (round twenty-eight, 9). */
 export function batchesCsv(sowings: Array<Sowing & Record_>, state: Map<string, Record_>): string {
   // The cross the seed came from (seed parent × pollen parent, by number, and its day) and a graft batch's stock plant (round eighty-seven, F4).
-  const head = ['number', 'species', 'cultivar', 'kind', 'parentage', 'method', 'parent plant', 'date', 'started', 'counted', 'potted', 'lost', 'from', 'lot', 'field number', 'provenance', 'medium', 'container', 'pre-treatment', 'bottom heat C', 'covered', 'location', 'status', 'notes', 'cross', 'stock plant', 'id'];
+  const head = ['number', 'species', 'cultivar', 'kind', 'parentage', 'method', 'parent plant', 'date', 'started', 'counted', 'potted', 'lost', 'from', 'lot', 'field number', 'provenance', 'medium', 'container', 'pre-treatment', 'bottom heat C', 'covered', 'location', 'status', 'notes', 'cross', 'stock plant', 'mineral share', 'medium parts', 'why this medium', 'id'];
   const events = new Map<string, Array<{ t: string; n: number }>>();
   for (const r of state.values()) if (r.kind === 'event' && !r._deleted && isComplete(r) && typeof r.acc === 'string') { let l = events.get(r.acc); if (!l) events.set(r.acc, (l = [])); l.push({ t: String(r.t), n: typeof r.n === 'number' ? r.n : 0 }); }
   const rows = [...sowings]
@@ -542,7 +543,7 @@ export function batchesCsv(sowings: Array<Sowing & Record_>, state: Map<string, 
       const cl = cid ? state.get(`event:${cid}`) : undefined;
       const c = cl && !cl._deleted && isComplete(cl) ? crossOf({ ...(cl as unknown as PlantEvent), id: cid! }) : null;
       const cross = c ? `${plantNoOf(state, c.seed)} × ${plantNoOf(state, c.pollen)}${c.d ? `, ${c.d}` : ''}` : null;
-      return [sowNo(s), s.taxonName, s.cultivar, kindOf(s), s.parentage, s.method, parent ? accNo(parent) : s.parentAcc, s.sown, s.count, germ.length ? Math.max(...germ.map((e) => e.n)) : null, ev.filter((e) => e.t === 'potup').reduce((n, e) => n + e.n, 0) || null, ev.filter((e) => e.t === 'loss').reduce((n, e) => n + e.n, 0) || null, s.sourceFrom, s.sourceRef, s.fieldNumber, s.provenance, s.medium, s.container, s.treatment, s.bottomHeatC, s.covered ? 'yes' : null, locPath(state, s.locationId), s.status, s.notes, cross, s.method === 'graft' ? plantNoOf(state, s.stockAcc) : null, s.id].map(csvCell).join(',');
+      return [sowNo(s), s.taxonName, s.cultivar, kindOf(s), s.parentage, s.method, parent ? accNo(parent) : s.parentAcc, s.sown, s.count, germ.length ? Math.max(...germ.map((e) => e.n)) : null, ev.filter((e) => e.t === 'potup').reduce((n, e) => n + e.n, 0) || null, ev.filter((e) => e.t === 'loss').reduce((n, e) => n + e.n, 0) || null, s.sourceFrom, s.sourceRef, s.fieldNumber, s.provenance, s.medium, s.container, s.treatment, s.bottomHeatC, s.covered ? 'yes' : null, locPath(state, s.locationId), s.status, s.notes, cross, s.method === 'graft' ? plantNoOf(state, s.stockAcc) : null, stepWords(fromFlat(s)), (() => { const m = fromFlat(s); const p = [...m.parts.map(partLabel), ...(m.other ? [m.other] : [])]; return p.length ? p.join('; ') : null; })(), fromFlat(s).why || null, s.id].map(csvCell).join(',');
     });
   return csvSheet(head, rows);
 }

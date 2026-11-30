@@ -118,13 +118,13 @@ export const FIELD_ENUMS: Partial<Record<Kind, Record<string, readonly string[]>
   location: { type: ['room', 'shelf', 'bench', 'tray', 'windowsill', 'greenhouse', 'coldframe', 'garden', 'outdoor', 'other'] }
 };
 export const FIELD_TYPES: Record<Kind, Record<string, ValueType>> = {
-  accession: { ...strings('acc', 'taxonName', 'nameAsReceived', 'cultivar', 'nameKind', 'parentage', 'fieldNumber', 'provenance', 'status', 'locationId', 'acquired', 'sourceFrom', 'sourceRef', 'sourceForm', 'price', 'notes', 'notesBase', 'sowingId', 'cover', 'importKey', 'importKeyBare', 'olderOf', 'olderKind', 'olderKindOf', 'item', 'itemOf', 'deacc', 'deaccOn', 'deaccNote', 'provType', 'propHistory', 'collector', 'collected', 'idLevel', 'idBy', 'idOn', 'clone', 'motherAcc', 'motherHow', 'season', 'seasonFrom'), taxonKey: 'number', waterDays: 'number', exChain: 'array', idHistory: 'array', restMonths: 'array' },
-  sowing: { ...strings('no', 'taxonName', 'cultivar', 'nameKind', 'parentage', 'method', 'parentAcc', 'sown', 'sourceFrom', 'sourceRef', 'fieldNumber', 'provenance', 'medium', 'container', 'treatment', 'locationId', 'status', 'notes', 'notesBase', 'cross', 'stockAcc'), taxonKey: 'number', count: 'number', bottomHeatC: 'number', covered: 'boolean' },
+  accession: { ...strings('acc', 'taxonName', 'nameAsReceived', 'cultivar', 'nameKind', 'parentage', 'fieldNumber', 'provenance', 'status', 'locationId', 'acquired', 'sourceFrom', 'sourceRef', 'sourceForm', 'price', 'notes', 'notesBase', 'sowingId', 'cover', 'importKey', 'importKeyBare', 'olderOf', 'olderKind', 'olderKindOf', 'item', 'itemOf', 'deacc', 'deaccOn', 'deaccNote', 'provType', 'propHistory', 'collector', 'collected', 'idLevel', 'idBy', 'idOn', 'clone', 'motherAcc', 'motherHow', 'season', 'seasonFrom', 'medStep', 'medOther', 'medPot', 'medWhy'), taxonKey: 'number', waterDays: 'number', exChain: 'array', idHistory: 'array', restMonths: 'array', medPct: 'number', medParts: 'array' },
+  sowing: { ...strings('no', 'taxonName', 'cultivar', 'nameKind', 'parentage', 'method', 'parentAcc', 'sown', 'sourceFrom', 'sourceRef', 'fieldNumber', 'provenance', 'medium', 'container', 'treatment', 'locationId', 'status', 'notes', 'notesBase', 'cross', 'stockAcc', 'medStep', 'medOther', 'medWhy'), taxonKey: 'number', count: 'number', bottomHeatC: 'number', covered: 'boolean', medPct: 'number', medParts: 'array' },
   location: { ...strings('name', 'parentId', 'type', 'notes'), indoor: 'boolean', floorC: 'number', floorHeld: 'boolean', ppfd: 'number', lightHours: 'number', lat: 'number', lon: 'number', altM: 'number', sort: 'number', waterDays: 'number', dryMonths: 'array' },
-  event: { ...strings('acc', 'd', 't', 'note', 'cause', 'used', 'pollen', 'scion', 'stock'), followUp: 'number', n: 'number', measures: 'figures', auto: 'boolean', plants: 'array' },
+  event: { ...strings('acc', 'd', 't', 'note', 'cause', 'used', 'pollen', 'scion', 'stock', 'medStep', 'medOther', 'medPot', 'medWhy', 'roots', 'outcome'), followUp: 'number', n: 'number', measures: 'figures', auto: 'boolean', plants: 'array', medPct: 'number', medParts: 'array', lowC: 'number' },
   photo: { ...strings('acc', 'sowing', 'd', 'dFrom', 'caption', 'sha', 'mime', 'fileName', 'doc'), w: 'number', h: 'number', bytes: 'number' },
   taxon: { ...strings('name', 'myNotes', 'myNotesBase'), gbifKey: 'number', followed: 'boolean' },
-  setting: { scheme: 'object' }
+  setting: { scheme: 'object', key: 'string', name: 'string' }
 };
 
 /**
