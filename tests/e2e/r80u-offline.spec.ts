@@ -94,8 +94,9 @@ test('r80u offline 2: the install fetches what offline use needs, not the share 
   // Rounds 119 to 122 add the ways in, Today's spaces, the switch, the views and the walking order: WebKit 193 on their
   // gate, so 198, the margin kept.
   // Rounds 138 to 143 add the medium's fields, the cold nights, the desk's line, a report's card, form and Helpful to the
-  // collection's pages: WebKit 205 on the clone with all of them, so 212, the margin kept.
-  expect(files.length, report).toBeLessThan(212);
+  // collection's pages: WebKit 205 on the clone with all of them, so 212, the margin kept. Rounds 144 and 145 add Today's
+  // list of names Kew changed, its rule and the corrections' reader: WebKit 213 at the gate of rounds 141 to 146, so 220.
+  expect(files.length, report).toBeLessThan(220);
   await ctx.close();
 });
 

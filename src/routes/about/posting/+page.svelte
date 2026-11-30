@@ -1,0 +1,33 @@
+<script lang="ts">
+  /**
+   * The posting terms (round 143; GROWERS round 41): short, in the site's own voice. What is posted is the grower's own
+   * experience, licensed CC BY 4.0; the editor may take it down for the listed reasons; the grower may change or withdraw
+   * it; it is one grower's account, and a reader follows it at their own judgment. The owner has it looked at before
+   * posting opens.
+   */
+  import PageHead from '$lib/ui/PageHead.svelte';
+  import { setCrumb } from '$lib/ui/crumb.svelte';
+  import { NEVER } from '$lib/growers/report';
+  $effect(() => {
+    setCrumb([{ label: 'About', href: '/about' }, { label: 'Posting terms' }]);
+    return () => setCrumb([]);
+  });
+  const REASONS = ['not first-hand', 'selling something', 'about a person', 'abusive', 'not about this plant', 'a copyright complaint'];
+</script>
+
+<svelte:head><title>Posting terms · Cultifolio</title></svelte:head>
+<PageHead title="Posting terms" sub="What you agree to when you post a grower's report, in plain words." />
+
+<ol class="terms">
+  <li><b>It is your own experience.</b> A report is your account of your own plant or batch, or of one you grew, said as from memory. Post nothing you did not see yourself.</li>
+  <li><b>It is open to reuse with credit.</b> What you post, your words and your photograph, is licensed <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener">CC BY 4.0</a>: anyone may reuse it, crediting you as "© your name, CC BY 4.0". Post only a photograph you took.</li>
+  <li><b>Only what you preview is sent.</b> Never: {NEVER.join(', ')}. The name you sign with is shown with every report.</li>
+  <li><b>The editor may take a report down,</b> for one of these reasons alone: {REASONS.join('; ')}. You are shown which. A first report, and every photograph, is read before it appears.</li>
+  <li><b>You may change or withdraw it</b> from the plant's page, on any device that holds your collection. Its address then says it was withdrawn. If you lose your collection and have no backup, your reports stay and only the editor can take them down.</li>
+  <li><b>It is one grower's account.</b> Nobody tests what a report says. A reader follows it at their own judgment, in their own conditions.</li>
+</ol>
+<p class="small"><a href="/about/how#from-growers">How growers' reports work, in full ›</a></p>
+
+<style>
+  .terms { display: grid; gap: 10px; padding-left: 1.3em; max-width: 42rem; }
+</style>

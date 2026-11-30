@@ -152,7 +152,9 @@ describe('2. summaries first, the rules one tap away (S11, A22)', () => {
     // asks), the picker's groups, and the yearly lows' chart, each a sentence the reader needs to see without a tap.
     // Round 111's second look: 6,800: which photographs still come from Wikimedia Commons, and why, where the privacy
     // lines are read.
-    expect(visibleWords(src)).toBeLessThan(6800);
+    // Round 143 (GROWERS 41): 7,100: "From growers" (a heading and its summary), the privacy lines on what posting and
+    // Helpful send and keep, and the glossary's seven words for growers' reports, each a sentence the reader needs to see.
+    expect(visibleWords(src)).toBeLessThan(7100);
   });
   it('/about/formats: each section is its summary, the format in full one tap away', () => {
     const src = raw(FILE.formats);

@@ -21,6 +21,8 @@ declare global {
       corpus?: import('$lib/server/dossiers').Loaded;
       /** Markup a page's load drew for its HTML alone, by the mark its data carries in the markup's place (round eighty-three; $lib/server/drawn). */
       drawn?: import('$lib/server/drawn').Drawn;
+      /** Round 141: drops a page's copies in this location's page cache (hooks.server.ts), after its growers' reports change. */
+      forgetPage?: (path: string) => Promise<void>;
     }
     interface Platform {
       env: {

@@ -1,0 +1,5 @@
+{
+  "note": "Corrections (round 145; GROWERS 44 b): what was wrong on a species page, whose error it was and what was done, kept by the editor, newest first. Read by src/lib/corrections.ts and shown at /about/corrections; checked by tests/unit/r145a-names-problems.test.ts. Each entry: day (YYYY-MM-DD), page (the species page's address after /species/, or null for the site as a whole), what (what was wrong), whose ('source' with source naming it, or 'site'), done ('reported' to the source, 'fixed' with the round, or 'left' with the reason).",
+  "from": "2026-11-30",
+  "entries": []
+}

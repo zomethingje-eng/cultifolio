@@ -1,4 +1,5 @@
 import { json } from '@sveltejs/kit';
+import { utcDay } from '$lib/growers/card';
 import type { RequestHandler } from './$types';
 import { limited, readBody } from '$lib/server/sync';
 import { registry, tokenOf, refuse, refusal, applyViews, ridOk, clientIp } from '$lib/server/growers';
@@ -9,7 +10,7 @@ import { FLAG_REASONS, type ViewChange } from '$lib/server/growers-do';
  * A flag from a grower with an accepted report (the device sends their id and token) counts towards hiding: three hide a
  * report until the editor looks. Anyone else's never hides anything.
  */
-export const POST: RequestHandler = async ({ request, platform, getClientAddress }) => {
+export const POST: RequestHandler = async ({ request, platform, fetch, getClientAddress, locals }) => {
   const stop = await limited(platform, getClientAddress, 'growers');
   if (stop) return stop;
   let body: Record<string, unknown> = {};
@@ -21,8 +22,8 @@ export const POST: RequestHandler = async ({ request, platform, getClientAddress
   if (reason === 'other' && !note) return refuse(400, 'say in a few words what is wrong', { field: 'note' });
   const who = body.token ? await tokenOf(body) : null;
   const now = new Date().toISOString();
-  const a = await registry<{ ok: boolean; why?: string; until?: string; views?: ViewChange[] }>(platform, { op: 'flag', rid: body.rid, reason: note ? `other: ${note}` : reason, ip: clientIp(getClientAddress), day: now.slice(0, 10), gid: who?.gid ?? null, hash: who?.hash ?? null });
+  const a = await registry<{ ok: boolean; why?: string; until?: string; views?: ViewChange[] }>(platform, { op: 'flag', rid: body.rid, reason: note ? `other: ${note}` : reason, ip: clientIp(getClientAddress), day: utcDay(now), gid: who?.gid ?? null, hash: who?.hash ?? null });
   if (!a.ok) return a.why === 'not-live' ? refuse(404, 'that report is not live') : refusal(a.why!, a.until);
-  await applyViews(platform, a.views ?? []);
+  await applyViews(platform, a.views ?? [], fetch, locals.forgetPage);
   return json({ ok: true }, { headers: { 'cache-control': 'no-store' } });
 };

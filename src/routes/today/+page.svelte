@@ -25,6 +25,7 @@
   // Each by its own path, not the barrel, which carries every grower component into this page (round sixty-one; the accessibility review, 3).
   import Firsts from '$lib/ui/grow/Firsts.svelte'; // round sixty, agent F: firsts in Also today, the watering calendar
   import FloweredBefore from '$lib/ui/grow/FloweredBefore.svelte'; // round eighty-seven, F8: flowered this week in past years
+  import NameChanges from '$lib/ui/grow/NameChanges.svelte'; // round 145: names Kew changed under the grower's plants
   import CalendarExport from '$lib/ui/grow/CalendarExport.svelte';
   import { collection, DUE_DAYS } from '$lib/db/collection.svelte';
   import { accNo, kindOf, type Accession, type Location } from '$lib/db/types';
@@ -627,6 +628,7 @@
   <section id="rest" aria-labelledby="rest-h">
     <div class="secrule"><h2 id="rest-h">Also today</h2><div class="line"></div></div>
     <Firsts />
+    <NameChanges />
     <FloweredBefore />
     <Today where="today" />
     <CalendarExport />

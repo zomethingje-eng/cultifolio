@@ -109,6 +109,25 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 145,
+    date: '2026-11-30',
+    reader: 'A name Kew changed is said on your plant; a new Corrections page.',
+    lines: [
+      'Your plant says when Kew changed its name.',
+      'Corrections lists what was wrong, and whose.'
+    ]
+  },
+  {
+    n: 144,
+    date: '2026-11-30',
+    reader: 'Each habitat figure says how much stands behind it.',
+    lines: [
+      'Each answer names its cells, or its years.',
+      'How cold it gets counts the years below the zone.',
+      'The months table adds day to night.'
+    ]
+  },
+  {
     n: 138,
     date: '2026-11-29',
     reader: 'Your plants: the medium, and cold nights.',

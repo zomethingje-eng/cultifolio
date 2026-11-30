@@ -1,16 +1,17 @@
 <script lang="ts">
   /**
    * The about pages' own row of links (round eighty-seven; plan D5, D6): the owner's page, the method, the formats, the
-   * data and the changes, one row on every one of them, the page being read marked. A plain row of links, as the look
+   * data, the changes and the corrections (round 145), one row on every one of them, the page being read marked. A plain row of links, as the look
    * asks of a list in a nav (`plain`: underlined on hover), not the segmented pill the two pages had.
    */
-  let { at }: { at: 'about' | 'how' | 'formats' | 'data' | 'changes' } = $props();
+  let { at }: { at: 'about' | 'how' | 'formats' | 'data' | 'changes' | 'corrections' } = $props();
   const LINKS = [
     { id: 'about', href: '/about', label: 'About' },
     { id: 'how', href: '/about/how', label: 'How it is made' },
     { id: 'formats', href: '/about/formats', label: 'Formats' },
     { id: 'data', href: '/about/data', label: 'The data' },
-    { id: 'changes', href: '/changes', label: 'Changes' }
+    { id: 'changes', href: '/changes', label: 'Changes' },
+    { id: 'corrections', href: '/about/corrections', label: 'Corrections' } // round 145: the public end of the log
   ] as const;
 </script>
 

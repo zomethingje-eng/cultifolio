@@ -620,7 +620,7 @@
   <p class="made">Made by Jonathan, who grows cacti, succulents and rare bulbs and got tired of care advice that never said where it came from. Built with Claude; no text about a species is written by it.</p>
   <p class="plain links1"><a href="/about">About</a>{#if hasRoute.data}{' · '}<a href="/about/data">Data</a>{/if}{#if hasRoute.changes}{' · '}<a href="/changes">Changes</a>{/if} · <a href="https://github.com/zomethingje-eng/cultifolio">Source</a> · <a href="/about/how#privacy">Privacy</a></p>
   <!-- Compare and How it is made from every page, now that the tab bar is four (round sixty-three, V1; round eighty-seven). -->
-  <p class="plain links2"><a href="/compare">Compare species</a> · <a href="/about/how">How it is made</a> · <a href="/about/formats">Formats</a></p>
+  <p class="plain links2"><a href="/compare">Compare species</a> · <a href="/about/how">How it is made</a> · <a href="/about/formats">Formats</a> · <a href="/growers">Growers</a> · <a href="/guides">Guides</a></p>
   <p>Sources: GBIF Backbone, WCVP (RBG Kew), CHELSA, NASA POWER, ETOPO, Natural Earth, iNaturalist, Wikimedia Commons, Wikidata, Wikipedia, Kew's extinction risk predictions, CITES Appendices, ChromoDB, WFO Plant List, OpenAlex, Biodiversity Heritage Library; each figure and photograph names its own, with its licence. No account, no analytics. Your collection stays on this device{#if sync.configured}, and in a vault only your key opens{/if}.</p>
 </footer>
 {/if}

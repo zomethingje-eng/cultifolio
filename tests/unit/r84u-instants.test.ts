@@ -63,6 +63,7 @@ describe('an instant against the reader\'s day', () => {
  * src/routes/api). Each line left is named here with why it is a UTC day, or not an instant at all.
  */
 const ALLOWED: Array<{ file: string; has: string; why: string }> = [
+  { file: 'src/lib/growers/card.ts', has: 'new Date(iso).toISOString().slice(0, 10)', why: "a growers' report's day as the server stamped it, in UTC, through the one helper the reports' pages and objects use (round 141)" },
   { file: 'src/lib/db/collection.svelte.ts', has: "d: when.toISOString().slice(0, 10)", why: 'the number repair\'s note: every device derives the same note from the same log, so its day is UTC (round eleven, 3)' },
   { file: 'src/lib/weather/forecast.ts', has: 'new Date(ms + offsetH * 3600_000).toISOString().slice(0, 10)', why: 'the site\'s solar day: the instant is shifted by the site\'s own offset first' },
   { file: 'src/lib/import/csv.ts', has: "Date.UTC(1899, 11, 30)", why: 'a spreadsheet\'s day number counted in UTC: a calendar date, not an instant' },

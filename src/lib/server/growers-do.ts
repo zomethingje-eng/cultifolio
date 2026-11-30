@@ -23,7 +23,8 @@
  *
  * Relative imports only: wrangler bundles this class from source after the build, where $lib is not resolved.
  */
-import { GROWER_POSTS_PER_DAY, GROWER_REPORTS_MAX, GROWER_FLAGS_PER_DAY, GROWER_HELPFUL_PER_DAY, NEW_GROWERS_PER_ADDRESS, NET_FACTOR, FLAGS_TO_HIDE } from './caps';
+import { utcDay } from '../growers/card';
+import { GROWER_POSTS_PER_DAY, GROWER_REPORTS_MAX, GROWER_FLAGS_PER_DAY, GROWER_HELPFUL_PER_DAY, NEW_GROWERS_PER_ADDRESS, NET_FACTOR, FLAGS_TO_HIDE, PROBLEMS_PER_DAY, PROBLEMS_WAITING_MAX } from './caps';
 
 export type GrowerState = 'new' | 'accepted' | 'held' | 'blocked';
 export type ReportState = 'waiting' | 'live' | 'held' | 'down' | 'withdrawn';
@@ -34,7 +35,14 @@ export const FLAG_REASONS = ['not first-hand', 'selling something', 'about a per
 
 export interface Grower { hash: string; name: string; first: string; state: GrowerState; trustPhotos: boolean; recognised: string | null; accepted: boolean }
 export interface ReportIndex { rid: string; gid: string; key: string; draft: string; state: ReportState; photo: PhotoState | null; reason: string | null; flags: string[]; flagsOther: number; hidden: boolean; posted: string; updated: string | null; held: string | null }
-export interface LogEntry { at: string; act: string; rid?: string; gid?: string; reason?: string }
+export interface LogEntry { at: string; act: string; rid?: string; gid?: string; reason?: string; pid?: string }
+/**
+ * A problem a reader reported with a species page (round 145; GROWERS 44 b): a lead for the editor, never data. Nothing a
+ * reader sends changes a figure; the editor checks it against the source. `new` until the editor has looked: said as not
+ * yet checked, never as no problem (rule 2).
+ */
+export interface Problem { id: string; slug: string; part: string; what: string; where: string; at: string; state: 'new' | 'checked'; note?: string; checked?: string }
+export const PROBLEM_PARTS = ['name', 'climate', 'map', 'photograph', 'literature', 'other'] as const;
 
 interface Storage {
   get<T>(keys: string[]): Promise<Map<string, T>>;
@@ -52,7 +60,7 @@ export type PostAnswer =
   | { ok: false; why: 'token' | 'blocked' | 'name' | 'address' | 'network' | 'grower-day' | 'total' | 'not-yours'; until?: string };
 
 export type RegistryOp =
-  | { op: 'post'; gid: string; hash: string; name: string | null; rid: string; key: string; draft: string; hold: string | null; photo: boolean; day: string; ip: string; net: string | null; now: string }
+  | { op: 'post'; gid: string; hash: string; name: string | null; rid: string; key: string; draft: string; hold: string | null; photo: boolean; day: string; ip: string; net: string | null; now: string; perAddress?: number }
   | { op: 'mine'; gid: string; hash: string }
   | { op: 'rename'; gid: string; hash: string; name: string }
   | { op: 'withdraw'; gid: string; hash: string; rid: string; now: string }
@@ -63,7 +71,10 @@ export type RegistryOp =
   | { op: 'grower'; gid: string }
   | { op: 'desk' ; q?: string }
   | { op: 'act'; act: DeskAct; rid?: string; gid?: string; reason?: string; now: string }
-  | { op: 'sweep'; day: string };
+  | { op: 'sweep'; day: string }
+  | { op: 'problem'; id: string; slug: string; part: string; what: string; where: string; ip: string; day: string; now: string }
+  | { op: 'problem-checked'; id: string; note: string; now: string }
+  | { op: 'lists' };
 
 export type DeskAct = 'accept' | 'take-down' | 'restore' | 'photo-accept' | 'photo-down' | 'keep' | 'hold' | 'unhold' | 'block' | 'unblock' | 'trust-photos' | 'untrust-photos' | 'recognise' | 'unrecognise';
 
@@ -123,7 +134,10 @@ export async function registryOp(s: Storage, o: RegistryOp): Promise<unknown> {
       const gs = [...(await s.list<Grower>({ prefix: 'g:' }))].map(([k, g]) => ({ ...publicGrower(k.slice(2), g), state: g.state, trustPhotos: g.trustPhotos }));
       const q = o.q?.trim().toLowerCase();
       const log = [...(await s.list<LogEntry>({ prefix: 'log:' })).values()].slice(-200).reverse();
+      // Round 145: the problems readers reported, those not yet checked first, then the last fifty the editor checked.
+      const ps = [...(await s.list<Problem>({ prefix: 'pr:' })).values()];
       return {
+        problems: [...ps.filter((p) => p.state === 'new'), ...ps.filter((p) => p.state === 'checked').slice(-50).reverse()],
         waiting: rs.filter((r) => r.state === 'waiting' || r.state === 'held' || r.photo === 'waiting'),
         flagged: rs.filter((r) => r.flags.length || r.flagsOther).filter((r) => r.state === 'live' || r.state === 'held'),
         growers: q ? gs.filter((g) => g.name.toLowerCase().includes(q)) : gs,
@@ -131,17 +145,48 @@ export async function registryOp(s: Storage, o: RegistryOp): Promise<unknown> {
       };
     }
     case 'act': return act(s, o);
+    case 'problem': {
+      if ((await one<string>(s, 'swept')) !== o.day) { await registryOp(s, { op: 'sweep', day: dayBefore(o.day) }); await s.put({ swept: o.day }); }
+      const k = `pp:${o.ip}:${o.day}`;
+      const got = await s.get<number>([k, 'problems-waiting']);
+      const n = got.get(k) ?? 0, waiting = got.get('problems-waiting') ?? 0;
+      if (n >= PROBLEMS_PER_DAY) return { ok: false, why: 'address', until: 'midnight UTC' };
+      if (waiting >= PROBLEMS_WAITING_MAX) return { ok: false, why: 'total' };
+      const p: Problem = { id: o.id, slug: o.slug, part: o.part, what: o.what, where: o.where, at: o.now, state: 'new' };
+      await s.put({ [k]: n + 1, 'problems-waiting': waiting + 1, [`pr:${o.now}:${o.id}`]: p });
+      return { ok: true, id: o.id };
+    }
+    case 'problem-checked': {
+      const hit = [...(await s.list<Problem>({ prefix: 'pr:' }))].find(([, p]) => p.id === o.id);
+      if (!hit) return { ok: false, why: 'no such problem' };
+      const [key, p] = hit;
+      if (p.state === 'checked') return { ok: true, problem: p };
+      const done: Problem = { ...p, state: 'checked', note: o.note, checked: o.now };
+      const waiting = (await one<number>(s, 'problems-waiting')) ?? 1;
+      const seq = (await s.list({ prefix: `log:${o.now}` })).size;
+      await s.put({ [key]: done, 'problems-waiting': Math.max(0, waiting - 1), [`log:${o.now}-${String(seq).padStart(3, '0')}`]: { at: o.now, act: 'problem-checked', pid: o.id, reason: o.note } satisfies LogEntry });
+      return { ok: true, problem: done };
+    }
+    case 'lists': {
+      // Round 141: every live report, newest first, and the growers who have one, by their latest report (never by a count).
+      const live = [...(await s.list<ReportIndex>({ prefix: 'r:' })).values()].filter(liveCard).sort((a, b) => ((a.updated ?? a.posted) < (b.updated ?? b.posted) ? 1 : -1));
+      const gs = await s.list<Grower>({ prefix: 'g:' });
+      const latest = new Map<string, string>();
+      for (const r of live) if (!latest.has(r.gid)) latest.set(r.gid, r.updated ?? r.posted);
+      const growers = [...latest].map(([gid, at]) => { const g = gs.get(`g:${gid}`)!; return { ...publicGrower(gid, g), latest: at, reports: live.filter((r) => r.gid === gid).length }; });
+      return { reports: live.map((r) => ({ rid: r.rid, gid: r.gid, key: r.key, posted: r.posted, updated: r.updated, photo: r.photo === 'live' })), growers };
+    }
     case 'sweep': {
       const old = (k: string) => { const d = k.split(':').pop()!; return /^\d{4}-\d{2}-\d{2}$/.test(d) && d < o.day; };
       const gone: string[] = [];
-      for (const p of ['ng:', 'nn:', 'pd:', 'fl:', 'hp:']) for (const k of (await s.list({ prefix: p })).keys()) if (old(k)) gone.push(k);
+      for (const p of ['ng:', 'nn:', 'pd:', 'fl:', 'hp:', 'pp:']) for (const k of (await s.list({ prefix: p })).keys()) if (old(k)) gone.push(k);
       if (gone.length) await s.delete(gone);
       return { ok: true, swept: gone.length };
     }
   }
 }
 
-const dayBefore = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+const dayBefore = (d: string) => utcDay(new Date(Date.parse(`${d}T00:00:00Z`) - 86_400_000).toISOString());
 
 export const publicGrower = (gid: string, g: Grower) => ({ id: gid, name: g.name, first: g.first, recognised: g.recognised });
 
@@ -164,8 +209,9 @@ async function post(s: Storage, o: Extract<RegistryOp, { op: 'post' }>): Promise
   if (!g) {
     if (!o.name) return { ok: false, why: 'name' };
     const nIp = (got.get(`ng:${o.ip}:${o.day}`) as number) ?? 0, nNet = o.net ? ((got.get(`nn:${o.net}:${o.day}`) as number) ?? 0) : 0;
-    if (nIp >= NEW_GROWERS_PER_ADDRESS) return { ok: false, why: 'address', until: 'midnight UTC' };
-    if (o.net && nNet >= NEW_GROWERS_PER_ADDRESS * NET_FACTOR) return { ok: false, why: 'network', until: 'midnight UTC' };
+    const per = o.perAddress ?? NEW_GROWERS_PER_ADDRESS;
+    if (nIp >= per) return { ok: false, why: 'address', until: 'midnight UTC' };
+    if (o.net && nNet >= per * NET_FACTOR) return { ok: false, why: 'network', until: 'midnight UTC' };
     g = { hash: o.hash, name: o.name, first: o.day, state: 'new', trustPhotos: false, recognised: null, accepted: false };
     puts[`ng:${o.ip}:${o.day}`] = nIp + 1;
     if (o.net) puts[`nn:${o.net}:${o.day}`] = nNet + 1;
@@ -239,7 +285,7 @@ async function act(s: Storage, o: Extract<RegistryOp, { op: 'act' }>) {
     case 'unblock': g!.state = g!.accepted ? 'accepted' : 'new'; break;
     case 'trust-photos': g!.trustPhotos = true; break;
     case 'untrust-photos': g!.trustPhotos = false; break;
-    case 'recognise': g!.recognised = o.now.slice(0, 10); break;
+    case 'recognise': g!.recognised = utcDay(o.now); break;
     case 'unrecognise': g!.recognised = null; break;
   }
   if (r) puts[`r:${r.rid}`] = r;

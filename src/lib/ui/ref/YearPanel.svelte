@@ -22,6 +22,7 @@
   import { collection } from '$lib/db/collection.svelte';
   import { readSetting, writeSetting } from '$lib/ui/stored';
   import type { Accession, Location } from '$lib/db/types';
+  import { dayToNight } from './day-night';
   type M = { tmax: number; tmin: number; tmean: number; precipMm: number; dli?: number; rh?: number; vpdKpa?: number; windMs?: number; cloudPct?: number };
   type YearRead = { grow: string; fog: boolean; frozen: boolean; growMonths: number[] } | null;
   let { months, p10, p90, lat, shift = 0, floorC = null, units, year = null, dossierKey, name, src, plants = [], slug = '' }: {
@@ -215,9 +216,9 @@
 
   // The table as shown, as CSV, made here in the browser.
   function csv() {
-    const head = ['month', 'habitat month', `day ${tu}`, `day p10`, `day p90`, `night ${tu}`, 'night p10', 'night p90', `rain ${rainUnit(units)}`, 'rain p10', 'rain p90', 'DLI', 'RH %', 'VPD kPa', 'wind m/s', 'day length h'];
-    const lines = Array.from({ length: 12 }, (_, k) => { const h = hm(k); const m = months[h], a = p10[h], b = p90[h]; return [MON[k], MON[h], T(m.tmax), T(a.tmax), T(b.tmax), T(m.tmin), T(a.tmin), T(b.tmin), m.precipMm, a.precipMm, b.precipMm, m.dli ?? '', m.rh ?? '', m.vpdKpa ?? '', m.windMs ?? '', days[h]].join(','); });
-    const blob = new Blob([`# ${name}, the habitat's months (median, 10th and 90th percentile across the range); ${src}\n${head.join(',')}\n${lines.join('\n')}\n`], { type: 'text/csv' });
+    const head = ['month', 'habitat month', `day ${tu}`, `day p10`, `day p90`, `night ${tu}`, 'night p10', 'night p90', `day to night ${tu}`, `rain ${rainUnit(units)}`, 'rain p10', 'rain p90', 'DLI', 'RH %', 'VPD kPa', 'wind m/s', 'day length h', ...(hasCloud ? ['cloud %'] : [])];
+    const lines = Array.from({ length: 12 }, (_, k) => { const h = hm(k); const m = months[h], a = p10[h], b = p90[h]; return [MON[k], MON[h], T(m.tmax), T(a.tmax), T(b.tmax), T(m.tmin), T(a.tmin), T(b.tmin), dayToNight(m, units), m.precipMm, a.precipMm, b.precipMm, m.dli ?? '', m.rh ?? '', m.vpdKpa ?? '', m.windMs ?? '', days[h], ...(hasCloud ? [m.cloudPct ?? ''] : [])].join(','); });
+    const blob = new Blob([`# ${name}, the habitat's months (median, 10th and 90th percentile across the range; day to night is the median day less the median night); ${src}\n${head.join(',')}\n${lines.join('\n')}\n`], { type: 'text/csv' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `${name.replace(/\s+/g, '-').toLowerCase()}-months.csv`;
@@ -384,15 +385,17 @@
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div class="scroll-x" class:sr={view === 'chart'} tabindex={view === 'table' ? 0 : -1} role="region" aria-label="Habitat climate by month">
     <table class="wx bymonth">
-      <thead><tr><th scope="col">Month</th>{#if s}<th scope="col">At the habitat</th>{/if}<th scope="col">Day {tu}</th><th scope="col">Night {tu}</th><th scope="col">Apart {tu}</th><th scope="col">Rain {rainUnit(units)}</th><th scope="col">DLI</th><th scope="col">RH %</th><th scope="col">VPD kPa</th><th scope="col">Wind m/s</th><th scope="col">Day h</th>{#if hasCloud}<th scope="col">Cloud %</th>{/if}</tr></thead>
+      <thead><tr><th scope="col">Month</th>{#if s}<th scope="col">At the habitat</th>{/if}<th scope="col">Day {tu}</th><th scope="col">Night {tu}</th><th scope="col">Day to night {tu}</th><th scope="col">Rain {rainUnit(units)}</th><th scope="col">DLI</th><th scope="col">RH %</th><th scope="col">VPD kPa</th><th scope="col">Wind m/s</th><th scope="col">Day h</th>{#if hasCloud}<th scope="col">Cloud %</th>{/if}</tr></thead>
       <tbody>
         {#each MON as mo, k (k)}
           {@const h = hm(k)}
-          <tr class:now={k === now}><td>{mo}</td>{#if s}<td>{MON[h]}</td>{/if}<td>{tempN(months[h].tmax, units, 0)}{#if spread(tempN(months[h].tmax, units, 0), tempN(p10[h].tmax, units, 0), tempN(p90[h].tmax, units, 0))}<span class="pp">{tempN(p10[h].tmax, units, 0)}–{tempN(p90[h].tmax, units, 0)}</span>{/if}</td><td>{tempN(months[h].tmin, units, 0)}{#if spread(tempN(months[h].tmin, units, 0), tempN(p10[h].tmin, units, 0), tempN(p90[h].tmin, units, 0))}<span class="pp">{tempN(p10[h].tmin, units, 0)}–{tempN(p90[h].tmin, units, 0)}</span>{/if}</td><td>{units === 'us' ? Math.round((months[h].tmax - months[h].tmin) * 1.8) : Math.round(months[h].tmax - months[h].tmin)}</td><td>{rain(months[h].precipMm, units).replace(/ (mm|in)$/, '')}{#if spread(rain(months[h].precipMm, units).replace(/ (mm|in)$/, ''), rain(p10[h].precipMm, units).replace(/ (mm|in)$/, ''), rain(p90[h].precipMm, units).replace(/ (mm|in)$/, ''))}<span class="pp">{rain(p10[h].precipMm, units).replace(/ (mm|in)$/, '')}–{rain(p90[h].precipMm, units).replace(/ (mm|in)$/, '')}</span>{/if}</td><td>{fmt(months[h].dli, 0)}{#if spread(fmt(months[h].dli, 0), fmt(p10[h].dli, 0), fmt(p90[h].dli, 0))}<span class="pp">{fmt(p10[h].dli, 0)}–{fmt(p90[h].dli, 0)}</span>{/if}</td><td>{fmt(months[h].rh, 0)}{#if spread(fmt(months[h].rh, 0), fmt(p10[h].rh, 0), fmt(p90[h].rh, 0))}<span class="pp">{fmt(p10[h].rh, 0)}–{fmt(p90[h].rh, 0)}</span>{/if}</td><td>{fmt(months[h].vpdKpa, 2)}{#if spread(fmt(months[h].vpdKpa, 2), fmt(p10[h].vpdKpa, 2), fmt(p90[h].vpdKpa, 2))}<span class="pp">{fmt(p10[h].vpdKpa, 2)}–{fmt(p90[h].vpdKpa, 2)}</span>{/if}</td><td>{fmt(months[h].windMs, 1)}{#if spread(fmt(months[h].windMs, 1), fmt(p10[h].windMs, 1), fmt(p90[h].windMs, 1))}<span class="pp">{fmt(p10[h].windMs, 1)}–{fmt(p90[h].windMs, 1)}</span>{/if}</td><td>{days[h].toFixed(1)}</td>{#if hasCloud}<td>{fmt(months[h].cloudPct, 0)}{#if spread(fmt(months[h].cloudPct, 0), fmt(p10[h].cloudPct, 0), fmt(p90[h].cloudPct, 0))}<span class="pp">{fmt(p10[h].cloudPct, 0)}–{fmt(p90[h].cloudPct, 0)}</span>{/if}</td>{/if}</tr>
+          <tr class:now={k === now}><td>{mo}</td>{#if s}<td>{MON[h]}</td>{/if}<td>{tempN(months[h].tmax, units, 0)}{#if spread(tempN(months[h].tmax, units, 0), tempN(p10[h].tmax, units, 0), tempN(p90[h].tmax, units, 0))}<span class="pp">{tempN(p10[h].tmax, units, 0)}–{tempN(p90[h].tmax, units, 0)}</span>{/if}</td><td>{tempN(months[h].tmin, units, 0)}{#if spread(tempN(months[h].tmin, units, 0), tempN(p10[h].tmin, units, 0), tempN(p90[h].tmin, units, 0))}<span class="pp">{tempN(p10[h].tmin, units, 0)}–{tempN(p90[h].tmin, units, 0)}</span>{/if}</td><td>{dayToNight(months[h], units).toFixed(1)}</td><td>{rain(months[h].precipMm, units).replace(/ (mm|in)$/, '')}{#if spread(rain(months[h].precipMm, units).replace(/ (mm|in)$/, ''), rain(p10[h].precipMm, units).replace(/ (mm|in)$/, ''), rain(p90[h].precipMm, units).replace(/ (mm|in)$/, ''))}<span class="pp">{rain(p10[h].precipMm, units).replace(/ (mm|in)$/, '')}–{rain(p90[h].precipMm, units).replace(/ (mm|in)$/, '')}</span>{/if}</td><td>{fmt(months[h].dli, 0)}{#if spread(fmt(months[h].dli, 0), fmt(p10[h].dli, 0), fmt(p90[h].dli, 0))}<span class="pp">{fmt(p10[h].dli, 0)}–{fmt(p90[h].dli, 0)}</span>{/if}</td><td>{fmt(months[h].rh, 0)}{#if spread(fmt(months[h].rh, 0), fmt(p10[h].rh, 0), fmt(p90[h].rh, 0))}<span class="pp">{fmt(p10[h].rh, 0)}–{fmt(p90[h].rh, 0)}</span>{/if}</td><td>{fmt(months[h].vpdKpa, 2)}{#if spread(fmt(months[h].vpdKpa, 2), fmt(p10[h].vpdKpa, 2), fmt(p90[h].vpdKpa, 2))}<span class="pp">{fmt(p10[h].vpdKpa, 2)}–{fmt(p90[h].vpdKpa, 2)}</span>{/if}</td><td>{fmt(months[h].windMs, 1)}{#if spread(fmt(months[h].windMs, 1), fmt(p10[h].windMs, 1), fmt(p90[h].windMs, 1))}<span class="pp">{fmt(p10[h].windMs, 1)}–{fmt(p90[h].windMs, 1)}</span>{/if}</td><td>{days[h].toFixed(1)}</td>{#if hasCloud}<td>{fmt(months[h].cloudPct, 0)}{#if spread(fmt(months[h].cloudPct, 0), fmt(p10[h].cloudPct, 0), fmt(p90[h].cloudPct, 0))}<span class="pp">{fmt(p10[h].cloudPct, 0)}–{fmt(p90[h].cloudPct, 0)}</span>{/if}</td>{/if}</tr>
         {/each}
       </tbody>
     </table>
   </div>
+
+  {#if view === 'table'}<p class="small faint" id="daynight-note">Day to night is the month's median day less its median night, not a median of each cell's difference.</p>{/if}
 
   {#if halves}
     <div class="halves">{#each halves as h (h.kind)}<p class="small">{half(h)}</p>{/each}</div>

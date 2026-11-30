@@ -33,7 +33,7 @@ test('r106b 1: the sections in the grower\'s order, and the section row in their
   expect(order.every((x) => x === true), JSON.stringify(order)).toBe(true);
   await expect(page.locator('#s-summary')).toHaveText('What it is');
   await expect(page.locator('#s-habitat')).toHaveText('Where it grows wild');
-  await expect(page.locator('nav.tabs a')).toHaveText(['What it is', 'At home', 'How cold', 'Climate', 'Where it grows', 'Photographs', 'Related', 'Names']);
+  await expect(page.locator('nav.tabs a')).toHaveText(['What it is', 'At home', 'How cold', 'Climate', 'Where it grows', 'Photographs', 'Related', 'From growers', 'Names']); // round 141: From growers after Related
   // The glance cards and the year strip are gone; the four figures are "Habitat in short"'s, and "Figures" goes to the chart.
   await expect(page.locator('#s-glance, .glance, .gseason')).toHaveCount(0);
   await expect(page.locator('section.hline a.figs')).toHaveAttribute('href', '#s-climate');

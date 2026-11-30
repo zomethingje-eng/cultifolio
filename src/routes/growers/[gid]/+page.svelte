@@ -1,0 +1,46 @@
+<script lang="ts">
+  /**
+   * A grower's page (round 141; GROWERS round 37): the name, Recognised where the editor gave it, one line of where they
+   * grow, five counts and only counts, their guides, then their reports, newest first. No levels, no titles earned by a
+   * number: the counts say what was posted, and Recognised says whose judgment it is.
+   */
+  import PageHead from '$lib/ui/PageHead.svelte';
+  import ReportCard from '$lib/growers/ReportCard.svelte';
+  import { temp } from '$core/units';
+  import { ageWords, settingWords } from '$lib/growers/card';
+  import type { Report } from '$lib/growers/report';
+  let { data } = $props();
+  const t = (c: number) => temp(c, data.units, 1);
+  const latest = $derived(data.g.cards[0]?.report as Report | undefined);
+  const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const since = $derived(data.g.grower.first ? `${MON[Number(data.g.grower.first.slice(5, 7)) - 1]} ${data.g.grower.first.slice(0, 4)}` : null);
+</script>
+
+<svelte:head><title>{data.g.grower.name}, a grower · Cultifolio</title></svelte:head>
+<PageHead title={data.g.grower.name} sub={[latest ? settingWords(latest.setting) : '', latest ? `${latest.hemisphere}ern hemisphere` : '', latest?.climate?.koppen ?? '', since ? `reporting since ${since}` : ''].filter(Boolean).join(' · ')} />
+{#if data.g.grower.recognised}<p class="small" id="recognised"><span class="pill">Recognised</span> Recognised by the editor on {data.g.grower.recognised}. It is the editor's own judgment of a grower he knows, not a count.</p>{/if}
+
+<dl class="gcounts" id="grower-counts">
+  <div><dt>Reports</dt><dd>{data.g.counts.reports}</dd></div>
+  <div><dt>From their own records</dt><dd>{data.g.counts.fromRecord} of {data.g.counts.reports}</dd></div>
+  <div><dt>Longest record</dt><dd>{data.g.counts.longest != null ? ageWords(data.g.counts.longest) : 'none from a record'}</dd></div>
+  <div><dt>Loss reports</dt><dd>{data.g.counts.losses}</dd></div>
+  <div><dt>Found helpful</dt><dd>{data.g.counts.helpful}</dd></div>
+</dl>
+<p class="faint small">These are counts of what this grower has posted. The site does not rank growers or call anyone an expert.</p>
+
+{#if data.guides.length}
+  <h2 class="sec" id="their-guides">Guides</h2>
+  <ul>{#each data.guides as x (x.name)}<li><a href="/guides/{x.name}">{x.title}</a> <span class="faint small">· {x.written}</span></li>{/each}</ul>
+{/if}
+<h2 class="sec" id="their-reports">Reports</h2>
+{#each data.g.cards as c (c.rid)}
+  <ReportCard report={c.report as Report} grower={c.grower} photo={c.photo} posted={c.posted} updated={c.updated} rid={c.rid} helpful={c.helpful} temp={t} />
+{:else}<p class="empty">No live report.</p>{/each}
+
+<style>
+  .gcounts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: 10px; margin: 12px 0 6px; }
+  .gcounts div { border: 1px solid var(--rule); border-radius: var(--r-sm); padding: 10px 12px; }
+  .gcounts dt { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink3); }
+  .gcounts dd { margin: 4px 0 0; font-size: var(--fs-md, 1.1rem); font-weight: 600; }
+</style>

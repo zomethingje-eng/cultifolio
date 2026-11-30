@@ -55,7 +55,7 @@ test('r87s2 2: the section row lists the new sections, and each tab takes the re
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   const tabs = page.locator('nav.tabs a');
   // Round 106 (the first hand-off's round 4): the grower's order, and the section names a grower uses.
-  await expect(tabs).toHaveText(['What it is', 'At home', 'How cold', 'Climate', 'Where it grows', 'Photographs', 'Related', 'Names']);
+  await expect(tabs).toHaveText(['What it is', 'At home', 'How cold', 'Climate', 'Where it grows', 'Photographs', 'Related', 'From growers', 'Names']); // round 141: From growers after Related
   await tabs.filter({ hasText: 'At home' }).click();
   await expect(page).toHaveURL(/#s-cultivation$/); // round 129: the cultivation cards, "At home, aim for" being in the lens
   await expect(page.locator('nav.tabs a.on')).toHaveText('At home');

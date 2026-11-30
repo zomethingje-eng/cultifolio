@@ -72,7 +72,7 @@ const send = async (body: unknown, ip = `203.0.113.${++ipN % 250}`) => {
 };
 const desk = async (body: unknown, key: string | null = EDITOR) => {
   const request = new Request('https://x/api/growers/desk', { method: 'POST', headers: { 'content-type': 'application/json', ...(key ? { 'x-editor-key': key } : {}) }, body: JSON.stringify(body) });
-  const r = await deskPOST({ request, platform, getClientAddress: () => '198.51.100.1' } as never);
+  const r = await deskPOST({ request, platform, fetch, getClientAddress: () => '198.51.100.1', locals: {} } as never);
   return { status: r.status, body: (await r.json()) as Record<string, unknown> };
 };
 const shown = async (key = 'k339841') => ((await speciesOp(objects.get(`species:${key}`) ?? fakeStorage() as never, { op: 'read' })) as { cards: Array<{ rid: string; report: Report; grower: { name: string; reports: number } }> }).cards;

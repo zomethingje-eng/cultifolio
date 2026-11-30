@@ -3,6 +3,7 @@ import { limited } from '$lib/server/sync';
 import { sitemapUrls, sitemapIndex, sitemapFiles, lastmodOf, SITEMAP_INDEX_CACHE } from '$lib/server/sitemap';
 import { hasBrowse } from '$lib/browse/load.server';
 import type { RequestHandler } from './$types';
+import { postingOpen } from '$lib/server/growers';
 
 /**
  * The sitemap index, for crawlers: the catalogue renders a window of rows at a time, so a crawler following links from
@@ -16,6 +17,7 @@ export const GET: RequestHandler = async ({ platform, fetch, getClientAddress })
   const c = await corpusNow(platform, fetch);
   // The build's sitemap files under a manifest that names them, counted from it; else the addresses from the index (round seventy-six).
   const files = fromFiles(c) ? Object.keys(c.manifest!.files).filter((n) => /^sitemap\/\d+\.json$/.test(n)).length : sitemapUrls(c.idx!);
-  const all = (typeof files === 'number' ? files : sitemapFiles(files.length)) + (hasBrowse(c) ? 1 : 0);
+  // The species' files, the browse entrance pages', and growers' pages' (round 141).
+  const all = (typeof files === 'number' ? files : sitemapFiles(files.length)) + (hasBrowse(c) ? 1 : 0) + (postingOpen(platform) ? 1 : 0);
   return new Response(sitemapIndex(all, lastmodOf(c.manifest?.built), c.corpus), { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': SITEMAP_INDEX_CACHE } });
 };

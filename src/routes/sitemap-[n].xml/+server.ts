@@ -4,6 +4,9 @@ import { limited } from '$lib/server/sync';
 import { sitemapUrls, sitemapChunk, sitemapPart, sitemapDays, sitemapFiles, lastmodOf, sitemapParam, sitemapCorpus, SITEMAP_CHUNK, SITEMAP_FILE_CACHE, SITEMAP_OTHER_CACHE } from '$lib/server/sitemap';
 import { browseOf, entranceUrls, hasBrowse } from '$lib/browse/load.server';
 import type { RequestHandler } from './$types';
+import { lists } from '$lib/server/growers-read';
+import { postingOpen } from '$lib/server/growers';
+import { guides } from '$lib/server/guides';
 
 /**
  * One file of the sitemap index: `/sitemap-1.xml` holds the first `SITEMAP_CHUNK` addresses, and so on (round forty, own).
@@ -21,7 +24,16 @@ export const GET: RequestHandler = async ({ params, platform, fetch, getClientAd
   const headers = { 'content-type': 'application/xml; charset=utf-8', 'cache-control': own ? SITEMAP_FILE_CACHE : SITEMAP_OTHER_CACHE };
   // The file after the last of the species' files: the browse entrance pages.
   const speciesFiles = fromFiles(c) ? Object.keys(c.manifest!.files).filter((x) => /^sitemap\/\d+\.json$/.test(x)).length : sitemapFiles(sitemapUrls(c.idx!).length);
-  if (n === speciesFiles + 1 && hasBrowse(c)) return new Response(sitemapPart(entranceUrls(await browseOf(c, platform, fetch)), [], lastmodOf(c.manifest?.built)), { headers });
+  // Round 145 (GROWERS 44 b): the Corrections page with them, the public end of the log.
+  if (n === speciesFiles + 1 && hasBrowse(c)) return new Response(sitemapPart([...entranceUrls(await browseOf(c, platform, fetch)), '/about/corrections'], [], lastmodOf(c.manifest?.built)), { headers });
+  // Round 141 (GROWERS 37): the file after those, growers' pages: the lists, each guide, each live report and each grower
+  // with one. Kept five minutes whatever its name, as reports come and go between uploads.
+  if (n === speciesFiles + (hasBrowse(c) ? 2 : 1) && postingOpen(platform)) {
+    const l = await lists(platform);
+    const urls = ['/growers', '/growers/reports', '/guides', ...guides().map((g) => `/guides/${g.name}`), ...(l?.reports ?? []).map((r) => `/growers/report/${r.rid}`), ...(l?.growers ?? []).map((g) => `/growers/${g.id}`)];
+    const days = [null, null, null, ...guides().map((g) => Date.parse(g.head.updated ?? g.head.written) / 86_400_000), ...(l?.reports ?? []).map((r) => Date.parse(r.updated ?? r.posted) / 86_400_000), ...(l?.growers ?? []).map((g) => Date.parse(g.latest) / 86_400_000)].map((d) => (d == null ? null : Math.floor(d)));
+    return new Response(sitemapPart(urls, days, lastmodOf(c.manifest?.built)), { headers: { ...headers, 'cache-control': SITEMAP_OTHER_CACHE } });
+  }
   if (fromFiles(c)) {
     // The build's file of these addresses and their days (round seventy-six): the index is not read.
     if (!Number.isInteger(n) || n < 1 || !Object.hasOwn(c.manifest!.files, `sitemap/${n}.json`)) error(404, 'no such sitemap file');

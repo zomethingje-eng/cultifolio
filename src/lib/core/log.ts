@@ -124,7 +124,7 @@ export const FIELD_TYPES: Record<Kind, Record<string, ValueType>> = {
   event: { ...strings('acc', 'd', 't', 'note', 'cause', 'used', 'pollen', 'scion', 'stock', 'medStep', 'medOther', 'medPot', 'medWhy', 'roots', 'outcome'), followUp: 'number', n: 'number', measures: 'figures', auto: 'boolean', plants: 'array', medPct: 'number', medParts: 'array', lowC: 'number' },
   photo: { ...strings('acc', 'sowing', 'd', 'dFrom', 'caption', 'sha', 'mime', 'fileName', 'doc'), w: 'number', h: 'number', bytes: 'number' },
   taxon: { ...strings('name', 'myNotes', 'myNotesBase'), gbifKey: 'number', followed: 'boolean' },
-  setting: { scheme: 'object', key: 'string', name: 'string' }
+  setting: { scheme: 'object', key: 'string', name: 'string', who: 'string', marked: 'array', draft: 'string', rid: 'string', reportKind: 'string', declined: 'boolean', pair: 'string' }
 };
 
 /**

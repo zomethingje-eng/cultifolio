@@ -37,7 +37,7 @@ export async function sendReport(report: Report, name: string | null, photo: str
 export async function myReports() {
   const k = await growerKeys();
   if (!k) return null;
-  return post<{ ok?: boolean; grower?: { id: string; name: string }; reports?: Array<{ rid: string; key: string; state: string; photo: string | null; reason: string | null; posted: string; updated: string | null }>; error?: string }>('/api/growers/mine', { gid: k.id, token: k.token });
+  return post<{ ok?: boolean; grower?: { id: string; name: string }; reports?: Array<{ rid: string; key: string; state: string; photo: string | null; reason: string | null; posted: string; updated: string | null; report: Report | null }>; error?: string }>('/api/growers/mine', { gid: k.id, token: k.token });
 }
 
 export async function withdrawReport(rid: string) {

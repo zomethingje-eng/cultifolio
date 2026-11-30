@@ -1,5 +1,7 @@
 <script lang="ts">
   import { imgUrl } from '$core/img';
+  import LossOffer from '$lib/growers/LossOffer.svelte';
+  import PlantReportLine from '$lib/growers/PlantReportLine.svelte';
   import { backLayer } from '$lib/ui/back-layer.svelte';
   import { climateReason } from '$dossier/range-via';
   import { noGbif, recordsUnchecked, keylessPlantNotice, NO_GBIF_SENTENCE } from '$core/no-gbif';
@@ -24,6 +26,8 @@
   import { CLOSED_WORDS } from '$lib/db/demo';
   import WaitingRecord from '$lib/ui/WaitingRecord.svelte';
   import SpeciesName from '$lib/ui/SpeciesName.svelte';
+  import { nameChange, nameKept, nameKeptId, pairOf, type NameChange } from '$core/name-change';
+  import { KEW_DAY } from '$lib/browse/sources';
   import { settlePlaces } from '$lib/ui/places-pending';
   import LocationPicker from '$lib/ui/LocationPicker.svelte';
   import type { Provenance, PlantEvent } from '$lib/db/types';
@@ -289,6 +293,10 @@
    */
   type FoundBy = { how: 'gbif' | 'merged' | 'older' | 'filed'; name: string; key: number | null };
   let foundBy = $state<FoundBy | null>(null);
+  /** Round 145 (GROWERS 44 a): a name Kew changed under this plant, by rule (`$core/name-change`), and the grower's answer kept with it. */
+  let change = $state<NameChange | null>(null);
+  const changeKept = $derived(!!a && !!change && nameKept(collection.settingRecord(nameKeptId(a.id)), change));
+  const keepName = () => { if (a && change) void collection.put('setting', nameKeptId(a.id), { pair: pairOf(change) }); };
   /** A hybrid's parents, each with a species page when the corpus has one. */
   let parentLinks = $state<Array<{ name: string; slug: string | null }>>([]);
   $effect(() => {
@@ -305,7 +313,7 @@
     if (want === askedFor) return; // the record was re-set (a watering, the key repaired) but the species is the same: nothing to ask again
     askedFor = want;
     const seq = ++asked;
-    dossier = null; ref = 'loading'; foundBy = null;
+    dossier = null; ref = 'loading'; foundBy = null; change = null;
     const olderOf = a.olderOf ?? null;
     const recorded = recordedKind(a); // only where recorded for this `olderOf` (round eighty-seven, M1)
     (async () => {
@@ -314,6 +322,7 @@
       // rule 5), and a key that differs is said below with a button to take it.
       let got = await sheetForNameOr(name, key);
       if (seq !== asked) return;
+      change = got && got !== 'none' && !isUnreached(got) ? nameChange({ taxonName: name, taxonKey: key }, got) : null;
       let by: FoundBy | null = null;
       // A sheet filed under another name than the page's: GBIF's name for the plant's key, or a merged page's old name.
       if (got && got !== 'none' && !isUnreached(got) && !sameName(speciesOf(withoutSign(name)), speciesOf(withoutSign(got.name.scientific)))) by = { how: got.via === 'gbif' ? 'gbif' : 'merged', name: got.name.scientific, key: typeof got.gbif === 'number' ? got.gbif : null };
@@ -1006,6 +1015,15 @@
 {#if a && keyDiffers && !PAGE_IN_DEMO}
   <div class="notice" id="key-differs">The reference files {a.taxonName} under GBIF key {refKey}; this plant records key {a.taxonKey}, which the reference does not hold under that name. The species shown here is the reference's. <button class="btn" onclick={useReferenceKey}>Use the reference's key</button></div>
 {/if}
+{#if a && change && !changeKept && !PAGE_IN_DEMO}
+  <!-- Round 145 (GROWERS 44 a): Kew's name for this plant changed, said once with the two answers; nothing happens until one
+       is pressed, and the name as received stays on the plant either way. Kept, the line under the name still says it. -->
+  <div class="notice namechange" id="name-change" role="status">
+    <p>Kew now accepts <SpeciesName name={change.from} /> as <SpeciesName name={change.to} /> (Kew's file of {KEW_DAY}).</p>
+    <div class="ncbtns"><button class="btn pri" type="button" id="name-use" onclick={fileUnderOlder} aria-disabled={refiling}>Use the accepted name</button><button class="btn" type="button" id="name-keep" onclick={keepName}>Keep the name on my label</button></div>
+    <p class="small muted">Either way, the name it came under stays on the plant as received.</p>
+  </div>
+{/if}
 {#if a && dossier && noGbif(dossier) && a.taxonKey != null}
   <!-- The species page has no GBIF key (round seventy-nine), so this plant's key is compared with none: the species is the
        one of its name, and the line says so rather than leave the key unexplained. -->
@@ -1135,6 +1153,8 @@
             <button role="menuitem" type="button" onclick={() => { closeCardMenu(); startEdit(); }}>Edit</button>
             {#if a.status === 'growing'}<button role="menuitem" type="button" id="menu-archive" title="Takes the plant off the growing list; it can be marked growing again" onclick={() => { closeCardMenu(); confirmArchive = true; void focusNext('#status-toggle'); }}>Archive…</button>{/if}
             <a role="menuitem" href="/labels?acc={a.id}" onclick={() => closeCardMenu()}>Label</a>
+            <!-- Round 142 (GROWERS 38): a grower's report from this plant's record; after a death, a loss report. -->
+            <a role="menuitem" id="menu-report" href="/plants/{encodeURIComponent(a.id)}/report{a.status === 'dead' ? '?kind=loss' : ''}" onclick={() => closeCardMenu()}>{a.status === 'dead' ? 'Write up what happened' : "Write a grower's report"}</a>
             {#if a.status === 'growing'}<button role="menuitem" type="button" onclick={() => { closeCardMenu(); quick('death'); }}>Died…</button>{/if}
             {#if a.status === 'growing'}<a role="menuitem" href="/propagation/new?parent={a.id}" onclick={() => closeCardMenu()}>Propagate</a>{/if}
             {#if a.status === 'growing'}<button role="menuitem" type="button" onclick={() => { closeCardMenu(); openSplit(); }}>Split off an item…</button>{/if}
@@ -1380,6 +1400,8 @@
   {/if}
 
   <!-- Its growing season and its papers, each its own component (round eighty-seven, t3; plans F7 and F9). -->
+  {#if a.status === 'dead' || a.deacc === 'died' || a.deacc === 'failed'}{@const death = events.filter((e) => e.t === 'death').sort((x, y) => (x.d < y.d ? 1 : -1))[0]}<LossOffer id={a.id} href="/plants/{encodeURIComponent(a.id)}/report?kind=loss" recorded={`${a.deacc === 'failed' ? 'failed' : 'died'} ${death?.d ?? a.deaccOn ?? ''}`.trim()} />{/if}
+  <PlantReportLine id={a.id} href="/plants/{encodeURIComponent(a.id)}/report{a.status === 'dead' ? '?kind=loss' : ''}" />
   <!-- Round 138 (GROWERS 32 a): the medium it is in now as one line, or "not recorded"; its history is the repot lines. -->
   <details class="hab fold1" id="medium">
   <summary class="secrule"><h2>Medium</h2><div class="line"></div><span class="n" id="medium-state">{mediumLine(medHere) ?? 'not recorded'}</span></summary>
@@ -1525,6 +1547,11 @@
 {/if}
 
 <style>
+  /* Round 145 (GROWERS 44 a): the name-change notice, its two answers the same size. */
+  .namechange p { margin: 0 0 8px; }
+  .namechange .small { margin: 8px 0 0; }
+  .ncbtns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: 8px; max-width: 32rem; }
+  .ncbtns .btn { min-height: 44px; justify-content: center; }
   /* A date in a narrow card's subline stays on one line: at 390 px it broke after "2026-09-" (round thirty-seven, R2 design). */
   .sub .date { white-space: nowrap; }
   .hero { margin-top: 14px; }

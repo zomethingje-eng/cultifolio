@@ -1,4 +1,5 @@
 import { json } from '@sveltejs/kit';
+import { utcDay } from '$lib/growers/card';
 import type { RequestHandler } from './$types';
 import { limited, readBody } from '$lib/server/sync';
 import { registry, species, tokenOf, refuse, refusal, ridOk, clientIp } from '$lib/server/growers';
@@ -18,7 +19,7 @@ export const POST: RequestHandler = async ({ request, platform, getClientAddress
   const who = body.token ? await tokenOf(body) : null;
   const own = await registry<{ ok: boolean; why?: string; key?: string }>(platform, { op: 'helpful-own', rid: body.rid, gid: who?.gid ?? null, hash: who?.hash ?? null });
   if (!own.ok) return own.why === 'own' ? refuse(403, 'a grower cannot mark their own report') : refuse(404, 'that report is not live');
-  const lim = await registry<{ ok: boolean; why?: string }>(platform, { op: 'helpful-limit', ip: clientIp(getClientAddress), day: new Date().toISOString().slice(0, 10) });
+  const lim = await registry<{ ok: boolean; why?: string }>(platform, { op: 'helpful-limit', ip: clientIp(getClientAddress), day: utcDay(new Date().toISOString()) });
   if (!lim.ok) return refusal(lim.why!, 'midnight UTC');
   const a = await species<{ ok: boolean; helpful?: number; on?: boolean }>(platform, own.key!, { op: 'helpful', rid: body.rid, reader: body.reader, on: body.on !== false });
   if (!a.ok) return refuse(404, 'that report is not live');

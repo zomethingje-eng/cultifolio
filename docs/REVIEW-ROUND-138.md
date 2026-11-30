@@ -77,4 +77,4 @@ a plant grows in, and the cold it came through. With round 137's follow-up: a bu
   installing at 20 s (an install still running is let finish, up to 45 s more, before its WebKit rule); r87t3 2.4 in
   WebKit, a press on the plants menu's "Collection report" lost (pressed again until the report opens).
 - Deployed with `node scripts/deploy.mjs` on 30 November 2026 (svelte-check and the unit tests ran again in it: the
-  away record changed while the gate ran, so it wrote no stamp). Its version and live check are written after the commit.
+  away record changed while the gate ran, so it wrote no stamp). Deployed 30 November 2026 02:05 UTC as version c99ae8af, live check 24 of 24; `/api/growers/open` answered `"open":false` and a post 503: posting closed until the secret is set.

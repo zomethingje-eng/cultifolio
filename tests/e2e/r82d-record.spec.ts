@@ -34,6 +34,7 @@ const reminders = async (page: Page): Promise<string[]> => page.evaluate(() => {
 });
 
 test('one backup reminder at a time, none over an empty collection, and a restore counted as a backup (review 1\'s 15)', async ({ page: tab, context, browser, baseURL }) => {
+  test.setTimeout(150_000); // the toast's one reload below may add its wait under load
   let page = tab;
   allowWrites(60_000);
   await context.addInitScript(notPersisted);
@@ -61,7 +62,12 @@ test('one backup reminder at a time, none over an empty collection, and a restor
   // it (round 83's merge, one flake in a whole run).
   const toasts = () => page.evaluate(() => (window as unknown as { __toasts: string[] }).__toasts.join(' | '));
   await expect(page.locator('#backup-nudge')).toContainText('10 plants and no backup yet', { timeout: writeWait(10_000, 50) });
-  await expect.poll(toasts, { timeout: writeWait(15_000, 50) }).toContain('This browser may clear your plants to free space');
+  // The gate of rounds 141 to 146: once in WebKit under the full run's load no toast was recorded in the wait (it passed on
+  // its retry). The toast is shown for a while from a page's load, so a load that missed it is loaded again, once.
+  await expect.poll(toasts, { timeout: writeWait(15_000, 50) }).toContain('This browser may clear your plants to free space').catch(async () => {
+    await page.reload(); await ready(page);
+    await expect.poll(toasts, { timeout: writeWait(15_000, 50) }).toContain('This browser may clear your plants to free space');
+  });
   expect(await reminders(page)).toEqual(['nudge']);
   expect(await toasts()).not.toContain('take a backup'); // the nudge asks; the toast does not ask again
   // Today says it in its own line, once: the layer's line is not added to it (r82base: both).

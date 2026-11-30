@@ -13,6 +13,9 @@ const STEP: Record<string, string> = { all: 'all mineral', most: 'mostly mineral
 const WORD = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+/** The UTC day of an instant the server stamped (a post's, a change's): the day as the server's log says it. */
+export const utcDay = (iso: string): string => new Date(iso).toISOString().slice(0, 10);
+
 export const settingWords = (s: string) => SETTING_SHORT[s] ?? s;
 export const raisedWords = (r: string) => RAISED_SHORT[r] ?? r;
 export const stepWords = (s: string) => STEP[s] ?? s;

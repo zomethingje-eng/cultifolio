@@ -17,6 +17,7 @@
 import { json } from '@sveltejs/kit';
 import { checkReport, type Report } from '$lib/growers/report';
 import { photoCheck } from '$lib/growers/photo';
+import { utcDay } from '$lib/growers/card';
 import { matcher } from '$lib/growers/match';
 import { growerTokenHash, growerIdFor, nameProblem, cleanName } from '$lib/growers/key';
 import { getIndex, type Platform, type Fetch } from './dossiers';
@@ -42,6 +43,12 @@ export async function species<T>(platform: Platform, key: string, o: SpeciesOp):
   if (!n) throw new Error('the counter objects are not bound');
   return (await n.get(n.idFromName(`species:${key}`)).species!(o)) as T;
 }
+
+/**
+ * New growers an address may add in a day: caps.ts's figure, or a larger one the Worker's settings give
+ * (`GROWERS_PER_ADDRESS`), as the vault ceilings may be: the e2e server posts every test's growers from one address.
+ */
+const perAddressOf = (platform: Platform): number | undefined => { const n = Number((platform?.env as Record<string, unknown> | undefined)?.GROWERS_PER_ADDRESS); return Number.isInteger(n) && n > 0 ? n : undefined; };
 
 export const postingOpen = (platform: Platform): boolean => /^[0-9a-f]{64}$/.test(String((platform?.env as Record<string, unknown> | undefined)?.EDITOR_KEY_HASH ?? ''));
 
@@ -92,7 +99,7 @@ export const gidOk = (gid: string) => /^g[a-z0-9]{26}$/.test(gid);
  * species' object shows it where it is live. A post whose draft the grower already has replaces that report, its earlier
  * text kept as a revision.
  */
-export async function handlePost(platform: Platform, fetch: Fetch, getClientAddress: () => string, raw: Uint8Array): Promise<Response> {
+export async function handlePost(platform: Platform, fetch: Fetch, getClientAddress: () => string, raw: Uint8Array, forgetPage?: (path: string) => Promise<void>): Promise<Response> {
   if (!postingOpen(platform)) return refuse(503, NOT_YET, { notYet: true });
   if (raw.length > GROWER_DOC_BYTES + Math.ceil(GROWER_PHOTO_BYTES * 4 / 3) + 4096) return refuse(413, 'the report is larger than a report can be');
   let body: PostBody;
@@ -128,7 +135,7 @@ export async function handlePost(platform: Platform, fetch: Fetch, getClientAddr
   const ip = clientIp(getClientAddress);
   const now = new Date().toISOString();
   const hold = holdReason(report.words) ?? holdReason(report.photo?.caption) ?? holdReason(report.medium?.why) ?? holdReason(report.medium?.pot) ?? holdReason(report.medium?.other) ?? (typeof report.cause === 'object' ? holdReason(report.cause.other) : null);
-  const a = await registry<{ ok: boolean; why?: string; until?: string; rid?: string; state?: string; photo?: string | null; replaced?: boolean; first?: boolean; grower?: Grower; views?: ViewChange[] }>(platform, { op: 'post', gid: who.gid, hash: who.hash, name, rid: newRid(), key: m.page.key, draft: report.draft, hold, photo: !!photo, day: now.slice(0, 10), ip, net: networkKey(ip), now });
+  const a = await registry<{ ok: boolean; why?: string; until?: string; rid?: string; state?: string; photo?: string | null; replaced?: boolean; first?: boolean; grower?: Grower; views?: ViewChange[] }>(platform, { op: 'post', gid: who.gid, hash: who.hash, name, rid: newRid(), key: m.page.key, draft: report.draft, hold, photo: !!photo, day: utcDay(now), ip, net: networkKey(ip), now, perAddress: perAddressOf(platform) });
   if (!a.ok) return refusal(a.why!, a.until);
   const r2 = store(platform);
   if (!r2) return refuse(503, 'the store is not bound');
@@ -136,7 +143,7 @@ export async function handlePost(platform: Platform, fetch: Fetch, getClientAddr
   const prev = a.replaced ? ((await (await r2.get(docKey))?.json().catch(() => null)) as { report: Report; revisions: unknown[] } | null) : null;
   await r2.put(docKey, JSON.stringify({ report, revisions: prev ? [...(prev.revisions ?? []), { at: now, report: prev.report }] : [], gid: who.gid, writtenAs: m.writtenAs }), { httpMetadata: { contentType: 'application/json' } });
   if (photo) await r2.put(`growers/v1/photo/${a.rid}`, photo.bytes, { httpMetadata: { contentType: photo.type } });
-  await applyViews(platform, a.views ?? []);
+  await applyViews(platform, a.views ?? [], fetch, forgetPage);
   return json({ ok: true, rid: a.rid, state: a.state, photo: a.photo, replaced: a.replaced, first: a.first, writtenAs: m.writtenAs, page: m.page.slug, key: m.page.key, held: hold }, { headers: NO_STORE });
 }
 
@@ -158,8 +165,14 @@ export function refusal(why: string, until?: string): Response {
  * The species' objects put in step with the registry: a live report's card shown, with its grower's name, how many they
  * have posted and Recognised, and its photograph where live; any other taken off. Each change names its species.
  */
-export async function applyViews(platform: Platform, views: readonly ViewChange[]): Promise<void> {
+export async function applyViews(platform: Platform, views: readonly ViewChange[], fetch?: Fetch, forgetPage?: (path: string) => Promise<void>): Promise<void> {
   const r2 = store(platform);
+  // Round 141: the species pages these change are drawn with their reports; their copies in this location's page cache go.
+  if (fetch && forgetPage && views.length) {
+    const index = await getIndex(platform, fetch).catch(() => null);
+    const slugs = new Set(views.map((v) => index?.find((e) => e.key === v.key)?.slug).filter((s): s is string => !!s));
+    await Promise.all([...slugs].map((s) => forgetPage(`/species/${s}`)));
+  }
   const counts = new Map<string, number>();
   for (const v of views) {
     if (!v.show) { await species(platform, v.key, { op: 'hide', rid: v.rid }); continue; }

@@ -131,6 +131,15 @@ export const handle: Handle = async ({ event, resolve }) => {
   for (const [from, to] of MOVED) if (from.test(event.url.pathname)) return new Response(null, { status: 301, headers: { location: event.url.pathname.replace(from, to) + event.url.search, 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY', ...Object.fromEntries(SECURITY) } });
   if (_foreignWrite(event.request, event.url)) return new Response('a write from another site', { status: 403, headers: { 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', ...Object.fromEntries(SECURITY) } });
   const path = pathKey(event.url.pathname);
+  // Round 141: a change to a species' growers' reports drops that page's copies held here, one for each units and
+  // hemisphere value the key holds, under this build's and corpus's names, so its author and the editor see it at once.
+  // Another location's copy lives out its minute.
+  if (event.locals) event.locals.forgetPage = async (page: string) => {
+    const c = event.platform?.caches?.default;
+    const corpus = c ? (await corpusNow(event.platform, event.fetch).catch(() => undefined /* the corpus not read: no key to drop, the copy lives out its minute */))?.corpus : undefined;
+    if (!c || !corpus) return;
+    await Promise.all(['metric', 'us'].flatMap((u) => ['', 'n', 's'].map((h) => c.delete(new Request(`https://cache.cultifolio/page?v=${encodeURIComponent(version)}&c=${encodeURIComponent(corpus)}&p=${encodeURIComponent(page)}&q=&u=${u}&h=${h}`)).catch(() => false /* a copy not dropped lives out its minute */))));
+  };
   const policy = (r: Response) => {
     r.headers.set('referrer-policy', 'no-referrer');
     if (!r.headers.has('x-frame-options')) r.headers.set('x-frame-options', 'DENY');

@@ -1,0 +1,207 @@
+<script lang="ts">
+  /**
+   * "From growers" on a species page (round 141; GROWERS round 36), after Related and before Names, always on the page.
+   * Its three states: nothing yet (one slim card, most pages); one or two live reports (a sentence, the cards, the guide's
+   * card and "How this works"); three or more (the tiles, then the cards). Drawn by the server with the page, as "Habitat in
+   * brief" is; what is the reader's own (their waiting report, the nearest-first order) is added on the device, and the
+   * reader's conditions are sent nowhere for it. The figures here are growers'; the rest of the page is the habitat's and
+   * nothing here changes it (the proposed seventh rule).
+   */
+  import { onMount } from 'svelte';
+  import ReportCard from './ReportCard.svelte';
+  import { counts, SHOW_FROM } from './counts';
+  import { settingWords, ageWords } from './card';
+  import type { Report } from './report';
+  import { collection } from '$lib/db/collection.svelte';
+  import { settingOf } from './from-record';
+  import { growerKeys, myReports } from './client';
+
+  type C = { rid: string; report: unknown; grower: { id: string; name: string; reports: number; recognised: string | null }; photo: string | null; posted: string; updated: string | null; helpful: number };
+  let { cards, guide, speciesKey, speciesName, slug, temp }: {
+    cards: C[] | null;
+    guide: { name: string; title: string; by: string; written: string; updated?: string; years: number; setting: string } | null;
+    speciesKey: string;
+    speciesName: string;
+    slug: string;
+    temp: (c: number) => string;
+  } = $props();
+
+  type Order = 'newest' | 'helpful' | 'losses' | 'nearest';
+  let order = $state<Order>('newest');
+  let asking = $state(false);
+  let mounted = $state(false);
+  /** The reader's own plants of this species, growing, by name: the button opens the one, asks among several, offers two ways for none. */
+  const minePlants = $derived(mounted && collection.ready ? collection.accessions.filter((a) => a.status === 'growing' && a.taxonName.toLowerCase() === speciesName.toLowerCase()) : []);
+  let own = $state<C | null>(null);
+  let mine = $state<{ setting: string | null; hemisphere: 'north' | 'south' | null }>({ setting: null, hemisphere: null });
+
+  const list = $derived(cards ?? []);
+  const tally = $derived(counts(list.map((c) => ({ report: c.report as Report, grower: c.grower.id }))));
+  const losses = $derived(list.filter((c) => (c.report as Report).kind === 'loss').length);
+  const tile = (n: string) => tally.tiles.find((x) => x.name === n)!;
+  const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+  /** The part most of the reports holding a medium name, with how many name it. */
+  const topPart = $derived(tile('Medium').under.find((u) => u.label.endsWith(' named')) ?? null);
+
+  /** The nearest-first rule, in points (GROWERS 36): the same setting 2, both indoors or both outside 1; the same hemisphere 1. */
+  const OUTSIDE = new Set(['outdoors', 'greenhouse', 'coldframe']);
+  function nearness(r: Report): { points: number; why: string[] } {
+    const why: string[] = [];
+    let points = 0;
+    if (mine.setting) {
+      if (r.setting === mine.setting) { points += 2; why.push('same setting'); }
+      else if (OUTSIDE.has(r.setting) === OUTSIDE.has(mine.setting)) { points += 1; why.push(OUTSIDE.has(r.setting) ? 'both outside' : 'both indoors'); }
+    }
+    if (mine.hemisphere && r.hemisphere === mine.hemisphere) { points += 1; why.push('same hemisphere'); }
+    return { points, why };
+  }
+  const ordered = $derived.by(() => {
+    const xs = [...list];
+    const at = (c: C) => c.updated ?? c.posted;
+    if (order === 'helpful') return xs.sort((a, b) => b.helpful - a.helpful || (at(a) < at(b) ? 1 : -1));
+    if (order === 'losses') return xs.filter((c) => (c.report as Report).kind === 'loss').sort((a, b) => (at(a) < at(b) ? 1 : -1));
+    if (order === 'nearest') return xs.sort((a, b) => nearness(b.report as Report).points - nearness(a.report as Report).points || (at(a) < at(b) ? 1 : -1));
+    return xs.sort((a, b) => (at(a) < at(b) ? 1 : -1));
+  });
+  const shown = $derived(ordered.slice(0, 3));
+  const canNear = $derived(!!(mine.setting || mine.hemisphere));
+
+  onMount(() => {
+    mounted = true;
+    // The reader's conditions, read here and kept here: the kind of space their own plant of this species is in, else the
+    // kind most of their plants are in; their hemisphere from their site or a space's position.
+    const read = () => {
+      if (!collection.ready) return;
+      const plants = collection.accessions.filter((a) => a.status === 'growing');
+      const ownPlant = plants.find((a) => a.taxonKey != null && a.taxonName.toLowerCase() === speciesName.toLowerCase());
+      const kindOf = (id: string | null | undefined) => (id ? settingOf(collection.conditions(id) as never) : null);
+      let setting: string | null = ownPlant ? kindOf(ownPlant.locationId) : null;
+      if (!setting) {
+        const n = new Map<string, number>();
+        for (const a of plants) { const k = kindOf(a.locationId); if (k) n.set(k, (n.get(k) ?? 0) + 1); }
+        setting = [...n].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+      }
+      const lat = collection.locations.find((l) => l.lat != null)?.lat ?? null;
+      mine = { setting, hemisphere: lat == null ? null : lat < 0 ? 'south' : 'north' };
+    };
+    read();
+    const t = setInterval(() => { if (collection.ready) { read(); clearInterval(t); } }, 300);
+    // The reader's own report waiting here, shown to them alone and in no count.
+    void (async () => {
+      if (!(await growerKeys())) return;
+      const r = await myReports().catch(() => null);
+      const w = r?.body.reports?.find((x) => x.key === speciesKey && (x.state === 'waiting' || x.state === 'held'));
+      if (!w?.report) return;
+      const name = r?.body.grower?.name ?? collection.grower?.name ?? 'You';
+      own = { rid: w.rid, report: w.report, grower: { id: r!.body.grower!.id, name, reports: r!.body.reports!.filter((x) => x.state === 'live').length, recognised: null }, photo: null, posted: w.posted, updated: w.updated, helpful: 0 };
+    })();
+    return () => clearInterval(t);
+  });
+</script>
+
+<section class="growers" aria-labelledby="s-growers">
+  <h2 class="sec" id="s-growers">From growers</h2>
+  <div class="gtop">
+    <p class="ghead">What people who grow it have recorded and written. Each entry is one grower's, signed and dated. The figures on the rest of this page are the habitat's, and nothing here changes them.</p>
+    {#if mounted}
+      {#if minePlants.length === 1}<a class="btn pri" id="write-report" href="/plants/{encodeURIComponent(minePlants[0].id)}/report">Write a report on your plant</a>
+      {:else}<button class="btn pri" type="button" id="write-report" aria-expanded={asking} onclick={() => (asking = !asking)}>Write a report on your plant</button>{/if}
+    {/if}
+  </div>
+  {#if asking}
+    <div class="gask" id="write-ask">
+      {#if minePlants.length > 1}
+        <p class="small">Which plant?</p>
+        <ul class="small">{#each minePlants as p (p.id)}<li><a href="/plants/{encodeURIComponent(p.id)}/report">{p.acc ?? p.id}</a></li>{/each}</ul>
+      {:else}
+        <p class="small">You have no plant of it in your record.</p>
+        <p class="gways"><a class="btn" href="/plants/new?species={encodeURIComponent(speciesName)}">Add it to my plants first</a> <a class="btn" id="write-memory" href="/growers/write?species={slug}">Write from memory</a></p>
+      {/if}
+    </div>
+  {/if}
+
+  {#if cards === null}
+    <p class="gempty" id="growers-unread">The growers' reports could not be read just now. The rest of the page is unaffected; they are asked again on the next visit.</p>
+  {:else if !list.length && !guide && !own}
+    <div class="gempty" id="growers-none"><p><b>No reports yet, and no guide covers this species.</b> If you grow it, a report from your own plant's record takes a few minutes, and a loss is worth as much as a success.</p><p class="small"><a href="/growers">How this works ›</a></p></div>
+  {:else}
+    {#if list.length < SHOW_FROM}
+      <p class="gcount small" id="growers-count"><b>{list.length} report{list.length === 1 ? '' : 's'} from {tally.growers} grower{tally.growers === 1 ? '' : 's'}.</b> Counts across growers appear here from the third report.</p>
+    {:else}
+      <div class="tiles" id="growers-tiles" role="group" aria-label="Counts across growers' reports">
+        <p class="tileshead small"><span class="pill a">Growers' records</span> <span class="faint">{tally.reports} reports from {tally.growers} growers</span></p>
+        <div class="tilegrid">
+          <div class="gtile"><span class="eyebrow">Setting</span><b>{cap((tile('Setting').value as string[]).join(' and '))}</b><span class="small faint">{tile('Setting').under[0].n} of {tally.reports}{#each tile('Setting').under.slice((tile('Setting').value as string[]).length) as u (u.label)} · {u.label} {u.n}{/each}</span></div>
+          <div class="gtile"><span class="eyebrow">Medium</span><b>{tile('Medium').value ? cap((tile('Medium').value as string[]).join(' and ')) : 'Not recorded'}</b><span class="small faint">{#if tile('Medium').holding}{tile('Medium').under[0].n} of {tile('Medium').holding} that recorded one{#if topPart} · {topPart.label.replace(' named', '')} named by {topPart.n}{/if}{:else}none of {tally.reports} recorded one{/if}</span></div>
+          <div class="gtile"><span class="eyebrow">Watered</span><b>{tile('Watered').value != null ? `Every ${tile('Watered').value} days` : 'Not recorded'}</b><span class="small faint">{#if tile('Watered').holding}middle of {tile('Watered').holding} · range {tile('Watered').extra?.min} to {tile('Watered').extra?.max}{:else}none of {tally.reports} recorded it{/if}</span></div>
+          <div class="gtile"><span class="eyebrow">Longest held</span><b>{tile('Longest held').value != null ? cap(ageWords(tile('Longest held').value as number)) : 'Not recorded'}</b><span class="small faint">of {tile('Longest held').holding}</span></div>
+          <div class="gtile"><span class="eyebrow">Coldest night come through</span><b>{tile('Coldest night come through').value != null ? temp(tile('Coldest night come through').value as number) : 'Not recorded'}</b><span class="small faint">of {tile('Coldest night come through').holding} that recorded one</span></div>
+          <div class="gtile"><span class="eyebrow">Lost</span><b>{losses} of {tally.reports}</b><span class="small faint">{tile('Lost').under.map((u) => `${u.label.toLowerCase()} ${u.n}`).join(' · ') || 'none reported'}</span></div>
+        </div>
+      </div>
+    {/if}
+
+    {#if own}<ReportCard report={own.report as Report} grower={own.grower} posted={own.posted} updated={own.updated} rid={own.rid} {temp} own="A first report is read by the editor before it appears. Your later ones appear at once." />{/if}
+    {#if list.length}
+      <div class="glisthead">
+        <h3 class="gh3">Reports</h3>
+        {#if list.length > SHOW_FROM}
+          <div class="seg" role="group" aria-label="Order the reports">
+            <button type="button" class:on={order === 'newest'} aria-pressed={order === 'newest'} onclick={() => (order = 'newest')}>Newest</button>
+            <button type="button" class:on={order === 'helpful'} aria-pressed={order === 'helpful'} onclick={() => (order = 'helpful')}>Most helpful</button>
+            {#if losses}<button type="button" class:on={order === 'losses'} aria-pressed={order === 'losses'} onclick={() => (order = 'losses')}>Losses · {losses}</button>{/if}
+            {#if canNear}<button type="button" id="order-nearest" class:on={order === 'nearest'} aria-pressed={order === 'nearest'} onclick={() => (order = 'nearest')}>Nearest your conditions</button>{/if}
+          </div>
+        {/if}
+      </div>
+      {#each shown as c (c.rid)}
+        {@const why = order === 'nearest' ? nearness(c.report as Report).why.join(' · ') || 'nothing in common with your conditions' : null}
+        <ReportCard report={c.report as Report} grower={c.grower} photo={c.photo} posted={c.posted} updated={c.updated} rid={c.rid} helpful={c.helpful} {temp} {why} />
+      {/each}
+      {#if ordered.length > 3}<p class="small"><a href="/growers/reports?species={speciesKey}" id="growers-all">All {ordered.length} reports ›</a></p>{/if}
+    {/if}
+
+    <div class="gside">
+      <div class="gcard" id="growers-guide">
+        <span class="pill">Guide</span>
+        {#if guide}
+          <h3 class="gh3"><a href="/guides/{guide.name}">{guide.title}</a></h3>
+          <p class="small muted">By {guide.by} · {settingWords(guide.setting)} · {guide.years} year{guide.years === 1 ? '' : 's'} growing it · {guide.updated ?? guide.written}</p>
+          <p class="small"><a href="/guides/{guide.name}">Read the guide ›</a></p>
+        {:else}
+          <h3 class="gh3">Signed guide</h3>
+          <p class="small"><b>None covers this species.</b> A guide is a longer account of one species, or of a group grown alike, written and signed by a named grower.</p>
+          <p class="small"><a href="/guides">All guides ›</a></p>
+        {/if}
+      </div>
+      <div class="gcard" id="growers-how">
+        <span class="pill">How this works</span>
+        <h3 class="gh3">What appears here, and what does not</h3>
+        <p class="small">Reports and guides only. A grower's first report is read by the editor before it appears. Nobody tests what a report says. There are no comments: a grower who sees it differently writes their own.</p>
+        <p class="small"><a href="/growers">The rules in full ›</a></p>
+      </div>
+    </div>
+  {/if}
+</section>
+
+<style>
+  .growers { margin-top: 8px; }
+  .gtop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 10px 20px; }
+  .ghead { max-width: 40rem; color: var(--ink2); margin: 0; }
+  .gask { border: 1px solid var(--rule); border-radius: var(--r-sm); padding: 10px 14px; margin: 10px 0; background: var(--card); }
+  .gask p { margin: 0 0 6px; }
+  .gways { display: flex; flex-wrap: wrap; gap: 8px; }
+  .gempty { border: 1px solid var(--rule); border-radius: var(--r-sm); padding: 14px 16px; background: var(--card); }
+  .gempty p { margin: 0 0 6px; }
+  .gcount { margin: 10px 0 12px; }
+  .tiles { border: 1px solid var(--rule); border-radius: var(--r-sm); padding: 12px 14px; margin: 10px 0 16px; background: var(--card); }
+  .tileshead { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  .tilegrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr)); gap: 12px 14px; }
+  .gtile { display: grid; gap: 3px; align-content: start; border-left: 1px solid var(--rule); padding-left: 10px; }
+  .gtile b { font-size: var(--fs-md, 1.05rem); }
+  .glisthead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin: 14px 0 10px; }
+  .gh3 { margin: 4px 0; font-size: var(--fs-md, 1.05rem); }
+  .gside { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 14px; margin-top: 6px; }
+  .gcard { border: 1px solid var(--rule); border-radius: var(--r-sm); padding: 12px 14px; background: var(--sunk); }
+  .gcard p { margin: 4px 0; }
+</style>

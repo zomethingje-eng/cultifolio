@@ -28,6 +28,23 @@ export function yearLows(lows: { from: number; t: ReadonlyArray<number | null> }
   return { bars, n: held.length, meanC, coldest, warmest, from: bars[0].year, to: bars[bars.length - 1].year };
 }
 
+/**
+ * How often a year fell below a line (round 144; GROWERS 42 b): of the years with a low, those whose lowest night fell
+ * below the lower edge of the habitat's own USDA half zone (1a from −60 °F, each half zone 5 °F). A count of the bars
+ * drawn: no curve is fitted and no return period stated. Null where there is no zone (the series too short for one, or
+ * a mean below 1a or above 13b, which have no lower edge of their own).
+ */
+export function belowZone(y: YearLows, zone: string | null | undefined): { k: number; n: number; edgeF: number; edgeC: number; zone: string } | null {
+  const m = zone ? /^(\d{1,2})([ab])$/.exec(zone) : null;
+  if (!m) return null;
+  const steps = (Number(m[1]) - 1) * 2 + (m[2] === 'b' ? 1 : 0);
+  if (steps < 0 || steps > 25) return null;
+  const edgeF = -60 + steps * 5;
+  const edgeC = ((edgeF - 32) * 5) / 9;
+  const held = y.bars.filter((b): b is YearLow => b.c !== null);
+  return { k: held.filter((b) => b.c < edgeC).length, n: held.length, edgeF, edgeC, zone: m[0] };
+}
+
 /** A scale for the chart: round ticks covering the lows, the mean and the cold floor, 2 or 5 °C apart. */
 export function lowsScale(values: number[]): { min: number; max: number; ticks: number[] } {
   const lo = Math.min(...values), hi = Math.max(...values);

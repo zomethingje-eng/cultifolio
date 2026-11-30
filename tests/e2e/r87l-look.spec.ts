@@ -182,7 +182,7 @@ test('r87 look 9: the species page has its trail, its other names and its facts 
   const fig = page.locator('section.hline dl > div').first();
   const [dt, b] = await Promise.all([fig.locator('dt').boundingBox(), fig.locator('dd b').boundingBox()]);
   expect(b!.y).toBeGreaterThan(dt!.y);
-  await expect(fig.locator('dd i')).toHaveText('NASA POWER');
+  await expect(fig.locator('dd i')).toHaveText(/^NASA POWER · 1 typical spot, \d+ years$/); // round 144: with what stands behind it
   // The photograph beside the name, its credit under it; no blurred fill behind an upright one.
   const [h1, hero] = await Promise.all([page.locator('h1.sci').boundingBox(), page.locator('.hero').boundingBox()]);
   expect(hero!.x).toBeGreaterThan(h1!.x + 300);

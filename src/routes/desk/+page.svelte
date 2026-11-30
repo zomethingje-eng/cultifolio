@@ -4,13 +4,14 @@
    * asked once and kept on this device (`cultifolio.desk`), compared on the Worker with the hash the owner set there.
    * Waiting: first reports, photographs and held reports, each with Accept and Take down…. Flagged: what was flagged, by
    * how many, with Keep and Take down…. Growers: found by name; hold, block, trust photographs, mark Recognised, and undo
-   * each. Every act goes to the desk's log with its day and its reason.
+   * each. Problems (round 145): what readers reported with a species page, each marked checked with what was found.
+   * Every act goes to the desk's log with its day and its reason.
    */
   import { onMount } from 'svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
   import { setCrumb } from '$lib/ui/crumb.svelte';
   import { desk, deskPassphrase, keepDeskPassphrase } from '$lib/growers/client';
-  import { cardTitle, factsLine, mediumWords, causeWords, kindTag } from '$lib/growers/card';
+  import { cardTitle, factsLine, mediumWords, causeWords, kindTag, utcDay } from '$lib/growers/card';
   import { units } from '$lib/ui/units.svelte';
   import { temp } from '$core/units';
   import type { Report } from '$lib/growers/report';
@@ -23,14 +24,28 @@
   const REASONS = ['not first-hand', 'selling something', 'about a person', 'abusive', 'not about this plant', 'a copyright complaint'] as const;
   type Row = { rid: string; gid: string; key: string; state: string; photo: string | null; held: string | null; flags: string[]; flagsOther: number; hidden: boolean; posted: string; updated: string | null; grower: { id: string; name: string; state: string; recognised: string | null } | null; doc: Report | null };
   type GrowerRow = { id: string; name: string; first: string; state: string; trustPhotos: boolean; recognised: string | null };
-  type Log = { at: string; act: string; rid?: string; gid?: string; reason?: string };
+  type Log = { at: string; act: string; rid?: string; gid?: string; reason?: string; pid?: string };
+  /** Round 145 (GROWERS 44 b): a problem a reader reported with a species page; a lead, checked against its source. */
+  type ProblemRow = { id: string; slug: string; part: string; what: string; where: string; at: string; state: 'new' | 'checked'; note?: string; checked?: string };
+  const PART_WORDS: Record<string, string> = { name: 'the name', climate: 'the climate', map: 'the map', photograph: 'a photograph', literature: 'the literature', other: 'something else' };
+  let checkFor = $state<string | null>(null);
+  let checkNote = $state('');
+  async function checked(id: string) {
+    if (!checkNote.trim()) { msg = 'Say what was found.'; return; }
+    busy = true;
+    const r = await desk<{ ok?: boolean; error?: string }>({ op: 'problem-checked', id, note: checkNote.trim() }, held);
+    busy = false;
+    if (!r.body.ok) { msg = r.body.error ?? 'Not done.'; return; }
+    checkFor = null; checkNote = ''; msg = '';
+    await load();
+  }
 
   let pass = $state('');
   let held = $state<string | null>(null);
   let msg = $state('');
   let busy = $state(false);
-  let tab = $state<'waiting' | 'flagged' | 'growers' | 'log'>('waiting');
-  let data = $state<{ waiting: Row[]; flagged: Row[]; growers: GrowerRow[]; log: Log[] } | null>(null);
+  let tab = $state<'waiting' | 'flagged' | 'problems' | 'growers' | 'log'>('waiting');
+  let data = $state<{ problems: ProblemRow[]; waiting: Row[]; flagged: Row[]; growers: GrowerRow[]; log: Log[] } | null>(null);
   let q = $state('');
   let downFor = $state<string | null>(null);
   let downReason = $state<string>(REASONS[0]);
@@ -45,7 +60,7 @@
   async function load(p = held) {
     if (!p) return;
     busy = true;
-    const r = await desk<{ waiting: Row[]; flagged: Row[]; growers: GrowerRow[]; log: Log[]; error?: string }>({ op: 'list', q }, p).catch(() => ({ status: 0, body: { error: 'No connection: the desk could not be read.' } as never }));
+    const r = await desk<{ problems: ProblemRow[]; waiting: Row[]; flagged: Row[]; growers: GrowerRow[]; log: Log[]; error?: string }>({ op: 'list', q }, p).catch(() => ({ status: 0, body: { error: 'No connection: the desk could not be read.' } as never }));
     busy = false;
     if (r.status === 403) { msg = 'That is not the editor\'s passphrase.'; keepDeskPassphrase(null); held = null; return; }
     if (r.status !== 200) { msg = (r.body as { error?: string }).error ?? `The desk answered ${r.status}.`; return; }
@@ -88,6 +103,7 @@
   <div class="seg desktabs" role="tablist" aria-label="The desk">
     <button type="button" role="tab" id="desk-tab-waiting" aria-selected={tab === 'waiting'} class:on={tab === 'waiting'} onclick={() => (tab = 'waiting')}>Waiting · {data?.waiting.length ?? '…'}</button>
     <button type="button" role="tab" id="desk-tab-flagged" aria-selected={tab === 'flagged'} class:on={tab === 'flagged'} onclick={() => (tab = 'flagged')}>Flagged · {data?.flagged.length ?? '…'}</button>
+    <button type="button" role="tab" id="desk-tab-problems" aria-selected={tab === 'problems'} class:on={tab === 'problems'} onclick={() => (tab = 'problems')}>Problems · {data?.problems.filter((x) => x.state === 'new').length ?? '…'}</button>
     <button type="button" role="tab" id="desk-tab-growers" aria-selected={tab === 'growers'} class:on={tab === 'growers'} onclick={() => (tab = 'growers')}>Growers</button>
     <button type="button" role="tab" id="desk-tab-log" aria-selected={tab === 'log'} class:on={tab === 'log'} onclick={() => (tab = 'log')}>Log</button>
   </div>
@@ -134,6 +150,23 @@
     {#each data.waiting as row (row.rid)}{@render card(row, false)}{:else}<p class="empty">Nothing waits.</p>{/each}
   {:else if tab === 'flagged'}
     {#each data.flagged as row (row.rid)}{@render card(row, true)}{:else}<p class="empty">Nothing is flagged.</p>{/each}
+  {:else if tab === 'problems'}
+    <!-- Round 145: what readers reported with a page, not yet checked first. A lead: nothing here changes a figure; the
+         editor checks it against the source and says what was found, which goes to the log (and, by hand, to
+         corrections.json where something was wrong). -->
+    {#each data.problems as p (p.id)}
+      <article class="deskcard" id="problem-{p.id}">
+        <div class="dhead"><span class="pill" class:b={p.state === 'new'} class:a={p.state !== 'new'}>{p.state === 'new' ? 'Not yet checked' : `Checked ${p.checked ? utcDay(p.checked) : ''}`}</span><span class="faint small">{PART_WORDS[p.part] ?? p.part} · {ago(p.at)}</span></div>
+        <p class="small"><a href="/species/{p.slug}">/species/{p.slug}</a></p>
+        <p class="dwords">{p.what}</p>
+        {#if p.where}<p class="small muted">Where they read otherwise, as they wrote it: <span class="plain">{p.where}</span></p>{/if}
+        {#if p.state === 'checked'}<p class="small muted">Found: {p.note}</p>
+        {:else if checkFor === p.id}
+          <div class="downform"><label class="field"><span>What was found and done</span><input id="check-note" maxlength="300" bind:value={checkNote} placeholder="e.g. the source's error, reported to GBIF" /></label>
+          <div class="actions"><button class="btn" type="button" onclick={() => (checkFor = null)}>Cancel</button><button class="btn pri" type="button" disabled={busy} onclick={() => checked(p.id)}>Mark checked</button></div></div>
+        {:else}<div class="dbtns"><button class="btn pri" type="button" onclick={() => { checkFor = p.id; checkNote = ''; }}>Checked…</button></div>{/if}
+      </article>
+    {:else}<p class="empty">No problem reported.</p>{/each}
   {:else if tab === 'growers'}
     <form class="gsearch" onsubmit={(e) => { e.preventDefault(); void load(); }}><label class="field"><span>Find a grower by name</span><input id="desk-q" type="search" bind:value={q} /></label><button class="btn" type="submit">Find</button></form>
     {#each data.growers as g (g.id)}
@@ -148,7 +181,7 @@
       </div>
     {:else}<p class="empty">No grower {q ? 'by that name' : 'yet'}.</p>{/each}
   {:else}
-    <ul class="desklog">{#each data.log as l (l.at + l.act + (l.rid ?? l.gid ?? ''))}<li><span class="mono small">{l.at.slice(0, 16).replace('T', ' ')}</span> {l.act}{l.rid ? ` · report ${l.rid}` : ''}{l.gid ? ` · grower ${l.gid}` : ''}{l.reason ? ` · ${l.reason}` : ''}</li>{:else}<li class="faint">Nothing done yet.</li>{/each}</ul>
+    <ul class="desklog">{#each data.log as l (l.at + l.act + (l.rid ?? l.gid ?? ''))}<li><span class="mono small">{l.at.slice(0, 16).replace('T', ' ')}</span> {l.act}{l.rid ? ` · report ${l.rid}` : ''}{l.pid ? ` · problem ${l.pid}` : ''}{l.gid ? ` · grower ${l.gid}` : ''}{l.reason ? ` · ${l.reason}` : ''}</li>{:else}<li class="faint">Nothing done yet.</li>{/each}</ul>
   {/if}
   <p class="small"><button class="linkish" type="button" onclick={() => { keepDeskPassphrase(null); held = null; data = null; }}>Forget the passphrase on this device</button></p>
 {/if}
@@ -169,4 +202,6 @@
   .growerrow { display: grid; gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
   .gsearch { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin-bottom: 10px; }
   .desklog { padding-left: 1.1em; }
+  .plain { overflow-wrap: anywhere; }
+  .linkish { border: 0; background: none; padding: 0; font: inherit; color: var(--link, var(--accent)); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; }
 </style>

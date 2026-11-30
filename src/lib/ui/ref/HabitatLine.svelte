@@ -70,6 +70,11 @@
   const season = $derived(year ? seasonWords(year, readerLat) : null);
   const ok = $derived(state === 'ok' && months.length > 0);
   const n = (x: number, one: string, many: string) => `${x.toLocaleString('en-GB')} ${x === 1 ? one : many}`;
+  // Round 144 (GROWERS 42 a): each answer's source line says how much stands behind it: the cells a figure across the range
+  // is read from (areas, where the records are placed only to within some km), or the one typical spot and its years for a
+  // figure read from the daily extremes; the ground's own count of cells.
+  const across = $derived(cells ? ` · ${n(cells, coarse ? 'area' : 'cell', coarse ? 'areas' : 'cells')}` : '');
+  const spot = $derived(` · 1 typical spot${extremes?.years ? `, ${extremes.years} years` : ''}`);
   // Round 114 (SPECIES 18, c): the six answers, the same six in the same order on every page.
   const elev = (m: number) => (units === 'us' ? `${Math.round(m * 3.28084).toLocaleString('en-GB')} ft` : `${m.toLocaleString('en-GB')} m`);
   const six = $derived(ok ? sixAnswers({ months, p10, p90, annualRain, extremes, elevation, elevationRange }) : null);
@@ -111,7 +116,7 @@
           {#if six.cold.floor != null}<b>{t1(six.cold.floor)}</b><span><Term k="coldFloor" />: 1 night in 100 is colder</span>{:else}<b>{t1(six.cold.coolest.mid)}</b><span>coldest month's mean nightly low, not a floor</span>{/if}
           {#if six.cold.floor != null && tRange(six.cold.coolest.p10, six.cold.coolest.p90)}<span>coolest month's nights {tRange(six.cold.coolest.p10, six.cold.coolest.p90)}</span>{/if}
           {#if six.cold.lows}<span>yearly lows {tRange(six.cold.lows.min, six.cold.lows.max)}{extremes?.frostDaysPerYear != null && extremes.years != null ? `, ${frostWording({ frostDaysPerYear: extremes.frostDaysPerYear, frostNights: extremes.frostNights, years: extremes.years })}` : ''}</span>{/if}
-          <i>{six.cold.floor != null ? 'NASA POWER' : 'CHELSA'}</i>
+          <i>{six.cold.floor != null ? `NASA POWER${spot}` : `CHELSA${across}`}</i>
           {#if six.cold.lows}<svg class="sp" viewBox="0 0 72 18" aria-hidden="true">{#each bars(six.spark.cold) as r, i (i)}<rect x={r.x} y={r.y} width={r.w} height={r.h} />{/each}</svg>{/if}
         </dd>
       </div>
@@ -120,7 +125,7 @@
         <dd>
           <b>{t1(six.heat.warmest.mid)}</b><span>warmest month's mean daily high{tRange(six.heat.warmest.p10, six.heat.warmest.p90) ? `, ${tRange(six.heat.warmest.p10, six.heat.warmest.p90)} across the range` : ''}</span>
           {#if six.heat.p99 != null}<span>hottest day in 100: {t1(six.heat.p99)}</span>{/if}
-          <i>CHELSA{six.heat.p99 != null ? ', NASA POWER' : ''}</i>
+          <i>CHELSA{across}{six.heat.p99 != null ? `; NASA POWER${spot}` : ''}</i>
           <svg class="sp" viewBox="0 0 72 18" aria-hidden="true"><path d={spark(six.spark.heat)} /></svg>
         </dd>
       </div>
@@ -130,7 +135,7 @@
           <b>{rain(yr.mm, units)}</b><span>a year, {yr.cells ? 'median across the range' : 'monthly medians added'}{six.rain.p10 != null && six.rain.p90 != null ? `, ${rain(six.rain.p10, units)}–${rain(six.rain.p90, units)}` : ''}</span>
           {#if season}<span>{season.head}, {season.months}{six.rain.dryMonths ? `; ${six.rain.dryMonths} month${six.rain.dryMonths === 1 ? '' : 's'} under 5 mm` : ''}</span>{:else if six.rain.dryMonths}<span>{six.rain.dryMonths} month{six.rain.dryMonths === 1 ? '' : 's'} under 5 mm</span>{/if}
           {#if six.rain.fog}<span>Fog and dew are not measured.</span>{/if}
-          <i>CHELSA</i>
+          <i>CHELSA{across}</i>
           <svg class="sp" viewBox="0 0 72 18" aria-hidden="true">{#each bars(six.spark.rain) as r, i (i)}<rect x={r.x} y={r.y} width={r.w} height={r.h} />{/each}</svg>
         </dd>
       </div>
@@ -138,7 +143,7 @@
         <dt>Light</dt>
         <dd>
           {#if six.light}<b>{six.light.min.toFixed(0)}–{six.light.max.toFixed(0)} <Term k="dli" /></b><span>lowest to highest month, under open sky</span>{:else}<b>–</b><span>not in this page's figures</span>{/if}
-          <i>CHELSA</i>
+          <i>CHELSA{across}</i>
           {#if six.light}<svg class="sp" viewBox="0 0 72 18" aria-hidden="true"><path d={spark(six.spark.light)} /></svg>{/if}
         </dd>
       </div>
@@ -148,7 +153,7 @@
           {#if six.air.rh}<b>{six.air.rh.min.toFixed(0)}–{six.air.rh.max.toFixed(0)}%</b><span>humidity, lowest to highest month</span>{:else}<b>–</b><span>humidity not in this page's figures</span>{/if}
           {#if six.air.vpd || six.air.wind}<span>{six.air.vpd ? `dryness ${r2(six.air.vpd.min)}–${r2(six.air.vpd.max)} kPa` : ''}{six.air.vpd && six.air.wind ? ', ' : ''}{six.air.wind ? `wind ${r1(six.air.wind.min)}–${r1(six.air.wind.max)} m/s` : ''}</span>{/if}
           <span>nights {gapRange(six.air.gap.min, six.air.gap.max)} cooler than days</span>
-          <i>CHELSA</i>
+          <i>CHELSA{across}</i>
           {#if six.air.rh}<svg class="sp" viewBox="0 0 72 18" aria-hidden="true"><path d={spark(six.spark.air)} /></svg>{/if}
         </dd>
       </div>
@@ -160,7 +165,7 @@
             <b>{elev(six.ground.range.p50)}</b><span id="ground-range">the median elevation across {six.ground.range.cells} cells, 10th to 90th percentile {elev(six.ground.range.p10)} to {elev(six.ground.range.p90)}</span>
           {:else if six.ground.m != null}<b>{elev(six.ground.m)}</b><span>elevation of the typical cell</span><span>Range across the cells: not read yet</span>{:else}<b>–</b><span>elevation not in this page's record</span>{/if}
           <span>Soil pH and texture: not read yet</span>
-          <i>ETOPO 2022</i>
+          <i>ETOPO 2022{six.ground.range ? ` · ${n(six.ground.range.cells, 'cell', 'cells')}` : six.ground.m != null ? ' · 1 typical cell' : ''}</i>
         </dd>
       </div>
     </dl>

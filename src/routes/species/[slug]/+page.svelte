@@ -1,5 +1,7 @@
 <script lang="ts">
   import { imgUrl, imgSrcset, imgHosts } from '$core/img';
+  import FromGrowers from '$lib/growers/FromGrowers.svelte';
+  import PageProblem from '$lib/ui/ref/PageProblem.svelte'; // round 145: report a problem with this page
   import { ownSynonyms, isAutonymName } from '$core/shown-names';
   import ReplacedNotes from '$lib/ui/ReplacedNotes.svelte';
   import { aLabel } from '$core/arch';
@@ -339,7 +341,7 @@
   }
   onMount(() => {
     // The stage-2 sections are each a <section> with its id, its heading inside it (round eighty-seven, stage 2).
-    const heads = [...document.querySelectorAll<HTMLElement>('h2.sec[id], section#hardiness, section#at-home')].filter((h) => ['s-summary', 'at-home', 's-cultivation', 'hardiness', 's-climate', 's-habitat', 's-photos', 's-photos-open', 's-research', 's-related', 's-registers'].includes(h.id));
+    const heads = [...document.querySelectorAll<HTMLElement>('h2.sec[id], section#hardiness, section#at-home')].filter((h) => ['s-summary', 'at-home', 's-cultivation', 'hardiness', 's-climate', 's-habitat', 's-photos', 's-photos-open', 's-research', 's-related', 's-growers', 's-registers'].includes(h.id));
     if (!heads.length) return;
     // The line a heading counts as passed at: where a tab's jump puts it, the page's scroll padding (the top bar) and the
     // headings' scroll margin (this row), and a little more. At 110 px, a heading a tab or a #s-climate address put at
@@ -825,6 +827,8 @@
     <a href="#s-photos" class:on={active === 's-photos' || active === 's-photos-open'} onclick={(e) => goTab(e, 's-photos')}>{photos.length === 1 ? 'Photograph' : 'Photographs'}</a>
     {#if !litNew && (papers.length || (refused('openalex') && !litOff))}<a href="#s-research" class:on={active === 's-research'} onclick={(e) => goTab(e, 's-research')}>Papers</a>{/if}
     {#if data.siblings.length || data.near.length || unchecked}<a href="#s-related" class:on={active === 's-related'} onclick={(e) => goTab(e, 's-related')}>Related</a>{/if}
+    <!-- Round 141 (GROWERS 36): growers' reports, after the habitat's sections and Related. -->
+    {#if data.growers}<a href="#s-growers" class:on={active === 's-growers'} onclick={(e) => goTab(e, 's-growers')}>From growers</a>{/if}
     <a href="#s-registers" class:on={active === 's-registers'} onclick={(e) => goTab(e, 's-registers')}>Names</a>
     {#if litNew && papers.length}<a href="#s-research" class:on={active === 's-research'} onclick={(e) => goTab(e, 's-research')}>Literature</a>{/if}
   </nav>
@@ -1110,6 +1114,8 @@
     {/if}
   {/if}
 
+  {#if d.key && data.growers}<FromGrowers cards={data.growers.cards} guide={data.growers.guide} speciesKey={d.key} speciesName={d.name.scientific} slug={d.slug} temp={(c) => temp(c, u, 1)} />{/if}
+
   <h2 class="sec" id="s-registers">Names &amp; registers</h2>
   <!-- Round 117 (SPECIES 22): the same content in columns on a wide screen, each block whole. -->
   <div class="namecols">
@@ -1174,6 +1180,7 @@
     <h2 class="sec" id="cite-h">Cite this page</h2>
     <p class="citetext" id="cite-text">{citeText}</p>
     <p class="small"><button type="button" class="linkish" onclick={copyCite}>{citeCopied ? 'Copied' : 'Copy'}</button> · <a href="/api/dossier/{d.key}">The page's data (JSON)</a></p>
+    <PageProblem slug={d.slug} name={d.name.scientific} />
   </section>
   <Provenance dossier={d} datasets={data.datasets} />
 </article>

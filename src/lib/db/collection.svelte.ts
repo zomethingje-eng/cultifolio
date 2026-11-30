@@ -388,6 +388,11 @@ class Collection {
    * Round 140 (GROWERS 34 a): the grower's key and the name they sign with, a synced setting record, so it is in the
    * backup and one person on two synced devices is one grower. Null until the first post makes one.
    */
+  /** A setting record's fields as folded, or null (round 142: a report's draft and address, kept by the plant's id). */
+  settingRecord(id: string): Record<string, unknown> | null {
+    const r = this.state.get(recKey('setting', id));
+    return r && !r._deleted ? (r as unknown as Record<string, unknown>) : null;
+  }
   get grower(): { key: string; name: string | null } | null {
     const r = this.state.get(recKey('setting', GROWER_SETTING));
     return r && !r._deleted && typeof r.key === 'string' ? { key: r.key, name: typeof r.name === 'string' ? r.name : null } : null;

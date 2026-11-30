@@ -1,4 +1,7 @@
 import { ownSynonyms } from '$core/shown-names';
+import { speciesCards } from '$lib/server/growers-read';
+import { postingOpen } from '$lib/server/growers';
+import { guideForSpecies } from '$lib/server/guides';
 import { error, redirect, isHttpError } from '@sveltejs/kit';
 import { getDossier, resolveSlug, corpusNow, getGenus, searchAnswer, kewHolders } from '$lib/server/dossiers';
 import { saysBrowse } from '$lib/browse/load.server';
@@ -320,7 +323,15 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   // a page it carries over an update (round eighty-six; review C's C4): the page's HTML names them in its markup.
   const map: { regionMark?: string; points?: typeof points; mapFiles?: string[] } = regionMark ? { regionMark } : { points, mapFiles: mapFiles(shown.distribution.boxes, points, shown.centroid) };
   const sent = regionMark ? { ...shown, name: { ...shown.name, vernacular: shown.name.vernacular.filter((v) => v.source === 'Wikidata') } } : shown;
+  // Round 141 (GROWERS 36): the growers' live reports, one object read, in the HTML the server sends; null when it did
+  // not answer, which the section says. The guide that covers the species most exactly, from the repo's guides.
+  const growerCards = (await speciesCards(platform, key))?.cards ?? null;
+  const g = guideForSpecies({ name: d.name.scientific, family: d.name.family ?? null });
+  // Shown once posting is open (the editor's secret set), or where reports or a guide exist: before then the section would
+  // invite a report no one can post.
+  const growers = !postingOpen(platform) && !growerCards?.length && !g ? null : { cards: growerCards, guide: g ? { name: g.name, title: g.head.title, by: g.head.by, written: g.head.written, updated: g.head.updated, years: g.head.years, setting: g.head.setting } : null };
   return {
+    growers,
     viaPage: viaEntry ? { slug: viaEntry.slug, name: viaEntry.name } : null,
     /** The pages GBIF files this page's names under, when it reads no key for that reason (round eighty). */
     heldUnder,
