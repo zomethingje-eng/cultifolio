@@ -1,6 +1,7 @@
 <script lang="ts">
   /** Every guide (round 141; GROWERS round 37): longer signed accounts by named growers, added by the editor. */
   import PageHead from '$lib/ui/PageHead.svelte';
+  import SortLinks from '$lib/growers/SortLinks.svelte';
   let { data } = $props();
 </script>
 
@@ -10,5 +11,6 @@
 {#if !data.guides.length}
   <p class="empty" id="guides-none">No guide yet.</p>
 {:else}
-  <ul class="gl">{#each data.guides as g (g.name)}<li><a href="/guides/{g.name}">{g.title}</a> <span class="faint small">· by {g.by} · {g.covers.map((c) => c.name).join(', ')} · {g.written}</span></li>{/each}</ul>
+  {#if data.guides.length > 1}<SortLinks current={data.sort} />{/if}
+  <ul class="gl">{#each data.guides as g (g.name)}<li><a href="/guides/{g.name}">{g.title}</a> <span class="faint small">· by {g.by} · {g.covers.map((c) => c.name).join(', ')} · {g.written}{g.helpful ? ` · Helpful · ${g.helpful}` : ''}</span></li>{/each}</ul>
 {/if}

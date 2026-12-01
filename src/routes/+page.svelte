@@ -893,6 +893,9 @@
     <!-- Under 160 characters, so a search result shows it whole (round sixty). -->
     <meta name="description" content={homeDesc} />
     <link rel="canonical" href="https://cultifolio.com/" />
+    <!-- Round 152 (the search hand-off's 46): the site's name for search engines, on the home page only, and nothing else:
+         no search box entry, no ratings, no claims (rule 5). -->
+    {@html `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Cultifolio', url: 'https://cultifolio.com/' })}</script>`}
     <meta property="og:title" content="Cultifolio: a reference for the plants people grow, with a private plant record" />
     <meta property="og:description" content={homeDesc} />
     <meta property="og:site_name" content="Cultifolio" />

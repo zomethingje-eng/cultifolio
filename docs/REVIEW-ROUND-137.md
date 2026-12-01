@@ -51,4 +51,10 @@ new layers and every page's figures come in the corpus steps after it.
   for and the row was answered by the title rule. Test r137b, FAILED on ab59c84; proved on Welwitschia mirabilis built
   offline (its 6 papers listed and 110 counted kept, the elevation's range, cloud cover by month; no freeze-thaw in the
   Namib, as its cells read none).
-- The walk: `node scripts\corpus-step.mjs --plan scripts\corpus-plan-r137-walk.txt`, after the daily run.
+- The walk ran 30 November 2026, 15:45 to 20:10 UTC (`scripts/corpus-plan-r137-walk.txt`, its checks set that day to the
+  index's 43,918 climates and 56,372 species): 56,372 pages built offline from the 111-layer grid; climates 1 gained and
+  0 lost, 190 kept with other cells, 34 typical spots moved; 115 records dropped on 52 pages; 43,889 given a Köppen class;
+  the index 56,372 species, 43,919 with a nearest habitat climate; corpus 616058cd81cd5098 live, live check 24 of 24.
+  Welwitschia mirabilis kept its 6 papers (110 counted) and gained the elevation's range across 202 cells and cloud cover
+  by month (no snow, no freeze-thaw); Meconopsis paniculata's page now reads snow cover 156 days a year and the
+  temperature crossing 0 °C 150.3 times, from the cells read.

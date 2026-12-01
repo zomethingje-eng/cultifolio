@@ -12,14 +12,17 @@
   import { growerKeys } from './client';
   import { toast } from '$lib/ui/toast.svelte';
 
-  let { rid, count, growerId }: { rid: string; count: number; growerId: string } = $props();
+  // Round 149: a guide too (`guide`, its name), marked once per reader as a report is; kept in the reader's record as `guide:<name>`.
+  let { rid = null, guide = null, count, growerId }: { rid?: string | null; guide?: string | null; count: number; growerId: string | null } = $props();
+  const mark = $derived(guide ? `guide:${guide}` : rid!);
+  const domId = $derived(guide ? `helpful-guide-${guide}` : `helpful-${rid}`);
   let n = $state(untrack(() => count));
   let busy = $state(false);
   const reader = $derived(collection.settingRecord('reader'));
   const marked = $derived(Array.isArray(reader?.marked) ? (reader!.marked as string[]) : []);
-  const on = $derived(marked.includes(rid));
+  const on = $derived(marked.includes(mark));
   let mine = $state(false);
-  $effect(() => { void growerKeys().then((k) => { mine = !!k && k.id === growerId; }); });
+  $effect(() => { void growerKeys().then((k) => { mine = !!k && !!growerId && k.id === growerId; }); });
 
   const newReader = () => [...crypto.getRandomValues(new Uint8Array(20))].map((b) => 'abcdefghjkmnpqrstvwxyz23456789'[b % 30]).join('');
   async function press() {
@@ -30,11 +33,11 @@
       let id = typeof reader?.who === 'string' ? reader.who : null;
       if (!id) { id = newReader(); await collection.put('setting', 'reader', { who: id, marked: [] }); }
       const k = await growerKeys();
-      const r = await fetch('/api/growers/helpful', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ rid, reader: id, on: !on, ...(k ? { gid: k.id, token: k.token } : {}) }) });
+      const r = await fetch('/api/growers/helpful', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...(guide ? { guide } : { rid }), reader: id, on: !on, ...(k ? { gid: k.id, token: k.token } : {}) }) });
       const b = (await r.json().catch(() => ({}))) as { ok?: boolean; helpful?: number; on?: boolean; error?: string };
       if (!r.ok || !b.ok) { toast.show(b.error ?? 'Not marked: the server did not answer.'); return; }
       n = b.helpful ?? n;
-      await collection.put('setting', 'reader', { marked: b.on ? [...new Set([...marked, rid])] : marked.filter((x) => x !== rid) });
+      await collection.put('setting', 'reader', { marked: b.on ? [...new Set([...marked, mark])] : marked.filter((x) => x !== mark) });
     } catch {
       toast.show('Not marked: no connection.');
     } finally {
@@ -44,12 +47,12 @@
 </script>
 
 {#if !mine}
-  <button type="button" class="helpful" class:on aria-pressed={on} disabled={busy} onclick={press} id="helpful-{rid}">
+  <button type="button" class="helpful" class:on aria-pressed={on} disabled={busy} onclick={press} id={domId}>
     <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M5 14H2.5A1.5 1.5 0 0 1 1 12.5V8a1.5 1.5 0 0 1 1.5-1.5H5m0 7.5V6.5l3-5.5a2 2 0 0 1 2 2V6h3.3a1.5 1.5 0 0 1 1.5 1.7l-.9 5A1.5 1.5 0 0 1 12.4 14H5Z" fill={on ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" /></svg>
     Helpful{n > 0 ? ` · ${n}` : ''}<span class="sr">{on ? ', marked by you: press to take your mark back' : ''}</span>
   </button>
 {:else if n > 0}
-  <span class="helpful own small" id="helpful-{rid}">Helpful · {n}</span>
+  <span class="helpful own small" id={domId}>Helpful · {n}</span>
 {/if}
 
 <style>

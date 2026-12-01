@@ -288,3 +288,27 @@ export function entranceUrls(p: Prepared): string[] {
     ...[...p.t.families].sort(nameOrder).map((f) => `/family/${slugify(f)}`)
   ];
 }
+
+/**
+ * Each entrance page's own day, in `entranceUrls`' order (round 151; the search hand-off's 45): the newest day among the
+ * species it lists (`changed`, days since 1970), so a region's date moves only when one of its species' pages changed;
+ * the indexes the newest of all, a letter's genera the newest of theirs; null where none of its species has a day, never
+ * the build's day (rule 2: no date is better than a wrong one).
+ */
+export function entranceDays(p: Prepared): Array<number | null> {
+  const w = wholeCounts(p);
+  const n = (d: number) => (d > 0 ? d : null);
+  const count = new Int32Array(p.genera.length);
+  for (let i = 0; i < p.t.n; i++) count[p.genus[i]]++;
+  const gIdx = p.genera.map((g, i) => ({ g, i, n: count[i] })).filter((x) => x.n >= GENUS_PAGE_MIN).sort((a, b) => nameOrder(withoutSign(a.g), withoutSign(b.g)));
+  const letters = [...new Set(gIdx.map((x) => withoutSign(x.g).charAt(0).toUpperCase()))].sort();
+  const letterDay = (l: string) => n(Math.max(0, ...gIdx.filter((x) => withoutSign(x.g).charAt(0).toUpperCase() === l).map((x) => w.newest.genus[x.i])));
+  const famIdx = [...p.t.families.keys()].sort((a, b) => nameOrder(p.t.families[a], p.t.families[b]));
+  return [
+    n(w.newest.all), n(w.newest.all), n(w.newest.all), n(w.newest.all),
+    ...[...REGIONS.values()].filter((r) => (w.regions.get(r.code) ?? 0) > 0).map((r) => n(w.newest.regions.get(r.code) ?? 0)),
+    ...letters.slice(1).map(letterDay),
+    ...gIdx.map((x) => n(w.newest.genus[x.i])),
+    ...famIdx.map((k) => n(w.newest.family[k]))
+  ];
+}

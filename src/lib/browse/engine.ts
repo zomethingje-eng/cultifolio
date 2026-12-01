@@ -556,7 +556,7 @@ export { slugAt };
 
 /* ---------- counts over the whole reference, for the entrance pages' indexes ---------- */
 
-const countsHeld = new WeakMap<Prepared, { regions: Map<string, number>; countries: Map<string, number>; unplaced: number; genusFamily: string[] }>();
+const countsHeld = new WeakMap<Prepared, { regions: Map<string, number>; countries: Map<string, number>; unplaced: number; genusFamily: string[]; newest: { all: number; regions: Map<string, number>; genus: Int32Array; family: Int32Array } }>();
 /**
  * Each region's species (native to it: an origin in it, or a wider origin wholly inside it, as the engine reads a
  * ticked region), each country preset's, the species with no origin TDWG names (in no region's count), and each genus's
@@ -577,12 +577,22 @@ export function wholeCounts(p: Prepared) {
   });
   const counts = new Int32Array(all.length);
   const last = new Int32Array(all.length).fill(-1);
+  // Round 151 (the search hand-off's 45): the newest day a species changed, for each region, genus and family, so an
+  // entrance page's sitemap date is the latest of the species it lists (0 where none of them has a day).
+  const newestR = new Int32Array(all.length), newestG = new Int32Array(p.genera.length), newestF = new Int32Array(t.families.length);
+  let newestAll = 0;
   let unplaced = 0;
   for (let i = 0; i < t.n; i++) {
     let any = false;
-    for (const o of t.origin[i]) for (const k of up[o]) { any = true; if (last[k] !== i) { last[k] = i; counts[k]++; } }
+    const day = t.changed[i] ?? 0;
+    for (const o of t.origin[i]) for (const k of up[o]) { any = true; if (last[k] !== i) { last[k] = i; counts[k]++; if (day > newestR[k]) newestR[k] = day; } }
     if (!any) unplaced++;
+    if (day > newestG[p.genus[i]]) newestG[p.genus[i]] = day;
+    if (t.family[i] >= 0 && day > newestF[t.family[i]]) newestF[t.family[i]] = day;
+    if (day > newestAll) newestAll = day;
   }
+  const newestRegions = new Map<string, number>();
+  all.forEach((r, k) => { if (newestR[k]) newestRegions.set(r.code, newestR[k]); });
   const regions = new Map<string, number>();
   all.forEach((r, k) => { if (counts[k]) regions.set(r.code, counts[k]); });
   const countries = new Map<string, number>();
@@ -597,7 +607,7 @@ export function wholeCounts(p: Prepared) {
   const byGenus = p.genera.map(() => new Map<number, number>());
   for (let i = 0; i < t.n; i++) if (t.family[i] >= 0) { const m = byGenus[p.genus[i]]; m.set(t.family[i], (m.get(t.family[i]) ?? 0) + 1); }
   const genusFamily = byGenus.map((m) => { let best = -1, n = 0; for (const [f, k] of m) if (k > n) { best = f; n = k; } return best >= 0 ? t.families[best] : ''; });
-  out = { regions, countries, unplaced, genusFamily };
+  out = { regions, countries, unplaced, genusFamily, newest: { all: newestAll, regions: newestRegions, genus: newestG, family: newestF } };
   countsHeld.set(p, out);
   return out;
 }

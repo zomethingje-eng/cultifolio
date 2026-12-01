@@ -477,14 +477,15 @@ describe('the sitemap says when the corpus was built (round sixty; the corpus re
     expect(lastmodOf('2026-10-01T08:30:00.000Z')).toBe('2026-10-01');
     expect(lastmodOf(undefined)).toBeNull();
     expect(lastmodOf('not a date')).toBeNull();
-    expect(sitemapChunk(['/species/a'], 1, '2026-10-01')).toContain('<url><loc>https://cultifolio.com/species/a</loc><lastmod>2026-10-01</lastmod></url>');
+    expect(sitemapChunk(['/species/a'], 1, '2026-10-01')).toContain('<url><loc>https://cultifolio.com/species/a</loc></url>'); // round 151: no page's day
     expect(sitemapIndex(['/species/a'], '2026-10-01')).toContain('<lastmod>2026-10-01</lastmod>');
     expect(sitemapChunk(['/species/a'], 1)).not.toContain('lastmod');
     const p = productsOf(X);
     const plat = platformOf(bucket([...p.blobs, [manifestPath(), JSON.stringify(p.manifest)]]));
     const { GET } = await import('../../src/routes/sitemap-[n].xml/+server');
     const r = await GET({ params: { n: '1' }, platform: plat, fetch: noStatic, getClientAddress: () => '1.2.3.4' } as never);
-    expect(await r.text()).toContain(`<lastmod>${lastmodOf(p.manifest.built)}</lastmod>`);
+    // Round 151: each address its own day or none; the build day dates the index's files, never a page.
+    expect(await r.text()).not.toMatch(/<loc>[^<]*<\/loc><lastmod>(?!\d{4}-\d\d-\d\d<)/);
   });
 });
 

@@ -138,7 +138,7 @@ export function parsePlan(text) {
       steps.push({ line, kind: 'review', args: [rest.slice('stop'.length).trim()], always: true });
       continue;
     }
-    if (!['backup', 'dossier', 'img', 'review', 'upload', 'live-check'].includes(kind)) throw new Error(`corpus plan line ${i + 1}: "${raw.trim()}" is not a step this script knows`);
+    if (!['backup', 'dossier', 'img', 'review', 'upload', 'live-check', 'announce'].includes(kind)) throw new Error(`corpus plan line ${i + 1}: "${raw.trim()}" is not a step this script knows`);
     steps.push({ line, kind, args: kind === 'review' ? [rest.slice('review'.length).trim()] : args, ...(when ? { when } : {}) });
   }
   return steps;
@@ -522,6 +522,12 @@ export async function run({ root = process.cwd(), argv = [], exec = spawnExec, f
         if (manifestUp && existsSync(at(UPLOAD_PARTIAL))) unlinkSync(at(UPLOAD_PARTIAL));
         if (interrupted) break;
         if (result.status === 'done') await unlistedReport(root, exec, say);
+      } else if (step.kind === 'announce') {
+        // Round 153 (the search hand-off's 47): the day's new and changed pages told to search engines by IndexNow. A
+        // refusal or no answer is logged by the script and fails nothing: the next run sends them with its own.
+        await exec(process.execPath, ['scripts/indexnow.mjs'], say, { cwd: root, env: process.env });
+        if (interrupted) break;
+        result = { status: 'done' };
       } else if (step.kind === 'live-check') {
         const code = await exec(process.execPath, ['scripts/live-check.mjs'], say, { cwd: root, env: process.env });
         if (interrupted) break;

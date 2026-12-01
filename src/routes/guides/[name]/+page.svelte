@@ -6,6 +6,7 @@
    */
   import PageHead from '$lib/ui/PageHead.svelte';
   import { settingWords } from '$lib/growers/card';
+  import Helpful from '$lib/growers/Helpful.svelte';
   let { data } = $props();
   const h = $derived(data.head);
 </script>
@@ -22,6 +23,7 @@
 <p class="small muted">One grower's account, in their own conditions. The site does not test what it says.{#if data.species} The habitat's figures are on <a href="/species/{data.species.slug}"><i>{data.species.name}</i>'s page</a>.{/if}</p>
 <article class="gbody">{@html data.html}</article>
 <p class="small muted">© {h.by}, <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener">CC BY 4.0</a>: open to reuse with credit.</p>
+<p class="small"><Helpful guide={data.name} count={data.helpful} growerId={h.grower ?? null} /></p>
 
 <style>
   .gfacts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); gap: 10px; margin: 10px 0; }

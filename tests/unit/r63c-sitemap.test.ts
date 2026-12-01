@@ -15,18 +15,18 @@ const fixture = () => JSON.parse(readFileSync('fixtures/dossiers/s/v3/k2735933.j
 const e = (key: number, slug: string, name: string, changed?: number): IndexEntry => ({ key: gbifPage(key), slug, name, photos: 0, open: 0, climate: 'ok', ...(changed ? { changed } : {}) });
 
 describe('the sitemap gives each species its own day', () => {
-  it('a species with a day gets it, one without the build day; the fixed pages none; a genus row its latest species\' day', () => {
+  it('a species with a day gets it, one without none (round 151: never the build day); the fixed pages none; a genus row its latest species\' day', () => {
     const idx = [e(1, 'aloe-a', 'Aloe a', dayNumber('2026-03-01')), e(2, 'aloe-b', 'Aloe b', dayNumber('2026-05-07')), e(3, 'haworthia-c', 'Haworthia c')];
     const urls = sitemapUrls(idx);
     const xml = sitemapChunk(urls, 1, '2026-10-01', sitemapDays(idx));
     expect(xml).toContain('<loc>https://cultifolio.com/species/aloe-a</loc><lastmod>2026-03-01</lastmod>'); // base: 2026-10-01
     expect(xml).toContain('<loc>https://cultifolio.com/species/aloe-b</loc><lastmod>2026-05-07</lastmod>');
-    expect(xml).toContain('<loc>https://cultifolio.com/species/haworthia-c</loc><lastmod>2026-10-01</lastmod>');
+    expect(xml).toContain('<url><loc>https://cultifolio.com/species/haworthia-c</loc></url>'); // round 151: before, the build day 2026-10-01
     expect(xml).toContain('<loc>https://cultifolio.com/?by=genus&amp;open=aloe</loc><lastmod>2026-05-07</lastmod>');
-    expect(xml).toContain('<loc>https://cultifolio.com/?by=genus&amp;open=haworthia</loc><lastmod>2026-10-01</lastmod>');
+    expect(xml).toContain('<url><loc>https://cultifolio.com/?by=genus&amp;open=haworthia</loc></url>');
     expect(xml).toContain('<url><loc>https://cultifolio.com/</loc></url>');
-    // without the days (a route not passing them) every corpus page has the build day, as before
-    expect(sitemapChunk(urls, 1, '2026-10-01')).toContain('<loc>https://cultifolio.com/species/aloe-a</loc><lastmod>2026-10-01</lastmod>');
+    // without the days (a route not passing them) no page has a date: the build day is no page's day (round 151)
+    expect(sitemapChunk(urls, 1, '2026-10-01')).not.toContain('<lastmod>');
   });
   it('the route passes the index\'s days', () => {
     expect(readFileSync('src/routes/sitemap-[n].xml/+server.ts', 'utf8')).toContain('sitemapDays(c.idx!)');

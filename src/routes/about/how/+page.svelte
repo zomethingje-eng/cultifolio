@@ -193,7 +193,7 @@
   <p class="sum">A named hybrid such as Mentha × piperita is a page like any species, written with the sign as Kew writes it. It has a habitat climate when its wild records allow one. A cross you record with no page of its own has no habitat.</p>
   <details class="full in-full"><summary>The rules in full<span class="sr">: hybrids</span></summary>
   <ul class="rules">
-    <li>A hybrid's heading, title, tile and name in the search take Kew's name for its entry, with the sign, from <a href="https://github.com/zomethingje-eng/cultifolio/blob/main/src/lib/core/hybrids.json">the list of hybrids</a>, made from the species list and Kew's file (604 hybrids, from Kew's file of 2026-06-04).</li>
+    <li>A hybrid's heading, title, tile and name in the search take Kew's name for its entry, with the sign, from <a href="https://github.com/zomethingje-eng/cultifolio/blob/main/src/lib/core/hybrids.json">the list of hybrids</a>, made from the species list and Kew's file (645 hybrids, from Kew's file of 2026-06-04).</li>
     <li>The page says the parents Kew's file states for the hybrid's entry (its hybrid formula), and links each to its page here where Kew's ids lead to one.</li>
     <li>A parent is read by Kew's exact words, the genus written out only where Kew writes the hybrid's own genus by its initial ("A. glutinosa" under Alnus). Its words must name a row of Kew's file, and its page is the entry Kew accepts for that row.</li>
     <li>Where the words name other authors' names as well as the one Kew accepts, the accepted one is the parent, and the page says how many others there are. Words that name no row, or rows of more than one plant, are listed with why and linked nowhere.</li>
@@ -783,6 +783,7 @@
     <li>The app reduces POWER's daily series for the cell: the record low, the 1st-percentile night, the 99th-percentile day, and frost nights as a count over the whole record, so one frost in forty years is printed as one night.</li>
     <li>A series is used only if it covers twenty years at 95% completeness.</li>
     <li>POWER's cell and the grid cell stand at different heights, so the series is corrected at 6.5 °C per 1,000 m of the difference, and the page says by how much. The grid cell's elevation is its land's alone (the sea floor ETOPO gives under water is left out of a coastal cell's mean, and a cell with no land has no elevation).</li>
+    <li id="stations">How far off this can be, measured at ten mountain stations of GHCN-daily (NOAA), 2,500 to 4,535 m on the Tibetan Plateau, in the Alps and the Rockies, 1981 to 2024. NASA POWER, corrected this way, missed the station's cold floor by 4.5 °C on average and put its USDA zone 1.7 half zones off. CHELSA's daily series at the station's own kilometre missed by 3.7 °C and 1.4. On the Alpine summits, POWER's cells lie 1.2 to 1.8 km below, and its correction of 9 to 12 °C left it 6 to 8 °C too cold: on cold nights a summit lies above the valleys' cold air. So a page whose correction is over 800 m says so beside its cold figures. The stations and their figures are in docs/PLAN-146.md in the source.</li>
     <li>When no height is on file for either cell, no correction is applied, and the page says so. The Temperature card says "0 m or none" for either; the extremes' line under Evidence used says which.</li>
   </ul>
   </details>
@@ -924,7 +925,8 @@
     <li>Under the chart, the season's reading in words and which hemisphere's months are yours. The cultivation cards hold the full sentences and rules, each closed until opened but the first; printing the page opens them all.</li>
     <li>A plant's printed label carries three of these in one line: the season, the cold floor ("floor 6.5 °C (1 in 100, NASA POWER)", only when the extremes are on file) and the open-sky light ("open sky 30–65 DLI (CHELSA)").</li>
     <li>Each is printed whole or not at all. On a label too small for all three, the last are left off, never cut mid-figure.</li>
-    <li>A plant's own page shows, for each compared figure, the habitat median with its 10th–90th span beside the space's setting. It gives no verdict: the sky over a habitat and a climate percentile are facts about places, not tolerances of a plant in a pot.</li>
+    <li>A plant's own page shows, for each compared figure, the habitat median with its 10th–90th span beside the space's setting. It says where your figure sits in the recorded range, and gives no verdict on the plant: the sky over a habitat and a climate percentile are facts about places, not tolerances of a plant in a pot.</li>
+    <li id="lens-range">Under the lens, each measure it compares gets one fixed line. It says where your figure falls against the habitat's 10th to 90th percentile across its cells, month by month in the same season: "inside the range it is recorded in", or below it ("colder than nine in ten of the cells it is recorded in"; drier, dimmer, cooler), or above it (warmer, wetter, brighter), each with its months. A figure on an edge is inside. It states a position and never says "too", "will", "needs", "safe" or "risk": the range is where its records are, not the limit of where it can grow.</li>
   </ul>
   </details>
   </section>
@@ -983,6 +985,8 @@
     <li>The id is worked out again each time the reference is built. A page's address is its name, not its id, so neither an address nor a link moves when an id does.</li>
     <li>A plant you record keeps the GBIF key the name service or the picker gave it. The reference's files hold each page's GBIF key beside its id, so a plant, an older name and a GBIF key in an address all find their page.</li>
     <li>The sitemap dates each species page by the day its data last changed in what the page shows, so a refresh that changes nothing does not move it. A genus row takes the latest of its species' days.</li>
+    <li id="sitemap-dates">A region, genus or family page takes the latest day among the species it lists, and the lists of growers' reports and guides their newest one's. A page whose day is not known carries no date: never the day of a run or a deploy, which is no page's day.</li>
+    <li id="indexnow">After each update, once the reference is up and checked, the site tells the search engines that take part in IndexNow, through <code>api.indexnow.org</code> (Bing among them; Google does not), the addresses of its own pages that are new or changed since the last such message, and a grower's report when it goes live, changes or goes. Only those addresses: nothing about any reader.</li>
   </ul>
   </details>
   </section>
@@ -1186,11 +1190,13 @@
     <li>What appears at once: an accepted grower's report and its changes. What waits for the editor: a grower's first report, every photograph until the editor trusts a grower's, and any words with a web address, an email address or a phone number, whoever wrote them. A held grower's reports wait again; a blocked grower's are refused.</li>
     <li>The editor reads for this alone: that it is first-hand, about the plant, sells nothing, names no other person's private details and abuses no one. A report taken down says so at its address, with the reason, which its author is shown.</li>
     <li>"Report a problem" sends a reason to the editor. Three flags from growers with an accepted report hide a report until the editor looks; flags from others never hide anything.</li>
-    <li>The counts across a species' reports start at the third report, and each says how many reports it counts. Helpful is a count of presses, which one person could press from several browsers: it is not a measure of whether a report is right, and it is in no count and never the default order.</li>
+    <li>The counts across a species' reports start at the third report, and each says how many reports it counts. Helpful is a count of presses, which one person could press from several browsers: it is not a measure of whether a report is right, and it is in none of the counts across reports and never the default order.</li>
+    <li id="orders">Reports and guides can be read Newest, Oldest or Most helpful (a tie goes to the newer). Most helpful is a choice and never the default: a count of presses grows fastest on what was seen first. A species page lists its reports nearest your conditions first, once they are read on your device; the lists, newest first. Helpful is on guides too, once a reader.</li>
+    <li id="helpful-totals">Beside a grower's name, once above zero, and on their page: how often readers marked their reports and guides helpful, and on their page from how many readers. It is a count and never a title: a mark says a reader found it useful, not that it is right, and no number of marks makes anyone Recognised.</li>
     <li>A grower's page counts what they posted and ranks no one. Recognised is the editor's own judgment of a grower he knows, not a count.</li>
     <li>There are no comments, replies or messages: a grower who sees it differently writes their own report.</li>
     <li>The limits, counted on the server: {GROWER_POSTS_PER_DAY} reports posted or changed a grower a day; {NEW_GROWERS_PER_ADDRESS} new growers an address a day; {GROWER_HELPFUL_PER_DAY} Helpful marks and {GROWER_FLAGS_PER_DAY} flags an address a day; {GROWER_REPORTS_MAX.toLocaleString('en-US')} reports in all. Each lifts at midnight UTC.</li>
-    <li>Everything posted is the grower's, licensed CC BY 4.0 and credited "© name, CC BY 4.0" wherever it shows. A grower changes or withdraws a report from the plant's page; its address then says withdrawn. The <a href="/about/posting">posting terms</a> say the same in full.</li>
+    <li>Everything posted is the grower's, licensed CC BY 4.0 and credited "© name, CC BY 4.0" wherever it shows. A grower changes or withdraws a report from the plant's page; its address then says withdrawn. Withdrawing takes it off this site; copies others made under the licence keep it. The <a href="/about/posting">posting terms</a> say the same in full.</li>
   </ul>
   </details>
   </section>

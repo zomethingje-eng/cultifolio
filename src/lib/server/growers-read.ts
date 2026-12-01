@@ -61,3 +61,15 @@ export async function lists(platform: Platform) {
   if (!platform?.env?.COUNTERS) return { reports: [], growers: [] };
   return registry<{ reports: Array<{ rid: string; gid: string; key: string; posted: string; updated: string | null; photo: boolean }>; growers: Array<{ id: string; name: string; first: string; recognised: string | null; latest: string; reports: number }> }>(platform, { op: 'lists' }).catch(() => null);
 }
+
+/** Round 149: each grower's Helpful marks in all and the distinct readers who gave them; empty when not reached (said as not shown). */
+export type Tally = { total: number; readers: number };
+export async function tallies(platform: Platform, gids?: string[]): Promise<Record<string, Tally>> {
+  if (!platform?.env?.COUNTERS || (gids && !gids.length)) return {};
+  return registry<Record<string, Tally>>(platform, { op: 'tallies', ...(gids ? { gids } : {}) }).catch(() => ({}));
+}
+/** Round 149: each guide's Helpful count by its name. */
+export async function guideCounts(platform: Platform): Promise<Record<string, number>> {
+  if (!platform?.env?.COUNTERS) return {};
+  return registry<Record<string, number>>(platform, { op: 'guide-counts' }).catch(() => ({}));
+}

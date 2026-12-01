@@ -81,4 +81,5 @@ The pages are built and tested on the e2e server, which has a secret of its own.
   5. r83a 4 in Firefox, a click on the catalogue's tile lost under load (the test clicks again while the tile is shown);
   6. r82d in WebKit, the storage toast missed under load (the test loads the page again once).
 - Deployed with `node scripts/deploy.mjs` (svelte-check and the unit tests ran again in it: the records were written
-  after the gate). Its version and live check are written after the commit.
+  after the gate). Deployed 30 November 2026 about 16:00 UTC as version ae02d428, live check 24 of 24; on the live site
+  `/api/growers/open` answered `"open":false`, a problem was refused 503 and /about/corrections served its sentence.

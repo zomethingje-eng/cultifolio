@@ -24,7 +24,9 @@ export const POST: RequestHandler = async ({ request, platform, fetch, getClient
     const r2 = store(platform);
     const byId = new Map(d.growers.map((g) => [g.id, g]));
     const withDoc = async (r: ReportIndex) => ({ ...r, grower: byId.get(r.gid) ?? null, doc: r2 ? ((await (await r2.get(`growers/v1/report/${r.rid}.json`))?.json().catch(() => null)) as { report: unknown } | null)?.report ?? null : null });
-    return json({ ...d, waiting: await Promise.all(d.waiting.map(withDoc)), flagged: await Promise.all(d.flagged.map(withDoc)) }, { headers: { 'cache-control': 'no-store' } });
+    // Round 149: each grower's Helpful marks and distinct readers, beside them in Growers, to inform Recognised.
+    const tallies = await registry<Record<string, { total: number; readers: number }>>(platform, { op: 'tallies' }).catch(() => ({}));
+    return json({ ...d, tallies, waiting: await Promise.all(d.waiting.map(withDoc)), flagged: await Promise.all(d.flagged.map(withDoc)) }, { headers: { 'cache-control': 'no-store' } });
   }
   if (body.op === 'photo' && typeof body.rid === 'string' && ridOk(body.rid)) {
     // The editor looks at a photograph before anyone else can: it is served here, behind the passphrase, whatever its state.

@@ -23,6 +23,7 @@
   import { readSetting, writeSetting } from '$lib/ui/stored';
   import type { Accession, Location } from '$lib/db/types';
   import { dayToNight } from './day-night';
+  import { rangeLine, RANGE_NOTE, NIGHTS, DAYS, RAIN, LIGHT, HELD, COLDEST } from '$climate/lens-range';
   type M = { tmax: number; tmin: number; tmean: number; precipMm: number; dli?: number; rh?: number; vpdKpa?: number; windMs?: number; cloudPct?: number };
   type YearRead = { grow: string; fog: boolean; frozen: boolean; growMonths: number[] } | null;
   let { months, p10, p90, lat, shift = 0, floorC = null, units, year = null, dossierKey, name, src, plants = [], slug = '' }: {
@@ -150,6 +151,18 @@
   const sRain = $derived(sm ? sm.map((m) => m.precipMm) : null);
   const sDays = $derived(sm && siteStore.current ? dayLengths(siteStore.current.lat) : null);
   const coldBelow = $derived(sm && floorC != null ? sm.map((m) => m.tmin < floorC!) : null);
+  // Round 148 (GROWERS 42 d): where the reader's figure sits against the habitat's 10th to 90th percentile for the same
+  // months, one fixed line a measure (`$climate/lens-range`); in °C and mm, whatever the display, as the bands are.
+  const ranged = (w: Parameters<typeof rangeLine>[0], yours: Array<number | null | undefined>, f: (m: M) => number | undefined) => rangeLine(w, yours, col(f, p10), col(f, p90));
+  const all12 = (v: number | null | undefined) => Array.from({ length: 12 }, () => v);
+  const rangeLines = $derived.by(() => {
+    const out: Array<string | null> = [];
+    if (lens === 'outdoors' && sm) out.push(ranged(NIGHTS, sm.map((m) => m.tmin), (m) => m.tmin), ranged(DAYS, sm.map((m) => m.tmax), (m) => m.tmax), ranged(RAIN, sm.map((m) => m.precipMm), (m) => m.precipMm));
+    if (lens === 'greenhouse' && sp?.floorC != null) out.push(ranged(HELD, all12(sp.floorC), (m) => m.tmin));
+    if ((lens === 'windowsill' || lens === 'lights') && spaceMol != null) out.push(ranged(LIGHT, all12(spaceMol), (m) => m.dli));
+    if (lens === 'windowsill' && sp?.floorC != null) out.push(ranged(COLDEST, all12(sp.floorC), (m) => m.tmin));
+    return out.filter((x): x is string => !!x);
+  });
   const lensLines = $derived(sm && siteStore.current ? outdoorsLines({ site: sm, siteLat: siteStore.current.lat, habitat: months, habitatLat: lat, floorC, temp: (c) => `${tempN(c, units, 1)} ${tempUnit(units)}`, mm: (n) => rain(n, units) }) : []);
 
   const W = 600, L = 46, R = 8;
@@ -251,6 +264,9 @@
     {/if}
   </div>
 
+  {#snippet where()}
+    {#if rangeLines.length}<div class="lensrange" id="lens-range">{#each rangeLines as t, i (i)}<p>{t}</p>{/each}<p class="small muted">{RANGE_NOTE}</p></div>{/if}
+  {/snippet}
   {#if lens === 'outdoors'}
     <div class="lenscard" id="lens-card" role="status">
       {#if !siteStore.current}
@@ -263,6 +279,7 @@
         <p>Your site's climate was not reached just now, so nothing is compared. <button type="button" class="linkish" onclick={() => siteTry++}>Try again</button></p>
       {:else}
         {#each lensLines as l (l.k)}<p id="lens-{l.k}">{l.text}</p>{/each}
+        {@render where()}
         <p class="small muted">{CLOSING} Your site's figures: CHELSA V2.1, 1981–2010, the 0.05° cell holding your site{siteStore.current.name ? ` (${siteStore.current.name})` : ''}, drawn dashed; only the one-degree square around it was asked of this site.</p>
       {/if}
     </div>
@@ -302,15 +319,18 @@
           {:else}
             {#each ghLines as l (l.k)}<p id="lens-{l.k}">{l.text}</p>{/each}
             {#each lensLines.filter((l) => l.k === 'floor') as l (l.k)}<p id="lens-site">Outdoors, {l.text.charAt(0).toLowerCase()}{l.text.slice(1)}</p>{/each}
+            {@render where()}
             <p class="small muted">{GLASS}</p>
           {/if}
         {:else if lens === 'windowsill'}
           {#each wsLines as l (l.k)}<p id="lens-{l.k}">{l.text}</p>{/each}
           {#if sp?.ppfd == null || sp.lightHours == null}<p id="lens-ask">Set the light at {here.l.name} and its hours on <a href="/places/{here.l.id}">its page</a> (in µmol/m²/s or lux) to compare its light.</p>{/if}
           {#if sp?.floorC == null}<p id="lens-ask-night">Set {here.l.name}'s coldest temperature on <a href="/places/{here.l.id}">its page</a> to compare its winter night.</p>{/if}
+          {@render where()}
           {#if wsLines.length}<p class="small muted">mol a day = µmol/m²/s × hours × 3,600 ÷ 1,000,000; the habitat's light is under open sky.</p>{/if}
         {:else if lens === 'lights'}
           {#each ltLines as l (l.k)}<p id="lens-{l.k}">{l.text}</p>{/each}
+          {@render where()}
           {#if sp?.ppfd == null || sp.lightHours == null}<p id="lens-ask">Set your lamp's light at the plant and its hours on <a href="/places/{here.l.id}">{here.l.name}'s page</a> to mark it in the table.</p>{/if}
         {/if}
         <p class="small muted">{CLOSING} Your figures are the space's own, or the nearest space above it that sets them, and stay on this device.</p>
@@ -451,4 +471,7 @@
   .lenshits { list-style: none; margin: 6px 0; padding: 0; }
   .lenshits li { min-height: var(--tap); display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
   .lamptable td.mine { font-weight: 700; text-decoration: underline; }
+  /* Round 148: where your figure sits, set apart from the comparison's own lines. */
+  .lensrange { border-left: 3px solid var(--rule); padding-left: 10px; margin: 6px 0; }
+  .lensrange p { margin: 4px 0; }
 </style>

@@ -20,7 +20,7 @@ stop Read the walk's report: its records admitted and dropped, "climates: G gain
 expect let L /climates: [\d,]+ gained, ([\d,]+) lost/
 expect let K /pages written: ([\d,]+) given a K/
 expect L <= 50
-expect K ~ 43322 ±2%
+expect K ~ 43918 ±2%
 expect no /COULD NOT BE READ/
 dossier --fill kew-published --bulk bulk
 dossier --fill sources --bulk bulk
@@ -29,8 +29,8 @@ dossier --check-ranges
 review Read the two offline fills ("Kew's file of 2026-06-04: …", the four sources lines, none "NOT the one its publisher gives"), the index's ("index: 55372 species" or the day's count, "nearest habitat climates for C species", C about 43,322) and --check-ranges' ("0 with a typical cell outside every native region, …", "ready to upload"). Stop and paste the end of corpus-step.log back if anything reads "NOT FIXED".
 expect let I /index: ([\d,]+) species/
 expect let C /nearest habitat climates for ([\d,]+) species/
-expect I >= 55372
-expect C ~ 43322 ±1%
+expect I >= 56372
+expect C ~ 43918 ±1%
 expect no /NOT FIXED/
 expect no /NOT the one its publisher gives/
 img --asked-once --served-only --hours 3

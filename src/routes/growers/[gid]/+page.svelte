@@ -6,6 +6,7 @@
    */
   import PageHead from '$lib/ui/PageHead.svelte';
   import ReportCard from '$lib/growers/ReportCard.svelte';
+  import SortLinks from '$lib/growers/SortLinks.svelte';
   import { temp } from '$core/units';
   import { ageWords, settingWords } from '$lib/growers/card';
   import type { Report } from '$lib/growers/report';
@@ -25,13 +26,14 @@
   <div><dt>From their own records</dt><dd>{data.g.counts.fromRecord} of {data.g.counts.reports}</dd></div>
   <div><dt>Longest record</dt><dd>{data.g.counts.longest != null ? ageWords(data.g.counts.longest) : 'none from a record'}</dd></div>
   <div><dt>Loss reports</dt><dd>{data.g.counts.losses}</dd></div>
-  <div><dt>Found helpful</dt><dd>{data.g.counts.helpful}</dd></div>
+  <div><dt>Marked helpful</dt><dd id="grower-helpful">{data.tally.total.toLocaleString('en-GB')}{#if data.tally.total}<span class="sub">{' '}by {data.tally.readers.toLocaleString('en-GB')} reader{data.tally.readers === 1 ? '' : 's'}</span>{/if}</dd></div>
 </dl>
-<p class="faint small">These are counts of what this grower has posted. The site does not rank growers or call anyone an expert.</p>
+<p class="faint small">These are counts of what this grower has posted, and how often readers marked it helpful, on reports and guides. A mark says a reader found it useful, not that it is right. The site does not rank growers or call anyone an expert.</p>
+{#if data.g.cards.length + data.guides.length > 1}<SortLinks current={data.sort} />{/if}
 
 {#if data.guides.length}
   <h2 class="sec" id="their-guides">Guides</h2>
-  <ul>{#each data.guides as x (x.name)}<li><a href="/guides/{x.name}">{x.title}</a> <span class="faint small">· {x.written}</span></li>{/each}</ul>
+  <ul>{#each data.guides as x (x.name)}<li><a href="/guides/{x.name}">{x.title}</a> <span class="faint small">· {x.written}{x.helpful ? ` · Helpful · ${x.helpful}` : ''}</span></li>{/each}</ul>
 {/if}
 <h2 class="sec" id="their-reports">Reports</h2>
 {#each data.g.cards as c (c.rid)}
@@ -43,4 +45,5 @@
   .gcounts div { border: 1px solid var(--rule); border-radius: var(--r-sm); padding: 10px 12px; }
   .gcounts dt { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink3); }
   .gcounts dd { margin: 4px 0 0; font-size: var(--fs-md, 1.1rem); font-weight: 600; }
+  .gcounts dd .sub { font-size: var(--fs-sm); font-weight: 400; color: var(--ink3); }
 </style>

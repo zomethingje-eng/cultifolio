@@ -7999,3 +7999,1003 @@
 2529325	Paronychia rechingeri	Chaudhri	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-11-30	5528858
 2412052	Parrya turkestanica	(Korsh.) N.Busch	Brassicaceae	inat 0 + gbif 2; queued, added 2026-11-30	3053884
 2551087	Passerina ericoides	L.	Thymelaeaceae	inat 0 + gbif 2; queued, added 2026-11-30	7441839
+2559654	Passiflora cuspidifolia	Harms	Passifloraceae	inat 0 + gbif 2; queued, added 2026-12-01	3586758
+2559749	Passiflora deltoifolia	Holm-Niels. & Lawesson	Passifloraceae	inat 0 + gbif 2; queued, added 2026-12-01	3587903
+2560330	Passiflora jamesonii	(Mast.) L.H.Bailey	Passifloraceae	inat 0 + gbif 2; queued, added 2026-12-01	3587196
+2560341	Passiflora pennellii	Killip	Passifloraceae	inat 0 + gbif 2; queued, added 2026-12-01	3587199
+2562951	Passiflora trisecta	Mast.	Passifloraceae	inat 0 + gbif 2; queued, added 2026-12-01	7890748
+2562958	Passiflora tryphostemmatoides	Harms	Passifloraceae	inat 0 + gbif 2; queued, added 2026-12-01	3586892
+324366	Patersonia glabrata	R.Br.	Iridaceae	inat 0 + gbif 2; queued, added 2026-12-01	2746965
+2543060	Paullinia bipinnata	Poir.	Sapindaceae	inat 0 + gbif 2; queued, added 2026-12-01	3785279
+3317171	Pecluma plectolepidioides	(Rosenst.) A.Rojas	Polypodiaceae	inat 0 + gbif 2; queued, added 2026-12-01	-
+2550407	Pedicularis superba	Franch. ex Maxim.	Orobanchaceae	inat 0 + gbif 2; queued, added 2026-12-01	3738640
+2405879	Peersia frithii	(L.Bolus) L.Bolus	Aizoaceae	inat 0 + gbif 2; queued, added 2026-12-01	3707544
+2533508	Pelargonium aristatum	(Sweet) G.Don	Geraniaceae	inat 0 + gbif 2; queued, added 2026-12-01	3829140
+2533314	Pelargonium caroli-henrici	B.Nord.	Geraniaceae	inat 0 + gbif 2; queued, added 2026-12-01	3827803
+2534458	Pelargonium lanceolatum	(Cav.) J.Kern	Geraniaceae	inat 0 + gbif 2; queued, added 2026-12-01	3829102
+2534529	Pelargonium mossambicense	Engl.	Geraniaceae	inat 0 + gbif 2; queued, added 2026-12-01	3827827
+2534207	Pelargonium multicaule	Jacq.	Geraniaceae	inat 0 + gbif 2; queued, added 2026-12-01	3827788
+2534211	Pelargonium otaviense	R.Knuth	Geraniaceae	inat 0 + gbif 2; queued, added 2026-12-01	3827106
+2534777	Pelargonium punctatum	(Andrews) Willd.	Geraniaceae	inat 0 + gbif 2; queued, added 2026-12-01	3829084
+2533801	Pelargonium tragacanthoides	Burch.	Geraniaceae	inat 0 + gbif 2; queued, added 2026-12-01	3826726
+2538388	Peltogyne confertiflora	(Mart. ex Hayne) Benth.	Fabaceae	inat 0 + gbif 2; queued, added 2026-12-01	2952692
+2550745	Penstemon cerrosensis	Kellogg	Plantaginaceae	inat 0 + gbif 2; queued, added 2026-12-01	-
+2554286	Penstemon diphyllus	Rydb.	Plantaginaceae	inat 0 + gbif 2; queued, added 2026-12-01	3171330
+2550158	Penstemon nanus	D.D.Keck	Plantaginaceae	inat 0 + gbif 2; queued, added 2026-12-01	3171321
+2553253	Penstemon parvulus	(A.Gray) Krautter	Plantaginaceae	inat 0 + gbif 2; queued, added 2026-12-01	3731943
+2550549	Penstemon perfoliatus	Al.Brongn.	Plantaginaceae	inat 0 + gbif 2; queued, added 2026-12-01	3731763
+2553212	Penstemon purpusii	Brandegee	Plantaginaceae	inat 0 + gbif 2; queued, added 2026-12-01	3171592
+2550089	Penstemon scapoides	D.D.Keck	Plantaginaceae	inat 0 + gbif 2; queued, added 2026-12-01	3171548
+3087402	Pentatrichia integra	(Compton) Klaassen & N.G.Bergh	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	9528756
+2563433	Peperomia aceramarcana	Trel.	Piperaceae	inat 0 + gbif 2; queued, added 2026-12-01	7306085
+2556695	Peperomia alata	Ruiz & Pav.	Piperaceae	inat 0 + gbif 2; queued, added 2026-12-01	3086498
+2556861	Peperomia bernieriana	Miq.	Piperaceae	inat 0 + gbif 2; queued, added 2026-12-01	4188033
+2556659	Peperomia congesta	Kunth	Piperaceae	inat 0 + gbif 2; queued, added 2026-12-01	4183827
+2555300	Peperomia cyclaminoides	A.W.Hill	Piperaceae	inat 0 + gbif 2; queued, added 2026-12-01	4190276
+2555297	Peperomia dahlstedtii	C.DC.	Piperaceae	inat 0 + gbif 2; queued, added 2026-12-01	4190161
+2557019	Peperomia gardneriana	Miq.	Piperaceae	inat 0 + gbif 2; queued, added 2026-12-01	4185090
+2555812	Peperomia involucrata	Sodiro	Piperaceae	inat 0 + gbif 2; queued, added 2026-12-01	4189139
+2555741	Peperomia lanceolata	C.DC.	Piperaceae	inat 0 + gbif 2; queued, added 2026-12-01	4188177
+2555100	Peperomia maypurensis	Kunth	Piperaceae	inat 0 + gbif 2; queued, added 2026-12-01	4185238
+2555677	Peperomia microphylla	Kunth	Piperaceae	inat 0 + gbif 2; queued, added 2026-12-01	4184687
+2556394	Peperomia peltoidea	Kunth	Piperaceae	inat 0 + gbif 2; queued, added 2026-12-01	4187825
+2556094	Peperomia ppucu-ppucu	Trel.	Piperaceae	inat 0 + gbif 2; queued, added 2026-12-01	4185841
+2556124	Peperomia reticulata	Balf.f.	Piperaceae	inat 0 + gbif 2; queued, added 2026-12-01	4190649
+2558927	Peperomia stolonifera	Kunth	Piperaceae	inat 0 + gbif 2; queued, added 2026-12-01	4186034
+2558518	Peperomia tomentella	Trel. & Yunck.	Piperaceae	inat 0 + gbif 2; queued, added 2026-12-01	4191265
+2414596	Pereskia stenantha	F.Ritter	Cactaceae	inat 0 + gbif 2; queued, added 2026-12-01	5620441
+3037433	Perezia carthamoides	Hook. & Arn.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	5391427
+3037529	Perezia pilifera	Hook. & Arn.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	7384805
+433275	Peridictyon sanctum	(Janka) Seberg, Fred. & Baden	Poaceae	inat 0 + gbif 2; queued, added 2026-12-01	4144698
+2608143	Persicaria nakaii	(H.Hara) Cubey	Polygonaceae	inat 0 + gbif 2; queued, added 2026-12-01	4034064
+3051079	Pertya sinensis	Oliv.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	3130304
+150639	Pescatoria klabochorum	Rchb.f.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2788108
+2540540	Petrocosmea formosa	B.L.Burtt	Gesneriaceae	inat 0 + gbif 2; queued, added 2026-12-01	3819438
+2534111	Petrocosmea parryorum	C.E.C.Fisch.	Gesneriaceae	inat 0 + gbif 2; queued, added 2026-12-01	3819213
+2557798	Petrophile pedunculata	R.Br.	Proteaceae	inat 0 + gbif 2; queued, added 2026-12-01	3994834
+2411215	Petrosedum × luteolum	(Chaboiss.) Grulich	Crassulaceae	inat 0 + gbif 2; queued, added 2026-12-01	4201879
+2403384	Peucedanum coriaceum	Rchb.	Apiaceae	inat 0 + gbif 2; queued, added 2026-12-01	3631813
+2403909	Peucedanum gallicum	Latourr.	Apiaceae	inat 0 + gbif 2; queued, added 2026-12-01	7589456
+285463	Phaedranassa cinerea	Ravenna	Amaryllidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2853983
+3087486	Phagnalon graecum	Boiss. & Heldr.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	4237291
+151210	Phalaenopsis × gersenii	(Teijsm. & Binn.) Rolfe	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	5311089
+151238	Phalaenopsis × leucorrhoda	Rchb.f.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	5310898
+151256	Phalaenopsis micholitzii	Sander ex H.J.Veitch	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	8179726
+2411228	Phedimus stoloniferus	(S.G.Gmel.) 't Hart	Crassulaceae	inat 0 + gbif 2; queued, added 2026-12-01	4201585
+2574330	Phemeranthus brevifolius	(Torr.) Hershk.	Montiaceae	inat 0 + gbif 2; queued, added 2026-12-01	4022614
+2530269	Philadelphus maculatus	(C.L.Hitchc.) S.Y.Hu	Hydrangeaceae	inat 0 + gbif 2; queued, added 2026-12-01	2986008
+151386	Philodendron advena	Schott	Araceae	inat 0 + gbif 2; queued, added 2026-12-01	2871080
+151537	Philodendron deltoideum	Poepp.	Araceae	inat 0 + gbif 2; queued, added 2026-12-01	2870672
+151759	Philodendron megalophyllum	Schott	Araceae	inat 0 + gbif 2; queued, added 2026-12-01	2871281
+151781	Philodendron montanum	Engl.	Araceae	inat 0 + gbif 2; queued, added 2026-12-01	2870854
+257751	Philodendron moonenii	Croat	Araceae	inat 0 + gbif 2; queued, added 2026-12-01	2870882
+151956	Philodendron sonderianum	Schott	Araceae	inat 0 + gbif 2; queued, added 2026-12-01	2870864
+151961	Philodendron sphalerum	Schott	Araceae	inat 0 + gbif 2; queued, added 2026-12-01	2870804
+152045	Philodendron wurdackii	G.S.Bunting	Araceae	inat 0 + gbif 2; queued, added 2026-12-01	2870791
+2403677	Phlojodicarpus sibiricus	(Fisch.) Koso-Pol.	Apiaceae	inat 0 + gbif 2; queued, added 2026-12-01	6027150
+152516	Phlomoides betonicoides	(Diels) Kamelin & Makhm.	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	3885797
+152575	Phlomoides maximowiczii	(Regel) Kamelin & Makhm.	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	3885306
+152578	Phlomoides melanantha	(Diels) Kamelin & Makhm.	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	3885278
+152605	Phlomoides schugnanica	(Popov) Adylov, Kamelin & Makhm.	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	3885042
+2567364	Phlox albomarginata	M.E.Jones	Polemoniaceae	inat 0 + gbif 2; queued, added 2026-12-01	2927748
+2567320	Phlox hirsuta	E.E.Nelson	Polemoniaceae	inat 0 + gbif 2; queued, added 2026-12-01	2927717
+2566175	Phlox viscida	E.E.Nelson	Polemoniaceae	inat 0 + gbif 2; queued, added 2026-12-01	2927752
+2531463	Phoebe cathia	(D.Don) Kosterm.	Lauraceae	inat 0 + gbif 2; queued, added 2026-12-01	7608532
+152724	Pholidostachys dactyloides	H.E.Moore	Arecaceae	inat 0 + gbif 2; queued, added 2026-12-01	2735634
+152727	Pholidostachys synanthera	(Mart.) H.E.Moore	Arecaceae	inat 0 + gbif 2; queued, added 2026-12-01	2735624
+2952605	Photinia integrifolia	Lindl.	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	5363967
+257833	Phreatia vanimoana	Ormerod	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2813761
+2551697	Phyllachne colensoi	(Hook.f.) Berggr.	Stylidiaceae	inat 0 + gbif 2; queued, added 2026-12-01	3658760
+153291	Phyllanthus adianthoides	Klotzsch	Phyllanthaceae	inat 0 + gbif 2; queued, added 2026-12-01	5381273
+317832	Phyllarthron comorense	DC.	Bignoniaceae	inat 0 + gbif 2; queued, added 2026-12-01	4091606
+2543642	Phyllopodium pumilum	Benth.	Scrophulariaceae	inat 0 + gbif 2; queued, added 2026-12-01	5560011
+2411816	Physaria hitchcockii	(Munz) O'Kane & Al-Shehbaz	Brassicaceae	inat 0 + gbif 2; queued, added 2026-12-01	3049171
+2402462	Physospermopsis obtusiuscula	(DC.) C.Norman	Apiaceae	inat 0 + gbif 2; queued, added 2026-12-01	3639257
+2402442	Physospermum verticillatum	Vis.	Apiaceae	inat 0 + gbif 2; queued, added 2026-12-01	9057705
+355392	Phyteuma cordatum	Balb.	Campanulaceae	inat 0 + gbif 2; queued, added 2026-12-01	3166929
+2562587	Phytolacca pruinosa	Fenzl	Phytolaccaceae	inat 0 + gbif 2; queued, added 2026-12-01	4192514
+380418	Picea aurantiaca	Mast.	Pinaceae	inat 0 + gbif 2; queued, added 2026-12-01	5284796
+2546658	Pilea picta	Herzog	Urticaceae	inat 0 + gbif 2; queued, added 2026-12-01	8030134
+2413424	Pilosocereus aurisetus	(Werderm.) Byles & G.D.Rowley	Cactaceae	inat 0 + gbif 2; queued, added 2026-12-01	7284563
+2551640	Pimelea drupacea	Labill.	Thymelaeaceae	inat 0 + gbif 2; queued, added 2026-12-01	7311366
+2402582	Pimpinella candolleana	Wight & Arn.	Apiaceae	inat 0 + gbif 2; queued, added 2026-12-01	6027046
+2403076	Pimpinella junionae	Ceballos & Ortuño	Apiaceae	inat 0 + gbif 2; queued, added 2026-12-01	5539254
+467834	Pinalia microglossa	(Schltr.) Ormerod	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	7765413
+156287	Pinalia pachystachya	(Lindl.) Kuntze	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	5314149
+3015921	Pinnasa pinnatifida	(Gillies ex Arn.) Weigend & R.H.Acuña	Loasaceae	inat 0 + gbif 2; queued, added 2026-12-01	9637089
+2569286	Piper obliquum	Ruiz & Pav.	Piperaceae	inat 0 + gbif 2; queued, added 2026-12-01	7143828
+2567780	Piper rugosum	Lam.	Piperaceae	inat 0 + gbif 2; queued, added 2026-12-01	4184876
+258278	Pitcairnia aequatorialis	L.B.Sm.	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	5288549
+258306	Pitcairnia aphelandriflora	Lem.	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	5288309
+258356	Pitcairnia bromeliifolia	L'Hér.	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	5288092
+258388	Pitcairnia carnea	Beer	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	5288369
+258456	Pitcairnia echinata	Hook.	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	5288293
+258548	Pitcairnia heerdeae	E.Gross & Rauh	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	5288053
+258625	Pitcairnia loki-schmidtiae	Rauh & Barthlott	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	8221966
+258659	Pitcairnia micotrinensis	Read	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	5288602
+258811	Pitcairnia schultzei	Harms	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	5288394
+258856	Pitcairnia suaveolens	Lindl.	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	5288361
+2571597	Pittosporum pullifolium	Burkill	Pittosporaceae	inat 0 + gbif 2; queued, added 2026-12-01	7303903
+2571319	Plantago bellardii	All.	Plantaginaceae	inat 0 + gbif 2; queued, added 2026-12-01	4156114
+2570113	Plantago eriopoda	Torr.	Plantaginaceae	inat 0 + gbif 2; queued, added 2026-12-01	3189765
+2569876	Plantago palmata	Hook.f.	Plantaginaceae	inat 0 + gbif 2; queued, added 2026-12-01	4156237
+157188	Platanthera hookeri	(Torr.) Lindl.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	8574803
+157209	Platanthera integrilabia	(Correll) Luer	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2798460
+157387	Platanthera stenantha	(Hook.f.) Soó	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2797970
+157728	Platystele rauhii	Luer	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2790680
+158913	Plectrophora cultrifolia	(Barb.Rodr.) Cogn.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	5322633
+259152	Pleuranthodium peekelii	(Valeton) R.M.Sm.	Zingiberaceae	inat 0 + gbif 2; queued, added 2026-12-01	2759630
+2408294	Pleuropetalum sprucei	(Hook.f.) Standl.	Amaranthaceae	inat 0 + gbif 2; queued, added 2026-12-01	3673614
+3245952	Pleurospermopsis bicolor	(Franch.) Jing Zhou & Jin Wei	Apiaceae	inat 0 + gbif 2; queued, added 2026-12-01	11226699
+160244	Pleurothallis leucantha	Schltr.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2786458
+160306	Pleurothallis macra	Lindl.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2787359
+160311	Pleurothallis macrophylla	Kunth	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2786799
+160449	Pleurothallis mundula	Luer & R.Escobar	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2786647
+160574	Pleurothallis palliolata	Ames	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2786638
+160632	Pleurothallis penicillata	Luer	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2787796
+161203	Pleurothallis undulata	Poepp. & Endl.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2786963
+161282	Pleurothallis xanthochlora	Rchb.f.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2787227
+435297	Poa attenuata	Trin.	Poaceae	inat 0 + gbif 2; queued, added 2026-12-01	4114150
+437044	Poa pumila	Host	Poaceae	inat 0 + gbif 2; queued, added 2026-12-01	4113102
+538921	Podagrostis trichodes	(Kunth) Sylvester & Soreng	Poaceae	inat 0 + gbif 2; queued, added 2026-12-01	10992483
+380815	Podocarpus affinis	Seem.	Podocarpaceae	inat 0 + gbif 2; queued, added 2026-12-01	5285963
+379556	Podocarpus sylvestris	J.Buchholz	Podocarpaceae	inat 0 + gbif 2; queued, added 2026-12-01	5286057
+161815	Podochilus sciuroides	Rchb.f.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2797801
+3090015	Podolepis canescens	A.Cunn. ex DC.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	3100338
+2539568	Poeppigia procera	(Poepp. ex Spreng.) C.Presl	Fabaceae	inat 0 + gbif 2; queued, added 2026-12-01	5938932
+285682	Polianthes graminifolia	Rose	Asparagaceae	inat 0 + gbif 2; queued, added 2026-12-01	-
+3109442	Polychrysum tadshikorum	(Kudr.) Kovalevsk.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	3103520
+2409054	Polycnemum arvense	L.	Amaranthaceae	inat 0 + gbif 2; queued, added 2026-12-01	3083603
+283965	Polygonatum macranthum	(Maxim.) Koidz.	Asparagaceae	inat 0 + gbif 2; queued, added 2026-12-01	2770173
+2574627	Polygonum bellardii	All.	Polygonaceae	inat 0 + gbif 2; queued, added 2026-12-01	5334430
+2574642	Polygonum boreale	(Lange) Small	Polygonaceae	inat 0 + gbif 2; queued, added 2026-12-01	5334328
+162642	Polysphaeria parvifolia	Hiern	Rubiaceae	inat 0 + gbif 2; queued, added 2026-12-01	2901905
+162797	Polystachya fallax	Kraenzl.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2792188
+162905	Polystachya maculata	P.J.Cribb	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2792123
+162939	Polystachya mystacioides	De Wild.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2792318
+162951	Polystachya odorata	Lindl.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2792062
+162981	Polystachya poikilantha	Kraenzl.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2792403
+3151657	Polystichum × pseudobraunii	Fraser-Jenk.	Polypodiaceae	inat 0 + gbif 2; queued, added 2026-12-01	7833933
+3150982	Polystichum chilense	Diels	Polypodiaceae	inat 0 + gbif 2; queued, added 2026-12-01	7319174
+3151275	Polystichum kruckebergii	W.H.Wagner	Polypodiaceae	inat 0 + gbif 2; queued, added 2026-12-01	2651097
+3151350	Polystichum nepalense	(Spreng.) C.Chr.	Polypodiaceae	inat 0 + gbif 2; queued, added 2026-12-01	4045689
+3150680	Polystichum stimulans	(Kunze ex Mett.) Bedd.	Polypodiaceae	inat 0 + gbif 2; queued, added 2026-12-01	8115238
+3150698	Polystichum tetragonum	Fée	Polypodiaceae	inat 0 + gbif 2; queued, added 2026-12-01	4043983
+163132	Pomatocalpa bicolor	(Lindl.) J.J.Sm.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2785367
+3307598	Populus × kornicensis	Böcker & Koltzenburg ex Korbik & Kosiński	Salicaceae	inat 0 + gbif 2; queued, added 2026-12-01	-
+163479	Porroglossum olivaceum	H.R.Sweet	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2836237
+2402983	Portenschlagiella ramosissima	(Port.) Tutin	Apiaceae	inat 0 + gbif 2; queued, added 2026-12-01	-
+2574266	Portulaca biloba	Urb.	Portulacaceae	inat 0 + gbif 2; queued, added 2026-12-01	3084716
+2573939	Portulaca kuriensis	M.G.Gilbert	Portulacaceae	inat 0 + gbif 2; queued, added 2026-12-01	4023017
+2953697	Potentilla biflora	D.F.K.Schltdl.	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	5368999
+2953807	Potentilla brevifolia	Nutt.	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	5369378
+2954285	Potentilla conferta	Bunge	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	5365415
+2954341	Potentilla crassinervia	Viv.	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	5366809
+2954378	Potentilla curviseta	Hook.f.	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	5368484
+2955205	Potentilla griffithii	Hook.f.	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	5368232
+2955215	Potentilla grisea	Juz.	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	5366917
+2955255	Potentilla haynaldiana	Janka	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	5366959
+2956434	Potentilla ornithopoda	Tausch	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	5366556
+2956486	Potentilla pamiroalaica	Juz.	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	5367841
+2956689	Potentilla pimpinelloides	L.	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	5366730
+3246177	Potentilla rydbergii	(Elmer) Mosyakin & Shiyan	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	11335787
+2957302	Potentilla saxifraga	Ardoino ex De Not.	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	5368250
+2957413	Potentilla sinonivea	Hultén	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	7272376
+2957478	Potentilla spodiochlora	Soják	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	8132542
+2957812	Potentilla tetrandra	(Bunge) Hook.f.	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	5370142
+2957946	Potentilla townsendii	Rydb.	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	5366087
+2958002	Potentilla tweedyi	(Rydb.) J.T.Howell	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	5369115
+163811	Pothos roxburghii	de Vriese	Araceae	inat 0 + gbif 2; queued, added 2026-12-01	5330363
+2565050	Primula buryana	Balf.f.	Primulaceae	inat 0 + gbif 2; queued, added 2026-12-01	5640472
+2565058	Primula caldaria	W.W.Sm. & Forrest	Primulaceae	inat 0 + gbif 2; queued, added 2026-12-01	5640443
+2564873	Primula egaliksensis	Wormsk.	Primulaceae	inat 0 + gbif 2; queued, added 2026-12-01	8313801
+2564785	Primula eximia	Greene	Primulaceae	inat 0 + gbif 2; queued, added 2026-12-01	5414342
+2564817	Primula fedtschenkoi	Regel	Primulaceae	inat 0 + gbif 2; queued, added 2026-12-01	7474707
+2565467	Primula handeliana	W.W.Sm. & Forrest	Primulaceae	inat 0 + gbif 2; queued, added 2026-12-01	5641806
+2565474	Primula hazarica	Duthie	Primulaceae	inat 0 + gbif 2; queued, added 2026-12-01	5641782
+2565542	Primula hidakana	Miyabe & Kudô	Primulaceae	inat 0 + gbif 2; queued, added 2026-12-01	7290865
+2565602	Primula kialensis	Franch.	Primulaceae	inat 0 + gbif 2; queued, added 2026-12-01	7290746
+2565360	Primula melanantha	(Franch.) C.M.Hu	Primulaceae	inat 0 + gbif 2; queued, added 2026-12-01	8260590
+2565341	Primula muscoides	Hook.f. ex G.Watt	Primulaceae	inat 0 + gbif 2; queued, added 2026-12-01	5641835
+2564085	Primula pseudoelatior	Kusn.	Primulaceae	inat 0 + gbif 2; queued, added 2026-12-01	7933815
+2563617	Primula spathulifolia	Craib	Primulaceae	inat 0 + gbif 2; queued, added 2026-12-01	5641848
+2563664	Primula stenodonta	Balf.f. ex W.W.Sm. & H.R.Fletcher	Primulaceae	inat 0 + gbif 2; queued, added 2026-12-01	8321422
+2608386	Primula subalpina	(Eastw.) A.R.Mast & Reveal	Primulaceae	inat 0 + gbif 2; queued, added 2026-12-01	-
+2563829	Primula szechuanica	Pax	Primulaceae	inat 0 + gbif 2; queued, added 2026-12-01	5641703
+2563805	Primula tanneri	King	Primulaceae	inat 0 + gbif 2; queued, added 2026-12-01	7290851
+2904978	Primulina bogneriana	(B.L.Burtt) Mich.Möller & A.Weber	Gesneriaceae	inat 0 + gbif 2; queued, added 2026-12-01	8312296
+2564300	Protea effusa	E.Mey. ex Meisn.	Proteaceae	inat 0 + gbif 2; queued, added 2026-12-01	5637849
+2959006	Prunus brachypoda	Batalin	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	3022714
+2961212	Prunus petunnikowii	(Litv.) Rehder	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	8486864
+2961351	Prunus pseudoprostrata	(Pojark.) Rech.f.	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	3021728
+2961848	Prunus shikokuensis	(Moriya) H.Kubota	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	3023715
+2962345	Prunus verrucosa	Franch.	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	3022458
+2551946	Przewalskia tangutica	Maxim.	Solanaceae	inat 0 + gbif 2; queued, added 2026-12-01	5580938
+2410848	Psammisia ulbrichiana	Hoerold	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4172013
+3046147	Psephellus bagadensis	(Woronow) Greuter	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	3137970
+3046206	Psephellus czirkejensis	(Husseinov) Greuter	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	3137772
+3046295	Psephellus karabaghensis	Sosn.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	3137885
+3046323	Psephellus marschallianus	(Spreng.) K.Koch	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	3137861
+3046369	Psephellus taochius	Sosn.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	3137857
+3046394	Psephellus woronowii	Sosn.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	3137915
+540071	Pseudaraeococcus parviflorus	(Mart. ex Schult. & Schult.f.) R.A.Pontes & Versieux	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	12179028
+2898954	Pseuderanthemum cinnabarinum	(Wall.) Radlk.	Acanthaceae	inat 0 + gbif 2; queued, added 2026-12-01	7435635
+2413714	Pseudorhipsalis alata	(Sw.) Britton & Rose	Cactaceae	inat 0 + gbif 2; queued, added 2026-12-01	3955872
+438407	Pseudosasa humilis	(Mitford) T.Q.Nguyen	Poaceae	inat 0 + gbif 2; queued, added 2026-12-01	4151004
+167378	Psychotria borjensis	Kunth	Rubiaceae	inat 0 + gbif 2; queued, added 2026-12-01	2921136
+168669	Psychotria lucens	Hiern	Rubiaceae	inat 0 + gbif 2; queued, added 2026-12-01	2923080
+3144021	Pteris berteroana	J.Agardh	Pteridaceae	inat 0 + gbif 2; queued, added 2026-12-01	5613493
+3143951	Pteris opaca	J.Sm. ex Hook.	Pteridaceae	inat 0 + gbif 2; queued, added 2026-12-01	-
+3143969	Pteris pellucida	C.Presl	Pteridaceae	inat 0 + gbif 2; queued, added 2026-12-01	5614306
+2413695	Pterocactus fischeri	Britton & Rose	Cactaceae	inat 0 + gbif 2; queued, added 2026-12-01	3955602
+2411464	Pterocephalus pinardii	Boiss.	Caprifoliaceae	inat 0 + gbif 2; queued, added 2026-12-01	5929602
+170638	Pterostylis revoluta	R.Br.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2847570
+3141832	Ptisana purpurascens	(de Vriese) Murdock	Marattiaceae	inat 0 + gbif 2; queued, added 2026-12-01	3920102
+2405589	Ptychotis saxifraga	(L.) Loret & Barrandon	Apiaceae	inat 0 + gbif 2; queued, added 2026-12-01	7518079
+2412883	Pulmonaria kerneri	Wettst.	Boraginaceae	inat 0 + gbif 2; queued, added 2026-12-01	5660510
+2544392	Pulsatilla × gayeri	Simonk.	Ranunculaceae	inat 0 + gbif 2; queued, added 2026-12-01	3929821
+2544570	Pulsatilla integrifolia	(Miyabe & Tatew.) Tatew. & Ohwi ex Vorosch.	Ranunculaceae	inat 0 + gbif 2; queued, added 2026-12-01	3929362
+2544548	Pulsatilla nipponica	(H.Takeda) Ohwi	Ranunculaceae	inat 0 + gbif 2; queued, added 2026-12-01	3929104
+260024	Puya floccosa	(Linden) É.Morren ex Mez	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2696238
+260046	Puya grafii	Rauh	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2696233
+2997449	Pyrenacantha thomsoniana	(Baill.) Byng & Utteridge	Icacinaceae	inat 0 + gbif 2; queued, added 2026-12-01	7887638
+3102799	Pyrrocoma clementis	Rydb.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	3134387
+3153630	Pyrrosia niphoboloides	(Baker) M.G.Price	Polypodiaceae	inat 0 + gbif 2; queued, added 2026-12-01	8670544
+2962925	Pyrus asiae-mediae	(Popov) Maleev	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	5362597
+2964131	Pyrus regelii	Rehder	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	5362764
+172864	Quercus gemelliflora	Blume	Fagaceae	inat 0 + gbif 2; queued, added 2026-12-01	2878443
+2868747	Rabiea difformis	(L.Bolus) L.Bolus	Aizoaceae	inat 0 + gbif 2; queued, added 2026-12-01	3707811
+260651	Racinaea pendulispica	(Mez) M.A.Spencer & L.B.Sm.	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2695575
+2869154	Raffenaldia platycarpa	(Coss.) Stapf	Brassicaceae	inat 0 + gbif 2; queued, added 2026-12-01	3041121
+176478	Randia nitida	(Kunth) DC.	Rubiaceae	inat 0 + gbif 2; queued, added 2026-12-01	5339388
+2524450	Ranunculus acetosellifolius	Boiss.	Ranunculaceae	inat 0 + gbif 2; queued, added 2026-12-01	3928167
+2524762	Ranunculus bilobus	Bertol.	Ranunculaceae	inat 0 + gbif 2; queued, added 2026-12-01	3923514
+2524701	Ranunculus brotherusii	Freyn	Ranunculaceae	inat 0 + gbif 2; queued, added 2026-12-01	7276935
+2522493	Ranunculus cupreus	Boiss. & Heldr.	Ranunculaceae	inat 0 + gbif 2; queued, added 2026-12-01	3931355
+2523911	Ranunculus graniticola	Melville	Ranunculaceae	inat 0 + gbif 2; queued, added 2026-12-01	3927707
+2524127	Ranunculus hirtellus	Royle	Ranunculaceae	inat 0 + gbif 2; queued, added 2026-12-01	7277557
+2526483	Ranunculus lowii	Stapf	Ranunculaceae	inat 0 + gbif 2; queued, added 2026-12-01	3923580
+2526554	Ranunculus monspeliacus	L.	Ranunculaceae	inat 0 + gbif 2; queued, added 2026-12-01	7276763
+2526187	Ranunculus nivalis	L.	Ranunculaceae	inat 0 + gbif 2; queued, added 2026-12-01	8339890
+2526318	Ranunculus oreophytus	Delile	Ranunculaceae	inat 0 + gbif 2; queued, added 2026-12-01	3930893
+2526307	Ranunculus pachyrrhizus	Hook.f.	Ranunculaceae	inat 0 + gbif 2; queued, added 2026-12-01	3930534
+2525220	Ranunculus thasius	Halácsy	Ranunculaceae	inat 0 + gbif 2; queued, added 2026-12-01	3923011
+2525314	Ranunculus velutinus	Ten.	Ranunculaceae	inat 0 + gbif 2; queued, added 2026-12-01	7979812
+2525328	Ranunculus weberbaueri	(Ulbr.) Lourteig	Ranunculaceae	inat 0 + gbif 2; queued, added 2026-12-01	-
+3088420	Raoulia buchananii	Kirk	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	5402417
+2415934	Rapicactus mandragora	(Frič ex A.Berger) Buxb. & Oehme	Cactaceae	inat 0 + gbif 2; queued, added 2026-12-01	3956350
+2527897	Reaumuria alternifolia	(Labill.) Britten	Tamaricaceae	inat 0 + gbif 2; queued, added 2026-12-01	5535211
+177326	Renanthera isosepala	Holttum	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2786202
+260876	Renealmia breviscapa	(Poepp. & Endl.) Poepp. & Endl.	Zingiberaceae	inat 0 + gbif 2; queued, added 2026-12-01	5302569
+2522954	Rhamnus dolichophylla	Gontsch.	Rhamnaceae	inat 0 + gbif 2; queued, added 2026-12-01	3875545
+2525087	Rhamnus hemsleyana	C.K.Schneid.	Rhamnaceae	inat 0 + gbif 2; queued, added 2026-12-01	7273675
+177696	Rhaphidophora africana	N.E.Br.	Araceae	inat 0 + gbif 2; queued, added 2026-12-01	5329770
+2528001	Rhinanthus pumilus	(Sterneck) Pau	Orobanchaceae	inat 0 + gbif 2; queued, added 2026-12-01	10979285
+178004	Rhinerrhizopsis moorei	(Rchb.f.) Ormerod	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	-
+3089745	Rhodanthe stricta	(Lindl.) Paul G.Wilson	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	3137686
+2416831	Rhodiola atuntsuensis	(Praeger) S.H.Fu	Crassulaceae	inat 0 + gbif 2; queued, added 2026-12-01	4200720
+2416733	Rhodiola dumulosa	(Franch.) S.H.Fu	Crassulaceae	inat 0 + gbif 2; queued, added 2026-12-01	7334408
+2416773	Rhodiola gelida	Schrenk ex Fisch. & C.A.Mey.	Crassulaceae	inat 0 + gbif 2; queued, added 2026-12-01	7636572
+2416138	Rhodiola hobsonii	(Prain ex Raym.-Hamet) S.H.Fu	Crassulaceae	inat 0 + gbif 2; queued, added 2026-12-01	4200305
+2416697	Rhodiola pamiroalaica	Boriss.	Crassulaceae	inat 0 + gbif 2; queued, added 2026-12-01	4199821
+2416713	Rhodiola primuloides	(Franch.) S.H.Fu	Crassulaceae	inat 0 + gbif 2; queued, added 2026-12-01	7334289
+2419589	Rhododendron × diphrocalyx	Balf.f.	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4164865
+2419330	Rhododendron × hemigymnum	(Tagg & Forrest) D.F.Chamb.	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	8047120
+2419449	Rhododendron × inopinum	Balf.f. ex Tagg	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	8411143
+2417993	Rhododendron × liewianum	Argent, A.Lamb & Phillipps	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4171590
+2937094	Rhododendron × ootrichum	(Sleumer) Argent	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	11902508
+2418456	Rhododendron × peregrinum	Tagg	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4168149
+2418364	Rhododendron × planecostatum	Sleumer	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4167872
+2427109	Rhododendron × sinosimulans	D.F.Chamb.	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4164994
+2427333	Rhododendron × xanthanthum	(Tagg & Forrest) D.F.Chamb.	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4173720
+2419119	Rhododendron albertsenianum	Forrest ex Balf.f.	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4936773
+2418820	Rhododendron auritum	Tagg	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4168255
+2418945	Rhododendron boothii	Nutt.	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4168827
+2423407	Rhododendron chunienii	Chun & W.P.Fang	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4166291
+2423385	Rhododendron coelorum	Wernham	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4166011
+2423548	Rhododendron coxianum	Davidian	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4165737
+2419665	Rhododendron decipiens	Lacaita	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4165222
+2419564	Rhododendron dimitrum	Balf.f. & Forrest	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4164872
+2419788	Rhododendron evelyneae	Danet	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4164300
+2419703	Rhododendron flavoviride	J.J.Sm.	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4163903
+2419698	Rhododendron fleuryi	Dop ex A.Chev.	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4163870
+2419376	Rhododendron gaultheriifolium	J.J.Sm.	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4175175
+2419370	Rhododendron glabriflorum	J.J.Sm.	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4175042
+2419411	Rhododendron gongshanense	T.L.Ming	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4174810
+2419338	Rhododendron heatherae	Rushforth	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4174332
+2419491	Rhododendron horlickianum	Davidian	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4173903
+2419550	Rhododendron huidongense	T.L.Ming	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4173845
+2419426	Rhododendron intranervatum	Sleumer	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4173452
+2418256	Rhododendron lambianum	Argent	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4172223
+2417986	Rhododendron levinei	Merr.	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4171636
+2418638	Rhododendron mogeanum	Argent	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4170041
+2418618	Rhododendron monodii	(H.J.Lam) Argent	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4169948
+2418550	Rhododendron muscicola	J.J.Sm.	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4169778
+2418751	Rhododendron nieuwenhuisii	J.J.Sm.	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4169450
+2418753	Rhododendron nigroglandulosum	Nitz.	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4169437
+2418414	Rhododendron pauciflorum	King & Gamble	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4168244
+2418466	Rhododendron petrocharis	Diels	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4168019
+2418367	Rhododendron platyphyllum	Balf.f. & W.W.Sm.	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4167847
+2418385	Rhododendron praeteritum	Hutch.	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	7327977
+2418382	Rhododendron preptum	Balf.f. & Forrest	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4167491
+2418499	Rhododendron pseudociliipes	Cullen	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4167215
+2418535	Rhododendron pulleanum	Koord.	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4167099
+2427191	Rhododendron ramsdenianum	Cowan	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4166851
+2427214	Rhododendron rhodochroum	Sleumer	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4166590
+2427233	Rhododendron rosendahlii	Sleumer	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4166378
+2427238	Rhododendron rubellum	Sleumer	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4166200
+2426993	Rhododendron rushforthii	Argent & D.F.Chamb.	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4165942
+2427022	Rhododendron santapaui	Sastry, S.K.Kataki, Peter Cox, Patricia Cox & P.Hutchison	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4165751
+2426946	Rhododendron sayeri	Sleumer	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4165670
+2427059	Rhododendron setiferum	Balf.f. & Forrest	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4165270
+2427166	Rhododendron solitarium	Sleumer	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4165123
+2903771	Rhododendron sophistarum	Craven	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	8180312
+2427085	Rhododendron syringoideum	Sleumer	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4164248
+2427548	Rhododendron taiwanalpinum	Ohwi	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4164167
+2427482	Rhododendron tintinnabellum	Danet	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4175420
+2427514	Rhododendron trinerve	Franch. ex H.Boissieu	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4175156
+2427520	Rhododendron truncicola	Sleumer	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4175102
+2427510	Rhododendron tuhanense	Argent & T.J.Barkman	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	7360347
+2427643	Rhododendron vanderbiltianum	Merr.	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4174719
+2427673	Rhododendron villosulum	J.J.Sm.	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4174459
+2427688	Rhododendron viscidifolium	Davidian	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4174364
+2427636	Rhododendron womersleyi	Sleumer	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4173777
+2427346	Rhododendron wumingense	W.P.Fang	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4173733
+2421995	Rhodognaphalon stolzii	(Ulbr.) A.Robyns	Malvaceae	inat 0 + gbif 2; queued, added 2026-12-01	4073494
+2428781	Rhodoleia parvipetala	K.Y.Tong	Hamamelidaceae	inat 0 + gbif 2; queued, added 2026-12-01	3702666
+178206	Rhodospatha forgetii	N.E.Br.	Araceae	inat 0 + gbif 2; queued, added 2026-12-01	2871990
+2427844	Rhynchosia pyramidalis	(Lam.) Urb.	Fabaceae	inat 0 + gbif 2; queued, added 2026-12-01	5350702
+261808	Rhynchospora fusca	(L.) W.T.Aiton	Cyperaceae	inat 0 + gbif 2; queued, added 2026-12-01	8388555
+261939	Rhynchospora leae	C.B.Clarke	Cyperaceae	inat 0 + gbif 2; queued, added 2026-12-01	2721275
+178371	Rhynchostele majalis	(Rchb.f.) Soto Arenas & Salazar	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2814177
+2426458	Rhynchotechum parviflorum	Blume	Gesneriaceae	inat 0 + gbif 2; queued, added 2026-12-01	3822321
+2426360	Rhytidophyllum petiolare	DC.	Gesneriaceae	inat 0 + gbif 2; queued, added 2026-12-01	5590605
+2426545	Ribes moupinense	Franch.	Grossulariaceae	inat 0 + gbif 2; queued, added 2026-12-01	7335067
+2426502	Ribes pinetorum	Greene	Grossulariaceae	inat 0 + gbif 2; queued, added 2026-12-01	2986113
+2426676	Ribes sinanense	F.Maek.	Grossulariaceae	inat 0 + gbif 2; queued, added 2026-12-01	8551104
+2417336	Ribes valdivianum	Phil.	Grossulariaceae	inat 0 + gbif 2; queued, added 2026-12-01	4194529
+2417316	Ribes vilmorinii	Jancz.	Grossulariaceae	inat 0 + gbif 2; queued, added 2026-12-01	7334981
+3109355	Richteria leontopodium	C.Winkl.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	5389434
+179088	Ridleyella paniculata	(Ridl.) Schltr.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2816766
+2427310	Rigiolepis moultonii	(Merr.) J.J.Sm.	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4173080
+2427363	Rigiolepis poiana	J.J.Sm.	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4173071
+3237259	Rigiolepis uroglossa	(Sleumer) Argent	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	10820732
+2422660	Rindera graeca	(A.DC.) Boiss. & Heldr.	Boraginaceae	inat 0 + gbif 2; queued, added 2026-12-01	4059814
+2430523	Robinia × holdtii	Beissn.	Fabaceae	inat 0 + gbif 2; queued, added 2026-12-01	5611461
+492861	Robiquetia vietnamensis	(Guillaumin) Kocyan & Schuit.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	9354407
+179272	Rodriguezia obtusifolia	(Lindl.) Rchb.f.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	5313665
+2528601	Roepera aurantiaca	Lindl.	Zygophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	7285856
+526668	Ronnbergia aciculosa	(Mez & Sodiro) Aguirre-Santoro	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	10917832
+526678	Ronnbergia tonduzii	(Mez & Pittier) Aguirre-Santoro	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	11077520
+2970537	Rosa × iwara	Siebold ex Regel	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	3006785
+2971170	Rosa × mariaegraebneriae	Asch. & Graebn.	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	3011469
+2965843	Rosa biebersteiniana	Tratt.	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	3003016
+2967098	Rosa caryophyllacea	Besser	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	3007473
+2968426	Rosa dolichocarpa	Galushko	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	3002609
+2972283	Rosa orientalis	A.Dupont ex Ser.	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	3003962
+2972347	Rosa paniculigera	(Makino ex Koidz.) Momiy.	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	3005026
+2974041	Rosa schrenkiana	Crép.	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	3008726
+2974378	Rosa sikangensis	T.T.Yu & T.C.Ku	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	7939958
+2975033	Rosa terscolensis	Galushko	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	3010586
+262564	Roscoea australis	Cowley	Zingiberaceae	inat 0 + gbif 2; queued, added 2026-12-01	5301350
+262565	Roscoea bhutanica	Ngamr.	Zingiberaceae	inat 0 + gbif 2; queued, added 2026-12-01	5301319
+262620	Roscoea tumjensis	Cowley	Zingiberaceae	inat 0 + gbif 2; queued, added 2026-12-01	5301326
+179895	Rossioglossum splendens	(Rchb.f.) Garay & G.C.Kenn.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2812304
+2982975	Rubus lasiostylus	Focke	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	2990258
+2983349	Rubus lowii	Stapf	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	2988837
+2985787	Rubus polyodontus	Hand.-Mazz.	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	2996668
+2987735	Rubus scissus	W.C.R.Watson	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	2991652
+2904274	Rubus sulcatus	Vest	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	7565460
+548951	Ruehssia cundurango	(Triana) Liede & H.A.Keller	Apocynaceae	inat 0 + gbif 2; queued, added 2026-12-01	11185074
+548956	Ruehssia ecuadorensis	(Morillo & Spellman) Liede & H.A.Keller	Apocynaceae	inat 0 + gbif 2; queued, added 2026-12-01	11193605
+2421507	Ruellia hirsutoglandulosa	(Oerst.) Hemsl.	Acanthaceae	inat 0 + gbif 2; queued, added 2026-12-01	7533543
+2425997	Rufodorsia minor	Wiehler	Gesneriaceae	inat 0 + gbif 2; queued, added 2026-12-01	3820028
+2424396	Rumex woodii	N.E.Br.	Polygonaceae	inat 0 + gbif 2; queued, added 2026-12-01	4034656
+2423173	Ruschia laxipetala	L.Bolus	Aizoaceae	inat 0 + gbif 2; queued, added 2026-12-01	5554150
+2423126	Ruschia muricata	L.Bolus	Aizoaceae	inat 0 + gbif 2; queued, added 2026-12-01	5554003
+2423230	Ruschia strubeniae	(L.Bolus) Schwantes	Aizoaceae	inat 0 + gbif 2; queued, added 2026-12-01	7803316
+3295206	Rutheopsis tortuosa	(Webb & Berthel.) Frank., Reyes-Bet., Reduron & Spalik	Apiaceae	inat 0 + gbif 2; queued, added 2026-12-01	11899865
+181165	Sabicea gabonica	(Hiern) Hepper	Rubiaceae	inat 0 + gbif 2; queued, added 2026-12-01	2900210
+2998527	Sabulina rosei	(Maguire & Barneby) Dillenb. & Kadereit	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	7450431
+181696	Sacosperma paniculatum	(Benth.) G.Taylor	Rubiaceae	inat 0 + gbif 2; queued, added 2026-12-01	2900412
+2600184	Sageretia filiformis	(Roth) G.Don	Rhamnaceae	inat 0 + gbif 2; queued, added 2026-12-01	3876704
+2917998	Salix × doniana	Sm.	Salicaceae	inat 0 + gbif 2; queued, added 2026-12-01	5583161
+2918276	Salix × hexandra	Ehrh.	Salicaceae	inat 0 + gbif 2; queued, added 2026-12-01	5582592
+2918206	Salix × lambertiana	Sm.	Salicaceae	inat 0 + gbif 2; queued, added 2026-12-01	5583177
+2920035	Salix × onusta	Besser	Salicaceae	inat 0 + gbif 2; queued, added 2026-12-01	5581811
+2920034	Salix × onychiophylla	Andersson	Salicaceae	inat 0 + gbif 2; queued, added 2026-12-01	8226419
+2920516	Salix × pseudoglauca	Andersson	Salicaceae	inat 0 + gbif 2; queued, added 2026-12-01	8682127
+2919193	Salix calyculata	Hook.f. ex Andersson	Salicaceae	inat 0 + gbif 2; queued, added 2026-12-01	7627325
+2919162	Salix cardiophylla	Trautv. & C.A.Mey.	Salicaceae	inat 0 + gbif 2; queued, added 2026-12-01	-
+2919002	Salix chlorolepis	Fernald	Salicaceae	inat 0 + gbif 2; queued, added 2026-12-01	5372983
+2917997	Salix disperma	Roxb. ex D.Don	Salicaceae	inat 0 + gbif 2; queued, added 2026-12-01	5583396
+2918148	Salix kazbekensis	A.K.Skvortsov	Salicaceae	inat 0 + gbif 2; queued, added 2026-12-01	5583635
+2921383	Salix monticola	Bebb	Salicaceae	inat 0 + gbif 2; queued, added 2026-12-01	5372897
+2919879	Salix myrtillifolia	Andersson	Salicaceae	inat 0 + gbif 2; queued, added 2026-12-01	5372504
+2920599	Salix rectijulis	Ledeb. ex Trautv.	Salicaceae	inat 0 + gbif 2; queued, added 2026-12-01	5583700
+2920138	Salix rhamnifolia	Pall.	Salicaceae	inat 0 + gbif 2; queued, added 2026-12-01	7266711
+2920131	Salix saposhnikovii	A.K.Skvortsov	Salicaceae	inat 0 + gbif 2; queued, added 2026-12-01	5582507
+2596167	Salvertia convallariodora	A.St.-Hil.	Vochysiaceae	inat 0 + gbif 2; queued, added 2026-12-01	4936059
+182039	Salvia atropatana	Bunge	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	3884587
+182339	Salvia chionantha	Boiss.	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	3881601
+182351	Salvia chrysophylla	Stapf	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	3881466
+182851	Salvia hydrangea	DC. ex Benth.	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	3899887
+183117	Salvia macrosiphon	Boiss.	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	3896900
+183274	Salvia napifolia	Jacq.	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	8123758
+183657	Salvia quezelii	Hedge & Afzal-Rafii	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	3890098
+183674	Salvia recognita	Fisch. & C.A.Mey.	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	3889886
+183693	Salvia reuteriana	Boiss.	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	3889612
+183717	Salvia roborowskii	Maxim.	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	3889312
+183920	Salvia staminea	Montbret & Aucher ex Benth.	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	7770962
+183942	Salvia subpalmatinervis	E.Peter	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	3886522
+184022	Salvia tingitana	Etl.	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	3885603
+2605420	Sambucus tigranii	Troitsky	Viburnaceae	inat 0 + gbif 2; queued, added 2026-12-01	3856315
+2599139	Samolus spathulatus	(Cav.) Duby	Primulaceae	inat 0 + gbif 2; queued, added 2026-12-01	4005704
+2990707	Sanguisorba albiflora	(Makino) Makino	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	3029391
+2990766	Sanguisorba diandra	(Hook.f.) Nordborg	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	8194896
+2990775	Sanguisorba filiformis	(Hook.f.) Hand.-Mazz.	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	-
+2484965	Saponaria bodeana	Boiss.	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	3812800
+2484876	Saponaria glutinosa	M.Bieb.	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	3812573
+3240644	Saracha ferruginea	(Sodiro & Damm.) ined.	Solanaceae	inat 0 + gbif 2; queued, added 2026-12-01	-
+3094006	Sarcanthemum coronopus	Cass.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	4252339
+185188	Sarcoglottis grandiflora	(Hook.) Klotzsch	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2797198
+2582903	Sarracenia × courtii	G.F.Wilson	Sarraceniaceae	inat 0 + gbif 2; queued, added 2026-12-01	10775219
+440726	Sasa senanensis	(Franch. & Sav.) Rehder	Poaceae	inat 0 + gbif 2; queued, added 2026-12-01	4129057
+3044981	Saussurea bracteata	Decne.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	5404605
+3045032	Saussurea columnaris	Hand.-Mazz.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	5404213
+3045164	Saussurea grosseserrata	Franch.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	5404592
+3045244	Saussurea katochaete	Maxim.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	5404495
+3045253	Saussurea kurilensis	Tatew.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	5404240
+3045381	Saussurea nishiokae	Kitam.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	5404395
+3045400	Saussurea odontolepis	(Herder) Sch.Bip. ex Maxim.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	5404285
+3045417	Saussurea pachyneura	Franch.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	5404115
+3045455	Saussurea polycolea	Hand.-Mazz.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	5404426
+3045495	Saussurea salicifolia	(L.) DC.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	5404376
+3045617	Saussurea salsa	(Pall.) Spreng.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	5404709
+3045653	Saussurea simpsoniana	(Fielding & Gardner) Lipsch.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	5404430
+3045680	Saussurea spatulifolia	Franch.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	5703859
+3044457	Saussurea velutina	W.W.Sm.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	5404658
+3044473	Saussurea wettsteiniana	Hand.-Mazz.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	5404199
+2583907	Saxifraga × bertolonii	Sünd.	Saxifragaceae	inat 0 + gbif 2; queued, added 2026-12-01	3752969
+3237529	Saxifraga × schachtii	Kummert	Saxifragaceae	inat 0 + gbif 2; queued, added 2026-12-01	10835109
+2584734	Saxifraga × tukuchensis	Bürgel	Saxifragaceae	inat 0 + gbif 2; queued, added 2026-12-01	3754550
+2583853	Saxifraga × zimmeteri	A.Kern.	Saxifragaceae	inat 0 + gbif 2; queued, added 2026-12-01	3753458
+2583972	Saxifraga aristulata	Hook.f. & Thomson	Saxifragaceae	inat 0 + gbif 2; queued, added 2026-12-01	7339350
+2584828	Saxifraga cardiophylla	Franch.	Saxifragaceae	inat 0 + gbif 2; queued, added 2026-12-01	3755041
+2585091	Saxifraga carpatica	Sternb.	Saxifragaceae	inat 0 + gbif 2; queued, added 2026-12-01	3754890
+2585068	Saxifraga cherlerioides	D.Don	Saxifragaceae	inat 0 + gbif 2; queued, added 2026-12-01	6447223
+2585291	Saxifraga chionophila	Franch.	Saxifragaceae	inat 0 + gbif 2; queued, added 2026-12-01	3754241
+2585295	Saxifraga chrysantha	A.Gray	Saxifragaceae	inat 0 + gbif 2; queued, added 2026-12-01	3032788
+2584153	Saxifraga dinnikii	Schmalh. ex Akinf.	Saxifragaceae	inat 0 + gbif 2; queued, added 2026-12-01	3752463
+2584199	Saxifraga doyalana	Harry Sm.	Saxifragaceae	inat 0 + gbif 2; queued, added 2026-12-01	7490485
+2583691	Saxifraga florulenta	Moretti	Saxifragaceae	inat 0 + gbif 2; queued, added 2026-12-01	3754238
+2583966	Saxifraga hookeri	Engl. & Irmsch.	Saxifragaceae	inat 0 + gbif 2; queued, added 2026-12-01	7339648
+2584048	Saxifraga hypostoma	Harry Sm.	Saxifragaceae	inat 0 + gbif 2; queued, added 2026-12-01	8159356
+2583334	Saxifraga likiangensis	Franch.	Saxifragaceae	inat 0 + gbif 2; queued, added 2026-12-01	3753861
+2583228	Saxifraga llonakhensis	W.W.Sm.	Saxifragaceae	inat 0 + gbif 2; queued, added 2026-12-01	3753729
+2582999	Saxifraga nathorstii	(Dusén) Hayek	Saxifragaceae	inat 0 + gbif 2; queued, added 2026-12-01	3032832
+2583137	Saxifraga nevadensis	Boiss.	Saxifragaceae	inat 0 + gbif 2; queued, added 2026-12-01	3754654
+2583260	Saxifraga ovczinnikovii	Kamelin	Saxifragaceae	inat 0 + gbif 2; queued, added 2026-12-01	3753792
+2583043	Saxifraga paradoxa	Sternb.	Saxifragaceae	inat 0 + gbif 2; queued, added 2026-12-01	3753560
+2585310	Saxifraga portosanctana	Boiss.	Saxifragaceae	inat 0 + gbif 2; queued, added 2026-12-01	3752577
+2585210	Saxifraga ramsarica	Jamzad	Saxifragaceae	inat 0 + gbif 2; queued, added 2026-12-01	3754710
+2584921	Saxifraga sediformis	Engl. & Irmsch.	Saxifragaceae	inat 0 + gbif 2; queued, added 2026-12-01	3753461
+2584768	Saxifraga taygetea	Boiss. & Heldr.	Saxifragaceae	inat 0 + gbif 2; queued, added 2026-12-01	7339576
+2584654	Saxifraga tricrenata	Pau & Font Quer	Saxifragaceae	inat 0 + gbif 2; queued, added 2026-12-01	3754813
+2594274	Scabiosa turolensis	Pau	Caprifoliaceae	inat 0 + gbif 2; queued, added 2026-12-01	8061410
+186710	Scaphyglottis behrii	(Rchb.f.) Benth. & Hook.f. ex Hemsl.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2847177
+186724	Scaphyglottis chocoana	I.Bock	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2847104
+186764	Scaphyglottis livida	(Lindl.) Schltr.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2847139
+186773	Scaphyglottis micrantha	(Lindl.) Ames & Correll	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2847197
+3246610	Scapisenecio albogilvus	(I.Thomps.) Schmidt-Leb.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	11164181
+2594563	Schima sericans	(Hand.-Mazz.) T.L.Ming	Theaceae	inat 0 + gbif 2; queued, added 2026-12-01	7313981
+381291	Schisandra glaucescens	Diels	Schisandraceae	inat 0 + gbif 2; queued, added 2026-12-01	3745254
+2998316	Schlumbergera lutea	Calvente & Zappi	Cactaceae	inat 0 + gbif 2; queued, added 2026-12-01	8645040
+188271	Schoenorchis micrantha	Reinw. ex Blume	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2791412
+263444	Schoenus nitens	(R.Br.) Roem. & Schult.	Cyperaceae	inat 0 + gbif 2; queued, added 2026-12-01	2709886
+188461	Schumanniophyton magnificum	(K.Schum.) Harms	Rubiaceae	inat 0 + gbif 2; queued, added 2026-12-01	2899643
+2585475	Schweinfurthia spinosa	A.G.Mill., M.Short & D.A.Sutton	Plantaginaceae	inat 0 + gbif 2; queued, added 2026-12-01	8271972
+188530	Scindapsus cuscuaria	(Aubl.) C.Presl	Araceae	inat 0 + gbif 2; queued, added 2026-12-01	2873721
+188626	Sciodaphyllum heterotrichum	Seem.	Araliaceae	inat 0 + gbif 2; queued, added 2026-12-01	3038061
+441710	Scolochloa festucacea	(Willd.) Link	Poaceae	inat 0 + gbif 2; queued, added 2026-12-01	5289769
+2579674	Scopolia japonica	Maxim.	Solanaceae	inat 0 + gbif 2; queued, added 2026-12-01	7299219
+3072152	Scorzonera aristata	Ramond ex DC.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	3111067
+3074919	Scorzoneroides pyrenaica	(Gouan) Holub	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	3133504
+2585981	Scrophularia aestivalis	Griseb.	Scrophulariaceae	inat 0 + gbif 2; queued, added 2026-12-01	3739195
+2586356	Scrophularia heterophylla	Willd.	Scrophulariaceae	inat 0 + gbif 2; queued, added 2026-12-01	7332887
+2586391	Scrophularia incisa	Weinm.	Scrophulariaceae	inat 0 + gbif 2; queued, added 2026-12-01	8326242
+2587431	Scrophularia neesii	Wirtg.	Scrophulariaceae	inat 0 + gbif 2; queued, added 2026-12-01	3736754
+3001125	Scrophularia variegata	M.Bieb.	Scrophulariaceae	inat 0 + gbif 2; queued, added 2026-12-01	7892201
+3016205	Scrophularia wattii	(Hook.f.) P.Li	Scrophulariaceae	inat 0 + gbif 2; queued, added 2026-12-01	9700264
+189042	Scutellaria cypria	Rech.f.	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	7308872
+189195	Scutellaria hypericifolia	H.Lév.	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	7308729
+189426	Scutellaria oblonga	Benth.	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	5608772
+189675	Scutellaria salviifolia	Benth.	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	8199730
+189678	Scutellaria sapphirina	(Barneby) Olmstead	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	5341343
+2598702	Scyphanthus elegans	D.Don	Loasaceae	inat 0 + gbif 2; queued, added 2026-12-01	4021648
+2590425	Sebaea repens	Schinz	Gentianaceae	inat 0 + gbif 2; queued, added 2026-12-01	3839064
+3138496	Selaginella breynioides	Baker	Selaginellaceae	inat 0 + gbif 2; queued, added 2026-12-01	8306776
+3139119	Selaginella speciosa	A.Braun	Selaginellaceae	inat 0 + gbif 2; queued, added 2026-12-01	8299968
+3139072	Selaginella victoriae	W.Bull	Selaginellaceae	inat 0 + gbif 2; queued, added 2026-12-01	8292084
+3218135	Selliguea lehmannii	(Mett.) Christenh.	Polypodiaceae	inat 0 + gbif 2; queued, added 2026-12-01	9684606
+3153546	Selliguea stenophylla	(Blume) Parris	Polypodiaceae	inat 0 + gbif 2; queued, added 2026-12-01	4024338
+2998578	Semenovia malcolmii	(Hemsl. & H.Pearson) Pimenov	Apiaceae	inat 0 + gbif 2; queued, added 2026-12-01	7811965
+2489467	Sempervivum × fimbriatum	Schnittsp. & C.B.Lehm.	Crassulaceae	inat 0 + gbif 2; queued, added 2026-12-01	8037649
+2489986	Sempervivum × rupicola	A.Kern.	Crassulaceae	inat 0 + gbif 2; queued, added 2026-12-01	4198769
+2483093	Sempervivum charadzeae	Gurgen.	Crassulaceae	inat 0 + gbif 2; queued, added 2026-12-01	4201085
+2489458	Sempervivum dzhavachischvilii	Gurgen.	Crassulaceae	inat 0 + gbif 2; queued, added 2026-12-01	4200694
+3082250	Senecio boiteaui	Humbert	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	4241229
+3081236	Senecio hypochoerideus	DC.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	3107100
+3082628	Senecio provincialis	Druce	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	3107166
+3082289	Senecio vulneraria	DC.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	3113906
+3154708	Serpocaulon attenuatum	(Humb. & Bonpl. ex Willd.) A.R.Sm.	Polypodiaceae	inat 0 + gbif 2; queued, added 2026-12-01	4024099
+3154714	Serpocaulon dasypleuron	(Kunze) A.R.Sm.	Polypodiaceae	inat 0 + gbif 2; queued, added 2026-12-01	4024052
+3154731	Serpocaulon maritimum	(Hieron.) A.R.Sm.	Polypodiaceae	inat 0 + gbif 2; queued, added 2026-12-01	4023916
+2600081	Sesamoides interrupta	(Boreau) G.López	Resedaceae	inat 0 + gbif 2; queued, added 2026-12-01	7275917
+2479596	Seseli leucospermum	Waldst. & Kit.	Apiaceae	inat 0 + gbif 2; queued, added 2026-12-01	3630648
+442057	Sesleria juncifolia	Suffren	Poaceae	inat 0 + gbif 2; queued, added 2026-12-01	4119220
+442151	Sesleriella sphaerocephala	(Ard.) Deyl	Poaceae	inat 0 + gbif 2; queued, added 2026-12-01	4118642
+2489726	Seyrigia multiflora	Keraudren	Cucurbitaceae	inat 0 + gbif 2; queued, added 2026-12-01	5536780
+190951	Sherbournia curvipes	(Wernham) N.Hallé	Rubiaceae	inat 0 + gbif 2; queued, added 2026-12-01	2909215
+3003270	Shivparvatia glanduligera	(Edgew.) Pusalkar & D.K.Singh	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	9782921
+2991180	Sibbaldianthe adpressa	(Bunge) Juz.	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	3025017
+3100960	Sideranthus spinulosus	(Pursh) Sweet	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	-
+191520	Sideritis nutans	Svent.	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	3889652
+2485637	Silene andicola	Gillies ex Hook. & Arn.	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	5585625
+2485681	Silene apetala	Willd.	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	6363958
+2485881	Silene auriculata	Sm.	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	5585329
+2485779	Silene baschkirorum	Janisch.	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	5585228
+2485481	Silene campanula	Pers.	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	7833459
+2485399	Silene caramanica	Boiss. & Heldr.	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	7267146
+2485552	Silene commelinifolia	Boiss.	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	7267021
+2488305	Silene fabarioides	Hausskn.	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	5588163
+2488031	Silene goulimyi	Turrill	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	5587597
+2488041	Silene gracilicaulis	C.L.Tang	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	7268049
+2488039	Silene gracillima	Rohrb.	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	5587563
+2487962	Silene haussknechtii	Heldr. ex Hausskn.	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	7624503
+2488848	Silene macrosolen	Steud. ex A.Rich.	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	5586478
+2488513	Silene melzheimeri	Greuter	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	5586310
+2488521	Silene meyeri	Fenzl ex Boiss. & Buhse	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	7267602
+2488508	Silene moorcroftiana	Benth.	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	7607212
+2488461	Silene morrisonmontana	(Hayata) Ohwi & H.Ohashi	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	7267540
+2488469	Silene nepalensis	Majumdar	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	7267511
+2488645	Silene nocteolens	Webb & Berthel.	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	5585819
+2488579	Silene olympica	Boiss.	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	7497496
+2488566	Silene orphanidis	Boiss.	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	5585543
+2488619	Silene palaestina	Boiss.	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	5585486
+2487287	Silene radicosa	Boiss. & Heldr.	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	7267117
+2487283	Silene reichenbachii	Vis.	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	5584633
+2486942	Silene schwarzenbergeri	Halácsy	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	5584203
+2487119	Silene sorensenis	(B.Boivin) Bocquet	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	5384790
+2487069	Silene spergulifolia	(Willd.) M.Bieb.	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	8213329
+2487494	Silene wolgensis	(Hornem.) Otth	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	8111132
+461885	Siliquamomum oreodoxa	N.S.Lý & Škorničk.	Zingiberaceae	inat 0 + gbif 2; queued, added 2026-12-01	6313970
+2473809	Sinolimprichtia alpina	H.Wolff	Apiaceae	inat 0 + gbif 2; queued, added 2026-12-01	6027316
+265944	Siphonochilus brachystemon	(K.Schum.) B.L.Burtt	Zingiberaceae	inat 0 + gbif 2; queued, added 2026-12-01	2757701
+2473837	Sison segetum	L.	Apiaceae	inat 0 + gbif 2; queued, added 2026-12-01	3634745
+2476247	Sisymbrium chrysanthum	Jord.	Brassicaceae	inat 0 + gbif 2; queued, added 2026-12-01	3046929
+325182	Sisyrinchium sarmentosum	Suksd. ex Greene	Iridaceae	inat 0 + gbif 2; queued, added 2026-12-01	5296444
+324097	Sisyrinchium tinctorium	Kunth	Iridaceae	inat 0 + gbif 2; queued, added 2026-12-01	5296234
+2600223	Skimmia arborescens	T.Anderson ex Gamble	Rutaceae	inat 0 + gbif 2; queued, added 2026-12-01	7269619
+288572	Smilax biflora	Siebold ex Miq.	Smilacaceae	inat 0 + gbif 2; queued, added 2026-12-01	5295246
+289301	Smilax menispermoidea	A.DC.	Smilacaceae	inat 0 + gbif 2; queued, added 2026-12-01	5295209
+2588700	Smithiantha zebrina	(Paxton) Kuntze	Gesneriaceae	inat 0 + gbif 2; queued, added 2026-12-01	6365753
+192685	Sobralia lowii	Rolfe	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2797410
+3031653	Solanum cheesmaniae	(L.Riley) Fosberg	Solanaceae	inat 0 + gbif 2; queued, added 2026-12-01	2929989
+3031880	Solanum fraxinifolium	Dunal	Solanaceae	inat 0 + gbif 2; queued, added 2026-12-01	2932789
+3032156	Solanum macrotonum	Bitter	Solanaceae	inat 0 + gbif 2; queued, added 2026-12-01	2932050
+3032332	Solanum palustre	Poepp. ex Schltdl.	Solanaceae	inat 0 + gbif 2; queued, added 2026-12-01	7727315
+3032535	Solanum saponaceum	Dunal	Solanaceae	inat 0 + gbif 2; queued, added 2026-12-01	2929813
+3101588	Solidago minutissima	(Makino) Kitam.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	5389066
+3101871	Solidago racemosa	Greene	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	6065148
+3101772	Solidago roanensis	Porter	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	5389003
+2475317	Solms-laubachia linearifolia	(W.W.Sm.) O.E.Schulz	Brassicaceae	inat 0 + gbif 2; queued, added 2026-12-01	3044516
+2475313	Solms-laubachia pulcherrima	Muschl.	Brassicaceae	inat 0 + gbif 2; queued, added 2026-12-01	7911002
+3062473	Sonchus arboreus	(Brouss.) DC.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	3105825
+3062536	Sonchus capillaris	Svent.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	3105821
+3062559	Sonchus fauces-orci	Knoche	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	3105696
+3308756	Sophora conollyi	(Bunge ex Boiss.) M.Liao & Bo Xu bis	Fabaceae	inat 0 + gbif 2; queued, added 2026-12-01	-
+2597224	Sophora jaubertii	Spach	Fabaceae	inat 0 + gbif 2; queued, added 2026-12-01	2959030
+2597267	Sophora stenophylla	A.Gray	Fabaceae	inat 0 + gbif 2; queued, added 2026-12-01	2959026
+2991405	Sorbus amoena	McAll.	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	10238753
+2991420	Sorbus arachnoidea	Koehne	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	3012996
+2991966	Sorbus helenae	Koehne	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	3013239
+2992045	Sorbus khumbuensis	McAll.	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	10260879
+2992143	Sorbus muliensis	McAll.	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	9989799
+2992179	Sorbus ovalis	McAll.	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	9887056
+2602900	Sorocea sprucei	(Baill.) J.F.Macbr.	Moraceae	inat 0 + gbif 2; queued, added 2026-12-01	7262364
+3058223	Soroseris hookeriana	Stebbins	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	3137744
+3058224	Soroseris pumila	Stebbins	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	3137745
+3058228	Soroseris umbrella	(Franch.) Stebbins	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	3112206
+193175	Spathiphyllum humboldtii	Schott	Araceae	inat 0 + gbif 2; queued, added 2026-12-01	2869671
+266264	Specklinia campylotyle	(P.Ortiz) Pridgeon & M.W.Chase	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2790638
+2482093	Spergularia rupicola	Lebel	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	3811738
+3159435	Sphaeropteris australis	(C.Presl) R.M.Tryon	Cyatheaceae	inat 0 + gbif 2; queued, added 2026-12-01	-
+3158710	Sphaeropteris brunei	(Christ) R.M.Tryon	Cyatheaceae	inat 0 + gbif 2; queued, added 2026-12-01	5529799
+3158885	Sphaeropteris crinita	(Hook.) R.M.Tryon	Cyatheaceae	inat 0 + gbif 2; queued, added 2026-12-01	-
+3054100	Spiracantha cornifolia	Kunth	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	3088979
+2993546	Spiraea × pikoviensis	Besser	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	3027046
+2992787	Spiraea calcicola	W.W.Sm.	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	3027331
+2993150	Spiraea hirsuta	(Hemsl.) C.K.Schneid.	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	3027175
+2993863	Spiraea velutina	Franch.	Rosaceae	inat 0 + gbif 2; queued, added 2026-12-01	3026500
+2473550	Spuriopimpinella calycina	(Maxim.) Kitag.	Apiaceae	inat 0 + gbif 2; queued, added 2026-12-01	3637706
+195504	Stachys pumila	Banks & Sol.	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	8407212
+3004838	Stachyurus yunnanensis	Franch.	Stachyuraceae	inat 0 + gbif 2; queued, added 2026-12-01	3701731
+266751	Stanfieldiella imperforata	(C.B.Clarke) Brenan	Commelinaceae	inat 0 + gbif 2; queued, added 2026-12-01	2764508
+196129	Stanhopea madouxiana	Cogn.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2801508
+517504	Stauntonia brachyandra	(H.N.Qin) Christenh.	Lardizabalaceae	inat 0 + gbif 2; queued, added 2026-12-01	8266722
+196535	Stelis grandiflora	Lindl.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	5309191
+196549	Stelis herzogii	Schltr.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	5309184
+196564	Stelis hymenantha	Schltr.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	5309571
+266944	Stelis imraei	(Lindl.) Pridgeon & M.W.Chase	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	5309493
+196681	Stelis neglecta	I.Bock & Speckm.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	5309348
+267009	Stelis patinaria	Luer & Hirtz	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	5309333
+2481888	Stellaria crassifolia	Ehrh.	Caryophyllaceae	inat 0 + gbif 2; queued, added 2026-12-01	5384660
+308851	Stemona sessilifolia	(Miq.) Miq.	Stemonaceae	inat 0 + gbif 2; queued, added 2026-12-01	2863347
+288064	Stenanthium leimanthoides	(A.Gray) Zomlefer & Judd	Melanthiaceae	inat 0 + gbif 2; queued, added 2026-12-01	2741738
+197513	Stenospermation andreanum	Engl.	Araceae	inat 0 + gbif 2; queued, added 2026-12-01	2870193
+197545	Stenospermation robustum	Engl.	Araceae	inat 0 + gbif 2; queued, added 2026-12-01	2870159
+288107	Sternbergia schubertii	Schenk	Amaryllidaceae	inat 0 + gbif 2; queued, added 2026-12-01	5326814
+444750	Stipa badachschanica	Roshev.	Poaceae	inat 0 + gbif 2; queued, added 2026-12-01	4144509
+445077	Stipa glareosa	P.A.Smirn.	Poaceae	inat 0 + gbif 2; queued, added 2026-12-01	2704478
+445223	Stipa kirghisorum	P.A.Smirn.	Poaceae	inat 0 + gbif 2; queued, added 2026-12-01	4138870
+3046426	Stizolophus balsamita	(Lam.) K.Koch	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	8703870
+2477250	Stomatium fulleri	L.Bolus	Aizoaceae	inat 0 + gbif 2; queued, added 2026-12-01	3706064
+2477296	Stomatium mustelinum	(Salm-Dyck) Schwantes	Aizoaceae	inat 0 + gbif 2; queued, added 2026-12-01	7551293
+2477274	Stomatium suaveolens	Schwantes	Aizoaceae	inat 0 + gbif 2; queued, added 2026-12-01	3705827
+2915116	Streptocarpus afroviola	Christenh.	Gesneriaceae	inat 0 + gbif 2; queued, added 2026-12-01	10794269
+2588051	Streptocarpus andohahelensis	Humbert	Gesneriaceae	inat 0 + gbif 2; queued, added 2026-12-01	5591534
+2588038	Streptocarpus brachynema	Hilliard & B.L.Burtt	Gesneriaceae	inat 0 + gbif 2; queued, added 2026-12-01	5591451
+2588077	Streptocarpus caeruleus	Hilliard & B.L.Burtt	Gesneriaceae	inat 0 + gbif 2; queued, added 2026-12-01	6365623
+2588080	Streptocarpus candidus	Hilliard	Gesneriaceae	inat 0 + gbif 2; queued, added 2026-12-01	5591394
+2588086	Streptocarpus compressus	B.L.Burtt	Gesneriaceae	inat 0 + gbif 2; queued, added 2026-12-01	5591366
+2588066	Streptocarpus cooksonii	B.L.Burtt	Gesneriaceae	inat 0 + gbif 2; queued, added 2026-12-01	5591352
+2588639	Streptocarpus kungwensis	Hilliard & B.L.Burtt	Gesneriaceae	inat 0 + gbif 2; queued, added 2026-12-01	5590971
+3238992	Streptocarpus lilliputana	Bellstedt & T.J.Edwards	Gesneriaceae	inat 0 + gbif 2; queued, added 2026-12-01	5590914
+2915026	Streptocarpus madagascaricus	(C.B.Clarke) Christenh.	Gesneriaceae	inat 0 + gbif 2; queued, added 2026-12-01	10839256
+2588793	Streptocarpus makabengensis	Hilliard	Gesneriaceae	inat 0 + gbif 2; queued, added 2026-12-01	5590871
+2588806	Streptocarpus papangae	Humbert	Gesneriaceae	inat 0 + gbif 2; queued, added 2026-12-01	5590685
+2588773	Streptocarpus rimicola	Story	Gesneriaceae	inat 0 + gbif 2; queued, added 2026-12-01	5590488
+2588733	Streptocarpus saundersii	Hook.	Gesneriaceae	inat 0 + gbif 2; queued, added 2026-12-01	5590451
+2588713	Streptocarpus suffruticosus	Humbert	Gesneriaceae	inat 0 + gbif 2; queued, added 2026-12-01	6365442
+3010378	Streptocarpus ulugurensis	(Haston) Haston	Gesneriaceae	inat 0 + gbif 2; queued, added 2026-12-01	9226670
+2588763	Streptocarpus venosus	B.L.Burtt	Gesneriaceae	inat 0 + gbif 2; queued, added 2026-12-01	5590267
+287503	Streptopus parasimplex	H.Hara & H.Ohashi	Liliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2752798
+267357	Stromanthe porteana	Gris	Marantaceae	inat 0 + gbif 2; queued, added 2026-12-01	2761299
+2598256	Strychnos henningsii	Gilg	Loganiaceae	inat 0 + gbif 2; queued, added 2026-12-01	5645835
+3255850	Stylobasium australe	(Hook.) Prance	Surianaceae	inat 0 + gbif 2; queued, added 2026-12-01	8019741
+2581675	Stylobasium spathulatum	Desf.	Surianaceae	inat 0 + gbif 2; queued, added 2026-12-01	3012073
+2580713	Styrax shiraianus	Makino	Styracaceae	inat 0 + gbif 2; queued, added 2026-12-01	5832366
+2590351	Swertia alternifolia	Royle	Gentianaceae	inat 0 + gbif 2; queued, added 2026-12-01	5596413
+2590560	Swertia calicina	Franch.	Gentianaceae	inat 0 + gbif 2; queued, added 2026-12-01	5596336
+2608888	Swertia chirayita	(Roxb.) H.Karst.	Gentianaceae	inat 0 + gbif 2; queued, added 2026-12-01	7419749
+2590558	Swertia cincta	Burkill	Gentianaceae	inat 0 + gbif 2; queued, added 2026-12-01	5596311
+2590160	Swertia juzepczukii	Pissjauk.	Gentianaceae	inat 0 + gbif 2; queued, added 2026-12-01	5596031
+2590070	Swertia macrosperma	(C.B.Clarke) C.B.Clarke	Gentianaceae	inat 0 + gbif 2; queued, added 2026-12-01	5595900
+2590236	Swertia tozanensis	Hayata	Gentianaceae	inat 0 + gbif 2; queued, added 2026-12-01	5595329
+342891	Syagrus campestris	(Mart.) H.Wendl.	Arecaceae	inat 0 + gbif 2; queued, added 2026-12-01	5293922
+2578856	Symplocos caudata	Wall. ex G.Don	Symplocaceae	inat 0 + gbif 2; queued, added 2026-12-01	7856541
+2578447	Symplocos nakaharae	(Hayata) Masam.	Symplocaceae	inat 0 + gbif 2; queued, added 2026-12-01	7475142
+512626	Tacazzea apiculata	Oliv.	Apocynaceae	inat 0 + gbif 2; queued, added 2026-12-01	3571904
+3144259	Taenitis blechnoides	(Willd.) Sw.	Pteridaceae	inat 0 + gbif 2; queued, added 2026-12-01	3747814
+3076817	Taimingasa yatabei	(Matsum. & Koidz.) C.Ren & Q.E.Yang	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	9252387
+2520030	Tamarix florida	Bunge	Tamaricaceae	inat 0 + gbif 2; queued, added 2026-12-01	3613075
+2520142	Tamarix laxa	Willd.	Tamaricaceae	inat 0 + gbif 2; queued, added 2026-12-01	3613141
+3111380	Tanacetum abrotanifolium	(L.) Druce	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	3118302
+3110237	Tanacetum polycephalum	Sch.Bip.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	3118540
+3110360	Tanacetum tatsienense	(Bureau & Franch.) K.Bremer & Humphries	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	3118510
+325496	Tapeinia pumila	(G.Forst.) Baill.	Iridaceae	inat 0 + gbif 2; queued, added 2026-12-01	5299207
+3058570	Taraxacum apenninum	(Ten.) DC.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	5699272
+3058594	Taraxacum arcticum	(Trautv.) Dahlst.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	5394461
+3058547	Taraxacum atrans	Schischk.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	5394419
+3059724	Taraxacum limnanthes	G.E.Haglund	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	5697310
+3061105	Taraxacum trilobatum	Palmgr.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	5394507
+2519000	Tasmannia piperita	(Hook.f.) Miers	Winteraceae	inat 0 + gbif 2; queued, added 2026-12-01	-
+2518998	Tasmannia purpurascens	(Vickery) A.C.Sm.	Winteraceae	inat 0 + gbif 2; queued, added 2026-12-01	-
+3153163	Tectaria mexicana	(Fée) C.V.Morton	Polypodiaceae	inat 0 + gbif 2; queued, added 2026-12-01	8396177
+3153194	Tectaria puberula	(Desv.) C.Chr.	Polypodiaceae	inat 0 + gbif 2; queued, added 2026-12-01	7606194
+344902	Telipogon bennettii	(Dodson & R.Escobar) N.H.Williams & Dressler	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2790968
+468508	Tenaxia cumminsii	(Hook.f.) N.P.Barker & H.P.Linder	Poaceae	inat 0 + gbif 2; queued, added 2026-12-01	6067689
+3077939	Tephroseris helenitis	(L.) B.Nord.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	3130936
+3078131	Tephroseris newcombei	(Greene) B.Nord. & Pelser	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	8253525
+3078237	Tephroseris turczaninovii	(DC.) Holub	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	3130932
+2445227	Tephrosia dura	Baker	Fabaceae	inat 0 + gbif 2; queued, added 2026-12-01	5341925
+2445760	Tephrosia sinapou	(Buc'hoz) A.Chev.	Fabaceae	inat 0 + gbif 2; queued, added 2026-12-01	5341992
+202360	Tetradenia cordata	Phillipson	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	5609460
+2436211	Tetrastigma rumicispermum	(M.A.Lawson) Planch.	Vitaceae	inat 0 + gbif 2; queued, added 2026-12-01	7293939
+2436214	Tetrastigma serrulatum	(Roxb.) Planch.	Vitaceae	inat 0 + gbif 2; queued, added 2026-12-01	7293928
+2435953	Tetrataenium nepalense	(D.Don) Manden.	Apiaceae	inat 0 + gbif 2; queued, added 2026-12-01	3635652
+202642	Teucrium alpestre	Sm.	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	7722399
+203114	Teucrium micropodioides	Rouy	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	3895235
+203156	Teucrium nudicaule	Hook.	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	7308257
+203500	Teucrium yemense	Deflers	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	3892388
+2512690	Thalictrum foliolosum	DC.	Ranunculaceae	inat 0 + gbif 2; queued, added 2026-12-01	8317447
+2512687	Thalictrum fortunei	S.Moore	Ranunculaceae	inat 0 + gbif 2; queued, added 2026-12-01	7277901
+2512820	Thalictrum uchiyamae	Nakai	Ranunculaceae	inat 0 + gbif 2; queued, added 2026-12-01	3924256
+2514664	Thamnosma socotrana	Balf.f.	Rutaceae	inat 0 + gbif 2; queued, added 2026-12-01	5834483
+203640	Thelasis pygmaea	(Griff.) Lindl.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2815874
+3168253	Thelypteris japonica	(Baker) Ching	Aspleniaceae	inat 0 + gbif 2; queued, added 2026-12-01	-
+3170742	Thelypteris macrophylla	(Kunze) C.V.Morton	Aspleniaceae	inat 0 + gbif 2; queued, added 2026-12-01	-
+3170284	Thelypteris pennata	(Poir.) C.V.Morton	Aspleniaceae	inat 0 + gbif 2; queued, added 2026-12-01	-
+3319713	Theobroma nycterodendron	(R.E.Schult.) Colli-Silva	Malvaceae	inat 0 + gbif 2; queued, added 2026-12-01	-
+2443774	Thermopsis macrophylla	Hook. & Arn.	Fabaceae	inat 0 + gbif 2; queued, added 2026-12-01	5360215
+2443795	Thermopsis mollis	(Michx.) M.A.Curtis	Fabaceae	inat 0 + gbif 2; queued, added 2026-12-01	5360247
+2513861	Thesium bavarum	Schrank	Santalaceae	inat 0 + gbif 2; queued, added 2026-12-01	8126128
+2514337	Thesium pyrenaicum	Pourr.	Santalaceae	inat 0 + gbif 2; queued, added 2026-12-01	5579175
+204044	Thrixspermum calceolus	(Lindl.) Rchb.f.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2846892
+204897	Thymus integer	Griseb.	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	7376372
+205042	Thymus lotocephalus	G.López & R.Morales	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	5606426
+205136	Thymus moroderi	Pau ex Martínez	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	5606217
+205341	Thymus pulvinatus	Čelak.	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	5605717
+205436	Thymus seravschanicus	Klokov	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	5605435
+205589	Thymus thracicus	Velen.	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	6409539
+205636	Thymus villosus	L.	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	7593115
+205658	Thymus willkommii	Ronniger	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	5605044
+290374	Thysanotus multiflorus	R.Br.	Asparagaceae	inat 0 + gbif 2; queued, added 2026-12-01	5304121
+2517714	Tilia × juranyiana	Simonk.	Malvaceae	inat 0 + gbif 2; queued, added 2026-12-01	4261336
+268549	Tillandsia andrieuxii	(Mez) L.B.Sm.	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2695691
+268572	Tillandsia ariza-juliae	L.B.Sm. & Jiménez	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	7622259
+268607	Tillandsia balsasensis	Rauh	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2695194
+268615	Tillandsia barthlottii	Rauh	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2694774
+268727	Tillandsia cardenasii	L.B.Sm.	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2694777
+268753	Tillandsia chartacea	L.B.Sm.	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2695003
+268761	Tillandsia chlorophylla	L.B.Sm.	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2695826
+268814	Tillandsia copalaensis	Ehlers	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2695608
+268915	Tillandsia dura	Baker	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2694964
+269006	Tillandsia flagellata	L.B.Sm.	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2694717
+494956	Tillandsia gerdae	Ehlers	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	4018554
+269077	Tillandsia graebeneri	Mez	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2695233
+269142	Tillandsia ignesiae	Mez	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2695903
+269177	Tillandsia ionochroma	André ex Mez	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2694719
+269207	Tillandsia kirschnekii	Rauh	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2695205
+269334	Tillandsia malzinei	(É.Morren) Baker	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2699848
+269445	Tillandsia ortgiesiana	É.Morren ex Mez	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2695845
+269490	Tillandsia peiranoi	A.Cast.	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2695725
+269499	Tillandsia pentasticha	Rauh & Wülfingh.	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2695477
+269547	Tillandsia praschekii	Ehlers & Willinger	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2695255
+269614	Tillandsia rauschii	Rauh & H.Lehm.	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2695828
+269637	Tillandsia reducta	L.B.Sm.	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2695000
+269655	Tillandsia rhomboidea	André	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2695861
+269717	Tillandsia schreiteri	Lillo & A.Cast.	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2694950
+269722	Tillandsia schusteri	Rauh	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2695001
+269734	Tillandsia seideliana	E.Pereira	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2694577
+269746	Tillandsia sierrajuarezensis	Matuda	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2695628
+269757	Tillandsia socialis	L.B.Sm.	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2695306
+269780	Tillandsia sprengeliana	Klotzsch ex Mez	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2695923
+269783	Tillandsia standleyi	L.B.Sm.	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2695829
+498482	Tillandsia tafiensis	(L.B.Sm.) Gouda	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	9249301
+269997	Tillandsia werneriana	J.R.Grant	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2695731
+290262	Tofieldia divergens	Bureau & Franch.	Tofieldiaceae	inat 0 + gbif 2; queued, added 2026-12-01	2864389
+290287	Tofieldia nuda	Maxim.	Tofieldiaceae	inat 0 + gbif 2; queued, added 2026-12-01	2864332
+206986	Tolumnia triquetra	(Sw.) Nir	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	5308317
+2435713	Tongoloa rockii	H.Wolff	Apiaceae	inat 0 + gbif 2; queued, added 2026-12-01	3633801
+3104209	Townsendia leptotes	(A.Gray) Osterh.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	5709226
+270132	Trachycarpus geminisectus	Spanner, Gibbons, V.D.Nguyen & T.P.Anh	Arecaceae	inat 0 + gbif 2; queued, added 2026-12-01	2739075
+3072138	Tragopogon floccosus	Waldst. & Kit.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	5386969
+270570	Tribonanthes australis	Endl.	Haemodoraceae	inat 0 + gbif 2; queued, added 2026-12-01	2765693
+2999018	Tribounia venosa	(Barnett) D.J.Middleton	Gesneriaceae	inat 0 + gbif 2; queued, added 2026-12-01	10763651
+2515186	Trichilia americana	(Sessé & Moc.) T.D.Penn.	Meliaceae	inat 0 + gbif 2; queued, added 2026-12-01	3852074
+208119	Trichoceros tupaipi	Rchb.f.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	5308672
+2437075	Trichodesma incanum	(Bunge) A.DC.	Boraginaceae	inat 0 + gbif 2; queued, added 2026-12-01	8170797
+2436760	Trichodiadema attonsum	(L.Bolus) Schwantes	Aizoaceae	inat 0 + gbif 2; queued, added 2026-12-01	5554309
+2436690	Trichodiadema peersii	L.Bolus	Aizoaceae	inat 0 + gbif 2; queued, added 2026-12-01	5554206
+3010529	Trichodrymonia hypocyrta	(Wiehler) M.M.Mora & J.L.Clark	Gesneriaceae	inat 0 + gbif 2; queued, added 2026-12-01	10715220
+208227	Trichoglottis triflora	(Guillaumin) Garay & Seidenf.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2802199
+2433380	Trichosanthes wallichiana	(Ser.) Wight	Cucurbitaceae	inat 0 + gbif 2; queued, added 2026-12-01	3622756
+208594	Trichotosia pulvinata	(Lindl.) Kraenzl.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2789512
+290566	Tricyrtis nana	Yatabe	Liliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2752101
+290532	Tricyrtis setouchiensis	Hir.Takah.	Liliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2752127
+2519976	Trieenea glutinosa	(Schltr.) Hilliard	Scrophulariaceae	inat 0 + gbif 2; queued, added 2026-12-01	3724552
+2440843	Trifolium attenuatum	Greene	Fabaceae	inat 0 + gbif 2; queued, added 2026-12-01	5359189
+2440834	Trifolium barnebyi	(Isely) Dorn & Lichvar	Fabaceae	inat 0 + gbif 2; queued, added 2026-12-01	5358978
+2439866	Trifolium parryi	A.Gray	Fabaceae	inat 0 + gbif 2; queued, added 2026-12-01	5359289
+2439682	Trifolium scabrum	L.	Fabaceae	inat 0 + gbif 2; queued, added 2026-12-01	5358977
+308908	Triglochin laxiflora	Guss.	Juncaginaceae	inat 0 + gbif 2; queued, added 2026-12-01	2865367
+2437962	Trigonotis rotundifolia	(A.DC.) Benth. ex C.B.Clarke	Boraginaceae	inat 0 + gbif 2; queued, added 2026-12-01	4062000
+290662	Trillium × hagae	Miyabe & Tatew.	Melanthiaceae	inat 0 + gbif 2; queued, added 2026-12-01	2742193
+2438009	Trinia hispida	Hoffm.	Apiaceae	inat 0 + gbif 2; queued, added 2026-12-01	6027375
+2442603	Tripterospermum cordatum	(C.Marquand) Harry Sm.	Gentianaceae	inat 0 + gbif 2; queued, added 2026-12-01	5596467
+2442615	Tripterospermum taiwanense	(Masam.) Satake	Gentianaceae	inat 0 + gbif 2; queued, added 2026-12-01	7270571
+290442	Tristagma patagonicum	(Baker) Traub	Amaryllidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2859643
+290479	Triteleia lemmoniae	(S.Watson) Greene	Asparagaceae	inat 0 + gbif 2; queued, added 2026-12-01	5304173
+2514616	Trollius farreri	Stapf	Ranunculaceae	inat 0 + gbif 2; queued, added 2026-12-01	3922982
+2519653	Tropaeolum myriophyllum	(Poepp. & Endl.) Sparre	Tropaeolaceae	inat 0 + gbif 2; queued, added 2026-12-01	4162284
+2442714	Tropaeolum rhomboideum	Lem.	Tropaeolaceae	inat 0 + gbif 2; queued, added 2026-12-01	4162193
+289706	Tulbaghia galpinii	Schltr.	Amaryllidaceae	inat 0 + gbif 2; queued, added 2026-12-01	5326660
+289719	Tulbaghia verdoornia	Vosa & R.B.Burb.	Amaryllidaceae	inat 0 + gbif 2; queued, added 2026-12-01	5326643
+289549	Tulipa korolkowii	Regel	Liliaceae	inat 0 + gbif 2; queued, added 2026-12-01	5299568
+289647	Tulipa orithyioides	Vved.	Liliaceae	inat 0 + gbif 2; queued, added 2026-12-01	5299514
+289621	Tulipa schmidtii	Fomin	Liliaceae	inat 0 + gbif 2; queued, added 2026-12-01	5299387
+289956	Tulipa ulophylla	Wendelbo	Liliaceae	inat 0 + gbif 2; queued, added 2026-12-01	5299572
+2519387	Turnera grandidentata	(Urb.) Arbo	Passifloraceae	inat 0 + gbif 2; queued, added 2026-12-01	4161323
+271026	Typha lugdunensis	P.Chabert	Typhaceae	inat 0 + gbif 2; queued, added 2026-12-01	5289453
+2446876	Umbilicus tropaeolifolius	Boiss.	Crassulaceae	inat 0 + gbif 2; queued, added 2026-12-01	7485164
+290702	Ungernia tadschicorum	Vved. ex Artjush.	Amaryllidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2858139
+290706	Ungernia victoris	Vved. ex Artjush.	Amaryllidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2858137
+3106147	Ursinia montana	DC.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	3089096
+518176	Utricularia biloba	R.Br.	Lentibulariaceae	inat 0 + gbif 2; queued, added 2026-12-01	4087805
+518332	Utricularia firmula	Welw. ex Oliv.	Lentibulariaceae	inat 0 + gbif 2; queued, added 2026-12-01	4087889
+518862	Utricularia tridentata	Sylvén	Lentibulariaceae	inat 0 + gbif 2; queued, added 2026-12-01	4087646
+2447564	Uvaria chamae	P.Beauv.	Annonaceae	inat 0 + gbif 2; queued, added 2026-12-01	3154319
+2448345	Uvaria macropoda	Hook.f. & Thomson	Annonaceae	inat 0 + gbif 2; queued, added 2026-12-01	3154266
+2459142	Vaccinium alvarezii	Merr.	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4164583
+2459145	Vaccinium amblyandrum	F.Muell.	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	7864493
+2459151	Vaccinium ampullaceum	Sleumer	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4164494
+2458748	Vaccinium claoxylon	J.J.Sm.	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4174626
+2458734	Vaccinium consanguineum	Klotzsch	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	7328886
+2458770	Vaccinium cuneifolium	(Blume) Miq.	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4174034
+2458909	Vaccinium fragile	Franch.	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4172967
+2457595	Vaccinium henryi	Hemsl.	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	7328598
+2457685	Vaccinium loranthifolium	Ridl.	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4171250
+2457705	Vaccinium luzoniense	S.Vidal	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4171204
+2458035	Vaccinium simulans	Sleumer	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4168090
+2457963	Vaccinium tectiflorum	Danet	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4167514
+2457241	Vaccinium woodianum	H.F.Copel.	Ericaceae	inat 0 + gbif 2; queued, added 2026-12-01	4166500
+2999120	Vachellia gummifera	(Willd.) Kyal. & Boatwr.	Fabaceae	inat 0 + gbif 2; queued, added 2026-12-01	8172954
+211311	Valantia hispida	L.	Rubiaceae	inat 0 + gbif 2; queued, added 2026-12-01	2894034
+2462356	Valeriana capitata	Link	Caprifoliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2888742
+3225767	Valeriana eriocarpa	(Desv.) Christenh. & Byng	Caprifoliaceae	inat 0 + gbif 2; queued, added 2026-12-01	-
+2464442	Valeriana saliunca	All.	Caprifoliaceae	inat 0 + gbif 2; queued, added 2026-12-01	4096053
+211431	Vanda bensonii	Bateman	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2783184
+211478	Vanda helvola	Blume	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2783186
+2456540	Vanzijlia annulata	(A.Berger) L.Bolus	Aizoaceae	inat 0 + gbif 2; queued, added 2026-12-01	3703378
+291117	Vellozia andina	Ibisch, R.Vásquez & Nowicki	Velloziaceae	inat 0 + gbif 2; queued, added 2026-12-01	2863608
+291165	Vellozia froesii	L.B.Sm.	Velloziaceae	inat 0 + gbif 2; queued, added 2026-12-01	2863707
+291218	Veratrum insolitum	Jeps.	Melanthiaceae	inat 0 + gbif 2; queued, added 2026-12-01	2742118
+2454771	Verbascum × hybridum	Brot.	Scrophulariaceae	inat 0 + gbif 2; queued, added 2026-12-01	8010020
+2454916	Verbascum decorum	Velen.	Scrophulariaceae	inat 0 + gbif 2; queued, added 2026-12-01	3740259
+2455098	Verbascum epixanthinum	Boiss. & Heldr.	Scrophulariaceae	inat 0 + gbif 2; queued, added 2026-12-01	3739883
+2455103	Verbascum eriophorum	Godr.	Scrophulariaceae	inat 0 + gbif 2; queued, added 2026-12-01	3739860
+2454864	Verbascum lanatum	Schrad.	Scrophulariaceae	inat 0 + gbif 2; queued, added 2026-12-01	-
+2453159	Verbascum spodiotrichum	(Hub.-Mor.) Hub.-Mor.	Scrophulariaceae	inat 0 + gbif 2; queued, added 2026-12-01	3735863
+3052482	Vernonia cockburniana	Balf.f.	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	5703510
+2453632	Veronica canbyi	(Pennell) M.M.Mart.Ort. & Albach	Plantaginaceae	inat 0 + gbif 2; queued, added 2026-12-01	-
+2453833	Veronica cheesemanii	Benth.	Plantaginaceae	inat 0 + gbif 2; queued, added 2026-12-01	7332434
+2462889	Veronica idahoensis	M.M.Mart.Ort. & Albach	Plantaginaceae	inat 0 + gbif 2; queued, added 2026-12-01	-
+2462697	Veronica matthewsii	Cheeseman	Plantaginaceae	inat 0 + gbif 2; queued, added 2026-12-01	3729477
+2462080	Veronica schistosa	E.A.Busch	Plantaginaceae	inat 0 + gbif 2; queued, added 2026-12-01	3726455
+2462174	Veronica tauricola	Bornm.	Plantaginaceae	inat 0 + gbif 2; queued, added 2026-12-01	3725263
+2461919	Veronica tumida	Kirk	Plantaginaceae	inat 0 + gbif 2; queued, added 2026-12-01	3724676
+2456130	Viburnum chinshanense	Graebn.	Viburnaceae	inat 0 + gbif 2; queued, added 2026-12-01	3856935
+2458483	Viburnum sympodiale	Graebn.	Viburnaceae	inat 0 + gbif 2; queued, added 2026-12-01	3855442
+2452862	Vicia lentoides	(Ten.) Coss. & Germ.	Fabaceae	inat 0 + gbif 2; queued, added 2026-12-01	7769230
+3247075	Vickifunkia thomsonii	(C.B.Clarke) C.Ren, L.Wang, I.D.Illar. & Q.E.Yang	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	11185742
+2458433	Villadia guatemalensis	Rose	Crassulaceae	inat 0 + gbif 2; queued, added 2026-12-01	4199372
+513824	Vincetoxicum sublanceolatum	(Miq.) Maxim.	Apocynaceae	inat 0 + gbif 2; queued, added 2026-12-01	7311888
+513844	Vincetoxicum tmoleum	Boiss.	Apocynaceae	inat 0 + gbif 2; queued, added 2026-12-01	5525279
+2463432	Viola ambigua	Waldst. & Kit.	Violaceae	inat 0 + gbif 2; queued, added 2026-12-01	5663802
+2463810	Viola coronifera	W.Becker	Violaceae	inat 0 + gbif 2; queued, added 2026-12-01	7296667
+2460607	Viola keiskei	Miq.	Violaceae	inat 0 + gbif 2; queued, added 2026-12-01	5663301
+2460613	Viola kosaninii	(Degen) Hayek	Violaceae	inat 0 + gbif 2; queued, added 2026-12-01	5930109
+2460426	Viola magellanica	G.Forst.	Violaceae	inat 0 + gbif 2; queued, added 2026-12-01	5664201
+2459831	Viola pinnata	L.	Violaceae	inat 0 + gbif 2; queued, added 2026-12-01	5665462
+2459887	Viola pyrenaica	Ramond ex DC.	Violaceae	inat 0 + gbif 2; queued, added 2026-12-01	7296427
+213673	Vitex orinocensis	Kunth	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	7309336
+271963	Vriesea × morreniana	É.Morren	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	5289031
+271658	Vriesea amethystina	É.Morren	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	5288878
+271874	Vriesea hitchcockiana	(L.B.Sm.) L.B.Sm.	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	5288956
+271888	Vriesea inflata	(Wawra) Wawra	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	5289197
+271896	Vriesea jonghei	(K.Koch) É.Morren	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	5289004
+271927	Vriesea longiscapa	Ule	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	5289365
+272042	Vriesea pleiosticha	(Griseb.) Gouda	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	5288745
+272172	Vriesea triangularis	Reitz	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	5289321
+357339	Wahlenbergia cartilaginea	Hook.f.	Campanulaceae	inat 0 + gbif 2; queued, added 2026-12-01	5413858
+357337	Wahlenbergia ceracea	Lothian	Campanulaceae	inat 0 + gbif 2; queued, added 2026-12-01	5413949
+357383	Wahlenbergia congesta	(Cheeseman) N.E.Br.	Campanulaceae	inat 0 + gbif 2; queued, added 2026-12-01	5413340
+357472	Wahlenbergia linifolia	(Roxb.) A.DC.	Campanulaceae	inat 0 + gbif 2; queued, added 2026-12-01	5413767
+357458	Wahlenbergia lobulata	Brehmer	Campanulaceae	inat 0 + gbif 2; queued, added 2026-12-01	5413483
+357213	Wahlenbergia pulvillus-gigantis	Hilliard & B.L.Burtt	Campanulaceae	inat 0 + gbif 2; queued, added 2026-12-01	5413394
+214212	Warczewiczella candida	(Lindl.) Rchb.f.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2791359
+325826	Watsonia wilmaniae	J.W.Mathews & L.Bolus	Iridaceae	inat 0 + gbif 2; queued, added 2026-12-01	5297745
+2466047	Wellstedia socotrana	Balf.f.	Boraginaceae	inat 0 + gbif 2; queued, added 2026-12-01	4058675
+272268	Werauhia ampla	(L.B.Sm.) J.R.Grant	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2699773
+272300	Werauhia haplostachya	(C.Wright) J.R.Grant	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2700408
+272306	Werauhia latissima	(Mez & Wercklé) J.R.Grant	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2700234
+272347	Werauhia tonduziana	(L.B.Sm.) J.R.Grant	Bromeliaceae	inat 0 + gbif 2; queued, added 2026-12-01	2700460
+214636	Wettinia fascicularis	(Burret) H.E.Moore & J.Dransf.	Arecaceae	inat 0 + gbif 2; queued, added 2026-12-01	2736942
+3061335	Willemetia stipitata	(Jacq.) Dalla Torre	Asteraceae	inat 0 + gbif 2; queued, added 2026-12-01	8306577
+2466125	Wittsteinia vacciniacea	F.Muell.	Alseuosmiaceae	inat 0 + gbif 2; queued, added 2026-12-01	3686187
+3172750	Woodsia taishanensis	F.Z.Li & C.K.Ni	Aspleniaceae	inat 0 + gbif 2; queued, added 2026-12-01	5643786
+3150318	Woodwardia spinulosa	M.Martens & Galeotti	Aspleniaceae	inat 0 + gbif 2; queued, added 2026-12-01	7296821
+532059	Wurfbainia glabrifolia	(Lamxay & M.F.Newman) Škorničk. & A.D.Poulsen	Zingiberaceae	inat 0 + gbif 2; queued, added 2026-12-01	11108695
+532064	Wurfbainia vera	(Blackw.) Škorničk. & A.D.Poulsen	Zingiberaceae	inat 0 + gbif 2; queued, added 2026-12-01	11050830
+291359	Wurmbea burttii	B.Nord.	Colchicaceae	inat 0 + gbif 2; queued, added 2026-12-01	5294869
+291471	Xanthorrhoea caespitosa	D.J.Bedford	Asphodelaceae	inat 0 + gbif 2; queued, added 2026-12-01	2779437
+293353	Xanthorrhoea gracilis	Endl.	Asphodelaceae	inat 0 + gbif 2; queued, added 2026-12-01	2779428
+291531	Xerophyta pinifolia	Lam. ex Poir.	Velloziaceae	inat 0 + gbif 2; queued, added 2026-12-01	2863440
+291480	Xerophyta villosa	(Baker) L.B.Sm. & Ayensu	Velloziaceae	inat 0 + gbif 2; queued, added 2026-12-01	2863472
+2467704	Xylanche himalaica	(Hook.f. & Thomson) Beck	Orobanchaceae	inat 0 + gbif 2; queued, added 2026-12-01	-
+215407	Xylobium palmifolium	(Sw.) Fawc.	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2825790
+215426	Xylobium varicosum	(Rchb.f.) Rolfe	Orchidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2850815
+272563	Xyris capensis	Thunb.	Xyridaceae	inat 0 + gbif 2; queued, added 2026-12-01	2692791
+272790	Xyris lanata	R.Br.	Xyridaceae	inat 0 + gbif 2; queued, added 2026-12-01	2692911
+3331377	Yaoa repens	(B.L.Burtt) Z.Yu Li & M.Q.Han	Gesneriaceae	inat 0 + gbif 2; queued, added 2026-12-01	-
+450252	Yushania emeryi	(Stapleton) Demoly	Poaceae	inat 0 + gbif 2; queued, added 2026-12-01	4142963
+2470481	Zabelia integrifolia	(Koidz.) Makino ex Ikuse & S.Kuros.	Caprifoliaceae	inat 0 + gbif 2; queued, added 2026-12-01	3857365
+2468936	Zaluzianskya benthamiana	Walp.	Scrophulariaceae	inat 0 + gbif 2; queued, added 2026-12-01	3741767
+2469909	Zaluzianskya peduncularis	(Benth.) Walp.	Scrophulariaceae	inat 0 + gbif 2; queued, added 2026-12-01	3741471
+2469881	Zaluzianskya turritella	Hilliard & B.L.Burtt	Scrophulariaceae	inat 0 + gbif 2; queued, added 2026-12-01	3741376
+2469884	Zaluzianskya villosa	F.W.Schmidt	Scrophulariaceae	inat 0 + gbif 2; queued, added 2026-12-01	3741355
+2469217	Zanthoxylum verrucosum	(Cuatrec.) P.G.Waterman	Rutaceae	inat 0 + gbif 2; queued, added 2026-12-01	3833224
+215611	Zataria multiflora	Boiss.	Lamiaceae	inat 0 + gbif 2; queued, added 2026-12-01	3899656
+536268	Zephyranthes elwesii	(C.H.Wright) Nic.García	Amaryllidaceae	inat 0 + gbif 2; queued, added 2026-12-01	10700900
+291911	Zephyranthes filifolia	Herb. ex Kraenzl.	Amaryllidaceae	inat 0 + gbif 2; queued, added 2026-12-01	2859826
+273256	Zingiber cylindricum	Thwaites	Zingiberaceae	inat 0 + gbif 2; queued, added 2026-12-01	2757240
+273274	Zingiber flavovirens	Theilade	Zingiberaceae	inat 0 + gbif 2; queued, added 2026-12-01	2757071
+273281	Zingiber gracile	Jack	Zingiberaceae	inat 0 + gbif 2; queued, added 2026-12-01	2757176
+273287	Zingiber griffithii	Baker	Zingiberaceae	inat 0 + gbif 2; queued, added 2026-12-01	2757264
+273356	Zingiber niveum	Mood & Theilade	Zingiberaceae	inat 0 + gbif 2; queued, added 2026-12-01	2757186
+273381	Zingiber pellitum	Gagnep.	Zingiberaceae	inat 0 + gbif 2; queued, added 2026-12-01	2757073
+273389	Zingiber puberulum	Ridl.	Zingiberaceae	inat 0 + gbif 2; queued, added 2026-12-01	2757158
+2468775	Zosima absinthiifolia	(Vent.) Link	Apiaceae	inat 0 + gbif 2; queued, added 2026-12-01	5539755
+465922	× Laeliocattleya micheliniana	(Campacci) Van den Berg	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-01	8302792
+373197	× Laeliocattleya pernambucensis	(L.C.Menezes) J.M.H.Shaw	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-01	2801769
+3316164	× Leucoraoulia loganii	(Buchanan) Z.H.Feng, Bing Liu & Su Liu	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-01	-
+39	Aa weddelliana	(Rchb.f.) Schltr.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-01	5325282
+2609435	Abdra brachycarpa	(Nutt. ex Torr. & A.Gray) Greene	Brassicaceae	inat 1 + gbif 0; queued, added 2026-12-01	3049670
+2609528	Abelia uniflora	R.Br.	Caprifoliaceae	inat 1 + gbif 0; queued, added 2026-12-01	5598992
+2609559	Abelmoschus × caillei	(A.Chev.) Stevels	Malvaceae	inat 1 + gbif 0; queued, added 2026-12-01	3940984
+487922	Abies jaliscana	(Martínez) Mantilla, Shalisko & A.Vázquez	Pinaceae	inat 1 + gbif 0; queued, added 2026-12-01	-
+382068	Abies ziyuanensis	L.K.Fu & S.L.Mo	Pinaceae	inat 1 + gbif 0; queued, added 2026-12-01	2685314
+2610185	Abronia alpina	Brandegee	Nyctaginaceae	inat 1 + gbif 0; queued, added 2026-12-01	5384871
+2610238	Abronia nana	S.Watson	Nyctaginaceae	inat 1 + gbif 0; queued, added 2026-12-01	5384875
+2610264	Abronia turbinata	Torr. ex S.Watson	Nyctaginaceae	inat 1 + gbif 0; queued, added 2026-12-01	5384892
+3076419	Abrotanella caespitosa	Petrie ex Kirk	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-01	3138522
+2610299	Abrus aureus	R.Vig.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	5348729
+2610313	Abrus laevigatus	E.Mey.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	5348701
+2610398	Abuta panamensis	(Standl.) Krukoff & Barneby	Menispermaceae	inat 1 + gbif 0; queued, added 2026-12-01	3830289
+2610404	Abuta rufescens	Aubl.	Menispermaceae	inat 1 + gbif 0; queued, added 2026-12-01	3830210
+2610434	Abutilon affine	(Spreng.) G.Don	Malvaceae	inat 1 + gbif 0; queued, added 2026-12-01	3933433
+2610503	Abutilon berlandieri	A.Gray	Malvaceae	inat 1 + gbif 0; queued, added 2026-12-01	7779217
+2610522	Abutilon californicum	Benth.	Malvaceae	inat 1 + gbif 0; queued, added 2026-12-01	3152636
+2610583	Abutilon divaricatum	Turcz.	Malvaceae	inat 1 + gbif 0; queued, added 2026-12-01	7279460
+2614153	Acacia × tristis	Graham	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	-
+2611104	Acacia aciphylla	Benth.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2980221
+2611197	Acacia ampliceps	Maslin	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2978547
+2611262	Acacia anthochaera	Maslin	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2980712
+2611362	Acacia aurea	C.A.Gardner	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	-
+2611363	Acacia aureocrinita	B.J.Conn & Tame	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2978642
+2611378	Acacia ayersiana	Maconochie	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2978497
+2611381	Acacia baeuerlenii	Maiden & R.T.Baker	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2980472
+2611431	Acacia bidentata	Benth.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2978875
+2611448	Acacia binata	Maslin	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2980364
+2611449	Acacia binervata	DC.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2979161
+2611457	Acacia blakei	Pedley	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2980939
+2611459	Acacia blakelyi	Maiden	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2979464
+2611493	Acacia brachypoda	Maslin	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2979742
+2611545	Acacia caerulescens	Maslin & Court	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2978665
+2611618	Acacia catenulata	C.T.White	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2978289
+2611641	Acacia cerastes	Maslin	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2980059
+2611720	Acacia comans	W.Fitzg.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2979996
+2611741	Acacia congesta	Benth.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2979447
+2611754	Acacia continua	Benth.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2980470
+2611782	Acacia courtii	Tindale & Hersc.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2978224
+2611842	Acacia cuthbertsonii	Luehm.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2980587
+2611869	Acacia dangarensis	Tindale & Kodela	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2979319
+2611886	Acacia debilis	Tindale	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2980568
+2611930	Acacia dempsteri	F.Muell.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2979513
+2611938	Acacia dentifera	Benth.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2979648
+2611951	Acacia desertorum	Maiden & Blakely	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2979415
+2611968	Acacia difficilis	Maiden	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2981101
+2612100	Acacia eremaea	C.R.P.Andrews	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2979040
+2612104	Acacia eremophiloides	Pedley & P.I.Forst.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2979901
+2612113	Acacia erinacea	Benth.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2979470
+2612302	Acacia gibbosa	R.S.Cowan & Maslin	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2979981
+2612312	Acacia gittinsii	Pedley	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2980714
+2612318	Acacia gladiiformis	A.Cunn. ex Benth.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2980699
+2612377	Acacia granitica	Maiden	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2979757
+2612389	Acacia grisea	S.Moore	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2978288
+2612469	Acacia hexaneura	P.J.Lang & R.S.Cowan	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2979480
+2612471	Acacia hilliana	Maiden	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2980222
+2612519	Acacia huegelii	Benth.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2980705
+2612531	Acacia hylonoma	Pedley	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2979401
+2612626	Acacia juncifolia	Benth.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2979286
+2612645	Acacia kelleri	F.Muell.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2979391
+2612702	Acacia laricina	Meisn.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2979668
+2612714	Acacia lateriticola	Maslin	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	3796289
+2612732	Acacia latzii	Maslin	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2980801
+2612734	Acacia lauta	Pedley	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2979626
+2612747	Acacia leioderma	Maslin	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2978942
+2612762	Acacia leptalea	Maslin	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2979645
+2612785	Acacia leucoclada	Tindale	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2979812
+2612874	Acacia lunata	G.Lodd.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-01	2979525

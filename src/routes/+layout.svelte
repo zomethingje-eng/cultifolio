@@ -702,6 +702,9 @@
      the notch and "Add a plant" under the rounded corner, the bar padded 16 px inside a 47 px margin (round eighty-one;
      the phone review's 7). */
   .crumb { font-size: var(--fs-sm); line-height: max(40px, var(--tap)); color: var(--mut); font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
+  /* Round 148: on a wide screen the wordmark is whole and the trail takes what is left: at 1280 px on /desk it read
+     "Cultifo" beside "Settings › The ed…". (A trail that gave way first lost a species' name: r85u's W14.) */
+  @media (min-width: 961px) { .wordmark { flex-shrink: 0; } }
   /* A finger's hit area (40 px) around a short word: the line box, not the glyph, is the target. */
   .crumb a { color: var(--mut); display: inline-block; padding: 0 2px; }
   .crumb a:hover { color: var(--ink); text-decoration: underline; }

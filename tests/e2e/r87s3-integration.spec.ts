@@ -112,8 +112,14 @@ test('r87s3 3: the tracker pages in the look: no shadows, corners of 4 px at mos
     expect(await lookProblems(page), path).toEqual([]);
   }
   // The plant past its rhythm says so in words, not in a pill's box; Today's plants are words beside their tick boxes.
-  await page.goto('/plants/2025-0003'); await ready(page);
-  await expect(page.locator('.idcard .pills .pill')).toContainText('not watered for');
+  // Round 148's gate (1 December 2026): the sample's 2025-0003 is in its bench's dry months from December, so it is rightly
+  // not due then, and no sample plant was past its rhythm that day. A plant of the test's own, in no space and last watered
+  // 40 days ago, is past the default rhythm on any day: its state said in words, not a box (round 131 left the lasting fix
+  // of the sample's dates open).
+  const d40 = new Date(Date.now() - 40 * 86_400_000).toISOString().slice(0, 10);
+  await inject(page, [['accession', 'r87s3due', 'acc', '2026-0991'], ['accession', 'r87s3due', 'taxonName', 'Aloe vera'], ['accession', 'r87s3due', 'status', 'growing'], ['accession', 'r87s3due', 'nameKind', 'species'], ['event', 'r87s3w', 'acc', 'r87s3due'], ['event', 'r87s3w', 'd', d40], ['event', 'r87s3w', 't', 'water']], Date.now() - 41 * 86_400_000, 'r87s3dddddddd001', false, 'cultifolio-demo'); // the example's own database: the page is inside it
+  await page.goto('/plants/2026-0991'); await ready(page);
+  await expect(page.locator('.idcard .pills .pill.w')).toHaveText('not watered for 40 d');
   await page.goto('/today'); await ready(page);
   const box = page.locator('.look .tickbox').first(); // round 120: a row's tick on the open space
   const bb = (await box.boundingBox())!;

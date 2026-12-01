@@ -39,7 +39,7 @@ sets the editor's secret on the Worker (round 140's record has the command), aft
 > 7. What a grower says is the grower's. A report or a guide is signed, dated and shown with its basis. It is never merged
 > into the habitat's figures. A count across growers shows how many it counts. The site calls no grower an expert.
 
-Not written into CLAUDE.md: it is his to accept or change.
+Accepted by the owner as written on 30 November 2026 and added to CLAUDE.md as the seventh rule (CLAUDE.md is not in git).
 
 ## Calls made, said so they can be reversed
 

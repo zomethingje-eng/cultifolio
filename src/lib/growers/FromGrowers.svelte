@@ -17,7 +17,9 @@
   import { growerKeys, myReports } from './client';
 
   type C = { rid: string; report: unknown; grower: { id: string; name: string; reports: number; recognised: string | null }; photo: string | null; posted: string; updated: string | null; helpful: number };
-  let { cards, guide, speciesKey, speciesName, slug, temp }: {
+  let { cards, guide, speciesKey, speciesName, slug, temp, tallies = {} }: {
+    /** Round 149: each grower's Helpful marks in all, beside their name. */
+    tallies?: Record<string, { total: number; readers: number }>;
     cards: C[] | null;
     guide: { name: string; title: string; by: string; written: string; updated?: string; years: number; setting: string } | null;
     speciesKey: string;
@@ -26,7 +28,7 @@
     temp: (c: number) => string;
   } = $props();
 
-  type Order = 'newest' | 'helpful' | 'losses' | 'nearest';
+  type Order = 'newest' | 'oldest' | 'helpful' | 'losses' | 'nearest';
   let order = $state<Order>('newest');
   let asking = $state(false);
   let mounted = $state(false);
@@ -60,11 +62,17 @@
     const at = (c: C) => c.updated ?? c.posted;
     if (order === 'helpful') return xs.sort((a, b) => b.helpful - a.helpful || (at(a) < at(b) ? 1 : -1));
     if (order === 'losses') return xs.filter((c) => (c.report as Report).kind === 'loss').sort((a, b) => (at(a) < at(b) ? 1 : -1));
+    if (order === 'oldest') return xs.sort((a, b) => (a.posted < b.posted ? -1 : 1));
     if (order === 'nearest') return xs.sort((a, b) => nearness(b.report as Report).points - nearness(a.report as Report).points || (at(a) < at(b) ? 1 : -1));
     return xs.sort((a, b) => (at(a) < at(b) ? 1 : -1));
   });
   const shown = $derived(ordered.slice(0, 3));
   const canNear = $derived(!!(mine.setting || mine.hemisphere));
+  // Round 149 (the owner's decision): nearest the reader's conditions is this section's default once they are read on the
+  // device; until then, and for a reader with none, Newest. A reader's own choice is kept.
+  let picked = false;
+  const pickOrder = (o: Order) => { picked = true; order = o; };
+  $effect(() => { if (canNear && !picked) order = 'nearest'; });
 
   onMount(() => {
     mounted = true;
@@ -147,16 +155,17 @@
         <h3 class="gh3">Reports</h3>
         {#if list.length > SHOW_FROM}
           <div class="seg" role="group" aria-label="Order the reports">
-            <button type="button" class:on={order === 'newest'} aria-pressed={order === 'newest'} onclick={() => (order = 'newest')}>Newest</button>
-            <button type="button" class:on={order === 'helpful'} aria-pressed={order === 'helpful'} onclick={() => (order = 'helpful')}>Most helpful</button>
-            {#if losses}<button type="button" class:on={order === 'losses'} aria-pressed={order === 'losses'} onclick={() => (order = 'losses')}>Losses · {losses}</button>{/if}
-            {#if canNear}<button type="button" id="order-nearest" class:on={order === 'nearest'} aria-pressed={order === 'nearest'} onclick={() => (order = 'nearest')}>Nearest your conditions</button>{/if}
+            <button type="button" class:on={order === 'newest'} aria-pressed={order === 'newest'} onclick={() => pickOrder('newest')}>Newest</button>
+            <button type="button" class:on={order === 'oldest'} aria-pressed={order === 'oldest'} onclick={() => pickOrder('oldest')}>Oldest</button>
+            <button type="button" class:on={order === 'helpful'} aria-pressed={order === 'helpful'} onclick={() => pickOrder('helpful')}>Most helpful</button>
+            {#if losses}<button type="button" class:on={order === 'losses'} aria-pressed={order === 'losses'} onclick={() => pickOrder('losses')}>Losses · {losses}</button>{/if}
+            {#if canNear}<button type="button" id="order-nearest" class:on={order === 'nearest'} aria-pressed={order === 'nearest'} onclick={() => pickOrder('nearest')}>Nearest your conditions</button>{/if}
           </div>
         {/if}
       </div>
       {#each shown as c (c.rid)}
         {@const why = order === 'nearest' ? nearness(c.report as Report).why.join(' · ') || 'nothing in common with your conditions' : null}
-        <ReportCard report={c.report as Report} grower={c.grower} photo={c.photo} posted={c.posted} updated={c.updated} rid={c.rid} helpful={c.helpful} {temp} {why} />
+        <ReportCard report={c.report as Report} grower={c.grower} photo={c.photo} posted={c.posted} updated={c.updated} rid={c.rid} helpful={c.helpful} {temp} {why} tally={tallies[c.grower.id] ?? null} />
       {/each}
       {#if ordered.length > 3}<p class="small"><a href="/growers/reports?species={speciesKey}" id="growers-all">All {ordered.length} reports ›</a></p>{/if}
     {/if}

@@ -1114,7 +1114,7 @@
     {/if}
   {/if}
 
-  {#if d.key && data.growers}<FromGrowers cards={data.growers.cards} guide={data.growers.guide} speciesKey={d.key} speciesName={d.name.scientific} slug={d.slug} temp={(c) => temp(c, u, 1)} />{/if}
+  {#if d.key && data.growers}<FromGrowers cards={data.growers.cards} guide={data.growers.guide} speciesKey={d.key} speciesName={d.name.scientific} slug={d.slug} temp={(c) => temp(c, u, 1)} tallies={data.growers.tallies ?? {}} />{/if}
 
   <h2 class="sec" id="s-registers">Names &amp; registers</h2>
   <!-- Round 117 (SPECIES 22): the same content in columns on a wide screen, each block whole. -->

@@ -8,7 +8,8 @@ describe('the sitemap\'s lastmod', () => {
     expect(urls).toEqual(['/', '/about/how', '/about/formats', '/species/aloe-vera', '/?by=genus&open=aloe']);
     const xml = sitemapChunk(urls, 1, '2026-10-01');
     for (const u of ['/', '/about/how', '/about/formats']) expect(xml).toContain(`<url><loc>https://cultifolio.com${u}</loc></url>`); // base: each had <lastmod>2026-10-01</lastmod>
-    expect(xml).toContain('<url><loc>https://cultifolio.com/species/aloe-vera</loc><lastmod>2026-10-01</lastmod></url>');
-    expect(xml).toContain('<url><loc>https://cultifolio.com/?by=genus&amp;open=aloe</loc><lastmod>2026-10-01</lastmod></url>');
+    // Round 151 (the search hand-off's 45): an entry with no day of its own carries none, never the build day.
+    expect(xml).toContain('<url><loc>https://cultifolio.com/species/aloe-vera</loc></url>');
+    expect(xml).toContain('<url><loc>https://cultifolio.com/?by=genus&amp;open=aloe</loc></url>');
   });
 });

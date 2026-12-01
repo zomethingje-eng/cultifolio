@@ -14,6 +14,7 @@
  *
  * The grower's words are kept as text: a page escapes them, and nothing a grower types is ever run or made into a link.
  */
+import { announceLater } from './indexnow';
 import { json } from '@sveltejs/kit';
 import { checkReport, type Report } from '$lib/growers/report';
 import { photoCheck } from '$lib/growers/photo';
@@ -167,6 +168,8 @@ export function refusal(why: string, until?: string): Response {
  */
 export async function applyViews(platform: Platform, views: readonly ViewChange[], fetch?: Fetch, forgetPage?: (path: string) => Promise<void>): Promise<void> {
   const r2 = store(platform);
+  // Round 153: each report this changes, told to search engines once its object is written (live, changed or gone).
+  announceLater(platform, [...new Set(views.map((v) => `/growers/report/${v.rid}`))]);
   // Round 141: the species pages these change are drawn with their reports; their copies in this location's page cache go.
   if (fetch && forgetPage && views.length) {
     const index = await getIndex(platform, fetch).catch(() => null);

@@ -25,3 +25,5 @@ expect I >= 48375
 img --asked-once --served-only --hours 3
 upload
 live-check
+# Round 153: the day's new and changed pages told to search engines (IndexNow), after the live check; never a stop.
+announce

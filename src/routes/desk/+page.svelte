@@ -45,7 +45,7 @@
   let msg = $state('');
   let busy = $state(false);
   let tab = $state<'waiting' | 'flagged' | 'problems' | 'growers' | 'log'>('waiting');
-  let data = $state<{ problems: ProblemRow[]; waiting: Row[]; flagged: Row[]; growers: GrowerRow[]; log: Log[] } | null>(null);
+  let data = $state<{ tallies?: Record<string, { total: number; readers: number }>; problems: ProblemRow[]; waiting: Row[]; flagged: Row[]; growers: GrowerRow[]; log: Log[] } | null>(null);
   let q = $state('');
   let downFor = $state<string | null>(null);
   let downReason = $state<string>(REASONS[0]);
@@ -60,7 +60,7 @@
   async function load(p = held) {
     if (!p) return;
     busy = true;
-    const r = await desk<{ problems: ProblemRow[]; waiting: Row[]; flagged: Row[]; growers: GrowerRow[]; log: Log[]; error?: string }>({ op: 'list', q }, p).catch(() => ({ status: 0, body: { error: 'No connection: the desk could not be read.' } as never }));
+    const r = await desk<{ tallies?: Record<string, { total: number; readers: number }>; problems: ProblemRow[]; waiting: Row[]; flagged: Row[]; growers: GrowerRow[]; log: Log[]; error?: string }>({ op: 'list', q }, p).catch(() => ({ status: 0, body: { error: 'No connection: the desk could not be read.' } as never }));
     busy = false;
     if (r.status === 403) { msg = 'That is not the editor\'s passphrase.'; keepDeskPassphrase(null); held = null; return; }
     if (r.status !== 200) { msg = (r.body as { error?: string }).error ?? `The desk answered ${r.status}.`; return; }
@@ -89,7 +89,7 @@
   onMount(() => { held = deskPassphrase(); if (held) void load(held); });
 </script>
 
-<PageHead title="The editor's desk" sub="What waits to be read, what was flagged, and the growers. For the editor alone." />
+<PageHead title="The editor's desk" sub="What waits to be read, what was flagged, the problems readers reported, and the growers. For the editor alone." />
 
 {#if !held}
   <form class="deskopen" onsubmit={open}>
@@ -171,7 +171,7 @@
     <form class="gsearch" onsubmit={(e) => { e.preventDefault(); void load(); }}><label class="field"><span>Find a grower by name</span><input id="desk-q" type="search" bind:value={q} /></label><button class="btn" type="submit">Find</button></form>
     {#each data.growers as g (g.id)}
       <div class="growerrow" id="grower-{g.id}">
-        <div><b>{g.name}</b> <span class="faint small">· {g.state} · since {g.first}{g.recognised ? ` · Recognised ${g.recognised}` : ''}{g.trustPhotos ? ' · photographs trusted' : ''}</span></div>
+        <div><b>{g.name}</b> <span class="faint small">· {g.state} · since {g.first}{g.recognised ? ` · Recognised ${g.recognised}` : ''}{g.trustPhotos ? ' · photographs trusted' : ''}{data.tallies?.[g.id]?.total ? ` · marked helpful ${data.tallies[g.id].total} times by ${data.tallies[g.id].readers} reader${data.tallies[g.id].readers === 1 ? '' : 's'}` : ''}</span></div>
         <div class="gbtns">
           {#if g.state === 'held'}<button class="btn small" type="button" onclick={() => act('unhold', { gid: g.id })}>Undo hold</button>{:else if g.state !== 'blocked'}<button class="btn small" type="button" onclick={() => act('hold', { gid: g.id })}>Hold</button>{/if}
           {#if g.state === 'blocked'}<button class="btn small" type="button" onclick={() => act('unblock', { gid: g.id })}>Unblock</button>{:else}<button class="btn small" type="button" onclick={() => act('block', { gid: g.id })}>Block</button>{/if}

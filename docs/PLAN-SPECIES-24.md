@@ -59,6 +59,29 @@ the sea (the inspect's own window, the Gulf of Guinea, held none):
 - **The bar, set now:** the two agree within two days a month in four page-months out of five. Reported either way; rain
   days are drawn only if it passes (models of this kind count too many days of light rain, hence 1 mm and the test).
 
+### The test, run 1 December 2026 (round 150): it fails; rain days are not drawn
+
+`scripts/dev/r150-rain-days.py`, its files in `bulk/r150/`. 200 pages with a habitat climate from the live index, 40 in
+each of five bands of the year's rain, chosen by a fixed seed (198 compared: 2 typical cells fall in no CRU land cell);
+NASA POWER's daily corrected rain at each typical cell and CRU TS 4.09's `wet` at its 0.5° cell, both 1981 to 2024, the
+mean days a month. CRU counts a wet day at 0.1 mm or more (its own definition), so the like-for-like count is POWER's
+days of 0.1 mm; the 1 mm count is what a page would show.
+
+| the year's rain | pages | within two days, 0.1 mm | POWER's days against CRU's | within two days, 1 mm | POWER at 1 mm |
+|---|---|---|---|---|---|
+| under 250 mm | 40 | 18.8% | +4.0 a month | 93.8% | −0.2 |
+| 250 to 600 | 40 | 5.4% | +7.1 | 70.6% | +0.1 |
+| 600 to 1,200 | 39 | 4.9% | +7.7 | 62.6% | +0.4 |
+| 1,200 to 2,500 | 40 | 5.4% | +8.2 | 38.3% | +1.6 |
+| over 2,500 | 39 | 5.1% | +8.9 | 29.1% | +2.4 |
+| **all** | **198** | **8.0%** | | **59.0%** | |
+
+The bar was four page-months of five within two days. Like for like, POWER counts four to nine more wet days a month
+than CRU, the drizzle a model's rain is known for; at 1 mm it agrees in dry habitats and drifts high as the rain grows.
+Neither passes, so no page draws rain days, as set before the test. /about/how says nothing of rain days, and stays
+true. A later source (station-based daily rain at the typical cell, or CHELSA-daily's `pr` read as round 146 read its
+temperatures) could be tested by the same script and bar.
+
 ## Not built
 
 - **Fog:** nothing to build; round 18's sentence stands until an open worldwide measure exists.

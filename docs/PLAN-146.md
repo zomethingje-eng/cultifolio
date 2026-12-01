@@ -126,3 +126,35 @@ figures that disagree with no way for a reader to choose between them, so it is 
 - No station was compared, and CHELSA's own elevation for its 1 km pixel was not read; the table's elevations are
   ETOPO's cell means at the 0.05° cell.
 - Only *Meconopsis* was tried: five species, 25 cells, one mountain range.
+
+## The station check (round 147, 30 November 2026)
+
+Run by `scripts/dev/r147-stations.py` (its files in `bulk/r147/`): ten GHCN-daily stations (NOAA NCEI, public domain)
+chosen by rule (2,500 m or above, 60° S to 60° N, lows and highs 1981 to 2024 in the inventory, at most three a country,
+30 of the 44 years with 347 days that passed GHCN's quality checks; 40 years kept only seven, all in the Alps and the
+Rockies). Each source read on the station's own days only. NASA POWER corrected from its cell's elevation to the
+station's at 6.5 °C/km, as the build corrects it to a typical cell's.
+
+| station | m | cold floor: station / CHELSA / POWER | hottest day | USDA zone |
+|---|---|---|---|---|
+| Tuotuohe | 4,535 | −32.4 / −32.2 / −25.1 | 19.9 / 17.2 / 21.9 | 4a / 4b / 5a |
+| Madoi | 4,273 | −29.4 / −34.8 / −26.1 | 19.6 / 17.7 / 20.8 | 4b / 3b / 5a |
+| Qumarleb | 4,176 | −28.4 / −32.8 / −22.7 | 21.4 / 17.9 / 22.7 | 4b / 4a / 5b |
+| Sonnblick | 3,106 | −23.8 / −28.2 / −29.9 | 11.6 / 14.6 / 13.9 | 5a / 4b / 4a |
+| Cabin Creek | 3,054 | −22.8 / −25.1 / −23.8 | 24.4 / 21.5 / 26.9 | 5b / 4b / 5a |
+| Leadville | 3,031 | −26.0 / −23.4 / −26.4 | 26.1 / 21.7 / 26.4 | 5a / 5a / 4b |
+| Sugarloaf Reservoir | 2,968 | −25.0 / −22.8 / −26.0 | 26.7 / 21.8 / 26.7 | 5a / 5b / 4b |
+| Zugspitze | 2,964 | −22.6 / −29.7 / −29.4 | 13.3 / 16.0 / 15.7 | 5b / 4a / 4a |
+| Kredarica | 2,514 | −19.6 / −24.4 / −26.5 | 16.1 / 17.2 / 17.5 | 6a / 5a / 5a |
+| Säntis | 2,502 | −18.7 / −21.6 / −24.9 | 16.3 / 19.6 / 16.1 | 6a / 5b / 5a |
+
+Mean miss against the station: the cold floor 3.7 °C from CHELSA, 4.5 °C from NASA POWER; the record low 6.2 and 6.7; the
+hottest day 3.1 and 1.4; the yearly lows' mean 3.9 and 4.4. The zone the station's at 1 and 0 of 10, 1.4 and 1.7 half
+zones off on average. On the Tibetan Plateau NASA POWER is 3 to 6 °C too warm; on the four Alpine summits both are too
+cold, NASA POWER by 6 to 8 °C, its cells 1.2 to 1.8 km below the summit and corrected by 9 to 12 °C (on cold nights a
+summit lies above the valleys' cold air, so a correction by height overshoots); in the Rockies both are within 1 to 3 °C.
+
+**The recommendation, revised:** no switch. CHELSA is a little nearer on the cold figures and NASA POWER clearly nearer
+on the hottest day; both put a mountain about a zone off. A switch costs a 5 TB pass and every page's cold figures for
+under 1 °C. Instead, say the margin: /about/how gives the station result, and a page whose height correction is large
+(over 800 m, about 5 °C) says so under "How cold it gets", with what the stations showed.

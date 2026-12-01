@@ -12,7 +12,7 @@
   import Helpful from './Helpful.svelte';
   import { utcDay } from './card';
 
-  let { report, grower, photo = null, posted, updated = null, rid, temp, full = false, why = null, own = null, headingLevel = 3, link = true, helpful = null }: {
+  let { report, grower, photo = null, posted, updated = null, rid, temp, full = false, why = null, own = null, headingLevel = 3, link = true, helpful = null, tally = null }: {
     report: Report & { writtenAs?: string };
     grower: { id: string; name: string; reports: number; recognised: string | null };
     photo?: string | null;
@@ -28,6 +28,8 @@
     headingLevel?: 2 | 3;
     /** False in the preview, before there is a report's page to read. */
     link?: boolean;
+    /** Round 149: the grower's Helpful marks in all, a plain count beside their name (shown above zero); never a title. */
+    tally?: { total: number; readers: number } | null;
     /** The Helpful count, with the button; null where there is no report to mark yet (the preview). */
     helpful?: number | null;
   } = $props();
@@ -50,7 +52,7 @@
     </div>
     <svelte:element this={`h${headingLevel}`} class="rtitle" id="report-{rid}-h"><i>{t.name}</i>{t.rest ? `, ${t.rest}` : ''}</svelte:element>
     {#if report.writtenAs}<p class="small muted">Written as <i>{report.writtenAs}</i>.</p>{/if}
-    <p class="rwho small"><a href="/growers/{grower.id}">{grower.name}</a> <span class="faint">{grower.reports} report{grower.reports === 1 ? '' : 's'}</span>{#if grower.recognised}<span class="recog" title="Recognised by the editor on {grower.recognised}: the editor's own judgment of a grower he knows, not a count">Recognised</span>{/if} · {where} · {day(updated ?? posted)}{#if updated && !full} (updated){/if}</p>
+    <p class="rwho small"><a href="/growers/{grower.id}">{grower.name}</a> <span class="faint">{grower.reports} report{grower.reports === 1 ? '' : 's'}</span>{#if tally && tally.total > 0}<span class="faint gtally">{' '}· marked helpful {tally.total.toLocaleString('en-GB')} time{tally.total === 1 ? '' : 's'}</span>{/if}{#if grower.recognised}<span class="recog" title="Recognised by the editor on {grower.recognised}: the editor's own judgment of a grower he knows, not a count">Recognised</span>{/if} · {where} · {day(updated ?? posted)}{#if updated && !full} (updated){/if}</p>
     {#if facts.length}<p class="rfacts small">{#each facts as f, i (i)}{i ? ' · ' : ''}{f}{/each}</p>{/if}
     {#if report.medium}
       <p class="rmed small"><span class="eyebrow">Medium</span> <span class="mbar" role="img" aria-label="{share}% mineral"><i style="width: {share}%"></i></span> {stepWords(report.medium.step)}{report.medium.pct != null ? ` (${report.medium.pct}%)` : ''}{#if report.medium.parts?.length || report.medium.other}{' · '}{[...(report.medium.parts ?? []).map(partLabel), ...(report.medium.other ? [report.medium.other] : [])].join(', ')}{/if}{#if report.medium.pot}{' · '}pot {report.medium.pot}{/if}</p>

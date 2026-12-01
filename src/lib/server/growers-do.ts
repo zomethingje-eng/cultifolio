@@ -74,6 +74,10 @@ export type RegistryOp =
   | { op: 'sweep'; day: string }
   | { op: 'problem'; id: string; slug: string; part: string; what: string; where: string; ip: string; day: string; now: string }
   | { op: 'problem-checked'; id: string; note: string; now: string }
+  | { op: 'helpful-tally'; gid: string; reader: string; on: boolean }
+  | { op: 'tallies'; gids?: string[] }
+  | { op: 'guide-helpful'; name: string; reader: string; on: boolean; gid: string | null }
+  | { op: 'guide-counts' }
   | { op: 'lists' };
 
 export type DeskAct = 'accept' | 'take-down' | 'restore' | 'photo-accept' | 'photo-down' | 'keep' | 'hold' | 'unhold' | 'block' | 'unblock' | 'trust-photos' | 'untrust-photos' | 'recognise' | 'unrecognise';
@@ -120,7 +124,7 @@ export async function registryOp(s: Storage, o: RegistryOp): Promise<unknown> {
       const r = await one<ReportIndex>(s, `r:${o.rid}`);
       if (!r || !liveCard(r)) return { ok: false, why: 'not-live' };
       if (o.gid && o.hash) { const g = await one<Grower>(s, `g:${o.gid}`); if (g && g.hash === o.hash && r.gid === o.gid) return { ok: false, why: 'own' }; }
-      return { ok: true, key: r.key };
+      return { ok: true, key: r.key, gid: r.gid };
     }
     case 'report': return (await one<ReportIndex>(s, `r:${o.rid}`)) ?? null;
     case 'grower': {
@@ -145,6 +149,43 @@ export async function registryOp(s: Storage, o: RegistryOp): Promise<unknown> {
       };
     }
     case 'act': return act(s, o);
+    case 'helpful-tally': {
+      // Round 149: each grower's Helpful marks in all and the distinct readers who gave them, kept as marks change, so a
+      // card, their page and the desk read one figure (the owner's decision: a plain count, never a title).
+      const kr = `hr:${o.gid}:${o.reader}`;
+      const got = await s.get<number>([`ht:${o.gid}`, `hd:${o.gid}`, kr]);
+      const total = got.get(`ht:${o.gid}`) ?? 0, readers = got.get(`hd:${o.gid}`) ?? 0, mine = got.get(kr) ?? 0;
+      const now = Math.max(0, mine + (o.on ? 1 : -1));
+      const puts: Record<string, number> = { [`ht:${o.gid}`]: Math.max(0, total + (o.on ? 1 : -1)), [`hd:${o.gid}`]: Math.max(0, readers + (mine === 0 && now > 0 ? 1 : mine > 0 && now === 0 ? -1 : 0)) };
+      if (now) puts[kr] = now;
+      await s.put(puts);
+      if (!now) await s.delete(kr);
+      return { ok: true, total: puts[`ht:${o.gid}`], readers: puts[`hd:${o.gid}`] };
+    }
+    case 'tallies': {
+      const want = o.gids ? new Set(o.gids) : null;
+      const out: Record<string, { total: number; readers: number }> = {};
+      for (const [k, v] of await s.list<number>({ prefix: 'ht:' })) { const g = k.slice(3); if (!want || want.has(g)) out[g] = { total: v, readers: 0 }; }
+      for (const [k, v] of await s.list<number>({ prefix: 'hd:' })) { const g = k.slice(3); if (out[g]) out[g].readers = v; }
+      return out;
+    }
+    case 'guide-helpful': {
+      // Round 149: Helpful on a guide, once per reader as on a report, kept here (a guide is a file of the site, not a card).
+      const mk = `gm:${o.name}:${o.reader}`;
+      const got = await s.get<number>([`gh:${o.name}`, mk]);
+      const n = got.get(`gh:${o.name}`) ?? 0, had = !!got.get(mk);
+      if (had === o.on) return { ok: true, helpful: n, on: had, changed: false };
+      const helpful = Math.max(0, n + (o.on ? 1 : -1));
+      await s.put({ [`gh:${o.name}`]: helpful, ...(o.on ? { [mk]: 1 } : {}) });
+      if (!o.on) await s.delete(mk);
+      if (o.gid) await registryOp(s, { op: 'helpful-tally', gid: o.gid, reader: o.reader, on: o.on });
+      return { ok: true, helpful, on: o.on, changed: true };
+    }
+    case 'guide-counts': {
+      const out: Record<string, number> = {};
+      for (const [k, v] of await s.list<number>({ prefix: 'gh:' })) out[k.slice(3)] = v;
+      return out;
+    }
     case 'problem': {
       if ((await one<string>(s, 'swept')) !== o.day) { await registryOp(s, { op: 'sweep', day: dayBefore(o.day) }); await s.put({ swept: o.day }); }
       const k = `pp:${o.ip}:${o.day}`;
@@ -335,11 +376,11 @@ export async function speciesOp(s: Storage, o: SpeciesOp): Promise<unknown> {
       const card = got.get(`c:${o.rid}`) as Card | undefined;
       if (!card) return { ok: false, why: 'not-live' };
       const had = !!got.get(mk);
-      if (had === o.on) return { ok: true, helpful: card.helpful, on: had };
+      if (had === o.on) return { ok: true, helpful: card.helpful, on: had, changed: false };
       card.helpful = Math.max(0, card.helpful + (o.on ? 1 : -1));
       await s.put({ [`c:${o.rid}`]: card, ...(o.on ? { [mk]: 1 } : {}) });
       if (!o.on) await s.delete(mk);
-      return { ok: true, helpful: card.helpful, on: o.on };
+      return { ok: true, helpful: card.helpful, on: o.on, changed: true };
     }
   }
 }

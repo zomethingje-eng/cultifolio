@@ -11,7 +11,11 @@
   import { rhsOf, usdaRange, usdaOfShown, USDA_YEARS_MIN, type HardinessFigures } from '$dossier/hardiness';
   import { tempN, tempUnit, type Units } from '$core/units';
   // `extremes`: the shown daily extremes, for round 113's chart and tiles (SPECIES 21: "How cold it gets").
-  type Shown = { years: number; minP01: number; maxP99: number; frostDaysPerYear: number; frostNights?: number; lows?: { from: number; t: Array<number | null> } };
+  type Shown = { years: number; minP01: number; maxP99: number; frostDaysPerYear: number; frostNights?: number; lapseAppliedM?: number; lows?: { from: number; t: Array<number | null> } };
+  /** Round 148: a height correction over this many metres is said beside the cold figures, with what the mountain stations showed (/about/how#stations). */
+  const BIG_LAPSE_M = 800;
+  const heightWords = (m: number) => (units === 'us' ? `${Math.round(Math.abs(m) * 3.28084).toLocaleString('en-GB')} ft` : `${Math.abs(m).toLocaleString('en-GB')} m`);
+  const degWords = (m: number) => (units === 'us' ? `${(Math.abs(m) * 0.0065 * 1.8).toFixed(1)} °F` : `${(Math.abs(m) * 0.0065).toFixed(1)} °C`);
   type Spread = { p10: number; p50: number; p90: number; cells: number };
   /** Round 137 (SPECIES 24): CHELSA's snow cover days and frost change frequency a year across the cells read, shown only where not zero. */
   let { hardiness, extremesShown, units, extremes = null, snowDays = null, freezeThaw = null }: { hardiness: HardinessFigures | null | undefined; extremesShown: boolean; units: Units; extremes?: Shown | null; snowDays?: Spread | null; freezeThaw?: Spread | null } = $props();
@@ -36,6 +40,7 @@
         <div class="tile"><div class="tl">Frost</div><div class="tv small">{frostWording(extremes)}</div></div>
         <div class="tile"><div class="tl">Hottest day in 100</div><div class="tv">{minus(t(extremes.maxP99))}</div></div>
       </div>
+      {#if extremes.lapseAppliedM != null && Math.abs(extremes.lapseAppliedM) > BIG_LAPSE_M}<p class="note" id="lapse-big">The typical cell lies {heightWords(extremes.lapseAppliedM)} {extremes.lapseAppliedM > 0 ? 'above' : 'below'} NASA POWER's cell, so these figures are corrected {degWords(extremes.lapseAppliedM)} {extremes.lapseAppliedM > 0 ? 'colder' : 'warmer'}. At mountain stations, corrections this large missed by several degrees, most often too cold on summits. <a href="/about/how#stations">The stations</a></p>{/if}
       {#if extremes.lows}<YearLows lows={extremes.lows} floorC={extremes.minP01} zone={u?.zone ?? null} {units} />{/if}
       {#if (snowDays && snowDays.p50 > 0) || (freezeThaw && freezeThaw.p50 > 0)}
         <p class="note" id="cold-chelsa">{#if snowDays && snowDays.p50 > 0}Snow covers the ground {snowDays.p50} days a year{range(snowDays)}. {/if}{#if freezeThaw && freezeThaw.p50 > 0}The temperature crosses 0 &deg;C, freezing or thawing, {freezeThaw.p50.toFixed(1)} times a year{range(freezeThaw, 1)}. {/if}The medians across {Math.max(snowDays?.cells ?? 0, freezeThaw?.cells ?? 0)} cells, CHELSA V2.1, 1981&ndash;2010.</p>

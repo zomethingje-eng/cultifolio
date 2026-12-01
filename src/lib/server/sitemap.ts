@@ -43,7 +43,7 @@ const mod = (lastmod: string | null | undefined) => (lastmod ? `<lastmod>${lastm
  * Each address's own day, in `sitemapUrls`' order, as the index's day numbers (`changed`, whole days since 1970): a species
  * page the day its dossier last changed in substance (src/lib/dossier/changed.ts), a genus row the latest of its species'
  * days (the row shows their photographs and figures), and the fixed pages none, as before. An entry without a day, an
- * index built before round sixty-three, is null here and given the corpus's build day by `sitemapChunk` (round
+ * index built before round sixty-three, is null here and carries no date (round 151; before it, the build day) (round
  * sixty-three; REVIEW-TRIAGE-61's deferred list). Once per index, as the addresses are.
  */
 const days = new WeakMap<IndexEntry[], Array<number | null>>();
@@ -97,7 +97,7 @@ export function sitemapIndex(urls: string[] | number, lastmod: string | null = n
  * One file of addresses. A day is given only to the pages the corpus makes (the species and the genus rows): the front
  * page and the about pages change with deploys, and a `lastmod` that does not track a page's changes teaches a crawler to
  * discount every one (round sixty-one; the corpus review, 15). Each page's own day from `sitemapDays` when the index
- * carries one (round sixty-three), else the corpus's build day.
+ * carries one (round sixty-three), else none (round 151; before it, the corpus's build day).
  */
 export function sitemapChunk(urls: string[], n: number, lastmod: string | null = null, own: ReadonlyArray<number | null> = []): string {
   const from = (n - 1) * SITEMAP_CHUNK;
@@ -105,7 +105,10 @@ export function sitemapChunk(urls: string[], n: number, lastmod: string | null =
 }
 /** One file of addresses from its own addresses and days: the build's `sitemap/<n>.json` (round seventy-six), or a slice of the whole. */
 export function sitemapPart(part: readonly string[], own: ReadonlyArray<number | null>, lastmod: string | null = null): string {
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${part.map((u, i) => `  <url><loc>${esc(BASE + u)}</loc>${FIXED.includes(u) ? '' : mod(dayIso(own[i]) ?? lastmod)}</url>`).join('\n')}\n</urlset>\n`;
+  // Round 151 (the search hand-off's 45; rules 1 and 2): a page's own day or none. The corpus's build day is no page's
+  // day: given to every page without one, it moved them all on each run and taught a crawler to discount the dates.
+  void lastmod;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${part.map((u, i) => `  <url><loc>${esc(BASE + u)}</loc>${FIXED.includes(u) ? '' : mod(dayIso(own[i]))}</url>`).join('\n')}\n</urlset>\n`;
 }
 /** How many files a sitemap of this many addresses is. */
 export const sitemapFiles = (urls: number) => Math.max(1, Math.ceil(urls / SITEMAP_CHUNK));

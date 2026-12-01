@@ -1,5 +1,5 @@
 import { ownSynonyms } from '$core/shown-names';
-import { speciesCards } from '$lib/server/growers-read';
+import { speciesCards, tallies } from '$lib/server/growers-read';
 import { postingOpen } from '$lib/server/growers';
 import { guideForSpecies } from '$lib/server/guides';
 import { error, redirect, isHttpError } from '@sveltejs/kit';
@@ -329,7 +329,8 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   const g = guideForSpecies({ name: d.name.scientific, family: d.name.family ?? null });
   // Shown once posting is open (the editor's secret set), or where reports or a guide exist: before then the section would
   // invite a report no one can post.
-  const growers = !postingOpen(platform) && !growerCards?.length && !g ? null : { cards: growerCards, guide: g ? { name: g.name, title: g.head.title, by: g.head.by, written: g.head.written, updated: g.head.updated, years: g.head.years, setting: g.head.setting } : null };
+  const growerTallies = growerCards?.length ? await tallies(platform, [...new Set(growerCards.map((c) => c.grower.id))]) : {};
+  const growers = !postingOpen(platform) && !growerCards?.length && !g ? null : { tallies: growerTallies, cards: growerCards, guide: g ? { name: g.name, title: g.head.title, by: g.head.by, written: g.head.written, updated: g.head.updated, years: g.head.years, setting: g.head.setting } : null };
   return {
     growers,
     viaPage: viaEntry ? { slug: viaEntry.slug, name: viaEntry.name } : null,
