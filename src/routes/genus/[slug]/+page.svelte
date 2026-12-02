@@ -74,7 +74,7 @@
   .sub { margin: 6px 0 0; color: var(--ink2); }
   .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 32px; margin-top: 14px; }
   .cols > section:only-child { grid-column: 1 / -1; max-width: 520px; }
-  .sec { margin: 0 0 6px; font-size: var(--fs-head); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mut, var(--ink3)); }
+  .sec { margin: 0 0 6px; } /* round 163: the site's section title (theme.css), not a label in capitals */
   blockquote { margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--ink); }
   blockquote p { margin: 0; }
   .rg { width: 100%; border-collapse: collapse; font-size: var(--fs-ui); }

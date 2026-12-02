@@ -69,95 +69,97 @@ test('r87p 3: /changes lists the rounds, newest first, each with its date and it
   // record and no entry. Then round 92 (flowering from GBIF's download), then round 91.
   // Rounds 161, 156 and 155 (the look: From growers, the species page, the bar and the type), then round 149; rounds 154,
   // 157 to 160 kept their records with round 156's entry.
-  await expect(heads.first()).toContainText('Round 161');
-  await expect(heads.nth(1)).toContainText('Round 156');
-  await expect(heads.nth(2)).toContainText('Round 155');
+  // Round 163 (the look across the site) first; rounds 162 and 164 kept a record and no entry.
+  await expect(heads.first()).toContainText('Round 163');
+  await expect(heads.nth(1)).toContainText('Round 161');
+  await expect(heads.nth(2)).toContainText('Round 156');
+  await expect(heads.nth(3)).toContainText('Round 155');
   // Round 149 (orders and Helpful totals), then round 148.
-  await expect(heads.nth(3)).toContainText('Round 149');
+  await expect(heads.nth(4)).toContainText('Round 149');
   // Round 148 (where your figure sits; a mountain's margin), then round 145.
-  await expect(heads.nth(4)).toContainText('Round 148');
+  await expect(heads.nth(5)).toContainText('Round 148');
   // Round 145 (a name Kew changed, Corrections), then round 144; rounds 146 and 147 kept a record and no entry.
-  await expect(heads.nth(5)).toContainText('Round 145');
+  await expect(heads.nth(6)).toContainText('Round 145');
   // Round 144 (how much stands behind each figure), then round 138; rounds 139 to 143 kept a record and no entry.
-  await expect(heads.nth(6)).toContainText('Round 144');
+  await expect(heads.nth(7)).toContainText('Round 144');
   // Round 138 (the medium and cold nights), then round 137.
-  await expect(heads.nth(7)).toContainText('Round 138');
+  await expect(heads.nth(8)).toContainText('Round 138');
   // Round 137 (new measures), then round 136.
-  await expect(heads.nth(8)).toContainText('Round 137');
+  await expect(heads.nth(9)).toContainText('Round 137');
   // Round 136 (shorter pages), then round 135.
-  await expect(heads.nth(9)).toContainText('Round 136');
+  await expect(heads.nth(10)).toContainText('Round 136');
   // Round 135 (literature, filled), then round 134.
-  await expect(heads.nth(10)).toContainText('Round 135');
+  await expect(heads.nth(11)).toContainText('Round 135');
   // Round 134 (Commons from the copies), then round 133.
-  await expect(heads.nth(11)).toContainText('Round 134');
+  await expect(heads.nth(12)).toContainText('Round 134');
   // Round 133 (literature, ready), then round 132.
-  await expect(heads.nth(12)).toContainText('Round 133');
+  await expect(heads.nth(13)).toContainText('Round 133');
   // Round 132 (the plant page's photographs), then round 131.
-  await expect(heads.nth(13)).toContainText('Round 132');
+  await expect(heads.nth(14)).toContainText('Round 132');
   // Round 131 (the plant page's foot), then round 130.
-  await expect(heads.nth(14)).toContainText('Round 131');
+  await expect(heads.nth(15)).toContainText('Round 131');
   // Round 130 (the plant page's comparison card), then round 129.
-  await expect(heads.nth(15)).toContainText('Round 130');
+  await expect(heads.nth(16)).toContainText('Round 130');
   // Round 129 (At home into the lens), then round 128.
-  await expect(heads.nth(16)).toContainText('Round 129');
+  await expect(heads.nth(17)).toContainText('Round 129');
   // Round 128 (the lens, Another species), then round 127.
-  await expect(heads.nth(17)).toContainText('Round 128');
+  await expect(heads.nth(18)).toContainText('Round 128');
   // Round 127 (the lens on your spaces), then round 126.
-  await expect(heads.nth(18)).toContainText('Round 127');
+  await expect(heads.nth(19)).toContainText('Round 127');
   // Round 126 (the lens, Outdoors), then round 125.
-  await expect(heads.nth(19)).toContainText('Round 126');
+  await expect(heads.nth(20)).toContainText('Round 126');
   // Round 125 (a plant page's actions and figures), then round 124.
-  await expect(heads.nth(20)).toContainText('Round 125');
+  await expect(heads.nth(21)).toContainText('Round 125');
   // Round 124 (a plant's identity check), then round 123.
-  await expect(heads.nth(21)).toContainText('Round 124');
+  await expect(heads.nth(22)).toContainText('Round 124');
   // Round 123 (a space's page, its label), then round 122.
-  await expect(heads.nth(22)).toContainText('Round 123');
+  await expect(heads.nth(23)).toContainText('Round 123');
   // Round 122 (the walking order, the move sheet), then round 121.
-  await expect(heads.nth(23)).toContainText('Round 122');
+  await expect(heads.nth(24)).toContainText('Round 122');
   // Round 121 (one home: the switch, the chips, the views), then round 120.
-  await expect(heads.nth(24)).toContainText('Round 121');
+  await expect(heads.nth(25)).toContainText('Round 121');
   // Round 120 (Today by space), round 119 (the first ten minutes), then round 118.
-  await expect(heads.nth(25)).toContainText('Round 120');
-  await expect(heads.nth(26)).toContainText('Round 119');
+  await expect(heads.nth(26)).toContainText('Round 120');
+  await expect(heads.nth(27)).toContainText('Round 119');
   // Round 118 (the year panel), round 117 (the lower page), then the rounds before it.
-  await expect(heads.nth(27)).toContainText('Round 118');
-  await expect(heads.nth(28)).toContainText('Round 117');
+  await expect(heads.nth(28)).toContainText('Round 118');
+  await expect(heads.nth(29)).toContainText('Round 117');
   // Rounds 116 (the iPhone sheet) and 115 (the photographs by kind, the chips).
-  await expect(heads.nth(29)).toContainText('Round 116');
-  await expect(heads.nth(30)).toContainText('Round 115');
-  await expect(heads.nth(30)).toContainText('24 November 2026');
+  await expect(heads.nth(30)).toContainText('Round 116');
+  await expect(heads.nth(31)).toContainText('Round 115');
+  await expect(heads.nth(31)).toContainText('24 November 2026');
   // Round 114 (the six answers and Habitat in brief), then rounds 113, 112 and 111 (the yearly lows drawn, the picker's groups, the photographs' copies), then round 108.
-  await expect(heads.nth(31)).toContainText('Round 114');
-  await expect(heads.nth(32)).toContainText('Round 113');
-  await expect(heads.nth(32)).toContainText('24 November 2026');
-  await expect(heads.nth(33)).toContainText('Round 112');
-  await expect(heads.nth(34)).toContainText('Round 111');
-  await expect(heads.nth(35)).toContainText('Round 108');
-  await expect(heads.nth(35)).toContainText('22 November 2026');
-  await expect(heads.nth(36)).toContainText('Round 107');
+  await expect(heads.nth(32)).toContainText('Round 114');
+  await expect(heads.nth(33)).toContainText('Round 113');
+  await expect(heads.nth(33)).toContainText('24 November 2026');
+  await expect(heads.nth(34)).toContainText('Round 112');
+  await expect(heads.nth(35)).toContainText('Round 111');
+  await expect(heads.nth(36)).toContainText('Round 108');
   await expect(heads.nth(36)).toContainText('22 November 2026');
-  await expect(heads.nth(37)).toContainText('Round 106');
-  await expect(heads.nth(37)).toContainText('21 November 2026');
-  await expect(heads.nth(38)).toContainText('Round 105');
+  await expect(heads.nth(37)).toContainText('Round 107');
+  await expect(heads.nth(37)).toContainText('22 November 2026');
+  await expect(heads.nth(38)).toContainText('Round 106');
   await expect(heads.nth(38)).toContainText('21 November 2026');
-  await expect(heads.nth(39)).toContainText('Round 104');
+  await expect(heads.nth(39)).toContainText('Round 105');
   await expect(heads.nth(39)).toContainText('21 November 2026');
-  await expect(heads.nth(40)).toContainText('Round 103');
+  await expect(heads.nth(40)).toContainText('Round 104');
   await expect(heads.nth(40)).toContainText('21 November 2026');
-  await expect(heads.nth(41)).toContainText('Round 102');
-  await expect(heads.nth(41)).toContainText('20 November 2026');
-  await expect(heads.nth(42)).toContainText('Round 100');
+  await expect(heads.nth(41)).toContainText('Round 103');
+  await expect(heads.nth(41)).toContainText('21 November 2026');
+  await expect(heads.nth(42)).toContainText('Round 102');
   await expect(heads.nth(42)).toContainText('20 November 2026');
-  await expect(heads.nth(43)).toContainText('Round 99');
+  await expect(heads.nth(43)).toContainText('Round 100');
   await expect(heads.nth(43)).toContainText('20 November 2026');
-  await expect(heads.nth(44)).toContainText('Round 98');
-  await expect(heads.nth(44)).toContainText('19 November 2026');
-  await expect(heads.nth(45)).toContainText('Round 95');
+  await expect(heads.nth(44)).toContainText('Round 99');
+  await expect(heads.nth(44)).toContainText('20 November 2026');
+  await expect(heads.nth(45)).toContainText('Round 98');
   await expect(heads.nth(45)).toContainText('19 November 2026');
-  await expect(heads.nth(46)).toContainText('Round 93');
-  await expect(heads.nth(47)).toContainText('Round 92');
-  await expect(heads.nth(48)).toContainText('Round 91');
-  await expect(heads.nth(49)).toContainText('Round 87');
+  await expect(heads.nth(46)).toContainText('Round 95');
+  await expect(heads.nth(46)).toContainText('19 November 2026');
+  await expect(heads.nth(47)).toContainText('Round 93');
+  await expect(heads.nth(48)).toContainText('Round 92');
+  await expect(heads.nth(49)).toContainText('Round 91');
+  await expect(heads.nth(50)).toContainText('Round 87');
   for (const n of [80, 81, 82, 84, 85, 86, 87, 91, 92, 93, 95, 98, 99, 100, 102, 103, 104, 105, 106, 107, 108, 111, 112, 113, 114, 115, 116, 117])await expect(page.locator(`#round-${n} a[href$="docs/REVIEW-ROUND-${n}.md"]`)).toHaveCount(1);
   await expect(page.locator('#round-83')).toHaveCount(0);
   // The one row of links, on every about page, the page being read marked.

@@ -730,16 +730,20 @@ p a, li a, .sub a, .small a, .muted a, .foot a, .secsub a, .mapcap a, .credits a
 .plain a:hover, a.plain:hover { text-decoration: underline; text-underline-offset: 2px; }
 
 /* The section head, one style wherever it stands: 13 px, 600, capitals spaced .08em, in the muted ink. */
-.eyebrow, .kick, .toollab, h2.sec, .secrule h2, .secrule h4, .sechead { font-size: var(--fs-head); letter-spacing: 0.08em; font-weight: 600; color: var(--mut); text-transform: uppercase; font-family: var(--ui); }
+.eyebrow, .kick, .toollab, .secrule h2, .secrule h4, .sechead { font-size: var(--fs-head); letter-spacing: 0.08em; font-weight: 600; color: var(--mut); text-transform: uppercase; font-family: var(--ui); }
 .card .lab, .factgrid b, .field > label, .field > .lbl, .field > span:first-child, table.wx th, .tile .fam, .azrow .fam { font-weight: 600; letter-spacing: 0.06em; color: var(--mut); }
-h2.sec { margin: var(--section-gap) 0 8px; }
+/* Round 163 (the look hand-off's 57): a section's title is a real h2 at the section size everywhere, as on the species page
+   (round 157); a label in capitals is the only use of capitals. */
+h2.sec { margin: var(--section-gap) 0 8px; font-family: var(--ui); font-size: var(--fs-2xl); font-weight: 600; line-height: 1.2; letter-spacing: 0; text-transform: none; color: var(--ink); }
 .secrule .line { background: var(--rule); }
 
-/* No cards: a block of figures is its rules. */
-.card, .mapbox, .factgrid, .cult, .paper, .grouphead, .tl, .emptybox, .idcard { box-shadow: none; border-radius: 0; background: transparent; }
-.card { border-top: 1px solid var(--rule); }
-.cards { gap: 0 24px; }
-.cards .card, .stat { padding: 10px 0 12px; }
+/* Round 163 (the look hand-off's 57): a card is the card colour, a 10 px corner, a one-pixel soft shadow and no border;
+   the other blocks of figures stay their rules. */
+.mapbox, .factgrid, .cult, .paper, .grouphead, .tl, .idcard { box-shadow: none; border-radius: 0; background: transparent; }
+.card, .emptybox { background: var(--card-bg); border: 0; border-radius: var(--r-card); box-shadow: var(--card-sh); }
+.cards { gap: 12px; }
+.cards .card { padding: 12px 14px; }
+.stat { padding: 10px 0 12px; }
 .card .val { font-size: 1.5rem; font-weight: 400; letter-spacing: 0; }
 .card .val .u { color: var(--mut); }
 .mapbox { border: 1px solid var(--rule); border-radius: 2px; }
@@ -756,7 +760,7 @@ h2.sec { margin: var(--section-gap) 0 8px; }
 .paper { border-top: 1px solid var(--rule2); padding: 10px 0; margin: 0; }
 .paper a { color: var(--link); font-weight: 400; }
 .tl { border-top: 1px solid var(--rule); padding: 0; }
-.emptybox { border: 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); border-radius: 0; padding: 16px 0 12px; }
+.emptybox { padding: 16px 18px 14px; }
 .grouphead { border-top: 1px solid var(--ink); padding: 12px 0; }
 /* A notice is words between two thin rules, on the paper (the review of stage 2's pages, 8: a warm ground and a warm bar
    down its left were the older look's). A fault's rule above is the fault's colour; its words stay ink. */
@@ -764,31 +768,31 @@ h2.sec { margin: var(--section-gap) 0 8px; }
 .notice.err, .notice.bad { border-top-color: var(--bad); }
 .notice.ok { border-top-color: var(--accent); }
 
-/* Controls: a 1 px edge, 4 px corners, no shadow. The primary is ink on paper turned round. */
-.btn { border-radius: var(--r); box-shadow: none; border-color: var(--ink); background: var(--bg); color: var(--ink); font-weight: 600; }
+/* Controls: a 1 px edge, an 8 px corner (round 163; 4 px until then), no shadow. The primary is ink on paper turned round. */
+.btn { border-radius: var(--r-ctl); box-shadow: none; border-color: var(--ink); background: var(--bg); color: var(--ink); font-weight: 600; }
 .btn:hover { border-color: var(--ink); color: var(--ink); background: var(--sunk); }
 .btn.primary, .btn.pri { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .btn.primary:hover, .btn.pri:hover { background: var(--ink2); border-color: var(--ink2); color: var(--bg); }
 .btn.danger { color: var(--bad); border-color: var(--bad); }
-.pill { border-radius: 3px; background: transparent; border: 1px solid var(--rule); color: var(--ink2); font-weight: 600; letter-spacing: 0.02em; padding: 2px 7px; }
+.pill { border-radius: 999px; background: transparent; border: 1px solid var(--rule); color: var(--ink2); font-weight: 600; letter-spacing: 0.02em; padding: 2px 7px; }
 .pill.ok, .pill.a { background: transparent; color: var(--accent); border-color: currentColor; }
 .pill.warn, .pill.w { background: transparent; color: var(--warm-ink); border-color: currentColor; }
 .pill.bad, .pill.b { background: transparent; color: var(--bad); border-color: currentColor; }
 .pill.cool, .pill.c { background: transparent; color: var(--cool); border-color: currentColor; }
-.chipbtn { border-radius: var(--r); box-shadow: none; border-color: var(--edge); background: var(--bg); color: var(--ink2); font-weight: 400; }
+.chipbtn { border-radius: 999px; box-shadow: none; border-color: var(--edge); background: var(--bg); color: var(--ink2); font-weight: 400; }
 .chipbtn:hover { color: var(--ink); border-color: var(--ink); }
 .chipbtn.on { background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 600; }
-.seg { border-radius: var(--r); box-shadow: none; border-color: var(--edge); background: var(--bg); }
+.seg { border-radius: var(--r-ctl); box-shadow: none; border-color: var(--edge); background: var(--bg); }
 .seg > a, .seg > button { font-weight: 400; color: var(--ink2); border-right-color: var(--rule); }
 .seg > .on, .seg > .on:hover { background: var(--ink); color: var(--bg); font-weight: 600; }
 /* The register links: plain links in a row, as the look's lines of links are (the review of stage 2's pages, 8). */
 .links { gap: 4px 18px; }
 .links a { border: 0; border-radius: 0; box-shadow: none; background: none; padding: 0; color: var(--link); font-weight: 400; font-size: var(--fs-md); }
 .links a:hover { color: var(--hov); text-decoration: underline; text-underline-offset: 2px; }
-.searchbar { border-radius: var(--r); box-shadow: none; background: var(--field); border-color: var(--edge); }
+.searchbar { border-radius: var(--r-ctl); box-shadow: none; background: var(--field); border-color: var(--edge); }
 .searchbar::placeholder { color: var(--mut); }
 .searchbar:focus { border-color: var(--ink); box-shadow: none; }
-.field input, .field textarea, .field select { border-radius: var(--r); background: var(--field); }
+.field input, .field textarea, .field select { border-radius: var(--r-ctl); background: var(--field); }
 .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--ink); box-shadow: none; }
 /* A plant's number is an identifier in the monospace, set as text: no filled chip (the review of stage 2's pages, 8). */
 .accno { border-radius: 0; background: none; padding: 0; color: var(--ink2); }

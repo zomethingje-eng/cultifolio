@@ -83,14 +83,22 @@ test('r87s3 2: with the reference not reached for the kind, the walk records non
 async function lookProblems(page: Page): Promise<string[]> {
   return page.evaluate(() => {
     const out: string[] = [];
+    // Round 163 (the look hand-off's 57, the owner's newer look): a card's one soft shadow, a control's 8 px corner and a
+    // card's 10 px, and a chip fully round; nothing else is shadowed or rounded further (it was no shadow and 4 px).
+    const probe = document.createElement('div');
+    probe.style.boxShadow = 'var(--card-sh)';
+    document.body.appendChild(probe);
+    const cardSh = getComputedStyle(probe).boxShadow;
+    probe.remove();
     const name = (el: Element) => `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}.${[...el.classList].join('.')}`;
     for (const el of document.querySelectorAll('main *')) {
       if (el.closest('.demobar, #demobar') || el.matches('input, select, option, textarea')) continue;
       const cs = getComputedStyle(el);
       if (cs.display === 'none') continue;
-      if (cs.boxShadow && cs.boxShadow !== 'none') out.push(`shadow ${name(el)} ${cs.boxShadow}`);
+      if (cs.boxShadow && cs.boxShadow !== 'none' && cs.boxShadow !== cardSh) out.push(`shadow ${name(el)} ${cs.boxShadow}`);
       const r = Math.max(...[cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomLeftRadius, cs.borderBottomRightRadius].map((v) => parseFloat(v) || 0));
-      if (r > 4) out.push(`radius ${name(el)} ${r}`);
+      const round = r >= el.getBoundingClientRect().height / 2 - 0.5; // a chip or pill, fully round
+      if (r > 10 && !round) out.push(`radius ${name(el)} ${r}`);
       if (el.matches('.accno, .pill, .chip, .fnchip')) {
         const filled = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent';
         const edged = ['Top', 'Right', 'Bottom', 'Left'].some((s) => parseFloat(cs.getPropertyValue(`border-${s.toLowerCase()}-width`)) > 0);
@@ -101,7 +109,7 @@ async function lookProblems(page: Page): Promise<string[]> {
   });
 }
 
-test('r87s3 3: the tracker pages in the look: no shadows, corners of 4 px at most, no number or state in a box; none wider than a 320 px screen @phone', async ({ page }) => {
+test('r87s3 3: the tracker pages in the look: one soft card shadow at most, corners of 10 px at most but on a round chip, no number or state in a box (round 163); none wider than a 320 px screen @phone', async ({ page }) => {
   test.setTimeout(120_000);
   allowWrites(seedWait());
   await page.goto('/plants'); await ready(page);

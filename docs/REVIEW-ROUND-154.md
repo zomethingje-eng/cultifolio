@@ -170,4 +170,22 @@ The first screen says each figure's source by name; its period, the day read and
 
 ## Gate and deploy
 
-(Written at the gate.)
+Rounds 154 to 162 and 164 gated together in the project, from PowerShell, Chromium at two workers, WebKit and Firefox at
+one. Five gates failed before the sixth passed, each on a test and not on the site save one:
+
+- gate 1: r82d in WebKit (the field lay under the pinned bar; it is scrolled to the centre first) and r62w in Firefox (the
+  licence's cut read by bounding boxes);
+- gate 2: a unit test of the search's rate limit, once (passed on the rerun);
+- gate 3: r80u offline 3 in WebKit, **a fault in the site**: round 162's offer asked whether posting is open on an offline
+  page and its request rejected unhandled. It now asks only where there is a moment to offer and treats no answer as no
+  offer;
+- a check of its own in WebKit and Firefox in the clone (asked by the owner): r161a's counts read from the server, r87s3's
+  day counted in the browser's own day, r161a run in Chromium alone (every engine shares the one server);
+- gate 4: r81h, the hybrid table behind the day's index (made again: 649);
+- gate 5: r76p strip 2 (the strip's top moves with the words above it; it is held by its gaps, height and tiles), r106b and
+  r87s2 2 in Firefox and WebKit (the From growers tab carries the live count once other tests post).
+
+Gate 6, 2 December 2026: 6,759 unit tests, 3,236 browser tests, every test first time in every engine. svelte-check 0
+errors in 2,067 files. Committed as 1065f02 and pushed; `node scripts/deploy.mjs` deployed version 8ef60d81 at 09:10 UTC,
+live check 24 of 24. IndexNow's key file served; its first announce of 2 December was refused (403), left for the owner
+(Cloudflare's bot settings). Round 163 waits for the owner's word.

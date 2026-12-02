@@ -5,7 +5,23 @@ import { catalogueRows, rowItemsOf, featuredOfCorpus, byOf, chipOf, homeWindow, 
 import { grownChipFrom, grownFrom } from '$lib/ui/ref/most-grown';
 import { lookupOf } from '$lib/server/lookup';
 import { browseCounts, hasBrowse } from '$lib/browse/load.server';
+import { lists, speciesCards } from '$lib/server/growers-read';
+import { shareTitle, utcDay } from '$lib/growers/card';
+import type { Report } from '$lib/growers/report';
 import type { PageServerLoad } from './$types';
+
+/**
+ * Round 163 (the look hand-off's 57): the three newest live growers' reports for the front page, only once the site holds
+ * three or more; until then none, and nothing stands in their place. Each its title by rule, its grower and its day.
+ */
+async function newestReports(platform: App.Platform | undefined): Promise<Array<{ rid: string; title: string; name: string; who: string; on: string; loss: boolean }> | null> {
+  const l = await lists(platform as never).catch(() => null);
+  if (!l || l.reports.length < 3) return null;
+  const newest = [...l.reports].sort((a, b) => ((b.updated ?? b.posted) < (a.updated ?? a.posted) ? -1 : 1)).slice(0, 3);
+  const out = await Promise.all(newest.map(async (r) => { const c = (await speciesCards(platform as never, r.key).catch(() => null))?.cards.find((x) => x.rid === r.rid); return c ? { rid: r.rid, title: shareTitle(c.report as Report), name: (c.report as Report).species.name, who: c.grower.name, on: utcDay(c.updated ?? c.posted), loss: (c.report as Report).kind === 'loss' } : null; }));
+  const got = out.filter((x): x is NonNullable<typeof x> => !!x);
+  return got.length >= 3 ? got : null;
+}
 
 /** Rows in the first window: a phone shows about ten; the rest come from /api/rows as the reader nears the end (round forty-seven, 1). */
 export { HOME_WINDOW as _WINDOW } from '$lib/server/catalogue';
@@ -97,6 +113,8 @@ export const load: PageServerLoad = async ({ platform, fetch, setHeaders, url, c
     notChecked: without.notChecked,
     notAsked: without.notAsked,
     pending: without.pending,
-    grown
+    grown,
+    // Drawn on the front page only, never on a catalogue address (`browsable` is whether the corpus has a browse table).
+    growersNewest: byParam != null || !!w.open || chip !== 'all' || fromValid || atValid ? null : await newestReports(platform)
   };
 };

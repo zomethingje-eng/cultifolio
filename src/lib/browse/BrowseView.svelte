@@ -270,12 +270,12 @@
   .count { margin: 0; font-size: 1.75rem; font-weight: 400; line-height: 1.2; }
   .title { margin: 0; color: var(--ink2); }
   .pills { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; font-size: var(--fs-head); }
-  .pills li { border: 1px solid var(--edge, var(--field-edge)); border-radius: 4px; padding: 1px 2px 1px 8px; display: flex; align-items: center; gap: 2px; }
+  .pills li { border: 1px solid var(--edge, var(--field-edge)); border-radius: 999px; padding: 1px 2px 1px 8px; display: flex; align-items: center; gap: 2px; }
   .pills li a { padding: 0 6px; }
   .pills li.clear { border: 0; }
   .wide { margin: 10px 0 0; font-size: var(--fs-ui); color: var(--ink2); }
   .tools { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin: 12px 0; font-size: var(--fs-ui); }
-  .views { display: flex; border: 1px solid var(--edge, var(--field-edge)); border-radius: 4px; overflow: hidden; }
+  .views { display: flex; border: 1px solid var(--edge, var(--field-edge)); border-radius: var(--r-ctl); overflow: hidden; }
   .views a { padding: 3px 12px; }
   .views a[aria-current] { background: var(--ink); color: var(--bg); }
   .sort a[aria-current] { font-weight: 600; color: var(--ink); }
@@ -289,7 +289,7 @@
   .list tr.yours th { box-shadow: inset 3px 0 0 var(--link, var(--accent)); padding-left: 6px; }
   .into, .pills a, .views a, .line a, .more a, .fixes a { text-decoration: none; }
   .into:hover, .pills a:hover, .line a:hover, .more a:hover, .fixes a:hover { text-decoration: underline; }
-  .tiles img, .noph { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 2px; background: var(--rule2, var(--rule)); }
+  .tiles img, .noph { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: var(--r-card); /* round 163: the species page's photograph's corner */ background: var(--rule2, var(--rule)); }
   .noph { display: flex; align-items: center; justify-content: center; text-align: center; padding: 8px; box-sizing: border-box; font-size: var(--fs-sm); color: var(--mut, var(--ink3)); background: none; border: 1px solid var(--rule); }
   .nm { margin-top: 6px; font-size: var(--fs-base); }
   .com, .meta, .cred { font-size: var(--fs-head); color: var(--ink2); overflow-wrap: anywhere; }
@@ -315,7 +315,7 @@
     .views.pv { display: flex; }
     .views.wide-only { display: none; }
     .views.pv a { min-height: 44px; display: inline-flex; align-items: center; }
-    .filters { min-height: 44px; padding: 0 14px; border: 1px solid var(--edge, var(--field-edge)); border-radius: 4px; background: var(--field, var(--bg)); color: var(--ink); font: inherit; }
+    .filters { min-height: 44px; padding: 0 14px; border: 1px solid var(--edge, var(--field-edge)); border-radius: var(--r-ctl); background: var(--field, var(--bg)); color: var(--ink); font: inherit; }
     .rail { display: none; padding: 8px 0 16px; border-bottom: 1px solid var(--ink); }
     .rail.open { display: block; }
     /* A tip's 44 px target is centred on its "?" (Tip.svelte), and the last "?" of a line sits at the rail's right edge:

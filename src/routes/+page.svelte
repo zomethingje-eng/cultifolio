@@ -1131,6 +1131,7 @@
     <section class="factsline" aria-label="What this is">
       <p>{fmtN(data.total)} plant species, named as Kew's World Checklist names them, with wild records from GBIF and iNaturalist, and for {fmtN(data.withClimate)} of them the climate where they grow. Free, with no account, no adverts and no tracking. Your own plants stay on your device unless you turn on sync, which is encrypted before it leaves.</p>
     </section>
+    {@render growersNewest()}
     <section class="browselate">
       <div>
         <h2 class="sechead">Browse</h2>
@@ -1149,7 +1150,17 @@
       {/if}
     </section>
   {/if}
-  {#if !leading && !front}
+  {#snippet growersNewest()}
+  {#if data.growersNewest}
+    <!-- Round 163 (the look hand-off's 57): the three newest live reports, drawn only once the site holds three or more. -->
+    <section class="frontgrowers" aria-labelledby="front-growers-h">
+      <h2 class="sechead" id="front-growers-h">From growers</h2>
+      <ul class="fglist">{#each data.growersNewest as g (g.rid)}<li><a href="/growers/report/{g.rid}"><span class="fgk">{g.loss ? 'Loss report' : "Grower's report"}</span><span class="fgt"><i>{g.name}</i>{g.title.slice(g.name.length)}</span><span class="fgw">{g.who} · {g.on}</span></a></li>{/each}</ul>
+      <p class="small"><a href="/growers/reports">All growers' reports ›</a> · Each is one grower's, signed and dated.</p>
+    </section>
+  {/if}
+{/snippet}
+{#if !leading && !front}
   <div class="headwrap" class:searching={searchMode} class:withwelcome={showWelcome}>
   <!-- To a visitor the head says what this is in three short lines, not a 62-word sentence that read as a disclaimer, and then
        shows it: one species' figures and its chart, as its page shows them (round sixty; visitor 1, the self-review's
@@ -1257,6 +1268,8 @@
       <div><h2 class="colh">The habitat, then your home</h2><p>Wild records from GBIF, kept only where they lie inside the native range, give the habitat's climate month by month; your own plant's space is set beside its species' habitat figures.</p></div>
       <div><h2 class="colh">Open, private, free</h2><p>There is no account, no tracking, no analytics and no advertising. The app is open source, under the GNU AGPL 3.0 (<a href="/about#source">the source</a>).</p></div>
     </section>
+    <!-- Round 163: the newest growers' reports under the search and the proof, never between the pitch and the box. -->
+    {@render growersNewest()}
     <section class="browselate front">
       <div>
         <h2 class="sechead">Browse</h2>
@@ -1453,7 +1466,7 @@
   /* `height: auto`, or the img's height attribute (240) beats the aspect ratio: a loaded photograph drew 240 px tall in a
      112 px tile, and the live strip was 320 px high (round sixty-two; outside review A10, B1: the fixture's photographs
      never load, so no test saw it). */
-  .ftile img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; display: block; background: var(--sunk); border-radius: 2px; }
+  .ftile img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; display: block; background: var(--sunk); border-radius: var(--r-card); }
   .ftile .fph { width: 100%; aspect-ratio: 1; }
   .ftile .fnm { display: block; padding: 6px 0 0; font-family: var(--ui); font-style: normal; font-size: var(--fs-md); font-weight: 400; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ftile .fcom { display: block; padding: 1px 0 8px; font-size: var(--fs-xs); color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1552,7 +1565,7 @@
   .leadmore { margin: 12px 0 0; font-size: 0.875rem; }
   .muted2 { color: var(--mut); }
   .leadph { margin: 0; }
-  .leadph img { width: 300px; height: 300px; object-fit: cover; border-radius: 2px; background: var(--sunk); }
+  .leadph img { width: 300px; height: 300px; object-fit: cover; border-radius: var(--r-card); background: var(--sunk); }
   .leadph figcaption { margin-top: 6px; font-size: 0.75rem; color: var(--mut); overflow-wrap: anywhere; }
   .factsline { padding: 24px 0; border-bottom: 1px solid var(--rule); }
   /* The front page (round 102): the pitch, the large box, "Try", then the proof and the rest, each under a rule. */
@@ -1599,6 +1612,13 @@
   .factsline p { margin: 0; font-size: 1.0625rem; max-width: 70ch; }
   .browselate { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; padding: 24px 0; border-bottom: 1px solid var(--rule); }
   .browselate h2 { margin: 0 0 8px; }
+  .frontgrowers { margin: 28px 0 0; }
+  .fglist { list-style: none; margin: 8px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: 12px; }
+  .fglist a { display: grid; gap: 4px; padding: 12px 14px; border-radius: var(--r-card); background: var(--band-warm); color: var(--ink); text-decoration: none; height: 100%; box-sizing: border-box; }
+  .fglist a:hover .fgt { text-decoration: underline; }
+  .fgk { font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); }
+  .fgt { font-size: var(--fs-md); }
+  .fgw { font-size: var(--fs-sm); color: var(--ink3); }
   .browse { border-collapse: collapse; width: 100%; font-size: var(--fs-base); }
   .browse td { padding: 8px 0; border-top: 1px solid var(--rule2); overflow-wrap: anywhere; } /* round 154: at 200% text on 320 px the larger type made the table 334 px wide */
   .browse td.n { overflow-wrap: normal; white-space: nowrap; } /* a count is never broken */

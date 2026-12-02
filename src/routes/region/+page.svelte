@@ -51,7 +51,7 @@
   .lead { max-width: 70ch; color: var(--ink2); margin: 8px 0 18px; padding-bottom: 14px; border-bottom: 1px solid var(--ink); }
   .cols { columns: 3 280px; column-gap: 40px; }
   .l1 { break-inside: avoid-column; margin-bottom: 18px; }
-  .sec { margin: 0 0 6px; font-size: var(--fs-head); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mut, var(--ink3)); }
+  .sec { margin: 0 0 6px; } /* round 163: the site's section title (theme.css), not a label in capitals */
   .sec a { color: inherit; }
   .l2 { margin: 10px 0 2px; font-size: var(--fs-base); font-weight: 600; border-top: 1px solid var(--rule); padding-top: 6px; }
   .l3, .countries { list-style: none; margin: 0; padding: 0; font-size: var(--fs-ui); }
