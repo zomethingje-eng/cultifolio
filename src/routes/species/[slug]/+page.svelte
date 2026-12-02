@@ -9,6 +9,7 @@
   import { myMonthsShift } from '$climate/my-months';
   import UnitSwitch from '$lib/ui/ref/UnitSwitch.svelte';
   import HabitatLine from '$lib/ui/ref/HabitatLine.svelte';
+  import { SPAN_WORDS } from '$climate/small-scale';
   import Term from '$lib/ui/ref/Term.svelte';
   import Placeholder from '$lib/ui/Placeholder.svelte';
   import { replaceState, beforeNavigate } from '$app/navigation';
@@ -910,6 +911,7 @@
       {#if coarse}Each figure is the median across the {d.climate.cells} areas of the {d.climate.records} in-range records placed only to within {coarse.km} km, each area the mean of the land <Term k="cell">cells</Term> around it, with the <Term k="range">10th–90th percentile span</Term> across those areas after the slash where it differs. No cold floor or other daily extreme is derived from such records. The typical area, near {d.climate.at.lat}, {d.climate.at.lon}, is the one whose coldest month is nearest the median.
       {:else}Each figure is the median across the {d.climate.cells} grid <Term k="cell">cells</Term> {#if d.climate.seaCells}on land that hold in-range records ({d.climate.records} records in those cells; {d.climate.seaCells} more {d.climate.seaCells === 1 ? 'cell holds' : 'cells hold'} records but no land by the elevation layer, so those records sit at sea and the {d.climate.seaCells === 1 ? 'cell is' : 'cells are'} left out){:else}holding the {d.climate.records} in-range records{/if}, with the <Term k="range">10th–90th percentile span</Term> across those cells after the slash where it differs. A dash is a month one or more of those cells has no figure for in the grid (a variable CHELSA does not carry there), so no median is taken rather than one over fewer cells. Extremes and elevation were read at <Term k="typicalSpot">a typical spot in the range</Term>, cell {d.climate.cell} ({d.climate.at.lat}, {d.climate.at.lon}).{/if}
       {#if d.climate.extremes}Over {d.climate.extremes.years} years there: absolute minimum {temp(d.climate.extremes.minAbs, u, 1)}, 1st-percentile night {temp(d.climate.extremes.minP01, u, 1)}, 99th-percentile day {temp(d.climate.extremes.maxP99, u, 1)}.{/if}{#if u === 'us'}{' '}Shown in Fahrenheit and inches; the sources measure in °C and mm.{/if}
+      The small charts under the year are each scaled to this species, from the lowest to the highest figure each draws (its 10th to 90th percentile included), and never tighter than {SPAN_WORDS}. A chart that needed more says "wider scale".
       Normals: {d.climate.src.normals}. Across the range: {d.climate.src.envelope}.{#if d.climate.src.extremes}{' '}Extremes: {d.climate.src.extremes}.{/if}{#if d.climate.src.elevation}{' '}Elevation: {d.climate.src.elevation}.{/if}
       </div>
     </details>

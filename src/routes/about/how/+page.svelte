@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { SPAN_WORDS } from '$climate/small-scale';
   import { setCrumb } from '$lib/ui/crumb.svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
   import { ALLOWED, NEVER } from '$lib/growers/report';
@@ -845,11 +846,11 @@
   </ul>
   </details>
   <h3 id="year-panel">The year panel</h3>
-  <p class="sum">A species page draws the habitat's year as three charts and four thin rows on one month axis, with a table of the same figures.</p>
+  <p class="sum">A species page draws the habitat's year as three charts and five small charts on one month axis, with a table of the same figures.</p>
   <details class="full in-full"><summary>The rules in full<span class="sr">: the year panel</span></summary>
   <ul class="rules">
     <li>Temperature (days, nights dashed, the cold floor dotted where the extremes are on file), rain (bars, the 10th to 90th span as whiskers) and light (the open sky's DLI) each have their own scale. This month is shaded, and its figure is named beside the chart's name.</li>
-    <li>Day length, humidity, VPD, wind and, where the page holds it, cloud cover are thin rows on fixed scales, so two species can be compared by eye: 0 to 24 h, 40 to 75%, 0 to 2 kPa, 0 to 6 m/s and 0 to 100%, from the 1st and 99th percentiles of the reference's months. A month outside a scale is drawn at its edge; the table holds its figure.</li>
+    <li id="small-scales">Day length, humidity, VPD, wind and, where the page holds it, cloud cover are five small charts, each scaled to the species. A chart's scale runs from the lowest to the highest figure it draws (the months, their 10th to 90th percentile, and your figures under "Compare with"), with 6% room. It is centred on that range and slid back inside what is possible: nothing below zero, humidity and cloud cover not above 100%, day length 0 to 24 h. Each is never tighter than a set span: {SPAN_WORDS}. A chart that needed more says "wider scale"; the figure printed over it, "low–high over the year", is the same either way. The spans are from every page with a climate on 2 December 2026: for day length, the year's swing nine in ten habitats stay within; for the others, the range, spread included, three in four stay within; each rounded. No figure is drawn anywhere but at its own height (until 2 December 2026 the scales were fixed for every species, and a month beyond one was drawn at its edge).</li>
     <li>Day length is computed, not read: the hours the sun's centre is above −0.833° (the standard refraction and the sun's half-width) on the 15th of each month, at the typical cell's latitude.</li>
     <li>Table shows the charts' figures, each median with its 10th to 90th span where the span differs. It is read by screen readers in either view. CSV gives the table as shown, made in your browser; JSON is the page's record.</li>
     <li id="day-to-night">Day to night is the month's median day less its median night, to a tenth of a degree: the difference of the two medians, not a median of each cell's difference. The table and its CSV say so.</li>

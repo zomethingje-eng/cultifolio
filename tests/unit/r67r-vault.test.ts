@@ -180,10 +180,16 @@ describe('R13: the cost of each change', () => {
     expect(n('get:changes')).toBe(0);
   });
   it('base: saveSnapshot writes the fold as it is, and the next load reads only what came after', async () => {
-    let { store } = await boot();
+    let { store, vault } = await boot();
     await store.collection.load();
     for (let i = 0; i < 5; i++) await store.collection.addAccession({ taxonName: `Aloe ${i}` });
-    await settle(); // the order store's numbers go on after the wipe before this test, so its first write catches up first
+    // The order store's numbers go on after the wipe before this test, so its first write catches up first. Round 166's
+    // gate (2 December 2026): a fixed 20 ms was not always enough under the gate's load, and the snapshot was taken three
+    // changes short of the log (`changes` 3, not 0). Wait for the catch-up itself: the fold's frontier at the vault's last
+    // arrival (the frontier is the collection's own, read here only to know the catch-up is done).
+    const frontier = () => (store.collection as unknown as { lastSeq: number }).lastSeq;
+    for (let i = 0; i < 250 && frontier() !== (await vault.lastArrival()); i++) await settle();
+    expect(frontier()).toBe(await vault.lastArrival());
     expect(await store.collection.saveSnapshot()).toBe(true);
     ({ store } = await boot());
     await store.collection.load();

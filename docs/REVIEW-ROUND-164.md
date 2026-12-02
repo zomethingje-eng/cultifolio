@@ -95,3 +95,12 @@ photograph gone at its source when it was copied (bulk/img/gone.txt), whose copy
 same missing address either way until its next build drops or replaces it (scripts/dev/r164-left.ts says which, writing
 nothing). One served copy read back: 200, image/jpeg, 71,843 bytes against its copy's 212,685. `LEAD_Q80` on;
 /about/how (#lead-q80) says so.
+
+## Gate and deploy
+
+The first gate stopped at its unit tests: r74-spaces holds "place" to a geographic place, and the aim's first words were
+"the first place a grower looks up a species"; reworded "where a grower looks first for a species". The second gate,
+2 December 2026: 6,768 unit tests, 3,240 browser tests, every test first time in every engine; svelte-check 0 errors in
+2,072 files. Committed as 1fe2aa8 and pushed; `node scripts/deploy.mjs` deployed version 889f440a, live check 24 of 24.
+Read back on the live site: /species/aa-weddelliana's lead asks https://img.cultifolio.com/q80/commons/b0/b092c01adc3152af.jpg
+(200, 193,059 bytes), and /about holds the aim.

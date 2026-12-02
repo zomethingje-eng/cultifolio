@@ -23,6 +23,7 @@
   import { readSetting, writeSetting } from '$lib/ui/stored';
   import type { Accession, Location } from '$lib/db/types';
   import { dayToNight } from './day-night';
+  import { smallScale, type SmallKey } from '$climate/small-scale';
   import { rangeLine, RANGE_NOTE, NIGHTS, DAYS, RAIN, LIGHT, HELD, COLDEST } from '$climate/lens-range';
   import UnitSwitch from './UnitSwitch.svelte';
   type M = { tmax: number; tmin: number; tmean: number; precipMm: number; dli?: number; rh?: number; vpdKpa?: number; windMs?: number; cloudPct?: number };
@@ -37,8 +38,6 @@
 
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  /** The fixed spans of the thin rows across every page (the corpus's 1st to 99th percentile rounded out; /about/how). */
-  const SPANS = { day: [0, 24], rh: [40, 75], vpd: [0, 2], wind: [0, 6], cloud: [0, 100] } as const; // round 137: cloud cover on the whole 0 to 100%
   let view = $state<'chart' | 'table'>('chart');
   let mine = $state(true);
   /** The 10th–90th span is shown only where it differs from the median, as the month table showed it (rounds 61 to 117). */
@@ -205,7 +204,7 @@
     return { lo, hi, ticks };
   }
   const y = (v: number, sc: { lo: number; hi: number }, h: number, top = 6, bot = 6) => top + ((sc.hi - v) / (sc.hi - sc.lo)) * (h - top - bot);
-  const path = (vals: Array<number | undefined>, sc: { lo: number; hi: number }, h: number) => vals.map((v, k) => (v == null || !Number.isFinite(v) ? '' : `${k ? 'L' : 'M'}${x(k).toFixed(1)},${y(v, sc, h).toFixed(1)}`)).join('');
+  const path = (vals: Array<number | null | undefined>, sc: { lo: number; hi: number }, h: number) => vals.map((v, k) => (v == null || !Number.isFinite(v) ? '' : `${k && vals[k - 1] != null && Number.isFinite(vals[k - 1]) ? 'L' : 'M'}${x(k).toFixed(1)},${y(v, sc, h).toFixed(1)}`)).join('');
   const band = (lo: Array<number | undefined>, hi: Array<number | undefined>, sc: { lo: number; hi: number }, h: number) => {
     if (lo.some((v) => v == null) || hi.some((v) => v == null)) return '';
     const up = hi.map((v, k) => `${k ? 'L' : 'M'}${x(k).toFixed(1)},${y(v!, sc, h).toFixed(1)}`).join('');
@@ -228,16 +227,22 @@
   const hasCloud = $derived(months.every((m) => m.cloudPct != null));
   const lDli = $derived(col((m) => m.dli, months)), l10 = $derived(col((m) => m.dli, p10)), l90 = $derived(col((m) => m.dli, p90));
   const lSc = $derived(hasDli ? scale([...(l10 as number[]), ...(l90 as number[]), ...(spaceMol != null ? [spaceMol] : []), ...((oDli ?? []) as number[])], 10, true) : null);
-  // Thin rows on fixed spans.
+  // The small charts' rows: what each draws (its scale is made below, from all of it).
   const rows = $derived([
-    { k: 'day', label: 'Day length', unit: 'h', v: Array.from({ length: 12 }, (_, k) => days[hm(k)]), lo: null as Array<number | undefined> | null, hi: null as Array<number | undefined> | null, span: SPANS.day, d: 1 },
-    { k: 'rh', label: 'Humidity', unit: '%', v: col((m) => m.rh, months), lo: col((m) => m.rh, p10), hi: col((m) => m.rh, p90), span: SPANS.rh, d: 0 },
-    { k: 'vpd', label: 'Dryness of the air', unit: 'kPa', v: col((m) => m.vpdKpa, months), lo: col((m) => m.vpdKpa, p10), hi: col((m) => m.vpdKpa, p90), span: SPANS.vpd, d: 2 },
-    { k: 'wind', label: 'Wind', unit: 'm/s', v: col((m) => m.windMs, months), lo: col((m) => m.windMs, p10), hi: col((m) => m.windMs, p90), span: SPANS.wind, d: 1 },
+    { k: 'day' as SmallKey, label: 'Day length', unit: 'h', v: Array.from({ length: 12 }, (_, k) => days[hm(k)]), lo: null as Array<number | undefined> | null, hi: null as Array<number | undefined> | null, d: 1 },
+    { k: 'rh' as SmallKey, label: 'Humidity', unit: '%', v: col((m) => m.rh, months), lo: col((m) => m.rh, p10), hi: col((m) => m.rh, p90), d: 0 },
+    { k: 'vpd' as SmallKey, label: 'Dryness of the air', unit: 'kPa', v: col((m) => m.vpdKpa, months), lo: col((m) => m.vpdKpa, p10), hi: col((m) => m.vpdKpa, p90), d: 2 },
+    { k: 'wind' as SmallKey, label: 'Wind', unit: 'm/s', v: col((m) => m.windMs, months), lo: col((m) => m.windMs, p10), hi: col((m) => m.windMs, p90), d: 1 },
     // Round 137 (SPECIES 24): CHELSA V2.1's cloud area fraction, drawn only where every month holds it (a page read before has none).
-    { k: 'cloud', label: 'Cloud cover', unit: '%', v: col((m) => m.cloudPct, months), lo: col((m) => m.cloudPct, p10), hi: col((m) => m.cloudPct, p90), span: SPANS.cloud, d: 0 }
+    { k: 'cloud' as SmallKey, label: 'Cloud cover', unit: '%', v: col((m) => m.cloudPct, months), lo: col((m) => m.cloudPct, p10), hi: col((m) => m.cloudPct, p90), d: 0 }
   ].filter((r) => r.v.every((v) => v != null)));
-  const clamp = (v: number, sp: readonly [number, number]) => Math.max(sp[0], Math.min(sp[1], v));
+  /**
+   * Rounds 165 and 166 (the charts hand-off's 59 and 60): each small chart on its own scale, made from everything it draws
+   * (the months, the spread, and the reader's figures under "Compare with"), never tighter than its measure's minimum span
+   * (`$climate/small-scale`). No figure is drawn anywhere but at its own height; until round 164 a month beyond a fixed
+   * span was drawn at its edge.
+   */
+  const scaled = $derived(rows.map((r) => ({ ...r, sc: smallScale(r.k, [...r.v, ...(r.lo ?? []), ...(r.hi ?? []), ...(oRow(r.k) ?? []), ...(r.k === 'day' && sDays ? sDays : [])]) })));
   const fmt = (v: number | undefined, d: number) => (v == null ? '–' : v.toFixed(d));
   const now10 = (lo: Array<number | undefined> | null, hi: Array<number | undefined> | null, d: number) => (lo && hi && lo[now] != null && hi[now] != null ? `${fmt(lo[now], d)}–${fmt(hi[now], d)}` : '');
 
@@ -256,11 +261,11 @@
 
   /** What the read-out says, for a screen reader too: the month, whose, and each chart's figure for it. */
   const readText = $derived(`${MONTH[sel]}${s ? `, ${MONTH[hm(sel)]} at the habitat` : ''}: days ${tDay[sel]} ${tu}, nights ${tNight[sel]} ${tu}, rain ${rain(rMm[sel] ?? 0, units)}${lSc ? `, light ${fmt(lDli[sel], 0)} DLI` : ''}`);
-  // Small charts: each on its own fixed span, drawn 240 units wide.
+  // Small charts: each on its own scale (rounds 165 and 166), drawn 240 units wide.
   const SW = 240, SL = 2, SR = 2;
   const xs = (k: number) => SL + ((k + 0.5) * (SW - SL - SR)) / 12;
   const scw = (SW - SL - SR) / 12;
-  const spath = (vals: Array<number | undefined>, sc: { lo: number; hi: number }, h: number) => vals.map((v, k) => (v == null || !Number.isFinite(v) ? '' : `${k ? 'L' : 'M'}${xs(k).toFixed(1)},${y(v, sc, h).toFixed(1)}`)).join('');
+  const spath = (vals: Array<number | null | undefined>, sc: { lo: number; hi: number }, h: number) => vals.map((v, k) => (v == null || !Number.isFinite(v) ? '' : `${k && vals[k - 1] != null && Number.isFinite(vals[k - 1]) ? 'L' : 'M'}${xs(k).toFixed(1)},${y(v, sc, h).toFixed(1)}`)).join('');
   const sband = (lo: Array<number | undefined>, hi: Array<number | undefined>, sc: { lo: number; hi: number }, h: number) => {
     if (lo.some((v) => v == null) || hi.some((v) => v == null)) return '';
     const up = hi.map((v, k) => `${k ? 'L' : 'M'}${xs(k).toFixed(1)},${y(v!, sc, h).toFixed(1)}`).join('');
@@ -432,18 +437,19 @@
           {#if spaceMol != null}<line x1={L} x2={W - R} y1={y(spaceMol, lSc, 90)} y2={y(spaceMol, lSc, 90)} class="heldline" />{/if}
         </svg>
       {/if}
-      <!-- Small charts in a row (five across on a desktop, two on a phone), each on its fixed span, with the read-out month's figure. -->
+      <!-- Small charts in a row (five across on a desktop, two on a phone), each on its own scale (rounds 165 and 166), with the read-out month's figure. -->
       <div class="smalls">
-        {#each rows as r (r.k)}
-          <div class="small1">
-            <p class="chartname thin">{r.label}, {r.unit}</p>
+        {#each scaled as r (r.k)}
+          <div class="small1" data-k={r.k} data-lo={r.sc.lo} data-hi={r.sc.hi}>
+            <p class="chartname thin">{r.label}, {r.unit}{#if r.sc.wider}<span class="wider"><span class="sr">{', '}</span>wider scale</span>{/if}</p>
             <p class="srange">{fmt(Math.min(...(r.v as number[])), r.d)}–{fmt(Math.max(...(r.v as number[])), r.d)} over the year</p>
             <svg viewBox="0 0 {SW} 48" class="thinsvg" aria-hidden="true" data-w={SW} data-l={SL} data-r={SR}>
               <rect x={xs(sel) - scw / 2} y="0" width={scw} height="48" class="nowcol" />
-              {#if r.lo && r.hi}<path d={sband(r.lo.map((v) => clamp(v!, r.span)), r.hi.map((v) => clamp(v!, r.span)), { lo: r.span[0], hi: r.span[1] }, 48)} class="bandc" />{/if}
-              <path d={spath(r.v.map((v) => clamp(v!, r.span)), { lo: r.span[0], hi: r.span[1] }, 48)} class="linec" />
-              {#if oRow(r.k)}<path d={spath(oRow(r.k)!.map((v) => clamp(v ?? r.span[0], r.span)), { lo: r.span[0], hi: r.span[1] }, 48)} class="sitec" />{/if}
-              {#if r.k === 'day' && sDays}<path d={spath(sDays.map((v) => clamp(v, r.span)), { lo: r.span[0], hi: r.span[1] }, 48)} class="sitec" />{/if}
+              {#if r.lo && r.hi}<path d={sband(r.lo, r.hi, r.sc, 48)} class="bandc" />{/if}
+              <path d={spath(r.v, r.sc, 48)} class="linec" />
+              <!-- The reader's figures: a month they do not hold is a gap, never a point at the foot of the chart. -->
+              {#if oRow(r.k)}<path d={spath(oRow(r.k)!, r.sc, 48)} class="sitec" />{/if}
+              {#if r.k === 'day' && sDays}<path d={spath(sDays, r.sc, 48)} class="sitec" />{/if}
             </svg>
             <p class="sfig"><span class="sm">{MON[sel]}</span> {fmt(r.v[sel], r.d)}{selRange(r.lo, r.hi, r.d) ? ` (${selRange(r.lo, r.hi, r.d)})` : ''}</p>
           </div>
@@ -495,8 +501,13 @@
   .smalls { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px 18px; margin: 18px 0 0; }
   @media (max-width: 900px) { .smalls { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 700px) { .smalls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .small1 { min-width: 0; }
+  /* Round 166: each tile's four rows (name, range, chart, figure) on the row's own lines, so a name that wraps ("Dryness of
+     the air, kPa  wider scale") does not push its chart below its neighbours'. */
+  .small1 { min-width: 0; display: grid; grid-template-rows: subgrid; grid-row: span 4; row-gap: 0; align-content: start; }
+  .small1 .thinsvg { align-self: end; }
   .small1 .chartname { margin: 0; font-weight: 600; color: var(--ink); }
+  /* Round 166: the one sign that a chart is not on the scale most others are; quiet, no colour and no icon. */
+  .small1 .wider { font-weight: 400; font-size: var(--fs-xs); color: var(--ink3); }
   .srange { margin: 0 0 4px; font-size: var(--fs-xs); color: var(--ink3); }
   .sfig { margin: 2px 0 0; font-size: var(--fs-sm); color: var(--ink); font-variant-numeric: tabular-nums; }
   .sfig .sm { color: var(--ink3); }

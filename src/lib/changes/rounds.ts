@@ -109,6 +109,15 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 166,
+    date: '2026-12-02',
+    reader: "The small charts under a species' year now show its own shape, and none holds a month at its edge.",
+    lines: [
+      "The small charts under a species' year are scaled to that species, never tighter than a set span; a chart that needed more says \"wider scale\".",
+      'No month is drawn at the edge of a small chart: until now a figure beyond its fixed scale was.'
+    ]
+  },
+  {
     n: 164,
     date: '2026-12-02',
     reader: "A species page's lead photograph loads in about a third of the bytes on a desktop.",
