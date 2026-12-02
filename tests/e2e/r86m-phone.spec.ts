@@ -68,24 +68,18 @@ const underFinger = (page: Page, f: { x: number; y: number; width: number; heigh
 test.describe('at 320 px', () => {
   test.use({ viewport: { width: 320, height: 568 } });
 
-  test("r86m phone 1: the habitat line's head is one line with the few-records mark, and a finger on the mark reaches the mark @phone-only", async ({ page }) => {
+  test("r86m phone 1: the few-records mark is a link on the line under the six, and a finger on it reaches it (round 156: the head of the strip left) @phone-only", async ({ page }) => {
     await noThirdParty(page);
     await cinerea(page, (d) => { d.climate.records = 3; d.climate.cells = 3; });
-    const head = page.locator('.hline .hhead');
-    const few = page.locator('#few-records-line'), figs = page.locator('.hline .hhead a.figs');
+    const few = page.locator('#few-records-line');
     await expect(few).toBeVisible();
-    // One line: the mark and "Figures ›" side by side.
-    await few.scrollIntoViewIfNeeded(); // below the first screen since round 114's paragraph
-    const [f, g] = [(await few.boundingBox())!, (await figs.boundingBox())!];
-    expect(Math.abs(f.y + f.height / 2 - (g.y + g.height / 2))).toBeLessThan(4);
-    expect(g.x).toBeGreaterThan(f.x + f.width);
-    expect((await head.boundingBox())!.height).toBeLessThan(f.height * 1.6);
+    await few.scrollIntoViewIfNeeded();
+    const f = (await few.boundingBox())!;
     // Its name whole to a screen reader.
     await expect(page.locator('#hline-t')).toHaveText('Habitat in short');
-    // Every point of the mark and the 12 px under it reaches the mark, none "Figures" (P3's own sampling).
-    const hits = await underFinger(page, f);
+    const hits = await underFinger(page, { ...f, height: f.height - 12 });
     expect(hits.figs).toBe(0);
-    expect(hits.few).toBeGreaterThan(20);
+    expect(hits.few).toBeGreaterThan(10);
   });
 
   test('r86m phone 2: a long author wraps within the name card @phone-only', async ({ page }) => {
@@ -105,23 +99,18 @@ test.describe('at 320 px', () => {
 test.describe('where the head still wraps', () => {
   test.use({ viewport: { width: 320, height: 568 } });
 
-  test('r86m phone 4: a page without a photograph, its name card beside its initial: the lines apart, a finger on the mark reaches the mark @phone-only', async ({ page }) => {
+  test('r86m phone 4: a page without a photograph, reached inside the app: its few-records mark a link a finger reaches (round 156) @phone-only', async ({ page }) => {
     await noThirdParty(page);
     await rewrite(page, /\/species\/copiapoa-humilis\/__data\.json/, (x) => { const d = x.d as Dossier | undefined; if (d) { d.climate.records = 3; d.climate.cells = 3; } });
     await page.goto('/species/copiapoa-cinerea'); await ready(page);
     await page.locator('a.reltile[href="/species/copiapoa-humilis"]').first().click();
     await expect(page.locator('h1.sci')).toContainText('Copiapoa humilis');
-    const few = page.locator('#few-records-line'), figs = page.locator('.hline .hhead a.figs');
+    const few = page.locator('#few-records-line');
     await expect(few).toBeVisible();
-    await few.scrollIntoViewIfNeeded(); // below the first screen since round 114's paragraph
-    const [f, g] = [(await few.boundingBox())!, (await figs.boundingBox())!];
-    // Wrapped ("Figures ›" under the mark, in a column 164 px wide), the two finger margins, 44 px each, do not meet in
-    // height; beside it on one line (Source Sans 3 is narrower than Public Sans was; round eighty-seven), nor in width.
-    if (g.y > f.y + f.height) expect(g.y + g.height / 2 - (f.y + f.height / 2)).toBeGreaterThanOrEqual(43.5);
-    else expect(g.x - (f.x + f.width)).toBeGreaterThanOrEqual(0);
-    const hits = await underFinger(page, f);
-    expect(hits.figs).toBe(0);
-    expect(hits.few).toBeGreaterThan(20);
+    await few.scrollIntoViewIfNeeded();
+    const f = (await few.boundingBox())!;
+    const hits = await underFinger(page, { ...f, height: f.height - 12 });
+    expect(hits.few).toBeGreaterThan(10);
   });
 });
 

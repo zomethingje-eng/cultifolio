@@ -21,52 +21,42 @@ const quiet = (p: Page) => p.route(/img\.cultifolio\.com|inaturalist|wikimedia|s
 const ready = (p: Page) => p.locator('html[data-ready]').waitFor({ state: 'attached' });
 
 for (const [width, height] of [[320, 568], [320, 700], [375, 667], [390, 664]]) {
-  test(`r85e 1: at ${width} by ${height} the habitat's figures are on the first screen, before the secondary actions @phone-only`, async ({ page }) => {
+  test(`r85e 1: at ${width} by ${height} the habitat's figures begin on the first screen, before the brief and the actions @phone-only`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await quiet(page);
     await page.goto('/species/copiapoa-cinerea');
     await ready(page);
     const line = page.locator('section.hline');
     await expect(line).toBeVisible();
-    const l = (await line.boundingBox())!;
     const bar = (await page.locator('#tabbar').boundingBox())!;
-    // Round 114 (SPECIES 18 d): the habitat's figures on the first screen are "Habitat in brief"'s first three lines,
-    // above the six answers.
+    // Round 156 (the look hand-off's 50): on a phone the photograph, the name and the chips, then the six as tiles, their
+    // first row on the first screen; "Habitat in brief" and the actions follow them.
+    const first = (await page.locator('dl.six > .card').first().boundingBox())!;
+    // On the shortest (320 by 568) the photograph keeps its 200 px least height, and the tiles begin above the tab bar.
+    expect(first.y, JSON.stringify({ first, bar })).toBeLessThan(bar.y);
+    const l = (await page.locator('dl.six').boundingBox())!;
     const br = (await page.locator('section.brief').boundingBox())!;
-    expect(br.y + 72, JSON.stringify({ br, bar })).toBeLessThanOrEqual(bar.y + 1); // r85base: 581 against 511 at 320 by 568
-    expect(l.y).toBeGreaterThan(br.y);
-    // After the one primary action, before the secondary ones.
-    const add = (await page.locator('.idcard .acts .btn.pri').boundingBox())!;
-    const acts2 = (await page.locator('.idcard .acts2').boundingBox())!;
-    expect(add.y + add.height).toBeLessThanOrEqual(l.y);
-    expect(acts2.y).toBeGreaterThanOrEqual(l.y + l.height - 1);
-    // The names and the classification in one line that opens, with what it folds.
-    const more = page.locator('details.pmore');
-    await expect(more).toBeVisible();
-    await expect(page.locator('.idcard .vern.meta')).toBeHidden();
-    await more.locator('summary').click();
-    await expect(more.locator('.pline').first()).toBeVisible();
-    await expect(more).toContainText('Cactaceae');
+    expect(br.y).toBeGreaterThanOrEqual(l.y + l.height - 1);
+    const add = (await page.locator('.top .acts .btn.pri').boundingBox())!;
+    expect(add.y).toBeGreaterThan(br.y);
+    // The family is in the trail over the name; the rest of the names and the facts are in "What it is".
+    await expect(page.locator('.spcrumb')).toContainText('Cactaceae');
   });
 }
 
-test('r85e 2: "Figures ›" and the DLI help take 44 by 44 px under a finger, and their lines keep their height @phone-only', async ({ page }) => {
+test('r85e 2: each of the six is a control the size of its card under a finger, 44 px and more @phone-only', async ({ page }) => {
   await quiet(page);
   await page.goto('/species/copiapoa-cinerea');
   await ready(page);
-  for (const sel of ['section.hline a.figs']) { // round 106: the glance row's DLI help went with it
-    const a = page.locator(sel).first();
-    await a.scrollIntoViewIfNeeded();
-    const r = await a.evaluate((e) => { const b = e.getBoundingClientRect(); const s = getComputedStyle(e, '::after'); return { w: Math.max(b.width, parseFloat(s.width) || 0), h: Math.max(b.height, parseFloat(s.height) || 0), own: b.height, pos: s.position }; });
-    expect(r.pos, sel).toBe('absolute');
-    expect(r.w, sel).toBeGreaterThanOrEqual(44);
-    expect(r.h, sel).toBeGreaterThanOrEqual(44); // r85base: 19 and 22, no margin
-    expect(r.own, sel).toBeLessThan(30); // the line's own height is kept
-    // The margin is pressable: a tap 18 px under the word's middle lands on the link.
-    const b = (await a.boundingBox())!;
-    const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('a')?.textContent ?? null, [b.x + b.width / 2, b.y + b.height / 2 + 18]);
-    expect(hit, sel).toBe(await a.textContent());
-  }
+  // Round 156: "Figures ›" left the head; each card opens its own panel, and the whole card is its button.
+  const card = page.locator('dl.six > .card').first();
+  const b = (await card.boundingBox())!;
+  expect(b.width).toBeGreaterThanOrEqual(44);
+  expect(b.height).toBeGreaterThanOrEqual(44);
+  const hit = await page.evaluate(([x, y]) => (document.elementFromPoint(x, y) as HTMLElement | null)?.closest('.card')?.querySelector('button.open')?.textContent ?? null, [b.x + b.width / 2, b.y + b.height - 6]);
+  expect(hit).toBe('Cold');
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height - 6);
+  await expect(page.locator('#six-cold')).toHaveJSProperty('open', true);
 });
 
 test("r85e 3: an old name's line says whose verdict it is, never that GBIF's backbone accepts the heading", async ({ page }) => {

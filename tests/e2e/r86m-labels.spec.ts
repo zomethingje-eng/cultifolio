@@ -23,7 +23,7 @@ test('r86m labels: a close-up drawn after a move inside the app names its region
   await page.evaluate(() => { const a = document.createElement('a'); a.href = '/species/copiapoa-cinerea'; a.id = 'r86m-go'; a.textContent = 'go'; document.body.insertBefore(a, document.body.firstChild); a.click(); });
   await expect(page.locator('h1.sci')).toContainText('Copiapoa cinerea');
   expect(data.length).toBeGreaterThan(0); // drawn in the browser, from the page's data
-  const box = page.locator('.maprow .mapbox').nth(1);
+  const box = page.locator('.maprow .mapbox').nth(0);
   await box.scrollIntoViewIfNeeded();
   await expect(box.locator('.mwords .mlab', { hasText: 'Chile North' })).toBeVisible();
   expect(errors).toEqual([]);

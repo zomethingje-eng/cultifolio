@@ -1,0 +1,107 @@
+/**
+ * Round 156 (the look hand-off's 50): the species page's first screen, and round 160 (its 54) on a page without a climate.
+ *
+ * Proves: at 1280 × 900 the photograph's box, the name, "Habitat in brief" and the six cards are on the first screen; at
+ * 390 × 844 the photograph's box, the name, the chips and the six tiles are; the photograph's box is laid out before the
+ * photograph arrives; the HTML sent without script holds the brief, the six cards and each card's panel, closed; "Fog and
+ * dew are not measured." and "Soil pH and texture: not read yet." are outside any fold at both widths; a card opens its
+ * panel, one at a time, by pointer and by keyboard, and says its state; °F chosen from the first screen's switch shows °F
+ * in the brief, the cards and the year; no records chip, and no Köppen chip on a phone; no dash stands for a figure on a
+ * page with no climate.
+ *
+ * On d4e6736: the six were a strip under the actions, below the first screen at 1280 × 900; no card had a panel; the
+ * first screen had no units switch; a page with no climate drew six dashes. FAILED.
+ */
+import { test, expect, type Page } from '@playwright/test';
+import { ready } from './helpers/smoke';
+
+test.use({ serviceWorkers: 'block' });
+const PAGE = '/species/copiapoa-cinerea';
+const bottomOf = (page: Page, sel: string) => page.locator(sel).first().evaluate((e) => e.getBoundingClientRect().bottom);
+
+test('r156b 1: the first screen at 1280 × 900 holds the photograph, the name, the brief and the six cards', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(PAGE); await ready(page);
+  for (const sel of ['.top > .hero', 'h1.sci', 'section.brief', 'dl.six']) expect(await bottomOf(page, sel), sel).toBeLessThanOrEqual(900);
+  await expect(page.locator('dl.six > .card')).toHaveCount(6);
+  expect(await page.locator('.top > .hero').evaluate((e) => e.getBoundingClientRect().height)).toBeGreaterThan(300);
+  await expect(page.locator('.chip-rec')).toHaveCount(0);
+});
+
+test('r156b 2: the first screen at 390 × 844 holds the photograph, the name, the chips and the six tiles', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(PAGE); await ready(page);
+  const tabTop = await page.locator('#tabbar').evaluate((e) => e.getBoundingClientRect().top);
+  for (const sel of ['.top > .hero', 'h1.sci', 'p.chips', 'dl.six']) expect(await bottomOf(page, sel), sel).toBeLessThanOrEqual(tabTop);
+  const h = await page.locator('.top > .hero').evaluate((e) => e.getBoundingClientRect().height);
+  expect(h).toBeGreaterThanOrEqual(200);
+  await expect(page.locator('.chip-kop')).toBeHidden();
+  await expect(page.locator('dl.six > .card')).toHaveCount(6);
+});
+
+test('r156b 3: without script the HTML holds the brief, the six cards and each panel, closed', async ({ request }) => {
+  const html = await (await request.get(PAGE)).text();
+  expect(html).toContain('id="brief-h"');
+  for (const k of ['cold', 'heat', 'rain', 'light', 'air', 'ground']) {
+    const tag = new RegExp(`<details[^>]*id="six-${k}"[^>]*>`).exec(html)?.[0] ?? '';
+    expect(tag, k).not.toBe('');
+    expect(tag, k).not.toMatch(/\sopen/);
+  }
+});
+
+test('r156b 4: the "not measured" and "not read" lines are outside any fold at both widths', async ({ page }) => {
+  for (const w of [1280, 390]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto(PAGE); await ready(page);
+    for (const t of ['Fog and dew are not measured.', 'Soil pH and texture: not read yet.']) {
+      const el = page.locator('section.hline').getByText(t, { exact: true }).filter({ visible: true }).first();
+      await expect(el, `${w}: ${t}`).toBeVisible();
+      expect(await el.evaluate((e) => !!e.closest('details')), `${w}: ${t}`).toBe(false);
+    }
+  }
+});
+
+test('r156b 5: a card opens its panel, one at a time, by pointer and by keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(PAGE); await ready(page);
+  const cold = page.getByRole('button', { name: 'Cold', exact: true }), heat = page.getByRole('button', { name: 'Heat', exact: true });
+  await expect(cold).toHaveAttribute('aria-expanded', 'false');
+  await cold.click();
+  await expect(cold).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#six-cold')).toHaveJSProperty('open', true);
+  await expect(page.locator('#six-cold')).toContainText('read 20');
+  await heat.click();
+  await expect(page.locator('#six-cold')).toHaveJSProperty('open', false);
+  await expect(page.locator('#six-heat')).toHaveJSProperty('open', true);
+  await heat.focus(); await page.keyboard.press('Enter');
+  await expect(page.locator('#six-heat')).toHaveJSProperty('open', false);
+  await expect(heat).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('r156b 6: °F from the first screen shows °F in the brief, the cards and the year', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(PAGE); await ready(page);
+  await page.locator('section.hline').getByRole('button', { name: /Fahrenheit/ }).click();
+  await expect(page.locator('section.brief')).toContainText('°F');
+  await expect(page.locator('dl.six')).toContainText('°F');
+  await expect(page.locator('#year-panel')).toContainText('°F');
+  await page.locator('section.hline').getByRole('button', { name: /Celsius/ }).click();
+  await expect(page.locator('dl.six')).toContainText('°C');
+});
+
+test('r156b 7: a page with no habitat climate draws no dash for a figure, and says so once', async ({ page }) => {
+  await page.goto('/species/welwitschia-mirabilis'); await ready(page); // pending in the fixture
+  await expect(page.locator('dl.six')).toHaveCount(0);
+  await expect(page.locator('section.hline')).toContainText('The six habitat figures are not shown for this species.');
+  expect(await page.locator('main').evaluate((m) => [...m.querySelectorAll('b, dd, .fig')].filter((e) => e.textContent?.trim() === '–').length)).toBe(0);
+});
+
+test('r156b 8: a page with no photograph leads with its native range, captioned (round 160)', async ({ page }) => {
+  for (const w of [1280, 390]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto('/species/copiapoa-humilis'); await ready(page); // a climate and no photograph in the fixture
+    await expect(page.locator('.top > .leadmap svg.map')).toBeVisible();
+    await expect(page.locator('#leadmap-caption')).toContainText('No openly licensed photograph on file');
+    await expect(page.locator('.phthumb, .top .ph')).toHaveCount(0); // no letter in a box on a species page
+  }
+});

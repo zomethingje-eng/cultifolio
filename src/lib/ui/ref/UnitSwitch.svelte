@@ -10,7 +10,7 @@
 </script>
 
 <div class="useg" role="group" aria-label="Units">
-  <button type="button" class:on={u !== 'us'} aria-pressed={u !== 'us'} aria-label="°C, Celsius and millimetres" onclick={() => units.set('metric')}>°C</button><span aria-hidden="true">|</span><button type="button" class:on={u === 'us'} aria-pressed={u === 'us'} aria-label="°F, Fahrenheit and inches" onclick={() => units.set('us')}>°F</button>
+  <button type="button" class:on={u !== 'us'} aria-pressed={u !== 'us'} aria-label="°C, Celsius and millimetres" onclick={() => units.set('metric')}>°C · mm</button><span aria-hidden="true">|</span><button type="button" class:on={u === 'us'} aria-pressed={u === 'us'} aria-label="°F, Fahrenheit and inches" onclick={() => units.set('us')}>°F · in</button>
 </div>
 
 <style>

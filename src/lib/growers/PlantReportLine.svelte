@@ -53,9 +53,13 @@
   </p>
 {:else if rid && at === 'unread'}
   <p class="small faint reportline">Your grower's report's state could not be read just now.</p>
+{:else if !rid && collection.ready}
+  <!-- Round 162 (the look hand-off's 56): the door, one visible row; the menu's entry stays. Nothing is sent until a report is written. -->
+  <p class="small reportline none" id="report-none"><b>Grower's report:</b> none yet · <a href={href}>Write one</a></p>
 {/if}
 
 <style>
   .reportline { margin: 8px 0; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+  .reportline.none { border-left-color: var(--rule); background: none; }
   .linkish { border: 0; background: none; padding: 0; font: inherit; color: var(--link, var(--accent)); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 </style>

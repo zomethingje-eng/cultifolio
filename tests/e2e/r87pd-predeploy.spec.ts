@@ -71,10 +71,12 @@ test('r87pd 1: the species page\'s trail is a whole number of px high, so the ph
   // The faces asked for by name, not `document.fonts.ready`: Safari's engine resolves that with the page's load, which the
   // photograph held here never lets come (the owner's third predeploy: 60 s, twice).
   await page.evaluate(() => Promise.all([document.fonts.load('400 16px "Source Sans 3"'), document.fonts.load('italic 400 16px "Source Serif 4"')]).then(() => undefined));
-  const h = await page.locator('.spcrumb').evaluate((e) => e.getBoundingClientRect().height);
-  expect(h).toBe(20); // 1.25rem, the genus in the serif adding nothing
-  const box = await page.locator('.hero.photo > a:first-child').evaluate((e) => e.getBoundingClientRect());
-  expect(box.height).toBe(150);
+  // Round 156: the photograph leads, edge to edge, a third of the window's height (here 800 × 0.308, 246.4 px, kept whole by
+  // the box's own rounding), and the trail is under it; each starts on a whole pixel.
+  const box = await page.locator('.hero.photo .phbox').evaluate((e) => e.getBoundingClientRect());
+  expect(box.height).toBeGreaterThanOrEqual(200);
+  expect(box.height).toBeLessThanOrEqual(300);
+  expect(Number.isInteger(box.height), `the box ${box.height} px high`).toBe(true);
 });
 
 test('r87pd 2: on a phone the open filters sheet keeps the page as wide as the screen @phone-only', async ({ page }) => {
@@ -86,21 +88,7 @@ test('r87pd 2: on a phone the open filters sheet keeps the page as wide as the s
   expect(w.scroll, JSON.stringify(w)).toBeLessThanOrEqual(w.screen);
 });
 
-test('r87pd 3: the strip\'s thumbnails, let go after the lead, are asked for at once, not lazily @phone', async ({ page }) => {
-  const asked: string[] = [];
-  await page.route(PHOTO_HOST, async (r) => {
-    asked.push(r.request().url());
-    if (/\/photos\/\d+\/(medium|large)\./.test(r.request().url())) return new Promise<void>(() => { /* the lead never answered */ });
-    return r.fulfill({ status: 200, contentType: 'image/png', body: PNG });
-  });
-  await page.goto('/species/welwitschia-mirabilis', { waitUntil: 'domcontentloaded' }); await ready(page);
-  const imgs = page.locator('.thumbstrip .tb img');
-  expect(await imgs.count()).toBeGreaterThan(2);
-  // Let go 2.5 s after the page could start waiting (the app's own rule, `afterLead`): each then has its address.
-  await expect.poll(() => imgs.evaluateAll((xs) => xs.every((x) => !!x.getAttribute('src'))), { timeout: 6000 }).toBe(true);
-  expect(await imgs.evaluateAll((xs) => xs.map((x) => (x as HTMLImageElement).loading))).toEqual(Array(await imgs.count()).fill('eager'));
-  await expect.poll(() => asked.filter((u) => /\/small\./.test(u)).length).toBe(await imgs.count());
-});
+// r87pd 3 (the strip's thumbnails asked at once after the lead) retired in round 156: the strip left the page.
 
 test('r87pd 4: a browse view\'s actions hold the pin\'s room until the collection opens, so the results map\'s table never moves @phone-only', async ({ page }) => {
   await collectionLate(page);

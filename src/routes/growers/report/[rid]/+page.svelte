@@ -8,13 +8,16 @@
   import ReportCard from '$lib/growers/ReportCard.svelte';
   import ProblemForm from '$lib/growers/ProblemForm.svelte';
   import { temp } from '$core/units';
-  import { cardTitle, utcDay } from '$lib/growers/card';
+  import { cardTitle, utcDay, shareTitle, shareWords } from '$lib/growers/card';
   let { data } = $props();
   const t = (c: number) => temp(c, data.units, 1);
   const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 </script>
 
-<svelte:head><title>{data.r.state === 'live' ? `${cardTitle(data.r.report).name}: a grower's report` : "A grower's report"} · Cultifolio</title><meta name="robots" content={data.r.state === 'live' ? 'index' : 'noindex'} /></svelte:head>
+<!-- Round 162 (the look hand-off's 56): a live report's sharing title is its title by rule and "a grower's report"; its
+     description the grower's own words, cut at a sentence's end near 160 characters, with their credit. A waiting,
+     withdrawn or taken-down report has none of these. -->
+<svelte:head><title>{data.r.state === 'live' ? `${shareTitle(data.r.report)} · a grower's report` : "A grower's report"} · Cultifolio</title><meta name="robots" content={data.r.state === 'live' ? 'index' : 'noindex'} />{#if data.r.state === 'live'}<meta property="og:title" content="{shareTitle(data.r.report)} · a grower's report · Cultifolio" /><meta name="description" content={shareWords(data.r.report, data.r.grower.name)} /><meta property="og:description" content={shareWords(data.r.report, data.r.grower.name)} /><meta property="og:type" content="article" />{/if}</svelte:head>
 {#if data.r.state === 'live'}
   {@const r = data.r}
   <PageHead title={r.report.kind === 'loss' ? 'Loss report' : "Grower's report"} sub="One grower's account, in their own conditions. The site does not test what it says." />

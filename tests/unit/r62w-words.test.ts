@@ -141,8 +141,10 @@ describe('the species page, compare and the 404 (A13, A21, A33, A35, visitor-wor
     expect(page).toMatch(/const mine = \$derived\(joined\.filter\(\(a\) => !isCompared\(a\)\)\)/);
     expect(page).toContain('Compared with this species:');
   });
-  it('the other English names are separated by semicolons; a Related tile with no photograph draws no square', () => {
-    expect(page).toMatch(/common\.slice\(1\)\.join\('; '\)/); // round eighty-five: the first, then the others, which a phone folds (B3)
+  it('the other English names are kept whole by a separator that is no comma; a Related tile with no photograph draws no square', () => {
+    // Round 156 (the look hand-off's 50): up to three, a middle dot between them, the rest a tap away; a name that is itself
+    // a comma list stays whole, as round sixty-two's semicolons kept it.
+    expect(page).toMatch(/common\.slice\(0, 3\)\.join\(' · '\)/);
     expect(page).not.toMatch(/class="noim"/);
   });
   it('the photograph lines use the gaps words, never a bare "did not answer" for every source', () => {

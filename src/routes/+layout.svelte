@@ -6,7 +6,6 @@
   import sourceSansLatin from '../../static/fonts/source-sans-3/source-sans-3-latin-wght-normal.woff2?url';
   import '$lib/ui/theme.css';
   import { page, updated } from '$app/state';
-  import { MediaQuery } from 'svelte/reactivity';
   import { crumb } from '$lib/ui/crumb.svelte';
   import { onMount, tick } from 'svelte';
   import SiteSearch from '$lib/browse/SiteSearch.svelte';
@@ -411,20 +410,9 @@
     { href: '/plants', label: 'My plants', on: OWN },
     { href: '/today', label: 'Today', on: TODAY }
   ];
-  /*
-   * Round 105 (the first hand-off's round 3): on a wide desktop (1200 px and over) Labels and Settings are in the bar too,
-   * after About; "More" keeps them and the rest, and a narrower bar and the phone have them in "More" alone. Where Labels
-   * is in the bar it is the place lit on /labels, and My plants is not, so one place is the current page.
-   */
-  const wideBar = new MediaQuery('min-width: 1200px', false);
-  const navs: Array<{ href: string; label: string; on: (p: string) => boolean; wide?: boolean }> = $derived([
-    { ...tabs[0] },
-    { ...tabs[1], on: (p: string) => OWN(p) && !(wideBar.current && /^\/labels(\/|$)/.test(p)) },
-    { ...tabs[2] },
-    { href: '/about', label: 'About', on: (p: string) => p.startsWith('/about') || p.startsWith('/changes') },
-    { href: '/labels', label: 'Labels', on: (p: string) => wideBar.current && /^\/labels(\/|$)/.test(p), wide: true },
-    { href: '/settings', label: 'Settings', on: (p: string) => p.startsWith('/settings'), wide: true }
-  ]);
+  /* Round 155 (the look hand-off's 49): the bar is the three places at every width; About, Labels and Settings, in the
+     bar from round 105 (1200 px and over), are in More with the rest. */
+  const navs = tabs;
   /**
    * The about pages' Data and Changes (the pages of round eighty-seven's other half): linked once their pages are in the
    * build, so a build without them never links to a page that is not there (the prerender stops at a link that is a 404).
@@ -549,7 +537,7 @@
   <!-- The places, from every page, in the bar that is always there; the phone has them in the tab bar instead. The
        current one says so to a screen reader, not only in colour (round fifty-eight; the accessibility review). -->
   <nav class="topseg plain" aria-label="Main">
-    {#each navs as pl}<a href={pl.href} class:on={pl.on(page.url.pathname)} class:wide={pl.wide} aria-current={pl.on(page.url.pathname) ? 'page' : undefined}>{pl.label}</a>{/each}
+    {#each navs as pl}<a href={pl.href} class:on={pl.on(page.url.pathname)} aria-current={pl.on(page.url.pathname) ? 'page' : undefined}>{pl.label}</a>{/each}
   </nav>
   <!-- A disclosure of links, not an ARIA menu: expanded and controls say all of it, and "has a popup" promised menu keys it never had (round fifty-eight; the accessibility review). -->
   <button class="menubtn" type="button" bind:this={menuBtn} aria-expanded={menuOpen} aria-controls="menu" onclick={() => toggleMenu(menuBtn)}>More<span class="sr"> menu</span></button>
@@ -617,10 +605,10 @@
   <!-- The owner's words (round eighty-seven, approved 8 November), then the links; the sources every page draws on, each
        figure and photograph naming its own (round fifty-eight). "No text about a species", as /about says it, where the
        approved line said "no text on a species page": the pages' templates were written with Claude (/about/how#written). -->
-  <p class="made">Made by Jonathan, who grows cacti, succulents and rare bulbs and got tired of care advice that never said where it came from. Built with Claude; no text about a species is written by it.</p>
-  <p class="plain links1"><a href="/about">About</a>{#if hasRoute.data}{' · '}<a href="/about/data">Data</a>{/if}{#if hasRoute.changes}{' · '}<a href="/changes">Changes</a>{/if} · <a href="https://github.com/zomethingje-eng/cultifolio">Source</a> · <a href="/about/how#privacy">Privacy</a></p>
-  <!-- Compare and How it is made from every page, now that the tab bar is four (round sixty-three, V1; round eighty-seven). -->
-  <p class="plain links2"><a href="/compare">Compare species</a> · <a href="/about/how">How it is made</a> · <a href="/about/formats">Formats</a> · <a href="/growers">Growers</a> · <a href="/guides">Guides</a></p>
+  <!-- Round 155 (the look hand-off's 49, the owner's decision): the first line is the site's, not its maker's; that the app is
+       built with an AI coding agent is said on /about/how (#written). The links as one group. -->
+  <p class="made">An independent plant reference. Every figure names its source and the day it was read. No text about a species is generated.</p>
+  <p class="plain links1"><a href="/about">About</a> · <a href="/about/how">How it is made</a>{#if hasRoute.data}{' · '}<a href="/about/data">Data</a>{/if} · <a href="/about/formats">Formats</a>{#if hasRoute.changes}{' · '}<a href="/changes">Changes</a>{/if} · <a href="https://github.com/zomethingje-eng/cultifolio">Source</a> · <a href="/about/how#privacy">Privacy</a> · <a href="/compare">Compare species</a> · <a href="/growers">Growers</a> · <a href="/guides">Guides</a></p>
   <p>Sources: GBIF Backbone, WCVP (RBG Kew), CHELSA, NASA POWER, ETOPO, Natural Earth, iNaturalist, Wikimedia Commons, Wikidata, Wikipedia, Kew's extinction risk predictions, CITES Appendices, ChromoDB, WFO Plant List, OpenAlex, Biodiversity Heritage Library; each figure and photograph names its own, with its licence. No account, no analytics. Your collection stays on this device{#if sync.configured}, and in a vault only your key opens{/if}.</p>
 </footer>
 {/if}
@@ -752,8 +740,6 @@
   #topbar .topseg > a.on { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
   #topbar:not(:has(.site-search)) .topseg { margin-left: auto; }
   /* Labels and Settings, in the bar on a wide desktop only (round 105); "More" holds them everywhere. */
-  #topbar .topseg > a.wide { display: none; }
-  @media (min-width: 1200px) { #topbar .topseg > a.wide { display: inline-flex; } }
   /* Closer set where the bar is narrow (round eighty-four; P3). */
   @media (max-width: 960px) { #topbar .topseg { gap: 14px; } }
   @media (max-width: 700px) { #topbar .topseg { display: none; } }
@@ -799,10 +785,17 @@
      "Changes" stood further from their dots than the rest (the review of stage 2's pages, 8). The dots before Data and
      Changes are written `{' · '}`: at the head of an `{#if}` the space before a dot was trimmed, "About· Data". */
   footer.credits a { display: inline-block; padding: 12px 10px; margin: -12px -10px; color: var(--link); text-decoration: none; }
+  /* Round 155: the links as one group wrap to three lines on a phone; each line is a 44 px target's height, so a link's
+     padding never lies over the line above (the keyboard check, WCAG 2.4.11, found About under Formats' padding). */
+  footer.credits .links1 { line-height: 44px; margin: 6px 0 0; }
+  footer.credits .links1 a { padding: 0 10px; margin: 0 -10px; }
   footer.credits a:hover { text-decoration: underline; text-underline-offset: 3px; }
   #tabbar { display: none; }
   @media (max-width: 700px) {
-    main { padding-bottom: calc(64px + 2rem + env(safe-area-inset-bottom)); }
+    /* Round 155 (the look hand-off's 49): the footer, always after main, keeps the tab bar's room; main kept it too, so on a
+       phone 140 px or more of empty page lay between the last section and the footer. Now one section's padding. */
+    main { padding-bottom: var(--pad-section); }
+    footer.credits { margin-top: 0; }
     /* As many equal columns as tabs shown, each allowed to shrink below its word: at 150 to 200% text "Today" went off
        the screen past a fixed bar nobody can scroll (round sixty; the accessibility review, 5). A word too long for its
        column wraps under its icon rather than pushing the next tab out. Round eighty-seven: four, on the paper, under a

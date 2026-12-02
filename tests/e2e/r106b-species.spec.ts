@@ -29,14 +29,17 @@ const inOrder = (page: Page, sels: string[]) => page.evaluate((sels) => sels.map
 test('r106b 1: the sections in the grower\'s order, and the section row in their words @phone', async ({ page }) => {
   await noThirdParty(page);
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
-  const order = await inOrder(page, ['#s-summary', 'section.hline', 'nav.tabs', '#s-cultivation', 'section#hardiness', '#s-climate', 'figure.climo', '#year-lines', '#climate-class-fold', '#s-habitat', 'section#flowering', '#s-photos', '#s-related', '#s-registers', '#s-facts']);
+  // Round 157 (the look hand-off's 51): the six under the name, the section row, What it is; then the habitat (How cold, the
+  // year, where it grows), then growing it (Cultivation, From growers), then the rest.
+  const order = await inOrder(page, ['section.hline', 'nav.tabs', '#s-summary', 'section#hardiness', '#s-climate', 'figure.climo', '#year-lines', '#climate-class-fold', '#s-habitat', 'section#flowering', '#s-cultivation', '#s-growers', '#s-photos', '#s-related', '#s-registers', '#s-facts']);
   expect(order.every((x) => x === true), JSON.stringify(order)).toBe(true);
   await expect(page.locator('#s-summary')).toHaveText('What it is');
   await expect(page.locator('#s-habitat')).toHaveText('Where it grows wild');
-  await expect(page.locator('nav.tabs a')).toHaveText(['What it is', 'At home', 'How cold', 'Climate', 'Where it grows', 'Photographs', 'Related', 'From growers', 'Names']); // round 141: From growers after Related
+  // Round 157: in the three acts; From growers carries the count of live reports where there are any (other tests post some).
+  await expect(page.locator('nav.tabs a')).toHaveText(['What it is', 'How cold', 'The year', 'Where it grows', 'Cultivation', /^From growers( \d+)?$/, 'Photographs', 'Related', 'Names', 'The record']);
   // The glance cards and the year strip are gone; the four figures are "Habitat in short"'s, and "Figures" goes to the chart.
   await expect(page.locator('#s-glance, .glance, .gseason')).toHaveCount(0);
-  await expect(page.locator('section.hline a.figs')).toHaveAttribute('href', '#s-climate');
+  await expect(page.locator('#six-heat a[href="#s-climate"]')).toHaveCount(1); // round 156: each card's panel links to its working
   // The first cultivation card is open; the climate class and the figures by month are closed folds.
   await expect(page.locator('details.cult.acc').first()).toHaveAttribute('open', '');
   await expect(page.locator('#climate-class-fold')).not.toHaveAttribute('open', '');

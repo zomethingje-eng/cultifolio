@@ -55,4 +55,5 @@ Built in the clone on 30 November and 1 December 2026, on the owner's decisions 
   unit tests, 3,207 browser tests, every test first time in every engine, on the second run. The first stopped on the
   two faults above (the trail at 1,280 px; the sample plant in its dry months).
 - Deployed with `node scripts/deploy.mjs` (svelte-check and the unit tests ran again in it: the records were written
-  after the gate). Its version and live check are written after the commit.
+  after the gate). Deployed 1 December 2026 about 09:20 UTC as version b6a9e07f, live check 24 of 24; on the live site
+  the IndexNow key file answered with the key, the home page held its one WebSite block, posting stayed open.

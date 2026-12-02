@@ -171,7 +171,7 @@ describe('r108a the strip says "placed to 30 km" and counts places', () => {
     const { default: HabitatLine } = await import('$lib/ui/ref/HabitatLine.svelte');
     const months = Array.from({ length: 12 }, () => ({ tmax: 30, tmin: 8, tmean: 18, precipMm: 10, dli: 40 }));
     const body = render(HabitatLine, { props: { months, units: 'metric', few: { records: 9, cells: 4 }, coarse: { km: 30 }, records: 9, cells: 4 } }).body;
-    expect(body).toMatch(/<a class="few[^"]*" id="coarse-line" href="#coarse-records">placed to 30 km<\/a>/);
+    expect(body).toMatch(/<a class="few[^"]*" id="coarse-line" href="#coarse-records">Placed to 30 km<\/a>/);
     expect(body).not.toContain('id="few-records-line"');
     expect(body.replace(/<!--[^]*?-->/g, '')).toContain('from 9 records placed only to within 30 km, in 4 areas');
     expect(body).toContain('href="/about/how#coarse"');

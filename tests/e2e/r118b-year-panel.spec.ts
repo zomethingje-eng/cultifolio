@@ -20,13 +20,16 @@ async function ready(p: Page) { await p.locator('html[data-ready]').waitFor({ st
 test('r118b 1: three charts and four thin rows, each named with its unit and this month\'s figure @phone', async ({ page }) => {
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   const yp = page.locator('#year-panel');
-  await expect(yp.getByRole('heading', { name: 'The year at the habitat' })).toBeVisible();
+  await expect(page.locator('h2#s-climate')).toHaveText('The year at the habitat'); // round 158: the section's own title
   const names = yp.locator('.chartname');
   await expect(names.nth(0)).toContainText('Temperature, °C');
   await expect(names.nth(1)).toContainText('Rain, mm');
   await expect(names.nth(2)).toContainText('Light, DLI under open sky');
   await expect(yp.locator('.chartname.thin').first()).toContainText('Day length');
-  for (let i = 0; i < 3; i++) await expect(names.nth(i).locator('.nowfig')).toContainText('now');
+  // Round 158: one read-out for the month, where each chart had its own "now"; it starts on the current month.
+  const month = new Date().toLocaleString('en-GB', { month: 'long' });
+  await expect(yp.locator('#year-readout b')).toHaveText(month);
+  await expect(yp.locator('#year-readout')).toContainText(/days .* nights .* rain /);
   await expect(page.locator('#one-chart-fold > summary')).toHaveText('The year as one chart');
   await expect(page.locator('#one-chart-fold figure.climo')).toBeHidden();
 });

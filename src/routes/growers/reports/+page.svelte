@@ -11,9 +11,9 @@
 </script>
 
 <svelte:head><title>{data.species && name ? `Reports on ${name}` : "Growers' reports"} · Cultifolio</title></svelte:head>
-<PageHead title={data.species && name ? `Growers' reports on ${name}` : "Growers' reports"} sub="Each is one grower's, signed and dated." />
+<PageHead title={data.species && name ? `Growers' reports on ${name}` : data.genus ? `Growers' reports on ${data.genus}` : "Growers' reports"} sub="Each is one grower's, signed and dated." />
 <p class="small"><a href="/growers">How this works ›</a></p>
-{#if data.cards?.length}<SortLinks current={data.sort} params={{ species: data.species }} />{/if}
+{#if data.cards?.length}<SortLinks current={data.sort} params={{ species: data.species, genus: data.genus }} />{/if}
 {#if data.cards === null}
   <p class="empty">The reports could not be read just now.</p>
 {:else if !data.cards.length}

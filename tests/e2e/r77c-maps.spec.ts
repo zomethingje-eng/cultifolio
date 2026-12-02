@@ -30,10 +30,11 @@ test('the maps drawn in the browser are the ones the server drew @phone', async 
   const humilis = await server('copiapoa-humilis');
   await raw.close();
   expect(cinerea).toHaveLength(2);
-  expect(cinerea[0]).toContain('aria-label="Native range of Copiapoa cinerea"');
-  expect(cinerea[1]).toContain('aria-label="Openly licensed records of Copiapoa cinerea"');
+  // Round 159: the records' map leads the section, the world map beside it.
+  expect(cinerea[1]).toContain('aria-label="Native range of Copiapoa cinerea"');
+  expect(cinerea[0]).toContain('aria-label="Openly licensed records of Copiapoa cinerea"');
   // Every open record a point: a dot each, in the one group (round eighty-three; it was a circle each).
-  expect((cinerea[1].match(/<path d="M[-.\d ]+h0"/g) ?? []).length).toBe(52);
+  expect((cinerea[0].match(/<path d="M[-.\d ]+h0"/g) ?? []).length).toBe(52);
 
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   expect(await maps(page)).toEqual(cinerea);

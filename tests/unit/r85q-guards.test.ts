@@ -57,9 +57,11 @@ describe('1. print opens what a reader wants on paper, and closes only what it o
       const SHEETS = 'article.species details.acc, article.species details.figures';
       const before = await openState(m.page, SHEETS);
       expect(before.length).toBeGreaterThanOrEqual(2);
-      // The first care card is open at rest (round 106: a row of closed titles read as empty), the rest closed.
-      expect(before[0]).toBe(true);
-      expect(before.slice(1).every((o) => !o)).toBe(true);
+      // The first care card is open at rest (round 106: a row of closed titles read as empty), the rest closed; since round
+      // 157 the habitat's sections, and their folds, come before Cultivation.
+      const acc0 = await openState(m.page, 'article.species details.acc');
+      expect(acc0[0]).toBe(true);
+      expect(before.filter(Boolean).length).toBe(1);
       // The reader opens the second one themselves.
       await m.page.locator('article.species details.acc').nth(1).evaluate((d) => { (d as HTMLDetailsElement).open = true; });
       await fire(m.page, 'beforeprint');
@@ -67,7 +69,8 @@ describe('1. print opens what a reader wants on paper, and closes only what it o
       // "How this section is made" is not for paper: print leaves it as it was.
       expect(await openState(m.page, 'article.species details.howmade')).toEqual([false]);
       await fire(m.page, 'afterprint');
-      expect(await openState(m.page, SHEETS)).toEqual(before.map((_, i) => i <= 1));
+      expect((await openState(m.page, SHEETS)).filter(Boolean).length).toBe(2);
+      expect((await openState(m.page, 'article.species details.acc')).slice(0, 2)).toEqual([true, true]);
     } finally {
       await m.close();
     }
@@ -107,7 +110,8 @@ describe('2. each map is tied to its caption', () => {
           await m.page.evaluate((d) => { for (const [name, html] of d) document.querySelector(`[data-drawn="${name}"]`)!.outerHTML = html; }, drawn);
         }
         const maps = await mapsTo(m.page);
-        expect(maps.map(([, id]) => id)).toEqual(['range-caption', 'records-caption']);
+        // Round 159: the records' map leads the section, the world map beside it.
+        expect(maps.map(([, id]) => id)).toEqual(['records-caption', 'range-caption']);
         for (const [cls, , caption] of maps) expect(caption, String(cls)).toBeTruthy();
         expect((await described(m.page)).filter((d) => !d.there)).toEqual([]);
       } finally {

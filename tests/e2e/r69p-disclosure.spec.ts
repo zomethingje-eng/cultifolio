@@ -33,7 +33,6 @@ const setups: Record<string, (page: Page) => Promise<Page>> = {
   how: async (page) => { await page.goto('/about/how'); await ready(page); return page; },
   species: async (page) => { await page.goto('/species/copiapoa-cinerea'); await ready(page); return page; },
   // The folded names line is the phone's: drawn at 640 px and under (round eighty-five, E), so the desktop project narrows to 390.
-  'species-narrow': async (page) => { await page.setViewportSize({ width: 390, height: 844 }); await page.goto('/species/copiapoa-cinerea'); await ready(page); return page; },
   formats: async (page) => { await page.goto('/about/formats'); await ready(page); return page; },
   // A page without GBIF's records: the reason under the name behind "Why" (round eighty-four, E; the merge adds it here).
   'species-unchecked': async (page) => { await page.goto('/species/hesperocyparis-lusitanica'); await ready(page); return page; },

@@ -93,6 +93,7 @@ describe('r109a a new place that shows a photograph is read for the copy', () =>
     const n: Record<string, number> = {};
     for (const f of files) for (const m of readFileSync(f, 'utf8').matchAll(/\b(photoAt|photoOf|srcsetOf|shownAt)\(/g)) n[m[1]] = (n[m[1]] ?? 0) + 1;
     // A change here is a place that asks a photograph at a size: add it to pageWanted or rowWanted, then the count.
-    expect(n).toEqual({ photoAt: 14, photoOf: 5, srcsetOf: 2, shownAt: 1 });
+    // Round 156: the strip of small photographs under the name left the page (its two calls); the Photographs section still asks the same small size, so the photographs wanted are the same.
+    expect(n).toEqual({ photoAt: 12, photoOf: 5, srcsetOf: 2, shownAt: 1 });
   });
 });

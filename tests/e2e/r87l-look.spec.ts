@@ -125,10 +125,14 @@ test('r87 look 6: the tab bar is Reference, My plants, Today and More, and More 
   for (const t of await page.locator('#tabbar :is(a, button.moretab)').all()) expect((await t.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 });
 
-test('r87 look 7: the footer says who made the site in his words, then About, Source and Privacy @phone', async ({ page }) => {
+test('r87 look 7: the footer says what the site is (round 155, the look hand-off 49), then its links as one group @phone', async ({ page }) => {
   await page.goto('/about/how'); await ready(page);
   const f = page.locator('footer.credits');
-  await expect(f.locator('.made')).toHaveText('Made by Jonathan, who grows cacti, succulents and rare bulbs and got tired of care advice that never said where it came from. Built with Claude; no text about a species is written by it.');
+  await expect(f.locator('.made')).toHaveText('An independent plant reference. Every figure names its source and the day it was read. No text about a species is generated.');
+  await expect(f.locator('.links1 a')).toHaveText(['About', 'How it is made', 'Data', 'Formats', 'Changes', 'Source', 'Privacy', 'Compare species', 'Growers', 'Guides']);
+  // the footer ends near the last link on a phone: no band of empty page under it but the tab bar's own room
+  const box = (await f.boundingBox())!, last = (await f.locator('p').last().boundingBox())!;
+  expect(box.y + box.height - (last.y + last.height)).toBeLessThan(160);
   await expect(f.locator('a[href="/about"]')).toHaveText('About');
   await expect(f.locator('a[href="https://github.com/zomethingje-eng/cultifolio"]')).toHaveText('Source');
   await expect(f.locator('a[href="/about/how#privacy"]')).toHaveText('Privacy');
@@ -168,24 +172,23 @@ test('r87 look 8: the front page leads with one figure from the reference and wh
   await expect(lead.locator('h1')).toContainText('39.2 °F');
 });
 
-test('r87 look 9: the species page has its trail, its other names and its facts in a table, and the figures with their sources', async ({ page }) => {
+test('r87 look 9: the species page has its trail, its other names and its facts, and the figures with their sources (round 156 and 157: the facts in "What it is", the photograph at the left)', async ({ page }) => {
   await noThirdParty(page);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
-  await expect(page.locator('.spcrumb')).toHaveText('Cactaceae › Copiapoa › 1 of 2');
+  await expect(page.locator('.spcrumb')).toContainText('Cactaceae › Copiapoa › 1 of 2');
   await expect(page.locator('.idcard .also')).toHaveText('Also called Echinocactus cinereus.');
-  const facts = page.locator('table.spfacts');
-  await expect(facts.locator('th')).toHaveText(['Family', 'Native to', 'Group', 'Your plants']);
-  await expect(facts.locator('tr').nth(1).locator('td')).toHaveText("Chile North · Kew's World Checklist, file of 2026-06-04");
-  // The figures with their sources: round 106's "Habitat in short", what it is over the figure and its source beside its
-  // line (the glance table's rows until then).
+  const facts = page.locator('dl.whatlist');
+  await expect(facts.locator('dt')).toHaveText(['Family', 'Described by', 'Native to', 'Life form', 'Group', 'Your plants']);
+  await expect(facts.locator('dd').nth(2)).toHaveText("Chile North · Kew's World Checklist, file of 2026-06-04");
+  // Each of the six with its label over its figure and its source in short on its face.
   const fig = page.locator('section.hline dl > div').first();
   const [dt, b] = await Promise.all([fig.locator('dt').boundingBox(), fig.locator('dd b').boundingBox()]);
   expect(b!.y).toBeGreaterThan(dt!.y);
-  await expect(fig.locator('dd i')).toHaveText(/^NASA POWER · 1 typical spot, \d+ years$/); // round 144: with what stands behind it
-  // The photograph beside the name, its credit under it; no blurred fill behind an upright one.
-  const [h1, hero] = await Promise.all([page.locator('h1.sci').boundingBox(), page.locator('.hero').boundingBox()]);
-  expect(hero!.x).toBeGreaterThan(h1!.x + 300);
+  await expect(fig.locator('dd i.src .long')).toHaveText(/^NASA POWER · 1 typical spot, \d+ years$/); // round 144: with what stands behind it
+  // The photograph at the left of the name, its credit under it.
+  const [h1, hero] = await Promise.all([page.locator('h1.sci').boundingBox(), page.locator('.top > .hero').boundingBox()]);
+  expect(h1!.x).toBeGreaterThan(hero!.x + 300);
 });
 
 for (const width of [320, 390, 414]) {

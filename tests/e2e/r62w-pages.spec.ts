@@ -18,13 +18,13 @@ test.describe('the species notes draft (A13)', () => {
   async function draftOnCinerea(page: Page) {
     await page.goto('/species/copiapoa-humilis');
     await ready(page);
-    await page.getByRole('button', { name: 'Write what you know' }).click();
+    await page.getByRole('button', { name: 'Write a note' }).click();
     await page.locator('#my-notes').fill('HUMILIS own notes');
     await page.getByRole('button', { name: 'Save' }).click();
-    await expect(page.locator('.note-slot .cult .body:not(.sheet)')).toHaveText('HUMILIS own notes');
+    await expect(page.locator('#your-notes .cult .body')).toHaveText('HUMILIS own notes');
     await page.goto('/species/copiapoa-cinerea');
     await ready(page);
-    await page.getByRole('button', { name: 'Write what you know' }).click();
+    await page.getByRole('button', { name: 'Write a note' }).click();
     await page.locator('#my-notes').fill('CINEREA draft');
   }
   const humilisTile = (page: Page) => page.locator('#s-related ~ .relstrip a.reltile[href="/species/copiapoa-humilis"]').first();
@@ -39,7 +39,7 @@ test.describe('the species notes draft (A13)', () => {
     expect(asked).toContain('What you typed here will be lost');
     // The page was made afresh: no editor open, no draft carried, humilis's own notes as they were.
     await expect(page.locator('#my-notes')).toHaveCount(0);
-    await expect(page.locator('.note-slot .cult .body:not(.sheet)')).toHaveText('HUMILIS own notes');
+    await expect(page.locator('#your-notes .cult .body')).toHaveText('HUMILIS own notes');
     await expect(page.locator('body')).not.toContainText('CINEREA draft');
   });
 
@@ -55,7 +55,7 @@ test.describe('the species notes draft (A13)', () => {
   test('an unchanged editor leaves without asking', async ({ page }) => {
     await page.goto('/species/copiapoa-cinerea');
     await ready(page);
-    await page.getByRole('button', { name: 'Write what you know' }).click();
+    await page.getByRole('button', { name: 'Write a note' }).click();
     let asked = false;
     page.once('dialog', (d) => { asked = true; void d.dismiss(); });
     await page.locator('a.reltile[href="/species/copiapoa-humilis"]').first().click();
@@ -110,7 +110,7 @@ test.describe('phone, 390 × 844', () => {
     expect(fit.text).toBeLessThanOrEqual(fit.room);
   });
 
-  test("the hero credit is two lines on a phone, the licence first and whole (A12)", async ({ page }) => {
+  test("the hero credit names the licence first and whole on a phone (A12)", async ({ page }) => {
     await servePhotos(page);
     await page.goto('/species/copiapoa-cinerea');
     await ready(page);
@@ -118,9 +118,11 @@ test.describe('phone, 390 × 844', () => {
     await expect(lic).toHaveText('CC BY');
     const g = await page.evaluate(() => {
       const l = document.querySelector('.hero .cred .lic') as HTMLElement, by = document.querySelector('.hero .cred .by') as HTMLElement;
-      return { licTop: l.getBoundingClientRect().top, byTop: by.getBoundingClientRect().top, licCut: l.scrollWidth > l.clientWidth };
+      // Cut is measured against the credit's own box: an inline span's own scroll width is 0 in Firefox (round 156: the credit is one line).
+      const lb = l.getBoundingClientRect(), cb = (l.closest('.cred') as HTMLElement).getBoundingClientRect();
+      return { licTop: lb.top, byTop: by.getBoundingClientRect().top, licCut: lb.right > cb.right + 1 || lb.left < cb.left - 1 };
     });
-    expect(g.byTop).toBeGreaterThan(g.licTop); // two lines
+    expect(g.byTop).toBeGreaterThanOrEqual(g.licTop); // round 156 (the look hand-off's 50): one line under the photograph, wrapping where it must; the licence first
     expect(g.licCut).toBe(false);
   });
 });

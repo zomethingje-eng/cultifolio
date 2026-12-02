@@ -153,7 +153,9 @@ test('the add form\'s pinned bar never hides the field being filled: the window 
   await expect(bar).toBeVisible();
   // Out of sight: under the bar, or below it (under the tab bar, past the window's foot).
   const under = async () => { const [b, f] = [await bar.boundingBox(), await field.boundingBox()]; return !!b && !!f && f.y + f.height > b.y; };
-  // The field tapped where it shows above the bar (the review's pane: the bar's top edge already on its foot).
+  // The field tapped where it shows above the bar (the review's pane: the bar's top edge already on its foot). Round 154's
+  // larger type set it lower, under the bar at first: it is brought to the middle of the window before the tap.
+  await field.evaluate((e) => e.scrollIntoView({ block: 'center' }));
   const fb = (await field.boundingBox())!;
   await page.mouse.click(fb.x + 20, fb.y + 10);
   await expect(field).toBeFocused();

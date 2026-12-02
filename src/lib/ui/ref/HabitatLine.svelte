@@ -1,11 +1,15 @@
 <script lang="ts">
   /**
-   * The habitat in four figures at the top of a species page (round eighty-four on a phone; at every width since round 103,
-   * the launch review's round 2, a: on a desktop the glance cards begin at y 753, under the first screen at 1024 × 768):
-   * the cold figure, the year's rain, the open-sky light and the season, each with its qualification and source. The same
-   * figures as the glance cards gave, by the same rules (`$core/sheet`); since round 106 the glance cards are gone and these
-   * four are the page's, the rest in the Climate section's chart, its folds and its "How". A page with no habitat climate says so here, and why, in the Climate section's own words
-   * (rule 2: pending and not checked are said as that, never as none).
+   * The six answers on a species page's first screen (round 114, SPECIES 18 c; as cards since round 156, the look hand-off's
+   * 50): Cold, Heat, Rain, Light, Air and Ground, the same six in the same order on every page, on the sunk band under the
+   * name. A card's face is its measure, its figure, one line saying what the figure is, the page's "not measured" or "not
+   * read" for that measure, and its source in short. Everything else a card held (the second and third lines, the small
+   * chart, the source in full with its period and the day read, the way to the section with the working) is in a closed
+   * panel under the row, in the HTML the server sends: a tap on a card opens it, one at a time.
+   *
+   * A page with no habitat climate draws no cards (round 160, the look hand-off's 54: six dashes were six statements of
+   * nothing): one band says the state and why, in the Climate section's own words (rule 2: pending and not checked are
+   * said as that, never as none), and where other species of the genus hold a climate, a way to them.
    */
   import { temp, rain, tempN, tempUnit } from '$core/units';
   import { frostWording } from '$core/extremes';
@@ -15,6 +19,7 @@
   import { yearRain } from '$climate/year-rain';
   import { seasonWords } from './season';
   import Term from './Term.svelte';
+  import UnitSwitch from './UnitSwitch.svelte';
   type M = { tmax: number; tmin: number; precipMm: number; dli?: number; rh?: number; vpdKpa?: number; windMs?: number };
   type Ex = { minP01: number; maxP99?: number; years?: number; frostDaysPerYear?: number; frostNights?: number; lows?: { from: number; t: Array<number | null> } };
   let {
@@ -31,11 +36,14 @@
     few = null,
     fewHref = null,
     href = '#s-climate',
-    state = 'ok',
+    state: cstate = 'ok',
     why = '',
     records = null,
     cells = null,
-    coarse = null
+    coarse = null,
+    src = null,
+    coldHref = '#hardiness',
+    genus = null
   }: {
     months: M[];
     /** Round 114 (SPECIES 18): the months' 10th and 90th percentiles across the range, and the typical cell's elevation sentence. */
@@ -52,192 +60,272 @@
     few?: { records: number; cells: number } | null;
     /** Where the page says more of the few records (its climate notice); the mark links there (round eighty-five; P4). */
     fewHref?: string | null;
-    /** Where the full figures are: the Climate section's chart and its folds (the glance cards until round 106). */
+    /** Where the full figures are: the year at the habitat, its chart and its folds. */
     href?: string;
     /** The habitat climate's state: its figures, or the state said as it is. */
     state?: 'ok' | 'none' | 'pending' | 'refused';
     /** For a state other than ok: the reason, a sentence of the page's own. */
     why?: string;
-    /** The records and grid cells the figures are read from, said under them on a wider screen. */
+    /** The records and grid cells the figures are read from, said under the cards. */
     records?: number | null;
     cells?: number | null;
-    /** Round 108 (`$core/coarse`): the climate rests on records placed only to within `km` km, each read as an area; the mark takes the few-records mark's place and links to the Climate section's notice, which says both. */
+    /** Round 108 (`$core/coarse`): the climate rests on records placed only to within `km` km, each read as an area. */
     coarse?: { km: number } | null;
+    /** Round 156: each source in full as the record holds it, and the day each was read (the record's upstream days). */
+    src?: { normals?: string; extremes?: string; elevation?: string; envelope?: string; climateDay?: string | null; extremesDay?: string | null } | null;
+    /** Where the cold card's working is: "How cold it gets" where the page draws it. */
+    coldHref?: string;
+    /** Round 160: other species of the genus that hold a habitat climate, for a page with none. */
+    genus?: { name: string; n: number; href: string } | null;
   } = $props();
-  const cold = $derived(months.length ? months.reduce((b, x, i) => (x.tmin < months[b].tmin ? i : b), 0) : 0);
   const yr = $derived(yearRain(months, annualRain));
-  const dlis = $derived(months.map((x) => x.dli).filter((x): x is number => x != null));
   const season = $derived(year ? seasonWords(year, readerLat) : null);
-  const ok = $derived(state === 'ok' && months.length > 0);
+  const ok = $derived(cstate === 'ok' && months.length > 0);
   const n = (x: number, one: string, many: string) => `${x.toLocaleString('en-GB')} ${x === 1 ? one : many}`;
-  // Round 144 (GROWERS 42 a): each answer's source line says how much stands behind it: the cells a figure across the range
-  // is read from (areas, where the records are placed only to within some km), or the one typical spot and its years for a
-  // figure read from the daily extremes; the ground's own count of cells.
+  // Round 144 (GROWERS 42 a): each answer's source line says how much stands behind it.
   const across = $derived(cells ? ` · ${n(cells, coarse ? 'area' : 'cell', coarse ? 'areas' : 'cells')}` : '');
   const spot = $derived(` · 1 typical spot${extremes?.years ? `, ${extremes.years} years` : ''}`);
-  // Round 114 (SPECIES 18, c): the six answers, the same six in the same order on every page.
   const elev = (m: number) => (units === 'us' ? `${Math.round(m * 3.28084).toLocaleString('en-GB')} ft` : `${m.toLocaleString('en-GB')} m`);
   const six = $derived(ok ? sixAnswers({ months, p10, p90, annualRain, extremes, elevation, elevationRange }) : null);
   const minus = (x: string) => x.replace(/(^|[\s–(])-(?=\d)/g, '$1−');
   const t1 = (c: number) => minus(temp(c, units, 1));
-  const t0 = (c: number) => minus(`${tempN(c, units, 0)}`);
   const tRange = (a: number | null | undefined, b: number | null | undefined) => (a == null || b == null ? null : minus(`${tempN(a, units, 0)}–${tempN(b, units, 0)} ${tempUnit(units)}`));
   const gapRange = (a: number, b: number) => (units === 'us' ? `${Math.round(a * 1.8)}–${Math.round(b * 1.8)} °F` : `${Math.round(a)}–${Math.round(b)} °C`);
   const r2 = (x: number) => x.toFixed(2);
   const r1 = (x: number) => x.toFixed(1);
-  /** A sparkline's path: twelve months (or the yearly lows) as a line, a gap where a value is missing. Decoration only. */
-  function spark(v: number[], w = 72, h = 18): string {
+  /** A figure as its number and its unit, so the unit can be set smaller: "5.5 °C" is "5.5" and "°C". */
+  const vu = (s: string): [string, string] => { const i = s.lastIndexOf(' '); return i > 0 ? [s.slice(0, i), s.slice(i + 1)] : [s, '']; };
+  const day = (iso: string | null | undefined) => (iso ? iso.slice(0, 10) : null);
+  const read = (iso: string | null | undefined) => (day(iso) ? ` · read ${day(iso)}` : '');
+  /** A chart's path: twelve months (or the yearly lows) as a line, a gap where a value is missing. Decoration only. */
+  function spark(v: number[], w = 240, h = 56): string {
     const ok2 = v.filter((x) => Number.isFinite(x));
     if (ok2.length < 2) return '';
     const lo = Math.min(...ok2), hi = Math.max(...ok2), dx = w / (v.length - 1);
     let d = '', pen = false;
-    v.forEach((x, i) => { if (!Number.isFinite(x)) { pen = false; return; } const y = hi === lo ? h / 2 : h - 1 - ((x - lo) / (hi - lo)) * (h - 2); d += `${pen ? 'L' : 'M'}${(i * dx).toFixed(1)},${y.toFixed(1)}`; pen = true; });
+    v.forEach((x, i) => { if (!Number.isFinite(x)) { pen = false; return; } const y = hi === lo ? h / 2 : h - 2 - ((x - lo) / (hi - lo)) * (h - 4); d += `${pen ? 'L' : 'M'}${(i * dx).toFixed(1)},${y.toFixed(1)}`; pen = true; });
     return d;
   }
-  /** Bars for rain and the yearly lows: the heights from the lowest figure up. */
-  function bars(v: number[], w = 72, h = 18): Array<{ x: number; y: number; w: number; h: number }> {
+  /** Bars for rain and the yearly lows: the heights from zero, or from the lowest figure where it is below zero. */
+  function bars(v: number[], w = 240, h = 56): Array<{ x: number; y: number; w: number; h: number }> {
     const ok2 = v.filter((x) => Number.isFinite(x));
     if (!ok2.length) return [];
     const lo = Math.min(0, ...ok2), hi = Math.max(...ok2), bw = w / v.length;
     return v.flatMap((x, i) => (Number.isFinite(x) ? [{ x: i * bw + bw * 0.15, w: bw * 0.7, y: h - Math.max(1, ((x - lo) / (hi - lo || 1)) * h), h: Math.max(1, ((x - lo) / (hi - lo || 1)) * h) }] : []));
   }
+  type K = 'cold' | 'heat' | 'rain' | 'light' | 'air' | 'ground';
+  const LABEL: Record<K, string> = { cold: 'Cold', heat: 'Heat', rain: 'Rain', light: 'Light', air: 'Air', ground: 'Ground' };
+  const KEYS: K[] = ['cold', 'heat', 'rain', 'light', 'air', 'ground'];
+  let open = $state<K | null>(null);
+  function toggle(k: K) {
+    open = open === k ? null : k;
+    for (const x of KEYS) { const el = document.getElementById(`six-${x}`) as HTMLDetailsElement | null; if (el) el.open = x === open; }
+  }
+  /** A panel opened another way (its own summary, with scripts off until the app is drawn) is the open one. */
+  function sync(k: K, e: Event) { const el = e.currentTarget as HTMLDetailsElement; if (el.open) open = k; else if (open === k) open = null; }
+  /** The page's "not measured" and "not read" lines, each on its card on a wide screen and on the line under the tiles on a phone. */
+  const nm = $derived.by(() => {
+    if (!six) return {} as Partial<Record<K, string>>;
+    const out: Partial<Record<K, string>> = {};
+    if (six.rain.fog) out.rain = 'Fog and dew are not measured.';
+    if (!six.light) out.light = 'Light: not in this page\'s figures.';
+    if (!six.air.rh) out.air = 'Humidity: not in this page\'s figures.';
+    out.ground = six.ground.range ? 'Soil pH and texture: not read yet.' : six.ground.m != null ? 'Range across the cells: not read yet. Soil pH and texture: not read yet.' : 'Soil pH and texture: not read yet.';
+    return out;
+  });
 </script>
 
+{#snippet fig(s: string)}{@const p = vu(s)}<b class="fig">{p[0]}{#if p[1]}<small>{' '}{p[1]}</small>{/if}</b>{/snippet}
+{#snippet face(k: K, short: string, long: string, source: string, sourceName: string)}
+  <div class="card m-{k}" class:on={open === k}>
+    <dt><button type="button" class="open" aria-expanded={open === k} aria-controls="six-{k}" onclick={() => toggle(k)}>{LABEL[k]}</button></dt>
+    <dd>
+      {@render body(k)}
+      <span class="what"><span class="long">{long}</span><span class="short">{short}</span></span>
+      {#if nm[k]}<span class="nm">{nm[k]}</span>{/if}
+      <i class="src"><span class="long">{source}</span><span class="short">{sourceName}</span></i>
+    </dd>
+  </div>
+{/snippet}
+{#snippet body(k: K)}
+  {#if six}
+    {#if k === 'cold'}{@render fig(six.cold.floor != null ? t1(six.cold.floor) : t1(six.cold.coolest.mid))}
+    {:else if k === 'heat'}{@render fig(t1(six.heat.warmest.mid))}
+    {:else if k === 'rain'}{@render fig(rain(yr.mm, units))}
+    {:else if k === 'light'}{#if six.light}<b class="fig">{six.light.min.toFixed(0)}–{six.light.max.toFixed(0)}<small>{' '}<Term k="dli" /></small></b>{/if}
+    {:else if k === 'air'}{#if six.air.rh}<b class="fig">{six.air.rh.min.toFixed(0)}–{six.air.rh.max.toFixed(0)}<small>%</small></b>{/if}
+    {:else if k === 'ground'}{#if six.ground.range}{@render fig(elev(six.ground.range.p50))}{:else if six.ground.m != null}{@render fig(elev(six.ground.m))}{/if}{/if}
+  {/if}
+{/snippet}
+
 <section class="hline" class:hstate={!ok} aria-labelledby="hline-t">
-  <p class="hhead" class:withfew={!!few || !!coarse}><span id="hline-t">Habitat<span class="ins">{' '}in short</span></span>{#if ok && coarse}<a class="few" id="coarse-line" href="#coarse-records">placed to {coarse.km} km</a>{:else if ok && few}{#if fewHref}<a class="few" id="few-records-line" href={fewHref}>from {few.records} record{few.records === 1 ? '' : 's'}</a>{:else}<span class="few">from {few.records} record{few.records === 1 ? '' : 's'}</span>{/if}{/if}<a class="figs" href={ok ? href : '#s-climate'}>{ok ? 'Figures' : 'Climate'} ›</a></p>
   {#if ok && six}
-    <!-- Round 114 (SPECIES 18, c): six answers, the same six in the same order on every page: Cold, Heat, Rain, Light, Air,
-         Ground. Each a figure, a line or two, its source; the sparkline is decoration, the figures are in the Climate
-         section's table. -->
+    <h2 id="hline-t" class="vh">Habitat in short</h2>
     <dl class="six">
-      <div>
-        <dt>Cold</dt>
-        <dd>
-          {#if six.cold.floor != null}<b>{t1(six.cold.floor)}</b><span><Term k="coldFloor" />: 1 night in 100 is colder</span>{:else}<b>{t1(six.cold.coolest.mid)}</b><span>coldest month's mean nightly low, not a floor</span>{/if}
-          {#if six.cold.floor != null && tRange(six.cold.coolest.p10, six.cold.coolest.p90)}<span>coolest month's nights {tRange(six.cold.coolest.p10, six.cold.coolest.p90)}</span>{/if}
-          {#if six.cold.lows}<span>yearly lows {tRange(six.cold.lows.min, six.cold.lows.max)}{extremes?.frostDaysPerYear != null && extremes.years != null ? `, ${frostWording({ frostDaysPerYear: extremes.frostDaysPerYear, frostNights: extremes.frostNights, years: extremes.years })}` : ''}</span>{/if}
-          <i>{six.cold.floor != null ? `NASA POWER${spot}` : `CHELSA${across}`}</i>
-          {#if six.cold.lows}<svg class="sp" viewBox="0 0 72 18" aria-hidden="true">{#each bars(six.spark.cold) as r, i (i)}<rect x={r.x} y={r.y} width={r.w} height={r.h} />{/each}</svg>{/if}
-        </dd>
-      </div>
-      <div>
-        <dt>Heat</dt>
-        <dd>
-          <b>{t1(six.heat.warmest.mid)}</b><span>warmest month's mean daily high{tRange(six.heat.warmest.p10, six.heat.warmest.p90) ? `, ${tRange(six.heat.warmest.p10, six.heat.warmest.p90)} across the range` : ''}</span>
-          {#if six.heat.p99 != null}<span>hottest day in 100: {t1(six.heat.p99)}</span>{/if}
-          <i>CHELSA{across}{six.heat.p99 != null ? `; NASA POWER${spot}` : ''}</i>
-          <svg class="sp" viewBox="0 0 72 18" aria-hidden="true"><path d={spark(six.spark.heat)} /></svg>
-        </dd>
-      </div>
-      <div>
-        <dt>Rain</dt>
-        <dd>
-          <b>{rain(yr.mm, units)}</b><span>a year, {yr.cells ? 'median across the range' : 'monthly medians added'}{six.rain.p10 != null && six.rain.p90 != null ? `, ${rain(six.rain.p10, units)}–${rain(six.rain.p90, units)}` : ''}</span>
-          {#if season}<span>{season.head}, {season.months}{six.rain.dryMonths ? `; ${six.rain.dryMonths} month${six.rain.dryMonths === 1 ? '' : 's'} under 5 mm` : ''}</span>{:else if six.rain.dryMonths}<span>{six.rain.dryMonths} month{six.rain.dryMonths === 1 ? '' : 's'} under 5 mm</span>{/if}
-          {#if six.rain.fog}<span>Fog and dew are not measured.</span>{/if}
-          <i>CHELSA{across}</i>
-          <svg class="sp" viewBox="0 0 72 18" aria-hidden="true">{#each bars(six.spark.rain) as r, i (i)}<rect x={r.x} y={r.y} width={r.w} height={r.h} />{/each}</svg>
-        </dd>
-      </div>
-      <div>
-        <dt>Light</dt>
-        <dd>
-          {#if six.light}<b>{six.light.min.toFixed(0)}–{six.light.max.toFixed(0)} <Term k="dli" /></b><span>lowest to highest month, under open sky</span>{:else}<b>–</b><span>not in this page's figures</span>{/if}
-          <i>CHELSA{across}</i>
-          {#if six.light}<svg class="sp" viewBox="0 0 72 18" aria-hidden="true"><path d={spark(six.spark.light)} /></svg>{/if}
-        </dd>
-      </div>
-      <div>
-        <dt>Air</dt>
-        <dd>
-          {#if six.air.rh}<b>{six.air.rh.min.toFixed(0)}–{six.air.rh.max.toFixed(0)}%</b><span>humidity, lowest to highest month</span>{:else}<b>–</b><span>humidity not in this page's figures</span>{/if}
-          {#if six.air.vpd || six.air.wind}<span>{six.air.vpd ? `dryness ${r2(six.air.vpd.min)}–${r2(six.air.vpd.max)} kPa` : ''}{six.air.vpd && six.air.wind ? ', ' : ''}{six.air.wind ? `wind ${r1(six.air.wind.min)}–${r1(six.air.wind.max)} m/s` : ''}</span>{/if}
-          <span>nights {gapRange(six.air.gap.min, six.air.gap.max)} cooler than days</span>
-          <i>CHELSA{across}</i>
-          {#if six.air.rh}<svg class="sp" viewBox="0 0 72 18" aria-hidden="true"><path d={spark(six.spark.air)} /></svg>{/if}
-        </dd>
-      </div>
-      <div>
-        <dt>Ground</dt>
-        <dd>
-          {#if six.ground.range}
-            <!-- Round 137 (SPECIES 24): the median across the cells read leads, with its 10th to 90th percentile. -->
-            <b>{elev(six.ground.range.p50)}</b><span id="ground-range">the median elevation across {six.ground.range.cells} cells, 10th to 90th percentile {elev(six.ground.range.p10)} to {elev(six.ground.range.p90)}</span>
-          {:else if six.ground.m != null}<b>{elev(six.ground.m)}</b><span>elevation of the typical cell</span><span>Range across the cells: not read yet</span>{:else}<b>–</b><span>elevation not in this page's record</span>{/if}
-          <span>Soil pH and texture: not read yet</span>
-          <i>ETOPO 2022{six.ground.range ? ` · ${n(six.ground.range.cells, 'cell', 'cells')}` : six.ground.m != null ? ' · 1 typical cell' : ''}</i>
-        </dd>
-      </div>
+      {@render face('cold', six.cold.floor != null ? 'coldest night in 100' : 'coldest month\'s nights', six.cold.floor != null ? 'the coldest night in 100, at a typical spot' : 'the coldest month\'s mean nightly low, not a floor', six.cold.floor != null ? `NASA POWER${spot}` : `CHELSA${across}`, six.cold.floor != null ? 'NASA POWER' : 'CHELSA')}
+      {@render face('heat', 'warmest month\'s daily high', 'mean daily high of the warmest month', `CHELSA${across}`, 'CHELSA')}
+      {@render face('rain', yr.cells ? 'a year, median' : 'a year, added', yr.cells ? 'a year, median across the range' : 'a year, monthly medians added', `CHELSA${across}`, 'CHELSA')}
+      {@render face('light', 'lowest to highest month', 'lowest to highest month, under open sky', `CHELSA${across}`, 'CHELSA')}
+      {@render face('air', 'humidity, low to high month', 'humidity, lowest to highest month', `CHELSA${across}`, 'CHELSA')}
+      {@render face('ground', six.ground.range ? 'median elevation' : six.ground.m != null ? 'typical cell\'s elevation' : 'elevation not in the record', six.ground.range ? 'the median elevation across the range' : six.ground.m != null ? 'the elevation of the typical cell' : 'elevation not in this page\'s record', `ETOPO 2022${six.ground.range ? ` · ${n(six.ground.range.cells, 'cell', 'cells')}` : six.ground.m != null ? ' · 1 typical cell' : ''}`, 'ETOPO 2022')}
     </dl>
-    {#if records && cells}<p class="hfrom">{#if coarse}The wild habitat&rsquo;s figures, from {n(records, 'record', 'records')} placed only to within {coarse.km} km, in {n(cells, 'area', 'areas')} <span class="hsep">·</span> <a href="/about/how#coarse">How</a>{:else}The wild habitat&rsquo;s figures, from {n(records, 'record', 'records')} in {n(cells, 'grid cell', 'grid cells')} <span class="hsep">·</span> <a href="/about/how#climate">How</a>{/if}</p>{/if}
+    <!-- The panels: each card's second and third lines, its chart, its source in full and the day read, and the way to the
+         section with the working. Closed, in the HTML the server sends (round 156; the look hand-off's 50). -->
+    <div class="panels">
+      <details class="sixpanel m-cold" id="six-cold" name="six" ontoggle={(e) => sync('cold', e)}>
+        <summary>Cold: its range, its working and the day read</summary>
+        <div class="pbody">
+          <div class="plines">
+            {#if six.cold.floor != null}<p><b>{t1(six.cold.floor)}</b>: the <Term k="coldFloor" />, 1 night in 100 is colder at a typical spot.</p>{/if}
+            {#if six.cold.floor != null && tRange(six.cold.coolest.p10, six.cold.coolest.p90)}<p>The coolest month's nights, {tRange(six.cold.coolest.p10, six.cold.coolest.p90)} across the range.</p>{/if}
+            {#if six.cold.lows}<p>Yearly lows {tRange(six.cold.lows.min, six.cold.lows.max)}{extremes?.frostDaysPerYear != null && extremes.years != null ? `, ${frostWording({ frostDaysPerYear: extremes.frostDaysPerYear, frostNights: extremes.frostNights, years: extremes.years })}` : ''}.</p>{/if}
+            <p class="psrc">{#if six.cold.floor != null}{src?.extremes ?? 'NASA POWER'}{read(src?.extremesDay)}{:else}{src?.normals ?? 'CHELSA V2.1'}{read(src?.climateDay)}{/if}</p>
+            <p><a href={six.cold.floor != null ? coldHref : href}>{six.cold.floor != null ? 'How cold it gets' : 'The year at the habitat'} ›</a></p>
+          </div>
+          {#if six.cold.lows}<svg class="pc" viewBox="0 0 240 56" aria-hidden="true">{#each bars(six.spark.cold) as r, i (i)}<rect x={r.x} y={r.y} width={r.w} height={r.h} />{/each}</svg>{/if}
+        </div>
+      </details>
+      <details class="sixpanel m-heat" id="six-heat" name="six" ontoggle={(e) => sync('heat', e)}>
+        <summary>Heat: its range, its working and the day read</summary>
+        <div class="pbody">
+          <div class="plines">
+            <p>The warmest month's mean daily high{tRange(six.heat.warmest.p10, six.heat.warmest.p90) ? `, ${tRange(six.heat.warmest.p10, six.heat.warmest.p90)} across the range` : ''}.</p>
+            {#if six.heat.p99 != null}<p>The hottest day in 100: {t1(six.heat.p99)}, at a typical spot (NASA POWER{spot}).</p>{/if}
+            <p class="psrc">{src?.normals ?? 'CHELSA V2.1'}{read(src?.climateDay)}{#if six.heat.p99 != null}; {src?.extremes ?? 'NASA POWER'}{read(src?.extremesDay)}{/if}</p>
+            <p><a {href}>The year at the habitat ›</a></p>
+          </div>
+          <svg class="pc" viewBox="0 0 240 56" aria-hidden="true"><path d={spark(six.spark.heat)} /></svg>
+        </div>
+      </details>
+      <details class="sixpanel m-rain" id="six-rain" name="six" ontoggle={(e) => sync('rain', e)}>
+        <summary>Rain: its range, its working and the day read</summary>
+        <div class="pbody">
+          <div class="plines">
+            <p>{rain(yr.mm, units)} a year, {yr.cells ? 'median across the range' : 'monthly medians added'}{six.rain.p10 != null && six.rain.p90 != null ? `, ${rain(six.rain.p10, units)}–${rain(six.rain.p90, units)}` : ''}.</p>
+            {#if season}<p>{season.head}, {season.months}{six.rain.dryMonths ? `; ${six.rain.dryMonths} month${six.rain.dryMonths === 1 ? '' : 's'} under 5 mm` : ''}.</p>{:else if six.rain.dryMonths}<p>{six.rain.dryMonths} month{six.rain.dryMonths === 1 ? '' : 's'} under 5 mm.</p>{/if}
+            <p class="psrc">{src?.normals ?? 'CHELSA V2.1'}{read(src?.climateDay)}</p>
+            <p><a {href}>The year at the habitat ›</a></p>
+          </div>
+          <svg class="pc" viewBox="0 0 240 56" aria-hidden="true">{#each bars(six.spark.rain) as r, i (i)}<rect x={r.x} y={r.y} width={r.w} height={r.h} />{/each}</svg>
+        </div>
+      </details>
+      <details class="sixpanel m-light" id="six-light" name="six" ontoggle={(e) => sync('light', e)}>
+        <summary>Light: its range, its working and the day read</summary>
+        <div class="pbody">
+          <div class="plines">
+            {#if six.light}<p>{six.light.min.toFixed(0)}–{six.light.max.toFixed(0)} <Term k="dli" />, lowest to highest month, under open sky: the open sky's light, not the shade a plant grows in.</p>{:else}<p>Not in this page's figures.</p>{/if}
+            <p class="psrc">{src?.normals ?? 'CHELSA V2.1'}{read(src?.climateDay)}</p>
+            <p><a {href}>The year at the habitat ›</a></p>
+          </div>
+          {#if six.light}<svg class="pc" viewBox="0 0 240 56" aria-hidden="true"><path d={spark(six.spark.light)} /></svg>{/if}
+        </div>
+      </details>
+      <details class="sixpanel m-air" id="six-air" name="six" ontoggle={(e) => sync('air', e)}>
+        <summary>Air: its range, its working and the day read</summary>
+        <div class="pbody">
+          <div class="plines">
+            {#if six.air.rh}<p>Humidity {six.air.rh.min.toFixed(0)}–{six.air.rh.max.toFixed(0)}%, lowest to highest month.</p>{:else}<p>Humidity not in this page's figures.</p>{/if}
+            {#if six.air.vpd || six.air.wind}<p>{six.air.vpd ? `Dryness ${r2(six.air.vpd.min)}–${r2(six.air.vpd.max)} kPa` : ''}{six.air.vpd && six.air.wind ? ', wind' : six.air.wind ? 'Wind' : ''}{six.air.wind ? ` ${r1(six.air.wind.min)}–${r1(six.air.wind.max)} m/s` : ''}, lowest to highest month.</p>{/if}
+            <p>Nights {gapRange(six.air.gap.min, six.air.gap.max)} cooler than days.</p>
+            <p class="psrc">{src?.normals ?? 'CHELSA V2.1'}{read(src?.climateDay)}</p>
+            <p><a {href}>The year at the habitat ›</a></p>
+          </div>
+          {#if six.air.rh}<svg class="pc" viewBox="0 0 240 56" aria-hidden="true"><path d={spark(six.spark.air)} /></svg>{/if}
+        </div>
+      </details>
+      <details class="sixpanel m-ground" id="six-ground" name="six" ontoggle={(e) => sync('ground', e)}>
+        <summary>Ground: its range, its working and the day read</summary>
+        <div class="pbody">
+          <div class="plines">
+            {#if six.ground.range}
+              <!-- Round 137 (SPECIES 24): the median across the cells read, with its 10th to 90th percentile. -->
+              <p id="ground-range">{elev(six.ground.range.p50)}, the median elevation across {six.ground.range.cells} cells, 10th to 90th percentile {elev(six.ground.range.p10)} to {elev(six.ground.range.p90)}.</p>
+            {:else if six.ground.m != null}<p>{elev(six.ground.m)}, the elevation of the typical cell.</p>{/if}
+            <p class="psrc">{src?.elevation ?? 'ETOPO 2022'}{read(src?.climateDay)}</p>
+            <p><a href="#ground">Where it grows wild ›</a></p>
+          </div>
+        </div>
+      </details>
+    </div>
+    <div class="hfrom">
+      <p class="hrec">{#if records && cells}{#if coarse}The wild habitat&rsquo;s figures, from {n(records, 'record', 'records')} placed only to within {coarse.km} km, in {n(cells, 'area', 'areas')}.{:else}The wild habitat&rsquo;s figures, from {n(records, 'record', 'records')} in {n(cells, 'grid cell', 'grid cells')}.{/if}{/if}
+        {#if coarse}{' '}<a class="few" id="coarse-line" href="#coarse-records">Placed to {coarse.km} km</a>{:else if few}{' '}{#if fewHref}<a class="few" id="few-records-line" href={fewHref}>From {few.records} record{few.records === 1 ? '' : 's'}</a>{:else}<span class="few">From {few.records} record{few.records === 1 ? '' : 's'}</span>{/if}{/if}
+        {#each KEYS as k (k)}{#if nm[k]}<span class="nmline">{' '}{nm[k]}</span>{/if}{/each}
+        {' '}<a href={coarse ? '/about/how#coarse' : '/about/how#climate'}>How</a></p>
+      <div class="htap"><span>Tap a figure for its range, its working and its day read.</span><UnitSwitch /></div>
+    </div>
   {:else}
-    <!-- Round 114: the six answers' row is kept, a dash in each slot, with the page's reason (rule 2: never "none" or 0). -->
-    <dl class="six dashes" aria-hidden="true">{#each ['Cold', 'Heat', 'Rain', 'Light', 'Air', 'Ground'] as k (k)}<div><dt>{k}</dt><dd><b>–</b></dd></div>{/each}</dl>
-    <p class="hnone" id="hline-state"><b>{state === 'pending' ? 'Habitat climate pending.' : state === 'refused' ? 'Habitat climate not checked.' : 'No habitat climate.'}</b>{why ? ` ${why}` : ''}</p>
+    <!-- Round 160 (the look hand-off's 54): no cards and no dashes; the state, its reason in the page's own words, and the
+         way to the relatives that hold a climate. Nothing of theirs is shown here (rule 3). -->
+    <h2 id="hline-t" class="nohead">{cstate === 'pending' ? 'Habitat climate pending' : cstate === 'refused' ? 'Habitat climate not checked' : 'No habitat climate'}</h2>
+    <p class="hnone" id="hline-state"><b class="vh" aria-hidden="true">{cstate === 'pending' ? 'Habitat climate pending.' : cstate === 'refused' ? 'Habitat climate not checked.' : 'No habitat climate.'}</b>{why ? ` ${why}` : ''}</p>
+    <p class="hnone">The six habitat figures are not shown for this species. <a href="#s-climate" onclick={() => { const f = document.getElementById('s-climate'); if (f instanceof HTMLDetailsElement) f.open = true; }}>How the rule reads it</a></p>
+    {#if genus && genus.n > 0}<p class="hgenus"><a class="btn" href={genus.href}>{genus.n} other <i>{genus.name}</i> {genus.n === 1 ? 'has' : 'have'} one ›</a></p>{/if}
   {/if}
 </section>
 
 <style>
-  /* In the name card, after the one primary action and before the secondary ones, set apart by a rule (round eighty-five;
-     outside review B's 3, P3); at every width since round 103. */
-  .hline { display: block; flex: 1 1 100%; margin: 0; padding: 7px 0 0; border-top: 1px solid var(--rule); }
-  .hhead { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 0 0 2px; font-size: var(--fs-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink3); font-weight: 700; }
-  .hhead > * { white-space: nowrap; }
-  /* The head on one line at 320 px with the few-records mark too (round eighty-six; review P's P2, P3): "Habitat in short",
-     the mark and "Figures ›" were 300 px of a 256 px line, and "Figures ›" wrapped under the mark, which cost the first
-     screen a line and put the two links' finger margins over each other. Under 360 px, with the mark, the head says
-     "Habitat" and "in short" only to a screen reader. */
-  @media (max-width: 359.98px) {
-    .hhead.withfew .ins { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  }
-  .hhead a.figs { margin-left: auto; letter-spacing: 0.02em; text-transform: none; font-weight: 600; font-size: var(--fs-sm); }
-  .few { padding: 0 7px; border: 1.5px dashed var(--warm); border-radius: var(--r); color: var(--warm-ink); letter-spacing: 0.02em; text-transform: none; }
-  a.few { text-decoration: none; }
-  /* "Figures ›" and the few-records mark are controls on their own line: each takes a finger's 44 by 44 px, as an invisible
-     margin so the line keeps its height (round eighty-five; P4, outside review B's 4: "Figures ›" was 51 by 19 px). Side by
-     side the margins do not meet, each as wide as its link. Where the line still wraps (large text), the lines are set far
-     enough apart that the margins of one line do not reach into the next: at 320 px a tap on the lower half of "from 3
-     records" opened "Figures" (round eighty-six; review P's P3). */
-  .hhead a { position: relative; }
-  @media (pointer: coarse) {
-    .hhead { row-gap: max(2px, calc(var(--tap) - 1.6em)); }
-    .hhead a::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, var(--tap)); height: var(--tap); transform: translate(-50%, -50%); }
-  }
-  dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; margin: 0; }
-  dl > div { min-width: 0; padding: 2px 0 3px; }
-  dt { font-size: var(--fs-xs); color: var(--ink3); letter-spacing: 0.02em; }
-  dd { margin: 0; line-height: 1.3; overflow-wrap: anywhere; }
-  dd b { display: block; font-family: var(--ui); font-variant-numeric: var(--figs); font-size: var(--fs-md); color: var(--ink); font-weight: 600; }
-  dd span { display: block; font-size: var(--fs-xs); color: var(--ink3); }
-  /* The source in plain muted words after the figure (round eighty-seven; the review of stage 2's pages, 8: a bordered tag
-     was the older look's), set a space apart so it reads as the figure's source and not as a word of the line. */
-  dd i { font-style: normal; letter-spacing: 0; color: var(--mut); margin-left: 4px; }
-  .hfrom { display: none; margin: 4px 0 0; font-size: var(--fs-xs); color: var(--ink3); }
-  .hsep { color: var(--mut); }
-  /* Round 114: six slots, two across on a phone, three on a tablet, one row from 1100 px. */
-  dl.six { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; }
-  dl.six dd span { margin-top: 1px; }
-  dl.six dd i { display: block; margin: 2px 0 0; }
-  .sp { display: block; width: 72px; height: 18px; margin-top: 3px; fill: none; stroke: var(--mut); stroke-width: 1.2; }
-  .sp rect { fill: var(--mut); stroke: none; opacity: 0.55; }
-  dl.dashes dd b { color: var(--mut); }
-  /* On a phone the six stay on the first screen (the owner's decision 3 of round eighty-four): label, figure and source;
-     the lines that qualify them and the sparklines from 641 px, every figure also in the Climate section. */
-  @media (max-width: 640px) {
-    dl.six { row-gap: 0; }
-    dl.six dd span, dl.six .sp { display: none; }
-    dl.six dd i { display: inline; margin-left: 4px; }
-    dl.six dd b { display: inline; }
-  }
-  .hnone { margin: 2px 0 0; font-size: var(--fs-sm); line-height: 1.45; color: var(--ink2); }
+  /* The band: the sunk ground, full width under the two columns, the cards on it (round 156). */
+  .hline { display: block; margin: 0; padding: 22px 0 14px; position: relative; }
+  .hline::before { content: ''; position: absolute; inset: 0 calc(50% - 50vw); background: var(--band-sunk); z-index: -1; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
+  dl.six { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin: 0; }
+  .card { position: relative; min-width: 0; display: flex; flex-direction: column; padding: 14px 16px 12px; background: var(--card-bg); border-radius: var(--r-card); box-shadow: var(--card-sh); border-top: 3px solid var(--mc); }
+  .card.on { outline: 2px solid var(--mc); outline-offset: -1px; }
+  .m-cold { --mc: var(--m-cold); } .m-heat { --mc: var(--m-heat); } .m-rain { --mc: var(--m-rain); }
+  .m-light { --mc: var(--m-light); } .m-air { --mc: var(--m-air); } .m-ground { --mc: var(--m-ground); }
+  dt { margin: 0; }
+  /* The card is one control: its label is the button, and the button's area covers the card. */
+  button.open { all: unset; cursor: pointer; font-family: var(--ui); font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mc); }
+  button.open::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-card); }
+  button.open:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* A dotted word inside a card is its own control, above the card's. */
+  .card :global(.tw), .card :global(.tip) { position: relative; z-index: 2; }
+  dd { margin: 0; display: flex; flex-direction: column; flex: 1; line-height: 1.35; overflow-wrap: anywhere; }
+  .fig { display: block; margin: 6px 0 4px; font-family: var(--ui); font-variant-numeric: var(--figs); font-size: var(--fs-figure); line-height: 1.1; font-weight: 600; color: var(--ink); }
+  .fig small { font-size: var(--fs-md); font-weight: 600; color: var(--ink2); }
+  .what { font-size: var(--fs-sm); color: var(--ink2); }
+  .nm { margin-top: 4px; font-size: var(--fs-xs); color: var(--ink3); }
+  .src { margin-top: auto; padding-top: 10px; font-style: normal; font-size: var(--fs-xs); color: var(--ink3); }
+  .short { display: none; }
+  .panels { margin-top: 10px; }
+  .sixpanel > summary { font-size: var(--fs-sm); color: var(--link); cursor: pointer; padding: 4px 0; }
+  :global(html[data-ready]) .sixpanel > summary { display: none; }
+  .sixpanel[open] { background: var(--card-bg); border-radius: var(--r-card); box-shadow: var(--card-sh); border-left: 3px solid var(--mc); padding: 14px 18px; margin: 0 0 4px; }
+  .pbody { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: flex-start; }
+  .plines { flex: 1 1 min(100%, 26rem); min-width: 0; }
+  .plines p { margin: 0 0 6px; font-size: var(--fs-md); line-height: 1.45; color: var(--ink2); max-width: 66ch; }
+  .plines p.psrc { font-size: var(--fs-xs); color: var(--ink3); }
+  .pc { flex: 0 0 240px; width: 240px; height: 56px; fill: none; stroke: var(--mc); stroke-width: 1.6; }
+  .pc rect { fill: var(--mc); stroke: none; opacity: 0.7; }
+  .hfrom { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 20px; margin: 12px 0 0; font-size: var(--fs-sm); color: var(--ink3); }
+  .hfrom p, .hfrom .htap { margin: 0; }
+  .hrec { flex: 1 1 22rem; min-width: 0; }
+  .htap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .nmline { display: none; }
+  .few { white-space: nowrap; }
+  .hstate { padding: 22px 0 20px; }
+  .nohead { margin: 0 0 6px; font-size: var(--fs-2xl); font-weight: 600; line-height: 1.2; }
+  .hnone { margin: 0 0 6px; font-size: var(--fs-base); line-height: 1.5; color: var(--ink2); max-width: 66ch; }
   .hnone b { color: var(--ink); font-weight: 600; }
-  /* A wider screen (round 103): the four in a row, each figure large over its line, and the records under them. */
-  @media (min-width: 641px) {
-    .hline { padding-top: 10px; }
-    dl { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 16px; }
-    dl.six { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 16px; }
-    dd b { font-size: var(--fs-2xl); line-height: 1.15; margin: 1px 0 2px; }
-    .hfrom { display: block; }
+  .hgenus { margin: 10px 0 0; }
+  @media (max-width: 1099.98px) { dl.six { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  /* A phone (the look hand-off's 50): three across and two down, the label, the figure and its short line; the page's
+     "not measured" and "not read" lines on the line under the tiles; each source by its name alone. */
+  @media (max-width: 700px) {
+    .hline { padding: 12px 0 10px; }
+    /* Three across at the browser's own text size; fewer as the text grows, so no label runs past its card. */
+    dl.six { gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(5.6rem, 100%), 1fr)); }
+    .card { padding: 10px 10px 8px; }
+    .fig { font-size: var(--fs-figure); margin: 4px 0 2px; }
+    .fig small { font-size: var(--fs-xs); }
+    .what { font-size: var(--fs-xs); }
+    .long { display: none; }
+    .short { display: inline; }
+    .nm { display: none; }
+    .nmline { display: inline; }
+    .src { padding-top: 4px; }
+    .htap > span { display: none; }
+    .pc { flex-basis: 100%; width: 100%; }
   }
-  @media (min-width: 1100px) { dl.six { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 </style>

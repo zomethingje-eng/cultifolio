@@ -89,17 +89,11 @@ test('r67p P6: the menu says the current page and its items take a thumb; Today\
   await expect(page.getByRole('heading', { name: /^Greenhouse ?, 2 growing\b/ })).toBeVisible({ timeout: 30_000 }); // round 120: the space's pill follows in its name
 });
 
-test('r67p P7: a species page whose photographs fail keeps the strip\'s squares, moves nothing, and lays no credit over the failed photograph (R45-8)', async ({ page }) => {
+test('r67p P7: a species page whose photographs fail moves nothing, and lays no credit over the failed photograph (R45-8; the strip left the page in round 156)', async ({ page }) => {
   // Every photograph host fails, a second late, as a blocked or flaky network does.
   await page.route(/img\.cultifolio\.com|inaturalist|wikimedia\.org|api\.gbif\.org\/v1\/image/, async (r) => { await new Promise((f) => setTimeout(f, 1000)); await r.abort(); });
   await page.setViewportSize({ width: 390, height: 664 });
-  // How many photographs the server put in the strip: a failure can land before the page is ready.
-  const html = await (await page.request.get('/species/copiapoa-cinerea')).text();
-  // Counted by its squares: each also holds an <img> in a <noscript> since round eighty-six (the strip waits for the lead).
-  const n = (/class="thumbstrip[^]*?<\/a>/.exec(html)?.[0].match(/<span class="tb[ "]/g) ?? []).length;
-  expect(n, 'the fixture species shows a strip').toBeGreaterThan(0);
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
-  const strip = page.locator('.thumbstrip img');
   const tops = await page.evaluate(async () => {
     const seen = new Set<number>();
     const t0 = performance.now();
@@ -111,9 +105,6 @@ test('r67p P7: a species page whose photographs fail keeps the strip\'s squares,
     return [...seen];
   });
   expect(tops.length, `section menu at ${tops.join(', ')}`).toBe(1);
-  await expect(strip).toHaveCount(n); // the base removed each failed photograph, and the page below moved up
-  for (const b of await page.locator('.thumbstrip .tb').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().width))) expect(b).toBe(72);
-  await expect(page.locator('.thumbstrip .tb')).toHaveCount(n);
   const failed = page.locator('.hero.failed');
   if (await failed.count()) {
     await expect(failed.locator('.cred')).toHaveText("The photograph's own page");

@@ -34,9 +34,30 @@ export function cardTitle(r: Report): { name: string; rest: string } {
   return { name: r.species.name, rest: parts.join(', ') };
 }
 
+/** Round 162: a live report's sharing title, its title put together by rule. */
+export const shareTitle = (r: Report) => { const t = cardTitle(r); return t.rest ? `${t.name}, ${t.rest}` : t.name; };
+/** Round 162: its sharing description, the grower's own words cut at a sentence's end near 160 characters, and their credit; the title's words where there are none. */
+export function shareWords(r: Report, name: string): string {
+  const w = r.words?.replace(/\s+/g, ' ').trim() ?? '';
+  let cut = w;
+  if (w.length > 170) {
+    const ends = [...w.slice(0, 200).matchAll(/[.!?](?=\s|$)/g)].map((m) => m.index! + 1).filter((i) => i >= 60);
+    const best = ends.filter((i) => i <= 170).pop() ?? ends[0];
+    cut = best ? w.slice(0, best) : `${w.slice(0, 157).replace(/\s+\S*$/, '')}…`;
+  }
+  return `${cut || shareTitle(r) + '.'} © ${name}, CC BY 4.0.`;
+}
 /** The state chip: "Alive at 6 months", "Lost at 14 months", as of the day written, so a card never claims today. */
 export const stateChip = (r: Report) => `${r.status.state === 'lost' ? 'Lost' : 'Alive'}${r.status.ageMonths != null ? ` at ${ageWords(r.status.ageMonths)}` : ''}`;
 export const basisChip = (r: Report) => (r.basis === 'record' ? 'From their record' : 'From memory');
+/** Round 161 (the look hand-off's 55 e): "From their record: 11 years · 1,204 waterings · 3 repots · 9 photographs", or null. */
+export function evidenceLine(r: Report): string | null {
+  if (r.basis !== 'record' || !r.evidence) return null;
+  const n = (x: number, one: string, many: string) => `${x.toLocaleString('en-GB')} ${x === 1 ? one : many}`;
+  const y = r.status.ageMonths != null && r.status.ageMonths >= 12 ? Math.floor(r.status.ageMonths / 12) : null;
+  const parts = [y ? n(y, 'year', 'years') : null, r.evidence.waterings ? n(r.evidence.waterings, 'watering', 'waterings') : null, r.evidence.repots ? n(r.evidence.repots, 'repot', 'repots') : null, r.evidence.photos ? n(r.evidence.photos, 'photograph', 'photographs') : null].filter((x): x is string => !!x);
+  return parts.length ? parts.join(' · ') : null;
+}
 export const kindTag = (r: Report) => (r.kind === 'loss' ? 'Loss report' : "Grower's report");
 
 /** The line of the record's facts, in the document's order, each only where held. */

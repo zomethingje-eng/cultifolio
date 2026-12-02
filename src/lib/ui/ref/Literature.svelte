@@ -24,14 +24,8 @@
     {#if p.doi}<div class="doi small">doi:{p.doi}</div>{/if}
   </li>
 {/snippet}
-{#if cited.length}
-  <h3 class="lith">Most cited</h3>
-  <ul class="papers" id="lit-cited">{#each cited as p (p.doi ?? p.title)}{@render one(p)}{/each}</ul>
-{/if}
-{#if newest.length}
-  <h3 class="lith">Newest</h3>
-  <ul class="papers" id="lit-newest">{#each newest as p (p.doi ?? p.title)}{@render one(p)}{/each}</ul>
-{/if}
+<!-- Round 159 (the look hand-off's 53): the decades first, then "Most cited" and "Newest" side by side; every line each
+     paper had stays. -->
 {#if counts.decades.length}
   <h3 class="lith">Papers by decade</h3>
   <ol class="decades" id="lit-decades" aria-label="Papers by decade">
@@ -40,18 +34,34 @@
     {/each}
   </ol>
 {/if}
+<div class="litcols">
+  {#if cited.length}
+    <div>
+      <h3 class="lith">Most cited</h3>
+      <ul class="papers" id="lit-cited">{#each cited as p (p.doi ?? p.title)}{@render one(p)}{/each}</ul>
+    </div>
+  {/if}
+  {#if newest.length}
+    <div>
+      <h3 class="lith">Newest</h3>
+      <ul class="papers" id="lit-newest">{#each newest as p (p.doi ?? p.title)}{@render one(p)}{/each}</ul>
+    </div>
+  {/if}
+</div>
 <p class="small"><a href={search} rel="noopener" id="lit-all">All {counts.total} {counts.total === 1 ? 'paper' : 'papers'}</a>{first ? ` since the ${first}s` : ''}, on OpenAlex.</p>
 
 <style>
   .litlead { margin: 0 0 8px; }
-  .lith { font-size: var(--fs-sm); margin: 12px 0 4px; }
+  .lith { font-size: var(--fs-lg); font-weight: 600; margin: 16px 0 8px; }
+  .litcols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 40px; }
+  @media (min-width: 860px) { .litcols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .papers { list-style: none; margin: 0; padding: 0; }
-  .paper { margin: 0 0 8px; }
-  .meta, .doi { color: var(--mut); }
+  .paper { margin: 0 0 12px; font-size: var(--fs-md); line-height: 1.45; }
+  .meta, .doi { color: var(--ink3); font-size: var(--fs-sm); }
   .doi { overflow-wrap: anywhere; font-variant-numeric: var(--figs); }
   .free { color: var(--ink); }
   .decades { list-style: none; margin: 4px 0 8px; padding: 0; max-width: 420px; }
   .decades li { display: grid; grid-template-columns: 4.5em 1fr 3em; align-items: center; gap: 6px; font-size: var(--fs-sm); font-variant-numeric: var(--figs); }
-  .decades .bar { display: block; height: 8px; background: var(--ink2); }
+  .decades .bar { display: block; height: 8px; border-radius: 4px; background: var(--ink2); }
   .decades .n { text-align: right; }
 </style>

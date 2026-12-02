@@ -116,7 +116,8 @@ test('r87s3 3: the tracker pages in the look: no shadows, corners of 4 px at mos
   // not due then, and no sample plant was past its rhythm that day. A plant of the test's own, in no space and last watered
   // 40 days ago, is past the default rhythm on any day: its state said in words, not a box (round 131 left the lasting fix
   // of the sample's dates open).
-  const d40 = new Date(Date.now() - 40 * 86_400_000).toISOString().slice(0, 10);
+  // The day 40 days before the browser's own day, as the app counts days (a UTC day was one off in an evening west of Greenwich).
+  const d40 = await page.evaluate(() => { const t = new Date(); t.setDate(t.getDate() - 40); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; });
   await inject(page, [['accession', 'r87s3due', 'acc', '2026-0991'], ['accession', 'r87s3due', 'taxonName', 'Aloe vera'], ['accession', 'r87s3due', 'status', 'growing'], ['accession', 'r87s3due', 'nameKind', 'species'], ['event', 'r87s3w', 'acc', 'r87s3due'], ['event', 'r87s3w', 'd', d40], ['event', 'r87s3w', 't', 'water']], Date.now() - 41 * 86_400_000, 'r87s3dddddddd001', false, 'cultifolio-demo'); // the example's own database: the page is inside it
   await page.goto('/plants/2026-0991'); await ready(page);
   await expect(page.locator('.idcard .pills .pill.w')).toHaveText('not watered for 40 d');

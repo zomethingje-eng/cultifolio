@@ -42,7 +42,7 @@ describe('the report\'s format', () => {
     expect(checkReport(base({ licence: 'CC0' as never }))).toMatchObject({ ok: false, field: 'licence' });
   });
   it('the allow-list is the fields the type holds', () => {
-    expect([...ALLOWED].sort()).toEqual(['basis', 'climate', 'cold', 'count', 'cause', 'draft', 'flowered', 'format', 'hemisphere', 'kind', 'licence', 'light', 'medium', 'photo', 'raised', 'setting', 'since', 'species', 'status', 'subject', 'watered', 'words', 'written'].sort());
+    expect([...ALLOWED].sort()).toEqual(['basis', 'climate', 'cold', 'count', 'cause', 'draft', 'evidence', 'flowered', 'format', 'hemisphere', 'kind', 'licence', 'light', 'medium', 'photo', 'raised', 'setting', 'since', 'species', 'status', 'subject', 'watered', 'words', 'written'].sort());
   });
 });
 

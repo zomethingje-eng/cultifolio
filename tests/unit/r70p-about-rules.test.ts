@@ -195,9 +195,8 @@ describe('the Commons sizes, slot by slot (/about/how)', () => {
   const SLOTS: Array<[RegExp, 'square' | 'small' | 'medium' | 'large', string, RegExp]> = [
     [/(\d+) pixels wide for the lead/, 'large', 'src/routes/species/[slug]/+page.svelte', /photoOf\(hero, 'large'\)/],
     [/\((\d+) on a phone, or where the screen needs no more\)/, 'medium', 'src/routes/species/[slug]/+page.svelte', /photoOf\(hero, 'medium'\)/],
-    [/(\d+) on a front-page tile, in the strip under a species' name and on a Related tile/, 'small', 'src/routes/+page.svelte', /photoAt\(c\.thumb, 'small'\)/],
-    [/(\d+) on a front-page tile, in the strip under a species' name and on a Related tile/, 'small', 'src/routes/species/[slug]/+page.svelte', /photoAt\(p\.thumb, 'small'\)/],
-    [/(\d+) on a front-page tile, in the strip under a species' name and on a Related tile/, 'small', 'src/routes/species/[slug]/+page.svelte', /photoAt\(c\.thumb, 'small'\)/],
+    [/(\d+) on a front-page tile and on a Related tile/, 'small', 'src/routes/+page.svelte', /photoAt\(c\.thumb, 'small'\)/],
+    [/(\d+) on a front-page tile and on a Related tile/, 'small', 'src/routes/species/[slug]/+page.svelte', /photoAt\(c\.thumb, 'small'\)/],
     [/(\d+) in a catalogue row or beside a genus/, 'square', 'src/routes/+page.svelte', /photoAt\(r\.thumb, 'square'\)/]
   ];
   for (const [re, size, file, call] of SLOTS) {

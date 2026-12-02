@@ -24,7 +24,7 @@
   import { site } from '$lib/ui/site.svelte';
   import { localDate } from '$core/dates';
   import { fromRecord, settingOf, type Chip } from './from-record';
-  import { checkReport, CAUSES, SETTINGS, RAISED, NEVER, type Report, type Setting, type Raised, type Cause } from './report';
+  import { checkReport, REPORT_FORMAT, CAUSES, SETTINGS, RAISED, NEVER, type Report, type Setting, type Raised, type Cause } from './report';
   import { fromFlat, isSet, toFlat, problem as mediumProblem, type Medium } from '$core/medium';
   import MediumFields from '$lib/ui/grow/MediumFields.svelte';
   import ReportCard from './ReportCard.svelte';
@@ -95,8 +95,8 @@
   /** The document as it stands: the record's chips by rule, less what is left out; or the chips picked by hand. */
   const report = $derived.by((): Report => {
     const base = memory
-      ? ({ format: 1, draft, kind, basis: 'memory', subject: 'plant', species: { key: species.key, name: species.name }, written: today, setting: mSetting, hemisphere: hemisphere ?? 'north', status: { state: kind === 'loss' || !mAlive ? 'lost' : 'alive', ...(numberOf(mAge) != null ? { ageMonths: Math.round(numberOf(mAge)! * 12) } : {}) }, licence: 'CC-BY-4.0', ...(mRaised ? { raised: mRaised } : {}), ...(/^\d{4}-\d{2}$/.test(mSince) ? { since: mSince } : {}) } as Report)
-      : fromRecord({ kind, draft, written: today, species: { key: species.key, name: species.name }, plant: plant ?? undefined, batch: batch ? { ...batch, alive: stats ? Math.max(0, stats.potted ? stats.remaining : batch.count - stats.lost) : undefined, lost: stats?.lost } : undefined, events, space, hemisphere: hemisphere ?? 'north', lostOn: lostOn ?? undefined, leaveOut });
+      ? ({ format: REPORT_FORMAT, draft, kind, basis: 'memory', subject: 'plant', species: { key: species.key, name: species.name }, written: today, setting: mSetting, hemisphere: hemisphere ?? 'north', status: { state: kind === 'loss' || !mAlive ? 'lost' : 'alive', ...(numberOf(mAge) != null ? { ageMonths: Math.round(numberOf(mAge)! * 12) } : {}) }, licence: 'CC-BY-4.0', ...(mRaised ? { raised: mRaised } : {}), ...(/^\d{4}-\d{2}$/.test(mSince) ? { since: mSince } : {}) } as Report)
+      : fromRecord({ kind, draft, written: today, species: { key: species.key, name: species.name }, plant: plant ?? undefined, batch: batch ? { ...batch, alive: stats ? Math.max(0, stats.potted ? stats.remaining : batch.count - stats.lost) : undefined, lost: stats?.lost } : undefined, events, space, hemisphere: hemisphere ?? 'north', lostOn: lostOn ?? undefined, photos: photos.length, leaveOut });
     const m = isSet(medium) && (medium.step || medium.pct != null) && !leaveOut.has('medium') ? toFlat(medium) : null;
     const out: Report = { ...base, ...(memory && kind === 'loss' ? { kind: 'loss' as const } : {}) };
     delete out.medium;
@@ -110,7 +110,7 @@
   const numberOf = (v: string | number | null) => (v === '' || v == null ? null : Number.isFinite(Number(v)) ? Number(v) : null);
 
   /** The chips, each with what it says and whether the record holds it; the dashed ones open the place to record it. */
-  const full = $derived(memory ? null : fromRecord({ kind, draft, written: today, species, plant: plant ?? undefined, batch: batch ?? undefined, events, space, hemisphere: hemisphere ?? 'north', lostOn: lostOn ?? undefined }));
+  const full = $derived(memory ? null : fromRecord({ kind, draft, written: today, species, plant: plant ?? undefined, batch: batch ?? undefined, events, space, hemisphere: hemisphere ?? 'north', lostOn: lostOn ?? undefined, photos: photos.length }));
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const chips = $derived.by(() => {
     if (!full) return [];
@@ -126,7 +126,9 @@
       { k: 'dryMonths', label: full.watered?.dryMonths ? `Dry ${full.watered.dryMonths.map((m) => MON[m - 1]).join(' ')}` : 'Months kept dry', held: !!full.watered?.dryMonths, add: sp },
       { k: 'floor', label: full.cold?.floorC != null ? `Space no colder than ${t(full.cold.floorC)}` : 'How cold the space gets', held: full.cold?.floorC != null, add: sp },
       { k: 'coldest', label: full.cold?.cameThrough ? `Came through ${t(full.cold.cameThrough.lowC)}` : 'A cold night', held: !!full.cold?.cameThrough, add: at ? `${at}#cold-nights` : '' },
-      { k: 'flowered', label: full.flowered ? (full.flowered.ageMonths != null ? `First flowered at ${ageWords(full.flowered.ageMonths)}` : 'Has flowered') : 'Flowered', held: !!full.flowered, add: at }
+      { k: 'flowered', label: full.flowered ? (full.flowered.ageMonths != null ? `First flowered at ${ageWords(full.flowered.ageMonths)}` : 'Has flowered') : 'Flowered', held: !!full.flowered, add: at },
+      // Round 161 (the look hand-off's 55 e): the counts that stand behind the report, one chip; a tap leaves them out.
+      ...(full.evidence ? [{ k: 'evidence' as Chip, label: `Counts from the record: ${[full.evidence.waterings ? `${full.evidence.waterings} waterings` : '', full.evidence.repots ? `${full.evidence.repots} repots` : '', full.evidence.photos ? `${full.evidence.photos} photographs` : ''].filter(Boolean).join(', ')}`, held: true }] : [])
     ];
     return c;
   });

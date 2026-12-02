@@ -109,6 +109,35 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 161,
+    date: '2026-12-01',
+    reader: "Growers' reports show from the top of a species page, set beside the habitat's figures.",
+    lines: [
+      "A chip under the name counts a species' live reports.",
+      "Report counts sit beside the habitat's own figures.",
+      'Your own notes sit at the foot of From growers.'
+    ]
+  },
+  {
+    n: 156,
+    date: '2026-12-01',
+    reader: 'A species page opens on its photograph, its name and six figures you can open.',
+    lines: [
+      'The page opens on the photograph, the name and six figures.',
+      'Tap a figure for its range, its working and its day read.',
+      'The habitat first, then growing it, then the rest.'
+    ]
+  },
+  {
+    n: 155,
+    date: '2026-12-01',
+    reader: 'A plainer top bar and footer, and type no smaller than 12 px.',
+    lines: [
+      'About, Labels and Settings are in More.',
+      'No text on a species page is under 12 px.'
+    ]
+  },
+  {
     n: 149,
     date: '2026-12-01',
     reader: "Read growers' reports newest, oldest or most helpful.",

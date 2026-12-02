@@ -11,7 +11,13 @@
  * wherever it would show (rule 2). Temperatures in °C. Pure.
  */
 
-export const REPORT_FORMAT = 1;
+/**
+ * The format's version. 2 since round 161 (the look hand-off's 55 e): a report from the record may carry three whole
+ * numbers more, `evidence` (waterings, repots, photographs). A report of format 1, posted before, is still read and still
+ * accepted; it has no evidence and its card shows no line for it.
+ */
+export const REPORT_FORMAT = 2;
+export const FORMATS = [1, 2] as const;
 export const LICENCE = 'CC-BY-4.0';
 
 export type ReportKind = 'growing' | 'loss';
@@ -51,7 +57,7 @@ export const CAUSES: ReadonlyArray<{ k: Cause; label: string }> = [
 export const LIMITS = { words: 1500, caption: 80, cause: 40, draft: 40, name: 120, key: 40 } as const;
 
 export interface Report {
-  format: 1;
+  format: 1 | 2;
   draft: string;
   kind: ReportKind;
   basis: Basis;
@@ -73,11 +79,13 @@ export interface Report {
   cause?: Cause | { other: string };
   words?: string;
   photo?: { month: string; caption?: string };
+  /** Format 2 (round 161): counts from the plant's record on the day written, each only where it is one or more. */
+  evidence?: { waterings?: number; repots?: number; photos?: number };
   licence: typeof LICENCE;
 }
 
 /** The allow-list: the fields a report may hold, and nothing else. /about/how prints it from here (round 141). */
-export const ALLOWED: readonly (keyof Report)[] = ['format', 'draft', 'kind', 'basis', 'subject', 'species', 'written', 'setting', 'hemisphere', 'climate', 'raised', 'since', 'count', 'status', 'light', 'watered', 'cold', 'flowered', 'medium', 'cause', 'words', 'photo', 'licence'];
+export const ALLOWED: readonly (keyof Report)[] = ['format', 'draft', 'kind', 'basis', 'subject', 'species', 'written', 'setting', 'hemisphere', 'climate', 'raised', 'since', 'count', 'status', 'light', 'watered', 'cold', 'flowered', 'medium', 'cause', 'words', 'photo', 'evidence', 'licence'];
 /** What is never in a report, said on the preview and on /about/how (rounds 38 and 41). */
 export const NEVER = ['your town or coordinates', 'plant numbers', 'sources and prices', 'your notes', 'your other plants'] as const;
 
@@ -110,7 +118,7 @@ export function checkReport(doc: unknown): { ok: true; report: Report } | { ok: 
   if (!isObj(doc)) return bad('', 'a report is one JSON object');
   for (const k of Object.keys(doc)) if (!(ALLOWED as readonly string[]).includes(k)) return bad(k, `${k} is not a field a report may hold`);
   const d = doc as Record<string, unknown>;
-  if (d.format !== REPORT_FORMAT) return bad('format', `the format is ${REPORT_FORMAT}`);
+  if (!(FORMATS as readonly unknown[]).includes(d.format)) return bad('format', `the format is ${FORMATS.join(' or ')}`);
   if (!isText(d.draft, LIMITS.draft) || !/^[A-Za-z0-9_-]+$/.test(d.draft as string)) return bad('draft', 'the draft id is letters, digits, - and _');
   if (!oneOf(d.kind, ['growing', 'loss'])) return bad('kind', 'growing or loss');
   if (!oneOf(d.basis, ['record', 'memory'])) return bad('basis', 'record or memory');
@@ -156,6 +164,12 @@ export function checkReport(doc: unknown): { ok: true; report: Report } | { ok: 
   }
   if ('words' in d && !isText(d.words, LIMITS.words)) return bad('words', `plain text, ${LIMITS.words} characters at most`);
   if ('photo' in d) { const p = shape('photo', d.photo, { month: isMonth, caption: (x) => isText(x, LIMITS.caption) }, ['month']); if (p) return bad('photo', p); }
+  if ('evidence' in d) {
+    if (d.format !== 2) return bad('evidence', 'the counts are format 2\'s');
+    if (d.basis !== 'record') return bad('evidence', 'the counts are a report from the record\'s');
+    const e = shape('evidence', d.evidence, { waterings: (x) => isInt(x, 1, 100_000), repots: (x) => isInt(x, 1, 10_000), photos: (x) => isInt(x, 1, 100_000) });
+    if (e || !Object.keys(d.evidence as object).length) return bad('evidence', e ?? 'empty counts are left out, not sent');
+  }
   if (d.licence !== LICENCE) return bad('licence', `the licence is ${LICENCE}`);
   return { ok: true, report: d as unknown as Report };
 }

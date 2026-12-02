@@ -18,7 +18,7 @@ import { allowWrites, seedWait, SEED_REQUESTS, WEBKIT_MS_PER_REQUEST } from './h
 // top bar's places Reference, My plants, Today and About; the same for everyone, as round sixty-three's five were.
 const TABS = ['Reference', 'My plants', 'Today'];
 const MORE = 'More menu';
-const PLACES = ['Reference', 'My plants', 'Today', 'About'];
+const PLACES = ['Reference', 'My plants', 'Today']; // round 155: About, Labels and Settings in More
 const quiet = () => { try { localStorage.setItem('cultifolio.persistAfterFirst', '1'); sessionStorage.setItem('cultifolio.backupNudgeHidden', '1'); } catch { /* fine */ } };
 test.use({ serviceWorkers: 'block', viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true });
 test.beforeEach(async ({ context }) => { await context.addInitScript(quiet); });
@@ -69,8 +69,7 @@ test('r63v V1: on a desktop the top bar is the same places for a visitor', async
   const ctx = await browser.newContext({ baseURL, viewport: { width: 1280, height: 800 }, locale: 'en-GB', serviceWorkers: 'block' });
   const page = await ctx.newPage();
   await page.goto('/'); await ready(page);
-  // Round 105 (the first hand-off's round 3): from 1200 px Labels and Settings are in the bar too, after About.
-  await expect(page.locator('#topbar .topseg a:visible')).toHaveText([...PLACES, 'Labels', 'Settings']);
+  await expect(page.locator('#topbar .topseg a:visible')).toHaveText(PLACES);
   await ctx.close();
 });
 

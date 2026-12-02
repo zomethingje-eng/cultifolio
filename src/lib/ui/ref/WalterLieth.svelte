@@ -10,10 +10,13 @@
   const c = $derived(walterLiethChart(months));
   const M = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
   const minus = (n: number) => (n < 0 ? `−${-n}` : String(n));
+  /** Round 154: the diagram's words held at 12 px as drawn, whatever its width (an SVG's text scales with its frame). */
+  let figW = $state(0);
+  const fsu = $derived(figW > 0 ? (12.5 * WL_SIZE.w) / figW : 12.5);
 </script>
 
 {#if c}
-  <figure class="wld" id="walter-lieth">
+  <figure class="wld" id="walter-lieth" bind:clientWidth={figW} style="--fsu: {fsu}px">
     <svg viewBox="0 0 {WL_SIZE.w} {WL_SIZE.h}" role="img" aria-labelledby="wl-t wl-d">
       <title id="wl-t">Walter–Lieth diagram of the median year</title>
       <desc id="wl-d">Mean temperature in °C on the left scale and rain in mm on the right, 10 °C to 20 mm, rain over 100 mm at a tenth of the scale. {arid.length ? `Arid, the rain curve under the temperature curve, in ${arid.join(' and ')}.` : 'No arid month: the rain curve is never under the temperature curve.'}</desc>
@@ -49,7 +52,7 @@
   .rain { fill: none; stroke: var(--cool); stroke-width: 2; }
   .dot { fill: var(--warm); }
   .vl { stroke: var(--cool); stroke-width: 0.8; }
-  .t { font-size: 10px; fill: var(--mut); font-variant-numeric: tabular-nums; }
+  .t { font-size: var(--fsu, 12.5px); fill: var(--ink3); font-variant-numeric: tabular-nums; }
   .l { text-anchor: end; }
   .r { text-anchor: start; }
   .m { text-anchor: middle; }

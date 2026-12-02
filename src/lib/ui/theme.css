@@ -122,11 +122,22 @@
      applies (every size was in px, and the setting did nothing), and nothing smaller than 11 px at the default. Display
      figures (a card's value, a page title) are rem too, outside the steps. Round eighty-seven keeps the steps; the look's
      section heads (13 px) and captions (12 px) are --fs-head and --fs-sm. */
-  --fs-xs: 0.6875rem; --fs-sm: 0.75rem; --fs-md: 0.84375rem; --fs-base: 0.9375rem; --fs-lg: 1.03125rem; --fs-xl: 1.125rem; --fs-2xl: 1.5rem; --fs-head: 0.8125rem;
+  --fs-xs: 0.75rem; --fs-sm: 0.8125rem; --fs-md: 0.9375rem; --fs-base: 1rem; --fs-lg: 1.125rem; --fs-xl: 1.125rem; --fs-2xl: 1.625rem; --fs-head: 0.75rem;
+  /* Round 154 (the look hand-off's 48): eight sizes at each width, none under 12 px: labels, source lines and ticks 12
+     (--fs-xs, --fs-head), small text 13 (--fs-sm), secondary text and controls 15 (--fs-md, --fs-ui), running text 16
+     (--fs-base), a sub-heading 18 (--fs-lg, --fs-xl), a section title and a tile's value 26 (--fs-2xl, --fs-tile), a big
+     figure 30 (--fs-figure), the species' name 50 (--fs-name); on a phone the title 20, the figure 20, the name 30. */
+  --fs-tile: 1.625rem; --fs-figure: 1.875rem; --fs-name: 3.125rem;
+  /* Round 154: the bands a section sits on, the card, and the six measures' colours (each 4.5:1 or more as text on the
+     card and on its band, in both themes; a colour never carries meaning alone). */
+  --band-plain: var(--bg); --band-sunk: var(--sunk); --band-cool: #f1f5f8; --band-green: #f2f5f0; --band-warm: #faf6ee;
+  --card-bg: #ffffff; --card-sh: 0 1px 2px rgba(20, 22, 21, 0.08), 0 0 0 1px rgba(20, 22, 21, 0.04); --r-card: 10px; --r-ctl: 8px;
+  --m-cold: #2f6690; --m-heat: #b04a22; --m-rain: #1d7375; --m-light: #806009; --m-air: #6b5f96; --m-ground: #6f5d3c;
+  --pad-section: 44px;
   /* The look's 14 px (a table's sources, the browse rail and its tools), in rem like the rest: the stage-2 sections and
      the browse pages were set in px and stayed 12 to 14 px when the reader's text was 200% (the review of stage 2's
      pages, 2). */
-  --fs-ui: 0.875rem;
+  --fs-ui: 0.9375rem;
   /* A finger's target where the pointer is a finger, a mouse's elsewhere (round fifty-eight). */
   --tap: 36px;
   /* Field and chip edges at 3:1 or better against the paper in both themes. */
@@ -150,6 +161,8 @@
     --bad: #e08a76; --bad-soft: #31201c;
     --map-sea: #15201f; --map-land: #2e3630; --map-coast: #5b6862;
     --warm-ink: #e0b57c;
+    --band-cool: #172027; --band-green: #18201a; --band-warm: #221e17; --card-bg: #1d201e; --card-sh: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04);
+    --m-cold: #8bb8d6; --m-heat: #eb9a76; --m-rain: #70c4c4; --m-light: #dcbb5f; --m-air: #b4a8de; --m-ground: #c9b48c;
     color-scheme: dark;
   }
 }
@@ -164,9 +177,11 @@
   --bad: #e08a76; --bad-soft: #31201c;
   --map-sea: #15201f; --map-land: #2e3630; --map-coast: #5b6862;
   --warm-ink: #e0b57c;
+  --band-cool: #172027; --band-green: #18201a; --band-warm: #221e17; --card-bg: #1d201e; --card-sh: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --m-cold: #8bb8d6; --m-heat: #eb9a76; --m-rain: #70c4c4; --m-light: #dcbb5f; --m-air: #b4a8de; --m-ground: #c9b48c;
   color-scheme: dark;
 }
-@media (max-width: 700px) { :root { --tap: 40px; } } /* a narrow window is likely a finger even when the pointer says not */
+@media (max-width: 700px) { :root { --tap: 40px; --fs-2xl: 1.25rem; --fs-figure: 1.25rem; --fs-name: 1.875rem; --pad-section: 30px; } } /* a narrow window is likely a finger even when the pointer says not */
 /* Running text on a desktop at 15 px: the notes, captions and lines set in `--fs-md` read at 13.5 px at 1280 px (round
    eighty-two; the independent review's 24). A phone keeps its sizes, which its layouts are measured at. */
 @media (min-width: 701px) { :root { --fs-md: 0.9375rem; } }

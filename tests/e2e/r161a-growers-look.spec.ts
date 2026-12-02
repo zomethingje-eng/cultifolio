@@ -1,0 +1,114 @@
+/**
+ * Round 161 (the look hand-off's 55): From growers, seen from the first screen and set beside the habitat.
+ *
+ * Proves: the head says the site writes none of the growers' words; with no report the chip is absent; with live reports
+ * the chip at the end of the trail counts live reports only and goes to the section, and Cultivation's foot points there;
+ * from the third report three tiles carry the habitat's own line under a rule (rain, soil not read, the record low), and
+ * the line under the tiles says neither changes the other; a relative's reports are pointed to, never shown or counted on
+ * this page, and the reports list holds them by genus; the reader's own notes are a dashed row at the section's foot,
+ * kept on the device and not in the HTML the server sends.
+ *
+ * On d4e6736: no chip, no habitat lines, no relatives' pointer, and "Your notes" at the top of Cultivation. FAILED.
+ */
+import { test, expect, type APIRequestContext } from '@playwright/test';
+import { webcrypto } from 'node:crypto';
+import { newVaultKey } from '../../src/lib/sync/crypto';
+import { ready } from './helpers/smoke';
+import { E2E_EDITOR } from './helpers/editor';
+
+test.use({ serviceWorkers: 'block' });
+test.describe.configure({ mode: 'serial' });
+// Every engine's run shares the one server, and these tests post, read and take down reports on the same species: run in
+// parallel engines they cleared each other's (the pre-gate run of 2 December). One project runs them; they size the window
+// for the phone themselves.
+test.beforeEach(() => { test.skip(test.info().project.name !== 'chromium', 'posts to the server every engine shares; run in one project'); });
+
+const enc = new TextEncoder();
+const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+async function grower() {
+  const root = await webcrypto.subtle.importKey('raw', enc.encode(newVaultKey().replace(/-/g, '')), 'HKDF', false, ['deriveBits']);
+  const token = hex(await webcrypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: enc.encode('cultifolio-grower-v1'), info: enc.encode('auth') }, root, 256));
+  const d = new Uint8Array(await webcrypto.subtle.digest('SHA-256', enc.encode('grower-id:' + token)));
+  return { gid: 'g' + [...d.subarray(0, 26)].map((b) => 'abcdefghjkmnpqrstvwxyz23456789'[b % 30]).join(''), token };
+}
+const SPECIES = { key: 'k1', name: 'Copiapoa cinerea' };
+const SLUG = 'copiapoa-cinerea';
+const report = (o: Record<string, unknown>) => ({ format: 1, draft: `d${Math.random().toString(36).slice(2, 10)}`, kind: 'growing', basis: 'record', subject: 'plant', species: SPECIES, written: '2026-11-29', setting: 'greenhouse', hemisphere: 'north', status: { state: 'alive', ageMonths: 40 }, licence: 'CC-BY-4.0', ...o });
+async function postAccepted(request: APIRequestContext, g: { gid: string; token: string }, name: string, r: Record<string, unknown>) {
+  const p = await (await request.post('/api/growers/post', { data: { ...g, name, report: r } })).json();
+  expect(p.rid, JSON.stringify(p)).toBeTruthy();
+  if (p.state !== 'live') await request.post('/api/growers/desk', { headers: { 'x-editor-key': E2E_EDITOR }, data: { op: 'act', act: 'accept', rid: p.rid } });
+  return p as { rid: string; key: string };
+}
+async function keyOf(request: APIRequestContext, slug: string, name: string) {
+  const hits = (await (await request.get(`/api/search?q=${encodeURIComponent(name)}`)).json()) as Array<{ key: string; slug: string }>;
+  return hits.find((h) => h.slug === slug)!.key;
+}
+/** The species with no live report, whatever ran before (each engine's run shares the one server): taken down at the desk. */
+async function noReports(request: APIRequestContext, slug: string, name: string) {
+  const key = await keyOf(request, slug, name);
+  const r = (await (await request.get(`/api/growers/species/${key}`)).json()) as { cards: Array<{ rid: string }> };
+  for (const c of r.cards ?? []) await request.post('/api/growers/desk', { headers: { 'x-editor-key': E2E_EDITOR }, data: { op: 'act', act: 'take-down', rid: c.rid, reason: 'not about this plant' } });
+}
+
+test('r161a 1: no report: the head\'s words, no chip, and the notes row at the section\'s foot, on the device only', async ({ page, request }) => {
+  await noReports(request, SLUG, SPECIES.name);
+  await noReports(request, 'copiapoa-humilis', 'Copiapoa humilis');
+  const html = await (await request.get(`/species/${SLUG}`)).text();
+  expect(html).toContain('The site writes none of it, and nothing here changes the habitat');
+  expect(html).not.toContain('id="growers-chip"');
+  await page.goto(`/species/${SLUG}`); await ready(page);
+  await expect(page.locator('#growers-chip')).toHaveCount(0);
+  const notes = page.locator('#your-notes');
+  await expect(notes).toContainText('Your own notes');
+  await expect(notes).toContainText('only you see these, on this device');
+  expect(await notes.evaluate((n) => n.compareDocumentPosition(document.getElementById('s-growers')!) & Node.DOCUMENT_POSITION_PRECEDING)).toBeTruthy();
+  await notes.getByRole('button', { name: 'Write a note' }).click();
+  await page.locator('#my-notes').fill('R161 a private note');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(notes).toContainText('R161 a private note');
+  expect(await (await request.get(`/species/${SLUG}`)).text()).not.toContain('R161 a private note');
+});
+
+test('r161a 2: three live reports: the chip, Cultivation\'s pointer, and three tiles set beside the habitat with no line drawn between', async ({ page, request }) => {
+  const [g1, g2, g3] = [await grower(), await grower(), await grower()];
+  await postAccepted(request, g1, 'Sample Grower One', report({ watered: { medianDays: 12, gaps: 6 } }));
+  await postAccepted(request, g2, 'Sample Grower Two', report({ setting: 'windowsill', watered: { medianDays: 20, gaps: 4 } }));
+  await postAccepted(request, g3, 'Sample Grower Three', report({ setting: 'windowsill' }));
+  // Another engine's run or a parallel test may post on the same species: the count is the server's, three or more.
+  const key = await keyOf(request, SLUG, SPECIES.name);
+  const n = ((await (await request.get(`/api/growers/species/${key}`)).json()) as { cards: unknown[] }).cards.length;
+  expect(n).toBeGreaterThanOrEqual(3);
+  for (const w of [1280, 390]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto(`/species/${SLUG}`); await ready(page);
+    const chip = page.locator('#growers-chip');
+    await expect(chip).toBeVisible();
+    await expect(chip).toHaveText(w > 700 ? `${n} growers' reports ›` : `${n} reports ›`, { useInnerText: true }); // the words shown at that width
+    await expect(chip).toHaveAttribute('href', '#s-growers');
+  }
+  await expect(page.locator('#cultivation-growers')).toContainText(`${n} growers' reports on what they do`);
+  const tiles = page.locator('#growers-tiles');
+  await expect(tiles.locator('.hab')).toHaveText([/^Habitat: soil pH and texture not read yet$/, /^Habitat: \d+ mm of rain a year; fog and dew are not measured$/, /^Habitat: record low 4\.0 °C in \d+ years$/]);
+  await expect(page.locator('#growers-beside')).toHaveText(new RegExp(`^${n} reports from \\d+ growers\\. Counts of what growers posted, set beside the habitat's figures\\. Neither changes the other\\.$`));
+  await expect(page.locator('#s-growers')).not.toContainText(/\b(so|therefore|should|needs)\b/);
+  // On a phone, two cards and the way to all three.
+  await page.setViewportSize({ width: 390, height: 900 });
+  await expect(page.locator('#s-growers ~ * .rc:visible, .growers .rc:visible')).toHaveCount(2);
+});
+
+test('r161a 3: a relative\'s reports are pointed to, never shown or counted here; the list holds them by genus', async ({ page, request }) => {
+  test.setTimeout(120_000);
+  // A report clears its own species' page from the Worker's 60 s page cache, not every relative's: the pointer can be a
+  // minute behind, so the page is read again until it shows.
+  const rel = page.locator('#growers-relatives');
+  await expect(async () => { await page.goto('/species/copiapoa-humilis'); await ready(page); await expect(rel).toBeVisible({ timeout: 2000 }); }).toPass({ timeout: 90_000, intervals: [5000] });
+  await expect(rel).toContainText(/No report on this species yet\. \d+ reports? on other Copiapoa, each on its own species' page\./);
+  await expect(rel.getByRole('link', { name: 'See them ›' })).toHaveAttribute('href', '/growers/reports?genus=Copiapoa');
+  await expect(page.locator('#growers-tiles, #growers-chip')).toHaveCount(0);
+  await expect(page.locator('#s-growers')).not.toContainText('Sample Grower');
+  await rel.getByRole('link', { name: 'See them ›' }).click();
+  await expect(page.locator('h1')).toContainText("Growers' reports on Copiapoa");
+  await expect(page.locator('main')).toContainText('Sample Grower One');
+  await noReports(request, SLUG, SPECIES.name);
+});

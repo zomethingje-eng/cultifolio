@@ -116,9 +116,8 @@ test.describe('maps near the viewport', () => {
     });
     const asked = mapFiles(page);
     await page.goto('/species/welwitschia-mirabilis', { waitUntil: 'domcontentloaded' }); await ready(page);
-    // The strip's thumbnails asked for: its own 2.5 s wait for the lead has run out (r86m strip 2), and the close-up's
-    // files, which wait longer, are still not asked for.
-    await expect.poll(() => small.length, { timeout: 6000 }).toBeGreaterThan(0);
+    // Round 156: the strip of thumbnails, whose own 2.5 s wait marked the time here, left the page; the wait is the app's.
+    await page.waitForTimeout(2600); // a negative: the close-up's files are not asked for while the lead is held, past the app's own 2.5 s timer
     const before = await geometry(page);
     // The fixture's page is short: its world map begins within a screen of the first and is drawn at once, as it should
     // be; the close-up, under it on a phone, begins more than a screen below, and asks for nothing while the lead

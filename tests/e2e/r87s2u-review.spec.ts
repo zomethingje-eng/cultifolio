@@ -43,7 +43,7 @@ const ratios = (page: Page, sels: string[]) => page.evaluate((sels) => {
 }, sels);
 
 const PAGES: Array<{ path: string; sels: string[]; open?: (p: Page) => Promise<void> }> = [
-  { path: '/species/copiapoa-cinerea', sels: ['section#climate-class h2', 'section#climate-class td', 'section#climate-class .note', 'section#hardiness td.how', 'section#hardiness h2'] },
+  { path: '/species/copiapoa-cinerea', sels: ['section#climate-class h2', 'section#climate-class td', 'section#climate-class .note', 'section#hardiness p.how', 'section#hardiness h2'] },
   { path: '/browse?view=list', sels: ['.bv .rail', '.bv .rail .sec', '.bv .rail .note', '.bv .opener', '.bv .tip button', 'table.list td', 'table.list thead th', '.bv .tools', '.bv .foot'] },
   { path: '/browse?view=map', sels: ['.bv .legend', '.bv .foot'] },
   { path: '/region/chile-north', sels: ['section.lens', 'section.lens .sec', '.bv .count'] },
@@ -136,8 +136,9 @@ test('r87s2u 8: no chips, tags or filled cells outside the tracker; even footer 
   const phone = !!test.info().project.use.isMobile;
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   const css = (sel: string, props: string[]) => page.locator(sel).first().evaluate((e, props) => { const c = getComputedStyle(e); return Object.fromEntries(props.map((p) => [p, c.getPropertyValue(p)])); }, props);
-  // The register links: plain links in a row (9311e8b: a 1 px edge, rounded, padded).
-  expect(await css('.links a', ['border-top-width', 'padding-left', 'background-color'])).toEqual({ 'border-top-width': '0px', 'padding-left': '0px', 'background-color': 'rgba(0, 0, 0, 0)' });
+  // The register links: since round 159 (the look hand-off's 53) buttons in a row, a 1 px edge and the controls' 8 px corner,
+  // as the owner's newer look asks (they were plain links from round eighty-seven).
+  expect(await css('.namecols .links > a', ['border-top-width', 'border-top-left-radius'])).toEqual({ 'border-top-width': '1px', 'border-top-left-radius': '8px' });
   // A figure's source in plain words (9311e8b: a bordered tag).
   const src = 'section.hline dd i'; // round 106: the glance row is gone; "Habitat in short"'s sources at every width
   if (await page.locator(src).count()) expect(await css(src, ['border-top-width', 'display'])).toMatchObject({ 'border-top-width': '0px' });

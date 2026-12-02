@@ -10,7 +10,7 @@ import { cameThrough } from '$core/cold';
 import { fromFlat, isSet, stepOf } from '$core/medium';
 import { LICENCE, REPORT_FORMAT, type Cause, type Raised, type Report, type Setting } from './report';
 
-export type Chip = 'raised' | 'since' | 'count' | 'setting' | 'light' | 'watered' | 'dryMonths' | 'floor' | 'coldest' | 'flowered' | 'medium';
+export type Chip = 'raised' | 'since' | 'count' | 'setting' | 'light' | 'watered' | 'dryMonths' | 'floor' | 'coldest' | 'flowered' | 'medium' | 'evidence';
 
 export interface RecordInput {
   kind: 'growing' | 'loss';
@@ -31,6 +31,8 @@ export interface RecordInput {
   cause?: Cause | { other: string } | null;
   words?: string;
   photo?: { month: string; caption?: string } | null;
+  /** Round 161: the photographs the grower holds of this plant or batch, on the device; a count only. */
+  photos?: number;
   leaveOut?: ReadonlySet<Chip>;
 }
 
@@ -122,6 +124,14 @@ export function fromRecord(x: RecordInput): Report {
     const step = med.pct != null ? stepOf(med.pct) : med.step!;
     const pot = med.pot || (x.batch?.container ?? '');
     r.medium = { step, ...(med.pct != null ? { pct: med.pct } : {}), ...(med.parts.length ? { parts: med.parts } : {}), ...(med.other ? { other: med.other.slice(0, 40) } : {}), ...(pot ? { pot: pot.slice(0, 60) } : {}), ...(med.why ? { why: med.why.slice(0, 140) } : {}) };
+  }
+  // Round 161 (the look hand-off's 55 e): what stands behind a report from the record, counts only, each where it is one
+  // or more; no day, no interval, nothing else from the log.
+  if (out('evidence')) {
+    const waterings = ev.filter((e) => e.t === 'water' && e.d <= x.written).length;
+    const repots = ev.filter((e) => e.t === 'repot' && e.d <= x.written).length;
+    const e = { ...(waterings ? { waterings } : {}), ...(repots ? { repots } : {}), ...(x.photos ? { photos: x.photos } : {}) };
+    if (Object.keys(e).length) r.evidence = e;
   }
   if (x.kind === 'loss' && x.cause) r.cause = x.cause;
   if (x.words?.trim()) r.words = x.words.trim().slice(0, 1500);

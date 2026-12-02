@@ -2,6 +2,7 @@
   import { imgUrl } from '$core/img';
   import LossOffer from '$lib/growers/LossOffer.svelte';
   import PlantReportLine from '$lib/growers/PlantReportLine.svelte';
+  import MomentOffer, { type Moment } from '$lib/growers/MomentOffer.svelte';
   import { backLayer } from '$lib/ui/back-layer.svelte';
   import { climateReason } from '$dossier/range-via';
   import { noGbif, recordsUnchecked, keylessPlantNotice, NO_GBIF_SENTENCE } from '$core/no-gbif';
@@ -120,6 +121,17 @@
   });
   const id = $derived(a?.id ?? param);
   const events = $derived(collection.events(id));
+  /** Round 162 (the look hand-off's 56): the moments to ask for a report, from what the record already holds, first first. */
+  const moments = $derived.by((): Moment[] => {
+    if (!a || a.status !== 'growing') return [];
+    const out: Moment[] = [];
+    if (events.some((e) => e.t === 'flower')) out.push({ k: 'flower', text: 'First flowering recorded. Write up how you grew it to here?' });
+    const acq = a.acquired && /^\d{4}-\d{2}-\d{2}$/.test(a.acquired) ? a.acquired : a.acquired && /^\d{4}-\d{2}$/.test(a.acquired) ? `${a.acquired}-01` : a.acquired && /^\d{4}$/.test(a.acquired) ? `${a.acquired}-01-01` : null;
+    const held = acq ? daysBetween(acq) : null;
+    if (held != null && held >= 5 * 365) out.push({ k: 'year5', text: 'Five years with this plant. Write up what you have learned?' });
+    if (held != null && held >= 365) out.push({ k: 'year1', text: 'A year with this plant. Write up what you have learned?' });
+    return out;
+  });
   /* ---- photos ---- */
   const photos = $derived(collection.photos(id));
   const cover = $derived(collection.cover(id));
@@ -1402,6 +1414,7 @@
   <!-- Its growing season and its papers, each its own component (round eighty-seven, t3; plans F7 and F9). -->
   {#if a.status === 'dead' || a.deacc === 'died' || a.deacc === 'failed'}{@const death = events.filter((e) => e.t === 'death').sort((x, y) => (x.d < y.d ? 1 : -1))[0]}<LossOffer id={a.id} href="/plants/{encodeURIComponent(a.id)}/report?kind=loss" recorded={`${a.deacc === 'failed' ? 'failed' : 'died'} ${death?.d ?? a.deaccOn ?? ''}`.trim()} />{/if}
   <PlantReportLine id={a.id} href="/plants/{encodeURIComponent(a.id)}/report{a.status === 'dead' ? '?kind=loss' : ''}" />
+  <MomentOffer id={a.id} href="/plants/{encodeURIComponent(a.id)}/report" {moments} />
   <!-- Round 138 (GROWERS 32 a): the medium it is in now as one line, or "not recorded"; its history is the repot lines. -->
   <details class="hab fold1" id="medium">
   <summary class="secrule"><h2>Medium</h2><div class="line"></div><span class="n" id="medium-state">{mediumLine(medHere) ?? 'not recorded'}</span></summary>

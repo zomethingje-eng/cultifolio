@@ -7,7 +7,7 @@
    * plant needs. The grower's words are text, never run and never made into a link.
    */
   import type { Report } from './report';
-  import { cardTitle, factsLine, stateChip, basisChip, kindTag, causeWords, cutWords, stepWords, settingWords } from './card';
+  import { cardTitle, factsLine, stateChip, basisChip, kindTag, causeWords, cutWords, stepWords, settingWords, evidenceLine } from './card';
   import { partLabel } from '$core/medium';
   import Helpful from './Helpful.svelte';
   import { utcDay } from './card';
@@ -53,6 +53,7 @@
     <svelte:element this={`h${headingLevel}`} class="rtitle" id="report-{rid}-h"><i>{t.name}</i>{t.rest ? `, ${t.rest}` : ''}</svelte:element>
     {#if report.writtenAs}<p class="small muted">Written as <i>{report.writtenAs}</i>.</p>{/if}
     <p class="rwho small"><a href="/growers/{grower.id}">{grower.name}</a> <span class="faint">{grower.reports} report{grower.reports === 1 ? '' : 's'}</span>{#if tally && tally.total > 0}<span class="faint gtally">{' '}· marked helpful {tally.total.toLocaleString('en-GB')} time{tally.total === 1 ? '' : 's'}</span>{/if}{#if grower.recognised}<span class="recog" title="Recognised by the editor on {grower.recognised}: the editor's own judgment of a grower he knows, not a count">Recognised</span>{/if} · {where} · {day(updated ?? posted)}{#if updated && !full} (updated){/if}</p>
+    {#if evidenceLine(report)}<p class="revid small" id="report-{rid}-evidence"><b>From their record:</b> {evidenceLine(report)}</p>{/if}
     {#if facts.length}<p class="rfacts small">{#each facts as f, i (i)}{i ? ' · ' : ''}{f}{/each}</p>{/if}
     {#if report.medium}
       <p class="rmed small"><span class="eyebrow">Medium</span> <span class="mbar" role="img" aria-label="{share}% mineral"><i style="width: {share}%"></i></span> {stepWords(report.medium.step)}{report.medium.pct != null ? ` (${report.medium.pct}%)` : ''}{#if report.medium.parts?.length || report.medium.other}{' · '}{[...(report.medium.parts ?? []).map(partLabel), ...(report.medium.other ? [report.medium.other] : [])].join(', ')}{/if}{#if report.medium.pot}{' · '}pot {report.medium.pot}{/if}</p>
@@ -81,6 +82,7 @@
   .rwho a { font-weight: 600; }
   .recog { display: inline-block; margin-left: 6px; font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; background: var(--ink); color: var(--bg); border-radius: 3px; padding: 1px 5px; }
   .rfacts { color: var(--ink2); }
+  .revid { margin: 4px 0; color: var(--ink2); } /* round 161: what stands behind a report from the record */
   .rmed { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--ink2); }
   .mbar { display: inline-block; width: 72px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--warm) 38%, var(--sunk)); overflow: hidden; }
   .mbar i { display: block; height: 100%; background: var(--ink3); }

@@ -177,7 +177,7 @@ test('settings: units switch every figure and sentence, survive a reload through
   // Round 106: the switch is in the Climate section's head, the figures "Habitat in short"'s (the glance row's until then).
   const glance = page.locator('section.hline');
   await expect(glance.locator('dd').first()).toContainText('6.5');
-  await page.locator('#s-climate ~ .climhead .useg button', { hasText: '°F' }).click();
+  await page.locator('#year-panel .useg button', { hasText: '°F' }).click(); // round 158: the units in the year's one toolbar
   await expect(glance.locator('dd').first()).toContainText('43.7');
   await expect(glance.locator('dd').first()).toContainText('°F');
   await expect(page.locator('#year-lines')).not.toContainText('°C');
@@ -221,16 +221,16 @@ test('the species page reads in reference order: the facts and the figures, then
   // Round 106 (the first hand-off's round 4): the grower's order. The four figures stand under the name ("Habitat in
   // short"); then what the plant is, the genus, and how to keep it (round forty to 105: the figures' cards, then the summary).
   const order = await page.locator('h2.sec').allInnerTexts();
-  expect(order.slice(0, 4).map((t) => t.replace(/\s+/g, ' ').toLowerCase())).toEqual(['about the genus · copiapoa', 'cultivation', 'climate across the habitat', 'where it grows wild']); // round 115: "What it is" is in the header
+  expect(order.slice(0, 4).map((t) => t.replace(/\s+/g, ' ').toLowerCase())).toEqual(['what it is', 'about the genus · copiapoa', 'the year at the habitat', 'where it grows wild']); // round 157: the plant, then its habitat (How cold it gets is its own section's h2)
   await expect(page.locator('#s-genus + .sumbody')).toContainText('Copiapoa is a genus of cactus');
   // the id card is the name, the common names and one line of family · origin · archetype; the facts grid sits at the foot since round fifty
-  await expect(page.locator('.idcard .vern.meta')).toContainText('Cactaceae');
+  await expect(page.locator('.spcrumb')).toContainText('Cactaceae'); // round 156: the trail names the family; the facts are in "What it is"
   await expect(page.locator('.idcard')).not.toContainText('Described by');
-  await expect(page.locator('#s-facts + .facts .fact', { hasText: 'Described by' })).toContainText('(Phil.) Britton & Rose');
+  await expect(page.locator('.whatlist > div', { hasText: 'Described by' })).toContainText('(Phil.) Britton & Rose'); // round 157: said once, in "What it is"
   await expect(page.locator('#s-facts + .facts .fact', { hasText: 'Wild records' })).toContainText('352 in range');
   // one primary action; the other verbs are a quieter row under it
-  await expect(page.locator('.idcard .acts .btn.pri')).toHaveText('Add one to my plants');
-  await expect(page.locator('.idcard .acts2 .btn').first()).toHaveText('Sow seed');
+  await expect(page.locator('.top .acts .btn.pri')).toHaveText('Add one to my plants');
+  await expect(page.locator('.top .acts2 .btn').first()).toHaveText('Sow seed');
   // the cards: closed at rest to their name since round sixty, but the first open since round 106 (a row of closed
   // titles read as empty), opened with a click and no JavaScript needed
   const cards = page.locator('details.acc');
@@ -253,8 +253,8 @@ test('the species page reads in reference order: the facts and the figures, then
 
 test('a visitor sees the same places in the top bar and the phone\'s tab bar, and the rest in the menu (round sixty; the visitor review; round sixty-three, V1; the owner\'s four of round eighty-seven)', async ({ page }) => {
   await page.goto('/');
-  // Round 105: from 1200 px Labels and Settings are in the bar too (the first hand-off's round 3).
-  await expect(page.locator('.topseg a:visible')).toHaveText(['Reference', 'My plants', 'Today', 'About', 'Labels', 'Settings']);
+  // Round 155 (the look hand-off's 49): the three places alone; About, Labels and Settings in More.
+  await expect(page.locator('.topseg a:visible')).toHaveText(['Reference', 'My plants', 'Today']);
   // On a phone a visitor's tabs are the grower's five: an empty Today, My spaces or Propagation offers the example collection (round sixty-three, V1 and V2; a button since round seventy-four).
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('#tabbar :is(a, button.moretab):visible')).toHaveText([/^\s*Reference$/, /^\s*My plants$/, /^\s*Today$/, /^\s*More menu$/]);
@@ -273,7 +273,7 @@ test('a visitor sees the same places in the top bar and the phone\'s tab bar, an
   await page.getByRole('button', { name: /^Add/ }).click();
   await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
   await page.goto('/plants');
-  await expect(page.locator('.topseg a:visible')).toHaveText(['Reference', 'My plants', 'Today', 'About', 'Labels', 'Settings']);
+  await expect(page.locator('.topseg a:visible')).toHaveText(['Reference', 'My plants', 'Today']);
   // a grower's five, from the first plant, and on the next page load too (the hint is read before the first render)
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('#tabbar :is(a, button.moretab):visible')).toHaveText([/^\s*Reference$/, /^\s*My plants$/, /^\s*Today$/, /^\s*More menu$/]);
@@ -1050,7 +1050,7 @@ test('round thirty-seven: the hemisphere notice is one sentence with its spaces,
 test('round thirty-eight: a monotypic genus does not quote the species paragraph twice', async ({ page }) => {
   // The genus article is the species article: the "About the genus" block would repeat the Summary one heading down (R2-3).
   await page.goto('/species/welwitschia-mirabilis');
-  await expect(page.locator('.what .whattext')).toContainText('Welwitschia is a monotypic genus'); // in the header since round 115
+  await expect(page.locator('.whatsec .whattext')).toContainText('Welwitschia is a monotypic genus'); // its own section again since round 157
   await expect(page.locator('#s-genus')).toHaveCount(0);
   // A genus with its own article keeps its block.
   await page.goto('/species/copiapoa-cinerea');
@@ -1167,13 +1167,16 @@ test('round forty-two: the species photograph is preloaded from the head, one si
   // To within 0.01 px (round eighty-seven, the owner's predeploy): Firefox gives a box's corners in single precision, so
   // a 150 px box whose top is at a fraction of a pixel reads as 150.0000076. The trail above it is a whole number of px
   // high now, so its top is whole too; this says the box's height and not where Firefox's rounding falls.
-  const box = await page.locator('.hero.photo > a:first-child').boundingBox();
-  expect(Math.abs((box?.height ?? 0) - 150)).toBeLessThan(0.01);
+  // Round 156: a third of the window's height on a phone, 200 to 300 px, a whole number of px.
+  const box = await page.locator('.hero.photo .phbox').boundingBox();
+  expect(box!.height).toBeGreaterThanOrEqual(200);
+  expect(box!.height).toBeLessThanOrEqual(300);
+  expect(Math.abs(box!.height - Math.round(box!.height))).toBeLessThan(0.01);
   // the phone's source is the medium file alone; the wide screen's img chooses between medium and large for a 480 px box
   await expect(page.locator('.hero.photo source')).toHaveAttribute('srcset', /(photos|inat)\/1000\/medium\.jpg$/);
   await expect(page.locator('.hero.photo source')).toHaveAttribute('media', '(max-width: 640px)');
   await expect(page.locator('.hero.photo img')).toHaveAttribute('srcset', /medium\.jpg 500w, .*large\.jpg 1024w/);
-  await expect(page.locator('.hero.photo img')).toHaveAttribute('sizes', '480px');
+  await expect(page.locator('.hero.photo img')).toHaveAttribute('sizes', '500px'); // round 156: the photograph is 500 px wide on a desktop
 });
 
 // Round eighty-seven's review fix (S6): the first screen's largest photograph is the lead's now, and the strip starts past
@@ -1360,7 +1363,7 @@ test('round fifty: on a phone the first screen of the catalogue, My plants and a
   // strip after the first rows, and on the owner's iPhone it read as plants dropped into the list (round seventy-six).
   expect(strip!.y + strip!.height).toBeLessThanOrEqual(search!.y);
   expect(firstRow!.y).toBeGreaterThan(search!.y + search!.height); // and the first row after the search
-  expect(strip!.height).toBeLessThan(200);
+  expect(strip!.height).toBeLessThan(212); // 200 until round 154's type scale (its captions 12 px, no smaller)
   // the lead tile is double width; the rest are 112px
   const tiles = page.locator('section.featured .strip .ftile');
   const lead = await tiles.first().boundingBox();

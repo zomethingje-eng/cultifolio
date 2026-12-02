@@ -1,5 +1,5 @@
 import { ownSynonyms } from '$core/shown-names';
-import { speciesCards, tallies } from '$lib/server/growers-read';
+import { speciesCards, tallies, lists } from '$lib/server/growers-read';
 import { postingOpen } from '$lib/server/growers';
 import { guideForSpecies } from '$lib/server/guides';
 import { error, redirect, isHttpError } from '@sveltejs/kit';
@@ -218,7 +218,12 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   // not hold it (a page the index files under another genus).
   const atInGenus = genusRow.findIndex((e) => e.key === key);
   const genusAt = atInGenus >= 0 ? { n: atInGenus + 1, of: genusRow.length } : null;
-  const siblings = allSiblings.slice(0, 12).map(card);
+  // Round 160 (the look hand-off's 54): on a page with no habitat climate, the relatives that hold one come first, and
+  // their count is the band's way to them; nothing of theirs is shown on this page (rule 3).
+  const withClimate = allSiblings.filter((e) => e.climate === 'ok');
+  const ordered = d.climate.status === 'ok' ? allSiblings : [...withClimate, ...allSiblings.filter((e) => e.climate !== 'ok')];
+  const siblings = ordered.slice(0, 12).map(card);
+  const genusClimate = withClimate.length;
   const siblingCount = allSiblings.length;
   // Only a species with a derived climate can be near anything; the build writes it so, and a stale index is not trusted to.
   const near = (await Promise.all((me?.near ?? []).map((k) => look.species(k)))).filter((e): e is Card => !!e && e.climate === 'ok').map(card);
@@ -321,7 +326,11 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   const regionMark = isDataRequest === false ? drawOnce(locals, 'region-map', describedBy(regionSvg(shown.distribution.boxes, points, shown.centroid, `Openly licensed records of ${shown.name.scientific}`, shown.distribution.native.filter((r) => r.box).map((r) => ({ name: unitName(r.name), box: r.box! })), true, LABEL_AT), 'records-caption')) : null; // tied to its caption (round eighty-four; B8); drawn near the viewport, its names on their own land (round eighty-six; outside review B's 4, review P's P1)
   // A move inside the app's data names the files the two maps draw from too, for the service worker, which keeps them with
   // a page it carries over an update (round eighty-six; review C's C4): the page's HTML names them in its markup.
-  const map: { regionMark?: string; points?: typeof points; mapFiles?: string[] } = regionMark ? { regionMark } : { points, mapFiles: mapFiles(shown.distribution.boxes, points, shown.centroid) };
+  // Round 160 (the look hand-off's 54): a page with no photograph leads with its native range, the close-up with its open
+  // records, in the photograph's place on the first screen; drawn now, not when it nears the view, and drawn once, as the
+  // close-up below is. A page with a photograph draws none.
+  const leadMark = regionMark && !shown.photos.length && shown.distribution.boxes.length ? drawOnce(locals, 'lead-map', describedBy(regionSvg(shown.distribution.boxes, points, shown.centroid, `Native range of ${shown.name.scientific}, with its openly licensed records`, shown.distribution.native.filter((r) => r.box).map((r) => ({ name: unitName(r.name), box: r.box! })), false, LABEL_AT), 'leadmap-caption')) : null;
+  const map: { regionMark?: string; leadMark?: string; points?: typeof points; mapFiles?: string[] } = regionMark ? { regionMark, ...(leadMark ? { leadMark } : {}) } : { points, mapFiles: mapFiles(shown.distribution.boxes, points, shown.centroid) };
   const sent = regionMark ? { ...shown, name: { ...shown.name, vernacular: shown.name.vernacular.filter((v) => v.source === 'Wikidata') } } : shown;
   // Round 141 (GROWERS 36): the growers' live reports, one object read, in the HTML the server sends; null when it did
   // not answer, which the section says. The guide that covers the species most exactly, from the repo's guides.
@@ -330,7 +339,13 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   // Shown once posting is open (the editor's secret set), or where reports or a guide exist: before then the section would
   // invite a report no one can post.
   const growerTallies = growerCards?.length ? await tallies(platform, [...new Set(growerCards.map((c) => c.grower.id))]) : {};
-  const growers = !postingOpen(platform) && !growerCards?.length && !g ? null : { tallies: growerTallies, cards: growerCards, guide: g ? { name: g.name, title: g.head.title, by: g.head.by, written: g.head.written, updated: g.head.updated, years: g.head.years, setting: g.head.setting } : null };
+  // Round 161 (the look hand-off's 55 c): with no report on this species, the live reports on other species of its genus,
+  // counted from the registry's list and the genus's row of the index, and pointed to; none of them is shown or counted on
+  // this page (rule 7).
+  const siblingKeys = new Set(allSiblings.map((e) => e.key));
+  const relN = growerCards && !growerCards.length && siblingKeys.size ? ((await lists(platform))?.reports ?? []).filter((r) => siblingKeys.has(r.key as never)).length : 0;
+  const relatives = relN ? { genus, n: relN, href: `/growers/reports?genus=${encodeURIComponent(genus)}` } : null;
+  const growers = !postingOpen(platform) && !growerCards?.length && !g ? null : { relatives, tallies: growerTallies, cards: growerCards, guide: g ? { name: g.name, title: g.head.title, by: g.head.by, written: g.head.written, updated: g.head.updated, years: g.head.years, setting: g.head.setting } : null };
   return {
     growers,
     viaPage: viaEntry ? { slug: viaEntry.slug, name: viaEntry.name } : null,
@@ -364,6 +379,7 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
     d: sent,
     genusRecord,
     siblings,
+    genusClimate,
     siblingCount,
     genusAt,
     near,

@@ -46,15 +46,17 @@ async function okraRange(page: Page) {
     await page.locator('a.tile', { hasText: 'Copiapoa cinerea' }).click();
     await expect(page).toHaveURL(/\/species\/copiapoa-cinerea$/, { timeout: 3000 });
   }).toPass({ timeout: 20_000 });
-  await expect(page.locator('.factgrid')).toContainText('Bangladesh, India, West Himalaya');
+  await expect(page.locator('#evidence-grid')).toContainText('Bangladesh, India, West Himalaya');
+  // Round 159 (the look hand-off's 53): the evidence, the Native cell with it, is a fold under Where it grows wild.
+  await page.locator('#evidence-fold > summary').click();
 }
-const nativeCell = (page: Page) => page.locator('.factgrid > div', { has: page.locator('b', { hasText: /^Native$/ }) });
+const nativeCell = (page: Page) => page.locator('#evidence-grid > div', { has: page.locator('b', { hasText: /^Native$/ }) });
 
 test('r75g range 1: at desktop width a long region list spans the fact grid, not a narrow column, and keeps every region', async ({ browser, baseURL }) => {
   const ctx = await browser.newContext({ baseURL, viewport: { width: 1280, height: 800 }, locale: 'en-GB', serviceWorkers: 'block' });
   const page = await ctx.newPage();
   await okraRange(page);
-  const grid = (await page.locator('.factgrid').boundingBox())!;
+  const grid = (await page.locator('#evidence-grid').boundingBox())!;
   const cell = (await nativeCell(page).boundingBox())!;
   expect(cell.width / grid.width).toBeGreaterThan(0.9);
   expect(cell.height).toBeLessThan(260); // the list flows across the row; as a column it ran to well over a thousand pixels
@@ -62,7 +64,7 @@ test('r75g range 1: at desktop width a long region list spans the fact grid, not
   for (const r of INTRODUCED) expect(text).toContain(r.name); // every region shown, nothing cut
   expect(text).toContain('introduced: Albania, Bulgaria');
   // The marker's cell takes its own row beside no blank: as wide as the grid too.
-  const marker = page.locator('.factgrid > div', { has: page.locator('b', { hasText: /^Map marker$/ }) });
+  const marker = page.locator('#evidence-grid > div', { has: page.locator('b', { hasText: /^Map marker$/ }) });
   if (await marker.count()) expect((await marker.boundingBox())!.width / grid.width).toBeGreaterThan(0.9);
   await ctx.close();
 });

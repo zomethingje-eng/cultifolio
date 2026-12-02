@@ -93,9 +93,11 @@ test('species page is readable without JavaScript and states its evidence', asyn
   const page = await ctx.newPage();
   await page.goto('/species/copiapoa-cinerea');
   await expect(page.locator('h1')).toContainText('Copiapoa cinerea');
-  await expect(page.getByText(/rest on all 352 georeferenced records inside the native range/)).toBeVisible();
-  await expect(page.getByText(/the map shows only the 52 openly licensed ones/)).toBeVisible();
-  await expect(page.getByText(/which alone would put the marker \d+ km away/)).toBeVisible();
+  // Round 159: the evidence is a fold under Where it grows wild, in the HTML the server sends.
+  const ev = page.locator('#evidence-fold');
+  await expect(ev).toContainText(/rest on all 352 georeferenced records inside the native range/);
+  await expect(ev).toContainText(/the map shows only the 52 openly licensed ones/);
+  await expect(ev).toContainText(/which alone would put the marker \d+ km away/);
   const ld = await page.locator('script[type="application/ld+json"]').textContent();
   expect(JSON.parse(ld!)['@type']).toBe('Taxon');
   await ctx.close();
@@ -283,7 +285,7 @@ test('the path species → my plants → bench is prefilled at every step and lo
   const acc = page.url().split('/').pop()!;
   // the species page now shows ownership and the accession links back
   await page.goto('/species/copiapoa-cinerea');
-  await expect(page.locator('.idcard .mine a.accno')).toHaveCount(1); // the "Yours" line is the ownership mark; no pill repeats it
+  await expect(page.locator('.top .mine a.accno')).toHaveCount(1); // the "Yours" line is the ownership mark; no pill repeats it
   await page.locator('a.accno', { hasText: acc }).click();
   await expect(page).toHaveURL(new RegExp(`/plants/${acc}$`));
   // habitat versus here: the missing bench figure hands off to the bench edit form; the comparison sits folded under the log since round fifty-eight
@@ -524,7 +526,7 @@ test('a hybrid is filed under its genus with its parents linked; a cultivar keep
   await expect(page.locator('.hvh')).toHaveCount(0);
   // the species page does not count the hybrid as a plant of Copiapoa cinerea
   await page.goto('/species/copiapoa-cinerea');
-  await expect(page.locator('.idcard .mine')).toHaveCount(0);
+  await expect(page.locator('.top .mine')).toHaveCount(0);
   // a cultivar of the species does count
   await page.goto('/plants/new'); await ready(page);
   await page.fill('#species-name', "Copiapoa cinerea 'Silver'");
@@ -535,7 +537,7 @@ test('a hybrid is filed under its genus with its parents linked; a cultivar keep
   await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
   await expect(page.locator('.idcard .kind', { hasText: 'cultivar' })).toBeVisible();
   await page.goto('/species/copiapoa-cinerea');
-  await expect(page.locator('.idcard .mine a.accno')).toHaveCount(1);
+  await expect(page.locator('.top .mine a.accno')).toHaveCount(1);
   // the list marks both
   await page.goto('/plants');
   await expect(page.locator(`a.accrow[href="/plants/${hyb}"] .pill`, { hasText: 'hybrid' })).toBeVisible();

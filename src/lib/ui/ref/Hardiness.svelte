@@ -30,71 +30,75 @@
 
 {#if extremesShown}
   <section class="hard" aria-labelledby="hard-t" id="hardiness">
-    <!-- Round 113 (SPECIES 21): the section is "How cold it gets", its yearly lows drawn, four tiles, and the derivation
-         under them as before. -->
-    <h2 id="hard-t">How cold it gets</h2>
-    {#if extremes}
-      <div class="tiles">
-        {#if h?.usda && u}<div class="tile"><div class="tl"><Term k="usda">USDA zone</Term></div><div class="tv">{u.zone}</div></div>{/if}
-        {#if h}<div class="tile"><div class="tl"><Term k="rhs">RHS band</Term></div><div class="tv">{h.rhs.band}</div></div>{/if}
-        <div class="tile"><div class="tl">Frost</div><div class="tv small">{frostWording(extremes)}</div></div>
-        <div class="tile"><div class="tl">Hottest day in 100</div><div class="tv">{minus(t(extremes.maxP99))}</div></div>
+    <!-- Round 113 (SPECIES 21): "How cold it gets", its yearly lows drawn and four tiles. Round 158 (the look hand-off's 52):
+         the tiles and the sentence that they are the habitat's at the left, the chart in a card at the right, and the
+         working of each figure in a fold at the foot, named for what it holds; a correction over 800 m stays outside. -->
+    <div class="hcols">
+      <div class="hleft">
+        <h2 id="hard-t">How cold it gets</h2>
+        {#if extremes?.lows}<p class="sub">The lowest night of each year at the habitat&rsquo;s typical spot, {extremes.lows.from}&ndash;{extremes.lows.from + extremes.lows.t.length - 1}.</p>{/if}
+        {#if extremes}
+          <div class="tiles">
+            {#if h?.usda && u}<div class="htile"><div class="tl"><Term k="usda">USDA zone</Term></div><div class="tv">{u.zone}</div></div>{/if}
+            {#if h}<div class="htile"><div class="tl"><Term k="rhs">RHS band</Term></div><div class="tv">{h.rhs.band}</div></div>{/if}
+            <div class="htile"><div class="tl">Frost</div><div class="tv small">{frostWording(extremes)}</div></div>
+            <div class="htile heat"><div class="tl">Hottest day in 100</div><div class="tv">{minus(t(extremes.maxP99))}</div></div>
+          </div>
+        {/if}
+        {#if h}<p class="lead" id="hard-habitat">Both are the habitat&rsquo;s, worked out from where it grows wild: neither is a tested hardiness of the plant.</p>{:else}<p class="note">Not worked out for this page yet: its record was written before the hardiness figures were.</p>{/if}
+        {#if extremes && extremes.lapseAppliedM != null && Math.abs(extremes.lapseAppliedM) > BIG_LAPSE_M}<p class="note" id="lapse-big">The typical cell lies {heightWords(extremes.lapseAppliedM)} {extremes.lapseAppliedM > 0 ? 'above' : 'below'} NASA POWER's cell, so these figures are corrected {degWords(extremes.lapseAppliedM)} {extremes.lapseAppliedM > 0 ? 'colder' : 'warmer'}. At mountain stations, corrections this large missed by several degrees, most often too cold on summits. <a href="/about/how#stations">The stations</a></p>{/if}
+        {#if extremes && ((snowDays && snowDays.p50 > 0) || (freezeThaw && freezeThaw.p50 > 0))}
+          <p class="note" id="cold-chelsa">{#if snowDays && snowDays.p50 > 0}Snow covers the ground {snowDays.p50} days a year{range(snowDays)}. {/if}{#if freezeThaw && freezeThaw.p50 > 0}The temperature crosses 0 &deg;C, freezing or thawing, {freezeThaw.p50.toFixed(1)} times a year{range(freezeThaw, 1)}. {/if}The medians across {Math.max(snowDays?.cells ?? 0, freezeThaw?.cells ?? 0)} cells, CHELSA V2.1, 1981&ndash;2010.</p>
+        {/if}
       </div>
-      {#if extremes.lapseAppliedM != null && Math.abs(extremes.lapseAppliedM) > BIG_LAPSE_M}<p class="note" id="lapse-big">The typical cell lies {heightWords(extremes.lapseAppliedM)} {extremes.lapseAppliedM > 0 ? 'above' : 'below'} NASA POWER's cell, so these figures are corrected {degWords(extremes.lapseAppliedM)} {extremes.lapseAppliedM > 0 ? 'colder' : 'warmer'}. At mountain stations, corrections this large missed by several degrees, most often too cold on summits. <a href="/about/how#stations">The stations</a></p>{/if}
-      {#if extremes.lows}<YearLows lows={extremes.lows} floorC={extremes.minP01} zone={u?.zone ?? null} {units} />{/if}
-      {#if (snowDays && snowDays.p50 > 0) || (freezeThaw && freezeThaw.p50 > 0)}
-        <p class="note" id="cold-chelsa">{#if snowDays && snowDays.p50 > 0}Snow covers the ground {snowDays.p50} days a year{range(snowDays)}. {/if}{#if freezeThaw && freezeThaw.p50 > 0}The temperature crosses 0 &deg;C, freezing or thawing, {freezeThaw.p50.toFixed(1)} times a year{range(freezeThaw, 1)}. {/if}The medians across {Math.max(snowDays?.cells ?? 0, freezeThaw?.cells ?? 0)} cells, CHELSA V2.1, 1981&ndash;2010.</p>
+      {#if extremes?.lows}
+        <div class="hcard">
+          <YearLows lows={extremes.lows} floorC={extremes.minP01} zone={u?.zone ?? null} {units} />
+          <p class="csrc">NASA POWER, daily, at a typical spot; the cell and its correction below.</p>
+        </div>
       {/if}
-    {/if}
+    </div>
     {#if h}
-      <table>
-        <tbody>
-          <tr>
-            <th scope="row"><Term k="usda">USDA zone</Term> of the habitat</th>
-            {#if h.usda && u}
-              <td class="v">{u.zone}</td>
-              <td class="how">the mean of the typical spot&rsquo;s lowest night in each of {h.usda.years} complete years, {h.usda.from}–{h.usda.to}: {minus(`${u.c.toFixed(1)} °C`)} = {minus(`${u.c.toFixed(1)}`)} × 9 ÷ 5 + 32 = {minus(`${u.fText} °F`)}, in zone {u.zone}{usdaRange(u.zone) ? ` (${minus(usdaRange(u.zone)!)})` : ''}. USDA&rsquo;s zones are the 30-year mean of each year&rsquo;s lowest temperature, in 10 °F zones with 5 °F half-zones (<a href="https://planthardiness.ars.usda.gov/">USDA Plant Hardiness Zone Map</a>); this mean is of the years the series holds, not USDA&rsquo;s 1991–2020.</td>
-            {:else}
-              <td class="v none">not worked out</td>
-              <td class="how">{h.usdaWhy ?? `a mean needs ${USDA_YEARS_MIN} complete years`}.</td>
-            {/if}
-          </tr>
-          <tr>
-            <th scope="row"><Term k="rhs">RHS band</Term> of the record low</th>
-            <td class="v">{h.rhs.band}</td>
-            <td class="how">the record low falls in RHS&rsquo;s {h.rhs.band} band ({rhsOf(h.rhs.band).range}: {rhsOf(h.rhs.band).words}; <a href="https://www.rhs.org.uk/plants/trials-awards/award-of-garden-merit/rhs-hardiness-rating">RHS hardiness rating</a>): {minus(t(h.rhs.lowC))}, the lowest night in {h.rhs.years} years.</td>
-          </tr>
-        </tbody>
-      </table>
-      <p class="note">Both are the habitat&rsquo;s, worked out from where it grows wild: neither is a tested hardiness of the plant. Lows from {h.src}.</p>
-    {:else}
-      <p class="note">Not worked out for this page yet: its record was written before the hardiness figures were.</p>
+      <div class="folds">
+        <details class="hfold" id="usda-how">
+          <summary>How the USDA zone is worked out</summary>
+          <p class="how"><span class="hk"><Term k="usda">USDA zone</Term> of the habitat</span> {#if h.usda && u}<b class="v">{u.zone}</b>: the mean of the typical spot&rsquo;s lowest night in each of {h.usda.years} complete years, {h.usda.from}–{h.usda.to}: {minus(`${u.c.toFixed(1)} °C`)} = {minus(`${u.c.toFixed(1)}`)} × 9 ÷ 5 + 32 = {minus(`${u.fText} °F`)}, in zone {u.zone}{usdaRange(u.zone) ? ` (${minus(usdaRange(u.zone)!)})` : ''}. USDA&rsquo;s zones are the 30-year mean of each year&rsquo;s lowest temperature, in 10 °F zones with 5 °F half-zones (<a href="https://planthardiness.ars.usda.gov/">USDA Plant Hardiness Zone Map</a>); this mean is of the years the series holds, not USDA&rsquo;s 1991–2020.{:else}<b class="v none">not worked out</b>: {h.usdaWhy ?? `a mean needs ${USDA_YEARS_MIN} complete years`}.{/if}</p>
+        </details>
+        <details class="hfold" id="rhs-how">
+          <summary>How the RHS band is worked out</summary>
+          <p class="how"><span class="hk"><Term k="rhs">RHS band</Term> of the record low</span> <b class="v">{h.rhs.band}</b>: the record low falls in RHS&rsquo;s {h.rhs.band} band ({rhsOf(h.rhs.band).range}: {rhsOf(h.rhs.band).words}; <a href="https://www.rhs.org.uk/plants/trials-awards/award-of-garden-merit/rhs-hardiness-rating">RHS hardiness rating</a>): {minus(t(h.rhs.lowC))}, the lowest night in {h.rhs.years} years.</p>
+        </details>
+        <details class="hfold" id="cell-how">
+          <summary>The grid cell and the correction</summary>
+          <p class="how">Lows from {h.src}.</p>
+        </details>
+      </div>
     {/if}
   </section>
 {/if}
 
 <style>
-  .hard { margin: 28px 0 0; }
-  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 18px; margin: 4px 0 8px; }
-  .tile { border-top: 1px solid var(--rule); padding: 8px 0 6px; }
-  .tl { font-size: var(--fs-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--mut); font-weight: 600; }
-  .tv { font-size: 1.35rem; font-variant-numeric: tabular-nums lining-nums; margin-top: 2px; }
-  .tv.small { font-size: var(--fs-base); }
-  @media (max-width: 640px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  h2 { margin: 0 0 6px; font-size: var(--fs-head); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mut); }
-  table { border-collapse: collapse; width: 100%; font-size: var(--fs-base); }
-  tr { border-bottom: 1px solid var(--rule2); }
-  th { padding: 8px 0; width: 190px; text-align: left; font-weight: 400; vertical-align: top; }
-  td { padding: 8px 0; vertical-align: top; }
-  td.v { font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
-  td.v.none { color: var(--mut); white-space: normal; }
-  td.how { padding-left: 24px; color: var(--ink2); font-size: var(--fs-ui); }
-  .note { margin: 6px 0 0; font-size: var(--fs-head); color: var(--mut); }
-  @media (max-width: 640px) {
-    table, tbody, tr, th, td { display: block; width: auto; }
-    tr { padding: 6px 0; }
-    th, td { padding: 0; }
-    th { font-size: var(--fs-head); color: var(--mut); }
-    td.how { padding: 2px 0 0; }
-  }
+  .hard { margin: 0; }
+  .hcols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px 48px; align-items: start; }
+  @media (min-width: 900px) { .hcols { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); } }
+  h2 { margin: 0 0 6px; font-family: var(--ui); font-size: var(--fs-2xl); font-weight: 600; line-height: 1.2; color: var(--ink); } /* round 157: a section title */
+  .sub { margin: 0 0 16px; font-size: var(--fs-md); color: var(--ink3); max-width: 78ch; }
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; }
+  .htile { background: var(--card-bg); border-radius: var(--r-card); box-shadow: var(--card-sh); padding: 12px 14px; border-top: 3px solid var(--m-cold); min-width: 0; }
+  .htile.heat { border-top-color: var(--m-heat); }
+  .tl { font-size: var(--fs-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); font-weight: 600; }
+  .tv { font-size: var(--fs-tile); font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums lining-nums; margin-top: 4px; }
+  .tv.small { font-size: var(--fs-base); font-weight: 400; line-height: 1.4; }
+  .lead { margin: 0 0 8px; font-size: var(--fs-base); line-height: 1.5; color: var(--ink); max-width: 66ch; }
+  .note { margin: 6px 0 0; font-size: var(--fs-sm); color: var(--ink3); max-width: 66ch; }
+  .hcard { background: var(--card-bg); border-radius: var(--r-card); box-shadow: var(--card-sh); padding: 16px 18px 12px; min-width: 0; }
+  .csrc { margin: 6px 0 0; font-size: var(--fs-xs); color: var(--ink3); }
+  .folds { margin: 18px 0 0; border-top: 1px solid var(--rule); }
+  .hfold { border-bottom: 1px solid var(--rule); }
+  .hfold > summary { cursor: pointer; padding: 11px 0; min-height: 44px; box-sizing: border-box; font-size: var(--fs-md); font-weight: 600; color: var(--ink2); }
+  .hfold > summary:hover { color: var(--link); }
+  .how { margin: 0 0 12px; font-size: var(--fs-md); line-height: 1.55; color: var(--ink2); max-width: 78ch; }
+  .how .hk { color: var(--ink3); }
+  .how .v { font-variant-numeric: tabular-nums lining-nums; color: var(--ink); }
+  .how .v.none { color: var(--ink3); font-weight: 400; }
 </style>

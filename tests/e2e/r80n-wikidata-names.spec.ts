@@ -14,7 +14,7 @@ const ready = (p: Page) => p.locator('html[data-ready]').waitFor({ state: 'attac
 test('the page shows its names from Wikidata and says whose they are, with the item and the day', async ({ page }) => {
   await page.goto('/species/hesperocyparis-lusitanica');
   await ready(page);
-  await expect(page.locator('.idcard p.vern').first()).toHaveText('Mexican cypress; Cedar of Goa');
+  await expect(page.locator('.idcard p.vern').first()).toHaveText('Mexican cypress · Cedar of Goa'); // round 156: a middle dot between the common names
   const line = page.locator('#names-source');
   await expect(line).toHaveText('English names as Wikidata spells them, item Q50843040, read 2026-10-21 (CC0), not corrected here.'); // round eighty-one: Wikidata's spelling is kept, and said to be Wikidata's
   await expect(line.locator('a')).toHaveAttribute('href', 'https://www.wikidata.org/wiki/Q50843040');

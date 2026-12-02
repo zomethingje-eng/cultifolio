@@ -24,6 +24,7 @@
   import type { Accession, Location } from '$lib/db/types';
   import { dayToNight } from './day-night';
   import { rangeLine, RANGE_NOTE, NIGHTS, DAYS, RAIN, LIGHT, HELD, COLDEST } from '$climate/lens-range';
+  import UnitSwitch from './UnitSwitch.svelte';
   type M = { tmax: number; tmin: number; tmean: number; precipMm: number; dli?: number; rh?: number; vpdKpa?: number; windMs?: number; cloudPct?: number };
   type YearRead = { grow: string; fog: boolean; frozen: boolean; growMonths: number[] } | null;
   let { months, p10, p90, lat, shift = 0, floorC = null, units, year = null, dossierKey, name, src, plants = [], slug = '' }: {
@@ -35,6 +36,7 @@
   } = $props();
 
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   /** The fixed spans of the thin rows across every page (the corpus's 1st to 99th percentile rounded out; /about/how). */
   const SPANS = { day: [0, 24], rh: [40, 75], vpd: [0, 2], wind: [0, 6], cloud: [0, 100] } as const; // round 137: cloud cover on the whole 0 to 100%
   let view = $state<'chart' | 'table'>('chart');
@@ -45,6 +47,31 @@
   /** The habitat month (0 to 11) shown in column k. */
   const hm = (k: number) => (k + s) % 12;
   const now = new Date().getMonth();
+  /**
+   * Round 158 (the look hand-off's 52): one read-out for one month, where there were eight "now" figures. It starts on the
+   * current month in the reader's months; a pointer over a month, a tap on one, or the arrow keys move it, and one shaded
+   * column runs through every chart. Each figure in it is the chart's own for that month.
+   */
+  let sel = $state(now);
+  let chartW = $state(0);
+  /** The charts are drawn 600 units wide at any width; their words are held at 12 px as drawn. */
+  const fsu = $derived(chartW > 0 ? Math.max(6, (12 * 600) / chartW) : 11);
+  function colAt(e: MouseEvent): number | null {
+    const svg = (e.target as Element | null)?.closest?.('svg[data-w]') as SVGSVGElement | null;
+    if (!svg) return null;
+    const r = svg.getBoundingClientRect();
+    const w = Number(svg.dataset.w), l = Number(svg.dataset.l), rr = Number(svg.dataset.r);
+    const vx = ((e.clientX - r.left) / r.width) * w;
+    return Math.max(0, Math.min(11, Math.floor(((vx - l) / (w - l - rr)) * 12)));
+  }
+  const onPointer = (e: PointerEvent) => { if (e.pointerType === 'mouse') { const c = colAt(e); if (c != null) sel = c; } };
+  const onTap = (e: MouseEvent) => { const c = colAt(e); if (c != null) sel = c; };
+  function onKey(e: KeyboardEvent) {
+    const k = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 0;
+    if (k) { sel = (sel + k + 12) % 12; e.preventDefault(); }
+    else if (e.key === 'Home') { sel = 0; e.preventDefault(); }
+    else if (e.key === 'End') { sel = 11; e.preventDefault(); }
+  }
   const days = $derived(dayLengths(lat));
   const col = (f: (m: M) => number | undefined, set: M[]) => Array.from({ length: 12 }, (_, k) => f(set[hm(k)]));
   const T = (c: number) => Number(tempN(c, units, 1));
@@ -227,6 +254,21 @@
     return `${word}, ${habit} at the habitat${yours ? ` (${yours} in your months)` : ''}: days of ${tempN(h.dayC, units, 0)} ${tu} and nights of ${tempN(h.nightC, units, 0)} ${tu}, ${units === 'us' ? Math.round((h.dayC - h.nightC) * 1.8) : Math.round(h.dayC - h.nightC)} ${tu} apart; ${rain(h.rainMm, units)} of the year's ${rain(yearRain, units)}${h.rh != null ? `; humidity ${Math.round(h.rh)}%` : ''}${h.dli != null ? `; light ${Math.round(h.dli)} DLI` : ''}; days ${Math.min(...dl).toFixed(1)} to ${Math.max(...dl).toFixed(1)} h long.`;
   };
 
+  /** What the read-out says, for a screen reader too: the month, whose, and each chart's figure for it. */
+  const readText = $derived(`${MONTH[sel]}${s ? `, ${MONTH[hm(sel)]} at the habitat` : ''}: days ${tDay[sel]} ${tu}, nights ${tNight[sel]} ${tu}, rain ${rain(rMm[sel] ?? 0, units)}${lSc ? `, light ${fmt(lDli[sel], 0)} DLI` : ''}`);
+  // Small charts: each on its own fixed span, drawn 240 units wide.
+  const SW = 240, SL = 2, SR = 2;
+  const xs = (k: number) => SL + ((k + 0.5) * (SW - SL - SR)) / 12;
+  const scw = (SW - SL - SR) / 12;
+  const spath = (vals: Array<number | undefined>, sc: { lo: number; hi: number }, h: number) => vals.map((v, k) => (v == null || !Number.isFinite(v) ? '' : `${k ? 'L' : 'M'}${xs(k).toFixed(1)},${y(v, sc, h).toFixed(1)}`)).join('');
+  const sband = (lo: Array<number | undefined>, hi: Array<number | undefined>, sc: { lo: number; hi: number }, h: number) => {
+    if (lo.some((v) => v == null) || hi.some((v) => v == null)) return '';
+    const up = hi.map((v, k) => `${k ? 'L' : 'M'}${xs(k).toFixed(1)},${y(v!, sc, h).toFixed(1)}`).join('');
+    const down = lo.map((v, k) => [k, v] as const).reverse().map(([k, v]) => `L${xs(k).toFixed(1)},${y(v!, sc, h).toFixed(1)}`).join('');
+    return `${up}${down}Z`;
+  };
+  const selRange = (lo: Array<number | undefined> | null, hi: Array<number | undefined> | null, d: number) => (lo && hi && lo[sel] != null && hi[sel] != null ? `${fmt(lo[sel], d)}–${fmt(hi[sel], d)}` : '');
+
   // The table as shown, as CSV, made here in the browser.
   function csv() {
     const head = ['month', 'habitat month', `day ${tu}`, `day p10`, `day p90`, `night ${tu}`, 'night p10', 'night p90', `day to night ${tu}`, `rain ${rainUnit(units)}`, 'rain p10', 'rain p90', 'DLI', 'RH %', 'VPD kPa', 'wind m/s', 'day length h', ...(hasCloud ? ['cloud %'] : [])];
@@ -240,28 +282,30 @@
   }
 </script>
 
-<section class="yp" aria-labelledby="yp-h" id="year-panel">
+<section class="yp" aria-label="The year at the habitat" id="year-panel">
   <!-- Where "At home, aim for" was (round 129; SPECIES 20): an address kept, so a link to #at-home lands on the panel. -->
   <span id="at-home" class="athome-anchor"></span>
-  <div class="yphead">
-    <div>
-      <h3 id="yp-h">The year at the habitat</h3>
-      <p class="small muted">The median of each month across the range, 10th to 90th percentile shaded; {src}.</p>
-    </div>
-    <div class="yps" role="group" aria-label="Chart or table">
-      <button type="button" aria-pressed={view === 'chart'} onclick={() => (view = 'chart')}>Chart</button>
-      <button type="button" aria-pressed={view === 'table'} onclick={() => (view = 'table')}>Table</button>
-    </div>
-    <div class="yps" role="group" aria-label="Compare with" id="lens-row">
+  <!-- Round 158 (the look hand-off's 52): one toolbar, where there were four rows of controls: Compare with (one control
+       that opens the same choices on a phone), My months or Its months, the units, Chart or Table. -->
+  <div class="ytool">
+    <div class="yps lensbtns" role="group" aria-label="Compare with" id="lens-row">
       <span class="small muted lenslab">Compare with</span>
       {#each LENS_VIEWS as v (v.k)}<button type="button" aria-pressed={lens === v.k} onclick={() => pick(v.k)}>{v.label}</button>{/each}
     </div>
-    {#if shift}
-      <div class="yps" role="group" aria-label="Whose months">
-        <button type="button" aria-pressed={mine} onclick={() => (mine = true)}>My months</button>
-        <button type="button" aria-pressed={!mine} aria-disabled={lens !== 'none'} title={lens !== 'none' ? 'Held on your months while comparing: the year at your site is in your months' : undefined} onclick={() => { if (lens === 'none') mine = false; }}>Its months</button>
+    <label class="lenssel"><span class="small muted">Compare with</span> <select value={lens} onchange={(e) => { const v = (e.currentTarget as HTMLSelectElement).value; if (isLensView(v)) pick(v); }}>{#each LENS_VIEWS as v (v.k)}<option value={v.k}>{v.label}</option>{/each}</select></label>
+    <div class="ytool2">
+      {#if shift}
+        <div class="yps" role="group" aria-label="Whose months">
+          <button type="button" aria-pressed={mine} onclick={() => (mine = true)}>My months</button>
+          <button type="button" aria-pressed={!mine} aria-disabled={lens !== 'none'} title={lens !== 'none' ? 'Held on your months while comparing: the year at your site is in your months' : undefined} onclick={() => { if (lens === 'none') mine = false; }}>Its months</button>
+        </div>
+      {/if}
+      <UnitSwitch />
+      <div class="yps" role="group" aria-label="Chart or table">
+        <button type="button" aria-pressed={view === 'chart'} onclick={() => (view = 'chart')}>Chart</button>
+        <button type="button" aria-pressed={view === 'table'} onclick={() => (view = 'table')}>Table</button>
       </div>
-    {/if}
+    </div>
   </div>
 
   {#snippet where()}
@@ -347,14 +391,17 @@
     </div>
   {/if}
   {#if view === 'chart'}
-    <div class="charts" aria-hidden="true">
-      <svg viewBox="0 0 {W} 30" class="axis">
-        <rect x={x(now) - cw / 2} y="0" width={cw} height="30" class="nowcol" />
+    <p class="readout" id="year-readout" aria-hidden="true"><b>{MONTH[sel]}</b>{#if s}{' '}for you · {MONTH[hm(sel)]} at the habitat{/if}{' '}<span class="ro w">days {tDay[sel]} {tu}</span>{' '}<span class="ro c">nights {tNight[sel]} {tu}</span>{' '}<span class="ro r">rain {rain(rMm[sel] ?? 0, units)}{spread(rMm[sel], r10[sel], r90[sel]) ? ` (${rain(r10[sel] ?? 0, units)}–${rain(r90[sel] ?? 0, units)})` : ''}</span>{#if lSc}{' '}<span class="ro l">light {fmt(lDli[sel], 0)} DLI</span>{/if}</p>
+    <!-- The charts are one control: the month shown, moved by a pointer, a tap or the arrow keys; a screen reader hears the
+         month and its figures. The figures themselves are the table's, read by assistive technology always. -->
+    <div class="charts" role="slider" tabindex="0" aria-label="Month shown" aria-valuemin={1} aria-valuemax={12} aria-valuenow={sel + 1} aria-valuetext={readText} style="--fsu: {fsu}px" bind:clientWidth={chartW} onpointermove={onPointer} onclick={onTap} onkeydown={onKey}>
+      <svg viewBox="0 0 {W} 30" class="axis" aria-hidden="true" data-w={W} data-l={L} data-r={R}>
+        <rect x={x(sel) - cw / 2} y="0" width={cw} height="30" class="nowcol" />
         {#each MON as m, k (k)}<text x={x(k)} y="12" text-anchor="middle">{m}</text>{#if s}<text x={x(k)} y="26" text-anchor="middle" class="hab">{MON[hm(k)]}</text>{/if}{/each}
       </svg>
-      <p class="chartname">Temperature, {tu} <span class="key"><span class="kd">— days</span> <span class="kn">- - nights</span>{floorC != null ? ' · dotted: the cold floor' : ''}</span> <span class="nowfig">now {tDay[now]} / {tNight[now]} {tu}</span></p>
-      <svg viewBox="0 0 {W} 130">
-        <rect x={x(now) - cw / 2} y="0" width={cw} height="130" class="nowcol" />
+      <p class="chartname">Temperature, {tu} <span class="key"><span class="kd">— days</span> <span class="kn">- - nights</span>{floorC != null ? ' · dotted: the cold floor' : ''}</span></p>
+      <svg viewBox="0 0 {W} 130" aria-hidden="true" data-w={W} data-l={L} data-r={R}>
+        <rect x={x(sel) - cw / 2} y="0" width={cw} height="130" class="nowcol" />
         {#each tSc.ticks as t (t)}<line x1={L} x2={W - R} y1={y(t, tSc, 130)} y2={y(t, tSc, 130)} class="grid" /><text x={L - 6} y={y(t, tSc, 130) + 4} text-anchor="end">{t}</text>{/each}
         <path d={band(tDay10, tDay90, tSc, 130)} class="bandw" />
         <path d={band(tN10, tN90, tSc, 130)} class="bandc" />
@@ -366,35 +413,42 @@
         {#if heldT != null}<line x1={L} x2={W - R} y1={y(heldT, tSc, 130)} y2={y(heldT, tSc, 130)} class="heldline" />{/if}
         {#if coldBelow}{#each coldBelow as b, k (k)}{#if b}<rect x={x(k) - cw * 0.4} y="124" width={cw * 0.8} height="5" class="belowfloor" />{/if}{/each}{/if}
       </svg>
-      <p class="chartname">Rain, {rainUnit(units)} <span class="nowfig">now {rain(rMm[now] ?? 0, units)} ({rain(r10[now] ?? 0, units)}–{rain(r90[now] ?? 0, units)})</span></p>
-      <svg viewBox="0 0 {W} 100">
-        <rect x={x(now) - cw / 2} y="0" width={cw} height="100" class="nowcol" />
+      <p class="chartname">Rain, {rainUnit(units)}</p>
+      <svg viewBox="0 0 {W} 100" aria-hidden="true" data-w={W} data-l={L} data-r={R}>
+        <rect x={x(sel) - cw / 2} y="0" width={cw} height="100" class="nowcol" />
         {#each rSc.ticks as t (t)}<line x1={L} x2={W - R} y1={y(t, rSc, 100)} y2={y(t, rSc, 100)} class="grid" /><text x={L - 6} y={y(t, rSc, 100) + 4} text-anchor="end">{units === 'us' ? (t / 25.4).toFixed(1) : t}</text>{/each}
         {#each rMm as v, k (k)}<rect x={x(k) - cw * 0.3} width={cw * 0.6} y={y(v ?? 0, rSc, 100)} height={Math.max(0, y(0, rSc, 100) - y(v ?? 0, rSc, 100))} class="barc" /><line x1={x(k)} x2={x(k)} y1={y(r90[k] ?? 0, rSc, 100)} y2={y(r10[k] ?? 0, rSc, 100)} class="whisk" />{/each}
         {#if oRain}{#each oRain as v, k (k)}{#if v != null}<line x1={x(k) - cw * 0.38} x2={x(k) + cw * 0.38} y1={y(v, rSc, 100)} y2={y(v, rSc, 100)} class="siterain" />{/if}{/each}{/if}
         {#if sRain}{#each sRain as v, k (k)}<line x1={x(k) - cw * 0.38} x2={x(k) + cw * 0.38} y1={y(v, rSc, 100)} y2={y(v, rSc, 100)} class="siterain" />{/each}{/if}
       </svg>
       {#if lSc}
-        <p class="chartname">Light, DLI under open sky <span class="small muted">the year's mean {fmt((lDli as number[]).reduce((t: number, v: number) => t + v, 0) / 12, 1)} mol a day</span> <span class="nowfig">now {fmt(lDli[now], 0)} ({fmt(l10[now], 0)}–{fmt(l90[now], 0)})</span></p>
-        <svg viewBox="0 0 {W} 90">
-          <rect x={x(now) - cw / 2} y="0" width={cw} height="90" class="nowcol" />
+        <p class="chartname">Light, DLI under open sky <span class="small muted">the year's mean {fmt((lDli as number[]).reduce((t: number, v: number) => t + v, 0) / 12, 1)} mol a day</span></p>
+        <svg viewBox="0 0 {W} 90" aria-hidden="true" data-w={W} data-l={L} data-r={R}>
+          <rect x={x(sel) - cw / 2} y="0" width={cw} height="90" class="nowcol" />
           {#each lSc.ticks as t (t)}<line x1={L} x2={W - R} y1={y(t, lSc, 90)} y2={y(t, lSc, 90)} class="grid" /><text x={L - 6} y={y(t, lSc, 90) + 4} text-anchor="end">{t}</text>{/each}
-          <path d={band(l10, l90, lSc, 90)} class="bandw" />
-          <path d={path(lDli, lSc, 90)} class="linew" />
+          <path d={band(l10, l90, lSc, 90)} class="bandl" />
+          <path d={path(lDli, lSc, 90)} class="linel" />
           {#if oDli}<path d={path(oDli, lSc, 90)} class="sitew" />{/if}
           {#if spaceMol != null}<line x1={L} x2={W - R} y1={y(spaceMol, lSc, 90)} y2={y(spaceMol, lSc, 90)} class="heldline" />{/if}
         </svg>
       {/if}
-      {#each rows as r (r.k)}
-        <p class="chartname thin">{r.label}, {r.unit} <span class="small muted">{fmt(Math.min(...(r.v as number[])), r.d)}–{fmt(Math.max(...(r.v as number[])), r.d)} over the year</span> <span class="nowfig">now {fmt(r.v[now], r.d)}{now10(r.lo, r.hi, r.d) ? ` (${now10(r.lo, r.hi, r.d)})` : ''}</span></p>
-        <svg viewBox="0 0 {W} 38" class="thinsvg">
-          <rect x={x(now) - cw / 2} y="0" width={cw} height="38" class="nowcol" />
-          {#if r.lo && r.hi}<path d={band(r.lo.map((v) => clamp(v!, r.span)), r.hi.map((v) => clamp(v!, r.span)), { lo: r.span[0], hi: r.span[1] }, 38)} class="bandc" />{/if}
-          <path d={path(r.v.map((v) => clamp(v!, r.span)), { lo: r.span[0], hi: r.span[1] }, 38)} class="linec" />
-          {#if oRow(r.k)}<path d={path(oRow(r.k)!.map((v) => clamp(v ?? r.span[0], r.span)), { lo: r.span[0], hi: r.span[1] }, 38)} class="sitec" />{/if}
-          {#if r.k === 'day' && sDays}<path d={path(sDays.map((v) => clamp(v, r.span)), { lo: r.span[0], hi: r.span[1] }, 38)} class="sitec" />{/if}
-        </svg>
-      {/each}
+      <!-- Small charts in a row (five across on a desktop, two on a phone), each on its fixed span, with the read-out month's figure. -->
+      <div class="smalls">
+        {#each rows as r (r.k)}
+          <div class="small1">
+            <p class="chartname thin">{r.label}, {r.unit}</p>
+            <p class="srange">{fmt(Math.min(...(r.v as number[])), r.d)}–{fmt(Math.max(...(r.v as number[])), r.d)} over the year</p>
+            <svg viewBox="0 0 {SW} 48" class="thinsvg" aria-hidden="true" data-w={SW} data-l={SL} data-r={SR}>
+              <rect x={xs(sel) - scw / 2} y="0" width={scw} height="48" class="nowcol" />
+              {#if r.lo && r.hi}<path d={sband(r.lo.map((v) => clamp(v!, r.span)), r.hi.map((v) => clamp(v!, r.span)), { lo: r.span[0], hi: r.span[1] }, 48)} class="bandc" />{/if}
+              <path d={spath(r.v.map((v) => clamp(v!, r.span)), { lo: r.span[0], hi: r.span[1] }, 48)} class="linec" />
+              {#if oRow(r.k)}<path d={spath(oRow(r.k)!.map((v) => clamp(v ?? r.span[0], r.span)), { lo: r.span[0], hi: r.span[1] }, 48)} class="sitec" />{/if}
+              {#if r.k === 'day' && sDays}<path d={spath(sDays.map((v) => clamp(v, r.span)), { lo: r.span[0], hi: r.span[1] }, 48)} class="sitec" />{/if}
+            </svg>
+            <p class="sfig"><span class="sm">{MON[sel]}</span> {fmt(r.v[sel], r.d)}{selRange(r.lo, r.hi, r.d) ? ` (${selRange(r.lo, r.hi, r.d)})` : ''}</p>
+          </div>
+        {/each}
+      </div>
     </div>
   {/if}
 
@@ -418,32 +472,54 @@
   {#if view === 'table'}<p class="small faint" id="daynight-note">Day to night is the month's median day less its median night, not a median of each cell's difference.</p>{/if}
 
   {#if halves}
-    <div class="halves">{#each halves as h (h.kind)}<p class="small">{half(h)}</p>{/each}</div>
+    <!-- Round 158: the two halves in words, in a fold under the charts, in the HTML the server sends. -->
+    <details class="yfold halves" id="year-halves"><summary>The two halves of the year in words</summary>{#each halves as h (h.kind)}<p class="small">{half(h)}</p>{/each}</details>
   {/if}
 </section>
 
 <style>
   .yp { margin: 8px 0 14px; }
-  .yphead { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-start; justify-content: space-between; }
-  h3 { margin: 0; font-size: var(--fs-base); }
+  .ytool { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  .ytool2 { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+  .lenssel { display: none; flex-wrap: wrap; align-items: center; gap: 4px 8px; max-width: 100%; }
+  .lenssel select { max-width: 100%; }
+  .lenssel select { min-height: var(--tap); font: inherit; font-size: var(--fs-md); border: 1px solid var(--rule); border-radius: var(--r-ctl); background: var(--card-bg); color: var(--ink); padding: 0 10px; }
+  @media (max-width: 700px) { .lensbtns { display: none; } .lenssel { display: inline-flex; } }
+  .readout { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; margin: 14px 0 4px; font-size: var(--fs-md); color: var(--ink2); font-variant-numeric: tabular-nums; }
+  .readout b { font-size: var(--fs-lg); color: var(--ink); margin-right: 2px; }
+  .readout .ro { white-space: nowrap; }
+  .readout .ro::before { content: '●'; margin-right: 5px; }
+  .ro.w::before { color: var(--m-heat); } .ro.c::before { color: var(--m-cold); } .ro.r::before { color: var(--m-rain); } .ro.l::before { color: var(--m-light); }
+  .charts { outline: none; border-radius: var(--r-ctl); cursor: crosshair; }
+  .charts:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .smalls { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px 18px; margin: 18px 0 0; }
+  @media (max-width: 900px) { .smalls { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 700px) { .smalls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .small1 { min-width: 0; }
+  .small1 .chartname { margin: 0; font-weight: 600; color: var(--ink); }
+  .srange { margin: 0 0 4px; font-size: var(--fs-xs); color: var(--ink3); }
+  .sfig { margin: 2px 0 0; font-size: var(--fs-sm); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .sfig .sm { color: var(--ink3); }
+  .yfold { margin: 8px 0 0; border-top: 1px solid var(--rule); }
+  .yfold > summary { cursor: pointer; padding: 11px 0; min-height: 44px; box-sizing: border-box; font-size: var(--fs-md); font-weight: 600; color: var(--ink2); }
   .yps { display: inline-flex; flex-wrap: wrap; gap: 4px; max-width: 100%; }
   .yps button { min-height: var(--tap); padding: 0 10px; border: 1px solid var(--rule); background: none; color: var(--ink2); font: inherit; font-size: var(--fs-sm); border-radius: var(--r-sm); cursor: pointer; }
   .yps button[aria-pressed='true'] { border-color: var(--ink); color: var(--ink); font-weight: 600; }
   .charts svg { display: block; width: 100%; height: auto; }
-  .charts text { font-size: 11px; fill: var(--ink3); font-variant-numeric: tabular-nums; }
-  .charts .hab { fill: var(--mut); font-size: 10px; }
+  .charts text { font-size: var(--fsu, 11px); fill: var(--ink3); font-variant-numeric: tabular-nums; }
+  .charts .hab { fill: var(--ink3); }
   .chartname { margin: 10px 0 0; font-size: var(--fs-sm); color: var(--ink2); display: flex; flex-wrap: wrap; gap: 0 10px; }
-  .chartname.thin { margin-top: 4px; }
-  .nowfig { margin-left: auto; color: var(--ink); font-variant-numeric: tabular-nums; }
   .key { color: var(--ink3); }
   .grid { stroke: var(--rule2); }
-  .nowcol { fill: var(--sunk); }
-  .linew { fill: none; stroke: #a8702a; stroke-width: 2; }
-  .linec { fill: none; stroke: #2d73a3; stroke-width: 2; }
+  .nowcol { fill: var(--band-sunk); }
+  .linew { fill: none; stroke: var(--m-heat); stroke-width: 2; }
+  .linec { fill: none; stroke: var(--m-cold); stroke-width: 2; }
+  .linel { fill: none; stroke: var(--m-light); stroke-width: 2; }
+  .bandl { fill: var(--m-light); opacity: 0.16; }
   .dashed { stroke-dasharray: 5 3; }
-  .bandw { fill: #a8702a; opacity: 0.16; }
-  .bandc { fill: #2d73a3; opacity: 0.16; }
-  .barc { fill: #2d73a3; opacity: 0.7; }
+  .bandw { fill: var(--m-heat); opacity: 0.16; }
+  .bandc { fill: var(--m-cold); opacity: 0.16; }
+  .barc { fill: var(--m-rain); opacity: 0.75; }
   .whisk { stroke: var(--ink2); stroke-width: 1; }
   .floor { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 1.5 3; }
   /* The month table's layout, from the page's old "Figures by month" fold (round 118). */
@@ -452,8 +528,7 @@
   @media print { .scroll-x { overflow: visible !important; } }
   .bymonth .pp { display: block; font-size: var(--fs-xs); color: var(--ink3); }
   .bymonth tr.now td { background: var(--sunk); }
-  .halves { margin-top: 10px; }
-  .halves p { margin: 4px 0; }
+  .halves p { margin: 4px 0 8px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .linkish { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font: inherit; text-decoration: underline; }
   /* The lens (round 126): the reader's place dashed in the ink, the habitat's lines as before; months below the floor marked. */

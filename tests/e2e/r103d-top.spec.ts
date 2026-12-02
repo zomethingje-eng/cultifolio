@@ -4,6 +4,10 @@
  * pending there. A dotted word opens its meaning by keyboard and by touch, is described by it while open, closes on Escape,
  * and its "More" lands on its glossary entry. Every page's title describes it.
  *
+ * Round 156 (the look hand-off's 50): the six are cards, each with its source in short and its working in a panel; the
+ * heat card's hottest day in 100 and the cold floor's word are in their panels; a page with no climate draws no dashes.
+ * Moved here.
+ *
  * On f7f2867: the strip was hidden from 641 px (the glance cards begin at y 753 on cultifolio.com at 1024 × 768, 1280 × 800
  * and 1440 × 900), there were no tips, and a page without a habitat climate was titled by its name: every test FAILED.
  */
@@ -29,8 +33,8 @@ for (const [width, height] of [[1024, 768], [1280, 800], [1440, 900]] as const) 
     await expect(figs).toHaveCount(6);
     // Round 144 (GROWERS 42 a): each source with what stands behind it, the cells across the range or the one typical spot and its years.
     const C = '[\\d,]+ cells?', SPOT = '1 typical spot, \\d+ years';
-    for (const [i, src] of [`NASA POWER · ${SPOT}`, `CHELSA · ${C}; NASA POWER · ${SPOT}`, `CHELSA · ${C}`, `CHELSA · ${C}`, `CHELSA · ${C}`, `ETOPO 2022( · (${C}|1 typical cell))?`].entries()) await expect(figs.nth(i).locator('dd i')).toHaveText(new RegExp(`^${src}$`));
-    await expect(line.locator('.hfrom')).toHaveText(/^The wild habitat’s figures, from [\d,]+ records? in [\d,]+ grid cells? · How$/);
+    for (const [i, src] of [`NASA POWER · ${SPOT}`, `CHELSA · ${C}`, `CHELSA · ${C}`, `CHELSA · ${C}`, `CHELSA · ${C}`, `ETOPO 2022( · (${C}|1 typical cell))?`].entries()) await expect(figs.nth(i).locator('dd i.src .long')).toHaveText(new RegExp(`^${src}$`));
+    await expect(line.locator('.hrec')).toHaveText(/^The wild habitat’s figures, from [\d,]+ records? in [\d,]+ grid cells?\.[^]* How$/);
   });
 }
 
@@ -38,8 +42,9 @@ test('r103d 2: a pending page says pending in the strip, not none (rule 2) @phon
   await page.goto('/species/welwitschia-mirabilis');
   await ready(page);
   await expect(page.locator('#hline-state')).toHaveText('Habitat climate pending. It has not been derived yet; this is not a refusal.');
-  // Round 114: the six answers' row is kept, a dash in each slot, no figure.
-  await expect(page.locator('section.hline dl.dashes dd')).toHaveText(['–', '–', '–', '–', '–', '–']);
+  // Round 160: no cards and no dash for a figure; the band says the six are not shown.
+  await expect(page.locator('section.hline dl')).toHaveCount(0);
+  await expect(page.locator('section.hline')).toContainText('The six habitat figures are not shown for this species.');
   await expect(page.locator('.idcard .pill', { hasText: 'Climate pending' })).toHaveCount(0); // said once, in the strip
 });
 
@@ -47,14 +52,14 @@ test('r103d 3: a dotted word opens by keyboard, is described while open, closes 
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/species/copiapoa-cinerea');
   await ready(page);
-  const word = page.locator('section.hline button.tw', { hasText: 'Cold floor' });
+  const word = page.locator('section.hline .card button.tw', { hasText: 'DLI' }); // round 156: the cold floor's word is in its panel
   await word.focus();
   await expect(word).toHaveAttribute('aria-expanded', 'false');
   await page.keyboard.press('Enter');
   await expect(word).toHaveAttribute('aria-expanded', 'true');
   const tip = page.locator(`#${await word.getAttribute('aria-describedby')}`);
   await expect(tip).toBeVisible();
-  await expect(tip).toContainText('The 1st-percentile night at a typical spot in the range, from NASA POWER');
+  await expect(tip).toContainText('Daily light integral');
   await page.keyboard.press('Escape');
   await expect(word).toHaveAttribute('aria-expanded', 'false');
   await expect(word).not.toHaveAttribute('aria-describedby', /./);
@@ -62,14 +67,14 @@ test('r103d 3: a dotted word opens by keyboard, is described while open, closes 
   await word.focus();
   await page.keyboard.press('Space');
   await page.locator('section.hline .tip a', { hasText: 'More' }).click();
-  await page.waitForURL(/\/about\/how#term-cold-floor$/);
-  await expect(page.locator('#term-cold-floor dt')).toHaveText('Cold floor');
+  await page.waitForURL(/\/about\/how#term-dli$/);
+  await expect(page.locator('#term-dli dt')).toHaveText('DLI');
 });
 
 test('r103d 4: on a phone a tap opens a word\'s meaning and a tap elsewhere closes it @phone', async ({ page }) => {
   await page.goto('/species/copiapoa-cinerea');
   await ready(page);
-  const word = page.locator('section.hline button.tw', { hasText: 'DLI' });
+  const word = page.locator('section.hline .card button.tw', { hasText: 'DLI' });
   await word.click();
   await expect(page.locator('section.hline .tip:not([hidden])')).toContainText('Daily light integral');
   await page.locator('h1').click();

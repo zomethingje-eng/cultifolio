@@ -6,7 +6,7 @@
   import { creditDays, type CreditUp } from '$lib/ui/ref/credit-days';
   // `upstream`: the page's record of sources, for the day each source's credits were read (round eighty-five, the owner's
   // decision 7); `lead`: the lead photograph's credit is said first, as it is shown above the gallery, not in it.
-  let { photos, name, strip = false, upstream = {}, lead = false }: { photos: Photo[]; name: string; strip?: boolean; upstream?: CreditUp; lead?: boolean } = $props();
+  let { photos, name, strip = false, upstream = {}, lead = false, kind = 'all' }: { photos: Photo[]; name: string; strip?: boolean; upstream?: CreditUp; lead?: boolean; kind?: 'all' | 'wild' | 'cult' } = $props();
   // "Wild" is what a source says, not what it leaves unsaid: iNaturalist marks each photograph; Commons and GBIF media
   // carry no flag, so those go unsaid rather than captioned as wild (round thirty, R2-12).
   const wild = $derived(photos.filter((p) => !p.captive));
@@ -31,9 +31,10 @@
   const rows = $derived.by(() => {
     // spreadByObserver orders, it does not cut: round 117's "six of each" drew every one, so each kind is sliced to its share.
     let left = TOTAL;
-    return KINDS.map((x) => { const n = Math.min(LIMIT, left); const shown = spreadByObserver(rest.filter(x.is), n).slice(0, n); left -= shown.length; return { ...x, n: photos.filter(x.is).length, shown }; }).filter((r) => r.shown.length);
+    // Round 159: the section's pills show one kind; that kind's row then holds the eight.
+    return KINDS.filter((x) => kind === 'all' || x.k === kind).map((x) => { const n = Math.min(kind === 'all' ? LIMIT : TOTAL, left); const shown = spreadByObserver(rest.filter(x.is), n).slice(0, n); left -= shown.length; return { ...x, n: photos.filter(x.is).length, shown }; }).filter((r) => r.shown.length);
   });
-  const shown = $derived(showAll ? rest : rows.flatMap((r) => r.shown));
+  const shown = $derived(showAll ? rest.filter((p) => kind === 'all' || (kind === 'wild' ? p.captive === false : p.captive === true)) : rows.flatMap((r) => r.shown));
   // A credit names its licence only when the attribution does not already, and says so when the two disagree: one helper
   // for the gallery, compare and the tests (round sixty-two; outside review A35).
   const credit = (p: Photo) => photoCredit(p);
@@ -62,7 +63,7 @@
     {#if showAll}
     <div class="grid">
       {#each shown as p, i (p.src + p.id)}
-        <a class="ph" href={p.page ?? p.url} rel="noopener" title="{credit(p)}{p.captive ? ' · in cultivation' : ''}" aria-label="{name}{p.captive ? ', in cultivation' : ''}: photograph {i + 1} of {shown.length}, {credit(p)}"><img src={imgUrl(p.thumb)} alt="{name}, photograph {i + 1}" loading="lazy" onerror={(e) => { const a = (e.currentTarget as HTMLImageElement).closest('a'); a?.classList.add('failed'); }} />{#if p.captive}<span class="tag">cultivated</span>{/if}<span class="nope">did not load</span></a>
+        <a class="ph" href={p.page ?? p.url} rel="noopener" title="{credit(p)}{p.captive ? ' · in cultivation' : ''}" aria-label="{name}{p.captive ? ', in cultivation' : ''}: photograph {i + 1} of {shown.length}, {credit(p)}"><img src={imgUrl(p.thumb)} alt="{name}, photograph {i + 1}" loading="lazy" onerror={(e) => { const a = (e.currentTarget as HTMLImageElement).closest('a'); a?.classList.add('failed'); }} /><span class="pcap">{#if p.captive === true}<span class="tag">cultivated</span>{:else if p.captive === false}<span class="tag">wild</span>{/if}<span class="pcr">{credit(p)}</span></span><span class="nope">did not load</span></a>
       {/each}
     </div>
     {:else}
@@ -70,7 +71,7 @@
     <p class="rowhead" id="photos-{r.k}">{r.label} · {r.n}</p>
     <div class="grid">
       {#each r.shown as p, i (p.src + p.id)}
-        <a class="ph" href={p.page ?? p.url} rel="noopener" title="{credit(p)}{p.captive ? ' · in cultivation' : ''}" aria-label="{name}{p.captive ? ', in cultivation' : ''}: photograph {i + 1} of {r.shown.length}, {credit(p)}"><img src={imgUrl(p.thumb)} alt="{name}, photograph {i + 1}" loading="lazy" onerror={(e) => { const a = (e.currentTarget as HTMLImageElement).closest('a'); a?.classList.add('failed'); }} />{#if p.captive}<span class="tag">cultivated</span>{/if}<span class="nope">did not load</span></a>
+        <a class="ph" href={p.page ?? p.url} rel="noopener" title="{credit(p)}{p.captive ? ' · in cultivation' : ''}" aria-label="{name}{p.captive ? ', in cultivation' : ''}: photograph {i + 1} of {r.shown.length}, {credit(p)}"><img src={imgUrl(p.thumb)} alt="{name}, photograph {i + 1}" loading="lazy" onerror={(e) => { const a = (e.currentTarget as HTMLImageElement).closest('a'); a?.classList.add('failed'); }} /><span class="pcap">{#if p.captive === true}<span class="tag">cultivated</span>{:else if p.captive === false}<span class="tag">wild</span>{/if}<span class="pcr">{credit(p)}</span></span><span class="nope">did not load</span></a>
       {/each}
     </div>
     {/each}
@@ -98,10 +99,17 @@
   .hero { margin: 0 0 0.6rem; overflow: hidden; }
   .hero img { width: 100%; max-height: 440px; object-fit: cover; }
   .hero figcaption { padding: 0.45rem 0.8rem; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 9px; margin-top: 12px; }
-  .ph { position: relative; display: block; border-radius: var(--r); overflow: hidden; background: var(--sunk); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); grid-auto-flow: dense; gap: 10px; margin-top: 12px; }
+  .ph { position: relative; display: block; border-radius: var(--r-card); overflow: hidden; background: var(--sunk); }
+  .ph img { display: block; height: 100%; }
   .ph img { width: 100%; aspect-ratio: 1; object-fit: cover; }
-  .ph .tag { position: absolute; left: 0.35rem; bottom: 0.35rem; font-family: var(--ui); font-size: var(--fs-xs); padding: 0.1em 0.45em; border-radius: var(--r); background: rgba(0, 0, 0, 0.55); color: #fff; }
+  /* Round 159 (the look hand-off's 53): each photograph's tag and its credit on the photograph, always showing (rule 4). */
+  .ph .pcap { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; padding: 18px 8px 6px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.72)); color: #fff; font-family: var(--ui); font-size: var(--fs-xs); line-height: 1.3; }
+  .ph .tag { padding: 0.05em 0.45em; border-radius: 999px; background: rgba(255, 255, 255, 0.92); color: #1b1d1c; font-weight: 600; }
+  .ph .pcr { min-width: 0; overflow-wrap: anywhere; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+  .ph:global(.failed) .pcap { display: none; }
+  /* The first of a row large, the rest around it. */
+  @media (min-width: 701px) { .grid > .ph:first-child { grid-column: span 2; grid-row: span 2; } }
   .rowhead { margin: 14px 0 0; font-size: var(--fs-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--mut); font-weight: 600; }
   .credits { font-size: var(--fs-sm); margin: 0.45rem 0 0; line-height: 1.4; }
   .showall { margin: 10px 0 0; }

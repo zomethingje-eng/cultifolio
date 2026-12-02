@@ -74,18 +74,18 @@ test('r105b 2: Sync shows once there is something to sync, and Sync and Add say 
   await ctx.close();
 });
 
-test('r105b 3: Labels and Settings in the bar from 1200 px, one place current', async ({ browser, baseURL }) => {
+test('r105b 3: the bar is the three places at every width, Labels and Settings in More (round 155), one place current', async ({ browser, baseURL }) => {
   const { ctx, page } = await at(browser, baseURL, 1280);
   const main = page.getByRole('navigation', { name: 'Main' });
   await page.goto('/labels'); await ready(page);
-  await expect(main.getByRole('link')).toHaveText(['Reference', 'My plants', 'Today', 'About', 'Labels', 'Settings']);
-  await expect(main.locator('a[aria-current="page"]')).toHaveText(['Labels']);
+  // Round 155 (the look hand-off's 49): About, Labels and Settings left the row; they are in More at every width.
+  await expect(main.getByRole('link')).toHaveText(['Reference', 'My plants', 'Today']);
+  await expect(main.locator('a[aria-current="page"]')).toHaveText(['My plants']);
   await page.goto('/settings'); await ready(page);
-  await expect(main.locator('a[aria-current="page"]')).toHaveText(['Settings']);
-  // At 1024 they are in "More" alone, and My plants is the place lit on /labels, as before.
+  await expect(main.locator('a[aria-current="page"]')).toHaveCount(0);
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.goto('/labels'); await ready(page);
-  await expect(main.getByRole('link')).toHaveText(['Reference', 'My plants', 'Today', 'About']);
+  await expect(main.getByRole('link')).toHaveText(['Reference', 'My plants', 'Today']);
   await expect(main.locator('a[aria-current="page"]')).toHaveText(['My plants']);
   await ctx.close();
 });

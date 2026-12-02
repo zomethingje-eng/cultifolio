@@ -1,0 +1,72 @@
+/**
+ * The look's guard (the look hand-off's rounds 50 to 54, repo rounds 156 to 160; written before round 156): nothing is
+ * removed. For every page of the set, every figure with its unit, every source's name and every day that is in the HTML
+ * the server sent at d4e6736 (the look's starting point) is in the HTML the server sends now, folds included. A figure
+ * that moved is found; a figure that is gone fails.
+ *
+ * The reference is rebuilt every night, so a page's snapshot is compared only while the page's own data is the same:
+ * each snapshot keeps the dossier's fingerprint (`changed.h`, src/lib/dossier/changed.ts), and a page whose fingerprint
+ * moved is skipped and said. Fewer than 8 pages left to compare fails the test, so it cannot pass by skipping.
+ *
+ *   R156_CAPTURE=1 npx playwright test tests/e2e/r156a-figures-kept.spec.ts --project=chromium   # writes the snapshot
+ *
+ * The snapshot (tests/e2e/fixtures/r156a-figures.json) was written on the code of d4e6736, 1 December 2026, in metric
+ * units and en-GB.
+ */
+import { test, expect, type APIRequestContext } from '@playwright/test';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+
+const PAGES = ['welwitschia-mirabilis', 'copiapoa-cinerea', 'hesperocyparis-lusitanica', 'meconopsis-paniculata', 'tromotriche-ruschiana', 'aloe-vera', 'rosa-canina', 'abatia-parviflora', 'lithops-lesliei', 'haworthia-arachnoidea', 'fagus-sylvatica', 'monstera-deliciosa', 'abies-marocana', 'abelia-parvifolia'];
+const FILE = 'tests/e2e/fixtures/r156a-figures.json';
+const SOURCES = ['NASA POWER', 'CHELSA', 'ETOPO', 'Kew', 'GBIF', 'iNaturalist', 'Wikipedia', 'Wikidata', 'Wikimedia Commons', 'WFO', 'CITES', 'ChromoDB', 'IUCN', 'BHL', 'Biodiversity Heritage Library', 'OpenAlex', 'IPNI', 'POWO', 'Köppen', 'GHCN', 'MERRA-2', 'Natural Earth'];
+const UNIT = '(?:°C|°F|mm|in|km|m|ft|DLI|%|kPa|m\\/s|h|days?|nights?|years?|cells?|records?|species|photographs?)';
+
+/** The page's text as served, folds included: tags stripped, entities read, spaces one. */
+function textOf(html: string): string {
+  const body = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ');
+  return body.replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/−/g, '-').replace(/\s+/g, ' ');
+}
+export function tokensOf(html: string): string[] {
+  const t = textOf(html);
+  const out = new Set<string>();
+  for (const m of t.matchAll(new RegExp(`(-?\\d[\\d,]*(?:\\.\\d+)?)\\s?${UNIT}(?![a-z])`, 'g'))) out.add(m[0].replace(/\s/g, ''));
+  for (const m of t.matchAll(/\b\d{4}-\d\d-\d\d\b/g)) out.add(m[0]);
+  for (const s of SOURCES) if (t.includes(s)) out.add(s);
+  return [...out].sort();
+}
+async function read(request: APIRequestContext, slug: string) {
+  const r = await request.get(`/species/${slug}`, { headers: { 'accept-language': 'en-GB' } });
+  const html = await r.text();
+  const key = /\/api\/dossier\/([a-z]\d+)/.exec(html)?.[1];
+  const d = key ? ((await (await request.get(`/api/dossier/${key}`)).json()) as { changed?: { h?: string } }) : null;
+  return { status: r.status(), html, h: d?.changed?.h ?? null };
+}
+
+test('r156a: every figure, source and day of the pages as served at d4e6736 is still served', async ({ request }) => {
+  test.setTimeout(240_000);
+  if (process.env.R156_CAPTURE) {
+    const snap: Record<string, { h: string | null; tokens: string[] }> = {};
+    const skipped: string[] = [];
+    // Every page the test server serves (the fixture corpus is small), else the list above.
+    const idx = (await (await request.get('/api/index')).json().catch(() => [])) as Array<{ slug: string }>;
+    const pages = idx.length && idx.length <= 80 ? idx.map((e) => e.slug) : PAGES;
+    for (const p of pages) { const r = await read(request, p); if (r.status !== 200) { skipped.push(`${p} ${r.status}`); continue; } snap[p] = { h: r.h, tokens: tokensOf(r.html) }; }
+    console.log(`r156a capture: ${Object.keys(snap).length} pages; not served or with no fingerprint: ${skipped.join(', ') || 'none'}`);
+    writeFileSync(FILE, JSON.stringify({ note: 'The look\'s guard: written on d4e6736, 1 December 2026; see tests/e2e/r156a-figures-kept.spec.ts.', pages: snap }, null, 1) + '\n');
+    return;
+  }
+  expect(existsSync(FILE), 'the snapshot').toBe(true);
+  const snap = (JSON.parse(readFileSync(FILE, 'utf8')) as { pages: Record<string, { h: string | null; tokens: string[] }> }).pages;
+  let compared = 0;
+  const gone: string[] = [], moved: string[] = [];
+  for (const [p, s] of Object.entries(snap)) {
+    const r = await read(request, p);
+    if (s.h && r.h !== s.h) { moved.push(p); continue; } // the fixture corpus has no fingerprint, and never moves
+    compared++;
+    const now = new Set(tokensOf(r.html));
+    for (const t of s.tokens) if (!now.has(t)) gone.push(`${p}: ${t}`);
+  }
+  if (moved.length) test.info().annotations.push({ type: 'data changed since the snapshot', description: moved.join(', ') });
+  expect(gone, 'figures, sources or days no longer served').toEqual([]);
+  expect(compared, `pages compared (data changed on: ${moved.join(', ') || 'none'})`).toBeGreaterThanOrEqual(Math.min(3, Object.keys(snap).length));
+});

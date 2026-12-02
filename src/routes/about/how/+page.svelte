@@ -193,7 +193,7 @@
   <p class="sum">A named hybrid such as Mentha × piperita is a page like any species, written with the sign as Kew writes it. It has a habitat climate when its wild records allow one. A cross you record with no page of its own has no habitat.</p>
   <details class="full in-full"><summary>The rules in full<span class="sr">: hybrids</span></summary>
   <ul class="rules">
-    <li>A hybrid's heading, title, tile and name in the search take Kew's name for its entry, with the sign, from <a href="https://github.com/zomethingje-eng/cultifolio/blob/main/src/lib/core/hybrids.json">the list of hybrids</a>, made from the species list and Kew's file (645 hybrids, from Kew's file of 2026-06-04).</li>
+    <li>A hybrid's heading, title, tile and name in the search take Kew's name for its entry, with the sign, from <a href="https://github.com/zomethingje-eng/cultifolio/blob/main/src/lib/core/hybrids.json">the list of hybrids</a>, made from the species list and Kew's file (649 hybrids, from Kew's file of 2026-06-04).</li>
     <li>The page says the parents Kew's file states for the hybrid's entry (its hybrid formula), and links each to its page here where Kew's ids lead to one.</li>
     <li>A parent is read by Kew's exact words, the genus written out only where Kew writes the hybrid's own genus by its initial ("A. glutinosa" under Alnus). Its words must name a row of Kew's file, and its page is the entry Kew accepts for that row.</li>
     <li>Where the words name other authors' names as well as the one Kew accepts, the accepted one is the parent, and the page says how many others there are. Words that name no row, or rows of more than one plant, are listed with why and linked nowhere.</li>
@@ -327,7 +327,7 @@
     <li>So "Mammillaria mabudae" is Mammillaria matudae; "Echinocereus schereri" is a species of its own, and "Ceropegia mariae" Kew's synonym of Echidnopsis scutellata.</li>
     <li>Of the rest, files whose name holds the species' epithet come first, and of those, files at least 500 pixels wide. A Commons file leads only a page with no photograph of a living plant from iNaturalist or GBIF.</li>
     <li>A Commons photograph is loaded at whichever of Commons' own versions the place needs: 960 pixels wide for the lead (500 on a phone, or where the screen needs no more), and 500 on the compare page.</li>
-    <li>It is loaded at 250 on a front-page tile, in the strip under a species' name and on a Related tile, and at 120 in a catalogue row or beside a genus.</li>
+    <li>It is loaded at 250 on a front-page tile and on a Related tile, and at 120 in a catalogue row or beside a genus.</li>
     <li>The strip's photographs under a species' name are asked for only once the lead photograph has loaded or failed, or two and a half seconds after the page can wait for it, so on a slow connection the lead comes first. Their squares are kept meanwhile, so nothing moves when they arrive.</li>
     <li>It is never loaded as the original upload where Commons has a version the place can use. An upload from 501 to 960 pixels wide leads at its own width.</li>
     <li>One no wider than 500 is loaded at Commons' largest version below its own width, 250 or 120, and whole only where it is 120 pixels wide or less, or its width is not known.</li>
@@ -616,7 +616,7 @@
   <details class="full in-full"><summary>The rules in full<span class="sr">: who writes the words</span></summary>
   <ul class="rules">
     <li>The figures at the top, the season card and the cultivation sheet are figures with their sources, and the readings two fixed rules make of them. Each section's "How this section is made" says which figure each sentence rests on.</li>
-    <li>The templates those sentences are filled into, the labels and the notices were written once, for every species, by the author with Claude, an AI model, as the code was. They are in <a href="#source">the source code</a>, and no text is written or generated for any one species.</li>
+    <li>The templates those sentences are filled into, the labels and the notices were written once, for every species, by the author with Claude, an AI coding agent, with which the app itself is built. No text about a species is written by it. They are in <a href="#source">the source code</a>, and no text is written or generated for any one species.</li>
     <li>The labels over the figures ("Cold floor (1 night in 100)", "Warmest month, mean daily high", "Rain a year (median across the range)", "Open-sky light") name the figures under them. They are not readings of them.</li>
     <li>No row says what a plant does, wants or tolerates, or what to do to it.</li>
   </ul>
@@ -1185,6 +1185,8 @@
     <li>A grower's report is one grower's account of one plant or batch. "From their record" means it was built from their own record in the app; "from memory" means it was written without one, and it says so on its face. A loss report is one of a plant that died.</li>
     <li>A guide is a longer account of one species, a genus or a family, signed by a named grower and added by the editor as a file of the site. A species page shows the most exact guide that covers it.</li>
     <li>A report holds only these fields: {#each ALLOWED as f, i (f)}{i ? ', ' : ''}<code>{f}</code>{/each}. Anything else is refused, naming the field.</li>
+    <li id="report-evidence">A report from the record may carry three counts from the plant's record on the day it was written: its waterings, its repots and its photographs, each only where it is one or more. Its card shows them with the plant's age. They are counts alone: no day and no interval goes with them. The grower may leave them out. They came with the format's second version; a report of the first has none.</li>
+    <li id="report-moments">When the app asks for a report: once after a loss is recorded, once the first flowering is recorded, once a plant has been held a year and again at five, and once a batch's first germination is recorded. Each is one line on the record's page, after it is saved, with Not now as large as the offer. The answer is kept with the record. It is worked out on the device: nothing is sent and nothing is counted. A plant's page also says whether it has a report, with a way to write one.</li>
     <li>Never posted: {NEVER.join(', ')}. The grower's name is not in the document; it is kept with the grower.</li>
     <li>A photograph is drawn again on the device, {PHOTO_LONG_EDGE} px on its long edge at most, so nothing of where it was taken goes with it, and the server refuses one that carries any metadata block.</li>
     <li>What appears at once: an accepted grower's report and its changes. What waits for the editor: a grower's first report, every photograph until the editor trusts a grower's, and any words with a web address, an email address or a phone number, whoever wrote them. A held grower's reports wait again; a blocked grower's are refused.</li>

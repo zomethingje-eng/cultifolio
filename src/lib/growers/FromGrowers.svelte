@@ -17,7 +17,11 @@
   import { growerKeys, myReports } from './client';
 
   type C = { rid: string; report: unknown; grower: { id: string; name: string; reports: number; recognised: string | null }; photo: string | null; posted: string; updated: string | null; helpful: number };
-  let { cards, guide, speciesKey, speciesName, slug, temp, tallies = {} }: {
+  let { cards, guide, speciesKey, speciesName, slug, temp, tallies = {}, habitat = null, relatives = null }: {
+    /** Round 161 (the look hand-off's 55 d): the habitat's own figures, set beside three tiles; null on a page with no climate. */
+    habitat?: { rain: string; fog: boolean; low: string | null; years: number | null } | null;
+    /** Round 161 (55 c): live reports on other species of the genus, pointed to, never shown or counted here (rule 7). */
+    relatives?: { genus: string; n: number; href: string } | null;
     /** Round 149: each grower's Helpful marks in all, beside their name. */
     tallies?: Record<string, { total: number; readers: number }>;
     cards: C[] | null;
@@ -110,7 +114,9 @@
 <section class="growers" aria-labelledby="s-growers">
   <h2 class="sec" id="s-growers">From growers</h2>
   <div class="gtop">
-    <p class="ghead">What people who grow it have recorded and written. Each entry is one grower's, signed and dated. The figures on the rest of this page are the habitat's, and nothing here changes them.</p>
+    <!-- Round 161 (the look hand-off's 55 f): what the site can say truly. It writes none of the growers' words; it cannot know
+         how a grower wrote them, and a card's title is put together by rule, so it does not say "nothing here is generated". -->
+    <p class="ghead">What people who grow it have recorded and written. Each entry is one grower's, signed and dated. The site writes none of it, and nothing here changes the habitat's figures.</p>
     {#if mounted}
       {#if minePlants.length === 1}<a class="btn pri" id="write-report" href="/plants/{encodeURIComponent(minePlants[0].id)}/report">Write a report on your plant</a>
       {:else}<button class="btn pri" type="button" id="write-report" aria-expanded={asking} onclick={() => (asking = !asking)}>Write a report on your plant</button>{/if}
@@ -131,7 +137,7 @@
   {#if cards === null}
     <p class="gempty" id="growers-unread">The growers' reports could not be read just now. The rest of the page is unaffected; they are asked again on the next visit.</p>
   {:else if !list.length && !guide && !own}
-    <div class="gempty" id="growers-none"><p><b>No reports yet, and no guide covers this species.</b> If you grow it, a report from your own plant's record takes a few minutes, and a loss is worth as much as a success.</p><p class="small"><a href="/growers">How this works ›</a></p></div>
+    <div class="gempty" id="growers-none">{#if relatives && relatives.n > 0}<p id="growers-relatives"><b>No report on this species yet.</b> {relatives.n} report{relatives.n === 1 ? '' : 's'} on other <i>{relatives.genus}</i>, each on its own species' page. <a href={relatives.href}>See them ›</a></p>{:else}<p><b>No reports yet, and no guide covers this species.</b> If you grow it, a report from your own plant's record takes a few minutes, and a loss is worth as much as a success.</p>{/if}<p class="small"><a href="/growers">How this works ›</a></p></div>
   {:else}
     {#if list.length < SHOW_FROM}
       <p class="gcount small" id="growers-count"><b>{list.length} report{list.length === 1 ? '' : 's'} from {tally.growers} grower{tally.growers === 1 ? '' : 's'}.</b> Counts across growers appear here from the third report.</p>
@@ -140,12 +146,14 @@
         <p class="tileshead small"><span class="pill a">Growers' records</span> <span class="faint">{tally.reports} reports from {tally.growers} growers</span></p>
         <div class="tilegrid">
           <div class="gtile"><span class="eyebrow">Setting</span><b>{cap((tile('Setting').value as string[]).join(' and '))}</b><span class="small faint">{tile('Setting').under[0].n} of {tally.reports}{#each tile('Setting').under.slice((tile('Setting').value as string[]).length) as u (u.label)} · {u.label} {u.n}{/each}</span></div>
-          <div class="gtile"><span class="eyebrow">Medium</span><b>{tile('Medium').value ? cap((tile('Medium').value as string[]).join(' and ')) : 'Not recorded'}</b><span class="small faint">{#if tile('Medium').holding}{tile('Medium').under[0].n} of {tile('Medium').holding} that recorded one{#if topPart} · {topPart.label.replace(' named', '')} named by {topPart.n}{/if}{:else}none of {tally.reports} recorded one{/if}</span></div>
-          <div class="gtile"><span class="eyebrow">Watered</span><b>{tile('Watered').value != null ? `Every ${tile('Watered').value} days` : 'Not recorded'}</b><span class="small faint">{#if tile('Watered').holding}middle of {tile('Watered').holding} · range {tile('Watered').extra?.min} to {tile('Watered').extra?.max}{:else}none of {tally.reports} recorded it{/if}</span></div>
+          <div class="gtile"><span class="eyebrow">Medium</span><b>{tile('Medium').value ? cap((tile('Medium').value as string[]).join(' and ')) : 'Not recorded'}</b><span class="small faint">{#if tile('Medium').holding}{tile('Medium').under[0].n} of {tile('Medium').holding} that recorded one{#if topPart} · {topPart.label.replace(' named', '')} named by {topPart.n}{/if}{:else}none of {tally.reports} recorded one{/if}</span>{#if habitat}<span class="hab">Habitat: soil pH and texture not read yet</span>{/if}</div>
+          <div class="gtile"><span class="eyebrow">Watered</span><b>{tile('Watered').value != null ? `Every ${tile('Watered').value} days` : 'Not recorded'}</b><span class="small faint">{#if tile('Watered').holding}middle of {tile('Watered').holding} · range {tile('Watered').extra?.min} to {tile('Watered').extra?.max}{:else}none of {tally.reports} recorded it{/if}</span>{#if habitat}<span class="hab">Habitat: {habitat.rain} of rain a year{habitat.fog ? '; fog and dew are not measured' : ''}</span>{/if}</div>
           <div class="gtile"><span class="eyebrow">Longest held</span><b>{tile('Longest held').value != null ? cap(ageWords(tile('Longest held').value as number)) : 'Not recorded'}</b><span class="small faint">of {tile('Longest held').holding}</span></div>
-          <div class="gtile"><span class="eyebrow">Coldest night come through</span><b>{tile('Coldest night come through').value != null ? temp(tile('Coldest night come through').value as number) : 'Not recorded'}</b><span class="small faint">of {tile('Coldest night come through').holding} that recorded one</span></div>
+          <div class="gtile"><span class="eyebrow">Coldest night come through</span><b>{tile('Coldest night come through').value != null ? temp(tile('Coldest night come through').value as number) : 'Not recorded'}</b><span class="small faint">of {tile('Coldest night come through').holding} that recorded one</span>{#if habitat?.low && habitat.years}<span class="hab">Habitat: record low {habitat.low} in {habitat.years} years</span>{/if}</div>
           <div class="gtile"><span class="eyebrow">Lost</span><b>{losses} of {tally.reports}</b><span class="small faint">{tile('Lost').under.map((u) => `${u.label.toLowerCase()} ${u.n}`).join(' · ') || 'none reported'}</span></div>
         </div>
+        <!-- Two facts side by side, and no line drawn between them (rules 3 and 7). -->
+        <p class="small tilesfoot" id="growers-beside">{tally.reports} reports from {tally.growers} growers. Counts of what growers posted{habitat ? ", set beside the habitat's figures. Neither changes the other." : '.'}</p>
       </div>
     {/if}
 
@@ -163,11 +171,11 @@
           </div>
         {/if}
       </div>
-      {#each shown as c (c.rid)}
+      {#each shown as c, i (c.rid)}
         {@const why = order === 'nearest' ? nearness(c.report as Report).why.join(' · ') || 'nothing in common with your conditions' : null}
-        <ReportCard report={c.report as Report} grower={c.grower} photo={c.photo} posted={c.posted} updated={c.updated} rid={c.rid} helpful={c.helpful} {temp} {why} tally={tallies[c.grower.id] ?? null} />
+        <div class="rc" class:third={i === 2}><ReportCard report={c.report as Report} grower={c.grower} photo={c.photo} posted={c.posted} updated={c.updated} rid={c.rid} helpful={c.helpful} {temp} {why} tally={tallies[c.grower.id] ?? null} /></div>
       {/each}
-      {#if ordered.length > 3}<p class="small"><a href="/growers/reports?species={speciesKey}" id="growers-all">All {ordered.length} reports ›</a></p>{/if}
+      {#if ordered.length > 3}<p class="small"><a href="/growers/reports?species={speciesKey}" id="growers-all">All {ordered.length} reports ›</a></p>{:else if ordered.length === 3}<p class="small phoneall"><a href="/growers/reports?species={speciesKey}">All 3 reports ›</a></p>{/if}
     {/if}
 
     <div class="gside">
@@ -200,17 +208,21 @@
   .gask { border: 1px solid var(--rule); border-radius: var(--r-sm); padding: 10px 14px; margin: 10px 0; background: var(--card); }
   .gask p { margin: 0 0 6px; }
   .gways { display: flex; flex-wrap: wrap; gap: 8px; }
-  .gempty { border: 1px solid var(--rule); border-radius: var(--r-sm); padding: 14px 16px; background: var(--card); }
+  .gempty { border-radius: var(--r-card); padding: 14px 16px; background: var(--card-bg); box-shadow: var(--card-sh); }
   .gempty p { margin: 0 0 6px; }
   .gcount { margin: 10px 0 12px; }
-  .tiles { border: 1px solid var(--rule); border-radius: var(--r-sm); padding: 12px 14px; margin: 10px 0 16px; background: var(--card); }
+  .tiles { margin: 10px 0 16px; }
   .tileshead { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
   .tilegrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr)); gap: 12px 14px; }
-  .gtile { display: grid; gap: 3px; align-content: start; border-left: 1px solid var(--rule); padding-left: 10px; }
-  .gtile b { font-size: var(--fs-md, 1.05rem); }
+  .gtile { display: grid; gap: 3px; align-content: start; padding: 12px 14px; border-radius: var(--r-card); background: var(--card-bg); box-shadow: var(--card-sh); }
+  .gtile .hab { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--rule); font-size: var(--fs-xs); color: var(--ink3); }
+  .tilesfoot { margin: 10px 0 0; color: var(--ink3); }
+  .phoneall { display: none; }
+  @media (max-width: 700px) { .rc.third { display: none; } .phoneall { display: block; } }
+  .gtile b { font-size: var(--fs-lg); }
   .glisthead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin: 14px 0 10px; }
   .gh3 { margin: 4px 0; font-size: var(--fs-md, 1.05rem); }
   .gside { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 14px; margin-top: 6px; }
-  .gcard { border: 1px solid var(--rule); border-radius: var(--r-sm); padding: 12px 14px; background: var(--sunk); }
+  .gcard { border-radius: var(--r-card); padding: 12px 14px; background: var(--card-bg); box-shadow: var(--card-sh); }
   .gcard p { margin: 4px 0; }
 </style>

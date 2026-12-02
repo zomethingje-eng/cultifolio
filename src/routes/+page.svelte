@@ -1600,7 +1600,8 @@
   .browselate { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; padding: 24px 0; border-bottom: 1px solid var(--rule); }
   .browselate h2 { margin: 0 0 8px; }
   .browse { border-collapse: collapse; width: 100%; font-size: var(--fs-base); }
-  .browse td { padding: 8px 0; border-top: 1px solid var(--rule2); }
+  .browse td { padding: 8px 0; border-top: 1px solid var(--rule2); overflow-wrap: anywhere; } /* round 154: at 200% text on 320 px the larger type made the table 334 px wide */
+  .browse td.n { overflow-wrap: normal; white-space: nowrap; } /* a count is never broken */
   .browse .note { color: var(--mut); padding-left: 12px; }
   .browse .n { text-align: right; font-variant-numeric: var(--figs); }
   .lateline { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; padding: 8px 0; border-top: 1px solid var(--rule2); font-size: 0.875rem; }

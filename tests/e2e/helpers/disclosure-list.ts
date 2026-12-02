@@ -26,11 +26,26 @@ export const DISCLOSURES: Disclosure[] = [
   ...Array.from({ length: 13 }, (_, n) => ({ file: 'src/routes/about/formats/+page.svelte', cls: 'full in-full', at: 'formats', sel: `details.full.in-full >> nth=${n}` })),
   { file: 'src/routes/species/[slug]/+page.svelte', cls: 'cult acc', at: 'species', sel: 'details.cult.acc >> nth=1' }, // round 106: the first is open at rest
   { file: 'src/routes/species/[slug]/+page.svelte', cls: 'why howmade', at: 'species', sel: 'details.why.howmade' },
-  { file: 'src/routes/species/[slug]/+page.svelte', cls: 'figures', at: 'species', sel: 'details.figures:not(#climate-class-fold)' },
+  { file: 'src/routes/species/[slug]/+page.svelte', cls: 'figures', at: 'species', sel: 'details#one-chart-fold' },
+  // Round 158 (the look hand-off's 52): the rules' reading of the year, folded; round 159 (its 53): the evidence and how
+  // regions are named, folded under Where it grows wild.
+  { file: 'src/routes/species/[slug]/+page.svelte', cls: 'figures yearlines', at: 'species', sel: 'details#year-lines' },
+  { file: 'src/routes/species/[slug]/+page.svelte', cls: 'figures', at: 'species', sel: 'details#evidence-fold' },
+  // The same fold drawn open, where the evidence says a source was not asked or did not answer, or no record counts (rule 2).
+  { file: 'src/routes/species/[slug]/+page.svelte', cls: 'figures', at: 'species-unchecked', sel: 'details#evidence-fold[open]', unreached: 'The evidence fold drawn open where it says a source was not asked or did not answer (rule 2): it is open before any press, and the closed one beside it in the source is pressed on the species page.' },
+  { file: 'src/routes/species/[slug]/+page.svelte', cls: 'figures', at: 'species', sel: 'details#regions-fold' },
+  // Round 160: a page with no habitat climate holds the climate section's words in a fold the band opens.
+  { file: 'src/routes/species/[slug]/+page.svelte', cls: 'figures', at: 'species-unchecked', sel: 'details#s-climate' },
+  // Round 158: how each of "How cold it gets"'s figures is worked out, and the halves of the year in words.
+  { file: 'src/lib/ui/ref/Hardiness.svelte', cls: 'hfold', at: 'species', sel: 'details#usda-how' },
+  { file: 'src/lib/ui/ref/Hardiness.svelte', cls: 'hfold', at: 'species', sel: 'details#rhs-how' },
+  { file: 'src/lib/ui/ref/Hardiness.svelte', cls: 'hfold', at: 'species', sel: 'details#cell-how' },
+  { file: 'src/lib/ui/ref/YearPanel.svelte', cls: 'yfold halves', at: 'species', sel: 'details#year-halves' },
+  // Round 156 (the look hand-off's 50): each of the six answers' panels is opened by its card, a button (tests/e2e/r156b),
+  // and its summary is drawn only until the page's script runs, for a reader without it.
+  ...(['cold', 'heat', 'rain', 'light', 'air', 'ground'] as const).map((k) => ({ file: 'src/lib/ui/ref/HabitatLine.svelte', cls: `sixpanel m-${k}`, at: 'species', sel: `details#six-${k}`, unreached: "Opened by its card's button, which tests/e2e/r156b-first-screen.spec.ts presses: the summary is a reader's way in only while the page's script has not run, and is not drawn once it has." })),
   // Round 106: the climate class and the Walter–Lieth diagram, folded under the chart.
   { file: 'src/routes/species/[slug]/+page.svelte', cls: 'figures', at: 'species', sel: 'details#climate-class-fold' },
-  // The phone's one folded line of the other names and the classification (round eighty-five, E; B3, P3): drawn under 641 px.
-  { file: 'src/routes/species/[slug]/+page.svelte', cls: 'pmore', at: 'species-narrow', sel: 'details.pmore' },
   { file: 'src/routes/species/[slug]/+page.svelte', cls: 'why', at: 'species', sel: 'details.why:not(.howmade) >> nth=0' },
   { file: 'src/routes/species/[slug]/+page.svelte', cls: 'why', at: 'species', sel: 'details.why:not(.howmade) >> nth=1' },
   { file: 'src/lib/ui/Provenance.svelte', cls: 'prov', at: 'species', sel: 'details.prov' },

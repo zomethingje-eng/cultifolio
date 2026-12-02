@@ -53,19 +53,20 @@ test('r84e 2: on a desktop the four habitat figures stand in one row, the year\'
   await expect(page.locator('#year-lines')).toBeVisible();
 });
 
-test('r84e 3: on a phone the habitat in four figures is on the first screen, above the photographs @phone-only', async ({ page }) => {
+test('r84e 3: on a phone the six habitat figures are on the first screen, before the brief @phone-only', async ({ page }) => {
   await quiet(page);
   await page.goto('/species/copiapoa-cinerea');
   const line = page.locator('section.hline');
   await expect(line).toBeVisible();
   await expect(line.locator('dt')).toHaveText(['Cold', 'Heat', 'Rain', 'Light', 'Air', 'Ground']); // round 114
-  await expect(line.locator('dd').first()).toContainText('1 night in 100 is colder');
+  // Round 156 (the look hand-off's 50): each card's face, its line and its source; the cold floor's sentence in its panel.
+  await expect(line.locator('dd').first()).toContainText('coldest night in 100');
   await expect(line.locator('dd').first()).toContainText('NASA POWER');
-  // Round 114 (the owner's decision of 23 November): the figures on the first screen are "Habitat in brief"'s, before the six.
-  const top = (await page.locator('section.brief').boundingBox())!.y;
-  expect(top).toBeLessThan(page.viewportSize()!.height - 120); // its first figures are on the first screen
-  const strip = await page.locator('a.thumbstrip').boundingBox();
-  if (strip) expect(top).toBeLessThan(strip.y);
+  await expect(line.locator('#six-cold')).toContainText('1 night in 100 is colder');
+  // On a phone the six as tiles are on the first screen, before "Habitat in brief".
+  const top = (await page.locator('dl.six').boundingBox())!.y;
+  expect(top).toBeLessThan(page.viewportSize()!.height - 120);
+  expect(top).toBeLessThan((await page.locator('section.brief').boundingBox())!.y);
   // On a desktop it is shown too since round 103: the cards begin under the first screen there (y 753 at 1024 × 768 on
   // cultifolio.com); r103d holds it on a desktop's first screen.
   await page.setViewportSize({ width: 1024, height: 768 });
@@ -86,7 +87,7 @@ test('r84e 4: paper opens the cultivation sheets, by the script and by the sheet
     const shown = await sheets.evaluateAll((xs) => xs.map((x) => x.querySelector('.body')!.getBoundingClientRect().height));
     for (const h of shown) expect(h).toBeGreaterThan(10); // r84base: 0, closed
   }
-  await expect(page.locator('.idcard .acts').first()).toBeHidden();
+  await expect(page.locator('.top .acts').first()).toBeHidden();
   await expect(page.locator('nav.tabs')).toBeHidden();
   // The script: opened for the print, closed after it.
   await page.evaluate(() => dispatchEvent(new Event('beforeprint')));
@@ -118,7 +119,7 @@ test('r84e 6: with scripts off the unit switch, which needs them, is not shown',
   const ctx = await browser.newContext({ javaScriptEnabled: false });
   const page = await ctx.newPage();
   await page.goto('/species/copiapoa-cinerea');
-  await expect(page.locator('.climhead .useg')).toBeHidden(); // r84base: visible, "°C" pressed, doing nothing (in the glance row's head until round 106)
+  await expect(page.locator('#year-panel .useg')).toBeHidden(); // round 158: in the year's toolbar; r84base: visible, "°C" pressed, doing nothing (in the glance row's head until round 106)
   await expect(page.locator('section.hline dl > div').first()).toBeVisible();
   await expect(page.locator('.climo .mym')).toBeHidden(); // round 106: "Show in my months" needs scripts too
   await ctx.close();

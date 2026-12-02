@@ -8,11 +8,7 @@ import { test, expect, type Page } from '@playwright/test';
 test.use({ serviceWorkers: 'block' });
 async function ready(p: Page) { await p.locator('html[data-ready]').waitFor({ state: 'attached' }); }
 
-test('r70n C5: the strip and the Related tiles load the small size', async ({ page }) => {
-  await page.goto('/species/copiapoa-cinerea'); await ready(page);
-  const strip = await page.locator('.thumbstrip img').evaluateAll((xs) => xs.map((x) => x.getAttribute('src') ?? ''));
-  expect(strip.length).toBeGreaterThan(0);
-  for (const src of strip) expect(src).toMatch(/\/small\.jpe?g$/);
+test('r70n C5: the Related tiles load the small size (the strip left the page in round 156)', async ({ page }) => {
   await page.goto('/species/copiapoa-humilis'); await ready(page);
   const related = await page.locator('.reltile img').evaluateAll((xs) => xs.map((x) => x.getAttribute('src') ?? ''));
   expect(related.length).toBeGreaterThan(0);

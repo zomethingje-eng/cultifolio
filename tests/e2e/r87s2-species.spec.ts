@@ -39,7 +39,7 @@ test('r87s2 1: every stage-2 section on the species page, each with its source a
   // Where the page puts them since round 106 (the grower's order): what it is, At home with the cultivation cards, the
   // hardiness, the climate with its class folded under the chart; flowering in "Where it grows wild"; WFO, the publication, Elsewhere and the chromosomes under Names and registers; the risk
   // and CITES under the record's facts.
-  const order = await page.evaluate(() => ['#s-summary', '#s-cultivation', 'section#hardiness', '#s-climate', 'section#climate-class', '#s-habitat', 'section#flowering', '#s-registers', '#wfo-line', '#first-published', '#elsewhere', '#chromosome-line', '#s-facts', '#risk-line', '#cites-line'].map((s) => document.querySelector(s)).map((e, i, a) => (i === 0 ? true : !!(a[i - 1]!.compareDocumentPosition(e!) & Node.DOCUMENT_POSITION_FOLLOWING))));
+  const order = await page.evaluate(() => ['#s-summary', 'section#hardiness', '#s-climate', 'section#climate-class', '#s-habitat', 'section#flowering', '#s-cultivation', '#s-registers', '#wfo-line', '#first-published', '#elsewhere', '#chromosome-line', '#s-facts', '#risk-line', '#cites-line'].map((s) => document.querySelector(s)).map((e, i, a) => (i === 0 ? true : !!(a[i - 1]!.compareDocumentPosition(e!) & Node.DOCUMENT_POSITION_FOLLOWING))));
   expect(order.every(Boolean), JSON.stringify(order)).toBe(true);
   // The links IUCN's and Species+'s pages by the ids the page's Wikidata item gives.
   await expect(page.locator('#risk-line a[href="https://www.iucnredlist.org/details/152240/0"]')).toHaveCount(1);
@@ -55,10 +55,11 @@ test('r87s2 2: the section row lists the new sections, and each tab takes the re
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   const tabs = page.locator('nav.tabs a');
   // Round 106 (the first hand-off's round 4): the grower's order, and the section names a grower uses.
-  await expect(tabs).toHaveText(['What it is', 'At home', 'How cold', 'Climate', 'Where it grows', 'Photographs', 'Related', 'From growers', 'Names']); // round 141: From growers after Related
-  await tabs.filter({ hasText: 'At home' }).click();
+  // Round 157: the three acts; From growers carries the count of live reports where there are any (other tests post some).
+  await expect(tabs).toHaveText(['What it is', 'How cold', 'The year', 'Where it grows', 'Cultivation', /^From growers( \d+)?$/, 'Photographs', 'Related', 'Names', 'The record']);
+  await tabs.filter({ hasText: 'Cultivation' }).click();
   await expect(page).toHaveURL(/#s-cultivation$/); // round 129: the cultivation cards, "At home, aim for" being in the lens
-  await expect(page.locator('nav.tabs a.on')).toHaveText('At home');
+  await expect(page.locator('nav.tabs a.on')).toHaveText('Cultivation');
   await expect(page.locator('#s-cultivation')).toBeInViewport();
 });
 

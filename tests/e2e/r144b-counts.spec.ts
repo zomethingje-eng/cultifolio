@@ -30,10 +30,12 @@ test('r144b 1: each answer says how much stands behind it; the yearly lows say h
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   const d = await dossier(page);
   const cells = `${d.climate.cells.toLocaleString('en-GB')} cells`;
-  const src = page.locator('section.hline dl > div dd i');
+  // Round 156: each card's source in short on its face; the heat card's hottest day in 100 and its source in its panel.
+  const src = page.locator('section.hline dl > div dd i.src .long');
   await expect(src).toHaveCount(6);
   await expect(src.nth(0)).toHaveText(`NASA POWER · 1 typical spot, ${d.climate.extremes!.years} years`);
-  await expect(src.nth(1)).toHaveText(`CHELSA · ${cells}; NASA POWER · 1 typical spot, ${d.climate.extremes!.years} years`);
+  await expect(src.nth(1)).toHaveText(`CHELSA · ${cells}`);
+  await expect(page.locator('#six-heat')).toContainText(`NASA POWER · 1 typical spot, ${d.climate.extremes!.years} years`);
   for (const i of [2, 3, 4]) await expect(src.nth(i)).toHaveText(`CHELSA · ${cells}`);
   await expect(page.locator('section.hline .hfrom')).toContainText(`in ${d.climate.cells.toLocaleString('en-GB')} grid cells`);
   // The count under the lows, from the bars the chart draws.

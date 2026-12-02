@@ -82,7 +82,7 @@ test('r82u 1: why GBIF\'s records were not asked is said once, under the name, a
   await expect(page.locator('#no-gbif-climate')).toContainText('No habitat climate');
   await expect(page.locator('.note-slot .none')).toContainText('No sheet');
   await expect(page.locator('#near-not-checked')).toContainText('Not compared');
-  await expect(page.locator('.mapcap').nth(1)).toContainText('No records drawn');
+  await expect(page.locator('#records-caption')).toContainText('No records drawn');
   expect(await page.locator('article a[href="#records-unchecked"]').count()).toBeGreaterThanOrEqual(3);
 });
 
@@ -115,7 +115,7 @@ test('r82u 3: the climate chip says none apart from not asked and not checked, u
 test('r82u 4: the close-up map names the page\'s region, with a scale bar and a graticule @phone', async ({ page }) => {
   await noThirdParty(page);
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
-  const box = page.locator('.maprow .mapbox').nth(1);
+  const box = page.locator('.maprow .mapbox').nth(0); // round 159: the records' map leads the section
   const label = box.locator('.mwords .mlab', { hasText: 'Chile North' });
   await expect(label).toBeVisible();
   await expect(box.locator('.mwords .mscale')).toHaveText(/^[\d,]+ km$/);
@@ -139,7 +139,7 @@ test('r82u 5: the lead photograph is the cultivated set\'s first @phone', async 
 test('r82u 6: the section row marks the section an address or a tab scrolled to @phone', async ({ page }) => {
   await noThirdParty(page);
   await page.goto('/species/copiapoa-cinerea#s-climate'); await ready(page);
-  await expect(page.locator('nav.tabs a.on')).toHaveText('Climate'); // base: Cultivation
+  await expect(page.locator('nav.tabs a.on')).toHaveText('The year'); // base: Cultivation; round 157: the section is "The year at the habitat"
   await page.locator('nav.tabs a', { hasText: 'Where it grows' }).click(); // "Habitat" until round 106
   await page.waitForTimeout(1500); // the app's own timer: past the 1.2 s the tapped tab is held marked, which nothing on the page shows the end of
   await page.evaluate(() => window.scrollBy(0, 1));
@@ -184,9 +184,9 @@ test('r82u 9: running text on a desktop is 15 px; a phone keeps its own', async 
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   const px = (sel: string) => page.locator(sel).first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
-  for (const sel of ['.factgrid > div', 'p.small', '#year-lines p', '.idcard .meta']) expect(await px(sel), sel).toBeGreaterThanOrEqual(15); // round 106: the year's lines under the chart, the glance cards' lines until then
+  for (const sel of ['.factgrid > div', 'p.small', '#year-lines p']) expect(await px(sel), sel).toBeGreaterThanOrEqual(15); // round 156: the name card's meta line left it // round 106: the year's lines under the chart, the glance cards' lines until then
   await page.setViewportSize({ width: 390, height: 844 });
-  expect(await px('.factgrid > div')).toBeCloseTo(13.5, 1);
+  expect(await px('.factgrid > div')).toBeCloseTo(15, 1); // round 154: secondary text is 15 px at every width
 });
 
 test('r82u 10: the first screen leads with a figure, the next sentence says what the app is, and the example\'s button is 44 px tall @phone', async ({ page }) => {
@@ -240,7 +240,7 @@ test('r82u 12: a climate from few records is marked on its figures and in its cl
   await humilis(page, (d) => { d.climate.records = 4; d.climate.cells = 4; });
   // Round eighty-four (P9): the counts in the mark's own words, and the mark a link to the notice, not a hover title.
   // Round 106: the mark is "Habitat in short"'s (#few-records-line); the glance cards' mark and line went with them.
-  await expect(page.locator('#few-records-line')).toHaveText('from 4 records');
+  await expect(page.locator('#few-records-line')).toHaveText('From 4 records'); // round 156: on the line under the cards, a sentence's start
   await expect(page.locator('#few-records-line')).toHaveAttribute('href', '#few-records');
   await expect(page.locator('#few-records')).toHaveText('From few records: this habitat climate is read from 4 records in 4 grid cells; a page says so under 12 records or 5 cells, and shows the figures as read. The rule.'); // round eighty-six (P11): its rule linked
   await expect(page.locator('#few-records a.help')).toHaveAttribute('href', '/about/how#few');

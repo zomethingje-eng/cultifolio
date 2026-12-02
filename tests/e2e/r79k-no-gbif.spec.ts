@@ -35,7 +35,7 @@ test('the species page says GBIF\'s records, the map, the climate and the neares
   await expect(page.locator('#records-unchecked > p')).toContainText("GBIF's records not asked. So this page has no record map, no habitat climate and no cultivation sheet");
   await expect(page.locator('#records-unchecked details.why')).toContainText(WHY);
   await expect(page.locator('#no-gbif-climate')).toContainText("No habitat climate: it is read only from GBIF's records (see under the name)");
-  await expect(page.locator('.mapcap').nth(1)).toContainText('No records drawn: see under the name.');
+  await expect(page.locator('#records-caption')).toContainText('No records drawn: see under the name.');
   await expect(page.locator('.factgrid')).toContainText('No records, no map marker and no climate across the range: see under the name.');
   await expect(page.locator('.facts')).toContainText('not asked');
   await expect(page.locator('#near-not-checked')).toContainText('Not compared');

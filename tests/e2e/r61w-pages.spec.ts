@@ -86,8 +86,8 @@ test.describe('phone', () => {
     await page.goto('/species/copiapoa-cinerea'); await ready(page);
     // The chips are drawn once the collection is open, after hydration: read at once, Safari's engine had none yet
     // (round sixty-four; the all-engines run).
-    await expect(page.locator('.idcard .mine a.accno')).toHaveCount(2);
-    const hrefs = await page.locator('.idcard .mine a.accno').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    await expect(page.locator('.top .mine a.accno')).toHaveCount(2);
+    const hrefs = await page.locator('.top .mine a.accno').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
     expect(hrefs.sort()).toEqual(['/plants/r-two-a', '/plants/r-two-b']);
   });
 });
@@ -139,10 +139,10 @@ test.describe('desktop', () => {
     const g = page.locator('section.hline');
     // Round 114: the six answers, Cold first.
     await expect(g.locator('dt').first()).toHaveText('Cold');
-    await expect(g.locator('dd').first()).toContainText('1 night in 100 is colder');
+    await expect(g.locator('#six-cold')).toContainText('1 night in 100 is colder'); // round 156: in the Cold card's panel
     await expect(page.locator('.climo desc').first()).toContainText('Warmest months January and February, mean daily high'); // round sixty-two (visitor-words 3)
     await expect(page.locator('#s-climate ~ details.why .whybody').first()).toContainText('absolute minimum 4.0 °C');
-    await expect(g.locator('dd', { hasText: 'monthly medians added' })).toHaveCount(1);
+    await expect(g.locator('dd', { hasText: 'monthly medians added' })).toHaveCount(1); // the Rain card's face says it
     await expect(g.locator('dt', { hasText: /^Light$/ })).toHaveCount(1);
     await expect(g).not.toContainText('in the wild');
     await page.goto('/compare?s=copiapoa-cinerea,copiapoa-humilis');

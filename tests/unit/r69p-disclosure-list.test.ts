@@ -33,7 +33,7 @@ describe('the single-tap check covers every <details> in the source', () => {
   });
   it('each one is pressed, but for one whose reason is said', () => {
     const unreached = DISCLOSURES.filter((d) => d.unreached);
-    expect(unreached.map((d) => d.sel)).toEqual(['#clock-ahead details']);
+    expect(unreached.map((d) => d.sel)).toEqual(['details#evidence-fold[open]', 'details#six-cold', 'details#six-heat', 'details#six-rain', 'details#six-light', 'details#six-air', 'details#six-ground', '#clock-ahead details']); // round 156: the six answers' panels, opened by their cards
     for (const d of unreached) expect(d.unreached!.length).toBeGreaterThan(40);
   });
   it('the spec presses every listed disclosure through the list', () => {

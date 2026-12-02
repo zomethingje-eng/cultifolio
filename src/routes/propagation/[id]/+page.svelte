@@ -2,6 +2,7 @@
   import { imgUrl } from '$core/img';
   import LossOffer from '$lib/growers/LossOffer.svelte';
   import PlantReportLine from '$lib/growers/PlantReportLine.svelte';
+  import MomentOffer from '$lib/growers/MomentOffer.svelte';
   import MediumFields from '$lib/ui/grow/MediumFields.svelte';
   import { emptyMedium, fromFlat, toFlat, isSet as mediumSet, problem as mediumProblem, mediumLine, pottedMedium, type Medium } from '$core/medium';
   import { readSetting, writeSetting } from '$lib/ui/stored';
@@ -628,6 +629,8 @@
   </div>
   {#if s.status === 'failed' || st.lost > 0}<LossOffer id={s.id} href="/propagation/{encodeURIComponent(s.id)}/report?kind=loss" recorded={`${st.lost} of ${s.count} lost`} />{/if}
   <PlantReportLine id={s.id} href="/propagation/{encodeURIComponent(s.id)}/report{s.status === 'failed' ? '?kind=loss' : ''}" />
+  <!-- Round 162: a batch's first germination recorded, asked once. -->
+  {#if !m.veg && s.status !== 'failed' && st.germinated > 0}<MomentOffer id={s.id} href="/propagation/{encodeURIComponent(s.id)}/report" moments={[{ k: 'germ', text: 'First germination recorded. Write up how you sowed them?' }]} />{/if}
   <!-- Round 142 (GROWERS 38): a grower's report from this batch's record; after its losses, a loss report. -->
   <p class="small" id="batch-report"><a href="/propagation/{encodeURIComponent(s.id)}/report{s.status === 'failed' ? '?kind=loss' : ''}">{s.status === 'failed' ? 'Write up what happened' : "Write a grower's report on this batch"} ›</a></p>
 

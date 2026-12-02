@@ -33,7 +33,10 @@ test('r114c 2: the label is a heading in the outline, the figures bold, the sour
 test('r114c 3: a page without a habitat climate has no label and no paragraph, and its title as before', async ({ page }) => {
   await page.goto('/species/welwitschia-mirabilis'); // the fixture set's page with its climate pending
   await ready(page);
-  await expect(page.locator('section.brief')).toHaveCount(0);
+  await expect(page.locator('#brief-h')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Habitat in brief' })).toHaveCount(0);
+  // Round 160 (the look hand-off's 54): "Where it is from" in its place, Kew's words quoted.
+  await expect(page.getByRole('heading', { name: 'Where it is from' })).toBeVisible();
+  await expect(page.locator('section.brief .brieftext')).toContainText('Native to');
   await expect(page).not.toHaveTitle(/hardiness zone|minimum temperature/);
 });

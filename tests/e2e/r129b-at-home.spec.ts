@@ -15,7 +15,9 @@ test('r129b 1: no "At home, aim for"; #at-home lands on the year panel; its grow
   await page.goto('/species/copiapoa-cinerea#at-home'); await ready(page);
   await expect(page.getByRole('heading', { name: /At home, aim for/ })).toHaveCount(0);
   await expect(page.locator('#year-panel #at-home')).toHaveCount(1);
-  await expect(page.locator('#year-panel h3#yp-h')).toBeInViewport();
-  await page.locator('#lens-row').getByRole('button', { name: 'Under lights' }).click();
+  await expect(page.locator('#year-panel')).toBeInViewport();
+  // Round 158: Compare with is one control on a phone, the buttons on a wider screen.
+  const sel = page.locator('#year-panel .lenssel select');
+  if (await sel.isVisible()) await sel.selectOption('lights'); else await page.locator('#lens-row').getByRole('button', { name: 'Under lights' }).click();
   await expect(page.locator('#lamp-table tbody tr').last()).toContainText("The year's mean");
 });

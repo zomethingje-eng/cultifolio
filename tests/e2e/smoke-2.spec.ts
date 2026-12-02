@@ -30,7 +30,7 @@ test('a refused source is a distinct state on every surface: species page, front
   await page.goto('/species/refusia-testii');
   // photographs: GBIF media refused, so the hero says so rather than "no photograph"
   await expect(page.locator('h2#s-photos + .notice')).toContainText('GBIF media refused when this page was built. Not a statement that none exist.');
-  await expect(page.locator('.hero')).toHaveCount(0); // no grey box where a photograph would be (round sixty)
+  await expect(page.locator('.hero.photo')).toHaveCount(0); // no grey box where a photograph would be (round sixty); round 160: the native range leads instead
   // the one mark for a refusal: a dashed "not checked" pill, its reason on tap (improvements, 5)
   // Round eighty-six (review S's S15): the mark names the source that did not answer, Commons having answered with none.
   const tok = page.locator('.idcard .nc', { hasText: 'GBIF media not checked' });
@@ -46,8 +46,8 @@ test('a refused source is a distinct state on every surface: species page, front
   await expect(page.locator('.note-slot')).toContainText('No sheet: there is no habitat climate to read one from (see Climate).');
   await expect(page.locator('.note-slot')).not.toContainText('no habitat climate for this species');
   // the map caption does not promise a marker there is none of
-  await expect(page.locator('.mapcap').first()).not.toContainText('marker');
-  await expect(page.locator('.mapcap').nth(1)).toContainText('No records drawn: the occurrence source refused the request'); // a refusal, not an absence, on the map too (its "not checked" said once, by the record; round eighty-four)
+  await expect(page.locator('#range-caption')).not.toContainText('marker');
+  await expect(page.locator('#records-caption')).toContainText('No records drawn: the occurrence source refused the request'); // a refusal, not an absence, on the map too (its "not checked" said once, by the record; round eighty-four)
   // front page
   await page.goto('/?by=genus&open=refusia');
   const tile = page.locator('.tile', { hasText: 'Refusia' });
@@ -100,12 +100,12 @@ test('the species page carries the envelope: median with its span, the cells it 
   await page.locator('#s-climate ~ details.why').first().locator('summary').click(); // the provenance is one tap from the chart
   await expect(page.getByText('Each figure is the median across the 40 grid cells holding the 352 in-range records, with the 10th–90th percentile span')).toBeVisible();
   await expect(page.getByText(/Extremes and elevation were read at a typical spot in the range, cell fixture \(-25\.261, -70\.589\)/)).toBeVisible();
-  await expect(page.locator('.mapcap').first()).toContainText('The marker is where the records are densest; the climate comes from all the well-placed records, not from this spot'); // round eighty-four: in a grower's words (A7)
+  await expect(page.locator('#range-caption')).toContainText('The marker is where the records are densest; the climate comes from all the well-placed records, not from this spot'); // round eighty-four: in a grower's words (A7)
   const marker = page.locator('#s-habitat ~ details.why', { hasText: 'How this section is made' }).first();
   await expect(marker).toBeVisible();
   await expect(marker).toContainText('The map marker: the centre of the tenth-degree cell'); // said once (round sixty)
-  await expect(page.locator('.factgrid b', { hasText: /^Map marker$/ })).toBeVisible();
-  await expect(page.locator('.factgrid')).not.toContainText('Habitat centre');
+  await expect(page.locator('.wglist b', { hasText: /^Densest part$/ })).toBeVisible(); // round 159: the marker's place, named for what it is
+  await expect(page.locator('#s-habitat ~ *').first()).not.toContainText('Habitat centre');
   // the plant page's season tile is a figure with its months, hemisphere and shift, and a link to the sheet
   await page.getByRole('link', { name: 'Add one to my plants' }).click();
   await page.getByRole('button', { name: /^Add/ }).click();

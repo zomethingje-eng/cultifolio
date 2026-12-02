@@ -174,8 +174,10 @@ const DESKTOP_BASE: Record<string, { stripTop: number; stripBottom: number; sear
   // 1024, in all three engines (25 November), the middle taken.
   // Round 129's lines: 961, 1164, 1178, 1319 at 1280; 963, 1155 to 1157, 1169 to 1171, 1310 to 1312 at 1024, in all three
   // engines (27 November), the middle taken.
-  '1280': { stripTop: 961, stripBottom: 1164, searchTop: 1178, rowTop: 1319, tile: [172, 193] },
-  '1024': { stripTop: 963, stripBottom: 1156, searchTop: 1170, rowTop: 1311, tile: [156, 182] }
+  // Round 154 (the look hand-off's 48): the type scale's larger running and secondary text, measured in Chromium on
+  // 1 December: 993, 1200, 1214, 1356 at 1280 and 993, 1188, 1202, 1345 at 1024; the order and the gaps as before.
+  '1280': { stripTop: 993, stripBottom: 1200, searchTop: 1214, rowTop: 1356, tile: [172, 196] },
+  '1024': { stripTop: 993, stripBottom: 1188, searchTop: 1202, rowTop: 1345, tile: [155, 185] }
 };
 
 // Named for what it holds since round eighty-seven's review fix (S7): the desktop's strip is where round eighty-seven put
@@ -196,7 +198,11 @@ test('r76p strip 2: the desktop\'s strip, search and first row where round eight
     // owner's run: 654 against 655, 496 against 497), which is no change of layout.
     const base = DESKTOP_BASE[String(w)];
     const near = (a: number, b: number) => Math.abs(a - b) <= 2;
-    expect.soft(near(got.stripTop, base.stripTop) && near(got.stripBottom, base.stripBottom) && near(got.searchTop, base.searchTop) && near(got.rowTop, base.rowTop) && near(got.tile[0], base.tile[0]) && near(got.tile[1], base.tile[1]), `${w} × ${h}: ${JSON.stringify(got)} against ${JSON.stringify(base)}`).toBe(true);
+    // Round 154 on: where the strip begins moves with the lines above it ("Changed lately" wraps by its words, which change
+    // each round), so its place is held by its gaps, the strip's height and the tile's size, not by its top.
+    const gaps = (m: { stripTop: number; stripBottom: number; searchTop: number; rowTop: number }) => [m.stripBottom - m.stripTop, m.searchTop - m.stripBottom, m.rowTop - m.searchTop];
+    const [g, b] = [gaps(got), gaps(base)];
+    expect.soft(g.every((x, i) => near(x, b[i])) && near(got.tile[0], base.tile[0]) && near(got.tile[1], base.tile[1]), `${w} × ${h}: ${JSON.stringify(got)} against ${JSON.stringify(base)}`).toBe(true);
     expect.soft(m.drawn).toBe(1);
     expect.soft(m.stripBottom).toBeLessThanOrEqual(m.searchTop);
     // On r76base the page held a second, hidden copy for a phone.

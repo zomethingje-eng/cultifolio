@@ -13,5 +13,5 @@ test('r71f S-F7: the group under the name is "listed by its genus as a cactus or
   const chip = page.locator('#group-chip');
   await expect(chip).toHaveText('listed by its genus as a cactus or succulent');
   await expect(chip).toHaveAttribute('href', '#s-cultivation');
-  await expect(page.locator('p.vern.meta')).not.toContainText(/· cactus or succulent$/);
+  await expect(page.locator('.whatlist #group-chip')).toHaveCount(1); // round 157: in "What it is", said once
 });

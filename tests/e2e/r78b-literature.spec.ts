@@ -37,7 +37,7 @@ test('r78b: a page built before keeps its papers, and its summary is quoted and 
   await expect(page.locator('.paper a').first()).toHaveText('The biology of Welwitschia mirabilis (fixture)');
   await expect(page.locator('main')).not.toContainText('Papers are not yet asked');
   await expect(page.locator('#s-summary')).toHaveText('What it is'); // round 106: the summary's heading ("Summary" until then)
-  const credit = page.locator('#s-summary ~ p.small.muted').first();
+  const credit = page.locator('#summary-source'); // round 157: under the quotation in "What it is"'s left column
   await expect(credit).toContainText('Quoted from');
   // The quoted article's link among the credit's (round eighty-five, E: the licence and the route are linked too).
   await expect(credit.getByRole('link', { name: /^Wikipedia, / })).toHaveAttribute('href', 'https://en.wikipedia.org/wiki/Welwitschia');
@@ -51,7 +51,8 @@ test('r78b: a cultivated photograph is marked as grown in cultivation, as the pa
   await ready(page);
   const all = page.locator('#photos-all'); // round 136: a button of its own under the grid
   if (await all.count()) await all.click();
-  const cult = page.locator('#s-photos ~ .grid a.ph:has(.tag)').first();
+  // Round 159: each photograph carries its tag, wild or cultivated; the cultivated one is found by its own.
+  const cult = page.locator('#s-photos ~ .grid a.ph', { has: page.locator('.tag', { hasText: /^cultivated$/ }) }).first();
   await expect(cult.locator('.tag')).toHaveText('cultivated');
   await expect(cult).toHaveAttribute('title', /· in cultivation$/);
   await expect(cult).toHaveAttribute('aria-label', /, in cultivation: photograph/);

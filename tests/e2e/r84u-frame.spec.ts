@@ -147,7 +147,7 @@ for (const [width, height] of [[640, 400], [568, 320]] as const) test.describe(`
       await page.goto(path); await ready(page);
       const main = page.getByRole('navigation', { name: 'Main' });
       await expect(main, path).toBeVisible(); // r84base: hidden (and the tab bar too, under 480 px tall)
-      for (const name of ['Reference', 'My plants', 'Today', 'About']) { // the owner's four since round eighty-seven (DESIGN-87)
+      for (const name of ['Reference', 'My plants', 'Today']) { // the owner's four since round eighty-seven (DESIGN-87); About in More since round 155
         const box = await main.getByRole('link', { name, exact: true }).boundingBox();
         expect(box, `${path} ${name}`).not.toBeNull();
         expect(box!.x + box!.width, `${path} ${name}`).toBeLessThanOrEqual(width);
