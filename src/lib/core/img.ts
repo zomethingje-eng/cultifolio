@@ -72,7 +72,29 @@ export const imgUrl = (url: string): string => {
   const k = imgKey(url);
   return servedKey(k) ? `${IMG_ORIGIN}/${k}` : url;
 };
-/** A `srcset` of sources' addresses (`srcsetOf`), each its copy's (round 111). */
-export const imgSrcset = (s: string | undefined): string | undefined => (s ? s.split(', ').map((x) => { const m = /^(\S+)( \d+w)$/.exec(x); return m ? `${imgUrl(m[1])}${m[2]}` : imgUrl(x); }).join(', ') : undefined);
+/**
+ * Round 164 (the look hand-off's 58, the owner's decision of 2 December 2026): the lead photograph's sizes a desktop can
+ * take (`leadBig` in src/lib/dossier/img-wanted.ts) are served made again as JPEG at quality 80 (mozjpeg), the same
+ * photograph at the same pixel size, under `q80/` beside the copy they are made from (scripts/img-lead.ts). Only a JPEG's:
+ * a PNG or a GIF keeps its copy as it is. Where making it again saved less than a tenth, the copy's own bytes are kept
+ * under the same path, so every lead the copy step reached has its `q80/` path.
+ */
+export const leadKey = (url: string): string | null => {
+  const k = imgKey(url);
+  return k && /\.jpe?g$/.test(k) ? `q80/${k}` : null;
+};
+/**
+ * Whether the pages ask the `q80/` copies: once every lead's is made (the backlog's run; then each day's `img` step). On
+ * 2 December 2026 the backlog made 48,086 of the 48,087 (18.5 GB of copies to 5.9 GB); the one left is a Commons
+ * photograph gone at its source, whose copy is not up either (bulk/img/gone.txt; scripts/dev/r164-left.ts).
+ */
+export const LEAD_Q80 = true;
+/** A lead's large size: its `q80/` copy once the pages ask them, else its copy (`imgUrl`). */
+export const leadImgUrl = (url: string): string => {
+  const k = leadKey(url);
+  return LEAD_Q80 && k && servedKey(imgKey(url)) ? `${IMG_ORIGIN}/${k}` : imgUrl(url);
+};
+/** A `srcset` of sources' addresses (`srcsetOf`), each its copy's (round 111); those in `lead`, the lead's large sizes, at quality 80 (round 164). */
+export const imgSrcset = (s: string | undefined, lead?: ReadonlySet<string>): string | undefined => (s ? s.split(', ').map((x) => { const m = /^(\S+)( \d+w)$/.exec(x); const at = (u: string) => (lead?.has(u) ? leadImgUrl(u) : imgUrl(u)); return m ? `${at(m[1])}${m[2]}` : at(x); }).join(', ') : undefined);
 /** The origins a page's photographs come from, for a `preconnect`: the copies' one host, once (round 111; was `photoHosts`). */
 export const imgHosts = (urls: Array<string | null | undefined>): string[] => (urls.some((u) => !!u && (u.startsWith(`${IMG_ORIGIN}/`) || servedKey(imgKey(u)))) ? [IMG_ORIGIN] : []);

@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { imgUrl, imgSrcset, imgHosts } from '$core/img';
+  import { imgUrl, imgSrcset, imgHosts, leadImgUrl } from '$core/img';
+  import { leadBig } from '$dossier/img-wanted';
   import FromGrowers from '$lib/growers/FromGrowers.svelte';
   import PageProblem from '$lib/ui/ref/PageProblem.svelte'; // round 145: report a problem with this page
   import { ownSynonyms, isAutonymName } from '$core/shown-names';
@@ -152,6 +153,8 @@
   const kindPhotos = $derived(photoKind === 'wild' ? photos.filter((p) => p.captive === false) : photoKind === 'cult' ? photos.filter((p) => p.captive === true) : photos);
   const hero = $derived(heroOf(photos)); // round 159: the pills are the Photographs section's, and leave the lead as it is
   const heroSrc = $derived(hero ? shownAt(hero) : undefined);
+  /** Round 164: the lead's sizes a desktop can take, asked at quality 80 once those copies are made (`LEAD_Q80`). */
+  const heroBig = $derived(new Set(hero ? leadBig(hero) : []));
   const heroCredit = $derived(hero ? creditParts(hero) : { lic: '', who: '', whoAlone: '', named: false, disagree: false });
   // Synonyms as names, not as the backbone's strings: authorship dropped, and a malformed entry ("? glabra Salm-Dyck") left out (round thirty-one, 3).
   // A name another species of the reference is accepted under is not listed among them: it is said apart, with the
@@ -649,7 +652,7 @@
          surface (the 500 px file under 640 px, the 1024 px file above), so the handshake and the download start with the
          stylesheet, not when the parser reaches the image (round forty-two, 1). The hosts are preconnected for the rest. -->
     <link rel="preload" as="image" href={imgUrl(photoOf(hero, 'medium'))} media="(max-width: 640px)" fetchpriority="high" />
-    <link rel="preload" as="image" href={imgUrl(photoOf(hero, 'large'))} imagesrcset={imgSrcset(srcsetOf(heroSrc!, ['medium', 'large']))} imagesizes="500px" media="(min-width: 641px)" fetchpriority="high" />
+    <link rel="preload" as="image" href={leadImgUrl(photoOf(hero, 'large'))} imagesrcset={imgSrcset(srcsetOf(heroSrc!, ['medium', 'large']), heroBig)} imagesizes="500px" media="(min-width: 641px)" fetchpriority="high" />
     {#each imgHosts([heroSrc]) as h (h)}<link rel="preconnect" href={h} />{/each}
   {/if}
   <link rel="canonical" href="https://cultifolio.com/species/{d.slug}" />
@@ -697,7 +700,7 @@
     <!-- Its box is reserved (4 to 3 on a desktop, a third of the window's height on a phone), so nothing moves when it lands. -->
     <div class="hero photo" class:only={photos.length < 2}>
       <!-- One size by surface, not by pixel density (round thirty-five, R2-7; round forty-two, 1). -->
-      <div class="phbox"><a class="phlink" href={hero.page ?? hero.url} rel="noopener"><picture><source media="(max-width: 640px)" srcset={imgUrl(photoOf(hero, 'medium'))} /><img src={imgUrl(photoOf(hero, 'large'))} srcset={imgSrcset(srcsetOf(heroSrc!, ['medium', 'large']))} sizes="500px" alt={heroAlt} loading="eager" fetchpriority="high" bind:this={leadImg} use:failedBeforeHydration={() => (heroFailed = true)} use:leadShape /></picture></a>{#if photos.length > 1}<a class="phpill" href="#{myPhotos.length ? 's-photos-open' : 's-photos'}">{photos.length} photographs ›</a>{/if}</div>
+      <div class="phbox"><a class="phlink" href={hero.page ?? hero.url} rel="noopener"><picture><source media="(max-width: 640px)" srcset={imgUrl(photoOf(hero, 'medium'))} /><img src={leadImgUrl(photoOf(hero, 'large'))} srcset={imgSrcset(srcsetOf(heroSrc!, ['medium', 'large']), heroBig)} sizes="500px" alt={heroAlt} loading="eager" fetchpriority="high" bind:this={leadImg} use:failedBeforeHydration={() => (heroFailed = true)} use:leadShape /></picture></a>{#if photos.length > 1}<a class="phpill" href="#{myPhotos.length ? 's-photos-open' : 's-photos'}">{photos.length} photographs ›</a>{/if}</div>
       <!-- Licence first, then the author's line, whether it was in cultivation, and the day observed, on one line (round
            sixty-two; outside review A12; round eighty-six, review W's W11); a licence the author's line contradicts is said. -->
       <a class="cred" href={hero.page ?? hero.url} rel="noopener">{#if heroCredit.lic}<span class="lic">{heroCredit.lic}{heroCredit.disagree ? '; the author\'s line names another licence' : ''}</span>{/if}<span class="by">{heroCredit.whoAlone}<span class="xtra">{hero.captive === true ? ' · in cultivation' : hero.captive === false ? ' · observed growing wild' : ''}{#if hero.observedOn}{' · '}<span class="nobr">observed {hero.observedOn}</span>{/if}</span></span></a>

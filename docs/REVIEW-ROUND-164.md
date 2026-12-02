@@ -1,4 +1,4 @@
-# Round 164: the lead photograph's weight (the look hand-off's 58). Measured; nothing changed
+# Round 164: the lead photograph's weight (the look hand-off's 58). Measured, then quality 80
 
 Measured on 1 December 2026 (UTC) with `scripts/dev/r164-lead-weight.ts`. The figures are in bulk/r164 (weights.tsv,
 trial.tsv, report.txt and the trial's copies), not in git.
@@ -46,3 +46,52 @@ not change, for any licence the site shows: CC0 and public domain (credited by n
 
 Decide: leave the weight as it is; or make the lead's large copy again at quality 80 (or 70), as above. Nothing has
 changed on the site.
+
+## The owner's decision, and what was built (2 December 2026)
+
+The owner: "go ahead with quality 80 for 164". Built as the section above on where such copies would be kept says:
+
+- **Which sizes:** `leadBig` (src/lib/dossier/img-wanted.ts): the lead's large size and each address of its srcset wider
+  than the phone's 500 px. One function for the page that asks them and the step that makes them, from the same
+  `heroOf(photos.filter(showable))` the species page draws its lead with. A phone's medium is not touched.
+- **Their path:** `leadKey` (src/lib/core/img.ts): the copy's own path under `q80/` (`q80/inat/123/large.jpg`), for a
+  JPEG only; a PNG or a GIF keeps its copy.
+- **Made by:** scripts/img-lead.ts, run by the photograph step after its copies (each day's `img` line; `--no-leads`
+  leaves it; alone, `node --import tsx scripts/img-lead.ts`). It reads each from the site's own copy on
+  img.cultifolio.com, never from its source, makes it again with sharp (mozjpeg, quality 80, its orientation applied, its
+  colour profile kept), and uploads it with rclone as the copies are, a batch at a time, kept a year by any cache. Where
+  making it again saves less than a tenth, or fails, the copy's own bytes go under the `q80/` path, so every lead the step
+  reached has one. bulk/img/q80-done.txt lists what is up; a run makes only what is missing, so a lead that changes when a
+  page is built again gets its copy the same day, before the upload. A copy not up yet is "no copy yet", any other answer
+  "not answered"; both are asked again by the next run, and every count is printed.
+- **The pages:** the species page's lead asks its large sizes through `leadImgUrl` (the `src`, the preload and the srcset's
+  wide addresses); the phone's medium and every other photograph are unchanged. They ask `q80/` only once `LEAD_Q80` is
+  on, set once the backlog is made.
+- **Rule 4:** as above: the same photograph, the same size, the same licence and credit.
+- **The backlog:** 48,087 lead sizes on the corpus of 2 December (58,372 pages; a dry run of the step).
+
+Tests: r164a (unit): the paths, which sizes, the page's switch and srcset, the pass's choices (smaller bytes kept only
+where they save a tenth, a copy not up left for the next run, the done list asked no more, an encoding that fails keeping
+the copy's bytes) and a real JPEG made again. FAILED on 1065f02 (no `leadKey`, `leadBig` or scripts/img-lead.ts). Moved:
+r111a, which now takes `leadImgUrl` as a copy's address as it takes `imgUrl`.
+
+## Also in this round: /about's aim (the owner's direction, 2 December 2026)
+
+The owner asked /about to say what the site is built to be: a reference on each species, one's own collection kept in
+the app, and growers sharing how they grow ("you can write the paragraph, so that it is the best"). Under "Who made it,
+and why", after his own paragraph (unchanged), one paragraph (#aim) says so, each claim one the site already makes and
+the about pages already state: the public record's range, climate, photographs and literature with every figure's
+source and day; the collection set against its species' habitat and kept on the device unless synced, encrypted with a
+key only the grower holds; growers' reports signed, dated and shown beside the habitat's figures, never merged into
+them (rule 7). It says "built to be where a grower looks first for a species", an aim, rather than a ranking the site
+could not source. The page's subtitle adds "and what growers share of how they grow".
+
+## The backlog, and the pages switched (2 December 2026)
+
+Run in the project, 15:19 to 15:45 UTC (`node --import tsx scripts/img-lead.ts`, under the corpus lock): 48,087 lead sizes
+wanted, 48,083 up (46,398 made at quality 80, 1,685 kept as they were), 1 with no copy yet, 3 not answered; 18,498 MB of
+copies read, 5,858 MB written (32%). Run again: the 3 made; the one left is `commons/31/31099f15367779f6.jpg`, a Commons
+photograph gone at its source when it was copied (bulk/img/gone.txt), whose copy is not up either, so its page asks the
+same missing address either way until its next build drops or replaces it (scripts/dev/r164-left.ts says which, writing
+nothing). One served copy read back: 200, image/jpeg, 71,843 bytes against its copy's 212,685. `LEAD_Q80` on;
+/about/how (#lead-q80) says so.

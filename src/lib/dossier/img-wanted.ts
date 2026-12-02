@@ -42,6 +42,24 @@ export function pageWanted(d: Pick<Dossier, 'photos'>): string[] {
   return [...out];
 }
 
+/**
+ * Round 164: the lead's sizes a desktop can take, those made again at quality 80 (`leadKey`): its large size, and each
+ * address of its srcset wider than the phone's 500 px. One function for the page (which asks them) and the copy step (which
+ * makes them), so the two never disagree on which a page asks.
+ */
+export function leadBig(hero: Parameters<typeof shownAt>[0] & Parameters<typeof photoOf>[0]): string[] {
+  const out = new Set<string>([photoOf(hero, 'large')]);
+  const s = srcsetOf(shownAt(hero), ['medium', 'large']);
+  for (const x of s ? s.split(', ') : []) { const m = /^(\S+) (\d+)w$/.exec(x); if (m && Number(m[2]) > 500) out.add(m[1]); }
+  return [...out];
+}
+
+/** The lead's large sizes of a page (`leadBig`), or none where it has no lead. */
+export function leadWanted(d: Pick<Dossier, 'photos'>): string[] {
+  const hero = heroOf(d.photos.filter(showable));
+  return hero ? leadBig(hero) : [];
+}
+
 /** Every address an index row's thumbnail is asked at. */
 export function rowWanted(e: { thumb?: string | null }): string[] {
   if (!e.thumb) return [];

@@ -26,9 +26,9 @@ import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 import { parseDossier, DOSSIER_V } from '../src/lib/dossier/schema';
 import { heldNamesOf } from '../src/lib/dossier/photo-kind';
-import { pageWanted, rowWanted } from '../src/lib/dossier/img-wanted';
+import { pageWanted, rowWanted, leadWanted } from '../src/lib/dossier/img-wanted';
 import { SERVED, servedKey } from '../src/lib/core/img';
-import { imgKey } from '../src/lib/core/img';
+import { imgKey, leadKey } from '../src/lib/core/img';
 import { takeLock } from './run-lock.mjs';
 
 export const REMOTE = 'r2img:cultifolio-img';
@@ -60,6 +60,11 @@ export type CopyOptions = {
   /** Only the copies of the hosts the pages ask (`SERVED`), so a day's upload waits for nothing it does not show (round 111). */
   servedOnly?: boolean;
   batchFiles?: number;
+  /**
+   * Round 164: after the copies, each lead's large size made again at quality 80 (scripts/img-lead.ts), what is missing.
+   * On from the command line (`--no-leads` leaves it); a test's run leaves it off.
+   */
+  leads?: boolean;
   /** How long a lane waits after a 429 with no Retry-After, in ms (a test gives 0). */
   backoffMs?: number;
   /** Requests at once per host (LANES), and how many running not answered leave a host for the run (20): a test's own. */
@@ -68,12 +73,14 @@ export type CopyOptions = {
 };
 
 /** Every copy the corpus on disk needs: path → the source address it is fetched from. */
-export function wantedOf(root: string, say: (s: string) => void): { want: Map<string, string>; pages: number; rows: number; unreadable: string[]; uncopied: Map<string, number> } {
+export function wantedOf(root: string, say: (s: string) => void): { want: Map<string, string>; pages: number; rows: number; unreadable: string[]; uncopied: Map<string, number>; leads: Map<string, string> } {
   const dir = join(root, `static/s/v${DOSSIER_V}`);
   const index = JSON.parse(readFileSync(join(dir, 'index.json'), 'utf8').replace(/^﻿/, '')) as Array<{ key: string; name: string; thumb?: string }>;
   const held = heldNamesOf(index as never);
   const want = new Map<string, string>();
   const uncopied = new Map<string, number>();
+  /** Round 164: each lead's large size made again at quality 80 (`leadKey`) → the copy it is made from (scripts/img-lead.ts). */
+  const leads = new Map<string, string>();
   const add = (url: string) => {
     const k = imgKey(url);
     if (k) { if (!want.has(k)) want.set(k, url); return; }
@@ -87,11 +94,16 @@ export function wantedOf(root: string, say: (s: string) => void): { want: Map<st
   let pages = 0;
   const files = readdirSync(dir).filter((f) => /^[kg][1-9][0-9]*\.json$/.test(f));
   for (const [i, f] of files.entries()) {
-    try { pageWanted(parseDossier(JSON.parse(readFileSync(join(dir, f), 'utf8').replace(/^﻿/, '')), held)).forEach(add); pages++; }
+    try {
+      const d = parseDossier(JSON.parse(readFileSync(join(dir, f), 'utf8').replace(/^﻿/, '')), held);
+      pageWanted(d).forEach(add);
+      for (const u of leadWanted(d)) { const q = leadKey(u), k = imgKey(u); if (q && k) leads.set(q, k); }
+      pages++;
+    }
     catch { unreadable.push(f); }
     if ((i + 1) % 5000 === 0) say(`  ${i + 1} of ${files.length} pages read…\n`);
   }
-  return { want, pages, rows, unreadable, uncopied };
+  return { want, pages, rows, unreadable, uncopied, leads };
 }
 
 const readLines = (p: string) => (existsSync(p) ? readFileSync(p, 'utf8').split(/\r?\n/).filter(Boolean) : []);
@@ -107,6 +119,9 @@ async function realFetch(url: string): Promise<Answer> {
     return { status: r.status, type: r.headers.get('content-type'), bytes };
   } catch { return null; }
 }
+
+/** The real rclone runner, for scripts/img-lead.ts run alone. */
+export const realExecFor = (): Exec => realExec;
 
 function realExec(cmd: string, args: string[], onOutput: (s: string) => void): Promise<number> {
   return new Promise((res) => {
@@ -132,7 +147,7 @@ export async function copyImages(o: CopyOptions): Promise<{ code: number; line: 
   for (const f of readdirSync(work)) if (/^batch-\d+$/.test(f)) rmSync(join(work, f), { recursive: true, force: true }); // a batch a run left half up is fetched again
 
   log(`Reading the corpus on disk for every photograph a page or an index row can ask…\n`);
-  const { want, pages, rows, unreadable, uncopied } = wantedOf(root, log);
+  const { want, pages, rows, unreadable, uncopied, leads } = wantedOf(root, log);
   if (o.servedOnly) { for (const k of [...want.keys()]) if (!servedKey(k)) want.delete(k); log(`  only the hosts the pages ask (${[...SERVED].join(', ')}).\n`); }
   log(`  ${want.size} copies wanted: from ${pages} pages and ${rows} index rows${unreadable.length ? `; ${unreadable.length} dossiers could not be read (${unreadable.slice(0, 5).join(', ')}${unreadable.length > 5 ? ', …' : ''}), their photographs not listed` : ''}.\n`);
   if (uncopied.size) log(`  not copied, a host or a kind of file this step does not copy (the page keeps the source's address): ${[...uncopied].map(([h, n]) => `${h} ${n}`).join(', ')}.\n`);
@@ -237,8 +252,17 @@ export async function copyImages(o: CopyOptions): Promise<{ code: number; line: 
   // "did not load" for them meanwhile (24 November: 28 of iNaturalist's held the day's upload). Only hours running out
   // leave copies unasked that the upload would need.
   const askedAll = !timeUp;
-  const code = !left || (o.askedOnce && askedAll) ? 0 : 3;
-  const line = `img: ${want.size} copies wanted, ${before} up before this run, ${copied} copied this run (${(bytes / 1048576).toFixed(0)} MB), ${goneNow + goneHeld} gone at their source, ${unanswered} not answered; ${left} left${left ? (code === 0 ? ', each asked this run, asked again by the next' : `${why ? ` (${why})` : ''}: run this again`) : ''}.`;
+  let code = !left || (o.askedOnce && askedAll) ? 0 : 3;
+  // Round 164: the leads at quality 80, from the copies now up. A lead whose copy is not up yet is asked again next run.
+  let leadLine = '';
+  if (o.leads) {
+    const { makeLeads } = await import('./img-lead');
+    const r = await makeLeads({ root, leads, exec, log });
+    leadLine = ` ${r.line}`;
+    if (r.code === 1) code = 1;
+  }
+  const line0 = `img: ${want.size} copies wanted, ${before} up before this run, ${copied} copied this run (${(bytes / 1048576).toFixed(0)} MB), ${goneNow + goneHeld} gone at their source, ${unanswered} not answered; ${left} left${left ? (code === 0 ? ', each asked this run, asked again by the next' : `${why ? ` (${why})` : ''}: run this again`) : ''}.`;
+  const line = `${line0}${leadLine}`;
   log(`${line}\n`);
   // Round 111: what the upload's guard reads (corpus-step.mjs): the index this run read the wanted copies from, by its
   // time, and whether the run asked them all. An index written after it has rows no copy was asked for.
@@ -252,6 +276,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const opt = (n: string) => (argv.includes(n) ? argv[argv.indexOf(n) + 1] : undefined);
   const lock = takeLock('.', `img-copy ${argv.join(' ')}`.trim(), { parent: process.ppid }) as { ok: boolean; sentence?: string; release?: () => void };
   if (!lock.ok) { process.stdout.write(`${lock.sentence}\n`); process.exit(2); }
-  copyImages({ root: process.cwd(), hours: opt('--hours') ? Number(opt('--hours')) : undefined, dryRun: argv.includes('--dry-run'), relist: argv.includes('--relist'), retryGone: argv.includes('--retry-gone'), askedOnce: argv.includes('--asked-once'), servedOnly: argv.includes('--served-only') })
+  copyImages({ root: process.cwd(), hours: opt('--hours') ? Number(opt('--hours')) : undefined, dryRun: argv.includes('--dry-run'), relist: argv.includes('--relist'), retryGone: argv.includes('--retry-gone'), askedOnce: argv.includes('--asked-once'), servedOnly: argv.includes('--served-only'), leads: !argv.includes('--no-leads') && !argv.includes('--dry-run') })
     .then((r) => { lock.release?.(); process.exit(r.code); }, (e) => { lock.release?.(); process.stdout.write(`img: failed: ${e instanceof Error ? e.stack : String(e)}\n`); process.exit(1); });
 }

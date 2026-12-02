@@ -29,7 +29,7 @@
   <meta name="description" content="Who made Cultifolio and why, what the reference is, how AI was used to build it, and what the site costs and keeps." />
 </svelte:head>
 
-<PageHead title="About Cultifolio" kick="About" places={false} sub="A plant species reference in which every figure says where it came from, and a private record of your own plants." />
+<PageHead title="About Cultifolio" kick="About" places={false} sub="A plant species reference in which every figure says where it came from, a private record of your own plants, and what growers share of how they grow." />
 
 <AboutNav at="about" />
 
@@ -39,6 +39,9 @@
     <!-- The owner's words (round eighty-seven, plan D5): the line he approved for the footer, said here whole, with one
          sentence that says only what it says. His to edit. -->
     <p class="owner">Made by Jonathan, who grows cacti, succulents and rare bulbs and got tired of care advice that never said where it came from. So every figure here says where it came from. Built with Claude; no text about a species is written by it. The <a href="/about/how#glossary">glossary</a> of the words the pages use, which a species page opens in tips, was written for this site with Claude; where a scale or a source defines its own word, its own words are quoted and linked.</p>
+    <!-- The owner's aim for the site, in his direction of 2 December 2026: one reference, one's own collection, and what growers
+         share, each kept as itself (rule 7). His to edit. -->
+    <p class="aim" id="aim">Cultifolio is built to be where a grower looks first for a species: everything the public record holds about it in the wild, its range, its habitat's climate month by month, its photographs and its literature, with every figure's source and the day it was read. Beside the reference sits your own collection: your plants, their spaces and their care, each set against its species' habitat, and kept on your device unless you sync it, encrypted with a key only you hold. And growers share how they grow. Each report is signed and dated, and shown beside the habitat's figures, never merged into them, so what one grower learns can help the next.</p>
   </section>
 
   <section aria-labelledby="what">

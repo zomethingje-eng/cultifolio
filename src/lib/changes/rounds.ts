@@ -109,6 +109,15 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 164,
+    date: '2026-12-02',
+    reader: "A species page's lead photograph loads in about a third of the bytes on a desktop.",
+    lines: [
+      "A desktop loads a species page's lead photograph in about a third of the bytes.",
+      'About says what the site is built to be.'
+    ]
+  },
+  {
     n: 163,
     date: '2026-12-02',
     reader: "Every page now has the species page's look: plain section titles, soft cards and rounder corners.",
