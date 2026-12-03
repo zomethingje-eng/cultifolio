@@ -28,7 +28,7 @@ import { citesWords } from '$lib/ui/ref/source-words';
 import { parsePlan } from '../../scripts/corpus-step.mjs';
 import { mount, stopMounting } from './helpers/mount';
 
-afterAll(stopMounting);
+afterAll(stopMounting, 60_000); // round 168: closing the browser and its server is teardown; under a gate's load it ran past 10 s
 const SLOW = 240_000;
 
 const FIXTURE = JSON.parse(readFileSync('fixtures/dossiers/s/v3/k2735933.json', 'utf8'));

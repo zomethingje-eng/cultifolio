@@ -144,6 +144,7 @@ describe('W4: the listing budget holds over any sixty minutes, not the clock hou
  */
 import { storeCounted, WritesSpent, refusal } from '$lib/server/sync';
 import { fakeR2 } from './helpers/fake-sync';
+import { until } from './helpers/until';
 describe('W6: a reservation never settled lapses after a minute (R47-18)', () => {
   const BUDGET = 1200, WALK = 50;
   it('24 pulls cancelled mid-walk refuse the vault\'s listings for a minute, not for the hour', async () => {
@@ -203,7 +204,7 @@ describe('W6: the upstream object forgets a minute\'s addresses when the minute 
     await c.upstream(['met'], 60, '203.0.113.7', '203.0.113.0/24', end - 20); // 20 ms before its minute ends
     const calls = () => (c as unknown as { calls: Map<string, number> }).calls;
     expect([...calls().keys()].some((k) => k.includes('203.0.113.7'))).toBe(true);
-    await new Promise((r) => setTimeout(r, 120));
+    await until(() => calls().size === 0, 'the minute\'s calls dropped once its minute ended'); // round 167: until the condition, not a fixed time (120 ms, the timer late under load)
     expect(calls().size).toBe(0); // base: kept until the next call
   });
 });

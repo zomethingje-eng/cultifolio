@@ -32,7 +32,7 @@ beforeEach(async () => {
   await wipeMeta(vault);
   await vault.setMeta('device', 'aaaaaaaaaaaa');
 });
-const until = async (ok: () => boolean) => { for (let i = 0; i < 100 && !ok(); i++) await new Promise((r) => setTimeout(r, 10)); };
+const until = async (ok: () => boolean) => { for (let i = 0; i < 500 && !ok(); i++) await new Promise((r) => setTimeout(r, 10)); } // round 167: 5 s, not 1 s, under load;
 
 describe('another tab\'s change that this tab cannot read is said (A16)', () => {
   it('a failed catch-up sets readBehind; the next one that works puts it away', async () => {

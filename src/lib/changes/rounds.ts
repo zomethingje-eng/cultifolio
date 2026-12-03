@@ -109,6 +109,16 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 168,
+    date: '2026-12-02',
+    reader: "A species' \"Where it grows wild\" sits evenly, and the front page's photograph opens the species' page.",
+    lines: [
+      "Where it grows wild: the two maps side by side and level, the range's facts in two columns under both, the flowering under them.",
+      "The front page's photograph opens the day's species on Cultifolio; its source is linked in the credit under it.",
+      'A word explained in the six answers (DLI, cold floor) opens its meaning over the cards without stretching them.'
+    ]
+  },
+  {
     n: 166,
     date: '2026-12-02',
     reader: "The small charts under a species' year now show its own shape, and none holds a month at its edge.",

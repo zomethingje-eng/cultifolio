@@ -29,7 +29,7 @@ async function boot() {
   const { collection } = await import('$lib/db/collection.svelte');
   return { vault, collection };
 }
-const until = async (ok: () => boolean) => { for (let i = 0; i < 200 && !ok(); i++) await new Promise((r) => setTimeout(r, 10)); };
+const until = async (ok: () => boolean) => { for (let i = 0; i < 500 && !ok(); i++) await new Promise((r) => setTimeout(r, 10)); }; // round 167: 5 s, not 2 s, under load
 
 describe('1. a gap in the log after this tab\'s own write, whose catch-up fails, is said (C8)', () => {
   beforeEach(async () => {

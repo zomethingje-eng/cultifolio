@@ -24,6 +24,7 @@ import * as vaultRoute from '../../src/routes/api/sync/vault/+server';
 import * as synonyms from '$lib/server/synonyms';
 import { forBuild } from '$lib/server/build';
 import { tokenHash } from '$lib/sync/crypto';
+import { until } from './helpers/until';
 
 const ID = 'ABCDEFGHJKMNPQRSTVWXYZ2346';
 const OWNER = 'd'.repeat(64);
@@ -132,9 +133,9 @@ describe('S3: a revival whose pointer write stalls past its hold and past ten mi
     let stall = true;
     r2.cas.before = async (k) => { if (k === REF && stall && [...r2.objs.keys()].some((x) => /\.g[0-9a-z]+$/.test(x))) { stall = false; await gate; } };
     const up = storeOnce(r2 as never, ID, await meta(r2), NAME, new Uint8Array(700).fill(2), { drop: OWNER }, q(ns, A + MIN)).catch((x) => x);
-    for (let i = 0; i < 200 && ![...r2.objs.keys()].some((x) => /\.g[0-9a-z]+$/.test(x)); i++) await new Promise((r) => setTimeout(r, 1));
+    await until(() => [...r2.objs.keys()].some((x) => /\.g[0-9a-z]+$/.test(x)), 'the upload wrote its generation'); // round 167: until the condition, not a fixed time (200 tries of 1 ms)
     expect([...r2.objs.keys()].some((x) => /\.g[0-9a-z]+$/.test(x))).toBe(true);
-    await new Promise((r) => setTimeout(r, 20));
+    await until(() => !stall, 'the pointer write is held at the gate'); // round 167: until the condition, not a fixed time (20 ms)
     // The vault's midnight alarm runs while the pointer write hangs: the upload's hold lapsed long ago.
     await ns.raw(`bytes:${ID}`).c.tick(A + 12 * MIN);
     release();

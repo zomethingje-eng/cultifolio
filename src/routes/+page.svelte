@@ -960,8 +960,10 @@
         </div>
         {#if lead.photo}
           <figure class="leadph">
-            <a href={lead.photo.href} rel="noopener" tabindex="-1" aria-hidden="true"><img src={lead.photo.src} alt="" width="300" height="300" fetchpriority="high" /></a>
-            <figcaption>{lead.photo.who}{lead.photo.lic ? `, ${lead.photo.lic}` : ''}, via {lead.photo.via}{#if lead.photo.read}, credit read {dayWords(lead.photo.read)}{/if}</figcaption>
+            <!-- Round 168 (the owner's word): the photograph opens the species' page, as a tile does; its source keeps its link in
+                 the credit, where the licence's credit is read (until round 168 the photograph itself went to the source). -->
+            <a href="/species/{lead.slug}" tabindex="-1" aria-hidden="true"><img src={lead.photo.src} alt="" width="300" height="300" fetchpriority="high" /></a>
+            <figcaption>{lead.photo.who}{lead.photo.lic ? `, ${lead.photo.lic}` : ''}, via {#if lead.photo.href}<a href={lead.photo.href} rel="noopener" id="lead-photo-source">{lead.photo.via}</a>{:else}{lead.photo.via}{/if}{#if lead.photo.read}, credit read {dayWords(lead.photo.read)}{/if}</figcaption>
           </figure>
         {/if}
       </section>

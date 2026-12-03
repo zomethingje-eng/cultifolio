@@ -942,10 +942,15 @@
   <div class="maprow wgcols" bind:this={maprow}>
     <div class="wgleft">
       <div class="mapbox">{@html regionMap}<div class="mapcap" id="records-caption">{unchecked ? 'No records drawn: see under the name.' : d.occurrences.nOpenInRange ? (d.occurrences.rangeTested === false ? 'Openly licensed records, not tested against the stated range, framed on where they fall.' : 'Openly licensed records inside the range, framed on where they fall.') : ['refused', 'error'].includes(d.upstream['gbif.occurrences']?.status ?? '') ? `No records drawn: the occurrence source ${notAnswered(d.upstream['gbif.occurrences']?.status)} when this page was built.` : d.occurrences.rangeTested === false ? 'No openly licensed georeferenced record to show; records were not tested against the stated range.' : 'No openly licensed record to show inside the range.'}</div></div>
-      {#if d.occurrences.nOpenInRange && d.climate.status === 'ok'}<p class="wgline" id="records-line">{d.occurrences.nOpenInRange.toLocaleString('en-GB')} open record{d.occurrences.nOpenInRange === 1 ? '' : 's'} shown of {(d.occurrences.nOpenInRange + (d.occurrences.nRestrictedInRange ?? 0)).toLocaleString('en-GB')} in range · the climate rests on the {d.climate.records.toLocaleString('en-GB')} placed {coarse ? `only to within ${coarse.km} km` : 'to within 10 km'}</p>{/if}
     </div>
     <div class="wgright">
       <div class="mapbox">{@html worldMap}<div class="mapcap" id="range-caption">{rangeCaption(d.distribution as never, d.upstream['wcvp.distribution']?.status)}{#if d.centroid}. The marker is where the records are densest{#if d.climate.status === 'ok'}; the climate comes from all the well-placed records, not from this spot{/if}{/if}.</div></div>
+    </div>
+  </div>
+  <!-- Round 168 (the owner's word, "a little more symmetrical"): the two maps side by side, their cards ending level; the
+       records' line under both; the short list across the width in columns; the flowering under it. Until round 168 the list and the
+       flowering ran on under the small map and left a screen of empty space under the large one. -->
+  {#if d.occurrences.nOpenInRange && d.climate.status === 'ok'}<p class="wgline" id="records-line">{d.occurrences.nOpenInRange.toLocaleString('en-GB')} open record{d.occurrences.nOpenInRange === 1 ? '' : 's'} shown of {(d.occurrences.nOpenInRange + (d.occurrences.nRestrictedInRange ?? 0)).toLocaleString('en-GB')} in range · the climate rests on the {d.climate.records.toLocaleString('en-GB')} placed {coarse ? `only to within ${coarse.km} km` : 'to within 10 km'}</p>{/if}
       <div class="wglist">
     {#if kewArea}<div class="wide" id="kew-area"><b>Range in Kew's words</b>“{kewArea}”<span class="small muted">{' · '}quoted from WCVP, RBG Kew (CC BY 4.0); not derived here</span></div>{/if}
     {#if viaNote}<div class="wide" id="range-via"><b>Range source</b>{viaNote.text}{#if data.viaPage}{' '}(<a href="/species/{data.viaPage.slug}"><i>{data.viaPage.name}</i></a>, a page of its own here){/if}{#if viaNote.clause}<span class="small muted">{' · '}{viaNote.clause}</span>{/if}</div>{/if}
@@ -964,9 +969,7 @@
         {#if d.distribution.introduced.length}<div class="wide" id="introduced"><b>Introduced in</b>{d.distribution.introduced.map((r) => r.name).join(', ')}<span class="small muted">{' · '}WCVP, RBG Kew</span></div>{/if}
       </div>
       <!-- When wild plants were seen in flower, by month (round eighty-seven, stage 2; the links agent's section). -->
-      <Flowering dossier={d} />
-    </div>
-  </div>
+      <div class="wgflower"><Flowering dossier={d} /></div>
   {#if unchecked && data.heldUnder?.length}
     <!-- A page that reads no key because GBIF files its names under other pages of the reference (round eighty): those pages, linked. -->
     <p class="small muted" id="kew-held-under">GBIF's records under this species' names are on {#each data.heldUnder as h, i}{i ? (i === data.heldUnder.length - 1 ? ' and ' : ', ') : ''}<a href="/species/{h.slug}"><i>{h.name}</i></a>{/each}'s page{data.heldUnder.length === 1 ? '' : 's'}, where GBIF's backbone files them. <a class="help" href="/about/how#no-gbif-key">How</a>.</p>
@@ -1376,12 +1379,19 @@
      its 150 px as 150.0000076. The line is 1.25rem (20 px, 40 at 200%), and the genus's own line box adds nothing to it. */
   .spcrumb i { font-family: var(--serif); line-height: 0; }
   /* Round 159: Where it grows wild in two columns. */
-  .wgcols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px 36px; align-items: start; margin: 8px 0 12px; }
-  @media (min-width: 900px) { .wgcols { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); } }
+  .wgcols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px 28px; align-items: start; margin: 8px 0 12px; }
+  /* Round 168: from 900 px the two maps' cards end level (each card stretched to the row). */
+  @media (min-width: 900px) {
+    .wgcols { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: stretch; }
+    .wgleft, .wgright { display: flex; flex-direction: column; }
+    .wgleft :global(.mapbox), .wgright :global(.mapbox) { flex: 1; }
+  }
   .wgleft :global(.mapbox), .wgright :global(.mapbox) { background: var(--card-bg); border: 0; border-radius: var(--r-card); box-shadow: var(--card-sh); overflow: hidden; }
   .wgline { margin: 8px 0 0; font-size: var(--fs-sm); color: var(--ink3); }
-  .wglist { margin-top: 12px; }
-  .wglist > div { padding: 8px 0; border-top: 1px solid var(--rule); overflow-wrap: anywhere; }
+  .wglist { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 28px; margin: 4px 0 0; }
+  @media (min-width: 700px) { .wglist { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .wglist > div { padding: 10px 0; border-top: 1px solid var(--rule); overflow-wrap: anywhere; }
+  .wgflower { margin-top: 8px; }
   .wglist .small { font-size: var(--fs-sm); }
   .wglist b { display: block; font-size: var(--fs-sm); font-weight: 400; color: var(--ink3); }
   .estrip { position: relative; height: 10px; margin: 8px 0 6px; border-radius: 999px; background: var(--rule); }

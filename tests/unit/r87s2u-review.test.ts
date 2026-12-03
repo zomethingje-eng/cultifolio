@@ -34,7 +34,7 @@ import { render } from 'svelte/server';
 import BrowseView from '$lib/browse/BrowseView.svelte';
 import { units } from '$lib/ui/units.svelte';
 
-afterAll(stopMounting);
+afterAll(stopMounting, 60_000); // round 168: closing the browser and its server is teardown; under a gate's load it ran past 10 s
 
 describe('1. pinned views in a merge are pinned views, not the numbering scheme', () => {
   const ch = (i: number, id: string, field: string, value: unknown) => ({ t: `${String(1790000000000 + i).padStart(13, '0')}-0000-abcdefabcdef0000`, kind: 'setting', id, field, value });

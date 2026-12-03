@@ -279,8 +279,11 @@
   button.open { all: unset; cursor: pointer; font-family: var(--ui); font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mc); }
   button.open::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-card); }
   button.open:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 2px; }
-  /* A dotted word inside a card is its own control, above the card's. */
-  .card :global(.tw), .card :global(.tip) { position: relative; z-index: 2; }
+  /* A dotted word inside a card is its own control, above the card's. Its tip keeps the position the tip has everywhere
+     (absolute, under the word) and only rises above the cards: made relative here until round 168, it was laid out inside
+     the card, and a pointer resting on "DLI" stretched every card of the row. */
+  .card :global(.tw) { position: relative; z-index: 2; }
+  .card :global(.tip) { z-index: 3; overflow-wrap: normal; }
   dd { margin: 0; display: flex; flex-direction: column; flex: 1; line-height: 1.35; overflow-wrap: anywhere; }
   .fig { display: block; margin: 6px 0 4px; font-family: var(--ui); font-variant-numeric: var(--figs); font-size: var(--fs-figure); line-height: 1.1; font-weight: 600; color: var(--ink); }
   .fig small { font-size: var(--fs-md); font-weight: 600; color: var(--ink2); }

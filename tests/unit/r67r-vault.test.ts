@@ -13,6 +13,7 @@ import { wipeMeta } from './helpers/isolate';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { hlcEncode } from '$core/hlc';
 import type { Change } from '$core/log';
+import { until } from './helpers/until';
 
 type Store = typeof import('$lib/db/collection.svelte');
 type Vault = typeof import('$lib/db/vault');
@@ -50,6 +51,12 @@ for (const m of ['get', 'getAll', 'getAllKeys', 'count', 'put', 'add'] as const)
 }
 const n = (k: string) => calls.get(k) ?? 0;
 const settle = () => new Promise((r) => setTimeout(r, 20));
+/** Until the fold's frontier is at the vault's last arrival: the collection's catch-up done (round 167; the frontier is the
+ *  collection's own, read here only to know that). */
+async function caughtUp(store: Store, vault: Vault): Promise<void> {
+  const frontier = () => (store.collection as unknown as { lastSeq: number }).lastSeq;
+  await until(async () => frontier() === (await vault.lastArrival()), "the collection's catch-up");
+}
 
 beforeEach(async () => {
   inExample(false);
@@ -168,10 +175,12 @@ describe('R13: the cost of each change', () => {
     expect((await vault.arrivalsAfter(0)).changes.map((c) => c.value)).toEqual(['late stamp, first in', 'early stamp, second in']);
   });
   it('base: a write after a write that minted a number does not read the log again', async () => {
-    const { store } = await boot();
+    const { store, vault } = await boot();
     await store.collection.load();
     const a = await store.collection.addAccession({ taxonName: 'Copiapoa cinerea' });
-    await settle();
+    // Round 167: until the first write's catch-up is done, not a fixed 20 ms: counting begun while it still read the log
+    // would count its reads as the second write's, and fail a correct build under load.
+    await caughtUp(store, vault);
     counting = true;
     await store.collection.put('accession', a.id, { notes: 'repotted' });
     await settle();
@@ -187,9 +196,7 @@ describe('R13: the cost of each change', () => {
     // gate (2 December 2026): a fixed 20 ms was not always enough under the gate's load, and the snapshot was taken three
     // changes short of the log (`changes` 3, not 0). Wait for the catch-up itself: the fold's frontier at the vault's last
     // arrival (the frontier is the collection's own, read here only to know the catch-up is done).
-    const frontier = () => (store.collection as unknown as { lastSeq: number }).lastSeq;
-    for (let i = 0; i < 250 && frontier() !== (await vault.lastArrival()); i++) await settle();
-    expect(frontier()).toBe(await vault.lastArrival());
+    await caughtUp(store, vault);
     expect(await store.collection.saveSnapshot()).toBe(true);
     ({ store } = await boot());
     await store.collection.load();

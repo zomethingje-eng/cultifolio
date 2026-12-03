@@ -17,6 +17,7 @@ import { tokenHash } from '$lib/sync/crypto';
 import { Counters } from '$lib/server/counters';
 import { fakeR2, fakeKV, countersNs } from './helpers/fake-sync';
 import { pagedStorage } from './helpers/r61s-fake';
+import { until } from './helpers/until';
 
 const MIN = 60_000;
 beforeEach(() => { resetRateLimits(); resetMetaFlush(); });
@@ -35,7 +36,7 @@ describe('E2: a listing is settled whether or not its client stays', () => {
     const req = new Request(`https://x/api/sync/log?vault=${id}&since=0`, { headers: { authorization: `Bearer ${token}` } });
     // The client goes away: the response is never awaited. Only what was handed to waitUntil is run to its end here.
     void Promise.resolve(route.GET({ request: req, url: new URL(req.url), platform, getClientAddress: () => "198.51.100.7" } as never)).catch(() => {});
-    for (let i = 0; i < 50 && !kept.length; i++) await new Promise((r) => setTimeout(r, 10));
+    await until(() => kept.length > 0, 'the settle handed to waitUntil').catch(() => {}); // round 167: until the condition, not a fixed time (50 tries of 10 ms); the expect says it
     expect(kept.length).toBe(1); // base: 0, the settle depended on the request running to its end
     await Promise.all(kept);
     const l = counters.raw(`bytes:${id}`).m.get('l') as { m: Array<[number, number]>; r: unknown[] };

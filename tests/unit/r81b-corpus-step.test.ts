@@ -20,6 +20,7 @@ import { pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 // @ts-ignore a plain .mjs module
 import { run, stopSentence } from '../../scripts/corpus-step.mjs';
+import { until } from './helpers/until';
 
 const lockMod = await import('../../scripts/run-lock.mjs' as string).catch(() => null);
 const FULL = '# the full build\nbackup\ndossier --fill inat --bulk bulk\ndossier --index\nreview corpus-step.log\nupload\n';
@@ -76,7 +77,7 @@ describe('B6: one run at a time', () => {
     const t = setup();
     const open = t.hold();
     const first = t.go(['--plan', 'scripts/corpus-plan-full.txt']);
-    await new Promise((r) => setTimeout(r, 50));
+    await until(() => existsSync(join(t.root, 'corpus-step.lock')), 'the first run took the lock'); // round 167: until the condition, not a fixed time (50 ms)
     expect(existsSync(join(t.root, 'corpus-step.lock'))).toBe(true);
     const second = await t.go(['--plan', 'scripts/corpus-plan-full.txt']);
     expect(second).toBe(2); // r81base: it runs the fill a second time

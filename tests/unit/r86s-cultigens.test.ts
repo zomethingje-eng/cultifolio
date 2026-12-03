@@ -30,7 +30,7 @@ import { load } from '../../src/routes/species/[slug]/+page.server';
 import { _forgetIndex } from '$lib/server/dossiers';
 import { mount, stopMounting } from './helpers/mount';
 
-afterAll(stopMounting);
+afterAll(stopMounting, 60_000); // round 168: closing the browser and its server is teardown; under a gate's load it ran past 10 s
 const NAMES_H = 'plant_name_id|ipni_id|taxon_rank|taxon_status|family|genus_hybrid|genus|species_hybrid|species|infraspecific_rank|infraspecies|parenthetical_author|primary_author|publication_author|place_of_publication|volume_and_page|first_published|nomenclatural_remarks|geographic_area|lifeform_description|climate_description|taxon_name|taxon_authors|accepted_plant_name_id|basionym_plant_name_id|replaced_synonym_author|homotypic_synonym|parent_plant_name_id|powo_id|hybrid_formula|reviewed'.split('|');
 const DIST_H = 'plant_name_id|continent_code_l1|continent|region_code_l2|region|area_code_l3|area|introduced|extinct|location_doubtful'.split('|');
 const ROWS = {

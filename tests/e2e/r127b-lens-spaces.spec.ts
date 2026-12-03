@@ -74,7 +74,10 @@ test('r127b 2: with no plant the view used last opens; Windowsill and Under ligh
   await page.goto(SLUG); await ready(page);
   const row = page.locator('#lens-row');
   await expect(row.getByRole('button', { name: 'Nothing' })).toHaveAttribute('aria-pressed', 'true'); // neither: Nothing
-  await row.getByRole('button', { name: 'Windowsill' }).click();
+  // Until the view reads pressed (round 168: in the gate's WebKit, under load, the first click landed before the row
+  // took it and Nothing stayed pressed for the test's whole minute; the retry passed). What is tested is the view.
+  const sill = row.getByRole('button', { name: 'Windowsill' });
+  await expect(async () => { await sill.click(); await expect(sill).toHaveAttribute('aria-pressed', 'true', { timeout: 1000 }); }).toPass({ timeout: 20_000 });
   await page.locator('#lens-space').selectOption({ label: 'Kitchen sill' });
   const h = await habitat(page);
   const mol = (296 * 8 * 3600) / 1e6;

@@ -27,7 +27,7 @@ import { _forgetIndex } from '$lib/server/dossiers';
 import { mount, stopMounting, inPage, untilInPage } from './helpers/mount';
 import { inject, type Row } from '../e2e/helpers/inject';
 
-afterAll(stopMounting);
+afterAll(stopMounting, 60_000); // round 168: closing the browser and its server is teardown; under a gate's load it ran past 10 s
 const SLOW = 240_000; // the first mount of a file pays for the browser and the transform (35 s on a cold Windows run)
 
 /** The fixture corpus as the server reads it, from fixtures/dossiers. */

@@ -22,7 +22,7 @@ import { load } from '../../src/routes/species/[slug]/+page.server';
 import { _forgetIndex } from '$lib/server/dossiers';
 import { mount, stopMounting } from './helpers/mount';
 
-afterAll(stopMounting);
+afterAll(stopMounting, 60_000); // round 168: closing the browser and its server is teardown; under a gate's load it ran past 10 s
 const SLOW = 240_000;
 
 describe('1. the names a page shows', () => {

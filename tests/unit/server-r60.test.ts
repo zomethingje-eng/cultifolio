@@ -9,6 +9,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { storeOnce, deleteCounted, readMeta, writeMeta, readBody, resetRateLimits, resetMetaFlush, vaultBytes, admitVault, limited, photoObjectKey, upstreamCall, vaultIdFor, VaultsClosed, VaultUnchecked, PhotoBusy, RATE, NET_RATE_FACTOR, receipt, removedAt, rateLimit, networkKey, RATE_FLUSH_MS, type RateBucket } from '$lib/server/sync';
 import { tokenHash } from '$lib/sync/crypto';
 import { fakeR2, fakeKV, countersNs, type FakeR2 } from './helpers/fake-sync';
+import { until } from './helpers/until';
 
 const ID = 'ABCDEFGHJKMNPQRSTVWXYZ2346';
 const PROOF = { drop: 'd'.repeat(64) };
@@ -193,9 +194,10 @@ describe('a removal and an upload of one photograph are serialised (round sixty;
     const bytes = new Uint8Array(300).fill(3);
     await storeOnce(r2 as never, ID, await meta(r2), photo(1), bytes, PROOF, quota);
     let putTried!: () => void; const putDone = new Promise<void>((r) => (putTried = r));
-    r2.hooks.beforeDelete = async () => { await putDone; };
+    let looked = false;
+    r2.hooks.beforeDelete = async () => { looked = true; await putDone; };
     const del = deleteCounted(r2 as never, ID, await meta(r2), photo(1), quota, PROOF.drop);
-    await new Promise((r) => setTimeout(r, 20)); // the DELETE holds the name and has looked
+    await until(() => looked, 'the DELETE holds the name and has looked'); // round 167: until the condition, not a fixed time (20 ms)
     const put = await storeOnce(r2 as never, ID, await meta(r2), photo(1), bytes, PROOF, quota).catch((e) => e);
     putTried();
     expect(await del).toBe(true);

@@ -14,6 +14,7 @@ import { IDBFactory } from 'fake-indexeddb';
 import { readFileSync } from 'node:fs';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { Locks } from './r67v-locks';
+import { until } from './helpers/until';
 
 const mk = () => { const m = new Map<string, string>(); return { m, s: { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, String(v)), removeItem: (k: string) => void m.delete(k), key: (i: number) => [...m.keys()][i] ?? null, get length() { return m.size; } } }; };
 /** The example's tab, the other tab, and the tab a Leave was pressed in; one local storage for the device. */
@@ -113,7 +114,7 @@ describe('the first script\'s hold, taken over by the bar (guards)', () => {
     mine.markExampleClosed(); // the example closed under the page before the hold was granted
     stop();
     free();
-    await new Promise((r) => setTimeout(r, 20));
+    await until(() => !locks.held.has(OPEN), 'the hold let go'); // round 167: until the condition, not a fixed time (20 ms)
     expect(locks.held.has(OPEN)).toBe(false);
   });
 });

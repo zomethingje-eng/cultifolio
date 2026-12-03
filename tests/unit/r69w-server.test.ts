@@ -19,6 +19,7 @@ import * as forecastRoute from '../../src/routes/api/forecast/+server';
 import * as vaultRoute from '../../src/routes/api/sync/vault/+server';
 import { synonymAsk } from '$lib/server/synonyms';
 import { bucketOf } from '$core/bucket';
+import { until } from './helpers/until';
 
 const ID = 'ABCDEFGHJKMNPQRSTVWXYZ2346';
 const OWNER = 'd'.repeat(64);
@@ -318,9 +319,9 @@ describe('R46-31: the server\'s green reverts, made to fail', () => {
     const gen = () => [...r2.objs.keys()].some((x) => /\.g[0-9a-z]+$/.test(x));
     r2.cas.before = async (k) => { if (k === REF && stall && gen()) { stall = false; await gate; } };
     const up = storeOnce(r2 as never, ID, await meta(r2), NAME, new Uint8Array(700).fill(2), { drop: OWNER }, q(ns, A + MIN)).catch((x) => x);
-    for (let i = 0; i < 200 && !gen(); i++) await new Promise((r) => setTimeout(r, 1));
+    await until(gen, 'the upload wrote its generation'); // round 167: until the condition, not a fixed time (200 tries of 1 ms)
     expect(gen()).toBe(true);
-    await new Promise((r) => setTimeout(r, 20));
+    await until(() => !stall, 'the pointer write is held at the gate'); // round 167: until the condition, not a fixed time (20 ms)
     // Another device asks again for the removal, past the upload's hold and ten minutes on: its touch removes the
     // generation nothing names yet.
     expect(await deleteCounted(r2 as never, ID, await meta(r2), NAME, q(ns, A + 12 * MIN), OWNER, A - MIN)).toBe(false);
