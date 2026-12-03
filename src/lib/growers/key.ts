@@ -50,6 +50,9 @@ export function nameProblem(raw: string): string | null {
   if (n.length < NAME_MIN) return `A name of ${NAME_MIN} characters at least.`;
   if (n.length > NAME_MAX) return `A name of ${NAME_MAX} characters at most.`;
   if (/[\u0000-\u001f<>]/.test(n)) return 'A name of letters, digits, spaces and punctuation.';
+  // Round 169: format characters (a right-to-left override, a zero-width space or joiner) are invisible and make one name
+  // look like another; refused, as the labels' safeName does.
+  if (/[\p{Cf}\u007f-\u009f]/u.test(n)) return 'A name of letters, digits, spaces and punctuation, with no invisible characters.';
   if (/@|https?:|www\.|\.(com|net|org)\b/i.test(n)) return 'A name, not an address or a link.';
   return null;
 }

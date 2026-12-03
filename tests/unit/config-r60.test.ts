@@ -36,7 +36,7 @@ describe('_headers (round sixty)', () => {
     const all = h.slice(h.indexOf('/*'), h.indexOf('\n\n', h.indexOf('/*')));
     expect(all).toContain('X-Content-Type-Options: nosniff');
     expect(all).toContain('Permissions-Policy: geolocation=(self), camera=(self), microphone=(), payment=(), usb=()');
-    expect(all).toContain('Strict-Transport-Security: max-age=31536000');
+    expect(all).toContain('Strict-Transport-Security: max-age=31536000; includeSubDomains');
   });
   it('the offline page is noindex, and the maps are kept for a day', () => {
     expect(h).toMatch(/\n\/offline\n {2}X-Robots-Tag: noindex/);

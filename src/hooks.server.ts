@@ -74,7 +74,7 @@ const MOVED: Array<[RegExp, string]> = [
  * anyone's plants, but a search engine has no use for them either, so they are sent with `X-Robots-Tag: noindex`
  * (round sixty; the corpus review, P3). /offline is prerendered and gets it from _headers.
  */
-const PRIVATE = /^\/(plants|places|today|propagation|labels|settings|sync|backup|offline)(\/|$)/;
+const PRIVATE = /^\/(plants|places|today|propagation|labels|settings|sync|backup|offline|desk)(\/|$)/; // desk since round 169
 
 /**
  * Headers on every response the Worker renders (round sixty; the server review, 14): the browser is told not to guess a
@@ -85,7 +85,9 @@ const PRIVATE = /^\/(plants|places|today|propagation|labels|settings|sync|backup
 const SECURITY: Array<[string, string]> = [
   ['x-content-type-options', 'nosniff'],
   ['permissions-policy', 'geolocation=(self), camera=(self), microphone=(), payment=(), usb=()'],
-  ['strict-transport-security', 'max-age=31536000']
+  // Round 171: every subdomain (www, img) serves HTTPS and the zone redirects plain HTTP, so HSTS covers them (the owner's
+  // change of 3 December 2026).
+  ['strict-transport-security', 'max-age=31536000; includeSubDomains']
 ];
 
 /**

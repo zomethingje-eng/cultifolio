@@ -115,7 +115,8 @@ test('r87c 6: an entrance page: breadcrumbs, its own figures, indexable; a filte
   // Any other choice is a link to /browse, which says it is not for search engines.
   await page.goto('/browse?r=8&climate=1');
   await ready(page);
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
+  // Round 169 (61.11): nofollow as well, so its filter links are not walked.
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
   await page.goto('/genus/copiapoa');
   await ready(page);
   await expect(page.locator('h1 i')).toHaveText('Copiapoa');

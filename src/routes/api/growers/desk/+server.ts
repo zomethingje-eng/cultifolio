@@ -1,26 +1,38 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { limited, readBody } from '$lib/server/sync';
-import { registry, editorOk, editorKeyOf, refuse, applyViews, postingOpen, store, ridOk } from '$lib/server/growers';
+import { registry, editorOk, editorKeyOf, refuse, applyViews, postingOpen, store, ridOk, clientIp, growersFault } from '$lib/server/growers';
+import { utcDay } from '$lib/growers/card';
 import type { DeskAct, ViewChange, ReportIndex, Problem } from '$lib/server/growers-do';
 
-const ACTS: readonly DeskAct[] = ['accept', 'take-down', 'restore', 'photo-accept', 'photo-down', 'keep', 'hold', 'unhold', 'block', 'unblock', 'trust-photos', 'untrust-photos', 'recognise', 'unrecognise'];
+const ACTS: readonly DeskAct[] = ['accept', 'take-down', 'restore', 'photo-accept', 'photo-down', 'keep', 'hold', 'unhold', 'block', 'unblock', 'trust-photos', 'untrust-photos', 'recognise', 'unrecognise', 'name-accept', 'name-refuse'];
 
 /**
- * The editor's desk (GROWERS 35 d): opened with the editor's passphrase, sent as x-editor-key and compared with the
- * Worker's hash of it. Body { op: 'list', q? } for what waits, what is flagged, the growers and the log; { op: 'act', act,
+ * The editor's desk (GROWERS 35 d): opened with the editor's key (a passphrase until round 169; now a generated key,
+ * `$lib/growers/desk-key`), sent as x-editor-key and compared with the Worker's hash of it. Body { op: 'list', q? } for what waits, what is flagged, the growers and the log; { op: 'act', act,
  * rid?, gid?, reason? } for an act, written to the desk's log with its day and its reason.
  */
 export const POST: RequestHandler = async ({ request, platform, fetch, getClientAddress, locals }) => {
   const stop = await limited(platform, getClientAddress, 'growers');
   if (stop) return stop;
   if (!postingOpen(platform)) return refuse(503, 'no editor\'s secret is set on the Worker, so the desk is closed and posting with it');
-  if (!(await editorOk(platform, editorKeyOf(request)))) return refuse(403, 'that is not the editor\'s passphrase');
+  // Round 169: five wrong keys an hour from one address; the sixth is refused whatever it is, and each wrong one is
+  // counted for the owner (the desk's own count, and a fault of the kind 'desk'). A counter that does not answer leaves
+  // the key's own check.
+  const ok = await editorOk(platform, editorKeyOf(request));
+  const now = new Date().toISOString();
+  // The Worker's settings may give a larger figure (`DESK_FAILS_PER_HOUR`), as GROWERS_PER_ADDRESS does: the e2e server
+  // sends every engine's wrong key from one address.
+  const per = Number((platform?.env as Record<string, unknown> | undefined)?.DESK_FAILS_PER_HOUR);
+  const tried = await registry<{ ok: boolean; why?: string }>(platform, { op: 'desk-try', ip: clientIp(getClientAddress), ok, now, ...(Number.isInteger(per) && per > 0 ? { limit: per } : {}) }).catch(() => ({ ok, why: ok ? undefined : 'key' }));
+  if (!ok) await growersFault(platform, 'desk');
+  if (tried.why === 'locked') return refuse(429, 'too many wrong keys from this address in the last hour; the desk opens again within the hour');
+  if (!ok || !tried.ok) return refuse(403, 'that is not the editor\'s key');
   let body: Record<string, unknown> = {};
   try { body = JSON.parse(new TextDecoder().decode(await readBody(request, 4096, 'a desk request'))); } catch { return refuse(400, 'the body is not JSON'); }
   if (body.op === 'list') {
     // What waits and what is flagged, each with its document and its grower, so the editor reads the report itself.
-    const d = await registry<{ problems: Problem[]; waiting: ReportIndex[]; flagged: ReportIndex[]; growers: Array<{ id: string; name: string; state: string }>; log: unknown[] }>(platform, { op: 'desk', q: typeof body.q === 'string' ? body.q : undefined });
+    const d = await registry<{ problems: Problem[]; waiting: ReportIndex[]; flagged: ReportIndex[]; growers: Array<{ id: string; name: string; state: string }>; names: unknown[]; wrongKeys: number; log: unknown[] }>(platform, { op: 'desk', q: typeof body.q === 'string' ? body.q : undefined, day: utcDay(now) });
     const r2 = store(platform);
     const byId = new Map(d.growers.map((g) => [g.id, g]));
     const withDoc = async (r: ReportIndex) => ({ ...r, grower: byId.get(r.gid) ?? null, doc: r2 ? ((await (await r2.get(`growers/v1/report/${r.rid}.json`))?.json().catch(() => null)) as { report: unknown } | null)?.report ?? null : null });

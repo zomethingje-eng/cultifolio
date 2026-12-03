@@ -6,6 +6,11 @@
    * how many, with Keep and Take down…. Growers: found by name; hold, block, trust photographs, mark Recognised, and undo
    * each. Problems (round 145): what readers reported with a species page, each marked checked with what was found.
    * Every act goes to the desk's log with its day and its reason.
+   *
+   * Round 169 (the review hand-off's round 61): opened with a generated editor's key, not a passphrase
+   * (`scripts/desk-key.ts`); a withdrawn or taken-down report is not in Waiting; a flag's reason is shown on its card, those
+   * about a person or abusive first; a rename that reads as another accepted grower's name waits here; the day's wrong
+   * keys are counted at the top; the page has a title and is sent noindex.
    */
   import { onMount } from 'svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
@@ -22,9 +27,9 @@
   });
 
   const REASONS = ['not first-hand', 'selling something', 'about a person', 'abusive', 'not about this plant', 'a copyright complaint'] as const;
-  type Row = { rid: string; gid: string; key: string; state: string; photo: string | null; held: string | null; flags: string[]; flagsOther: number; hidden: boolean; posted: string; updated: string | null; grower: { id: string; name: string; state: string; recognised: string | null } | null; doc: Report | null };
-  type GrowerRow = { id: string; name: string; first: string; state: string; trustPhotos: boolean; recognised: string | null };
-  type Log = { at: string; act: string; rid?: string; gid?: string; reason?: string; pid?: string };
+  type Row = { rid: string; gid: string; key: string; state: string; photo: string | null; held: string | null; flags: string[]; flagsOther: number; hidden: boolean; posted: string; updated: string | null; said?: Array<{ reason: string; day: string }>; grower: { id: string; name: string; state: string; recognised: string | null; sameName?: boolean } | null; doc: Report | null };
+  type GrowerRow = { id: string; name: string; first: string; state: string; trustPhotos: boolean; recognised: string | null; pending?: string | null; sameName?: boolean };
+  type Log = { at: string; act: string; rid?: string; gid?: string; reason?: string; pid?: string; from?: string; to?: string };
   /** Round 145 (GROWERS 44 b): a problem a reader reported with a species page; a lead, checked against its source. */
   type ProblemRow = { id: string; slug: string; part: string; what: string; where: string; at: string; state: 'new' | 'checked'; note?: string; checked?: string };
   const PART_WORDS: Record<string, string> = { name: 'the name', climate: 'the climate', map: 'the map', photograph: 'a photograph', literature: 'the literature', other: 'something else' };
@@ -45,7 +50,7 @@
   let msg = $state('');
   let busy = $state(false);
   let tab = $state<'waiting' | 'flagged' | 'problems' | 'growers' | 'log'>('waiting');
-  let data = $state<{ tallies?: Record<string, { total: number; readers: number }>; problems: ProblemRow[]; waiting: Row[]; flagged: Row[]; growers: GrowerRow[]; log: Log[] } | null>(null);
+  let data = $state<{ tallies?: Record<string, { total: number; readers: number }>; problems: ProblemRow[]; waiting: Row[]; flagged: Row[]; growers: GrowerRow[]; names?: GrowerRow[]; wrongKeys?: number; log: Log[] } | null>(null);
   let q = $state('');
   let downFor = $state<string | null>(null);
   let downReason = $state<string>(REASONS[0]);
@@ -60,9 +65,10 @@
   async function load(p = held) {
     if (!p) return;
     busy = true;
-    const r = await desk<{ tallies?: Record<string, { total: number; readers: number }>; problems: ProblemRow[]; waiting: Row[]; flagged: Row[]; growers: GrowerRow[]; log: Log[]; error?: string }>({ op: 'list', q }, p).catch(() => ({ status: 0, body: { error: 'No connection: the desk could not be read.' } as never }));
+    const r = await desk<{ tallies?: Record<string, { total: number; readers: number }>; problems: ProblemRow[]; waiting: Row[]; flagged: Row[]; growers: GrowerRow[]; names?: GrowerRow[]; wrongKeys?: number; log: Log[]; error?: string }>({ op: 'list', q }, p).catch(() => ({ status: 0, body: { error: 'No connection: the desk could not be read.' } as never }));
     busy = false;
-    if (r.status === 403) { msg = 'That is not the editor\'s passphrase.'; keepDeskPassphrase(null); held = null; return; }
+    if (r.status === 403) { msg = 'That is not the editor\'s key. A passphrase from before 3 December 2026 no longer opens the desk: make a key with scripts/desk-key.ts.'; keepDeskPassphrase(null); held = null; return; }
+    if (r.status === 429) { msg = 'Too many wrong keys from this address in the last hour. The desk opens again within the hour.'; keepDeskPassphrase(null); held = null; return; }
     if (r.status !== 200) { msg = (r.body as { error?: string }).error ?? `The desk answered ${r.status}.`; return; }
     msg = '';
     held = p;
@@ -89,19 +95,22 @@
   onMount(() => { held = deskPassphrase(); if (held) void load(held); });
 </script>
 
+<svelte:head><title>The editor's desk · Cultifolio</title><meta name="robots" content="noindex" /></svelte:head>
+
 <PageHead title="The editor's desk" sub="What waits to be read, what was flagged, the problems readers reported, and the growers. For the editor alone." />
 
 {#if !held}
   <form class="deskopen" onsubmit={open}>
-    <label class="field"><span>The editor's passphrase</span><input id="desk-pass" type="password" autocomplete="current-password" bind:value={pass} /></label>
-    <p class="faint small">Asked once on this device and kept here; it is never synced and never in a backup. The Worker holds only a hash of it.</p>
+    <label class="field"><span>The editor's key</span><input id="desk-pass" type="password" autocomplete="current-password" spellcheck="false" placeholder="DESK-…" bind:value={pass} /></label>
+    <p class="faint small">The key made by scripts/desk-key.ts, from your password manager. Asked once on this device and kept here; it is never synced and never in a backup. The Worker holds only a hash of it.</p>
     {#if msg}<p class="bad small" role="alert">{msg}</p>{/if}
     <button class="btn pri" type="submit" disabled={busy}>Open the desk</button>
   </form>
 {:else}
   {#if msg}<p class="bad small" role="alert">{msg}</p>{/if}
+  {#if data?.wrongKeys}<p class="small muted" id="desk-wrong-keys">Wrong keys tried at the desk today (UTC): {data.wrongKeys}. Each address is refused after five in an hour.</p>{/if}
   <div class="seg desktabs" role="tablist" aria-label="The desk">
-    <button type="button" role="tab" id="desk-tab-waiting" aria-selected={tab === 'waiting'} class:on={tab === 'waiting'} onclick={() => (tab = 'waiting')}>Waiting · {data?.waiting.length ?? '…'}</button>
+    <button type="button" role="tab" id="desk-tab-waiting" aria-selected={tab === 'waiting'} class:on={tab === 'waiting'} onclick={() => (tab = 'waiting')}>Waiting · {data ? data.waiting.length + (data.names?.length ?? 0) : '…'}</button>
     <button type="button" role="tab" id="desk-tab-flagged" aria-selected={tab === 'flagged'} class:on={tab === 'flagged'} onclick={() => (tab = 'flagged')}>Flagged · {data?.flagged.length ?? '…'}</button>
     <button type="button" role="tab" id="desk-tab-problems" aria-selected={tab === 'problems'} class:on={tab === 'problems'} onclick={() => (tab = 'problems')}>Problems · {data?.problems.filter((x) => x.state === 'new').length ?? '…'}</button>
     <button type="button" role="tab" id="desk-tab-growers" aria-selected={tab === 'growers'} class:on={tab === 'growers'} onclick={() => (tab = 'growers')}>Growers</button>
@@ -120,6 +129,7 @@
         {@const ti = cardTitle(r)}
         <h3><i>{ti.name}</i>{ti.rest ? `, ${ti.rest}` : ''}</h3>
         <p class="small"><b>{row.grower?.name ?? 'A grower'}</b>{row.grower?.state === 'new' ? ' · new grower' : ''} · {r.setting} · {r.hemisphere}ern hemisphere</p>
+        {#if row.grower?.sameName}<p class="small bad">This name reads as another accepted grower's.</p>{/if}
         {#if factsLine(r, t).length}<p class="small muted">{factsLine(r, t).join(' · ')}</p>{/if}
         {#if mediumWords(r)}<p class="small muted">Medium: {mediumWords(r)}</p>{/if}
         {#if causeWords(r)}<p class="small muted">Cause: {causeWords(r)}</p>{/if}
@@ -128,6 +138,10 @@
       {:else}<p class="small muted">The document could not be read.</p>{/if}
       {#if row.state === 'held' && row.held}<p class="small muted">Held because its words contain {row.held}.</p>{/if}
       {#if flagged && row.hidden}<p class="small muted">Hidden until you look: three growers with an accepted report flagged it.</p>{/if}
+      {#if flagged && row.said?.length}
+        <div class="said"><p class="small"><b>Why it was flagged</b>, as readers said it{row.said.length >= 20 ? ' (the last 20)' : ''}:</p>
+          <ul class="small">{#each [...row.said].reverse() as x, i (i)}<li><span class="plain">{x.reason}</span> <span class="faint">· {x.day}</span></li>{/each}</ul></div>
+      {/if}
       {#if downFor === row.rid}
         <div class="downform">
           <label class="field"><span>Why it is taken down <span class="faint">(its author is shown this)</span></span><select id="down-reason" bind:value={downReason}>{#each REASONS as x}<option value={x}>{x}</option>{/each}</select></label>
@@ -147,7 +161,14 @@
 
   {#if !data}<p class="faint">Reading the desk…</p>
   {:else if tab === 'waiting'}
-    {#each data.waiting as row (row.rid)}{@render card(row, false)}{:else}<p class="empty">Nothing waits.</p>{/each}
+    {#each data.names ?? [] as g (g.id)}
+      <article class="deskcard" id="name-{g.id}">
+        <div class="dhead"><span class="pill b">A new name</span><span class="faint small">grower since {g.first}</span></div>
+        <p class="small"><b>{g.name}</b> asks to sign as <b class="plain">{g.pending}</b>, which reads as another accepted grower's name. Their cards keep "{g.name}" until you decide.</p>
+        <div class="dbtns"><button class="btn" type="button" disabled={busy} onclick={() => act('name-accept', { gid: g.id })}>Accept the name</button><button class="btn pri" type="button" disabled={busy} onclick={() => act('name-refuse', { gid: g.id })}>Keep "{g.name}"</button></div>
+      </article>
+    {/each}
+    {#each data.waiting as row (row.rid)}{@render card(row, false)}{:else}{#if !data.names?.length}<p class="empty">Nothing waits.</p>{/if}{/each}
   {:else if tab === 'flagged'}
     {#each data.flagged as row (row.rid)}{@render card(row, true)}{:else}<p class="empty">Nothing is flagged.</p>{/each}
   {:else if tab === 'problems'}
@@ -171,7 +192,7 @@
     <form class="gsearch" onsubmit={(e) => { e.preventDefault(); void load(); }}><label class="field"><span>Find a grower by name</span><input id="desk-q" type="search" bind:value={q} /></label><button class="btn" type="submit">Find</button></form>
     {#each data.growers as g (g.id)}
       <div class="growerrow" id="grower-{g.id}">
-        <div><b>{g.name}</b> <span class="faint small">· {g.state} · since {g.first}{g.recognised ? ` · Recognised ${g.recognised}` : ''}{g.trustPhotos ? ' · photographs trusted' : ''}{data.tallies?.[g.id]?.total ? ` · marked helpful ${data.tallies[g.id].total} times by ${data.tallies[g.id].readers} reader${data.tallies[g.id].readers === 1 ? '' : 's'}` : ''}</span></div>
+        <div><b>{g.name}</b>{#if g.pending} <span class="small bad">· asks to sign as "{g.pending}" (in Waiting)</span>{/if}{#if g.sameName} <span class="small bad">· the same name as another accepted grower</span>{/if} <span class="faint small">· {g.state} · since {g.first}{g.recognised ? ` · Recognised ${g.recognised}` : ''}{g.trustPhotos ? ' · photographs trusted' : ''}{data.tallies?.[g.id]?.total ? ` · marked helpful ${data.tallies[g.id].total} times by ${data.tallies[g.id].readers} reader${data.tallies[g.id].readers === 1 ? '' : 's'}` : ''}</span></div>
         <div class="gbtns">
           {#if g.state === 'held'}<button class="btn small" type="button" onclick={() => act('unhold', { gid: g.id })}>Undo hold</button>{:else if g.state !== 'blocked'}<button class="btn small" type="button" onclick={() => act('hold', { gid: g.id })}>Hold</button>{/if}
           {#if g.state === 'blocked'}<button class="btn small" type="button" onclick={() => act('unblock', { gid: g.id })}>Unblock</button>{:else}<button class="btn small" type="button" onclick={() => act('block', { gid: g.id })}>Block</button>{/if}
@@ -181,9 +202,9 @@
       </div>
     {:else}<p class="empty">No grower {q ? 'by that name' : 'yet'}.</p>{/each}
   {:else}
-    <ul class="desklog">{#each data.log as l (l.at + l.act + (l.rid ?? l.gid ?? ''))}<li><span class="mono small">{l.at.slice(0, 16).replace('T', ' ')}</span> {l.act}{l.rid ? ` · report ${l.rid}` : ''}{l.pid ? ` · problem ${l.pid}` : ''}{l.gid ? ` · grower ${l.gid}` : ''}{l.reason ? ` · ${l.reason}` : ''}</li>{:else}<li class="faint">Nothing done yet.</li>{/each}</ul>
+    <ul class="desklog">{#each data.log as l (l.at + l.act + (l.rid ?? l.gid ?? ''))}<li><span class="mono small">{l.at.slice(0, 16).replace('T', ' ')}</span> {l.act}{l.rid ? ` · report ${l.rid}` : ''}{l.pid ? ` · problem ${l.pid}` : ''}{l.gid ? ` · grower ${l.gid}` : ''}{l.from != null ? ` · "${l.from}" to "${l.to}"` : ''}{l.reason ? ` · ${l.reason}` : ''}</li>{:else}<li class="faint">Nothing done yet.</li>{/each}</ul>
   {/if}
-  <p class="small"><button class="linkish" type="button" onclick={() => { keepDeskPassphrase(null); held = null; data = null; }}>Forget the passphrase on this device</button></p>
+  <p class="small"><button class="linkish" type="button" onclick={() => { keepDeskPassphrase(null); held = null; data = null; }}>Forget the key on this device</button></p>
 {/if}
 
 <style>
@@ -197,6 +218,8 @@
   .dwords { white-space: pre-wrap; overflow-wrap: anywhere; border-left: 3px solid var(--rule); padding-left: 10px; }
   .dphoto { max-width: 100%; max-height: 22rem; border-radius: var(--r-sm); object-fit: contain; background: var(--sunk); }
   .dbtns, .gbtns, .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .said ul { margin: 4px 0 0; padding-left: 1.2em; }
+  .said .plain, .deskcard .plain { overflow-wrap: anywhere; }
   .dbtns .btn { flex: 1 1 10rem; }
   .downform { display: grid; gap: 8px; }
   .growerrow { display: grid; gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--rule); }

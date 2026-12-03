@@ -72,18 +72,22 @@ describe('a report built from the record', () => {
 });
 
 describe('the photograph', () => {
-  const jpeg = (...segs: number[][]) => new Uint8Array([0xff, 0xd8, ...segs.flat(), 0xff, 0xda, 0, 2, 0xff, 0xd9]);
+  // Round 169: a JPEG needs its frame header (here 10 × 10 px) before its scan, as a real one has.
   const seg = (m: number, body: number[]) => [0xff, m, 0, body.length + 2, ...body];
+  const sof = seg(0xc0, [8, 0, 10, 0, 10, 1, 1, 0x11, 0]);
+  const jpeg = (...segs: number[][]) => new Uint8Array([0xff, 0xd8, ...segs.flat(), ...sof, 0xff, 0xda, 0, 2, 0xff, 0xd9]);
   it('a JPEG with EXIF is refused; one with only JFIF is taken', () => {
     expect(photoCheck(jpeg(seg(0xe0, [74, 70, 73, 70, 0]), seg(0xe1, [69, 120, 105, 102, 0, 0])))).toMatchObject({ ok: false, why: expect.stringContaining('APP1') });
-    expect(photoCheck(jpeg(seg(0xe0, [74, 70, 73, 70, 0])))).toEqual({ ok: true, type: 'image/jpeg' });
+    expect(photoCheck(jpeg(seg(0xe0, [74, 70, 73, 70, 0])))).toEqual({ ok: true, type: 'image/jpeg', width: 10, height: 10 });
     expect(photoCheck(new TextEncoder().encode('GIF89a....'))).toMatchObject({ ok: false });
   });
   it('a WebP with an EXIF chunk is refused', () => {
-    const chunk = (id: string, n: number) => [...new TextEncoder().encode(id), n, 0, 0, 0, ...new Array(n).fill(0)];
-    const webp = (c: number[]) => new Uint8Array([...new TextEncoder().encode('RIFF'), 0, 0, 0, 0, ...new TextEncoder().encode('WEBP'), ...c]);
-    expect(photoCheck(webp([...chunk('VP8 ', 4), ...chunk('EXIF', 2)]))).toMatchObject({ ok: false });
-    expect(photoCheck(webp(chunk('VP8 ', 4)))).toEqual({ ok: true, type: 'image/webp' });
+    // Round 169: RIFF's length is the file's, and the VP8 chunk a key frame's header (10 × 10 px), as a real file's are.
+    const chunk = (id: string, body: number[]) => [...new TextEncoder().encode(id), body.length, 0, 0, 0, ...body, ...(body.length & 1 ? [0] : [])];
+    const vp8 = [0, 0, 0, 0x9d, 0x01, 0x2a, 10, 0, 10, 0];
+    const webp = (c: number[]) => { const n = c.length + 4; return new Uint8Array([...new TextEncoder().encode('RIFF'), n & 255, (n >> 8) & 255, 0, 0, ...new TextEncoder().encode('WEBP'), ...c]); };
+    expect(photoCheck(webp([...chunk('VP8 ', vp8), ...chunk('EXIF', [0, 0])]))).toMatchObject({ ok: false });
+    expect(photoCheck(webp(chunk('VP8 ', vp8)))).toEqual({ ok: true, type: 'image/webp', width: 10, height: 10 });
   });
 });
 

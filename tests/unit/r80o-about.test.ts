@@ -45,10 +45,12 @@ describe('what the edge keeps (review C 2 and 4)', () => {
 });
 
 describe("Cloudflare's network error logging (review C 5)", () => {
-  it('the page names it, its host and what it reports, and that it is Cloudflare\'s setting, not the code\'s', () => {
-    expect(how).toMatch(/Report-To and NEL/);
+  // Round 171: the owner turned it off on 3 December 2026; the page says so, dated, and what a browser told before may
+  // still do for its week.
+  it('the page says it is off, since when, and what a browser told before may still do', () => {
+    expect(how).toContain("Cloudflare's network error logging is off for the site since 3 December 2026");
     expect(how).toContain('a.nel.cloudflare.com');
-    expect(how).toContain("The site's code cannot remove these headers");
+    expect(how).not.toContain("The site's code cannot remove these headers");
   });
   it('the code sets neither header anywhere, so the page is right to call them Cloudflare\'s', () => {
     for (const f of [...walk('src').filter((f) => /\.(ts|svelte|js)$/.test(f)), '_headers']) expect(readFileSync(f, 'utf8'), f).not.toMatch(/['"](report-to|nel)['"]\s*[,:]|^\s*(Report-To|NEL):/im);

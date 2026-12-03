@@ -5,7 +5,7 @@
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Permissions-Policy: geolocation=(self), camera=(self), microphone=(), payment=(), usb=()
-  Strict-Transport-Security: max-age=31536000
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
 
 # The prerendered offline page is a shell, not a page for search engines (round sixty; the corpus review, P3). The
 # Worker's own private pages get the same from hooks.server.ts.

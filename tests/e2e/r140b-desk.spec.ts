@@ -44,9 +44,9 @@ test('r140b 1: a first report waits; the desk opens with the passphrase and Acce
   expect(before.cards.some((c: { rid: string }) => c.rid === posted.rid)).toBe(false);
 
   await page.goto('/desk'); await ready(page);
-  await page.locator('#desk-pass').fill('not the passphrase');
+  await page.locator('#desk-pass').fill('not the key');
   await page.getByRole('button', { name: 'Open the desk' }).click();
-  await expect(page.getByRole('alert')).toContainText("not the editor's passphrase");
+  await expect(page.getByRole('alert')).toContainText("not the editor's key"); // round 169: a key, not a passphrase
   await page.locator('#desk-pass').fill(E2E_EDITOR);
   await page.getByRole('button', { name: 'Open the desk' }).click();
   const card = page.locator(`#desk-${posted.rid}`);

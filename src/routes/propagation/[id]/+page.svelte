@@ -651,7 +651,7 @@
   .editform label { display: grid; gap: 4px; }
   .editform label > span, .editform .lbl { font-size: var(--fs-xs); letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink3); font-weight: 700; }
   .editform label.row { display: flex; align-items: center; gap: 8px; align-self: end; font-size: var(--fs-md); }
-  .editform input, .editform select, .editform textarea, .fields input { width: 100%; font: inherit; font-size: 0.875rem; padding: 8px 11px; min-height: var(--tap); border: 1px solid var(--field-edge); border-radius: var(--r); background: var(--card); color: var(--ink); }
+  .editform input:not([type='radio']):not([type='checkbox']), .editform select, .editform textarea, .fields input:not([type='radio']):not([type='checkbox']) { width: 100%; /* not a tick box: round 170 */ font: inherit; font-size: 0.875rem; padding: 8px 11px; min-height: var(--tap); border: 1px solid var(--field-edge); border-radius: var(--r); background: var(--card); color: var(--ink); }
   .wide { grid-column: 1 / -1; }
   .actions, .end { display: flex; justify-content: flex-end; gap: 8px; margin: 0; }
   .addrow { padding: 12px 17px; margin-top: 12px; }

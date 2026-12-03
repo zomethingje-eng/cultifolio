@@ -627,7 +627,7 @@
   .form { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 12px; padding: 14px 17px; margin-top: 16px; }
   .form label { display: grid; gap: 4px; }
   .form label > span { font-size: var(--fs-xs); letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink3); font-weight: 700; }
-  .form input, .form select, .form textarea { width: 100%; font: inherit; font-size: 0.875rem; padding: 8px 11px; min-height: var(--tap); border: 1px solid var(--field-edge); border-radius: var(--r); background: var(--card); color: var(--ink); }
+  .form input:not([type='radio']):not([type='checkbox']), .form select, .form textarea { width: 100%; /* not a tick box: round 170 */ font: inherit; font-size: 0.875rem; padding: 8px 11px; min-height: var(--tap); border: 1px solid var(--field-edge); border-radius: var(--r); background: var(--card); color: var(--ink); }
   .wide { grid-column: 1 / -1; }
   .actions { display: flex; gap: 8px; margin: 0; }
   .grow { flex: 1; }

@@ -22,7 +22,8 @@
 <svelte:head>
   <title>{title}</title>
   <meta name="description" content={desc} />
-  {#if !indexable}<meta name="robots" content="noindex, follow" />{/if}
+  <!-- Round 169 (61.11): nofollow too, so a crawler that reads the page and not robots.txt does not walk on through every filter, sort and page. -->
+  {#if !indexable}<meta name="robots" content="noindex, nofollow" />{/if}
   <link rel="canonical" href="https://cultifolio.com/region/{r.slug}" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={desc} />

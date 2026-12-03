@@ -90,7 +90,8 @@ describe('S4: /about/how and /about/formats say what the code does', () => {
   });
 
   it("Cloudflare's headers are dated by the day they were last seen", () => {
-    expect(said('how', 'Cloudflare, which serves the site').text).toContain('as it was when last checked, on 5 November 2026'); // base: "as it is in October 2026"
+    // Round 171: the owner turned the logging off on 3 December 2026; the sentence dates that.
+    expect(said('how', "Cloudflare's network error logging is off").text).toContain('since 3 December 2026'); // base: "as it is in October 2026"
   });
 
   it('the file counts are said at the count --index wrote, by the build\'s own rules', () => {

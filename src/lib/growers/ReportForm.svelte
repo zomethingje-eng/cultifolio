@@ -29,7 +29,8 @@
   import MediumFields from '$lib/ui/grow/MediumFields.svelte';
   import ReportCard from './ReportCard.svelte';
   import { ageWords, settingWords, raisedWords } from './card';
-  import { growerKeys, postingOpen, sendReport } from './client';
+  import { growerKeys, postingOpen, sendReport, EXAMPLE_NO_POST } from './client';
+  import { PAGE_IN_DEMO } from '$lib/db/demo';
   import { nameProblem, cleanName } from './key';
   import { processImage } from '$lib/photo/process';
 
@@ -292,7 +293,8 @@
     <p class="small" id="never-list">{cap(NEVER.join(', '))}.</p>
     <p class="small">By posting you say this is your own experience with your own plant, and that anyone may reuse it with credit.</p>
     {#if msg}<p class="bad small" role="alert" id="r-msg">{msg}</p>{/if}
-    <button class="btn pri wide" type="button" id="r-post" disabled={busy} onclick={post}>Post the report</button>
+    {#if PAGE_IN_DEMO}<p class="small" id="r-example">{EXAMPLE_NO_POST}</p>
+    {:else}<button class="btn pri wide" type="button" id="r-post" disabled={busy} onclick={post}>Post the report</button>{/if}
     <button class="btn wide" type="button" onclick={saveCopy}>Save a copy instead</button>
     {#if first}<p class="faint small">This is your first, so the editor reads it before it appears. You can change or withdraw it from this device at any time.</p>{/if}
   </div>

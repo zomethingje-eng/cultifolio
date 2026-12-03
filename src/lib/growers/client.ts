@@ -7,6 +7,15 @@ import { collection } from '$lib/db/collection.svelte';
 import { deriveGrowerKeys, newGrowerKey, type GrowerKeys } from './key';
 import type { Report } from './report';
 import { readSetting, writeSetting } from '$lib/ui/stored';
+import { PAGE_IN_DEMO } from '$lib/db/demo';
+
+/**
+ * The example collection's plants are nobody's (round 169; the review hand-off's round 61, item 2; rule 7): a report
+ * built from its invented record would be a made-up report signed as a grower's. The form walks to the preview there
+ * and says this in place of "Post the report"; the offers are not shown; and the post call itself refuses, so no other
+ * door reaches the server.
+ */
+export const EXAMPLE_NO_POST = "This is the example's plant. Leave the example and write from your own.";
 
 /** The grower's key, made on the first post and kept in the collection (so it syncs and is in the backup). */
 export async function growerKeys(make = false): Promise<GrowerKeys | null> {
@@ -30,6 +39,7 @@ export async function postingOpen(): Promise<{ open: boolean; words?: string }> 
 }
 
 export async function sendReport(report: Report, name: string | null, photo: string | null) {
+  if (PAGE_IN_DEMO) return { status: 0, body: { ok: false, error: EXAMPLE_NO_POST } as { ok?: boolean; rid?: string; state?: string; photo?: string | null; first?: boolean; error?: string; field?: string; held?: string | null } };
   const k = await growerKeys(true);
   return post<{ ok?: boolean; rid?: string; state?: string; photo?: string | null; first?: boolean; error?: string; field?: string; held?: string | null }>('/api/growers/post', { gid: k!.id, token: k!.token, ...(name ? { name } : {}), report, ...(photo ? { photo } : {}) });
 }

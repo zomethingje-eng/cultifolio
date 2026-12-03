@@ -36,7 +36,7 @@ describe('hooks.server handle', () => {
     const at = async (path: string) => {
       const r = (await handle({ event: { url: new URL('http://x' + path), request: new Request('http://x' + path) } as never, resolve: async () => new Response('page') } as never)) as Response;
       if (r.status !== 301) return null;
-      expect([r.headers.get('strict-transport-security'), r.headers.get('x-content-type-options'), r.headers.get('referrer-policy'), r.headers.get('x-frame-options')]).toEqual(['max-age=31536000', 'nosniff', 'no-referrer', 'DENY']);
+      expect([r.headers.get('strict-transport-security'), r.headers.get('x-content-type-options'), r.headers.get('referrer-policy'), r.headers.get('x-frame-options')]).toEqual(['max-age=31536000; includeSubDomains', 'nosniff', 'no-referrer', 'DENY']);
       return { status: r.status, location: r.headers.get('location') };
     };
     expect(await at('/benches')).toMatchObject({ status: 301, location: '/places' });

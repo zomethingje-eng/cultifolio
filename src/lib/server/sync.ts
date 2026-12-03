@@ -1701,7 +1701,7 @@ export function networkKey(ip: string): string | null {
  * and since round sixty the sync, object, index and sheet buckets and uncached renders too (the server review, 4 and 9:
  * a vault opened from twenty /64s of one /48 was walked twenty times, and the whole index answered two hundred).
  */
-const UPSTREAM: ReadonlySet<RateBucket> = new Set(['forecast', 'names', 'match', 'search', 'searchmiss', 'reference', 'sync', 'syncobj', 'index', 'sheets', 'render']);
+const UPSTREAM: ReadonlySet<RateBucket> = new Set(['forecast', 'names', 'match', 'search', 'searchmiss', 'reference', 'sync', 'syncobj', 'index', 'sheets', 'render', 'growers']);
 export const NET_RATE_FACTOR = NET_FACTOR;
 /**
  * The buckets an IPv4 address's /24 is counted in too, at the same four times one address's allowance, as the shares of
@@ -1709,8 +1709,12 @@ export const NET_RATE_FACTOR = NET_FACTOR;
  * its batches and photographs. A /24 of IPv4 addresses had no network window at all, so 254 addresses of one block each
  * had six whole indexes per ten minutes. The other buckets count an IPv6 /48 alone, as before: a search, a render or a
  * reference read is the reader's own, and a campus or a carrier's block is many readers.
+ *
+ * Round 169 (the review hand-off's round 61, item 1): the growers' bucket (posts, flags, Helpful presses and the desk's
+ * secret) is counted by its /48 and its /24 too. It had neither, so a block of addresses each had the bucket's whole
+ * allowance, and the desk's secret could be tried 300 times per ten minutes from every address of it.
  */
-const BY_V4_NETWORK: ReadonlySet<RateBucket> = new Set(['index', 'sync', 'syncobj']);
+const BY_V4_NETWORK: ReadonlySet<RateBucket> = new Set(['index', 'sync', 'syncobj', 'growers']);
 /** The network a request window counts an address in, for `bucket`: its IPv6 /48, or its IPv4 /24 where the bucket is counted so; null for none. */
 export function windowNetwork(bucket: RateBucket, ip: string): string | null {
   if (!UPSTREAM.has(bucket)) return null;

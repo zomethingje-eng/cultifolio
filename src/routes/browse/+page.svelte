@@ -14,7 +14,8 @@
   <title>{title}</title>
   <meta name="description" content={desc} />
   <!-- A filtered view is one of countless combinations: for readers and their links, not for search engines (C2). -->
-  {#if v.filtered || v.qs}<meta name="robots" content="noindex, follow" />{/if}
+  <!-- Round 169 (61.11): nofollow too, so a crawler that reads the page and not robots.txt does not walk on through every filter, sort and page. -->
+  {#if v.filtered || v.qs}<meta name="robots" content="noindex, nofollow" />{/if}
   <link rel="canonical" href="https://cultifolio.com/browse{v.filtered ? v.qs : ''}" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={desc} />

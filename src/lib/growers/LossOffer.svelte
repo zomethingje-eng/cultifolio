@@ -8,12 +8,14 @@
   import { onMount } from 'svelte';
   import { collection } from '$lib/db/collection.svelte';
   import { postingOpen } from './client';
+  import { PAGE_IN_DEMO } from '$lib/db/demo';
 
   let { id, href, recorded }: { id: string; href: string; recorded: string } = $props();
   const kept = $derived(collection.settingRecord(`report-${id}`));
   const answered = $derived(!!kept?.rid || kept?.declined === true);
   let open = $state(false);
-  onMount(() => { void postingOpen().then((o) => { open = o.open; }); });
+  // Not in the example collection: its plants are nobody's (round 169).
+  onMount(() => { if (!PAGE_IN_DEMO) void postingOpen().then((o) => { open = o.open; }); });
   const notNow = () => collection.put('setting', `report-${id}`, { declined: true });
 </script>
 

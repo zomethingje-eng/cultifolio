@@ -49,7 +49,8 @@ function fakeR2() {
     async get(k: string) { const o = objs.get(k); return o ? { json: async () => JSON.parse(new TextDecoder().decode(o.body)), body: o.body, httpMetadata: { contentType: o.type } } : null; }
   };
 }
-const EDITOR = 'a long passphrase only the editor knows';
+// Round 169: the desk opens with a generated editor's key ("DESK-" and six groups of five), not a passphrase.
+const EDITOR = 'DESK-NTEST-KEYAA-BBBBB-CCCCC-DDDDD-EEEEE';
 const sha = async (s: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
 
 let objects: Map<string, ReturnType<typeof fakeStorage>>;
@@ -125,7 +126,7 @@ describe('what waits and what appears', () => {
   });
   it('a photograph waits until accepted, unless the grower\'s are trusted', async () => {
     const g = await grower();
-    const jpg = btoa(String.fromCharCode(0xff, 0xd8, 0xff, 0xda, 0, 2, 0xff, 0xd9));
+    const jpg = btoa(String.fromCharCode(0xff, 0xd8, 0xff, 0xc0, 0, 11, 8, 0, 10, 0, 10, 1, 1, 0x11, 0, 0xff, 0xda, 0, 2, 0xff, 0xd9)); // a frame header first (round 169)
     const a = await send({ ...g, name: 'J. Grower', report: report({ photo: { month: '2026-11' } }), photo: jpg });
     await desk({ op: 'act', act: 'accept', rid: a.body.rid });
     expect((await shown())[0]).toMatchObject({ photo: null }); // the report live, its photograph waiting

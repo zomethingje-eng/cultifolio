@@ -1258,8 +1258,12 @@
       <div class="sum">Record: {EVENT_LABEL[et]} <span class="hint">goes on the timeline below</span></div>
       <div class="fields">
         <!-- Each field with a visible name: the placeholders were the only ones, and went as soon as a word was typed (round fifty-eight; the accessibility review). -->
-        <div class="row">
-          <!-- Round 125 (MYPLANTS 31): the kinds as a grid, one tap each, then the date and a note; the "More ▾" row is gone. -->
+        <div class="row evrow">
+          <!-- Round 125 (MYPLANTS 31): the kinds as a grid, one tap each, then the date and a note; the "More ▾" row is gone.
+               Round 170 (the review hand-off's round 62, the owner's decision 6): the kinds as round chips in a wrapping
+               row, ink when chosen, each a radio kept for the keyboard and screen readers and hidden from sight; the date
+               under them at a field's own height. The page's field rule had caught the radios (each stretched to the width
+               of its box, its word pushed out) and the row's two columns stretched the date to 429 px on a phone. -->
           <fieldset class="evkinds" id="ev-kinds"><legend class="eyebrow">What to record</legend>
             {#each Object.entries(EVENT_LABEL).filter(([k]) => !['audit', 'germinate', 'potup', 'loss', 'propagate', 'acquire'].includes(k)) as [k, label] (k)}<label class="evk" class:on={et === k}><input type="radio" name="evkind" value={k} bind:group={et} />{label}</label>{/each}
           </fieldset>
@@ -1622,7 +1626,7 @@
   .editform { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 12px; padding: 14px 17px; }
   .editform label { display: grid; gap: 4px; }
   .editform label > span, .editform .lbl { font-size: var(--fs-xs); letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink3); font-weight: 700; }
-  .editform input, .editform select, .fields input, .fields select, .fields textarea { width: 100%; font: inherit; font-size: 0.875rem; padding: 8px 11px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--card); color: var(--ink); }
+  .editform input:not([type='radio']):not([type='checkbox']), .editform select, .fields input:not([type='radio']):not([type='checkbox']), .fields select, .fields textarea { width: 100%; font: inherit; font-size: 0.875rem; padding: 8px 11px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--card); color: var(--ink); }
   .wide { grid-column: 1 / -1; }
   .fields { display: grid; gap: 8px; padding: 13px 17px 15px; }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -1697,11 +1701,22 @@
   .idform { display: grid; gap: 10px; padding: 12px 15px; margin: 0 0 14px; }
   .idform fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; }
   .idform fieldset label { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); }
-  .evkinds { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px; flex: 1 1 100%; }
-  .evkinds legend { margin-bottom: 4px; }
-  .evk { display: flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 0 10px; border: 1px solid var(--rule); border-radius: var(--r-sm); cursor: pointer; font-size: var(--fs-sm); }
-  .evk.on { border-color: var(--ink); font-weight: 600; }
-  .evk input { margin: 0; accent-color: var(--accent); }
+  /* Round 170: one column, the date under the kinds at its own height (it stretched beside them to the row's). */
+  .evrow { grid-template-columns: 1fr; align-items: start; gap: 12px; }
+  .evrow > .fl { max-width: 16rem; }
+  .evkinds { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+  .evkinds legend { margin-bottom: 6px; padding: 0; }
+  /* The kinds as the site's round chips (.chipbtn's look), ink when chosen; the radio hidden from sight, kept for keys. */
+  .evk { position: relative; display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 15px; border: 1px solid var(--field-edge); border-radius: 999px; background: var(--card); color: var(--ink2); box-shadow: var(--sh); cursor: pointer; font-size: var(--fs-sm); font-weight: 600; white-space: nowrap; }
+  .evk:hover { color: var(--ink); }
+  .evk.on { background: var(--ink); border-color: var(--ink); color: var(--card); }
+  /* The radio covers its whole chip and draws nothing but its focus ring: a tap or a click lands on the radio itself, and a
+     reader of the page meets a radio (round 170's gate: hidden 1 px under its label, it could be chosen only through the
+     label). The ring is drawn on focus, not only on `:focus-visible`: WebKit holds a radio focused by Tab and the arrow
+     keys as focused but never as focus-visible, so it drew none; on a desktop a click shows it too, on the chip the click
+     has just filled. */
+  .evk input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: inherit; appearance: none; -webkit-appearance: none; background: transparent; cursor: pointer; }
+  .evk input:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
   .measureit { display: grid; align-content: start; gap: 4px; }
   .quietfoot { margin: 22px 0 6px; }
   /* Round 138: the medium and cold nights. */

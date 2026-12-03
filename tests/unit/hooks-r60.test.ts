@@ -93,7 +93,7 @@ describe('headers on every answer (round sixty)', () => {
       const r = await run(path);
       expect(r.headers.get('x-content-type-options')).toBe('nosniff');
       expect(r.headers.get('permissions-policy')).toBe('geolocation=(self), camera=(self), microphone=(), payment=(), usb=()');
-      expect(r.headers.get('strict-transport-security')).toBe('max-age=31536000');
+      expect(r.headers.get('strict-transport-security')).toBe('max-age=31536000; includeSubDomains');
     }
     const refused = await run('/api/sync/vault', { method: 'POST', headers: { origin: 'https://evil.example', 'sec-fetch-site': 'cross-site' } });
     expect(refused.status).toBe(403);

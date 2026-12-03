@@ -63,11 +63,30 @@ export const nextMidnight = (now: number) => Math.floor(now / DAY_MS) * DAY_MS +
 export class Counters extends DurableObject {
   /** Round 140 (GROWERS 34, 35): the object named "growers": the registry of growers and reports, the limits, the desk (`growers-do.ts`). */
   async growers(o: RegistryOp): Promise<unknown> {
+    await this.markKind('growers');
     return registryOp(this.ctx.storage as never, o);
   }
   /** Round 140: an object named "species:<page key>": that species' live reports as its page draws them, and their Helpful marks. */
   async species(o: SpeciesOp): Promise<unknown> {
+    await this.markKind('species');
     return speciesOp(this.ctx.storage as never, o);
+  }
+  /**
+   * Round 169 (the review hand-off's round 61, item 7): the growers' objects are of this class, and its midnight sweep
+   * judges keys by prefix as a vault's: a grower (`g:`), a draft (`d:`), a live card (`c:`) and a Helpful count (`h:`)
+   * would each read as stale and go. Nothing sets the alarm in those objects today; this makes sure nothing can make the
+   * sweep run there. The first call through `growers` or `species` writes `kind`, and `wake`, `tick` and `sweep` read it
+   * (kept in memory once read) and do nothing where it is set. Their own two-day sweep is the registry's (`sweepOnce`).
+   */
+  private kindSeen: string | null | undefined = undefined;
+  private async kindOf(): Promise<string | null> {
+    if (this.kindSeen === undefined) this.kindSeen = (await this.ctx.storage.get<string>(['kind'])).get('kind') ?? null;
+    return this.kindSeen;
+  }
+  private async markKind(kind: 'growers' | 'species'): Promise<void> {
+    if ((await this.kindOf()) === kind) return;
+    await this.ctx.storage.put({ kind });
+    this.kindSeen = kind;
   }
   /**
    * Decide and count one creation. `address` is already keyed (an IPv4 address or an IPv6 /64); `day` is YYYY-MM-DD; `seed` is the count of vaults made before this object existed.
@@ -530,6 +549,7 @@ export class Counters extends DurableObject {
   }
   /** The midnight alarm, set when something sweepable was written and none is set. */
   private async wake(now: number): Promise<void> {
+    if (await this.kindOf()) return; // a growers' object is never swept here (round 169)
     if ((await this.ctx.storage.getAlarm()) == null) await this.ctx.storage.setAlarm(nextMidnight(now));
   }
   /**
@@ -541,6 +561,8 @@ export class Counters extends DurableObject {
     await this.tick(Date.now());
   }
   async tick(now: number): Promise<void> {
+    // A growers' object: no sweep of this class's, and no alarm left to come back (round 169).
+    if (await this.kindOf()) { await this.ctx.storage.deleteAlarm?.(); return; }
     // A sweep that read its page budget and stopped short runs again in a second, from where it stopped (round sixty-one;
     // the server review, 8: an object grown past what one listing can hold failed its alarm and was never swept).
     if ((await this.sweepRun(now)).more) { await this.ctx.storage.setAlarm(now + SWEEP_AGAIN_MS); return; }
@@ -554,6 +576,7 @@ export class Counters extends DurableObject {
   }
   /** One run of the sweep: the keys it deleted. */
   async sweep(now = Date.now()): Promise<string[]> {
+    if (await this.kindOf()) return []; // round 169
     return (await this.sweepRun(now)).stale;
   }
   /**

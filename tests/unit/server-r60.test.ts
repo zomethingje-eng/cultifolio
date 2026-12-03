@@ -369,7 +369,7 @@ describe('a vault open lists the vault at most hourly (round sixty; the server r
 
 describe('the /48 windows (round sixty; the server review, 4 and 9)', () => {
   it('every bucket that costs a call upstream or this Worker real work stops a /48 at four times one address', async () => {
-    const buckets: RateBucket[] = ['forecast', 'names', 'match', 'search', 'searchmiss', 'reference', 'sync', 'syncobj', 'index', 'sheets', 'render'];
+    const buckets: RateBucket[] = ['forecast', 'names', 'match', 'search', 'searchmiss', 'reference', 'sync', 'syncobj', 'index', 'sheets', 'render', 'growers']; // growers since round 169
     vi.spyOn(Date, 'now').mockImplementation(() => T);
     for (const [n, bucket] of buckets.entries()) {
       resetRateLimits();

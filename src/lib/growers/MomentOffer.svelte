@@ -13,13 +13,15 @@
   import { onMount } from 'svelte';
   import { collection } from '$lib/db/collection.svelte';
   import { postingOpen } from './client';
+  import { PAGE_IN_DEMO } from '$lib/db/demo';
 
   let { id, href, moments }: { id: string; href: string; moments: Moment[] } = $props();
   const reported = $derived(!!collection.settingRecord(`report-${id}`)?.rid);
   const shown = $derived(reported ? null : (moments.find((m) => collection.settingRecord(`moment-${id}-${m.k}`)?.declined !== true) ?? null));
   let open = $state(false);
   // Asked only where there is a moment to offer, and quietly: offline, or with no answer, there is no offer.
-  onMount(() => { if (moments.length) void postingOpen().then((o) => { open = o.open; }, () => { open = false; }); });
+  // Not in the example collection: its plants are nobody's (round 169).
+  onMount(() => { if (moments.length && !PAGE_IN_DEMO) void postingOpen().then((o) => { open = o.open; }, () => { open = false; }); });
   const notNow = (k: Moment['k']) => collection.put('setting', `moment-${id}-${k}`, { declined: true });
 </script>
 

@@ -25,7 +25,8 @@
 <svelte:head>
   <title>{title}</title>
   <meta name="description" content={desc} />
-  {#if data.view.qs}<meta name="robots" content="noindex, follow" />{/if}
+  <!-- Round 169 (61.11): nofollow too, so a crawler that reads the page and not robots.txt does not walk on through every filter, sort and page. -->
+  {#if data.view.qs}<meta name="robots" content="noindex, nofollow" />{/if}
   <link rel="canonical" href="https://cultifolio.com/genus/{data.slug}" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={desc} />

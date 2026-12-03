@@ -10,9 +10,15 @@
  *   r:<report id>          a report's index: its grower, species, state (waiting, live, held, down, withdrawn), the
  *                          photograph's state, the reason it was taken down, its flags and whether flags hide it
  *   d:<grower id>:<draft>  the report a draft became, so a post of the same draft replaces it
- *   log:<time>-<n>         every act of the editor, with its day and its reason (rule 6)
+ *   log:<time>-<n>         every act of the editor, with its day and its reason (rule 6); since round 169 every
+ *                          rename too, with the old name and the new, and a rename held for the editor
+ *   df:<address>:<day>     the times of the day's wrong keys at the desk from one address (round 169), swept as the
+ *                          limits' counts are; dft:<day> how many in all that day, which the desk shows
  *   ng:<address>:<day>, nn:<network>:<day>, pd:<grower id>:<day>, fl:<address>:<day>, hp:<address>:<day>   the limits'
- *                          counts, swept after two days as sync's are; `all` the reports in all, against the ceiling
+ *                          counts, swept after two days as sync's are (since round 169 by a flag and a Helpful press
+ *                          too, not only by a post); `all` the reports in all, against the ceiling
+ *   kind                   "growers" or "species", written by the class's own doors (`Counters.growers`, `.species`)
+ *                          so its midnight sweep, which judges vault keys by their prefixes, never runs here (round 169)
  *
  * An object named "species:<page key>" (`speciesOp`) holds that species' live reports as its page draws them (`c:<id>`)
  * and their Helpful marks, so the species page reads one object, never a listing; it is written only from the registry's
@@ -33,9 +39,24 @@ export type PhotoState = 'waiting' | 'live' | 'down';
 export const DOWN_REASONS = ['not first-hand', 'selling something', 'about a person', 'abusive', 'not about this plant', 'a copyright complaint'] as const;
 export const FLAG_REASONS = ['not first-hand', 'selling something', 'about a person', 'abusive', 'wrong plant', 'other'] as const;
 
-export interface Grower { hash: string; name: string; first: string; state: GrowerState; trustPhotos: boolean; recognised: string | null; accepted: boolean }
-export interface ReportIndex { rid: string; gid: string; key: string; draft: string; state: ReportState; photo: PhotoState | null; reason: string | null; flags: string[]; flagsOther: number; hidden: boolean; posted: string; updated: string | null; held: string | null }
-export interface LogEntry { at: string; act: string; rid?: string; gid?: string; reason?: string; pid?: string }
+export interface Grower { hash: string; name: string; first: string; state: GrowerState; trustPhotos: boolean; recognised: string | null; accepted: boolean; pending?: string | null }
+export interface ReportIndex { rid: string; gid: string; key: string; draft: string; state: ReportState; photo: PhotoState | null; reason: string | null; flags: string[]; flagsOther: number; hidden: boolean; posted: string; updated: string | null; held: string | null; said?: FlagSaid[] }
+/** A flag's reason as the reader gave it, with its day (round 169): the last `FLAGS_KEPT` are kept with the report. */
+export interface FlagSaid { reason: string; day: string }
+export const FLAGS_KEPT = 20;
+/** The reasons the desk's Flagged tab puts first: harm to a person before a wrong label (round 169). */
+export const FLAGS_FIRST = ['about a person', 'abusive'] as const;
+export interface LogEntry { at: string; act: string; rid?: string; gid?: string; reason?: string; pid?: string; from?: string; to?: string }
+
+/**
+ * Two names a reader cannot tell apart (round 169): the same after NFKC (which folds look-alike forms such as full-width
+ * letters and ligatures) and case folding, spaces collapsed. A rename to another accepted grower's name so read is held
+ * for the editor; the name stays as it was until the editor accepts it.
+ */
+export const nameFold = (n: string) => n.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();
+
+/** Wrong keys at the desk one address may send in an hour; the next is refused, whatever it is (round 169). */
+export const DESK_FAILS_PER_HOUR = 5;
 /**
  * A problem a reader reported with a species page (round 145; GROWERS 44 b): a lead for the editor, never data. Nothing a
  * reader sends changes a figure; the editor checks it against the source. `new` until the editor has looked: said as not
@@ -62,14 +83,15 @@ export type PostAnswer =
 export type RegistryOp =
   | { op: 'post'; gid: string; hash: string; name: string | null; rid: string; key: string; draft: string; hold: string | null; photo: boolean; day: string; ip: string; net: string | null; now: string; perAddress?: number }
   | { op: 'mine'; gid: string; hash: string }
-  | { op: 'rename'; gid: string; hash: string; name: string }
+  | { op: 'rename'; gid: string; hash: string; name: string; now?: string }
   | { op: 'withdraw'; gid: string; hash: string; rid: string; now: string }
   | { op: 'flag'; rid: string; reason: string; ip: string; day: string; gid: string | null; hash: string | null }
   | { op: 'helpful-limit'; ip: string; day: string }
   | { op: 'helpful-own'; rid: string; gid: string | null; hash: string | null }
   | { op: 'report'; rid: string }
   | { op: 'grower'; gid: string }
-  | { op: 'desk' ; q?: string }
+  | { op: 'desk' ; q?: string; day?: string }
+  | { op: 'desk-try'; ip: string; ok: boolean; now: string; limit?: number }
   | { op: 'act'; act: DeskAct; rid?: string; gid?: string; reason?: string; now: string }
   | { op: 'sweep'; day: string }
   | { op: 'problem'; id: string; slug: string; part: string; what: string; where: string; ip: string; day: string; now: string }
@@ -80,7 +102,36 @@ export type RegistryOp =
   | { op: 'guide-counts' }
   | { op: 'lists' };
 
-export type DeskAct = 'accept' | 'take-down' | 'restore' | 'photo-accept' | 'photo-down' | 'keep' | 'hold' | 'unhold' | 'block' | 'unblock' | 'trust-photos' | 'untrust-photos' | 'recognise' | 'unrecognise';
+export type DeskAct = 'accept' | 'take-down' | 'restore' | 'photo-accept' | 'photo-down' | 'keep' | 'hold' | 'unhold' | 'block' | 'unblock' | 'trust-photos' | 'untrust-photos' | 'recognise' | 'unrecognise' | 'name-accept' | 'name-refuse';
+
+/** A log entry's key: its time and a sequence within the millisecond. */
+async function logKey(s: Storage, now: string): Promise<string> {
+  const seq = (await s.list({ prefix: `log:${now}` })).size;
+  return `log:${now}-${String(seq).padStart(3, '0')}`;
+}
+
+/** Another grower, accepted, whose name reads as `name` (round 169). */
+async function nameTaken(s: Storage, gid: string, name: string): Promise<boolean> {
+  const f = nameFold(name);
+  for (const [k, g] of await s.list<Grower>({ prefix: 'g:' })) if (k.slice(2) !== gid && g.accepted && g.state !== 'blocked' && nameFold(g.name) === f) return true;
+  return false;
+}
+
+/**
+ * A grower's new name (round 169): logged with the old and the new, and held where it reads as another accepted grower's.
+ * Changes `g` in place; returns the log entry to write and whether the name was held.
+ */
+async function renamed(s: Storage, gid: string, g: Grower, name: string, now: string): Promise<{ log: LogEntry; held: boolean }> {
+  const from = g.name;
+  if (await nameTaken(s, gid, name)) { g.pending = name; return { log: { at: now, act: 'rename-held', gid, from, to: name }, held: true }; }
+  g.name = name; g.pending = null;
+  return { log: { at: now, act: 'rename', gid, from, to: name }, held: false };
+}
+
+/** The registry's two-day sweep of the limits' counts, once a UTC day, by whichever door a reader comes through first. */
+async function sweepOnce(s: Storage, day: string) {
+  if ((await one<string>(s, 'swept')) !== day) { await registryOp(s, { op: 'sweep', day: dayBefore(day) }); await s.put({ swept: day }); }
+}
 
 const liveCard = (r: ReportIndex) => r.state === 'live' && !r.hidden;
 
@@ -97,9 +148,11 @@ export async function registryOp(s: Storage, o: RegistryOp): Promise<unknown> {
       const g = await one<Grower>(s, `g:${o.gid}`);
       if (!g || g.hash !== o.hash) return { ok: false, why: 'token' };
       if (g.state === 'blocked') return { ok: false, why: 'blocked' };
-      g.name = o.name;
-      await s.put({ [`g:${o.gid}`]: g });
-      return { ok: true, grower: publicGrower(o.gid, g), views: await liveViews(s, o.gid) };
+      if (o.name === g.name) { if (g.pending) { g.pending = null; await s.put({ [`g:${o.gid}`]: g }); } return { ok: true, held: false, grower: publicGrower(o.gid, g), views: [] }; }
+      const now = o.now ?? new Date().toISOString();
+      const { log, held } = await renamed(s, o.gid, g, o.name, now);
+      await s.put({ [`g:${o.gid}`]: g, [await logKey(s, now)]: log });
+      return { ok: true, held, grower: publicGrower(o.gid, g), views: held ? [] : await liveViews(s, o.gid) };
     }
     case 'withdraw': {
       const g = await one<Grower>(s, `g:${o.gid}`);
@@ -113,6 +166,7 @@ export async function registryOp(s: Storage, o: RegistryOp): Promise<unknown> {
     }
     case 'flag': return flag(s, o);
     case 'helpful-limit': {
+      await sweepOnce(s, o.day);
       const k = `hp:${o.ip}:${o.day}`;
       const n = (await one<number>(s, k)) ?? 0;
       if (n >= GROWER_HELPFUL_PER_DAY) return { ok: false, why: 'address' };
@@ -135,18 +189,45 @@ export async function registryOp(s: Storage, o: RegistryOp): Promise<unknown> {
     }
     case 'desk': {
       const rs = [...(await s.list<ReportIndex>({ prefix: 'r:' })).values()];
-      const gs = [...(await s.list<Grower>({ prefix: 'g:' }))].map(([k, g]) => ({ ...publicGrower(k.slice(2), g), state: g.state, trustPhotos: g.trustPhotos }));
+      const raw = [...(await s.list<Grower>({ prefix: 'g:' }))];
+      // Round 169: a grower whose name reads as another accepted grower's is marked, so the editor sees it before
+      // accepting a first report under it; a rename held for that reason is shown with the name it asked for.
+      const accepted = new Map<string, number>();
+      for (const [, g] of raw) if (g.accepted && g.state !== 'blocked') accepted.set(nameFold(g.name), (accepted.get(nameFold(g.name)) ?? 0) + 1);
+      const gs = raw.map(([k, g]) => ({ ...publicGrower(k.slice(2), g), state: g.state, trustPhotos: g.trustPhotos, pending: g.pending ?? null, sameName: (accepted.get(nameFold(g.name)) ?? 0) - (g.accepted && g.state !== 'blocked' ? 1 : 0) > 0 }));
       const q = o.q?.trim().toLowerCase();
       const log = [...(await s.list<LogEntry>({ prefix: 'log:' })).values()].slice(-200).reverse();
       // Round 145: the problems readers reported, those not yet checked first, then the last fifty the editor checked.
       const ps = [...(await s.list<Problem>({ prefix: 'pr:' })).values()];
       return {
         problems: [...ps.filter((p) => p.state === 'new'), ...ps.filter((p) => p.state === 'checked').slice(-50).reverse()],
-        waiting: rs.filter((r) => r.state === 'waiting' || r.state === 'held' || r.photo === 'waiting'),
-        flagged: rs.filter((r) => r.flags.length || r.flagsOther).filter((r) => r.state === 'live' || r.state === 'held'),
-        growers: q ? gs.filter((g) => g.name.toLowerCase().includes(q)) : gs,
+        // Round 169: what waits for the editor is a report waiting or held, or a live one's photograph; a report its grower
+        // withdrew, or the editor took down, is not (it stayed, with Accept, and Accept published it).
+        waiting: rs.filter((r) => r.state === 'waiting' || r.state === 'held' || (r.state === 'live' && r.photo === 'waiting')),
+        // Flagged, those with a flag about a person or abuse first (round 169), then as they were.
+        flagged: rs.filter((r) => r.flags.length || r.flagsOther).filter((r) => r.state === 'live' || r.state === 'held').map((r, i) => ({ r, i, first: (r.said ?? []).some((x) => (FLAGS_FIRST as readonly string[]).includes(x.reason)) })).sort((a, b) => (a.first === b.first ? a.i - b.i : a.first ? -1 : 1)).map((x) => x.r),
+        growers: q ? gs.filter((g) => g.name.toLowerCase().includes(q) || (g.pending ?? '').toLowerCase().includes(q)) : gs,
+        // Renames held for the editor, wherever the search is.
+        names: gs.filter((g) => g.pending),
+        wrongKeys: o.day ? ((await one<number>(s, `dft:${o.day}`)) ?? 0) : 0,
         log
       };
+    }
+    case 'desk-try': {
+      // Round 169: the desk's key from one address, five wrong in an hour and the sixth refused whatever it is, each wrong
+      // one counted for the day (the desk shows the count; the Worker counts a fault of the kind 'desk' besides).
+      const t = Date.parse(o.now), day = utcDay(o.now), prev = dayBefore(day);
+      await sweepOnce(s, day);
+      const ks = [`df:${o.ip}:${prev}`, `df:${o.ip}:${day}`, `dft:${day}`];
+      const got = await s.get<unknown>(ks);
+      const recent = [...((got.get(ks[0]) as number[]) ?? []), ...((got.get(ks[1]) as number[]) ?? [])].filter((x) => t - x < 3_600_000);
+      const locked = recent.length >= (o.limit ?? DESK_FAILS_PER_HOUR);
+      if (o.ok && !locked) return { ok: true };
+      if (!o.ok) {
+        const today = ((got.get(ks[1]) as number[]) ?? []).filter((x) => t - x < 3_600_000);
+        await s.put({ [ks[1]]: [...today, t], [ks[2]]: ((got.get(ks[2]) as number) ?? 0) + 1 });
+      }
+      return { ok: false, why: locked ? 'locked' : 'key', fails: recent.length + (o.ok ? 0 : 1) };
     }
     case 'act': return act(s, o);
     case 'helpful-tally': {
@@ -187,7 +268,7 @@ export async function registryOp(s: Storage, o: RegistryOp): Promise<unknown> {
       return out;
     }
     case 'problem': {
-      if ((await one<string>(s, 'swept')) !== o.day) { await registryOp(s, { op: 'sweep', day: dayBefore(o.day) }); await s.put({ swept: o.day }); }
+      await sweepOnce(s, o.day);
       const k = `pp:${o.ip}:${o.day}`;
       const got = await s.get<number>([k, 'problems-waiting']);
       const n = got.get(k) ?? 0, waiting = got.get('problems-waiting') ?? 0;
@@ -204,8 +285,7 @@ export async function registryOp(s: Storage, o: RegistryOp): Promise<unknown> {
       if (p.state === 'checked') return { ok: true, problem: p };
       const done: Problem = { ...p, state: 'checked', note: o.note, checked: o.now };
       const waiting = (await one<number>(s, 'problems-waiting')) ?? 1;
-      const seq = (await s.list({ prefix: `log:${o.now}` })).size;
-      await s.put({ [key]: done, 'problems-waiting': Math.max(0, waiting - 1), [`log:${o.now}-${String(seq).padStart(3, '0')}`]: { at: o.now, act: 'problem-checked', pid: o.id, reason: o.note } satisfies LogEntry });
+      await s.put({ [key]: done, 'problems-waiting': Math.max(0, waiting - 1), [await logKey(s, o.now)]: { at: o.now, act: 'problem-checked', pid: o.id, reason: o.note } satisfies LogEntry });
       return { ok: true, problem: done };
     }
     case 'lists': {
@@ -220,7 +300,7 @@ export async function registryOp(s: Storage, o: RegistryOp): Promise<unknown> {
     case 'sweep': {
       const old = (k: string) => { const d = k.split(':').pop()!; return /^\d{4}-\d{2}-\d{2}$/.test(d) && d < o.day; };
       const gone: string[] = [];
-      for (const p of ['ng:', 'nn:', 'pd:', 'fl:', 'hp:', 'pp:']) for (const k of (await s.list({ prefix: p })).keys()) if (old(k)) gone.push(k);
+      for (const p of ['ng:', 'nn:', 'pd:', 'fl:', 'hp:', 'pp:', 'df:', 'dft:']) for (const k of (await s.list({ prefix: p })).keys()) if (old(k)) gone.push(k);
       if (gone.length) await s.delete(gone);
       return { ok: true, swept: gone.length };
     }
@@ -238,8 +318,9 @@ async function liveViews(s: Storage, gid: string): Promise<ViewChange[]> {
 }
 
 async function post(s: Storage, o: Extract<RegistryOp, { op: 'post' }>): Promise<PostAnswer> {
-  // The limits' counts are kept two days at most, as sync's are: the day's first post sweeps the older ones.
-  if ((await one<string>(s, 'swept')) !== o.day) { await registryOp(s, { op: 'sweep', day: dayBefore(o.day) }); await s.put({ swept: o.day }); }
+  // The limits' counts are kept two days at most, as sync's are: the day's first post sweeps the older ones (and since
+  // round 169 the day's first flag, Helpful press or problem, whichever comes first).
+  await sweepOnce(s, o.day);
   const keys = [`g:${o.gid}`, `d:${o.gid}:${o.draft}`, `pd:${o.gid}:${o.day}`, `ng:${o.ip}:${o.day}`, 'all', ...(o.net ? [`nn:${o.net}:${o.day}`] : [])];
   const got = await s.get<unknown>(keys);
   let g = got.get(`g:${o.gid}`) as Grower | undefined;
@@ -256,7 +337,12 @@ async function post(s: Storage, o: Extract<RegistryOp, { op: 'post' }>): Promise
     g = { hash: o.hash, name: o.name, first: o.day, state: 'new', trustPhotos: false, recognised: null, accepted: false };
     puts[`ng:${o.ip}:${o.day}`] = nIp + 1;
     if (o.net) puts[`nn:${o.net}:${o.day}`] = nNet + 1;
-  } else if (o.name && o.name !== g.name) g = { ...g, name: o.name };
+  } else if (o.name && o.name !== g.name && o.name !== g.pending) {
+    // A post may carry a new name: logged and held as a rename is (round 169).
+    g = { ...g };
+    const { log } = await renamed(s, o.gid, g, o.name, o.now);
+    puts[await logKey(s, o.now)] = log;
+  }
   const nDay = (got.get(`pd:${o.gid}:${o.day}`) as number) ?? 0;
   if (nDay >= GROWER_POSTS_PER_DAY) return { ok: false, why: 'grower-day', until: 'midnight UTC' };
   const was = got.get(`d:${o.gid}:${o.draft}`) as string | undefined;
@@ -280,6 +366,7 @@ async function post(s: Storage, o: Extract<RegistryOp, { op: 'post' }>): Promise
 }
 
 async function flag(s: Storage, o: Extract<RegistryOp, { op: 'flag' }>) {
+  await sweepOnce(s, o.day);
   const lk = `fl:${o.ip}:${o.day}`;
   const n = (await one<number>(s, lk)) ?? 0;
   if (n >= GROWER_FLAGS_PER_DAY) return { ok: false, why: 'address', until: 'midnight UTC' };
@@ -293,6 +380,8 @@ async function flag(s: Storage, o: Extract<RegistryOp, { op: 'flag' }>) {
     if (g && g.hash === o.hash && g.accepted && g.state !== 'blocked' && o.gid !== r.gid && !r.flags.includes(o.gid)) { r.flags.push(o.gid); counted = true; }
   }
   if (!counted) r.flagsOther++;
+  // The reason, as the reader gave it, kept with the report for the editor (round 169: it was checked and thrown away).
+  r.said = [...(r.said ?? []), { reason: o.reason, day: o.day }].slice(-FLAGS_KEPT);
   const wasHidden = r.hidden;
   if (r.flags.length >= FLAGS_TO_HIDE) r.hidden = true;
   await s.put({ [lk]: n + 1, [`r:${o.rid}`]: r });
@@ -306,6 +395,14 @@ async function act(s: Storage, o: Extract<RegistryOp, { op: 'act' }>) {
   if (o.rid && !r) return { ok: false, why: 'no such report' };
   if (gid && !g) return { ok: false, why: 'no such grower' };
   if (o.act === 'take-down' && !(DOWN_REASONS as readonly string[]).includes(o.reason ?? '')) return { ok: false, why: 'a reason from the list' };
+  // Round 169: each act on a report only from the states it is for. A grower's withdrawal is the grower's word, and the
+  // desk cannot undo it (Accept on a withdrawn report published it); a report taken down comes back only by Restore.
+  const from: Partial<Record<DeskAct, ReportState[]>> = { accept: ['waiting', 'held'], 'photo-accept': ['waiting', 'held', 'live'], 'photo-down': ['waiting', 'held', 'live'], restore: ['down'], 'take-down': ['waiting', 'held', 'live'], keep: ['live', 'held'] };
+  const allowed = from[o.act];
+  if (allowed && (!r || !allowed.includes(r.state))) return { ok: false, why: r ? `not done: the report is ${r.state}` : 'which report?' };
+  if ((o.act === 'photo-accept' || o.act === 'photo-down') && !r!.photo) return { ok: false, why: 'not done: the report has no photograph' };
+  if ((o.act === 'name-accept' || o.act === 'name-refuse') && !g?.pending) return { ok: false, why: 'not done: no name waits for this grower' };
+  let named: { from: string; to: string } | null = null;
   const puts: Record<string, unknown> = {};
   const views: ViewChange[] = [];
   const show = (x: ReportIndex) => views.push({ key: x.key, rid: x.rid, show: liveCard(x) });
@@ -328,14 +425,15 @@ async function act(s: Storage, o: Extract<RegistryOp, { op: 'act' }>) {
     case 'untrust-photos': g!.trustPhotos = false; break;
     case 'recognise': g!.recognised = utcDay(o.now); break;
     case 'unrecognise': g!.recognised = null; break;
+    case 'name-accept': named = { from: g!.name, to: g!.pending! }; g!.name = g!.pending!; g!.pending = null; break;
+    case 'name-refuse': named = { from: g!.name, to: g!.pending! }; g!.pending = null; break;
   }
   if (r) puts[`r:${r.rid}`] = r;
   if (g && gid) puts[`g:${gid}`] = g;
   // Every act of the editor is written to the desk's log, with its day and its reason (rule 6).
-  const seq = (await s.list({ prefix: `log:${o.now}` })).size;
-  puts[`log:${o.now}-${String(seq).padStart(3, '0')}`] = { at: o.now, act: o.act, ...(o.rid ? { rid: o.rid } : {}), ...(gid ? { gid } : {}), ...(o.reason ? { reason: o.reason } : {}) } satisfies LogEntry;
+  puts[await logKey(s, o.now)] = { at: o.now, act: o.act, ...(o.rid ? { rid: o.rid } : {}), ...(gid ? { gid } : {}), ...(o.reason ? { reason: o.reason } : {}), ...(named ?? {}) } satisfies LogEntry;
   await s.put(puts);
-  if (gid && ['accept', 'recognise', 'unrecognise', 'take-down', 'restore'].includes(o.act)) views.push(...(await liveViews(s, gid)).filter((v) => !views.some((x) => x.rid === v.rid)));
+  if (gid && ['accept', 'recognise', 'unrecognise', 'take-down', 'restore', 'name-accept'].includes(o.act)) views.push(...(await liveViews(s, gid)).filter((v) => !views.some((x) => x.rid === v.rid)));
   return { ok: true, report: r ?? null, grower: g && gid ? { ...publicGrower(gid, g), state: g.state, trustPhotos: g.trustPhotos } : null, views };
 }
 

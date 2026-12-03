@@ -109,6 +109,26 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 170,
+    date: '2026-12-03',
+    reader: "A plant's Record form draws its sixteen kinds as chips, with the date under them.",
+    lines: [
+      "Record… on a plant: the kinds to record are round chips, the chosen one filled, and arrow keys move between them; the date sits under them at a field's height.",
+      "A batch's Covered and a space's dry months are plain tick boxes again, their words whole."
+    ]
+  },
+  {
+    n: 169,
+    date: '2026-12-03',
+    reader: "Growers' reports: the server and the editor's desk made harder to misuse.",
+    lines: [
+      'Nothing can be posted from the example collection: its plants are made up.',
+      "A flag's reason reaches the editor; every change of a grower's name is logged, and one that copies another grower's waits for the editor.",
+      "The server reads a report's photograph to its end, and refuses one over 1,600 px or with anything after the picture.",
+      'Search engines and AI crawlers are kept out of the filtered, sorted and paged views of the catalogue; every page keeps its own address open.'
+    ]
+  },
+  {
     n: 168,
     date: '2026-12-02',
     reader: "A species' \"Where it grows wild\" sits evenly, and the front page's photograph opens the species' page.",

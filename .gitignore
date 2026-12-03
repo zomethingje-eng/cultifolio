@@ -2,6 +2,7 @@
 !/tests/unit/fixtures/r81h-backup-r80-300.cultifolio.zip
 *.local
 .env
+.dev.vars
 .svelte-kit
 .wrangler
 __pycache__/

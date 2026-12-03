@@ -21,6 +21,7 @@ import { photoCheck } from '$lib/growers/photo';
 import { utcDay } from '$lib/growers/card';
 import { matcher } from '$lib/growers/match';
 import { growerTokenHash, growerIdFor, nameProblem, cleanName } from '$lib/growers/key';
+import { parseDeskKey } from '$lib/growers/desk-key';
 import { getIndex, type Platform, type Fetch } from './dossiers';
 import { GROWER_DOC_BYTES, GROWER_PHOTO_BYTES } from './caps';
 import { clientIp, networkKey } from './sync';
@@ -55,11 +56,15 @@ export const postingOpen = (platform: Platform): boolean => /^[0-9a-f]{64}$/.tes
 
 const enc = new TextEncoder();
 const hexOf = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
-/** The desk's passphrase against the Worker's hash, compared in constant time. */
+/**
+ * The desk's key against the Worker's hash, compared in constant time. Since round 169 only a generated editor's key
+ * (`$lib/growers/desk-key`, "DESK-" and 147 bits) is taken: a passphrase a person chose is refused before it is hashed.
+ */
 export async function editorOk(platform: Platform, presented: string | null): Promise<boolean> {
   const want = String((platform?.env as Record<string, unknown> | undefined)?.EDITOR_KEY_HASH ?? '');
-  if (!/^[0-9a-f]{64}$/.test(want) || !presented) return false;
-  const got = hexOf(await crypto.subtle.digest('SHA-256', enc.encode(presented)));
+  const key = parseDeskKey(presented);
+  if (!/^[0-9a-f]{64}$/.test(want) || !key) return false;
+  const got = hexOf(await crypto.subtle.digest('SHA-256', enc.encode(key)));
   let d = 0;
   for (let i = 0; i < 64; i++) d |= got.charCodeAt(i) ^ want.charCodeAt(i);
   return d === 0;
@@ -135,7 +140,8 @@ export async function handlePost(platform: Platform, fetch: Fetch, getClientAddr
   if (!m.page) return refuse(400, 'refused: the species is not a page of the reference, by its key, its name or a synonym', { field: 'species' });
   const ip = clientIp(getClientAddress);
   const now = new Date().toISOString();
-  const hold = holdReason(report.words) ?? holdReason(report.photo?.caption) ?? holdReason(report.medium?.why) ?? holdReason(report.medium?.pot) ?? holdReason(report.medium?.other) ?? (typeof report.cause === 'object' ? holdReason(report.cause.other) : null);
+  // Round 169: the species' name as the grower wrote it is shown ("Written as") and is read for the hold too.
+  const hold = holdReason(report.words) ?? holdReason(report.species?.name) ?? holdReason(report.photo?.caption) ?? holdReason(report.medium?.why) ?? holdReason(report.medium?.pot) ?? holdReason(report.medium?.other) ?? (typeof report.cause === 'object' ? holdReason(report.cause.other) : null);
   const a = await registry<{ ok: boolean; why?: string; until?: string; rid?: string; state?: string; photo?: string | null; replaced?: boolean; first?: boolean; grower?: Grower; views?: ViewChange[] }>(platform, { op: 'post', gid: who.gid, hash: who.hash, name, rid: newRid(), key: m.page.key, draft: report.draft, hold, photo: !!photo, day: utcDay(now), ip, net: networkKey(ip), now, perAddress: perAddressOf(platform) });
   if (!a.ok) return refusal(a.why!, a.until);
   const r2 = store(platform);
@@ -192,4 +198,11 @@ export async function applyViews(platform: Platform, views: readonly ViewChange[
 }
 
 export const editorKeyOf = (request: Request) => request.headers.get('x-editor-key');
+
+/** A fault the owner should hear of, counted by kind in the counter object "vaults" (round 169: a wrong key at the desk). */
+export async function growersFault(platform: Platform, kind: 'desk'): Promise<void> {
+  const n = platform?.env?.COUNTERS as unknown as { idFromName(n: string): unknown; get(id: unknown): { fault?(k: string, now?: number): Promise<void> } } | undefined;
+  if (!n) return;
+  try { await n.get(n.idFromName('vaults')).fault?.(kind); } catch { /* best-effort, as every fault count is */ }
+}
 export { clientIp };

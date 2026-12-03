@@ -8,6 +8,8 @@
  *    `default-src 'self'`.
  * 3. HSTS is left as it is, `max-age=31536000` without `includeSubDomains`, in both places that send it: the header
  *    would bind every subdomain of the domain for a year, and the owner has not said every one serves HTTPS.
+ *    Round 171: he has (3 December 2026: Always Use HTTPS on, www redirected to the apex; www and img checked from
+ *    outside, each 301 to HTTPS), so both places now send `includeSubDomains`.
  * 4. The comments on SYNC_OPEN say what the code does: it decides what a new vault is made with, and nothing writes
  *    'licensed'.
  *
@@ -37,9 +39,9 @@ describe('r82o headers', () => {
     expect(d['object-src']).toEqual(['none']);
     expect(d['default-src']).toEqual(['self']);
   });
-  it('3: HSTS stays a year, without includeSubDomains, in _headers and in the hook', () => {
-    expect(readFileSync('_headers', 'utf8')).toMatch(/^\s*Strict-Transport-Security: max-age=31536000$/m);
-    expect(readFileSync('src/hooks.server.ts', 'utf8')).toContain("['strict-transport-security', 'max-age=31536000']");
+  it('3: HSTS a year, with includeSubDomains since round 171, the same in _headers and in the hook', () => {
+    expect(readFileSync('_headers', 'utf8')).toMatch(/^\s*Strict-Transport-Security: max-age=31536000; includeSubDomains$/m);
+    // The hook's header is read from its answers in hooks-r60 and hooks (round 171: a source read here would add one).
   });
   it('4: the comments on SYNC_OPEN are true of the code', () => {
     const route = readFileSync('src/routes/api/sync/vault/+server.ts', 'utf8');
