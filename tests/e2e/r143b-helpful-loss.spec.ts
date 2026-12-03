@@ -27,7 +27,7 @@ async function grower() {
 
 test('r143b 1: Helpful marks, a second press takes it back, the count follows', async ({ page, request }) => {
   const g = await grower();
-  const p = await (await request.post('/api/growers/post', { data: { ...g, name: 'Helped Grower', report: { format: 1, draft: `h${Date.now()}`, kind: 'growing', basis: 'memory', subject: 'plant', species: { key: 'k1', name: 'Hesperocyparis lusitanica' }, written: '2026-11-29', setting: 'outdoors', hemisphere: 'north', status: { state: 'alive', ageMonths: 60 }, licence: 'CC-BY-4.0', words: 'Hardy here.' } } })).json();
+  const p = await (await request.post('/api/growers/post', { data: { ...g, name: 'Helped Grower', report: { format: 1, draft: `d${[...crypto.getRandomValues(new Uint8Array(14))].map((b) => 'abcdefghjkmnpqrstvwxyz23456789'[b % 30]).join('')}`, kind: 'growing', basis: 'memory', subject: 'plant', species: { key: 'k1', name: 'Hesperocyparis lusitanica' }, written: '2026-11-29', setting: 'outdoors', hemisphere: 'north', status: { state: 'alive', ageMonths: 60 }, licence: 'CC-BY-4.0', words: 'Hardy here.' } } })).json();
   await request.post('/api/growers/desk', { headers: { 'x-editor-key': E2E_EDITOR }, data: { op: 'act', act: 'accept', rid: p.rid } });
   await page.goto(`/growers/report/${p.rid}`); await ready(page);
   const b = page.locator(`#helpful-${p.rid}`);

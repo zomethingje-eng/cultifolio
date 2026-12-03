@@ -12,7 +12,7 @@ import { describe, it, expect } from 'vitest';
 import { cardTitle, ageWords, stateChip, kindTag, basisChip, cutWords, factsLine } from '$lib/growers/card';
 import { RAISED, SETTINGS, type Report } from '$lib/growers/report';
 
-const r = (o: Partial<Report> = {}): Report => ({ format: 1, draft: 'd', kind: 'growing', basis: 'record', subject: 'plant', species: { key: 'k1', name: 'Welwitschia mirabilis' }, written: '2026-11-29', setting: 'greenhouse', hemisphere: 'north', status: { state: 'alive', ageMonths: 6 }, licence: 'CC-BY-4.0', ...o });
+const r = (o: Partial<Report> = {}): Report => ({ format: 1, draft: 'dpppppppppp', kind: 'growing', basis: 'record', subject: 'plant', species: { key: 'k1', name: 'Welwitschia mirabilis' }, written: '2026-11-29', setting: 'greenhouse', hemisphere: 'north', status: { state: 'alive', ageMonths: 6 }, licence: 'CC-BY-4.0', ...o });
 
 describe('the title, by rule', () => {
   it('each way of raising and each setting', () => {

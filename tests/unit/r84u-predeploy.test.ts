@@ -31,7 +31,9 @@ describe('predeploy\'s last line follows the run\'s scope (B12)', () => {
     expect(say({ engines: ['webkit', 'firefox'], extra: ['--workers=2', '--reporter', 'line'] })).toContain('the deploy may go ahead');
     // Chromium and its phone: the corpus tier's gate, said as such.
     expect(say({})).toMatch(/in Chromium \(desktop and phone\)\. That is the gate for a round that changed only the corpus/);
-    expect(say({ extra: ['--project=chromium', '--project=phone'], filtered: ['chromium', 'phone'] })).toMatch(/That is the gate for a round that changed only the corpus/);
+    // Round 172: the corpus tier names the files-read corpus's project too; without it the run is a part.
+    expect(say({ extra: ['--project=chromium', '--project=phone', '--project=files'], filtered: ['chromium', 'phone', 'files'] })).toMatch(/That is the gate for a round that changed only the corpus/);
+    expect(say({ extra: ['--project=chromium', '--project=phone'], filtered: ['chromium', 'phone'] })).toMatch(/^predeploy: the tests selected passed first time/);
     // B12's own run: one spec, repeated; and a name filter, a shard, a subset of engines.
     expect(say({ extra: ['tests/e2e/r82d-record.spec.ts', '--repeat-each=10', '--project=chromium'], filtered: ['chromium'] })).toBe('predeploy: the tests selected passed first time (tests/e2e/r82d-record.spec.ts, --repeat-each, the projects chromium). This was not the run before a deploy, which runs the whole suite in every engine: node scripts/predeploy.mjs --tier=app');
     expect(say({ extra: ['-g', 'backup reminder'], engines: ['webkit', 'firefox'] })).toContain('(a name filter)');

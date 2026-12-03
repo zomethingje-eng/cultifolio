@@ -54,6 +54,8 @@ export const CAUSES: ReadonlyArray<{ k: Cause; label: string }> = [
   { k: 'unsure', label: 'Not sure' }
 ];
 
+/** A draft as the server takes it (round 173): "d" and 10 to 20 symbols of the grower alphabet (`$lib/growers/key`), so never a record's id, which is longer and holds the device's id. */
+export const DRAFT_SHAPE = /^d[abcdefghjkmnpqrstvwxyz23456789]{10,20}$/;
 export const LIMITS = { words: 1500, caption: 80, cause: 40, draft: 40, name: 120, key: 40 } as const;
 
 export interface Report {
@@ -80,7 +82,8 @@ export interface Report {
   words?: string;
   photo?: { month: string; caption?: string };
   /** Format 2 (round 161): counts from the plant's record on the day written, each only where it is one or more. */
-  evidence?: { waterings?: number; repots?: number; photos?: number };
+  /** Round 173: and the log's dated lines, how many (`lines`) and the months of the first and the last. */
+  evidence?: { lines?: number; first?: string; last?: string; waterings?: number; repots?: number; photos?: number };
   licence: typeof LICENCE;
 }
 
@@ -119,7 +122,9 @@ export function checkReport(doc: unknown): { ok: true; report: Report } | { ok: 
   for (const k of Object.keys(doc)) if (!(ALLOWED as readonly string[]).includes(k)) return bad(k, `${k} is not a field a report may hold`);
   const d = doc as Record<string, unknown>;
   if (!(FORMATS as readonly unknown[]).includes(d.format)) return bad('format', `the format is ${FORMATS.join(' or ')}`);
-  if (!isText(d.draft, LIMITS.draft) || !/^[A-Za-z0-9_-]+$/.test(d.draft as string)) return bad('draft', 'the draft id is letters, digits, - and _');
+  // Round 173 (the review hand-off's 64.3): a draft is a keyed hash or a random id, never a record's id, which holds the
+  // device's id and the millisecond the record was made.
+  if (!isText(d.draft, LIMITS.draft) || !DRAFT_SHAPE.test(d.draft as string)) return bad('draft', 'the draft id is "d" and 10 to 20 letters and digits of the grower alphabet, never the id of a record');
   if (!oneOf(d.kind, ['growing', 'loss'])) return bad('kind', 'growing or loss');
   if (!oneOf(d.basis, ['record', 'memory'])) return bad('basis', 'record or memory');
   if (!oneOf(d.subject, ['plant', 'batch'])) return bad('subject', 'plant or batch');
@@ -167,8 +172,12 @@ export function checkReport(doc: unknown): { ok: true; report: Report } | { ok: 
   if ('evidence' in d) {
     if (d.format !== 2) return bad('evidence', 'the counts are format 2\'s');
     if (d.basis !== 'record') return bad('evidence', 'the counts are a report from the record\'s');
-    const e = shape('evidence', d.evidence, { waterings: (x) => isInt(x, 1, 100_000), repots: (x) => isInt(x, 1, 10_000), photos: (x) => isInt(x, 1, 100_000) });
+    const month = (x: unknown) => typeof x === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(x);
+    const e = shape('evidence', d.evidence, { lines: (x) => isInt(x, 0, 1_000_000), first: month, last: month, waterings: (x) => isInt(x, 1, 100_000), repots: (x) => isInt(x, 1, 10_000), photos: (x) => isInt(x, 1, 100_000) });
     if (e || !Object.keys(d.evidence as object).length) return bad('evidence', e ?? 'empty counts are left out, not sent');
+    // Round 173: the log's span is its first and last line's months, both or neither, and only with lines to span.
+    const ev = d.evidence as { lines?: number; first?: string; last?: string };
+    if ((ev.first == null) !== (ev.last == null) || (ev.first != null && (!ev.lines || ev.first > ev.last!))) return bad('evidence', 'the log\'s first and last months go together, first not after last, with its lines');
   }
   if (d.licence !== LICENCE) return bad('licence', `the licence is ${LICENCE}`);
   return { ok: true, report: d as unknown as Report };

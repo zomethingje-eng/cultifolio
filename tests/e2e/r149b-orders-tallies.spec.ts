@@ -36,9 +36,9 @@ async function post(request: APIRequestContext, g: { gid: string; token: string 
 
 test('r149b 1: the orders as links; Most helpful puts the marked report first; the grower\'s marks beside their name and on their page', async ({ page, request }) => {
   const g = await grower();
-  const stamp = Date.now();
-  const first = await post(request, g, 'Ordered Grower', `o1${stamp}`, 'The first of two, never marked.');
-  const second = await post(request, g, 'Ordered Grower', `o2${stamp}`, 'The second of two, marked helpful once.');
+  const stamp = [...crypto.getRandomValues(new Uint8Array(12))].map((x) => 'abcdefghjkmnpqrstvwxyz23456789'[x % 30]).join(''); // a draft in the shape the server takes (round 173)
+  const first = await post(request, g, 'Ordered Grower', `da${stamp}`, 'The first of two, never marked.');
+  const second = await post(request, g, 'Ordered Grower', `db${stamp}`, 'The second of two, marked helpful once.');
   // A reader marks the second.
   await page.goto(`/growers/report/${second.rid}`); await ready(page);
   await page.locator(`#helpful-${second.rid}`).click();

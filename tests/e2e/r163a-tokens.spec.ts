@@ -62,7 +62,7 @@ async function grower() {
 }
 async function postAccepted(request: APIRequestContext, name: string) {
   const g = await grower();
-  const r = { format: 1, draft: `d${Math.random().toString(36).slice(2, 10)}`, kind: 'growing', basis: 'record', subject: 'plant', species: { key: 'k1', name: 'Copiapoa cinerea' }, written: '2026-11-30', setting: 'greenhouse', hemisphere: 'north', status: { state: 'alive', ageMonths: 30 }, licence: 'CC-BY-4.0' };
+  const r = { format: 1, draft: `d${[...crypto.getRandomValues(new Uint8Array(14))].map((b) => 'abcdefghjkmnpqrstvwxyz23456789'[b % 30]).join('')}`, kind: 'growing', basis: 'record', subject: 'plant', species: { key: 'k1', name: 'Copiapoa cinerea' }, written: '2026-11-30', setting: 'greenhouse', hemisphere: 'north', status: { state: 'alive', ageMonths: 30 }, licence: 'CC-BY-4.0' };
   const p = await (await request.post('/api/growers/post', { data: { ...g, name, report: r } })).json();
   expect(p.rid, JSON.stringify(p)).toBeTruthy();
   if (p.state !== 'live') await request.post('/api/growers/desk', { headers: { 'x-editor-key': E2E_EDITOR }, data: { op: 'act', act: 'accept', rid: p.rid } });

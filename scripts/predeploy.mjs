@@ -72,7 +72,8 @@ if (tier && (browsersArg.length || extra.some((a) => a.startsWith('--project')))
   process.exit(1);
 }
 if (tier === 'app' || tier === 'launch') browsersArg.push('all');
-if (tier === 'corpus') { extra.push('--project=chromium', '--project=phone'); delete env.PW_BROWSERS; }
+// Round 172: and the files-read corpus's server (playwright.config.ts, @files), the live site's corpus as it reads it.
+if (tier === 'corpus') { extra.push('--project=chromium', '--project=phone', '--project=files'); delete env.PW_BROWSERS; }
 if (browsersArg.length) env.PW_BROWSERS = [env.PW_BROWSERS, ...browsersArg].filter(Boolean).join(',');
 const INSTALL = 'npx playwright install webkit firefox';
 const engines = namedEngines(env.PW_BROWSERS, extra);

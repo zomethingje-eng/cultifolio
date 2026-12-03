@@ -1,7 +1,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { limited, readBody } from '$lib/server/sync';
-import { registry, editorOk, editorKeyOf, refuse, applyViews, postingOpen, store, ridOk, clientIp, growersFault } from '$lib/server/growers';
+import { registry, editorOk, editorKeyOf, refuse, applyViews, postingOpen, store, ridOk, clientIp, growersFault, purgeDue } from '$lib/server/growers';
 import { utcDay } from '$lib/growers/card';
 import type { DeskAct, ViewChange, ReportIndex, Problem } from '$lib/server/growers-do';
 
@@ -31,6 +31,7 @@ export const POST: RequestHandler = async ({ request, platform, fetch, getClient
   let body: Record<string, unknown> = {};
   try { body = JSON.parse(new TextDecoder().decode(await readBody(request, 4096, 'a desk request'))); } catch { return refuse(400, 'the body is not JSON'); }
   if (body.op === 'list') {
+    await purgeDue(platform, now); // round 173: a desk visit is one of the day's doors for the withdrawn texts' purge
     // What waits and what is flagged, each with its document and its grower, so the editor reads the report itself.
     const d = await registry<{ problems: Problem[]; waiting: ReportIndex[]; flagged: ReportIndex[]; growers: Array<{ id: string; name: string; state: string }>; names: unknown[]; wrongKeys: number; log: unknown[] }>(platform, { op: 'desk', q: typeof body.q === 'string' ? body.q : undefined, day: utcDay(now) });
     const r2 = store(platform);

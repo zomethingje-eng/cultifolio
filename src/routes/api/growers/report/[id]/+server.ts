@@ -2,7 +2,7 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { limited, readBody } from '$lib/server/sync';
 import { registry, store, ridOk } from '$lib/server/growers';
-import type { ReportIndex } from '$lib/server/growers-do';
+import { publicReport, type ReportIndex } from '$lib/server/growers-do';
 
 /**
  * One report: the document and its state. A withdrawn or taken-down report's address says which it was, with the reason
@@ -21,5 +21,5 @@ export const GET: RequestHandler = async ({ params, platform, getClientAddress }
   if (idx.state !== 'live' || idx.hidden) return json({ ...base, state: idx.hidden ? 'hidden' : 'waiting' }, { status: 404, headers: { 'cache-control': 'no-store' } });
   const doc = await (await store(platform)?.get(`growers/v1/report/${idx.rid}.json`))?.json().catch(() => null) as { report: unknown; revisions: unknown[]; writtenAs?: string | null } | null;
   if (!doc) return json({ error: 'the report could not be read just now' }, { status: 503, headers: { 'cache-control': 'no-store' } });
-  return json({ ...base, state: 'live', report: doc.report, writtenAs: doc.writtenAs ?? null, photo: idx.photo === 'live' ? `/api/growers/photo/${idx.rid}` : null }, { headers: { 'cache-control': 'no-store' } });
+  return json({ ...base, state: 'live', report: publicReport(doc.report), writtenAs: doc.writtenAs ?? null, photo: idx.photo === 'live' ? `/api/growers/photo/${idx.rid}` : null }, { headers: { 'cache-control': 'no-store' } });
 };

@@ -20,3 +20,7 @@ export const FLAGS_TO_HIDE = 3;
 /** A report's document and its photograph, at most. */
 export const GROWER_DOC_BYTES = 16_000;
 export const GROWER_PHOTO_BYTES = 1_500_000;
+/** Round 173 (the review hand-off's 64.8): a withdrawn report's text is kept this many days, then deleted; its address still says "withdrawn". */
+export const WITHDRAWN_TEXT_DAYS = 30;
+/** Round 173: the earlier texts a report keeps, the newest; an older one goes when a change would keep more. */
+export const REVISIONS_KEPT = 20;

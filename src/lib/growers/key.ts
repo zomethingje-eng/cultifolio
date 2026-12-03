@@ -32,6 +32,21 @@ export async function deriveGrowerKeys(growerKey: string): Promise<GrowerKeys> {
   return { key, id: await growerIdFor(token), token };
 }
 
+/**
+ * A report's draft id (round 173; the review hand-off's 64.3): "d" and 20 symbols of a keyed hash, under a key derived
+ * from the grower's key, of the record's id and the report's kind. Two synced devices make the same one, so a change from
+ * either replaces the report; nobody without the grower's key can tell from it the record, the device or the time the
+ * record was made. A report from memory has a random draft, made once on the form.
+ */
+export async function draftFor(growerKey: string, recordId: string, kind: 'growing' | 'loss'): Promise<string> {
+  const key = parseVaultKey(growerKey);
+  if (!key) throw new Error('That is not a grower key: expected six groups of five letters and digits.');
+  const root = await crypto.subtle.importKey('raw', enc.encode(key.replace(/-/g, '')), 'HKDF', false, ['deriveKey']);
+  const mac = await crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: enc.encode('cultifolio-grower-v1'), info: enc.encode('draft') }, root, { name: 'HMAC', hash: 'SHA-256', length: 256 }, false, ['sign']);
+  const d = new Uint8Array(await crypto.subtle.sign('HMAC', mac, enc.encode(`${recordId}:${kind}`)));
+  return 'd' + [...d.subarray(0, 20)].map((b) => B32L[b % B32L.length]).join('');
+}
+
 /** A grower's id from their token: "g" and 26 symbols, so it never looks like a vault's. */
 export async function growerIdFor(token: string): Promise<string> {
   const d = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode('grower-id:' + token)));

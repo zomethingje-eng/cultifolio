@@ -186,7 +186,9 @@ async function oldCopy(request: Request): Promise<Response | undefined> {
   }
   return undefined;
 }
-const isShell = (path: string) => SHELLS.includes(path) || /^\/(plants|places|propagation)\/[^/]+$/.test(path);
+// A record's report page too (round 172; the review hand-off's 63.6): /plants/<id>/report and /propagation/<id>/report hold the
+// record's id as a plant's page does, so they are its section's shell, never asked of the server, and open offline.
+const isShell = (path: string) => SHELLS.includes(path) || /^\/(plants|places|propagation)\/[^/]+(?:\/report)?$/.test(path);
 /**
  * The two sections renamed in round nineteen. The server answers the old paths with a 301, but a private page's URL must not
  * reach the server at all (its record id is in it), and offline there is no server: the worker answers the redirect itself,

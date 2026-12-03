@@ -40,7 +40,9 @@ export const DOWN_REASONS = ['not first-hand', 'selling something', 'about a per
 export const FLAG_REASONS = ['not first-hand', 'selling something', 'about a person', 'abusive', 'wrong plant', 'other'] as const;
 
 export interface Grower { hash: string; name: string; first: string; state: GrowerState; trustPhotos: boolean; recognised: string | null; accepted: boolean; pending?: string | null }
-export interface ReportIndex { rid: string; gid: string; key: string; draft: string; state: ReportState; photo: PhotoState | null; reason: string | null; flags: string[]; flagsOther: number; hidden: boolean; posted: string; updated: string | null; held: string | null; said?: FlagSaid[] }
+export interface ReportIndex { rid: string; gid: string; key: string; draft: string; state: ReportState; photo: PhotoState | null; reason: string | null; flags: string[]; flagsOther: number; hidden: boolean; posted: string; updated: string | null; held: string | null; said?: FlagSaid[]; purge?: string | null }
+export { WITHDRAWN_TEXT_DAYS, REVISIONS_KEPT } from '../growers/limits';
+import { WITHDRAWN_TEXT_DAYS } from '../growers/limits';
 /** A flag's reason as the reader gave it, with its day (round 169): the last `FLAGS_KEPT` are kept with the report. */
 export interface FlagSaid { reason: string; day: string }
 export const FLAGS_KEPT = 20;
@@ -74,14 +76,16 @@ interface Storage {
 const one = async <T>(s: Storage, k: string): Promise<T | undefined> => (await s.get<T>([k])).get(k);
 
 /** What the species object should show after an act: the report's card in or out (`show`), on the species named. */
-export interface ViewChange { key: string; rid: string; show: boolean }
+export interface ViewChange { key: string; rid: string; show: boolean; was?: boolean }
+/** Round 173 (64.9): a report's address is told to search engines only when its card is shown, or was shown before this change. */
+export const toAnnounce = (views: readonly ViewChange[]) => [...new Set(views.filter((v) => v.show || v.was).map((v) => v.rid))];
 
 export type PostAnswer =
-  | { ok: true; rid: string; state: ReportState; photo: PhotoState | null; replaced: boolean; first: boolean; grower: Grower; views: ViewChange[] }
-  | { ok: false; why: 'token' | 'blocked' | 'name' | 'address' | 'network' | 'grower-day' | 'total' | 'not-yours'; until?: string };
+  | { ok: true; rid: string; state: ReportState; photo: PhotoState | null; photoGone: boolean; replaced: boolean; first: boolean; grower: Grower; views: ViewChange[] }
+  | { ok: false; why: 'token' | 'blocked' | 'name' | 'address' | 'network' | 'grower-day' | 'total' | 'not-yours' | 'no-photo'; until?: string };
 
 export type RegistryOp =
-  | { op: 'post'; gid: string; hash: string; name: string | null; rid: string; key: string; draft: string; hold: string | null; photo: boolean; day: string; ip: string; net: string | null; now: string; perAddress?: number }
+  | { op: 'post'; gid: string; hash: string; name: string | null; rid: string; key: string; draft: string; hold: string | null; photo: boolean; keepPhoto?: boolean; day: string; ip: string; net: string | null; now: string; perAddress?: number }
   | { op: 'mine'; gid: string; hash: string }
   | { op: 'rename'; gid: string; hash: string; name: string; now?: string }
   | { op: 'withdraw'; gid: string; hash: string; rid: string; now: string }
@@ -94,6 +98,7 @@ export type RegistryOp =
   | { op: 'desk-try'; ip: string; ok: boolean; now: string; limit?: number }
   | { op: 'act'; act: DeskAct; rid?: string; gid?: string; reason?: string; now: string }
   | { op: 'sweep'; day: string }
+  | { op: 'purge-due'; day: string }
   | { op: 'problem'; id: string; slug: string; part: string; what: string; where: string; ip: string; day: string; now: string }
   | { op: 'problem-checked'; id: string; note: string; now: string }
   | { op: 'helpful-tally'; gid: string; reader: string; on: boolean }
@@ -160,11 +165,25 @@ export async function registryOp(s: Storage, o: RegistryOp): Promise<unknown> {
       const r = await one<ReportIndex>(s, `r:${o.rid}`);
       if (!r || r.gid !== o.gid) return { ok: false, why: 'not-yours' };
       if (r.state === 'down') return { ok: false, why: 'not-yours' }; // the editor's act stands
-      r.state = 'withdrawn'; r.updated = o.now;
+      // Round 173 (64.8): the photograph goes at once (the Worker deletes it on `photoGone`), the text after
+      // WITHDRAWN_TEXT_DAYS (`purge`, read by `purge-due`).
+      const was = liveCard(r), photoGone = !!r.photo;
+      if (r.state !== 'withdrawn') r.purge = utcDay(new Date(Date.parse(o.now) + WITHDRAWN_TEXT_DAYS * 86_400_000).toISOString());
+      r.state = 'withdrawn'; r.updated = o.now; r.photo = null;
       await s.put({ [`r:${o.rid}`]: r });
-      return { ok: true, views: [{ key: r.key, rid: r.rid, show: false }, ...(await liveViews(s, o.gid))] };
+      return { ok: true, photoGone, views: [{ key: r.key, rid: r.rid, show: false, was }, ...(await liveViews(s, o.gid))] };
     }
     case 'flag': return flag(s, o);
+    case 'purge-due': {
+      // Round 173 (64.8): the withdrawn reports whose hold has ended, once a UTC day; each marked done, so its text is
+      // deleted once (the Worker deletes it). The index stays, and the address goes on saying "withdrawn".
+      if ((await one<string>(s, 'purged')) === o.day) return { rids: [] };
+      const due = [...(await s.list<ReportIndex>({ prefix: 'r:' })).values()].filter((r) => r.state === 'withdrawn' && r.purge && r.purge <= o.day);
+      const puts: Record<string, unknown> = { purged: o.day };
+      for (const r of due) puts[`r:${r.rid}`] = { ...r, purge: null };
+      await s.put(puts);
+      return { rids: due.map((r) => r.rid) };
+    }
     case 'helpful-limit': {
       await sweepOnce(s, o.day);
       const k = `hp:${o.ip}:${o.day}`;
@@ -314,7 +333,7 @@ export const publicGrower = (gid: string, g: Grower) => ({ id: gid, name: g.name
 /** Every live report of a grower, to redraw their name and count on its species' cards. */
 async function liveViews(s: Storage, gid: string): Promise<ViewChange[]> {
   const all = await s.list<ReportIndex>({ prefix: 'r:' });
-  return [...all.values()].filter((r) => r.gid === gid && liveCard(r)).map((r) => ({ key: r.key, rid: r.rid, show: true }));
+  return [...all.values()].filter((r) => r.gid === gid && liveCard(r)).map((r) => ({ key: r.key, rid: r.rid, show: true, was: true }));
 }
 
 async function post(s: Storage, o: Extract<RegistryOp, { op: 'post' }>): Promise<PostAnswer> {
@@ -354,15 +373,22 @@ async function post(s: Storage, o: Extract<RegistryOp, { op: 'post' }>): Promise
   // The rules (GROWERS 35 b): words holding an address, an email or a phone number are held, whoever wrote them; a grower
   // with no accepted report waits; an accepted grower's report, or change, is live at once; a held grower's waits again.
   const state: ReportState = o.hold ? 'held' : g.state === 'accepted' ? 'live' : 'waiting';
-  const photo: PhotoState | null = o.photo ? (g.trustPhotos && g.state === 'accepted' ? 'live' : 'waiting') : replaced ? prev!.photo : null;
+  // Round 173 (64.7): a change says what it does with the photograph: a new one replaces it (its object written over),
+  // `keepPhoto` keeps it as it stood, and neither removes it (the Worker deletes the object on `photoGone`). A keep with
+  // no photograph to keep is refused.
+  const had = replaced ? prev!.photo : null;
+  if (o.keepPhoto && !o.photo && !had) return { ok: false, why: 'no-photo' };
+  const photo: PhotoState | null = o.photo ? (g.trustPhotos && g.state === 'accepted' ? 'live' : 'waiting') : o.keepPhoto ? had : null;
+  const photoGone = !!had && !o.photo && !o.keepPhoto;
   const r: ReportIndex = { rid, gid: o.gid, key: o.key, draft: o.draft, state, photo, reason: null, flags: replaced ? prev!.flags : [], flagsOther: replaced ? prev!.flagsOther : 0, hidden: replaced ? prev!.hidden : false, posted: replaced ? prev!.posted : o.now, updated: replaced ? o.now : null, held: o.hold };
   Object.assign(puts, { [`g:${o.gid}`]: g, [`r:${rid}`]: r, [`d:${o.gid}:${o.draft}`]: rid, [`pd:${o.gid}:${o.day}`]: nDay + 1, ...(replaced ? {} : { all: all + 1 }) });
   await s.put(puts);
   const views: ViewChange[] = [];
-  if (replaced && prev!.key !== o.key) views.push({ key: prev!.key, rid, show: false });
-  views.push({ key: o.key, rid, show: liveCard(r) });
+  const shown = replaced && liveCard(prev!);
+  if (replaced && prev!.key !== o.key) views.push({ key: prev!.key, rid, show: false, was: shown });
+  views.push({ key: o.key, rid, show: liveCard(r), was: shown && prev!.key === o.key });
   if (liveCard(r)) views.push(...(await liveViews(s, o.gid)).filter((v) => v.rid !== rid));
-  return { ok: true, rid, state, photo, replaced, first, grower: g, views };
+  return { ok: true, rid, state, photo, photoGone, replaced, first, grower: g, views };
 }
 
 async function flag(s: Storage, o: Extract<RegistryOp, { op: 'flag' }>) {
@@ -385,7 +411,7 @@ async function flag(s: Storage, o: Extract<RegistryOp, { op: 'flag' }>) {
   const wasHidden = r.hidden;
   if (r.flags.length >= FLAGS_TO_HIDE) r.hidden = true;
   await s.put({ [lk]: n + 1, [`r:${o.rid}`]: r });
-  return { ok: true, hidden: r.hidden, views: !wasHidden && r.hidden ? [{ key: r.key, rid: r.rid, show: false }] : [] };
+  return { ok: true, hidden: r.hidden, views: !wasHidden && r.hidden ? [{ key: r.key, rid: r.rid, show: false, was: r.state === 'live' }] : [] };
 }
 
 async function act(s: Storage, o: Extract<RegistryOp, { op: 'act' }>) {
@@ -405,7 +431,8 @@ async function act(s: Storage, o: Extract<RegistryOp, { op: 'act' }>) {
   let named: { from: string; to: string } | null = null;
   const puts: Record<string, unknown> = {};
   const views: ViewChange[] = [];
-  const show = (x: ReportIndex) => views.push({ key: x.key, rid: x.rid, show: liveCard(x) });
+  const wasLive = r ? liveCard(r) : false;
+  const show = (x: ReportIndex) => views.push({ key: x.key, rid: x.rid, show: liveCard(x), was: wasLive });
   switch (o.act) {
     case 'accept':
       // Accepting a first report accepts the grower: their next reports are live at once.
@@ -442,6 +469,16 @@ async function act(s: Storage, o: Extract<RegistryOp, { op: 'act' }>) {
 /** A live report as the species page draws it: the document, its grower's name, count and mark, its photograph's address, its Helpful count. */
 export interface Card { rid: string; report: unknown; grower: { id: string; name: string; reports: number; recognised: string | null }; photo: string | null; posted: string; updated: string | null; helpful: number }
 
+/**
+ * A report as any reader is given it (round 173; the review hand-off's 64.3): without its draft, the grower's own name for
+ * the report, which only the device and the registry need. Every public answer reads a report through this.
+ */
+export function publicReport<T>(report: T): T {
+  if (!report || typeof report !== 'object' || !('draft' in report)) return report;
+  const { draft: _, ...rest } = report as Record<string, unknown>;
+  return rest as T;
+}
+
 export type SpeciesOp =
   | { op: 'read' }
   | { op: 'show'; card: Omit<Card, 'helpful'> }
@@ -452,11 +489,11 @@ export async function speciesOp(s: Storage, o: SpeciesOp): Promise<unknown> {
   switch (o.op) {
     case 'read': {
       const cards = [...(await s.list<Card>({ prefix: 'c:' })).values()];
-      return { cards: cards.sort((a, b) => (a.posted < b.posted ? 1 : -1)) };
+      return { cards: cards.map((c) => ({ ...c, report: publicReport(c.report) })).sort((a, b) => (a.posted < b.posted ? 1 : -1)) };
     }
     case 'show': {
       const prev = await one<Card>(s, `c:${o.card.rid}`);
-      await s.put({ [`c:${o.card.rid}`]: { ...o.card, helpful: prev?.helpful ?? (await one<number>(s, `h:${o.card.rid}`)) ?? 0 } });
+      await s.put({ [`c:${o.card.rid}`]: { ...o.card, report: publicReport(o.card.report), helpful: prev?.helpful ?? (await one<number>(s, `h:${o.card.rid}`)) ?? 0 } });
       return { ok: true };
     }
     case 'hide': {

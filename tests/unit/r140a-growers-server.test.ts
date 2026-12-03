@@ -22,12 +22,16 @@ import { deriveKeys } from '$lib/sync/crypto';
 import { GROWER_POSTS_PER_DAY, NEW_GROWERS_PER_ADDRESS, GROWER_FLAGS_PER_DAY } from '$lib/server/caps';
 import type { Report } from '$lib/growers/report';
 
-vi.mock('$lib/server/dossiers', () => ({
-  getIndex: async () => [
-    { key: 'k339841', slug: 'welwitschia-mirabilis', name: 'Welwitschia mirabilis', syn: ['Welwitschia bainesii'] },
-    { key: 'k1', slug: 'aloe-vera', name: 'Aloe vera' }
-  ]
-}));
+// Round 172: the growers' code finds a species through the lookups (growers-species), here over a small list by the same
+// rule (r172a holds the lookups' match to the index's).
+vi.mock('$lib/server/growers-species', async () => {
+  const { matcher } = await import('$lib/growers/match');
+  const list = [
+    { key: 'k339841' as const, slug: 'welwitschia-mirabilis', name: 'Welwitschia mirabilis', syn: ['Welwitschia bainesii'] },
+    { key: 'k1' as const, slug: 'aloe-vera', name: 'Aloe vera' }
+  ];
+  return { speciesMatch: async (_p: unknown, _f: unknown, s: { key: string; name: string }) => matcher(list)(s), pagesOfKeys: async (_p: unknown, _f: unknown, keys: string[]) => list.filter((e) => keys.includes(e.key)) };
+});
 const { handlePost, holdReason, editorOk, applyViews } = await import('$lib/server/growers');
 const { POST: deskPOST } = await import('../../src/routes/api/growers/desk/+server');
 
@@ -64,7 +68,7 @@ beforeEach(async () => {
   platform = { env: { COUNTERS, STORE: r2, EDITOR_KEY_HASH: await sha(EDITOR) } } as never;
 });
 
-const report = (o: Partial<Report> = {}): Report => ({ format: 1, draft: 'd1', kind: 'growing', basis: 'record', subject: 'plant', species: { key: 'k339841', name: 'Welwitschia mirabilis' }, written: '2026-11-29', setting: 'greenhouse', hemisphere: 'north', status: { state: 'alive', ageMonths: 30 }, licence: 'CC-BY-4.0', words: 'Pure pumice, watered often.', ...o });
+const report = (o: Partial<Report> = {}): Report => ({ format: 1, draft: 'dbppppppppp', kind: 'growing', basis: 'record', subject: 'plant', species: { key: 'k339841', name: 'Welwitschia mirabilis' }, written: '2026-11-29', setting: 'greenhouse', hemisphere: 'north', status: { state: 'alive', ageMonths: 30 }, licence: 'CC-BY-4.0', words: 'Pure pumice, watered often.', ...o });
 const grower = async () => { const k = await deriveGrowerKeys(newGrowerKey()); return { gid: k.id, token: k.token }; };
 let ipN = 0;
 const send = async (body: unknown, ip = `203.0.113.${++ipN % 250}`) => {
@@ -109,7 +113,7 @@ describe('what waits and what appears', () => {
     expect(mine.reports.map((r) => r.state)).toEqual(['waiting']);
     expect(await desk({ op: 'act', act: 'accept', rid: a.body.rid })).toMatchObject({ status: 200 });
     expect((await shown()).map((c) => c.rid)).toEqual([a.body.rid]);
-    const b = await send({ ...g, report: report({ draft: 'd2', species: { key: 'k1', name: 'Aloe vera' } }) });
+    const b = await send({ ...g, report: report({ draft: 'dcppppppppp', species: { key: 'k1', name: 'Aloe vera' } }) });
     expect(b.body.state).toBe('live');
     expect((await shown('k1')).map((c) => c.grower)).toEqual([expect.objectContaining({ name: 'J. Grower', reports: 2 })]);
     expect((await shown())[0].grower.reports).toBe(2); // the first card's count redrawn too
@@ -118,7 +122,7 @@ describe('what waits and what appears', () => {
     const g = await grower();
     const a = await send({ ...g, name: 'J. Grower', report: report() });
     await desk({ op: 'act', act: 'accept', rid: a.body.rid });
-    const b = await send({ ...g, report: report({ draft: 'd2', words: 'Buy mine at www.example-shop.com' }) });
+    const b = await send({ ...g, report: report({ draft: 'dcppppppppp', words: 'Buy mine at www.example-shop.com' }) });
     expect(b.body).toMatchObject({ state: 'held', held: 'a web address' });
     expect(holdReason('Watered from 1981–2010 notes, a 30 cm pot')).toBeNull();
     expect(holdReason('call +1 (412) 555 0199')).toBe('a phone number');
@@ -131,7 +135,7 @@ describe('what waits and what appears', () => {
     await desk({ op: 'act', act: 'accept', rid: a.body.rid });
     expect((await shown())[0]).toMatchObject({ photo: null }); // the report live, its photograph waiting
     await desk({ op: 'act', act: 'trust-photos', gid: g.gid });
-    const b = await send({ ...g, report: report({ draft: 'd2', photo: { month: '2026-11' } }), photo: jpg });
+    const b = await send({ ...g, report: report({ draft: 'dcppppppppp', photo: { month: '2026-11' } }), photo: jpg });
     expect(b.body.photo).toBe('live');
   });
   it('a change keeps the address and the earlier text; a withdrawal says withdrawn', async () => {
@@ -150,9 +154,9 @@ describe('what waits and what appears', () => {
     const a = await send({ ...g, name: 'J. Grower', report: report() });
     await desk({ op: 'act', act: 'accept', rid: a.body.rid });
     await desk({ op: 'act', act: 'hold', gid: g.gid });
-    expect((await send({ ...g, report: report({ draft: 'd2' }) })).body.state).toBe('waiting');
+    expect((await send({ ...g, report: report({ draft: 'dcppppppppp' }) })).body.state).toBe('waiting');
     await desk({ op: 'act', act: 'block', gid: g.gid });
-    expect((await send({ ...g, report: report({ draft: 'd3' }) })).status).toBe(403);
+    expect((await send({ ...g, report: report({ draft: 'ddppppppppp' }) })).status).toBe(403);
     expect((await shown()).length).toBe(1); // what is live stays unless taken down
   });
 });
@@ -167,7 +171,7 @@ describe('flags', () => {
     expect((await shown()).length).toBe(1);
     for (let i = 0; i < 3; i++) {
       const f = await grower();
-      const p = await send({ ...f, name: `Flagger ${i}`, report: report({ draft: `f${i}`, species: { key: 'k1', name: 'Aloe vera' } }) });
+      const p = await send({ ...f, name: `Flagger ${i}`, report: report({ draft: `dfffffffff${'abc'[i]}`, species: { key: 'k1', name: 'Aloe vera' } }) });
       await desk({ op: 'act', act: 'accept', rid: p.body.rid });
       const ans = (await registryOp(reg as never, { op: 'flag', rid: a.body.rid as string, reason: 'abusive', ip: `192.0.2.${100 + i}`, day: '2026-11-29', gid: f.gid, hash: await growerTokenHash(f.token) })) as { views: never[] };
       await applyViews(platform, ans.views);
@@ -187,15 +191,15 @@ describe('flags', () => {
 describe('the limits and the species\' list', () => {
   it('two posts to one species in the same instant: both are in its list', async () => {
     const [g1, g2] = [await grower(), await grower()];
-    for (const g of [g1, g2]) { const a = await send({ ...g, name: 'Grower', report: report({ draft: 'first' }) }); await desk({ op: 'act', act: 'accept', rid: a.body.rid }); }
-    const both = await Promise.all([send({ ...g1, report: report({ draft: 'x' }) }), send({ ...g2, report: report({ draft: 'y' }) })]);
+    for (const g of [g1, g2]) { const a = await send({ ...g, name: 'Grower', report: report({ draft: 'dfwrstppppp' }) }); await desk({ op: 'act', act: 'accept', rid: a.body.rid }); }
+    const both = await Promise.all([send({ ...g1, report: report({ draft: 'dxppppppppp' }) }), send({ ...g2, report: report({ draft: 'dyppppppppp' }) })]);
     expect(both.map((b) => b.body.state)).toEqual(['live', 'live']);
     expect((await shown()).length).toBe(4);
   });
   it('ten posts or changes a day for a grower; new growers per address', async () => {
     const g = await grower();
-    for (let i = 0; i < GROWER_POSTS_PER_DAY; i++) expect((await send({ ...g, name: 'Busy', report: report({ draft: `n${i}` }) })).status).toBe(200);
-    expect(await send({ ...g, report: report({ draft: 'n99' }) })).toMatchObject({ status: 429, body: { limit: 'grower-day', error: expect.stringContaining('midnight UTC') } });
+    for (let i = 0; i < GROWER_POSTS_PER_DAY; i++) expect((await send({ ...g, name: 'Busy', report: report({ draft: `dnnnnnnnnn${'abcdefghjk'[i]}` }) })).status).toBe(200);
+    expect(await send({ ...g, report: report({ draft: 'dnkkppppppp' }) })).toMatchObject({ status: 429, body: { limit: 'grower-day', error: expect.stringContaining('midnight UTC') } });
     for (let i = 0; i < NEW_GROWERS_PER_ADDRESS; i++) expect((await send({ ...(await grower()), name: 'New', report: report() }, '198.51.100.77')).status).toBe(200);
     expect(await send({ ...(await grower()), name: 'New', report: report() }, '198.51.100.77')).toMatchObject({ status: 429, body: { limit: 'address' } });
   });

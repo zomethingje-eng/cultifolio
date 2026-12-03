@@ -22,7 +22,7 @@ import { readGuide, guideFor, renderBody, DEPART } from '$lib/growers/guide';
 import { photoCheck } from '$lib/growers/photo';
 import type { Accession, PlantEvent } from '$lib/db/types';
 
-const base = (o: Partial<Report> = {}): Report => ({ format: 1, draft: 'd1', kind: 'growing', basis: 'record', subject: 'plant', species: { key: 'k339841', name: 'Welwitschia mirabilis' }, written: '2026-11-29', setting: 'greenhouse', hemisphere: 'north', status: { state: 'alive', ageMonths: 30 }, licence: 'CC-BY-4.0', ...o });
+const base = (o: Partial<Report> = {}): Report => ({ format: 1, draft: 'dbppppppppp', kind: 'growing', basis: 'record', subject: 'plant', species: { key: 'k339841', name: 'Welwitschia mirabilis' }, written: '2026-11-29', setting: 'greenhouse', hemisphere: 'north', status: { state: 'alive', ageMonths: 30 }, licence: 'CC-BY-4.0', ...o });
 
 describe('the report\'s format', () => {
   it('a document as built is taken', () => {
@@ -50,7 +50,7 @@ describe('a report built from the record', () => {
   const plant: Accession = { id: 'r1', acc: '2026-0011', taxonName: 'Welwitschia mirabilis', status: 'growing', acquired: '2024-05-14', sourceFrom: 'Mesa Garden', sourceForm: 'seedling', price: '$40', notes: 'keeps sulking', medStep: 'all', medParts: ['pumice'], medPot: '30 cm deep' } as Accession;
   const water = (d: string): PlantEvent => ({ id: d, acc: 'r1', d, t: 'water' });
   const events: PlantEvent[] = ['2026-10-01', '2026-10-05', '2026-10-09', '2026-10-13', '2026-10-18'].map(water);
-  const r = fromRecord({ kind: 'growing', draft: 'd1', written: '2026-11-29', species: { key: 'k339841', name: 'Welwitschia mirabilis' }, plant, events, space: { type: 'greenhouse', indoor: false, floorC: 5, lightHours: null, ppfd: null, dryMonths: null }, hemisphere: 'north', climate: { koppen: 'Dfa', usda: '6b' } });
+  const r = fromRecord({ kind: 'growing', draft: 'dbppppppppp', written: '2026-11-29', species: { key: 'k339841', name: 'Welwitschia mirabilis' }, plant, events, space: { type: 'greenhouse', indoor: false, floorC: 5, lightHours: null, ppfd: null, dryMonths: null }, hemisphere: 'north', climate: { koppen: 'Dfa', usda: '6b' } });
   it('holds what the record says by rule, and passes the check', () => {
     expect(checkReport(r).ok).toBe(true);
     expect(r).toMatchObject({ raised: 'seed', since: '2024-05', setting: 'greenhouse', status: { state: 'alive', ageMonths: 30 }, watered: { medianDays: 4, gaps: 4 }, cold: { floorC: 5 }, medium: { step: 'all', parts: ['pumice'], pot: '30 cm deep' }, climate: { koppen: 'Dfa', usda: '6b' } });
@@ -60,7 +60,7 @@ describe('a report built from the record', () => {
     for (const never of ['2026-0011', 'Mesa Garden', '$40', 'sulking', 'Pittsburgh', 'lat', 'lon']) expect(text).not.toContain(never);
   });
   it('a chip left out is absent, not empty', () => {
-    const r2 = fromRecord({ kind: 'growing', draft: 'd1', written: '2026-11-29', species: { key: 'k339841', name: 'Welwitschia mirabilis' }, plant, events, space: { type: 'greenhouse', floorC: 5 }, hemisphere: 'north', leaveOut: new Set(['medium', 'floor', 'watered']) });
+    const r2 = fromRecord({ kind: 'growing', draft: 'dbppppppppp', written: '2026-11-29', species: { key: 'k339841', name: 'Welwitschia mirabilis' }, plant, events, space: { type: 'greenhouse', floorC: 5 }, hemisphere: 'north', leaveOut: new Set(['medium', 'floor', 'watered']) });
     expect('medium' in r2 || 'cold' in r2 || 'watered' in r2).toBe(false);
     expect(checkReport(r2).ok).toBe(true);
   });

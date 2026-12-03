@@ -18,7 +18,8 @@ import { enginesNamed, CHROMIUM_ONLY, CHROMIUM_ONLY_TITLES, chromiumOnly } from 
 
 const root = resolve(__dirname, '../..');
 type Project = { name: string; grep?: RegExp | RegExp[]; grepInvert?: RegExp | RegExp[]; use?: Record<string, unknown> };
-type Config = { projects: Project[]; webServer: { url?: string; port?: number; timeout?: number }; use: Record<string, unknown> };
+type Server = { url?: string; port?: number; timeout?: number; command?: string };
+type Config = { projects: Project[]; webServer: Server[]; use: Record<string, unknown> };
 
 const saved = { PW_BROWSERS: process.env.PW_BROWSERS, PW_CHROMIUM: process.env.PW_CHROMIUM };
 afterEach(() => {
@@ -34,18 +35,23 @@ const list = (r: RegExp | RegExp[] | undefined) => (r === undefined ? [] : Array
 const runs = (p: Project, line: string) => list(p.grep).every((r) => r.test(line)) && !list(p.grepInvert).some((r) => r.test(line));
 
 describe('the run waits for an answer, not an open port (H3)', () => {
-  it('webServer names the front page by url, with no port, and allows the slow start its three minutes', async () => {
+  it('each webServer names its front page by url, with no port, and allows the slow start its three minutes', async () => {
     const c = await config({});
-    expect(c.webServer.port).toBeUndefined();
-    expect(c.webServer.url).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/$/);
-    expect(c.webServer.timeout).toBeGreaterThanOrEqual(180_000);
+    expect(c.webServer).toHaveLength(2); // round 172: the second reads its corpus through the lookup files
+    for (const w of c.webServer) {
+      expect(w.port).toBeUndefined();
+      expect(w.url).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/$/);
+      expect(w.timeout).toBeGreaterThanOrEqual(180_000);
+    }
+    expect(c.webServer[0].command).toMatch(/^npm run build && /); // the first builds; the second serves that build
+    expect(c.webServer[1].command).toMatch(/^npx tsx scripts\/dev\/files-corpus\.ts \.wrangler\/state-files && npx wrangler dev .*--persist-to \.wrangler\/state-files/);
   });
 });
 
 describe('the projects (H2)', () => {
   it('by default: Chromium, and the Chromium phone at Safari\'s page on an iPhone (390 x 664, touch, mobile, its user agent)', async () => {
     const c = await config({});
-    expect(c.projects.map((p) => p.name)).toEqual(['chromium', 'phone']);
+    expect(c.projects.map((p) => p.name)).toEqual(['chromium', 'phone', 'files']);
     const phone = c.projects[1].use!;
     expect(phone.browserName).toBe('chromium');
     expect(phone.viewport).toEqual({ width: 390, height: 664 });
@@ -61,9 +67,19 @@ describe('the projects (H2)', () => {
     expect([runs(desk, 'chromium a.spec.ts t'), runs(phone, 'phone a.spec.ts t')]).toEqual([true, false]);
   });
 
+  it('a test tagged @files runs in the files project alone, against the second server (round 172)', async () => {
+    const c = await config({ PW_BROWSERS: 'webkit,firefox' });
+    const by = Object.fromEntries(c.projects.map((p) => [p.name, p]));
+    for (const p of c.projects) expect([p.name, runs(p, `${p.name} a.spec.ts t @files`)]).toEqual([p.name, p.name === 'files']);
+    expect(runs(by.files, 'files a.spec.ts t')).toBe(false);
+    expect(by.files.use!.browserName).toBe('chromium');
+    expect(String(by.files.use!.baseURL)).toBe(c.webServer[1].url!.replace(/\/$/, ''));
+    expect(c.use.baseURL).toBe(c.webServer[0].url!.replace(/\/$/, ''));
+  });
+
   it('PW_BROWSERS=webkit,firefox adds WebKit, the iPhone in WebKit and Firefox; the iPhone runs the phone tests only, and no engine runs a Chromium-only test', async () => {
     const c = await config({ PW_BROWSERS: 'webkit,firefox' });
-    expect(c.projects.map((p) => p.name)).toEqual(['chromium', 'phone', 'webkit', 'phone-webkit', 'firefox']);
+    expect(c.projects.map((p) => p.name)).toEqual(['chromium', 'phone', 'files', 'webkit', 'phone-webkit', 'firefox']);
     const by = Object.fromEntries(c.projects.map((p) => [p.name, p]));
     expect(by['phone-webkit'].use!.browserName ?? by['phone-webkit'].use!.defaultBrowserType).toBe('webkit');
     expect(by['phone-webkit'].use!.viewport).toEqual({ width: 390, height: 664 });
@@ -84,7 +100,7 @@ describe('the projects (H2)', () => {
     expect(c.use.launchOptions).toBeUndefined();
     for (const p of c.projects) {
       const exe = (p.use!.launchOptions as { executablePath?: string } | undefined)?.executablePath;
-      expect([p.name, exe]).toEqual([p.name, p.name === 'chromium' || p.name === 'phone' ? '/opt/some/chrome' : undefined]);
+      expect([p.name, exe]).toEqual([p.name, p.name === 'chromium' || p.name === 'phone' || p.name === 'files' ? '/opt/some/chrome' : undefined]);
     }
   });
 });

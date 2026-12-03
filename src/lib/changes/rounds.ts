@@ -109,6 +109,26 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 173,
+    date: '2026-12-03',
+    reader: "A grower's report says only what the record holds, and sends nothing before it is posted.",
+    lines: [
+      "A batch counts what came up, not what was sown, and a record with no log says \"no log yet\" and claims no age.",
+      "A plant's setting is read along its space's path (a bench in a greenhouse is the greenhouse), and the form asks where the record cannot say.",
+      "The report's draft id is a keyed hash that holds nothing of your device; your key is made at your first post, and a species page asks for your reports only after you post there; Helpful sends nothing of yours.",
+      "\"Change it\" opens the report as posted, its photograph kept, replaced or removed; a withdrawn report's photograph is deleted at once and its text after 30 days; search engines hear of a report only once it is shown."
+    ]
+  },
+  {
+    n: 172,
+    date: '2026-12-03',
+    reader: "A grower's report can be written from memory and posted, with a photograph.",
+    lines: [
+      "Write from memory opens for every species again, and a post finds its species: both had asked the server for something the live reference no longer serves.",
+      "A photograph chosen for a report reaches the preview; a report page opens from the device, offline too; your own waiting report shows on the species page however you reach it."
+    ]
+  },
+  {
     n: 170,
     date: '2026-12-03',
     reader: "A plant's Record form draws its sixteen kinds as chips, with the date under them.",

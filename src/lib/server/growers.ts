@@ -19,13 +19,14 @@ import { json } from '@sveltejs/kit';
 import { checkReport, type Report } from '$lib/growers/report';
 import { photoCheck } from '$lib/growers/photo';
 import { utcDay } from '$lib/growers/card';
-import { matcher } from '$lib/growers/match';
+import type { Match } from '$lib/growers/match';
 import { growerTokenHash, growerIdFor, nameProblem, cleanName } from '$lib/growers/key';
 import { parseDeskKey } from '$lib/growers/desk-key';
-import { getIndex, type Platform, type Fetch } from './dossiers';
+import type { Platform, Fetch } from './dossiers';
+import { speciesMatch, pagesOfKeys } from './growers-species';
 import { GROWER_DOC_BYTES, GROWER_PHOTO_BYTES } from './caps';
 import { clientIp, networkKey } from './sync';
-import type { RegistryOp, SpeciesOp, ViewChange, Card, ReportIndex, Grower } from './growers-do';
+import { toAnnounce, REVISIONS_KEPT, type RegistryOp, type SpeciesOp, type ViewChange, type Card, type ReportIndex, type Grower } from './growers-do';
 
 export const NOT_YET = 'Growers\' reports are not being taken yet. Reading needs nothing; posting opens once the editor is ready to read them.';
 const NO_STORE = { 'cache-control': 'no-store' };
@@ -83,7 +84,7 @@ export function holdReason(text: string | undefined): string | null {
   return null;
 }
 
-export interface PostBody { gid: string; token: string; name?: string; report: unknown; photo?: string }
+export interface PostBody { gid: string; token: string; name?: string; report: unknown; photo?: string; keepPhoto?: boolean }
 
 /** The token and the id it derives, checked before anything else is read: a wrong pair is refused at once. */
 export async function tokenOf(body: { gid?: unknown; token?: unknown }): Promise<{ gid: string; hash: string } | null> {
@@ -117,7 +118,10 @@ export async function handlePost(platform: Platform, fetch: Fetch, getClientAddr
   const checked = checkReport(body.report);
   if (!checked.ok) return refuse(400, `refused: ${checked.why}`, { field: checked.field });
   const report = checked.report;
-  if (report.photo && !body.photo) return refuse(400, 'refused: the report names a photograph and none was sent', { field: 'photo' });
+  // Round 173 (64.7): a change may keep the photograph already posted (`keepPhoto`), sending none.
+  const keepPhoto = body.keepPhoto === true && !body.photo;
+  if (report.photo && !body.photo && !keepPhoto) return refuse(400, 'refused: the report names a photograph and none was sent', { field: 'photo' });
+  if (keepPhoto && !report.photo) return refuse(400, 'refused: a photograph to keep and the report names none', { field: 'photo' });
   if (!report.photo && body.photo) return refuse(400, 'refused: a photograph was sent and the report names none', { field: 'photo' });
   let photo: { bytes: Uint8Array; type: string } | null = null;
   if (body.photo) {
@@ -133,23 +137,29 @@ export async function handlePost(platform: Platform, fetch: Fetch, getClientAddr
     if (bad) return refuse(400, `refused: ${bad}`, { field: 'name' });
     name = cleanName(String(body.name));
   }
-  // The species against the index, by rule: the key, else the exact accepted name or a synonym one page alone holds.
-  const index = await getIndex(platform, fetch).catch(() => null);
-  if (!index) return refuse(503, 'The reference could not be read just now; nothing was posted.');
-  const m = matcher(index)(report.species);
+  // The species by rule: the key, else the exact accepted name or an older name one page alone holds, through the
+  // lookups (round 172: the whole index, which the live corpus does not serve, refused every post).
+  let m: Match;
+  try { m = await speciesMatch(platform, fetch, report.species); } catch (e) {
+    console.error('growers: the reference could not be read for a post', e);
+    return refuse(503, 'The reference could not be read just now; nothing was posted.');
+  }
   if (!m.page) return refuse(400, 'refused: the species is not a page of the reference, by its key, its name or a synonym', { field: 'species' });
   const ip = clientIp(getClientAddress);
   const now = new Date().toISOString();
   // Round 169: the species' name as the grower wrote it is shown ("Written as") and is read for the hold too.
   const hold = holdReason(report.words) ?? holdReason(report.species?.name) ?? holdReason(report.photo?.caption) ?? holdReason(report.medium?.why) ?? holdReason(report.medium?.pot) ?? holdReason(report.medium?.other) ?? (typeof report.cause === 'object' ? holdReason(report.cause.other) : null);
-  const a = await registry<{ ok: boolean; why?: string; until?: string; rid?: string; state?: string; photo?: string | null; replaced?: boolean; first?: boolean; grower?: Grower; views?: ViewChange[] }>(platform, { op: 'post', gid: who.gid, hash: who.hash, name, rid: newRid(), key: m.page.key, draft: report.draft, hold, photo: !!photo, day: utcDay(now), ip, net: networkKey(ip), now, perAddress: perAddressOf(platform) });
+  const a = await registry<{ ok: boolean; why?: string; until?: string; rid?: string; state?: string; photo?: string | null; photoGone?: boolean; replaced?: boolean; first?: boolean; grower?: Grower; views?: ViewChange[] }>(platform, { op: 'post', gid: who.gid, hash: who.hash, name, rid: newRid(), key: m.page.key, draft: report.draft, hold, photo: !!photo, keepPhoto, day: utcDay(now), ip, net: networkKey(ip), now, perAddress: perAddressOf(platform) });
   if (!a.ok) return refusal(a.why!, a.until);
   const r2 = store(platform);
   if (!r2) return refuse(503, 'the store is not bound');
   const docKey = `growers/v1/report/${a.rid}.json`;
   const prev = a.replaced ? ((await (await r2.get(docKey))?.json().catch(() => null)) as { report: Report; revisions: unknown[] } | null) : null;
-  await r2.put(docKey, JSON.stringify({ report, revisions: prev ? [...(prev.revisions ?? []), { at: now, report: prev.report }] : [], gid: who.gid, writtenAs: m.writtenAs }), { httpMetadata: { contentType: 'application/json' } });
+  // The earlier texts a change replaced, the newest REVISIONS_KEPT (round 173; 64.8).
+  await r2.put(docKey, JSON.stringify({ report, revisions: prev ? [...(prev.revisions ?? []), { at: now, report: prev.report }].slice(-REVISIONS_KEPT) : [], gid: who.gid, writtenAs: m.writtenAs }), { httpMetadata: { contentType: 'application/json' } });
   if (photo) await r2.put(`growers/v1/photo/${a.rid}`, photo.bytes, { httpMetadata: { contentType: photo.type } });
+  else if (a.photoGone) await r2.delete(`growers/v1/photo/${a.rid}`);
+  await purgeDue(platform, now);
   await applyViews(platform, a.views ?? [], fetch, forgetPage);
   return json({ ok: true, rid: a.rid, state: a.state, photo: a.photo, replaced: a.replaced, first: a.first, writtenAs: m.writtenAs, page: m.page.slug, key: m.page.key, held: hold }, { headers: NO_STORE });
 }
@@ -164,6 +174,7 @@ export function refusal(why: string, until?: string): Response {
     case 'grower-day': return refuse(429, `ten reports posted or changed today, the most a grower may; the limit lifts at ${until ?? 'midnight UTC'}`, { limit: 'grower-day' });
     case 'total': return refuse(503, 'the reports are at their ceiling for now; nothing was posted', { limit: 'total' });
     case 'not-yours': return refuse(403, 'that report is not this grower\'s to change');
+    case 'no-photo': return refuse(400, 'refused: there is no photograph posted with this report to keep', { field: 'photo' });
     default: return refuse(400, why);
   }
 }
@@ -175,12 +186,14 @@ export function refusal(why: string, until?: string): Response {
 export async function applyViews(platform: Platform, views: readonly ViewChange[], fetch?: Fetch, forgetPage?: (path: string) => Promise<void>): Promise<void> {
   const r2 = store(platform);
   // Round 153: each report this changes, told to search engines once its object is written (live, changed or gone).
-  announceLater(platform, [...new Set(views.map((v) => `/growers/report/${v.rid}`))]);
+  // Round 173 (64.9): only a report shown, or shown before this change; one the editor has not seen is told nothing.
+  announceLater(platform, toAnnounce(views).map((rid) => `/growers/report/${rid}`));
   // Round 141: the species pages these change are drawn with their reports; their copies in this location's page cache go.
   if (fetch && forgetPage && views.length) {
-    const index = await getIndex(platform, fetch).catch(() => null);
-    const slugs = new Set(views.map((v) => index?.find((e) => e.key === v.key)?.slug).filter((s): s is string => !!s));
-    await Promise.all([...slugs].map((s) => forgetPage(`/species/${s}`)));
+    // Through the lookups (round 172). A page not read keeps its copy until the copy's own hour ends; logged, and the
+    // post itself is not undone for it.
+    const pages = await pagesOfKeys(platform, fetch, views.map((v) => v.key)).catch((e) => { console.error('growers: species pages to redraw not read', e); return []; });
+    await Promise.all(pages.map((p) => forgetPage(`/species/${p.slug}`)));
   }
   const counts = new Map<string, number>();
   for (const v of views) {
@@ -195,6 +208,21 @@ export async function applyViews(platform: Platform, views: readonly ViewChange[
     const card: Omit<Card, 'helpful'> = { rid: v.rid, report: { ...doc.report, ...(doc.writtenAs ? { writtenAs: doc.writtenAs } : {}) }, grower: { id: idx.gid, name: g.grower.name, reports: counts.get(idx.gid)!, recognised: g.grower.recognised }, photo: idx.photo === 'live' ? `/api/growers/photo/${v.rid}` : null, posted: idx.posted, updated: idx.updated };
     await species(platform, v.key, { op: 'show', card });
   }
+}
+
+/**
+ * The withdrawn reports whose hold has ended (round 173; the review hand-off's 64.8): their text deleted by the first post,
+ * withdrawal or desk visit of a UTC day. The registry keeps the index, so the address still says "withdrawn". A delete
+ * that fails is logged; the registry has marked the report done, so it is not asked again (the text is no longer served
+ * either way: a withdrawn report's address answers only that it was withdrawn).
+ */
+export async function purgeDue(platform: Platform, now: string): Promise<void> {
+  const r2 = store(platform);
+  if (!r2) return;
+  try {
+    const a = await registry<{ rids: string[] }>(platform, { op: 'purge-due', day: utcDay(now) });
+    for (const rid of a.rids ?? []) await r2.delete([`growers/v1/report/${rid}.json`, `growers/v1/photo/${rid}`]);
+  } catch (e) { console.error('growers: withdrawn texts not purged', e); }
 }
 
 export const editorKeyOf = (request: Request) => request.headers.get('x-editor-key');

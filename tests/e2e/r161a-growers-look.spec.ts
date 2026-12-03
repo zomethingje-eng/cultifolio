@@ -33,7 +33,7 @@ async function grower() {
 }
 const SPECIES = { key: 'k1', name: 'Copiapoa cinerea' };
 const SLUG = 'copiapoa-cinerea';
-const report = (o: Record<string, unknown>) => ({ format: 1, draft: `d${Math.random().toString(36).slice(2, 10)}`, kind: 'growing', basis: 'record', subject: 'plant', species: SPECIES, written: '2026-11-29', setting: 'greenhouse', hemisphere: 'north', status: { state: 'alive', ageMonths: 40 }, licence: 'CC-BY-4.0', ...o });
+const report = (o: Record<string, unknown>) => ({ format: 1, draft: `d${[...crypto.getRandomValues(new Uint8Array(14))].map((b) => 'abcdefghjkmnpqrstvwxyz23456789'[b % 30]).join('')}`, kind: 'growing', basis: 'record', subject: 'plant', species: SPECIES, written: '2026-11-29', setting: 'greenhouse', hemisphere: 'north', status: { state: 'alive', ageMonths: 40 }, licence: 'CC-BY-4.0', ...o });
 async function postAccepted(request: APIRequestContext, g: { gid: string; token: string }, name: string, r: Record<string, unknown>) {
   const p = await (await request.post('/api/growers/post', { data: { ...g, name, report: r } })).json();
   expect(p.rid, JSON.stringify(p)).toBeTruthy();

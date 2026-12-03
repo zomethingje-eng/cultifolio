@@ -17,12 +17,19 @@ export interface RecordInput {
   draft: string;
   written: string;
   species: { key: string; name: string };
-  /** The plant, or the batch with `sown` and `count`. */
+  /**
+   * The plant, or the batch with `sown` and `count`, and (round 173) how many came up (`germinated`, the batch's highest
+   * count recorded) and how many were lost.
+   */
   plant?: Accession;
-  batch?: Sowing & { alive?: number; lost?: number };
+  batch?: Sowing & { germinated?: number; lost?: number };
   events: readonly PlantEvent[];
   /** The space the plant is in, with what it inherits (`collection.conditions`), or none. */
   space?: Pick<Location, 'type' | 'indoor' | 'lightHours' | 'ppfd' | 'floorC' | 'dryMonths'> | null;
+  /** Round 173: the space's path, the space first, then each above it (`settingAlong`). */
+  path?: ReadonlyArray<SpaceOnPath>;
+  /** Round 173: the setting the grower chose on the form, over the one the record gives. */
+  setting?: Setting | null;
   hemisphere: 'north' | 'south';
   /** The grower's site's climate, read from the site's own tiles; only kept for outdoors, a greenhouse and a cold frame. */
   climate?: { koppen?: string; usda?: string } | null;
@@ -42,7 +49,38 @@ const months = (from: string, to: string): number => {
 };
 const dayOf = (s: string | null | undefined): string | null => (s && /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : s && /^\d{4}-\d{2}$/.test(s) ? `${s}-01` : s && /^\d{4}$/.test(s) ? `${s}-01-01` : null);
 
-/** The setting, by the space's kind and whether it is indoors: a rule, never a guess. Null where the record cannot say. */
+export type SpaceOnPath = Pick<Location, 'type' | 'indoor' | 'lightHours'>;
+
+/**
+ * A plant's setting from its space's path, the space first, then each above it (round 173; the review hand-off's 64.1 and
+ * 64.4): the nearest greenhouse, cold frame, windowsill, garden bed or outdoor space decides; a room, shelf, bench, tray
+ * or other space with its own lamp (its own hours of light) on the way up is under lights. A bench in a greenhouse is in
+ * the greenhouse; a tray on a windowsill is on the windowsill. With no space of those kinds: a room is indoors; else the
+ * nearest space that says whether it is indoors. Else null: the record cannot say, and the form asks (rule 3). One rule
+ * for the report and From growers.
+ */
+export function settingAlong(path: ReadonlyArray<SpaceOnPath>): Setting | null {
+  for (const l of path) {
+    switch (l.type) {
+      case 'windowsill': return 'windowsill';
+      case 'greenhouse': return 'greenhouse';
+      case 'coldframe': return 'coldframe';
+      case 'garden': case 'outdoor': return 'outdoors';
+    }
+    if (l.lightHours != null && l.lightHours > 0) return 'lights';
+  }
+  if (path.some((l) => l.type === 'room')) return 'indoors';
+  const said = path.find((l) => l.indoor != null);
+  return said ? (said.indoor ? 'indoors' : 'outdoors') : null;
+}
+
+/** How many of a batch are alive (round 173; 64.2): those that came up less those lost, potted up or not; null when none is recorded as up. */
+export const batchAlive = (germinated: number | undefined, lost: number | undefined): number | null => (germinated && germinated > 0 ? Math.max(0, germinated - (lost ?? 0)) : null);
+
+/**
+ * The setting, by one space's kind and whether it is indoors. Kept for a report read before round 173; a report is now
+ * made with `settingAlong`, which walks up the space's path.
+ */
 export function settingOf(space: RecordInput['space']): Setting | null {
   if (!space?.type) return space?.indoor === true ? 'indoors' : space?.indoor === false ? 'outdoors' : null;
   switch (space.type) {
@@ -77,7 +115,13 @@ export function fromRecord(x: RecordInput): Report {
   const subject = x.batch ? 'batch' : 'plant';
   const start = dayOf(x.batch?.sown ?? x.plant?.acquired);
   const ev = x.events.filter((e) => !(e as { _deleted?: boolean })._deleted);
-  const setting = settingOf(x.space) ?? 'indoors';
+  // Round 173 (64.4): a plant's age is said only where its log holds a dated line up to the day written. An acquisition
+  // date typed into a record made a minute ago is the grower's word, kept as "Since"; it is not a record of eleven years.
+  const logged = ev.some((e) => /^\d{4}-\d{2}-\d{2}$/.test(e.d ?? '') && e.d <= x.written);
+  const aged = !!start && (!!x.batch || logged);
+  // Round 173: the grower's choice, else the space's path; never a guess ('indoors' stood in where the record could not say).
+  // Null when neither says: the form asks before a preview, and `checkReport` refuses a report without one.
+  const setting = (x.setting ?? settingAlong(x.path ?? (x.space ? [x.space] : []))) as Setting;
   const r: Report = {
     format: REPORT_FORMAT,
     draft: x.draft,
@@ -88,7 +132,7 @@ export function fromRecord(x: RecordInput): Report {
     written: x.written,
     setting,
     hemisphere: x.hemisphere,
-    status: { state: x.kind === 'loss' ? 'lost' : 'alive', ...(start ? { ageMonths: months(start, x.kind === 'loss' ? (x.lostOn ?? x.written) : x.written) } : {}) },
+    status: { state: x.kind === 'loss' ? 'lost' : 'alive', ...(aged ? { ageMonths: months(start, x.kind === 'loss' ? (x.lostOn ?? x.written) : x.written) } : {}) },
     licence: LICENCE
   };
   if (x.climate && (setting === 'outdoors' || setting === 'greenhouse' || setting === 'coldframe')) {
@@ -99,7 +143,8 @@ export function fromRecord(x: RecordInput): Report {
   if (raised && out('raised')) r.raised = raised;
   if (start && out('since')) r.since = start.slice(0, 7);
   if (x.batch && out('count')) {
-    const c = x.kind === 'loss' ? { lost: x.batch.lost, of: x.batch.count } : { alive: x.batch.alive };
+    // Round 173 (64.2): alive is what came up less what was lost; with nothing recorded as up, no count at all.
+    const c = x.kind === 'loss' ? { lost: x.batch.lost || undefined, of: x.batch.count } : { alive: batchAlive(x.batch.germinated, x.batch.lost) ?? undefined };
     const kept = Object.fromEntries(Object.entries(c).filter(([, v]) => typeof v === 'number'));
     if (Object.keys(kept).length) r.count = kept;
   }
@@ -127,11 +172,13 @@ export function fromRecord(x: RecordInput): Report {
   }
   // Round 161 (the look hand-off's 55 e): what stands behind a report from the record, counts only, each where it is one
   // or more; no day, no interval, nothing else from the log.
+  // Round 173 (64.3): and what the log holds, its first and last dated lines and how many there are, so a record made
+  // a minute ago with an old acquisition date says "no log yet", and an imported history keeps its span.
   if (out('evidence')) {
+    const dated = ev.filter((e) => /^\d{4}-\d{2}-\d{2}$/.test(e.d ?? '') && e.d <= x.written).map((e) => e.d).sort();
     const waterings = ev.filter((e) => e.t === 'water' && e.d <= x.written).length;
     const repots = ev.filter((e) => e.t === 'repot' && e.d <= x.written).length;
-    const e = { ...(waterings ? { waterings } : {}), ...(repots ? { repots } : {}), ...(x.photos ? { photos: x.photos } : {}) };
-    if (Object.keys(e).length) r.evidence = e;
+    r.evidence = { lines: dated.length, ...(dated.length ? { first: dated[0].slice(0, 7), last: dated[dated.length - 1].slice(0, 7) } : {}), ...(waterings ? { waterings } : {}), ...(repots ? { repots } : {}), ...(x.photos ? { photos: x.photos } : {}) };
   }
   if (x.kind === 'loss' && x.cause) r.cause = x.cause;
   if (x.words?.trim()) r.words = x.words.trim().slice(0, 1500);

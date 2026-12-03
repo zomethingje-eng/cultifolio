@@ -50,12 +50,18 @@ export function shareWords(r: Report, name: string): string {
 /** The state chip: "Alive at 6 months", "Lost at 14 months", as of the day written, so a card never claims today. */
 export const stateChip = (r: Report) => `${r.status.state === 'lost' ? 'Lost' : 'Alive'}${r.status.ageMonths != null ? ` at ${ageWords(r.status.ageMonths)}` : ''}`;
 export const basisChip = (r: Report) => (r.basis === 'record' ? 'From their record' : 'From memory');
-/** Round 161 (the look hand-off's 55 e): "From their record: 11 years · 1,204 waterings · 3 repots · 9 photographs", or null. */
+/**
+ * Round 161 (the look hand-off's 55 e), round 173 (64.3): what the log holds, "log from Apr 2019 to Dec 2026 · 1,204
+ * waterings · 3 repots · 9 photographs", or "no log yet" for a record with no dated line; or null. No years: the years a
+ * grower has held a plant are their acquisition date as entered (the title says them), not years of record.
+ */
 export function evidenceLine(r: Report): string | null {
   if (r.basis !== 'record' || !r.evidence) return null;
   const n = (x: number, one: string, many: string) => `${x.toLocaleString('en-GB')} ${x === 1 ? one : many}`;
-  const y = r.status.ageMonths != null && r.status.ageMonths >= 12 ? Math.floor(r.status.ageMonths / 12) : null;
-  const parts = [y ? n(y, 'year', 'years') : null, r.evidence.waterings ? n(r.evidence.waterings, 'watering', 'waterings') : null, r.evidence.repots ? n(r.evidence.repots, 'repot', 'repots') : null, r.evidence.photos ? n(r.evidence.photos, 'photograph', 'photographs') : null].filter((x): x is string => !!x);
+  const mon = (m: string) => `${MON[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`;
+  const e = r.evidence;
+  const span = e.lines === 0 ? 'no log yet' : e.first && e.last ? (e.first === e.last ? `log of ${mon(e.first)}` : `log from ${mon(e.first)} to ${mon(e.last)}`) : null;
+  const parts = [span, e.waterings ? n(e.waterings, 'watering', 'waterings') : null, e.repots ? n(e.repots, 'repot', 'repots') : null, e.photos ? n(e.photos, 'photograph', 'photographs') : null].filter((x): x is string => !!x);
   return parts.length ? parts.join(' · ') : null;
 }
 export const kindTag = (r: Report) => (r.kind === 'loss' ? 'Loss report' : "Grower's report");

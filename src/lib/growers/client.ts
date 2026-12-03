@@ -38,10 +38,10 @@ export async function postingOpen(): Promise<{ open: boolean; words?: string }> 
   try { const r = await fetch('/api/growers/open', { cache: 'no-store' }); return (await r.json()) as { open: boolean; words?: string }; } catch { return { open: false, words: 'Posting could not be checked: no connection.' }; }
 }
 
-export async function sendReport(report: Report, name: string | null, photo: string | null) {
+export async function sendReport(report: Report, name: string | null, photo: string | null, keepPhoto = false) {
   if (PAGE_IN_DEMO) return { status: 0, body: { ok: false, error: EXAMPLE_NO_POST } as { ok?: boolean; rid?: string; state?: string; photo?: string | null; first?: boolean; error?: string; field?: string; held?: string | null } };
   const k = await growerKeys(true);
-  return post<{ ok?: boolean; rid?: string; state?: string; photo?: string | null; first?: boolean; error?: string; field?: string; held?: string | null }>('/api/growers/post', { gid: k!.id, token: k!.token, ...(name ? { name } : {}), report, ...(photo ? { photo } : {}) });
+  return post<{ ok?: boolean; rid?: string; state?: string; photo?: string | null; first?: boolean; error?: string; field?: string; held?: string | null }>('/api/growers/post', { gid: k!.id, token: k!.token, ...(name ? { name } : {}), report, ...(photo ? { photo } : keepPhoto ? { keepPhoto: true } : {}) });
 }
 
 export async function myReports() {

@@ -4,7 +4,7 @@
 // the whole suite in every engine ends with the deploy going ahead.
 //
 //   all       the whole suite in every engine (Chromium and its phone, WebKit and its phone, Firefox)
-//   chromium  the whole suite in Chromium and its phone only: what a round that changed only the corpus needs (--tier=corpus)
+//   chromium  the whole suite in Chromium and its phone only (and the files-read corpus's project, round 172): what a round that changed only the corpus needs (--tier=corpus)
 //   part      a spec, a name filter, a subset of projects, another config, a repeat or a shard: a diagnosis, not the gate
 
 /** Options that take a value as the next word: the word after one is not a spec. */
@@ -27,7 +27,8 @@ export function runScope({ extra = [], filtered = [], engines = [] }) {
     if (NARROWING.test(name)) narrowed.push(name === '-g' || name.startsWith('--grep') ? 'a name filter' : name === '-c' || name === '--config' ? 'another config' : name);
     else if (!a.startsWith('-') && !(i > 0 && VALUED.test(extra[i - 1]))) narrowed.push(a);
   }
-  const every = new Set(['chromium', 'phone', ...(engines.includes('webkit') ? ['webkit', 'phone-webkit'] : []), ...(engines.includes('firefox') ? ['firefox'] : [])]);
+  // Round 172: `files`, the server whose corpus is read through its lookup files, is part of every whole run.
+  const every = new Set(['chromium', 'phone', 'files', ...(engines.includes('webkit') ? ['webkit', 'phone-webkit'] : []), ...(engines.includes('firefox') ? ['firefox'] : [])]);
   const subset = filtered.length > 0 && [...every].some((p) => !filtered.includes(p));
   if (narrowed.length || subset) return { scope: 'part', what: [...narrowed, ...(subset ? [`the projects ${filtered.join(', ')}`] : [])].join(', ') };
   return { scope: engines.includes('webkit') && engines.includes('firefox') ? 'all' : 'chromium', what: '' };

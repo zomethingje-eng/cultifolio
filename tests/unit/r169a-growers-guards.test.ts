@@ -28,7 +28,12 @@ import { pagedStorage } from './helpers/r61s-fake';
 import { deriveGrowerKeys, newGrowerKey } from '$lib/growers/key';
 import type { Report } from '$lib/growers/report';
 
-vi.mock('$lib/server/dossiers', () => ({ getIndex: async () => [{ key: 'k339841', slug: 'welwitschia-mirabilis', name: 'Welwitschia mirabilis' }] }));
+// Round 172: the growers' code finds a species through the lookups (growers-species), here over a small list by the same rule.
+vi.mock('$lib/server/growers-species', async () => {
+  const { matcher } = await import('$lib/growers/match');
+  const list = [{ key: 'k339841' as const, slug: 'welwitschia-mirabilis', name: 'Welwitschia mirabilis' }];
+  return { speciesMatch: async (_p: unknown, _f: unknown, s: { key: string; name: string }) => matcher(list)(s), pagesOfKeys: async (_p: unknown, _f: unknown, keys: string[]) => list.filter((e) => keys.includes(e.key)) };
+});
 const { handlePost, editorOk } = await import('$lib/server/growers');
 const { POST: deskPOST } = await import('../../src/routes/api/growers/desk/+server');
 
@@ -232,7 +237,7 @@ describe('the species\' name as written is read for the hold', () => {
     const store = new Map<string, unknown>();
     const platform = { env: { COUNTERS, STORE: { put: async (k: string, v: unknown) => { store.set(k, v); }, get: async () => null }, EDITOR_KEY_HASH: await deskKeyHash(newDeskKey()) } } as never;
     const g = await deriveGrowerKeys(newGrowerKey());
-    const report: Report = { format: 1, draft: 'd1', kind: 'growing', basis: 'record', subject: 'plant', species: { key: 'k339841', name: 'Welwitschia buy-at-plantshop.com' }, written: '2026-11-29', setting: 'greenhouse', hemisphere: 'north', status: { state: 'alive', ageMonths: 30 }, licence: 'CC-BY-4.0', words: 'Pumice.' };
+    const report: Report = { format: 1, draft: 'dbppppppppp', kind: 'growing', basis: 'record', subject: 'plant', species: { key: 'k339841', name: 'Welwitschia buy-at-plantshop.com' }, written: '2026-11-29', setting: 'greenhouse', hemisphere: 'north', status: { state: 'alive', ageMonths: 30 }, licence: 'CC-BY-4.0', words: 'Pumice.' };
     const r = await handlePost(platform, fetch, () => '203.0.113.5', enc.encode(JSON.stringify({ gid: g.id, token: g.token, name: 'J. Grower', report })));
     expect(await r.json()).toMatchObject({ ok: true, state: 'held', held: 'a web address' });
   });
@@ -245,7 +250,7 @@ describe('the counter class\'s sweep never runs in a growers\' object', () => {
       const storage = Object.assign(pagedStorage(), { async deleteAlarm() { await storage.setAlarm(null as never); } });
       const c = new Counters({ storage } as never, {} as never);
       if (which === 'growers') {
-        await c.growers({ op: 'post', gid: 'g1', hash: 'h', name: 'Ana', rid: 'r1', key: 'k1', draft: 'd1', hold: null, photo: false, day: '2026-11-01', ip: '198.51.100.1', net: null, now: '2026-11-01T00:00:00.000Z' });
+        await c.growers({ op: 'post', gid: 'g1', hash: 'h', name: 'Ana', rid: 'r1', key: 'k1', draft: 'dbppppppppp', hold: null, photo: false, day: '2026-11-01', ip: '198.51.100.1', net: null, now: '2026-11-01T00:00:00.000Z' });
       } else {
         await c.species({ op: 'show', card: { rid: 'r1', report: {}, grower: { id: 'g1', name: 'Ana', reports: 1, recognised: null }, photo: null, posted: '2026-11-01', updated: null } });
         storage.m.set('h:r2', 4);

@@ -13,7 +13,7 @@
   import { settingWords, ageWords } from './card';
   import type { Report } from './report';
   import { collection } from '$lib/db/collection.svelte';
-  import { settingOf } from './from-record';
+  import { settingAlong } from './from-record';
   import { growerKeys, myReports } from './client';
 
   type C = { rid: string; report: unknown; grower: { id: string; name: string; reports: number; recognised: string | null }; photo: string | null; posted: string; updated: string | null; helpful: number };
@@ -86,7 +86,8 @@
       if (!collection.ready) return;
       const plants = collection.accessions.filter((a) => a.status === 'growing');
       const ownPlant = plants.find((a) => a.taxonKey != null && a.taxonName.toLowerCase() === speciesName.toLowerCase());
-      const kindOf = (id: string | null | undefined) => (id ? settingOf(collection.conditions(id) as never) : null);
+      // Round 173 (64.1): the setting read along the space's path, as a report reads it (`settingAlong`).
+      const kindOf = (id: string | null | undefined) => (id ? settingAlong([...collection.locationPath(id)].reverse()) : null);
       let setting: string | null = ownPlant ? kindOf(ownPlant.locationId) : null;
       if (!setting) {
         const n = new Map<string, number>();
@@ -96,17 +97,26 @@
       const lat = collection.locations.find((l) => l.lat != null)?.lat ?? null;
       mine = { setting, hemisphere: lat == null ? null : lat < 0 ? 'south' : 'north' };
     };
-    read();
-    const t = setInterval(() => { if (collection.ready) { read(); clearInterval(t); } }, 300);
-    // The reader's own report waiting here, shown to them alone and in no count.
-    void (async () => {
+    // The reader's own report waiting here, shown to them alone and in no count. Asked once the collection is open (round
+    // 172; the review hand-off's 63.5): on a full load it is not yet open when this mounts, the grower's key read as none,
+    // and the author's waiting report was shown only when the page was reached by a link inside the app.
+    let askedOwn = false;
+    const ownReport = async () => {
+      if (askedOwn || !collection.ready) return;
+      askedOwn = true;
+      // Round 173 (64.5): asked only where this device has posted a report on this species; nothing is sent otherwise.
+      const posted = collection.settingRecord('reports-posted')?.keys;
+      if (!Array.isArray(posted) || !posted.includes(speciesKey)) return;
       if (!(await growerKeys())) return;
       const r = await myReports().catch(() => null);
       const w = r?.body.reports?.find((x) => x.key === speciesKey && (x.state === 'waiting' || x.state === 'held'));
       if (!w?.report) return;
       const name = r?.body.grower?.name ?? collection.grower?.name ?? 'You';
       own = { rid: w.rid, report: w.report, grower: { id: r!.body.grower!.id, name, reports: r!.body.reports!.filter((x) => x.state === 'live').length, recognised: null }, photo: null, posted: w.posted, updated: w.updated, helpful: 0 };
-    })();
+    };
+    read();
+    void ownReport();
+    const t = setInterval(() => { if (collection.ready) { read(); void ownReport(); clearInterval(t); } }, 300);
     return () => clearInterval(t);
   });
 </script>

@@ -4,7 +4,7 @@
  * as not answered (rule 2): each reader returns null then, and the page says the reports could not be read just now.
  */
 import { registry, species, store } from './growers';
-import type { Card, ReportIndex } from './growers-do';
+import { publicReport, type Card, type ReportIndex } from './growers-do';
 import type { Report } from '$lib/growers/report';
 import type { Platform } from './dossiers';
 
@@ -29,7 +29,7 @@ export async function reportPage(platform: Platform, rid: string): Promise<Repor
     const card = ((await species<SpeciesCards>(platform, idx.key, { op: 'read' })).cards ?? []).find((c) => c.rid === rid);
     const doc = await (await store(platform)?.get(`growers/v1/report/${rid}.json`))?.json().catch(() => null) as { report: Report; writtenAs?: string | null } | null;
     if (!doc || !card) return 'unread';
-    return { state: 'live', rid, key: idx.key, report: { ...doc.report, ...(doc.writtenAs ? { writtenAs: doc.writtenAs } : {}) }, grower: card.grower, photo: card.photo, posted: idx.posted, updated: idx.updated, helpful: card.helpful };
+    return { state: 'live', rid, key: idx.key, report: { ...publicReport(doc.report), ...(doc.writtenAs ? { writtenAs: doc.writtenAs } : {}) }, grower: card.grower, photo: card.photo, posted: idx.posted, updated: idx.updated, helpful: card.helpful };
   } catch {
     return 'unread';
   }

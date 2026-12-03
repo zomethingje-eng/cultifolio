@@ -9,7 +9,7 @@ import { describe, it, expect } from 'vitest';
 import { shareTitle, shareWords } from '$lib/growers/card';
 import type { Report } from '$lib/growers/report';
 
-const base = (o: Partial<Report> = {}): Report => ({ format: 2, draft: 'd1', kind: 'growing', basis: 'record', subject: 'plant', species: { key: 'k1', name: 'Copiapoa cinerea' }, written: '2026-11-29', setting: 'greenhouse', hemisphere: 'north', raised: 'seed', status: { state: 'alive', ageMonths: 40 }, licence: 'CC-BY-4.0', ...o });
+const base = (o: Partial<Report> = {}): Report => ({ format: 2, draft: 'dbppppppppp', kind: 'growing', basis: 'record', subject: 'plant', species: { key: 'k1', name: 'Copiapoa cinerea' }, written: '2026-11-29', setting: 'greenhouse', hemisphere: 'north', raised: 'seed', status: { state: 'alive', ageMonths: 40 }, licence: 'CC-BY-4.0', ...o });
 
 describe('r162b: a report shared', () => {
   it('its title is the card\'s, by rule', () => {

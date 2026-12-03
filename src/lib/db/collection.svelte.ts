@@ -1679,6 +1679,13 @@ class Collection {
   forgetPhotoUrls(id: string): void {
     this.urls.delete(id);
   }
+  /**
+   * A photo's stored pixels as they are, for work on the device (round 172: the report form fetched the object URL, which
+   * the site's own content policy, `connect-src 'self'`, forbids, so every report photograph failed at Preview).
+   */
+  async photoBlob(id: string): Promise<Blob | null> {
+    return (await getPhotoBlobs(id))?.blob ?? null;
+  }
   /** Object URLs for a photo's pixels, cached for the page's life. */
   private urls = new Map<string, Promise<{ full: string; thumb: string } | null>>();
   photoUrls(id: string): Promise<{ full: string; thumb: string } | null> {

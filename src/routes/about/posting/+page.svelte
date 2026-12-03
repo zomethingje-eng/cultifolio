@@ -8,6 +8,7 @@
   import PageHead from '$lib/ui/PageHead.svelte';
   import { setCrumb } from '$lib/ui/crumb.svelte';
   import { NEVER } from '$lib/growers/report';
+  import { WITHDRAWN_TEXT_DAYS } from '$lib/growers/limits';
   $effect(() => {
     setCrumb([{ label: 'About', href: '/about' }, { label: 'Posting terms' }]);
     return () => setCrumb([]);
@@ -21,9 +22,9 @@
 <ol class="terms">
   <li><b>It is your own experience.</b> A report is your account of your own plant or batch, or of one you grew, said as from memory. Post nothing you did not see yourself.</li>
   <li><b>It is open to reuse with credit.</b> What you post, your words and your photograph, is licensed <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener">CC BY 4.0</a>: anyone may reuse it, crediting you as "© your name, CC BY 4.0". Post only a photograph you took.</li>
-  <li><b>Only what you preview is sent.</b> From your record, that may include three counts: your waterings, repots and photographs of the plant, which you can leave out. Never: {NEVER.join(', ')}. The name you sign with is shown with every report.</li>
+  <li><b>Only what you preview is sent,</b> and the report's draft id, which you do not see: a keyed hash made under your grower's key so a later change replaces the report, holding nothing of your record, your device or the time. From your record, the preview may include what your log holds (how many dated lines, the months of the first and the last) and three counts: your waterings, repots and photographs of the plant. You can leave them out. A plant's age is said only where its log holds a dated line; an acquisition date alone is said as "Since". Never: {NEVER.join(', ')}. The name you sign with is shown with every report.</li>
   <li><b>The editor may take a report down,</b> for one of these reasons alone: {REASONS.join('; ')}. You are shown which. A first report is read before it appears, and every photograph until the editor trusts the grower's.</li>
-  <li><b>You may change or withdraw it</b> from the plant's page, on any device that holds your collection. Its address then says it was withdrawn. Withdrawing takes it off this site; copies others made under the licence keep it. If you lose your collection and have no backup, your reports stay and only the editor can take them down.</li>
+  <li><b>You may change or withdraw it</b> from the plant's page, on any device that holds your collection. Its address then says it was withdrawn. Its photograph is deleted at once, and its text {WITHDRAWN_TEXT_DAYS} days after. Withdrawing takes it off this site; copies others made under the licence keep it. If you lose your collection and have no backup, your reports stay and only the editor can take them down.</li>
   <li><b>It is one grower's account.</b> Nobody tests what a report says. A reader follows it at their own judgment, in their own conditions. The site may change or close, and gives no warranty for what a report says.</li>
 </ol>
 <p class="small"><a href="/about/how#from-growers">How growers' reports work, in full ›</a></p>

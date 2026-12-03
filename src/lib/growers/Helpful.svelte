@@ -32,8 +32,9 @@
       // The reader's id is the field `who`: a record's own `id` is its name in the log (`reader`), never a field.
       let id = typeof reader?.who === 'string' ? reader.who : null;
       if (!id) { id = newReader(); await collection.put('setting', 'reader', { who: id, marked: [] }); }
-      const k = await growerKeys();
-      const r = await fetch('/api/growers/helpful', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...(guide ? { guide } : { rid }), reader: id, on: !on, ...(k ? { gid: k.id, token: k.token } : {}) }) });
+      // Round 173 (the review hand-off's 64.6): the reader's random id only, never the grower's id or token; this device
+      // already keeps a grower from marking their own report (`mine`, above).
+      const r = await fetch('/api/growers/helpful', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...(guide ? { guide } : { rid }), reader: id, on: !on }) });
       const b = (await r.json().catch(() => ({}))) as { ok?: boolean; helpful?: number; on?: boolean; error?: string };
       if (!r.ok || !b.ok) { toast.show(b.error ?? 'Not marked: the server did not answer.'); return; }
       n = b.helpful ?? n;

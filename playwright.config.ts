@@ -15,6 +15,11 @@ const PORT = Number(process.env.PW_PORT ?? 4173);
 // machine (PW_PORT=4196) or a debugger already there met it, and the second server did not start (round sixty-nine;
 // triage-68 P5, R46-31). PW_INSPECTOR_PORT names another; by default it is the server's port plus 5000.
 const INSPECTOR_PORT = Number(process.env.PW_INSPECTOR_PORT ?? PORT + 5000);
+// Round 172 (the review hand-off's 63): a second server whose corpus is read through its lookup files, as the live site
+// reads one (scripts/dev/files-corpus.ts seeds its local bucket). Tests tagged @files run against it alone, in Chromium.
+const FILES_PORT = PORT + 2;
+const FILES_INSPECTOR_PORT = INSPECTOR_PORT + 2;
+const FILES = /@files\b/;
 // One mark per run, set here before the workers start (they inherit it): tests/e2e/helpers/address.ts moves the
 // documentation addresses that vault-making specs send by it, so a reused server sees new ones next run (round sixty-two second pass).
 process.env.CULTIFOLIO_E2E_RUN ??= `${Date.now()}-${process.pid}`;
@@ -34,10 +39,10 @@ const iPhone = devices['iPhone 13'];
 const PHONE = /@phone\b/;
 const PHONE_ONLY = /@phone-only\b/;
 const projects: PlaywrightTestProject[] = [
-  { name: 'chromium', grepInvert: PHONE_ONLY, use: { browserName: 'chromium', launchOptions: chromiumLaunch } },
+  { name: 'chromium', grepInvert: [PHONE_ONLY, FILES], use: { browserName: 'chromium', launchOptions: chromiumLaunch } },
   // The owner's iPhone in Safari, as near as Chromium comes: Safari's page (390 x 664, not the 390 x 844 screen that round
   // sixty-two's first-screen test passed at while the phone failed), touch, the mobile viewport rules and Safari's user agent.
-  { name: 'phone', grep: PHONE, use: { browserName: 'chromium', viewport: iPhone.viewport, deviceScaleFactor: iPhone.deviceScaleFactor, isMobile: true, hasTouch: true, userAgent: iPhone.userAgent, launchOptions: chromiumLaunch } }
+  { name: 'phone', grep: PHONE, grepInvert: FILES, use: { browserName: 'chromium', viewport: iPhone.viewport, deviceScaleFactor: iPhone.deviceScaleFactor, isMobile: true, hasTouch: true, userAgent: iPhone.userAgent, launchOptions: chromiumLaunch } }
 ];
 // Safari's engine as Playwright builds it for Windows answers one IndexedDB request about every 16 ms, where Chromium and
 // Firefox answer thousands a second (round sixty-five; the all-engines rerun, tests/e2e/helpers/pace.ts): a plant added is
@@ -64,9 +69,10 @@ const FIREFOX_PACE = { workers: OWN_WORKERS.firefox };
 // Water that left no line were each seen once on the owner's PC and never here, where there is no Firefox, and nothing
 // of their run was kept but the last page's snapshot. PW_FIREFOX_TRACE names another mode.
 const FIREFOX_TRACE = { ...WEBKIT_TRACE, mode: (process.env.PW_FIREFOX_TRACE ?? 'retain-on-failure') as typeof WEBKIT_TRACE.mode };
-if (engines.has('webkit')) projects.push({ name: 'webkit', grepInvert: [PHONE_ONLY, CHROMIUM_ONLY], use: { browserName: 'webkit', trace: WEBKIT_TRACE }, ...WEBKIT_PACE });
-if (engines.has('phone-webkit')) projects.push({ name: 'phone-webkit', grep: PHONE, grepInvert: CHROMIUM_ONLY, use: { ...iPhone, trace: WEBKIT_TRACE }, ...WEBKIT_PACE });
-if (engines.has('firefox')) projects.push({ name: 'firefox', grepInvert: [PHONE_ONLY, CHROMIUM_ONLY], use: { browserName: 'firefox', trace: FIREFOX_TRACE }, ...FIREFOX_PACE });
+projects.push({ name: 'files', grep: FILES, use: { browserName: 'chromium', launchOptions: chromiumLaunch, baseURL: `http://127.0.0.1:${FILES_PORT}` } });
+if (engines.has('webkit')) projects.push({ name: 'webkit', grepInvert: [PHONE_ONLY, CHROMIUM_ONLY, FILES], use: { browserName: 'webkit', trace: WEBKIT_TRACE }, ...WEBKIT_PACE });
+if (engines.has('phone-webkit')) projects.push({ name: 'phone-webkit', grep: PHONE, grepInvert: [CHROMIUM_ONLY, FILES], use: { ...iPhone, trace: WEBKIT_TRACE }, ...WEBKIT_PACE });
+if (engines.has('firefox')) projects.push({ name: 'firefox', grepInvert: [PHONE_ONLY, CHROMIUM_ONLY, FILES], use: { browserName: 'firefox', trace: FIREFOX_TRACE }, ...FIREFOX_PACE });
 export default defineConfig({
   testDir: 'tests/e2e',
   // wrangler dev's workerd occasionally drops a connection mid-run (a "Broken pipe" in its log; the page sees net::ERR_ABORTED on a
@@ -87,7 +93,11 @@ export default defineConfig({
   // under a minute to over two (clearing the old output took 42 to 54 s), and 180 s ran out before the server answered
   // (round sixty-four, the PC's runs). Ten minutes is a budget for a slow disk, not a wait: the run starts the moment the
   // front page answers.
-  webServer: { command: `npm run build && node scripts/dev/fresh-state.mjs && npx wrangler dev --port ${PORT} --inspector-port ${INSPECTOR_PORT} --var E2E_OFFLINE:1 --var EDITOR_KEY_HASH:${E2E_EDITOR_HASH} --var GROWERS_PER_ADDRESS:1000 --var DESK_FAILS_PER_HOUR:1000`, url: `http://127.0.0.1:${PORT}/`, reuseExistingServer: !!process.env.PW_REUSE, timeout: 600000 },
+  // The servers start in this order, so the second serves the build the first made.
+  webServer: [
+    { command: `npm run build && node scripts/dev/fresh-state.mjs && npx wrangler dev --port ${PORT} --inspector-port ${INSPECTOR_PORT} --var E2E_OFFLINE:1 --var EDITOR_KEY_HASH:${E2E_EDITOR_HASH} --var GROWERS_PER_ADDRESS:1000 --var DESK_FAILS_PER_HOUR:1000`, url: `http://127.0.0.1:${PORT}/`, reuseExistingServer: !!process.env.PW_REUSE, timeout: 600000 },
+    { command: `npx tsx scripts/dev/files-corpus.ts .wrangler/state-files && npx wrangler dev --port ${FILES_PORT} --inspector-port ${FILES_INSPECTOR_PORT} --persist-to .wrangler/state-files --var E2E_OFFLINE:1 --var EDITOR_KEY_HASH:${E2E_EDITOR_HASH} --var GROWERS_PER_ADDRESS:1000 --var DESK_FAILS_PER_HOUR:1000`, url: `http://127.0.0.1:${FILES_PORT}/`, reuseExistingServer: !!process.env.PW_REUSE, timeout: 600000 }
+  ],
   // en-GB: the tests read metric figures; an en-US browser would be served Fahrenheit and inches on its first visit (by design).
   use: { baseURL: `http://127.0.0.1:${PORT}`, locale: 'en-GB' },
   projects

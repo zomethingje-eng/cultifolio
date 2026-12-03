@@ -23,16 +23,17 @@
   import { temp } from '$core/units';
   import { site } from '$lib/ui/site.svelte';
   import { localDate } from '$core/dates';
-  import { fromRecord, settingOf, type Chip } from './from-record';
+  import { fromRecord, settingAlong, batchAlive, type Chip } from './from-record';
   import { checkReport, REPORT_FORMAT, CAUSES, SETTINGS, RAISED, NEVER, type Report, type Setting, type Raised, type Cause } from './report';
   import { fromFlat, isSet, toFlat, problem as mediumProblem, type Medium } from '$core/medium';
   import MediumFields from '$lib/ui/grow/MediumFields.svelte';
   import ReportCard from './ReportCard.svelte';
-  import { ageWords, settingWords, raisedWords } from './card';
-  import { growerKeys, postingOpen, sendReport, EXAMPLE_NO_POST } from './client';
+  import { ageWords, settingWords, raisedWords, utcDay } from './card';
+  import { growerKeys, postingOpen, sendReport, myReports, EXAMPLE_NO_POST } from './client';
   import { PAGE_IN_DEMO } from '$lib/db/demo';
-  import { nameProblem, cleanName } from './key';
+  import { nameProblem, cleanName, draftFor } from './key';
   import { processImage } from '$lib/photo/process';
+  import { stripJpegMeta } from '$lib/photo/strip';
 
   let { plant = null, batch = null, species, kind = 'growing', lostOn = null, lostCause = null, back }: {
     plant?: Accession | null;
@@ -51,11 +52,18 @@
   const t = (c: number) => temp(c, u, 1);
 
   /* ---- the draft: one id for every later change to this report (GROWERS 33 a) ---- */
+  // Round 173 (the review hand-off's 64.3): a plant's or a batch's draft is a keyed hash of the record's id and the kind
+  // under the grower's key (`draftFor`), made when the report is posted, since the key is made then; it was the record's
+  // id, which holds the device's id and the millisecond the record was made. A report from memory has a random one. The
+  // preview never shows it, and "Save a copy" leaves it out.
   const DRAFT_PREFIX = 'report-';
   const kept = $derived(subjectId ? collection.settingRecord(`${DRAFT_PREFIX}${subjectId}`) : null);
   const newDraft = () => 'd' + [...crypto.getRandomValues(new Uint8Array(10))].map((b) => 'abcdefghjkmnpqrstvwxyz23456789'[b % 30]).join('');
   let memoryDraft = $state(newDraft());
-  const draft = $derived((kept?.draft as string | undefined) ?? (subjectId ? `d${subjectId.replace(/[^A-Za-z0-9]/g, '').slice(0, 30)}${kind === 'loss' ? 'L' : ''}` : memoryDraft));
+  /** The draft in the report as it stands; a placeholder of the right shape until the post makes the real one. */
+  const draft = $derived(kept?.reportKind === kind && typeof kept?.draft === 'string' && /^d[a-z2-9]{10,20}$/.test(kept.draft) ? kept.draft : memoryDraft);
+  /** Every species key this device has posted a report on, so a species page asks the server for the grower's own only where there is one (64.5). */
+  const POSTED = 'reports-posted';
 
   /* ---- what the record says ---- */
   const space = $derived.by(() => {
@@ -66,6 +74,15 @@
   });
   const events = $derived(plant ? collection.events(plant.id) : batch ? collection.events(batch.id) : []);
   const stats = $derived(batch ? collection.sowingStats(batch.id) : null);
+  /** The space and each above it, the space first (round 173; 64.1): the setting is read along it (`settingAlong`). */
+  const path = $derived.by(() => { const id = plant?.locationId ?? batch?.locationId ?? null; return id ? [...collection.locationPath(id)].reverse() : []; });
+  const settingRead = $derived(memory ? null : settingAlong(path));
+  /** The setting the grower chose on the form; else the record's. Where the record cannot say, the form asks. */
+  let settingChosen = $state<Setting | ''>('');
+  const settingNow = $derived<Setting | null>(settingChosen || settingRead);
+  /** A batch's growing report needs something recorded as up (64.2): forty seeds sown and none up is no plant alive. */
+  const nothingUp = $derived(!!batch && kind === 'growing' && batchAlive(stats?.germinated, stats?.lost) == null);
+  const batchIn = $derived(batch ? { ...batch, germinated: stats?.germinated, lost: stats?.lost } : undefined);
   let hemiChosen = $state<'north' | 'south' | null>(null);
   const hemisphere = $derived<'north' | 'south' | null>(hemiChosen ?? (site.current ? (site.current.lat < 0 ? 'south' : 'north') : space?.lat != null ? (space.lat < 0 ? 'south' : 'north') : null));
 
@@ -97,7 +114,7 @@
   const report = $derived.by((): Report => {
     const base = memory
       ? ({ format: REPORT_FORMAT, draft, kind, basis: 'memory', subject: 'plant', species: { key: species.key, name: species.name }, written: today, setting: mSetting, hemisphere: hemisphere ?? 'north', status: { state: kind === 'loss' || !mAlive ? 'lost' : 'alive', ...(numberOf(mAge) != null ? { ageMonths: Math.round(numberOf(mAge)! * 12) } : {}) }, licence: 'CC-BY-4.0', ...(mRaised ? { raised: mRaised } : {}), ...(/^\d{4}-\d{2}$/.test(mSince) ? { since: mSince } : {}) } as Report)
-      : fromRecord({ kind, draft, written: today, species: { key: species.key, name: species.name }, plant: plant ?? undefined, batch: batch ? { ...batch, alive: stats ? Math.max(0, stats.potted ? stats.remaining : batch.count - stats.lost) : undefined, lost: stats?.lost } : undefined, events, space, hemisphere: hemisphere ?? 'north', lostOn: lostOn ?? undefined, photos: photos.length, leaveOut });
+      : fromRecord({ kind, draft, written: today, species: { key: species.key, name: species.name }, plant: plant ?? undefined, batch: batchIn, events, space, path, setting: settingNow, hemisphere: hemisphere ?? 'north', lostOn: lostOn ?? undefined, photos: photos.length, leaveOut });
     const m = isSet(medium) && (medium.step || medium.pct != null) && !leaveOut.has('medium') ? toFlat(medium) : null;
     const out: Report = { ...base, ...(memory && kind === 'loss' ? { kind: 'loss' as const } : {}) };
     delete out.medium;
@@ -105,13 +122,15 @@
     if (out.kind === 'loss' && cause) out.cause = cause === 'other' ? (causeOther.trim() ? { other: causeOther.trim().slice(0, 40) } : undefined) : cause; else delete out.cause;
     if (!out.cause) delete out.cause;
     if (words.trim()) out.words = words.trim().slice(0, 1500); else delete out.words;
-    if (photoPick) out.photo = { month: (photos.find((p) => p.id === photoPick)?.d ?? today).slice(0, 7), ...(caption.trim() ? { caption: caption.trim().slice(0, 80) } : {}) }; else delete out.photo;
+    if (photoPick) out.photo = { month: (photos.find((p) => p.id === photoPick)?.d ?? today).slice(0, 7), ...(caption.trim() ? { caption: caption.trim().slice(0, 80) } : {}) };
+    else if (photoKeep && was?.report?.photo) out.photo = { month: was.report.photo.month, ...(caption.trim() ? { caption: caption.trim().slice(0, 80) } : {}) };
+    else delete out.photo;
     return out;
   });
   const numberOf = (v: string | number | null) => (v === '' || v == null ? null : Number.isFinite(Number(v)) ? Number(v) : null);
 
   /** The chips, each with what it says and whether the record holds it; the dashed ones open the place to record it. */
-  const full = $derived(memory ? null : fromRecord({ kind, draft, written: today, species, plant: plant ?? undefined, batch: batch ?? undefined, events, space, hemisphere: hemisphere ?? 'north', lostOn: lostOn ?? undefined, photos: photos.length }));
+  const full = $derived(memory ? null : fromRecord({ kind, draft, written: today, species, plant: plant ?? undefined, batch: batchIn, events, space, path, setting: settingNow, hemisphere: hemisphere ?? 'north', lostOn: lostOn ?? undefined, photos: photos.length }));
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const chips = $derived.by(() => {
     if (!full) return [];
@@ -121,7 +140,6 @@
       { k: 'raised', label: full.raised ? cap(raisedWords(full.raised)) : 'How it was raised', held: !!full.raised, add: `${at}?edit=1` },
       { k: 'since', label: full.since ? `${full.raised === 'seed' ? 'Sown' : 'Since'} ${MON[Number(full.since.slice(5, 7)) - 1]} ${full.since.slice(0, 4)}` : 'Since when', held: !!full.since, add: `${at}?edit=1` },
       ...(batch ? [{ k: 'count' as Chip, label: full.count?.alive != null ? `${full.count.alive} alive` : full.count?.lost != null ? `${full.count.lost} of ${full.count.of} lost` : 'How many', held: !!full.count }] : []),
-      { k: 'setting', label: cap(settingWords(full.setting)), held: !!space },
       { k: 'light', label: full.light ? [full.light.hours != null ? `${full.light.hours} h a day` : '', full.light.ppfd != null ? `${full.light.ppfd} µmol/m²/s` : ''].filter(Boolean).join(', ') : 'Light', held: !!full.light, add: sp },
       { k: 'watered', label: full.watered ? `Watered every ${full.watered.medianDays} days` : 'Watered (three gaps or more)', held: !!full.watered, add: at },
       { k: 'dryMonths', label: full.watered?.dryMonths ? `Dry ${full.watered.dryMonths.map((m) => MON[m - 1]).join(' ')}` : 'Months kept dry', held: !!full.watered?.dryMonths, add: sp },
@@ -134,6 +152,34 @@
     return c;
   });
   const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+  /* ---- a change: what was posted, loaded (round 173; 64.7) ---- */
+  // A plant or batch whose report this device posted opens its form on that report: the words, the cause, the caption,
+  // the setting, the chips left out, and the photograph kept unless the grower removes or replaces it.
+  let was = $state<{ rid: string; posted: string; report: Report | null; photo: boolean } | null>(null);
+  let photoKeep = $state(false);
+  $effect(() => {
+    const rid = typeof kept?.rid === 'string' ? kept.rid : null;
+    if (!rid || was || kept?.reportKind !== kind) return;
+    void myReports().then((r) => {
+      const m = r?.body.reports?.find((x) => x.rid === rid && x.state !== 'withdrawn' && x.state !== 'down');
+      if (!m?.report) return;
+      const p = m.report;
+      was = { rid, posted: m.posted, report: p, photo: !!p.photo };
+      words = p.words ?? '';
+      if (p.cause) { if (typeof p.cause === 'object') { cause = 'other'; causeOther = p.cause.other; } else cause = p.cause; }
+      caption = p.photo?.caption ?? '';
+      photoKeep = !!p.photo;
+      if (p.setting && p.setting !== settingRead) settingChosen = p.setting;
+      if (full) {
+        const absent = new Set<Chip>();
+        const has: Record<string, boolean> = { raised: !!p.raised, since: !!p.since, count: !!p.count, light: !!p.light, watered: !!p.watered, dryMonths: !!p.watered?.dryMonths, floor: p.cold?.floorC != null, coldest: !!p.cold?.cameThrough, flowered: !!p.flowered, evidence: !!p.evidence, medium: !!p.medium };
+        for (const c of chips) if (c.held && has[c.k] === false) absent.add(c.k);
+        if (has.medium === false && full.medium) absent.add('medium');
+        leaveOut = absent;
+      }
+    }).catch(() => { /* offline: the form opens empty, as before, and says nothing it does not know */ });
+  });
 
   /* ---- the steps ---- */
   let step = $state<'form' | 'name' | 'preview' | 'posted'>('form');
@@ -150,16 +196,20 @@
     const q = isSet(medium) ? mediumProblem(medium) : null;
     if (q) { msg = q.text; return; }
     if (!hemisphere) { msg = 'Say which hemisphere you grow in.'; return; }
+    if (!memory && !settingNow) { msg = 'Say where it grows: the record does not.'; return; }
+    if (nothingUp) { msg = 'Nothing in this batch is recorded as up yet. Record its germination first, or, if none came up, write a loss report.'; return; }
     const c = checkReport(report);
     if (!c.ok) { msg = `This cannot be posted as it stands: ${c.why}.`; return; }
     if (photoPick && !photoData) {
       busy = true;
       try {
-        const u = await collection.photoUrls(photoPick);
-        const blob = u ? await (await fetch(u.full)).blob() : null;
-        // Drawn again on this device: nothing of the file's metadata, where it was taken included, goes with it.
+        // The stored pixels themselves (round 172: never a fetch of an object URL, which the content policy forbids).
+        const blob = await collection.photoBlob(photoPick);
+        // Drawn again on this device: nothing of the file's metadata, where it was taken included, goes with it; and any
+        // block the browser's own encoder writes is taken out, as the server refuses one (round 172; Safari's, thought to).
         const p = blob ? await processImage(blob, { fullEdge: 1600 }) : null;
-        if (p) photoData = await toBase64(p.blob);
+        if (!p) throw new Error('no photograph');
+        photoData = await toBase64(new Blob([stripJpegMeta(new Uint8Array(await p.blob.arrayBuffer()))], { type: p.blob.type }));
       } catch { msg = 'The photograph could not be made ready; post without it, or try again.'; busy = false; return; }
       busy = false;
     }
@@ -169,7 +219,7 @@
     e.preventDefault();
     nameMsg = nameProblem(nameDraft) ?? '';
     if (nameMsg) return;
-    await growerKeys(true);
+    // Round 173 (64.5): the name is kept on the device; the key is made when the report is posted, and nothing is sent before.
     await collection.setGrower({ name: cleanName(nameDraft) });
     step = 'preview';
   }
@@ -182,10 +232,15 @@
     try {
       const open = await postingOpen();
       if (!open.open) { msg = open.words ?? 'Reports are not being taken yet.'; return; }
-      const r = await sendReport(report, first ? signed : signed, photoData);
+      const k = await growerKeys(true);
+      const d = subjectId ? (draft !== memoryDraft ? draft : await draftFor(k!.key, subjectId, kind)) : memoryDraft;
+      const r = await sendReport({ ...report, draft: d }, signed, photoData, photoKeep && !photoData);
       if (r.status !== 200 || !r.body.ok) { msg = r.body.error ?? `Not posted: the server answered ${r.status}.`; return; }
       // The draft and the report's address kept with the plant, so a later change replaces this report and its page says its state.
-      if (subjectId) await collection.put('setting', `${DRAFT_PREFIX}${subjectId}`, { draft, rid: r.body.rid, reportKind: kind });
+      if (subjectId) await collection.put('setting', `${DRAFT_PREFIX}${subjectId}`, { draft: d, rid: r.body.rid, reportKind: kind });
+      const had = collection.settingRecord(POSTED)?.keys;
+      const keys = Array.isArray(had) ? (had as string[]) : [];
+      if (!keys.includes(species.key)) await collection.put('setting', POSTED, { keys: [...keys, species.key] });
       // What was set here is written to the plant (GROWERS 38).
       if (plant && isSet(medium)) await collection.put('accession', plant.id, toFlat(medium));
       posted = { state: r.body.state ?? 'waiting', first: !!r.body.first, photo: r.body.photo ?? null, slug: species.slug ?? null, held: r.body.held ?? null };
@@ -198,14 +253,15 @@
   }
   function saveCopy() {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(report, null, 1)], { type: 'application/json' }));
+    const { draft: _, ...copy } = report;
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(copy, null, 1)], { type: 'application/json' }));
     a.download = `grower-report-${species.name.replace(/\s+/g, '-').toLowerCase()}-${today}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
   const left = $derived(1500 - words.length);
   const asCard = $derived({ id: collection.grower?.key ? 'you' : 'you', name: signed ?? 'You', reports: 1, recognised: null });
-  const settingLine = $derived(`${settingWords(report.setting)}, ${hemisphere ? `${hemisphere}ern hemisphere` : 'hemisphere to choose below'}`);
+  const settingLine = $derived(`${memory || settingNow ? settingWords(report.setting) : 'where it grows to choose above'}, ${hemisphere ? `${hemisphere}ern hemisphere` : 'hemisphere to choose below'}`);
 </script>
 
 {#if step === 'form'}
@@ -221,6 +277,9 @@
           {/if}
         {/each}
       </div>
+      <label class="field"><span>Where it grows {#if settingRead}<span class="faint">(from {plant ? "the plant's" : "the batch's"} space; change it if it is wrong)</span>{:else}<span class="faint">(the record does not say)</span>{/if}</span>
+        <select id="r-setting" bind:value={settingChosen}>{#if settingRead}<option value="">{cap(settingWords(settingRead))}</option>{:else}<option value="" disabled>Choose…</option>{/if}{#each SETTINGS.filter((s) => s.k !== settingRead) as s (s.k)}<option value={s.k}>{cap(settingWords(s.k))}</option>{/each}</select></label>
+      {#if nothingUp}<p class="small" id="r-nothing-up">Nothing in this batch is recorded as up yet, so a growing report has no plants to speak of. <a href="/propagation/{encodeURIComponent(batch!.id)}">Record its germination</a>, or, if none came up, write a loss report.</p>{/if}
     {:else}
       <div class="sechead"><span class="eyebrow">From memory</span><span class="faint small">said on the report's face</span></div>
       <div class="memgrid">
@@ -248,15 +307,24 @@
     <label class="field words"><span class="sr">{report.kind === 'loss' ? 'What happened' : 'What you have learned'}</span><textarea id="r-words" rows="6" maxlength="1500" bind:value={words} placeholder={report.kind === 'loss' ? 'As far as you can tell.' : "What do you do that the habitat's figures would not suggest? What went wrong? What would you tell someone starting?"} aria-describedby="r-left"></textarea></label>
     <p class="faint small" id="r-left" aria-live="polite">{left <= 200 ? `${left} characters left` : ''}</p>
 
+    {#if was?.photo}
+      <div class="sechead"><span class="eyebrow">The photograph posted with it</span></div>
+      <div class="chips" role="radiogroup" aria-label="The photograph posted with it" id="r-photo-was">
+        <button type="button" class="rchip pick" class:on={photoKeep && !photoPick} aria-pressed={photoKeep && !photoPick} onclick={() => { photoKeep = true; photoPick = null; photoData = null; }}>Keep it</button>
+        <button type="button" class="rchip pick" class:on={!photoKeep && !photoPick} aria-pressed={!photoKeep && !photoPick} onclick={() => { photoKeep = false; photoPick = null; photoData = null; }}>Remove it</button>
+        {#if photoChoices.length}<span class="faint small">or choose another below</span>{/if}
+      </div>
+    {/if}
+    {#if was}<p class="small" id="r-changing">You are changing the report posted on {utcDay(was.posted)}. Posting replaces it at the same address.</p>{/if}
     {#if photoChoices.length}
       <div class="sechead"><span class="eyebrow">A photograph</span><span class="faint small">optional</span></div>
       <div class="photos">
         {#each photoChoices as p (p.id)}
-          <button type="button" class="pchoice" class:on={photoPick === p.id} aria-pressed={photoPick === p.id} onclick={() => { photoPick = photoPick === p.id ? null : p.id; photoData = null; }}>{#if thumbs[p.id]}{@const objectUrl = thumbs[p.id]}<img src={objectUrl} alt="" />{/if}<span>{p.label}</span><span class="sr"> photograph, {p.d}</span></button>
+          <button type="button" class="pchoice" class:on={photoPick === p.id} aria-pressed={photoPick === p.id} onclick={() => { photoPick = photoPick === p.id ? null : p.id; photoData = null; if (photoPick) photoKeep = false; }}>{#if thumbs[p.id]}{@const objectUrl = thumbs[p.id]}<img src={objectUrl} alt="" />{/if}<span>{p.label}</span><span class="sr"> photograph, {p.d}</span></button>
         {/each}
         <p class="faint small">From this {batch ? "batch's" : "plant's"} photographs. Where it was taken is removed.</p>
       </div>
-      {#if photoPick}<label class="field"><span>Caption <span class="faint">(optional)</span></span><input id="r-caption" type="text" maxlength="80" bind:value={caption} /></label>{/if}
+      {#if photoPick || photoKeep}<label class="field"><span>Caption <span class="faint">(optional)</span></span><input id="r-caption" type="text" maxlength="80" bind:value={caption} /></label>{/if}
     {/if}
 
     {#if !hemisphere}
@@ -319,6 +387,8 @@
 
 <style>
   .rform { display: grid; gap: 10px; max-width: 34rem; }
+  /* Round 172 (63.3): a message that stops the form reads as one, in the site's error colour (it was the body's ink). */
+  #r-msg { color: var(--bad); font-weight: 600; }
   .sechead { display: flex; justify-content: space-between; align-items: baseline; margin-top: 10px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .rchip { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--accent); background: var(--accent-soft); color: var(--ink); font: inherit; font-size: var(--fs-sm); cursor: pointer; text-decoration: none; }

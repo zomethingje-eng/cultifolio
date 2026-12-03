@@ -28,7 +28,7 @@ async function grower() {
   const A = 'abcdefghjkmnpqrstvwxyz23456789';
   return { gid: 'g' + [...d.subarray(0, 26)].map((b) => A[b % 30]).join(''), token };
 }
-const report = (o: Record<string, unknown> = {}) => ({ format: 1, draft: `e2e${Date.now()}`, kind: 'growing', basis: 'memory', subject: 'plant', species: { key: 'k1', name: 'Copiapoa cinerea' }, written: '2026-11-29', setting: 'greenhouse', hemisphere: 'north', status: { state: 'alive', ageMonths: 40 }, licence: 'CC-BY-4.0', words: 'Grit and pumice, a deep pot, dry all winter.', ...o });
+const report = (o: Record<string, unknown> = {}) => ({ format: 1, draft: `d${[...crypto.getRandomValues(new Uint8Array(14))].map((b) => 'abcdefghjkmnpqrstvwxyz23456789'[b % 30]).join('')}`, kind: 'growing', basis: 'memory', subject: 'plant', species: { key: 'k1', name: 'Copiapoa cinerea' }, written: '2026-11-29', setting: 'greenhouse', hemisphere: 'north', status: { state: 'alive', ageMonths: 40 }, licence: 'CC-BY-4.0', words: 'Grit and pumice, a deep pot, dry all winter.', ...o });
 
 test('r140b 1: a first report waits; the desk opens with the passphrase and Accept makes it live', async ({ page, request }) => {
   expect(await (await request.get('/api/growers/open')).json()).toEqual({ open: true });
