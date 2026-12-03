@@ -24,6 +24,9 @@
 //   --tier=corpus  the unit tests, then the browser suite in Chromium (desktop and phone), strict
 //   --tier=app     the unit tests, then every engine (Chromium, its phone, WebKit, WebKit's phone, Firefox), strict
 //   --tier=launch  svelte-check, the unit tests, then every engine, strict, at the two workers every earlier deploy passed at
+//   --tier=smoke   svelte-check, the unit tests, then the smoke tier's tests (tests/e2e/smoke-tier.txt) in every engine,
+//                  strict: the gate before a deploy since round 174 (the review hand-off's 79a, the owner's yes of
+//                  3 December 2026); the whole suite runs every night (.github/workflows/nightly.yml) and reports
 // Each step stops the script at its first failure and says which step it was. No `--tier` runs the browser suite alone, as before.
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -32,6 +35,7 @@ import { dirname, join } from 'node:path';
 import { paceLine } from './engine-pace.mjs';
 import { runScope, closingLine } from './predeploy-scope.mjs';
 import { treeMark, writeStamp, stampFor } from './deploy-stamp.mjs';
+import { readSmoke, smokeGrep } from './smoke-tier.mjs';
 
 const require = createRequire(import.meta.url);
 let cli;
@@ -61,9 +65,9 @@ for (const a of process.argv.slice(2)) {
   else if (inBrowsers && /^(webkit|firefox|phone-webkit|all)$/i.test(a)) browsersArg.push(a);
   else { extra.push(a); inBrowsers = false; }
 }
-const TIERS = { corpus: 'the unit tests, then Chromium (desktop and phone)', app: 'the unit tests, then every engine', launch: 'svelte-check, the unit tests, then every engine at two workers' };
+const TIERS = { corpus: 'the unit tests, then Chromium (desktop and phone)', app: 'the unit tests, then every engine', launch: 'svelte-check, the unit tests, then every engine at two workers', smoke: "svelte-check, the unit tests, then the smoke tier's tests in every engine" };
 if (tier && !(tier in TIERS)) {
-  console.error(`predeploy: there is no tier "${tier}". Type one of: --tier=corpus (${TIERS.corpus}), --tier=app (${TIERS.app}), --tier=launch (${TIERS.launch})`);
+  console.error(`predeploy: there is no tier "${tier}". Type one of: ${Object.entries(TIERS).map(([t, w]) => `--tier=${t} (${w})`).join(', ')}`);
   process.exit(1);
 }
 // A tier sets the engines itself; an engine named beside it as well is a contradiction, said rather than guessed at.
@@ -71,7 +75,10 @@ if (tier && (browsersArg.length || extra.some((a) => a.startsWith('--project')))
   console.error(`predeploy: --tier=${tier} chooses the engines itself; leave out --browsers= and --project, or leave out --tier`);
   process.exit(1);
 }
-if (tier === 'app' || tier === 'launch') browsersArg.push('all');
+if (tier === 'app' || tier === 'launch' || tier === 'smoke') browsersArg.push('all');
+// The smoke tier's tests, by the start of their titles: the script's own filter, not one handed to it, so the run is the
+// tier's whole run (predeploy-scope.mjs, `smoke`) and a name filter typed beside it still makes it a part.
+const smoke = tier === 'smoke' ? ['--grep', smokeGrep(readSmoke('.'))] : [];
 // Round 172: and the files-read corpus's server (playwright.config.ts, @files), the live site's corpus as it reads it.
 if (tier === 'corpus') { extra.push('--project=chromium', '--project=phone', '--project=files'); delete env.PW_BROWSERS; }
 if (browsersArg.length) env.PW_BROWSERS = [env.PW_BROWSERS, ...browsersArg].filter(Boolean).join(',');
@@ -95,13 +102,13 @@ const filtered = projectsNamed(extra);
 // Its own option at the end: Playwright gathers every `--project`, and a bare word after one would be read as a project.
 const phoneToo = filtered.includes('webkit') && !filtered.includes('phone-webkit') ? ['--project=phone-webkit'] : [];
 if (phoneToo.length) filtered.push('phone-webkit');
-const args = [cli, 'test', '--fail-on-flaky-tests', ...workers, ...extra, ...phoneToo];
+const args = [cli, 'test', '--fail-on-flaky-tests', ...workers, ...smoke, ...extra, ...phoneToo];
 // The code this run runs on (round eighty-nine; `deploy-stamp.mjs`), for the stamp a passing tier writes at the end.
 const markBefore = tier ? (() => { try { return treeMark('.'); } catch { return null; } })() : null;
 if (tier) {
   console.log(`predeploy: --tier=${tier}: ${TIERS[tier]}`);
   const steps = [];
-  if (tier === 'launch') steps.push(['svelte-check', [binOf('@sveltejs/kit', 'svelte-kit.js'), 'sync'], [binOf('svelte-check', 'bin/svelte-check'), '--tsconfig', './tsconfig.json']]);
+  if (tier === 'launch' || tier === 'smoke') steps.push(['svelte-check', [binOf('@sveltejs/kit', 'svelte-kit.js'), 'sync'], [binOf('svelte-check', 'bin/svelte-check'), '--tsconfig', './tsconfig.json']]);
   steps.push(['the unit tests', [binOf('vitest', 'vitest.mjs'), 'run']]);
   for (const [what, ...cmds] of steps) {
     console.log(`predeploy: ${what}`);
@@ -130,13 +137,13 @@ if (run.error) {
 const status = run.status ?? 1;
 // The last line follows what was run (round eighty-four; outside review B12): only the whole suite in every engine ends
 // with the deploy going ahead; a spec, a filter, a repeat or a subset of projects says what it proved and names the gate.
-console.log(closingLine(status, runScope({ extra: [...extra, ...phoneToo], filtered, engines })));
+console.log(closingLine(status, runScope({ extra: [...extra, ...phoneToo], filtered, engines, smoke: smoke.length > 0 })));
 // What this run proved, for `node scripts/deploy.mjs` (round eighty-nine): a tier's whole run, every test passing, on code
 // that did not change while it ran (`stampFor`). A narrowed run proves no gate and writes nothing.
 if (tier && markBefore) {
   let markAfter = null;
   try { markAfter = treeMark('.'); } catch { /* not a git folder: no stamp */ }
-  const s = stampFor({ tier, status, scope: runScope({ extra: [...extra, ...phoneToo], filtered, engines }).scope, markBefore, markAfter });
+  const s = stampFor({ tier, status, scope: runScope({ extra: [...extra, ...phoneToo], filtered, engines, smoke: smoke.length > 0 }).scope, markBefore, markAfter });
   if (s.stamp) writeStamp('.', s.stamp);
   if (s.words) console.log(s.words);
 }

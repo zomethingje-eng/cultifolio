@@ -20,7 +20,7 @@
  * (two land cells, no climate), 8 FAILED (the continent's row named ""; "stated at country level only"; no list).
  */
 import { describe, it, expect } from 'vitest';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { WcvpIndex, parseWcvpName, parseWcvpDist, bulkFetcher } from '$dossier/bulk';
 import * as gbif from '$dossier/sources/gbif';
 import { regionsOf, wideRangeWords, drawnLandOf } from '$dossier/build';
@@ -166,10 +166,5 @@ describe("8. ranges Kew gives only wider than a level-3 region (the plan's B16)"
     // A range of level-3 regions, or a national checklist's, is no such range.
     expect(wideRange(DOS.k291500.distribution)).toBeNull();
     expect(wideRange({ native: [{ name: 'Brazil' }], boxes: [], source: 'national checklists via GBIF (presence reported, native status not stated; no WCVP entry for this name)' })).toBeNull();
-  });
-  it.skipIf(!existsSync('/tmp/claude-0/rev86r/inputs/index.json'))('the live index: 8 pages, listed for the browse work', () => {
-    const idx = JSON.parse(readFileSync('/tmp/claude-0/rev86r/inputs/index.json', 'utf8'));
-    const w = wideOrigins(idx);
-    expect(w.map((p) => `${p.key} ${p.wide.join(',')}`).sort()).toEqual(['k208511 Malesia', 'k218235 Brazil', 'k255304 Brazil', 'k293670 Mexico', 'k362831 Mexico', 'k362848 Brazil', 'k469325 ', 'k475074 Brazil']);
   });
 });

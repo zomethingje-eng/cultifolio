@@ -109,6 +109,15 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 174,
+    date: '2026-12-03',
+    reader: "The site is checked from outside the owner's computer, every hour and every night.",
+    lines: [
+      "The live site is checked every hour from GitHub, and every browser test runs each night there; a failure is mailed to the owner.",
+      "Before a version is deployed, the type check, every unit test and the browser tests of the paths a grower takes run in every engine."
+    ]
+  },
+  {
     n: 173,
     date: '2026-12-03',
     reader: "A grower's report says only what the record holds, and sends nothing before it is posted.",

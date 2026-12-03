@@ -6,8 +6,11 @@
 // `npm run deploy` stays as it was, and runs everything. Each step stops the deploy at its first failure and says which.
 import { spawnSync } from 'node:child_process';
 import { treeMark, readStamp, deploySteps } from './deploy-stamp.mjs';
+import { nightlyNote } from './nightly-note.mjs';
 
 const root = process.cwd();
+// Round 174: the last night's whole suite, read before every deploy (the smoke tier gates it; the whole suite blocks nothing).
+await nightlyNote(root);
 const plan = deploySteps(readStamp(root), treeMark(root));
 console.log(`deploy: ${plan.why}`);
 const steps = [

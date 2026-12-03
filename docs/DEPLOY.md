@@ -48,6 +48,29 @@ must print `0`.
 
 ## 3. Every deploy
 
+### The gate, since round 174 (the review hand-off's 79a; the owner's yes of 3 December 2026)
+
+Before a commit and a deploy: `node scripts/predeploy.mjs --tier=smoke` (from PowerShell, with `PW_WORKERS=2`,
+`PW_WEBKIT_WORKERS=1`, `PW_FIREFOX_WORKERS=1` as before). It runs svelte-check, every unit test, then the smoke tier's
+browser tests (`tests/e2e/smoke-tier.txt`: the paths a grower or a reader takes, round 63's corpus read through its
+files among them) in every engine, strict: a test that passes only on its retry fails it. It ends "the deploy may go
+ahead" and stamps the code, and `node scripts/deploy.mjs` then leaves out svelte-check and the unit tests for that code.
+
+The whole suite no longer blocks a deploy. It runs every night on GitHub (`.github/workflows/nightly.yml`, 06:30 UTC,
+the app tier, strict); a failure, or a test that passed only on its retry, fails the run and GitHub emails the owner,
+with the report kept a week as the run's artifact. `node scripts/deploy.mjs` prints the last night's result first; a
+WARNING there is read and fixed (or said why not) before the deploy. `--tier=app` stays for a round that wants the whole
+suite on the PC before it ships (a change to the sync engine, the storage version, or the service worker's caching), and
+the round's record says which tier it passed.
+
+Away from the PC, also since round 174: the type check and the unit tests run on every push (`checks.yml`), and the live
+check runs every hour against cultifolio.com (`live-check.yml`, checked once more two minutes after a failure before the
+run fails). A failed run of any of the three emails the owner; no address is written in the repository.
+
+A test is in the smoke tier when a grower would lose work or a reader a page if it broke in one engine. Add a line to
+`smoke-tier.txt` (the start of the test's title); `tests/unit/r174a-smoke-tier.test.ts` checks every line starts a title
+and the filter picks nothing else.
+
 ```
 node scripts/corpus-ready.mjs && npm run deploy
 ```

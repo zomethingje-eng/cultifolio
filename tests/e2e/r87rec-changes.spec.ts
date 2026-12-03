@@ -7,7 +7,7 @@
  */
 import { test, expect } from '@playwright/test';
 import { ready } from './helpers/smoke';
-import { R87_LINES, R87_LIVE_STAGE, changedLately } from '../../src/lib/changes/rounds';
+import { R87_LINES, R87_LIVE_STAGE, ROUNDS, changedLately } from '../../src/lib/changes/rounds';
 
 const live = R87_LINES.filter((l) => l.stage <= R87_LIVE_STAGE).map((l) => l.text);
 const later = R87_LINES.filter((l) => l.stage > R87_LIVE_STAGE).map((l) => l.text);
@@ -39,7 +39,9 @@ test('r87rec 2: the front page\'s "Changed lately" holds the newest lines in ord
   await ready(page);
   const lines = page.locator('.lateline');
   const newest = changedLately(4);
-  expect(newest.map((l) => l.round)).toEqual([173, 173, 173, 173]); // round 173: its four lines
+  // Round 174 (finding 79.4): the newest round's lines first, then older, read from ROUNDS rather than written here.
+  expect(newest[0].round).toBe(ROUNDS[0].n);
+  expect(newest.map((l) => l.round)).toEqual([...newest.map((l) => l.round)].sort((a, b) => b - a));
   await expect(lines).toHaveCount(4);
   for (const [i, l] of newest.entries()) await expect(lines.nth(i)).toContainText(l.text);
   const all = (await lines.allInnerTexts()).join('\n');

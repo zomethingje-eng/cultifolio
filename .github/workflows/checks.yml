@@ -1,0 +1,43 @@
+# The type check and the unit tests on every push and pull request (round 174; the review hand-off's 79a, finding 79.1).
+#
+# The same two steps a deploy runs first (npm run check, npm test), on Linux rather than the owner's PC. A red run says
+# the pushed code fails one of them; GitHub emails the pusher. The browser suite is not run here: the smoke tier runs
+# before each deploy on the PC, and the whole suite every night (nightly.yml).
+name: checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check-and-unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      # Backups are zips, and tests read them with tar as Windows' tar (bsdtar) does; GNU tar does not read zips.
+      - name: A tar that reads zips
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libarchive-tools
+          mkdir -p "$HOME/bin"
+          ln -sf "$(command -v bsdtar)" "$HOME/bin/tar"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+      - run: npm ci
+      # The component tests mount in Chromium (tests/unit/helpers/mount.ts).
+      - run: npx playwright install --with-deps chromium
+      - name: svelte-check
+        run: npm run check -- --threshold error
+      - name: The unit tests
+        run: npm test

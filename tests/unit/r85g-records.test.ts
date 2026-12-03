@@ -12,7 +12,7 @@
  * same range takes the range away; `checkPage` has no `edgeOutside`, `uncounted`, `reasonDiffers` or `cellOnOtherLand`.
  */
 import { describe, it, expect, beforeAll } from 'vitest';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { OccIndex, WcvpIndex, SAMPLE_CELL_DEG, type WcvpName, type WcvpDist } from '$dossier/bulk';
 import { occurrences, MAX_REGION_PAGES } from '$dossier/sources/gbif';
 import type { JsonFetcher } from '$dossier/fetch';
@@ -122,12 +122,6 @@ describe('A23, D4: the check reads every page\'s reasons', () => {
   it('an open record the border rule refuses (Aloe vera at Khor Fakkan, AE) is outside', () => {
     const d = page({ distribution: { native: [{ code: 'OMA' }] } }, { open: [[25.345, 56.315, 2019, 'AE', 'HUMAN_OBSERVATION', 'by']], nOpenInRange: 1, nRestrictedInRange: 0, admitted: counts({ buffer: 1 }), edge: { buffer: [0] } }, { status: 'none' });
     expect(checkPage(d, cell, t, RANGE_RULE).openOutside).toBe(1);
-  });
-  it.skipIf(!existsSync('/tmp/claude-0/rev85r/D-s/dos/k298116.json'))("D4: the live Aloe vera's typical cell, on the Emirates' land, is said; its page is of the rule before", () => {
-    const d = JSON.parse(readFileSync('/tmp/claude-0/rev85r/D-s/dos/k298116.json', 'utf8'));
-    const f = checkPage(d, cell, t, RANGE_RULE);
-    expect(f.oldRule).toBe(true);
-    expect(f.cellOnOtherLand).toEqual({ land: ['GST'], how: 'strict' });
   });
 });
 

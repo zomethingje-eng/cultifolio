@@ -73,7 +73,7 @@
 
   <section aria-labelledby="tests">
     <h2 id="tests">The tests</h2>
-    <p>The code is checked by thousands of unit tests and browser tests, in desktop and phone browsers. The release script runs them all before it says a version may be deployed. They are in the source, under <a href={`${REPO}/tree/main/tests`} rel="noopener">tests</a>, beside the code they check.</p>
+    <p>The code is checked by thousands of unit tests and browser tests, in desktop and phone browsers. Before a version may be deployed, the release script runs the type check, every unit test, and the browser tests of the paths a grower takes (adding a plant, a backup restored, two devices synced, a page read offline, a report posted) in every engine. Every browser test runs each night, away from the owner's computer, and a failure is mailed to the owner. A check of the live site runs every hour from there too. They are in the source, under <a href={`${REPO}/tree/main/tests`} rel="noopener">tests</a>, beside the code they check.</p>
   </section>
 
   <section aria-labelledby="source">

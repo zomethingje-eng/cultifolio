@@ -27,7 +27,6 @@ import { RANGE_RULE } from '../../src/lib/dossier/tdwg-shapes';
 const ROOT = resolve('.');
 // Each test runs the builder in a folder of its own: seconds each, more on a busy machine.
 vi.setConfig({ testTimeout: 180_000 });
-const LIVE = '/tmp/claude-0/rev84r/D-s/dos';
 const builder = (cwd: string, ...args: string[]) => spawnSync(process.execPath, ['--import', pathToFileURL(join(ROOT, 'node_modules/tsx/dist/loader.mjs')).href, join(ROOT, 'scripts/build-dossiers.ts'), ...args], { cwd, encoding: 'utf8', env: { ...process.env, TSX_TSCONFIG_PATH: join(ROOT, 'tsconfig.json') } });
 
 function folder(pages: Record<string, unknown>, shapes = true): string {
@@ -67,17 +66,6 @@ const fixed = {
 };
 
 describe('--check-ranges, after the walk and before the upload', () => {
-  it.skipIf(!existsSync(join(LIVE, 'k298116.json')))("the live Aloe vera and Galanthus nivalis are listed and said NOT FIXED; the command fails", () => {
-    const dir = folder({ ...fixed, 'k298116.json': readFileSync(join(LIVE, 'k298116.json'), 'utf8'), 'k307568.json': readFileSync(join(LIVE, 'k307568.json'), 'utf8') });
-    const r = builder(dir, '--check-ranges');
-    expect(r.status, r.stderr).toBe(2);
-    const list = readFileSync(join(dir, 'check-ranges.txt'), 'utf8');
-    expect(list).toMatch(new RegExp(`^k298116 Aloe vera\ttypical cell 25\\.425 N, 56\\.175 E outside every native region; records not tested by shapes rule ${RANGE_RULE}`, 'm'));
-    expect(list).toMatch(new RegExp(`^k307568 Galanthus nivalis\ttypical cell 50\\.875 N, 5\\.475 E outside every native region; records not tested by shapes rule ${RANGE_RULE}`, 'm'));
-    expect(r.stdout).toContain('NOT FIXED: Aloe vera (k298116): typical cell 25.425 N, 56.175 E, OUTSIDE its native regions');
-    expect(r.stdout).toContain('fixed: Indigofera taiwaniana (k2864797): typical cell 21.925 N, 120.725 E, inside its native regions');
-    expect(r.stdout).toContain('Not ready to upload.');
-  });
   it('the cases right, every page inside its range: it passes, says each one fixed, and the Poor Knights lily held open', () => {
     const dir = folder(fixed);
     const r = builder(dir, '--check-ranges');

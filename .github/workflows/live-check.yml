@@ -1,0 +1,46 @@
+# The live check, every hour, from GitHub rather than the PC (round 174; the review hand-off's 79a, finding 79.1).
+#
+# It runs scripts/live-check.mjs against cultifolio.com: the same checks the deploy ends with, plain Node, public pages
+# only, every request a GET but one refused POST, and nothing kept about readers. A failure is checked once more two
+# minutes later (a deploy or the daily upload can be mid-way), and if it fails again the run fails, and GitHub emails the
+# person who last changed this file's schedule: the owner, who pushes it. No address is written here.
+#
+# To prove it fails loudly: Actions, "live check", "Run workflow", with a made-up origin.
+name: live check
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+    inputs:
+      origin:
+        description: The site to check
+        required: true
+        default: https://cultifolio.com
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: The live check (once more after two minutes if it fails)
+        env:
+          ORIGIN: ${{ inputs.origin || 'https://cultifolio.com' }}
+        run: |
+          node scripts/live-check.mjs "$ORIGIN" && exit 0
+          echo "::warning::the live check failed; checking again in two minutes"
+          sleep 120
+          node scripts/live-check.mjs "$ORIGIN"

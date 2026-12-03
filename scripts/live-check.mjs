@@ -53,6 +53,11 @@ function fail(what, r) {
   if (r) console.error(`  status ${r.status}; cache-control "${r.h('cache-control')}"; cf-cache-status "${r.h('cf-cache-status')}"; ${r.text.slice(0, 200).replace(/\s+/g, ' ')}`);
   process.exit(1);
 }
+// A site that does not answer at all (no address, no connection, a request given up) fails with the check's own line,
+// not a stack (round 174: the hourly check from GitHub sends this to the owner's mail).
+const noAnswer = (e) => { console.error(`\nlive-check FAILED: ${origin} did not answer (${e?.cause?.code ?? e?.name ?? 'no answer'}: ${e?.cause?.message ?? e?.message ?? e})`); process.exit(1); };
+process.on('uncaughtException', noAnswer);
+process.on('unhandledRejection', noAnswer);
 // The held pair (round seventy-eight) is scripts/live-check-pair.mjs, tested without the network (round seventy-nine).
 import { heldPair as askHeld, centres } from './live-check-pair.mjs';
 import { edgeHitGet, edgeVerdict, EDGE_ROUTES } from './live-check-cache.mjs';

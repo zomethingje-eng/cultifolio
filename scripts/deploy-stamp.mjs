@@ -1,6 +1,6 @@
 // Round eighty-nine: what a predeploy proved, kept for the deploy after it (the owner's decision of 12 November 2026).
 // `npm run deploy` ran svelte-check and the whole unit suite again, about fifteen minutes, on code the predeploy had just
-// passed. A predeploy run with a tier (`--tier=corpus`, `app` or `launch`), every test passing, writes .predeploy-stamp.json:
+// passed. A predeploy run with a tier (`--tier=corpus`, `app`, `launch` or, since round 174, `smoke`), every test passing, writes .predeploy-stamp.json:
 // the code it ran on, by `treeMark`, and what it ran. `node scripts/deploy.mjs` then runs only what the stamp does not
 // cover for exactly that code: one byte changed anywhere outside the corpus and ignored files, and it runs everything,
 // as `npm run deploy` does. The build, the upload and the live check always run.
@@ -71,7 +71,7 @@ export function stampFor(r) {
   if (!r.tier || r.status !== 0 || r.scope === 'part' || !r.markBefore) return { stamp: null, words: null };
   if (r.markAfter !== r.markBefore) return { stamp: null, words: 'predeploy: the code changed while this ran: no stamp; node scripts/deploy.mjs runs everything' };
   return {
-    stamp: { mark: r.markBefore, unit: true, check: r.tier === 'launch', tier: r.tier },
-    words: `predeploy: stamped (${STAMP}): node scripts/deploy.mjs leaves out ${r.tier === 'launch' ? 'svelte-check and ' : ''}the unit tests for this very code`
+    stamp: { mark: r.markBefore, unit: true, check: r.tier === 'launch' || r.tier === 'smoke', tier: r.tier },
+    words: `predeploy: stamped (${STAMP}): node scripts/deploy.mjs leaves out ${r.tier === 'launch' || r.tier === 'smoke' ? 'svelte-check and ' : ''}the unit tests for this very code`
   };
 }

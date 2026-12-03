@@ -5,14 +5,14 @@
  * Pedro), GBIF's name (Ceropegia alstonii) and a typing error (hodia).
  *
  * At unit level, as the brief allows: the browser suite's corpus is the five-species fixture, which these species are not
- * in, and adding them would change the counts every other spec of the front page holds. Over the live index of
- * 5 November when it is to hand (/tmp/claude-0/rev86r/inputs/index.json), else over a cut of it of 726 pages
+ * in, and adding them would change the counts every other spec of the front page holds. Over a cut of the live index of
+ * 5 November, 726 pages
  * (tests/unit/fixtures/r87c/parity-index.json: every page of the genera these names reach, and the eight pages Kew gives
  * only a wider region). Lophophora williamsii's entry is the one the next build writes from its record (round
  * eighty-six's `indexNames`, tests/unit/fixtures/r86s): "peyote" is a spelling of it only from that build on.
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { GET } from '../../src/routes/api/search/+server';
 import { _forgetIndex } from '$lib/server/dossiers';
 import { resetRateLimits } from '$lib/server/sync';
@@ -21,11 +21,10 @@ import { browseTableOf } from '$lib/browse/table';
 import { prepared } from '$lib/browse/engine';
 import { suggest } from '$lib/browse/suggest';
 
-const LIVE = '/tmp/claude-0/rev86r/inputs/index.json';
 let text = '';
 let index: Array<Record<string, unknown>> = [];
 beforeAll(() => {
-  index = JSON.parse(readFileSync(existsSync(LIVE) ? LIVE : 'tests/unit/fixtures/r87c/parity-index.json', 'utf8'));
+  index = JSON.parse(readFileSync('tests/unit/fixtures/r87c/parity-index.json', 'utf8'));
   const lw = JSON.parse(readFileSync('tests/unit/fixtures/r86s/k2337299-names.json', 'utf8'));
   Object.assign(index.find((x) => x.key === 'k2337299')!, indexNames(lw.name.vernacular, { genus: lw.name.scientific }));
   text = JSON.stringify(index);

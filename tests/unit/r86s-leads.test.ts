@@ -16,7 +16,6 @@
  * `leadChange`, `readLeadsAll` and `summaryWhat` did not exist, and the fill re-read one REST summary a request.
  */
 import { describe, it, expect } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
 import type { JsonFetcher, FetchResult } from '$dossier/fetch';
 import * as wp from '$dossier/sources/wikipedia';
 import * as fill from '$dossier/revision-fill';
@@ -25,7 +24,6 @@ import * as credit from '$lib/ui/ref/credit-days';
 const W = wp as unknown as Record<string, any>;
 const F = fill as unknown as Record<string, any>;
 const C = credit as unknown as Record<string, any>;
-const dossier = (id: string) => JSON.parse(readFileSync(`/tmp/claude-0/rev86r/D-s/dos/${id}.json`, 'utf8'));
 // The records, as read (kept in the test, so the test stands where that folder is gone).
 const TOMATO = { key: 'k2932342', name: { scientific: 'Solanum lycopersicum' }, summary: { text: 'The tomato is a plant whose fruit is an edible berry that is eaten as a vegetable. The tomato is a member of the nightshade family that includes tobacco, potato, and chili peppers. It originated from western South America, and may have been domesticated there, in Mexico, or in Central America. The Spanish introduced tomatoes to Eurasia in the Columbian exchange in the 16th century.', source: 'wikipedia', url: 'https://en.wikipedia.org/wiki/Tomato', licence: 'CC BY-SA 4.0', title: 'Tomato', revision: 1380709062, read: '2026-11-03' }, upstream: { wikipedia: { status: 'ok', at: '2026-11-03T00:00:00.000Z', detail: 'carried from build of 2026-10-22; this build: skipped; the lead read again at revision 1380709062 of 2026-11-03, it had changed' } } };
 const MELO_TEXT = 'Melocactus lemairei is a species of cactus endemic to the Caribbean island of Hispaniola (split between the Dominican Republic and Haiti). It is named after French botanist and cactus expert Charles Antoine Lemaire.';
@@ -134,14 +132,6 @@ describe('B7: --fill summary-leads and its dry run', () => {
     await F.readLeadsAll(wiki({}, true).f, [tomato], '2026-11-07', c, () => {});
     expect(c.unanswered).toBe(1);
     expect(tomato.summary).toEqual(TOMATO.summary);
-  });
-
-  // Read only where the walk's copy of the record is (the sandbox the round was built in); elsewhere it is skipped, never
-  // failed: the owner's run read C:\tmp\claude-0\… on 8 November (round eighty-six, the second stop).
-  it.skipIf(!existsSync('/tmp/claude-0/rev86r/D-s/dos/k2932342.json'))('the live record is the one the test holds (guard)', () => {
-    const d = dossier('k2932342');
-    expect(d.summary).toEqual(TOMATO.summary);
-    expect(d.summary.text).not.toContain('(');
   });
 });
 

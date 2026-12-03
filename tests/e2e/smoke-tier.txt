@@ -1,0 +1,40 @@
+# The smoke tier (round 174, the review hand-off's 79a; docs/DEPLOY.md): the paths a grower or a reader takes that must
+# work in every engine before a deploy. `node scripts/predeploy.mjs --tier=smoke` runs these, strict, after svelte-check
+# and the unit tests; the whole suite runs every night (.github/workflows/nightly.yml) and reports without blocking.
+#
+# One line a test: the start of its title, as written in its spec (each must start exactly one test's title;
+# tests/unit/r174a-smoke-tier.test.ts reads them against the specs). A line starting with # is a note.
+
+# The reference: the front page, a species page, a search, the about pages, an unknown name.
+front page renders server-side with the fixture corpus
+species page is readable without JavaScript and states its evidence
+a refusal is rendered as "not checked", never as an absence
+unknown species is a 404 with a way forward
+the front page carries closed rows, never fetches the whole index
+r102a 1: the pitch and the one search box are on the first screen
+the about pages are served without JavaScript
+
+# The collection: add a plant, record, water a bench, sow, photographs, the import, the Record form.
+add a plant, record an event, survive a reload
+benches: make a place, put a plant there, water the bench
+sowings: sow seed, count germination
+photos: taken on the device, resized, stored
+r60 1: a pasted list is checked name by name
+r170a 1:
+
+# Keeping it: a backup restored (this build's and round 80's), two devices synced, the lock.
+backup: export a zip, wipe the device, restore it
+r81h tiles 1: the real round-eighty backup restores
+sync: two devices share one encrypted vault
+r87t3 2.5: the lock
+
+# Offline: the app shell, a species page read before, a plant's report page.
+the app shell is installed for offline use
+r81u offline 1: with the network gone, a species page read by a link inside the app opens
+r172b 3: a full load of a plant
+
+# Growers' reports, on the corpus read as the live site reads it (round 63's test): written, posted, shown, accepted.
+r172b 1: "Write from memory" opens for a species and posts
+r172b 2: a plant
+r172b 4: after posting, a full load of the species page shows
+r140b 1: a first report waits

@@ -11,7 +11,6 @@
  * cell among five northern is read into the median (no `hemispheres`), and the envelope has no `admitted` or `edge`.
  */
 import { describe, it, expect } from 'vitest';
-import { readFileSync, existsSync } from 'node:fs';
 import { makeHeader, cellOf, encodeCell } from '$climate/grid';
 import { memoryGridSource } from '$climate/source';
 import { makeClimateProvider } from '$climate/provider';
@@ -19,7 +18,6 @@ import { fixtureFetcher } from '$dossier/fetch';
 import { parseDossier, setAsideExtremes, type Dossier } from '$dossier/schema';
 import { lapseSetAside, DISAGREE_MARGIN_C } from '$core/lapse';
 
-const LIVE = '/tmp/claude-0/rev85r/D-s/dos';
 const months = (cold: number) => Array.from({ length: 12 }, (_, i) => ({ tmax: 25, tmin: i === 0 ? cold : cold + 3, tmean: 18, precipMm: 40 }));
 
 describe('decision 4: the extremes rule keeps its check, not on a hair', () => {
@@ -29,20 +27,6 @@ describe('decision 4: the extremes rule keeps its check, not on a hair', () => {
     expect(lapseSetAside({ months: months(-1.8), extremes: { minAbs: -6, minP01: -1.8 + 1.6, lapseAppliedM: 311 } })).toMatch(/by more than the 1\.5 °C a correction can be out by/);
     expect(lapseSetAside({ months: months(-1.8), extremes: { minAbs: -6, minP01: 0, lapseAppliedM: 311 } }, 'us')).toMatch(/by more than the 2\.7 °F/);
   });
-  for (const [key, name] of [['k382693', 'Cedrus deodara'], ['k298116', 'Aloe vera']] as const) {
-    it.skipIf(!existsSync(`${LIVE}/${key}.json`))(`${name}'s live page (set aside on the walk) shows its extremes again at read, its record saying they were used`, () => {
-      const raw = JSON.parse(readFileSync(`${LIVE}/${key}.json`, 'utf8'));
-      expect(raw.climate.extremesStatus).toBe('lapse');
-      expect(raw.upstream['climate.extremes'].status).toBe('none');
-      const d = parseDossier(raw);
-      if (d.climate.status !== 'ok') throw new Error(d.climate.status);
-      expect(d.climate.extremesStatus).toBe('ok');
-      expect(d.climate.extremes?.minAbs).toBe(raw.climate.extremesLapse.minAbs);
-      expect(d.climate.extremesLapse).toBeUndefined();
-      expect(d.upstream['climate.extremes'].status).toBe('ok');
-      expect(d.upstream['climate.extremes'].detail).not.toContain('not used');
-    });
-  }
   it('a page set aside beyond the margin stays set aside at read', () => {
     const c = { status: 'ok', months: months(6.8), extremesLapse: { years: 44, minAbs: 4.3, minP01: 8.5, maxP99: 32, frostDaysPerYear: 0, lapseAppliedM: -432 }, extremesStatus: 'lapse', landFraction: 1 } as unknown as Dossier['climate'];
     expect(setAsideExtremes(c)).toBe(c);

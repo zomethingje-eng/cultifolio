@@ -5,7 +5,7 @@
  * Fails on the base (r85m head), where none of $lib/browse exists and the front page grouped by `broadRegion`.
  */
 import { describe, it, expect } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { REGIONS, CONTINENTS, LEVEL3, COUNTRIES, level3Of, lineOf, regionBySlug, regionOfOrigin, aliasNamed, countryOfCodes, countriesIn, codeOf, TDWG_SOURCE } from '$lib/browse/tdwg';
 import { browseTableOf, isBrowseTable, keyAt, slugAt } from '$lib/browse/table';
 import { prepared, runQuery, allRows, parseQuery, queryString, titleOf, wholeCounts, untickPart, EMPTY, PAGE, type BrowseQuery, type Prepared } from '$lib/browse/engine';
@@ -182,8 +182,7 @@ describe('pages Kew gives only a wider region (C1; the plan\'s B16)', () => {
     expect(names(q, allRows(q, { ...EMPTY, r: [...COUNTRIES.get('BR')!.regions] }))).not.toContain('Caladium praetermissum');
   });
   it("the live index's eight such pages: Brazil's and Mexico's by their country preset, Malesia's by its region, said under its countries", () => {
-    const file = '/tmp/claude-0/rev86r/inputs/index.json';
-    const idx = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : JSON.parse(readFileSync('tests/unit/fixtures/r87c/parity-index.json', 'utf8'));
+    const idx = JSON.parse(readFileSync('tests/unit/fixtures/r87c/parity-index.json', 'utf8')); // the live index's cut of 5 November
     const pages = wideOrigins(idx);
     expect(pages).toHaveLength(8);
     const p = prepared(browseTableOf(idx));
