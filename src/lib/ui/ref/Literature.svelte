@@ -6,8 +6,11 @@
    * "open access": the flag covers copies free without an open licence); "Papers by decade" as bars with their counts,
    * which sum to "All N"; "All N" opens the same search on OpenAlex. Nothing is summarised, and the section says so.
    */
-  type P = { title: string; year?: number; doi?: string; url?: string; authors?: string[]; venue?: string; kind?: string; free?: boolean; cited?: number; list?: string };
-  let { name, papers, counts, at }: { name: string; papers: P[]; counts: { total: number; decades: Array<[number, number]> }; at?: string } = $props();
+  type P = { title: string; year?: number; doi?: string; url?: string; authors?: string[]; venue?: string; kind?: string; free?: boolean; cited?: number; list?: string; field?: string };
+  let { name, papers, counts, at }: { name: string; papers: P[]; counts: { total: number; decades: Array<[number, number]>; other?: number; read?: number }; at?: string } = $props();
+  /** Round 176 (finding 67.9): the works OpenAlex classes outside the plant's fields, behind their own fold, with their count. */
+  const other = $derived(papers.filter((p) => p.list === 'other'));
+  const classed = $derived(papers.some((p) => !!p.field));
   const cited = $derived(papers.filter((p) => p.list === 'cited'));
   const newest = $derived(papers.filter((p) => p.list === 'newest'));
   const top = $derived(Math.max(1, ...counts.decades.map(([, n]) => n)));
@@ -16,11 +19,11 @@
 </script>
 
 <h2 class="sec" id="s-research">Literature</h2>
-<p class="small muted litlead">Works whose title names <i>{name}</i>, with a DOI: articles, reviews, book chapters and preprints, as OpenAlex (CC0) counts them{at ? `, asked ${at.slice(0, 10)}` : ''}. Titles, authors and counts only: nothing here is summarised, and nothing on this page is drawn from them.</p>
+<p class="small muted litlead">Works whose title names <i>{name}</i>, with a DOI: articles, reviews, book chapters and preprints, as OpenAlex (CC0) counts them{at ? `, asked ${at.slice(0, 10)}` : ''}. Titles, authors and counts only: nothing here is summarised, and nothing on this page is drawn from them.{#if classed} Works in the plant's own fields come first, by OpenAlex's own classification of each (<a class="help" href="/about/how#literature-fields">which</a>).{/if}</p>
 {#snippet one(p: P)}
   <li class="paper">
     <a href={p.url} rel="noopener">{p.title}</a>
-    <div class="meta">{p.authors?.join(', ')}{p.year ? ` (${p.year})` : ''}{p.venue ? ` · ${p.venue}` : ''}{p.kind ? ` · ${p.kind}` : ''}{p.cited != null ? ` · cited ${p.cited} ${p.cited === 1 ? 'time' : 'times'}` : ''}{#if p.free}{' · '}<span class="free">free to read</span>{/if}</div>
+    <div class="meta">{p.authors?.join(', ')}{p.year ? ` (${p.year})` : ''}{p.venue ? ` · ${p.venue}` : ''}{p.kind ? ` · ${p.kind}` : ''}{p.field ? ` · ${p.field}` : ''}{p.cited != null ? ` · cited ${p.cited} ${p.cited === 1 ? 'time' : 'times'}` : ''}{#if p.free}{' · '}<span class="free">free to read</span>{/if}</div>
     {#if p.doi}<div class="doi small">doi:{p.doi}</div>{/if}
   </li>
 {/snippet}
@@ -48,6 +51,12 @@
     </div>
   {/if}
 </div>
+{#if other.length && counts.other}
+  <details class="lit-other" id="lit-other">
+    <summary>Other fields ({counts.other}{counts.read && counts.read < counts.total ? ` of the ${counts.read} most cited` : ''})</summary>
+    <ul class="papers">{#each other as p (p.doi ?? p.title)}{@render one(p)}{/each}</ul>
+  </details>
+{/if}
 <p class="small"><a href={search} rel="noopener" id="lit-all">All {counts.total} {counts.total === 1 ? 'paper' : 'papers'}</a>{first ? ` since the ${first}s` : ''}, on OpenAlex.</p>
 
 <style>
@@ -64,4 +73,6 @@
   .decades li { display: grid; grid-template-columns: 4.5em 1fr 3em; align-items: center; gap: 6px; font-size: var(--fs-sm); font-variant-numeric: var(--figs); }
   .decades .bar { display: block; height: 8px; border-radius: 4px; background: var(--ink2); }
   .decades .n { text-align: right; }
+  .lit-other { margin: 4px 0 12px; }
+  .lit-other summary { cursor: pointer; font-size: var(--fs-md); }
 </style>

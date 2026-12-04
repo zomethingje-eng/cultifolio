@@ -65,8 +65,9 @@ describe('literature by the name in the title', () => {
     expect(JSON.stringify(r.data)).not.toContain('api_key');
   });
   it('a page of more than 100 works asks for its newest and its years too', async () => {
-    const cited = [1, 2, 3, 4].map((i) => W({ doi: `https://doi.org/10.1/c${i}`, cited_by_count: 100 - i }));
-    const newest = [W({ doi: 'https://doi.org/10.1/c1' }), ...[1, 2, 3].map((i) => W({ doi: `https://doi.org/10.1/n${i}` }))];
+    // Moved in round 176: works of one title and year are one work (`oneEach`), so each has a title of its own.
+    const cited = [1, 2, 3, 4].map((i) => W({ doi: `https://doi.org/10.1/c${i}`, title: `Welwitschia mirabilis growth c${i}`, cited_by_count: 100 - i }));
+    const newest = [W({ doi: 'https://doi.org/10.1/c1', title: 'Welwitschia mirabilis growth c1' }), ...[1, 2, 3].map((i) => W({ doi: `https://doi.org/10.1/n${i}`, title: `Welwitschia mirabilis growth n${i}` }))];
     const { f, asked } = fetcher(cited, newest, [{ key: '2019', count: 150 }, { key: '2024', count: 100 }], 250);
     const r = await titleLiterature(f, 'Welwitschia mirabilis', undefined);
     expect(asked).toHaveLength(3);

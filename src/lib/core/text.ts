@@ -84,3 +84,67 @@ export function clip(text: string, max: number): string {
   const cut = (whole ? room : space > max * 0.6 ? room.slice(0, space) : room).replace(/[\s,;:.(–—-]+$/u, '');
   return `${cut}…`;
 }
+
+/**
+ * What a quoted Wikipedia lead carries that is not its prose (round 176; the review's finding 67.11), taken out at every
+ * read of a page, and the kinds taken out, which the credit names (CC BY-SA asks that changes be indicated):
+ *   - a footnote run on after the last sentence: a quoted title, then "Retrieved …" ("…narrow-leaved lavender."Lavandula
+ *     angustifolia Mill". Plants of the World Online. … Retrieved 27 September 2026.");
+ *   - a pronunciation in brackets: a bracket whose words start with a space (the respelling's audio link left out), each
+ *     part of it up to a semicolon that is a respelling or IPA; a part after it that is prose stays ("(Carnegiea
+ *     gigantea)");
+ *   - a bracket left empty, and a pointer to a section the quotation does not hold ("(see Taxonomy below)").
+ * Nothing else is changed. The kinds, in this order, each once: 'footnote', 'pronunciation', 'empty bracket', 'pointer'.
+ */
+export function quoteDebris(text: string): { text: string; removed: string[] } {
+  const removed = new Set<string>();
+  let t = text;
+  const foot = /(?<=[.!?])\s*["“][^"”\n]{1,200}["”][.,]?\s[^"“\n]{0,300}?\bRetrieved\b[^\n]*$/u;
+  if (foot.test(t)) { t = t.replace(foot, ''); removed.add('footnote'); }
+  // Brackets, outermost first, read by hand so a respelling's own brackets ("sə-(G)WAR-oh") stay inside their part.
+  // One piece of a pronunciation: IPA in square brackets or slashes, with a language before it or none ("Spanish:
+  // [saˈɣwaɾo]"), or a respelling: syllables joined by hyphens, one of them in capitals or the piece led by a hyphen
+  // ("sə-(G)WAR-oh", "GINK-oh", "-goh").
+  const pron1 = (x: string) => {
+    const p = x.replace(/⁠/g, '').trim();
+    if (!p) return true;
+    if (/^(?:[A-Z][a-z]+(?:\s[A-Z][a-z]+)?:\s*)?(?:\[[^\]]+\]|\/[^/]+\/)$/u.test(p)) return true;
+    return p.length <= 30 && /^-?[\p{L}ˈˌː()]+(?:-[\p{L}ˈˌː()]+)*$/u.test(p) && (/^-/.test(p) || /\p{Lu}{2,}/u.test(p)) && (p.includes('-') || /^\p{Lu}+$/u.test(p));
+  };
+  const PRON = { test: (x: string) => x.split(',').every(pron1) };
+  let out = '';
+  for (let i = 0; i < t.length; i++) {
+    if (t[i] !== '(') { out += t[i]; continue; }
+    let depth = 0, j = i;
+    for (; j < t.length; j++) { if (t[j] === '(') depth++; else if (t[j] === ')' && --depth === 0) break; }
+    if (j >= t.length) { out += t.slice(i); break; }
+    const inner = t.slice(i + 1, j);
+    if (!inner.trim() || /^[\s;,.:–—-]*$/.test(inner)) { removed.add('empty bracket'); i = j; continue; }
+    if (/^\s*see\s+[^()]{1,40}\s+(?:below|above)\s*$/i.test(inner)) { removed.add('pointer'); i = j; continue; }
+    if (/^\s/.test(inner)) {
+      const parts = inner.split(';');
+      let k = 0;
+      while (k < parts.length && (PRON.test(parts[k].trim()) || !parts[k].trim())) k++;
+      if (k > 0) {
+        removed.add('pronunciation');
+        const rest = parts.slice(k).join(';').trim();
+        if (rest) out += `(${rest})`;
+        i = j;
+        continue;
+      }
+    }
+    out += t.slice(i, j + 1);
+    i = j;
+  }
+  t = out.replace(/[ \t]{2,}/g, ' ').replace(/ +([,.;:])/g, '$1').trim();
+  const order = ['footnote', 'pronunciation', 'empty bracket', 'pointer'];
+  return { text: t, removed: order.filter((x) => removed.has(x)) };
+}
+
+/** The credit's words for what `quoteDebris` took out ("a footnote and a pronunciation removed"), or ''. */
+export function debrisWords(removed: readonly string[] | undefined): string {
+  if (!removed?.length) return '';
+  const w: Record<string, string> = { footnote: 'a footnote', pronunciation: 'a pronunciation', 'empty bracket': 'an empty bracket', pointer: 'a pointer to a section not quoted' };
+  const xs = removed.map((x) => w[x] ?? x);
+  return `${xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0]} removed`;
+}

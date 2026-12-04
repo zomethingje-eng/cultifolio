@@ -46,13 +46,13 @@
   import { isDatasetDoi, literatureOff } from '$dossier/sources/openalex';
   import { photoAt, photoOf, srcsetOf, shownAt } from '$dossier/photo-size';
   import { heroOf, spreadByObserver } from '$dossier/dedupe';
-  import { showable, photoSourceGaps } from '$lib/ui/ref/photos';
+  import { showable, photoSourceGaps, markWords, UNMARKED_WORDS, CULTIVATED_WORDS } from '$lib/ui/ref/photos';
   import { notAnswered, climateDetail, registersNotChecked, namesSource } from '$lib/ui/ref/upstream';
   import { noGbif, recordsUnchecked, kewKeysSentence, uncheckedSentence, leftWords, type KeyLeft } from '$core/no-gbif';
   import { climateReason, outsideOnly, outsideUnused, wideRange, wideRangeSaid } from '$dossier/range-via';
-  import { citedNote, rangeNote, olderNames, summaryOlderName } from '$lib/ui/ref/notes';
+  import { citedNote, rangeNote, olderNames, summaryOlderName, alsoCalledOrder } from '$lib/ui/ref/notes';
   import { wasLine, gbifNameLine, plainWords } from '$lib/ui/ref/was-words';
-  import { firstSentences, clip } from '$core/text';
+  import { firstSentences, clip, debrisWords } from '$core/text';
   import { setCrumb } from '$lib/ui/crumb.svelte';
   import { cultivationSheet, CARD_ORDER } from '$core/sheet';
   import { lapseSetAside } from '$core/lapse';
@@ -177,7 +177,8 @@
   /** GBIF's own name, on a page Kew's name heads: said as GBIF's accepted name, not listed as a GBIF synonym (W1). */
   const gbifOwn = $derived(gbifNameLine(d.name.scientific, d.name.gbif, viaKind));
   // GBIF's accepted name for the key, on a page Kew's name heads, is said on its own line, not among GBIF's synonyms (W1).
-  const synonyms = $derived(gbifOwn && d.name.gbif ? older.older.filter((x) => plainWords(x) !== plainWords(d.name.gbif!.scientific)) : older.older);
+  // Kew's synonyms first, and no slip of the accepted name among the two shown first (round 176; finding 67.10: `alsoCalledOrder`).
+  const synonyms = $derived(alsoCalledOrder(gbifOwn && d.name.gbif ? older.older.filter((x) => plainWords(x) !== plainWords(d.name.gbif!.scientific)) : older.older, d.name.scientific, d.name.kew?.synonyms ?? []));
   /*
    * The head says what only this page has: with a climate, the title names it and the description is the page's own
    * figures with their sources; without one, the name alone and a line naming only what the page holds. Never the
@@ -704,7 +705,7 @@
       <div class="phbox"><a class="phlink" href={hero.page ?? hero.url} rel="noopener"><picture><source media="(max-width: 640px)" srcset={imgUrl(photoOf(hero, 'medium'))} /><img src={leadImgUrl(photoOf(hero, 'large'))} srcset={imgSrcset(srcsetOf(heroSrc!, ['medium', 'large']), heroBig)} sizes="500px" alt={heroAlt} loading="eager" fetchpriority="high" bind:this={leadImg} use:failedBeforeHydration={() => (heroFailed = true)} use:leadShape /></picture></a>{#if photos.length > 1}<a class="phpill" href="#{myPhotos.length ? 's-photos-open' : 's-photos'}">{photos.length} photographs ›</a>{/if}</div>
       <!-- Licence first, then the author's line, whether it was in cultivation, and the day observed, on one line (round
            sixty-two; outside review A12; round eighty-six, review W's W11); a licence the author's line contradicts is said. -->
-      <a class="cred" href={hero.page ?? hero.url} rel="noopener">{#if heroCredit.lic}<span class="lic">{heroCredit.lic}{heroCredit.disagree ? '; the author\'s line names another licence' : ''}</span>{/if}<span class="by">{heroCredit.whoAlone}<span class="xtra">{hero.captive === true ? ' · in cultivation' : hero.captive === false ? ' · observed growing wild' : ''}{#if hero.observedOn}{' · '}<span class="nobr">observed {hero.observedOn}</span>{/if}</span></span></a>
+      <a class="cred" href={hero.page ?? hero.url} rel="noopener">{#if heroCredit.lic}<span class="lic">{heroCredit.lic}{heroCredit.disagree ? '; the author\'s line names another licence' : ''}</span>{/if}<span class="by">{heroCredit.whoAlone}<span class="xtra">{markWords(hero) ? ` · ${markWords(hero)}` : ''}{#if hero.observedOn}{' · '}<span class="nobr">observed {hero.observedOn}</span>{/if}</span></span></a>
     </div>
   {:else if leadMap}
     <!-- Round 160 (the look hand-off's 54): no photograph, so the native range takes its place, 3 to 2, with a caption
@@ -808,7 +809,7 @@
       {#if d.summary || refused('wikipedia')}<div class="whatq">
         {#if d.summary}<p class="whattext">{whatCut.head}{#if whatCut.rest}{' '}<span id="what-rest" hidden={!whatOpen}>{whatCut.rest}</span>{' '}<button type="button" class="linkish" aria-expanded={whatOpen} aria-controls="what-rest" onclick={() => (whatOpen = !whatOpen)}>{whatOpen ? 'less' : 'more'}</button>{/if}</p>
           <!-- Rule 4: the source's name, the licence's name and its link stay outside the fold; the revision, the day and any redirect inside. -->
-          <p class="small muted" id="summary-source">Quoted from <a href={d.summary.url} rel="noopener">Wikipedia, "{d.summary.title}"</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener license">{d.summary.licence}</a>{' · '}<button type="button" class="linkish" aria-expanded={revOpen} aria-controls="summary-rev" onclick={() => (revOpen = !revOpen)}>revision and day read</button><span id="summary-rev" hidden={!revOpen}>{' '}({summaryWhat(d.summary).replace(/^,\s*/, '')}{#if summaryRev.rev}{summaryWhat(d.summary) ? ', ' : ''}{#if summaryRev.href}<a href={summaryRev.href} rel="noopener">revision {summaryRev.rev}</a>{:else}revision {summaryRev.rev}{/if}{/if}{#if summaryRev.day}, read <span class="nobr">{summaryRev.day}</span>{/if}{#if summaryOlderName(d.summary.title, d.name)}; {summaryOlderName(d.summary.title, d.name)}{:else if sumRoute}; {#if sumRoute.route}{sumRoute.route}{:else}its title is not this plant's name, and the build quotes such an article only on a stated proof (<a class="help" href="/about/how#summary">which</a>){/if}{/if})</span>{#if excerpt?.more || d.summary.cut}{' · '}<a class="more" href={d.summary.url} rel="noopener">More on Wikipedia ›</a>{/if}</p>
+          <p class="small muted" id="summary-source">Quoted from <a href={d.summary.url} rel="noopener">Wikipedia, "{d.summary.title}"</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener license">{d.summary.licence}</a>{#if d.summary.removed?.length}, {debrisWords(d.summary.removed)}{/if}{' · '}<button type="button" class="linkish" aria-expanded={revOpen} aria-controls="summary-rev" onclick={() => (revOpen = !revOpen)}>revision and day read</button><span id="summary-rev" hidden={!revOpen}>{' '}({summaryWhat(d.summary).replace(/^,\s*/, '')}{#if summaryRev.rev}{summaryWhat(d.summary) ? ', ' : ''}{#if summaryRev.href}<a href={summaryRev.href} rel="noopener">revision {summaryRev.rev}</a>{:else}revision {summaryRev.rev}{/if}{/if}{#if summaryRev.day}, read <span class="nobr">{summaryRev.day}</span>{/if}{#if summaryOlderName(d.summary.title, d.name)}; {summaryOlderName(d.summary.title, d.name)}{:else if sumRoute}; {#if sumRoute.route}{sumRoute.route}{:else}its title is not this plant's name, and the build quotes such an article only on a stated proof (<a class="help" href="/about/how#summary">which</a>){/if}{/if})</span>{#if excerpt?.more || d.summary.cut}{' · '}<a class="more" href={d.summary.url} rel="noopener">More on Wikipedia ›</a>{/if}</p>
         {:else if refused('wikipedia')}<div class="notice"><b>{d.upstream['wikipedia']?.status === 'skipped' ? 'Not asked.' : 'Not checked.'}</b> Wikipedia {notAnswered(d.upstream['wikipedia']?.status)} when this page was built. Not a statement that it has no article.</div>
         {/if}
       </div>{/if}
@@ -1110,13 +1111,13 @@
     <!-- One photograph or many, its credit and the day it was read are said here (round eighty-six; outside review B's 1:
          Pseudolithos migiurtinus's one photograph had no read day on the page). -->
     <h2 class="sec" id={myPhotos.length ? 's-photos-open' : 's-photos'}>{myPhotos.length ? 'Open photographs' : photos.length > 1 ? 'Photographs' : 'Photograph'}</h2>
-    <p class="secsub" id="photos-sub">Openly licensed, each with its credit.{#if wildN || cultN}{' '}{wildN} in the wild, {cultN} in cultivation.{/if}</p>
+    <p class="secsub" id="photos-sub">Openly licensed, each with its credit.{#if wildN || cultN}{' '}iNaturalist's mark: {wildN} {UNMARKED_WORDS.count}, {cultN} {CULTIVATED_WORDS.count}.{/if}</p>
     {#if wildN && cultN}
       <!-- Round 159 (the look hand-off's 53): All, In the wild, In cultivation, as their sources mark them (round 115). -->
       <div class="phkind" role="group" aria-label="Which photographs the section shows">
         <button type="button" aria-pressed={photoKind === 'all'} onclick={() => (photoKind = 'all')}>All · {photos.length}</button>
-        <button type="button" aria-pressed={photoKind === 'wild'} onclick={() => (photoKind = 'wild')}>In the wild · {wildN}</button>
-        <button type="button" aria-pressed={photoKind === 'cult'} onclick={() => (photoKind = 'cult')}>In cultivation · {cultN}</button>
+        <button type="button" aria-pressed={photoKind === 'wild'} onclick={() => (photoKind = 'wild')}>{UNMARKED_WORDS.row} · {wildN}</button>
+        <button type="button" aria-pressed={photoKind === 'cult'} onclick={() => (photoKind = 'cult')}>{CULTIVATED_WORDS.row} · {cultN}</button>
       </div>
     {/if}
     <Photos {photos} name={d.name.scientific} strip lead upstream={d.upstream} kind={photoKind} />

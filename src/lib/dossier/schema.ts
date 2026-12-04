@@ -6,7 +6,8 @@
  */
 import { mendGbifThumb, mendCommonsThumb } from './md5';
 import { MAX_LAPSE_M, lapseSetAside } from '$core/lapse';
-import { sentenceCut } from '$core/text';
+import { sentenceCut, quoteDebris } from '$core/text';
+import { oneEach, mendTitle } from './sources/openalex';
 import { dedupePhotos } from './dedupe';
 import { shownPhotos, kindNamesOf, type HeldNames } from './photo-kind';
 import * as v from 'valibot';
@@ -130,7 +131,9 @@ export const Summary = v.object({
    * API's plain-text lead with its revision in the same request (`readLeads`). Absent on a summary read from Wikipedia's
    * REST summary service before, which leaves out words in brackets; the page says which (`summarySaid`).
    */
-  from: v.optional(v.literal('lead'))
+  from: v.optional(v.literal('lead')),
+  /** What the read took out of the text, by `quoteDebris` (round 176): a footnote, a pronunciation, an empty bracket, a pointer. Set at every read; the credit names it. */
+  removed: v.optional(v.array(v.string()))
 });
 
 /** A genus's own page: its Wikipedia lead, quoted like a species' summary, written by `--fill genus` to s/v<N>/g/<slug>.json. */
@@ -423,7 +426,9 @@ export const Paper = v.object({
   kind: v.optional(v.picklist(['book chapter', 'preprint'])),
   free: v.optional(v.boolean()),
   cited: v.optional(v.number()),
-  list: v.optional(v.picklist(['cited', 'newest']))
+  list: v.optional(v.picklist(['cited', 'newest', 'other'])),
+  /** Round 176: OpenAlex's subfield of the work's primary topic, its own classification. Absent: asked before, or not classed. */
+  field: v.optional(v.string())
 });
 
 /**
@@ -628,7 +633,7 @@ export const Dossier = v.object({
   photos: v.array(Photo),
   literature: v.array(Paper),
   /** Round 133 (SPECIES 23): OpenAlex's count of the works the title rule finds, and by decade ([decade, count], oldest first; the counts sum to the total). Absent: not asked. */
-  literatureCounts: v.optional(v.object({ total: v.number(), decades: v.array(v.tuple([v.number(), v.number()])) })),
+  literatureCounts: v.optional(v.object({ total: v.number(), decades: v.array(v.tuple([v.number(), v.number()])), other: v.optional(v.number()), read: v.optional(v.number()) })),
   links: v.record(v.string(), v.string()),
   upstream: v.record(v.string(), Upstream),
   /** The day the page's substance last changed and its fingerprint, for the sitemap (src/lib/dossier/changed.ts; round sixty-three). Absent in a dossier built before. */
@@ -770,16 +775,20 @@ export function safeUrls(d: Dossier, held?: HeldNames | null): Dossier {
     // out here, and the rest have Commons' credit cleaned, so the deploy corrects every page (round sixty-nine; triage-68 K1-K3).
     photos: shownPhotos(dedupePhotos(d.photos.filter((p) => webUrl(p.url) && webUrl(p.thumb)).map((p) => ({ ...p, thumb: mendCommonsThumb(mendGbifThumb(p.thumb, p.id, p.url), p.width), page: webUrl(p.page) }))), kindNamesOf(d, held)),
     // A specimen record under DiSSCo's DOI prefix is not a paper (round thirty-one, 6): dropped here as well as at the build, so dossiers built before the rule show none.
-    literature: d.literature.filter((p) => !/^(https?:\/\/doi\.org\/)?10\.3535\//i.test(p.doi ?? '')).map((p) => ({ ...p, url: webUrl(p.url) })),
+    // Round 176 (finding 67.9): one work of one title and year once, and the spaces OpenAlex's markup took put back.
+    literature: oneEach(d.literature.filter((p) => !/^(https?:\/\/doi\.org\/)?10\.3535\//i.test(p.doi ?? '')).map((p) => ({ ...p, title: mendTitle(p.title), url: webUrl(p.url) }))),
     links: Object.fromEntries(Object.entries(d.links).filter(([, u]) => webUrl(u))),
     upstream: Object.fromEntries(Object.entries(up).map(([k, u]) => [k, u.detail?.startsWith('carried from build of') ? { ...u, detail: unchain(u.detail) } : u]))
   };
 }
 
 /** A stored summary's text and mark as `sentenceCut` reads them: the same object's fields where it ends a sentence. */
-function cutSummary(s: { text: string; cut?: true }): { text: string; cut?: true } {
-  const c = sentenceCut(s.text);
-  return c.cut ? { text: c.text, cut: true } : { text: s.text, ...(s.cut ? { cut: true as const } : {}) };
+function cutSummary(s: { text: string; cut?: true }): { text: string; cut?: true; removed?: string[] } {
+  // What is not the article's prose is taken out first (round 176; finding 67.11: `quoteDebris`), and said in the credit.
+  const q = quoteDebris(s.text);
+  const removed = q.removed.length ? { removed: q.removed } : {};
+  const c = sentenceCut(q.text);
+  return c.cut ? { text: c.text, cut: true, ...removed } : { text: q.text, ...(s.cut ? { cut: true as const } : {}), ...removed };
 }
 
 /** The climate with its extremes set aside where they are the sea's (round thirty-five) or beyond a lapse correction (round eighty). */

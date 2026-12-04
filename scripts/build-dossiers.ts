@@ -217,7 +217,8 @@ import { heroOf } from '../src/lib/dossier/dedupe';
 import { shownPhotos, heldNamesOf, kindNamesOf, sharedPhotos, markShared, judgePhotos, type HeldNames } from '../src/lib/dossier/photo-kind';
 import { fillCommonsKindAll } from '../src/lib/dossier/commons-fill';
 import { uncreditedPhoto } from '../src/lib/dossier/photo-credit';
-import { keptNames, englishNames, indexNames, generaOf, olderNamesOf, kewOlderOf, homonymEntries, mergedNamesOf, oneWordNames, sharedHeadlines, pooledSpellings, searchedAsEnglish, recordLowOf, habitatYearOf, firstSeen, firstsOf, type VernacularName, type HomonymRecord } from '../src/lib/dossier/index-entry';
+import { HAND, handName, handHidden, handLead } from '../src/lib/core/hand-list';
+import { wikiOf, keptNames, englishNames, indexNames, generaOf, olderNamesOf, kewOlderOf, homonymEntries, mergedNamesOf, oneWordNames, sharedHeadlines, pooledSpellings, searchedAsEnglish, recordLowOf, habitatYearOf, firstSeen, firstsOf, type VernacularName, type HomonymRecord } from '../src/lib/dossier/index-entry';
 import * as gbif from '../src/lib/dossier/sources/gbif';
 import { LITERATURE_OFF, titleLiterature } from '../src/lib/dossier/sources/openalex';
 import * as inat from '../src/lib/dossier/sources/inat';
@@ -541,13 +542,15 @@ function diskPowerCache(dir: string): PowerCache {
 }
 
 type IndexEntry = { key: PageId; gbif?: number; slug: string; name: string; family?: string; common?: string; commons?: string[]; spellings?: string[]; origin: string[]; thumb?: string; credit?: string; photos: number; open: number; climate: string; near?: PageId[]; syn?: string[]; older?: string[]; kew?: string[]; hom?: string[]; homBy?: string[][]; changed?: number; grown?: number; low?: number; first?: number };
-type Dossierish = { key: PageId; ids?: { gbif?: number }; slug: string; name: { scientific: string; authorship?: string | null; family?: string; status?: string; vernacular: VernacularName[]; synonyms?: string[]; kew?: { synonyms?: string[]; elsewhere?: string[]; accepted?: { other?: string } }; gbif?: { scientific: string } | null; formerly?: string[] }; distribution: { native: Array<{ name: string }> }; photos: Array<{ src?: string; id: string; url: string; thumb: string; width?: number; captive?: boolean; attribution: string; licence?: string }>; occurrences: { nOpenInRange: number; nRestrictedInRange?: number; nOutsideRange?: number; keys?: Array<{ key: number; slug?: string; name?: string }> }; climate: { status: string; months?: Array<{ tmax: number; tmin: number; precipMm: number }> }; changed?: Changed };
+type Dossierish = { key: PageId; ids?: { gbif?: number }; slug: string; summary?: { title?: string; text?: string; url?: string } | null; name: { scientific: string; authorship?: string | null; family?: string; status?: string; vernacular: VernacularName[]; synonyms?: string[]; kew?: { synonyms?: string[]; elsewhere?: string[]; accepted?: { other?: string } }; gbif?: { scientific: string } | null; formerly?: string[] }; distribution: { native: Array<{ name: string }> }; photos: Array<{ src?: string; id: string; url: string; thumb: string; width?: number; captive?: boolean; attribution: string; licence?: string }>; occurrences: { nOpenInRange: number; nRestrictedInRange?: number; nOutsideRange?: number; keys?: Array<{ key: number; slug?: string; name?: string }> }; climate: { status: string; months?: Array<{ tmax: number; tmin: number; precipMm: number }> }; changed?: Changed };
 /**
  * Each species' English vernacular names, kept from its dossier while the index is made: the common name is chosen by
  * `englishNames`'s rule, which sets back a name naming another genus of the corpus, and the corpus's genera are known
  * only once every entry is (`nameEntries`; round sixty-one, decision 7).
  */
 const vernOf = new Map<PageId, VernacularName[]>();
+/** Each species' quoted Wikipedia article, its title and lead (`wikiOf`), and its address: what the heading rule reads (round 176). */
+const wikiBy = new Map<PageId, { wiki: ReturnType<typeof wikiOf>; slug: string }>();
 /** Each species' own older names, GBIF's and Kew's, kept with its vernacular names: one written as a common name is not one (round eighty, A). */
 const olderOf = new Map<PageId, string[]>();
 /** Each species' names GBIF files under its varieties (`name.infra`; round eighty-four, A8): what `nameEntries` keeps off another page's accepted name. */
@@ -604,7 +607,7 @@ function nameEntries(index: IndexEntry[]): void {
   if (awayNames) console.log(`  ${awayNames} of GBIF's names on ${awayOf.size} pages left out: Kew's file places each only in another plant (name.kew.elsewhere)`);
   index.forEach((e, i) => {
     const lost = shared.get(e.key);
-    const names = englishNames(vernOf.get(e.key) ?? [], { genus: e.name, genera, older: olderOf.get(e.key) ?? [], shared: lost });
+    const names = englishNames(vernOf.get(e.key) ?? [], { genus: e.name, genera, older: olderOf.get(e.key) ?? [], shared: lost, wiki: wikiBy.get(e.key)?.wiki, page: e.slug });
     // A name not shown for D9 is searched as a spelling: the spellings read again against the names shown, only where one was lost.
     const spellings = lost ? pooledSpellings(vernOf.get(e.key) ?? [], [names.common, ...(names.commons ?? [])].filter((x): x is string => !!x)) : e.spellings;
     // In the entry's own place, after `family`, so a rebuilt index differs from the last only where a name does.
@@ -616,6 +619,12 @@ function nameEntries(index: IndexEntry[]): void {
     }
     index[i] = o as unknown as IndexEntry;
   });
+  // The hand list's names applied (round 176; rule 6): each page a listed name was kept from heading, said once.
+  const barredLines: string[] = [];
+  for (const e of index) for (const n of [e.common, ...(e.commons ?? [])]) { const h = n ? handName(n, e.slug) : null; if (h) barredLines.push(`${e.name} [${e.slug}]: "${n}" (${h.why}; ${h.day})`); }
+  console.log(`  hand list (corrections/hand-list.json): ${HAND.names.length} name entr${HAND.names.length === 1 ? 'y' : 'ies'}, applied on ${barredLines.length} page${barredLines.length === 1 ? '' : 's'}; ${HAND.photos.length} photograph entr${HAND.photos.length === 1 ? 'y' : 'ies'}, ${handPhotosApplied.size} found on a page`);
+  for (const l of barredLines) console.log(`    name kept from the heading: ${l}`);
+  for (const l of handPhotosApplied.values()) console.log(`    photograph: ${l}`);
   // Growers' counts (round eighty-five; outside review A14): the search's tie-break before the photographs.
   if (!fixtures) {
     const counts = grownBy;
@@ -657,7 +666,10 @@ function markSharedNames(index: IndexEntry[], shared: ReadonlyMap<string, string
  * the reference's names, as the Worker reads a dossier (`heldNamesOf` of the index), so the tile, its credit and the count
  * are the page's (round seventy, a need of C; REVIEW-TRIAGE-69 C1, C4).
  */
-function photoFields(d: Pick<Dossierish, 'key' | 'name' | 'photos'>, held?: HeldNames | null) {
+/** The hand list's photograph entries found on a page by this index, by entry, in words for the log (round 176). */
+const handPhotosApplied = new Map<string, string>();
+function photoFields(d: Pick<Dossierish, 'key' | 'name' | 'photos'> & { slug?: string }, held?: HeldNames | null) {
+  for (const p of d.photos) { const h = handHidden({ src: p.src, id: p.id }) ?? handLead({ src: p.src, id: p.id }); if (h) handPhotosApplied.set(`${h.src}:${h.id}`, `${h.src} ${h.id} ${h.do} on ${d.name.scientific}${d.slug ? ` [${d.slug}]` : ''} (${h.why}; ${h.day})`); }
   const shown = shownPhotos(d.photos, kindNamesOf(d, held));
   const hero = heroOf(shown);
   // The thumbnail in the form GBIF's cache still answers, whatever form the dossier holds (the Worker mends a dossier's as it reads it; the index carries no key to mend by, so it is mended here: round thirty-two, 1).
@@ -667,7 +679,9 @@ function photoFields(d: Pick<Dossierish, 'key' | 'name' | 'photos'>, held?: Held
 }
 function indexEntry(d: Dossierish, held?: HeldNames | null): IndexEntry & { status?: string } {
   const { thumb, credit, photos } = photoFields(d, held);
-  vernOf.set(d.key, d.name.vernacular.filter(searchedAsEnglish)); // NCBI's rows with no language too: searched, never shown (round eighty-six; review S's S2)
+  wikiBy.set(d.key, { wiki: wikiOf(d.summary), slug: d.slug });
+  // A row a source marks preferred in another language is kept too: the heading rule reads it where the article's lead uses it (round 176).
+  vernOf.set(d.key, d.name.vernacular.filter((v) => searchedAsEnglish(v) || v.preferred === true)); // NCBI's rows with no language too: searched, never shown (round eighty-six; review S's S2)
   // The names of the pages merged into this one by the owner's decision (`occurrences.keys`, a key with its old address;
   // scripts/merged-pages.txt), as GBIF writes them, are this page's older names in the index too (round eighty-two, the
   // merge, on F's need): a page built from Kew's file does not hold a name Kew files elsewhere or not at all (Echeveria
@@ -1035,8 +1049,8 @@ async function fillLiterature(): Promise<void> {
     c.requests += 'asked' in r && r.asked ? r.asked : 1;
     if (r.status === 'refused' && /allowance of \d+ requests is spent/.test(r.detail)) { stopped = r.detail; c.asked--; break; }
     if (r.status === 'ok') {
-      d.literature = r.data.papers.map(({ title, year, doi, url, authors, venue, kind, free, cited, list }) => ({ title, year, doi, url, authors, venue, kind, free, cited, list }));
-      d.literatureCounts = { total: r.data.total, decades: r.data.decades };
+      d.literature = r.data.papers.map(({ title, year, doi, url, authors, venue, kind, free, cited, list, field }) => ({ title, year, doi, url, authors, venue, kind, free, cited, list, ...(field ? { field } : {}) }));
+      d.literatureCounts = { total: r.data.total, decades: r.data.decades, ...(r.data.other != null ? { other: r.data.other, read: r.data.read } : {}) };
       d.upstream.openalex = { status: 'ok', at, detail: `title rule: ${r.data.total} works name it in their title, with a DOI` };
       c.ok++; c.papers += r.data.papers.length;
     } else if (r.status === 'none') {

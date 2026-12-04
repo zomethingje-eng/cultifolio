@@ -963,8 +963,18 @@ const weightOf = (p: Prepared<unknown>) => grownOf(p) * 1e6 + Math.min(photosOf(
 function known(e: Searchable): number {
   const names = (e.common ? 1 : 0) + (Array.isArray(e.commons) ? e.commons.length : 0);
   const photos = typeof e.photos === 'number' && e.photos > 0 ? Math.min(e.photos, 99_999) : 0;
-  return names * 100_000 + photos;
+  // How much growers grow it first (round 176; the review's finding 67.7: "clivia" put Clivia miniata, grown 8,750 times
+  // and given no English name, sixth of six, after five species grown 5 to 202 times).
+  const grown = typeof e.grown === 'number' && e.grown > 0 ? Math.min(e.grown, 9_999_999) : 0;
+  return grown * 1e10 + Math.min(names, 99_999) * 100_000 + photos;
 }
+/**
+ * How many times growers record a species (`grown`) from which a species the query reaches only through its text, an
+ * older name's start or a spelling is ranked among the common names' hits, by that count (round 176; the review's finding
+ * 67.7: "loquat" put Eriobotrya japonica, grown 18,300 times and given no English name, sixth of six, after "Loquat leaf
+ * oak", grown 116 times; "almond" Prunus amygdalus 39th of 40).
+ */
+export const GROWN_AMONG_NAMES = 1000;
 function collect<T>(prepared: Prepared<T>[], qs: string[], match: (q: string, w: string) => boolean, near = false, typed = '') {
   const hits: Array<{ p: Prepared<T>; g: number; d: number; o: number; c: number; t: [number, number, number, number]; k: number }> = [];
   for (const p of prepared) {
@@ -993,6 +1003,12 @@ function collect<T>(prepared: Prepared<T>[], qs: string[], match: (q: string, w:
       if (h.p.commonNames.some((cn) => qs.every((q) => cn.includes(q)))) { h.g = Group.Common; h.c = closeness(h.p, qs, Group.Common); h.t = commonTie(h.p, qs, typed); }
       else h.g = Group.Common + 0.5;
     }
+  }
+  // A much-grown species the query reaches only otherwise (its text, an older name's start, a spelling) stands among the
+  // common names' hits that hold the words, ordered with them by how much each is grown (`GROWN_AMONG_NAMES`; round 176).
+  if (!near && hits.some((h) => h.g === Group.Common)) {
+    // Only one whose own English names do not reach the words ("rose" leaves Rosemary where it was).
+    for (const h of hits) if (h.g >= Group.Common && h.c > 2 && grownOf(h.p) >= GROWN_AMONG_NAMES && !h.p.commonNames.some((cn) => qs.every((q) => cn.some((w) => w.startsWith(q))))) { h.g = Group.Common; h.c = 2; h.t = commonTie(h.p, qs, typed); }
   }
   // A common name of one word, the query itself, that species of two genera or more are called is no evidence of which
   // was meant, as a generic noun is not (`genericAlone`; round eighty-one, review-c 2: a source calls two Cotoneasters

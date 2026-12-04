@@ -93,10 +93,22 @@ export async function literature(f: JsonFetcher, scientificName: string, max = 1
  * is summarised. The key goes in the query string, as OpenAlex asks; the dossier never holds it.
  */
 export const LIT_TYPES = ['article', 'review', 'book-chapter', 'preprint'] as const;
-export type TitlePaper = { title: string; year?: number; doi: string; url: string; authors: string[]; venue?: string; kind?: 'book chapter' | 'preprint'; free?: boolean; cited?: number; list: 'cited' | 'newest' };
-export type TitleLiterature = { papers: TitlePaper[]; total: number; decades: Array<[number, number]> };
-type TWork = Work & { type?: string; cited_by_count?: number; open_access?: { is_oa?: boolean } };
-const SELECT = 'id,doi,title,display_name,publication_year,authorships,primary_location,type,cited_by_count,open_access';
+export type TitlePaper = { title: string; year?: number; doi: string; url: string; authors: string[]; venue?: string; kind?: 'book chapter' | 'preprint'; free?: boolean; cited?: number; list: 'cited' | 'newest' | 'other'; field?: string };
+/** `other`: of the works read (`read`, at most `ALL_PAGE`), how many OpenAlex classes in a field outside the plant's (round 176). */
+export type TitleLiterature = { papers: TitlePaper[]; total: number; decades: Array<[number, number]>; other?: number; read?: number };
+type TWork = Work & { type?: string; cited_by_count?: number; open_access?: { is_oa?: boolean }; primary_topic?: { subfield?: { display_name?: string } | null; field?: { display_name?: string } | null } | null };
+const SELECT = 'id,doi,title,display_name,publication_year,authorships,primary_location,type,cited_by_count,open_access,primary_topic';
+
+/**
+ * The subfields of OpenAlex's classification (each work's primary topic, its own reading: help.openalex.org, "Topics")
+ * that are about plants as plants: their science, their ecology and evolution, growing them, and keeping them (round 176;
+ * the review's finding 67.9: on 31 of 99 common plants half the papers shown or more were on extracts, lectins or
+ * materials). A work in these, or one OpenAlex does not class, is listed first; the rest are "Other fields". Fixed here
+ * and on /about/how.
+ */
+export const PLANT_SUBFIELDS: ReadonlySet<string> = new Set(['Plant Science', 'Ecology, Evolution, Behavior and Systematics', 'Ecology', 'Horticulture', 'Agronomy and Crop Science', 'Forestry', 'Nature and Landscape Conservation', 'Global and Planetary Change', 'Paleontology', 'Soil Science', 'Insect Science', 'Genetics', 'Molecular Biology']);
+/** A paper's place by its field: undefined (not classed) and the plant subfields first. */
+export const plantField = (field: string | undefined) => !field || PLANT_SUBFIELDS.has(field);
 
 export const ALL_PAGE = 100;
 /** The asks: `all` (up to 100 works, most cited first: one request answers most pages whole; 100 is OpenAlex's `per_page` maximum, help.openalex.org/api/authentication, read 28 November 2026), and, only where a page has more works than that, `newest` and `years`. */
@@ -117,7 +129,8 @@ export function titlePaper(w: TWork, scientificName: string, list: 'cited' | 'ne
     authors: (w.authorships ?? []).slice(0, 4).map((a) => a.author?.display_name ?? '').filter(Boolean),
     venue: w.primary_location?.source?.display_name ?? undefined,
     kind: w.type === 'book-chapter' ? 'book chapter' : w.type === 'preprint' ? 'preprint' : undefined,
-    free: w.open_access?.is_oa === true ? true : undefined, cited: w.cited_by_count ?? undefined, list
+    free: w.open_access?.is_oa === true ? true : undefined, cited: w.cited_by_count ?? undefined, list,
+    field: w.primary_topic?.subfield?.display_name ?? undefined
   };
 }
 
@@ -138,7 +151,11 @@ export async function titleLiterature(f: JsonFetcher, scientificName: string, ap
   if (a.status !== 'ok') return a as FetchResult<never>;
   const count = a.data.meta?.count ?? 0;
   if (!count) return { status: 'none', asked: 1 };
-  const listed = a.data.results.map((w) => titlePaper(w, scientificName, 'cited')).filter((p): p is TitlePaper => !!p);
+  // One work listed twice (the same title and year under two DOIs: Kroenleinia grusonii's "In vitro regeneration…") is one.
+  const listedAll = oneEach(a.data.results.map((w) => titlePaper(w, scientificName, 'cited')).filter((p): p is TitlePaper => !!p));
+  // The plant's own fields first (round 176; `PLANT_SUBFIELDS`); the others counted, and the most cited three of them kept.
+  const listed = listedAll.filter((p) => plantField(p.field));
+  const others = listedAll.filter((p) => !plantField(p.field));
   let byDate: TitlePaper[]; let decades: Array<[number, number]>; let asked = 1;
   if (count <= ALL_PAGE) {
     byDate = [...listed].sort((x, y) => (y.year ?? 0) - (x.year ?? 0) || (y.cited ?? 0) - (x.cited ?? 0)).map((p) => ({ ...p, list: 'newest' as const }));
@@ -150,14 +167,35 @@ export async function titleLiterature(f: JsonFetcher, scientificName: string, ap
     if (b.status !== 'ok') return b as FetchResult<never>;
     const g = await f<{ group_by?: Array<{ key: string; count: number }> }>(titleQuery(scientificName, 'years', apiKey));
     if (g.status !== 'ok') return g as FetchResult<never>;
-    byDate = b.data.results.map((w) => titlePaper(w, scientificName, 'newest')).filter((p): p is TitlePaper => !!p);
+    byDate = oneEach(b.data.results.map((w) => titlePaper(w, scientificName, 'newest')).filter((p): p is TitlePaper => !!p)).filter((p) => plantField(p.field));
     decades = decadesOf(g.data.group_by ?? []);
     asked = 3;
   }
   const cited = listed.slice(0, 3);
   const seen = new Set(cited.map((p) => p.doi.toLowerCase()));
   const newest = byDate.filter((p) => !seen.has(p.doi.toLowerCase())).slice(0, 3);
-  const papers = [...cited, ...newest];
+  const other = others.slice(0, 3).map((p) => ({ ...p, list: 'other' as const }));
+  const papers = [...cited, ...newest, ...other];
   if (!papers.length) return { status: 'none', asked };
-  return { status: 'ok', data: { papers, total: decades.reduce((t, [, n]) => t + n, 0), decades }, asked };
+  return { status: 'ok', data: { papers, total: decades.reduce((t, [, n]) => t + n, 0), decades, other: others.length, read: listedAll.length }, asked };
+}
+
+/** Works of one title and year kept once, the first (the most cited, as asked); the title compared without case, spaces or marks. */
+export function oneEach<T extends { title: string; year?: number }>(ps: readonly T[]): T[] {
+  const seen = new Set<string>();
+  return ps.filter((p) => { const k = `${p.title.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')}|${p.year ?? ''}`; if (seen.has(k)) return false; seen.add(k); return true; });
+}
+
+/**
+ * A title whose markup OpenAlex took out with the spaces around it (round 176; finding 67.9: "Antifungal Activities
+ * ofOriganumvulgaresubsp.hirtum, Mentha spicata,Lavandula angustifolia, andSalvia fruticosa"): a space put back where a
+ * short function word runs into a capitalised word, where a rank runs into a word, and after a comma before a letter.
+ * Nothing else is changed: "GenBank" and "McDonald" stay as written.
+ */
+export function mendTitle(t: string): string {
+  return t
+    .replace(/\b(of|and|in|on|for|with|from|by|the|to|at|as|or|vs)(?=\p{Lu}\p{Ll}{2,})/gu, '$1 ')
+    .replace(/(\p{Ll})(subsp\.|var\.|f\.)(?=\s*\p{Ll})/gu, '$1 $2')
+    .replace(/\b(subsp\.|var\.)(?=\p{L})/gu, '$1 ')
+    .replace(/,(?=\p{L})/gu, ', ');
 }

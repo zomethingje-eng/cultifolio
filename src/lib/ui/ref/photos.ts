@@ -3,6 +3,18 @@
  * the rules are tested apart from the page (round sixty-two).
  */
 
+/**
+ * What iNaturalist's mark on a photograph says, in the page's words (round 176; the review's finding 67.4). The mark is
+ * "not captive", so a street tree or a garden escape outside the native range carried it as "in the wild": the tulip's
+ * page said "no wild habitat" above "59 in the wild". Until each photograph's place is tested against the range (not built:
+ * the photographs' places are not kept), the label says what the mark is.
+ */
+export const UNMARKED_WORDS = { row: 'Not marked cultivated', credit: 'not marked cultivated (iNaturalist)', count: 'not marked cultivated' } as const;
+/** The cultivated side was always iNaturalist's own mark, said as before ("in cultivation"). */
+export const CULTIVATED_WORDS = { row: 'In cultivation', credit: 'in cultivation', count: 'in cultivation' } as const;
+/** The credit's words for a photograph's mark, or '' for one its source does not mark. */
+export const markWords = (p: { captive?: boolean | null }) => (p.captive === true ? CULTIVATED_WORDS.credit : p.captive === false ? UNMARKED_WORDS.credit : '');
+
 const COMMONS = /^https:\/\/upload\.wikimedia\.org\//;
 const COMMONS_THUMB = /^https:\/\/upload\.wikimedia\.org\/[^?#]+\/thumb\/[^?#]+\/\d+px-[^/?#]+$/;
 const GBIF_CACHE = /^https:\/\/api\.gbif\.org\/v1\/image\/cache\//;

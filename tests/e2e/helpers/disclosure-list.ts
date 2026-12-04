@@ -40,6 +40,8 @@ export const DISCLOSURES: Disclosure[] = [
   { file: 'src/lib/ui/ref/Hardiness.svelte', cls: 'hfold', at: 'species', sel: 'details#usda-how' },
   { file: 'src/lib/ui/ref/Hardiness.svelte', cls: 'hfold', at: 'species', sel: 'details#rhs-how' },
   { file: 'src/lib/ui/ref/Hardiness.svelte', cls: 'hfold', at: 'species', sel: 'details#cell-how' },
+  // Round 176: the papers OpenAlex classes outside the plant's fields.
+  { file: 'src/lib/ui/ref/Literature.svelte', cls: 'lit-other', at: 'species', sel: 'details#lit-other', unreached: "Drawn only on a page whose papers OpenAlex classed outside the plant's fields, which no fixture page holds until the OpenAlex fill asks again; it is a plain details with its count in the summary, as the folds pressed here are." },
   { file: 'src/lib/ui/ref/YearPanel.svelte', cls: 'yfold halves', at: 'species', sel: 'details#year-halves' },
   // Round 156 (the look hand-off's 50): each of the six answers' panels is opened by its card, a button (tests/e2e/r156b),
   // and its summary is drawn only until the page's script runs, for a reader without it.

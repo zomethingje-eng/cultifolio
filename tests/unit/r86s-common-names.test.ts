@@ -34,7 +34,8 @@ const lw = fx('k2337299-names.json'), su = fx('k3016262-names.json');
 describe('S2: NCBI\'s names with no language are searched, never shown', () => {
   it('peyote and dragon fruit are spellings of their pages; the names shown are as before', () => {
     const l = indexNames(lw.name.vernacular, { genus: lw.name.scientific });
-    expect(l.common).toBe('Indian-dope');
+    // Moved in round 176: the hand list keeps "Indian-dope" from heading the page; with no article quoted, "Cactus pudding" heads it.
+    expect(l.common).toBe('Cactus pudding');
     expect(l.spellings).toContain('peyote');
     expect([l.common, ...(l.commons ?? [])].map((x) => x?.toLowerCase())).not.toContain('peyote');
     const s = indexNames(su.name.vernacular, { genus: su.name.scientific });

@@ -127,12 +127,21 @@ export interface NameScope {
    * searchable as a spelling.
    */
   shared?: readonly string[];
+  /**
+   * The quoted English Wikipedia article's title and lead (round 176; the review hand-off's round 67): where the title is
+   * neither the scientific name, the genus nor an older name, it heads the page; else a name a source marks preferred, in
+   * any language, that the lead uses. Absent: no article quoted, and the rule runs as before.
+   */
+  wiki?: { title: string; text?: string };
+  /** The page's address after /species/, for a hand-list name entry that holds on one page (`$core/hand-list`). */
+  page?: string;
 }
 
 import { canonicalSynonym } from '../core/names';
 import { authorKey, plainlyAnother } from './authors';
 import { words as searchWords } from '../core/postings';
 import { GENERIC_NOUNS } from '../core/search';
+import { handName } from '../core/hand-list';
 
 /**
  * A hybrid formula: a name followed by "×" or a lone "x" and another epithet or name ("Mentha aquatica × spicata",
@@ -537,18 +546,116 @@ export function englishNames(vernacular: VernacularName[], scope: NameScope = {}
     // A one-word name another species of its genus is given more often (`scope.shared`; round eighty-four, D9): not shown.
     if (scope.shared?.length && tokensOf(spelling.trim()).length === 1 && scope.shared.includes(nameKey(spelling))) return [];
     // 0 a name; 1 a single word that names no species (rule 2a); 2 set back.
-    return [{ spelling, tier: back ? 2 : single ? 1 : 0, at: g.at, sources: g.from.size, preferred: g.preferred }];
+    return [{ spelling, tier: back ? 2 : single ? 1 : 0, at: g.at, sources: g.from.size, preferred: g.preferred, from: g.from as ReadonlySet<string> }];
   });
+  // Debris is no name (round 176; finding 67.3): "Species code: Ea", or a name holding brackets or a slash.
+  const kept = named.filter((n) => !debrisName(n.spelling));
+  // Two names one edit apart are one name misspelt (round 176; finding 67.6: "Clubed begonia" beside "Clubbed begonia"):
+  // folded into the one more sources give, on a tie the longer (a dropped letter is the commoner slip), with both
+  // spellings' sources.
+  const folded = foldSlips(kept);
   // GBIF's order last: each name's place is its first place in GBIF's list, which no two names share, so nothing after it could decide.
-  named.sort((a, b) => a.tier - b.tier || b.sources - a.sources || Number(b.preferred) - Number(a.preferred) || a.at - b.at);
-  let names = named.map((n) => firstUp(n.spelling));
+  folded.sort((a, b) => a.tier - b.tier || b.sources - a.sources || Number(b.preferred) - Number(a.preferred) || a.at - b.at);
+  let names = folded.map((n) => firstUp(n.spelling));
+  // The heading (round 176; the review hand-off's round 67): the quoted English Wikipedia article's title where it is a
+  // name of the plant and not its scientific name (Peyote, not "Indian-dope"); else a name a source marks preferred, in
+  // any language, that the article's lead uses. Either goes first; the rest keep the rule's order.
+  // The title must be a name some source gives the plant, in any language or none (rule 3: Wikipedia's title alone names nothing).
+  const given = new Set(vernacular.map((v) => nameKey(v.name ?? '')));
+  const wt = wikiHeading(scope, ownWords, other);
+  const head = (wt && given.has(nameKey(wt)) ? wt : undefined) ?? preferredInLead(vernacular, scope);
+  if (head && !genericNoun(head)) names = [firstUp(head), ...names.filter((n) => nameKey(n) !== nameKey(head))];
   // A generic noun is never a headline (round seventy-two; triage F9: Copiapoa cinerascens and C. serpentisulcata were
   // "Cactus", and led the search for "cactus"), and since round eighty-one never one of the names shown either: "Cycad"
   // stood beside "Pago sago" as Cycas bougainvilleana's name (review D5). Where nothing fuller is given, no English name
   // is shown; the noun stays searchable as a spelling (`indexNames`), ranked after every fuller name (`$core/search`).
   names = names.filter((n) => !genericNoun(n));
+  // A name on the hand list heads no page and is not among the first three shown; it stays in the list and the search
+  // (round 176; `$core/hand-list`).
+  const barred = names.filter((n) => handName(n, scope.page));
+  if (barred.length) { const rest = names.filter((n) => !barred.includes(n)); names = [...rest.slice(0, 3), ...barred, ...rest.slice(3)]; if (!rest.length) return { commons: barred }; }
   if (!names.length) return {};
   return names.length > 1 ? { common: names[0], commons: names.slice(1) } : { common: names[0] };
+}
+
+/** The quoted summary as `englishNames` reads it (`NameScope.wiki`): an English Wikipedia article's title and lead, else undefined. */
+export const wikiOf = (s: { title?: string; text?: string; url?: string } | null | undefined): NameScope['wiki'] =>
+  s && typeof s.title === 'string' && /^https:\/\/en\.(?:m\.)?wikipedia\.org\//.test(s.url ?? '') ? { title: s.title, text: s.text } : undefined;
+
+/** A name that is debris, not a name (round 176; finding 67.3): a source's code ("Species code: Ea"), or one holding brackets or a slash. */
+export const debrisName = (s: string) => /^\s*species\s+code\b/i.test(s) || /[()[\]{}/\\]/.test(s);
+
+/** Whether two folded names are one edit apart (one letter added, dropped, changed, or two swapped). */
+function oneEditApart(a: string, b: string): boolean {
+  if (a === b) return false;
+  if (Math.abs(a.length - b.length) > 1) return false;
+  if (a.length === b.length) {
+    const d: number[] = [];
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) d.push(i);
+    return d.length === 1 || (d.length === 2 && d[1] === d[0] + 1 && a[d[0]] === b[d[1]] && a[d[1]] === b[d[0]]);
+  }
+  const [l, sh] = a.length > b.length ? [a, b] : [b, a];
+  let i = 0;
+  while (i < sh.length && l[i] === sh[i]) i++;
+  return l.slice(i + 1) === sh.slice(i);
+}
+
+type Named = { spelling: string; tier: number; at: number; sources: number; preferred: boolean; from?: ReadonlySet<string> };
+/**
+ * Names one edit apart folded into one (round 176; finding 67.6), each name of five letters or more: the one more sources
+ * give stays, on a tie the longer, then the earlier; it takes the other's sources (each source once) and the better tier.
+ * A plural is not a slip. Names of different tiers are folded too: a slip of a name is that name.
+ */
+export function foldSlips<T extends Named>(xs: T[]): T[] {
+  const out: T[] = [];
+  for (const x of xs) {
+    const k = nameKey(x.spelling);
+    // A plural is not a slip ("Golden dewdrop", "Golden dewdrops"): the two stay apart, as before.
+    const plural = (a: string, b: string) => a === `${b}s` || b === `${a}s`;
+    const at = k.length >= 5 ? out.findIndex((y) => { const yk = nameKey(y.spelling); return yk.length >= 5 && oneEditApart(k, yk) && !plural(k, yk); }) : -1;
+    if (at < 0) { out.push({ ...x }); continue; }
+    const y = out[at];
+    // A spelling the hand list bars never wins over its slip ("Clubed begonia" folds into "Clubbed begonia" however many give it).
+    const bx = !!handName(x.spelling), by = !!handName(y.spelling);
+    const keepX = bx !== by ? by : x.sources > y.sources || (x.sources === y.sources && nameKey(x.spelling).length > nameKey(y.spelling).length);
+    const win = keepX ? x : y;
+    const from = x.from && y.from ? new Set([...x.from, ...y.from]) : undefined;
+    out[at] = { ...win, tier: Math.min(x.tier, y.tier), at: Math.min(x.at, y.at), sources: from ? from.size : x.sources + y.sources, preferred: x.preferred || y.preferred, ...(from ? { from } : {}) };
+  }
+  return out;
+}
+
+/**
+ * The quoted Wikipedia article's title as the heading (round 176): only where it is a name of the plant, not a scientific
+ * one. Not the species' name, its genus, an older name, another genus of the corpus as its first word, nor one holding a
+ * bracket, a digit or a comma; and not a name the hand list bars or a generic noun.
+ */
+function wikiHeading(scope: NameScope, ownWords: string[], other: (w: string) => boolean): string | undefined {
+  const t = scope.wiki?.title?.trim().replace(/_/g, ' ');
+  if (!t || /[()[\]\d,:;/]/.test(t) || t.length > 60) return undefined;
+  const ws = t.split(/\s+/);
+  const first = foldWord(ws[0]).replace(/[^a-z]/g, '');
+  if (!first || (ownWords[0] && first === foldWord(ownWords[0]).replace(/[^a-z]/g, ''))) return undefined;
+  if (other(ws[0]) && !ENGLISH_USE.has(first)) return undefined;
+  if (scientificOfOwn(t, scope) || (scope.older ?? []).some((o) => nameKey(o).startsWith(nameKey(t)) || nameKey(t) === nameKey(o.split(/\s+/).slice(0, 2).join(' ')))) return undefined;
+  if (genericNoun(t) || handName(t, scope.page)) return undefined;
+  // A Latin binomial (a capital, then a lower-case word that ends as epithets do, and no English word): another plant's name.
+  if (ws.length === 2 && /^\p{Lu}[a-z]+$/u.test(ws[0]) && /^[a-z]+(?:us|um|a|is|ii|ae|i|ensis|oides|ata|ides|ifolia|iflora|ana|ica)$/.test(ws[1]) && /(?:us|um|a|is|ae|ia|ium)$/.test(ws[0])) return undefined;
+  return t;
+}
+
+/** A name a source marks preferred, in any language, that the quoted English article's lead uses as a word (round 176; finding 67.6: Peyote). */
+function preferredInLead(vernacular: VernacularName[], scope: NameScope): string | undefined {
+  const text = scope.wiki?.text;
+  if (!text) return undefined;
+  for (const v of vernacular) {
+    if (!v.preferred || typeof v.name !== 'string') continue;
+    const n = v.name.trim();
+    if (!n || debrisName(n) || n.includes(',') || genericNoun(n) || handName(n, scope.page) || scientificOfOwn(n, scope)) continue;
+    const re = new RegExp(`(^|[^\\p{L}])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[^\\p{L}])`, 'iu');
+    if (re.test(text)) return n;
+  }
+  return undefined;
 }
 
 /**

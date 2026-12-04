@@ -1,0 +1,15 @@
+{
+  "note": "The hand list (round 176; the review hand-off's round 67): the short, logged list of exceptions to the rules that choose a page's heading name and its photographs. It only removes or reorders: it never writes a name or a photograph (rule 3). A photograph entry is keyed by its source and id as the dossier holds them ('inat' and the photograph's number, 'gbif' and the media's id, 'commons' and the file's name): 'not shown' takes it off every page, 'lead' makes it the page's lead where the page shows it. A name entry keeps that English name from heading any page (or the one page given) and from the first three names shown; it stays in the full list and searchable. Every entry has its reason and its day (YYYY-MM-DD). Read by src/lib/core/hand-list.ts at every read of a page and at --index, which prints the entries it applied; checked by tests/unit/r176a-hand-list.test.ts; listed at /about/corrections.",
+  "photos": [],
+  "names": [
+    { "name": "Kaffir lime", "why": "an ethnic slur in South Africa, as a heading (the review's finding 67.3)", "day": "2026-12-03" },
+    { "name": "Kaffir lily", "why": "an ethnic slur in South Africa, as a heading (finding 67.3)", "day": "2026-12-03" },
+    { "name": "Hottentot-fig", "why": "a slur for the Khoikhoi, as a heading (finding 67.3)", "day": "2026-12-03" },
+    { "name": "Hottentot bread", "why": "a slur for the Khoikhoi, as a heading (finding 67.3)", "day": "2026-12-03" },
+    { "name": "Negrohead", "why": "a racial slur, as a heading (finding 67.3)", "day": "2026-12-03" },
+    { "name": "Squawroot", "why": "a slur for Native American women, as a heading (finding 67.3)", "day": "2026-12-03" },
+    { "name": "Wandering-Jew", "why": "an antisemitic legend's name, as a heading (finding 67.3)", "day": "2026-12-03" },
+    { "name": "Indian-dope", "why": "a disparaging name; the page's own sources give Peyote (findings 67.3, 67.6)", "day": "2026-12-03" },
+    { "name": "Clubed begonia", "why": "a misspelling of Clubbed begonia (finding 67.6)", "day": "2026-12-03" }
+  ]
+}

@@ -1,0 +1,31 @@
+/**
+ * Round 176 (docs/REVIEW-ROUND-176.md; the review hand-off's round 67, finding 67.4): a photograph iNaturalist does not
+ * mark captive is said to be "not marked cultivated", never "wild", in the switch, the count and the thumbnails; and
+ * /about/corrections lists the hand list.
+ *
+ * On ac7a199: 1 FAILED (the switch read "In the wild · 14", the subtitle "14 in the wild", thumbnails tagged "wild");
+ * 2 FAILED (no hand list on /about/corrections).
+ */
+import { test, expect, type Page } from '@playwright/test';
+
+async function ready(p: Page) { await p.locator('html[data-ready]').waitFor({ state: 'attached' }); }
+
+test('r176b 1: the photographs\' mark is said as iNaturalist\'s mark, never "wild"', async ({ page }) => {
+  await page.goto('/species/copiapoa-cinerea');
+  await ready(page);
+  await expect(page.locator('#photos-sub')).toContainText("iNaturalist's mark: 14 not marked cultivated, 6 in cultivation.");
+  await expect(page.getByRole('button', { name: /^Not marked cultivated · 14$/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^In cultivation · 6$/ })).toBeVisible();
+  await expect(page.locator('.tag', { hasText: /^wild$/ })).toHaveCount(0);
+});
+
+test('r176b 2: /about/corrections lists the hand list, each entry with its day and reason', async ({ page }) => {
+  await page.goto('/about/corrections');
+  await ready(page);
+  await expect(page.locator('#hand-list')).toHaveText('The hand list');
+  const names = page.locator('#hand-names-list li');
+  await expect(names).toHaveCount(9);
+  await expect(names.first()).toContainText('2026-12-03');
+  await expect(names.first()).toContainText('"Kaffir lime", on every page');
+  await expect(page.locator('#hand-photos-none')).toBeVisible();
+});

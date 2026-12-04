@@ -98,6 +98,33 @@ export function olderNames(names: string[], name: NameLike): { older: string[]; 
   return { older: names.filter((x) => !apart.has(x.toLowerCase())), kewAccepts: names.filter((x) => apart.has(x.toLowerCase())), kewRead: true };
 }
 
+/** The edit distance of two strings, counted to `cap` and no further. */
+function distance(a: string, b: string, cap = 3): number {
+  if (Math.abs(a.length - b.length) > cap) return cap + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+/**
+ * The order of "Also called" (round 176; the review's finding 67.10): Kew's synonyms first, the rest after, each in its
+ * own order; and the two names shown first are never a slip of the accepted name (within two letters of it, ranks and
+ * the hybrid sign aside: "Lavandula angustfolia", "Carnegia gigantea") nor the accepted name with a rank after it
+ * ("Euphorbia obesa subsp. obesa"). Such names keep their place in the full list, after the rest. Nothing is dropped.
+ */
+export function alsoCalledOrder(names: readonly string[], accepted: string, kew: readonly string[] = []): string[] {
+  const plain = (x: string) => x.replace(/×\s*/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const a = plain(accepted);
+  const kewSet = new Set(kew.map((x) => plain(canonicalSynonym(x) ?? x)));
+  const slip = (x: string) => { const p = plain(x); return p.startsWith(`${a} `) || distance(p, a) <= 2; };
+  const ordered = [...names.filter((x) => kewSet.has(plain(x))), ...names.filter((x) => !kewSet.has(plain(x)))];
+  return [...ordered.filter((x) => !slip(x)), ...ordered.filter(slip)];
+}
+
 const key = (t: string) => t.replace(/_/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
 const INFRA = /^(subsp|ssp|var|subvar|f|fo|forma|nothosubsp|nothovar)\.?$/;
 

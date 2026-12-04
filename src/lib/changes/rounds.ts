@@ -109,6 +109,18 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 176,
+    date: '2026-12-03',
+    reader: "A species page is headed by the name people know it by, and its photographs and papers say what their sources say.",
+    lines: [
+      "A page is headed by its Wikipedia article's title where a source gives the plant that name: peyote, not \"Indian-dope\". Debris and one-letter slips are no longer names.",
+      "A short list kept by hand, each entry with its reason and day, keeps slurs from heading a page; it is on Corrections.",
+      "A photograph iNaturalist does not mark as cultivated is said to be \"not marked cultivated\", never \"wild\": a street tree carries the same mark.",
+      "\"loquat\" and \"clivia\" put the plant growers mean first, though it has no English name of its own.",
+      "Wikipedia's quotation loses footnotes and pronunciations, and says so; \"Also called\" puts Kew's synonyms first; a paper listed twice is shown once."
+    ]
+  },
+  {
     n: 174,
     date: '2026-12-03',
     reader: "The site is checked from outside the owner's computer, every hour and every night.",

@@ -4,6 +4,7 @@
   import { heroOf, spreadByObserver } from '$dossier/dedupe';
   import { photoCredit, shownAttribution } from '$lib/ui/ref/head';
   import { creditDays, type CreditUp } from '$lib/ui/ref/credit-days';
+  import { markWords, UNMARKED_WORDS, CULTIVATED_WORDS } from '$lib/ui/ref/photos';
   // `upstream`: the page's record of sources, for the day each source's credits were read (round eighty-five, the owner's
   // decision 7); `lead`: the lead photograph's credit is said first, as it is shown above the gallery, not in it.
   let { photos, name, strip = false, upstream = {}, lead = false, kind = 'all' }: { photos: Photo[]; name: string; strip?: boolean; upstream?: CreditUp; lead?: boolean; kind?: 'all' | 'wild' | 'cult' } = $props();
@@ -24,8 +25,9 @@
    * at most six, from as many observers as there are. "Show all" lays every one out as before.
    */
   const KINDS: Array<{ k: string; label: string; is: (p: Photo) => boolean }> = [
-    { k: 'wild', label: 'In the wild', is: (p) => p.captive === false },
-    { k: 'cult', label: 'In cultivation', is: (p) => p.captive === true },
+    // Round 176 (finding 67.4): what iNaturalist's mark is, not "in the wild" (`UNMARKED_WORDS`).
+    { k: 'wild', label: UNMARKED_WORDS.row, is: (p) => p.captive === false },
+    { k: 'cult', label: CULTIVATED_WORDS.row, is: (p) => p.captive === true },
     { k: 'none', label: 'Not marked by their source', is: (p) => p.captive == null }
   ];
   const rows = $derived.by(() => {
@@ -45,7 +47,7 @@
     return [...m.entries()].map(([k, n]) => (n > 1 ? `${k} (${n})` : k)).join('; ');
   });
   /** The lead's own credit, with whether it was cultivated and its day, which the band on a phone leaves out (round eighty-five). */
-  const leadCredit = $derived(hero && lead ? `${credit(hero)}${hero.captive === true ? ', in cultivation' : hero.captive === false ? ', observed growing wild' : ''}${hero.observedOn ? `, observed ${hero.observedOn}` : ''}` : '');
+  const leadCredit = $derived(hero && lead ? `${credit(hero)}${markWords(hero) ? `, ${markWords(hero)}` : ''}${hero.observedOn ? `, observed ${hero.observedOn}` : ''}` : '');
   /** The day each source's credits were read, for the photographs credited here (decision 7; `credit-days.ts`). */
   const days = $derived(creditDays(lead && hero ? [hero, ...shown] : shown, upstream));
 </script>
@@ -53,7 +55,7 @@
 {#if hero && !strip}
   <figure class="hero card">
     <a href={hero.page ?? hero.url} rel="noopener"><img src={imgUrl(hero.url)} alt="{name}{hero.place ? ', ' + hero.place : ''}" loading="eager" fetchpriority="high" /></a>
-    <figcaption class="faint small">{shownAttribution(hero)}{hero.captive === true ? ' · in cultivation' : hero.captive === false ? ' · observed growing wild' : ''}{hero.observedOn ? ' · observed ' + hero.observedOn : ''}</figcaption><!-- "observed": the observation's day, apart from the day the credit was read (round eighty-six; W11) -->
+    <figcaption class="faint small">{shownAttribution(hero)}{markWords(hero) ? ` · ${markWords(hero)}` : ''}{hero.observedOn ? ' · observed ' + hero.observedOn : ''}</figcaption><!-- "observed": the observation's day, apart from the day the credit was read (round eighty-six; W11) -->
   </figure>
 {/if}
 {#if hero}
@@ -63,7 +65,7 @@
     {#if showAll}
     <div class="grid">
       {#each shown as p, i (p.src + p.id)}
-        <a class="ph" href={p.page ?? p.url} rel="noopener" title="{credit(p)}{p.captive ? ' · in cultivation' : ''}" aria-label="{name}{p.captive ? ', in cultivation' : ''}: photograph {i + 1} of {shown.length}, {credit(p)}"><img src={imgUrl(p.thumb)} alt="{name}, photograph {i + 1}" loading="lazy" onerror={(e) => { const a = (e.currentTarget as HTMLImageElement).closest('a'); a?.classList.add('failed'); }} /><span class="pcap">{#if p.captive === true}<span class="tag">cultivated</span>{:else if p.captive === false}<span class="tag">wild</span>{/if}<span class="pcr">{credit(p)}</span></span><span class="nope">did not load</span></a>
+        <a class="ph" href={p.page ?? p.url} rel="noopener" title="{credit(p)}{p.captive ? ' · in cultivation' : ''}" aria-label="{name}{p.captive ? ', in cultivation' : ''}: photograph {i + 1} of {shown.length}, {credit(p)}"><img src={imgUrl(p.thumb)} alt="{name}, photograph {i + 1}" loading="lazy" onerror={(e) => { const a = (e.currentTarget as HTMLImageElement).closest('a'); a?.classList.add('failed'); }} /><span class="pcap">{#if p.captive === true}<span class="tag">cultivated</span>{/if}<!-- round 176: no "wild" tag; the mark is only "not captive" (finding 67.4) --><span class="pcr">{credit(p)}</span></span><span class="nope">did not load</span></a>
       {/each}
     </div>
     {:else}
@@ -71,7 +73,7 @@
     <p class="rowhead" id="photos-{r.k}">{r.label} · {r.n}</p>
     <div class="grid">
       {#each r.shown as p, i (p.src + p.id)}
-        <a class="ph" href={p.page ?? p.url} rel="noopener" title="{credit(p)}{p.captive ? ' · in cultivation' : ''}" aria-label="{name}{p.captive ? ', in cultivation' : ''}: photograph {i + 1} of {r.shown.length}, {credit(p)}"><img src={imgUrl(p.thumb)} alt="{name}, photograph {i + 1}" loading="lazy" onerror={(e) => { const a = (e.currentTarget as HTMLImageElement).closest('a'); a?.classList.add('failed'); }} /><span class="pcap">{#if p.captive === true}<span class="tag">cultivated</span>{:else if p.captive === false}<span class="tag">wild</span>{/if}<span class="pcr">{credit(p)}</span></span><span class="nope">did not load</span></a>
+        <a class="ph" href={p.page ?? p.url} rel="noopener" title="{credit(p)}{p.captive ? ' · in cultivation' : ''}" aria-label="{name}{p.captive ? ', in cultivation' : ''}: photograph {i + 1} of {r.shown.length}, {credit(p)}"><img src={imgUrl(p.thumb)} alt="{name}, photograph {i + 1}" loading="lazy" onerror={(e) => { const a = (e.currentTarget as HTMLImageElement).closest('a'); a?.classList.add('failed'); }} /><span class="pcap">{#if p.captive === true}<span class="tag">cultivated</span>{/if}<!-- round 176: no "wild" tag; the mark is only "not captive" (finding 67.4) --><span class="pcr">{credit(p)}</span></span><span class="nope">did not load</span></a>
       {/each}
     </div>
     {/each}

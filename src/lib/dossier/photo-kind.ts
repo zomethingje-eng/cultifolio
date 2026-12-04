@@ -16,6 +16,7 @@
  */
 import { byId, type PageId } from '../core/page-id';
 import { readCommonsPhoto } from './photo-credit';
+import { handHidden } from '../core/hand-list';
 import { heroOf, oneCopyEach, inatPhotoId, isSpecimenMedia } from './dedupe';
 import { spellingKey } from './epithet';
 import { commonsTileOf } from './photo-size';
@@ -808,8 +809,9 @@ export function shownPhotos<P extends PhotoLike>(photos: readonly P[], names?: K
   // GBIF media of a herbarium sheet, a museum's drawing or a micrograph (a record that is not an observation of the living
   // plant, `specimen`, or an image on a herbarium's own host) is not shown (self-review 70, S-C4; REVIEW-TRIAGE-70).
   // iNaturalist's placeholder is no photograph (F8); one that two species' pages hold is shown on neither (C5; `o.shared`
-  // false reads the photographs as if unmarked, for `--index` to mark them).
-  const kept = oneCopyEach(photos.filter((p) => web(p.url) && web(p.thumb) && !placeholderPhoto(p.url) && !placeholderPhoto(p.thumb) && !isSpecimenMedia(p) && (o.shared === false || !p.shared?.length)));
+  // false reads the photographs as if unmarked, for `--index` to mark them). One the hand list marks "not shown" is on no
+  // page (round 176; `$core/hand-list`).
+  const kept = oneCopyEach(photos.filter((p) => web(p.url) && web(p.thumb) && !placeholderPhoto(p.url) && !placeholderPhoto(p.thumb) && !isSpecimenMedia(p) && !handHidden(p) && (o.shared === false || !p.shared?.length)));
   const inat = new Set(kept.map((p) => inatPhotoId(p.url)).filter((x): x is string => !!x));
   for (const p of kept) {
     if (p.src !== 'commons') {

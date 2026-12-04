@@ -15,7 +15,7 @@ import { genusOf, slugify, canonicalSynonym, ranksClash } from '$core/names';
 import { isPageId, type PageId } from '$core/page-id';
 import { hybridOf, signedName, withKewLinks } from '$core/hybrids';
 import { unitsFor } from '$lib/server/units';
-import { englishNames, generaOf, mergedNamesOf } from '$dossier/index-entry';
+import { englishNames, generaOf, mergedNamesOf, wikiOf } from '$dossier/index-entry';
 import { addressGenus } from '$lib/ui/ref/notes';
 import { authorKey, plainlyAnother } from '$dossier/authors';
 import { regionSvg, mapPoints, mapFiles } from '$lib/map/still';
@@ -209,7 +209,7 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   const card = (e: Pick<Card, 'key' | 'slug' | 'name' | 'family' | 'common' | 'thumb' | 'credit' | 'open' | 'climate'>) => ({ key: e.key, slug: e.slug, name: signedName(e.key, e.name), family: e.family, common: e.common, thumb: e.thumb, credit: e.credit, open: e.open, climate: e.climate });
   const genus = genusOf(d.name.scientific);
   // The English names by the index's own rule, with the corpus's genera, so the page, its title and its JSON-LD show the name its tile shows (round sixty-one; decision 7).
-  const names = englishNames(d.name.vernacular, { genus: d.name.scientific, genera: generaHeld(genera), older: [...(d.name.synonyms ?? []), ...(d.name.kew?.synonyms ?? [])], shared: d.name.shared }); // the names another species of the genus is given more often, as the index (round eighty-four, D9)
+  const names = englishNames(d.name.vernacular, { genus: d.name.scientific, genera: generaHeld(genera), older: [...(d.name.synonyms ?? []), ...(d.name.kew?.synonyms ?? [])], shared: d.name.shared, wiki: wikiOf(d.summary), page: d.slug }); // the names another species of the genus is given more often, as the index (round eighty-four, D9)
   // The page shows twelve and a count: the rest of a large genus (six hundred cards, taken whole) is not sent (round forty, own).
   const genusRow = await (me && genusOf(me.name) === genus ? myRow! : rowOf(genus));
   const allSiblings = genusRow.filter((e) => e.key !== key);

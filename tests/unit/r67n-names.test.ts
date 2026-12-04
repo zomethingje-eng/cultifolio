@@ -75,7 +75,8 @@ describe('N6: capitals read across hyphens; small words are not counted as lower
   it('a capital one spelling meant is kept, whatever the hyphens', () => {
     // Ornithogalum umbellatum: CoL, GRIN and VT wrote "star-of-Bethlehem".
     expect(shown([eng('Star of bethlehem', { source: 'a', alsoFrom: ['b', 'c', 'd'] }), eng('star-of-Bethlehem', { source: 'e' })], 'Ornithogalum umbellatum')).toBe('Star of Bethlehem'); // base: "Star of bethlehem"
-    expect(shown([eng('Wandering jew', { source: 'a', alsoFrom: ['b'] }), eng('wandering-Jew', { source: 'c' })], 'Tradescantia zebrina')).toBe('Wandering Jew');
+    // Moved in round 176: the hand list keeps "Wandering-Jew" from heading a page; it is still shown, after, in its capitals.
+    expect(names([eng('Wandering jew', { source: 'a', alsoFrom: ['b'] }), eng('wandering-Jew', { source: 'c' })], 'Tradescantia zebrina').commons?.[0]).toBe('Wandering Jew');
     expect(shown([eng('Sweet-william Catchfly', { source: 'a', alsoFrom: ['b'] }), eng('sweet William catchfly', { source: 'c', preferred: true })], 'Atocion armeria')).toBe('Sweet-William catchfly');
   });
   it('a Title Case capital no source meant goes where a source writes the word in lower case', () => {
@@ -117,11 +118,12 @@ describe('N9: the audit flags fragments, trailing dots and unmatched brackets, a
     expect(nameFlags('Prickly pear (Indian fig, Barbary fig)')).toEqual([]);
     expect(nameFlags('St. John’s wort')).toEqual([]);
   });
-  it('Cestrum nocturnum keeps its source\'s "Lady of the night)", and the audit counts it', () => {
+  it('Cestrum nocturnum\'s "Lady of the night)" is no longer shown, as debris, nor flagged by the audit (round 176)', () => {
     const v = [eng('Night jessamine', { sources: 3 }), eng('Lady of the night)', { source: 'WoRMS' })];
-    expect(names(v, 'Cestrum nocturnum').commons).toContain('Lady of the night)');
+    // Moved in round 176 (the review's finding 67.3): a name holding a bracket is debris, not shown; it stays searchable.
+    expect(names(v, 'Cestrum nocturnum').commons ?? []).not.toContain('Lady of the night)');
     const a = auditDossiers([{ key: 1, name: 'Cestrum nocturnum', common: 'Night jessamine', commons: ['Lady of the night)'] }], () => ({ key: 1, name: { scientific: 'Cestrum nocturnum', vernacular: v } }));
-    expect(a.flags.bracket?.n).toBe(1);
+    expect(a.flags.bracket?.n ?? 0).toBe(0); // moved in round 176: the rule no longer shows it, so the audit has none to flag
     expect(a.changed).toBe(0);
   });
   it('the dossier audit names each changed headline\'s cause', () => {

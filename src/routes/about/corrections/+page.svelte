@@ -10,6 +10,7 @@
   import { setCrumb } from '$lib/ui/crumb.svelte';
   import { corrections, doneWords } from '$lib/corrections';
   import { dayText } from '$lib/changes/rounds';
+  import { HAND } from '$lib/core/hand-list';
   $effect(() => {
     setCrumb([{ label: 'About', href: '/about' }, { label: 'Corrections' }]);
     return () => setCrumb([]);
@@ -37,6 +38,26 @@
 {:else}
   <p id="corrections-none">No correction is listed yet: the list starts on {dayText(c.from)}. Problems reported and not yet looked at are not yet checked, which is not the same as none. Changes made before the list began are on <a href="/changes">Changes</a>, each with its round's record.</p>
 {/if}
+
+<!-- Round 176 (the review hand-off's 67): the hand list, the one short list of exceptions to the rules that choose a page's heading name and photographs, every entry with its reason and day (rule 6). -->
+<h2 id="hand-list">The hand list</h2>
+<p class="lead">A few exceptions to the rules that choose a page's English heading and its photographs are kept by hand. The list only sets a name back or a photograph aside, or puts a photograph first; it never adds a name or a photograph. Each entry says why and on what day.</p>
+<h3 id="hand-names">Names kept from heading a page ({HAND.names.length})</h3>
+{#if HAND.names.length}
+  <ul class="corr" id="hand-names-list">
+    {#each HAND.names as n, i (n.name + i)}
+      <li><span class="day mono">{n.day}</span><span class="what">"{n.name}"{n.page ? ` on /species/${n.page}` : ', on every page'}</span><span class="whose">{n.why}</span></li>
+    {/each}
+  </ul>
+{:else}<p>None.</p>{/if}
+<h3 id="hand-photos">Photographs ({HAND.photos.length})</h3>
+{#if HAND.photos.length}
+  <ul class="corr" id="hand-photos-list">
+    {#each HAND.photos as p, i (p.src + p.id + i)}
+      <li><span class="day mono">{p.day}</span><span class="what">{p.src} {p.id}: {p.do === 'lead' ? 'leads' : 'not shown'}{p.page ? ` on /species/${p.page}` : ''}</span><span class="whose">{p.why}</span></li>
+    {/each}
+  </ul>
+{:else}<p id="hand-photos-none">No photograph is on the list yet.</p>{/if}
 
 <style>
   .lead { max-width: 42rem; }

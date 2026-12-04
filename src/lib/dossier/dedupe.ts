@@ -1,4 +1,5 @@
 import type { Photo } from './schema';
+import { handLead } from '../core/hand-list';
 
 /** The iNaturalist photograph id in an address, for a photograph that reached the dossier twice: once from iNaturalist and once through GBIF. */
 export const inatPhotoId = (url: string): string | null => /^https:\/\/(?:inaturalist-open-data\.s3\.amazonaws\.com|static\.inaturalist\.org)\/photos\/(\d+)\//.exec(url)?.[1] ?? null;
@@ -77,6 +78,9 @@ export const isSpecimenMedia = (p: { src?: string; url?: string; specimen?: bool
  * A still image over a GIF when there is one.
  */
 export function heroOf<T extends { url: string; captive?: boolean; src?: string; width?: number | null; height?: number | null; specimen?: boolean; page?: string }>(photos: readonly T[]): T | undefined {
+  // A photograph the hand list makes the lead leads (round 176; `$core/hand-list`), wherever the page shows it.
+  const hand = photos.find((p) => typeof (p as { id?: unknown }).id === 'string' && handLead(p as unknown as { src?: string; id: string }));
+  if (hand) return hand;
   const still = photos.filter((p) => !isGif(p.url));
   const pool = still.length ? still : photos;
   const rank = (p: T) => (p.captive === true && p.src === 'inat' ? -1 : leadRank(p));
