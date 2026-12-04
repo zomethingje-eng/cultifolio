@@ -99,3 +99,9 @@ no record count in the index, no such columns in the table or the CSV; no anchor
 2,108 files; 6,891 unit tests passed (12 skipped); 73 smoke browser tests passed first time in every engine; "the deploy
 may go ahead". An earlier run under load (28 node processes) timed out in r69w, sync-engine, r85u and r79z, none touched
 by this round; each passed alone, and the whole gate passed on the quiet PC.
+
+## After the whole gate on main
+
+The coordinator's app gate on 54a2c29 failed tests this round had changed on purpose and outside the smoke tier; they
+were moved, with one code fix, in the fix commit on 54a2c29: see docs/REVIEW-ROUND-184.md, "The whole gate on main, and
+its fix".

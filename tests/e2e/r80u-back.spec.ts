@@ -121,21 +121,22 @@ test('r80u back 2: the same with a plant on the device, the page is the catalogu
   await expect(page.locator(`#g-${id(OPEN)}`)).toBeAttached();
 });
 
-test('r80u back 3: the top bar\'s Back after the browser\'s Back and Forward goes to the opened row, not the front page @phone', async ({ page }) => {
-  // The phone review's steps: the opened row is the first page of the visit.
-  await page.goto('/?by=genus&open=copiapoa'); await ready(page);
-  const cinerea = page.locator('a.tile[href="/species/copiapoa-cinerea"]');
+test('r80u back 3: the top bar\'s Back after the browser\'s Back and Forward goes to the genus, not the front page @phone', async ({ page }) => {
+  // The phone review's steps: the genus is the first page of the visit. Round 184 (68.7): the old catalogue's opened row
+  // loaded by address is the genus page.
+  await page.goto('/genus/copiapoa'); await ready(page);
+  const cinerea = page.locator('ul.tiles a[href="/species/copiapoa-cinerea"]');
   await cinerea.click();
   await expect(page).toHaveURL(/\/species\/copiapoa-cinerea$/);
   await ready(page);
   await page.goBack();
-  await expect(page).toHaveURL(/open=copiapoa/);
+  await expect(page).toHaveURL(/\/genus\/copiapoa$/);
   await expect(cinerea).toBeVisible();
   await page.goForward();
   await expect(page).toHaveURL(/\/species\/copiapoa-cinerea$/);
   await ready(page);
   await page.locator('#topbar a[aria-label="Back"]').click();
-  await expect(page).toHaveURL(/open=copiapoa/);
+  await expect(page).toHaveURL(/\/genus\/copiapoa$/);
   await expect(cinerea).toBeVisible();
 });
 

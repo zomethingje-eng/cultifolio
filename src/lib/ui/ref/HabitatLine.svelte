@@ -182,7 +182,9 @@
   {#if ok && six}
     <h2 id="hline-t" class="vh">The habitat in six figures</h2>
     <dl class="six">
-      {@render face('cold', six.cold.floor != null ? (yl ? 'yearly lowest, mean' : 'coldest night in 100') : 'coldest month\'s mean night, not the lowest', six.cold.floor != null ? (yl ? `the mean of each year's lowest night at a typical spot${extremes?.minAbs != null ? `; record ${t1(extremes.minAbs)}${lowY != null ? ` in ${lowY}` : ''}` : ''}` : 'the coldest night in 100, at a typical spot') : 'the coldest month\'s mean nightly low, not a floor', six.cold.floor != null ? `NASA POWER${spot}` : `CHELSA${across}`, six.cold.floor != null ? 'NASA POWER' : 'CHELSA')}
+      <!-- The typical spot is the source line's ("1 typical spot, 40 years"), not said twice: with it the Cold line ran a line
+           longer, every card with it, and in Safari's engine the six ended past a 1280 × 900 screen (r156b, the gate on 54a2c29). -->
+      {@render face('cold', six.cold.floor != null ? (yl ? 'yearly lowest, mean' : 'coldest night in 100') : 'coldest month\'s mean night, not the lowest', six.cold.floor != null ? (yl ? `the mean of each year's lowest night${extremes?.minAbs != null ? `; record ${t1(extremes.minAbs)}${lowY != null ? ` in ${lowY}` : ''}` : ''}` : 'the coldest night in 100, at a typical spot') : 'the coldest month\'s mean nightly low, not a floor', six.cold.floor != null ? `NASA POWER${spot}` : `CHELSA${across}`, six.cold.floor != null ? 'NASA POWER' : 'CHELSA')}
       {@render face('heat', 'warmest month\'s daily high', 'mean daily high of the warmest month', `CHELSA${across}`, 'CHELSA')}
       {@render face('rain', yr.cells ? 'a year, median' : 'a year, added', yr.cells ? 'a year, median across the range' : 'a year, monthly medians added', `CHELSA${across}`, 'CHELSA')}
       {@render face('light', 'lowest to highest month', 'lowest to highest month, under open sky', `CHELSA${across}`, 'CHELSA')}

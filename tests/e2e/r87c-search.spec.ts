@@ -156,7 +156,10 @@ test('r87c search 7: a plant number typed in the box stays on this device, as th
   await ready(page);
   await box(page).fill('2026-0013');
   await expect(list(page)).toContainText('Not searched: it is shaped like one of your plant numbers, which stay on this device.');
-  await expect(list(page).getByRole('option', { name: 'Every species matching “2026-0013”' })).toBeVisible();
+  // Round 184: the last row is the results page, /search, asked of the server; for a number it is the grower's own plants.
+  const last = list(page).getByRole('option', { name: 'Your plants matching “2026-0013”' });
+  await expect(last).toBeVisible();
+  await expect(last).toHaveAttribute('href', '/plants?q=2026-0013');
   // A name is asked as before: the guard is the number's shape, not every word.
   await box(page).fill('copiapoa');
   await expect(list(page).getByRole('group', { name: 'Species' }).getByRole('option').first()).toContainText('Copiapoa');

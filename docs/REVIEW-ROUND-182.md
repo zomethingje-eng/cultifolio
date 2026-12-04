@@ -101,3 +101,9 @@ r182b FAILED (both "Compare with" controls at 390 px; "Jan to Dec"; "3.1 in a ye
 `node scripts/predeploy.mjs --tier=smoke` from PowerShell (PW_WORKERS 2, WebKit and Firefox 1): svelte-check 0 errors in
 2,112 files; 6,915 unit tests passed (12 skipped); 73 smoke browser tests passed first time in every engine; "the deploy
 may go ahead".
+
+## After the whole gate on main
+
+The coordinator's app gate on 54a2c29 failed tests this round had changed on purpose and outside the smoke tier; they
+were moved, with one code fix, in the fix commit on 54a2c29: see docs/REVIEW-ROUND-184.md, "The whole gate on main, and
+its fix".

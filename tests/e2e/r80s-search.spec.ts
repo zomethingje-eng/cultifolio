@@ -64,14 +64,15 @@ test('a word too common to list all of says that only the first hundred are list
   await expect(page.getByText('The first 100 of 3,402 are listed: type more of the name, or another word, to narrow it.')).toBeVisible();
 });
 
-test('a genus typed alone links to its row of the catalogue @phone', async ({ page }) => {
+test('a genus typed alone links to its genus page @phone', async ({ page }) => {
   await answers(page, { genus: 'Echeveria', total: 220 });
   await page.goto('/?by=genus');
   await ready(page);
   await box(page).fill('echeveria');
-  const link = page.getByRole('link', { name: 'its row of the catalogue' });
+  // Round 184 (68.7, 68.8): the genus's browse page, where the opened row's address now moves.
+  const link = page.getByRole('link', { name: 'its genus page' });
   await expect(link).toBeVisible();
-  await expect(link).toHaveAttribute('href', '/?by=genus&open=echeveria#g-echeveria');
+  await expect(link).toHaveAttribute('href', '/genus/echeveria');
 });
 
 test('a region of origin is said with its row in the Origin grouping, beside "too many" @phone', async ({ page }) => {

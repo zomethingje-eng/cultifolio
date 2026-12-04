@@ -12,6 +12,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { inject, type Row } from './helpers/inject';
 import { ready } from './helpers/smoke';
+import { pickLens, expectLens } from './helpers/lens';
 
 test.use({ serviceWorkers: 'block' });
 const SLUG = '/species/copiapoa-cinerea';
@@ -32,7 +33,7 @@ test('r148b 1: a greenhouse held at 5 °C: where it sits, month by month, and th
     ...Object.entries({ acc: '2026-0001', taxonName: 'Copiapoa cinerea', status: 'growing', nameKind: 'species', locationId: 'gh' }).map(([f, v]) => ['accession', 'p1', f, v] as Row)
   ], Date.now() - 5 * 86_400_000, 'r148bbbbbbbbb001');
   await page.goto(SLUG); await ready(page);
-  await expect(page.locator('#lens-row').getByRole('button', { name: 'Greenhouse' })).toHaveAttribute('aria-pressed', 'true');
+  await expectLens(page, 'Greenhouse'); // round 182: one select on a phone
   const j = await page$(page);
   const r = page.locator('#lens-range');
   await expect(r).toContainText('The temperature it is held at.');

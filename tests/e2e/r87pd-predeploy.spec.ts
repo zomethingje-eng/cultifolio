@@ -118,7 +118,10 @@ test('r87pd 5: the add form does not move when the collection opens and the next
 test('r87pd 6: Back to the catalogue holds the tile when the page above it changes after the first moment', async ({ page }) => {
   await page.route(PHOTO_HOST, (r) => r.fulfill({ status: 200, contentType: 'image/png', body: PNG }));
   await page.setViewportSize({ width: 1280, height: 480 });
-  await page.goto('/?by=genus&open=copiapoa'); await ready(page);
+  // Round 184 (68.7): the opened row loaded by address moves to the genus page; inside the app the row still opens in place.
+  await page.goto('/?by=genus'); await ready(page);
+  await page.locator('a.grow#g-copiapoa').click();
+  await expect(page).toHaveURL(/open=copiapoa/);
   // Safari's engine has no scroll anchoring: Chromium's kept the tile in place on its own when the block went in above
   // it, and this test passed on r87final until anchoring was turned off here as WebKit has it.
   await page.addStyleTag({ content: '*, html, body { overflow-anchor: none !important; }' });

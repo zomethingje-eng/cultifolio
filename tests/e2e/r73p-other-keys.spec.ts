@@ -37,16 +37,17 @@ async function withKeys(page: Page, keys: unknown) {
     await route.fulfill({ status: res.status(), headers, body: [JSON.stringify(j), ...rest].join('\n') });
   });
 }
-/** The species page by a client-side visit from its genus row, so its data comes through `__data.json`. */
+/** The species page by a client-side visit from its genus page, so its data comes through `__data.json`. Round 184 (68.7):
+ * the old catalogue's opened row loaded by address moves to the genus page, whose tiles are the browse view's. */
 async function open(page: Page) {
-  await page.goto('/?by=genus&open=copiapoa'); await ready(page);
+  await page.goto('/genus/copiapoa'); await ready(page);
   // The collection open first (round seventy-nine): a device whose plants were written behind the page's back (`inject`)
   // has not yet set the front page's hint, so the page is drawn as a visitor's and redrawn as a grower's when the
   // collection opens, and the tile moves. In the owner's WebKit run that move came during the click on the tile: the
   // hover's preload asked for the page's data (the routed `__data.json`) and the click itself never landed, so the
   // address never changed.
   await page.locator('html[data-collection="open"]').waitFor({ state: 'attached' });
-  await page.locator('a.tile', { hasText: 'Copiapoa cinerea' }).click();
+  await page.locator('ul.tiles a[href="/species/copiapoa-cinerea"]').click();
   await expect(page).toHaveURL(/\/species\/copiapoa-cinerea$/);
   await expect(page.locator('h1')).toContainText('Copiapoa cinerea');
 }

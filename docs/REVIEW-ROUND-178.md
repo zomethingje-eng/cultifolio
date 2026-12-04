@@ -145,3 +145,9 @@ line, no pointer).
 svelte-check 0 errors in 2,100 files; the smoke gate: 6,877 unit tests, 73 smoke browser tests, every test first time in
 every engine ("the deploy may go ahead"). Run besides it in Chromium, each first time: r178b, r87s2, r69p, r103d, r107b,
 r114c, r123b, r126b, r127b, r130b, r138b, r142b, r144b, r148b, r156b, r61w, r81a, r82d, r84e and r85e (98 tests).
+
+## After the whole gate on main
+
+The coordinator's app gate on 54a2c29 failed tests this round had changed on purpose and outside the smoke tier; they
+were moved, with one code fix, in the fix commit on 54a2c29: see docs/REVIEW-ROUND-184.md, "The whole gate on main, and
+its fix".

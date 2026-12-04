@@ -12,6 +12,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { gzipSync } from 'node:zlib';
 import { ready } from './helpers/smoke';
+import { pickLens, expectLens } from './helpers/lens';
 
 test.use({ serviceWorkers: 'block' });
 /** A tile whose every cell has nights of 3 °C in November to March and 10 °C otherwise, days 12 °C, 50 mm of rain a month. */
@@ -37,7 +38,7 @@ test('r126b 1: with no site, Outdoors asks for one and asks nothing of the site 
   const asked: string[] = [];
   page.on('request', (r) => { if (r.url().includes('/api/site-climate')) asked.push(r.url()); });
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
-  await page.locator('#lens-row').getByRole('button', { name: 'Outdoors' }).click();
+  await pickLens(page, 'Outdoors'); // round 182: one select on a phone
   await expect(page.locator('#lens-card')).toContainText('Set your site in Settings to compare.');
   expect(asked).toEqual([]);
 });
@@ -47,7 +48,7 @@ test('r126b 2: with a site, one square is asked; the lines name two figures each
   await page.route('**/api/site-climate?**', (r) => { asked.push(new URL(r.request().url()).search); return r.fulfill({ status: 200, contentType: 'application/gzip', body: tile() }); });
   await withSite(page);
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
-  await page.locator('#lens-row').getByRole('button', { name: 'Outdoors' }).click();
+  await pickLens(page, 'Outdoors');
   // Round 178 (finding 69.1): like for like, then the floor with the site's nights not read.
   await expect(page.locator('#lens-nights')).toContainText("Your coldest month's average night, 3.0 °C:");
   await expect(page.locator('#lens-floor')).toContainText("Your site's coldest nights are not read");

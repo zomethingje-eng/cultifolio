@@ -14,6 +14,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { ready } from './helpers/smoke';
+import { pickLens } from './helpers/lens';
 
 test.use({ serviceWorkers: 'block' });
 const FE = JSON.parse(readFileSync('tests/unit/fixtures/r128a-k2808089.json', 'utf8'));
@@ -26,7 +27,7 @@ async function serveOther(page: Page, lat: number) {
 }
 async function pick(page: Page, q: string, name: string) {
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
-  await page.locator('#lens-row').getByRole('button', { name: 'Another species' }).click();
+  await pickLens(page, 'Another species'); // round 182: one select on a phone
   await page.fill('#lens-sp-q', q);
   await page.locator('#lens-sp-hits').getByRole('button', { name, exact: true }).click();
 }

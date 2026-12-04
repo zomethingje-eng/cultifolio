@@ -32,7 +32,8 @@ test('the species page answers in the first screen and relates the species by ge
   await page.goto('/species/copiapoa-cinerea');
   // Round 106: the four figures are "Habitat in short"'s; the record low is the Climate section's "How".
   const glance = page.locator('section.hline');
-  await expect(glance.locator('dd').first()).toContainText('6.5');
+  await expect(glance.locator('dd').first()).toContainText('6.2'); // round 178 (69): the Cold card leads with the mean of the yearly lowest nights (6.18); the cold floor, 6.5, is in its panel
+  await expect(page.locator('#six-cold')).toContainText('6.5 °C');
   await expect(page.locator('#s-climate ~ details.why .whybody').first()).toContainText('absolute minimum 4.0 °C'); // the figure says what it is (round sixty)
   await expect(glance.locator('dl > div', { has: page.locator('dt', { hasText: /^Rain$/ }) }).locator('dd')).toContainText('72');
   // related: the nearest habitat climate from the index, with the rule beside it
@@ -176,9 +177,10 @@ test('settings: units switch every figure and sentence, survive a reload through
   await ready(page); // a server-drawn page: hydrated before the first press (round seventy-five; r75h-harness)
   // Round 106: the switch is in the Climate section's head, the figures "Habitat in short"'s (the glance row's until then).
   const glance = page.locator('section.hline');
-  await expect(glance.locator('dd').first()).toContainText('6.5');
+  await expect(glance.locator('dd').first()).toContainText('6.2'); // round 178 (69): the Cold card leads with the mean of the yearly lowest nights (6.18); the cold floor, 6.5, is in its panel
   await page.locator('#year-panel .useg button', { hasText: '°F' }).click(); // round 158: the units in the year's one toolbar
-  await expect(glance.locator('dd').first()).toContainText('43.7');
+  await expect(glance.locator('dd').first()).toContainText('43.1');
+  await expect(page.locator('#six-cold')).toContainText('43.7 °F');
   await expect(glance.locator('dd').first()).toContainText('°F');
   await expect(page.locator('#year-lines')).not.toContainText('°C');
   await expect(glance.locator('dl > div', { has: page.locator('dt', { hasText: /^Rain$/ }) }).locator('dd')).toContainText('2.8');
@@ -192,7 +194,7 @@ test('settings: units switch every figure and sentence, survive a reload through
   await expect(page.getByRole('button', { name: '°F and inches' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: '°C and mm' }).click();
   await page.goto('/species/copiapoa-cinerea');
-  await expect(page.locator('section.hline dd').first()).toContainText('6.5');
+  await expect(page.locator('section.hline dd').first()).toContainText('6.2'); // round 178: the mean of the yearly lowest nights
 });
 
 test('settings: numbering is previewed and saved as the vault setting; appearance is applied at once', async ({ page }) => {
@@ -495,8 +497,8 @@ test('the one search box finds a plant by its number, and the cold floor is one 
   await page.locator('.searchbar').press('Enter');
   await expect(page).toHaveURL(new RegExp(`/plants/${year()}-0001$`));
   await page.goto('/species/copiapoa-cinerea');
-  const glance = page.locator('section.hline dd').first(); // round 106: "Habitat in short"'s cold floor
-  await expect(glance).toContainText('6.5');
+  const glance = page.locator('#six-cold'); // round 178 (69): the cold floor is the Cold card's panel's, the card leading with the yearly lows' mean
+  await expect(glance).toContainText('6.5 °C');
   await expect(page.locator('.cult', { hasText: /^Warmth and air/ }).first().locator('.body')).toContainText('Cold floor: 6.5 °C');
 });
 
@@ -1011,16 +1013,16 @@ test('round thirty-four: a genus address opens the catalogue for a grower with p
   // the front page is the grower's own species now
   await page.goto('/?view=mine');
   await expect(page.getByRole('button', { name: 'Your species' })).toHaveAttribute('aria-pressed', 'true');
-  // but the genus page's own address (the sitemap's, a shared link's) shows the genus
+  // but the genus's old address (the sitemap's until round 184, a shared link's) shows the genus: its genus page (68.7)
   await page.goto('/?by=genus&open=copiapoa');
   await ready(page); // a server-drawn page: hydrated before the first press (round seventy-five; r75h-harness)
+  await expect(page).toHaveURL(/\/genus\/copiapoa$/);
   await expect(page).toHaveTitle(/^Copiapoa/);
-  await expect(page.locator('.grow.open', { hasText: 'Copiapoa' })).toBeVisible();
-  await expect(page.locator('a.tile .nm', { hasText: 'Copiapoa cinerea' })).toBeVisible();
-  // and "Your species" is one click away
-  await page.getByRole('button', { name: 'Your species' }).click();
+  await expect(page.locator('ul.tiles a[href="/species/copiapoa-cinerea"]')).toBeVisible();
+  // and the grower's own species are where they were
+  await page.goto('/?view=mine');
+  await expect(page.getByRole('button', { name: 'Your species' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('a.tile', { hasText: 'Copiapoa cinerea' })).toBeVisible();
-  await expect(page.locator('.grow')).toHaveCount(0);
 });
 
 test('round thirty-seven: the old-name line shows for a variety of a listed older name, and for nothing the record does not hold', async ({ page }) => {
@@ -1550,7 +1552,7 @@ test('round fifty-three: the Today tab lists what needs you by place, "no wateri
   const C = await browser.newContext({ serviceWorkers: 'block' });
   await C.addInitScript(() => { const real = Date.now; const OD = Date; let shift = 0; try { shift = Number(localStorage.getItem('__shift') ?? 0); } catch { /* none */ } (globalThis as { __shift?: number }).__shift = shift; globalThis.Date = class extends OD { constructor(...args: unknown[]) { if (args.length === 0) super(real() + ((globalThis as { __shift?: number }).__shift ?? 0)); else super(...(args as [number])); } static now() { return real() + ((globalThis as { __shift?: number }).__shift ?? 0); } } as DateConstructor; });
   const page = await C.newPage();
-  const frosty = { lat: 40.38, lon: -80.05, forecast: { source: 'met.no', fetched: '2026-11-01T00:00:00Z', days: [{ date: '2026-11-02', tmin: -2, tmax: 9, precipMm: 0, steps: 24 }, { date: '2026-11-03', tmin: 4, tmax: 12, precipMm: 0, steps: 24 }], hoursCovered: 48, offsetH: -5, firstFrost: '2026-11-02' }, alerts: [], alertsStatus: 'none', risk: { level: 'frost', text: 'Frost forecast: -2.0 °C around 05:00 Monday solar time (2026-11-02, MET Norway).' }, attribution: ['Forecast data from MET Norway (CC BY 4.0)'] };
+  const frosty = { lat: 40.38, lon: -80.05, forecast: { source: 'met.no', fetched: '2026-11-01T00:00:00Z', days: [{ date: '2026-11-02', tmin: -2, tmax: 9, precipMm: 0, steps: 24 }, { date: '2026-11-03', tmin: 4, tmax: 12, precipMm: 0, steps: 24 }], hoursCovered: 48, offsetH: -5, firstFrost: '2026-11-02' }, alerts: [], alertsStatus: 'none', risk: { level: 'frost', text: 'Frost forecast: −2.0 °C around 05:00 Monday solar time (2026-11-02, MET Norway).' }, attribution: ['Forecast data from MET Norway (CC BY 4.0)'] };
   await page.route(/\/api\/forecast/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(frosty) }));
   // a site, as Settings keeps it; a place and two plants in it
   await page.goto('/places');
@@ -1639,7 +1641,7 @@ test('round fifty-four: a Today page left open overnight dates the morning\'s wa
   // The frosty night is tomorrow, read now: the bar shows a night within 72 hours of now (round eighty-four, U; outside
   // review A16), and the fixture's fixed 2 November fell outside that window when this ran before about 10:00 UTC on 30 October.
   const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
-  const frosty = { lat: 40.38, lon: -80.05, forecast: { source: 'met.no', fetched: new Date().toISOString(), days: [{ date: tomorrow, tmin: -2, tmax: 9, precipMm: 0, steps: 24 }], hoursCovered: 48, offsetH: -5, firstFrost: tomorrow }, alerts: [], alertsStatus: 'none', risk: { level: 'frost', text: `Frost forecast: -2.0 °C around 05:00 solar time (${tomorrow}, MET Norway).` }, attribution: ['Forecast data from MET Norway (CC BY 4.0)'] };
+  const frosty = { lat: 40.38, lon: -80.05, forecast: { source: 'met.no', fetched: new Date().toISOString(), days: [{ date: tomorrow, tmin: -2, tmax: 9, precipMm: 0, steps: 24 }], hoursCovered: 48, offsetH: -5, firstFrost: tomorrow }, alerts: [], alertsStatus: 'none', risk: { level: 'frost', text: `Frost forecast: −2.0 °C around 05:00 solar time (${tomorrow}, MET Norway).` }, attribution: ['Forecast data from MET Norway (CC BY 4.0)'] };
   let asked = 0;
   await page.route(/\/api\/forecast/, (r) => { asked++; void r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(frosty) }); });
   // two plants, no site yet: no bar anywhere

@@ -180,8 +180,8 @@ function forecast(nights: Array<[number, number]>) {
   const firstFrost = days.find((x) => x.tmin <= 0)?.date;
   const firstCold = days.find((x) => x.tmin <= 3)?.date;
   const night = days.find((x) => x.date === (firstFrost ?? firstCold));
-  const risk = firstFrost ? { level: 'frost', text: `Frost forecast: ${night!.tmin.toFixed(1)} °C around 06:00 Monday solar time (${firstFrost}, MET Norway).` }
-    : firstCold ? { level: 'cold', text: `Cold night ahead: ${night!.tmin.toFixed(1)} °C around 06:00 Monday solar time (${firstCold}, MET Norway).` }
+  const risk = firstFrost ? { level: 'frost', text: `Frost forecast: ${night!.tmin.toFixed(1).replace(/^-/, '−')} °C around 06:00 Monday solar time (${firstFrost}, MET Norway).` }
+    : firstCold ? { level: 'cold', text: `Cold night ahead: ${night!.tmin.toFixed(1).replace(/^-/, '−')} °C around 06:00 Monday solar time (${firstCold}, MET Norway).` }
     : { level: 'none', text: 'No frost in the next 216 hours of forecast; coldest 9.0 °C around 06:00 Monday solar time (MET Norway).' };
   return { lat: 40.38, lon: -80.05, forecast: { source: 'met.no', fetched: new Date(now).toISOString(), days, hoursCovered: 216, offsetH: -5, firstFrost, firstCold }, alerts: [], alertsStatus: 'none', risk, attribution: ['Forecast data from MET Norway (CC BY 4.0)'] };
 }

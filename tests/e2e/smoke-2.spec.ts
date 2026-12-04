@@ -48,11 +48,12 @@ test('a refused source is a distinct state on every surface: species page, front
   // the map caption does not promise a marker there is none of
   await expect(page.locator('#range-caption')).not.toContainText('marker');
   await expect(page.locator('#records-caption')).toContainText('No records drawn: the occurrence source refused the request'); // a refusal, not an absence, on the map too (its "not checked" said once, by the record; round eighty-four)
-  // front page
-  await page.goto('/?by=genus&open=refusia');
-  const tile = page.locator('.tile', { hasText: 'Refusia' });
-  await expect(tile.locator('.fig')).toContainText('climate not checked');
-  await expect(tile.locator('.fig')).toHaveAttribute('title', /not checked: a source refused or did not answer/);
+  // a browse tile (round 184, 68.7: the old catalogue's opened row loaded by address moves to the genus page, and a genus
+  // of one species on to the species, so the family's page shows Refusia's tile)
+  await page.goto('/family/testaceae');
+  const tile = page.locator('ul.tiles li', { hasText: 'Refusia' });
+  await expect(tile).toContainText('climate not checked');
+  await expect(tile).not.toContainText(/no habitat climate|climate known/);
   // plant tile
   await page.goto('/plants/new?species=Refusia%20testii&key=999'); await ready(page);
   await page.getByRole('button', { name: /^Add/ }).click();
@@ -501,7 +502,7 @@ test('a night under the place\'s floor "reaches the floor", not frost, and a flo
   const mild = [{ date: '2026-11-02', tmin: 8, tmax: 15, precipMm: 0, steps: 24 }, { date: '2026-11-03', tmin: 9, tmax: 14, precipMm: 0, steps: 24 }];
   const frosty = [{ date: '2026-11-02', tmin: -2, tmax: 9, precipMm: 0, steps: 24 }, { date: '2026-11-03', tmin: 4, tmax: 12, precipMm: 0, steps: 24 }];
   let days = mild;
-  const body = (alerts: object[], alertsStatus: string) => JSON.stringify({ forecast: { source: 'met.no', fetched: '2026-11-01T00:00:00Z', days, hoursCovered: 48, offsetH: -5, firstFrost: days === frosty ? '2026-11-02' : undefined }, alerts, alertsStatus, risk: alerts.length ? { level: 'warning', text: 'Freeze Warning in force (NOAA/NWS).' } : days === frosty ? { level: 'frost', text: 'Frost forecast: -2.0 °C around 05:00 Monday solar time (2026-11-02, MET Norway).' } : { level: 'none', text: 'No frost in the next 48 hours of forecast; coldest 8 °C (MET Norway).' }, attribution: ['Forecast data from MET Norway (CC BY 4.0)', 'Alerts: NOAA National Weather Service'] });
+  const body = (alerts: object[], alertsStatus: string) => JSON.stringify({ forecast: { source: 'met.no', fetched: '2026-11-01T00:00:00Z', days, hoursCovered: 48, offsetH: -5, firstFrost: days === frosty ? '2026-11-02' : undefined }, alerts, alertsStatus, risk: alerts.length ? { level: 'warning', text: 'Freeze Warning in force (NOAA/NWS).' } : days === frosty ? { level: 'frost', text: 'Frost forecast: −2.0 °C around 05:00 Monday solar time (2026-11-02, MET Norway).' } : { level: 'none', text: 'No frost in the next 48 hours of forecast; coldest 8 °C (MET Norway).' }, attribution: ['Forecast data from MET Norway (CC BY 4.0)', 'Alerts: NOAA National Weather Service'] });
   let alerts: object[] = [], status = 'refused';
   // At the context, not the page: after the first load the service worker makes these requests, and a page route does not see them.
   await page.context().route(/\/api\/forecast/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: body(alerts, status) }));

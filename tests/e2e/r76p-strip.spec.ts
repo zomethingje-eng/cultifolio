@@ -293,12 +293,12 @@ test('r76p strip 4: every other credit under a photograph is whole: the catalogu
     const ctx = await context(browser, baseURL, w, h, text);
     const page = await ctx.newPage();
     await servePhotos(page);
-    // The catalogue's tiles, in an opened row.
-    await page.goto('/?by=genus&open=copiapoa');
+    // The genus page's tiles (round 184, 68.7: the old catalogue's opened row loaded by address moves there).
+    await page.goto('/genus/copiapoa');
     await ready(page);
-    await expect(page.locator('.hgrid.opened a.tile .cred').first()).toBeVisible();
-    await page.evaluate((long) => document.querySelectorAll<HTMLElement>('.hgrid.opened a.tile .cred').forEach((c, i) => { c.textContent = long[(i + 3) % long.length]; }), LONG);
-    for (const c of await fit(page, '.hgrid.opened a.tile', '.cred')) {
+    await expect(page.locator('ul.tiles li .cred').first()).toBeVisible();
+    await page.evaluate((long) => document.querySelectorAll<HTMLElement>('ul.tiles li .cred').forEach((c, i) => { c.textContent = long[(i + 3) % long.length]; }), LONG);
+    for (const c of await fit(page, 'ul.tiles li', '.cred')) {
       expect(c.whole, `${at}: tile "${c.text}" cut`).toBe(true);
       expect(c.inside, `${at}: tile "${c.text}" outside its card`).toBe(true);
     }

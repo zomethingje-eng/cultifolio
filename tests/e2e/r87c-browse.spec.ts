@@ -98,7 +98,7 @@ test('r87c 5: the CSV holds every result, with a byte-order mark, and its column
   const bytes = await r.body();
   expect([...bytes.subarray(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
   const lines = bytes.subarray(3).toString('utf8').split('\r\n').filter(Boolean);
-  expect(lines[0]).toBe('species,page,kew_plant_name_id,gbif_key,family,english_name,native_to,native_to_names,habitat_climate,record_low_c,grown,page_changed'); // record_low_c: round eighty-seven, stage 2
+  expect(lines[0]).toBe('species,page,kew_plant_name_id,gbif_key,family,english_name,native_to,native_to_names,habitat_climate,record_low_c,record_count,rain_mm_year,rain_season,grown,page_changed'); // record_low_c: round eighty-seven, stage 2; record_count, rain_mm_year and rain_season: round 180 (82)
   expect(lines.slice(1).map((l) => l.split(',')[0])).toEqual(['Copiapoa cinerea', 'Copiapoa humilis']);
   const s = await request.get(await page.locator('a', { hasText: 'Its columns and sources' }).getAttribute('href') as string);
   expect((await s.text()).split('\r\n')[0]).toContain('column,meaning,source,as_of');

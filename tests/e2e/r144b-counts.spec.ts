@@ -42,7 +42,7 @@ test('r144b 1: each answer says how much stands behind it; the yearly lows say h
   const z = usdaOfShown(d.hardiness!.usda!.meanC).zone;
   const b = belowZone(yearLows(d.climate.extremes!.lows)!, z)!;
   const edge = `${(Math.round(b.edgeC * 10) / 10).toFixed(1)} °C`.replace(/^-/, '−');
-  await expect(page.locator('#lows-below')).toHaveText(`In ${b.n} years, the lowest night fell below ${edge}, the lower edge of zone ${z}, in ${b.k}.`);
+  await expect(page.locator('#lows-below')).toHaveText(`In ${b.n} years, the lowest night fell below ${edge}, the lower edge of zone ${z}, in ${b.k} of them.`); // round 182 (68's small faults): "in 11 of them"
   await expect(page.locator('#lows-below')).not.toContainText(/return|every \d+ years|chance/i); // a count, never a return period
 });
 

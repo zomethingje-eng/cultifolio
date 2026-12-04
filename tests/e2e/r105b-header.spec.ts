@@ -40,7 +40,7 @@ test('r105b 1: no label beside the wordmark on a list page; a detail page keeps 
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   const trail = page.getByRole('navigation', { name: 'Breadcrumb' });
   await expect(trail).toBeVisible();
-  await expect(trail.getByRole('listitem')).toHaveText([/Species/, /Copiapoa cinerea/]);
+  await expect(trail.getByRole('listitem')).toHaveText([/Cactaceae/, /Copiapoa/, /Copiapoa cinerea/]); // round 184 (68.18): the family and the genus, each its browse page
   await expect(page.locator('#topbar a[aria-label="Back"]')).toHaveCount(1);
   await page.goto('/about/how'); await ready(page);
   await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('listitem')).toHaveText([/About/, /How it is made/]);

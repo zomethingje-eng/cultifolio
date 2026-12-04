@@ -15,6 +15,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { inject, type Row } from './helpers/inject';
 import { ready } from './helpers/smoke';
+import { pickLens, expectLens } from './helpers/lens';
 
 test.use({ serviceWorkers: 'block' });
 const DAY = 86_400_000;
@@ -53,7 +54,7 @@ test('r127b 1: a plant in a greenhouse held at 5 °C opens Greenhouse; two figur
   ]);
   const asked = watchSite(page);
   await page.goto(SLUG); await ready(page);
-  await expect(page.locator('#lens-row').getByRole('button', { name: 'Greenhouse' })).toHaveAttribute('aria-pressed', 'true');
+  await expectLens(page, 'Greenhouse'); // round 182: one select on a phone
   const h = await habitat(page);
   const vs = (its: number) => { const d = Math.round((5 - its) * 10) / 10; return d === 0 ? 'at' : `${c1(Math.abs(d))} °C ${d < 0 ? 'under' : 'over'}`; };
   await expect(page.locator('#lens-floor')).toContainText(`${vs(h.floor)} its cold floor (${c1(h.floor)} °C).`);

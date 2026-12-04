@@ -115,3 +115,45 @@ without scripts and for `/species/copiapoa`. Also moved: smoke-1's "condenses it
 the Cold line leads with since round 178 (outside the smoke tier, so not caught then). r184b 6 runs in Chromium only:
 offline, Playwright's Firefox still reached the local server (measured), and its WebKit takes the network away in front
 of the worker.
+
+## The whole gate on main, and its fix
+
+The coordinator's `--tier=app` gate on main at 54a2c29 (rounds 176 to 184 with the counts edits) failed 29 tests outside
+the smoke tier, nearly all in every engine: 88 failures, 3,249 passed. Each was read against the rule it holds.
+
+Code fixed:
+
+- **The six cards past the first screen in Safari's engine** (r156b 1, round 156's rule: at 1280 × 900 the photograph,
+  the name, the brief and the six cards on the first screen). Round 178's Cold line, "the mean of each year's lowest
+  night at a typical spot; record 4.0 °C in 1997", ran a line longer, every card with it (209 px), and WebKit sets the
+  name on two lines: the six ended at 908.75 px. The typical spot is said once, by the card's source line ("1 typical
+  spot, 40 years"), so the Cold line drops it (`HabitatLine.svelte`).
+- **r84k 3 under load**: it failed once in the whole Chromium run and passed on its retry, its `before` read while a
+  line above the bar was still going (Add 24 px higher under the finger than measured; 36 of 36 alone). The test now
+  waits for the form to go quiet before it measures; the code is unchanged.
+
+Tests moved, because a round changed on purpose what they read:
+
+- **Round 184's move of the old catalogue's opened row** (68.7) to the genus page: r73p (keys 1 and 2), r75g (range 1
+  and 2) and r83a (1, 2 and 4) reach the species page from `/genus/copiapoa`'s tile; r80u back 3 is the same steps from
+  the genus page; r76p strip 4 fits the genus page's credits; smoke-3 "round thirty-four" follows the old address to
+  `/genus/copiapoa` and finds the grower's species on `/?view=mine`; smoke-2 reads Refusia's "climate not checked" on its
+  family's page (a genus of one species moves on to the species); r87pd 6 opens the row inside the app, where it still
+  opens in place. r80s: a genus typed alone links "its genus page", `/genus/echeveria`.
+- **Round 184's trail and last row**: r105b reads the trail "Cactaceae › Copiapoa › Copiapoa cinerea"; r87c search 7's
+  last row for a plant number is "Your plants matching “2026-0013”", `/plants?q=2026-0013`, so the number stays on the
+  device (it was "Every species matching", which now asks the server).
+- **Round 182's one select on a phone** (68.20, 68.23): r126b 1, r127b 1, r128b 1 and r148b 1 pick and read "Compare
+  with" through `tests/e2e/helpers/lens.ts`, the buttons on a wider screen and the select on a phone. r144b reads "in 1
+  of them". The frost tests' own answers (r82d's `forecast`, smoke-2's and smoke-3's) wrote "-2.0 °C" with an ASCII
+  hyphen where `/api/forecast` writes U+2212 through `temp`; they now write what the server writes.
+- **Round 180's CSV columns**: r87c 5 reads record_count, rain_mm_year and rain_season.
+- **Round 178's Cold card**, which leads with the mean of the yearly lowest nights: smoke-3 (the first screen, the
+  units, the cold floor) and r84e 3 read 6.2 (43.1 °F) on the card, "the mean of each year's lowest night", and the cold floor, 6.5 °C (43.7 °F), in its
+  panel.
+
+Run before the hand-over: the whole suite in Chromium (desktop, phone and files), then the smoke gate. The unit tests: 6,926 passed (12 skipped). The whole suite in Chromium,
+  desktop, phone and files: 1,247 passed, 7 skipped, r84k 3 flaky (above), the 20 moved files passing first time in
+  desktop and phone. The smoke gate (`--tier=smoke`, PW_WORKERS 2, WebKit and Firefox 1): svelte-check clean,
+  6,926 unit tests passed (12 skipped), 73 smoke browser tests passed first time in every engine, "the deploy may go
+  ahead".
