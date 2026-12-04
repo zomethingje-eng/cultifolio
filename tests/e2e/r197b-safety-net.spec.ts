@@ -9,6 +9,15 @@
  *
  * On 8ad255b + 13fedb8: 1 passed (the whole list was read; the route now reads the genus's keys), 2 passed (the log was
  * listed whole and reversed): each guards the new reads where they run, since the unit tests' store is not workerd's.
+ *
+ * Test 1 measured again (4 December 2026): the merge's whole app gate on 8ad255b + 4fd0dc7 + d13bcc2 failed it once in
+ * Chromium, passed on its retry. After two posts the genus still counted 5, as before them. The page was not at fault:
+ * the route reads the registry as it stands, kept by no store in workerd. r193b posts to the same genus in parallel, and
+ * takes down 2 reports with a grower before blocking them, then one more; r191b and r143b post there too. A count read
+ * across another file's act moves by it as well: 5 + 2 - 2. Each step is now read in its own short bracket around one act
+ * (the count just before, then a poll of 4 s), and the step is tried again, with a new report, only when the bracket did
+ * not move as it should, five tries at most (10 posts at most, within the grower's 10 a day). A report the route did not count,
+ * or a take-down it still counted, fails every try, so the test still fails on the fault it guards.
  */
 import { test, expect, type APIRequestContext } from '@playwright/test';
 import { webcrypto } from 'node:crypto';
@@ -38,18 +47,54 @@ async function post(request: APIRequestContext, g: { gid: string; token: string 
 }
 const genusCount = async (request: APIRequestContext) => ((await (await request.get(`/api/growers/genus?g=Hesperocyparis&_=${id30(6)}`)).json()) as { reports?: number; unread?: boolean });
 
+/**
+ * One act read in its own bracket: the genus's count just before, then polled for 4 s after, moved by `by` at least.
+ * Tried again with a new act when another file's post or take-down in the genus crossed the bracket.
+ */
+async function bracket(request: APIRequestContext, act: (i: number) => Promise<void>, by: 1 | -1, prepare?: (i: number) => Promise<void>) {
+  const seen: string[] = [];
+  for (let i = 0; i < 5; i++) {
+    await prepare?.(i); // before the count, so it is in the bracket's start
+    const c0 = (await genusCount(request)).reports ?? 0;
+    await act(i);
+    const want = c0 + by;
+    try {
+      await expect.poll(async () => { const n = (await genusCount(request)).reports ?? 0; return by > 0 ? n >= want : n <= want; }, { timeout: 4_000 }).toBe(true);
+      return;
+    } catch { seen.push(`${c0} then ${(await genusCount(request)).reports}`); }
+  }
+  throw new Error(`the genus's count never moved by ${by} across one act, in 5 tries: ${seen.join('; ')}`);
+}
+
 test('r197b 1: a genus\'s live reports counted from its own keys; one taken down is not', chromiumOnly(POSTS_WHY), async ({ request }) => {
   const before = await genusCount(request);
   expect(before.unread).toBeFalsy();
   const g = await grower();
-  const a = await post(request, g, `Genus Grower ${id30(4)}`, report());
-  expect((await deskAct(request, { act: 'accept', rid: a.rid })).status()).toBe(200);
+  const live: string[] = [];
+  // Counted: the first report waits for the desk and is counted once accepted; a later one is live as posted.
+  await bracket(request, async (i) => {
+    if (i === 0) {
+      const a = await post(request, g, `Genus Grower ${id30(4)}`, report());
+      expect((await deskAct(request, { act: 'accept', rid: a.rid })).status()).toBe(200);
+      live.push(a.rid);
+    } else {
+      const b = await post(request, g, '', report({ words: `Again ${i}.` }));
+      expect(b.state).toBe('live');
+      live.push(b.rid);
+    }
+  }, 1);
   const b = await post(request, g, '', report({ words: 'A second.' }));
   expect(b.state).toBe('live');
-  await expect.poll(async () => (await genusCount(request)).reports).toBeGreaterThanOrEqual((before.reports ?? 0) + 2);
-  const counted = (await genusCount(request)).reports!;
-  expect((await deskAct(request, { act: 'take-down', rid: b.rid, reason: 'a slip, please correct' })).status()).toBe(200);
-  await expect.poll(async () => (await genusCount(request)).reports).toBeLessThanOrEqual(counted - 1);
+  live.push(b.rid);
+  // Not counted once taken down: a report of this grower's taken down; for a try again, a new one posted before the count is read.
+  await bracket(request, async () => {
+    expect((await deskAct(request, { act: 'take-down', rid: live.pop()!, reason: 'a slip, please correct' })).status()).toBe(200);
+  }, -1, async (i) => {
+    if (i === 0) return;
+    const c = await post(request, g, '', report({ words: `Down ${i}.` }));
+    expect(c.state).toBe('live');
+    live.push(c.rid);
+  });
 });
 
 test('r197b 2: the desk\'s log newest first; the act just made is its first line', chromiumOnly(POSTS_WHY), async ({ page, request }) => {
