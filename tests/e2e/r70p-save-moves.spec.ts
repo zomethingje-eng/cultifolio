@@ -61,10 +61,10 @@ test('r70p P1: a price edited on a plant with no key is saved by a Save pressed 
   const status = page.locator('.editform .picker .status');
   // The check's answer: the name kept as typed, or (round eighty-five, K's C2) the reference's own key for a name it
   // heads, whichever the check reaches first; either is the answer the Save is pressed across.
-  await pressAcrossTheAnswer(page, hold, () => expect(status).toContainText(/kept as typed|GBIF 5411106/));
+  await pressAcrossTheAnswer(page, hold, () => expect(status).toContainText(/kept as typed|kept as you typed it|matched to the reference/));
   await expect(page.locator('.editform')).toHaveCount(0);
   await openFold(page, 'provenance'); // round 136: the section is folded to one line
-  await expect(page.getByText('2025-03-01 · 12')).toBeVisible(); // the card's source line carries the price
+  await expect(page.getByText('2025-03-01 · paid 12')).toBeVisible(); // the card's source line carries the price, labelled since round 181 (75.15)
 });
 
 test('r70p P1: a species changed in the edit form is saved by a Save pressed as the name check answers (IND-8, the species-change flake) @phone', async ({ page }) => {
@@ -78,7 +78,7 @@ test('r70p P1: a species changed in the edit form is saved by a Save pressed as 
   await page.locator('#ed-name').blur();
   await expect.poll(hold.asked).toBeGreaterThan(1); // the search and the name service, both asked
   const status = page.locator('.editform .picker .status');
-  await pressAcrossTheAnswer(page, hold, () => expect(status).toContainText('GBIF 5411106'));
+  await pressAcrossTheAnswer(page, hold, () => expect(status.locator('.pill[data-key="5411106"]')).toBeVisible());
   await expect(page.locator('h1.sci')).toContainText('Welwitschia mirabilis');
   await expect(page.locator('.editform')).toHaveCount(0);
 });
@@ -97,7 +97,7 @@ test('r70p P1: Save stays where it was pressed while the name check answers (IND
   const save = page.getByRole('button', { name: 'Save' });
   const before = (await save.boundingBox())!;
   hold.release();
-  await expect(page.locator('.editform .picker .status')).toContainText('GBIF 5411106');
+  await expect(page.locator('.editform .picker .status .pill[data-key="5411106"]')).toBeVisible(); // round 181: the chip reads "matched to the reference", the key in data-key
   const after = (await save.boundingBox())!;
   expect(Math.abs(after.y - before.y), `Save moved from y=${before.y} to y=${after.y}`).toBeLessThan(1);
 });

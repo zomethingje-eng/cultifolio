@@ -14,7 +14,9 @@ import { parseName, speciesName, speciesSlug, tidyName, QUOTES } from '$core/nam
 import type { NameCheck } from './check';
 import { kindOfCheck } from '$lib/ui/ref/older-kind';
 import { checkKey } from './check';
-import { resolvePlace, type ImportRow, type NumberPlan } from './plan';
+import { resolvePlace, splitPath, type ImportRow, type NumberPlan } from './plan';
+import { fillsOf, fillWords, type FillField } from './fill';
+import type { PlantEvent } from '$lib/db/types';
 import { cleanName } from './rows';
 import { splitItemNumber } from '$core/identity';
 
@@ -31,6 +33,12 @@ export interface ImportResult {
    */
   alreadyHere: Array<{ line: number; plants: number; whole: boolean }>;
   placesMade: number;
+  /** The spaces it made, by id, parents first: what Undo removes (round 181). */
+  placeIds: string[];
+  /** A second run's fills: how many plants, the fields said, and whether the write failed (round 181). */
+  filled?: { plants: number; words: string; failed: string | null };
+  /** The lines' own last watering and repotting lines, and whether the write failed (round 181). */
+  dated?: { lines: number; failed: string | null };
   /** The last watering given for the whole sheet: how many lines were written, and whether that write failed. */
   watered: { lines: number; failed: string | null } | null;
   /**
@@ -77,7 +85,9 @@ export function recordOf(row: ImportRow, check: NameCheck | undefined, placeId: 
     sourceForm: row.form,
     price: row.price,
     locationId: placeId,
-    notes: row.notes,
+    // A space the sheet names that is not made: its name kept in the notes, as the other unmatched columns are (round 181; the review hand-off's 75.1).
+    notes: row.placePath && !placeId ? `${row.notes ? `${row.notes}${/\n$/.test(row.notes) ? '' : '\n'}` : ''}Space in the sheet: ${row.placePath}` : row.notes,
+    ...(row.pot ? { medPot: row.pot } : {}),
     // The identity and provenance the sheet gave (round eighty-seven, t1): ITF2's codes, the collector, the identification,
     // earlier holders and names, a clone, and a deaccession, each read by $core/identity before it is here.
     ...(row.ident ?? {}),
@@ -166,27 +176,38 @@ export function commitImport(rows: ImportRow[], checks: Map<string, NameCheck>, 
   });
 }
 
-async function commitNow(rows: ImportRow[], checks: Map<string, NameCheck>, plan: NumberPlan, opts: { makePlaces: boolean; /** Plants written so far, of all the plants to write. */ onProgress?: (done: number, total: number) => void; lastWatered?: string | null; thisYear?: number; chunk?: number }): Promise<ImportResult> {
+/** A space path as the import's ticks key it: its segments, lower case, joined. */
+export const placeKey = (segs: string[]): string => segs.map((s) => s.trim().toLowerCase()).join('\0');
+
+async function commitNow(rows: ImportRow[], checks: Map<string, NameCheck>, plan: NumberPlan, opts: { makePlaces: boolean; /** Spaces the grower unticked, by `placeKey`: not made, and a plant under one gets no space, its name kept in the notes (round 181). */ skipPlaces?: string[]; /** Lines imported before whose plants hold fields empty that the sheet gives: filled, nothing overwritten (round 181; 75.1). */ fill?: Array<{ r: ImportRow; plants: Accession[] }>; /** Plants written so far, of all the plants to write. */ onProgress?: (done: number, total: number) => void; lastWatered?: string | null; thisYear?: number; chunk?: number }): Promise<ImportResult> {
   const t0 = performance.now();
   const byKey = new Map(rows.map((r) => [r.key, r]));
   const todo = plan.order.map((k) => byKey.get(k)!).filter((r) => r && !r.drop);
-  const result: ImportResult = { added: [], renumbered: [], failed: null, doneKeys: [], alreadyHere: [], placesMade: 0, watered: null, ms: 0 };
+  const result: ImportResult = { added: [], renumbered: [], failed: null, doneKeys: [], alreadyHere: [], placesMade: 0, placeIds: [], watered: null, ms: 0 };
+  const skip = new Set(opts.skipPlaces ?? []);
   const stop = (line: number | null, e: unknown) => { result.failed = { line, error: collection.lastWriteError ?? (e instanceof Error ? e.message : String(e)) }; result.ms = Math.round(performance.now() - t0); return result; };
   // Places by path: those already here, then those made, parents first.
   const pathIds = new Map<string, string | null>();
   const node = () => collection.locations.map((l) => ({ id: l.id, name: l.name, parentId: (collection.locationPath(l.id).at(-2)?.id ?? null) as string | null }));
   try {
-    for (const r of todo) {
+    for (const r of [...todo, ...(opts.fill ?? []).map((f) => f.r)]) {
       if (!r.placePath || pathIds.has(r.placePath)) continue;
       let hit = resolvePlace(r.placePath, node());
       if (!('id' in hit) && hit.make.length && opts.makePlaces) {
-        let parent = hit.under;
-        for (const name of hit.make) {
-          const made = await collection.addLocation({ name, parentId: parent });
-          result.placesMade++;
-          parent = made.id;
+        // A space unticked is not made, nor any inside it: the plants under it get no space, its name in their notes.
+        const segs = splitPath(r.placePath);
+        const have = segs.length - hit.make.length;
+        const blocked = hit.make.some((_, i) => skip.has(placeKey(segs.slice(0, have + i + 1))));
+        if (!blocked) {
+          let parent = hit.under;
+          for (const name of hit.make) {
+            const made = await collection.addLocation({ name, parentId: parent });
+            result.placesMade++;
+            result.placeIds.push(made.id);
+            parent = made.id;
+          }
+          hit = { id: parent! };
         }
-        hit = { id: parent! };
       }
       pathIds.set(r.placePath, 'id' in hit ? hit.id : null);
     }
@@ -291,10 +312,39 @@ async function commitNow(rows: ImportRow[], checks: Map<string, NameCheck>, plan
   if (items.length) { try { await collection.putWith('accession', items[0].id, items[0].fields, [], items.slice(1)); } catch { /* the plants stand under their numbers; the page says a write was refused */ } }
   if (linked || unlinked.length) result.items = { linked, unlinked };
   if (takenFrom.length) result.mothers = await linkMothers(takenFrom, result.added);
+  // A second run fills what the first left empty (round 181; the review hand-off's 75.1): one commit, nothing overwritten.
+  if (opts.fill?.length) {
+    const writes: Array<{ kind: 'accession'; id: string; fields: Record<string, unknown> }> = [];
+    const each: Array<Partial<Record<FillField, unknown>>> = [];
+    for (const { r, plants } of opts.fill) {
+      const placeId = r.placeId ?? (r.placePath ? (pathIds.get(r.placePath) ?? null) : null);
+      const rec = recordOf(r, undefined, placeId) as unknown as Partial<Record<FillField, unknown>>;
+      plants.forEach((a, i) => { const f = fillsOf(a, rec, i === 0); if (Object.keys(f).length) { writes.push({ kind: 'accession', id: a.id, fields: f }); each.push(f); } });
+    }
+    if (writes.length) {
+      try { await collection.putWith('accession', writes[0].id, writes[0].fields, [], writes.slice(1)); result.filled = { plants: writes.length, words: fillWords(each), failed: null }; }
+      catch (e) { result.filled = { plants: 0, words: '', failed: collection.lastWriteError ?? (e instanceof Error ? e.message : String(e)) }; }
+    }
+  }
+  // Each line's own last watering and repotting, one dated line a plant (round 181; 75.9): after the plants exist, one commit.
+  const dated: Array<Omit<PlantEvent, 'id'>> = [];
+  const rowOf = new Map<string, ImportRow>();
+  for (const c of landedRows) { const r = byKey.get(c.key); if (r) for (const m of c.made) rowOf.set(m.id, r); }
+  for (const a of result.added) {
+    const r = rowOf.get(a.id);
+    if (!r) continue;
+    if (r.watered) dated.push({ acc: a.id, d: r.watered, t: 'water', note: 'as given in the imported sheet' });
+    if (r.repotted) dated.push({ acc: a.id, d: r.repotted, t: 'repot', note: r.pot ? `into ${r.pot}, as given in the imported sheet` : 'as given in the imported sheet' });
+  }
+  if (dated.length) {
+    try { await collection.addEventsIds(dated); result.dated = { lines: dated.length, failed: null }; }
+    catch (e) { result.dated = { lines: 0, failed: collection.lastWriteError ?? (e instanceof Error ? e.message : String(e)) }; }
+  }
   // The last watering the grower gave for the whole sheet: one line per plant, as Water writes it, in one commit after the plants exist (as the add form does).
   if (opts.lastWatered && result.added.length) {
     try {
-      const ids = await collection.addEventsIds(result.added.map((a) => ({ acc: a.id, d: opts.lastWatered!, t: 'water' as const, note: 'as given when the plant was imported' })));
+      // A plant whose own line gives its last watering takes that one (above), not the sheet's.
+      const ids = await collection.addEventsIds(result.added.filter((a) => !rowOf.get(a.id)?.watered).map((a) => ({ acc: a.id, d: opts.lastWatered!, t: 'water' as const, note: 'as given when the plant was imported' })));
       result.watered = { lines: ids.length, failed: null };
     } catch (e) {
       result.watered = { lines: 0, failed: collection.lastWriteError ?? (e instanceof Error ? e.message : String(e)) };

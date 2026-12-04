@@ -22,7 +22,7 @@ test('r131b 1: the foot is a quiet link; Remove and No longer held are in the me
   await page.locator('.idcard .cardmenu > button').click();
   const menu = page.locator('#card-menu');
   await expect(menu.getByRole('menuitem', { name: 'No longer held…', exact: true })).toBeVisible();
-  await menu.getByRole('menuitem', { name: 'Remove…', exact: true }).click();
+  await menu.getByRole('menuitem', { name: 'Delete: added by mistake…', exact: true }).click();
   await expect(page.locator('.dangerrow')).toContainText('Remove is for a record made by mistake.');
   await page.getByRole('button', { name: 'Keep', exact: true }).click();
   await expect(page.locator('.dangerrow')).toHaveCount(0);

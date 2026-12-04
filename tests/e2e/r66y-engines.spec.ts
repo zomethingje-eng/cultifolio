@@ -75,7 +75,7 @@ test('r66y 3: a reference name typed in full is not called "Not a reference name
   await page.locator('#species-name').blur();
   // Round eighty-five (K's C2, the merge): the check on leaving awaits the reference's own search before it concludes, so it
   // no longer says "name service not reached" first; the reference's key is filed as soon as its row arrives.
-  await expect(page.locator('.picker .pill.ok')).toHaveText('GBIF 5384013', { timeout: 5_000 }); // base: never, until Add
+  await expect(page.locator('.picker .pill.ok')).toHaveAttribute('data-key', '5384013', { timeout: 5_000 }); // base: never, until Add
   await expect(page.getByText('Not a reference name')).toHaveCount(0); // base: "Not a reference name. Did you mean Copiapoa cinerea?"
   await page.getByRole('button', { name: /^Add/ }).click();
   await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
@@ -89,7 +89,7 @@ test('r66y 4: a reference name typed and left at once, before the field\'s searc
   await page.goto('/plants/new'); await ready(page);
   await page.fill('#species-name', 'Copiapoa humilis');
   await page.locator('#species-name').blur();
-  await expect(page.locator('.picker .pill.ok')).toContainText('GBIF', { timeout: 5_000 }); // base: no pill, until Add
+  await expect(page.locator('.picker .pill.ok')).toContainText('matched to the reference', { timeout: 5_000 }); // base: no pill, until Add
   await expect(page.getByText('Not a reference name')).toHaveCount(0);
 });
 

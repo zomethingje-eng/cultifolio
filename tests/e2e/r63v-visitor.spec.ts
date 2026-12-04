@@ -250,5 +250,5 @@ test('r63v V3: the front page\'s welcome says what a grower gets and opens the e
   await expect(w).toContainText('Keep your plants\' record on this device: watering read against each species\' habitat season, spaces, seed batches, frost warnings, labels.');
   await expect(page.locator('#try-sample-home')).toHaveText('See the example collection');
   await page.locator('#try-sample-home').click();
-  await inExample(page, '/today');
+  await inExample(page, '/plants'); // round 181 (75.11): the front page opens the example on My plants
 });

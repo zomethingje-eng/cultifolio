@@ -58,6 +58,13 @@ const setups: Record<string, (page: Page) => Promise<Page>> = {
     await page.locator('#habitat').evaluate((d) => { (d as HTMLDetailsElement).open = true; });
     return page;
   },
+  // Round 181 (75.12): the Edit form's Collector's record, folded while none of its fields is filled.
+  'plant-edit': async (page) => {
+    await setups.plant(page);
+    await page.locator('.idcard .cardmenu > button').click();
+    await page.locator('#card-menu').getByRole('menuitem', { name: 'Edit', exact: true }).click();
+    return page;
+  },
   plants: async (page) => {
     await page.goto('/plants'); await ready(page);
     await inject(page, plant('dp2', '2026-0002', { price: '£12', acquired: `${new Date().getFullYear()}-03-01` }), Date.now() - HOUR);
@@ -82,7 +89,8 @@ const setups: Record<string, (page: Page) => Promise<Page>> = {
     await page.context().route(/\/api\/forecast/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: forecast('unanswered') }));
     await page.goto('/plants'); await ready(page);
     await page.evaluate(() => localStorage.setItem('cultifolio.frost.site', JSON.stringify({ lat: 40.38, lon: -80.05 })));
-    await inject(page, plant('dp4', '2026-0004', { acquired: '2026-01-01' }), Date.now() - 40 * 86_400_000);
+    // A rhythm set: since round 175 the calendar is offered only for rhythms the grower set.
+    await inject(page, plant('dp4', '2026-0004', { acquired: '2026-01-01', waterDays: 7 }), Date.now() - 40 * 86_400_000);
     await page.goto('/today'); await ready(page);
     await expect(page.locator('#frost details.nights')).toBeVisible({ timeout: 15_000 });
     return page;

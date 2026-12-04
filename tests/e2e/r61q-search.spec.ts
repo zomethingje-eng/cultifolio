@@ -34,5 +34,5 @@ test('the picker offers no retried species for a variety, and a picked species k
   await expect(opt).toBeVisible();
   await opt.click();
   await expect(input).toHaveValue('Copiapoa cinerea');
-  await expect(page.locator('.picker .pill.ok')).toContainText('GBIF');
+  await expect(page.locator('.picker .pill.ok')).toHaveText('matched to the reference');
 });

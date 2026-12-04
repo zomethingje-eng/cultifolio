@@ -75,7 +75,7 @@ describe('the picker on the add form', () => {
       expect(await input.evaluate((e) => e === document.activeElement)).toBe(false);
       await m.page.clock.runFor(400); // past the leave's 150 ms close, whatever the machine's pace
       held.open();
-      await expect.poll(() => m.page.locator('.picker .pill.ok').innerText(), { timeout: 15_000 }).toContain('GBIF 2779581'); // the answers are read
+      await expect.poll(() => m.page.locator('.picker .pill.ok').getAttribute('data-key'), { timeout: 15_000 }).toBe('2779581'); // round 181: the chip's words say matched, the key in data-key // the answers are read
       expect(await menu(m.page).isHidden()).toBe(true); // reverted: open, over the form
       expect(await input.getAttribute('aria-expanded')).toBe('false');
       await input.focus(); // back in the field, the list is there again
@@ -141,7 +141,7 @@ describe('the picker on the add form', () => {
       // Never armed while the search is out (round eighty-six; review-c C2): read across a second, not once.
       for (let i = 0; i < 10; i++) { expect(await add(m.page).innerText()).not.toBe('Add as typed'); await new Promise((r) => setTimeout(r, 100)); }
       held.open();
-      await expect.poll(() => m.page.locator('.picker .pill.ok').innerText(), { timeout: 15_000 }).toContain('GBIF 5384999'); // resolved by the late answer
+      await expect.poll(() => m.page.locator('.picker .pill.ok').getAttribute('data-key'), { timeout: 15_000 }).toBe('5384999'); // round 181: the chip's words say matched, the key in data-key // resolved by the late answer
       await expect.poll(() => add(m.page).innerText()).toBe('Add'); // r86base: "Add as typed" while the search was out
     } finally {
       held.open();

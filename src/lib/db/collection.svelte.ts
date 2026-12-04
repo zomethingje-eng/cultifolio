@@ -1292,6 +1292,43 @@ class Collection {
     return out;
   }
 
+  /** Plants removed together, as Remove removes one, in one commit (round 181; the review hand-off's 75.6: select mode's Remove). */
+  async removeMany(ids: string[]): Promise<number> {
+    if (!this.ready) await this.untilOpen();
+    const live = ids.filter((id) => this.exists('accession', id) && !this.isRemoved('accession', id)); // `exists` counts a removed record too
+    if (live.length) await this.commit(live.map((id) => ({ t: this.tick(), kind: 'accession' as const, id, field: '_deleted', value: true })));
+    return live.length;
+  }
+  /**
+   * An import undone (round 181; the review hand-off's 75.6): its plants removed as Remove removes them (each can be
+   * brought back from No longer held), their import keys cleared so the same sheet imports them again, and each space it
+   * made removed when nothing else is in it now (a plant not of the import, a batch, a space inside). One commit.
+   */
+  async undoImport(plants: string[], places: string[]): Promise<{ plants: number; places: number; kept: string[] }> {
+    if (!this.ready) await this.untilOpen();
+    const mine = new Set(plants);
+    const changes: Change[] = [];
+    let n = 0;
+    for (const id of plants) {
+      if (!this.exists('accession', id) || this.isRemoved('accession', id)) continue;
+      for (const field of ['importKey', 'importKeyBare']) changes.push({ t: this.tick(), kind: 'accession', id, field, value: null });
+      changes.push({ t: this.tick(), kind: 'accession', id, field: '_deleted', value: true });
+      n++;
+    }
+    const gone = new Set<string>();
+    const kept: string[] = [];
+    for (const id of [...places].reverse()) {
+      const l = this.location(id);
+      if (!l) continue;
+      const busy = this.allAccessions().some((a) => !mine.has(a.id) && a.locationId === id && !this.isRemoved('accession', a.id)) || this.sowings.some((s) => s.locationId === id) || this.children(id).some((c) => !gone.has(c.id));
+      if (busy) { kept.push(l.name); continue; }
+      changes.push({ t: this.tick(), kind: 'location', id, field: '_deleted', value: true });
+      gone.add(id);
+    }
+    if (changes.length) await this.commit(changes);
+    return { plants: n, places: gone.size, kept };
+  }
+
   /* ---- sowings ---- */
   private sowingsSorted = $derived.by(() => this.live<Sowing>('sowing').sort((a, b) => b.sown.localeCompare(a.sown) || b.id.localeCompare(a.id)));
   get sowings(): Sowing[] {

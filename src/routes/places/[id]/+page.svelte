@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PlantName from '$lib/ui/PlantName.svelte';
   import NotHere from '$lib/ui/grow/NotHere.svelte'; // round 177 (70.14): the way on when the space is not on this device
   import { luxToPpfd } from '$climate/lens-spaces';
   import Parked from '$lib/ui/Parked.svelte';
@@ -26,6 +27,7 @@
   import { prefs } from '$lib/ui/prefs.svelte';
   import { plantHref } from '$lib/db/links';
   import { monthRuns } from '$lib/ui/today-words';
+  import { growsWhenDry, seasonOf } from '$core/season';
   import { alertsUnchecked as uncheckedOf, alertsWhy, alertsRead, NO_ALERTS_SERVICE } from '$lib/ui/alert-words';
   import { addLeavesExample } from '$lib/ui/grow/example.svelte'; // the adds below lead out of the example first (round sixty-nine; triage-68 X7; R46-27)
   onMount(async () => {
@@ -43,6 +45,8 @@
   const kids = $derived(collection.children(id));
   const here = $derived(collection.plantsAt(id, false));
   const deep = $derived(collection.plantsAt(id, true));
+  /** Growing plants here whose own growing months fall in the months their space keeps dry (round 181; 75.5): stated, with the months, no advice. */
+  const dryClash = $derived(deep.filter((a) => a.status === 'growing' && a.locationId).map((a) => ({ a, months: growsWhenDry(seasonOf(a), collection.conditions(a.locationId!).dryMonths) })).filter((x) => x.months.length && seasonOf(x.a)));
   const cond = $derived(collection.conditions(id));
   const today = () => localDate(); // read when the action runs, not when the page loaded (round twenty-four, 2)
   $effect(() => {
@@ -432,23 +436,28 @@
       <!-- "this version of the app", not "this build": the glossary's plain words (round fifty-eight; the accessibility review). -->
       <label><span>Kind</span><select id="e-kind" bind:value={f.kind}><option value="">Not stated</option><!-- words, not a dash (round fifty-eight) -->{#if f.kind && !LOCATION_KINDS.some((k) => k.k === f.kind)}<option value={f.kind}>{f.kind} (a kind this version of the app does not know)</option>{/if}{#each LOCATION_KINDS as k}<option value={k.k}>{k.label}</option>{/each}</select></label>
       <label><span>Inside</span><select id="e-parent" bind:value={f.parent}><option value={null}>Top level</option>{#each homes as h}<option value={h.id}>{h.name}</option>{/each}</select></label>
-      <label><span>Indoors?</span><select id="e-indoor" bind:value={f.indoor}><option value="">Inherit{cond.indoorByKind && loc?.indoor == null ? ` (indoors: ${cond.from.indoor === loc?.name ? "by its kind" : `by ${cond.from.indoor}`})` : ""}</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+      <!-- Round 181 (the review hand-off's 75.2 and 75.7): the conditions in short groups, each with one line of fact on how to give the figure; nothing on what a kind of window gives (rule 3). -->
+      <div class="wide grp" id="e-grp-cold"><h3>Coldest it gets</h3><p class="small muted">The lowest temperature it reaches in winter, and whether a heater holds it there.</p></div>
       <label><span>Coldest it gets {tempUnit(units.current)}</span><input id="e-floor" type="text" inputmode="decimal" bind:value={f.floorC} placeholder="the coldest it gets" oninput={() => clearBad('floorC')} aria-invalid={!!bad.floorC} aria-describedby={bad.floorC ? 'e-floor-bad' : undefined} />{#if bad.floorC}<span class="bad small" id="e-floor-bad">{bad.floorC}</span>{/if}</label>
       <!-- A set-point and a bottoming-out figure read oppositely on a cold night: outside reaching a set-point is the heater's job; reaching a bottoming-out figure is the plants' (round forty, own). -->
-      <label><span>That figure is</span><select id="e-floorkind" bind:value={f.floorHeld}><option value="bottoms">what it bottoms out at (unheated)</option><option value="held">held by a heater (its set-point)</option></select></label>
+      <label><span>That is</span><select id="e-floorkind" bind:value={f.floorHeld}><option value="bottoms">what it bottoms out at (unheated)</option><option value="held">held by a heater (its set-point)</option></select></label>
+      <div class="wide grp" id="e-grp-light"><h3>Light</h3><p class="small muted">At the plant: a phone's light-meter app reads lux at the leaf at midday; a grow light's sheet gives µmol/m²/s at a stated distance. A daylight reading is one moment's light, and the comparison reads it as held for the hours given.</p></div>
       <label><span>{#if lightIn === 'lux'}Light in lux{:else}<span style="text-transform: none">µ</span>mol/m²/s of light{/if}</span><input id="e-ppfd" type="text" inputmode="decimal" bind:value={f.ppfd} oninput={() => clearBad('ppfd')} aria-invalid={!!bad.ppfd} aria-describedby={bad.ppfd ? 'e-ppfd-bad' : 'e-ppfd-in'} />{#if bad.ppfd}<span class="bad small" id="e-ppfd-bad">{bad.ppfd}</span>{/if}</label>
       <!-- A light meter's reading in lux, turned to µmol/m²/s as it is saved (round 127; SPECIES 20): × 0.0185, Apogee Instruments' factor for sunlight, daylight through glass taken as sunlight. -->
       <label><span>Light typed in</span><select id="e-ppfd-unit" bind:value={lightIn} onchange={() => clearBad('ppfd')}><option value="umol">µmol/m²/s</option><option value="lux">lux (saved as µmol/m²/s × 0.0185)</option></select><span class="small muted" id="e-ppfd-in">{lightIn === 'lux' ? "A reading in lux is saved as µmol/m²/s: × 0.0185, Apogee Instruments' factor for sunlight, daylight through glass taken as sunlight." : ''}</span></label>
-      <label><span>Light hours/day</span><input id="e-hours" type="text" inputmode="decimal" bind:value={f.lightHours} oninput={() => clearBad('lightHours')} aria-invalid={!!bad.lightHours} aria-describedby={bad.lightHours ? 'e-hours-bad' : undefined} />{#if bad.lightHours}<span class="bad small" id="e-hours-bad">{bad.lightHours}</span>{/if}</label>
-      <label><span>Latitude</span><input id="e-lat" type="text" inputmode="decimal" bind:value={f.lat} oninput={() => clearBad('lat', 'lon')} aria-invalid={!!bad.lat} aria-describedby={bad.lat ? 'e-lat-bad' : undefined} />{#if bad.lat}<span class="bad small" id="e-lat-bad">{bad.lat}</span>{/if}</label>
-      <label><span>Longitude</span><input id="e-lon" type="text" inputmode="decimal" bind:value={f.lon} oninput={() => clearBad('lon', 'lat')} aria-invalid={!!bad.lon} aria-describedby={bad.lon ? 'e-lon-bad' : undefined} />{#if bad.lon}<span class="bad small" id="e-lon-bad">{bad.lon}</span>{/if}</label>
-      <label><span>Altitude {altFt ? 'ft' : 'm'}</span><input id="e-alt" type="text" inputmode="decimal" bind:value={f.altM} oninput={() => clearBad('altM')} aria-invalid={!!bad.altM} aria-describedby={bad.altM ? 'e-alt-bad' : undefined} />{#if bad.altM}<span class="bad small" id="e-alt-bad">{bad.altM}</span>{/if}</label>
+      <label><span>Hours of light a day</span><input id="e-hours" type="text" inputmode="decimal" bind:value={f.lightHours} oninput={() => clearBad('lightHours')} aria-invalid={!!bad.lightHours} aria-describedby={bad.lightHours ? 'e-hours-bad' : undefined} />{#if bad.lightHours}<span class="bad small" id="e-hours-bad">{bad.lightHours}</span>{/if}</label>
+      <div class="wide grp" id="e-grp-water"><h3>Watering</h3><p class="small muted">How often you water here in the growing months, and the months you keep it dry.</p></div>
       <!-- The grower's own watering rhythm, inherited by the places inside (round fifty-eight; the grower review): what "due" means here, and the months kept dry on purpose. -->
       <label><span>Water about every</span><span class="unitfield"><input id="e-waterdays" type="text" inputmode="numeric" bind:value={f.waterDays} placeholder={inheritedDays ? `${inheritedDays} (inherited)` : 'none set'} oninput={() => clearBad('waterDays')} aria-invalid={!!bad.waterDays} aria-describedby={bad.waterDays ? 'e-waterdays-bad' : undefined} /> days</span>{#if bad.waterDays}<span class="bad small" id="e-waterdays-bad">{bad.waterDays}</span>{/if}</label>
       <fieldset class="wide months"><legend>Kept dry in {f.dryMonths === null ? `(${inheritedDry?.length ? 'inherited: ' + inheritedDry.map((m) => MONTHS[m - 1]).join(', ') : 'none set'})` : ''}</legend>
         {#each MONTHS as m, i (i)}<label class="mo"><input type="checkbox" checked={(f.dryMonths ?? inheritedDry ?? []).includes(i + 1)} onchange={(e) => { const on = (e.currentTarget as HTMLInputElement).checked; const base = f.dryMonths ?? [...(inheritedDry ?? [])]; f.dryMonths = on ? [...new Set([...base, i + 1])] : base.filter((x) => x !== i + 1); }} />{m}</label>{/each}
         {#if f.dryMonths !== null}<button type="button" class="linkish small" onclick={() => (f.dryMonths = null)}>Inherit again</button>{/if}
       </fieldset>
+      <div class="wide grp" id="e-grp-where"><h3>Where it is</h3><p class="small muted">Indoors leaves the space out of the frost watch. A position is sent with the frost watch's forecast, and with no site set Today offers it as your site.</p></div>
+      <label><span>Indoors?</span><select id="e-indoor" bind:value={f.indoor}><option value="">Inherit{cond.indoorByKind && loc?.indoor == null ? ` (indoors: ${cond.from.indoor === loc?.name ? "by its kind" : `by ${cond.from.indoor}`})` : ""}</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+      <label><span>Latitude</span><input id="e-lat" type="text" inputmode="decimal" bind:value={f.lat} oninput={() => clearBad('lat', 'lon')} aria-invalid={!!bad.lat} aria-describedby={bad.lat ? 'e-lat-bad' : undefined} />{#if bad.lat}<span class="bad small" id="e-lat-bad">{bad.lat}</span>{/if}</label>
+      <label><span>Longitude</span><input id="e-lon" type="text" inputmode="decimal" bind:value={f.lon} oninput={() => clearBad('lon', 'lat')} aria-invalid={!!bad.lon} aria-describedby={bad.lon ? 'e-lon-bad' : undefined} />{#if bad.lon}<span class="bad small" id="e-lon-bad">{bad.lon}</span>{/if}</label>
+      <label><span>Altitude {altFt ? 'ft' : 'm'}</span><input id="e-alt" type="text" inputmode="decimal" bind:value={f.altM} oninput={() => clearBad('altM')} aria-invalid={!!bad.altM} aria-describedby={bad.altM ? 'e-alt-bad' : undefined} />{#if bad.altM}<span class="bad small" id="e-alt-bad">{bad.altM}</span>{/if}</label>
       <label class="wide"><span>Notes</span><textarea id="e-notes" rows="2" bind:value={f.notes}></textarea></label>
       <!-- What stopped the save, said aloud: a figure refused, or the write itself refused (round fifty-nine). Always in the page, so a screen reader hears it change. -->
       <p class="bad small wide formmsg" id="e-msg" role="alert">{formMsg}</p>
@@ -496,7 +505,7 @@
         <input class="searchbar" id="move-filter" type="search" placeholder="Filter by number, name or space…" bind:value={moveQ} aria-label="Filter plants to move" />
         <div class="rows moverows">
           {#each moveShown.slice(0, 200) as a (a.id)}
-            <label class="azrow accrow row"><input type="checkbox" bind:checked={moveChosen[a.id]} /><span><span class="nm"><span class="accno lead">{accNo(a)}</span><SpeciesName name={a.taxonName} /></span><span class="fam">{a.locationId ? collection.locationName(a.locationId) : 'no space'}</span></span></label>
+            <label class="azrow accrow row"><input type="checkbox" bind:checked={moveChosen[a.id]} /><span><span class="nm"><span class="accno lead">{accNo(a)}</span><PlantName plant={a} /></span><span class="fam">{a.locationId ? collection.locationName(a.locationId) : 'no space'}</span></span></label>
           {/each}
           {#if moveShown.length > 200}<p class="small muted">{moveShown.length - 200} more: filter to find them.</p>{/if}
           {#if !moveShown.length}<p class="small muted">No plant matches.</p>{/if}
@@ -516,6 +525,7 @@
     {#if cond.waterDays != null}<div class="cond"><b>{cond.waterDays} days</b><span>between waterings</span>{#if cond.from.waterDays && cond.from.waterDays !== loc.name}<span class="muted">from {cond.from.waterDays}</span>{/if}</div>{/if}
     {#if cond.dryMonths?.length}<div class="cond"><b>{monthRuns(cond.dryMonths)}</b><span>kept dry</span>{#if cond.from.dryMonths && cond.from.dryMonths !== loc.name}<span class="muted">from {cond.from.dryMonths}</span>{/if}</div>{/if}
   </div>
+  {#if dryClash.length}<p class="small" id="space-dry-grow">Growing, by the season set on its page, in months kept dry here: {#each dryClash.slice(0, 6) as x, i (x.a.id)}{i ? '; ' : ''}<a href={plantHref(x.a)}><span class="accno">{accNo(x.a)}</span> <PlantName plant={x.a} /></a> ({monthRuns(x.months)}){/each}{dryClash.length > 6 ? `; and ${dryClash.length - 6} more` : ''}.</p>{/if}
   {/if}
   {#if dli != null || lastWater}
   <div class="cards">
@@ -561,7 +571,7 @@
 
   <div class="secrule"><h2>{auditing ? 'Audit: tick what you can see' : `Plants${kids.length ? ' (including spaces inside)' : ''}`}</h2><div class="line"></div><span class="n">{deep.length}</span></div>
   {#if !deep.length}
-    <div class="cult"><div class="none">Nothing here yet. <a href="/plants/new?loc={id}" onclick={(e) => addLeavesExample(e, `/plants/new?loc=${id}`)}>Add a plant here</a>, <a href="/propagation/new?loc={id}" onclick={(e) => addLeavesExample(e, `/propagation/new?loc=${id}`)}>start a batch here</a>, or move plants in with the button above.</div></div>
+    <div class="cult"><div class="none">Nothing here yet. <a href="/plants/new?loc={id}" onclick={(e) => addLeavesExample(e, `/plants/new?loc=${id}`)}>Add a plant here</a>, <a href="/propagation/new?loc={id}" onclick={(e) => addLeavesExample(e, `/propagation/new?loc=${id}`)}>start a batch here</a>, or bring plants in with Move plants here, in the ··· menu.</div></div>
   {:else}
     <div class="rows" class:auditrows={auditing}>
       {#each deep as a (a.id)}
@@ -570,12 +580,12 @@
         {@const missedAt = collection.missedAt(a.id)}
         {@const missed = missedAt != null}
         {#if auditing}
-          <label class="azrow accrow row"><input type="checkbox" bind:checked={present[a.id]} /><span><span class="nm"><span class="accno lead">{accNo(a)}</span><SpeciesName name={a.taxonName} /></span></span><span class="fig">{a.locationId !== id ? collection.location(a.locationId!)?.name ?? '' : ''}</span></label>
+          <label class="azrow accrow row"><input type="checkbox" bind:checked={present[a.id]} /><span><span class="nm"><span class="accno lead">{accNo(a)}</span><PlantName plant={a} /></span></span><span class="fig">{a.locationId !== id ? collection.location(a.locationId!)?.name ?? '' : ''}</span></label>
         {:else}
           <a class="azrow accrow row" href={plantHref(a)}>
             <!-- "Never audited" is said only once this place has had an audit: before the first, every row said it, which read as a reproach on a new grower's first bench (round forty-nine, 3). -->
             {#if lastAudit || ds != null}<span class="dot statedot {missed ? 'wake' : ds == null ? '' : ds > 90 ? 'wake' : 'grow'}" role="img" aria-label={ds == null ? 'never audited' : ds > 90 ? `not seen for ${ds} days` : `seen ${ds} days ago`} title={ds == null ? 'never audited' : ds > 90 ? `not seen for ${ds} days` : `seen ${ds} days ago`}></span>{:else}<span class="dot statedot" aria-hidden="true"></span>{/if}
-            <span><span class="nm"><span class="accno lead">{accNo(a)}</span><SpeciesName name={a.taxonName} /></span><span class="fam">{a.locationId !== id ? collection.location(a.locationId!)?.name ?? '' : ''}</span></span>
+            <span><span class="nm"><span class="accno lead">{accNo(a)}</span><PlantName plant={a} /></span><span class="fam">{a.locationId !== id ? collection.location(a.locationId!)?.name ?? '' : ''}</span></span>
             <span class="fig" class:due={missed || (ds != null && ds > 90)}>{missed ? `not seen at the audit of ${missedAt}` : ds == null ? (lastAudit ? 'never audited' : '') : ds > 90 ? `not seen for ${ds} days` : ds === 0 ? 'seen today' : ds === 1 ? 'seen yesterday' : `seen ${ds} d ago`}</span>
             {#if missed || (ds != null && ds > 90) || (ds == null && lastAudit)}<span class="fam due phoneonly">{missed ? `not seen at the audit of ${missedAt}` : ds == null ? 'never audited' : `not seen for ${ds} days`}</span>{:else if ds != null && ds <= 1}<span class="fam phoneonly">{ds === 0 ? 'seen today' : 'seen yesterday'}</span>{/if}
           </a>
@@ -629,6 +639,9 @@
   .form label > span { font-size: var(--fs-xs); letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink3); font-weight: 700; }
   .form input:not([type='radio']):not([type='checkbox']), .form select, .form textarea { width: 100%; /* not a tick box: round 170 */ font: inherit; font-size: 0.875rem; padding: 8px 11px; min-height: var(--tap); border: 1px solid var(--field-edge); border-radius: var(--r); background: var(--card); color: var(--ink); }
   .wide { grid-column: 1 / -1; }
+  .grp { margin-top: 6px; }
+  .grp h3 { font-size: var(--fs-md); font-weight: 600; margin: 0 0 2px; color: var(--ink); }
+  .grp p { margin: 0; max-width: 72ch; }
   .actions { display: flex; gap: 8px; margin: 0; }
   .grow { flex: 1; }
   .factgrid .wide { grid-column: 1 / -1; }

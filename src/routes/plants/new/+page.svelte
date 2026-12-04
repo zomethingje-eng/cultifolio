@@ -398,7 +398,7 @@
   </div>
 
   <div class="two">
-    <label class="field"><span>Provenance</span>
+    <label class="field"><span>Provenance <span class="faint">(wild-collected, raised from wild seed (F1), or from cultivated plants)</span></span>
       <select id="f-prov" bind:value={provenance}>
         <option value="unknown">Not stated</option>
         <option value="wild">Wild-collected</option>
@@ -456,6 +456,9 @@
   <!-- Add is first in the markup, so Enter (the phone's Go) is Add, not "Save and add another"; the order on screen is set by CSS (round fifty-one, 4). -->
   <!-- The second press keeps the count in its words: "Add as typed" read as one plant when ten were asked for, and growers set the count back to one (round fifty-eight; the grower review). -->
   <!-- data-cover: a bar pinned over the page's foot, which the species list stops above (round eighty-five; outside review A16b). -->
+  <!-- Round 181 (75.10): where the plant is kept, said above the form's buttons: under the heading it pushed the name
+       field down a line, and on a short phone screen with the keyboard up the list of names had no room left (r85k 6). -->
+  <p class="small muted" id="add-device">Your plants are kept on this device; no account is needed (<a href="/about/how#privacy">what the site knows</a>).</p>
   <div class="actions sticky" class:loose={actsLoose} bind:this={actsEl} data-cover="bottom">
     <span class="sr" role="status">{addStatus}</span>
     <button class="btn pri add" type="submit" onclick={() => (addAnother = false)} disabled={!name.trim() || busy || checking || saved || ownTaken || !!ownBad}>{checking ? 'Checking the name…' : busy ? 'Adding…' : nameArmed ? `Add${countN > 1 ? ` ${countN}` : ''} as typed` : `Add${countN > 1 ? ` ${countN} plants` : ''}`}</button>

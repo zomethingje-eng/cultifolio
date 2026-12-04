@@ -670,6 +670,8 @@
   let edArmed = $state(false);
   let edPicker = $state<{ check: () => Promise<boolean>; olderFirst: () => Promise<boolean>; olderAnswer: () => string | null } | null>(null);
   let f = $state({ taxonName: '', cultivar: '', nameKind: 'species' as string, parentage: '', nameAsReceived: '', fieldNumber: '', provenance: 'unknown' as string, acquired: '', sourceFrom: '', sourceForm: '', price: '', waterDays: '', locationId: null as string | null, clone: '', exChain: '', collector: '', collected: '', provType: '', propHistory: '', idLevel: '', idBy: '', idOn: '', motherAcc: null as string | null, motherHow: 'offset' as string });
+  /** Whether the Collector's record fold opens with the form: only when one of its fields holds something (round 181). */
+  let recOpen = $state(false);
   function startEdit() {
     if (!a) return;
     edDateMsg = ''; // a refusal belongs to the edit that was refused, not to the next one opened (round twenty-seven, R2-2)
@@ -677,6 +679,7 @@
     edArmed = false;
     f = { taxonName: a.taxonName, cultivar: a.cultivar ?? '', nameKind: a.nameKind && !['species', 'cultivar', 'hybrid'].includes(a.nameKind) ? a.nameKind : kindOf(a), parentage: a.parentage ?? '', nameAsReceived: a.nameAsReceived ?? '', fieldNumber: a.fieldNumber ?? '', provenance: a.provenance ?? 'unknown', acquired: a.acquired ?? '', sourceFrom: a.sourceFrom ?? '', sourceForm: a.sourceForm ?? '', price: a.price ?? '', waterDays: a.waterDays != null ? String(a.waterDays) : '', locationId: a.locationId ?? null, clone: a.clone ?? '', exChain: exChainText(ident?.exChain ?? []), collector: a.collector ?? '', collected: a.collected ?? '', provType: typeof a.provType === 'string' ? a.provType : '', propHistory: typeof a.propHistory === 'string' ? a.propHistory : '', idLevel: typeof a.idLevel === 'string' ? a.idLevel : '', idBy: a.idBy ?? '', idOn: a.idOn ?? '', motherAcc: linkId(a.motherAcc, a.id), motherHow: a.motherHow ?? 'offset' };
     fOpen = { ...f };
+    recOpen = !!(f.provType || f.propHistory || f.collector || f.collected || f.exChain || f.clone || f.idLevel || f.idBy || f.idOn);
     edIdentMsg = '';
     edWaterMsg = '';
     editing = true;
@@ -914,7 +917,9 @@
   let dNote = $state('');
   let dMsg = $state('');
   let dBusy = $state(false);
-  function openDeacc() { dReason = 'given'; dOn = localDate(); dNote = ''; dMsg = ''; deaccOpen = true; confirmRemove = false; void focusNext('#deacc-reason'); }
+  let dCause = $state('');
+  // Died first (round 181, 75.13): a death recorded here is the Died line with its cause, as the Record form's Died writes it.
+  function openDeacc() { dReason = 'died'; dCause = ''; dOn = localDate(); dNote = ''; dMsg = ''; deaccOpen = true; confirmRemove = false; void focusNext('#deacc-reason'); }
   /** The record stays, listed under "No longer held", with one tap back (the toast's Undo, and Restore on its page). */
   async function saveDeacc() {
     if (!a || dBusy) return;
@@ -923,6 +928,15 @@
     dBusy = true;
     const was = a.status, no = accNo(a);
     try {
+      if (dReason === 'died') {
+        // The Died line, its cause and the deaccession in one commit, as the Record form's Died (round 181, 75.13): before, this
+        // sheet wrote a note "No longer held: died" with no Died line and no cause.
+        const note = dNote.trim() || null, cause = dCause.trim() || null;
+        const line = await collection.addEventWith({ acc: id, d: dOn, t: 'death', note, cause }, 'accession', id, { status: 'dead', deacc: 'died', deaccOn: dOn, deaccNote: note });
+        deaccOpen = false;
+        toast.show(`Death recorded: ${no}, ${dOn}; its record is kept.`, 8000, { label: 'Undo', run: () => { void collection.putWith('accession', id, { deacc: null, deaccOn: null, deaccNote: null, status: was }, [], [{ kind: 'event', id: line.id, fields: { _deleted: true } }]).then(() => toast.show(`Undone: ${was === 'archived' ? 'archived' : 'growing'} again, the Died line removed.`), () => toast.show('The Undo was not saved: the plant is still marked dead.')); } });
+        return;
+      }
       const line = await collection.deaccession(id, { reason: dReason, on: dOn, note: dNote });
       deaccOpen = false;
       toast.show(`${no} is no longer held (${DEACC_LABEL[dReason].toLowerCase()}); its record is kept.`, 8000, { label: 'Undo', run: () => { void collection.putWith('accession', id, { deacc: null, deaccOn: null, deaccNote: null, status: was }, [], [{ kind: 'event', id: line.id, fields: { _deleted: true } }]).then(() => toast.show('Undone: held again.'), () => toast.show('The Undo was not saved: it is still recorded as no longer held.')); } });
@@ -1140,7 +1154,7 @@
         {#if ident?.item && holder && holder.id !== a.id}<span id="item-of">item {ident.item} of <a class="mono" href={collection.accession(holder.id) ? plantHref(holder) : `/plants/${encodeURIComponent(holder.id)}`}>{accNo(holder)}</a></span> · {/if}
         {#if ident?.clone}<span id="clone-name">clone {ident.clone}</span> · {/if}
         {#if a.fieldNumber}<span class="fnchip">{a.fieldNumber}</span> · {/if}
-        {#if a.provenance === 'unknown' && !a.sourceFrom && !a.fieldNumber}Added {fmtDate(a.acquired)}{:else}{provLabel(a.provenance)}{#if a.acquired}{' · '}{a.sourceForm ?? 'acquired'}{a.sourceFrom ? ` from ${a.sourceFrom}` : ''}{' '}{fmtDate(a.acquired)}{/if}{/if}
+        <!-- The provenance class only where one is stated (round 181, 75.15): "not stated" stays in Where it came from, not on the first line. -->{#if (a.provenance ?? 'unknown') === 'unknown' && !a.sourceFrom && !a.fieldNumber}Added {fmtDate(a.acquired)}{:else}{@const stated = (a.provenance ?? 'unknown') !== 'unknown'}{#if stated || (!a.acquired && !a.sourceFrom)}{provLabel(a.provenance)}{/if}{#if a.acquired}{stated ? ' · ' : ''}{a.sourceForm ?? 'acquired'}{a.sourceFrom ? ` from ${a.sourceFrom}` : ''}{' '}{fmtDate(a.acquired)}{:else if a.sourceFrom}{stated ? ' · ' : ''}from {a.sourceFrom}{/if}{/if}
         {#if a.sowingId}{' · '}raised from <a class="mono" href={sowing ? batchHref(sowing) : `/propagation/${a.sowingId}`}>{sowing ? sowNo(sowing) : a.sowingId}</a>{#if sowing && sowing.parentAcc}{@const pa = collection.accession(sowing.parentAcc)} (from <a class="mono" href={pa ? plantHref(pa) : `/plants/${sowing.parentAcc}`}>{pa ? accNo(pa) : sowing.parentAcc}</a>){/if}{/if}
         {#if crossParents}{' · '}<span id="cross-of">cross <PlantRef id={crossParents.seed} short /> × <PlantRef id={crossParents.pollen} short /></span>{/if}
         {#if a.locationId && collection.placeOf(a.locationId)}{' · '}at <a class="place" href="/places/{collection.placeOf(a.locationId)}">{collection.locationName(a.locationId)}</a>{:else if a.locationId}{' · '}<span class="place">its space was removed; no space now</span>{/if}
@@ -1175,13 +1189,12 @@
             <a role="menuitem" href="/labels?acc={a.id}" onclick={() => closeCardMenu()}>Label</a>
             <!-- Round 142 (GROWERS 38): a grower's report from this plant's record; after a death, a loss report. -->
             <a role="menuitem" id="menu-report" href="/plants/{encodeURIComponent(a.id)}/report{a.status === 'dead' ? '?kind=loss' : ''}" onclick={() => closeCardMenu()}>{a.status === 'dead' ? 'Write up what happened' : "Write a grower's report"}</a>
-            {#if a.status === 'growing'}<button role="menuitem" type="button" onclick={() => { closeCardMenu(); quick('death'); }}>Died…</button>{/if}
             {#if a.status === 'growing'}<a role="menuitem" href="/propagation/new?parent={a.id}" onclick={() => closeCardMenu()}>Propagate</a>{/if}
             {#if a.status === 'growing'}<button role="menuitem" type="button" onclick={() => { closeCardMenu(); openSplit(); }}>Split off an item…</button>{/if}
             {#if a.status === 'growing'}<a role="menuitem" href="/plants/new?mother={a.id}" onclick={() => closeCardMenu()}>Add an offset or cutting</a>{/if}
-            <!-- Round 131 (MYPLANTS 31, item 8): No longer held and Remove are in the menu; the foot keeps a quiet link. -->
+            <!-- Round 131 (MYPLANTS 31, item 8): No longer held and Remove are in the menu; the foot keeps a quiet link. Round 181 (the review hand-off's 75.13): one way to end a record, "No longer held…", whose first choice is Died and writes the Died line with its cause; the menu's own "Died…" is gone, and Remove says it is for a mistake. -->
             {#if !ident?.deacc}<button role="menuitem" type="button" id="menu-deacc" onclick={() => { closeCardMenu(); openDeacc(); }}>No longer held…</button>{/if}
-            <button role="menuitem" type="button" id="menu-remove" onclick={() => { closeCardMenu(); confirmRemove = true; void focusNext('.dangerrow .btn.danger'); }}>Remove…</button>
+            <button role="menuitem" type="button" id="menu-remove" onclick={() => { closeCardMenu(); confirmRemove = true; void focusNext('.dangerrow .btn.danger'); }}>Delete: added by mistake…</button>
           </div>
         {/if}
       </div>
@@ -1197,8 +1210,10 @@
       {#if f.nameKind === 'hybrid'}<label><span>Parentage</span><input id="ed-parentage" type="text" bind:value={f.parentage} placeholder="Seed parent × pollen parent" /></label>{/if}
       <label><span>Name as received</span><input id="ed-recv" type="text" bind:value={f.nameAsReceived} /></label>
       <label><span>Field number</span><input id="ed-fn" type="text" bind:value={f.fieldNumber} /></label>
-      <label><span>Provenance</span><select id="ed-prov" aria-describedby={edIdentMsg ? 'ed-ident-bad' : undefined} bind:value={f.provenance}>{#if !['unknown', 'wild', 'f1', 'fn', 'veg'].includes(f.provenance)}<option value={f.provenance}>{f.provenance} (a word this version of the app does not know)</option>{/if}<option value="unknown">Not stated</option><option value="wild">Wild-collected</option><option value="f1">F1: raised from wild-collected seed</option><option value="fn">Cultivated seed (Fn)</option><option value="veg">Vegetative</option></select></label>
+      <label><span>Provenance <span class="hint">wild-collected, raised from wild seed (F1), or from cultivated plants</span></span><select id="ed-prov" aria-describedby={edIdentMsg ? 'ed-ident-bad' : undefined} bind:value={f.provenance}>{#if !['unknown', 'wild', 'f1', 'fn', 'veg'].includes(f.provenance)}<option value={f.provenance}>{f.provenance} (a word this version of the app does not know)</option>{/if}<option value="unknown">Not stated</option><option value="wild">Wild-collected</option><option value="f1">F1: raised from wild-collected seed</option><option value="fn">Cultivated seed (Fn)</option><option value="veg">Vegetative</option></select></label>
       <!-- ITF2's codes, the collection and the identification (round eighty-seven, t1; $core/identity). A code this version does not know is kept as it is. -->
+      <!-- The collection standard's fields under "Collector's record", closed unless one is filled (round 181; the review hand-off's 75.12): database words leave the everyday form, nothing is removed. -->
+      <details class="wide recfold" id="ed-collector-rec" bind:open={recOpen}><!-- bound: opened by the grower, it stays open through a refused save, which re-drew it closed --><summary class="small">Collector's record (ITF2): provenance type, collector, earlier holders, identification</summary><div class="recgrid">
       <label><span>Provenance type (ITF2)</span><select id="ed-prot" bind:value={f.provType}>{#if f.provType && !(PROV_TYPES as readonly string[]).includes(f.provType)}<option value={f.provType}>{f.provType} (a code this version of the app does not know)</option>{/if}<option value="">{ident?.provTypeRead && ident.provType && !a.provType ? `Not stated (read as ${ident.provType} from the provenance)` : 'Not stated'}</option>{#each PROV_TYPES as c}<option value={c}>{PROV_TYPE_LABEL[c]}</option>{/each}</select></label>
       <label><span>Propagation history (ITF2)</span><select id="ed-prohis" bind:value={f.propHistory}>{#if f.propHistory && !(PROP_HISTORIES as readonly string[]).includes(f.propHistory)}<option value={f.propHistory}>{f.propHistory} (a code this version of the app does not know)</option>{/if}<option value="">{ident?.propHistoryRead && ident.propHistory && !a.propHistory ? `Not stated (read as ${ident.propHistory} from the provenance)` : 'Not stated'}</option>{#each PROP_HISTORIES as c}<option value={c}>{PROP_HISTORY_LABEL[c]}</option>{/each}</select></label>
       <label><span>Collector</span><input id="ed-collector" type="text" maxlength="200" bind:value={f.collector} placeholder="e.g. Brack, S." /></label>
@@ -1208,6 +1223,7 @@
       <label><span>Identification (ITF2 level)</span><select id="ed-vlev" bind:value={f.idLevel}>{#if f.idLevel && !(ID_LEVELS as readonly string[]).includes(f.idLevel)}<option value={f.idLevel}>{f.idLevel} (a code this version of the app does not know)</option>{/if}<option value="">Not stated</option>{#each ID_LEVELS as c}<option value={c}>{ID_LEVEL_LABEL[c]}</option>{/each}</select></label>
       <label><span>Identified by</span><input id="ed-idby" type="text" maxlength="200" bind:value={f.idBy} /></label>
       <label><span>Identified on</span><input id="ed-idon" type="text" maxlength="10" bind:value={f.idOn} placeholder="2019-03-07, 2019-03 or 2019" /></label>
+      </div></details>
       {#if accPlants.length > 1}<p class="small muted wide" id="ed-shared">The name and provenance are the accession's: saved here, they are saved on its {accPlants.length} plants.</p>{/if}
       {#if edIdentMsg}<p class="bad small wide" role="alert" id="ed-ident-bad">{edIdentMsg}</p>{/if}
       <!-- A partial date ("2017-08", "2019") is kept as it is, and a date field cannot show it: said under the field, so a grower who thinks it is missing does not guess a day (round sixty-two; the records review's 11). -->
@@ -1233,7 +1249,7 @@
     <!-- "Record…", not "Log": it records any event, and "Log" read as "show the log" (round sixty; the grower review, 16). -->
     <button class="btn" class:pri={a.status !== 'growing'} onclick={() => quick('note')}>Record…</button>
     <!-- Round 125 (MYPLANTS 31): Water and Record… lead; Move, Edit, Label and the rest are in the "···" menu, the kinds in Record…'s grid. -->
-    {#if a.status === 'growing'}{#if confirmArchive}<span class="confirmrow"><button class="btn" id="status-toggle" onclick={() => { confirmArchive = false; setStatus('archived'); }}>Yes, archive</button><button class="btn" type="button" onclick={() => (confirmArchive = false)}>Keep</button></span>{/if}{:else if a.status === 'archived'}<button class="btn" id="status-toggle" onclick={() => setStatus('growing')}>Mark growing</button>{/if}
+    {#if a.status === 'growing'}{#if confirmArchive}<span class="confirmrow"><span class="small muted" id="archive-why">Still yours, not growing (resting, or lent out): it comes off the growing list and can be marked growing again.</span><button class="btn" id="status-toggle" onclick={() => { confirmArchive = false; setStatus('archived'); }}>Yes, archive</button><button class="btn" type="button" onclick={() => (confirmArchive = false)}>Keep</button></span>{/if}{:else if a.status === 'archived'}<button class="btn" id="status-toggle" onclick={() => setStatus('growing')}>Mark growing</button>{/if}
   </div>
 
   {#if moving && a.status !== 'dead'}
@@ -1289,6 +1305,7 @@
               <label><span class="lab">{m.label}{m.unit ? ` (${lu})` : ''}</span><input type="number" step="any" inputmode="decimal" bind:value={measures[m.k]} /></label>
             {/each}
           </div>
+          <p class="small muted" id="ev-units">Lengths in {lu === 'in' ? 'inches' : 'millimetres'}, as <a href="/settings#units">Settings, Lengths</a> sets them.</p>
         {/if}
         {#if et === 'repot'}
           <!-- Both optional: the pot in the grower's length units, stored in millimetres; the medium into the note (round fifty-eight; the grower review). -->
@@ -1520,12 +1537,12 @@
   <!-- Provenance as one line with its state (round 136; MYPLANTS 31 item 7, the owner's decision of 28 November 2026): the
        source, the day and the field number, or "none yet"; the rest one tap away. -->
   <details class="hab fold1" id="provenance">
-  <summary class="secrule"><h2>Provenance</h2><div class="line"></div><span class="n" id="prov-state">{provLine}</span></summary>
+  <summary class="secrule"><h2>Where it came from</h2><div class="line"></div><span class="n" id="prov-state">{provLine}</span></summary>
   {#if provEmpty}
     <p class="empty">Nothing stated yet. <button class="linkish" type="button" onclick={startEdit}>Add where it came from</button></p>
   {:else}
   <div class="factgrid">
-    <div><b>Source</b>{#if a.sourceFrom}<a href="/plants?q={encodeURIComponent(a.sourceFrom)}" title="Every plant from this source">{a.sourceFrom}</a>{/if}{#if a.sourceForm}{a.sourceFrom ? ' · ' : ''}as {a.sourceForm === 'plant' ? 'a plant' : a.sourceForm === 'seed' ? 'seed' : a.sourceForm === 'seedling' ? 'a seedling' : a.sourceForm === 'cutting' ? 'a cutting' : a.sourceForm}{/if}{#if a.acquired}{a.sourceFrom || a.sourceForm ? ', ' : ''}{a.acquired}{/if}{#if !a.sourceFrom && !a.sourceForm && !a.acquired}not stated{/if}{#if a.price}{' · '}{a.price}{/if}</div>
+    <div><b>Source</b>{#if a.sourceFrom}<a href="/plants?q={encodeURIComponent(a.sourceFrom)}" title="Every plant from this source">{a.sourceFrom}</a>{/if}{#if a.sourceForm}{a.sourceFrom ? ' · ' : ''}as {a.sourceForm === 'plant' ? 'a plant' : a.sourceForm === 'seed' ? 'seed' : a.sourceForm === 'seedling' ? 'a seedling' : a.sourceForm === 'cutting' ? 'a cutting' : a.sourceForm}{/if}{#if a.acquired}{a.sourceFrom || a.sourceForm ? ', ' : ''}{a.acquired}{/if}{#if !a.sourceFrom && !a.sourceForm && !a.acquired}not stated{/if}{#if a.price}{' · '}paid {a.price}{/if}</div>
     {#if a.sourceRef}<div><b>Lot or reference</b>{a.sourceRef}</div>{/if}
     <!-- A field left blank is not stated, never "none", as the batch page says (round eighty-four; review-w W9). -->
     <!-- The field number as typed, read as the collector's code and number where it reads as one, with a lookup the grower
@@ -1555,6 +1572,7 @@
           <label class="fl"><span class="eyebrow">Why</span><select id="deacc-reason" bind:value={dReason}>{#each DEACC_REASONS as r}<option value={r}>{DEACC_LABEL[r]}</option>{/each}</select></label>
           <label class="fl"><span class="eyebrow">Since</span><input id="deacc-on" type="date" bind:value={dOn} oninput={() => (dMsg = '')} aria-invalid={!!dMsg} aria-describedby={dMsg ? 'deacc-bad' : undefined} /></label>
         </div>
+        {#if dReason === 'died'}<label class="fl"><span class="eyebrow">Cause, if known</span><input id="deacc-cause" type="text" maxlength={NOTE_MAX} bind:value={dCause} /></label>{/if}
         <label class="fl"><span class="eyebrow">Note (optional)</span><input id="deacc-note" type="text" maxlength={NOTE_MAX} bind:value={dNote} placeholder={dReason === 'given' ? 'e.g. to the society plant sale' : dReason === 'reaccessioned' ? 'e.g. now 2026-0031' : ''} /></label>
         {#if dMsg}<p class="refuse" role="alert" id="deacc-bad">{dMsg}</p>{/if}
         <div class="actions"><button class="btn" type="button" onclick={() => (deaccOpen = false)}>Cancel</button><button class="btn pri" type="submit" id="deacc-save" aria-disabled={dBusy}>Record it</button></div>
@@ -1635,6 +1653,8 @@
   .muted { color: var(--ink3); }
   .editform, .evform { margin-top: 16px; }
   .editform { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 12px; padding: 14px 17px; }
+  .recfold > summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; }
+  .recgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 10px 12px; padding-top: 6px; }
   .editform label { display: grid; gap: 4px; }
   .editform label > span, .editform .lbl { font-size: var(--fs-xs); letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink3); font-weight: 700; }
   .editform input:not([type='radio']):not([type='checkbox']), .editform select, .fields input:not([type='radio']):not([type='checkbox']), .fields select, .fields textarea { width: 100%; font: inherit; font-size: 0.875rem; padding: 8px 11px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--card); color: var(--ink); }

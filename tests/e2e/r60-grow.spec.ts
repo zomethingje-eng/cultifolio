@@ -76,7 +76,7 @@ async function plant(p: Page, name: string, opts: { place?: string | null; price
   // arrived, the press missed, and neither the plant's page nor the second Add's question ever came (r60 12, round
   // sixty-six; the all-engines run). The line that came then, "Not a reference name. Did you mean Copiapoa cinerea?", was
   // the field's own fault, now fixed (r66y 3).
-  await expect(p.locator('.picker .pill.ok')).toContainText('GBIF', { timeout: 15_000 });
+  await expect(p.locator('.picker .pill.ok')).toContainText('matched to the reference', { timeout: 15_000 });
   // The form starts on the last place used (round fifty-eight): null asks for no place. Chosen once the collection has
   // opened with its places, when that start is set; "No space" chosen before it was overwritten (round sixty-four; 1 run
   // in 7 of r60 4 here).

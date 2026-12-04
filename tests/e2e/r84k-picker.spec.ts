@@ -71,7 +71,7 @@ test('r84k 1: an answer that lands after the field is left never opens the list,
   await page.clock.runFor(400);
   held.open();
   // The answers are read: the genus's key comes from the leave's check.
-  await expect(page.locator('.picker .pill.ok')).toContainText('GBIF 2779581');
+  await expect(page.locator('.picker .pill.ok')).toHaveAttribute('data-key', /^2779581/);
   await expect(page.locator('.picker .menu')).toBeHidden(); // base: open, seven rows over Space and Acquired
   await expect(input).toHaveAttribute('aria-expanded', 'false');
   // The tap meant for the next field lands on it.
@@ -175,6 +175,6 @@ test('r84k 6: a name that is an older name of a reference page asks once, naming
   // Picking it from the line files the reference's page.
   await line.getByRole('button', { name: 'Aristaloe aristata' }).click();
   await expect(page.locator('#species-name')).toHaveValue('Aristaloe aristata');
-  await expect(page.locator('.picker .pill.ok')).toContainText('GBIF 2777000');
+  await expect(page.locator('.picker .pill.ok')).toHaveAttribute('data-key', /^2777000/);
   await expect(add).toHaveText('Add');
 });

@@ -19,7 +19,7 @@ export type IdentField = (typeof IDENT_FIELDS)[number];
  * columns, so its sheet round-trips. Genus and Qty since round sixty-one (the grower review, 3): a sheet with the genus
  * and the species in two columns is very common, and "Qty 3" is three plants.
  */
-export const FIELDS = ['number', 'name', 'genus', 'qty', 'cultivar', 'place', 'acquired', 'source', 'fieldNumber', 'notes', 'price', 'kind', 'parentage', 'nameAsReceived', 'provenance', 'status', 'lot', 'form', ...IDENT_FIELDS, 'mother', 'motherHow'] as const;
+export const FIELDS = ['number', 'name', 'genus', 'qty', 'cultivar', 'place', 'acquired', 'source', 'fieldNumber', 'notes', 'price', 'kind', 'parentage', 'nameAsReceived', 'provenance', 'status', 'lot', 'form', ...IDENT_FIELDS, 'mother', 'motherHow', 'watered', 'repotted', 'pot'] as const;
 export type Field = (typeof FIELDS)[number];
 
 export const FIELD_LABEL: Record<Field, string> = {
@@ -56,7 +56,11 @@ export const FIELD_LABEL: Record<Field, string> = {
   deaccOn: 'No longer held: since',
   deaccNote: 'No longer held: note',
   mother: 'Taken from (a plant number)',
-  motherHow: 'Taken as (offset, cutting…)'
+  motherHow: 'Taken as (offset, cutting…)',
+  // Round 181 (the review hand-off's 75.9): each date makes one dated line on the plant; the pot goes on its medium.
+  watered: 'Last watered (a dated line)',
+  repotted: 'Last repotted (a dated line)',
+  pot: 'Pot'
 };
 
 /** Header words, folded (lower case, letters and digits only), for each field. The backup's own headers come first. */
@@ -95,7 +99,10 @@ const HEADS: Record<Field, string[]> = {
   deaccNote: ['nolongerheldnote', 'deaccessionnote'],
   // The backup's "taken from" and "taken as" (round eighty-seven, F4): the plant a plant was taken from, by its number, and how.
   mother: ['takenfrom', 'mother', 'motherplant'],
-  motherHow: ['takenas']
+  motherHow: ['takenas'],
+  watered: ['lastwatered', 'watered', 'datewatered', 'waterdate', 'lastwater', 'lastwatering'],
+  repotted: ['lastrepotted', 'repotted', 'daterepotted', 'repotdate', 'lastrepot', 'repot', 'lastrepotting'],
+  pot: ['pot', 'potsize', 'container', 'containersize']
 };
 const fold = (s: string) => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 /**

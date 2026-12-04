@@ -60,8 +60,9 @@ test.describe('A14: an instant against the reader\'s day', () => {
     await inject(page, plants(1, 2026), Date.parse('2026-10-29T12:00:00Z'), 'r84uuuuuuuuuuuu1');
     await setMeta(page, 'lastBackup', '2026-10-30T01:00:00.000Z');
     await page.goto('/today'); await ready(page);
-    const line = page.locator('.today .line', { hasText: 'Kept on this device' });
-    await expect(line).toContainText('Kept on this device: backup today', { timeout: writeWait(15_000, 100) }); // r84base: "backup -1 d ago"
+    // Round 177: once the changes since are counted the line reads "Last backup 29 October: …", the reader's day (the UTC day is the 30th); before, "Kept on this device: backup today".
+    const line = page.locator('.today .line', { hasText: /Kept on this device|Last backup/ });
+    await expect(line).toContainText(/Last backup 29 October|Kept on this device: backup today/, { timeout: writeWait(15_000, 100) }); // r84base: "backup -1 d ago"
     await expect(line).not.toContainText('-1');
   });
 });

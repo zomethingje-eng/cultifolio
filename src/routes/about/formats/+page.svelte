@@ -663,7 +663,7 @@ device.json          the exporting device's settings { site: { lat, lon, name? }
   <!-- ─────────────────────────── Import ─────────────────────────── -->
   <section aria-labelledby="import">
   <h2 id="import">Import, the watering calendar and the label code</h2>
-  <p class="sum">An import reads a pasted list or a spreadsheet on the device, and shows you every line before anything is saved. Nothing in the sheet is dropped unseen. Running the same sheet again adds only the plants still missing.</p>
+  <p class="sum">An import reads a pasted list or a spreadsheet on the device, and shows you every line before anything is saved. Nothing in the sheet is dropped unseen. Running the same sheet again adds only the plants still missing, and fills a field still empty on the plants it added before.</p>
   <details class="full in-full"><summary>The format in full<span class="sr">: import, the watering calendar and the label code</span></summary>
   <h3 id="import-read">Reading a sheet</h3>
   <ul class="rules">
@@ -682,7 +682,7 @@ device.json          the exporting device's settings { site: { lat, lon, name? }
     <li>A Status or Kind the import cannot read is said on its line and kept in the notes, as Provenance is.</li>
     <li>"Taken from" names a plant by its number, and "taken as" how (offset, cutting, division, leaf or bulbil). Once the plants are in, the number is read as the one plant of the import under it, else the one plant here under it, and linked. A number that names no single plant is kept in the plant's notes and said.</li>
     <li>A word for how that is not one of the five is said on its line and kept in the notes.</li>
-    <li>A space path is split on " › ", after a space whose whole name is the cell.</li>
+    <li>A space path is split on " › ", after a space whose whole name is the cell. A space the sheet names and this device lacks is made unless you untick it in the review, which lists each; a plant whose space is not made keeps its name in the notes.</li>
     <li>When the sheet's space cells have a "&gt;" between words (Greenhouse &gt; Bench 2), a "/" with a space on each side (Greenhouse / Bench 2), or a "/" with no spaces between two words of three letters or more after a space here (Greenhouse/Bench 2), the review asks once whether to read those as paths too. The answer is yes by default when the first part names a space here or begins another such cell.</li>
     <li>Nothing in brackets is a step, so Cold frame (N/S), S/W window and Shelf 1/2 are each one space.</li>
     <li>A sheet with a quote that is opened and never closed is not read, and the page says on which row.</li>
@@ -712,7 +712,7 @@ device.json          the exporting device's settings { site: { lat, lon, name? }
     <li>Otherwise, or past a padded pattern's last number (9999 for four digits), or past the largest whole number a browser counts exactly (9007199254740991), it is this collection's next number (2026-0009).</li>
     <li>A sheet numbered as this collection numbers, over one year or several, is numbered by its rule.</li>
     <li>The further plants of a line of several (Qty) that gives a number are numbered the same way, whether the line keeps its own number or not. The review says which, and the number it carried on from.</li>
-    <li>Each plant an import adds carries its line's import key. Running the same sheet again, or the sheet saved again by a spreadsheet or given a column, leaves out every line whose plants are all here, removed plants included. It offers only the missing plants of a line partly added, numbered on in the sheet's pattern.</li>
+    <li>Each plant an import adds carries its line's import key. Running the same sheet again, or the sheet saved again by a spreadsheet or given a column, leaves out every line whose plants are all here, removed plants included. It offers only the missing plants of a line partly added, numbered on in the sheet's pattern. On the plants already here from such a line it fills a field still empty (space, cultivar, field number, date acquired, source, price, notes, parentage, provenance, pot), never one already set.</li>
     <li>The key reads a date by its exact day, so 2024-01-05 and 2024-05-01 are two lines.</li>
     <li>A date cell that reads either way round (09/03/2024), left as written, is keyed by its year with day and month in either order. That also finds a plant filed under either reading. Answered by the sheet's choice, it is keyed by the day the answer reads, which finds a plant of that day, or one an unanswered run filed with no date.</li>
     <li>A date whose two-digit year could come first or last (05/01/24) is keyed as such a cell is, by its readings with the year last; read year first, by the day it reads.</li>
@@ -728,10 +728,10 @@ device.json          the exporting device's settings { site: { lat, lon, name? }
     <li>The numbers shown in the review are the numbers given. The import gives each plant its number, and a number another tab takes meanwhile is replaced by the next free one, said.</li>
     <li>One import is written at a time in this browser. Before writing, it reads what other tabs wrote, leaves out every plant whose import key is already here, and names the lines imported elsewhere. So a sheet imported in two tabs adds each plant once.</li>
     <li>2,000 lines are read at a time, the lines already here not counted. The page then offers the next lines of the same file, and a line you dropped in an earlier pass stays dropped, left out and counted.</li>
-    <li>Lines are written in groups of up to 50 plants, each group one write, so an import cut off partway keeps the groups before it. A group that cannot be written is tried again a line at a time, so the stop names its line.</li>
+    <li>Lines are written in groups of up to 50 plants, each group one write, so an import cut off partway keeps the groups before it. A group that cannot be written is tried again a line at a time, so the stop names its line. The done page, and My plants for a day, offer to undo the import: its plants are removed, listed under No longer held with Restore, and each space it made goes unless something else is in it.</li>
     <li>A change to the date order, the notes box, a column, the header or the path question after the names are checked reads the sheet again at once, and says so.</li>
     <li>A line of several plants bought at one price keeps the price on its first plant, and the others note "Bought with &lt;number&gt;, whose record holds the price.". A failure before the first plant says which spaces were made.</li>
-    <li>A last watering given for the whole list is one watering line per plant.</li>
+    <li>A last watering given for the whole list is one watering line per plant. A Last watered or Last repotted column gives its plant its own dated line instead, "as given in the imported sheet", and a Pot column the plant's pot.</li>
   </ul>
   <h3 id="sheets">The backup's spreadsheets</h3>
   <ul class="rules">

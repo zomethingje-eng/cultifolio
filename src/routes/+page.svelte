@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PlantName from '$lib/ui/PlantName.svelte';
   import { imgUrl, imgHosts } from '$core/img';
   import Placeholder from '$lib/ui/Placeholder.svelte';
   import SpeciesName from '$lib/ui/SpeciesName.svelte';
@@ -928,7 +929,7 @@
 {#snippet plantsFound()}
   {#if plantHits.length}
     <div class="plantsfound" role="status" data-sveltekit-preload-data="off">
-      {#each plantHits.slice(0, 60) as a (a.id)}<a class="azrow accrow" href={plantHref(a)}><span class="im"></span><span><span class="nm"><span class="accno lead">{accNo(a)}</span><SpeciesName name={a.taxonName} />{#if a.cultivar}{' '}‘{a.cultivar}’{/if}</span><span class="fam">your plant{a.locationId ? ` · ${collection.locationName(a.locationId)}` : ''}</span></span><span class="fig">open →</span></a>{/each}
+      {#each plantHits.slice(0, 60) as a (a.id)}<a class="azrow accrow" href={plantHref(a)}><span class="im"></span><span><span class="nm"><span class="accno lead">{accNo(a)}</span><PlantName plant={a} /></span><span class="fam">your plant{a.locationId ? ` · ${collection.locationName(a.locationId)}` : ''}</span></span><span class="fig">open →</span></a>{/each}
     </div>
   {/if}
 {/snippet}
@@ -1194,7 +1195,7 @@
     <!-- Its first sentence says both halves of the app, on a phone's first screen too, where the pitch waits while this line
          is shown (round eighty-two; the second review's 7). The example is a control of its own, 44 px tall (its 6): it
          was a run of text 20 px tall. -->
-    <p class="welcome" id="welcome"><span><span class="wlead"><b>A reference to {fmtN(data.total)} species, every figure sourced, and a record of your own plants, kept on this device.</b></span><span class="wfeat"><b>Keep your plants' record on this device:</b> watering read against each species' habitat season, spaces, seed batches, frost warnings, labels.</span><span class="wacts"><button class="btn small trysample" type="button" id="try-sample-home" onclick={() => { const r = enterExample('/today'); exampleRefused = r === true ? null : r; }}>See the example collection</button><span><a href="/plants/new" onclick={(e) => addLeavesExample(e, '/plants/new')}>add your first plant</a> or <a href="/backup">restore a backup</a></span></span></span><button class="linkish dismiss" type="button" onclick={dismissWelcome} aria-label="Not now" title="Not now">×</button></p>
+    <p class="welcome" id="welcome"><span><span class="wlead"><b>A reference to {fmtN(data.total)} species, every figure sourced, and a record of your own plants, kept on this device.</b></span><span class="wfeat"><b>Keep your plants' record on this device:</b> watering read against each species' habitat season, spaces, seed batches, frost warnings, labels.</span><span class="wacts"><button class="btn small trysample" type="button" id="try-sample-home" onclick={() => { const r = enterExample('/plants'); exampleRefused = r === true ? null : r; }}>See the example collection</button><span><a href="/plants/new" onclick={(e) => addLeavesExample(e, '/plants/new')}>add your first plant</a> or <a href="/backup">restore a backup</a></span></span></span><button class="linkish dismiss" type="button" onclick={dismissWelcome} aria-label="Not now" title="Not now">×</button></p>
     {#if exampleRefused}<p class="small" role="status" id="try-sample-home-refused">{notEnteredWords(exampleRefused)}</p>{/if}
   {/if}
   {#if visitor && !searchMode && !front}
@@ -1298,7 +1299,7 @@
       </div>
       <div class="acts">
         <a class="btn pri" href="/plants/new" onclick={(e) => addLeavesExample(e, '/plants/new')}>Add your first plant</a>
-        <button class="btn trysample" type="button" id="try-sample-home" onclick={() => { const r = enterExample('/today'); exampleRefused = r === true ? null : r; }}>See the example collection</button>
+        <button class="btn trysample" type="button" id="try-sample-home" onclick={() => { const r = enterExample('/plants'); exampleRefused = r === true ? null : r; }}>See the example collection</button>
         <a href="/backup">or restore a backup</a>
       </div>
       {#if exampleRefused}<p class="small" role="status" id="try-sample-home-refused">{notEnteredWords(exampleRefused)}</p>{/if}

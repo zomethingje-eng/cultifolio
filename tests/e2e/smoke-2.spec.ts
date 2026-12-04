@@ -389,7 +389,7 @@ test('the species field is a combobox: arrows and Enter pick a suggestion; Enter
   await input.press('Enter');
   // the pick, not a submit: the name is whole, the key is set, the form is still here
   await expect(input).toHaveValue('Copiapoa cinerea');
-  await expect(page.locator('.picker .pill.ok')).toContainText('GBIF');
+  await expect(page.locator('.picker .pill.ok')).toHaveText('matched to the reference');
   await expect(page).toHaveURL(/\/plants\/new$/);
   // Enter never files a plant from this field, resolved or not: Add is the deliberate act
   await input.press('Enter');
@@ -748,7 +748,7 @@ test('at 390 px every tap target is a finger wide: top-bar icons, breadcrumb, se
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
   // The link's key checked before Add: at 390 px its pill wraps under the field and moves Add 30 px down, and in Safari's
   // engine on the PC the press was made as it moved and missed (round sixty-six; the all-engines run, a flake).
-  await expect(page.locator('.picker .pill.ok')).toHaveText('GBIF 5384013', { timeout: 15_000 });
+  await expect(page.locator('.picker .pill.ok')).toHaveAttribute('data-key', '5384013', { timeout: 15_000 });
   await page.getByRole('button', { name: /^Add/ }).click();
   await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
   await page.getByRole('button', { name: 'Water', exact: true }).click();

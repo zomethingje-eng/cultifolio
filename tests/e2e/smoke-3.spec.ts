@@ -507,18 +507,18 @@ test('the one search box finds a plant by its number, and the cold floor is one 
 test('a link that pairs a species with another species\' key is corrected at the form, and the plant page shows the species named (round eleven, 2)', async ({ page }) => {
   // Copiapoa cinerea with Copiapoa humilis's key: the reference's own key for the name is kept, not the one in the link.
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384999'); await ready(page);
-  await expect(page.locator('.pill', { hasText: 'GBIF 5384013' })).toBeVisible();
+  await expect(page.locator('.pill[data-key^="5384013"]')).toBeVisible();
   await page.getByRole('button', { name: /^Add/ }).click();
   await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
   await expect(page.locator('h1.sci')).toContainText('Copiapoa cinerea');
   await expect(page.locator('.card', { hasText: 'Habitat rain season' })).toContainText('The sheet'); // the habitat is read, by name
   await more(page, 'Edit');
-  await expect(page.locator('.pill', { hasText: 'GBIF 5384013' })).toBeVisible(); // the record carries cinerea's key
+  await expect(page.locator('.pill[data-key^="5384013"]')).toBeVisible(); // the record carries cinerea's key
   // The same at the sowing form; and a name below species rank keeps the key it was given (the reference has none for it).
   await page.goto('/propagation/new?species=Copiapoa%20cinerea&key=5384999'); await ready(page);
-  await expect(page.locator('.pill', { hasText: 'GBIF 5384013' })).toBeVisible();
+  await expect(page.locator('.pill[data-key^="5384013"]')).toBeVisible();
   await page.goto('/plants/new?species=Copiapoa%20cinerea%20subsp.%20test&key=777'); await ready(page);
-  await expect(page.locator('.pill', { hasText: 'GBIF 777' })).toBeVisible();
+  await expect(page.locator('.pill[data-key^="777"]')).toBeVisible();
 });
 
 test('a species page opened from the catalogue starts at its top, on a short screen too (round eleven)', async ({ page }) => {
@@ -1487,7 +1487,7 @@ test('round fifty-one: a move into a place has an Undo that puts the plant back 
   // collection has opened, and Enter in a field does nothing while Add is disabled. Safari's engine on the PC opened the
   // collection after Enter, both times (round sixty-six; the all-engines run).
   await expect(page.locator('#species-name')).toHaveValue('Welwitschia mirabilis');
-  await expect(page.locator('.picker .pill.ok')).toHaveText('GBIF 5411106', { timeout: 15_000 });
+  await expect(page.locator('.picker .pill.ok')).toHaveAttribute('data-key', '5411106', { timeout: 15_000 });
   await expect(page.getByRole('button', { name: /^Add/ })).toBeEnabled();
   await page.locator('details.moredetails > summary').click();
   await page.locator('#f-field').fill('WM 1');

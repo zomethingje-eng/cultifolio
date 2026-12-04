@@ -99,3 +99,24 @@ export function restReason(p: PlantSeason): string {
 
 /** Whether the plant rests in this month (1 to 12) by its own season. */
 export const restsIn = (p: PlantSeason | null, month: number): boolean => !!p && p.season !== 'none' && p.rest.includes(month);
+
+/**
+ * A plant's rest months set beside its space's dry months (round 181; the review hand-off's 75.5): the two sets stated,
+ * and the months left where Today can count it as due by its rhythm. Months only, no advice (rule 3). Null where the plant
+ * has no rest months or its space keeps no month dry.
+ */
+export function restAndDry(rest: number[] | null | undefined, dry: number[] | null | undefined): { rest: string; dry: string; due: string; dueN: number } | null {
+  const r = [...new Set(rest ?? [])].filter((m) => m >= 1 && m <= 12), d = [...new Set(dry ?? [])].filter((m) => m >= 1 && m <= 12);
+  if (!r.length || !d.length) return null;
+  const left = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].filter((m) => !r.includes(m) && !d.includes(m));
+  const name = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const list = left.map((m) => name[m - 1]);
+  const due = !list.length ? 'in no month' : `in ${list.length === 1 ? list[0] : `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`}`;
+  return { rest: runs(r), dry: runs(d), due, dueN: left.length };
+}
+
+/** The months a plant grows (not its rest months) that its space keeps dry, for the space's page (round 181; 75.5). */
+export function growsWhenDry(p: PlantSeason | null, dry: number[] | null | undefined): number[] {
+  if (!p || !dry?.length) return [];
+  return [...new Set(dry)].filter((m) => p.season === 'none' || !p.rest.includes(m)).sort((a, b) => a - b);
+}

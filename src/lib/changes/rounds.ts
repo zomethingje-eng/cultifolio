@@ -135,6 +135,20 @@ export const ROUNDS: readonly Round[] = [
     ]
   },
   {
+    n: 181,
+    date: '2026-12-03',
+    reader: 'An import can be undone, and a sheet run again fills what it left empty.',
+    lines: [
+      "An import makes the spaces its sheet names, each listed so you can untick it, and can be undone for a day from My plants.",
+      "Running the same sheet again fills a field still empty on the plants it added, never one you set.",
+      "A sheet's Last watered, Last repotted and Pot columns give each plant its own dated lines.",
+      "Select mode can remove several plants at once, with a confirm and an Undo.",
+      "A plant's cultivar and cross are shown in full on a space's page, in an audit, in the photo walk and in the pickers.",
+      "No longer held… records a death with its cause, as one way to end a record; Delete is for a plant added by mistake.",
+      "A plant's page sets its rest months beside its space's dry months, and the space form groups its fields and says how to measure light."
+    ]
+  },
+  {
     n: 180,
     date: '2026-12-03',
     reader: "The exact localities of CITES-listed plants are no longer published again, and a genus prints as one sheet.",

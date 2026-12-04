@@ -49,7 +49,7 @@ test('a half-typed rank is not written into the name by a pick, and the key is f
   await expect(opt).toBeVisible();
   await opt.click();
   await expect(input).toHaveValue('Copiapoa cinerea'); // base: "Copiapoa cinerea var"
-  await expect(page.locator('.picker .pill.ok')).toContainText('GBIF 5384013');
+  await expect(page.locator('.picker .pill.ok')).toHaveAttribute('data-key', /^5384013/);
 });
 
 test('a qualifier and an unknown variety keep what was typed and file no key, and the row says so (B3)', async ({ page }) => {
@@ -63,7 +63,7 @@ test('a qualifier and an unknown variety keep what was typed and file no key, an
   expect(asked).toEqual(['Copiapoa cinerea']); // base: "Copiapoa cf. cinerea"
   await cf.click();
   await expect(input).toHaveValue('Copiapoa cf. cinerea'); // base: "Copiapoa cinerea"
-  await expect(page.locator('.picker .pill', { hasText: 'no key filed' })).toBeVisible();
+  await expect(page.locator('.picker .pill', { hasText: 'filed as written, with no reference key' })).toBeVisible();
   await expect(page.locator('.picker .pill.ok')).toHaveCount(0);
 
   await input.fill('Copiapoa cinerea var. invented');
@@ -72,7 +72,7 @@ test('a qualifier and an unknown variety keep what was typed and file no key, an
   await expect(v).toBeVisible();
   await v.click();
   await expect(input).toHaveValue('Copiapoa cinerea var. invented');
-  await expect(page.locator('.picker .pill', { hasText: 'no key filed' })).toBeVisible(); // base: GBIF 5384013, the species' key
+  await expect(page.locator('.picker .pill', { hasText: 'filed as written, with no reference key' })).toBeVisible(); // base: GBIF 5384013, the species' key
   // One Add files it: a pick that filed no key on purpose is not asked about again.
   await page.getByRole('button', { name: /^Add/ }).click();
   await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
@@ -91,7 +91,7 @@ test('a genus followed by capitalised words is offered as the genus with the res
   await expect(option(page, 'Echeveria lilacina')).toHaveCount(0); // not a species begun by what was typed
   await first.click();
   await expect(input).toHaveValue("Echeveria 'Lola'");
-  await expect(page.locator('.picker .pill.ok')).toContainText('GBIF 3084');
+  await expect(page.locator('.picker .pill.ok')).toHaveAttribute('data-key', /^3084/);
 });
 
 test('a reference row found by a similar spelling says so (A7, B2)', async ({ page }) => {

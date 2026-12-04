@@ -338,7 +338,7 @@ test('r61a G11: Today\'s photograph count and the list its line opens agree', as
   rows.push(['accession', 'ap1', 'acquired', dayAgo(400)], ['accession', 'ap2', 'acquired', dayAgo(400)], ['accession', 'ap3', 'acquired', dayAgo(20)]);
   await seeded(page, rows, '/?view=mine'); // round 135: the grower's species view has its own address
   const line = page.locator('.today .line', { hasText: 'without a photograph' });
-  await expect(line).toContainText('2 of 3 plants');
+  await expect(line).toContainText('2 plants held six months or more'); // round 181 (75.14, 3): the count no longer reads "of 3", a plant the rule leaves out
   await line.click();
   await expect(page).toHaveURL(/\/plants\?show=nophoto$/);
   await expect(page.locator('a.accrow')).toHaveCount(2);

@@ -268,9 +268,9 @@ test('round sixty: a death has an Undo; "Record…", not "Log"; Since watered sa
   await expect(page.getByRole('button', { name: 'Record…', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Water', exact: true }).click();
   await expect(page.locator('.card', { hasText: 'Since watered' }).locator('.val')).toHaveText('today');
-  await more(page, 'Died…');
-  await page.fill('#ev-cause', 'rot');
-  await page.locator('.evform button[type=submit]').click();
+  await more(page, 'No longer held…'); // round 181 (75.13): one way to end a record, Died its first choice
+  await page.fill('#deacc-cause', 'rot');
+  await page.locator('#deacc-save').click();
   await expect(page.locator('.toast')).toContainText('Death recorded');
   await expect(page.locator('.tlrow', { hasText: 'rot' })).toBeVisible();
   await page.locator('.toast .undo').click();

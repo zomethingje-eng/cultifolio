@@ -66,7 +66,7 @@ test('r80u layout 3: the section tabs fade their labels, not the bar: no mask, a
 
 test('r80u layout 4: from a species page the add form keeps one line under the name for its check, not three; typing brings the three back @phone', async ({ page }) => {
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
-  await expect(page.locator('.picker .pill.ok')).toContainText('GBIF', { timeout: 15_000 });
+  await expect(page.locator('.picker .pill.ok')).toContainText('matched to the reference', { timeout: 15_000 });
   const linked = (await page.locator('.picker .status').boundingBox())!.height;
   expect(linked).toBeLessThan(40);
   await page.locator('#species-name').press('End');

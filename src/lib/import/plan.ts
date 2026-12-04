@@ -43,6 +43,10 @@ export interface ImportRow {
    */
   mother?: string | null;
   motherHow?: string | null;
+  /** The last watering and repotting the sheet gives for this line's plants, each one dated line, and the pot (round 181; the review hand-off's 75.9). */
+  watered?: string | null;
+  repotted?: string | null;
+  pot?: string | null;
   /** What was not read as given, said on the row. */
   problems: string[];
   drop: boolean;

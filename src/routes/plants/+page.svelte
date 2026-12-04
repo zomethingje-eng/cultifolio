@@ -40,6 +40,7 @@
   import SelectMode from '$lib/ui/grow/SelectMode.svelte';
   import PlantsFoot from '$lib/ui/grow/PlantsFoot.svelte';
   import { backupReminder, hideNudge } from '$lib/ui/backup-reminder.svelte';
+  import { readImport, importedWords, forgetImport, type ImportMark } from '$lib/import/undo';
   import { backupLine } from '$lib/ui/backup-since';
   import InstallButton from '$lib/ui/InstallButton.svelte';
   import { isIos } from '$lib/ui/grow/ios';
@@ -209,6 +210,28 @@
   let view = $state<View>('rows');
   onMount(() => { const v = readSetting('cultifolio.plantsView', 'device'); if (v === 'grid' || v === 'table' || v === 'rows') view = v; });
   const setView = (v: View) => { view = v; writeSetting('cultifolio.plantsView', 'device', v); };
+  /** The last import, while it is under a day old and something it added is still here (round 181; 75.6). */
+  let lastImport = $state<ImportMark | null>(null);
+  let undoAsk = $state(false);
+  let undoBusy = $state(false);
+  let undoMsg = $state('');
+  $effect(() => {
+    if (!collection.ready || PAGE_IN_DEMO) return;
+    void collection.accessions;
+    lastImport = readImport(Date.now(), (x) => !!collection.accession(x));
+  });
+  async function undoLastImport() {
+    if (!lastImport || undoBusy) return;
+    undoBusy = true;
+    try {
+      const r = await collection.undoImport(lastImport.plants, lastImport.places);
+      forgetImport();
+      lastImport = null;
+      undoMsg = `The import was undone: ${r.plants === 1 ? '1 plant' : `${r.plants} plants`} removed${r.places ? ` and ${r.places === 1 ? '1 space' : `${r.places} spaces`}` : ''}; each plant is under No longer held, Removed.${r.kept.length ? ` ${r.kept.join(', ')} ${r.kept.length === 1 ? 'stays: something else is in it' : 'stay: something else is in them'}.` : ''}`;
+    } catch (e) {
+      undoMsg = `The import was not undone: ${collection.lastWriteError ?? (e instanceof Error ? e.message : String(e))}.`;
+    } finally { undoBusy = false; undoAsk = false; }
+  }
   /** The table under "All", grouped by space in walking order, plants with no space last. */
   // Each group's count and what its "Watered" acts on are every plant of the list in that space; its rows are those drawn so
   // far. Built from the drawn rows alone, a space past the first 200 counted only those and watered only those (round 181;
@@ -314,7 +337,16 @@
 
 <!-- With the list, not before it: drawn as the collection opened, the search and the chips pushed "Opening your
      collection…" down under the reader for the moment the page waits for its notices (round eighty-four; P2). -->
+<!-- Outside the list's block: an undo that empties the list still says what it did (round 181). -->
+{#if undoMsg}<p class="small" id="imported-undone" role="status">{undoMsg}</p>{/if}
 {#if opened && collection.accessions.length}
+{#if lastImport}
+  <!-- An import undone from here for a day (round 181; the review hand-off's 75.6), asked once more before it removes anything. -->
+  <p class="small notice" id="imported-undo">{importedWords(lastImport, (x) => !!collection.accession(x), localDate())}
+    {#if undoAsk}<span>Remove the plants it added{lastImport.places.length ? ', and the spaces it made if nothing else is in them' : ''}?</span> <button class="btn small" type="button" id="imported-undo-yes" onclick={undoLastImport} aria-disabled={undoBusy}>Yes, undo it</button> <button class="btn small" type="button" onclick={() => (undoAsk = false)}>Keep them</button>
+    {:else}<button class="linkish" type="button" id="imported-undo-btn" onclick={() => (undoAsk = true)}>Undo</button> <button class="linkish" type="button" onclick={() => { forgetImport(); lastImport = null; }}>Keep, and stop offering</button>{/if}
+  </p>
+{/if}
 <div class="toolrow plantstools">
   <input id="plants-q" class="searchbar" type="search" placeholder="Search plants…" aria-label="Search your plants" bind:value={q} />
   {#if !few}<select id="plants-sort" class="sortsel" aria-label="Sort" bind:value={sort}><option value="number">Newest first</option><option value="name">By name</option><option value="watered">Longest unwatered</option><option value="place">By space</option></select>{/if}

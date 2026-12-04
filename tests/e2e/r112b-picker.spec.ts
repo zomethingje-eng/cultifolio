@@ -173,7 +173,7 @@ test('r112b 7: keyboard alone moves, picks, and opens the "more" row; the combob
   }
   await field.press('Enter');
   await expect(field).toHaveValue('Welwitschia mirabilis');
-  await expect(page.locator('.picker .pill.ok')).toHaveText('GBIF 5275521');
+  await expect(page.locator('.picker .pill.ok')).toHaveAttribute('data-key', '5275521');
 });
 
 test('r112b 8: every row is at least 48 px tall @phone', async ({ page }) => {

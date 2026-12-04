@@ -65,7 +65,7 @@ test('r85k 1: an accepted name another page holds under another author draws no 
   await page.locator('#species-name').fill('Aloe vera');
   await expect(page.locator('.picker [role=option]', { hasText: 'Aloe vera' }).first()).toBeVisible();
   await leave(page);
-  await expect(page.locator('.picker .pill.ok')).toHaveText('GBIF 2777724');
+  await expect(page.locator('.picker .pill.ok')).toHaveAttribute('data-key', '2777724');
   await expect(page.locator('.picker .status')).not.toContainText('An older name of'); // base: "An older name of Aloe succotrina"
   await press(add(page));
   await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/); // base: the first press armed "Add as typed"
@@ -96,7 +96,7 @@ for (const how of ['leave', 'enter', 'straight'] as const) {
     await input.fill('Hoodia alstonii');
     if (how === 'leave') await leave(page);
     if (how === 'enter') await input.press('Enter');
-    if (how !== 'straight') await expect(page.locator('.picker .pill.ok')).toHaveText('GBIF 9269454'); // base: GBIF 5525665
+    if (how !== 'straight') await expect(page.locator('.picker .pill.ok')).toHaveAttribute('data-key', '9269454'); // base: GBIF 5525665
     await press(add(page));
     await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
     await expect.poll(() => stored(page, 'taxonKey'), { timeout: 15_000 }).toEqual([9269454]); // base: 5525665
@@ -113,7 +113,7 @@ test('r85k 3: two taps on Add, 120 ms apart, file one plant @phone', async ({ pa
   await page.route(/\/_app\/immutable\/(?:nodes|chunks)\//, async (r) => { await later(1500); await r.continue(); });
   await page.locator('#species-name').fill('Crassula ovata');
   await leave(page);
-  await expect(page.locator('.picker .pill.ok')).toHaveText('GBIF 5362063');
+  await expect(page.locator('.picker .pill.ok')).toHaveAttribute('data-key', '5362063');
   // In view before it is measured: a tap at a point below the window lands nowhere (round 138's medium fold moved Add
   // under the fold of a 720 px window).
   await add(page).scrollIntoViewIfNeeded();
@@ -201,7 +201,7 @@ test('r85k 8: a cultivar in „…“ is a cultivar of the species @phone', asyn
   await page.locator('#species-name').fill('Crassula ovata „Gollum“');
   await expect(page.locator('.picker .pill', { hasText: 'cultivar' })).toHaveText('cultivar'); // base: no cultivar pill
   await leave(page);
-  await expect(page.locator('.picker .pill.ok')).toHaveText('GBIF 5362063'); // base: "not in the backbone"
+  await expect(page.locator('.picker .pill.ok')).toHaveAttribute('data-key', '5362063'); // base: "not in the backbone"
   await press(add(page));
   await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
   expect(await stored(page, 'cultivar')).toEqual(['Gollum']);

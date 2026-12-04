@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { plantLabel } from '$lib/ui/plant-label';
   /**
    * One of the grower's plants, chosen from a list narrowed by what is typed above it (number, name or cultivar, every
    * word), as the new batch's "From which plant" is (round fifty-eight's filter, round eighty-seven's lineage, F4): the
@@ -25,7 +26,7 @@
   {/if}
   <select {id} bind:value aria-describedby={describedby}>
     <option value={null}>{none}</option>
-    {#each options as a (a.id)}<option value={a.id}>{accNo(a)} · {a.taxonName}{a.cultivar ? ` ‘${a.cultivar}’` : ''}{a.status !== 'growing' ? ` (${a.status})` : ''}</option>{/each}
+    {#each options as a (a.id)}<option value={a.id}>{accNo(a)} · {plantLabel(a)}{a.status !== 'growing' ? ` (${a.status})` : ''}</option>{/each}
   </select>
 </div>
 

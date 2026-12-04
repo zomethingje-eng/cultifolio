@@ -229,6 +229,17 @@ export function rowsFromSheet(rows: string[][], m: Mapping, header: boolean, tod
     const how = orNull(v.motherHow)?.toLowerCase();
     if (how) { if ((MOTHER_HOW as readonly string[]).includes(how)) r.motherHow = how; else { r.problems.push(`"taken as" ${v.motherHow} is not ${MOTHER_HOW.join(', ').replace(/, (\w+)$/, ' or $1')}; kept in the notes`); addNote(r, `Taken as: ${v.motherHow}`); } }
     if (r.motherHow && !r.mother) r.problems.push('"taken as" is given with no plant it was taken from; not linked');
+    // The last watering and repotting, each one dated line on the plant, and the pot (round 181; the review hand-off's
+    // 75.9). Not in the import key: the sheet's last watering changes as the grower keeps it, and the plant is the same plant.
+    // A date that is not read is said and kept in the notes, as an unread date acquired is.
+    for (const [f, word] of [['watered', 'Last watered'], ['repotted', 'Last repotted']] as const) {
+      const cell = orNull(v[f]);
+      if (!cell) continue;
+      const d = readDate(cell, today, opts.dateOrder ?? null);
+      if (d.d && /^\d{4}-\d{2}-\d{2}$/.test(d.d) && d.d <= today) r[f] = d.d;
+      else { r.problems.push(`${word.toLowerCase()} "${cell}" was not read as a day up to today; kept in the notes`); addNote(r, `${word}: ${cell}`); }
+    }
+    r.pot = orNull(v.pot);
     if (idCol >= 0) r.recordId = orNull(cellText(cells[idCol]));
     const q = orNull(v.qty);
     if (q) {

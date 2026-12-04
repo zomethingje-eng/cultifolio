@@ -35,7 +35,9 @@
       ? (space.ppfd == null || space.lightHours == null ? { what: 'Set its light', why: 'and its hours, in µmol/m²/s or lux, to compare its light' } : null)
       : space.floorC == null ? { what: 'Set its temperature', why: 'the coldest it gets or the heater holds, to compare it' } : null
   );
-  const askNight = $derived(view === 'windowsill' && space.floorC == null && !ask ? { what: 'Set its coldest temperature', why: 'to compare its winter night' } : null);
+  // The coldest it gets first, the easy figure, whether or not the light is set (round 181; the review hand-off's 75.3): it was
+  // asked only once the light was, so a windowsill with nothing set asked only for µmol or lux.
+  const askNight = $derived(view === 'windowsill' && space.floorC == null ? { what: 'Set its coldest temperature', why: 'to compare its winter night' } : null);
 
   // The small chart: the habitat's days and nights through its year, and the space's own temperature or light across it.
   const W = 260, H = 70, P = 4;
@@ -61,8 +63,8 @@
     </svg>
     <div class="cmptext">
       {#each lines as l (l.k)}<p id="cmp-{l.k}">{l.text}</p>{/each}
-      {#if ask}<p id="cmp-ask"><a class="tap" href="/places/{space.id}?edit=1">{ask.what}</a> {ask.why}.</p>{/if}
       {#if askNight}<p id="cmp-ask-night"><a class="tap" href="/places/{space.id}?edit=1">{askNight.what}</a> {askNight.why}.</p>{/if}
+      {#if ask}<p id="cmp-ask"><a class="tap" href="/places/{space.id}?edit=1">{ask.what}</a> {ask.why}.</p>{/if}
       <p class="small muted">{CLOSING} <a href="/species/{speciesHref}#year-panel">The species page</a> compares it month by month.</p>
     </div>
   </div>

@@ -305,7 +305,8 @@ test('r62a A40: on a phone nothing stands empty above "By place"', async ({ page
   await seeded(page, plants(2), '/today');
   await page.locator('li.stop').first().waitFor({ timeout: 30_000 });
   const gap = await page.evaluate(() => {
-    const h = document.querySelector('#water .secrule')!.getBoundingClientRect().top;
+    // Round 179: the month at the plants' habitats is the section's first content, above "By place"; the gap is to it.
+    const h = document.querySelector('#water')!.firstElementChild!.getBoundingClientRect().top;
     const above = [...document.querySelectorAll('#main > .page > *')].filter((e) => e.compareDocumentPosition(document.getElementById('water')!) & Node.DOCUMENT_POSITION_FOLLOWING).map((e) => e.getBoundingClientRect().bottom);
     return h - Math.max(...above);
   });

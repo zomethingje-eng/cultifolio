@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PlantName from '$lib/ui/PlantName.svelte';
   /**
    * Selection on My plants (round sixty; the grower review's §4, the self-review's experience item 10): "Select", tick the
    * plants, then Water, Move to a place, Print labels or Archive the ones ticked. Each action is one commit through the
@@ -37,6 +38,8 @@
   let moveTo = $state('');
   let moveWhy = $state('');
   let confirmArchive = $state(false);
+  /** Remove, with a count and a confirm (round 181; the review hand-off's 75.6): a first import gone wrong is mended at once. */
+  let confirmRemove = $state(false);
   $effect(() => {
     if (!on) return;
     document.body.classList.add('grow-selecting');
@@ -155,6 +158,32 @@
       busy = false;
     }
   }
+  async function askRemove() {
+    if (busy || !chosen.length) return;
+    confirmRemove = true;
+    await focusNext('#sel-remove-keep');
+  }
+  async function keepRemove() {
+    confirmRemove = false;
+    await focusNext('#sel-remove');
+  }
+  async function removeChosen() {
+    if (busy) return;
+    confirmRemove = false;
+    const ids = chosen.map((a) => a.id);
+    if (!ids.length) return;
+    busy = true;
+    try {
+      const n = await collection.removeMany(ids);
+      picked = new Set([...picked].filter((id) => !ids.includes(id)));
+      await focusNext('#sel-water');
+      toast.show(`${n} removed. Each is under No longer held, Removed.`, 8000, { label: 'Undo', run: () => { void Promise.all(ids.map((id) => collection.restore('accession', id))).then(() => toast.show('Undone: the plants are back.'), (e) => toast.show(`Not undone: ${e instanceof Error ? e.message : String(e)}.`)); } });
+    } catch (e) {
+      toast.show(`Not removed: ${collection.lastWriteError ?? (e instanceof Error ? e.message : String(e))}.`);
+    } finally {
+      busy = false;
+    }
+  }
   async function askArchive() {
     if (busy) return;
     if (!growing.length) { toast.show('Nothing growing is ticked.'); return; }
@@ -209,7 +238,7 @@
 {#if on}
   <ul class="selrows" aria-label="Plants to select">
     {#each plants as a (a.id)}
-      <li><label class="selrow"><input type="checkbox" checked={picked.has(a.id)} onchange={() => toggle(a.id)} /><span class="accno">{accNo(a)}</span> <SpeciesName name={a.taxonName} />{#if a.cultivar}{' '}‘{a.cultivar}’{/if}{#if a.locationId}<span class="muted where">{' · '}{collection.locationName(a.locationId)}</span>{/if}{#if a.status !== 'growing'}<span class="pill">{a.status}</span>{/if}</label></li>
+      <li><label class="selrow"><input type="checkbox" checked={picked.has(a.id)} onchange={() => toggle(a.id)} /><span class="accno">{accNo(a)}</span> <PlantName plant={a} />{#if a.locationId}<span class="muted where">{' · '}{collection.locationName(a.locationId)}</span>{/if}{#if a.status !== 'growing'}<span class="pill">{a.status}</span>{/if}</label></li>
     {/each}
   </ul>
   <!-- A group, not a toolbar: a toolbar promises the arrow keys, and each button here is its own Tab stop (round sixty-one; the accessibility review, 11). -->
@@ -229,6 +258,8 @@
         <p class="sheetfoot"><a href="/places#add">+ New space</a><button class="btn" type="button" onclick={closeMove}>Cancel</button></p>
         {#if moveWhy}<span class="small why" id="sel-move-why">{moveWhy}</span>{/if}
       </div>
+    {:else if confirmRemove}
+      <span>Remove {chosen.length} {chosen.length === 1 ? 'plant' : 'plants'}? {chosen.length === 1 ? 'It goes' : 'They go'} to No longer held, Removed, and can be brought back from there.</span><button class="btn danger" type="button" id="sel-remove-yes" onclick={removeChosen} aria-disabled={busy}>Yes, remove {chosen.length}</button><button class="btn" type="button" id="sel-remove-keep" onclick={keepRemove}>Keep</button>
     {:else if confirmArchive}
       <span>Archive {growing.length}? They leave the growing list and can be marked growing again.</span><button class="btn" type="button" id="sel-archive-yes" onclick={archive} aria-disabled={busy}>Yes, archive</button><button class="btn" type="button" id="sel-archive-keep" onclick={keep}>Keep</button>
     {:else}
@@ -236,6 +267,7 @@
       <button class="btn" type="button" id="sel-move" onclick={openMove} aria-disabled={busy || !chosen.length}>Move to a space</button>
       <button class="btn" type="button" id="sel-labels" onclick={labels} aria-disabled={!chosen.length}>Print labels</button>
       <button class="btn" type="button" id="sel-archive" onclick={askArchive} aria-disabled={busy || !growing.length}>Archive</button>
+      <button class="btn" type="button" id="sel-remove" onclick={askRemove} aria-disabled={busy || !chosen.length}>Remove{chosen.length ? ` ${chosen.length}` : ''}</button>
     {/if}
   </div>
 {/if}

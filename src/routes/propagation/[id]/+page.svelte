@@ -567,7 +567,7 @@
     <div class="rows">
       {#each raised as a}
         {@const own = collection.cover(a.id)}
-        <a class="azrow accrow" href={plantHref(a)}><span class="im">{#if own}<PhotoImg id={own.id} alt="" loading="lazy" />{:else}–{/if}</span><span><span class="nm"><span class="accno lead">{accNo(a)}</span><SpeciesName name={a.taxonName} /></span><span class="fam">{a.acquired ?? ''}{#if a.locationId}{' · '}{collection.locationName(a.locationId)}{/if}</span></span><span class="fig">{a.status}</span></a>
+        <a class="azrow accrow" href={plantHref(a)}><span class="im">{#if own}<PhotoImg id={own.id} alt="" loading="lazy" />{:else}–{/if}</span><span><span class="nm"><span class="accno lead">{accNo(a)}</span><PlantName plant={a} /></span><span class="fam">{a.acquired ?? ''}{#if a.locationId}{' · '}{collection.locationName(a.locationId)}{/if}</span></span><span class="fig">{a.status}</span></a>
       {/each}
     </div>
   {/if}

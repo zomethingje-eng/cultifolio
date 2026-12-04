@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PlantName from '$lib/ui/PlantName.svelte';
   /**
    * The photo walk (round eighty-seven, C12): a room of plants added one photograph at a time. Take a photograph, name
    * the plant with the add form's own name picker, checked against the reference as the add form checks it, then the
@@ -184,7 +185,7 @@
     <ul class="added" id="walk-added">
       {#each added as x (x.id)}
         {@const a = collection.accession(x.id)}
-        {#if a}<li><a href={plantHref(a)}><span class="accno">{accNo(a)}</span>{' '}<SpeciesName name={a.taxonName} />{#if a.cultivar}{' '}‘{a.cultivar}’{/if}</a><span class="muted small">{' '}{x.photo ? 'with its photograph' : `no photograph: ${x.why}`}</span></li>{/if}
+        {#if a}<li><a href={plantHref(a)}><span class="accno">{accNo(a)}</span>{' '}<PlantName plant={a} /></a><span class="muted small">{' '}{x.photo ? 'with its photograph' : `no photograph: ${x.why}`}</span></li>{/if}
       {/each}
     </ul>
     <p><a class="btn" href="/labels?acc={added.map((x) => x.id).join(',')}">Labels for these {added.length}</a></p>

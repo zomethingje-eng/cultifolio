@@ -27,7 +27,11 @@
   import { planNumbers, placesToMake, resolvePlace, splitPath, markSheet, numberKey, passOf, freshKeys, loosePaths, asPath, useSpecies, type ImportRow, type NumberPlan } from '$lib/import/plan';
   import { settlePlaces } from '$lib/ui/places-pending';
   import type { Accession } from '$lib/db/types';
-  import { commitImport, numbersSaid, type ImportResult } from '$lib/import/commit';
+  import { commitImport, numbersSaid, placeKey, recordOf, type ImportResult } from '$lib/import/commit';
+  import { fillsOf, fillWords, plantsOfDone } from '$lib/import/fill';
+  import { keepImport, forgetImport } from '$lib/import/undo';
+  import { backupReminder } from '$lib/ui/backup-reminder.svelte';
+  import { sync } from '$lib/sync/engine.svelte';
 
   onMount(() => { void collection.load(); });
   $effect(() => {
@@ -126,7 +130,18 @@
   let rows = $state<ImportRow[]>([]);
   let checks = $state<Map<string, NameCheck>>(new Map());
   let checking = $state(false);
-  let makePlaces = $state(false);
+  /**
+   * The sheet's spaces not here yet are made unless unticked (round 181; the review hand-off's 75.1): the location column
+   * is the grower's own word, and a small box left unticked threw it away for every plant. Each space can be unticked; a
+   * plant under one not made gets no space, and the space's name goes in its notes.
+   */
+  let makePlaces = $state(true);
+  let skipPlaces = $state<Set<string>>(new Set());
+  /** The lines imported before, as marked: a second run fills what the first left empty on their plants (round 181; 75.1). */
+  let doneMarked = $state.raw<ImportRow[]>([]);
+  /** The last import's Undo, once pressed: what went, and the spaces kept because something else is in them. */
+  let undone = $state<{ plants: number; places: number; kept: string[] } | null>(null);
+  let undoing = $state(false);
   let adding = $state<{ done: number; total: number } | null>(null);
   let result = $state<ImportResult | null>(null);
   let noName = $state(0);
@@ -176,7 +191,7 @@
   /** What the page says as it works, in one status line that is always there (round sixty-one; the accessibility review, 2). */
   let status = $state('');
   const look: Lookup = { entries: (slugs) => entriesFor(slugs), search: (q) => searchCatalogue(q, 5) };
-  function reset() { rows = []; checks = new Map(); result = null; noName = 0; repeatedHeader = 0; doneN = 0; doneRows = []; laterN = 0; droppedKeys = new Set(); droppedBeforeN = 0; plan = null; onlyNeeds = false; pathsAnswer = null; rereadMsg = ''; reviewedWith = ''; }
+  function reset() { skipPlaces = new Set(); doneMarked = []; undone = null; rows = []; checks = new Map(); result = null; noName = 0; repeatedHeader = 0; doneN = 0; doneRows = []; laterN = 0; droppedKeys = new Set(); droppedBeforeN = 0; plan = null; onlyNeeds = false; pathsAnswer = null; rereadMsg = ''; reviewedWith = ''; }
   function replan() {
     plan = collection.ready ? planNumbers(rows, new Set([...ledger, ...collection.accessions.map(accNo)]), collection.scheme, Number(localDate().slice(0, 4)), (n) => collection.isNumberTaken(n)) : null;
   }
@@ -226,6 +241,7 @@
     const marked = markSheet(next, { has: (k) => here.get(k), isHere: (id) => collection.exists('accession', id), dropped: droppedKeys, held: (no) => byNo.get(numberKey(no)) ?? [], plants: all });
     // A paste's lines a plant here answers to, kept so the grower can add them as new plants (round eighty-five; review-w W10).
     doneRows = mode === 'paste' ? marked.filter((r) => r.done) : [];
+    doneMarked = marked.filter((r) => r.done && !r.droppedBefore);
     hereKeys = here;
     // The ledger is read before the rows are set, so the review and its numbering sentence are drawn together and nothing
     // above the place box moves under a tap as the plan arrives (round sixty-three, the strict run).
@@ -277,6 +293,40 @@
   });
   const toMake = $derived(placesToMake([...new Set(live.map((r) => r.placePath).filter((p): p is string => !!p))], nodes));
   const plantsN = $derived(live.reduce((n, r) => n + r.qty, 0));
+  /** Whether a space path is not made: unticked, or inside one unticked. */
+  const blockedSegs = (segs: string[]) => segs.some((_, i) => skipPlaces.has(placeKey(segs.slice(0, i + 1))));
+  /** Whether a plant under this path gets a space: one here, or one this import makes. */
+  const pathMade = (path: string) => 'id' in resolvePlace(path, nodes) || (makePlaces && !blockedSegs(splitPath(path)));
+  const madeN = $derived(makePlaces ? toMake.filter((p) => !blockedSegs(p)).length : 0);
+  function tickPlace(segs: string[], on: boolean) {
+    const n = new Set(skipPlaces);
+    if (on) n.delete(placeKey(segs)); else n.add(placeKey(segs));
+    skipPlaces = n;
+  }
+  /** The lines imported before whose plants hold empty a field this sheet gives, and what would be filled. */
+  const fills = $derived.by(() => {
+    if (!collection.ready || !doneMarked.length) return { rows: [] as Array<{ r: ImportRow; plants: Accession[] }>, each: [] as Array<Record<string, unknown>> };
+    const here = hereKeys as Map<string, Accession>;
+    const out: Array<{ r: ImportRow; plants: Accession[] }> = [];
+    const each: Array<Record<string, unknown>> = [];
+    for (const r of doneMarked) {
+      const plants = plantsOfDone(r, (k) => here.get(k), (id) => (collection.exists('accession', id) ? collection.accession(id) : undefined));
+      const placeId = r.placeId ?? (r.placePath ? (() => { const h = resolvePlace(r.placePath!, nodes); return 'id' in h ? h.id : pathMade(r.placePath!) ? 'to be made' : null; })() : null);
+      const rec = recordOf(r, undefined, placeId) as unknown as Record<string, unknown>;
+      const fs = plants.map((a, i) => fillsOf(a, rec, i === 0)).filter((f) => Object.keys(f).length);
+      if (fs.length) { out.push({ r, plants }); each.push(...fs); }
+    }
+    return { rows: out, each };
+  });
+  /** Before a large import onto a device with plants, no sync and no backup in a week: Back up first (round 181; 75.6). */
+  const backupFirst = $derived(plantsN >= 50 && collection.accessions.length > 0 && !sync.configured && !!backupReminder.since && (!backupReminder.since.last || Date.now() - Date.parse(backupReminder.since.last) > 7 * 86_400_000));
+  async function undoImport() {
+    if (!result || undoing) return;
+    undoing = true;
+    try { undone = await collection.undoImport(result.added.map((a) => a.id), result.placeIds ?? []); forgetImport(); status = `The import was undone: ${undone.plants} plants removed.`; }
+    catch (e) { status = `The import was not undone: ${collection.lastWriteError ?? (e instanceof Error ? e.message : String(e))}.`; }
+    finally { undoing = false; }
+  }
   // A cross, or a cultivar under a genus alone, says what it is from its own line (round eighty-four; review-w W5).
   const statusOf = (r: ImportRow) => ownVerdict(r.name, r.nameKind) ?? checks.get(checkKey(r.name));
   /** The summary counts each line by the verdict its row shows (`nameVerdict`), so the two never disagree. */
@@ -322,7 +372,7 @@
     if (r.already || r.changed || r.problems.length || renumberedKeys.has(r.key)) return true;
     const c = statusOf(r);
     if (!c || c.s === 'near' || c.s === 'missing' || c.s === 'unchecked') return true;
-    return !!r.placePath && !r.placeId && !('id' in resolvePlace(r.placePath, nodes)) && !makePlaces;
+    return !!r.placePath && !r.placeId && !pathMade(r.placePath);
   };
   const needN = $derived(rows.filter(needs).length);
   const shown = $derived(onlyNeeds ? rows.filter(needs) : rows);
@@ -358,10 +408,11 @@
     if (r.placeId) return collection.locationName(r.placeId);
     if (!r.placePath) return '';
     const hit = resolvePlace(r.placePath, nodes);
-    return 'id' in hit ? collection.locationName(hit.id) : makePlaces ? `${splitPath(r.placePath).join(' › ')} (new)` : `${r.placePath}: not a space here, so no space unless made below`;
+    return 'id' in hit ? collection.locationName(hit.id) : pathMade(r.placePath) ? `${splitPath(r.placePath).join(' › ')} (new)` : `${r.placePath}: not made, so no space; its name goes in the notes`;
   };
   async function add() {
-    if (!plan || adding || !live.length || checking) return;
+    if (!plan || adding || (!live.length && !fills.rows.length) || checking) return;
+    undone = null;
     waterMsg = lastWatered && lastWatered > localDate() ? `${lastWatered} is in the future.` : '';
     if (waterMsg) { document.getElementById('imp-watered')?.focus(); return; }
     adding = { done: 0, total: plantsN }; // in plants, as the button counts them
@@ -369,12 +420,14 @@
     try {
       // No page goes into the example collection (a full load) while the plants are added (round sixty-three, the fix pass; R1, 2).
       const p = plan;
-      result = await keepWorking(() => commitImport(rows, checks, p, { makePlaces, lastWatered: lastWatered || null, onProgress: (done, total) => (adding = { done, total }) }));
+      result = await keepWorking(() => commitImport(rows, checks, p, { makePlaces, skipPlaces: [...skipPlaces], fill: fills.rows, lastWatered: lastWatered || null, onProgress: (done, total) => (adding = { done, total }) }));
+      // Undo from My plants for a day (round 181; 75.6): the import's moment and what it made, nothing else.
+      if (result.added.length) keepImport({ at: new Date().toISOString(), plants: result.added.map((a) => a.id), places: result.placeIds ?? [] });
       // A sheet with lines past this pass keeps the file: "Check names" again reads the next lines, the ones added now being here.
       if (!result.failed) {
         // The lines dropped in this pass stay dropped in the next (round sixty-seven; triage-66 R4).
         for (const r of rows) if (r.drop) for (const k of r.importKeys ?? []) droppedKeys.add(k);
-        rows = []; plan = null; reviewedWith = ''; if (!laterN) { text = ''; sheet = null; fileName = ''; }
+        rows = []; doneMarked = []; plan = null; reviewedWith = ''; if (!laterN) { text = ''; sheet = null; fileName = ''; }
       }
       else {
         // The rest stay for a second try; the added ones are on My plants. A line is one commit, so it is in whole or not at all.
@@ -383,7 +436,7 @@
         replan();
       }
     } catch (e) {
-      result = { added: [], renumbered: [], failed: { line: null, error: collection.lastWriteError ?? (e instanceof Error ? e.message : String(e)) }, doneKeys: [], alreadyHere: [], placesMade: 0, watered: null, ms: 0 };
+      result = { added: [], renumbered: [], failed: { line: null, error: collection.lastWriteError ?? (e instanceof Error ? e.message : String(e)) }, doneKeys: [], alreadyHere: [], placesMade: 0, placeIds: [], watered: null, ms: 0 };
     } finally {
       adding = null;
     }
@@ -426,13 +479,19 @@
       {#if result.alreadyHere.length}{@const k = result.alreadyHere.length}<p id="imp-already-here">Meanwhile {k === 1 ? 'one line was' : `${k} lines were`} imported elsewhere (in another tab, or by sync), so {k === 1 ? 'its plants were' : 'their plants were'} left out, never added twice: {result.alreadyHere.slice(0, 12).map((x) => (x.whole ? `line ${x.line}` : `line ${x.line} (${x.plants === 1 ? 'one plant' : `${x.plants} plants`} of it; the rest added)`)).join(', ')}{k > 12 ? ', …' : ''}.</p>{/if}
       {#if result.items}<p id="imp-items">{result.items.linked ? `Linked ${result.items.linked} plant${result.items.linked === 1 ? '' : 's'} numbered as an item to the plant holding ${result.items.linked === 1 ? 'its' : 'each one\'s'} accession number.` : ''}{#if result.items.unlinked.length}{' '}Added as plants of their own, not as items: {result.items.unlinked.map((u) => `line ${u.line} (${u.no}): ${u.why}`).join('; ')}.{/if}</p>{/if}
       {#if result.mothers}{#if result.mothers.failed}<p class="bad" id="imp-mothers">The plants each line was taken from were not linked: {result.mothers.failed}. The plants stand; set it in each plant's Edit.</p>{:else}<p id="imp-mothers">{result.mothers.linked ? `Linked ${result.mothers.linked} plant${result.mothers.linked === 1 ? '' : 's'} to the plant ${result.mothers.linked === 1 ? 'it was' : 'each was'} taken from.` : ''}{#if result.mothers.unlinked.length}{' '}Not linked, since the number names no single plant here: {result.mothers.unlinked.map((u) => `line ${u.line} (${u.no})`).join(', ')}; the number is in each plant's notes.{/if}</p>{/if}{/if}
+      {#if result.filled}{#if result.filled.failed}<p class="bad" id="imp-filled">The empty fields of the plants imported before were not filled: {result.filled.failed}.</p>{:else}<p id="imp-filled">Filled on plants imported before, where they held nothing: {result.filled.words}. Nothing they held was changed.</p>{/if}{/if}
+      {#if result.dated}{#if result.dated.failed}<p class="bad">The sheet's last watering and repotting lines were not recorded: {result.dated.failed}.</p>{:else}<p id="imp-dated">The sheet's last watering and repotting: {result.dated.lines} dated line{result.dated.lines === 1 ? '' : 's'} on the plants.</p>{/if}{/if}
       {#if result.watered}{#if result.watered.failed}<p class="bad">The last watering was not recorded: {result.watered.failed}. The plants stand; record it from Today or My plants.</p>{:else}<p>Last watered on {lastWatered || 'the date given'}: recorded on {result.watered.lines} plant{result.watered.lines === 1 ? '' : 's'}.</p>{/if}{/if}
       {#if result.failed}
         {#if result.failed.line === null}<p class="bad">Stopped before any plant was added: {result.failed.error}.{result.placesMade ? ` ${result.placesMade === 1 ? 'One new space was' : `${result.placesMade} new spaces were`} made, and stay${result.placesMade === 1 ? 's' : ''}; a second try finds ${result.placesMade === 1 ? 'it' : 'them'} and makes no other.` : ''} Every line is still in the list below.</p>
         {:else}<p class="bad">Stopped at line {result.failed.line}: {result.failed.error}. The lines before it were added; the rest, line {result.failed.line} with them, are still in the list below.</p>{/if}
       {/if}
       {#if !result.failed && laterN && sheet}<p id="imp-next-pass">{laterN === 1 ? 'One more line' : `${laterN} more lines`} of {fileName} {laterN === 1 ? 'is' : 'are'} still to come: <button class="linkish" type="button" onclick={() => review()}>check the next {laterN > MAX_ROWS ? MAX_ROWS : laterN}</button>.</p>{/if}
-      <p><a class="btn pri" href="/plants">See them on My plants</a> {#if result.added.length}<a class="btn" href="/labels?acc={result.added.map((a) => a.id).join(',')}">Labels for these</a>{/if}</p>
+      {#if undone}<p id="imp-undone">Undone: {undone.plants === 1 ? '1 plant' : `${undone.plants} plants`} removed{undone.places ? ` and ${undone.places === 1 ? '1 space' : `${undone.places} spaces`}` : ''}. {undone.plants ? 'Each is under No longer held, Removed, if you want one back. ' : ''}{#if undone.kept.length}{undone.kept.join(', ')} {undone.kept.length === 1 ? 'stays: something else is in it' : 'stay: something else is in them'}. {/if}The numbers given are not given again.</p>
+      {:else}
+      <p><a class="btn pri" href="/plants">{undone ? 'My plants' : 'See them on My plants'}</a> {#if result.added.length && !undone}<a class="btn" href="/labels?acc={result.added.map((a) => a.id).join(',')}">Labels for these</a> <button class="btn" type="button" id="imp-undo" onclick={undoImport} aria-disabled={undoing}>Undo this import</button>{/if}</p>
+      {#if result.added.length}<p class="small muted">Undo removes exactly the plants this import added and the spaces it made, if nothing else is in them. My plants offers it for a day.</p>{/if}
+      {/if}
     </div>
   </div>
 {/if}
@@ -525,7 +584,13 @@
          truly carried on from, and a line's further plants with it (the fix pass, R2 3 to 6). -->
     {#if plan && ((plan.renumbered.length && (plan.onFrom || plan.mixed || plan.own)) || (plan.extrasOn && plan.onFrom))}<p class="small" id="imp-numbered-on">{plan.onFrom ? `${plan.renumbered.length && plan.extrasOn ? 'Renumbered lines, and the further plants of a line of several,' : plan.renumbered.length ? 'Renumbered lines' : 'The further plants of a line of several'} carry on your sheet's own numbering, from ${plan.onFromHere ? `the highest number of that kind here, ${plan.onFrom}` : `its highest number, ${plan.onFrom}`}.` : plan.own ? 'Renumbered lines take this collection\'s next number by its own rule, since your sheet is numbered as this collection numbers.' : 'Renumbered lines take this collection\'s next number, since the numbers in your sheet do not all follow one pattern (the same letters before the digits, and either as many digits or none padded with a leading 0).'}</p>{/if}
     {#if loose.paths && rows.length}<label class="small makeplaces"><input type="checkbox" id="imp-paths" checked={pathsOn} onchange={(e) => (pathsAnswer = (e.currentTarget as HTMLInputElement).checked)} /> Read &gt; and / as a path, as in {loose.example} ({loose.paths === 1 ? 'one space' : `${loose.paths} spaces`} in this sheet); unticked, each is one space by that whole name</label>{/if}
-    {#if toMake.length}<label class="small makeplaces"><input type="checkbox" id="imp-make-places" bind:checked={makePlaces} /> Make {toMake.length === 1 ? 'this space' : `these ${toMake.length} spaces`}, which {toMake.length === 1 ? 'is' : 'are'} not here yet: {toMake.map((p) => p.join(' › ')).join(', ')}</label>{/if}
+    {#if toMake.length}
+      <label class="small makeplaces"><input type="checkbox" id="imp-make-places" bind:checked={makePlaces} /> Make {toMake.length === 1 ? 'this space' : `these ${toMake.length} spaces`}, which {toMake.length === 1 ? 'is' : 'are'} not here yet: {toMake.map((p) => p.join(' › ')).join(', ')}</label>
+      {#if makePlaces && toMake.length > 1}<ul class="mkplaces" id="imp-places" aria-label="Spaces to make">{#each toMake as p (p.join('\0'))}<li><label class="small check"><input type="checkbox" class="imp-place" checked={!skipPlaces.has(placeKey(p))} onchange={(e) => tickPlace(p, (e.currentTarget as HTMLInputElement).checked)} /> {p.join(' › ')}</label></li>{/each}</ul>{/if}
+      <p class="small muted" id="imp-places-why">A space not made is kept in each of its plants' notes, as "Space in the sheet: …".</p>
+    {/if}
+    {#if fills.rows.length}<p class="small notice" id="imp-fill">{fills.rows.length === 1 ? 'One line' : `${fills.rows.length} lines`} imported before {fills.rows.length === 1 ? 'has plants' : 'have plants'} holding nothing where this sheet gives something: {fillWords(fills.each as never)}. {plantsN ? 'They are filled as the plants are added' : 'Fill them below'}; nothing a plant holds is changed.</p>{/if}
+    {#if backupFirst}<p class="small notice" id="imp-backup-first">This device holds {collection.accessions.length} plants and {backupReminder.since?.last ? 'no backup from the last week' : 'no backup'}. <a href="/backup">Back up first</a>, so you can go back to the collection as it is. The import can also be undone from its done page, and from My plants for a day.</p>{/if}
     <div class="reviewopts">
       <label class="check"><input type="checkbox" id="imp-only-needs" bind:checked={onlyNeeds} /> Show only lines that need me ({needN})</label>
       <label class="watered"><span class="lab">Last watered, for every plant (if you know)</span><input id="imp-watered" type="date" bind:value={lastWatered} max={localDate()} oninput={() => (waterMsg = '')} aria-invalid={!!waterMsg} aria-describedby={waterMsg ? 'imp-watered-bad' : undefined} />{#if waterMsg}<span class="bad small" id="imp-watered-bad">{waterMsg}</span>{/if}</label>
@@ -574,7 +639,7 @@
       {/each}
     </ol>
     <div class="addbar">
-      <button class="btn pri" type="button" id="imp-add" onclick={add} aria-disabled={!!adding || !plantsN || checking}>{adding ? `Adding ${adding.done} of ${adding.total} plants…` : `Add ${plantsN} plant${plantsN === 1 ? '' : 's'}`}</button>
+      <button class="btn pri" type="button" id="imp-add" onclick={add} aria-disabled={!!adding || (!plantsN && !fills.rows.length) || checking}>{adding ? `Adding ${adding.done} of ${adding.total} plants…` : plantsN || !fills.rows.length ? `Add ${plantsN} plant${plantsN === 1 ? '' : 's'}${madeN ? ` and ${madeN} space${madeN === 1 ? '' : 's'}` : ''}` : `Fill ${fills.each.length} plant${fills.each.length === 1 ? '' : 's'} imported before`}</button>
       <span class="small muted">Each gets the number shown{[...plan.byRow.values()].some((x) => x.kept) ? ': its own from the sheet when free, else the next free one' : ''}.{adding ? ' Keep this page open until it is done.' : ''}</span>
     </div>
   </section>
@@ -613,6 +678,9 @@
   .muted { color: var(--ink3); }
   .small { font-size: var(--fs-md); }
   .makeplaces { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0; }
+  /* Round 181 (75.14, 5): "Use it" was 35 by 24 px; a finger's height now, the line unchanged. */
+  .linkish.use, .linkish.useall { display: inline-flex; align-items: center; min-height: var(--tap, 44px); padding: 0 4px; }
+  .mkplaces { list-style: none; margin: 0 0 4px 28px; padding: 0; }
   .addbar { position: sticky; bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; padding: 10px 12px; background: var(--card); border: 1px solid var(--rule); border-radius: var(--r); box-shadow: var(--sh); }
   .done .body { white-space: normal; font-family: var(--ui); font-size: var(--fs-md); }
   .done p { margin: 0 0 8px; }

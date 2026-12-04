@@ -111,7 +111,7 @@ test('r62bg 3: the import\'s words agree with what it files (the verification gr
   await expect(page.locator('#imp-make-places')).toBeVisible();
   await expect(page.locator('label.makeplaces').last()).toContainText('Cold frame (N/S), S/W window');
   await page.locator('#imp-add').click();
-  await expect(page.locator('#imp-done')).toContainText('4 plants added, numbered 2024-0001, 2007-0001 and 2026-0001 to 2026-0002.');
+  await expect(page.locator('#imp-done')).toContainText('4 plants added, numbered 2024-0001, 2007-0001 and 2026-0001 to 2026-0002, and 2 new spaces.'); // round 181: the sheet's spaces are made by default
   const got = await accessions(page);
   expect(got.find((a) => a.taxonName === 'Copiapoa cinerea')).toMatchObject({ nameAsReceived: 'Copia­poa cinerea' });
 });

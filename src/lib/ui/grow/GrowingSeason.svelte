@@ -7,7 +7,7 @@
    * its rest months, and says it is resting and why.
    */
   import { collection } from '$lib/db/collection.svelte';
-  import { seasonOf, suggestSeason, seasonWords, ruleWords, type Season, type SeasonFrom } from '$core/season';
+  import { seasonOf, suggestSeason, seasonWords, ruleWords, restAndDry, type Season, type SeasonFrom } from '$core/season';
   import { runs, type Year } from '$core/sheet';
   import type { Accession } from '$lib/db/types';
   import { toast } from '$lib/ui/toast.svelte';
@@ -17,7 +17,12 @@
   let { plant, year, readerLat, why = null }: { plant: Accession; year: Year | null; readerLat: number | null; why?: string | null } = $props();
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const set = $derived(seasonOf(plant));
+  /** Its space's dry months and where they are set (round 181; 75.5): set beside the rest months, stated, never advised. */
+  const cond = $derived(plant.locationId && collection.placeOf(plant.locationId) ? collection.conditions(plant.locationId) : null);
+  const dryBy = $derived(cond?.dryMonths?.length ? cond.from.dryMonths ?? null : null);
   const suggestion = $derived(suggestSeason(year, readerLat));
+  const both = $derived(set && set.season !== 'none' ? restAndDry(set.rest, cond?.dryMonths) : null);
+  const bothSuggested = $derived(!set && suggestion && suggestion.season !== 'none' ? restAndDry(suggestion.rest, cond?.dryMonths) : null);
   let editing = $state(false);
   let busy = $state(false);
   let f = $state<{ season: Season; rest: number[] }>({ season: 'winter', rest: [] });
@@ -65,10 +70,10 @@
   <summary class="secrule"><h2>Growing season</h2><div class="line"></div><span class="n" id="season-state">{stateLine}</span></summary>
   {#if !editing}
     {#if set}
-      <p id="season-set"><b>{seasonWords(set.season).replace(/^a /, 'A ').replace(/^no rest/, 'No rest')}</b>{#if set.season !== 'none'}, resting {set.rest.length ? runs(set.rest) : 'in no month'}{/if}; {fromWords(set)}. {#if set.season !== 'none'}Today does not count it as due in those months, and says it is resting.{:else}Today counts it as due by its rhythm all year, outside any months its space is kept dry.{/if} <button class="linkish" type="button" id="season-change" onclick={open}>Change</button></p>
+      <p id="season-set"><b>{seasonWords(set.season).replace(/^a /, 'A ').replace(/^no rest/, 'No rest')}</b>{#if set.season !== 'none'}, resting {set.rest.length ? runs(set.rest) : 'in no month'}{/if}; {fromWords(set)}. {#if set.season !== 'none'}Today does not count it as due in those months, and says it is resting.{#if both}{' '}<span id="season-dry">{dryBy ?? 'Its space'} is kept dry {both.dry}, so Today counts it as due by its rhythm only {both.due}.</span>{/if}{:else}Today counts it as due by its rhythm all year, outside any months its space is kept dry.{/if} <button class="linkish" type="button" id="season-change" onclick={open}>Change</button></p>
     {:else if suggestion}
       <p id="season-suggested"><b>Suggested: {seasonWords(suggestion.season)}</b>{#if suggestion.rest.length}, resting {runs(suggestion.rest)}{/if}, {ruleWords(suggestion, units.current)}.</p>
-      <p class="small muted">A suggestion read from the habitat's rain and temperature, not from this plant: nothing changes until you confirm it. Confirmed, Today does not count it as due in its rest months.</p>
+      <p class="small muted">A suggestion read from the habitat's rain and temperature, not from this plant: nothing changes until you confirm it. Confirmed, Today does not count it as due in its rest months.{#if bothSuggested}{' '}<span id="season-dry-ask">{dryBy ?? 'Its space'} is kept dry {bothSuggested.dry}, so confirmed, Today would count it as due by its rhythm only {bothSuggested.due}.</span>{/if}</p>
       <p class="acts"><button class="btn small" type="button" id="season-confirm" onclick={confirm} aria-disabled={busy}>Confirm</button> <button class="btn small" type="button" id="season-other" onclick={open}>Set another</button></p>
     {:else}
       <p id="season-none">No growing season set{why ? `: ${why}` : ''}. It is watered by its space's rhythm and dry months. <button class="linkish" type="button" id="season-open" onclick={open}>Set one</button></p>

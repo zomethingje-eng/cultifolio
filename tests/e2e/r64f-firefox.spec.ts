@@ -40,7 +40,7 @@ test.describe("Firefox's unanswered question about keeping the data", () => {
     await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013');
     await ready(page);
     await expect(page.locator('#species-name')).toHaveValue('Copiapoa cinerea');
-    await expect(page.locator('.pill', { hasText: 'GBIF 5384013' })).toBeVisible(); // the link's key, checked after the load
+    await expect(page.locator('.pill[data-key^="5384013"]')).toBeVisible(); // the link's key, checked after the load
     await page.getByRole('button', { name: /^Add/ }).click();
     await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
   });

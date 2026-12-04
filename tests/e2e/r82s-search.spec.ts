@@ -66,5 +66,5 @@ test('r82s 2: the picker shows and writes a variety with "var.", and files its k
   await expect(opt).not.toContainText('· variety');
   await opt.click();
   await expect(input).toHaveValue('Lithops lesliei var. luteoviridis'); // base: "Lithops lesliei luteoviridis"
-  await expect(page.locator('.picker .pill.ok')).toContainText('GBIF 3084002');
+  await expect(page.locator('.picker .pill.ok')).toHaveAttribute('data-key', /^3084002/);
 });

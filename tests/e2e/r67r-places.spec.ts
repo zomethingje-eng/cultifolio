@@ -201,9 +201,9 @@ test('R7: the death Undo is one commit, and only while the plant is still dead',
   await onePlant(page);
   await page.goto('/plants/rP1'); await ready(page);
   await page.locator('.idcard .cardmenu > button').click();
-  await page.locator('#card-menu [role=menuitem]', { hasText: 'Died…' }).click();
-  await page.fill('#ev-cause', 'rot');
-  await page.locator('.evform button[type=submit]').click();
+  await page.locator('#menu-deacc').click(); // round 181 (75.13): a death is recorded from No longer held…, Died its first choice
+  await page.fill('#deacc-cause', 'rot');
+  await page.locator('#deacc-save').click();
   await expect(page.locator('.toast')).toContainText('Death recorded');
   await countWrites(page);
   await page.locator('.toast .undo').click();

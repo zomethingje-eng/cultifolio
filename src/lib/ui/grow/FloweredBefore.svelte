@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PlantName from '$lib/ui/PlantName.svelte';
   /**
    * "Flowered this week in past years" on Today (round eighty-seven, F8): the plants whose own flower lines fall within
    * three days of today's date in an earlier year (`floweredThisWeekBefore`). A plain reading of the grower's log; nothing
@@ -24,7 +25,7 @@
     <ul>
       {#each list as f (f.id)}
         {@const a = collection.accession(f.id)}
-        {#if a}<li><a href={plantHref(a)}><span class="accno">{accNo(a)}</span>{' '}<SpeciesName name={a.taxonName} />{#if a.cultivar}{' '}‘{a.cultivar}’{/if}</a><span class="yrs">{' '}{f.years.map((y) => y.d).join(', ')}</span></li>{/if}
+        {#if a}<li><a href={plantHref(a)}><span class="accno">{accNo(a)}</span>{' '}<PlantName plant={a} /></a><span class="yrs">{' '}{f.years.map((y) => y.d).join(', ')}</span></li>{/if}
       {/each}
     </ul>
     <p class="small muted">From your own flower lines dated within three days of today in an earlier year. <a href="/plants/flowering">The flowering calendar</a>.</p>

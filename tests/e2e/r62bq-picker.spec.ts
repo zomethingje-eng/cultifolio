@@ -34,8 +34,8 @@ test('a species typed with a capitalised epithet is asked about, and is not said
   await input.fill('Copiapoa Tenuissima');
   await expect(page.locator('.picker [role=option]').first()).toBeVisible();
   await input.blur();
-  await expect(page.locator('.picker .pill.ok')).toContainText('GBIF 5384050'); // the check has answered
-  await expect(page.locator('.picker .pill', { hasText: 'not in the backbone' })).toHaveCount(0); // base: said, though GBIF was never asked about the species
+  await expect(page.locator('.picker .pill.ok')).toHaveAttribute('data-key', /^5384050/); // the check has answered
+  await expect(page.locator('.picker .pill', { hasText: 'not a name the reference holds' })).toHaveCount(0); // base: said, though GBIF was never asked about the species
   expect(asked.map((q) => q.toLowerCase())).toContain('copiapoa tenuissima'); // base: only "Copiapoa" is asked
 });
 

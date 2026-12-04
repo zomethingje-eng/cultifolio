@@ -3,7 +3,7 @@
  *
  * 1. No longer held: a plant given away is recorded with its reason, day and note; its page stays and says so first; it
  *    is listed under "No longer held"; Restore brings it back, and the log says each step.
- * 2. A death recorded through Died… is the plant's deaccession too, listed under "Died".
+ * 2. A death recorded through No longer held…, Died (its first choice since round 181), is the Died line with its cause and the plant's deaccession, listed under "Died".
  * 3. Items: an offset split off a plant is item A of its accession, a plant of its own under 2026-0012/A, with the
  *    accession's provenance; the address with a bare "/" finds it; an edit of the collector on the item is the accession's.
  * 4. A field number read as code and number, with a BCSS lookup the page links and never asks; nothing goes to BCSS.
@@ -16,6 +16,10 @@
 import { test, expect, type Page } from '@playwright/test';
 import { injectChanges } from './helpers/inject';
 import { ready, localDay, openFold } from './helpers/smoke';
+
+/** The Collector's record fold on Edit, opened if it is closed (round 181: closed unless one of its fields is filled). */
+async function openRecord(page: Page) { const d = page.locator('#ed-collector-rec'); if ((await d.getAttribute('open')) === null) await d.locator('summary').click(); }
+
 
 test.use({ serviceWorkers: 'block' });
 test.afterEach(async ({ page }) => { await page.unrouteAll({ behavior: 'ignoreErrors' }); });
@@ -61,11 +65,13 @@ test('r87t1 1: a plant given away is kept, listed under No longer held, and rest
   await expect(page.locator('#gone-empty')).toBeVisible();
 });
 
-test('r87t1 2: a death recorded through Died… is listed under No longer held, died', async ({ page }) => {
+test('r87t1 2: a death recorded through No longer held…, Died, is listed under No longer held, died', async ({ page }) => {
   await seed(page, [['r-die', { acc: '2026-0032', taxonName: 'Conophytum minimum' }]], '/plants/2026-0032');
-  await menu(page, 'Died…');
-  await page.locator('#ev-cause').fill('rot');
-  await page.getByRole('button', { name: 'Record', exact: true }).click();
+  await menu(page, 'No longer held…');
+  await expect(page.locator('#deacc-reason')).toHaveValue('died');
+  await page.locator('#deacc-cause').fill('rot');
+  await page.locator('#deacc-save').click();
+  await expect(page.locator('.tlrow', { hasText: 'rot' })).toContainText('Died');
   await expect(page.locator('#no-longer-held')).toContainText(`No longer held since ${localDay(0)}: died.`);
   await page.goto('/plants/gone'); await ready(page);
   await expect(page.locator('#gone-died')).toHaveText('Died');
@@ -94,6 +100,7 @@ test('r87t1 3: an offset split off is item A of its accession, with its provenan
   // The collector is the accession's: changed on the item, it is changed on the plant holding the number.
   await menu(page, 'Edit');
   await expect(page.locator('#ed-shared')).toContainText('saved on its 2 plants');
+  await openRecord(page);
   await page.locator('#ed-collector').fill('Brack, S., Lavranos, J.');
   await page.locator('.editform button[type=submit]').click();
   await expect(page.locator('#collection')).toContainText('by Brack, S., Lavranos, J.');
@@ -123,6 +130,7 @@ test('r87t1 5: ITF2 codes, the collection and the identification on Edit; a rena
   await expect(page.locator('#itf2-provenance')).toContainText('W: of wild source (read from the provenance)');
   await expect(page.locator('#id-qualifier')).toContainText('cf.: compare with (ITF2 cf.)');
   await menu(page, 'Edit');
+  await openRecord(page);
   await page.locator('#ed-prot').selectOption('G');
   await page.locator('.editform button[type=submit]').click();
   await expect(page.locator('#ed-ident-bad')).toContainText('G: not of wild source does not go with the provenance "wild-collected"');

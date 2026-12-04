@@ -63,6 +63,7 @@ export const DISCLOSURES: Disclosure[] = [
   { file: 'src/routes/plants/import/+page.svelte', cls: 'full', at: 'import', sel: '#imp-csv-paste-box' },
   { file: 'src/routes/plants/[acc]/+page.svelte', cls: 'hab', at: 'plant', sel: '#habitat' },
   { file: 'src/routes/plants/[acc]/+page.svelte', cls: 'why', at: 'plant-habitat', sel: '#habitat details.why' },
+  { file: 'src/routes/plants/[acc]/+page.svelte', cls: 'wide recfold', at: 'plant-edit', sel: 'details#ed-collector-rec' }, // round 181 (75.12)
   { file: 'src/lib/ui/RefPhotoOffer.svelte', cls: 'rpo link', at: 'plant', sel: 'details.rpo.link >> nth=0' },
   // Round 136: the plant page's one-line folds; the replaced note now sits inside the notes' fold, opened first.
   { file: 'src/routes/plants/[acc]/+page.svelte', cls: 'hab fold1', at: 'plant', sel: 'details#provenance' },
