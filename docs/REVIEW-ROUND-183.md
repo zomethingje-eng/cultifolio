@@ -157,3 +157,18 @@ Sent to the coordinator as exact changes; each is the hand-off's wording:
   "the deploy may go ahead".
 - The frost item on /about/how was shortened in this commit to keep r85a's visible words under 7,250 after the rebase
   onto 54a2c29 (7,263 to 7,249); its before and after are in REVIEW-ROUND-179.
+
+## The merge gate of ef719d8, and its fix
+
+The whole app gate on ef719d8 (rounds 175 to 183 with track B's 186 and 188) failed two of this track's tests; both were
+the tests, not the pages.
+
+- r183b 5 read `#first-ways a.way.pri` as soon as the page was ready, but the first-run card is drawn only once the
+  collection has opened (`Opening` until then): WebKit 3 of 3 and Chromium 1 of 3 alone read nothing. It now waits for
+  the card to be visible.
+- r85u A19 found "Kept on this device: a backup of a date this device cannot read", then lost it: since round 177 the
+  line, once what changed since the backup is read, is "Last backup on a date this device cannot read: 1 change since."
+  (`backupLine`), on purpose. The test reads the settled line in round 177's words, and still that it never says
+  "backup today".
+
+Each alone, 5 times in Chromium and 5 in WebKit, `--retries=0`: 20 of 20.

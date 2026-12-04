@@ -116,6 +116,8 @@ test("r183b 4: on a desktop the species' photograph is a 320 px square beside th
 
 test('r183b 5: the first-run card: ink, and a site button for the example', async ({ page }) => {
   await page.goto('/plants'); await ready(page);
+  // The card is drawn once the collection has opened, after the page is ready (the merge gate: read before it was there).
+  await expect(page.locator('#first-ways a.way.pri')).toBeVisible();
   const [way, ink] = await page.evaluate(() => [getComputedStyle(document.querySelector('#first-ways a.way.pri')!).backgroundColor, (() => { const p = document.createElement('p'); p.style.color = 'var(--ink)'; document.body.appendChild(p); const c = getComputedStyle(p).color; p.remove(); return c; })()]);
   expect(way).toBe(ink);
   const s = await page.locator('#try-sample').evaluate((e) => { const c = getComputedStyle(e); return { style: c.borderTopStyle, width: c.borderTopWidth, radius: parseFloat(c.borderTopLeftRadius) }; });

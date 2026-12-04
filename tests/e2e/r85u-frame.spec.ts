@@ -134,9 +134,12 @@ test.describe('A19: a backup mark Today cannot read', () => {
     await inject(page, plant('t1', '2026-0001', 'Copiapoa cinerea', [['accession', 't1', 'nameKind', 'species']]), Date.now() - 86_400_000, 'r85uuuuuuuuuuuu2');
     await setMeta(page, 'lastBackup', 'not a date');
     await page.goto('/today'); await ready(page);
-    const line = page.locator('.today .line', { hasText: 'Kept on this device' });
-    await expect(line).toContainText('Kept on this device: a backup of a date this device cannot read', { timeout: writeWait(15_000, 50) }); // r85base: "backup today"
-    await expect(line).not.toContainText('backup today');
+    // Since round 177 the line, once what changed since the backup is read, is "Last backup on a date this device cannot
+    // read: 1 change since." (backupLine); before that read it is the older "Kept on this device: a backup of a date this
+    // device cannot read". The line settled is round 177's.
+    const line = page.locator('.today .line', { hasText: /backup/i });
+    await expect(line).toContainText('Last backup on a date this device cannot read', { timeout: writeWait(15_000, 50) }); // r85base: "backup today"
+    await expect(line).not.toContainText(/backup today/i);
   });
 });
 
