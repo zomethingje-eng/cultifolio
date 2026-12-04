@@ -109,6 +109,16 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 213,
+    date: '2026-12-04',
+    reader: 'The daily copies of the growers\' registry are now kept for 30 days, and the about page says so.',
+    lines: [
+      'Each day\'s copy of the registry of growers and reports is deleted 30 days after it is written.',
+      'The copies of the editor\'s acts are kept.',
+      'A backup made by the version before restores into this one whole, tested on a file that version wrote.'
+    ]
+  },
+  {
     n: 211,
     date: '2026-12-04',
     reader: 'A photo round steps through a space photographing each plant, and Batches can list the seed you can offer an exchange.',
