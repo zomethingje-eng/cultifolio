@@ -12,6 +12,7 @@
   import { corrections, doneWords } from '$lib/corrections';
   import { dayText } from '$lib/changes/rounds';
   import { HAND } from '$lib/core/hand-list';
+  import DeskOpen from '$lib/ui/DeskOpen.svelte';
   $effect(() => {
     setCrumb([{ label: 'About', href: '/about' }, { label: 'Corrections' }]);
     return () => setCrumb([]);
@@ -23,7 +24,8 @@
 <PageHead title="Corrections" sub="What was wrong on a species page, whose error it was, and what was done." />
 <AboutNav at="corrections" />
 
-<p class="lead">Every figure here comes from a public source, and sources make mistakes, as this site does. When something is found wrong, it is listed here: the source's error as the source's, this site's as this site's. Once the editor's desk is open, a reader can report a problem from any species page, beside "Cite this page"; it goes to the editor, who checks it against the source. Nothing a reader sends changes a figure by itself.</p>
+<p class="lead">Every figure here comes from a public source, and sources make mistakes, as this site does. When something is found wrong, it is listed here: the source's error as the source's, this site's as this site's. A reader can report a problem from any species page, beside "Cite this page"; it goes to the editor, who checks it against the source. Nothing a reader sends changes a figure by itself.</p>
+<p id="desk-open"><DeskOpen /></p>
 
 {#if c.entries.length}
   <ol class="corr" id="corrections-list">

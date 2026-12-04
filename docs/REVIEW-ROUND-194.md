@@ -87,3 +87,22 @@ and finding your way, once the owner's three answers are in (the contact address
 
 None rebuilt. `starters.json` arrives with the next `--index` (the daily plan's index step), as round 188's sitemap
 files did. Until then, the front page shows the strip's six, as /about/how says.
+
+## Gate
+
+Run with round 196 on top (580390c), when the coordinator gave the slot on 4 December 2026:
+
+- The whole Chromium suite on 580390c (rounds 194 and 196 together; chromium, phone and files, no project filter):
+  1,334 passed, 7 skipped, none failed, none flaky.
+- The touched tests in WebKit and phone-WebKit with --retries=0 (r194b, r196b, r102a, r135b, r87l, r87u, r87p-pages,
+  r69p-disclosure, r145b-names-problems): 87 of 87.
+
+## Checked after the rollback of 941092c (4 December 2026)
+
+The coordinator asked: does any round call the counter object or the registry with a new op? Rounds 190, 194 and 196
+were checked against 941092c (the diff of src). None adds a Durable Object call, a registry read or a new op. The new
+server reads each fall back to "not read" and never throw:
+- the front page: the lead's dossier (`.catch(() => null)`, no six cards then); the family rows for the doors (no doors
+  then); `starters.json` (the strip's six then; read only where the manifest names it);
+- `/api/coverage`: the browse table the browse pages read, refusing with the same 503 they do.
+On the page, `Coverage.svelte` and `DeskOpen.svelte` read a failed or malformed answer as not read and say so (rule 2).

@@ -11,6 +11,8 @@
   import AboutNav from '../AboutNav.svelte';
   import { COUNTS_ON, liveCounts, countText, type Counts } from '$lib/ui/about-counts';
   import { revealHash, printOpens } from '$lib/ui/about-fold';
+  import DeskOpen from '$lib/ui/DeskOpen.svelte';
+  import Coverage from '$lib/ui/Coverage.svelte';
   $effect(() => {
     setCrumb([{ label: 'About', href: '/about' }, { label: 'How it is made' }]);
     return () => setCrumb([]);
@@ -788,6 +790,16 @@
     <li>Tested on 422 species, their exact records blurred: months within 1 °C, rain 15%, light 10%. The cold floor, read at one point, failed.</li>
   </ul>
   </details>
+  <!-- Round 196 (the review hand-off's 72): coverage by family, counted from the reference the site serves (/api/coverage). -->
+  <h3 id="coverage">Coverage by family</h3>
+  <p class="sum">How many of each door's families' pages have a habitat climate, and why the rest have none, counted from the reference as served.</p>
+  <Coverage as="table" />
+  <details class="full in-full"><summary>Why coverage is thin<span class="sr">: coverage by family</span></summary>
+  <ul class="rules">
+    <li>A family's coverage is thin where few of its wild records are placed to within 10 km inside its native range. Publishers often withhold or blur the locations of plants at risk of collection from the wild, and a record placed only to within 30 km is read only in the two regions above.</li>
+    <li>A page with no GBIF key has its records not asked, and a page whose range Kew does not state as native cannot tell wild records from cultivated ones; each says so.</li>
+  </ul>
+  </details>
   </section>
 
   <!-- ─────────────────────────── Extremes ─────────────────────────── -->
@@ -928,7 +940,7 @@
   <!-- ─────────────────────────── The figures at the top ─────────────────────────── -->
   <section aria-labelledby="notes">
   <h2 id="notes">The figures at the top</h2>
-  <p class="sum">The top of a species page answers six questions of the habitat, each with its source beside it. The Climate section further down draws the year in one chart, with the rest of the figures and the rules folded under it. A plant's own page puts the same figures beside the space it lives in, and gives no verdict.</p>
+  <p class="sum">The top of a species page answers six questions of the habitat, each with its source beside it. The year at the habitat, further down, draws it in one chart, with the rest of the figures and the rules folded under it. A plant's own page puts the same figures beside the space it lives in, and gives no verdict.</p>
   <details class="full in-full"><summary>The rules in full<span class="sr">: the figures at the top</span></summary>
   <ul class="rules">
     <li>"The habitat in six figures" sits above the photographs at every width, six answers in the same order on every page. Each answer's source says how much stands behind it: "CHELSA · 202 cells" for a figure read across the range (areas, where the records are placed only to within some km), "NASA POWER · 1 typical spot, 44 years" for one from the daily extremes, and the ground's own count of cells. Cold: the mean of the yearly lowest nights, the figure a zone is built on, with the record low and its year (or, when none is read, the coldest month's mean nightly low, named so); then the cold floor, the coolest month's nights across the range, and the range of the yearly lows. Heat: the warmest month's mean daily high and its range, and the hottest day in 100. Rain: the year's rain and its range, the season, the months under 5 mm, and, under 120 mm a year, "Fog and dew are not measured". Light: the lowest to the highest month's open-sky light. Air: humidity, the dryness of the air and the wind, lowest to highest month, and how much cooler the nights are than the days. Ground: the median elevation across the cells read, with its 10th to 90th percentile (ETOPO 2022, each cell's land mean), or the typical cell's on a page read before; its panel says the soil is not read yet, which the first screen leaves out. Each has its source, and the few-records mark where it applies.</li>
@@ -945,7 +957,7 @@
     <li>Under the name, the page's classes stand as chips, each only where the page holds it: the Köppen–Geiger class, the habitat's USDA zone as "Habitat zone", the CITES Appendix, and the records and cells the climate rests on. The RHS band is under How cold it gets, with its night. A page with a climate and no zone shows "USDA zone: not derived". Each opens its meaning on a press and links to its section.</li>
     <li>Under the strip of photographs, where a page holds both, a switch shows all of them, those iNaturalist does not mark cultivated, or those in cultivation, for the lead and the strip. Only what a source marks counts: iNaturalist marks each photograph, and Commons and GBIF photographs, which carry no mark, are under All alone.</li>
     <li>Lower on the page: "Where it grows wild" opens its facts with the ground, the typical cell's elevation from ETOPO 2022, and says that the range across the cells and the soil are not read yet. The photographs stand in rows by what their source marks, in the wild, in cultivation, and not marked, each with its count. A species of similar climate you grow says "You grow this" and comes first, decided in this browser from your collection, which is not sent. The record names the registers that accept the name, with each file's day and the id; what was looked for and is not there; and where each figure comes from, with the day it was read. "Cite this page" gives the site, the name, the build's day and the page's fingerprint, and its address.</li>
-    <li id="report-problem">Beside "Cite this page", once the editor's desk is open, "Report a problem with this page": which part (the name, the climate, the map, a photograph, the literature, something else), what is wrong in 500 characters, and where you read otherwise, which the editor sees as text, never as a link. For a photograph it asks which one from the page's list, or none in particular. It goes to the editor's desk. What arrives is a lead, never data: nothing a reader sends changes a figure; the editor checks it against the source. What was wrong, whose error it was and what was done are listed on <a href="/about/corrections">Corrections</a>, and a problem not yet looked at is not yet checked, which is not the same as none.</li>
+    <li id="report-problem">Beside "Cite this page", while the editor's desk is open, "Report a problem with this page" (<DeskOpen />): which part (the name, the climate, the map, a photograph, the literature, something else), what is wrong in 500 characters, and where you read otherwise, which the editor sees as text, never as a link. For a photograph it asks which one from the page's list, or none in particular. It goes to the editor's desk. What arrives is a lead, never data: nothing a reader sends changes a figure; the editor checks it against the source. What was wrong, whose error it was and what was done are listed on <a href="/about/corrections">Corrections</a>, and a problem not yet looked at is not yet checked, which is not the same as none.</li>
     <li>The order of a species page answers a grower's questions in turn. First what the plant is (the quoted summary, under the name), then how to keep it at home (the table, then the cultivation cards, the first open), then the hardiness of its habitat and its climate across the habitat. Then where it grows wild, its photographs, related species and its names and registers. Last, the record and where the page came from.</li>
     <li>The warmest month's mean daily high is in the chart's description and in the year panel's table.</li>
     <li>The rain a year: the median of the range's grid cells' own yearly totals; under the chart, how many months of the median year bring 25 mm or more. Each cell's twelve months are added first, then the middle of those totals is taken, or the halfway point between the two middle totals when the cells are even in number.</li>
@@ -1211,7 +1223,7 @@
        The allow-list, the never-list and the limits are printed from the code that applies them (rule 5). -->
   <section aria-labelledby="from-growers">
   <h2 id="from-growers">From growers</h2>
-  <p class="sum">A species page can hold growers' reports and guides, each one grower's own, signed and dated, kept apart from the habitat's figures. A grower writes one from their own record and can post it once the editor has opened posting; a first report is read before it appears. Nobody tests what one says.</p>
+  <p class="sum">A species page can hold growers' reports and guides, each one grower's own, signed and dated, kept apart from the habitat's figures. A grower writes one from their own record and can post it while the editor's desk is open (<DeskOpen />); a first report is read before it appears. Nobody tests what one says.</p>
   <details class="full in-full"><summary>The rules in full<span class="sr">: growers' reports and guides</span></summary>
   <ul class="rules">
     <li>A grower's report is one grower's account of one plant or batch. "From their record" means it was built from their own record in the app, so the grower's device says; the server cannot check it; "from memory" means it was written without one, and it says so on its face. A loss report is one of a plant that died. From memory a grower may also state the winter minimum, the dry months, the coldest night it came through and the months it flowered, and add one photograph from the device, each said as from memory.</li>
@@ -1258,7 +1270,7 @@
     <li>The picker's list shows the reference's species pages first, at most six. Then at most two names with no species page: the genus with a cultivar kept after it, and GBIF's name spelt as typed. GBIF's other names wait behind one row, "N more names in GBIF", which opens them below. Each group keeps its place while the two answers come in, and an answer to text since changed is dropped. GBIF's names are not filtered: its suggest answer marks no fossil taxon, so a fossil genus (Welwitschiapites, for "welw") can be among them.</li>
     <li>The species part never holds a qualifier, a rank and what follows it, a cultivar, an author or a field number. When the species is not found and the name is a genus followed by capitalised words, the genus alone is asked too.</li>
     <li>The names in a list you import are checked by hash group, then by the catalogue's search, never by GBIF's name service.</li>
-    <li>The about pages ask this site once for the reference's counts (<code>/api/counts</code>), which carries nothing of yours. The not-found page asks once for the species of the day (<code>/about/data/today</code>), which carries nothing of yours either; under a species address or the address of a page of your own collection it asks nothing.</li>
+    <li>The about pages ask this site once for the reference's counts (<code>/api/counts</code>) and coverage (<code>/api/coverage</code>), and whether the editor's desk is open (<code>/api/growers/open</code>), which carry nothing of yours. The not-found page asks once for the species of the day (<code>/about/data/today</code>), which carries nothing of yours either; under a species address or the address of a page of your own collection it asks nothing.</li>
     <li>A browse page's own requests (<code>/browse/data</code>) carry the view's query alone: its count as you tick regions on the map, its regions' counts, its species for a pin. A pin's changes are asked with that pin's query, one request a pin shown, as opening the view would. Nothing of your plants is sent, and the collection lens asks only by hash group.</li>
     <li>Two small cookies: your units (<code>cultifolio.units</code>), and once a site is set, its hemisphere (<code>cultifolio.hemi</code>).</li>
     <li>The app's service worker keeps the app on the device for use without a signal. It is installed from the second page this device opens on the site, or at once on a page of your own collection, or as soon as the device holds a collection (<a href="#on-device">in full below</a>).</li>

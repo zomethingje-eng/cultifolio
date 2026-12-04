@@ -4,9 +4,10 @@
    * data, the changes and the corrections (round 145), one row on every one of them, the page being read marked. A plain row of links, as the look
    * asks of a list in a nav (`plain`: underlined on hover), not the segmented pill the two pages had.
    */
-  let { at }: { at: 'about' | 'how' | 'formats' | 'data' | 'changes' | 'corrections' } = $props();
+  let { at }: { at: 'about' | 'questions' | 'how' | 'formats' | 'data' | 'changes' | 'corrections' } = $props();
   const LINKS = [
     { id: 'about', href: '/about', label: 'About' },
+    { id: 'questions', href: '/about/questions', label: 'Questions' }, // round 196: the questions growers ask first
     { id: 'how', href: '/about/how', label: 'How it is made' },
     { id: 'formats', href: '/about/formats', label: 'Formats' },
     { id: 'data', href: '/about/data', label: 'The data' },

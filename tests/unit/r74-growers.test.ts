@@ -40,7 +40,7 @@ const ALLOWED: Array<[string, RegExp]> = [
   ['src/routes/about/how/+page.svelte', /the listing is of "succulent species only"/],
   // the owner's own line on /about, approved for the footer (round eighty-seven, plan D5): a fact about who made the site,
   // not a pitch to one kind of grower
-  ['src/routes/about/+page.svelte', /Made by Jonathan, who grows cacti, succulents and rare bulbs/],
+  ['src/routes/about/+page.svelte', /Made by JF, who grows cacti, succulents and rare bulbs/], // round 196: by his initials
   // the footer's first line since round 155 (the look hand-off's 49, the owner's decision): what the site is, not who made it
   ['src/routes/+layout.svelte', /An independent plant reference\. Every figure names its source and the day it was read\./],
   // an item of an accession is an offset, a division or a bulb split, the plan's own words for a kind of propagation (round

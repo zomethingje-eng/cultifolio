@@ -130,6 +130,19 @@ export const ROUNDS: readonly Round[] = [
     ]
   },
   {
+    n: 196,
+    date: '2026-12-04',
+    reader: 'The About page says what the reference is not, what the site will not do, who pays, and how to reach its owner.',
+    lines: [
+      'About names its maker JF and gives one address for corrections, takedowns and societies: hello@cultifolio.com, also on the posting terms.',
+      'What this is not: the habitat figures are not care advice, with how many pages have no climate or no cold figures, and why.',
+      'What this site will not do, who pays the running costs, and what is kept if the site closes.',
+      "How it is made counts each door's families' pages with a habitat climate, and why the rest have none; a family page links it.",
+      'A Questions page answers ten first questions in two sentences each, with where each is said in full.',
+      "Corrections and How it is made say whether the editor's desk is open now, as the forms read it."
+    ]
+  },
+  {
     n: 195,
     date: '2026-12-04',
     reader: 'Scan the code on Sync now works in every browser with a camera, not only those that read QR codes themselves.',

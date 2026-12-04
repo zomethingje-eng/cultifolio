@@ -27,11 +27,11 @@ test('r87p 1: /about is the owner\'s page, served whole without JavaScript @phon
   expect(r?.status()).toBe(200);
   await expect(p).toHaveURL(/\/about$/);
   await expect(p.locator('h1')).toHaveText('About Cultifolio');
-  await expect(p.locator('#who + p.owner')).toContainText('Made by Jonathan, who grows cacti, succulents and rare bulbs and got tired of care advice that never said where it came from.');
+  await expect(p.locator('#who + p.owner')).toContainText('Made by JF, who grows cacti, succulents and rare bulbs and got tired of care advice that never said where it came from.');
   await expect(p.locator('article')).toContainText('No text about a species is generated.');
   await expect(p.locator('article')).toContainText('thousands of unit tests and browser tests');
   await expect(p.locator('nav.aboutnav a[aria-current="page"]')).toHaveText('About');
-  await expect(p.locator('nav.aboutnav a')).toHaveText(['About', 'How it is made', 'Formats', 'The data', 'Changes', 'Corrections']); // round 145: Corrections joins the row
+  await expect(p.locator('nav.aboutnav a')).toHaveText(['About', 'Questions', 'How it is made', 'Formats', 'The data', 'Changes', 'Corrections']); // round 145: Corrections joins the row; round 196: Questions
   await ctx.close();
 });
 
@@ -77,10 +77,10 @@ test('r87p 3: /changes lists the rounds, newest first, each with its date and it
   for (const n of [80, 81, 82, 84, 85, 86, 87, 91, 92, 93, 95, 98, 99, 100, 102, 103, 104, 105, 106, 107, 108, 111, 112, 113, 114, 115, 116, 117])await expect(page.locator(`#round-${n} a[href$="docs/REVIEW-ROUND-${n}.md"]`)).toHaveCount(1);
   await expect(page.locator('#round-83')).toHaveCount(0);
   // The one row of links, on every about page, the page being read marked.
-  for (const [path, label] of [['/about', 'About'], ['/about/how', 'How it is made'], ['/about/formats', 'Formats'], ['/about/data', 'The data'], ['/changes', 'Changes'], ['/about/corrections', 'Corrections']]) {
+  for (const [path, label] of [['/about', 'About'], ['/about/questions', 'Questions'], ['/about/how', 'How it is made'], ['/about/formats', 'Formats'], ['/about/data', 'The data'], ['/changes', 'Changes'], ['/about/corrections', 'Corrections']]) {
     await page.goto(path);
     await ready(page);
-    await expect(page.locator('nav.aboutnav a'), path).toHaveText(['About', 'How it is made', 'Formats', 'The data', 'Changes', 'Corrections']);
+    await expect(page.locator('nav.aboutnav a'), path).toHaveText(['About', 'Questions', 'How it is made', 'Formats', 'The data', 'Changes', 'Corrections']); // round 196: Questions
     await expect(page.locator('nav.aboutnav a[aria-current="page"]'), path).toHaveText(label);
   }
 });

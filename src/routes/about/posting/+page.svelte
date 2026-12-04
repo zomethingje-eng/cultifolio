@@ -10,6 +10,7 @@
   import { setCrumb } from '$lib/ui/crumb.svelte';
   import { NEVER } from '$lib/growers/report';
   import { WITHDRAWN_TEXT_DAYS } from '$lib/growers/limits';
+  import { CONTACT, CONTACT_HREF } from '$lib/ui/contact';
   $effect(() => {
     setCrumb([{ label: 'About', href: '/about' }, { label: 'Posting terms' }]);
     return () => setCrumb([]);
@@ -28,6 +29,8 @@
   <li><b>You may change or withdraw it</b> from the plant's page, or from My reports (a report written from memory has no plant), on any device that holds your collection. Its address then says it was withdrawn. Its photograph is deleted at once, and its text {WITHDRAWN_TEXT_DAYS} days after. Withdrawing takes it off this site; copies others made under the licence keep it. If you lose your collection and have no backup, your reports stay and only the editor can take them down.</li>
   <li><b>It is one grower's account.</b> Nobody tests what a report says. A reader follows it at their own judgment, in their own conditions. The site may change or close, and gives no warranty for what a report says.</li>
 </ol>
+<!-- Round 196 (the review hand-off's 72, decision 11): the takedown route the terms promise, the site's one address. -->
+<p id="posting-contact">To ask for a report to be taken down, for one of the reasons above, use "Report a problem with this report" under it, or mail <a href={CONTACT_HREF}>{CONTACT}</a>.</p>
 <p class="small"><a href="/about/how#from-growers">How growers' reports work, in full ›</a></p>
 
 <style>

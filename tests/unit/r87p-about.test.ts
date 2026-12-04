@@ -42,7 +42,8 @@ describe('r87p about 1: /about is the owner\'s page', () => {
     const src = raw(ABOUT);
     const who = /<section aria-labelledby="who">[\s\S]*?<p class="owner">([\s\S]*?)<\/p>/.exec(src);
     expect(who).not.toBeNull();
-    expect(who![1]).toContain('Made by Jonathan, who grows cacti, succulents and rare bulbs and got tired of care advice that never said where it came from.');
+    // Round 196: the owner named by his initials, JF (his decision of 4 December 2026); the glossary's sentence moved to "How AI was used".
+    expect(who![1]).toContain('Made by JF, who grows cacti, succulents and rare bulbs and got tired of care advice that never said where it came from.');
     expect(who![1]).toContain('Built with Claude;');
     // No biography beyond the line: no place, no job, no year.
     expect(who![1]).not.toMatch(/\b(?:lives|works|born|in [A-Z][a-z]+,|\d{4})\b/);

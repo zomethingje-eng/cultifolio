@@ -157,7 +157,9 @@ describe('2. summaries first, the rules one tap away (S11, A22)', () => {
     // Round 173 (review hand-off 64): 7,250 (7,226 then, the Commons sentence of round 111 gone): what posting sends and
     // keeps now (the draft id, the earlier texts kept, a withdrawn report's photograph and text deleted, a flag's grower,
     // the species page that asks for your own), privacy lines the reader needs to see without a tap.
-    expect(visibleWords(src)).toBeLessThan(7250);
+    // Round 196 (review hand-off 72): 7,300 (7,298 then): coverage by family (a heading, its summary and a fold's name, the
+    // table drawn from /api/coverage), and the summaries that said "once the desk is open" saying whether it is.
+    expect(visibleWords(src)).toBeLessThan(7300);
   });
   it('/about/formats: each section is its summary, the format in full one tap away', () => {
     const src = raw(FILE.formats);

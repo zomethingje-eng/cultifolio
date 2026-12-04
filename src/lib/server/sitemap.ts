@@ -21,7 +21,7 @@ export function sitemapUrls(index: IndexEntry[]): string[] {
   return sitemapParts(index).flatMap((p) => p.urls);
 }
 /** The pages that change with a deploy, not with a corpus build: the front page (its strip changes daily too) and the about pages. */
-const FIXED = ['/', '/about', '/about/how', '/about/formats', '/about/data', '/changes'];
+const FIXED = ['/', '/about', '/about/questions', '/about/how', '/about/formats', '/about/data', '/changes'];
 
 /**
  * The species pages in three tiers, each in files of its own (round 188, the review hand-off's round 73): pages with a habitat
