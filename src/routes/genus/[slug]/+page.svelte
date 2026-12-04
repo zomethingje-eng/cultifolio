@@ -82,7 +82,7 @@
 
 <style>
   .ehead { border-bottom: 1px solid var(--rule); padding-bottom: 12px; }
-  .h1 { margin: 10px 0 0; font-size: 2.5rem; font-weight: 400; line-height: 1.1; }
+  .h1 { margin: 10px 0 0; font-size: 2.75rem; font-weight: 400; line-height: 1.1; }
   .h1 i, .sec i { font-family: var(--serif); }
   .sub { margin: 6px 0 0; color: var(--ink2); }
   .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 32px; margin-top: 14px; }

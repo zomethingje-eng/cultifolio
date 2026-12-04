@@ -86,7 +86,7 @@
   .rcard { border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: var(--r-sm); padding: 14px 16px; margin: 0 0 14px; display: grid; gap: 14px; background: var(--card); }
   .rcard.loss { border-left-color: var(--bad); }
   .rcard.withphoto { grid-template-columns: minmax(120px, 180px) 1fr; }
-  .rphoto img { width: 100%; height: 100%; max-height: 240px; object-fit: cover; border-radius: var(--r-sm); background: var(--sunk); display: block; }
+  .rphoto img { width: 100%; height: 100%; max-height: 240px; object-fit: cover; border-radius: var(--r-card); background: var(--sunk); display: block; }
   .rbody { display: grid; gap: 6px; min-width: 0; }
   .rbody p { margin: 0; }
   .rtop { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; align-items: center; }

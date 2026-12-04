@@ -251,7 +251,7 @@
   .donetext a { color: inherit; text-decoration: underline; }
   .muted { color: var(--ink3); }
   .todaynote { margin: 8px 0 0; }
-  .linkish { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+  .linkish { color: inherit; }
   /* Tighter on a phone: the lines are a glance before the grower's own plants, not the page (round fifty, 4). */
   @media (max-width: 640px) {
     .today { margin: 8px 0 2px; }

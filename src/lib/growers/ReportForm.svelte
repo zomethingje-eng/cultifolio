@@ -640,6 +640,5 @@
   .postedbox { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--r-sm); padding: 12px 14px; margin: 0; }
   .next { list-style: none; padding: 0 0 0 12px; border-left: 3px solid var(--accent-soft); display: grid; gap: 10px; }
   .next li { display: grid; gap: 2px; }
-  .linkish { border: 0; background: none; padding: 0; font: inherit; color: var(--link, var(--accent)); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>

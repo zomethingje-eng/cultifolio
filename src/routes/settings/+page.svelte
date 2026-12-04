@@ -409,6 +409,6 @@
   .check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: var(--fs-md); font-weight: 600; color: var(--ink); cursor: pointer; }
   .check input { width: 20px; height: 20px; margin: 0 2px; flex: none; accent-color: var(--accent); }
   .fields input::placeholder { color: var(--ink3); opacity: 0.8; font-style: italic; }
-  .linkish { background: none; border: 0; padding: 0 4px; font: inherit; font-size: var(--fs-md); color: var(--ink3); cursor: pointer; text-decoration: underline; }
+  .linkish { padding: 0 4px; font-size: var(--fs-md); color: var(--ink3); }
   .muted { color: var(--ink3); }
 </style>

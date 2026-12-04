@@ -1551,7 +1551,7 @@
   .prose { max-width: 720px; font-size: var(--fs-base); line-height: 1.6; color: var(--ink); font-family: var(--ui); }
   /* Headings in the text face, the brief flush with the page under a rule (round eighty-seven's look; the review of stage
      2's pages, 8): the serif is the scientific names' alone, and its roman is never loaded. */
-  .prose h2 { font-family: var(--ui); font-weight: 400; font-size: 1.375rem; margin: 32px 0 8px; }
+  .prose h2 { font-family: var(--ui); font-weight: 400; font-size: 1.25rem; margin: 32px 0 8px; }
   .prose h3 { font-family: var(--ui); font-size: var(--fs-lg); margin: 20px 0 6px; }
   .prose p { margin: 0 0 12px; }
   .brief { background: none; border-radius: 0; box-shadow: none; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 4px 0 14px; margin: 0 0 18px; }

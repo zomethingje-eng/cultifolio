@@ -1453,7 +1453,7 @@
   :global(html[data-welcomed]) .welcome.quiet, .welcome.quiet.shown { display: flex; }
   /* dismissed on this device: hidden before first paint, by the flag app.html sets, until the state catches up at mount */
   :global(html[data-welcomed]) .welcome:not(.quiet) { display: none; }
-  .linkish { background: none; border: 0; padding: 0 4px; font: inherit; font-size: var(--fs-md); color: var(--accent); cursor: pointer; text-decoration: underline; }
+  .linkish { padding: 0 4px; font-size: var(--fs-md); }
   .welcome .linkish { color: var(--ink3); margin-left: 4px; }
   /* the featured strip: one row, scrolls sideways on a phone, six-up on a desktop */
   .featured { margin: 12px 0 2px; }
@@ -1533,7 +1533,7 @@
   .grow:hover .gname { text-decoration: underline; text-underline-offset: 2px; }
   .grow.open { background: var(--sunk); border-top-color: var(--ink); }
   .grow .gthumb.mono, .grow .gthumb:empty { display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-style: italic; font-size: var(--fs-2xl); color: var(--ink3); }
-  .grow .gthumb { width: 56px; height: 56px; border-radius: 2px; overflow: hidden; background: var(--sunk); }
+  .grow .gthumb { width: 56px; height: 56px; border-radius: 4px; overflow: hidden; background: var(--sunk); }
   .grow .gthumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .grow .gmap { width: 56px; aspect-ratio: 2 / 1; border-radius: var(--r-sm); overflow: hidden; background: var(--map-sea); }
   .grow .gmap :global(.map) { border-radius: 0; aspect-ratio: 2 / 1; }
@@ -1554,7 +1554,7 @@
 
   /* The lead (round eighty-seven; plan D1): the figure in a sentence, its trail as a table, the photograph beside it. */
   .lead { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; align-items: start; padding: 40px 0 28px; border-bottom: 1px solid var(--rule); }
-  .lead .leadh { margin: 10px 0 0; font-weight: 400; font-size: 2.375rem; line-height: 1.2; text-wrap: pretty; }
+  .lead .leadh { margin: 10px 0 0; font-weight: 400; font-size: 2.75rem; line-height: 1.2; text-wrap: pretty; }
   /* Round ninety-one: the figure marked in the icon's sunflower, a stroke behind it on white and a line under it on the dark
      ground (theme.css's --lead-mark and --lead-line); on this page alone. */
   .leadfig { font-variant-numeric: var(--figs); font-weight: 500; white-space: nowrap; background-image: var(--lead-mark); text-decoration: underline var(--lead-line) 5px; text-underline-offset: 8px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
@@ -1574,8 +1574,8 @@
   /* The front page (round 102): the pitch, the large box, "Try", then the proof and the rest, each under a rule. */
   .frontpitch { padding: 40px 0 20px; max-width: 54rem; }
   .frontkick { margin: 0; letter-spacing: 0.12em; }
-  .frontpitch h1 { margin: 18px 0 0; font-weight: 400; font-size: 3rem; line-height: 1.15; text-wrap: balance; }
-  .frontwhat { margin: 18px 0 0; font-size: 1.1875rem; line-height: 1.6; color: var(--ink2); max-width: 46rem; }
+  .frontpitch h1 { margin: 18px 0 0; font-weight: 400; font-size: 2.75rem; line-height: 1.15; text-wrap: balance; }
+  .frontwhat { margin: 18px 0 0; font-size: 1.25rem; line-height: 1.6; color: var(--ink2); max-width: 46rem; }
   /* The large box sits in the page, not pinned under the bar, until a search is typed (then it is pinned as ever). */
   .stickyhead.frontidle .toolrow { position: static; border-bottom: 0; margin-top: 4px; }
   /* One search box in view (round 102; the launch review): the bar's stand-in box, which only takes the cursor to the
@@ -1584,8 +1584,8 @@
   .toolrow.frontbox { max-width: 54rem; }
   .toolrow.frontbox .frontsearch { flex: 1; min-width: 0; }
   .frontsearch :global(.sitesearch) { max-width: none; }
-  .frontsearch :global(.site-search-box) { height: 56px; font-size: 1.1875rem; padding-left: 18px; border-width: 1.5px; }
-  .toolrow.frontbox .searchbar { font-size: 1.1875rem; min-height: 56px; padding-left: 18px; border-width: 1.5px; }
+  .frontsearch :global(.site-search-box) { height: 56px; font-size: 1.25rem; padding-left: 18px; border-width: 1.5px; }
+  .toolrow.frontbox .searchbar { font-size: 1.25rem; min-height: 56px; padding-left: 18px; border-width: 1.5px; }
   .tries { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 12px 0 28px; font-size: 0.9375rem; }
   .tries .trylabel { color: var(--mut); }
   .tries a { min-height: var(--tap); display: inline-flex; align-items: center; }

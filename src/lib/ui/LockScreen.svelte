@@ -161,7 +161,7 @@
 <style>
   .lockscreen { position: fixed; inset: 0; z-index: 1000; background: var(--bg); color: var(--ink); overflow: auto; display: flex; align-items: flex-start; justify-content: center; padding: max(48px, env(safe-area-inset-top)) 16px 32px; box-sizing: border-box; }
   .box { width: min(100%, 440px); }
-  h1 { font-size: 1.4rem; margin: 0 0 16px; }
+  h1 { font-size: 1.25rem; margin: 0 0 16px; }
   label { display: block; font-size: var(--fs-sm); font-weight: 600; color: var(--ink2); margin: 10px 0 4px; }
   .line { display: flex; gap: 8px; flex-wrap: wrap; }
   input[type='password'], input[type='text'] { flex: 1 1 180px; min-width: 0; font: inherit; font-size: var(--fs-md); min-height: var(--tap); padding: 6px 10px; border: 1px solid var(--field-edge); border-radius: var(--r); background: var(--field, var(--card)); color: var(--ink); box-sizing: border-box; }

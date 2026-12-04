@@ -177,6 +177,18 @@ export const ROUNDS: readonly Round[] = [
     ]
   },
   {
+    n: 190,
+    date: '2026-12-04',
+    reader: 'A slow page now shows a thin bar while it loads, and the tool pages share one look with the species page.',
+    lines: [
+      'A move between pages that takes longer than a moment shows a thin bar at the top, and the link you pressed stays marked.',
+      "Section titles on My plants, Today and the other tool pages are plain words in the ink, not small grey capitals.",
+      'Choices are drawn one way: joined buttons for views and units, underlined tabs for Plants, Spaces and Batches.',
+      'In the dark theme cards stand out from the band behind them, and paragraphs keep to a readable width.',
+      'The cold-night bar can be put away where it stands; More offers Install where the browser does; the footer links to the feed.'
+    ]
+  },
+  {
     n: 189,
     date: '2026-12-04',
     reader: 'A report being written is kept as typed, a loss can be written from memory, and the app asks once, at the right moment.',

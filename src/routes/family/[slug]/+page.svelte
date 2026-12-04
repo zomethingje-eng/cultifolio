@@ -46,7 +46,7 @@
 
 <style>
   .ehead { border-bottom: 1px solid var(--rule); padding-bottom: 12px; }
-  .h1 { margin: 10px 0 0; font-size: 2.375rem; font-weight: 400; line-height: 1.15; }
+  .h1 { margin: 10px 0 0; font-size: 2.75rem; font-weight: 400; line-height: 1.15; }
   .sub { margin: 6px 0 0; color: var(--ink2); }
   .near { margin: 10px 0 0; font-size: var(--fs-ui); line-height: 1.7; }
   .lbl { color: var(--mut, var(--ink3)); }

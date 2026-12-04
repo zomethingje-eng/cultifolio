@@ -102,5 +102,5 @@
   .spend summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; }
   .spend p { margin: 4px 0 0; }
   .spnote { font-style: normal; }
-  .linkish { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; min-height: var(--tap); display: inline-flex; align-items: center; }
+  .linkish { min-height: var(--tap); display: inline-flex; align-items: center; }
 </style>

@@ -651,7 +651,7 @@
 {/if}
 
 <style>
-  .linkish { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+  .linkish { font-weight: 600; }
   .hero { margin-top: 14px; }
   .hero .spthumb { max-height: 220px; }
   .top { display: contents; }

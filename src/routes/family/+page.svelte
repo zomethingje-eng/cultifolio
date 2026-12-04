@@ -33,7 +33,7 @@
 <p class="foot">A genus is counted in the family most of its species here are in. {RANGE_SOURCE}</p>
 
 <style>
-  .h1 { margin: 10px 0 0; font-size: 2.125rem; font-weight: 400; }
+  .h1 { margin: 10px 0 0; font-size: 2rem; font-weight: 400; }
   .lead { color: var(--ink2); margin: 8px 0 12px; }
   .fl { width: 100%; max-width: 720px; border-collapse: collapse; font-size: var(--fs-base); font-variant-numeric: tabular-nums lining-nums; }
   .fl thead th { text-align: left; font-size: var(--fs-sm); font-weight: 500; color: var(--mut, var(--ink3)); border-bottom: 1px solid var(--ink); padding: 6px 8px 6px 0; }

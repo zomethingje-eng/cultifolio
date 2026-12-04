@@ -742,7 +742,7 @@
   .donemark { cursor: default; background: none; color: var(--accent); }
   .row.done { border-left-color: var(--accent); }
   .row.done .lab { color: var(--accent); font-weight: 600; }
-  .linkish { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+  .linkish { color: inherit; }
   .stop { scroll-margin-bottom: 96px; } /* clear of the tab bar when a control is scrolled to (the second reviewer's phone check) */
   .btn.water { min-height: 44px; } /* a thumb's width */
   .nights > summary { cursor: pointer; font-size: var(--fs-md); font-weight: 600; color: var(--ink2); padding: 4px 0; }
@@ -756,7 +756,7 @@
     .row { font-size: var(--fs-md); }
   }
   /* Round 120 (MYPLANTS 28): each space one row, its pill and a chevron; the open one shows its plants, a tick each, and Done. */
-  .spaces .stop { border: 1px solid var(--rule); border-radius: var(--r); padding: 0; background: var(--bg); }
+  .spaces .stop { border: 0; border-radius: var(--r-card); padding: 0; background: var(--card-bg); box-shadow: var(--card-sh); } /* round 190 (76.16): a figure on the white 10 px card */
   .spaces .stop.open { border-color: var(--ink); }
   .spaces .stop.quiet .sname { font-weight: 400; color: var(--ink2); }
   .spaces .head { padding: 0; }
@@ -791,7 +791,7 @@
     .spaces { grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); align-items: start; }
     .spaces .stop { grid-column: 1; }
     .spaces .stop.open { display: contents; }
-    .spaces .stop.open > .head { grid-column: 1; border: 1px solid var(--ink); border-radius: var(--r); }
-    .spaces .stop.open > .body { grid-column: 2; grid-row: 1 / span 40; border: 1px solid var(--rule); border-radius: var(--r); padding-top: 4px; }
+    .spaces .stop.open > .head { grid-column: 1; border: 1px solid var(--ink); border-radius: var(--r-card); }
+    .spaces .stop.open > .body { grid-column: 2; grid-row: 1 / span 40; border: 0; box-shadow: var(--card-sh); background: var(--card-bg); border-radius: var(--r-card); padding-top: 4px; }
   }
 </style>

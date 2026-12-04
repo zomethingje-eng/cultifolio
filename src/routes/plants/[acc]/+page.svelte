@@ -1680,7 +1680,6 @@
   .tlphoto .thumb :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
   .tlphoto:hover .t { color: var(--accent); }
   .hvh { grid-template-columns: 1fr 1fr; }
-  .linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; text-decoration: underline; }
   .refuse { margin: 6px 0 0; font-size: var(--fs-md); color: var(--bad); }
   @media (max-width: 520px) { .hvh { grid-template-columns: 1fr; } }
   .muted { color: var(--ink3); }
@@ -1711,7 +1710,7 @@
   .hab > summary::-webkit-details-marker { display: none; }
   .hab > summary::before { content: '›'; display: inline-block; transition: transform 0.15s; color: var(--accent); font-size: var(--fs-lg); font-weight: 700; }
   .hab[open] > summary::before { transform: rotate(90deg); }
-  .hab > summary h2 { color: var(--accent); }
+  /* Round 190 (76.1): one colour for a section's title whether or not it folds; the arrow keeps the accent. */
   .hab > summary .n { margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   .hab .cards { margin-top: 6px; }
   .siteline { margin: 10px 0 0; font-size: var(--fs-md); }
@@ -1727,7 +1726,7 @@
   .tlrow.auto .t { color: var(--ink3); font-weight: 400; } /* a line the app wrote, or a place-wide action made, is set quieter than the grower's own (round twenty-five, 12) */
   a.tlrow:hover { text-decoration: none; }
   a.tlrow:hover .t { color: var(--accent); }
-  .linkish { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font: inherit; font-size: var(--fs-md); }
+  .linkish { font-size: var(--fs-md); }
   /* The deaccession's line on its own row above the removal's (round eighty-seven, t1). */
   .dangerrow { margin: 46px 0 10px; padding: 0; display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; font-size: var(--fs-md); color: var(--ink3); }
   .setup { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px; } /* wraps at 320 px with 200% text (r62ba N10) */

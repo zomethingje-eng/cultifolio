@@ -21,9 +21,11 @@
 </nav>
 
 <style>
-  .cswitch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; margin: 0 0 12px; border-radius: var(--r); background: var(--sunk); }
-  .cswitch a { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--tap); border-radius: var(--r-sm); color: var(--ink2); text-decoration: none; font-size: var(--fs-md); }
-  .cswitch a:hover { color: var(--ink); }
-  .cswitch a.on { background: var(--bg); color: var(--ink); font-weight: 600; outline: 1px solid var(--rule); }
+  /* Round 190 (the review hand-off's 76.7): page tabs, so underlined text, not a raised tab on a grey track: the one
+     shown in the ink with a 2 px ink line under it, the others in the muted ink on the section's own rule. */
+  .cswitch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0 0 12px; border-bottom: 1px solid var(--rule); }
+  .cswitch a { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--tap); color: var(--ink2); text-decoration: none; font-size: var(--fs-md); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color 120ms ease, border-color 120ms ease; }
+  .cswitch a:hover { color: var(--ink); border-bottom-color: var(--rule); }
+  .cswitch a.on { color: var(--ink); font-weight: 600; border-bottom-color: var(--ink); }
   .n { font-size: var(--fs-sm); color: var(--ink3); font-weight: 400; font-variant-numeric: tabular-nums; }
 </style>

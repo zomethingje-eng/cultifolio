@@ -684,7 +684,6 @@
   .addbar { position: sticky; bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; padding: 10px 12px; background: var(--card); border: 1px solid var(--rule); border-radius: var(--r); box-shadow: var(--sh); }
   .done .body { white-space: normal; font-family: var(--ui); font-size: var(--fs-md); }
   .done p { margin: 0 0 8px; }
-  .linkish { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
   .check { display: flex !important; grid-template-columns: none; align-items: center; gap: 8px; min-height: var(--tap); font-size: var(--fs-md); }
   .unmapped p, .dates legend, .dates p { margin: 0 0 4px; }
   .dates { border: 1px solid var(--rule); border-radius: var(--r); padding: 8px 12px; margin: 0; }

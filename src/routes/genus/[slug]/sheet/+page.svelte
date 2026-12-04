@@ -54,7 +54,6 @@
 <style>
   .sheet { max-width: 860px; }
   .back { margin: 10px 0 0; font-size: var(--fs-ui); }
-  .linkish { background: none; border: 0; padding: 0; color: var(--link); text-decoration: underline; font: inherit; cursor: pointer; }
   h1 i, .st i, .wo i { font-family: var(--serif); }
   h1 { margin: 12px 0 6px; font-size: 1.75rem; line-height: 1.2; }
   .lead { margin: 0 0 14px; color: var(--ink2); }

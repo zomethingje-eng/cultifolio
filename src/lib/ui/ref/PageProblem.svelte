@@ -108,6 +108,6 @@
   textarea, input:not([type='radio']) { font: inherit; }
   .pbtns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
   .pbtns .btn { min-height: 44px; }
-  .linkish { border: 0; background: none; padding: 0; font: inherit; color: var(--link, var(--accent)); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; }
+  .linkish { min-height: 32px; }
   p { margin: 0; }
 </style>

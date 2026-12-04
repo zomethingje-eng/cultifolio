@@ -47,8 +47,6 @@
   li { padding: 3px 0; border-top: 1px solid var(--rule2, var(--rule)); break-inside: avoid; }
   .com, .note, .foot { color: var(--ink2); }
   .note, .foot { font-size: var(--fs-head); margin: 6px 0 0; }
-  .linkish { border: 0; background: none; padding: 0; font: inherit; color: var(--link, var(--accent)); cursor: pointer; }
-  .linkish:hover { text-decoration: underline; }
   .since :global(.sciname) { font-family: var(--serif); }
   @media (max-width: 899px) { li a, .linkish { min-height: 44px; display: inline-flex; align-items: center; } }
 </style>

@@ -113,7 +113,6 @@
 
 <style>
   .path { margin: 2px 0 0; }
-  .linkish { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
   .bad { color: var(--bad); margin: 0; }
   .picker { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
   select, input { padding: 0.5em 0.8em; min-height: var(--tap); border: 1px solid var(--field-edge); border-radius: var(--r); background: var(--card); } /* an edge at 3:1 (round fifty-nine) */

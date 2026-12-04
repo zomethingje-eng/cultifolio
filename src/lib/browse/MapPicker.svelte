@@ -239,7 +239,7 @@
   .picker { width: min(1080px, 96vw); max-height: 92vh; padding: 16px 20px; border: 1px solid var(--ink); border-radius: 4px; background: var(--bg); color: var(--ink); font-variant-numeric: tabular-nums lining-nums; }
   .picker::backdrop { background: rgb(0 0 0 / 0.35); }
   .top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--ink); padding-bottom: 6px; }
-  h2 { margin: 0; font-size: 1.375rem; font-weight: 400; }
+  h2 { margin: 0; font-size: 1.25rem; font-weight: 400; }
   .x { border: 0; background: none; font: inherit; color: var(--link, var(--accent)); cursor: pointer; min-height: 32px; }
   .sub, .note, .keys, .src { color: var(--ink2); font-size: var(--fs-ui); margin: 8px 0; }
   .keys, .src { font-size: var(--fs-sm); color: var(--mut, var(--ink3)); }
@@ -278,7 +278,6 @@
   .lbl { color: var(--mut, var(--ink3)); }
   .go { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 4px; background: var(--ink); color: var(--bg); text-decoration: none; }
   .go:hover { background: var(--hov, var(--ink)); }
-  .linkish { border: 0; background: none; padding: 0; font: inherit; color: var(--link, var(--accent)); cursor: pointer; }
   .linkish:disabled { color: var(--mut, var(--ink3)); cursor: default; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   @media (max-width: 899px) {

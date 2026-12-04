@@ -82,7 +82,5 @@
   .ch.new { color: var(--ink); font-weight: 600; }
   .explain, .more, .foot { margin: 8px 0 0; font-size: var(--fs-ui); color: var(--ink2); }
   .foot { font-size: var(--fs-sm); color: var(--mut, var(--ink3)); }
-  .linkish { border: 0; background: none; padding: 0; font: inherit; color: var(--link, var(--accent)); cursor: pointer; }
-  .linkish:hover { text-decoration: underline; }
   @media (max-width: 899px) { .lab, .linkish { min-height: 44px; display: inline-flex; align-items: center; } }
 </style>

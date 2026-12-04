@@ -111,7 +111,6 @@
   .rt .num { text-align: right; }
   .rt a { text-decoration: none; }
   .rt a:hover { text-decoration: underline; }
-  .linkish { border: 0; background: none; padding: 0; font: inherit; color: var(--link, var(--accent)); cursor: pointer; }
   .foot { margin: 10px 0 0; font-size: var(--fs-sm); color: var(--mut, var(--ink3)); }
   @media (max-width: 899px) { .frame { aspect-ratio: 3 / 2; } .rt tbody th a { min-height: 44px; display: inline-flex; align-items: center; } }
   @media print { .frame { break-inside: avoid; } .more { display: none; } }

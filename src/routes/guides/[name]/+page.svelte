@@ -34,5 +34,5 @@
   .gfacts dd { margin: 3px 0 0; }
   .gbody { max-width: 42rem; }
   .gbody :global(.depart) { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 4px 14px; border-radius: 0 var(--r-sm) var(--r-sm) 0; margin: 14px 0; }
-  .gbody :global(img) { max-width: 100%; border-radius: var(--r-sm); }
+  .gbody :global(img) { max-width: 100%; border-radius: var(--r-card); }
 </style>

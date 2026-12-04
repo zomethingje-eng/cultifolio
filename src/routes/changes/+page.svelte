@@ -16,9 +16,7 @@
 </script>
 
 <SiteHead title="Changes" path="/changes" description="What changed on Cultifolio, round by round: a few plain lines for each, with a link to the full record." />
-<svelte:head>
-  <link rel="alternate" type="application/atom+xml" title="Cultifolio: what changed" href="/changes.atom" />
-</svelte:head>
+<!-- The feed's link is the layout's, on every page (round 190). -->
 
 <PageHead title="Changes" kick="About" places={false} sub="The site is reviewed and corrected in rounds. Each round's full record is in the source; these are a few lines of each, for a reader." />
 

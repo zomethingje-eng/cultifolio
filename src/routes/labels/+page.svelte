@@ -529,7 +529,7 @@
     :global(body) { background: #fff !important; padding: 0 !important; margin: 0 !important; }
     :global(#topbar), :global(#tabbar), :global(footer), .ui { display: none !important; }
     /* The app around the page is hidden for every printed page by the theme; said again here, where a stray card costs a sheet of labels (round sixty; the self-review's 6). */
-    :global(.install), :global(.frostbar), :global(.clockbar), :global(.vaultnote), :global(.toastregion), :global(.cmppill), :global(.tray), :global(.demobar), :global(.backupnudge), :global(.iosfirst) { display: none !important; }
+    :global(.install), :global(.frostbar), :global(.frostrow), :global(#navbar), :global(.clockbar), :global(.vaultnote), :global(.toastregion), :global(.cmppill), :global(.tray), :global(.demobar), :global(.backupnudge), :global(.iosfirst) { display: none !important; }
     :global(main.wrap) { max-width: none !important; padding: 0 !important; margin: 0 !important; }
     .sheets { margin: 0; gap: 0; overflow: visible; display: block; }
     .page { box-shadow: none; outline: 0; page-break-after: always; break-after: page; margin: 0; }

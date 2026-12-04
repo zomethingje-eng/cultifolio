@@ -54,5 +54,5 @@
   .rfig { margin: 6px 0 14px; }
   .copyrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
   #report-text { width: 100%; font: inherit; font-size: var(--fs-sm); }
-  .rfig img { max-width: 100%; max-height: 32rem; border-radius: var(--r-sm); display: block; }
+  .rfig img { max-width: 100%; max-height: 32rem; border-radius: var(--r-card); display: block; }
 </style>

@@ -95,7 +95,7 @@
   .files li { display: grid; gap: 2px; padding: 8px 0; border-top: 1px solid var(--rule2, var(--rule)); font-size: var(--fs-md); }
   .meta { font-size: var(--fs-sm); overflow-wrap: anywhere; }
   .acts { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; margin: 0; }
-  .linkish { background: none; border: 0; padding: 0; color: var(--link, var(--accent)); font: inherit; text-decoration: underline; cursor: pointer; min-height: var(--tap); }
+  .linkish { min-height: var(--tap); }
   .muted { color: var(--ink3); }
   .addform { display: grid; gap: 10px; margin-top: 8px; max-width: 480px; }
   .addform label { display: grid; gap: 4px; font-size: var(--fs-sm); color: var(--ink2); }

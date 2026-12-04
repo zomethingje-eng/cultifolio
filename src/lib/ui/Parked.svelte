@@ -30,5 +30,5 @@
 
 <style>
   .parked { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 10px 0 0; }
-  .linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; min-height: 36px; }
+  .linkish { min-height: 36px; }
 </style>

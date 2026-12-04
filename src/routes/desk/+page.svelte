@@ -348,5 +348,5 @@
   .gsearch { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin-bottom: 10px; }
   .desklog { padding-left: 1.1em; }
   .plain { overflow-wrap: anywhere; }
-  .linkish { border: 0; background: none; padding: 0; font: inherit; color: var(--link, var(--accent)); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; }
+  .linkish { min-height: 32px; }
 </style>

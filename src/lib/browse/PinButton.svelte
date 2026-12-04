@@ -40,8 +40,6 @@
   .hold { visibility: hidden; }
   .on { color: var(--ink2); }
   .w { color: var(--mut, var(--ink3)); }
-  .linkish { border: 0; background: none; padding: 0; font: inherit; color: var(--link, var(--accent)); cursor: pointer; }
-  .linkish:hover { text-decoration: underline; }
   .linkish:disabled { color: var(--mut, var(--ink3)); cursor: default; }
   .note { font-size: var(--fs-head); color: var(--ink2); }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

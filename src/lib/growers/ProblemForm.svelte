@@ -49,5 +49,5 @@
   fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 4px; }
   .pr { display: flex; gap: 8px; align-items: center; min-height: 32px; }
   .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-  .linkish { border: 0; background: none; padding: 0; font: inherit; color: var(--link, var(--accent)); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; }
+  .linkish { min-height: 32px; }
 </style>

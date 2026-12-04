@@ -137,7 +137,7 @@
   }
   @media print {
     /* The report alone, black on white: the app around it is left off, as the labels page does. */
-    :global(#topbar), :global(#tabbar), :global(footer), .ui, :global(.install), :global(.frostbar), :global(.clockbar), :global(.vaultnote), :global(.toastregion), :global(.cmppill), :global(.tray), :global(.demobar), :global(.backupnudge), :global(.iosfirst) { display: none !important; }
+    :global(#topbar), :global(#tabbar), :global(footer), .ui, :global(.install), :global(.frostbar), :global(.frostrow), :global(#navbar), :global(.clockbar), :global(.vaultnote), :global(.toastregion), :global(.cmppill), :global(.tray), :global(.demobar), :global(.backupnudge), :global(.iosfirst) { display: none !important; }
     :global(body) { background: #fff !important; color: #000 !important; }
     :global(main.wrap) { max-width: none !important; padding: 0 !important; }
     .report { margin: 0; color: #000; }

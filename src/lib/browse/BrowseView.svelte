@@ -268,7 +268,7 @@
   .modes label { display: flex; align-items: center; gap: 6px; min-height: 32px; }
   .show { margin-top: 12px; }
   .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; border-bottom: 1px solid var(--ink); padding-bottom: 6px; }
-  .count { margin: 0; font-size: 1.75rem; font-weight: 400; line-height: 1.2; }
+  .count { margin: 0; font-size: 1.625rem; font-weight: 400; line-height: 1.2; }
   .title { margin: 0; color: var(--ink2); }
   .pills { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; font-size: var(--fs-head); }
   .pills li { border: 1px solid var(--edge, var(--field-edge)); border-radius: 999px; padding: 1px 2px 1px 8px; display: flex; align-items: center; gap: 2px; }
@@ -284,7 +284,11 @@
   .tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 18px 16px; }
   .tiles li { min-width: 0; }
   .tiles a { display: flex; flex-direction: column; gap: 1px; color: inherit; text-decoration: none; }
-  .tiles a:hover .nm, .tiles a:focus-visible .nm { text-decoration: underline; }
+  /* Round 190 (the review hand-off's 76.22): a hover underlines the tile's name only; the site's hover on a .plain list
+     underlined every line of the tile. The name's line comes in over 120 ms. */
+  .tiles a:hover, .tiles a:focus-visible { text-decoration: none; }
+  .tiles a .nm { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 2px; transition: text-decoration-color 120ms ease; }
+  .tiles a:hover .nm, .tiles a:focus-visible .nm { text-decoration-color: currentColor; }
   .you { font-size: var(--fs-sm); font-weight: 600; color: var(--link, var(--accent)); }
   .tiles li.yours img, .tiles li.yours .noph { outline: 2px solid var(--link, var(--accent)); outline-offset: -2px; }
   .list tr.yours th { box-shadow: inset 3px 0 0 var(--link, var(--accent)); padding-left: 6px; }

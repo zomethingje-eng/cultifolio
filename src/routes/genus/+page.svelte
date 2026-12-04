@@ -34,7 +34,7 @@
 </table>
 
 <style>
-  .h1 { margin: 10px 0 0; font-size: 2.125rem; font-weight: 400; }
+  .h1 { margin: 10px 0 0; font-size: 2rem; font-weight: 400; }
   .lead { color: var(--ink2); margin: 8px 0 12px; max-width: 70ch; }
   .letters { display: flex; flex-wrap: wrap; gap: 2px; margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--ink); }
   .letters a { min-width: 30px; min-height: 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; }

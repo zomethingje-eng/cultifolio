@@ -130,7 +130,8 @@ test('r87 look 7: the footer says what the site is (round 155, the look hand-off
   await page.goto('/about/how'); await ready(page);
   const f = page.locator('footer.credits');
   await expect(f.locator('.made')).toHaveText('An independent plant reference. Every figure names its source and the day it was read. No text about a species is generated.');
-  await expect(f.locator('.links1 a')).toHaveText(['About', 'How it is made', 'Data', 'Formats', 'Changes', 'Source', 'Privacy', 'Compare species', 'Growers', 'Guides']);
+  // round 190 (track A's batch 6): Feed, the changes' Atom feed, beside Changes
+  await expect(f.locator('.links1 a')).toHaveText(['About', 'How it is made', 'Data', 'Formats', 'Changes', 'Feed', 'Source', 'Privacy', 'Compare species', 'Growers', 'Guides']);
   // the footer ends near the last link on a phone: no band of empty page under it but the tab bar's own room
   const box = (await f.boundingBox())!, last = (await f.locator('p').last().boundingBox())!;
   expect(box.y + box.height - (last.y + last.height)).toBeLessThan(160);

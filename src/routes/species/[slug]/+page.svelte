@@ -1331,7 +1331,7 @@
   /* One centred run of text: the sentence and its link were two flex columns, the link's words stacked, so the placeholder's
      text is one span and the flex box centres that (round fifty, 3). */
   .myph { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-top: 10px; }
-  .myph .ph { position: relative; display: block; padding: 0; border: 0; background: var(--sunk); border-radius: 2px; overflow: hidden; aspect-ratio: 1; cursor: zoom-in; }
+  .myph .ph { position: relative; display: block; padding: 0; border: 0; background: var(--sunk); border-radius: var(--r-card); overflow: hidden; aspect-ratio: 1; cursor: zoom-in; }
   .myph .ph :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
   .myph .pd { position: absolute; left: 7px; bottom: 6px; font-family: var(--mono); font-size: var(--fs-xs); color: #fff; background: rgba(8, 20, 16, 0.6); padding: 2px 6px; border-radius: var(--r-sm); }
   .species { max-width: var(--maxw); }
@@ -1525,7 +1525,7 @@
   .reltile { display: block; overflow: hidden; color: inherit; scroll-snap-align: start; }
   .reltile:hover { text-decoration: none; color: inherit; }
   .reltile:hover .rn { text-decoration: underline; text-underline-offset: 2px; }
-  .reltile img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: var(--sunk); border-radius: 2px; }
+  .reltile img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: var(--sunk); border-radius: var(--r-card); } /* round 190 (76.16): a photograph 80 px or larger at 10 px corners */
   .relim { display: block; position: relative; background: var(--sunk); }
   .relph { aspect-ratio: 1; }
   .relim:global(.failed)::after { content: 'did not load'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--ui); font-size: var(--fs-xs); color: var(--ink3); }
@@ -1564,7 +1564,6 @@
   .fields { display: grid; gap: 8px; padding: 10px 0 14px; }
   .fields textarea { width: 100%; font: inherit; font-size: 0.9375rem; font-family: var(--ui); line-height: 1.55; padding: 9px 12px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--card); color: var(--ink); min-height: 96px; }
   .end { display: flex; justify-content: flex-end; gap: 8px; }
-  .linkish { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font: inherit; }
   .acc { margin: 8px 0 0; }
   .acc > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) 24px; gap: 14px; align-items: center; padding: 10px 0; font-family: var(--ui); }
   .acc > summary::-webkit-details-marker { display: none; }

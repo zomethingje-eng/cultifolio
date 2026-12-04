@@ -128,7 +128,7 @@
   .find .searchbar { flex: 1 1 14rem; min-width: 0; min-height: var(--tap); }
   .today { margin: 24px 0 0; padding-top: 14px; border-top: 1px solid var(--rule); }
   /* The photograph's box is held at its shape before it loads, so the caption does not move when it arrives. */
-  .today img { display: block; width: 100%; max-width: 500px; height: auto; aspect-ratio: 4 / 3; object-fit: contain; border-radius: 4px; background: var(--rule2, var(--rule)); }
+  .today img { display: block; width: 100%; max-width: 500px; height: auto; aspect-ratio: 4 / 3; object-fit: contain; border-radius: var(--r-card); background: var(--rule2, var(--rule)); }
   .today figcaption p { margin: 8px 0 0; }
   .today .credit { font-size: var(--fs-md); color: var(--ink2); overflow-wrap: anywhere; }
 </style>

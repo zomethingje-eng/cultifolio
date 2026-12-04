@@ -83,5 +83,4 @@
   .mine { list-style: none; padding: 0; display: grid; gap: 12px; }
   .mine li { display: grid; gap: 2px; border-bottom: 1px solid var(--rule); padding-bottom: 10px; }
   .mt { font-weight: 600; }
-  .linkish { border: 0; background: none; padding: 0; font: inherit; color: var(--link, var(--accent)); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 </style>

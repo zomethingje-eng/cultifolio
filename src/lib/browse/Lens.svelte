@@ -77,8 +77,6 @@
   .show { display: inline-flex; border: 1px solid var(--edge, var(--field-edge)); border-radius: 4px; overflow: hidden; margin-top: 8px; }
   .show button { border: 0; background: var(--field, var(--bg)); color: var(--ink); font: inherit; padding: 4px 14px; cursor: pointer; min-height: 32px; }
   .show button[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
-  .linkish { border: 0; background: none; padding: 0; font: inherit; color: var(--link, var(--accent)); cursor: pointer; }
-  .linkish:hover { text-decoration: underline; }
   .lens :global(.sciname) { font-family: var(--serif); }
   @media (max-width: 899px) { .show button, .linkish, .mine a { min-height: 44px; } .mine a { display: inline-flex; align-items: center; } }
 </style>

@@ -623,7 +623,6 @@
 
 <style>
   .dangerrow { margin: 46px 0 10px; display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; font-size: var(--fs-md); color: var(--ink3); }
-  .linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; text-decoration: underline; }
   .idcard.flat { margin-top: 14px; }
   .rules { margin: 4px 0 2px; font-size: var(--fs-md); font-weight: 600; color: var(--ink2); }
   .muted { color: var(--ink3); }
@@ -672,7 +671,7 @@
   .spacemenu { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; padding: 10px; border: 1px solid var(--rule); border-radius: var(--r); }
   .spacemenu[hidden] { display: none; }
   .conds { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 14px 0; }
-  .cond { display: grid; gap: 1px; padding: 10px 12px; border-radius: var(--r); background: var(--sunk); font-size: var(--fs-sm); }
+  .cond { display: grid; gap: 1px; padding: 10px 12px; border-radius: var(--r-card); background: var(--card-bg); box-shadow: var(--card-sh); font-size: var(--fs-sm); } /* round 190 (76.16): a figure on the white 10 px card */
   .cond b { font-size: var(--fs-lg, 1.15rem); color: var(--ink); }
   .spacerows { list-style: none; margin: 18px 0 0; padding: 0; border-top: 1px solid var(--rule); }
   .spacerows li > * { display: grid; width: 100%; min-height: 56px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--rule); background: none; color: inherit; font: inherit; text-align: start; text-decoration: none; cursor: pointer; }

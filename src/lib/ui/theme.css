@@ -132,7 +132,7 @@
      (--fs-xs, --fs-head), small text 13 (--fs-sm), secondary text and controls 15 (--fs-md, --fs-ui), running text 16
      (--fs-base), a sub-heading 18 (--fs-lg, --fs-xl), a section title and a tile's value 26 (--fs-2xl, --fs-tile), a big
      figure 30 (--fs-figure), the species' name 50 (--fs-name); on a phone the title 20, the figure 20, the name 30. */
-  --fs-tile: 1.625rem; --fs-figure: 1.875rem; --fs-name: 3.125rem;
+  --fs-tile: 1.625rem; --fs-figure: 2rem; --fs-name: 3.125rem;
   /* Round 154: the bands a section sits on, the card, and the six measures' colours (each 4.5:1 or more as text on the
      card and on its band, in both themes; a colour never carries meaning alone). */
   --band-plain: var(--bg); --band-sunk: var(--sunk); --band-cool: #f1f5f8; --band-green: #f2f5f0; --band-warm: #faf6ee;
@@ -166,7 +166,7 @@
     --bad: #e08a76; --bad-soft: #31201c;
     --map-sea: #15201f; --map-land: #2e3630; --map-coast: #5b6862;
     --warm-ink: #e0b57c;
-    --band-cool: #172027; --band-green: #18201a; --band-warm: #221e17; --card-bg: #1d201e; --card-sh: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04);
+    --band-cool: #172027; --band-green: #18201a; --band-warm: #221e17; --card-bg: #232725; --card-sh: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04);
     --m-cold: #8bb8d6; --m-heat: #eb9a76; --m-rain: #70c4c4; --m-light: #dcbb5f; --m-air: #b4a8de; --m-ground: #c9b48c;
     color-scheme: dark;
   }
@@ -182,7 +182,7 @@
   --bad: #e08a76; --bad-soft: #31201c;
   --map-sea: #15201f; --map-land: #2e3630; --map-coast: #5b6862;
   --warm-ink: #e0b57c;
-  --band-cool: #172027; --band-green: #18201a; --band-warm: #221e17; --card-bg: #1d201e; --card-sh: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --band-cool: #172027; --band-green: #18201a; --band-warm: #221e17; --card-bg: #232725; --card-sh: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04);
   --m-cold: #8bb8d6; --m-heat: #eb9a76; --m-rain: #70c4c4; --m-light: #dcbb5f; --m-air: #b4a8de; --m-ground: #c9b48c;
   color-scheme: dark;
 }
@@ -318,7 +318,7 @@ h1.sci { font-family: var(--serif); font-style: italic; font-size: 2rem; line-he
 .azrow .nm, .tile .nm { overflow-wrap: anywhere; }
 h1.sci i { font-style: italic; }
 h1.sci .auth { font-family: var(--ui); font-style: normal; font-size: var(--fs-md); color: var(--ink3); font-weight: 400; letter-spacing: 0; } /* wraps within itself at 320 px (round eighty-six; P4) */
-h1.q, h3.q { font-family: var(--serif); font-size: 1.875rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.15; margin: 0 0 14px; }
+h1.q, h3.q { font-family: var(--serif); font-size: 2rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.15; margin: 0 0 14px; }
 .vern { font-size: var(--fs-md); color: var(--ink2); margin: 5px 0 0; }
 h2.sec { font-size: var(--fs-xs); letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink3); font-weight: 700; margin: var(--section-gap) 0 8px; font-family: var(--ui); scroll-margin-top: 108px; /* under the top bar and the sticky section row */ }
 h2.sec:first-child { margin-top: 14px; }
@@ -365,7 +365,7 @@ nav.tabs a.on { background: var(--ink); color: var(--bg); }
 .cards .card, .stat { padding: 15px 16px; }
 .cards > .card:only-child { grid-column: 1 / -1; }
 .card .lab { font-size: var(--fs-xs); letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink3); font-weight: 700; }
-.card .val { font-family: var(--mono); font-size: 1.562rem; font-weight: 500; letter-spacing: -0.02em; margin: 7px 0 2px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.card .val { font-family: var(--mono); font-size: 1.625rem; font-weight: 500; letter-spacing: -0.02em; margin: 7px 0 2px; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .card .val .u { font-size: var(--fs-md); color: var(--ink3); margin-left: 2px; }
 .card .sub { font-size: var(--fs-md); color: var(--ink2); line-height: 1.5; }
 .gauge { height: 5px; background: var(--sunk); border-radius: 3px; margin: 9px 0; overflow: hidden; }
@@ -405,7 +405,7 @@ nav.tabs a.on { background: var(--ink); color: var(--bg); }
 .searchbar:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .searchbar:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .toollab { font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; font-size: var(--fs-xs); color: var(--ink3); }
-.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--field-edge); border-radius: 1.25rem; overflow: hidden; box-shadow: var(--sh); background: var(--card); max-width: 100%; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--field-edge); border-radius: var(--r-ctl); overflow: hidden; box-shadow: var(--sh); background: var(--card); max-width: 100%; }
 /* A segment's words wrap inside it when the group meets the window's edge, instead of running under the group's clipped
    edge (round eighty-six; outside review B's 3, and at 320 px with 200% text the about pages' "Formats" and the front
    page's "Family" ran out of sight). At ordinary sizes there is room and nothing wraps. */
@@ -607,7 +607,7 @@ input[type='checkbox'], input[type='radio'] { width: 20px; height: 20px; accent-
 details > summary { cursor: pointer; min-height: var(--tap); }
 details.why > summary { min-height: var(--tap); }
 /* The small uppercase label, one style wherever it stands (it was seven classes with seven sizes and spacings). */
-.eyebrow, .kick, .card .lab, .toollab, .factgrid b, h2.sec, .secrule h2, .secrule h4, .field > label, .field > .lbl, .field > span:first-child, table.wx th, .tile .fam, .azrow .fam { font-size: var(--fs-xs); letter-spacing: 0.1em; font-weight: 700; color: var(--ink3); }
+.eyebrow, .kick, .card .lab, .toollab, .factgrid b, h2.sec, .field > label, .field > .lbl, .field > span:first-child, table.wx th, .tile .fam, .azrow .fam { font-size: var(--fs-xs); letter-spacing: 0.1em; font-weight: 700; color: var(--ink3); }
 .azrow.accrow .fam { font-size: var(--fs-sm); letter-spacing: 0; font-weight: 400; color: var(--ink2); }
 /* Warm text reads on a warm ground. */
 .pill.warn, .pill.w { color: var(--warm-ink); }
@@ -622,7 +622,7 @@ html { scroll-padding-top: calc(var(--bar-h, 49px) + 12px); }
 /* Paper gets the page, not the app around it: the install card printed at the top of a label sheet and pushed every
    label off its cell; the frost and clock bars, the toast and the tray would do the same (round sixty; the self-review's 6). */
 @media print {
-  #topbar, #tabbar, #menu, .scrim, footer.credits, .skip, .install, .frostbar, .clockbar, .vaultnote, .toastregion, .toast, .tray, .cmppill { display: none !important; }
+  #topbar, #tabbar, #menu, .scrim, footer.credits, .skip, .install, .frostbar, .frostrow, #navbar, .clockbar, .vaultnote, .toastregion, .toast, .tray, .cmppill { display: none !important; }
 }
 /* Paper, in every browser (round sixty-three; the review of round sixty-two, 11: Safari, Firefox and printers):
    - The light theme's colours, whatever the screen's: in the dark theme the figures printed near-white on white paper
@@ -710,7 +710,7 @@ html[data-grower]:not([data-ready]) :is(.headwrap, #welcome, .featured, section.
 /* Headings in the text face: the serif is the scientific names' alone. */
 h1, h2, h3, h4 { font-family: var(--ui); }
 h1 { font-weight: 400; font-size: 2rem; line-height: 1.2; letter-spacing: 0; }
-h2 { font-weight: 400; font-size: 1.375rem; line-height: 1.25; }
+h2 { font-weight: 400; font-size: 1.25rem; line-height: 1.25; } /* round 190 (76.20): display sizes 50, 44, 32, 26, 20 */
 .prose, .sumbody p, .cult .body, .cult .none, .empty, .paper a { font-family: var(--ui); }
 .cult .none, .empty { font-style: normal; }
 /* A scientific name: the serif's italic, at its optical size (the browser sets it by the text's size). */
@@ -735,7 +735,11 @@ p a, li a, .sub a, .small a, .muted a, .foot a, .secsub a, .mapcap a, .credits a
 .plain a:hover, a.plain:hover { text-decoration: underline; text-underline-offset: 2px; }
 
 /* The section head, one style wherever it stands: 13 px, 600, capitals spaced .08em, in the muted ink. */
-.eyebrow, .kick, .toollab, .secrule h2, .secrule h4, .sechead { font-size: var(--fs-head); letter-spacing: 0.08em; font-weight: 600; color: var(--mut); text-transform: uppercase; font-family: var(--ui); }
+.eyebrow, .kick, .toollab, .sechead { font-size: var(--fs-head); letter-spacing: 0.08em; font-weight: 600; color: var(--mut); text-transform: uppercase; font-family: var(--ui); }
+/* Round 190 (the review hand-off's 76.1): a section's title on a tool page is 18 px, 600, in sentence case and the ink,
+   one colour whether or not its section folds (a folded one 17 px); 12 px capitals are kept for the label above a figure. */
+.secrule h2, .secrule h4 { font-size: var(--fs-lg); letter-spacing: 0; font-weight: 600; color: var(--ink); text-transform: none; font-family: var(--ui); line-height: 1.3; }
+summary.secrule h2, summary.secrule h4 { font-size: 1.0625rem; color: var(--ink); }
 .card .lab, .factgrid b, .field > label, .field > .lbl, .field > span:first-child, table.wx th, .tile .fam, .azrow .fam { font-weight: 600; letter-spacing: 0.06em; color: var(--mut); }
 /* Round 163 (the look hand-off's 57): a section's title is a real h2 at the section size everywhere, as on the species page
    (round 157); a label in capitals is the only use of capitals. */
@@ -824,7 +828,7 @@ details.why > summary:hover { color: var(--link); }
 .tile { background: transparent; box-shadow: none; border-radius: 0; transition: none; }
 .tile:hover { transform: none; box-shadow: none; }
 .tile:hover .nm { text-decoration: underline; text-underline-offset: 2px; }
-.tile .im { border-radius: 2px; background: var(--sunk); }
+.tile .im { border-radius: var(--r-card); background: var(--sunk); } /* round 190 (76.16): a photograph 80 px or larger at 10 px corners */
 .tile:hover .im img { transform: none; }
 .tile .tx { padding: 7px 0 4px; }
 .tile .nm { font-weight: 400; color: var(--ink); }
@@ -833,7 +837,7 @@ details.why > summary:hover { color: var(--link); }
 .hgrid { gap: 18px 14px; }
 .azrow { border-radius: 0; border-top: 1px solid var(--rule2); padding: 8px 4px; }
 .azrow:hover { background: var(--sunk); box-shadow: none; }
-.azrow .im { border-radius: 2px; }
+.azrow .im { border-radius: 4px; } /* round 190 (76.16): a thumbnail under 80 px at 4 px */
 .azrow .nm { font-weight: 400; }
 .azrow .fam { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: var(--fs-sm); color: var(--mut); }
 .tlrow { border-top-color: var(--rule2); }
@@ -852,7 +856,7 @@ table.wx tr:last-child td { border-bottom: 1px solid var(--rule2); }
 table.wx tbody th { border-bottom: 1px solid var(--rule2); }
 
 /* The species page's hero, the section row and the ID card: a photograph with its credit, a line of links, the name. */
-.hero { border-radius: 2px; background: var(--sunk); }
+.hero { border-radius: var(--r-card); background: var(--sunk); } /* round 190 (76.16): a photograph 80 px or larger at 10 px corners */
 .hero .cred { border-radius: 3px; }
 .idcard { margin: 0; padding: 0; }
 nav.tabs { gap: 2px 16px; padding: 6px 0; border-bottom: 1px solid var(--rule); }
@@ -893,3 +897,27 @@ h1.q { font-size: 2rem; }
 details.fold1 > summary.secrule { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; cursor: pointer; list-style: none; }
 details.fold1 > summary.secrule::-webkit-details-marker { display: none; }
 details.fold1 > summary.secrule .n { color: var(--mut); font-size: var(--fs-sm); text-align: right; }
+
+/* Round 190 (the review hand-off's 76.4): one quiet button, a link's look, wherever it stands; the components' own copies
+   are gone (a component keeps only what differs: a tap's height, a muted colour). */
+.linkish { border: 0; background: none; padding: 0; font: inherit; color: var(--link, var(--accent)); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.linkish:disabled { color: var(--mut); cursor: default; }
+/* Round 190 (76.4): a text, number or date field outside a form's .field is drawn as the site's field, not the browser's
+   2 px inset box (the town fields, the import's Date acquired and From, the share %). No weight of its own (:where), so a
+   page's own field style still wins. */
+:where(input:is(:not([type]), [type='text'], [type='search'], [type='number'], [type='date'], [type='email'], [type='url'], [type='tel'])):where(:not(.field *)) { font: inherit; font-size: var(--fs-md); min-height: 36px; padding: 6px 10px; border: 1px solid var(--edge); border-radius: var(--r-ctl); background: var(--field); color: var(--ink); }
+/* Round 190 (76.5): buttons, chips and the joined control ease their fill and edge over 120 ms; a photograph fades in
+   over 150 ms when it arrives (the layout marks it). The reduced-motion rule above takes all of it away. */
+.btn, .chipbtn, .seg > a, .seg > button { transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease; }
+@keyframes cf-fadein { from { opacity: 0; } }
+img.cf-in { animation: cf-fadein 150ms ease-out; }
+/* Round 190 (76.2, 76.5): a 2 px ink bar at the top of the window while a move between pages takes more than 150 ms. */
+#navbar { position: fixed; top: 0; left: 0; right: 0; height: 2px; background: var(--ink); z-index: 2000; transform-origin: 0 50%; transform: scaleX(0.08); animation: cf-navgrow 8s cubic-bezier(0.1, 0.7, 0.2, 1) forwards; pointer-events: none; }
+@keyframes cf-navgrow { to { transform: scaleX(0.92); } }
+@media (prefers-reduced-motion: reduce) { #navbar { transform: none; } }
+[data-pressed] { opacity: 0.7; }
+/* Round 190 (76.14): a line of about 72 characters on the tool and words pages; 78 for credits and the species page's
+   source lines; 90 for the footer's sources. A list with a class of its own is a layout, not words, and keeps its width. */
+main.measure :where(p, dd, ul:not([class]) > li, ol:not([class]) > li) { max-width: 72ch; }
+.srclines, .credits:not(footer) { max-width: 78ch; }
+footer.credits p { max-width: 90ch; }

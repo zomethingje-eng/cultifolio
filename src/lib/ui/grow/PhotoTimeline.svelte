@@ -60,7 +60,7 @@
   .th .d { position: absolute; left: 0; right: 0; bottom: 0; padding: 1px 3px; background: rgba(0, 0, 0, 0.55); color: #fff; font-family: var(--ui); font-variant-numeric: var(--figs); font-size: 11px; text-align: center; }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
   .pair figure { margin: 0; }
-  .pair :global(img) { width: 100%; height: auto; max-height: 60vh; object-fit: contain; background: var(--sunk); border-radius: var(--r); display: block; }
+  .pair :global(img) { width: 100%; height: auto; max-height: 60vh; object-fit: contain; background: var(--sunk); border-radius: var(--r-card); display: block; }
   .pair figcaption { font-size: var(--fs-sm); color: var(--ink2); margin-top: 4px; }
   .muted { color: var(--ink3); }
   .small { font-size: var(--fs-md); }

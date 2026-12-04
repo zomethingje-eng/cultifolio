@@ -58,6 +58,6 @@
   .to { color: var(--ink2); }
   .small { font-size: var(--fs-sm); margin: 6px 0 0; }
   .muted { color: var(--ink3); }
-  .linkish { border: 0; background: none; padding: 0; font: inherit; color: var(--link, var(--accent)); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; }
+  .linkish { min-height: 32px; }
   .accno { background: none; padding: 0; border-radius: 0; font-variant-numeric: tabular-nums lining-nums; }
 </style>

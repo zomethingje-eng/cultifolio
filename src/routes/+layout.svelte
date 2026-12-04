@@ -5,7 +5,7 @@
   // monospace are asked for by the sheet when a page sets text in them; their faces are declared in theme.css.
   import sourceSansLatin from '../../static/fonts/source-sans-3/source-sans-3-latin-wght-normal.woff2?url';
   import '$lib/ui/theme.css';
-  import { page, updated } from '$app/state';
+  import { page, updated, navigating } from '$app/state';
   import { crumb } from '$lib/ui/crumb.svelte';
   import { onMount, tick } from 'svelte';
   import SiteSearch from '$lib/browse/SiteSearch.svelte';
@@ -19,6 +19,7 @@
   import { browser, version } from '$app/environment';
   import CompareBar from '$lib/ui/CompareBar.svelte';
   import InstallBar from '$lib/ui/InstallBar.svelte';
+  import InstallButton from '$lib/ui/InstallButton.svelte';
   // Round sixty, agent F: the sample's banner, persist after the first plant, the backup nudge. By its own path, not the
   // grow barrel, which brought every grower feature and the backup module into every page (round sixty-one; the
   // accessibility review, 3).
@@ -84,6 +85,8 @@
   }
   // A page the back-forward cache brings back into a tab whose mode changed loads afresh (the fix pass; R1, 3).
   onMount(() => freshOnRestore());
+  // Round 190: the clicks and the loads are heard on the document, in the capture phase (a load does not bubble).
+  onMount(() => { document.addEventListener('click', markPressed, true); document.addEventListener('load', fadeIn, true); return () => { document.removeEventListener('click', markPressed, true); document.removeEventListener('load', fadeIn, true); }; });
   onMount(() => { lock.load(); void lock.loadSeal(); }); // the collection encrypted here: its key, or the lock screen (round ninety-nine)
   /** Behind the lock screen: every page but the about pages, which say what the lock is and how to come back without the passcode (round eighty-seven, t3). */
   const locked = $derived(lock.locked && !lockExempt(page.url.pathname));
@@ -105,6 +108,34 @@
   let mainEl = $state<HTMLElement | null>(null);
   /** The routes about the grower's own collection: what they link to says what is grown. */
   const privateRoute = $derived(/^\/(plants|propagation|places|labels|backup|sync|settings|today|frost)(\/|$)/.test(page.url.pathname));
+  /** Round 190 (76.14): the tool pages and the words pages, whose paragraphs keep to about 72 characters. */
+  const measureRoute = $derived(privateRoute || /^\/(about|changes|growers|guides)(\/|$)/.test(page.url.pathname));
+  /**
+   * Round 190 (the review hand-off's 76.2, 76.5): a move between pages that takes more than 150 ms shows a 2 px ink bar at
+   * the top of the window and marks main busy, and the link pressed is marked pressed until the page is drawn; a tap on a
+   * slow connection changed nothing on the screen for seconds. A quick move shows nothing.
+   */
+  let navShown = $state(false);
+  let pressed: Element | null = null;
+  let clicked: { el: Element; t: number } | null = null;
+  $effect(() => {
+    if (!navigating.to) { navShown = false; pressed?.removeAttribute('data-pressed'); pressed = null; return; }
+    const t = setTimeout(() => {
+      navShown = true;
+      if (clicked && Date.now() - clicked.t < 1000) { pressed = clicked.el; pressed.setAttribute('data-pressed', ''); }
+    }, 150);
+    return () => clearTimeout(t);
+  });
+  /** The link a move starts from, kept so it can be marked while the move waits. */
+  function markPressed(e: MouseEvent) {
+    const a = (e.target as Element | null)?.closest?.('a[href]');
+    clicked = a ? { el: a.closest('li, .tile, .azrow, .reltile') ?? a, t: Date.now() } : null;
+  }
+  /** Round 190 (76.5): a photograph that arrives after the page is drawn fades in over 150 ms. */
+  function fadeIn(e: Event) {
+    const img = e.target;
+    if (img instanceof HTMLImageElement && img.closest('main')) img.classList.add('cf-in');
+  }
   /** The pages that pick species to compare: the species pages (the Compare page shows its picks itself). */
   const comparePage = $derived(page.url.pathname.startsWith('/species/'));
   // Hover preloading off on these pages everywhere, not only inside <main>: the compare tray, the top bar, the frost and
@@ -428,6 +459,14 @@
    */
   const ROUTES = import.meta.glob(['/src/routes/about/data/+page.svelte', '/src/routes/changes/+page.svelte']);
   const hasRoute = { data: '/src/routes/about/data/+page.svelte' in ROUTES, changes: '/src/routes/changes/+page.svelte' in ROUTES };
+  /** The footer's links, in their order (round 190: as data, so each is drawn with its dot as one unit). */
+  const footLinks = [
+    { href: '/about', label: 'About' }, { href: '/about/how', label: 'How it is made' },
+    ...(hasRoute.data ? [{ href: '/about/data', label: 'Data' }] : []), { href: '/about/formats', label: 'Formats' },
+    ...(hasRoute.changes ? [{ href: '/changes', label: 'Changes' }, { href: '/changes.atom', label: 'Feed' }] : []),
+    { href: 'https://github.com/zomethingje-eng/cultifolio', label: 'Source' }, { href: '/about/how#privacy', label: 'Privacy' },
+    { href: '/compare', label: 'Compare species' }, { href: '/growers', label: 'Growers' }, { href: '/guides', label: 'Guides' }
+  ];
   /*
    * The top bar's search box is the browse pages' component (`SiteSearch`, the browse half of round eighty-seven), with its
    * list of answers; with no script it is a plain form that opens the front page's search for what was typed.
@@ -500,6 +539,8 @@
   {#if !browser}
     <link rel="preload" as="font" type="font/woff2" href={sourceSansLatin} crossorigin="anonymous" />
   {/if}
+  <!-- Round 190 (track A's round 175 left it to the layout): the changes' feed named on every page, as a reader expects. -->
+  <link rel="alternate" type="application/atom+xml" title="Cultifolio: what changed" href="/changes.atom" />
   <!-- No <title> here: every page sets its own, and this one won on the server, so every species page was served as
        "Cultifolio" to crawlers and link previews (round fifty-nine; the accessibility and words review). -->
 </svelte:head>
@@ -577,6 +618,8 @@
       {#if m}{@const on = m.href === '/' ? page.url.pathname === '/' || page.url.pathname.startsWith('/species') : page.url.pathname.startsWith(m.href)}<a href={m.href} class:on aria-current={on ? 'page' : undefined} rel={m.href.startsWith('http') ? 'external' : undefined}>{m.label}</a>{:else}<hr />{/if}
       {#if i === 4 && !demoTab}<button class="menuexample" type="button" id="menu-example" onclick={menuExample}>See the example collection</button>{/if}
     {/each}
+    <!-- Round 190 (track A's round 177, 70.7): Install, where the browser offers it; nothing otherwise, or inside the app. -->
+    <InstallButton label="Install the app" cls="menuexample" id="menu-install" />
   </nav>
 {/if}
 {#if vaultNote}<p class="vaultnote">{vaultNote}</p>{/if}
@@ -588,11 +631,14 @@
      itself may be the one that is wrong. Either way an edit made now saves and shows; "Nothing is lost" was not true of
      every case and is not said (round sixty; the lead's wording, the outside review's A17). -->
 {#if collection.clockBehindAt && privateRoute}{@const when = new Date(collection.clockBehindAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}<p class="clockbar" role="status" id="clockbar">{#if collection.clockTrusted}Some changes on this device are dated ahead of now, up to {when}: its clock was probably fast when they were made. They count here. Once synced, any change dated more than two days after the sync bundle carrying it arrived is parked on every device: kept, not applied, and offered with Apply on the Sync page. What you edit now saves and shows.{:else}This device's date reads earlier than its last change ({when}). What you edit now still saves and shows; set the date right when you can.{/if}</p>{/if}
-{#if frostBar && !page.url.pathname.startsWith('/today') && page.url.pathname !== '/'}<a class="frostbar" class:warn={frostBar.tone === 'warn'} href="/today#frost" id="frostbar">{frostBar.text} <span class="go">Today ›</span></a>{/if}
+<!-- Round 190 (track A's round 179, 74.2): the bar can be put away from where it stands, as Today offers; it comes back for a
+     colder night (frost.bar's rule). -->
+{#if frostBar && !page.url.pathname.startsWith('/today') && page.url.pathname !== '/'}<div class="frostrow" class:warn={frostBar.tone === 'warn'}><a class="frostbar" class:warn={frostBar.tone === 'warn'} href="/today#frost" id="frostbar">{frostBar.text} <span class="go">Today ›</span></a><button class="frostaway" type="button" id="frostbar-away" onclick={() => frost.putAway()}>Put away</button></div>{/if}
 
 <!-- On the pages about your own plants, links are not preloaded on hover: a preload of a species page sends that species' name to the
      server before any click, which the bucket lookups exist to avoid; a tap or click is a visit the grower chose (round thirteen, 2). -->
-<main class="wrap" id="main" tabindex="-1" inert={locked} bind:this={mainEl} data-sveltekit-preload-data={privateRoute ? 'off' : 'hover'}>
+{#if navShown}<div id="navbar" aria-hidden="true"></div>{/if}
+<main class="wrap" class:measure={measureRoute} id="main" tabindex="-1" inert={locked} bind:this={mainEl} data-sveltekit-preload-data={privateRoute ? 'off' : 'hover'} aria-busy={navShown ? 'true' : undefined}>
   <ToastBar />
   <InstallBar />
   <GrowLayer />
@@ -617,7 +663,9 @@
   <!-- Round 155 (the look hand-off's 49, the owner's decision): the first line is the site's, not its maker's; that the app is
        built with an AI coding agent is said on /about/how (#written). The links as one group. -->
   <p class="made">An independent plant reference. Every figure names its source and the day it was read. No text about a species is generated.</p>
-  <p class="plain links1"><a href="/about">About</a> · <a href="/about/how">How it is made</a>{#if hasRoute.data}{' · '}<a href="/about/data">Data</a>{/if} · <a href="/about/formats">Formats</a>{#if hasRoute.changes}{' · '}<a href="/changes">Changes</a>{/if} · <a href="https://github.com/zomethingje-eng/cultifolio">Source</a> · <a href="/about/how#privacy">Privacy</a> · <a href="/compare">Compare species</a> · <a href="/growers">Growers</a> · <a href="/guides">Guides</a></p>
+  <!-- Round 190 (the review hand-off's 76.21): each link and the dot after it one unit that never breaks, so a phone's
+       second line never starts with a dot; Feed beside Changes (track A's round 175 left it to the layout). -->
+  <p class="plain links1">{#each footLinks as l, i (l.href)}<span class="fl"><a href={l.href}>{l.label}</a>{i < footLinks.length - 1 ? ' ·' : ''}</span>{i < footLinks.length - 1 ? ' ' : ''}{/each}</p>
   <p>Sources: GBIF Backbone, WCVP (RBG Kew), CHELSA, NASA POWER, ETOPO, Natural Earth, iNaturalist, Wikimedia Commons, Wikidata, Wikipedia, Kew's extinction risk predictions, CITES Appendices, ChromoDB, WFO Plant List, OpenAlex, Biodiversity Heritage Library; each figure and photograph names its own, with its licence. No account, no analytics. Your collection stays on this device{#if sync.configured}, and in a vault only your key opens{/if}.</p>
 </footer>
 {/if}
@@ -670,6 +718,10 @@
   .vaultnote { margin: 0; padding: 8px 16px; background: var(--bad); color: #fff; font-size: var(--fs-md); }
   .reloadbtn { background: none; border: 1px solid currentColor; border-radius: var(--r); color: inherit; font: inherit; font-weight: 600; padding: 0 12px; min-height: var(--tap); margin-left: 6px; cursor: pointer; }
   .clockbar { margin: 0; padding: 7px 16px; background: var(--warm-soft); color: var(--warm-ink); font-size: var(--fs-md); line-height: 1.4; border-bottom: 1px solid var(--rule); }
+  .frostrow { display: flex; align-items: stretch; background: var(--bad-soft); border-bottom: 1px solid var(--rule); }
+  .frostrow.warn { background: var(--warm-soft); }
+  .frostrow .frostbar { flex: 1; border-bottom: 0; }
+  .frostaway { flex: none; border: 0; background: none; padding: 0 16px; min-height: 44px; font: inherit; font-size: var(--fs-sm); color: var(--ink2); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
   .frostbar { display: block; padding: 7px 16px; background: var(--bad-soft); color: var(--ink); font-size: var(--fs-md); line-height: 1.4; border-bottom: 1px solid var(--rule); text-decoration: none; }
   .frostbar:hover { text-decoration: underline; }
   .frostbar .go { white-space: nowrap; color: var(--bad); font-weight: 600; margin-left: 4px; }
@@ -801,6 +853,7 @@
   /* Round 155: the links as one group wrap to three lines on a phone; each line is a 44 px target's height, so a link's
      padding never lies over the line above (the keyboard check, WCAG 2.4.11, found About under Formats' padding). */
   footer.credits .links1 { line-height: 44px; margin: 6px 0 0; }
+  footer.credits .links1 .fl { white-space: nowrap; }
   footer.credits .links1 a { padding: 0 10px; margin: 0 -10px; }
   footer.credits a:hover { text-decoration: underline; text-underline-offset: 3px; }
   #tabbar { display: none; }

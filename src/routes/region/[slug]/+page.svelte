@@ -69,7 +69,7 @@
 
 <style>
   .ehead { border-bottom: 1px solid var(--rule); padding-bottom: 12px; }
-  .h1 { margin: 10px 0 0; font-size: 2.375rem; font-weight: 400; line-height: 1.15; }
+  .h1 { margin: 10px 0 0; font-size: 2.75rem; font-weight: 400; line-height: 1.15; }
   .sub { margin: 4px 0 0; color: var(--ink2); }
   .figs { margin: 12px 0 0; border-collapse: collapse; font-size: var(--fs-base); min-width: min(100%, 360px); }
   .figs th { text-align: left; font-weight: 400; color: var(--mut, var(--ink3)); padding: 5px 24px 5px 0; border-top: 1px solid var(--rule); }

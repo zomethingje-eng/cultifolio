@@ -350,7 +350,6 @@
 </div>
 
 <style>
-  .linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
   .cult { margin-top: 12px; }
   /* The round's look (the review of stage 2's pages, 8): the sections are their rules, the words flush with their heads,
      no card's inset; the caution between two thin rules with no warm bar; a file's name in the monospace, not a filled chip. */

@@ -277,7 +277,7 @@
   .kind { font-size: var(--fs-md); }
   .n { font-size: var(--fs-md); color: var(--ink2); }
   .small { font-size: var(--fs-md); }
-  .linkish { background: none; border: 0; padding: 0 2px; min-height: var(--tap); font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
+  .linkish { padding: 0 2px; min-height: var(--tap); }
   .unplacedlist { list-style: none; margin: 6px 0 0; padding: 8px 14px; display: grid; gap: 6px; }
   .unplacedlist li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; min-height: var(--tap); }
   .unplacedlist a { min-width: 0; overflow-wrap: break-word; }

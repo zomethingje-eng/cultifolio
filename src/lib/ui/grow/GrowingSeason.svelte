@@ -100,7 +100,7 @@
   .season p { margin: 6px 0 0; font-size: var(--fs-md); line-height: 1.5; }
   .acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .acts .btn { min-height: var(--tap); }
-  .linkish { background: none; border: 0; padding: 0; color: var(--link, var(--accent)); font: inherit; text-decoration: underline; cursor: pointer; min-height: var(--tap); }
+  .linkish { min-height: var(--tap); }
   .muted { color: var(--ink3); }
   .bad { color: var(--bad); }
   fieldset { border: 0; padding: 0; margin: 8px 0 0; }

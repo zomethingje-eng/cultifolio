@@ -842,7 +842,6 @@
   /* The line runs on after the pills, so a pill and its sentence take the fewest lines. */
   .hint { display: inline; margin: 0; font-size: var(--fs-md); color: var(--ink2); }
   .hint.svc { color: var(--ink3); }
-  .linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; text-decoration: underline; }
   /* Solid, over the fields beneath it (round 112; MYPLANTS 25): the list was "menu card", and the look's "No cards" rule
      (theme.css) makes every .card transparent with no shadow, so its rows printed over the Space and Acquired fields. Its
      own background, border and shadow now, in both themes. */

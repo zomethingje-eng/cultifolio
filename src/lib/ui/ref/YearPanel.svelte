@@ -511,7 +511,7 @@
   @media (max-width: 700px) { .yps.lensbtns { display: none; } .lenssel { display: inline-flex; } }
   /* Round 186 (71.3): My months or Its months, the units and Chart or Table on one line on a phone. */
   /* One line where it fits; with the text at 200% the groups wrap rather than overlap or widen the page (r62ba N10, r80u 2). */
-  @media (max-width: 700px) { .ytool2 { flex-wrap: wrap; gap: 6px; width: 100%; justify-content: space-between; } .ytool2 .yps { flex-wrap: wrap; gap: 2px; } .ytool2 .yps button { padding: 0 7px; white-space: nowrap; } }
+  @media (max-width: 700px) { .ytool2 { flex-wrap: wrap; gap: 6px; width: 100%; justify-content: space-between; } .ytool2 .yps { flex-wrap: wrap; gap: 0; } .ytool2 .yps button { padding: 0 7px; white-space: nowrap; } }
   .readout { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; margin: 14px 0 4px; font-size: var(--fs-md); color: var(--ink2); font-variant-numeric: tabular-nums; }
   .readout b { font-size: var(--fs-lg); color: var(--ink); margin-right: 2px; }
   .readout .ro { white-space: nowrap; }
@@ -534,9 +534,13 @@
   .sfig .sm { color: var(--ink3); }
   .yfold { margin: 8px 0 0; border-top: 1px solid var(--rule); }
   .yfold > summary { cursor: pointer; padding: 11px 0; min-height: 44px; box-sizing: border-box; font-size: var(--fs-md); font-weight: 600; color: var(--ink2); }
-  .yps { display: inline-flex; flex-wrap: wrap; gap: 4px; max-width: 100%; }
-  .yps button { min-height: var(--tap); padding: 0 10px; border: 1px solid var(--rule); background: none; color: var(--ink2); font: inherit; font-size: var(--fs-sm); border-radius: var(--r-sm); cursor: pointer; }
-  .yps button[aria-pressed='true'] { border-color: var(--ink); color: var(--ink); font-weight: 600; }
+  /* Round 190 (the review hand-off's 76.7): Compare with, the months and Chart or Table are the site's joined control,
+     as the units are: one 8 px edge round the group, the choice filled with the ink (they were separate 3 px boxes). */
+  .yps { display: inline-flex; flex-wrap: wrap; gap: 0; max-width: 100%; border: 1px solid var(--edge); border-radius: var(--r-ctl); overflow: hidden; background: var(--bg); }
+  .yps button { min-height: var(--tap); padding: 0 10px; border: 0; border-right: 1px solid var(--rule); background: none; color: var(--ink2); font: inherit; font-size: var(--fs-sm); border-radius: 0; cursor: pointer; transition: background-color 120ms ease, color 120ms ease; }
+  .yps button:last-child { border-right: 0; }
+  .yps button[aria-pressed='true'] { background: var(--ink); color: var(--bg); font-weight: 600; }
+  @media (forced-colors: active) { .yps button[aria-pressed='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
   .charts svg { display: block; width: 100%; height: auto; }
   .charts text { font-size: var(--fsu, 11px); fill: var(--ink3); font-variant-numeric: tabular-nums; }
   .charts .hab { fill: var(--ink3); }
@@ -562,7 +566,6 @@
   .bymonth tr.now td { background: var(--sunk); }
   .halves p { margin: 4px 0 8px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .linkish { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font: inherit; text-decoration: underline; }
   /* The lens (round 126): the reader's place dashed in the ink, the habitat's lines as before; months below the floor marked. */
   .sitew, .sitec { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 6 3; }
   .sitec { stroke-dasharray: 2 3; }
