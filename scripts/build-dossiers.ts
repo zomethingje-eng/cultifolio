@@ -2145,7 +2145,7 @@ async function fillCultigensStep(): Promise<void> {
   let i = 0;
   for await (const line of rl) {
     if (i++ === 0) { h = line.replace(/^\uFEFF/, '').split('|'); continue; }
-    if (!/cultigen/i.test(line)) continue;
+    if (!/cultigen|artificial\s+hybrid/i.test(line)) continue;
     const r = wcvpRow(h, line);
     const t = cultigenOf(r.geographic_area);
     if (t && r.taxon_status === 'Accepted') area.set(r.plant_name_id, t);

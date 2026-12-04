@@ -23,10 +23,15 @@
  * 4. else a genus listing ("Ariocarpus spp.") of the page's genus. Not decided where the listing's genus is read
  *    narrower than Kew's (`narrow:` in the table: Kew has moved species of those genera into it), or where the listing
  *    takes "succulent species only" (the page's names do not say which a species is);
- * 5. else, where only a synonym's genus is listed, not decided: the Appendices read a genus by their own nomenclature
- *    reference, which the reference does not read, and Kew's genus is not the synonym's;
- * 6. else a family listing ("CACTACEAE spp.") of Kew's family, with its exceptions (a genus excepted, or a synonym in
- *    one: not decided) and, where the table names them, only the genera the Appendices' family holds (`genera:`);
+ * 5. else a family listing ("CACTACEAE spp.") of Kew's family, with its exceptions (a genus excepted, or a synonym in
+ *    one: not decided) and, where the table names them, only the genera the Appendices' family holds (`genera:`).
+ *    Tried before a synonym's genus (round 178, finding 69.7): where a synonym's genus is listed too, the family's
+ *    listing is given, "at least" where the synonym's genus is in a stricter Appendix, and whether the genus listing
+ *    applies is said as not decided (Lophophora williamsii: CACTACEAE spp., Appendix II at least; Ariocarpus spp.,
+ *    Appendix I, not decided);
+ * 6. else, where only a synonym's genus is listed, not decided, said as such: the page's accepted name, genus and
+ *    family are not in the Appendices; the Appendices read a genus by their own nomenclature reference, which the
+ *    reference does not read, and Kew's genus is not the synonym's;
  * 7. else not listed: no listing of the page's names, genus or family.
  * A listing of the page's subspecies or varieties is given beside the page's own (`infra`).
  */
@@ -159,23 +164,31 @@ export function citesOf(idx: CitesIndex, page: CitesPage, today: string): Cites 
     const narrow = ruleList(g, 'narrow');
     const moved = narrow ? synGenera.filter((x) => narrow.includes(x)) : [];
     if (moved.length) return undecided(`CITES lists ${g.taxon} in Appendix ${g.appendix} by its own reference's genus; Kew holds this species' name in ${moved.join(', ')} as a synonym, a genus Kew has joined to ${genus}`);
-    if (g.rule === 'succulent') return withInfra(undecided(`CITES lists ${g.taxon} in Appendix ${g.appendix}, succulent species only; whether this species is one is not read here${page.lifeform ? ` (Kew gives its life form as "${page.lifeform}")` : ''}`));
+    if (g.rule === 'succulent') return withInfra(undecided(`CITES lists the succulent species of ${genus} (${g.taxon}, Appendix ${g.appendix}); ${page.lifeform ? `Kew describes this one as "${page.lifeform}"` : 'Kew gives this one no life form'}; which species CITES counts as succulent is in its own checklist, which is not read here`));
     return withInfra(listing(g));
   }
-  // 5. Only a synonym's genus is listed.
+  // 5. Kew's family, before a synonym's genus (round 178).
   const gs = synGenera.map((x) => idx.byGenus.get(x)).filter((x): x is CitesRow => !!x);
-  if (gs.length) return undecided(`CITES lists ${[...new Set(gs.map((x) => `${x.taxon} (Appendix ${x.appendix})`))].join(' and ')}; Kew holds a name of this species in that genus as a synonym, and the Appendices read a genus by their own reference, which is not read here`);
-  // 6. Kew's family.
+  const gsWords = [...new Set(gs.map((x) => `${x.taxon} (Appendix ${x.appendix})`))].join(' and ');
+  const rank = (a: string | undefined) => (a === 'I' ? 3 : a === 'II' ? 2 : a === 'III' ? 1 : 0);
   const f = page.family ? idx.byFamily.get(page.family.toUpperCase()) : undefined;
   if (f) {
     const exG = f.except.filter((x) => / spp\.$/.test(x)).map((x) => x.split(' ')[0]);
-    if (exG.includes(genus)) return noted({ status: 'none', ...base, detail: `the Appendices except ${genus} spp. from ${f.taxon} (Appendix ${f.appendix})`, url: f.url });
     const synEx = synGenera.filter((x) => exG.includes(x));
-    if (synEx.length) return undecided(`the Appendices except ${synEx.map((x) => `${x} spp.`).join(', ')} from ${f.taxon}; Kew holds a name of this species in ${synEx.join(', ')} as a synonym`);
     const genera = ruleList(f, 'genera');
-    if (genera && !genera.includes(genus)) return undecided(`CITES lists ${f.taxon} in Appendix ${f.appendix}, the family as its own reference holds it (${genera.join(', ')}); Kew's ${page.family} holds ${genus} too`);
-    return withInfra(listing(f));
+    if (exG.includes(genus)) {
+      if (!gs.length) return noted({ status: 'none', ...base, detail: `the Appendices except ${genus} spp. from ${f.taxon} (Appendix ${f.appendix})`, url: f.url });
+      return undecided(`the Appendices except ${genus} spp. from ${f.taxon}, but CITES lists ${gsWords}; Kew holds a name of this species in that genus as a synonym, and the Appendices read a genus by their own reference, which is not read here`);
+    } else if (synEx.length) return undecided(`the Appendices except ${synEx.map((x) => `${x} spp.`).join(', ')} from ${f.taxon}; Kew holds a name of this species in ${synEx.join(', ')} as a synonym`);
+    else if (genera && !genera.includes(genus)) return undecided(`CITES lists ${f.taxon} in Appendix ${f.appendix}, the family as its own reference holds it (${genera.join(', ')}); Kew's ${page.family} holds ${genus} too`);
+    else if (!gs.length) return withInfra(listing(f));
+    else {
+      const stricter = gs.some((x) => rank(x.appendix) > rank(f.appendix));
+      return withInfra(listing(f, { ...(stricter ? { atLeast: true } : {}), detail: `whether ${gsWords} applies is not decided: Kew holds a name of this species in that genus as a synonym, and the Appendices read a genus by their own reference, which is not read here` }));
+    }
   }
+  // 6. Only a synonym's genus is listed: the page's own names are not, and the synonym is the caveat.
+  if (gs.length) return undecided(`its accepted name, its genus${page.family ? ' and its family are' : ' is'} not in the Appendices, but CITES lists ${gsWords}; Kew holds a name of this species in that genus as a synonym, and the Appendices read a genus by their own reference, which is not read here`);
   // 7. Not in the Appendices.
   return withInfra({ status: 'none', ...base, detail: 'no listing of its name, its genus or its family' });
 }

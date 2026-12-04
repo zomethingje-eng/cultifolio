@@ -1838,7 +1838,7 @@ test('round fifty-nine: the top bar\'s + opens the new-place form on every tap; 
   await expect(page.locator('#e-msg')).toHaveCount(0); // saved: the form closed
   await expect(page.locator('.factgrid')).toContainText('about every 10 days');
   await expect(page.locator('.factgrid > div', { hasText: 'Altitude' })).toContainText('300 m');
-  await expect(page.getByText('No floor, light, watering or audit recorded here yet')).toHaveCount(0);
+  await expect(page.getByText('Nothing recorded here yet: how cold it gets')).toHaveCount(0);
 });
 
 test('round fifty-nine: a control reached by the keyboard is never left under a sticky or fixed bar (WCAG 2.4.11), forward or back, at 390', async ({ page }) => {

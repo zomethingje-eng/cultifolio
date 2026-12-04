@@ -136,7 +136,7 @@ class FrostWatch {
     for (const d of f.days) {
       const under = floors.filter((x) => d.tmin < x.floorC).sort((a, b) => b.floorC - a.floorC)[0];
       if (!under) continue;
-      return { tone: d.tmin <= 0 ? 'bad' : 'warn', near: false, text: `Forecast below ${under.name}'s ${temp(under.floorC, units.current, 1)} floor: ${temp(d.tmin, units.current, 1)} outside (${nightWords(d.date)}, ${d.date} in the table, MET Norway).` };
+      return { tone: d.tmin <= 0 ? 'bad' : 'warn', near: false, text: `Forecast colder than ${under.name} gets (${temp(under.floorC, units.current, 1)}): ${temp(d.tmin, units.current, 1)} outside (${nightWords(d.date)}, ${d.date} in the table, MET Norway).` };
     }
     return null;
   }

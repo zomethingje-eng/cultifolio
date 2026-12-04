@@ -48,8 +48,9 @@ test('r126b 2: with a site, one square is asked; the lines name two figures each
   await withSite(page);
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   await page.locator('#lens-row').getByRole('button', { name: 'Outdoors' }).click();
-  await expect(page.locator('#lens-floor')).toContainText('your average night is below its cold floor');
-  await expect(page.locator('#lens-floor')).toContainText('November to March');
+  // Round 178 (finding 69.1): like for like, then the floor with the site's nights not read.
+  await expect(page.locator('#lens-nights')).toContainText("Your coldest month's average night, 3.0 °C:");
+  await expect(page.locator('#lens-floor')).toContainText("Your site's coldest nights are not read");
   await expect(page.locator('#lens-rain')).toContainText('Your rain a year: 600 mm');
   await expect(page.locator('#lens-day')).toContainText('Your day length:');
   await expect(page.locator('#lens-card')).toContainText('It compares. It does not say what the plant will do.');

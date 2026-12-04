@@ -368,8 +368,8 @@
       const coldest = forecast.forecast.days.length ? forecast.forecast.days.reduce((a, b) => (b.tmin < a.tmin ? b : a)) : null;
       return { level: 'none', text: `Held at ${F} by its heater${coldest ? `; outside falls to ${temp(coldest.tmin, units.current, 1)} on ${coldest.date} (MET Norway)` : ''}. A plant that needs more than ${F} is the one at risk here.` };
     }
-    if (nights.length) return { level: 'floor', text: `Forecast reaches this space's ${F} floor on ${nights[0].date} (${temp(nights[0].tmin, units.current, 1)} outside).` };
-    const above = `Outside stays above the ${F} floor for the ${forecast.forecast.hoursCovered} hours of forecast.`;
+    if (nights.length) return { level: 'floor', text: `Forecast reaches ${F}, the coldest this space gets, on ${nights[0].date} (${temp(nights[0].tmin, units.current, 1)} outside).` };
+    const above = `Outside stays above ${F}, the coldest this space gets, for the ${forecast.forecast.hoursCovered} hours of forecast.`;
     return forecast.risk.level === 'none' ? { level: 'none', text: above } : { level: forecast.risk.level, text: `${forecast.risk.text} ${above}` };
   });
   // The forecast route no longer answers 'held' for alerts: an NWS call always takes MET's share too (round sixty-two
@@ -411,9 +411,9 @@
       <p class="vern">{LOCATION_KINDS.find((k) => k.k === loc.type)?.label ?? 'Space'}{path.length > 1 ? ' inside ' + path.slice(0, -1).map((p) => p.name).join(' › ') : ''} · {plural(deep.length, 'growing plant')}{kids.length ? ` in ${plural(collection.subtree(id).length, 'space')}` : ''}{#if cond.indoor != null}{' · '}{cond.indoor ? 'indoors' : 'outdoors'}{/if}</p>
       {#if cond.floorC != null || dli != null || (watchable && effectiveRisk) || (unseen && deep.length) || dueHere}
       <div class="pills">
-        {#if cond.floorC != null}<span class="pill c">{cond.floorHeld ? 'held at' : 'floor'} {temp(cond.floorC, units.current, 1)}</span>{/if}
+        {#if cond.floorC != null}<span class="pill c">{cond.floorHeld ? 'held at' : 'coldest it gets'} {temp(cond.floorC, units.current, 1)}</span>{/if}
         {#if dli != null}<span class="pill w">DLI {dli.toFixed(0)}</span>{/if}
-        {#if watchable && effectiveRisk}<span class="pill {effectiveRisk.level === 'none' ? 'a' : effectiveRisk.level === 'cold' ? 'w' : 'b'}">{effectiveRisk.level === 'none' ? (alertsUnchecked ? 'forecast clear; alerts not checked' : alertsSeen ? 'frost: clear' : 'forecast clear') : effectiveRisk.level === 'cold' ? 'cold night coming' : effectiveRisk.level === 'floor' ? 'reaches the floor' : effectiveRisk.level === 'warning' ? 'weather warning' : 'frost forecast'}</span>{/if}
+        {#if watchable && effectiveRisk}<span class="pill {effectiveRisk.level === 'none' ? 'a' : effectiveRisk.level === 'cold' ? 'w' : 'b'}">{effectiveRisk.level === 'none' ? (alertsUnchecked ? 'forecast clear; alerts not checked' : alertsSeen ? 'frost: clear' : 'forecast clear') : effectiveRisk.level === 'cold' ? 'cold night coming' : effectiveRisk.level === 'floor' ? 'reaches its coldest' : effectiveRisk.level === 'warning' ? 'weather warning' : 'frost forecast'}</span>{/if}
         <!-- The due count where it is seen whatever is recorded: it was only in the Last watered card, absent until a first watering (round fifty-nine). -->
         {#if dueHere}<span class="pill w">{dueHere} due</span>{/if}
         {#if unseen && deep.length}<span class="pill w">{unseen} not seen{missedNow === unseen ? ' at the last audit' : ' in 90 d'}</span>{/if}
@@ -433,9 +433,9 @@
       <label><span>Kind</span><select id="e-kind" bind:value={f.kind}><option value="">Not stated</option><!-- words, not a dash (round fifty-eight) -->{#if f.kind && !LOCATION_KINDS.some((k) => k.k === f.kind)}<option value={f.kind}>{f.kind} (a kind this version of the app does not know)</option>{/if}{#each LOCATION_KINDS as k}<option value={k.k}>{k.label}</option>{/each}</select></label>
       <label><span>Inside</span><select id="e-parent" bind:value={f.parent}><option value={null}>Top level</option>{#each homes as h}<option value={h.id}>{h.name}</option>{/each}</select></label>
       <label><span>Indoors?</span><select id="e-indoor" bind:value={f.indoor}><option value="">Inherit</option><option value="yes">Yes</option><option value="no">No</option></select></label>
-      <label><span>Temperature floor {tempUnit(units.current)}</span><input id="e-floor" type="text" inputmode="decimal" bind:value={f.floorC} placeholder="the coldest it gets" oninput={() => clearBad('floorC')} aria-invalid={!!bad.floorC} aria-describedby={bad.floorC ? 'e-floor-bad' : undefined} />{#if bad.floorC}<span class="bad small" id="e-floor-bad">{bad.floorC}</span>{/if}</label>
+      <label><span>Coldest it gets {tempUnit(units.current)}</span><input id="e-floor" type="text" inputmode="decimal" bind:value={f.floorC} placeholder="the coldest it gets" oninput={() => clearBad('floorC')} aria-invalid={!!bad.floorC} aria-describedby={bad.floorC ? 'e-floor-bad' : undefined} />{#if bad.floorC}<span class="bad small" id="e-floor-bad">{bad.floorC}</span>{/if}</label>
       <!-- A set-point and a bottoming-out figure read oppositely on a cold night: outside reaching a set-point is the heater's job; reaching a bottoming-out figure is the plants' (round forty, own). -->
-      <label><span>That floor is</span><select id="e-floorkind" bind:value={f.floorHeld}><option value="bottoms">what it bottoms out at (unheated)</option><option value="held">held by a heater (its set-point)</option></select></label>
+      <label><span>That figure is</span><select id="e-floorkind" bind:value={f.floorHeld}><option value="bottoms">what it bottoms out at (unheated)</option><option value="held">held by a heater (its set-point)</option></select></label>
       <label><span>{#if lightIn === 'lux'}Light in lux{:else}<span style="text-transform: none">µ</span>mol/m²/s of light{/if}</span><input id="e-ppfd" type="text" inputmode="decimal" bind:value={f.ppfd} oninput={() => clearBad('ppfd')} aria-invalid={!!bad.ppfd} aria-describedby={bad.ppfd ? 'e-ppfd-bad' : 'e-ppfd-in'} />{#if bad.ppfd}<span class="bad small" id="e-ppfd-bad">{bad.ppfd}</span>{/if}</label>
       <!-- A light meter's reading in lux, turned to µmol/m²/s as it is saved (round 127; SPECIES 20): × 0.0185, Apogee Instruments' factor for sunlight, daylight through glass taken as sunlight. -->
       <label><span>Light typed in</span><select id="e-ppfd-unit" bind:value={lightIn} onchange={() => clearBad('ppfd')}><option value="umol">µmol/m²/s</option><option value="lux">lux (saved as µmol/m²/s × 0.0185)</option></select><span class="small muted" id="e-ppfd-in">{lightIn === 'lux' ? "A reading in lux is saved as µmol/m²/s: × 0.0185, Apogee Instruments' factor for sunlight, daylight through glass taken as sunlight." : ''}</span></label>
@@ -484,7 +484,7 @@
         <label><span class="lab">Roots then <span class="faint">(optional)</span></span><select id="cold-roots" bind:value={coldRoots}><option value="">Not said</option>{#each ROOTS as r (r.k)}<option value={r.k}>{r.label}</option>{/each}</select></label>
       </div>
       {#if coldMsg}<p class="bad small" role="alert">{coldMsg}</p>{/if}
-      <p class="faint small">Written for the whole space, so it does not count as each plant being seen. The space's own floor stays its setting: Edit.</p>
+      <p class="faint small">Written for the whole space, so it does not count as each plant being seen. The coldest it gets stays the space's own setting: Edit.</p>
       <div class="actions"><button class="btn" type="button" onclick={() => (coldOpen = false)}>Cancel</button><button class="btn pri" type="submit" id="cold-save" aria-disabled={!!busy}>Record on {deep.length} plant{deep.length === 1 ? '' : 's'}</button></div>
     </form>
   {/if}
@@ -507,7 +507,7 @@
   {/if}
 
   {#if nothingRecorded}
-    <p class="empty" style="margin: 14px 0 0">No floor, light, watering or audit recorded here yet. <button class="linkish" type="button" onclick={startEdit}>Set the floor and the light</button>{#if !watchable && cond.indoor !== true}, and coordinates for frost watch{/if}.</p>
+    <p class="empty" style="margin: 14px 0 0">Nothing recorded here yet: how cold it gets, light, watering or audit. <button class="linkish" type="button" onclick={startEdit}>Set the coldest it gets and the light</button>{#if !watchable && cond.indoor !== true}, and coordinates for frost watch{/if}.</p>
   {:else}
   <!-- Round 123 (MYPLANTS 30): the three conditions as figures, each "from <space>" when inherited; one set nowhere is not shown. -->
   {#if cond.floorC != null || cond.waterDays != null || cond.dryMonths?.length}
@@ -531,7 +531,7 @@
     {#if forecastErr}<div class="notice">{forecastErr}</div>
     {:else if !forecast}<p class="muted">Fetching the forecast…</p>
     {:else}
-      <div class="notice {effectiveRisk?.level === 'none' ? 'ok' : effectiveRisk?.level === 'cold' ? '' : 'err'}"><b>{effectiveRisk?.level === 'none' ? (alertsSeen ? 'All clear.' : 'Forecast clear.') : effectiveRisk?.level === 'cold' ? 'Cold night coming.' : effectiveRisk?.level === 'floor' ? 'Below the floor.' : effectiveRisk?.level === 'warning' ? 'Warning in force.' : 'Frost forecast.'}</b> {effectiveRisk?.text}{#if alertsUnchecked}{' '}Alerts not checked: {alertsWhy(forecast?.alertsStatus)}, and this is not a statement that no alert is in force.{:else if !alertsSeen && effectiveRisk?.level === 'none'}{' '}{NO_ALERTS_SERVICE}{/if}</div>
+      <div class="notice {effectiveRisk?.level === 'none' ? 'ok' : effectiveRisk?.level === 'cold' ? '' : 'err'}"><b>{effectiveRisk?.level === 'none' ? (alertsSeen ? 'All clear.' : 'Forecast clear.') : effectiveRisk?.level === 'cold' ? 'Cold night coming.' : effectiveRisk?.level === 'floor' ? 'Colder than it gets.' : effectiveRisk?.level === 'warning' ? 'Warning in force.' : 'Frost forecast.'}</b> {effectiveRisk?.text}{#if alertsUnchecked}{' '}Alerts not checked: {alertsWhy(forecast?.alertsStatus)}, and this is not a statement that no alert is in force.{:else if !alertsSeen && effectiveRisk?.level === 'none'}{' '}{NO_ALERTS_SERVICE}{/if}</div>
       <p class="small muted">{forecast.attribution.join(' · ')}. <a href="/today#frost">Full forecast</a>.</p>
     {/if}
   {:else if cond.indoor !== true && !nothingRecorded}

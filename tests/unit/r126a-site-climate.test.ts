@@ -62,13 +62,15 @@ describe('r126a the Outdoors lines', async () => {
   const habitat = Array.from({ length: 12 }, () => ({ tmin: 12, precipMm: 4 }));
   const lines = outdoorsLines({ site, siteLat: 51.5, habitat, habitatLat: -25, floorC: 6.5, temp: (c) => `${c} °C`, mm: (n) => `${n} mm` });
   it('names two figures in every line and predicts nothing', () => {
-    expect(lines.map((l) => l.k)).toEqual(['floor', 'rain', 'day']);
-    expect(lines[0].text).toBe('6 months: your average night is below its cold floor (6.5 °C): November to April.');
-    expect(lines[1].text).toBe("Your rain a year: 660 mm; its habitat's: 48 mm. Your driest month (55 mm) is wetter than its wettest (4 mm).");
+    // Moved in round 178 (finding 69.1): like for like first; the floor said with the site's nights not read.
+    expect(lines.map((l) => l.k)).toEqual(['nights', 'floor', 'rain', 'day']);
+    expect(lines[0].text).toBe("Your coldest month's average night, 0 °C: 12 °C cooler than its coolest month's average night (12 °C).");
+    expect(lines[1].text).toBe("Its cold floor is 6.5 °C: 1 night in 100 is colder. Your site's coldest nights are not read, so nothing is set against it or its record low.");
+    expect(lines[2].text).toBe("Your rain a year: 660 mm; its habitat's: 48 mm. Your driest month (55 mm) is wetter than its wettest (4 mm).");
     for (const l of lines) expect(l.text).not.toMatch(/\b(will|needs?|wants?|tolerat|should|survive)/i);
     expect(CLOSING).toBe('It compares. It does not say what the plant will do.');
   });
   it('no floor on file: that line is not drawn', () => {
-    expect(outdoorsLines({ site, siteLat: 51.5, habitat, habitatLat: -25, floorC: null, temp: String, mm: String }).map((l) => l.k)).toEqual(['rain', 'day']);
+    expect(outdoorsLines({ site, siteLat: 51.5, habitat, habitatLat: -25, floorC: null, temp: String, mm: String }).map((l) => l.k)).toEqual(['nights', 'rain', 'day']);
   });
 });

@@ -14,9 +14,10 @@ test('r114c 1: a request without script gets the label and the paragraph in the 
   expect(html).toContain('<h2 id="brief-h" class="brief-h');
   expect(html).toMatch(/Habitat in brief<\/h2>/);
   expect(html).toMatch(/In habitat, (<!--[^>]*-->)*<i[^>]*>Copiapoa cinerea<\/i>/); // the server's markers between runs
-  expect(html).toMatch(/1 night in 100 is colder at a typical spot/);
-  expect(html).toMatch(/<title>Copiapoa cinerea[^<]*: hardiness zone, minimum temperature, habitat climate · Cultifolio<\/title>/);
-  expect(html).toMatch(/<meta name="description" content="Copiapoa cinerea in habitat: nights rarely below /);
+  expect(html).toMatch(/has a coldest night of the year averaging /); // round 178: the yearly lows' mean leads
+  expect(html).toMatch(/One night in 100 is colder than /);
+  expect(html).toMatch(/<title>Copiapoa cinerea[^<]*: habitat hardiness zone and climate · Cultifolio<\/title>/);
+  expect(html).toMatch(/<meta name="description" content="Copiapoa cinerea in habitat: 1 night in 100 below /);
   expect(html).toMatch(/"description":"In habitat, Copiapoa cinerea /); // the Taxon block, as plain text
 });
 

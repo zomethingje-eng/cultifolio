@@ -4,6 +4,8 @@
  * and its other cases: extremes failed, frost, a zone with no band and the reverse, no dry month, °F, and the words a
  * paragraph about a place never uses.
  *
+ * Round 178 moved the paragraph's cold sentences, the title and the description (the habitat's zone, the yearly lows).
+ *
  * On 1764df3 there is no paragraph and the title is "Welwitschia mirabilis (Angolan Welwitschia): habitat climate": every
  * test FAILED.
  */
@@ -18,14 +20,14 @@ const W: BriefIn = { name: F.name, months: F.months, annualRain: F.annualRain, e
 describe('r114b Welwitschia mirabilis', () => {
   it('the paragraph and its source line read exactly as the addition gives them', () => {
     const b = habitatBrief(W, 'metric')!;
-    expect(b.text).toBe('In habitat, Welwitschia mirabilis rarely sees nights below 5.5 °C: only 1 night in 100 is colder at a typical spot. The lowest in 44 years of records was 2.1 °C, with no frost nights. That places its habitat in USDA zone 10b and RHS H2. Rain is 80 mm a year at the median across its range, and 7 months bring under 5 mm. The hottest 1 day in 100 reaches 41.2 °C. Kew places it in desert or dry shrubland; it is native to Angola and Namibia.');
+    expect(b.text).toBe('In habitat, Welwitschia mirabilis has a coldest night of the year averaging 4.0 °C at a typical spot, over 44 years. The lowest was 2.1 °C, in 1991; the next lowest 2.2 °C, in 1982. No frost nights in those years. One night in 100 is colder than 5.5 °C, the cold floor. That places its habitat in USDA zone 10b and RHS H2. Rain is 80 mm a year at the median across its range, and 7 months bring under 5 mm. The hottest 1 day in 100 reaches 41.2 °C. Kew places it in desert or dry shrubland; it is native to Angola and Namibia.');
     expect(b.sources.join(' · ')).toBe('NASA POWER, daily 1981–2024 · CHELSA V2.1, 1981–2010 · Kew, Plants of the World Online');
     expect(b.runs.filter((r) => r.i).map((r) => r.t)).toEqual(['Welwitschia mirabilis']);
-    expect(b.runs.filter((r) => r.b).map((r) => r.t)).toEqual(['5.5 °C', '2.1 °C', 'USDA zone 10b', 'RHS H2', '80 mm a year', '41.2 °C']);
+    expect(b.runs.filter((r) => r.b).map((r) => r.t)).toEqual(['4.0 °C', '2.1 °C', '5.5 °C', 'USDA zone 10b', 'RHS H2', '80 mm a year', '41.2 °C']);
   });
   it('the title and the description', () => {
-    expect(`Welwitschia mirabilis (Angolan Welwitschia): ${titleWords({ hardiness: true, extremes: true })}`).toBe('Welwitschia mirabilis (Angolan Welwitschia): hardiness zone, minimum temperature, habitat climate');
-    expect(briefDescription(W, 'metric')).toBe('Welwitschia mirabilis in habitat: nights rarely below 5.5 °C, lowest 2.1 °C in 44 years, no frost (NASA POWER); USDA zone 10b; 80 mm of rain a year (CHELSA).');
+    expect(`Welwitschia mirabilis (Angolan Welwitschia): ${titleWords({ hardiness: true, extremes: true })}`).toBe('Welwitschia mirabilis (Angolan Welwitschia): habitat hardiness zone and climate'); // round 178: "habitat" before the zone
+    expect(briefDescription(W, 'metric')).toBe('Welwitschia mirabilis in habitat: 1 night in 100 below 5.5 °C, lowest 2.1 °C in 44 years, no frost (NASA POWER); 80 mm of rain a year (CHELSA).'); // round 178: "habitat zone 10b" would pass 160 characters, and the zone goes first
     expect(briefDescription(W, 'metric')!.length).toBeLessThanOrEqual(160);
   });
   it('the paragraph\'s figures are the six answers\' figures, in °C and in °F', () => {
@@ -55,13 +57,13 @@ describe('r114b the other cases', () => {
     expect(habitatBrief(older, 'metric')!.text).toContain('a year, its monthly medians added');
     expect(briefDescription(older, 'metric')).toMatch(/of rain in the median year \(CHELSA\)\.$/);
     expect(titleWords({ hardiness: false, extremes: false })).toBeNull();
-    expect(titleWords({ hardiness: true, extremes: false })).toBe('hardiness zone, habitat climate');
+    expect(titleWords({ hardiness: true, extremes: false })).toBe('habitat hardiness zone and climate');
   });
   it('frost: the count, never "no frost"', () => {
     const t = habitatBrief({ ...W, extremes: { ...F.extremes, frostNights: 3 } }, 'metric')!.text;
-    expect(t).toContain('was 2.1 °C, with 3 frost nights.');
+    expect(t).toContain('in 1982. 3 frost nights in those years.');
     expect(t).not.toContain('no frost');
-    expect(habitatBrief({ ...W, extremes: { ...F.extremes, frostNights: 1 } }, 'metric')!.text).toContain('with 1 frost night.');
+    expect(habitatBrief({ ...W, extremes: { ...F.extremes, frostNights: 1 } }, 'metric')!.text).toContain('1 frost night in those years.');
   });
   it('a zone with no band, and a band with no zone', () => {
     expect(habitatBrief({ ...W, hardiness: { usda: F.hardiness.usda, rhs: null } }, 'metric')!.text).toContain('That places its habitat in USDA zone 10b.');

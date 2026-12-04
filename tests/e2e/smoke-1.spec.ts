@@ -291,7 +291,7 @@ test('the path species → my plants → bench is prefilled at every step and lo
   // habitat versus here: the missing bench figure hands off to the bench edit form; the comparison sits folded under the log since round fifty-eight
   await page.locator('#habitat > summary').click();
   await expect(page.locator('.hvh')).toBeVisible();
-  await page.getByRole('link', { name: 'Set its floor' }).click();
+  await page.getByRole('link', { name: 'Set the coldest it gets' }).click();
   await expect(page).toHaveURL(/\/places\/.+\?edit=1$/);
   await expect(page.locator('#e-name')).toHaveValue('East sill');
   await page.fill('#e-floor', '2');

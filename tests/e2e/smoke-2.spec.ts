@@ -518,25 +518,25 @@ test('a night under the place\'s floor "reaches the floor", not frost, and a flo
   await page.fill('#e-lon', '-80.05');
   await page.fill('#e-floor', '10');
   await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.locator('.notice')).toContainText('Below the floor.');
-  await expect(page.locator('.notice')).toContainText("reaches this space's 10.0 °C floor on 2026-11-02 (8.0 °C outside)");
+  await expect(page.locator('.notice')).toContainText('Colder than it gets.');
+  await expect(page.locator('.notice')).toContainText('reaches 10.0 °C, the coldest this space gets, on 2026-11-02 (8.0 °C outside)'); // round 178
   await expect(page.locator('.notice')).not.toContainText('Frost forecast');
   await expect(page.locator('.notice')).toContainText('Alerts not checked');
-  await expect(page.locator('.pill', { hasText: 'reaches the floor' })).toBeVisible();
-  await expect(page.locator('.pill', { hasText: 'floor 10.0 °C' })).toBeVisible();
+  await expect(page.locator('.pill', { hasText: 'reaches its coldest' })).toBeVisible();
+  await expect(page.locator('.pill', { hasText: 'coldest it gets 10.0 °C' })).toBeVisible();
   // a floor the coldest night reaches exactly counts (round thirteen, 11); a floor of 2.5 prints as 2.5, not 3
   await page.locator('#space-menu-btn').click(); // round 123: Edit is in the space's "···" menu
   await page.getByRole('button', { name: 'Edit' }).click();
   await page.fill('#e-floor', '8');
   await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.locator('.notice')).toContainText("reaches this space's 8.0 °C floor");
+  await expect(page.locator('.notice')).toContainText('reaches 8.0 °C, the coldest this space gets');
   await page.locator('#space-menu-btn').click(); // round 123: Edit is in the space's "···" menu
   await page.getByRole('button', { name: 'Edit' }).click();
   await page.fill('#e-floor', '2.5');
   await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.locator('.notice')).toContainText('above the 2.5 °C floor');
+  await expect(page.locator('.notice')).toContainText('above 2.5 °C, the coldest this space gets');
   await expect(page.locator('.notice')).toContainText('Forecast clear.');
-  await expect(page.locator('.pill', { hasText: 'floor 2.5 °C' })).toBeVisible();
+  await expect(page.locator('.pill', { hasText: 'coldest it gets 2.5 °C' })).toBeVisible();
   // a floor the forecast does not reach is not a clear forecast: a frost night keeps its own level, with the floor said (round fifteen, 11)
   days = frosty;
   await page.evaluate(() => sessionStorage.clear());
@@ -547,7 +547,7 @@ test('a night under the place\'s floor "reaches the floor", not frost, and a flo
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.locator('.notice')).toContainText('Frost forecast.');
   await expect(page.locator('.notice')).toContainText('Frost forecast: -2.0 °C');
-  await expect(page.locator('.notice')).toContainText('above the -5.0 °C floor');
+  await expect(page.locator('.notice')).toContainText('above -5.0 °C, the coldest this space gets');
   await expect(page.locator('.pill', { hasText: 'frost forecast' })).toBeVisible();
   await expect(page.locator('.pill', { hasText: 'frost: clear' })).toHaveCount(0);
   // a warning in force is said with the floor set; and an answer for the OLD coordinates that lands after the edit is

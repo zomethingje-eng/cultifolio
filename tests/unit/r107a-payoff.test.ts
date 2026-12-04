@@ -22,7 +22,7 @@ describe('r107a payoff: one comparison, two figures, each with its source', () =
   it('the floor against the cold floor', () => {
     const p = payoff(base);
     expect(p.kind).toBe('cold');
-    expect(p.text).toBe("Your windowsill: floor 15.0 °C (as you set it), 10.6 °C over this habitat's cold floor, 4.4 °C (one night in a hundred colder, over 30 years, NASA POWER).");
+    expect(p.text).toBe("Your windowsill: coldest it gets 15.0 °C (as you set it), 10.6 °C over this habitat's cold floor, 4.4 °C (one night in a hundred colder, over 30 years, NASA POWER).");
   });
   it('a floor held, under the habitat, in °F', () => {
     const p = payoff({ ...base, floorC: 2, floorHeld: true, units: 'us' });
@@ -34,7 +34,7 @@ describe('r107a payoff: one comparison, two figures, each with its source', () =
   it("no cold floor read: the coldest month's mean nightly low, CHELSA", () => {
     const p = payoff({ ...base, coldFloor: null });
     expect(p.kind).toBe('night');
-    expect(p.text).toBe("Your windowsill: floor 15.0 °C (as you set it), 7.8 °C over the habitat's coldest-month mean nightly low, 7.2 °C in July (median year, CHELSA).");
+    expect(p.text).toBe("Your windowsill: coldest it gets 15.0 °C (as you set it), 7.8 °C over the habitat's coldest-month mean nightly low, 7.2 °C in July (median year, CHELSA).");
   });
   it('no floor, a light: the light against the open sky, the hours said or assumed', () => {
     const p = payoff({ ...base, floorC: null, ppfd: 200 });
@@ -45,7 +45,7 @@ describe('r107a payoff: one comparison, two figures, each with its source', () =
   it('neither figure: the card asks for the floor; no advice in any sentence', () => {
     const p = payoff({ ...base, floorC: null });
     expect(p.kind).toBe('none');
-    expect(p.text).toContain('has no floor set');
+    expect(p.text).toContain('has no "coldest it gets" set');
     for (const x of [base, { ...base, coldFloor: null }, { ...base, floorC: null, ppfd: 300 }]) expect(payoff(x).text).not.toMatch(/\b(should|too cold|too warm|safe|move it|protect)\b/i);
   });
 });

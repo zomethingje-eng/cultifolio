@@ -10,6 +10,8 @@
   import { frostWording } from '$core/extremes';
   import { rhsOf, usdaRange, usdaOfShown, USDA_YEARS_MIN, type HardinessFigures } from '$dossier/hardiness';
   import { tempN, tempUnit, type Units } from '$core/units';
+  import { yearLowsOf } from './cold-words';
+  import { lowYear } from './brief';
   // `extremes`: the shown daily extremes, for round 113's chart and tiles (SPECIES 21: "How cold it gets").
   type Shown = { years: number; minP01: number; maxP99: number; frostDaysPerYear: number; frostNights?: number; lapseAppliedM?: number; lows?: { from: number; t: Array<number | null> } };
   /** Round 148: a height correction over this many metres is said beside the cold figures, with what the mountain stations showed (/about/how#stations). */
@@ -18,7 +20,8 @@
   const degWords = (m: number) => (units === 'us' ? `${(Math.abs(m) * 0.0065 * 1.8).toFixed(1)} °F` : `${(Math.abs(m) * 0.0065).toFixed(1)} °C`);
   type Spread = { p10: number; p50: number; p90: number; cells: number };
   /** Round 137 (SPECIES 24): CHELSA's snow cover days and frost change frequency a year across the cells read, shown only where not zero. */
-  let { hardiness, extremesShown, units, extremes = null, snowDays = null, freezeThaw = null }: { hardiness: HardinessFigures | null | undefined; extremesShown: boolean; units: Units; extremes?: Shown | null; snowDays?: Spread | null; freezeThaw?: Spread | null } = $props();
+  // `zoneWhy` (round 178; finding 69.13): why a page with a habitat climate has no zone, said here so "How cold" is never absent without a trace.
+  let { hardiness, extremesShown, zoneWhy = null, units, extremes = null, snowDays = null, freezeThaw = null }: { hardiness: HardinessFigures | null | undefined; extremesShown: boolean; zoneWhy?: { text: string; href: string } | null; units: Units; extremes?: (Shown & { minAbs?: number }) | null; snowDays?: Spread | null; freezeThaw?: Spread | null } = $props();
   const range = (s: Spread, d = 0) => (s.p10 === s.p90 ? '' : ` (10th to 90th percentile ${s.p10.toFixed(d)} to ${s.p90.toFixed(d)})`);
   const h = $derived(extremesShown ? (hardiness ?? null) : null);
   const t = (c: number) => `${tempN(c, units, 1)} ${tempUnit(units)}`;
@@ -26,6 +29,10 @@
   // The sum as printed, worked from the mean as shown (round eighty-seven's review of stage 2, M1): every figure true, and
   // the zone the printed °F's, also for a record written before, whose zone was the unrounded mean's.
   const u = $derived(h?.usda ? usdaOfShown(h.usda.meanC) : null);
+  /** Round 178 (finding 69.5): the record low's year and the next lowest, from the yearly lows of the same series. */
+  const yl = $derived(yearLowsOf(extremes?.lows));
+  const lowY = $derived(h ? lowYear(h.rhs.lowC, extremes?.lows) : null);
+  const nextLow = $derived(lowY != null && yl?.next && yl.low.year === lowY ? yl.next : null);
 </script>
 
 {#if extremesShown}
@@ -40,12 +47,13 @@
         {#if extremes}
           <div class="tiles">
             {#if h?.usda && u}<div class="htile"><div class="tl"><Term k="usda">USDA zone</Term></div><div class="tv">{u.zone}</div></div>{/if}
-            {#if h}<div class="htile"><div class="tl"><Term k="rhs">RHS band</Term></div><div class="tv">{h.rhs.band}</div></div>{/if}
+            {#if h}<div class="htile"><div class="tl"><Term k="rhs">RHS band</Term></div><div class="tv">{h.rhs.band}</div><div class="ty" id="rhs-night">from one night, {minus(t(h.rhs.lowC))}{lowY != null ? `, in ${lowY}` : ''}</div></div>{/if}
             <div class="htile"><div class="tl">Frost</div><div class="tv small">{frostWording(extremes)}</div></div>
             <div class="htile heat"><div class="tl">Hottest day in 100</div><div class="tv">{minus(t(extremes.maxP99))}</div></div>
           </div>
         {/if}
-        {#if h}<p class="lead" id="hard-habitat">Both are the habitat&rsquo;s, worked out from where it grows wild: neither is a tested hardiness of the plant.</p>{:else}<p class="note">Not worked out for this page yet: its record was written before the hardiness figures were.</p>{/if}
+        {#if h}<p class="lead" id="hard-habitat">Both are the habitat&rsquo;s, worked out from where it grows wild: neither is a tested hardiness of the plant.</p>
+          <p class="lead" id="record-low">The lowest night was {minus(t(h.rhs.lowC))}{lowY != null ? `, in ${lowY}` : ''}{nextLow ? `; the next lowest ${minus(t(nextLow.c))}, in ${nextLow.year}` : ''}. The RHS band rests on that one night of a coarse weather model; the USDA zone on the mean of every year&rsquo;s lowest.{#if extremes} The cold floor, 1 night in 100 colder, is {minus(t(extremes.minP01))}.{/if}</p>{:else}<p class="note">Not worked out for this page yet: its record was written before the hardiness figures were.</p>{/if}
         {#if extremes && extremes.lapseAppliedM != null && Math.abs(extremes.lapseAppliedM) > BIG_LAPSE_M}<p class="note" id="lapse-big">The typical cell lies {heightWords(extremes.lapseAppliedM)} {extremes.lapseAppliedM > 0 ? 'above' : 'below'} NASA POWER's cell, so these figures are corrected {degWords(extremes.lapseAppliedM)} {extremes.lapseAppliedM > 0 ? 'colder' : 'warmer'}. At mountain stations, corrections this large missed by several degrees, most often too cold on summits. <a href="/about/how#stations">The stations</a></p>{/if}
         {#if extremes && ((snowDays && snowDays.p50 > 0) || (freezeThaw && freezeThaw.p50 > 0))}
           <p class="note" id="cold-chelsa">{#if snowDays && snowDays.p50 > 0}Snow covers the ground {snowDays.p50} days a year{range(snowDays)}. {/if}{#if freezeThaw && freezeThaw.p50 > 0}The temperature crosses 0 &deg;C, freezing or thawing, {freezeThaw.p50.toFixed(1)} times a year{range(freezeThaw, 1)}. {/if}The medians across {Math.max(snowDays?.cells ?? 0, freezeThaw?.cells ?? 0)} cells, CHELSA V2.1, 1981&ndash;2010.</p>
@@ -75,6 +83,11 @@
       </div>
     {/if}
   </section>
+{:else if zoneWhy}
+  <section class="hard" aria-labelledby="hard-t" id="hardiness">
+    <h2 id="hard-t">How cold it gets</h2>
+    <p class="lead" id="zone-why">No USDA zone or RHS band is derived for this habitat. {zoneWhy.text} <a href={zoneWhy.href}>Where the page says more</a>.</p>
+  </section>
 {/if}
 
 <style>
@@ -88,6 +101,7 @@
   .htile.heat { border-top-color: var(--m-heat); }
   .tl { font-size: var(--fs-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); font-weight: 600; }
   .tv { font-size: var(--fs-tile); font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums lining-nums; margin-top: 4px; }
+  .ty { font-size: var(--fs-xs); color: var(--ink3); margin-top: 2px; }
   .tv.small { font-size: var(--fs-base); font-weight: 400; line-height: 1.4; }
   .lead { margin: 0 0 8px; font-size: var(--fs-base); line-height: 1.5; color: var(--ink); max-width: 66ch; }
   .note { margin: 6px 0 0; font-size: var(--fs-sm); color: var(--ink3); max-width: 66ch; }

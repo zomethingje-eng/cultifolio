@@ -490,6 +490,8 @@ export const Cites = v.object({
   scope: v.optional(v.string()),
   party: v.optional(v.string()),
   via: v.optional(v.string()),
+  /** Round 178: a listing that holds at least this Appendix, a stricter one (a synonym's genus) not decided. */
+  atLeast: v.optional(v.boolean()),
   url: v.optional(v.string()),
   infra: v.optional(v.array(v.object({ appendix: v.picklist(['I', 'II', 'III']), listed: v.string() })))
 });

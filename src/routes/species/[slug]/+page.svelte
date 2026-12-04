@@ -19,8 +19,9 @@
   import { leadShape } from '$lib/ui/ref/lead-shape';
   import { afterLead, idleAfterLead } from '$lib/ui/ref/after-lead';
   import { summaryRevision, summaryRoute, summaryWhat } from '$lib/ui/ref/credit-days';
-  import { AS_CULTIGEN, cultigenOf } from '$core/cultigen';
-  import { habitatBrief, briefDescription, titleWords, placesPhrase } from '$lib/ui/ref/brief';
+  import { asCultigenWords, cultigenOf } from '$core/cultigen';
+  import { habitatBrief, briefDescription, titleWords, coldTitle, placesPhrase } from '$lib/ui/ref/brief';
+  import { HABITAT_ZONE, notDerived } from '$lib/ui/ref/cold-words';
   import { firstSentences as cutSentences } from '$lib/ui/ref/sentences';
   import { growing, plantSlug } from '$lib/browse/lens';
   import { localDateOf } from '$core/dates';
@@ -88,7 +89,7 @@
   const d = $derived(data.d);
   /** Kew's words where it lists the plant only as a cultigen (round eighty-six; review D's D1): the region is never said as native alone. */
   const cultigen = $derived(cultigenOf((d.distribution as { kew?: { area?: string } }).kew?.area));
-  const asCultigen = $derived(cultigen ? AS_CULTIGEN : '');
+  const asCultigen = $derived(asCultigenWords(cultigen));
   // The two maps, drawn here from the page's own data (round seventy-seven): the load carried them drawn, beside the
   // range and the points they are drawn from, so each was in the page twice, once in the markup and once in its data.
   // Each map tied to its caption, the caption its description for a screen reader (round eighty-four; B8).
@@ -192,6 +193,13 @@
    * habitat climate of twelve months, At home where its rows can be worked out.
    */
   const extremesShown = $derived(d.climate.status === 'ok' && !!d.climate.extremes);
+  /** Round 178 (finding 69.6): why a page with a habitat climate has no zone, in its own reason; null where it has its nights. */
+  const zoneWhy = $derived(d.climate.status === 'ok' ? notDerived(d.climate as never, u) : null);
+  // Round 178 (finding 69.16): the quoted summary may speak of threat; a fixed line points to the record's sourced lines, judging neither.
+  const conserveSaid = $derived.by(() => {
+    const xs = [...(d.risk?.status === 'ok' ? (d.risk.assessed ? ["the IUCN Red List's assessment", "Kew's prediction"] : ["Kew's prediction"]) : []), ...(d.cites && ['ok', 'none', 'undecided'].includes(d.cites.status) ? ['CITES'] : [])];
+    return xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : (xs[0] ?? '');
+  });
   const koppenShown = $derived(d.climate.status === 'ok' && d.climate.months.length === 12);
   /**
    * The IUCN Red List's and Species+'s ids for the risk and CITES lines (Wikidata P627 and P2040), from the page's own
@@ -207,6 +215,17 @@
   const wide = $derived(wideRange(d.distribution as Parameters<typeof wideRange>[0]));
   // Kew's own words for where the plant grows (WCVP's geographic_area; round eighty-six, review D2), where a build gave them.
   const kewArea = $derived((d.distribution.kew as { area?: string } | undefined)?.area);
+  // Round 178 (finding 69.2 b): where Kew names a place in brackets ("Korea (Jejudo)") and the typical spot the climate is
+  // read at is elsewhere, both are said side by side. Nothing is re-derived from Kew's prose (rule 3).
+  const kewSpot = $derived.by(() => {
+    const m = kewArea?.match(/\(([^()]+)\)/);
+    const place = d.climate.status === 'ok' ? d.climate.place : null;
+    if (!m || !place) return null;
+    const named = m[1].trim();
+    return place.toLowerCase().includes(named.toLowerCase()) ? null : { named, place };
+  });
+  // Round 178 (finding 69.2 c): a hybrid's records inside Kew's range may be planted; the page says so where it reads a climate.
+  const hybridPlanted = $derived(/×/.test(d.name.scientific) && d.climate.status === 'ok' && !cultigen);
   /** Round 160: "Where it is from", for a page with no habitat climate: the native places, then Kew's words quoted. */
   const fromLine = $derived.by(() => {
     if (!d.distribution.native.length) return null;
@@ -221,7 +240,7 @@
   const headIn = $derived({ name: d.name, common: common[0] ?? null, climate: d.climate.status === 'ok' ? { status: 'ok', months: d.climate.months, records: d.climate.records, extremes: d.climate.extremes ?? null, annualRain: d.climate.annualRain ?? null } : { status: unchecked ? 'unchecked' : d.climate.status }, native: d.distribution.native.length, photos: photos.length, summary: !!d.summary });
   // Round 114 (SPECIES 18 d): "Habitat in brief", and the title and description from the same figures.
   const headCommon = $derived(commonOf(headIn));
-  const briefIn = $derived({ name: d.name.scientific, months: d.climate.status === 'ok' ? d.climate.months : null, annualRain: d.climate.status === 'ok' ? (d.climate.annualRain ?? null) : null, extremes: extremesShown && d.climate.status === 'ok' ? (d.climate.extremes ?? null) : null, hardiness: extremesShown ? (d.hardiness ?? null) : null, kewClimate: (d.distribution as { kew?: { climate?: string } }).kew?.climate ?? null, native: d.distribution.native.map((r) => unitName(r.name)), src: d.climate.status === 'ok' ? d.climate.src : null });
+  const briefIn = $derived({ name: d.name.scientific, months: d.climate.status === 'ok' ? d.climate.months : null, annualRain: d.climate.status === 'ok' ? (d.climate.annualRain ?? null) : null, extremes: extremesShown && d.climate.status === 'ok' ? (d.climate.extremes ?? null) : null, hardiness: extremesShown ? (d.hardiness ?? null) : null, kewClimate: (d.distribution as { kew?: { climate?: string } }).kew?.climate ?? null, native: d.distribution.native.map((r) => unitName(r.name)), src: d.climate.status === 'ok' ? d.climate.src : null, spot: d.climate.status === 'ok' ? (d.climate.place ?? null) : null, landFraction: extremesShown && d.climate.status === 'ok' ? (d.climate.landFraction ?? null) : null, few, coarse, noZone: !!zoneWhy });
   // Round 115 (SPECIES 18 b): "What it is" in the header, and the chips.
   let whatOpen = $state(false);
   let namesOpen = $state(false);
@@ -229,14 +248,16 @@
   const chipList = $derived.by(() => {
     const out: Array<{ k: string; label: string; value: string; href: string; term?: 'koppen' | 'usda' | 'rhs' | 'cites' }> = [];
     if (koppenShown && d.koppen?.cls) out.push({ k: 'kop', label: 'Köppen', value: d.koppen.cls, href: '#climate-class', term: 'koppen' });
-    if (extremesShown && d.hardiness?.usda) out.push({ k: 'usda', label: 'USDA zone', value: usdaOfShown(d.hardiness.usda.meanC).zone, href: '#hardiness', term: 'usda' });
-    if (extremesShown && d.hardiness?.rhs) out.push({ k: 'rhs', label: 'RHS', value: d.hardiness.rhs.band, href: '#hardiness', term: 'rhs' });
+    // Round 178 (the review hand-off's 69): "Habitat zone 8a", a statement about a place; the RHS band, one night of a coarse
+    // model, stays in "How cold it gets" with its year; a page with a climate and no zone says "not derived" and why.
+    if (extremesShown && d.hardiness?.usda) out.push({ k: 'usda', label: HABITAT_ZONE, value: usdaOfShown(d.hardiness.usda.meanC).zone, href: '#hardiness', term: 'usda' });
+    else if (zoneWhy) out.push({ k: 'usda-none', label: 'USDA zone:', value: 'not derived', href: '#zone-why' });
     if (d.cites?.status === 'ok' && d.cites.appendix) out.push({ k: 'cites', label: 'CITES', value: `Appendix ${d.cites.appendix}`, href: '#conservation', term: 'cites' });
     // Round 156: the records are said on the line under the six answers, no longer as a chip.
     return out;
   });
   const brief = $derived(d.climate.status === 'ok' ? habitatBrief(briefIn, u) : null);
-  const title = $derived.by(() => { const w = d.climate.status === 'ok' ? titleWords({ hardiness: extremesShown && !!(d.hardiness?.usda || d.hardiness?.rhs), extremes: extremesShown }) : null; return w ? `${d.name.scientific}${headCommon ? ` (${headCommon})` : ''}: ${w}` : speciesTitle(headIn); });
+  const title = $derived.by(() => { const w = d.climate.status === 'ok' ? titleWords({ hardiness: extremesShown && !!(d.hardiness?.usda || d.hardiness?.rhs), extremes: extremesShown }) : null; return w ? coldTitle(d.name.scientific, headCommon, w) : speciesTitle(headIn); });
   const desc = $derived((d.climate.status === 'ok' ? briefDescription(briefIn, u) : null) ?? speciesDescription(headIn, u));
   /** The photograph's own words for a screen reader: the species and the credit (round sixty; a11y 12). */
   const heroAlt = $derived(hero ? `${d.name.scientific}${hero.place ? `, ${hero.place}` : ''}; photograph ${shownAttribution(hero)}` : '');
@@ -563,7 +584,7 @@
       const whose = "this habitat's cold floor";
       // Said only to a grower who grows this species in a space: "None of your spaces has a floor set" stood on every page
       // with a climate, for a reader of the reference who may have no space at all (round eighty-four; A13).
-      return p ? { text: `Your ${p.name}, where you grow it, has no floor set. Set one to see how it compares with ${whose}.`, href: `/places/${p.id}`, under: false } : null;
+      return p ? { text: `Your ${p.name}, where you grow it, has no "coldest it gets" set. Set it to see how it compares with ${whose}.`, href: `/places/${p.id}`, under: false } : null;
     }
     const diff = withFloor.c.floorC! - floorC;
     // A difference in the reader's degrees, never through temp() (which adds 32 for °F: a 2 °C gap read as 35.6 °F), and
@@ -571,7 +592,7 @@
     const gap = deltaT(Math.abs(diff), u, 1);
     const by = Number(gap.split(' ')[0]) === 0 ? 'the same as' : `${gap} ${diff < 0 ? 'under' : 'over'}`;
     const ref = `this habitat's cold floor, ${temp(floorC, u, 1)} (one night in a hundred colder, NASA POWER)`;
-    return { text: `Your ${withFloor.l.name}: ${withFloor.c.floorHeld ? 'held at' : 'floor'} ${temp(withFloor.c.floorC!, u, 1)}, ${by} ${ref}.`, href: `/places/${withFloor.l.id}`, under: diff < 0 && Number(gap.split(' ')[0]) !== 0 };
+    return { text: `Your ${withFloor.l.name}: ${withFloor.c.floorHeld ? 'held at' : 'coldest it gets'} ${temp(withFloor.c.floorC!, u, 1)}, ${by} ${ref}.`, href: `/places/${withFloor.l.id}`, under: diff < 0 && Number(gap.split(' ')[0]) !== 0 };
   });
   // What the distribution source said when no native region is listed: its own answer, never "did not answer" for an
   // answer (round fifty-nine; the round forty-one review, 2: an answer listing only introduced or extinct regions, or a
@@ -740,7 +761,7 @@
   {#if glance || (!unchecked && d.climate.status !== 'refused')}
     <div class="sixw">
       {#if glance}
-        <HabitatLine months={d.climate.status === 'ok' ? d.climate.months : []} p10={d.climate.status === 'ok' ? d.climate.p10 : null} p90={d.climate.status === 'ok' ? d.climate.p90 : null} elevation={d.climate.status === 'ok' ? (d.climate.src.elevation ?? null) : null} elevationRange={d.climate.status === 'ok' ? (d.climate.elevationRange ?? null) : null} extremes={glance.ex} annualRain={d.climate.status === 'ok' ? (d.climate.annualRain ?? null) : null} year={sheet.year} {readerLat} units={u} {few} fewHref="#few-records" {coarse} records={d.climate.status === 'ok' ? d.climate.records : null} cells={d.climate.status === 'ok' ? d.climate.cells : null} href="#s-climate" coldHref={extremesShown ? '#hardiness' : '#s-climate'} src={d.climate.status === 'ok' ? { ...d.climate.src, climateDay: d.upstream['climate']?.at ?? null, extremesDay: d.upstream['climate.extremes']?.at ?? d.upstream['climate']?.at ?? null } : null} />
+        <HabitatLine months={d.climate.status === 'ok' ? d.climate.months : []} p10={d.climate.status === 'ok' ? d.climate.p10 : null} p90={d.climate.status === 'ok' ? d.climate.p90 : null} elevation={d.climate.status === 'ok' ? (d.climate.src.elevation ?? null) : null} elevationRange={d.climate.status === 'ok' ? (d.climate.elevationRange ?? null) : null} extremes={glance.ex} landFraction={d.climate.status === 'ok' ? (d.climate.landFraction ?? null) : null} spotPlace={d.climate.status === 'ok' ? (d.climate.place ?? null) : null} annualRain={d.climate.status === 'ok' ? (d.climate.annualRain ?? null) : null} year={sheet.year} {readerLat} units={u} {few} fewHref="#few-records" {coarse} records={d.climate.status === 'ok' ? d.climate.records : null} cells={d.climate.status === 'ok' ? d.climate.cells : null} href="#s-climate" coldHref={extremesShown ? '#hardiness' : '#s-climate'} src={d.climate.status === 'ok' ? { ...d.climate.src, climateDay: d.upstream['climate']?.at ?? null, extremesDay: d.upstream['climate.extremes']?.at ?? d.upstream['climate']?.at ?? null } : null} />
       {:else}
         <!-- No habitat climate: the band says the state and why, in the Climate section's words (round 103; rule 2). -->
         <HabitatLine months={[]} units={u} state={d.climate.status === 'pending' ? 'pending' : 'none'} why={climWhy} genus={genusClimate} />
@@ -786,7 +807,7 @@
     <span class="otp" aria-hidden="true">On this page</span>
     <a href="#s-summary" class:on={active === 's-summary'} onclick={(e) => goTab(e, 's-summary')}>What it is</a>
     <span class="actsep" aria-hidden="true"></span>
-    {#if extremesShown}<a href="#hardiness" class:on={active === 'hardiness'} onclick={(e) => goTab(e, 'hardiness')}>How cold</a>{/if}
+    {#if extremesShown || zoneWhy}<a href="#hardiness" class:on={active === 'hardiness'} onclick={(e) => goTab(e, 'hardiness')}>How cold</a>{/if}
     {#if d.climate.status === 'ok'}<a href="#s-climate" class:on={active === 's-climate'} onclick={(e) => goTab(e, 's-climate')}>The year</a>{/if}
     <a href="#s-habitat" class:on={active === 's-habitat'} onclick={(e) => goTab(e, 's-habitat')}>Where it grows</a>
     <span class="actsep" aria-hidden="true"></span>
@@ -810,6 +831,7 @@
         {#if d.summary}<p class="whattext">{whatCut.head}{#if whatCut.rest}{' '}<span id="what-rest" hidden={!whatOpen}>{whatCut.rest}</span>{' '}<button type="button" class="linkish" aria-expanded={whatOpen} aria-controls="what-rest" onclick={() => (whatOpen = !whatOpen)}>{whatOpen ? 'less' : 'more'}</button>{/if}</p>
           <!-- Rule 4: the source's name, the licence's name and its link stay outside the fold; the revision, the day and any redirect inside. -->
           <p class="small muted" id="summary-source">Quoted from <a href={d.summary.url} rel="noopener">Wikipedia, "{d.summary.title}"</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener license">{d.summary.licence}</a>{#if d.summary.removed?.length}, {debrisWords(d.summary.removed)}{/if}{' · '}<button type="button" class="linkish" aria-expanded={revOpen} aria-controls="summary-rev" onclick={() => (revOpen = !revOpen)}>revision and day read</button><span id="summary-rev" hidden={!revOpen}>{' '}({summaryWhat(d.summary).replace(/^,\s*/, '')}{#if summaryRev.rev}{summaryWhat(d.summary) ? ', ' : ''}{#if summaryRev.href}<a href={summaryRev.href} rel="noopener">revision {summaryRev.rev}</a>{:else}revision {summaryRev.rev}{/if}{/if}{#if summaryRev.day}, read <span class="nobr">{summaryRev.day}</span>{/if}{#if summaryOlderName(d.summary.title, d.name)}; {summaryOlderName(d.summary.title, d.name)}{:else if sumRoute}; {#if sumRoute.route}{sumRoute.route}{:else}its title is not this plant's name, and the build quotes such an article only on a stated proof (<a class="help" href="/about/how#summary">which</a>){/if}{/if})</span>{#if excerpt?.more || d.summary.cut}{' · '}<a class="more" href={d.summary.url} rel="noopener">More on Wikipedia ›</a>{/if}</p>
+          {#if conserveSaid}<p class="small muted" id="summary-conserve">On its conservation status, see <a href="#conservation">The record</a>: {conserveSaid}.</p>{/if}
         {:else if refused('wikipedia')}<div class="notice"><b>{d.upstream['wikipedia']?.status === 'skipped' ? 'Not asked.' : 'Not checked.'}</b> Wikipedia {notAnswered(d.upstream['wikipedia']?.status)} when this page was built. Not a statement that it has no article.</div>
         {/if}
       </div>{/if}
@@ -849,7 +871,7 @@
   {#if d.climate.status === 'ok'}
     <!-- The habitat's hardiness, its two scales beside "neither is a tested hardiness of the plant"; the grower's own place
          against the cold floor under it (round fifty, 3; under the figures until round 106). -->
-    <Hardiness hardiness={d.hardiness} {extremesShown} units={u} extremes={d.climate.extremes ?? null} snowDays={d.climate.status === 'ok' ? (d.climate.snowDays ?? null) : null} freezeThaw={d.climate.status === 'ok' ? (d.climate.freezeThaw ?? null) : null} />
+    <Hardiness hardiness={d.hardiness} {extremesShown} {zoneWhy} units={u} extremes={d.climate.extremes ?? null} snowDays={d.climate.status === 'ok' ? (d.climate.snowDays ?? null) : null} freezeThaw={d.climate.status === 'ok' ? (d.climate.freezeThaw ?? null) : null} />
     {#if placeLine}
       <a class="placeline" class:warn={placeLine.under} href={placeLine.href}>{placeLine.text}<span class="chev">›</span></a>
     {/if}
@@ -954,6 +976,8 @@
   {#if d.occurrences.nOpenInRange && d.climate.status === 'ok'}<p class="wgline" id="records-line">{d.occurrences.nOpenInRange.toLocaleString('en-GB')} open record{d.occurrences.nOpenInRange === 1 ? '' : 's'} shown of {(d.occurrences.nOpenInRange + (d.occurrences.nRestrictedInRange ?? 0)).toLocaleString('en-GB')} in range · the climate rests on the {d.climate.records.toLocaleString('en-GB')} placed {coarse ? `only to within ${coarse.km} km` : 'to within 10 km'}</p>{/if}
       <div class="wglist">
     {#if kewArea}<div class="wide" id="kew-area"><b>Range in Kew's words</b>“{kewArea}”<span class="small muted">{' · '}quoted from WCVP, RBG Kew (CC BY 4.0); not derived here</span></div>{/if}
+    {#if kewSpot}<div class="wide" id="kew-spot"><b>Where the climate is read</b>Kew names {kewSpot.named}; the typical spot the habitat's figures are read at is in {kewSpot.place}.<span class="small muted">{' · '}both as their sources give them; neither is moved</span></div>{/if}
+    {#if hybridPlanted}<div class="wide" id="hybrid-planted"><b>A hybrid</b>Some of the records inside Kew's range may be of planted plants, and the habitat's figures are read from every record there.<span class="small muted">{' · '}<a href="/about/how#hybrid-planted">why</a></span></div>{/if}
     {#if viaNote}<div class="wide" id="range-via"><b>Range source</b>{viaNote.text}{#if data.viaPage}{' '}(<a href="/species/{data.viaPage.slug}"><i>{data.viaPage.name}</i></a>, a page of its own here){/if}{#if viaNote.clause}<span class="small muted">{' · '}{viaNote.clause}</span>{/if}</div>{/if}
     {#if d.distribution.ambiguous}<div class="wide"><b>Name not resolved</b>{d.distribution.ambiguous}<span class="small muted">{' · '}WCVP lists this name more than once and authorship did not decide, so no range is attached and nothing is derived from records</span></div>{/if}
         {#if d.distribution.kew?.climate}<div class="wide"><b>Kew&rsquo;s climate</b>&ldquo;{d.distribution.kew.climate}&rdquo;<span class="small muted">{' · '}in Kew&rsquo;s words, WCVP, RBG Kew (CC BY 4.0)</span></div>{/if}

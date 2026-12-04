@@ -109,6 +109,20 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 178,
+    date: '2026-12-03',
+    reader: "A page's cold figures are said as the habitat's, and its conservation lines lead with the strongest source.",
+    lines: [
+      "The header says \"Habitat zone\", and the title puts \"habitat\" before the zone, so neither reads as the plant's tested hardiness.",
+      "The Cold card gives the mean of each year's lowest night, the record low with its year, and where the typical spot is.",
+      "A page with a habitat climate and no zone says why, in its own reason, never as none.",
+      "A space's \"coldest it gets\" is called that, not a \"floor\".",
+      "Where the IUCN Red List has assessed a species, the assessment leads and Kew's model is folded under it.",
+      "CITES tries the family before a synonym's genus: peyote is Appendix II at least.",
+      "A plant Kew calls an artificial hybrid gets no wild habitat climate."
+    ]
+  },
+  {
     n: 176,
     date: '2026-12-03',
     reader: "A species page is headed by the name people know it by, and its photographs and papers say what their sources say.",

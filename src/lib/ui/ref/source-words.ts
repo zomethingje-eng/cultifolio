@@ -39,7 +39,7 @@ export function riskWords(r: Risk | null | undefined): { head: string; body: str
   if (r!.status === 'none') return { head: 'Predicted extinction risk', body: `no prediction for this name: ${r!.detail ?? 'the file holds no row for it'}.`, credit };
   if (r!.status === 'undecided') return { head: 'Predicted extinction risk', body: `not decided: ${r!.detail ?? ''}.`, credit };
   const x = r!;
-  const conf = x.confident ? 'the model is confident of this class' : "low confidence: the interval crosses the model's threshold";
+  const conf = x.confident ? "its 95% interval does not cross the model's threshold" : "low confidence: the interval crosses the model's threshold";
   return { head: 'Predicted extinction risk', body: `${pct(x.p!)} probability of being threatened (95% interval ${pct(x.lo!)} to ${pct(x.hi!)}); predicted ${x.predicted}, ${conf}. A model's prediction, not an assessment.`, credit };
 }
 
@@ -55,7 +55,7 @@ export function citesWords(c: Cites | null | undefined): { head: string; body: s
   if (x.status === 'undecided') return { head, body: `Not decided from this page's names: ${x.detail ?? ''}.`, credit };
   const by = x.party ? ` by ${x.party}` : '';
   // The day is the Appendices edition's, not the day the plant was listed (round eighty-seven, the integration).
-  const parts = [`Listed in Appendix ${x.appendix} of CITES${by} (the Appendices in force from ${dayWords(x.validFrom)}).`];
+  const parts = [`Listed in Appendix ${x.appendix}${x.atLeast ? ' at least' : ''} of CITES${by} (the Appendices in force from ${dayWords(x.validFrom)}).`];
   parts.push(`As ${x.listed}, ${levelWords[x.level!]}${x.annotation ? `, annotation ${x.annotation}` : ''}${x.scope ? ` ${x.scope}` : ''}.`);
   if (x.via) parts.push(`The listing is under ${x.via}, a name Kew holds as a synonym of this one.`);
   if (x.detail) parts.push(`${x.detail[0].toUpperCase()}${x.detail.slice(1)}.`);

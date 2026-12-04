@@ -220,6 +220,6 @@ test('the frost bar: a night within 72 hours or below a space\'s floor, dated, r
   await inject(page, [['location', 'gh', 'floorC', 8]], Date.now() - 60_000, 'r82dddddddddddd2');
   await page.evaluate(() => sessionStorage.clear());
   await page.goto('/plants'); await ready(page);
-  await expect(page.locator('#frostbar')).toContainText("Forecast below Bench's 8.0 °C floor: 6.0 °C outside (");
+  await expect(page.locator('#frostbar')).toContainText("Forecast colder than Bench gets (8.0 °C): 6.0 °C outside ("); // round 178
   await expect(page.locator('#frostbar')).toHaveClass(/warn/);
 });

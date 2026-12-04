@@ -7,9 +7,12 @@
  * left out, never written as none or 0. Rule 1: each figure's source is on the line beneath, and every figure is the one
  * the six answers show, by the same rounding and the reader's units (`temp`, `rain`, `usdaOfShown`).
  *
- * The sentences, in order, each only when its figures are held:
- * 1. "rarely sees nights below X: only 1 night in 100 is colder at a typical spot." (`extremes.minP01`)
- * 2. "The lowest in N years of records was X" and the frost clause (`extremes.minAbs`; the years with a low; the frost count)
+ * The sentences, in order, each only when its figures are held (round 178, the review hand-off's 69: the mean of the
+ * yearly lows first, the figure a zone is built on; the record low with its year; no "rarely", since one night in 100 is
+ * three or four nights a year):
+ * 1. "has a coldest night of the year averaging X at a typical spot (P), over N years." (the yearly lows' mean)
+ * 2. "The lowest was X, in Y; the next lowest Z, in W" and the frost clause (`extremes.minAbs`; the yearly lows; the frost count)
+ *    then "One night in 100 is colder than X, the cold floor." (`extremes.minP01`) and what the figures rest on where it is thin
  * 3. "That places its habitat in USDA zone Z and RHS B." (the hardiness the page shows)
  * 4. "Rain is X a year at the median across its range" and ", and N months bring under 5 mm"
  * 5. "The hottest 1 day in 100 reaches X." (`extremes.maxP99`)
@@ -18,6 +21,7 @@
  */
 import { temp, rain, type Units } from '$core/units';
 import { usdaOfShown } from '$dossier/hardiness';
+import { yearLowsOf } from './cold-words';
 
 type Month = { tmax: number; tmin: number; precipMm: number };
 export interface BriefIn {
@@ -33,6 +37,21 @@ export interface BriefIn {
   native?: readonly string[];
   /** The record's source sentences, for the years each source line names. */
   src?: { normals?: string; extremes?: string } | null;
+  /** Round 178: the typical spot's place ("Zhejiang, China") and the weather cell's land share where under 80%. */
+  spot?: string | null;
+  landFraction?: number | null;
+  /** Round 178 (finding 69.14): a climate read from few records, or from records placed only to within `km` km. */
+  few?: { records: number; cells: number } | null;
+  coarse?: { km: number } | null;
+  /** Round 178 (finding 69.6): the page has a habitat climate and no zone; the description says so. */
+  noZone?: boolean;
+}
+
+/** The year a record low fell in, from the yearly lows (the same series), or null where none of them is it. */
+export function lowYear(minAbs: number, lows: { from: number; t: ReadonlyArray<number | null> } | null | undefined): number | null {
+  if (!lows) return null;
+  const i = lows.t.findIndex((c) => c != null && Math.abs(c - minAbs) < 0.05);
+  return i < 0 ? null : lows.from + i;
 }
 /** A run of the paragraph: plain, a figure (bold), or the name (italic). */
 export type Run = { t: string; b?: true; i?: true };
@@ -72,19 +91,36 @@ export function habitatBrief(b: BriefIn, u: Units): Brief | null {
   const chelsa = chelsaYears ? `CHELSA V2.1, ${chelsaYears[1]}–${chelsaYears[2]}` : 'CHELSA V2.1';
 
   let opened = false;
-  // 1. The cold floor.
+  // 1. The mean of the yearly lows, the figure a USDA zone is built on (round 178; finding 69.8).
   if (e) {
     opener(); opened = true;
-    say(' rarely sees nights below '); fig(t1(e.minP01, u)); say(': only 1 night in 100 is colder at a typical spot. ');
+    const yl = yearLowsOf(e.lows);
+    const meanC = b.hardiness?.usda?.meanC ?? yl?.mean ?? null;
+    const at = `at a typical spot${b.spot ? ` (${b.spot})` : ''}`;
+    if (yl && meanC != null) {
+      say(' has a coldest night of the year averaging '); fig(t1(meanC, u)); say(` ${at}, over ${yl.n} years. `);
+      // 2. The lowest with its year, the next lowest, and the frost (finding 69.5).
+      say('The lowest was '); fig(t1(e.minAbs, u));
+      const y = lowYear(e.minAbs, e.lows);
+      if (y != null) say(`, in ${y}`);
+      const next = y != null && yl.next && yl.low.year === y ? yl.next : null;
+      if (next) say(`; the next lowest ${t1(next.c, u)}, in ${next.year}`);
+    } else {
+      say(` had a lowest night of `); fig(t1(e.minAbs, u)); say(` in ${e.years} years of records ${at}`);
+    }
     src(power);
-    // 2. The lowest, and the frost.
-    const n = e.lows ? e.lows.t.filter((x) => x != null).length : e.years;
-    say(`The lowest in ${n} years of records was `); fig(t1(e.minAbs, u));
+    // The frost its own sentence after the two years, so it is never read as the next lowest year's.
     const frost = frostCount(e);
-    if (frost === 0) say(', with no frost nights');
-    else if (frost != null) say(`, with ${frost.toLocaleString('en-GB')} frost night${frost === 1 ? '' : 's'}`);
+    const ownLine = !!(yl && meanC != null);
+    if (frost === 0) say(ownLine ? '. No frost nights in those years' : ', with no frost nights');
+    else if (frost != null) say(ownLine ? `. ${frost.toLocaleString('en-GB')} frost night${frost === 1 ? '' : 's'} in those years` : `, with ${frost.toLocaleString('en-GB')} frost night${frost === 1 ? '' : 's'}`);
     say('. ');
+    say('One night in 100 is colder than '); fig(t1(e.minP01, u)); say(', the cold floor. ');
+    if (b.landFraction != null && b.landFraction < 0.8) say(`The weather cell they are read at is ${Math.round(b.landFraction * 100)}% land, and a cell part sea reads its nights warmer. `);
   }
+  // What the figures rest on, where it is thin (finding 69.14).
+  if (b.coarse && (m || e)) say(`Read from records placed only to within ${b.coarse.km} km. `);
+  else if (b.few && (m || e)) say(`Read from only ${b.few.records.toLocaleString('en-GB')} record${b.few.records === 1 ? '' : 's'} in ${b.few.cells.toLocaleString('en-GB')} cell${b.few.cells === 1 ? '' : 's'}. `);
   // 3. The hardiness of the habitat, as the page shows it.
   const zone = e && b.hardiness?.usda ? usdaOfShown(b.hardiness.usda.meanC).zone : null;
   const band = e && b.hardiness?.rhs ? b.hardiness.rhs.band : null;
@@ -125,16 +161,22 @@ export function habitatBrief(b: BriefIn, u: Units): Brief | null {
 }
 
 /**
- * The title's words after the names (SPECIES 18 d): "hardiness zone" where the page holds a USDA zone or an RHS band,
- * "minimum temperature" where it shows its daily extremes, then "habitat climate"; null where it holds neither, so the
- * title stays as round 103 makes it.
+ * The title's words after the names (round 178, findings 69.4 and 69.12; SPECIES 18 d before): the search words kept and
+ * attached to the habitat, so "hardiness zone" never follows the plant's name without "habitat" before it; null where the
+ * page holds neither a zone nor its nights, so the title stays as round 103 makes it.
  */
 export function titleWords(o: { hardiness: boolean; extremes: boolean }): string | null {
   if (!o.hardiness && !o.extremes) return null;
-  return [o.hardiness ? 'hardiness zone' : '', o.extremes ? 'minimum temperature' : '', 'habitat climate'].filter(Boolean).join(', ');
+  return o.hardiness ? 'habitat hardiness zone and climate' : 'habitat climate and coldest night';
+}
+/** The title: the name, the English name in brackets where the whole stays within `TITLE_FIT` characters, then the words. */
+export const TITLE_FIT = 70;
+export function coldTitle(name: string, common: string | null, words: string): string {
+  const full = `${name}${common ? ` (${common})` : ''}: ${words}`;
+  return full.length <= TITLE_FIT || !common ? full : `${name}: ${words}`;
 }
 
-/** The description from the same figures: "Name in habitat: nights rarely below X, lowest Y in N years, no frost (NASA POWER); USDA zone Z; R of rain a year (CHELSA)." At most 160 characters (SPECIES 18 d): the zone is left out first, then parts off the end. */
+/** The description from the same figures: "Name in habitat: 1 night in 100 below X, lowest Y in N years, no frost (NASA POWER); habitat zone Z (or "no hardiness zone derived"); R of rain a year (CHELSA)." At most 160 characters (SPECIES 18 d): the zone is left out first, then parts off the end. */
 export function briefDescription(b: BriefIn, u: Units): string | null {
   const m = b.months && b.months.length === 12 ? b.months : null;
   const e = b.extremes ?? null;
@@ -143,12 +185,13 @@ export function briefDescription(b: BriefIn, u: Units): string | null {
   if (e) {
     const frost = frostCount(e);
     const n = e.lows ? e.lows.t.filter((x) => x != null).length : e.years;
-    parts.push(`nights rarely below ${t1(e.minP01, u)}, lowest ${t1(e.minAbs, u)} in ${n} years${frost === 0 ? ', no frost' : frost != null ? `, ${frost.toLocaleString('en-GB')} frost night${frost === 1 ? '' : 's'}` : ''} (NASA POWER)`);
+    parts.push(`1 night in 100 below ${t1(e.minP01, u)}, lowest ${t1(e.minAbs, u)} in ${n} years${frost === 0 ? ', no frost' : frost != null ? `, ${frost.toLocaleString('en-GB')} frost night${frost === 1 ? '' : 's'}` : ''} (NASA POWER)`);
   }
   const zone = e && b.hardiness?.usda ? usdaOfShown(b.hardiness.usda.meanC).zone : null;
   const band = e && b.hardiness?.rhs ? b.hardiness.rhs.band : null;
-  if (zone) parts.push(`USDA zone ${zone}`);
-  else if (band) parts.push(`RHS ${band}`);
+  if (zone) parts.push(`habitat zone ${zone}`);
+  else if (band) parts.push(`habitat RHS ${band}`);
+  else if (b.noZone) parts.push('no hardiness zone derived');
   if (m) {
     const across = b.annualRain?.p50 != null;
     const mm = across ? b.annualRain!.p50! : m.reduce((s, x) => s + x.precipMm, 0);
@@ -159,7 +202,7 @@ export function briefDescription(b: BriefIn, u: Units): string | null {
   // the rain said as the median year's (round sixty-seven) is kept where the zone would push it out.
   const line = (xs: string[]) => `${b.name} in habitat: ${xs.join('; ')}.`;
   let use = parts;
-  if (line(use).length > 160 && zone) use = use.filter((x) => x !== `USDA zone ${zone}`);
+  if (line(use).length > 160 && zone) use = use.filter((x) => x !== `habitat zone ${zone}`);
   while (use.length > 1 && line(use).length > 160) use = use.slice(0, -1);
   return line(use);
 }

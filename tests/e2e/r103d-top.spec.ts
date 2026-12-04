@@ -92,8 +92,9 @@ test('r103d 5: every word of art in the cards is a tip, named and reachable by T
 
 test('r103d 6: every fixture page\'s title says what it holds, within 60 characters before the site\'s name', async ({ page }) => {
   for (const [slug, want] of [
-    // Round 114 (SPECIES 18 d, the owner's call 1): a page with a hardiness zone or its daily extremes says so, past 60.
-    ['copiapoa-cinerea', 'Copiapoa cinerea: hardiness zone, minimum temperature, habitat climate'],
+    // Round 114 (SPECIES 18 d, the owner's call 1): a page with a hardiness zone or its daily extremes says so. Round 178
+    // (the review hand-off's 69.12): "habitat" before the zone, within about 60 characters.
+    ['copiapoa-cinerea', 'Copiapoa cinerea: habitat hardiness zone and climate'],
     ['welwitschia-mirabilis', 'Welwitschia mirabilis: native range and photographs'],
     ['refusia-testii', 'Refusia testii: native range'],
     ['hesperocyparis-lusitanica', 'Hesperocyparis lusitanica (Mexican cypress): native range']
@@ -102,6 +103,6 @@ test('r103d 6: every fixture page\'s title says what it holds, within 60 charact
     await ready(page);
     await expect(page, slug).toHaveTitle(`${want} · Cultifolio`);
     await expect(page.locator('meta[property="og:title"]'), slug).toHaveAttribute('content', want);
-    if (!want.includes('hardiness zone')) expect(want.length).toBeLessThanOrEqual(60);
+    expect(want.length).toBeLessThanOrEqual(60);
   }
 });

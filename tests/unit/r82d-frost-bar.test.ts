@@ -51,12 +51,12 @@ describe('the frost bar (the independent review\'s 18)', () => {
     expect(frost.bar([])).toBeNull();
     const b = frost.bar([{ name: 'Cold frame', floorC: 4 }])!;
     expect(b.tone).toBe('bad');
-    expect(b.text).toBe("Forecast below Cold frame's 4.0 °C floor: -2.0 °C outside (Friday 30 October, 2026-10-30 in the table, MET Norway).");
+    expect(b.text).toBe("Forecast colder than Cold frame gets (4.0 °C): -2.0 °C outside (Friday 30 October, 2026-10-30 in the table, MET Norway).");
   });
   it('a night above freezing below a space\'s floor, days out: on the bar, amber, the first such night', () => {
     at('2026-10-23T12:00:00Z', [day('2026-10-24', 12), day('2026-10-29', 6.5), day('2026-10-31', 5)], { level: 'none', text: 'No frost in the next 216 hours of forecast; coldest 5.0 °C around 07:00 Saturday solar time (MET Norway).' });
     expect(frost.line).toBeNull();
-    expect(frost.bar([{ name: 'Greenhouse', floorC: 7 }])).toMatchObject({ tone: 'warn', text: expect.stringContaining("Greenhouse's 7.0 °C floor: 6.5 °C outside (Thursday 29 October") });
+    expect(frost.bar([{ name: 'Greenhouse', floorC: 7 }])).toMatchObject({ tone: 'warn', text: expect.stringContaining("Greenhouse gets (7.0 °C): 6.5 °C outside (Thursday 29 October") });
     expect(frost.bar([{ name: 'Greenhouse', floorC: 4 }])).toBeNull();
   });
   it('an alert of the National Weather Service in force: red and on the bar, as it is said', () => {

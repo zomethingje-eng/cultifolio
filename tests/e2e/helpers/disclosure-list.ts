@@ -40,6 +40,8 @@ export const DISCLOSURES: Disclosure[] = [
   { file: 'src/lib/ui/ref/Hardiness.svelte', cls: 'hfold', at: 'species', sel: 'details#usda-how' },
   { file: 'src/lib/ui/ref/Hardiness.svelte', cls: 'hfold', at: 'species', sel: 'details#rhs-how' },
   { file: 'src/lib/ui/ref/Hardiness.svelte', cls: 'hfold', at: 'species', sel: 'details#cell-how' },
+  // Round 178: Kew's model's prediction, folded under the IUCN Red List's assessment where the file marks one.
+  { file: 'src/lib/ui/ref/RiskLine.svelte', cls: 'riskmodel', at: 'species', sel: 'details#risk-model' },
   // Round 176: the papers OpenAlex classes outside the plant's fields.
   { file: 'src/lib/ui/ref/Literature.svelte', cls: 'lit-other', at: 'species', sel: 'details#lit-other', unreached: "Drawn only on a page whose papers OpenAlex classed outside the plant's fields, which no fixture page holds until the OpenAlex fill asks again; it is a plain details with its count in the summary, as the folds pressed here are." },
   { file: 'src/lib/ui/ref/YearPanel.svelte', cls: 'yfold halves', at: 'species', sel: 'details#year-halves' },

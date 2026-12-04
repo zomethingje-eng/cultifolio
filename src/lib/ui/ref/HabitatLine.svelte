@@ -19,9 +19,11 @@
   import { yearRain } from '$climate/year-rain';
   import { seasonWords } from './season';
   import Term from './Term.svelte';
+  import { yearLowsOf } from './cold-words';
+  import { lowYear } from './brief';
   import UnitSwitch from './UnitSwitch.svelte';
   type M = { tmax: number; tmin: number; precipMm: number; dli?: number; rh?: number; vpdKpa?: number; windMs?: number };
-  type Ex = { minP01: number; maxP99?: number; years?: number; frostDaysPerYear?: number; frostNights?: number; lows?: { from: number; t: Array<number | null> } };
+  type Ex = { minP01: number; minAbs?: number; maxP99?: number; years?: number; frostDaysPerYear?: number; frostNights?: number; lows?: { from: number; t: Array<number | null> } };
   let {
     months,
     p10 = null,
@@ -43,7 +45,9 @@
     coarse = null,
     src = null,
     coldHref = '#hardiness',
-    genus = null
+    genus = null,
+    landFraction = null,
+    spotPlace = null
   }: {
     months: M[];
     /** Round 114 (SPECIES 18): the months' 10th and 90th percentiles across the range, and the typical cell's elevation sentence. */
@@ -53,6 +57,9 @@
     /** Round 137 (SPECIES 24): the elevation across the cells read. */
     elevationRange?: { p10: number; p50: number; p90: number; cells: number } | null;
     extremes?: Ex | null;
+    /** Round 178 (findings 69.3, 69.11): the weather cell's land share (said under 80%) and the typical spot's place. */
+    landFraction?: number | null;
+    spotPlace?: string | null;
     annualRain?: { p10?: number; p90?: number; p50?: number | null } | null;
     year?: Year | null;
     readerLat?: number | null;
@@ -84,7 +91,12 @@
   const n = (x: number, one: string, many: string) => `${x.toLocaleString('en-GB')} ${x === 1 ? one : many}`;
   // Round 144 (GROWERS 42 a): each answer's source line says how much stands behind it.
   const across = $derived(cells ? ` · ${n(cells, coarse ? 'area' : 'cell', coarse ? 'areas' : 'cells')}` : '');
-  const spot = $derived(` · 1 typical spot${extremes?.years ? `, ${extremes.years} years` : ''}`);
+  const spot = $derived(` · 1 typical spot${spotPlace ? ` (${spotPlace})` : ''}${extremes?.years ? `, ${extremes.years} years` : ''}`);
+  /** Round 178 (finding 69.8): the card leads with the mean of the yearly lowest nights, the figure a USDA zone is built on. */
+  const yl = $derived(yearLowsOf(extremes?.lows));
+  const lowY = $derived(extremes?.minAbs != null ? lowYear(extremes.minAbs, extremes.lows) : null);
+  /** Round 178 (finding 69.11): where the coldest month's nights span widely across the range, one spot cannot stand for it. */
+  const WIDE_SPAN_C = 15;
   const elev = (m: number) => (units === 'us' ? `${Math.round(m * 3.28084).toLocaleString('en-GB')} ft` : `${m.toLocaleString('en-GB')} m`);
   const six = $derived(ok ? sixAnswers({ months, p10, p90, annualRain, extremes, elevation, elevationRange }) : null);
   const minus = (x: string) => x.replace(/(^|[\s–(])-(?=\d)/g, '$1−');
@@ -130,6 +142,12 @@
     if (six.rain.fog) out.rain = 'Fog and dew are not measured.';
     if (!six.light) out.light = 'Light: not in this page\'s figures.';
     if (!six.air.rh) out.air = 'Humidity: not in this page\'s figures.';
+    // Round 178 (findings 69.3, 69.14): what the cold figure rests on, on the card itself.
+    const tags: string[] = [];
+    if (coarse) tags.push(`Placed to ${coarse.km} km.`);
+    else if (few) tags.push(`From ${few.records} record${few.records === 1 ? '' : 's'} in ${few.cells} cell${few.cells === 1 ? '' : 's'}.`);
+    if (six.cold.floor != null && landFraction != null && landFraction < 0.8) tags.push(`Weather cell ${Math.round(landFraction * 100)}% land.`);
+    if (tags.length) out.cold = tags.join(' ');
     out.ground = six.ground.range ? 'Soil pH and texture: not read yet.' : six.ground.m != null ? 'Range across the cells: not read yet. Soil pH and texture: not read yet.' : 'Soil pH and texture: not read yet.';
     return out;
   });
@@ -149,7 +167,7 @@
 {/snippet}
 {#snippet body(k: K)}
   {#if six}
-    {#if k === 'cold'}{@render fig(six.cold.floor != null ? t1(six.cold.floor) : t1(six.cold.coolest.mid))}
+    {#if k === 'cold'}{@render fig(six.cold.floor != null ? t1(yl ? yl.mean : six.cold.floor) : t1(six.cold.coolest.mid))}
     {:else if k === 'heat'}{@render fig(t1(six.heat.warmest.mid))}
     {:else if k === 'rain'}{@render fig(rain(yr.mm, units))}
     {:else if k === 'light'}{#if six.light}<b class="fig">{six.light.min.toFixed(0)}–{six.light.max.toFixed(0)}<small>{' '}<Term k="dli" /></small></b>{/if}
@@ -162,7 +180,7 @@
   {#if ok && six}
     <h2 id="hline-t" class="vh">Habitat in short</h2>
     <dl class="six">
-      {@render face('cold', six.cold.floor != null ? 'coldest night in 100' : 'coldest month\'s nights', six.cold.floor != null ? 'the coldest night in 100, at a typical spot' : 'the coldest month\'s mean nightly low, not a floor', six.cold.floor != null ? `NASA POWER${spot}` : `CHELSA${across}`, six.cold.floor != null ? 'NASA POWER' : 'CHELSA')}
+      {@render face('cold', six.cold.floor != null ? (yl ? 'yearly lowest, mean' : 'coldest night in 100') : 'coldest month\'s mean night, not the lowest', six.cold.floor != null ? (yl ? `the mean of each year's lowest night at a typical spot${extremes?.minAbs != null ? `; record ${t1(extremes.minAbs)}${lowY != null ? ` in ${lowY}` : ''}` : ''}` : 'the coldest night in 100, at a typical spot') : 'the coldest month\'s mean nightly low, not a floor', six.cold.floor != null ? `NASA POWER${spot}` : `CHELSA${across}`, six.cold.floor != null ? 'NASA POWER' : 'CHELSA')}
       {@render face('heat', 'warmest month\'s daily high', 'mean daily high of the warmest month', `CHELSA${across}`, 'CHELSA')}
       {@render face('rain', yr.cells ? 'a year, median' : 'a year, added', yr.cells ? 'a year, median across the range' : 'a year, monthly medians added', `CHELSA${across}`, 'CHELSA')}
       {@render face('light', 'lowest to highest month', 'lowest to highest month, under open sky', `CHELSA${across}`, 'CHELSA')}
@@ -176,7 +194,10 @@
         <summary>Cold: its range, its working and the day read</summary>
         <div class="pbody">
           <div class="plines">
+            {#if six.cold.floor != null && yl}<p><b>{t1(yl.mean)}</b>: the mean of the lowest night of each of {yl.n} years at a typical spot{spotPlace ? ` (${spotPlace}${six.ground.m != null ? `, ${elev(six.ground.m)}` : ''})` : six.ground.m != null ? ` (${elev(six.ground.m)})` : ''}, the figure a hardiness zone is built on.</p>{/if}
+            {#if six.cold.floor != null && extremes?.minAbs != null}<p id="cold-record">The record low, {t1(extremes.minAbs)}{lowY != null ? `, in ${lowY}` : ''}{yl?.next && lowY != null && yl.low.year === lowY ? `; the next lowest ${t1(yl.next.c)}, in ${yl.next.year}` : ''}.</p>{/if}
             {#if six.cold.floor != null}<p><b>{t1(six.cold.floor)}</b>: the <Term k="coldFloor" />, 1 night in 100 is colder at a typical spot.</p>{/if}
+            {#if six.cold.floor != null && six.cold.coolest.p10 != null && six.cold.coolest.p90 != null && six.cold.coolest.p90 - six.cold.coolest.p10 > WIDE_SPAN_C}<p id="cold-wide">Across the range the coldest month's nights span {tRange(six.cold.coolest.p10, six.cold.coolest.p90)}: one spot cannot stand for it.</p>{/if}
             {#if six.cold.floor != null && tRange(six.cold.coolest.p10, six.cold.coolest.p90)}<p>The coolest month's nights, {tRange(six.cold.coolest.p10, six.cold.coolest.p90)} across the range.</p>{/if}
             {#if six.cold.lows}<p>Yearly lows {tRange(six.cold.lows.min, six.cold.lows.max)}{extremes?.frostDaysPerYear != null && extremes.years != null ? `, ${frostWording({ frostDaysPerYear: extremes.frostDaysPerYear, frostNights: extremes.frostNights, years: extremes.years })}` : ''}.</p>{/if}
             <p class="psrc">{#if six.cold.floor != null}{src?.extremes ?? 'NASA POWER'}{read(src?.extremesDay)}{:else}{src?.normals ?? 'CHELSA V2.1'}{read(src?.climateDay)}{/if}</p>

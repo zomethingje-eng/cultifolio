@@ -11,7 +11,7 @@
    * own (CHELSA's months across the range; the day length is arithmetic on the typical cell's latitude). The charts are
    * drawn for the eye; the table is their text, named so for assistive technology.
    */
-  import { tempN, tempUnit, rain, rainUnit, type Units } from '$core/units';
+  import { tempN, tempUnit, rain, rainUnit, deltaT, type Units } from '$core/units';
   import { dayLengths } from '$climate/day-length';
   import { yearHalves } from '$climate/year-halves';
   import { site as siteStore } from '$lib/ui/site.svelte';
@@ -189,7 +189,7 @@
     if (lens === 'windowsill' && sp?.floorC != null) out.push(ranged(COLDEST, all12(sp.floorC), (m) => m.tmin));
     return out.filter((x): x is string => !!x);
   });
-  const lensLines = $derived(sm && siteStore.current ? outdoorsLines({ site: sm, siteLat: siteStore.current.lat, habitat: months, habitatLat: lat, floorC, temp: (c) => `${tempN(c, units, 1)} ${tempUnit(units)}`, mm: (n) => rain(n, units) }) : []);
+  const lensLines = $derived(sm && siteStore.current ? outdoorsLines({ site: sm, siteLat: siteStore.current.lat, habitat: months, habitatLat: lat, floorC, temp: (c) => `${tempN(c, units, 1)} ${tempUnit(units)}`, mm: (n) => rain(n, units), dtemp: (c) => deltaT(c, units, 1) }) : []);
 
   const W = 600, L = 46, R = 8;
   const x = (k: number) => L + ((k + 0.5) * (W - L - R)) / 12;
@@ -367,7 +367,7 @@
             <p id="lens-ask">Set the temperature {here.l.name} is held at, or bottoms out at, on <a href="/places/{here.l.id}">its page</a> to compare.</p>
           {:else}
             {#each ghLines as l (l.k)}<p id="lens-{l.k}">{l.text}</p>{/each}
-            {#each lensLines.filter((l) => l.k === 'floor') as l (l.k)}<p id="lens-site">Outdoors, {l.text.charAt(0).toLowerCase()}{l.text.slice(1)}</p>{/each}
+            {#each lensLines.filter((l) => l.k === 'nights') as l (l.k)}<p id="lens-site">Outdoors, {l.text.charAt(0).toLowerCase()}{l.text.slice(1)}</p>{/each}
             {@render where()}
             <p class="small muted">{GLASS}</p>
           {/if}

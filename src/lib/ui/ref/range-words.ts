@@ -5,7 +5,7 @@
  * (Albuca longifolia, whose name Kew holds only under another author). It is now worded by what the page holds: Kew's
  * range, a national checklist's unverified one, regions reported present with no native status, or no range, with why.
  */
-import { cultigenOf } from '$core/cultigen';
+import { artificialOnly, cultigenOf } from '$core/cultigen';
 import { notAnswered } from './upstream';
 
 type Dist = {
@@ -21,7 +21,7 @@ type Dist = {
 /** The world map's caption, without its full stop: what the boxes on it are, or why there are none. */
 export function rangeCaption(d: Dist, status: string | null | undefined): string {
   // A plant Kew lists only as a cultigen (round eighty-six; review D's D1): its region is where the crop comes from.
-  if (d.native.length && cultigenOf(d.kew?.area)) return 'Region of origin as published by WCVP, which lists the plant only as a cultigen';
+  if (d.native.length && cultigenOf(d.kew?.area)) return artificialOnly(cultigenOf(d.kew?.area)!) ? 'Regions as published by WCVP, which gives the plant as an artificial hybrid, made in cultivation' : 'Region of origin as published by WCVP, which lists the plant only as a cultigen';
   if (d.native.length) return d.verified === false ? 'Native range as a national checklist states it, not verified by WCVP' : 'Native range as published by WCVP';
   if (d.reported?.length) return 'No verified native range: the regions listed below are reported present, with no native status';
   if (status === 'refused' || status === 'error' || !status) return `Native range not checked: the distribution source ${notAnswered(status)} when this page was built`;

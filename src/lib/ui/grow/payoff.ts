@@ -39,7 +39,7 @@ export function payoff(p: PayoffIn): Payoff {
   const u = p.units;
   const yours = `Your ${p.space}`;
   if (p.floorC != null) {
-    const floor = `${p.floorHeld ? 'held at' : 'floor'} ${temp(p.floorC, u, 1)} (as you set it)`;
+    const floor = `${p.floorHeld ? 'held at' : 'coldest it gets'} ${temp(p.floorC, u, 1)} (as you set it)`;
     if (p.coldFloor) return { kind: 'cold', text: `${yours}: ${floor}, ${gap(p.floorC, p.coldFloor.minP01, u)} this habitat's cold floor, ${temp(p.coldFloor.minP01, u, 1)} (one night in a hundred colder, over ${p.coldFloor.years} years, NASA POWER).` };
     if (p.coldMonth) return { kind: 'night', text: `${yours}: ${floor}, ${gap(p.floorC, p.coldMonth.tmin, u)} the habitat's coldest-month mean nightly low, ${temp(p.coldMonth.tmin, u, 1)} in ${p.coldMonth.month} (median year, CHELSA).` };
   }
@@ -47,5 +47,5 @@ export function payoff(p: PayoffIn): Payoff {
     const dli = (p.ppfd * (p.lightHours ?? 12) * 3600) / 1e6;
     return { kind: 'light', text: `${yours}: ${dli.toFixed(0)} mol/m²/day (from the light you set${p.lightHours == null ? ', 12 hours assumed' : ` over ${p.lightHours} hours`}); the open sky over the habitat ${p.sky.lo.toFixed(0)}–${p.sky.hi.toFixed(0)} mol/m²/day across the year (median year, CHELSA).` };
   }
-  return { kind: 'none', text: `${yours} has no floor set: the coldest it gets, which the page sets beside the habitat's.` };
+  return { kind: 'none', text: `${yours} has no "coldest it gets" set: the figure the page sets beside the habitat's.` };
 }

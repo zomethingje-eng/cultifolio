@@ -5,14 +5,17 @@
  * habitat's are its own, and the comparison of a month is of the same season (`shift`, as the year panel moves them).
  *
  * The site's yearly lowest night is not compared: the site's tiles hold monthly normals only (docs/PLAN-SITE-CLIMATE.md,
- * option A), as the hand-off allows.
+ * option A), as the hand-off allows. Round 178 (the review hand-off's 69, finding 69.1): the view opens like for like, the
+ * reader's coldest month's average night against the habitat's coolest month's, as the Greenhouse view does; the cold
+ * floor is said after it with the words that the site's own coldest nights are not read, so nothing is set against it.
+ * It set the reader's average night against the habitat's 1-in-100 night before, which reassured when it should not.
  */
 import type { SiteMonth } from './site-climate';
 import { dayLengths } from './day-length';
 
 const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 type HabitatMonth = { tmin: number; precipMm: number };
-export type OutdoorsLine = { k: 'floor' | 'rain' | 'day'; text: string };
+export type OutdoorsLine = { k: 'nights' | 'floor' | 'rain' | 'day'; text: string };
 export const CLOSING = 'It compares. It does not say what the plant will do.';
 
 /** Months (0 to 11) as runs of names: "November to April", "June", "March and April; October". */
@@ -34,15 +37,16 @@ export function monthRunsText(ms: number[]): string {
 
 export function outdoorsLines(o: {
   site: SiteMonth[]; siteLat: number; habitat: HabitatMonth[]; habitatLat: number; floorC: number | null;
-  temp: (c: number) => string; mm: (n: number) => string;
+  temp: (c: number) => string; mm: (n: number) => string; dtemp?: (c: number) => string;
 }): OutdoorsLine[] {
   const out: OutdoorsLine[] = [];
-  if (o.floorC != null) {
-    const below = o.site.map((m, k) => (m.tmin < o.floorC! ? k : -1)).filter((k) => k >= 0);
-    out.push({ k: 'floor', text: below.length
-      ? `${below.length} ${below.length === 1 ? 'month' : 'months'}: your average night is below its cold floor (${o.temp(o.floorC)}): ${monthRunsText(below)}.`
-      : `In no month is your average night below its cold floor (${o.temp(o.floorC)}).` });
+  const dtemp = o.dtemp ?? ((c: number) => o.temp(c).replace(/^-/, ''));
+  if (o.site.length && o.habitat.length) {
+    const y = Math.min(...o.site.map((m) => m.tmin)), its = Math.min(...o.habitat.map((m) => m.tmin));
+    const d = Math.round((y - its) * 10) / 10;
+    out.push({ k: 'nights', text: `Your coldest month's average night, ${o.temp(y)}: ${d === 0 ? 'the same as' : `${dtemp(Math.abs(d))} ${d > 0 ? 'warmer' : 'cooler'} than`} its coolest month's average night (${o.temp(its)}).` });
   }
+  if (o.floorC != null) out.push({ k: 'floor', text: `Its cold floor is ${o.temp(o.floorC)}: 1 night in 100 is colder. Your site's coldest nights are not read, so nothing is set against it or its record low.` });
   const yours = o.site.reduce((a, m) => a + m.precipMm, 0), its = o.habitat.reduce((a, m) => a + m.precipMm, 0);
   const yDry = Math.min(...o.site.map((m) => m.precipMm)), yWet = Math.max(...o.site.map((m) => m.precipMm));
   const iDry = Math.min(...o.habitat.map((m) => m.precipMm)), iWet = Math.max(...o.habitat.map((m) => m.precipMm));

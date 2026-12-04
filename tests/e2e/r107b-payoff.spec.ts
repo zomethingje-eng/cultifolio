@@ -52,7 +52,7 @@ test('r107b 1: a plant just added opens on its space\'s floor beside the habitat
   await addFromSpecies(page, 'East sill');
   const card = page.locator('#payoff');
   await expect(card.locator('h2')).toHaveText('Your plant against its habitat');
-  await expect(page.locator('#payoff-line')).toHaveText("Your East sill: floor 2.0 °C (as you set it), 4.5 °C under this habitat's cold floor, 6.5 °C (one night in a hundred colder, over 40 years, NASA POWER).");
+  await expect(page.locator('#payoff-line')).toHaveText("Your East sill: coldest it gets 2.0 °C (as you set it), 4.5 °C under this habitat's cold floor, 6.5 °C (one night in a hundred colder, over 40 years, NASA POWER).");
   await expect(card).not.toContainText(/should|too cold|protect/i);
   await page.reload(); await ready(page);
   await expect(page.locator('h1.sci')).toBeVisible();
@@ -67,10 +67,10 @@ test('r107b 2: with no space, the card asks for one, then for its floor, and the
   await expect(card).toContainText('Where does it live?');
   // Round 119 (MYPLANTS 27 b): six spaces or fewer are chips; one tap places the plant.
   await card.locator('#payoff-chips').getByRole('button', { name: 'Bench 2', exact: true }).click();
-  await expect(page.locator('#payoff-line')).toContainText('Your Bench 2 has no floor set');
+  await expect(page.locator('#payoff-line')).toContainText('Your Bench 2 has no "coldest it gets" set') // round 178: a space's floor is "Coldest it gets";
   await page.fill('#payoff-floor', '10');
   await card.getByRole('button', { name: 'Use this floor' }).click();
-  await expect(page.locator('#payoff-line')).toHaveText("Your Bench 2: floor 10.0 °C (as you set it), 3.5 °C over this habitat's cold floor, 6.5 °C (one night in a hundred colder, over 40 years, NASA POWER).");
+  await expect(page.locator('#payoff-line')).toHaveText("Your Bench 2: coldest it gets 10.0 °C (as you set it), 3.5 °C over this habitat's cold floor, 6.5 °C (one night in a hundred colder, over 40 years, NASA POWER).");
   await card.getByRole('button', { name: 'Close' }).click();
   await expect(page.locator('#payoff')).toHaveCount(0);
 });
