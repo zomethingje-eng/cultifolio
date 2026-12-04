@@ -163,7 +163,7 @@ describe('the lookup files answer as the maps over the index (round seventy-six)
     const find = (k: string) => out.files.find((x) => (x as unknown[])[0] === k && (x as unknown[]).length === 2) as [string, { ok?: { featured?: unknown[]; grown?: unknown; siblingCount?: number; near?: unknown[] }; status?: number; location?: string }];
     expect(find('coryphantha-macromeris')[1]).toMatchObject({ status: 302, location: '/species/pelecyphora-macromeris?was=Coryphantha%20macromeris' });
     expect(find('cotyledon-mammillaris')[1]).toMatchObject({ status: 404 });
-    expect(find('aloe')[1]).toMatchObject({ status: 302, location: '/?by=genus&open=aloe' });
+    expect(find('aloe')[1]).toMatchObject({ status: 302, location: '/genus/aloe' }); // round 184: the genus's browse page
     expect(find('aloe-arborescens')[1].ok).toMatchObject({ siblingCount: 3 });
     expect(find('aloe-arborescens')[1].ok!.near!.length).toBe(2); // 12 and 31 have a habitat climate; 13 has none
     expect(find('')[1].ok!.featured!.length).toBeGreaterThan(0);

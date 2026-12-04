@@ -34,7 +34,7 @@ test('r104b 1: the front page\'s box is the header\'s engine: Browse, then Speci
   expect(heads.indexOf('Browse')).toBeGreaterThanOrEqual(0);
   expect(heads.indexOf('Browse')).toBeLessThan(heads.indexOf('Species'));
   await expect(rows(page).first()).toHaveAttribute('href', '/genus/copiapoa');
-  await expect(rows(page).last()).toHaveAttribute('href', '/?q=copiapoa');
+  await expect(rows(page).last()).toHaveAttribute('href', '/search?q=copiapoa'); // round 184: the results page
   // Figures, never "climate known".
   expect((await page.locator('main .frontsearch').innerText())).not.toMatch(/climate known/i);
   await expect(page.locator('.frontpitch')).toBeVisible();
@@ -48,21 +48,21 @@ test('r104b 2: a genus held and a word that is no name of it: the genus first in
   await box(page).fill('copiapoa albo');
   await expect(rows(page).first()).toHaveAttribute('href', '/genus/copiapoa');
   await expect(rows(page).first()).toContainText(/genus · Cactaceae · \d+ species/);
-  await page.goto('/?q=copiapoa%20albo');
-  await ready(page);
-  const held = page.locator('#held');
+  await page.goto('/?q=copiapoa%20albo'); // round 184: moves to /search, which names the genus as the front page did
+  await expect(page).toHaveURL(/\/search\?q=copiapoa%20albo$/);
+  const held = page.locator('#search-held');
   await expect(held).toContainText('No name in the reference is spelt “copiapoa albo”. It holds');
   await expect(held).toContainText('species of Copiapoa');
   await expect(held.locator('a[href="/genus/copiapoa"]')).toBeVisible();
   await expect(held.locator('a[href="/about/how#list"]')).toBeVisible();
-  await expect(page.locator('.rows.hits .hitrow')).toHaveCount(0);
+  await expect(page.locator('#search-hits li')).toHaveCount(0);
 });
 
 test('r104b 3: nothing at all: the panel says so in one line @phone', async ({ page }) => {
   await page.goto('/');
   await ready(page);
   await box(page).fill('qzxwvk');
-  await expect(page.locator('main .frontsearch .note')).toHaveText('No name in the reference matches “qzxwvk”.');
+  await expect(page.locator('main .frontsearch .note')).toHaveText('No name in the reference matches “qzxwvk”. Botanical names and English names are searched.'); // round 184 (68.35)
 });
 
 test('r104b 4: Your plants first in the header\'s panel, matched on the device; the plant\'s number is sent nowhere', async ({ page }) => {
@@ -88,15 +88,16 @@ test('r104b 5: with no script the front page\'s box is a form that opens the cat
   await page.goto('/');
   await page.locator('main .frontsearch input').fill('copiapoa');
   await page.locator('main .frontsearch input').press('Enter');
-  await expect(page).toHaveURL(/\/\?q=copiapoa$/);
+  await expect(page).toHaveURL(/\/search\?q=copiapoa$/); // round 184: the results page, whole without scripts
+  await expect(page.locator('#search-hits li').first()).toContainText('Copiapoa');
   await ctx.close();
 });
 
 test('r104b 6: one search box per screen: the bar\'s stand-in steps aside on the search page', async ({ page }) => {
-  await page.goto('/?q=copiapoa');
+  await page.goto('/search?q=copiapoa'); // round 184: the results page's box is the one
   await ready(page);
-  await expect(page.locator('main .toolrow .searchbar')).toBeVisible();
-  await expect(page.locator('#topbar .tobox')).toBeHidden();
+  await expect(page.locator('main .frontsearch input')).toBeVisible();
+  await expect(page.locator('#topbar .site-search input')).toHaveCount(0);
   await page.goto('/?by=genus');
   await ready(page);
   await expect(page.locator('#topbar .tobox')).toBeVisible(); // a catalogue address keeps it, its box lower (r102a 5)

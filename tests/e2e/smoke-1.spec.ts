@@ -20,20 +20,15 @@ test('front page renders server-side with the fixture corpus: closed genus rows,
   await expect(page.locator('.grow')).toHaveCount(4); // Copiapoa, Hesperocyparis (K's page without a GBIF key, round seventy-nine), Refusia, Welwitschia: rows, not tiles
   await expect(page.locator('a.tile')).toHaveCount(0);
   await expect(page.locator('.seg[aria-label="Group by"] .on')).toHaveText('Genus');
+  // Round 184 (the review hand-off's 68.8): a row's address loaded in full is the genus's browse page, where its species are.
   await page.locator('.grow', { hasText: 'Copiapoa' }).click();
-  await expect(page).toHaveURL(/\?by=genus&open=copiapoa$/);
-  await expect(page.locator('.grow.open', { hasText: 'Copiapoa' })).toBeVisible();
-  await expect(page.locator('a.tile .nm', { hasText: 'Copiapoa cinerea' })).toBeVisible();
-  await expect(page.locator('a.tile')).toHaveCount(2); // cinerea and humilis
-  // the same row closes it
-  await page.locator('.grow.open').click();
-  await expect(page).toHaveURL(/\?by=genus$/);
-  await expect(page.locator('a.tile')).toHaveCount(0);
-  // origin keeps its map; family its genus count
+  await expect(page).toHaveURL(/\/genus\/copiapoa$/);
+  await expect(page.locator('a[href="/species/copiapoa-cinerea"]').first()).toBeVisible();
+  // origin keeps its map; an opened family's address is the family's page
   await page.goto('/?by=origin');
   await expect(page.locator('.grow .gmap').first()).toBeVisible();
   await page.goto('/?by=family&open=cactaceae');
-  await expect(page.locator('.grow.open .d')).toHaveText('1 genus');
+  await expect(page).toHaveURL(/\/family\/cactaceae$/);
   await ctx.close();
 });
 
@@ -126,7 +121,7 @@ test('unknown species is a 404 with a way forward: what the reference holds of t
   await page.goto('/species/Copiapoa-cinerea');
   await expect(page).toHaveURL(/\/species\/copiapoa-cinerea$/);
   await page.goto('/species/copiapoa');
-  await expect(page).toHaveURL(/\/\?by=genus&open=copiapoa$/);
+  await expect(page).toHaveURL(/\/genus\/copiapoa$/); // round 184: the genus's browse page
 });
 
 test('add a plant, record an event, survive a reload', async ({ page }) => {
@@ -603,7 +598,7 @@ test('the species page condenses its cultivation sheet into a note by rule', asy
   await expect(season).toContainText('How the rain and temperature rules read it');
   await expect(season).not.toContainText(/fog/);
   await expect(page.locator('#s-climate ~ details.why .whybody').first()).toContainText('absolute minimum 4.0 °C');
-  await expect(page.locator('section.hline dd').first()).toContainText('6.5');
+  await expect(page.locator('section.hline dd').first()).toContainText('6.2'); // round 178: the Cold line leads with the mean of the yearly lowest nights; the floor, 6.5, is the note's below
   // the note's floor is the card's floor, the same figure with the same quantity named
   await expect(page.locator('.cult', { hasText: /^Warmth and air/ }).first().locator('.body')).toContainText('Cold floor: 6.5 °C, which is the 1st-percentile night over 40 years at a typical spot in the range (NASA POWER).');
   // nothing on the sheet says what the plant does, wants or tolerates, or what to do to it

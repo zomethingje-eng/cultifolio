@@ -12,9 +12,13 @@
    * a second arrival here for the same address within a minute (its scripts not kept, say) stays here, and says so.
    */
   let opening = $state(false);
+  /** The address asked for, loaded again (round 184, the review hand-off's 68.29): "Try again", and once when the connection returns. */
+  const again = () => location.replace(location.pathname + location.search + location.hash);
   onMount(() => {
     const path = location.pathname;
-    if (path === '/offline') return;
+    const back = () => { if (path !== '/offline') again(); };
+    addEventListener('online', back, { once: true });
+    if (path === '/offline') return () => removeEventListener('online', back);
     void (async () => {
       if (!(await keptData(path, version)) || !mayTryKept(path)) return;
       // Its scripts first: a page whose scripts this device does not hold would end on the framework's error page, not here.
@@ -30,6 +34,7 @@
         opening = false;
       }
     })();
+    return () => removeEventListener('online', back);
   });
 </script>
 
@@ -39,4 +44,4 @@
      not (round sixty-two; visitor-words 17); an update reads the last fifty opened again, in its own format (round
      eighty-five; review-c C6), where before it started the copies afresh. -->
 <PageHead title="No connection" sub="Your collection is on this device and works without one." />
-<div class="cult"><div class="body"><p>Your plants, spaces, propagation, labels and backups all work offline. <a href="/plants">Go to your plants.</a></p><p class="small muted" id="offline-kept">{opening ? 'This page is kept on this device; opening it…' : 'A species page you have opened on this device is kept here; when the app updates itself, the last fifty you opened are read again, so they stay; one you have not opened needs the network once.'}</p></div></div>
+<div class="cult"><div class="body"><p>You are offline. Your plants, spaces, propagation, labels and backups all work without a connection. <a href="/plants">Go to your plants.</a></p><p><button class="btn" type="button" id="offline-retry" onclick={again}>Try again</button> <span class="small muted">This page opens by itself when the connection returns.</span></p><p class="small muted" id="offline-kept">{opening ? 'This page is kept on this device; opening it…' : 'A species page you have opened on this device is kept here; when the app updates itself, the last fifty you opened are read again, so they stay; one you have not opened needs the network once.'}</p></div></div>

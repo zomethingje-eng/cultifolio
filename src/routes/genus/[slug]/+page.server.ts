@@ -12,6 +12,8 @@ import type { PageServerLoad } from './$types';
  * species, with Wikipedia's lead for the genus where the reference read one (the genus record the species pages
  * quote), and the regions its species are native to. A genus of one species moves to that species' page.
  */
+/** The tiles a browse page shows at once: past them, the genus page lists every species by name (round 184). */
+const EVERY_FROM = 48;
 export const load: PageServerLoad = async ({ cookies, request, params, url, platform, fetch, setHeaders, getClientAddress, locals }) => {
   await countRender(platform, getClientAddress);
   const c = await corpusOf(locals, platform, fetch);
@@ -32,6 +34,10 @@ export const load: PageServerLoad = async ({ cookies, request, params, url, plat
     figures: figuresOf(answer),
     regions: regionsOfRows(p, rows).slice(0, 12).map((r) => ({ ...r, href: `/browse${queryString({ ...EMPTY, g: params.slug, r: [r.code] })}` })),
     record: record ? { status: record.status, detail: record.detail ?? null, summary: record.summary ?? null } : null,
+    // Round 184 (the review hand-off's 68.7): every species of the genus by name, on the genus page's own address only,
+    // where the genus holds more than the first page shows: a species past the first 48 was linked from no page a
+    // search engine reads but the old catalogue's row, which now moves here.
+    every: !view.qs && rows.length > EVERY_FROM ? rows.map((i) => ({ name: p.t.name[i], slug: slugAt(p.t, i) })).sort((a, b) => a.name.localeCompare(b.name)) : null,
     view
   };
 };

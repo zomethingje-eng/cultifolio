@@ -538,6 +538,17 @@
     if (s.key > 0 && suggestions.some((x) => x.local && x.key <= 0 && sameName(x.name, s.name))) return said(` · GBIF's name service, key ${s.key}; the species page of this name holds no GBIF key${keyed ? '' : '; no key filed'}`);
     return said(keyed ? '' : ' · no key filed');
   }
+  /**
+   * The device's own word that it has no connection (round 184, the review hand-off's 68.29): said first, since it is why
+   * neither service answered, where the line named two silences and never the reason.
+   */
+  let offline = $state(typeof navigator !== 'undefined' && navigator.onLine === false);
+  $effect(() => {
+    const on = () => (offline = false), off = () => (offline = true);
+    offline = navigator.onLine === false;
+    addEventListener('online', on); addEventListener('offline', off);
+    return () => { removeEventListener('online', on); removeEventListener('offline', off); };
+  });
   // The two services' silences, each in its own words: a refusal as "not asked", a failure as "did not answer" (rule 2).
   const namesSaid = $derived(nameServiceDown ? (gbifRefused ? "GBIF refused this site's request for names. " : nameRefusal ? `The name service was not asked: ${nameRefusal}. ` : 'The name service did not answer. ') : '');
   /** Why the reference's own search gave no rows, as a clause with no full stop. */
@@ -800,7 +811,7 @@
   {:else if nearest}<p class="hint" id={armed ? `${listId}-hint` : undefined} role="status">Not a reference name. Did you mean <button type="button" class="linkish" onclick={() => pick(nearest)}><SpeciesName name={nearest.name} /></button>? Otherwise {armed ? `“${addLabel}”` : 'Add'} keeps exactly what you typed.</p><!-- the button's own words once armed (round eighty-six; review-s S3) -->
   {:else if readAsCultivar && armed}<p class="hint" id="{listId}-hint" role="status">No species of that name was found, so it is read as the genus <i>{readAsCultivar}</i> with a cultivar. Press Add to keep it, or change the name.</p>
   {:else if armed}<p class="hint" id="{listId}-hint" role="status">{resolved === 'unreached' && !gbifRefused && !nameRefusal ? '' : namesSaid}{refSaid}Pick a name from the list, or press {addLabel === 'Add' ? 'Add' : `“${addLabel}”`} to keep exactly what you typed.</p><!-- a plain failure of the name service is the pill's to say ("name service not reached"): said twice, the line ran to a fourth line on a phone once a leave armed it, and moved what follows (round eighty-six; r67p P10) --><!-- the button's own words: it reads "Add as typed" by then (round eighty; the desktop review's 11) -->
-  {:else if nameServiceDown && refDown}<p class="hint svc" role="status">{namesSaid}{refSaid}A name typed in full is kept as typed and checked later.</p>
+  {:else if nameServiceDown && refDown}<p class="hint svc" role="status">{#if offline}No connection. The name is kept as typed and checked when you are back online.{:else}{namesSaid}{refSaid}A name typed in full is kept as typed and checked later.{/if}</p>
   <!-- With a key found, or a pill that already says the name is kept as typed, the line does not say it again: it then fits the room kept for it (round sixty-seven; triage-66 P10). -->
   {:else if nameServiceDown}<p class="hint svc" role="status">{gbifRefused ? "GBIF refused this site's request for names, so only" : nameRefusal ? `The name service was not asked: ${nameRefusal}. Only` : 'The name service did not answer, so only'} the reference's own species are offered{taxonKey || resolved === 'no' || resolved === 'unreached' ? '' : '; a name typed in full is kept as typed and checked later'}.</p>
   {:else if refDown}<p class="hint svc" role="status">{refWords(refDown)}, so only the backbone's names are offered.</p>

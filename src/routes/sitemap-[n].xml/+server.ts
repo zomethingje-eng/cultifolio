@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
 import { corpusNow, fromFiles, product, UNREADABLE } from '$lib/server/dossiers';
 import { limited } from '$lib/server/sync';
-import { sitemapUrls, sitemapChunk, sitemapPart, sitemapDays, sitemapFiles, lastmodOf, sitemapParam, sitemapCorpus, SITEMAP_CHUNK, SITEMAP_FILE_CACHE, SITEMAP_OTHER_CACHE } from '$lib/server/sitemap';
+import { sitemapUrls, sitemapChunk, sitemapPart, sitemapDays, sitemapFiles, lastmodOf, sitemapParam, sitemapCorpus, servedPart, SITEMAP_CHUNK, SITEMAP_FILE_CACHE, SITEMAP_OTHER_CACHE } from '$lib/server/sitemap';
 import { browseOf, entranceUrls, entranceDays, hasBrowse } from '$lib/browse/load.server';
 import type { RequestHandler } from './$types';
 import { lists } from '$lib/server/growers-read';
@@ -44,7 +44,8 @@ export const GET: RequestHandler = async ({ params, platform, fetch, getClientAd
     if (!Number.isInteger(n) || n < 1 || !Object.hasOwn(c.manifest!.files, `sitemap/${n}.json`)) error(404, 'no such sitemap file');
     const part = await product<{ urls: string[]; days: Array<number | null> }>(c, platform, fetch, `sitemap/${n}.json`);
     if (!part || !Array.isArray(part.urls) || !Array.isArray(part.days)) error(503, { message: UNREADABLE });
-    return new Response(sitemapPart(part.urls, part.days, lastmodOf(c.manifest?.built)), { headers });
+    const s = servedPart(n, part.urls, part.days); // round 184: the old catalogue's rows out, the fixed pages in
+    return new Response(sitemapPart(s.urls, s.days, lastmodOf(c.manifest?.built)), { headers });
   }
   const urls = sitemapUrls(c.idx!);
   if (!Number.isInteger(n) || n < 1 || (n - 1) * SITEMAP_CHUNK >= urls.length) error(404, 'no such sitemap file');

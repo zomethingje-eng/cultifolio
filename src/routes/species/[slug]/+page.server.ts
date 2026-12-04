@@ -24,6 +24,7 @@ import { unitName } from '$core/regions';
 import { drawOnce } from '$lib/server/drawn';
 import { describedBy } from '$lib/ui/ref/words';
 import { parentKeys, parentPage } from '$lib/ui/ref/links-words';
+import { regionOf, regionOfOrigin } from '$lib/browse/tdwg';
 import type { PageServerLoad } from './$types';
 
 /** The genera's words for `englishNames`, once for each genera read (round seventy-seven: every page folded all 1,300). */
@@ -85,7 +86,7 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
     if (!at.slug) error(404, { message: 'No species page at this address' });
     redirect(301, `/species/${encodeURIComponent(at.slug)}${url.search}`);
   }
-  if (at.kind === 'genus') redirect(302, `/?by=genus&open=${slugify(at.genus)}`);
+  if (at.kind === 'genus') redirect(302, `/genus/${slugify(at.genus)}`); // round 184: the browse page, not the old catalogue's row
   const key = at.kind === 'page' ? at.key : null;
   if (!key) {
     if (at.kind === 'shared') {
@@ -346,7 +347,12 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   const relN = growerCards && !growerCards.length && siblingKeys.size ? ((await lists(platform))?.reports ?? []).filter((r) => siblingKeys.has(r.key as never)).length : 0;
   const relatives = relN ? { genus, n: relN, href: `/growers/reports?genus=${encodeURIComponent(genus)}` } : null;
   const growers = !postingOpen(platform) && !growerCards?.length && !g ? null : { relatives, tallies: growerTallies, cards: growerCards, guide: g ? { name: g.name, title: g.head.title, by: g.head.by, written: g.head.written, updated: g.head.updated, years: g.head.years, setting: g.head.setting } : null };
+  // Round 184 (the review hand-off's 68.18): each native region's browse page, by the name the record gives it, where
+  // TDWG's table names it; a name it does not stands unlinked. Worked out here, so the page does not carry the table.
+  const regionSlugs: Record<string, string> = {};
+  for (const r of d.distribution?.native ?? []) { const code = regionOfOrigin(r.name); const x = code ? regionOf(code) : undefined; if (x) regionSlugs[r.name] = x.slug; }
   return {
+    regionSlugs,
     growers,
     viaPage: viaEntry ? { slug: viaEntry.slug, name: viaEntry.name } : null,
     /** The pages GBIF files this page's names under, when it reads no key for that reason (round eighty). */

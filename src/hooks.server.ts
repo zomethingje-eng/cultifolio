@@ -64,6 +64,24 @@ const COUNTED_RENDERS = /^\/compare\/?$/;
 const pathKey = (p: string) => { try { return decodeURIComponent(p); } catch { return p; } };
 
 /** The two sections renamed before the launch: a bookmark or an installed app's cached shell still says the old path. */
+/**
+ * The front page's addresses that moved in round 184 (the review hand-off's 68.4, 68.7, 68.8 and 68.31): a search,
+ * `/?q=` alone, is the results page `/search?q=`; the old grouped catalogue's opened genus or family, `/?by=genus&open=<g>` and
+ * `/?by=family&open=<f>`, is that genus's or family's browse page (a genus of one species moves on from there to its
+ * species). The rest of the catalogue's addresses (a grouping, a chip, a letter) are as they were.
+ */
+export function _homeMoved(url: URL): string | null {
+  if (url.pathname !== '/') return null;
+  const p = url.searchParams;
+  const q = (p.get('q') ?? '').trim();
+  // A search alone: the catalogue's own box on a grouping or on "Your species" (`?by=`, `?view=`) keeps its address.
+  if (q && !['by', 'view', 'chip', 'open', 'from', 'at'].some((k) => p.has(k))) return `/search?q=${encodeURIComponent(q)}`;
+  const open = (p.get('open') ?? '').toLowerCase();
+  if (!/^[a-z0-9-]{1,80}$/.test(open)) return null;
+  const by = p.get('by');
+  return by === 'genus' ? `/genus/${open}` : by === 'family' ? `/family/${open}` : null;
+}
+
 const MOVED: Array<[RegExp, string]> = [
   [/^\/benches(?=\/|$)/, '/places'],
   [/^\/sowings(?=\/|$)/, '/propagation']
@@ -131,6 +149,10 @@ export const handle: Handle = async ({ event, resolve }) => {
   // Answered here with the security headers every other answer carries: Kit's `redirect` was thrown before `policy` ran,
   // so the 301 had none (round sixty-one; the server review, 9).
   for (const [from, to] of MOVED) if (from.test(event.url.pathname)) return new Response(null, { status: 301, headers: { location: event.url.pathname.replace(from, to) + event.url.search, 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY', ...Object.fromEntries(SECURITY) } });
+  // A page loaded by address only: a prerendered page may not read its query, and the old catalogue's own moves inside the
+  // app (a row opened in place, a chip) are data requests it still answers until it retires whole.
+  const home = building || event.isDataRequest ? null : _homeMoved(event.url);
+  if (home) return new Response(null, { status: 301, headers: { location: home, 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY', ...Object.fromEntries(SECURITY) } });
   if (_foreignWrite(event.request, event.url)) return new Response('a write from another site', { status: 403, headers: { 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', ...Object.fromEntries(SECURITY) } });
   const path = pathKey(event.url.pathname);
   // Round 141: a change to a species' growers' reports drops that page's copies held here, one for each units and

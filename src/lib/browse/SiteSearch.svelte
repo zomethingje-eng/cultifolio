@@ -12,7 +12,7 @@
    * Escape closes the list and then empties the box, Tab leaves. "/" anywhere outside a field puts the cursor here: the
    * layout's one handler of the key does it (`slashKey`), for this box and the front page's own alike, so the key is
    * handled once. The key's hint is hidden where there is no keyboard to press it (hover: none). Without scripts it is a
-   * form that opens the front page's catalogue search for the words. The box is the look's `.site-search-box` (theme.css),
+   * form that opens the results page, /search, for the words (round 184; it opened the front page, which drew none). The box is the look's `.site-search-box` (theme.css),
    * styled there once; only what is this component's own (the list, Cancel, the hint hidden while typing) is here. A text field with the combobox's role, not a search field: a page's
    * own search box is the first `input[type=search]` the browser suites find on it (the front page's, the 404's).
    */
@@ -32,19 +32,29 @@
    * `size`: "bar" in the header; "large" for the home page's own box (round 104; the second hand-off's round 9: one search,
    * the header's, everywhere), the same engine and rows, its panel in the page's flow under the box.
    */
-  let { placeholder = 'Search a plant, a genus, a region', id = 'site-search', size = 'bar', label = 'Search the reference' }: { placeholder?: string; id?: string; size?: 'bar' | 'large'; label?: string } = $props();
+  let { placeholder = 'Search a plant, a genus, a region', id = 'site-search', size = 'bar', label = 'Search the reference', value = '' }: { placeholder?: string; id?: string; size?: 'bar' | 'large'; label?: string; /** The words already searched (the results page's box). */ value?: string } = $props();
+  /** The results page for the words (round 184, 68.4 and 68.31): its own address, never the front page's `/?q=`. */
+  const resultsHref = (t: string) => `/search?q=${encodeURIComponent(t)}`;
 
   type Group = 'mine' | 'pinned' | 'recent' | 'browse' | 'species' | 'all' | 'clear';
   type Option = { id: string; group: Group; label: string; /** The whole label is a scientific name, or this part of it is. */ sci?: boolean | string; sub?: string; href: string; exact?: boolean; /** A pin's browse query. */ view?: string };
 
-  let q = $state('');
+  // svelte-ignore state_referenced_locally
+  let q = $state(value);
+  /**
+   * The words the rows shown were answered for, and whether Enter is waiting for the answer (round 184, the review
+   * hand-off's 68.10): Enter pressed before the answer came opened a row of the earlier words' answer, or the results page
+   * one press from the plant; it now waits for the answer to the words in the box, and the box says "Searching".
+   */
+  let answeredFor = $state<string | null>(null);
+  let enterPending = false;
   let open = $state(false);
   let focused = $state(false);
   let active = $state(-1);
   let browse = $state<Suggestion[]>([]);
   let species = $state<SearchFound | null>(null);
   /** What the panel says when no name of the reference matches at all (the third hand-off's 15a): one line, not silence. */
-  const NONE = (t: string) => `No name in the reference matches “${t}”.`;
+  const NONE = (t: string) => `No name in the reference matches “${t}”. Botanical names and English names are searched.`;
   let note = $state<string | null>(null);
   let busy = $state(false);
   let recent = $state<Recent[]>([]);
@@ -127,7 +137,9 @@
     const held = Array.isArray(species) && !species.length ? species.held : undefined;
     if (held && !browse.some((x) => x.href === `/genus/${held.slug}`)) b.unshift({ id: `${id}-bh`, group: 'browse', label: held.genus, sci: true, sub: `genus${held.family ? ` · ${held.family}` : ''} · ${held.n.toLocaleString('en-GB')} species`, href: `/genus/${held.slug}` });
     const sp: Option[] = Array.isArray(species) ? species.slice(0, 6).map((h, i) => speciesOption(h, i, typed)) : [];
-    return [...mine, ...b, ...sp, { id: `${id}-all`, group: 'all', label: `Every species matching “${typed}”`, href: `/?q=${encodeURIComponent(typed)}` }];
+    // Text kept on this device (a plant number) opens your plants; anything else the results page (round 184).
+    const kept = note === KEPT_HERE;
+    return [...mine, ...b, ...sp, { id: `${id}-all`, group: 'all', label: kept ? `Your plants matching “${typed}”` : `Every species matching “${typed}”`, href: kept ? `/plants?q=${encodeURIComponent(typed)}` : resultsHref(typed) }];
   });
   /** The row Enter opens with nothing picked: a full species name typed, else the first row. */
   const firstPick = $derived.by(() => { const e = options.findIndex((o) => o.exact); return e >= 0 ? e : options.length ? 0 : -1; });
@@ -137,10 +149,10 @@
   function ask(text: string) {
     const n = ++asked;
     clearTimeout(timer);
-    if (!text.trim()) { browse = []; species = null; note = null; busy = false; waiting = null; return; }
+    if (!text.trim()) { browse = []; species = null; note = null; busy = false; waiting = null; answeredFor = text; enterPending = false; return; }
     if (!collection.ready && !collection.failed) { waiting = text; busy = true; return; }
     waiting = null;
-    if (plantNumberShaped(text, collection.ready ? collection.scheme : null)) { browse = []; species = null; note = KEPT_HERE; busy = false; return; }
+    if (plantNumberShaped(text, collection.ready ? collection.scheme : null)) { browse = []; species = null; note = KEPT_HERE; busy = false; answeredFor = text; if (enterPending) { enterPending = false; enterNow(); } return; }
     busy = true;
     timer = setTimeout(async () => {
       const [b, s] = await Promise.all([
@@ -153,6 +165,8 @@
       note = s === null ? 'The reference could not be reached, so no species are listed.' : Array.isArray(s) && !s.length && !b.length && !s.held && !s.narrow ? NONE(text) : !Array.isArray(s) ? `The search is resting for this address; try again in ${Math.max(1, Math.round(s.limited / 60))} minute${Math.round(s.limited / 60) > 1 ? 's' : ''}.` : s.narrow ? narrowSentence(text) : searchedSentence(text, s, s);
       busy = false;
       active = -1;
+      answeredFor = text;
+      if (enterPending && text === q) { enterPending = false; enterNow(); }
     }, 120);
   }
 
@@ -176,16 +190,21 @@
     else if (e.key === 'End' && shown && active >= 0) { e.preventDefault(); active = n - 1; }
     else if (e.key === 'Enter') {
       e.preventDefault();
-      if (shown) choose(options[active >= 0 ? active : firstPick]);
-      else if (q.trim()) choose({ id: '', group: 'all', label: q.trim(), href: `/?q=${encodeURIComponent(q.trim())}` });
+      // A row picked with the arrows is opened at once; otherwise the answer to the words in the box is waited for.
+      if (q.trim() && active < 0 && (busy || waiting !== null || answeredFor !== q)) { enterPending = true; if (answeredFor !== q && !busy && waiting === null) ask(q); return; }
+      enterNow();
     } else if (e.key === 'Escape') {
       if (shown) { e.preventDefault(); open = false; active = -1; }
       else if (q) { e.preventDefault(); q = ''; ask(''); }
     } else if (e.key === 'Tab') { open = false; }
   }
+  function enterNow() {
+    if (open && options.length) choose(options[active >= 0 ? active : firstPick]);
+    else if (q.trim()) choose({ id: '', group: 'all', label: q.trim(), href: resultsHref(q.trim()) });
+  }
   /** The words put in the box from outside (the front page's "Try" line; round 104), and its panel opened for them. */
   export function fill(text: string) { q = text; input?.focus(); open = true; active = -1; ask(text); }
-  function oninput() { open = true; active = -1; ask(q); }
+  function oninput() { open = true; active = -1; enterPending = false; ask(q); }
   function onfocus() { focused = true; recent = recentSearches(); pinned = pinnedViews(); pinsRead = collection.ready; open = true; }
   function onblur() { focused = false; setTimeout(() => { if (!focused) open = false; }, 120); }
 
@@ -207,7 +226,7 @@
   });
 </script>
 
-<form class="sitesearch" class:focused class:large={size === 'large'} role="search" action="/" method="get" onsubmit={(e) => e.preventDefault()}>
+<form class="sitesearch" class:focused class:large={size === 'large'} role="search" action="/search" method="get" onsubmit={(e) => e.preventDefault()}>
   <label class="box site-search-box">
     <span class="sr">{label}</span>
     <input
@@ -258,7 +277,7 @@
       </div>
     {/each}
   </div>
-    {#if q.trim()}<p class="foot">↑ ↓ to move · Enter opens the row marked; a full species name typed comes first · names from Kew's checklist, regions from TDWG</p>{/if}
+    {#if q.trim()}<p class="foot">↑ ↓ to move · Enter opens the row marked; a full species name typed comes first · botanical names and English names are searched · names from Kew's checklist, regions from TDWG</p>{/if}
   </div>
   <span class="sr" id="{id}-note">{note ?? ''}</span>
   <span class="sr" role="status" aria-live="polite">{status}</span>

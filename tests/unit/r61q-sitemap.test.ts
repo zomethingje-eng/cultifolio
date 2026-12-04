@@ -5,11 +5,12 @@ import { sitemapChunk, sitemapUrls } from '$lib/server/sitemap';
 describe('the sitemap\'s lastmod', () => {
   it('is not given to the pages that change with a deploy, and is given to species and genus rows', () => {
     const urls = sitemapUrls([{ key: 'k1', slug: 'aloe-vera', name: 'Aloe vera', photos: 0, open: 0, climate: 'ok' }]);
-    expect(urls).toEqual(['/', '/about/how', '/about/formats', '/species/aloe-vera', '/?by=genus&open=aloe']);
+    // Round 184 (68.7, 68.13): /about, /about/data and /changes listed; the old catalogue's genus rows gone.
+    expect(urls).toEqual(['/', '/about', '/about/how', '/about/formats', '/about/data', '/changes', '/species/aloe-vera']);
     const xml = sitemapChunk(urls, 1, '2026-10-01');
     for (const u of ['/', '/about/how', '/about/formats']) expect(xml).toContain(`<url><loc>https://cultifolio.com${u}</loc></url>`); // base: each had <lastmod>2026-10-01</lastmod>
     // Round 151 (the search hand-off's 45): an entry with no day of its own carries none, never the build day.
     expect(xml).toContain('<url><loc>https://cultifolio.com/species/aloe-vera</loc></url>');
-    expect(xml).toContain('<url><loc>https://cultifolio.com/?by=genus&amp;open=aloe</loc></url>');
+    expect(xml).not.toContain('?by=genus');
   });
 });

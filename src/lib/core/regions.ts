@@ -85,7 +85,7 @@ function oneEdit(a: string, b: string): boolean {
   if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
   return a.length < b.length ? a.slice(i) === b.slice(i + 1) : a.slice(i + 1) === b.slice(i);
 }
-const regionWords = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/['’‘`ʼ]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
+export const regionWords = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/['’‘`ʼ]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
 /**
  * The regions of origin a query names (round eighty; review-w 6: "cape provinces" and "provinses" gave no list and no way
  * forward), at most three, in the order of `names` (the reference's level-3 units):

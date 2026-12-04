@@ -86,16 +86,17 @@ test('r87 look 4: the top bar\'s search opens the front page\'s search for what 
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   await page.locator('#topbar .site-search input').fill('Welwitschia');
   await page.getByRole('option', { name: 'Every species matching “Welwitschia”' }).click();
-  await expect(page).toHaveURL(/\/\?q=Welwitschia$/);
-  await expect(page.locator('main .toolrow .searchbar')).toHaveValue('Welwitschia');
-  await expect(page.locator('.rows.hits a.hitrow').first()).toContainText('Welwitschia mirabilis');
+  await expect(page).toHaveURL(/\/search\?q=Welwitschia$/); // round 184: the results page
+  await expect(page.locator('main .frontsearch input')).toHaveValue('Welwitschia');
+  await expect(page.locator('#search-hits a').first()).toContainText('Welwitschia mirabilis');
   const bare = await browser.newContext({ javaScriptEnabled: false, baseURL, locale: 'en-GB' });
   try {
     const p = await bare.newPage();
     await p.goto('/species/copiapoa-cinerea');
     await p.locator('#topbar .site-search input').fill('Welwitschia');
     await p.locator('#topbar .site-search input').press('Enter');
-    await expect(p).toHaveURL(/\/\?q=Welwitschia$/);
+    await expect(p).toHaveURL(/\/search\?q=Welwitschia$/);
+    await expect(p.locator('#search-hits a').first()).toContainText('Welwitschia mirabilis');
   } finally { await bare.close(); }
 });
 

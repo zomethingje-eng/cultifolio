@@ -1,4 +1,3 @@
-import { genusOf, slugify } from '$core/names';
 import { dayIso } from '$dossier/changed';
 import type { IndexEntry } from '$dossier/index-entry';
 
@@ -12,7 +11,12 @@ export { SITEMAP_CHUNK };
 const BASE = 'https://cultifolio.com';
 const esc = (s: string) => s.replace(/&/g, '&amp;');
 
-/** Every address, in a stable order: the fixed pages, the species, then the genus rows. Once per index (round fifty-eight). */
+/**
+ * Every address, in a stable order: the fixed pages, then the species. Once per index (round fifty-eight). The old
+ * catalogue's genus rows (`/?by=genus&open=`) left it in round 184 (the review hand-off's 68.7 and 68.13): each was a
+ * second self-canonical page for a genus beside /genus/<slug>, which the browse file of the sitemap lists, and the old
+ * address now moves there.
+ */
 const made = new WeakMap<IndexEntry[], string[]>();
 export function sitemapUrls(index: IndexEntry[]): string[] {
   let urls = made.get(index);
@@ -20,10 +24,21 @@ export function sitemapUrls(index: IndexEntry[]): string[] {
   return urls;
 }
 /** The pages that change with a deploy, not with a corpus build: the front page (its strip changes daily too) and the about pages. */
-const FIXED = ['/', '/about/how', '/about/formats'];
+const FIXED = ['/', '/about', '/about/how', '/about/formats', '/about/data', '/changes'];
 function urlsOf(index: IndexEntry[]): string[] {
-  const genera = [...new Set(index.map((e) => genusOf(e.name)))].sort();
-  return [...FIXED, ...index.map((e) => `/species/${e.slug}`), ...genera.map((g) => `/?by=genus&open=${slugify(g)}`)];
+  return [...FIXED, ...index.map((e) => `/species/${e.slug}`)];
+}
+
+/** An address of the old grouped catalogue, which moves to a browse page (round 184). */
+const OLD_ROW = /^\/\?by=/;
+/**
+ * A sitemap file the build wrote before round 184, as served now: its old catalogue rows left out, and the fixed pages
+ * the first file lacks put first (round 184; 68.13: /about, /about/data and /changes were in no file).
+ */
+export function servedPart(n: number, urls: readonly string[], days: ReadonlyArray<number | null>): { urls: string[]; days: Array<number | null> } {
+  const keep = urls.map((u, i) => [u, days[i] ?? null] as const).filter(([u]) => !OLD_ROW.test(u));
+  const all = n === 1 ? [...FIXED.map((u) => [u, null] as const), ...keep.filter(([u]) => !FIXED.includes(u))] : keep;
+  return { urls: all.map(([u]) => u), days: all.map(([, d]) => d) };
 }
 
 /**
@@ -51,15 +66,7 @@ export function sitemapDays(index: IndexEntry[]): Array<number | null> {
   let out = days.get(index);
   if (out) return out;
   const own = (e: IndexEntry) => (typeof e.changed === 'number' && Number.isFinite(e.changed) && e.changed > 0 ? e.changed : null);
-  const byGenus = new Map<string, number | null>();
-  for (const e of index) {
-    const g = genusOf(e.name);
-    const d = own(e);
-    // One species without a day leaves its row without one too: the latest of the rest might be earlier than its change.
-    byGenus.set(g, !byGenus.has(g) ? d : byGenus.get(g) == null || d == null ? null : Math.max(byGenus.get(g)!, d));
-  }
-  const genera = [...new Set(index.map((e) => genusOf(e.name)))].sort();
-  out = [...FIXED.map(() => null), ...index.map(own), ...genera.map((g) => byGenus.get(g) ?? null)];
+  out = [...FIXED.map(() => null), ...index.map(own)];
   days.set(index, out);
   return out;
 }

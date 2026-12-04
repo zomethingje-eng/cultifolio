@@ -42,7 +42,7 @@ describe('the page cache stores a page under the corpus it was rendered from (ro
     const platform = { env: { STORE: store }, caches: { default: { match: async () => undefined, put: async (r: Request, res: Response) => { kept.set(r.url, res); } } }, context: { waitUntil: (p: Promise<unknown>) => { waited.push(p); } } };
     const T0 = Date.UTC(2026, 9, 4, 12);
     vi.spyOn(Date, 'now').mockImplementation(() => T0);
-    const event = { url: new URL('https://cultifolio.com/?by=genus&open=aloe'), request: new Request('https://cultifolio.com/?by=genus&open=aloe'), cookies: { get: () => undefined }, platform, fetch: noStatic, isDataRequest: false, locals: {} as App.Locals };
+    const event = { url: new URL('https://cultifolio.com/?by=genus&from=A'), request: new Request('https://cultifolio.com/?by=genus&from=A'), cookies: { get: () => undefined }, platform, fetch: noStatic, isDataRequest: false, locals: {} as App.Locals };
     const r = await handle({
       event: event as never,
       resolve: async (e: typeof event) => {

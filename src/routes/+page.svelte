@@ -786,9 +786,9 @@
     if (first) out.push({ label: first.name, href: `/species/${first.slug}`, sci: true });
     const rest = data.featured.filter((f) => f.slug !== first?.slug);
     const named = rest.find((f) => f.common && f.common.toLowerCase() !== genusOf(f.name).toLowerCase());
-    if (named?.common) out.push({ label: named.common.toLowerCase(), href: `/?q=${encodeURIComponent(named.common.toLowerCase())}`, search: named.common.toLowerCase() });
+    if (named?.common) out.push({ label: named.common.toLowerCase(), href: `/search?q=${encodeURIComponent(named.common.toLowerCase())}`, search: named.common.toLowerCase() });
     const g = rest.find((f) => f !== named && genusOf(f.name) !== genusOf(first?.name ?? ''));
-    if (g) out.push({ label: genusOf(g.name), href: `/?by=genus&open=${slugify(genusOf(g.name))}`, sci: true });
+    if (g) out.push({ label: genusOf(g.name), href: `/genus/${slugify(genusOf(g.name))}`, sci: true });
     const r = lead?.regionCodes?.map((c) => regionOf(c)).find((x) => !!x?.slug);
     if (r && has('/region')) out.push({ label: `plants native to ${r.label}`, href: `/region/${r.slug}` });
     return out;
@@ -1343,7 +1343,7 @@
         {#each shownFound as c (c.slug)}{@render hit(c, true)}{/each}
       </div>
       <!-- The rest of the answer, a page at a time, or why it cannot be listed (round eighty; review-w 2, review-p 3). -->
-      {#if genusRow}<p class="seccount moresearch">Every species of <i>{genusRow}</i> is in <a href="/?by=genus&open={slugify(genusRow)}#g-{slugify(genusRow)}">its row of the catalogue</a>.</p>{/if}
+      {#if genusRow}<p class="seccount moresearch">Every species of <i>{genusRow}</i> is on <a href="/genus/{slugify(genusRow)}">its genus page</a>.</p>{/if}
       {#if more.more}<p class="seccount moresearch"><button class="btn small" type="button" onclick={showMore} disabled={loadingMore}>{loadingMore ? 'Loading…' : `Show ${fmtN(more.more)} more`}</button></p>{:else if more.narrow}<p class="seccount moresearch">{more.narrow}</p>{/if}
     {/if}
   {:else if !front}

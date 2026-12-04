@@ -18,5 +18,15 @@ export const WAYS: readonly Way[] = [
   { href: '/propagation/new', title: 'Sow seed', sub: 'A batch of seed, cuttings or a graft, counted as it grows.', sign: 'seed' }
 ];
 
+/**
+ * The ways in from a species page (round 184, the review hand-off's 68.11): "Add a plant" and "Sow seed" carry the
+ * species and its GBIF key, as the page's own button does, and the first says which species ("Add Lithops lesliei").
+ */
+export function waysFor(species: { name: string; gbif?: number | null } | null): readonly Way[] {
+  if (!species) return WAYS;
+  const q = `species=${encodeURIComponent(species.name)}${species.gbif != null ? `&key=${species.gbif}` : ''}`;
+  return WAYS.map((w) => (w.href === '/plants/new' ? { ...w, href: `/plants/new?${q}`, title: `Add ${species.name}` } : w.href === '/propagation/new' ? { ...w, href: `/propagation/new?${q}` } : w));
+}
+
 /** The empty page's three: the fourth, a batch, is for a grower who has begun. */
 export const FIRST_WAYS = WAYS.slice(0, 3);

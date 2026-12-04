@@ -70,6 +70,13 @@
 
 <BrowseView view={data.view} heading={false} {lens} />
 
+{#if data.every}
+  <section class="every" id="every-species">
+    <h2 class="sec">Every species of <i>{data.genus}</i>, by name</h2>
+    <ul>{#each data.every as e (e.slug)}<li><a href="/species/{e.slug}"><i>{e.name}</i></a></li>{/each}</ul>
+  </section>
+{/if}
+
 <style>
   .ehead { border-bottom: 1px solid var(--rule); padding-bottom: 12px; }
   .h1 { margin: 10px 0 0; font-size: 2.5rem; font-weight: 400; line-height: 1.1; }
@@ -85,5 +92,9 @@
   .rg td { text-align: right; padding: 4px 0; border-top: 1px solid var(--rule2, var(--rule)); font-variant-numeric: tabular-nums lining-nums; color: var(--ink2); }
   .src, .note { margin: 6px 0 0; font-size: var(--fs-sm); color: var(--mut, var(--ink3)); }
   .note { font-size: var(--fs-ui); color: var(--ink2); }
+  .every { margin-top: 28px; border-top: 1px solid var(--rule); padding-top: 12px; }
+  .every ul { list-style: none; margin: 0; padding: 0; columns: 16rem auto; column-gap: 24px; font-size: var(--fs-ui); }
+  .every li { break-inside: avoid; padding: 2px 0; }
+  .every i { font-family: var(--serif); }
   @media (max-width: 899px) { .cols { grid-template-columns: minmax(0, 1fr); } .h1 { font-size: 2rem; } .rg th a { display: inline-flex; min-height: 44px; align-items: center; } }
 </style>

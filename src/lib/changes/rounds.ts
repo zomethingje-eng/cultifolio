@@ -109,6 +109,19 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 184,
+    date: '2026-12-04',
+    reader: 'Search results have their own page, a region spelt as typed beats a look-alike genus, and species pages link their genus, family and regions.',
+    lines: [
+      "Every species matching a search is its own page, /search, drawn on the server, so it works without scripts and the front page no longer gets stuck.",
+      "A region or country spelt as typed, or USA, UK, Britain or Canaries, comes before a genus that only begins with its letters.",
+      "A cultivar typed without quotes is answered with its genus, with no species guessed; Enter waits for the answer to what is in the box.",
+      "A species page's trail, family and native regions link the genus, family and region pages; the old catalogue's genus and family rows move there.",
+      "The sitemap lists /about, /about/data and /changes and no longer the old catalogue's genus rows; a genus page lists every species by name.",
+      "Offline, a tap on a page not kept ends on No connection with Try again, not an error; the + on a species page adds that species."
+    ]
+  },
+  {
     n: 182,
     date: '2026-12-03',
     reader: "A species page's halves of the year, chart axes, inches, minus signs and world map read right, east of 120° too.",

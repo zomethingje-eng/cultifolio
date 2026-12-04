@@ -167,10 +167,14 @@ describe('the species page cache (round forty-three, 3)', () => {
   it('the home page is held too, by the queries it reads and not by the search typed into it (round forty-six, 2)', async () => {
     const w = world();
     await handle({ event: w.event('/'), resolve: () => w.page() } as never);
-    const again = await handle({ event: w.event('/?q=copiapoa'), resolve: () => w.page() } as never); // the search is the client's; the HTML is the same
-    expect(again.headers.get('x-cultifolio-page')).toBe('held');
+    // Round 184 (68.4, 68.31): a search is the results page's, and the old catalogue's opened family its browse page.
+    const again = await handle({ event: w.event('/?q=copiapoa'), resolve: () => w.page() } as never);
+    expect(again.status).toBe(301);
+    expect(again.headers.get('location')).toBe('/search?q=copiapoa');
+    const fam = await handle({ event: w.event('/?by=family&open=cactaceae'), resolve: () => w.page() } as never);
+    expect(fam.headers.get('location')).toBe('/family/cactaceae');
     await handle({ event: w.event('/?by=family'), resolve: () => w.page() } as never);
-    await handle({ event: w.event('/?by=family&open=cactaceae'), resolve: () => w.page() } as never);
+    await handle({ event: w.event('/?by=genus'), resolve: () => w.page() } as never);
     await handle({ event: w.event('/?chip=climate'), resolve: () => w.page() } as never);
     const hemi = await handle({ event: w.event('/', { 'cultifolio.hemi': 's' }), resolve: () => w.page() } as never); // the home page does not read it
     expect(hemi.headers.get('x-cultifolio-page')).toBe('held');
@@ -186,9 +190,10 @@ describe('the species page cache (round forty-three, 3)', () => {
       expect(r.headers.get('x-cultifolio-page'), q).toBe('held');
     }
     // a real row of the grouping, a letter the catalogue has, a page, a grouping (any spelling of `by` is the catalogue, not the grower's list): each its own copy
+    // ?by=family&open=cactaceae moves to /family/cactaceae since round 184, and is no copy here.
     for (const q of ['?open=copiapoa', '?by=family&open=cactaceae', '?from=w', '?from=W&x=1', '?at=2', '?by=nonsense', '?by=genus']) await handle({ event: w.event('/' + q), resolve: () => w.page() } as never);
-    expect(w.renders()).toBe(6); // from=w and from=W are one; by=nonsense and by=genus are one
+    expect(w.renders()).toBe(5); // from=w and from=W are one; by=nonsense and by=genus are one
     await Promise.all(w.waited);
-    expect(w.store.size).toBe(6);
+    expect(w.store.size).toBe(5);
   });
 });

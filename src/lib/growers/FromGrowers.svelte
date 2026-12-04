@@ -17,7 +17,9 @@
   import { growerKeys, myReports } from './client';
 
   type C = { rid: string; report: unknown; grower: { id: string; name: string; reports: number; recognised: string | null }; photo: string | null; posted: string; updated: string | null; helpful: number };
-  let { cards, guide, speciesKey, speciesName, slug, temp, tallies = {}, habitat = null, relatives = null }: {
+  let { cards, guide, speciesKey, speciesName, slug, temp, tallies = {}, habitat = null, relatives = null, gbifKey = null }: {
+    /** The species' GBIF key, sent with "Add it to my plants first" as the page's own add does (round 184, 68.11). */
+    gbifKey?: number | null;
     /** Round 161 (the look hand-off's 55 d): the habitat's own figures, set beside three tiles; null on a page with no climate. */
     habitat?: { rain: string; fog: boolean; low: string | null; years: number | null } | null;
     /** Round 161 (55 c): live reports on other species of the genus, pointed to, never shown or counted here (rule 7). */
@@ -139,7 +141,7 @@
         <ul class="small">{#each minePlants as p (p.id)}<li><a href="/plants/{encodeURIComponent(p.id)}/report">{p.acc ?? p.id}</a></li>{/each}</ul>
       {:else}
         <p class="small">You have no plant of it in your record.</p>
-        <p class="gways"><a class="btn" href="/plants/new?species={encodeURIComponent(speciesName)}">Add it to my plants first</a> <a class="btn" id="write-memory" href="/growers/write?species={slug}">Write from memory</a></p>
+        <p class="gways"><a class="btn" href="/plants/new?species={encodeURIComponent(speciesName)}{gbifKey != null ? `&key=${gbifKey}` : ''}">Add it to my plants first</a> <a class="btn" id="write-memory" href="/growers/write?species={slug}">Write from memory</a></p>
       {/if}
     </div>
   {/if}

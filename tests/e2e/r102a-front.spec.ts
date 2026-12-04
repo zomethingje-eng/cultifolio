@@ -2,7 +2,7 @@
  * Round 102 (docs/PLAN-102.md; the launch review's round 1): the front page says what the site is first. A visitor's `/`
  * opens on the pitch (an H1 with the index's count) and one large search box, then the day's figure as the proof, the
  * principles, Browse beside "Changed lately", six tiles and the record's invitation; no catalogue. Every catalogue address
- * (a grouping, a group opened, a chip, a letter) and a search's `/?q=` still draw what they drew.
+ * (a grouping, a chip, a letter) still draw what they drew; a group opened and a search's `/?q=` move (round 184).
  *
  * On e9f6d64 (round 100's app; 2e85918 changed no page): `/` opened on the lead's H1 ("The coldest night on record…"),
  * with the welcome, the strip and the catalogue's box, chips and rows under it, and the top bar's stand-in box beside the
@@ -66,9 +66,9 @@ test('r102a 3: each "Try" link lands on a page that answers, and a search link f
     const r = await request.get(href, { maxRedirects: 0 });
     expect([200, 301, 302], href).toContain(r.status());
   }
-  const search = page.locator('.tries a[href^="/?q="]');
+  const search = page.locator('.tries a[href^="/search?q="]'); // round 184: the results page
   if (await search.count()) {
-    const typed = decodeURIComponent((await search.first().getAttribute('href'))!.slice(4));
+    const typed = decodeURIComponent((await search.first().getAttribute('href'))!.slice('/search?q='.length));
     await search.first().click();
     await expect(page.locator('#search')).toHaveValue(typed);
   }
@@ -81,26 +81,23 @@ test('r102a 4: every catalogue address and a search still draw what they drew @p
     await expect(page.locator('.rows .grow').first(), addr).toBeVisible();
     await expect(page.locator('.frontpitch'), addr).toHaveCount(0);
   }
-  // The sitemap's form of a genus's address: its group opened, with its species.
-  const genus = await page.locator('.rows .grow').first().getAttribute('id');
+  // A genus's old address, its group opened, moves to the genus's browse page since round 184 (68.8).
   await page.goto('/?by=genus');
   await ready(page);
   const first = (await page.locator('.rows .grow').first().getAttribute('id'))!.replace(/^g-/, '');
+  expect(first).toBeTruthy();
   await page.goto(`/?by=genus&open=${first}`);
-  await ready(page);
-  await expect(page.locator('.hgrid.opened .tile').first()).toBeVisible();
-  expect(genus).toBeTruthy();
-  // A search's address draws its results. Since round 104 typing on the front page opens the header's panel under the
-  // box (r104b) and the page stays as it is; the panel's last row is this address.
+  await expect(page).toHaveURL(new RegExp(`/(genus|species)/${first}`));
+  // A search's address draws its results: since round 184 on the results page, /search (68.4, 68.31).
   await page.goto('/?q=copiapoa');
-  await ready(page);
-  await expect(page.locator('.rows.hits .hitrow').first()).toBeVisible();
+  await expect(page).toHaveURL(/\/search\?q=copiapoa$/);
+  await expect(page.locator('#search-hits li').first()).toBeVisible();
   await page.goto('/');
   await ready(page);
   await page.locator('#search').fill('copiapoa');
   await expect(page.locator('.frontsearch [role=option]').first()).toBeVisible();
   await expect(page.locator('.frontpitch')).toBeVisible();
-  await expect(page.locator('.frontsearch [role=option]').last()).toHaveAttribute('href', '/?q=copiapoa');
+  await expect(page.locator('.frontsearch [role=option]').last()).toHaveAttribute('href', '/search?q=copiapoa');
 });
 
 test('r102a 5: the bar\'s stand-in box stays on a catalogue address, where the page\'s box is lower', async ({ page }) => {

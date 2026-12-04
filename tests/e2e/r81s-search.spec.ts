@@ -43,7 +43,7 @@ test('r81s 1: a shared search link lists its matches, keeps its address, and sea
   const errors = errorsOf(page);
   const asked = new Set<string>();
   await answers(page, 'Echeveria', 75, asked);
-  await page.goto('/?q=echeveria');
+  await page.goto('/?by=genus&q=echeveria'); // round 184: `/?q=` alone is the results page's (r184b); the catalogue's own search keeps its address
   await ready(page);
   await expect(page.getByRole('status').filter({ hasText: '30 of 75 matches' })).toBeVisible(); // base: "Nothing in the reference matches"
   await expect(page.locator('.emptybox')).toHaveCount(0);

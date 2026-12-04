@@ -32,7 +32,29 @@
   let plant = $state<Today | null>(null);
   let photoFailed = $state(false);
   const own = $derived(/^\/(plants|propagation|places|labels|backup|sync|settings|today|frost|offline)(\/|$)/.test(page.url.pathname));
+  /**
+   * A move inside the app that failed on the network (round 184, the review hand-off's 68.3): offline, a tap on a link to
+   * a reference page asked for its data, the service worker had none kept, and the page said "500 Something went wrong",
+   * even for a species page the device holds whole. Once per address in ten seconds, the same address is loaded in full,
+   * so the service worker's own answer applies: the kept page, or its "No connection" page. The guard stops a loop.
+   */
+  const OFFLINE_RETRY = 'cultifolio.offlineRetry';
+  function fallBackOnce(): boolean {
+    if (page.status !== 500 || typeof navigator === 'undefined') return false;
+    const failedFetch = /fetch|network|load failed/i.test(page.error?.message ?? '');
+    if (navigator.onLine && !failedFetch) return false;
+    const href = page.url.pathname + page.url.search + page.url.hash;
+    try {
+      const last = JSON.parse(sessionStorage.getItem(OFFLINE_RETRY) ?? 'null') as { href: string; at: number } | null;
+      if (last && last.href === href && Date.now() - last.at < 10_000) return false;
+      sessionStorage.setItem(OFFLINE_RETRY, JSON.stringify({ href, at: Date.now() }));
+    } catch { return false; } // no storage to guard with: no retry, rather than a loop
+    location.replace(href);
+    return true;
+  }
+  const offlineNow = $derived(page.status === 500 && typeof navigator !== 'undefined' && !navigator.onLine);
   onMount(() => {
+    if (fallBackOnce()) return;
     if (page.status !== 404 || unreadable || own || onSpecies) return;
     const ask = new AbortController();
     void fetch('/about/data/today', { signal: ask.signal })
@@ -45,7 +67,8 @@
 <svelte:head><title>{unreadable ? 'Could not be read' : page.status === 404 ? 'Not found' : 'Something went wrong'} · Cultifolio</title></svelte:head>
 <div class="err">
   <h1>{heading}</h1>
-  {#if message}<p class="muted">{message}</p>{/if}
+  {#if offlineNow}<p class="muted">No connection: this page was not kept on this device. <a href={page.url.pathname + page.url.search}>Try again</a> when you are back online.</p>
+  {:else if message}<p class="muted">{message}</p>{/if}
   {#if unreadable}
     <p>{onSpecies ? 'This species page' : 'This page'} could not be read just now: the stored data did not answer. That is not a statement that the page does not exist; <a href={page.url.pathname + page.url.search}>try again</a> in a moment.</p>
     <p><a href="/">The front page</a> · <a href="/plants">My plants</a></p>

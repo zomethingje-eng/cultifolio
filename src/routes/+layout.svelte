@@ -125,7 +125,10 @@
     if (browser) lastY = scrollY;
     // Back and Forward move by the history's own steps: a Forward counted as a Back left the count at none, and the bar's
     // "‹" then went to the section's page, not the page before (round eighty; the phone review's 8).
-    if (nav.from && nav.type !== 'popstate') hops++;
+    // The session's first arrival is not a move (round 184, the review hand-off's 68.12): a private page opened by address,
+    // as a scanned label opens a plant, reported a `from`, counted a hop, and "‹" went back to the blank tab before it.
+    if (!arrived) { /* the first page: nothing behind it in this app */ }
+    else if (nav.from && nav.type !== 'popstate') hops++;
     else if (nav.type === 'popstate') hops = Math.max(0, hops + (nav.delta ?? -1));
     // A new page: focus its content, not the top bar again (a same-page hash jump keeps the browser's own focus handling).
     // Not on the first load of the session (`from` is null): the browser's own start, the top of the document, is where a
@@ -245,18 +248,24 @@
   // Round 119 (MYPLANTS 27 a): on a phone the plant section's "+" opens the ways in (add, photo walk, import, sow seed),
   // loaded when first opened so no page carries them unasked. Without scripts, and from 901 px, it is the add form's link.
   type WayRowsT = typeof import('$lib/ui/grow/WayRows.svelte').default;
-  let addWays = $state<{ C: WayRowsT; ways: readonly import('$lib/ui/grow/ways').Way[] } | null>(null);
+  let addWays = $state<{ C: WayRowsT; waysFor: typeof import('$lib/ui/grow/ways').waysFor } | null>(null);
+  /** The species the page is about, for the "+" (round 184, 68.11): its name and GBIF key, on a species page only. */
+  const pageSpecies = $derived.by(() => {
+    const d = page.route.id === '/species/[slug]' ? (page.data as { d?: { name?: { scientific?: string }; ids?: { gbif?: number | null } } }).d : undefined;
+    return d?.name?.scientific ? { name: d.name.scientific, gbif: d.ids?.gbif ?? null } : null;
+  });
+  const addHref = $derived(adds.path === '/plants/new' && pageSpecies ? `/plants/new?species=${encodeURIComponent(pageSpecies.name)}${pageSpecies.gbif != null ? `&key=${pageSpecies.gbif}` : ''}` : adds.href);
   let addOpen = $state(false);
   let addEl = $state<HTMLElement>();
   async function onAdd(e: MouseEvent) {
-    if (addLeavesExample(e, adds.href)) return;
+    if (addLeavesExample(e, addHref)) return;
     if (adds.path !== '/plants/new' || !matchMedia('(max-width: 900px)').matches) return;
     e.preventDefault();
     if (!addWays) {
       try {
         const [m, w] = await Promise.all([import('$lib/ui/grow/WayRows.svelte'), import('$lib/ui/grow/ways')]);
-        addWays = { C: m.default, ways: w.WAYS };
-      } catch { void goto(adds.href); return; } // the module not reached: the add form, as from 901 px
+        addWays = { C: m.default, waysFor: w.waysFor };
+      } catch { void goto(addHref); return; } // the module not reached: the add form, as from 901 px
     }
     addOpen = true;
     requestAnimationFrame(() => addEl?.querySelector<HTMLElement>('a')?.focus());
@@ -444,7 +453,7 @@
   let openedBy: HTMLButtonElement | null = null;
   const toggleMenu = (b: HTMLButtonElement | null) => { openedBy = b; menuOpen = !menuOpen; };
   /** The search the bar's box is: the page's own box on the front page, which holds the catalogue's (round eighty-seven). */
-  const ownSearch = $derived(page.url.pathname === '/');
+  const ownSearch = $derived(page.url.pathname === '/' || page.url.pathname === '/search'); // round 184: the results page's box is the screen's one
   /**
    * "/" puts the cursor in the search box, from anywhere on a page, except while typing in a field (round eighty-seven;
    * DESIGN-87): the front page's own box there, the bar's elsewhere. A key with a modifier is the browser's. Not while
@@ -549,13 +558,13 @@
        It adds what the section is about, and says which (round fifty-eight; the grower review). -->
   <!-- In the example it leads out of it first, to the same form in the grower's own collection: a first plant added there
        was the example's, and deleted with it (round sixty-seven; triage-66 V1). -->
-  {#if page.url.pathname !== adds.path}<a class="iconbtn addbtn" href={adds.href} title={adds.label} aria-label={adds.label} aria-haspopup={adds.path === '/plants/new' ? 'dialog' : undefined} aria-expanded={adds.path === '/plants/new' ? addOpen : undefined} onclick={onAdd}><span aria-hidden="true">+</span><span class="iw" aria-hidden="true">{adds.word}</span></a>{/if}
+  {#if page.url.pathname !== adds.path}<a class="iconbtn addbtn" href={addHref} title={adds.label} aria-label={adds.label} aria-haspopup={adds.path === '/plants/new' ? 'dialog' : undefined} aria-expanded={adds.path === '/plants/new' ? addOpen : undefined} onclick={onAdd}><span aria-hidden="true">+</span><span class="iw" aria-hidden="true">{adds.word}</span></a>{/if}
 </header>
 {#if addOpen && addWays}
   <div class="scrim" onclick={() => closeAdd()} aria-hidden="true"></div>
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <div id="addways" role="dialog" aria-label="Add" tabindex="-1" bind:this={addEl} onkeydown={(e) => { if (e.key === 'Escape') { e.preventDefault(); closeAdd(); } }}>
-    <addWays.C ways={addWays.ways} compact onpick={() => closeAdd(false)} />
+    <addWays.C ways={addWays.waysFor(pageSpecies)} compact onpick={() => closeAdd(false)} />
   </div>
 {/if}
 {#if menuOpen}

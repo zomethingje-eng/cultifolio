@@ -3,11 +3,12 @@ import { forBuild } from '$lib/server/build';
 import { workerKey } from '$lib/server/worker-cache';
 import type { RequestHandler } from './$types';
 import { searchAnswer, corpusNow, searchRegions, warmSearch, product } from '$lib/server/dossiers';
-import { regionsTyped, broadRegion } from '$core/regions';
+import { regionsTyped, broadRegion, regionWords } from '$core/regions';
 import { slugify } from '$core/names';
 import { limited } from '$lib/server/sync';
 import { droppedLabel, nearAnswer, genusReading, genusOfReading, leftOut, shorterReadings, nearestGenus, rankedWords } from '$core/search';
 import { lookupOf } from '$lib/server/lookup';
+import { placeSpelt as placeSpeltAs } from '$lib/browse/suggest';
 import { genusOf } from '$core/names';
 
 /**
@@ -129,7 +130,26 @@ export const GET: RequestHandler = async ({ url, platform, fetch, getClientAddre
   // A first word two letters from one genus of the reference and no other (`nearestGenus`; round eighty-five, review-s
   // S6: "mamilaria" answered Cocos nucifera, "euforbia obesa" nothing) is read as that genus, and the answer says so.
   // Before a similar spelling of another word too ("sansevera" answered two Dracaenas by a word of their older names).
-  if ((!a.hits.length || nearAnswer(q, a.hits)) && !a.narrow && !at && !a.relaxed) {
+  // A cultivar typed without quotes (round 184, the review hand-off's 68.9): the first word a genus of the reference as
+  // typed, two words or more after it, and nothing answering as written ("echeveria perle von nurnberg" was read as
+  // "echeveria perle" and answered Echeveria perezcalixii by a similar spelling, which Enter opened). It is answered as
+  // "monstera albo" is: no species guessed, the genus held below. A one-word slip in an epithet ("lithops lesleyi") keeps
+  // its similar spellings.
+  let cultivar = false;
+  {
+    const ws = q.trim().split(/\s+/);
+    if (ws.length >= 3 && !a.narrow && !at && (!a.hits.length || nearAnswer(a.relaxed?.query ?? q, a.hits))) {
+      const first = ws[0].replace(/[^\p{L}-]/gu, '').toLowerCase();
+      const genera = await lookupOf(c, platform, fetch).genera();
+      if (first.length >= 2 && [...genera.keys()].some((x) => x.toLowerCase() === first)) { a = { hits: [], corpus: a.corpus }; cultivar = true; }
+    }
+  }
+  // A place spelt as typed is never read as a genus a letter or two off (round 184, 68.2: "Atacama" answered "Showing
+  // results for Atalaya", "Patagonia" Pentagonia).
+  const placeNames = await regionNames;
+  const typed = regionWords(q).join(' ');
+  const placeSpelt = !!typed && (placeSpeltAs(q) || !!placeNames?.some((n) => regionWords(n).join(' ') === typed));
+  if ((!a.hits.length || nearAnswer(q, a.hits)) && !a.narrow && !at && !a.relaxed && !cultivar && !placeSpelt) {
     const ws = q.trim().split(/\s+/);
     // The reference's genera and its older names' (`older-genera.json`, absent in a corpus built before).
     const older = ws.length <= 3 && rankedWords(q).length === ws.length ? await product<Array<[string, number]>>(c, platform, fetch, 'older-genera.json').catch(() => null) : null;
@@ -144,7 +164,7 @@ export const GET: RequestHandler = async ({ url, platform, fetch, getClientAddre
   // A reading of fewer letters answers only as written, never by a similar spelling of it (round eighty-five, review-s
   // S6: "sansiveria" took "sansiveri", one letter from two obscure Dracaenas' older names, and stopped there, where
   // "sans" is every Dracaena once a Sansevieria).
-  if (!a.hits.length && !a.narrow && !at && !a.total && !genusReading(q)) {
+  if (!a.hits.length && !a.narrow && !at && !a.total && !cultivar && !placeSpelt && !genusReading(q)) {
     // Only a phrase whose first word is a genus here (round eighty-six; review S's S2: "false roselle" was read as "false rose").
     const genera = new Set([...(await lookupOf(c, platform, fetch).genera()).keys()].map((g) => g.toLowerCase()));
     for (const shorter of shorterReadings(q, (w) => genera.has(w.toLowerCase()))) {

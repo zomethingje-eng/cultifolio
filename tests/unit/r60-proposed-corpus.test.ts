@@ -50,7 +50,7 @@ describe('one corpus per request, through the real loads (proposed)', () => {
     const { a, platform, flip, kept } = setup();
     // the refresh lands the moment the hook has stored its load
     const locals = new Proxy({} as App.Locals, { set: (t, k, v) => { (t as Record<string, unknown>)[k as string] = v; if (k === 'corpus') flip(); return true; } });
-    const url = new URL('https://cultifolio.com/?by=genus&open=adenia');
+    const url = new URL('https://cultifolio.com/?by=genus&from=A');
     const event = { url, request: new Request(url), cookies: { get: () => undefined }, platform, fetch: noStatic, isDataRequest: false, locals };
     const { load } = await import('../../src/routes/+page.server');
     const r = await handle({

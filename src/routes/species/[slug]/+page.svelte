@@ -329,7 +329,8 @@
     return { tone: 'ok', text: t };
   });
   $effect(() => {
-    setCrumb([{ label: 'Species', href: '/' }, { label: d.name.scientific }]);
+    // Round 184 (68.18): the trail is the page's family and genus, each its browse page, not the front page.
+    setCrumb([...(d.name.family ? [{ label: d.name.family, href: `/family/${slugify(d.name.family)}` }] : []), { label: genusName, href: `/genus/${genusSlug}` }, { label: d.name.scientific }]);
     return () => setCrumb([]);
   });
   // The collection lives in the browser; the page renders on the server. This island lights up after load.
@@ -575,6 +576,8 @@
     return !!g && !!sp && (sp.startsWith(g) || g.startsWith(sp));
   });
   const genusSlug = $derived(slugify(genusName));
+  /** A native region's browse page (round 184, 68.18), where TDWG's table names it; else the name stands unlinked. */
+  const regionHref = (name: string) => { const s = (data as { regionSlugs?: Record<string, string> }).regionSlugs?.[name]; return s ? `/region/${s}` : null; };
   const sheetCards = $derived(CARD_ORDER.map((c) => ({ title: c, rows: sheet.rows.filter((r) => r.card === c) })).filter((c) => c.rows.length));
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   // The numbers a grower reads first, each with the month it belongs to.
@@ -750,7 +753,7 @@
   <div class="idcard" class:nophoto={!hero}>
     <div class="who">
       <!-- The trail of the reference: the family, the genus, and where the species stands in the genus's row. -->
-      <p class="spcrumb plain"><span class="trail">{#if d.name.family}<a href="/?by=family&open={slugify(d.name.family)}">{d.name.family}</a>{' › '}{/if}<a href="/?by=genus&open={genusSlug}"><i>{genusName}</i></a>{#if data.genusAt && data.genusAt.of > 1}{' › '}{data.genusAt.n} of {data.genusAt.of}{/if}</span>{#if gReports || gGuide}<a class="gchip" id="growers-chip" href="#s-growers">{#if gReports}<span class="gl">{gReports} {gReports === 1 ? "grower's report" : "growers' reports"}</span><span class="gs">{gReports} report{gReports === 1 ? '' : 's'}</span>{/if}{#if gReports && gGuide}{' · '}{/if}{#if gGuide}1 guide{/if} ›</a>{/if}</p>
+      <p class="spcrumb plain"><span class="trail">{#if d.name.family}<a href="/family/{slugify(d.name.family)}">{d.name.family}</a>{' › '}{/if}<a href="/genus/{genusSlug}"><i>{genusName}</i></a>{#if data.genusAt && data.genusAt.of > 1}{' › '}{data.genusAt.n} of {data.genusAt.of}{/if}</span>{#if gReports || gGuide}<a class="gchip" id="growers-chip" href="#s-growers">{#if gReports}<span class="gl">{gReports} {gReports === 1 ? "grower's report" : "growers' reports"}</span><span class="gs">{gReports} report{gReports === 1 ? '' : 's'}</span>{/if}{#if gReports && gGuide}{' · '}{/if}{#if gGuide}1 guide{/if} ›</a>{/if}</p>
       <h1 class="sci"><SpeciesName name={d.name.scientific} authorship={d.name.authorship} /></h1>
       <!-- Up to three common names, a middle dot between them; the rest a tap away (round 156). -->
       {#if common.length || d.name.status !== 'accepted'}<p class="vern">
@@ -850,9 +853,9 @@
         {/if}
       </div>{/if}
       <dl class="whatlist">
-        {#if d.name.family}<div><dt>Family</dt><dd><a href="/?by=family&open={slugify(d.name.family)}">{d.name.family}</a></dd></div>{/if}
+        {#if d.name.family}<div><dt>Family</dt><dd><a href="/family/{slugify(d.name.family)}">{d.name.family}</a></dd></div>{/if}
         <div><dt>Described by</dt><dd>{d.name.authorship ?? (isAutonymName(d.name.scientific) ? 'no author of its own: an autonym, named by its species' : 'authorship not stated by the backbone')}</dd></div>
-        <div><dt>Native to</dt><dd>{#if d.distribution.native.length}{d.distribution.native.map((r) => unitName(r.name)).join(', ')}{asCultigen}{#if (d.name as { kew?: { file?: string } }).kew?.file}<span class="src">{' · '}Kew's World Checklist, file of {(d.name as { kew?: { file?: string } }).kew?.file}</span>{:else}<span class="src">{' · '}{d.distribution.source}</span>{/if}{:else}<span class="src">{distWords}</span>{/if}</dd></div>
+        <div><dt>Native to</dt><dd>{#if d.distribution.native.length}{#each d.distribution.native as r, i (r.name)}{i ? ', ' : ''}{#if regionHref(r.name)}<a href={regionHref(r.name)}>{unitName(r.name)}</a>{:else}{unitName(r.name)}{/if}{/each}{asCultigen}{#if (d.name as { kew?: { file?: string } }).kew?.file}<span class="src">{' · '}Kew's World Checklist, file of {(d.name as { kew?: { file?: string } }).kew?.file}</span>{:else}<span class="src">{' · '}{d.distribution.source}</span>{/if}{:else}<span class="src">{distWords}</span>{/if}</dd></div>
         {#if d.distribution.kew?.lifeform}<div><dt>Life form</dt><dd>“{d.distribution.kew.lifeform}”<span class="src">{' · '}in Kew's words</span></dd></div>{/if}
         {#if sheet.arch}<div><dt>Group</dt><dd><a class="grouped" id="group-chip" href="#s-cultivation">{groupLine(sheet.arch)}</a></dd></div>{/if}
         {#if !(collection.ready && mine.length)}<div><dt>Your plants</dt><dd><a href="/plants/new?{addQuery}" onclick={(e) => addLeavesExample(e, `/plants/new?${addQuery}`)}>Add one</a>{#if data.siblings.length || data.near.length}{' · '}<a href="#s-related">related species</a>{/if}</dd></div>{/if}
@@ -1095,7 +1098,7 @@
   </div>
   </section>
   <section class="sband b-warm">
-  {#if d.key && data.growers}<FromGrowers cards={data.growers.cards} guide={data.growers.guide} speciesKey={d.key} speciesName={d.name.scientific} slug={d.slug} temp={(c) => temp(c, u, 1)} tallies={data.growers.tallies ?? {}} habitat={growHabitat} relatives={data.growers.relatives ?? null} />{/if}
+  {#if d.key && data.growers}<FromGrowers cards={data.growers.cards} guide={data.growers.guide} speciesKey={d.key} speciesName={d.name.scientific} gbifKey={d.ids.gbif ?? null} slug={d.slug} temp={(c) => temp(c, u, 1)} tallies={data.growers.tallies ?? {}} habitat={growHabitat} relatives={data.growers.relatives ?? null} />{/if}
   <!-- Round 161 (the look hand-off's 55 g): the reader's own notes, one dashed row at the foot of From growers, unlike a
        report's card on purpose: one is private, the other published. Kept on the device, in no count. -->
   <div class="mynotes" id="your-notes">
@@ -1194,7 +1197,7 @@
       <p class="relhead"><b>Other <i>{genusName}</i></b> <span class="small muted">{data.siblingCount} in the reference</span></p>
       <div class="relstrip">
         {#each thumbFirst(data.siblings) as c (c.key)}{@render rel(c)}{/each}
-        {#if data.siblingCount > 12}<a class="reltile more" href="/?by=genus&open={genusSlug}"><span>all {data.siblingCount + 1} ›</span></a>{/if}
+        {#if data.siblingCount > 12}<a class="reltile more" href="/genus/{genusSlug}"><span>all {data.siblingCount + 1} ›</span></a>{/if}
       </div>
     {/if}
   {/if}
