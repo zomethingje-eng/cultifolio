@@ -118,3 +118,12 @@ to my plants" and "You grow" below the first screen).
 ## The gate
 
 Not yet run: held for the coordinator's app gate on main.
+
+## Escape in Safari's engine (after the merge gate on ef719d8)
+
+The coordinator's merge gate on main at ef719d8 failed r186b 3 in WebKit and phone-WebKit, every run (6 of 6), and
+Chromium passed it. Escape did not close the Ground panel: the handler sat on the six cards' section, and Safari does not
+focus a button that is pressed, so after a tap the focus was on the page's body and the keydown never reached the
+section. A real fault for iPhone and iPad readers with a keyboard, not only the test's. The fix (HabitatLine.svelte):
+Escape is heard on the document while a panel is open, and an Escape another part of the page took (a term's tip
+stops it) is left to it. r186b in Chromium, WebKit and phone-WebKit, five runs each with no retry: see the commit.

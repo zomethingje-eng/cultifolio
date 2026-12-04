@@ -15,6 +15,8 @@
  * 2 FAILED (the controls on two lines); 3 FAILED (the panel opened below the screen; Escape did nothing); 4 FAILED (no
  * wordmark at 390; no site line); 5 FAILED (the name at y 706, the six at 914); 6 FAILED ("You grow" below the first
  * screen; "Add one to my plants").
+ * On ef719d8: 3 FAILED in WebKit and phone-WebKit, 6 of 6 (Escape left the panel open: Safari does not focus a tapped
+ * button, so the keydown never reached the section's handler); it is heard on the document since.
  */
 import { test, expect, type Page } from '@playwright/test';
 import { ready, addPlant } from './helpers/smoke';

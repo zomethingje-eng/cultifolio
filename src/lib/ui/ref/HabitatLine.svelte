@@ -139,9 +139,12 @@
     // on a phone it opened under the fold, below the other cards, and looked like nothing had happened.
     if (open) void tick().then(() => { const el = document.getElementById(`six-${k}`); if (el && 'scrollIntoView' in el) el.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
   }
-  /** Escape closes the open panel and leaves the focus on its card (round 186, 71.5). */
+  /** Escape closes the open panel and leaves the focus on its card (round 186, 71.5). Heard on the document while a panel
+   *  is open: Safari does not focus a button or summary that is pressed, so after a tap the focus is on the page's body
+   *  and a keydown on the section never came (iPad and iPhone readers with keyboards). An Escape another part of the page
+   *  took (a term's tip) is left to it. */
   function onKey(e: KeyboardEvent) {
-    if (e.key !== 'Escape' || !open) return;
+    if (e.key !== 'Escape' || !open || e.defaultPrevented) return;
     const k = open;
     toggle(k);
     (document.getElementById(`six-btn-${k}`) as HTMLButtonElement | null)?.focus();
@@ -193,7 +196,9 @@
 {/snippet}
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<section class="hline" class:hstate={!ok} aria-labelledby="hline-t" onkeydown={onKey}>
+<svelte:document onkeydown={onKey} />
+
+<section class="hline" class:hstate={!ok} aria-labelledby="hline-t">
   {#if ok && six}
     <h2 id="hline-t" class="vh">The habitat in six figures</h2>
     <dl class="six">
