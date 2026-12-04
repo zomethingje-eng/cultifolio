@@ -22,7 +22,7 @@
  */
 import { test, expect, type Page, type Route } from '@playwright/test';
 import { ready } from './helpers/smoke';
-import { goneQuiet, framesSettled } from './helpers/settled';
+import { framesSettled } from './helpers/settled';
 
 test.use({ serviceWorkers: 'block' });
 test.afterEach(async ({ page }) => { await page.unrouteAll({ behavior: 'ignoreErrors' }); });
@@ -120,9 +120,10 @@ test('r84k 3: the room under the field holds its height under a press on Add, so
   const status = page.locator('.picker .status');
   const add = page.locator('form button[type=submit].add');
   await expect(add).toBeEnabled();
-  // The form settled first: under the whole Chromium run of 4 December 2026 (the fix of the gate on 54a2c29) `before` was
-  // read while a line above the bar was still going, and Add was 24 px higher under the finger than it was measured.
-  await goneQuiet(page); await framesSettled(page);
+  // The form drawn first (frames, not the network: the name check is held on purpose, and waiting for the page to go quiet
+  // let the device's own wait for it run out, so the status said "did not answer" in every engine; the whole gate on
+  // 1ed3c7c). Under the whole Chromium run of 4 December 2026 `before` was read while a line above the bar was going.
+  await framesSettled(page);
   const before = (await add.boundingBox())!;
   const h0 = (await status.boundingBox())!.height;
   await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
