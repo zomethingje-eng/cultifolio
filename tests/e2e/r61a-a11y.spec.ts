@@ -264,7 +264,7 @@ test('r61a 12: a place filter by address, select mode from it, and a search that
   await seeded(page, rows, '/plants?place=b2&select=1');
   await expect(page.locator('#select-toggle')).toHaveText('Done selecting');
   await expect(page.locator('.selrow')).toHaveCount(2);
-  await expect(page.locator('.spacechips [aria-pressed="true"]')).toHaveText(/^Bench 2/); // round 121: the space chips, where the select was
+  await expect(page.locator('#plants-space')).toHaveValue('b2'); // round 121: the space chips; round 183 (76.12): a select again, beside the view switch
   await expect(page).toHaveURL(/\/plants\?place=b2$/);
   // the parent place lists what is inside it too
   await page.goto('/plants?place=gh'); await ready(page);

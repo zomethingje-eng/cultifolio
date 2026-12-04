@@ -403,8 +403,11 @@
   <h1 class="q" style="margin-top: 24px">{param}</h1>
   {#if waiting}<WaitingRecord kind="sowing" label={param} {waiting} />{:else}<p class="muted">No batch with this number on this device.</p><NotHere what="batch" />{/if}
 {:else}
+  <!-- Round 183 (the review hand-off's 76.3): the species' photograph at its own size in a 320 px square beside the card on
+       a desktop, where it was a 500 px photograph stretched to 1,080 by 220; on a phone it stays above. -->
+  <div class="top" class:sp={!!idx?.thumb && prefs.referencePhotos && !thumbFailed}>
   <div class="hero">
-    {#if idx?.thumb && prefs.referencePhotos && !thumbFailed}<img src={imgUrl(idx.thumb)} alt={s.taxonName} style="max-height: 220px" onerror={() => (thumbFailed = true)} /><span class="cred">species photograph{idx.credit ? ` (${idx.credit})` : ''}</span>{:else if idx?.thumb && prefs.referencePhotos}<div class="ph empty" style="height: 120px">No photograph yet.</div>{:else}<div class="ph" style="height: auto; min-height: 120px; flex-direction: column; gap: 10px; padding: 16px 16px 56px">{m.label}{#if idx?.thumb && !prefs.referencePhotos}<RefPhotoOffer link what="a reference photograph" /><!-- one line, the host's disclosure behind it; the full choice is in Settings (round sixty; the grower review, §3) -->{/if}</div>{/if}
+    {#if idx?.thumb && prefs.referencePhotos && !thumbFailed}<img src={imgUrl(idx.thumb)} alt={s.taxonName} class="spthumb" onerror={() => (thumbFailed = true)} /><span class="cred">species photograph{idx.credit ? ` (${idx.credit})` : ''}</span>{:else if idx?.thumb && prefs.referencePhotos}<div class="ph empty" style="height: 120px">No photograph yet.</div>{:else}<div class="ph" style="height: auto; min-height: 120px; flex-direction: column; gap: 10px; padding: 16px 16px 56px">{m.label}{#if idx?.thumb && !prefs.referencePhotos}<RefPhotoOffer link what="a reference photograph" /><!-- one line, the host's disclosure behind it; the full choice is in Settings (round sixty; the grower review, §3) -->{/if}</div>{/if}
   </div>
   <div class="idcard">
     <div class="who">
@@ -440,6 +443,7 @@
         <button class="btn" onclick={() => setStatus('active')}>Reopen</button>
       {/if}
     </div>
+  </div>
   </div>
 
   {#if editing}
@@ -646,6 +650,14 @@
 <style>
   .linkish { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
   .hero { margin-top: 14px; }
+  .hero .spthumb { max-height: 220px; }
+  .top { display: contents; }
+  @media (min-width: 721px) {
+    .top.sp { display: grid; grid-template-columns: 320px minmax(0, 1fr); column-gap: 20px; align-items: start; }
+    .top.sp > .hero { min-height: 320px; border-radius: var(--r); }
+    .top.sp > .hero .spthumb { width: 320px; height: 320px; max-height: none; object-fit: cover; }
+    .top.sp > .idcard { margin: 14px 0 0; }
+  }
   .hero .ph { background: linear-gradient(135deg, var(--sunk), color-mix(in srgb, var(--sunk) 70%, var(--accent-soft))); }
   .muted { color: var(--ink3); }
   .editform { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 12px; padding: 14px 17px; margin-top: 16px; }

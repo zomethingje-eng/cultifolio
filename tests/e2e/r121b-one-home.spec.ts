@@ -45,12 +45,13 @@ test('r121b 1: Plants, Spaces and Batches are one switch with counts, at their o
 
 test('r121b 2: a chip for each space with plants of its own, in walking order; one filters, its count agrees @phone', async ({ page }) => {
   await open(page);
-  const chips = page.locator('.spacechips button');
-  await expect(chips).toHaveText([/^All\s*4$/, /^Bench 1\s*2$/, /^Bench 2\s*2$/]); // the Greenhouse holds none of its own
-  await chips.nth(2).click();
+  // Round 183 (the review hand-off's 76.12): a select beside the view switch, where the chips were a second row of pills.
+  const sel = page.locator('#plants-space');
+  await expect(sel.locator('option')).toHaveText(['All spaces · 4', 'Bench 1 · 2', 'Bench 2 · 2']); // the Greenhouse holds none of its own
+  await sel.selectOption('b2');
   await expect(page.locator('.accrow')).toHaveCount(2);
   await expect(page).toHaveURL(/place=b2/);
-  await chips.nth(0).click();
+  await sel.selectOption('');
   await expect(page.locator('.accrow')).toHaveCount(4);
   await expect(page.getByRole('button', { name: /^To look at/ })).toBeVisible();
 });
@@ -79,7 +80,7 @@ test('r121b 3: three views of the same plants in the same order, the choice reme
 
 test('r121b 4: "CSV of these N" is the rows shown, in plants.csv\'s columns', async ({ page }) => {
   await open(page);
-  await page.locator('.spacechips button', { hasText: 'Bench 1' }).click();
+  await page.locator('#plants-space').selectOption({ label: 'Bench 1 · 2' });
   await page.getByRole('button', { name: 'Table' }).click();
   const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'CSV of these 2' }).click()]);
   const text = Buffer.concat(await (await dl.createReadStream()).toArray()).toString('utf8').replace(/^﻿/, '');

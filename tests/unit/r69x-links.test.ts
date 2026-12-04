@@ -43,7 +43,7 @@ describe('the "Example" chip in the top bar (X8)', () => {
     expect(header).toContain('<ExampleChip />'); // base: nothing below the scrolled-away bar said it was the example
     const chip = read('src/lib/ui/grow/ExampleChip.svelte');
     expect(chip).toMatch(/:global\(html:not\(\[data-demo\]\)\) \.examplechip \{ display: none; \}/);
-    expect(chip).toMatch(/>Example<\/a>/);
+    expect(chip).toMatch(/>Example<\/span><\/a>/); // round 183 (76.6): the word in a 24 px pill inside the link
     expect(chip).not.toMatch(/<script[^>]*>[\s\S]*\bimport\b/); // nothing of the example's code in every page's bundle
   });
 });

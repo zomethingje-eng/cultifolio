@@ -390,6 +390,9 @@
   /* Round 172 (63.3): a message that stops the form reads as one, in the site's error colour (it was the body's ink). */
   #r-msg { color: var(--bad); font-weight: 600; }
   .sechead { display: flex; justify-content: space-between; align-items: baseline; margin-top: 10px; }
+  /* A hint smaller than the heading it explains, in sentence case (round 183; the review hand-off's 76.17): 15 px capitals
+     under a 12 px heading outweighed it. */
+  .sechead .faint { font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--mut); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .rchip { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--accent); background: var(--accent-soft); color: var(--ink); font: inherit; font-size: var(--fs-sm); cursor: pointer; text-decoration: none; }
   .rchip.out { background: none; border-color: var(--rule); color: var(--ink3); text-decoration: line-through; }

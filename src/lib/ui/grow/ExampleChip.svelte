@@ -11,10 +11,13 @@
    */
 </script>
 
-<a class="examplechip" href="#demobar" id="example-chip" aria-label="Example collection: nothing here is yours or kept">Example</a>
+<a class="examplechip" href="#demobar" id="example-chip" aria-label="Example collection: nothing here is yours or kept"><span class="pill">Example</span></a>
 
 <style>
-  .examplechip { flex: none; display: inline-flex; align-items: center; min-height: max(32px, var(--tap)); padding: 0 10px; border: 1px solid var(--accent); border-radius: var(--r); color: var(--accent); background: var(--accent-soft, var(--card)); font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+  /* A pill about 24 px high with 12 px text, in a tap target of the site's height (round 183; the review hand-off's 76.6:
+     the chip was 76 x 44, taller than the wordmark, and cut a plant page's crumb). */
+  .examplechip { flex: none; display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 2px; color: var(--accent); text-decoration: none; white-space: nowrap; }
+  .examplechip .pill { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border: 1px solid var(--accent); border-radius: 999px; background: var(--accent-soft, var(--card)); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
   .examplechip:hover { text-decoration: none; }
   :global(html:not([data-demo])) .examplechip { display: none; }
   @media print { .examplechip { display: none; } }

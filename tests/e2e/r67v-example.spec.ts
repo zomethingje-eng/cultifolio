@@ -277,7 +277,9 @@ test('r67v V7, V8: the example offers no calendar file or spreadsheet, says it i
   await expect(page.locator('#plants-menu')).toBeVisible();
   await expect(page.locator('#plants-sheet')).toHaveCount(0); // base: "Download as a spreadsheet"
   await page.keyboard.press('Escape');
-  await expect(page.locator('#storage-notice')).toContainText('The example collection is kept nowhere: it is deleted when you leave it.');
+  // Round 183 (76.6): My plants no longer says it a third time; the example's bar says it on every page.
+  await expect(page.locator('#storage-notice')).toHaveCount(0);
+  await expect(page.locator('#demobar')).toContainText(/Nothing (added )?here is kept/); // whole on the first page, folded after a move
   await page.goto('/today'); await ready(page);
   await expect(page.locator('#water .stop').first()).toBeVisible({ timeout: seedWait() });
   await expect(page.locator('#frost-example')).toContainText('The example collection has no site of its own'); // base: "No site set. Use my location"

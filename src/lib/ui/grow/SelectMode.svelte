@@ -12,6 +12,7 @@
    * that replaces a button hands focus to what replaced it and back (round sixty-one; the accessibility review, 2).
    */
   import { goto } from '$app/navigation';
+  import { tick } from 'svelte';
   import { collection } from '$lib/db/collection.svelte';
   import { accNo, type Accession } from '$lib/db/types';
   import { localDate } from '$core/dates';
@@ -107,6 +108,8 @@
   }
   function stop() {
     on = false; picked = new Set(); moving = false; confirmArchive = false;
+    // The page's Select takes the place of Done selecting: focus goes to it, not to the page (round 183).
+    void tick().then(() => document.getElementById('select-toggle')?.focus());
   }
   async function water() {
     if (busy) return;
@@ -229,11 +232,14 @@
   }
 </script>
 
+<!-- "Select" itself is on My plants' list bar (round 183; the review hand-off's 76.12); the head is drawn while selecting. -->
+{#if on}
 <div class="selhead">
   <!-- The words say the state; aria-pressed as well read "Done selecting, toggle button, pressed" (round sixty-one; the accessibility review, 11). -->
   <button class="btn small" type="button" id="select-toggle" onclick={() => (on ? stop() : (on = true))}>{on ? 'Done selecting' : 'Select'}</button>
   {#if on}<button class="btn small" type="button" onclick={all}>{allOn ? 'Untick all' : `Tick all ${plants.length}`}</button><span class="muted small" aria-live="polite">{chosen.length} ticked</span>{/if}
 </div>
+{/if}
 
 {#if on}
   <ul class="selrows" aria-label="Plants to select">

@@ -62,6 +62,12 @@ Changed in the same commit (the coordinator's ruling of 3 December 2026), in `/a
 - The frost item, visible on the page: "when a frost is within the next 72 hours, or a night below the floor of one of
   your spaces." became "when a frost is within the next 72 hours while a plant is outside or in no space, or a night
   below the floor of one of your spaces; it can be put away until a colder night." "No notification is sent" stays true.
+  After the rebase onto round 184 (4 December), whose round 178 had made it "a night colder than one of your spaces
+  gets", the item came to 7,263 of r85a's 7,250 visible words on /about/how (main alone 7,245), so it was said shorter,
+  every fact kept but the putting away (said in the key list, cultifolio.frostAway): "Frost shows on Today, and under the
+  top bar on every page, when a frost is within the next 72 hours for a plant outside or in no space, or a night colder
+  than one of your spaces gets. It is red only at or below freezing, and dated. No notification is sent: that would mean
+  the server keeping a push address and a location for each device." 7,249 words; the budget left as it is.
 - `#today-spaces`: "Frost comes first when the watch has something to say" gained ", with the outside plants whose
   habitat's record low is above the forecast low"; added: "Above the spaces, a card gives each species' habitat month
   now, from its species page, and says where that is the driest or wettest month or the start or end of the rains."

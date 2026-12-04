@@ -42,7 +42,7 @@ test('r122b 1: a handle moves a space in the walking order; Today and the chips 
   await page.goto('/today'); await ready(page);
   await expect(page.locator('#water .stop .sname')).toHaveText(['Cold frame', 'Bench 1', 'Bench 2']);
   await page.goto('/plants'); await ready(page);
-  await expect(page.locator('.spacechips button')).toHaveText([/^All/, /^Cold frame/, /^Bench 1/, /^Bench 2/]);
+  await expect(page.locator('#plants-space option')).toHaveText([/^All spaces/, /^Cold frame/, /^Bench 1/, /^Bench 2/]); // round 183: a select
 });
 
 test('r122b 2: three plants moved with one tap on the sheet; their space is not offered; one Undo takes all three back', async ({ page }) => {

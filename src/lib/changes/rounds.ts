@@ -122,6 +122,19 @@ export const ROUNDS: readonly Round[] = [
     ]
   },
   {
+    n: 183,
+    date: '2026-12-04',
+    reader: "My plants has one row of controls fewer, and a plant's page its menu in groups and a key on its small chart.",
+    lines: [
+      "My plants chooses a space from a list beside the view switch and Select, where a second row of chips stood.",
+      "In the example, after the first page its bar is one line: Example collection, nothing here is kept, and Leave.",
+      "A plant's ··· menu is in three groups, the record, propagation and leaving, with Delete in red; on a phone it opens above the tab bar.",
+      "The small chart on a plant's page has a key, habitat days, habitat nights and the space's figure, and the months along it.",
+      "On a desktop, a plant or batch with only the species' photograph shows it in a square beside the name, not stretched across.",
+      "The first-run Add a plant is dark like every other main button, and Show the example collection is a proper button."
+    ]
+  },
+  {
     n: 182,
     date: '2026-12-03',
     reader: "A species page's halves of the year, chart axes, inches, minus signs and world map read right, east of 120° too.",

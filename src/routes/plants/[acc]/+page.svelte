@@ -1125,6 +1125,10 @@
          name is not this plant's says so, and offers its species, as a stranger's label does (round eighty-seven, t3). -->
     <div class="notice" id="label-other" role="status"><p>This label names <i>{labelOther}</i>, and your {accNo(a)} is <i>{plantLabel(a)}</i>: it may be a label from someone else's collection.</p><ForeignLabel /></div>
   {/if}
+  <!-- Round 183 (the review hand-off's 76.3): with the species' photograph and none of the plant's own, a desktop sets it at
+       its own size in a 320 px square beside the name and actions; it was a 500 px photograph stretched over 1,080 by 260.
+       A phone keeps it above the card. The wrapper takes no box of its own otherwise. -->
+  <div class="top" class:sp={!cover && (hasHero || heroHeld)}>
   {#if cover}
     <div class="hero own">
       <!-- The button is named by what the photograph shows, and its image is then not read twice (round fifty-eight; the accessibility review). -->
@@ -1132,12 +1136,12 @@
       <span class="cred">{cover.caption ? cover.caption + ' · ' : ''}{cover.d}{photos.length > 1 ? ` · ${plural(photos.length, 'photo')}` : ''}</span>
     </div>
   {:else if speciesThumb && !thumbFailed}
-    <div class="hero">
+    <div class="hero sp">
       <img src={imgUrl(speciesThumb)} alt={a.taxonName} class="spthumb" onerror={() => (thumbFailed = true)} /><button class="cred" type="button" onclick={() => { adding = true; setTimeout(() => document.getElementById('photos')?.scrollIntoView({ behavior: motion(), block: 'center' }), 0); }}>species photograph{dossier?.credit ? ` (${dossier.credit})` : ''} · add your own</button>
     </div>
   {:else if heroHeld}
     <!-- The hero's room while the sheet is asked, unseen and out of the accessibility tree (round seventy-nine; `heroHeld`). -->
-    <div class="hero hold" aria-hidden="true"></div>
+    <div class="hero sp hold" aria-hidden="true"></div>
   {/if}
   <PhotoTimeline acc={id} onadd={() => { adding = true; setTimeout(() => document.getElementById('photos')?.scrollIntoView({ behavior: motion(), block: 'center' }), 0); }} />
   <div class="idcard" class:flat={!heroRoom}>
@@ -1183,22 +1187,27 @@
         <button class="btn dots" type="button" bind:this={cardMenuBtn} aria-haspopup="menu" aria-expanded={cardMenu} aria-controls="card-menu" aria-label="More for this plant: edit, label, propagate" title="Edit, label, propagate" onclick={() => (cardMenu = !cardMenu)}>···</button>
         {#if cardMenu}
           <div class="menu" id="card-menu" role="menu" tabindex="-1" aria-label="More for this plant" use:autofocusFirst onkeydown={menuKeys} onfocusout={(e) => { if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node | null) && e.relatedTarget !== cardMenuBtn) closeCardMenu(); }}>
-            {#if a.status !== 'dead'}<button role="menuitem" type="button" id="menu-move" onclick={() => { closeCardMenu(); moveTo = a.locationId ?? null; moving = true; }}>Move…</button>{/if}
+            <!-- Round 183 (the review hand-off's 76.10 and 76.19): three groups with hairlines, the record, propagation and
+                 leaving, Delete in the warning colour; on a phone the menu opens as a sheet above the tab bar. -->
             <button role="menuitem" type="button" onclick={() => { closeCardMenu(); startEdit(); }}>Edit</button>
-            {#if a.status === 'growing'}<button role="menuitem" type="button" id="menu-archive" title="Takes the plant off the growing list; it can be marked growing again" onclick={() => { closeCardMenu(); confirmArchive = true; void focusNext('#status-toggle'); }}>Archive…</button>{/if}
+            {#if a.status !== 'dead'}<button role="menuitem" type="button" id="menu-move" onclick={() => { closeCardMenu(); moveTo = a.locationId ?? null; moving = true; }}>Move…</button>{/if}
             <a role="menuitem" href="/labels?acc={a.id}" onclick={() => closeCardMenu()}>Label</a>
             <!-- Round 142 (GROWERS 38): a grower's report from this plant's record; after a death, a loss report. -->
             <a role="menuitem" id="menu-report" href="/plants/{encodeURIComponent(a.id)}/report{a.status === 'dead' ? '?kind=loss' : ''}" onclick={() => closeCardMenu()}>{a.status === 'dead' ? 'Write up what happened' : "Write a grower's report"}</a>
-            {#if a.status === 'growing'}<a role="menuitem" href="/propagation/new?parent={a.id}" onclick={() => closeCardMenu()}>Propagate</a>{/if}
-            {#if a.status === 'growing'}<button role="menuitem" type="button" onclick={() => { closeCardMenu(); openSplit(); }}>Split off an item…</button>{/if}
-            {#if a.status === 'growing'}<a role="menuitem" href="/plants/new?mother={a.id}" onclick={() => closeCardMenu()}>Add an offset or cutting</a>{/if}
+            {#if a.status === 'growing'}<hr role="separator" />
+            <a role="menuitem" href="/propagation/new?parent={a.id}" onclick={() => closeCardMenu()}>Propagate</a>
+            <button role="menuitem" type="button" onclick={() => { closeCardMenu(); openSplit(); }}>Split off an item…</button>
+            <a role="menuitem" href="/plants/new?mother={a.id}" onclick={() => closeCardMenu()}>Add an offset or cutting</a>{/if}
+            <hr role="separator" />
+            {#if a.status === 'growing'}<button role="menuitem" type="button" id="menu-archive" title="Takes the plant off the growing list; it can be marked growing again" onclick={() => { closeCardMenu(); confirmArchive = true; void focusNext('#status-toggle'); }}>Archive…</button>{/if}
             <!-- Round 131 (MYPLANTS 31, item 8): No longer held and Remove are in the menu; the foot keeps a quiet link. Round 181 (the review hand-off's 75.13): one way to end a record, "No longer held…", whose first choice is Died and writes the Died line with its cause; the menu's own "Died…" is gone, and Remove says it is for a mistake. -->
             {#if !ident?.deacc}<button role="menuitem" type="button" id="menu-deacc" onclick={() => { closeCardMenu(); openDeacc(); }}>No longer held…</button>{/if}
-            <button role="menuitem" type="button" id="menu-remove" onclick={() => { closeCardMenu(); confirmRemove = true; void focusNext('.dangerrow .btn.danger'); }}>Delete: added by mistake…</button>
+            <button role="menuitem" type="button" class="bad" id="menu-remove" onclick={() => { closeCardMenu(); confirmRemove = true; void focusNext('.dangerrow .btn.danger'); }}>Delete: added by mistake…</button>
           </div>
         {/if}
       </div>
     </div>
+  </div>
   </div>
 
   {#if editing}
@@ -1616,6 +1625,12 @@
   .cardmenu .menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 160px; background: var(--card); border-radius: var(--r); border: 1px solid var(--edge); box-shadow: none; padding: 6px; display: flex; flex-direction: column; }
   .cardmenu .menu > * { display: block; text-align: left; font: inherit; font-family: var(--ui); font-size: var(--fs-md); padding: 9px 12px; border: 0; background: none; color: var(--ink); border-radius: var(--r-sm); cursor: pointer; text-decoration: none; }
   .cardmenu .menu > *:hover, .cardmenu .menu > *:focus-visible { background: var(--sunk); outline: none; }
+  .cardmenu .menu > hr { min-height: 0; height: 0; padding: 0; margin: 4px 6px; border: 0; border-top: 1px solid var(--rule); border-radius: 0; cursor: default; }
+  .cardmenu .menu > .bad { color: var(--bad); }
+  /* On a phone, a sheet above the tab bar with its own scroll: its last three items sat under the bar (round 183; 76.10). */
+  @media (max-width: 640px) {
+    .cardmenu .menu { position: fixed; left: 8px; right: 8px; top: auto; bottom: calc(var(--tab-h, 57px) + env(safe-area-inset-bottom, 0px) + 8px); max-height: calc(100dvh - var(--tab-h, 57px) - var(--bar-h, 56px) - 24px); overflow-y: auto; overscroll-behavior: contain; box-shadow: var(--sh-lift, 0 8px 28px rgb(0 0 0 / 0.18)); }
+  }
   /* A fixed height for the species photograph and its stand-ins: the box is the same size before the image, with it, and without it, so the page below does not move. */
   .hero:not(.own) { min-height: 260px; }
   .hero.hold { visibility: hidden; } /* the room of `.hero:not(.own)`: 260 px, its margin as the hero's */
@@ -1629,6 +1644,14 @@
   .skelverbs { min-height: 52px; margin-top: 14px; }
   .parentage { margin-top: 2px; }
   .parentage a { color: inherit; }
+  .top { display: contents; }
+  @media (min-width: 641px) {
+    .top.sp { display: grid; grid-template-columns: 320px minmax(0, 1fr); column-gap: 20px; align-items: start; }
+    .top.sp > :global(*) { grid-column: 1 / -1; }
+    .top.sp > .hero.sp { grid-column: 1; min-height: 320px; margin-top: 14px; position: relative; border-radius: var(--r); overflow: hidden; }
+    .top.sp > .hero.sp .spthumb { width: 320px; height: 320px; object-fit: cover; }
+    .top.sp > .idcard { grid-column: 2; margin: 14px 0 0; }
+  }
   .hero.own { background: #0d1211; min-height: 430px; }
   .hero.own .cred { top: 10px; bottom: auto; }
   .heroimg { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
@@ -1707,7 +1730,7 @@
   .setuprow { min-height: max(48px, var(--tap)); }
   .factgrid :global(a.tap), .factgrid :global(button.tap), .whybody :global(a.tap) { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 2px; margin: 0 -2px; vertical-align: middle; }
   .rm { min-width: max(40px, var(--tap)); min-height: max(40px, var(--tap)); }
-  .cardmenu .menu > * { min-height: var(--tap); display: flex; align-items: center; }
+  .cardmenu .menu > :not(hr) { min-height: var(--tap); display: flex; align-items: center; }
   .cardmenu .dots { min-width: max(44px, var(--tap)); }
   /* A name wraps between words, never inside one ("Copia / poa"), and a pill wraps rather than pushing the page sideways at 200% text (round sixty; the accessibility review, 5; the outside review's A40). */
   .idcard h1.sci { overflow-wrap: break-word; word-break: normal; hyphens: manual; }

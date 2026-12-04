@@ -50,17 +50,32 @@
   const hi = $derived(Math.max(...series.a, ...(series.b ?? []), ...(series.line != null ? [series.line] : [])));
   const yy = (v: number) => P + ((hi - v) / (hi - lo || 1)) * (H - 2 * P);
   const xx = (k: number) => P + (k * (W - 2 * P)) / 11;
+  /**
+   * The key under the chart and the months along it (round 183; the review hand-off's 76.9 and 76.11): nothing said which
+   * line was days, nights or the space. Days in the heat colour, nights dashed in the cold one, light in the light colour,
+   * the space's figure in the ink, as on the species page; no axis figures, since the sentences beside it carry them.
+   */
+  const MI = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+  const lineWord = $derived(series.line == null ? null : own != null ? `this space, ${space.floorHeld ? 'held at' : 'coldest'} ${fmtT(own)}` : `this space, ${series.line.toFixed(1)} mol a day`);
   const path = (v: number[]) => v.map((y, k) => `${k ? 'L' : 'M'}${xx(k).toFixed(1)},${yy(y).toFixed(1)}`).join('');
 </script>
 
 <section class="cmpcard" id="compare-card" aria-labelledby="compare-card-h">
   <div class="secrule"><h2 id="compare-card-h">On {space.name}, against its habitat</h2><div class="line"></div></div>
   <div class="cmpbody">
-    <svg viewBox="0 0 {W} {H}" class="cmpchart" aria-hidden="true">
-      <path d={path(series.a)} class="ca" />
-      {#if series.b}<path d={path(series.b)} class="cb" />{/if}
-      {#if series.line != null}<line x1={P} x2={W - P} y1={yy(series.line)} y2={yy(series.line)} class="cl" />{/if}
-    </svg>
+    <figure class="cmpfig">
+      <svg viewBox="0 0 {W} {H + 14}" class="cmpchart" aria-hidden="true">
+        <path d={path(series.a)} class={series.b ? 'ca' : 'ca light'} />
+        {#if series.b}<path d={path(series.b)} class="cb" />{/if}
+        {#if series.line != null}<line x1={P} x2={W - P} y1={yy(series.line)} y2={yy(series.line)} class="cl" />{/if}
+        {#each MI as m, k (k)}<text x={xx(k)} y={H + 11} class="mi">{m}</text>{/each}
+      </svg>
+      <figcaption class="cmpkey" id="cmp-key">
+        {#if series.b}<span><i class="k ka"></i>habitat days</span> <span><i class="k kb"></i>habitat nights</span>{:else}<span><i class="k ka light"></i>habitat light, mol a day</span>{/if}
+        {#if lineWord}<span><i class="k kl"></i>{lineWord}</span>{/if}
+        <span class="muted">January to December</span>
+      </figcaption>
+    </figure>
     <div class="cmptext">
       {#each lines as l (l.k)}<p id="cmp-{l.k}">{l.text}</p>{/each}
       {#if askNight}<p id="cmp-ask-night"><a class="tap" href="/places/{space.id}?edit=1">{askNight.what}</a> {askNight.why}.</p>{/if}
@@ -73,10 +88,19 @@
 <style>
   .cmpcard { margin: 18px 0 6px; }
   .cmpbody { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
-  .cmpchart { width: 260px; max-width: 100%; height: auto; flex: none; }
+  .cmpfig { margin: 0; flex: none; width: 260px; max-width: 100%; }
+  .cmpchart { width: 100%; height: auto; display: block; }
+  .mi { font: 9px var(--ui); fill: var(--ink3); text-anchor: middle; }
+  .cmpkey { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 4px; font-size: var(--fs-sm); color: var(--ink2); }
+  .cmpkey span { display: inline-flex; align-items: center; gap: 5px; }
+  .k { display: inline-block; width: 16px; height: 0; border-top: 2px solid var(--ink); }
+  .k.ka { border-top-color: var(--m-heat); }
+  .k.ka.light { border-top-color: var(--m-light); }
+  .k.kb { border-top: 2px dashed var(--m-cold); }
   .cmptext { flex: 1 1 220px; min-width: 0; }
   .cmptext p { margin: 0 0 6px; }
-  .ca { fill: none; stroke: var(--ink2); stroke-width: 1.6; }
-  .cb { fill: none; stroke: var(--ink2); stroke-width: 1.6; stroke-dasharray: 4 3; }
+  .ca { fill: none; stroke: var(--m-heat); stroke-width: 1.6; }
+  .ca.light { stroke: var(--m-light); }
+  .cb { fill: none; stroke: var(--m-cold); stroke-width: 1.6; stroke-dasharray: 4 3; }
   .cl { stroke: var(--ink); stroke-width: 2; }
 </style>

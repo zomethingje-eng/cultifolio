@@ -340,7 +340,12 @@
     .row { grid-template-columns: repeat(var(--n), minmax(calc(43% - 6px), 1fr)); }
     .pinnames .pinrow { grid-template-columns: repeat(var(--n), minmax(calc(43% - 6px), 1fr)); width: max-content; min-width: 100%; }
     .row .cell { scroll-snap-align: start; }
-    .rowlab { position: sticky; left: 0; width: max-content; background: var(--bg); padding: 0 8px 0 2px; }
+    /* Round 183 (the review hand-off's 76.18): the label wraps within the screen in sentence case, where it ran 709 px in
+       capitals and was cut; the photograph fills its box, which the theme's 150 px cap on a phone's hero image left a grey
+       slab under. */
+    .rowlab { position: sticky; left: 0; width: calc(100vw - 40px); max-width: calc(100vw - 40px); background: var(--bg); padding: 0 8px 0 2px; font-size: var(--fs-md); letter-spacing: 0; text-transform: none; font-weight: 600; color: var(--ink2); }
+    .head .hero { aspect-ratio: 3 / 2; max-height: none; }
+    .head .hero img { max-height: none; }
     .swipehint { display: block; }
     .head .nm { font-size: var(--fs-lg); }
   }

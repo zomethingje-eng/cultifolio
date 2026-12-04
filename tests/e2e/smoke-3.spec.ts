@@ -1414,7 +1414,7 @@ test('round fifty: on a phone the first screen of the catalogue, My plants and a
   await expect(page.locator('.quickbar .btn.pri')).toHaveText('Watered Porch');
   // a room is indoors by its kind since round 175 (the review hand-off's 66.3): the frost watch leaves it out, so its empty
   // line no longer asks for coordinates
-  await expect(page.locator('.empty')).toContainText('Set the floor and the light.');
+  await expect(page.locator('.empty')).toContainText('Set the coldest it gets and the light.'); // round 181's words for the floor
   await expect(page.locator('.empty')).not.toContainText('frost watch');
   fs = await firstScreen(page);
   const placeRows = page.locator('.rows .accrow');

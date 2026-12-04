@@ -78,8 +78,7 @@ test('the plant card\'s menu works from the keyboard: arrows move, Tab closes it
   await page.keyboard.press('Tab');
   await expect(page.locator('#card-menu')).toHaveCount(0); // Tab leaves and closes; nothing is left open over the verbs
   await page.locator('.idcard .cardmenu > button').click();
-  await page.keyboard.press('ArrowDown'); // round 125: Move… first, then Edit
-  await page.keyboard.press('Enter'); // Edit
+  await page.keyboard.press('Enter'); // round 183 (76.10): Edit first again, the record's group before propagation and leaving
   await expect(page.locator('#ed-name')).toBeFocused();
 });
 

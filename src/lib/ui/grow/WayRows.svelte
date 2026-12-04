@@ -33,10 +33,11 @@
   .way { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 64px; padding: 10px 14px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--card, var(--bg)); color: var(--ink); text-decoration: none; }
   .way:hover { background: var(--sunk); }
   .way:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .way.pri { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #fff); }
-  .way.pri:hover { filter: brightness(1.08); }
+  /* Ink, as every other primary action (round 183; the review hand-off's 76.15): the only green-filled row, a mint slab in dark. */
+  .way.pri { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  .way.pri:hover { background: var(--ink2); border-color: var(--ink2); }
   .sign { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-sm, 8px); background: var(--sunk); color: var(--ink2); }
-  .way.pri .sign { background: rgb(255 255 255 / 0.14); color: inherit; }
+  .way.pri .sign { background: color-mix(in srgb, var(--bg) 14%, transparent); color: inherit; }
   .words { display: grid; gap: 2px; }
   .t { font-weight: 600; font-size: var(--fs-md); }
   .s { font-size: var(--fs-sm); color: var(--ink3); }

@@ -66,7 +66,7 @@
 </script>
 
 <section class="payoff card" id="payoff" aria-labelledby="payoff-h">
-  <div class="head"><h2 id="payoff-h">Your plant against its habitat</h2><button class="linkish" type="button" onclick={onclose}>Close</button></div>
+  <div class="head"><h2 id="payoff-h">Your plant against its habitat</h2><button class="btn small" type="button" onclick={onclose}>Close</button><!-- the site's button, not a raw grey one (round 183; 76.8) --></div>
   {#if phase === 'loading'}
     <p class="small muted">Reading the species page…</p>
   {:else if phase === 'none' || phase === 'unreachable'}

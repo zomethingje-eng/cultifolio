@@ -14,7 +14,7 @@
   import { kindOf } from '$lib/db/types';
   import SpeciesName from '$lib/ui/SpeciesName.svelte';
   import { slugify, speciesSlug } from '$core/names';
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { replaceState } from '$app/navigation';
   import { page } from '$app/state';
   import { prefs } from '$lib/ui/prefs.svelte';
@@ -327,7 +327,8 @@
 <!-- "N growing" alone: "31 growing · 41 plant numbers" left the grower wondering why the two differ (round sixty; the grower review, 16). -->
 <!-- And no count while the collection is still opening: "0 growing" stood over "Opening your collection…" for as long as the
      open took (round sixty-six; the all-engines run, smoke 2527, a minute in Safari's engine on the PC; rule 2). -->
-<PageHead compact title="My plants" sub="Your plants, each under its own number. Kept on this device, with no account." count={!opened || !collection.accessions.length ? undefined : `${collection.accessions.filter((a) => a.status === 'growing').length} growing`}>
+<!-- The sentence only while there is nothing yet (round 183; the review hand-off's 76.12): once there are plants, the list says it. -->
+<PageHead compact title="My plants" sub={opened && collection.accessions.length ? undefined : 'Your plants, each under its own number. Kept on this device, with no account.'} count={!opened || !collection.accessions.length ? undefined : `${collection.accessions.filter((a) => a.status === 'growing').length} growing`}>
   <!-- The + in the top bar is the phone's add button; the head keeps its one line (round fifty, 4). -->
   <a class="btn pri wideonly" href="/plants/new" onclick={(e) => addLeavesExample(e, '/plants/new')}>Add a plant</a>
   <PlantsMenu />
@@ -365,15 +366,19 @@
 {#if opened && collection.accessions.length}
 <div class="listbar">
 {#if !few && spaceChips.length}
-  <!-- Round 121 (MYPLANTS 29): a chip for each space holding plants of its own, in walking order, one tap each; "All" first. -->
-  <div class="spacechips" role="group" aria-label="Spaces">
-    <button type="button" class="chipbtn" aria-pressed={!place} onclick={() => (place = '')}>All <span class="n">{collection.accessions.filter((a) => a.status === 'growing').length}</span></button>
-    {#each spaceChips as c (c.id)}<button type="button" class="chipbtn" aria-pressed={place === c.id} onclick={() => (place = place === c.id ? '' : c.id)}>{c.name} <span class="n">{c.n}</span></button>{/each}
-  </div>
+  <!-- Round 121 (MYPLANTS 29): each space holding plants of its own, in walking order, with its count; "All spaces" first.
+       Round 183 (the review hand-off's 76.12): a select beside the view switch and Select, where a second row of pills
+       stood under the state chips with nothing to say which was which. -->
+  <select id="plants-space" class="spacesel" aria-label="Space" bind:value={place}>
+    <option value="">All spaces · {collection.accessions.filter((a) => a.status === 'growing').length}</option>
+    {#each spaceChips as c (c.id)}<option value={c.id}>{c.name} · {c.n}</option>{/each}
+  </select>
 {/if}
   <div class="viewsw" role="group" aria-label="View">
   {#each [{ v: 'grid', t: 'Photographs' }, { v: 'rows', t: 'Rows' }, { v: 'table', t: 'Table' }] as o (o.v)}<button type="button" aria-pressed={view === o.v} aria-label={o.t} title={o.t} onclick={() => setView(o.v as View)}><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">{#if o.v === 'grid'}<rect x="3" y="3" width="6" height="6" /><rect x="11" y="3" width="6" height="6" /><rect x="3" y="11" width="6" height="6" /><rect x="11" y="11" width="6" height="6" />{:else if o.v === 'rows'}<path d="M3 5h14M3 10h14M3 15h14" />{:else}<rect x="3" y="4" width="14" height="12" /><path d="M3 8h14M8 8v8" />{/if}</svg></button>{/each}
 </div>
+  <!-- Select on the same row (round 183; 76.12); the selection's own head takes over while it is on. -->
+  {#if !selecting && list.length}<button class="btn small" type="button" id="select-toggle" onclick={async () => { selecting = true; await tick(); document.getElementById('select-toggle')?.focus(); }}>Select</button>{/if}
 </div>
 {/if}
 {/if}
@@ -385,8 +390,8 @@
 {#if opened && storageLow && !storageNoticeHidden && !PAGE_IN_DEMO}<!-- not in the example, where Backup is shut and nothing is kept (round sixty-nine; triage-68 X9; S-C5) -->
   <div class="notice" id="storage-notice">This browser's storage is nearly full{collection.persisted === false ? ', and it has not promised to keep this site\'s data' : ''}: it may clear photographs to make room. <a href="/backup">Back up now</a>. <button class="linkish" type="button" onclick={hideStorageNotice}>Hide for now</button></div>
 {:else if opened && PAGE_IN_DEMO}
-  <!-- The example is backed up nowhere and has no backup to offer: it is deleted on Leave (round sixty-seven; triage-66 V7; R45-3). -->
-  <p class="small muted keepline" id="storage-notice">The example collection is kept nowhere: it is deleted when you leave it.</p>
+  <!-- The example is backed up nowhere and has no backup to offer: it is deleted on Leave (round sixty-seven; triage-66 V7; R45-3).
+       Round 183 (the review hand-off's 76.6): the bar above says so on every page; a third line here said it again. -->
 {:else if opened && backupReminder.nudge}
   <!-- The layer's line, drawn here with the list, under the search, never above the title (round eighty-four; P2, A12). -->
   <!-- With a backup behind it, what changed since (round 177; 70.1): it comes back after 30 days with changes. -->
@@ -553,6 +558,8 @@
     /* :global, since the row is the toggle group's own markup (round fifty-eight; the accessibility review). */
     .plantstools :global(.showrow) { flex-basis: 100%; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; margin: 0 -16px !important; padding: 2px 16px; }
     .plantstools :global(.showrow::-webkit-scrollbar) { display: none; }
+    /* The cut edge of the chip row fades, so it reads as a row that scrolls (round 183; 76.12). */
+    .plantstools :global(.showrow) { mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
     .plantstools :global(.showrow .chipbtn) { flex: none; white-space: nowrap; }
   }
   /* On a phone the figure leads the row's second line rather than taking a third (round fifty-eight; the grower review). */
@@ -574,13 +581,11 @@
   .fnchip { background: none; border: 0; padding: 0; border-radius: 0; }
   /* A reference photograph in the list is marked as one (round 119; MYPLANTS 27 c). */
   .im { position: relative; }
-  .refmark { position: absolute; right: 2px; bottom: 2px; padding: 0 4px; border-radius: 4px; background: rgb(0 0 0 / 0.55); color: #fff; font-size: 10px; line-height: 14px; }
+  .refmark { position: absolute; right: 2px; bottom: 2px; padding: 0 4px; border-radius: 4px; background: rgb(0 0 0 / 0.55); color: #fff; font-size: 12px; line-height: 16px; }
   .listbar { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
-  .spacechips { display: flex; flex: 1 1 auto; min-width: 0; gap: 6px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .spacesel { flex: 1 1 10em; min-width: 0; max-width: 18em; min-height: var(--tap); }
   .listbar .viewsw { margin-left: auto; }
-  .spacechips::-webkit-scrollbar { display: none; }
-  .spacechips .chipbtn { flex: none; white-space: nowrap; }
-  .spacechips .n { color: var(--ink3); font-variant-numeric: tabular-nums; margin-left: 2px; }
+  .listbar > .btn { min-height: var(--tap); flex: none; }
   .viewsw { display: inline-flex; flex: none; border: 1px solid var(--field-edge); border-radius: var(--r-sm); overflow: hidden; }
   .viewsw button { display: grid; place-items: center; width: var(--tap); min-height: var(--tap); border: 0; background: none; color: var(--ink3); cursor: pointer; }
   .viewsw button[aria-pressed='true'] { background: var(--ink); color: var(--bg); }

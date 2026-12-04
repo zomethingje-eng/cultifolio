@@ -32,7 +32,8 @@ test('r119b 1: an empty My plants is three ways in, what you get and quiet links
   await expect(ways.nth(1)).toHaveAttribute('href', '/plants/walk');
   await expect(ways.nth(2)).toHaveAttribute('href', '/plants/import');
   await expect(page.locator('#first-ways .gets dt')).toHaveText(['A number and a label', 'Today', 'Its habitat beside your space']);
-  await expect(page.locator('#try-sample')).toHaveClass(/linkish/);
+  await expect(page.locator('#try-sample')).toHaveClass(/\bbtn\b/); // round 183 (76.4, 76.8): the site's quiet button, not an unstyled 'linkish'
+  await expect(page.locator('#try-sample')).not.toHaveClass(/\bpri\b/);
   await expect(page.locator('#first-moving a')).toHaveText(['Join your sync', 'restore a backup']);
   await expect(page.locator('#first-ways a[href="/settings#site"], #first-ways a[href="/places#add"]')).toHaveCount(0);
   for (const w of await ways.all()) expect((await w.boundingBox())!.height).toBeGreaterThanOrEqual(48);

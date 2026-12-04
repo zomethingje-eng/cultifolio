@@ -228,7 +228,7 @@
           {#if covers(r.loc.id).length}<span class="thumbs" aria-hidden="true">{#each covers(r.loc.id) as c (c.id)}<span class="th"><PhotoImg id={c.id} alt="" loading="lazy" /></span>{/each}</span>{/if}
           <span class="name">{r.loc.name}{#if collection.needsHome(r.loc.id)}{' '}<span class="faint">· needs a home: two devices moved spaces into each other; move this one where it belongs</span>{/if}</span>
           <!-- The separator is a box with its own margins, not spaces at a span's edge, which the row's layout dropped ("Greenhouse·0 plants"); the comma is for a screen reader (round fifty-nine). -->
-          <span class="line2"><span class="sr">{', '}</span>{#if kindLabel(r.loc.type)}<span class="faint kind">{kindLabel(r.loc.type)}</span><span class="faint dot" aria-hidden="true">·</span><span class="sr">{', '}</span>{/if}<span class="n mono">{plural(r.deepN, 'plant')}{r.deepN !== r.n ? ` (${r.n} here)` : ''}</span></span>
+          <span class="line2"><span class="sr">{', '}</span>{#if kindLabel(r.loc.type)}<span class="faint kind">{kindLabel(r.loc.type)}</span><span class="faint dot" aria-hidden="true">·</span><span class="sr">{', '}</span>{/if}<span class="n">{plural(r.deepN, 'plant')}{r.deepN !== r.n ? ` (${r.n} here)` : ''}</span></span>
           {#if lookN(r.loc.id)}<span class="spacestate">{lookN(r.loc.id)} to look at</span>{/if}
         </a>
         </div>
@@ -271,6 +271,7 @@
   .spacestate { font-size: var(--fs-sm); color: #9a5b12; font-weight: 600; }
   .line2 { display: flex; flex-wrap: wrap; align-items: baseline; line-height: 1.3; }
   .line2 .dot { margin: 0 0.45em; }
+  .line2 .n { font-family: var(--ui); font-size: 13px; font-variant-numeric: tabular-nums; } /* words, not an identifier: no mono (round 183; 76.20) */
   .row:hover { text-decoration: none; box-shadow: var(--sh2); color: inherit; }
   .name { font-weight: 600; overflow-wrap: break-word; word-break: normal; line-height: 1.3; }
   .kind { font-size: var(--fs-md); }

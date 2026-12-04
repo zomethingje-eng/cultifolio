@@ -15,7 +15,7 @@
   import { page } from '$app/state';
   import { CLOSED_NOTE, ENTER_PARAM, LEFT_PARAM, PAGE_IN_DEMO, clearExampleCopies, deleteLeftoverSample, dropLeftoverSample, finishLeaving, keepSampleOpen, LEFTOVER_DAYS, leftoverLater, onExampleClosed } from '$lib/db/demo';
   import { example, enterExample, hadOwn, leaveExample, notEnteredWords } from './example.svelte';
-  import { replaceState } from '$app/navigation';
+  import { afterNavigate, replaceState } from '$app/navigation';
   import { toast } from '$lib/ui/toast.svelte';
   /** The page shows the example: decided once, as the page loaded (round sixty-seven; triage-66 V3). */
   const on = PAGE_IN_DEMO;
@@ -69,6 +69,13 @@
     document.body.classList.add('demo-locked');
     return () => document.body.classList.remove('demo-locked');
   });
+  /**
+   * After the first page the bar folds to one line, "Example collection. Nothing here is kept." and Leave (round 183; the
+   * review hand-off's 76.6: at 390 px the bar ran to y 204 on every tracker page). Folded only by a move inside the app, so
+   * a page drawn from the server never changes height once painted; a reload shows the whole bar on that page again.
+   */
+  let folded = $state(false);
+  afterNavigate((n) => { if (n.type !== 'enter' && n.from && n.to && n.from.url.pathname !== n.to.url.pathname) folded = true; });
   /** The leftover's offer, answered (triage-66 V2): into it, deleted, or put off, and the offer goes. */
   let offerMsg = $state('');
   function openLeftover() {
@@ -89,11 +96,15 @@
 
 <!-- What the example is for, in the words the owner agreed (round sixty-three, V2): the bar, not a page, says why a
      visitor is looking at plants that are not theirs, and that nothing added here is kept (round sixty-seven; triage-66 V1). -->
-<div class="demobar" id="demobar" role="region" aria-label="Example collection">
+<div class="demobar" id="demobar" class:folded role="region" aria-label="Example collection">
   {#if closedHere}
     <span role="alert"><b>The example collection was closed in another tab.</b> Nothing more is saved on this page; what you typed is still here to copy.</span>
     <!-- To `/`: the tab's note takes it out of the example; an address that marked a delete deleted an example opened afterwards in another tab (round sixty-nine; triage-68 X1, S-C1). -->
     <span class="demoacts"><a class="btn small pri" href="/" id="demo-home" data-sveltekit-reload>Go to my own collection</a></span>
+  {:else if folded}
+    <span><b>Example collection.</b> Nothing here is kept.{#if unseeded}{' '}<span role="status" id="demo-unseeded">Its own plants and spaces were not set out, because something had already been added to it.</span>{/if}</span>
+    <!-- The name begins with the word shown (WCAG 2.5.3), and says what is left. -->
+    <span class="demoacts"><button class="btn small" type="button" id="demo-leave" aria-label={example.leaving ? undefined : 'Leave the example'} onclick={() => leaveExample('/')} disabled={example.leaving}>{example.leaving ? 'Leaving…' : 'Leave'}</button></span>
   {:else}
     <span><b>An example collection,</b> so you can see what this page does. Nothing added here is kept: leaving deletes it.{hasOwn ? ' Your own collection is kept apart, as you left it.' : ''}{#if unseeded}{' '}<span role="status" id="demo-unseeded">Its own plants and spaces were not set out, because something had already been added to it.</span>{/if} <span class="sr" role="status">{example.seeding ? 'Setting it out…' : ''}</span></span>
     <span class="demoacts">
@@ -119,6 +130,9 @@
 <style>
   .demobar { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; margin: 12px 0 0; padding: 8px 12px; border: 1px solid var(--accent); border-radius: var(--r); background: var(--accent-soft, var(--card)); font-size: var(--fs-md); }
   .demobar .btn { min-height: var(--tap); }
+  /* One line, a tap target's height (round 183; 76.6). */
+  .demobar.folded { flex-wrap: nowrap; padding: 0 0 0 12px; min-height: var(--tap); }
+  .demobar.folded > span:first-child { min-width: 0; }
   /* The two buttons keep to one row beside the words, or under them on a phone; "Setting it out" is said to a screen
      reader only, since the page itself says it where its list will be: shown in the bar it changed the bar's height for a
      moment on every page of the example (round sixty-three, V2; a layout shift of 0.59 on /about/how). */
