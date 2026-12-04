@@ -64,7 +64,7 @@
 
   <section aria-labelledby="code">
     <h2 id="code">The source code</h2>
-    <p>The app and the scripts that build the reference are at <a href={REPO} rel="noopener">github.com/zomethingje-eng/cultifolio</a>: the app under the GNU AGPL 3.0, the scripts under the MIT licence. Its NOTICE names every source, with its licence.</p>
+    <p>The app and the scripts that build the reference are at <a href={REPO} rel="noopener">github.com/zomethingje-eng/cultifolio</a>: the app under the GNU AGPL 3.0, the scripts under the MIT licence. Its NOTICE names every source, with its licence. Sync's Scan the code reads the code with <a href="https://github.com/cozmo/jsQR" rel="noopener">jsQR</a> (Apache-2.0) where the browser has no reader of its own.</p>
   </section>
 
   <section aria-labelledby="cite">

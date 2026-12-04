@@ -7,10 +7,14 @@
 import { spawnSync } from 'node:child_process';
 import { treeMark, readStamp, deploySteps } from './deploy-stamp.mjs';
 import { nightlyNote } from './nightly-note.mjs';
+import { versionsOf, lastDeployed, compare, keepDeployed } from './deploy-versions.mjs';
 
 const root = process.cwd();
 // Round 174: the last night's whole suite, read before every deploy (the smoke tier gates it; the whole suite blocks nothing).
 await nightlyNote(root);
+// Round 197 (79.2): the storage, fold-rule and backup versions of the build it replaces and of this one.
+const versions = versionsOf(root);
+for (const line of compare(lastDeployed(root), versions).lines) console.log(line);
 const plan = deploySteps(readStamp(root), treeMark(root));
 console.log(`deploy: ${plan.why}`);
 const steps = [
@@ -28,4 +32,6 @@ for (const [what, cmd] of steps) {
     process.exit(r.status || 1);
   }
 }
+const head = spawnSync('git', ['--no-optional-locks', 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).stdout?.trim() || null;
+keepDeployed(root, versions, head);
 console.log('deploy: done');

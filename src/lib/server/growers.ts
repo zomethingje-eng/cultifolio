@@ -14,6 +14,7 @@
  *
  * The grower's words are kept as text: a page escapes them, and nothing a grower types is ever run or made into a link.
  */
+import { genusOf } from '$core/names';
 import { announceLater } from './indexnow';
 import { json } from '@sveltejs/kit';
 import { checkReport, type Report } from '$lib/growers/report';
@@ -169,7 +170,7 @@ export async function handlePost(platform: Platform, fetch: Fetch, getClientAddr
   const now = new Date().toISOString();
   // Round 169: the species' name as the grower wrote it is shown ("Written as") and is read for the hold too.
   const hold = holdReason(report.words) ?? holdReason(report.species?.name) ?? holdReason(report.photo?.caption) ?? holdReason(report.medium?.why) ?? holdReason(report.medium?.pot) ?? holdReason(report.medium?.other) ?? (typeof report.cause === 'object' ? holdReason(report.cause.other) : null);
-  const a = await registry<{ ok: boolean; why?: string; until?: string; rid?: string; state?: string; photo?: string | null; photoGone?: boolean; replaced?: boolean; first?: boolean; grower?: Grower; views?: ViewChange[] }>(platform, { op: 'post', gid: who.gid, hash: who.hash, name, rid: newRid(), key: m.page.key, draft: report.draft, hold, photo: !!photo, keepPhoto, day: utcDay(now), ip, net: growersNet(ip), now, perAddress: perAddressOf(platform) });
+  const a = await registry<{ ok: boolean; why?: string; until?: string; rid?: string; state?: string; photo?: string | null; photoGone?: boolean; replaced?: boolean; first?: boolean; grower?: Grower; views?: ViewChange[] }>(platform, { op: 'post', gid: who.gid, hash: who.hash, name, rid: newRid(), key: m.page.key, genus: genusOf(m.page.name) || null, draft: report.draft, hold, photo: !!photo, keepPhoto, day: utcDay(now), ip, net: growersNet(ip), now, perAddress: perAddressOf(platform) });
   if (!a.ok) return refusal(a.why!, a.until);
   const r2 = store(platform);
   if (!r2) return refuse(503, 'the store is not bound');
@@ -180,6 +181,7 @@ export async function handlePost(platform: Platform, fetch: Fetch, getClientAddr
   if (photo) await r2.put(`growers/v1/photo/${a.rid}`, photo.bytes, { httpMetadata: { contentType: photo.type } });
   else if (a.photoGone) await r2.delete(`growers/v1/photo/${a.rid}`);
   await purgeDue(platform, now);
+  await exportDue(platform, now);
   await applyViews(platform, a.views ?? [], fetch, forgetPage);
   return json({ ok: true, rid: a.rid, state: a.state, photo: a.photo, replaced: a.replaced, first: a.first, writtenAs: m.writtenAs, page: m.page.slug, key: m.page.key, held: hold }, { headers: NO_STORE });
 }
@@ -245,6 +247,31 @@ export async function purgeDue(platform: Platform, now: string): Promise<void> {
     const a = await registry<{ rids: string[] }>(platform, { op: 'purge-due', day: utcDay(now) });
     for (const rid of a.rids ?? []) await r2.delete([`growers/v1/report/${rid}.json`, `growers/v1/photo/${rid}`]);
   } catch (e) { console.error('growers: withdrawn texts not purged', e); }
+}
+
+/**
+ * The registry copied out of its one object (round 197; the review hand-off's 79.7): once a UTC day, by the first post,
+ * withdrawal or desk visit, every row as one JSON file, `growers/v1/registry/<day>.json`. A copy that fails is logged and
+ * never fails the request it rides on. docs/DEPLOY.md says how to read one back.
+ */
+export async function exportDue(platform: Platform, now: string): Promise<void> {
+  const r2 = store(platform);
+  if (!r2) return;
+  try {
+    const day = utcDay(now);
+    const a = await registry<{ rows: Record<string, unknown> | null }>(platform, { op: 'export-due', day });
+    if (a.rows) await r2.put(`growers/v1/registry/${day}.json`, JSON.stringify({ day, at: now, rows: a.rows }), { httpMetadata: { contentType: 'application/json' } });
+  } catch (e) { console.error('growers: the registry was not copied out', e); }
+}
+
+/** Each act of the editor's log copied to R2 as it is made, one object a line (`growers/v1/log/<its key>.json`), rule 6 (79.7). */
+export async function copyLog(platform: Platform, n = 5): Promise<void> {
+  const r2 = store(platform);
+  if (!r2) return;
+  try {
+    const a = await registry<{ entries: Array<{ key: string; entry: unknown }> }>(platform, { op: 'log-newest', n });
+    for (const { key, entry } of a.entries) await r2.put(`growers/v1/log/${key.slice(4)}.json`, JSON.stringify(entry), { httpMetadata: { contentType: 'application/json' } });
+  } catch (e) { console.error('growers: the log was not copied out', e); }
 }
 
 export const editorKeyOf = (request: Request) => request.headers.get('x-editor-key');

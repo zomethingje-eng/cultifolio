@@ -40,7 +40,7 @@ function doStorage() {
     m, most,
     async get<T>(keys: string[]) { if (keys.length > 128) throw new Error(`get of ${keys.length} keys`); most.get = Math.max(most.get, keys.length); const out = new Map<string, T>(); for (const k of keys) if (m.has(k)) out.set(k, structuredClone(m.get(k)) as T); return out; },
     async put(e: Record<string, unknown>) { const n = Object.keys(e).length; if (n > 128) throw new Error(`put of ${n} keys`); most.put = Math.max(most.put, n); for (const [k, v] of Object.entries(e)) m.set(k, structuredClone(v)); },
-    async list<T>(o: { prefix?: string } = {}) { return new Map([...m].filter(([k]) => k.startsWith(o.prefix ?? '')).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => [k, structuredClone(v)])) as Map<string, T>; },
+    async list<T>(o: { prefix?: string; start?: string; reverse?: boolean; limit?: number } = {}) { const xs = [...m].filter(([k]) => k.startsWith(o.prefix ?? '') && (!o.start || k >= o.start)).sort(([a], [b]) => (a < b ? -1 : 1)); if (o.reverse) xs.reverse(); return new Map(xs.slice(0, o.limit ?? xs.length).map(([k, v]) => [k, structuredClone(v)])) as Map<string, T>; },
     async delete(keys: string | string[]) { for (const k of typeof keys === 'string' ? [keys] : keys) m.delete(k); }
   };
 }

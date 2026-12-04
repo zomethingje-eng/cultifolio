@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { lists } from '$lib/server/growers-read';
+import { genusLive } from '$lib/server/growers-read';
 import { pagesOfKeys } from '$lib/server/growers-species';
 import { genusOf } from '$core/names';
 
@@ -14,10 +14,10 @@ import { genusOf } from '$core/names';
 export const GET: RequestHandler = async ({ url, platform, fetch }) => {
   const g = url.searchParams.get('g')?.trim() ?? '';
   if (!/^[A-Z][a-z-]{1,40}$/.test(g)) return json({ error: 'a genus by its name' }, { status: 400 });
-  const l = await lists(platform);
-  if (!l) return json({ unread: true }, { headers: { 'cache-control': 'no-store' } });
-  const n = new Map<string, number>();
-  for (const r of l.reports) n.set(r.key, (n.get(r.key) ?? 0) + 1);
+  // Round 197 (79.3): the genus's own keys in the registry, not its whole list of reports.
+  const byKey = await genusLive(platform, g);
+  if (!byKey) return json({ unread: true }, { headers: { 'cache-control': 'no-store' } });
+  const n = new Map(Object.entries(byKey));
   let pages;
   try { pages = await pagesOfKeys(platform, fetch, [...n.keys()]); } catch { return json({ unread: true }, { headers: { 'cache-control': 'no-store' } }); }
   const species = pages.filter((p) => genusOf(p.name) === g).map((p) => ({ name: p.name, slug: p.slug, n: n.get(p.key as string) ?? 0 })).filter((s) => s.n > 0).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));

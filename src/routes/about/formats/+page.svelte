@@ -462,7 +462,7 @@ device.json          the exporting device's settings { site: { lat, lon, name? }
   <details class="full in-full"><summary>The format in full<span class="sr">: endpoints and limits</span></summary>
   <ul class="rules">
     <li><code>POST /api/sync/vault</code> with <code>{`{ id, token, create }`}</code>.</li>
-    <li><code>GET /api/sync/log?vault=&amp;since=&lt;ms&gt;</code> returns <code>{`{ batches: [{ key, at }], more, next?: { at, key } }`}</code>. The next page is <code>&amp;after=&lt;at&gt;:&lt;key&gt;</code>.</li>
+    <li><code>GET /api/sync/log?vault=&amp;since=&lt;ms&gt;</code> returns <code>{`{ batches: [{ key, at }], more, next?: { at, key }, stored }`}</code>, stored being how many batches the vault holds. The next page is <code>&amp;after=&lt;at&gt;:&lt;key&gt;</code>.</li>
     <li><code>POST /api/sync/log?vault=</code> with headers <code>X-Batch</code>, <code>X-Batch-Plain</code> and <code>X-Device</code>.</li>
     <li><code>GET /api/sync/log/&lt;hour&gt;-0000-&lt;device&gt;-&lt;fingerprint&gt;?vault=</code>: the log batch's name, as above, without the <code>.bin</code>.</li>
     <li><code>PUT|GET|HEAD|DELETE /api/sync/photo/&lt;id&gt;?vault=</code>. A DELETE comes from a device that has read the photograph's removal, ten minutes on, asking for its bytes to go. They come off the vault's count, and a 404 is taken as done.</li>
@@ -513,7 +513,7 @@ device.json          the exporting device's settings { site: { lat, lon, name? }
   </ul>
   <h3 id="hourly">Hourly limits for one vault</h3>
   <ul class="rules">
-    <li>A listing of a vault holding more log batches than one listing can walk is 503. So is a listing past the vault's hour of listings: 1,200 pages of a thousand log batches in any sixty minutes.</li>
+    <li>A listing of a vault holding more log batches than one listing can walk, 50,000, is 503. So is a listing past the vault's hour of listings: 1,200 pages of a thousand log batches in any sixty minutes. Each listing says how many batches the vault holds, and /sync says so past 40,000. A device sends its changes once the oldest of them is a minute old, or when the page is hidden, so a session of edits is one batch.</li>
     <li>Listings are counted in the vault's counter object by the minute each is asked. Each listing's most pages, 50, are counted when it is asked, and what it did not use is given back, so listings under way at once count too.</li>
     <li>The server finishes a listing, and settles it, even when the device has gone. A reservation not settled within a minute, as when the server itself stops partway, lapses. No sixty minutes hold more than 1,249 pages of listings that settle.</li>
     <li>The refusal carries <code>Retry-After</code> to when enough of the oldest pages have left the count, 61 minutes at most, and "Receiving is refused for now: …".</li>

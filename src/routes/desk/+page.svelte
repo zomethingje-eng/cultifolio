@@ -42,7 +42,7 @@
   type Row = { rid: string; gid: string; key: string; state: string; photo: string | null; held: string | null; flags: string[]; flagsOther: number; hidden: boolean; posted: string; updated: string | null; said?: Array<{ reason: string; day: string }>; grower: GrowerRow | null; doc: Report | null; was?: { at: string; report: Report | null } | null };
   type Log = { at: string; act: string; rid?: string; gid?: string; reason?: string; pid?: string; from?: string; to?: string; n?: number };
   type Paged = { page: number; pages: number; total: number };
-  type Desk = { tallies?: Record<string, { total: number; readers: number }>; problems: ProblemRow[]; waiting: Row[]; waitingPage?: Paged; flagged: Row[]; flaggedPage?: Paged; since?: Row[]; sincePage?: Paged; renames?: Log[]; seen?: string | null; growers: GrowerRow[]; growersTotal?: number; names?: GrowerRow[]; wrongKeys?: number; log: Log[] };
+  type Desk = { tallies?: Record<string, { total: number; readers: number }>; problems: ProblemRow[]; waiting: Row[]; waitingPage?: Paged; flagged: Row[]; flaggedPage?: Paged; since?: Row[]; sincePage?: Paged; renames?: Log[]; seen?: string | null; growers: GrowerRow[]; growersTotal?: number; names?: GrowerRow[]; wrongKeys?: number; log: Log[]; sweepFail?: { day: string; error: string } | null };
   /** Round 145 (GROWERS 44 b): a problem a reader reported with a species page; a lead, checked against its source. */
   type ProblemRow = { id: string; slug: string; part: string; what: string; where: string; at: string; state: 'new' | 'checked'; note?: string; checked?: string; photo?: ProblemPhoto };
   const PART_WORDS: Record<string, string> = { name: 'the name', climate: 'the climate', map: 'the map', photograph: 'a photograph', literature: 'the literature', other: 'something else' };
@@ -150,9 +150,16 @@
     if (o.rid && ['accept', 'take-down', 'keep', 'photo-accept', 'photo-down', 'restore'].includes(act)) { drop(o.rid); return; }
     await load();
   }
+  /** The reports down first, then the block, the form kept until both are done: Block closed the form and drew "blocked" while the reports were still live (the whole Chromium run, round 195). */
   async function takeDownAll(gid: string, block: boolean) {
-    if (block) { await act('block', { gid }); if (msg) return; }
-    await act('take-down-all', { gid, reason: allReason });
+    busy = true;
+    const a = await desk<{ ok?: boolean; error?: string; why?: string }>({ op: 'act', act: 'take-down-all', gid, reason: allReason }, held);
+    const b = a.body.ok && block ? await desk<{ ok?: boolean; error?: string; why?: string }>({ op: 'act', act: 'block', gid }, held) : a;
+    busy = false;
+    const bad = !a.body.ok ? a : !b.body.ok ? b : null;
+    if (bad) { msg = bad.body.error ?? bad.body.why ?? 'Not done.'; if (a.body.ok) await load(); return; }
+    allFor = null; msg = '';
+    await load();
   }
   function open(e: SubmitEvent) {
     e.preventDefault();
@@ -175,6 +182,7 @@
   </form>
 {:else}
   {#if msg}<p class="bad small" role="alert">{msg}</p>{/if}
+  {#if data?.sweepFail}<p class="small bad" id="desk-sweep-fail">The registry's daily sweep of the limits' counts failed on {data.sweepFail.day} ({data.sweepFail.error}); it is tried again with the next day's first post. Until it passes, addresses may be kept past the two days the about pages promise.</p>{/if}
   {#if data?.wrongKeys}<p class="small muted" id="desk-wrong-keys">Wrong keys tried at the desk today (UTC): {data.wrongKeys}. Each address is refused after five in an hour.</p>{/if}
   <div class="seg desktabs" role="tablist" aria-label="The desk">
     <button type="button" role="tab" id="desk-tab-waiting" aria-selected={tab === 'waiting'} class:on={tab === 'waiting'} onclick={() => { tab = 'waiting'; cur = 0; }}>Waiting · {data ? (data.waitingPage?.total ?? data.waiting.length) + (data.names?.length ?? 0) : '…'}</button>
@@ -310,7 +318,7 @@
     {:else}<p class="empty">No grower {q ? 'by that name' : 'yet'}.</p>{/each}
     {#if (data.growersTotal ?? 0) > data.growers.length}<p class="small faint" id="desk-growers-more">The first {data.growers.length} of {data.growersTotal?.toLocaleString('en-GB')}; find one by name.</p>{/if}
   {:else}
-    <ul class="desklog">{#each data.log as l (l.at + l.act + (l.rid ?? l.gid ?? ''))}<li><span class="mono small">{l.at.slice(0, 16).replace('T', ' ')}</span> {l.act}{l.rid ? ` · report ${l.rid}` : ''}{l.pid ? ` · problem ${l.pid}` : ''}{l.gid ? ` · grower ${l.gid}` : ''}{l.from != null ? ` · "${l.from}" to "${l.to}"` : ''}{l.n != null ? ` · ${l.n} report${l.n === 1 ? '' : 's'}` : ''}{l.reason ? ` · ${l.reason}` : ''}</li>{:else}<li class="faint">Nothing done yet.</li>{/each}</ul>
+    <ul class="desklog">{#each data.log as l (l.at + l.act + (l.rid ?? l.gid ?? ''))}<li data-at={l.at}><span class="mono small">{l.at.slice(0, 16).replace('T', ' ')}</span> {l.act}{l.rid ? ` · report ${l.rid}` : ''}{l.pid ? ` · problem ${l.pid}` : ''}{l.gid ? ` · grower ${l.gid}` : ''}{l.from != null ? ` · "${l.from}" to "${l.to}"` : ''}{l.n != null ? ` · ${l.n} report${l.n === 1 ? '' : 's'}` : ''}{l.reason ? ` · ${l.reason}` : ''}</li>{:else}<li class="faint">Nothing done yet.</li>{/each}</ul>
   {/if}
   <p class="small"><button class="linkish" type="button" onclick={() => { keepDeskPassphrase(null); held = null; data = null; }}>Forget the key on this device</button></p>
 {/if}

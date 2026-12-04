@@ -41,7 +41,7 @@ import { collection } from '$lib/db/collection.svelte';
 import { storageErrorText } from '$lib/db/storage-error';
 import { StoppedError, getMeta, setMeta, setMetaIfKey, getPhotoBlobs, putPhotoBlobs, deletePhotoBlobs, photoBlobIds, outboxKeys, outboxAck, outboxFill, outboxClear, changesByKeys, appendChanges, onOtherTabWrite, announceSyncForgotten } from '$lib/db/vault';
 import { deriveKeys, sealJson, openJson, seal, open, packPhoto, unpackPhoto, parseVaultKey, batchFingerprint, dropProof, sha256hex, type VaultKeys } from './crypto';
-import { MAX_BATCH_BYTES, MAX_PHOTO_BYTES, SMALL_BATCH_BYTES, SEAL_OVERHEAD, OVERLAP_MS, CURSOR_SLACK_MS, PUSH_HEADERS, PHOTO_DROP_HEADER, PHOTO_REMOVED_AT_HEADER, SYNC_HEADER, batchName, listAfter, logBatch, BATCH_VERSIONS } from './limits';
+import { pushDelay, PUSH_SOON_MS, MAX_BATCH_BYTES, MAX_PHOTO_BYTES, SMALL_BATCH_BYTES, SEAL_OVERHEAD, OVERLAP_MS, CURSOR_SLACK_MS, PUSH_HEADERS, PHOTO_DROP_HEADER, PHOTO_REMOVED_AT_HEADER, SYNC_HEADER, batchName, listAfter, logBatch, BATCH_VERSIONS } from './limits';
 import { changeError, readChanges, isHeld, isParked, dueAt, hlcWall, PARK_MS, type Change } from '$core/log';
 import { hlcCompare, isHlc, MAX_AHEAD_MS, nowMs, trustServerTime, clockOffsetMs, clearClockOffset, onClockOffsetChange, onReadingWanted, clockChecked, isPastStamp } from '$core/hlc';
 import { PAGE_IN_DEMO } from '$lib/db/demo';
@@ -287,6 +287,12 @@ class Sync {
   locks: LockManager | undefined = typeof navigator !== 'undefined' ? (navigator as Navigator & { locks?: LockManager }).locks : undefined;
   private meta: SyncMeta | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
+  /** When the timer fires (round 199): a local change's hold never puts off a run already due sooner. */
+  private dueAt = 0;
+  /** When the oldest local change not yet pushed was made (round 199; the review hand-off's 79.5), or null. */
+  private heldSince: number | null = null;
+  /** The batches the vault holds, as its last listing counted them (round 199; 79.5), or null before one. */
+  vaultBatches = $state<number | null>(null);
   private unhook: (() => void) | null = null;
   private listening = false;
   private clockHooked = false;
@@ -372,7 +378,12 @@ class Sync {
     this.unhook?.();
     this.unhook = collection.onLocalChange((changes) => {
       this.noteAhead(changes);
-      this.schedule();
+      // Round 199 (the review hand-off's 79.5): pushed once the oldest change waiting is PUSH_HOLD_MS old, or the page is
+      // hidden, so a session of edits is one batch, not one an edit (a vault holds 50,000 batches at most). A run due
+      // sooner (a pull on focus, the minute's tick) is not put off, and takes the changes with it.
+      this.heldSince ??= Date.now();
+      const ms = pushDelay(this.heldSince, Date.now(), this.timer ? this.dueAt : null);
+      if (ms != null) this.schedule(ms);
     });
     if (this.listening || typeof window === 'undefined') return;
     this.listening = true;
@@ -385,7 +396,9 @@ class Sync {
     const visible = () => typeof document === 'undefined' || document.visibilityState === 'visible';
     document.addEventListener('visibilitychange', () => {
       if (visible()) this.schedule(1000);
+      else if (this.heldSince != null) this.schedule(0); // hidden: what waits goes now (79.5)
     });
+    window.addEventListener('pagehide', () => { if (this.heldSince != null) this.schedule(0); });
     window.addEventListener('focus', () => this.schedule(1000));
     setInterval(() => {
       if (visible()) this.schedule(1000);
@@ -393,9 +406,10 @@ class Sync {
   }
 
   /** Coalesce bursts of edits into one push. A run already going does not swallow the request: it is tried again after it. */
-  schedule(ms = 2500): void {
+  schedule(ms = PUSH_SOON_MS): void {
     if (!this.configured) return;
     if (this.timer) clearTimeout(this.timer);
+    this.dueAt = Date.now() + ms;
     this.timer = setTimeout(() => {
       this.timer = null;
       if (this.busy) this.schedule(ms);
@@ -686,6 +700,7 @@ class Sync {
   async run(): Promise<void> {
     if (!this.configured || !this.keys || !this.meta || this.busy) return;
     if (PAGE_IN_DEMO) return; // never in the sample collection (round sixty-one; decision 10); the page's, not the tab's flag (round sixty-seven; triage-66 V3)
+    this.heldSince = null; // this run takes what waits; a change made during it starts the next hold
     const locks = this.locks;
     if (!locks) return this.runNow();
     // Named by the vault: a run of a vault this tab has since left (after "Stop syncing" and a new key) can still be
@@ -1322,7 +1337,8 @@ class Sync {
       if (r.status === 429) await this.limited(r);
       if (r.status === 503) await this.listingWait(r);
       if (!r.ok) throw new Error(`pull failed: ${r.status}`);
-      const { batches, more, next } = (await r.json()) as { batches: Array<{ key: string; at: number }>; more: boolean; next?: { at: number; key: string } };
+      const { batches, more, next, stored } = (await r.json()) as { batches: Array<{ key: string; at: number }>; more: boolean; next?: { at: number; key: string }; stored?: number };
+      if (typeof stored === 'number') this.vaultBatches = stored;
       // The clock the arrivals are judged against is the server's own, from the answer's Date header, not this device's:
       // a device clock far behind the server made every arrival look far ahead and parked the cursor for good (round forty, R1-6).
       const dateHeader = Date.parse(r.headers.get('date') ?? '');

@@ -60,6 +60,12 @@ const DAY_MS = 86_400_000;
 export { NET_FACTOR, UPSTREAM_ADDRESS_PART };
 export const nextMidnight = (now: number) => Math.floor(now / DAY_MS) * DAY_MS + DAY_MS;
 
+/**
+ * Never delete this class or its migration (round 197; the review hand-off's 79.7): besides sync's disposable counts, its
+ * object "growers" holds the growers' registry and the editor's log, and each "species:<key>" a species' live reports.
+ * They are copied out to R2 once a day (`exportDue`) and act by act (`copyLog`); docs/DEPLOY.md section 6 says how to
+ * restore the object.
+ */
 export class Counters extends DurableObject {
   /** Round 140 (GROWERS 34, 35): the object named "growers": the registry of growers and reports, the limits, the desk (`growers-do.ts`). */
   async growers(o: RegistryOp): Promise<unknown> {

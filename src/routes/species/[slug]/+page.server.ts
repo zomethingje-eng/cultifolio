@@ -1,5 +1,5 @@
 import { ownSynonyms } from '$core/shown-names';
-import { speciesCards, tallies, lists } from '$lib/server/growers-read';
+import { speciesCards, tallies, genusLive } from '$lib/server/growers-read';
 import { postingOpen } from '$lib/server/growers';
 import { guideForSpecies } from '$lib/server/guides';
 import { error, redirect, isHttpError } from '@sveltejs/kit';
@@ -335,7 +335,11 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   const sent = regionMark ? { ...shown, name: { ...shown.name, vernacular: shown.name.vernacular.filter((v) => v.source === 'Wikidata') } } : shown;
   // Round 141 (GROWERS 36): the growers' live reports, one object read, in the HTML the server sends; null when it did
   // not answer, which the section says. The guide that covers the species most exactly, from the repo's guides.
-  const growerCards = (await speciesCards(platform, key))?.cards ?? null;
+  // Round 197 (the review hand-off's 79.3): the species' object and its genus's live reports by species asked together, each
+  // with a short time limit; the genus's are read from its own keys in the registry, never its whole table.
+  const siblingKeys = new Set(allSiblings.map((e) => e.key));
+  const [speciesRead, genusRead] = await Promise.all([speciesCards(platform, key), siblingKeys.size ? genusLive(platform, genus, [...siblingKeys] as string[]) : Promise.resolve({})]);
+  const growerCards = speciesRead?.cards ?? null;
   const g = guideForSpecies({ name: d.name.scientific, family: d.name.family ?? null });
   // Shown once posting is open (the editor's secret set), or where reports or a guide exist: before then the section would
   // invite a report no one can post.
@@ -343,8 +347,7 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   // Round 161 (the look hand-off's 55 c): with no report on this species, the live reports on other species of its genus,
   // counted from the registry's list and the genus's row of the index, and pointed to; none of them is shown or counted on
   // this page (rule 7).
-  const siblingKeys = new Set(allSiblings.map((e) => e.key));
-  const relN = growerCards && !growerCards.length && siblingKeys.size ? ((await lists(platform))?.reports ?? []).filter((r) => siblingKeys.has(r.key as never)).length : 0;
+  const relN = growerCards && !growerCards.length && genusRead ? Object.values(genusRead).reduce((a, n) => a + n, 0) : 0;
   const relatives = relN ? { genus, n: relN, href: `/growers/reports?genus=${encodeURIComponent(genus)}` } : null;
   const growers = !postingOpen(platform) && !growerCards?.length && !g ? null : { relatives, tallies: growerTallies, cards: growerCards, guide: g ? { name: g.name, title: g.head.title, by: g.head.by, written: g.head.written, updated: g.head.updated, years: g.head.years, setting: g.head.setting } : null };
   // Round 184 (the review hand-off's 68.18): each native region's browse page, by the name the record gives it, where

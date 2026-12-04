@@ -9,8 +9,10 @@
   import { onMount } from 'svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
   import QRCode from 'qrcode';
+  import { cameraAvailable, frameReader, type ScanWay } from '$lib/sync/scan';
   import { collection } from '$lib/db/collection.svelte';
   import { sync } from '$lib/sync/engine.svelte';
+  import { VAULT_NEAR_FULL } from '$lib/sync/limits';
   import { newVaultKey, parseVaultKey, pairingUrl } from '$lib/sync/crypto';
   import { setCrumb } from '$lib/ui/crumb.svelte';
   import { syncWords, refusalKept, checkAgainWords, syncedWords } from '$lib/ui/sync-words';
@@ -30,6 +32,7 @@
   let qr = $state('');
   let scanning = $state(false);
   let scanErr = $state('');
+  let scanWay = $state<ScanWay | ''>('');
   let video: HTMLVideoElement | undefined = $state();
   let stream: MediaStream | null = null;
 
@@ -114,7 +117,9 @@
       busy = false;
     }
   }
-  const canScan = typeof window !== 'undefined' && 'BarcodeDetector' in window && !!navigator.mediaDevices?.getUserMedia;
+  // Round 195 (the owner's "Yes, add jsQR"): Scan the code wherever the camera can be asked for. The browser's own
+  // BarcodeDetector reads the frames where it reads QR codes; elsewhere jsQR, fetched only once a scan starts.
+  const canScan = typeof window !== 'undefined' && cameraAvailable();
   async function startScan() {
     scanErr = '';
     try {
@@ -124,13 +129,13 @@
       if (!video) return;
       video.srcObject = stream;
       await video.play();
-      const Det = (window as unknown as { BarcodeDetector: new (o: { formats: string[] }) => { detect(v: HTMLVideoElement): Promise<Array<{ rawValue: string }>> } }).BarcodeDetector;
-      const det = new Det({ formats: ['qr_code'] });
+      const reader = await frameReader();
+      scanWay = reader.way;
       const tick = async () => {
         if (!scanning || !video) return;
         try {
-          const codes = await det.detect(video);
-          const hit = codes.map((c) => parseVaultKey(c.rawValue)).find(Boolean);
+          const codes = await reader.read(video);
+          const hit = codes.map((c) => parseVaultKey(c)).find(Boolean);
           if (hit) {
             typed = hit;
             stopScan();
@@ -145,7 +150,7 @@
       tick();
     } catch (e) {
       scanErr = e instanceof Error ? e.message : 'The camera could not be opened.';
-      scanning = false;
+      stopScan();
     }
   }
   function stopScan() {
@@ -187,9 +192,11 @@
 
 {#if sync.configured}
   <div class="secrule"><h2>This device</h2><div class="line"></div><span class="n">vault {sync.vaultId.slice(0, 6)}…</span></div>
+  <!-- Round 199 (the review hand-off's 79.5): a vault near the 50,000 batches one listing can walk, said before it stops receiving. -->
+  {#if sync.vaultBatches != null && sync.vaultBatches >= VAULT_NEAR_FULL}<p class="bad small" id="vault-near-full" role="status">This vault holds {sync.vaultBatches.toLocaleString('en-GB')} batches of changes, near the 50,000 it can hold: past that, no device receives from it. Back up, stop syncing, and start a new vault from this device.</p>{/if}
   <div class="cards">
     <div class="card" data-runs={sync.runs}><div class="lab">Status</div><div class="val" style="font-family: var(--ui); font-size: var(--fs-lg); font-weight: 700">{sync.busy ?? (sync.offline ? (sync.unreached === 'server' ? 'Server not reached' : 'Offline') : sync.lastError ? 'Not synced' : sync.vaultFull ? (sync.vaultFull.photos ? 'No room for photographs' : 'Vault full') : sync.runs ? 'Synced' : 'Not checked yet')}</div><div class="sub">{sync.busy ? '' : sync.offline ? (sync.pending ? `${changes(sync.pending)} kept here, sent ${sync.unreached === 'server' ? 'when the server answers again' : 'when you are back online'}` : `nothing waiting; it will check ${sync.unreached === 'server' ? checkAgainWords(sync.retryAt) : 'when you are back online'}`) : errWords ? errWords.text : sync.runs ? syncedWords(sync.lastSync, ago, sync.photosLater) : (sync.lastSync ? `last synced ${ago(sync.lastSync)}; checking now` : 'checking now')}</div></div>
-    <div class="card"><div class="lab">Waiting to send</div><div class="val">{sync.pending}</div><div class="sub">{sync.pending === 1 ? 'change' : 'changes'} made here and not yet sent (a watering or a note is one; a new plant is a few){#if sync.refusedWaiting}; besides {sync.refusedWaiting === 1 ? 'these, 1 change' : `these, ${sync.refusedWaiting} changes`} the server refused, kept here and sent again a day after the refusal{/if}</div></div>
+    <div class="card"><div class="lab">Waiting to send</div><div class="val">{sync.pending}</div><div class="sub">{sync.pending === 1 ? 'change' : 'changes'} made here and not yet sent (a watering or a note is one; a new plant is a few), sent together a minute after the first, or when you leave the page{#if sync.refusedWaiting}; besides {sync.refusedWaiting === 1 ? 'these, 1 change' : `these, ${sync.refusedWaiting} changes`} the server refused, kept here and sent again a day after the refusal{/if}</div></div>
     {#if aheadWords}<p class="small muted" id="clock-ahead">{aheadWords.text}{#if aheadWords.detail}{' '}<details class="tech inline"><summary>Details</summary><span class="mono">{aheadWords.detail}</span></details>{/if}</p>{/if}
     {#if sync.quarantined.length || sync.refused.length || collection.incomplete}
       <!-- What "set aside" meant, said plainly; and "this version of the app", not "this build" (round fifty-eight; the accessibility review). -->
@@ -312,6 +319,7 @@
       {#if scanning}
         <!-- svelte-ignore a11y_media_has_caption -->
         <video bind:this={video} class="scan" playsinline muted></video>
+        <p class="small muted" id="scan-way" data-way={scanWay}>Hold the other device's code in the frame.</p>
         <div class="actions"><button class="btn" onclick={stopScan}>Stop scanning</button></div>
       {:else}
         <!-- A visible name over the box: the placeholder's pattern was its only one (round fifty-eight; the accessibility review). -->

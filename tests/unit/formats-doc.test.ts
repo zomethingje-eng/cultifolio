@@ -132,7 +132,7 @@ const doc = {
   backupFile: says(/(cultifolio-YYYY-MM-DD\.cultifolio\.zip), an ordinary zip/)[1],
   backupPaths: says(/(photos\/<id>\.jpg) full-size JPEG, long edge (\d+) px (photos\/<id>\.t\.jpg) (\d+) px thumbnail (plants\.csv) one row per plant[^)]*\) (batches\.csv) one row per propagation batch[^)]*\) (events\.csv) one row per timeline entry[^)]*\) (device\.json) the exporting device's settings \{ (site): \{ lat, lon, name\? \} \(as entered, not rounded\), (units), (labels), (prefs) \}/),
   zipOnly: says(/(Only the zip is read)\./)[1],
-  listReply: says(/returns \{ batches: \[\{ (key), (at) \}\], (more), (next)\?: \{ at, key \} \}\. The next page is &(after)=<at>:<key>/),
+  listReply: says(/returns \{ batches: \[\{ (key), (at) \}\], (more), (next)\?: \{ at, key \}, (stored) \}, stored being how many batches the vault holds\. The next page is &(after)=<at>:<key>/),
   bearer: says(/All but creation take (Authorization): (Bearer) <token>/),
   fullBody: says(/is 507 with \{ error: "(vault full)", (bytes), (limit) \}/),
   refusalFields: says(/is JSON with an (\w+)\. One the framework makes [^)]*\) is JSON with a (\w+)\. A fetch of a log batch or photograph that is not there is a plain-text (\d+)/),
@@ -292,7 +292,7 @@ describe('/about/formats is enough to decrypt a vault, and says what the code do
     for (const route of [doc.bucketRoutes[1], doc.bucketRoutes[2], doc.corpusRoute, doc.dossierRoute]) expect(existsSync(new URL(`../../src/routes${route}`, import.meta.url)), route).toBe(true);
     // the listing reply and its paging parameter, as the server parses it from what the device sends
     expect([doc.listReply[1], doc.listReply[2]].sort()).toEqual(fieldsIn('../../src/lib/server/sync.ts', 'BatchRef').sort()); // the entries' fields are BatchRef's
-    expect([doc.listReply[3], doc.listReply[4]].sort()).toEqual([...(/Promise<\{ batches: BatchRef\[\]; (\w+): boolean; (\w+)\?: After \}>/.exec(readFileSync(new URL('../../src/lib/server/sync.ts', import.meta.url), 'utf8')) ?? []).slice(1, 3)].sort()); // and the reply's other two are listBatches's
+    expect([doc.listReply[3], doc.listReply[4], doc.listReply[5]].sort()).toEqual([...(/Promise<\{ batches: BatchRef\[\]; (\w+): boolean; (\w+)\?: After; (\w+): number \}>/.exec(readFileSync(new URL('../../src/lib/server/sync.ts', import.meta.url), 'utf8')) ?? []).slice(1, 4)].sort()); // and the reply's other three are listBatches's (stored since round 199)
     expect(typeof listBatches).toBe('function');
     expect(parseAfter(listAfter(1789520000000, 'k'))).toEqual({ at: 1789520000000, key: 'k' });
     expect(BEARER.test(`${doc.bearer[2]} ${'a'.repeat(64)}`)).toBe(true); // the scheme the page names is the one the Worker parses

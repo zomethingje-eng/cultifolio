@@ -1,7 +1,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { limited, readBody } from '$lib/server/sync';
-import { registry, editorOk, editorKeyOf, refuse, applyViews, postingOpen, store, ridOk, clientIp, growersFault, purgeDue } from '$lib/server/growers';
+import { registry, editorOk, editorKeyOf, refuse, applyViews, postingOpen, store, ridOk, clientIp, growersFault, purgeDue, exportDue, copyLog } from '$lib/server/growers';
 import { utcDay } from '$lib/growers/card';
 import { nameFold, type DeskAct, type ViewChange, type ReportIndex, type Problem } from '$lib/server/growers-do';
 import { guides } from '$lib/server/guides';
@@ -38,6 +38,7 @@ export const POST: RequestHandler = async ({ request, platform, fetch, getClient
   try { body = JSON.parse(new TextDecoder().decode(await readBody(request, 4096, 'a desk request'))); } catch { return refuse(400, 'the body is not JSON'); }
   if (body.op === 'list') {
     await purgeDue(platform, now); // round 173: a desk visit is one of the day's doors for the withdrawn texts' purge
+    await exportDue(platform, now); // round 197 (79.7): and for the registry's copy out
     // What waits and what is flagged, each with its document and its grower, so the editor reads the report itself.
     const pg = (v: unknown) => (Number.isInteger(v) && (v as number) >= 1 ? (v as number) : 1);
     type G = { id: string; name: string; state: string; pending?: string | null; sameName?: boolean; pendingSame?: boolean; guideName?: boolean };
@@ -78,5 +79,6 @@ export const POST: RequestHandler = async ({ request, platform, fetch, getClient
   const a = await registry<{ ok: boolean; why?: string; views?: ViewChange[] }>(platform, { op: 'act', act: body.act as DeskAct, rid: typeof body.rid === 'string' ? body.rid : undefined, gid: typeof body.gid === 'string' ? body.gid : undefined, reason: typeof body.reason === 'string' ? body.reason : undefined, now: new Date().toISOString() });
   if (!a.ok) return refuse(400, a.why ?? 'not done');
   await applyViews(platform, a.views ?? [], fetch, locals.forgetPage);
+  if (a.ok) await copyLog(platform); // round 197 (79.7): the act's line of the log copied out as it is made
   return json(a, { headers: { 'cache-control': 'no-store' } });
 };

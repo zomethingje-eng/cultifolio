@@ -593,7 +593,7 @@ export class WritesSpent extends Error {
  * whole prefix is listed (bounded by `MAX_LIST_PAGES`) and filtered by upload
  * time, because R2 can only list in key order and key order is the wrong order.
  */
-export async function listBatches(r2: R2Bucket, id: string, sinceMs: number | null, limit = 500, after: After | null = null, quota?: Quota): Promise<{ batches: BatchRef[]; more: boolean; next?: After }> {
+export async function listBatches(r2: R2Bucket, id: string, sinceMs: number | null, limit = 500, after: After | null = null, quota?: Quota): Promise<{ batches: BatchRef[]; more: boolean; next?: After; stored: number }> {
   const prefix = `vault/${id}/log/`;
   const from = after ? after.at : sinceMs == null ? 0 : Math.max(0, sinceMs - OVERLAP_MS);
   const all: BatchRef[] = [];
@@ -615,9 +615,11 @@ export async function listBatches(r2: R2Bucket, id: string, sinceMs: number | nu
     if (a) budget = { reserved: a.reserved ?? 0, minute: a.minute, id: a.id };
   }
   const pages = { n: 0 };
+  let stored = 0;
   let whole: boolean;
   try {
     whole = await walk(r2, prefix, (o) => {
+      stored++; // every batch the vault stores, for the line near the ceiling (round 199; 79.5)
       const at = o.uploaded.getTime();
       if (at < from) return;
       const ref = { key: o.key.slice(prefix.length, -'.bin'.length), at };
@@ -631,7 +633,7 @@ export async function listBatches(r2: R2Bucket, id: string, sinceMs: number | nu
   all.sort(refCompare);
   const batches = all.slice(0, limit);
   const more = all.length > limit;
-  return more ? { batches, more, next: { at: batches[batches.length - 1].at, key: batches[batches.length - 1].key } } : { batches, more };
+  return more ? { batches, more, stored, next: { at: batches[batches.length - 1].at, key: batches[batches.length - 1].key } } : { batches, more, stored };
 }
 
 /** A generous per-vault ceiling until quotas are real: 2 GB. */

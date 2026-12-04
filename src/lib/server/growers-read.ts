@@ -10,9 +10,10 @@ import type { Platform } from './dossiers';
 
 export interface SpeciesCards { cards: Card[] }
 
-export async function speciesCards(platform: Platform, key: string): Promise<SpeciesCards | null> {
+/** A species' live reports; null when its object did not answer or took longer than `ms` (round 197; 79.3), said as not read. */
+export async function speciesCards(platform: Platform, key: string, ms = 2_000): Promise<SpeciesCards | null> {
   if (!platform?.env?.COUNTERS) return { cards: [] };
-  return species<SpeciesCards>(platform, key, { op: 'read' }).catch(() => null);
+  return Promise.race([species<SpeciesCards>(platform, key, { op: 'read' }).catch(() => null), new Promise<null>((r) => setTimeout(() => r(null), ms))]);
 }
 
 export type ReportPage =
@@ -55,6 +56,17 @@ export async function growerPage(platform: Platform, gid: string): Promise<Growe
   } catch {
     return 'unread';
   }
+}
+
+/**
+ * A genus's live reports by species key (round 197; the review hand-off's 79.3): one registry call that reads the genus's
+ * own keys, never the whole table; with `keys`, those species alone. Null when the registry did not answer or took longer
+ * than `ms` (rule 2: said as not read, never as none).
+ */
+export async function genusLive(platform: Platform, genus: string, keys?: string[], ms = 2_000): Promise<Record<string, number> | null> {
+  if (!platform?.env?.COUNTERS) return {};
+  const call = registry<{ byKey: Record<string, number> }>(platform, { op: 'genus-live', genus, ...(keys ? { keys } : {}) }).then((r) => r.byKey, () => null);
+  return Promise.race([call, new Promise<null>((r) => setTimeout(() => r(null), ms))]);
 }
 
 export async function lists(platform: Platform) {

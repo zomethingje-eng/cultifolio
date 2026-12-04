@@ -109,9 +109,40 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 199,
+    date: '2026-12-04',
+    reader: 'Sync sends a session of edits as one batch, a minute after the first or when you leave the page.',
+    lines: [
+      'Each change used to be sent a few seconds after it, so watering a bench plant by plant filled the vault quickly.',
+      'Changes now wait until the oldest is a minute old, or go at once when the page is hidden or closed.',
+      'The sync page warns when a vault holds more than 40,000 batches, before the 50,000 a device can still read.'
+    ]
+  },
+  {
+    n: 197,
+    date: '2026-12-04',
+    reader: "The growers' records are copied out each day, and the pages read them by genus, not all at once.",
+    lines: [
+      "A species page counts its genus's growers' reports from that genus's own records, not the whole list, and waits two seconds at most.",
+      "The registry of growers and reports is copied to the site's storage once a day, and each of the editor's acts as it is made.",
+      "The daily clean-up of addresses deletes in batches; if it fails, the post still goes through and the editor's desk says so.",
+      "Every deploy prints the storage, change-rule and backup versions, and says when going back to the build before would not be safe."
+    ]
+  },
+  {
+    n: 195,
+    date: '2026-12-04',
+    reader: 'Scan the code on Sync now works in every browser with a camera, not only those that read QR codes themselves.',
+    lines: [
+      "Sync's Scan the code is offered wherever the browser can open the camera: Firefox, Safari on an iPhone, Chrome on a desktop.",
+      "Where the browser reads QR codes itself it still does; elsewhere jsQR reads the frames, fetched only once a scan starts.",
+      "The reader, jsQR, is credited with its licence, Apache-2.0, on the data page and in the project's NOTICE."
+    ]
+  },
+  {
     n: 193,
     date: '2026-12-04',
-    reader: "The editor's desk keeps up as reports grow: a page at a time, what changed since the editor last looked, and a slip sent back to be corrected.",
+    reader: "The editor's desk keeps up as reports grow: a page at a time, a list of what changed, and slips to correct.",
     lines: [
       "The desk lists 50 at a time and reads only those reports, so a long queue no longer stops it.",
       "A grower's first reports wait three at most, and the ceiling counts only reports waiting or live.",
@@ -124,7 +155,7 @@ export const ROUNDS: readonly Round[] = [
   {
     n: 191,
     date: '2026-12-04',
-    reader: "The growers' side is easier to find and to use: My reports, a way to write one from /growers, and genus pages that say what growers have posted.",
+    reader: "The growers' side is easier to find and use: My reports, writing from the growers page, and genus pages that list growers' reports.",
     lines: [
       "My reports lists every report this device has posted, with Change and Withdraw, including reports written from memory.",
       "The growers page lists your own plants to write about, takes a species for a report from memory, and shows the newest report.",
@@ -137,7 +168,7 @@ export const ROUNDS: readonly Round[] = [
   {
     n: 189,
     date: '2026-12-04',
-    reader: 'A report being written is kept as it is typed, a loss can be written from memory, and the app asks at the right moment, once.',
+    reader: 'A report being written is kept as typed, a loss can be written from memory, and the app asks once, at the right moment.',
     lines: [
       'A report form left for a dashed chip, a reload or Back comes back whole; Start again empties it.',
       "Unticking Still alive on a report from memory makes it a loss report; the winter minimum, dry months, coldest night, flowering months and a photograph can be added.",

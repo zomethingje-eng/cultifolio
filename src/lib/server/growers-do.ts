@@ -78,7 +78,7 @@ export const PROBLEM_PARTS = ['name', 'climate', 'map', 'photograph', 'literatur
 interface Storage {
   get<T>(keys: string[]): Promise<Map<string, T>>;
   put(entries: Record<string, unknown>): Promise<void>;
-  list<T>(o?: { prefix?: string; limit?: number }): Promise<Map<string, T>>;
+  list<T>(o?: { prefix?: string; limit?: number; reverse?: boolean; start?: string }): Promise<Map<string, T>>;
   delete(keys: string | string[]): Promise<unknown>;
 }
 const one = async <T>(s: Storage, k: string): Promise<T | undefined> => (await s.get<T>([k])).get(k);
@@ -93,7 +93,8 @@ export type PostAnswer =
   | { ok: false; why: 'token' | 'blocked' | 'name' | 'address' | 'network' | 'grower-day' | 'total' | 'not-yours' | 'no-photo' | 'first-wait' | 'queue'; until?: string };
 
 export type RegistryOp =
-  | { op: 'post'; gid: string; hash: string; name: string | null; rid: string; key: string; draft: string; hold: string | null; photo: boolean; keepPhoto?: boolean; day: string; ip: string; net: string | null; now: string; perAddress?: number }
+  | { op: 'genus-live'; genus: string; keys?: string[] }
+  | { op: 'post'; gid: string; hash: string; name: string | null; rid: string; key: string; genus?: string | null; draft: string; hold: string | null; photo: boolean; keepPhoto?: boolean; day: string; ip: string; net: string | null; now: string; perAddress?: number }
   | { op: 'mine'; gid: string; hash: string }
   | { op: 'rename'; gid: string; hash: string; name: string; now?: string }
   | { op: 'withdraw'; gid: string; hash: string; rid: string; now: string }
@@ -108,6 +109,8 @@ export type RegistryOp =
   | { op: 'act'; act: DeskAct; rid?: string; gid?: string; reason?: string; now: string }
   | { op: 'sweep'; day: string }
   | { op: 'purge-due'; day: string }
+  | { op: 'export-due'; day: string }
+  | { op: 'log-newest'; n: number }
   | { op: 'problem'; id: string; slug: string; part: string; what: string; where: string; ip: string; day: string; now: string; photo?: ProblemPhoto }
   | { op: 'problem-checked'; id: string; note: string; now: string }
   | { op: 'helpful-tally'; gid: string; reader: string; on: boolean }
@@ -146,7 +149,18 @@ async function renamed(s: Storage, gid: string, g: Grower, name: string, now: st
 
 /** The registry's two-day sweep of the limits' counts, once a UTC day, by whichever door a reader comes through first. */
 async function sweepOnce(s: Storage, day: string) {
-  if ((await one<string>(s, 'swept')) !== day) { await registryOp(s, { op: 'sweep', day: dayBefore(day) }); await s.put({ swept: day }); }
+  if ((await one<string>(s, 'swept')) === day) return;
+  // Round 197 (the review hand-off's 79.6): a sweep that fails never fails the post, flag, problem or Helpful press it
+  // rides on. It is tried again the next day, and the failure is kept (`sweepFail`) for the desk to say, since the
+  // registry's object has no way to the operator's fault counts.
+  try {
+    await registryOp(s, { op: 'sweep', day: dayBefore(day) });
+    await s.put({ swept: day });
+    await s.delete('sweepFail');
+  } catch (e) {
+    console.error("growers: the day's sweep failed", e);
+    await s.put({ swept: day, sweepFail: { day, error: String(e instanceof Error ? e.message : e).slice(0, 200) } }).catch((e2) => console.error("growers: the sweep's failure could not be kept for the desk", e2));
+  }
 }
 
 const liveCard = (r: ReportIndex) => r.state === 'live' && !r.hidden;
@@ -242,6 +256,21 @@ export async function registryOp(s: Storage, o: RegistryOp): Promise<unknown> {
       await s.put(puts);
       return { rids: due.map((r) => r.rid) };
     }
+    case 'export-due': {
+      // Round 197 (the review hand-off's 79.7): once a UTC day, the registry's rows (growers, reports, the counts kept for
+      // them) handed to the Worker to write to R2, so a grower's state, a report's state and the desk's acts outlive this one
+      // object. The day is marked first: a copy that fails is tried again the next day, not on every post.
+      if ((await one<string>(s, 'exported')) === o.day) return { rows: null };
+      await s.put({ exported: o.day });
+      const rows: Record<string, unknown> = {};
+      for (const p of ['g:', 'r:', 'gr:', 'gk:', 'ht:', 'log:']) for (const [k, v] of await s.list({ prefix: p })) rows[k] = v;
+      for (const k of ['lt', 'wq', 'seen', 'gri', 'gk?', 'sweepFail']) { const v = await one(s, k); if (v !== undefined) rows[k] = v; }
+      return { rows };
+    }
+    case 'log-newest': {
+      // The newest entries of the editor's log, with their keys, for the Worker to copy each act out as it is made (79.7).
+      return { entries: [...(await s.list<LogEntry>({ prefix: 'log:', reverse: true, limit: Math.min(Math.max(1, o.n), 50) }))].map(([k, v]) => ({ key: k, entry: v })) };
+    }
     case 'helpful-limit': {
       await sweepOnce(s, o.day);
       const k = `hp:${o.ip}:${o.day}`;
@@ -272,14 +301,15 @@ export async function registryOp(s: Storage, o: RegistryOp): Promise<unknown> {
       for (const [, g] of raw) if (g.accepted && g.state !== 'blocked') accepted.set(nameFold(g.name), (accepted.get(nameFold(g.name)) ?? 0) + 1);
       const gs = raw.map(([k, g]) => ({ ...publicGrower(k.slice(2), g), state: g.state, trustPhotos: g.trustPhotos, photosOk: g.photosOk ?? 0, pending: g.pending ?? null, sameName: (accepted.get(nameFold(g.name)) ?? 0) - (g.accepted && g.state !== 'blocked' ? 1 : 0) > 0, pendingSame: !!g.pending && (accepted.get(nameFold(g.pending)) ?? 0) - (g.accepted && g.state !== 'blocked' && nameFold(g.pending) === nameFold(g.name) ? 1 : 0) > 0 }));
       const q = o.q?.trim().toLowerCase();
-      const logAll = [...(await s.list<LogEntry>({ prefix: 'log:' })).values()];
-      const log = logAll.slice(-200).reverse();
+      // The newest 200 of the editor's log, read as 200 (round 197; 79.3): the whole log was listed to show them.
+      const log = [...(await s.list<LogEntry>({ prefix: 'log:', reverse: true, limit: 200 })).values()];
       // Round 193 (65.6, 65.14): each list a page at a time, with its whole count; the documents are read for the page alone.
       const pageOf = <T,>(xs: T[], p?: number) => { const pages = Math.max(1, Math.ceil(xs.length / DESK_PAGE)); const n = Math.min(Math.max(1, Math.floor(p ?? 1)), pages); return { items: xs.slice((n - 1) * DESK_PAGE, n * DESK_PAGE), page: n, pages, total: xs.length }; };
       // Round 193 (65.13): what went live or changed since the editor last looked, newest first, and the renames since.
       const seen = (await one<string>(s, 'seen')) ?? '';
       const since = rs.filter((r) => r.state === 'live' && (r.updated ?? r.posted) > seen).sort((a, b) => ((a.updated ?? a.posted) < (b.updated ?? b.posted) ? 1 : -1));
-      const renames = logAll.filter((l) => l.act === 'rename' && l.at > seen).reverse();
+      // The log from the mark on (its keys begin with the act's time), not the whole log.
+      const renames = [...(await s.list<LogEntry>(seen ? { prefix: 'log:', start: `log:${seen}` } : { prefix: 'log:', reverse: true, limit: 1000 })).values()].filter((l) => l.act === 'rename' && l.at > seen).sort((a, b) => (a.at < b.at ? 1 : -1));
       // Round 145: the problems readers reported, those not yet checked first, then the last fifty the editor checked.
       const ps = [...(await s.list<Problem>({ prefix: 'pr:' })).values()];
       const waitingAll = rs.filter((r) => r.state === 'waiting' || r.state === 'held' || (r.state === 'live' && r.photo === 'waiting'));
@@ -293,7 +323,7 @@ export async function registryOp(s: Storage, o: RegistryOp): Promise<unknown> {
         waiting: w.items, waitingPage: { page: w.page, pages: w.pages, total: w.total },
         // Flagged, those with a flag about a person or abuse first (round 169), then as they were.
         flagged: f.items, flaggedPage: { page: f.page, pages: f.pages, total: f.total },
-        since: sn.items, sincePage: { page: sn.page, pages: sn.pages, total: sn.total }, renames: renames.slice(0, DESK_PAGE), seen: seen || null,
+        since: sn.items, sincePage: { page: sn.page, pages: sn.pages, total: sn.total }, renames: renames.slice(0, DESK_PAGE), seen: seen || null, sweepFail: (await one<{ day: string; error: string }>(s, 'sweepFail')) ?? null,
         // The growers found, the first hundred: the tab is a search; and the growers of the rows on these pages.
         growers: found.slice(0, 100), growersTotal: found.length,
         rowGrowers: (() => { const ids = new Set([...w.items, ...f.items, ...sn.items].map((r) => r.gid)); return gs.filter((g) => ids.has(g.id)); })(),
@@ -393,11 +423,27 @@ export async function registryOp(s: Storage, o: RegistryOp): Promise<unknown> {
       const growers = [...latest].map(([gid, at]) => { const g = gs.get(`g:${gid}`)!; return { ...publicGrower(gid, g), latest: at, reports: live.filter((r) => r.gid === gid).length }; });
       return { reports: live.map((r) => ({ rid: r.rid, gid: r.gid, key: r.key, posted: r.posted, updated: r.updated, photo: r.photo === 'live' })), growers };
     }
+    case 'genus-live': {
+      // Round 197 (the review hand-off's 79.3): a genus's live reports by species, read from its own keys
+      // (`gk:<genus>:<report>`, written as a report is posted) and the reports' rows, never the whole table. Reports posted
+      // before the round carry no genus: their rows are listed once (`gk?`), and a caller that names keys filters them.
+      const rids = [...(await s.list<string>({ prefix: `gk:${o.genus}:` })).keys()].map((k) => k.slice(k.lastIndexOf(':') + 1));
+      let older = await one<string[]>(s, 'gk?');
+      if (!older) { older = [...(await s.list<ReportIndex>({ prefix: 'r:' })).values()].map((r) => r.rid); await s.put({ 'gk?': older }); }
+      const want = o.keys ? new Set(o.keys) : null;
+      const byKey: Record<string, number> = {};
+      for (const r of await getMany<ReportIndex>(s, [...new Set([...rids, ...older])].map((x) => `r:${x}`))) {
+        if (!liveCard(r) || (want && !want.has(r.key))) continue; // without keys, the older reports too: the caller reads their species
+        byKey[r.key] = (byKey[r.key] ?? 0) + 1;
+      }
+      return { byKey };
+    }
     case 'sweep': {
       const old = (k: string) => { const d = k.split(':').pop()!; return /^\d{4}-\d{2}-\d{2}$/.test(d) && d < o.day; };
       const gone: string[] = [];
       for (const p of ['ng:', 'nn:', 'pd:', 'fl:', 'hp:', 'pp:', 'df:', 'dft:']) for (const k of (await s.list({ prefix: p })).keys()) if (old(k)) gone.push(k);
-      if (gone.length) await s.delete(gone);
+      // In batches of 128, a Durable Object's most a call (round 197; 79.6): local workerd takes more, production may not.
+      for (let i = 0; i < gone.length; i += BATCH) await s.delete(gone.slice(i, i + BATCH));
       return { ok: true, swept: gone.length };
     }
   }
@@ -466,7 +512,7 @@ async function post(s: Storage, o: Extract<RegistryOp, { op: 'post' }>): Promise
   const photo: PhotoState | null = o.photo ? (g.trustPhotos && g.state === 'accepted' ? 'live' : 'waiting') : o.keepPhoto ? had : null;
   const photoGone = !!had && !o.photo && !o.keepPhoto;
   const r: ReportIndex = { rid, gid: o.gid, key: o.key, draft: o.draft, state, photo, reason: null, flags: replaced ? prev!.flags : [], flagsOther: replaced ? prev!.flagsOther : 0, hidden: replaced ? prev!.hidden : false, posted: replaced ? prev!.posted : o.now, updated: replaced ? o.now : null, held: o.hold };
-  Object.assign(puts, { [`g:${o.gid}`]: g, [`r:${rid}`]: r, [`d:${o.gid}:${o.draft}`]: rid, [`pd:${o.gid}:${o.day}`]: nDay + 1, ...(replaced ? {} : { [`gr:${o.gid}:${rid}`]: 1 }) });
+  Object.assign(puts, { [`g:${o.gid}`]: g, [`r:${rid}`]: r, [`d:${o.gid}:${o.draft}`]: rid, [`pd:${o.gid}:${o.day}`]: nDay + 1, ...(replaced ? {} : { [`gr:${o.gid}:${rid}`]: 1, ...(o.genus ? { [`gk:${o.genus}:${rid}`]: o.key } : {}) }) });
   moved(c, puts, replaced ? prev!.state : null, state);
   await s.put(puts);
   const views: ViewChange[] = [];

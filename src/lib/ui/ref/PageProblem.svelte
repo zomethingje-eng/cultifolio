@@ -9,6 +9,7 @@
    * 185; track B's request from round 176): "Not one in particular" sends none.
    */
   import { onMount, tick } from 'svelte';
+  import { imgUrl } from '$core/img';
   import { postingOpen } from '$lib/growers/client';
   import { PHOTO_SOURCE_WORDS, type ProblemPhoto } from '$lib/growers/problem-photo';
 
@@ -71,7 +72,7 @@
                 {#each photos as p, i (p.src + p.id)}<option value={String(i)}>{i + 1}. {p.credit} ({PHOTO_SOURCE_WORDS[p.src]})</option>{/each}
               </select>
             </label>
-            {#if picked}<img class="phthumb" src={picked.thumb} alt="The photograph chosen, number {Number(pick) + 1}" width="64" height="64" loading="lazy" />{/if}
+            {#if picked}<img class="phthumb" src={imgUrl(picked.thumb)} alt="The photograph chosen, number {Number(pick) + 1}" width="64" height="64" loading="lazy" />{/if}
           </div>
         {/if}
         <label class="field"><span>What is wrong</span><textarea id="problem-what" rows="4" maxlength="500" bind:value={what} aria-describedby="problem-what-left"></textarea></label>

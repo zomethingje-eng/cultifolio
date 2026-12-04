@@ -90,6 +90,12 @@ The typefaces under static/fonts/ (Source Sans 3, Source Serif 4 and Source
 Code Pro, by Adobe) are licensed under the SIL Open Font License 1.1; each
 folder holds its OFL.txt.
 
+The sync page reads a key's code with jsQR (https://github.com/cozmo/jsQR),
+licensed under the Apache License 2.0, where the browser has no reader of its
+own; its LICENSE is in node_modules/jsqr/ and the licence's text at
+https://www.apache.org/licenses/LICENSE-2.0. It is fetched only when a scan
+starts.
+
 The licences' texts:
   CC BY 4.0      https://creativecommons.org/licenses/by/4.0/
   CC BY-SA 4.0   https://creativecommons.org/licenses/by-sa/4.0/

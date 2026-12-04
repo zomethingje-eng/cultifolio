@@ -8,7 +8,8 @@
  * 2. The source's page is worked out from the pair by rule, and the hand list's line for it is one the hand list accepts
  *    once the editor adds why and the day.
  * 3. The desk's store keeps the pair with a photograph's problem alone, and the desk lists it.
- * 4. The form sends the pick, the endpoint refuses a pair that does not hold, the desk shows it with its line.
+ *    The form, the endpoint and the desk's page are proved where they run, in r185b (a source-text check here, against
+ *    r85q's rule, was taken out after the whole unit suite found it).
  *
  * On 91563a7 + e231f7e: FAILED (no problem-photo module; the store kept no photograph; the form had no list).
  */
@@ -24,7 +25,7 @@ function fakeStorage() {
     m,
     async get<T>(keys: string[]) { const out = new Map<string, T>(); for (const k of keys) if (m.has(k)) out.set(k, structuredClone(m.get(k)) as T); return out; },
     async put(e: Record<string, unknown>) { for (const [k, v] of Object.entries(e)) m.set(k, structuredClone(v)); },
-    async list<T>(o: { prefix?: string } = {}) { return new Map([...m].filter(([k]) => k.startsWith(o.prefix ?? '')).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => [k, structuredClone(v)])) as Map<string, T>; },
+    async list<T>(o: { prefix?: string; start?: string; reverse?: boolean; limit?: number } = {}) { const xs = [...m].filter(([k]) => k.startsWith(o.prefix ?? '') && (!o.start || k >= o.start)).sort(([a], [b]) => (a < b ? -1 : 1)); if (o.reverse) xs.reverse(); return new Map(xs.slice(0, o.limit ?? xs.length).map(([k, v]) => [k, structuredClone(v)])) as Map<string, T>; },
     async delete(keys: string | string[]) { for (const k of typeof keys === 'string' ? [keys] : keys) m.delete(k); }
   };
 }
@@ -59,16 +60,4 @@ describe('r185a: a photograph named in a problem', () => {
     expect(d.problems.find((p) => p.id === 'paaaaaaaaaaa2')!.photo).toBeUndefined();
   });
 
-  it('4: the form sends the pick, the endpoint refuses a pair that does not hold, the desk shows it', () => {
-    const form = readFileSync('src/lib/ui/ref/PageProblem.svelte', 'utf8');
-    expect(form).toMatch(/<select id="problem-photo" bind:value=\{pick\}>\s*<option value="">Not one in particular<\/option>/);
-    expect(form).toMatch(/\.\.\.\(picked \? \{ photo: \{ src: picked\.src, id: picked\.id \} \} : \{\}\)/);
-    const api = readFileSync('src/routes/api/problem/+server.ts', 'utf8');
-    expect(api).toMatch(/const photo = part === 'photograph' \? readProblemPhoto\(body\.photo\) : null;/);
-    expect(api).toMatch(/refuse\(400, `which photograph: \$\{photo\}`, \{ field: 'photo' \}\)/);
-    const desk = readFileSync('src/routes/desk/+page.svelte', 'utf8');
-    expect(desk).toMatch(/id="problem-photo-\{p\.id\}">The photograph, as the page listed it:/);
-    expect(desk).toMatch(/\{handListLine\(ph, p\.slug\)\}/);
-    expect(readFileSync('src/routes/species/[slug]/+page.svelte', 'utf8')).toMatch(/<PageProblem slug=\{d\.slug\} name=\{d\.name\.scientific\} photos=\{photos\.flatMap/);
-  });
 });

@@ -14,6 +14,24 @@ export const SEAL_OVERHEAD = 1 + 12 + 16 + 4;
 /** How far ahead of this device's clock the pull cursor may be moved by a listing's arrival times (round thirty-eight, R1-5). */
 export const CURSOR_SLACK_MS = 10 * 60 * 1000;
 export const OVERLAP_MS = 60_000;
+/**
+ * Round 199 (the review hand-off's 79.5): a local change is pushed once the oldest change waiting is this old, or the page
+ * is hidden, so a session of edits is one batch; a push asked for otherwise (a pull, Sync now) goes after PUSH_SOON_MS.
+ * A vault past VAULT_NEAR_FULL batches says so on /sync: past MAX_LIST_PAGES' 50,000 a listing is refused.
+ */
+export const PUSH_HOLD_MS = 60_000;
+export const PUSH_SOON_MS = 2_500;
+export const VAULT_NEAR_FULL = 40_000;
+
+/**
+ * When to run after a local change: once the oldest change waiting (`heldSince`) is PUSH_HOLD_MS old, never sooner than
+ * PUSH_SOON_MS. A run already due sooner (`dueAt`) is kept, and null says so: it takes the changes with it.
+ */
+export function pushDelay(heldSince: number, now: number, dueAt: number | null): number | null {
+  const due = heldSince + PUSH_HOLD_MS;
+  if (dueAt != null && dueAt <= due) return null;
+  return Math.max(PUSH_SOON_MS, due - now);
+}
 
 /** The push headers, named once for the device that sends them and the Worker that reads them (round twenty-three, 10). */
 export const PUSH_HEADERS = { batch: 'x-batch', plain: 'x-batch-plain', device: 'x-device' } as const;

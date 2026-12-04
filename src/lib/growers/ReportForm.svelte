@@ -32,7 +32,7 @@
   import { units } from '$lib/ui/units.svelte';
   import { temp, fToC, tempUnit } from '$core/units';
   import { site } from '$lib/ui/site.svelte';
-  import { localDate } from '$core/dates';
+  import { localDate, localDateOf } from '$core/dates';
   import { fromRecord, settingAlong, batchAlive, FORM_OPT_IN, type Chip } from './from-record';
   import { WATERS, SUNS, SUN_SETTINGS, type Water, type Sun } from './report';
   import { germinationWords, sizeWords } from './card';
@@ -264,6 +264,8 @@
   const snapshot = $derived({ settingChosen, hemiChosen, leaveOut: [...leaveOut], optIn: [...optIn], water, mounted, sunKind, sunPct, mSetting, mRaised, mSince, mAge, mAlive, mLost, mFloor, mCold, mDry, mFlower, mPhotoMonth, medium, words, cause, causeOther, caption, photoPick, memoryDraft });
   let restoredDraft = $state(false);
   let restoredAt = $state<string | null>(null);
+  /** The day the draft was kept, on this device's calendar (an instant's first ten characters are Greenwich's day). */
+  const restoredDay = $derived(restoredAt ? localDateOf(restoredAt) : null);
   let draftReady = false;
   let lastSaved = '';
   let saveTimer: ReturnType<typeof setTimeout> | undefined;
@@ -447,7 +449,7 @@
 
 {#if step === 'form'}
   <form class="rform" id="report-form" onsubmit={(e) => { e.preventDefault(); void toPreview(); }}>
-    {#if restoredDraft}<p class="small kept" id="r-draft-back">Your draft{restoredAt ? ` from ${restoredAt.slice(0, 10)}` : ''} is back, as you left it. <button class="linkish" type="button" id="r-start-again" onclick={startAgain}>Start again</button></p>{/if}
+    {#if restoredDraft}<p class="small kept" id="r-draft-back">Your draft{restoredDay ? ` from ${restoredDay}` : ''} is back, as you left it. <button class="linkish" type="button" id="r-start-again" onclick={startAgain}>Start again</button></p>{/if}
     {#if !memory}
       <div class="sechead"><span class="eyebrow">From your record</span><span class="faint small">tap to leave one out</span></div>
       <p class="faint small" id="r-kept-hint">A dashed one opens where to record it; this report is kept as you left it.</p>
@@ -535,7 +537,8 @@
     {#if memory}
       <div class="sechead"><span class="eyebrow">A photograph</span><span class="faint small">optional; from this device</span></div>
       {#if mPhotoUrl}
-        <div class="photos"><img class="mphoto" src={mPhotoUrl} alt="The photograph chosen" /><button class="btn" type="button" id="m-photo-drop" onclick={dropDevicePhoto}>Remove it</button></div>
+        {@const objectUrl = mPhotoUrl}
+        <div class="photos"><img class="mphoto" src={objectUrl} alt="The photograph chosen" /><button class="btn" type="button" id="m-photo-drop" onclick={dropDevicePhoto}>Remove it</button></div>
         <label class="field"><span>The month it was taken</span><input id="m-photo-month" type="month" max={today.slice(0, 7)} bind:value={mPhotoMonth} /></label>
         <label class="field"><span>Caption <span class="faint">(optional)</span></span><input id="r-caption" type="text" maxlength="80" bind:value={caption} /></label>
       {:else}

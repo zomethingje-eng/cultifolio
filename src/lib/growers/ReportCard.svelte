@@ -79,10 +79,10 @@
 
 <style>
   .rwater { display: flex; flex-wrap: wrap; align-items: end; gap: 6px 10px; margin: 0; }
-  .wbars { display: inline-grid; grid-template-columns: repeat(12, 14px); gap: 2px; height: 40px; align-items: end; }
+  .wbars { display: inline-grid; grid-template-columns: repeat(12, 14px); gap: 2px; height: 44px; align-items: end; }
   .wb { display: grid; grid-template-rows: 1fr auto; height: 100%; text-align: center; }
   .wb i { display: block; align-self: end; background: var(--ink2, var(--ink)); min-height: 1px; border-radius: 1px; }
-  .wb b { font-weight: 400; font-size: 10px; line-height: 12px; color: var(--mut); }
+  .wb b { font-weight: 400; font-size: 12px; line-height: 14px; color: var(--mut); } /* 12 px, the species page's least (r154a) */
   .rcard { border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: var(--r-sm); padding: 14px 16px; margin: 0 0 14px; display: grid; gap: 14px; background: var(--card); }
   .rcard.loss { border-left-color: var(--bad); }
   .rcard.withphoto { grid-template-columns: minmax(120px, 180px) 1fr; }
