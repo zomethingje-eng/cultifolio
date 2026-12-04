@@ -153,6 +153,17 @@ export const ROUNDS: readonly Round[] = [
     ]
   },
   {
+    n: 192,
+    date: '2026-12-04',
+    reader: "The common dandelion's page now reads GBIF's records and photographs, matched by hand and saying so.",
+    lines: [
+      "Kew accepts the common dandelion as Taraxacum sect. Taraxacum, a name GBIF holds under no key the rules read, so its page had no records.",
+      "By the owner's decision it reads GBIF's Taraxacum officinale, and the page says the match is by hand, not by the rule.",
+      "Two names GBIF files under that key, which Kew holds as other plants, are left out, record by record.",
+      "The hand list on Corrections now has a section for GBIF keys matched by hand, with the reason and the day."
+    ]
+  },
+  {
     n: 191,
     date: '2026-12-04',
     reader: "The growers' side is easier to find and use: My reports, writing from the growers page, and genus pages that list growers' reports.",

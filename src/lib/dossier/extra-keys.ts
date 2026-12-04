@@ -434,6 +434,8 @@ export function extraWhy(x: Pick<ExtraKey, 'kewLabel' | 'how'>): string {
   // Said to a reader of the page, with no file of the repository in it (round eighty-four; A6e, S7): the list is named in
   // the build's own log and in /about/how, not on a species page.
   if (x.how === 'merged') return 'the key of a page merged into this one';
+  // Round 192 (67.8): a key the hand list gives a page, matched by hand and not by the rule (rule 3: the record says which).
+  if (x.how === 'hand') return `matched by hand, not by the rule: ${x.kewLabel}`;
   const how = x.how === 'abbreviation' ? ', its author read as an abbreviation of Kew\'s' : x.how === 'autonym' ? ', an autonym of that name' : x.how === 'gender' ? ', the same name with its epithet spelt in another gender' : '';
   return `Kew's file holds it as ${x.kewLabel}${how}`;
 }

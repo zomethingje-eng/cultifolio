@@ -1329,7 +1329,7 @@ export async function extraOccurrences(f: JsonFetcher, own: FetchResult<gbif.Gbi
     // record says which). Before, the records were dropped and no page said so.
     const out = fresh.filter((g) => !read(x, g.taxonKey)), unnamed = out.filter((g) => g.taxonKey == null).length;
     const left = x.except?.length ? { keys: [...x.except], n: out.length - unnamed, ...(unnamed ? { unnamed } : {}) } : undefined;
-    keys.push({ key: x.key, name: x.label, kew: extraWhy(x), n: got.length, from: r.status === 'ok' && r.data.some((g) => g.downloadDoi) ? 'download' : 'api', ...(x.merged ? { slug: x.merged } : {}), ...(left ? { left } : {}) });
+    keys.push({ key: x.key, name: x.label, kew: extraWhy(x), n: got.length, from: r.status === 'ok' && r.data.some((g) => g.downloadDoi) ? 'download' : 'api', ...(x.merged ? { slug: x.merged } : {}), ...(left ? { left } : {}), ...(x.how === 'hand' ? { hand: true } : {}) });
   }
   return { occ: rows.length ? { status: 'ok', data: rows } : { status: 'none' }, keys };
 }

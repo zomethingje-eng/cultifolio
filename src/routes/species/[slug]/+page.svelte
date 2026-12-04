@@ -456,8 +456,10 @@
    * each key, GBIF's name for it, how Kew's file holds it as this plant, the records it added, where they came from, and,
    * for a page merged into this one, its old address. None on a dossier built before.
    */
-  type OtherKey = { key: number; name: string; kew: string; n: number; from: 'download' | 'api'; slug?: string; left?: KeyLeft };
+  type OtherKey = { key: number; name: string; kew: string; n: number; from: 'download' | 'api'; slug?: string; left?: KeyLeft; hand?: boolean };
   const otherKeys = $derived(((d.occurrences as { keys?: OtherKey[] }).keys ?? []) as OtherKey[]);
+  /** Round 192 (67.8): a key the hand list gives this page, matched by hand; said where the records show (rule 3). */
+  const handKeys = $derived(otherKeys.filter((k) => k.hand));
   const otherKeySet = $derived(new Set(otherKeys.map((k) => k.key)));
   const otherSlugs = $derived(new Set(otherKeys.map((k) => k.slug).filter((s): s is string => !!s)));
   // Yours: by the name's slug, or by the reference key, so a suffixed homonym's page lists its own plants (round eighteen, 6);
@@ -1021,6 +1023,7 @@
   <!-- Round 168 (the owner's word, "a little more symmetrical"): the two maps side by side, their cards ending level; the
        records' line under both; the short list across the width in columns; the flowering under it. Until round 168 the list and the
        flowering ran on under the small map and left a screen of empty space under the large one. -->
+  {#if handKeys.length}<p class="wgline" id="hand-key-line">{#each handKeys as k, i (k.key)}{i ? ' ' : ''}The records and photographs are read under GBIF's key <a href="https://www.gbif.org/species/{k.key}" rel="noopener">{k.key}</a> ({k.name}), matched to this page by hand, not by the rule, on <a href="/about/corrections#hand-keys">the hand list</a>.{/each}</p>{/if}
   {#if d.occurrences.nOpenInRange && d.climate.status === 'ok'}<p class="wgline" id="records-line">{d.occurrences.nOpenInRange.toLocaleString('en-GB')} open record{d.occurrences.nOpenInRange === 1 ? '' : 's'} shown of {(d.occurrences.nOpenInRange + (d.occurrences.nRestrictedInRange ?? 0)).toLocaleString('en-GB')} in range · the climate rests on the {d.climate.records.toLocaleString('en-GB')} placed {coarse ? `only to within ${coarse.km} km` : 'to within 10 km'}</p>{/if}
   {#if d.occurrences.pointsRounded}<p class="wgline" id="points-rounded">The points are shown rounded to {d.occurrences.pointsRounded.deg}° (about 10 km), here and in the published file, because CITES lists this plant in Appendix {d.occurrences.pointsRounded.appendix}. Its figures are worked out from the exact records, as GBIF publishes them. <a href="/about/how#cites-points">Why</a></p>{/if}
       <div class="wglist">

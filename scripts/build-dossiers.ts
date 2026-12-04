@@ -217,7 +217,7 @@ import { heroOf } from '../src/lib/dossier/dedupe';
 import { shownPhotos, heldNamesOf, kindNamesOf, sharedPhotos, markShared, judgePhotos, type HeldNames } from '../src/lib/dossier/photo-kind';
 import { fillCommonsKindAll } from '../src/lib/dossier/commons-fill';
 import { uncreditedPhoto } from '../src/lib/dossier/photo-credit';
-import { HAND, handName, handHidden, handLead } from '../src/lib/core/hand-list';
+import { HAND, handName, handHidden, handLead, handExtraKeys, handKeysLine } from '../src/lib/core/hand-list';
 import { hemispheresDisagree } from '../src/lib/core/hemisphere';
 import { recordsOf, wikiOf, keptNames, englishNames, indexNames, generaOf, olderNamesOf, kewOlderOf, homonymEntries, mergedNamesOf, oneWordNames, sharedHeadlines, pooledSpellings, searchedAsEnglish, recordLowOf, habitatYearOf, firstSeen, firstsOf, type VernacularName, type HomonymRecord } from '../src/lib/dossier/index-entry';
 import * as gbif from '../src/lib/dossier/sources/gbif';
@@ -930,7 +930,9 @@ const KEW_EXTRA_KEYS = (() => { const i = args.indexOf('--kew-extra-keys'); retu
  */
 const INFRA_KEYS = (() => { const i = args.indexOf('--infra-keys'); return i >= 0 ? args[i + 1] : 'scripts/extra-keys-infra.txt'; })();
 const infraKeys: ExtraKey[] = fixtures ? [] : existsSync(INFRA_KEYS) ? parseExtraKeys(readFileSync(INFRA_KEYS, 'utf8')).filter((k) => k.from !== undefined && k.pageId) : args.includes('--infra-keys') ? (() => { console.error(`--infra-keys ${INFRA_KEYS}: no such file`); process.exit(2); })() : [];
-const kewExtra: Map<string, ExtraKey[]> = fixtures ? new Map() : byPageId(oneLineAKey([...(existsSync(KEW_EXTRA_KEYS) ? parseExtraKeys(readFileSync(KEW_EXTRA_KEYS, 'utf8')) : []), ...withMergeKeys(existsSync(EXTRA_KEYS) ? parseExtraKeys(readFileSync(EXTRA_KEYS, 'utf8')) : []).filter((k) => k.pageId), ...infraKeys]));
+const kewExtra: Map<string, ExtraKey[]> = fixtures ? new Map() : byPageId(oneLineAKey([...(existsSync(KEW_EXTRA_KEYS) ? parseExtraKeys(readFileSync(KEW_EXTRA_KEYS, 'utf8')) : []), ...withMergeKeys(existsSync(EXTRA_KEYS) ? parseExtraKeys(readFileSync(EXTRA_KEYS, 'utf8')) : []).filter((k) => k.pageId), ...infraKeys, ...(handExtraKeys() as ExtraKey[])]));
+// Round 192 (67.8): the hand list's keys, matched by hand, read beside the rule's (said in the log at every build, rule 6).
+{ const line = fixtures ? null : handKeysLine(); if (line) console.log(line); }
 /** By the holder's GBIF key, the keys its page leaves out and the words its record says them with (D6). */
 const givenAwayOf = new Map<number, { keys: Set<number>; words: string }>();
 for (const k of infraKeys) {

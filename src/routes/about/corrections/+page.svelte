@@ -42,7 +42,7 @@
 
 <!-- Round 176 (the review hand-off's 67): the hand list, the one short list of exceptions to the rules that choose a page's heading name and photographs, every entry with its reason and day (rule 6). -->
 <h2 id="hand-list">The hand list</h2>
-<p class="lead">A few exceptions to the rules that choose a page's English heading and its photographs are kept by hand. The list only sets a name back or a photograph aside, or puts a photograph first; it never adds a name or a photograph. Each entry says why and on what day.</p>
+<p class="lead">A few exceptions to the rules that choose a page's English heading, its photographs and its GBIF key are kept by hand. The list sets a name back or a photograph aside, or puts a photograph first; it never adds a name or a photograph. A GBIF key given by hand is the owner's decision, and its page says so. Each entry says why and on what day.</p>
 <h3 id="hand-names">Names kept from heading a page ({HAND.names.length})</h3>
 {#if HAND.names.length}
   <ul class="corr" id="hand-names-list">
@@ -59,6 +59,16 @@
     {/each}
   </ul>
 {:else}<p id="hand-photos-none">No photograph is on the list yet.</p>{/if}
+<!-- Round 192 (the review hand-off's 67.8; the owner's decision of 4 December 2026): the list's one kind that adds a match. -->
+<h3 id="hand-keys">GBIF keys matched by hand ({HAND.keys.length})</h3>
+<p>A page Kew accepts that GBIF's backbone holds under no name the rule reads can be given one GBIF key by hand, by the owner's decision. Its page reads that key's records and photographs, says the match is by hand, and leaves out record by record the names GBIF files under the key that Kew's file is not shown to hold as this plant.</p>
+{#if HAND.keys.length}
+  <ul class="corr" id="hand-keys-list">
+    {#each HAND.keys as k (k.pageId + k.key)}
+      <li><span class="day mono">{k.day}</span><span class="what"><a href="/species/{k.page}">/species/{k.page}</a> reads GBIF's key <a href="https://www.gbif.org/species/{k.key}" rel="noopener">{k.key}</a>, {k.label}{k.except?.length ? `; ${k.except.length} keys GBIF files under it left out` : ''}</span><span class="whose">{k.why}</span></li>
+    {/each}
+  </ul>
+{:else}<p>None.</p>{/if}
 
 <style>
   .lead { max-width: 42rem; }
