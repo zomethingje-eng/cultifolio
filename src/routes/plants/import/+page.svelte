@@ -21,6 +21,8 @@
   import { parseName } from '$core/names';
   import { entriesFor, searchCatalogue } from '$lib/ui/index.svelte';
   import { parsePaste } from '$lib/import/paste';
+  import { ownColumns, headerTaken } from '$lib/import/csv';
+  import { freeSlot, ownNameProblem } from '$core/own-fields';
   import { parseCsv, detectHeader, guessMapping, unmappedColumns, ambiguousDates, dateQuestion, readDate, FIELDS, FIELD_LABEL, type Mapping, type Field } from '$lib/import/csv';
   import { rowsFromPaste, rowsFromSheet } from '$lib/import/rows';
   import { checkNames, checkKey, nameVerdict, ownVerdict, type NameCheck, type Lookup } from '$lib/import/check';
@@ -88,7 +90,21 @@
   const columns = $derived(sheet ? Math.max(...sheet.slice(0, 50).map((r) => r.length)) : 0);
   const colName = (i: number) => (sheet && header ? sheet[0][i]?.trim() || `Column ${i + 1}` : `Column ${i + 1}`);
   const preview = $derived(sheet ? sheet.slice(header ? 1 : 0, (header ? 1 : 0) + 3) : []);
-  const unmapped = $derived(sheet ? unmappedColumns(sheet, mapping, header) : { extra: [], own: [], restated: [] });
+  const unmapped0 = $derived(sheet ? unmappedColumns(sheet, mapping, header) : { extra: [], own: [], restated: [] });
+  /** Round 207 (85.2): the columns named as one of the grower's own fields, read into them; the rest as before. */
+  const ownCols = $derived(sheet ? ownColumns(sheet, header, collection.ownFields, mapping) : []);
+  const unmapped = $derived({ ...unmapped0, extra: unmapped0.extra.filter((c) => !ownCols.some((o) => o.i === c.i)) });
+  const ownSlot = $derived(freeSlot(collection.ownFields));
+  let ownMsg = $state('');
+  async function makeOwn(name: string) {
+    ownMsg = '';
+    if (freeSlot(collection.ownFields) == null) { ownMsg = 'You have five fields of your own already; remove one in Settings to make room.'; return; }
+    const why = ownNameProblem(name, collection.ownFields, headerTaken);
+    if (why) { ownMsg = why; return; }
+    const slot = collection.ownSlotFor(name);
+    if (slot == null) { ownMsg = 'The free fields still hold the values of removed ones: name one of them again in Settings to bring its values back.'; return; }
+    await collection.nameOwnField(slot, name);
+  }
   const amb = $derived(sheet ? ambiguousDates(sheet, mapping, header, localDate()) : { n: 0, first: null, dayFirst: { n: 0, first: null }, monthFirst: { n: 0, first: null }, yearFirst: { n: 0, first: null } });
   /**
    * What the sheet's other dates show of its order, said beside the question and never chosen for the grower (round
@@ -215,7 +231,7 @@
     } else {
       if (!sheet) return;
       if (mapping.name === undefined && mapping.genus === undefined) { sheetMsg = 'Choose the column that holds the name.'; return; }
-      const r = rowsFromSheet(sheet, mapping, header, localDate(), { dateOrder: dateOrder === 'leave' ? null : dateOrder, extra: extraToNotes ? unmapped.extra : [] });
+      const r = rowsFromSheet(sheet, mapping, header, localDate(), { dateOrder: dateOrder === 'leave' ? null : dateOrder, extra: extraToNotes ? unmapped.extra : [], own: ownCols });
       next = r.rows;
       noName = r.noName;
       repeatedHeader = r.repeatedHeader;
@@ -285,7 +301,7 @@
   const pathsOn = $derived(pathsAnswer ?? loose.yes);
   /** The choices the review was read with: a change to any of them after "Check names" reads the sheet again at once. */
   let reviewedWith = '';
-  const choices = $derived(JSON.stringify([mode, mode === 'csv' ? [dateOrder, extraToNotes, mapping, header, pathsOn] : null]));
+  const choices = $derived(JSON.stringify([mode, mode === 'csv' ? [dateOrder, extraToNotes, mapping, header, ownCols, pathsOn] : null]));
   $effect(() => {
     const now = choices;
     if (!reviewedWith || now === reviewedWith || adding || checking || !rows.length) return; // while names are checked, it waits for them
@@ -533,13 +549,17 @@
           </div>
         {/each}
       </div>
-      {#if unmapped.extra.length || unmapped.own.length || unmapped.restated.length}
+      {#if unmapped.extra.length || unmapped.own.length || unmapped.restated.length || ownCols.length}
         <div class="full unmapped" id="imp-unmapped">
           {#if unmapped.extra.length}
             <p class="small">Not matched to a field: <b>{unmapped.extra.map((c) => c.name).join(', ')}</b>.</p>
             <label class="check"><input type="checkbox" id="imp-extra" bind:checked={extraToNotes} /> Add {unmapped.extra.length === 1 ? 'it' : 'them'} to each plant's notes, as "{unmapped.extra[0].name}: …"</label>
+            <!-- Round 207 (85.2): a column kept as a field of the grower's own, by its header, before the notes. -->
+            {#if header && ownSlot != null}<p class="small" id="imp-make-own">Or keep a column as a field of your own, shown on the plant, searched and sorted: {#each unmapped.extra.filter((c) => !/^Column \d+$/.test(c.name)).slice(0, 5) as c (c.i)}<button class="linkish" type="button" onclick={() => makeOwn(c.name)}>Make “{c.name}” a field</button>{' '}{/each}</p>{/if}
             {#if !extraToNotes}<p class="small warn">{unmapped.extra.length === 1 ? 'This column is' : 'These columns are'} then left out of the import.</p>{/if}
           {/if}
+          {#if ownCols.length}<p class="small" id="imp-own-fields">Read into your own fields: <b>{ownCols.map((c) => c.name).join(', ')}</b>.</p>{/if}
+          {#if ownMsg}<p class="small bad" role="alert" id="imp-own-bad">{ownMsg}</p>{/if}
           {#if unmapped.own.length}<p class="small muted">{unmapped.own.join(' and ')}: the sheet's own links to its batches and records, which mean nothing in another collection, so not imported.</p>{/if}
           <!-- Round eighty-seven (t1): columns the plants sheet writes that restate others (the name's qualifier, the field number, the status, an item's accession). -->
           {#if unmapped.restated.length}<p class="small muted" id="imp-restated">{unmapped.restated.join(', ')}: {unmapped.restated.length === 1 ? 'restates' : 'restate'} what the name, the field number, the status or the number already hold, so not imported again.</p>{/if}

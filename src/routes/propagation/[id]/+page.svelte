@@ -460,7 +460,7 @@
       {#if !(PROP_METHODS.find((x) => x.k === f.method) ?? m).veg}
         <label><span>Seed from</span><input id="se-from" type="text" bind:value={f.sourceFrom} /></label>
         <label><span>Field number</span><input id="se-fn" type="text" bind:value={f.fieldNumber} placeholder="e.g. KK 1462" /></label>
-        <label><span>Lot</span><input id="se-ref" type="text" bind:value={f.sourceRef} placeholder="the seller's lot code" /></label>
+        <label><span>Lot</span><input id="se-ref" type="text" bind:value={f.sourceRef} placeholder="the seller's or the exchange's lot number" /></label>
         <label><span>Seed provenance</span><select id="se-prov" bind:value={f.provenance}>{#if !['unknown', 'wild', 'f1', 'fn', 'veg'].includes(f.provenance)}<option value={f.provenance}>{f.provenance} (a word this version of the app does not know)</option>{/if}<option value="unknown">Not stated</option><option value="wild">Wild-collected seed (plants raised will be F1)</option><option value="f1">Seed from F1 plants in cultivation (plants raised will be Fn)</option><option value="fn">Seed from cultivated plants (Fn)</option></select></label>
       {/if}
       <label><span>Medium</span><input id="se-medium" type="text" bind:value={f.medium} /></label>

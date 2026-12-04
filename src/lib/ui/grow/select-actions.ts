@@ -47,3 +47,47 @@ export async function undoArchive(store: ArchiveStore, done: Archived[]): Promis
   ]);
   return { back: back.length, lines: lines.length };
 }
+
+/**
+ * Round 209 (the review hand-off's 85.1): a line recorded on every ticked plant, one commit, and its Undo removing exactly
+ * the lines it wrote. The kinds a grower records in bulk: fed, treated, repotted, a note.
+ */
+export const BULK_KINDS = ['feed', 'treat', 'repot', 'note'] as const;
+export type BulkKind = (typeof BULK_KINDS)[number];
+export interface RecordStore {
+  addEventsIds(list: Array<Omit<PlantEvent, 'id'>>): Promise<string[]>;
+  removeEvents(ids: string[]): Promise<void>;
+}
+export async function recordOnPlants(store: RecordStore, ids: string[], line: { t: BulkKind; d: string; note?: string | null; used?: string | null }): Promise<string[]> {
+  if (!ids.length) return [];
+  const note = line.note?.trim() ? line.note.trim().slice(0, 2000) : null, used = line.used?.trim() ? line.used.trim().slice(0, 200) : null;
+  return store.addEventsIds(ids.map((acc) => ({ acc, d: line.d, t: line.t, ...(note ? { note } : {}), ...(used && line.t === 'treat' ? { used } : {}) }) as Omit<PlantEvent, 'id'>));
+}
+
+/**
+ * A field set on every ticked plant, one commit (round 209): the source or the provenance. Returns each plant's value
+ * before, for the Undo, which puts back only the plants whose value is still the one this set wrote.
+ */
+export const BULK_FIELDS = ['sourceFrom', 'provenance'] as const;
+export type BulkField = (typeof BULK_FIELDS)[number];
+export interface SetStore {
+  accession(id: string): Record<string, unknown> | null | undefined;
+  putWith(kind: Kind, id: string, fields: Record<string, unknown>, events?: Array<Omit<PlantEvent, 'id'>>, also?: Array<{ kind: Kind; id: string; fields: Record<string, unknown> }>): Promise<void>;
+}
+export type SetDone = { field: BulkField; value: string | null; before: Array<{ acc: string; value: unknown }> };
+export async function setOnPlants(store: SetStore, ids: string[], field: BulkField, value: string | null): Promise<SetDone> {
+  const before = ids.map((acc) => ({ acc, value: store.accession(acc)?.[field] ?? null }));
+  const changed = before.filter((b) => b.value !== value);
+  if (changed.length) {
+    const [first, ...rest] = changed;
+    await store.putWith('accession', first.acc, { [field]: value }, [], rest.map((b) => ({ kind: 'accession' as const, id: b.acc, fields: { [field]: value } })));
+  }
+  return { field, value, before: changed };
+}
+export async function undoSet(store: SetStore, done: SetDone): Promise<number> {
+  const back = done.before.filter((b) => (store.accession(b.acc)?.[done.field] ?? null) === done.value);
+  if (!back.length) return 0;
+  const [first, ...rest] = back;
+  await store.putWith('accession', first.acc, { [done.field]: first.value }, [], rest.map((b) => ({ kind: 'accession' as const, id: b.acc, fields: { [done.field]: b.value } })));
+  return back.length;
+}

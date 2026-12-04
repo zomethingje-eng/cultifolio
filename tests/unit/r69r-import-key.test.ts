@@ -52,9 +52,9 @@ describe('a date re-saved with a two-digit year (R46-20)', () => {
 
 describe('the columns no field takes are keyed, through the notes (S-D1)', () => {
   it('base: Totoral inserted above Paposo is offered, and Paposo is not offered again', () => {
-    const here = keysOf(read('species,source,locality\nCopiapoa cinerea,Uhlig,Paposo\n'));
-    const second = markImported(read('species,source,locality\nCopiapoa cinerea,Uhlig,Totoral\nCopiapoa cinerea,Uhlig,Paposo\n'), (k) => here.has(k));
-    expect(second.map((r) => [r.notes, !!r.done])).toEqual([['locality: Totoral', false], ['locality: Paposo', true]]);
+    const here = keysOf(read('species,source,habitat\nCopiapoa cinerea,Uhlig,Paposo\n')); // habitat, a column no field takes: locality is a field since round 205 (moved)
+    const second = markImported(read('species,source,habitat\nCopiapoa cinerea,Uhlig,Totoral\nCopiapoa cinerea,Uhlig,Paposo\n'), (k) => here.has(k));
+    expect(second.map((r) => [r.notes, !!r.done])).toEqual([['habitat: Totoral', false], ['habitat: Paposo', true]]);
   });
   it('a column added to tick lines done makes no line new, as it is the only line of its kind', () => {
     const here = keysOf(read('species,acquired\nCopiapoa cinerea,2024-05-01\nLithops lesliei,2023-03-02\n'));

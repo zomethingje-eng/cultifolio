@@ -56,7 +56,7 @@ describe('dates, read at their precision (the grower review, 4)', () => {
 });
 
 describe('columns (the grower review, 3)', () => {
-  const text = 'Acc No.,Genus,Species,Locality,Qty,Notes,sowing,id\r\n0001,Copiapoa,cinerea,"Totoral, Chile",3,big one,,r1\r\n0002,Copiapoa,Copiapoa humilis,,two,,S2026-001,r2\r\n';
+  const text = 'Acc No.,Genus,Species,Habitat,Qty,Notes,sowing,id\r\n0001,Copiapoa,cinerea,"Totoral, Chile",3,big one,,r1\r\n0002,Copiapoa,Copiapoa humilis,,two,,S2026-001,r2\r\n';
   it('maps Genus and Qty, and joins the genus to the species', () => {
     const s = parseCsv(text);
     expect(guessMapping(s, true)).toMatchObject({ number: 0, genus: 1, name: 2, qty: 4, notes: 5 });
@@ -67,8 +67,8 @@ describe('columns (the grower review, 3)', () => {
   });
   it('lists the columns no field takes, puts them in the notes by default, and leaves the backup\'s own links out', () => {
     const s = parseCsv(text);
-    expect(unmappedColumns(s, guessMapping(s, true), true)).toEqual({ extra: [{ i: 3, name: 'Locality' }], own: ['sowing', 'id'], restated: [] });
-    expect(sheetOf(text).rows[0].notes).toBe('big one\nLocality: Totoral, Chile');
+    expect(unmappedColumns(s, guessMapping(s, true), true)).toEqual({ extra: [{ i: 3, name: 'Habitat' }], own: ['sowing', 'id'], restated: [] });
+    expect(sheetOf(text).rows[0].notes).toBe('big one\nHabitat: Totoral, Chile');
     expect(sheetOf(text, { extra: [] }).rows[0].notes).toBe('big one');
   });
   it('"Genus & species" is the name column', () => {

@@ -95,7 +95,7 @@ test('r67h budget 3: one Water on a fresh page costs at most 20 requests', chrom
   await ctx.close();
 });
 
-test('r67h budget 4: an import of 100 costs at most 70 requests a plant, and one Water right after it, in the same page life, at most 60', chromiumOnly(BUDGET_WHY), async ({ browser }) => {
+test('r67h budget 4: an import of 100 costs at most 75 requests a plant, and one Water right after it, in the same page life, at most 60', chromiumOnly(BUDGET_WHY), async ({ browser }) => {
   test.setTimeout(240_000);
   const ctx = await browser.newContext({ serviceWorkers: 'block' });
   await countRequests(ctx);
@@ -116,10 +116,12 @@ test('r67h budget 4: an import of 100 costs at most 70 requests a plant, and one
   await expect(page.locator('#imp-done')).toContainText(`${N} plants added`, { timeout: 120_000 });
   const imported = await countSince(page, `an import of ${N}`);
   // The import itself, per plant (R45-D's "an imported plant"): base 6,643 for 100, three requests a change (the change,
-  // its arrival row and its outbox row) over about 22 changes a plant. A budget of 70 a plant holds that, so a fourth
+  // its arrival row and its outbox row) over about 22 changes a plant. A budget of 70 a plant held that. Round 205 reads the sheet's Locality column into
+  // the plant's own field, where before it went into the notes: one change a plant more, 7,251 for 100 on 941092c with
+  // rounds 201 to 211 (4 December 2026), so the budget is 75 a plant. Still, a fourth
   // request a change, or a re-read of the import, fails.
   test.info().annotations.push({ type: 'requests', description: `an import of ${N}: ${imported.requests} requests, ${(imported.requests / N).toFixed(1)} a plant` });
-  expect(imported.requests, JSON.stringify(imported)).toBeLessThanOrEqual(70 * N);
+  expect(imported.requests, JSON.stringify(imported)).toBeLessThanOrEqual(75 * N);
   // Into a plant's page without a page load, as a person goes from the import's "See them on My plants".
   await page.click('a:has-text("See them on My plants")');
   await page.locator('.rows a').first().waitFor();

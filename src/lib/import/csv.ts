@@ -4,14 +4,15 @@
  * "=SUM(A1:A3)". The one thing undone is the apostrophe the backup's own sheet puts before a cell that a spreadsheet
  * would take for a formula ("'-5 °C"), so the plants.csv a backup writes reads back as it was.
  */
-import { OWN_HEADS, RESTATED_HEADS } from '$lib/backup/plant-columns';
+import { OWN_HEADS, RESTATED_HEADS, PLANT_COLUMNS } from '$lib/backup/plant-columns';
+import { foldName, type OwnField, type OwnKey } from '$core/own-fields';
 
 /**
  * The identity and provenance fields a row can fill (round eighty-seven, t1; $core/identity): the plants sheet's own
  * columns, named as ITF2 names them where it has a field (prot, prohis, cnam, cdat, vlev, vnam, vdat, vhist), and a
  * garden's or a grower's sheet that names them in words.
  */
-export const IDENT_FIELDS = ['provType', 'propHistory', 'collector', 'collected', 'idLevel', 'idBy', 'idOn', 'idAgainst', 'idHistory', 'exChain', 'clone', 'deacc', 'deaccOn', 'deaccNote'] as const;
+export const IDENT_FIELDS = ['provType', 'propHistory', 'collector', 'collected', 'locality', 'collLat', 'collLon', 'collAltM', 'idLevel', 'idBy', 'idOn', 'idAgainst', 'idHistory', 'exChain', 'clone', 'deacc', 'deaccOn', 'deaccNote'] as const;
 export type IdentField = (typeof IDENT_FIELDS)[number];
 
 /**
@@ -45,6 +46,11 @@ export const FIELD_LABEL: Record<Field, string> = {
   propHistory: 'Propagation history (ITF2 prohis)',
   collector: 'Collector (ITF2 cnam)',
   collected: 'Collection date (ITF2 cdat)',
+  // Round 205 (the review hand-off's 85.3): where it was collected, and the point and altitude if given.
+  locality: 'Locality (where collected)',
+  collLat: 'Latitude (where collected)',
+  collLon: 'Longitude (where collected)',
+  collAltM: 'Altitude (where collected)',
   idLevel: 'Identification level (ITF2 vlev)',
   idBy: 'Identified by (ITF2 vnam)',
   idOn: 'Identified on (ITF2 vdat)',
@@ -87,6 +93,10 @@ const HEADS: Record<Field, string[]> = {
   propHistory: ['prohis', 'propagationhistory'],
   collector: ['cnam', 'collector', 'collectors', 'collectedby', 'collectorsname', 'collectorname'],
   collected: ['cdat', 'collected', 'collectiondate', 'datecollected', 'collectedon'],
+  locality: ['locality', 'locl', 'collectionlocality', 'collectionsite', 'wherecollected', 'localitydata'],
+  collLat: ['latitude', 'lat', 'latd', 'decimallatitude', 'collectionlatitude'],
+  collLon: ['longitude', 'lon', 'long', 'lng', 'decimallongitude', 'collectionlongitude'],
+  collAltM: ['altitude', 'alt', 'altitudem', 'elevation', 'elev', 'elevationm'],
   idLevel: ['vlev', 'verificationlevel', 'identificationlevel', 'idlevel'],
   idBy: ['vnam', 'verifier', 'verifiersname', 'identifiedby', 'determinedby', 'idby'],
   idOn: ['vdat', 'verificationdate', 'identifiedon', 'dateidentified', 'determinedon'],
@@ -118,6 +128,28 @@ const RESTATED = RESTATED_HEADS.map((h) => fold(h)); // itemof, accsta, cid, fie
  * eighty-seven, t3, `OWN_HEADS`). Said, not put in the notes.
  */
 const OWN_LINKS = OWN_HEADS.map((h) => fold(h));
+
+/**
+ * Round 207 (85.2): whether a name is one the import or the plants sheet already reads as the app's own (a field's header,
+ * the sheet's own or restated columns): a field of the grower's own cannot have it, or the sheet would read it twice.
+ */
+export function headerTaken(name: string): boolean {
+  const f = fold(name);
+  return !!fieldOfHeader(name) || OWN_LINKS.includes(f) || RESTATED.includes(f) || PLANT_COLUMNS.some((c) => fold(c.head) === f);
+}
+
+/** The columns whose header names one of the grower's own fields (round 207), the first such column taking it. */
+export function ownColumns(rows: string[][], header: boolean, fields: OwnField[], m: Mapping): Array<{ i: number; key: OwnKey; name: string }> {
+  if (!header || !fields.length) return [];
+  const used = new Set(Object.values(m).filter((x): x is number => typeof x === 'number'));
+  const out: Array<{ i: number; key: OwnKey; name: string }> = [];
+  (rows[0] ?? []).forEach((c, i) => {
+    if (used.has(i)) return;
+    const f = fields.find((x) => foldName(x.name) === fold(cellText(c)) && !out.some((o) => o.key === x.key));
+    if (f) out.push({ i, key: f.key, name: cellText(c) });
+  });
+  return out;
+}
 
 /** The field a header cell names, or null. */
 export function fieldOfHeader(cell: string): Field | null {

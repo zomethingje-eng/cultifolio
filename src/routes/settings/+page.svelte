@@ -7,6 +7,8 @@
    * Nothing here is sent anywhere, but for the site's coordinates, rounded, when its forecast is asked for.
    */
   import { onMount } from 'svelte';
+  import { OWN_MAX, OWN_NAME_MAX, freeSlot, ownNameProblem } from '$core/own-fields';
+  import { headerTaken } from '$lib/import/csv';
   import { prefs } from '$lib/ui/prefs.svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
   import { setCrumb } from '$lib/ui/crumb.svelte';
@@ -217,6 +219,32 @@
     await collection.setScheme(s);
     numMsg = `Saved${sync.configured ? ' and synced' : ''}. Numbers already given are kept; the next plant is ${collection.nextAccessionNumber(s)}.`;
   }
+
+  // Round 207 (85.2): the grower's own fields.
+  let ownNew = $state('');
+  let ownName = $state('');
+  let ownEdit = $state<number | null>(null);
+  let ownMsg = $state('');
+  async function addOwn() {
+    const why = ownNameProblem(ownNew, collection.ownFields, headerTaken);
+    if (why) { ownMsg = why; return; }
+    const slot = collection.ownSlotFor(ownNew);
+    if (slot == null) { ownMsg = 'The free fields still hold the values of removed ones: name one of them again to bring its values back.'; return; }
+    await collection.nameOwnField(slot, ownNew);
+    ownMsg = `"${ownNew.trim()}" added: fill it in on a plant's Edit.`;
+    ownNew = '';
+  }
+  async function saveOwn(slot: number) {
+    const why = ownNameProblem(ownName, collection.ownFields, headerTaken, slot);
+    if (why) { ownMsg = why; return; }
+    await collection.nameOwnField(slot, ownName);
+    ownEdit = null;
+    ownMsg = 'Renamed; the plants keep their values.';
+  }
+  async function removeOwn(slot: number, name: string) {
+    await collection.removeOwnField(slot);
+    ownMsg = `"${name}" removed; the plants keep its values, unshown, and a field named "${name}" again brings them back.`;
+  }
 </script>
 
 <svelte:head><title>Settings · Cultifolio</title></svelte:head>
@@ -320,6 +348,38 @@
   </div>
 </div>
 
+<!-- Round 207 (85.2): up to five fields of the grower's own, named here, synced and in the backup with the plants. -->
+<h2 class="sec" id="own-fields">Your own fields</h2>
+<div class="cult">
+  <div class="body">
+    <p class="small" style="margin: 0 0 10px">Up to {OWN_MAX} fields of your own, such as a bench code or a grade: each is shown on the plant and on its Edit, searched and sorted on My plants, and a column of its own in plants.csv, which the import reads back by its name. Renamed, a field keeps its values; removed, the plants keep them, unshown, and naming the field again brings them back.</p>
+    {#if collection.ready}
+      <ul class="ownlist" id="own-list">
+        {#each collection.ownFields as o (o.key)}
+          <li>
+            {#if ownEdit === o.slot}
+              <input type="text" aria-label="New name for {o.name}" maxlength={OWN_NAME_MAX} bind:value={ownName} />
+              <button class="btn" type="button" onclick={() => saveOwn(o.slot)}>Save</button>
+              <button class="btn" type="button" onclick={() => { ownEdit = null; ownMsg = ''; }}>Cancel</button>
+            {:else}
+              <b>{o.name}</b>
+              <button class="linkish" type="button" onclick={() => { ownEdit = o.slot; ownName = o.name; ownMsg = ''; }}>Rename</button>
+              <button class="linkish" type="button" onclick={() => removeOwn(o.slot, o.name)}>Remove</button>
+            {/if}
+          </li>
+        {/each}
+      </ul>
+      {#if freeSlot(collection.ownFields) != null}
+        <div class="row">
+          <label class="inline"><span>New field</span><input id="own-new" type="text" maxlength={OWN_NAME_MAX} bind:value={ownNew} placeholder="e.g. Bench code" /></label>
+          <button class="btn pri" type="button" id="own-add" onclick={addOwn}>Add field</button>
+        </div>
+      {:else}<p class="small muted">All {OWN_MAX} are named; remove one to add another.</p>{/if}
+      {#if ownMsg}<p class="small" role="status" id="own-msg" style="margin: 8px 0 0">{ownMsg}</p>{/if}
+    {/if}
+  </div>
+</div>
+
 <h2 class="sec" id="labels">Labels</h2>
 <div class="cult"><div class="body"><p class="small" style="margin: 0">The label stock and what goes on a label are chosen on the <a href="/labels">labels page</a> and remembered on this device.</p></div></div>
 
@@ -392,6 +452,8 @@
   .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
   .fields label, .inline { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-sm); color: var(--ink2); }
   .inline { flex-direction: row; align-items: center; gap: 6px; }
+  .ownlist { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+  .ownlist li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: var(--tap); }
   .sub { margin: 18px 0 8px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: var(--fs-md); color: var(--ink); }
   .fields input, .inline select { font: inherit; font-size: var(--fs-md); padding: 8px 10px; min-height: 44px; box-sizing: border-box; border: 1px solid var(--field-edge); border-radius: var(--r); background: var(--card); color: var(--ink); }
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }

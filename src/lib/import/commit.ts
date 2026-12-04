@@ -91,6 +91,8 @@ export function recordOf(row: ImportRow, check: NameCheck | undefined, placeId: 
     // The identity and provenance the sheet gave (round eighty-seven, t1): ITF2's codes, the collector, the identification,
     // earlier holders and names, a clone, and a deaccession, each read by $core/identity before it is here.
     ...(row.ident ?? {}),
+    // The grower's own fields (round 207), as the sheet wrote them.
+    ...(row.own ?? {}),
     // A name the review said is an older name of a page, kept as the sheet gave it: the page goes with the plant, as the
     // add form's answer does (round eighty-five; outside review A16a). Not for a species name typed with "cf.".
     // And which kind of name it is, as the row said it ("GBIF's name for", or "An older name of"), so the plant's page and

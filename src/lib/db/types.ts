@@ -22,6 +22,9 @@ export type { NameKind };
 /** Where a photograph's date came from: the file's EXIF, or the day it was added. */
 export type PhotoDateFrom = 'exif' | 'added';
 export type Provenance = 'wild' | 'f1' | 'fn' | 'veg' | 'unknown';
+/** Round 209: the provenances in the order a form offers them, and their words as the plant page says them. */
+export const PROVENANCES: readonly Provenance[] = ['unknown', 'wild', 'f1', 'fn', 'veg'];
+export const PROV_LABEL: Record<Provenance, string> = { unknown: 'not stated', wild: 'wild-collected', f1: 'F1, raised from wild-collected seed', fn: 'cultivated seed (Fn)', veg: 'vegetative' };
 export type AccStatus = 'growing' | 'archived' | 'dead';
 
 export interface Accession {
@@ -116,6 +119,19 @@ export interface Accession {
   collector?: string | null;
   /** ITF2 F.27, the collection date: YYYY-MM-DD, YYYY-MM or YYYY. */
   collected?: string | null;
+  /** Round 205 (85.3): where it, or its seed, was collected, as written ($core/collected-at). */
+  locality?: string | null;
+  /** The collection point in decimal degrees, north and east positive; kept only as a pair. */
+  collLat?: number | null;
+  collLon?: number | null;
+  /** The collection altitude in metres. */
+  collAltM?: number | null;
+  /** Round 207 (85.2): the values of the grower's own fields, named in the setting records own-field-1 to 5 ($core/own-fields). */
+  own1?: string | null;
+  own2?: string | null;
+  own3?: string | null;
+  own4?: string | null;
+  own5?: string | null;
   /** ITF2 D.1, Verification Level, and who identified it (D.2) and when (D.3, a partial date). */
   idLevel?: IdLevel | null;
   idBy?: string | null;

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { readCoord, readAlt, collectedAtOf, collectedAtWords, LOCALITY_MAX, ALT_RANGE } from '$core/collected-at';
+  import { OWN_KEYS, OWN_VALUE_MAX, ownValue } from '$core/own-fields';
   import { imgUrl } from '$core/img';
   import { lampAtOf } from '$climate/lens-spaces';
   import LossOffer from '$lib/growers/LossOffer.svelte';
@@ -14,7 +16,7 @@
   import { site } from '$lib/ui/site.svelte';
   import { detailSentence } from '$lib/ui/ref/head';
   import { localDate, daysBetween } from '$core/dates';
-  import { temp, tempN, rain, deltaT, numberOrNull, fixed, mmToIn, inToMm, fToC, tempUnit } from '$core/units';
+  import { temp, tempN, rain, deltaT, numberOrNull, fixed, mmToIn, inToMm, fToC, cToF, tempUnit } from '$core/units';
   import MediumFields from '$lib/ui/grow/MediumFields.svelte';
   import { emptyMedium, fromFlat, toFlat, isSet as mediumSet, sameMedium, problem as mediumProblem, mediumLine, stepWords, shareOf, partLabel, type Medium } from '$core/medium';
   import { ROOTS, OUTCOMES, LOW_RANGE, cameThrough, coldWords } from '$core/cold';
@@ -404,7 +406,10 @@
   const thisMonth = $derived(dossier && kind !== 'hybrid' ? habitatMonth(dossier, Number(localDate().slice(5, 7)), readerLat(collection.locations)) : null);
   const cond = $derived(a?.locationId ? collection.conditions(a.locationId) : null);
   /** Provenance holds nothing stated (round 136: its line says "none yet"). */
-  const provEmpty = $derived(!!a && !a.sourceFrom && !a.sourceForm && !a.fieldNumber && (a.provenance ?? 'unknown') === 'unknown' && !a.sowingId && !a.nameAsReceived && kind !== 'hybrid' && !a.price && !a.sourceRef && !ident?.provType && !ident?.propHistory && !ident?.collector && !ident?.collected && !ident?.exChain.length && !ident?.clone && !ident?.idLevel && !ident?.idBy && !earlier.length && !qualifier && accPlants.length < 2);
+  /** Round 205 (85.3): where it was collected, as one phrase in the reader's units, or null. */
+  const collAt = $derived(a ? collectedAtWords(collectedAtOf(a as unknown as Record<string, unknown>), u === 'us' ? 'us' : 'metric') : null);
+  // Round 207: a plant whose only stated facts are its own fields is not "none yet" (the merge run of 4 December found them hidden).
+  const provEmpty = $derived(!!a && !a.sourceFrom && !a.sourceForm && !a.fieldNumber && (a.provenance ?? 'unknown') === 'unknown' && !a.sowingId && !a.nameAsReceived && kind !== 'hybrid' && !a.price && !a.sourceRef && !ident?.provType && !ident?.propHistory && !collAt && !ident?.collector && !ident?.collected && !ident?.exChain.length && !ident?.clone && !ident?.idLevel && !ident?.idBy && !earlier.length && !qualifier && accPlants.length < 2 && !collection.ownFields.some((o) => ownValue(a as unknown as Record<string, unknown>, o.key)));
   /** Provenance in one line: where from, the day, the field number; what else it holds is under the fold. */
   const provLine = $derived.by(() => {
     if (!a || provEmpty) return 'none yet';
@@ -591,6 +596,8 @@
    */
   function closeLog(recorded?: string, how: 'cancel' | 'back' = 'cancel') {
     logOpen = false;
+    if (correcting) { correcting = null; clearDraft(); deathUndo = null; setTimeout(() => document.querySelector<HTMLElement>('.quickbar button')?.focus(), 0); return; }
+    if (correctUndo) { const cu = correctUndo; correctUndo = null; toast.show('Line corrected.', 8000, cu); setTimeout(() => document.querySelector<HTMLElement>('.quickbar button')?.focus(), 0); return; }
     if (recorded) toast.show(recorded, 2400, deathUndo);
     else if (how === 'cancel') clearDraft();
     else if (draftTyped()) {
@@ -673,7 +680,7 @@
   let edChecking = $state(false);
   let edArmed = $state(false);
   let edPicker = $state<{ check: () => Promise<boolean>; olderFirst: () => Promise<boolean>; olderAnswer: () => string | null } | null>(null);
-  let f = $state({ taxonName: '', cultivar: '', nameKind: 'species' as string, parentage: '', nameAsReceived: '', fieldNumber: '', provenance: 'unknown' as string, acquired: '', sourceFrom: '', sourceForm: '', price: '', waterDays: '', locationId: null as string | null, clone: '', exChain: '', collector: '', collected: '', provType: '', propHistory: '', idLevel: '', idBy: '', idOn: '', motherAcc: null as string | null, motherHow: 'offset' as string });
+  let f = $state({ taxonName: '', cultivar: '', nameKind: 'species' as string, parentage: '', nameAsReceived: '', fieldNumber: '', provenance: 'unknown' as string, acquired: '', sourceFrom: '', sourceForm: '', price: '', waterDays: '', locationId: null as string | null, clone: '', exChain: '', collector: '', collected: '', provType: '', propHistory: '', idLevel: '', idBy: '', idOn: '', motherAcc: null as string | null, motherHow: 'offset' as string, locality: '', collLat: '', collLon: '', collAlt: '' });
   /** Whether the Collector's record fold opens with the form: only when one of its fields holds something (round 181). */
   let recOpen = $state(false);
   function startEdit() {
@@ -681,14 +688,18 @@
     edDateMsg = ''; // a refusal belongs to the edit that was refused, not to the next one opened (round twenty-seven, R2-2)
     edKey = a.taxonKey ?? null;
     edArmed = false;
-    f = { taxonName: a.taxonName, cultivar: a.cultivar ?? '', nameKind: a.nameKind && !['species', 'cultivar', 'hybrid'].includes(a.nameKind) ? a.nameKind : kindOf(a), parentage: a.parentage ?? '', nameAsReceived: a.nameAsReceived ?? '', fieldNumber: a.fieldNumber ?? '', provenance: a.provenance ?? 'unknown', acquired: a.acquired ?? '', sourceFrom: a.sourceFrom ?? '', sourceForm: a.sourceForm ?? '', price: a.price ?? '', waterDays: a.waterDays != null ? String(a.waterDays) : '', locationId: a.locationId ?? null, clone: a.clone ?? '', exChain: exChainText(ident?.exChain ?? []), collector: a.collector ?? '', collected: a.collected ?? '', provType: typeof a.provType === 'string' ? a.provType : '', propHistory: typeof a.propHistory === 'string' ? a.propHistory : '', idLevel: typeof a.idLevel === 'string' ? a.idLevel : '', idBy: a.idBy ?? '', idOn: a.idOn ?? '', motherAcc: linkId(a.motherAcc, a.id), motherHow: a.motherHow ?? 'offset' };
+    f = { taxonName: a.taxonName, cultivar: a.cultivar ?? '', nameKind: a.nameKind && !['species', 'cultivar', 'hybrid'].includes(a.nameKind) ? a.nameKind : kindOf(a), parentage: a.parentage ?? '', nameAsReceived: a.nameAsReceived ?? '', fieldNumber: a.fieldNumber ?? '', provenance: a.provenance ?? 'unknown', acquired: a.acquired ?? '', sourceFrom: a.sourceFrom ?? '', sourceForm: a.sourceForm ?? '', price: a.price ?? '', waterDays: a.waterDays != null ? String(a.waterDays) : '', locationId: a.locationId ?? null, clone: a.clone ?? '', exChain: exChainText(ident?.exChain ?? []), collector: a.collector ?? '', collected: a.collected ?? '', provType: typeof a.provType === 'string' ? a.provType : '', propHistory: typeof a.propHistory === 'string' ? a.propHistory : '', idLevel: typeof a.idLevel === 'string' ? a.idLevel : '', idBy: a.idBy ?? '', idOn: a.idOn ?? '', motherAcc: linkId(a.motherAcc, a.id), motherHow: a.motherHow ?? 'offset', locality: a.locality ?? '', collLat: a.collLat != null ? String(a.collLat) : '', collLon: a.collLon != null ? String(a.collLon) : '', collAlt: a.collAltM != null ? String(a.collAltM) : '' };
     fOpen = { ...f };
-    recOpen = !!(f.provType || f.propHistory || f.collector || f.collected || f.exChain || f.clone || f.idLevel || f.idBy || f.idOn);
+    ownF = Object.fromEntries(OWN_KEYS.map((k) => [k, (a as unknown as Record<string, unknown>)[k] as string ?? ''])); ownOpen = { ...ownF };
+    recOpen = !!(f.provType || f.propHistory || f.collector || f.collected || f.locality || f.collLat || f.collAlt || f.exChain || f.clone || f.idLevel || f.idBy || f.idOn);
     edIdentMsg = '';
     edWaterMsg = '';
     editing = true;
     void focusNext('#ed-name'); // the first field, so a keyboard user who chose Edit from the menu lands in the form (round twenty, 11)
   }
+  /** Round 207: the grower's own fields in the form, and as it opened. */
+  let ownF = $state<Record<string, string>>({});
+  let ownOpen: Record<string, string> = {};
   /** The form as it opened: only the fields the grower changed in it are written, so a form open while another tab or a sync changed the record does not write the old values back over the new (round fifty-two, 4). */
   let fOpen = {} as typeof f;
   /** The stored acquisition date when it is not a whole day (a year, a year and month): the form keeps it unless a day is picked. */
@@ -739,6 +750,11 @@
     edIdentMsg = (collectedT !== fOpen.collected ? dayWord(collectedT, collectedOut, 'Collected') : '') || (idOnT !== fOpen.idOn ? dayWord(idOnT, idOnOut, 'Identified on') : '') || (itfTouched ? (itf2Problem(f.provenance, ptOut, phOut) ?? '').replace(/^./, (c) => c.toUpperCase()) : '');
     if (edIdentMsg && !/\.$/.test(edIdentMsg)) edIdentMsg += '.';
     if (edIdentMsg) { document.getElementById('ed-prov')?.focus(); return; }
+    // Round 205: the collection point both halves or neither, each read as degrees; the altitude in metres or feet.
+    const cLatT = f.collLat.trim(), cLonT = f.collLon.trim(), cAltT = f.collAlt.trim();
+    const cLat = cLatT ? readCoord(cLatT, 'lat') : null, cLon = cLonT ? readCoord(cLonT, 'lon') : null, cAlt = cAltT ? readAlt(cAltT) : null;
+    edIdentMsg = cLatT && cLat == null ? `Latitude "${cLatT}" is not read as degrees (-25.41, 25.41 S or 25°24'S).` : cLonT && cLon == null ? `Longitude "${cLonT}" is not read as degrees (-70.48, 70.48 W or 70°29'W).` : !!cLatT !== !!cLonT ? 'A point needs both its latitude and its longitude.' : cAltT && cAlt == null ? `Altitude "${cAltT}" is not read as metres or feet between ${ALT_RANGE.min} and ${ALT_RANGE.max} m.` : '';
+    if (edIdentMsg) { recOpen = true; setTimeout(() => document.getElementById(edIdentMsg.startsWith('Altitude') ? 'ed-coll-alt' : edIdentMsg.startsWith('Longitude') ? 'ed-coll-lon' : 'ed-coll-lat')?.focus(), 0); return; }
     // A name this edit typed, as the add form checks it (plants/new's `save`), before anything is made or written: a name
     // nothing resolved is kept on the Save after the picker's line has said so, and an older name of a page is asked
     // about once. A name left as it opened is not asked again, nor a cross, nor a name with "cf." or "aff.".
@@ -792,7 +808,7 @@
     // A page the add form found for the old name is not the new name's (round eighty-five; `olderOf`).
     const all: Record<string, unknown> = { taxonName, taxonKey, ...(taxonName !== a.taxonName && olderNamed ? { olderOf: olderNamed } : taxonName !== a.taxonName && a.olderOf ? { olderOf: null } : {}), ...(taxonName !== a.taxonName && a.olderKind != null ? { olderKind: null } : {}), ...(taxonName !== a.taxonName && a.olderKindOf != null ? { olderKindOf: null } : {}), cultivar: f.cultivar.trim() || null, nameKind: nameKindOut, parentage, nameAsReceived: f.nameAsReceived.trim() || (oldFull !== newFull && !a.nameAsReceived ? oldFull : null), fieldNumber: f.fieldNumber.trim() || null, provenance: provenanceOut, acquired: f.acquired || null, sourceFrom: f.sourceFrom.trim() || null, sourceForm: f.sourceForm.trim() || null, price: f.price.trim() || null, waterDays: wd == null ? null : Math.round(wd), locationId: f.locationId ?? null,
       // Round eighty-seven (t1): identity and provenance. A code this version does not know, left as it opened, is not written.
-      clone: f.clone.trim().slice(0, 80) || null, exChain: readExChain(f.exChain).length ? readExChain(f.exChain) : null, collector: f.collector.trim() || null, collected: collectedOut, provType: f.provType || null, propHistory: f.propHistory || null, idLevel: f.idLevel || null, idBy: f.idBy.trim() || null, idOn: idOnOut,
+      clone: f.clone.trim().slice(0, 80) || null, exChain: readExChain(f.exChain).length ? readExChain(f.exChain) : null, collector: f.collector.trim() || null, collected: collectedOut, locality: f.locality.trim().slice(0, LOCALITY_MAX) || null, collLat: cLat != null && cLon != null ? cLat : null, collLon: cLat != null && cLon != null ? cLon : null, collAltM: cAlt, provType: f.provType || null, propHistory: f.propHistory || null, idLevel: f.idLevel || null, idBy: f.idBy.trim() || null, idOn: idOnOut,
       // A change of name keeps the name it had, the day it stopped and how it had been identified (F6).
       ...(oldFull !== newFull ? { idHistory: withEarlierName(collection.earlierNames(a.id).list, a, localDate()) } : {}),
       // Round eighty-seven (t2): the plant it was taken from and how.
@@ -804,6 +820,12 @@
     if (touched.has('locationId')) write.add('locationId');
     for (const k of ['fieldNumber', 'provenance', 'acquired', 'sourceFrom', 'sourceForm', 'price', 'waterDays', 'clone', 'exChain', 'collector', 'collected', 'provType', 'propHistory', 'idLevel', 'idBy', 'idOn']) if (touched.has(k as keyof typeof f)) write.add(k);
     if ('idHistory' in all && write.has('taxonName')) write.add('idHistory');
+    // Round 205: where it was collected; the point is written as a pair, so half of it is never left behind.
+    if (touched.has('locality')) write.add('locality');
+    if (touched.has('collLat') || touched.has('collLon')) { write.add('collLat'); write.add('collLon'); }
+    if (touched.has('collAlt')) write.add('collAltM');
+    // Round 207 (85.2): the grower's own fields, each written only when changed here.
+    for (const o of collection.ownFields) if ((ownF[o.key] ?? '') !== (ownOpen[o.key] ?? '')) { all[o.key] = (ownF[o.key] ?? '').trim().slice(0, OWN_VALUE_MAX) || null; write.add(o.key); }
     // The plant it was taken from and how, written together: cleared together too (round eighty-seven, F4).
     if (touched.has('motherAcc') || touched.has('motherHow')) { write.add('motherAcc'); write.add('motherHow'); }
     const fields = Object.fromEntries(Object.entries(all).filter(([k]) => write.has(k)));
@@ -813,6 +835,49 @@
   }
 
   let evmsg = $state('');
+  /**
+   * Round 203 (the review hand-off's 85.4): a line of the log corrected in place. "Edit" opens the Record form with the
+   * line's values, and Save writes over the same event, field by field, so it keeps its id, its place in the change log and
+   * in sync; the toast's Undo puts the fields back. The kinds the form records can be corrected; a line the app wrote, or a
+   * sowing's, cannot. The kind stays: another kind is another line.
+   */
+  let correcting = $state<string | null>(null);
+  const FORM_KINDS_OUT = ['audit', 'germinate', 'potup', 'loss', 'propagate', 'acquire'];
+  const correctable = (e: PlantEvent) => !e.auto && !FORM_KINDS_OUT.includes(e.t);
+  function openEdit(ev: PlantEvent) {
+    clearDraft();
+    kept = null;
+    correcting = ev.id;
+    et = ev.t;
+    ed = ev.d;
+    enote = ev.note ?? '';
+    eused = ev.used ?? '';
+    ecause = ev.cause ?? '';
+    const ms = ev.measures ?? {};
+    const out: Record<string, string | number | null> = {};
+    for (const [k, v] of Object.entries(ms)) if (k !== POT.k && typeof v === 'number') out[k] = MEASURES.find((x) => x.k === k)?.unit === 'mm' ? Number(lenN(v)) : v;
+    measures = out;
+    epot = typeof ms[POT.k] === 'number' ? Number(lenN(ms[POT.k])) : '';
+    const lc = (ev as { lowC?: number | null }).lowC;
+    elow = typeof lc === 'number' ? Math.round((u === 'us' ? cToF(lc) : lc) * 10) / 10 : '';
+    eroots = ((ev as { roots?: string | null }).roots) ?? '';
+    eoutcome = ((ev as { outcome?: string | null }).outcome) ?? '';
+    epollen = ev.pollen ?? null; escion = ev.scion ?? null; estock = ev.stock ?? null;
+    logOpen = true;
+    setTimeout(() => document.getElementById('ev-date')?.focus(), 0);
+  }
+  /** The fields a correction writes: the line's own values the form shows, never its kind, its plant, its medium or its follow-up. */
+  function correctionOf(ev: Record<string, unknown>): Record<string, unknown> {
+    const out: Record<string, unknown> = { d: ev.d, note: ev.note ?? null };
+    if (et === 'treat' || et === 'feed') out.used = ev.used ?? null;
+    if (et === 'death') out.cause = ev.cause ?? null;
+    if (et === 'measure' || et === 'repot') out.measures = ev.measures ?? null;
+    if (et === 'pollinate') out.pollen = epollen ?? null;
+    if (et === 'graft') { out.scion = escion ?? null; out.stock = estock ?? null; }
+    if (et === 'cold') { out.lowC = ev.lowC ?? null; out.roots = ev.roots ?? null; out.outcome = ev.outcome ?? null; }
+    return out;
+  }
+  let correctUndo: { label: string; run: () => void } | null = null;
   async function addEvent(e: SubmitEvent) {
     e.preventDefault();
     // A date after today is a typo (2027 for 2026), and it would stand as the last watering for a year (round twenty-five, 1); refused with a sentence, as the batch page does.
@@ -839,6 +904,24 @@
     // and stock came from. Only on their own kinds of line, and only when chosen: no other line carries the fields (round eighty-seven, F4).
     const links = et === 'pollinate' && epollen ? { pollen: epollen } : et === 'graft' && (escion || estock) ? { ...(escion ? { scion: escion } : {}), ...(estock ? { stock: estock } : {}) } : {};
     const ev = { acc: id, d: ed, t: et, note: note || null, used: et === 'treat' || et === 'feed' ? eused.trim() || null : null, cause: et === 'death' ? ecause.trim() || null : null, measures: Object.keys(m).length ? m : null, followUp: et === 'treat' ? 10 : null, ...links, ...(medNew ? toFlat(medNew) : {}), ...(et === 'cold' ? { lowC, roots: eroots || null, outcome: eoutcome || null } : {}) };
+    if (correcting) {
+      const eid = correcting;
+      const was = events.find((x) => x.id === eid);
+      if (!was) { evmsg = 'This line has been removed since the form opened.'; throw new Error(evmsg); }
+      const fields = correctionOf(ev as unknown as Record<string, unknown>);
+      const back: Record<string, unknown> = {};
+      for (const k of Object.keys(fields)) back[k] = (was as unknown as Record<string, unknown>)[k] ?? null;
+      // A death's day is the plant's deaccession day too (round eighty-seven, t1): corrected together, in one commit.
+      const deaccToo = et === 'death' && a?.deacc === 'died' && a?.deaccOn === was.d && fields.d !== was.d;
+      await collection.putWith('event', eid, fields, [], deaccToo ? [{ kind: 'accession', id, fields: { deaccOn: fields.d } }] : []);
+      correctUndo = { label: 'Undo', run: () => {
+        if (!collection.events(id).some((x) => x.id === eid)) { toast.show('Not undone: the line has been removed since.'); return; }
+        void collection.putWith('event', eid, back, [], deaccToo ? [{ kind: 'accession', id, fields: { deaccOn: was.d } }] : []).then(() => toast.show('Undone: the line is as it was.'), () => toast.show('The Undo was not saved.'));
+      } };
+      correcting = null;
+      clearDraft();
+      return;
+    }
     // A death is its line and the plant's status in one commit: closed between the two, the page left a dead plant marked growing (round forty-nine, 1).
     if (et === 'death') {
       // The death and the status in one commit, and one tap back: the toast's Undo removes the line and gives the plant
@@ -1235,12 +1318,18 @@
       <label><span>Propagation history (ITF2)</span><select id="ed-prohis" bind:value={f.propHistory}>{#if f.propHistory && !(PROP_HISTORIES as readonly string[]).includes(f.propHistory)}<option value={f.propHistory}>{f.propHistory} (a code this version of the app does not know)</option>{/if}<option value="">{ident?.propHistoryRead && ident.propHistory && !a.propHistory ? `Not stated (read as ${ident.propHistory} from the provenance)` : 'Not stated'}</option>{#each PROP_HISTORIES as c}<option value={c}>{PROP_HISTORY_LABEL[c]}</option>{/each}</select></label>
       <label><span>Collector</span><input id="ed-collector" type="text" maxlength="200" bind:value={f.collector} placeholder="e.g. Brack, S." /></label>
       <label><span>Collected</span><input id="ed-collected" type="text" maxlength="10" bind:value={f.collected} placeholder="2019-03-07, 2019-03 or 2019" /></label>
+      <!-- Round 205 (the review hand-off's 85.3): where it, or its seed, was collected. -->
+      <label class="wide"><span>Locality (where it or its seed was collected)</span><input id="ed-locality" type="text" maxlength={LOCALITY_MAX} bind:value={f.locality} placeholder="e.g. N of Taltal, Chile" /></label>
+      <label><span>Latitude</span><input id="ed-coll-lat" type="text" inputmode="decimal" maxlength="24" bind:value={f.collLat} placeholder="-25.41 or 25.41 S" /></label>
+      <label><span>Longitude</span><input id="ed-coll-lon" type="text" inputmode="decimal" maxlength="24" bind:value={f.collLon} placeholder="-70.48 or 70.48 W" /></label>
+      <label><span>Altitude</span><input id="ed-coll-alt" type="text" inputmode="decimal" maxlength="16" bind:value={f.collAlt} placeholder="300 m or 980 ft" /></label>
       <label><span>Ex (earlier holders)</span><input id="ed-ex" type="text" maxlength="400" bind:value={f.exChain} placeholder="ex Devon, ex Mesa Garden" /></label>
       <label><span>Clone</span><input id="ed-clone" type="text" maxlength="80" bind:value={f.clone} placeholder="e.g. clone A" /></label>
       <label><span>Identification (ITF2 level)</span><select id="ed-vlev" bind:value={f.idLevel}>{#if f.idLevel && !(ID_LEVELS as readonly string[]).includes(f.idLevel)}<option value={f.idLevel}>{f.idLevel} (a code this version of the app does not know)</option>{/if}<option value="">Not stated</option>{#each ID_LEVELS as c}<option value={c}>{ID_LEVEL_LABEL[c]}</option>{/each}</select></label>
       <label><span>Identified by</span><input id="ed-idby" type="text" maxlength="200" bind:value={f.idBy} /></label>
       <label><span>Identified on</span><input id="ed-idon" type="text" maxlength="10" bind:value={f.idOn} placeholder="2019-03-07, 2019-03 or 2019" /></label>
       </div></details>
+      {#each collection.ownFields as o (o.key)}<label><span>{o.name} <span class="hint">your own field</span></span><input id="ed-{o.key}" type="text" maxlength={OWN_VALUE_MAX} bind:value={ownF[o.key]} /></label>{/each}
       {#if accPlants.length > 1}<p class="small muted wide" id="ed-shared">The name and provenance are the accession's: saved here, they are saved on its {accPlants.length} plants.</p>{/if}
       {#if edIdentMsg}<p class="bad small wide" role="alert" id="ed-ident-bad">{edIdentMsg}</p>{/if}
       <!-- A partial date ("2017-08", "2019") is kept as it is, and a date field cannot show it: said under the field, so a grower who thinks it is missing does not guess a day (round sixty-two; the records review's 11). -->
@@ -1296,7 +1385,7 @@
   {#if logOpen}
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
     <form class="cult evform" onsubmit={async (e) => { e.preventDefault(); const label = EVENT_LABEL[et]; try { await addEvent(e); } catch { return; } closeLog(recordedText(label)); }} onkeydown={(e) => { if (e.key === 'Escape') { e.preventDefault(); closeLog(undefined, 'back'); } }}>
-      <div class="sum">Record: {EVENT_LABEL[et]} <span class="hint">goes on the timeline below</span></div>
+      <div class="sum">{#if correcting}Correct: {EVENT_LABEL[et]} <span class="hint">saved over the same line, in its place</span>{:else}Record: {EVENT_LABEL[et]} <span class="hint">goes on the timeline below</span>{/if}</div>
       <div class="fields">
         <!-- Each field with a visible name: the placeholders were the only ones, and went as soon as a word was typed (round fifty-eight; the accessibility review). -->
         <div class="row evrow">
@@ -1305,7 +1394,7 @@
                row, ink when chosen, each a radio kept for the keyboard and screen readers and hidden from sight; the date
                under them at a field's own height. The page's field rule had caught the radios (each stretched to the width
                of its box, its word pushed out) and the row's two columns stretched the date to 429 px on a phone. -->
-          <fieldset class="evkinds" id="ev-kinds"><legend class="eyebrow">What to record</legend>
+          <fieldset class="evkinds" id="ev-kinds" disabled={!!correcting}><legend class="eyebrow">{correcting ? 'What it records (the kind stays)' : 'What to record'}</legend>
             {#each Object.entries(EVENT_LABEL).filter(([k]) => !['audit', 'germinate', 'potup', 'loss', 'propagate', 'acquire'].includes(k)) as [k, label] (k)}<label class="evk" class:on={et === k}><input type="radio" name="evkind" value={k} bind:group={et} />{label}</label>{/each}
           </fieldset>
           <label class="fl"><span class="eyebrow">Date</span><input id="ev-date" type="date" bind:value={ed} oninput={() => (evmsg = '')} aria-invalid={!!evmsg} aria-describedby={evmsg ? 'ev-bad' : undefined} /></label>
@@ -1330,8 +1419,10 @@
             <label><span class="lab">Pot size ({lu})</span><input id="ev-pot" type="number" step="any" min="0" inputmode="decimal" bind:value={epot} placeholder={lu === 'in' ? 'e.g. 3.5' : 'e.g. 90'} oninput={() => (evmsg = '')} /></label>
           </div>
           <!-- Round 138 (GROWERS 32 a): "Same medium" by default; a change goes on this line with its day and becomes the plant's. -->
+          {#if correcting}<p class="small muted" id="ev-med-kept">The medium this line moved to is kept as recorded; the plant's own medium is set on its Edit page.</p>{:else}
           {#if mediumSet(medHere)}<label class="samemed"><input id="ev-same-medium" type="checkbox" bind:checked={esame} /> Same medium <span class="faint">({mediumLine(medHere)})</span></label>{/if}
           {#if !mediumSet(medHere) || !esame}{#key emedKey}<MediumFields bind:value={emed} id="ev-med" potLabel="Pot, in words" />{/key}{/if}
+          {/if}
         {/if}
         {#if et === 'cold'}
           <!-- Round 138 (GROWERS 32 b): the lowest at the plant in the reader's unit, stored in °C; the roots then; the outcome, unset "not said". -->
@@ -1342,7 +1433,7 @@
           </div>
         {/if}
         <label class="fl"><span class="eyebrow">Note (optional)</span><input id="ev-note" type="text" bind:value={enote} /></label>
-        <div class="actions"><button class="btn" type="button" onclick={() => closeLog()}>Cancel</button><button class="btn pri" type="submit">Record</button></div>
+        <div class="actions"><button class="btn" type="button" onclick={() => closeLog()}>Cancel</button><button class="btn pri" type="submit" id="ev-save">{correcting ? 'Save' : 'Record'}</button></div>
       </div>
     </form>
   {/if}
@@ -1407,7 +1498,7 @@
           <div class="tlrow" class:auto={!!e.auto} title={e.auto ? 'Written by the app or by a space-wide action, not an observation of this plant' : undefined}>
             <span class="d">{lineDates.get(e.id) ?? e.d}</span>
             <span class="t">{e.t === 'audit' && e.note === 'not seen' ? 'Not seen at audit' : (EVENT_LABEL[e.t] ?? e.t)}{#if e.t === 'pollinate' && linkId(e.pollen, e.acc)}<span class="x2">{' · × '}<PlantRef id={linkId(e.pollen, e.acc)!} short /> (pollen parent)</span>{/if}{#if e.t === 'graft' && linkId(e.scion, e.acc)}<span class="x2">{' · scion from '}<PlantRef id={linkId(e.scion, e.acc)!} short /></span>{/if}{#if e.t === 'graft' && linkId(e.stock, e.acc)}<span class="x2">{' · on stock '}<PlantRef id={linkId(e.stock, e.acc)!} short /></span>{/if}{#if e.used}<span class="x2">{' · '}{e.used}</span>{/if}{#if e.cause}<span class="x2">{' · '}{e.cause}</span>{/if}{#if e.t === 'cold'}<span class="x2">{' · '}{coldWords(e, (c) => temp(c, u, 1))}</span>{/if}{#if e.t === 'repot' && mediumSet(fromFlat(e))}<span class="x2">{' · into '}{mediumLine(fromFlat(e))}</span>{/if}{#if e.measures}<span class="x2">{' · '}{Object.entries(e.measures).map(([k, v]) => { const m = measureOf(k); return `${m?.label ?? k} ${m?.unit ? len(v) : v}`; }).join(', ')}</span>{/if}{#if e.note && !(e.t === 'audit' && e.note === 'not seen')}<span class="x2">{' · '}{e.note}</span>{/if}</span>
-            <!-- each × named by its line, not five "Remove this entry" in a row (round eighty-one; the desktop review's 7) -->{#if confirmEvent === e.id}<button class="rm confirm" type="button" aria-label="Remove? {which}: press again to remove it" aria-describedby={e.t === 'pollinate' && crossNamedBy(e.id).length ? 'cross-named' : undefined} onclick={() => removeEntry(e.id)}>Remove?</button>{:else}<button class="rm" type="button" title="Remove this entry" aria-label="Remove this entry: {which}" onclick={() => { confirmEvent = e.id; void focusNext('.rm.confirm'); }}>×</button>{/if}
+            <!-- Round 203: a line the form records can be corrected in place. -->{#if correctable(e) && confirmEvent !== e.id}<button class="ed" type="button" aria-label="Correct this entry: {which}" onclick={() => openEdit(e)}>Edit</button>{/if}<!-- each × named by its line, not five "Remove this entry" in a row (round eighty-one; the desktop review's 7) -->{#if confirmEvent === e.id}<button class="rm confirm" type="button" aria-label="Remove? {which}: press again to remove it" aria-describedby={e.t === 'pollinate' && crossNamedBy(e.id).length ? 'cross-named' : undefined} onclick={() => removeEntry(e.id)}>Remove?</button>{:else}<button class="rm" type="button" title="Remove this entry" aria-label="Remove this entry: {which}" onclick={() => { confirmEvent = e.id; void focusNext('.rm.confirm'); }}>×</button>{/if}
           </div>
           {#if confirmEvent === e.id && e.t === 'pollinate' && crossNamedBy(e.id).length}{@const named = crossNamedBy(e.id)}<p class="crossnamed small" id="cross-named" role="status">{named.length === 1 ? 'Batch' : 'Batches'} {named.join(', ')} {named.length === 1 ? 'names' : 'name'} this cross as {named.length === 1 ? 'its' : 'their'} seed's parents. Removing the line takes both parents off {named.length === 1 ? 'its' : 'their'} seedlings and the cross out of batches.csv. Press Remove? again to remove it.</p>{/if}
         {:else}
@@ -1566,6 +1657,9 @@
          presses: the page never asks BCSS anything (round eighty-seven, t1; F3). -->
     <div id="field-number"><b>Field number</b>{#if a.fieldNumber}{a.fieldNumber}{#if ident?.field}<span class="muted">{' · '}collector's code {ident.field.code}, number {ident.field.no}</span>{/if}{#if bcssHref(a.fieldNumber)}{' · '}<a id="bcss-lookup" href={bcssHref(a.fieldNumber)} target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" title="Opens the British Cactus and Succulent Society's database with this field number">Look up at BCSS Field Number Database</a>{/if}{:else}not stated{/if}</div>
     {#if ident?.collector || ident?.collected}<div id="collection"><b>Collected</b>{ident.collector ? `by ${ident.collector}` : 'collector not stated'}{ident.collected ? `, ${ident.collected}` : ''}</div>{/if}
+    {#if collAt}<div id="collected-at"><b>Collected at</b>{collAt}</div>{/if}
+    <!-- Round 207 (85.2): the grower's own fields, under the names the grower gave them; a blank one is not stated, so not shown. -->
+    {#each collection.ownFields as o (o.key)}{@const v = ownValue(a as unknown as Record<string, unknown>, o.key)}{#if v}<div class="own-field" data-own={o.key}><b>{o.name}</b><a href="/plants?q={encodeURIComponent(v)}" title="Every plant with this">{v}</a></div>{/if}{/each}
     <div><b>Provenance</b>{provLabel(a.provenance)}</div>
     {#if ident?.provType || ident?.propHistory}<div id="itf2-provenance"><b>ITF2</b>{#if ident.provType}{PROV_TYPE_LABEL[ident.provType]}{ident.provTypeRead ? ' (read from the provenance)' : ''}{/if}{#if ident.provType && ident.propHistory}{'; '}{/if}{#if ident.propHistory}{PROP_HISTORY_LABEL[ident.propHistory]}{ident.propHistoryRead ? ' (read from the provenance)' : ''}{/if}</div>{/if}
     {#if ident?.exChain.length}<div id="ex-chain"><b>Earlier holders</b>{exChainText(ident.exChain)}</div>{/if}
@@ -1722,6 +1816,8 @@
   /* The × is small; its hit area is not. Negative margins keep the row's height. */
   .rm { border: 0; background: transparent; color: var(--ink3); cursor: pointer; font-size: var(--fs-lg); line-height: 1; padding: 0 4px; min-width: 40px; min-height: 40px; margin: -12px -8px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--r); }
   .rm:hover { color: var(--bad); }
+  .ed { border: 0; background: transparent; color: var(--ink2); cursor: pointer; font: inherit; font-size: var(--fs-sm); text-decoration: underline; text-underline-offset: 2px; padding: 0 6px; min-width: 40px; min-height: 40px; margin: -12px 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--r); }
+  .ed:hover { color: var(--ink); }
   .rm.confirm { font-size: var(--fs-sm); color: var(--bad); font-weight: 600; }
   a.tlrow { color: inherit; }
   .tlrow.auto .t { color: var(--ink3); font-weight: 400; } /* a line the app wrote, or a place-wide action made, is set quieter than the grower's own (round twenty-five, 12) */
@@ -1739,7 +1835,7 @@
   /* Under a finger every control here is the tap token: the setup steps, the inline links, the entry's ×, the menu and its items (round sixty; the accessibility review, 6). */
   .setuprow { min-height: max(48px, var(--tap)); }
   .factgrid :global(a.tap), .factgrid :global(button.tap), .whybody :global(a.tap) { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 2px; margin: 0 -2px; vertical-align: middle; }
-  .rm { min-width: max(40px, var(--tap)); min-height: max(40px, var(--tap)); }
+  .rm, .ed { min-width: max(40px, var(--tap)); min-height: max(40px, var(--tap)); }
   .cardmenu .menu > :not(hr) { min-height: var(--tap); display: flex; align-items: center; }
   .cardmenu .dots { min-width: max(44px, var(--tap)); }
   /* A name wraps between words, never inside one ("Copia / poa"), and a pill wraps rather than pushing the page sideways at 200% text (round sixty; the accessibility review, 5; the outside review's A40). */

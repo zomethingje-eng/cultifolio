@@ -1180,6 +1180,8 @@
     <li>The flowering calendar, under My plants, shows which plants flowered in which month, from their Flowered lines, every year together, with the number of years in each month. The species page's flowering by month is from wild records, and is another thing.</li>
     <li>The photo walk, under My plants, adds a room of plants one photograph at a time: take a photograph, name the plant, next. Each becomes a plant with its photograph, in the space chosen at the top.</li>
     <li>The name is the one you type, checked against the reference as the add form checks it. The photograph is resized and kept on this device as every photograph is, and is sent nowhere to be identified.</li>
+    <li id="photo-round">The photo round, from a space's page, steps through the space's growing plants in number order, by default those with no photograph in twelve months. Photograph keeps the picture with that plant and counts it as seen, as the space's Audit does. Not here records it as not seen, and Skip writes nothing.</li>
+    <li id="seed-offer">Seed I can offer, under Batches, lists the plants with a "Set seed" line in the year you choose, for a seed exchange. Each line says garden seed, with the parent's provenance and field number as you recorded them. Where the parent was collected is added only when you tick it. The list is made on this device.</li>
   </ul>
   </details>
   </section>
@@ -1411,6 +1413,7 @@
     <li><code>cultifolio.lastLocation</code> and <code>cultifolio.lastSowLocation</code>: the space last used on the Add and sowing forms. <code>cultifolio.lastMedium</code>: the medium last set, with its plant's number, offered for the next plant. <code>cultifolio.desk</code>: on the editor's own device alone, the key that opens the desk where growers' reports are read. <code>cultifolio.countMode</code>: how a batch page last took its counts.</li>
     <li><code>cultifolio.visits</code>, <code>cultifolio.lastVisit</code> and <code>cultifolio.installSnoozedUntil</code>: when to offer installing the app.</li>
     <li><code>cultifolio.plantsView</code>: how My plants lists your plants on this device, as photographs, rows or a table.</li>
+    <li><code>cultifolio.plantsCols</code>: the columns you added to My plants' table on this device.</li>
     <li><code>cultifolio.lensView</code>: the view you last chose to compare a species with, on this device.</li>
     <li><code>cultifolio.views</code>: 1 or 2, whether this device has opened a page of the site before, so the service worker is installed from the second.</li>
     <li><code>cultifolio.recentSearches</code>: the last eight searches you opened from the search box at the top of every page (the words typed, the row's name and its address), shown when the box is empty and forgotten by its "Clear recent searches". Never sent.</li>
