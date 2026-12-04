@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Telling search engines about new and changed pages (round 153; the search hand-off's 47), by IndexNow (indexnow.org:
- * a POST of {host, key, keyLocation, urlList}, at most 10,000 addresses a post, to api.indexnow.org, which shares them
+ * a POST of {host, key, keyLocation, urlList}, at most 10,000 addresses a post, to yandex.com/indexnow (below), which shares them
  * with the engines that take part; Bing among them, not Google). Run by the daily plan's `announce` step, after the
  * upload and its live check.
  *
@@ -20,7 +20,10 @@ const ROOT = process.cwd();
 const CORPUS = join(ROOT, 'static/s/v3');
 const STATE = join(ROOT, 'bulk/indexnow/state.json');
 const HOST = new URL('https://cultifolio.com/').host;
-const ENDPOINT = 'https://api.indexnow.org/indexnow';
+// Yandex's address, not api.indexnow.org (4 December 2026): Bing refuses this site's submissions sent to it or to
+// api.indexnow.org ("UserForbiddedToAccessSite", though the site is verified in its Webmaster Tools) and takes them
+// passed on by Yandex; IndexNow's engines share what each receives.
+const ENDPOINT = 'https://yandex.com/indexnow';
 export const BATCH = 10_000;
 
 /** Every address of the corpus's sitemap files with its own day (days since 1970, or null). */

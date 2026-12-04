@@ -88,7 +88,9 @@ test('r87t3 2.3: a paper kept with a plant opens, downloads and is in the backup
   const dl = page.waitForEvent('download');
   await row.getByRole('button', { name: 'Download' }).click();
   const d = await dl;
-  expect(d.suggestedFilename()).toBe('CITES 2026.pdf');
+  // WebKit on Linux writes a space in a download's name as an underscore (the first nightly on GitHub's Ubuntu runner, 4
+  // December 2026: "CITES_2026.pdf"); the name the page gives is the file's own, as every other engine shows.
+  expect(d.suggestedFilename()).toMatch(/^CITES[ _]2026\.pdf$/);
   expect(readFileSync((await d.path())!).equals(pdf)).toBe(true);
   // the backup holds it as a photograph's entry: the envelope, then the file whole
   await page.goto('/backup'); await ready(page);

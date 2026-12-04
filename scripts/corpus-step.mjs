@@ -138,7 +138,7 @@ export function parsePlan(text) {
       steps.push({ line, kind: 'review', args: [rest.slice('stop'.length).trim()], always: true });
       continue;
     }
-    if (!['backup', 'dossier', 'img', 'review', 'upload', 'live-check', 'announce'].includes(kind)) throw new Error(`corpus plan line ${i + 1}: "${raw.trim()}" is not a step this script knows`);
+    if (!['backup', 'dossier', 'img', 'review', 'upload', 'live-check', 'announce', 'prune'].includes(kind)) throw new Error(`corpus plan line ${i + 1}: "${raw.trim()}" is not a step this script knows`);
     steps.push({ line, kind, args: kind === 'review' ? [rest.slice('review'.length).trim()] : args, ...(when ? { when } : {}) });
   }
   return steps;
@@ -275,7 +275,10 @@ export function partialSentence(root) {
 export function uploadCommands(corpus = CORPUS, bucket = BUCKET) {
   const ex = ['--exclude', 'report.txt', '--exclude', 'manifest.json', '--exclude', 'manifest.prev.json', '--exclude', '*.tmp'];
   return [
-    ['rclone', ['copy', corpus, bucket, '--transfers', '32', '--checkers', '32', ...ex, '--s3-no-check-bucket', '--stats-one-line', '--stats', '30s']],
+    // --checksum (4 December 2026): a file is compared by size and MD5 (R2's ETag, every corpus file being sent in one
+    // part), not by its time, so a file the build wrote again with the same bytes is neither sent nor stamped again with
+    // a server-side copy, each a Class A operation.
+    ['rclone', ['copy', corpus, bucket, '--checksum', '--transfers', '32', '--checkers', '32', ...ex, '--s3-no-check-bucket', '--stats-one-line', '--stats', '30s']],
     ['rclone', ['check', corpus, bucket, '--one-way', '--checkers', '32', ...ex]],
     ['rclone', ['copy', `${corpus}/manifest.json`, bucket, '--s3-no-check-bucket']]
   ];
@@ -526,6 +529,15 @@ export async function run({ root = process.cwd(), argv = [], exec = spawnExec, f
         // Round 153 (the search hand-off's 47): the day's new and changed pages told to search engines by IndexNow. A
         // refusal or no answer is logged by the script and fails nothing: the next run sends them with its own.
         await exec(process.execPath, ['scripts/indexnow.mjs'], say, { cwd: root, env: process.env });
+        if (interrupted) break;
+        result = { status: 'done' };
+      } else if (step.kind === 'prune') {
+        // The bucket's prune as a plan's step (4 December 2026, the owner's decision): each index writes its search files
+        // under new names, and with no prune since 17 November p/ held 1,069,609 files against 76,543 on disk, every one
+        // listed by each upload's copy and check. The same guards as --prune (no upload part way, the site serving the
+        // bucket's manifest, every file it names in the bucket, a day's age), with no stop of its own: what it deletes is
+        // named by no manifest. A prune that stops is logged and fails nothing, as the announce: the next day's does the same.
+        await prune({ root, argv: ['--go-on'], exec, say, fetchCorpus, inPlan: true });
         if (interrupted) break;
         result = { status: 'done' };
       } else if (step.kind === 'live-check') {
@@ -813,7 +825,7 @@ export async function unlistedReport(root, exec, say) {
 }
 
 /** The prune of the bucket's p/, DEPLOY.md section 5, with its dry run as a stop of its own. */
-async function prune({ root, argv, exec, say, fetchCorpus }) {
+async function prune({ root, argv, exec, say, fetchCorpus, inPlan = false }) {
   const at = (p) => join(root, p);
   // Not while an upload is part way (round eighty-five; review B): the live manifest is still the old corpus's, and the
   // upload's own next run finishes it first.
@@ -858,8 +870,34 @@ async function prune({ root, argv, exec, say, fetchCorpus }) {
   // prune runs it twice (60,000 files against 30,000 lines took 284 s in the review; the same list of names, 0.8 s).
   // rclone takes --files-from-raw with no other filter, so the day's age is read from the listing above.
   const dayAgo = Date.now() - 24 * 3600 * 1000;
-  writeFileSync(at('prune.txt'), goes.filter((f) => uploaded.get(f) <= dayAgo).sort().map((f) => `${f}\n`).join(''));
+  const doomed = goes.filter((f) => uploaded.get(f) <= dayAgo).sort();
+  // The exact check (4 December 2026, the owner's point): before anything is deleted, every file the live manifest names
+  // and every hash its search directories hold is looked for on the delete list, read here apart from keep.txt's builder
+  // and more widely (any 32-hex string anywhere in a directory, so a change of the directories' shape keeps more, never
+  // less). One found, or a directory not to hand, stops the prune with nothing deleted.
+  const protectedFiles = new Set(Object.values(readJson(live)?.files ?? {}).map((h) => `${h}.json`));
+  const unread = [];
+  for (const [name, h] of Object.entries(readJson(live)?.files ?? {})) {
+    if (!/^search\//.test(name)) continue;
+    const text = [join(root, CORPUS, 'p', `${h}.json`), at(`live-search/${h}.json`)].map((f) => { try { return readFileSync(f, 'utf8'); } catch { return null; } }).find((t) => t !== null);
+    if (text == null) { unread.push(name); continue; }
+    for (const m of text.matchAll(/\b[0-9a-f]{32}\b/g)) protectedFiles.add(`${m[0]}.json`);
+  }
+  const hit = doomed.filter((f) => protectedFiles.has(f));
+  if (unread.length || hit.length) { say(`\nThe prune stopped before deleting: ${unread.length ? `the live manifest's search directories ${unread.slice(0, 3).join(', ')} could not be read here` : `${hit.length} files on the delete list are named by the live manifest or its search directories (${hit.slice(0, 3).join(', ')}…), so keep.txt was read short`}. Nothing was deleted. Paste the end of corpus-step.log back.\n`); return inPlan ? EXIT.blocked : EXIT.failed; }
+  writeFileSync(at('prune.txt'), doomed.map((f) => `${f}\n`).join(''));
   const args = ['delete', `${BUCKET}/p`, '--files-from-raw', 'prune.txt'];
+  if (inPlan) {
+    const n = doomed.length;
+    // A ceiling (4 December 2026): a plan's prune deletes no more than three corpora's search files (three times the
+    // count on disk in p/). A day's index leaves about 47,000 under old names, a day of two uploads twice that, and a
+    // skipped night adds its own; more than three corpora is not that (a keep list read short, a manifest not the
+    // site's), and the prune by hand, with its dry run and its stop, deletes it.
+    const onDisk = existsSync(at(`${CORPUS}/p`)) ? readdirSync(at(`${CORPUS}/p`)).length : 0;
+    const cap = 3 * onDisk;
+    say(`  the prune: the bucket's p/ holds ${inBucket.size} files; ${keep.size} kept (every file the live manifest ${readJson(live)?.id} and this folder's two manifests name); ${goes.length} named by none, of which ${n} more than a day old ${n > cap ? 'would be deleted' : 'are deleted now'}; none of them named by the live manifest or its search directories.\n`);
+    if (n > cap) { say(`  the prune stopped: ${n} files is more than three corpora's search files (${cap}, three times the ${onDisk} on disk in p/), so not a few days' leavings; nothing was deleted. Read them with node scripts/corpus-step.mjs --prune (a dry run), and delete with --prune --go-on if they hold.\n`); return EXIT.blocked; }
+  }
   if (!argv.includes('--go-on')) {
     let dry = '';
     const dc = await exec('rclone', [...args, '--dry-run'], (s) => { dry += s; }, { cwd: root, env: process.env });

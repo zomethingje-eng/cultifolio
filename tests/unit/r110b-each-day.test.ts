@@ -31,7 +31,7 @@ describe('r110b 1: the mark and the rule', () => {
     expect(eachDay(text)).toBe(true);
     // Round 111: the day's photographs copied after the review and before the upload.
     // Round 135: each day's new pages asked of OpenAlex after BHL.
-    expect(plan.map((s) => s.kind)).toEqual(['dossier', 'dossier', 'dossier', 'dossier', 'dossier', 'dossier', 'dossier', 'review', 'img', 'upload', 'live-check', 'announce']); // round 153: IndexNow after the live check
+    expect(plan.map((s) => s.kind)).toEqual(['dossier', 'dossier', 'dossier', 'dossier', 'dossier', 'dossier', 'dossier', 'review', 'img', 'upload', 'live-check', 'announce', 'prune']); // round 153: IndexNow after the live check; 4 December 2026: the bucket's prune last
     expect(plan[7].expects?.length).toBeGreaterThanOrEqual(7);
   });
   it('each-day marks the plan and is not a step', () => {

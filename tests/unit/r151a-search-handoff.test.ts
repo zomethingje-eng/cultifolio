@@ -105,6 +105,6 @@ describe('r153: IndexNow', () => {
     expect(key).toMatch(/^[a-zA-Z0-9-]{8,128}$/);
     // That the file at /<key>.txt answers with it is the browser test's (r151b 2), read from the running Worker.
     const plan = readFileSync('scripts/corpus-plan-daily.txt', 'utf8').split(/\r?\n/).filter((l) => l.trim() && !l.startsWith('#'));
-    expect(plan.slice(-2)).toEqual(['live-check', 'announce']);
+    expect(plan.slice(-3)).toEqual(['live-check', 'announce', 'prune']); // the bucket's prune after it (4 December 2026)
   });
 });

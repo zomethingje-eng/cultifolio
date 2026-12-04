@@ -27,3 +27,6 @@ upload
 live-check
 # Round 153: the day's new and changed pages told to search engines (IndexNow), after the live check; never a stop.
 announce
+# 4 December 2026: the bucket's search files no manifest names, more than a day old, deleted (corpus-step.mjs's prune,
+# its guards kept, and no more than one corpus's search files: more is left to --prune by hand); never a stop.
+prune

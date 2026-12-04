@@ -219,7 +219,7 @@ describe('r173a 8: /about/how names every host the server asks, and counts them'
     const files = [...walk('src/lib/server'), ...walk('src/lib/weather'), ...walk('src/routes').filter((f) => /[\/]\+(page|layout)?\.?server\.ts$|[\/]\+server\.ts$/.test(f))].filter((f) => f.endsWith('.ts') && !/\.well-known/.test(f));
     const own = new Set(['cultifolio.com', 'cache.cultifolio']);
     const hosts = new Set(files.flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/https:\/\/([a-z0-9.-]+\.[a-z]+)/g)].map((m) => m[1])).filter((h) => !own.has(h)));
-    expect([...hosts].sort()).toEqual(['api.gbif.org', 'api.indexnow.org', 'api.met.no', 'api.weather.gov', 'nominatim.openstreetmap.org']);
+    expect([...hosts].sort()).toEqual(['api.gbif.org', 'api.met.no', 'api.weather.gov', 'nominatim.openstreetmap.org', 'yandex.com']);
     const page = readFileSync('src/routes/about/how/+page.svelte', 'utf8');
     for (const h of hosts) expect(page).toContain(h);
     expect(page).toContain(`Those ${['', 'one', 'two', 'three', 'four', 'five', 'six'][hosts.size]} are the only hosts the server asks.`);

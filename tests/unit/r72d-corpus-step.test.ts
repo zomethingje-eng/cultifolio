@@ -196,6 +196,14 @@ describe('the upload commands', () => {
     expect(check[1].slice(0, 4)).toEqual(['check', 'static/s/v3', 'r2:cultifolio/s/v3', '--one-way']);
     expect(man[1].slice(0, 3)).toEqual(['copy', 'static/s/v3/manifest.json', 'r2:cultifolio/s/v3']);
   });
+  // 4 December 2026 (the bill's 5.76M Class A operations read): the copy compares by MD5, not by time, so a file written
+  // again with the same bytes is not stamped again; the bucket's prune is a step a plan can hold. Before: no --checksum,
+  // and "prune" was not a step this script knew.
+  it('the copy compares by checksum, and a plan may hold the prune', () => {
+    const [copy] = uploadCommands();
+    expect(copy[1]).toContain('--checksum');
+    expect(parsePlan('upload\nlive-check\nprune\n').map((s: { kind: string }) => s.kind)).toEqual(['upload', 'live-check', 'prune']);
+  });
 });
 
 describe('the review before the upload', () => {

@@ -23,6 +23,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 340
     env:
+      # The owner's PC's zone, where the suite's snapshots were written: a page's build day is read on the reader's calendar
+      # (src/lib/core/dates.ts), so a dossier built at 00:55 UTC on 20 October is "2026-10-19" there and "2026-10-20" in
+      # UTC, and r156a's snapshot failed in every engine on the first nightly (4 December 2026).
+      TZ: America/New_York
       PW_WORKERS: '2'
       PW_WEBKIT_WORKERS: '1'
       PW_FIREFOX_WORKERS: '1'

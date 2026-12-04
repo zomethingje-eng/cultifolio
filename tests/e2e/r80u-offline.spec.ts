@@ -96,7 +96,9 @@ test('r80u offline 2: the install fetches what offline use needs, not the share 
   // Rounds 138 to 143 add the medium's fields, the cold nights, the desk's line, a report's card, form and Helpful to the
   // collection's pages: WebKit 205 on the clone with all of them, so 212, the margin kept. Rounds 144 and 145 add Today's
   // list of names Kew changed, its rule and the corrections' reader: WebKit 213 at the gate of rounds 141 to 146, so 220.
-  expect(files.length, report).toBeLessThan(220);
+  // Rounds 175 to 188 (the two tracks: Today's habitat months, the backup's age, the import's undo, the tracker's look,
+  // the pasted link's heads): phone-WebKit 222 at the merge gate of 4 December 2026, so 230, the margin kept.
+  expect(files.length, report).toBeLessThan(230);
   await ctx.close();
 });
 
