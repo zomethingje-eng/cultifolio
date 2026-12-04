@@ -2,6 +2,7 @@
  * The catalogue on the server: the pure builder lives in $dossier/catalogue (the corpus build writes its rows to files
  * with it); here it is read from the build's file under the corpus id, else derived from the index and kept.
  */
+import { startersOf, type Starters } from '$dossier/starters';
 import { product, corpusNow, fromFiles, indexOf, UNREADABLE, type Loaded, type Platform, type Fetch } from '$lib/server/dossiers';
 import { catalogueOf, catalogueFile, catalogueFrom, catalogueItems, featuredPoolOf, featuredOf, rowItems, type By, type Chip, type CatalogueRows, type Catalogue, type Item, type Featured } from '$dossier/catalogue';
 import { grownGenera, grownFrom } from '$lib/ui/ref/most-grown';
@@ -84,6 +85,24 @@ export async function featuredOfCorpus(c: Loaded, platform: Platform, fetch: Fet
   let pool = pools.get(idx);
   if (!pool) pools.set(idx, (pool = featuredPoolOf(catalogueItems(idx)).map(featuredOf)));
   return pool;
+}
+
+/**
+ * Round 194 (the review hand-off's 72): the front page's starters, one a day from each door (`$dossier/starters`): the
+ * build's `starters.json`, or worked out from the index once per index. Null under a manifest written before the round,
+ * which names no such file: the page then shows the strip's six, as before, until the next index writes it.
+ */
+const starterSets = new WeakMap<object, Starters>();
+export async function startersOfCorpus(c: Loaded, platform: Platform, fetch: Fetch): Promise<Starters | null> {
+  if (fromFiles(c)) {
+    if (!c.manifest!.files['starters.json']) return null;
+    const s = await product<Starters>(c, platform, fetch, 'starters.json').catch(() => null);
+    return Array.isArray(s) ? s : null;
+  }
+  const idx = c.idx!;
+  let s = starterSets.get(idx);
+  if (!s) starterSets.set(idx, (s = startersOf(idx)));
+  return s;
 }
 
 /** A file from a corpus built before round sixty has no `pending` on its rows: read as 0, once per file. */

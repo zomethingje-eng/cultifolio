@@ -16,11 +16,12 @@ const flat = (s: string) => s.replace(/\s+/g, ' ');
 
 describe('r102b 1: the front page claims only what /about claims', () => {
   // Each phrase the front page says of the site, and the same words on /about.
+  // Round 194 (the review hand-off's 72, decision 5): the pitch rewritten; each phrase it says of the site still /about's.
   const PHRASES = [
-    "named as the World Checklist|Named as Kew's World Checklist names them",
-    'Every figure comes from a named source, and the day it was read',
-    'no account, no tracking, no analytics and no advertising',
-    'unless you turn on sync, which encrypts them',
+    'wild records from GBIF|Worked out from wild records',
+    'and the day it was read|every figure says where it came from and the day it was read',
+    'on a windowsill or under lights',
+    'no account, no tracking|with no account, no tracking and no advertising',
     'No text about a species is generated. Every sentence on a species page is a quotation, a figure with its source, or a template filled in by a fixed rule',
     'kept only where they lie inside',
     "the habitat's climate month by month",
@@ -36,8 +37,9 @@ describe('r102b 1: the front page claims only what /about claims', () => {
   });
   it('the H1 and the paragraph read their counts from the index, never typed', () => {
     const pitch = front.slice(front.indexOf('<section class="frontpitch"'), front.indexOf('</section>', front.indexOf('<section class="frontpitch"')));
-    expect(pitch).toContain('{fmtN(data.total)} species, and every figure says where it came from.');
-    expect(pitch).toContain('{fmtN(data.withClimate)} of them');
+    // Round 194: the climate's own count of the whole, never a climate for every species (rule 5).
+    expect(pitch).toContain('The climate each plant comes from, month by month.');
+    expect(pitch).toContain('for {fmtN(data.withClimate)} of {fmtN(data.total)} species');
     expect(pitch.replace(/\{[^}]*\}/g, '').replace(/<[^>]*>/g, '')).not.toMatch(/\d/); // no number typed in the words
   });
   it('the mock\'s words that /about does not hold are not used', () => {

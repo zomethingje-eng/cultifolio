@@ -21,7 +21,7 @@ test('r102a 1: the pitch and the one search box are on the first screen, with no
   await ready(page);
   const h1 = page.locator('h1');
   await expect(h1).toHaveCount(1);
-  await expect(h1).toHaveText(/^[\d,]+ species, and every figure says where it came from\.$/);
+  await expect(h1).toHaveText('The climate each plant comes from, month by month.'); // round 194 (72, decision 5)
   const vh = page.viewportSize()!.height;
   for (const sel of ['h1', '#search']) {
     const b = (await page.locator(sel).boundingBox())!;
@@ -47,12 +47,12 @@ test('r102a 2: the counts are the index\'s, and the strip shows six at most', as
   const [, total, climate] = /([\d,]+) (?:plant )?species.*?(?:for |· )([\d,]+)(?: of them| with habitat climate)/.exec(facts)!;
   await page.goto('/');
   await ready(page);
-  await expect(page.locator('h1')).toContainText(`${total} species`);
-  await expect(page.locator('.frontwhat')).toContainText(`for ${climate} of them`);
+  // Round 194 (72, decision 5): both counts in the paragraph under the H1, the climate's of the whole.
+  await expect(page.locator('.frontwhat')).toContainText(`for ${climate} of ${total} species`);
   await expect(page.locator('.browselate.front .latemore a').first()).toHaveText(`All ${total} species`);
   expect(await page.locator('section.featured .ftile').count()).toBeLessThanOrEqual(6);
-  // "Changed lately" is one reader's sentence a round, three rounds.
-  expect(await page.locator('.browselate.front .lateline').count()).toBe(3);
+  // "Changed lately" is one reader's sentence a round, three rounds (at the foot since round 194, 72.17).
+  expect(await page.locator('.latefoot .lateline').count()).toBe(3);
 });
 
 test('r102a 3: each "Try" link lands on a page that answers, and a search link fills the box', async ({ page, request }) => {

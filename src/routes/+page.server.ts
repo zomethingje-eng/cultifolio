@@ -1,13 +1,16 @@
 import { corpusNow, getDossier, resolveSlug } from '$lib/server/dossiers';
 import { leadFrom } from '$lib/ui/ref/lead-figure';
 import { unitsFor } from '$lib/server/units';
-import { catalogueRows, rowItemsOf, featuredOfCorpus, byOf, chipOf, homeWindow, HOME_ITEMS, type Item } from '$lib/server/catalogue';
+import { catalogueRows, rowItemsOf, featuredOfCorpus, startersOfCorpus, byOf, chipOf, homeWindow, HOME_ITEMS, type Item } from '$lib/server/catalogue';
 import { grownChipFrom, grownFrom } from '$lib/ui/ref/most-grown';
 import { lookupOf } from '$lib/server/lookup';
 import { browseCounts, hasBrowse } from '$lib/browse/load.server';
 import { lists, speciesCards } from '$lib/server/growers-read';
 import { shareTitle, utcDay } from '$lib/growers/card';
 import type { Report } from '$lib/growers/report';
+import { DOORS, startersOn } from '$dossier/starters';
+import { sixPropsOf } from '$lib/ui/ref/six-props';
+import { slugify } from '$core/names';
 import type { PageServerLoad } from './$types';
 
 /**
@@ -77,7 +80,12 @@ export const load: PageServerLoad = async ({ platform, fetch, setHeaders, url, c
   // page is drawn without it, never with a figure whose source it could not read.
   // Round 135 (the owner's decision, 28 November 2026): Welwitschia mirabilis leads every day; the day's strip is asked
   // only where its record cannot give the lead (a corpus without its climate, as the test corpus is).
-  const lead = await leadFrom([{ slug: LEAD_SLUG }, ...featured.filter((f) => f.slug !== LEAD_SLUG)], async (slug) => { const k = await resolveSlug(platform, fetch, slug, c); return k ? getDossier(platform, fetch, k, c) : null; }).catch(() => null);
+  const readLead = async (slug: string) => { const k = await resolveSlug(platform, fetch, slug, c); return k ? getDossier(platform, fetch, k, c) : null; };
+  const lead = await leadFrom([{ slug: LEAD_SLUG }, ...featured.filter((f) => f.slug !== LEAD_SLUG)], readLead).catch(() => null);
+  // Round 194 (the review hand-off's 72, decision 5): the lead species' six cards, read from its record as its own page
+  // reads them (`sixPropsOf`). None where the record is not read.
+  const leadD = lead ? await readLead(lead.slug).catch(() => null) : null;
+  const leadSix = leadD ? sixPropsOf(leadD) : null;
   // The Browse table (round eighty-seven; the review of stage 1, B1 and B2). Where the corpus has a browse table
   // (`hasBrowse`), its rows are the browse pages, each with the count its page lists: the TDWG level-3 regions /region
   // names, the families /family lists, the genera with a page /genus lists, and "Grown by someone", the species with
@@ -88,13 +96,23 @@ export const load: PageServerLoad = async ({ platform, fetch, setHeaders, url, c
   // Where the corpus has no table, every browse page is a 503: the rows are the catalogue's own groupings, each with
   // its count of rows, and nothing links a page that cannot answer.
   const browsable = hasBrowse(c);
+  // Round 194 (72.5): the doors, each its families' browse view with the count that view lists (the catalogue's family
+  // rows, from the same index). A family the index does not hold counts none; a door with none is not drawn.
+  const famRows = browsable ? await catalogueRows(platform, fetch, 'family', 'all', c).then((r) => r.cat.rows, () => null) : null;
+  const doors = famRows ? DOORS.map((d) => ({ label: d.label, families: [...d.families], n: d.families.reduce((a, f) => a + (famRows.find((r) => r.label === f)?.count ?? 0), 0), href: `/browse?f=${d.families.map(slugify).join(',')}` })).filter((d) => d.n > 0) : [];
+  // "A few to start with" (72.8): one a day from each door, by the rule in $dossier/starters; the strip's six under a
+  // corpus that holds no starters yet.
+  const starters = await startersOfCorpus(c, platform, fetch).catch(() => null);
   const counts = browsable ? await browseCounts(c, platform, fetch).catch(() => null) : null;
   const rowsOf = (b: 'family' | 'origin' | 'genus') => (by === b && chip === 'all' ? Promise.resolve(rows.length) : catalogueRows(platform, fetch, b, 'all', c).then((r) => r.cat.rows.length, () => null));
   const catalogueGroups = browsable ? null : await Promise.all([rowsOf('origin'), rowsOf('family'), rowsOf('genus')]).then(([origins, families, genera]) => ({ origins, families, genera }));
   return {
     units: unitsFor(cookies, request),
     featured,
+    starters: starters ? startersOn(starters, day) : null,
+    doors,
     lead,
+    leadSix,
     // `grownUncounted`: the counts were read and the index counts no cultivated observations (said so); with no counts read, not known.
     groups: browsable ? { regions: counts?.regions ?? null, families: counts?.families ?? null, genera: counts?.genera ?? null, grown: counts?.grown ?? null, grownNotCounted: counts?.grown != null ? (counts.grownNotCounted ?? null) : null, grownUncounted: !!counts && counts.grown === null } : null,
     catalogueGroups,

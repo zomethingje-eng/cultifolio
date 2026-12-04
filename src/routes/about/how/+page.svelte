@@ -539,15 +539,16 @@
   </ul>
   </details>
   <h3 id="feature">The photographs on the front page</h3>
-  <p class="sum">The front page's photographs are picked by rule from the popular genera, not by hand.</p>
+  <p class="sum">The front page's doors and photographs are chosen by rule; its figure is one species, the owner's choice.</p>
   <details class="full in-full"><summary>The rules in full<span class="sr">: the photographs on the front page</span></summary>
   <ul class="rules">
-    <li>The front page's photographs are chosen by rule, not by hand, from the "Popular genera", most grown first.</li>
-    <li>Of each such genus, one species with eight photographs or more and a habitat climate: the one most observed in cultivation on iNaturalist, then the most photographed. The first 48 genera that have one make the strip, and twelve of them are shown a day, in turn: the first six on the front page, all twelve on the catalogue's addresses.</li>
+    <li id="doors">Under the search, six doors open the browse view of Kew's families as growers name them: Cacti (Cactaceae), Mesembs (Aizoaceae), Orchids (Orchidaceae), Bulbs (Amaryllidaceae, Iridaceae and Liliaceae), Carnivorous plants (Droseraceae, Lentibulariaceae, Nepenthaceae and Sarraceniaceae) and Aroids (Araceae). Each says how many species its view lists. A door is a list of Kew's families, never a group no source states.</li>
+    <li id="starters">"A few to start with" shows one species a day from each door. Of each door's species with an open photograph, the seven most observed in cultivation on iNaturalist, then the most photographed, then by name; the day takes one of the seven in turn. Until the reference's index holds this list, the first six of the day's strip are shown instead.</li>
+    <li>The catalogue's addresses show a strip chosen by rule from the "Popular genera", most grown first. Of each such genus, one species with eight photographs or more and a habitat climate: the one most observed in cultivation on iNaturalist, then the most photographed. The first 48 genera that have one make the strip, and twelve of them are shown a day, in turn.</li>
     <li>A tile's photograph is its species page's lead photograph, chosen by that page's rule. Nothing reads what a photograph shows, so a tile can show what the observer photographed with the plant, such as a bird at its fruit.</li>
-    <li>The figure on the front page, under its search, is the coldest night on record where the first of the day's photographed species whose page holds one grows wild. It is NASA POWER's lowest daily minimum over its years at the grid cell of a typical record. Beside it are the records and grid cells it rests on, where the records came from and on what day, and the rule they were counted by, each read from that species' page.</li>
-    <li>Its photograph is shown with its author, its licence and the day its credit was read. A species whose lead photograph's credit has no such day is passed over for the next, as one without the figure is.</li>
-    <li>Only the first three of the day are read. Where none of them holds one, and on a device that holds plants of its own, the front page shows no such figure.</li>
+    <li>The figure on the front page, under its search, is the coldest night on record where Welwitschia mirabilis grows wild, every day, by the owner's choice of 28 November 2026. It is NASA POWER's lowest daily minimum over its years at the grid cell of a typical record. Beside it are the records and grid cells it rests on, where the records came from and on what day, and the rule they were counted by; under it, the species' six cards, drawn from its record as its own page draws them, each a link to that page.</li>
+    <li>Its photograph is shown with its author, its licence and the day its credit was read and, where iNaturalist marks it, in the species page's words: in cultivation, or not marked cultivated. A species whose lead photograph's credit has no such day is passed over for the next, as one without the figure is.</li>
+    <li>Where that species' record cannot give the figure, the first three species of the day's strip are read; where none of them holds one, the front page shows no such figure. A device that holds plants of its own shows the same front page.</li>
     <li>The not-found page of an address that is neither a species address nor a page of your own collection shows the first species of the day's strip, with its lead photograph, its author and licence, and the day its credit was read.</li>
   </ul>
   </details>

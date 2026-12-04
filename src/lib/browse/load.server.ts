@@ -11,7 +11,7 @@ import type { Blocks } from '$core/search-files';
 import { SHOW_BLOCK } from '$core/search-files';
 import { tileCredit } from '$lib/ui/ref/head';
 import { browseTableOf, browseCountsOf, isBrowseTable, keyAt, slugAt, BROWSE_FILE, BROWSE_COUNTS_FILE, BROWSE_UNBUILT, type BrowseTable, type BrowseCounts } from './table';
-import { prepared, runQuery, parseQuery, queryString, titleOf, pillsOf, whereOf, filtered, wholeCounts, onlyHere, allRows, regionCounts, lowAt, PAGE, EMPTY, GENUS_PAGE_MIN, type Prepared, type BrowseQuery, type BrowseAnswer } from './engine';
+import { prepared, runQuery, parseQuery, queryString, titleOf, pillsOf, whereOf, filtered, wholeCounts, onlyHere, allRows, regionCounts, lowAt, famsOf, PAGE, EMPTY, GENUS_PAGE_MIN, type Prepared, type BrowseQuery, type BrowseAnswer } from './engine';
 import { regionOf, REGIONS, level3Of } from './tdwg';
 import { slugify, withoutSign } from '$core/names';
 import { builtWords } from './sources';
@@ -208,7 +208,7 @@ export async function browseView(c: Loaded, platform: Platform, fetch: Fetch, ur
       ticked: r.ticked.map(regionLink),
       countries: r.countries.map((x) => ({ label: x.name, n: x.n, on: x.on, href: href({ r: [...x.regions], all: false }) })),
       modes: a.query.r.length > 1 ? { any: { label: 'any of these', n: a.modes.any, on: !a.query.all, href: href({ all: false }) }, all: { label: 'all of these', n: a.modes.all, on: a.query.all, href: href({ all: true }) } } : null,
-      families: a.families.map((f) => ({ label: f.name, value: f.slug, n: f.n, on: f.on, href: href({ f: f.on ? '' : f.slug }) })),
+      families: a.families.map((f) => ({ label: f.name, value: f.slug, n: f.n, on: f.on, href: href({ f: f.on ? famsOf(a.query.f).filter((x) => x !== f.slug).join(',') : f.slug }) })),
       familiesWith: a.familiesWith,
       ...(a.query.more !== 'f' && a.familiesWith > a.families.length ? { moreFamilies: href({ more: 'f' }) } : {}),
       genera: a.genera.map((g) => ({ label: g.name, value: g.slug, n: g.n, on: g.on, href: href({ g: g.on ? '' : g.slug }) })),

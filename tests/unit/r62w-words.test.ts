@@ -217,6 +217,9 @@ describe('the front page and the README (A2, A10, A35, visitor-words 10, 16, 17)
   it('the front page shows no species whole: no feature, no chart, no figures, no dossier read', () => {
     expect(home).not.toContain('This is what a species page with a habitat climate shows');
     expect(home).not.toMatch(/class="feature"|featureBlock|<Climograph|<Glance|cultivationSheet|climograph\(/);
+    // Round 194 (the review hand-off's 72, the owner's decision 5): the lead species' six cards under its figure, the species
+    // page's own component on the same record (`sixPropsOf`), each a link to that page; still no chart and no sheet.
+    expect(home.match(/<HabitatLine /g)).toHaveLength(1);
     // Round eighty-seven (plan D1, DESIGN-87: the owner's front page leads with one real figure and its trail): one species'
     // record is read, by the lead's rule alone (`leadFrom`, the strip's first species that holds the figure), for that
     // figure and where it came from; no feature, no chart, no sheet.
@@ -224,10 +227,12 @@ describe('the front page and the README (A2, A10, A35, visitor-words 10, 16, 17)
     expect(server).not.toMatch(/feature\b/);
     expect(server.match(/getDossier\(/g)).toHaveLength(1);
     // Round 135: Welwitschia mirabilis first (the owner's choice), the day's strip after it.
-    expect(server).toMatch(/const lead = await leadFrom\(\[\{ slug: LEAD_SLUG \}, \.\.\.featured\.filter\(\(f\) => f\.slug !== LEAD_SLUG\)\], async \(slug\) => \{ const k = await resolveSlug\(platform, fetch, slug, c\); return k \? getDossier\(platform, fetch, k, c\) : null; \}\)/);
+    // Round 194: the reading named (`readLead`), so the lead's six read the same record.
+    expect(server).toMatch(/const readLead = async \(slug: string\) => \{ const k = await resolveSlug\(platform, fetch, slug, c\); return k \? getDossier\(platform, fetch, k, c\) : null; \};\s*const lead = await leadFrom\(\[\{ slug: LEAD_SLUG \}, \.\.\.featured\.filter\(\(f\) => f\.slug !== LEAD_SLUG\)\], readLead\)/);
     const how = readFileSync('src/routes/about/how/+page.svelte', 'utf8');
     // Round eighty-five: a summary, then the rules folded under it.
-    expect(how).toMatch(/id="feature">The photographs on the front page<\/h3>\s*<p class="sum">The front page's photographs are picked by rule from the popular genera, not by hand\.<\/p>\s*<details class="full in-full"><summary>The rules in full(?:<span class="sr">[^<]*<\/span>)?<\/summary>\s*<ul class="rules">\s*<li>The front page's photographs are chosen by rule/);
+    // Round 194: the doors and the starters first, then the catalogue's strip.
+    expect(how).toMatch(/id="feature">The photographs on the front page<\/h3>\s*<p class="sum">The front page's doors and photographs are chosen by rule; its figure is one species, the owner's choice\.<\/p>\s*<details class="full in-full"><summary>The rules in full(?:<span class="sr">[^<]*<\/span>)?<\/summary>\s*<ul class="rules">\s*<li id="doors">Under the search, six doors/);
     expect(how).not.toMatch(/shown whole/);
   });
   it('the phone search placeholder fits', () => {

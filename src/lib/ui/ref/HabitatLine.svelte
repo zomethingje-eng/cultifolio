@@ -48,7 +48,8 @@
     coldHref = '#hardiness',
     genus = null,
     landFraction = null,
-    spotPlace = null
+    spotPlace = null,
+    page = null
   }: {
     months: M[];
     /** Round 114 (SPECIES 18): the months' 10th and 90th percentiles across the range, and the typical cell's elevation sentence. */
@@ -85,6 +86,12 @@
     coldHref?: string;
     /** Round 160: other species of the genus that hold a habitat climate, for a page with none. */
     genus?: { name: string; n: number; href: string } | null;
+    /**
+     * Round 194 (the review hand-off's 72, decision 5): the species page's address, for the six drawn elsewhere (the front
+     * page's lead). Each card is then a link to that page (`href`, `coldHref` and the page's #ground, given in full), with
+     * no panel and no line under the cards: the page holds them.
+     */
+    page?: string | null;
   } = $props();
   const yr = $derived(yearRain(months, annualRain));
   /** Round 182 (68.24): the twelve monthly medians added, said on the card where it is more than a tenth from the card's figure. */
@@ -175,7 +182,7 @@
 {#snippet fig(s: string)}{@const p = vu(s)}<b class="fig">{p[0]}{#if p[1]}<small>{' '}{p[1]}</small>{/if}</b>{/snippet}
 {#snippet face(k: K, short: string, long: string, source: string, sourceName: string)}
   <div class="card m-{k}" class:on={open === k}>
-    <dt><button type="button" class="open" id="six-btn-{k}" aria-expanded={open === k} aria-controls="six-{k}" onclick={() => toggle(k)}>{LABEL[k]}</button></dt>
+    <dt>{#if page}<a class="open" href={k === 'cold' ? (six?.cold.floor != null ? coldHref : href) : k === 'ground' ? `${page}#ground` : href}>{LABEL[k]}</a>{:else}<button type="button" class="open" id="six-btn-{k}" aria-expanded={open === k} aria-controls="six-{k}" onclick={() => toggle(k)}>{LABEL[k]}</button>{/if}</dt>
     <dd>
       {@render body(k)}
       <span class="what"><span class="long">{long}</span><span class="short">{short}</span></span>
@@ -212,7 +219,9 @@
       {@render face('ground', six.ground.range ? 'median elevation' : six.ground.m != null ? 'typical cell\'s elevation' : 'elevation not in the record', six.ground.range ? 'the median elevation across the range' : six.ground.m != null ? 'the elevation of the typical cell' : 'elevation not in this page\'s record', `ETOPO 2022${six.ground.range ? ` · ${n(six.ground.range.cells, 'cell', 'cells')}` : six.ground.m != null ? ' · 1 typical cell' : ''}`, 'ETOPO 2022')}
     </dl>
     <!-- The panels: each card's second and third lines, its chart, its source in full and the day read, and the way to the
-         section with the working. Closed, in the HTML the server sends (round 156; the look hand-off's 50). -->
+         section with the working. Closed, in the HTML the server sends (round 156; the look hand-off's 50). Drawn elsewhere
+         (`page`, round 194), the cards are links and the page holds the panels. -->
+    {#if !page}
     <div class="panels">
       <details class="sixpanel m-cold" id="six-cold" name="six" aria-labelledby="six-btn-cold" ontoggle={(e) => sync('cold', e)}>
         <summary>Cold: its range, its working and the day read</summary>
@@ -304,6 +313,7 @@
       <p class="hsite" id="site-line"><a href="/about">Cultifolio</a> is a free plant reference. Every figure names its source, and your own plants stay on your device unless you turn on sync.</p>
       <div class="htap"><span>Tap a figure for its range, its working and its day read.</span><UnitSwitch /></div>
     </div>
+    {/if}
   {:else}
     <!-- Round 160 (the look hand-off's 54): no cards and no dashes; the state, its reason in the page's own words, and the
          way to the relatives that hold a climate. Nothing of theirs is shown here (rule 3). -->
@@ -326,9 +336,9 @@
   .m-light { --mc: var(--m-light); } .m-air { --mc: var(--m-air); } .m-ground { --mc: var(--m-ground); }
   dt { margin: 0; }
   /* The card is one control: its label is the button, and the button's area covers the card. */
-  button.open { all: unset; cursor: pointer; font-family: var(--ui); font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mc); }
-  button.open::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-card); }
-  button.open:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .open { all: unset; cursor: pointer; font-family: var(--ui); font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mc); }
+  .open::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-card); }
+  .open:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 2px; }
   /* A dotted word inside a card is its own control, above the card's. Its tip keeps the position the tip has everywhere
      (absolute, under the word) and only rises above the cards: made relative here until round 168, it was laid out inside
      the card, and a pointer resting on "DLI" stretched every card of the row. */

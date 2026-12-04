@@ -44,7 +44,7 @@
 
   <section aria-labelledby="what">
     <h2 id="what">What the reference is</h2>
-    <p>The reference {held} <b>{countText(shown.species)}</b> species pages, one for each species, named as the World Checklist of Vascular Plants of the Royal Botanic Gardens, Kew names it. <a href="/about/how#list">Which species are here</a> was decided by a stated rule, not by hand.</p>
+    <p>The reference {held} <b>{countText(shown.species)}</b> species pages, one for each species, named as the World Checklist of Vascular Plants of the Royal Botanic Gardens, Kew names it. <a href="/about/how#list">Which species are here</a> was decided by a stated rule, not by hand. It is for people who grow plants outdoors, in a greenhouse, on a windowsill or under lights.</p>
     <p>Each page gathers what public sources hold about its species: the native range in Kew's regions, wild records from GBIF, kept only where they lie inside that range, the habitat's climate month by month, openly licensed photographs with their credits, and the opening paragraph of its Wikipedia article, quoted. <b>{countText(shown.withClimate)}</b> of the pages have a habitat climate. A figure that could not be worked out is said to be missing, never filled in.</p>
     <p>Beside the reference is a record of your own plants: their numbers, spaces, waterings, sowings and photographs, with a plant's space set beside its species' habitat figures where the reference has them.</p>
   </section>

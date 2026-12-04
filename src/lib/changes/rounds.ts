@@ -140,6 +140,19 @@ export const ROUNDS: readonly Round[] = [
     ]
   },
   {
+    n: 194,
+    date: '2026-12-04',
+    reader: 'The front page says what the reference is for, opens doors by family, and shows one species in six figures.',
+    lines: [
+      "The front page leads with the climate each plant comes from, with both counts: the species with a habitat climate, of all.",
+      "Six doors under the search, such as Orchids and Aroids, each open a list of Kew's families, with the count it lists.",
+      'The lead figure is headed as a figure from the reference, and its photograph says whether it was in cultivation.',
+      "Under it, the same species' six figure cards, each a link to its page.",
+      'A few to start with shows one species a day from each door, the most grown with a photograph; Changed lately is at the foot.',
+      'Browse takes several families in one address, and its rows on the front page use plain words.'
+    ]
+  },
+  {
     n: 193,
     date: '2026-12-04',
     reader: "The editor's desk keeps up as reports grow: a page at a time, a list of what changed, and slips to correct.",

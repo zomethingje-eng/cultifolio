@@ -277,7 +277,7 @@
       </div>
     {/each}
   </div>
-    {#if q.trim()}<p class="foot">↑ ↓ to move · Enter opens the row marked; a full species name typed comes first · botanical names and English names are searched · names from Kew's checklist, regions from TDWG</p>{/if}
+    {#if q.trim()}<p class="foot">↑ ↓ to move · Enter opens the row marked; a full species name typed comes first · botanical names and English names are searched · names from Kew's checklist</p>{/if}
   </div>
   <span class="sr" id="{id}-note">{note ?? ''}</span>
   <span class="sr" role="status" aria-live="polite">{status}</span>

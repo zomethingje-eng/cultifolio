@@ -49,7 +49,8 @@ export interface Lead {
   /** The extremes' source as the record states it. */
   power: string | null;
   /** Always with the day its credit was read (M2); null is kept in the type for a lead of an older shape. */
-  photo: { src: string; alt: string; lic: string; who: string; via: string; read: string; href: string } | null;
+  /** Round 194 (72.19): `captive`, iNaturalist's mark on the photograph where its source marks it (said in the species page's words). */
+  photo: { src: string; alt: string; lic: string; who: string; via: string; read: string; href: string; captive?: boolean | null } | null;
 }
 
 const DAY = /^\d{4}-\d{2}-\d{2}/;
@@ -85,7 +86,7 @@ export function leadOf(d: Pick<Dossier, 'slug' | 'name' | 'climate' | 'distribut
     place: c.place ?? null,
     from: { download, href: doi, day },
     power: c.src.extremes ?? null,
-    photo: { src: imgUrl(photoAt(hero.thumb, 'medium')), alt: `${d.name.scientific}${hero.place ? `, ${hero.place}` : ''}`, lic: cp.lic, who: cp.whoAlone, via: VIA[hero.src] ?? hero.src, read, href: hero.page ?? hero.url }
+    photo: { src: imgUrl(photoAt(hero.thumb, 'medium')), alt: `${d.name.scientific}${hero.place ? `, ${hero.place}` : ''}`, lic: cp.lic, who: cp.whoAlone, via: VIA[hero.src] ?? hero.src, read, href: hero.page ?? hero.url, captive: hero.captive ?? null }
   };
 }
 

@@ -10,6 +10,7 @@
   import { myMonthsShift } from '$climate/my-months';
   import UnitSwitch from '$lib/ui/ref/UnitSwitch.svelte';
   import HabitatLine from '$lib/ui/ref/HabitatLine.svelte';
+  import { sixPropsOf } from '$lib/ui/ref/six-props';
   import { SPAN_WORDS } from '$climate/small-scale';
   import Term from '$lib/ui/ref/Term.svelte';
   import Placeholder from '$lib/ui/Placeholder.svelte';
@@ -814,7 +815,8 @@
   {#if glance || (!unchecked && d.climate.status !== 'refused')}
     <div class="sixw">
       {#if glance}
-        <HabitatLine months={d.climate.status === 'ok' ? d.climate.months : []} p10={d.climate.status === 'ok' ? d.climate.p10 : null} p90={d.climate.status === 'ok' ? d.climate.p90 : null} elevation={d.climate.status === 'ok' ? (d.climate.src.elevation ?? null) : null} elevationRange={d.climate.status === 'ok' ? (d.climate.elevationRange ?? null) : null} extremes={glance.ex} landFraction={d.climate.status === 'ok' ? (d.climate.landFraction ?? null) : null} spotPlace={d.climate.status === 'ok' ? (d.climate.place ?? null) : null} annualRain={d.climate.status === 'ok' ? (d.climate.annualRain ?? null) : null} year={sheet.year} {readerLat} units={u} {few} fewHref="#few-records" {coarse} records={d.climate.status === 'ok' ? d.climate.records : null} cells={d.climate.status === 'ok' ? d.climate.cells : null} href="#s-climate" coldHref={extremesShown ? '#hardiness' : '#s-climate'} src={d.climate.status === 'ok' ? { ...d.climate.src, climateDay: d.upstream['climate']?.at ?? null, extremesDay: d.upstream['climate.extremes']?.at ?? d.upstream['climate']?.at ?? null } : null} />
+        <!-- Round 194: the six's figures by one reading of the record (`sixPropsOf`), as the front page draws its lead's. -->
+        <HabitatLine {...sixPropsOf(d)!} year={sheet.year} {readerLat} units={u} fewHref="#few-records" href="#s-climate" coldHref={extremesShown ? '#hardiness' : '#s-climate'} />
       {:else}
         <!-- No habitat climate: the band says the state and why, in the Climate section's words (round 103; rule 2). -->
         <HabitatLine months={[]} units={u} state={d.climate.status === 'pending' ? 'pending' : 'none'} why={climWhy} genus={genusClimate} />

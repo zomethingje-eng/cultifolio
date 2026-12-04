@@ -32,7 +32,10 @@ export interface BrowseQuery {
   r: string[];
   /** All of the ticked regions, not any. */
   all: boolean;
-  /** A family's address (`slugify`), or ''. */
+  /**
+   * A family's address (`slugify`), or ''. Round 194 (the review hand-off's 72): or several, joined by commas (at most
+   * eight), so a door of the front page that opens more than one of Kew's families is one address: any of them.
+   */
   f: string;
   /** A genus's address, or ''. */
   g: string;
@@ -71,12 +74,12 @@ export function parseQuery(p: URLSearchParams): BrowseQuery {
   const gone = [...new Set([...asked, ...p.getAll('gone').flatMap((x) => x.split(','))].map((x) => x.trim().toUpperCase()).filter((x) => CODE_SHAPE.test(x) && !codeOf(x)))].slice(0, 40);
   const at = Math.floor(Number(p.get('at')));
   const inn = codeOf(p.get('in') ?? '') ?? '';
-  const f = (p.get('f') ?? '').toLowerCase(), g = (p.get('g') ?? '').toLowerCase();
+  const f = [...new Set((p.get('f') ?? '').toLowerCase().split(',').filter((x) => SLUG.test(x)))].slice(0, 8).join(','), g = (p.get('g') ?? '').toLowerCase();
   const more = p.get('more');
   return {
     r,
     all: p.get('m') === 'all' && r.length > 1,
-    f: SLUG.test(f) ? f : '',
+    f,
     g: SLUG.test(g) ? g : '',
     climate: p.get('climate') === '1',
     grown: p.get('grown') === '1',
@@ -109,6 +112,10 @@ export function queryString(q: BrowseQuery, o: Partial<BrowseQuery> = {}): strin
   if (x.more) p.push(`more=${x.more}`);
   return p.length ? `?${p.join('&')}` : '';
 }
+/** The families a query names (round 194: one address may name several, `famsOf`). */
+export const famsOf = (f: string): string[] => (f ? f.split(',') : []);
+/** The families' places in the table, a name the table does not hold as -2 (it matches nothing); null for no family filter. */
+const famSet = (p: Prepared, f: string): Set<number> | null => (f ? new Set(famsOf(f).map((x) => p.familyBySlug.get(x) ?? -2)) : null);
 /** Whether a query filters at all (a filtered view is not for search engines; C2). */
 export const filtered = (q: BrowseQuery): boolean => !!(q.r.length || q.f || q.g || q.climate || q.grown);
 
@@ -317,14 +324,14 @@ export function runQuery(p: Prepared, asked: BrowseQuery): BrowseAnswer {
   // Nothing counted, nothing to filter by: the filter asked is not applied, and the answer's query says so (S1).
   const state = grownState(p);
   const q: BrowseQuery = state === 'none' && asked.grown ? { ...asked, grown: false } : asked;
-  const fam = q.f ? p.familyBySlug.get(q.f) ?? -2 : -1;
+  const fam = famSet(p, q.f);
   const gen = q.g ? p.genusBySlug.get(q.g) ?? -2 : -1;
   const k = ticked(q.r, q.all, q.only);
   // Each species' failed filters, as bits: the result is those with none; a choice's count those failing only its own.
   const fail = new Uint8Array(n);
   for (let i = 0; i < n; i++) {
     let m = 0;
-    if (fam !== -1 && t.family[i] !== fam) m |= F;
+    if (fam && !fam.has(t.family[i])) m |= F;
     if (gen !== -1 && p.genus[i] !== gen) m |= G;
     if (q.climate && t.climate[i] !== 'o') m |= C;
     if (q.grown && !(t.grown[i] > 0)) m |= W;
@@ -342,16 +349,15 @@ export function runQuery(p: Prepared, asked: BrowseQuery): BrowseAnswer {
     if (!(fail[i] & ~F) && t.family[i] >= 0) fc[t.family[i]]++;
     if (!(fail[i] & ~G)) gc[p.genus[i]]++;
   }
-  const choices = (names: string[], counts: Int32Array, on: number, shown: number) => {
-    const all = names.map((name, i) => ({ slug: slugify(name), name, n: counts[i], on: i === on })).filter((c) => c.n > 0 || c.on);
+  const choices = (names: string[], counts: Int32Array, on: (i: number) => boolean, shown: number) => {
+    const all = names.map((name, i) => ({ slug: slugify(name), name, n: counts[i], on: on(i) })).filter((c) => c.n > 0 || c.on);
     all.sort((a, b) => b.n - a.n || nameOrder(a.name, b.name));
     const top = shown ? all.slice(0, shown) : all;
-    const chosen = all.find((c) => c.on);
-    if (chosen && !top.includes(chosen)) top.unshift(chosen);
+    for (const chosen of all.filter((c) => c.on).reverse()) if (!top.includes(chosen)) top.unshift(chosen);
     return { list: top, with: all.filter((c) => c.n > 0).length };
   };
-  const fams = choices(t.families, fc, fam, q.more === 'f' ? 0 : FAMILIES_SHOWN);
-  const gens = choices(p.genera, gc, gen, q.more === 'g' ? 0 : GENERA_SHOWN);
+  const fams = choices(t.families, fc, (i) => !!fam?.has(i), q.more === 'f' ? 0 : FAMILIES_SHOWN);
+  const gens = choices(p.genera, gc, (i) => i === gen, q.more === 'g' ? 0 : GENERA_SHOWN);
 
   const flags = {
     climate: q.climate ? total : without(C, (i) => t.climate[i] === 'o'),
@@ -445,12 +451,12 @@ export function runQuery(p: Prepared, asked: BrowseQuery): BrowseAnswer {
 export function allRows(p: Prepared, asked: BrowseQuery): number[] {
   const t = p.t;
   const q: BrowseQuery = p.grownCounted === 0 && asked.grown ? { ...asked, grown: false } : asked; // not counted: not applied (S1)
-  const fam = q.f ? p.familyBySlug.get(q.f) ?? -2 : -1;
+  const fam = famSet(p, q.f);
   const gen = q.g ? p.genusBySlug.get(q.g) ?? -2 : -1;
   const k = ticked(q.r, q.all, q.only);
   const out: number[] = [];
   for (let i = 0; i < t.n; i++) {
-    if (fam !== -1 && t.family[i] !== fam) continue;
+    if (fam && !fam.has(t.family[i])) continue;
     if (gen !== -1 && p.genus[i] !== gen) continue;
     if (q.climate && t.climate[i] !== 'o') continue;
     if (q.grown && !(t.grown[i] > 0)) continue;
@@ -522,7 +528,8 @@ export function nativeNamesOf(p: Prepared, code: string): string[] {
 /** What a view holds, in a few words: "Apocynaceae native to Namibia". */
 export function titleOf(p: Prepared, asked: BrowseQuery): string {
   const q: BrowseQuery = p.grownCounted === 0 && asked.grown ? { ...asked, grown: false } : asked; // not counted: not said (S1)
-  const fam = q.f ? p.t.families[p.familyBySlug.get(q.f) ?? -1] : undefined;
+  const famNames = famsOf(q.f).map((x) => p.t.families[p.familyBySlug.get(x) ?? -1]).filter((x): x is string => !!x);
+  const fam = famNames.length ? (famNames.length > 1 ? `${famNames.slice(0, -1).join(', ')} or ${famNames.at(-1)}` : famNames[0]) : undefined;
   const gen = q.g ? p.genera[p.genusBySlug.get(q.g) ?? -1] : undefined;
   const what = gen ?? fam ?? (filtered(q) ? 'Species' : 'Every species in the reference');
   const country = q.r.length ? countryOfCodes(q.r) : undefined;
@@ -539,7 +546,7 @@ export function pillsOf(p: Prepared, q: BrowseQuery): Array<{ label: string; que
   else for (const c of q.r) { const rest = q.r.filter((x) => x !== c); out.push({ label: `Native to ${regionOf(c)!.label}`, query: { r: rest, ...(rest.length ? {} : { only: false }) } }); }
   if (q.all && q.r.length > 1) out.push({ label: 'All of these regions', query: { all: false } });
   if (q.only && q.r.length) out.push({ label: 'Only there', query: { only: false } });
-  if (q.f) out.push({ label: `Family: ${p.t.families[p.familyBySlug.get(q.f) ?? -1] ?? q.f}`, query: { f: '' } });
+  for (const f of famsOf(q.f)) out.push({ label: `Family: ${p.t.families[p.familyBySlug.get(f) ?? -1] ?? f}`, query: { f: famsOf(q.f).filter((x) => x !== f).join(',') } });
   if (q.g) out.push({ label: `Genus: ${p.genera[p.genusBySlug.get(q.g) ?? -1] ?? q.g}`, query: { g: '' } });
   if (q.climate) out.push({ label: 'Habitat climate known', query: { climate: false } });
   if (q.grown) out.push({ label: 'Grown, per iNaturalist', query: { grown: false } });

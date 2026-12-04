@@ -78,7 +78,9 @@ describe('each place the year\'s rain is shown names which figure it is', () => 
     expect(compare).toContain("'Rain a year (sum of monthly medians)'");
     expect(compare).toMatch(/cols\.every\(\(c\) => !c\.rainYr \|\| c\.rainYr\.cells\)/); // one kind of figure across the row
     const species = code('src/routes/species/[slug]/+page.svelte');
-    expect(species).toContain("annualRain={d.climate.status === 'ok' ? (d.climate.annualRain ?? null) : null}");
+    // Round 194: the six's figures by one reading of the record (`sixPropsOf`), shared with the front page.
+    expect(species).toContain('<HabitatLine {...sixPropsOf(d)!}');
+    expect(code('src/lib/ui/ref/six-props.ts')).toContain('annualRain: c.annualRain ?? null');
     expect(species).toContain('annualRain: d.climate.annualRain ?? null');
   });
   it("the chart's alternative names its total as the bars' own", () => {

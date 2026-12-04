@@ -261,7 +261,8 @@ describe("the labels page's picks (the key list, cultifolio.labelsPicked)", () =
 
 describe("the front page's photographs (H72; round eighty-four, the owner's decision 4)", () => {
   it("the genera, the photographs a species needs, the order and the day's share are what the strip's rule does", async () => {
-    const s = said('how', "The front page's photographs are chosen by rule");
+    // Round 194: the strip is the catalogue's addresses'; the front page's six are the doors' (#starters).
+    const s = said('how', "The catalogue's addresses show a strip chosen by rule");
     expect(s.text).toMatch(/from the "Popular genera", most grown first/);
     const of = said('how', 'Of each such genus, one species with');
     const photos = numberWord(claim(of, /with (\w+) photographs or more and a habitat climate/));

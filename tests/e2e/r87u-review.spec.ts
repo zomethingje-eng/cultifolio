@@ -82,8 +82,9 @@ test('r87u 4: the lead\'s photograph is preloaded, the strip\'s is not (S6)', as
 test('r87u 5: the Browse table\'s region count is /region\'s, and it says no map (B1) @phone', async ({ page }) => {
   await page.goto('/'); await ready(page);
   const row = page.locator('table.browse tr').first();
-  await expect(row.locator('a')).toHaveText('By region');
-  await expect(row.locator('td.note')).toHaveText("TDWG's botanical countries, continent by continent");
+  // Round 194 (72.17): plain words; /region names TDWG.
+  await expect(row.locator('a')).toHaveText('By country or region');
+  await expect(row.locator('td.note')).toHaveText('continent by continent');
   const n = (await row.locator('td.n').innerText()).trim();
   await page.goto('/region'); await ready(page);
   // /region: "… and the 14 "botanical countries" Kew gives ranges in." On the base the front page said 3.
