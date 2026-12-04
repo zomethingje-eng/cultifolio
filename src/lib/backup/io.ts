@@ -1,4 +1,5 @@
 /** Browser wiring for backups: the vault in, a download out, and a file back in. */
+import { markRestore } from '$lib/growers/moments';
 import { PAGE_IN_DEMO } from '$lib/db/demo';
 import { collection } from '$lib/db/collection.svelte';
 import { getPhotoBlobs, putPhotoBlobs, deletePhotoBlobs, photoBlobIds, getMeta, setMeta, changeKeys, openStaging, underReplaceLock } from '$lib/db/vault';
@@ -166,6 +167,7 @@ export async function restoreBackup(o: Opened, mode: 'merge' | 'replace', onProg
   if (PAGE_IN_DEMO) throw new Error(SAMPLE_REFUSAL); // the page's collection (round sixty-seven; triage-66 V3)
   if (mode === 'replace') {
     const r = await replaceFromBackup(o, onProgress);
+    markRestore(); // round 189 (65.26): no request for a report for 30 days after a restore
     return { ...r, countedAsBackup: await countedAsBackup() };
   }
   // A merge into a device that held nothing leaves it exactly the file: a backup of it exists, and is counted.
@@ -214,6 +216,7 @@ export async function restoreBackup(o: Opened, mode: 'merge' | 'replace', onProg
   // And the pixels already here of a photograph the file removed: bytes nothing names now, with sync or without (round
   // eighty-two; the independent review's 38). Off the page's path.
   if (changes.length) void collection.sweepPixels().catch(() => 0);
+  if (changes.length) markRestore(); // round 189 (65.26)
   return { changes: changes.length, photos, photosMissing: o.missingPixels.length, settingsRestored: applyDeviceSettings(o.file.settings), countedAsBackup: counted };
 }
 

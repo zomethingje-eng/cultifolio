@@ -15,6 +15,7 @@
   import { collection } from '$lib/db/collection.svelte';
   import { settingAlong } from './from-record';
   import { growerKeys, myReports } from './client';
+  import { lossAnswered } from './moments';
 
   type C = { rid: string; report: unknown; grower: { id: string; name: string; reports: number; recognised: string | null }; photo: string | null; posted: string; updated: string | null; helpful: number };
   let { cards, guide, speciesKey, speciesName, slug, temp, tallies = {}, habitat = null, relatives = null, gbifKey = null }: {
@@ -40,18 +41,37 @@
   let mounted = $state(false);
   /** The reader's own plants of this species, growing, by name: the button opens the one, asks among several, offers two ways for none. */
   const minePlants = $derived(mounted && collection.ready ? collection.accessions.filter((a) => a.status === 'growing' && a.taxonName.toLowerCase() === speciesName.toLowerCase()) : []);
+  /**
+   * Round 189 (65.16): the reader's plants of it that died or failed, whose loss is not yet written up or put away: "no
+   * plant of it in your record" was said of a plant the record holds.
+   */
+  const goneMine = $derived(mounted && collection.ready ? collection.accessions.filter((a) => (a.status === 'dead' || a.deacc === 'died' || a.deacc === 'failed') && a.taxonName.toLowerCase() === speciesName.toLowerCase() && !lossAnswered(collection.settingRecord(`report-${a.id}`))) : []);
+  const goneOn = (a: { id: string; deaccOn?: string | null }) => collection.events(a.id).filter((e) => e.t === 'death').sort((x, y) => (x.d < y.d ? 1 : -1))[0]?.d ?? a.deaccOn ?? null;
   let own = $state<C | null>(null);
-  let mine = $state<{ setting: string | null; hemisphere: 'north' | 'south' | null }>({ setting: null, hemisphere: null });
+  let mine = $state<{ setting: string | null; hemisphere: 'north' | 'south' | null; usda?: string | null }>({ setting: null, hemisphere: null });
 
   const list = $derived(cards ?? []);
-  const tally = $derived(counts(list.map((c) => ({ report: c.report as Report, grower: c.grower.id }))));
+  const tally = $derived(counts(list.map((c) => ({ report: c.report as Report, grower: c.grower.id, rid: c.rid }))));
+  /** Round 187 (65.9): under each tile, how many of the reports it counts are from records and how many from memory. */
+  const basisLine = (x: { basis: { record: number; memory: number } }) => [x.basis.record ? `${x.basis.record} from records` : '', x.basis.memory ? `${x.basis.memory} from memory` : ''].filter(Boolean).join(', ');
   const losses = $derived(list.filter((c) => (c.report as Report).kind === 'loss').length);
   const tile = (n: string) => tally.tiles.find((x) => x.name === n)!;
+  const ts = $derived(tile('Setting'));
+  const tm = $derived(tile('Medium'));
+  const tw = $derived(tile('Watered'));
+  const tl = $derived(tile('Longest held'));
+  const tc = $derived(tile('Coldest night come through'));
+  const tg = $derived(tile('Germination'));
+  const tf = $derived(tile('First flowered'));
   const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
   /** The part most of the reports holding a medium name, with how many name it. */
   const topPart = $derived(tile('Medium').under.find((u) => u.label.endsWith(' named')) ?? null);
 
-  /** The nearest-first rule, in points (GROWERS 36): the same setting 2, both indoors or both outside 1; the same hemisphere 1. */
+  /**
+   * The nearest-first rule, in points (GROWERS 36): the same setting 2, both indoors or both outside 1; the same hemisphere
+   * 1; round 187 (65.2): the same USDA zone as the one the reader states with their grower's name 1, a zone either side
+   * half a point. A zone is only compared where both sides stated one.
+   */
   const OUTSIDE = new Set(['outdoors', 'greenhouse', 'coldframe']);
   function nearness(r: Report): { points: number; why: string[] } {
     const why: string[] = [];
@@ -61,6 +81,9 @@
       else if (OUTSIDE.has(r.setting) === OUTSIDE.has(mine.setting)) { points += 1; why.push(OUTSIDE.has(r.setting) ? 'both outside' : 'both indoors'); }
     }
     if (mine.hemisphere && r.hemisphere === mine.hemisphere) { points += 1; why.push('same hemisphere'); }
+    const z = (s: string | null | undefined) => (s && /^(\d{1,2})([ab]?)$/.test(s) ? Number(s.replace(/[ab]$/, '')) : null);
+    const mz = z(mine.usda), rz = z(r.climate?.usda);
+    if (mz != null && rz != null) { if (mz === rz) { points += 1; why.push('same zone'); } else if (Math.abs(mz - rz) === 1) { points += 0.5; why.push('a zone either side'); } }
     return { points, why };
   }
   const ordered = $derived.by(() => {
@@ -73,7 +96,7 @@
     return xs.sort((a, b) => (at(a) < at(b) ? 1 : -1));
   });
   const shown = $derived(ordered.slice(0, 3));
-  const canNear = $derived(!!(mine.setting || mine.hemisphere));
+  const canNear = $derived(!!(mine.setting || mine.hemisphere || mine.usda));
   // Round 149 (the owner's decision): nearest the reader's conditions is this section's default once they are read on the
   // device; until then, and for a reader with none, Newest. A reader's own choice is kept.
   let picked = false;
@@ -97,7 +120,7 @@
         setting = [...n].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
       }
       const lat = collection.locations.find((l) => l.lat != null)?.lat ?? null;
-      mine = { setting, hemisphere: lat == null ? null : lat < 0 ? 'south' : 'north' };
+      mine = { setting, hemisphere: lat == null ? null : lat < 0 ? 'south' : 'north', usda: collection.growerClimate.usda };
     };
     // The reader's own report waiting here, shown to them alone and in no count. Asked once the collection is open (round
     // 172; the review hand-off's 63.5): on a full load it is not yet open when this mounts, the grower's key read as none,
@@ -139,9 +162,12 @@
       {#if minePlants.length > 1}
         <p class="small">Which plant?</p>
         <ul class="small">{#each minePlants as p (p.id)}<li><a href="/plants/{encodeURIComponent(p.id)}/report">{p.acc ?? p.id}</a></li>{/each}</ul>
+      {:else if goneMine.length}
+        <ul class="small" id="write-gone">{#each goneMine as p (p.id)}{@const on = goneOn(p)}<li>Your {p.acc ?? p.id} {p.deacc === 'failed' ? 'failed' : 'died'}{on ? ` on ${on}` : ''}. <a href="/plants/{encodeURIComponent(p.id)}/report?kind=loss">Write up what happened?</a></li>{/each}</ul>
+        <p class="gways"><a class="btn" id="write-memory" href="/growers/write?species={slug}">Write from memory</a></p>
       {:else}
         <p class="small">You have no plant of it in your record.</p>
-        <p class="gways"><a class="btn" href="/plants/new?species={encodeURIComponent(speciesName)}{gbifKey != null ? `&key=${gbifKey}` : ''}">Add it to my plants first</a> <a class="btn" id="write-memory" href="/growers/write?species={slug}">Write from memory</a></p>
+        <p class="gways"><a class="btn" href="/plants/new?species={encodeURIComponent(speciesName)}{gbifKey != null ? `&key=${gbifKey}` : ''}&then=report">Add it to my plants first</a> <a class="btn" id="write-memory" href="/growers/write?species={slug}">Write from memory</a></p>
       {/if}
     </div>
   {/if}
@@ -157,12 +183,17 @@
       <div class="tiles" id="growers-tiles" role="group" aria-label="Counts across growers' reports">
         <p class="tileshead small"><span class="pill a">Growers' records</span> <span class="faint">{tally.reports} reports from {tally.growers} growers</span></p>
         <div class="tilegrid">
-          <div class="gtile"><span class="eyebrow">Setting</span><b>{cap((tile('Setting').value as string[]).join(' and '))}</b><span class="small faint">{tile('Setting').under[0].n} of {tally.reports}{#each tile('Setting').under.slice((tile('Setting').value as string[]).length) as u (u.label)} · {u.label} {u.n}{/each}</span></div>
-          <div class="gtile"><span class="eyebrow">Medium</span><b>{tile('Medium').value ? cap((tile('Medium').value as string[]).join(' and ')) : 'Not recorded'}</b><span class="small faint">{#if tile('Medium').holding}{tile('Medium').under[0].n} of {tile('Medium').holding} that recorded one{#if topPart} · {topPart.label.replace(' named', '')} named by {topPart.n}{/if}{:else}none of {tally.reports} recorded one{/if}</span>{#if habitat}<span class="hab">Habitat: soil pH and texture not read yet</span>{/if}</div>
-          <div class="gtile"><span class="eyebrow">Watered</span><b>{tile('Watered').value != null ? `Every ${tile('Watered').value} days` : 'Not recorded'}</b><span class="small faint">{#if tile('Watered').holding}middle of {tile('Watered').holding} · range {tile('Watered').extra?.min} to {tile('Watered').extra?.max}{:else}none of {tally.reports} recorded it{/if}</span>{#if habitat}<span class="hab">Habitat: {habitat.rain} of rain a year{habitat.fog ? '; fog and dew are not measured' : ''}</span>{/if}</div>
-          <div class="gtile"><span class="eyebrow">Longest held</span><b>{tile('Longest held').value != null ? cap(ageWords(tile('Longest held').value as number)) : 'Not recorded'}</b><span class="small faint">of {tile('Longest held').holding}</span></div>
-          <div class="gtile"><span class="eyebrow">Coldest night come through</span><b>{tile('Coldest night come through').value != null ? temp(tile('Coldest night come through').value as number) : 'Not recorded'}</b><span class="small faint">of {tile('Coldest night come through').holding} that recorded one</span>{#if habitat?.low && habitat.years}<span class="hab">Habitat: record low {habitat.low} in {habitat.years} years</span>{/if}</div>
-          <div class="gtile"><span class="eyebrow">Lost</span><b>{losses} of {tally.reports}</b><span class="small faint">{tile('Lost').under.map((u) => `${u.label.toLowerCase()} ${u.n}`).join(' · ') || 'none reported'}</span></div>
+          <!-- Round 187 (65.9): no tie and no value of one report is a headline; Watered and Medium count living plants, the
+               lost apart; the coldest is the lowest of those that say one, with its setting and linked to its report;
+               under each tile, how many are from records and how many from memory (rule 7). -->
+          <div class="gtile" id="tile-setting"><span class="eyebrow">Setting</span><b>{ts.value ? cap(ts.value as string) : cap(ts.note ?? 'not said')}</b><span class="small faint">{#if ts.value}{ts.under[0].n} of {tally.reports}{#each ts.under.slice(1) as u (u.label)} · {u.label} {u.n}{/each}{:else}{ts.under.map((u) => `${u.label} ${u.n}`).join(' · ')}{/if}</span><span class="small faint tbasis">{basisLine(ts)}</span></div>
+          <div class="gtile" id="tile-medium"><span class="eyebrow">Medium, living plants</span><b>{tm.value ? cap(tm.value as string) : tm.holding ? cap(tm.note ?? 'not said') : 'Not recorded'}</b><span class="small faint">{#if tm.holding}{tm.value ? `${tm.under[0].n} of ${tm.holding} that recorded one` : tm.under.filter((u) => !u.label.endsWith(' named')).map((u) => `${u.label} ${u.n}`).join(' · ')}{#if topPart} · {topPart.label.replace(' named', '')} named by {topPart.n}{/if}{:else}none of {tm.of} living recorded one{/if}{#if tm.lostApart} · {tm.lostApart} lost, counted apart{/if}</span>{#if tm.holding}<span class="small faint tbasis">{basisLine(tm)}</span>{/if}{#if habitat}<span class="hab">Habitat: soil pH and texture not read yet</span>{/if}</div>
+          <div class="gtile" id="tile-watered"><span class="eyebrow">Watered, living plants</span><b>{tw.value != null ? `${tw.value} times a year` : tw.holding ? cap(tw.note ?? '') : 'Not recorded'}</b><span class="small faint">{#if tw.holding > 1}middle of {tw.holding} · range {tw.extra?.min} to {tw.extra?.max}{:else if tw.holding === 1}{tw.extra?.min} times a year{:else}none of {tw.of} living recorded it{/if}{#if tw.lostApart} · {tw.lostApart} lost, counted apart{/if}</span>{#if tw.holding}<span class="small faint tbasis">{basisLine(tw)}</span>{/if}{#if habitat}<span class="hab">Habitat: {habitat.rain} of rain a year{habitat.fog ? '; fog and dew are not measured' : ''}</span>{/if}</div>
+          <div class="gtile" id="tile-held"><span class="eyebrow">Longest held</span><b>{tl.value != null ? cap(ageWords(tl.value as number)) : 'Not recorded'}</b><span class="small faint">of {tl.holding}</span>{#if tl.holding}<span class="small faint tbasis">{basisLine(tl)}</span>{/if}</div>
+          <div class="gtile" id="tile-coldest"><span class="eyebrow">Coldest night come through</span><b>{tc.value != null ? `Lowest of ${tc.holding}: ${temp(tc.value as number)}` : 'Not recorded'}</b>{#if tc.value != null}<span class="small faint">{tc.detail}{#if tc.rid} · <a href="/growers/report/{tc.rid}">its report</a>{/if}</span><span class="small faint tbasis">{basisLine(tc)}</span>{:else}<span class="small faint">none of {tally.reports} recorded one</span>{/if}{#if habitat?.low && habitat.years}<span class="hab">Habitat: record low {habitat.low} in {habitat.years} years</span>{/if}</div>
+          <div class="gtile" id="tile-lost"><span class="eyebrow">Lost</span><b>{losses} of {tally.reports}</b><span class="small faint">{tile('Lost').under.map((u) => `${u.label.toLowerCase()} ${u.n}`).join(' · ') || 'none reported'}</span></div>
+          {#if tg.holding}<div class="gtile" id="tile-germination"><span class="eyebrow">Germination</span><b>{tg.extra?.up} of {tg.extra?.sown} up</b><span class="small faint">across {tg.holding} sowing{tg.holding === 1 ? '' : 's'}{#if tg.extra?.firstMin != null} · first up at day {tg.extra.firstMin === tg.extra.firstMax ? tg.extra.firstMin : `${tg.extra.firstMin} to ${tg.extra.firstMax}`}{/if}</span><span class="small faint tbasis">{basisLine(tg)}</span></div>{/if}
+          {#if tf.holding}<div class="gtile" id="tile-flowered"><span class="eyebrow">First flowered, from seed</span><b>{tf.value != null ? `At ${ageWords(tf.value as number)}` : cap(tf.note ?? '')}</b><span class="small faint">{tf.holding > 1 ? `middle of ${tf.holding} · ${ageWords(tf.extra!.min)} to ${ageWords(tf.extra!.max)}` : `at ${ageWords(tf.extra!.min)}`}</span><span class="small faint tbasis">{basisLine(tf)}</span></div>{/if}
         </div>
         <!-- Two facts side by side, and no line drawn between them (rules 3 and 7). -->
         <p class="small tilesfoot" id="growers-beside">{tally.reports} reports from {tally.growers} growers. Counts of what growers posted{habitat ? ", set beside the habitat's figures. Neither changes the other." : '.'}</p>

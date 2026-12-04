@@ -1,10 +1,19 @@
 import type { PageServerLoad } from './$types';
-import { lists } from '$lib/server/growers-read';
+import { lists, speciesCards } from '$lib/server/growers-read';
 import { guides } from '$lib/server/guides';
 import { postingOpen } from '$lib/server/growers';
+import { sortItems } from '$lib/growers/sort';
+import { unitsFor } from '$lib/server/units';
 
-export const load: PageServerLoad = async ({ platform, setHeaders }) => {
+/**
+ * Growers. Round 191 (the review hand-off's 65.11): the newest live report, read from its species' one object, is the
+ * page's picture of what a report is: a real one, signed and dated, never a made-up sample (rules 3 and 7). None while
+ * there is none, or its object does not answer.
+ */
+export const load: PageServerLoad = async ({ platform, setHeaders, cookies, request }) => {
   setHeaders({ 'cache-control': 'no-store' });
   const l = await lists(platform);
-  return { open: postingOpen(platform), growers: l ? l.growers : null, reports: l ? l.reports.length : null, guides: guides().length };
+  const newest = l ? sortItems(l.reports, 'newest')[0] : undefined;
+  const card = newest ? ((await speciesCards(platform, newest.key))?.cards ?? []).find((c) => c.rid === newest.rid) ?? null : null;
+  return { open: postingOpen(platform), growers: l ? l.growers : null, reports: l ? l.reports.length : null, guides: guides().length, latest: card, units: unitsFor(cookies, request) };
 };

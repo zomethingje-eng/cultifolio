@@ -198,7 +198,9 @@ describe('the limits and the species\' list', () => {
   });
   it('ten posts or changes a day for a grower; new growers per address', async () => {
     const g = await grower();
-    for (let i = 0; i < GROWER_POSTS_PER_DAY; i++) expect((await send({ ...g, name: 'Busy', report: report({ draft: `dnnnnnnnnn${'abcdefghjk'[i]}` }) })).status).toBe(200);
+    // One draft posted and changed ten times: since round 193 a grower with none accepted has three reports waiting at most,
+    // and a change of a waiting report is not another.
+    for (let i = 0; i < GROWER_POSTS_PER_DAY; i++) expect((await send({ ...g, name: 'Busy', report: report({ draft: 'dnnnnnnnnna', words: `Change ${i}.` }) })).status).toBe(200);
     expect(await send({ ...g, report: report({ draft: 'dnkkppppppp' }) })).toMatchObject({ status: 429, body: { limit: 'grower-day', error: expect.stringContaining('midnight UTC') } });
     for (let i = 0; i < NEW_GROWERS_PER_ADDRESS; i++) expect((await send({ ...(await grower()), name: 'New', report: report() }, '198.51.100.77')).status).toBe(200);
     expect(await send({ ...(await grower()), name: 'New', report: report() }, '198.51.100.77')).toMatchObject({ status: 429, body: { limit: 'address' } });

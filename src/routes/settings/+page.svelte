@@ -379,6 +379,7 @@
       <a class="btn" href="/about/formats">The file formats</a>
       <a class="btn" href="/about/how#privacy">What the site knows about you</a>
       <DeskLine link />
+      {#if collection.grower?.key}<a class="btn" href="/growers/mine" id="settings-my-reports">My reports</a>{/if}
       <InstallButton cls="btn" />
     </div>
     <!-- Round 177 (70.11): what the site uses of the browser's allowance, and whether the browser has promised to keep it. -->

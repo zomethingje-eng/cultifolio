@@ -1,6 +1,10 @@
 <script lang="ts">
   import SiteHead from '$lib/ui/SiteHead.svelte';
-  /** Every grower's report, newest first (round 141; GROWERS round 37), or one species' reports. */
+  /**
+   * Every grower's report, newest first (round 141; GROWERS round 37), or one species' reports. Round 191 (65.19, 65.21):
+   * a species whose reports could not be read is said, the list is paged at 50, and an empty list says how the first is
+   * written.
+   */
   import PageHead from '$lib/ui/PageHead.svelte';
   import ReportCard from '$lib/growers/ReportCard.svelte';
   import SortLinks from '$lib/growers/SortLinks.svelte';
@@ -9,18 +13,35 @@
   let { data } = $props();
   const t = (c: number) => temp(c, data.units, 1);
   const name = $derived(data.cards?.[0] ? (data.cards[0].report as Report).species.name : null);
+  const pageHref = (n: number) => {
+    const q = new URLSearchParams();
+    if (data.species) q.set('species', data.species);
+    if (data.genus) q.set('genus', data.genus);
+    if (data.sort !== 'newest') q.set('sort', data.sort);
+    if (n > 1) q.set('page', String(n));
+    const s = q.toString();
+    return s ? `?${s}` : '?';
+  };
 </script>
 
 <SiteHead title={data.species && name ? `Reports on ${name}` : "Growers' reports"} path="/growers/reports" description="Reports from growers on the plants they grow, each signed and dated with its basis. What a grower says is the grower's, never merged into the habitat's figures." />
 <PageHead title={data.species && name ? `Growers' reports on ${name}` : data.genus ? `Growers' reports on ${data.genus}` : "Growers' reports"} sub="Each is one grower's, signed and dated." />
 <p class="small"><a href="/growers">How this works ›</a></p>
 {#if data.cards?.length}<SortLinks current={data.sort} params={{ species: data.species, genus: data.genus }} />{/if}
+{#if data.cards !== null && data.unread > 0}<p class="notice small" id="reports-unread">Reports on {data.unread} species could not be read just now; they are asked again on the next visit.</p>{/if}
 {#if data.cards === null}
-  <p class="empty">The reports could not be read just now.</p>
+  <p class="empty" id="reports-unread-all">The reports could not be read just now. They are asked again on the next visit.</p>
 {:else if !data.cards.length}
-  <p class="empty" id="reports-none">No reports yet.</p>
+  <div class="empty" id="reports-none"><p><b>No reports yet.</b> If you grow one of these plants, a report from your own plant's record takes a few minutes, and a loss is worth as much as a success.</p><p class="small">To write the first, open one of <a href="/plants">your plants</a> and choose Write a grower's report, or open a species page and choose Write from memory.</p></div>
 {:else}
+  {#if data.pages > 1}<p class="small muted" id="reports-page">Page {data.page} of {data.pages}{data.total != null ? `, ${data.total} reports in all` : ''}.</p>{/if}
   {#each data.cards as c (c.rid)}
     <ReportCard report={c.report as Report} grower={c.grower} photo={c.photo} posted={c.posted} updated={c.updated} rid={c.rid} helpful={c.helpful} temp={t} headingLevel={2} tally={data.tallies[c.grower.id] ?? null} />
   {/each}
+  {#if data.pages > 1}<nav class="pager small" aria-label="Pages">{#if data.page > 1}<a href={pageHref(data.page - 1)} rel="prev">‹ Previous</a>{/if}{#if data.page < data.pages}<a href={pageHref(data.page + 1)} rel="next">Next ›</a>{/if}</nav>{/if}
 {/if}
+
+<style>
+  .pager { display: flex; gap: 18px; margin: 14px 0; }
+  .pager a { display: inline-flex; align-items: center; min-height: var(--tap); }
+</style>

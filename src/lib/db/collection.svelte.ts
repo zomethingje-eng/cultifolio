@@ -421,11 +421,21 @@ class Collection {
     const r = this.state.get(recKey('setting', id));
     return r && !r._deleted ? (r as unknown as Record<string, unknown>) : null;
   }
-  get grower(): { key: string; name: string | null } | null {
+  get grower(): { key: string; name: string | null; usda?: string | null; koppen?: string | null } | null {
     const r = this.state.get(recKey('setting', GROWER_SETTING));
-    return r && !r._deleted && typeof r.key === 'string' ? { key: r.key, name: typeof r.name === 'string' ? r.name : null } : null;
+    return r && !r._deleted && typeof r.key === 'string' ? { key: r.key, name: typeof r.name === 'string' ? r.name : null, usda: typeof r.usda === 'string' ? r.usda : null, koppen: typeof r.koppen === 'string' ? r.koppen : null } : null;
   }
-  async setGrower(fields: { key?: string; name?: string }): Promise<void> {
+  /** Round 187 (65.2): the zone or climate class the grower states for their site, kept with their name, read before a key is made too. */
+  get growerClimate(): { usda: string | null; koppen: string | null } {
+    const r = this.state.get(recKey('setting', GROWER_SETTING));
+    return { usda: r && !r._deleted && typeof r.usda === 'string' && r.usda ? r.usda : null, koppen: r && !r._deleted && typeof r.koppen === 'string' && r.koppen ? r.koppen : null };
+  }
+  /** Round 189 (65.23): the hemisphere the grower chose on a report, kept with their name, so it is not asked again. */
+  get growerHemisphere(): 'north' | 'south' | null {
+    const r = this.state.get(recKey('setting', GROWER_SETTING));
+    return r && !r._deleted && (r.hemisphere === 'north' || r.hemisphere === 'south') ? r.hemisphere : null;
+  }
+  async setGrower(fields: { key?: string; name?: string; usda?: string | null; koppen?: string | null; hemisphere?: 'north' | 'south' | null }): Promise<void> {
     await this.put('setting', GROWER_SETTING, fields);
   }
   get scheme(): NumberingScheme {

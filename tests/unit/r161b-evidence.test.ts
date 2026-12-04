@@ -26,8 +26,8 @@ const build = (o: Partial<Parameters<typeof fromRecord>[0]> = {}) => fromRecord(
 describe('r161b: the counts behind a report from the record', () => {
   it('counts waterings and repots up to the day written, and the photographs held, in format 2', () => {
     const r = build();
-    expect(REPORT_FORMAT).toBe(2);
-    expect(r.format).toBe(2);
+    expect(REPORT_FORMAT).toBe(3); // round 187: format 3, which keeps the counts
+    expect(r.format).toBe(3);
     expect(r.evidence).toEqual({ lines: 5, first: '2025-04', last: '2026-10', waterings: 4, repots: 1, photos: 3 }); // the watering of 18 December is after the day written
     expect(checkReport(r).ok).toBe(true);
   });
@@ -39,7 +39,7 @@ describe('r161b: the counts behind a report from the record', () => {
     expect('evidence' in build({ leaveOut: new Set(['evidence']) })).toBe(false);
   });
   it('refused in format 1, in a report from memory, empty, or with a count of nought', () => {
-    const r = build();
+    const { waterings: _w, ...r } = build(); // round 187: waterings by month are format 3's and a record's
     expect(checkReport({ ...r, format: 1 })).toMatchObject({ ok: false, field: 'evidence' });
     expect(checkReport({ ...r, basis: 'memory' })).toMatchObject({ ok: false, field: 'evidence' });
     expect(checkReport({ ...r, evidence: {} })).toMatchObject({ ok: false, field: 'evidence' });
@@ -47,7 +47,7 @@ describe('r161b: the counts behind a report from the record', () => {
     expect(checkReport({ ...r, evidence: { days: 3 } })).toMatchObject({ ok: false, field: 'evidence' });
   });
   it('a report of format 1, posted before, is still taken and shows no line', () => {
-    const { evidence: _e, ...old } = build();
+    const { evidence: _e, waterings: _w, ...old } = build(); // round 187: format 1 had no waterings by month
     const r1 = { ...old, format: 1 } as Report;
     expect(checkReport(r1).ok).toBe(true);
     expect(evidenceLine(r1)).toBeNull();

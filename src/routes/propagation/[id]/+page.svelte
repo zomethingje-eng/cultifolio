@@ -4,6 +4,7 @@
   import LossOffer from '$lib/growers/LossOffer.svelte';
   import PlantReportLine from '$lib/growers/PlantReportLine.svelte';
   import MomentOffer from '$lib/growers/MomentOffer.svelte';
+  import { batchMoments, batchLossAsked, lossAnswered, restoredWithin } from '$lib/growers/moments';
   import MediumFields from '$lib/ui/grow/MediumFields.svelte';
   import { emptyMedium, fromFlat, toFlat, isSet as mediumSet, problem as mediumProblem, mediumLine, pottedMedium, type Medium } from '$core/medium';
   import { readSetting, writeSetting } from '$lib/ui/stored';
@@ -57,6 +58,8 @@
   const id = $derived(s?.id ?? param);
   const m = $derived(PROP_METHODS.find((x) => x.k === s?.method) ?? (s?.method ? { k: s.method, label: s.method, unit: 'units', veg: false } : PROP_METHODS[0])); // a method this build does not know is shown by its word (round thirty, 1)
   const st = $derived(collection.sowingStats(id));
+  /** Round 189 (65.26): a batch's losses asked about only when given up, or half or more of those up lost. */
+  const lossAsk = $derived(!!s && batchLossAsked({ failed: s.status === 'failed', germinated: st.germinated, lost: st.lost }));
   const events = $derived(collection.events(id));
   // The number repair's note on a batch whose latest stamp is marked is dated by the day the repair was written, when the
   // note carries that time (round sixty-three; outside review B9): read from the log when the lines change, by line.
@@ -632,10 +635,10 @@
     {#if s.notes}<div class="wide"><b>Notes</b><span style="white-space: pre-wrap">{s.notes}</span></div>{/if}
     <div class="wide"><ReplacedNotes kind="sowing" id={s.id} /></div>
   </div>
-  {#if s.status === 'failed' || st.lost > 0}<LossOffer id={s.id} href="/propagation/{encodeURIComponent(s.id)}/report?kind=loss" recorded={`${st.lost} of ${s.count} lost`} />{/if}
-  <PlantReportLine id={s.id} href="/propagation/{encodeURIComponent(s.id)}/report{s.status === 'failed' ? '?kind=loss' : ''}" />
-  <!-- Round 162: a batch's first germination recorded, asked once. -->
-  {#if !m.veg && s.status !== 'failed' && st.germinated > 0}<MomentOffer id={s.id} href="/propagation/{encodeURIComponent(s.id)}/report" moments={[{ k: 'germ', text: 'First germination recorded. Write up how you sowed them?' }]} />{/if}
+  <!-- Round 189 (65.1, 65.26): losses asked about only when the batch is given up or has lost half or more of those up; one card at a time, the loss first, then potted up, then the first germination. -->
+  {#if lossAsk}<LossOffer id={s.id} href="/propagation/{encodeURIComponent(s.id)}/report?kind=loss" recorded={s.status === 'failed' ? `given up, ${st.lost} of ${s.count} lost` : `${st.lost} of ${s.count} lost`} />{/if}
+  <PlantReportLine id={s.id} href="/propagation/{encodeURIComponent(s.id)}/report" loss={s.status === 'failed'} />
+  <MomentOffer id={s.id} href="/propagation/{encodeURIComponent(s.id)}/report" moments={batchMoments({ veg: m.veg, failed: s.status === 'failed', germinated: st.germinated, potted: st.potted, restored: restoredWithin(), lossAsked: lossAsk && !lossAnswered(collection.settingRecord(`report-${s.id}`)) })} />
   <!-- Round 142 (GROWERS 38): a grower's report from this batch's record; after its losses, a loss report. -->
   <p class="small" id="batch-report"><a href="/propagation/{encodeURIComponent(s.id)}/report{s.status === 'failed' ? '?kind=loss' : ''}">{s.status === 'failed' ? 'Write up what happened' : "Write a grower's report on this batch"} ›</a></p>
 

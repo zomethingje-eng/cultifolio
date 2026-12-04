@@ -19,12 +19,13 @@ const plant = (id: string, o: Record<string, unknown>): Row[] => Object.entries(
 test('r162a 1: the door, and a year with the plant asked once; Not now remembered', async ({ page }) => {
   await page.goto('/plants'); await ready(page);
   await page.locator('html[data-collection=open]').waitFor({ state: 'attached', timeout: 20_000 });
-  await inject(page, plant('m1', { acc: '2024-0001', acquired: '2024-03-10' }), Date.now() - 86_400_000, 'r162aaaaaaaaa001');
+  // Round 189 (65.26): a record made in the last 30 days asks for no anniversary, so this one was made 60 days ago.
+  await inject(page, plant('m1', { acc: '2024-0001', acquired: '2024-03-10' }), Date.now() - 60 * 86_400_000, 'r162aaaaaaaaa001');
   const asked: string[] = [];
   page.on('request', (r) => { if (/\/api\/growers\//.test(r.url()) && r.method() === 'POST') asked.push(r.url()); });
   await page.goto('/plants/m1'); await ready(page);
   await expect(page.locator('#report-none')).toContainText("Grower's report: none yet · Write one");
-  await expect(page.locator('#report-none a')).toHaveAttribute('href', '/plants/m1/report');
+  await expect(page.locator('#report-none a')).toHaveAttribute('href', '/plants/m1/report?kind=growing'); // round 189: the kind said
   const offer = page.locator('#moment-offer');
   await expect(offer).toContainText('A year with this plant. Write up what you have learned?');
   const [w, n] = [await page.locator('#moment-write').boundingBox(), await page.locator('#moment-not-now').boundingBox()];

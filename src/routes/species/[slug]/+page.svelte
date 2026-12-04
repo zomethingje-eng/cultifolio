@@ -1316,7 +1316,7 @@
     <h2 class="sec" id="cite-h">Cite this page</h2>
     <p class="citetext" id="cite-text">{citeText}</p>
     <p class="small"><button type="button" class="linkish" onclick={copyCite}>{citeCopied ? 'Copied' : 'Copy'}</button> · <a href="/api/dossier/{d.key}">The page's data (JSON)</a></p>
-    <PageProblem slug={d.slug} name={d.name.scientific} />
+    <PageProblem slug={d.slug} name={d.name.scientific} photos={photos.flatMap((p) => (p.src === 'user' ? [] : [{ src: p.src, id: p.id, credit: p.attribution, thumb: imgUrl(p.thumb) }]))} />
   </section>
   <Provenance dossier={d} datasets={data.datasets} />
   </section>

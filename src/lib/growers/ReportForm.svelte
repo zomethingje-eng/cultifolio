@@ -15,27 +15,40 @@
    *   allow-list and the never-list, read from round 139's code), the words a post says, "Post the report", "Save a copy
    *   instead".
    * - After posting: what happens now. Without a connection: the draft is kept and nothing is posted later by itself.
+   *
+   * Round 189 (the review hand-off's 65.3, 65.4, 65.5, 65.20, 65.23): the form is kept as it is typed, with the record on
+   * this device (the setting `reportdraft-<record>-<kind>`, or `reportdraft-mem-<species>` from memory), and comes back
+   * whole: a dashed chip that opens the place to record something, a reload, Back. From memory, unticking "Still alive"
+   * makes it a loss report, with its causes and the month lost; the grower may state the winter minimum, the dry months,
+   * the coldest night come through and the flowering months, each said as from memory, and add one photograph from the
+   * device; "where it grew" starts with no choice. A loss report opens with the death line's note in "What happened",
+   * said as from the record and the grower's to change. The hemisphere is kept with the grower's name and can be changed.
+   * The preview links the posting terms and says "this is your first" from the server's answer.
    */
-  import { untrack } from 'svelte';
+  import { untrack, onMount } from 'svelte';
+  import { beforeNavigate } from '$app/navigation';
   import { collection } from '$lib/db/collection.svelte';
   import { accNo, sowNo, type Accession, type Sowing } from '$lib/db/types';
   import { units } from '$lib/ui/units.svelte';
-  import { temp } from '$core/units';
+  import { temp, fToC, tempUnit } from '$core/units';
   import { site } from '$lib/ui/site.svelte';
   import { localDate } from '$core/dates';
-  import { fromRecord, settingAlong, batchAlive, type Chip } from './from-record';
+  import { fromRecord, settingAlong, batchAlive, FORM_OPT_IN, type Chip } from './from-record';
+  import { WATERS, SUNS, SUN_SETTINGS, type Water, type Sun } from './report';
+  import { germinationWords, sizeWords } from './card';
   import { checkReport, REPORT_FORMAT, CAUSES, SETTINGS, RAISED, NEVER, type Report, type Setting, type Raised, type Cause } from './report';
   import { fromFlat, isSet, toFlat, problem as mediumProblem, type Medium } from '$core/medium';
   import MediumFields from '$lib/ui/grow/MediumFields.svelte';
   import ReportCard from './ReportCard.svelte';
   import { ageWords, settingWords, raisedWords, utcDay } from './card';
   import { growerKeys, postingOpen, sendReport, myReports, EXAMPLE_NO_POST } from './client';
+  import { SLIP } from './slip';
   import { PAGE_IN_DEMO } from '$lib/db/demo';
   import { nameProblem, cleanName, draftFor } from './key';
   import { processImage } from '$lib/photo/process';
   import { stripJpegMeta } from '$lib/photo/strip';
 
-  let { plant = null, batch = null, species, kind = 'growing', lostOn = null, lostCause = null, back }: {
+  let { plant = null, batch = null, species, kind = 'growing', lostOn = null, lostCause = null, lostNote = null, memDraft = null, back }: {
     plant?: Accession | null;
     batch?: Sowing | null;
     species: { key: string; name: string; slug?: string | null };
@@ -43,6 +56,10 @@
     lostOn?: string | null;
     /** The death line's own cause; chosen only where it is exactly one of the causes (round 39). */
     lostCause?: string | null;
+    /** Round 189 (65.5): the death line's note, opened in "What happened" as from the record, the grower's to change. */
+    lostNote?: string | null;
+    /** Round 191 (65.12): a report from memory being changed, by its draft id, from My reports. */
+    memDraft?: string | null;
     back: { href: string; label: string };
   } = $props();
 
@@ -57,9 +74,10 @@
   // id, which holds the device's id and the millisecond the record was made. A report from memory has a random one. The
   // preview never shows it, and "Save a copy" leaves it out.
   const DRAFT_PREFIX = 'report-';
-  const kept = $derived(subjectId ? collection.settingRecord(`${DRAFT_PREFIX}${subjectId}`) : null);
+  // Round 191 (65.12): a report from memory keeps its draft id and address with the collection too (`report-mem-<draft>`).
+  const kept = $derived(subjectId ? collection.settingRecord(`${DRAFT_PREFIX}${subjectId}`) : memDraft ? collection.settingRecord(`${DRAFT_PREFIX}mem-${memDraft}`) : null);
   const newDraft = () => 'd' + [...crypto.getRandomValues(new Uint8Array(10))].map((b) => 'abcdefghjkmnpqrstvwxyz23456789'[b % 30]).join('');
-  let memoryDraft = $state(newDraft());
+  let memoryDraft = $state(untrack(() => (memDraft && /^d[a-z2-9]{10,20}$/.test(memDraft) ? memDraft : newDraft())));
   /** The draft in the report as it stands; a placeholder of the right shape until the post makes the real one. */
   const draft = $derived(kept?.reportKind === kind && typeof kept?.draft === 'string' && /^d[a-z2-9]{10,20}$/.test(kept.draft) ? kept.draft : memoryDraft);
   /** Every species key this device has posted a report on, so a species page asks the server for the grower's own only where there is one (64.5). */
@@ -83,21 +101,52 @@
   /** A batch's growing report needs something recorded as up (64.2): forty seeds sown and none up is no plant alive. */
   const nothingUp = $derived(!!batch && kind === 'growing' && batchAlive(stats?.germinated, stats?.lost) == null);
   const batchIn = $derived(batch ? { ...batch, germinated: stats?.germinated, lost: stats?.lost } : undefined);
-  let hemiChosen = $state<'north' | 'south' | null>(null);
+  // Round 189 (65.23): the hemisphere chosen is kept with the grower's name, and stays a choice that can be changed.
+  let hemiChosen = $state<'north' | 'south' | null>(untrack(() => collection.growerHemisphere));
   const hemisphere = $derived<'north' | 'south' | null>(hemiChosen ?? (site.current ? (site.current.lat < 0 ? 'south' : 'north') : space?.lat != null ? (space.lat < 0 ? 'south' : 'north') : null));
 
   let leaveOut = $state<Set<Chip>>(new Set());
   const toggle = (c: Chip) => { const n = new Set(leaveOut); if (n.has(c)) n.delete(c); else n.add(c); leaveOut = n; };
+  /** Round 187: the chips left out until ticked (the cultivar or field number), and those ticked in. */
+  let optIn = $state<Set<Chip>>(new Set());
+  const toggleIn = (c: Chip) => { const n = new Set(optIn); if (n.has(c)) n.delete(c); else n.add(c); optIn = n; };
+  /** Round 187 (65.10): what the grower states on the form: the water, a mount or no medium, the sun outdoors and under glass. */
+  let water = $state<Water | ''>('');
+  let mounted = $state(false);
+  let sunKind = $state<Sun | ''>('');
+  let sunPct = $state<string | number | null>('');
+  /** Round 187 (65.2): the grower's zone or climate class, as they state it, kept with their name; no position leaves the device. */
+  let zoneUsda = $state(untrack(() => collection.growerClimate.usda ?? ''));
+  let zoneKoppen = $state(untrack(() => collection.growerClimate.koppen ?? ''));
+  const climate = $derived(zoneUsda || zoneKoppen ? { ...(zoneUsda ? { usda: zoneUsda } : {}), ...(zoneKoppen ? { koppen: zoneKoppen } : {}) } : null);
+  const USDA = Array.from({ length: 13 }, (_, i) => [`${i + 1}a`, `${i + 1}b`]).flat();
+  const KOPPEN: ReadonlyArray<[string, string]> = [['Af', 'tropical rainforest'], ['Am', 'tropical monsoon'], ['Aw', 'tropical savanna'], ['BWh', 'hot desert'], ['BWk', 'cold desert'], ['BSh', 'hot steppe'], ['BSk', 'cold steppe'], ['Csa', 'hot-summer Mediterranean'], ['Csb', 'warm-summer Mediterranean'], ['Cwa', 'monsoon subtropical'], ['Cwb', 'subtropical highland'], ['Cfa', 'humid subtropical'], ['Cfb', 'oceanic'], ['Cfc', 'subpolar oceanic'], ['Dfa', 'hot-summer continental'], ['Dfb', 'warm-summer continental'], ['Dfc', 'subarctic'], ['Dwa', 'monsoon continental'], ['Dwb', 'monsoon warm-summer continental'], ['ET', 'tundra']];
 
-  // From memory: the chips picked by hand.
-  let mSetting = $state<Setting>('greenhouse');
+  // From memory: the chips picked by hand. Where it grew starts with no choice (round 189; 65.4: it was "Greenhouse").
+  let mSetting = $state<Setting | ''>('');
   let mRaised = $state<Raised | ''>('');
   let mSince = $state('');
   let mAge = $state<string | number | null>('');
   let mAlive = $state(untrack(() => kind === 'growing'));
+  /** Round 189 (65.4): from memory, unticking "Still alive" makes it a loss report. */
+  const kindNow = $derived<'growing' | 'loss'>(memory ? (kind === 'loss' || !mAlive ? 'loss' : 'growing') : kind);
+  // What a grower from memory may state (65.4), each said on the card as from memory and counted apart in the tiles.
+  let mLost = $state('');
+  let mFloor = $state<string | number | null>('');
+  let mCold = $state<string | number | null>('');
+  let mDry = $state<number[]>([]);
+  let mFlower = $state<number[]>([]);
+  const toggleMonth = (xs: number[], m: number) => (xs.includes(m) ? xs.filter((x) => x !== m) : [...xs, m].sort((a, b) => a - b));
+  const toC = (v: string | number | null) => { const n = numberOf(v); return n == null ? null : Math.round((u === 'us' ? fToC(n) : n) * 10) / 10; };
+  const memCold = $derived.by(() => { const f = toC(mFloor), l = toC(mCold); return f != null || l != null ? { cold: { ...(f != null ? { floorC: f } : {}), ...(l != null ? { cameThrough: { lowC: l } } : {}) } } : {}; });
+  /** One photograph from the device, from memory (65.4): made again here, so nothing of the file's metadata goes with it. */
+  let mPhotoMonth = $state('');
+  let mPhotoUrl = $state<string | null>(null);
 
   let medium = $state<Medium>(untrack(() => fromFlat(plant ?? batch)));
-  let words = $state('');
+  // Round 189 (65.5): a loss report opens with the death line's note, said as from the record; the grower's to change.
+  const fromNote = untrack(() => kind === 'loss' && !!lostNote?.trim());
+  let words = $state(untrack(() => (kind === 'loss' && lostNote?.trim() ? lostNote.trim().slice(0, 1500) : '')));
   let cause = $state<Cause | 'other' | ''>(untrack(() => lostCause && CAUSES.some((c) => c.label.toLowerCase() === lostCause!.trim().toLowerCase()) ? CAUSES.find((c) => c.label.toLowerCase() === lostCause!.trim().toLowerCase())!.k : ''));
   let causeOther = $state('');
   let photoPick = $state<string | null>(null);
@@ -113,16 +162,21 @@
   /** The document as it stands: the record's chips by rule, less what is left out; or the chips picked by hand. */
   const report = $derived.by((): Report => {
     const base = memory
-      ? ({ format: REPORT_FORMAT, draft, kind, basis: 'memory', subject: 'plant', species: { key: species.key, name: species.name }, written: today, setting: mSetting, hemisphere: hemisphere ?? 'north', status: { state: kind === 'loss' || !mAlive ? 'lost' : 'alive', ...(numberOf(mAge) != null ? { ageMonths: Math.round(numberOf(mAge)! * 12) } : {}) }, licence: 'CC-BY-4.0', ...(mRaised ? { raised: mRaised } : {}), ...(/^\d{4}-\d{2}$/.test(mSince) ? { since: mSince } : {}) } as Report)
-      : fromRecord({ kind, draft, written: today, species: { key: species.key, name: species.name }, plant: plant ?? undefined, batch: batchIn, events, space, path, setting: settingNow, hemisphere: hemisphere ?? 'north', lostOn: lostOn ?? undefined, photos: photos.length, leaveOut });
+      ? ({ format: REPORT_FORMAT, draft, kind: kindNow, basis: 'memory', subject: 'plant', species: { key: species.key, name: species.name }, written: today, setting: (mSetting || 'windowsill') as Setting, hemisphere: hemisphere ?? 'north', ...(climate ? { climate } : {}), status: { state: kindNow === 'loss' ? 'lost' : 'alive', ...(numberOf(mAge) != null ? { ageMonths: Math.round(numberOf(mAge)! * 12) } : {}), ...(kindNow === 'loss' && /^\d{4}-\d{2}$/.test(mLost) ? { lostMonth: mLost } : {}) }, licence: 'CC-BY-4.0', ...(mRaised ? { raised: mRaised } : {}), ...(/^\d{4}-\d{2}$/.test(mSince) ? { since: mSince } : {}), ...memCold, ...(mDry.length ? { dryMonths: mDry } : {}), ...(mFlower.length ? { flowered: { months: mFlower } } : {}) } as Report)
+      : fromRecord({ kind, draft, written: today, species: { key: species.key, name: species.name }, plant: plant ?? undefined, batch: batchIn, events, space, path, setting: settingNow, hemisphere: hemisphere ?? 'north', climate, lostOn: lostOn ?? undefined, photos: photos.length, leaveOut, optIn });
     const m = isSet(medium) && (medium.step || medium.pct != null) && !leaveOut.has('medium') ? toFlat(medium) : null;
-    const out: Report = { ...base, ...(memory && kind === 'loss' ? { kind: 'loss' as const } : {}) };
+    const out: Report = { ...base };
     delete out.medium;
     if (m?.medStep) out.medium = { step: m.medStep, ...(m.medPct != null ? { pct: m.medPct } : {}), ...(m.medParts ? { parts: m.medParts } : {}), ...(m.medOther ? { other: m.medOther } : {}), ...(m.medPot ?? batch?.container ? { pot: (m.medPot ?? batch?.container)!.slice(0, 60) } : {}), ...(m.medWhy ? { why: m.medWhy } : {}) };
+    // Round 187: what the grower states: a mount or no medium in place of a medium, the water, the sun outdoors and under glass.
+    if (mounted) { out.mounted = true; delete out.medium; } else delete out.mounted;
+    if (water) out.water = water; else delete out.water;
+    if (sunKind && SUN_SETTINGS.has(out.setting)) out.sun = { kind: sunKind, ...(sunKind === 'shade' && numberOf(sunPct) != null && numberOf(sunPct)! >= 1 && numberOf(sunPct)! <= 99 ? { pct: Math.round(numberOf(sunPct)!) } : {}) }; else delete out.sun;
     if (out.kind === 'loss' && cause) out.cause = cause === 'other' ? (causeOther.trim() ? { other: causeOther.trim().slice(0, 40) } : undefined) : cause; else delete out.cause;
     if (!out.cause) delete out.cause;
     if (words.trim()) out.words = words.trim().slice(0, 1500); else delete out.words;
     if (photoPick) out.photo = { month: (photos.find((p) => p.id === photoPick)?.d ?? today).slice(0, 7), ...(caption.trim() ? { caption: caption.trim().slice(0, 80) } : {}) };
+    else if (memory && photoData && /^\d{4}-\d{2}$/.test(mPhotoMonth)) out.photo = { month: mPhotoMonth, ...(caption.trim() ? { caption: caption.trim().slice(0, 80) } : {}) };
     else if (photoKeep && was?.report?.photo) out.photo = { month: was.report.photo.month, ...(caption.trim() ? { caption: caption.trim().slice(0, 80) } : {}) };
     else delete out.photo;
     return out;
@@ -130,24 +184,32 @@
   const numberOf = (v: string | number | null) => (v === '' || v == null ? null : Number.isFinite(Number(v)) ? Number(v) : null);
 
   /** The chips, each with what it says and whether the record holds it; the dashed ones open the place to record it. */
-  const full = $derived(memory ? null : fromRecord({ kind, draft, written: today, species, plant: plant ?? undefined, batch: batchIn, events, space, path, setting: settingNow, hemisphere: hemisphere ?? 'north', lostOn: lostOn ?? undefined, photos: photos.length }));
+  const full = $derived(memory ? null : fromRecord({ kind, draft, written: today, species, plant: plant ?? undefined, batch: batchIn, events, space, path, setting: settingNow, hemisphere: hemisphere ?? 'north', lostOn: lostOn ?? undefined, photos: photos.length, optIn: FORM_OPT_IN }));
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const chips = $derived.by(() => {
     if (!full) return [];
     const at = plant ? `/plants/${encodeURIComponent(plant.id)}` : batch ? `/propagation/${encodeURIComponent(batch.id)}` : '';
     const sp = plant?.locationId ? `/places/${encodeURIComponent(plant.locationId)}` : '';
-    const c: Array<{ k: Chip; label: string; held: boolean; add?: string }> = [
+    const n = (x: number, one: string, many: string) => `${x.toLocaleString('en-GB')} ${x === 1 ? one : many}`;
+    const c: Array<{ k: Chip; label: string; held: boolean; add?: string; optin?: boolean }> = [
       { k: 'raised', label: full.raised ? cap(raisedWords(full.raised)) : 'How it was raised', held: !!full.raised, add: `${at}?edit=1` },
       { k: 'since', label: full.since ? `${full.raised === 'seed' ? 'Sown' : 'Since'} ${MON[Number(full.since.slice(5, 7)) - 1]} ${full.since.slice(0, 4)}` : 'Since when', held: !!full.since, add: `${at}?edit=1` },
-      ...(batch ? [{ k: 'count' as Chip, label: full.count?.alive != null ? `${full.count.alive} alive` : full.count?.lost != null ? `${full.count.lost} of ${full.count.of} lost` : 'How many', held: !!full.count }] : []),
+      ...(batch ? [{ k: 'count' as Chip, label: full.count?.alive != null ? `${full.count.alive} alive` : full.count?.lost != null ? `${full.count.lost} of ${full.count.of} lost` : 'How many', held: !!full.count, add: at }] : []),
+      // Round 187 (65.1): a batch's germination, from its own record.
+      ...(batch ? [{ k: 'germination' as Chip, label: full.germination ? cap(germinationWords(full) ?? 'Germination') : 'Germination', held: !!full.germination, add: at }] : []),
       { k: 'light', label: full.light ? [full.light.hours != null ? `${full.light.hours} h a day` : '', full.light.ppfd != null ? `${full.light.ppfd} µmol/m²/s` : ''].filter(Boolean).join(', ') : 'Light', held: !!full.light, add: sp },
-      { k: 'watered', label: full.watered ? `Watered every ${full.watered.medianDays} days` : 'Watered (three gaps or more)', held: !!full.watered, add: at },
-      { k: 'dryMonths', label: full.watered?.dryMonths ? `Dry ${full.watered.dryMonths.map((m) => MON[m - 1]).join(' ')}` : 'Months kept dry', held: !!full.watered?.dryMonths, add: sp },
+      // Round 187 (65.8): the waterings by month over the whole record; the dry months their own chip.
+      { k: 'watered', label: full.waterings ? `Waterings by month, ${n(full.waterings.byMonth.reduce((a, b) => a + b, 0), 'watering', 'waterings')}` : 'Waterings', held: !!full.waterings, add: at },
+      { k: 'dryMonths', label: full.dryMonths ? `Kept dry ${full.dryMonths.map((m) => MON[m - 1]).join(' ')}` : 'Months kept dry', held: !!full.dryMonths, add: plant ? `${at}?edit=1` : sp },
       { k: 'floor', label: full.cold?.floorC != null ? `Space no colder than ${t(full.cold.floorC)}` : 'How cold the space gets', held: full.cold?.floorC != null, add: sp },
       { k: 'coldest', label: full.cold?.cameThrough ? `Came through ${t(full.cold.cameThrough.lowC)}` : 'A cold night', held: !!full.cold?.cameThrough, add: at ? `${at}#cold-nights` : '' },
-      { k: 'flowered', label: full.flowered ? (full.flowered.ageMonths != null ? `First flowered at ${ageWords(full.flowered.ageMonths)}` : 'Has flowered') : 'Flowered', held: !!full.flowered, add: at },
+      { k: 'flowered', label: full.flowered ? `${full.flowered.ageMonths != null ? `First flowered at ${ageWords(full.flowered.ageMonths)}` : 'Has flowered'}${full.flowered.months?.length ? `, in ${full.flowered.months.map((m) => MON[m - 1]).join(' ')}` : ''}` : 'Flowered', held: !!full.flowered, add: at },
+      ...(full.fed ? [{ k: 'fed' as Chip, label: `Fed ${n(full.fed.lastYear, 'time', 'times')} in the last year`, held: true }] : []),
+      ...(full.size ? [{ k: 'size' as Chip, label: cap(sizeWords(full) ?? 'Size'), held: true }] : []),
+      // The cultivar or field number names one plant more nearly: out until the grower ticks it.
+      ...(full.form ? [{ k: 'form' as Chip, label: [full.form.cultivar ? `'${full.form.cultivar.replace(/^'|'$/g, '')}'` : '', full.form.field ? `field number ${full.form.field}` : ''].filter(Boolean).join(', '), held: true, optin: true }] : []),
       // Round 161 (the look hand-off's 55 e): the counts that stand behind the report, one chip; a tap leaves them out.
-      ...(full.evidence ? [{ k: 'evidence' as Chip, label: `Counts from the record: ${[full.evidence.waterings ? `${full.evidence.waterings} waterings` : '', full.evidence.repots ? `${full.evidence.repots} repots` : '', full.evidence.photos ? `${full.evidence.photos} photographs` : ''].filter(Boolean).join(', ')}`, held: true }] : [])
+      ...(full.evidence ? [{ k: 'evidence' as Chip, label: `Counts from the record: ${[full.evidence.waterings ? n(full.evidence.waterings, 'watering', 'waterings') : '', full.evidence.repots ? n(full.evidence.repots, 'repot', 'repots') : '', full.evidence.photos ? n(full.evidence.photos, 'photograph', 'photographs') : ''].filter(Boolean).join(', ')}`, held: true }] : [])
     ];
     return c;
   });
@@ -160,12 +222,13 @@
   let photoKeep = $state(false);
   $effect(() => {
     const rid = typeof kept?.rid === 'string' ? kept.rid : null;
-    if (!rid || was || kept?.reportKind !== kind) return;
+    if (!rid || was || (!memory && kept?.reportKind !== kind)) return; // from memory the kind is the report's own (round 191)
     void myReports().then((r) => {
-      const m = r?.body.reports?.find((x) => x.rid === rid && x.state !== 'withdrawn' && x.state !== 'down');
+      const m = r?.body.reports?.find((x) => x.rid === rid && x.state !== 'withdrawn' && (x.state !== 'down' || x.reason === SLIP)); // round 193: a slip sent back opens to be corrected
       if (!m?.report) return;
       const p = m.report;
       was = { rid, posted: m.posted, report: p, photo: !!p.photo };
+      if (restoredDraft) return; // the draft kept on this device is newer than what was posted (round 189)
       words = p.words ?? '';
       if (p.cause) { if (typeof p.cause === 'object') { cause = 'other'; causeOther = p.cause.other; } else cause = p.cause; }
       caption = p.photo?.caption ?? '';
@@ -173,13 +236,112 @@
       if (p.setting && p.setting !== settingRead) settingChosen = p.setting;
       if (full) {
         const absent = new Set<Chip>();
-        const has: Record<string, boolean> = { raised: !!p.raised, since: !!p.since, count: !!p.count, light: !!p.light, watered: !!p.watered, dryMonths: !!p.watered?.dryMonths, floor: p.cold?.floorC != null, coldest: !!p.cold?.cameThrough, flowered: !!p.flowered, evidence: !!p.evidence, medium: !!p.medium };
-        for (const c of chips) if (c.held && has[c.k] === false) absent.add(c.k);
+        const has: Record<string, boolean> = { raised: !!p.raised, since: !!p.since, count: !!p.count, light: !!p.light, watered: !!(p.waterings ?? p.watered), dryMonths: !!(p.dryMonths ?? p.watered?.dryMonths), floor: p.cold?.floorC != null, coldest: !!p.cold?.cameThrough, flowered: !!p.flowered, evidence: !!p.evidence, medium: !!p.medium, germination: !!p.germination, fed: !!p.fed, size: !!p.size };
+        for (const c of chips) if (c.held && !c.optin && has[c.k] === false) absent.add(c.k);
+        // What the grower stated, and the cultivar or field number ticked in (round 189: a change kept none of them).
+        if (p.form) optIn = new Set<Chip>(['form']);
         if (has.medium === false && full.medium) absent.add('medium');
         leaveOut = absent;
       }
+      water = p.water ?? ''; mounted = !!p.mounted; sunKind = p.sun?.kind ?? ''; sunPct = p.sun?.pct ?? '';
+      if (memory) {
+        // Round 191 (65.12): a report from memory opened from My reports: its fields as posted, each the grower's to change.
+        const inU = (c: number | undefined) => (c == null ? '' : u === 'us' ? Math.round((c * 1.8 + 32) * 10) / 10 : c);
+        mSetting = p.setting; mRaised = p.raised ?? ''; mSince = p.since ?? ''; mAge = p.status.ageMonths != null ? Math.round((p.status.ageMonths / 12) * 10) / 10 : '';
+        mAlive = p.status.state === 'alive'; mLost = p.status.lostMonth ?? '';
+        mFloor = inU(p.cold?.floorC); mCold = inU(p.cold?.cameThrough?.lowC);
+        mDry = [...(p.dryMonths ?? [])]; mFlower = [...(p.flowered?.months ?? [])];
+        if (p.medium) medium = fromFlat({ medStep: p.medium.step, medPct: p.medium.pct ?? null, medParts: p.medium.parts ?? null, medOther: p.medium.other ?? null, medPot: p.medium.pot ?? null, medWhy: p.medium.why ?? null } as Parameters<typeof fromFlat>[0]);
+      }
     }).catch(() => { /* offline: the form opens empty, as before, and says nothing it does not know */ });
   });
+
+  /* ---- the form kept as it is typed (round 189; the review hand-off's 65.3) ---- */
+  // A dashed chip, a reload or Back lost everything typed. The form's state is kept with the record on this device, a
+  // setting record (so it is in the backup and syncs, as the record does), written a moment after typing stops and when
+  // the page is left; it is brought back whole when the form opens again, and cleared when the report is posted.
+  const FORM_KEY = untrack(() => (subjectId ? `reportdraft-${subjectId}-${kind}` : `reportdraft-mem-${species.key}`));
+  const snapshot = $derived({ settingChosen, hemiChosen, leaveOut: [...leaveOut], optIn: [...optIn], water, mounted, sunKind, sunPct, mSetting, mRaised, mSince, mAge, mAlive, mLost, mFloor, mCold, mDry, mFlower, mPhotoMonth, medium, words, cause, causeOther, caption, photoPick, memoryDraft });
+  let restoredDraft = $state(false);
+  let restoredAt = $state<string | null>(null);
+  let draftReady = false;
+  let lastSaved = '';
+  let saveTimer: ReturnType<typeof setTimeout> | undefined;
+  const str = (v: unknown) => (typeof v === 'string' ? v : null);
+  const numOrText = (v: unknown) => (typeof v === 'number' || typeof v === 'string' ? v : '');
+  const months = (v: unknown) => (Array.isArray(v) ? v.filter((m): m is number => Number.isInteger(m) && m >= 1 && m <= 12) : []);
+  function apply(f: Record<string, unknown>) {
+    settingChosen = (str(f.settingChosen) ?? '') as Setting | '';
+    if (f.hemiChosen === 'north' || f.hemiChosen === 'south') hemiChosen = f.hemiChosen;
+    if (Array.isArray(f.leaveOut)) leaveOut = new Set(f.leaveOut.filter((x): x is Chip => typeof x === 'string'));
+    if (Array.isArray(f.optIn)) optIn = new Set(f.optIn.filter((x): x is Chip => typeof x === 'string'));
+    water = (str(f.water) ?? '') as Water | '';
+    mounted = f.mounted === true;
+    sunKind = (str(f.sunKind) ?? '') as Sun | '';
+    sunPct = numOrText(f.sunPct);
+    mSetting = (str(f.mSetting) ?? '') as Setting | '';
+    mRaised = (str(f.mRaised) ?? '') as Raised | '';
+    mSince = str(f.mSince) ?? '';
+    mAge = numOrText(f.mAge);
+    if (typeof f.mAlive === 'boolean') mAlive = f.mAlive;
+    mLost = str(f.mLost) ?? '';
+    mFloor = numOrText(f.mFloor);
+    mCold = numOrText(f.mCold);
+    mDry = months(f.mDry);
+    mFlower = months(f.mFlower);
+    mPhotoMonth = str(f.mPhotoMonth) ?? '';
+    if (f.medium && typeof f.medium === 'object') medium = f.medium as Medium;
+    words = (str(f.words) ?? '').slice(0, 1500);
+    cause = (str(f.cause) ?? '') as Cause | 'other' | '';
+    causeOther = str(f.causeOther) ?? '';
+    caption = str(f.caption) ?? '';
+    photoPick = str(f.photoPick);
+    if (str(f.memoryDraft) && /^d[a-z2-9]{10,20}$/.test(f.memoryDraft as string)) memoryDraft = f.memoryDraft as string;
+  }
+  $effect(() => {
+    if (!collection.ready || draftReady) return;
+    draftReady = true;
+    untrack(() => {
+      const rec = collection.settingRecord(FORM_KEY);
+      const f = rec?.form;
+      if (f && typeof f === 'object') { apply(f as Record<string, unknown>); restoredDraft = true; restoredAt = str(rec?.at); }
+      lastSaved = JSON.stringify(snapshot);
+    });
+  });
+  function saveDraft(s = JSON.stringify(snapshot)) {
+    clearTimeout(saveTimer);
+    if (!draftReady || s === lastSaved || step === 'posted' || PAGE_IN_DEMO) return;
+    lastSaved = s;
+    void collection.put('setting', FORM_KEY, { form: JSON.parse(s), at: new Date().toISOString() }).catch(() => { /* not kept: the form still holds it */ });
+  }
+  $effect(() => {
+    const s = JSON.stringify(snapshot);
+    if (!draftReady || s === lastSaved) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => saveDraft(s), 1000);
+  });
+  beforeNavigate(() => saveDraft());
+  onMount(() => { const h = () => saveDraft(); addEventListener('pagehide', h); return () => { removeEventListener('pagehide', h); saveDraft(); }; });
+  async function startAgain() {
+    clearTimeout(saveTimer);
+    await collection.put('setting', FORM_KEY, { form: null, at: null });
+    location.reload();
+  }
+  /** One photograph from the device, from memory (65.4). */
+  async function fromDevice(e: Event) {
+    const f = (e.currentTarget as HTMLInputElement).files?.[0];
+    if (!f) return;
+    msg = '';
+    busy = true;
+    try {
+      const p = await processImage(f, { fullEdge: 1600 });
+      if (!p) throw new Error('no photograph');
+      photoData = await toBase64(new Blob([stripJpegMeta(new Uint8Array(await p.blob.arrayBuffer()))], { type: p.blob.type }));
+      if (mPhotoUrl) URL.revokeObjectURL(mPhotoUrl);
+      mPhotoUrl = URL.createObjectURL(p.blob);
+    } catch { msg = 'That photograph could not be made ready; choose another, or post without one.'; photoData = null; } finally { busy = false; }
+  }
+  function dropDevicePhoto() { photoData = null; if (mPhotoUrl) URL.revokeObjectURL(mPhotoUrl); mPhotoUrl = null; }
 
   /* ---- the steps ---- */
   let step = $state<'form' | 'name' | 'preview' | 'posted'>('form');
@@ -189,17 +351,31 @@
   let busy = $state(false);
   let posted = $state<{ state: string; first: boolean; photo: string | null; slug: string | null; held: string | null } | null>(null);
   const signed = $derived(collection.grower?.name ?? null);
-  const first = $derived(!collection.grower?.key || !signed);
+  /** Round 189 (65.20): "this is your first" from the server's answer (no report of this key live yet); offline, from the key alone. */
+  let firstAns = $state<boolean | null>(null);
+  const first = $derived(firstAns ?? (!collection.grower?.key || !signed));
+  $effect(() => {
+    if (step !== 'preview' || firstAns != null) return;
+    if (!collection.grower?.key) { firstAns = true; return; }
+    void myReports().then((r) => { if (r?.status === 200 && Array.isArray(r.body.reports)) firstAns = !r.body.reports.some((x) => x.state === 'live'); }, () => { /* said from the key alone */ });
+  });
 
   async function toPreview() {
     msg = '';
     const q = isSet(medium) ? mediumProblem(medium) : null;
     if (q) { msg = q.text; return; }
     if (!hemisphere) { msg = 'Say which hemisphere you grow in.'; return; }
+    if (memory && !mSetting) { msg = 'Say where it grew.'; document.getElementById('m-setting')?.focus(); return; }
+    if (memory && photoData && !/^\d{4}-\d{2}$/.test(mPhotoMonth)) { msg = 'Give the month the photograph was taken.'; document.getElementById('m-photo-month')?.focus(); return; }
+    // Kept with the name for the next report; the step does not wait for the write (the form holds it meanwhile).
+    if (hemiChosen && hemiChosen !== collection.growerHemisphere) void collection.setGrower({ hemisphere: hemiChosen });
     if (!memory && !settingNow) { msg = 'Say where it grows: the record does not.'; return; }
     if (nothingUp) { msg = 'Nothing in this batch is recorded as up yet. Record its germination first, or, if none came up, write a loss report.'; return; }
     const c = checkReport(report);
     if (!c.ok) { msg = `This cannot be posted as it stands: ${c.why}.`; return; }
+    // Round 187: the zone or class stated is kept with the name, for the next report.
+    const g = collection.growerClimate;
+    if ((g.usda ?? '') !== zoneUsda || (g.koppen ?? '') !== zoneKoppen) await collection.setGrower({ usda: zoneUsda || null, koppen: zoneKoppen || null });
     if (photoPick && !photoData) {
       busy = true;
       try {
@@ -238,6 +414,11 @@
       if (r.status !== 200 || !r.body.ok) { msg = r.body.error ?? `Not posted: the server answered ${r.status}.`; return; }
       // The draft and the report's address kept with the plant, so a later change replaces this report and its page says its state.
       if (subjectId) await collection.put('setting', `${DRAFT_PREFIX}${subjectId}`, { draft: d, rid: r.body.rid, reportKind: kind });
+      // Round 191 (65.12): a report from memory is kept with the collection by its draft, so My reports can change it on any device.
+      else await collection.put('setting', `${DRAFT_PREFIX}mem-${d}`, { draft: d, rid: r.body.rid, reportKind: kindNow, species: { key: species.key, name: species.name, slug: species.slug ?? null } });
+      // The form's kept draft is done with (round 189).
+      clearTimeout(saveTimer);
+      await collection.put('setting', FORM_KEY, { form: null, at: null });
       const had = collection.settingRecord(POSTED)?.keys;
       const keys = Array.isArray(had) ? (had as string[]) : [];
       if (!keys.includes(species.key)) await collection.put('setting', POSTED, { keys: [...keys, species.key] });
@@ -261,19 +442,22 @@
   }
   const left = $derived(1500 - words.length);
   const asCard = $derived({ id: collection.grower?.key ? 'you' : 'you', name: signed ?? 'You', reports: 1, recognised: null });
-  const settingLine = $derived(`${memory || settingNow ? settingWords(report.setting) : 'where it grows to choose above'}, ${hemisphere ? `${hemisphere}ern hemisphere` : 'hemisphere to choose below'}`);
+  const settingLine = $derived(`${(memory ? mSetting : settingNow) ? settingWords(report.setting) : 'where it grows to choose above'}, ${hemisphere ? `${hemisphere}ern hemisphere` : 'hemisphere to choose below'}`);
 </script>
 
 {#if step === 'form'}
   <form class="rform" id="report-form" onsubmit={(e) => { e.preventDefault(); void toPreview(); }}>
+    {#if restoredDraft}<p class="small kept" id="r-draft-back">Your draft{restoredAt ? ` from ${restoredAt.slice(0, 10)}` : ''} is back, as you left it. <button class="linkish" type="button" id="r-start-again" onclick={startAgain}>Start again</button></p>{/if}
     {#if !memory}
       <div class="sechead"><span class="eyebrow">From your record</span><span class="faint small">tap to leave one out</span></div>
+      <p class="faint small" id="r-kept-hint">A dashed one opens where to record it; this report is kept as you left it.</p>
       <div class="chips" id="record-chips">
         {#each chips as c (c.k)}
           {#if c.held}
-            <button type="button" class="rchip" class:out={leaveOut.has(c.k)} aria-pressed={!leaveOut.has(c.k)} data-chip={c.k} onclick={() => toggle(c.k)}>{c.label} <span aria-hidden="true">{leaveOut.has(c.k) ? '+' : '×'}</span><span class="sr">{leaveOut.has(c.k) ? ', left out: tap to put it back' : ', in the report: tap to leave it out'}</span></button>
+            {@const off = c.optin ? !optIn.has(c.k) : leaveOut.has(c.k)}
+            <button type="button" class="rchip" class:out={off} aria-pressed={!off} data-chip={c.k} onclick={() => (c.optin ? toggleIn(c.k) : toggle(c.k))}>{c.label} <span aria-hidden="true">{off ? '+' : '×'}</span><span class="sr">{off ? (c.optin ? ', left out until you tick it: tap to put it in' : ', left out: tap to put it back') : ', in the report: tap to leave it out'}</span></button>
           {:else if c.add}
-            <a class="rchip dashed" href={c.add} data-chip={c.k}>{c.label} <span aria-hidden="true">+</span><span class="sr">: not in your record; opens where to record it</span></a>
+            <a class="rchip dashed" href={c.add} data-chip={c.k} onclick={() => saveDraft()}>{c.label} <span aria-hidden="true">+</span><span class="sr">: not in your record; opens where to record it, and this report is kept as you left it</span></a>
           {/if}
         {/each}
       </div>
@@ -283,12 +467,18 @@
     {:else}
       <div class="sechead"><span class="eyebrow">From memory</span><span class="faint small">said on the report's face</span></div>
       <div class="memgrid">
-        <label class="field"><span>Where it grew</span><select id="m-setting" bind:value={mSetting}>{#each SETTINGS as s (s.k)}<option value={s.k}>{cap(settingWords(s.k))}</option>{/each}</select></label>
+        <label class="field"><span>Where it grew</span><select id="m-setting" bind:value={mSetting}><option value="" disabled>Choose…</option>{#each SETTINGS as s (s.k)}<option value={s.k}>{cap(settingWords(s.k))}</option>{/each}</select></label>
         <label class="field"><span>How it was raised <span class="faint">(optional)</span></span><select id="m-raised" bind:value={mRaised}><option value="">Not said</option>{#each RAISED as r (r.k)}<option value={r.k}>{cap(r.label)}</option>{/each}</select></label>
         <label class="field"><span>Since <span class="faint">(optional)</span></span><input id="m-since" type="month" bind:value={mSince} /></label>
         <label class="field"><span>How long held, in years <span class="faint">(optional)</span></span><input id="m-age" type="number" min="0" max="100" step="0.5" bind:value={mAge} /></label>
         {#if kind === 'growing'}<label class="check"><input id="m-alive" type="checkbox" bind:checked={mAlive} /> Still alive</label>{/if}
+        {#if kindNow === 'loss'}<label class="field"><span>The month it was lost <span class="faint">(optional)</span></span><input id="m-lost" type="month" max={today.slice(0, 7)} bind:value={mLost} /></label>{/if}
+        <label class="field"><span>Its winter minimum, in {tempUnit(u)} <span class="faint">(optional)</span></span><input id="m-floor" type="number" step="0.5" min={u === 'us' ? -58 : -50} max={u === 'us' ? 122 : 50} bind:value={mFloor} /></label>
+        <label class="field"><span>The coldest night it came through, in {tempUnit(u)} <span class="faint">(optional)</span></span><input id="m-cold" type="number" step="0.5" min={u === 'us' ? -76 : -60} max={u === 'us' ? 122 : 50} bind:value={mCold} /></label>
       </div>
+      <fieldset class="months" id="m-dry"><legend class="small">Months kept dry <span class="faint">(optional)</span></legend>{#each MON as mo, i (mo)}<button type="button" class="mchip" aria-pressed={mDry.includes(i + 1)} onclick={() => (mDry = toggleMonth(mDry, i + 1))}>{mo}</button>{/each}</fieldset>
+      <fieldset class="months" id="m-flower"><legend class="small">Months it flowered <span class="faint">(optional)</span></legend>{#each MON as mo, i (mo)}<button type="button" class="mchip" aria-pressed={mFlower.includes(i + 1)} onclick={() => (mFlower = toggleMonth(mFlower, i + 1))}>{mo}</button>{/each}</fieldset>
+      <p class="faint small">Each is said on the report as from memory, and counted apart from records.</p>
     {/if}
 
     {#if report.kind === 'loss'}
@@ -301,9 +491,24 @@
     {/if}
 
     <div class="sechead"><span class="eyebrow">Medium</span><span class="faint small">{plant ? 'kept on the plant for next time' : ''}</span></div>
-    <MediumFields bind:value={medium} id="r-med" potLabel="Pot" />
+    <label class="check" id="r-mounted-l"><input id="r-mounted" type="checkbox" bind:checked={mounted} /> Mounted, or grown with no medium</label>
+    {#if !mounted}<MediumFields bind:value={medium} id="r-med" potLabel="Pot" />{/if}
+
+    <!-- Round 187 (65.10, 65.2): what the grower states, each optional and said on the card as theirs. -->
+    <div class="sechead"><span class="eyebrow">What you state</span><span class="faint small">optional; said on the report as yours</span></div>
+    <div class="memgrid">
+      <label class="field"><span>Water</span><select id="r-water" bind:value={water}><option value="">Not said</option>{#each WATERS as w (w.k)}<option value={w.k}>{cap(w.label)}</option>{/each}</select></label>
+      {#if SUN_SETTINGS.has(report.setting)}
+        <label class="field"><span>Sun</span><select id="r-sun" bind:value={sunKind}><option value="">Not said</option>{#each SUNS as s (s.k)}<option value={s.k}>{cap(s.label)}</option>{/each}</select></label>
+        {#if sunKind === 'shade'}<label class="field"><span>Shade cloth, % <span class="faint">(optional)</span></span><input id="r-sun-pct" type="number" min="1" max="99" step="1" bind:value={sunPct} /></label>{/if}
+      {/if}
+      <label class="field"><span>Your zone <span class="faint">(USDA)</span></span><select id="r-usda" bind:value={zoneUsda}><option value="">Not said</option>{#each USDA as z (z)}<option value={z}>{z}</option>{/each}</select></label>
+      <label class="field"><span>Your climate <span class="faint">(Köppen)</span></span><select id="r-koppen" bind:value={zoneKoppen}><option value="">Not said</option>{#each KOPPEN as [k, w] (k)}<option value={k}>{k}, {w}</option>{/each}</select></label>
+    </div>
+    <p class="faint small" id="r-zone-hint">Your zone or class, chosen here, is kept with the name you sign with and shown on each report as yours. Nothing about where you are leaves this device.</p>
 
     <div class="sechead"><span class="eyebrow">{report.kind === 'loss' ? 'What happened' : 'What you have learned'}</span></div>
+    {#if fromNote}<p class="faint small" id="r-words-note">Opened with the note on the Died line of your record. It is yours to change; nothing is sent until you post.</p>{/if}
     <label class="field words"><span class="sr">{report.kind === 'loss' ? 'What happened' : 'What you have learned'}</span><textarea id="r-words" rows="6" maxlength="1500" bind:value={words} placeholder={report.kind === 'loss' ? 'As far as you can tell.' : "What do you do that the habitat's figures would not suggest? What went wrong? What would you tell someone starting?"} aria-describedby="r-left"></textarea></label>
     <p class="faint small" id="r-left" aria-live="polite">{left <= 200 ? `${left} characters left` : ''}</p>
 
@@ -327,9 +532,20 @@
       {#if photoPick || photoKeep}<label class="field"><span>Caption <span class="faint">(optional)</span></span><input id="r-caption" type="text" maxlength="80" bind:value={caption} /></label>{/if}
     {/if}
 
-    {#if !hemisphere}
-      <fieldset class="hemi"><legend class="eyebrow">Which hemisphere do you grow in?</legend><label><input type="radio" name="hemi" value="north" onchange={() => (hemiChosen = 'north')} /> Northern</label> <label><input type="radio" name="hemi" value="south" onchange={() => (hemiChosen = 'south')} /> Southern</label></fieldset>
+    {#if memory}
+      <div class="sechead"><span class="eyebrow">A photograph</span><span class="faint small">optional; from this device</span></div>
+      {#if mPhotoUrl}
+        <div class="photos"><img class="mphoto" src={mPhotoUrl} alt="The photograph chosen" /><button class="btn" type="button" id="m-photo-drop" onclick={dropDevicePhoto}>Remove it</button></div>
+        <label class="field"><span>The month it was taken</span><input id="m-photo-month" type="month" max={today.slice(0, 7)} bind:value={mPhotoMonth} /></label>
+        <label class="field"><span>Caption <span class="faint">(optional)</span></span><input id="r-caption" type="text" maxlength="80" bind:value={caption} /></label>
+      {:else}
+        <label class="field"><span class="sr">Choose a photograph</span><input id="m-photo" type="file" accept="image/*" onchange={fromDevice} /></label>
+      {/if}
+      <p class="faint small">Made again on this device: where it was taken and the rest of the file's details are removed.</p>
     {/if}
+
+    <!-- Round 189 (65.23): the hemisphere stays a choice, kept with the name you sign with; a wrong tap can be undone. -->
+    <fieldset class="hemi" id="r-hemi"><legend class="eyebrow">Which hemisphere do you grow in?</legend><label><input type="radio" name="hemi" value="north" checked={hemisphere === 'north'} onchange={() => (hemiChosen = 'north')} /> Northern</label> <label><input type="radio" name="hemi" value="south" checked={hemisphere === 'south'} onchange={() => (hemiChosen = 'south')} /> Southern</label></fieldset>
 
     <p class="foot small">{#if signed}Signed <b>{signed}</b> · {/if}{settingLine} · open to reuse with credit{#if signed} <button class="linkish" type="button" onclick={() => { nameDraft = signed ?? ''; step = 'name'; }}>Change</button>{/if}</p>
     {#if msg}<p class="bad small" role="alert" id="r-msg">{msg}</p>{/if}
@@ -359,7 +575,7 @@
     </ul>
     <div class="sechead"><span class="eyebrow">Never posted</span></div>
     <p class="small" id="never-list">{cap(NEVER.join(', '))}.</p>
-    <p class="small">By posting you say this is your own experience with your own plant, and that anyone may reuse it with credit.</p>
+    <p class="small">By posting you say this is your own experience with your own plant, and that anyone may reuse it with credit. <a href="/about/posting" target="_blank" rel="noopener" id="r-terms">The posting terms</a> <span class="faint">(open in a new tab; this preview stays)</span></p>
     {#if msg}<p class="bad small" role="alert" id="r-msg">{msg}</p>{/if}
     {#if PAGE_IN_DEMO}<p class="small" id="r-example">{EXAMPLE_NO_POST}</p>
     {:else}<button class="btn pri wide" type="button" id="r-post" disabled={busy} onclick={post}>Post the report</button>{/if}
@@ -406,6 +622,14 @@
   .pchoice.on { border-color: var(--accent); }
   .pchoice img { width: 100%; height: 100%; object-fit: cover; }
   .pchoice span:not(.sr) { position: absolute; left: 4px; bottom: 2px; font-size: var(--fs-xs); color: var(--bg); text-shadow: 0 0 3px #000; }
+  /* Round 189 (65.23): a finger's height on a touch screen. */
+  @media (pointer: coarse) { .rchip, .mchip { min-height: 44px; } }
+  .months { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .months legend { margin-bottom: 4px; }
+  .mchip { min-height: 34px; min-width: 3.2em; border: 1px solid var(--rule); border-radius: 999px; background: var(--card); color: var(--ink); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+  .mchip[aria-pressed='true'] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .mphoto { width: 120px; height: 120px; object-fit: cover; border-radius: var(--r-sm); }
+  .kept { background: var(--sunk); border-radius: var(--r-sm); padding: 8px 12px; margin: 0; }
   .hemi { border: 0; padding: 0; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
   .foot { border-top: 1px solid var(--rule); padding-top: 10px; margin: 6px 0 0; }
   .wide { width: 100%; justify-content: center; min-height: 46px; }

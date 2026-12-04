@@ -3,7 +3,9 @@
   import { lampAtOf } from '$climate/lens-spaces';
   import LossOffer from '$lib/growers/LossOffer.svelte';
   import PlantReportLine from '$lib/growers/PlantReportLine.svelte';
-  import MomentOffer, { type Moment } from '$lib/growers/MomentOffer.svelte';
+  import MomentOffer from '$lib/growers/MomentOffer.svelte';
+  import { plantMoments, restoredWithin, type Moment } from '$lib/growers/moments';
+  import { CAUSES } from '$lib/growers/report';
   import { backLayer } from '$lib/ui/back-layer.svelte';
   import { climateReason } from '$dossier/range-via';
   import { noGbif, recordsUnchecked, keylessPlantNotice, NO_GBIF_SENTENCE } from '$core/no-gbif';
@@ -124,17 +126,19 @@
   });
   const id = $derived(a?.id ?? param);
   const events = $derived(collection.events(id));
-  /** Round 162 (the look hand-off's 56): the moments to ask for a report, from what the record already holds, first first. */
+  /**
+   * Round 162 (the look hand-off's 56): the moments to ask for a report, from what the record already holds, first first.
+   * Round 189 (65.24, 65.26): only the latest year that applies, none for a record made in the last 30 days, and none
+   * for 30 days after an import or a restore ($lib/growers/moments).
+   */
   const moments = $derived.by((): Moment[] => {
-    if (!a || a.status !== 'growing') return [];
-    const out: Moment[] = [];
-    if (events.some((e) => e.t === 'flower')) out.push({ k: 'flower', text: 'First flowering recorded. Write up how you grew it to here?' });
+    if (!a) return [];
     const acq = a.acquired && /^\d{4}-\d{2}-\d{2}$/.test(a.acquired) ? a.acquired : a.acquired && /^\d{4}-\d{2}$/.test(a.acquired) ? `${a.acquired}-01` : a.acquired && /^\d{4}$/.test(a.acquired) ? `${a.acquired}-01-01` : null;
-    const held = acq ? daysBetween(acq) : null;
-    if (held != null && held >= 5 * 365) out.push({ k: 'year5', text: 'Five years with this plant. Write up what you have learned?' });
-    if (held != null && held >= 365) out.push({ k: 'year1', text: 'A year with this plant. Write up what you have learned?' });
-    return out;
+    const made = collection.madeOn('accession', a.id);
+    return plantMoments({ growing: a.status === 'growing', heldDays: acq ? daysBetween(acq) : null, flowered: events.some((e) => e.t === 'flower'), madeDays: made ? daysBetween(made) : null, imported: !!a.importKey, restored: restoredWithin() });
   });
+  /** Round 189 (65.5, 65.7): set when a death is recorded here, so the loss offer at the top is brought into view. */
+  let lossFocus = $state(false);
   /* ---- photos ---- */
   const photos = $derived(collection.photos(id));
   const cover = $derived(collection.cover(id));
@@ -842,6 +846,7 @@
       const was = a?.status ?? 'growing';
       // A death is the plant's deaccession too, with the death's day (round eighty-seven, t1).
       const line = await collection.addEventWith(ev, 'accession', id, { status: 'dead', deacc: 'died', deaccOn: ed });
+      lossFocus = true;
       // One commit, as Archive's Undo is: the status back and the line removed together, and only while the plant is still
       // dead (round sixty-seven; triage-66 R7, the self-review's C6). A failure is said.
       deathUndo = { label: 'Undo', run: () => {
@@ -934,6 +939,7 @@
         const note = dNote.trim() || null, cause = dCause.trim() || null;
         const line = await collection.addEventWith({ acc: id, d: dOn, t: 'death', note, cause }, 'accession', id, { status: 'dead', deacc: 'died', deaccOn: dOn, deaccNote: note });
         deaccOpen = false;
+        lossFocus = true;
         toast.show(`Death recorded: ${no}, ${dOn}; its record is kept.`, 8000, { label: 'Undo', run: () => { void collection.putWith('accession', id, { deacc: null, deaccOn: null, deaccNote: null, status: was }, [], [{ kind: 'event', id: line.id, fields: { _deleted: true } }]).then(() => toast.show(`Undone: ${was === 'archived' ? 'archived' : 'growing'} again, the Died line removed.`), () => toast.show('The Undo was not saved: the plant is still marked dead.')); } });
         return;
       }
@@ -1119,6 +1125,8 @@
   {#if ident?.deacc}
     <!-- A plant no longer held keeps its page, its log and its photographs, and says so first (round eighty-seven, t1; F1). -->
     <div class="notice" id="no-longer-held">No longer held{ident.deaccOn ? ` since ${ident.deaccOn}` : ''}: {DEACC_LABEL[ident.deacc].toLowerCase()}.{#if ident.deaccNote}{' '}{ident.deaccNote}{/if} Its record, log and photographs are kept. <button class="btn" type="button" id="restore-held" onclick={restoreHeld} aria-disabled={restoring}>Restore to the collection</button> <a href="/plants/gone">Every plant no longer held</a></div>
+    <!-- Round 189 (65.5, 65.7): the loss offer where the grower is looking, under the notice, brought into view as the death is recorded. -->
+    {#if a && (ident.deacc === 'died' || ident.deacc === 'failed')}{@const death = events.filter((e) => e.t === 'death').sort((x, y) => (x.d < y.d ? 1 : -1))[0]}<LossOffer id={a.id} href="/plants/{encodeURIComponent(a.id)}/report?kind=loss" recorded={`${ident.deacc === 'failed' ? 'failed' : 'died'} ${death?.d ?? ident.deaccOn ?? ''}`.trim()} focus={lossFocus} />{/if}
   {/if}
   {#if labelOther}
     <!-- A code carries the number since round eighty-seven, and two growers may both have a 2026-0012: a label whose printed
@@ -1304,7 +1312,7 @@
         </div>
         {#if evmsg}<p class="refuse" role="alert" id="ev-bad">{evmsg}</p>{/if}
         {#if et === 'treat' || et === 'feed'}<label class="fl"><span class="eyebrow">{et === 'treat' ? 'Product and rate' : 'Feed and rate'}</span><input id="ev-used" type="text" bind:value={eused} placeholder={et === 'treat' ? 'e.g. Safari 20SG drench' : 'e.g. Grow More 17-8-22 ¼ tsp/gal'} /></label>{/if}
-        {#if et === 'death'}<label class="fl"><span class="eyebrow">Cause, if known</span><input id="ev-cause" type="text" bind:value={ecause} /></label>{/if}
+        {#if et === 'death'}<label class="fl"><span class="eyebrow">Cause, if known</span><input id="ev-cause" type="text" list="death-causes" bind:value={ecause} /></label>{/if}
         <!-- A cross: this plant is the seed parent, the pollen parent one of the grower's plants; a graft: the plants its parts came from (round eighty-seven, F4). -->
         {#if et === 'pollinate'}<PlantChoice bind:value={epollen} id="ev-pollen" label="Pollen from (makes it a cross, this plant the seed parent)" none="Not one of my plants, or not said" exclude={id} />{/if}
         {#if et === 'graft'}<div class="row"><PlantChoice bind:value={escion} id="ev-scion" label="Scion from" none="This plant, or not one of mine" exclude={id} /><PlantChoice bind:value={estock} id="ev-stock" label="Stock" none="Not one of my plants" exclude={id} /></div>{/if}
@@ -1453,8 +1461,8 @@
   {/if}
 
   <!-- Its growing season and its papers, each its own component (round eighty-seven, t3; plans F7 and F9). -->
-  {#if a.status === 'dead' || a.deacc === 'died' || a.deacc === 'failed'}{@const death = events.filter((e) => e.t === 'death').sort((x, y) => (x.d < y.d ? 1 : -1))[0]}<LossOffer id={a.id} href="/plants/{encodeURIComponent(a.id)}/report?kind=loss" recorded={`${a.deacc === 'failed' ? 'failed' : 'died'} ${death?.d ?? a.deaccOn ?? ''}`.trim()} />{/if}
-  <PlantReportLine id={a.id} href="/plants/{encodeURIComponent(a.id)}/report{a.status === 'dead' ? '?kind=loss' : ''}" />
+  {#if a.status === 'dead' && a.deacc !== 'died' && a.deacc !== 'failed'}{@const death = events.filter((e) => e.t === 'death').sort((x, y) => (x.d < y.d ? 1 : -1))[0]}<LossOffer id={a.id} href="/plants/{encodeURIComponent(a.id)}/report?kind=loss" recorded={`died ${death?.d ?? a.deaccOn ?? ''}`.trim()} focus={lossFocus} />{/if}
+  <PlantReportLine id={a.id} href="/plants/{encodeURIComponent(a.id)}/report" loss={a.status === 'dead' || a.deacc === 'died' || a.deacc === 'failed'} />
   <MomentOffer id={a.id} href="/plants/{encodeURIComponent(a.id)}/report" {moments} />
   <!-- Round 138 (GROWERS 32 a): the medium it is in now as one line, or "not recorded"; its history is the repot lines. -->
   <details class="hab fold1" id="medium">
@@ -1581,7 +1589,9 @@
           <label class="fl"><span class="eyebrow">Why</span><select id="deacc-reason" bind:value={dReason}>{#each DEACC_REASONS as r}<option value={r}>{DEACC_LABEL[r]}</option>{/each}</select></label>
           <label class="fl"><span class="eyebrow">Since</span><input id="deacc-on" type="date" bind:value={dOn} oninput={() => (dMsg = '')} aria-invalid={!!dMsg} aria-describedby={dMsg ? 'deacc-bad' : undefined} /></label>
         </div>
-        {#if dReason === 'died'}<label class="fl"><span class="eyebrow">Cause, if known</span><input id="deacc-cause" type="text" maxlength={NOTE_MAX} bind:value={dCause} /></label>{/if}
+        {#if dReason === 'died'}<label class="fl"><span class="eyebrow">Cause, if known</span><input id="deacc-cause" type="text" list="death-causes" maxlength={NOTE_MAX} bind:value={dCause} /></label>{/if}
+        <!-- Round 189 (65.23): the report's causes offered on the death line, so the loss report opens on the one chosen; other words are still taken. -->
+        <datalist id="death-causes">{#each CAUSES as c (c.k)}<option value={c.label}></option>{/each}</datalist>
         <label class="fl"><span class="eyebrow">Note (optional)</span><input id="deacc-note" type="text" maxlength={NOTE_MAX} bind:value={dNote} placeholder={dReason === 'given' ? 'e.g. to the society plant sale' : dReason === 'reaccessioned' ? 'e.g. now 2026-0031' : ''} /></label>
         {#if dMsg}<p class="refuse" role="alert" id="deacc-bad">{dMsg}</p>{/if}
         <div class="actions"><button class="btn" type="button" onclick={() => (deaccOpen = false)}>Cancel</button><button class="btn pri" type="submit" id="deacc-save" aria-disabled={dBusy}>Record it</button></div>

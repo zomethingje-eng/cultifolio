@@ -5,7 +5,8 @@
  * what the plant needs (rule 3); a card shows only what its report holds (rule 2). Temperatures in the reader's unit.
  */
 import type { Report } from './report';
-import { CAUSES } from './report';
+import { CAUSES, WATERS, SUNS } from './report';
+import { MEASURES } from '$lib/db/types';
 
 const SETTING_SHORT: Record<string, string> = { outdoors: 'outdoors', greenhouse: 'greenhouse', coldframe: 'cold frame', windowsill: 'windowsill', lights: 'under lights', indoors: 'indoors' };
 const RAISED_SHORT: Record<string, string> = { seed: 'from seed', cutting: 'from a cutting', offset: 'from an offset', division: 'from a division', graft: 'grafted', bought: 'bought as a plant' };
@@ -66,19 +67,69 @@ export function evidenceLine(r: Report): string | null {
 }
 export const kindTag = (r: Report) => (r.kind === 'loss' ? 'Loss report' : "Grower's report");
 
+const mon = (m: string) => `${MON[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`;
+const monthsWords = (ms: readonly number[]) => ms.map((m) => MON[m - 1]).join(' ');
+
+/** Round 187 (65.1): a batch's germination, "23 of 40 up · first at day 14, last at day 25 · soaked · no bottom heat · covered". */
+export function germinationWords(r: Report): string | null {
+  const g = r.germination;
+  if (!g) return null;
+  const parts = [
+    g.up != null && g.sown != null ? `${g.up} of ${g.sown} up` : g.up != null ? `${g.up} up` : g.sown != null ? `${g.sown} sown` : '',
+    g.firstDay != null && g.lastDay != null && g.lastDay !== g.firstDay ? `first at day ${g.firstDay}, last at day ${g.lastDay}` : g.firstDay != null ? `first at day ${g.firstDay}` : '',
+    g.treatment ?? '',
+    g.bottomHeat == null ? '' : g.bottomHeat ? 'bottom heat' : 'no bottom heat',
+    g.covered == null ? '' : g.covered ? 'covered' : 'not covered'
+  ].filter(Boolean);
+  return parts.length ? parts.join(' · ') : null;
+}
+
+/** Round 187 (65.8): the waterings by month in words, for the bars' label and the copied text: "waterings by month, Apr 2022 to Dec 2026: J 0, F 0, M 1, …". */
+export const wateringsSpan = (w: NonNullable<Report['waterings']>) => (w.from === w.to ? mon(w.from) : `${mon(w.from)} to ${mon(w.to)}`);
+export function wateringsWords(r: Report): string | null {
+  const w = r.waterings;
+  if (!w) return null;
+  const span = wateringsSpan(w);
+  return `waterings by month, ${span}: ${w.byMonth.map((n, i) => `${MON[i]} ${n}`).join(', ')}`;
+}
+
+/** Round 187 (65.10): one measure then and now, "diameter 12 mm (Mar 2023) to 48 mm (Oct 2026)". */
+export function sizeWords(r: Report): string | null {
+  const z = r.size;
+  if (!z) return null;
+  const m = MEASURES.find((x) => x.k === z.metric);
+  const v = (n: number) => `${n.toLocaleString('en-GB')}${m?.unit ? ` ${m.unit}` : ''}`;
+  return `${(m?.label ?? z.metric).toLowerCase()} ${v(z.first)} (${mon(z.firstOn)}) to ${v(z.last)} (${mon(z.lastOn)})`;
+}
+
 /** The line of the record's facts, in the document's order, each only where held. */
 export function factsLine(r: Report, temp: (c: number) => string): string[] {
   const out: string[] = [];
+  if (r.form?.cultivar) out.push(`'${r.form.cultivar.replace(/^'|'$/g, '')}'`);
+  if (r.form?.field) out.push(`field number ${r.form.field}`);
   if (r.since) out.push(`${r.raised === 'seed' ? 'Sown' : 'Since'} ${MON[Number(r.since.slice(5, 7)) - 1]} ${r.since.slice(0, 4)}`);
+  const germ = germinationWords(r);
+  if (germ) out.push(germ);
   if (r.count?.alive != null) out.push(`${r.count.alive} plant${r.count.alive === 1 ? '' : 's'}`);
   if (r.count?.lost != null && r.count.of != null) out.push(`${r.count.lost} of ${r.count.of} lost`);
   if (r.light?.hours != null) out.push(`${r.light.hours} h of light`);
   if (r.light?.ppfd != null) out.push(`${r.light.ppfd} µmol/m²/s at the plant`);
-  if (r.watered) out.push(`watered every ${r.watered.medianDays} days (middle of ${r.watered.gaps})`);
-  if (r.watered?.dryMonths?.length) out.push(`dry ${r.watered.dryMonths.map((m) => MON[m - 1]).join(' ')}`);
-  if (r.cold?.floorC != null) out.push(`the space no colder than ${temp(r.cold.floorC)}`);
+  // A report of format 1 or 2 keeps its figure, its basis said in full (65.8: "(middle of 3)" said nothing).
+  if (r.watered) out.push(`watered every ${r.watered.medianDays} days, the middle of the last ${r.watered.gaps} gaps when written`);
+  const dry = r.dryMonths ?? r.watered?.dryMonths;
+  if (dry?.length) out.push(`kept dry ${monthsWords(dry)}`);
+  if (r.fed) out.push(`fed ${r.fed.lastYear} time${r.fed.lastYear === 1 ? '' : 's'} in the year before`);
+  // Round 189 (65.4): from memory the floor is the grower's winter minimum, as they say it; from the record, the space's.
+  if (r.cold?.floorC != null) out.push(r.basis === 'memory' ? `winters down to ${temp(r.cold.floorC)}` : `the space no colder than ${temp(r.cold.floorC)}`);
   if (r.cold?.cameThrough) out.push(`came through ${temp(r.cold.cameThrough.lowC)}${r.cold.cameThrough.roots ? `, roots ${r.cold.cameThrough.roots}` : ''}${r.cold.cameThrough.outcome ? `, ${r.cold.cameThrough.outcome === 'diedback' ? 'died back' : r.cold.cameThrough.outcome}` : ''}`);
-  if (r.flowered) out.push(r.flowered.ageMonths != null ? `first flowered at ${ageWords(r.flowered.ageMonths)}` : 'has flowered');
+  if (r.flowered && (r.flowered.ageMonths != null || !r.flowered.months?.length)) out.push(r.flowered.ageMonths != null ? `first flowered at ${ageWords(r.flowered.ageMonths)}` : 'has flowered');
+  if (r.flowered?.months?.length) out.push(`flowered in ${monthsWords(r.flowered.months)}${r.flowered.years ? `, in ${r.flowered.years} year${r.flowered.years === 1 ? '' : 's'}` : ''}`);
+  const size = sizeWords(r);
+  if (size) out.push(size);
+  if (r.mounted) out.push('mounted or no medium');
+  if (r.water) out.push(WATERS.find((w) => w.k === r.water)?.label ?? r.water);
+  if (r.sun) out.push(r.sun.kind === 'shade' && r.sun.pct != null ? `under ${r.sun.pct}% shade cloth` : SUNS.find((s) => s.k === r.sun!.kind)?.label ?? r.sun.kind);
+  if (r.status.lostMonth) out.push(`lost in ${mon(r.status.lostMonth)}`);
   return out;
 }
 
@@ -99,4 +150,30 @@ export function cutWords(text: string, near = 280): { text: string; cut: boolean
   if (best) return { text: t.slice(0, best), cut: true };
   const sp = t.lastIndexOf(' ', near);
   return { text: `${t.slice(0, sp > near * 0.5 ? sp : near).replace(/[,;:\s]+$/, '')}…`, cut: true };
+}
+
+/**
+ * Round 191 (the review hand-off's 65.28, decision 9): a report as plain text, so a grower can answer a forum's question
+ * by pasting it: its title, what kind it is and its basis, every fact the card shows, the medium, the cause, the words
+ * in full, the credit and licence (rule 4) and the report's address. The facts are the card's, in its order; nothing is
+ * added that the card does not say.
+ */
+export function reportText(r: Report, o: { name: string; posted: string; updated?: string | null; url: string; temp: (c: number) => string }): string {
+  const lines = [
+    shareTitle(r),
+    `${kindTag(r)} · ${basisChip(r).toLowerCase()} · ${stateChip(r).toLowerCase()} · ${settingWords(r.setting)}, ${r.hemisphere}ern hemisphere${r.climate?.usda ? `, their zone ${r.climate.usda}` : ''}${r.climate?.koppen ? `, their climate ${r.climate.koppen} (Köppen)` : ''}`
+  ];
+  const facts = factsLine(r, o.temp);
+  const w = wateringsWords(r);
+  if (w) facts.push(w);
+  const med = mediumWords(r);
+  if (med) facts.push(`medium: ${med}`);
+  const cause = causeWords(r);
+  if (cause) facts.push(`what they think killed it: ${cause}`);
+  const ev = evidenceLine(r);
+  if (ev) facts.push(ev);
+  if (facts.length) lines.push(facts.join(' · '));
+  if (r.words?.trim()) lines.push('', r.words.trim(), '');
+  lines.push(`© ${o.name}, CC BY 4.0 · posted ${utcDay(o.posted)}${o.updated ? `, updated ${utcDay(o.updated)}` : ''} · Cultifolio`, o.url);
+  return lines.join('\n');
 }

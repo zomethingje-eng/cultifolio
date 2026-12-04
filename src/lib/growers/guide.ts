@@ -10,6 +10,8 @@
  *   setting:    as a report's; hemisphere: north or south; climate: a Köppen class and a USDA zone (optional)
  *   years:      how long the author has grown what it covers
  *   licence:    CC-BY-4.0
+ *   source:     where the text was first published, as "first published in <where>, <year>" says it (optional;
+ *               round 191, the review hand-off's 65.27: a text republished with its rights holder's written yes)
  *
  * The body is plain Markdown: headings, paragraphs, lists, emphasis, links and pictures from its own folder. No HTML: any
  * tag is shown as text, never run (`renderBody` escapes everything first). Links are marked not to be followed by
@@ -35,10 +37,12 @@ export interface GuideHead {
   climate?: { koppen?: string; usda?: string };
   years: number;
   licence: typeof LICENCE;
+  /** Round 191: where the text was first published, 200 characters at most. */
+  source?: string;
 }
 export interface Guide { name: string; head: GuideHead; body: string; warnings: string[] }
 
-const HEAD_KEYS = ['title', 'grower', 'by', 'written', 'updated', 'covers', 'setting', 'hemisphere', 'climate', 'years', 'licence'] as const;
+const HEAD_KEYS = ['title', 'grower', 'by', 'written', 'updated', 'covers', 'setting', 'hemisphere', 'climate', 'years', 'licence', 'source'] as const;
 const isDay = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
 
 /** Read a guide's file: its head checked field by field, refused naming the field; its body kept as written. */
@@ -69,12 +73,13 @@ export function readGuide(name: string, text: string): { ok: true; guide: Guide 
   const years = Number(raw.years);
   if (!Number.isInteger(years) || years < 0 || years > 100) return { ok: false, why: `${name}: years is a whole number` };
   if (raw.licence !== LICENCE) return { ok: false, why: `${name}: the licence is ${LICENCE}` };
+  if (raw.source != null && (!raw.source.trim() || raw.source.length > 200)) return { ok: false, why: `${name}: source is where it was first published, 200 characters at most` };
   let climate: GuideHead['climate'];
   if (raw.climate) {
     const k = /\b([A-E][A-Za-z]{0,2})\b/.exec(raw.climate)?.[1], u = /\bzone\s*((?:[1-9]|1[0-3])[ab]?)\b/i.exec(raw.climate)?.[1];
     climate = { ...(k ? { koppen: k } : {}), ...(u ? { usda: u } : {}) };
   }
-  const head: GuideHead = { title: raw.title, by: raw.by, written: raw.written, covers, setting: raw.setting as Setting, hemisphere: raw.hemisphere, years, licence: LICENCE, ...(raw.grower ? { grower: raw.grower } : {}), ...(raw.updated ? { updated: raw.updated } : {}), ...(climate ? { climate } : {}) };
+  const head: GuideHead = { title: raw.title, by: raw.by, written: raw.written, covers, setting: raw.setting as Setting, hemisphere: raw.hemisphere, years, licence: LICENCE, ...(raw.grower ? { grower: raw.grower } : {}), ...(raw.updated ? { updated: raw.updated } : {}), ...(climate ? { climate } : {}), ...(raw.source ? { source: raw.source.trim() } : {}) };
   const warnings = headings(m[2]).some((h) => h.toLowerCase() === DEPART.toLowerCase()) ? [] : [`${name}: no "${DEPART}" heading (the point of a guide; not refused)`];
   return { ok: true, guide: { name, head, body: m[2], warnings } };
 }

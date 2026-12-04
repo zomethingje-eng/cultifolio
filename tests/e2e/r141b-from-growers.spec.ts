@@ -95,8 +95,11 @@ test('r141b 3: three or more: the tiles say what they count; a withdrawn address
   await page.goto(`/species/${SLUG}`); await ready(page);
   const tiles = page.locator('#growers-tiles');
   await expect(tiles).toContainText('3 reports from 3 growers');
-  await expect(tiles).toContainText('Watered');
-  await expect(tiles).toContainText('middle of 2 · range 12 to 20');
+  // Round 187 (65.9): Watered counts living plants, in waterings a year (every 12 and every 20 days: 30 and 18 a year).
+  await expect(tiles).toContainText('Watered, living plants');
+  await expect(tiles).toContainText('24 times a year');
+  await expect(tiles).toContainText('middle of 2 · range 18 to 30');
+  await expect(tiles).toContainText('1 from memory'); // the loss, from memory, counted apart under the tiles that hold it
   await expect(tiles).toContainText('Lost');
   await expect(page.locator(`#report-${loss.rid}`)).toContainText('Loss report');
   await page.locator('#growers-tiles').scrollIntoViewIfNeeded();

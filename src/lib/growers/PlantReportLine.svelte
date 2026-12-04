@@ -4,13 +4,25 @@
    * "Change it" and "Withdraw it". The report's address is kept with the record (`report-<id>`, a setting record); its
    * state is the server's, read when the page opens, so an editor's act shows the next time the app is opened. No
    * notification is ever sent.
+   *
+   * Round 189 (the review hand-off's 65.3, 65.7, 65.16): `href` is the report's address with no kind; "Change it" opens
+   * the kind the report kept is, so a dead plant's growing report can be changed, and a new one is a loss report where
+   * `loss`. A form left part-written says so ("a draft is kept · Go on with it"). The bare "none yet · Write one" row
+   * is not shown while the loss offer asks the same thing.
    */
   import { collection } from '$lib/db/collection.svelte';
+  import { SLIP } from './slip';
   import { myReports, withdrawReport } from './client';
   import { toast } from '$lib/ui/toast.svelte';
+  import { lossAnswered } from './moments';
 
-  let { id, href }: { id: string; href: string } = $props();
+  let { id, href: base, loss = false }: { id: string; href: string; loss?: boolean } = $props();
   const kept = $derived(collection.settingRecord(`report-${id}`));
+  /** The kind the posted report is, else the kind a new one would be. */
+  const kindOf = $derived(kept?.reportKind === 'growing' || kept?.reportKind === 'loss' ? kept.reportKind : loss ? 'loss' : 'growing');
+  const href = $derived(`${base}?kind=${kindOf}`);
+  const draftKind = $derived((['loss', 'growing'] as const).find((k) => { const f = collection.settingRecord(`reportdraft-${id}-${k}`)?.form; return !!f && typeof f === 'object'; }) ?? null);
+  const lossAsked = $derived(loss && !lossAnswered(kept));
   const rid = $derived(typeof kept?.rid === 'string' ? kept.rid : null);
   let at = $state<{ state: string; reason: string | null; photo: string | null } | null | 'unread'>(null);
   let confirm = $state(false);
@@ -49,11 +61,16 @@
       {#if confirm}<button class="linkish" type="button" id="report-withdraw-yes" onclick={withdraw}>Withdraw it? Press again</button>{:else}<button class="linkish" type="button" id="report-withdraw" onclick={() => (confirm = true)}>Withdraw it</button>{/if}
     {:else if at.state === 'withdrawn'}
       <a href={href}>Write it again</a>
+    {:else if at.reason === SLIP}
+      <!-- Round 193 (65.14): a slip the editor sent back is the author's to correct; posted again, it waits to be read. -->
+      <a href={href} id="report-correct">Correct it</a>
     {/if}
   </p>
 {:else if rid && at === 'unread'}
   <p class="small faint reportline">Your grower's report's state could not be read just now.</p>
-{:else if !rid && collection.ready}
+{:else if !rid && collection.ready && draftKind}
+  <p class="small reportline none" id="report-draft"><b>Grower's report:</b> a draft is kept · <a href="{base}?kind={draftKind}">Go on with it</a></p>
+{:else if !rid && collection.ready && !lossAsked}
   <!-- Round 162 (the look hand-off's 56): the door, one visible row; the menu's entry stays. Nothing is sent until a report is written. -->
   <p class="small reportline none" id="report-none"><b>Grower's report:</b> none yet · <a href={href}>Write one</a></p>
 {/if}

@@ -15,6 +15,7 @@
 <SiteHead title={`${h.title} · Guide`} path="/guides/{data.name}" type="article" description={`A guide by ${h.by}, written ${h.written}${h.updated ? `, updated ${h.updated}` : ''}. What a grower says is the grower's, signed and dated with its basis.`} />
 <p class="pill">Guide</p>
 <PageHead title={h.title} sub={`By ${h.by} · written ${h.written}${h.updated ? ` · updated ${h.updated}` : ''}`} />
+{#if h.source}<p class="small muted" id="guide-source">First published in {h.source.replace(/^first published in\s+/i, '')}; republished here with the rights holder's leave.</p>{/if}
 <dl class="gfacts">
   <div><dt>Covers</dt><dd>{h.covers.map((c) => `${c.rank === 'species' ? '' : `${c.rank} `}${c.name}`).join('; ')}</dd></div>
   <div><dt>Grown</dt><dd>{h.years} year{h.years === 1 ? '' : 's'}</dd></div>

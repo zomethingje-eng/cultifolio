@@ -32,6 +32,8 @@ const ALLOWED: Array<[string, RegExp]> = [
   ['src/routes/about/how/+page.svelte', /of 173 collector genera taken whole: the cacti, the mesembs, the stapeliads and caudiciforms, the winter-growing bulbs and their like/],
   // a caudex's diameter, a measurement a grower records
   ['src/lib/db/types.ts', /caudex|Caudex/],
+  // round 187: the same measure, named in a grower's report as the tracker names it
+  ['src/lib/growers/report.ts', /^caudex$/],
   ['src/routes/plants/[acc]/+page.svelte', /^caudex$/],
   ['src/routes/about/formats/+page.svelte', /spread, caudex and/],
   // the CITES Appendices' own words for a listing, quoted (round eighty-seven, stage 2: the sources agent's CITES rules)

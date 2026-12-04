@@ -43,6 +43,8 @@
   }
   /** The name and its key came with the link, from a species page: the name check's room is one line until the grower types (round eighty). */
   const linked = !!(page.url.searchParams.get('species') && Number(page.url.searchParams.get('key')));
+  /** Round 189 (65.15): from a species page's "Add it to my plants first": one plant added opens its report, not its page. */
+  const thenReport = page.url.searchParams.get('then') === 'report';
   // On a desktop the species field takes focus as the page arrives, as the front page's search does: it was 13 Tabs from
   // the top (round eighty-one; the desktop review's 7). After the layout's own move of focus to the page, and before
   // anything is typed; not on a phone, where focus opens the keyboard over the form, nor with the name given by the link.
@@ -337,6 +339,7 @@
       else toast.show(addedWords({ count: 1, firstId, waterFailed }), waterFailed ? 12000 : 8000, { label: 'Undo', run: () => { void collection.remove('accession', recs[0].id).then(() => { toast.show(`Undone: ${firstId} removed; its number stays reserved.`); return goto('/plants'); }); } });
       // Awaited, so the form stays busy until it has left (round eighty-five; review-c C3).
       // One plant opens its page with the payoff card (round 107): in the router's state, so a reload or its address alone does not.
+      if (thenReport && wanted === 1) { await goto(`/plants/${encodeURIComponent(recs[0].id)}/report`); return; }
       await goto(wanted > 1 ? '/plants' : plantHref(recs[0]), wanted > 1 ? {} : { state: { added: true } }); // by identity while another plant shares the number (round sixty)
     } catch {
       /* the store has recorded why in lastWriteError, which the notice above the form shows; the form stays open with what
@@ -366,6 +369,7 @@
   </PageHead>
   <!-- In the example: the plant joins it and goes with it; "Keep it as my own" leaves with everything typed, the place included, and no "Leave site?" (round sixty-seven; triage-66 V1; round sixty-nine, triage-68 X3). -->
   <ExampleAddLine what="plant" draft={draftOf} hold={(on) => (saved = on)} />
+  {#if thenReport}<p class="small thenrep" id="then-report">Then you can write its report. Where it is kept and since when are what a report needs most.</p>{/if}
   <div class="cult sheet">
 
   <!-- One hint line under the field; the ways to write a cultivar or a cross are one tap away, not a fourth paragraph (round sixty; the grower review, 18). -->
@@ -506,4 +510,5 @@
   .accno.pending .room { visibility: hidden; }
   .medsum { color: var(--ink2); }
   .medlast { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 12px; }
+  .thenrep { background: var(--accent-soft); border-radius: var(--r-sm); padding: 8px 12px; margin: 0 0 10px; }
 </style>

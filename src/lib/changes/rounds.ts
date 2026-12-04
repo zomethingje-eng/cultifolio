@@ -109,6 +109,45 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 193,
+    date: '2026-12-04',
+    reader: "The editor's desk keeps up as reports grow: a page at a time, what changed since the editor last looked, and a slip sent back to be corrected.",
+    lines: [
+      "The desk lists 50 at a time and reads only those reports, so a long queue no longer stops it.",
+      "A grower's first reports wait three at most, and the ceiling counts only reports waiting or live.",
+      "Since you last looked lists reports that went live or changed unread, a changed one with its earlier words.",
+      "An accepted grower's new name waits for the editor; a report taken down and posted again waits too.",
+      "Block offers to take down all of a grower's reports; a slip can be sent back for its author to correct.",
+      "Web addresses such as bit.ly links are held; plant numbers and temperature steps no longer are."
+    ]
+  },
+  {
+    n: 191,
+    date: '2026-12-04',
+    reader: "The growers' side is easier to find and to use: My reports, a way to write one from /growers, and genus pages that say what growers have posted.",
+    lines: [
+      "My reports lists every report this device has posted, with Change and Withdraw, including reports written from memory.",
+      "The growers page lists your own plants to write about, takes a species for a report from memory, and shows the newest report.",
+      "Every report is paged at 50, and says when some species' reports could not be read rather than leaving them out.",
+      "A genus page names its growers' reports and the species they are on; genus and family pages show their guide.",
+      "A report's page copies it as text with its credit and address, and shares its photograph as its picture.",
+      "A guide can say where it was first published; Recognised links to what it means."
+    ]
+  },
+  {
+    n: 189,
+    date: '2026-12-04',
+    reader: 'A report being written is kept as it is typed, a loss can be written from memory, and the app asks at the right moment, once.',
+    lines: [
+      'A report form left for a dashed chip, a reload or Back comes back whole; Start again empties it.',
+      "Unticking Still alive on a report from memory makes it a loss report; the winter minimum, dry months, coldest night, flowering months and a photograph can be added.",
+      "After a death, the offer to write it up sits under the notice at the top of the page, and the report opens with the death line's note.",
+      "A species page offers a plant that died its loss report; Add it to my plants first goes on to the report.",
+      "One Not now quiets a plant's offers until a new moment; no anniversary is asked for 30 days after an import or a restore.",
+      'The preview links the posting terms and says when a report is your first.'
+    ]
+  },
+  {
     n: 188,
     date: '2026-12-04',
     reader: 'A pasted link now previews every page with its own words and a smaller photograph, and each description names its sources.',
@@ -123,6 +162,18 @@ export const ROUNDS: readonly Round[] = [
     ]
   },
   {
+    n: 187,
+    date: '2026-12-04',
+    reader: "A grower's report carries what growers ask each other: a sowing's germination, waterings by month, flowering months and the grower's zone.",
+    lines: [
+      "A batch's report says how many came up of how many sown, the days to the first and the last, and the treatment, heat and cover.",
+      "Waterings are counted by month of the year over the whole record, drawn as twelve bars, not the middle of the last few gaps.",
+      "A report can say the months it flowered, feeds in the last year, a size then and now, and, if ticked, its cultivar or field number.",
+      "The grower can state their zone or climate class, the water, a mount and the sun; each is shown as theirs.",
+      "The counts across reports never headline a tie or one report, count lost plants apart, and say how many come from memory."
+    ]
+  },
+  {
     n: 186,
     date: '2026-12-04',
     reader: 'On a phone the year charts are tall enough to read, a tapped figure opens in view, and the top bar shows the site.',
@@ -134,6 +185,15 @@ export const ROUNDS: readonly Round[] = [
       "Detail pages show the site's mark at every width, and one line under the six cards says what the site is.",
       "An upright tablet shows the photograph beside the name; a species you grow says so at the top, and the button reads Add another.",
       "Photographs stand four across on a desktop; long region lists fold after ten; no empty Literature band; the one-chart view takes the panel's colours."
+    ]
+  },
+  {
+    n: 185,
+    date: '2026-12-04',
+    reader: 'A problem reported with a photograph says which photograph, so the editor can find it and take it off the page.',
+    lines: [
+      "Report a problem with this page, with A photograph, lists the page's photographs by credit; pick one, or none in particular.",
+      "The editor sees the photograph's source and its id there, a link to its page at the source, and the line that takes it off the page."
     ]
   },
   {

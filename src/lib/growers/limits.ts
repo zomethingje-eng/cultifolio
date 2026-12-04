@@ -6,8 +6,17 @@
 export const GROWER_POSTS_PER_DAY = 10;
 /** New growers from one address in a day (a /48 or IPv4 /24 counts NET_FACTOR times), as new vaults are. */
 export const NEW_GROWERS_PER_ADDRESS = 5;
-/** Reports in all: a ceiling, as vaults have, so the store cannot be filled. */
+/** Reports in all: a ceiling, as vaults have, so the store cannot be filled. Since round 193 (the review hand-off's 65.6)
+ *  it counts the reports waiting, held or live, so a report withdrawn or taken down gives its place back. */
 export const GROWER_REPORTS_MAX = 50_000;
+/** Round 193 (65.6): reports a grower with none accepted may have waiting for the editor; the next waits until one is read. */
+export const NEW_GROWER_WAITING = 3;
+/** Round 193 (65.6): reports waiting or held for the editor in all; a post that would wait beyond it is refused for now. */
+export const WAITING_MAX = 2_000;
+/** Round 193 (65.6, 65.14): the desk's lists, a page at a time. */
+export const DESK_PAGE = 50;
+/** Round 193 (65.14): a grower's photographs accepted before the desk offers to trust the next ones (the editor decides). */
+export const TRUST_OFFER_AFTER = 3;
 /** Helpful marks and flags from one address in a day. */
 export const GROWER_HELPFUL_PER_DAY = 60;
 export const GROWER_FLAGS_PER_DAY = 10;

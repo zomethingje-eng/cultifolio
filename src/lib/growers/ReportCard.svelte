@@ -7,7 +7,7 @@
    * plant needs. The grower's words are text, never run and never made into a link.
    */
   import type { Report } from './report';
-  import { cardTitle, factsLine, stateChip, basisChip, kindTag, causeWords, cutWords, stepWords, settingWords, evidenceLine } from './card';
+  import { cardTitle, factsLine, stateChip, basisChip, kindTag, causeWords, cutWords, stepWords, settingWords, evidenceLine, wateringsWords, wateringsSpan } from './card';
   import { partLabel } from '$core/medium';
   import Helpful from './Helpful.svelte';
   import { utcDay } from './card';
@@ -39,7 +39,10 @@
   const words = $derived(report.words ? (full ? { text: report.words, cut: false } : cutWords(report.words)) : null);
   const share = $derived(report.medium ? (report.medium.pct ?? { all: 100, most: 80, half: 50, some: 25, none: 0 }[report.medium.step] ?? 0) : null);
   const day = (iso: string) => utcDay(iso);
-  const where = $derived([settingWords(report.setting), `${report.hemisphere}ern hemisphere`, report.climate?.koppen, report.climate?.usda ? `zone ${report.climate.usda}` : ''].filter(Boolean).join(' · '));
+  // Round 187 (65.2): the zone or class is the grower's statement of their site, said as theirs.
+  const where = $derived([settingWords(report.setting), `${report.hemisphere}ern hemisphere`, report.climate?.usda ? `their zone ${report.climate.usda}` : '', report.climate?.koppen ? `their climate ${report.climate.koppen} (Köppen)` : ''].filter(Boolean).join(' · '));
+  const MI = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+  const wmax = $derived(report.waterings ? Math.max(1, ...report.waterings.byMonth) : 1);
 </script>
 
 <article class="rcard" class:loss={report.kind === 'loss'} class:withphoto={!!photo} id="report-{rid}" aria-labelledby="report-{rid}-h">
@@ -52,8 +55,16 @@
     </div>
     <svelte:element this={`h${headingLevel}`} class="rtitle" id="report-{rid}-h"><i>{t.name}</i>{t.rest ? `, ${t.rest}` : ''}</svelte:element>
     {#if report.writtenAs}<p class="small muted">Written as <i>{report.writtenAs}</i>.</p>{/if}
-    <p class="rwho small"><a href="/growers/{grower.id}">{grower.name}</a> <span class="faint">{grower.reports} report{grower.reports === 1 ? '' : 's'}</span>{#if tally && tally.total > 0}<span class="faint gtally">{' '}· marked helpful {tally.total.toLocaleString('en-GB')} time{tally.total === 1 ? '' : 's'}</span>{/if}{#if grower.recognised}<span class="recog" title="Recognised by the editor on {grower.recognised}: the editor's own judgment of a grower he knows, not a count">Recognised</span>{/if} · {where} · {day(updated ?? posted)}{#if updated && !full} (updated){/if}</p>
+    <p class="rwho small">{#if link}<a href="/growers/{grower.id}">{grower.name}</a>{:else}<b>{grower.name}</b>{/if} <span class="faint">{grower.reports} report{grower.reports === 1 ? '' : 's'}</span>{#if tally && tally.total > 0}<span class="faint gtally">{' '}· marked helpful {tally.total.toLocaleString('en-GB')} time{tally.total === 1 ? '' : 's'}</span>{/if}{#if grower.recognised}{#if link}<a class="recog" href="/growers/{grower.id}#recognised" title="Recognised by the editor on {grower.recognised}: the editor's own judgment of a grower he knows, not a count">Recognised</a>{:else}<span class="recog" title="Recognised by the editor on {grower.recognised}: the editor's own judgment of a grower he knows, not a count">Recognised</span>{/if}{/if} · {where} · {day(updated ?? posted)}{#if updated && !full} (updated){/if}</p>
     {#if evidenceLine(report)}<p class="revid small" id="report-{rid}-evidence"><b>From their record:</b> {evidenceLine(report)}</p>{/if}
+    {#if report.waterings}
+      <!-- Round 187 (65.8): the waterings counted by month of the year over the whole record, as twelve small bars, the
+           span said; a count, beside the habitat's rain and never merged with it. -->
+      <div class="rwater small" id="report-{rid}-waterings"><span class="eyebrow">Waterings by month</span>
+        <span class="wbars" role="img" aria-label={wateringsWords(report)}>{#each report.waterings.byMonth as n, i (i)}<span class="wb"><i style="height: {Math.round((n / wmax) * 100)}%"></i><b>{MI[i]}</b></span>{/each}</span>
+        <span class="faint">{report.waterings.byMonth.reduce((a, b) => a + b, 0).toLocaleString('en-GB')} in all, {wateringsSpan(report.waterings)}</span>
+      </div>
+    {/if}
     {#if facts.length}<p class="rfacts small">{#each facts as f, i (i)}{i ? ' · ' : ''}{f}{/each}</p>{/if}
     {#if report.medium}
       <p class="rmed small"><span class="eyebrow">Medium</span> <span class="mbar" role="img" aria-label="{share}% mineral"><i style="width: {share}%"></i></span> {stepWords(report.medium.step)}{report.medium.pct != null ? ` (${report.medium.pct}%)` : ''}{#if report.medium.parts?.length || report.medium.other}{' · '}{[...(report.medium.parts ?? []).map(partLabel), ...(report.medium.other ? [report.medium.other] : [])].join(', ')}{/if}{#if report.medium.pot}{' · '}pot {report.medium.pot}{/if}</p>
@@ -67,6 +78,11 @@
 </article>
 
 <style>
+  .rwater { display: flex; flex-wrap: wrap; align-items: end; gap: 6px 10px; margin: 0; }
+  .wbars { display: inline-grid; grid-template-columns: repeat(12, 14px); gap: 2px; height: 40px; align-items: end; }
+  .wb { display: grid; grid-template-rows: 1fr auto; height: 100%; text-align: center; }
+  .wb i { display: block; align-self: end; background: var(--ink2, var(--ink)); min-height: 1px; border-radius: 1px; }
+  .wb b { font-weight: 400; font-size: 10px; line-height: 12px; color: var(--mut); }
   .rcard { border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: var(--r-sm); padding: 14px 16px; margin: 0 0 14px; display: grid; gap: 14px; background: var(--card); }
   .rcard.loss { border-left-color: var(--bad); }
   .rcard.withphoto { grid-template-columns: minmax(120px, 180px) 1fr; }
@@ -80,6 +96,7 @@
   .rtitle { margin: 2px 0 0; font-size: var(--fs-md, 1.05rem); font-weight: 600; line-height: 1.3; }
   .rtitle i { font-weight: 500; }
   .rwho a { font-weight: 600; }
+  a.recog { text-decoration: none; }
   .recog { display: inline-block; margin-left: 6px; font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; background: var(--ink); color: var(--bg); border-radius: 3px; padding: 1px 5px; }
   .rfacts { color: var(--ink2); }
   .revid { margin: 4px 0; color: var(--ink2); } /* round 161: what stands behind a report from the record */

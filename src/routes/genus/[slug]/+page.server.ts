@@ -5,6 +5,7 @@ import { wholeCounts, rowsWhere, regionsOfRows, queryString, EMPTY, GENUS_PAGE_M
 import { slugAt } from '$lib/browse/table';
 import { slugify } from '$core/names';
 import { unitsFor } from '$lib/server/units';
+import { guides } from '$lib/server/guides';
 import type { PageServerLoad } from './$types';
 
 /**
@@ -41,6 +42,8 @@ export const load: PageServerLoad = async ({ cookies, request, params, url, plat
     // Round 184 (the review hand-off's 68.7): every species of the genus by name, on the genus page's own address only,
     // where the genus holds more than the first page shows: a species past the first 48 was linked from no page a
     // search engine reads but the old catalogue's row, which now moves here.
+    // Round 191 (65.17): the guide that covers the genus as a whole, with its author; read from the build's own files.
+    guide: (() => { const x = guides().filter((y) => y.head.covers.some((c) => c.rank === 'genus' && c.name.toLowerCase() === p.genera[g].toLowerCase())).sort((a, b) => (a.head.written < b.head.written ? 1 : -1))[0]; return x ? { name: x.name, title: x.head.title, by: x.head.by } : null; })(),
     every: !view.qs && rows.length > EVERY_FROM ? rows.map((i) => ({ name: p.t.name[i], slug: slugAt(p.t, i) })).sort((a, b) => a.name.localeCompare(b.name)) : null,
     view
   };

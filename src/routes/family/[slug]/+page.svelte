@@ -38,6 +38,7 @@
     <p class="near plain"><span class="lbl">Most native to:</span> {#each data.regions as r, i (r.code)}{#if i}<span aria-hidden="true">{" · "}</span>{/if}<a href={r.href}>{r.label}</a> <span class="n">{fmt(r.n)}</span>{/each}</p>
   {/if}
   <p class="src">A species counts in every region it is native to. {RANGE_SOURCE}</p>
+  {#if data.guide}<p class="small" id="family-guide">The guide: <a href="/guides/{data.guide.name}">{data.guide.title}</a>, by {data.guide.by}.</p>{/if}
   <Lens state={lens} total={f.total} here="of the family here" />
 </header>
 

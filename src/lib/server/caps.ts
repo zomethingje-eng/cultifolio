@@ -41,4 +41,5 @@ export const VAULT_WRITES_PER_HOUR = 3600;
 export const MAX_LIST_PAGES = 50;
 
 // Growers' reports' limits (round 140), in a module the pages read too (round 143: /about/how prints them from it).
+export { NEW_GROWER_WAITING, WAITING_MAX, DESK_PAGE, TRUST_OFFER_AFTER } from '../growers/limits';
 export { GROWER_POSTS_PER_DAY, NEW_GROWERS_PER_ADDRESS, GROWER_REPORTS_MAX, GROWER_HELPFUL_PER_DAY, GROWER_FLAGS_PER_DAY, FLAGS_TO_HIDE, GROWER_DOC_BYTES, GROWER_PHOTO_BYTES, PROBLEMS_PER_DAY, PROBLEMS_WAITING_MAX } from '../growers/limits';

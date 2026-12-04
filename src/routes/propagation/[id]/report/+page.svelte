@@ -12,7 +12,8 @@
   import { sowNo } from '$lib/db/types';
 
   const s = $derived(collection.sowing(page.params.id!));
-  const loss = $derived(page.url.searchParams.get('kind') === 'loss' || s?.status === 'failed');
+  // Round 189: ?kind=growing opens a given-up batch's growing report to change it.
+  const loss = $derived(page.url.searchParams.get('kind') === 'loss' || (s?.status === 'failed' && page.url.searchParams.get('kind') !== 'growing'));
   const lost = $derived(s ? collection.sowingStats(s.id).lost : 0);
   let sp = $state<{ key: string; name: string; slug: string } | null | 'none'>(null);
   $effect(() => {

@@ -5,7 +5,9 @@ as a commit, through the usual gate; `npx tsx scripts/check-guides.ts` reads eve
 
 `guide.md` opens with a head between two `---` lines: `title`, `grower` (optional), `by`, `written`, `updated`
 (optional), `covers` ("species <name>", "genus <name>" or "family <name>", separated by ";"), `setting`, `hemisphere`,
-`climate` (optional), `years` and `licence` (CC-BY-4.0). The body is plain Markdown: headings, paragraphs, lists,
+`climate` (optional), `years`, `licence` (CC-BY-4.0) and `source` (optional: where a text republished here first
+appeared, as "first published in <where>, <year>"; only with the rights holder's written leave, recorded in the commit).
+The body is plain Markdown: headings, paragraphs, lists,
 emphasis, links and pictures from its own folder. No HTML: a tag is shown as text.
 
 Suggested headings, none required: What I grow, and where · Medium and pot · Water · Light and warmth · Rest · Raising

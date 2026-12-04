@@ -7,7 +7,8 @@
  * - The desk: a withdrawn or taken-down report is not in Waiting, and Accept on one is refused; Restore only from down.
  * - The desk's key: only a generated key opens it; a sixth wrong key in an hour from one address is refused, whatever it
  *   is, and every wrong one is counted for the owner.
- * - A rename is logged with both names; a rename to another accepted grower's name (after NFKC and case folding) is held;
+ * - A rename is logged with both names; a rename to another accepted grower's name (after NFKC and case folding) is held
+ *   (since round 193 an accepted grower's every new name is: the second test moved there);
  *   names with format characters are refused; the species' name as written is read for the hold.
  * - A flag's reason is kept with the report and shown first where it is about a person or abusive.
  * - A flag or a Helpful press sweeps the old address rows, not a post alone.
@@ -159,12 +160,15 @@ describe('the registry', () => {
     const a = (await post('g1', { name: 'Ana Grower' })) as { rid: string };
     await act('accept', { rid: a.rid });
     await post('g1', { name: 'Ana G.' });
+    // Round 193 (65.13): an accepted grower's new name waits for the editor, whatever it reads as; accepted, it is theirs.
+    expect((await s.get<Grower>(['g:g1'])).get('g:g1')!).toMatchObject({ name: 'Ana Grower', pending: 'Ana G.' });
+    expect(await act('name-accept', { gid: 'g1' })).toMatchObject({ ok: true });
     expect((await s.get<Grower>(['g:g1'])).get('g:g1')!.name).toBe('Ana G.');
     await post('g3', { name: 'ana g.' });
     const d = await desk();
     expect(d.growers.find((g) => g.id === 'g3')!.sameName).toBe(true);
     expect(d.growers.find((g) => g.id === 'g1')!.sameName).toBe(false);
-    expect(d.log.find((l) => l.act === 'rename' && l.gid === 'g1')).toMatchObject({ from: 'Ana Grower', to: 'Ana G.' });
+    expect(d.log.find((l) => l.act === 'rename-held' && l.gid === 'g1')).toMatchObject({ from: 'Ana Grower', to: 'Ana G.' });
   });
   it('names with an invisible format character are refused', () => {
     for (const bad of ['Ana‮Grower', 'Ana​Grower', 'Ana⁦Gr', 'Ana⁠G']) expect(nameProblem(bad)).toMatch(/invisible/);

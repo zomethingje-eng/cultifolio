@@ -31,7 +31,7 @@ test('r142b 1: a report from a plant\'s record: chips, the first-time sheet, the
   ], Date.now() - 86_400_000, 'r142bbbbbbbbb001');
   await page.goto('/plants/w1/report'); await ready(page);
   const chips = page.locator('#record-chips');
-  await expect(chips.locator('[data-chip="watered"]')).toContainText('Watered every 10 days');
+  await expect(chips.locator('[data-chip="watered"]')).toContainText('Waterings by month, 5 waterings'); // round 187 (65.8): counted by month, not the middle gap
   await expect(chips.locator('[data-chip="floor"]')).toContainText('Space no colder than 5.0 °C');
   await expect(chips.locator('a[data-chip="coldest"]')).toContainText('A cold night'); // dashed: not in the record
   await expect(chips.locator('[data-chip="raised"]')).toContainText('From seed');

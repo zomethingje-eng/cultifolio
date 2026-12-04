@@ -59,6 +59,6 @@ describe('the words cut', () => {
 describe('the facts line', () => {
   it('only what the report holds', () => {
     expect(factsLine(r(), (c) => `${c} °C`)).toEqual([]);
-    expect(factsLine(r({ since: '2023-05', raised: 'seed', watered: { medianDays: 5, gaps: 4 }, cold: { floorC: 18 } }), (c) => `${c} °C`)).toEqual(['Sown May 2023', 'watered every 5 days (middle of 4)', 'the space no colder than 18 °C']);
+    expect(factsLine(r({ since: '2023-05', raised: 'seed', watered: { medianDays: 5, gaps: 4 }, cold: { floorC: 18 } }), (c) => `${c} °C`)).toEqual(['Sown May 2023', 'watered every 5 days, the middle of the last 4 gaps when written' /* round 187: its basis in full */, 'the space no colder than 18 °C']);
   });
 });

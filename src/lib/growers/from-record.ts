@@ -5,12 +5,14 @@
  * or coordinates, its number, its source and price, its notes, and any other plant. Pure.
  */
 import type { Accession, Location, PlantEvent, Sowing } from '$lib/db/types';
-import { wateringGap } from '$core/watering';
 import { cameThrough } from '$core/cold';
 import { fromFlat, isSet, stepOf } from '$core/medium';
-import { LICENCE, REPORT_FORMAT, type Cause, type Raised, type Report, type Setting } from './report';
+import { LICENCE, REPORT_FORMAT, SIZE_METRICS, type Cause, type Raised, type Report, type Setting, type SizeMetric } from './report';
 
-export type Chip = 'raised' | 'since' | 'count' | 'setting' | 'light' | 'watered' | 'dryMonths' | 'floor' | 'coldest' | 'flowered' | 'medium' | 'evidence';
+/** Round 187: `watered` is the waterings by month; `germination`, `fed`, `size` and `form` are new; `form` is left out unless the grower ticks it (`FORM_OPT_IN`). */
+export type Chip = 'raised' | 'since' | 'count' | 'setting' | 'light' | 'watered' | 'dryMonths' | 'floor' | 'coldest' | 'flowered' | 'medium' | 'evidence' | 'germination' | 'fed' | 'size' | 'form';
+/** The chips a report leaves out until the grower ticks them: the cultivar or field number names one plant more nearly. */
+export const FORM_OPT_IN: ReadonlySet<Chip> = new Set(['form']);
 
 export interface RecordInput {
   kind: 'growing' | 'loss';
@@ -31,8 +33,10 @@ export interface RecordInput {
   /** Round 173: the setting the grower chose on the form, over the one the record gives. */
   setting?: Setting | null;
   hemisphere: 'north' | 'south';
-  /** The grower's site's climate, read from the site's own tiles; only kept for outdoors, a greenhouse and a cold frame. */
+  /** The grower's site's zone or climate class as the grower stated it, kept with their name (round 187; 65.2): every setting. */
   climate?: { koppen?: string; usda?: string } | null;
+  /** Round 187: the chips the grower ticked in, of those left out until ticked (`FORM_OPT_IN`). */
+  optIn?: ReadonlySet<Chip>;
   /** The day a loss happened, for the age at loss; else the day written. */
   lostOn?: string;
   cause?: Cause | { other: string } | null;
@@ -110,8 +114,29 @@ export function raisedOf(plant: Accession | undefined, batch: Sowing | undefined
   }
 }
 
+/** Round 187: dated days counted by month of the year, January first. */
+export function byMonth(days: readonly string[]): number[] {
+  const m = new Array<number>(12).fill(0);
+  for (const d of days) { const k = Number(d.slice(5, 7)); if (k >= 1 && k <= 12) m[k - 1] += 1; }
+  return m;
+}
+
+/** Round 187: the measure read most often in the record (two readings or more, in different months), its first and latest. */
+export function sizeOf(ev: readonly PlantEvent[], written: string): Report['size'] | null {
+  const by = new Map<SizeMetric, Array<{ d: string; v: number }>>();
+  for (const e of ev) {
+    if (e.t !== 'measure' || !e.measures || !/^\d{4}-\d{2}-\d{2}$/.test(e.d ?? '') || e.d > written) continue;
+    for (const [k, v] of Object.entries(e.measures)) if ((SIZE_METRICS as readonly string[]).includes(k) && Number.isFinite(v) && v >= 0) (by.get(k as SizeMetric) ?? by.set(k as SizeMetric, []).get(k as SizeMetric)!).push({ d: e.d, v });
+  }
+  const best = [...by].filter(([, xs]) => new Set(xs.map((x) => x.d.slice(0, 7))).size >= 2).sort((a, b) => b[1].length - a[1].length || SIZE_METRICS.indexOf(a[0]) - SIZE_METRICS.indexOf(b[0]))[0];
+  if (!best) return null;
+  const xs = best[1].sort((a, b) => (a.d < b.d ? -1 : 1));
+  const f = xs[0], l = xs[xs.length - 1];
+  return { metric: best[0], first: f.v, firstOn: f.d.slice(0, 7), last: l.v, lastOn: l.d.slice(0, 7) };
+}
+
 export function fromRecord(x: RecordInput): Report {
-  const out = (c: Chip) => !x.leaveOut?.has(c);
+  const out = (c: Chip) => !x.leaveOut?.has(c) && (!FORM_OPT_IN.has(c) || !!x.optIn?.has(c));
   const subject = x.batch ? 'batch' : 'plant';
   const start = dayOf(x.batch?.sown ?? x.plant?.acquired);
   const ev = x.events.filter((e) => !(e as { _deleted?: boolean })._deleted);
@@ -132,10 +157,10 @@ export function fromRecord(x: RecordInput): Report {
     written: x.written,
     setting,
     hemisphere: x.hemisphere,
-    status: { state: x.kind === 'loss' ? 'lost' : 'alive', ...(aged ? { ageMonths: months(start, x.kind === 'loss' ? (x.lostOn ?? x.written) : x.written) } : {}) },
+    status: { state: x.kind === 'loss' ? 'lost' : 'alive', ...(aged ? { ageMonths: months(start, x.kind === 'loss' ? (x.lostOn ?? x.written) : x.written) } : {}), ...(x.kind === 'loss' && dayOf(x.lostOn) ? { lostMonth: dayOf(x.lostOn)!.slice(0, 7) } : {}) },
     licence: LICENCE
   };
-  if (x.climate && (setting === 'outdoors' || setting === 'greenhouse' || setting === 'coldframe')) {
+  if (x.climate) {
     const c = { ...(x.climate.koppen ? { koppen: x.climate.koppen } : {}), ...(x.climate.usda ? { usda: x.climate.usda } : {}) };
     if (Object.keys(c).length) r.climate = c;
   }
@@ -149,11 +174,31 @@ export function fromRecord(x: RecordInput): Report {
     if (Object.keys(kept).length) r.count = kept;
   }
   if (out('light') && x.space && (x.space.lightHours != null || x.space.ppfd != null)) r.light = { ...(x.space.lightHours != null ? { hours: x.space.lightHours } : {}), ...(x.space.ppfd != null ? { ppfd: x.space.ppfd } : {}) };
-  const waterDays = ev.filter((e) => e.t === 'water' && e.d <= x.written).map((e) => e.d);
-  const gap = wateringGap(waterDays);
-  if (gap != null && out('watered')) {
-    const dry = x.plant?.restMonths?.length ? x.plant.restMonths : x.space?.dryMonths?.length ? x.space.dryMonths : null;
-    r.watered = { medianDays: gap, gaps: Math.min(6, new Set(waterDays).size - 1), ...(dry && out('dryMonths') ? { dryMonths: [...dry].sort((a, b) => a - b) } : {}) };
+  // Round 187 (65.8): the waterings counted by month of the year over the whole record, with the months of the first and
+  // the last, in place of the middle of the last six gaps on the day written, which was blind to the season. The dry
+  // months are their own field, posted with or without waterings.
+  const waterDays = ev.filter((e) => e.t === 'water' && /^\d{4}-\d{2}-\d{2}$/.test(e.d ?? '') && e.d <= x.written).map((e) => e.d).sort();
+  if (waterDays.length && out('watered')) r.waterings = { byMonth: byMonth(waterDays), from: waterDays[0].slice(0, 7), to: waterDays[waterDays.length - 1].slice(0, 7) };
+  const dry = x.plant?.restMonths?.length ? x.plant.restMonths : x.space?.dryMonths?.length ? x.space.dryMonths : null;
+  if (dry && out('dryMonths')) r.dryMonths = [...new Set(dry)].filter((m) => m >= 1 && m <= 12).sort((a, b) => a - b);
+  if (x.batch && out('germination')) {
+    // Round 187 (65.1): a batch's germination from its own record: sown, the highest count up, the days from sowing to
+    // the first and to the last germination line, how treated, bottom heat and cover, each only where the record holds it.
+    const g = ev.filter((e) => e.t === 'germinate' && /^\d{4}-\d{2}-\d{2}$/.test(e.d ?? '') && e.d <= x.written).sort((a, b) => (a.d < b.d ? -1 : 1));
+    const sownOn = dayOf(x.batch.sown);
+    const day = (d: string) => (sownOn ? Math.round((Date.parse(d) - Date.parse(sownOn)) / 86_400_000) : null);
+    const first = g[0] ? day(g[0].d) : null, last = g.length ? day(g[g.length - 1].d) : null;
+    const up = x.batch.germinated ?? g.reduce((m, e) => Math.max(m, e.n ?? 0), 0);
+    const ge = {
+      ...(x.batch.count > 0 ? { sown: x.batch.count } : {}),
+      ...(g.length || up ? { up: Math.min(up, x.batch.count || up) } : {}),
+      ...(first != null && first >= 0 ? { firstDay: first } : {}),
+      ...(last != null && last >= 0 ? { lastDay: last } : {}),
+      ...(x.batch.treatment?.trim() ? { treatment: x.batch.treatment.trim().slice(0, 60) } : {}),
+      ...(x.batch.bottomHeatC != null ? { bottomHeat: x.batch.bottomHeatC > 0 } : {}),
+      ...(x.batch.covered != null ? { covered: !!x.batch.covered } : {})
+    };
+    if (Object.keys(ge).length) r.germination = ge;
   }
   const coldest = cameThrough(ev as never[]) as (PlantEvent & { lowC: number }) | null;
   const floor = x.space?.floorC;
@@ -162,8 +207,18 @@ export function fromRecord(x: RecordInput): Report {
     ...(floor != null && out('floor') ? { floorC: floor } : {})
   };
   if (Object.keys(cold).length) r.cold = cold;
-  const flower = ev.filter((e) => e.t === 'flower').sort((a, b) => (a.d < b.d ? -1 : 1))[0];
-  if (flower && out('flowered')) r.flowered = start ? { ageMonths: months(start, flower.d) } : {};
+  const flowers = ev.filter((e) => e.t === 'flower' && /^\d{4}-\d{2}-\d{2}$/.test(e.d ?? '') && e.d <= x.written).sort((a, b) => (a.d < b.d ? -1 : 1));
+  const flower = flowers[0];
+  // Round 187 (65.10): and the months it has flowered in, with the years they were recorded in.
+  if (flower && out('flowered')) r.flowered = { ...(start ? { ageMonths: months(start, flower.d) } : {}), months: [...new Set(flowers.map((e) => Number(e.d.slice(5, 7))))].sort((a, b) => a - b), years: new Set(flowers.map((e) => e.d.slice(0, 4))).size };
+  // Feeds in the twelve months up to the day written; a size, the measure most read, its first and latest readings.
+  const yearAgo = `${Number(x.written.slice(0, 4)) - 1}${x.written.slice(4)}`;
+  const feeds = ev.filter((e) => e.t === 'feed' && /^\d{4}-\d{2}-\d{2}$/.test(e.d ?? '') && e.d > yearAgo && e.d <= x.written).length;
+  if (feeds && out('fed')) r.fed = { lastYear: feeds };
+  const size = sizeOf(ev, x.written);
+  if (size && out('size')) r.size = size;
+  const cultivar = (x.plant?.cultivar ?? x.batch?.cultivar)?.trim(), field = (x.plant?.fieldNumber ?? x.batch?.fieldNumber)?.trim();
+  if ((cultivar || field) && out('form')) r.form = { ...(cultivar ? { cultivar: cultivar.slice(0, 80) } : {}), ...(field ? { field: field.slice(0, 40) } : {}) };
   const med = fromFlat(x.batch ?? x.plant);
   if (isSet(med) && (med.step || med.pct != null) && out('medium')) {
     const step = med.pct != null ? stepOf(med.pct) : med.step!;

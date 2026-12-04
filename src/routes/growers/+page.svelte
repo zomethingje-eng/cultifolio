@@ -3,15 +3,73 @@
   /**
    * Growers (round 141; GROWERS round 37): how growers' reports and guides work, in brief, and every grower who has a live
    * report, by their latest report. Never ordered by a count, and nobody ranked: a grower's page counts what they posted.
+   *
+   * Round 191 (the review hand-off's 65.11, 65.12, 65.18, 65.21): "Write a report": the reader's own plants first, read on
+   * the device, each with its report; else a species by its name, for a report from memory. The newest live report as
+   * the picture of what one is. My reports where this device holds a grower's key. Each empty list says the next step.
    */
+  import { onMount } from 'svelte';
+  import { goto } from '$app/navigation';
   import PageHead from '$lib/ui/PageHead.svelte';
+  import ReportCard from '$lib/growers/ReportCard.svelte';
   import { utcDay } from '$lib/growers/card';
+  import { collection } from '$lib/db/collection.svelte';
+  import { sheetForName } from '$lib/ui/index.svelte';
+  import { accNo } from '$lib/db/types';
+  import { temp } from '$core/units';
+  import type { Report } from '$lib/growers/report';
   let { data } = $props();
+  const t = (c: number) => temp(c, data.units, 1);
+  let mounted = $state(false);
+  onMount(() => (mounted = true));
+  /** The reader's growing plants, read on this device; the first eight by number. */
+  const mine = $derived(mounted && collection.ready ? collection.accessions.filter((a) => a.status === 'growing').slice(0, 8) : []);
+  const more = $derived(mounted && collection.ready ? Math.max(0, collection.accessions.filter((a) => a.status === 'growing').length - 8) : 0);
+  const hasKey = $derived(mounted && collection.ready && !!collection.grower?.key);
+  let spName = $state('');
+  let spMsg = $state('');
+  let finding = $state(false);
+  async function fromMemory(e: SubmitEvent) {
+    e.preventDefault();
+    spMsg = '';
+    const n = spName.trim();
+    if (!n) { spMsg = 'Type the species, as its page names it.'; return; }
+    finding = true;
+    try {
+      const s = await sheetForName(n, null);
+      if (s && s !== 'none') { await goto(`/growers/write?species=${encodeURIComponent(s.page ?? s.slug)}`); return; }
+      spMsg = s === null ? 'The reference could not be asked just now; try again.' : 'No species page has this name. Find it with the search, then choose Write from memory on its page.';
+    } finally { finding = false; }
+  }
 </script>
 
 <SiteHead title="Growers" path="/growers" description="Growers who post on Cultifolio, each with the reports and guides they signed and dated. A grower's words are their own." />
 <PageHead title="Growers" sub="What people who grow these plants have recorded and written, signed and dated." />
 {#if !data.open}<p class="notice" id="growers-not-yet">Growers' reports are not being taken yet. This is how they will work once posting opens.</p>{/if}
+
+<section class="write" aria-labelledby="write-h" id="growers-write">
+  <h2 class="sec" id="write-h">Write a report</h2>
+  {#if mine.length}
+    <p class="small">From one of your plants: built from its record, and you choose what goes in.</p>
+    <ul class="mine small" id="growers-mine">{#each mine as p (p.id)}<li><span class="accno">{accNo(p)}</span> <i>{p.taxonName}</i> · <a href="/plants/{encodeURIComponent(p.id)}/report">Write a report</a></li>{/each}</ul>
+    {#if more}<p class="small faint">And {more} more in <a href="/plants">My plants</a>: open one and choose Write a grower's report.</p>{/if}
+  {:else if mounted}
+    <p class="small">No plant in your record on this device. A report from your own plant's record takes a few minutes: <a href="/plants/new">add one</a>, or write from memory below.</p>
+  {/if}
+  <form class="frommem" id="growers-memory" onsubmit={fromMemory}>
+    <label class="field"><span>Or from memory, for a plant you grew: the species</span><input id="growers-species" type="text" autocomplete="off" spellcheck="false" bind:value={spName} placeholder="Lithops lesliei" /></label>
+    <button class="btn" type="submit" disabled={finding}>Write from memory</button>
+  </form>
+  {#if spMsg}<p class="small" role="status" id="growers-species-msg">{spMsg} {#if spMsg.startsWith('No species')}<a href="/search?q={encodeURIComponent(spName.trim())}">Search for it ›</a>{/if}</p>{/if}
+  {#if hasKey}<p class="small" id="growers-my-reports"><a href="/growers/mine">My reports ›</a> every report this device's key has posted, with Change and Withdraw.</p>{/if}
+</section>
+
+{#if data.latest}
+  <section aria-labelledby="latest-h" id="growers-latest">
+    <h2 class="sec" id="latest-h">The newest report</h2>
+    <ReportCard report={data.latest.report as Report} grower={data.latest.grower} photo={data.latest.photo} posted={data.latest.posted} updated={data.latest.updated} rid={data.latest.rid} helpful={data.latest.helpful} temp={t} headingLevel={3} />
+  </section>
+{/if}
 
 <section class="how" aria-labelledby="how-h">
   <h2 class="sec" id="how-h">How this works</h2>
@@ -30,11 +88,11 @@
 {#if data.growers === null}
   <p class="empty">The growers could not be read just now.</p>
 {:else if !data.growers.length}
-  <p class="empty" id="growers-none">No grower has posted yet.</p>
+  <p class="empty" id="growers-none"><b>No grower has posted yet.</b> To write the first, open one of <a href="/plants">your plants</a> and choose Write a grower's report, or write from memory above.</p>
 {:else}
   <ul class="glist">
     {#each data.growers as g (g.id)}
-      <li><a href="/growers/{g.id}">{g.name}</a>{#if g.recognised} <span class="pill small">Recognised</span>{/if} <span class="faint small">· {g.reports} report{g.reports === 1 ? '' : 's'} · latest {utcDay(g.latest)}</span></li>
+      <li><a href="/growers/{g.id}">{g.name}</a>{#if g.recognised} <a class="pill small plain" href="/growers/{g.id}#recognised" title="Recognised by the editor: whose judgment it is, on the grower's page">Recognised</a>{/if} <span class="faint small">· {g.reports} report{g.reports === 1 ? '' : 's'} · latest {utcDay(g.latest)}</span></li>
     {/each}
   </ul>
 {/if}
@@ -43,4 +101,9 @@
   .glist { padding-left: 1.1em; }
   .glist li { margin: 4px 0; }
   .links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+  .mine { padding-left: 1.1em; }
+  .mine li { margin: 4px 0; }
+  .frommem { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; margin: 8px 0; }
+  .frommem .field { flex: 1 1 16rem; }
+  .frommem .btn { min-height: var(--tap); }
 </style>

@@ -72,16 +72,36 @@ export async function editorOk(platform: Platform, presented: string | null): Pr
 }
 
 /**
- * Why words are held, whoever wrote them: a web address, an email address or a phone number (GROWERS 35 b). A phone
- * number is nine digits or more in one run, spaces, dots, dashes and brackets between them allowed; a year span or a
- * measurement is not one.
+ * Why words are held, whoever wrote them: a web address, an email address or a phone number (GROWERS 35 b). The editor
+ * reads each and may pass it, so a hold errs towards holding.
+ *
+ * Round 193 (the review hand-off's 65.25): a web address is any word of letters, digits or dashes, a dot and two or more
+ * lower-case letters, then a slash or the word's end ("bit.ly/3xYz", "t.me/x", "cactus-seeds.ru"), not only eighteen
+ * endings; "e.g.", "3.5 cm" and a sentence run on without its space ("winter.Then") are not one. An email address is
+ * said as one. A phone number is nine digits or more in one run, spaces, dots, dashes and brackets between them allowed,
+ * and only where it begins with + or holds a bracket, a run of five digits or the 3-3-4 shape; a year span and a plant
+ * number (four digits, a dash, four digits: "2026-0012") are taken out first, so plant numbers and temperature steps
+ * ("5 10 15 20 25 30 35 40 45") are not one.
  */
 export function holdReason(text: string | undefined): string | null {
   if (!text) return null;
-  if (/\bhttps?:\/\/|\bwww\.|\b[a-z0-9-]{2,}\.(?:com|net|org|io|co|uk|de|fr|nl|au|ca|info|biz|shop|store|xyz|app)\b/i.test(text)) return 'a web address';
   if (/[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(text)) return 'an email address';
-  if (/(?:\+?\d[\s().-]{0,2}){9,}/.test(text.replace(/\b(1[89]|20)\d{2}\s*[–-]\s*(1[89]|20)?\d{2}\b/g, ''))) return 'a phone number';
+  if (/\bhttps?:\/\/|\bwww\./i.test(text) || /(?<![A-Za-z0-9.@-])[A-Za-z0-9][A-Za-z0-9-]*\.[a-z]{2,}(?=\/|[^A-Za-z0-9-]|$)/.test(text)) return 'a web address';
+  const bare = text.replace(/\b(1[89]|20)\d{2}\s*[–-]\s*(1[89]|20)?\d{2}\b/g, ' ').replace(/\b\d{4}-\d{4}\b/g, ' ');
+  for (const m of bare.matchAll(/(?:\+?\(?\d[\s().-]{0,2}){9,}/g)) {
+    const run = m[0];
+    if (run.startsWith('+') || run.includes('(') || /\d{5,}/.test(run) || /\d{3}[-.]\d{3}[-.]\d{4}/.test(run)) return 'a phone number';
+  }
   return null;
+}
+
+/** The network a new grower is counted in (round 193; 65.6): an IPv6 address's /48, as vaults are, and an IPv4 one's /24,
+ *  which `networkKey` leaves out (limits.ts said a /24 counted, and it did not). */
+export function growersNet(ip: string): string | null {
+  const v6 = networkKey(ip);
+  if (v6) return v6;
+  const v4 = /^(\d{1,3}\.\d{1,3}\.\d{1,3})\.\d{1,3}$/.exec(ip);
+  return v4 ? `${v4[1]}.0/24` : null;
 }
 
 export interface PostBody { gid: string; token: string; name?: string; report: unknown; photo?: string; keepPhoto?: boolean }
@@ -149,7 +169,7 @@ export async function handlePost(platform: Platform, fetch: Fetch, getClientAddr
   const now = new Date().toISOString();
   // Round 169: the species' name as the grower wrote it is shown ("Written as") and is read for the hold too.
   const hold = holdReason(report.words) ?? holdReason(report.species?.name) ?? holdReason(report.photo?.caption) ?? holdReason(report.medium?.why) ?? holdReason(report.medium?.pot) ?? holdReason(report.medium?.other) ?? (typeof report.cause === 'object' ? holdReason(report.cause.other) : null);
-  const a = await registry<{ ok: boolean; why?: string; until?: string; rid?: string; state?: string; photo?: string | null; photoGone?: boolean; replaced?: boolean; first?: boolean; grower?: Grower; views?: ViewChange[] }>(platform, { op: 'post', gid: who.gid, hash: who.hash, name, rid: newRid(), key: m.page.key, draft: report.draft, hold, photo: !!photo, keepPhoto, day: utcDay(now), ip, net: networkKey(ip), now, perAddress: perAddressOf(platform) });
+  const a = await registry<{ ok: boolean; why?: string; until?: string; rid?: string; state?: string; photo?: string | null; photoGone?: boolean; replaced?: boolean; first?: boolean; grower?: Grower; views?: ViewChange[] }>(platform, { op: 'post', gid: who.gid, hash: who.hash, name, rid: newRid(), key: m.page.key, draft: report.draft, hold, photo: !!photo, keepPhoto, day: utcDay(now), ip, net: growersNet(ip), now, perAddress: perAddressOf(platform) });
   if (!a.ok) return refusal(a.why!, a.until);
   const r2 = store(platform);
   if (!r2) return refuse(503, 'the store is not bound');
@@ -175,6 +195,8 @@ export function refusal(why: string, until?: string): Response {
     case 'total': return refuse(503, 'the reports are at their ceiling for now; nothing was posted', { limit: 'total' });
     case 'not-yours': return refuse(403, 'that report is not this grower\'s to change');
     case 'no-photo': return refuse(400, 'refused: there is no photograph posted with this report to keep', { field: 'photo' });
+    case 'first-wait': return refuse(429, "three of your reports already wait for the editor, who reads a grower's first reports before they appear; post this one once one of them is read", { limit: 'first-wait' });
+    case 'queue': return refuse(503, 'more reports wait for the editor than can be read just now; nothing was posted, so try again in a few days', { limit: 'queue' });
     default: return refuse(400, why);
   }
 }

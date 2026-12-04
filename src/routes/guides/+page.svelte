@@ -10,7 +10,7 @@
 <PageHead title="Guides" sub="Longer accounts of one species, or of a group grown alike, each written and signed by a named grower." />
 <p class="small"><a href="/growers">How this works ›</a></p>
 {#if !data.guides.length}
-  <p class="empty" id="guides-none">No guide yet.</p>
+  <div class="empty" id="guides-none"><p><b>No guide yet.</b> A guide is a longer account of one species, or of a group grown alike, by a grower who has grown it for years.</p><p class="small">The editor adds each one, signed by its grower and open to reuse with credit; a text already published elsewhere is republished only with its rights holder's written leave, and says where it first appeared. A grower's own report needs no editor: open one of <a href="/plants">your plants</a> and choose Write a grower's report.</p></div>
 {:else}
   {#if data.guides.length > 1}<SortLinks current={data.sort} />{/if}
   <ul class="gl">{#each data.guides as g (g.name)}<li><a href="/guides/{g.name}">{g.title}</a> <span class="faint small">· by {g.by} · {g.covers.map((c) => c.name).join(', ')} · {g.written}{g.helpful ? ` · Helpful · ${g.helpful}` : ''}</span></li>{/each}</ul>
