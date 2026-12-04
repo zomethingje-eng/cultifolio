@@ -182,6 +182,11 @@ export const Occurrences = v.object({
   nOpenInRange: v.number(),
   nRestrictedInRange: v.number(),
   nOutsideRange: v.number(),
+  /**
+   * Set only on the copy served (round 180, `$core/cites-points`): the open points were rounded to `deg` degrees because
+   * the page's CITES line says Appendix `appendix`. Never written to a stored dossier, which keeps the exact points.
+   */
+  pointsRounded: v.optional(v.object({ deg: v.number(), appendix: v.picklist(['I', 'II']) })),
   /** In-range records too vaguely placed (over 10 km) to read climate at; they stay on the map. */
   nVague: v.optional(v.number()),
   /** False when there was no range to test against (the range source refused, or a country-level range): every record then counted as "in range" untested (round sixteen, 6). */

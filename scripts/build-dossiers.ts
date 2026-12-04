@@ -218,7 +218,8 @@ import { shownPhotos, heldNamesOf, kindNamesOf, sharedPhotos, markShared, judgeP
 import { fillCommonsKindAll } from '../src/lib/dossier/commons-fill';
 import { uncreditedPhoto } from '../src/lib/dossier/photo-credit';
 import { HAND, handName, handHidden, handLead } from '../src/lib/core/hand-list';
-import { wikiOf, keptNames, englishNames, indexNames, generaOf, olderNamesOf, kewOlderOf, homonymEntries, mergedNamesOf, oneWordNames, sharedHeadlines, pooledSpellings, searchedAsEnglish, recordLowOf, habitatYearOf, firstSeen, firstsOf, type VernacularName, type HomonymRecord } from '../src/lib/dossier/index-entry';
+import { hemispheresDisagree } from '../src/lib/core/hemisphere';
+import { recordsOf, wikiOf, keptNames, englishNames, indexNames, generaOf, olderNamesOf, kewOlderOf, homonymEntries, mergedNamesOf, oneWordNames, sharedHeadlines, pooledSpellings, searchedAsEnglish, recordLowOf, habitatYearOf, firstSeen, firstsOf, type VernacularName, type HomonymRecord } from '../src/lib/dossier/index-entry';
 import * as gbif from '../src/lib/dossier/sources/gbif';
 import { LITERATURE_OFF, titleLiterature } from '../src/lib/dossier/sources/openalex';
 import * as inat from '../src/lib/dossier/sources/inat';
@@ -725,13 +726,14 @@ function indexEntry(d: Dossierish, held?: HeldNames | null): IndexEntry & { stat
   // The rain a year and the season, as the page's cards read them (round 104; `habitatYearOf`): the search's rows.
   const hy = habitatYearOf(d.climate as Parameters<typeof habitatYearOf>[0]);
   if (hy.rain !== undefined) c5.rain++;
+  if (hemispheresDisagree(d as never)) hemiDisagree.push(`${d.key} ${d.name.scientific}: marker ${(d as { centroid?: { lat: number } }).centroid?.lat}, typical cell ${(d.climate as { at?: { lat: number } }).at?.lat}`);
   const was = firstsBefore().get(d.key);
   const first = firstSeen(was, d as Parameters<typeof firstSeen>[1]);
   c5.entries++;
   if (low !== undefined) c5.low++;
   if (first) { if (was !== undefined && first === was) c5.carried++; else c5.fromDossier++; }
   // The names with the other spellings the search alone reads (`indexNames`; round sixty-nine; triage-68 N2, S-F2).
-  return { status: d.name.status, key: d.key, ...(d.ids?.gbif != null ? { gbif: d.ids.gbif } : {}), slug: d.slug, name: d.name.scientific, family: d.name.family, ...indexNames(d.name.vernacular, { genus, older: olderOf.get(d.key) }), origin: d.distribution.native.map((n) => n.name), thumb, ...(credit ? { credit } : {}), photos, open: d.occurrences.nOpenInRange, climate: d.climate.status, ...(syn.length ? { syn } : {}), ...(older.length ? { older } : {}), ...(kew.length ? { kew } : {}), ...(merged.length ? { merged } : {}), ...(gname ? { gname } : {}), ...(changed ? { changed } : {}), ...(low !== undefined ? { low } : {}), ...hy, ...(first ? { first } : {}) };
+  return { status: d.name.status, key: d.key, ...(d.ids?.gbif != null ? { gbif: d.ids.gbif } : {}), slug: d.slug, name: d.name.scientific, family: d.name.family, ...indexNames(d.name.vernacular, { genus, older: olderOf.get(d.key) }), origin: d.distribution.native.map((n) => n.name), thumb, ...(credit ? { credit } : {}), photos, open: d.occurrences.nOpenInRange, climate: d.climate.status, ...(syn.length ? { syn } : {}), ...(older.length ? { older } : {}), ...(kew.length ? { kew } : {}), ...(merged.length ? { merged } : {}), ...(gname ? { gname } : {}), ...(changed ? { changed } : {}), ...(low !== undefined ? { low } : {}), ...(recordsOf(d.climate) !== undefined ? { rec: recordsOf(d.climate) } : {}), ...hy, ...(first ? { first } : {}) };
 }
 
 /**
@@ -742,6 +744,14 @@ function indexEntry(d: Dossierish, held?: HeldNames | null): IndexEntry & { stat
 let firstsHeld: Map<string, number> | null = null;
 /** What the index's `low` and `first` were written from, for --index's line (round eighty-seven, C5). */
 const c5 = { entries: 0, low: 0, rain: 0, carried: 0, fromDossier: 0 };
+/** Round 180 (the review hand-off's 68): the pages whose map marker and climate's typical cell lie either side of the equator. */
+const hemiDisagree: string[] = [];
+/** The build check of round 180: every such page, in hemispheres.txt beside the index, its season now read at the cell. */
+function hemispheresLine(): string {
+  if (hemiDisagree.length) writeFileSync('hemispheres.txt', [...hemiDisagree].sort().join('\n') + '\n');
+  else if (existsSync('hemispheres.txt')) unlinkSync('hemispheres.txt');
+  return `  hemispheres: ${hemiDisagree.length} page${hemiDisagree.length === 1 ? '' : 's'} whose map marker and typical climate cell lie either side of the equator, the season read at the cell${hemiDisagree.length ? ' (hemispheres.txt)' : ''}`;
+}
 const c5Line = () => `  ${c5.low} of the ${c5.entries} entries with a record low (low), ${c5.rain} with the rain a year and the season (rain, yr); first seen (first): ${c5.carried} as the index before gave it, ${c5.fromDossier} the earliest day the dossier records${firstsHeld?.size ? '' : ' (no index before held one)'}`;
 function firstsBefore(): Map<string, number> {
   if (firstsHeld) return firstsHeld;
@@ -2153,14 +2163,14 @@ async function fillCultigensStep(): Promise<void> {
   const store = diskStore();
   const at = new Date().toISOString();
   const c: CultigenCounts = { read: 0, changed: 0, climates: 0, lines: [], noLonger: [] };
-  console.log(`${dryRun ? 'Dry run (nothing is written): ' : ''}Kew's file of ${kewFileDay(bulkDir) ?? 'a day not known'} lists ${area.size} accepted entries only as a cultigen; reading the pages…`);
+  console.log(`${dryRun ? 'Dry run (nothing is written): ' : ''}Kew's file of ${kewFileDay(bulkDir) ?? 'a day not known'} lists ${area.size} accepted entries only as a cultigen or as an artificial hybrid; reading the pages…`);
   for (const file of store.files()) {
     let d: CultigenPage;
     try { d = store.read<CultigenPage>(file); } catch { continue; }
     const e = entryOfPage(d);
     if (applyCultigen(d, e ? area.get(e) : undefined, at, c, dryRun) && !dryRun) store.write(file, d);
   }
-  console.log(`  ${c.read} pages read: ${c.changed} ${dryRun ? 'would be' : 'now'} said as cultigens, ${c.climates} of them ${dryRun ? 'losing' : 'without'} the habitat climate they showed${c.lines.length ? `:\n${c.lines.map((l) => `    ${l}`).join('\n')}` : '.'}${c.noLonger.length ? `\n  ${c.noLonger.length} no longer cultigens in Kew's file:\n${c.noLonger.map((l) => `    ${l}`).join('\n')}` : ''}`);
+  console.log(`  ${c.read} pages read: ${c.changed} ${dryRun ? 'would be' : 'now'} said as cultigens or artificial hybrids, ${c.climates} of them ${dryRun ? 'losing' : 'without'} the habitat climate they showed${c.lines.length ? `:\n${c.lines.map((l) => `    ${l}`).join('\n')}` : '.'}${c.noLonger.length ? `\n  ${c.noLonger.length} no longer cultigens in Kew's file:\n${c.noLonger.map((l) => `    ${l}`).join('\n')}` : ''}`);
   if (dryRun) { console.log('  dry run: nothing written. Run --fill cultigens --bulk <dir> (no --dry-run) to write it.'); return; }
   writeIndexFromDisk();
 }
@@ -2875,6 +2885,7 @@ function writeIndexFromDisk(): void {
   writeAtomic(`${idxDir}/index.json`, indexText);
   console.log(`  index: ${index.length} species`);
   console.log(c5Line());
+  console.log(hemispheresLine());
   // The about pages' search examples tested against this index, and its counts for their prerendered text (round
   // eighty-five, A; the reviews' S4, A21): the fixture the unit test reads is made again from the index that goes live.
   // In the tree the index is written in (the repository, as the owner runs it), never the script's own: a test that runs

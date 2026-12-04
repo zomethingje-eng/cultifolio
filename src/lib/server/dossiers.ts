@@ -8,6 +8,7 @@ import { prepare, search, hasExact, rankedWords, relaxedQuery, searchGenera, typ
 import { queryPlan, candidates, postingFileOf } from '$core/postings';
 import { searchFromFiles, searchDirsFor, searchDirsOfQuery, kewHoldersFromFiles, kewHoldersOfIndex, type SearchReader, type Dir, type Answers, type Tables, type Blocks } from '$core/search-files';
 import { bucketOf, BUCKETS } from '$core/bucket';
+import { withRoundedPoints } from '$core/cites-points';
 import { parseDossier, dossierPath, genusPath, GenusRecord, DOSSIER_V, type Dossier } from '$dossier/schema';
 import { heldNamesOf } from '$dossier/photo-kind';
 import { manifestPath, productPath, isManifest, isFileHash, hasLookups, hasSearchFiles, SHORT_HITS, type Manifest } from '$dossier/manifest';
@@ -37,7 +38,7 @@ function fixturesByKey(): Map<PageId, Dossier> {
   for (const [path, json] of Object.entries(fixtureFiles)) {
     try {
       const d = parseDossier(json);
-      fixturesParsed.set(d.key, d);
+      fixturesParsed.set(d.key, withRoundedPoints(d)); // round 180: served as the bucket's are
     } catch (e) {
       console.warn(`fixture ${path} does not parse as a v${DOSSIER_V} dossier and is ignored`, e);
     }
@@ -513,7 +514,7 @@ export async function getDossier(platform: Platform, fetch: Fetch, key: PageId, 
     const obj = await store.get(dossierPath(key));
     if (obj) {
       try {
-        return parseDossier(await obj.json(), names);
+        return withRoundedPoints(parseDossier(await obj.json(), names));
       } catch (e) {
         // A stored dossier that no longer parses is not served; it is rebuilt.
         console.warn(`dossier ${key} failed schema`, e);
@@ -524,7 +525,7 @@ export async function getDossier(platform: Platform, fetch: Fetch, key: PageId, 
   const stat = c.fromStore ? null : await staticJson<unknown>(fetch, dossierPath(key));
   if (stat) {
     try {
-      return parseDossier(stat, names);
+      return withRoundedPoints(parseDossier(stat, names));
     } catch (e) {
       console.warn(`static dossier ${key} failed schema`, e);
     }

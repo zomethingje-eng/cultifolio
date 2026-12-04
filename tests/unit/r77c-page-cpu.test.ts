@@ -15,6 +15,7 @@
  * every open record, and the products held reached 24 MB.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { withRoundedPoints } from '$core/cites-points';
 import { readFileSync } from 'node:fs';
 import * as dossiers from '$lib/server/dossiers';
 import { corpusNow, _forgetIndex, fromFiles, product, type IndexEntry, type Loaded } from '$lib/server/dossiers';
@@ -127,7 +128,7 @@ describe('a species page the cache does not hold (round seventy-seven)', () => {
     expect(page).not.toHaveProperty('regionSvg');
     expect(page.d.occurrences).not.toHaveProperty('open');
     expect(page.d.occurrences).not.toHaveProperty('datasets');
-    expect(page.points).toEqual(template.occurrences.open.map((p: number[]) => [p[0], p[1]]));
+    expect(page.points).toEqual(withRoundedPoints(template).occurrences.open.map((p: number[]) => [p[0], p[1]])); // round 180: CITES Appendix II, rounded to 0.1 degree
     expect(page.points.length).toBe(52);
     expect(page.datasets).toBe(template.occurrences.datasets.length);
     expect(page.d.occurrences.nOpenInRange).toBe(template.occurrences.nOpenInRange);

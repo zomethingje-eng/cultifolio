@@ -2,6 +2,7 @@
   import { imgUrl } from '$core/img';
   import NotChecked from '$lib/ui/NotChecked.svelte';
   import { asCultigenWords, cultigenOf } from '$core/cultigen';
+  import { habitatLatOf } from '$core/hemisphere';
   /**
    * Species side by side: the same figures in the same order for each, with a
    * climograph per column, and the sheet's one-line rows beneath. Nothing is
@@ -46,7 +47,7 @@
     // Every month that ties as printed, named (round sixty-one; visitor 5: Copiapoa humilis, 23 °C in January and February, read "Jan").
     const at = (f: (x: Month) => number, hi: boolean, fmt: (v: number) => string) => (m ? monthNames(tiedMonths(m.map(f), hi, fmt), 'short') : '');
     const dlis = m ? m.map((x) => x.dli).filter((x): x is number => x != null) : [];
-    const sheet = cultivationSheet({ scientific: d.name.scientific, climateStatus: recordsUnchecked(d) ? 'unchecked' : cl.status, family: d.name.family, months: cl.status === 'ok' ? cl.months : null, p10: cl.status === 'ok' ? cl.p10 : null, p90: cl.status === 'ok' ? cl.p90 : null, annualP10: cl.status === 'ok' ? (cl.annualRain?.p10 ?? null) : null, annualP90: cl.status === 'ok' ? (cl.annualRain?.p90 ?? null) : null, annualP50: cl.status === 'ok' ? (cl.annualRain?.p50 ?? null) : null, extremes: cl.status === 'ok' ? (cl.extremes ?? null) : null, extremesStatus: cl.status === 'ok' ? cl.extremesStatus : null, extremesLapse: cl.status === 'ok' ? (cl.extremesLapse ?? null) : null, lat: d.centroid?.lat ?? (cl.status === 'ok' ? cl.at.lat : null), units: u, readerLat });
+    const sheet = cultivationSheet({ scientific: d.name.scientific, climateStatus: recordsUnchecked(d) ? 'unchecked' : cl.status, family: d.name.family, months: cl.status === 'ok' ? cl.months : null, p10: cl.status === 'ok' ? cl.p10 : null, p90: cl.status === 'ok' ? cl.p90 : null, annualP10: cl.status === 'ok' ? (cl.annualRain?.p10 ?? null) : null, annualP90: cl.status === 'ok' ? (cl.annualRain?.p90 ?? null) : null, annualP50: cl.status === 'ok' ? (cl.annualRain?.p50 ?? null) : null, extremes: cl.status === 'ok' ? (cl.extremes ?? null) : null, extremesStatus: cl.status === 'ok' ? cl.extremesStatus : null, extremesLapse: cl.status === 'ok' ? (cl.extremesLapse ?? null) : null, lat: habitatLatOf(d), units: u, readerLat });
     const shown = d.photos.filter(showable); // a Commons photograph with no thumbnail is not shown (round sixty-two; outside review A35)
     const hero = heroOf(shown); // the species page's lead, by its one rule (round eighty-two; the independent review's 13)
     return {

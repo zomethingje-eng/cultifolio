@@ -9,6 +9,8 @@
  * on the fly from the climate months and is worth having in the CSV.
  */
 import { growingYear, span } from '../src/lib/core/sheet';
+import { withRoundedPoints } from '../src/lib/core/cites-points';
+import { habitatLatOf } from '../src/lib/core/hemisphere';
 
 interface IndexRow {
   /** The page's id (round seventy-eight): `k<Kew plant_name_id>`, or `g<GBIF key>`. */
@@ -66,15 +68,16 @@ export function buildBundle(c: Corpus, opts: { version: string; homepage: string
   for (const r of rows) {
     const d = c.dossiers.get(r.key);
     if (!d) continue;
-    files[`species/${r.slug}.json`] = JSON.stringify(d);
+    // Round 180 (the review hand-off's 82.1): a CITES Appendix I or II species' points rounded to 0.1 degree, as served.
+    files[`species/${r.slug}.json`] = JSON.stringify(withRoundedPoints(d));
     const built = get<string>(d, 'built');
     if (built) builds.push(built);
     type M = { tmax: number; tmin: number; tmean: number; precipMm: number; dli?: number; rh?: number };
     const months = get<M[]>(d, 'climate.months');
     const p10 = get<M[]>(d, 'climate.p10'), p90 = get<M[]>(d, 'climate.p90');
-    // Hemisphere for the growing year: the map marker's latitude first, then the typical climate cell's, the same
-    // precedence as the species page (src/routes/species/[slug]/+page.svelte), so the export and the page agree.
-    const lat = get<number>(d, 'centroid.lat') ?? get<number>(d, 'climate.at.lat');
+    // Hemisphere for the growing year: the typical climate cell's latitude first, then the map marker's (round 180;
+    // `$core/hemisphere`), the same precedence as the species page, so the export and the page agree.
+    const lat = habitatLatOf(d as never); // round 180 (68): the climate's typical cell first, as the species page
     const year = months && months.length === 12 ? growingYear(months, lat) : null;
     if (months && months.length === 12) {
       withClimate++;

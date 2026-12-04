@@ -10,6 +10,7 @@
  *
  * Columns, not rows, so the file is about 4 MB for 48,375 species rather than 7, and parsed in one pass.
  */
+import type { SeasonKey } from '$core/season-key';
 import { slugify, genusOf } from '$core/names';
 import type { IndexEntry } from '$dossier/index-entry';
 
@@ -44,11 +45,29 @@ export interface BrowseTable {
    * none (no record low shown, or an index built before). Absent in a table written before: read as none known.
    */
   low?: Array<number | null>;
+  /**
+   * Round 180 (the review hand-off's 82.2), for the genus sheet and the CSV, kept small (about 10 bytes a species): the
+   * records the habitat climate rests on (`IndexEntry.rec`, 0 where none), the rain a year in whole mm (`rain`, -1 where
+   * none) and the season, one letter a species (`yr`, `SEASON_LETTER`; '-' where none). Absent in a table written
+   * before: read as none known.
+   */
+  rec?: number[];
+  rain?: number[];
+  yr?: string;
   /*
    * No `first` column (round eighty-seven's review of stage 2): the day a page was first seen was written here as
    * days since 1970 and read by nothing, +526 kB of browse.json's growth; the index keeps it (`IndexEntry.first`). A
    * table written with it is still a table (the column is not read).
    */
+}
+
+/** One letter a season (`SeasonKey`), for the table's `yr`. */
+export const SEASON_LETTER: Record<SeasonKey, string> = { summer: 's', spread: 'p', winter: 'w', flat: 'f', frozen: 'z', even: 'e', fog: 'g', none: 'n' };
+const LETTER_SEASON = Object.fromEntries(Object.entries(SEASON_LETTER).map(([k, l]) => [l, k])) as Record<string, SeasonKey>;
+/** The records, the rain a year and the season of row `i`, each null where the table holds none. */
+export function habitatAt(t: Pick<BrowseTable, 'rec' | 'rain' | 'yr'>, i: number): { rec: number | null; rain: number | null; yr: SeasonKey | null } {
+  const rec = t.rec?.[i], rain = t.rain?.[i], l = t.yr?.[i];
+  return { rec: typeof rec === 'number' && rec > 0 ? rec : null, rain: typeof rain === 'number' && rain >= 0 ? rain : null, yr: (l && LETTER_SEASON[l]) || null };
 }
 
 export const BROWSE_FILE = 'browse.json';
@@ -59,10 +78,11 @@ const CLIMATE: Record<string, string> = { ok: 'o', none: 'n', pending: 'p', refu
 export const climateOfLetter = (c: string): string => ({ o: 'ok', n: 'none', p: 'pending', r: 'refused' })[c] ?? '';
 
 /** The table of an index, in its order. Pure: the build and the Worker write the same table of the same index. */
-export function browseTableOf(index: ReadonlyArray<Pick<IndexEntry, 'key' | 'gbif' | 'slug' | 'name' | 'common' | 'family' | 'origin' | 'climate' | 'grown' | 'changed' | 'low'>>): BrowseTable {
+export function browseTableOf(index: ReadonlyArray<Pick<IndexEntry, 'key' | 'gbif' | 'slug' | 'name' | 'common' | 'family' | 'origin' | 'climate' | 'grown' | 'changed' | 'low' | 'rec' | 'rain' | 'yr'>>): BrowseTable {
   const families: string[] = [], famAt = new Map<string, number>();
   const origins: string[] = [], orAt = new Map<string, number>();
-  const t: BrowseTable = { v: 1, n: index.length, name: [], key: [], gbif: [], slug: {}, common: [], families, family: [], origins, origin: [], climate: '', grown: [], changed: [], low: [] };
+  const t: BrowseTable = { v: 1, n: index.length, name: [], key: [], gbif: [], slug: {}, common: [], families, family: [], origins, origin: [], climate: '', grown: [], changed: [], low: [], rec: [], rain: [], yr: '' };
+  let yr = '';
   let climate = '';
   index.forEach((e, i) => {
     t.name.push(e.name);
@@ -76,8 +96,12 @@ export function browseTableOf(index: ReadonlyArray<Pick<IndexEntry, 'key' | 'gbi
     t.grown.push(typeof e.grown === 'number' && Number.isFinite(e.grown) && e.grown >= 0 ? e.grown : -1);
     t.changed.push(typeof e.changed === 'number' && Number.isInteger(e.changed) && e.changed > 0 ? e.changed : 0);
     t.low!.push(typeof e.low === 'number' && Number.isFinite(e.low) ? Math.round(e.low * 10) / 10 : null);
+    t.rec!.push(typeof e.rec === 'number' && Number.isInteger(e.rec) && e.rec > 0 ? e.rec : 0);
+    t.rain!.push(typeof e.rain === 'number' && Number.isFinite(e.rain) && e.rain >= 0 ? Math.round(e.rain) : -1);
+    yr += (e.yr && SEASON_LETTER[e.yr]) || '-';
   });
   t.climate = climate;
+  t.yr = yr;
   return t;
 }
 

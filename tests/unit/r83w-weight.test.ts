@@ -18,6 +18,7 @@
  * data carries the points and every common name; app.html holds two comments; the scoping class is Svelte's.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { withRoundedPoints } from '$core/cites-points';
 import { readFileSync } from 'node:fs';
 import { corpusNow, _forgetIndex, type IndexEntry } from '$lib/server/dossiers';
 import { buildProducts } from '$dossier/products';
@@ -119,7 +120,8 @@ describe('r83w 2: the species page\'s data, for its HTML and for a move inside t
     expect(data).not.toHaveProperty('points'); // base: the 52 places
     expect(data.regionMark).toBe(markOf('region-map'));
     const drawn = locals.drawn?.get(data.regionMark);
-    const pts = template.occurrences.open.map((p: number[]) => [p[0], p[1]]);
+    // Round 180: Copiapoa cinerea is CITES Appendix II (CACTACEAE spp.), so its points are served rounded to 0.1 degree.
+    const pts = withRoundedPoints(template).occurrences.open.map((p: number[]) => [p[0], p[1]]);
     // The very map the browser draws from a move's data: the same function of the same page.
     expect(drawn).toBe(describedBy(regionSvg(data.d.distribution.boxes, pts, data.d.centroid, 'Openly licensed records of Copiapoa cinerea', data.d.distribution.native.filter((r: { box?: unknown }) => r.box).map((r: { name: string; box: never }) => ({ name: unitName(r.name), box: r.box })), true, LABEL_AT), 'records-caption')); // round eighty-four (B8): tied to its caption; round eighty-six: drawn near the viewport (B's 4), its names on their own land (P1)
     expect((drawn!.match(/<path d="M/g) ?? []).length).toBe(52);

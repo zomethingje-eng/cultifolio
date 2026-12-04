@@ -105,6 +105,18 @@ export interface IndexEntry {
   rain?: number;
   /** The habitat year's season (`seasonKey` of `growingYear`; `$core/season-key`), written with `rain`. Absent with it. */
   yr?: import('../core/season-key').SeasonKey;
+  /**
+   * The records the habitat climate rests on (`climate.records`, those placed to within 10 km or 30 km), written at index
+   * time (round 180; the review hand-off's 82.2) for the genus sheet and the CSV. Absent where the page has no habitat
+   * climate, and in an index built before.
+   */
+  rec?: number;
+}
+
+/** The records the climate rests on, for the index (`rec`): a whole count, or undefined where there is no habitat climate. */
+export function recordsOf(climate: { status?: string; records?: unknown } | null | undefined): number | undefined {
+  const n = climate?.status === 'ok' ? climate.records : undefined;
+  return typeof n === 'number' && Number.isInteger(n) && n > 0 ? n : undefined;
 }
 
 /** One vernacular name as a dossier holds it (src/lib/dossier/schema.ts `Vernacular`); `preferred`, `sources` and `alsoFrom` are absent in a dossier whose names were fetched before, and read as "not preferred" and "one source". */

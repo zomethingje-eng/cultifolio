@@ -1,0 +1,30 @@
+# Batch 4 of the review hand-off (rounds 176, 178 and 180; docs/REVIEW-ROUND-176.md, 178 and 180): the one rebuild the
+# batch needs. Everything else of the three rounds is read when a page is served. Offline: no GBIF, iNaturalist or
+# NASA POWER request is made, and no allowance is spent.
+#   node scripts\corpus-step.mjs --plan scripts\corpus-plan-r180.txt
+# When: after rounds 176, 178 and 180 are deployed (an older app would not read the CITES line's `atLeast`, and would say
+# an artificial hybrid's regions as a cultigen's), and after a day's daily run has stopped.
+#
+# What it writes:
+# - --fill cultigens (round 178, finding 69.2): pages whose Kew area text says "artificial hybrid" are read as the
+#   cultigen rule reads a cultigen: no habitat climate, Kew's words quoted. The dry run lists each page first.
+# - --fill sources (round 178, finding 69.7): CITES tries the family before a synonym's genus; peyote becomes "Appendix
+#   II at least" and fewer pages read "not decided".
+# - --index: the heading names and search order of round 176, and round 180's record count (`rec`) for the genus sheet
+#   and the CSV.
+# The OpenAlex refill for the papers' fields (round 176, about $55) is the owner's and is not in this plan.
+backup
+dossier --fill cultigens --bulk bulk --dry-run
+review Read the dry run's lines: "Kew's file of … lists K accepted entries only as a cultigen or as an artificial hybrid" (K was 57 cultigens alone on 19 November) and "N pages read: C would be said as cultigens or artificial hybrids, L of them losing the habitat climate they showed", then each page's line. Every line must quote Kew's words with "cultigen" or "artificial hybrid" in them; Fragaria × ananassa should be among them. Stop, and paste the lines back, if any quotes other words, or if L is over 200. Then --go-on.
+expect let K /lists ([\d,]+) accepted entries only as a cultigen or as an artificial hybrid/
+expect let L /would be said as cultigens or artificial hybrids, ([\d,]+) of them losing/
+expect K >= 57
+expect L <= 200
+dossier --fill cultigens --bulk bulk
+dossier --fill sources --bulk bulk
+dossier --index
+review Read the sources fill's CITES line ("CITES Appendices: … P listed, Q not listed, U not decided …") against the last one in corpus-step.log: P should rise and U fall by about the same (pages moved from "not decided" to a family's listing), Q unchanged. Read the index's line ("index: I species", I at least 59,372, the corpus of 3 December 2026) and the hand list's ("hand list (corrections/hand-list.json): 9 name entries, applied on N pages"). Stop, and paste the end of corpus-step.log back, if U rose, Q moved by more than a few, or I fell. Then --go-on.
+expect let I /index: ([\d,]+) species/
+expect I >= 59372
+upload
+live-check

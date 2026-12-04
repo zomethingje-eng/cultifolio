@@ -1,4 +1,5 @@
 import type { Dossier } from '$dossier/schema';
+import { habitatLatOf } from '../core/hemisphere';
 import type { PageId } from '$core/page-id';
 
 /**
@@ -64,7 +65,7 @@ export function sheetOf(d: Dossier, thumb?: string, credit?: string): Sheet {
     thumb,
     ...(credit ? { credit } : {}),
     centroid: d.centroid ? { lat: d.centroid.lat } : null,
-    habitatLat: d.centroid?.lat ?? (c.status === 'ok' ? c.at.lat : null),
+    habitatLat: habitatLatOf(d), // round 180 (68): the climate's typical cell first, the map's marker only without a climate
     climate: c.status === 'ok'
       ? { status: 'ok', cells: c.cells, records: c.records, at: { lat: c.at.lat }, months: slimYear(c.months), p10: slimSpan(c.p10), p90: slimSpan(c.p90), ...(c.extremes ? { extremes: c.extremes } : {}), ...(c.extremesStatus && c.extremesStatus !== 'ok' ? { extremesStatus: c.extremesStatus } : {}), ...(c.extremesStatus === 'lapse' && c.extremesLapse ? { extremesLapse: { minAbs: c.extremesLapse.minAbs, minP01: c.extremesLapse.minP01, ...(c.extremesLapse.lapseAppliedM != null ? { lapseAppliedM: c.extremesLapse.lapseAppliedM } : {}) } } : {}) }
       : { status: c.status, ...(c.detail ? { detail: c.detail } : {}) }

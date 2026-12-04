@@ -109,6 +109,17 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 180,
+    date: '2026-12-03',
+    reader: "The exact localities of CITES-listed plants are no longer published again, and a genus prints as one sheet.",
+    lines: [
+      "Where CITES lists a plant in Appendix I or II, its record points are shown rounded to about 10 km, on the map and in its files. No figure changes.",
+      "A genus page offers one sheet to print: the coldest night on record in each species' habitat, with its records, rain and season, and the species with none.",
+      "A view's CSV gains the records each climate rests on, the rain a year and the season.",
+      "A habitat's months are read in the hemisphere of its climate's typical spot, not the map's marker, where the two lie either side of the equator."
+    ]
+  },
+  {
     n: 178,
     date: '2026-12-03',
     reader: "A page's cold figures are said as the habitat's, and its conservation lines lead with the strongest source.",
