@@ -7,6 +7,7 @@
   import { ownSynonyms, isAutonymName } from '$core/shown-names';
   import ReplacedNotes from '$lib/ui/ReplacedNotes.svelte';
   import { aLabel } from '$core/arch';
+  import { growersSites } from '$lib/ui/ref/growers-sites';
   import { myMonthsShift } from '$climate/my-months';
   import UnitSwitch from '$lib/ui/ref/UnitSwitch.svelte';
   import HabitatLine from '$lib/ui/ref/HabitatLine.svelte';
@@ -521,6 +522,8 @@
   const readerLat = $derived(readerLatOf(data.hemiLat));
   const sheetIn = $derived({ readerLat, scientific: d.name.scientific, climateStatus: unchecked ? ('unchecked' as const) : d.climate.status, family: d.name.family, months: d.climate.status === 'ok' ? d.climate.months : null, p10: d.climate.status === 'ok' ? d.climate.p10 : null, p90: d.climate.status === 'ok' ? d.climate.p90 : null, annualP10: d.climate.status === 'ok' ? (d.climate.annualRain?.p10 ?? null) : null, annualP90: d.climate.status === 'ok' ? (d.climate.annualRain?.p90 ?? null) : null, annualP50: d.climate.status === 'ok' ? (d.climate.annualRain?.p50 ?? null) : null, extremes: d.climate.status === 'ok' ? (d.climate.extremes ?? null) : null, extremesStatus: d.climate.status === 'ok' ? d.climate.extremesStatus : null, extremesLapse: d.climate.status === 'ok' ? (d.climate.extremesLapse ?? null) : null, lat: habitatLatOf(d), units: u, kew: d.distribution.kew ?? null });
   const sheet = $derived(cultivationSheet(sheetIn));
+  // Round 201 (the review hand-off's 81; decision 10): searches of the sites where growers write, chosen by rule from Kew's family and words and the native range.
+  const writeSites = $derived(growersSites({ family: d.name.family, lifeform: d.distribution.kew?.lifeform, climate: d.distribution.kew?.climate, native: d.distribution.native }, d.name.scientific));
   /** An upstream that refused or failed. Only 'none' is ever rendered as an absence; these get their own line. */
   /** Not answered: refused, failed, or not asked (a skipped source). Only 'none' is ever rendered as an absence. */
   const refused = (k: string) => ['refused', 'error', 'skipped'].includes(d.upstream[k]?.status ?? '');
@@ -1129,6 +1132,10 @@
         </div>
       </details>
     {/if}
+    {#if writeSites.length}
+      <!-- Round 201: links only, outside From growers; each a search of that site, so what it holds is not checked here. -->
+      <p class="small writesites" id="where-growers-write"><b>Where growers write about this species:</b> {#each writeSites as w, i (w.id)}{#if i}{' · '}{/if}<a href={w.url} rel="noopener" data-site={w.id}>search {w.who}</a>{/each}. Searches of other sites for this name; what they hold is theirs, and this page takes nothing from them (<a class="help" href="/about/how#where-growers-write">which sites, and why</a>).</p>
+    {/if}
   </div>
   </section>
   <section class="sband b-warm">
@@ -1391,6 +1398,7 @@
   .yougrow1 .accno { font-weight: 400; font-variant-numeric: tabular-nums; }
   @media (max-width: 700px) { .gchip .gl { display: none; } .gchip .gs { display: inline; } }
   .cultgrow { margin: 12px 0 0; font-size: var(--fs-md); }
+  .writesites { margin: 12px 0 0; color: var(--ink2); }
   /* The name card. */
   .spcrumb { margin: 0; font-size: var(--fs-md); line-height: 1.4; color: var(--ink3); }
   .spcrumb a { color: var(--ink3); text-decoration: none; }

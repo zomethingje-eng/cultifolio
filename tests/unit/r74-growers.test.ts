@@ -53,7 +53,11 @@ const ALLOWED: Array<[string, RegExp]> = [
   // the example collection's own greenhouse bench
   ['src/lib/ui/grow/demo-seed.ts', /The cacti, in full sun\./],
   // how today's species list was derived: a fact about the corpus, worded as how it was built
-  // (and round seventy-nine's, docs/PENDING-ABOUT-HOW-R79.md, once scripts/about-how-r79.mjs writes it)
+  // (and round seventy-nine's, docs/PENDING-ABOUT-HOW-R79.md, once scripts/about-how-r79.mjs writes it),
+  // Round 201 (the review hand-off's 81): a society's own name, Kew's life-form words that pick its site, and the fact that
+  // no site in the table covers cacti and succulents yet
+  ['src/lib/ui/ref/growers-sites.ts', /Pacific Bulb Society|a bulb, corm, tuber or geophyte|not a succulent/],
+  ['src/routes/about/how/+page.svelte', /Pacific Bulb Society's wiki|describes a bulb, corm, tuber or geophyte|cacti and other succulents for now/]
 ];
 
 function files(dir: string): string[] {

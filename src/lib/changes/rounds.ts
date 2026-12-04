@@ -109,6 +109,17 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 201,
+    date: '2026-12-04',
+    reader: 'Species pages link to where growers already write about them: societies for orchids, carnivorous plants and trees, and PlantZAfrica.',
+    lines: [
+      'A line under Cultivation searches the sites growers use for this name, each labelled by who writes it.',
+      "Each site is chosen by a fixed rule from Kew's family and description or the native range.",
+      'They are searches, not checked pages, and nothing from them is copied onto this site.',
+      'Some groups have no line yet: the main site for them has no search to link.'
+    ]
+  },
+  {
     n: 199,
     date: '2026-12-04',
     reader: 'Sync sends a session of edits as one batch, a minute after the first or when you leave the page.',
