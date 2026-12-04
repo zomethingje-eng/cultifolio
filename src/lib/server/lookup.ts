@@ -12,7 +12,7 @@ import { product, fromFiles, UNREADABLE, type Loaded, type Platform, type Fetch,
 import { slugify } from '$core/names';
 import { isPageId, gbifAlias, type PageId } from '$core/page-id';
 import { nameFromSlug } from './synonyms';
-import { indexMaps, sharedOrder, synonymKey, keyName, keyFileOf, cardFilesFor, olderFilesFor, rowFileOf, rowFilesFor, generaOfIndex, type Ref, type Card, type CardFile, type NameRecord, type RowRecord } from '$dossier/lookups';
+import { indexMaps, sharedOrder, synonymKey, keyName, keyFileOf, cardFilesFor, olderFilesFor, figuresOf, rowFileOf, rowFilesFor, generaOfIndex, type Ref, type Card, type CardFile, type NameRecord, type RowRecord } from '$dossier/lookups';
 import { catalogueItems, rowGroupsOf, type By } from '$dossier/catalogue';
 
 /** An older name's answer: the one species that holds it, or the two or more that do, in the order the 404 names them. */
@@ -55,7 +55,7 @@ export function indexLookup(idx: IndexEntry[], bySlug?: ReadonlyMap<string, Page
   const m = () => indexMaps(idx);
   const slugs = bySlug ?? new Map(idx.map((e) => [e.slug, e.key]));
   const at = () => { let p = places.get(idx); if (!p) { p = new Map(); idx.forEach((e, i) => { if (!p!.has(e.key) || m().byKey.get(e.key) === e) p!.set(e.key, i); }); places.set(idx, p); } return p; };
-  const cardOfEntry = (e: IndexEntry | undefined): Card | null => (e ? { key: e.key, ...(e.gbif != null ? { gbif: e.gbif } : {}), slug: e.slug, name: e.name, at: at().get(e.key)!, family: e.family, common: e.common, thumb: e.thumb, credit: e.credit, open: e.open, climate: e.climate, ...(e.syn ? { syn: e.syn } : {}), ...(e.near ? { near: e.near } : {}) } : null);
+  const cardOfEntry = (e: IndexEntry | undefined): Card | null => (e ? { key: e.key, ...(e.gbif != null ? { gbif: e.gbif } : {}), slug: e.slug, name: e.name, at: at().get(e.key)!, family: e.family, common: e.common, thumb: e.thumb, credit: e.credit, open: e.open, climate: e.climate, ...(e.syn ? { syn: e.syn } : {}), ...(e.near ? { near: e.near } : {}), ...figuresOf(e) } : null);
   const look: Lookup = {
     slug: async (s) => slugs.get(s) ?? null,
     species: async (key) => cardOfEntry(m().byKey.get(key)),

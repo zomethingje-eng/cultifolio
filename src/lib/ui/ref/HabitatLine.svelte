@@ -21,6 +21,7 @@
   import Term from './Term.svelte';
   import { yearLowsOf } from './cold-words';
   import { lowYear } from './brief';
+  import { tick } from 'svelte';
   import UnitSwitch from './UnitSwitch.svelte';
   type M = { tmax: number; tmin: number; precipMm: number; dli?: number; rh?: number; vpdKpa?: number; windMs?: number };
   type Ex = { minP01: number; minAbs?: number; maxP99?: number; years?: number; frostDaysPerYear?: number; frostNights?: number; lows?: { from: number; t: Array<number | null> } };
@@ -134,6 +135,17 @@
   function toggle(k: K) {
     open = open === k ? null : k;
     for (const x of KEYS) { const el = document.getElementById(`six-${x}`) as HTMLDetailsElement | null; if (el) el.open = x === open; }
+    // Round 186 (the review hand-off's 71.5): the panel opened is brought into the screen, the least scroll that shows it;
+    // on a phone it opened under the fold, below the other cards, and looked like nothing had happened.
+    if (open) void tick().then(() => { const el = document.getElementById(`six-${k}`); if (el && 'scrollIntoView' in el) el.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+  }
+  /** Escape closes the open panel and leaves the focus on its card (round 186, 71.5). */
+  function onKey(e: KeyboardEvent) {
+    if (e.key !== 'Escape' || !open) return;
+    const k = open;
+    toggle(k);
+    (document.getElementById(`six-btn-${k}`) as HTMLButtonElement | null)?.focus();
+    e.preventDefault();
   }
   /** A panel opened another way (its own summary, with scripts off until the app is drawn) is the open one. */
   function sync(k: K, e: Event) { const el = e.currentTarget as HTMLDetailsElement; if (el.open) open = k; else if (open === k) open = null; }
@@ -150,15 +162,17 @@
     else if (few) tags.push(`From ${few.records} record${few.records === 1 ? '' : 's'} in ${few.cells} cell${few.cells === 1 ? '' : 's'}.`);
     if (six.cold.floor != null && landFraction != null && landFraction < 0.8) tags.push(`Weather cell ${Math.round(landFraction * 100)}% land.`);
     if (tags.length) out.cold = tags.join(' ');
-    out.ground = six.ground.range ? 'Soil pH and texture: not read yet.' : six.ground.m != null ? 'Range across the cells: not read yet. Soil pH and texture: not read yet.' : 'Soil pH and texture: not read yet.';
     return out;
   });
+  /** Round 186 (the review hand-off's 71.16, REVIEW round 71): what is not read of the ground, in the Ground panel only; a
+   *  caveat about something absent was among the six headline answers on every climate page. */
+  const groundUnread = $derived(six?.ground.range || six?.ground.m == null ? 'Soil pH and texture: not read yet.' : 'Range across the cells: not read yet. Soil pH and texture: not read yet.');
 </script>
 
 {#snippet fig(s: string)}{@const p = vu(s)}<b class="fig">{p[0]}{#if p[1]}<small>{' '}{p[1]}</small>{/if}</b>{/snippet}
 {#snippet face(k: K, short: string, long: string, source: string, sourceName: string)}
   <div class="card m-{k}" class:on={open === k}>
-    <dt><button type="button" class="open" aria-expanded={open === k} aria-controls="six-{k}" onclick={() => toggle(k)}>{LABEL[k]}</button></dt>
+    <dt><button type="button" class="open" id="six-btn-{k}" aria-expanded={open === k} aria-controls="six-{k}" onclick={() => toggle(k)}>{LABEL[k]}</button></dt>
     <dd>
       {@render body(k)}
       <span class="what"><span class="long">{long}</span><span class="short">{short}</span></span>
@@ -178,7 +192,8 @@
   {/if}
 {/snippet}
 
-<section class="hline" class:hstate={!ok} aria-labelledby="hline-t">
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+<section class="hline" class:hstate={!ok} aria-labelledby="hline-t" onkeydown={onKey}>
   {#if ok && six}
     <h2 id="hline-t" class="vh">The habitat in six figures</h2>
     <dl class="six">
@@ -194,7 +209,7 @@
     <!-- The panels: each card's second and third lines, its chart, its source in full and the day read, and the way to the
          section with the working. Closed, in the HTML the server sends (round 156; the look hand-off's 50). -->
     <div class="panels">
-      <details class="sixpanel m-cold" id="six-cold" name="six" ontoggle={(e) => sync('cold', e)}>
+      <details class="sixpanel m-cold" id="six-cold" name="six" aria-labelledby="six-btn-cold" ontoggle={(e) => sync('cold', e)}>
         <summary>Cold: its range, its working and the day read</summary>
         <div class="pbody">
           <div class="plines">
@@ -210,7 +225,7 @@
           {#if six.cold.lows}<svg class="pc" viewBox="0 0 240 56" aria-hidden="true">{#each bars(six.spark.cold) as r, i (i)}<rect x={r.x} y={r.y} width={r.w} height={r.h} />{/each}</svg>{/if}
         </div>
       </details>
-      <details class="sixpanel m-heat" id="six-heat" name="six" ontoggle={(e) => sync('heat', e)}>
+      <details class="sixpanel m-heat" id="six-heat" name="six" aria-labelledby="six-btn-heat" ontoggle={(e) => sync('heat', e)}>
         <summary>Heat: its range, its working and the day read</summary>
         <div class="pbody">
           <div class="plines">
@@ -222,7 +237,7 @@
           <svg class="pc" viewBox="0 0 240 56" aria-hidden="true"><path d={spark(six.spark.heat)} /></svg>
         </div>
       </details>
-      <details class="sixpanel m-rain" id="six-rain" name="six" ontoggle={(e) => sync('rain', e)}>
+      <details class="sixpanel m-rain" id="six-rain" name="six" aria-labelledby="six-btn-rain" ontoggle={(e) => sync('rain', e)}>
         <summary>Rain: its range, its working and the day read</summary>
         <div class="pbody">
           <div class="plines">
@@ -235,7 +250,7 @@
           <svg class="pc" viewBox="0 0 240 56" aria-hidden="true">{#each bars(six.spark.rain) as r, i (i)}<rect x={r.x} y={r.y} width={r.w} height={r.h} />{/each}</svg>
         </div>
       </details>
-      <details class="sixpanel m-light" id="six-light" name="six" ontoggle={(e) => sync('light', e)}>
+      <details class="sixpanel m-light" id="six-light" name="six" aria-labelledby="six-btn-light" ontoggle={(e) => sync('light', e)}>
         <summary>Light: its range, its working and the day read</summary>
         <div class="pbody">
           <div class="plines">
@@ -246,7 +261,7 @@
           {#if six.light}<svg class="pc" viewBox="0 0 240 56" aria-hidden="true"><path d={spark(six.spark.light)} /></svg>{/if}
         </div>
       </details>
-      <details class="sixpanel m-air" id="six-air" name="six" ontoggle={(e) => sync('air', e)}>
+      <details class="sixpanel m-air" id="six-air" name="six" aria-labelledby="six-btn-air" ontoggle={(e) => sync('air', e)}>
         <summary>Air: its range, its working and the day read</summary>
         <div class="pbody">
           <div class="plines">
@@ -259,7 +274,7 @@
           {#if six.air.rh}<svg class="pc" viewBox="0 0 240 56" aria-hidden="true"><path d={spark(six.spark.air)} /></svg>{/if}
         </div>
       </details>
-      <details class="sixpanel m-ground" id="six-ground" name="six" ontoggle={(e) => sync('ground', e)}>
+      <details class="sixpanel m-ground" id="six-ground" name="six" aria-labelledby="six-btn-ground" ontoggle={(e) => sync('ground', e)}>
         <summary>Ground: its range, its working and the day read</summary>
         <div class="pbody">
           <div class="plines">
@@ -267,6 +282,8 @@
               <!-- Round 137 (SPECIES 24): the median across the cells read, with its 10th to 90th percentile. -->
               <p id="ground-range">{elev(six.ground.range.p50)}, the median elevation across {six.ground.range.cells} cells, 10th to 90th percentile {elev(six.ground.range.p10)} to {elev(six.ground.range.p90)}.</p>
             {:else if six.ground.m != null}<p>{elev(six.ground.m)}, the elevation of the typical cell.</p>{/if}
+            <!-- Round 186 (71.16): what is not read of the ground is said here, in its panel, not on the card or the line of sources. -->
+            <p id="ground-unread">{groundUnread}</p>
             <p class="psrc">{src?.elevation ?? 'ETOPO 2022'}{read(src?.climateDay)}</p>
             <p><a href="#ground">Where it grows wild ›</a></p>
           </div>
@@ -278,6 +295,8 @@
         {#if coarse}{' '}<a class="few" id="coarse-line" href="#coarse-records">Placed to {coarse.km} km</a>{:else if few}{' '}{#if fewHref}<a class="few" id="few-records-line" href={fewHref}>From {few.records} record{few.records === 1 ? '' : 's'}</a>{:else}<span class="few">From {few.records} record{few.records === 1 ? '' : 's'}</span>{/if}{/if}
         {#each KEYS as k (k)}{#if nm[k]}<span class="nmline">{' '}{nm[k]}</span>{/if}{/each}
         {' '}<a href={coarse ? '/about/how#coarse' : '/about/how#climate'}>How</a></p>
+      <!-- Round 186 (71.7): what the site is, once, where a visitor arriving on a species page reads it; /about says the same. -->
+      <p class="hsite" id="site-line"><a href="/about">Cultifolio</a> is a free plant reference. Every figure names its source, and your own plants stay on your device unless you turn on sync.</p>
       <div class="htap"><span>Tap a figure for its range, its working and its day read.</span><UnitSwitch /></div>
     </div>
   {:else}
@@ -330,6 +349,9 @@
   .hfrom { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 20px; margin: 12px 0 0; font-size: var(--fs-sm); color: var(--ink3); }
   .hfrom p, .hfrom .htap { margin: 0; }
   .hrec { flex: 1 1 22rem; min-width: 0; }
+  .hsite { flex: 1 1 100%; color: var(--ink2); }
+  .hsite a { color: inherit; }
+  @media print { .htap, .hsite { display: none; } }
   .htap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .nmline { display: none; }
   .few { white-space: nowrap; }

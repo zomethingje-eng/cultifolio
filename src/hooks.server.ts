@@ -6,6 +6,7 @@ import { corpusNow } from '$lib/server/dossiers';
 import { catalogueRows, homeWindow, byOf, chipOf } from '$lib/server/catalogue';
 import { limited } from '$lib/server/sync';
 import { placeDrawn } from '$lib/server/drawn';
+import { withShellTitle } from '$lib/server/shell-title';
 
 /**
  * A species page is public content rendered in the reader's units and hemisphere, which is why its own header is
@@ -223,7 +224,7 @@ export const handle: Handle = async ({ event, resolve }) => {
   }
   // A page's markup drawn for its HTML alone goes into its marks' places as the HTML is sent (round eighty-three; the
   // species page's weight, $lib/server/drawn).
-  const res = await resolve(event, { transformPageChunk: ({ html }) => placeDrawn(html, event.locals?.drawn) });
+  const res = await resolve(event, { transformPageChunk: ({ html }) => withShellTitle(placeDrawn(html, event.locals?.drawn), event.url.pathname) });
   // A response taken from the edge cache (the names route returns its hit as it is) has immutable headers in Workers, and
   // setting one throws, which SvelteKit turned into a 500 on every repeated lookup (round seventeen, 1). A copy is mutable.
   const r = policy(new Response(res.body, res));

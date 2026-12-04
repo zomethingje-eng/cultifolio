@@ -52,20 +52,28 @@ async function okraRange(page: Page) {
 }
 const nativeCell = (page: Page) => page.locator('#evidence-grid > div', { has: page.locator('b', { hasText: /^Native$/ }) });
 
+// Round 186 (the review hand-off's 71.13): the Evidence fold's Native cell says the count of introduced regions with a
+// link, where it repeated the whole list, and the list itself (#introduced) shows ten and "N more". So the cell is
+// short whatever the range, and every region is still shown, one press away, wrapping inside the page.
+const introduced = (page: Page) => page.locator('#introduced');
+
 test('r75g range 1: at desktop width a long region list spans the fact grid, not a narrow column, and keeps every region', async ({ browser, baseURL }) => {
   const ctx = await browser.newContext({ baseURL, viewport: { width: 1280, height: 800 }, locale: 'en-GB', serviceWorkers: 'block' });
   const page = await ctx.newPage();
   await okraRange(page);
-  const grid = (await page.locator('#evidence-grid').boundingBox())!;
   const cell = (await nativeCell(page).boundingBox())!;
-  expect(cell.width / grid.width).toBeGreaterThan(0.9);
-  expect(cell.height).toBeLessThan(260); // the list flows across the row; as a column it ran to well over a thousand pixels
-  const text = await nativeCell(page).innerText();
+  expect(cell.height).toBeLessThan(260);
+  await expect(nativeCell(page)).toContainText(`introduced: ${INTRODUCED.length} regions`);
+  await expect(nativeCell(page).locator('a[href="#introduced"]')).toHaveCount(1);
+  const list = introduced(page);
+  await list.scrollIntoViewIfNeeded();
+  await expect(list).toContainText('Albania, Bulgaria');
+  expect(await list.innerText()).not.toContain('Colombia'); // folded: in the HTML (textContent), not shown
+  await list.getByRole('button', { name: `${INTRODUCED.length - 10} more` }).click();
+  const text = await list.innerText();
   for (const r of INTRODUCED) expect(text).toContain(r.name); // every region shown, nothing cut
-  expect(text).toContain('introduced: Albania, Bulgaria');
-  // The marker's cell takes its own row beside no blank: as wide as the grid too.
-  const marker = page.locator('#evidence-grid > div', { has: page.locator('b', { hasText: /^Map marker$/ }) });
-  if (await marker.count()) expect((await marker.boundingBox())!.width / grid.width).toBeGreaterThan(0.9);
+  // (#introduced is one of the short list's columns under the maps since round 168; the long cell this test was written
+  // for, the Evidence fold's Native cell, now holds the count, so its height above is the check)
   await ctx.close();
 });
 
@@ -73,7 +81,10 @@ test('r75g range 2: on a phone the same list wraps inside the page, no sideways 
   const ctx = await browser.newContext({ baseURL, viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true, locale: 'en-GB', serviceWorkers: 'block' });
   const page = await ctx.newPage();
   await okraRange(page);
-  await expect(nativeCell(page)).toContainText('Colombia');
+  const list = introduced(page);
+  await list.scrollIntoViewIfNeeded();
+  await list.getByRole('button', { name: /\d+ more/ }).click();
+  await expect(list).toContainText('Colombia');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await ctx.close();
 });

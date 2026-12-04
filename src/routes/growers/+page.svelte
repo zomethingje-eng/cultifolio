@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SiteHead from '$lib/ui/SiteHead.svelte';
   /**
    * Growers (round 141; GROWERS round 37): how growers' reports and guides work, in brief, and every grower who has a live
    * report, by their latest report. Never ordered by a count, and nobody ranked: a grower's page counts what they posted.
@@ -8,7 +9,7 @@
   let { data } = $props();
 </script>
 
-<svelte:head><title>Growers · Cultifolio</title></svelte:head>
+<SiteHead title="Growers" path="/growers" description="Growers who post on Cultifolio, each with the reports and guides they signed and dated. A grower's words are their own." />
 <PageHead title="Growers" sub="What people who grow these plants have recorded and written, signed and dated." />
 {#if !data.open}<p class="notice" id="growers-not-yet">Growers' reports are not being taken yet. This is how they will work once posting opens.</p>{/if}
 

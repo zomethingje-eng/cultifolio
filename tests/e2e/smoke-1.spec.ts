@@ -93,7 +93,7 @@ test('species page is readable without JavaScript and states its evidence', asyn
   await expect(ev).toContainText(/the map shows only the 52 openly licensed ones/);
   await expect(ev).toContainText(/which alone would put the marker \d+ km away/);
   const ld = await page.locator('script[type="application/ld+json"]').textContent();
-  expect(JSON.parse(ld!)['@type']).toBe('Taxon');
+  expect(JSON.parse(ld!)['@graph'].map((x: { '@type': string }) => x['@type'])).toEqual(['Taxon', 'BreadcrumbList']); // round 188 (73.9): the Taxon and its trail
   await ctx.close();
 });
 
@@ -279,7 +279,7 @@ test('the path species → my plants → bench is prefilled at every step and lo
   const acc = page.url().split('/').pop()!;
   // the species page now shows ownership and the accession links back
   await page.goto('/species/copiapoa-cinerea');
-  await expect(page.locator('.top .mine a.accno')).toHaveCount(1); // the "Yours" line is the ownership mark; no pill repeats it
+  await expect(page.locator('#you-grow a.accno')).toHaveCount(1); // the "Yours" line is the ownership mark; no pill repeats it
   await page.locator('a.accno', { hasText: acc }).click();
   await expect(page).toHaveURL(new RegExp(`/plants/${acc}$`));
   // habitat versus here: the missing bench figure hands off to the bench edit form; the comparison sits folded under the log since round fifty-eight
@@ -533,7 +533,7 @@ test('a hybrid is filed under its genus with its parents linked; a cultivar keep
   await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
   await expect(page.locator('.idcard .kind', { hasText: 'cultivar' })).toBeVisible();
   await page.goto('/species/copiapoa-cinerea');
-  await expect(page.locator('.top .mine a.accno')).toHaveCount(1);
+  await expect(page.locator('#you-grow a.accno')).toHaveCount(1);
   // the list marks both
   await page.goto('/plants');
   await expect(page.locator(`a.accrow[href="/plants/${hyb}"] .pill`, { hasText: 'hybrid' })).toBeVisible();

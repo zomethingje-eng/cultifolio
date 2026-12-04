@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SiteHead from '$lib/ui/SiteHead.svelte';
   /**
    * The posting terms (round 143; GROWERS round 41): short, in the site's own voice. What is posted is the grower's own
    * experience, licensed CC BY 4.0; the editor may take it down for the listed reasons; the grower may change or withdraw
@@ -16,7 +17,7 @@
   const REASONS = ['not first-hand', 'selling something', 'about a person', 'abusive', 'not about this plant', 'a copyright complaint'];
 </script>
 
-<svelte:head><title>Posting terms · Cultifolio</title></svelte:head>
+<SiteHead title="Posting terms" path="/about/posting" description="The terms for posting a report on Cultifolio: your own experience, licensed CC BY 4.0, what the editor may take down and why, and how you change or withdraw it." />
 <PageHead title="Posting terms" sub="What you agree to when you post a grower's report, in plain words." />
 
 <ol class="terms">

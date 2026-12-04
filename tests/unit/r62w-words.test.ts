@@ -160,7 +160,7 @@ describe('the species page, compare and the 404 (A13, A21, A33, A35, visitor-wor
     expect(code('src/routes/compare/+page.server.ts')).toMatch(/leftOut = asked\.slice\(3\)/);
     const c = code('src/routes/compare/+page.svelte');
     expect(c).toMatch(/were'\} left out/);
-    expect(c).toMatch(/<meta name="description"/);
+    expect(c).toMatch(/<SiteHead [\s\S]*?path="\/compare"[\s\S]*?description="/); // round 188 (73.2): the shared head
   });
   it('one readerLat helper for the species page and compare', () => {
     for (const f of ['src/routes/species/[slug]/+page.svelte', 'src/routes/compare/+page.svelte']) {

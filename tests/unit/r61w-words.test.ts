@@ -103,11 +103,12 @@ describe('a refused or pending climate is said as such (V4, rule 2)', () => {
 describe('the title promises cold nights only with the extremes, and says "and" (V13)', () => {
   const base: HeadInput = { name: { scientific: 'Copiapoa cinerea', family: 'Cactaceae' }, climate: { status: 'ok', months: cinerea, records: 10, extremes: { minP01: 6.5, years: 40 } }, native: 1, photos: 1, summary: false };
   it('with and without', () => {
-    expect(speciesTitle(base)).toBe('Copiapoa cinerea: habitat rain, cold nights and light');
-    expect(speciesTitle({ ...base, climate: { ...base.climate, extremes: null } })).toBe('Copiapoa cinerea: habitat rain and light');
+    // Round 188 (73.7): speciesTitle titles a page with a climate and no cold figures, in a grower's words; it promises
+    // cold nights and light never (a page with the extremes is titled by coldTitle), so the rule holds of every case.
     const dark = cinerea.map(({ dli: _d, ...m }) => m);
-    expect(speciesTitle({ ...base, climate: { ...base.climate, months: dark } })).toBe('Copiapoa cinerea: habitat rain and cold nights');
-    expect(speciesTitle({ ...base, climate: { ...base.climate, months: dark, extremes: null } })).toBe('Copiapoa cinerea: habitat rain');
+    for (const c of [base.climate, { ...base.climate, extremes: null }, { ...base.climate, months: dark }, { ...base.climate, months: dark, extremes: null }]) {
+      expect(speciesTitle({ ...base, climate: c })).toBe('Copiapoa cinerea: native range, rainfall, habitat climate');
+    }
   });
 });
 

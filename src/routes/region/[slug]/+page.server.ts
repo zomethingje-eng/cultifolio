@@ -15,7 +15,8 @@ import type { PageServerLoad } from './$types';
  * browser, the origin names of the index that are native here and in each region next door: the same for every reader.
  */
 export const load: PageServerLoad = async ({ cookies, request, params, url, platform, fetch, setHeaders, getClientAddress, locals }) => {
-  const r = regionBySlug(params.slug) ?? (codeOf(params.slug) ? regionOf(codeOf(params.slug)!) : undefined);
+  // Round 188 (73.12): "/region/Angola" was a 404; read in lower case, it moves to its own address below with a 301.
+  const r = regionBySlug(params.slug) ?? regionBySlug(params.slug.toLowerCase()) ?? (codeOf(params.slug) ? regionOf(codeOf(params.slug)!) : undefined);
   // A 404 says whether the browse pages it links are there (B2): an unknown region of a corpus with no table links none.
   if (!r) error(404, { message: 'No region of TDWG\'s scheme has this address', browse: await Promise.resolve(corpusOf(locals, platform, fetch)).then(hasBrowse, () => false) });
   // The region's address and the page's own query in one move (round eighty-seven, S5).

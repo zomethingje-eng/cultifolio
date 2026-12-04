@@ -109,6 +109,34 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 188,
+    date: '2026-12-04',
+    reader: 'A pasted link now previews every page with its own words and a smaller photograph, and each description names its sources.',
+    lines: [
+      "A link's preview shows the lead photograph at quality 80, the file the page draws, not the original of up to a megabyte.",
+      "The about, changes, growers' and guides' pages now carry a description, a canonical address and the site's card; My plants and Today have a title before scripts run.",
+      "A page with a climate and no cold figures is described by its rain, dry, wettest and driest months and Kew's climate word.",
+      "A page with no climate is described by Kew's quoted words, its range, older names and records, with each source.",
+      "Search engines read the species with its genus, family, older names and registers, and the trail; /about/data says the reference is a dataset.",
+      "The sitemap lists species in files by kind: with a habitat climate, without, and the barest pages.",
+      "The site icon answers at /favicon.ico; genus and family addresses in capitals move to lower case for good, and permanent moves say so."
+    ]
+  },
+  {
+    n: 186,
+    date: '2026-12-04',
+    reader: 'On a phone the year charts are tall enough to read, a tapped figure opens in view, and the top bar shows the site.',
+    lines: [
+      "On a phone the temperature chart is 150 px tall and rain and light 110, with four ticks and one row of month letters.",
+      "The lowest nights' chart is 150 px tall on a phone, its two lines named in a key above it; the controls are one line.",
+      "Each small chart prints the two ends of its scale; \"wider scale\" is gone. Similar-habitat tiles print their record low, rain and season.",
+      "A tapped figure card scrolls its panel into view and Escape closes it; the soil's \"not read yet\" moved into the Ground panel.",
+      "Detail pages show the site's mark at every width, and one line under the six cards says what the site is.",
+      "An upright tablet shows the photograph beside the name; a species you grow says so at the top, and the button reads Add another.",
+      "Photographs stand four across on a desktop; long region lists fold after ten; no empty Literature band; the one-chart view takes the panel's colours."
+    ]
+  },
+  {
     n: 184,
     date: '2026-12-04',
     reader: 'Search results have their own page, a region spelt as typed beats a look-alike genus, and species pages link their genus, family and regions.',

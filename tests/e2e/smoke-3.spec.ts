@@ -190,7 +190,10 @@ test('settings: units switch every figure and sentence, survive a reload through
   // the cookie carries it: a fresh load is Fahrenheit from the server, no flash
   const html = await (await page.request.get('/species/copiapoa-cinerea')).text();
   expect(html).toContain('43.7');
-  expect(html).not.toMatch(/6\.5 °C/);
+  // Round 188 (the review hand-off's 73.6): the description and the structured data give the floor in both units, the
+  // reader's first, since a crawler asks without one; the page's own body is the reader's unit alone.
+  expect(html).toContain('43.7 °F (6.5 °C; NASA POWER)');
+  expect(html.slice(html.indexOf('<body'))).not.toMatch(/6\.5 °C/);
   await page.goto('/settings');
   await ready(page);
   await expect(page.getByRole('button', { name: '°F and inches' })).toHaveAttribute('aria-pressed', 'true');
@@ -649,10 +652,10 @@ test('a species page you grow six of does not scroll sideways on a phone (round 
   await expect(page).toHaveURL(/\/plants$/, { timeout: writeWait(5_000, 400) }); // six plants, about 370 requests: some 7 s in Safari's engine (helpers/pace.ts)
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/species/copiapoa-cinerea');
-  // three numbers and a count: the rest are one tap away on My plants (round fifty, 3)
-  await expect(page.locator('.mine .accno')).toHaveCount(3);
-  await expect(page.locator('.mine')).toContainText('+3');
-  const w = await page.evaluate(() => ({ doc: document.documentElement.scrollWidth, mine: document.querySelector('.mine')!.scrollWidth }));
+  // three numbers and a count: the rest are one tap away on My plants (round fifty, 3); in the trail's line since round 186
+  await expect(page.locator('#you-grow .accno')).toHaveCount(3);
+  await expect(page.locator('#you-grow')).toContainText('+3');
+  const w = await page.evaluate(() => ({ doc: document.documentElement.scrollWidth, mine: document.querySelector('#you-grow')!.scrollWidth }));
   expect(w.doc).toBeLessThanOrEqual(390);
   expect(w.mine).toBeLessThanOrEqual(390);
 });
@@ -1182,7 +1185,7 @@ test('round forty-two: the species photograph is preloaded from the head, one si
   await expect(page.locator('.hero.photo source')).toHaveAttribute('srcset', /(photos|inat)\/1000\/medium\.jpg$/);
   await expect(page.locator('.hero.photo source')).toHaveAttribute('media', '(max-width: 640px)');
   await expect(page.locator('.hero.photo img')).toHaveAttribute('srcset', /medium\.jpg 500w, .*large\.jpg 1024w/);
-  await expect(page.locator('.hero.photo img')).toHaveAttribute('sizes', '500px'); // round 156: the photograph is 500 px wide on a desktop
+  await expect(page.locator('.hero.photo img')).toHaveAttribute('sizes', '(max-width: 700px) 100vw, (max-width: 859.98px) 320px, 500px'); // round 156: 500 px wide on a desktop; round 186: 320 on an upright tablet
 });
 
 // Round eighty-seven's review fix (S6): the first screen's largest photograph is the lead's now, and the strip starts past

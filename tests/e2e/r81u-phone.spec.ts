@@ -178,10 +178,10 @@ test('r81u phone 5: under a finger in landscape, Follow, the search box, "Show a
     const cx = b.x + b.width / 2, cy = b.y + b.height / 2;
     return page.evaluate(([x, ys]) => ys.map((y) => (document.elementFromPoint(x, y)?.closest('a') as HTMLAnchorElement | null)?.getAttribute('href') ?? null), [cx, [cy - 18, cy + 18]] as [number, number[]]);
   };
-  const chip = page.locator('.mine a.accno').first();
+  const chip = page.locator('#you-grow a.accno').first();
   await expect(chip).toBeVisible();
   const chipHref = await chip.getAttribute('href');
-  expect(await pressed('.mine a.accno')).toEqual([chipHref, chipHref]);
+  expect(await pressed('#you-grow a.accno')).toEqual([chipHref, chipHref]);
   const cred = page.locator('.hero a.cred').first();
   await expect(cred).toBeVisible({ timeout: 15_000 });
   const credHref = await cred.getAttribute('href');

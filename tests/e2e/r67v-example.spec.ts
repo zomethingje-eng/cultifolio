@@ -228,7 +228,8 @@ test('r67v V1: inside the example the top bar\'s "+", "Add one to my plants" and
   await intoExample(page);
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   await expect(page.locator('html[data-demo]')).toBeAttached();
-  await page.getByRole('link', { name: 'Add one to my plants' }).click();
+  // Round 186: the example grows Copiapoa cinerea, so the button reads "Add another" (the review hand-off's 71.5).
+  await page.getByRole('link', { name: /^(Add one to my plants|Add another)$/ }).click();
   await expect(page).toHaveURL(/\/plants\/new\?species=Copiapoa(\+|%20)cinerea/);
   await ready(page);
   await expect(page.locator('html[data-demo]')).not.toBeAttached();

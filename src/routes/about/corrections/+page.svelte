@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SiteHead from '$lib/ui/SiteHead.svelte';
   /**
    * Corrections (round 145; GROWERS 44 b): the public end of the log (rule 6). The list the editor keeps in the repo
    * (corrections/corrections.json): each line the page, what was wrong, whose error it was and what was done. Problems a
@@ -18,7 +19,7 @@
   const c = corrections();
 </script>
 
-<svelte:head><title>Corrections · Cultifolio</title><meta name="description" content="What was wrong on Cultifolio's species pages, whose error it was, and what was done about it." /></svelte:head>
+<SiteHead title="Corrections" path="/about/corrections" description="What was wrong on Cultifolio's species pages, whose error it was, and what was done about it." />
 <PageHead title="Corrections" sub="What was wrong on a species page, whose error it was, and what was done." />
 <AboutNav at="corrections" />
 

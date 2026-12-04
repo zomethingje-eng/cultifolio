@@ -130,7 +130,7 @@ describe('the entrance pages (C2)', () => {
     expect(g).toMatchObject({ genus: 'Hoodia', family: { name: 'Apocynaceae', slug: 'apocynaceae' } });
     expect(g.figures.total).toBe(3);
     expect(g.regions.map((r: { label: string; n: number }) => `${r.label} ${r.n}`)).toEqual(['Namibia 3', 'Cape Provinces 2', 'Botswana 1']);
-    expect(await settle(genusLoad(ev(platform, '/genus/lithops', { slug: 'lithops' })))).toMatchObject({ status: 307, location: '/species/lithops-lesliei' });
+    expect(await settle(genusLoad(ev(platform, '/genus/lithops', { slug: 'lithops' })))).toMatchObject({ status: 301, location: '/species/lithops-lesliei' }); // round 188 (73.12): a permanent move says so
     expect(await settle(genusLoad(ev(platform, '/genus/rosa', { slug: 'rosa' })))).toMatchObject({ status: 404 });
     const f = (await settle(familyLoad(ev(platform, '/family/apocynaceae', { slug: 'apocynaceae' })))).ok as Record<string, any>;
     expect(f.figures.total).toBe(3);

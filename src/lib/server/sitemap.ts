@@ -17,16 +17,41 @@ const esc = (s: string) => s.replace(/&/g, '&amp;');
  * second self-canonical page for a genus beside /genus/<slug>, which the browse file of the sitemap lists, and the old
  * address now moves there.
  */
-const made = new WeakMap<IndexEntry[], string[]>();
 export function sitemapUrls(index: IndexEntry[]): string[] {
-  let urls = made.get(index);
-  if (!urls) made.set(index, (urls = urlsOf(index)));
-  return urls;
+  return sitemapParts(index).flatMap((p) => p.urls);
 }
 /** The pages that change with a deploy, not with a corpus build: the front page (its strip changes daily too) and the about pages. */
 const FIXED = ['/', '/about', '/about/how', '/about/formats', '/about/data', '/changes'];
-function urlsOf(index: IndexEntry[]): string[] {
-  return [...FIXED, ...index.map((e) => `/species/${e.slug}`)];
+
+/**
+ * The species pages in three tiers, each in files of its own (round 188, the review hand-off's round 73): pages with a habitat
+ * climate; pages without one; and the barest, with no photograph, no English name and no cultivated record counted. A
+ * search engine reports indexing by file, so each tier's is read apart, and whether the barest tier is worth indexing is
+ * decided from that report, not guessed. No tier is marked noindex. The fixed pages lead the first file.
+ */
+export type SitemapTier = 'climate' | 'other' | 'bare';
+export const SITEMAP_TIERS: readonly SitemapTier[] = ['climate', 'other', 'bare'];
+export function sitemapTier(e: Pick<IndexEntry, 'climate' | 'photos' | 'common' | 'grown'>): SitemapTier {
+  if (e.climate === 'ok') return 'climate';
+  return !e.photos && !e.common && !(typeof e.grown === 'number' && e.grown > 0) ? 'bare' : 'other';
+}
+export type SitemapFile = { tier: SitemapTier; urls: string[]; days: Array<number | null> };
+const made = new WeakMap<IndexEntry[], SitemapFile[]>();
+/** The sitemap's files, in order: each tier's species in files of at most `SITEMAP_CHUNK`, an empty tier none. Once per index. */
+export function sitemapParts(index: IndexEntry[]): SitemapFile[] {
+  let out = made.get(index);
+  if (out) return out;
+  const own = (e: IndexEntry) => (typeof e.changed === 'number' && Number.isFinite(e.changed) && e.changed > 0 ? e.changed : null);
+  out = [];
+  for (const tier of SITEMAP_TIERS) {
+    const es = index.filter((e) => sitemapTier(e) === tier);
+    const urls = [...(tier === 'climate' ? FIXED : []), ...es.map((e) => `/species/${e.slug}`)];
+    const days = [...(tier === 'climate' ? FIXED.map(() => null) : []), ...es.map(own)];
+    for (let i = 0; i < urls.length; i += SITEMAP_CHUNK) out.push({ tier, urls: urls.slice(i, i + SITEMAP_CHUNK), days: days.slice(i, i + SITEMAP_CHUNK) });
+  }
+  if (!out.length) out.push({ tier: 'climate', urls: [...FIXED], days: FIXED.map(() => null) });
+  made.set(index, out);
+  return out;
 }
 
 /** An address of the old grouped catalogue, which moves to a browse page (round 184). */
@@ -61,14 +86,8 @@ const mod = (lastmod: string | null | undefined) => (lastmod ? `<lastmod>${lastm
  * index built before round sixty-three, is null here and carries no date (round 151; before it, the build day) (round
  * sixty-three; REVIEW-TRIAGE-61's deferred list). Once per index, as the addresses are.
  */
-const days = new WeakMap<IndexEntry[], Array<number | null>>();
 export function sitemapDays(index: IndexEntry[]): Array<number | null> {
-  let out = days.get(index);
-  if (out) return out;
-  const own = (e: IndexEntry) => (typeof e.changed === 'number' && Number.isFinite(e.changed) && e.changed > 0 ? e.changed : null);
-  out = [...FIXED.map(() => null), ...index.map(own)];
-  days.set(index, out);
-  return out;
+  return sitemapParts(index).flatMap((p) => p.days);
 }
 
 /**

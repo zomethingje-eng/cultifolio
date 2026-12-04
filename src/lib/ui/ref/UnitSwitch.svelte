@@ -10,7 +10,7 @@
 </script>
 
 <div class="useg" role="group" aria-label="Units">
-  <button type="button" class:on={u !== 'us'} aria-pressed={u !== 'us'} aria-label="°C, Celsius and millimetres" onclick={() => units.set('metric')}>°C · mm</button><span aria-hidden="true">|</span><button type="button" class:on={u === 'us'} aria-pressed={u === 'us'} aria-label="°F, Fahrenheit and inches" onclick={() => units.set('us')}>°F · in</button>
+  <button type="button" class:on={u !== 'us'} aria-pressed={u !== 'us'} aria-label="°C, Celsius and millimetres" onclick={() => units.set('metric')}>°C<span class="lng"> · mm</span></button><span aria-hidden="true">|</span><button type="button" class:on={u === 'us'} aria-pressed={u === 'us'} aria-label="°F, Fahrenheit and inches" onclick={() => units.set('us')}>°F<span class="lng"> · in</span></button>
 </div>
 
 <style>
@@ -22,5 +22,7 @@
   .useg button.on { background: var(--ink); color: var(--bg); font-weight: 600; }
   .useg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
   .useg > span { align-self: stretch; width: 1px; background: var(--rule); font-size: 0; color: transparent; }
+  /* Round 186 (71.3): on a phone the year panel's controls are one line, so the halves read °C and °F (their names say the rest). */
+  @media (max-width: 700px) { .useg .lng { display: none; } .useg button { padding: 0 8px; } }
   @media (forced-colors: active) { .useg button.on { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
 </style>

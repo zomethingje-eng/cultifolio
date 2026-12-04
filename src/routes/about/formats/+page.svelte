@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SiteHead from '$lib/ui/SiteHead.svelte';
   import { onMount } from 'svelte';
   import { setCrumb } from '$lib/ui/crumb.svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
@@ -17,10 +18,7 @@
   const files = fileCounts(COUNTS_ON.species);
 </script>
 
-<svelte:head>
-  <title>Formats · Cultifolio</title>
-  <meta name="description" content="The backup file, the change log, and the sync wire format, documented so you can read your own data without the app." />
-</svelte:head>
+<SiteHead title="Formats" path="/about/formats" description="The backup file, the change log, and the sync wire format, documented so you can read your own data without the app." />
 
 <PageHead title="Formats" kick="About" places={false} sub="Your data is readable without this app: the change log, the backup file, and what sync puts on the server, all plain." />
 

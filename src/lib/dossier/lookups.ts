@@ -142,6 +142,13 @@ export type Card = {
   climate?: string;
   syn?: string[];
   near?: PageId[];
+  /**
+   * Round 186 (the review hand-off's 71.4): the figures a search row gives (`IndexEntry.low`, `rain`, `yr`), so a similar-
+   * habitat tile prints them. Absent in card files written before; a tile then shows none, never "none".
+   */
+  low?: number;
+  rain?: number;
+  yr?: import('../core/season-key').SeasonKey;
   /** The record's older names (its dossier's `name.synonyms`, as `plainName`) that are another species' accepted name here, with that species. */
   x?: Record<string, Ref>;
 };
@@ -165,6 +172,8 @@ const ref = (e: IndexEntry): Ref => [e.key, e.slug, e.name];
  * The card files of an index: `synonymsOf` gives each species' dossier synonyms (the build passes them; without it no
  * species records the older names that are another's accepted name, `Card.x`).
  */
+/** A card's search-row figures (round 186), only those the entry holds. */
+export const figuresOf = (e: Pick<IndexEntry, 'low' | 'rain' | 'yr'>): Pick<Card, 'low' | 'rain' | 'yr'> => ({ ...(typeof e.low === 'number' ? { low: e.low } : {}), ...(typeof e.rain === 'number' ? { rain: e.rain } : {}), ...(e.yr ? { yr: e.yr } : {}) });
 export function buildCardFiles(index: readonly IndexEntry[], synonymsOf?: (key: PageId) => readonly string[] | undefined): Map<string, CardFile> {
   const files = cardFilesFor(index.length);
   const m = indexMaps(index);
@@ -182,7 +191,7 @@ export function buildCardFiles(index: readonly IndexEntry[], synonymsOf?: (key: 
       const o = m.byName.get(plainName(n));
       if (o && o.key !== e.key) x[plainName(n)] = ref(o);
     }
-    put(keyName(e.key), { key: e.key, ...(e.gbif != null ? { gbif: e.gbif } : {}), slug: e.slug, name: e.name, at: i, family: e.family, common: e.common, thumb: e.thumb, credit: e.credit, open: e.open, climate: e.climate, ...(e.syn ? { syn: e.syn } : {}), ...(e.near ? { near: e.near } : {}), ...(Object.keys(x).length ? { x } : {}) });
+    put(keyName(e.key), { key: e.key, ...(e.gbif != null ? { gbif: e.gbif } : {}), slug: e.slug, name: e.name, at: i, family: e.family, common: e.common, thumb: e.thumb, credit: e.credit, open: e.open, climate: e.climate, ...(e.syn ? { syn: e.syn } : {}), ...(e.near ? { near: e.near } : {}), ...figuresOf(e), ...(Object.keys(x).length ? { x } : {}) });
   });
   return out;
 }

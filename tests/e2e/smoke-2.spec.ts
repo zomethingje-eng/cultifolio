@@ -54,6 +54,7 @@ test('a refused source is a distinct state on every surface: species page, front
   const tile = page.locator('ul.tiles li', { hasText: 'Refusia' });
   await expect(tile).toContainText('climate not checked');
   await expect(tile).not.toContainText(/no habitat climate|climate known/);
+  await expect(tile.locator('span[title]', { hasText: 'climate not checked' })).toHaveAttribute('title', /not checked: a source refused or did not answer/); // round 186: the tile's title again, as the old catalogue's
   // plant tile
   await page.goto('/plants/new?species=Refusia%20testii&key=999'); await ready(page);
   await page.getByRole('button', { name: /^Add/ }).click();

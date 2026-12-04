@@ -11,7 +11,7 @@ import { clip } from '$core/text';
 import { aLabel } from '$core/arch';
 import { licenceLabel, licenceTag, type LicenceTag } from '$core/licence';
 import { splitCommonsCredit } from '$dossier/photo-credit';
-import { temp, rain, METRIC, type Units } from '$core/units';
+import { temp, rain, rainSay, ruleRain, METRIC, type Units } from '$core/units';
 import { yearRain } from '$climate/year-rain';
 
 /**
@@ -32,6 +32,14 @@ export interface HeadInput {
   native: number;
   photos: number;
   summary: boolean;
+  /** Kew's own words (WCVP): its life form, climate and range (round 188; 73.3 and 73.7). */
+  kew?: { lifeform?: string | null; climate?: string | null; area?: string | null } | null;
+  /** The native regions' names, as the page lists them. */
+  nativeNames?: readonly string[];
+  /** The older names the page shows under "Also called", Kew's first. */
+  synonyms?: readonly string[];
+  /** Open records inside the range (GBIF). */
+  records?: number;
 }
 
 /** A common name worth adding: not the genus again (Welwitschia's English name is "Welwitschia"). */
@@ -39,6 +47,13 @@ export const commonOf = (h: HeadInput) => (h.common && h.common.toLowerCase() !=
 
 /** How long a title may be before " · Cultifolio" and still be shown whole in a search result (round 103). */
 export const TITLE_ROOM = 60;
+/**
+ * The served `<title>`: the page's title and " · Cultifolio" where the whole is within about 60 characters, else the
+ * title alone, so a search result cuts neither a name nor the words that say what the page holds (round 188; the review
+ * hand-off's 73.6 and 73.8: "Welwitschia mirabilis (Angolan Welwitschia): hardiness zone, …" ran to 110, the brand cut).
+ */
+export const BRAND = ' · Cultifolio';
+export const brandTitle = (t: string): string => (`${t}${BRAND}`.length <= TITLE_ROOM ? `${t}${BRAND}` : t);
 
 /**
  * The page's title: its names, then the first description of what the page holds that is true of it and fits in
@@ -52,16 +67,18 @@ export function speciesTitle(h: HeadInput): string {
   const nm = `${h.name.scientific}${c ? ` (${c})` : ''}`;
   const parts: string[] = [];
   if (h.climate.status === 'ok' && h.climate.months?.length) {
-    const light = h.climate.months.some((x) => x.dli != null);
-    // Cold nights only with the daily extremes, whose 1st-percentile night the page leads with; a month's mean night is not
-    // one. The parts joined with "and", so a title without light is not a list missing its last word (round sixty-one; visitor 13).
-    const full = and(['habitat rain', h.climate.extremes ? 'cold nights' : '', light ? 'light' : ''].filter(Boolean));
-    parts.push(full);
-    if (h.photos) parts.push('habitat climate and photographs');
+    // Round 188 (73.7): a page with a climate and no cold figures (the cold ones are titled by `coldTitle`) says what it
+    // holds in the words a grower searches: "native range, rainfall, habitat climate", where "habitat rain and light" was.
+    if (h.native) parts.push('native range, rainfall, habitat climate');
+    parts.push('rainfall and habitat climate');
     parts.push('habitat climate');
   } else {
+    // Round 188 (73.3): Kew's life form, in its words, where the page has no climate: "succulent subshrub, native range".
+    const lf = lifeformOf(h);
+    if (lf && h.native) parts.push(`${lf}, native range`);
     if (h.native && h.photos) parts.push('native range and photographs');
     if (h.native) parts.push('native range');
+    if (lf) parts.push(lf); // the life form alone only where no range is held: "tree" says less of the page than "native range"
     if (h.photos) parts.push('photographs');
     parts.push('names and registers'); // every page holds its names, as the description says of a page with nothing else
   }
@@ -84,6 +101,69 @@ export function detailSentence(t: string | null | undefined, fallback: string): 
   if (/(did not answer|refused the request)$/.test(x.replace(/\.$/, ''))) x = `${x.replace(/\.$/, '')} when this page was built`;
   const y = x.charAt(0).toUpperCase() + x.slice(1);
   return /[.!?]$/.test(y) ? y : `${y}.`;
+}
+
+/** Kew's life form as a title says it: its own words, lower case as Kew writes them; none past 30 characters. */
+const lifeformOf = (h: HeadInput): string | null => {
+  const t = h.kew?.lifeform?.trim();
+  return t && t.length <= 30 ? t : null;
+};
+const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const fit = (lead: string, parts: Array<string | null | undefined>, max = 160): string => {
+  const xs = parts.filter((x): x is string => !!x);
+  const line = (k: number) => `${lead}${xs.slice(0, k).join('; ')}.`;
+  let k = xs.length;
+  while (k > 1 && line(k).length > max) k--;
+  return line(k).length > max ? clip(line(k), max) : line(k);
+};
+/** The native range in Kew's words where it gives them, else the regions' names (WCVP either way). */
+const rangeOf = (h: HeadInput): string | null => {
+  const a = h.kew?.area?.trim();
+  if (a && a.length <= 60) return `native to “${a}” (WCVP, in Kew's words)`;
+  const ns = h.nativeNames ?? [];
+  if (!ns.length) return null;
+  const ph = ns.length <= 1 ? ns.join('') : ns.length <= 3 ? `${ns.slice(0, -1).join(', ')} and ${ns[ns.length - 1]}` : `${ns.slice(0, 2).join(', ')} and ${ns.length - 2} more regions`;
+  return `native to ${ph} (WCVP)`;
+};
+
+/**
+ * Round 188 (the review hand-off's 73.7): a page with a habitat climate and no cold figures was described by one figure
+ * ("… in habitat: 2,880 mm of rain a year (CHELSA)."). It is described from what it holds: the year's rain, the months
+ * under 5 mm, the wettest and driest month, Kew's climate word and the native range, each with its source, quotes and
+ * figures only (rule 3). At most 160 characters, parts left off the end.
+ */
+export function climateOnlyDescription(h: HeadInput, u: Units = METRIC): string | null {
+  const m = h.climate.status === 'ok' && h.climate.months?.length === 12 ? h.climate.months : null;
+  if (!m) return null;
+  const yr = yearRain(m, h.climate.annualRain);
+  const dry = m.filter((x) => x.precipMm < 5).length;
+  const wet = m.reduce((b, x, i) => (x.precipMm > m[b].precipMm ? i : b), 0), dri = m.reduce((b, x, i) => (x.precipMm < m[b].precipMm ? i : b), 0);
+  const rainPart = `${rainSay(yr.mm, u)} of rain ${yr.cells ? 'a year' : 'in the median year'}${dry ? `, ${dry} month${dry === 1 ? '' : 's'} under ${ruleRain(5, u)}` : ''}, wettest ${MONTH[wet]}, driest ${MONTH[dri]} (CHELSA)`;
+  const kc = h.kew?.climate?.trim();
+  return fit(`${h.name.scientific} in habitat: `, [rainPart, kc ? `Kew: “${kc}” (WCVP)` : null, rangeOf(h)]);
+}
+
+/**
+ * Round 188 (the review hand-off's 73.3): a page with no habitat climate said "native range, with its source." of
+ * pages that hold Kew's life form, climate and range words, older names and records. It now quotes them: "Tromotriche
+ * ruschiana, Apocynaceae: “succulent subshrub”, “desert or dry shrubland” (WCVP, in Kew's words); native to “SW. Namibia
+ * (Klinghardt Mts.)”; also called …; 2 open records in its range (GBIF)." A page holding none of these is described as before.
+ */
+export function noClimateDescription(h: HeadInput): string | null {
+  const kw = [h.kew?.lifeform?.trim(), h.kew?.climate?.trim()].filter((x): x is string => !!x);
+  const syn = (h.synonyms ?? []).slice(0, 2);
+  const n = h.records ?? 0;
+  // Kew's words and Kew's range in Kew's words are one source, said once: “succulent subshrub”, native to “SW. Namibia” (WCVP, in Kew's words).
+  const KEW = " (WCVP, in Kew's words)";
+  const rg = rangeOf(h);
+  const kewPart = kw.length ? (rg?.endsWith(KEW) ? `${kw.map((x) => `“${x}”`).join(', ')}, ${rg}` : `${kw.map((x) => `“${x}”`).join(', ')}${KEW}`) : null;
+  const facts = [kewPart, kewPart && rg?.endsWith(KEW) ? null : rg, syn.length ? `also called ${syn.join(', ')}` : null, n > 0 ? `${n.toLocaleString('en-US')} open record${n === 1 ? '' : 's'} in its range (GBIF)` : null];
+  if (!facts.some(Boolean)) return null;
+  const c = h.climate.status;
+  const state = c === 'pending' ? 'habitat climate pending' : c === 'refused' ? 'habitat climate not checked' : c === 'unchecked' ? 'habitat climate not asked' : null;
+  // A check that did not happen is said before the older names and the records, so the length cut leaves those off first (rule 2).
+  const [a, b, ...rest] = facts;
+  return fit(`${h.name.scientific}${h.name.family ? `, ${h.name.family}` : ''}: `, [a, b, state, ...rest]);
 }
 
 /** The meta description, at most 155 characters, cut at a word by `clip`. */

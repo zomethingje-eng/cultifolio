@@ -27,7 +27,8 @@ describe('r103c: the habitat in short', () => {
   it('with a climate: the records and cells under the figures, with "How"', async () => {
     const h = await draw({ months, extremes: { minP01: -2.5 }, records: 521, cells: 48 });
     expect(text(h)).toContain('The wild habitat’s figures, from 521 records in 48 grid cells.');
-    expect(text(h)).toMatch(/48 grid cells\..* How Tap a figure for its range, its working and its day read\./);
+    // Round 186: the line that says what the site is stands between them (the review hand-off's 71.6).
+    expect(text(h)).toMatch(/48 grid cells\..* How Cultifolio is a free plant reference\..* Tap a figure for its range, its working and its day read\./);
     expect(h).toContain('href="/about/how#climate"');
   });
 

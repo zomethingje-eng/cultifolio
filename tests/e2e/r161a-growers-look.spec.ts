@@ -77,15 +77,21 @@ test('r161a 2: three live reports: the chip, Cultivation\'s pointer, and three t
   await postAccepted(request, g3, 'Sample Grower Three', report({ setting: 'windowsill' }));
   // Another engine's run or a parallel test may post on the same species: the count is the server's, three or more.
   const key = await keyOf(request, SLUG, SPECIES.name);
-  const n = ((await (await request.get(`/api/growers/species/${key}`)).json()) as { cards: unknown[] }).cards.length;
+  const count = async () => ((await (await request.get(`/api/growers/species/${key}`)).json()) as { cards: unknown[] }).cards.length;
+  let n = await count();
   expect(n).toBeGreaterThanOrEqual(3);
   for (const w of [1280, 390]) {
     await page.setViewportSize({ width: w, height: 900 });
-    await page.goto(`/species/${SLUG}`); await ready(page);
-    const chip = page.locator('#growers-chip');
-    await expect(chip).toBeVisible();
-    await expect(chip).toHaveText(w > 700 ? `${n} growers' reports ›` : `${n} reports ›`, { useInnerText: true }); // the words shown at that width
-    await expect(chip).toHaveAttribute('href', '#s-growers');
+    // The page and the count read again together until they agree: a parallel test posting on the same species between
+    // the two once left the page one behind (5 shown, 6 counted; the whole Chromium run of 4 December).
+    await expect(async () => {
+      n = await count();
+      await page.goto(`/species/${SLUG}`); await ready(page);
+      const chip = page.locator('#growers-chip');
+      await expect(chip).toBeVisible();
+      await expect(chip).toHaveText(w > 700 ? `${n} growers' reports ›` : `${n} reports ›`, { useInnerText: true, timeout: 3000 }); // the words shown at that width
+    }).toPass({ timeout: 20_000 });
+    await expect(page.locator('#growers-chip')).toHaveAttribute('href', '#s-growers');
   }
   await expect(page.locator('#cultivation-growers')).toContainText(`${n} growers' reports on what they do`);
   const tiles = page.locator('#growers-tiles');

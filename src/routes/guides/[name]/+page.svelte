@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SiteHead from '$lib/ui/SiteHead.svelte';
   /**
    * A guide (round 141; GROWERS round 37): its tag and title, by whom and when, four facts in a row, the line that says
    * whose account it is, the body (plain Markdown read by the site's own reader: no HTML runs), "Where I depart from the
@@ -11,7 +12,7 @@
   const h = $derived(data.head);
 </script>
 
-<svelte:head><title>{h.title} · Guide · Cultifolio</title></svelte:head>
+<SiteHead title={`${h.title} · Guide`} path="/guides/{data.name}" type="article" description={`A guide by ${h.by}, written ${h.written}${h.updated ? `, updated ${h.updated}` : ''}. What a grower says is the grower's, signed and dated with its basis.`} />
 <p class="pill">Guide</p>
 <PageHead title={h.title} sub={`By ${h.by} · written ${h.written}${h.updated ? ` · updated ${h.updated}` : ''}`} />
 <dl class="gfacts">

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { OG_ALT } from '$lib/ui/ref/head';
   import Crumbs from '$lib/browse/Crumbs.svelte';
   import { REGIONS_CITED_PAGE } from '$lib/browse/words';
   import { RANGE_SOURCE } from '$lib/browse/sources';
@@ -11,6 +12,7 @@
   <title>Plants by region · Cultifolio</title>
   <meta name="description" content={desc} />
   <link rel="canonical" href="https://cultifolio.com/region" />
+  <meta property="og:image" content="https://cultifolio.com/og.png" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content={OG_ALT} />
   <meta property="og:title" content="Plants by region · Cultifolio" />
   <meta property="og:description" content={desc} />
   <meta property="og:type" content="website" />
@@ -64,4 +66,6 @@
   .note, .foot { font-size: var(--fs-head); color: var(--mut, var(--ink3)); max-width: 80ch; }
   .foot { margin-top: 24px; padding-top: 10px; border-top: 1px solid var(--rule); }
   @media (max-width: 899px) { .l3 li a, .countries li a { min-height: 44px; display: flex; align-items: center; } .h1 { font-size: 1.75rem; } }
+  /* Round 186 (the review hand-off's 71.11): on any touch screen every region's link is a 44 px row, the headings' too. */
+  @media (pointer: coarse) { .l3 li a, .countries li a { min-height: 44px; display: flex; align-items: center; } .l2 a, .sec a { display: inline-flex; align-items: center; min-height: 44px; } }
 </style>

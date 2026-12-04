@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SiteHead from '$lib/ui/SiteHead.svelte';
   /**
    * The round records as a changelog (round eighty-seven; plan D6): each round's date, a few plain lines of what changed
    * for a reader, and a link to its full record, newest first. The lines are `$lib/changes/rounds`, written from the
@@ -14,9 +15,8 @@
   });
 </script>
 
+<SiteHead title="Changes" path="/changes" description="What changed on Cultifolio, round by round: a few plain lines for each, with a link to the full record." />
 <svelte:head>
-  <title>Changes · Cultifolio</title>
-  <meta name="description" content="What changed on Cultifolio, round by round: a few plain lines for each, with a link to the full record." />
   <link rel="alternate" type="application/atom+xml" title="Cultifolio: what changed" href="/changes.atom" />
 </svelte:head>
 

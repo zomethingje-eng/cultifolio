@@ -207,7 +207,7 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   const kewNo = withKewLinks(key, d.ids, d.links as Record<string, string>);
   const shown: Omit<typeof d, 'occurrences'> & { occurrences: typeof occurrences } = { ...d, name: signed === d.name.scientific ? d.name : { ...d.name, scientific: signed }, ids: kewNo.ids, links: kewNo.links as typeof d.links, occurrences };
   // Related: the rest of the genus, and the species whose habitat climate is nearest (from the index; nothing computed here).
-  const card = (e: Pick<Card, 'key' | 'slug' | 'name' | 'family' | 'common' | 'thumb' | 'credit' | 'open' | 'climate'>) => ({ key: e.key, slug: e.slug, name: signedName(e.key, e.name), family: e.family, common: e.common, thumb: e.thumb, credit: e.credit, open: e.open, climate: e.climate });
+  const card = (e: Pick<Card, 'key' | 'slug' | 'name' | 'family' | 'common' | 'thumb' | 'credit' | 'open' | 'climate'> & Partial<Pick<Card, 'low' | 'rain' | 'yr'>>) => ({ key: e.key, slug: e.slug, name: signedName(e.key, e.name), family: e.family, common: e.common, thumb: e.thumb, credit: e.credit, open: e.open, climate: e.climate, low: e.low, rain: e.rain, yr: e.yr });
   const genus = genusOf(d.name.scientific);
   // The English names by the index's own rule, with the corpus's genera, so the page, its title and its JSON-LD show the name its tile shows (round sixty-one; decision 7).
   const names = englishNames(d.name.vernacular, { genus: d.name.scientific, genera: generaHeld(genera), older: [...(d.name.synonyms ?? []), ...(d.name.kew?.synonyms ?? [])], shared: d.name.shared, wiki: wikiOf(d.summary), page: d.slug }); // the names another species of the genus is given more often, as the index (round eighty-four, D9)

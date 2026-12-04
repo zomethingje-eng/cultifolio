@@ -166,13 +166,14 @@
   .zero { stroke: var(--bad); stroke-width: 1; stroke-dasharray: 4 3; opacity: 0.75; }
   .zerolab { fill: var(--bad); font-size: 11px; text-anchor: end; letter-spacing: 0.06em; text-transform: uppercase; }
   .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-  .line.day { stroke: var(--warm); }
-  .line.night { stroke: var(--cool); }
+  /* Round 186 (the review hand-off's 71.13): the year panel's colours for the same things, days, nights, rain and light. */
+  .line.day { stroke: var(--m-heat); }
+  .line.night { stroke: var(--m-cold); }
   .band { stroke: none; opacity: 0.18; }
-  .band.day { fill: var(--warm); }
-  .band.night { fill: var(--cool); }
-  .bar { fill: var(--cool); opacity: 0.55; }
-  .whisker { stroke: var(--cool); stroke-width: 1.2; }
+  .band.day { fill: var(--m-heat); }
+  .band.night { fill: var(--m-cold); }
+  .bar { fill: var(--m-rain); opacity: 0.55; }
+  .whisker { stroke: var(--m-rain); stroke-width: 1.2; }
   .ext { stroke: var(--ink); stroke-width: 1.4; }
   .extlab { fill: var(--ink2); font-size: 11px; paint-order: stroke; stroke: var(--card); stroke-width: 3px; stroke-linejoin: round; }
   .quarter { fill: var(--ink); opacity: 0.045; }
@@ -180,22 +181,22 @@
   .quarterlab { fill: var(--ink3); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
   .drylab { fill: var(--ink3); font-size: 11px; text-anchor: middle; font-style: italic; }
   .spark { fill: none; stroke-width: 1.6; stroke-linejoin: round; }
-  .spark.dli { stroke: var(--accent); }
+  .spark.dli { stroke: var(--m-light); }
   .spark.rh { stroke: var(--ink3); stroke-dasharray: 3 3; }
   .sparklab { font-size: 11px; text-anchor: end; font-family: var(--ui); font-variant-numeric: var(--figs); }
-  .sparklab.dli { fill: var(--accent); }
+  .sparklab.dli { fill: var(--m-light); }
   .sparklab.rh { fill: var(--ink3); text-anchor: start; } /* the attribute alone lost to the rule above, and "RH" was cut off at the left edge (round fifty-nine) */
   figcaption { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 8px 6px 2px; font-size: var(--fs-sm); color: var(--ink2); }
   .key { display: inline-flex; align-items: center; gap: 6px; }
   .key.muted { color: var(--ink3); }
   .sw { display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
-  .sw.day { background: var(--warm); }
-  .sw.night { background: var(--cool); }
-  .sw.bar { background: var(--cool); opacity: 0.55; height: 9px; width: 9px; }
-  .sw.band { background: var(--warm); opacity: 0.3; height: 9px; }
+  .sw.day { background: var(--m-heat); }
+  .sw.night { background: var(--m-cold); }
+  .sw.bar { background: var(--m-rain); opacity: 0.55; height: 9px; width: 9px; }
+  .sw.band { background: var(--m-heat); opacity: 0.3; height: 9px; }
   .sw.ext { background: var(--ink); height: 2px; }
   .sw.quarter { background: var(--ink); opacity: 0.1; height: 9px; }
-  .sw.dli { background: var(--accent); height: 2px; }
+  .sw.dli { background: var(--m-light); height: 2px; }
   .sw.rh { background: repeating-linear-gradient(90deg, var(--ink3) 0 3px, transparent 3px 6px); height: 2px; }
   @media (max-width: 640px) { .climo { padding: 8px 4px 6px; } figcaption { font-size: var(--fs-sm); gap: 4px 12px; } }
   /* The two drawings of a page with scripts off, or before the width is measured: one for a phone, one for wider. */

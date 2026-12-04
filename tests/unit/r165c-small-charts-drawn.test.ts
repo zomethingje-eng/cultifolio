@@ -10,6 +10,9 @@
  *   with the measure's name; Drosera's humidity a near-flat line, Welwitschia mirabilis's day length a gentle curve,
  *   Carex atrofusca's day length (beyond the polar circle) 0 to 24 h.
  *
+ * Round 186 (the review hand-off's 71.12): "wider scale" is gone; each chart prints its scale's two ends, read here as the
+ * figures its line is drawn on (`data-wider` keeps which scales the span widened, for these tests).
+ *
  * On 1fe2aa8: FAILED, every test (no data-lo on a small chart; Ceropegia's humidity flat at 75%).
  */
 import { describe, it, expect } from 'vitest';
@@ -23,7 +26,7 @@ const FIX = JSON.parse(readFileSync('tests/unit/fixtures/r165c-climates.json', '
 const H = 48, TOP = 6, BOT = 6;
 const FIELD: Record<string, string> = { rh: 'rh', vpd: 'vpdKpa', wind: 'windMs', cloud: 'cloudPct' };
 
-type Chart = { k: string; lo: number; hi: number; name: string; wider: boolean; line: number[]; band: number[] };
+type Chart = { k: string; lo: number; hi: number; name: string; wider: boolean; ends: [string, string]; line: number[]; band: number[] };
 async function draw(slug: string): Promise<Chart[]> {
   const c = FIX[slug];
   const { render } = await import('svelte/server');
@@ -33,7 +36,7 @@ async function draw(slug: string): Promise<Chart[]> {
   return tiles.map((t) => {
     const ys = (cls: string) => [...t.matchAll(new RegExp(`<path d="([^"]*)"[^>]*class="${cls}`, 'g'))].flatMap((m) => [...m[1].matchAll(/[ML](-?[\d.]+),(-?[\d.]+)/g)].map((p) => Number(p[2])));
     const name = /<p class="chartname thin[^"]*">([\s\S]*?)<\/p>/.exec(t)![1].replace(/<[^>]+>/g, '');
-    return { k: /data-k="(\w+)"/.exec(t)![1], lo: Number(/data-lo="([^"]+)"/.exec(t)![1]), hi: Number(/data-hi="([^"]+)"/.exec(t)![1]), name, wider: t.includes('class="wider'), line: ys('linec'), band: ys('bandc') };
+    return { k: /data-k="(\w+)"/.exec(t)![1], lo: Number(/data-lo="([^"]+)"/.exec(t)![1]), hi: Number(/data-hi="([^"]+)"/.exec(t)![1]), name, wider: t.includes('data-wider="true"'), ends: [/class="send hi[^"]*"[^>]*>([^<]*)</.exec(t)![1], /class="send lo[^"]*"[^>]*>([^<]*)</.exec(t)![1]], line: ys('linec'), band: ys('bandc') };
   });
 }
 const figure = (c: Chart, y: number) => c.hi - ((y - TOP) / (H - TOP - BOT)) * (c.hi - c.lo);
@@ -42,7 +45,7 @@ const byK = (cs: Chart[], k: string) => cs.find((c) => c.k === k)!;
 const figs = (slug: string, k: string, set: 'months' | 'p10' | 'p90') => FIX[slug][set].map((m) => m[FIELD[k]]);
 
 describe('r165c: the small charts as drawn', () => {
-  it('1: Ceropegia sahyadrica\'s humidity is drawn to 82%, its months above 75% at their own heights; four charts say "wider scale"', async () => {
+  it('1: Ceropegia sahyadrica\'s humidity is drawn to 82%, its months above 75% at their own heights; four charts on a scale wider than their span, each printing its ends', async () => {
     const cs = await draw('ceropegia-sahyadrica');
     const rh = byK(cs, 'rh');
     const top = Math.min(...rh.line);
@@ -52,8 +55,9 @@ describe('r165c: the small charts as drawn', () => {
     expect(above.length).toBe(3); // 76, 82, 82
     expect(new Set(above.map((y) => y.toFixed(1))).size).toBe(2);
     expect(cs.filter((c) => c.wider).map((c) => c.k).sort()).toEqual(['cloud', 'rh', 'vpd', 'wind']);
-    // The mark is read with the measure's name: "Humidity, %, wider scale".
-    expect(rh.name).toBe('Humidity, %, wider scale');
+    // Round 186: no mark; the chart prints its two ends, the figures its line is drawn on.
+    expect(rh.name).toBe('Humidity, %');
+    expect(rh.ends).toEqual([rh.hi.toFixed(0), rh.lo.toFixed(0)]);
     expect(byK(cs, 'day').name).toBe('Day length, h');
   });
 

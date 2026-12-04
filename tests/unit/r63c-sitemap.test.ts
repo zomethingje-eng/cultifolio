@@ -28,7 +28,7 @@ describe('the sitemap gives each species its own day', () => {
     expect(sitemapChunk(urls, 1, '2026-10-01')).not.toContain('<lastmod>');
   });
   it('the route passes the index\'s days', () => {
-    expect(readFileSync('src/routes/sitemap-[n].xml/+server.ts', 'utf8')).toContain('sitemapDays(c.idx!)');
+    expect(readFileSync('src/routes/sitemap-[n].xml/+server.ts', 'utf8')).toContain('sitemapParts(c.idx!)'); // round 188 (REVIEW 73): the tier's file carries its days (sitemapPart)
   });
   it('day numbers are five digits and round-trip', () => {
     expect(dayNumber('2026-10-09')).toBe(20735);

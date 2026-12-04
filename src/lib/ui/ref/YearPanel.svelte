@@ -192,9 +192,20 @@
   });
   const lensLines = $derived(sm && siteStore.current ? outdoorsLines({ site: sm, siteLat: siteStore.current.lat, habitat: months, habitatLat: lat, floorC, habitatYearMm: annualMm, temp: (c) => `${tempN(c, units, 1)} ${tempUnit(units)}`, mm: (n) => rain(n, units), dtemp: (c) => deltaT(c, units, 1) }) : []);
 
-  const W = 600, L = 46, R = 8;
+  const W = 600, R = 8;
+  /**
+   * Round 186 (the review hand-off's 71.1): under 500 px the charts are drawn in their own boxes, not 600 units scaled to
+   * the width (a 358 px panel drew the temperature chart 77 px tall, its six ticks touching): temperature 150 px tall, rain
+   * and light 110, four ticks each, one row of single-letter months. `u` is the drawing's units to a pixel there.
+   */
+  const narrow = $derived(chartW > 0 && chartW < 500);
+  const u = $derived(narrow ? W / chartW : 1);
+  const L = $derived(narrow ? Math.round(38 * u) : 46);
+  const hA = $derived(narrow ? Math.round(18 * u) : s ? 30 : 16);
+  const hT = $derived(narrow ? Math.round(150 * u) : 130), hR = $derived(narrow ? Math.round(110 * u) : 100), hL = $derived(narrow ? Math.round(110 * u) : 90);
+  const TICKS = $derived(narrow ? 4 : MAX_TICKS);
   const x = (k: number) => L + ((k + 0.5) * (W - L - R)) / 12;
-  const cw = (W - L - R) / 12;
+  const cw = $derived((W - L - R) / 12);
   const y = (v: number, sc: { lo: number; hi: number }, h: number, top = 6, bot = 6) => top + ((sc.hi - v) / (sc.hi - sc.lo)) * (h - top - bot);
   const path = (vals: Array<number | null | undefined>, sc: { lo: number; hi: number }, h: number) => vals.map((v, k) => (v == null || !Number.isFinite(v) ? '' : `${k && vals[k - 1] != null && Number.isFinite(vals[k - 1]) ? 'L' : 'M'}${x(k).toFixed(1)},${y(v, sc, h).toFixed(1)}`)).join('');
   const band = (lo: Array<number | undefined>, hi: Array<number | undefined>, sc: { lo: number; hi: number }, h: number) => {
@@ -209,19 +220,19 @@
   const tDay10 = $derived(col((m) => T(m.tmax), p10)), tDay90 = $derived(col((m) => T(m.tmax), p90));
   const tN10 = $derived(col((m) => T(m.tmin), p10)), tN90 = $derived(col((m) => T(m.tmin), p90));
   // Round 182 (68.16): every axis's step chosen in the reader's unit, 1, 2 or 5 times a power of ten, at most six ticks.
-  const tSc = $derived(niceAxis([...tDay90, ...tN10, ...(floorC != null ? [T(floorC)] : []), ...(sDay ?? []), ...(sNight ?? []), ...(heldT != null ? [heldT] : []), ...((oDay ?? []) as number[]), ...((oNight ?? []) as number[])] as number[], false, MAX_TICKS, 1));
+  const tSc = $derived(niceAxis([...tDay90, ...tN10, ...(floorC != null ? [T(floorC)] : []), ...(sDay ?? []), ...(sNight ?? []), ...(heldT != null ? [heldT] : []), ...((oDay ?? []) as number[]), ...((oNight ?? []) as number[])] as number[], false, TICKS, 1));
   // Rain: bars of the median, a whisker for the spread; the axis from zero.
   const rMm = $derived(col((m) => m.precipMm, months)), r10 = $derived(col((m) => m.precipMm, p10)), r90 = $derived(col((m) => m.precipMm, p90));
   /** Rain's axis chosen in inches for a reader in inches, then drawn in millimetres: its ticks are round in the unit read. */
   const rK = $derived(units === 'us' ? 25.4 : 1);
-  const rAx = $derived(niceAxis([...(r90 as number[]), ...(sRain ?? []), ...((oRain ?? []) as number[])].map((v) => v / rK), true, MAX_TICKS, units === 'us' ? 0.1 : 1));
+  const rAx = $derived(niceAxis([...(r90 as number[]), ...(sRain ?? []), ...((oRain ?? []) as number[])].map((v) => v / rK), true, TICKS, units === 'us' ? 0.1 : 1));
   const rSc = $derived({ lo: rAx.lo * rK, hi: rAx.hi * rK, ticks: rAx.ticks.map((t) => t * rK) });
   // Light: DLI with its band.
   const hasDli = $derived(months.every((m) => m.dli != null));
   /** Round 137: cloud cover in the table where every month holds it. */
   const hasCloud = $derived(months.every((m) => m.cloudPct != null));
   const lDli = $derived(col((m) => m.dli, months)), l10 = $derived(col((m) => m.dli, p10)), l90 = $derived(col((m) => m.dli, p90));
-  const lSc = $derived(hasDli ? niceAxis([...(l10 as number[]), ...(l90 as number[]), ...(spaceMol != null ? [spaceMol] : []), ...((oDli ?? []) as number[])], true, MAX_TICKS, 1) : null);
+  const lSc = $derived(hasDli ? niceAxis([...(l10 as number[]), ...(l90 as number[]), ...(spaceMol != null ? [spaceMol] : []), ...((oDli ?? []) as number[])], true, TICKS, 1) : null);
   // The small charts' rows: what each draws (its scale is made below, from all of it).
   const rows = $derived([
     { k: 'day' as SmallKey, label: 'Day length', unit: 'h', v: Array.from({ length: 12 }, (_, k) => days[hm(k)]), lo: null as Array<number | undefined> | null, hi: null as Array<number | undefined> | null, d: 1 },
@@ -402,49 +413,53 @@
     <!-- The charts are one control: the month shown, moved by a pointer, a tap or the arrow keys; a screen reader hears the
          month and its figures. The figures themselves are the table's, read by assistive technology always. -->
     <div class="charts" role="slider" tabindex="0" aria-label="Month shown" aria-valuemin={1} aria-valuemax={12} aria-valuenow={sel + 1} aria-valuetext={readText} style="--fsu: {fsu}px" bind:clientWidth={chartW} onpointermove={onPointer} onclick={onTap} onkeydown={onKey}>
-      <svg viewBox="0 0 {W} 30" class="axis" aria-hidden="true" data-w={W} data-l={L} data-r={R}>
-        <rect x={x(sel) - cw / 2} y="0" width={cw} height="30" class="nowcol" />
-        {#each MON as m, k (k)}<text x={x(k)} y="12" text-anchor="middle">{m}</text>{#if s}<text x={x(k)} y="26" text-anchor="middle" class="hab">{MON[hm(k)]}</text>{/if}{/each}
+      <svg viewBox="0 0 {W} {hA}" class="axis" aria-hidden="true" data-w={W} data-l={L} data-r={R}>
+        <rect x={x(sel) - cw / 2} y="0" width={cw} height={hA} class="nowcol" />
+        <!-- Round 186 (71.1): on a phone one row of single letters; the habitat's month is the read-out's. -->
+        {#each MON as m, k (k)}<text x={x(k)} y={12 * u} text-anchor="middle">{narrow ? m[0] : m}</text>{#if s && !narrow}<text x={x(k)} y="26" text-anchor="middle" class="hab">{MON[hm(k)]}</text>{/if}{/each}
       </svg>
       <p class="chartname">Temperature, {tu} <span class="key"><span class="kd">— days</span> <span class="kn">- - nights</span>{floorC != null ? ' · dotted: the cold floor' : ''}</span></p>
-      <svg viewBox="0 0 {W} 130" aria-hidden="true" data-w={W} data-l={L} data-r={R}>
-        <rect x={x(sel) - cw / 2} y="0" width={cw} height="130" class="nowcol" />
-        {#each tSc.ticks as t (t)}<line x1={L} x2={W - R} y1={y(t, tSc, 130)} y2={y(t, tSc, 130)} class="grid" /><text x={L - 6} y={y(t, tSc, 130) + 4} text-anchor="end">{tickText(t, tSc.step)}</text>{/each}
-        <path d={band(tDay10, tDay90, tSc, 130)} class="bandw" />
-        <path d={band(tN10, tN90, tSc, 130)} class="bandc" />
-        <path d={path(tDay, tSc, 130)} class="linew" />
-        <path d={path(tNight, tSc, 130)} class="linec dashed" />
-        {#if floorC != null}<line x1={L} x2={W - R} y1={y(T(floorC), tSc, 130)} y2={y(T(floorC), tSc, 130)} class="floor" />{/if}
-        {#if sDay && sNight}<path d={path(sDay, tSc, 130)} class="sitew" /><path d={path(sNight, tSc, 130)} class="sitec" />{/if}
-        {#if oDay && oNight}<path d={path(oDay, tSc, 130)} class="sitew" /><path d={path(oNight, tSc, 130)} class="sitec" />{/if}
-        {#if heldT != null}<line x1={L} x2={W - R} y1={y(heldT, tSc, 130)} y2={y(heldT, tSc, 130)} class="heldline" />{/if}
-        {#if coldBelow}{#each coldBelow as b, k (k)}{#if b}<rect x={x(k) - cw * 0.4} y="124" width={cw * 0.8} height="5" class="belowfloor" />{/if}{/each}{/if}
+      <svg viewBox="0 0 {W} {hT}" aria-hidden="true" data-w={W} data-l={L} data-r={R}>
+        <rect x={x(sel) - cw / 2} y="0" width={cw} height={hT} class="nowcol" />
+        {#each tSc.ticks as t (t)}<line x1={L} x2={W - R} y1={y(t, tSc, hT)} y2={y(t, tSc, hT)} class="grid" /><text x={L - 6} y={y(t, tSc, hT) + 4 * u} text-anchor="end">{tickText(t, tSc.step)}</text>{/each}
+        <path d={band(tDay10, tDay90, tSc, hT)} class="bandw" />
+        <path d={band(tN10, tN90, tSc, hT)} class="bandc" />
+        <path d={path(tDay, tSc, hT)} class="linew" />
+        <path d={path(tNight, tSc, hT)} class="linec dashed" />
+        {#if floorC != null}<line x1={L} x2={W - R} y1={y(T(floorC), tSc, hT)} y2={y(T(floorC), tSc, hT)} class="floor" />{/if}
+        {#if sDay && sNight}<path d={path(sDay, tSc, hT)} class="sitew" /><path d={path(sNight, tSc, hT)} class="sitec" />{/if}
+        {#if oDay && oNight}<path d={path(oDay, tSc, hT)} class="sitew" /><path d={path(oNight, tSc, hT)} class="sitec" />{/if}
+        {#if heldT != null}<line x1={L} x2={W - R} y1={y(heldT, tSc, hT)} y2={y(heldT, tSc, hT)} class="heldline" />{/if}
+        {#if coldBelow}{#each coldBelow as b, k (k)}{#if b}<rect x={x(k) - cw * 0.4} y={hT - 6 * u} width={cw * 0.8} height={5 * u} class="belowfloor" />{/if}{/each}{/if}
       </svg>
       <p class="chartname">Rain, {rainUnit(units)}</p>
-      <svg viewBox="0 0 {W} 100" aria-hidden="true" data-w={W} data-l={L} data-r={R}>
-        <rect x={x(sel) - cw / 2} y="0" width={cw} height="100" class="nowcol" />
-        {#each rSc.ticks as t (t)}<line x1={L} x2={W - R} y1={y(t, rSc, 100)} y2={y(t, rSc, 100)} class="grid" /><text x={L - 6} y={y(t, rSc, 100) + 4} text-anchor="end">{tickText(t / rK, rAx.step)}</text>{/each}
-        {#each rMm as v, k (k)}<rect x={x(k) - cw * 0.3} width={cw * 0.6} y={y(v ?? 0, rSc, 100)} height={Math.max(0, y(0, rSc, 100) - y(v ?? 0, rSc, 100))} class="barc" /><line x1={x(k)} x2={x(k)} y1={y(r90[k] ?? 0, rSc, 100)} y2={y(r10[k] ?? 0, rSc, 100)} class="whisk" />{/each}
-        {#if oRain}{#each oRain as v, k (k)}{#if v != null}<line x1={x(k) - cw * 0.38} x2={x(k) + cw * 0.38} y1={y(v, rSc, 100)} y2={y(v, rSc, 100)} class="siterain" />{/if}{/each}{/if}
-        {#if sRain}{#each sRain as v, k (k)}<line x1={x(k) - cw * 0.38} x2={x(k) + cw * 0.38} y1={y(v, rSc, 100)} y2={y(v, rSc, 100)} class="siterain" />{/each}{/if}
+      <svg viewBox="0 0 {W} {hR}" aria-hidden="true" data-w={W} data-l={L} data-r={R}>
+        <rect x={x(sel) - cw / 2} y="0" width={cw} height={hR} class="nowcol" />
+        {#each rSc.ticks as t (t)}<line x1={L} x2={W - R} y1={y(t, rSc, hR)} y2={y(t, rSc, hR)} class="grid" /><text x={L - 6} y={y(t, rSc, hR) + 4 * u} text-anchor="end">{tickText(t / rK, rAx.step)}</text>{/each}
+        {#each rMm as v, k (k)}<rect x={x(k) - cw * 0.3} width={cw * 0.6} y={y(v ?? 0, rSc, hR)} height={Math.max(0, y(0, rSc, hR) - y(v ?? 0, rSc, hR))} class="barc" /><line x1={x(k)} x2={x(k)} y1={y(r90[k] ?? 0, rSc, hR)} y2={y(r10[k] ?? 0, rSc, hR)} class="whisk" />{/each}
+        {#if oRain}{#each oRain as v, k (k)}{#if v != null}<line x1={x(k) - cw * 0.38} x2={x(k) + cw * 0.38} y1={y(v, rSc, hR)} y2={y(v, rSc, hR)} class="siterain" />{/if}{/each}{/if}
+        {#if sRain}{#each sRain as v, k (k)}<line x1={x(k) - cw * 0.38} x2={x(k) + cw * 0.38} y1={y(v, rSc, hR)} y2={y(v, rSc, hR)} class="siterain" />{/each}{/if}
       </svg>
       {#if lSc}
         <p class="chartname">Light, DLI under open sky <span class="small muted">the year's mean {fmt((lDli as number[]).reduce((t: number, v: number) => t + v, 0) / 12, 1)} mol a day</span></p>
-        <svg viewBox="0 0 {W} 90" aria-hidden="true" data-w={W} data-l={L} data-r={R}>
-          <rect x={x(sel) - cw / 2} y="0" width={cw} height="90" class="nowcol" />
-          {#each lSc.ticks as t (t)}<line x1={L} x2={W - R} y1={y(t, lSc, 90)} y2={y(t, lSc, 90)} class="grid" /><text x={L - 6} y={y(t, lSc, 90) + 4} text-anchor="end">{tickText(t, lSc.step)}</text>{/each}
-          <path d={band(l10, l90, lSc, 90)} class="bandl" />
-          <path d={path(lDli, lSc, 90)} class="linel" />
-          {#if oDli}<path d={path(oDli, lSc, 90)} class="sitew" />{/if}
-          {#if spaceMol != null}<line x1={L} x2={W - R} y1={y(spaceMol, lSc, 90)} y2={y(spaceMol, lSc, 90)} class="heldline" />{/if}
+        <svg viewBox="0 0 {W} {hL}" aria-hidden="true" data-w={W} data-l={L} data-r={R}>
+          <rect x={x(sel) - cw / 2} y="0" width={cw} height={hL} class="nowcol" />
+          {#each lSc.ticks as t (t)}<line x1={L} x2={W - R} y1={y(t, lSc, hL)} y2={y(t, lSc, hL)} class="grid" /><text x={L - 6} y={y(t, lSc, hL) + 4 * u} text-anchor="end">{tickText(t, lSc.step)}</text>{/each}
+          <path d={band(l10, l90, lSc, hL)} class="bandl" />
+          <path d={path(lDli, lSc, hL)} class="linel" />
+          {#if oDli}<path d={path(oDli, lSc, hL)} class="sitew" />{/if}
+          {#if spaceMol != null}<line x1={L} x2={W - R} y1={y(spaceMol, lSc, hL)} y2={y(spaceMol, lSc, hL)} class="heldline" />{/if}
         </svg>
       {/if}
       <!-- Small charts in a row (five across on a desktop, two on a phone), each on its own scale (rounds 165 and 166), with the read-out month's figure. -->
       <div class="smalls">
         {#each scaled as r (r.k)}
-          <div class="small1" data-k={r.k} data-lo={r.sc.lo} data-hi={r.sc.hi}>
-            <p class="chartname thin">{r.label}, {r.unit}{#if r.sc.wider}<span class="wider"><span class="sr">{', '}</span>wider scale</span>{/if}</p>
+          <div class="small1" data-k={r.k} data-lo={r.sc.lo} data-hi={r.sc.hi} data-wider={r.sc.wider}>
+            <p class="chartname thin">{r.label}, {r.unit}</p>
             <p class="srange">{fmt(Math.min(...(r.v as number[])), r.d)}–{fmt(Math.max(...(r.v as number[])), r.d)} over the year</p>
+            <!-- Round 186 (71.4): each chart prints its scale's two ends at its right edge, where "wider scale" said only that
+                 it differed. -->
+            <div class="sbox"><span class="send hi" aria-hidden="true">{fmt(r.sc.hi, r.d)}</span><span class="send lo" aria-hidden="true">{fmt(r.sc.lo, r.d)}</span>
             <svg viewBox="0 0 {SW} 48" class="thinsvg" aria-hidden="true" data-w={SW} data-l={SL} data-r={SR}>
               <rect x={xs(sel) - scw / 2} y="0" width={scw} height="48" class="nowcol" />
               {#if r.lo && r.hi}<path d={sband(r.lo, r.hi, r.sc, 48)} class="bandc" />{/if}
@@ -452,7 +467,7 @@
               <!-- The reader's figures: a month they do not hold is a gap, never a point at the foot of the chart. -->
               {#if oRow(r.k)}<path d={spath(oRow(r.k)!, r.sc, 48)} class="sitec" />{/if}
               {#if r.k === 'day' && sDays}<path d={spath(sDays, r.sc, 48)} class="sitec" />{/if}
-            </svg>
+            </svg></div>
             <p class="sfig"><span class="sm">{MON[sel]}</span> {fmt(r.v[sel], r.d)}{selRange(r.lo, r.hi, r.d) ? ` (${selRange(r.lo, r.hi, r.d)})` : ''}</p>
           </div>
         {/each}
@@ -494,6 +509,9 @@
   .lenssel select { min-height: var(--tap); font: inherit; font-size: var(--fs-md); border: 1px solid var(--rule); border-radius: var(--r-ctl); background: var(--card-bg); color: var(--ink); padding: 0 10px; }
   /* Round 182 (68.20, 68.23): .yps.lensbtns, since the row holds both classes and the later .yps rule undid a bare .lensbtns. */
   @media (max-width: 700px) { .yps.lensbtns { display: none; } .lenssel { display: inline-flex; } }
+  /* Round 186 (71.3): My months or Its months, the units and Chart or Table on one line on a phone. */
+  /* One line where it fits; with the text at 200% the groups wrap rather than overlap or widen the page (r62ba N10, r80u 2). */
+  @media (max-width: 700px) { .ytool2 { flex-wrap: wrap; gap: 6px; width: 100%; justify-content: space-between; } .ytool2 .yps { flex-wrap: wrap; gap: 2px; } .ytool2 .yps button { padding: 0 7px; white-space: nowrap; } }
   .readout { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; margin: 14px 0 4px; font-size: var(--fs-md); color: var(--ink2); font-variant-numeric: tabular-nums; }
   .readout b { font-size: var(--fs-lg); color: var(--ink); margin-right: 2px; }
   .readout .ro { white-space: nowrap; }
@@ -505,12 +523,12 @@
   @media (max-width: 900px) { .smalls { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 700px) { .smalls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   /* Round 166: each tile's four rows (name, range, chart, figure) on the row's own lines, so a name that wraps ("Dryness of
-     the air, kPa  wider scale") does not push its chart below its neighbours'. */
+     the air, kPa") does not push its chart below its neighbours'. */
   .small1 { min-width: 0; display: grid; grid-template-rows: subgrid; grid-row: span 4; row-gap: 0; align-content: start; }
-  .small1 .thinsvg { align-self: end; }
+  .small1 .sbox { align-self: end; position: relative; padding-right: 3.2em; }
+  .send { position: absolute; right: 0; font-size: var(--fs-xs); line-height: 1; color: var(--ink3); font-variant-numeric: tabular-nums; }
+  .send.hi { top: 0; } .send.lo { bottom: 0; }
   .small1 .chartname { margin: 0; font-weight: 600; color: var(--ink); }
-  /* Round 166: the one sign that a chart is not on the scale most others are; quiet, no colour and no icon. */
-  .small1 .wider { font-weight: 400; font-size: var(--fs-xs); color: var(--ink3); }
   .srange { margin: 0 0 4px; font-size: var(--fs-xs); color: var(--ink3); }
   .sfig { margin: 2px 0 0; font-size: var(--fs-sm); color: var(--ink); font-variant-numeric: tabular-nums; }
   .sfig .sm { color: var(--ink3); }
@@ -539,7 +557,7 @@
   /* The month table's layout, from the page's old "Figures by month" fold (round 118). */
   table.wx { margin-top: 6px; }
   table.bymonth { width: auto; min-width: min(100%, 640px); }
-  @media print { .scroll-x { overflow: visible !important; } }
+  @media print { .scroll-x { overflow: visible !important; } .ytool { display: none; } } /* round 186 (71.15): the screen's controls are not printed */
   .bymonth .pp { display: block; font-size: var(--fs-xs); color: var(--ink3); }
   .bymonth tr.now td { background: var(--sunk); }
   .halves p { margin: 4px 0 8px; }

@@ -842,6 +842,9 @@ table.wx th { border-bottom: 1px solid var(--ink); text-transform: none; letter-
 table.wx td { border-bottom: 1px solid var(--rule2); font-size: var(--fs-md); }
 table.wx td:first-child, table.wx th:first-child { background: var(--bg); font-weight: 400; }
 table.wx tr:last-child td { border-bottom: 1px solid var(--rule2); }
+/* Round 186 (the review hand-off's 71.13): a row's label takes its row's thin rule; the head's ink rule stays the head's.
+   The Under lights table's labels drew the ink rule, so the heavy rules stopped half way across. */
+table.wx tbody th { border-bottom: 1px solid var(--rule2); }
 
 /* The species page's hero, the section row and the ID card: a photograph with its credit, a line of links, the name. */
 .hero { border-radius: 2px; background: var(--sunk); }

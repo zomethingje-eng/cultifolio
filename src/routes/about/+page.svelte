@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SiteHead from '$lib/ui/SiteHead.svelte';
   /**
    * The owner's page (round eighty-seven; plan D5). Built round the line the owner approved for the footer, in his voice
    * (the first paragraph, `#who`, which he may edit), and otherwise in the site's own: what the reference is, how AI was
@@ -24,10 +25,7 @@
   const list = (xs: readonly string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 </script>
 
-<svelte:head>
-  <title>About · Cultifolio</title>
-  <meta name="description" content="Who made Cultifolio and why, what the reference is, how AI was used to build it, and what the site costs and keeps." />
-</svelte:head>
+<SiteHead title="About" path="/about" description="Who made Cultifolio and why, what the reference is, how AI was used to build it, and what the site costs and keeps." />
 
 <PageHead title="About Cultifolio" kick="About" places={false} sub="A plant species reference in which every figure says where it came from, a private record of your own plants, and what growers share of how they grow." />
 

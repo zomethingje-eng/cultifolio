@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SiteHead from '$lib/ui/SiteHead.svelte';
   /**
    * /about/data (round eighty-seven; plan D6): what of the reference can be downloaded, under which licence each part is,
    * the source code, and how to cite it. The corpus id, its day and the GBIF downloads are read from the reference the
@@ -17,15 +18,12 @@
     return () => setCrumb([]);
   });
   const cited = $derived(data.cite ? citation(data.cite) : null);
-  const CC_BY = 'https://creativecommons.org/licenses/by/4.0/';
-  const CC_BY_SA = 'https://creativecommons.org/licenses/by-sa/4.0/';
-  const CC0 = 'https://creativecommons.org/publicdomain/zero/1.0/';
+  import { CC_BY, CC_BY_SA, CC0, datasetLd } from './dataset';
+  const ld = $derived(datasetLd({ species: data.species ?? null, built: data.cite?.built ?? null, derivedDoi: GBIF_DERIVED_DOI }));
 </script>
 
-<svelte:head>
-  <title>The data · Cultifolio</title>
-  <meta name="description" content="How to download the reference's index, which licence each part of it carries, where the source code is, and how to cite it." />
-</svelte:head>
+<SiteHead title="The data" path="/about/data" description="How to download the reference's index, which licence each part of it carries, where the source code is, and how to cite it." />
+<svelte:head>{@html `<script type="application/ld+json">${ld}</script>`}</svelte:head>
 
 <PageHead title="The data" kick="About" places={false} sub="The reference can be downloaded, checked and cited. Each part keeps the licence of the source it came from." />
 

@@ -139,7 +139,9 @@ Tests moved, because a round changed on purpose what they read:
   the genus page; r76p strip 4 fits the genus page's credits; smoke-3 "round thirty-four" follows the old address to
   `/genus/copiapoa` and finds the grower's species on `/?view=mine`; smoke-2 reads Refusia's "climate not checked" on its
   family's page (a genus of one species moves on to the species); r87pd 6 opens the row inside the app, where it still
-  opens in place. r80s: a genus typed alone links "its genus page", `/genus/echeveria`.
+  opens in place. r80s: a genus typed alone links "its genus page", `/genus/echeveria`. The browse tile carried no title
+  for "climate not checked", so smoke-2 stopped reading it here; round 186 gives the tile and the table cell their
+  title again ("a source refused or did not answer") and smoke-2 reads it.
 - **Round 184's trail and last row**: r105b reads the trail "Cactaceae › Copiapoa › Copiapoa cinerea"; r87c search 7's
   last row for a plant number is "Your plants matching “2026-0013”", `/plants?q=2026-0013`, so the number stays on the
   device (it was "Every species matching", which now asks the server).

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import SiteHead from '$lib/ui/SiteHead.svelte';
+  import { page } from '$app/state';
   /**
    * A grower's page (round 141; GROWERS round 37): the name, Recognised where the editor gave it, one line of where they
    * grow, five counts and only counts, their guides, then their reports, newest first. No levels, no titles earned by a
@@ -17,7 +19,7 @@
   const since = $derived(data.g.grower.first ? `${MON[Number(data.g.grower.first.slice(5, 7)) - 1]} ${data.g.grower.first.slice(0, 4)}` : null);
 </script>
 
-<svelte:head><title>{data.g.grower.name}, a grower · Cultifolio</title></svelte:head>
+<SiteHead title={`${data.g.grower.name}, a grower`} path="/growers/{page.params.gid}" description={`${data.g.grower.name}'s reports and guides on Cultifolio, each signed and dated with its basis. A grower's words are their own.`} />
 <PageHead title={data.g.grower.name} sub={[latest ? settingWords(latest.setting) : '', latest ? `${latest.hemisphere}ern hemisphere` : '', latest?.climate?.koppen ?? '', since ? `reporting since ${since}` : ''].filter(Boolean).join(' · ')} />
 {#if data.g.grower.recognised}<p class="small" id="recognised"><span class="pill">Recognised</span> Recognised by the editor on {data.g.grower.recognised}. It is the editor's own judgment of a grower he knows, not a count.</p>{/if}
 

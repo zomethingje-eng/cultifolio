@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { OG_ALT } from '$lib/ui/ref/head';
   import Crumbs from '$lib/browse/Crumbs.svelte';
   import { RANGE_SOURCE } from '$lib/browse/sources';
   let { data } = $props();
@@ -10,6 +11,7 @@
   <title>Families · Cultifolio</title>
   <meta name="description" content={desc} />
   <link rel="canonical" href="https://cultifolio.com/family" />
+  <meta property="og:image" content="https://cultifolio.com/og.png" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content={OG_ALT} />
   <meta property="og:title" content="Families · Cultifolio" />
   <meta property="og:description" content={desc} />
   <meta property="og:type" content="website" />

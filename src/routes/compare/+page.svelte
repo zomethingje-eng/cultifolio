@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SiteHead from '$lib/ui/SiteHead.svelte';
   import { imgUrl } from '$core/img';
   import NotChecked from '$lib/ui/NotChecked.svelte';
   import { asCultigenWords, cultigenOf } from '$core/cultigen';
@@ -165,11 +166,7 @@
   const without = (slug: string) => `/compare?s=${cols.map((c) => c.d.slug).filter((x) => x !== slug).join(',')}`;
 </script>
 
-<svelte:head>
-  <title>Compare {cols.map((c) => c.d.name.scientific).join(' · ')} · Cultifolio</title>
-  <meta name="robots" content="noindex" />
-  <meta name="description" content="Up to three species side by side: each species page's own habitat figures next to each other, each with its source, and no verdict drawn." />
-</svelte:head>
+<SiteHead title={cols.length ? `Compare ${cols.map((c) => c.d.name.scientific).join(' · ')}` : 'Compare species'} path="/compare" robots="noindex" description="Up to three species side by side: each species page's own habitat figures next to each other, each with its source, and no verdict drawn." />
 
 <PageHead title="Side by side" places={false} sub="The pages' own figures next to each other, each with its source; no verdict is drawn." />
 {#if data.missing.length}<p class="notice">Not in the reference: {data.missing.join(', ')}.</p>{/if}

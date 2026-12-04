@@ -4,7 +4,8 @@
  * Proves: at 1280 × 900 the photograph's box, the name, "Habitat in brief" and the six cards are on the first screen; at
  * 390 × 844 the photograph's box, the name, the chips and the six tiles are; the photograph's box is laid out before the
  * photograph arrives; the HTML sent without script holds the brief, the six cards and each card's panel, closed; "Fog and
- * dew are not measured." and "Soil pH and texture: not read yet." are outside any fold at both widths; a card opens its
+ * dew are not measured." is outside any fold at both widths, and "Soil pH and texture: not read yet." (since round 186, the
+ * review hand-off's 71.16) in the Ground panel, off the first screen; a card opens its
  * panel, one at a time, by pointer and by keyboard, and says its state; °F chosen from the first screen's switch shows °F
  * in the brief, the cards and the year; no records chip, and no Köppen chip on a phone; no dash stands for a figure on a
  * page with no climate.
@@ -53,11 +54,12 @@ test('r156b 4: the "not measured" and "not read" lines are outside any fold at b
   for (const w of [1280, 390]) {
     await page.setViewportSize({ width: w, height: 900 });
     await page.goto(PAGE); await ready(page);
-    for (const t of ['Fog and dew are not measured.', 'Soil pH and texture: not read yet.']) {
+    for (const t of ['Fog and dew are not measured.']) {
       const el = page.locator('section.hline').getByText(t, { exact: true }).filter({ visible: true }).first();
       await expect(el, `${w}: ${t}`).toBeVisible();
       expect(await el.evaluate((e) => !!e.closest('details')), `${w}: ${t}`).toBe(false);
     }
+    await expect(page.locator('#six-ground #ground-unread')).toHaveText('Soil pH and texture: not read yet.');
   }
 });
 

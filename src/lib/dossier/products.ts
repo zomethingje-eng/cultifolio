@@ -18,8 +18,8 @@ import { contentHash, SHORT_HITS, type Manifest } from './manifest';
 import { md5 } from './md5';
 import type { GrownRule } from './catalogue';
 import { catalogueOf, rowsOnly, catalogueFile, BYS, CHIPS } from './catalogue';
-import { buildCardFiles, buildOlderFiles, buildRowFiles, generaOfIndex, featuredFile, SITEMAP_CHUNK } from './lookups';
-import { sitemapUrls, sitemapDays } from '$lib/server/sitemap';
+import { buildCardFiles, buildOlderFiles, buildRowFiles, generaOfIndex, featuredFile } from './lookups';
+import { sitemapParts } from '$lib/server/sitemap';
 import { browseTableOf, browseCountsOf, BROWSE_FILE, BROWSE_COUNTS_FILE } from '$lib/browse/table';
 import { entranceCountsOf } from '$lib/browse/counts';
 import { prepared } from '$lib/browse/engine';
@@ -126,8 +126,8 @@ export function buildProducts(index: IndexEntry[], indexText: string, sheetsOf: 
   // Its count for the front page's Browse table, so that page reads a few bytes, not the table (the integration).
   // With the regions, families and genera /region, /family and /genus list (round eighty-seven, the review's B1).
   put(BROWSE_COUNTS_FILE, JSON.stringify({ ...browseCountsOf(browse), ...entranceCountsOf(prepared(browse)) }));
-  const urls = sitemapUrls(index), days = sitemapDays(index);
-  for (let n = 1; (n - 1) * SITEMAP_CHUNK < urls.length; n++) put(`sitemap/${n}.json`, JSON.stringify({ urls: urls.slice((n - 1) * SITEMAP_CHUNK, n * SITEMAP_CHUNK), days: days.slice((n - 1) * SITEMAP_CHUNK, n * SITEMAP_CHUNK) }));
+  // Round 188 (the review hand-off's round 73: the sitemap split by tier): a file per tier (climate, other, the barest), each at most SITEMAP_CHUNK.
+  sitemapParts(index).forEach((p, i) => put(`sitemap/${i + 1}.json`, JSON.stringify({ urls: p.urls, days: p.days })));
   // The id names everything in the directory, not the index alone: a dossier change that leaves its index entry as it was
   // still changes its sheet, and a sheet rewritten under an unchanged id sat in every cache for a day (round fifty-four, 3; both reviewers).
   const id = contentHash([...files.keys()].sort().map((n) => `${n}=${hashes[n]}`).join('\n')).slice(0, 16);

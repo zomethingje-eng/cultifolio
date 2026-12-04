@@ -67,7 +67,7 @@ test('r73p keys 1: each other key is named with its reading and source; plants a
   await expect(keys).toContainText("Records also from GBIF's key 999002 (Copiapoa cinerea Phil.): the same name by the same author; 1 record, from GBIF's download.");
   await expect(keys.locator('a', { hasText: '999001' })).toHaveAttribute('href', 'https://www.gbif.org/species/999001');
   // Yours: by the other key (2026-0001, 2026-0003) and by the merged page's old address (2026-0002).
-  for (const no of ['2026-0001', '2026-0002', '2026-0003']) await expect(page.locator('.vern.mine:not(.compared) a.accno', { hasText: no })).toBeVisible();
+  for (const no of ['2026-0001', '2026-0002', '2026-0003']) await expect(page.locator('#you-grow a.accno', { hasText: no })).toBeVisible();
   const old = page.locator('#old-taxon-copiapoa-veterana');
   await expect(old).toContainText('Copiapoa veterana Backeb.');
   await expect(old).toContainText('Kept dry from October.');

@@ -27,7 +27,7 @@ describe('r114b Welwitschia mirabilis', () => {
   });
   it('the title and the description', () => {
     expect(`Welwitschia mirabilis (Angolan Welwitschia): ${titleWords({ hardiness: true, extremes: true })}`).toBe('Welwitschia mirabilis (Angolan Welwitschia): habitat hardiness zone and climate'); // round 178: "habitat" before the zone
-    expect(briefDescription(W, 'metric')).toBe('Welwitschia mirabilis in habitat: 1 night in 100 below 5.5 °C, lowest 2.1 °C in 44 years, no frost (NASA POWER); 80 mm of rain a year (CHELSA).'); // round 178: "habitat zone 10b" would pass 160 characters, and the zone goes first
+    expect(briefDescription(W, 'metric')).toBe('Welwitschia mirabilis in habitat: USDA zone 10b (NASA POWER); 1 night in 100 below 5.5 °C (41.9 °F; NASA POWER); 80 mm of rain a year (CHELSA).'); // round 188 (73.3): the zone first with its source, the floor in both units; the lowest and the frost count where they fit
     expect(briefDescription(W, 'metric')!.length).toBeLessThanOrEqual(160);
   });
   it('the paragraph\'s figures are the six answers\' figures, in °C and in °F', () => {

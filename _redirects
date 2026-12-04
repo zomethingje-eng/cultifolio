@@ -1,0 +1,8 @@
+# Round 188 (the review hand-off's 73.12): the prerendered pages with a slash at the end move for good, 308, as /browse/
+# and /species/<slug>/ do through the Worker; the static assets' own move was a 307, a temporary one.
+/about/ /about 308
+/about/how/ /about/how 308
+/about/formats/ /about/formats 308
+/about/corrections/ /about/corrections 308
+/about/posting/ /about/posting 308
+/changes/ /changes 308

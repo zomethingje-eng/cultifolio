@@ -66,8 +66,9 @@ describe('r165a: the small charts\' scale', () => {
     expect(SPAN_WORDS).toBe('7 h for day length, 20 points of humidity, 1.2 kPa for the dryness of the air, 3.5 m/s of wind and 50 points of cloud cover');
     const record = src('docs/REVIEW-ROUND-166.md');
     for (const w of ['7 h', '20 points', '1.2 kPa', '3.5 m/s', '50 points']) expect(record).toContain(w);
-    expect(src('src/routes/species/[slug]/+page.svelte')).toContain('never tighter than {SPAN_WORDS}. A chart that needed more says "wider scale".');
-    expect(src('src/routes/about/how/+page.svelte')).toContain('Each is never tighter than a set span: {SPAN_WORDS}. A chart that needed more says "wider scale"');
+    // Round 186 (71.12): "wider scale" gone, each chart printing its scale's two ends.
+    expect(src('src/routes/species/[slug]/+page.svelte')).toContain("never tighter than {SPAN_WORDS}. Each prints its scale's two ends at its right edge.");
+    expect(src('src/routes/about/how/+page.svelte')).toContain("Each is never tighter than a set span: {SPAN_WORDS}. Each prints its scale's two ends at its right edge");
   });
 
   it('7: the panel draws every small chart on its own scale, with no clamp and no fixed spans', () => {
@@ -75,6 +76,6 @@ describe('r165a: the small charts\' scale', () => {
     expect(p).not.toMatch(/\bclamp\(/);
     expect(p).not.toMatch(/\bSPANS\b/);
     expect(p).toContain("smallScale(r.k, [...r.v, ...(r.lo ?? []), ...(r.hi ?? []), ...(oRow(r.k) ?? []), ...(r.k === 'day' && sDays ? sDays : [])])");
-    expect(p).toContain(`<span class="wider"><span class="sr">{', '}</span>wider scale</span>`);
+    expect(p).not.toContain('wider scale</span>'); // round 186: the ends are printed instead (r186a 2)
   });
 });

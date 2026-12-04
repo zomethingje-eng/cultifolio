@@ -16,9 +16,11 @@ test('r114c 1: a request without script gets the label and the paragraph in the 
   expect(html).toMatch(/In habitat, (<!--[^>]*-->)*<i[^>]*>Copiapoa cinerea<\/i>/); // the server's markers between runs
   expect(html).toMatch(/has a coldest night of the year averaging /); // round 178: the yearly lows' mean leads
   expect(html).toMatch(/One night in 100 is colder than /);
-  expect(html).toMatch(/<title>Copiapoa cinerea[^<]*: habitat hardiness zone and climate · Cultifolio<\/title>/);
-  expect(html).toMatch(/<meta name="description" content="Copiapoa cinerea in habitat: 1 night in 100 below /);
-  expect(html).toMatch(/"description":"In habitat, Copiapoa cinerea /); // the Taxon block, as plain text
+  // Round 188 (the review hand-off's 73.6, 73.8, 73.9): the brand only where the title fits 60 with it; the description
+  // leads with the zone the title promises; the Taxon's description is the meta description, its figures with sources.
+  expect(html).toMatch(/<title>Copiapoa cinerea[^<]*: habitat hardiness zone and climate<\/title>/);
+  expect(html).toMatch(/<meta name="description" content="Copiapoa cinerea in habitat: USDA zone \w+ \(NASA POWER\); 1 night in 100 below /);
+  expect(html).toMatch(/"description":"Copiapoa cinerea in habitat: USDA zone /);
 });
 
 test('r114c 2: the label is a heading in the outline, the figures bold, the sources on the line under it @phone', async ({ page }) => {

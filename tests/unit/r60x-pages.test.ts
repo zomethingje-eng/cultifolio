@@ -65,7 +65,7 @@ const cinerea: HeadInput = {
 
 describe('the species page head (round sixty; the self-review 14, product 6)', () => {
   it('with a climate: the figures, each with its source, and never the Wikipedia lead or advice', () => {
-    expect(speciesTitle(cinerea)).toBe('Copiapoa cinerea: habitat rain, cold nights and light');
+    expect(speciesTitle(cinerea)).toBe('Copiapoa cinerea: native range, rainfall, habitat climate'); // round 188 (73.7): what the page holds in a grower's words, the cold pages titled by coldTitle
     const d = speciesDescription(cinerea);
     expect(d).toBe('Copiapoa cinerea habitat: cold floor 6.5 °C, 1 night in 100 at a typical spot (NASA POWER); 60 mm of rain in the median year (CHELSA).'); // round sixty-seven (N11): the median year's total named as that; round sixty-two: never "in the wild" (A3); whole parts left off past 155
     expect(d.length).toBeLessThanOrEqual(155);
@@ -94,7 +94,7 @@ describe('the species page head (round sixty; the self-review 14, product 6)', (
     expect(speciesDescription({ ...cinerea, climate: { status: 'none' } })).toContain('a quoted, credited Wikipedia summary');
   });
   it('a common name joins the title only when it is not the genus again', () => {
-    expect(speciesTitle({ ...cinerea, common: 'Copiapoa' })).toBe('Copiapoa cinerea: habitat rain, cold nights and light');
+    expect(speciesTitle({ ...cinerea, common: 'Copiapoa' })).toBe('Copiapoa cinerea: native range, rainfall, habitat climate'); // round 188 (73.7): what the page holds in a grower's words, the cold pages titled by coldTitle
     expect(speciesTitle({ ...cinerea, common: 'Grey copiapoa', climate: { status: 'refused' } })).toBe('Copiapoa cinerea (Grey copiapoa): native range'); // round 103: the part that fits in 60
   });
 });

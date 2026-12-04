@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { OG_ALT } from '$lib/ui/ref/head';
   import { imgUrl } from '$core/img';
   import BrowseView from '$lib/browse/BrowseView.svelte';
   import Crumbs from '$lib/browse/Crumbs.svelte';
@@ -26,7 +27,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Cultifolio" />
   <meta property="og:url" content="https://cultifolio.com/family/{data.slug}" />
-  {#if data.view.share}<meta property="og:image" content={imgUrl(photoAt(data.view.share.src, 'medium'))} /><meta property="og:image:alt" content={data.view.share.alt} />{/if}
+  {#if data.view.share}<meta property="og:image" content={imgUrl(photoAt(data.view.share.src, 'medium'))} /><meta property="og:image:alt" content={data.view.share.alt} />{:else}<meta property="og:image" content="https://cultifolio.com/og.png" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content={OG_ALT} />{/if}
 </svelte:head>
 
 <Crumbs parts={[{ label: 'Families', href: '/family' }, { label: data.family }]} />

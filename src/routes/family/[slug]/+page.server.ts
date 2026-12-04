@@ -1,4 +1,4 @@
-import { error } from '@sveltejs/kit';
+import { error, redirect } from '@sveltejs/kit';
 import { browseView, corpusOf, figuresOf, browseOf, countRender, canonicalSearch, toCanonical, BROWSE_HEADERS } from '$lib/browse/load.server';
 import { rowsWhere, regionsOfRows, queryString, EMPTY } from '$lib/browse/engine';
 import { unitsFor } from '$lib/server/units';
@@ -9,6 +9,8 @@ export const load: PageServerLoad = async ({ cookies, request, params, url, plat
   await countRender(platform, getClientAddress);
   const c = await corpusOf(locals, platform, fetch);
   const p = await browseOf(c, platform, fetch);
+  // Round 188 (73.12): an address in capitals moves to its own with a 301, as a species' does ("/family/Aizoaceae" was a 404).
+  if (params.slug !== params.slug.toLowerCase() && p.familyBySlug.has(params.slug.toLowerCase())) redirect(301, `/family/${params.slug.toLowerCase()}${url.search}`);
   const f = p.familyBySlug.get(params.slug);
   if (f === undefined) error(404, { message: 'The reference holds no family of this name', browse: true });
   toCanonical(url, canonicalSearch(url, 'entrance')); // its own query only (round eighty-seven, S5)

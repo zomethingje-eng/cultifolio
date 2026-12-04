@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { OG_ALT } from '$lib/ui/ref/head';
   import Crumbs from '$lib/browse/Crumbs.svelte';
   let { data } = $props();
   const fmt = (n: number) => n.toLocaleString('en-GB');
@@ -9,6 +10,7 @@
   <title>Genera{data.letter !== 'A' || data.asked ? `, ${data.letter}` : ''} · Cultifolio</title>
   <meta name="description" content={desc} />
   <link rel="canonical" href="https://cultifolio.com/genus{data.asked ? `?from=${data.letter}` : ''}" />
+  <meta property="og:image" content="https://cultifolio.com/og.png" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content={OG_ALT} />
   <meta property="og:title" content="Genera · Cultifolio" />
   <meta property="og:description" content={desc} />
   <meta property="og:type" content="website" />

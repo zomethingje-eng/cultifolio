@@ -215,7 +215,8 @@
 
 <style>
   .growers { margin-top: 8px; }
-  .gtop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 10px 20px; }
+  /* Round 186 (the review hand-off's 71.14 a): 12 px under the button; the card under it began at its foot. */
+  .gtop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 10px 20px; margin-bottom: 12px; }
   .ghead { max-width: 40rem; color: var(--ink2); margin: 0; }
   .gask { border: 1px solid var(--rule); border-radius: var(--r-sm); padding: 10px 14px; margin: 10px 0; background: var(--card); }
   .gask p { margin: 0 0 6px; }

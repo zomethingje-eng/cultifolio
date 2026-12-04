@@ -79,7 +79,8 @@ describe('r83w 2: markup drawn once into the HTML', () => {
   });
   it('the hook puts the markup in as the HTML is sent', () => {
     const hook = readFileSync('src/hooks.server.ts', 'utf8');
-    expect(hook).toContain('const res = await resolve(event, { transformPageChunk: ({ html }) => placeDrawn(html, event.locals?.drawn) });');
+    // Round 188: the shell's title is added around it (withShellTitle), the markup placed first.
+    expect(hook).toContain('transformPageChunk: ({ html }) => withShellTitle(placeDrawn(html, event.locals?.drawn), event.url.pathname)');
   });
 });
 

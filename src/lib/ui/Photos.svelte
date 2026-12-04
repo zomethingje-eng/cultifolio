@@ -110,8 +110,9 @@
   .ph .tag { padding: 0.05em 0.45em; border-radius: 999px; background: rgba(255, 255, 255, 0.92); color: #1b1d1c; font-weight: 600; }
   .ph .pcr { min-width: 0; overflow-wrap: anywhere; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
   .ph:global(.failed) .pcap { display: none; }
-  /* The first of a row large, the rest around it. */
-  @media (min-width: 701px) { .grid > .ph:first-child { grid-column: span 2; grid-row: span 2; } }
+  /* Round 186 (the review hand-off's 71.8): on a wider screen four across, each row of a kind a whole rectangle. The first
+     drawn large beside three in a six-column grid left an L-shaped hole; four a kind stays the owner's (round 136). */
+  @media (min-width: 701px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .rowhead { margin: 14px 0 0; font-size: var(--fs-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--mut); font-weight: 600; }
   .credits { font-size: var(--fs-sm); margin: 0.45rem 0 0; line-height: 1.4; }
   .showall { margin: 10px 0 0; }

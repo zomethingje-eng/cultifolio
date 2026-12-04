@@ -181,33 +181,38 @@ export function coldTitle(name: string, common: string | null, words: string): s
   return full.length <= TITLE_FIT || !common ? full : `${name}: ${words}`;
 }
 
-/** The description from the same figures: "Name in habitat: 1 night in 100 below X, lowest Y in N years, no frost (NASA POWER); habitat zone Z (or "no hardiness zone derived"); R of rain a year (CHELSA)." At most 160 characters (SPECIES 18 d): the zone is left out first, then parts off the end. */
+/**
+ * The description from the same figures (round 188; the review hand-off's 73.6): the zone first, as the title promises
+ * it, then the cold floor in both units, since a search engine keeps one copy of the page for every reader, then the
+ * rain: "Acer palmatum in habitat: USDA zone 8a (NASA POWER); 1 night in 100 below −10.9 °C (12.4 °F; NASA POWER), lowest
+ * … ; 1,656 mm of rain a year (CHELSA)." At most 160 characters (SPECIES 18 d): too long, the cold line loses its lowest
+ * night and frost first, then the rain; the zone stays. Each figure keeps its source in brackets (rule 1).
+ */
 export function briefDescription(b: BriefIn, u: Units): string | null {
   const m = b.months && b.months.length === 12 ? b.months : null;
   const e = b.extremes ?? null;
   if (!m && !e) return null;
-  const parts: string[] = [];
+  const zone = e && b.hardiness?.usda ? usdaOfShown(b.hardiness.usda.meanC).zone : null;
+  const band = e && b.hardiness?.rhs ? b.hardiness.rhs.band : null;
+  const head = zone ? `USDA zone ${zone} (NASA POWER)` : band ? `habitat RHS ${band} (NASA POWER)` : e && b.noZone ? 'no hardiness zone derived' : null;
+  let coldFull: string | null = null, coldShort: string | null = null;
   if (e) {
     const frost = frostCount(e);
     const n = e.lows ? e.lows.t.filter((x) => x != null).length : e.years;
-    parts.push(`1 night in 100 below ${t1(e.minP01, u)}, lowest ${t1(e.minAbs, u)} in ${n} years${frost === 0 ? ', no frost' : frost != null ? `, ${frost.toLocaleString('en-GB')} frost night${frost === 1 ? '' : 's'}` : ''} (NASA POWER)`);
+    const other: Units = u === 'us' ? 'metric' : 'us';
+    const floor = `1 night in 100 below ${t1(e.minP01, u)} (${t1(e.minP01, other)}; NASA POWER)`;
+    coldShort = floor;
+    coldFull = `${floor}, lowest ${t1(e.minAbs, u)} in ${n} years${frost === 0 ? ', no frost' : frost != null ? `, ${frost.toLocaleString('en-GB')} frost night${frost === 1 ? '' : 's'}` : ''}`;
   }
-  const zone = e && b.hardiness?.usda ? usdaOfShown(b.hardiness.usda.meanC).zone : null;
-  const band = e && b.hardiness?.rhs ? b.hardiness.rhs.band : null;
-  if (zone) parts.push(`habitat zone ${zone}`);
-  else if (band) parts.push(`habitat RHS ${band}`);
-  else if (b.noZone) parts.push('no hardiness zone derived');
+  let wet: string | null = null;
   if (m) {
     const across = b.annualRain?.p50 != null;
     const mm = across ? b.annualRain!.p50! : m.reduce((s, x) => s + x.precipMm, 0);
     // The monthly medians added are the median year's total, and said so (round sixty-seven; triage-66 N11).
-    parts.push(across ? `${rainSay(mm, u)} of rain a year (CHELSA)` : `${rainSay(mm, u)} of rain in the median year (CHELSA)`);
+    wet = across ? `${rainSay(mm, u)} of rain a year (CHELSA)` : `${rainSay(mm, u)} of rain in the median year (CHELSA)`;
   }
-  // 160 at most (SPECIES 18 d's "under about 160"; round fifty-nine held 155). Too long, the zone goes first (the paragraph and the chips give it), then the end, so
-  // the rain said as the median year's (round sixty-seven) is kept where the zone would push it out.
-  const line = (xs: string[]) => `${b.name} in habitat: ${xs.join('; ')}.`;
-  let use = parts;
-  if (line(use).length > 160 && zone) use = use.filter((x) => x !== `habitat zone ${zone}`);
-  while (use.length > 1 && line(use).length > 160) use = use.slice(0, -1);
-  return line(use);
+  const line = (xs: Array<string | null>) => `${b.name} in habitat: ${xs.filter(Boolean).join('; ')}.`;
+  const tries = [[head, coldFull, wet], [head, coldShort, wet], [head, coldFull], [head, coldShort], [head, wet], [head]];
+  for (const t of tries) if (t.some(Boolean) && line(t).length <= 160) return line(t);
+  return line([head ?? coldShort ?? wet]);
 }

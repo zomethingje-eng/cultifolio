@@ -86,8 +86,8 @@ test.describe('phone', () => {
     await page.goto('/species/copiapoa-cinerea'); await ready(page);
     // The chips are drawn once the collection is open, after hydration: read at once, Safari's engine had none yet
     // (round sixty-four; the all-engines run).
-    await expect(page.locator('.top .mine a.accno')).toHaveCount(2);
-    const hrefs = await page.locator('.top .mine a.accno').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    await expect(page.locator('#you-grow a.accno')).toHaveCount(2);
+    const hrefs = await page.locator('#you-grow a.accno').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
     expect(hrefs.sort()).toEqual(['/plants/r-two-a', '/plants/r-two-b']);
   });
 });

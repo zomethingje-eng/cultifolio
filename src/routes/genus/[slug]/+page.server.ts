@@ -18,10 +18,14 @@ export const load: PageServerLoad = async ({ cookies, request, params, url, plat
   await countRender(platform, getClientAddress);
   const c = await corpusOf(locals, platform, fetch);
   const p = await browseOf(c, platform, fetch);
+  // Round 188 (73.12): an address in capitals moves to its own with a 301, as a species' does ("/genus/Lithops" was a 404).
+  if (params.slug !== params.slug.toLowerCase() && p.genusBySlug.has(params.slug.toLowerCase())) redirect(301, `/genus/${params.slug.toLowerCase()}${url.search}`);
   const g = p.genusBySlug.get(params.slug);
   if (g === undefined) error(404, { message: 'The reference holds no genus of this name', browse: true });
   const rows = rowsWhere(p, { genus: g });
-  if (rows.length < GENUS_PAGE_MIN) redirect(307, `/species/${slugAt(p.t, rows[0])}`);
+  // Permanent (round 188, 73.12): a genus of one species is that species' page while it stays one; a 301 a browser keeps is
+  // only wrong once a second species joins, and the genus address then answers its own page to anyone who asks again.
+  if (rows.length < GENUS_PAGE_MIN) redirect(301, `/species/${slugAt(p.t, rows[0])}`);
   toCanonical(url, canonicalSearch(url, 'entrance')); // its own query only (round eighty-seven, S5)
   const [{ view, answer }, record] = await Promise.all([browseView(c, platform, fetch, url, { g: params.slug }, `/genus/${params.slug}`), getGenus(platform, fetch, params.slug, c).catch(() => null)]);
   const family = wholeCounts(p).genusFamily[g];

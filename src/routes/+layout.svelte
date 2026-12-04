@@ -518,7 +518,7 @@
 <header id="topbar" data-cover="top" inert={locked}>
   <!-- Round ninety-one (the owner's icon): the mark beside the name, in the text's colour, hidden from assistive technology
        (the name is the link's). Its drawing is static/app/favicon.svg's figure alone (icon-handoff's mark.svg). -->
-  <a class="wordmark" class:withback={!!back} href="/"><svg class="mark" xmlns="http://www.w3.org/2000/svg" viewBox="14 4 100 104" fill="currentColor" aria-hidden="true" focusable="false"><path d="M64 104 C52 90 36 86 18 90 L18 54 C36 50 52 54 64 68 Z"/><path d="M64 104 C76 90 92 86 110 90 L110 54 C92 50 76 54 64 68 Z"/><path d="M61.6 72 C61 60 61.6 48 61.6 36 L66.4 36 C66.4 48 67 60 66.4 72 Z"/><path d="M64 42 C52 30 56 14 64 8 C72 14 76 30 64 42 Z"/><path d="M63 58 C44 56 30 40 34 26 C50 30 62 44 63 58 Z"/><path d="M65 52 C84 50 98 34 94 20 C78 24 66 38 65 52 Z"/></svg>Cultifolio</a>
+  <a class="wordmark" class:withback={!!back} href="/"><svg class="mark" xmlns="http://www.w3.org/2000/svg" viewBox="14 4 100 104" fill="currentColor" aria-hidden="true" focusable="false"><path d="M64 104 C52 90 36 86 18 90 L18 54 C36 50 52 54 64 68 Z"/><path d="M64 104 C76 90 92 86 110 90 L110 54 C92 50 76 54 64 68 Z"/><path d="M61.6 72 C61 60 61.6 48 61.6 36 L66.4 36 C66.4 48 67 60 66.4 72 Z"/><path d="M64 42 C52 30 56 14 64 8 C72 14 76 30 64 42 Z"/><path d="M63 58 C44 56 30 40 34 26 C50 30 62 44 63 58 Z"/><path d="M65 52 C84 50 98 34 94 20 C78 24 66 38 65 52 Z"/></svg><span class="wmtext">Cultifolio</span></a>
   {#if back}<a class="iconbtn" href={back} aria-label="Back" onclick={(e) => { if (hops > 0) { e.preventDefault(); history.back(); } }}>‹</a>{/if}
   {#if isDetail}
   <nav class="crumb" class:detail={isDetail} aria-label="Breadcrumb">
@@ -693,8 +693,12 @@
   .wordmark:hover { text-decoration: none; color: var(--ink); }
   /* The mark (round ninety-one): about 22 px tall, 8 px before the name, in the name's colour; it never shrinks away. */
   .wordmark .mark { flex: none; height: 22px; width: auto; aspect-ratio: 100 / 104; margin-right: 8px; }
-  /* On a phone a detail page's bar is Back and the page's name: the name of the site is the tab bar's Reference there. */
-  @media (max-width: 480px) { .wordmark.withback { display: none; } }
+  /* On a phone a detail page's bar is the site's mark, Back and the page's name (round 186, the review hand-off's 71.8:
+     a page opened from a search had no sign of whose site it was); the word itself is read, not drawn. */
+  @media (max-width: 480px) { .wordmark.withback { padding-right: 0; min-width: var(--tap); justify-content: center; } .wordmark.withback .mark { margin-right: 0; } .wordmark.withback .wmtext { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+  /* Under 360 px (a 320 px phone) there is no room for it beside Back, the name and the +: the + was pushed 20 px off the
+     screen (r87s3 3), so the mark goes there, as before round 186. */
+  @media (max-width: 359.98px) { .wordmark.withback { display: none; } }
   /* Padded as the body is, by the safe area where there is one: in landscape on a notched iPhone the menu button sat under
      the notch and "Add a plant" under the rounded corner, the bar padded 16 px inside a 47 px margin (round eighty-one;
      the phone review's 7). */
@@ -739,7 +743,7 @@
   @media (max-width: 700px) { .site-search { display: none; } .iconbtn.searchicon { display: inline-flex; margin-left: auto; color: var(--ink); } }
   /* A tablet's bar (701 to 960 px) has no room for the box beside the places and a page's name: the search is its button
      there, and a detail page's bar is Back and the page's name, as a phone's is (round eighty-seven; W14, P7's crumb). */
-  @media (min-width: 701px) and (max-width: 960px) { .site-search { display: none; } .iconbtn.searchicon { display: inline-flex; margin-left: auto; color: var(--ink); } .wordmark.withback { display: none; } .crumb { flex: 1 1 auto; } }
+  @media (min-width: 701px) and (max-width: 960px) { .site-search { display: none; } .iconbtn.searchicon { display: inline-flex; margin-left: auto; color: var(--ink); } .wordmark.withback { padding-right: 0; min-width: var(--tap); justify-content: center; } .wordmark.withback .mark { margin-right: 0; } .wordmark.withback .wmtext { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .crumb { flex: 1 1 auto; } }
   /* The box opened by that button lies over the bar, the bar's own height, until it is left (round eighty-seven). */
   @media (max-width: 960px) { .site-search.open { display: flex; align-items: center; position: absolute; inset: 0; z-index: 2; max-width: none; margin: 0; padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); background: var(--bg); } }
   /* The places as words, plain, the current one in ink and underlined (round eighty-seven). */

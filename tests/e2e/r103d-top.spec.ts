@@ -101,7 +101,8 @@ test('r103d 6: every fixture page\'s title says what it holds, within 60 charact
   ] as const) {
     await page.goto(`/species/${slug}`);
     await ready(page);
-    await expect(page, slug).toHaveTitle(`${want} · Cultifolio`);
+    // Round 188 (the review hand-off's 73.6, 73.8): " · Cultifolio" only where the whole fits in 60.
+    await expect(page, slug).toHaveTitle(want.length + ' · Cultifolio'.length <= 60 ? `${want} · Cultifolio` : want);
     await expect(page.locator('meta[property="og:title"]'), slug).toHaveAttribute('content', want);
     expect(want.length).toBeLessThanOrEqual(60);
   }

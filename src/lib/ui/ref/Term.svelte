@@ -48,6 +48,9 @@
   .tw { all: unset; cursor: help; text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: currentColor; }
   .tw:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px; border-radius: 2px; }
   .tip { position: absolute; z-index: 30; left: 0; top: calc(100% + 6px); width: max-content; max-width: min(300px, 80vw); padding: 8px 10px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--card); color: var(--ink2); box-shadow: 0 4px 14px rgb(0 0 0 / 0.14); font: 400 var(--fs-sm) / 1.45 var(--ui); letter-spacing: 0; text-transform: none; text-align: left; white-space: normal; }
+  /* Round 186 (the review hand-off's 71.10): under a finger the word takes 44 px of height and at least 44 of width as an
+     invisible margin, so its line keeps its height ("DLI" was 18 by 18 px on a card that is itself a button). */
+  @media (pointer: coarse) { .tw::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, var(--tap)); height: var(--tap); transform: translate(-50%, -50%); } }
   .tip[hidden] { display: none; }
   .tip a { font-weight: 600; }
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

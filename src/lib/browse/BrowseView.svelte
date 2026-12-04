@@ -28,6 +28,7 @@
   import SpeciesName from '$lib/ui/SpeciesName.svelte';
   import type { BrowseView } from './view';
   import type { Snippet } from 'svelte';
+  import { climateTitle } from './climate-words';
   import { GROWN_WORDS, RANGE_SOURCE, GROWN_SOURCE, CLIMATE_SOURCE, LOW_SOURCE } from './sources';
   import { units } from '$lib/ui/units.svelte';
   import { temp } from '$core/units';
@@ -209,7 +210,7 @@
               <th scope="row"><a href="/species/{it.slug}"><SpeciesName name={it.name} /></a>{#if it.common}<span class="com">{it.common}</span>{/if}</th>
               <td data-label="Family">{it.family ?? ''}</td>
               <td data-label="Native to">{it.where}{#if it.only}<span class="only"> · only here</span>{/if}</td>
-              <td data-label="Habitat climate" class:mut={!it.climateKnown}>{it.climateCell}</td>
+              <td data-label="Habitat climate" class:mut={!it.climateKnown} title={climateTitle(it.climate)}>{it.climateCell}</td>
               <td data-label="Record low" class="num" class:mut={!view.lows || it.low == null}>{!view.lows ? 'not in this index' : it.low == null ? (it.climateKnown ? 'not in the index' : it.climateCell) : lowWords(it.low)}</td>
               <td data-label="Grown" class="num">{it.grown === null ? 'not counted' : fmt(it.grown)}</td>
               {#if mine}<td data-label="Yours">{mine.has(it.slug) ? 'you grow this' : ''}</td>{/if}
@@ -226,7 +227,7 @@
               <span class="nm"><SpeciesName name={it.name} /></span>
               {#if it.common}<span class="com">{it.common}</span>{/if}
               <span class="meta">{it.where}{#if it.only}{' · only here'}{/if}</span>
-              <span class="meta">{it.climate}{it.grown ? ` · ${fmt(it.grown)} grown` : ''}{it.low != null ? ` · record low ${lowWords(it.low)}` : ''}</span>
+              <span class="meta"><span title={climateTitle(it.climate)}>{it.climate}</span>{it.grown ? ` · ${fmt(it.grown)} grown` : ''}{it.low != null ? ` · record low ${lowWords(it.low)}` : ''}</span>
               {#if mine?.has(it.slug)}<span class="you">You grow this</span>{/if}
             </a>
             {#if it.credit}<span class="cred">{it.credit}</span>{/if}

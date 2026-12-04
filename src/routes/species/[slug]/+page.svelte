@@ -1,5 +1,6 @@
 <script lang="ts">
   import { imgUrl, imgSrcset, imgHosts, leadImgUrl } from '$core/img';
+  import { rowFigures } from '$lib/browse/row-words';
   import { leadBig } from '$dossier/img-wanted';
   import FromGrowers from '$lib/growers/FromGrowers.svelte';
   import PageProblem from '$lib/ui/ref/PageProblem.svelte'; // round 145: report a problem with this page
@@ -28,7 +29,7 @@
   import { localDateOf } from '$core/dates';
   import { elevationOf } from '$lib/ui/ref/six-answers';
   import { usdaOfShown } from '$dossier/hardiness';
-  import { commonOf, speciesTitle, speciesDescription, tileCredit, detailSentence, creditParts, groupLine, OG_ALT, shownAttribution } from '$lib/ui/ref/head';
+  import { commonOf, speciesTitle, speciesDescription, climateOnlyDescription, noClimateDescription, brandTitle, tileCredit, detailSentence, creditParts, groupLine, OG_ALT, shownAttribution } from '$lib/ui/ref/head';
   import { plantHref } from '$lib/db/links';
   import NotChecked from '$lib/ui/NotChecked.svelte';
   import SpeciesName from '$lib/ui/SpeciesName.svelte';
@@ -159,6 +160,8 @@
   const heroSrc = $derived(hero ? shownAt(hero) : undefined);
   /** Round 164: the lead's sizes a desktop can take, asked at quality 80 once those copies are made (`LEAD_Q80`). */
   const heroBig = $derived(new Set(hero ? leadBig(hero) : []));
+  /** Round 186 (71.9): the lead's drawn width: the whole width on a phone, 320 px on an upright tablet, 500 px from 860 px. */
+  const HERO_SIZES = '(max-width: 700px) 100vw, (max-width: 859.98px) 320px, 500px';
   const heroCredit = $derived(hero ? creditParts(hero) : { lic: '', who: '', whoAlone: '', named: false, disagree: false });
   // Synonyms as names, not as the backbone's strings: authorship dropped, and a malformed entry ("? glabra Salm-Dyck") left out (round thirty-one, 3).
   // A name another species of the reference is accepted under is not listed among them: it is said apart, with the
@@ -239,13 +242,19 @@
     const file = (d.name as { kew?: { file?: string } }).kew?.file;
     return { places: placesPhrase(d.distribution.native.map((r) => unitName(r.name))) + asCultigen, kew: parts.join(', '), src: file ? `Kew, World Checklist of Vascular Plants, file of ${file}` : d.distribution.source };
   });
-  const headIn = $derived({ name: d.name, common: common[0] ?? null, climate: d.climate.status === 'ok' ? { status: 'ok', months: d.climate.months, records: d.climate.records, extremes: d.climate.extremes ?? null, annualRain: d.climate.annualRain ?? null } : { status: unchecked ? 'unchecked' : d.climate.status }, native: d.distribution.native.length, photos: photos.length, summary: !!d.summary });
+  const headIn = $derived({ name: d.name, common: common[0] ?? null, climate: d.climate.status === 'ok' ? { status: 'ok', months: d.climate.months, records: d.climate.records, extremes: d.climate.extremes ?? null, annualRain: d.climate.annualRain ?? null } : { status: unchecked ? 'unchecked' : d.climate.status }, native: d.distribution.native.length, photos: photos.length, summary: !!d.summary, kew: (d.distribution.kew as { lifeform?: string | null; climate?: string | null; area?: string | null } | undefined) ?? null, nativeNames: d.distribution.native.map((r) => unitName(r.name)), synonyms, records: d.distribution.native.length && d.occurrences?.rangeTested !== false ? d.occurrences?.nOpenInRange : undefined }); // "in its range" only where a native range was tested (rule 3)
   // Round 114 (SPECIES 18 d): "Habitat in brief", and the title and description from the same figures.
   const headCommon = $derived(commonOf(headIn));
   const briefIn = $derived({ name: d.name.scientific, months: d.climate.status === 'ok' ? d.climate.months : null, annualRain: d.climate.status === 'ok' ? (d.climate.annualRain ?? null) : null, extremes: extremesShown && d.climate.status === 'ok' ? (d.climate.extremes ?? null) : null, hardiness: extremesShown ? (d.hardiness ?? null) : null, kewClimate: (d.distribution as { kew?: { climate?: string } }).kew?.climate ?? null, native: d.distribution.native.map((r) => unitName(r.name)), src: d.climate.status === 'ok' ? d.climate.src : null, spot: d.climate.status === 'ok' ? (d.climate.place ?? null) : null, landFraction: extremesShown && d.climate.status === 'ok' ? (d.climate.landFraction ?? null) : null, few, coarse, noZone: !!zoneWhy });
   // Round 115 (SPECIES 18 b): "What it is" in the header, and the chips.
   let whatOpen = $state(false);
   let namesOpen = $state(false);
+  /**
+   * Round 186 (the review hand-off's 71.13): a list of regions longer than ten shows ten and "N more"; Poa annua's 154
+   * introduced regions were one block 686 px tall. The rest is in the HTML, shown without scripts and on paper.
+   */
+  const FOLD_AT = 10;
+  let listsOpen = $state<Record<string, boolean>>({});
   let revOpen = $state(false);
   const chipList = $derived.by(() => {
     const out: Array<{ k: string; label: string; value: string; href: string; term?: 'koppen' | 'usda' | 'rhs' | 'cites' }> = [];
@@ -260,25 +269,47 @@
   });
   const brief = $derived(d.climate.status === 'ok' ? habitatBrief(briefIn, u) : null);
   const title = $derived.by(() => { const w = d.climate.status === 'ok' ? titleWords({ hardiness: extremesShown && !!(d.hardiness?.usda || d.hardiness?.rhs), extremes: extremesShown }) : null; return w ? coldTitle(d.name.scientific, headCommon, w) : speciesTitle(headIn); });
-  const desc = $derived((d.climate.status === 'ok' ? briefDescription(briefIn, u) : null) ?? speciesDescription(headIn, u));
+  // Round 188 (the review hand-off's 73.3 and 73.7): every description says its sources: the cold and rain with NASA POWER and
+  // CHELSA, Kew's own words with WCVP, the records with GBIF; a page with a climate and no cold nights its rain and months.
+  const desc = $derived((d.climate.status === 'ok' ? (briefIn.extremes ? briefDescription(briefIn, u) : climateOnlyDescription(headIn, u)) : noClimateDescription(headIn)) ?? speciesDescription(headIn, u));
   /** The photograph's own words for a screen reader: the species and the credit (round sixty; a11y 12). */
   const heroAlt = $derived(hero ? `${d.name.scientific}${hero.place ? `, ${hero.place}` : ''}; photograph ${shownAttribution(hero)}` : '');
-  const jsonld = $derived(
-    JSON.stringify({
+  /**
+   * Round 188 (the review hand-off's 73.9): the structured data says what the page says, linked: the Taxon with its genus and
+   * family as parents, its older names, every identifier the page holds (GBIF's key and Kew's IPNI number), the registers it
+   * links as sameAs, the lead photograph's served file, and the meta description (its sources named); a BreadcrumbList for
+   * the trail. Nothing is in it that the page does not show.
+   */
+  /** The preview's image (73.1, 73.5): the lead's large size at quality 80, the file the page shows above 640 px, not the original. */
+  const shareImg = $derived(hero ? leadImgUrl(photoOf(hero, 'large')) : null);
+  const jsonld = $derived.by(() => {
+    const url = `https://cultifolio.com/species/${d.slug}`;
+    const fam = d.name.family ? { '@type': 'Taxon', name: d.name.family, taxonRank: 'family', url: `https://cultifolio.com/family/${slugify(d.name.family)}` } : undefined;
+    const gen = genusName && genusName !== d.name.scientific ? { '@type': 'Taxon', name: genusName, taxonRank: 'genus', url: `https://cultifolio.com/genus/${genusSlug}`, parentTaxon: fam } : undefined;
+    const ids = [...(d.ids.gbif != null ? [{ '@type': 'PropertyValue', propertyID: 'GBIF', value: String(d.ids.gbif) }] : []), ...(d.ids.ipni ? [{ '@type': 'PropertyValue', propertyID: 'IPNI', value: d.ids.ipni }] : [])];
+    const same = (['gbif', 'powo', 'ipni', 'wfo', 'wikidata'] as const).map((k) => (d.links as Record<string, string | undefined>)[k]).filter((x): x is string => !!x && /^https:\/\//.test(x));
+    const alt = [...common, ...synonyms];
+    const trail = [...(fam ? [{ name: d.name.family!, item: fam.url }] : []), ...(gen ? [{ name: genusName, item: gen.url }] : []), { name: d.name.scientific, item: url }];
+    return JSON.stringify({
       '@context': 'https://schema.org',
-      '@type': 'Taxon',
-      name: d.name.scientific,
-      alternateName: common,
-      taxonRank: d.name.rank?.toLowerCase(),
-      parentTaxon: d.name.family ? { '@type': 'Taxon', name: d.name.family, taxonRank: 'family' } : undefined,
-      // The page's own identifiers: GBIF's key, or for a page without one (round seventy-nine) Kew's IPNI number.
-      identifier: d.ids.gbif != null ? [{ '@type': 'PropertyValue', propertyID: 'GBIF', value: String(d.ids.gbif) }] : d.ids.ipni ? [{ '@type': 'PropertyValue', propertyID: 'IPNI', value: d.ids.ipni }] : undefined,
-      url: `https://cultifolio.com/species/${d.slug}`,
-      image: heroSrc ? imgUrl(heroSrc) : heroSrc,
-      // Round 114 (SPECIES 18 d): the paragraph as plain text, without its source line.
-      description: brief?.text
-    })
-  );
+      '@graph': [
+        {
+          '@type': 'Taxon',
+          '@id': `${url}#taxon`,
+          name: d.name.scientific,
+          alternateName: alt.length ? alt : undefined,
+          taxonRank: d.name.rank?.toLowerCase(),
+          parentTaxon: gen ?? fam,
+          identifier: ids.length ? ids : undefined,
+          sameAs: same.length ? same : undefined,
+          url,
+          image: shareImg ?? undefined,
+          description: desc
+        },
+        { '@type': 'BreadcrumbList', itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, item: t.item })) }
+      ]
+    });
+  });
   // A range of more than a few regions stacks a dozen lines deep in one narrow cell of the fact grid beside a blank row; the cell, and the marker's beside it, take the whole row instead.
   // Every region the cell lists counts, the introduced and the reported with the native (round seventy-five): okra's three
   // native regions and some eighty introduced ran as one long narrow column beside the marker, the rest of the row empty.
@@ -413,7 +444,7 @@
         const a = on.getBoundingClientRect(), n = nav.getBoundingClientRect();
         if (a.left < n.left) nav.scrollLeft += a.left - n.left;
         else if (a.right > n.right) nav.scrollLeft += a.right - n.right;
-      }
+      } else if (nav && !cur) nav.scrollLeft = 0; // round 186 (71.13): back at the top with no section passed, the strip at its start
     };
     onScroll();
     addEventListener('scroll', onScroll, { passive: true });
@@ -656,6 +687,7 @@
   const markerHow = (how: string) => (how.toLowerCase().startsWith('the map marker: ') ? how.charAt(0).toUpperCase() + how.slice(1) : `The map marker: ${how}`);
 </script>
 
+{#snippet more(k: string, n: number)}{#if n > FOLD_AT}{' '}<button type="button" class="linkish foldbtn" aria-expanded={!!listsOpen[k]} onclick={() => (listsOpen = { ...listsOpen, [k]: !listsOpen[k] })}>{listsOpen[k] ? 'fewer' : `${n - FOLD_AT} more`}</button>{/if}{/snippet}
 {#snippet rel(c: (typeof data.near)[number])}
   <a class="reltile" href="/species/{c.slug}">
     <!-- Hidden on a failure heard before hydration too, and credited: the tile names its photograph's source, and the species
@@ -669,6 +701,8 @@
          the plan's A13: a common name was set in capitals, as a family is). -->
     <span class="rf" class:common={!!c.common}>{c.common ?? c.family ?? ''}</span>
     {#if grownSlugs.has(c.slug)}<span class="yougrow">You grow this</span>{/if}
+    <!-- Round 186 (the review hand-off's 71.4): a similar habitat's tile prints its figures, as a search row does (rule 3: figures, no verdict). -->
+    {#if d.climate.status === 'ok' && c.climate === 'ok' && rowFigures(c, u)}<span class="rfig">{rowFigures(c, u)}</span>{/if}
     <!-- Round 160: on a page with no habitat climate, each relative says whether it holds one; no figure of theirs is shown here (rule 3). -->
     {#if d.climate.status !== 'ok'}<span class="rclim" class:has={c.climate === 'ok'}>{c.climate === 'ok' ? 'habitat climate' : 'no habitat climate'}</span>{/if}
     {#if c.thumb && tileCredit(c)}<span class="rc">{tileCredit(c)}</span>{/if}
@@ -676,7 +710,7 @@
 {/snippet}
 
 <svelte:head>
-  <title>{title} · Cultifolio</title>
+  <title>{brandTitle(title)}</title>
   <meta name="description" content={desc} />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={desc} />
@@ -684,7 +718,7 @@
   <meta property="og:site_name" content="Cultifolio" />
   <meta property="og:url" content="https://cultifolio.com/species/{d.slug}" />
   <!-- A species with no photograph previews as the site's own card, not as no picture (round sixty; product 6, visitor 20). -->
-  <meta property="og:image" content={hero && heroSrc ? imgUrl(heroSrc) : 'https://cultifolio.com/og.png'} />
+  <meta property="og:image" content={shareImg ?? 'https://cultifolio.com/og.png'} />
   <meta property="og:image:alt" content={hero ? heroAlt : OG_ALT} />
   <meta name="twitter:card" content="summary_large_image" />
   {#if hero}
@@ -692,7 +726,7 @@
          surface (the 500 px file under 640 px, the 1024 px file above), so the handshake and the download start with the
          stylesheet, not when the parser reaches the image (round forty-two, 1). The hosts are preconnected for the rest. -->
     <link rel="preload" as="image" href={imgUrl(photoOf(hero, 'medium'))} media="(max-width: 640px)" fetchpriority="high" />
-    <link rel="preload" as="image" href={leadImgUrl(photoOf(hero, 'large'))} imagesrcset={imgSrcset(srcsetOf(heroSrc!, ['medium', 'large']), heroBig)} imagesizes="500px" media="(min-width: 641px)" fetchpriority="high" />
+    <link rel="preload" as="image" href={leadImgUrl(photoOf(hero, 'large'))} imagesrcset={imgSrcset(srcsetOf(heroSrc!, ['medium', 'large']), heroBig)} imagesizes={HERO_SIZES} media="(min-width: 641px)" fetchpriority="high" />
     {#each imgHosts([heroSrc]) as h (h)}<link rel="preconnect" href={h} />{/each}
   {/if}
   <link rel="canonical" href="https://cultifolio.com/species/{d.slug}" />
@@ -740,7 +774,7 @@
     <!-- Its box is reserved (4 to 3 on a desktop, a third of the window's height on a phone), so nothing moves when it lands. -->
     <div class="hero photo" class:only={photos.length < 2}>
       <!-- One size by surface, not by pixel density (round thirty-five, R2-7; round forty-two, 1). -->
-      <div class="phbox"><a class="phlink" href={hero.page ?? hero.url} rel="noopener"><picture><source media="(max-width: 640px)" srcset={imgUrl(photoOf(hero, 'medium'))} /><img src={leadImgUrl(photoOf(hero, 'large'))} srcset={imgSrcset(srcsetOf(heroSrc!, ['medium', 'large']), heroBig)} sizes="500px" alt={heroAlt} loading="eager" fetchpriority="high" bind:this={leadImg} use:failedBeforeHydration={() => (heroFailed = true)} use:leadShape /></picture></a>{#if photos.length > 1}<a class="phpill" href="#{myPhotos.length ? 's-photos-open' : 's-photos'}">{photos.length} photographs ›</a>{/if}</div>
+      <div class="phbox"><a class="phlink" href={hero.page ?? hero.url} rel="noopener"><picture><source media="(max-width: 640px)" srcset={imgUrl(photoOf(hero, 'medium'))} /><img src={leadImgUrl(photoOf(hero, 'large'))} srcset={imgSrcset(srcsetOf(heroSrc!, ['medium', 'large']), heroBig)} sizes={HERO_SIZES} alt={heroAlt} loading="eager" fetchpriority="high" bind:this={leadImg} use:failedBeforeHydration={() => (heroFailed = true)} use:leadShape /></picture></a>{#if photos.length > 1}<a class="phpill" href="#{myPhotos.length ? 's-photos-open' : 's-photos'}">{photos.length} photographs ›</a>{/if}</div>
       <!-- Licence first, then the author's line, whether it was in cultivation, and the day observed, on one line (round
            sixty-two; outside review A12; round eighty-six, review W's W11); a licence the author's line contradicts is said. -->
       <a class="cred" href={hero.page ?? hero.url} rel="noopener">{#if heroCredit.lic}<span class="lic">{heroCredit.lic}{heroCredit.disagree ? '; the author\'s line names another licence' : ''}</span>{/if}<span class="by">{heroCredit.whoAlone}<span class="xtra">{markWords(hero) ? ` · ${markWords(hero)}` : ''}{#if hero.observedOn}{' · '}<span class="nobr">observed {hero.observedOn}</span>{/if}</span></span></a>
@@ -753,7 +787,7 @@
   <div class="idcard" class:nophoto={!hero}>
     <div class="who">
       <!-- The trail of the reference: the family, the genus, and where the species stands in the genus's row. -->
-      <p class="spcrumb plain"><span class="trail">{#if d.name.family}<a href="/family/{slugify(d.name.family)}">{d.name.family}</a>{' › '}{/if}<a href="/genus/{genusSlug}"><i>{genusName}</i></a>{#if data.genusAt && data.genusAt.of > 1}{' › '}{data.genusAt.n} of {data.genusAt.of}{/if}</span>{#if gReports || gGuide}<a class="gchip" id="growers-chip" href="#s-growers">{#if gReports}<span class="gl">{gReports} {gReports === 1 ? "grower's report" : "growers' reports"}</span><span class="gs">{gReports} report{gReports === 1 ? '' : 's'}</span>{/if}{#if gReports && gGuide}{' · '}{/if}{#if gGuide}1 guide{/if} ›</a>{/if}</p>
+      <p class="spcrumb plain"><span class="trail">{#if d.name.family}<a href="/family/{slugify(d.name.family)}">{d.name.family}</a>{' › '}{/if}<a href="/genus/{genusSlug}"><i>{genusName}</i></a>{#if data.genusAt && data.genusAt.of > 1}{' › '}{data.genusAt.n} of {data.genusAt.of}{/if}</span>{#if collection.ready && mine.length}<!-- Round 186 (the review hand-off's 71.5): a species the reader grows says so on its first screen, drawn on the device once the collection opens, in a line that is there for every visitor. --><span class="yougrow1" id="you-grow"><a href="#s-cultivation">You grow {mine.length}</a>{#each mine.slice(0, 3) as a (a.id)}{' · '}<a class="accno" href={plantHref(a)} title={a.status !== 'growing' ? a.status : 'yours'}>{accNo(a)}</a>{/each}{#if mine.length > 3}<span class="more">{' '}+{mine.length - 3}</span>{/if}{' '}›</span>{/if}{#if gReports || gGuide}<a class="gchip" id="growers-chip" href="#s-growers">{#if gReports}<span class="gl">{gReports} {gReports === 1 ? "grower's report" : "growers' reports"}</span><span class="gs">{gReports} report{gReports === 1 ? '' : 's'}</span>{/if}{#if gReports && gGuide}{' · '}{/if}{#if gGuide}1 guide{/if} ›</a>{/if}</p>
       <h1 class="sci"><SpeciesName name={d.name.scientific} authorship={d.name.authorship} /></h1>
       <!-- Up to three common names, a middle dot between them; the rest a tap away (round 156). -->
       {#if common.length || d.name.status !== 'accepted'}<p class="vern">
@@ -797,10 +831,7 @@
     {#if brief}<section class="brief" aria-labelledby="brief-h"><h2 id="brief-h" class="brief-h">Habitat in brief</h2><p class="brieftext">{#each brief.runs as r, i (i)}{#if r.i}<i>{r.t}</i>{:else if r.b}<b>{r.t}</b>{:else}{r.t}{/if}{/each}</p><p class="briefsrc">{brief.sources.join(' · ')}</p></section>{/if}
     <!-- The one filled button, the reader's own plants beside it, and the other verbs as quiet links (round fifty, 3; round 156). -->
     <div class="acts">
-      <a class="btn pri" href="/plants/new?{addQuery}" onclick={(e) => addLeavesExample(e, `/plants/new?${addQuery}`)}>Add one to my plants</a>
-      {#if collection.ready && mine.length}
-        <span class="vern mine" id="you-grow"><a href="#s-cultivation">You grow {mine.length} ›</a>{#each mine.slice(0, 3) as a (a.id)}<a class="accno" href={plantHref(a)} title={a.status !== 'growing' ? a.status : 'yours'}>{accNo(a)}</a>{/each}{#if mine.length > 3}<span class="more">+{mine.length - 3}</span>{/if}</span>
-      {/if}
+      <a class="btn pri" href="/plants/new?{addQuery}" onclick={(e) => addLeavesExample(e, `/plants/new?${addQuery}`)}>{collection.ready && mine.length ? 'Add another' : 'Add one to my plants'}</a>
       {#if compared.length}
         <span class="vern mine compared" id="compared-plants">Compared with this species: {#each compared.slice(0, 3) as a (a.id)}<a class="accno" href={plantHref(a)} title={a.taxonName}>{accNo(a)}</a>{/each}{#if compared.length > 3}<span class="more">+{compared.length - 3}</span>{/if}</span>
       {/if}
@@ -855,7 +886,7 @@
       <dl class="whatlist">
         {#if d.name.family}<div><dt>Family</dt><dd><a href="/family/{slugify(d.name.family)}">{d.name.family}</a></dd></div>{/if}
         <div><dt>Described by</dt><dd>{d.name.authorship ?? (isAutonymName(d.name.scientific) ? 'no author of its own: an autonym, named by its species' : 'authorship not stated by the backbone')}</dd></div>
-        <div><dt>Native to</dt><dd>{#if d.distribution.native.length}{#each d.distribution.native as r, i (r.name)}{i ? ', ' : ''}{#if regionHref(r.name)}<a href={regionHref(r.name)}>{unitName(r.name)}</a>{:else}{unitName(r.name)}{/if}{/each}{asCultigen}{#if (d.name as { kew?: { file?: string } }).kew?.file}<span class="src">{' · '}Kew's World Checklist, file of {(d.name as { kew?: { file?: string } }).kew?.file}</span>{:else}<span class="src">{' · '}{d.distribution.source}</span>{/if}{:else}<span class="src">{distWords}</span>{/if}</dd></div>
+        <div><dt>Native to</dt><dd>{#if d.distribution.native.length}{#each d.distribution.native as r, i (r.name)}<span class="foldrest" hidden={i >= FOLD_AT && !listsOpen.native}>{i ? ', ' : ''}{#if regionHref(r.name)}<a href={regionHref(r.name)}>{unitName(r.name)}</a>{:else}{unitName(r.name)}{/if}</span>{/each}{@render more('native', d.distribution.native.length)}{asCultigen}{#if (d.name as { kew?: { file?: string } }).kew?.file}<span class="src">{' · '}Kew's World Checklist, file of {(d.name as { kew?: { file?: string } }).kew?.file}</span>{:else}<span class="src">{' · '}{d.distribution.source}</span>{/if}{:else}<span class="src">{distWords}</span>{/if}</dd></div>
         {#if d.distribution.kew?.lifeform}<div><dt>Life form</dt><dd>“{d.distribution.kew.lifeform}”<span class="src">{' · '}in Kew's words</span></dd></div>{/if}
         {#if sheet.arch}<div><dt>Group</dt><dd><a class="grouped" id="group-chip" href="#s-cultivation">{groupLine(sheet.arch)}</a></dd></div>{/if}
         {#if !(collection.ready && mine.length)}<div><dt>Your plants</dt><dd><a href="/plants/new?{addQuery}" onclick={(e) => addLeavesExample(e, `/plants/new?${addQuery}`)}>Add one</a>{#if data.siblings.length || data.near.length}{' · '}<a href="#s-related">related species</a>{/if}</dd></div>{/if}
@@ -951,7 +982,7 @@
       {#if coarse}Each figure is the median across the {count(d.climate.cells)} areas of the {count(d.climate.records)} in-range records placed only to within {coarse.km} km, each area the mean of the land <Term k="cell">cells</Term> around it, with the <Term k="range">10th–90th percentile span</Term> across those areas under it where it differs. No cold floor or other daily extreme is derived from such records. The typical area, near {d.climate.at.lat}, {d.climate.at.lon}, is the one whose coldest month is nearest the median.
       {:else}Each figure is the median across the {count(d.climate.cells)} grid <Term k="cell">cells</Term> {#if d.climate.seaCells}on land that hold in-range records ({count(d.climate.records)} records in those cells; {d.climate.seaCells} more {d.climate.seaCells === 1 ? 'cell holds' : 'cells hold'} records but no land by the elevation layer, so those records sit at sea and the {d.climate.seaCells === 1 ? 'cell is' : 'cells are'} left out){:else}holding the {count(d.climate.records)} in-range records{/if}, with the <Term k="range">10th–90th percentile span</Term> across those cells under it where it differs. A dash is a month one or more of those cells has no figure for in the grid (a variable CHELSA does not carry there), so no median is taken rather than one over fewer cells. Extremes and elevation were read at <Term k="typicalSpot">a typical spot in the range</Term>, cell {d.climate.cell} ({d.climate.at.lat}, {d.climate.at.lon}).{/if}
       {#if d.climate.extremes}Over {d.climate.extremes.years} years there: absolute minimum {temp(d.climate.extremes.minAbs, u, 1)}, 1st-percentile night {temp(d.climate.extremes.minP01, u, 1)}, 99th-percentile day {temp(d.climate.extremes.maxP99, u, 1)}.{/if}{#if u === 'us'}{' '}Shown in Fahrenheit and inches; the sources measure in °C and mm.{/if}
-      The small charts under the year are each scaled to this species, from the lowest to the highest figure each draws (its 10th to 90th percentile included), and never tighter than {SPAN_WORDS}. A chart that needed more says "wider scale".
+      The small charts under the year are each scaled to this species, from the lowest to the highest figure each draws (its 10th to 90th percentile included), and never tighter than {SPAN_WORDS}. Each prints its scale's two ends at its right edge.
       Normals: {d.climate.src.normals}. Across the range: {srcWords(rangeWords(d.climate.src.envelope))}.{#if d.climate.src.extremes}{' '}Extremes: {srcWords(d.climate.src.extremes)}.{/if}{#if d.climate.src.elevation}{' '}Elevation: {srcWords(d.climate.src.elevation, u)}.{/if}
       </div>
     </details>
@@ -1009,7 +1040,7 @@
             <span class="small muted">{' · '}ETOPO 2022, across {er.cells.toLocaleString('en-GB')} cells, on a scale from 0 to {ex(top)}</span></div>
         {/if}
         {#if d.centroid}<div class="wide"><b>Densest part</b>{d.centroid.lat}, {d.centroid.lon}<span class="small muted">{' · '}the map's marker, {d.centroid.n} records ({Math.round(d.centroid.share * 100)}% of {noWild ? 'them' : 'those in range'})</span></div>{/if}
-        {#if d.distribution.introduced.length}<div class="wide" id="introduced"><b>Introduced in</b>{d.distribution.introduced.map((r) => unitName(r.name)).join(', ')}<span class="small muted">{' · '}WCVP, RBG Kew</span></div>{/if}
+        {#if d.distribution.introduced.length}<div class="wide" id="introduced"><b>Introduced in</b>{d.distribution.introduced.slice(0, FOLD_AT).map((r) => unitName(r.name)).join(', ')}{#if d.distribution.introduced.length > FOLD_AT}<span class="foldrest" hidden={!listsOpen.introduced}>, {d.distribution.introduced.slice(FOLD_AT).map((r) => unitName(r.name)).join(', ')}</span>{/if}{@render more('introduced', d.distribution.introduced.length)}<span class="small muted">{' · '}WCVP, RBG Kew</span></div>{/if}
       </div>
       <!-- When wild plants were seen in flower, by month (round eighty-seven, stage 2; the links agent's section). -->
       <div class="wgflower"><Flowering dossier={d} /></div>
@@ -1028,7 +1059,7 @@
   <div class="factgrid" id="evidence-grid">
     <!-- Round 117 (SPECIES 22): the ground, as the Ground answer gives it, with what is not read yet (rule 2). -->
     {#if d.climate.status === 'ok'}<div class="wide" id="ground"><b>Ground</b>{#if groundM != null}{groundM.toLocaleString('en-GB')} m, the elevation of the typical cell<span class="small muted">{' · '}ETOPO 2022, the cell's mean</span>{:else}Not in this page's record{/if}<span class="small muted">{' · '}{#if d.climate.status === 'ok' && d.climate.elevationRange}the range across the cells is above; the soil's pH and texture: not read yet{:else}the range across the cells, and the soil's pH and texture: not read yet{/if}</span></div>{/if}
-    <div class:wide={longRange}><b>Native</b>{#if d.distribution.native.length}{d.distribution.native.map((r) => unitName(r.name)).join(', ')}{#if cultigen}{asCultigen}<span class="small muted" id="cultigen-note">{' · '}Kew's World Checklist lists it only as a cultigen (its words below): the region is where the crop comes from, not a wild range</span>{/if}{#if d.distribution.verified === false}<span class="small muted">{' · '}stated native by a national checklist, not by WCVP: unverified</span>{/if}{:else if d.distribution.reported?.length}<span class="muted">Not verified.</span><span class="small muted">{' '}Reported present (native status not stated): {d.distribution.reported.map((r) => unitName(r.name)).join(', ')}</span>{:else}{distWords}{/if}{#if d.distribution.introduced.length}<span class="small muted">{' · '}introduced: {d.distribution.introduced.map((r) => unitName(r.name)).join(', ')}</span>{/if}{#if d.distribution.native.length || d.distribution.introduced.length || d.distribution.reported?.length}<span class="small muted" id="units-note">{' · '}{UNITS_NOTE} (<a class="help" href="/about/how#regions">how</a>).</span>{/if}</div>
+    <div class:wide={longRange}><b>Native</b>{#if d.distribution.native.length}{d.distribution.native.map((r) => unitName(r.name)).join(', ')}{#if cultigen}{asCultigen}<span class="small muted" id="cultigen-note">{' · '}Kew's World Checklist lists it only as a cultigen (its words below): the region is where the crop comes from, not a wild range</span>{/if}{#if d.distribution.verified === false}<span class="small muted">{' · '}stated native by a national checklist, not by WCVP: unverified</span>{/if}{:else if d.distribution.reported?.length}<span class="muted">Not verified.</span><span class="small muted">{' '}Reported present (native status not stated): {d.distribution.reported.map((r) => unitName(r.name)).join(', ')}</span>{:else}{distWords}{/if}{#if d.distribution.introduced.length}<span class="small muted">{' · '}introduced: {#if d.distribution.introduced.length > FOLD_AT}{d.distribution.introduced.length} regions, <a href="#introduced">listed above</a>{:else}{d.distribution.introduced.map((r) => unitName(r.name)).join(', ')}{/if}</span>{/if}{#if d.distribution.native.length || d.distribution.introduced.length || d.distribution.reported?.length}<span class="small muted" id="units-note">{' · '}{UNITS_NOTE} (<a class="help" href="/about/how#regions">how</a>).</span>{/if}</div>
     {#if d.centroid}<div class:wide={longRange}><b>Map marker</b>{d.centroid.lat}, {d.centroid.lon}<span class="small muted">{' · '}in the densest population, {d.centroid.n} records ({Math.round(d.centroid.share * 100)}% of {noWild ? 'them' : 'those in range'})</span></div>{/if}
     <!-- A range Kew files under another of the species' names says which (round sixty-eight). -->
     {#if d.distribution.doubtful?.length}<div class:wide={longList(d.distribution.doubtful.length)}><b>Doubtfully present in</b>{d.distribution.doubtful.map((r) => unitName(r.name)).join(', ')}<span class="small muted">{' · '}recorded by WCVP as doubtfully present: not part of the range records are tested against</span></div>{/if}
@@ -1241,6 +1272,8 @@
   {#if d.parents}<Parents parents={d.parents} pages={data.parentPages} units={u} />{/if}
   </div>
   </section>
+  <!-- Round 186 (the review hand-off's 71.13): no band with nothing in it; a page with no papers drew an empty one, 88 px. -->
+  {#if (refused('openalex') && !papers.length && !litOff) || papers.length}
   <section class="sband b-sunk">
   {#if refused('openalex') && !papers.length && !litOff}
     <!-- Literature off (round seventy-eight, the owner's decision 2) has no section: nothing is asked, and the record of
@@ -1262,6 +1295,7 @@
     <Literature name={d.name.scientific} papers={papers} counts={d.literatureCounts!} at={d.upstream['openalex']?.at} />
   {/if}
   </section>
+  {/if}
   <section class="sband b-plain">
   <!-- The facts that led the page until round fifty, and the sentence about derivation: here, where someone checking the page looks. -->
   <h2 class="sec" id="s-facts">The record</h2>
@@ -1306,6 +1340,13 @@
   .top > .idcard { grid-area: card; min-width: 0; }
   .top > .sixw { grid-area: six; min-width: 0; margin: 18px 0 0; }
   .top > .lead { grid-area: lead; min-width: 0; }
+  /* Round 186 (the review hand-off's 71.9): the two columns from 701 px, the photograph 320 px wide to 859 px. Between the
+     phone's cap and the desktop's columns an upright tablet opened on one photograph 540 to 580 px tall, the name under it. */
+  @media (min-width: 701px) and (max-width: 859.98px) {
+    .top { grid-template-areas: 'card' 'lead' 'six'; margin-top: 20px; }
+    .top.withhero { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); grid-template-areas: 'hero card' 'hero lead' 'six six'; grid-template-rows: auto 1fr auto; column-gap: 28px; align-items: start; }
+    .top > .sixw { margin-top: 22px; }
+  }
   @media (min-width: 860px) {
     .top { grid-template-areas: 'card' 'lead' 'six'; margin-top: 26px; }
     .top.withhero { grid-template-columns: minmax(0, 500px) minmax(0, 1fr); grid-template-areas: 'hero card' 'hero lead' 'six six'; grid-template-rows: auto 1fr auto; column-gap: 48px; align-items: start; }
@@ -1342,6 +1383,9 @@
   .spcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; }
   .gchip { margin-left: auto; display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border-radius: 999px; background: var(--band-warm); color: var(--ink) !important; font-size: var(--fs-sm); font-weight: 600; text-decoration: none !important; box-shadow: 0 0 0 1px var(--rule); }
   .gchip .gs { display: none; }
+  .yougrow1 { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 4px; margin-left: 12px; min-height: 30px; padding: 0 12px; border-radius: 999px; background: var(--band-sunk); color: var(--ink); font-size: var(--fs-sm); font-weight: 600; }
+  .yougrow1 a { color: var(--ink); }
+  .yougrow1 .accno { font-weight: 400; font-variant-numeric: tabular-nums; }
   @media (max-width: 700px) { .gchip .gl { display: none; } .gchip .gs { display: inline; } }
   .cultgrow { margin: 12px 0 0; font-size: var(--fs-md); }
   /* The name card. */
@@ -1405,7 +1449,8 @@
   .actlab { margin: 0 0 6px; font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); }
   /* What it is: the quotation at the left, the short list at the right. */
   .whatcols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px 48px; }
-  @media (min-width: 860px) { .whatcols { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); } .whatcols.nosum { grid-template-columns: minmax(0, 34rem); } }
+  /* Round 186 (71.14 c): with no summary the facts stand in two columns across the width, not one beside nothing. */
+  @media (min-width: 860px) { .whatcols { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); } .whatcols.nosum { grid-template-columns: minmax(0, 1fr); } .whatcols.nosum .whatlist { columns: 2 18rem; column-gap: 48px; } .whatcols.nosum .whatlist > div { break-inside: avoid; } }
   .whattext { margin: 0 0 8px; font-size: var(--fs-base); line-height: 1.6; color: var(--ink); max-width: 66ch; }
   .whatlist { margin: 0; }
   .whatlist > div { padding: 8px 0; border-top: 1px solid var(--rule); }
@@ -1470,6 +1515,9 @@
   .fact .v { font-size: var(--fs-base); margin-top: 4px; overflow-wrap: anywhere; }
   @media (max-width: 640px) { .fact { border-right: 0; border-bottom: 1px solid var(--rule); } .fact:last-child { border-bottom: 0; } }
   .relhead { margin: 12px 0 6px; font-size: var(--fs-md); }
+  .rfig { display: block; margin-top: 2px; font-size: var(--fs-xs); line-height: 1.35; color: var(--ink2); font-variant-numeric: tabular-nums; }
+  :global(html:not([data-ready])) .foldrest[hidden] { display: inline !important; }
+  :global(html:not([data-ready])) .foldbtn { display: none; }
   .relstrip { display: grid; grid-auto-flow: column; grid-auto-columns: 132px; gap: 10px; overflow-x: auto; padding: 2px 2px 10px; scroll-snap-type: x proximity; }
   .reltile { display: block; overflow: hidden; color: inherit; scroll-snap-align: start; }
   .reltile:hover { text-decoration: none; color: inherit; }
@@ -1548,6 +1596,12 @@
   h2.sec { scroll-margin-top: 64px; }
   /* 44 px under a finger: the section row, the register links and the photograph strip (round sixty; a11y 6). */
   @media (pointer: coarse) {
+    /* Round 186 (the review hand-off's 71.10 and 71.11): each half of a chip 44 px tall under a finger, the chip itself as
+       tall, the value at least 24 px wide; the trail's family and genus take 44 px as an invisible margin. */
+    .chip { min-height: var(--tap); }
+    .chip > a { position: relative; display: inline-block; min-width: 24px; text-align: center; }
+    .chip > a::after, .spcrumb .trail a::after, .yougrow1 a::after { content: ''; position: absolute; left: -2px; right: -2px; top: 50%; height: var(--tap); transform: translateY(-50%); }
+    .spcrumb .trail a, .yougrow1 a { position: relative; } /* the plant numbers in "You grow" too (r81u 5) */
     nav.tabs a { min-height: var(--tap); }
     .links a { min-height: var(--tap); display: inline-flex; align-items: center; }
   }
@@ -1578,10 +1632,17 @@
     /* The table whole on the sheet, not cut at a scroll box's edge (W5, A16e); the phone's folded lines as a wide screen shows them. */
     /* The related strips wrap on paper rather than run off the sheet's edge. */
     .relstrip { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); overflow: visible; }
-    .restnames { display: inline !important; }
+    .restnames, .foldrest { display: inline !important; }
+    .foldbtn { display: none; }
     details.why:not([open]), details.howmade:not([open]) { display: none; }
     .acc > summary { padding: 10px 14px 4px; }
     .acc .body { border-top: 0; }
+    /* Round 186 (the review hand-off's 71.15): the photograph about 300 px wide beside the name, its credit under it, at
+       any paper width; A4's 794 px drew it across the page, about 60% of page one. */
+    .top.withhero { display: grid; grid-template-columns: 300px minmax(0, 1fr); grid-template-areas: 'hero card' 'hero lead' 'six six'; grid-template-rows: auto 1fr auto; column-gap: 24px; align-items: start; }
+    .hero.photo:not(.failed) { margin: 0; }
+    .phbox { aspect-ratio: 4 / 3; height: auto; border-radius: var(--r-card); }
+    .phpill { display: none; }
   }
   @supports selector(::details-content) {
     @media print {

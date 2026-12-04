@@ -35,8 +35,8 @@ describe('r103a: a descriptive title on every species page', () => {
     expect(t).toBe('Echeveria elegans (Mexican snowball): habitat climate');
     expect(t.length).toBeLessThanOrEqual(TITLE_ROOM);
     // Within the room, the full list as before.
-    expect(speciesTitle(page({ sci: 'Copiapoa cinerea' }))).toBe('Copiapoa cinerea: habitat rain, cold nights and light');
-    expect(speciesTitle(page({ sci: 'Copiapoa cinereax', common: 'Grey' }))).toBe('Copiapoa cinereax (Grey): habitat climate and photographs');
+    expect(speciesTitle(page({ sci: 'Copiapoa cinerea' }))).toBe('Copiapoa cinerea: native range, rainfall, habitat climate'); // round 188 (73.7): what the page holds in a grower's words, the cold pages titled by coldTitle
+    expect(speciesTitle(page({ sci: 'Copiapoa cinereax', common: 'Grey' }))).toBe('Copiapoa cinereax (Grey): rainfall and habitat climate'); // round 188 (73.7): what the page holds in a grower's words, the cold pages titled by coldTitle
   });
 
   it('where nothing fits, the shortest true description is added and the names are never cut', () => {
@@ -48,12 +48,14 @@ describe('r103a: a descriptive title on every species page', () => {
   });
 
   it('a common name only where the page holds one, and not the genus again', () => {
-    expect(speciesTitle(page({ sci: 'Welwitschia mirabilis', common: 'Welwitschia' }))).toBe('Welwitschia mirabilis: habitat rain, cold nights and light');
+    expect(speciesTitle(page({ sci: 'Welwitschia mirabilis', common: 'Welwitschia' }))).toBe('Welwitschia mirabilis: rainfall and habitat climate'); // round 188 (73.7): what the page holds in a grower's words, the cold pages titled by coldTitle
     expect(speciesTitle(page({ sci: 'Lithops lesliei', climate: { status: 'none' } }))).not.toContain('(');
   });
 
   it('each part is true of the page: no light without DLI, no cold nights without the extremes, no photographs without one', () => {
-    expect(speciesTitle(page({ sci: 'Copiapoa cinerea', climate: { status: 'ok', months: months(false), extremes: null } }))).toBe('Copiapoa cinerea: habitat rain');
+    const noCold = speciesTitle(page({ sci: 'Copiapoa cinerea', climate: { status: 'ok', months: months(false), extremes: null } }));
+    expect(noCold).toBe('Copiapoa cinerea: native range, rainfall, habitat climate'); // round 188 (73.7): what the page holds in a grower's words, the cold pages titled by coldTitle
+    expect(noCold).not.toMatch(/light|cold/);
     const long = speciesTitle(page({ sci: 'Echeveria elegans', common: 'Mexican snowballs', photos: 0 }));
     expect(long).not.toContain('photographs');
   });
