@@ -20,7 +20,7 @@ const W: BriefIn = { name: F.name, months: F.months, annualRain: F.annualRain, e
 describe('r114b Welwitschia mirabilis', () => {
   it('the paragraph and its source line read exactly as the addition gives them', () => {
     const b = habitatBrief(W, 'metric')!;
-    expect(b.text).toBe('In habitat, Welwitschia mirabilis has a coldest night of the year averaging 4.0 °C at a typical spot, over 44 years. The lowest was 2.1 °C, in 1991; the next lowest 2.2 °C, in 1982. No frost nights in those years. One night in 100 is colder than 5.5 °C, the cold floor. That places its habitat in USDA zone 10b and RHS H2. Rain is 80 mm a year at the median across its range, and 7 months bring under 5 mm. The hottest 1 day in 100 reaches 41.2 °C. Kew places it in desert or dry shrubland; it is native to Angola and Namibia.');
+    expect(b.text).toBe('In habitat, Welwitschia mirabilis has a coldest night of the year averaging 4.0 °C at a typical spot, over 44 years. The lowest was 2.1 °C, in 1991; the next lowest 2.2 °C, in 1982. No frost nights in those years. One night in 100 is colder than 5.5 °C, the cold floor. That places its habitat in USDA zone 10b and RHS H2. Rain is 80 mm a year at the median across its range, and 7 months bring under 5 mm. The hottest 1 day in 100 reaches 41.2 °C. Kew gives its climate as “desert or dry shrubland”; it is native to Angola and Namibia.');
     expect(b.sources.join(' · ')).toBe('NASA POWER, daily 1981–2024 · CHELSA V2.1, 1981–2010 · Kew, Plants of the World Online');
     expect(b.runs.filter((r) => r.i).map((r) => r.t)).toEqual(['Welwitschia mirabilis']);
     expect(b.runs.filter((r) => r.b).map((r) => r.t)).toEqual(['4.0 °C', '2.1 °C', '5.5 °C', 'USDA zone 10b', 'RHS H2', '80 mm a year', '41.2 °C']);
@@ -37,7 +37,8 @@ describe('r114b Welwitschia mirabilis', () => {
       expect(t).toContain(u === 'us' ? '41.9 °F' : '5.5 °C'); // the cold floor, 5.5 °C = 41.9 °F
       expect(six.cold.floor).toBe(5.5);
     }
-    expect(habitatBrief(W, 'us')!.text).toContain('3.1 in a year'); // 80 mm, as the Rain answer prints inches
+    expect(habitatBrief(W, 'us')!.text).toContain('3.1 inches a year'); // 80 mm; round 182 (68.40): "inches" in full in a sentence
+    expect(habitatBrief(W, 'us')!.text).toContain('under 0.20 in (5 mm)'); // the rule's threshold in the reader's unit, its own figure kept
   });
 });
 

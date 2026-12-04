@@ -97,7 +97,7 @@ describe('what "no frost" is a statement about', () => {
     const f = reduceMet({ properties: { timeseries: ts } } as never, 0);
     expect(f.firstFrost).toBe('2026-10-15');
     expect(f.days.find((d) => d.date === '2026-10-14')!.tmin).toBe(5);
-    expect(frostRisk(f, []).text).toBe('Frost forecast: -1.0 °C between 21:00 Wednesday and 03:00 Thursday solar time (2026-10-15, MET Norway).');
+    expect(frostRisk(f, []).text).toBe('Frost forecast: −1.0 °C between 21:00 Wednesday and 03:00 Thursday solar time (2026-10-15, MET Norway).');
     expect(f.hoursCovered).toBe(24);
   });
 });

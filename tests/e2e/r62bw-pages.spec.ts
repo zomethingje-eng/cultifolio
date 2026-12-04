@@ -97,7 +97,7 @@ test.describe('desktop, 1280 × 800, the fixture', () => {
     await page.goto('/species/copiapoa-cinerea');
     await ready(page);
     // Round 106: the glance row and its bars are gone; "Habitat in short" heads the four figures.
-    await expect(page.locator('#hline-t')).toHaveText('Habitat in short');
+    await expect(page.locator('#hline-t')).toHaveText('The habitat in six figures'); // round 182 (68.33 (10)): one word from "Habitat in brief" until then
     await expect(page.getByText('In the wild', { exact: true })).toHaveCount(0);
     await expect(page.locator('.gcards, .gauge')).toHaveCount(0);
   });

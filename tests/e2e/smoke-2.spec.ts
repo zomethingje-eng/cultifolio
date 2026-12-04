@@ -546,8 +546,8 @@ test('a night under the place\'s floor "reaches the floor", not frost, and a flo
   await page.fill('#e-floor', '-5');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.locator('.notice')).toContainText('Frost forecast.');
-  await expect(page.locator('.notice')).toContainText('Frost forecast: -2.0 °C');
-  await expect(page.locator('.notice')).toContainText('above -5.0 °C, the coldest this space gets');
+  await expect(page.locator('.notice')).toContainText('Frost forecast: −2.0 °C');
+  await expect(page.locator('.notice')).toContainText('above −5.0 °C, the coldest this space gets');
   await expect(page.locator('.pill', { hasText: 'frost forecast' })).toBeVisible();
   await expect(page.locator('.pill', { hasText: 'frost: clear' })).toHaveCount(0);
   // a warning in force is said with the floor set; and an answer for the OLD coordinates that lands after the edit is

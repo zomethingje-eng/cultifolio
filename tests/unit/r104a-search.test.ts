@@ -67,7 +67,7 @@ describe('3. a species row says figures', () => {
     expect(rowFigures({ climate: 'ok', low: 4.4, rain: 941, yr: 'winter' }, 'us')).toBe('record low 39.9 °F · 37.0 in a year · wet winters');
   });
   it('an older index: only what it holds', () => {
-    expect(rowFigures({ climate: 'ok', low: -2 }, 'metric')).toBe('record low -2.0 °C');
+    expect(rowFigures({ climate: 'ok', low: -2 }, 'metric')).toBe('record low −2.0 °C'); // round 182 (68.32): the true minus
     expect(rowFigures({ climate: 'ok' }, 'metric')).toBe('');
   });
   it('no habitat climate: its first native region and its photographs, never "no habitat climate"', () => {

@@ -11,6 +11,7 @@
   import { runs, type Year } from '$core/sheet';
   import type { Accession } from '$lib/db/types';
   import { toast } from '$lib/ui/toast.svelte';
+  import { units } from '$lib/ui/units.svelte';
 
   /** `year`: the species page's reading of the habitat (`growingYear`), null when there is none; `readerLat`: where the months are read for; `why`: why there is no reading, when there is none (for the sentence). */
   let { plant, year, readerLat, why = null }: { plant: Accession; year: Year | null; readerLat: number | null; why?: string | null } = $props();
@@ -66,7 +67,7 @@
     {#if set}
       <p id="season-set"><b>{seasonWords(set.season).replace(/^a /, 'A ').replace(/^no rest/, 'No rest')}</b>{#if set.season !== 'none'}, resting {set.rest.length ? runs(set.rest) : 'in no month'}{/if}; {fromWords(set)}. {#if set.season !== 'none'}Today does not count it as due in those months, and says it is resting.{:else}Today counts it as due by its rhythm all year, outside any months its space is kept dry.{/if} <button class="linkish" type="button" id="season-change" onclick={open}>Change</button></p>
     {:else if suggestion}
-      <p id="season-suggested"><b>Suggested: {seasonWords(suggestion.season)}</b>{#if suggestion.rest.length}, resting {runs(suggestion.rest)}{/if}, {ruleWords(suggestion)}.</p>
+      <p id="season-suggested"><b>Suggested: {seasonWords(suggestion.season)}</b>{#if suggestion.rest.length}, resting {runs(suggestion.rest)}{/if}, {ruleWords(suggestion, units.current)}.</p>
       <p class="small muted">A suggestion read from the habitat's rain and temperature, not from this plant: nothing changes until you confirm it. Confirmed, Today does not count it as due in its rest months.</p>
       <p class="acts"><button class="btn small" type="button" id="season-confirm" onclick={confirm} aria-disabled={busy}>Confirm</button> <button class="btn small" type="button" id="season-other" onclick={open}>Set another</button></p>
     {:else}

@@ -33,7 +33,6 @@ export const DISCLOSURES: Disclosure[] = [
   { file: 'src/routes/species/[slug]/+page.svelte', cls: 'figures', at: 'species', sel: 'details#evidence-fold' },
   // The same fold drawn open, where the evidence says a source was not asked or did not answer, or no record counts (rule 2).
   { file: 'src/routes/species/[slug]/+page.svelte', cls: 'figures', at: 'species-unchecked', sel: 'details#evidence-fold[open]', unreached: 'The evidence fold drawn open where it says a source was not asked or did not answer (rule 2): it is open before any press, and the closed one beside it in the source is pressed on the species page.' },
-  { file: 'src/routes/species/[slug]/+page.svelte', cls: 'figures', at: 'species', sel: 'details#regions-fold' },
   // Round 160: a page with no habitat climate holds the climate section's words in a fold the band opens.
   { file: 'src/routes/species/[slug]/+page.svelte', cls: 'figures', at: 'species-unchecked', sel: 'details#s-climate' },
   // Round 158: how each of "How cold it gets"'s figures is worked out, and the halves of the year in words.

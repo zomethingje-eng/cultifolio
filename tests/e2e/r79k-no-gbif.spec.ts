@@ -34,9 +34,9 @@ test('the species page says GBIF\'s records, the map, the climate and the neares
   // Round eighty-four (P7, A10): one line under the name with the reason behind "Why", and "not checked" said there alone.
   await expect(page.locator('#records-unchecked > p')).toContainText("GBIF's records not asked. So this page has no record map, no habitat climate and no cultivation sheet");
   await expect(page.locator('#records-unchecked details.why')).toContainText(WHY);
-  await expect(page.locator('#no-gbif-climate')).toContainText("No habitat climate: it is read only from GBIF's records (see under the name)");
-  await expect(page.locator('#records-caption')).toContainText('No records drawn: see under the name.');
-  await expect(page.locator('.factgrid')).toContainText('No records, no map marker and no climate across the range: see under the name.');
+  await expect(page.locator('#no-gbif-climate')).toContainText("No habitat climate: it is read only from GBIF's records (see the note at the top)");
+  await expect(page.locator('#records-caption')).toContainText('No records drawn: see the note at the top.');
+  await expect(page.locator('.factgrid')).toContainText('No records, no map marker and no climate across the range: see the note at the top.');
   await expect(page.locator('.facts')).toContainText('not asked');
   await expect(page.locator('#near-not-checked')).toContainText('Not compared');
   // Round eighty-five (S9, W13): GBIF's records were not asked (a skip), and the glossary's word for a skip is "not asked":

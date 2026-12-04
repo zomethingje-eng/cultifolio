@@ -83,10 +83,11 @@ export const floweringWhat = (source: 'gbif' | 'api') =>
   source === 'gbif' ? "research grade, openly licensed (CC0, CC BY or CC BY-NC), counted under the page's GBIF keys." : 'research grade, not captive.';
 
 /** Twelve months of nothing, said with its source (rule 2: never "does not flower"). */
+/** Round 182 (the review hand-off's 68.19): the empty state leads with what it is, a count of none, and its source. */
 export const floweringZero = (source: 'gbif' | 'api') =>
   source === 'gbif'
-    ? "No research-grade observation of a wild plant that iNaturalist shares with GBIF is annotated flowering under this page's GBIF keys, in GBIF's download."
-    : 'No research-grade observation of a wild plant is annotated flowering on iNaturalist.';
+    ? "No flowering observation counted (iNaturalist research grade, via GBIF): not one of iNaturalist's research-grade observations of a wild plant under this page's GBIF keys is annotated flowering, in GBIF's download."
+    : "No flowering observation counted (iNaturalist research grade): not one of iNaturalist's research-grade observations of a wild plant is annotated flowering.";
 
 /** Whose months the strip shows. */
 export const floweringMonthsWords = (south: boolean) =>

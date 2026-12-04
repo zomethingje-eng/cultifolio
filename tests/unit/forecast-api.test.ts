@@ -70,7 +70,7 @@ describe('/api/forecast', () => {
     const us = (await (await call(upstream, 'lat=48.5&lon=2.2&units=us', c.platform)).json()) as Body;
     expect(calls).toBe(1);
     expect(metric.risk?.level).toBe('frost');
-    expect(metric.risk?.text).toContain('-2.0 °C');
+    expect(metric.risk?.text).toContain('−2.0 °C'); // round 182 (68.32): the true minus
     expect(us.risk?.text).toContain('28.4 °F');
     expect(us.forecast).toEqual(metric.forecast);
     // what sits in the cache carries no verdict at all

@@ -16,10 +16,10 @@
  * 3. "That places its habitat in USDA zone Z and RHS B." (the hardiness the page shows)
  * 4. "Rain is X a year at the median across its range" and ", and N months bring under 5 mm"
  * 5. "The hottest 1 day in 100 reaches X." (`extremes.maxP99`)
- * 6. "Kew places it in P; it is native to L." (Kew's climate phrase; the native list)
+ * 6. "Kew gives its climate as “P”; it is native to L." (Kew's climate field, quoted; the native list)
  * "In habitat, Name" opens whichever of 1 and 4 comes first.
  */
-import { temp, rain, type Units } from '$core/units';
+import { temp, rain, rainSay, ruleRain, type Units } from '$core/units';
 import { usdaOfShown } from '$dossier/hardiness';
 import { yearLowsOf } from './cold-words';
 
@@ -113,7 +113,10 @@ export function habitatBrief(b: BriefIn, u: Units): Brief | null {
     const frost = frostCount(e);
     const ownLine = !!(yl && meanC != null);
     if (frost === 0) say(ownLine ? '. No frost nights in those years' : ', with no frost nights');
-    else if (frost != null) say(ownLine ? `. ${frost.toLocaleString('en-GB')} frost night${frost === 1 ? '' : 's'} in those years` : `, with ${frost.toLocaleString('en-GB')} frost night${frost === 1 ? '' : 's'}`);
+    // Round 182 (68.36): a total over 44 years read as a year's ("with 6,279 frost nights"): a year's share where it is one
+    // or more a year, the count in those years where it is rarer.
+    else if (frost != null && e.years > 0 && frost / e.years >= 1) say(`${ownLine ? '. Frost' : ', with frost'} on about ${Math.round(frost / e.years).toLocaleString('en-GB')} night${Math.round(frost / e.years) === 1 ? '' : 's'} a year`);
+    else if (frost != null) say(ownLine ? `. ${frost.toLocaleString('en-GB')} frost night${frost === 1 ? '' : 's'} in those years` : `, with ${frost.toLocaleString('en-GB')} frost night${frost === 1 ? '' : 's'} in those years`);
     say('. ');
     say('One night in 100 is colder than '); fig(t1(e.minP01, u)); say(', the cold floor. ');
     if (b.landFraction != null && b.landFraction < 0.8) say(`The weather cell they are read at is ${Math.round(b.landFraction * 100)}% land, and a cell part sea reads its nights warmer. `);
@@ -138,9 +141,10 @@ export function habitatBrief(b: BriefIn, u: Units): Brief | null {
     const mm = across ? b.annualRain!.p50! : added;
     const dry = m.filter((x) => x.precipMm < 5).length;
     const how = across ? ' at the median across its range' : ', its monthly medians added';
-    if (!opened) { opener(); opened = true; say(' gets '); fig(`${rain(mm, u)}`); say(` of rain a year${how}`); }
-    else { say('Rain is '); fig(`${rain(mm, u)} a year`); say(how); }
-    if (dry) say(`, and ${dry} month${dry === 1 ? '' : 's'} bring${dry === 1 ? 's' : ''} under 5 mm`);
+    // Round 182 (68.21, 68.40): "inches" in full, and the dry-month rule's threshold in the reader's unit with its own figure.
+    if (!opened) { opener(); opened = true; say(' gets '); fig(`${rainSay(mm, u)}`); say(` of rain a year${how}`); }
+    else { say('Rain is '); fig(`${rainSay(mm, u)} a year`); say(how); }
+    if (dry) say(`, and ${dry} month${dry === 1 ? '' : 's'} bring${dry === 1 ? 's' : ''} under ${ruleRain(5, u)}`);
     say('. ');
     src(chelsa);
   }
@@ -149,8 +153,9 @@ export function habitatBrief(b: BriefIn, u: Units): Brief | null {
   // 6. Kew's phrase and the native list.
   const kew = b.kewClimate?.trim() || null;
   const native = b.native?.length ? placesPhrase(b.native) : null;
-  if (kew && native) say(`Kew places it in ${kew}; it is native to ${native}.`);
-  else if (kew) say(`Kew places it in ${kew}.`);
+  // Round 182 (68.26, 68.33 (4)): the field is Kew's climate, quoted; "Kew places it in temperate" added a noun Kew did not write.
+  if (kew && native) say(`Kew gives its climate as “${kew}”; it is native to ${native}.`);
+  else if (kew) say(`Kew gives its climate as “${kew}”.`);
   else if (native) say(`It is native to ${native}.`);
   if (kew || native) src('Kew, Plants of the World Online');
   // Tidy the runs: no trailing space, adjacent plain runs joined.
@@ -196,7 +201,7 @@ export function briefDescription(b: BriefIn, u: Units): string | null {
     const across = b.annualRain?.p50 != null;
     const mm = across ? b.annualRain!.p50! : m.reduce((s, x) => s + x.precipMm, 0);
     // The monthly medians added are the median year's total, and said so (round sixty-seven; triage-66 N11).
-    parts.push(across ? `${rain(mm, u)} of rain a year (CHELSA)` : `${rain(mm, u)} of rain in the median year (CHELSA)`);
+    parts.push(across ? `${rainSay(mm, u)} of rain a year (CHELSA)` : `${rainSay(mm, u)} of rain in the median year (CHELSA)`);
   }
   // 160 at most (SPECIES 18 d's "under about 160"; round fifty-nine held 155). Too long, the zone goes first (the paragraph and the chips give it), then the end, so
   // the rain said as the median year's (round sixty-seven) is kept where the zone would push it out.

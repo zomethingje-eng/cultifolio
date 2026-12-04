@@ -206,7 +206,7 @@ test('the frost bar: a night within 72 hours or below a space\'s floor, dated, r
   answer = forecast([[1, -1.5]]);
   await page.evaluate(() => sessionStorage.clear());
   await page.goto('/plants'); await ready(page);
-  await expect(page.locator('#frostbar')).toContainText('Frost forecast: -1.5 °C');
+  await expect(page.locator('#frostbar')).toContainText('Frost forecast: −1.5 °C');
   await expect(page.locator('#frostbar')).toContainText(/\((Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday) \d{1,2} [A-Z][a-z]+, /);
   await expect(page.locator('#frostbar')).not.toHaveClass(/warn/);
   // A cold night above freezing tomorrow: the bar, amber.

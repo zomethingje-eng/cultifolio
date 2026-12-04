@@ -10,7 +10,7 @@
   import { walterLieth, monthRuns } from '$climate/walter-lieth';
   import WalterLiethDiagram from './WalterLieth.svelte';
   // `src`: the months' own source as the climate section names it (round eighty-seven, the integration; rule 1).
-  let { koppen, months, cells = 0, src = null, areas = false }: { koppen: KoppenFigures | null | undefined; months: ReadonlyArray<{ tmean: number; precipMm: number }> | null | undefined; cells?: number; src?: string | null; areas?: boolean } = $props();
+  let { koppen, months, cells = 0, src = null, areas = false, units = 'metric' }: { units?: 'metric' | 'us'; koppen: KoppenFigures | null | undefined; months: ReadonlyArray<{ tmean: number; precipMm: number }> | null | undefined; cells?: number; src?: string | null; areas?: boolean } = $props();
   const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const reasons = $derived(koppen ? koppenReasons(koppen) : []);
   const wl = $derived(walterLieth(months));
@@ -41,6 +41,7 @@
       <p class="wl"><Term k="walterLieth">Walter–Lieth</Term>: {#if runs.length}arid in {runs.map(runWords).join(' and ')}, where the month&rsquo;s rain in mm is under twice its mean temperature in °C ({minus(wl.arid.slice(0, 1).map((i) => `${MONTH[i]} ${wl.months[i].p} mm against 2 × ${(wl.months[i].twoT / 2).toFixed(1)} = ${wl.months[i].twoT.toFixed(1)}`).join(''))}){:else}no arid month: every month&rsquo;s rain in mm is at least twice its mean temperature in °C{/if}. The scale of Walter and Lieth&rsquo;s climate diagrams (1960–1967), 10 °C to 20 mm.</p>
       <WalterLiethDiagram {months} arid={runs.map(runWords)} />
     {/if}
+    {#if units === 'us'}<p class="note" id="climate-class-units">Köppen&rsquo;s and Walter&ndash;Lieth&rsquo;s thresholds are in °C and mm, so their working here is too.</p>{/if}<!-- round 182 (68.26) -->
     {#if src}<p class="note" id="climate-class-src">The months read: {src}.</p>{/if}
   </section>
 {/if}

@@ -41,9 +41,12 @@ describe('r113a yearLows', () => {
     const s = lowsScale([2.1, 6.3, 5.5, 4.0]);
     expect(s.min).toBeLessThanOrEqual(2.1);
     expect(s.max).toBeGreaterThanOrEqual(6.3);
-    expect(s.ticks.every((t) => Number.isInteger(t / 2))).toBe(true);
+    // Moved in round 182 (68.16): the step is chosen from the range, at most six ticks, 1, 2 or 5 times a power of ten.
+    expect(s.ticks.every((t) => Number.isInteger(t))).toBe(true);
+    expect(s.ticks.length).toBeLessThanOrEqual(6);
     const wide = lowsScale([-25, -3]);
     expect(wide.ticks.every((t) => Number.isInteger(t / 5))).toBe(true);
+    expect(wide.labels[0]).toBe('−25');
   });
 });
 

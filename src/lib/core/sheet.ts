@@ -21,7 +21,7 @@ import { MON, runs, forReader } from './runs';
 export { runs, forReader };
 import { lapseCause, causeSentence, causeTag, causeShort, type LapseCause } from './lapse';
 import { archFor, type ArchGuess, type KewWords } from './arch';
-import { temp, deltaT, rain, ruleRain, ruleDeltaT, METRIC, type Units } from './units';
+import { temp, deltaT, rain, rainSay, ruleRain, ruleDeltaT, METRIC, type Units } from './units';
 
 export interface Month {
   tmax: number;
@@ -226,7 +226,7 @@ let U: Units = METRIC;
 const T = (c: number) => temp(c, U, 0);
 const T1 = (c: number) => temp(c, U, 1);
 const DT = (dc: number) => deltaT(dc, U, 1);
-const RAIN = (mm: number) => rain(mm, U);
+const RAIN = (mm: number) => rainSay(mm, U); // round 182 (68.21): "inches" in full in a sentence
 
 /**
  * The cold figure a page leads with, with its provenance. `habitat` is the 1st-percentile night when the daily extremes
@@ -316,6 +316,8 @@ export function cultivationSheet(input: SheetInput): { rows: Row[]; arch: ArchGu
 
   /* ---- its year ---- */
   if (m && year) {
+    // Round 182 (68.34): the share the two figures give, never a fixed "70%" beside figures that work out to 72%.
+    const wetPct = year.annualMm > 0 ? Math.round((year.wetMm / year.annualMm) * 100) : 0;
     const home = year.south ? 'southern' : 'northern';
     const away = year.south ? 'northern' : 'southern';
     const at = runs(year.growMonths);
@@ -348,27 +350,27 @@ export function cultivationSheet(input: SheetInput): { rows: Row[]; arch: ArchGu
       lead = `${RAIN(year.annualMm)} of rain in the median year, under the rule's ${ruleRain(120, U)}, so no rainy season is read; the cooler six months are ${yours}.`;
     } else if (year.spread) {
       // What the rule reads: the rain is spread, so no short rainy season; eight wet months can still be a long one (round sixty; the round forty-two review).
-      s = `The rain rule reads no short rainy season: 70% of the median year's rain (${RAIN(year.wetMm)} of ${RAIN(year.annualMm)}) takes ${year.growMonths.length} months, ${at}. Mean temperature moves ${DT(year.rangeT)} between the warmest and coldest month. ${hemi}`;
+      s = `The rain rule reads no short rainy season: ${wetPct}% of the median year's rain (${RAIN(year.wetMm)} of ${RAIN(year.annualMm)}; the rule asks for 70%) takes ${year.growMonths.length} months, ${at}. Mean temperature moves ${DT(year.rangeT)} between the warmest and coldest month. ${hemi}`;
       short = `Rain rule: rain spread over ${year.growMonths.length} months, so no short rainy season (${forYou}).`;
       // Not a second year's total beside the glance card's (round eighty; the desktop review's 12: "51.6 in" on the card and
       // "51.9 in in the median year" here, and "12 months of 25 mm" against "spread over 8 months"): the months the rule counts, said as what they are.
-      lead = `Rain spread: 70% of the median year's rain takes ${year.growMonths.length} months, so no short rainy season.`;
+      lead = `Rain spread: at least 70% of the median year's rain takes ${year.growMonths.length} months, so no short rainy season.`;
     } else if (year.flat) {
-      s = `The rain rule reads a sharp season: 70% of the median year's rain (${RAIN(year.wetMm)} of ${RAIN(year.annualMm)}) falls in ${at}. The temperature curve is flat, ${DT(year.rangeT)} between the warmest and coldest month, so the growing-season rule does not infer a growing season from it. ${hemi}`;
+      s = `The rain rule reads a sharp season: ${wetPct}% of the median year's rain (${RAIN(year.wetMm)} of ${RAIN(year.annualMm)}; the rule asks for 70%) falls in ${at}. The temperature curve is flat, ${DT(year.rangeT)} between the warmest and coldest month, so the growing-season rule does not infer a growing season from it. ${hemi}`;
       short = `Rain rule: a sharp rainy season, ${forYou}; the temperature curve is flat (${DT(year.rangeT)} of range), so no growing season is inferred.`;
       lead = `A sharp rainy season, ${yours}, in a year of even temperature.`;
     } else if (year.grow === 'even') {
-      s = `The rain rule reads a rainy season with no name: 70% of the median year's rain (${RAIN(year.wetMm)} of ${RAIN(year.annualMm)}) falls in ${at}, whose mean temperature, ${T1(year.wetT)}, is within ${U === 'us' ? 'a degree Fahrenheit (half a degree Celsius)' : 'half a degree'} of the year's, ${T1(year.meanT)}, so it is neither the cooler nor the warmer part of the year. ${hemi}`;
+      s = `The rain rule reads a rainy season with no name: ${wetPct}% of the median year's rain (${RAIN(year.wetMm)} of ${RAIN(year.annualMm)}; the rule asks for 70%) falls in ${at}, whose mean temperature, ${T1(year.wetT)}, is within ${U === 'us' ? 'a degree Fahrenheit (half a degree Celsius)' : 'half a degree'} of the year's, ${T1(year.meanT)}, so it is neither the cooler nor the warmer part of the year. ${hemi}`;
       short = `Rain rule: a rainy season, ${forYou}, at the year's mean temperature, so called neither winter nor summer.`;
       lead = `A rainy season, ${yours}, neither the cool nor the warm half of the year.`;
     } else if (year.frozen) {
       // A wet season with nights below freezing is no growing season, whichever half of the year it falls in (round seventy-two; triage F1).
       const fm = monthNames(year.frozenMonths);
-      s = `The rain rule reads a rainy season and no growing season: 70% of the median year's rain (${RAIN(year.wetMm)} of ${RAIN(year.annualMm)}) falls in ${at}, the cooler part of the year, but the mean nightly low is below freezing in ${fm}, so the rule reads no growing season from it. ${hemi}`;
+      s = `The rain rule reads a rainy season and no growing season: ${wetPct}% of the median year's rain (${RAIN(year.wetMm)} of ${RAIN(year.annualMm)}; the rule asks for 70%) falls in ${at}, the cooler part of the year, but the mean nightly low is below freezing in ${fm}, so the rule reads no growing season from it. ${hemi}`;
       short = `Rain rule: a rainy season, ${forYou}, with mean nightly lows below freezing in ${fm}, so no growing season is read.`;
       lead = `Wet winters: the rain comes ${yours}, with nights below freezing; no growing season read.`;
     } else {
-      s = `The rain rule reads a ${year.grow} growing season: 70% of the median year's rain (${RAIN(year.wetMm)} of ${RAIN(year.annualMm)}) falls in ${at}, ${year.grow === 'winter' ? 'cooler' : 'warmer'} than the year (wet-season mean ${T1(year.wetT)} against a yearly mean of ${T1(year.meanT)}). ${hemi}`;
+      s = `The rain rule reads a ${year.grow} growing season: ${wetPct}% of the median year's rain (${RAIN(year.wetMm)} of ${RAIN(year.annualMm)}; the rule asks for 70%) falls in ${at}, ${year.grow === 'winter' ? 'cooler' : 'warmer'} than the year (wet-season mean ${T1(year.wetT)} against a yearly mean of ${T1(year.meanT)}). ${hemi}`;
       // The habitat's months once, and only when they differ from the reader's (round sixty; words 7).
       short = `Rain rule: a ${year.grow} growing season, ${forYou}${year.shiftable && reader !== at ? ` (${at} at the habitat, ${home})` : ''}.`;
       lead = `Wet ${year.grow === 'winter' ? 'winters' : 'summers'}: the rain comes ${yours}, read as a ${year.grow} growing season.`;

@@ -29,7 +29,7 @@
     if (lo <= zeroC && hi >= zeroC) return true;
     return Math.min(Math.abs(lo - zeroC), Math.abs(hi - zeroC)) <= Math.max(hi - lo, 1);
   });
-  const scale = $derived(y ? lowsScale([...vals, floorC, y.meanC, ...(asBars ? [zeroC] : [])]) : null);
+  const scale = $derived(y ? lowsScale([...vals, floorC, y.meanC, ...(asBars ? [zeroC] : [])], units) : null);
   const t = (c: number) => `${tempN(c, units, 1)} ${tempUnit(units)}`.replace(/(^|\s)-(?=\d)/g, '$1−');
   const yOf = (c: number) => (scale ? T + ((scale.max - c) / (scale.max - scale.min)) * (H - T - B) : 0);
   const bw = $derived(y ? (W - L - R) / y.bars.length : 0);
@@ -50,9 +50,9 @@
 {#if y && scale}
   <figure class="lows" bind:clientWidth={figW} style="--fsu: {fsu}px">
     <svg viewBox="0 0 {W} {H}" role="img" aria-labelledby="lows-cap" preserveAspectRatio="xMinYMin meet">
-      {#each scale.ticks as v (v)}
+      {#each scale.ticks as v, i (v)}
         <line x1={L} x2={W - R} y1={yOf(v)} y2={yOf(v)} class="grid" />
-        <text x={L - 6} y={yOf(v) + 4} class="tick" text-anchor="end">{tempN(v, units, 0).replace(/^-/, '−')}</text>
+        <text x={L - 6} y={yOf(v) + 4} class="tick" text-anchor="end">{scale.labels[i]}</text>
       {/each}
       {#each y.bars as b, i (b.year)}
         {#if b.c !== null}
@@ -71,7 +71,7 @@
     </svg>
     <figcaption id="lows-cap">The lowest night of each year at the typical spot, {y.from}–{y.to} ({y.n} years with a low): the coldest {t(y.coldest.c)} in {y.coldest.year}, the warmest {t(y.warmest.c)}, their mean {t(y.meanC)}{zone ? ` (USDA zone ${zone})` : ''}. The dotted line is the cold floor, {t(floorC)}: 1 night in 100 is colder.</figcaption>
   </figure>
-  {#if below}<p class="below" id="lows-below">In {below.n} years, the lowest night fell below {edge(below)}, the lower edge of zone {below.zone}, in {below.k}.</p>{/if}
+  {#if below}<p class="below" id="lows-below">In {below.n} years, the lowest night fell below {edge(below)}, the lower edge of zone {below.zone}, in {below.k} of them.</p>{/if}
 {/if}
 
 <style>

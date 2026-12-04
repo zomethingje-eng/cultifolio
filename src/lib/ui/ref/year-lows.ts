@@ -1,3 +1,5 @@
+import { niceAxis, tickText, MAX_TICKS } from '../../climate/axis';
+import { cToF, fToC, type Units } from '../../core/units';
 /**
  * "How cold it gets" (round 113; SPECIES 21): the habitat's lowest night of each year, drawn. The page held the 44 yearly
  * lows its USDA zone is the mean of (`climate.extremes.lows`, round eighty-seven) without drawing them. This reads them for
@@ -45,13 +47,15 @@ export function belowZone(y: YearLows, zone: string | null | undefined): { k: nu
   return { k: held.filter((b) => b.c < edgeC).length, n: held.length, edgeF, edgeC, zone: m[0] };
 }
 
-/** A scale for the chart: round ticks covering the lows, the mean and the cold floor, 2 or 5 °C apart. */
-export function lowsScale(values: number[]): { min: number; max: number; ticks: number[] } {
-  const lo = Math.min(...values), hi = Math.max(...values);
-  const step = hi - lo > 12 ? 5 : 2;
-  const min = Math.floor(lo / step) * step - (lo % step === 0 ? step : 0);
-  const max = Math.ceil(hi / step) * step;
-  const ticks: number[] = [];
-  for (let v = min; v <= max + 1e-9; v += step) ticks.push(Math.round(v * 10) / 10);
-  return { min, max, ticks };
+/**
+ * A scale for the chart: round ticks covering the lows, the mean and the cold floor. Round 182 (the review hand-off's
+ * 68.16): the step is chosen in the reader's unit (1, 2 or 5 times a power of ten, at most six ticks), so a chart in °F
+ * reads "0, 5, 10" and not the converted Celsius steps "18, 21, 25, 28". `min`, `max` and `ticks` are in °C, for the
+ * drawing; `labels` are the ticks in the reader's unit, the true minus.
+ */
+export function lowsScale(values: number[], units: Units = 'metric'): { min: number; max: number; ticks: number[]; labels: string[] } {
+  const us = units === 'us';
+  const ax = niceAxis(values.map((c) => (us ? cToF(c) : c)), false, MAX_TICKS, 1);
+  const back = (v: number) => (us ? fToC(v) : v);
+  return { min: back(ax.lo), max: back(ax.hi), ticks: ax.ticks.map(back), labels: ax.ticks.map((t) => tickText(t, ax.step)) };
 }

@@ -109,6 +109,19 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 182,
+    date: '2026-12-03',
+    reader: "A species page's halves of the year, chart axes, inches, minus signs and world map read right, east of 120° too.",
+    lines: [
+      "The two halves of the year are written as runs, such as November to April, never Jan to Dec, each half's rain as its share of the year's.",
+      "A species whose map marker and climate lie either side of the equator has its months said for its climate's side.",
+      "Each chart's axis has round steps in your units, at most six; inches and °F are no longer converted metric steps.",
+      "In °F and inches a sentence says inches in full, a rule's threshold keeps its own figure, under 0.20 in (5 mm), and every temperature has a true minus.",
+      "The world map slides to hold the range, so plants of Japan, New Zealand and eastern Australia show on it.",
+      "The Seasons card prints the share its figures give; flowering with no observation says so in one line; a page with no wild range heads its section Where it is recorded."
+    ]
+  },
+  {
     n: 180,
     date: '2026-12-03',
     reader: "The exact localities of CITES-listed plants are no longer published again, and a genus prints as one sheet.",

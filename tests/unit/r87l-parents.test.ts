@@ -106,9 +106,9 @@ describe('the Parents section: each parent\'s own figures, side by side, each wi
     expect(h).toContain("Kew's World Checklist gives this hybrid's parents as “A. glutinosa × A. incana”");
     expect(h).toContain('(WCVP, RBG Kew, file of 2026-06-04)');
     expect(h).toContain('href="/species/alnus-glutinosa"');
-    expect(h).toContain('-6.0');
+    expect(h).toContain('−6.0'); // round 182 (68.32): the true minus
     expect(h).toContain('24.0');
-    expect(h).toContain('-31.2');
+    expect(h).toContain('−31.2'); // round 182 (68.32): the true minus
     expect(h).toContain('in 44 years, NASA POWER (MERRA-2) daily 1981–2024');
     expect(h).toContain('CHELSA V2.1 1981–2010');
     expect(h).toContain("Kew's file holds 1 other name of these words, by other authors; the parent is the one Kew accepts.");

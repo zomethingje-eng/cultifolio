@@ -106,14 +106,14 @@ describe("2. the chart at a phone's width", () => {
   const input = { months, p10: months, p90: months, cells: 40, extremes: { minAbs: -24.1, maxP99: 30, years: 44 } };
   it('at 268 px (a 320 px phone) the extremes\' labels fit the plot, and the months are initials', () => {
     const g = climograph(input, 268);
-    expect(g.temp.minAbs!.label).toBe('-24.1° lowest night');
+    expect(g.temp.minAbs!.label).toBe('−24.1° lowest night'); // round 182: the true minus
     expect(g.temp.maxP99!.label).toBe('30.0° 1-in-100 hot day'); // round eighty-six (W9): the legend's name
     for (const l of [g.temp.minAbs!.label, g.temp.maxP99!.label]) expect(l.length * 6.2).toBeLessThan(g.plotW - 14);
     expect(g.months[0]).toBe('J');
   });
   it('at a desktop width the labels name their years and source, as before (guard)', () => {
     const g = climograph(input, 940);
-    expect(g.temp.minAbs!.label).toBe('-24.1° lowest night in 44 years, NASA POWER');
+    expect(g.temp.minAbs!.label).toBe('−24.1° lowest night in 44 years, NASA POWER'); // round 182: the true minus
     expect(g.months[0]).toBe('Jan');
   });
   // The component draws at the shown width down to 260 px, 720 only before it is known: tests/unit/r85q-behaviour.test.ts

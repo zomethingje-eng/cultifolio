@@ -11,12 +11,13 @@
    * own (CHELSA's months across the range; the day length is arithmetic on the typical cell's latitude). The charts are
    * drawn for the eye; the table is their text, named so for assistive technology.
    */
-  import { tempN, tempUnit, rain, rainUnit, deltaT, type Units } from '$core/units';
+  import { tempN, tempUnit, tempRangeN, trueMinus, fixed, cToF, rain, rainUnit, deltaT, type Units } from '$core/units';
   import { dayLengths } from '$climate/day-length';
   import { yearHalves } from '$climate/year-halves';
   import { site as siteStore } from '$lib/ui/site.svelte';
   import { siteClimate, type SiteMonth } from '$climate/site-climate';
-  import { outdoorsLines, CLOSING } from '$climate/lens-outdoors';
+  import { outdoorsLines, CLOSING, monthRunsText } from '$climate/lens-outdoors';
+  import { niceAxis, tickText, MAX_TICKS } from '$climate/axis';
   import { LENS_VIEWS, openingView, viewOfPath, greenhouseLines, windowsillLines, lightsLines, lampTable, lampCell, molADay, GLASS, LAMP_HOURS, isLensView, speciesLines, otherShift, type LensView } from '$climate/lens-spaces';
   import { searchCatalogue, type Found } from '$lib/ui/index.svelte';
   import { collection } from '$lib/db/collection.svelte';
@@ -28,8 +29,8 @@
   import UnitSwitch from './UnitSwitch.svelte';
   type M = { tmax: number; tmin: number; tmean: number; precipMm: number; dli?: number; rh?: number; vpdKpa?: number; windMs?: number; cloudPct?: number };
   type YearRead = { grow: string; fog: boolean; frozen: boolean; growMonths: number[] } | null;
-  let { months, p10, p90, lat, shift = 0, floorC = null, units, year = null, dossierKey, name, src, plants = [], slug = '' }: {
-    months: M[]; p10: M[]; p90: M[]; lat: number; shift?: number; floorC?: number | null; units: Units; year?: YearRead; dossierKey: string; name: string; src: string;
+  let { months, p10, p90, lat, shift = 0, floorC = null, annualMm = null, units, year = null, dossierKey, name, src, plants = [], slug = '' }: {
+    months: M[]; p10: M[]; p90: M[]; lat: number; shift?: number; floorC?: number | null; /** Round 182 (68.15): the card's year of rain. */ annualMm?: number | null; units: Units; year?: YearRead; dossierKey: string; name: string; src: string;
     /** The reader's plants of this species (round 127): the view opens on the space of the one written last. */
     plants?: Accession[];
     /** The page's address name, for the full comparison's link (round 128). */
@@ -73,7 +74,7 @@
   }
   const days = $derived(dayLengths(lat));
   const col = (f: (m: M) => number | undefined, set: M[]) => Array.from({ length: 12 }, (_, k) => f(set[hm(k)]));
-  const T = (c: number) => Number(tempN(c, units, 1));
+  const T = (c: number) => Number(fixed(units === 'us' ? cToF(c) : c, 1)); // a number for the charts' geometry; printed through tN
   const tu = $derived(tempUnit(units));
 
   /**
@@ -189,20 +190,11 @@
     if (lens === 'windowsill' && sp?.floorC != null) out.push(ranged(COLDEST, all12(sp.floorC), (m) => m.tmin));
     return out.filter((x): x is string => !!x);
   });
-  const lensLines = $derived(sm && siteStore.current ? outdoorsLines({ site: sm, siteLat: siteStore.current.lat, habitat: months, habitatLat: lat, floorC, temp: (c) => `${tempN(c, units, 1)} ${tempUnit(units)}`, mm: (n) => rain(n, units), dtemp: (c) => deltaT(c, units, 1) }) : []);
+  const lensLines = $derived(sm && siteStore.current ? outdoorsLines({ site: sm, siteLat: siteStore.current.lat, habitat: months, habitatLat: lat, floorC, habitatYearMm: annualMm, temp: (c) => `${tempN(c, units, 1)} ${tempUnit(units)}`, mm: (n) => rain(n, units), dtemp: (c) => deltaT(c, units, 1) }) : []);
 
   const W = 600, L = 46, R = 8;
   const x = (k: number) => L + ((k + 0.5) * (W - L - R)) / 12;
   const cw = (W - L - R) / 12;
-  function scale(vals: number[], step: number, zero = false) {
-    const ok = vals.filter((v) => Number.isFinite(v));
-    let lo = Math.floor(Math.min(...ok) / step) * step, hi = Math.ceil(Math.max(...ok) / step) * step;
-    if (zero) lo = Math.min(0, lo);
-    if (hi === lo) hi = lo + step;
-    const ticks: number[] = [];
-    for (let v = lo; v <= hi + 1e-9; v += step) ticks.push(Math.round(v * 100) / 100);
-    return { lo, hi, ticks };
-  }
   const y = (v: number, sc: { lo: number; hi: number }, h: number, top = 6, bot = 6) => top + ((sc.hi - v) / (sc.hi - sc.lo)) * (h - top - bot);
   const path = (vals: Array<number | null | undefined>, sc: { lo: number; hi: number }, h: number) => vals.map((v, k) => (v == null || !Number.isFinite(v) ? '' : `${k && vals[k - 1] != null && Number.isFinite(vals[k - 1]) ? 'L' : 'M'}${x(k).toFixed(1)},${y(v, sc, h).toFixed(1)}`)).join('');
   const band = (lo: Array<number | undefined>, hi: Array<number | undefined>, sc: { lo: number; hi: number }, h: number) => {
@@ -216,17 +208,20 @@
   const tDay = $derived(col((m) => T(m.tmax), months)), tNight = $derived(col((m) => T(m.tmin), months));
   const tDay10 = $derived(col((m) => T(m.tmax), p10)), tDay90 = $derived(col((m) => T(m.tmax), p90));
   const tN10 = $derived(col((m) => T(m.tmin), p10)), tN90 = $derived(col((m) => T(m.tmin), p90));
-  const tSc = $derived(scale([...tDay90, ...tN10, ...(floorC != null ? [T(floorC)] : []), ...(sDay ?? []), ...(sNight ?? []), ...(heldT != null ? [heldT] : []), ...((oDay ?? []) as number[]), ...((oNight ?? []) as number[])] as number[], units === 'us' ? 10 : 5));
+  // Round 182 (68.16): every axis's step chosen in the reader's unit, 1, 2 or 5 times a power of ten, at most six ticks.
+  const tSc = $derived(niceAxis([...tDay90, ...tN10, ...(floorC != null ? [T(floorC)] : []), ...(sDay ?? []), ...(sNight ?? []), ...(heldT != null ? [heldT] : []), ...((oDay ?? []) as number[]), ...((oNight ?? []) as number[])] as number[], false, MAX_TICKS, 1));
   // Rain: bars of the median, a whisker for the spread; the axis from zero.
   const rMm = $derived(col((m) => m.precipMm, months)), r10 = $derived(col((m) => m.precipMm, p10)), r90 = $derived(col((m) => m.precipMm, p90));
-  const rTop = $derived(Math.max(...(r90 as number[]), ...(sRain ?? []), ...((oRain ?? []) as number[])));
-  const rSc = $derived(scale([...(r90 as number[]), ...(sRain ?? []), ...((oRain ?? []) as number[])], rTop > 200 ? 100 : rTop > 60 ? 20 : 10, true));
+  /** Rain's axis chosen in inches for a reader in inches, then drawn in millimetres: its ticks are round in the unit read. */
+  const rK = $derived(units === 'us' ? 25.4 : 1);
+  const rAx = $derived(niceAxis([...(r90 as number[]), ...(sRain ?? []), ...((oRain ?? []) as number[])].map((v) => v / rK), true, MAX_TICKS, units === 'us' ? 0.1 : 1));
+  const rSc = $derived({ lo: rAx.lo * rK, hi: rAx.hi * rK, ticks: rAx.ticks.map((t) => t * rK) });
   // Light: DLI with its band.
   const hasDli = $derived(months.every((m) => m.dli != null));
   /** Round 137: cloud cover in the table where every month holds it. */
   const hasCloud = $derived(months.every((m) => m.cloudPct != null));
   const lDli = $derived(col((m) => m.dli, months)), l10 = $derived(col((m) => m.dli, p10)), l90 = $derived(col((m) => m.dli, p90));
-  const lSc = $derived(hasDli ? scale([...(l10 as number[]), ...(l90 as number[]), ...(spaceMol != null ? [spaceMol] : []), ...((oDli ?? []) as number[])], 10, true) : null);
+  const lSc = $derived(hasDli ? niceAxis([...(l10 as number[]), ...(l90 as number[]), ...(spaceMol != null ? [spaceMol] : []), ...((oDli ?? []) as number[])], true, MAX_TICKS, 1) : null);
   // The small charts' rows: what each draws (its scale is made below, from all of it).
   const rows = $derived([
     { k: 'day' as SmallKey, label: 'Day length', unit: 'h', v: Array.from({ length: 12 }, (_, k) => days[hm(k)]), lo: null as Array<number | undefined> | null, hi: null as Array<number | undefined> | null, d: 1 },
@@ -249,18 +244,25 @@
   // The halves, in sentences: days, nights, how far apart, the rain against the year's, humidity, light, day length.
   const halves = $derived(yearHalves(months, year));
   const yearRain = $derived(months.reduce((a, m) => a + m.precipMm, 0));
-  const names = (ms: number[], shiftBy: number) => ms.map((m) => MON[(m - 1 + 12 - shiftBy) % 12]);
-  const run = (xs: string[]) => (xs.length <= 2 ? xs.join(' and ') : `${xs[0]} to ${xs[xs.length - 1]}`);
+  /**
+   * Round 182 (the review hand-off's 68.6, 68.14 and 68.22): a half's months as runs that may cross the new year and may
+   * be more than one ("November to April"; "March to June; September and October"). The first and last of a calendar-
+   * sorted list printed "Jan to Dec" for nearly every page's half that holds December and January.
+   */
+  const runText = (ms: number[], shiftBy: number) => monthRunsText(ms.map((m) => (m - 1 + 12 - shiftBy) % 12));
+  /** Round 182 (68.42): a printed temperature, the true minus; and a difference worked from the two figures as printed. */
+  const tN = (v: number | undefined) => (v == null ? '–' : trueMinus(String(v)));
   const half = (h: NonNullable<typeof halves>[number]) => {
-    const habit = run(h.months.map((m) => MON[m - 1]));
-    const yours = s ? run(names(h.months, s)) : null;
+    const habit = runText(h.months, 0);
+    const yours = s ? runText(h.months, s) : null;
+    const dayP = Number(fixed(units === 'us' ? cToF(h.dayC) : h.dayC, 0)), nightP = Number(fixed(units === 'us' ? cToF(h.nightC) : h.nightC, 0));
     const word = h.kind === 'wet' ? 'The wet months' : h.kind === 'dry' ? 'The dry months' : h.kind === 'warmer' ? 'The warmer six months' : 'The cooler six months';
     const dl = h.months.map((m) => days[m - 1]);
-    return `${word}, ${habit} at the habitat${yours ? ` (${yours} in your months)` : ''}: days of ${tempN(h.dayC, units, 0)} ${tu} and nights of ${tempN(h.nightC, units, 0)} ${tu}, ${units === 'us' ? Math.round((h.dayC - h.nightC) * 1.8) : Math.round(h.dayC - h.nightC)} ${tu} apart; ${rain(h.rainMm, units)} of the year's ${rain(yearRain, units)}${h.rh != null ? `; humidity ${Math.round(h.rh)}%` : ''}${h.dli != null ? `; light ${Math.round(h.dli)} DLI` : ''}; days ${Math.min(...dl).toFixed(1)} to ${Math.max(...dl).toFixed(1)} h long.`;
+    return `${word}, ${habit} at the habitat${yours ? ` (${yours} in your months)` : ''}: days of ${tempN(h.dayC, units, 0)} ${tu} and nights of ${tempN(h.nightC, units, 0)} ${tu}, ${dayP - nightP} ${tu} apart; ${rain(h.rainMm, units)}, ${yearRain > 0 ? Math.round((h.rainMm / yearRain) * 100) : 0}% of the year's rain${h.rh != null ? `; humidity ${Math.round(h.rh)}%` : ''}${h.dli != null ? `; light ${Math.round(h.dli)} DLI` : ''}; days ${Math.min(...dl).toFixed(1)} to ${Math.max(...dl).toFixed(1)} h long.`;
   };
 
   /** What the read-out says, for a screen reader too: the month, whose, and each chart's figure for it. */
-  const readText = $derived(`${MONTH[sel]}${s ? `, ${MONTH[hm(sel)]} at the habitat` : ''}: days ${tDay[sel]} ${tu}, nights ${tNight[sel]} ${tu}, rain ${rain(rMm[sel] ?? 0, units)}${lSc ? `, light ${fmt(lDli[sel], 0)} DLI` : ''}`);
+  const readText = $derived(`${MONTH[sel]}${s ? `, ${MONTH[hm(sel)]} at the habitat` : ''}: days ${tN(tDay[sel])} ${tu}, nights ${tN(tNight[sel])} ${tu}, rain ${rain(rMm[sel] ?? 0, units)}${lSc ? `, light ${fmt(lDli[sel], 0)} DLI` : ''}`);
   // Small charts: each on its own scale (rounds 165 and 166), drawn 240 units wide.
   const SW = 240, SL = 2, SR = 2;
   const xs = (k: number) => SL + ((k + 0.5) * (SW - SL - SR)) / 12;
@@ -396,7 +398,7 @@
     </div>
   {/if}
   {#if view === 'chart'}
-    <p class="readout" id="year-readout" aria-hidden="true"><b>{MONTH[sel]}</b>{#if s}{' '}for you · {MONTH[hm(sel)]} at the habitat{/if}{' '}<span class="ro w">days {tDay[sel]} {tu}</span>{' '}<span class="ro c">nights {tNight[sel]} {tu}</span>{' '}<span class="ro r">rain {rain(rMm[sel] ?? 0, units)}{spread(rMm[sel], r10[sel], r90[sel]) ? ` (${rain(r10[sel] ?? 0, units)}–${rain(r90[sel] ?? 0, units)})` : ''}</span>{#if lSc}{' '}<span class="ro l">light {fmt(lDli[sel], 0)} DLI</span>{/if}</p>
+    <p class="readout" id="year-readout" aria-hidden="true"><b>{MONTH[sel]}</b>{#if s}{' '}for you · {MONTH[hm(sel)]} at the habitat{/if}{' '}<span class="ro w">days {tN(tDay[sel])} {tu}</span>{' '}<span class="ro c">nights {tN(tNight[sel])} {tu}</span>{' '}<span class="ro r">rain {rain(rMm[sel] ?? 0, units)}{spread(rMm[sel], r10[sel], r90[sel]) ? ` (${rain(r10[sel] ?? 0, units)}–${rain(r90[sel] ?? 0, units)})` : ''}</span>{#if lSc}{' '}<span class="ro l">light {fmt(lDli[sel], 0)} DLI</span>{/if}</p>
     <!-- The charts are one control: the month shown, moved by a pointer, a tap or the arrow keys; a screen reader hears the
          month and its figures. The figures themselves are the table's, read by assistive technology always. -->
     <div class="charts" role="slider" tabindex="0" aria-label="Month shown" aria-valuemin={1} aria-valuemax={12} aria-valuenow={sel + 1} aria-valuetext={readText} style="--fsu: {fsu}px" bind:clientWidth={chartW} onpointermove={onPointer} onclick={onTap} onkeydown={onKey}>
@@ -407,7 +409,7 @@
       <p class="chartname">Temperature, {tu} <span class="key"><span class="kd">— days</span> <span class="kn">- - nights</span>{floorC != null ? ' · dotted: the cold floor' : ''}</span></p>
       <svg viewBox="0 0 {W} 130" aria-hidden="true" data-w={W} data-l={L} data-r={R}>
         <rect x={x(sel) - cw / 2} y="0" width={cw} height="130" class="nowcol" />
-        {#each tSc.ticks as t (t)}<line x1={L} x2={W - R} y1={y(t, tSc, 130)} y2={y(t, tSc, 130)} class="grid" /><text x={L - 6} y={y(t, tSc, 130) + 4} text-anchor="end">{t}</text>{/each}
+        {#each tSc.ticks as t (t)}<line x1={L} x2={W - R} y1={y(t, tSc, 130)} y2={y(t, tSc, 130)} class="grid" /><text x={L - 6} y={y(t, tSc, 130) + 4} text-anchor="end">{tickText(t, tSc.step)}</text>{/each}
         <path d={band(tDay10, tDay90, tSc, 130)} class="bandw" />
         <path d={band(tN10, tN90, tSc, 130)} class="bandc" />
         <path d={path(tDay, tSc, 130)} class="linew" />
@@ -421,7 +423,7 @@
       <p class="chartname">Rain, {rainUnit(units)}</p>
       <svg viewBox="0 0 {W} 100" aria-hidden="true" data-w={W} data-l={L} data-r={R}>
         <rect x={x(sel) - cw / 2} y="0" width={cw} height="100" class="nowcol" />
-        {#each rSc.ticks as t (t)}<line x1={L} x2={W - R} y1={y(t, rSc, 100)} y2={y(t, rSc, 100)} class="grid" /><text x={L - 6} y={y(t, rSc, 100) + 4} text-anchor="end">{units === 'us' ? (t / 25.4).toFixed(1) : t}</text>{/each}
+        {#each rSc.ticks as t (t)}<line x1={L} x2={W - R} y1={y(t, rSc, 100)} y2={y(t, rSc, 100)} class="grid" /><text x={L - 6} y={y(t, rSc, 100) + 4} text-anchor="end">{tickText(t / rK, rAx.step)}</text>{/each}
         {#each rMm as v, k (k)}<rect x={x(k) - cw * 0.3} width={cw * 0.6} y={y(v ?? 0, rSc, 100)} height={Math.max(0, y(0, rSc, 100) - y(v ?? 0, rSc, 100))} class="barc" /><line x1={x(k)} x2={x(k)} y1={y(r90[k] ?? 0, rSc, 100)} y2={y(r10[k] ?? 0, rSc, 100)} class="whisk" />{/each}
         {#if oRain}{#each oRain as v, k (k)}{#if v != null}<line x1={x(k) - cw * 0.38} x2={x(k) + cw * 0.38} y1={y(v, rSc, 100)} y2={y(v, rSc, 100)} class="siterain" />{/if}{/each}{/if}
         {#if sRain}{#each sRain as v, k (k)}<line x1={x(k) - cw * 0.38} x2={x(k) + cw * 0.38} y1={y(v, rSc, 100)} y2={y(v, rSc, 100)} class="siterain" />{/each}{/if}
@@ -430,7 +432,7 @@
         <p class="chartname">Light, DLI under open sky <span class="small muted">the year's mean {fmt((lDli as number[]).reduce((t: number, v: number) => t + v, 0) / 12, 1)} mol a day</span></p>
         <svg viewBox="0 0 {W} 90" aria-hidden="true" data-w={W} data-l={L} data-r={R}>
           <rect x={x(sel) - cw / 2} y="0" width={cw} height="90" class="nowcol" />
-          {#each lSc.ticks as t (t)}<line x1={L} x2={W - R} y1={y(t, lSc, 90)} y2={y(t, lSc, 90)} class="grid" /><text x={L - 6} y={y(t, lSc, 90) + 4} text-anchor="end">{t}</text>{/each}
+          {#each lSc.ticks as t (t)}<line x1={L} x2={W - R} y1={y(t, lSc, 90)} y2={y(t, lSc, 90)} class="grid" /><text x={L - 6} y={y(t, lSc, 90) + 4} text-anchor="end">{tickText(t, lSc.step)}</text>{/each}
           <path d={band(l10, l90, lSc, 90)} class="bandl" />
           <path d={path(lDli, lSc, 90)} class="linel" />
           {#if oDli}<path d={path(oDli, lSc, 90)} class="sitew" />{/if}
@@ -469,7 +471,7 @@
       <tbody>
         {#each MON as mo, k (k)}
           {@const h = hm(k)}
-          <tr class:now={k === now}><td>{mo}</td>{#if s}<td>{MON[h]}</td>{/if}<td>{tempN(months[h].tmax, units, 0)}{#if spread(tempN(months[h].tmax, units, 0), tempN(p10[h].tmax, units, 0), tempN(p90[h].tmax, units, 0))}<span class="pp">{tempN(p10[h].tmax, units, 0)}–{tempN(p90[h].tmax, units, 0)}</span>{/if}</td><td>{tempN(months[h].tmin, units, 0)}{#if spread(tempN(months[h].tmin, units, 0), tempN(p10[h].tmin, units, 0), tempN(p90[h].tmin, units, 0))}<span class="pp">{tempN(p10[h].tmin, units, 0)}–{tempN(p90[h].tmin, units, 0)}</span>{/if}</td><td>{dayToNight(months[h], units).toFixed(1)}</td><td>{rain(months[h].precipMm, units).replace(/ (mm|in)$/, '')}{#if spread(rain(months[h].precipMm, units).replace(/ (mm|in)$/, ''), rain(p10[h].precipMm, units).replace(/ (mm|in)$/, ''), rain(p90[h].precipMm, units).replace(/ (mm|in)$/, ''))}<span class="pp">{rain(p10[h].precipMm, units).replace(/ (mm|in)$/, '')}–{rain(p90[h].precipMm, units).replace(/ (mm|in)$/, '')}</span>{/if}</td><td>{fmt(months[h].dli, 0)}{#if spread(fmt(months[h].dli, 0), fmt(p10[h].dli, 0), fmt(p90[h].dli, 0))}<span class="pp">{fmt(p10[h].dli, 0)}–{fmt(p90[h].dli, 0)}</span>{/if}</td><td>{fmt(months[h].rh, 0)}{#if spread(fmt(months[h].rh, 0), fmt(p10[h].rh, 0), fmt(p90[h].rh, 0))}<span class="pp">{fmt(p10[h].rh, 0)}–{fmt(p90[h].rh, 0)}</span>{/if}</td><td>{fmt(months[h].vpdKpa, 2)}{#if spread(fmt(months[h].vpdKpa, 2), fmt(p10[h].vpdKpa, 2), fmt(p90[h].vpdKpa, 2))}<span class="pp">{fmt(p10[h].vpdKpa, 2)}–{fmt(p90[h].vpdKpa, 2)}</span>{/if}</td><td>{fmt(months[h].windMs, 1)}{#if spread(fmt(months[h].windMs, 1), fmt(p10[h].windMs, 1), fmt(p90[h].windMs, 1))}<span class="pp">{fmt(p10[h].windMs, 1)}–{fmt(p90[h].windMs, 1)}</span>{/if}</td><td>{days[h].toFixed(1)}</td>{#if hasCloud}<td>{fmt(months[h].cloudPct, 0)}{#if spread(fmt(months[h].cloudPct, 0), fmt(p10[h].cloudPct, 0), fmt(p90[h].cloudPct, 0))}<span class="pp">{fmt(p10[h].cloudPct, 0)}–{fmt(p90[h].cloudPct, 0)}</span>{/if}</td>{/if}</tr>
+          <tr class:now={k === now}><td>{mo}</td>{#if s}<td>{MON[h]}</td>{/if}<td>{tempN(months[h].tmax, units, 0)}{#if spread(tempN(months[h].tmax, units, 0), tempN(p10[h].tmax, units, 0), tempN(p90[h].tmax, units, 0))}<span class="pp">{tempRangeN(p10[h].tmax, p90[h].tmax, units, 0)}</span>{/if}</td><td>{tempN(months[h].tmin, units, 0)}{#if spread(tempN(months[h].tmin, units, 0), tempN(p10[h].tmin, units, 0), tempN(p90[h].tmin, units, 0))}<span class="pp">{tempRangeN(p10[h].tmin, p90[h].tmin, units, 0)}</span>{/if}</td><td>{dayToNight(months[h], units).toFixed(1)}</td><td>{rain(months[h].precipMm, units).replace(/ (mm|in)$/, '')}{#if spread(rain(months[h].precipMm, units).replace(/ (mm|in)$/, ''), rain(p10[h].precipMm, units).replace(/ (mm|in)$/, ''), rain(p90[h].precipMm, units).replace(/ (mm|in)$/, ''))}<span class="pp">{rain(p10[h].precipMm, units).replace(/ (mm|in)$/, '')}–{rain(p90[h].precipMm, units).replace(/ (mm|in)$/, '')}</span>{/if}</td><td>{fmt(months[h].dli, 0)}{#if spread(fmt(months[h].dli, 0), fmt(p10[h].dli, 0), fmt(p90[h].dli, 0))}<span class="pp">{fmt(p10[h].dli, 0)}–{fmt(p90[h].dli, 0)}</span>{/if}</td><td>{fmt(months[h].rh, 0)}{#if spread(fmt(months[h].rh, 0), fmt(p10[h].rh, 0), fmt(p90[h].rh, 0))}<span class="pp">{fmt(p10[h].rh, 0)}–{fmt(p90[h].rh, 0)}</span>{/if}</td><td>{fmt(months[h].vpdKpa, 2)}{#if spread(fmt(months[h].vpdKpa, 2), fmt(p10[h].vpdKpa, 2), fmt(p90[h].vpdKpa, 2))}<span class="pp">{fmt(p10[h].vpdKpa, 2)}–{fmt(p90[h].vpdKpa, 2)}</span>{/if}</td><td>{fmt(months[h].windMs, 1)}{#if spread(fmt(months[h].windMs, 1), fmt(p10[h].windMs, 1), fmt(p90[h].windMs, 1))}<span class="pp">{fmt(p10[h].windMs, 1)}–{fmt(p90[h].windMs, 1)}</span>{/if}</td><td>{days[h].toFixed(1)}</td>{#if hasCloud}<td>{fmt(months[h].cloudPct, 0)}{#if spread(fmt(months[h].cloudPct, 0), fmt(p10[h].cloudPct, 0), fmt(p90[h].cloudPct, 0))}<span class="pp">{fmt(p10[h].cloudPct, 0)}–{fmt(p90[h].cloudPct, 0)}</span>{/if}</td>{/if}</tr>
         {/each}
       </tbody>
     </table>
@@ -490,7 +492,8 @@
   .lenssel { display: none; flex-wrap: wrap; align-items: center; gap: 4px 8px; max-width: 100%; }
   .lenssel select { max-width: 100%; }
   .lenssel select { min-height: var(--tap); font: inherit; font-size: var(--fs-md); border: 1px solid var(--rule); border-radius: var(--r-ctl); background: var(--card-bg); color: var(--ink); padding: 0 10px; }
-  @media (max-width: 700px) { .lensbtns { display: none; } .lenssel { display: inline-flex; } }
+  /* Round 182 (68.20, 68.23): .yps.lensbtns, since the row holds both classes and the later .yps rule undid a bare .lensbtns. */
+  @media (max-width: 700px) { .yps.lensbtns { display: none; } .lenssel { display: inline-flex; } }
   .readout { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; margin: 14px 0 4px; font-size: var(--fs-md); color: var(--ink2); font-variant-numeric: tabular-nums; }
   .readout b { font-size: var(--fs-lg); color: var(--ink); margin-right: 2px; }
   .readout .ro { white-space: nowrap; }

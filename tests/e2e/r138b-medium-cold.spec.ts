@@ -71,7 +71,7 @@ test('r138b 2: a repot into a new medium, and a cold night on the plant', async 
   await page.locator('#ev-roots').selectOption('dry');
   await page.locator('#ev-outcome').selectOption('marked');
   await page.locator('form.evform button[type=submit]').click();
-  await expect(page.locator('#cold-state')).toHaveText('came through -2.0 °C');
+  await expect(page.locator('#cold-state')).toHaveText('came through −2.0 °C');
   await expect(page.locator('#cold-floor')).toContainText('3.0 °C'); // never merged
 });
 
@@ -91,6 +91,6 @@ test('r138b 3: a cold night for a space writes one line per plant, none of them 
     await page.goto(`/plants/${no}`); await ready(page);
     const row = page.locator('.tlrow', { hasText: 'Cold night' });
     await expect(row).toHaveClass(/\bauto\b/); // the place-wide action's line: not the plant being seen
-    await expect(page.locator('#cold-state')).toHaveText('came through -4.0 °C');
+    await expect(page.locator('#cold-state')).toHaveText('came through −4.0 °C');
   }
 });

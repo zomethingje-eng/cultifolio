@@ -11,7 +11,7 @@
    * nothing): one band says the state and why, in the Climate section's own words (rule 2: pending and not checked are
    * said as that, never as none), and where other species of the genus hold a climate, a way to them.
    */
-  import { temp, rain, tempN, tempUnit } from '$core/units';
+  import { temp, rain, rainSay, ruleRain, tempN, tempRangeN, tempUnit } from '$core/units';
   import { frostWording } from '$core/extremes';
   import { sixAnswers } from './six-answers';
   import type { Units } from '$core/units';
@@ -86,6 +86,8 @@
     genus?: { name: string; n: number; href: string } | null;
   } = $props();
   const yr = $derived(yearRain(months, annualRain));
+  /** Round 182 (68.24): the twelve monthly medians added, said on the card where it is more than a tenth from the card's figure. */
+  const addedMm = $derived(months ? months.reduce((a: number, m: { precipMm: number }) => a + m.precipMm, 0) : null);
   const season = $derived(year ? seasonWords(year, readerLat) : null);
   const ok = $derived(cstate === 'ok' && months.length > 0);
   const n = (x: number, one: string, many: string) => `${x.toLocaleString('en-GB')} ${x === 1 ? one : many}`;
@@ -101,7 +103,7 @@
   const six = $derived(ok ? sixAnswers({ months, p10, p90, annualRain, extremes, elevation, elevationRange }) : null);
   const minus = (x: string) => x.replace(/(^|[\s–(])-(?=\d)/g, '$1−');
   const t1 = (c: number) => minus(temp(c, units, 1));
-  const tRange = (a: number | null | undefined, b: number | null | undefined) => (a == null || b == null ? null : minus(`${tempN(a, units, 0)}–${tempN(b, units, 0)} ${tempUnit(units)}`));
+  const tRange = (a: number | null | undefined, b: number | null | undefined) => (a == null || b == null ? null : `${tempRangeN(a, b, units, 0)} ${tempUnit(units)}`);
   const gapRange = (a: number, b: number) => (units === 'us' ? `${Math.round(a * 1.8)}–${Math.round(b * 1.8)} °F` : `${Math.round(a)}–${Math.round(b)} °C`);
   const r2 = (x: number) => x.toFixed(2);
   const r1 = (x: number) => x.toFixed(1);
@@ -178,7 +180,7 @@
 
 <section class="hline" class:hstate={!ok} aria-labelledby="hline-t">
   {#if ok && six}
-    <h2 id="hline-t" class="vh">Habitat in short</h2>
+    <h2 id="hline-t" class="vh">The habitat in six figures</h2>
     <dl class="six">
       {@render face('cold', six.cold.floor != null ? (yl ? 'yearly lowest, mean' : 'coldest night in 100') : 'coldest month\'s mean night, not the lowest', six.cold.floor != null ? (yl ? `the mean of each year's lowest night at a typical spot${extremes?.minAbs != null ? `; record ${t1(extremes.minAbs)}${lowY != null ? ` in ${lowY}` : ''}` : ''}` : 'the coldest night in 100, at a typical spot') : 'the coldest month\'s mean nightly low, not a floor', six.cold.floor != null ? `NASA POWER${spot}` : `CHELSA${across}`, six.cold.floor != null ? 'NASA POWER' : 'CHELSA')}
       {@render face('heat', 'warmest month\'s daily high', 'mean daily high of the warmest month', `CHELSA${across}`, 'CHELSA')}
@@ -222,8 +224,9 @@
         <summary>Rain: its range, its working and the day read</summary>
         <div class="pbody">
           <div class="plines">
-            <p>{rain(yr.mm, units)} a year, {yr.cells ? 'median across the range' : 'monthly medians added'}{six.rain.p10 != null && six.rain.p90 != null ? `, ${rain(six.rain.p10, units)}–${rain(six.rain.p90, units)}` : ''}.</p>
-            {#if season}<p>{season.head}, {season.months}{six.rain.dryMonths ? `; ${six.rain.dryMonths} month${six.rain.dryMonths === 1 ? '' : 's'} under 5 mm` : ''}.</p>{:else if six.rain.dryMonths}<p>{six.rain.dryMonths} month{six.rain.dryMonths === 1 ? '' : 's'} under 5 mm.</p>{/if}
+            <p>{rainSay(yr.mm, units)} a year, {yr.cells ? 'median across the range' : 'monthly medians added'}{six.rain.p10 != null && six.rain.p90 != null ? `, ${rain(six.rain.p10, units)}–${rain(six.rain.p90, units)}` : ''}.</p>
+            {#if yr.cells && addedMm != null && Math.abs(addedMm - yr.mm) > 0.1 * yr.mm}<p id="rain-added">The month-by-month year below adds to {rainSay(addedMm, units)}, the twelve monthly medians: <a href="#s-cultivation">why the two differ</a>.</p>{/if}
+            {#if season}<p>{season.head}, {season.months}{six.rain.dryMonths ? `; ${six.rain.dryMonths} month${six.rain.dryMonths === 1 ? '' : 's'} under ${ruleRain(5, units)}` : ''}.</p>{:else if six.rain.dryMonths}<p>{six.rain.dryMonths} month{six.rain.dryMonths === 1 ? '' : 's'} under {ruleRain(5, units)}.</p>{/if}
             <p class="psrc">{src?.normals ?? 'CHELSA V2.1'}{read(src?.climateDay)}</p>
             <p><a {href}>The year at the habitat ›</a></p>
           </div>

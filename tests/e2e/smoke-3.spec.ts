@@ -1595,14 +1595,14 @@ test('round fifty-three: the Today tab lists what needs you by place, "no wateri
   await page.goto('/?view=mine');
   await expect(page.locator('.today .line', { hasText: '1 of 2 plants past their watering rhythm, and 1 with no watering recorded yet' })).toBeVisible();
   // the frost in the forecast: on the front page as a line, on the Today tab as the card, and under the top bar on every other tab, going to the Today tab
-  await expect(page.locator('.today .line', { hasText: 'Frost forecast: -2.0 °C' })).toBeVisible();
+  await expect(page.locator('.today .line', { hasText: 'Frost forecast: −2.0 °C' })).toBeVisible();
   await expect(page.locator('#frostbar')).toHaveCount(0); // the front page has the line; the bar is for the other tabs (round fifty-four, 4)
   await page.goto('/plants');
   await expect(page.locator('#frostbar')).toContainText('Frost forecast');
   await page.locator('#frostbar').click();
   await expect(page).toHaveURL(/\/today#frost$/);
   await expect(page.locator('#frostbar')).toHaveCount(0); // not on the tab that shows it in full
-  await expect(page.locator('#frost .risk')).toContainText('Frost forecast: -2.0 °C');
+  await expect(page.locator('#frost .risk')).toContainText('Frost forecast: −2.0 °C');
   await expect(page.locator('#frost tr.frost')).toHaveCount(1);
   // Water here: one line per plant on the stop, dated today (the shifted today); the stop stays where it was, marked, with its own Undo (round fifty-four, 4)
   // Done: one line per plant, dated today (the shifted today); the space is one line with its own Undo (round 120)

@@ -39,7 +39,7 @@ describe('negative zero (round seven, 6)', () => {
     expect(fixed(-0.04, 1)).toBe('0.0');
     expect(fixed(-0.6, 0)).toBe('-1');
     expect(temp(-0.2, 'metric')).toBe('0 °C');
-    expect(tempN(-0.2, 'metric', 1)).toBe('-0.2');
+    expect(tempN(-0.2, 'metric', 1)).toBe('−0.2'); // round 182 (68.32): the true minus
   });
 });
 

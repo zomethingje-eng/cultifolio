@@ -119,7 +119,7 @@ describe('the strip on the page', () => {
   });
   it('twelve zeros is iNaturalist\'s answer, said as that, never "none" or "does not flower"', () => {
     const h = html({ dossier: { ids: { inat: 7 }, flowering: { taxon: 7, months: Array(12).fill(0), read: '2026-11-09' } } });
-    expect(h).toContain('No research-grade observation of a wild plant is annotated flowering on iNaturalist.');
+    expect(h).toContain("No flowering observation counted (iNaturalist research grade): not one of iNaturalist's research-grade observations of a wild plant is annotated flowering."); // moved in round 182 (68.19)
     expect(h).not.toMatch(/does not flower|\bnone\b/i);
   });
   it('southern months: the calendar months as observed, never shifted, and said so (as the climate chart keeps the habitat\'s)', () => {

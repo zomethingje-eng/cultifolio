@@ -75,13 +75,61 @@ export function frameInside(b: Box, w: number, n: number, e: number, s: number):
   return !!c && (INSIDE[c] ?? []).some(([rs, rw, rn, re]) => rs <= s && rw <= w && rn >= n && re >= e);
 }
 
+/** The share of the world a 3:2 frame shows of the 160° the map draws from north to south: 240° of longitude. */
+export const WORLD_WINDOW = 240;
+/**
+ * Where the world map's window is centred (round 182, the review hand-off's 68.5). The 3:2 frame shows 240° of the 360°;
+ * it was always centred on 0°, so everything east of 120°E and west of 120°W was cut: a species of Japan, Korea, New
+ * Zealand or eastern Australia had no range and no marker on it (8.5% of pages wholly, 17.6% in part). Now the window
+ * slides to hold the range and the marker: the shortest arc of longitude that covers every region's box and the marker,
+ * across the date line where that is shorter. Where that arc is wider than the window, the whole world is drawn,
+ * letterboxed (`whole`). A page with nothing to place keeps the window on 0°.
+ */
+export function worldWindow(boxes: Box[], centroid?: { lat: number; lon: number }): { cx: number; whole: boolean } {
+  const arcs: Array<[number, number]> = boxes.map((b) => [b.w, b.e >= b.w ? b.e : b.e + 360]);
+  if (centroid) arcs.push([centroid.lon, centroid.lon]);
+  if (!arcs.length) return { cx: 0, whole: false };
+  // The largest gap between the arcs, on the circle: the window is its complement.
+  const norm = (x: number) => ((x % 360) + 540) % 360 - 180;
+  const iv = arcs.map(([w, e]) => [norm(w), norm(w) + (e - w)] as [number, number]).sort((a, b) => a[0] - b[0]);
+  // Merge the arcs, then find the widest gap between consecutive merged arcs (the last to the first, round the world).
+  const merged: Array<[number, number]> = [];
+  for (const [w, e] of iv) {
+    const last = merged[merged.length - 1];
+    if (last && w <= last[1]) last[1] = Math.max(last[1], e); else merged.push([w, e]);
+  }
+  let start = merged[0][0], end = merged[merged.length - 1][1];
+  let gap = merged[0][0] + 360 - end; // round the world, from the last arc's end to the first's start
+  for (let i = 1; i < merged.length; i++) {
+    const g = merged[i][0] - merged[i - 1][1];
+    if (g > gap) { gap = g; start = merged[i][0]; end = merged[i - 1][1] + 360; }
+  }
+  if (gap <= 0) return { cx: 0, whole: true };
+  const span = end - start;
+  if (span > WORLD_WINDOW) return { cx: 0, whole: true };
+  const cx = norm((start + end) / 2);
+  // Keep the window on 0° where 0° already holds everything, as every map did before.
+  const fits0 = arcs.every(([w, e]) => w >= -WORLD_WINDOW / 2 && e <= WORLD_WINDOW / 2);
+  if (fits0) return { cx: 0, whole: false };
+  return { cx: Math.round(cx * 10) / 10, whole: false };
+}
+
 export function worldSvg(boxes: Box[], centroid?: { lat: number; lon: number }, title = 'World map', defer = false): string {
-  return (
-    `<svg class="map map-world" viewBox="-180 -85 360 160" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(title)}">` +
-    `<rect class="sea" x="-180" y="-90" width="360" height="180"/>` +
+  const { cx, whole } = worldWindow(boxes, centroid);
+  // The land and the range drawn again a world to the east or west where the window crosses the date line.
+  const copies = whole ? [0] : [0, ...(cx + WORLD_WINDOW / 2 > 180 ? [360] : []), ...(cx - WORLD_WINDOW / 2 < -180 ? [-360] : [])];
+  const layer = (dx: number) =>
+    (dx ? `<g transform="translate(${dx} 0)">` : '') +
     `<use class="land" ${ref(`${LAND_WORLD}#land`, defer)}/>` +
     rangeShapes(boxes, REGIONS_WORLD, REGIONS_WORLD_ALL, 'range', defer) +
-    (centroid ? `<circle class="pin" cx="${centroid.lon}" cy="${-centroid.lat}" r="2.2"/>` : '') +
+    (dx ? '</g>' : '');
+  const pinLon = centroid ? (centroid.lon < cx - 180 ? centroid.lon + 360 : centroid.lon > cx + 180 ? centroid.lon - 360 : centroid.lon) : 0;
+  const x0 = whole ? -180 : cx - 180;
+  return (
+    `<svg class="map map-world" viewBox="${x0} -85 360 160" preserveAspectRatio="${whole ? 'xMidYMid meet' : 'xMidYMid slice'}" role="img" aria-label="${esc(title)}"${cx ? ` data-window="${cx}"` : ''}>` +
+    `<rect class="sea" x="${x0}" y="-90" width="360" height="180"/>` +
+    copies.map(layer).join('') +
+    (centroid ? `<circle class="pin" cx="${pinLon}" cy="${-centroid.lat}" r="2.2"/>` : '') +
     `</svg>`
   );
 }

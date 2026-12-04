@@ -34,7 +34,7 @@ describe('the archetype table (round sixty; self-review 3)', () => {
     const guess = listedFor('Tillandsia ionantha', 'Bromeliaceae');
     const fl = coldFloor(andes, cold, guess)!;
     expect(fl.habitat).toBe(-3);
-    expect(fl.s).toContain('Cold floor: -3.0 °C');
+    expect(fl.s).toContain('Cold floor: −3.0 °C');
     for (const t of [fl.s, fl.short, fl.plain.lead]) {
       expect(t).not.toMatch(/10 °C/);
       expect(t).not.toMatch(/takes the higher|archetype minimum|group minimum/);
@@ -44,7 +44,7 @@ describe('the archetype table (round sixty; self-review 3)', () => {
     // The sheet, the note and the label say the habitat's figure only.
     const { rows } = cultivationSheet({ scientific: 'Tillandsia ionantha', family: 'Bromeliaceae', months: andes, lat: -15, extremes: cold });
     const t = rows.find((r) => r.k === 'Temperature')!;
-    expect(t.s).toContain('Cold floor: -3.0 °C');
+    expect(t.s).toContain('Cold floor: −3.0 °C');
     expect(t.s + t.why + (t.short ?? '')).not.toMatch(/10 °C|takes the higher/);
     const n = generatedNote({ scientific: 'Tillandsia ionantha', family: 'Bromeliaceae', months: andes, lat: -15, extremes: cold })!;
     expect(n.text).not.toMatch(/10 °C/);
@@ -52,7 +52,7 @@ describe('the archetype table (round sixty; self-review 3)', () => {
   });
   it('the share card prints the habitat night, never a group minimum over it', () => {
     const svg = climateCardSvg({ name: 'Tillandsia ionantha', family: 'Bromeliaceae', origin: ['PER'], slug: 'tillandsia-ionantha', cells: 12, climate: { months: andes, p10: andes, p90: andes, cells: 12, extremes: cold } });
-    expect(svg).toContain('-3.0 °C');
+    expect(svg).toContain('−3.0 °C'); // round 182 (68.32): the true minus
     expect(svg).not.toMatch(/group minimum|an epiphyte group|10 °C/);
   });
   it('no label reads "an other epiphyte"', () => {
@@ -84,7 +84,7 @@ describe('sheet wording (round sixty; words)', () => {
     const karoo = mk([28, 28, 26, 23, 20, 17, 17, 18, 21, 23, 25, 27], [14, 14, 12, 9, 6, 3, 3, 4, 6, 9, 11, 13], [30, 32, 40, 30, 22, 18, 16, 20, 25, 30, 35, 30]);
     const { rows } = cultivationSheet({ scientific: 'Dioscorea elephantipes', family: 'Dioscoreaceae', months: karoo, lat: -33 });
     const r = rows.find((x) => x.k === 'Its year')!;
-    expect(r.plain!.lead).toMatch(/^Rain spread: 70% of the median year's rain takes \d+ months, so no short rainy season\.$/); // round eighty: no second year's total beside the glance card's
+    expect(r.plain!.lead).toMatch(/^Rain spread: at least 70% of the median year's rain takes \d+ months, so no short rainy season\.$/); // round eighty: no second year's total beside the glance card's
     expect(r.s + r.short + r.plain!.lead).not.toMatch(/No rainy season|no season/);
   });
   it('tied months are not named as one month', () => {

@@ -23,13 +23,28 @@ export function fixed(x: number, digits: number): string {
   const s = x.toFixed(digits);
   return /^-0(\.0*)?$/.test(s) ? s.slice(1) : s;
 }
-/** A temperature, from °C, with `digits` decimals: "6.5 °C" or "43.7 °F". */
+/**
+ * The true minus sign (round 182, the review hand-off's 68.32, 68.36, 68.39 and 68.42): one page printed "−10.9 °C" on
+ * its cards and "-10.9 °C" in its table, read-out, halves and Cultivation. Every temperature written for a reader goes
+ * through `temp` or `tempN`, so both write U+2212; `fixed` stays ASCII for a figure that is read back as a number.
+ */
+export const MINUS = '−';
+export const trueMinus = (s: string) => s.replace(/^-/, MINUS);
+/** A temperature, from °C, with `digits` decimals: "6.5 °C", "−3.2 °C" or "43.7 °F". */
 export function temp(c: number, u: Units, digits = 0): string {
-  return `${fixed(u === 'us' ? cToF(c) : c, digits)} ${tempUnit(u)}`;
+  return `${tempN(c, u, digits)} ${tempUnit(u)}`;
 }
-/** The number alone, for an axis or a card value: "43.7". */
+/** The number alone, for an axis or a card value: "43.7", "−3.2". */
 export function tempN(c: number, u: Units, digits = 0): string {
-  return fixed(u === 'us' ? cToF(c) : c, digits);
+  return trueMinus(fixed(u === 'us' ? cToF(c) : c, digits));
+}
+/**
+ * A range of temperatures as numbers (round 182, 68.32): "3–12", but "−12 to 1" and "−17 to −9" wherever an end is
+ * negative, since "−12–1" and "−17–−9" read as arithmetic.
+ */
+export function tempRangeN(lo: number, hi: number, u: Units, digits = 0): string {
+  const a = tempN(lo, u, digits), b = tempN(hi, u, digits);
+  return a.startsWith(MINUS) || b.startsWith(MINUS) ? `${a} to ${b}` : `${a}–${b}`;
 }
 /** A difference of temperatures, from °C: "4.0 °C" or "7.2 °F". No offset. */
 export function deltaT(dc: number, u: Units, digits = 1): string {
@@ -45,6 +60,13 @@ export function rain(mm: number, u: Units): string {
     return `${i < 1 ? i.toFixed(2) : i.toFixed(1)} in`;
   }
   return `${mm < 10 && mm !== Math.round(mm) ? mm.toFixed(1) : MM.format(Math.round(mm))} mm`;
+}
+/**
+ * Rain in a running sentence (round 182, the review hand-off's 68.21, 68.26 and 68.40): "3.1 inches", since "Rain is 3.1
+ * in a year" and "3.1 in in the median year" read "in" as the word. Millimetres as `rain` writes them.
+ */
+export function rainSay(mm: number, u: Units): string {
+  return u === 'us' ? rain(mm, u).replace(/ in$/, ' inches') : rain(mm, u);
 }
 /** The number alone: "2.8". */
 export function rainN(mm: number, u: Units): string {

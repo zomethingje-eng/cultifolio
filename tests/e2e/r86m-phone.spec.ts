@@ -76,7 +76,7 @@ test.describe('at 320 px', () => {
     await few.scrollIntoViewIfNeeded();
     const f = (await few.boundingBox())!;
     // Its name whole to a screen reader.
-    await expect(page.locator('#hline-t')).toHaveText('Habitat in short');
+    await expect(page.locator('#hline-t')).toHaveText('The habitat in six figures'); // round 182 (68.33 (10)): one word from "Habitat in brief" until then
     const hits = await underFinger(page, { ...f, height: f.height - 12 });
     expect(hits.figs).toBe(0);
     expect(hits.few).toBeGreaterThan(10);

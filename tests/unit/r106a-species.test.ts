@@ -66,7 +66,7 @@ describe('r106a 3: flowering at 0, 11 and 12 observations', () => {
   });
   it('at 0 the answer said as that, never "none"', () => {
     const h = page(Array(12).fill(0));
-    expect(h).toContain('No research-grade observation of a wild plant is annotated flowering on iNaturalist.');
+    expect(h).toContain("No flowering observation counted (iNaturalist research grade): not one of iNaturalist's research-grade observations of a wild plant is annotated flowering."); // moved in round 182 (68.19)
     expect(h).not.toMatch(/<li\b/);
   });
 });

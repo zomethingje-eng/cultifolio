@@ -10,6 +10,7 @@
  * one of these words or months is read as not set, and the plant follows its space as before.
  */
 import { forReader, runs } from './runs';
+import { ruleRain, type Units } from './units';
 import type { Year } from './sheet';
 
 export const SEASONS = ['winter', 'summer', 'none'] as const;
@@ -83,9 +84,9 @@ export function suggestSeason(year: Year | null | undefined, readerLat: number |
 export const seasonWords = (s: Season): string => (s === 'winter' ? 'a winter-grower' : s === 'summer' ? 'a summer-grower' : 'no rest');
 
 /** The rule behind a suggestion, in the species page's words. */
-export function ruleWords(s: SeasonSuggestion): string {
+export function ruleWords(s: SeasonSuggestion, u: Units = 'metric'): string {
   if (s.rule === 'spread') return "by the rain rule of its species page: 70% of the habitat's rain takes eight months or more, so no dry season is read";
-  if (s.rule === 'cool') return `by the temperature rule of its species page (under 120 mm of rain a year): it grows in the habitat's cooler six months, ${runs(s.grow)}, here`;
+  if (s.rule === 'cool') return `by the temperature rule of its species page (under ${ruleRain(120, u)} of rain a year): it grows in the habitat's cooler six months, ${runs(s.grow)}, here`;
   return `by the rain rule of its species page: 70% of the habitat's rain falls in ${runs(s.grow)}, here, read as a ${s.season} growing season`;
 }
 
