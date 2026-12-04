@@ -9,14 +9,17 @@
   import { page, navigating } from '$app/state';
   import { collection } from '$lib/db/collection.svelte';
   import { sync } from '$lib/sync/engine.svelte';
-  import { getMeta } from '$lib/db/vault';
   import { PAGE_IN_DEMO } from '$lib/db/demo'; // the page's collection, read as it loaded: a Leave called off cleared the tab's flag under a page still showing the example (round sixty-seven; triage-66 V3)
   import { readSetting, writeSetting } from '$lib/ui/stored';
   import { toast } from '$lib/ui/toast.svelte';
-  import { askToKeep } from '$lib/ui/keep-ask';
+  import { askToKeep, askToKeepNow } from '$lib/ui/keep-ask';
+  import { install, standalone } from '$lib/ui/install.svelte';
+  import { localDate } from '$core/dates';
   import DemoBar from './DemoBar.svelte';
   import { iosInBrowser } from './ios';
-  import { backupReminder, pageSaysKeeping, nudgeHidden, nudgeDue, NUDGE_AT } from '$lib/ui/backup-reminder.svelte';
+  import { backupReminder, pageSaysKeeping, nudgeHidden, nudgeDue, nudgePutAwayAt } from '$lib/ui/backup-reminder.svelte';
+  import { readSince } from '$lib/ui/backup-since';
+  import { frost } from '$lib/ui/frost.svelte';
 
   const PERSIST = 'cultifolio.persistAfterFirst';
   const n = $derived(collection.ready ? collection.accessions.length : 0);
@@ -40,6 +43,16 @@
       answer = ok;
     }, () => {});
   });
+  // Inside an installed app, the browser is asked again on the first load each day while it has not promised; and when the
+  // app is installed from a tab (round 177; the review hand-off's 70.8). Chromium decides without a question. The answer
+  // becomes `persisted`, so the storage line goes once the browser has promised, and only then.
+  let dayAsked = false;
+  $effect(() => {
+    if (!collection.ready || n < 1 || PAGE_IN_DEMO || dayAsked || !standalone()) return;
+    dayAsked = true;
+    void askToKeepNow('standalone-day', localDate()).then((ok) => { if (ok !== null) collection.persisted = ok; }, () => {});
+  });
+  $effect(() => { if (install.kept !== null && collection.ready) collection.persisted = install.kept; });
   // Said once the navigation has settled, and marked as said only then: shown on the add page as the plant page was
   // loading, it was put away with that navigation and never said again (round sixty-one; the harness review, 18).
   $effect(() => {
@@ -68,16 +81,28 @@
    */
   let lastBackup = $state<string | null | undefined>(undefined);
   let hidden = $state(false);
+  /** A write since the page opened: the count since the backup is read again (round 177). */
+  let wrote = $state(0);
+  $effect(() => (collection.ready ? collection.onLocalChange(() => { wrote++; }) : undefined));
   $effect(() => {
     void page.url.pathname; // read again on each page: a backup taken a page ago puts the line away
+    void wrote;
     if (!collection.ready || n < 1 || PAGE_IN_DEMO) return; // from the first plant: the browser's answer reads it too
     hidden = nudgeHidden();
-    void getMeta<string>('lastBackup').then((v) => (lastBackup = v ?? null), () => (lastBackup = null));
+    // The last backup and what changed since, together (round 177; 70.1): the line says what a backup now would add.
+    void readSince((ms) => collection.photosSince(ms)).then((x) => { backupReminder.since = x; lastBackup = x.last; }, () => (lastBackup = null));
+  });
+  // The cold-night bar only where a growing plant is not known to be indoors (round 179; the review hand-off's 74.2): in a
+  // space that is not indoors, or in none. The example's collection says nothing about the grower's.
+  $effect(() => {
+    if (!collection.ready) return;
+    frost.outside = PAGE_IN_DEMO ? null : collection.accessions.some((a) => a.status === 'growing' && !a.deacc && (!a.locationId || collection.conditions(a.locationId).indoor !== true));
   });
   const where = $derived(page.url.pathname === '/plants');
-  const nudge = $derived(where && nudgeDue({ plants: n, lastBackup, synced: sync.configured, putAway: hidden || backupReminder.hidden }) && !PAGE_IN_DEMO && !backupReminder.page);
+  const since = $derived(backupReminder.since);
+  const nudge = $derived(where && nudgeDue({ plants: n, lastBackup, synced: sync.configured, putAway: hidden || backupReminder.hidden, putAwayAt: backupReminder.hidden ? Date.now() : nudgePutAwayAt(), changes: since?.changes, photos: since?.photos }) && !PAGE_IN_DEMO && !backupReminder.page);
   // Settled once the last backup is read, or when no line can be due whatever it says.
-  const known = $derived(collection.ready && (lastBackup !== undefined || n < NUDGE_AT || PAGE_IN_DEMO || sync.configured));
+  const known = $derived(collection.ready && (lastBackup !== undefined || n < 1 || PAGE_IN_DEMO || sync.configured));
   $effect(() => { backupReminder.nudge = nudge; backupReminder.known = known; });
   // Round 116 (MYPLANTS 26): the "keep your plants" sheet, on its own once after the first plant in Safari on an iPhone
   // or iPad, again a week on while nothing has been done; from the list's line at any time. Read once the last backup is.
@@ -92,7 +117,7 @@
   });
   $effect(() => {
     if (!ks || ks.keepSheet.open || lastBackup === undefined) return;
-    if (ks.sheetDue({ iosSafari, plants: n, lastBackup, synced: sync.configured, lastShown: ks.lastShown(), now: Date.now(), demo: PAGE_IN_DEMO })) { ks.markShown(); ks.keepSheet.open = true; }
+    if (ks.sheetDue({ iosSafari, plants: n, lastBackup, synced: sync.configured, lastShown: ks.lastShown(), now: Date.now(), demo: PAGE_IN_DEMO, changes: since?.changes, photos: since?.photos })) { ks.markShown(); ks.keepSheet.open = true; }
   });
 </script>
 

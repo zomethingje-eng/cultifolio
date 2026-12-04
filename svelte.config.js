@@ -73,7 +73,7 @@ const config = {
         // The hash is app.html's one inline line (the theme and the dismissed welcome, before first paint); change that line and this hash together.
         // The second hash is Svelte's own `this.__e=event` on images and iframes, which lets a load or error that fires
         // before hydration be replayed after it; `unsafe-hashes` is what lets a hash cover an attribute handler.
-        'script-src': ['self', 'sha256-3LsFZZq160FJW5LRYuIRIzg3GbQ1+kDj7c38jJL9RU4=', 'unsafe-hashes', 'sha256-7dQwUgLau1NFCCGjfn9FsYptB6ZtWxJin6VohGIu20I='],
+        'script-src': ['self', 'sha256-NA96+t9MCHRqNyWKVZPu3wME7gvSb48Qws2pWwYkwtk=', 'unsafe-hashes', 'sha256-7dQwUgLau1NFCCGjfn9FsYptB6ZtWxJin6VohGIu20I='],
         'style-src': ['self', 'unsafe-inline'],
         // Round 111: the reference's photographs are served from the site's own copies (img.cultifolio.com, the bucket
         // cultifolio-img; docs/PLAN-109.md), so no page asks iNaturalist or GBIF for an image; Wikimedia Commons' until its

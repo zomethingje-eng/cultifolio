@@ -44,6 +44,8 @@ async function lockAndEncrypt(page: Page) {
   const bk = page.waitForEvent('download');
   await page.locator('#bk-export').click();
   const file = (await (await bk).path())!;
+  await page.locator('#bk-saved-yes').click(); // "Saved" only once the grower says the file saved (round 177; the review hand-off's 70.3)
+  await expect(page.locator('#bk-saved-q')).toHaveCount(0); // the stamp written before the page is left
   await page.goto('/settings'); await ready(page);
   await page.locator('#lock-pass1').fill(PASS);
   await page.locator('#lock-pass2').fill(PASS);

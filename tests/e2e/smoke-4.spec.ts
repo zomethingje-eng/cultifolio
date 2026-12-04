@@ -1,6 +1,7 @@
 // smoke.spec.ts, the fourth part: round sixty: records by identity, held changes, print, focus, larger text (round seventy-two: split into four files that run in parallel, each in order).
 import { test, expect } from '@playwright/test';
 import { inject } from './helpers/inject';
+import { rhythmForAll } from './helpers/rhythm';
 import { textSize, textSizeHeld } from './helpers/text-size';
 import { smokeSetup, ready, addPlant, localDay, more } from './helpers/smoke';
 
@@ -80,6 +81,7 @@ test('round sixty: watering by keyboard keeps focus on the button, the toast\'s 
   await C.addInitScript(() => { const real = Date.now; const OD = Date; let shift = 0; try { shift = Number(localStorage.getItem('__shift') ?? 0); } catch { /* none */ } (globalThis as { __shift?: number }).__shift = shift; globalThis.Date = class extends OD { constructor(...args: unknown[]) { if (args.length === 0) super(real() + ((globalThis as { __shift?: number }).__shift ?? 0)); else super(...(args as [number])); } static now() { return real() + ((globalThis as { __shift?: number }).__shift ?? 0); } } as DateConstructor; });
   const page = await C.newPage();
   for (let i = 0; i < 3; i++) { await page.goto('/plants/new?species=Refusia%20testii&key=999'); await ready(page); await addPlant(page); }
+  await rhythmForAll(page); // the 21 days this test was written for, set on each plant (round 175: the app sets none)
   // the list's Water by keyboard: focus stays on it while it saves and after
   await page.goto('/plants');
   const water = page.locator('.accline').first().getByRole('button', { name: /watered today/ });
@@ -112,6 +114,7 @@ test('round sixty, as round 120 has it: Today with nothing ticked records every 
   await C.addInitScript(() => { const real = Date.now; const OD = Date; let shift = 0; try { shift = Number(localStorage.getItem('__shift') ?? 0); } catch { /* none */ } (globalThis as { __shift?: number }).__shift = shift; globalThis.Date = class extends OD { constructor(...args: unknown[]) { if (args.length === 0) super(real() + ((globalThis as { __shift?: number }).__shift ?? 0)); else super(...(args as [number])); } static now() { return real() + ((globalThis as { __shift?: number }).__shift ?? 0); } } as DateConstructor; });
   const page = await C.newPage();
   for (let i = 0; i < 2; i++) { await page.goto('/plants/new?species=Refusia%20testii&key=999'); await ready(page); await addPlant(page); }
+  await rhythmForAll(page); // the 21 days this test was written for, set on each plant (round 175: the app sets none)
   await page.goto('/today');
   await expect(page.locator('#first-weeks')).toContainText('counted from the day it was added'); // the first weeks say what will show here (the grower review, 6)
   await page.evaluate(() => localStorage.setItem('__shift', String(22 * 86_400_000)));

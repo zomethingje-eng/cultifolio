@@ -24,6 +24,8 @@
   import { PAGE_IN_DEMO } from '$lib/db/demo';
   import TownSearch from '$lib/ui/TownSearch.svelte';
   import DeskLine from '$lib/growers/DeskLine.svelte';
+  import InstallButton from '$lib/ui/InstallButton.svelte';
+  import StorageFacts from '$lib/ui/StorageFacts.svelte';
   import { LOCATION_WHY } from '$lib/weather/place';
 
   $effect(() => {
@@ -377,7 +379,10 @@
       <a class="btn" href="/about/formats">The file formats</a>
       <a class="btn" href="/about/how#privacy">What the site knows about you</a>
       <DeskLine link />
+      <InstallButton cls="btn" />
     </div>
+    <!-- Round 177 (70.11): what the site uses of the browser's allowance, and whether the browser has promised to keep it. -->
+    <StorageFacts />
   </div>
 </div>
 

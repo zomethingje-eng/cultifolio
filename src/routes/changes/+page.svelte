@@ -17,11 +17,13 @@
 <svelte:head>
   <title>Changes · Cultifolio</title>
   <meta name="description" content="What changed on Cultifolio, round by round: a few plain lines for each, with a link to the full record." />
+  <link rel="alternate" type="application/atom+xml" title="Cultifolio: what changed" href="/changes.atom" />
 </svelte:head>
 
 <PageHead title="Changes" kick="About" places={false} sub="The site is reviewed and corrected in rounds. Each round's full record is in the source; these are a few lines of each, for a reader." />
 
 <AboutNav at="changes" />
+<p class="small muted" id="changes-feed">These rounds as a feed, for a feed reader: <a href="/changes.atom">changes.atom</a> (Atom, one entry a round). A public file: no account, nothing kept about who reads it.</p>
 
 <article class="changes">
   {#each ROUNDS as r (r.n)}

@@ -39,7 +39,7 @@ describe("Today's words (the grower review, 5; the words review)", () => {
   it('says the rhythm in use and where it comes from', () => {
     expect(rhythmWords([{ days: 10, from: 'Greenhouse' }])).toBe('Past its 10-day rhythm (Greenhouse)');
     expect(rhythmWords([{ days: 10, from: 'Greenhouse' }, { days: 10, from: 'Greenhouse' }])).toBe('Past their 10-day rhythm (Greenhouse)');
-    expect(rhythmWords([{ days: 21, from: 'default' }])).toBe('Past its 21-day rhythm (the default)');
+    expect(rhythmWords([{ days: 21, from: '' }])).toBe('Past its 21-day rhythm'); // no default since round 175
     expect(rhythmWords([{ days: 7, from: 'plant' }, { days: 14, from: 'Bench' }])).toBe('Past their watering rhythm (7 or 14 days)');
     expect(rhythmWords([{ days: 7, from: 'plant' }, { days: 14, from: 'Bench' }])).not.toMatch(/21/);
   });

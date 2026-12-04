@@ -7,7 +7,13 @@
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#1d5c45",
+  "theme_color": "#ffffff",
+  "shortcuts": [
+    { "name": "Today", "url": "/today", "description": "What needs you, space by space" },
+    { "name": "Add a plant", "url": "/plants/new" },
+    { "name": "My plants", "url": "/plants" },
+    { "name": "Photo walk", "url": "/plants/walk", "description": "Add plants one photograph at a time" }
+  ],
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

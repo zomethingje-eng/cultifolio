@@ -1,5 +1,6 @@
 <script lang="ts">
   import { imgUrl } from '$core/img';
+  import { lampAtOf } from '$climate/lens-spaces';
   import LossOffer from '$lib/growers/LossOffer.svelte';
   import PlantReportLine from '$lib/growers/PlantReportLine.svelte';
   import MomentOffer, { type Moment } from '$lib/growers/MomentOffer.svelte';
@@ -60,9 +61,11 @@
   import PlantName from '$lib/ui/PlantName.svelte';
   import { plantLabel } from '$lib/ui/plant-label';
   import { readerLat } from '$lib/ui/site.svelte';
+  import { habitatMonth } from '$climate/habitat-month';
   import type { Accession } from '$lib/db/types';
   import PhotoTimeline from '$lib/ui/grow/PhotoTimeline.svelte'; // round sixty, agent F: the photo strip; by its own path, not the barrel (round sixty-one; a11y 3)
-  import ForeignLabel from '$lib/ui/grow/ForeignLabel.svelte'; // a stranger's label
+  import ForeignLabel from '$lib/ui/grow/ForeignLabel.svelte'; // a label this device does not hold
+  import NotHere from '$lib/ui/grow/NotHere.svelte';
   // Round eighty-seven (t1): items, deaccession, ITF2 provenance, field numbers and identification ($core/identity).
   import { identityOf, idStateOf, idStateFields, type IdState, bcssHref, idqlOf, exChainText, readExChain, readPartialDate, withEarlierName, itf2Problem, DEACC_REASONS, DEACC_LABEL, PROV_TYPES, PROV_TYPE_LABEL, PROP_HISTORIES, PROP_HISTORY_LABEL, ID_LEVELS, ID_LEVEL_LABEL, QUALIFIER_MEANS, NOTE_MAX, type DeaccReason, type ProvType, type PropHistory } from '$core/identity';
   // Round eighty-seven, F4: the plant's parents and offspring, the plant chosen as a cross's pollen parent or a graft's parts.
@@ -393,6 +396,8 @@
       cells: c.cells
     };
   });
+  /** This month at the habitat (round 179; the review hand-off's 74.4): the reader's month at the same point in the habitat's year. */
+  const thisMonth = $derived(dossier && kind !== 'hybrid' ? habitatMonth(dossier, Number(localDate().slice(5, 7)), readerLat(collection.locations)) : null);
   const cond = $derived(a?.locationId ? collection.conditions(a.locationId) : null);
   /** Provenance holds nothing stated (round 136: its line says "none yet"). */
   const provEmpty = $derived(!!a && !a.sourceFrom && !a.sourceForm && !a.fieldNumber && (a.provenance ?? 'unknown') === 'unknown' && !a.sowingId && !a.nameAsReceived && kind !== 'hybrid' && !a.price && !a.sourceRef && !ident?.provType && !ident?.propHistory && !ident?.collector && !ident?.collected && !ident?.exChain.length && !ident?.clone && !ident?.idLevel && !ident?.idBy && !earlier.length && !qualifier && accPlants.length < 2);
@@ -404,6 +409,8 @@
   });
   /** The kinds of the plant's space and each above it, the space first (round 130): the lens's view is read from them. */
   const spaceKinds = $derived(a?.locationId ? collection.locationPath(a.locationId).reverse().map((l) => l.type ?? null) : []);
+  /** Where on the space's path its light was set: a bench lit by its greenhouse's figure is not under a lamp (round 175; 66.3). */
+  const spaceLampAt = $derived(a?.locationId ? lampAtOf(collection.locationPath(a.locationId).reverse()) : 0);
   /** The payoff card after the add form's save of this one plant (round 107): put away by Close or by leaving. */
   let payoffClosed = $state(false);
   const showPayoff = $derived(page.state.added === true && !payoffClosed);
@@ -683,8 +690,8 @@
   let edWaterMsg = $state('');
   /** Why the identity and provenance fields cannot be saved as typed (round eighty-seven, t1), said under them. */
   let edIdentMsg = $state('');
-  /** The rhythm this plant follows when it sets none: its place's, inherited down the tree, else 21 days (round fifty-eight; the grower review). */
-  const inheritedRhythm = $derived(a ? collection.rhythm({ ...a, waterDays: null }) : 21);
+  /** The rhythm this plant follows when it sets none: its place's, inherited down the tree, else none (round 175: no default). */
+  const inheritedRhythm = $derived(a ? collection.rhythm({ ...a, waterDays: null }) : null);
   // The record's form asks only when a field differs from how it opened, as the notes and the species page's editor do: an
   // Edit opened and left untouched asked "What you typed here will be lost" with nothing typed, and a reload or an address
   // typed asked the browser's "Leave site?" (round sixty-four; the Firefox run, whose goto from an untouched form was refused).
@@ -1066,7 +1073,7 @@
       {#each labelCase.holders as c (c.id)}{@render row(c, `numbered ${param} now`)}{/each}
     </ul>
   {:else}
-    <p id="label-foreign">This label's code names a plant this collection does not hold under that identity{labelCase.holders.length ? `; your ${param} is another plant` : ''}. It may be a label from someone else's collection.</p>
+    <p id="label-foreign">This device's collection does not hold the plant this label's code names{labelCase.holders.length ? `; your ${param} is another plant` : ''}.</p>
     {#if labelCase.holders.length}<ul class="chooser" id="label-choices">{#each labelCase.holders as c (c.id)}{@render row(c, `your ${param}, not the plant on this label`)}{/each}</ul>{/if}
     <ForeignLabel />
   {/if}
@@ -1092,6 +1099,7 @@
     <ForeignLabel />
   {:else}
     <p class="muted">{collection.isNumberTaken(param) ? `${param} was given to a plant since removed; the number stays reserved.` : 'No plant with this number on this device.'}</p>
+    {#if !collection.isNumberTaken(param)}<NotHere />{/if}
   {/if}
 {:else}
   {#if ident?.deacc}
@@ -1208,7 +1216,7 @@
       <label><span>Form</span><input id="ed-form" type="text" bind:value={f.sourceForm} placeholder="plant, seedling, seed, cutting" /></label>
       <label><span>Price</span><input id="ed-price" type="text" bind:value={f.price} /></label>
       <!-- The plant's own watering rhythm, over its place's: blank follows the place, and the placeholder says what that is (round fifty-eight; the grower review). -->
-      <label><span>Water about every</span><span class="unitfield"><input id="ed-waterdays" type="text" inputmode="numeric" bind:value={f.waterDays} placeholder="{inheritedRhythm} ({cond?.waterDays ? 'its space' : 'the default'})" oninput={() => (edWaterMsg = '')} aria-invalid={!!edWaterMsg} aria-describedby={edWaterMsg ? 'ed-water-bad' : undefined} /> days</span>{#if edWaterMsg}<span class="bad small" id="ed-water-bad">{edWaterMsg}</span>{/if}</label>
+      <label><span>Water about every</span><span class="unitfield"><input id="ed-waterdays" type="text" inputmode="numeric" bind:value={f.waterDays} placeholder={inheritedRhythm != null ? `${inheritedRhythm} (its space)` : 'none set'} oninput={() => (edWaterMsg = '')} aria-invalid={!!edWaterMsg} aria-describedby={edWaterMsg ? 'ed-water-bad' : undefined} /> days</span>{#if edWaterMsg}<span class="bad small" id="ed-water-bad">{edWaterMsg}</span>{/if}</label>
       <!-- An offset, a cutting, a division, a leaf or a bulbil of one of the grower's plants: the link its page and the other's show (round eighty-seven, F4). -->
       <div class="wide motherrow"><PlantChoice bind:value={f.motherAcc} id="ed-mother" label="Taken from" none="Not from one of my plants" exclude={a.id} /><label><span>As</span><select id="ed-mother-how" bind:value={f.motherHow} disabled={!f.motherAcc}>{#if !(MOTHER_HOW as readonly string[]).includes(f.motherHow)}<option value={f.motherHow}>{f.motherHow} (a word this version of the app does not know)</option>{/if}{#each MOTHER_HOW as k}<option value={k}>{MOTHER_HOW_LABEL[k]}</option>{/each}</select></label></div>
       <div class="wide"><span class="lbl">Space</span><LocationPicker bind:value={f.locationId} id="ed-loc" label="Space" /></div>
@@ -1325,7 +1333,10 @@
   <!-- "On <space>, against its habitat" (round 130; MYPLANTS 31, item 5): the lens for this plant's space, open, under its
        figures; the fold of rounds fifty-eight to 129 is its "how", with every figure and source it held. -->
   {#if a.locationId && collection.placeOf(a.locationId) && cond && dossier?.climate.status === 'ok'}
-    <CompareCard months={dossier.climate.months} floorC={dossier.climate.extremes?.minP01 ?? null} lat={dossier.climate.at?.lat ?? null} space={{ id: collection.placeOf(a.locationId)!, name: collection.location(collection.placeOf(a.locationId)!)?.name ?? collection.locationName(a.locationId), kinds: spaceKinds, floorC: cond.floorC, floorHeld: cond.floorHeld, ppfd: cond.ppfd, lightHours: cond.lightHours }} units={u} speciesHref={speciesHref} />
+    <CompareCard months={dossier.climate.months} floorC={dossier.climate.extremes?.minP01 ?? null} lat={dossier.climate.at?.lat ?? null} space={{ id: collection.placeOf(a.locationId)!, name: collection.location(collection.placeOf(a.locationId)!)?.name ?? collection.locationName(a.locationId), kinds: spaceKinds, lampAt: spaceLampAt, floorC: cond.floorC, floorHeld: cond.floorHeld, ppfd: cond.ppfd, lightHours: cond.lightHours }} units={u} speciesHref={speciesHref} />
+  {/if}
+  {#if thisMonth}
+    <p class="small" id="habitat-month">This month at the habitat ({thisMonth.atName} there): days {temp(thisMonth.m.tmax, u, 1)}, nights {temp(thisMonth.m.tmin, u, 1)}, rain {rain(thisMonth.m.precipMm, u)}.{#if thisMonth.turn}{' '}{thisMonth.turn}{/if} <span class="muted">CHELSA V2.1, 1981–2010, the median month across the habitat's grid cells.</span> <a class="tap" href="/species/{speciesHref}#year-readout">Its year at the habitat</a></p>
   {/if}
   <details class="hab" id="habitat">
     <summary class="secrule"><h2>{#if compared}How it compares: <SpeciesName name={compared} />'s habitat and this space{:else}How it compares: the habitat and this space{/if}</h2><div class="line"></div><span class="n">{a.locationId && collection.placeOf(a.locationId) ? collection.locationName(a.locationId) : ''}</span></summary>

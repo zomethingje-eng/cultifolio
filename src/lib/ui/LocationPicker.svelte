@@ -1,6 +1,6 @@
 <script lang="ts">
   /** Pick a location node from the tree, or make a new one in place. */
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection, indoorAlong } from '$lib/db/collection.svelte';
   import { LOCATION_KINDS, type LocationKind } from '$lib/db/types';
   import { holdPlacePicker } from './places-pending';
   // `lastUsed`: the place the form pre-filled from the last one used; while it is still the one picked, the field says so (round fifty-eight; the grower review).
@@ -15,6 +15,14 @@
   let newName = $state('');
   let newKind = $state<LocationKind>('shelf');
   let newParent = $state<string | null>(null);
+  /**
+   * Whether the new space is indoors, shown as the answer already made (round 175; the review hand-off's 66.1): a
+   * windowsill, a room or a shelf is indoors by its kind, as the frost watch reads it, "change" opening the choice. The
+   * record keeps Inherit ('') unless the grower changes it.
+   */
+  let newIndoor = $state<'' | 'yes' | 'no'>('');
+  let indoorOpen = $state(false);
+  const indoorNow = $derived(indoorAlong([{ name: newName, type: newKind, indoor: newIndoor === '' ? null : newIndoor === 'yes' }, ...(newParent ? collection.locationPath(newParent).reverse() : [])]));
   /** The containing place a carried place had in the example, when the grower has none of that name: said under "Inside which place". */
   let wasInside = $state<string | null>(null);
   const insideOf = (p: string | null): Inside => { const l = p ? collection.location(p) : undefined; return l ? { name: l.name, kind: l.type ?? null } : null; };
@@ -59,10 +67,11 @@
     err = '';
     making = (async () => {
       try {
-        const loc = await collection.addLocation({ name: newName.trim(), type: newKind, parentId: newParent });
+        const loc = await collection.addLocation({ name: newName.trim(), type: newKind, parentId: newParent, ...(newIndoor ? { indoor: newIndoor === 'yes' } : {}) });
         value = loc.id;
         adding = false;
         newName = '';
+        newIndoor = ''; indoorOpen = false;
       } catch (e) {
         err = (e instanceof Error && e.message) || collection.lastWriteError || 'It could not be saved.';
         throw e; // the form that waited for it stops, rather than save without its place
@@ -93,6 +102,7 @@
         <option value={null}>Top level</option>
         {#each flat as f}<option value={f.id}>{f.label}</option>{/each}
       </select></label>
+      <p class="small muted" id="{id}-new-indoor">{#if indoorOpen}<label class="fl"><span class="eyebrow">Indoors?</span><select id="{id}-new-indoor-pick" bind:value={newIndoor}><option value="">As its kind and the spaces around it say</option><option value="yes">Yes</option><option value="no">No</option></select></label>{:else}Indoors: {indoorNow.v === true ? 'yes' : indoorNow.v === false ? 'no' : 'not said'}{indoorNow.byKind ? ` (${indoorNow.from === newName ? 'a ' + (LOCATION_KINDS.find((k) => k.k === newKind)?.label.toLowerCase() ?? 'space') : indoorNow.from || 'its kind'})` : ''}{indoorNow.v === true ? ', so the frost watch leaves it out' : ''} · <button class="linkish" type="button" onclick={() => (indoorOpen = true)}>change</button>{/if}</p>
       {#if wasInside && !newParent}<p class="small muted" id="{id}-was-inside">In the example it was inside {wasInside}, which is not one of your spaces, so it goes at the top level unless you choose one.</p>{/if}
       <p class="small muted path">{newParent ? `${collection.locationName(newParent)} › ` : ''}{newName.trim() || '…'}</p>
       {#if err}<p class="small bad" role="alert" id="{id}-err">The space was not made. {err}</p>{/if}
@@ -103,6 +113,7 @@
 
 <style>
   .path { margin: 2px 0 0; }
+  .linkish { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
   .bad { color: var(--bad); margin: 0; }
   .picker { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
   select, input { padding: 0.5em 0.8em; min-height: var(--tap); border: 1px solid var(--field-edge); border-radius: var(--r); background: var(--card); } /* an edge at 3:1 (round fifty-nine) */

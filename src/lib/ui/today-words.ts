@@ -5,8 +5,8 @@
  */
 import { ruleRain, type Units } from '$core/units';
 
-/** Where a plant's rhythm comes from: its own figure, a place's (by name), or the app's default. */
-export type Rhythm = { days: number; from: 'plant' | 'default' | string };
+/** Where a plant's rhythm comes from: its own figure or a place's (by name). The app sets none (round 175; 66.2). */
+export type Rhythm = { days: number; from: 'plant' | string };
 
 /** "Past its 10-day rhythm (Greenhouse)"; several plants on one rhythm, "Past their …"; plants on different rhythms, the figures in order. */
 export function rhythmWords(rs: Rhythm[]): string {
@@ -15,8 +15,8 @@ export function rhythmWords(rs: Rhythm[]): string {
   const keys = [...new Map(rs.map((r) => [`${r.days}\0${r.from}`, r])).values()];
   if (keys.length === 1) {
     const r = keys[0];
-    const from = r.from === 'plant' ? 'set on the plant' : r.from === 'default' ? 'the default' : r.from;
-    return `Past ${who} ${r.days}-day rhythm (${from})`;
+    const from = r.from === 'plant' ? 'set on the plant' : r.from;
+    return from ? `Past ${who} ${r.days}-day rhythm (${from})` : `Past ${who} ${r.days}-day rhythm`;
   }
   const days = [...new Set(rs.map((r) => r.days))].sort((a, b) => a - b);
   return days.length === 1 ? `Past ${who} ${days[0]}-day rhythm` : `Past ${who} watering rhythm (${days.slice(0, -1).join(', ')} or ${days[days.length - 1]} days)`;

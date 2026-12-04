@@ -20,7 +20,7 @@ test.beforeEach(async ({ context }) => { await context.addInitScript(quiet); });
 async function ready(p: Page) { await p.locator('html[data-ready]').waitFor({ state: 'attached', timeout: 60_000 }); }
 const dayAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
 function plants(n: number, watered = false): Row[] {
-  const rows: Row[] = [['location', 'gh', 'name', 'Greenhouse']];
+  const rows: Row[] = [['location', 'gh', 'name', 'Greenhouse'], ['location', 'gh', 'waterDays', 21]]; // a rhythm set (round 175, 66: the app sets none)
   for (let i = 1; i <= n; i++) {
     rows.push(['accession', `t${i}`, 'acc', `2026-000${i}`], ['accession', `t${i}`, 'taxonName', 'Copiapoa cinerea'], ['accession', `t${i}`, 'status', 'growing'], ['accession', `t${i}`, 'nameKind', 'species'], ['accession', `t${i}`, 'locationId', 'gh']);
     if (watered) rows.push(['event', `w${i}`, 'acc', `t${i}`], ['event', `w${i}`, 'd', dayAgo(30)], ['event', `w${i}`, 't', 'water']);

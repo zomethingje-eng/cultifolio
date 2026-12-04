@@ -36,6 +36,11 @@ function hoursTo(f: Nights, day: { date: string; tminAt?: string }, now = nowMs(
   return Number.isFinite(at) ? (at - now) / 3600_000 : Infinity;
 }
 
+const AWAY_KEY = 'cultifolio.frostAway';
+function readAway(): number | null {
+  try { const v = typeof localStorage === 'undefined' ? null : localStorage.getItem(AWAY_KEY); const n = v == null ? NaN : Number(v); return Number.isFinite(n) ? n : null; } catch { return null; }
+}
+
 class FrostWatch {
   /** The risk at the site, once read; null before, or without a site. */
   risk = $state<Risk | null>(null);
@@ -46,6 +51,17 @@ class FrostWatch {
   hasSite = $state(false);
   /** True once a site was asked about, whatever the answer. */
   checked = $state(false);
+  /**
+   * Whether the collection has a growing plant not known to be indoors (round 179; the review hand-off's 74.2): in a space
+   * that is not indoors, or in no space, which is not known to be indoors. Set by the grow layer on every page; null until
+   * then, read as true. A collection whose plants are all indoors has no cold-night bar: a windowsill is not out in it.
+   */
+  outside = $state<boolean | null>(null);
+  /**
+   * The night's low the bar was put away at, in °C (round 179; 74.2): the bar stays away until a colder night is forecast.
+   * Kept on this device (`cultifolio.frostAway`).
+   */
+  away = $state<number | null>(readAway());
   private p: Promise<void> | null = null;
   /** The site and units the answer held is for, and when it was read: a site set since, or an answer older than the forecast's half hour, is read again (round fifty-four, 4; the second reviewer's finding 2). Reactive, so the Today tab's full forecast follows a re-read (round fifty-five, 5). */
   private readFor = '';
@@ -130,15 +146,41 @@ class FrostWatch {
    */
   bar(floors: Floor[]): FrostLine | null {
     const l = this.line;
-    if (l?.near && !this.unchecked) return l;
+    const near = this.nearNight();
+    // The near night: only where a plant is not known to be indoors, and not while it was put away at that low or colder
+    // (round 179; 74.2). An alert has no night of its own and is said as before.
+    if (l?.near && !this.unchecked && this.outside !== false && !(near && this.away != null && near.tmin >= this.away)) return l;
     const f = this.nights;
     if (this.unchecked || !f?.days?.length || !floors.length) return null;
     for (const d of f.days) {
       const under = floors.filter((x) => d.tmin < x.floorC).sort((a, b) => b.floorC - a.floorC)[0];
       if (!under) continue;
+      if (this.away != null && d.tmin >= this.away) continue;
       return { tone: d.tmin <= 0 ? 'bad' : 'warn', near: false, text: `Forecast colder than ${under.name} gets (${temp(under.floorC, units.current, 1)}): ${temp(d.tmin, units.current, 1)} outside (${nightWords(d.date)}, ${d.date} in the table, MET Norway).` };
     }
     return null;
+  }
+  /** The forecast night the line names, with its low; null for an alert, a refusal or no risk. */
+  nearNight(): { date: string; tmin: number } | null {
+    const r = this.risk, f = this.nights;
+    if (!r || r.level === 'none' || !f?.days) return null;
+    const date = r.level === 'frost' ? f.firstFrost : r.level === 'cold' ? f.firstCold : undefined;
+    return (date && f.days.find((d) => d.date === date)) || null;
+  }
+  /**
+   * Put the cold-night bar away until a colder night is forecast (round 179; 74.2): the lowest night now forecast is kept,
+   * and the bar comes back only for a night below it. Today and the front page still say every night.
+   */
+  putAway(): void {
+    const lows = (this.nights?.days ?? []).map((d) => d.tmin).filter((t) => Number.isFinite(t));
+    if (!lows.length) return;
+    this.away = Math.min(...lows);
+    try { localStorage.setItem(AWAY_KEY, String(this.away)); } catch { /* away for this page */ }
+  }
+  /** The bar back at once. */
+  bringBack(): void {
+    this.away = null;
+    try { localStorage.removeItem(AWAY_KEY); } catch { /* back for this page */ }
   }
 }
 export const frost = new FrostWatch();

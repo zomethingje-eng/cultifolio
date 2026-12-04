@@ -73,7 +73,7 @@ describe('r107a the backup line: once, at the tenth plant', () => {
     try {
       expect(nudgeHidden()).toBe(false);
       hideNudge();
-      expect(local.m.get('cultifolio.backupNudgeDone')).toBe('1');
+      expect(Number(local.m.get('cultifolio.backupNudgeDone'))).toBeGreaterThan(1); // the moment, since round 177 ("1" before)
       // A new tab: its own session storage empty, the page's state fresh; the device's key still puts it away.
       backupReminder.hidden = false;
       vi.stubGlobal('sessionStorage', store());

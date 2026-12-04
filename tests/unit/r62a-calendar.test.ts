@@ -1,14 +1,14 @@
 /**
  * Round sixty-two, agent A: the calendar file downloaded again (the outside review's A27, still open from round
- * forty-three's 36; the grower review, 11). A rhythm that is not a whole number of days from 1 to 365 is written at the
- * default (INTERVAL=7.5 made a calendar refuse the whole file); every event has a SEQUENCE that grows with the download;
+ * forty-three's 36; the grower review, 11). A rhythm that is not a whole number of days from 1 to 365 is not written
+ * (INTERVAL=7.5 made a calendar refuse the whole file; it was written at a default of 21 days until round 175); every event has a SEQUENCE that grows with the download;
  * every UID carries the collection's tag; a series after a dry season has the same UID however the file is downloaded; one
  * last event says to download the file again; and a one-day rhythm is "every day".
  *
  * Reproductions (fail on the base): every test but the last guard.
  */
 import { describe, it, expect } from 'vitest';
-import { buildIcs, wholeDays, DEFAULT_EVERY, sequenceAt, seasonStart, type Rhythm } from '$lib/export/ics';
+import { buildIcs, wholeDays, sequenceAt, seasonStart, type Rhythm } from '$lib/export/ics';
 import { calendarOf, rhythmsOf, type RhythmSource } from '$lib/export/rhythms';
 import { everyWords } from '$lib/ui/today-words';
 
@@ -37,21 +37,17 @@ describe('a rhythm the calendar can write (A27)', () => {
     expect([wholeDays(7, 21), wholeDays(1, 21), wholeDays(365, 21)]).toEqual([7, 1, 365]);
     expect([wholeDays(7.5, 21), wholeDays(0, 21), wholeDays(-3, 21), wholeDays(366, 21), wholeDays(NaN, 21), wholeDays('7', 21), wholeDays(null, 21)]).toEqual([21, 21, 21, 21, 21, 21, 21]);
   });
-  it('a fractional rhythm never reaches the file: a place\'s is written at the default, a plant\'s follows its place', () => {
+  it("a fractional rhythm never reaches the file: a place's is no rhythm and makes no event, a plant's follows its place (round 175: no default)", () => {
     const t = calendarOf(src({ rule: (id) => (id === 'gh' ? { every: 10, dry: [] } : { every: 7.5, dry: [] }) }), new Date(Date.UTC(2026, 9, 4))).text;
     expect(t).not.toMatch(/INTERVAL=\d+\.\d/);
     for (const m of t.matchAll(/INTERVAL=(\d+)/g)) expect(Number.isInteger(Number(m[1]))).toBe(true);
     const evs = events(t);
-    expect(evs.find((e) => e.uid.startsWith('water-place-none'))!.rrule).toContain(`INTERVAL=${DEFAULT_EVERY}`);
+    expect(evs.some((e) => e.uid.startsWith('water-place-none'))).toBe(false); // round 175: no 21-day default written in its place
     expect(evs.some((e) => e.uid.startsWith('water-plant-c'))).toBe(false); // 7.5 is no rhythm of its own: the plant is on its place's
   });
-  it('buildIcs guards too: a rhythm given as 7.5 is written at the default', () => {
+  it('buildIcs guards too: a rhythm given as 7.5 is not written (round 175: it was written at 21 days)', () => {
     const r: Rhythm = { uid: 'x@cultifolio', summary: 'Water x', description: '', start: '2026-10-10', every: 7.5, dry: [] };
-    expect(unfold(buildIcs([r]))).toContain(`RRULE:FREQ=DAILY;INTERVAL=${DEFAULT_EVERY}\r\n`);
-  });
-  it('the default is the collection\'s own', async () => {
-    const { DUE_DAYS } = await import('$lib/db/collection.svelte');
-    expect(DEFAULT_EVERY).toBe(DUE_DAYS);
+    expect(unfold(buildIcs([r]))).not.toContain('RRULE:');
   });
 });
 

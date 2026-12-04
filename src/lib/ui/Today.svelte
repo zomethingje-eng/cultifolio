@@ -22,6 +22,8 @@
   import { toast } from '$lib/ui/toast.svelte';
   import { wateredHere } from '$lib/ui/watered.svelte';
   import { getMeta } from '$lib/db/vault';
+  import { backupReminder } from '$lib/ui/backup-reminder.svelte';
+  import { backupLine, askAgain } from '$lib/ui/backup-since';
   import { sync } from '$lib/sync/engine.svelte';
   import { prefs } from '$lib/ui/prefs.svelte';
   import { PAGE_IN_DEMO } from '$lib/db/demo';
@@ -132,7 +134,7 @@
     if (!collection.ready || !growing.length) return null;
     // The example is backed up and synced nowhere, and is deleted on Leave: said so, in place of a backup's age it cannot
     // have (round sixty-seven; triage-66 V7; R45-3: "no backup yet, not synced" over plants that are not the visitor's).
-    if (PAGE_IN_DEMO) return { text: 'The example collection is kept nowhere: it is deleted when you leave it.', tone: 'muted' };
+    if (PAGE_IN_DEMO) return { text: 'The example collection is kept nowhere: it is deleted when you leave it.', tone: 'muted', again: false };
     // Each instant read on this device's calendar, against the shared day (`daysSince`; round eighty-four, A14: the UTC
     // date of a backup taken after 8 pm in Pittsburgh was tomorrow, and the line said "backup -1 d ago").
     // A mark that is no instant is said as that, never "today" (round eighty-five; outside review A19: a `lastBackup` of
@@ -144,7 +146,15 @@
     const synced = sync.configured ? (sync.lastSync ? (syncAgo ? `synced ${syncAgo}` : 'synced on a date this device cannot read') : 'sync set up, not yet synced') : 'not synced';
     const waiting = collection.incomplete ? `, ${collection.incomplete} record${collection.incomplete === 1 ? '' : 's'} waiting` : '';
     const stale = !lastBackup || (daysSince(lastBackup, day.current) ?? Infinity) > 30;
-    return { text: `Kept on this device: ${backup}, ${synced}${waiting}.`, tone: stale && !sync.configured ? 'warn' : 'muted' };
+    // With what changed since the backup, once read (round 177; the review hand-off's 70.1, mocks/7): "Last backup 12
+    // November: 37 changes and 4 photographs since." Without sync, a backup older than 30 days with changes since warns,
+    // and brings the line back if it was hidden.
+    const since = backupReminder.since;
+    if (since && !sync.configured) {
+      const again = askAgain({ last: since.last, changes: since.changes, photos: since.photos, synced: false, now: Date.now() });
+      return { text: `${backupLine(since, day.current)}${waiting ? ` Kept on this device${waiting}.` : ''}`, tone: again || (!since.last && stale) ? 'warn' : 'muted', again };
+    }
+    return { text: `Kept on this device: ${backup}, ${synced}${waiting}.`, tone: stale && !sync.configured ? 'warn' : 'muted', again: false };
   });
   const unseen = $derived(growing.filter((a) => collection.unseenWhy(a.id)));
   const frostLine = $derived(frost.line); // the sentence names its level itself ("Frost forecast: …"), so the level is not said twice (round twenty-five, 16)
@@ -179,7 +189,7 @@
       unseen.length ? { href: '/places', tone: 'warn', text: `${unseen.length} plant${unseen.length === 1 ? '' : 's'} missed at the last audit or not seen for ninety days${unseen.length <= 3 ? ': ' + unseen.map(accNo).join(', ') : ''}.` } : null,
       sowings.length ? { href: '/propagation', tone: 'ok', text: `${sowings.length} propagation batch${sowings.length === 1 ? '' : 'es'} in the tray, the oldest ${sowNo(sowings[0])} (${plantLabel(sowings[0])}) ${PROP_METHODS.find((x) => x.k === sowings[0].method)?.veg ? 'started' : 'sown'} ${sowings[0].sown}.` } : null,
       unphotographed.length && growing.length ? { href: '/plants?show=nophoto', tone: 'muted', text: `${unphotographed.length} of ${growing.length} plants without a photograph in the last twelve months${unphotographed.length <= 3 ? ': ' + unphotographed.map(accNo).join(', ') : ''}.` } : null,
-      keeping && !prefs.hideKeeping ? { href: PAGE_IN_DEMO ? '' : sync.configured ? '/sync' : '/backup', tone: keeping.tone, text: keeping.text, keeping: true } : null
+      keeping && (!prefs.hideKeeping || keeping.again) ? { href: PAGE_IN_DEMO ? '' : sync.configured ? '/sync' : '/backup', tone: keeping.tone, text: keeping.text, keeping: true } : null
     ] as Array<Line | null>).filter((x): x is Line => !!x)
   );
 </script>

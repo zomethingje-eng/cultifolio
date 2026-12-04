@@ -446,6 +446,8 @@ test('backup: export a zip, wipe the device, restore it, and the collection is i
   const file = await dl;
   expect(file.suggestedFilename()).toMatch(/^cultifolio-\d{4}-\d{2}-\d{2}\.cultifolio\.zip$/);
   const path = await file.path();
+  await page.locator('#bk-saved-yes').click(); // "Saved" only once the grower says the file saved (round 177; the review hand-off's 70.3)
+  await expect(page.locator('#bk-saved-q')).toHaveCount(0); // the stamp written before the page is left
   await expect(page.locator('.secrule .n', { hasText: 'last today' })).toBeVisible();
   // restoring the same file: merging would change nothing
   await page.locator('#bk-file').setInputFiles(path!);

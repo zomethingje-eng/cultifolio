@@ -97,7 +97,7 @@ test('a stranger\'s label is headed "A plant label", not the id its code carries
   await page.goto('/plants'); await ready(page);
   await page.goto('/plants/rmuvujahh009149b1dd500cl0g5#s=copiapoa-cinerea&n=Copiapoa%20cinerea'); await ready(page);
   await expect(page.locator('h1')).toHaveText('A plant label');
-  await expect(page.locator('#foreign-label')).toContainText("This label is from someone's collection");
+  await expect(page.locator('#foreign-label')).toContainText("This device's collection does not hold this plant"); // round 177 (70.13)
   await expect(page.locator('main')).not.toContainText('rmuvujahh009149b1dd500cl0g5');
   await expect(page.locator('main')).not.toContainText('No plant with this number');
   await expect(page).toHaveTitle(/^A plant label/);

@@ -149,16 +149,22 @@ export function speciesLines(o: {
  * A space's view from its path, the space first, then each above it (round 130): a garden bed, outdoors, a greenhouse, a
  * cold frame or a windowsill decides by its kind; a room, shelf, bench, tray or other space with its light and hours set
  * is under lights; without them, the nearest space above it that decides gives its view (a bench in a greenhouse is under
- * glass), else Windowsill, as the hand-off's table has it for such a space alone.
+ * glass), else Windowsill, as the hand-off's table has it for such a space alone. `lampAt` is where on the path the light
+ * was set (`lampAtOf`): light set on a space above is not this space's lamp (round 175).
  */
-export function viewOfPath(kinds: Array<string | null | undefined>, lampHours: number | null): LensView | null {
+export function viewOfPath(kinds: Array<string | null | undefined>, lampHours: number | null, lampAt = 0): LensView | null {
   let holder = false;
-  for (const k of kinds) {
+  for (let i = 0; i < kinds.length; i++) {
+    const k = kinds[i];
     if (k === 'garden' || k === 'outdoor' || k === 'greenhouse' || k === 'coldframe' || k === 'windowsill') return viewOfKind(k, null);
     if (k === 'room' || k === 'shelf' || k === 'bench' || k === 'tray' || k === 'other') {
-      if (lampHours != null && lampHours > 0) return 'lights';
+      // Lit only by light set on this space itself (round 175; the review hand-off's 66.3): a bench under a greenhouse
+      // whose light figure it inherits is in the greenhouse, not under a lamp.
+      if (i === lampAt && lampHours != null && lampHours > 0) return 'lights';
       holder = true;
     }
   }
   return holder ? 'windowsill' : null;
 }
+/** Where on a space's path (the space first) its light was set: the index of the nearest space with hours of light, -1 when none (round 175). */
+export const lampAtOf = (path: ReadonlyArray<{ lightHours?: number | null }>): number => path.findIndex((l) => l.lightHours != null);

@@ -755,11 +755,11 @@ device.json          the exporting device's settings { site: { lat, lon, name? }
   </ul>
   <h3 id="calendar">The watering calendar</h3>
   <ul class="rules">
-    <li><b>The watering calendar</b> is an iCalendar file (<code>cultifolio-watering-</code> and the day, <code>.ics</code>, RFC 5545) made on the device. It holds one all-day event per space, and per plant with its own rhythm, repeating every <i>n</i> days (<code>RRULE:FREQ=DAILY;INTERVAL=n</code>) from its next due day.</li>
+    <li><b>The watering calendar</b> is an iCalendar file (<code>cultifolio-watering-</code> and the day, <code>.ics</code>, RFC 5545) made on the device. It holds one all-day event per space with a watering rhythm you set, and per plant with its own, repeating every <i>n</i> days (<code>RRULE:FREQ=DAILY;INTERVAL=n</code>) from its next due day.</li>
     <li>Each has a reminder at 09:00 on the day (<code>VALARM</code>, <code>TRIGGER:PT9H</code>); some calendars use their own default instead.</li>
     <li>Where a space keeps months dry, its rhythm is one series per run of watered months, for two years ahead. Each ends (<code>UNTIL</code>) on the last day before the dry months, and the next starts on the first day after them, the day Today lists the space's plants again.</li>
     <li>A space kept dry in every month makes no event, and the page names it.</li>
-    <li>A rhythm that is not a whole number of days from 1 to 365 (one that came from a backup, an import or a sync) is written at the default of 21 days, and a plant's own at its space's.</li>
+    <li>A rhythm that is not a whole number of days from 1 to 365 (one that came from a backup, an import or a sync) makes no event, as a space or plant with no rhythm set makes none.</li>
     <li>Every event has a UID that carries a short tag of the collection (a hash of its earliest record's id), and a SEQUENCE that grows with each download. A series after dry months is named by the first day of its watered months. So a file downloaded again names the same events the same way.</li>
     <li>Where any series stops at the two-year horizon, the file's last event, on the day the first one stops, says to download the calendar again. When other series stop later or repeat without end, it names the ones that stop that day.</li>
     <li>A calendar keeps an imported event as it was, so the page still asks for the old Cultifolio events to be deleted before a new file is added.</li>

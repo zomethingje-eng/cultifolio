@@ -40,6 +40,12 @@
   import SelectMode from '$lib/ui/grow/SelectMode.svelte';
   import PlantsFoot from '$lib/ui/grow/PlantsFoot.svelte';
   import { backupReminder, hideNudge } from '$lib/ui/backup-reminder.svelte';
+  import { backupLine } from '$lib/ui/backup-since';
+  import InstallButton from '$lib/ui/InstallButton.svelte';
+  import { isIos } from '$lib/ui/grow/ios';
+  /** An iPhone or iPad, in Safari or the Home Screen app (round 177; 70.3): the empty list says the two keep separate collections. */
+  let appleDevice = $state(false);
+  $effect(() => { appleDevice = isIos(); });
   import { frame } from '$lib/ui/frame.svelte';
   import { onDestroy } from 'svelte';
   import { photoDue, photoDueDays } from '$lib/ui/photo-due';
@@ -204,17 +210,21 @@
   onMount(() => { const v = readSetting('cultifolio.plantsView', 'device'); if (v === 'grid' || v === 'table' || v === 'rows') view = v; });
   const setView = (v: View) => { view = v; writeSetting('cultifolio.plantsView', 'device', v); };
   /** The table under "All", grouped by space in walking order, plants with no space last. */
+  // Each group's count and what its "Watered" acts on are every plant of the list in that space; its rows are those drawn so
+  // far. Built from the drawn rows alone, a space past the first 200 counted only those and watered only those (round 181;
+  // the review hand-off's 75.8).
   const groups = $derived.by(() => {
+    const drawn = new Set(shown.map((a) => a.id));
     const by = new Map<string, Accession[]>();
-    for (const a of shown) { const k = a.locationId ? (collection.placeOf(a.locationId) ?? '') : ''; (by.get(k) ?? by.set(k, []).get(k)!).push(a); }
+    for (const a of list) { const k = a.locationId ? (collection.placeOf(a.locationId) ?? '') : ''; (by.get(k) ?? by.set(k, []).get(k)!).push(a); }
     const order = [...placeList.map((p) => p.id), ''];
-    return order.filter((k) => by.has(k)).map((k) => ({ id: k, name: k ? collection.locationName(k) : 'No space', plants: by.get(k)! }));
+    return order.filter((k) => by.has(k)).map((k) => ({ id: k, name: k ? collection.locationName(k) : 'No space', all: by.get(k)!, plants: by.get(k)!.filter((a) => drawn.has(a.id)) })).filter((g) => g.plants.length);
   });
-  /** "Watered" on a group: one line on each growing plant of that space shown here, dated today, with Undo. */
+  /** "Watered" on a group: one line on each growing plant of that space in the list, drawn or not, dated today, with Undo. */
   let wateringGroup = $state('');
-  async function waterGroup(g: { id: string; name: string; plants: Accession[] }) {
+  async function waterGroup(g: { id: string; name: string; plants: Accession[]; all?: Accession[] }) {
     if (wateringGroup) return;
-    const ps = g.plants.filter((a) => a.status === 'growing' && collection.lastWatered(a.id) !== localDate());
+    const ps = (g.all ?? g.plants).filter((a) => a.status === 'growing' && collection.lastWatered(a.id) !== localDate());
     if (!ps.length) { toast.show(`Every growing plant on ${g.name} is already recorded as watered today.`); return; }
     wateringGroup = g.id || 'none';
     try {
@@ -311,11 +321,11 @@
   <!-- One place and what is inside it; the address carries it, so a place page can link here (round sixty-one; the grower
        review, 7). Offered with the "By space" order, or while a space is chosen, so the phone's first screen keeps its one row. -->
   {#if (q.trim() || show !== 'growing') && list.length}<a class="btn small" href="/labels?acc={list.map((a) => a.id).join(',')}" title="Labels for exactly the plants listed here">Labels for these {list.length}</a>{/if}
-  <!-- "Due" by each plant's rhythm, which a place or the plant may set: the chip no longer says 21 days for all (round fifty-eight; the grower review). -->
+  <!-- "Due" by each plant's rhythm, which a place or the plant may set; none by default since round 175 (66.2). -->
   <!-- The one toggle group, as chips, with a name for the group (round fifty-eight; the accessibility review). -->
   {#if !few}<ToggleGroup chips class="showrow" style="margin: 0" label="Which plants" bind:value={show} options={[
     { value: 'growing', label: 'Growing', n: collection.accessions.filter((a) => a.status === 'growing').length },
-    { value: 'due', label: 'To look at', n: dueN, title: 'Past its watering rhythm: 21 days unless its space or the plant sets another' },
+    { value: 'due', label: 'To look at', n: dueN, title: 'Past a watering rhythm you set on the plant or its space; a plant with none set is never listed here' },
     ...(noPhotoN || show === 'nophoto' ? [{ value: 'nophoto' as const, label: 'No photo in 12 months', n: noPhotoN, title: 'Growing plants kept six months or more and not photographed in the last year' }] : []),
     { value: 'all', label: 'All', n: collection.accessions.length }
   ]} />{/if}
@@ -347,10 +357,14 @@
   <p class="small muted keepline" id="storage-notice">The example collection is kept nowhere: it is deleted when you leave it.</p>
 {:else if opened && backupReminder.nudge}
   <!-- The layer's line, drawn here with the list, under the search, never above the title (round eighty-four; P2, A12). -->
-  <p class="backupnudge" id="backup-nudge">{collection.accessions.length} plants and no backup yet: a backup is one file you keep somewhere else. <a href="/backup">Back up now</a> <button class="linkish nudgehide" type="button" onclick={hideNudge}>Not now</button></p>
+  <!-- With a backup behind it, what changed since (round 177; 70.1): it comes back after 30 days with changes. -->
+  <p class="backupnudge" id="backup-nudge">{#if backupReminder.since?.last}{backupLine(backupReminder.since, day.current)}{:else}{collection.accessions.length} plants and no backup yet: a backup is one file you keep somewhere else.{/if} <a href="/backup">Back up now</a> <button class="linkish nudgehide" type="button" onclick={hideNudge}>Not now</button></p>
 {:else if opened && collection.persisted === false && !sync.configured && collection.accessions.length}<!-- one backup reminder at a time, and none over an empty list (round eighty-two; the independent review's 15) -->
   <!-- Round 116 (MYPLANTS 26): true of the device it is read on; on an iPhone or iPad in Safari it opens the sheet. -->
-  {#if iosInBrowser()}<p class="small muted keepline" id="storage-notice">{storageWords(true).lead} <button type="button" class="linkish" onclick={() => (keepSheet.open = true)}>{storageWords(true).act}</button>.</p>{:else}<p class="small muted keepline" id="storage-notice">Kept in this browser only: <a href="/backup">back up</a> or install the app.</p>{/if}
+  <!-- Round 177 (70.1, 70.7): the backup's age and what changed since, and Install as a button where the browser offers one. -->
+  {#if iosInBrowser()}<p class="small muted keepline" id="storage-notice">{storageWords(true).lead} <button type="button" class="linkish" onclick={() => (keepSheet.open = true)}>{storageWords(true).act}</button>.{#if backupReminder.since}{' '}<span id="backup-age">{backupLine(backupReminder.since, day.current)}</span>{/if}</p>{:else}<p class="small muted keepline" id="storage-notice">Kept in this browser only.{#if backupReminder.since}{' '}<span id="backup-age">{backupLine(backupReminder.since, day.current)}</span>{/if} <a href="/backup">Back up</a> <InstallButton /></p>{/if}
+{:else if opened && !sync.configured && collection.accessions.length && backupReminder.since}
+  <p class="small muted keepline" id="backup-age">{backupLine(backupReminder.since, day.current)} <a href="/backup">Back up</a></p>
 {/if}
 <!-- What "set aside" meant, and "version of the app", not "build" (round fifty-eight; the accessibility review). -->
 {#if collection.incomplete}<StateNote word="{collection.incomplete} waiting" id="incomplete-notice">{collection.incomplete} {collection.incomplete === 1 ? 'record waits' : 'records wait'} for a field this device does not have ({#if sync.quarantined.length}a sync bundle from a newer version of the app, which could not be read here; see <a href="/sync">Sync</a>{:else}a file that never had it, or a sync bundle from a newer version of the app that has not arrived{/if}), and {collection.incomplete === 1 ? 'is' : 'are'} not shown until it comes; a plant's own page, by its number, says which field. <a href="/about/how#glossary">Glossary</a>.</StateNote>{/if}
@@ -372,7 +386,7 @@
       <div><dt>Its habitat beside your space</dt> <dd>the species' figures set against yours.</dd></div>
     </dl>
     <TrySample quiet />
-    <p class="muted small" id="first-moving">Moving from another device? <a href="/sync#join">Join your sync</a> or <a href="/backup">restore a backup</a>.</p>
+    <p class="muted small" id="first-moving">Moving from another device? <a href="/sync#join">Join your sync</a> or <a href="/backup">restore a backup</a>.{#if appleDevice}{' '}On an iPhone or iPad, Safari and the Home Screen app keep separate collections: plants added in one are not in the other.{/if}</p>
   </div>
 {:else}
   {#if byPlace.length && !place}
@@ -415,9 +429,9 @@
       <th scope="col">Came</th>
       <th scope="col" aria-sort={sort === 'watered' ? 'descending' : 'none'}><button class="linkish" type="button" onclick={() => sortBy('watered')}>Since water</button></th>
     </tr></thead>
-    {#each place ? [{ id: place, name: collection.locationName(place), plants: shown }] : groups as g (g.id)}
+    {#each place ? [{ id: place, name: collection.locationName(place), all: undefined as Accession[] | undefined, plants: shown }] : groups as g (g.id)}
       <tbody>
-        {#if !place}<tr class="grp"><th scope="rowgroup" colspan="4"><span>{g.name}</span> <span class="muted small">{g.plants.length}</span> <button class="linkish small" type="button" onclick={() => waterGroup(g)} aria-disabled={!!wateringGroup}>Watered</button></th></tr>{/if}
+        {#if !place}<tr class="grp"><th scope="rowgroup" colspan="4"><span>{g.name}</span> <span class="muted small">{(g.all ?? g.plants).length}</span> <button class="linkish small" type="button" onclick={() => waterGroup(g)} aria-disabled={!!wateringGroup}>Watered</button></th></tr>{/if}
         {#each g.plants as a (a.id)}
           {@const w = sinceWater(a.id)}
           <tr><td class="mono"><a href={plantHref(a)}>{accNo(a)}</a></td><td><PlantName plant={a} /></td><td class="small">{a.acquired ?? ''}{a.sourceFrom ? ` · ${a.sourceFrom}` : ''}</td><td class="num" class:due={collection.isDue(a)}>{a.status !== 'growing' ? '' : w == null ? '–' : `${w} d`}</td></tr>

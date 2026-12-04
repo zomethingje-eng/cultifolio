@@ -1,0 +1,88 @@
+/**
+ * The backup's age where the grower works (round 177; the review hand-off's 70.1 and 70.4): "Last backup 12 November: 37
+ * changes and 4 photographs since. Back up", counted from the change log, on My plants and Today. Until round 176 nothing
+ * asked for a second backup, ever: the line said "backup 92 d ago" in the same words as on day one, and one backup silenced
+ * the iPhone sheet for good.
+ *
+ * What would be lost is judged, not the age alone: a collection that has not changed since its backup is not asked again
+ * ("said once, not a nag"). The reminder comes back after 30 days with changes and no sync; on an iPhone or iPad in the
+ * browser without sync, the "Keep your plants" sheet comes back once the backup is more than seven days old with changes
+ * since (WebKit may clear a site's storage after seven days unused). Read on the device; nothing is sent.
+ */
+import { hlcWall } from '$core/log';
+import { localDateOf } from '$core/dates';
+
+/** Days after which a backup with changes since is asked for again, where there is no sync. */
+export const AGAIN_DAYS = 30;
+/** The same on an iPhone or iPad in the browser (the "Keep your plants" sheet). */
+export const AGAIN_DAYS_IOS = 7;
+const DAY_MS = 86_400_000;
+
+/** The instant of a stored `lastBackup` mark, in ms; null for none or a mark that is no instant. */
+export function backupMs(last: string | null | undefined): number | null {
+  if (!last) return null;
+  const t = Date.parse(last);
+  return Number.isFinite(t) ? t : null;
+}
+
+/**
+ * The changes in the log stamped after the backup: every stamp whose wall clock is past it, whichever device wrote it (a
+ * change that came by sync is no more in the file than one made here). With no backup, every change.
+ */
+export function changesSince(stamps: readonly string[], lastMs: number | null): number {
+  if (lastMs == null) return stamps.length;
+  let n = 0;
+  for (const t of stamps) { const w = hlcWall(t); if (Number.isFinite(w) && w > lastMs) n++; }
+  return n;
+}
+
+export type Since = { last: string | null; changes: number; photos: number };
+
+const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** "12 November", and the year where it is not this one: "12 November 2025". */
+export function dayWords(iso: string, today: string): string | null {
+  const d = localDateOf(iso);
+  if (!d) return null;
+  const [y, m, dd] = d.split('-').map(Number);
+  return `${dd} ${MONTH[m - 1]}${String(y) === today.slice(0, 4) ? '' : ` ${y}`}`;
+}
+
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+/** "37 changes and 4 photographs", "1 change", "no change": what a backup taken now would add. */
+export function sinceWords(s: Pick<Since, 'changes' | 'photos'>): string {
+  if (!s.changes && !s.photos) return 'no change';
+  return [s.changes ? count(s.changes, 'change', 'changes') : '', s.photos ? count(s.photos, 'photograph', 'photographs') : ''].filter(Boolean).join(' and ');
+}
+
+/**
+ * The line: "Last backup 12 November: 37 changes and 4 photographs since.", "Last backup 12 November: nothing changed
+ * since.", "No backup yet: 37 changes and 4 photographs on this device only." A mark this device cannot read as a date is
+ * said as that, never as today.
+ */
+export function backupLine(s: Since, today: string): string {
+  if (!s.last) return `No backup yet: ${sinceWords(s)} on this device only.`;
+  const day = dayWords(s.last, today);
+  const head = day ? `Last backup ${day}` : 'Last backup on a date this device cannot read';
+  return !s.changes && !s.photos ? `${head}: nothing changed since.` : `${head}: ${sinceWords(s)} since.`;
+}
+
+/**
+ * Whether the backup is asked for again (the reminder comes back, a "Not now" or "Hide" lapses): a backup older than
+ * `days` with changes since, and no sync. A put-away counts as the start of the wait as a backup does, so "Not now" holds
+ * for `days` and then lapses if there are changes. No backup at all is the tenth plant's rule (`nudgeDue`), not this.
+ */
+export function askAgain(o: { last: string | null | undefined; changes: number; photos?: number; synced: boolean; now: number; putAwayAt?: number | null; days?: number }): boolean {
+  const lastMs = backupMs(o.last);
+  if (lastMs == null || o.synced || !(o.changes + (o.photos ?? 0))) return false;
+  const from = Math.max(lastMs, o.putAwayAt ?? 0);
+  return o.now - from >= (o.days ?? AGAIN_DAYS) * DAY_MS;
+}
+
+/** What the vault holds since the last backup: read once a page opens, and again after a write. */
+export async function readSince(photosSince: (ms: number) => number): Promise<Since> {
+  const { getMeta, changeKeys } = await import('$lib/db/vault');
+  const last = (await getMeta<string>('lastBackup')) ?? null;
+  const ms = backupMs(last);
+  const stamps = await changeKeys();
+  return { last, changes: changesSince(stamps, ms), photos: photosSince(ms ?? 0) };
+}

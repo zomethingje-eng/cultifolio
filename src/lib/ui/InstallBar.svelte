@@ -10,9 +10,12 @@
   import { onMount } from 'svelte';
   import { localDate } from '$core/dates';
   import { isIos } from './grow/ios';
-  type BIP = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }> };
-  let deferred = $state<BIP | null>(null);
-  let show = $state(false);
+  // The browser's prompt is kept from the first load by the install store (round 177; 70.7), which this import sets up on
+  // every page; the bar still asks only from the second day, and the buttons elsewhere use the same prompt.
+  import { install, promptInstall } from './install.svelte';
+  let due = $state(false);
+  const show = $derived(due && install.available);
+  const deferred = $derived(install.available);
   let ios = $state(false);
   const VISITS = 'cultifolio.visits', LAST = 'cultifolio.lastVisit', SNOOZE = 'cultifolio.installSnoozedUntil';
   onMount(() => {
@@ -34,29 +37,20 @@
     if (visits < 2 || Date.now() < snoozed) return;
     ios = isIos() && !/crios|fxios|edgios/i.test(navigator.userAgent); // by features, an iPad asking for the desktop site included (round sixty)
     if (ios) return; // round 116: not on an iPhone or iPad
-    const onBip = (e: Event) => {
-      e.preventDefault();
-      deferred = e as BIP;
-      show = true;
-    };
-    window.addEventListener('beforeinstallprompt', onBip);
-    return () => window.removeEventListener('beforeinstallprompt', onBip);
+    due = true;
   });
   function snooze() {
-    show = false;
+    due = false;
     try {
       localStorage.setItem(SNOOZE, String(Date.now() + 30 * 86_400_000));
     } catch {
       /* fine */
     }
   }
-  async function install() {
-    if (!deferred) return;
-    await deferred.prompt();
-    const { outcome } = await deferred.userChoice;
-    deferred = null;
-    if (outcome === 'accepted') show = false;
-    else snooze();
+  async function installNow() {
+    const outcome = await promptInstall();
+    if (outcome === 'accepted') due = false;
+    else if (outcome) snooze();
   }
 </script>
 
@@ -67,7 +61,7 @@
       <b>Cultifolio on your home screen.</b>
       {#if deferred}<span>Opens like an app, works on the bench without a signal.</span>{:else if ios}<span>In Safari: tap <span class="k" aria-label="share">⎋</span> Share, then <b>Add to Home Screen</b>.</span>{:else}<span>Your browser's menu has "Install app" or "Add to home screen".</span>{/if}
     </div>
-    {#if deferred}<button class="btn pri" type="button" onclick={install}>Install</button>{/if}
+    {#if deferred}<button class="btn pri" type="button" onclick={installNow}>Install</button>{/if}
     <button class="btn" type="button" onclick={snooze}>Not now</button>
   </div>
 {/if}

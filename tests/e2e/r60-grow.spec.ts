@@ -497,12 +497,13 @@ test('r60 14: after the first plant the browser is asked once to keep the data, 
 test('r60 15: a label from someone else\'s collection says so and links the species; with no fragment, the plain not-found line', async ({ page }) => {
   await page.goto('/plants/rNOPE123#s=copiapoa-cinerea&n=Copiapoa%20cinerea');
   const fl = page.locator('#foreign-label');
-  await expect(fl).toContainText("This label is from someone's collection: Copiapoa cinerea");
+  await expect(fl).toContainText("This device's collection does not hold this plant: Copiapoa cinerea"); // round 177 (70.13): never whose it is
+  await expect(fl).not.toContainText("someone");
   await expect(page.locator('#foreign-species')).toHaveAttribute('href', '/species/copiapoa-cinerea');
   await expect(page.locator('h1')).toHaveText('A plant label'); await expect(page.getByText('No plant with this number on this device.')).toHaveCount(0); // a stranger's label is headed as one (round sixty-one; the grower review, 13)
   // markup in the name is shown as text
   await page.goto('/plants/rNOPE789#s=copiapoa-cinerea&n=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E');
-  await expect(fl).toContainText("This label is from someone's collection: <img src=x onerror=alert(1)>");
+  await expect(fl).toContainText("This device's collection does not hold this plant: <img src=x onerror=alert(1)>");
   await expect(fl.locator('img')).toHaveCount(0);
   await page.goto('/plants/rNOPE456');
   await expect(page.getByText('No plant with this number on this device.')).toBeVisible();

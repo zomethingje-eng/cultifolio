@@ -18,7 +18,7 @@
   import { siteClimate, type SiteMonth } from '$climate/site-climate';
   import { outdoorsLines, CLOSING, monthRunsText } from '$climate/lens-outdoors';
   import { niceAxis, tickText, MAX_TICKS } from '$climate/axis';
-  import { LENS_VIEWS, openingView, viewOfPath, greenhouseLines, windowsillLines, lightsLines, lampTable, lampCell, molADay, GLASS, LAMP_HOURS, isLensView, speciesLines, otherShift, type LensView } from '$climate/lens-spaces';
+  import { LENS_VIEWS, openingView, viewOfPath, lampAtOf, greenhouseLines, windowsillLines, lightsLines, lampTable, lampCell, molADay, GLASS, LAMP_HOURS, isLensView, speciesLines, otherShift, type LensView } from '$climate/lens-spaces';
   import { searchCatalogue, type Found } from '$lib/ui/index.svelte';
   import { collection } from '$lib/db/collection.svelte';
   import { readSetting, writeSetting } from '$lib/ui/stored';
@@ -109,14 +109,14 @@
   type SpaceIn = { l: Location; kinds: Array<string | null>; c: ReturnType<typeof collection.conditions> };
   const spaces = $derived<SpaceIn[]>(collection.ready ? collection.locations.map((l) => ({ l, kinds: kindsAt(l.id), c: collection.conditions(l.id) })) : []);
   const lampOf = (x: SpaceIn) => (x.c.lightHours != null && x.c.ppfd != null ? x.c.lightHours : null);
-  const viewOf = (x: SpaceIn) => viewOfPath(x.kinds, lampOf(x));
+  const viewOf = (x: SpaceIn) => viewOfPath(x.kinds, lampOf(x), lampAtOf(collection.locationPath(x.l.id).reverse())); // light set above is not this space's lamp (round 175)
   const growing = $derived(collection.ready ? plants.filter((a) => a.status === 'growing') : []);
   const plantSpace = (a: Accession) => (a.locationId ? spaces.find((x) => x.l.id === collection.placeOf(a.locationId!)) ?? null : null);
   let opened = false;
   $effect(() => {
     if (opened || !collection.ready) return;
     opened = true;
-    const o = openingView(growing.map((a) => { const sp = plantSpace(a); return { space: sp ? { kind: viewOf(sp) === 'lights' ? 'shelf' : (sp.kinds.find((k) => k === 'garden' || k === 'outdoor' || k === 'greenhouse' || k === 'coldframe' || k === 'windowsill') ?? sp.kinds.find((k) => k) ?? null), lampHours: lampOf(sp) } : null, latest: collection.events(a.id)[0]?.d ?? a.acquired ?? '' }; }), readSetting('cultifolio.lensView', 'device'));
+    const o = openingView(growing.map((a) => { const sp = plantSpace(a); return { space: sp ? { kind: viewOf(sp) === 'lights' ? 'shelf' : (sp.kinds.find((k) => k === 'garden' || k === 'outdoor' || k === 'greenhouse' || k === 'coldframe' || k === 'windowsill') ?? sp.kinds.find((k) => k) ?? null), lampHours: viewOf(sp) === 'lights' ? lampOf(sp) : null } : null, latest: collection.events(a.id)[0]?.d ?? a.acquired ?? '' }; }), readSetting('cultifolio.lensView', 'device'));
     if (o.view === 'outdoors' && !siteStore.current && o.from === 'last') return;
     lens = o.view;
     if (o.from === 'plant') { const sp = plantSpace(growing[o.index]); if (sp) spaceId = sp.l.id; }

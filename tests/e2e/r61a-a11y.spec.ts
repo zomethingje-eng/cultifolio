@@ -24,7 +24,9 @@ async function inject(page: Page, rows: Row[], wall = Date.now() - 86_400_000, w
 const dayAgo = (n: number) => { const d = new Date(Date.now() - n * 86_400_000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 /** n plants on one place, each watered a month ago; `at` names the place (id, name). */
 function plants(n: number, at: [string, string] = ['gh', 'Greenhouse'], from = 1, taxon?: string): Row[] {
-  const rows: Row[] = [['location', at[0], 'name', at[1]], ['location', at[0], 'type', 'greenhouse']];
+  // A rhythm of 21 days set on the place, as a grower sets one: the app sets none since round 175 (66), and these tests
+  // count on the plants, watered a month ago, being due.
+  const rows: Row[] = [['location', at[0], 'name', at[1]], ['location', at[0], 'type', 'greenhouse'], ['location', at[0], 'waterDays', 21]];
   const old = dayAgo(30);
   for (let i = from; i < from + n; i++) {
     const id = `ap${i}`;

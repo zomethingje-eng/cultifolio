@@ -4,6 +4,7 @@ import { test, expect } from '@playwright/test';
 import { goneQuiet } from './helpers/settled';
 import { controlledBy } from './helpers/controlled';
 import { inject, wipe } from './helpers/inject';
+import { rhythmForAll } from './helpers/rhythm';
 import { fromAddress } from './helpers/address';
 import { allowWrites, writeWait, WEBKIT_MS_PER_REQUEST } from './helpers/pace';
 import { traceSave, markSave } from './helpers/save-trace';
@@ -117,13 +118,14 @@ test('a grower\'s home says what needs them: sowings in the tray and plants with
   await page.locator('.accrow').first().click();
   await page.locator('.quickbar .btn', { hasText: /^Record…$/ }).click(); // a dated watering goes through Log; Water is one tap for today (round forty-nine, 3)
   await page.locator('#ev-kinds input[value="water"]').check(); // round 125
-  // exactly twenty-one days: the default watering rhythm's boundary, which the list and Today both include (round twenty-five, 2; round fifty-eight)
+  // exactly twenty-one days: the boundary of the 21-day rhythm set below, which the list and Today both include (round twenty-five, 2; round fifty-eight)
   const d = new Date(); d.setDate(d.getDate() - 21);
   const threeWeeks = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   await page.fill('#ev-date', threeWeeks);
   await page.locator('.evform button[type=submit]').click();
   await expect(page.locator('.tlrow', { hasText: 'Watered' })).toBeVisible(); // the write is on screen before the page is left (round twenty-five, 3)
   await expect(page.locator('.card', { hasText: 'Since watered' })).toContainText('21');
+  await rhythmForAll(page); // the 21 days the grower sets on the plant (round 175: the app sets none)
   // a fresh load, from the vault, on both surfaces: the row, the chip and Today read the one figure
   await page.goto('/plants');
   await expect(page.locator('.accrow .fig', { hasText: 'watered 21 d ago' })).toBeVisible();
@@ -900,6 +902,8 @@ test('round twenty-eight: a backup of four hundred plants with long notes is wri
   await page.click('#bk-export');
   const file = await dl;
   const path = (await file.path())!;
+  await page.locator('#bk-saved-yes').click(); // "Saved" only once the grower says the file saved (round 177; the review hand-off's 70.3)
+  await expect(page.locator('#bk-saved-q')).toHaveCount(0); // the stamp written before the page is left
   await expect(page.locator('.secrule .n', { hasText: 'last today' })).toBeVisible();
   // wiped, then read back
   await wipe(page); // the snapshot and the arrival rows go with the log (round sixty-seven; triage-66 H7)
@@ -1408,7 +1412,10 @@ test('round fifty: on a phone the first screen of the catalogue, My plants and a
   await expect(page.locator('.idcard .vern')).toContainText('Room · 2 growing plants');
   await expect(page.locator('#space-menu .btn', { hasText: 'Edit' })).toHaveCount(1); // round 123: in the "···" menu
   await expect(page.locator('.quickbar .btn.pri')).toHaveText('Watered Porch');
-  await expect(page.locator('.empty')).toContainText('and coordinates for frost watch');
+  // a room is indoors by its kind since round 175 (the review hand-off's 66.3): the frost watch leaves it out, so its empty
+  // line no longer asks for coordinates
+  await expect(page.locator('.empty')).toContainText('Set the floor and the light.');
+  await expect(page.locator('.empty')).not.toContainText('frost watch');
   fs = await firstScreen(page);
   const placeRows = page.locator('.rows .accrow');
   await expect(placeRows).toHaveCount(2);
@@ -1573,9 +1580,10 @@ test('round fifty-three: the Today tab lists what needs you by place, "no wateri
   // the second plant watered today; the first never
   await page.getByRole('button', { name: 'Water', exact: true }).click();
   await expect(page.locator('.tlrow', { hasText: 'Watered' }).first()).toBeVisible();
+  await rhythmForAll(page); // 21 days set on each plant, the rhythm this test was written for (round 175: the app sets none)
   // nothing is due yet: the Today tab says so
   await page.goto('/today');
-  await expect(page.locator('#nothing')).toContainText('All caught up. Nothing is past its watering rhythm.');
+  await expect(page.locator('#nothing')).toContainText('All caught up. Nothing is past a watering rhythm you set.');
   await expect(page.locator('#nothing')).toContainText('in 21 days'); // when Today will next speak (round sixty)
   await expect(page.locator('#how-today')).toContainText('How Today decides'); // the method, one tap away
   // twenty-five days on: the never-watered plant's record is old enough to count, apart from the plant watered twenty-five days ago
@@ -1585,10 +1593,10 @@ test('round fifty-three: the Today tab lists what needs you by place, "no wateri
   await expect(stop).toHaveCount(1);
   // Round 120 (MYPLANTS 28): one list; each row opens its reason, with the figure in use and where it comes from (round sixty; the grower review, 5)
   const past = stop.locator('.look', { hasText: second });
-  await expect(past).toContainText('past its rhythm');
+  await expect(past).toContainText('you set 21 days for this plant'); // the row says the rhythm in use and whose (round 175; mock 7)
   await expect(past).toContainText('25 d');
   await past.locator('.lookrow').click();
-  await expect(past.locator('.why')).toContainText('Past its 21-day rhythm (the default)');
+  await expect(past.locator('.why')).toContainText('Past its 21-day rhythm (set on the plant)');
   const none = stop.locator('.look', { hasText: 'no watering recorded' });
   await expect(none).not.toContainText(second);
   await none.locator('.lookrow').click();
@@ -1647,6 +1655,7 @@ test('round fifty-four: a Today page left open overnight dates the morning\'s wa
   // two plants, no site yet: no bar anywhere
   for (let i = 0; i < 2; i++) { await page.goto('/plants/new?species=Refusia%20testii&key=999'); await ready(page); await addPlant(page); }
   const second = page.url().split('/').pop()!;
+  await rhythmForAll(page); // the 21 days this test was written for, set on each plant (round 175: the app sets none)
   await page.goto('/plants');
   await expect(page.locator('#frostbar')).toHaveCount(0);
   // the site set in Settings: the watch reads it on the next navigation, no reload (round fifty-four, 4; the second reviewer's finding 2)
@@ -1714,6 +1723,7 @@ test('round fifty-five, as round 120 has it: Done on one space opens the next; t
     await page.selectOption('#f-loc', opt!);
     await addPlant(page);
   }
+  await rhythmForAll(page); // the 21 days this test was written for, set on each plant (round 175: the app sets none)
   await page.evaluate(() => localStorage.setItem('__shift', String(25 * 86_400_000)));
   await page.goto('/today');
   const a = page.locator('#water .stop', { hasText: 'Bench A' });
@@ -1782,7 +1792,7 @@ test('round fifty-eight: a place\'s watering rhythm decides what is due, its dry
     await page.selectOption('#f-loc', opt!);
     await addPlant(page);
   }
-  // eight days on: past the bench's seven, though far short of the default twenty-one
+  // eight days on: past the bench's seven (the twenty-one days this read against until round 175 are no longer a default)
   await page.evaluate(() => localStorage.setItem('__shift', String(8 * 86_400_000)));
   await page.goto('/today');
   const stop = page.locator('#water .stop', { hasText: 'Weekly bench' });

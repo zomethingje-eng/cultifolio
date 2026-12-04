@@ -1,0 +1,77 @@
+<script lang="ts">
+  /**
+   * Under Today's forecast (round 179; the review hand-off's 74.2): the plants in a space not known to be indoors whose
+   * habitat's coldest night on record is above the forecast low, as two figures side by side with their sources. Never
+   * "at risk", never what to do: the grower reads the two. And the cold-night bar put away until a colder night, or
+   * brought back. Read from the sheets the device reads by hash bucket; no plant's name is sent.
+   */
+  import { collection } from '$lib/db/collection.svelte';
+  import { accNo, kindOf, type Accession } from '$lib/db/types';
+  import { plantHref } from '$lib/db/links';
+  import { speciesSlug } from '$core/names';
+  import { sheetsOr, isUnreached, type Sheet } from '$lib/ui/index.svelte';
+  import { units } from '$lib/ui/units.svelte';
+  import { temp } from '$core/units';
+  import { frost } from '$lib/ui/frost.svelte';
+  import PlantName from '$lib/ui/PlantName.svelte';
+
+  let { low, date }: { low: number; date: string } = $props();
+
+  const outdoors = $derived(collection.ready ? collection.accessions.filter((a) => a.status === 'growing' && !a.deacc && kindOf(a) !== 'hybrid' && (!a.locationId || collection.conditions(a.locationId).indoor !== true)) : []);
+  let sheets = $state<Map<string, Sheet> | null>(null);
+  let failed = $state(false);
+  let asked = '';
+  $effect(() => {
+    const slugs = [...new Set(outdoors.map((a) => speciesSlug(a.taxonName)))];
+    const want = slugs.join('|');
+    if (!slugs.length || want === asked) return;
+    asked = want;
+    void sheetsOr(slugs).then((m) => { if (asked !== want) return; if (isUnreached(m)) { failed = true; asked = ''; } else { failed = false; sheets = m; } }, () => { failed = true; asked = ''; });
+  });
+  type Row = { a: Accession; rec: number; years: number };
+  const rows = $derived.by<Row[]>(() => {
+    if (!sheets) return [];
+    const out: Row[] = [];
+    for (const a of outdoors) {
+      const c = sheets.get(speciesSlug(a.taxonName))?.climate;
+      if (c?.status !== 'ok' || !c.extremes || c.extremesStatus) continue; // a series set aside is no record low
+      if (c.extremes.minAbs > low) out.push({ a, rec: c.extremes.minAbs, years: c.extremes.years });
+    }
+    return out.sort((x, y) => y.rec - x.rec);
+  });
+  const u = $derived(units.current);
+  const where = (a: Accession) => (a.locationId ? collection.location(a.locationId)?.name ?? 'its space' : 'no space');
+</script>
+
+{#if outdoors.length}
+  <div class="fp" id="frost-plants">
+    {#if rows.length}
+      <p class="small"><b>Forecast low {temp(low, u, 1)}</b> ({date}, MET Norway). Plants in a space not marked indoors whose habitat's coldest night on record is above it:</p>
+      <ul>
+        {#each rows as r (r.a.id)}
+          <li><a href={plantHref(r.a)}><b>{accNo(r.a)}</b> <i><PlantName plant={r.a} /></i></a> <span class="muted">{where(r.a)}</span>: coldest night on record at its habitat {temp(r.rec, u, 1)} (NASA POWER, {r.years} years at a typical spot in its range)</li>
+        {/each}
+      </ul>
+      <p class="small muted">Two figures side by side: the forecast at your site, and the lowest night the habitat's record holds. Neither says what a plant in a pot survives.</p>
+    {:else if failed}
+      <p class="small muted">The habitats' record lows were not read: the reference did not answer. Nothing is said either way.</p>
+    {:else if sheets}
+      <p class="small muted" id="frost-plants-none">No plant in a space not marked indoors has a habitat whose coldest night on record is above the forecast low of {temp(low, u, 1)}{outdoors.some((a) => { const c = sheets?.get(speciesSlug(a.taxonName))?.climate; return c?.status !== 'ok' || !c.extremes || !!c.extremesStatus; }) ? ' (among those whose habitat has a record low; some have none)' : ''}.</p>
+    {/if}
+  </div>
+{/if}
+{#if frost.nearNight() && frost.outside !== false}
+  {#if frost.away != null && frost.nearNight()!.tmin >= frost.away}
+    <p class="small muted" id="frost-away">The cold-night bar is put away until a night below {temp(frost.away, u, 1)} is forecast. <button class="linkish" type="button" id="frost-back" onclick={() => frost.bringBack()}>Bring it back</button></p>
+  {:else}
+    <p class="small muted"><button class="linkish" type="button" id="frost-put-away" onclick={() => frost.putAway()}>Put the cold-night bar away</button> until a colder night is forecast. Today and the front page still list every night.</p>
+  {/if}
+{/if}
+
+<style>
+  .fp { margin: 10px 0 0; }
+  ul { margin: 4px 0; padding-left: 18px; font-size: var(--fs-sm); }
+  li { margin: 2px 0; overflow-wrap: anywhere; }
+  .small { font-size: var(--fs-sm); }
+  .muted { color: var(--ink3); }
+</style>

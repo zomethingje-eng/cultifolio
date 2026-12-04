@@ -25,7 +25,8 @@ async function inject(page: Page, rows: Row[], wall = Date.now() - 86_400_000, w
 const dayAgo = (n: number) => { const d = new Date(Date.now() - n * 86_400_000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 /** n plants on one place, each watered a month ago (so due); `at` names the place (id, name). */
 function plants(n: number, at: [string, string] = ['gh', 'Greenhouse'], from = 1, taxon?: string): Row[] {
-  const rows: Row[] = [['location', at[0], 'name', at[1]], ['location', at[0], 'type', 'greenhouse']];
+  // A rhythm of 21 days set on the place (round 175, 66: the app sets none): the plants, watered a month ago, are due.
+  const rows: Row[] = [['location', at[0], 'name', at[1]], ['location', at[0], 'type', 'greenhouse'], ['location', at[0], 'waterDays', 21]];
   for (let i = from; i < from + n; i++) {
     const id = `ap${i}`;
     rows.push(['accession', id, 'acc', `2026-${String(i).padStart(4, '0')}`], ['accession', id, 'taxonName', taxon ?? (i % 2 ? 'Copiapoa cinerea' : 'Welwitschia mirabilis')], ['accession', id, 'status', 'growing'], ['accession', id, 'nameKind', 'species'], ['accession', id, 'locationId', at[0]]);

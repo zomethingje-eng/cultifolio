@@ -62,7 +62,7 @@ test('r87s3 1: a label opens its plant only by its tag; a renumbered plant\'s la
   await expect(page.locator('h1')).toContainText('Copiapoa hypogaea');
   // A label from another collection: its tag is no plant's here.
   await page.goto('/plants/2026-0020#i=zz00zz&s=aloe-vera&n=Aloe%20vera'); await ready(page);
-  await expect(page.locator('#label-foreign')).toHaveText("This label's code names a plant this collection does not hold under that identity; your 2026-0020 is another plant. It may be a label from someone else's collection.");
+  await expect(page.locator('#label-foreign')).toHaveText("This device's collection does not hold the plant this label's code names; your 2026-0020 is another plant."); // round 177 (70.13): never whose it is
   await expect(page.locator('#label-choices li')).toContainText('Copiapoa cinerea');
   await expect(page.locator('#foreign-label')).toContainText('Aloe vera');
   await expect(page).toHaveTitle('A plant label · Cultifolio');
@@ -113,6 +113,8 @@ test('r87s3 4: five wrong passcodes wait across a reload; a locked plant page ke
   const bk = page.waitForEvent('download');
   await page.locator('#bk-export').click();
   await bk;
+  await page.locator('#bk-saved-yes').click(); // "Saved" only once the grower says the file saved (round 177; the review hand-off's 70.3)
+  await expect(page.locator('#bk-saved-q')).toHaveCount(0); // the stamp written before the page is left
   await page.goto('/settings'); await ready(page);
   await page.locator('#lock-pass1').fill('2468');
   await page.locator('#lock-pass2').fill('2468');

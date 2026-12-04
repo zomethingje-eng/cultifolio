@@ -23,7 +23,7 @@ const plant = (id: string, no: string, name: string, more: Record<string, unknow
 async function open(page: Page, rows: Row[], writer: string) {
   await page.goto('/plants'); await ready(page);
   await page.locator('html[data-collection=open]').waitFor({ state: 'attached', timeout: 20_000 });
-  await inject(page, [['location', 'b1', 'name', 'Bench'], ...rows], Date.now() - 40 * DAY, writer);
+  await inject(page, [['location', 'b1', 'name', 'Bench'], ['location', 'b1', 'waterDays', 21], ...rows], Date.now() - 40 * DAY, writer); // a rhythm set (round 175, 66: the app sets none)
 }
 
 test('r87t3 2.1: a plant resting this month by its own season is listed as resting on Today, with why and no Water button (F7) @phone', async ({ page }) => {
@@ -141,6 +141,8 @@ test('r87t3 2.5: the lock: set only with a way back, a new tab locked but not th
   const bk = page.waitForEvent('download');
   await page.locator('#bk-export').click();
   const file = (await (await bk).path())!;
+  await page.locator('#bk-saved-yes').click(); // "Saved" only once the grower says the file saved (round 177; the review hand-off's 70.3)
+  await expect(page.locator('#bk-saved-q')).toHaveCount(0); // the stamp written before the page is left
   await page.goto('/settings'); await ready(page);
   await page.locator('#lock-pass1').fill('2468');
   await page.locator('#lock-pass2').fill('2468');

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import NotHere from '$lib/ui/grow/NotHere.svelte'; // round 177 (70.14): the way on when the space is not on this device
   import { luxToPpfd } from '$climate/lens-spaces';
   import Parked from '$lib/ui/Parked.svelte';
   import { units } from '$lib/ui/units.svelte';
@@ -25,7 +26,6 @@
   import { prefs } from '$lib/ui/prefs.svelte';
   import { plantHref } from '$lib/db/links';
   import { monthRuns } from '$lib/ui/today-words';
-  import { DUE_DAYS } from '$lib/db/collection.svelte';
   import { alertsUnchecked as uncheckedOf, alertsWhy, alertsRead, NO_ALERTS_SERVICE } from '$lib/ui/alert-words';
   import { addLeavesExample } from '$lib/ui/grow/example.svelte'; // the adds below lead out of the example first (round sixty-nine; triage-68 X7; R46-27)
   onMount(async () => {
@@ -400,7 +400,7 @@
 {#if !collection.ready}
   <Opening />
 {:else if !loc}
-  {#if waiting}<h1 class="q" style="margin-top: 24px">Not whole</h1><WaitingRecord kind="location" label="This space" {waiting} /><p class="muted"><a href="/places">All spaces</a>.</p>{:else}<h1 class="q" style="margin-top: 24px">Not here</h1><p class="muted">No space with that id on this device. <a href="/places">All spaces</a>.</p>{/if}
+  {#if waiting}<h1 class="q" style="margin-top: 24px">Not whole</h1><WaitingRecord kind="location" label="This space" {waiting} /><p class="muted"><a href="/places">All spaces</a>.</p>{:else}<h1 class="q" style="margin-top: 24px">Not here</h1><p class="muted">No space with this address on this device. <a href="/places">All spaces</a>.</p><NotHere what="space" />{/if}
 {:else}
   <!-- No band above the card: it carried only the kind, which the line under the name says, and on a phone it was a grey
        block before anything the grower came for. The path to the place is in that line now (round fifty, 4). -->
@@ -432,7 +432,7 @@
       <!-- "this version of the app", not "this build": the glossary's plain words (round fifty-eight; the accessibility review). -->
       <label><span>Kind</span><select id="e-kind" bind:value={f.kind}><option value="">Not stated</option><!-- words, not a dash (round fifty-eight) -->{#if f.kind && !LOCATION_KINDS.some((k) => k.k === f.kind)}<option value={f.kind}>{f.kind} (a kind this version of the app does not know)</option>{/if}{#each LOCATION_KINDS as k}<option value={k.k}>{k.label}</option>{/each}</select></label>
       <label><span>Inside</span><select id="e-parent" bind:value={f.parent}><option value={null}>Top level</option>{#each homes as h}<option value={h.id}>{h.name}</option>{/each}</select></label>
-      <label><span>Indoors?</span><select id="e-indoor" bind:value={f.indoor}><option value="">Inherit</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+      <label><span>Indoors?</span><select id="e-indoor" bind:value={f.indoor}><option value="">Inherit{cond.indoorByKind && loc?.indoor == null ? ` (indoors: ${cond.from.indoor === loc?.name ? "by its kind" : `by ${cond.from.indoor}`})` : ""}</option><option value="yes">Yes</option><option value="no">No</option></select></label>
       <label><span>Coldest it gets {tempUnit(units.current)}</span><input id="e-floor" type="text" inputmode="decimal" bind:value={f.floorC} placeholder="the coldest it gets" oninput={() => clearBad('floorC')} aria-invalid={!!bad.floorC} aria-describedby={bad.floorC ? 'e-floor-bad' : undefined} />{#if bad.floorC}<span class="bad small" id="e-floor-bad">{bad.floorC}</span>{/if}</label>
       <!-- A set-point and a bottoming-out figure read oppositely on a cold night: outside reaching a set-point is the heater's job; reaching a bottoming-out figure is the plants' (round forty, own). -->
       <label><span>That figure is</span><select id="e-floorkind" bind:value={f.floorHeld}><option value="bottoms">what it bottoms out at (unheated)</option><option value="held">held by a heater (its set-point)</option></select></label>
@@ -444,7 +444,7 @@
       <label><span>Longitude</span><input id="e-lon" type="text" inputmode="decimal" bind:value={f.lon} oninput={() => clearBad('lon', 'lat')} aria-invalid={!!bad.lon} aria-describedby={bad.lon ? 'e-lon-bad' : undefined} />{#if bad.lon}<span class="bad small" id="e-lon-bad">{bad.lon}</span>{/if}</label>
       <label><span>Altitude {altFt ? 'ft' : 'm'}</span><input id="e-alt" type="text" inputmode="decimal" bind:value={f.altM} oninput={() => clearBad('altM')} aria-invalid={!!bad.altM} aria-describedby={bad.altM ? 'e-alt-bad' : undefined} />{#if bad.altM}<span class="bad small" id="e-alt-bad">{bad.altM}</span>{/if}</label>
       <!-- The grower's own watering rhythm, inherited by the places inside (round fifty-eight; the grower review): what "due" means here, and the months kept dry on purpose. -->
-      <label><span>Water about every</span><span class="unitfield"><input id="e-waterdays" type="text" inputmode="numeric" bind:value={f.waterDays} placeholder={inheritedDays ? `${inheritedDays} (inherited)` : '21 (the default)'} oninput={() => clearBad('waterDays')} aria-invalid={!!bad.waterDays} aria-describedby={bad.waterDays ? 'e-waterdays-bad' : undefined} /> days</span>{#if bad.waterDays}<span class="bad small" id="e-waterdays-bad">{bad.waterDays}</span>{/if}</label>
+      <label><span>Water about every</span><span class="unitfield"><input id="e-waterdays" type="text" inputmode="numeric" bind:value={f.waterDays} placeholder={inheritedDays ? `${inheritedDays} (inherited)` : 'none set'} oninput={() => clearBad('waterDays')} aria-invalid={!!bad.waterDays} aria-describedby={bad.waterDays ? 'e-waterdays-bad' : undefined} /> days</span>{#if bad.waterDays}<span class="bad small" id="e-waterdays-bad">{bad.waterDays}</span>{/if}</label>
       <fieldset class="wide months"><legend>Kept dry in {f.dryMonths === null ? `(${inheritedDry?.length ? 'inherited: ' + inheritedDry.map((m) => MONTHS[m - 1]).join(', ') : 'none set'})` : ''}</legend>
         {#each MONTHS as m, i (i)}<label class="mo"><input type="checkbox" checked={(f.dryMonths ?? inheritedDry ?? []).includes(i + 1)} onchange={(e) => { const on = (e.currentTarget as HTMLInputElement).checked; const base = f.dryMonths ?? [...(inheritedDry ?? [])]; f.dryMonths = on ? [...new Set([...base, i + 1])] : base.filter((x) => x !== i + 1); }} />{m}</label>{/each}
         {#if f.dryMonths !== null}<button type="button" class="linkish small" onclick={() => (f.dryMonths = null)}>Inherit again</button>{/if}
@@ -540,7 +540,7 @@
 
   {#if cond.lat != null || cond.altM != null || loc.notes || cond.waterDays || cond.dryMonths?.length}
     <div class="factgrid">
-      {#if cond.waterDays || cond.dryMonths?.length}<div><b>Watering</b>{cond.waterDays ? `about ${everyWords(cond.waterDays)}` : `every ${DUE_DAYS} days (the default)`}{cond.dryMonths?.length ? `; kept dry ${monthRuns(cond.dryMonths)}` : ''}{#if (cond.from.waterDays && cond.from.waterDays !== loc.name) || (cond.from.dryMonths && cond.from.dryMonths !== loc.name)}<span class="small muted">{' · '}from {cond.from.waterDays ?? cond.from.dryMonths}</span>{/if}</div>{/if}
+      {#if cond.waterDays || cond.dryMonths?.length}<div><b>Watering</b>{cond.waterDays ? `about ${everyWords(cond.waterDays)}` : "no rhythm set"}{cond.dryMonths?.length ? `; kept dry ${monthRuns(cond.dryMonths)}` : ''}{#if (cond.from.waterDays && cond.from.waterDays !== loc.name) || (cond.from.dryMonths && cond.from.dryMonths !== loc.name)}<span class="small muted">{' · '}from {cond.from.waterDays ?? cond.from.dryMonths}</span>{/if}</div>{/if}
       {#if cond.lat != null}<div><b>Coordinates</b>{cond.lat}, {cond.lon}{#if cond.from.lat && cond.from.lat !== loc.name}<span class="small muted">{' · '}from {cond.from.lat}</span>{/if}</div>{/if}
       <!-- Its own row: an altitude saved without coordinates showed nowhere but the edit form (round fifty-nine). -->
       {#if cond.altM != null}<div><b>Altitude</b>{altShown(cond.altM)}{#if cond.from.altM && cond.from.altM !== loc.name}<span class="small muted">{' · '}from {cond.from.altM}</span>{/if}</div>{/if}

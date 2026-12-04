@@ -15,6 +15,14 @@
   import { keepWorking } from '$lib/ui/grow/example.svelte';
   import { daysSince, localDateOf } from '$core/dates';
   import { today as day } from '$lib/ui/day.svelte';
+  import { iosInBrowser } from '$lib/ui/grow/ios';
+  import { standalone } from '$lib/ui/install.svelte';
+  import InstallButton from '$lib/ui/InstallButton.svelte';
+  import StorageFacts from '$lib/ui/StorageFacts.svelte';
+  import { keepSheet } from '$lib/ui/grow/keep-sheet.svelte';
+  import { backupReminder } from '$lib/ui/backup-reminder.svelte';
+  import { backupLine, readSince } from '$lib/ui/backup-since';
+  import { BIG_RESTORE_BYTES, phoneLike, canShareFile } from '$lib/backup/keep-file';
 
   let lastBackup = $state<string | null>(null);
   /** How the last backup came to be: a file taken here, or a file restored from, which counts as one (round eighty-two; the independent review's 15). */
@@ -29,7 +37,12 @@
     await collection.load();
     await readLast();
     photoCount = (await photoBlobIds()).length;
+    backupReminder.since = await readSince((ms) => collection.photosSince(ms)).catch(() => backupReminder.since);
+    ios = iosInBrowser(); inApp = standalone();
   });
+  /** Where the page is read (round 177; 70.2): an iPhone or iPad in the browser, inside an installed app, or elsewhere. */
+  let ios = $state(false);
+  let inApp = $state(false);
   $effect(() => {
     setCrumb([{ label: 'My plants', href: '/plants' }, { label: 'Backup' }]);
     return () => setCrumb([]);
@@ -46,6 +59,7 @@
     exportErr = '';
     exported = null;
     shortfall = null;
+    asking = false; built = null; shareMsg = '';
     try {
       const p = await prepareBackup((d, n) => (exporting = `Packing photos ${d} of ${n}…`));
       if (p.photosMissing.length) shortfall = p;
@@ -56,14 +70,47 @@
       exporting = null;
     }
   }
+  /**
+   * The file as built: a download started is not a file saved (round 177; the review hand-off's 70.9). The page cannot know
+   * what the browser did with a download (Safari on an iPhone asks first, and the grower can refuse), so it says "Download
+   * started" and asks once whether the file saved; the backup is stamped on Yes. A share that resolves is a real answer
+   * and stamps it at once (70.12).
+   */
+  let built = $state.raw<PreparedBackup | null>(null);
+  let asking = $state(false);
+  let shareMsg = $state('');
+  const sharing = $derived(!!built && canShareFile(built.name));
   async function save(p: PreparedBackup) {
     downloadBackup(p);
     exported = { name: p.name, bytes: p.bytes };
+    built = p;
     shortfall = null;
+    asking = true;
+  }
+  async function stamp() {
     const now = new Date().toISOString();
     await Promise.all([setMeta('lastBackup', now), setMeta(BACKUP_FROM, 'export')]);
     lastBackup = now;
     lastFrom = 'export';
+    asking = false;
+    backupReminder.since = await readSince((ms) => collection.photosSince(ms));
+  }
+  /** "No, try again": the file is offered once more, and nothing is stamped. */
+  function again() {
+    if (built) downloadBackup(built);
+  }
+  /** "Save or send backup…": the share sheet, on its own press (a share needs a fresh tap). Stamped when it resolves. */
+  async function share() {
+    if (!built) return;
+    shareMsg = '';
+    try {
+      await navigator.share({ files: [new File([built.blob], built.name, { type: 'application/zip' })], title: built.name });
+      await stamp();
+      shareMsg = 'Sent. The backup is counted from now.';
+    } catch (e) {
+      // Cancelled, or the browser refused: nothing is stamped, and the download is still there.
+      shareMsg = e instanceof Error && e.name === 'AbortError' ? 'Not sent: the share was cancelled.' : 'The share sheet could not send it; use Download.';
+    }
   }
 
   /* ---- restore ---- */
@@ -74,16 +121,32 @@
   let confirmReplace = $state(false);
   let fileName = $state('');
 
+  /** A file over the size a phone is known to manage, held until the grower says to read it here (round 177; 70.10). */
+  let big = $state.raw<File | null>(null);
+  let bigOk = '';
+  function readBig() {
+    if (!big) return;
+    bigOk = big.name;
+    const f = big;
+    big = null;
+    void readFile(f);
+  }
   async function onFile(e: Event) {
     const input = e.currentTarget as HTMLInputElement;
     const f = input.files?.[0];
     input.value = '';
+    await readFile(f);
+  }
+  async function readFile(f: File | undefined) {
     if (!f) return;
     opened = null;
     openErr = '';
     done = null;
     confirmReplace = false;
     fileName = f.name;
+    // A file larger than a phone is known to manage is said first, before it is read whole (round 177; 70.10).
+    if (f.size > BIG_RESTORE_BYTES && phoneLike() && bigOk !== f.name) { big = f; return; }
+    big = null;
     busy = 'Reading…';
     try {
       // The collection open first (round one hundred): what sits above the preview (the keep-your-plants card, a failed or
@@ -196,7 +259,7 @@
   <!-- Its room held, unseen, while the browser's answer is awaited (round eighty-seven, the owner's third predeploy): the
        collection opened first and the answer came after, and the notice arriving moved the whole page down under a press
        on "Merge into this device" in Safari's engine, which lost the press (smoke-1's backup). -->
-  <div class="cult warn" class:hold={collection.persisted === null} aria-hidden={collection.persisted === null ? 'true' : undefined}><div class="body"><!-- The outcome first, warmly; the browser's rule kept (round sixty; the grower review, §3). --><b>Your plants live only in this browser.</b> Take a backup now and install the app to your home screen so they are safe: a browser can clear storage for sites you rarely open, and has not promised to keep this one's.</div></div>
+  <div class="cult warn" class:hold={collection.persisted === null} aria-hidden={collection.persisted === null ? 'true' : undefined}><div class="body"><!-- The outcome first, warmly; the browser's rule kept (round sixty; the grower review, §3). -->{#if ios}<b>Your plants are kept in Safari on this device only.</b> Safari may delete a site's storage after seven days unused, and the Home Screen app keeps a collection of its own, apart from Safari's. Take a backup and keep it off this device, or turn on sync. <button class="linkish" type="button" onclick={() => (keepSheet.open = true)}>Keep your plants</button>{:else if inApp}<b>Your plants live only on this device.</b> The browser has not promised to keep this app's storage. Take a backup now and then and keep it somewhere else, or turn on sync.{:else}<b>Your plants live only in this browser.</b> Take a backup now and then: a browser can clear storage for sites you rarely open, and has not promised to keep this one's. Installing the app is one of the things a browser weighs before it promises. <InstallButton how />{/if}</div></div>
 {/if}
 
 <div class="secrule"><h2>Take a backup</h2><div class="line"></div><span class="n">{lastBackup ? `last ${ago(lastBackup)}${lastFrom === 'restore' ? ', restored from a file' : ''}` : 'never'}</span></div>
@@ -205,9 +268,15 @@
     <p>One zip file: <code>changes.json</code> (the collection itself, every change ever made), a folder of photographs, and <code>plants.csv</code>, <code>batches.csv</code> and <code>events.csv</code> for a spreadsheet. Restoring it on another device merges by the same rule sync will use, so nothing is lost by restoring an old file over a newer collection, and restoring twice changes nothing.</p>
     <div class="row">
       <button id="bk-export" class="btn pri" onclick={doExport} disabled={!collection.ready || !!exporting}>{exporting ?? 'Download backup'}</button>
-      {#if exported}<span class="ok">Saved <span class="mono">{exported.name}</span>, {mb(exported.bytes)}. Put it somewhere that is not this device.</span>{/if}
+      {#if exported}<span class="ok" id="bk-started">Download started: <span class="mono">{exported.name}</span>, {mb(exported.bytes)}. Put it somewhere that is not this device.</span>{/if}
+      {#if sharing}<button class="btn" type="button" id="bk-share" onclick={share}>Save or send backup…</button>{/if}
       {#if exportErr}<span class="bad">{exportErr}</span>{/if}
     </div>
+    {#if asking}
+      <p class="row" id="bk-saved-q">Did the file save? <button class="btn small" type="button" id="bk-saved-yes" onclick={stamp}>Yes</button> <button class="btn small" type="button" id="bk-saved-no" onclick={again}>No, try again</button></p>
+    {/if}
+    {#if shareMsg}<p class="small" role="status">{shareMsg}</p>{/if}
+    {#if backupReminder.since && collection.ready && collection.accessions.length}<p class="small muted" id="bk-since">{backupLine(backupReminder.since, day.current)}</p>{/if}
     {#if collection.ready && collection.allAttachments.length}
       <!-- The papers kept with plants, against the collection's room for them (S2): said with the amount used, warned near it. -->
       <p class:notice={collection.papersBytes >= PAPERS_MAX_BYTES * PAPERS_WARN} id="bk-papers">Papers kept with your plants: {sizeWords(collection.papersBytes)} of the {PAPERS_MAX_BYTES / 1048576} MB a collection keeps.{#if collection.papersBytes >= PAPERS_MAX_BYTES * PAPERS_WARN}{' '}That is near the most: a paper that would pass it is refused, so remove the papers you no longer need.{/if}</p>
@@ -219,6 +288,8 @@
   </div>
 </div>
 
+<StorageFacts />
+
 <div class="secrule"><h2>Restore</h2><div class="line"></div></div>
 <div class="cult">
   <div class="body">
@@ -227,6 +298,7 @@
       <label class="btn"><input id="bk-file" type="file" accept=".zip,application/zip" onchange={onFile} disabled={!!busy} />{busy ?? 'Choose a file'}</label>
       {#if fileName && !busy}<span class="mono faint">{fileName}</span>{/if}
     </div>
+    {#if big}<div class="notice" id="bk-big">This backup is {mb(big.size)}. A phone may not finish reading a file this large: restore it on a computer if you can. <button class="btn small" type="button" onclick={readBig}>Read it here anyway</button></div>{/if}
     {#if openErr}<p class="bad">{openErr}</p>{/if}
     {#if done}<p class="ok" id="bk-done">{done} <a href="/plants">See your plants</a>.</p>{/if}
   </div>

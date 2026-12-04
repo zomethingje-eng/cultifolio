@@ -11,8 +11,32 @@ import { localDate, madeOn, daysBetween } from '$core/dates';
 import { dryHold, wateringGap } from '$core/watering';
 import { today as day } from '$lib/ui/day.svelte';
 
-/** Three weeks: the Due chip's "21+ days" and Today's "three weeks or more" both mean this many days, inclusive (round twenty-five, 2). */
-export const DUE_DAYS = 21;
+/*
+ * No default watering rhythm (round 175; the review hand-off's 66.2): until round 174 every plant was "due" at 21 days
+ * unless its space or the plant set another, a figure no source states for any plant (rule 3). A plant or space with no
+ * rhythm of the grower's own is never due on that ground; Today lists it by the days since its last watering, as a fact.
+ */
+/**
+ * Whether a space is indoors, from its path, the space first (round 175; the review hand-off's 66.1): the nearest space that
+ * says so ("Indoors?" Yes or No) decides; else a windowsill or a room is indoors by its kind, and a shelf is, unless a
+ * greenhouse, cold frame, garden bed or outdoor space nearer it says it stands there. A space under one of those four is
+ * read only by what a space says. Null when nothing decides. The frost watch leaves an indoor space out: a sill behind
+ * glass is not reached by the outdoor forecast's floor. Nothing is rewritten: a record keeps "Inherit".
+ */
+export function indoorAlong(path: ReadonlyArray<Pick<Location, 'indoor' | 'type' | 'name'>>): { v: boolean | null; byKind: boolean; from: string } {
+  let blocked = false;
+  let shelf: string | null = null;
+  for (const l of path) {
+    if (l.indoor != null) return { v: l.indoor, byKind: false, from: l.name };
+    if (blocked) continue;
+    if (l.type === 'windowsill' || l.type === 'room') return { v: true, byKind: true, from: l.name };
+    if (l.type === 'greenhouse' || l.type === 'coldframe' || l.type === 'garden' || l.type === 'outdoor') blocked = true;
+    else if (l.type === 'shelf' && shelf == null) shelf = l.name;
+  }
+  return shelf != null && !blocked ? { v: true, byKind: true, from: shelf } : { v: null, byKind: false, from: '' };
+}
+/** What a page says when this device's storage was opened by a newer version of the app (round 177). */
+export const VERSION_WORDS = "This device's storage was opened by a newer version of Cultifolio than this page. Your collection is safe and unchanged. Reload the page in a minute, once the newer version has reached it.";
 /** A load that folded this many changes on top of the snapshot writes a fresh one, so the next load reads little again (round fifty-three, 1). */
 export const FOLD_REFRESH = 1000;
 import { yearOf } from '$core/year';
@@ -311,6 +335,10 @@ class Collection {
   load(): Promise<void> {
     if (!this.loading)
       this.loading = this.loadNow().catch(async (e) => {
+        // A storage opened by a newer build (a rollback, or a tab of the older build left open) is not a blocked one: the
+        // collection is safe, and the newer build reaches this page soon (round 177; the review hand-off's 70, the
+        // version error filed with 79's findings): it said storage "may be blocked".
+        if (e instanceof Error && e.name === 'VersionError') { this.failed = VERSION_WORDS; throw e; }
         this.failed = (await storageErrorText(e).catch(() => null)) ?? `This browser refused to open the storage the collection is kept in, so it cannot be shown or changed here. Storage may be blocked for this site, or this window may keep nothing (${e instanceof Error ? e.message || e.name : String(e)}).`;
         throw e;
       });
@@ -1092,6 +1120,20 @@ class Collection {
   /** Remember every parentId a place has been given, so a cut loop can fall back to the previous one. Same on every device: it is read from the log, not from arrival order. */
   /** The earliest stamp seen for each record: the day it was made, for an id that does not carry it. */
   private born = new Map<string, string>();
+  /**
+   * Photographs (not papers) made after an instant, in ms (round 177; the review hand-off's 70.1 and 70.4): "4 photographs
+   * since" the last backup. A photograph's moment is its id's, else its first change's; a removed one is not counted.
+   */
+  photosSince(ms: number): number {
+    let n = 0;
+    for (const r of this.kinds.photo.values()) {
+      if (r._deleted || attachmentOf(r)) continue;
+      const fromId = parseInt(r.id.slice(1, 9), 36);
+      const t = Number.isFinite(fromId) && fromId > 1_000_000_000_000 && fromId < 4_000_000_000_000 ? fromId : (() => { const b = this.born.get(recKey('photo', r.id)); return b ? hlcWall(b) : 0; })();
+      if (t > ms) n++;
+    }
+    return n;
+  }
   /** The local day a record was made: the day in its id, else its first change. */
   madeOn(kind: Kind, id: string): string | null {
     const k = recKey(kind, id);
@@ -1190,7 +1232,7 @@ class Collection {
     if (parentId && !this.location(parentId)) throw new Error('That parent space does not exist.');
   }
   /** Conditions as they apply at a node: the nearest ancestor's value wins for anything the node leaves null. */
-  conditions(id: string): { indoor: boolean | null; floorC: number | null; floorHeld: boolean; ppfd: number | null; lightHours: number | null; lat: number | null; lon: number | null; altM: number | null; waterDays: number | null; dryMonths: number[] | null; from: Record<string, string> } {
+  conditions(id: string): { indoor: boolean | null; indoorByKind: boolean; floorC: number | null; floorHeld: boolean; ppfd: number | null; lightHours: number | null; lat: number | null; lon: number | null; altM: number | null; waterDays: number | null; dryMonths: number[] | null; from: Record<string, string> } {
     const path = this.locationPath(id).reverse(); // node first
     const pick = <K extends keyof Location>(k: K): { v: Location[K] | null; from: string } => {
       for (const l of path) if (l[k] != null) return { v: l[k], from: l.name };
@@ -1204,7 +1246,9 @@ class Collection {
     };
     // The floor's kind comes from the place that supplied the floor, not from a nearer one that set only the kind.
     const floorFrom = path.find((l) => l.floorC != null);
-    return { indoor: g('indoor') as boolean | null, floorC: g('floorC') as number | null, floorHeld: !!floorFrom?.floorHeld, ppfd: g('ppfd') as number | null, lightHours: g('lightHours') as number | null, lat: g('lat') as number | null, lon: g('lon') as number | null, altM: g('altM') as number | null, waterDays: g('waterDays') as number | null, dryMonths: g('dryMonths') as number[] | null, from };
+    const ind = indoorAlong(path);
+    if (ind.from) from.indoor = ind.from;
+    return { indoor: ind.v, indoorByKind: ind.byKind, floorC: g('floorC') as number | null, floorHeld: !!floorFrom?.floorHeld, ppfd: g('ppfd') as number | null, lightHours: g('lightHours') as number | null, lat: g('lat') as number | null, lon: g('lon') as number | null, altM: g('altM') as number | null, waterDays: g('waterDays') as number | null, dryMonths: g('dryMonths') as number[] | null, from };
   }
   /** Growing plants at a node (deep: including every node beneath it). A plant whose own place was removed counts at the nearest place above it. */
   plantsAt(id: string, deep = true): Accession[] {
@@ -1719,9 +1763,9 @@ class Collection {
     const w = this.lastWatered(a.id);
     return daysBetween(w ?? this.madeOn('accession', a.id) ?? a.acquired ?? localDate());
   }
-  /** Growing plants not watered, or not recorded as watered, for their rhythm (`rhythm`, 21 days unless the grower set one) or more, outside a month their place is kept dry. Derived once per change and per day, not scanned on every read: Today, the chip and the list each read it per render (round fifty-two, 5). */
+  /** Growing plants not watered, or not recorded as watered, for the rhythm the grower set (`rhythm`; none when none is set, round 175) or more, outside a month their place is kept dry. Derived once per change and per day, not scanned on every read: Today, the chip and the list each read it per render (round fifty-two, 5). */
   // A plant whose watering is dated ahead of today is not due: one reading of it on every surface (round fifty-five, 5; the first reviewer's finding 5).
-  private dueList = $derived.by(() => { void this.eventsByAcc; void day.current; return this.accessions.filter((a) => a.status === 'growing' && !this.keptDry(a) && this.careDays(a) >= this.rhythm(a) && !this.wateringAhead(a.id) && !this.leftDry(a)); });
+  private dueList = $derived.by(() => { void this.eventsByAcc; void day.current; return this.accessions.filter((a) => { if (a.status !== 'growing' || this.keptDry(a)) return false; const r = this.rhythm(a); return r != null && this.careDays(a) >= r && !this.wateringAhead(a.id) && !this.leftDry(a); }); });
   /**
    * A "looked at, left dry" still in force (round 120; MYPLANTS 28): the latest such entry dated today or earlier and after
    * the last watering, fewer days ago than half the rhythm in force (at least three). Its date and the day it lapses; null
@@ -1731,8 +1775,9 @@ class Collection {
     const today = localDate();
     const w = this.lastWatered(a.id);
     const e = this.events(a.id).find((x) => x.t === 'dry' && x.d <= today);
-    if (!e || (w && e.d < w)) return null;
-    const hold = dryHold(this.rhythm(a));
+    const r = this.rhythm(a);
+    if (!e || (w && e.d < w) || r == null) return null; // with no rhythm set, nothing is due to be held off (round 175)
+    const hold = dryHold(r);
     return daysBetween(e.d, today) < hold ? { d: e.d, days: hold } : null;
   }
   /** "You have watered it about every N days": the median of its last waterings' gaps, with three gaps or more (round 120). */
@@ -1742,12 +1787,22 @@ class Collection {
   }
   /**
    * How often a plant is watered, in days, by the grower's own rule (round fifty-eight; the grower review): the plant's own
-   * rhythm, else its place's, inherited down the tree, else 21. A fact about the grower's rhythm, not advice.
+   * rhythm, else its place's, inherited down the tree, else none (null): no default since round 175 (66.2). A fact about
+   * the grower's rhythm, not advice.
    */
-  rhythm(a: Accession): number {
+  rhythm(a: Accession): number | null {
     if (typeof a.waterDays === 'number' && a.waterDays > 0) return a.waterDays;
     const c = a.locationId ? this.conditions(a.locationId) : null;
-    return c && typeof c.waterDays === 'number' && c.waterDays > 0 ? c.waterDays : DUE_DAYS;
+    return c && typeof c.waterDays === 'number' && c.waterDays > 0 ? c.waterDays : null;
+  }
+  /**
+   * Growing plants with no rhythm of the grower's own, longest since watered first (round 175; 66.2): Today lists them as
+   * a fact, "watered N days ago", never as due. A plant with no watering recorded is counted from the day its record was
+   * made, as everywhere, and kept dry or dated ahead it is left out, as a due plant would be.
+   */
+  private noRhythmList = $derived.by(() => { void this.eventsByAcc; void day.current; return this.accessions.filter((a) => a.status === 'growing' && this.rhythm(a) == null && !this.keptDry(a) && !this.wateringAhead(a.id)).map((a) => ({ a, days: this.careDays(a) })).sort((x, y) => y.days - x.days || x.a.id.localeCompare(y.a.id)).map((x) => x.a); });
+  get noRhythm(): Accession[] {
+    return this.noRhythmList;
   }
   /**
    * Whether the plant is kept dry this month by the grower's rule: its place's dry months, or its own growing season's

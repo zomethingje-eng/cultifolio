@@ -146,6 +146,19 @@ export const ROUNDS: readonly Round[] = [
     ]
   },
   {
+    n: 179,
+    date: '2026-12-03',
+    reader: "Today says what each of your plants' habitats is doing this month.",
+    lines: [
+      "Today opens with this month at your plants' habitats: each species' days, nights and rain at the same point in its habitat's year, and a line when it is the driest or wettest month or the rains begin or end.",
+      "A plant's page gives the same month for its species, linked to the species page's year.",
+      "A new collection gets a short list for day one that ends: a photograph of each plant, a first measurement, the coldest it gets for each space, a first backup.",
+      "The cold-night bar shows only when a plant is not known to be indoors, and can be put away until a colder night is forecast; Today lists the plants whose habitat never got as cold as the forecast.",
+      "The installed app opens on Today when this device holds a collection, and has shortcuts to Today, Add a plant, My plants and Photo walk.",
+      "These changes are a feed: /changes.atom, one entry a round."
+    ]
+  },
+  {
     n: 178,
     date: '2026-12-03',
     reader: "A page's cold figures are said as the habitat's, and its conservation lines lead with the strongest source.",
@@ -160,6 +173,19 @@ export const ROUNDS: readonly Round[] = [
     ]
   },
   {
+    n: 177,
+    date: '2026-12-03',
+    reader: 'My plants and Today say how much has changed since your last backup, and ask again when it matters.',
+    lines: [
+      'My plants, Today and Backup say when you last backed up and how many changes and photographs came since.',
+      "The reminder comes back after 30 days with changes and no sync; on an iPhone's browser, after seven.",
+      'A backup counts as saved only once you say the file saved; on a phone it can go straight to the share sheet.',
+      "A label for a plant this device does not hold says so, never whose it is, and shows how to bring your collection over.",
+      'Settings shows how much this site stores of what the browser allows, and whether the browser promised to keep it.',
+      "The Install button is on My plants, Backup and Settings where the browser offers it, and the installed app asks the browser to keep your plants."
+    ]
+  },
+  {
     n: 176,
     date: '2026-12-03',
     reader: "A species page is headed by the name people know it by, and its photographs and papers say what their sources say.",
@@ -169,6 +195,18 @@ export const ROUNDS: readonly Round[] = [
       "A photograph iNaturalist does not mark as cultivated is said to be \"not marked cultivated\", never \"wild\": a street tree carries the same mark.",
       "\"loquat\" and \"clivia\" put the plant growers mean first, though it has no English name of its own.",
       "Wikipedia's quotation loses footnotes and pronunciations, and says so; \"Also called\" puts Kew's synonyms first; a paper listed twice is shown once."
+    ]
+  },
+  {
+    n: 175,
+    date: '2026-12-03',
+    reader: 'Cultifolio no longer sets a watering rhythm of its own: a plant is due only by a rhythm you set.',
+    lines: [
+      'A plant is due for water only by a rhythm you set on it or its space; the 21 days every plant had by default are gone.',
+      'Today lists a plant with no rhythm by the days since its last watering, as a fact, and never as due.',
+      'The watering calendar holds only the rhythms you set.',
+      'A windowsill, a room or a shelf counts as indoors for the frost watch unless you say otherwise.',
+      "A bench in a lit greenhouse is not read as under lights: light counts only where it is set on the space itself."
     ]
   },
   {

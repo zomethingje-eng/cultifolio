@@ -13,7 +13,7 @@
   type M = { tmax: number; tmin: number; dli?: number };
   let { months, floorC, lat, space, units, speciesHref }: {
     months: M[]; floorC: number | null; lat: number | null;
-    space: { id: string; name: string; kinds: Array<string | null>; floorC: number | null; floorHeld: boolean; ppfd: number | null; lightHours: number | null };
+    space: { id: string; name: string; kinds: Array<string | null>; lampAt?: number; floorC: number | null; floorHeld: boolean; ppfd: number | null; lightHours: number | null };
     units: Units; speciesHref: string;
   } = $props();
 
@@ -21,10 +21,11 @@
   const fmtD = (c: number) => `${units === 'us' ? (c * 1.8).toFixed(1) : c.toFixed(1)} ${tempUnit(units)}`;
   const lamp = $derived(space.ppfd != null && space.lightHours != null ? space.lightHours : null);
   /** Its view by its kind; a space of no kind is read by what it sets: a temperature as under glass, a light as a sill. */
-  const view = $derived(viewOfPath(space.kinds, lamp) ?? (space.floorC != null ? 'greenhouse' : 'windowsill'));
+  const view = $derived(viewOfPath(space.kinds, lamp, space.lampAt ?? 0) ?? (space.floorC != null ? 'greenhouse' : 'windowsill'));
   const lines = $derived.by((): SpaceLine[] => {
     const f = { temp: fmtT, dtemp: fmtD };
-    if (view === 'lights') return lightsLines({ ppfd: space.ppfd, hours: space.lightHours, habitat: months, days: dayLengths(lat ?? 0), ...f }).filter((l) => l.k === 'lamp');
+    // Under its own lamp, the temperature lines too where the space has a floor (round 175; 66.3): the lamp's line dropped the held temperature.
+    if (view === 'lights') return [...lightsLines({ ppfd: space.ppfd, hours: space.lightHours, habitat: months, days: dayLengths(lat ?? 0), ...f }).filter((l) => l.k === 'lamp'), ...(space.floorC != null ? greenhouseLines({ heldC: space.floorC, held: space.floorHeld, floorC, habitat: months, ...f }) : [])];
     if (view === 'windowsill') return windowsillLines({ ppfd: space.ppfd, hours: space.lightHours, nightC: space.floorC, habitat: months, ...f });
     // Greenhouse, and Outdoors: what the space is set to hold or bottom out at, against the floor and the coolest nights.
     return space.floorC != null ? greenhouseLines({ heldC: space.floorC, held: space.floorHeld, floorC, habitat: months, ...f }) : [];

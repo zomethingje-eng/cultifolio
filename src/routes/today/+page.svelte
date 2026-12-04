@@ -26,8 +26,11 @@
   import Firsts from '$lib/ui/grow/Firsts.svelte'; // round sixty, agent F: firsts in Also today, the watering calendar
   import FloweredBefore from '$lib/ui/grow/FloweredBefore.svelte'; // round eighty-seven, F8: flowered this week in past years
   import NameChanges from '$lib/ui/grow/NameChanges.svelte'; // round 145: names Kew changed under the grower's plants
+  import FrostPlants from '$lib/ui/grow/FrostPlants.svelte'; // round 179: plants beside the forecast, the bar put away (74.2)
+  import HabitatMonths from '$lib/ui/grow/HabitatMonths.svelte';
+  import DayOne from '$lib/ui/grow/DayOne.svelte'; // round 179: day one's list that ends (74.6) // round 179: this month at the plants' habitats (74, mock 7)
   import CalendarExport from '$lib/ui/grow/CalendarExport.svelte';
-  import { collection, DUE_DAYS } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/collection.svelte';
   import { accNo, kindOf, type Accession, type Location } from '$lib/db/types';
   import { daysBetween, localDate } from '$core/dates';
   import { wateredHere, type Watered } from '$lib/ui/watered.svelte';
@@ -105,7 +108,7 @@
   // morning's work yesterday on a page left open overnight (round fifty-four, 4; the first reviewer's finding 2).
   const today = $derived(day.current);
   onMount(() => day.start());
-  type Stop = { key: string; place: Location | null; depth: number; overdue: Accession[]; unknown: Accession[]; ahead: Accession[]; resting: Accession[]; restRain: Accession[]; restCool: Accession[]; unseen: Accession[]; keptDry: number; ownRest: Array<{ why: string; plants: Accession[] }>; n: number; watered: Watered | null };
+  type Stop = { key: string; place: Location | null; depth: number; overdue: Accession[]; unknown: Accession[]; ahead: Accession[]; resting: Accession[]; restRain: Accession[]; restCool: Accession[]; unseen: Accession[]; noRhythm: Accession[]; keptDry: number; ownRest: Array<{ why: string; plants: Accession[] }>; n: number; watered: Watered | null };
   /** The species in their habitat's dry season now, by the sheets the front page reads too (round fifty-four, 4; the second reviewer's finding 23). Until the sheets have answered (or failed), the Water buttons wait: a button whose count changes as the sheets arrive moves under a reading eye (round fifty-five, 5). */
   let sheets = $state<Map<string, Sheet> | null>(null);
   let sheetsSettled = $state(false);
@@ -228,6 +231,9 @@
       // only in a place that has been audited (the collection's one reading, `unseenWhy`).
       const listed = new Set([...overdue, ...unknown, ...resting].map((a) => a.id));
       const unseen = here.filter((a) => !listed.has(a.id) && collection.unseenWhy(a.id));
+      // No rhythm set (round 175; the review hand-off's 66.2): never due, listed by the days since watering, longest first, as a fact.
+      const noRhythmHere = new Set(here.map((a) => a.id));
+      const noRhythm = collection.noRhythm.filter((a) => noRhythmHere.has(a.id));
       const watered = wateredHere.get(key);
       // Kept dry this month by the place's own rule: one quiet line, not a warning per plant (round fifty-eight).
       const keptDry = here.filter((a) => collection.placeDry(a)).length;
@@ -236,7 +242,7 @@
       const ownRest = new Map<string, Accession[]>();
       for (const a of here) { if (collection.placeDry(a)) continue; const r = collection.resting(a); if (!r) continue; const why = restReason(r); (ownRest.get(why) ?? ownRest.set(why, []).get(why)!).push(a); }
       const rests = [...ownRest].map(([why, plants]) => ({ why, plants }));
-      if (here.length || watered) out.push({ key, place, depth, overdue, unknown, ahead, resting, restRain: resting.filter((a) => restRule(a) === 'rain'), restCool: resting.filter((a) => restRule(a) === 'cool'), unseen, keptDry, ownRest: rests, n: place ? collection.plantsAt(place.id).filter((a) => a.status === 'growing').length : here.length, watered });
+      if (here.length || watered) out.push({ key, place, depth, overdue, unknown, ahead, resting, restRain: resting.filter((a) => restRule(a) === 'rain'), restCool: resting.filter((a) => restRule(a) === 'cool'), unseen, noRhythm, keptDry, ownRest: rests, n: place ? collection.plantsAt(place.id).filter((a) => a.status === 'growing').length : here.length, watered });
     };
     const walk = (parent: string | null, depth: number) => {
       for (const l of collection.children(parent)) { stop(l, depth); walk(l.id, depth + 1); }
@@ -253,6 +259,8 @@
   const across = $derived(workPlaces ? `across ${workPlaces} ${workPlaces === 1 ? 'space' : 'spaces'}${workNoPlace ? ' and among the plants with no space' : ''}` : workNoPlace ? 'among the plants with no space' : '');
   // Counted to the day store's date, the one the page shows and the taps write, so a page open across midnight says the same day throughout (round fifty-eight).
   const days = (a: Accession) => { const w = collection.lastWatered(a.id); return daysBetween(w ?? collection.madeOn('accession', a.id) ?? a.acquired ?? today, today); };
+  /** "watered 12 days ago", or, with none recorded, "added 12 d ago, no watering yet": a fact, no rhythm in it (round 175). */
+  const sinceWords = (a: Accession) => { const n = days(a); return collection.lastWatered(a.id) ? (n <= 0 ? 'watered today' : `watered ${n === 1 ? '1 day' : `${n} days`} ago`) : addedWords(n); };
   /** Plants a grower unticked on a stop: left out of its Water button (round fifty-eight; the grower review). Per page visit. */
   let skipped = $state(new Set<string>());
   /**
@@ -283,7 +291,9 @@
     const gap = collection.wateringGap(l.a.id);
     return gap ? `${base} You have watered it about every ${gap} days.` : base;
   };
-  const shortWhy = (l: Look) => (l.why === 'past' ? 'past its rhythm' : l.why === 'none' ? 'no watering recorded' : l.why === 'unseen' ? (collection.unseenWhy(l.a.id) === 'missed' ? 'missed at audit' : 'not seen lately') : 'habitat dry season');
+  /** "watered 9 days ago · you set 7 days for this space" (round 175; mocks/7): the fact and the grower's own rhythm, named as theirs. */
+  const pastWords = (l: Look, s: Stop) => { const r = rhythmOf(l.a); const whose = r.from === 'plant' ? 'this plant' : !r.from || r.from === s.place?.name ? 'this space' : r.from; return `${collection.lastWatered(l.a.id) ? sinceWords(l.a) : 'no watering recorded'} · you set ${r.days === 1 ? '1 day' : `${r.days} days`} for ${whose}`; };
+  const shortWhy = (l: Look, s?: Stop) => (l.why === 'past' ? (s ? pastWords(l, s) : 'past your rhythm') : l.why === 'none' ? (s && rhythmOf(l.a).days ? pastWords(l, s) : 'no watering recorded') : l.why === 'unseen' ? (collection.unseenWhy(l.a.id) === 'missed' ? 'missed at audit' : 'not seen lately') : 'habitat dry season');
   /** The pill: what is to look at, else when the next plant here comes due, else nothing due. */
   const WEEKDAY = new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'UTC' });
   const pillOf = (s: Stop): string => {
@@ -292,11 +302,13 @@
     let best: number | null = null;
     for (const a of growing) {
       if ((s.place ? collection.placeOf(a.locationId ?? '') !== s.place.id : a.locationId && collection.location(a.locationId)) || collection.keptDry(a) || collection.wateringAhead(a.id)) continue;
+      const r = collection.rhythm(a);
+      if (r == null) continue; // no rhythm set: never "next due" (round 175)
       const dry = collection.leftDry(a);
-      const left = Math.max(collection.rhythm(a) - collection.careDays(a), dry ? dry.days - daysBetween(dry.d, today) : 0);
+      const left = Math.max(r - collection.careDays(a), dry ? dry.days - daysBetween(dry.d, today) : 0);
       if (left > 0 && (best == null || left < best)) best = left;
     }
-    if (best == null) return 'nothing due';
+    if (best == null) return s.noRhythm.length && !s.keptDry ? 'no rhythm set' : s.keptDry ? 'kept dry' : 'nothing due';
     if (best === 1) return 'next due tomorrow';
     if (best <= 6) { const [y, m, d] = today.split('-').map(Number); return `next due ${WEEKDAY.format(new Date(Date.UTC(y, m - 1, d + best)))}`; }
     return `next due in ${best} days`;
@@ -339,7 +351,7 @@
   /** "Water this one", "Water these 3": the button counts what is ticked. */
   const waterWords = (n: number) => (n === 1 ? 'Water this one' : `Water these ${n}`);
   /** Where each plant's rhythm comes from, for the row's words: its own figure, the place that sets it, or the default (round sixty; the grower review, 5). */
-  const rhythmOf = (a: Accession): Rhythm => ({ days: collection.rhythm(a), from: typeof a.waterDays === 'number' && a.waterDays > 0 ? 'plant' : (a.locationId && collection.location(a.locationId) && collection.conditions(a.locationId).from.waterDays) || 'default' });
+  const rhythmOf = (a: Accession): Rhythm => ({ days: collection.rhythm(a) ?? 0, from: typeof a.waterDays === 'number' && a.waterDays > 0 ? 'plant' : (a.locationId && collection.location(a.locationId) && collection.conditions(a.locationId).from.waterDays) || '' }); // listed past it only when one is set (round 175)
   /** Ticked plants still waiting anywhere on the stop: the done mark is said only when there are none, so it never stands over a row still to water (round sixty; the grower review, 4; the outside review's A37). */
   const tickedLeft = (s: Stop) => ticked(s).length + tickedOf(s.resting).length;
   /** Whether what was just watered on the stop includes plants of the head's own rows (past the rhythm, or none recorded), not only resting ones: the head's done mark speaks for those (round sixty; the grower review, 4). */
@@ -351,13 +363,26 @@
   const nextDue = $derived.by(() => {
     let best: { a: Accession; days: number } | null = null;
     for (const a of growing) {
-      if (collection.keptDry(a) || collection.wateringAhead(a.id)) continue;
-      const left = collection.rhythm(a) - collection.careDays(a);
+      const r = collection.rhythm(a);
+      if (r == null || collection.keptDry(a) || collection.wateringAhead(a.id)) continue;
+      const left = r - collection.careDays(a);
       if (left > 0 && (!best || left < best.days)) best = { a, days: left };
     }
     return best;
   });
+  /**
+   * Told once (round 175; the review hand-off's 66.2, rules 5 and 6): a collection that relied on the 21 days, a growing
+   * plant made before the default went with no rhythm of its own or its space's, is told in plain words where the rhythm
+   * went and how to set one. "Got it" puts it away on this device (`cultifolio.rhythmTold`).
+   */
+  const RHYTHM_GONE = '2026-12-04';
+  let rhythmTold = $state(true);
+  // Read and written directly, not through the settings helper: the note is never drawn in the example collection, so it has no sample copy.
+  onMount(() => { try { rhythmTold = localStorage.getItem('cultifolio.rhythmTold') === '1'; } catch { rhythmTold = false; } });
+  const reliedOnDefault = $derived(!PAGE_IN_DEMO && collection.ready && growing.some((a) => collection.rhythm(a) == null && (collection.madeOn('accession', a.id) ?? '9999') < RHYTHM_GONE));
+  const tellRhythm = () => { try { localStorage.setItem('cultifolio.rhythmTold', '1'); } catch { /* put away for this page only */ } rhythmTold = true; };
   /** The first weeks: no watering recorded on any plant yet, so every plant is counted from the day it was added (round sixty; the grower review, 6). */
+  const waterWaiting = $derived(!collection.ready || (growing.length > 0 && !sheetsOnce) || example.entering || (example.seeding && !growing.length));
   const firstWeeks = $derived(growing.length > 0 && growing.every((a) => !collection.lastWatered(a.id)));
   let watering = $state<string | null>(null);
   /**
@@ -458,6 +483,9 @@
 {#each s.ownRest as r, ri (r.why)}
   <p class="row resting ownrest" data-row="{s.key}-r{ri}"><span class="lab">Resting, not counted as due: {r.why}.</span> {#each firstOf(r.plants, `${s.key}-r${ri}`) as a (a.id)}<a class="chip" href={plantHref(a)}><b>{accNo(a)}</b> <i><PlantName plant={a} /></i> <span class="muted">{collection.wateringWords(a)}</span></a>{/each}{@render more(r.plants, `${s.key}-r${ri}`, false)}</p>
 {/each}
+{#if s.noRhythm.length}
+  <p class="row norhythm" data-row="{s.key}-n"><span class="lab">No watering rhythm set, longest since watered first; never counted as due</span> {#each firstOf(s.noRhythm, `${s.key}-n`) as a (a.id)}<a class="chip" href={plantHref(a)}><b>{accNo(a)}</b> <i><PlantName plant={a} /></i> <span class="muted">{sinceWords(a)}</span></a>{/each}{@render more(s.noRhythm, `${s.key}-n`, false)}</p>
+{/if}
 {#if s.ahead.length}
   <p class="row ahead" data-row="{s.key}-a"><span class="lab">Watering dated ahead of today, so not counted as due</span> {#each firstOf(s.ahead, `${s.key}-a`) as a (a.id)}<a class="chip" href={plantHref(a)}><b>{accNo(a)}</b> <i><PlantName plant={a} /></i> <span class="muted">dated {collection.wateringAhead(a.id)}</span></a>{/each}{@render more(s.ahead, `${s.key}-a`, false)}</p>
 {/if}
@@ -477,7 +505,10 @@
 
   <!-- What needs you first, the frost watch under it: at 390 px the first stop started 570 px down, after the frost card and a method paragraph (round sixty; the grower review, §3 and §4). -->
   <!-- While it waits, the section keeps most of a screen, so what is drawn under it (the footer) does not jump down when the stops arrive (round sixty-one; the accessibility review, 5). -->
-  <section id="water" aria-labelledby="water-h" class:waiting={!collection.ready || (growing.length && !sheetsOnce) || example.entering || (example.seeding && !growing.length)}>
+  <section id="water" aria-labelledby="water-h" class:waiting={waterWaiting}>
+    <!-- Round 179 (74.1, mock 7): this month at the plants' habitats, above "By space". Drawn in the frame the stops are, and
+         the heading under it kept from sight until then, so nothing already drawn is moved down (r61a a11y-perf 5). -->
+    {#if !waterWaiting}<HabitatMonths month={Number(today.slice(5, 7))} />{/if}
     <div class="secrule"><h2 id="water-h" tabindex="-1">By space</h2><div class="line"></div></div>
     <!-- The stops wait for the species sheets as their buttons did: a stop drawn before them reflowed as its resting plants
          moved to their own row, and the page shifted under the reader (round sixty-one; the accessibility review, 5). -->
@@ -492,12 +523,15 @@
       <ExampleOffer><div class="emptybox" id="today-empty"><p class="muted" style="margin: 0 0 10px">No growing plants yet.</p><a class="btn pri" id="today-add" href="/plants/new" onclick={(e) => addLeavesExample(e, '/plants/new')}>{collection.accessions.length ? 'Add a plant' : 'Add your first plant'}</a></div></ExampleOffer>
     {:else if !stops.length}<!-- every growing plant is under a stop since round 120, so this is not reached with a plant -->
       <!-- What is true: no record meets the checks; not that every plant was watered. The outcome first, the rule one tap away (round sixty; the grower review, §3). -->
-      <p class="small" id="nothing"><b>All caught up.</b> Nothing is past its watering rhythm.{#if nextDue}{' '}The next to come due is <a href={plantHref(nextDue.a)}>{accNo(nextDue.a)} {plantLabel(nextDue.a)}</a>, in {nextDue.days === 1 ? '1 day' : `${nextDue.days} days`}.{/if}</p>
+      <p class="small" id="nothing"><b>All caught up.</b> Nothing is past a watering rhythm you set.{#if nextDue}{' '}The next to come due is <a href={plantHref(nextDue.a)}>{accNo(nextDue.a)} {plantLabel(nextDue.a)}</a>, in {nextDue.days === 1 ? '1 day' : `${nextDue.days} days`}.{/if}</p>
       {#if firstWeeks}
         <!-- A new collection is quiet for its first weeks: say what will appear here and when, and how to start the count sooner (round sixty; the grower review, 6). -->
-        <p class="small muted" id="first-weeks">No watering is recorded yet, so each plant is counted from the day it was added. Once a plant's rhythm passes, it is listed here under its space with a Water button, and so is a plant missed at an audit. To start the count sooner, press Water on a plant's page, or give "Last watered" when you add plants.</p>
+        <p class="small muted" id="first-weeks">No watering is recorded yet, so each plant is counted from the day it was added. Cultifolio sets no watering rhythm: once a rhythm you set on a space or a plant passes, its space shows the plant here to look at, with a tick and Done, and so does a plant missed at an audit. To start the count, press Water on a plant's page, or give "Last watered" when you add plants.</p>{#if !PAGE_IN_DEMO}<DayOne />{/if}
       {/if}
     {:else}
+      {#if reliedOnDefault && !rhythmTold}
+        <div class="notice" id="rhythm-gone" role="status"><p class="small"><b>No more 21 days.</b> Cultifolio used to count every plant as due for water after 21 days unless you set another rhythm. No source gives that figure for any plant, so it has gone: a plant is listed to look at only once a rhythm you set passes. To set one, open a space's page, Edit, and fill "Water about every", or do the same on a plant. Until then each space lists its plants by the days since their last watering.</p><button class="btn small" type="button" onclick={tellRhythm}>Got it</button></div>
+      {/if}
       <!-- Round 120 (MYPLANTS 28): spaces, not a list of plants. One line of how many have something to look at; each space
            one row in walking order, those to look at first; the one open shows its plants with a tick each and one Done. -->
       <p class="small" id="today-count">{#if workPlaces || workNoPlace}<b>{workPlaces + (workNoPlace ? 1 : 0)} {workPlaces + (workNoPlace ? 1 : 0) === 1 ? 'space' : 'spaces'} to look at</b>, in your walking order.{:else}Nothing to look at; your spaces, in your walking order.{/if}</p>
@@ -520,7 +554,7 @@
               <!-- After Done the space is one line with its Undo; the Undo is here and only here. -->
               <div class="row done" data-row="{s.key}-d"><span class="lab">Done · {[wn ? `${wn} watered` : '', dn ? `${dn} left dry` : ''].filter(Boolean).join(', ')} · <button class="linkish" type="button" onclick={() => undoHere(s.key)} aria-disabled={undoing === s.key}>Undo</button></span></div>
             {/if}
-            {#if !ls.length && !s.watered && (s.keptDry || s.ownRest.length || s.ahead.length)}<div class="notes">{@render notes(s)}</div>{/if}
+            {#if !ls.length && !s.watered && (s.keptDry || s.ownRest.length || s.ahead.length || s.noRhythm.length)}<div class="notes">{@render notes(s)}</div>{/if}
             {#if open}
               <div class="body" id="body-{s.key}">
                 {#if restUnread(s)}
@@ -533,7 +567,7 @@
                       <label class="tickbox" for="w-{l.a.id}"><input type="checkbox" id="w-{l.a.id}" checked={isTicked(l)} onchange={(e) => setTick(l.a.id, (e.currentTarget as HTMLInputElement).checked)} aria-label="Water {accNo(l.a)} {plantLabel(l.a)}" /></label>
                       <button type="button" class="lookrow" aria-expanded={whyOpen.has(l.a.id)} aria-controls="why-{l.a.id}" onclick={() => toggleWhy(l.a.id)}>
                         {#if cover}<span class="th"><PhotoImg id={cover.id} alt="" loading="lazy" /></span>{/if}
-                        <span class="lname"><b>{accNo(l.a)}</b> <i><PlantName plant={l.a} /></i><span class="lwhy small muted">{shortWhy(l)}</span></span>
+                        <span class="lname"><b>{accNo(l.a)}</b> <i><PlantName plant={l.a} /></i><span class="lwhy small muted">{shortWhy(l, s)}</span></span>
                         <span class="ldays" class:due={l.why === 'past'}>{collection.lastWatered(l.a.id) ? dayWords(days(l.a)) : '–'}</span>
                       </button>
                       {#if whyOpen.has(l.a.id)}<p class="why small" id="why-{l.a.id}">{reasonOf(l)} <a href={plantHref(l.a)}>Its page</a></p>{/if}
@@ -550,9 +584,9 @@
         {/each}
       </ol>
       {#if !todo}
-        <p class="small" id="nothing"><b>All caught up.</b> Nothing is past its watering rhythm.{#if nextDue}{' '}The next to come due is <a href={plantHref(nextDue.a)}>{accNo(nextDue.a)} {plantLabel(nextDue.a)}</a>, in {nextDue.days === 1 ? '1 day' : `${nextDue.days} days`}.{/if}</p>
+        <p class="small" id="nothing"><b>All caught up.</b> Nothing is past a watering rhythm you set.{#if nextDue}{' '}The next to come due is <a href={plantHref(nextDue.a)}>{accNo(nextDue.a)} {plantLabel(nextDue.a)}</a>, in {nextDue.days === 1 ? '1 day' : `${nextDue.days} days`}.{/if}</p>
         {#if firstWeeks}
-          <p class="small muted" id="first-weeks">No watering is recorded yet, so each plant is counted from the day it was added. Once a plant's rhythm passes, its space shows it here to look at, with a tick and Done, and so does a plant missed at an audit. To start the count sooner, press Water on a plant's page, or give "Last watered" when you add plants.</p>
+          <p class="small muted" id="first-weeks">No watering is recorded yet, so each plant is counted from the day it was added. Cultifolio sets no watering rhythm: once a rhythm you set on a space or a plant passes, its space shows the plant here to look at, with a tick and Done, and so does a plant missed at an audit. To start the count, press Water on a plant's page, or give "Last watered" when you add plants.</p>{#if !PAGE_IN_DEMO}<DayOne />{/if}
         {/if}
       {/if}
     {/if}
@@ -560,7 +594,7 @@
       <!-- The method, one tap away rather than before the first plant (round sixty; the grower review, §3). -->
       <details class="why howdecides" id="how-today">
         <summary>How Today decides</summary>
-        <p class="small muted">A plant is listed when it is past its watering rhythm: {DUE_DAYS} days unless its space or the plant sets another. A plant with no watering recorded is counted from the day its record was made, and said so. A space's dry months keep its plants off the list, and so do a plant's own rest months, once you set or confirm its growing season on its page; it is listed as resting, with why, and no Water button. A species whose habitat is in its dry season now, by the rain rule of its species sheet, is listed apart, to water only if you want to; under {ruleRain(120, units.current)} of rain a year the sheet reads the habitat's year by temperature instead, and a plant is listed apart in its habitat's warmer six months. A plant missed at an audit, or not seen for ninety days since its space's audit, is listed too. Spaces come in the order they are kept, spaces inside after their parent, those with something to look at first. A plant past its rhythm opens ticked; one listed only for a look opens unticked. Done records a watering on each ticked plant and "looked at, left dry" on each unticked one. Left dry, a plant is off this list for half its rhythm, and at least three days; it does not change "since watered". "You have watered it about every N days" is the middle of its last waterings' gaps, up to six, said with three or more; it changes nothing here.</p>
+        <p class="small muted">A plant is listed when it is past a watering rhythm you set, on the plant or on its space (a space inside another takes the outer one's unless it sets its own). Cultifolio sets none: a plant with no rhythm set is never listed as due; its space lists it by the days since its last watering, longest first, as a fact. A plant with no watering recorded is counted from the day its record was made, and said so. A space's dry months keep its plants off the list, and so do a plant's own rest months, once you set or confirm its growing season on its page; it is listed as resting, with why, and no Water button. A species whose habitat is in its dry season now, by the rain rule of its species sheet, is listed apart, to water only if you want to; under {ruleRain(120, units.current)} of rain a year the sheet reads the habitat's year by temperature instead, and a plant is listed apart in its habitat's warmer six months. A plant missed at an audit, or not seen for ninety days since its space's audit, is listed too. Spaces come in the order they are kept, spaces inside after their parent, those with something to look at first. A plant past its rhythm opens ticked; one listed only for a look opens unticked. Done records a watering on each ticked plant and "looked at, left dry" on each unticked one. Left dry, a plant is off this list for half its rhythm, and at least three days; it does not change "since watered". "You have watered it about every N days" is the middle of its last waterings' gaps, up to six, said with three or more; it changes nothing here.</p>
       </details>
     {/if}
   </section>
@@ -583,6 +617,10 @@
         <p class="small muted whyline" id="frost-why">{LOCATION_WHY}</p>
         <p class="small muted froststrip">No site set. <button class="linkish" type="button" onclick={locate} aria-disabled={locating}>{locating ? 'Locating…' : 'Use my location'}</button>, type a town below, or <a href="/settings#site">set your site in Settings</a>, and its forecast appears here, on the front page and under the top bar when it turns{#if watched.length}; spaces with coordinates are watched on their own pages either way{/if}.</p>
         <TownSearch id="frost-town" onpick={(p) => { site.set({ lat: p.lat, lon: p.lon, name: p.short }); void frost.check(true); }} />
+        {@const placed = collection.ready ? collection.locations.find((l) => l.lat != null && l.lon != null) : undefined}
+        {#if placed}<!-- round 179 (74.8): a space with a position offers it as the site -->
+          <p class="small froststrip" id="frost-use-space"><button class="linkish" type="button" onclick={() => { site.set({ lat: placed.lat!, lon: placed.lon!, name: placed.name }); void frost.check(true); }}>Use {placed.name}'s position as my site</button> ({placed.lat}, {placed.lon}, set on its page).</p>
+        {/if}
       {/if}
     {/if}
     {#if locateMsg}<p class="small muted">{locateMsg}</p>{/if}
@@ -619,6 +657,7 @@
         {/if}
         <p class="faint small">The forecast covers the next {data.forecast.hoursCovered} hours; a night at the end of it is partial. {data.attribution.join(' · ')}. Fetched {data.forecast.fetched.slice(0, 16).replace('T', ' ')} UTC for {data.lat}, {data.lon}.</p>
       </details>
+      {#if !PAGE_IN_DEMO && data.forecast.days.length}{@const lowest = data.forecast.days.reduce((b, d) => (d.tmin < b.tmin ? d : b))}<FrostPlants low={lowest.tmin} date={lowest.date} />{/if}
     {/if}
     {#if site.current}
       <p class="small muted">Your site: {site.current.name ? site.current.name + ', ' : ''}{site.current.lat}, {site.current.lon} · <a href="/settings#site">change in Settings</a>.{#if watched.length}{' '}Watched spaces, each with its own forecast on its page: {#each watched as w, i}{i ? ', ' : ''}<a href="/places/{w.id}">{w.name}</a>{/each}.{/if}</p>
@@ -647,6 +686,7 @@
   #rest { order: 4; }
   section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
   section.waiting { min-height: 80vh; align-content: start; }
+  section.waiting .secrule { visibility: hidden; }
   /* The night's risk as a line with a rule in its colour, not a tinted box (DESIGN-87; round eighty-seven's stage-3
      integration): ink on the page, so the words keep AA whatever the tint. */
   .risk { padding: 0.4rem 0 0.4rem 0.8rem; }
@@ -686,6 +726,10 @@
   /* Room for the italic's overhang inside the clipped box: "Lithops lesliei" drew as "Lithops leslie" with its last letter cut (round sixty-seven; triage-66 P6, S-F13). */
   .chip i { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; min-width: 0; padding-inline-end: 0.15em; }
   /* A done chip's parts wrap inside it, as a ticked chip's do: at 320 px with 200% text "Conophytum minimum ✓" pushed the page 4 px sideways (round sixty-two; the accessibility review, 9). */
+  /* The no-rhythm row's days since ("watered 12 days ago") are longer than a rhythm row's figure: its chips wrap their
+     parts and the words, which pushed /today 87 px sideways at 320 px with 200% text (round 175; smoke-4's accessibility test). */
+  .norhythm .chip { flex-wrap: wrap; row-gap: 0; }
+  .norhythm .chip .muted { white-space: normal; }
   .restnc { border-left-color: var(--warm); }
   .restnc .linkish { min-height: var(--tap); margin-left: 4px; color: var(--accent); }
   /* The box's own target, a finger wide and tall, apart from the plant link (round sixty; the accessibility review, 6). */

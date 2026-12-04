@@ -4,7 +4,7 @@
    * experience item 6): the rhythms as a .ics file made on this device and downloaded, for the grower to import into a
    * calendar of their choosing. No server, no subscription address, nothing sent: the calendar app keeps the file.
    */
-  import { collection, DUE_DAYS } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/collection.svelte';
   import { localDate } from '$core/dates';
   import { calendarOf, type RhythmSource } from '$lib/export/rhythms';
   import { saveFile } from '$lib/export/save';
@@ -14,6 +14,8 @@
   import { PAGE_IN_DEMO } from '$lib/db/demo';
   import { seasonOf } from '$core/season';
   let msg = $state('');
+  /** Offered only for rhythms the grower set (round 175; 66.2): with none, there is nothing to put in a calendar. */
+  const anyRhythm = $derived(collection.ready && collection.accessions.some((a) => a.status === 'growing' && collection.rhythm(a) != null));
   const growing = $derived(collection.ready ? collection.accessions.filter((a) => a.status === 'growing') : []);
   /**
    * The collection's tag for the calendar's UIDs: the earliest record's id, hashed, the same on every device the collection
@@ -30,10 +32,11 @@
       today,
       collection: collectionTag(),
       // A rhythm the calendar can write: a whole number of days from 1 to 365; any other figure that reached the record
-      // (a backup, an import, a sync) is replaced by the default, the plant's by its place's (round sixty-two; A27).
+      // (a backup, an import, a sync) is no rhythm, the plant's following its place's (round sixty-two; A27). Only rhythms
+      // the grower set: a space or a plant with none makes no event (round 175; 66.2).
       plants: growing.map((a) => ({ id: a.id, no: accNo(a), name: a.taxonName + (a.cultivar ? ` ‘${a.cultivar}’` : ''), placeId: collection.placeOf(a.locationId) ?? null, ownDays: wholeDays(a.waterDays, 0) || null, ownRest: seasonOf(a)?.rest ?? null })),
       placeName: (id) => collection.locationName(id),
-      rule: (id) => { const c = id ? collection.conditions(id) : null; return { every: wholeDays(c?.waterDays, DUE_DAYS), dry: c?.dryMonths ?? [] }; },
+      rule: (id) => { const c = id ? collection.conditions(id) : null; return { every: wholeDays(c?.waterDays, 0) || null, dry: c?.dryMonths ?? [] }; },
       from: (id) => collection.lastWatered(id) ?? collection.madeOn('accession', id) ?? collection.accession(id)?.acquired ?? today
     };
   }
@@ -49,10 +52,10 @@
 
 <!-- Not in the example (round sixty-seven; triage-66 V7; R45-3): its file was fourteen real-looking repeating reminders,
      to 2028, of plants that are not the visitor's, whose only trace of "example" was in the UIDs. -->
-{#if growing.length && !PAGE_IN_DEMO}
+{#if growing.length && anyRhythm && !PAGE_IN_DEMO}
   <details class="cal" id="calendar">
     <summary>Watering in your phone's calendar</summary>
-    <p>A calendar file with one all-day event per space, and one per plant with a rhythm or rest months of its own, repeating at its rhythm from its next due day, each with a reminder at 9 in the morning (some calendars use their own instead). Months a space is kept dry, and a plant's own rest months, are left out: its repeats stop before them and start again on the first day after, the day Today lists its plants again, for the next {Math.round(DRY_HORIZON_DAYS / 365)} years; download it again after that, or when a rhythm changes. It is made here; the calendar you add it to keeps the space names and rhythms.</p>
+    <p>A calendar file with one all-day event per space with a watering rhythm you set, and one per plant with a rhythm or rest months of its own, repeating at its rhythm from its next due day, each with a reminder at 9 in the morning (some calendars use their own instead). Months a space is kept dry, and a plant's own rest months, are left out: its repeats stop before them and start again on the first day after, the day Today lists its plants again, for the next {Math.round(DRY_HORIZON_DAYS / 365)} years; download it again after that, or when a rhythm changes. A space or plant with no rhythm set has no event. It is made here; the calendar you add it to keeps the space names and rhythms.</p>
     <!-- Said before the button: a calendar keeps an imported event as it was, so the new file's events land beside the old ones rather than replacing them (round sixty-one; the grower review). -->
     <p id="ics-again"><b>Downloading it again?</b> Delete the old Cultifolio watering events from your calendar first, or they stay beside the new ones.</p>
     <button class="btn" type="button" id="ics-download" onclick={download}>Download watering calendar (.ics)</button>

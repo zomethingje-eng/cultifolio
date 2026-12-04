@@ -173,7 +173,8 @@ describe('3. the footer is held until the page\'s own content is drawn', () => {
     const empty = await mount('tests/unit/helpers/Nothing.svelte', {}, { answer, setup: watch('.today a') });
     try {
       await opened(empty.page);
-      await inject(empty.page, plants(3), Date.now() - 40 * 86_400_000);
+      // A rhythm the grower set, so the plants are due and Today reads their sheets (round 175: no rhythm is set by default).
+      await inject(empty.page, [...plants(3), ...Array.from({ length: 3 }, (_, i) => ['accession', `f${i}`, 'waterDays', 7] as Row)], Date.now() - 40 * 86_400_000);
       const m = await mount('src/routes/today/+page.svelte', {}, { answer, setup: watch('.today a'), into: empty.page });
       await expect.poll(() => asked, { timeout: 30_000 }).toBeGreaterThan(0);
       // The collection is open and the sheets are out: still held.

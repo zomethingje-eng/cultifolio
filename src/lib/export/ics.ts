@@ -21,8 +21,8 @@
  * two collections never share one ("water-place-none" was the same in every file); a series after a dry season is named
  * by the first day of its watered months, the same in every download, where the first series in the file took the plain
  * UID and a later download gave that UID to another series; each event carries a SEQUENCE that grows with the download's
- * time; and a rhythm that is not a whole number of days from 1 to 365 is written at the default, since `INTERVAL=7.5`
- * made calendars refuse the whole file. When any series stops at the horizon, one more event, on the day the first stops,
+ * time; and a rhythm that is not a whole number of days from 1 to 365 is not written, since `INTERVAL=7.5` made calendars
+ * refuse the whole file (it was written at a default of 21 days until round 175, a rhythm the grower never set). When any series stops at the horizon, one more event, on the day the first stops,
  * says to download the calendar again.
  */
 
@@ -41,8 +41,6 @@ export interface Rhythm {
 
 /** How long a rhythm with dry months runs, in days, before the file must be downloaded again. */
 export const DRY_HORIZON_DAYS = 730;
-/** The rhythm written for one that is not a whole number of days: the collection's own default (DUE_DAYS, three weeks). */
-export const DEFAULT_EVERY = 21;
 /** A rhythm the calendar can write: a whole number of days from 1 to 365, else `fallback` (round sixty-two; A27). */
 export const wholeDays = (n: unknown, fallback: number): number => (typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= 365 ? n : fallback);
 /**
@@ -138,14 +136,14 @@ export function buildIcs(rhythms: Rhythm[], now: Date = new Date(), collection =
   const lines: string[] = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Cultifolio//Watering rhythms//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', `X-WR-CALNAME:${escapeText('Cultifolio watering')}`];
   const seq = sequenceAt(now);
   const event = (uid: string, r: Rhythm, start: string, until: string | null, note: string) => {
-    lines.push('BEGIN:VEVENT', `UID:${uid}`, `SEQUENCE:${seq}`, `DTSTAMP:${stamp(now)}`, `DTSTART;VALUE=DATE:${ymd(start)}`, `DTEND;VALUE=DATE:${ymd(addDays(start, 1))}`, `RRULE:FREQ=DAILY;INTERVAL=${wholeDays(r.every, DEFAULT_EVERY)}${until ? `;UNTIL=${ymd(until)}` : ''}`);
+    lines.push('BEGIN:VEVENT', `UID:${uid}`, `SEQUENCE:${seq}`, `DTSTAMP:${stamp(now)}`, `DTSTART;VALUE=DATE:${ymd(start)}`, `DTEND;VALUE=DATE:${ymd(addDays(start, 1))}`, `RRULE:FREQ=DAILY;INTERVAL=${r.every}${until ? `;UNTIL=${ymd(until)}` : ''}`);
     lines.push(`SUMMARY:${escapeText(r.summary)}`, `DESCRIPTION:${escapeText(r.description + note)}`, 'TRANSP:TRANSPARENT', ...alarm(r.summary), 'END:VEVENT');
   };
   let stops: string | null = null; // the first day a series stops at the horizon
   const ends: Array<{ what: string; to: string }> = []; // each rhythm's last stop, to name the ones that stop that day
   let endless = false; // a rhythm with no dry months repeats without end in the same file
   for (const r of rhythms) {
-    if (allDry(r)) continue;
+    if (allDry(r) || !wholeDays(r.every, 0)) continue; // no default rhythm: one that is not a whole number of days is not written (round 175)
     if (!r.dry.length) { event(r.uid, r, r.start, null, ''); endless = true; continue; }
     const horizon = addDays(r.start, DRY_HORIZON_DAYS);
     const runs = wetRuns(r, horizon);

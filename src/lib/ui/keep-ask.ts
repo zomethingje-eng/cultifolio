@@ -113,3 +113,29 @@ export function keepOnFirstPlant(c: CommitSource, answerSaid: () => boolean): ()
     void askToKeep('first').catch(() => { /* asking the browser to keep the data is a request it may refuse; the storage notice says where it has not promised */ });
   });
 }
+
+/** The day an installed app last asked (round 177): once a day at most, while the browser has not promised. */
+export const PERSIST_DAY = 'cultifolio.persistAskedDay';
+/**
+ * Ask outside the month's rule (round 177; the review hand-off's 70.8): when the app is installed (`appinstalled`), and
+ * on the first load each day inside an installed app while the browser has not promised. Chromium decides without
+ * putting a question to the grower, and being installed is one of the things it weighs, so this costs the grower nothing;
+ * the month's rule stays for browser tabs, where Firefox asks the person. Resolves to the answer, or null when nothing was
+ * asked (the example, no `persist()`, promised already, asked today).
+ */
+export async function askToKeepNow(reason: 'installed' | 'standalone-day', today?: string): Promise<boolean | null> {
+  if (PAGE_IN_DEMO) return null;
+  const st = typeof navigator !== 'undefined' ? navigator.storage : undefined;
+  if (!st?.persist) return null;
+  try { if (st.persisted && (await st.persisted())) return true; } catch { /* ask */ }
+  if (reason === 'standalone-day') {
+    try { if (today && localStorage.getItem(PERSIST_DAY) === today) return null; } catch { /* ask once on this page */ }
+    if (askedHere) return null;
+  }
+  askedHere = true;
+  try {
+    localStorage.setItem(PERSIST_ASKED, String(Date.now()));
+    if (today) localStorage.setItem(PERSIST_DAY, today);
+  } catch { /* the page's flag holds it */ }
+  try { return !!(await st.persist()); } catch { return false; }
+}
