@@ -10,7 +10,7 @@
  *
  * On d4e6736: no chip, no habitat lines, no relatives' pointer, and "Your notes" at the top of Cultivation. FAILED.
  */
-import { test, expect, type APIRequestContext } from '@playwright/test';
+import { test, expect, type APIRequestContext, type APIResponse } from '@playwright/test';
 import { webcrypto } from 'node:crypto';
 import { newVaultKey } from '../../src/lib/sync/crypto';
 import { ready } from './helpers/smoke';
@@ -44,11 +44,27 @@ async function keyOf(request: APIRequestContext, slug: string, name: string) {
   const hits = (await (await request.get(`/api/search?q=${encodeURIComponent(name)}`)).json()) as Array<{ key: string; slug: string }>;
   return hits.find((h) => h.slug === slug)!.key;
 }
+/**
+ * A read or an act this file depends on, answered. The e2e server keeps the site's limits, and a whole gate from one
+ * address can spend the reference's 600 reads in its fixed ten-minute window: on merge5's gate (5 December) the species
+ * read answered 429, `cards` was undefined, nothing was taken down, and the page, which reads the object directly, drew
+ * a live report's chip on both tries (one window). A 429 is waited out, never read as an empty list; any other refusal
+ * fails here, by name.
+ */
+async function answered(go: () => Promise<APIResponse>): Promise<APIResponse> {
+  for (;;) {
+    const r = await go();
+    if (r.status() !== 429) { expect(r.ok(), `${r.url()} answered ${r.status()}`).toBe(true); return r; }
+    const wait = Number(((await r.json().catch(() => ({}))) as { retryAfter?: number }).retryAfter ?? 30) + 1;
+    test.setTimeout(test.info().timeout + (wait + 10) * 1000);
+    await new Promise((done) => setTimeout(done, wait * 1000));
+  }
+}
 /** The species with no live report, whatever ran before (each engine's run shares the one server): taken down at the desk. */
 async function noReports(request: APIRequestContext, slug: string, name: string) {
   const key = await keyOf(request, slug, name);
-  const r = (await (await request.get(`/api/growers/species/${key}`)).json()) as { cards: Array<{ rid: string }> };
-  for (const c of r.cards ?? []) await request.post('/api/growers/desk', { headers: { 'x-editor-key': E2E_EDITOR }, data: { op: 'act', act: 'take-down', rid: c.rid, reason: 'not about this plant' } });
+  const r = (await (await answered(() => request.get(`/api/growers/species/${key}`))).json()) as { cards: Array<{ rid: string }> };
+  for (const c of r.cards) await answered(() => request.post('/api/growers/desk', { headers: { 'x-editor-key': E2E_EDITOR }, data: { op: 'act', act: 'take-down', rid: c.rid, reason: 'not about this plant' } }));
 }
 
 test('r161a 1: no report: the head\'s words, no chip, and the notes row at the section\'s foot, on the device only', async ({ page, request }) => {

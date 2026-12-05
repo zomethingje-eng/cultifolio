@@ -111,6 +111,33 @@ and had one flaky. Both were the test's fault; the pages are unchanged.
 Run with no retry, each three times, in WebKit, phone-WebKit and Firefox: 39 of 39 on merge4 (where W6 failed before) and
 39 of 39 on track-a; in Chromium and phone, 7 of 7.
 
+## r161a 1 on merge5's gate (5 December)
+
+merge5's whole app gate (dc33561, the package round ff84889, track B's 198 to 202) failed r161a 1 in Chromium on both
+tries: the species page drew a live report's chip ("1 grower's report", r140b's E2E Grower) after noReports() had
+taken the species' reports down. The test was at fault, not the page.
+
+The species read (`/api/growers/species/<key>`) shares the site's "reference" limit with the dossiers, report pages and
+sitemaps: 600 a ten-minute window per address, a fixed window. A whole gate from 127.0.0.1 can spend it. The read then
+answers 429, `cards` was undefined, `?? []` made that an empty list, and nothing was taken down. The page itself reads
+the counter object directly, so it drew the report that was still live. One window covered both tries. Run alone, the
+limit is far off and the test passes.
+
+Shown on track-a's server: a report posted and accepted, 620 species reads (the last answered 429), then the old
+noReports: the chip was drawn. With the new one: it waited 233 s for the window, took the report down, and no chip.
+
+noReports now reads through `answered()`: a 429 is waited out (the test's time raised by the wait), never read as an
+empty list, and any other refusal fails at once with its status. Each take-down at the desk is read the same way.
+
+A race with r140b's accept in another engine was considered first. It would have to land in the same ~100 ms on both
+tries, and r161a passed beside r140b in three engines, three times each, before and after the change.
+
+Run: r161a beside the ten growers specs that post (r140b, r141b, r143b, r149b, r163a, r172b, r173b, r191b, r193b,
+r197b), in Chromium, two workers, no retry, each three times, twice: r161a 9 of 9 both times, but for one r161a 2 in the
+first (its page cache three reports behind its own parallel copy's posts, a --repeat-each artefact; it passed in the
+second run and in the baseline). r149b 1 failed once or twice in every such run, with the old r161a too (the baseline,
+same positions): a --repeat-each artefact of r149b's own copies, not this change.
+
 ## Tests
 
 - `tests/unit/r213a-registry-days.test.ts`: the sentence is on the page, and the code writes the day's copy under the
