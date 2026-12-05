@@ -7,6 +7,9 @@
  *    column, a plant with none stated last.
  * 3. Select: a line recorded on the ticked plants, one each, and its Undo; the source set on them, and its Undo.
  *
+ * Round 213: 1 also proves the filters' disclosure is the reader's: Clear filters leaves it open, a press shuts it. On 03621bf:
+ * 1 FAILED (Clear filters shut it).
+ *
  * On 8ad255b + d13bcc2: 1 FAILED ("cactaceae" found nothing; no filters), 2 FAILED (no column chooser), 3 FAILED (no
  * Record or Set in Select).
  */
@@ -48,6 +51,14 @@ test('r209b 1: found by family, filtered by genus and field number, in the addre
   await expect(rows(page).first()).toContainText('Copiapoa cinerea');
   await page.locator('#flt-clear').click();
   await expect(rows(page)).toHaveCount(3);
+  // The disclosure is the reader's (round 213): Clear filters, pressed inside it, leaves it open; a one-way open= shut it
+  // under the reader's hand, and could undo a press on a slow device (track B's r69p P5). Pressed, it shuts and stays shut.
+  await expect(page.locator('#plant-filters')).toHaveAttribute('open', '');
+  await page.locator('#plant-filters > summary').click();
+  await expect(page.locator('#plant-filters')).not.toHaveAttribute('open', '');
+  await page.fill('#plants-q', 'copiapoa');
+  await expect(rows(page)).toHaveCount(2);
+  await expect(page.locator('#plant-filters')).not.toHaveAttribute('open', '');
 });
 
 test('r209b 2: columns chosen and kept, a heading sorting', async ({ page }) => {

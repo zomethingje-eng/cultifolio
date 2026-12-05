@@ -95,8 +95,8 @@ export default defineConfig({
   // front page answers.
   // The servers start in this order, so the second serves the build the first made.
   webServer: [
-    { command: `npm run build && node scripts/dev/fresh-state.mjs && npx wrangler dev --port ${PORT} --inspector-port ${INSPECTOR_PORT} --var E2E_OFFLINE:1 --var EDITOR_KEY_HASH:${E2E_EDITOR_HASH} --var GROWERS_PER_ADDRESS:1000 --var DESK_FAILS_PER_HOUR:1000`, url: `http://127.0.0.1:${PORT}/`, reuseExistingServer: !!process.env.PW_REUSE, timeout: 600000 },
-    { command: `npx tsx scripts/dev/files-corpus.ts .wrangler/state-files && npx wrangler dev --port ${FILES_PORT} --inspector-port ${FILES_INSPECTOR_PORT} --persist-to .wrangler/state-files --var E2E_OFFLINE:1 --var EDITOR_KEY_HASH:${E2E_EDITOR_HASH} --var GROWERS_PER_ADDRESS:1000 --var DESK_FAILS_PER_HOUR:1000`, url: `http://127.0.0.1:${FILES_PORT}/`, reuseExistingServer: !!process.env.PW_REUSE, timeout: 600000 }
+    { command: `npm run build && node scripts/dev/fresh-state.mjs && npx wrangler dev --port ${PORT} --inspector-port ${INSPECTOR_PORT} --var E2E_OFFLINE:1 --var EDITOR_KEY_HASH:${E2E_EDITOR_HASH} --var GROWERS_PER_ADDRESS:1000 --var DESK_FAILS_PER_HOUR:1000 --var REFERENCE_PER_ADDRESS:100000`, url: `http://127.0.0.1:${PORT}/`, reuseExistingServer: !!process.env.PW_REUSE, timeout: 600000 },
+    { command: `npx tsx scripts/dev/files-corpus.ts .wrangler/state-files && npx wrangler dev --port ${FILES_PORT} --inspector-port ${FILES_INSPECTOR_PORT} --persist-to .wrangler/state-files --var E2E_OFFLINE:1 --var EDITOR_KEY_HASH:${E2E_EDITOR_HASH} --var GROWERS_PER_ADDRESS:1000 --var DESK_FAILS_PER_HOUR:1000 --var REFERENCE_PER_ADDRESS:100000`, url: `http://127.0.0.1:${FILES_PORT}/`, reuseExistingServer: !!process.env.PW_REUSE, timeout: 600000 }
   ],
   // en-GB: the tests read metric figures; an en-US browser would be served Fahrenheit and inches on its first visit (by design).
   use: { baseURL: `http://127.0.0.1:${PORT}`, locale: 'en-GB' },

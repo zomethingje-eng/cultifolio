@@ -212,25 +212,31 @@ export async function applyViews(platform: Platform, views: readonly ViewChange[
   // Round 153: each report this changes, told to search engines once its object is written (live, changed or gone).
   // Round 173 (64.9): only a report shown, or shown before this change; one the editor has not seen is told nothing.
   announceLater(platform, toAnnounce(views).map((rid) => `/growers/report/${rid}`));
-  // Round 141: the species pages these change are drawn with their reports; their copies in this location's page cache go.
-  if (fetch && forgetPage && views.length) {
-    // Through the lookups (round 172). A page not read keeps its copy until the copy's own hour ends; logged, and the
-    // post itself is not undone for it.
-    const pages = await pagesOfKeys(platform, fetch, views.map((v) => v.key)).catch((e) => { console.error('growers: species pages to redraw not read', e); return []; });
-    await Promise.all(pages.map((p) => forgetPage(`/species/${p.slug}`)));
-  }
-  const counts = new Map<string, number>();
-  for (const v of views) {
-    if (!v.show) { await species(platform, v.key, { op: 'hide', rid: v.rid }); continue; }
-    const idx = await registry<ReportIndex | null>(platform, { op: 'report', rid: v.rid });
-    if (!idx) continue;
-    const g = await registry<{ grower: { id: string; name: string; recognised: string | null }; reports: Array<{ rid: string }> } | null>(platform, { op: 'grower', gid: idx.gid });
-    if (!g) continue;
-    counts.set(idx.gid, g.reports.length);
-    const doc = r2 ? ((await (await r2.get(`growers/v1/report/${v.rid}.json`))?.json().catch(() => null)) as { report: Report; writtenAs?: string | null } | null) : null;
-    if (!doc) continue;
-    const card: Omit<Card, 'helpful'> = { rid: v.rid, report: { ...doc.report, ...(doc.writtenAs ? { writtenAs: doc.writtenAs } : {}) }, grower: { id: idx.gid, name: g.grower.name, reports: counts.get(idx.gid)!, recognised: g.grower.recognised }, photo: idx.photo === 'live' ? `/api/growers/photo/${v.rid}` : null, posted: idx.posted, updated: idx.updated };
-    await species(platform, v.key, { op: 'show', card });
+  try {
+    const counts = new Map<string, number>();
+    for (const v of views) {
+      if (!v.show) { await species(platform, v.key, { op: 'hide', rid: v.rid }); continue; }
+      const idx = await registry<ReportIndex | null>(platform, { op: 'report', rid: v.rid });
+      if (!idx) continue;
+      const g = await registry<{ grower: { id: string; name: string; recognised: string | null }; reports: Array<{ rid: string }> } | null>(platform, { op: 'grower', gid: idx.gid });
+      if (!g) continue;
+      counts.set(idx.gid, g.reports.length);
+      const doc = r2 ? ((await (await r2.get(`growers/v1/report/${v.rid}.json`))?.json().catch(() => null)) as { report: Report; writtenAs?: string | null } | null) : null;
+      if (!doc) continue;
+      const card: Omit<Card, 'helpful'> = { rid: v.rid, report: { ...doc.report, ...(doc.writtenAs ? { writtenAs: doc.writtenAs } : {}) }, grower: { id: idx.gid, name: g.grower.name, reports: counts.get(idx.gid)!, recognised: g.grower.recognised }, photo: idx.photo === 'live' ? `/api/growers/photo/${v.rid}` : null, posted: idx.posted, updated: idx.updated };
+      await species(platform, v.key, { op: 'show', card });
+    }
+  } finally {
+    // Round 141: the species pages these change are drawn with their reports; their copies in this location's page cache go.
+    // Round 213: after the objects are written (or a write failed), not before. A reader who loaded the page between the
+    // two put the old page back in the cache for the copy's life (the posting specs once each, 5 December: an accepted
+    // report's page three behind its object for 20 s and more).
+    if (fetch && forgetPage && views.length) {
+      // Through the lookups (round 172). A page not read keeps its copy until the copy's own hour ends; logged, and the
+      // post itself is not undone for it.
+      const pages = await pagesOfKeys(platform, fetch, views.map((v) => v.key)).catch((e) => { console.error('growers: species pages to redraw not read', e); return []; });
+      await Promise.all(pages.map((p) => forgetPage(`/species/${p.slug}`)));
+    }
   }
 }
 

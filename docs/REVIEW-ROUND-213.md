@@ -126,17 +126,62 @@ limit is far off and the test passes.
 Shown on track-a's server: a report posted and accepted, 620 species reads (the last answered 429), then the old
 noReports: the chip was drawn. With the new one: it waited 233 s for the window, took the report down, and no chip.
 
-noReports now reads through `answered()`: a 429 is waited out (the test's time raised by the wait), never read as an
-empty list, and any other refusal fails at once with its status. Each take-down at the desk is read the same way.
+The coordinator's call: raise the limit on the test servers, and keep `answered()` as well.
 
-A race with r140b's accept in another engine was considered first. It would have to land in the same ~100 ms on both
-tries, and r161a passed beside r140b in three engines, three times each, before and after the change.
+- **REFERENCE_PER_ADDRESS.** `referenceLimit()` in src/lib/server/sync.ts gives the reference bucket's figure:
+  RATE.reference's 600, unless the Worker's settings name a positive whole number. `limited()` scales the address's
+  window, and the /24's, by it for the reference bucket alone. Production sets nothing and keeps 600. Both e2e servers in
+  playwright.config.ts set 100000, as they set GROWERS_PER_ADDRESS (only the two `--var` lists changed).
+- **answered().** noReports and each take-down read through it. A refusal is never read as an empty list: a 429 asking
+  for 30 s or less is waited out once, and any other refusal, or a longer wait, fails the test by its status.
 
-Run: r161a beside the ten growers specs that post (r140b, r141b, r143b, r149b, r163a, r172b, r173b, r191b, r193b,
-r197b), in Chromium, two workers, no retry, each three times, twice: r161a 9 of 9 both times, but for one r161a 2 in the
-first (its page cache three reports behind its own parallel copy's posts, a --repeat-each artefact; it passed in the
-second run and in the baseline). r149b 1 failed once or twice in every such run, with the old r161a too (the baseline,
-same positions): a --repeat-each artefact of r149b's own copies, not this change.
+## The posting specs once each (5 December)
+
+Asked by the coordinator: whether r149b 1 failed beside its own copies only, or beside the other posting specs.
+
+- Beside its own copies only (r149b, three copies): 6 of 6.
+- Beside the ten other posting specs, each run once: it failed every time (3 of 3 runs), and r161a 1 failed beside it
+  once. The two collided both ways. r161a 1 took every report on Copiapoa cinerea down, r149b's among them (its first
+  report then missing from its own list), and r149b's posts landed after the take-down (r161a's chip). So the cause was
+  not --repeat-each: a "no report" test swept a species other files post on.
+- **r161a 1 now reads Refusia testii**, the fixture's fifth species, which no file posts on. It still takes down any
+  report there first. Copiapoa humilis is still cleared, for r161a 3's relatives' pointer.
+
+That uncovered a page fault. r161a 2 then read its species page three reports behind the object for 20 s and more, three
+runs in five (r161a 1's take-down had been dropping the page from the cache again).
+
+- **The page cache after the object.** `applyViews` (a post, the desk's acts, a flag) dropped the species page from the
+  page cache before it wrote the reports into the species' object. A reader who loaded the page between the two put the
+  old page back for the copy's life. The drop now comes after the writes, in a `finally`, so a write that fails still
+  drops the page and its failure is not swallowed.
+- **r161a 2's wait.** A render that read the object before the write and stored its copy after the drop can still leave
+  the page behind. The page cache lets a copy live out its minute by design, so r161a 2 now waits up to 75 s at each
+  width (20 s before).
+
+## My plants' filters, the reader's (track B's r69p P5, 5 December)
+
+r69p P5 on the plants table failed once in Chromium for track B: one press toggled `#plant-filters` twice. The
+disclosure was `<details open={filtersOn}>`, one way from state. It fought its own toggle: set again after a press, it
+could undo it on a slow device. It also shut under the reader's hand when Clear filters turned the filters off.
+
+- Its open state is now the reader's: `bind:open={filtersOpen}`. It starts open where the address carries filters, and
+  opens by itself when filters come on.
+- r209b 1 now checks that Clear filters leaves it open and that a press shuts it, staying shut while the search is typed.
+  On the old page: FAILED (Clear filters shut it).
+
+## Runs for this commit
+
+- r69p P5 on the plants table and r209b, in Chromium, phone, WebKit, phone-WebKit and Firefox, five times each, no
+  retry: 70 of 70.
+- The eleven posting specs in Chromium, two workers, no retry, each run once, three times: 29 of 29 each time. With three
+  copies each: 87 of 87.
+- Across WebKit, phone-WebKit, Firefox and phone at once, before r161a 2's wait: r141b 2 failed once in WebKit (its
+  report's page gone: another engine's r141b 1 took Welwitschia's reports down). That is r141b's own design, the same
+  file in every engine on one server, and is not changed here.
+- Unit tests r213e (the limit: unset 600, a 429 at 601; set to 5, a 429 at the sixth, said as the address's; no other
+  bucket moves) and r213f (the drop after the writes, and after a failed one). On 03621bf: r213e FAILED (no
+  `referenceLimit`); r213f 1 FAILED (the drop came first), r213f 2 passed.
+- svelte-check: 0 errors. The unit suite: 7,207 passed.
 
 ## Tests
 

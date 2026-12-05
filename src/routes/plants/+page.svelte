@@ -14,7 +14,7 @@
   import { kindOf } from '$lib/db/types';
   import SpeciesName from '$lib/ui/SpeciesName.svelte';
   import { slugify, speciesSlug } from '$core/names';
-  import { onMount, tick } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
   import { replaceState } from '$app/navigation';
   import { page } from '$app/state';
   import { prefs } from '$lib/ui/prefs.svelte';
@@ -213,6 +213,14 @@
   const toggleCol = (c: AnyCol) => { cols = cols.includes(c) ? cols.filter((x) => x !== c) : [...cols, c]; writeSetting('cultifolio.plantsCols', 'device', JSON.stringify(cols)); };
   const choices = $derived(filterChoices(collection.accessions.filter((a) => show === 'all' || a.status === 'growing'), tableCtx));
   const filtersOn = $derived(anyFilter(filters));
+  /**
+   * Whether the filters' disclosure is open: the reader's, bound both ways (round 213). It opens by itself when filters come
+   * on (an address that carries them, a choice made), and is otherwise what the reader pressed. A one-way `open={filtersOn}`
+   * was set again after the press and shut a disclosure the reader had just opened (track B's r69p P5, one press seen as
+   * two in Chromium).
+   */
+  let filtersOpen = $state(untrack(() => filtersOn));
+  $effect(() => { if (filtersOn) filtersOpen = true; });
   const FILTER_LABEL = { genus: 'Genus', family: 'Family', source: 'Source', prov: 'Provenance', year: 'Year acquired' } as const;
   const choiceWords = (k: (typeof FILTER_KEYS)[number], v: string) => (k === 'prov' ? PROV_LABEL[v as Provenance] ?? v : v);
   // One figure for the row, the chip, the filter and Today: the collection's (round twenty-five, R1-1 and 2).
@@ -414,7 +422,7 @@
 </div>
 <!-- Round 209 (the review hand-off's 85.1): filters for a collection of hundreds, folded until one is on; each is in the address. -->
 {#if !few}
-<details class="plantfilters" id="plant-filters" open={filtersOn}>
+<details class="plantfilters" id="plant-filters" bind:open={filtersOpen}>
   <summary class="small">Filter{filtersOn ? `: ${FILTER_KEYS.filter((k) => filters[k]).length + (filters.fn ? 1 : 0)} on` : ''}</summary>
   <div class="fltrow">
     {#each FILTER_KEYS as k (k)}

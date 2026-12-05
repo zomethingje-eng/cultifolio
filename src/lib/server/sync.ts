@@ -1806,13 +1806,24 @@ export function heldBack(r: Extract<UpstreamAnswer, { ok: false }>): Response {
   return json({ error: r.who === 'reserve' ? HELD_BACK_RESERVE : HELD_BACK, held: true, ...(r.who === 'reserve' ? { reserve: true } : {}), service: r.service, retryAfter: r.retryAfter }, { status: STATUS.ceilings, headers: { 'retry-after': String(r.retryAfter), 'cache-control': 'no-store' } });
 }
 /** Check the bucket for this request; a 429 Response to return, or null to go on. */
+/**
+ * The reference reads one address may make in a window (round 213): `RATE.reference`'s 600, unless the Worker's settings
+ * give another (`REFERENCE_PER_ADDRESS`), as GROWERS_PER_ADDRESS does. Only the e2e servers set it: a whole gate reads
+ * from 127.0.0.1 and spent the 600 in a window, so a test's read of a report list answered 429 (merge5's gate,
+ * 5 December). Production sets nothing and keeps 600.
+ */
+export function referenceLimit(platform: App.Platform | undefined): number {
+  const n = Number((platform?.env as Record<string, unknown> | undefined)?.REFERENCE_PER_ADDRESS);
+  return Number.isInteger(n) && n > 0 ? n : RATE.reference.limit;
+}
 export async function limited(platform: App.Platform | undefined, getClientAddress: () => string, bucket: RateBucket): Promise<Response | null> {
   const ip = clientIp(getClientAddress);
-  const r = await rateLimit(platform?.env?.QUEUE, bucket, ip);
+  const scale = bucket === 'reference' ? referenceLimit(platform) / RATE.reference.limit : 1;
+  const r = await rateLimit(platform?.env?.QUEUE, bucket, ip, Date.now(), RATE_FLUSH_MS, scale);
   if (!r.ok) return tooMany('too many requests from this address; wait and try again', r.retryAfter);
   const net = windowNetwork(bucket, ip); // an IPv4 /24 too for the index and sync (round eighty-two; the independent review's 9)
   if (net) {
-    const n = await rateLimit(platform?.env?.QUEUE, bucket, net, Date.now(), RATE_FLUSH_MS, NET_RATE_FACTOR);
+    const n = await rateLimit(platform?.env?.QUEUE, bucket, net, Date.now(), RATE_FLUSH_MS, NET_RATE_FACTOR * scale);
     if (!n.ok) return tooMany('too many requests from this network; wait and try again', n.retryAfter);
   }
   return null;
