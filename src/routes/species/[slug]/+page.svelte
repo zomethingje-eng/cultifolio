@@ -1128,7 +1128,7 @@
       <details class="why howmade">
         <summary>How this section is made</summary>
         <div class="whybody">
-          <p class="whyline">Each card states this species' habitat figures with their sources, and what two fixed rules read from them; nothing here says what the plant does, wants or tolerates. <a class="help" href="/about/how#year">The rules</a> · <a class="help" href="/about/how#glossary">the terms</a>.</p>
+          <p class="whyline">Each card states this species' habitat figures with their sources, and what two fixed rules read from them; nothing here says what the plant does, wants or tolerates. <a class="help" href="/about/how#year">The rules</a> · <a class="help" href="/glossary">the terms</a>.</p>
           {#each sheetCards as c (c.title)}{#each c.rows as r}<p class="whyline"><b>{c.rows.length > 1 ? r.k : c.title}.</b> {r.why}</p>{/each}{/each}
           {#if sheet.arch}<p class="whyline"><b>Group.</b> {sheet.arch.why.charAt(0).toUpperCase() + sheet.arch.why.slice(1)}. A group is taken only where Kew's description of the species agrees with the list. The list gives no figure and no advice; the cold floor is the habitat's alone.</p>{/if}
         </div>

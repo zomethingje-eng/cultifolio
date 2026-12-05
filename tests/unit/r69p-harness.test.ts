@@ -51,6 +51,6 @@ describe('the engine fixes of P4 (IND-12, IND-13, R46-30)', () => {
   });
   it('the front page keeps its count on a row of its own on a phone', () => {
     expect(raw('src/lib/ui/PageHead.svelte')).toMatch(/\.phead\.compact\.countrow \.inlinecount \{ flex-basis: 100%; \}/);
-    expect(raw('src/routes/+page.svelte')).toMatch(/kick=\{visitor \? 'Species reference' : 'Cultifolio'\} compact countRow count=/);
+    expect(raw('src/routes/+page.svelte')).toMatch(/kick="Reference" compact countRow count=/); // round 198: the section's name
   });
 });

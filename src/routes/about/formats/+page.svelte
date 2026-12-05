@@ -32,7 +32,7 @@
       <li>Your collection is a log of changes, each setting one field of one record. Read them in order and you have the collection.</li>
       <li>A backup is an ordinary zip: the whole log as JSON, your photographs as JPEGs, and spreadsheets for reading.</li>
       <li>Sync stores the same log on the server, sealed with a key only you hold.</li>
-      <li>This page is for anyone who wants to read their data without the app, or check what the app does with it. The words it uses are in the <a href="/about/how#glossary">glossary</a>.</li>
+      <li>This page is for anyone who wants to read their data without the app, or check what the app does with it. The words it uses are in the <a href="/glossary">glossary</a>.</li>
     </ul>
     <nav class="toc" aria-label="On this page">
       <a href="#log">The change log</a> · <a href="#fields">The fields</a> · <a href="#backup">The backup file</a> · <a href="#sync">Sync</a> · <a href="#clock">Clocks</a> · <a href="#snapshot">On the device</a> · <a href="#sample">The example collection</a> · <a href="#endpoints">Endpoints and limits</a> · <a href="#server-sees">What the server sees</a> · <a href="#privacy">Reference lookups</a> · <a href="#search">Search</a> · <a href="#import">Import and exports</a> · <a href="#dossier">A species dossier</a> · <a href="#corpus-files">The reference's files</a>

@@ -142,7 +142,7 @@ describe('r87p about 4: what a visitor reads', () => {
 });
 
 describe('r87p about 5: the row of links', () => {
-  const nav = raw('src/routes/about/AboutNav.svelte');
+  const nav = raw('src/lib/ui/about-pages.ts'); // round 198: the row reads the one list
   it('reaches every about page, each of which exists', () => {
     for (const [href, file] of [['/about', ABOUT], ['/about/how', HOW], ['/about/formats', 'src/routes/about/formats/+page.svelte'], ['/about/data', 'src/routes/about/data/+page.svelte'], ['/changes', 'src/routes/changes/+page.svelte']]) {
       expect(nav).toContain(href);

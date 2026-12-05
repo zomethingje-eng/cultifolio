@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { page } from '$app/state';
+  import { sectionOf } from '$lib/ui/section';
   /**
    * The one head every list page wears, so the pages read as one site: the kicker and the places control on top, the
    * title with at most one action beside it, one line under the title saying what the page is for, and the count in
@@ -13,11 +15,13 @@
    * web face (the fixture's "3 species · 3 with habitat climate" in Firefox) moved the page by a line when the fonts
    * arrived (round sixty-nine; triage-68 P4, IND-13). The live count is long enough to sit under the title either way.
    */
-  let { title, sub, subline, count, places = true, kick = 'Cultifolio', compact = false, keepSub = false, countRow = false, children }: { title: string; sub?: string; subline?: import('svelte').Snippet; count?: string; places?: boolean; kick?: string; compact?: boolean; keepSub?: boolean; countRow?: boolean; children?: import('svelte').Snippet } = $props();
+  let { title, sub, subline, count, places = true, kick, compact = false, keepSub = false, countRow = false, children }: { title: string; sub?: string; subline?: import('svelte').Snippet; count?: string; places?: boolean; kick?: string; compact?: boolean; keepSub?: boolean; countRow?: boolean; children?: import('svelte').Snippet } = $props();
+  /** Round 198 (the review hand-off's 72.22): the kicker is the page's section, never "Cultifolio", unless a page names its own. */
+  const kicker = $derived(kick ?? sectionOf(page.url.pathname));
 </script>
 
 <header class="phead" class:compact class:keepsub={keepSub} class:countrow={countRow}>
-  <div class="kick">{kick}</div>
+  <div class="kick">{kicker}</div>
   <div class="titlerow">
     <h1 class="q">{title}</h1>
     {#if compact && count}<span class="inlinecount seccount">{count}</span>{/if}

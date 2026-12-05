@@ -67,7 +67,7 @@ test('r103d 3: a dotted word opens by keyboard, is described while open, closes 
   await word.focus();
   await page.keyboard.press('Space');
   await page.locator('section.hline .tip a', { hasText: 'More' }).click();
-  await page.waitForURL(/\/about\/how#term-dli$/);
+  await page.waitForURL(/\/glossary#term-dli$/); // round 198: the glossary's own address
   await expect(page.locator('#term-dli dt')).toHaveText('DLI');
 });
 

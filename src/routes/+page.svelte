@@ -24,6 +24,7 @@
   import RefPhotoOffer from '$lib/ui/RefPhotoOffer.svelte';
   import { failedBeforeHydration } from '$lib/ui/ref/failed';
   import { tileCredit, OG_ALT } from '$lib/ui/ref/head';
+  import { SITE_SHORT, SITE_TITLE } from '$lib/ui/site-words';
   import { searchedSentence, narrowSentence, countSentence, moreOf, regionSentence, olderNameOf, homonymOf, mergedOf, mergedSentence, gbifNameWords, isGbifName, SEARCH_PAGE, SEARCH_MORE, type SearchedAnswer } from '$lib/ui/ref/searched';
   import { plantHref } from '$lib/db/links';
   import { site } from '$lib/ui/site.svelte';
@@ -761,7 +762,8 @@
    * the privacy claim (round sixty-two; outside review A2, A35). For every home grower, not one kind (round seventy-four,
    * the owner's decision): the site is for the plants people grow, indoors, on a patio or in a greenhouse.
    */
-  const homeDesc = $derived(`A reference for the plants people grow: ${fmtN(data.total)} species, sourced habitat climate for ${fmtN(data.withClimate)}. Your records, encrypted before sync.`);
+  // Round 198 (the review hand-off's 72.13): the site's short form, then the index's two counts; under 160 characters at 99,999 species.
+  const homeDesc = $derived(`${SITE_SHORT.slice(0, -1)}: ${fmtN(data.total)} species, sourced habitat climate for ${fmtN(data.withClimate)}. Your records, encrypted before sync.`);
   // A visitor: no plants on this device (until the collection has opened, the server's catalogue stands as the visitor's page).
   const visitor = $derived(!collection.ready || (!hasMine && !collection.accessions.length));
   /** The welcome line is drawn: a visitor's page, not dismissed, no search typed. */
@@ -895,14 +897,14 @@
     <meta name="twitter:card" content="summary_large_image" />
   {:else}
     <!-- For every home grower, not one kind of plant (round seventy-four, the owner's decision). -->
-    <title>Cultifolio: a reference for the plants people grow, with a private plant record</title>
+    <title>{SITE_TITLE}</title>
     <!-- Under 160 characters, so a search result shows it whole (round sixty). -->
     <meta name="description" content={homeDesc} />
     <link rel="canonical" href="https://cultifolio.com/" />
     <!-- Round 152 (the search hand-off's 46): the site's name for search engines, on the home page only, and nothing else:
          no search box entry, no ratings, no claims (rule 5). -->
     {@html `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Cultifolio', url: 'https://cultifolio.com/' })}</script>`}
-    <meta property="og:title" content="Cultifolio: a reference for the plants people grow, with a private plant record" />
+    <meta property="og:title" content={SITE_TITLE} />
     <meta property="og:description" content={homeDesc} />
     <meta property="og:site_name" content="Cultifolio" />
     <meta property="og:type" content="website" />
@@ -1175,7 +1177,7 @@
   <!-- To a visitor the head says what this is in three short lines, not a 62-word sentence that read as a disclaimer, and then
        shows it: one species' figures and its chart, as its page shows them (round sixty; visitor 1, the self-review's
        experience item 1). To a grower it is the catalogue's head, as before. -->
-  <PageHead title={visitor ? 'Cultifolio' : 'Species'} kick={visitor ? 'Species reference' : 'Cultifolio'} compact countRow count="{fmtN(data.total)} species · {fmtN(data.withClimate)} with habitat climate{ownedN ? ` · ${ownedN} you grow` : ''}">
+  <PageHead title={visitor ? 'Cultifolio' : 'Species'} kick="Reference" compact countRow count="{fmtN(data.total)} species · {fmtN(data.withClimate)} with habitat climate{ownedN ? ` · ${ownedN} you grow` : ''}">
     {#if !visitor}<a class="btn pri headadd" href="/plants/new" onclick={(e) => addLeavesExample(e, '/plants/new')}>Add a plant</a>{/if}
   </PageHead>
   {#if visitor}

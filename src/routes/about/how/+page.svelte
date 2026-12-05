@@ -949,7 +949,7 @@
     <li>"Habitat in brief", beside the name, says the same figures in sentences. They are the mean of the yearly lowest nights at the typical spot and where it is, the record low with its year, the frost, the cold floor and what thin figures rest on. Then the USDA zone and RHS band of the habitat, the rain, the hottest day in 100, and Kew's climate and the native range. The sentences are fixed and filled from the page's figures by code; no person or model writes them for any page. A sentence whose figure the page does not hold is left out, and each figure's source is on the line beneath. The page's title and its description are made from the same figures.</li>
     <li>On a phone each answer is its figure and its source, so the six stay on the first screen; the lines under them and a small chart of each year are shown from 641 pixels wide. The small charts are decoration, and a screen reader is not given them: the figures are in the Climate section.</li>
     <li id="site-line">On a wider screen the records and grid cells they are read from are said under them. Under that one line says what the site is, as this page does: free, every figure sourced, your plants on your device unless you turn on sync. An opened answer's panel is scrolled into view, and Escape closes it. A page with no habitat climate keeps the six, a dash in each, and says so there, with the reason; a pending one says pending. Its "Figures" link goes to the Climate section.</li>
-    <li>A word of art on a species page (the cold floor, DLI, a cell, the 10th to 90th percentile span, a typical spot, the USDA zone, the RHS band, the Köppen–Geiger class, the Walter–Lieth diagram, research grade, the CITES Appendices) is dotted, and opens the first words of its entry in the <a href="#glossary">glossary</a> below, with a link to it.</li>
+    <li>A word of art on a species page (the cold floor, DLI, a cell, the 10th to 90th percentile span, a typical spot, the USDA zone, the RHS band, the Köppen–Geiger class, the Walter–Lieth diagram, research grade, the CITES Appendices) is dotted, and opens the first words of its entry in the <a href="/glossary">glossary</a>, with a link to it.</li>
     <li>A species page's title is its names, then the first description of what it holds that is true of it and fits in 60 characters. These are "native range, rainfall, habitat climate", "habitat climate", Kew's life form in its words and "native range and photographs". Where none fits, the shortest is added all the same, so a search result cuts the description and never a name. A title is followed by " · Cultifolio" only where the whole fits in 60.</li>
     <li id="head-description">A page's description, which a search result or a pasted link shows, gives each figure with its source, within 160 characters. With cold figures it gives the habitat zone, cold floor and rain (NASA POWER, CHELSA). Without them, the rain, its dry, wettest and driest months and Kew's climate word. Without a climate, Kew's words quoted, the range, older names and records in the range (GBIF), a climate not checked said before those two. A link's preview shows the lead photograph at quality 80, or the site's card.</li>
     <li id="structured-data">The structured data a search engine reads is the page's own: the species with its genus and family, its English and older names, its GBIF and IPNI numbers, the registers the page links, the photograph and the description, and the trail. <a href="/about/data">The data</a> describes the reference as a dataset, each source with its licence as the page states it.</li>
@@ -1497,64 +1497,10 @@
   </section>
 
   <!-- ─────────────────────────── Glossary ─────────────────────────── -->
+  <!-- Round 198 (the review hand-off's 72.9): the glossary has its own address; the anchor stays, for links made before. -->
   <section aria-labelledby="glossary">
   <h2 id="glossary">Words the app uses</h2>
-  <p class="sum">The app uses a few words in a set sense. Each is defined here once. Where a page uses one, it means this, and a word dotted on a species page opens its first words here in a tip.</p>
-  <dl class="gloss">
-    <dt>Grower's report</dt><dd>One grower's account of one plant or batch, from their record or from memory; a loss report is of a plant that died.</dd>
-    <dt>Guide</dt><dd>A longer signed account of one species, or a group grown alike, by a named grower.</dd>
-    <dt>Medium</dt><dd>What a plant grows in. Its mineral share is how much of it, by volume, is mineral: all, most, half, some or none.</dd>
-    <dt>From growers</dt><dd>A species page's section of growers' reports and guides, kept apart from the habitat's figures.</dd>
-    <dt>Helpful</dt><dd>The one mark a reader can give a report: a count of presses, with no opposite.</dd>
-    <dt>Recognised</dt><dd>A mark the editor gives a grower he knows: his own judgment, never a count.</dd>
-    <dt>The editor</dt><dd>The site's owner, reading what waits before it appears.</dd>
-    <dt>Plant</dt><dd>One plant (or one pot of a clump) under its own permanent number, the plant number. The number is never reused, even after the plant is gone.</dd>
-    <dt>Batch</dt><dd>A sowing or a tray of cuttings, numbered like a plant, from which plants are potted up.</dd>
-    <dt>Cross</dt><dd>A pollination you recorded between two of your plants, seed parent first, and the seed it gave.</dd>
-    <dt>Checkpoint</dt><dd>A batch's count on a day, with what was alive in the pot that day.</dd>
-    <dt>Space</dt><dd>A room, bench, shelf or tray, nested, with the conditions a plant inherits from it.</dd>
-    <dt>Vault</dt><dd>The encrypted copy of your collection on this site's server, which sync keeps. It holds sealed bundles of changes and photographs the server cannot read.</dd>
-    <dt>Sync key</dt><dd>The thirty symbols that encrypt the vault and let a second device join it. There is no account behind it and no recovery.</dd>
-    <dt>Sync bundle</dt><dd>A sealed bundle of changes one device sends, as the sync page names it; the formats page calls it a log batch. Also the unit a device keeps whole when it cannot read one.</dd>
-    <dt>Reading the log</dt><dd>Applying every change in the log in order to get the collection you see; the formats page calls it folding. A change is folded when it is applied.</dd>
-    <dt>Could not be read here</dt><dd>A sync bundle this version of the app could not read, usually from a newer version, kept whole on the sync page for a later version. Nothing in it is lost.</dd>
-    <dt>Waiting</dt><dd>A record on this device that lacks a field this version requires (a name, a status), usually because its bundle could not be read here. It is kept, not shown, and completes when the field arrives.</dd>
-    <dt>Not checked</dt><dd>A source that did not answer when a page was built: it refused or failed. Not the same as a source that answered "none".</dd>
-    <dt>Not asked</dt><dd>A source the build did not ask, such as GBIF's records for a page with no GBIF key, or a call this site held back because its calls were used up for the minute. Not "none" either.</dd>
-    <dt>Pending</dt><dd>The habitat climate has not been derived yet; not a refusal.</dd>
-    <dt>Held</dt><dd>A change dated more than five minutes ahead of this device's clock, kept out of the collection until the clock reaches it.</dd>
-    <dt>Parked</dt><dd>A change from a clock that was badly wrong (stamped more than two days past the arrival of its bundle), kept in the log but counted only if you apply it, on every device alike.</dd>
-    <dt>Not reached</dt><dd>This site could not be reached from the device just now. Not the same as "not in the reference".</dd>
-    <dt>Backbone</dt><dd>GBIF's list of names, each with a number (its key), last built on 28 August 2023. GBIF now files its records under the Catalogue of Life too; this site reads them by the backbone's keys.</dd>
-    <dt>Epithet</dt><dd>The second word of a species' name: "vera" in Aloe vera. A subspecies or variety has one of its own after its rank word.</dd>
-    <dt>Basionym</dt><dd>The name a species was first published under, whose epithet a later name keeps: Echinocactus hamatacanthus is the basionym of Ferocactus hamatacanthus.</dd>
-    <dt>Homotypic</dt><dd>Of two names: resting on one type specimen, so one plant by definition, as a basionym and every name moved from it are. A heterotypic synonym rests on another type: a botanist's judgement that two plants are one.</dd>
-    <dt>Autonym</dt><dd>The name a species' own subspecies or variety takes when another is named, repeating the species' epithet: Stapelia hirsuta var. hirsuta. It has no author of its own.</dd>
-    <dt>Pro parte</dt><dd>"In part": a synonym that stands for only part of a species. Its records are no one species', so they are not read.</dd>
-    <dt>Buffer</dt><dd>How far beyond a region's drawn edge a record still counts for it: 0.05°, about 5.6 km, the drawing's own accuracy. Only for a record in no region's shape that states that region's country.</dd>
-    <dt>Coast reach</dt><dd>How far off a drawn coast a record at sea, or on an islet too small to draw, still counts for the region whose coast is nearest: 0.15°, about 16.7 km. Only for a record that states that region's country.</dd>
-    <dt>KV</dt><dd>Cloudflare's key-value store, in which the server keeps its short-lived counters and some copies.</dd>
-    <dt>/24, /48, /64</dt><dd>A block of internet addresses that share their first part. An IPv4 /24 is 256 addresses, often one office or one mobile carrier's cell. An IPv6 /64 is usually one household, and a /48 one site or one customer of a provider.</dd>
-    <dt>Species page</dt><dd>The reference's page for one species, built ahead of time from the sources above.</dd>
-    <dt>Older name</dt><dd>A name the species was once published under, or that a source still files it under: a synonym.</dd>
-    <dt>Record</dt><dd>One sighting or specimen of a plant with a place, from GBIF. An open record is under CC0 or CC BY; a restricted one (CC BY-NC) is used but never published.</dd>
-    <div id="term-cell"><dt>Cell</dt><dd>One square of the climate grid, 0.05° on a side: about 5.6 km north to south, and less east to west away from the equator.</dd></div>
-    <dt>Box</dt><dd>A region's bounding rectangle, used to test records where the region has no shape.</dd>
-    <dt>Default point</dt><dd>A coordinate a dataset gives records it has no place for, such as a country's middle. <a href="#default-points">Records there</a> are left out.</dd>
-    <div id="term-across-the-range"><dt>Across the range</dt><dd>Across every cell of the climate grid that holds the species' wild records inside its range. A figure across the range is the median of those cells, with the 10th to 90th percentile span.</dd></div>
-    <div id="term-a-typical-spot-in-the-range"><dt>A typical spot in the range</dt><dd>The one cell whose coldest month's mean nightly low is nearest the median across the range. The daily extremes, which need one weather series, are read there.</dd></div>
-    <dt>Day and night</dt><dd>On the chart and in the table, CHELSA's monthly means of the daily maximum and the daily minimum. A month's "mean daily high" and "mean nightly low" are these, not its mean temperature.</dd>
-    <div id="term-cold-floor"><dt>Cold floor</dt><dd>The 1st-percentile night at a typical spot in the range, from NASA POWER, so one night in a hundred is colder. <a href="#floor">The cold floor</a> above says how it is read, and what stands in when none is.</dd></div>
-    <dt>Habitat months</dt><dd>Months as they fall where the species grows wild, in its hemisphere. The chart is drawn in them, and the season card turns them into yours.</dd>
-    <div id="term-dli"><dt>DLI</dt><dd>Daily light integral: the light a day delivers, in moles of photosynthetically active photons per square metre. The habitat's is the open sky's, converted at 2.07 mol of PAR per MJ, and says nothing of the shade a plant grows in.</dd></div>
-    <dt>Hash group</dt><dd>One of the groups of a few hundred species your pages ask the reference for, by a hash of the species' address, so the server never learns which species you grow.</dd>
-    <div id="term-usda-zone"><dt>USDA zone</dt><dd>In USDA's words: "The map is based on the average annual extreme minimum winter temperature, displayed as 10-degree F zones and 5-degree F half zones." The habitat's zone is worked out the same way from the yearly lowest nights at a typical spot. <a href="https://planthardiness.ars.usda.gov/" rel="noopener">USDA's map</a>, read 21 November 2026; <a href="#hardiness">Hardiness</a> above says how.</dd></div>
-    <div id="term-rhs-band"><dt>RHS band</dt><dd>In the RHS's words: "Hardiness ratings are determined by the lowest temperature a plant is likely to withstand." Its nine bands, H1a to H7, are ranges of the absolute minimum winter temperature; the page names the band the habitat's record low falls in. <a href="https://www.rhs.org.uk/plants/trials-awards/award-of-garden-merit/rhs-hardiness-rating" rel="noopener">The RHS's ratings</a>, read 21 November 2026.</dd></div>
-    <div id="term-koppen-geiger-class"><dt>Köppen–Geiger class</dt><dd>In Beck and others' words (2018): "The Köppen-Geiger system classifies climate into five main classes and 30 sub-types. The classification is based on threshold values and seasonality of monthly air temperature and precipitation." <a href="https://www.nature.com/articles/sdata2018214" rel="noopener">Beck et al. 2018</a>, read 21 November 2026; <a href="#koppen">the class</a> above says how a page's is worked out.</dd></div>
-    <div id="term-walter-lieth-diagram"><dt>Walter–Lieth diagram</dt><dd>A chart of the habitat's median year: mean temperature and rain on one scale, 10 °C to 20 mm, rain over 100 mm at a tenth. A month whose rain curve falls under its temperature curve is arid. <a href="#walter-lieth-diagram">The diagram</a> above says more.</dd></div>
-    <div id="term-research-grade"><dt>Research grade</dt><dd>In iNaturalist's words: "Observations become Research Grade when the community agrees on species-level ID or lower." Such an observation has a date, a location and a photograph or sound, and is not of a captive or cultivated organism. <a href="https://help.inaturalist.org/en/support/solutions/articles/151000169936" rel="noopener">iNaturalist's help</a>, read 21 November 2026.</dd></div>
-    <div id="term-cites-appendices"><dt>CITES Appendices</dt><dd>The lists of the Convention on International Trade in Endangered Species of Wild Fauna and Flora, Appendices I, II and III. The page says a listing as CITES publishes it, never what it requires: that is the Convention's text, linked from its entry. <a href="https://cites.org/eng/disc/text.php" rel="noopener">The Convention's text</a>; <a href="#cites">CITES</a> above says how a page's listing is read.</dd></div>
-  </dl>
+  <p class="sum">The app uses a few words in a set sense, each defined once in the <a href="/glossary">glossary</a>, which has its own page. A word dotted on a species page opens its first words there in a tip.</p>
   </section>
 
   <section aria-labelledby="source">
@@ -1588,8 +1534,6 @@
   .more[open] > summary::before, .full[open] > summary::before { transform: rotate(90deg); }
   @media (prefers-reduced-motion: reduce) { .more > summary::before, .full > summary::before { transition: none; } }
   .store { margin: 10px 0 4px; font-weight: 600; }
-  .gloss dt { font-weight: 700; margin-top: 10px; }
-  .gloss dd { margin: 2px 0 0 0; }
   .tablewrap { overflow-x: auto; margin: 0 0 12px; }
   .src { border-collapse: collapse; width: 100%; font-size: var(--fs-md); }
   .src th, .src td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }

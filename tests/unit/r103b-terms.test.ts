@@ -1,6 +1,6 @@
 /**
  * Round 103 (docs/PLAN-103.md, b; the launch review's round 2): each word of art a species page explains in a tip has its
- * entry in the glossary on /about/how, under the anchor the tip links to, and the tip is that entry's first words exactly,
+ * entry in the glossary (on /about/how until round 198, /glossary since), under the anchor the tip links to, and the tip is that entry's first words exactly,
  * so the two cannot say different things. A quoted word links its source in the entry; CITES's quotes nothing of the
  * Convention (its site refused an automated reader on 21 November 2026) and says the page does not read a listing's terms.
  *
@@ -10,7 +10,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { TERMS, termAnchor, termHref, type TermKey } from '$lib/ui/ref/terms';
 
-const how = readFileSync('src/routes/about/how/+page.svelte', 'utf8');
+// Round 198 (the review hand-off's 72.9): the glossary at its own address; its entries are /about/how's, word for word.
+const how = readFileSync('src/routes/glossary/+page.svelte', 'utf8');
 const plain = (h: string) => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 const keys = Object.keys(TERMS) as TermKey[];
 
@@ -35,7 +36,7 @@ describe('r103b: the tips and the glossary say one thing', () => {
         expect(plain(m![2]), k).toContain(`read ${q.read}`);
         expect(TERMS[k].tip, k).toMatch(/words.*: "/);
       }
-      expect(termHref(k)).toBe(`/about/how#${termAnchor(k)}`);
+      expect(termHref(k)).toBe(`/glossary#${termAnchor(k)}`);
     });
   }
 
@@ -45,6 +46,6 @@ describe('r103b: the tips and the glossary say one thing', () => {
   });
 
   it('the glossary\'s head says the tips read it', () => {
-    expect(how).toContain('a word dotted on a species page opens its first words here in a tip.');
+    expect(how).toContain('A word dotted on a species page opens its first words here in a tip.'); // round 198: the glossary page's own first sentence
   });
 });

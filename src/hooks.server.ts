@@ -85,7 +85,13 @@ export function _homeMoved(url: URL): string | null {
 
 const MOVED: Array<[RegExp, string]> = [
   [/^\/benches(?=\/|$)/, '/places'],
-  [/^\/sowings(?=\/|$)/, '/propagation']
+  [/^\/sowings(?=\/|$)/, '/propagation'],
+  // Round 198 (the review hand-off's 72.23): redirects, no renames. The menus say Spaces and Batches; the crumb over a
+  // species page said Species; the about pages' Changes is /changes. The pages and the labels' QR addresses keep theirs.
+  [/^\/spaces(?=\/|$)/, '/places'],
+  [/^\/batches(?=\/|$)/, '/propagation'],
+  [/^\/species\/?$/, '/browse'], // the bare address only: /species/<slug> is a species page
+  [/^\/about\/changes\/?$/, '/changes']
 ];
 
 /**

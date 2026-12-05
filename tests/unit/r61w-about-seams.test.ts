@@ -67,8 +67,9 @@ describe('about pages against the code', () => {
   });
 
   it('the glossary and the sync page use one word for a sync unit', () => {
-    const g = said('how', 'A sealed bundle of changes one device sends');
-    const word = (/<dt>(Sync bundle)<\/dt><dd>A sealed bundle of changes one device sends/.exec(readFileSync('src/routes/about/how/+page.svelte', 'utf8'))?.[1] ?? 'no term').toLowerCase();
+    // Round 198: the glossary on its own page.
+    const g = said('glossary', 'A sealed bundle of changes one device sends');
+    const word = (/<dt>(Sync bundle)<\/dt><dd>A sealed bundle of changes one device sends/.exec(readFileSync('src/routes/glossary/+page.svelte', 'utf8'))?.[1] ?? 'no term').toLowerCase();
     expect(readFileSync('src/lib/ui/sync-words.ts', 'utf8'), g.where).toMatch(new RegExp(word));
     expect(claim(g, /as the sync page names it; the formats page calls it a (log batch)/)).toBe('log batch');
     expect(said('formats', 'A log batch here is what the sync page calls a sync bundle').text).toMatch(/one device's sealed bundle of changes/);

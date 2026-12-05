@@ -31,7 +31,7 @@ test('r87p 1: /about is the owner\'s page, served whole without JavaScript @phon
   await expect(p.locator('article')).toContainText('No text about a species is generated.');
   await expect(p.locator('article')).toContainText('thousands of unit tests and browser tests');
   await expect(p.locator('nav.aboutnav a[aria-current="page"]')).toHaveText('About');
-  await expect(p.locator('nav.aboutnav a')).toHaveText(['About', 'Questions', 'How it is made', 'Formats', 'The data', 'Changes', 'Corrections']); // round 145: Corrections joins the row; round 196: Questions
+  await expect(p.locator('nav.aboutnav a')).toHaveText(['About', 'How it is made', 'The data', 'Privacy', 'Questions', 'Corrections', 'Changes', 'Formats', 'Posting terms']); // round 145: Corrections joins the row; round 196: Questions
   await ctx.close();
 });
 
@@ -80,7 +80,7 @@ test('r87p 3: /changes lists the rounds, newest first, each with its date and it
   for (const [path, label] of [['/about', 'About'], ['/about/questions', 'Questions'], ['/about/how', 'How it is made'], ['/about/formats', 'Formats'], ['/about/data', 'The data'], ['/changes', 'Changes'], ['/about/corrections', 'Corrections']]) {
     await page.goto(path);
     await ready(page);
-    await expect(page.locator('nav.aboutnav a'), path).toHaveText(['About', 'Questions', 'How it is made', 'Formats', 'The data', 'Changes', 'Corrections']); // round 196: Questions
+    await expect(page.locator('nav.aboutnav a'), path).toHaveText(['About', 'How it is made', 'The data', 'Privacy', 'Questions', 'Corrections', 'Changes', 'Formats', 'Posting terms']); // round 196: Questions
     await expect(page.locator('nav.aboutnav a[aria-current="page"]'), path).toHaveText(label);
   }
 });

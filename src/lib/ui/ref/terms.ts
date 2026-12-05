@@ -1,6 +1,6 @@
 /**
  * The page's words of art, each with the one line a tip shows (round 103; the launch review's round 2, b). The tip is the
- * start of the word's entry in the glossary on /about/how, word for word (tests/unit/r103b-terms.test.ts holds the two
+ * start of the word's entry in the glossary (/glossary since round 198), word for word (tests/unit/r103b-terms.test.ts holds the two
  * together), and links to it. Where a scale or a source defines its own word, the tip quotes it, linked and read on the day
  * given; the rest are this site's definitions, written for it, and none says anything of a species.
  *
@@ -51,4 +51,4 @@ export const TERMS: Record<TermKey, Term> = {
 
 /** The glossary's anchor for a word: `#term-` and its label in lower case, joined by hyphens. */
 export const termAnchor = (k: TermKey) => `term-${TERMS[k].label.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
-export const termHref = (k: TermKey) => `/about/how#${termAnchor(k)}`;
+export const termHref = (k: TermKey) => `/glossary#${termAnchor(k)}`; // round 198: the glossary's own address

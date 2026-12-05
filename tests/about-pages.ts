@@ -16,8 +16,9 @@
  */
 import { readFileSync } from 'node:fs';
 
-export type AboutPage = 'how' | 'formats';
-const FILES: Record<AboutPage, string> = { how: 'src/routes/about/how/+page.svelte', formats: 'src/routes/about/formats/+page.svelte' };
+export type AboutPage = 'how' | 'formats' | 'glossary';
+// Round 198: the glossary, /about/how's until then, at its own address (src/routes/glossary).
+const FILES: Record<AboutPage, string> = { how: 'src/routes/about/how/+page.svelte', formats: 'src/routes/about/formats/+page.svelte', glossary: 'src/routes/glossary/+page.svelte' };
 
 /** The page's markup without its script, style and comments, line breaks kept (so a sentence can be given its line). */
 function markup(page: AboutPage, prose = false): string {

@@ -35,7 +35,7 @@ import { GET as searchGet } from '../../src/routes/api/search/+server';
 import { allExamples, makeFixture, wrongness, placeOf, writeExamplesFixture, dayWords, FIXTURE, type Example, type ExamplesFixture } from '../../scripts/about-examples';
 
 const raw = (f: string) => readFileSync(f, 'utf8');
-const FILE: Record<AboutPage, string> = { how: 'src/routes/about/how/+page.svelte', formats: 'src/routes/about/formats/+page.svelte' };
+const FILE: Record<AboutPage, string> = { how: 'src/routes/about/how/+page.svelte', formats: 'src/routes/about/formats/+page.svelte', glossary: 'src/routes/glossary/+page.svelte' };
 const FX = JSON.parse(raw(FIXTURE)) as ExamplesFixture;
 const EXAMPLES = allExamples();
 
@@ -219,7 +219,7 @@ describe('3. no repository path, build flag or hedge in what a visitor reads (A2
 });
 
 describe('4. the glossary (A22, S9)', () => {
-  const src = raw(FILE.how);
+  const src = raw(FILE.glossary); // round 198: the glossary's own page
   const terms = new Map([...src.matchAll(/<dt>([^<]+)<\/dt><dd>([\s\S]*?)<\/dd>/g)].map((m) => [m[1], m[2].replace(/<[^>]+>/g, '')]));
   it('defines every word of art the reviews found undefined', () => {
     for (const t of ['Backbone', 'Epithet', 'Basionym', 'Homotypic', 'Autonym', 'Pro parte', 'Buffer', 'Coast reach', 'KV', '/24, /48, /64']) expect([...terms.keys()], t).toContain(t);

@@ -122,7 +122,7 @@ test('r190b 7: on a phone each footer link keeps its dot; Feed beside Changes; t
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/about'); await ready(page);
   const links = page.locator('footer.credits .links1');
-  await expect(links.locator('a')).toHaveText(['About', 'How it is made', 'Data', 'Formats', 'Changes', 'Feed', 'Source', 'Privacy', 'Compare species', 'Growers', 'Guides']);
+  await expect(links.locator('a')).toHaveText(['Growers', 'Guides', 'About', 'How it is made', 'The data', 'Privacy', 'Questions', 'Corrections', 'Changes', 'Feed', 'Formats', 'Posting terms', 'Glossary', 'Compare species', 'Source']); // round 198: Growers and Guides first, then the about pages' one list
   await expect(links.locator('a', { hasText: 'Feed' })).toHaveAttribute('href', '/changes.atom');
   // more than one line at 390, and each unit on one line: a line never begins with a dot
   const lines = await links.evaluate((p) => {
