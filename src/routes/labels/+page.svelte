@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { collectedAtOf } from '$core/collected-at';
   import { recordsUnchecked } from '$core/no-gbif';
   import { SvelteSet } from 'svelte/reactivity';
   import NotChecked from '$lib/ui/NotChecked.svelte';
@@ -25,9 +26,9 @@
    * What a label is printed for: a plant, or a propagation batch (round forty-one, R10). A seed sower labels trays
    * first; the batch label carries the number, the name, the date sown and the count, and its code opens the batch.
    */
-  type Item = { id: string; batch: boolean; no: string; taxonName: string; cultivar: string | null; fieldNumber: string | null; parentage: string | null; taxonKey: number | null; locationId: string | null; sourceFrom: string | null; when: string | null; count: number | null; method: string | null; rec: Accession | Sowing };
-  const ofPlant = (a: Accession): Item => ({ id: a.id, batch: false, no: accNo(a), taxonName: a.taxonName, cultivar: a.cultivar ?? null, fieldNumber: a.fieldNumber ?? null, parentage: a.parentage ?? null, taxonKey: a.taxonKey ?? null, locationId: a.locationId ?? null, sourceFrom: a.sourceFrom ?? null, when: a.acquired ?? null, count: null, method: null, rec: a });
-  const ofBatch = (s: Sowing): Item => ({ id: s.id, batch: true, no: sowNo(s), taxonName: s.taxonName, cultivar: s.cultivar ?? null, fieldNumber: s.fieldNumber ?? null, parentage: s.parentage ?? null, taxonKey: s.taxonKey ?? null, locationId: s.locationId ?? null, sourceFrom: s.sourceFrom ?? null, when: s.sown ?? null, count: s.count ?? null, method: s.method ?? null, rec: s });
+  type Item = { id: string; batch: boolean; no: string; taxonName: string; cultivar: string | null; fieldNumber: string | null; parentage: string | null; taxonKey: number | null; locationId: string | null; sourceFrom: string | null; lot: string | null; when: string | null; locality: string | null; count: number | null; method: string | null; rec: Accession | Sowing };
+  const ofPlant = (a: Accession): Item => ({ id: a.id, batch: false, no: accNo(a), taxonName: a.taxonName, cultivar: a.cultivar ?? null, fieldNumber: a.fieldNumber ?? null, parentage: a.parentage ?? null, taxonKey: a.taxonKey ?? null, locationId: a.locationId ?? null, lot: a.sourceRef ?? null, sourceFrom: a.sourceFrom ?? null, when: a.acquired ?? null, locality: collectedAtOf(a as unknown as Record<string, unknown>).locality, count: null, method: null, rec: a });
+  const ofBatch = (s: Sowing): Item => ({ id: s.id, batch: true, no: sowNo(s), taxonName: s.taxonName, cultivar: s.cultivar ?? null, fieldNumber: s.fieldNumber ?? null, parentage: s.parentage ?? null, taxonKey: s.taxonKey ?? null, locationId: s.locationId ?? null, lot: s.sourceRef ?? null, sourceFrom: s.sourceFrom ?? null, when: s.sown ?? null, locality: null, count: s.count ?? null, method: s.method ?? null, rec: s });
   import { setCrumb } from '$lib/ui/crumb.svelte';
   import { sheetForNameOr, sheetsFor, isUnreached, waitLeft, type Sheet as SpeciesSheet, type Unreached } from '$lib/ui/index.svelte';
   import { unreachedClause, againWords } from '$lib/ui/reach-words';
@@ -64,7 +65,7 @@
   // with the defaults and wrote them over the grower's choice on every load (round sixty-one; the grower review, 1). It is
   // this device's (the stock in the printer); in the sample collection a change is kept for the tab only (`stored.ts`).
   const LABELS_KEY = 'cultifolio.labels';
-  const stored = (() => { try { const s = readSetting(LABELS_KEY, 'device'); const o = s ? JSON.parse(s) : null; return o && typeof o === 'object' ? (o as { sheetK?: unknown; withQr?: unknown; withCare?: unknown; withSource?: unknown; bigNo?: unknown; backup?: unknown }) : null; } catch { return null; } })();
+  const stored = (() => { try { const s = readSetting(LABELS_KEY, 'device'); const o = s ? JSON.parse(s) : null; return o && typeof o === 'object' ? (o as { sheetK?: unknown; withQr?: unknown; withCare?: unknown; withSource?: unknown; withLocality?: unknown; bigNo?: unknown; backup?: unknown }) : null; } catch { return null; } })();
   let sheetK = $state<Sheet['k']>(SHEETS.find((x) => x.k === stored?.sheetK)?.k ?? defaultSheet(typeof navigator !== 'undefined' ? navigator.language : undefined));
   const sheet = $derived(SHEETS.find((s) => s.k === sheetK)!);
   let skip = $state<number | null>(0); // cells already used on a part-used sheet; null once cleared (Svelte binds an emptied number input to null)
@@ -72,6 +73,8 @@
   let withQr = $state(typeof stored?.withQr === 'boolean' ? stored.withQr : true);
   let withCare = $state(typeof stored?.withCare === 'boolean' ? stored.withCare : true);
   let withSource = $state(typeof stored?.withSource === 'boolean' ? stored.withSource : false);
+  /** Round 205 (85.3): where the plant or its seed was collected, as written, on its own line. */
+  let withLocality = $state(typeof stored?.withLocality === 'boolean' ? stored.withLocality : false);
   /** The number set large, to read from a step away (round eighty-seven, t3; plan F10). */
   let bigNo = $state(typeof stored?.bigNo === 'boolean' ? stored.bigNo : false);
   /** A second label for each, the number alone: for the back of the pot or under it, if the first fades or is lost (round eighty-seven, t3). */
@@ -175,7 +178,7 @@
   // Saved when the grower changes a choice, not on the first run, which is the page starting with what it read (round sixty-one; the grower review, 1).
   let saveArmed = false;
   $effect(() => {
-    const v = JSON.stringify({ sheetK, withQr, withCare, withSource, bigNo, backup: backupLabel });
+    const v = JSON.stringify({ sheetK, withQr, withCare, withSource, withLocality, bigNo, backup: backupLabel });
     if (!saveArmed) { saveArmed = true; return; }
     writeSetting(LABELS_KEY, 'device', v);
   });
@@ -298,7 +301,8 @@
     if (skip != null && skip !== skipN && (skip < 0 || skip > perPage - 1 || !Number.isInteger(skip))) skip = skipN;
   });
   const pages = $derived(Array.from({ length: Math.max(1, Math.ceil(cells.length / perPage)) }, (_, p) => cells.slice(p * perPage, (p + 1) * perPage)));
-  const sourceLine = (a: Item) => [a.sourceFrom, a.when].filter(Boolean).join(' · ');
+  // Round 211 (85.7): the lot number with the source, so a batch from a seed exchange carries its lot on the label.
+  const sourceLine = (a: Item) => [a.sourceFrom, a.lot ? `lot ${a.lot}` : null, a.when].filter(Boolean).join(' · ');
   /** A batch's own line: the date sown, the count, the method. */
   // The method's own unit and verb: "12 cuttings, started", not "sown … 12 cutting" (round fifty-eight).
   const batchLine = (a: Item) => {
@@ -333,6 +337,7 @@
         <label class="check"><input id="lb-qr" type="checkbox" checked={withQr && sheet.qr} onchange={(e) => (withQr = e.currentTarget.checked)} disabled={!sheet.qr} aria-describedby={sheet.qr ? undefined : 'lb-qr-why'} /> QR code{#if !sheet.qr}{' '}<span class="faint small" id="lb-qr-why">(not on this stock: at {sheet.h} mm tall the label has no room for a code)</span>{/if}</label>
         <label class="check"><input type="checkbox" bind:checked={withCare} /> Care line</label>
         <label class="check"><input type="checkbox" bind:checked={withSource} /> Source and date</label>
+        <label class="check"><input type="checkbox" id="labels-locality" bind:checked={withLocality} /> Locality</label>
         <label class="check"><input id="lb-big" type="checkbox" bind:checked={bigNo} /> Large number</label>
         <label class="check"><input id="lb-backup" type="checkbox" bind:checked={backupLabel} /> A backup label each (the number alone)</label>
         <span class="grow"></span>
@@ -438,6 +443,7 @@
               {#if a.batch && batchLine(a)}<div class="src">{batchLine(a)}</div>{/if}
               {#if withCare && care[a.id]}{@const cls = care[a.id]!.split(' · ')}<!-- careLine's clauses, joined by " · " (careParts): shown whole or dropped whole, never cut mid-figure (round eighty-one; review W6) --><div class="care" class:unchecked={care[a.id] === 'climate not checked' || care[a.id] === 'climate pending'} use:fitClauses={`${sheetK} ${care[a.id]}`}>{#each cls as cl, ci}{#if ci}{' '}{/if}<span class="cl">{cl}{#if ci < cls.length - 1}<span class="sep">{' ·'}</span>{/if}</span>{/each}</div>{:else if withCare && care[a.id] === null}<div class="care unchecked">care line not checked: {careCell}</div>{:else if withCare && kindOf(a.rec) !== 'hybrid' && !tiny}<div class="care held" aria-hidden="true"></div>{/if}<!-- the care line's room, held while it is asked and kept when there is none, so the number and the name above it never move (round eighty-seven, t3; W12) -->
               {#if withSource && sourceLine(a)}<div class="src">{sourceLine(a)}</div>{/if}
+              {#if withLocality && a.locality}<div class="src loc">{a.locality}</div>{/if}
             </div>
           {/if}
         </div>

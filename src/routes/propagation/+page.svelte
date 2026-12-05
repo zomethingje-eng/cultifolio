@@ -42,6 +42,8 @@
   <a class="btn pri" href="/propagation/new" onclick={(e) => addLeavesExample(e, '/propagation/new')}>New batch</a>
 </PageHead>
 <CollectionSwitch /><!-- round 121 (MYPLANTS 29): one home, Plants, Spaces, Batches -->
+<!-- Round 211 (85.7): a line of its own, not a second button in the head, which pushed the page sideways at 320 px and 200% text. -->
+<p class="small offerline"><a href="/propagation/offer" id="offer-link">Seed I can offer</a>: the plants that set seed in a year, as a list for an exchange.</p>
 
 
 {#if !collection.ready}
@@ -113,4 +115,5 @@
   /* A phone's batches as stacked rows between thin rules, not cards. */
   .bcards { gap: 0; }
   .bcard { background: none; border-radius: 0; box-shadow: none; padding: 12px 0; border-bottom: 1px solid var(--rule2); }
+  .offerline { margin: 6px 0 12px; color: var(--ink2); }
 </style>

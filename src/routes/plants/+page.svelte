@@ -51,6 +51,9 @@
   import { onDestroy } from 'svelte';
   import { photoDue, photoDueDays } from '$lib/ui/photo-due';
   import { today as day } from '$lib/ui/day.svelte';
+  import { OWN_KEYS, ownValue, type OwnKey } from '$core/own-fields';
+  import { COL_IDS, COL_LABEL, colValue, colSorter, isCol, filterOk, filterChoices, anyFilter, NO_FILTERS, FILTER_KEYS, type ColId, type AnyCol, type Filters, type TableCtx } from '$lib/ui/grow/plant-table';
+  import { PROV_LABEL, type Provenance } from '$lib/db/types';
   onMount(() => { site.load(); collection.load(); }); // the site, for the empty list's third step (round fifty-eight; the grower review)
   /** The storage warning can be put away for this tab's life only; the browser's promise has not changed, so it comes back on the next visit. */
   let storageNoticeHidden = $state(false);
@@ -79,8 +82,12 @@
     }
   }
   let q = $state('');
-  let show = $state<'growing' | 'all' | 'due' | 'nophoto'>('growing');
-  type Sort = 'number' | 'name' | 'watered' | 'place';
+  let show = $state<'growing' | 'all' | 'due' | 'nophoto' | 'noflower'>('growing');
+  type Sort = 'number' | 'name' | 'watered' | 'place' | 'repotted' | OwnKey | ColId; // and by a field of the grower's own (round 207), and by a table's column (round 209)
+  /** Round 209 (85.1): the filters, each in the address (?genus=, ?family=, ?source=, ?prov=, ?year=, ?fn=1). */
+  let filters = $state<Filters>({ ...NO_FILTERS });
+  /** Round 203 (the review hand-off's 85.6): "No flowering recorded in N years", N the reader's (1 to 10), in the address as ?years=. */
+  let years = $state(2);
   let sort = $state<Sort>('number');
   /**
    * One place and what is inside it (?place=<id>), so a bench is selected by its place and not by a word search that also
@@ -96,10 +103,13 @@
   onMount(() => {
     const sp = new URL(location.href).searchParams;
     const want = sp.get('show');
-    if (want === 'due' || want === 'all' || want === 'nophoto') show = want; // a link to ?show=nophoto (Today's line) is followed even before the chip shows
+    if (want === 'due' || want === 'all' || want === 'nophoto' || want === 'noflower') show = want; // a link to ?show=nophoto (Today's line) is followed even before the chip shows
     q = sp.get('q') ?? '';
     const s = sp.get('sort');
-    if (s === 'name' || s === 'watered' || s === 'place') sort = s;
+    if (s === 'name' || s === 'watered' || s === 'place' || s === 'repotted' || (OWN_KEYS as readonly string[]).includes(s ?? '') || (COL_IDS as readonly string[]).includes(s ?? '')) sort = s as Sort;
+    filters = { genus: sp.get('genus') ?? '', family: sp.get('family') ?? '', source: sp.get('source') ?? '', prov: sp.get('prov') ?? '', year: sp.get('year') ?? '', fn: sp.get('fn') === '1' };
+    const y = Number(sp.get('years'));
+    if (Number.isInteger(y) && y >= 1 && y <= 10) years = y;
     place = sp.get('place') ?? '';
     selectStart = sp.get('select') === '1';
   });
@@ -109,7 +119,10 @@
     if (show !== 'growing') sp.set('show', show);
     if (q.trim()) sp.set('q', q.trim());
     if (sort !== 'number') sp.set('sort', sort);
+    if (show === 'noflower' && years !== 2) sp.set('years', String(years));
     if (place && collection.location(place)) sp.set('place', place);
+    for (const k of FILTER_KEYS) if (filters[k]) sp.set(k, filters[k]);
+    if (filters.fn) sp.set('fn', '1');
     const want = sp.toString() ? `?${sp}` : '';
     if (new URL(location.href).search !== want) replaceState(`/plants${want}`, page.state);
   });
@@ -122,19 +135,31 @@
     return words.every((w) => hay.includes(w));
   };
   const hayOf = (a: (typeof collection.accessions)[number]) => {
-    return fold(`${a.taxonName} ${a.cultivar ?? ''} ${a.parentage ?? ''} ${a.nameAsReceived ?? ''} ${accNo(a)} ${a.fieldNumber ?? ''} ${a.locationId ? collection.locationName(a.locationId) : ''} ${a.notes ?? ''} ${a.sourceFrom ?? ''} ${a.collector ?? ''} ${a.clone ?? ''} ${Array.isArray(a.exChain) ? a.exChain.join(' ') : ''}`); // the collector, a clone and earlier holders too (round eighty-seven, t1)
+    return fold(`${a.taxonName} ${a.cultivar ?? ''} ${a.parentage ?? ''} ${a.nameAsReceived ?? ''} ${accNo(a)} ${a.fieldNumber ?? ''} ${a.locality ?? ''} ${a.locationId ? collection.locationName(a.locationId) : ''} ${a.notes ?? ''} ${a.sourceFrom ?? ''} ${a.collector ?? ''} ${a.clone ?? ''} ${Array.isArray(a.exChain) ? a.exChain.join(' ') : ''} ${OWN_KEYS.map((k) => ownValue(a as unknown as Record<string, unknown>, k) ?? '').join(' ')} ${refWords(a)}`); // and the reference entry's family and common names (round 209) // and the grower's own fields (round 207) // the collector, a clone and earlier holders too (round eighty-seven, t1)
   };
   const byName = (a: (typeof collection.accessions)[number], b: (typeof collection.accessions)[number]) => a.taxonName.localeCompare(b.taxonName) || (a.cultivar ?? '').localeCompare(b.cultivar ?? '') || accNo(a).localeCompare(accNo(b));
-  const sorters: Record<Sort, (a: (typeof collection.accessions)[number], b: (typeof collection.accessions)[number]) => number> = {
+  /** Round 207 (85.2): by a field of the grower's own, as text with its numbers read as numbers; a plant with none stated last. */
+  const byOwn = (k: OwnKey) => (a: (typeof collection.accessions)[number], b: (typeof collection.accessions)[number]) => { const va = ownValue(a as unknown as Record<string, unknown>, k), vb = ownValue(b as unknown as Record<string, unknown>, k); return (va == null ? 1 : 0) - (vb == null ? 1 : 0) || (va ?? '').localeCompare(vb ?? '', undefined, { numeric: true, sensitivity: 'base' }) || byName(a, b); };
+  const sorterOf = (s: Sort) => (s in sorters ? sorters[s as keyof typeof sorters] : (OWN_KEYS as readonly string[]).includes(s) ? byOwn(s as OwnKey) : colSorter(s as ColId, tableCtx, byName));
+  const sorters: Record<Exclude<Sort, OwnKey | ColId> | 'repotted', (a: (typeof collection.accessions)[number], b: (typeof collection.accessions)[number]) => number> = {
     number: () => 0, // the collection's order: newest number first
     name: byName,
     watered: (a, b) => care(b) - care(a) || byName(a, b), // longest since watered first
+    // Round 203: the oldest repotting in the grower's own log first; a plant with none recorded last, said as such above the list.
+    repotted: (a, b) => { const ra = lastRepot(a.id), rb = lastRepot(b.id); return (ra == null ? 1 : 0) - (rb == null ? 1 : 0) || (ra ?? '').localeCompare(rb ?? '') || byName(a, b); },
     place: (a, b) => { const pa = a.locationId ? collection.locationName(a.locationId) : '', pb = b.locationId ? collection.locationName(b.locationId) : ''; return (pa === '' ? 1 : 0) - (pb === '' ? 1 : 0) || pa.localeCompare(pb) || byName(a, b); } // unplaced plants last, not first (round twenty-six, 8)
   };
   // Today's rule for the line that links here, so the line and the chip say the same number: growing, here six months or
   // more, and no photograph in twelve (round sixty-one; the grower review, 11). The chip is offered once it counts one.
   // Cut on the shared day store's corrected day, as Today's line is, so the two agree and both move at midnight and at a
   // clock correction (round sixty-two; outside review B4).
+  // Round 203 (85.6): read from the grower's own log only; "none recorded" is not "never", and nothing here says when a species flowers or wants a pot.
+  let repotMap = new Map<string, string | null>();
+  const lastRepot = (id: string) => { if (!repotMap.has(id)) repotMap.set(id, collection.lastLine(id, 'repot')); return repotMap.get(id) ?? null; };
+  const flowerCut = $derived.by(() => { const t = day.current; return `${Number(t.slice(0, 4)) - years}${t.slice(4)}`; });
+  const noFlower = (a: Accession) => a.status === 'growing' && (collection.lastLine(a.id, 'flower') ?? '') < flowerCut;
+  const anyFlowerLine = $derived(collection.accessions.some((a) => collection.lastLine(a.id, 'flower') != null));
+  const noFlowerN = $derived(collection.accessions.filter(noFlower).length);
   const photoDays = $derived(photoDueDays(day.current));
   const noPhoto = (a: Accession) => photoDue(a, collection, photoDays);
   const noPhotoN = $derived(collection.accessions.filter(noPhoto).length);
@@ -161,15 +186,35 @@
   /** The storage notice, which asks for a backup itself: the layer's backup line gives way to it (round eighty-two; the independent review's 15). */
   const storageNotice = $derived(opened && storageLow && !storageNoticeHidden && !PAGE_IN_DEMO);
   $effect(() => { backupReminder.page = storageNotice; return () => { backupReminder.page = false; }; });
-  let thumbs = $state<Map<string, string>>(new Map());
-  // Thumbnails for the species grown here, a small request, not the whole catalogue (round eight, 9).
-  // Only when the grower has switched the reference's photographs on for their own pages: the thumbnails are the one thing
-  // this page would ask for, and they come from iNaturalist, Commons or GBIF, which then see which species (round twelve, A1).
+  /**
+   * Round 209 (85.1): the reference entries of the species grown here, the small request the front page makes for its
+   * own tiles, for the family and the common names the search and the table read. Unreached, they are left out: a plant
+   * is then not found by its family, and its Family column says nothing rather than a guess.
+   */
+  let refs = $state<Map<string, IndexEntry>>(new Map());
   $effect(() => {
-    if (!collection.ready || !prefs.referencePhotos) return;
-    const slugs = collection.accessions.map((a) => speciesSlug(a.taxonName));
-    entriesFor(slugs).then((m) => { if (m) thumbs = new Map([...m.values()].filter((e) => e.thumb).map((e) => [e.slug, e.thumb!])); });
+    if (!collection.ready || PAGE_IN_DEMO) return;
+    const slugs = [...new Set(collection.accessions.map((a) => speciesSlug(a.taxonName)))];
+    if (!slugs.length) return;
+    entriesFor(slugs).then((m) => { if (m) refs = m; });
   });
+  // Thumbnails for the species grown here, from the same entries (round eight, 9): only when the grower has switched the
+  // reference's photographs on for their own pages, since they come from iNaturalist, Commons or GBIF, which then see
+  // which species (round twelve, A1).
+  const thumbs = $derived(prefs.referencePhotos ? new Map([...refs.values()].filter((e) => e.thumb).map((e) => [e.slug, e.thumb!])) : new Map<string, string>());
+  const refOf = (a: Accession) => refs.get(speciesSlug(a.taxonName));
+  const refWords = (a: Accession) => { const e = refOf(a); return e ? `${e.family ?? ''} ${e.common ?? ''} ${(e.commons ?? []).join(' ')}` : ''; };
+  const tableCtx: TableCtx = { family: (a) => refOf(a)?.family ?? null, last: (id, t) => collection.lastLine(id, t), photos: (id) => collection.photos(id).length };
+  /** The table's columns beyond the four, chosen on this device (`cultifolio.plantsCols`). */
+  let cols = $state<AnyCol[]>([]);
+  onMount(() => { try { const v = JSON.parse(readSetting('cultifolio.plantsCols', 'device') ?? '[]'); if (Array.isArray(v)) cols = v.filter((x): x is AnyCol => typeof x === 'string' && ((COL_IDS as readonly string[]).includes(x) || (OWN_KEYS as readonly string[]).includes(x))); } catch { /* a setting this version cannot read is no columns */ } });
+  const shownCols = $derived(cols.filter((c) => isCol(c, collection.ownFields)));
+  const colLabel = (c: AnyCol) => (COL_IDS as readonly string[]).includes(c) ? COL_LABEL[c as ColId] : collection.ownFields.find((o) => o.key === c)?.name ?? c;
+  const toggleCol = (c: AnyCol) => { cols = cols.includes(c) ? cols.filter((x) => x !== c) : [...cols, c]; writeSetting('cultifolio.plantsCols', 'device', JSON.stringify(cols)); };
+  const choices = $derived(filterChoices(collection.accessions.filter((a) => show === 'all' || a.status === 'growing'), tableCtx));
+  const filtersOn = $derived(anyFilter(filters));
+  const FILTER_LABEL = { genus: 'Genus', family: 'Family', source: 'Source', prov: 'Provenance', year: 'Year acquired' } as const;
+  const choiceWords = (k: (typeof FILTER_KEYS)[number], v: string) => (k === 'prov' ? PROV_LABEL[v as Provenance] ?? v : v);
   // One figure for the row, the chip, the filter and Today: the collection's (round twenty-five, R1-1 and 2).
   const sinceWater = (id: string) => { const d = collection.lastWatered(id); return d ? daysBetween(d) : null; };
   const dueN = $derived(collection.due.length);
@@ -299,15 +344,18 @@
   const few = $derived(collection.accessions.length < 2);
   const list = $derived.by(() => {
     careMap = new Map();
+    repotMap = new Map();
     if (few) return collection.accessions.filter((a) => placeOk(a) && matches(a, searchWords));
     // A search that is a plant's whole number lists that plant first: "0001" listed 2026-0001 and 2014-0001 above it (round sixty-three; the round-sixty grower review, 10).
-    const found = collection.accessions.filter((a) => (show === 'all' || a.status === 'growing') && (show !== 'due' || collection.isDue(a)) && (show !== 'nophoto' || noPhoto(a)) && placeOk(a) && matches(a, searchWords)).sort(sorters[sort]);
+    const found = collection.accessions.filter((a) => (show === 'all' || a.status === 'growing') && (show !== 'due' || collection.isDue(a)) && (show !== 'nophoto' || noPhoto(a)) && (show !== 'noflower' || noFlower(a)) && placeOk(a) && filterOk(a, filters, tableCtx) && matches(a, searchWords)).sort(sorterOf(sort));
     return searchWords.length ? numberFirst(found, q, accNo) : found;
   });
   // The list is drawn in pages of two hundred as the reader scrolls: fifteen hundred rows at once was five seconds to paint (round fifty-one, 5).
   const PAGE = 200;
   let limit = $state(PAGE);
   const shown = $derived(list.slice(0, limit));
+  /** The plants listed with no repotting in the grower's log, for the line over the list (round 203). */
+  const noRepotN = $derived(sort === 'repotted' ? list.filter((a) => collection.lastLine(a.id, 'repot') == null).length : 0);
   /** The picture column only when something in view has a picture: a column of dashes was a fifth of a phone's row (round fifty-eight; the grower review). */
   const anyPic = $derived(shown.some((a) => !!collection.cover(a.id) || thumbs.has(speciesSlug(a.taxonName))));
   let moreEl = $state<HTMLElement | null>(null);
@@ -350,7 +398,7 @@
 {/if}
 <div class="toolrow plantstools">
   <input id="plants-q" class="searchbar" type="search" placeholder="Search plants…" aria-label="Search your plants" bind:value={q} />
-  {#if !few}<select id="plants-sort" class="sortsel" aria-label="Sort" bind:value={sort}><option value="number">Newest first</option><option value="name">By name</option><option value="watered">Longest unwatered</option><option value="place">By space</option></select>{/if}
+  {#if !few}<select id="plants-sort" class="sortsel" aria-label="Sort" bind:value={sort}><option value="number">Newest first</option><option value="name">By name</option><option value="watered">Longest unwatered</option><option value="place">By space</option>{#each collection.ownFields as o (o.key)}<option value={o.key}>By {o.name}</option>{/each}<option value="repotted">Longest since repotted</option></select>{/if}
   <!-- One place and what is inside it; the address carries it, so a place page can link here (round sixty-one; the grower
        review, 7). Offered with the "By space" order, or while a space is chosen, so the phone's first screen keeps its one row. -->
   {#if (q.trim() || show !== 'growing') && list.length}<a class="btn small" href="/labels?acc={list.map((a) => a.id).join(',')}" title="Labels for exactly the plants listed here">Labels for these {list.length}</a>{/if}
@@ -360,9 +408,29 @@
     { value: 'growing', label: 'Growing', n: collection.accessions.filter((a) => a.status === 'growing').length },
     { value: 'due', label: 'To look at', n: dueN, title: 'Past a watering rhythm you set on the plant or its space; a plant with none set is never listed here' },
     ...(noPhotoN || show === 'nophoto' ? [{ value: 'nophoto' as const, label: 'No photo in 12 months', n: noPhotoN, title: 'Growing plants kept six months or more and not photographed in the last year' }] : []),
+    ...(anyFlowerLine || show === 'noflower' ? [{ value: 'noflower' as const, label: `No flowering in ${years} ${years === 1 ? 'year' : 'years'}`, n: noFlowerN, title: `Growing plants with no flowering line in your own log in the last ${years === 1 ? 'year' : `${years} years`}` }] : []),
     { value: 'all', label: 'All', n: collection.accessions.length }
   ]} />{/if}
 </div>
+<!-- Round 209 (the review hand-off's 85.1): filters for a collection of hundreds, folded until one is on; each is in the address. -->
+{#if !few}
+<details class="plantfilters" id="plant-filters" open={filtersOn}>
+  <summary class="small">Filter{filtersOn ? `: ${FILTER_KEYS.filter((k) => filters[k]).length + (filters.fn ? 1 : 0)} on` : ''}</summary>
+  <div class="fltrow">
+    {#each FILTER_KEYS as k (k)}
+      {@const opts = filters[k] && !choices[k].some(([v]) => v === filters[k]) ? [...choices[k], [filters[k], 0] as [string, number]] : choices[k]}
+      {#if opts.length}<label class="small">{FILTER_LABEL[k]} <select id="flt-{k}" bind:value={filters[k]}><option value="">Any</option>{#each opts as [v, n] (v)}<option value={v}>{choiceWords(k, v)} ({n})</option>{/each}</select></label>{/if}
+    {/each}
+    <label class="check small"><input type="checkbox" id="flt-fn" bind:checked={filters.fn} /> Has a field number</label>
+    {#if filtersOn}<button class="linkish small" type="button" id="flt-clear" onclick={() => (filters = { ...NO_FILTERS })}>Clear filters</button>{/if}
+  </div>
+  <p class="small muted">The family is the reference entry's for the species each plant is filed under{refs.size ? '' : ', not read yet: no plant is listed by family until it is'}.</p>
+</details>
+{/if}
+{#if !few && (show === 'noflower' || sort === 'repotted')}
+  <!-- Round 203 (the review hand-off's 85.6): what the view reads, and what it does not say. -->
+  <p class="small muted" id="own-record">{#if show === 'noflower'}<label>No flowering line in the last <select id="flower-years" aria-label="Years" bind:value={years}>{#each [1, 2, 3, 4, 5, 10] as y (y)}<option value={y}>{y}</option>{/each}</select> {years === 1 ? 'year' : 'years'}</label>, from your own log only: a plant listed has none recorded, which is not the same as not flowering.{/if}{#if show === 'noflower' && sort === 'repotted'}{' '}{/if}{#if sort === 'repotted'}Oldest repotting in your own log first; {noRepotN === 0 ? 'every plant listed has one recorded.' : `${noRepotN} with none recorded ${noRepotN === 1 ? 'comes' : 'come'} last.`}{/if} Neither says when a species should flower or be repotted.</p>
+{/if}
 {#if opened && collection.accessions.length}
 <div class="listbar">
 {#if !few && spaceChips.length}
@@ -457,6 +525,10 @@
   {:else if view === 'table'}
   <!-- Round 121: the table, grouped by space under All, each group with its "Watered"; a heading sorts it. -->
   <p class="small tablecsv"><button class="linkish" type="button" onclick={csvShown}>CSV of these {list.length}</button></p>
+  <!-- Round 209 (85.1): more columns from the plants sheet's fields, chosen on this device; each heading sorts. -->
+  <details class="tablecols small" id="table-cols"><summary>Columns{shownCols.length ? ` (${shownCols.length} more)` : ''}</summary>
+    <div class="fltrow">{#each [...COL_IDS, ...collection.ownFields.map((o) => o.key)] as c (c)}<label class="check"><input type="checkbox" data-col={c} checked={shownCols.includes(c)} onchange={() => toggleCol(c)} /> {colLabel(c)}</label>{/each}</div>
+  </details>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div class="scroll-x" tabindex="0" role="region" aria-label="Your plants as a table">
   <table class="ptable">
@@ -465,13 +537,14 @@
       <th scope="col" aria-sort={sort === 'name' ? 'ascending' : 'none'}><button class="linkish" type="button" onclick={() => sortBy('name')}>Name</button></th>
       <th scope="col">Came</th>
       <th scope="col" aria-sort={sort === 'watered' ? 'descending' : 'none'}><button class="linkish" type="button" onclick={() => sortBy('watered')}>Since water</button></th>
+      {#each shownCols as c (c)}<th scope="col" data-col={c} aria-sort={sort === c ? (c === 'photos' ? 'descending' : 'ascending') : 'none'}><button class="linkish" type="button" onclick={() => sortBy(c as Sort)}>{colLabel(c)}</button></th>{/each}
     </tr></thead>
     {#each place ? [{ id: place, name: collection.locationName(place), all: undefined as Accession[] | undefined, plants: shown }] : groups as g (g.id)}
       <tbody>
-        {#if !place}<tr class="grp"><th scope="rowgroup" colspan="4"><span>{g.name}</span> <span class="muted small">{(g.all ?? g.plants).length}</span> <button class="linkish small" type="button" onclick={() => waterGroup(g)} aria-disabled={!!wateringGroup}>Watered</button></th></tr>{/if}
+        {#if !place}<tr class="grp"><th scope="rowgroup" colspan={4 + shownCols.length}><span>{g.name}</span> <span class="muted small">{(g.all ?? g.plants).length}</span> <button class="linkish small" type="button" onclick={() => waterGroup(g)} aria-disabled={!!wateringGroup}>Watered</button></th></tr>{/if}
         {#each g.plants as a (a.id)}
           {@const w = sinceWater(a.id)}
-          <tr><td class="mono"><a href={plantHref(a)}>{accNo(a)}</a></td><td><PlantName plant={a} /></td><td class="small">{a.acquired ?? ''}{a.sourceFrom ? ` · ${a.sourceFrom}` : ''}</td><td class="num" class:due={collection.isDue(a)}>{a.status !== 'growing' ? '' : w == null ? '–' : `${w} d`}</td></tr>
+          <tr><td class="mono"><a href={plantHref(a)}>{accNo(a)}</a></td><td><PlantName plant={a} /></td><td class="small">{a.acquired ?? ''}{a.sourceFrom ? ` · ${a.sourceFrom}` : ''}</td><td class="num" class:due={collection.isDue(a)}>{a.status !== 'growing' ? '' : w == null ? '–' : `${w} d`}</td>{#each shownCols as c (c)}{@const v = colValue(c, a, tableCtx)}<td class="small" class:num={typeof v === 'number'} data-col={c}>{v ?? ''}</td>{/each}</tr>
         {/each}
       </tbody>
     {/each}
@@ -520,6 +593,10 @@
   .backupnudge .nudgehide { padding: 0 0 0 6px; color: var(--ink3); }
   /* The link in the sentence keeps the sentence's line but takes a thumb's height (round sixty-one; the accessibility review, 18). */
   .backupnudge a { display: inline-block; padding: 12px 2px; margin: -12px 0; }
+  .plantfilters, .tablecols { margin: 0 0 10px; }
+  .plantfilters > summary, .tablecols > summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; }
+  .fltrow { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+  .fltrow select { max-width: 16rem; }
   @media print { .backupnudge { display: none !important; } } /* a printed page carries the page, not advice about backups (round sixty-one; the triage, decision 4) */
   .more { display: flex; justify-content: center; padding: 10px 0; }
   /* In running text, each of them: the finger's height is the theme's invisible margin, not a taller line (round eighty-four; P8). */

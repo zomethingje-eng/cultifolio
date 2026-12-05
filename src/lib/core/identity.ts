@@ -27,6 +27,7 @@
  * Every reader here validates on read: a value of another shape, a word this version does not know, a text past its cap,
  * is read as not stated, so a damaged or newer record never throws on a page.
  */
+import { readCollectedCells, type CollField } from './collected-at';
 import { parseName } from './names';
 
 /* ---------------------------------------------------------------- caps ---------------------------------------------------------------- */
@@ -241,7 +242,7 @@ export function splitItemNumber(no: string | null | undefined): { base: string; 
  * split off takes them as they stand. Place, status, notes, the cover, the watering rhythm, the price and the deaccession
  * are each plant's own.
  */
-export const SHARED_FIELDS = ['taxonName', 'taxonKey', 'cultivar', 'nameKind', 'parentage', 'nameAsReceived', 'fieldNumber', 'provenance', 'acquired', 'sourceFrom', 'sourceRef', 'sourceForm', 'sowingId', 'olderOf', 'olderKind', 'olderKindOf', 'provType', 'propHistory', 'collector', 'collected', 'idLevel', 'idBy', 'idOn', 'idAgainst', 'exChain', 'clone', 'idHistory'] as const;
+export const SHARED_FIELDS = ['taxonName', 'taxonKey', 'cultivar', 'nameKind', 'parentage', 'nameAsReceived', 'fieldNumber', 'provenance', 'acquired', 'sourceFrom', 'sourceRef', 'sourceForm', 'sowingId', 'olderOf', 'olderKind', 'olderKindOf', 'provType', 'propHistory', 'collector', 'collected', 'locality', 'collLat', 'collLon', 'collAltM', 'idLevel', 'idBy', 'idOn', 'idAgainst', 'exChain', 'clone', 'idHistory'] as const;
 export const pickShared = (fields: Record<string, unknown>): Record<string, unknown> => Object.fromEntries(Object.entries(fields).filter(([k]) => (SHARED_FIELDS as readonly string[]).includes(k)));
 
 /* ---------------------------------------------------------------- reading a record ---------------------------------------------------------------- */
@@ -461,9 +462,9 @@ export function sheetCells(a: Record<string, unknown> & { taxonName: string }, b
 }
 
 /** The fields an import may fill from these columns, as stored. */
-export type IdentFields = Partial<{ provType: ProvType; propHistory: PropHistory; collector: string; collected: string; idLevel: IdLevel; idBy: string; idOn: string; idAgainst: string; idHistory: EarlierName[]; exChain: string[]; clone: string; deacc: DeaccReason; deaccOn: string; deaccNote: string }>;
+export type IdentFields = Partial<{ provType: ProvType; propHistory: PropHistory; collector: string; collected: string; locality: string; collLat: number; collLon: number; collAltM: number; idLevel: IdLevel; idBy: string; idOn: string; idAgainst: string; idHistory: EarlierName[]; exChain: string[]; clone: string; deacc: DeaccReason; deaccOn: string; deaccNote: string }>;
 /** The sheet's text for each, by the import's field name. */
-export type IdentCells = Partial<Record<'provType' | 'propHistory' | 'collector' | 'collected' | 'idLevel' | 'idBy' | 'idOn' | 'idAgainst' | 'idHistory' | 'exChain' | 'clone' | 'deacc' | 'deaccOn' | 'deaccNote', string>>;
+export type IdentCells = Partial<Record<'provType' | 'propHistory' | 'collector' | 'collected' | CollField | 'idLevel' | 'idBy' | 'idOn' | 'idAgainst' | 'idHistory' | 'exChain' | 'clone' | 'deacc' | 'deaccOn' | 'deaccNote', string>>;
 /**
  * A sheet line's cells for these fields, read (round eighty-seven): each value checked as the forms check it. A value
  * that cannot be read is left out and said, and its text goes in the notes (`kept`), as the import does with every
@@ -501,6 +502,11 @@ export function readIdentCells(c: IdentCells, provenance: unknown): { fields: Id
     if (d) fields[k] = d;
     else bad(label, v, 'is not a day, a month or a year (2019-03-07, 2019-03, 2019, or 20190307)');
   }
+  // Round 205 (85.3): where it was collected, read by its own rules ($core/collected-at).
+  const at = readCollectedCells({ locality: c.locality, collLat: c.collLat, collLon: c.collLon, collAltM: c.collAltM });
+  Object.assign(fields, at.fields);
+  problems.push(...at.problems);
+  kept.push(...at.kept);
   const ex = t('exChain');
   if (ex) fields.exChain = readExChain(ex);
   const vh = t('idHistory');

@@ -33,6 +33,7 @@
   import { CLOSED_WORDS } from '$lib/db/demo';
   // Round eighty-seven (t1): the collector, the collection date, earlier holders and a clone ($core/identity).
   import { readPartialDate, readExChain } from '$core/identity';
+  import { readCoord, readAlt, LOCALITY_MAX, ALT_RANGE } from '$core/collected-at';
   import { takeDraft, withoutKept, ownPlaceNamed, carriedPlace, startPlace as startFrom, str, num, bool, oneOf, type Draft, type StartPlace } from '$lib/ui/grow/keep-draft';
   /** The reference's key for a species-rank name when the reference answers; otherwise the key as given (the plant page repairs it later). */
   async function checkedKey(sp: string | null, k: number): Promise<number | null> {
@@ -107,14 +108,14 @@
   function draftOf(): Omit<Draft, 'form'> {
     // With the place it sits inside, by name and kind (round seventy; triage-69 X2; S-D7a, IND-7).
     const place = carriedPlace(placeTyped ?? (locationId ? collection.location(locationId) : undefined), (id) => collection.location(id));
-    return { place, fields: { name, taxonKey, cultivar, kind, parentage, nameAsReceived, pickReceived, fieldNumber, collector, collected, exChain, clone, provenance, acquired, sourceFrom, price, sourceForm, notes, lastWatered, count, useOwnNumber, ownNumber, moreOpen, motherHow, motherOpen, medium: toFlat(medium), mediumOpen } }; // not the plant it was taken from, which is the example's (round eighty-seven, F4)
+    return { place, fields: { name, taxonKey, cultivar, kind, parentage, nameAsReceived, pickReceived, fieldNumber, collector, collected, locality, collLatT, collLonT, collAltT, exChain, clone, provenance, acquired, sourceFrom, price, sourceForm, notes, lastWatered, count, useOwnNumber, ownNumber, moreOpen, motherHow, motherOpen, medium: toFlat(medium), mediumOpen } }; // not the plant it was taken from, which is the example's (round eighty-seven, F4)
   }
   /** A draft carried from the example, field by field, each only as the type it holds; its place is the grower's own of that name, or a new one to make. */
   function applyDraft(d: Draft) {
     const f = d.fields;
     name = str(f.name, ''); cultivar = typeof f.cultivar === 'string' ? f.cultivar : null; kind = oneOf(f.kind, KINDS, 'species') as NameKind;
     parentage = typeof f.parentage === 'string' ? f.parentage : null; nameAsReceived = str(f.nameAsReceived, ''); pickReceived = typeof f.pickReceived === 'string' ? f.pickReceived : null;
-    fieldNumber = str(f.fieldNumber, ''); collector = str(f.collector, ''); collected = str(f.collected, ''); exChain = str(f.exChain, ''); clone = str(f.clone, ''); provenance = oneOf(f.provenance, PROVENANCES, 'unknown'); acquired = str(f.acquired, acquired);
+    fieldNumber = str(f.fieldNumber, ''); collector = str(f.collector, ''); collected = str(f.collected, ''); locality = str(f.locality, ''); collLatT = str(f.collLatT, ''); collLonT = str(f.collLonT, ''); collAltT = str(f.collAltT, ''); exChain = str(f.exChain, ''); clone = str(f.clone, ''); provenance = oneOf(f.provenance, PROVENANCES, 'unknown'); acquired = str(f.acquired, acquired);
     sourceFrom = str(f.sourceFrom, ''); price = str(f.price, ''); sourceForm = oneOf(f.sourceForm, FORMS, 'plant'); notes = str(f.notes, '');
     lastWatered = str(f.lastWatered, ''); count = num(f.count, 1); useOwnNumber = bool(f.useOwnNumber, false); ownNumber = str(f.ownNumber, ''); moreOpen = bool(f.moreOpen, false); motherHow = oneOf(f.motherHow, MOTHER_HOW, 'offset'); motherOpen = bool(f.motherOpen, false);
     medium = fromFlat(f.medium && typeof f.medium === 'object' ? (f.medium as MediumFlat) : null); mediumOpen = bool(f.mediumOpen, false); mediumKey++;
@@ -153,6 +154,12 @@
   let exChain = $state('');
   let clone = $state('');
   let identMsg = $state('');
+  // Round 205 (the review hand-off's 85.3): where it, or its seed, was collected; the point and altitude as typed, read on save.
+  let locality = $state('');
+  let collLatT = $state('');
+  let collLonT = $state('');
+  let collAltT = $state('');
+  let collMsg = $state('');
   let provenance = $state<Provenance>('unknown');
   let acquired = $state(day.current); // follows the calendar while the form is open (round twenty-five, 4)
   let acquiredDefault = day.current;
@@ -186,7 +193,7 @@
   /** "Save and add another" keeps the form open with the place, the date, the source and the provenance; the name and what belongs to the one plant are cleared (round forty-nine, 3). */
   let addAnother = $state(false);
   /** Whether the form has anything typed that leaving would lose; a save clears it before the page moves on. */
-  const dirty = $derived(!!(name.trim() || nameAsReceived.trim() || fieldNumber.trim() || collector.trim() || collected.trim() || exChain.trim() || clone.trim() || notes.trim() || sourceFrom.trim() || price.trim() || (count ?? 1) !== 1 || provenance !== 'unknown' || acquired !== acquiredDefault || !!lastWatered || placeTyped || mediumSet(medium)));
+  const dirty = $derived(!!(name.trim() || nameAsReceived.trim() || fieldNumber.trim() || collector.trim() || collected.trim() || locality.trim() || collLatT.trim() || collLonT.trim() || collAltT.trim() || exChain.trim() || clone.trim() || notes.trim() || sourceFrom.trim() || price.trim() || (count ?? 1) !== 1 || provenance !== 'unknown' || acquired !== acquiredDefault || !!lastWatered || placeTyped || mediumSet(medium)));
   let saved = $state(false);
   beforeNavigate((nav) => {
     // An in-app move away from a half-filled form asks first (a tab-bar tap, the back button); a full unload is asked about below (round forty-nine, 3; round fifty-one, 4).
@@ -254,6 +261,14 @@
     const collectedOut = collected.trim() ? readPartialDate(collected) : null;
     identMsg = collected.trim() && !collectedOut ? `Collected "${collected.trim()}" is not a day, a month or a year (2019-03-07, 2019-03 or 2019).` : collectedOut && collectedOut > localDate().slice(0, collectedOut.length) ? `Collected ${collectedOut} is in the future.` : '';
     if (identMsg) { moreOpen = true; setTimeout(() => document.getElementById('f-collected')?.focus(), 0); return; }
+    // The collection point is read, never guessed: both halves or neither, each in degrees; the altitude in metres or feet (round 205).
+    const latOut = collLatT.trim() ? readCoord(collLatT, 'lat') : null, lonOut = collLonT.trim() ? readCoord(collLonT, 'lon') : null;
+    const altOut = collAltT.trim() ? readAlt(collAltT) : null;
+    collMsg = (collLatT.trim() && latOut == null) ? `Latitude "${collLatT.trim()}" is not read as degrees (-25.41, 25.41 S or 25°24'S).`
+      : (collLonT.trim() && lonOut == null) ? `Longitude "${collLonT.trim()}" is not read as degrees (-70.48, 70.48 W or 70°29'W).`
+      : (!!collLatT.trim() !== !!collLonT.trim()) ? 'A point needs both its latitude and its longitude.'
+      : (collAltT.trim() && altOut == null) ? `Altitude "${collAltT.trim()}" is not read as metres or feet between ${ALT_RANGE.min} and ${ALT_RANGE.max} m.` : '';
+    if (collMsg) { moreOpen = true; setTimeout(() => document.getElementById(collMsg.startsWith('Altitude') ? 'f-coll-alt' : collMsg.startsWith('Longitude') ? 'f-coll-lon' : 'f-coll-lat')?.focus(), 0); return; }
     // The medium's question (a step to choose, or a step and a part that disagree) is asked, never fixed (round 138).
     if (mediumProblem(medium)) { mediumOpen = true; setTimeout(() => document.getElementById('f-medium-ask')?.scrollIntoView({ block: 'center' }), 0); return; }
     checking = true;
@@ -298,6 +313,9 @@
         nameAsReceived: nameAsReceived.trim() || (p.aside ? name.trim() : null) || pickReceived,
         fieldNumber: fieldNumber.trim() || null,
         ...(collector.trim() ? { collector: collector.trim().slice(0, 200) } : {}),
+        ...(locality.trim() ? { locality: locality.trim().slice(0, LOCALITY_MAX) } : {}),
+        ...(latOut != null && lonOut != null ? { collLat: latOut, collLon: lonOut } : {}),
+        ...(altOut != null ? { collAltM: altOut } : {}),
         ...(collected.trim() ? { collected: readPartialDate(collected) } : {}),
         ...(readExChain(exChain).length ? { exChain: readExChain(exChain) } : {}),
         ...(clone.trim() ? { clone: clone.trim().slice(0, 80) } : {}),
@@ -329,7 +347,7 @@
         // Mid-batch the toast offers Undo, not Open: a tap on "Open" left the form and its typed plant behind (round sixty; the grower review, 3).
         const undo = { label: 'Undo', run: () => { void Promise.all(recs.map((r) => collection.remove('accession', r.id))).then(() => toast.show(wanted > 1 ? `Undone: the ${wanted} plants removed; their numbers stay reserved.` : `Undone: ${firstId} removed; its number stays reserved.`)); } };
         toast.show(addedWords({ count: wanted, firstId, waterFailed }), waterFailed ? 12000 : 8000, undo);
-        name = ''; taxonKey = null; cultivar = null; kind = 'species'; parentage = null; nameAsReceived = ''; fieldNumber = ''; collector = ''; collected = ''; clone = ''; notes = ''; price = ''; count = 1; useOwnNumber = false; ownNumber = ''; nameArmed = false;
+        name = ''; taxonKey = null; cultivar = null; kind = 'species'; parentage = null; nameAsReceived = ''; fieldNumber = ''; collector = ''; collected = ''; locality = ''; collLatT = ''; collLonT = ''; collAltT = ''; clone = ''; notes = ''; price = ''; count = 1; useOwnNumber = false; ownNumber = ''; nameArmed = false;
         setTimeout(() => document.querySelector<HTMLElement>('.picker input')?.focus(), 0);
         return;
       }
@@ -396,6 +414,14 @@
     <label class="field"><span>Collector <span class="faint">(if known)</span></span><input id="f-collector" type="text" maxlength="200" bind:value={collector} placeholder="e.g. Brack, S." /></label>
     <label class="field"><span>Collected</span><input id="f-collected" type="text" maxlength="10" bind:value={collected} oninput={() => (identMsg = '')} aria-invalid={!!identMsg} aria-describedby={identMsg ? 'f-collected-bad' : undefined} placeholder="2019-03-07, 2019-03 or 2019" />{#if identMsg}<span class="bad small" id="f-collected-bad">{identMsg}</span>{/if}</label>
   </div>
+  <!-- Round 205 (the review hand-off's 85.3): where it, or its seed, was collected; the point and altitude optional. -->
+  <label class="field"><span>Locality <span class="faint">(where it or its seed was collected)</span></span><input id="f-locality" type="text" maxlength={LOCALITY_MAX} bind:value={locality} placeholder="e.g. N of Taltal, Chile" /></label>
+  <div class="three">
+    <label class="field"><span>Latitude</span><input id="f-coll-lat" type="text" inputmode="decimal" maxlength="24" bind:value={collLatT} oninput={() => (collMsg = '')} aria-invalid={!!collMsg && !collMsg.startsWith('Altitude')} aria-describedby={collMsg ? 'f-coll-bad' : undefined} placeholder="-25.41 or 25.41 S" /></label>
+    <label class="field"><span>Longitude</span><input id="f-coll-lon" type="text" inputmode="decimal" maxlength="24" bind:value={collLonT} oninput={() => (collMsg = '')} aria-invalid={!!collMsg && !collMsg.startsWith('Altitude')} aria-describedby={collMsg ? 'f-coll-bad' : undefined} placeholder="-70.48 or 70.48 W" /></label>
+    <label class="field"><span>Altitude</span><input id="f-coll-alt" type="text" inputmode="decimal" maxlength="16" bind:value={collAltT} oninput={() => (collMsg = '')} aria-invalid={collMsg.startsWith('Altitude')} aria-describedby={collMsg ? 'f-coll-bad' : undefined} placeholder="300 m or 980 ft" /></label>
+  </div>
+  {#if collMsg}<p class="bad small" id="f-coll-bad" role="alert">{collMsg}</p>{/if}
   <div class="two">
     <label class="field"><span>Ex <span class="faint">(earlier holders)</span></span><input id="f-ex" type="text" maxlength="400" bind:value={exChain} placeholder="ex Devon, ex Mesa Garden" /></label>
     <label class="field"><span>Clone</span><input id="f-clone" type="text" maxlength="80" bind:value={clone} placeholder="e.g. clone A" /></label>
@@ -501,7 +527,8 @@
   .ownrow.mother > :global(.pc) { flex: 2 1 240px; }
   .ownrow select { width: 100%; font: inherit; font-size: var(--fs-md); padding: 8px 11px; min-height: var(--tap); border: 1px solid var(--rule); border-radius: var(--r); background: var(--card); color: var(--ink); }
   .ownrow input[type='text'] { width: 100%; font: inherit; font-size: var(--fs-md); padding: 8px 11px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--card); color: var(--ink); }
-  @media (max-width: 520px) { .two { grid-template-columns: 1fr; } }
+  .three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 16px; align-items: start; }
+  @media (max-width: 520px) { .two { grid-template-columns: 1fr; } .three { grid-template-columns: 1fr 1fr; } }
   /* Round eighty-seven, stage-3 integration (DESIGN-87: data looks like data, no chips): a number as plain figures. */
   .accno { background: none; padding: 0; border-radius: 0; font-variant-numeric: tabular-nums lining-nums; }
   /* The "…" at the start of the number's held room. */

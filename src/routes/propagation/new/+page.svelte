@@ -360,7 +360,7 @@
     <div class="two">
       <label class="field"><span>Seed from</span><input id="s-from" type="text" bind:value={sourceFrom} placeholder="Seller, society exchange, own pollination" /></label>
       <label class="field"><span>Field number</span><input id="s-fn" type="text" bind:value={fieldNumber} placeholder="e.g. KK 1462: carried to every plant potted up" /></label>
-      <label class="field"><span>Lot</span><input id="s-ref" type="text" bind:value={sourceRef} placeholder="the seller's lot code" /></label>
+      <label class="field"><span>Lot</span><input id="s-ref" type="text" bind:value={sourceRef} placeholder="the seller's or the exchange's lot number" /></label>
     </div>
     <label class="field"><span>Seed provenance</span>
       <select id="s-prov" bind:value={provenance}>

@@ -609,6 +609,8 @@
   {#if !auditing}
   <ul class="spacerows">
     <li><a href="/labels?space={encodeURIComponent(id)}" id="space-label"><span class="t">A label for this space</span><span class="small muted">its code opens this page; one scan for a bench, as a plant's label is one for a pot</span></a></li>
+    <!-- Round 211 (85.5): a photograph of each plant here, one after the other, each also counted as seen. -->
+    {#if deep.some((a) => a.status === 'growing')}<li><a href="/plants/round?space={encodeURIComponent(id)}" id="space-photo-round"><span class="t">Photo round</span><span class="small muted">photograph each plant here in turn; each photographed is counted as seen</span></a></li>{/if}
     {#if deep.length}<li><button type="button" id="audit-start" onclick={startAudit}><span class="t">Audit</span><span class="small muted">tick what you can see · {lastAudit ? `last done ${lastAudit}` : 'never audited'}</span></button></li>{/if}
   </ul>
   {/if}

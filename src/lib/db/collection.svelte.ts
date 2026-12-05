@@ -61,6 +61,7 @@ const metaRefused = (e: unknown): e is Error & { key: string } => e instanceof E
 export const FOLLOW_HELD_MS = 86_400_000;
 import { tag36, tagIs } from '$core/tag'; // and a label's identity tag (round eighty-seven, the stage 3 fixes)
 import { isRecordedTime } from '$core/when';
+import { ownFieldsOf, ownSettingId, ownKeyOf, ownValue, foldName, OWN_PREFIX, type OwnField } from '$core/own-fields';
 import { byNumberNewest } from './number-order';
 import { storageErrorText } from './storage-error';
 import { replacedNotes as replacedNotesIn, type ReplacedNotes } from '$core/notes';
@@ -190,7 +191,7 @@ class Collection {
         : kind === 'event' ? named(`A log line (${EVENT_LABEL[f('t') as keyof typeof EVENT_LABEL] ?? (f('t') || 'an entry')})`, plantWords(f('acc')), f('d'))
         : kind === 'photo' ? named('A photograph', plantWords(f('acc') || f('sowing')), f('d') ? `taken ${f('d')}` : '')
         : kind === 'taxon' ? `Your notes on ${f('name') || 'a species'}`
-        : kind === 'setting' ? (id.startsWith(KEPT_NUMBERS) ? 'The numbers kept from a replacement' : id.startsWith(PIN_RECORD) ? `A pinned view${f('label') ? ` (${f('label')})` : ''}` : id === GROWER_SETTING ? "Your grower's key and the name you sign with" : 'The numbering scheme') : 'A record';
+        : kind === 'setting' ? (id.startsWith(KEPT_NUMBERS) ? 'The numbers kept from a replacement' : id.startsWith(PIN_RECORD) ? `A pinned view${f('label') ? ` (${f('label')})` : ''}` : id === GROWER_SETTING ? "Your grower's key and the name you sign with" : id.startsWith(OWN_PREFIX) ? `A field of your own${f('name') ? ` (${f('name')})` : ''}` : 'The numbering scheme') : 'A record';
       out.push({ kind, id, label, fields: fieldWords(kind, live) });
     }
     return out;
@@ -421,6 +422,29 @@ class Collection {
     const r = this.state.get(recKey('setting', id));
     return r && !r._deleted ? (r as unknown as Record<string, unknown>) : null;
   }
+  /** Round 207 (85.2): the grower's own fields, named, in slot order ($core/own-fields). */
+  get ownFields(): OwnField[] { return ownFieldsOf((id) => this.settingRecord(id)); }
+  /**
+   * The slot a new field of this name takes, or null: a removed field of the same name takes its own slot back, with its
+   * values; otherwise the first slot no field is named in and no plant holds a value in, so a new field never shows a
+   * removed one's values under its name.
+   */
+  ownSlotFor(name: string): number | null {
+    const named = new Set(this.ownFields.map((o) => o.slot));
+    const free = [1, 2, 3, 4, 5].filter((s) => !named.has(s));
+    const back = free.find((s) => { const r = this.state.get(recKey('setting', ownSettingId(s))); return !!r && !!r._deleted && typeof r.name === 'string' && foldName(r.name) === foldName(name); });
+    if (back != null) return back;
+    const held = (s: number) => { const k = ownKeyOf(s); for (const r of this.state.values()) if (r.kind === 'accession' && !r._deleted && ownValue(r as unknown as Record<string, unknown>, k)) return true; return false; };
+    return free.find((s) => !held(s)) ?? null;
+  }
+  /** Names a field in its slot, or renames it: the values on the plants stay with the slot. */
+  async nameOwnField(slot: number, name: string): Promise<void> {
+    const id = ownSettingId(slot);
+    if (this.settingRemoved(id)) await this.restore('setting', id);
+    await this.put('setting', id, { name: name.trim() });
+  }
+  /** Removes a field's name; the plants keep their values, unshown, until a field is named in the slot again. */
+  async removeOwnField(slot: number): Promise<void> { await this.remove('setting', ownSettingId(slot)); }
   get grower(): { key: string; name: string | null; usda?: string | null; koppen?: string | null } | null {
     const r = this.state.get(recKey('setting', GROWER_SETTING));
     return r && !r._deleted && typeof r.key === 'string' ? { key: r.key, name: typeof r.name === 'string' ? r.name : null, usda: typeof r.usda === 'string' ? r.usda : null, koppen: typeof r.koppen === 'string' ? r.koppen : null } : null;
@@ -1795,6 +1819,11 @@ class Collection {
    * record was made (not the acquisition date, which for a collection entered late is years back), so a plant entered
    * this week is not overdue. `lastWatered` is the date itself, null when none.
    */
+  /** The day of a plant's latest line of a kind dated today or before, from its own log; null when none is recorded (round 203; the review hand-off's 85.6). */
+  lastLine(acc: string, t: PlantEvent['t']): string | null {
+    const today = localDate();
+    return this.events(acc).find((e) => e.t === t && e.d <= today)?.d ?? null;
+  }
   lastWatered(acc: string): string | null {
     const today = localDate();
     return this.events(acc).find((e) => e.t === 'water' && e.d <= today)?.d ?? null;

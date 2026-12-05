@@ -8,6 +8,7 @@ import type { AccStatus, NameKind, Provenance } from '$lib/db/types';
 import { parseName } from '$core/names';
 import { yearOf } from '$core/year';
 import type { IdentFields } from '$core/identity';
+import type { OwnKey } from '$core/own-fields';
 
 export interface ImportRow {
   /** Stable for the review list. */
@@ -36,6 +37,8 @@ export interface ImportRow {
   form: string | null;
   /** The identity and provenance fields the sheet gave, each read (round eighty-seven, t1; $core/identity's readIdentCells). */
   ident?: IdentFields;
+  /** The grower's own fields the sheet gave (round 207; $core/own-fields), each as written. */
+  own?: Partial<Record<OwnKey, string>>;
   /**
    * The number of the plant this one was taken from, as the sheet gave it, and how (one of `MOTHER_HOW`), from the
    * backup's "taken from" and "taken as" (round eighty-seven, F4). The number is read as a plant's after the plants land:

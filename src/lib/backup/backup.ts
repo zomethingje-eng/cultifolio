@@ -10,7 +10,8 @@ import { materialise, apply, live, known, readChanges, changeError, isComplete, 
 import { kindOf, accNo, sowNo, EVENT_LABEL, MEASURES, KEPT_NUMBERS, type Accession, type Photo, type Sowing, type PlantEvent } from '$lib/db/types';
 import { MAX_PHOTO_BYTES, SEAL_OVERHEAD } from '$lib/sync/limits';
 import { isAttachmentRecord } from '$lib/attach/attach';
-import { PLANT_COLUMNS, plantCtx, plantNoOf } from './plant-columns';
+import { PLANT_COLUMNS, plantCtx, plantNoOf, type PlantColumn } from './plant-columns';
+import { ownFieldsOf, ownValue } from '$core/own-fields';
 import { isPastStamp } from '$core/hlc';
 import { isRecordedTime } from '$core/when';
 import { BACKUP_FORMAT, BACKUP_V, Manifest, ChangeRow, photoPath, thumbPath } from './format';
@@ -491,15 +492,27 @@ const locPath = (state: Map<string, Record_>, id: string | null | undefined, see
 const csvSheet = (head: string[], rows: string[]) => '\ufeff' + [head.join(','), ...rows].join('\r\n') + '\r\n';
 
 /** The plants as a flat sheet: one row each, the fields a person would want in a spreadsheet. */
+/**
+ * The plants sheet's columns for this collection: the app's own, then (round 207; 85.2) each of the grower's own fields
+ * under the name the grower gave it, then the record id, still last. The import reads a column of that name back into the
+ * field of that name.
+ */
+export function plantColumnsOf(state: Map<string, Record_>): PlantColumn[] {
+  const own = ownFieldsOf((id) => { const r = state.get(`setting:${id}`); return r && !r._deleted ? (r as unknown as Record<string, unknown>) : null; });
+  const last = PLANT_COLUMNS[PLANT_COLUMNS.length - 1];
+  return [...PLANT_COLUMNS.slice(0, -1), ...own.map((f): PlantColumn => ({ head: f.name, cell: (a) => ownValue(a as unknown as Record<string, unknown>, f.key) })), last];
+}
+
 export function plantsCsv(accs: Array<Accession & Record_>, state: Map<string, Record_>): string {
   // One column a field, from one table (round eighty-seven, t3; plan F11: $lib/backup/plant-columns): the record's
   // identity last, so two plants under one number (two devices gave it out offline) are two rows that a reader and an
   // import can tell apart (round sixty; the data review's 12).
   const ctx = plantCtx(state, (id) => locPath(state, id));
+  const cols = plantColumnsOf(state);
   const rows = [...accs]
     .sort((a, b) => accNo(a).localeCompare(accNo(b)))
-    .map((a) => PLANT_COLUMNS.map((c) => csvCell(c.cell(a, ctx))).join(','));
-  return csvSheet(PLANT_COLUMNS.map((c) => c.head), rows);
+    .map((a) => cols.map((c) => csvCell(c.cell(a, ctx))).join(','));
+  return csvSheet(cols.map((c) => c.head), rows);
 }
 
 /**

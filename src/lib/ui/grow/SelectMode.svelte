@@ -19,7 +19,8 @@
   import { toast } from '$lib/ui/toast.svelte';
   import { focusNext } from '$lib/ui/focus';
   import SpeciesName from '$lib/ui/SpeciesName.svelte';
-  import { archivePlants, undoArchive, type Archived } from '$lib/ui/grow/select-actions';
+  import { archivePlants, undoArchive, recordOnPlants, setOnPlants, undoSet, BULK_KINDS, type Archived, type BulkKind, type SetStore } from '$lib/ui/grow/select-actions';
+  import { EVENT_LABEL, PROVENANCES, PROV_LABEL } from '$lib/db/types';
   /**
    * `start`: open in select mode, as `/plants?place=<id>&select=1` asks (round sixty-one; the grower review, 7). Read as it
    * changes, not once at mount: the page reads the address in its own onMount, after this one's, so a "Select these"
@@ -39,6 +40,50 @@
   let moveTo = $state('');
   let moveWhy = $state('');
   let confirmArchive = $state(false);
+  /**
+   * Round 209 (the review hand-off's 85.1): a line recorded on every ticked plant, and the source or the provenance set on
+   * them, each one commit with its Undo.
+   */
+  let recording = $state(false);
+  let recKind = $state<BulkKind>('feed');
+  let recDate = $state(localDate());
+  let recNote = $state('');
+  let recUsed = $state('');
+  let setting = $state(false);
+  let setField = $state<'sourceFrom' | 'provenance'>('sourceFrom');
+  let setValue = $state('');
+  const setStore: SetStore = { accession: (id) => collection.accession(id) as unknown as Record<string, unknown> | undefined, putWith: (k, id, f, e, a = []) => { const all = [{ kind: k, id, fields: f }, ...a]; const ids = new Set(all.map((x) => x.id)); const shared = all.flatMap((x) => collection.sharedWith(x.id, x.fields)).filter((x) => !ids.has(x.id) && (ids.add(x.id), true)); return collection.putWith(k, id, f, e, [...a, ...shared]); } }; // the provenance and the source are the accession's: its other plants take them too, as Edit writes them
+  async function openRecord() { if (busy || !chosen.length) return; recording = true; recDate = localDate(); await focusNext('#sel-rec-kind'); }
+  async function closeRecord() { recording = false; recNote = ''; recUsed = ''; await focusNext('#sel-record'); }
+  async function recordChosen() {
+    if (busy) return;
+    const list = chosen.filter((a) => a.status !== 'dead');
+    if (!list.length || !/^\d{4}-\d{2}-\d{2}$/.test(recDate)) return;
+    busy = true;
+    try {
+      const ids = await recordOnPlants(collection, list.map((a) => a.id), { t: recKind, d: recDate, note: recNote, used: recUsed });
+      await closeRecord();
+      toast.show(`${EVENT_LABEL[recKind]} recorded on ${ids.length} ${ids.length === 1 ? 'plant' : 'plants'}.`, 8000, { label: 'Undo', run: () => { void collection.removeEvents(ids).then(() => toast.show('Undone: the lines are removed.')); } });
+    } catch (e) {
+      toast.show(`Not recorded: ${collection.lastWriteError ?? (e instanceof Error ? e.message : String(e))}.`);
+    } finally { busy = false; }
+  }
+  async function openSet() { if (busy || !chosen.length) return; setting = true; setValue = ''; await focusNext('#sel-set-field'); }
+  async function closeSet() { setting = false; await focusNext('#sel-set'); }
+  async function setChosen() {
+    if (busy || !chosen.length) return;
+    const v = setValue.trim() ? setValue.trim().slice(0, 200) : null;
+    if (setField === 'provenance' && !v) return;
+    busy = true;
+    try {
+      const done = await setOnPlants(setStore, chosen.map((a) => a.id), setField, v);
+      await closeSet();
+      const what = setField === 'sourceFrom' ? 'Source' : 'Provenance';
+      toast.show(done.before.length ? `${what} set on ${done.before.length} ${done.before.length === 1 ? 'plant' : 'plants'}.` : `${what} was already that.`, 8000, done.before.length ? { label: 'Undo', run: () => { void undoSet(setStore, done).then((n) => toast.show(n ? 'Undone: each is as it was.' : 'Nothing to undo: they were changed since.')); } } : null);
+    } catch (e) {
+      toast.show(`Not set: ${collection.lastWriteError ?? (e instanceof Error ? e.message : String(e))}.`);
+    } finally { busy = false; }
+  }
   /** Remove, with a count and a confirm (round 181; the review hand-off's 75.6): a first import gone wrong is mended at once. */
   let confirmRemove = $state(false);
   $effect(() => {
@@ -264,6 +309,23 @@
         <p class="sheetfoot"><a href="/places#add">+ New space</a><button class="btn" type="button" onclick={closeMove}>Cancel</button></p>
         {#if moveWhy}<span class="small why" id="sel-move-why">{moveWhy}</span>{/if}
       </div>
+    {:else if recording}
+      <div class="moveto" role="group" aria-labelledby="sel-rec-h">
+        <p class="movelab" id="sel-rec-h">Record on {chosen.length} {chosen.length === 1 ? 'plant' : 'plants'}</p>
+        <label class="small">What <select id="sel-rec-kind" bind:value={recKind}>{#each BULK_KINDS as k (k)}<option value={k}>{EVENT_LABEL[k]}</option>{/each}</select></label>
+        <label class="small">Day <input id="sel-rec-date" type="date" bind:value={recDate} max={localDate()} /></label>
+        {#if recKind === 'treat'}<label class="small">Product <input id="sel-rec-used" type="text" maxlength="200" bind:value={recUsed} /></label>{/if}
+        <label class="small">Note <input id="sel-rec-note" type="text" maxlength="2000" bind:value={recNote} /></label>
+        <button class="btn pri" type="button" id="sel-rec-yes" onclick={recordChosen} aria-disabled={busy}>Record</button><button class="btn" type="button" onclick={closeRecord}>Cancel</button>
+      </div>
+    {:else if setting}
+      <div class="moveto" role="group" aria-labelledby="sel-set-h">
+        <p class="movelab" id="sel-set-h">Set on {chosen.length} {chosen.length === 1 ? 'plant' : 'plants'}</p>
+        <label class="small">Field <select id="sel-set-field" bind:value={setField} onchange={() => (setValue = setField === 'provenance' ? 'unknown' : '')}><option value="sourceFrom">Source</option><option value="provenance">Provenance</option></select></label>
+        {#if setField === 'provenance'}<label class="small">To <select id="sel-set-value" bind:value={setValue}>{#each PROVENANCES as p (p)}<option value={p}>{PROV_LABEL[p]}</option>{/each}</select></label>
+        {:else}<label class="small">To <input id="sel-set-value" type="text" maxlength="200" bind:value={setValue} placeholder="empty clears it" /></label>{/if}
+        <button class="btn pri" type="button" id="sel-set-yes" onclick={setChosen} aria-disabled={busy}>Set</button><button class="btn" type="button" onclick={closeSet}>Cancel</button>
+      </div>
     {:else if confirmRemove}
       <span>Remove {chosen.length} {chosen.length === 1 ? 'plant' : 'plants'}? {chosen.length === 1 ? 'It goes' : 'They go'} to No longer held, Removed, and can be brought back from there.</span><button class="btn danger" type="button" id="sel-remove-yes" onclick={removeChosen} aria-disabled={busy}>Yes, remove {chosen.length}</button><button class="btn" type="button" id="sel-remove-keep" onclick={keepRemove}>Keep</button>
     {:else if confirmArchive}
@@ -271,6 +333,8 @@
     {:else}
       <button class="btn pri" type="button" id="sel-water" onclick={water} aria-disabled={busy || !growing.length}>Water</button>
       <button class="btn" type="button" id="sel-move" onclick={openMove} aria-disabled={busy || !chosen.length}>Move to a space</button>
+      <button class="btn" type="button" id="sel-record" onclick={openRecord} aria-disabled={busy || !chosen.length}>Record…</button>
+      <button class="btn" type="button" id="sel-set" onclick={openSet} aria-disabled={busy || !chosen.length}>Set…</button>
       <button class="btn" type="button" id="sel-labels" onclick={labels} aria-disabled={!chosen.length}>Print labels</button>
       <button class="btn" type="button" id="sel-archive" onclick={askArchive} aria-disabled={busy || !growing.length}>Archive</button>
       <button class="btn" type="button" id="sel-remove" onclick={askRemove} aria-disabled={busy || !chosen.length}>Remove{chosen.length ? ` ${chosen.length}` : ''}</button>

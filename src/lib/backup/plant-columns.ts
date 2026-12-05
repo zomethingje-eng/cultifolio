@@ -11,6 +11,7 @@
  * The import reads the base columns back by their heads, but for `sowing` (src/lib/import/csv.ts); a column it does not take back is
  * marked `own`, and the import names it apart rather than adding it to each plant's notes.
  */
+import { collectedAtOf } from '$core/collected-at';
 import { kindOf, accNo, sowNo, type Accession, type Sowing } from '$lib/db/types';
 import { seasonOf } from '$core/season';
 import { attachmentOf, DOC_WORDS } from '$lib/attach/attach';
@@ -142,7 +143,18 @@ const R138: PlantColumn[] = [
   { head: 'coldest night come through C', cell: (a, c) => cameThrough(c.cold?.get(a.id) ?? [])?.lowC ?? null, own: true }
 ];
 
-export const PLANT_COLUMNS: readonly PlantColumn[] = [...BASE, ...EARLIER, ...T1, ...T2, ...T3, ...R138, { head: 'id', cell: (a) => a.id }];
+/**
+ * Round 205 (the review hand-off's 85.3): where it, or its seed, was collected: the locality as written, the point in
+ * decimal degrees (north and east positive) and the altitude in metres. The import reads them back by these heads.
+ */
+const R205: PlantColumn[] = [
+  { head: 'locality', cell: (a) => collectedAtOf(a).locality },
+  { head: 'latitude', cell: (a) => collectedAtOf(a).lat },
+  { head: 'longitude', cell: (a) => collectedAtOf(a).lon },
+  { head: 'altitude m', cell: (a) => collectedAtOf(a).altM }
+];
+
+export const PLANT_COLUMNS: readonly PlantColumn[] = [...BASE, ...EARLIER, ...T1, ...T2, ...T3, ...R138, ...R205, { head: 'id', cell: (a) => a.id }];
 /** The heads the import names apart: the record's links inside the collection that wrote it, and the columns it does not read back. */
 export const OWN_HEADS: readonly string[] = ['sowing', 'id', ...PLANT_COLUMNS.filter((c) => c.own).map((c) => c.head)];
 /** The heads the import lists apart as restating other columns (round eighty-seven, t1). */

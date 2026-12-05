@@ -52,7 +52,7 @@ test('r62g 1: "Use it" keeps what the sheet said beyond the species, and is name
 });
 
 test('r62g 2: a choice changed after "Check names" reads the sheet again at once, says so, and is what is added (the records review, 6; the grower review, 5; A19)', async ({ page }) => {
-  await sheet(page, 'species,acquired,locality\nCopiapoa cinerea,09/03/2024,Taltal\n');
+  await sheet(page, 'species,acquired,habitat\nCopiapoa cinerea,09/03/2024,Taltal\n'); // habitat, a column no field takes: locality is a field since round 205 (moved)
   await page.locator('input[name=imp-date-order][value=dmy]').check();
   await page.locator('#imp-check').click();
   await page.locator('#imp-review-h').waitFor();

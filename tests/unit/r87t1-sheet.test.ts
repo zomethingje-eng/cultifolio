@@ -85,13 +85,14 @@ describe('r87t1 sheet 3: a sheet imported before this round finds its plants aga
     const before = { ...now };
     delete before.collector;
     delete before.exChain; // round eighty-six had no such fields: both were columns no field takes
+    delete before.locality; // nor any round before 205, which makes the locality a field (moved)
     const a = rowsFromSheet(sheet, now, true, '2026-11-09').rows;
     const b = rowsFromSheet(sheet, before, true, '2026-11-09').rows;
     expect(a.map((r) => r.importKeys)).toEqual(b.map((r) => r.importKeys));
     expect(a.map((r) => r.importKeysBare)).toEqual(b.map((r) => r.importKeysBare));
-    // Now a field, not a note: the collector is in its field, the locality still in the notes.
-    expect(a[0].notes).toBe('Locality: Kimberley');
-    expect(a[0].ident).toEqual({ collector: 'Brack, S.', exChain: ['Devon'] });
+    // Now fields, not notes: the collector and (round 205) the locality are in their fields.
+    expect(a[0].notes ?? null).toBeNull();
+    expect(a[0].ident).toEqual({ collector: 'Brack, S.', exChain: ['Devon'], locality: 'Kimberley' });
   });
 });
 

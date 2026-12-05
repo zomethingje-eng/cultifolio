@@ -7,6 +7,7 @@ import type { PastedLine } from './paste';
 import { readPrice } from '$lib/ui/grow/spend';
 import { blankRow, keyLines, keySheet, numberKey, type AltCells, type ImportRow } from './plan';
 import { plantNumberProblem } from '$core/accession';
+import { OWN_VALUE_MAX, type OwnKey } from '$core/own-fields';
 
 /**
  * A name cell as the reference and the collection read it (round sixty-two, second pass; the verification grower
@@ -161,6 +162,8 @@ export interface SheetOpts {
   dateOrder?: DateOrder;
   /** Columns no field takes, added to each plant's notes as "Column: value": all of them unless the grower says otherwise (`unmappedColumns`; [] for none). */
   extra?: Array<{ i: number; name: string }>;
+  /** Columns named as one of the grower's own fields (round 207; `ownColumns`): each read into its field, never into the notes. */
+  own?: Array<{ i: number; key: OwnKey; name: string }>;
 }
 
 /** Text added to a plant's notes, after what the notes column holds: one line each. */
@@ -193,11 +196,13 @@ export function rowsFromSheet(rows: string[][], m: Mapping, header: boolean, tod
   let noName = 0;
   let repeatedHeader = 0;
   const head = header ? (rows[0] ?? []).map((c) => cellText(c).toLowerCase()) : null;
-  const extra = opts.extra ?? unmappedColumns(rows, m, header).extra;
+  const own = opts.own ?? [];
+  const extra = (opts.extra ?? unmappedColumns(rows, m, header).extra).filter((c) => !own.some((o) => o.i === c.i));
   // The identity columns (round eighty-seven, t1) enter a line's import key as a column no field takes would, "Collector:
   // Brack, S.", in the sheet's own column order: before this round they were such columns, and a sheet imported then must
   // find its plants again now, not add them twice.
-  const keyed = [...extra, ...IDENT_FIELDS.filter((f) => m[f] !== undefined && m[f]! >= 0).map((f) => ({ i: m[f]!, name: (header ? cellText(rows[0]?.[m[f]!]) : '') || `Column ${m[f]! + 1}` }))].sort((x, y) => x.i - y.i);
+  // A column of the grower's own fields (round 207) enters it the same way: before it was named, it was such a column.
+  const keyed = [...extra, ...own.map((o) => ({ i: o.i, name: o.name })), ...IDENT_FIELDS.filter((f) => m[f] !== undefined && m[f]! >= 0).map((f) => ({ i: m[f]!, name: (header ? cellText(rows[0]?.[m[f]!]) : '') || `Column ${m[f]! + 1}` }))].sort((x, y) => x.i - y.i);
   /** Each line's import key cells, and the other keys a plant of it may have been filed under (`keyCellsOf`). */
   const cellsOf: Array<{ cells: string[]; alts: AltCells[]; bare?: string[] }> = [];
   // A Cultifolio plants.csv names each plant's record in its id column: read back into the collection that wrote it, a
@@ -279,6 +284,13 @@ export function rowsFromSheet(rows: string[][], m: Mapping, header: boolean, tod
       if (got.fields.deacc && r.status === 'growing') r.status = deaccStatus(got.fields.deacc);
     }
     // Every column no field takes, in the notes as "Locality: Totoral, Chile": nothing in the sheet is dropped unseen.
+    // The grower's own fields (round 207), as written; a value too long for its field is said and kept in the notes.
+    for (const o of own) {
+      const t = cellText(cells[o.i]);
+      if (!t) continue;
+      if (t.length > OWN_VALUE_MAX) { r.problems.push(`${o.name} is longer than ${OWN_VALUE_MAX} characters; kept in the notes`); addNote(r, `${o.name}: ${t}`); }
+      else (r.own ??= {})[o.key] = t;
+    }
     const extras: string[] = [];
     for (const c of extra) { const t = cellText(cells[c.i]); if (t) addNote(r, `${c.name}: ${t}`); }
     for (const c of keyed) { const t = cellText(cells[c.i]); if (t) extras.push(`${c.name}: ${t}`); }

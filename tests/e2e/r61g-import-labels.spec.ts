@@ -74,15 +74,15 @@ test('r61g 4: a sheet\'s unmatched columns are listed and kept, its dates asked 
   const N = inWebKit() ? 60 : 300;
   allowWrites(N * 70 * WEBKIT_MS_PER_REQUEST);
   const names = ['Copiapoa cinerea', 'Copiapoa humilis', 'Lithops lesliei', 'Welwitschia mirabilis', 'Mammillaria cf. bombycina'];
-  const lines = ['Acc No.,Genus,Species,Locality,Date Acq.,Notes'];
-  for (let i = 1; i <= N; i++) { const [g, s] = names[i % names.length].split(/ (.*)/); lines.push(`${String(i).padStart(4, '0')},${g},${s},"Locality ${i}, Chile",${i === 7 ? '09/03/2024' : i === 8 ? 'August 2017' : '2024-05-01'},note ${i}`); }
+  const lines = ['Acc No.,Genus,Species,Habitat,Date Acq.,Notes'];
+  for (let i = 1; i <= N; i++) { const [g, s] = names[i % names.length].split(/ (.*)/); lines.push(`${String(i).padStart(4, '0')},${g},${s},"Habitat ${i}, Chile",${i === 7 ? '09/03/2024' : i === 8 ? 'August 2017' : '2024-05-01'},note ${i}`); }
   await page.goto('/plants/import');
   await ready(page);
   await page.click('#imp-mode-csv');
   await openDisclosure(page, '#imp-csv-paste-box');
   await page.fill('#imp-csv-text', lines.join('\n'));
   await page.click('#imp-csv-read');
-  await expect(page.locator('#imp-unmapped')).toContainText('Not matched to a field: Locality');
+  await expect(page.locator('#imp-unmapped')).toContainText('Not matched to a field: Habitat'); // Habitat: Locality is a field since round 205 (moved)
   await expect(page.locator('#imp-extra')).toBeChecked();
   await expect(page.locator('#imp-dates')).toContainText('One date in this sheet, like 09/03/2024');
   await page.getByRole('radio', { name: /^Day first/ }).check();
@@ -115,10 +115,10 @@ test('r61g 4: a sheet\'s unmatched columns are listed and kept, its dates asked 
   // Known by the import keys on the plants since round sixty-two: left out and counted, not a "looks already imported" guess.
   await expect(page.locator('#imp-done-lines')).toContainText(`${N} lines were imported before`, { timeout: 60_000 });
   await expect(page.locator('#imp-add')).toHaveText('Add 0 plants');
-  // What the first run kept: the locality in the notes, the date read day first, the month-only date at its precision.
+  // What the first run kept: the habitat in the notes, the date read day first, the month-only date at its precision.
   await page.goto('/plants/0007');
   await ready(page);
-  await expect(page.locator('main')).toContainText('Locality: Locality 7, Chile');
+  await expect(page.locator('main')).toContainText('Habitat: Habitat 7, Chile');
   await expect(page.locator('main')).toContainText('2024-03-09');
   await page.goto('/plants/0008');
   await ready(page);

@@ -245,7 +245,7 @@ export async function purgeDue(platform: Platform, now: string): Promise<void> {
   if (!r2) return;
   try {
     const a = await registry<{ rids: string[] }>(platform, { op: 'purge-due', day: utcDay(now) });
-    for (const rid of a.rids ?? []) await r2.delete([`growers/v1/report/${rid}.json`, `growers/v1/photo/${rid}`]);
+    for (const rid of a?.rids ?? []) await r2.delete([`growers/v1/report/${rid}.json`, `growers/v1/photo/${rid}`]);
   } catch (e) { console.error('growers: withdrawn texts not purged', e); }
 }
 
@@ -260,7 +260,7 @@ export async function exportDue(platform: Platform, now: string): Promise<void> 
   try {
     const day = utcDay(now);
     const a = await registry<{ rows: Record<string, unknown> | null }>(platform, { op: 'export-due', day });
-    if (a.rows) await r2.put(`growers/v1/registry/${day}.json`, JSON.stringify({ day, at: now, rows: a.rows }), { httpMetadata: { contentType: 'application/json' } });
+    if (a?.rows) await r2.put(`growers/v1/registry/${day}.json`, JSON.stringify({ day, at: now, rows: a.rows }), { httpMetadata: { contentType: 'application/json' } });
   } catch (e) { console.error('growers: the registry was not copied out', e); }
 }
 
@@ -270,10 +270,13 @@ export async function copyLog(platform: Platform, n = 5): Promise<void> {
   if (!r2) return;
   try {
     const a = await registry<{ entries: Array<{ key: string; entry: unknown }> }>(platform, { op: 'log-newest', n });
-    for (const { key, entry } of a.entries) await r2.put(`growers/v1/log/${key.slice(4)}.json`, JSON.stringify(entry), { httpMetadata: { contentType: 'application/json' } });
+    for (const { key, entry } of a?.entries ?? []) await r2.put(`growers/v1/log/${key.slice(4)}.json`, JSON.stringify(entry), { httpMetadata: { contentType: 'application/json' } });
   } catch (e) { console.error('growers: the log was not copied out', e); }
 }
 
+// Round 213 (the deploy of 941092c, 4 December): an object still on the previous build answers an op it does not know
+// with undefined. Each reply of an op added since (purge-due's before it too) is read with `?.`, so such an answer reads
+// as nothing to do, never as a TypeError (purge-due, export-due and log-newest above; genus-live in growers-read.ts).
 export const editorKeyOf = (request: Request) => request.headers.get('x-editor-key');
 
 /** A fault the owner should hear of, counted by kind in the counter object "vaults" (round 169: a wrong key at the desk). */

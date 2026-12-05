@@ -89,7 +89,7 @@ describe('plants.csv', () => {
   it('the old columns in their old order, the new before the id', () => {
     const heads = PLANT_COLUMNS.map((c) => c.head);
     const i = heads.indexOf('papers');
-    expect(heads.slice(i + 1)).toEqual(['mineral share', 'medium parts', 'pot', 'why this medium', 'coldest night come through C', 'id']);
+    expect(heads.slice(i + 1)).toEqual(['mineral share', 'medium parts', 'pot', 'why this medium', 'coldest night come through C', 'locality', 'latitude', 'longitude', 'altitude m', 'id']); // round 205 adds four before the id (moved)
     expect(heads.indexOf('number')).toBe(0);
     expect(PLANT_COLUMNS.filter((c) => ['mineral share', 'pot', 'coldest night come through C'].includes(c.head)).every((c) => c.own)).toBe(true);
   });

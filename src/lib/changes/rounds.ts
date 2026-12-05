@@ -109,6 +109,85 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 213,
+    date: '2026-12-04',
+    reader: 'The daily copies of the growers\' registry are now kept for 30 days, and the about page says so.',
+    lines: [
+      'Each day\'s copy of the registry of growers and reports is deleted 30 days after it is written.',
+      'The copies of the editor\'s acts are kept.',
+      'A backup made by the version before restores into this one whole, tested on a file that version wrote.'
+    ]
+  },
+  {
+    n: 211,
+    date: '2026-12-04',
+    reader: 'A photo round steps through a space photographing each plant, and Batches can list the seed you can offer an exchange.',
+    lines: [
+      'From a space\'s page, the photo round shows each plant in turn: Photograph, Skip or Not here.',
+      'A photograph is kept with that plant and counts it as seen, as the space\'s Audit does.',
+      'Seed I can offer lists your plants that set seed in a year, to copy or download for a seed exchange.',
+      'A label\'s source line now carries the lot number, and the batch form asks for the seller\'s or the exchange\'s lot number.'
+    ]
+  },
+  {
+    n: 209,
+    date: '2026-12-04',
+    reader: 'My plants grows for a large collection: filters, more table columns, a search by family, and lines recorded on many plants at once.',
+    lines: [
+      'Filter by genus, family, source, provenance, year acquired, or plants with a field number; each filter is in the address.',
+      'The table takes more columns, such as family, field number, source, last repotted or flowered, and photographs; each heading sorts.',
+      'The search finds a plant by its family and common names, from the reference entry for its species.',
+      'Select can record a feeding, treatment, repotting or note on every ticked plant, and set their source or provenance, each with Undo.'
+    ]
+  },
+  {
+    n: 207,
+    date: '2026-12-04',
+    reader: 'Name up to five fields of your own in Settings, such as a grade or a tray, and fill them in on each plant.',
+    lines: [
+      'Each shows on the plant under your name for it, and is filled in on its Edit.',
+      'My plants searches them and sorts by each, plants with none stated last.',
+      'The plants.csv sheet writes each as a column under its name, and the import reads it back.',
+      'The import reads a column named as one of your fields, and can make an unmatched column one.',
+      'Renamed, a field keeps its values; removed, the plants keep them until you name it again.'
+    ]
+  },
+  {
+    n: 205,
+    date: '2026-12-04',
+    reader: 'A plant can say where it or its seed was collected: the locality, and if you know them the point and the altitude.',
+    lines: [
+      'Add and Edit take a locality, a latitude and longitude, and an altitude in metres or feet.',
+      'A point is kept only whole, and a figure that cannot be read is refused with its words, never guessed.',
+      'The plant\'s page says "Collected at" with the locality, the point and the altitude in your units.',
+      'Labels can print the locality, and plants.csv carries the four as columns the import reads back.',
+      'A sheet with a Locality column now fills the field instead of the notes.'
+    ]
+  },
+  {
+    n: 203,
+    date: '2026-12-04',
+    reader: "A line in a plant's log can be corrected in place; My plants sorts by repotting and finds plants with no flowering recorded.",
+    lines: [
+      "Edit beside a log line opens it with its values filled in; Save changes that line, and Undo puts it back.",
+      'The line keeps its place in the log and in sync; its kind stays the same.',
+      'My plants can be sorted by the longest since repotted, oldest first, with plants that have none recorded last.',
+      'A filter lists plants with no flowering recorded in the last few years, the number of years yours to choose.',
+      'Both read your own log only, and say that none recorded is not the same as never.'
+    ]
+  },
+  {
+    n: 201,
+    date: '2026-12-04',
+    reader: 'Species pages link to where growers already write about them: societies for orchids, carnivorous plants and trees, and PlantZAfrica.',
+    lines: [
+      'A line under Cultivation searches the sites growers use for this name, each labelled by who writes it.',
+      "Each site is chosen by a fixed rule from Kew's family and description or the native range.",
+      'They are searches, not checked pages, and nothing from them is copied onto this site.',
+      'Some groups have no line yet: the main site for them has no search to link.'
+    ]
+  },
+  {
     n: 199,
     date: '2026-12-04',
     reader: 'Sync sends a session of edits as one batch, a minute after the first or when you leave the page.',

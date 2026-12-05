@@ -34,14 +34,14 @@ const markup = readFileSync(new URL('../../src/routes/about/formats/+page.svelte
 const pageFields = (kind: string): string[] => {
   const m = new RegExp(`<h3 id="f-${kind}">[\\s\\S]*?</h3>([\\s\\S]*?)(?=<h3|</section>)`).exec(markup);
   if (!m) throw new Error(`/about/formats lists no fields for ${kind}`);
-  return [...m[1].matchAll(/<code>([A-Za-z_]+)<\/code>/g)].map((x) => x[1]);
+  return [...m[1].matchAll(/<code>([A-Za-z_][A-Za-z0-9_]*)<\/code>/g)].map((x) => x[1]); // digits too since round 207 (own1 to own5; moved)
 };
 /** The record interfaces as `src/lib/db/types.ts` declares them: the field names, `id` aside, which the page describes once for every kind. */
 const types = readFileSync(new URL('../../src/lib/db/types.ts', import.meta.url), 'utf8');
 const codeFields = (name: string): string[] => {
   const m = new RegExp(`export interface ${name} \\{([\\s\\S]*?)\\n\\}`).exec(types);
   if (!m) throw new Error(`no interface ${name}`);
-  return [...m[1].matchAll(/^\s{2}(?:readonly )?([A-Za-z_]+)\??:/gm)].map((x) => x[1]).filter((f) => f !== 'id');
+  return [...m[1].matchAll(/^\s{2}(?:readonly )?([A-Za-z_][A-Za-z0-9_]*)\??:/gm)].map((x) => x[1]).filter((f) => f !== 'id'); // digits too since round 207 (own1 to own5; moved)
 };
 const namesSrc = readFileSync(new URL('../../src/lib/core/names.ts', import.meta.url), 'utf8');
 const codeUnion = (name: string, src = types): string[] => {

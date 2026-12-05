@@ -82,3 +82,10 @@ that holds it. No report's text and no address is in the copy." r85a's visible w
   run, since the unit tests' store is not workerd's. 2 of 2 first time.
 - Moved: the stand-in stores of r140a, r145a, r149a, r169a, r172a, r173a, r185a and r193a read `start`, `reverse` and
   `limit` as Durable Object storage does.
+
+## Decided after the round
+
+The owner, 4 December 2026, "Yes, all four" (through the coordinator): a 30-day lifecycle rule on
+`growers/v1/registry/`, set by him in the dashboard, and none on `growers/v1/log/` (a sentence on the growers' privacy
+words follows once he says the rule is set); sharp 0.35.5 in devDependencies and `npm audit fix` without `--force`, the
+ws advisory accepted by name, as a round of their own after the current merge is live; 79.8 pushed back (round 199).

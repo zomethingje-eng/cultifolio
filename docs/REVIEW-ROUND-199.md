@@ -2,7 +2,7 @@
 
 Built on track A on 4 December 2026, on track-a at 8ad255b with rounds 185 to 197 beside it, from the review hand-off's
 round 79 (batch 12): finding 79.5, the last of 79 for this track. 79.11 (the service worker's two gaps) is the layout's and
-goes to track B; 79.8 (the build checked before it takes all traffic) is the owner's (below). The finding was read against
+goes to track B; 79.8 (the build checked before it takes all traffic) is pushed back by the owner's decision (below). The finding was read against
 the code first.
 
 ## What was done
@@ -38,14 +38,16 @@ The engine's sync tests (181 in 14 files) pass unchanged: none of them timed a p
 ## Pushed back, or left
 
 - **79.11, the service worker's two gaps.** The worker is registered from the layout, which is track B's; sent there.
-- **79.8, a build checked on its own address before it takes all traffic.** Cloudflare's gradual deployments or the scale
-  Worker; either is a change to how the owner deploys, and his to try. DEPLOY.md's fix-forward line was round 197's.
+- **79.8, a build checked on its own address before it takes all traffic.** Pushed back by the owner's decision of 4
+  December 2026 ("Yes, all four", through the coordinator): no gradual deployment now. The site's traffic is small, and a
+  split serving two versions at once risks two device data formats in use together; a rollback, and the deploy's line on
+  whether going back is safe (round 197, DEPLOY.md section 6), stand.
 - **Pushing on a count of changes as well as on time.** A minute of edits is at most a few hundred changes, well under a
   batch's 16 MiB; a count would add a second rule for no batch saved.
 
 ## For the owner
 
-- 79.8 above: whether to try a gradual deployment (a share of traffic to the new version first) on the next app round.
+- Nothing left: 79.8 decided (above).
 
 ## Tests
 

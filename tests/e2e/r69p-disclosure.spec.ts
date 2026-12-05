@@ -71,6 +71,14 @@ const setups: Record<string, (page: Page) => Promise<Page>> = {
     await page.goto('/plants'); await ready(page);
     return page;
   },
+  // Round 209: My plants with two plants, in the table: the filters' fold and the table's columns.
+  'plants-table': async (page) => {
+    await page.goto('/plants'); await ready(page);
+    await inject(page, [...plant('dp3', '2026-0003', {}), ...plant('dp4', '2026-0004', {})], Date.now() - HOUR);
+    await page.goto('/plants'); await ready(page);
+    await page.getByRole('button', { name: 'Table' }).click();
+    return page;
+  },
   parked: async (page) => {
     // A record whose missing fields are all parked (as r62l's clock 3): its page says "Parked", with Why?.
     await page.goto('/plants'); await ready(page);
