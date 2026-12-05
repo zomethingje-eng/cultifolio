@@ -183,6 +183,33 @@ could undo it on a slow device. It also shut under the reader's hand when Clear 
   `referenceLimit`); r213f 1 FAILED (the drop came first), r213f 2 passed.
 - svelte-check: 0 errors. The unit suite: 7,207 passed.
 
+## r141b, the engines taking turns (5 December, after merge5)
+
+r141b's tests 1 to 3 walk Welwitschia mirabilis through no report, one and three, with exact counts, posting and taking
+reports down on the one server every engine's run shares. Run in every engine side by side, the engines took each
+other's reports down (r141b 2's report page gone in WebKit). No other file makes a report on that species live (r142b and
+r172b post first reports, which wait for the editor), so the collision was r141b with itself.
+
+Two fixes were set aside. Running tests 1 to 3 in Chromium alone (first proposed) runs fewer engines on a growers flow,
+against the owner's rule of 5 December: speed or stability never comes from running fewer tests, and growers' reports
+get the most careful tests. A species for each engine would need five new fixture species in the index, which moves the
+count about fifteen tests and the about pages read (rule 5).
+
+- **The lock.** tests/e2e/helpers/exclusive.ts: a lock file made with O_EXCL under the run's output folder
+  (`test-results/.locks/`), which Playwright empties at each run's start, so no lock outlives its run. r141b takes
+  `species-welwitschia` in beforeAll, with the hook's own time (15 minutes, so the wait never eats a test's), and gives it
+  back in afterAll, which runs even when a test fails. A lock older than three minutes, longer than any turn seen (under
+  40 s), is broken and the breaking logged with whose it was. A release never removes another's lock. Every engine runs
+  every test; each waits for the others' turns.
+- **r213g**, the helper's unit test: the second taker waits until the first releases; a release frees it; a stale lock is
+  broken and said; a fresh one is not, and a waiter past its time fails naming the lock; a late release leaves another's
+  lock in place. 4 of 4; on 8ebe979, FAILED (no such module).
+- Runs: r141b in Chromium, no retry, 4 of 4; svelte-check 0 errors. In every engine at once (Chromium, phone, WebKit,
+  phone-WebKit and Firefox asked; the phone projects run only tests tagged for phones, so r141b runs in Chromium, WebKit
+  and Firefox, as in the gate), two workers, one each for WebKit and Firefox, no retry: 12 of 12 in 1.2 minutes. Three
+  engines' runs began at once; WebKit's took the lock first and ran its four, then Firefox's, then Chromium's, and no lock
+  was broken.
+
 ## Tests
 
 - `tests/unit/r213a-registry-days.test.ts`: the sentence is on the page, and the code writes the day's copy under the

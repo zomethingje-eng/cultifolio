@@ -11,15 +11,36 @@
  * - The section is in the HTML the server sends (a request without script holds it).
  *
  * On ab59c84: FAILED (no section, no pages).
+ *
+ * Round 213: the engines take turns on the species (see the lock below). On caa347b, across four engines at once: r141b 2
+ * FAILED once in WebKit (its report taken down by another engine's r141b 1).
  */
 import { test, expect, type APIRequestContext } from '@playwright/test';
 import { webcrypto } from 'node:crypto';
 import { newVaultKey } from '../../src/lib/sync/crypto';
 import { ready } from './helpers/smoke';
 import { E2E_EDITOR } from './helpers/editor';
+import { exclusive, type Held } from './helpers/exclusive';
+import { join } from 'node:path';
 
 test.use({ serviceWorkers: 'block' });
 test.describe.configure({ mode: 'serial' });
+/**
+ * Round 213: the file walks Welwitschia mirabilis through its states (no report, one, three) with exact counts, posting
+ * and taking down on the one server every engine's run shares. Run in every engine side by side, the engines took each
+ * other's reports down (5 December: r141b 2's report page gone in WebKit while another engine's r141b 1 cleared the
+ * species). No other file makes a report on this species live (r142b and r172b post first reports, which wait), so the
+ * engines take turns: the species' lock is taken before the first test and given back after the last
+ * (tests/e2e/helpers/exclusive.ts). Every engine runs every test.
+ */
+let held: Held | undefined;
+test.beforeAll(async ({}, info) => {
+  // The wait is the hook's, not a test's: up to four other engines' turns (a turn has taken under 40 s; the stale time is
+  // three minutes, longer than any turn seen).
+  test.setTimeout(15 * 60_000);
+  held = await exclusive('species-welwitschia', { dir: join(info.project.outputDir, '.locks'), owner: `${info.project.name} r141b`, waitMs: 14 * 60_000, staleMs: 3 * 60_000 });
+});
+test.afterAll(async () => { await held?.release(); });
 
 const enc = new TextEncoder();
 const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
