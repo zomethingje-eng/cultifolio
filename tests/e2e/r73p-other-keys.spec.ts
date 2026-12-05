@@ -39,7 +39,7 @@ async function withKeys(page: Page, keys: unknown) {
 }
 /** The species page by a client-side visit from its genus page, so its data comes through `__data.json`. Round 184 (68.7):
  * the old catalogue's opened row loaded by address moves to the genus page, whose tiles are the browse view's. */
-async function open(page: Page) {
+async function open(page: Page, grows = false) {
   await page.goto('/genus/copiapoa'); await ready(page);
   // The collection open first (round seventy-nine): a device whose plants were written behind the page's back (`inject`)
   // has not yet set the front page's hint, so the page is drawn as a visitor's and redrawn as a grower's when the
@@ -47,6 +47,11 @@ async function open(page: Page) {
   // hover's preload asked for the page's data (the routed `__data.json`) and the click itself never landed, so the
   // address never changed.
   await page.locator('html[data-collection="open"]').waitFor({ state: 'attached' });
+  // And the collection lens drawn (round 202, after the whole gate of 5 December 2026): a device with a plant growing gets
+  // the lens's section above the tiles once the index entries of its species come back, after the collection has opened.
+  // In merge5's Firefox run it came between the press and the release: the press preloaded the species page's data, the
+  // release met the lens, and no click landed (the address stayed /genus/copiapoa for 5 s; passed on its retry).
+  if (grows) await expect(page.locator('#lens-h')).toBeVisible();
   await page.locator('ul.tiles a[href="/species/copiapoa-cinerea"]').click();
   await expect(page).toHaveURL(/\/species\/copiapoa-cinerea$/);
   await expect(page.locator('h1')).toContainText('Copiapoa cinerea');
@@ -61,7 +66,7 @@ test('r73p keys 1: each other key is named with its reading and source; plants a
     ['taxon', 'copiapoa-veterana', 'name', 'Copiapoa veterana'], ['taxon', 'copiapoa-veterana', 'myNotes', 'Kept dry from October.'], ['taxon', 'copiapoa-veterana', 'followed', true]
   ], Date.now() - 3_600_000);
   await withKeys(page, KEYS);
-  await open(page);
+  await open(page, true);
   const keys = page.locator('#other-keys');
   await expect(keys).toContainText("Records also from GBIF's key 999001 (Copiapoa veterana Backeb.): a synonym Kew marks homotypic; 12 records, from GBIF's search API on the day of the build.");
   await expect(keys).toContainText("Records also from GBIF's key 999002 (Copiapoa cinerea Phil.): the same name by the same author; 1 record, from GBIF's download.");
