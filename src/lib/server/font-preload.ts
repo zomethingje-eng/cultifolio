@@ -10,6 +10,9 @@
  *
  * A page the server drew is one whose start script hydrates it (`node_ids`, SvelteKit's own sign); a shell for a page
  * drawn on the device starts it without. The link goes right after the charset, before the sheets the page holds.
+ *
+ * The chunk check holds: SvelteKit (2.70) calls transformPageChunk once, with the whole page (head, body and start script
+ * together); a streamed load's later chunks go out without it. And no route's load streams (5 December 2026).
  */
 import sourceSansLatin from '../../../static/fonts/source-sans-3/source-sans-3-latin-wght-normal.woff2?url';
 
