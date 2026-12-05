@@ -83,6 +83,8 @@ export const DISCLOSURES: Disclosure[] = [
   { file: 'src/routes/today/+page.svelte', cls: 'nights', at: 'today', sel: '#frost details.nights' },
   { file: 'src/lib/ui/grow/CalendarExport.svelte', cls: 'cal', at: 'today', sel: '#calendar' },
   { file: 'src/lib/ui/NotChecked.svelte', cls: 'nc', at: 'today', sel: '#frost details.nc' }, // inside the nights, after they are opened above
+  // Round 204: the collection lens's plants, next door and its notes, behind "Your plants here" so the lens holds its room.
+  { file: 'src/lib/browse/Lens.svelte', cls: 'more', at: 'lens', sel: 'section.lens details.more' },
   { file: 'src/routes/backup/+page.svelte', cls: 'infile', at: 'backup', sel: 'details.infile' },
   { file: 'src/routes/sync/+page.svelte', cls: 'tech', at: 'sync', sel: 'details.tech:has(#fold)' },
   { file: 'src/routes/sync/+page.svelte', cls: 'tech', at: 'sync', sel: '#sync-error-detail' },

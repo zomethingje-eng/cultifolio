@@ -523,6 +523,13 @@
     try {
       if (grower) localStorage.setItem('cultifolio.hasMine', '1');
       else localStorage.removeItem('cultifolio.hasMine');
+      // Round 204: a plant growing, read before the first paint (app.html, html[data-growing]) so an entrance page draws
+      // the collection lens's frame from its first paint and its results never move when the lens fills.
+      const growing = collection.accessions.some((a) => a.status === 'growing');
+      if (growing) localStorage.setItem('cultifolio.growing', '1');
+      else localStorage.removeItem('cultifolio.growing');
+      if (growing) document.documentElement.dataset.growing = '1';
+      else delete document.documentElement.dataset.growing;
     } catch {
       /* the hint is a convenience: without it the front page opens on the catalogue until the collection does */
     }
@@ -536,11 +543,10 @@
 </script>
 
 <svelte:head>
-  <!-- In the server's HTML only: a page drawn on the device (the collection's pages) added them after its styles had already
-       asked for the fonts, and the browser warned that the preloaded files went unused (round eighty; the phone review's 9). -->
-  {#if !browser}
-    <link rel="preload" as="font" type="font/woff2" href={sourceSansLatin} crossorigin="anonymous" />
-  {/if}
+  <!-- The same on the server and in the browser (round 204): drawn in the server's HTML only, as round eighty had it, the
+       block's branch differed when the page hydrated and every page warned of a hydration mismatch, which would hide a real
+       one. Kept after hydration, the link is harmless: the font is already asked for. -->
+  <link rel="preload" as="font" type="font/woff2" href={sourceSansLatin} crossorigin="anonymous" />
   <!-- Round 190 (track A's round 175 left it to the layout): the changes' feed named on every page, as a reader expects. -->
   <link rel="alternate" type="application/atom+xml" title="Cultifolio: what changed" href="/changes.atom" />
   <!-- No <title> here: every page sets its own, and this one won on the server, so every species page was served as

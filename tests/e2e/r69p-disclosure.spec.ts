@@ -39,6 +39,14 @@ const setups: Record<string, (page: Page) => Promise<Page>> = {
   add: async (page) => { await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page); return page; },
   'batch-new': async (page) => { await page.goto('/propagation/new'); await ready(page); return page; },
   import: async (page) => { await page.goto('/plants/import'); await ready(page); await page.click('#imp-mode-csv'); return page; },
+  // Round 204: a genus page's lens, for a collection with a plant growing.
+  lens: async (page) => {
+    await page.goto('/plants'); await ready(page);
+    await inject(page, [['accession', 'dl1', 'acc', '2026-0001'], ['accession', 'dl1', 'taxonName', 'Copiapoa cinerea'], ['accession', 'dl1', 'status', 'growing']], Date.now() - HOUR);
+    await page.goto('/genus/copiapoa'); await ready(page);
+    await page.locator('section.lens:not([aria-busy])').waitFor();
+    return page;
+  },
   plant: async (page) => {
     await page.goto('/plants'); await ready(page);
     await inject(page, [['location', 'dlg', 'name', 'Greenhouse'], ['location', 'dlg', 'type', 'greenhouse'], ...plant('dp1', '2026-0001', { notes: 'Repotted in spring.', locationId: 'dlg' })], Date.now() - 2 * HOUR, 'abcdefabcdef0000');

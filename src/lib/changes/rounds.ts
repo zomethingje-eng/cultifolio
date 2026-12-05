@@ -165,6 +165,17 @@ export const ROUNDS: readonly Round[] = [
     ]
   },
   {
+    n: 204,
+    date: '2026-12-05',
+    reader: "On a region's, genus's or family's page, your plants' lens keeps its place, so the species under it no longer jump as it fills.",
+    lines: [
+      "Where your collection holds a plant growing, the lens's box is drawn at once and filled when your plants are matched.",
+      "Which of your plants belong, and next door on a region's page, are under Your plants here.",
+      "A press on a species just as the lens filled could miss it; it no longer can.",
+      "Pages no longer redraw part of themselves as they open, which the browser had warned of on every page."
+    ]
+  },
+  {
     n: 203,
     date: '2026-12-05',
     reader: "A line in a plant's log can be corrected in place; My plants sorts by repotting and finds plants with no flowering recorded.",
