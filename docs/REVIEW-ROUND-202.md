@@ -129,3 +129,23 @@ coordinator's note of 5 December 2026, after the common dandelion was rebuilt. T
   and 2 skipped (phone-only tests).
 - The whole Chromium suite on d4ebe50 (rounds 198, 200 and 202), in the coordinator's slot of 5 December 2026:
   1,364 passed and 7 skipped in 14.8 minutes, no retry.
+
+## After merge5's whole gate (5 December 2026): r73p keys 1 in Firefox
+
+- r73p keys 1 failed once in Firefox and passed on its retry: after the click on a genus page's tile, the address stayed
+  /genus/copiapoa for 5 s.
+- The trace shows the cause:
+  - the press reached the tile, and SvelteKit's preload asked for the species page's data;
+  - the collection lens's section was then drawn above the tiles, once the index entries of the test's growing plants
+    came back, after the collection had opened;
+  - the release met the lens, so no click landed.
+- This is round 87's lens, the same move round 79 met in WebKit. It is not this round's rail or jumps, and nothing in the
+  list moves on its own.
+- The fix is in the test: it waits for the lens it caused before the click. No other test adds growing plants and then
+  clicks a tile.
+- For the page, left open: a lens that arrives above the results moves them for a grower who clicks in the first second.
+  Holding its room needs its height before the entries come; a design question.
+- Also seen, older than this round: every hydrated page warns of a hydration mismatch. It comes from the layout's
+  `{#if !browser}` font preload in the head (live on cultifolio.com too); it touches the head only.
+- The run: r73p, r200b, r202b, r87b, r87c and r87s2u in chromium, firefox and webkit, --repeat-each=3, no retry:
+  216 passed and 12 skipped.
