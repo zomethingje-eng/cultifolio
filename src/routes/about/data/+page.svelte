@@ -39,7 +39,7 @@
   <section aria-labelledby="licences">
     <h2 id="licences">Licences</h2>
     <p>Each part keeps the licence of the source it came from, and that licence governs its reuse.</p>
-    <div class="tablewrap" role="region" aria-label="Licences" tabindex="-1">
+    <div class="tablewrap" role="region" aria-label="The licences, part by part" tabindex="-1">
     <table>
       <thead><tr><th scope="col">Part</th><th scope="col">Source</th><th scope="col">Licence</th></tr></thead>
       <tbody>

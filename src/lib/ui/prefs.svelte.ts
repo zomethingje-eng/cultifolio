@@ -17,6 +17,11 @@ interface Prefs {
   hideKeeping?: boolean;
   /** Lengths (measurements, pot sizes) in millimetres or inches; null follows the temperature units until the grower sets it (round fifty-eight; the grower review). */
   lengthUnits?: LengthUnits | null;
+  /**
+   * The "/" key's jump to the search, turned off (round 219; the review hand-off's 84.25): a single-key shortcut must be
+   * one a reader can turn off (WCAG 2.1.4), since speech input that types a "/" took the reader's place on the page.
+   */
+  noSlash?: boolean;
 }
 export type LengthUnits = 'mm' | 'in';
 const DEFAULTS: Prefs = { referencePhotos: false };
@@ -32,7 +37,7 @@ class PrefStore {
       const s = readSetting(KEY, 'device');
       const v = s ? (JSON.parse(s) as Partial<Prefs>) : null;
       const lu = v?.lengthUnits;
-      this.current = { ...DEFAULTS, referencePhotos: v?.referencePhotos === true, hideKeeping: v?.hideKeeping === true, lengthUnits: lu === 'mm' || lu === 'in' ? lu : null };
+      this.current = { ...DEFAULTS, referencePhotos: v?.referencePhotos === true, hideKeeping: v?.hideKeeping === true, noSlash: v?.noSlash === true, lengthUnits: lu === 'mm' || lu === 'in' ? lu : null };
       this.stored = !!s;
     } catch {
       this.current = { ...DEFAULTS };
@@ -55,6 +60,11 @@ class PrefStore {
   }
   set hideKeeping(v: boolean) {
     this.set({ hideKeeping: v });
+  }
+  /** Whether "/" takes the cursor to the search: on unless turned off in Settings. */
+  get slashSearch(): boolean {
+    this.load();
+    return !this.current.noSlash;
   }
   /** Millimetres or inches as the grower chose them, else as the temperature units go: inches with °F (round fifty-eight; the grower review). */
   get lengthUnits(): LengthUnits {

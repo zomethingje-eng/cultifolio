@@ -55,5 +55,6 @@ test('r78b: a cultivated photograph is marked as grown in cultivation, as the pa
   const cult = page.locator('#s-photos ~ .grid a.ph', { has: page.locator('.tag', { hasText: /^cultivated$/ }) }).first();
   await expect(cult.locator('.tag')).toHaveText('cultivated');
   await expect(cult).toHaveAttribute('title', /· in cultivation$/);
-  await expect(cult).toHaveAttribute('aria-label', /, in cultivation: photograph/);
+  // Round 219: the name starts with what the tile shows, the tag and the credit (axe label-content-name-mismatch).
+  await expect(cult).toHaveAttribute('aria-label', /^cultivated, .+: .+, in cultivation, photograph \d+ of \d+$/);
 });

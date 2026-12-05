@@ -415,6 +415,12 @@
     active = id;
     h.scrollIntoView({ behavior: motion(), block: 'start' });
     replaceState(`#${id}`, page.state);
+    // Round 219 (the review hand-off's 84.3): the keyboard's place and the screen reader's move to the section too. The
+    // default is prevented (the address is replaced, not pushed), so the browser never moved its starting point, and the
+    // next Tab went to the next link in this row. The section's heading takes focus without a second scroll.
+    const head = h.matches('h1, h2, h3') ? h : (h.querySelector<HTMLElement>('h2, h3') ?? h);
+    if (!head.hasAttribute('tabindex')) head.setAttribute('tabindex', '-1');
+    head.focus({ preventScroll: true });
   }
   onMount(() => {
     // The stage-2 sections are each a <section> with its id, its heading inside it (round eighty-seven, stage 2).

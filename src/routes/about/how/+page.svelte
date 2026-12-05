@@ -1281,7 +1281,7 @@
     <li>The about pages ask this site once for the reference's counts (<code>/api/counts</code>) and coverage (<code>/api/coverage</code>), and whether the editor's desk is open (<code>/api/growers/open</code>), which carry nothing of yours. The not-found page asks once for the species of the day (<code>/about/data/today</code>), which carries nothing of yours either; under a species address or the address of a page of your own collection it asks nothing.</li>
     <li>A browse page's own requests (<code>/browse/data</code>) carry the view's query alone: its count as you tick regions on the map, its regions' counts, its species for a pin. A pin's changes are asked with that pin's query, one request a pin shown, as opening the view would. Nothing of your plants is sent, and the collection lens asks only by hash group.</li>
     <li>Two small cookies: your units (<code>cultifolio.units</code>), and once a site is set, its hemisphere (<code>cultifolio.hemi</code>).</li>
-    <li>The app's service worker keeps the app on the device for use without a signal. It is installed from the second page this device opens on the site, or at once on a page of your own collection, or as soon as the device holds a collection (<a href="#on-device">in full below</a>).</li>
+    <li>The app's service worker keeps the app on the device for use without a signal. It is installed from the second page this device opens on the site, or at once on a page of your own collection, or as soon as the device holds a collection (<a href="#on-device" class="under">in full below</a>).</li>
     <li>A visit of one page of the reference installs nothing, and nothing is fetched for offline use.</li>
     <li>The server keeps short-lived rate counters by address, dropped within two days, and nothing about your plants.</li>
     <li>Public answers are kept for a while by Cloudflare's edge, linked to no address, and the server keeps its own copies under keys that name the app's version, so a new version is never answered from an old one's copies.</li>
@@ -1517,6 +1517,8 @@
 </article>
 
 <style>
+  /* A link in a sentence of a plain list still carries the underline (round 219; axe link-in-text-block). */
+  a.under { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 50%, transparent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .prose { max-width: 720px; font-size: var(--fs-base); line-height: 1.6; color: var(--ink); font-family: var(--ui); }
   /* Headings in the text face, the brief flush with the page under a rule (round eighty-seven's look; the review of stage
      2's pages, 8): the serif is the scientific names' alone, and its roman is never loaded. */

@@ -767,7 +767,7 @@
   .spacehead .swhere { grid-area: w; font-weight: 400; }
   /* The state in words, not in a box (DESIGN-87; r87s3 3): what is to look at in the warm ink, the rest muted. */
   .spacehead .spacestate { grid-area: p; font-size: var(--fs-sm); font-weight: 500; color: var(--ink3); white-space: nowrap; }
-  .spacehead .spacestate.has { color: #9a5b12; font-weight: 600; }
+  .spacehead .spacestate.has { color: var(--warm-ink); font-weight: 600; }
   .spacelink { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: var(--tap); min-height: var(--tap); margin-right: 4px; color: var(--ink3); text-decoration: none; font-size: 1.3em; }
   .spaces .row.done { margin: 0 14px 10px; }
   .body { border-top: 1px solid var(--rule); padding: 0 14px 14px; }
@@ -782,7 +782,7 @@
   .lname { display: grid; min-width: 0; }
   .lname i { overflow-wrap: anywhere; }
   .ldays { font-variant-numeric: tabular-nums; color: var(--ink2); }
-  .ldays.due { color: #9a5b12; font-weight: 600; }
+  .ldays.due { color: var(--warm-ink); font-weight: 600; }
   .look .why { grid-column: 2; margin: 0 0 10px; padding: 10px 12px; border-radius: var(--r-sm); background: var(--sunk); }
   .notes { padding: 0 14px 8px; }
   .doneall { width: 100%; margin-top: 12px; min-height: 48px; }

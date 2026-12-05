@@ -319,6 +319,17 @@
   </div>
 </div>
 
+<!-- Round 219 (the review hand-off's 84.25): a single-key shortcut a reader can turn off (WCAG 2.1.4). -->
+<h2 class="sec" id="keys">Keyboard</h2>
+<div class="cult">
+  <div class="body">
+    <div class="opt">
+      <label class="check"><input id="pref-slash" type="checkbox" aria-describedby="pref-slash-hint" checked={prefs.slashSearch} onchange={(e) => prefs.set({ noSlash: !e.currentTarget.checked })} /><span>Press / to search</span></label>
+      <p class="hint indent" id="pref-slash-hint">The / key, pressed outside a field, puts the cursor in the search box. Turn it off if you use speech input or another tool that types it. Kept on this device.</p>
+    </div>
+  </div>
+</div>
+
 <h2 class="sec" id="privacy">Photographs</h2>
 <div class="cult">
   <div class="body">
