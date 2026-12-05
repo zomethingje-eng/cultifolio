@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { imgUrl, imgSrcset, imgHosts, leadImgUrl } from '$core/img';
+  import { imgUrl, imgSrcset, imgHosts, leadImgUrl, phoneImgUrl } from '$core/img';
   import { rowFigures } from '$lib/browse/row-words';
   import { leadBig } from '$dossier/img-wanted';
   import FromGrowers from '$lib/growers/FromGrowers.svelte';
@@ -737,7 +737,7 @@
     <!-- The photograph is the largest paint on a phone and lives on a third party's host. Preloaded from the head, one size by
          surface (the 500 px file under 640 px, the 1024 px file above), so the handshake and the download start with the
          stylesheet, not when the parser reaches the image (round forty-two, 1). The hosts are preconnected for the rest. -->
-    <link rel="preload" as="image" href={imgUrl(photoOf(hero, 'medium'))} media="(max-width: 640px)" fetchpriority="high" />
+    <link rel="preload" as="image" href={phoneImgUrl(photoOf(hero, 'medium'))} media="(max-width: 640px)" fetchpriority="high" />
     <link rel="preload" as="image" href={leadImgUrl(photoOf(hero, 'large'))} imagesrcset={imgSrcset(srcsetOf(heroSrc!, ['medium', 'large']), heroBig)} imagesizes={HERO_SIZES} media="(min-width: 641px)" fetchpriority="high" />
     {#each imgHosts([heroSrc]) as h (h)}<link rel="preconnect" href={h} />{/each}
   {/if}
@@ -786,7 +786,7 @@
     <!-- Its box is reserved (4 to 3 on a desktop, a third of the window's height on a phone), so nothing moves when it lands. -->
     <div class="hero photo" class:only={photos.length < 2}>
       <!-- One size by surface, not by pixel density (round thirty-five, R2-7; round forty-two, 1). -->
-      <div class="phbox"><a class="phlink" href={hero.page ?? hero.url} rel="noopener"><picture><source media="(max-width: 640px)" srcset={imgUrl(photoOf(hero, 'medium'))} /><img src={leadImgUrl(photoOf(hero, 'large'))} srcset={imgSrcset(srcsetOf(heroSrc!, ['medium', 'large']), heroBig)} sizes={HERO_SIZES} alt={heroAlt} loading="eager" fetchpriority="high" bind:this={leadImg} use:failedBeforeHydration={() => (heroFailed = true)} use:leadShape /></picture></a>{#if photos.length > 1}<a class="phpill" href="#{myPhotos.length ? 's-photos-open' : 's-photos'}">{photos.length} photographs ›</a>{/if}</div>
+      <div class="phbox"><a class="phlink" href={hero.page ?? hero.url} rel="noopener"><picture><source media="(max-width: 640px)" srcset={phoneImgUrl(photoOf(hero, 'medium'))} /><img src={leadImgUrl(photoOf(hero, 'large'))} srcset={imgSrcset(srcsetOf(heroSrc!, ['medium', 'large']), heroBig)} sizes={HERO_SIZES} alt={heroAlt} loading="eager" fetchpriority="high" bind:this={leadImg} use:failedBeforeHydration={() => (heroFailed = true)} use:leadShape /></picture></a>{#if photos.length > 1}<a class="phpill" href="#{myPhotos.length ? 's-photos-open' : 's-photos'}">{photos.length} photographs ›</a>{/if}</div>
       <!-- Licence first, then the author's line, whether it was in cultivation, and the day observed, on one line (round
            sixty-two; outside review A12; round eighty-six, review W's W11); a licence the author's line contradicts is said. -->
       <a class="cred" href={hero.page ?? hero.url} rel="noopener">{#if heroCredit.lic}<span class="lic">{heroCredit.lic}{heroCredit.disagree ? '; the author\'s line names another licence' : ''}</span>{/if}<span class="by">{heroCredit.whoAlone}<span class="xtra">{markWords(hero) ? ` · ${markWords(hero)}` : ''}{#if hero.observedOn}{' · '}<span class="nobr">observed {hero.observedOn}</span>{/if}</span></span></a>

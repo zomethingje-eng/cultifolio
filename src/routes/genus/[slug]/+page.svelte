@@ -67,11 +67,13 @@
   </div>
   <!-- Round 180 (the review hand-off's 82.2): the genus as one sheet to print, the habitats' coldest nights first. -->
   {#if f.climate}<p class="src" id="sheet-link"><a href="/genus/{data.slug}/sheet">The coldest night on record in each species' habitat, as one sheet to print</a></p>{/if}
-  <GenusReports genus={data.genus} guide={data.guide} />
   <Lens state={lens} total={f.total} here="of {data.genus} here" />
 </header>
 
 <BrowseView view={data.view} heading={false} {lens} />
+<!-- After the results, not above them (round 206): its line is read after the page is drawn (/api/growers/genus), so
+     above them it pushed the results down as it came, by its own height, wherever a genus had reports (r204b 1). -->
+<GenusReports genus={data.genus} guide={data.guide} />
 
 {#if data.every}
   <section class="every" id="every-species">

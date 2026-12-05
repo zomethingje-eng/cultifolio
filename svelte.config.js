@@ -29,6 +29,11 @@ const config = {
     // round eighty-three measured the page's own sheets as files too (the species page's weight): 25.7 kB (5.2 kB gzipped)
     // off every species page, but its first paint on a throttled phone came about 150 ms later than with them inline, the
     // same build otherwise (round eighty-three's report, W). So the page's own sheets stay in its HTML.
+    // Round 206 tried 80 kB, to put the layout's 78 kB sheet into the HTML too, and took it back. Kit writes every inlined
+    // sheet into one <style> in the order it lists them, the layout's second, but a sheet left as a file is linked after
+    // that <style>. So the theme, a file, has always come after the components' sheets, and a theme rule beat a
+    // component's of the same weight; inlined, it no longer did (r204b 1's lens and r61a 7 failed). Inline the theme only
+    // with the order kept (round 206's record).
     inlineStyleThreshold: 40 * 1024,
     // The corpus is never listed in the worker: 19,000 paths in the script would be 400 KB of nothing it uses. It is no
     // longer in the assets folder at all (round eighty, `files` below); the `s/` rule stays for a corpus put there by hand.

@@ -268,9 +268,13 @@ test('r82u 14: compare\'s photographs failing after its columns are drawn again 
   let release!: () => void;
   const held = new Promise<void>((r) => (release = r));
   await page.route(/^https:\/\/(?!127\.0\.0\.1)/, async (r: Route) => { await held; await r.abort(); });
-  await page.goto('/compare?s=copiapoa-cinerea,hesperocyparis-lusitanica'); await ready(page);
+  // Round 206: compare's photographs are asked at once (eager), so the ones held here hold the load event too; the page
+  // is read from its own ready mark, not from load.
+  await page.goto('/compare?s=copiapoa-cinerea,hesperocyparis-lusitanica', { waitUntil: 'commit' }); await ready(page);
   await page.locator('html[data-collection="open"]').waitFor({ state: 'attached' }).catch(() => {});
-  await framesSettled(page); // the page drawn with its photographs still held
+  // The page drawn with its photographs still held: two frames. Not framesSettled, whose fonts.ready waits, in WebKit, for
+  // the document to finish loading, which the held photographs keep it from doing.
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   release();
   // Each photograph failed is said by its column: no credit under a photograph that is not there (on the base the
   // handler threw before it could say so, and the credits stayed).

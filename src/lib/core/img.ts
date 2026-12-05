@@ -94,6 +94,18 @@ export const leadImgUrl = (url: string): string => {
   const k = leadKey(url);
   return LEAD_Q80 && k && servedKey(imgKey(url)) ? `${IMG_ORIGIN}/${k}` : imgUrl(url);
 };
+/**
+ * Round 206 (the review hand-off's 78.1): whether the pages ask the `q80/` copies of the 500 px sizes a phone's lead and
+ * the slots of that size show (`phoneWanted` and `rowPhone` in src/lib/dossier/img-wanted.ts). Off until the step that
+ * makes them (scripts/img-lead.ts, the daily plan's `img` step or alone) has made every one: a page that asked a copy not
+ * yet made would show no photograph. Turned on by the round that records that run.
+ */
+export const LEAD_PHONE_Q80 = false;
+/** A 500 px lead or slot's photograph: its `q80/` copy once the pages ask them (`LEAD_PHONE_Q80`), else its copy. */
+export const phoneImgUrl = (url: string): string => {
+  const k = leadKey(url);
+  return LEAD_PHONE_Q80 && k && servedKey(imgKey(url)) ? `${IMG_ORIGIN}/${k}` : imgUrl(url);
+};
 /** A `srcset` of sources' addresses (`srcsetOf`), each its copy's (round 111); those in `lead`, the lead's large sizes, at quality 80 (round 164). */
 export const imgSrcset = (s: string | undefined, lead?: ReadonlySet<string>): string | undefined => (s ? s.split(', ').map((x) => { const m = /^(\S+)( \d+w)$/.exec(x); const at = (u: string) => (lead?.has(u) ? leadImgUrl(u) : imgUrl(u)); return m ? `${at(m[1])}${m[2]}` : at(x); }).join(', ') : undefined);
 /** The origins a page's photographs come from, for a `preconnect`: the copies' one host, once (round 111; was `photoHosts`). */

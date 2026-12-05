@@ -4,6 +4,7 @@
   import { iosInBrowser } from '$lib/ui/grow/ios';
   import { keepSheet, storageWords } from '$lib/ui/grow/keep-sheet.svelte';
   import { imgUrl } from '$core/img';
+  import { photoAt } from '$dossier/photo-size'; // round 206 (78.5): a row's 40 px from the square size, a tile from the small
   import { sync } from '$lib/sync/engine.svelte';
   import { collection } from '$lib/db/collection.svelte';
   import Opening from '$lib/db/Opening.svelte';
@@ -523,7 +524,7 @@
       {@const own = collection.cover(a.id)}
       {@const w = sinceWater(a.id)}
       <li><a class="ptile" href={plantHref(a)}>
-        <span class="pim">{#if own}<PhotoImg id={own.id} alt="" loading="lazy" />{:else if th}<img src={imgUrl(th)} alt="" loading="lazy" onerror={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')} /><span class="refmark" title="The reference's photograph of the species, not of this plant">ref<span class="sr"> photo</span></span>{:else}<span class="ini" aria-hidden="true">{initials(a)}</span>{/if}</span>
+        <span class="pim">{#if own}<PhotoImg id={own.id} alt="" loading="lazy" />{:else if th}<img src={imgUrl(photoAt(th, 'small'))} alt="" loading="lazy" onerror={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')} /><span class="refmark" title="The reference's photograph of the species, not of this plant">ref<span class="sr"> photo</span></span>{:else}<span class="ini" aria-hidden="true">{initials(a)}</span>{/if}</span>
         <span class="pnm"><PlantName plant={a} /></span>
         <span class="pwh small muted">{a.locationId && collection.location(a.locationId) ? collection.location(a.locationId)?.name : 'No space'}{a.status === 'growing' ? ` · ${w == null ? 'no watering yet' : `${w} d`}` : ''}</span>
         {#if a.status === 'growing' && collection.isDue(a)}<span class="pst">look</span>{:else if a.status === 'growing' && collection.resting(a)}<span class="pst">resting</span>{/if}
@@ -569,7 +570,7 @@
         <!-- By its identity while another plant shares its number (round sixty). -->
         <a class="azrow accrow" href={plantHref(a)}>
           <!-- No photograph: the name's initials, not a grey dash that read as a missing image thirty times (round sixty; the grower review, 17). -->
-          {#if anyPic}<span class="im" class:own={!!own}>{#if own}<PhotoImg id={own.id} alt="" loading="lazy" />{:else if th}<img src={imgUrl(th)} alt="" loading="lazy" onerror={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')} /><span class="refmark" aria-hidden="true" title="The reference's photograph of the species, not of this plant">ref</span>{:else}<span class="ini" aria-hidden="true">{initials(a)}</span>{/if}</span>{/if}
+          {#if anyPic}<span class="im" class:own={!!own}>{#if own}<PhotoImg id={own.id} alt="" loading="lazy" />{:else if th}<img src={imgUrl(photoAt(th, 'square'))} alt="" loading="lazy" onerror={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')} /><span class="refmark" aria-hidden="true" title="The reference's photograph of the species, not of this plant">ref</span>{:else}<span class="ini" aria-hidden="true">{initials(a)}</span>{/if}</span>{/if}
           <span class="txt">
             <span class="nm"><span class="accno lead">{accNo(a)}</span>{' '}<PlantName plant={a} /></span>
             <!-- On a phone the watering figure leads the second line, so a row is two lines, not three (round fifty-eight; the grower review). -->

@@ -60,6 +60,27 @@ export function leadWanted(d: Pick<Dossier, 'photos'>): string[] {
   return hero ? leadBig(hero) : [];
 }
 
+/**
+ * Round 206 (the review hand-off's 78.1): the 500 px sizes asked where a phone, or a slot of that size, shows a lead: the
+ * species page's phone source and its preload (`photoOf(lead, 'medium')`), Compare's heroes (the lead's thumbnail), the
+ * front page's lead figure (`photoAt(thumb, 'medium')`). Made again at quality 80 by the step that makes the lead's large
+ * sizes (scripts/img-lead.ts), and asked by the pages through `phoneImgUrl` (src/lib/core/img.ts) once they are all made.
+ * One function for the pages' addresses and the copy step, so the two never disagree on which a page asks.
+ */
+export function phoneWanted(d: Pick<Dossier, 'photos'>): string[] {
+  const hero = heroOf(d.photos.filter(showable));
+  if (!hero) return [];
+  return [...new Set([photoOf(hero, 'medium'), hero.thumb ?? hero.url, ...(hero.thumb ? [rowMedium(hero.thumb)] : [])])];
+}
+
+/** Round 206: an index row's thumbnail and its 500 px size, as a plant page's species photograph and the front page's lead figure ask them, at quality 80 (`phoneWanted`). */
+export function rowPhone(e: { thumb?: string | null }): string[] {
+  return e.thumb ? [...new Set([e.thumb, rowMedium(e.thumb)])] : [];
+}
+
+/** A row's thumbnail at 500 px, as the front page's lead figure asks it. */
+const rowMedium = (thumb: string): string => photoAt(thumb, 'medium');
+
 /** Every address an index row's thumbnail is asked at. */
 export function rowWanted(e: { thumb?: string | null }): string[] {
   if (!e.thumb) return [];
