@@ -6,6 +6,7 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 import { ready, addPlant } from './helpers/smoke';
+import { framesSettled } from './helpers/settled';
 
 // No service worker: it answers /api/sheets itself, and in WebKit and Firefox a page's route does not see the worker's
 // requests, so the sheet was not held and the test measured nothing (the owner's run, 2026-10-19).
@@ -31,11 +32,16 @@ for (const size of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phon
     await expect(page.locator('.rpo.hold')).toBeAttached(); // the line's room, unseen
     await expect(page.locator('.rpo.hold')).toBeHidden();
     await expect(page.locator('.rpo.hold')).toHaveAttribute('aria-hidden', 'true');
+    // Round 206: measured once the fonts are in and two frames drawn. In Firefox the web font could arrive between the two
+    // measures and move the lines above the bar by half a pixel (204.15 to 204.65 px in round 206's gate), which is not
+    // the sheet's doing.
+    await framesSettled(page);
     const before = await barTop(page);
     release();
     await expect(page.locator('#species-link')).toBeVisible();
     await expect(page.locator('.rpo.link')).toBeVisible(); // the line that arrived
     await expect(page.locator('.rpo.hold')).toHaveCount(0);
+    await framesSettled(page);
     expect(await barTop(page)).toBe(before); // r78base: 8.4 px lower on a desktop, 46.5 px on a phone
   });
 }

@@ -60,7 +60,7 @@ describe('r111a every page asks the copy', () => {
       const s = readFileSync(f, 'utf8');
       for (const m of s.matchAll(/\b(photoAt|photoOf|srcsetOf)\(/g)) {
         const before = s.slice(Math.max(0, m.index! - 12), m.index!);
-        if (!/(imgUrl|imgSrcset|leadImgUrl)\($/.test(before)) bare.push(`${f}: ${s.slice(m.index!, m.index! + 50)}`);
+        if (!/(imgUrl|imgSrcset|leadImgUrl|phoneImgUrl)\($/.test(before)) bare.push(`${f}: ${s.slice(m.index!, m.index! + 50)}`);
       }
       for (const m of s.matchAll(/\bshownAt\(/g)) if (!/const heroSrc = \$derived\(hero \? $/.test(s.slice(Math.max(0, m.index! - 40), m.index!))) bare.push(`${f}: shownAt`);
     }
@@ -72,7 +72,7 @@ describe('r111a every page asks the copy', () => {
       const s = readFileSync(f, 'utf8');
       for (const m of s.matchAll(/<img\b[^>]*?\ssrc=(\{[^}]*\}|"[^"]*")/g)) {
         const v = m[1];
-        if (/^\{(stripGo \? )?(imgUrl|leadImgUrl)\(/.test(v) || /^\{(preview|url|src|objectUrl|blobUrl)\}$/.test(v) || /^"\//.test(v)) continue;
+        if (/^\{(stripGo \? )?(imgUrl|leadImgUrl|phoneImgUrl)\(/.test(v) || /^\{(preview|url|src|objectUrl|blobUrl)\}$/.test(v) || /^"\//.test(v)) continue;
         // Converted where they are made: the front page's lead (lead-figure.ts) and the not-found page's species of the day
         // (about/data/today.server.ts), each `imgUrl(photo…)`, which the first test reads.
         if (v === '{lead.photo.src}' || v === '{plant.photo.src}') continue;

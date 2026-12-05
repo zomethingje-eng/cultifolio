@@ -5,6 +5,9 @@
 //   Run by scripts/img-copy.ts after its copies (the corpus step's `img` line), unless --no-leads; or alone:
 //   node --import tsx scripts/img-lead.ts [--dry-run]
 //
+// Round 206 (the review hand-off's 78.1): and the 500 px sizes a phone's lead and the slots of that size ask
+// (`phoneWanted`, `rowPhone`), by the same rule; the pages ask them once `LEAD_PHONE_Q80` is on.
+//
 // What a lead is: `leadWanted` (src/lib/dossier/img-wanted.ts), the very functions the species page draws its lead with.
 // Each is read from the site's own copy on img.cultifolio.com (never from its source), made again with sharp, its
 // orientation applied and its colour profile kept, and written a batch at a time to bulk/img/q80-batch-<n>/, copied up

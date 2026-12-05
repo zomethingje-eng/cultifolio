@@ -153,6 +153,17 @@ export const ROUNDS: readonly Round[] = [
     ]
   },
   {
+    n: 206,
+    date: '2026-12-05',
+    reader: 'A first visit on a phone fetches fewer photographs before you ask for them, and Compare shows its photographs sooner.',
+    lines: [
+      'My plants shows its small thumbnails from the small photograph sizes, not the 500 px ones.',
+      "Compare's photographs at the top are fetched at once, not when the page thinks you may scroll.",
+      "On a genus page, the line on growers' reports now follows the species, so it no longer pushes them down as it arrives.",
+      "Lighter copies of the phone's lead photograph are being made; pages will use them once every one is ready."
+    ]
+  },
+  {
     n: 205,
     date: '2026-12-05',
     reader: 'A plant can say where it or its seed was collected: the locality, and if you know them the point and the altitude.',

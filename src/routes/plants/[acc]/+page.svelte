@@ -1,7 +1,7 @@
 <script lang="ts">
   import { readCoord, readAlt, collectedAtOf, collectedAtWords, LOCALITY_MAX, ALT_RANGE } from '$core/collected-at';
   import { OWN_KEYS, OWN_VALUE_MAX, ownValue } from '$core/own-fields';
-  import { imgUrl } from '$core/img';
+  import { phoneImgUrl } from '$core/img';
   import { lampAtOf } from '$climate/lens-spaces';
   import LossOffer from '$lib/growers/LossOffer.svelte';
   import PlantReportLine from '$lib/growers/PlantReportLine.svelte';
@@ -1228,7 +1228,7 @@
     </div>
   {:else if speciesThumb && !thumbFailed}
     <div class="hero sp">
-      <img src={imgUrl(speciesThumb)} alt={a.taxonName} class="spthumb" onerror={() => (thumbFailed = true)} /><button class="cred" type="button" onclick={() => { adding = true; setTimeout(() => document.getElementById('photos')?.scrollIntoView({ behavior: motion(), block: 'center' }), 0); }}>species photograph{dossier?.credit ? ` (${dossier.credit})` : ''} · add your own</button>
+      <img src={phoneImgUrl(speciesThumb)} alt={a.taxonName} class="spthumb" onerror={() => (thumbFailed = true)} /><button class="cred" type="button" onclick={() => { adding = true; setTimeout(() => document.getElementById('photos')?.scrollIntoView({ behavior: motion(), block: 'center' }), 0); }}>species photograph{dossier?.credit ? ` (${dossier.credit})` : ''} · add your own</button>
     </div>
   {:else if heroHeld}
     <!-- The hero's room while the sheet is asked, unseen and out of the accessibility tree (round seventy-nine; `heroHeld`). -->

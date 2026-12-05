@@ -26,7 +26,7 @@ import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 import { parseDossier, DOSSIER_V } from '../src/lib/dossier/schema';
 import { heldNamesOf } from '../src/lib/dossier/photo-kind';
-import { pageWanted, rowWanted, leadWanted } from '../src/lib/dossier/img-wanted';
+import { pageWanted, rowWanted, leadWanted, phoneWanted, rowPhone } from '../src/lib/dossier/img-wanted';
 import { SERVED, servedKey } from '../src/lib/core/img';
 import { imgKey, leadKey } from '../src/lib/core/img';
 import { takeLock } from './run-lock.mjs';
@@ -79,7 +79,7 @@ export function wantedOf(root: string, say: (s: string) => void): { want: Map<st
   const held = heldNamesOf(index as never);
   const want = new Map<string, string>();
   const uncopied = new Map<string, number>();
-  /** Round 164: each lead's large size made again at quality 80 (`leadKey`) → the copy it is made from (scripts/img-lead.ts). */
+  /** Round 164: each lead's large size made again at quality 80 (`leadKey`) → the copy it is made from (scripts/img-lead.ts); round 206, the 500 px sizes too. */
   const leads = new Map<string, string>();
   const add = (url: string) => {
     const k = imgKey(url);
@@ -89,7 +89,9 @@ export function wantedOf(root: string, say: (s: string) => void): { want: Map<st
     uncopied.set(host, (uncopied.get(host) ?? 0) + 1);
   };
   let rows = 0;
-  for (const e of index) { const u = rowWanted(e); if (u.length) rows++; u.forEach(add); }
+  /** Round 206: a size made again at quality 80 → the copy it is made from (`leads`). */
+  const lead = (u: string) => { const q = leadKey(u), k = imgKey(u); if (q && k) leads.set(q, k); };
+  for (const e of index) { const u = rowWanted(e); if (u.length) rows++; u.forEach(add); rowPhone(e).forEach(lead); }
   const unreadable: string[] = [];
   let pages = 0;
   const files = readdirSync(dir).filter((f) => /^[kg][1-9][0-9]*\.json$/.test(f));
@@ -97,7 +99,8 @@ export function wantedOf(root: string, say: (s: string) => void): { want: Map<st
     try {
       const d = parseDossier(JSON.parse(readFileSync(join(dir, f), 'utf8').replace(/^﻿/, '')), held);
       pageWanted(d).forEach(add);
-      for (const u of leadWanted(d)) { const q = leadKey(u), k = imgKey(u); if (q && k) leads.set(q, k); }
+      leadWanted(d).forEach(lead);
+      phoneWanted(d).forEach(lead); // round 206: the 500 px sizes too
       pages++;
     }
     catch { unreadable.push(f); }
