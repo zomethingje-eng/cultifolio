@@ -71,6 +71,30 @@ No "a rollback to the build before it is not safe" line follows, because none of
 safe in the sense above: the older build keeps and carries what this one wrote, without showing it. A grower who goes
 back loses sight of locality and own fields until the build returns, but not the values.
 
+## An object on the previous build (after the deploy of 941092c, 4 December)
+
+The coordinator deployed 941092c (version 7d111e66), and 38 of 40 live species pages answered 500. The counter object
+was still on the code before round 197. It answers an op it does not know, here `genus-live`, with undefined, and
+`.then((r) => r.byKey, () => null)` read `byKey` of undefined inside the success handler, outside the catch. The site
+was rolled back to ee9fb7fd, and the fix is the coordinator's, on main (r201b-genus-live-old-object). The gates never
+see this, because their object always runs the same build as their Worker.
+
+Rounds 201 to 213 add no registry or species op: none of them changes server code. The ops track A added in rounds 185 to
+199 that 8ad255b's object does not know are `genus-live`, `export-due`, `log-newest` and `desk-seen`. The `desk` reply
+also gained `since`, `rowGrowers`, pages and renames in round 193. Each was read at every caller:
+
+- `genus-live`: a reader's species page reaches it. This is the coordinator's fix.
+- `export-due`, `log-newest` and `purge-due`: a post, a withdrawal or the desk reaches them. Each reply was read inside a
+  try, so nothing failed, but each logged a TypeError as a fault. They now read `a?.rows`, `a?.entries ?? []` and
+  `a?.rids ?? []`: nothing to do, nothing logged.
+- The desk's list (the editor only) answered 500 on the old reply (`d.rowGrowers.map`). Each list now reads `?? []`,
+  and the growers stand in for `rowGrowers`.
+- The desk's "mark read" sent an empty body. It now says "not marked: the registry did not answer this".
+
+The rule now followed: a reply from an object is never dereferenced inside the success handler of `.then(ok, err)`, nor
+outside a try, and an op or a field added in a round is read so that its absence means "not read". The test is
+`tests/unit/r213d-old-object.test.ts`: 3 of 3, and on 941092c 3 FAILED.
+
 ## Tests
 
 - `tests/unit/r213a-registry-days.test.ts`: the sentence is on the page, and the code writes the day's copy under the
@@ -80,3 +104,5 @@ back loses sight of locality and own fields until the build returns, but not the
 - `tests/unit/r213c-across-versions.test.ts`: the 8ad255b backup restores into this build, the new fields ride on it,
   and an untyped field is kept, not refused. On 8ad255b (run in the worktree): 1, 2 and 4 passed, 3 FAILED at
   plants.csv's header. 4 of 4.
+- `tests/unit/r213d-old-object.test.ts`: the purge and the two copies out, the desk's list and "mark read", each against
+  an object on the previous build. On 941092c: 3 FAILED. 3 of 3.

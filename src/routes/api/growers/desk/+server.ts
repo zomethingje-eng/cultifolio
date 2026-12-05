@@ -47,19 +47,21 @@ export const POST: RequestHandler = async ({ request, platform, fetch, getClient
     const authors = guides().map((g) => ({ by: nameFold(g.head.by), grower: g.head.grower ?? null }));
     const asAuthor = (g: G, name = g.name) => authors.some((a) => a.by === nameFold(name) && a.grower !== g.id);
     const mark = (g: G): G => ({ ...g, guideName: asAuthor(g) || (!!g.pending && asAuthor(g, g.pending)) });
-    const growers = d.growers.map(mark), names = d.names.map(mark);
+    // Round 213: the lists an object on the previous build does not return (since and rowGrowers, round 193) read as none.
+    const growers = (d.growers ?? []).map(mark), names = (d.names ?? []).map(mark);
     const r2 = store(platform);
-    const byId = new Map(d.rowGrowers.map((g) => [g.id, mark(g)]));
+    const byId = new Map((d.rowGrowers ?? d.growers ?? []).map((g) => [g.id, mark(g)]));
     const docOf = async (rid: string) => (r2 ? ((await (await r2.get(`growers/v1/report/${rid}.json`))?.json().catch(() => null)) as { report: unknown; revisions?: Array<{ at: string; report: unknown }> } | null) : null);
     const withDoc = async (r: ReportIndex) => { const doc = await docOf(r.rid); return { ...r, grower: byId.get(r.gid) ?? null, doc: doc?.report ?? null, was: r.updated ? (doc?.revisions?.at(-1) ?? null) : null }; };
     // Round 149: each grower's Helpful marks and distinct readers, beside them in Growers, to inform Recognised.
     const tallies = await registry<Record<string, { total: number; readers: number }>>(platform, { op: 'tallies' }).catch(() => ({}));
     const { rowGrowers: _, ...rest } = d;
-    return json({ ...rest, growers, names, tallies, waiting: await Promise.all(d.waiting.map(withDoc)), flagged: await Promise.all(d.flagged.map(withDoc)), since: await Promise.all(d.since.map(withDoc)) }, { headers: { 'cache-control': 'no-store' } });
+    return json({ ...rest, growers, names, tallies, waiting: await Promise.all((d.waiting ?? []).map(withDoc)), flagged: await Promise.all((d.flagged ?? []).map(withDoc)), since: await Promise.all((d.since ?? []).map(withDoc)) }, { headers: { 'cache-control': 'no-store' } });
   }
   if (body.op === 'seen') {
     // Round 193 (65.13): "Since you last looked" marked read, in the log.
-    return json(await registry(platform, { op: 'desk-seen', now }), { headers: { 'cache-control': 'no-store' } });
+    // Round 213: an object on the previous build has no such op; its undefined is said as not marked, never sent as a body.
+    return json((await registry(platform, { op: 'desk-seen', now })) ?? { ok: false, error: 'not marked: the registry did not answer this; try again shortly' }, { headers: { 'cache-control': 'no-store' } });
   }
   if (body.op === 'photo' && typeof body.rid === 'string' && ridOk(body.rid)) {
     // The editor looks at a photograph before anyone else can: it is served here, behind the passphrase, whatever its state.
