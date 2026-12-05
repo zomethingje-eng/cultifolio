@@ -11,8 +11,10 @@ import { lensOf, slugsToAsk, type Lens, type LensOf, type LensEntry } from './le
 export type LensShow = 'all' | 'mine' | 'not';
 
 export class LensState {
-  /** 'opening': the collection is not open yet; 'none': no plant growing; 'unreached': the reference's entries did not come; 'refused': the browser's storage refused. */
-  status = $state<'opening' | 'none' | 'ready' | 'unreached' | 'refused'>('opening');
+  /** 'opening': the collection is not open yet; 'none': no plant growing; 'reading': a plant growing, the reference's
+   * entries asked and not yet come (round 204: the lens's frame is drawn at once, so the results never move when they
+   * come); 'unreached': the reference's entries did not come; 'refused': the browser's storage refused. */
+  status = $state<'opening' | 'none' | 'reading' | 'ready' | 'unreached' | 'refused'>('opening');
   lens = $state<Lens | null>(null);
   /** Lenses of other places (a region's neighbours), by key, worked out from the same entries. */
   others = $state<Record<string, Lens>>({});
@@ -33,6 +35,7 @@ export class LensState {
     const plants = collection.accessions;
     const slugs = slugsToAsk(plants);
     if (!plants.some((a) => a.status === 'growing')) { this.status = 'none'; this.lens = null; return; }
+    if (this.status !== 'ready') this.status = 'reading';
     const got = slugs.length ? await entriesOr(slugs) : new Map();
     if (isUnreached(got)) { this.status = 'unreached'; return; }
     this.entries = got as Map<string, LensEntry>;
