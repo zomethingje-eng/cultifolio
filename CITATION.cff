@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: >-
+  To cite the software, cite this repository. To cite a figure from the reference, cite the species page and the sources
+  its figures rest on: /about/data on the site says how, and each page names its own GBIF download.
+type: software
+title: "Cultifolio"
+abstract: >-
+  A plant species reference in which every figure says where it came from, a private record of your own plants, and
+  what growers share of how they grow.
+authors:
+  - name: "Cultifolio"
+url: "https://cultifolio.com"
+repository-code: "https://github.com/zomethingje-eng/cultifolio"
+license: AGPL-3.0-only
+keywords:
+  - plants
+  - habitat climate
+  - GBIF
+  - biodiversity data

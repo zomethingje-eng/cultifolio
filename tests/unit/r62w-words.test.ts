@@ -246,11 +246,14 @@ describe('the front page and the README (A2, A10, A35, visitor-words 10, 16, 17)
   it('the offline page says only opened pages are kept', () => {
     expect(code('src/routes/offline/+page.svelte')).toContain('A species page you have opened on this device is kept here; when the app updates itself, the last fifty you opened are read again, so they stay; one you have not opened needs the network once.'); // round eighty-five (U, C6)
   });
-  it("the README's SYNC_OPEN sentence and its map of the review files", () => {
-    const r = readFileSync('README.md', 'utf8');
+  // Round 217 (the review hand-off's 83): the README is short now; the SYNC_OPEN sentence moved to the deploy checklist and
+  // the map of the review files to docs/ARCHITECTURE.md, each read here where it now is.
+  it("the SYNC_OPEN sentence and the map of the review files", () => {
+    const r = readFileSync('docs/DEPLOY-CHECKLIST.md', 'utf8');
     expect(r).not.toMatch(/to close new-vault creation/);
-    expect(r).toMatch(/its sync is refused with a 402, while vaults made before keep syncing/); // no licence promised (round sixty-two; the words review's 10)
-    for (const f of ['REVIEW-SELF-', 'REVIEW-TRIAGE-', 'docs/review-61/', 'outside-a.md', 'outside-b.md']) expect(r).toContain(f);
+    expect(r).toMatch(/its sync is refused with a 402, while vaults made before keep\s+syncing/); // no licence promised (round sixty-two; the words review's 10)
+    const a = readFileSync('docs/ARCHITECTURE.md', 'utf8');
+    for (const f of ['REVIEW-SELF-', 'REVIEW-TRIAGE-', 'docs/review-61/', 'outside-a.md', 'outside-b.md']) expect(a).toContain(f);
   });
 });
 
