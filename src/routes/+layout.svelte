@@ -1,9 +1,5 @@
 <script lang="ts">
   import { backLayer } from '$lib/ui/back-layer.svelte';
-  // The one face every page paints its text in, preloaded so the body does not reflow when it arrives: Source Sans 3's
-  // roman, Latin subset (round eighty-seven, the owner's type). The italic, the serif's italic (the names) and the
-  // monospace are asked for by the sheet when a page sets text in them; their faces are declared in theme.css.
-  import sourceSansLatin from '../../static/fonts/source-sans-3/source-sans-3-latin-wght-normal.woff2?url';
   import '$lib/ui/theme.css';
   import { page, updated, navigating } from '$app/state';
   import { crumb } from '$lib/ui/crumb.svelte';
@@ -543,10 +539,9 @@
 </script>
 
 <svelte:head>
-  <!-- The same on the server and in the browser (round 204): drawn in the server's HTML only, as round eighty had it, the
-       block's branch differed when the page hydrated and every page warned of a hydration mismatch, which would hide a real
-       one. Kept after hydration, the link is harmless: the font is already asked for. -->
-  <link rel="preload" as="font" type="font/woff2" href={sourceSansLatin} crossorigin="anonymous" />
+  <!-- The body face's preload is not drawn here: the server's hook puts it into the HTML of a page the server drew
+       ($lib/server/font-preload), outside Svelte's tree, so hydration has nothing to compare and a page drawn on the device
+       never asks a font it may not use (round 204's correction). -->
   <!-- Round 190 (track A's round 175 left it to the layout): the changes' feed named on every page, as a reader expects. -->
   <link rel="alternate" type="application/atom+xml" title="Cultifolio: what changed" href="/changes.atom" />
   <!-- No <title> here: every page sets its own, and this one won on the server, so every species page was served as
