@@ -30,12 +30,13 @@
 // Each step stops the script at its first failure and says which step it was. No `--tier` runs the browser suite alone, as before.
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { paceLine } from './engine-pace.mjs';
 import { runScope, closingLine } from './predeploy-scope.mjs';
 import { treeMark, writeStamp, stampFor } from './deploy-stamp.mjs';
 import { readSmoke, smokeGrep } from './smoke-tier.mjs';
+import { firstFiles, globsOf, stopAfter } from './predeploy-order.mjs';
 
 const require = createRequire(import.meta.url);
 let cli;
@@ -63,6 +64,7 @@ for (const a of process.argv.slice(2)) {
   if (a.startsWith('--tier=')) { tier = a.slice('--tier='.length).toLowerCase(); inBrowsers = false; }
   else if (a.startsWith('--browsers=')) { browsersArg.push(a.slice('--browsers='.length)); inBrowsers = true; }
   else if (inBrowsers && /^(webkit|firefox|phone-webkit|all)$/i.test(a)) browsersArg.push(a);
+  else if (a.startsWith('--stop-after=')) { inBrowsers = false; } // the script's own (predeploy-order.mjs `stopAfter`)
   else { extra.push(a); inBrowsers = false; }
 }
 const TIERS = { corpus: 'the unit tests, then Chromium (desktop and phone)', app: 'the unit tests, then every engine', launch: 'svelte-check, the unit tests, then every engine at two workers', smoke: "svelte-check, the unit tests, then the smoke tier's tests in every engine" };
@@ -102,7 +104,11 @@ const filtered = projectsNamed(extra);
 // Its own option at the end: Playwright gathers every `--project`, and a bare word after one would be read as a project.
 const phoneToo = filtered.includes('webkit') && !filtered.includes('phone-webkit') ? ['--project=phone-webkit'] : [];
 if (phoneToo.length) filtered.push('phone-webkit');
-const args = [cli, 'test', '--fail-on-flaky-tests', ...workers, ...smoke, ...extra, ...phoneToo];
+// The early stop (5 December 2026; predeploy-order.mjs): the script's own, so the run's scope is still the tier's.
+let stop;
+try { stop = stopAfter(tier, process.argv.slice(2)); } catch (e) { console.error(`predeploy: ${e.message}`); process.exit(1); }
+const stopArgs = stop ? [`--max-failures=${stop}`] : [];
+const args = [cli, 'test', '--fail-on-flaky-tests', ...workers, ...smoke, ...stopArgs, ...extra, ...phoneToo];
 // The code this run runs on (round eighty-nine; `deploy-stamp.mjs`), for the stamp a passing tier writes at the end.
 const markBefore = tier ? (() => { try { return treeMark('.'); } catch { return null; } })() : null;
 if (tier) {
@@ -128,13 +134,19 @@ const pace = paceLine({ engines, workers: runCount, chromium: !filtered.length |
 if (tier) console.log(`predeploy: ${tier === 'corpus' ? paceLine({ engines: [], workers: runCount }) : pace}`);
 else if (filtered.length) console.log(`predeploy: only the projects named: ${filtered.join(', ')}${filtered.includes('chromium') && filtered.includes('phone') ? '' : '. This is not the whole run before a deploy; for that, name engines with --browsers= instead'}`);
 else console.log(engines.length ? `predeploy: ${pace}` : `predeploy: ${pace}; for Safari's engine and Firefox as well, install them once (${INSTALL}) and run node scripts/predeploy.mjs --browsers=webkit,firefox`);
-const run = spawnSync(process.execPath, args, { stdio: 'inherit', env });
-if (run.error) {
-  console.error(`predeploy: Playwright did not start: ${run.error.message}`);
-  process.exit(1);
-}
-// A run stopped by a signal has no status: that is not a pass either.
-const status = run.status ?? 1;
+if (stop) console.log(`predeploy: it stops after ${stop} test${stop === 1 ? '' : 's'} failed on ${stop === 1 ? 'its' : 'their'} retry (a flake does not stop it; --stop-after=N for another count, 0 for none); each failure is printed as it lands and kept in test-results/failures-now.txt`);
+// The risky tests first (5 December 2026; predeploy-order.mjs): for a tier's whole run, the round's changed specs and the
+// last gate's failed files alone, then the rest without them and without building again.
+const first = tier && !extra.length ? riskyFirst() : [];
+let status;
+if (first.length) {
+  console.log(`predeploy: first, ${first.length} spec file${first.length === 1 ? '' : 's'} the round changed or the last gate failed: ${first.join(', ')}`);
+  status = playwright([...args, '--pass-with-no-tests'], { ...env, PW_FIRST_FILES: globsOf(first).join(',') });
+  if (status === 0) {
+    console.log('predeploy: those passed first time; now the rest of the run, without them');
+    status = playwright(args, { ...env, PW_REST_FILES: globsOf(first).join(','), PW_SKIP_BUILD: '1' });
+  } else console.log('predeploy: the first files failed, so the rest was not run');
+} else status = playwright(args, env);
 // The last line follows what was run (round eighty-four; outside review B12): only the whole suite in every engine ends
 // with the deploy going ahead; a spec, a filter, a repeat or a subset of projects says what it proved and names the gate.
 console.log(closingLine(status, runScope({ extra: [...extra, ...phoneToo], filtered, engines, smoke: smoke.length > 0 })));
@@ -151,6 +163,27 @@ if (tier && markBefore) {
 // the run is on the owner's PC only, so where to find them is said, for sending back.
 if (status !== 0 && engines.includes('webkit')) console.log("predeploy: each failed WebKit test kept its trace (trace.zip) in its folder under test-results/, and smoke's species-change and 400-plant Saves a save-trace.json beside it; npx playwright show-trace <that trace.zip> opens one");
 process.exit(status);
+
+/** One Playwright run; its status, a run stopped by a signal (no status) counted as failed. */
+function playwright(argv, runEnv) {
+  const run = spawnSync(process.execPath, argv, { stdio: 'inherit', env: runEnv });
+  if (run.error) {
+    console.error(`predeploy: Playwright did not start: ${run.error.message}`);
+    process.exit(1);
+  }
+  return run.status ?? 1;
+}
+
+/** The spec files to run first: those changed against the branch's upstream (or origin/main) and in the working tree,
+ *  and the files the last gate here failed (.wrangler/gate-last-failed.json, written by the now-reporter). */
+function riskyFirst() {
+  const git = (a) => { const r = spawnSync('git', ['--no-optional-locks', ...a], { encoding: 'utf8' }); return r.status === 0 ? r.stdout.split(/\r?\n/).filter(Boolean) : null; };
+  const base = (git(['merge-base', 'HEAD', '@{upstream}']) ?? git(['merge-base', 'HEAD', 'origin/main']))?.[0];
+  const changed = [...(base ? git(['diff', '--name-only', base, '--', 'tests/e2e']) ?? [] : []), ...(git(['ls-files', '--others', '--exclude-standard', '--', 'tests/e2e']) ?? [])];
+  let failed = [];
+  try { failed = JSON.parse(readFileSync('.wrangler/gate-last-failed.json', 'utf8')).files ?? []; } catch { /* none kept */ }
+  return firstFiles({ changed, failed, exists: (f) => existsSync(f) });
+}
 
 /** The engines beyond Chromium a run names, as playwright.config.ts reads them (tests/e2e/helpers/engines.ts `enginesNamed`;
  *  that file is TypeScript, which this script cannot import on every Node the owner may have): PW_BROWSERS and `--project`. */

@@ -73,8 +73,21 @@ projects.push({ name: 'files', grep: FILES, use: { browserName: 'chromium', laun
 if (engines.has('webkit')) projects.push({ name: 'webkit', grepInvert: [PHONE_ONLY, CHROMIUM_ONLY, FILES], use: { browserName: 'webkit', trace: WEBKIT_TRACE }, ...WEBKIT_PACE });
 if (engines.has('phone-webkit')) projects.push({ name: 'phone-webkit', grep: PHONE, grepInvert: [CHROMIUM_ONLY, FILES], use: { ...iPhone, trace: WEBKIT_TRACE }, ...WEBKIT_PACE });
 if (engines.has('firefox')) projects.push({ name: 'firefox', grepInvert: [PHONE_ONLY, CHROMIUM_ONLY, FILES], use: { browserName: 'firefox', trace: FIREFOX_TRACE }, ...FIREFOX_PACE });
+// The gate's two passes (5 December 2026; scripts/predeploy-order.mjs): PW_FIRST_FILES names the spec files the first pass
+// runs alone (the round's changed specs and the last gate's failed files) and PW_REST_FILES the same files for the second
+// pass to leave out; PW_SKIP_BUILD has the second pass's server serve the build the first made (its state is reset all
+// the same). Without them, every file in one run, as before.
+const FIRST = (process.env.PW_FIRST_FILES ?? '').split(',').filter(Boolean);
+const REST = (process.env.PW_REST_FILES ?? '').split(',').filter(Boolean);
+const BUILD = process.env.PW_SKIP_BUILD ? '' : 'npm run build && ';
+
 export default defineConfig({
   testDir: 'tests/e2e',
+  ...(FIRST.length ? { testMatch: FIRST } : {}),
+  ...(REST.length ? { testIgnore: REST } : {}),
+  // Failures as they land (5 December 2026): beside the usual reporter, each failed attempt's error is printed when it
+  // ends and kept in test-results/failures-now.txt (tests/e2e/helpers/now-reporter.ts).
+  reporter: [[process.env.CI ? 'dot' : 'list'], ['./tests/e2e/helpers/now-reporter.ts']],
   // wrangler dev's workerd occasionally drops a connection mid-run (a "Broken pipe" in its log; the page sees net::ERR_ABORTED on a
   // navigation). One retry tells that apart from a real failure without hiding one: a test that fails twice is reported.
   retries: 1,
@@ -95,7 +108,7 @@ export default defineConfig({
   // front page answers.
   // The servers start in this order, so the second serves the build the first made.
   webServer: [
-    { command: `npm run build && node scripts/dev/fresh-state.mjs && npx wrangler dev --port ${PORT} --inspector-port ${INSPECTOR_PORT} --var E2E_OFFLINE:1 --var EDITOR_KEY_HASH:${E2E_EDITOR_HASH} --var GROWERS_PER_ADDRESS:1000 --var DESK_FAILS_PER_HOUR:1000`, url: `http://127.0.0.1:${PORT}/`, reuseExistingServer: !!process.env.PW_REUSE, timeout: 600000 },
+    { command: `${BUILD}node scripts/dev/fresh-state.mjs && npx wrangler dev --port ${PORT} --inspector-port ${INSPECTOR_PORT} --var E2E_OFFLINE:1 --var EDITOR_KEY_HASH:${E2E_EDITOR_HASH} --var GROWERS_PER_ADDRESS:1000 --var DESK_FAILS_PER_HOUR:1000`, url: `http://127.0.0.1:${PORT}/`, reuseExistingServer: !!process.env.PW_REUSE, timeout: 600000 },
     { command: `npx tsx scripts/dev/files-corpus.ts .wrangler/state-files && npx wrangler dev --port ${FILES_PORT} --inspector-port ${FILES_INSPECTOR_PORT} --persist-to .wrangler/state-files --var E2E_OFFLINE:1 --var EDITOR_KEY_HASH:${E2E_EDITOR_HASH} --var GROWERS_PER_ADDRESS:1000 --var DESK_FAILS_PER_HOUR:1000`, url: `http://127.0.0.1:${FILES_PORT}/`, reuseExistingServer: !!process.env.PW_REUSE, timeout: 600000 }
   ],
   // en-GB: the tests read metric figures; an en-US browser would be served Fahrenheit and inches on its first visit (by design).
