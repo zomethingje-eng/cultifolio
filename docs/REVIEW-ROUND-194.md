@@ -106,3 +106,41 @@ server reads each fall back to "not read" and never throw:
   then); `starters.json` (the strip's six then; read only where the manifest names it);
 - `/api/coverage`: the browse table the browse pages read, refusing with the same 503 they do.
 On the page, `Coverage.svelte` and `DeskOpen.svelte` read a failed or malformed answer as not read and say so (rule 2).
+
+## After merge4's gate (5 December 2026): the title's size on a phone
+
+merge4's whole app gate (e728f63 with rounds 190, 194 and 196 and track A's 201 to 213) failed two tests in other engines:
+- r69p P4, "what follows the head starts where it did": 33.7 px in WebKit and 33.3 px in Firefox, with a limit of 8;
+- r67h engines 4 on / in WebKit: the first h2 moved from 605 to 638 px as the fonts arrived.
+
+The cause was this round's title. At 390 px, "The climate each plant comes from, month by month." at 1.8125rem took three
+lines in the web face and two in WebKit's and Firefox's fallback faces. That is one line of 33.35 px. Chromium's fallback
+also took three, so its suite passed.
+
+Measured at 390 px, in lines (web face / fallback faces):
+
+| size      | Chromium | WebKit | Firefox |
+|-----------|----------|--------|---------|
+| 1.625rem  | 2 / 2    | 2 / 2  | 2 / 2   |
+| 1.6875rem | 2 / 2    | 2 / 2  | 2 / 2   |
+| 1.75rem   | 3 / 3    | 2 / 2  | 2 / 2   |
+| 1.8125rem | 3 / 3    | 3 / 2  | 3 / 2   |
+
+The paragraph under the title was 6 lines in every engine and face at its 0.9375rem.
+
+The fix is in the page, not the limit. The phone title is now 1.625rem, round 190's 26 px display step. That size is two
+lines everywhere, and the next size up is still two lines, so there is a step of margin.
+
+A new guard, r69p P4's pitch test, reads the title's and the paragraph's lines in four faces: web, narrower, wider and
+fallback. On 9f3aa6a it would fail in WebKit and Firefox: by the measures above, the title is 3 lines in the web face
+and 2 in the fallback faces.
+
+Runs on this commit, all with --retries=0:
+- r69p-engines and r67h-engines in webkit, firefox and chromium: 27 of 27. phone-webkit runs only @phone tests, and
+  neither file has one.
+- The front page's specs (r102a, r135b, r194b, r62ba, r63v first screen and visitor, r70p alerts and save moves) in
+  chromium, phone, webkit and phone-webkit: 130 passed, 1 failed. The failure was r194b 1 in phone-webkit: the Cacti
+  door's tap left the page at / within 10 s.
+- r194b 1 again in phone-webkit: 15 of 15 (5 in a repeat of the file, 10 alone).
+
+The failure is not reproduced and not explained. Its trace was lost when the next run cleared test-results.

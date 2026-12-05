@@ -1636,8 +1636,12 @@
     .frontpitch { padding: 22px 0 14px; }
     /* Sized to wrap alike in the web face and in Segoe UI unadjusted, which Firefox sets until its tuned fallback face has
        loaded: at 2rem and 1rem the title took three lines there and two here, the sentence five and four, and the page
-       moved 60 px as the fonts came (r67h engines 4, Firefox). */
-    .frontpitch h1 { font-size: 1.8125rem; margin-top: 10px; }
+       moved 60 px as the fonts came (r67h engines 4, Firefox).
+       Round 194's title ("The climate each plant comes from, month by month.") at 1.8125rem took three lines in the web face
+       and two in WebKit's and Firefox's fallback faces, and what followed moved 33 px as the fonts came (r69p P4, r67h
+       engines 4, merge4's gate); at 1.625rem, round 190's 26 px display step, it is two lines in every engine and face, and
+       still two at 1.6875rem, a step of margin (r69p P4's pitch test). */
+    .frontpitch h1 { font-size: 1.625rem; margin-top: 10px; }
     .frontwhat { font-size: 0.9375rem; margin-top: 12px; line-height: 1.5; }
     
     /* The lead's own phone size (round eighty-seven), not smaller: at 1.5rem its sentence took three lines in the fallback face and two in the web one, and the page moved 30 px as the fonts came (r62ba N10, 0.115). */
