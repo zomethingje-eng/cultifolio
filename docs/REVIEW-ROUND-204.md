@@ -86,3 +86,28 @@ None. Nothing in the corpus or the index changes.
   the reader opened; it is reported to the coordinator, not changed here.
 - webkit, phone-webkit and firefox, no retry, the same files but r63fv-guard, smoke 3 and 4 and r62w: 252 passed and 5
   skipped (tests for one engine only).
+
+## The font preload, corrected (5 December 2026, after merge5's gate)
+
+merge5's whole app gate failed r80u layout 13 in Chromium. A collection page drawn on the device (/plants/new) raised
+Chrome's "source-sans-3-latin-wght-normal…woff2 was preloaded using link preload but not used within a few seconds".
+
+- **Why.** Round eighty drew the layout's preload inside `{#if !browser}` for that reason: the server's page preloads the
+  body face, and a page drawn on the device must not. Round 204 drew the link on both sides to end the hydration
+  mismatch the block caused, and so a device-drawn page drew it too.
+- **What changed, keeping both guarantees.**
+  - The preload is not drawn by Svelte at all. `$lib/server/font-preload` puts it into the server's HTML in
+    hooks.server.ts's `transformPageChunk`, right after the charset, so it is outside Svelte's tree and hydration has
+    nothing to compare.
+  - It goes only into a page the server drew. SvelteKit's start script hydrates such a page with `node_ids`; a shell
+    for a page drawn on the device starts without them and gets no link. A chunk that already holds one is left alone.
+  - The link is as before: `as="font"`, `type="font/woff2"`, `crossorigin="anonymous"`, the same hashed asset. A link
+    needs no CSP hash, and `font-src 'self'` covers it.
+- **Tests.**
+  - `tests/unit/r204c-font-preload.test.ts`: a server-drawn chunk gets one link after its charset, a shell and a later
+    chunk none. On af32422 it FAILED (no helper). r83w 2 moved: it reads the hook's line with the helper.
+  - r80u layout 13 (no unused-preload warning on /plants/new; one preload on a species page), r87l look 1 (one font
+    preloaded, from this site) and r204b 2 (no hydration warning on a hydrated page) are its guards in the browser.
+- **Checks.** svelte-check 0 errors in 2,258 files; the unit tests 7,283 passed (with round 206's uncommitted work in
+  the tree); r204b, r80u-layout and r87l-look in chromium and phone 37 passed, in webkit, phone-webkit and firefox 56
+  passed, no retry, the PC under merge5's gate.
