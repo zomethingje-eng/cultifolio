@@ -559,30 +559,31 @@
   </table>
   </div>
   {:else}
-  <div class="rows" class:nopic={!anyPic}>
+  <ul class="rows" class:nopic={!anyPic}>
     {#each shown as a (a.id)}
       {@const w = sinceWater(a.id)}
       {@const th = thumbs.get(speciesSlug(a.taxonName))}
       {@const own = collection.cover(a.id)}
       {@const wtext = w == null ? collection.wateringWords(a) : w === 0 ? 'watered today' : `watered ${w} d ago`}
-      <div class="accline">
+      <li class="accline">
         <!-- By its identity while another plant shares its number (round sixty). -->
         <a class="azrow accrow" href={plantHref(a)}>
           <!-- No photograph: the name's initials, not a grey dash that read as a missing image thirty times (round sixty; the grower review, 17). -->
-          {#if anyPic}<span class="im" class:own={!!own}>{#if own}<PhotoImg id={own.id} alt="" loading="lazy" />{:else if th}<img src={imgUrl(th)} alt="" loading="lazy" onerror={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')} /><span class="refmark" title="The reference's photograph of the species, not of this plant">ref<span class="sr"> photo</span></span>{:else}<span class="ini" aria-hidden="true">{initials(a)}</span>{/if}</span>{/if}
+          {#if anyPic}<span class="im" class:own={!!own}>{#if own}<PhotoImg id={own.id} alt="" loading="lazy" />{:else if th}<img src={imgUrl(th)} alt="" loading="lazy" onerror={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')} /><span class="refmark" aria-hidden="true" title="The reference's photograph of the species, not of this plant">ref</span>{:else}<span class="ini" aria-hidden="true">{initials(a)}</span>{/if}</span>{/if}
           <span class="txt">
             <span class="nm"><span class="accno lead">{accNo(a)}</span>{' '}<PlantName plant={a} /></span>
             <!-- On a phone the watering figure leads the second line, so a row is two lines, not three (round fifty-eight; the grower review). -->
             <span class="fam"><span class="sr">{', '}</span>{#if a.status === 'growing' || collection.lastWatered(a.id)}<span class="figphone" class:due={collection.isDue(a)}>{wtext}</span>{/if}{#if kindOf(a) !== 'species'}<span class="pill c">{kindOf(a)}</span>{/if}{#if a.fieldNumber}<span class="fnchip">{a.fieldNumber}</span>{/if}{#if a.locationId}<span class="where" title={collection.locationName(a.locationId)}><span aria-hidden="true">{placeTail(collection.locationName(a.locationId))}</span><span class="sr">{collection.locationName(a.locationId)}</span></span>{/if}{#if a.status !== 'growing'}<span class="pill">{a.status}</span>{/if}</span>
           </span>
           <span class="fig" class:due={collection.isDue(a)}><span class="sr">{', '}</span>{wtext}</span>
+          {#if anyPic && !own && th}<span class="sr">, shown with the reference's photograph of the species</span>{/if}
         </a>
         <!-- The one thing done to a plant without opening its page: a watering today, with an Undo (round forty-nine, 3). -->
         <!-- aria-disabled while it saves: a disabled button drops keyboard focus to the page, and the toast's Undo is then 23 Tabs away (round sixty; the accessibility review, 1). -->
         {#if a.status === 'growing'}<button class="btn small wbtn" type="button" onclick={() => water(a)} aria-disabled={watering === a.id} aria-label="Water {accNo(a)}, record watered today" title="Record watered today">Water</button>{/if}
-      </div>
+      </li>
     {/each}
-  </div>
+  </ul>
   {/if}
   {#if shown.length < list.length}<div class="more" bind:this={moreEl}><button class="btn small" type="button" onclick={() => (limit += PAGE)}>More ({list.length - shown.length} further down)</button></div>{/if}
   <p class="seccount">{list.length} of {collection.accessions.length} shown</p>
@@ -614,6 +615,8 @@
   .accrow .nm .accno { font-style: normal; vertical-align: 2px; }
   .im.own { box-shadow: none; outline: 2px solid var(--accent); outline-offset: -2px; } /* a ring, not a shadow (DESIGN-87; round eighty-seven's stage-3 integration) */
   .im .ini { font-family: var(--ui); font-size: var(--fs-sm); font-weight: 700; letter-spacing: 0.04em; color: var(--ink3); }
+  /* The rows are a list, so a screen reader says how many and where it is (round 219). */
+  ul.rows { list-style: none; padding: 0; }
   .accline { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px; }
   .wbtn { min-height: var(--tap); min-width: var(--tap); } /* the tap token: 44 px under a finger (round fifty-nine) */
   .im :global(img) { width: 100%; height: 100%; object-fit: cover; }
@@ -680,13 +683,13 @@
   .pim :global(img) { width: 100%; height: 100%; object-fit: cover; }
   .pim .ini { font-size: var(--fs-xl, 1.6rem); color: var(--ink3); }
   .pnm { margin-top: 4px; overflow-wrap: anywhere; }
-  .pst { justify-self: start; font-size: var(--fs-xs); color: #9a5b12; font-weight: 600; }
+  .pst { justify-self: start; font-size: var(--fs-xs); color: var(--warm-ink); font-weight: 600; }
   .ptable { width: 100%; border-collapse: collapse; font-size: var(--fs-md); }
   .ptable th, .ptable td { text-align: start; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--rule2); vertical-align: baseline; }
   .ptable thead th { font-size: var(--fs-sm); color: var(--ink3); font-weight: 600; }
   .ptable .grp th { padding-top: 16px; font-weight: 600; border-bottom-color: var(--rule); }
   .ptable .grp .linkish { margin-left: 8px; }
   .ptable .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .ptable .num.due { color: #9a5b12; font-weight: 600; }
+  .ptable .num.due { color: var(--warm-ink); font-weight: 600; }
   .tablecsv { margin: 0 0 6px; }
 </style>

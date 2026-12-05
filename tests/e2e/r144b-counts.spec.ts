@@ -54,7 +54,7 @@ test('r144b 2: the table and its CSV hold day to night, the difference of the tw
   const th = yp.locator('table.wx thead th');
   const col = (await th.allTextContents()).indexOf('Day to night °C');
   expect(col).toBeGreaterThan(0);
-  await expect(yp.locator('table.wx tbody tr').first().locator('td').nth(col)).toHaveText(dayToNight(d.climate.months[0], 'metric').toFixed(1));
+  await expect(yp.locator('table.wx tbody tr').first().locator('th, td').nth(col)).toHaveText(dayToNight(d.climate.months[0], 'metric').toFixed(1));
   await expect(page.locator('#daynight-note')).toHaveText("Day to night is the month's median day less its median night, not a median of each cell's difference.");
   const [dl] = await Promise.all([page.waitForEvent('download'), yp.getByRole('button', { name: 'CSV' }).click()]);
   const lines = (await (await dl.createReadStream()).toArray().then((x) => Buffer.concat(x).toString('utf8'))).trim().split('\n');

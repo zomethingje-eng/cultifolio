@@ -5,8 +5,12 @@ The application (everything under src/ and tests/) is licensed under the
 GNU Affero General Public License v3.0; see LICENSE.
 
 The data tooling (everything under scripts/) is licensed under the MIT
-License; see scripts/LICENSE. It is separately licensed so that the corpus
-build can be reused without AGPL obligations.
+License; see scripts/LICENSE. Most of those scripts, the corpus build among
+them, import modules under src/ (the dossier builder, the climate readers,
+the core logic), which are licensed under the AGPL v3.0 with the rest of
+src/. So the scripts' own files may be reused under MIT, but running the
+corpus build runs AGPL code, and a copy of the build that includes those
+modules is bound by the AGPL as they are.
 
 The species reference the app serves is derived from public data. Every page
 names the source of each figure and photograph, with its licence:

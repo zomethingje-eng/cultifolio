@@ -42,11 +42,12 @@ test('r118b 2: the table is twelve months, in the reader\'s months or the habita
   await expect(rows).toHaveCount(12);
   await expect(yp.getByRole('button', { name: 'My months', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(yp.locator('table.wx thead th').nth(1)).toHaveText('At the habitat');
-  await expect(rows.first().locator('td').nth(0)).toHaveText('Jan');
-  await expect(rows.first().locator('td').nth(1)).toHaveText('Jul'); // a northern January is the habitat's July
+  // Round 219 (84.4): the month is its row's header, so a row's cells are read as th and td; a span says what it is.
+  await expect(rows.first().locator('th, td').nth(0)).toHaveText('Jan');
+  await expect(rows.first().locator('th, td').nth(1)).toHaveText('Jul'); // a northern January is the habitat's July
   await yp.getByRole('button', { name: 'Its months', exact: true }).click();
   await expect(yp.locator('table.wx thead th')).not.toContainText(['At the habitat']);
-  await expect(rows.first().locator('td').nth(1)).toHaveText('2220–24'); // January's day, its span under it
+  await expect(rows.first().locator('th, td').nth(1)).toHaveText('22, 10th to 90th percentile 20–24'); // January's day, its span under it
   // Day length at the habitat's latitude, about 25° S: a January day of 13 to 14 hours, a July day of 10 to 11.
   const dayH = async (r: number) => Number(await rows.nth(r).locator('td').last().innerText());
   expect(await dayH(0)).toBeGreaterThan(13); expect(await dayH(0)).toBeLessThan(14);

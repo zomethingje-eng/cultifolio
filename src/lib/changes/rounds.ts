@@ -109,6 +109,27 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 219,
+    date: '2026-12-05',
+    reader: 'The site works better by keyboard and with a screen reader, from the add sheet to the month table.',
+    lines: [
+      "After adding a plant, Tab moves on down the page and the toast's Undo times out; Escape puts it away from anywhere.",
+      "On a phone the add sheet holds the keyboard, closes with Escape or its Close button, and the page behind it is out of reach.",
+      'The month table heads each row with its month and says what each range is. The compare page names each line and gives its figures as a table.',
+      'Add with no name now says what is missing. The "/" key to search can be turned off in Settings, under Keyboard.'
+    ]
+  },
+  {
+    n: 217,
+    date: '2026-12-05',
+    reader: 'The data page now says the downloadable dataset carries no licence for its derived figures until one question about non-commercial records is answered.',
+    lines: [
+      "The derived figures (habitat climates, seasons, cold floors) rest partly on records whose licence allows no commercial use.",
+      "Whether they may be released under an open licence waits on the author's written answer. Until then neither the site nor its dataset export states one.",
+      'The source code gained a short map of how the site is built, a five-minute note on the climate method, and a citation file.'
+    ]
+  },
+  {
     n: 213,
     date: '2026-12-05',
     reader: 'The daily copies of the growers\' registry are now kept for 30 days, and the about page says so.',

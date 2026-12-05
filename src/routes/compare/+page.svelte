@@ -101,7 +101,12 @@
   });
 
   /* ---- the overlaid year: every column's mean day and mean night on one chart, so a phone sees them together ---- */
-  const W = 340, H = 150, PADL = 30, PADB = 18;
+  // Round 219 (the review hand-off's 84.11): each species' lines are named at their right end, beside a mark of the
+  // species' own shape, so they are told apart without colour (the first and third, dark green and dark grey, were 1.16
+  // to 1 in lightness); LABW is the room for the names. The figures drawn are in a table under the chart.
+  const W = 340, H = 150, PADL = 30, PADB = 18, LABW = 92;
+  /** A species' short name for its line's end: the genus's initial and the rest ("C. cinerea"). */
+  const shortName = (n: string) => n.replace(/^(\S)\S*\s+/, '$1. ');
   const COLOURS = ['var(--accent)', 'var(--warm)', 'var(--ink2)'];
   const overlay = $derived.by(() => {
     const ok = cols.filter((c) => c.d.climate.status === 'ok');
@@ -113,7 +118,11 @@
     const y = (t: number) => 6 + ((hi - t) * (H - PADB - 6)) / Math.max(1, hi - lo);
     const line = (m: Array<{ tmax: number; tmin: number }>, f: 'tmax' | 'tmin') => m.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v[f]).toFixed(1)}`).join('');
     const ticks = Array.from({ length: Math.floor((hi - lo) / 5) + 1 }, (_, i) => lo + i * 5);
-    return { lines: ok.map((c, i) => ({ c, colour: COLOURS[i], day: line(series[i], 'tmax'), night: line(series[i], 'tmin') })), ticks, y, x };
+    // The names at the lines' ends, moved apart where two would overlap (12 user units a line).
+    const ends = ok.map((c, i) => ({ i, at: y(series[i][11].tmax) })).sort((a, b) => a.at - b.at);
+    for (let k = 1; k < ends.length; k++) ends[k].at = Math.max(ends[k].at, ends[k - 1].at + 12);
+    const labelY = (i: number) => ends.find((e) => e.i === i)!.at;
+    return { lines: ok.map((c, i) => ({ c, colour: COLOURS[i], shape: i, day: line(series[i], 'tmax'), night: line(series[i], 'tmin'), endX: x(11), endY: y(series[i][11].tmax), labY: labelY(i), months: series[i] })), ticks, y, x };
   });
   /* ---- a picker on the page itself: the tray was the only way to choose ---- */
   let pq = $state('');
@@ -243,7 +252,7 @@
       {#each cols as c (c.d.key)}
         <div class="cell" role="cell">
           {#if c.ok && c.d.climate.status === 'ok'}
-            <a class="small" href="/species/{c.d.slug}#s-climate">Chart on its page ›</a>
+            <a class="small" href="/species/{c.d.slug}#s-climate">Chart on its page<span class="visually-hidden">: {c.d.name.scientific}</span> ›</a>
           {:else}
             <!-- The words end their own sentence: a full stop added here made "built.." (round sixty-seven; triage-66 P5, S-F11). -->
             <div class="none small muted">{ended(climateWord(c.d))}</div>
@@ -269,13 +278,31 @@
   {#if overlay}
     <div class="rowlab">The year, overlaid</div>
     <figure class="overlay">
-      <svg viewBox="0 0 {W} {H}" role="img" aria-labelledby="ov-t"><title id="ov-t">Mean daily high and mean nightly low by month, each species in its own colour, habitat months</title>
+      <svg viewBox="0 0 {W + LABW} {H}" role="img" aria-labelledby="ov-t"><title id="ov-t">Mean daily high and mean nightly low by month, each species' lines named at their end, habitat months; the figures are in the table below</title>
         {#each overlay.ticks as t (t)}<line x1={PADL} x2={W - 4} y1={overlay.y(t)} y2={overlay.y(t)} class="grid" /><text x={PADL - 4} y={overlay.y(t) + 3} class="tick" text-anchor="end">{temp(t, u, 0).replace(/ ?°[CF]$/, '°')}</text>{/each}
         {#each ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'] as m, i (i)}<text x={overlay.x(i)} y={H - 4} class="tick" text-anchor="middle">{m}</text>{/each}
         {#each overlay.lines as l (l.c.d.key)}<path d={l.day} fill="none" stroke={l.colour} stroke-width="2" /><path d={l.night} fill="none" stroke={l.colour} stroke-width="2" stroke-dasharray="4 3" />{/each}
+        {#each overlay.lines as l (l.c.d.key)}
+          {@const mx = l.endX + 10}
+          {@const my = l.labY}
+          {#if l.shape === 0}<circle cx={mx} cy={my} r="3.5" fill={l.colour} />{:else if l.shape === 1}<rect x={mx - 3.5} y={my - 3.5} width="7" height="7" fill={l.colour} />{:else}<path d="M{mx} {my - 4.5}L{mx + 4.5} {my + 3.5}L{mx - 4.5} {my + 3.5}Z" fill={l.colour} />{/if}
+          <text x={mx + 7} y={my + 4} class="endlab" fill={l.colour}>{shortName(l.c.d.name.scientific)}</text>
+        {/each}
       </svg>
-      <figcaption class="small muted">{#each overlay.lines as l, i (l.c.d.key)}{i ? ' · ' : ''}<span class="sw" style:background={l.colour}></span><i>{l.c.d.name.scientific}</i>{/each}. Solid: mean daily high; dashed: mean nightly low (CHELSA, the habitat's own months).</figcaption>
+      <figcaption class="small muted">{#each overlay.lines as l, i (l.c.d.key)}{i ? ' · ' : ''}<span class="sw" class:sq={l.shape === 1} class:tri={l.shape === 2} style:background={l.colour}></span><i>{l.c.d.name.scientific}</i>{/each}. Solid: mean daily high; dashed: mean nightly low (CHELSA, the habitat's own months).</figcaption>
     </figure>
+    <!-- The figures drawn, as the year panel gives its chart's (round 219; 84.11). -->
+    <div class="scroll-x overtable" role="region" aria-label="The year, overlaid: the figures" tabindex="-1">
+      <table class="wx">
+        <caption class="small muted">The figures drawn: each month's median across the habitat's grid cells (CHELSA V2.1, 1981–2010), in each species' own months, as on its page.</caption>
+        <thead><tr><th scope="col">Month</th>{#each overlay.lines as l (l.c.d.key)}<th scope="col"><i>{shortName(l.c.d.name.scientific)}</i> high</th><th scope="col"><i>{shortName(l.c.d.name.scientific)}</i> low</th>{/each}</tr></thead>
+        <tbody>
+          {#each ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as m, k (k)}
+            <tr><th scope="row">{m}</th>{#each overlay.lines as l (l.c.d.key)}<td>{temp(l.months[k].tmax, u, 0)}</td><td>{temp(l.months[k].tmin, u, 0)}</td>{/each}</tr>
+          {/each}
+        </tbody>
+      </table>
+    </div>
   {/if}
   <p class="small muted" style="margin-top: 14px">Each figure is the species page's own, with the same source; the sheet lines are the cards' one-line forms. A row marked "differs" is shaded by a fixed rule, not a verdict: the coldest nights, when they are figures of one kind, or the warmest months' mean daily highs, more than {ruleDeltaT(2, u)} apart; the year's rain, the larger more than a quarter above the smaller and {ruleRain(10, u)} besides; the light, the brightest months more than 5 DLI apart. Open a column's page for the spans, the cells and the evidence.</p>
 {/if}
@@ -325,10 +352,16 @@
   .found { list-style: none; margin: 0; padding: 4px 0; background: var(--card); border-radius: var(--r); box-shadow: var(--sh2); }
   .found a { display: block; padding: 10px 14px; min-height: 44px; }
   .overlay { margin: 0; background: var(--card); border-radius: var(--r); box-shadow: var(--sh); padding: 10px 12px; }
-  .overlay svg { width: 100%; max-width: 480px; height: auto; display: block; margin: 0 auto; } /* stretched to 960 its labels were 25 px (round fifty-nine) */
+  .overlay svg { width: 100%; max-width: 610px; height: auto; display: block; margin: 0 auto; } /* stretched to 960 its labels were 25 px (round fifty-nine) */
   .overlay .grid { stroke: var(--rule); stroke-width: 1; }
   .overlay .tick { font-size: 12px; fill: var(--ink3); font-family: var(--ui); font-variant-numeric: var(--figs); } /* user units: 11 px or more on a phone, where the chart is drawn about 1:1 */
-  .overlay .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .overlay .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+  .overlay .sw.sq { border-radius: 0; }
+  .overlay .sw.tri { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  .overlay .endlab { font-size: 12px; font-family: var(--ui); font-style: italic; }
+  .overtable { margin-top: 10px; }
+  .overtable caption { caption-side: top; text-align: start; padding: 0 0 6px; }
+  .overtable tbody th { font-family: var(--ui); font-size: var(--fs-sm); font-weight: 600; letter-spacing: normal; text-transform: none; color: var(--ink); text-align: left; padding: 8px 10px; }
   @media (max-width: 700px) {
     /* One scroller for the whole table, not one per row: a thumb drags the columns and every row follows, and the row labels stay put. */
     .cmp { overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; margin-right: -16px; padding-right: 16px; }

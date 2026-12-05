@@ -55,7 +55,27 @@ function get<T = unknown>(o: unknown, path: string): T | undefined {
 }
 
 /** Build every file of the bundle from a loaded corpus. Pure; the caller writes the zip. */
-export function buildBundle(c: Corpus, opts: { version: string; homepage: string; repo: string; today?: string }): Bundle {
+/**
+ * The derived figures' licence, once the owner has answered in writing (round 217; the review hand-off's 83.1). Those
+ * figures rest partly on records under CC BY-NC, so whether they may be released under an open licence is the owner's
+ * question, open in docs/DEPOSIT.md. Until the answer is a file in the repository, the bundle states no licence for them.
+ */
+export type DerivedTerms = { licence: string; answer: string };
+
+/**
+ * The terms the command line asks for, or why it may not: a licence needs `--answer`, the repository path of the owner's
+ * written answer, and that file must be there. No licence asked: null, and the bundle states none.
+ */
+export function derivedTermsFrom(licence: string | undefined, answer: string | undefined, exists: (path: string) => boolean): DerivedTerms | null | { refused: string } {
+  if (!licence && !answer) return null;
+  if (!licence) return { refused: "--answer names the owner's answer, and needs --licence with the licence it gives" };
+  if (!/^[A-Za-z0-9.+-]+$/.test(licence)) return { refused: `--licence ${licence} is not an SPDX identifier (such as CC-BY-4.0)` };
+  if (!answer) return { refused: `--licence ${licence} needs --answer <file>: the owner's written answer, in the repository (docs/DEPOSIT.md)` };
+  if (!exists(answer)) return { refused: `--answer ${answer}: no such file; the owner's written answer must be in the repository first (docs/DEPOSIT.md)` };
+  return { licence, answer };
+}
+
+export function buildBundle(c: Corpus, opts: { version: string; homepage: string; repo: string; today?: string; derived?: DerivedTerms | null }): Bundle {
   const files: Record<string, string> = {};
   const today = opts.today ?? new Date().toISOString().slice(0, 10);
   const rows = [...c.index].sort((a, b) => a.name.localeCompare(b.name));
@@ -171,7 +191,7 @@ Cite the sources, not only this bundle: the figures are theirs. Each species fil
 
 ## The derived figures
 
-The habitat centres, growing seasons, cold floors, the CSV files, the index and the arrangement of this bundle are released under the Creative Commons Attribution 4.0 International licence (CC BY 4.0). Attribute "Cultifolio species reference, ${opts.repo}" and keep the source attributions below, which the figures rest on.
+${derivedLicence(opts.repo, opts.derived ?? null)}
 
 ## The parts that keep their own licence
 
@@ -206,5 +226,33 @@ Wikipedia contributors; iNaturalist contributors; Wikimedia Commons contributors
 None. The figures are derived from records of where plants have been found and what the climate is there; they are not tested horticultural limits, and the bundle says so wherever a figure could be mistaken for one.
 `;
 
+  files['CITATION.cff'] = bundleCitation(opts, today, opts.derived ?? null);
+
   return { files, species: rows.length, withClimate };
+}
+
+/** The derived figures' terms, as LICENSE.md states them: none until the owner's written answer is in the repository. */
+export function derivedLicence(repo: string, d: DerivedTerms | null): string {
+  if (!d) {
+    return `No licence is stated for the habitat centres, growing seasons, cold floors, the CSV files, the index and the arrangement of this bundle. Some of these figures rest partly on GBIF records published under CC BY-NC, which the build reads but never publishes. Whether figures derived partly from them may be released under an open licence has not yet been answered in writing by the author (docs/DEPOSIT.md at ${repo}). Until it is, this bundle grants no licence for them. The parts below keep their own licences.`;
+  }
+  return `The habitat centres, growing seasons, cold floors, the CSV files, the index and the arrangement of this bundle are released under ${d.licence}, as the author decided in writing (${d.answer} at ${repo}). Attribute "Cultifolio species reference, ${repo}" and keep the source attributions below, which the figures rest on.`;
+}
+
+/** The bundle's CITATION.cff (Citation File Format 1.2.0): a dataset, its version and day; a licence only once decided. */
+export function bundleCitation(opts: { version: string; homepage: string; repo: string }, today: string, d: DerivedTerms | null): string {
+  return [
+    'cff-version: 1.2.0',
+    'message: "Cite this dataset with its version, and cite the sources its figures rest on (README.md, LICENSE.md)."',
+    'type: dataset',
+    `title: "Cultifolio species reference, dataset ${opts.version}"`,
+    'authors:',
+    '  - name: "Cultifolio"',
+    `version: "${opts.version}"`,
+    `date-released: "${today}"`,
+    `url: "${opts.homepage}"`,
+    `repository-code: "${opts.repo}"`,
+    ...(d ? [`license: ${d.licence}`] : []),
+    ''
+  ].join('\n');
 }

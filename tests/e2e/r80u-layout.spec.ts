@@ -52,7 +52,7 @@ test('r80u layout 2: the month table\'s row names stay put when the table is swi
   await scroller.evaluate((el) => { el.scrollLeft = 300; });
   await expect.poll(() => scroller.evaluate((el) => el.scrollLeft)).toBeGreaterThan(100);
   const left = (await scroller.boundingBox())!.x;
-  const name = (await page.locator('table.wx tbody tr').first().locator('td').first().boundingBox())!;
+  const name = (await page.locator('table.wx tbody tr').first().locator('th').first().boundingBox())!; // round 219 (84.4): the month is its row's header
   expect(name.x, JSON.stringify({ left, name })).toBeGreaterThanOrEqual(left - 1);
 });
 

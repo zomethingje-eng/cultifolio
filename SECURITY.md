@@ -21,10 +21,27 @@ What is in scope, and what the design promises:
   record (`/about/how`, "What the server keeps"). There are no accounts and
   no analytics. A change that adds either is a bug.
 
+- The collection on the device is in one of two states, the grower's choice
+  (`/about/how#lock` and `/about/how#sealed`):
+  - By default it is not encrypted. The collection, its photographs and
+    papers, and the sync key are kept in the browser's storage as they are.
+    The app lock (Settings, App lock) is then a screen over the app, not
+    encryption, so reading them through developer tools or the device's
+    files, lock or no lock, is as designed and out of scope.
+  - With "Encrypt the collection on this device" on (Settings, under the
+    lock), a random 256-bit key encrypts it with AES-256-GCM. The key is kept
+    only wrapped: under a key derived from the passcode (PBKDF2-SHA-256,
+    600,000 rounds, a random salt) and under a key derived from each sync key
+    the device has synced with (HKDF-SHA-256). Each change's value, each
+    photograph's and paper's file and thumbnail, the sync record and the fold
+    snapshot are encrypted. Reading any of them from a copy of the browser's
+    storage without the passcode or a sync key is a vulnerability. What is
+    left in the clear by design is out of scope: each change's stamp, kind,
+    record id and field name, the plant and batch numbers, and the counts and
+    times these show. So is a short passcode found by trying passcodes
+    against the stored wrap offline: the passcode is the protection, and it
+    must be 8 characters or more.
+  - A backup file is not encrypted in either state.
+
 Out of scope: the third-party data sources the corpus is built from, and
-rate limits on the public APIs it reads. Also the app lock (Settings, App
-lock): it is a screen over the app for a device others use, not encryption.
-The collection, its photographs and papers, and the sync key are kept
-unencrypted in the browser's storage, so reading them through developer
-tools or the device's files, lock or no lock, is as designed
-(`/about/how#lock`).
+rate limits on the public APIs it reads.
