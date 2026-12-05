@@ -127,4 +127,5 @@ coordinator's note of 5 December 2026, after the common dandelion was rebuilt. T
   - the about pages, the search, the page walks, the CSP, the weight, the look and the smoke files: 213 of 213.
 - webkit and phone-webkit, no retry: r202b, r200b, r87b, r87c, r87c-search, r87s2u, r87pd, r84a and r196b, 60 passed
   and 2 skipped (phone-only tests).
-- The whole Chromium suite waits for the coordinator's slot, with rounds 198 and 200.
+- The whole Chromium suite on d4ebe50 (rounds 198, 200 and 202), in the coordinator's slot of 5 December 2026:
+  1,364 passed and 7 skipped in 14.8 minutes, no retry.
