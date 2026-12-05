@@ -8,7 +8,7 @@ const entry = (i: number): IndexEntry => ({ key: gbifPage(i + 1), slug: `genus${
 describe('the sitemap is an index of files under the protocol cap (round forty, own)', () => {
   it('one file for the present corpus, with the species first; a corpus past the chunk gets a second file', () => {
     const small = sitemapUrls(Array.from({ length: 100 }, (_, i) => entry(i)));
-    expect(small.slice(0, 8)).toEqual(['/', '/about', '/about/questions', '/about/how', '/about/formats', '/about/data', '/changes', '/species/genus0-species0']); // round 196: Questions
+    expect(small.slice(0, 9)).toEqual(['/', '/about', '/about/questions', '/about/how', '/about/formats', '/about/data', '/changes', '/glossary', '/species/genus0-species0']); // round 196: Questions; round 198: the glossary
     expect(small.filter((u) => u.startsWith('/?by=genus&open='))).toHaveLength(0); // round 184: the genus pages are the browse file's
     expect(sitemapIndex(small)).toContain('https://cultifolio.com/sitemap-1.xml');
     expect(sitemapIndex(small)).not.toContain('sitemap-2.xml');

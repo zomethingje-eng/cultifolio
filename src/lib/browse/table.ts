@@ -13,6 +13,7 @@
 import type { SeasonKey } from '$core/season-key';
 import { slugify, genusOf } from '$core/names';
 import type { IndexEntry } from '$dossier/index-entry';
+import { GROUP_LETTER } from './habitat-filters';
 
 export interface BrowseTable {
   v: 1;
@@ -54,6 +55,16 @@ export interface BrowseTable {
   rec?: number[];
   rain?: number[];
   yr?: string;
+  /**
+   * Round 202 (the review hand-off's 77.2 and 77.3): the habitat's coldest month's mean night, °C to one decimal
+   * (`IndexEntry.night`, null where none); the care group, one letter a species (`GROUP_LETTER`, '-' where the page
+   * states none); Kew's life form, each distinct description once (`lifes`) and each species' place in it (`life`, -1 where
+   * Kew's file gives none). Absent in a table written before: no such filter is offered.
+   */
+  night?: Array<number | null>;
+  grp?: string;
+  lifes?: string[];
+  life?: number[];
   /*
    * No `first` column (round eighty-seven's review of stage 2): the day a page was first seen was written here as
    * days since 1970 and read by nothing, +526 kB of browse.json's growth; the index keeps it (`IndexEntry.first`). A
@@ -78,11 +89,12 @@ const CLIMATE: Record<string, string> = { ok: 'o', none: 'n', pending: 'p', refu
 export const climateOfLetter = (c: string): string => ({ o: 'ok', n: 'none', p: 'pending', r: 'refused' })[c] ?? '';
 
 /** The table of an index, in its order. Pure: the build and the Worker write the same table of the same index. */
-export function browseTableOf(index: ReadonlyArray<Pick<IndexEntry, 'key' | 'gbif' | 'slug' | 'name' | 'common' | 'family' | 'origin' | 'climate' | 'grown' | 'changed' | 'low' | 'rec' | 'rain' | 'yr'>>): BrowseTable {
+export function browseTableOf(index: ReadonlyArray<Pick<IndexEntry, 'key' | 'gbif' | 'slug' | 'name' | 'common' | 'family' | 'origin' | 'climate' | 'grown' | 'changed' | 'low' | 'rec' | 'rain' | 'yr' | 'night' | 'group' | 'life'>>): BrowseTable {
   const families: string[] = [], famAt = new Map<string, number>();
   const origins: string[] = [], orAt = new Map<string, number>();
-  const t: BrowseTable = { v: 1, n: index.length, name: [], key: [], gbif: [], slug: {}, common: [], families, family: [], origins, origin: [], climate: '', grown: [], changed: [], low: [], rec: [], rain: [], yr: '' };
-  let yr = '';
+  const t: BrowseTable = { v: 1, n: index.length, name: [], key: [], gbif: [], slug: {}, common: [], families, family: [], origins, origin: [], climate: '', grown: [], changed: [], low: [], rec: [], rain: [], yr: '', night: [], grp: '', lifes: [], life: [] };
+  let yr = '', grp = '';
+  const lifeAt = new Map<string, number>();
   let climate = '';
   index.forEach((e, i) => {
     t.name.push(e.name);
@@ -99,7 +111,12 @@ export function browseTableOf(index: ReadonlyArray<Pick<IndexEntry, 'key' | 'gbi
     t.rec!.push(typeof e.rec === 'number' && Number.isInteger(e.rec) && e.rec > 0 ? e.rec : 0);
     t.rain!.push(typeof e.rain === 'number' && Number.isFinite(e.rain) && e.rain >= 0 ? Math.round(e.rain) : -1);
     yr += (e.yr && SEASON_LETTER[e.yr]) || '-';
+    t.night!.push(typeof e.night === 'number' && Number.isFinite(e.night) ? Math.round(e.night * 10) / 10 : null);
+    grp += (e.group && GROUP_LETTER[e.group]) || '-';
+    const lf = typeof e.life === 'string' ? e.life.trim() : '';
+    if (lf) { let k = lifeAt.get(lf); if (k === undefined) { lifeAt.set(lf, (k = t.lifes!.length)); t.lifes!.push(lf); } t.life!.push(k); } else t.life!.push(-1);
   });
+  t.grp = grp;
   t.climate = climate;
   t.yr = yr;
   return t;

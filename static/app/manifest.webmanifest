@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Cultifolio",
   "short_name": "Cultifolio",
-  "description": "A species reference that shows its sources, and a collection record that stays on your device.",
+  "description": "A reference for the plants people grow, with a private plant record.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

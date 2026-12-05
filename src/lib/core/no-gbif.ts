@@ -72,8 +72,17 @@ export function leftShort(l: KeyLeft): string {
  * reference's merge, not Kew's synonymy (round eighty-four; review S's 7: Echeveria desmetiana said Echeveria peacockii's
  * key came from Kew's synonymy, while Kew files that name under Dudleya pulverulenta).
  */
-export function kewKeysSentence(keys: ReadonlyArray<{ key: number; name: string; n: number; slug?: string; left?: KeyLeft }>): string {
+export function kewKeysSentence(keys: ReadonlyArray<{ key: number; name: string; n: number; slug?: string; left?: KeyLeft; hand?: boolean }>): string {
   const item = (k: (typeof keys)[number]) => `${k.key} (${k.name}, ${k.n} record${k.n === 1 ? '' : 's'}${k.left ? `; ${leftShort(k.left)}` : ''})`;
+  // Round 202: a key the hand list gives the page (round 192) is neither Kew's synonymy nor a merge, and it was matched
+  // by hand, so "no name was matched" is not said of it (the common dandelion said both).
+  const hand = keys.filter((k) => !k.slug && k.hand);
+  if (hand.length) {
+    const rest = keys.filter((k) => !hand.includes(k));
+    const handPart = `under the key${hand.length === 1 ? '' : 's'} the hand list gives this page, matched by hand, not by the rule: ${hand.map(item).join(', ')}`;
+    const restPart = rest.length ? `; and under ${rest.length === 1 ? 'one' : 'others'} read as any page without a key reads them, by no name matched: ${rest.map(item).join(', ')}` : '';
+    return `This species has no GBIF key of its own. Its records are GBIF's ${handPart}${restPart}.`;
+  }
   const kew = keys.filter((k) => !k.slug), merged = keys.filter((k) => k.slug);
   const kewPart = kew.length ? `under the key${kew.length === 1 ? '' : 's'} of the name${kew.length === 1 ? '' : 's'} Kew's World Checklist holds as this plant: ${kew.map(item).join(', ')}` : '';
   const mergedPart = merged.length ? `under the key${merged.length === 1 ? '' : 's'} of ${merged.length === 1 ? 'a page' : 'pages'} merged into this one: ${merged.map(item).join(', ')}` : '';

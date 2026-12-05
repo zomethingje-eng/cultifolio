@@ -32,6 +32,11 @@ export interface ViewItem {
    * index holds no record lows at all (`BrowseView.lows` false), which the list says as "not in this index".
    */
   low?: number | null;
+  /** Round 200: the rain a year in mm and the season's key, null for none; absent where the table holds no such column. */
+  rain?: number | null;
+  yr?: import('$core/season-key').SeasonKey | null;
+  /** Round 202 (77.3): the habitat's coldest month's mean night, °C; null for none; absent where the table holds no such column. */
+  night?: number | null;
   thumb?: string;
   credit?: string;
 }
@@ -60,6 +65,11 @@ export interface BrowseView {
     moreGenera?: string;
     /** `uncounted`: the reference counts no species' cultivated observations; `notCounted`: of these, how many it does not count (S1). */
     flags: Array<Link & { key: 'climate' | 'grown' | 'only'; disabled?: boolean; uncounted?: boolean; notCounted?: number }>;
+    /**
+     * Round 200 (the review hand-off's 77): the habitat's record low, rain a year and season, in that order. `absent`: the
+     * table holds no such column; `unplaced`: of the species the other filters give, those with no such figure.
+     */
+    habitat: Array<{ key: import('./habitat-filters').FacetKey; absent: boolean; unplaced: number; choices: Link[]; /** Kew's life form: every word, where the rail shows the first few. */ more?: string; with?: number }>;
   };
   pills: Link[];
   clear?: string;
@@ -67,7 +77,11 @@ export interface BrowseView {
   wide: Link[];
   views: { tiles: string; list: string; map: string };
   /** "Most grown" (with the habitat climate first, the default, or alone) is absent where nothing is counted (S1); "record low" where the index holds none. */
-  sorts: { grownc?: string; grown?: string; az: string; low?: string };
+  sorts: { grownc?: string; grown?: string; az: string; low?: string; night?: string };
+  /** Round 202 (77.11): in an order by the record low or the night, how many results have no such figure and follow, A to Z. */
+  sortUnplaced: number;
+  /** Round 202 (77.1): where a long ordered list can be jumped to, each a label and its page. */
+  jumps: Link[];
   /** Whether the index holds record lows (round eighty-seven, stage 2). */
   lows: boolean;
   /**

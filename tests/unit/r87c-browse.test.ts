@@ -251,8 +251,8 @@ describe('the CSV (C4)', () => {
     expect(csv.startsWith(BOM)).toBe(true);
     const lines = csv.slice(1).split('\r\n');
     expect(lines[0]).toBe(columns('2026-11-08').map((c) => c.head).join(','));
-    expect(lines[1]).toBe('Hoodia alstonii,https://cultifolio.com/species/hoodia-alstonii,1,1,Apocynaceae,,CPP;NAM,Cape Provinces;Namibia,known,,,,,0,2026-11-08'); // round eighty-seven, stage 2: record_low_c, empty in an index that holds no record lows; round 180: record_count, rain_mm_year and rain_season, empty in an index that holds none
-    expect(lines[3]).toContain(',none,,,,,,2026-11-08'); // Hoodia juttae: no habitat climate; not counted, an empty cell, never 0
+    expect(lines[1]).toBe('Hoodia alstonii,https://cultifolio.com/species/hoodia-alstonii,1,1,Apocynaceae,,CPP;NAM,Cape Provinces;Namibia,known,,,,,,,,0,2026-11-08'); // round eighty-seven, stage 2: record_low_c, empty in an index that holds no record lows; round 180: record_count, rain_mm_year and rain_season, empty in an index that holds none; round 202: coldest_month_night_c, care_group and kew_life_form, likewise
+    expect(lines[3]).toContain(',none,,,,,,,,,2026-11-08'); // Hoodia juttae: no habitat climate; not counted, an empty cell, never 0
     expect(lines).toHaveLength(5); // three rows, the header, the last line's end
   });
   it("names each column's meaning, source and day in a second file", () => {

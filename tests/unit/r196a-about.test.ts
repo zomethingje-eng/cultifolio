@@ -54,8 +54,8 @@ describe('r196a 1: the address and the owner\'s name', () => {
     expect(raw('README.md')).not.toMatch(/\bJonathan\b/);
   });
   it('the glossary\'s sentence is under "How AI was used", not the owner\'s paragraph', () => {
-    expect(section(raw(ABOUT), 'who')).not.toContain('/about/how#glossary');
-    expect(section(raw(ABOUT), 'ai')).toContain('<a href="/about/how#glossary">glossary</a> of the words the pages use');
+    expect(section(raw(ABOUT), 'who')).not.toContain('glossary');
+    expect(section(raw(ABOUT), 'ai')).toContain('<a href="/glossary">glossary</a> of the words the pages use'); // round 198: its own address
   });
 });
 
@@ -132,7 +132,7 @@ describe('r196a 4: the Questions page', () => {
     }
   });
   it('the row of about pages reaches it, and the sitemap lists it', () => {
-    expect(raw('src/routes/about/AboutNav.svelte')).toContain("{ id: 'questions', href: '/about/questions', label: 'Questions' }");
+    expect(raw('src/lib/ui/about-pages.ts')).toContain("{ id: 'questions', href: '/about/questions', label: 'Questions' }"); // round 198: the one list
     expect(raw('src/routes/about/questions/+page.ts')).toMatch(/prerender = true/);
     expect(raw('src/lib/server/sitemap.ts')).toContain("'/about/questions'");
   });

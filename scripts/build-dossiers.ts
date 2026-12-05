@@ -219,7 +219,7 @@ import { fillCommonsKindAll } from '../src/lib/dossier/commons-fill';
 import { uncreditedPhoto } from '../src/lib/dossier/photo-credit';
 import { HAND, handName, handHidden, handLead, handExtraKeys, handKeysLine } from '../src/lib/core/hand-list';
 import { hemispheresDisagree } from '../src/lib/core/hemisphere';
-import { recordsOf, wikiOf, keptNames, englishNames, indexNames, generaOf, olderNamesOf, kewOlderOf, homonymEntries, mergedNamesOf, oneWordNames, sharedHeadlines, pooledSpellings, searchedAsEnglish, recordLowOf, habitatYearOf, firstSeen, firstsOf, type VernacularName, type HomonymRecord } from '../src/lib/dossier/index-entry';
+import { recordsOf, wikiOf, keptNames, englishNames, indexNames, generaOf, olderNamesOf, kewOlderOf, homonymEntries, mergedNamesOf, oneWordNames, sharedHeadlines, pooledSpellings, searchedAsEnglish, recordLowOf, habitatYearOf, kindOf, firstSeen, firstsOf, type VernacularName, type HomonymRecord } from '../src/lib/dossier/index-entry';
 import * as gbif from '../src/lib/dossier/sources/gbif';
 import { LITERATURE_OFF, titleLiterature } from '../src/lib/dossier/sources/openalex';
 import * as inat from '../src/lib/dossier/sources/inat';
@@ -543,7 +543,7 @@ function diskPowerCache(dir: string): PowerCache {
 }
 
 type IndexEntry = { key: PageId; gbif?: number; slug: string; name: string; family?: string; common?: string; commons?: string[]; spellings?: string[]; origin: string[]; thumb?: string; credit?: string; photos: number; open: number; climate: string; near?: PageId[]; syn?: string[]; older?: string[]; kew?: string[]; hom?: string[]; homBy?: string[][]; changed?: number; grown?: number; low?: number; first?: number };
-type Dossierish = { key: PageId; ids?: { gbif?: number }; slug: string; summary?: { title?: string; text?: string; url?: string } | null; name: { scientific: string; authorship?: string | null; family?: string; status?: string; vernacular: VernacularName[]; synonyms?: string[]; kew?: { synonyms?: string[]; elsewhere?: string[]; accepted?: { other?: string } }; gbif?: { scientific: string } | null; formerly?: string[] }; distribution: { native: Array<{ name: string }> }; photos: Array<{ src?: string; id: string; url: string; thumb: string; width?: number; captive?: boolean; attribution: string; licence?: string }>; occurrences: { nOpenInRange: number; nRestrictedInRange?: number; nOutsideRange?: number; keys?: Array<{ key: number; slug?: string; name?: string }> }; climate: { status: string; months?: Array<{ tmax: number; tmin: number; precipMm: number }> }; changed?: Changed };
+type Dossierish = { key: PageId; ids?: { gbif?: number }; slug: string; summary?: { title?: string; text?: string; url?: string } | null; name: { scientific: string; authorship?: string | null; family?: string; status?: string; vernacular: VernacularName[]; synonyms?: string[]; kew?: { synonyms?: string[]; elsewhere?: string[]; accepted?: { other?: string } }; gbif?: { scientific: string } | null; formerly?: string[] }; distribution: { native: Array<{ name: string }>; kew?: { lifeform?: string; climate?: string } | null }; photos: Array<{ src?: string; id: string; url: string; thumb: string; width?: number; captive?: boolean; attribution: string; licence?: string }>; occurrences: { nOpenInRange: number; nRestrictedInRange?: number; nOutsideRange?: number; keys?: Array<{ key: number; slug?: string; name?: string }> }; climate: { status: string; months?: Array<{ tmax: number; tmin: number; precipMm: number }> }; changed?: Changed };
 /**
  * Each species' English vernacular names, kept from its dossier while the index is made: the common name is chosen by
  * `englishNames`'s rule, which sets back a name naming another genus of the corpus, and the corpus's genera are known
@@ -726,6 +726,12 @@ function indexEntry(d: Dossierish, held?: HeldNames | null): IndexEntry & { stat
   // The rain a year and the season, as the page's cards read them (round 104; `habitatYearOf`): the search's rows.
   const hy = habitatYearOf(d.climate as Parameters<typeof habitatYearOf>[0]);
   if (hy.rain !== undefined) c5.rain++;
+  // Round 202 (the review hand-off's 77.2 and 77.3): the coldest month's mean night, the care group as the page states
+  // it (`archFor`, the species page's own call) and Kew's life form as Kew's file words it, for browse's filters.
+  const kind = kindOf(d as Parameters<typeof kindOf>[0]);
+  if (kind.night !== undefined) c5.night++;
+  if (kind.group) c5.group++;
+  if (kind.life) c5.life++;
   if (hemispheresDisagree(d as never)) hemiDisagree.push(`${d.key} ${d.name.scientific}: marker ${(d as { centroid?: { lat: number } }).centroid?.lat}, typical cell ${(d.climate as { at?: { lat: number } }).at?.lat}`);
   const was = firstsBefore().get(d.key);
   const first = firstSeen(was, d as Parameters<typeof firstSeen>[1]);
@@ -733,7 +739,7 @@ function indexEntry(d: Dossierish, held?: HeldNames | null): IndexEntry & { stat
   if (low !== undefined) c5.low++;
   if (first) { if (was !== undefined && first === was) c5.carried++; else c5.fromDossier++; }
   // The names with the other spellings the search alone reads (`indexNames`; round sixty-nine; triage-68 N2, S-F2).
-  return { status: d.name.status, key: d.key, ...(d.ids?.gbif != null ? { gbif: d.ids.gbif } : {}), slug: d.slug, name: d.name.scientific, family: d.name.family, ...indexNames(d.name.vernacular, { genus, older: olderOf.get(d.key) }), origin: d.distribution.native.map((n) => n.name), thumb, ...(credit ? { credit } : {}), photos, open: d.occurrences.nOpenInRange, climate: d.climate.status, ...(syn.length ? { syn } : {}), ...(older.length ? { older } : {}), ...(kew.length ? { kew } : {}), ...(merged.length ? { merged } : {}), ...(gname ? { gname } : {}), ...(changed ? { changed } : {}), ...(low !== undefined ? { low } : {}), ...(recordsOf(d.climate) !== undefined ? { rec: recordsOf(d.climate) } : {}), ...hy, ...(first ? { first } : {}) };
+  return { status: d.name.status, key: d.key, ...(d.ids?.gbif != null ? { gbif: d.ids.gbif } : {}), slug: d.slug, name: d.name.scientific, family: d.name.family, ...indexNames(d.name.vernacular, { genus, older: olderOf.get(d.key) }), origin: d.distribution.native.map((n) => n.name), thumb, ...(credit ? { credit } : {}), photos, open: d.occurrences.nOpenInRange, climate: d.climate.status, ...(syn.length ? { syn } : {}), ...(older.length ? { older } : {}), ...(kew.length ? { kew } : {}), ...(merged.length ? { merged } : {}), ...(gname ? { gname } : {}), ...(changed ? { changed } : {}), ...(low !== undefined ? { low } : {}), ...(recordsOf(d.climate) !== undefined ? { rec: recordsOf(d.climate) } : {}), ...hy, ...kind, ...(first ? { first } : {}) };
 }
 
 /**
@@ -743,7 +749,7 @@ function indexEntry(d: Dossierish, held?: HeldNames | null): IndexEntry & { stat
  */
 let firstsHeld: Map<string, number> | null = null;
 /** What the index's `low` and `first` were written from, for --index's line (round eighty-seven, C5). */
-const c5 = { entries: 0, low: 0, rain: 0, carried: 0, fromDossier: 0 };
+const c5 = { entries: 0, low: 0, rain: 0, night: 0, group: 0, life: 0, carried: 0, fromDossier: 0 };
 /** Round 180 (the review hand-off's 68): the pages whose map marker and climate's typical cell lie either side of the equator. */
 const hemiDisagree: string[] = [];
 /** The build check of round 180: every such page, in hemispheres.txt beside the index, its season now read at the cell. */
@@ -752,7 +758,7 @@ function hemispheresLine(): string {
   else if (existsSync('hemispheres.txt')) unlinkSync('hemispheres.txt');
   return `  hemispheres: ${hemiDisagree.length} page${hemiDisagree.length === 1 ? '' : 's'} whose map marker and typical climate cell lie either side of the equator, the season read at the cell${hemiDisagree.length ? ' (hemispheres.txt)' : ''}`;
 }
-const c5Line = () => `  ${c5.low} of the ${c5.entries} entries with a record low (low), ${c5.rain} with the rain a year and the season (rain, yr); first seen (first): ${c5.carried} as the index before gave it, ${c5.fromDossier} the earliest day the dossier records${firstsHeld?.size ? '' : ' (no index before held one)'}`;
+const c5Line = () => `  ${c5.low} of the ${c5.entries} entries with a record low (low), ${c5.rain} with the rain a year and the season (rain, yr), ${c5.night} with the coldest month's mean night (night), ${c5.group} with a care group (group), ${c5.life} with Kew's life form (life); first seen (first): ${c5.carried} as the index before gave it, ${c5.fromDossier} the earliest day the dossier records${firstsHeld?.size ? '' : ' (no index before held one)'}`;
 function firstsBefore(): Map<string, number> {
   if (firstsHeld) return firstsHeld;
   const at = fixtures ? `${outDir}/index.json` : `${outDir}/s/v${DOSSIER_V}/index.json`;
@@ -784,7 +790,7 @@ function scanDossiers(stamp = false): Array<IndexEntry & { status?: string }> {
   notAccepted = [];
   unreadable = [];
   aliases = [];
-  c5.entries = c5.low = c5.rain = c5.carried = c5.fromDossier = 0;
+  c5.entries = c5.low = c5.rain = c5.night = c5.group = c5.life = c5.carried = c5.fromDossier = 0;
   for (const f of readdirSync(dir)) {
     if (!DOSSIER_FILE.test(f)) continue;
     try {

@@ -4,6 +4,7 @@
  * test failed on the base of round sixty-two.
  */
 import { describe, it, expect } from 'vitest';
+import { SITE_SHORT, SITE_TITLE } from '$lib/ui/site-words';
 import { readFileSync } from 'node:fs';
 import { coldFloor, cultivationSheet } from '$core/sheet';
 import { careLine } from '$core/note';
@@ -201,15 +202,19 @@ describe('the front page and the README (A2, A10, A35, visitor-words 10, 16, 17)
   // Round seventy-four (the owner's decision): the reach is every plant people grow, not cactus, succulent and bulb species.
   it('the title, og:title, the description and the first line say the site is for the plants people grow', () => {
     const reach = 'a reference for the plants people grow';
-    // title, og:title, first line (round seventy-four's words; the image's alt is the image's own, r62bw-words)
-    expect(home.match(new RegExp(reach, 'gi'))?.length).toBeGreaterThanOrEqual(4);
-    expect(home).toContain('A reference for the plants people grow: ${fmtN(data.total)} species, sourced habitat climate for ${fmtN(data.withClimate)}.');
+    // Round 198 (the review hand-off's 72.13): the words are the site's short form, $lib/ui/site-words, which the title,
+    // og:title and the description read (r198a 5); round seventy-four's reach is that form's first words.
+    expect(SITE_SHORT.toLowerCase().startsWith(reach)).toBe(true);
+    expect(SITE_TITLE.toLowerCase()).toContain(reach);
+    expect(home.match(/\{SITE_TITLE\}/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(home.match(new RegExp(reach, 'gi'))?.length).toBeGreaterThanOrEqual(1); // the pitch's list item
+    expect(home).toContain('${SITE_SHORT.slice(0, -1)}: ${fmtN(data.total)} species, sourced habitat climate for ${fmtN(data.withClimate)}.');
     expect(home).toMatch(/Your records, encrypted before sync\./); // round sixty-two, second pass: the words review's 11
   });
   it('the home description stays under 160 characters at the live counts', () => {
-    const desc = `A reference for the plants people grow: 8,945 species, sourced habitat climate for 7,123. Your records, encrypted before sync.`;
-    expect(home).toContain(desc.replace('7,123', '${fmtN(data.withClimate)}').replace('8,945', '${fmtN(data.total)}'));
+    const desc = `${SITE_SHORT.slice(0, -1)}: 8,945 species, sourced habitat climate for 7,123. Your records, encrypted before sync.`;
     expect(desc.length).toBeLessThan(160);
+    expect(desc.replace('8,945', '99,999').replace('7,123', '99,999').length).toBeLessThan(160); // round 198: room to grow
   });
   // Round seventy-four (the owner's decision 3): the front page's species shown whole, "This is what a species page with a
   // habitat climate shows", is gone with its chart, its figures and its server read; the about page's rule for the

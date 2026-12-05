@@ -29,9 +29,11 @@
   import type { BrowseView } from './view';
   import type { Snippet } from 'svelte';
   import { climateTitle } from './climate-words';
-  import { GROWN_WORDS, RANGE_SOURCE, GROWN_SOURCE, CLIMATE_SOURCE, LOW_SOURCE } from './sources';
+  import { GROWN_WORDS, RANGE_SOURCE, GROWN_SOURCE, CLIMATE_SOURCE, LOW_SOURCE, NIGHT_SOURCE, GROUP_SOURCE, LIFE_SOURCE } from './sources';
   import { units } from '$lib/ui/units.svelte';
-  import { temp } from '$core/units';
+  import { temp, rain as rainOf } from '$core/units';
+  import { SEASON_HEAD } from '$core/season-key';
+  import { facetWords, type FacetKey } from './habitat-filters';
 
   let { view, heading = true, actions, lens }: { view: BrowseView; heading?: boolean; /** A seam for more actions on a view. */ actions?: Snippet; /** The collection lens of an entrance page (C8). */ lens?: LensState } = $props();
   const pinState = new PinState(() => view.pin);
@@ -45,6 +47,22 @@
       seeds from the page's data, the cookie or the language): it was always °C (the review of stage 2's pages, 4). */
   const lowWords = (c: number) => temp(c, units.current, 1).replace(/^-/, '\u2212');
   const fmt = (n: number) => n.toLocaleString('en-GB');
+  /** Round 200 and 202: the habitat and kind filters' heads, each named as the habitat's figure or as Kew's words. */
+  const HABITAT_HEAD: Record<FacetKey, string> = { cold: "Habitat's record low", night: "Habitat's coldest month, mean night", rain: "Habitat's rain a year", season: "Habitat's season", group: "Care group", life: "Kew's life form" };
+  /** What a species a filter cannot place lacks, as the note says it. */
+  const UNPLACED: Record<FacetKey, (n: number) => string> = {
+    cold: (n) => `${fmt(n)} ${n === 1 ? 'species has' : 'species have'} no record low in the index`,
+    night: (n) => `${fmt(n)} ${n === 1 ? 'species has' : 'species have'} no coldest month's night in the index`,
+    rain: (n) => `${fmt(n)} ${n === 1 ? 'species has' : 'species have'} no rain a year in the index`,
+    season: (n) => `${fmt(n)} ${n === 1 ? 'species has' : 'species have'} no season in the index`,
+    group: (n) => `${fmt(n)} ${n === 1 ? 'species is' : 'species are'} in no care group`,
+    life: (n) => `${fmt(n)} ${n === 1 ? 'species has' : 'species have'} no life form in Kew's file`
+  };
+  /** A choice in the reader's units, as the list's figures are (the server's label is in the cookie's units); Kew's words as Kew's, capitalised. */
+  const bandWords = (key: FacetKey, id: string) => (key === 'life' ? id.charAt(0).toUpperCase() + id.slice(1) : facetWords(key, id, units.current));
+  const habitatFilters = $derived(view.rail.habitat.filter((h) => h.key !== 'group' && h.key !== 'life'));
+  const kindFilters = $derived(view.rail.habitat.filter((h) => h.key === 'group' || h.key === 'life'));
+  const nightHeld = $derived(view.rail.habitat.some((h) => h.key === 'night' && !h.absent));
   const count = (l: { n?: number; plus?: boolean }) => (l.n === undefined ? '' : `${l.plus ? '+' : ''}${fmt(l.n)}`);
   let railOpen = $state(false);
   let copied = $state(false);
@@ -80,6 +98,33 @@
   </div>
 
   <form id="bv-rail" class="rail" class:open={railOpen} method="get" action="/browse" aria-label="Filters" onchange={follow}>
+    <!-- Round 200 and 202 (the review hand-off's 77, step one; drawn first in the rail, as mock 11 has them): the habitat's
+         figures, named as the habitat's, never the plant's; then the kind of plant, the site's groups and Kew's words; what
+         a filter cannot place is counted and said (rule 2). -->
+    {#snippet facet(h: (typeof view.rail.habitat)[number])}
+      <section aria-labelledby="bv-{h.key}" class="habfilter" id="bv-filter-{h.key}">
+        <h3 id="bv-{h.key}" class="sub">{HABITAT_HEAD[h.key]}</h3>
+        {#if h.absent}<p class="note">Not in this build of the index; each species page gives its own.</p>
+        {:else}
+          <ul class="choices">
+            {#each h.choices as x (x.value)}
+              <li><label><input type="checkbox" name={h.key} value={x.value} checked={x.on} data-href={x.href} /> <span class="lab">{bandWords(h.key, x.value ?? '')}</span> <span class="n">{count(x)}</span></label></li>
+            {/each}
+          </ul>
+          {#if h.more}<p class="more plain"><a href={h.more}>All {fmt(h.with ?? 0)} of Kew's words</a></p>{/if}
+          {#if h.unplaced}<p class="note unplaced">{UNPLACED[h.key](h.unplaced)}: not counted here{h.choices.some((x) => x.on) ? ', and left out' : ''}.{#if h.key === 'cold' && nightHeld}{' '}<a href="#bv-filter-night">Use the coldest month's night instead</a>.{/if}</p>{/if}
+        {/if}
+      </section>
+    {/snippet}
+    <section aria-labelledby="bv-habitat" class="group">
+      <h2 id="bv-habitat" class="sec">Habitat</h2>
+      {#each habitatFilters as h (h.key)}{@render facet(h)}{/each}
+    </section>
+    {#if kindFilters.length}<section aria-labelledby="bv-kind" class="group">
+      <h2 id="bv-kind" class="sec">Kind of plant</h2>
+      {#each kindFilters as h (h.key)}{@render facet(h)}{/each}
+    </section>{/if}
+
     <section aria-labelledby="bv-native">
       <h2 id="bv-native" class="sec">Native to</h2>
       {#if scripted}<MapPicker picker={view.picker} />{/if}
@@ -171,7 +216,7 @@
         <a href={view.views.map} aria-current={view.query.view === 'map' ? 'page' : undefined}>Map</a>
       </nav>
       {#if view.query.view !== 'map'}
-        <span class="sort">Order: {#if view.sorts.grownc}<a href={view.sorts.grownc} aria-current={view.query.sort === 'grownc' ? 'true' : undefined}>most grown, habitat climate first</a>{' · '}{/if}{#if view.sorts.grown}<a href={view.sorts.grown} aria-current={view.query.sort === 'grown' ? 'true' : undefined}>most grown</a>{' · '}{/if}<a href={view.sorts.az} aria-current={view.query.sort === 'az' || (!view.sorts.grown && (view.query.sort === 'grown' || view.query.sort === 'grownc')) ? 'true' : undefined}>A–Z</a>{#if view.sorts.low}{' · '}<a href={view.sorts.low} aria-current={view.query.sort === 'low' ? 'true' : undefined}>coldest record low first</a>{/if}{#if !view.sorts.grown}{' (most grown is not counted in this build)'}{/if}</span>
+        <span class="sort">Order: {#if view.sorts.grownc}<a href={view.sorts.grownc} aria-current={view.query.sort === 'grownc' ? 'true' : undefined}>most grown, habitat climate first</a>{' · '}{/if}{#if view.sorts.grown}<a href={view.sorts.grown} aria-current={view.query.sort === 'grown' ? 'true' : undefined}>most grown</a>{' · '}{/if}<a href={view.sorts.az} aria-current={view.query.sort === 'az' || (!view.sorts.grown && (view.query.sort === 'grown' || view.query.sort === 'grownc')) ? 'true' : undefined}>A–Z</a>{#if view.sorts.low}{' · '}<a href={view.sorts.low} aria-current={view.query.sort === 'low' ? 'true' : undefined}>coldest record low first</a>{/if}{#if view.sorts.night}{' · '}<a href={view.sorts.night} aria-current={view.query.sort === 'night' ? 'true' : undefined}>coldest month's night first</a>{/if}{#if !view.sorts.grown}{' (most grown is not counted in this build)'}{/if}</span>
       {/if}
       <span class="acts">
         <PinButton state={pinState} />
@@ -181,6 +226,11 @@
         <a href={view.sources} download>Its columns and sources</a>
       </span>
     </div>
+
+    <!-- Round 202 (77.11): in a cold order, the species with no such figure are said, not passed over (rule 2). -->
+    {#if view.sortUnplaced && view.total && view.query.view !== 'map'}<p class="wide" id="bv-sort-unplaced">{fmt(view.sortUnplaced)} of these {view.sortUnplaced === 1 ? 'has' : 'have'} no {view.query.sort === 'night' ? "coldest month's night" : 'record low'} in the index and {view.sortUnplaced === 1 ? 'follows' : 'follow'}, A to Z.</p>{/if}
+    <!-- Round 202 (77.1): a way to jump within a long ordered list. -->
+    {#if view.jumps.length && view.query.view !== 'map'}<nav class="jumps plain" aria-label="Jump to">Jump to: {#each view.jumps as j, i (j.href + j.label)}{#if i}{' '}{/if}<a href={j.href} aria-current={j.on ? 'true' : undefined}>{j.label}</a>{/each}</nav>{/if}
 
     {#if pinState.panel}<PinSince from={pinState.panel.from} added={pinState.panel.added} removed={pinState.panel.removed} onclose={() => (pinState.panel = null)} />{/if}
 
@@ -201,6 +251,8 @@
           <th scope="col">Native to <Tip label="About Native to" text={`${RANGE_SOURCE} "Only here": native to the regions ticked and nowhere else.`} /></th>
           <th scope="col">Habitat climate <Tip label="About Habitat climate" text={CLIMATE_SOURCE} /></th>
           <th scope="col" class="num">Record low <Tip label="About Record low" text={view.lows ? LOW_SOURCE : 'This build of the index holds no record lows; each species page gives its own, with its source.'} /></th>
+          <th scope="col" class="num">Coldest month's night <Tip label="About Coldest month's night" text={NIGHT_SOURCE} /></th><!-- round 202 -->
+          <th scope="col" class="num">Rain a year</th><th scope="col">Season</th><!-- round 200 -->
           <th scope="col" class="num">Grown <Tip label="About Grown" text={`${GROWN_SOURCE} "Not counted" where the species list does not count the species.`} /></th>
           {#if mine}<th scope="col">Yours</th>{/if}
         </tr></thead>
@@ -212,6 +264,9 @@
               <td data-label="Native to">{it.where}{#if it.only}<span class="only"> · only here</span>{/if}</td>
               <td data-label="Habitat climate" class:mut={!it.climateKnown} title={climateTitle(it.climate)}>{it.climateCell}</td>
               <td data-label="Record low" class="num" class:mut={!view.lows || it.low == null}>{!view.lows ? 'not in this index' : it.low == null ? (it.climateKnown ? 'not in the index' : it.climateCell) : lowWords(it.low)}</td>
+              <td data-label="Coldest month's night" class="num" class:mut={it.night == null}>{it.night === undefined ? 'not in this index' : it.night === null ? (it.climateKnown ? 'not in the index' : it.climateCell) : lowWords(it.night)}</td>
+              <td data-label="Rain a year" class="num" class:mut={it.rain == null}>{it.rain === undefined ? 'not in this index' : it.rain === null ? (it.climateKnown ? 'not in the index' : it.climateCell) : rainOf(it.rain, units.current)}</td>
+              <td data-label="Season" class:mut={!it.yr}>{it.yr === undefined ? 'not in this index' : it.yr === null ? (it.climateKnown ? 'not in the index' : it.climateCell) : SEASON_HEAD[it.yr]}</td>
               <td data-label="Grown" class="num">{it.grown === null ? 'not counted' : fmt(it.grown)}</td>
               {#if mine}<td data-label="Yours">{mine.has(it.slug) ? 'you grow this' : ''}</td>{/if}
             </tr>
@@ -227,7 +282,7 @@
               <span class="nm"><SpeciesName name={it.name} /></span>
               {#if it.common}<span class="com">{it.common}</span>{/if}
               <span class="meta">{it.where}{#if it.only}{' · only here'}{/if}</span>
-              <span class="meta"><span title={climateTitle(it.climate)}>{it.climate}</span>{it.grown ? ` · ${fmt(it.grown)} grown` : ''}{it.low != null ? ` · record low ${lowWords(it.low)}` : ''}</span>
+              <span class="meta"><span title={climateTitle(it.climate)}>{it.climate}</span>{it.grown ? ` · ${fmt(it.grown)} grown` : ''}{it.low != null ? ` · record low ${lowWords(it.low)}` : it.night != null ? ` · coldest month's night ${lowWords(it.night)}` : ''}{it.rain != null ? ` · ${rainOf(it.rain, units.current)} a year` : ''}{it.yr ? ` · ${SEASON_HEAD[it.yr].charAt(0).toLowerCase()}${SEASON_HEAD[it.yr].slice(1)}` : ''}</span>
               {#if mine?.has(it.slug)}<span class="you">You grow this</span>{/if}
             </a>
             {#if it.credit}<span class="cred">{it.credit}</span>{/if}
@@ -243,7 +298,7 @@
         {#if view.pages.next}<a href={view.pages.next} rel="next">Next {Math.min(48, view.total - view.pages.to)}</a>{/if}
       </nav>
     {/if}
-    <p class="foot">Grown: {GROWN_WORDS}; "not counted" where the species list does not count it. {RANGE_SOURCE} {GROWN_SOURCE} {CLIMATE_SOURCE} {view.lows ? LOW_SOURCE : 'Record low: not in this index.'}{view.built ? ` Counts ${view.built}.` : ''} The CSV holds every result, not only this page's.</p>
+    <p class="foot">Grown: {GROWN_WORDS}; "not counted" where the species list does not count it. {RANGE_SOURCE} {GROWN_SOURCE} {CLIMATE_SOURCE} {view.lows ? LOW_SOURCE : 'Record low: not in this index.'}{view.sorts.night ? ` ${NIGHT_SOURCE}` : ''}{view.rail.habitat.some((h) => h.key === 'group' && !h.absent) ? ` ${GROUP_SOURCE}` : ''}{view.rail.habitat.some((h) => h.key === 'life' && !h.absent) ? ` ${LIFE_SOURCE}` : ''}{view.built ? ` Counts ${view.built}.` : ''} The CSV holds every result, not only this page's.</p>
   </div>
 </div>
 
@@ -253,6 +308,12 @@
   .views.pv { display: none; }
   .sec { margin: 18px 0 4px; font-size: var(--fs-head); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mut, var(--ink3)); }
   .rail section:first-child .sec { margin-top: 0; }
+  /* Round 202: each habitat or kind filter under its group's head, as mock 11 draws it. */
+  .sub { margin: 10px 0 2px; font-size: var(--fs-small, 0.875rem); font-weight: 600; color: var(--ink); }
+  .group .habfilter:first-of-type .sub { margin-top: 4px; }
+  .jumps { margin: 6px 0 10px; font-size: var(--fs-small, 0.875rem); line-height: 2; }
+  .jumps a { display: inline-block; min-width: 24px; padding: 0 4px; text-align: center; }
+  .jumps a[aria-current] { font-weight: 600; text-decoration: none; color: var(--ink); }
   .rail { font-size: var(--fs-ui); }
   .choices { list-style: none; margin: 0; padding: 0; }
   .choices li { display: flex; align-items: center; border-top: 1px solid var(--rule2, var(--rule)); }

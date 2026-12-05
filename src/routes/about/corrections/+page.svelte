@@ -21,7 +21,7 @@
 </script>
 
 <SiteHead title="Corrections" path="/about/corrections" description="What was wrong on Cultifolio's species pages, whose error it was, and what was done about it." />
-<PageHead title="Corrections" sub="What was wrong on a species page, whose error it was, and what was done." />
+<PageHead title="Corrections" kick="About" places={false} sub="What was wrong on a species page, whose error it was, and what was done." />
 <AboutNav at="corrections" />
 
 <p class="lead">Every figure here comes from a public source, and sources make mistakes, as this site does. When something is found wrong, it is listed here: the source's error as the source's, this site's as this site's. A reader can report a problem from any species page, beside "Cite this page"; it goes to the editor, who checks it against the source. Nothing a reader sends changes a figure by itself.</p>

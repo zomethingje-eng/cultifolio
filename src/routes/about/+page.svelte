@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { SITE_SENTENCE } from '$lib/ui/site-words';
   import SiteHead from '$lib/ui/SiteHead.svelte';
   /**
    * The owner's page (round eighty-seven; plan D5). Built round the line the owner approved for the footer, in his voice
@@ -30,7 +31,7 @@
 
 <SiteHead title="About" path="/about" description="Who made Cultifolio and why, what the reference is and is not, what the site will not do, who pays for it, and how to reach its owner." />
 
-<PageHead title="About Cultifolio" kick="About" places={false} sub="A plant species reference in which every figure says where it came from, a private record of your own plants, and what growers share of how they grow." />
+<PageHead title="About Cultifolio" kick="About" places={false} sub={SITE_SENTENCE} />
 
 <AboutNav at="about" />
 
@@ -87,7 +88,7 @@
     </ul>
     <p>No text about a species is generated. Every sentence on a species page is a quotation, a figure with its source, or a template filled in by a fixed rule; the templates were written once, the same for every species (<a href="/about/how#written">who writes the words</a>).</p>
     <p>Every figure comes from a named source, and the day it was read: {list(SOURCES)}. <a href="/about/how#sources">What comes from where</a> gives each source's part and licence.</p>
-    <p>The <a href="/about/how#glossary">glossary</a> of the words the pages use, which a species page opens in tips, was written for this site with Claude; where a scale or a source defines its own word, its own words are quoted and linked.</p>
+    <p>The <a href="/glossary">glossary</a> of the words the pages use, which a species page opens in tips, was written for this site with Claude; where a scale or a source defines its own word, its own words are quoted and linked.</p>
     <p>Each round of review is recorded in the source. <a href="/changes">Changes</a> says, round by round, what was put right.</p>
   </section>
 

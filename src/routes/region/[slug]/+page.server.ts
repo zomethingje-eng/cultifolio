@@ -25,7 +25,7 @@ export const load: PageServerLoad = async ({ cookies, request, params, url, plat
   toCanonical(url, search);
   await countRender(platform, getClientAddress);
   const c = await corpusOf(locals, platform, fetch);
-  const { view, p, answer } = await browseView(c, platform, fetch, url, { r: [r.code] }, `/region/${r.slug}`);
+  const { view, p, answer } = await browseView(c, platform, fetch, url, { r: [r.code] }, `/region/${r.slug}`, unitsFor(cookies, request));
   const w = wholeCounts(p);
   const link = (code: string) => { const x = regionOf(code)!; return { label: x.label, slug: x.slug, code, n: w.regions.get(code) ?? 0 }; };
   setHeaders(BROWSE_HEADERS);

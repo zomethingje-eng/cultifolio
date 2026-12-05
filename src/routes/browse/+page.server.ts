@@ -14,7 +14,7 @@ export const load: PageServerLoad = async ({ cookies, request, url, platform, fe
   toCanonical(url, canonicalSearch(url, 'browse'));
   await countRender(platform, getClientAddress);
   const c = await corpusOf(locals, platform, fetch);
-  const { view } = await browseView(c, platform, fetch, url);
+  const { view } = await browseView(c, platform, fetch, url, {}, '/browse', unitsFor(cookies, request)); // round 200: the habitat filters' words in the reader's units
   setHeaders(BROWSE_HEADERS);
   return { view, units: unitsFor(cookies, request) };
 };

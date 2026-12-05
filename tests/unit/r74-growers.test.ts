@@ -41,8 +41,8 @@ const ALLOWED: Array<[string, RegExp]> = [
   // the owner's own line on /about, approved for the footer (round eighty-seven, plan D5): a fact about who made the site,
   // not a pitch to one kind of grower
   ['src/routes/about/+page.svelte', /Made by JF, who grows cacti, succulents and rare bulbs/], // round 196: by his initials
-  // the footer's first line since round 155 (the look hand-off's 49, the owner's decision): what the site is, not who made it
-  ['src/routes/+layout.svelte', /An independent plant reference\. Every figure names its source and the day it was read\./],
+  // (the footer's first line, round 155's "An independent plant reference", was allowed here; since round 198 it is the
+  // site's short form, $lib/ui/site-words, and needs no allowance)
   // an item of an accession is an offset, a division or a bulb split, the plan's own words for a kind of propagation (round
   // eighty-seven, t1; F1), and the BCSS Field Number Database is the British Cactus and Succulent Society's, by its name (F3)
   ['src/routes/plants/[acc]/+page.svelte', /^A bulb split$|^bulb split$/],
@@ -60,7 +60,11 @@ const ALLOWED: Array<[string, RegExp]> = [
   // Round 201 (the review hand-off's 81): a society's own name, Kew's life-form words that pick its site, and the fact that
   // no site in the table covers cacti and succulents yet
   ['src/lib/ui/ref/growers-sites.ts', /Pacific Bulb Society|a bulb, corm, tuber or geophyte|not a succulent/],
-  ['src/routes/about/how/+page.svelte', /Pacific Bulb Society's wiki|describes a bulb, corm, tuber or geophyte|cacti and other succulents for now/]
+  ['src/routes/about/how/+page.svelte', /Pacific Bulb Society's wiki|describes a bulb, corm, tuber or geophyte|cacti and other succulents for now/],
+  // Round 202 (the review hand-off's 77.2): the care groups as a browse filter: the CSV's column names the groups as
+  // arch.ts does, and the search reads each group's words for its page ("carnivorous" was the saguaro)
+  ['src/lib/browse/csv.ts', /Cactus or succulent; Bulb, tuber or caudex;/],
+  ['src/lib/browse/habitat-filters.ts', /^(cactus|cacti|succulents?|cactus or succulent|cacti and succulents|bulbs?|caudex|caudiciforms?|bulb, tuber or caudex|bulbs, tubers and caudiciforms)$/]
 ];
 
 function files(dir: string): string[] {

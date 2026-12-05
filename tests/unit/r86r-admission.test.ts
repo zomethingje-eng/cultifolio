@@ -61,7 +61,7 @@ describe('1. one admission policy', () => {
     expect(rangeTest([{ code: 'OMA', box: TDWG3.OMA }], t)!.words).toContain(recordWords(POLICY_R87));
   });
   it('/about/how says the policy: every sentence of it is on the page, so the page changes when the rule does', () => {
-    const how = aboutText('how');
+    const how = aboutText('how') + ' ' + aboutText('glossary'); // round 198: the glossary's two entries on its own page
     const w = policyWords(ADMISSION_POLICY);
     for (const [k, s] of Object.entries(w)) expect(how, k).toContain(s);
     // Round eighty-six (final review): a record on a native minor island needs no country, so the summary says so; the

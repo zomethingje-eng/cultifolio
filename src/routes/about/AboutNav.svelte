@@ -1,24 +1,17 @@
 <script lang="ts">
   /**
-   * The about pages' own row of links (round eighty-seven; plan D5, D6): the owner's page, the method, the formats, the
-   * data, the changes and the corrections (round 145), one row on every one of them, the page being read marked. A plain row of links, as the look
-   * asks of a list in a nav (`plain`: underlined on hover), not the segmented pill the two pages had.
+   * The about pages' own row of links (round eighty-seven; plan D5, D6), one row on every one of them, the page being read
+   * marked. A plain row of links, as the look asks of a list in a nav (`plain`: underlined on hover), not the segmented
+   * pill the two pages had. Round 198 (the review hand-off's 72.20): the row is the one list ($lib/ui/about-pages), the
+   * order More and the footer use too, Privacy and Posting terms in it; More's "All about pages" leads here (#about-pages).
    */
-  let { at }: { at: 'about' | 'questions' | 'how' | 'formats' | 'data' | 'changes' | 'corrections' } = $props();
-  const LINKS = [
-    { id: 'about', href: '/about', label: 'About' },
-    { id: 'questions', href: '/about/questions', label: 'Questions' }, // round 196: the questions growers ask first
-    { id: 'how', href: '/about/how', label: 'How it is made' },
-    { id: 'formats', href: '/about/formats', label: 'Formats' },
-    { id: 'data', href: '/about/data', label: 'The data' },
-    { id: 'changes', href: '/changes', label: 'Changes' },
-    { id: 'corrections', href: '/about/corrections', label: 'Corrections' } // round 145: the public end of the log
-  ] as const;
+  import { ABOUT_PAGES } from '$lib/ui/about-pages';
+  let { at }: { at: string } = $props();
 </script>
 
-<nav class="aboutnav" aria-label="About">
+<nav class="aboutnav" id="about-pages" aria-label="About pages">
   <ul>
-    {#each LINKS as l (l.id)}
+    {#each ABOUT_PAGES as l (l.id)}
       <li><a class="plain" class:on={l.id === at} href={l.href} aria-current={l.id === at ? 'page' : undefined}>{l.label}</a></li>
     {/each}
   </ul>

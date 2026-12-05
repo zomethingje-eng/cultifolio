@@ -12,7 +12,9 @@ import { regionOfOrigin, regionOf } from './tdwg';
 import { climateWordOf } from './climate-words';
 import { KEW_DAY, GROWN_DAY } from './sources';
 import { dayIso } from '$dossier/changed';
-import { lowAt, type Prepared } from './engine';
+import { lowAt, nightsOf, type Prepared } from './engine';
+import { LETTER_GROUP } from './habitat-filters';
+import { ARCH } from '$core/arch';
 
 export const BOM = '﻿';
 const RISKY = /^[=+\-@\t\r]/;
@@ -47,6 +49,10 @@ export function columns(built: string | null): Column[] {
     { head: 'record_count', meaning: "The records the habitat climate rests on: GBIF records in the native range placed to within 10 km (or, where the page says so, 30 km). Empty where the page has no habitat climate, or the index was built before round 180", source: 'GBIF occurrence records, as the species page names the download', asOf: b },
     { head: 'rain_mm_year', meaning: "The rain a year in the habitat, whole millimetres, as the species page's rain card gives it. Empty where the page has no habitat climate", source: 'CHELSA V2.1, 1981–2010 (Karger et al.), CC0', asOf: b },
     { head: 'rain_season', meaning: "The habitat year's season in the species page's words (Wet summers, Wet winters, Rain spread, Rainy season, Wet, freezing winters, Little rain, No season to read). Empty where the page has no habitat climate", source: 'Worked out from CHELSA V2.1 by the rule /about/how gives', asOf: b },
+    // Round 202 (the review hand-off's 77.2 and 77.3): three columns more, each with its meaning, source and day (rule 1).
+    { head: 'coldest_month_night_c', meaning: "The habitat's coldest month's mean nightly low, in degrees Celsius to a tenth: the lowest of the twelve monthly mean nights of the habitat's median year, as the species page's chart gives it. A month's mean, not a record low, and never merged with record_low_c. Empty where the page has no habitat climate, and the whole column where this build of the index holds none", source: 'CHELSA V2.1, 1981–2010 (Karger et al.), CC0', asOf: b },
+    { head: 'care_group', meaning: "The page's care group (Cactus or succulent; Bulb, tuber or caudex; Orchid; Carnivorous plant; Temperate garden plant; Tropical foliage plant; Epiphyte; Fern or moss), from the reference's own table, taken only where Kew's description of the species agrees. Empty where the page states no group, and the whole column where this build of the index holds none", source: "The reference's table of care groups, read against Kew's description (World Checklist of Vascular Plants)", asOf: KEW_DAY },
+    { head: 'kew_life_form', meaning: "Kew's description of the species' life form, in Kew's own words. Empty where Kew's file gives none, and the whole column where this build of the index holds none", source: "Kew, World Checklist of Vascular Plants (lifeform_description), CC BY 4.0", asOf: KEW_DAY },
     { head: 'grown', meaning: "iNaturalist's observations of the species marked captive or cultivated, a count; empty where the species list does not count the species (not a count of none)", source: 'iNaturalist, observations/species_counts?captive=true, as scripts/species-list.txt counts them', asOf: GROWN_DAY },
     { head: 'page_changed', meaning: 'The day the page last changed in substance', source: 'Cultifolio', asOf: b }
   ];
@@ -56,6 +62,9 @@ export function columns(built: string | null): Column[] {
 export function browseCsv(p: Prepared, rows: readonly number[], built: string | null): string {
   const t: BrowseTable = p.t;
   const out: string[] = [BOM + csvLine(columns(built).map((c) => c.head))];
+  const nights = nightsOf(t);
+  const grpOf = (i: number) => { const k = t.grp?.length === t.n ? LETTER_GROUP[t.grp[i]] : undefined; return k ? ARCH[k].lab : null; };
+  const lifeOf = (i: number) => { const k = t.life?.length === t.n ? t.life[i] : -1; return k >= 0 ? t.lifes?.[k] ?? null : null; };
   for (const i of rows) {
     const key = keyAt(t, i);
     const names = t.origin[i].map((o) => t.origins[o]);
@@ -74,6 +83,9 @@ export function browseCsv(p: Prepared, rows: readonly number[], built: string | 
       h.rec,
       h.rain,
       h.yr ? SEASON_HEAD[h.yr] : null,
+      lowAt(nights, i),
+      grpOf(i),
+      lifeOf(i),
       t.grown[i] >= 0 ? t.grown[i] : null,
       iso(t.changed[i])
     ]));

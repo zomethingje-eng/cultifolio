@@ -1,7 +1,7 @@
 /**
  * The range test's admission policy, one typed object (round eighty-six; outside review B's 6, review D4 and D8, the plan's
  * A6, B2 and B5). The derivation (`regionTester` in `tdwg-shapes.ts`), the walk's check (`range-check.ts`), the records'
- * words in each page's record of its sources (`rangeTest` in `build.ts`) and the methodology and glossary on /about/how read
+ * words in each page's record of its sources (`rangeTest` in `build.ts`), the methodology on /about/how and the glossary (/glossary) read
  * this one object, so no two of them can state the rule otherwise.
  *
  * Round eighty-five's rule (`POLICY_R85`) let a record that states no country in by the margin and the coast reach: the

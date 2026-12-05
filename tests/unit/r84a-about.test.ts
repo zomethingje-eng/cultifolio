@@ -29,7 +29,7 @@ import { GET as searchGet } from '../../src/routes/api/search/+server';
 import { GET as countsGet } from '../../src/routes/api/counts/+server';
 
 const raw = (f: string) => readFileSync(f, 'utf8');
-const FILE: Record<AboutPage, string> = { how: 'src/routes/about/how/+page.svelte', formats: 'src/routes/about/formats/+page.svelte' };
+const FILE: Record<AboutPage, string> = { how: 'src/routes/about/how/+page.svelte', formats: 'src/routes/about/formats/+page.svelte', glossary: 'src/routes/glossary/+page.svelte' };
 const PAGES: AboutPage[] = ['how', 'formats'];
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 
@@ -70,7 +70,7 @@ describe('1. the pages read at once (S5, A19)', () => {
     });
   }
   it('every word of art either page uses is in the glossary (A19: "fold" 29 times, undefined)', () => {
-    const terms = [...raw(FILE.how).matchAll(/<dt>([^<]+)<\/dt>/g)].map((m) => m[1]);
+    const terms = [...raw(FILE.glossary).matchAll(/<dt>([^<]+)<\/dt>/g)].map((m) => m[1]); // round 198: the glossary's own page
     const both = PAGES.map(aboutText).join(' ');
     const USED: Array<[RegExp, string]> = [
       [/\bfold(?:s|ed|ing)?\b/i, 'Reading the log'],

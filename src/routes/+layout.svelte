@@ -42,6 +42,8 @@
   import { syncWords } from '$lib/ui/sync-words';
   import { countView, registerNow } from '$lib/ui/worker-gate';
   import { frame } from '$lib/ui/frame.svelte';
+  import { ABOUT_PAGES, MORE_ABOUT, ALL_ABOUT_HREF } from '$lib/ui/about-pages';
+  import { SITE_SHORT } from '$lib/ui/site-words';
   let { children } = $props();
   // Seed before anything renders. A server-rendered page carries the reader's units in its data (from the cookie or the
   // language); a client-rendered page has no server data and the store reads the cookie itself. So the first paint is in
@@ -58,6 +60,7 @@
     { href: '/places', label: 'Spaces' }, // round 121 (MYPLANTS 29, the owner's decision 1): headings and menus say Spaces
     { href: '/propagation', label: 'Batches' },
     { href: '/today', label: 'Today' },
+    { href: '/growers', label: 'Growers' }, // round 198 (the review hand-off's 72.10): in the first group, after Today
     null,
     { href: '/compare', label: 'Compare species' },
     { href: '/labels', label: 'Labels' },
@@ -65,9 +68,11 @@
     { href: '/backup', label: 'Backup' },
     { href: '/sync', label: 'Sync' },
     null,
-    { href: '/about', label: 'About' },
-    { href: '/about/how', label: 'How it is made' },
-    { href: '/about/formats', label: 'Formats' },
+    // Round 198 (the review hand-off's 72.20, 72.9): the about pages' one list, its first four and "All about pages", then
+    // the glossary at its own address.
+    ...ABOUT_PAGES.slice(0, MORE_ABOUT).map((a) => ({ href: a.href, label: a.label })),
+    { href: ALL_ABOUT_HREF, label: 'All about pages' },
+    { href: '/glossary', label: 'Glossary' },
     { href: 'https://github.com/zomethingje-eng/cultifolio', label: 'Source' }
   ];
   /**
@@ -454,18 +459,15 @@
      bar from round 105 (1200 px and over), are in More with the rest. */
   const navs = tabs;
   /**
-   * The about pages' Data and Changes (the pages of round eighty-seven's other half): linked once their pages are in the
-   * build, so a build without them never links to a page that is not there (the prerender stops at a link that is a 404).
+   * The footer's links, in their order (round 190: as data, so each is drawn with its dot as one unit). Round 198 (the
+   * review hand-off's 72.10, 72.20): Growers and Guides first, then the about pages' one list whole, Feed beside Changes,
+   * the glossary, Compare species and the source.
    */
-  const ROUTES = import.meta.glob(['/src/routes/about/data/+page.svelte', '/src/routes/changes/+page.svelte']);
-  const hasRoute = { data: '/src/routes/about/data/+page.svelte' in ROUTES, changes: '/src/routes/changes/+page.svelte' in ROUTES };
-  /** The footer's links, in their order (round 190: as data, so each is drawn with its dot as one unit). */
   const footLinks = [
-    { href: '/about', label: 'About' }, { href: '/about/how', label: 'How it is made' },
-    ...(hasRoute.data ? [{ href: '/about/data', label: 'Data' }] : []), { href: '/about/formats', label: 'Formats' },
-    ...(hasRoute.changes ? [{ href: '/changes', label: 'Changes' }, { href: '/changes.atom', label: 'Feed' }] : []),
-    { href: 'https://github.com/zomethingje-eng/cultifolio', label: 'Source' }, { href: '/about/how#privacy', label: 'Privacy' },
-    { href: '/compare', label: 'Compare species' }, { href: '/growers', label: 'Growers' }, { href: '/guides', label: 'Guides' }
+    { href: '/growers', label: 'Growers' }, { href: '/guides', label: 'Guides' },
+    ...ABOUT_PAGES.flatMap((a) => (a.id === 'changes' ? [{ href: a.href, label: a.label }, { href: '/changes.atom', label: 'Feed' }] : [{ href: a.href, label: a.label }])),
+    { href: '/glossary', label: 'Glossary' }, { href: '/compare', label: 'Compare species' },
+    { href: 'https://github.com/zomethingje-eng/cultifolio', label: 'Source' }
   ];
   /*
    * The top bar's search box is the browse pages' component (`SiteSearch`, the browse half of round eighty-seven), with its
@@ -616,7 +618,7 @@
     {#each menu as m, i (i)}
       <!-- The current page said to a screen reader, not only in colour (round sixty-seven; triage-66 P6, R45-25). -->
       {#if m}{@const on = m.href === '/' ? page.url.pathname === '/' || page.url.pathname.startsWith('/species') : page.url.pathname.startsWith(m.href)}<a href={m.href} class:on aria-current={on ? 'page' : undefined} rel={m.href.startsWith('http') ? 'external' : undefined}>{m.label}</a>{:else}<hr />{/if}
-      {#if i === 4 && !demoTab}<button class="menuexample" type="button" id="menu-example" onclick={menuExample}>See the example collection</button>{/if}
+      {#if i === 5 && !demoTab}<button class="menuexample" type="button" id="menu-example" onclick={menuExample}>See the example collection</button>{/if}
     {/each}
     <!-- Round 190 (track A's round 177, 70.7): Install, where the browser offers it; nothing otherwise, or inside the app. -->
     <InstallButton label="Install the app" cls="menuexample" id="menu-install" />
@@ -662,7 +664,7 @@
        approved line said "no text on a species page": the pages' templates were written with Claude (/about/how#written). -->
   <!-- Round 155 (the look hand-off's 49, the owner's decision): the first line is the site's, not its maker's; that the app is
        built with an AI coding agent is said on /about/how (#written). The links as one group. -->
-  <p class="made">An independent plant reference. Every figure names its source and the day it was read. No text about a species is generated.</p>
+  <p class="made">{SITE_SHORT} Every figure names its source and the day it was read. No text about a species is generated.</p>
   <!-- Round 190 (the review hand-off's 76.21): each link and the dot after it one unit that never breaks, so a phone's
        second line never starts with a dot; Feed beside Changes (track A's round 175 left it to the layout). -->
   <p class="plain links1">{#each footLinks as l, i (l.href)}<span class="fl"><a href={l.href}>{l.label}</a>{i < footLinks.length - 1 ? ' ·' : ''}</span>{i < footLinks.length - 1 ? ' ' : ''}{/each}</p>

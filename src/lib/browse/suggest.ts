@@ -10,10 +10,11 @@
 import { slugify, withoutSign } from '$core/names';
 import { regionsTyped } from '$core/regions';
 import { nearestGenus } from '$core/search';
-import { queryString, wholeCounts, countIn, EMPTY, GENUS_PAGE_MIN, type Prepared } from './engine';
+import { queryString, wholeCounts, countIn, facetsOf, EMPTY, GENUS_PAGE_MIN, type Prepared } from './engine';
+import { GROUPS, GROUP_SLUG, groupTitle, groupsTyped, LIFE_WORD } from './habitat-filters';
 import { COUNTRIES, LEVEL3, REGIONS, regionOf, regionFold, aliases, level3Of, type Country, type Region } from './tdwg';
 
-export type SuggestKind = 'combined' | 'genus' | 'family' | 'country' | 'region';
+export type SuggestKind = 'combined' | 'genus' | 'family' | 'country' | 'region' | 'group' | 'life';
 export interface Suggestion {
   kind: SuggestKind;
   /** What the row says, with `sci` set in the serif where it is a scientific name. */
@@ -134,6 +135,35 @@ function taxaOf(p: Prepared, word: string, counts: Int32Array, w: ReturnType<typ
   return out;
 }
 
+/**
+ * Round 202 (the review hand-off's 77.2): the care groups and Kew's life form's words, counted once a table, for the
+ * search's rows: "carnivorous" offers the group's page; "geophyte", one of Kew's words, the species Kew so describes.
+ */
+const kindsHeld = new WeakMap<Prepared, { groups: Map<string, number>; life: Map<string, number> }>();
+function kinds(p: Prepared) {
+  let x = kindsHeld.get(p);
+  if (!x) {
+    const f = facetsOf(p);
+    const groups = new Map<string, number>(), life = new Map<string, number>();
+    if (!f.group.absent) for (let i = 0; i < p.t.n; i++) for (const k of GROUPS) if (f.group.inside(k, i)) groups.set(k, (groups.get(k) ?? 0) + 1);
+    if (!f.life.absent) for (let i = 0; i < p.t.n; i++) for (const w of f.life.ids) if (f.life.inside(w, i)) life.set(w, (life.get(w) ?? 0) + 1);
+    kindsHeld.set(p, (x = { groups, life }));
+  }
+  return x;
+}
+function kindRows(p: Prepared, text: string): Suggestion[] {
+  const k = kinds(p), out: Suggestion[] = [];
+  for (const g of groupsTyped(text)) {
+    const n = k.groups.get(g) ?? 0;
+    if (n) out.push({ kind: 'group', label: groupTitle(g), sub: `care group · ${fmt(n)} species`, href: `/group/${GROUP_SLUG[g]}`, n });
+  }
+  // Kew's word only as typed, whole: a description is Kew's, and the row says so.
+  const word = text.toLowerCase().trim();
+  const n = LIFE_WORD.test(word) ? k.life.get(word) ?? 0 : 0;
+  if (n) out.push({ kind: 'life', label: `Kew's life form “${word}”`, sub: `Kew's description · ${fmt(n)} species`, href: `/browse${queryString({ ...EMPTY, life: [word] })}`, n });
+  return out;
+}
+
 /** The rows for a query, the combined ones first, at most six. */
 export function suggest(p: Prepared, q: string): Suggestion[] {
   const text = q.normalize('NFKC').replace(/\s+/g, ' ').trim().slice(0, 80);
@@ -200,7 +230,12 @@ export function suggest(p: Prepared, q: string): Suggestion[] {
   }
   // A genus spelt exactly as typed stays first ("Aloe"); else an exact place leads the genera that only begin so.
   const genusExact = one.some((tx) => fold(tx.name) === fold(text));
+  // Round 202: a group or Kew's word named whole comes before the genera that only begin with its letters
+  // ("carnivorous" before Carnegiea); a genus spelt as typed stays first.
+  const kindOut = kindRows(p, text);
+  if (!genusExact) out.push(...kindOut);
   out.push(...(exactPlace && !genusExact ? [...placeOut, ...taxonRows] : [...taxonRows, ...placeOut]));
+  if (genusExact) out.push(...kindOut);
   const seen = new Set<string>();
   return out.filter((s) => (seen.has(s.href) ? false : (seen.add(s.href), true))).slice(0, MAX);
 }

@@ -110,7 +110,7 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 export const ROUNDS: readonly Round[] = [
   {
     n: 213,
-    date: '2026-12-04',
+    date: '2026-12-05',
     reader: 'The daily copies of the growers\' registry are now kept for 30 days, and the about page says so.',
     lines: [
       'Each day\'s copy of the registry of growers and reports is deleted 30 days after it is written.',
@@ -120,7 +120,7 @@ export const ROUNDS: readonly Round[] = [
   },
   {
     n: 211,
-    date: '2026-12-04',
+    date: '2026-12-05',
     reader: 'A photo round steps through a space photographing each plant, and Batches can list the seed you can offer an exchange.',
     lines: [
       'From a space\'s page, the photo round shows each plant in turn: Photograph, Skip or Not here.',
@@ -131,7 +131,7 @@ export const ROUNDS: readonly Round[] = [
   },
   {
     n: 209,
-    date: '2026-12-04',
+    date: '2026-12-05',
     reader: 'My plants grows for a large collection: filters, more table columns, a search by family, and lines recorded on many plants at once.',
     lines: [
       'Filter by genus, family, source, provenance, year acquired, or plants with a field number; each filter is in the address.',
@@ -142,7 +142,7 @@ export const ROUNDS: readonly Round[] = [
   },
   {
     n: 207,
-    date: '2026-12-04',
+    date: '2026-12-05',
     reader: 'Name up to five fields of your own in Settings, such as a grade or a tray, and fill them in on each plant.',
     lines: [
       'Each shows on the plant under your name for it, and is filled in on its Edit.',
@@ -154,7 +154,7 @@ export const ROUNDS: readonly Round[] = [
   },
   {
     n: 205,
-    date: '2026-12-04',
+    date: '2026-12-05',
     reader: 'A plant can say where it or its seed was collected: the locality, and if you know them the point and the altitude.',
     lines: [
       'Add and Edit take a locality, a latitude and longitude, and an altitude in metres or feet.',
@@ -166,7 +166,7 @@ export const ROUNDS: readonly Round[] = [
   },
   {
     n: 203,
-    date: '2026-12-04',
+    date: '2026-12-05',
     reader: "A line in a plant's log can be corrected in place; My plants sorts by repotting and finds plants with no flowering recorded.",
     lines: [
       "Edit beside a log line opens it with its values filled in; Save changes that line, and Undo puts it back.",
@@ -177,8 +177,21 @@ export const ROUNDS: readonly Round[] = [
     ]
   },
   {
+    n: 202,
+    date: '2026-12-05',
+    reader: "Browse lists can be narrowed by care group, Kew's life form and the coldest month's night, and each care group has its own page.",
+    lines: [
+      "The habitat and kind-of-plant filters now come first in the rail, as Habitat and Kind of plant.",
+      "The coldest month's mean night is a filter and an order of its own, for the pages with no record low.",
+      "The care group and Kew's life form are filters, and each care group has a page at /group.",
+      "Searching a group's words, such as carnivorous, offers its page; one of Kew's words offers the species Kew so describes.",
+      "A long list can be jumped within, by letter or by band, and a cold order says how many species follow without the figure.",
+      "The CSV gains the night, the care group and Kew's life form, each with its source."
+    ]
+  },
+  {
     n: 201,
-    date: '2026-12-04',
+    date: '2026-12-05',
     reader: 'Species pages link to where growers already write about them: societies for orchids, carnivorous plants and trees, and PlantZAfrica.',
     lines: [
       'A line under Cultivation searches the sites growers use for this name, each labelled by who writes it.',
@@ -188,8 +201,20 @@ export const ROUNDS: readonly Round[] = [
     ]
   },
   {
+    n: 200,
+    date: '2026-12-05',
+    reader: "Browse lists can be narrowed by the habitat's record low, its rain a year and its season.",
+    lines: [
+      "Three filters sit under Show only: the habitat's record low, rain a year and season, each in your units.",
+      'Each choice says how many species ticking it gives, and ticks within one filter are any of.',
+      'A species the index holds no such figure for is counted and said, never taken as warm or dry.',
+      "The filters name the habitat's figures, never what a plant can take.",
+      'The list view adds rain a year and season columns, and the CSV keeps only the filtered rows.'
+    ]
+  },
+  {
     n: 199,
-    date: '2026-12-04',
+    date: '2026-12-05',
     reader: 'Sync sends a session of edits as one batch, a minute after the first or when you leave the page.',
     lines: [
       'Each change used to be sent a few seconds after it, so watering a bench plant by plant filled the vault quickly.',
@@ -198,8 +223,21 @@ export const ROUNDS: readonly Round[] = [
     ]
   },
   {
+    n: 198,
+    date: '2026-12-05',
+    reader: 'Growers, the glossary and the about pages are easier to find, and the site says what it is in one sentence.',
+    lines: [
+      'Growers is in the More menu after Today, and Growers and Guides lead the footer.',
+      "The glossary has its own page, /glossary, its words in headed groups, the species page's first.",
+      'The about pages are one list in one order, Privacy and Posting terms included, in the row, More and the footer.',
+      "Each page's small heading names its part of the site: Reference, My plants, Growers or About.",
+      'The addresses /spaces, /batches, /species and /about/changes now lead to the pages they meant.',
+      "The title, the description, the app manifest and the footer say one short form of the About page's sentence."
+    ]
+  },
+  {
     n: 197,
-    date: '2026-12-04',
+    date: '2026-12-05',
     reader: "The growers' records are copied out each day, and the pages read them by genus, not all at once.",
     lines: [
       "A species page counts its genus's growers' reports from that genus's own records, not the whole list, and waits two seconds at most.",
@@ -210,7 +248,7 @@ export const ROUNDS: readonly Round[] = [
   },
   {
     n: 196,
-    date: '2026-12-04',
+    date: '2026-12-05',
     reader: 'The About page says what the reference is not, what the site will not do, who pays, and how to reach its owner.',
     lines: [
       'About names its maker JF and gives one address for corrections, takedowns and societies: hello@cultifolio.com, also on the posting terms.',
@@ -223,7 +261,7 @@ export const ROUNDS: readonly Round[] = [
   },
   {
     n: 195,
-    date: '2026-12-04',
+    date: '2026-12-05',
     reader: 'Scan the code on Sync now works in every browser with a camera, not only those that read QR codes themselves.',
     lines: [
       "Sync's Scan the code is offered wherever the browser can open the camera: Firefox, Safari on an iPhone, Chrome on a desktop.",
@@ -233,7 +271,7 @@ export const ROUNDS: readonly Round[] = [
   },
   {
     n: 194,
-    date: '2026-12-04',
+    date: '2026-12-05',
     reader: 'The front page says what the reference is for, opens doors by family, and shows one species in six figures.',
     lines: [
       "The front page leads with the climate each plant comes from, with both counts: the species with a habitat climate, of all.",
@@ -246,7 +284,7 @@ export const ROUNDS: readonly Round[] = [
   },
   {
     n: 193,
-    date: '2026-12-04',
+    date: '2026-12-05',
     reader: "The editor's desk keeps up as reports grow: a page at a time, a list of what changed, and slips to correct.",
     lines: [
       "The desk lists 50 at a time and reads only those reports, so a long queue no longer stops it.",
@@ -259,7 +297,7 @@ export const ROUNDS: readonly Round[] = [
   },
   {
     n: 192,
-    date: '2026-12-04',
+    date: '2026-12-05',
     reader: "The common dandelion's page now reads GBIF's records and photographs, matched by hand and saying so.",
     lines: [
       "Kew accepts the common dandelion as Taraxacum sect. Taraxacum, a name GBIF holds under no key the rules read, so its page had no records.",
@@ -270,7 +308,7 @@ export const ROUNDS: readonly Round[] = [
   },
   {
     n: 191,
-    date: '2026-12-04',
+    date: '2026-12-05',
     reader: "The growers' side is easier to find and use: My reports, writing from the growers page, and genus pages that list growers' reports.",
     lines: [
       "My reports lists every report this device has posted, with Change and Withdraw, including reports written from memory.",
@@ -283,7 +321,7 @@ export const ROUNDS: readonly Round[] = [
   },
   {
     n: 190,
-    date: '2026-12-04',
+    date: '2026-12-05',
     reader: 'A slow page now shows a thin bar while it loads, and the tool pages share one look with the species page.',
     lines: [
       'A move between pages that takes longer than a moment shows a thin bar at the top, and the link you pressed stays marked.',

@@ -7,6 +7,7 @@
    * posting opens.
    */
   import PageHead from '$lib/ui/PageHead.svelte';
+  import AboutNav from '../AboutNav.svelte';
   import { setCrumb } from '$lib/ui/crumb.svelte';
   import { NEVER } from '$lib/growers/report';
   import { WITHDRAWN_TEXT_DAYS } from '$lib/growers/limits';
@@ -19,7 +20,9 @@
 </script>
 
 <SiteHead title="Posting terms" path="/about/posting" description="The terms for posting a report on Cultifolio: your own experience, licensed CC BY 4.0, what the editor may take down and why, and how you change or withdraw it." />
-<PageHead title="Posting terms" sub="What you agree to when you post a grower's report, in plain words." />
+<PageHead title="Posting terms" kick="About" places={false} sub="What you agree to when you post a grower's report, in plain words." />
+
+<AboutNav at="posting" />
 
 <ol class="terms">
   <li><b>It is your own experience.</b> A report is your account of your own plant or batch, or of one you grew, said as from memory. Post nothing you did not see yourself.</li>
