@@ -2,6 +2,7 @@ import type { PageId } from '../core/page-id';
 import { growingYear } from '../core/sheet';
 import { seasonKey, type SeasonKey } from '../core/season-key';
 import { yearRain } from '../climate/year-rain';
+import { archFor } from '../core/arch';
 
 /** One species as the index lists it: what the catalogue, the search and the bucket files are built from, on the PC and in the Worker alike. */
 export interface IndexEntry {
@@ -111,6 +112,40 @@ export interface IndexEntry {
    * climate, and in an index built before.
    */
   rec?: number;
+  /**
+   * The habitat's coldest month's mean nightly low, °C to one decimal (`coldestNightOf`: the lowest of the twelve monthly
+   * mean nights of the habitat's median year, CHELSA's, as the species page's chart gives it), written at index time
+   * (round 202; the review hand-off's 77.3) for browse's second cold filter and order: the record low is missing where
+   * records are placed only to 30 km (every Lithops), this is not. Absent where the page has no habitat climate, and in
+   * an index built before.
+   */
+  night?: number;
+  /**
+   * The page's care group (`archFor`, `$core/arch`: the reference's list, where Kew's description agrees), written at
+   * index time (round 202; 77.2). Absent where the page states no group, and in an index built before.
+   */
+  group?: import('../core/arch').ArchKey;
+  /** Kew's life form, as Kew's file words it (`distribution.kew.lifeform`; round 202, 77.2). Absent where none, and in an index built before. */
+  life?: string;
+}
+
+/**
+ * The three fields round 202 writes for browse (the review hand-off's 77.2 and 77.3), as the species page reads them: the
+ * coldest month's mean night (`coldestNightOf`), the care group (`archFor`, the page's own call: the reference's table,
+ * where Kew's description agrees) and Kew's life form as Kew's file words it. Each absent where there is none.
+ */
+export function kindOf(d: { name: { scientific: string; family?: string | null }; distribution: { kew?: { lifeform?: string; climate?: string } | null }; climate: Parameters<typeof coldestNightOf>[0] }): Pick<IndexEntry, 'night' | 'group' | 'life'> {
+  const night = coldestNightOf(d.climate);
+  const group = archFor(d.name.scientific, d.name.family, d.distribution.kew ?? null)?.arch.key;
+  const life = d.distribution.kew?.lifeform?.trim() || undefined;
+  return { ...(night !== undefined ? { night } : {}), ...(group ? { group } : {}), ...(life ? { life } : {}) };
+}
+
+/** The coldest month's mean night the index carries (`night`): the lowest monthly `tmin` of a climate that is ok with twelve months, one decimal. */
+export function coldestNightOf(climate: { status?: string; months?: ReadonlyArray<{ tmin: number }> | null } | null | undefined): number | undefined {
+  const months = climate?.status === 'ok' ? climate.months : null;
+  if (!months || months.length !== 12 || months.some((m) => !Number.isFinite(m.tmin))) return undefined;
+  return Math.round(Math.min(...months.map((m) => m.tmin)) * 10) / 10;
 }
 
 /** The records the climate rests on, for the index (`rec`): a whole count, or undefined where there is no habitat climate. */

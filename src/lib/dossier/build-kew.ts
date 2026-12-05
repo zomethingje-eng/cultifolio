@@ -130,9 +130,18 @@ export const KEW_KEYS_WORDS = "this species has no GBIF key of its own; its reco
  * pages merged into it (Ferocactus hamatacanthus, under Bisnaga hamatacantha's key) reads no key for a name Kew's file
  * holds as this plant, so says whose keys it reads.
  */
-export function kewKeysWords(keys: ReadonlyArray<{ slug?: string }>): string {
+export function kewKeysWords(keys: ReadonlyArray<{ slug?: string; hand?: boolean }>): string {
   // A merged page's key carries its old address (`slug`), and only such a key does.
   const merged = keys.filter((k) => !!k.slug).length;
+  // Round 202 (the coordinator's note of 5 December 2026 on the dandelion): a key the hand list gives a page (round 192,
+  // `hand`) is no name Kew's file holds as this plant, and it was matched, by hand; so it is said as what it is, first.
+  const hand = keys.filter((k) => !k.slug && k.hand).length;
+  if (hand) {
+    const kew = keys.length - merged - hand;
+    const handPart = `${hand === 1 ? 'a GBIF key' : 'GBIF keys'} the hand list gives this page, matched by hand, not by the rule`;
+    const others = [kew ? "GBIF's keys for the names Kew's file holds as this plant" : '', merged ? `the GBIF ${merged === 1 ? 'key of a page' : 'keys of pages'} merged into this one` : ''].filter(Boolean);
+    return `this species has no GBIF key of its own; its records are read under ${handPart}${others.length ? `, and under ${others.join(' and ')}, never by a name matched` : ''}`;
+  }
   if (!merged || !keys.length) return KEW_KEYS_WORDS;
   if (merged === keys.length) return `this species has no GBIF key of its own; its records are read under the GBIF ${merged === 1 ? 'key of a page' : 'keys of pages'} merged into this one, never by a name matched`;
   return "this species has no GBIF key of its own; its records are read under GBIF's keys for the names Kew's file holds as this plant, and of the pages merged into this one, never by a name matched";

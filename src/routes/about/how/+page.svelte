@@ -934,6 +934,7 @@
     <li>Nor are the terrestrial or temperate orchids (Bletilla, Pleione, Disa, Habenaria, Cypripedium, Calanthe, Dactylorhiza, Ophrys, Paphiopedilum, Phragmipedium, Phaius, Ludisia, Cynorkis, Cymbidium and their like), the rock and ground bromeliads Alcantarea and Billbergia, or Selaginella.</li>
     <li>Brocchinia and Catopsis, bromeliad genera with few carnivorous species, are listed by those species alone.</li>
     <li>A family that splits between groups (Bromeliaceae, Orchidaceae, Araceae and the like) assigns no group by the family alone. Only a genus or species on the table does; where neither is, the app guesses nothing.</li>
+    <li>Browse can be filtered by the group, and each group has its own page, listed at <a href="/group">/group</a>. A species in no group is counted as in none. The search offers a group's page for its words ("carnivorous", "orchids").</li>
   </ul>
   </details>
   </section>
@@ -1217,7 +1218,11 @@
     <li>The results map shows how many of a view's species are native to each region, in steps its legend names. A region the view is filtered by holds every result and is drawn apart. Its files are fetched when the map is near the screen, and once the page is idle, so a printed page holds it.</li>
     <li>A region's page names the regions next door: those whose outlines in the shapes file touch it, a corner of one within 0.022 degrees (about 2.4 km) of the other's outline, minor islands left out. Three regions have no outline there (Cocos (Keeling) Is., Christmas I., the South China Sea), and their pages say none was worked out.</li>
     <li>The list's record low is the index's: the lowest night in NASA POWER's daily series at the habitat's typical spot, as the species page gives it. An index built without it says "not in this index" and offers no order by it.</li>
-    <li>A browse view opens in its default order: the species with a habitat climate first, then the most grown, then the alphabet, so its first tiles show what a page here holds. Its other orders are most grown alone, the alphabet and the coldest record low first. Where nothing is counted as grown, the default is the alphabet.</li>
+    <li>A browse view opens in its default order: the species with a habitat climate first, then the most grown, then the alphabet, so its first tiles show what a page here holds. Its other orders are most grown alone, the alphabet, the coldest record low first and the coldest month's night first. In an order by a cold figure, the species the index holds no such figure for follow, A to Z, and the page says how many. Where nothing is counted as grown, the default is the alphabet.</li>
+    <li id="browse-filters">Six filters sit first in the rail. Under Habitat: the habitat's record low, the coldest month's mean night, the rain a year and the season, each in bands, in your units. Under Kind of plant: the care group and Kew's life form, by the words Kew's descriptions use. Ticks within one filter are any of; the filters together, all of. Each choice says how many species ticking it gives.</li>
+    <li>Each filter is named as the habitat's figure, or as Kew's words, never as what a plant can take. The record low and the coldest month's night are two figures of two sources (NASA POWER's daily series, CHELSA's monthly means), never merged: where records are placed only to 30 km a page has no record low, and the night stands apart.</li>
+    <li>A species the index holds no such figure for is in no band: each filter says how many species have none, and a tick leaves them out, never reading them as warm or dry. An index built without a column offers no such filter and says so.</li>
+    <li>A list of more than one page can be jumped within: by first letter in A to Z, by band in a cold order.</li>
     <li>Names on the browse pages are in one alphabet, English at base strength: accents and case are not differences, Æ is read as Ae, and numbers as numbers.</li>
   </ul>
   </section>

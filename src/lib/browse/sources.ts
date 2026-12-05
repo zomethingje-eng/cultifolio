@@ -23,3 +23,10 @@ export const CLIMATE_SOURCE = "Habitat climate known: the species page has a hab
  */
 export const LOW_SOURCE = "Record low: the lowest night in NASA POWER's daily series at the habitat's typical spot, as the species page gives it, held in °C to a tenth and shown in your units; each page says its own years and day read.";
 export const builtWords = (day: string | null | undefined): string | null => (day && /^\d{4}-\d{2}-\d{2}$/.test(day) ? `as the reference built on ${long(day)} holds them` : null);
+/**
+ * Round 202 (the review hand-off's 77.2 and 77.3): the three new columns' sources, said where the index holds them. The
+ * night is CHELSA's (the habitat climate's monthly means), never merged with the record low (NASA POWER's).
+ */
+export const NIGHT_SOURCE = "Coldest month's night: the lowest of the habitat's twelve monthly mean nightly lows, from CHELSA V2.1's 1981–2010 monthly climate (Karger et al., CC0) at its wild records, as the species page's chart gives it.";
+export const GROUP_SOURCE = "Care group: the reference's own list of care groups, taken for a species only where Kew's description of it agrees; a species with none is in no group.";
+export const LIFE_SOURCE = `Kew's life form: the words of Kew's own description of the species, from the World Checklist of Vascular Plants, file of ${long(KEW_DAY)}.`;

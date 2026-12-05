@@ -16,7 +16,7 @@
  */
 import { genusOf, withoutSign, slugify } from '$core/names';
 import { slugAt, habitatAt, type BrowseTable } from './table';
-import { COLD_BANDS, RAIN_BANDS, SEASONS, inCold, inRain, ticksOf, habitatFilterWords } from './habitat-filters';
+import { COLD_BANDS, NIGHT_BANDS, RAIN_BANDS, SEASONS, FACET_KEYS, FIXED, LETTER_GROUP, inCold, inRain, ticksOf, habitatFilterWords, facetFilterWords, lifeWordsOf, type FacetKey } from './habitat-filters';
 import { METRIC, type Units } from '$core/units';
 import { nameOrder, collatedOrder } from './order';
 import { regionOf, level3Of, lineOf, childrenOf, CONTINENTS, LEVEL3, COUNTRIES, REGIONS, regionOfOrigin, countriesIn, countryOfCodes, codeOf, type Region } from './tdwg';
@@ -26,7 +26,7 @@ import { regionOf, level3Of, lineOf, childrenOf, CONTINENTS, LEVEL3, COUNTRIES, 
  * default (round 105; the first hand-off's round 3): the species with a habitat climate first, most grown among each, so
  * a view's first tiles show what the site does; 'grown' is most grown alone.
  */
-export type Sort = 'grownc' | 'grown' | 'az' | 'low';
+export type Sort = 'grownc' | 'grown' | 'az' | 'low' | 'night';
 /** 'map': the results as a map of the regions they are native to (round eighty-seven, C7). */
 export type View = 'tiles' | 'list' | 'map';
 export interface BrowseQuery {
@@ -51,6 +51,13 @@ export interface BrowseQuery {
   cold: string[];
   rain: string[];
   season: string[];
+  /**
+   * Round 202 (77.2, 77.3): the coldest month's mean night's bands, the care groups and Kew's life form's words, any
+   * of them; [] for no such filter.
+   */
+  night: string[];
+  group: string[];
+  life: string[];
   sort: Sort;
   view: View;
   /** The first result shown, a multiple of `PAGE`. */
@@ -58,7 +65,7 @@ export interface BrowseQuery {
   /** The region the rail is opened at (a code), or '': where to look, not a filter. */
   in: string;
   /** The rail shows every family ('f') or genus ('g'), not the first few. */
-  more: '' | 'f' | 'g';
+  more: '' | 'f' | 'g' | 'l';
   /**
    * Region codes the address names in TDWG's shapes ("NAM", "27", "2", "NAM-OO") that the scheme here does not hold: a
    * pinned view's region a later reference no longer has (the review of stage 2's pages, 6). Left out of the view, as
@@ -70,7 +77,7 @@ export interface BrowseQuery {
 export const PAGE = 48;
 /** A genus has a page of its own when the reference holds two species of it or more (round eighty-seven, C2). */
 export const GENUS_PAGE_MIN = 2;
-export const EMPTY: BrowseQuery = { r: [], all: false, f: '', g: '', climate: false, grown: false, only: false, cold: [], rain: [], season: [], sort: 'grownc', view: 'tiles', at: 0, in: '', more: '' };
+export const EMPTY: BrowseQuery = { r: [], all: false, f: '', g: '', climate: false, grown: false, only: false, cold: [], rain: [], season: [], night: [], group: [], life: [], sort: 'grownc', view: 'tiles', at: 0, in: '', more: '' };
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,80}$/;
 /** A query as an address gives it; anything it does not understand is left out, never an error. */
@@ -96,11 +103,14 @@ export function parseQuery(p: URLSearchParams): BrowseQuery {
     cold: ticksOf(p.getAll('cold').join(','), 'cold'), // a form without script sends one `cold=` a tick
     rain: ticksOf(p.getAll('rain').join(','), 'rain'), // a form without script sends one `rain=` a tick
     season: ticksOf(p.getAll('season').join(','), 'season'), // a form without script sends one `season=` a tick
-    sort: p.get('sort') === 'az' ? 'az' : p.get('sort') === 'low' ? 'low' : p.get('sort') === 'grown' ? 'grown' : 'grownc',
+    night: ticksOf(p.getAll('night').join(','), 'night'),
+    group: ticksOf(p.getAll('group').join(','), 'group'),
+    life: ticksOf(p.getAll('life').join(','), 'life'),
+    sort: p.get('sort') === 'az' ? 'az' : p.get('sort') === 'low' ? 'low' : p.get('sort') === 'night' ? 'night' : p.get('sort') === 'grown' ? 'grown' : 'grownc',
     view: p.get('view') === 'list' ? 'list' : p.get('view') === 'map' ? 'map' : 'tiles',
     at: Number.isInteger(at) && at > 0 && at % PAGE === 0 && at <= 100_000 ? at : 0,
     in: inn && regionOf(inn)?.level !== 3 ? inn : '',
-    more: more === 'f' || more === 'g' ? more : '',
+    more: more === 'f' || more === 'g' || more === 'l' ? more : '',
     ...(gone.length ? { gone } : {})
   };
 }
@@ -117,9 +127,8 @@ export function queryString(q: BrowseQuery, o: Partial<BrowseQuery> = {}): strin
   if (x.climate) p.push('climate=1');
   if (x.grown) p.push('grown=1');
   if (x.only && x.r.length) p.push('only=1');
-  if (x.cold.length) p.push(`cold=${x.cold.join(',')}`);
-  if (x.rain.length) p.push(`rain=${x.rain.join(',')}`);
-  if (x.season.length) p.push(`season=${x.season.join(',')}`);
+  // Round 202: the six filters on the habitat and the kind of plant, in the rail's order.
+  for (const k of FACET_KEYS) if (x[k]?.length) p.push(`${k}=${x[k].join(',')}`);
   if (x.sort !== 'grownc') p.push(`sort=${x.sort}`);
   if (x.view !== 'tiles') p.push(`view=${x.view}`);
   if (x.at) p.push(`at=${x.at}`);
@@ -132,7 +141,7 @@ export const famsOf = (f: string): string[] => (f ? f.split(',') : []);
 /** The families' places in the table, a name the table does not hold as -2 (it matches nothing); null for no family filter. */
 const famSet = (p: Prepared, f: string): Set<number> | null => (f ? new Set(famsOf(f).map((x) => p.familyBySlug.get(x) ?? -2)) : null);
 /** Whether a query filters at all (a filtered view is not for search engines; C2). */
-export const filtered = (q: BrowseQuery): boolean => !!(q.r.length || q.f || q.g || q.climate || q.grown || q.cold.length || q.rain.length || q.season.length);
+export const filtered = (q: BrowseQuery): boolean => !!(q.r.length || q.f || q.g || q.climate || q.grown || FACET_KEYS.some((k) => q[k]?.length));
 
 /* ---------- the record low, where the index holds it ---------- */
 
@@ -155,11 +164,56 @@ export function lowsOf(t: BrowseTable): ReadonlyArray<number | null> | null {
  * Round 200: the table's rain and season columns where it holds them, as `lowsOf` reads the record low: a column of another
  * length than the table's, or one with no figure in it at all (an index of before round 104), is not held.
  */
-export function habitatColumns(t: BrowseTable): { rains: boolean; yrs: boolean } {
+export function habitatColumns(t: BrowseTable): { rains: boolean; yrs: boolean; nights: boolean; grps: boolean; lifes: boolean } {
   const rains = Array.isArray(t.rain) && t.rain.length === t.n && t.rain.some((v) => typeof v === 'number' && v >= 0);
   const yrs = typeof t.yr === 'string' && t.yr.length === t.n && /[^-]/.test(t.yr);
-  return { rains, yrs };
+  // Round 202: the coldest month's mean night, the care group and Kew's life form, read the same way.
+  const nights = !!nightsOf(t);
+  const grps = typeof t.grp === 'string' && t.grp.length === t.n && /[^-]/.test(t.grp);
+  const lifes = Array.isArray(t.life) && t.life.length === t.n && Array.isArray(t.lifes) && t.life.some((v) => typeof v === 'number' && v >= 0 && v < t.lifes!.length);
+  return { rains, yrs, nights, grps, lifes };
 }
+/** The coldest month's mean nights, by place (°C, null for none), or null where the table holds none (round 202), as `lowsOf`. */
+export function nightsOf(t: BrowseTable): ReadonlyArray<number | null> | null {
+  const x = t.night;
+  if (!Array.isArray(x) || x.length !== t.n || !x.some((v) => typeof v === 'number' && Number.isFinite(v))) return null;
+  return x;
+}
+
+/**
+ * Round 202: one filter on the habitat or the kind of plant, as the engine reads it: `absent` where the table holds no such
+ * column; `has` whether a species has the figure (a species without is in no choice: counted as not placed, never read
+ * as outside every band, rule 2); `inside` whether it is in a choice. Kew's life form's choices are the words its
+ * descriptions hold in this table (`lifeWordsOf`), a species in each word its description has.
+ */
+export interface Facet { key: FacetKey; absent: boolean; ids: readonly string[]; has: (i: number) => boolean; inside: (id: string, i: number) => boolean }
+const facetsHeld = new WeakMap<Prepared, Record<FacetKey, Facet>>();
+export function facetsOf(p: Prepared): Record<FacetKey, Facet> {
+  let f = facetsHeld.get(p);
+  if (f) return f;
+  const t = p.t, held = habitatColumns(t), nights = nightsOf(t);
+  const band = (bands: typeof COLD_BANDS) => new Map(bands.map((b) => [b.id, b]));
+  const COLD = band(COLD_BANDS), NIGHT = band(NIGHT_BANDS), RAIN = band(RAIN_BANDS);
+  const SEASON = new Map(SEASONS.map((x) => [x.id, new Set<string>(x.keys)]));
+  const lowOf = (i: number) => lowAt(p.lows, i), nightOf = (i: number) => lowAt(nights, i);
+  const rainOf = (i: number) => habitatAt(t, i).rain, yrOf = (i: number) => habitatAt(t, i).yr;
+  // Kew's descriptions' words, once a table: each description's set, and every word in the order first met.
+  const words: string[] = [], descWords: Array<Set<string>> = [];
+  if (held.lifes) { const seen = new Set<string>(); for (const d of t.lifes!) { const w = lifeWordsOf(d); descWords.push(new Set(w)); for (const x of w) if (!seen.has(x)) { seen.add(x); words.push(x); } } }
+  const lifeOf = (i: number) => (held.lifes ? t.life![i] : -1);
+  f = {
+    cold: { key: 'cold', absent: !p.lows, ids: FIXED.cold, has: (i) => lowOf(i) !== null, inside: (id, i) => inCold(COLD.get(id)!, lowOf(i)!) },
+    night: { key: 'night', absent: !nights, ids: FIXED.night, has: (i) => nightOf(i) !== null, inside: (id, i) => inCold(NIGHT.get(id)!, nightOf(i)!) },
+    rain: { key: 'rain', absent: !held.rains, ids: FIXED.rain, has: (i) => rainOf(i) !== null, inside: (id, i) => inRain(RAIN.get(id)!, rainOf(i)!) },
+    season: { key: 'season', absent: !held.yrs, ids: FIXED.season, has: (i) => yrOf(i) !== null, inside: (id, i) => SEASON.get(id)!.has(yrOf(i)!) },
+    group: { key: 'group', absent: !held.grps, ids: FIXED.group, has: (i) => !!LETTER_GROUP[t.grp![i]], inside: (id, i) => LETTER_GROUP[t.grp![i]] === id },
+    life: { key: 'life', absent: !held.lifes, ids: words, has: (i) => lifeOf(i) >= 0, inside: (id, i) => lifeOf(i) >= 0 && descWords[lifeOf(i)].has(id) }
+  };
+  facetsHeld.set(p, f);
+  return f;
+}
+/** Whether a species passes a filter's ticks: any of them; a species without the figure passes none. */
+const passes = (x: Facet, ticks: readonly string[], i: number) => x.has(i) && ticks.some((id) => x.inside(id, i));
 /** One species' record low: a finite number, or null for none or anything else. */
 export const lowAt = (lows: ReadonlyArray<number | null> | null, i: number): number | null => { const v = lows?.[i]; return typeof v === 'number' && Number.isFinite(v) ? v : null; };
 
@@ -299,7 +353,13 @@ export function untickPart(r: readonly string[], code: string): string[] {
 
 /* ---------- a query run ---------- */
 
-const R = 1, F = 2, G = 4, C = 8, W = 16, K = 32, N = 64, S = 128;
+const R = 1, F = 2, G = 4, C = 8, W = 16;
+/** Round 200 and 202: each habitat or kind filter's bit (the record low, rain a year and season kept round 200's). */
+const BIT: Record<FacetKey, number> = { cold: 32, rain: 64, season: 128, night: 256, group: 512, life: 1024 };
+/** How many of Kew's life form's words the rail shows before "every word" (`more=l`). */
+export const LIFE_SHOWN = 12;
+/** The fixes' words for a filter loosened. */
+const ANY: Record<FacetKey, string> = { cold: "Any habitat's record low", night: "Any coldest month's night", rain: "Any habitat's rain a year", season: "Any habitat's season", group: "Any care group, or none", life: "Any of Kew's life forms" };
 export interface Choice { slug: string; name: string; n: number; on: boolean }
 export interface RegionChoice {
   code: string;
@@ -330,7 +390,17 @@ export interface BrowseAnswer {
    * how many of the species the other filters give it cannot place (no such figure in the table: not counted, never
    * read as outside every band; rule 2), and `absent` where this table holds no such column at all.
    */
-  habitat: Record<'cold' | 'rain' | 'season', { absent: boolean; unplaced: number; choices: Array<{ id: string; n: number; on: boolean }> }>;
+  habitat: Record<FacetKey, { absent: boolean; unplaced: number; choices: Array<{ id: string; n: number; on: boolean }>; with: number }>;
+  /**
+   * Round 202 (77.11): in an order by the record low or the coldest month's night, how many of the results have no such
+   * figure and follow, A to Z; 0 in any other order.
+   */
+  sortUnplaced: number;
+  /**
+   * Round 202 (77.1): places to jump to in a long ordered list (more than one page): A to Z, each letter's first result; by
+   * the record low or the night, each band's first (its id). `at` is the page that holds it.
+   */
+  jumps: Array<{ letter?: string; band?: string; at: number }>;
   /**
    * The "grown" count's standing (round eighty-seven, S1): `none` where the table counts no species' cultivated
    * observations (the filter is not applied and the order is A to Z: there is nothing to narrow or order by, and a page
@@ -353,22 +423,16 @@ export function runQuery(p: Prepared, asked: BrowseQuery): BrowseAnswer {
   const t = p.t, n = t.n;
   // Nothing counted, nothing to filter by: the filter asked is not applied, and the answer's query says so (S1).
   const state = grownState(p);
-  const held = habitatColumns(t);
-  // A habitat filter of a column this table does not hold is not applied, and the answer's query says so (rule 2).
-  const q: BrowseQuery = { ...(state === 'none' && asked.grown ? { ...asked, grown: false } : asked), ...(p.lows ? {} : { cold: [] }), ...(held.rains ? {} : { rain: [] }), ...(held.yrs ? {} : { season: [] }) };
+  const facets = facetsOf(p);
+  // A habitat or kind filter of a column this table does not hold is not applied, and the answer's query says so (rule 2).
+  const q: BrowseQuery = { ...EMPTY, ...(state === 'none' && asked.grown ? { ...asked, grown: false } : asked) };
+  for (const key of FACET_KEYS) if (facets[key].absent || !q[key]) q[key] = [];
   const fam = famSet(p, q.f);
   const gen = q.g ? p.genusBySlug.get(q.g) ?? -2 : -1;
   const k = ticked(q.r, q.all, q.only);
-  // The habitat's figures (round 200): a column of another length than the table's is not read, as `lowsOf` does.
-  const rains = held.rains ? t.rain! : null, yrs = held.yrs ? t.yr! : null;
-  const lowOf = (i: number) => lowAt(p.lows, i);
-  const rainOf = (i: number) => (rains ? habitatAt(t, i).rain : null);
-  const yrOf = (i: number) => (yrs ? habitatAt(t, i).yr : null);
-  const coldB = p.lows ? COLD_BANDS.filter((b) => q.cold.includes(b.id)) : [];
-  const rainB = rains ? RAIN_BANDS.filter((b) => q.rain.includes(b.id)) : [];
-  const seasonK = new Set(yrs ? SEASONS.filter((x) => q.season.includes(x.id)).flatMap((x) => x.keys) : []);
+  const on = FACET_KEYS.filter((key) => q[key].length).map((key) => facets[key]);
   // Each species' failed filters, as bits: the result is those with none; a choice's count those failing only its own.
-  const fail = new Uint8Array(n);
+  const fail = new Uint16Array(n);
   for (let i = 0; i < n; i++) {
     let m = 0;
     if (fam && !fam.has(t.family[i])) m |= F;
@@ -376,9 +440,7 @@ export function runQuery(p: Prepared, asked: BrowseQuery): BrowseAnswer {
     if (q.climate && t.climate[i] !== 'o') m |= C;
     if (q.grown && !(t.grown[i] > 0)) m |= W;
     if (k.items.length && !regionMatch(p, i, k)) m |= R;
-    if (coldB.length && !(lowOf(i) !== null && coldB.some((b) => inCold(b, lowOf(i)!)))) m |= K;
-    if (rainB.length && !(rainOf(i) !== null && rainB.some((b) => inRain(b, rainOf(i)!)))) m |= N;
-    if (seasonK.size && !(yrOf(i) !== null && seasonK.has(yrOf(i)!))) m |= S;
+    for (const x of on) if (!passes(x, q[x.key], i)) m |= BIT[x.key];
     fail[i] = m;
   }
   const result: number[] = [];
@@ -407,23 +469,30 @@ export function runQuery(p: Prepared, asked: BrowseQuery): BrowseAnswer {
     grown: q.grown ? total : without(W, (i) => t.grown[i] > 0),
     only: !k.items.length ? 0 : q.only ? total : without(R, (i) => regionMatch(p, i, { ...k, only: true }))
   };
-  // The habitat filters' choices: a band's count is of the species failing no other filter that lie in it.
-  const habitatOf = (bit: number, absent: boolean, value: (i: number) => unknown, inside: (id: string, i: number) => boolean, all: ReadonlyArray<{ id: string }>, on: readonly string[]) => {
-    if (absent) return { absent, unplaced: 0, choices: [] };
-    const counts = new Int32Array(all.length);
+  // The habitat and kind filters' choices: a choice's count is of the species failing no other filter that lie in it.
+  const habitatOf = (x: Facet) => {
+    if (x.absent) return { absent: true, unplaced: 0, choices: [], with: 0 };
+    const bit = BIT[x.key], ticks = q[x.key];
+    const counts = new Int32Array(x.ids.length);
     let unplaced = 0;
     for (let i = 0; i < n; i++) {
       if (fail[i] & ~bit) continue;
-      if (value(i) === null) { unplaced++; continue; }
-      all.forEach((x, j) => { if (inside(x.id, i)) counts[j]++; });
+      if (!x.has(i)) { unplaced++; continue; }
+      for (let j = 0; j < x.ids.length; j++) if (x.inside(x.ids[j], i)) counts[j]++;
     }
-    return { absent, unplaced, choices: all.map((x, j) => ({ id: x.id, n: counts[j], on: on.includes(x.id) })) };
+    let choices = x.ids.map((id, j) => ({ id, n: counts[j], on: ticks.includes(id) }));
+    // A word of Kew's asked that this table holds in no description: shown ticked with its count, 0 (it matches nothing).
+    for (const id of ticks) if (!x.ids.includes(id)) choices.push({ id, n: 0, on: true });
+    let withN = choices.length;
+    if (x.key === 'life') {
+      // Kew's words, the most used first; the first few unless every word is asked, a ticked one always.
+      choices = choices.filter((c) => c.n > 0 || c.on).sort((a, b) => b.n - a.n || a.id.localeCompare(b.id));
+      withN = choices.filter((c) => c.n > 0).length;
+      if (q.more !== 'l') { const top = choices.slice(0, LIFE_SHOWN); for (const c of choices) if (c.on && !top.includes(c)) top.push(c); choices = top; }
+    }
+    return { absent: false, unplaced, choices, with: withN };
   };
-  const habitat = {
-    cold: habitatOf(K, !p.lows, lowOf, (id, i) => inCold(COLD_BANDS.find((b) => b.id === id)!, lowOf(i)!), COLD_BANDS, q.cold),
-    rain: habitatOf(N, !rains, rainOf, (id, i) => inRain(RAIN_BANDS.find((b) => b.id === id)!, rainOf(i)!), RAIN_BANDS, q.rain),
-    season: habitatOf(S, !yrs, yrOf, (id, i) => SEASONS.find((x) => x.id === id)!.keys.includes(yrOf(i)!), SEASONS, q.season)
-  };
+  const habitat = Object.fromEntries(FACET_KEYS.map((key) => [key, habitatOf(facets[key])])) as BrowseAnswer['habitat'];
   const grown = { state, notCounted: state === 'some' ? without(W, (i) => t.grown[i] < 0) : state === 'none' ? without(W, () => true) : 0, asked: asked.grown };
   const modes = !k.items.length || k.items.length < 2 ? { any: total, all: total } : {
     any: q.all ? without(R, (i) => regionMatch(p, i, { ...k, all: false })) : total,
@@ -478,9 +547,7 @@ export function runQuery(p: Prepared, asked: BrowseQuery): BrowseAnswer {
     if (q.g) fixes.push({ label: 'Every genus', n: without(G, () => true), query: { g: '' } });
     if (q.climate) fixes.push({ label: 'With or without a habitat climate', n: without(C, () => true), query: { climate: false } });
     if (q.grown) fixes.push({ label: 'Grown or not', n: without(W, () => true), query: { grown: false } });
-    if (q.cold.length) fixes.push({ label: "Any habitat's record low", n: without(K, () => true), query: { cold: [] } });
-    if (q.rain.length) fixes.push({ label: "Any habitat's rain a year", n: without(N, () => true), query: { rain: [] } });
-    if (q.season.length) fixes.push({ label: "Any habitat's season", n: without(S, () => true), query: { season: [] } });
+    for (const key of FACET_KEYS) if (q[key].length) fixes.push({ label: ANY[key], n: without(BIT[key], () => true), query: { [key]: [] } });
     fixes.sort((a, b) => b.n - a.n);
   }
 
@@ -496,9 +563,16 @@ export function runQuery(p: Prepared, asked: BrowseQuery): BrowseAnswer {
 
   const sorted = sortRows(p, result, q.sort);
   const at = q.at < total ? q.at : 0;
+  const sort = sortOf(p, q.sort);
+  // Round 202 (77.11): in a cold order, the results with no such figure, which follow A to Z, counted.
+  const coldBy = sort === 'low' ? facets.cold : sort === 'night' ? facets.night : null;
+  let sortUnplaced = 0;
+  if (coldBy) for (const i of result) if (!coldBy.has(i)) sortUnplaced++;
   return {
-    // An order by the record low of an index that holds none is the default order, and its links say so (no `sort`).
-    query: { ...q, at, sort: q.sort === 'low' && !p.lows ? 'grownc' : q.sort },
+    // An order by a figure the index does not hold is the default order, and its links say so (no `sort`).
+    query: { ...q, at, sort: (q.sort === 'low' && !p.lows) || (q.sort === 'night' && facets.night.absent) ? 'grownc' : q.sort },
+    sortUnplaced,
+    jumps: jumpsOf(p, sorted, sort),
     total,
     rows: sorted.slice(at, at + PAGE),
     families: fams.list, familiesWith: fams.with,
@@ -535,18 +609,38 @@ export function allRows(p: Prepared, asked: BrowseQuery): number[] {
  * Round 200: whether a row passes a query's habitat filters (`$lib/browse/habitat-filters`), as `runQuery` reads them:
  * a row with no such figure passes no tick of it; a column of another length than the table's is not read.
  */
-export function habitatTest(p: Prepared, q: Pick<BrowseQuery, 'cold' | 'rain' | 'season'>): (i: number) => boolean {
-  const { rains, yrs } = habitatColumns(p.t);
-  const t = p.t;
-  const coldB = p.lows ? COLD_BANDS.filter((b) => q.cold.includes(b.id)) : [];
-  const rainB = rains ? RAIN_BANDS.filter((b) => q.rain.includes(b.id)) : [];
-  const seasonK = new Set(yrs ? SEASONS.filter((x) => q.season.includes(x.id)).flatMap((x) => x.keys) : []);
-  return (i) => {
-    if (coldB.length) { const v = lowAt(p.lows, i); if (v === null || !coldB.some((b) => inCold(b, v))) return false; }
-    if (rainB.length) { const v = habitatAt(t, i).rain; if (v === null || !rainB.some((b) => inRain(b, v))) return false; }
-    if (seasonK.size) { const v = habitatAt(t, i).yr; if (v === null || !seasonK.has(v)) return false; }
-    return true;
-  };
+export function habitatTest(p: Prepared, q: Partial<Pick<BrowseQuery, FacetKey>>): (i: number) => boolean {
+  const facets = facetsOf(p);
+  // Round 202: every habitat and kind filter, a column the table does not hold not applied, as `runQuery` reads them.
+  const on = FACET_KEYS.filter((k) => !facets[k].absent && q[k]?.length).map((k) => [facets[k], q[k]!] as const);
+  return (i) => on.every(([x, ticks]) => passes(x, ticks, i));
+}
+
+/**
+ * Round 202 (77.1): where a long ordered list can be jumped to. A to Z: the first result of each initial letter (the hybrid
+ * sign set aside); by the record low or the coldest month's night: the first result in each band, coldest first (`band`, its id). Nothing for a list of one page, or for the orders by grown count.
+ */
+export function jumpsOf(p: Prepared, sorted: readonly number[], sort: Sort): Array<{ letter?: string; band?: string; at: number }> {
+  if (sorted.length <= PAGE) return [];
+  const page = (k: number) => Math.floor(k / PAGE) * PAGE;
+  const out: Array<{ letter?: string; band?: string; at: number }> = [];
+  if (sort === 'az') {
+    let last = '';
+    sorted.forEach((i, k) => { const l = withoutSign(p.t.name[i]).charAt(0).toUpperCase(); if (l !== last) { last = l; out.push({ letter: l, at: page(k) }); } });
+    return out;
+  }
+  if (sort === 'low' || sort === 'night') {
+    const vals = sort === 'low' ? p.lows : nightsOf(p.t);
+    const bands = sort === 'low' ? COLD_BANDS : NIGHT_BANDS;
+    let b = -1;
+    sorted.forEach((i, k) => {
+      const v = lowAt(vals, i);
+      if (v === null) return;
+      const j = bands.findIndex((x) => inCold(x, v));
+      if (j > b) { b = j; out.push({ band: bands[j].id, at: page(k) }); }
+    });
+  }
+  return out;
 }
 
 /**
@@ -563,6 +657,10 @@ export function sortRows(p: Prepared, rows: number[], sort: Sort): number[] {
     const L = p.lows;
     return rows.sort((a, b) => { const x = lowAt(L, a), y = lowAt(L, b); return x === null ? (y === null ? p.az[a] - p.az[b] : 1) : y === null ? -1 : x - y || p.az[a] - p.az[b]; });
   }
+  if (s === 'night') {
+    const L = nightsOf(t);
+    return rows.sort((a, b) => { const x = lowAt(L, a), y = lowAt(L, b); return x === null ? (y === null ? p.az[a] - p.az[b] : 1) : y === null ? -1 : x - y || p.az[a] - p.az[b]; });
+  }
   if (s === 'grownc') { const c = t.climate; return rows.sort((a, b) => (c[a] === 'o' ? 0 : 1) - (c[b] === 'o' ? 0 : 1) || t.grown[b] - t.grown[a] || p.az[a] - p.az[b]); }
   return rows.sort((a, b) => t.grown[b] - t.grown[a] || p.az[a] - p.az[b]);
 }
@@ -571,7 +669,7 @@ export function sortRows(p: Prepared, rows: number[], sort: Sort): number[] {
  * first, only where something is counted (A to Z where nothing is, as before).
  */
 export function sortOf(p: Prepared, sort: Sort): Sort {
-  if (sort === 'low' && !p.lows) return p.grownCounted === 0 ? 'az' : 'grownc';
+  if ((sort === 'low' && !p.lows) || (sort === 'night' && !nightsOf(p.t))) return p.grownCounted === 0 ? 'az' : 'grownc';
   if ((sort === 'grown' || sort === 'grownc') && p.grownCounted === 0) return 'az';
   return sort;
 }
@@ -633,11 +731,11 @@ export function pillsOf(p: Prepared, q: BrowseQuery, u: Units = METRIC): Array<{
   if (q.g) out.push({ label: `Genus: ${p.genera[p.genusBySlug.get(q.g) ?? -1] ?? q.g}`, query: { g: '' } });
   if (q.climate) out.push({ label: 'Habitat climate known', query: { climate: false } });
   if (q.grown) out.push({ label: 'Grown, per iNaturalist', query: { grown: false } });
-  // Round 200: one pill a habitat filter, its ticks together, named as the habitat's figure.
-  const [cold, rain, season] = [{ ...EMPTY, cold: q.cold }, { ...EMPTY, rain: q.rain }, { ...EMPTY, season: q.season }].map((x) => habitatFilterWords(x, u)[0]);
-  if (cold) out.push({ label: cold.charAt(0).toUpperCase() + cold.slice(1), query: { cold: [] } });
-  if (rain) out.push({ label: rain.charAt(0).toUpperCase() + rain.slice(1), query: { rain: [] } });
-  if (season) out.push({ label: season.charAt(0).toUpperCase() + season.slice(1), query: { season: [] } });
+  // Round 200 and 202: one pill a habitat or kind filter, its ticks together, named as the habitat's figure or Kew's words.
+  for (const key of FACET_KEYS) {
+    const w = facetFilterWords(key, q[key] ?? [], u);
+    if (w) out.push({ label: w.charAt(0).toUpperCase() + w.slice(1), query: { [key]: [] } });
+  }
   return out;
 }
 /** A species' native regions in a few words: "Cape Provinces, Namibia, +3". */

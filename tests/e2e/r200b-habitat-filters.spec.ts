@@ -21,7 +21,7 @@ test('r200b 1: the three habitat filters, said as not held by this index @phone'
   await page.goto('/browse'); await ready(page);
   for (const [key, head] of [['cold', "Habitat's record low"], ['rain', "Habitat's rain a year"], ['season', "Habitat's season"]]) {
     const box = page.locator(`#bv-filter-${key}`);
-    await expect(box.locator('h2')).toHaveText(head);
+    await expect(box.locator('h3')).toHaveText(head); // round 202: under the rail's Habitat head
     await expect(box).toContainText('Not in this build of the index; each species page gives its own.');
     await expect(box.locator('input')).toHaveCount(0);
   }

@@ -177,6 +177,19 @@ export const ROUNDS: readonly Round[] = [
     ]
   },
   {
+    n: 202,
+    date: '2026-12-05',
+    reader: "Browse lists can be narrowed by care group, Kew's life form and the coldest month's night, and each care group has its own page.",
+    lines: [
+      "The habitat and kind-of-plant filters now come first in the rail, as Habitat and Kind of plant.",
+      "The coldest month's mean night is a filter and an order of its own, for the pages with no record low.",
+      "The care group and Kew's life form are filters, and each care group has a page at /group.",
+      "Searching a group's words, such as carnivorous, offers its page; one of Kew's words offers the species Kew so describes.",
+      "A long list can be jumped within, by letter or by band, and a cold order says how many species follow without the figure.",
+      "The CSV gains the night, the care group and Kew's life form, each with its source."
+    ]
+  },
+  {
     n: 201,
     date: '2026-12-05',
     reader: 'Species pages link to where growers already write about them: societies for orchids, carnivorous plants and trees, and PlantZAfrica.',

@@ -11,7 +11,7 @@ import type { Blocks } from '$core/search-files';
 import { SHOW_BLOCK } from '$core/search-files';
 import { tileCredit } from '$lib/ui/ref/head';
 import { browseTableOf, browseCountsOf, isBrowseTable, keyAt, slugAt, habitatAt, BROWSE_FILE, BROWSE_COUNTS_FILE, BROWSE_UNBUILT, type BrowseTable, type BrowseCounts } from './table';
-import { habitatColumns, prepared, runQuery, parseQuery, queryString, titleOf, pillsOf, whereOf, filtered, wholeCounts, onlyHere, allRows, regionCounts, lowAt, famsOf, PAGE, EMPTY, GENUS_PAGE_MIN, type Prepared, type BrowseQuery, type BrowseAnswer } from './engine';
+import { habitatColumns, nightsOf, facetsOf, prepared, runQuery, parseQuery, queryString, titleOf, pillsOf, whereOf, filtered, wholeCounts, onlyHere, allRows, regionCounts, lowAt, famsOf, PAGE, EMPTY, GENUS_PAGE_MIN, type Prepared, type BrowseQuery, type BrowseAnswer } from './engine';
 import { regionOf, REGIONS, level3Of } from './tdwg';
 import { slugify, withoutSign } from '$core/names';
 import { builtWords } from './sources';
@@ -21,7 +21,7 @@ import { lastmodOf } from '$lib/server/sitemap';
 import { climateWord, climateWordOf } from './climate-words';
 import { entranceCountsOf, entranceCountsIn, type EntranceCounts } from './counts';
 import type { BrowseView, ViewItem } from './view';
-import { coldWords, rainBandWords, seasonHead } from './habitat-filters';
+import { FACET_KEYS, GROUPS, GROUP_SLUG, facetWords } from './habitat-filters';
 import { METRIC, type Units } from '$core/units';
 export type { BrowseView, ViewItem, Link } from './view';
 
@@ -157,11 +157,12 @@ export async function browseView(c: Loaded, platform: Platform, fetch: Fetch, ur
   // A link from this view: to /browse with the change, or, when only the page, the view or the rail changes on an
   // entrance page, to the entrance itself.
   const own = (o: Partial<BrowseQuery>) => Object.keys(o).every((k) => k === 'at' || k === 'view' || k === 'sort' || k === 'in' || k === 'more');
-  const sansFixed = (x: BrowseQuery): BrowseQuery => ({ ...x, r: fixed.r ? x.r.filter((r) => !fixed.r!.includes(r)) : x.r, f: fixed.f ? '' : x.f, g: fixed.g ? '' : x.g });
+  const sansFixed = (x: BrowseQuery): BrowseQuery => ({ ...x, r: fixed.r ? x.r.filter((r) => !fixed.r!.includes(r)) : x.r, f: fixed.f ? '' : x.f, g: fixed.g ? '' : x.g, group: fixed.group ? x.group.filter((k) => !fixed.group!.includes(k)) : x.group });
   const href = (o: Partial<BrowseQuery>) => (base !== '/browse' && own(o) ? `${base}${queryString(sansFixed(a.query), o)}` : `/browse${queryString(a.query, o)}`);
 
   const rows = a.rows;
   const held = habitatColumns(t); // round 200: the rain and season columns, where this table holds them
+  const nights = nightsOf(t); // round 202: the coldest month's mean night, where it holds it
   const ents = a.query.view === 'tiles' ? await entriesAt(c, platform, fetch, t, rows) : new Map<number, IndexEntry>();
   const items: ViewItem[] = rows.map((i) => {
     const e = ents.get(i);
@@ -174,6 +175,7 @@ export async function browseView(c: Loaded, platform: Platform, fetch: Fetch, ur
       // Round 200 (the review hand-off's 77): the rain a year and the season, as the search rows print them; null for none.
       ...(held.rains ? { rain: habitatAt(t, i).rain } : {}),
       ...(held.yrs ? { yr: habitatAt(t, i).yr } : {}),
+      ...(nights ? { night: lowAt(nights, i) } : {}),
       ...(e?.thumb ? { thumb: e.thumb, ...(credit ? { credit } : {}) } : {})
     };
   });
@@ -228,15 +230,16 @@ export async function browseView(c: Loaded, platform: Platform, fetch: Fetch, ur
           : { key: 'grown', label: 'Grown, per iNaturalist', n: a.flags.grown, on: a.query.grown, href: href({ grown: !a.query.grown }), ...(a.grown.notCounted ? { notCounted: a.grown.notCounted } : {}) },
         { key: 'only', label: 'Native only to the regions ticked', n: a.flags.only, on: a.query.only, href: href({ only: !a.query.only }), ...(a.query.r.length ? {} : { disabled: true }) }
       ],
-      // Round 200 (the review hand-off's 77, step one): the habitat's record low, rain a year and season, each choice a
-      // tick (any of) with what ticking it gives, and how many species the filter cannot place.
-      habitat: (['cold', 'rain', 'season'] as const).map((key) => {
+      // Round 200 and 202 (the review hand-off's 77, step one): the habitat's record low, coldest month's night, rain a
+      // year and season, the care group and Kew's life form, each choice a tick (any of) with what ticking it gives,
+      // and how many species the filter cannot place. On a group's own page its group is the page, not a choice.
+      habitat: FACET_KEYS.filter((key) => !(key === 'group' && fixed.group)).map((key) => {
         const h = a.habitat[key];
-        const words = key === 'cold' ? (id: string) => coldWords(id, u) : key === 'rain' ? (id: string) => rainBandWords(id, u) : seasonHead;
         const on = a.query[key];
         return {
           key, absent: h.absent, unplaced: h.unplaced,
-          choices: h.choices.map((x) => ({ label: words(x.id), value: x.id, n: x.n, on: x.on, href: href({ [key]: x.on ? on.filter((y) => y !== x.id) : [...on, x.id] }) }))
+          choices: h.choices.map((x) => ({ label: facetWords(key, x.id, u), value: x.id, n: x.n, on: x.on, href: href({ [key]: x.on ? on.filter((y) => y !== x.id) : [...on, x.id] }) })),
+          ...(key === 'life' ? { with: h.with, ...(a.query.more !== 'l' && h.with > h.choices.filter((c) => c.n > 0).length ? { more: href({ more: 'l' }) } : {}) } : {})
         };
       })
     },
@@ -247,7 +250,9 @@ export async function browseView(c: Loaded, platform: Platform, fetch: Fetch, ur
     views: { tiles: href({ view: 'tiles', at: a.query.at }), list: href({ view: 'list', at: a.query.at }), map: href({ view: 'map', at: 0 }) },
     // "Most grown" is offered only where something is counted; otherwise the order is A to Z, said so (S1). "Record low"
     // only where the index holds it (round eighty-seven, stage 2): an index of before has none, and the list says so.
-    sorts: { ...(a.grown.state === 'none' ? {} : { grownc: href({ sort: 'grownc', at: 0 }), grown: href({ sort: 'grown', at: 0 }) }), az: href({ sort: 'az', at: 0 }), ...(p.lows ? { low: href({ sort: 'low', at: 0 }) } : {}) },
+    sorts: { ...(a.grown.state === 'none' ? {} : { grownc: href({ sort: 'grownc', at: 0 }), grown: href({ sort: 'grown', at: 0 }) }), az: href({ sort: 'az', at: 0 }), ...(p.lows ? { low: href({ sort: 'low', at: 0 }) } : {}), ...(nights ? { night: href({ sort: 'night', at: 0 }) } : {}) },
+    sortUnplaced: a.sortUnplaced,
+    jumps: a.jumps.map((j) => ({ label: j.letter ?? facetWords(a.query.sort === 'night' ? 'night' : 'cold', j.band!, u), href: href({ at: j.at }), on: j.at === a.query.at })),
     lows: !!p.lows,
     map,
     pin: { view: pinQuery, href: entrance ? base : `/browse${pinQuery}`, label: titleOf(p, a.query, u), n },
@@ -302,8 +307,20 @@ export function entranceUrls(p: Prepared): string[] {
     ...[...REGIONS.values()].filter((r) => (w.regions.get(r.code) ?? 0) > 0).map((r) => `/region/${r.slug}`),
     ...letters.slice(1).map((l) => `/genus?from=${l}`),
     ...genera.map((g) => `/genus/${slugify(g)}`),
-    ...[...p.t.families].sort(nameOrder).map((f) => `/family/${slugify(f)}`)
+    ...[...p.t.families].sort(nameOrder).map((f) => `/family/${slugify(f)}`),
+    // Round 202 (77.2): the care groups' pages, where this build of the index holds the groups, each with a species.
+    ...groupPages(p).map((g) => g.href)
   ];
+}
+
+/** The care groups' pages and each one's newest day (round 202): none where the index holds no groups. */
+function groupPages(p: Prepared): Array<{ href: string; day: number }> {
+  const f = facetsOf(p).group;
+  if (f.absent) return [];
+  const n = new Map<string, number>(), day = new Map<string, number>();
+  let all = 0;
+  for (let i = 0; i < p.t.n; i++) for (const k of GROUPS) if (f.inside(k, i)) { n.set(k, (n.get(k) ?? 0) + 1); const d = p.t.changed[i] ?? 0; if (d > (day.get(k) ?? 0)) day.set(k, d); if (d > all) all = d; }
+  return [{ href: '/group', day: all }, ...GROUPS.filter((k) => n.get(k)).map((k) => ({ href: `/group/${GROUP_SLUG[k]}`, day: day.get(k) ?? 0 }))];
 }
 
 /**
@@ -326,6 +343,7 @@ export function entranceDays(p: Prepared): Array<number | null> {
     ...[...REGIONS.values()].filter((r) => (w.regions.get(r.code) ?? 0) > 0).map((r) => n(w.newest.regions.get(r.code) ?? 0)),
     ...letters.slice(1).map(letterDay),
     ...gIdx.map((x) => n(w.newest.genus[x.i])),
-    ...famIdx.map((k) => n(w.newest.family[k]))
+    ...famIdx.map((k) => n(w.newest.family[k])),
+    ...groupPages(p).map((g) => n(g.day))
   ];
 }

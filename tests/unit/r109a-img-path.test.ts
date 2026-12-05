@@ -95,6 +95,7 @@ describe('r109a a new place that shows a photograph is read for the copy', () =>
     // A change here is a place that asks a photograph at a size: add it to pageWanted or rowWanted, then the count.
     // Round 156: the strip of small photographs under the name left the page (its two calls); the Photographs section still asks the same small size, so the photographs wanted are the same.
     // Round 188: the preview's image (og:image and the structured data) is the lead's large file, pageWanted's own, so the photographs wanted are the same.
-    expect(n).toEqual({ photoAt: 12, photoOf: 6, srcsetOf: 2, shownAt: 1 });
+    // Round 202: a care group's page, as a family's: its preview image is a tile's medium, which rowWanted already asks.
+    expect(n).toEqual({ photoAt: 13, photoOf: 6, srcsetOf: 2, shownAt: 1 });
   });
 });

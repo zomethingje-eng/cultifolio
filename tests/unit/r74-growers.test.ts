@@ -60,7 +60,11 @@ const ALLOWED: Array<[string, RegExp]> = [
   // Round 201 (the review hand-off's 81): a society's own name, Kew's life-form words that pick its site, and the fact that
   // no site in the table covers cacti and succulents yet
   ['src/lib/ui/ref/growers-sites.ts', /Pacific Bulb Society|a bulb, corm, tuber or geophyte|not a succulent/],
-  ['src/routes/about/how/+page.svelte', /Pacific Bulb Society's wiki|describes a bulb, corm, tuber or geophyte|cacti and other succulents for now/]
+  ['src/routes/about/how/+page.svelte', /Pacific Bulb Society's wiki|describes a bulb, corm, tuber or geophyte|cacti and other succulents for now/],
+  // Round 202 (the review hand-off's 77.2): the care groups as a browse filter: the CSV's column names the groups as
+  // arch.ts does, and the search reads each group's words for its page ("carnivorous" was the saguaro)
+  ['src/lib/browse/csv.ts', /Cactus or succulent; Bulb, tuber or caudex;/],
+  ['src/lib/browse/habitat-filters.ts', /^(cactus|cacti|succulents?|cactus or succulent|cacti and succulents|bulbs?|caudex|caudiciforms?|bulb, tuber or caudex|bulbs, tubers and caudiciforms)$/]
 ];
 
 function files(dir: string): string[] {
