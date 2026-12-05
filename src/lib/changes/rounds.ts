@@ -188,6 +188,18 @@ export const ROUNDS: readonly Round[] = [
     ]
   },
   {
+    n: 200,
+    date: '2026-12-05',
+    reader: "Browse lists can be narrowed by the habitat's record low, its rain a year and its season.",
+    lines: [
+      "Three filters sit under Show only: the habitat's record low, rain a year and season, each in your units.",
+      'Each choice says how many species ticking it gives, and ticks within one filter are any of.',
+      'A species the index holds no such figure for is counted and said, never taken as warm or dry.',
+      "The filters name the habitat's figures, never what a plant can take.",
+      'The list view adds rain a year and season columns, and the CSV keeps only the filtered rows.'
+    ]
+  },
+  {
     n: 199,
     date: '2026-12-05',
     reader: 'Sync sends a session of edits as one batch, a minute after the first or when you leave the page.',

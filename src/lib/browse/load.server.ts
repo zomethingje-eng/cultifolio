@@ -10,8 +10,8 @@ import { corpusNow, fromFiles, searchedFromFiles, indexOf, product, stored, UNRE
 import type { Blocks } from '$core/search-files';
 import { SHOW_BLOCK } from '$core/search-files';
 import { tileCredit } from '$lib/ui/ref/head';
-import { browseTableOf, browseCountsOf, isBrowseTable, keyAt, slugAt, BROWSE_FILE, BROWSE_COUNTS_FILE, BROWSE_UNBUILT, type BrowseTable, type BrowseCounts } from './table';
-import { prepared, runQuery, parseQuery, queryString, titleOf, pillsOf, whereOf, filtered, wholeCounts, onlyHere, allRows, regionCounts, lowAt, famsOf, PAGE, EMPTY, GENUS_PAGE_MIN, type Prepared, type BrowseQuery, type BrowseAnswer } from './engine';
+import { browseTableOf, browseCountsOf, isBrowseTable, keyAt, slugAt, habitatAt, BROWSE_FILE, BROWSE_COUNTS_FILE, BROWSE_UNBUILT, type BrowseTable, type BrowseCounts } from './table';
+import { habitatColumns, prepared, runQuery, parseQuery, queryString, titleOf, pillsOf, whereOf, filtered, wholeCounts, onlyHere, allRows, regionCounts, lowAt, famsOf, PAGE, EMPTY, GENUS_PAGE_MIN, type Prepared, type BrowseQuery, type BrowseAnswer } from './engine';
 import { regionOf, REGIONS, level3Of } from './tdwg';
 import { slugify, withoutSign } from '$core/names';
 import { builtWords } from './sources';
@@ -21,6 +21,8 @@ import { lastmodOf } from '$lib/server/sitemap';
 import { climateWord, climateWordOf } from './climate-words';
 import { entranceCountsOf, entranceCountsIn, type EntranceCounts } from './counts';
 import type { BrowseView, ViewItem } from './view';
+import { coldWords, rainBandWords, seasonHead } from './habitat-filters';
+import { METRIC, type Units } from '$core/units';
 export type { BrowseView, ViewItem, Link } from './view';
 
 /* ---------- the table ---------- */
@@ -143,7 +145,7 @@ const OPEN = /^Photo: (?:CC0|CC BY(?:-SA)?(?: [\d.]+)?|public domain)(?:,|$)/i;
  * The view of a query: its answer, with each choice's link. `fixed` is the part an entrance page holds (its region, its
  * genus, its family): kept in every link, which go to /browse once anything else is chosen.
  */
-export async function browseView(c: Loaded, platform: Platform, fetch: Fetch, url: URL, fixed: Partial<BrowseQuery> = {}, base = '/browse'): Promise<{ view: BrowseView; p: Prepared; answer: BrowseAnswer }> {
+export async function browseView(c: Loaded, platform: Platform, fetch: Fetch, url: URL, fixed: Partial<BrowseQuery> = {}, base = '/browse', u: Units = METRIC): Promise<{ view: BrowseView; p: Prepared; answer: BrowseAnswer }> {
   const p = await browseOf(c, platform, fetch);
   // An entrance page is its fixed part and nothing else: it reads only the page, the view, the order and the rail from
   // its address, so its figures are its own and its address is one page (every other choice is a link to /browse).
@@ -159,6 +161,7 @@ export async function browseView(c: Loaded, platform: Platform, fetch: Fetch, ur
   const href = (o: Partial<BrowseQuery>) => (base !== '/browse' && own(o) ? `${base}${queryString(sansFixed(a.query), o)}` : `/browse${queryString(a.query, o)}`);
 
   const rows = a.rows;
+  const held = habitatColumns(t); // round 200: the rain and season columns, where this table holds them
   const ents = a.query.view === 'tiles' ? await entriesAt(c, platform, fetch, t, rows) : new Map<number, IndexEntry>();
   const items: ViewItem[] = rows.map((i) => {
     const e = ents.get(i);
@@ -168,6 +171,9 @@ export async function browseView(c: Loaded, platform: Platform, fetch: Fetch, ur
       where: whereOf(p, i), ...(onlyHere(p, i, a.query.r) ? { only: true } : {}), climate: climateWord(t.climate[i], t.gbif[i]), climateCell: climateWordOf(t.climate[i], t.gbif[i]), climateKnown: t.climate[i] === 'o', grown: t.grown[i] >= 0 ? t.grown[i] : null,
       // The record low where the index holds it (round eighty-seven, stage 2): a number, or null for a species with none.
       ...(p.lows ? { low: lowAt(p.lows, i) } : {}),
+      // Round 200 (the review hand-off's 77): the rain a year and the season, as the search rows print them; null for none.
+      ...(held.rains ? { rain: habitatAt(t, i).rain } : {}),
+      ...(held.yrs ? { yr: habitatAt(t, i).yr } : {}),
       ...(e?.thumb ? { thumb: e.thumb, ...(credit ? { credit } : {}) } : {})
     };
   });
@@ -197,7 +203,7 @@ export async function browseView(c: Loaded, platform: Platform, fetch: Fetch, ur
     ...(!entrance && asked.gone?.length ? { gone: asked.gone } : {}),
     // The address's own query: on an entrance page, what it holds beyond its fixed part (none, on the page itself).
     qs: queryString(entrance ? sansFixed(a.query) : a.query),
-    title: titleOf(p, a.query),
+    title: titleOf(p, a.query, u),
     total: n,
     filtered: filtered(a.query),
     items,
@@ -221,9 +227,20 @@ export async function browseView(c: Loaded, platform: Platform, fetch: Fetch, ur
           ? { key: 'grown', label: 'Grown, per iNaturalist', on: false, href: href({ grown: false }), disabled: true, uncounted: true }
           : { key: 'grown', label: 'Grown, per iNaturalist', n: a.flags.grown, on: a.query.grown, href: href({ grown: !a.query.grown }), ...(a.grown.notCounted ? { notCounted: a.grown.notCounted } : {}) },
         { key: 'only', label: 'Native only to the regions ticked', n: a.flags.only, on: a.query.only, href: href({ only: !a.query.only }), ...(a.query.r.length ? {} : { disabled: true }) }
-      ]
+      ],
+      // Round 200 (the review hand-off's 77, step one): the habitat's record low, rain a year and season, each choice a
+      // tick (any of) with what ticking it gives, and how many species the filter cannot place.
+      habitat: (['cold', 'rain', 'season'] as const).map((key) => {
+        const h = a.habitat[key];
+        const words = key === 'cold' ? (id: string) => coldWords(id, u) : key === 'rain' ? (id: string) => rainBandWords(id, u) : seasonHead;
+        const on = a.query[key];
+        return {
+          key, absent: h.absent, unplaced: h.unplaced,
+          choices: h.choices.map((x) => ({ label: words(x.id), value: x.id, n: x.n, on: x.on, href: href({ [key]: x.on ? on.filter((y) => y !== x.id) : [...on, x.id] }) }))
+        };
+      })
     },
-    pills: entrance ? [] : pillsOf(p, a.query).map((x) => ({ label: x.label, href: href(x.query) })),
+    pills: entrance ? [] : pillsOf(p, a.query, u).map((x) => ({ label: x.label, href: href(x.query) })),
     ...(!entrance && filtered(a.query) ? { clear: '/browse' } : {}),
     fixes: a.fixes.map((f) => ({ label: f.label, n: f.n, href: href(f.query) })),
     wide: a.wide.map((w) => ({ label: `${w.n.toLocaleString('en-GB')} more species, whose range Kew gives only as ${w.label} as a whole,`, n: w.n, href: href({ r: [w.code], all: false, only: false }) })),
@@ -233,7 +250,7 @@ export async function browseView(c: Loaded, platform: Platform, fetch: Fetch, ur
     sorts: { ...(a.grown.state === 'none' ? {} : { grownc: href({ sort: 'grownc', at: 0 }), grown: href({ sort: 'grown', at: 0 }) }), az: href({ sort: 'az', at: 0 }), ...(p.lows ? { low: href({ sort: 'low', at: 0 }) } : {}) },
     lows: !!p.lows,
     map,
-    pin: { view: pinQuery, href: entrance ? base : `/browse${pinQuery}`, label: titleOf(p, a.query), n },
+    pin: { view: pinQuery, href: entrance ? base : `/browse${pinQuery}`, label: titleOf(p, a.query, u), n },
     picker: { r: a.query.r, all: a.query.all, rest: queryString({ ...a.query, r: [], all: false, only: false, at: 0, sort: 'grownc', view: 'tiles', in: '', more: '' }) },
     grown: a.grown,
     pages: {

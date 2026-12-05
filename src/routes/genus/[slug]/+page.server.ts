@@ -28,7 +28,7 @@ export const load: PageServerLoad = async ({ cookies, request, params, url, plat
   // only wrong once a second species joins, and the genus address then answers its own page to anyone who asks again.
   if (rows.length < GENUS_PAGE_MIN) redirect(301, `/species/${slugAt(p.t, rows[0])}`);
   toCanonical(url, canonicalSearch(url, 'entrance')); // its own query only (round eighty-seven, S5)
-  const [{ view, answer }, record] = await Promise.all([browseView(c, platform, fetch, url, { g: params.slug }, `/genus/${params.slug}`), getGenus(platform, fetch, params.slug, c).catch(() => null)]);
+  const [{ view, answer }, record] = await Promise.all([browseView(c, platform, fetch, url, { g: params.slug }, `/genus/${params.slug}`, unitsFor(cookies, request)), getGenus(platform, fetch, params.slug, c).catch(() => null)]);
   const family = wholeCounts(p).genusFamily[g];
   setHeaders(BROWSE_HEADERS);
   return {

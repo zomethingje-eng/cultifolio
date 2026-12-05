@@ -31,7 +31,9 @@
   import { climateTitle } from './climate-words';
   import { GROWN_WORDS, RANGE_SOURCE, GROWN_SOURCE, CLIMATE_SOURCE, LOW_SOURCE } from './sources';
   import { units } from '$lib/ui/units.svelte';
-  import { temp } from '$core/units';
+  import { temp, rain as rainOf } from '$core/units';
+  import { SEASON_HEAD } from '$core/season-key';
+  import { coldWords, rainBandWords, seasonHead } from './habitat-filters';
 
   let { view, heading = true, actions, lens }: { view: BrowseView; heading?: boolean; /** A seam for more actions on a view. */ actions?: Snippet; /** The collection lens of an entrance page (C8). */ lens?: LensState } = $props();
   const pinState = new PinState(() => view.pin);
@@ -45,6 +47,11 @@
       seeds from the page's data, the cookie or the language): it was always °C (the review of stage 2's pages, 4). */
   const lowWords = (c: number) => temp(c, units.current, 1).replace(/^-/, '\u2212');
   const fmt = (n: number) => n.toLocaleString('en-GB');
+  /** Round 200: the habitat filters' heads, and the figure each reads, as the species page names it. */
+  const HABITAT_HEAD = { cold: "Habitat's record low", rain: "Habitat's rain a year", season: "Habitat's season" } as const;
+  const HABITAT_FIGURE = { cold: 'record low', rain: 'rain a year', season: 'season' } as const;
+    /** A band in the reader's units, as the list's figures are (the server's label is in the cookie's units). */
+    const bandWords = (key: 'cold' | 'rain' | 'season', id: string) => (key === 'cold' ? coldWords(id, units.current) : key === 'rain' ? rainBandWords(id, units.current) : seasonHead(id));
   const count = (l: { n?: number; plus?: boolean }) => (l.n === undefined ? '' : `${l.plus ? '+' : ''}${fmt(l.n)}`);
   let railOpen = $state(false);
   let copied = $state(false);
@@ -142,6 +149,22 @@
       {:else if grownFlag?.notCounted}<p class="note">{fmt(grownFlag.notCounted)} of these species are not counted for Grown, and ticking it leaves them out.</p>{/if}
       {#if r.flags.find((x) => x.key === 'only')?.disabled}<p class="note">"Native only to" asks for a region ticked first.</p>{/if}
     </section>
+    <!-- Round 200 (the review hand-off's 77, step one): the habitat's figures, named as the habitat's, never the plant's;
+         what a filter cannot place is counted and said (rule 2). -->
+    {#each r.habitat as h (h.key)}
+      <section aria-labelledby="bv-{h.key}" class="habfilter" id="bv-filter-{h.key}">
+        <h2 id="bv-{h.key}" class="sec">{HABITAT_HEAD[h.key]}</h2>
+        {#if h.absent}<p class="note">Not in this build of the index; each species page gives its own.</p>
+        {:else}
+          <ul class="choices">
+            {#each h.choices as x (x.value)}
+              <li><label><input type="checkbox" name={h.key} value={x.value} checked={x.on} data-href={x.href} /> <span class="lab">{bandWords(h.key, x.value ?? '')}</span> <span class="n">{count(x)}</span></label></li>
+            {/each}
+          </ul>
+          {#if h.unplaced}<p class="note unplaced">{fmt(h.unplaced)} {h.unplaced === 1 ? 'species has' : 'species have'} no {HABITAT_FIGURE[h.key]} in the index: not counted here{h.choices.some((x) => x.on) ? ', and left out' : ''}.</p>{/if}
+        {/if}
+      </section>
+    {/each}
     {#if view.query.sort !== 'grownc'}<input type="hidden" name="sort" value={view.query.sort} />{/if}
     {#if view.query.view !== 'tiles'}<input type="hidden" name="view" value={view.query.view} />{/if}
     <noscript><button class="show" type="submit">Show</button></noscript>
@@ -201,6 +224,7 @@
           <th scope="col">Native to <Tip label="About Native to" text={`${RANGE_SOURCE} "Only here": native to the regions ticked and nowhere else.`} /></th>
           <th scope="col">Habitat climate <Tip label="About Habitat climate" text={CLIMATE_SOURCE} /></th>
           <th scope="col" class="num">Record low <Tip label="About Record low" text={view.lows ? LOW_SOURCE : 'This build of the index holds no record lows; each species page gives its own, with its source.'} /></th>
+          <th scope="col" class="num">Rain a year</th><th scope="col">Season</th><!-- round 200 -->
           <th scope="col" class="num">Grown <Tip label="About Grown" text={`${GROWN_SOURCE} "Not counted" where the species list does not count the species.`} /></th>
           {#if mine}<th scope="col">Yours</th>{/if}
         </tr></thead>
@@ -212,6 +236,8 @@
               <td data-label="Native to">{it.where}{#if it.only}<span class="only"> · only here</span>{/if}</td>
               <td data-label="Habitat climate" class:mut={!it.climateKnown} title={climateTitle(it.climate)}>{it.climateCell}</td>
               <td data-label="Record low" class="num" class:mut={!view.lows || it.low == null}>{!view.lows ? 'not in this index' : it.low == null ? (it.climateKnown ? 'not in the index' : it.climateCell) : lowWords(it.low)}</td>
+              <td data-label="Rain a year" class="num" class:mut={it.rain == null}>{it.rain === undefined ? 'not in this index' : it.rain === null ? (it.climateKnown ? 'not in the index' : it.climateCell) : rainOf(it.rain, units.current)}</td>
+              <td data-label="Season" class:mut={!it.yr}>{it.yr === undefined ? 'not in this index' : it.yr === null ? (it.climateKnown ? 'not in the index' : it.climateCell) : SEASON_HEAD[it.yr]}</td>
               <td data-label="Grown" class="num">{it.grown === null ? 'not counted' : fmt(it.grown)}</td>
               {#if mine}<td data-label="Yours">{mine.has(it.slug) ? 'you grow this' : ''}</td>{/if}
             </tr>
@@ -227,7 +253,7 @@
               <span class="nm"><SpeciesName name={it.name} /></span>
               {#if it.common}<span class="com">{it.common}</span>{/if}
               <span class="meta">{it.where}{#if it.only}{' · only here'}{/if}</span>
-              <span class="meta"><span title={climateTitle(it.climate)}>{it.climate}</span>{it.grown ? ` · ${fmt(it.grown)} grown` : ''}{it.low != null ? ` · record low ${lowWords(it.low)}` : ''}</span>
+              <span class="meta"><span title={climateTitle(it.climate)}>{it.climate}</span>{it.grown ? ` · ${fmt(it.grown)} grown` : ''}{it.low != null ? ` · record low ${lowWords(it.low)}` : ''}{it.rain != null ? ` · ${rainOf(it.rain, units.current)} a year` : ''}{it.yr ? ` · ${SEASON_HEAD[it.yr].charAt(0).toLowerCase()}${SEASON_HEAD[it.yr].slice(1)}` : ''}</span>
               {#if mine?.has(it.slug)}<span class="you">You grow this</span>{/if}
             </a>
             {#if it.credit}<span class="cred">{it.credit}</span>{/if}

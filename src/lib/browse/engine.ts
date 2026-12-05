@@ -15,7 +15,9 @@
  * that would add to an any-of view; for a ticked region, how many of the results are native to it).
  */
 import { genusOf, withoutSign, slugify } from '$core/names';
-import { slugAt, type BrowseTable } from './table';
+import { slugAt, habitatAt, type BrowseTable } from './table';
+import { COLD_BANDS, RAIN_BANDS, SEASONS, inCold, inRain, ticksOf, habitatFilterWords } from './habitat-filters';
+import { METRIC, type Units } from '$core/units';
 import { nameOrder, collatedOrder } from './order';
 import { regionOf, level3Of, lineOf, childrenOf, CONTINENTS, LEVEL3, COUNTRIES, REGIONS, regionOfOrigin, countriesIn, countryOfCodes, codeOf, type Region } from './tdwg';
 
@@ -42,6 +44,13 @@ export interface BrowseQuery {
   climate: boolean;
   grown: boolean;
   only: boolean;
+  /**
+   * Round 200 (the review hand-off's 77, step one): the habitat's record low, rain a year and season, each the bands or
+   * seasons ticked (`$lib/browse/habitat-filters`), any of them; [] for no such filter.
+   */
+  cold: string[];
+  rain: string[];
+  season: string[];
   sort: Sort;
   view: View;
   /** The first result shown, a multiple of `PAGE`. */
@@ -61,7 +70,7 @@ export interface BrowseQuery {
 export const PAGE = 48;
 /** A genus has a page of its own when the reference holds two species of it or more (round eighty-seven, C2). */
 export const GENUS_PAGE_MIN = 2;
-export const EMPTY: BrowseQuery = { r: [], all: false, f: '', g: '', climate: false, grown: false, only: false, sort: 'grownc', view: 'tiles', at: 0, in: '', more: '' };
+export const EMPTY: BrowseQuery = { r: [], all: false, f: '', g: '', climate: false, grown: false, only: false, cold: [], rain: [], season: [], sort: 'grownc', view: 'tiles', at: 0, in: '', more: '' };
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,80}$/;
 /** A query as an address gives it; anything it does not understand is left out, never an error. */
@@ -84,6 +93,9 @@ export function parseQuery(p: URLSearchParams): BrowseQuery {
     climate: p.get('climate') === '1',
     grown: p.get('grown') === '1',
     only: p.get('only') === '1' && r.length > 0,
+    cold: ticksOf(p.getAll('cold').join(','), 'cold'), // a form without script sends one `cold=` a tick
+    rain: ticksOf(p.getAll('rain').join(','), 'rain'), // a form without script sends one `rain=` a tick
+    season: ticksOf(p.getAll('season').join(','), 'season'), // a form without script sends one `season=` a tick
     sort: p.get('sort') === 'az' ? 'az' : p.get('sort') === 'low' ? 'low' : p.get('sort') === 'grown' ? 'grown' : 'grownc',
     view: p.get('view') === 'list' ? 'list' : p.get('view') === 'map' ? 'map' : 'tiles',
     at: Number.isInteger(at) && at > 0 && at % PAGE === 0 && at <= 100_000 ? at : 0,
@@ -105,6 +117,9 @@ export function queryString(q: BrowseQuery, o: Partial<BrowseQuery> = {}): strin
   if (x.climate) p.push('climate=1');
   if (x.grown) p.push('grown=1');
   if (x.only && x.r.length) p.push('only=1');
+  if (x.cold.length) p.push(`cold=${x.cold.join(',')}`);
+  if (x.rain.length) p.push(`rain=${x.rain.join(',')}`);
+  if (x.season.length) p.push(`season=${x.season.join(',')}`);
   if (x.sort !== 'grownc') p.push(`sort=${x.sort}`);
   if (x.view !== 'tiles') p.push(`view=${x.view}`);
   if (x.at) p.push(`at=${x.at}`);
@@ -117,7 +132,7 @@ export const famsOf = (f: string): string[] => (f ? f.split(',') : []);
 /** The families' places in the table, a name the table does not hold as -2 (it matches nothing); null for no family filter. */
 const famSet = (p: Prepared, f: string): Set<number> | null => (f ? new Set(famsOf(f).map((x) => p.familyBySlug.get(x) ?? -2)) : null);
 /** Whether a query filters at all (a filtered view is not for search engines; C2). */
-export const filtered = (q: BrowseQuery): boolean => !!(q.r.length || q.f || q.g || q.climate || q.grown);
+export const filtered = (q: BrowseQuery): boolean => !!(q.r.length || q.f || q.g || q.climate || q.grown || q.cold.length || q.rain.length || q.season.length);
 
 /* ---------- the record low, where the index holds it ---------- */
 
@@ -135,6 +150,15 @@ export function lowsOf(t: BrowseTable): ReadonlyArray<number | null> | null {
   // writes null for an entry without `low`): that index holds no record lows, and is said so, not 48,375 blanks.
   if (!x.some((v) => typeof v === 'number' && Number.isFinite(v))) return null;
   return x as ReadonlyArray<number | null>;
+}
+/**
+ * Round 200: the table's rain and season columns where it holds them, as `lowsOf` reads the record low: a column of another
+ * length than the table's, or one with no figure in it at all (an index of before round 104), is not held.
+ */
+export function habitatColumns(t: BrowseTable): { rains: boolean; yrs: boolean } {
+  const rains = Array.isArray(t.rain) && t.rain.length === t.n && t.rain.some((v) => typeof v === 'number' && v >= 0);
+  const yrs = typeof t.yr === 'string' && t.yr.length === t.n && /[^-]/.test(t.yr);
+  return { rains, yrs };
 }
 /** One species' record low: a finite number, or null for none or anything else. */
 export const lowAt = (lows: ReadonlyArray<number | null> | null, i: number): number | null => { const v = lows?.[i]; return typeof v === 'number' && Number.isFinite(v) ? v : null; };
@@ -275,7 +299,7 @@ export function untickPart(r: readonly string[], code: string): string[] {
 
 /* ---------- a query run ---------- */
 
-const R = 1, F = 2, G = 4, C = 8, W = 16;
+const R = 1, F = 2, G = 4, C = 8, W = 16, K = 32, N = 64, S = 128;
 export interface Choice { slug: string; name: string; n: number; on: boolean }
 export interface RegionChoice {
   code: string;
@@ -302,6 +326,12 @@ export interface BrowseAnswer {
   generaWith: number;
   flags: { climate: number; grown: number; only: number };
   /**
+   * Round 200: each habitat filter's choices with what ticking each gives (any of, with the other filters as they are),
+   * how many of the species the other filters give it cannot place (no such figure in the table: not counted, never
+   * read as outside every band; rule 2), and `absent` where this table holds no such column at all.
+   */
+  habitat: Record<'cold' | 'rain' | 'season', { absent: boolean; unplaced: number; choices: Array<{ id: string; n: number; on: boolean }> }>;
+  /**
    * The "grown" count's standing (round eighty-seven, S1): `none` where the table counts no species' cultivated
    * observations (the filter is not applied and the order is A to Z: there is nothing to narrow or order by, and a page
    * says "not counted"), `some` or `all` otherwise; `notCounted`, of the species the other filters give, those the
@@ -323,10 +353,20 @@ export function runQuery(p: Prepared, asked: BrowseQuery): BrowseAnswer {
   const t = p.t, n = t.n;
   // Nothing counted, nothing to filter by: the filter asked is not applied, and the answer's query says so (S1).
   const state = grownState(p);
-  const q: BrowseQuery = state === 'none' && asked.grown ? { ...asked, grown: false } : asked;
+  const held = habitatColumns(t);
+  // A habitat filter of a column this table does not hold is not applied, and the answer's query says so (rule 2).
+  const q: BrowseQuery = { ...(state === 'none' && asked.grown ? { ...asked, grown: false } : asked), ...(p.lows ? {} : { cold: [] }), ...(held.rains ? {} : { rain: [] }), ...(held.yrs ? {} : { season: [] }) };
   const fam = famSet(p, q.f);
   const gen = q.g ? p.genusBySlug.get(q.g) ?? -2 : -1;
   const k = ticked(q.r, q.all, q.only);
+  // The habitat's figures (round 200): a column of another length than the table's is not read, as `lowsOf` does.
+  const rains = held.rains ? t.rain! : null, yrs = held.yrs ? t.yr! : null;
+  const lowOf = (i: number) => lowAt(p.lows, i);
+  const rainOf = (i: number) => (rains ? habitatAt(t, i).rain : null);
+  const yrOf = (i: number) => (yrs ? habitatAt(t, i).yr : null);
+  const coldB = p.lows ? COLD_BANDS.filter((b) => q.cold.includes(b.id)) : [];
+  const rainB = rains ? RAIN_BANDS.filter((b) => q.rain.includes(b.id)) : [];
+  const seasonK = new Set(yrs ? SEASONS.filter((x) => q.season.includes(x.id)).flatMap((x) => x.keys) : []);
   // Each species' failed filters, as bits: the result is those with none; a choice's count those failing only its own.
   const fail = new Uint8Array(n);
   for (let i = 0; i < n; i++) {
@@ -336,6 +376,9 @@ export function runQuery(p: Prepared, asked: BrowseQuery): BrowseAnswer {
     if (q.climate && t.climate[i] !== 'o') m |= C;
     if (q.grown && !(t.grown[i] > 0)) m |= W;
     if (k.items.length && !regionMatch(p, i, k)) m |= R;
+    if (coldB.length && !(lowOf(i) !== null && coldB.some((b) => inCold(b, lowOf(i)!)))) m |= K;
+    if (rainB.length && !(rainOf(i) !== null && rainB.some((b) => inRain(b, rainOf(i)!)))) m |= N;
+    if (seasonK.size && !(yrOf(i) !== null && seasonK.has(yrOf(i)!))) m |= S;
     fail[i] = m;
   }
   const result: number[] = [];
@@ -363,6 +406,23 @@ export function runQuery(p: Prepared, asked: BrowseQuery): BrowseAnswer {
     climate: q.climate ? total : without(C, (i) => t.climate[i] === 'o'),
     grown: q.grown ? total : without(W, (i) => t.grown[i] > 0),
     only: !k.items.length ? 0 : q.only ? total : without(R, (i) => regionMatch(p, i, { ...k, only: true }))
+  };
+  // The habitat filters' choices: a band's count is of the species failing no other filter that lie in it.
+  const habitatOf = (bit: number, absent: boolean, value: (i: number) => unknown, inside: (id: string, i: number) => boolean, all: ReadonlyArray<{ id: string }>, on: readonly string[]) => {
+    if (absent) return { absent, unplaced: 0, choices: [] };
+    const counts = new Int32Array(all.length);
+    let unplaced = 0;
+    for (let i = 0; i < n; i++) {
+      if (fail[i] & ~bit) continue;
+      if (value(i) === null) { unplaced++; continue; }
+      all.forEach((x, j) => { if (inside(x.id, i)) counts[j]++; });
+    }
+    return { absent, unplaced, choices: all.map((x, j) => ({ id: x.id, n: counts[j], on: on.includes(x.id) })) };
+  };
+  const habitat = {
+    cold: habitatOf(K, !p.lows, lowOf, (id, i) => inCold(COLD_BANDS.find((b) => b.id === id)!, lowOf(i)!), COLD_BANDS, q.cold),
+    rain: habitatOf(N, !rains, rainOf, (id, i) => inRain(RAIN_BANDS.find((b) => b.id === id)!, rainOf(i)!), RAIN_BANDS, q.rain),
+    season: habitatOf(S, !yrs, yrOf, (id, i) => SEASONS.find((x) => x.id === id)!.keys.includes(yrOf(i)!), SEASONS, q.season)
   };
   const grown = { state, notCounted: state === 'some' ? without(W, (i) => t.grown[i] < 0) : state === 'none' ? without(W, () => true) : 0, asked: asked.grown };
   const modes = !k.items.length || k.items.length < 2 ? { any: total, all: total } : {
@@ -418,6 +478,9 @@ export function runQuery(p: Prepared, asked: BrowseQuery): BrowseAnswer {
     if (q.g) fixes.push({ label: 'Every genus', n: without(G, () => true), query: { g: '' } });
     if (q.climate) fixes.push({ label: 'With or without a habitat climate', n: without(C, () => true), query: { climate: false } });
     if (q.grown) fixes.push({ label: 'Grown or not', n: without(W, () => true), query: { grown: false } });
+    if (q.cold.length) fixes.push({ label: "Any habitat's record low", n: without(K, () => true), query: { cold: [] } });
+    if (q.rain.length) fixes.push({ label: "Any habitat's rain a year", n: without(N, () => true), query: { rain: [] } });
+    if (q.season.length) fixes.push({ label: "Any habitat's season", n: without(S, () => true), query: { season: [] } });
     fixes.sort((a, b) => b.n - a.n);
   }
 
@@ -440,7 +503,7 @@ export function runQuery(p: Prepared, asked: BrowseQuery): BrowseAnswer {
     rows: sorted.slice(at, at + PAGE),
     families: fams.list, familiesWith: fams.with,
     genera: gens.list, generaWith: gens.with,
-    flags, modes, grown,
+    flags, habitat, modes, grown,
     rail: { line, open, options, ticked: tickedChoices, countries },
     fixes: fixes.filter((f) => f.n > 0).slice(0, 4),
     wide: [...wide].map(([code, n]) => ({ code, label: regionOf(code)!.label, n }))
@@ -454,6 +517,7 @@ export function allRows(p: Prepared, asked: BrowseQuery): number[] {
   const fam = famSet(p, q.f);
   const gen = q.g ? p.genusBySlug.get(q.g) ?? -2 : -1;
   const k = ticked(q.r, q.all, q.only);
+  const habitat = habitatTest(p, q);
   const out: number[] = [];
   for (let i = 0; i < t.n; i++) {
     if (fam && !fam.has(t.family[i])) continue;
@@ -461,9 +525,28 @@ export function allRows(p: Prepared, asked: BrowseQuery): number[] {
     if (q.climate && t.climate[i] !== 'o') continue;
     if (q.grown && !(t.grown[i] > 0)) continue;
     if (k.items.length && !regionMatch(p, i, k)) continue;
+    if (!habitat(i)) continue; // round 200: the CSV holds only the filtered rows
     out.push(i);
   }
   return sortRows(p, out, q.sort);
+}
+
+/**
+ * Round 200: whether a row passes a query's habitat filters (`$lib/browse/habitat-filters`), as `runQuery` reads them:
+ * a row with no such figure passes no tick of it; a column of another length than the table's is not read.
+ */
+export function habitatTest(p: Prepared, q: Pick<BrowseQuery, 'cold' | 'rain' | 'season'>): (i: number) => boolean {
+  const { rains, yrs } = habitatColumns(p.t);
+  const t = p.t;
+  const coldB = p.lows ? COLD_BANDS.filter((b) => q.cold.includes(b.id)) : [];
+  const rainB = rains ? RAIN_BANDS.filter((b) => q.rain.includes(b.id)) : [];
+  const seasonK = new Set(yrs ? SEASONS.filter((x) => q.season.includes(x.id)).flatMap((x) => x.keys) : []);
+  return (i) => {
+    if (coldB.length) { const v = lowAt(p.lows, i); if (v === null || !coldB.some((b) => inCold(b, v))) return false; }
+    if (rainB.length) { const v = habitatAt(t, i).rain; if (v === null || !rainB.some((b) => inRain(b, v))) return false; }
+    if (seasonK.size) { const v = habitatAt(t, i).yr; if (v === null || !seasonK.has(v)) return false; }
+    return true;
+  };
 }
 
 /**
@@ -526,7 +609,7 @@ export function nativeNamesOf(p: Prepared, code: string): string[] {
 /* ---------- words ---------- */
 
 /** What a view holds, in a few words: "Apocynaceae native to Namibia". */
-export function titleOf(p: Prepared, asked: BrowseQuery): string {
+export function titleOf(p: Prepared, asked: BrowseQuery, u: Units = METRIC): string {
   const q: BrowseQuery = p.grownCounted === 0 && asked.grown ? { ...asked, grown: false } : asked; // not counted: not said (S1)
   const famNames = famsOf(q.f).map((x) => p.t.families[p.familyBySlug.get(x) ?? -1]).filter((x): x is string => !!x);
   const fam = famNames.length ? (famNames.length > 1 ? `${famNames.slice(0, -1).join(', ')} or ${famNames.at(-1)}` : famNames[0]) : undefined;
@@ -535,11 +618,11 @@ export function titleOf(p: Prepared, asked: BrowseQuery): string {
   const country = q.r.length ? countryOfCodes(q.r) : undefined;
   const names = q.r.map((c) => regionOf(c)!.label);
   const where = !q.r.length ? '' : country && !q.all ? ` native to ${country.name}` : ` native to ${q.all ? 'all of ' : ''}${names.length > 3 ? `${names.slice(0, 3).join(', ')} and ${names.length - 3} more` : names.join(q.all ? ' and ' : ' or ')}`;
-  const extra = [q.only && q.r.length ? 'only there' : '', q.climate ? 'with a habitat climate' : '', q.grown ? 'grown, per iNaturalist' : ''].filter(Boolean);
+  const extra = [q.only && q.r.length ? 'only there' : '', q.climate ? 'with a habitat climate' : '', q.grown ? 'grown, per iNaturalist' : '', ...habitatFilterWords(q, u)].filter(Boolean);
   return `${what}${where}${extra.length ? `, ${extra.join(', ')}` : ''}`;
 }
 /** The filters a view has, each with the query that takes it off. */
-export function pillsOf(p: Prepared, q: BrowseQuery): Array<{ label: string; query: Partial<BrowseQuery> }> {
+export function pillsOf(p: Prepared, q: BrowseQuery, u: Units = METRIC): Array<{ label: string; query: Partial<BrowseQuery> }> {
   const out: Array<{ label: string; query: Partial<BrowseQuery> }> = [];
   const country = q.r.length > 1 ? countryOfCodes(q.r) : undefined;
   if (country) out.push({ label: `Native to ${country.name}`, query: { r: [], all: false, only: false } });
@@ -550,6 +633,11 @@ export function pillsOf(p: Prepared, q: BrowseQuery): Array<{ label: string; que
   if (q.g) out.push({ label: `Genus: ${p.genera[p.genusBySlug.get(q.g) ?? -1] ?? q.g}`, query: { g: '' } });
   if (q.climate) out.push({ label: 'Habitat climate known', query: { climate: false } });
   if (q.grown) out.push({ label: 'Grown, per iNaturalist', query: { grown: false } });
+  // Round 200: one pill a habitat filter, its ticks together, named as the habitat's figure.
+  const [cold, rain, season] = [{ ...EMPTY, cold: q.cold }, { ...EMPTY, rain: q.rain }, { ...EMPTY, season: q.season }].map((x) => habitatFilterWords(x, u)[0]);
+  if (cold) out.push({ label: cold.charAt(0).toUpperCase() + cold.slice(1), query: { cold: [] } });
+  if (rain) out.push({ label: rain.charAt(0).toUpperCase() + rain.slice(1), query: { rain: [] } });
+  if (season) out.push({ label: season.charAt(0).toUpperCase() + season.slice(1), query: { season: [] } });
   return out;
 }
 /** A species' native regions in a few words: "Cape Provinces, Namibia, +3". */

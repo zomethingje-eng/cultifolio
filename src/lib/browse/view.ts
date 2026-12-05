@@ -32,6 +32,9 @@ export interface ViewItem {
    * index holds no record lows at all (`BrowseView.lows` false), which the list says as "not in this index".
    */
   low?: number | null;
+  /** Round 200: the rain a year in mm and the season's key, null for none; absent where the table holds no such column. */
+  rain?: number | null;
+  yr?: import('$core/season-key').SeasonKey | null;
   thumb?: string;
   credit?: string;
 }
@@ -60,6 +63,11 @@ export interface BrowseView {
     moreGenera?: string;
     /** `uncounted`: the reference counts no species' cultivated observations; `notCounted`: of these, how many it does not count (S1). */
     flags: Array<Link & { key: 'climate' | 'grown' | 'only'; disabled?: boolean; uncounted?: boolean; notCounted?: number }>;
+    /**
+     * Round 200 (the review hand-off's 77): the habitat's record low, rain a year and season, in that order. `absent`: the
+     * table holds no such column; `unplaced`: of the species the other filters give, those with no such figure.
+     */
+    habitat: Array<{ key: 'cold' | 'rain' | 'season'; absent: boolean; unplaced: number; choices: Link[] }>;
   };
   pills: Link[];
   clear?: string;

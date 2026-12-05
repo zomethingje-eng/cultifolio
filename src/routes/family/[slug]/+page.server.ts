@@ -15,7 +15,7 @@ export const load: PageServerLoad = async ({ cookies, request, params, url, plat
   const f = p.familyBySlug.get(params.slug);
   if (f === undefined) error(404, { message: 'The reference holds no family of this name', browse: true });
   toCanonical(url, canonicalSearch(url, 'entrance')); // its own query only (round eighty-seven, S5)
-  const { view, answer } = await browseView(c, platform, fetch, url, { f: params.slug }, `/family/${params.slug}`);
+  const { view, answer } = await browseView(c, platform, fetch, url, { f: params.slug }, `/family/${params.slug}`, unitsFor(cookies, request));
   setHeaders(BROWSE_HEADERS);
   // Round 191 (65.17): the guide that covers the family as a whole, with its author.
   const fg = guides().filter((y) => y.head.covers.some((c) => c.rank === 'family' && c.name.toLowerCase() === p.t.families[f].toLowerCase())).sort((a, b) => (a.head.written < b.head.written ? 1 : -1))[0];
