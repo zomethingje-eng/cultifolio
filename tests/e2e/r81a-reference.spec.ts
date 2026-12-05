@@ -8,11 +8,14 @@
  * text clamped to two lines (no `.cl` clauses), cut where the second line ended; the batch said "Pre-treatment none".
  * Written for every engine the owner's PC runs: no service worker, no wheel, no timing assumed.
  */
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page, type Locator } from '@playwright/test';
 import { smokeSetup, ready } from './helpers/smoke';
 
 test.use({ serviceWorkers: 'block' });
 smokeSetup();
+
+/** A care line's words as shown, read with its label in view (see W6: a page off the window is skipped). */
+const shownText = (care: Locator) => care.evaluate((el) => { el.scrollIntoView({ block: 'nearest' }); return (el as HTMLElement).innerText.replace(/\s+/g, ' ').trim(); });
 
 test('r81a D2: the group is said with Kew\'s words that agree, and no group gives a temperature', async ({ page }) => {
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
@@ -43,7 +46,11 @@ test('r81a W6: a label\'s care line is whole clauses, the last ones left off, ne
   // second line's rectangle hung 0.9 px below a box that holds the line exactly (the owner's predeploy: "overflowing",
   // with the fitter's two clauses shown and the third hidden); Chromium rounds the metrics and it hung 0.08 px. The box's
   // first line starts at its top, so the first rectangle's offset from it is every line's.
+  // Each read scrolls the label into view first: the sheet's pages are `content-visibility: auto` on a screen, and WebKit's
+  // innerText of a page skipped below the window is "" while its layout, and the fitter's, are whole (merge4's gate, 5
+  // December: track B's 72ch paragraphs put the sheet below WebKit's window; the care line read "" on both tries).
   await expect.poll(async () => care.evaluate((el) => {
+    el.scrollIntoView({ block: 'nearest' });
     const box = el.getBoundingClientRect();
     const lh = parseFloat(getComputedStyle(el).lineHeight);
     const shown = [...el.querySelectorAll<HTMLElement>(':scope > .cl')].filter((c) => !c.hidden);
@@ -54,10 +61,10 @@ test('r81a W6: a label\'s care line is whole clauses, the last ones left off, ne
     return inside && el.scrollHeight <= el.clientHeight + 1 ? (el as HTMLElement).innerText.replace(/\s+/g, ' ').trim() : 'overflowing';
   })).toMatch(new RegExp(`^(${[1, 2, 3].map((n) => all.slice(0, n).join(' · ').replace(/[()]/g, '\\$&')).join('|')})$`));
   // On this stock the three do not fit in two lines: the light is left off whole, the floor kept whole.
-  expect(await care.innerText().then((t) => t.replace(/\s+/g, ' ').trim())).toBe('cooler six months Nov–Apr · floor 6.5 °C (1 in 100, NASA POWER)');
+  expect(await shownText(care)).toBe('cooler six months Nov–Apr · floor 6.5 °C (1 in 100, NASA POWER)');
   // A wider stock (4 × 2 in) holds all three: the line is fitted again for the new label.
   await page.selectOption('#lb-sheet', '5163');
-  await expect.poll(async () => (await page.locator('.page .label .care').first().innerText()).replace(/\s+/g, ' ').trim()).toBe(all.join(' · '));
+  await expect.poll(async () => shownText(page.locator('.page .label .care').first())).toBe(all.join(' · '));
 });
 
 test('r81a W8: a blank pre-treatment is "not stated", as the other blanks are', async ({ page }) => {

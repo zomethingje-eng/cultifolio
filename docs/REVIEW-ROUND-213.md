@@ -95,6 +95,22 @@ The rule now followed: a reply from an object is never dereferenced inside the s
 outside a try, and an op or a field added in a round is read so that its absence means "not read". The test is
 `tests/unit/r213d-old-object.test.ts`: 3 of 3, and on 941092c 3 FAILED.
 
+## Two tests from merge4's gate (5 December)
+
+The whole app gate of merge4 (9b230d1: e728f63, track B's 190, 194 and 196, and this track's 201 to 213) failed one test
+and had one flaky. Both were the test's fault; the pages are unchanged.
+
+- r81a W6, WebKit, both tries: the care line read "". The label sheet's pages are `content-visibility: auto` on a
+  screen, and WebKit gives innerText as "" for a page skipped below the window, though its layout is whole: the fitter
+  had shown two clauses and hidden the third, 20 of 20 px. Track B's 72ch paragraphs put the sheet below WebKit's
+  window. Each read now scrolls the label into view first.
+- r128b 3, Firefox, passed on its retry: Welwitschia's page is read from the test server, not routed, and under three
+  engines on one server its /api/dossier read had no answer within the default 5 s (the trace shows the request open).
+  The wait is now 15 s, a server read's.
+
+Run with no retry, each three times, in WebKit, phone-WebKit and Firefox: 39 of 39 on merge4 (where W6 failed before) and
+39 of 39 on track-a; in Chromium and phone, 7 of 7.
+
 ## Tests
 
 - `tests/unit/r213a-registry-days.test.ts`: the sentence is on the page, and the code writes the day's copy under the
