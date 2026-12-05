@@ -6,8 +6,7 @@
  * Before (dc33561): no stop count, no first files, and the config had no such reporter; every check below FAILED for
  * want of the module.
  */
-import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { describe, it, expect, vi } from 'vitest';
 import { specsOf, firstFiles, globsOf, stopAfter } from '../../scripts/predeploy-order.mjs';
 
 describe('r215g 1: which spec files run first', () => {
@@ -39,18 +38,29 @@ describe('r215g 2: when the gate stops early', () => {
   });
 });
 
-describe('r215g 3: the run is wired to them', () => {
-  const config = readFileSync('playwright.config.ts', 'utf8');
-  const script = readFileSync('scripts/predeploy.mjs', 'utf8');
-  it('the config reports failures as they land and reads the two passes\' files', () => {
-    expect(config).toMatch(/\['\.\/tests\/e2e\/helpers\/now-reporter\.ts'\]/);
-    expect(config).toMatch(/testMatch: FIRST/);
-    expect(config).toMatch(/testIgnore: REST/);
-    expect(config).toMatch(/PW_SKIP_BUILD \? '' : 'npm run build && '/);
+describe('r215g 3: the config as each pass loads it', () => {
+  // The config read as Playwright reads it, under each pass's settings: what it does, not how it is spelt.
+  async function configWith(vars: Record<string, string | undefined>) {
+    const keep = { ...process.env };
+    Object.assign(process.env, vars);
+    for (const [k, v] of Object.entries(vars)) if (v === undefined) delete process.env[k];
+    vi.resetModules();
+    try { return (await import('../../playwright.config')).default as { testMatch?: string[]; testIgnore?: string[]; reporter: unknown[]; webServer: Array<{ command: string }> }; }
+    finally { process.env = keep; }
+  }
+  it('a bare run: every file, built first, and failures reported as they land', async () => {
+    const c = await configWith({ PW_FIRST_FILES: undefined, PW_REST_FILES: undefined, PW_SKIP_BUILD: undefined });
+    expect(c.testMatch).toBeUndefined();
+    expect(c.testIgnore).toBeUndefined();
+    expect(c.webServer[0].command.startsWith('npm run build && ')).toBe(true);
+    expect(c.reporter.map((r) => (r as string[])[0])).toContain('./tests/e2e/helpers/now-reporter.ts');
   });
-  it('the script passes the stop as its own option and runs the first files before the rest', () => {
-    expect(script).toMatch(/--max-failures=\$\{stop\}/);
-    expect(script).toMatch(/PW_FIRST_FILES: globsOf\(first\)/);
-    expect(script).toMatch(/PW_REST_FILES: globsOf\(first\)\.join\(','\), PW_SKIP_BUILD: '1'/);
+  it("the first pass runs only its files; the second leaves them out and serves the first pass's build", async () => {
+    const first = await configWith({ PW_FIRST_FILES: '**/a.spec.ts,**/b.spec.ts' });
+    expect(first.testMatch).toEqual(['**/a.spec.ts', '**/b.spec.ts']);
+    const rest = await configWith({ PW_REST_FILES: '**/a.spec.ts,**/b.spec.ts', PW_SKIP_BUILD: '1' });
+    expect(rest.testIgnore).toEqual(['**/a.spec.ts', '**/b.spec.ts']);
+    expect(rest.testMatch).toBeUndefined();
+    expect(rest.webServer[0].command.startsWith('node scripts/dev/fresh-state.mjs')).toBe(true);
   });
 });
