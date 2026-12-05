@@ -62,10 +62,14 @@ export async function growerPage(platform: Platform, gid: string): Promise<Growe
  * A genus's live reports by species key (round 197; the review hand-off's 79.3): one registry call that reads the genus's
  * own keys, never the whole table; with `keys`, those species alone. Null when the registry did not answer or took longer
  * than `ms` (rule 2: said as not read, never as none).
+ *
+ * Round 201b (5 December 2026): null too when the registry answers without `byKey`. An object still running the code of
+ * the build before round 197 does not know 'genus-live' and answers undefined; reading `.byKey` of that threw outside the
+ * catch, and every species page with another species in its genus answered 500 (version 7d111e66, rolled back).
  */
 export async function genusLive(platform: Platform, genus: string, keys?: string[], ms = 2_000): Promise<Record<string, number> | null> {
   if (!platform?.env?.COUNTERS) return {};
-  const call = registry<{ byKey: Record<string, number> }>(platform, { op: 'genus-live', genus, ...(keys ? { keys } : {}) }).then((r) => r.byKey, () => null);
+  const call = registry<{ byKey: Record<string, number> }>(platform, { op: 'genus-live', genus, ...(keys ? { keys } : {}) }).then((r) => (r && typeof r.byKey === 'object' && r.byKey ? r.byKey : null), () => null);
   return Promise.race([call, new Promise<null>((r) => setTimeout(() => r(null), ms))]);
 }
 
