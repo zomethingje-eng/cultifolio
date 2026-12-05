@@ -10,7 +10,7 @@
  *
  * On d4e6736: no chip, no habitat lines, no relatives' pointer, and "Your notes" at the top of Cultivation. FAILED.
  */
-import { test, expect, type APIRequestContext } from '@playwright/test';
+import { test, expect, type APIRequestContext, type APIResponse } from '@playwright/test';
 import { webcrypto } from 'node:crypto';
 import { newVaultKey } from '../../src/lib/sync/crypto';
 import { ready } from './helpers/smoke';
@@ -33,6 +33,8 @@ async function grower() {
 }
 const SPECIES = { key: 'k1', name: 'Copiapoa cinerea' };
 const SLUG = 'copiapoa-cinerea';
+/** The species r161a 1 reads with no report: the fixture's Refusia testii, which no file posts on. */
+const EMPTY = { slug: 'refusia-testii', name: 'Refusia testii' };
 const report = (o: Record<string, unknown>) => ({ format: 1, draft: `d${[...crypto.getRandomValues(new Uint8Array(14))].map((b) => 'abcdefghjkmnpqrstvwxyz23456789'[b % 30]).join('')}`, kind: 'growing', basis: 'record', subject: 'plant', species: SPECIES, written: '2026-11-29', setting: 'greenhouse', hemisphere: 'north', status: { state: 'alive', ageMonths: 40 }, licence: 'CC-BY-4.0', ...o });
 async function postAccepted(request: APIRequestContext, g: { gid: string; token: string }, name: string, r: Record<string, unknown>) {
   const p = await (await request.post('/api/growers/post', { data: { ...g, name, report: r } })).json();
@@ -44,20 +46,41 @@ async function keyOf(request: APIRequestContext, slug: string, name: string) {
   const hits = (await (await request.get(`/api/search?q=${encodeURIComponent(name)}`)).json()) as Array<{ key: string; slug: string }>;
   return hits.find((h) => h.slug === slug)!.key;
 }
+/**
+ * A read or an act this file depends on, answered. The e2e server keeps the site's limits, and a whole gate from one
+ * address can spend the reference's 600 reads in its fixed ten-minute window: on merge5's gate (5 December) the species
+ * read answered 429, `cards` was undefined, nothing was taken down, and the page, which reads the object directly, drew
+ * a live report's chip on both tries (one window). The e2e servers now raise that limit (REFERENCE_PER_ADDRESS, r213e);
+ * a refusal is still never read as an empty list: a 429 is waited out once if it asks for 30 s or less, and any other
+ * refusal, or a longer wait, fails here by its status.
+ */
+async function answered(go: () => Promise<APIResponse>): Promise<APIResponse> {
+  let r = await go();
+  if (r.status() === 429) {
+    const wait = Number(((await r.json().catch(() => ({}))) as { retryAfter?: number }).retryAfter ?? Infinity) + 1;
+    if (wait <= 31) { test.setTimeout(test.info().timeout + (wait + 10) * 1000); await new Promise((done) => setTimeout(done, wait * 1000)); r = await go(); }
+  }
+  expect(r.ok(), `${r.url()} answered ${r.status()}`).toBe(true);
+  return r;
+}
 /** The species with no live report, whatever ran before (each engine's run shares the one server): taken down at the desk. */
 async function noReports(request: APIRequestContext, slug: string, name: string) {
   const key = await keyOf(request, slug, name);
-  const r = (await (await request.get(`/api/growers/species/${key}`)).json()) as { cards: Array<{ rid: string }> };
-  for (const c of r.cards ?? []) await request.post('/api/growers/desk', { headers: { 'x-editor-key': E2E_EDITOR }, data: { op: 'act', act: 'take-down', rid: c.rid, reason: 'not about this plant' } });
+  const r = (await (await answered(() => request.get(`/api/growers/species/${key}`))).json()) as { cards: Array<{ rid: string }> };
+  for (const c of r.cards) await answered(() => request.post('/api/growers/desk', { headers: { 'x-editor-key': E2E_EDITOR }, data: { op: 'act', act: 'take-down', rid: c.rid, reason: 'not about this plant' } }));
 }
 
 test('r161a 1: no report: the head\'s words, no chip, and the notes row at the section\'s foot, on the device only', async ({ page, request }) => {
-  await noReports(request, SLUG, SPECIES.name);
+  // Read on a species no file posts on: taking Copiapoa cinerea's reports down here took r149b's (posted there in the same
+  // minutes) away from it, and its posts landed after this take-down and drew the chip (5 December, the posting specs run
+  // once each, both failing every time). Refusia testii is the fixture's fifth species, which nothing posts on; it is still
+  // taken down first, should one appear. Copiapoa humilis is cleared for r161a 3's relatives' pointer, as before.
+  await noReports(request, EMPTY.slug, EMPTY.name);
   await noReports(request, 'copiapoa-humilis', 'Copiapoa humilis');
-  const html = await (await request.get(`/species/${SLUG}`)).text();
+  const html = await (await request.get(`/species/${EMPTY.slug}`)).text();
   expect(html).toContain('The site writes none of it, and nothing here changes the habitat');
   expect(html).not.toContain('id="growers-chip"');
-  await page.goto(`/species/${SLUG}`); await ready(page);
+  await page.goto(`/species/${EMPTY.slug}`); await ready(page);
   await expect(page.locator('#growers-chip')).toHaveCount(0);
   const notes = page.locator('#your-notes');
   await expect(notes).toContainText('Your own notes');
@@ -67,10 +90,11 @@ test('r161a 1: no report: the head\'s words, no chip, and the notes row at the s
   await page.locator('#my-notes').fill('R161 a private note');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(notes).toContainText('R161 a private note');
-  expect(await (await request.get(`/species/${SLUG}`)).text()).not.toContain('R161 a private note');
+  expect(await (await request.get(`/species/${EMPTY.slug}`)).text()).not.toContain('R161 a private note');
 });
 
 test('r161a 2: three live reports: the chip, Cultivation\'s pointer, and three tiles set beside the habitat with no line drawn between', async ({ page, request }) => {
+  test.setTimeout(200_000); // two widths, each up to the page cache's minute
   const [g1, g2, g3] = [await grower(), await grower(), await grower()];
   await postAccepted(request, g1, 'Sample Grower One', report({ watered: { medianDays: 12, gaps: 6 } }));
   await postAccepted(request, g2, 'Sample Grower Two', report({ setting: 'windowsill', watered: { medianDays: 20, gaps: 4 } }));
@@ -84,13 +108,16 @@ test('r161a 2: three live reports: the chip, Cultivation\'s pointer, and three t
     await page.setViewportSize({ width: w, height: 900 });
     // The page and the count read again together until they agree: a parallel test posting on the same species between
     // the two once left the page one behind (5 shown, 6 counted; the whole Chromium run of 4 December).
+    // A copy in the page cache may live out its minute by design: a render that read the object before an accept and stored
+    // its copy after the accept dropped the page left it three behind for 20 s and more (the posting specs once each,
+    // 5 December). So the wait is the copy's minute and more.
     await expect(async () => {
       n = await count();
       await page.goto(`/species/${SLUG}`); await ready(page);
       const chip = page.locator('#growers-chip');
       await expect(chip).toBeVisible();
       await expect(chip).toHaveText(w > 700 ? `${n} growers' reports ›` : `${n} reports ›`, { useInnerText: true, timeout: 3000 }); // the words shown at that width
-    }).toPass({ timeout: 20_000 });
+    }).toPass({ timeout: 75_000, intervals: [1000, 5000] });
     await expect(page.locator('#growers-chip')).toHaveAttribute('href', '#s-growers');
   }
   await expect(page.locator('#cultivation-growers')).toContainText(`${n} growers' reports on what they do`);
