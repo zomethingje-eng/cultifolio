@@ -272,7 +272,9 @@ for (const path of ['/about/how', `/species/${species}`, '/offline', '/api/corpu
     const card = /<meta property="og:image:alt" content="[^"]*?More than ([\d,]+) species/.exec(r.text)?.[1];
     // Round 102: the front page's H1 says the count ("48,375 species, and every figure…"); the catalogue's facts line
     // ("48,375 plant species") is read where an older page is served.
-    const live = (/<h1[^>]*>([\d,]+) species, and every figure/.exec(r.text) ?? /([\d,]+) plant species/.exec(r.text))?.[1];
+    // Round 194 (5 December 2026): the H1 is the pitch, and the count is said under it, "47,111 of 61,372 species, and
+    // every figure says where it came from": the reference's count is the second figure.
+    const live = (/\bof ([\d,]+) species, and every figure/.exec(r.text) ?? /<h1[^>]*>([\d,]+) species, and every figure/.exec(r.text) ?? /([\d,]+) plant species/.exec(r.text))?.[1];
     if (!card || !live) fail(`/: the share card's count (${card ?? 'not found in og:image:alt'}) or the page's (${live ?? 'not found'}) could not be read`, r);
     const num = (x) => Number(x.replace(/,/g, ''));
     const floor = (Math.floor(num(live) / 1000) * 1000).toLocaleString('en-GB');
