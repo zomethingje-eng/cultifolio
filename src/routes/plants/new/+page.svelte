@@ -60,7 +60,7 @@
    * the way to My plants the same way. Not awaited: Add waits for nothing here.
    */
   function fetchNextPages() {
-    for (const to of thenReport ? ['/plants/0000-0000/report', '/plants'] : ['/plants/0000-0000', '/plants']) void preloadCode(to).catch(() => undefined);
+    for (const to of thenReport ? ['/plants/0000-0000/report', '/plants'] : ['/plants/0000-0000', '/plants']) void preloadCode(to).catch(() => undefined); // a page not fetched now is fetched by the navigation itself, as before round 223
   }
   onMount(async () => {
     fetchNextPages();
