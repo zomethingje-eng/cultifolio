@@ -1429,8 +1429,11 @@ test('round fifty: on a phone the first screen of the catalogue, My plants and a
   fs = await firstScreen(page);
   const own = page.locator('.hgrid.mine a.tile');
   await expect(own).toHaveCount(2);
-  const t0 = await own.nth(0).boundingBox(); const t1 = await own.nth(1).boundingBox();
-  expect(Math.abs(t0!.y - t1!.y)).toBeLessThan(2); // side by side
+  // Both tiles read in one frame: read by two calls, a page still moving between them was read as two rows (merge6's
+  // gate, WebKit: 120.59, Today drawn after the tiles; round 208's follow-up holds the view until Today is here, and
+  // r208b 6a, 6b and r62a 61-5 hold the page still).
+  const [t0, t1] = await own.evaluateAll((els) => els.slice(0, 2).map((e) => { const r = e.getBoundingClientRect(); return { y: r.y, width: r.width }; }));
+  expect(Math.abs(t0.y - t1.y)).toBeLessThan(2); // side by side
   expect(t0!.width).toBeLessThan(140); // three to a row
   expect(t1!.y + 60).toBeLessThan(fs.bottom);
   // the plant page: the checklist is one row of steps, scrolled sideways

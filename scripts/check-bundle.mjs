@@ -130,11 +130,14 @@ firstDownloads();
  * against 5 to 12% smaller at 11), and summed. A page over its budget fails the build.
  */
 function firstDownloads() {
-  // The store's chunks are the ones $lib/db/open imports on demand. Found by what they are, not by name: the bundler gives
-  // the store, the vault and the seal no entry of their own in the manifest, only the sync engine one (`src`), so the
-  // loader is the chunk that imports the engine's entry on demand, and every chunk it so imports is the store's.
+  // The store's chunks are the ones $lib/db/open imports on demand. The bundler gives the store, the vault and the seal
+  // no entry of their own in the manifest; the sync engine has one (`src`) while only dynamic imports reach it, and is a
+  // shared chunk named for its module once a collection page's layout imports it too ($lib/db/preload, after merge6's
+  // gate). So the loader is the chunk that imports the engine on demand, by its entry or its chunk's name, and every
+  // chunk it so imports is the store's.
   const ENGINE = 'src/lib/sync/engine.svelte.ts';
-  const loaders = Object.keys(m).filter((k) => (m[k].dynamicImports ?? []).some((d) => d === ENGINE || m[d]?.src === ENGINE));
+  const isEngine = (d) => d === ENGINE || m[d]?.src === ENGINE || (!m[d]?.src && m[d]?.name === 'engine.svelte');
+  const loaders = Object.keys(m).filter((k) => (m[k].dynamicImports ?? []).some(isEngine));
   if (!loaders.length) fail(`no chunk loads ${ENGINE} on demand: the collection's code is not loaded as $lib/db/open loads it`);
   const STORE = new Set(loaders.flatMap((k) => m[k].dynamicImports ?? []));
   const BUDGET = 200 * 1024;

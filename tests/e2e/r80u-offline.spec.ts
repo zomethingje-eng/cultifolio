@@ -99,7 +99,16 @@ test('r80u offline 2: the install fetches what offline use needs, not the share 
   // Rounds 175 to 188 (the two tracks: Today's habitat months, the backup's age, the import's undo, the tracker's look,
   // the pasted link's heads): phone-WebKit 222 at the merge gate of 4 December 2026, so 230, the margin kept; 233 at the
   // merge of 5 December (track A's 201 to 213 and track B's 190 to 196: their new routes' and components' chunks), so 245.
-  expect(files.length, report).toBeLessThan(245);
+  // Round 208 (merge6 of 6 December: rounds 206, 208, 217, 219 and 223): WebKit and phone-WebKit 262 on try and retry.
+  // By offlineBuild on each build, 221 build files at aa8ce09 and 8f13643 (round 206 adds none), 249 at cf68a3e and
+  // ddc6de1 (track A's 217, 219 and 223 add none): round 208's 28, every one a file of the collection's own code. With the
+  // store, the vault, the seal and the sync engine loaded on demand, the bundler split the small modules they share with
+  // the pages into chunks of their own (26: accession, attach, collected-at, crypto, dates, day, demo, held-words, hlc,
+  // identity, index-client, keep-ask, key, limits, lock, medium, number-order, older-kind, own-fields, photo-label and its
+  // styles, pins, runs, season, tag, types), the vault and the seal became chunks (2) and $lib/db/open one (1), and the
+  // front page's changelog left (-1, read on the server). None of the kinds above, none outside the collection's pages'
+  // needs: so 272, WebKit's 262 with its wander of ten.
+  expect(files.length, report).toBeLessThan(272);
   await ctx.close();
 });
 
