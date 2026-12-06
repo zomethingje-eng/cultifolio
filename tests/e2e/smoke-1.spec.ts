@@ -597,7 +597,7 @@ test('the species page condenses its cultivation sheet into a note by rule', asy
   // the note's floor is the card's floor, the same figure with the same quantity named
   await expect(page.locator('.cult', { hasText: /^Warmth and air/ }).first().locator('.body')).toContainText('Cold floor: 6.5 °C, which is the 1st-percentile night over 40 years at a typical spot in the range (NASA POWER).');
   // nothing on the sheet says what the plant does, wants or tolerates, or what to do to it
-  const sheet = (await page.locator('.note-slot').textContent())!.replace('nothing here says what the plant does, wants or tolerates', ''); // the disclaimer itself, in the method (round sixty)
+  const sheet = (await page.locator('.note-slot').textContent())!.replace(/nothing (here|there) says what the plant does, wants or tolerates/, '').replace('It does not say what the plant will do.', ''); // the disclaimers themselves: the method's (round sixty; "there" since round 210) and the Growing panels' closing line (round 210, the hand-off's words)
   expect(sheet).not.toMatch(/\b(rests?|wants?|tolerat\w*|will|water it|feed|repot|misting|kills?|fatal|scorch\w*|bleach\w*|keep it|give it|wakes?|grows in the open)\b/i);
 });
 
