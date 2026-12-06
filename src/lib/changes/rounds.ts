@@ -109,6 +109,15 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 227,
+    date: '2026-12-06',
+    reader: "The downloadable dataset's derived figures now carry a licence: CC BY-NC 4.0, as the author decided.",
+    lines: [
+      'The habitat climates, seasons and cold floors rest partly on records whose licence allows no commercial use, so the dataset export releases them under CC BY-NC 4.0.',
+      "No copy has been deposited yet; each source's own part keeps its own licence."
+    ]
+  },
+  {
     n: 225,
     date: '2026-12-06',
     reader: 'A grower in the south can say so without giving a location, and labels on A4 come in three sizes.',

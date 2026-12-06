@@ -117,12 +117,17 @@ describe('4. no licence before the owner\'s written answer (83.1, rule 4)', () =
     expect(derivedTermsFrom('CC BY; rm', 'docs/DEPOSIT-ANSWER.md', there)).toEqual({ refused: expect.stringContaining('not an SPDX identifier') });
     expect(derivedTermsFrom('CC-BY-4.0', 'docs/DEPOSIT-ANSWER.md', there)).toEqual({ licence: 'CC-BY-4.0', answer: 'docs/DEPOSIT-ANSWER.md' });
   });
-  it('/about/data says the export states none yet; DEPOSIT.md holds the question; no answer file is in the repository', () => {
+  // Round 227 (6 December 2026): the owner's answer landed, CC BY-NC 4.0. Before (580e750): the page said the export
+  // "states none for them yet" and no answer file was there; the page's sentence and the answer file's checks FAILED.
+  it('/about/data says the export releases them under CC BY-NC 4.0 by the answer in the repository, and none is deposited yet', () => {
     const data = read('src/routes/about/data/+page.svelte');
     expect(data).not.toMatch(/puts the habitat centres, growing seasons, cold floors and the index under/);
-    expect(data).toContain('states none for them yet either: they rest partly on CC BY-NC records, and whether they may be released under an open licence waits on the author\'s written answer.');
+    expect(data).toContain('releases them under CC BY-NC 4.0: they rest partly on CC BY-NC records, and the author decided so in writing on 6 December 2026. No copy has been deposited yet.');
     expect(read('docs/DEPOSIT.md')).toContain('May figures derived partly from CC BY-NC records be released under an open licence');
-    expect(existsSync('docs/DEPOSIT-ANSWER.md')).toBe(false); // when the owner's answer lands, this line and /about/data change with it
+    const answer = read('docs/DEPOSIT-ANSWER.md');
+    expect(answer).toContain('**CC BY-NC 4.0**');
+    expect(answer).toContain('--licence CC-BY-NC-4.0 --answer docs/DEPOSIT-ANSWER.md');
+    expect(derivedTermsFrom('CC-BY-NC-4.0', 'docs/DEPOSIT-ANSWER.md', existsSync)).toEqual({ licence: 'CC-BY-NC-4.0', answer: 'docs/DEPOSIT-ANSWER.md' });
   });
 });
 

@@ -2,8 +2,8 @@
 
 Round 217 (the review hand-off's 83.1). The reference's citation on `/about/data` names a corpus id that changes with
 every daily build, so yesterday's citation points at nothing anyone can fetch. A deposited, versioned copy with a DOI
-(on Zenodo, say, monthly) would fix that. **Nothing has been deposited.** One question comes first, and only the owner
-can answer it.
+(on Zenodo, say, monthly) would fix that. **Nothing has been deposited.** One question came first, and only the owner
+could answer it: he did on 6 December 2026, CC BY-NC 4.0 (docs/DEPOSIT-ANSWER.md).
 
 ## The owner's question
 

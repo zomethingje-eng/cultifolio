@@ -59,7 +59,7 @@
       </tbody>
     </table>
     </div>
-    <p>The habitat climates, map markers, seasons, cold floors, hardiness zones, climate classes and nearest climates are worked out by the build from these sources, by the rules on <a href="/about/how">How it is made</a>. The site states no licence of its own for them. The build's export, which packages a built reference as a dataset, states none for them yet either: they rest partly on CC BY-NC records, and whether they may be released under an open licence waits on the author's written answer. Each part above keeps its own licence.</p>
+    <p>The habitat climates, map markers, seasons, cold floors, hardiness zones, climate classes and nearest climates are worked out by the build from these sources, by the rules on <a href="/about/how">How it is made</a>. The site states no licence of its own for them. The build's export, which packages a built reference as a dataset, releases them under CC BY-NC 4.0: they rest partly on CC BY-NC records, and the author decided so in writing on 6 December 2026. No copy has been deposited yet. Each part above keeps its own licence.</p>
   </section>
 
   <section aria-labelledby="code">
