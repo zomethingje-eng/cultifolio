@@ -1,6 +1,6 @@
 <script lang="ts">
   import { keepFieldsClearOf } from '$lib/ui/clear-of-bar';
-  import { goto, beforeNavigate, afterNavigate, replaceState } from '$app/navigation';
+  import { goto, beforeNavigate, afterNavigate, replaceState, preloadCode } from '$app/navigation';
   import { toast } from '$lib/ui/toast.svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
   import { localDate } from '$core/dates';
@@ -53,7 +53,17 @@
     if (page.url.searchParams.get('species') || name || !window.matchMedia('(min-width: 701px) and (pointer: fine)').matches) return;
     if (document.activeElement === document.body || document.activeElement?.id === 'main') document.getElementById('species-name')?.focus({ preventScroll: true });
   });
+  /**
+   * Round 223: the pages an Add goes on to, their code fetched while the form is open. Fetched only after the press, the
+   * plant was written and its toast said "Added as", and the form sat on "Adding…" until a busy server or a lost signal
+   * gave the next page's code (merge6's gate: five seconds and more, three files); the Undo's "removed" line ran out on
+   * the way to My plants the same way. Not awaited: Add waits for nothing here.
+   */
+  function fetchNextPages() {
+    for (const to of thenReport ? ['/plants/0000-0000/report', '/plants'] : ['/plants/0000-0000', '/plants']) void preloadCode(to).catch(() => undefined);
+  }
   onMount(async () => {
+    fetchNextPages();
     await collection.load();
     formReady = true; // set with the name below, in one step: Add waits for both
     // Carried from the example by "Keep it as my own": the whole form, read once (round sixty-nine; triage-68 X3).
