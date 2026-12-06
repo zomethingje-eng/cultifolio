@@ -283,7 +283,7 @@ test('r67v V7, V8: the example offers no calendar file or spreadsheet, says it i
   await expect(page.locator('#demobar')).toContainText(/Nothing (added )?here is kept/); // whole on the first page, folded after a move
   await page.goto('/today'); await ready(page);
   await expect(page.locator('#water .stop').first()).toBeVisible({ timeout: seedWait() });
-  await expect(page.locator('#frost-example')).toContainText('The example collection has no site of its own'); // base: "No site set. Use my location"
+  await expect(page.locator('#frost-example')).toContainText('The example collection has no location of its own'); // base: "No site set. Use my location"
   await expect(page.locator('#frost').getByRole('button', { name: 'Use my location' })).toHaveCount(0);
   await expect(page.locator('#calendar')).toHaveCount(0); // base: fourteen real-looking reminders to 2028
   await expect(page.locator('.today')).toContainText('The example collection is kept nowhere: it is deleted when you leave it.'); // base: "Kept on this device: no backup yet, not synced"

@@ -178,7 +178,7 @@
     const where = rules.size === 2 ? `${rain} or ${cool}` : rules.has('cool') ? cool : rain;
     // The sheets gave no answer: said, so no line reads as "none of them resting" (round sixty-two; rule 2), and a refusal
     // as a refusal (round sixty-seven; triage-66 S8).
-    const unread = sheetsWhy && !resting.length && dry.some((a) => kindOf(a) === 'species') ? `; resting months not checked: ${unreachedClause(sheetsWhy, 'the species sheets')}` : '';
+    const unread = sheetsWhy && !resting.length && dry.some((a) => kindOf(a) === 'species') ? `; resting months not checked: ${unreachedClause(sheetsWhy, 'the species pages')}` : '';
     return parts.join(', and ') + (resting.length ? `; ${resting.length === dry.length ? (dry.length === 1 ? 'it is' : 'all of them are') : `${resting.length} of them ${resting.length === 1 ? 'is' : 'are'}`} ${where}` : '') + unread + '.';
   });
   type Line = { href: string; tone: string; text: string; water?: boolean; keeping?: boolean };
@@ -186,8 +186,8 @@
     ([
       frostLine && where === 'home' ? { href: '/today#frost', tone: frostLine.tone, text: frostLine.text } : null,
       (dry.length || done) && where === 'home' ? { href: '/today#water', tone: 'warn', text: dry.length ? dryText : '', water: true } : null,
-      unseen.length ? { href: '/places', tone: 'warn', text: `${unseen.length} plant${unseen.length === 1 ? '' : 's'} missed at the last audit or not seen for ninety days${unseen.length <= 3 ? ': ' + unseen.map(accNo).join(', ') : ''}.` } : null,
-      sowings.length ? { href: '/propagation', tone: 'ok', text: `${sowings.length} propagation batch${sowings.length === 1 ? '' : 'es'} in the tray, the oldest ${sowNo(sowings[0])} (${plantLabel(sowings[0])}) ${PROP_METHODS.find((x) => x.k === sowings[0].method)?.veg ? 'started' : 'sown'} ${sowings[0].sown}.` } : null,
+      unseen.length ? { href: '/places', tone: 'warn', text: `${unseen.length} plant${unseen.length === 1 ? '' : 's'} missed at the last stock check or not seen for ninety days${unseen.length <= 3 ? ': ' + unseen.map(accNo).join(', ') : ''}.` } : null,
+      sowings.length ? { href: '/propagation', tone: 'ok', text: `${sowings.length} batch${sowings.length === 1 ? '' : 'es'} in progress, the oldest ${sowNo(sowings[0])} (${plantLabel(sowings[0])}) ${PROP_METHODS.find((x) => x.k === sowings[0].method)?.veg ? 'started' : 'sown'} ${sowings[0].sown}.` } : null,
       unphotographed.length && growing.length ? { href: '/plants?show=nophoto', tone: 'muted', text: `${unphotographed.length} plant${unphotographed.length === 1 ? '' : 's'} held six months or more without a photograph in the last twelve months${unphotographed.length <= 3 ? ': ' + unphotographed.map(accNo).join(', ') : ''}.` } : null,
       keeping && (!prefs.hideKeeping || keeping.again) ? { href: PAGE_IN_DEMO ? '' : sync.configured ? '/sync' : '/backup', tone: keeping.tone, text: keeping.text, keeping: true } : null
     ] as Array<Line | null>).filter((x): x is Line => !!x)
@@ -214,14 +214,14 @@
         <a class="line {l.tone}" href={l.href}>{l.text}</a>
       {/if}
     {/each}
-    {#if !hasSite && where === 'home' && PAGE_IN_DEMO}<span class="small muted">The example collection has no site of its own, so the frost watch reads no forecast here; once you leave the example, set yours on Today or in Settings.</span>{:else if !hasSite && where === 'home'}<span class="small muted">Frost watch needs a site: <a href="/today#frost">set it on Today</a>, from your location or a town.</span>{/if}
+    {#if !hasSite && where === 'home' && PAGE_IN_DEMO}<span class="small muted">The example collection has no location of its own, so the frost watch reads no forecast here; once you leave the example, set yours on Today or in Settings.</span>{:else if !hasSite && where === 'home'}<span class="small muted">Frost watch needs your location: <a href="/today#frost">set it on Today</a>, from your location or a town.</span>{/if}
   </div>
 {:else if collection.ready && !hasSite && growing.length && where === 'home' && PAGE_IN_DEMO}
-  <p class="small muted todaynote">The example collection has no site of its own, so the frost watch reads no forecast here; once you leave the example, set yours on Today or in Settings.</p>
+  <p class="small muted todaynote">The example collection has no location of its own, so the frost watch reads no forecast here; once you leave the example, set yours on Today or in Settings.</p>
 {:else if collection.ready && !hasSite && growing.length && where === 'home'}
   <!-- To Today, where the reason is said before the browser asks and a town can be typed (round 107; the first
      hand-off's round 7): this line asked for the location with no reason. -->
-  <p class="small muted todaynote">Frost watch needs a site: <a href="/today#frost">set it on Today</a>, from your location or a town, and the forecast shows here when it turns.</p>
+  <p class="small muted todaynote">Frost watch needs your location: <a href="/today#frost">set it on Today</a>, from your location or a town, and the forecast shows here when it turns.</p>
 {/if}
 
 <style>

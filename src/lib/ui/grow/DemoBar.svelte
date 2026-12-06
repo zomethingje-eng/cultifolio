@@ -123,7 +123,7 @@
 {/if}
 {#if locked}
   <div class="demolock" id="demo-locked">
-    <p><b>{what === 'sync' ? 'Sync is off in the example collection.' : what === 'backup' ? 'Backup and restore are off in the example collection.' : 'Settings are off in the example collection.'}</b> {what === 'sync' ? 'Setting up sync here would send the example to a vault on the server.' : what === 'backup' ? 'A file restored here would go into the example, and be deleted with it when you leave.' : 'Units, appearance and your site are this device\'s, and the example leaves them as they are.'} Leave the example to use {what === 'sync' ? 'sync' : what === 'backup' ? 'backups' : 'Settings'} with your own plants.</p>
+    <p><b>{what === 'sync' ? 'Sync is off in the example collection.' : what === 'backup' ? 'Backup and restore are off in the example collection.' : 'Settings are off in the example collection.'}</b> {what === 'sync' ? 'Setting up sync here would send the example to a vault on the server.' : what === 'backup' ? 'A file restored here would go into the example, and be deleted with it when you leave.' : 'Units, appearance and your location are this device\'s, and the example leaves them as they are.'} Leave the example to use {what === 'sync' ? 'sync' : what === 'backup' ? 'backups' : 'Settings'} with your own plants.</p>
   </div>
 {/if}
 

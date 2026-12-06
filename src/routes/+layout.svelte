@@ -281,7 +281,7 @@
   // What the "+" adds is what the section is about: a space on My spaces, a batch on Propagation, a plant everywhere else (round fifty-eight; the grower review).
   const adds = $derived(
     page.url.pathname.startsWith('/places') ? { href: '/places#add', path: '', label: 'Add a space', word: 'Add' }
-    : page.url.pathname.startsWith('/propagation') ? { href: '/propagation/new', path: '/propagation/new', label: 'Start a propagation batch', word: 'Start' }
+    : page.url.pathname.startsWith('/propagation') ? { href: '/propagation/new', path: '/propagation/new', label: 'New batch', word: 'New batch' }
     : { href: '/plants/new', path: '/plants/new', label: 'Add a plant', word: 'Add' }
   );
   // Round 119 (MYPLANTS 27 a): on a phone the plant section's "+" opens the ways in (add, photo walk, import, sow seed),

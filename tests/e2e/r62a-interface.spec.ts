@@ -79,7 +79,7 @@ async function withTextSize<T>(baseURL: string | undefined, size: { width: numbe
 
 /* ---- Today when the species sheets do not answer (decision 2; grower 1, a11y 2, A6) ---- */
 
-const NOT_CHECKED = 'the species sheets did not answer. Every plant past its rhythm is listed';
+const NOT_CHECKED = 'the species pages did not answer. Every plant past its rhythm is listed';
 for (const how of ['aborted', 'answering 503'] as const) {
   test(`r62a sheets: Today says the resting months were not checked when /api/sheets is ${how}, and "Check again" asks again`, async ({ page }) => {
     test.setTimeout(90_000);
@@ -114,8 +114,8 @@ test('r62a sheets: a sheets request still running after five seconds says so, an
   await seeded(page, plants(2));
   await page.route(/\/api\/sheets/, () => { /* never answered */ });
   await page.goto('/today'); await ready(page);
-  await expect(page.locator('#water')).toContainText('Reading the species sheets…');
-  await expect(page.locator('#water')).toContainText('Still reading the species sheets…', { timeout: 8_000 });
+  await expect(page.locator('#water')).toContainText('Reading the species pages…');
+  await expect(page.locator('#water')).toContainText('Still reading the species pages…', { timeout: 8_000 });
   await expect(page.locator('li.stop .restnc')).toContainText(NOT_CHECKED, { timeout: 30_000 });
 });
 
@@ -123,7 +123,7 @@ test('r62a sheets (grower 3): the front page\'s line says the resting months wer
   await seeded(page, plants(2));
   await page.route(/\/api\/sheets/, (r) => r.abort('internetdisconnected'));
   await page.goto('/?view=mine'); await ready(page);
-  await expect(page.locator('.today .line.withact', { hasText: 'past their' })).toContainText('resting months not checked: the species sheets did not answer', { timeout: 30_000 });
+  await expect(page.locator('.today .line.withact', { hasText: 'past their' })).toContainText('resting months not checked: the species pages did not answer', { timeout: 30_000 });
 });
 
 /* ---- select mode (grower 4 and 10, a11y 1 and 3, A40) ---- */
@@ -315,7 +315,7 @@ test('r62a A40: on a phone nothing stands empty above "By place"', async ({ page
 
 test('r62a grower: in the sample, Today\'s frost line offers "use my location"', async ({ page }) => {
   await seeded(page, plants(2), '/today');
-  await expect(page.locator('#frost')).toContainText('No site set');
+  await expect(page.locator('#frost')).toContainText('No location set');
   await expect(page.locator('#frost').getByRole('button', { name: 'Use my location', exact: true })).toBeVisible();
 });
 

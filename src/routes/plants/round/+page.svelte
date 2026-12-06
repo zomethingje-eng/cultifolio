@@ -76,7 +76,7 @@
       {#if dueIds.length}<button class="btn pri" type="button" id="round-due" onclick={() => start('due')}>The {dueIds.length} with no recent photograph</button>{/if}
       <button class="btn" class:pri={!dueIds.length} type="button" id="round-all" onclick={() => start('all')}>All {growing.length}</button>
     </p>
-    <p class="small muted">Photograph saves the picture to that plant and counts it as seen, as the space's Audit does; Not here records it as not seen; Skip writes nothing. Each is saved as you go.</p>
+    <p class="small muted">Photograph saves the picture to that plant and counts it as seen, as the space's Stock check does; Not here records it as not seen; Skip writes nothing. Each is saved as you go.</p>
   </div>
 {:else if current}
   <section class="card" id="round-card" aria-live="polite">

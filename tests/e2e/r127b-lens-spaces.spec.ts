@@ -82,7 +82,7 @@ test('r127b 2: with no plant the view used last opens; Windowsill and Under ligh
   await page.locator('#lens-space').selectOption({ label: 'Kitchen sill' });
   const h = await habitat(page);
   const mol = (296 * 8 * 3600) / 1e6;
-  await expect(page.locator('#lens-light')).toContainText(`8.5 mol a day: ${Math.round((mol / h.dark) * 100)}% of its darkest month (${c1(h.dark)}) and ${Math.round((mol / h.bright) * 100)}% of its brightest (${c1(h.bright)})`);
+  await expect(page.locator('#lens-light')).toContainText(`8.5 mol/m²/day: ${Math.round((mol / h.dark) * 100)}% of its darkest month (${c1(h.dark)}) and ${Math.round((mol / h.bright) * 100)}% of its brightest (${c1(h.bright)})`);
   const dn = Math.round((15 - h.cool) * 10) / 10;
   await expect(page.locator('#lens-nights')).toContainText(dn === 0 ? 'the same as' : `${c1(Math.abs(dn))} °C ${dn > 0 ? 'warmer' : 'cooler'} than`);
   await page.locator('#lens-space').selectOption({ label: 'Spare room' });
@@ -95,7 +95,7 @@ test('r127b 2: with no plant the view used last opens; Windowsill and Under ligh
   const table = page.locator('#lamp-table');
   await expect(table.locator('tbody tr').first().locator('td').first()).toHaveText(String(Math.round((h.dark * 0.25 * 1e6) / (12 * 3600))));
   await expect(table.locator('tbody tr').nth(4)).toContainText("The year's mean");
-  await expect(page.locator('#lens-lamp')).toContainText(`15.1 mol a day: ${Math.round((15.12 / h.dark) * 100)}% of its darkest month (${c1(h.dark)})`);
+  await expect(page.locator('#lens-lamp')).toContainText(`15.1 mol/m²/day: ${Math.round((15.12 / h.dark) * 100)}% of its darkest month (${c1(h.dark)})`);
   expect(asked).toEqual([]);
 });
 
@@ -110,5 +110,5 @@ test('r127b 3: a light reading typed in lux is saved as µmol/m²/s', async ({ p
   await expect(page.locator('#e-ppfd')).toHaveCount(0, { timeout: 15_000 }); // the form closes once the save is written (WebKit, once, left the page before it)
   await page.goto(SLUG); await ready(page);
   await page.locator('#lens-row').getByRole('button', { name: 'Windowsill' }).click();
-  await expect(page.locator('#lens-light')).toContainText('296 µmol/m²/s for 8 h is 8.5 mol a day');
+  await expect(page.locator('#lens-light')).toContainText('296 µmol/m²/s for 8 h is 8.5 mol/m²/day');
 });

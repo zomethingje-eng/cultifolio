@@ -86,7 +86,7 @@ test('W8 and A13: a merge into an empty device counts as a backup at once, and i
   await page.locator('#bk-file').setInputFiles(file!);
   const preview = page.locator('#bk-preview');
   // r84base: "Nothing here is removed.The file's site, units are applied, since this device has none."
-  await expect(preview).toContainText("Nothing here is removed. The file's site and units are applied, since this device has none.");
+  await expect(preview).toContainText("Nothing here is removed. The file's location and units are applied, since this device has none."); // 'site' until round 221 (84.16)
   await page.click('#bk-merge');
   await expect(page.locator('#bk-done')).toContainText('Merged:', { timeout: writeWait(15_000, 200) });
   // r84base: still "never" until a reload.

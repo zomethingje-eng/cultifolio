@@ -19,7 +19,10 @@ export async function ready(p: import('@playwright/test').Page) {
 }
 /** Click Add on the add-plant form. A name the reference does not hold (the name service is not reachable here) is asked about once, and the second Add keeps it as typed (round twenty-three, 4). */
 export async function addPlant(p: import('@playwright/test').Page) {
-  await p.getByRole('button', { name: /^Add/ }).click();
+  // The form's own Add: since round 221 a species page's "Add to wanted" also starts with "Add", and a test that clicked
+  // "Add one to my plants" and called this at once pressed it before the form had come (four smoke-3 tests, Chromium).
+  const add = () => p.locator('form').getByRole('button', { name: /^Add/ });
+  await add().click();
   // Either wording of the asked state: Add pressed before the name check answered ("press Add to keep exactly what you
   // typed"), or the check answered first ("Otherwise Add keeps exactly what you typed"). WebKit under load meets the
   // second, which the race did not know, and waited out the test (round seventy-one, the owner's run).
@@ -28,7 +31,7 @@ export async function addPlant(p: import('@playwright/test').Page) {
   // Since round eighty-six (review C's C2) the line can show with the button already reading "Add as typed", and the first
   // press then files: a second press would meet the disabled "Adding…" button, then a page gone. So the second press is
   // made only if the form is still there to take it, briefly, and the page's address decides (the owner's WebKit run).
-  if (await asked.isVisible() && /\/plants\/new/.test(p.url())) await p.getByRole('button', { name: /^Add/ }).click({ timeout: 3_000 }).catch(() => undefined);
+  if (await asked.isVisible() && /\/plants\/new/.test(p.url())) await add().click({ timeout: 3_000 }).catch(() => undefined);
   await expect(p).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
 }
 /** A day on the machine's own calendar, as the app dates things: `toISOString()` is UTC and is tomorrow for four evening hours in the Americas (round thirty, R1-3). */

@@ -1576,7 +1576,7 @@ export const RATE = {
   names: { limit: 300, windowMs: 600_000 },
   /** A forecast: the frost page and the front strip ask once an hour per site; each distinct coordinate is a call to MET Norway under this site's name. */
   forecast: { limit: 60, windowMs: 600_000 },
-  /** A town looked up for the frost watch's site (round 107): a person asks a few, on a press, never as they type; each is a call to OpenStreetMap's Nominatim under this site's name unless asked that week. */
+  /** A town looked up for the frost watch's location (round 107): a person asks a few, on a press, never as they type; each is a call to OpenStreetMap's Nominatim under this site's name unless asked that week. */
   place: { limit: 20, windowMs: 600_000 },
   /** A sheet bucket the Worker's cache did not hold, charged per bucket derived: a device asks for at most 32 in a life, and a bucket is one R2 read when the corpus build wrote it, a few hundred when not. */
   sheets: { limit: 200, windowMs: 600_000 },

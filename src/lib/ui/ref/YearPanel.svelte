@@ -133,7 +133,7 @@
   const ltLines = $derived(lens === 'lights' && sp ? lightsLines({ ppfd: sp.ppfd, hours: sp.lightHours, habitat: months, days, temp: fmtT, dtemp: fmtD }) : []);
   const table = $derived(lens === 'lights' ? lampTable(months) : null);
   const mark = $derived(table && sp ? lampCell(table, sp.ppfd, sp.lightHours) : null);
-  /** The space's held temperature, drawn solid across Temperature; its light as mol a day across Light. */
+  /** The space's held temperature, drawn solid across Temperature; its light as mol/m²/day across Light. */
   const heldT = $derived(lens === 'greenhouse' && sp?.floorC != null ? T(sp.floorC) : null);
   const spaceMol = $derived((lens === 'windowsill' || lens === 'lights') && sp?.ppfd != null && sp.lightHours != null ? molADay(sp.ppfd, sp.lightHours) : null);
   /**
@@ -315,7 +315,7 @@
       {#if shift}
         <div class="yps" role="group" aria-label="Whose months">
           <button type="button" aria-pressed={mine} onclick={() => (mine = true)}>My months</button>
-          <button type="button" aria-pressed={!mine} aria-disabled={lens !== 'none'} title={lens !== 'none' ? 'Held on your months while comparing: the year at your site is in your months' : undefined} onclick={() => { if (lens === 'none') mine = false; }}>Its months</button>
+          <button type="button" aria-pressed={!mine} aria-disabled={lens !== 'none'} title={lens !== 'none' ? 'Held on your months while comparing: the year at your location is in your months' : undefined} onclick={() => { if (lens === 'none') mine = false; }}>Its months</button>
         </div>
       {/if}
       <UnitSwitch />
@@ -332,17 +332,17 @@
   {#if lens === 'outdoors'}
     <div class="lenscard" id="lens-card" role="status">
       {#if !siteStore.current}
-        <p>Set your site in <a href="/settings#site">Settings</a> to compare.</p>
+        <p>Set your location in <a href="/settings#site">Settings</a> to compare.</p>
       {:else if siteData === 'loading' || siteData == null}
-        <p class="muted">Reading your site's climate…</p>
+        <p class="muted">Reading your location's climate…</p>
       {:else if siteData === 'sea'}
-        <p>Your site's cell holds no land climate in the grid (it reads as sea), so there is nothing to set beside the habitat's.</p>
+        <p>Your location's cell holds no land climate in the grid (it reads as sea), so there is nothing to set beside the habitat's.</p>
       {:else if siteData === 'unreached'}
-        <p>Your site's climate was not reached just now, so nothing is compared. <button type="button" class="linkish" onclick={() => siteTry++}>Try again</button></p>
+        <p>Your location's climate was not reached just now, so nothing is compared. <button type="button" class="linkish" onclick={() => siteTry++}>Try again</button></p>
       {:else}
         {#each lensLines as l (l.k)}<p id="lens-{l.k}">{l.text}</p>{/each}
         {@render where()}
-        <p class="small muted">{CLOSING} Your site's figures: CHELSA V2.1, 1981–2010, the 0.05° cell holding your site{siteStore.current.name ? ` (${siteStore.current.name})` : ''}, drawn dashed; only the one-degree square around it was asked of this site.</p>
+        <p class="small muted">{CLOSING} Your location's figures: CHELSA V2.1, 1981–2010, the 0.05° cell holding your location{siteStore.current.name ? ` (${siteStore.current.name})` : ''}, drawn dashed; only the one-degree square around it was asked of this site.</p>
       {/if}
     </div>
   {:else if lens === 'species'}
@@ -389,7 +389,7 @@
           {#if sp?.ppfd == null || sp.lightHours == null}<p id="lens-ask">Set the light at {here.l.name} and its hours on <a href="/places/{here.l.id}">its page</a> (in µmol/m²/s or lux) to compare its light.</p>{/if}
           {#if sp?.floorC == null}<p id="lens-ask-night">Set {here.l.name}'s coldest temperature on <a href="/places/{here.l.id}">its page</a> to compare its winter night.</p>{/if}
           {@render where()}
-          {#if wsLines.length}<p class="small muted">mol a day = µmol/m²/s × hours × 3,600 ÷ 1,000,000; the habitat's light is under open sky.</p>{/if}
+          {#if wsLines.length}<p class="small muted">mol/m²/day = µmol/m²/s × hours × 3,600 ÷ 1,000,000; the habitat's light is under open sky.</p>{/if}
         {:else if lens === 'lights'}
           {#each ltLines as l (l.k)}<p id="lens-{l.k}">{l.text}</p>{/each}
           {@render where()}
@@ -404,7 +404,7 @@
             <tbody>{#each table.rows as r, i (r.label)}<tr><th scope="row">{r.label}</th>{#each r.cells as c, j (j)}<td class:mine={mark?.[0] === i && mark?.[1] === j}>{c}{#if mark?.[0] === i && mark?.[1] === j}<span class="sr"> (your lamp)</span>{/if}</td>{/each}</tr>{/each}</tbody>
           </table>
         </div>
-        <p class="small muted">Its darkest month, {table.dark.toFixed(1)} mol a day, is the least light the habitat's open sky gives in any month, and a lamp is usually held at one setting. µmol/m²/s = mol a day × share × 1,000,000 ÷ (hours × 3,600).</p>
+        <p class="small muted">Its darkest month, {table.dark.toFixed(1)} mol/m²/day, is the least light the habitat's open sky gives in any month, and a lamp is usually held at one setting. µmol/m²/s = mol/m²/day × share × 1,000,000 ÷ (hours × 3,600).</p>
       {/if}
     </div>
   {/if}
@@ -441,7 +441,7 @@
         {#if sRain}{#each sRain as v, k (k)}<line x1={x(k) - cw * 0.38} x2={x(k) + cw * 0.38} y1={y(v, rSc, hR)} y2={y(v, rSc, hR)} class="siterain" />{/each}{/if}
       </svg>
       {#if lSc}
-        <p class="chartname">Light, DLI under open sky <span class="small muted">the year's mean {fmt((lDli as number[]).reduce((t: number, v: number) => t + v, 0) / 12, 1)} mol a day</span></p>
+        <p class="chartname">Light, DLI under open sky <span class="small muted">the year's mean {fmt((lDli as number[]).reduce((t: number, v: number) => t + v, 0) / 12, 1)} mol/m²/day</span></p>
         <svg viewBox="0 0 {W} {hL}" aria-hidden="true" data-w={W} data-l={L} data-r={R}>
           <rect x={x(sel) - cw / 2} y="0" width={cw} height={hL} class="nowcol" />
           {#each lSc.ticks as t (t)}<line x1={L} x2={W - R} y1={y(t, lSc, hL)} y2={y(t, lSc, hL)} class="grid" /><text x={L - 6} y={y(t, lSc, hL) + 4 * u} text-anchor="end">{tickText(t, lSc.step)}</text>{/each}
@@ -485,7 +485,7 @@
       <!-- Round 219 (the review hand-off's 84.4): the table is the charts' only text for a blind reader, so it says what a
            cell holds, each month is its row's header, and each span is named as the 10th to 90th percentile. -->
       <caption class="small muted">Each cell: the month's median across the habitat's grid cells and, under it where it differs, the 10th to 90th percentile across them.</caption>
-      <thead><tr><th scope="col">Month</th>{#if s}<th scope="col">At the habitat</th>{/if}<th scope="col">Day {tu}</th><th scope="col">Night {tu}</th><th scope="col">Day to night {tu}</th><th scope="col">Rain {rainUnit(units)}</th><th scope="col">DLI</th><th scope="col">RH %</th><th scope="col">VPD kPa</th><th scope="col">Wind m/s</th><th scope="col">Day h</th>{#if hasCloud}<th scope="col">Cloud %</th>{/if}</tr></thead>
+      <thead><tr><th scope="col">Month</th>{#if s}<th scope="col">At the habitat</th>{/if}<th scope="col">Day {tu}</th><th scope="col">Night {tu}</th><th scope="col">Day to night {tu}</th><th scope="col">Rain {rainUnit(units)}</th><th scope="col">Light, DLI</th><th scope="col">Humidity, %</th><th scope="col">Dryness of the air, kPa</th><th scope="col">Wind m/s</th><th scope="col">Day h</th>{#if hasCloud}<th scope="col">Cloud %</th>{/if}</tr></thead>
       <tbody>
         {#each MON as mo, k (k)}
           {@const h = hm(k)}

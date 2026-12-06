@@ -84,8 +84,8 @@ test('r73p 3: following a species from its page holds a collection, and register
   const { ctx, page } = await fresh(browser);
   await page.goto('/species/copiapoa-cinerea');
   await decided(page, 'deferred');
-  await page.getByRole('button', { name: 'Follow', exact: true }).click();
-  await expect(page.getByRole('button', { name: /^Following/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Add to wanted', exact: true }).click(); // 'Follow' until round 221 (84.20)
+  await expect(page.getByRole('button', { name: /^On your wanted list/ })).toBeVisible();
   await decided(page, 'on');
   await page.evaluate(() => navigator.serviceWorker.ready);
   await ctx.close();

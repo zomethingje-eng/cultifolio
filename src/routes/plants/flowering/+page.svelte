@@ -37,7 +37,7 @@
 {#if !collection.ready}
   <Opening />
 {:else}
-  <p class="small muted lead">From your own flower lines, every year together. Record a flowering on a plant's page: Record…, then Flowered.{' '}<label class="allchk"><input id="fc-all" type="checkbox" bind:checked={all} /> Dead and archived plants too</label></p>
+  <p class="small muted lead">From your own flower lines, every year together. Record a flowering on a plant's page: Record…, then Flowered.{' '}<label class="allchk"><input id="fc-all" type="checkbox" bind:checked={all} /> Plants no longer held too</label></p>
   {#if !rows.length}
     <p class="empty" id="fc-empty">No flowering recorded{all ? '' : ' on a growing plant'} yet.</p>
   {:else}

@@ -23,7 +23,7 @@
   });
   $effect(() => {
     if (!s) return;
-    setCrumb([{ label: 'Propagation', href: '/propagation' }, { label: `${sowNo(s)} ${s.taxonName}`, href: `/propagation/${encodeURIComponent(s.id)}` }, { label: loss ? 'Loss report' : 'Report' }]);
+    setCrumb([{ label: 'Batches', href: '/propagation' }, { label: `${sowNo(s)} ${s.taxonName}`, href: `/propagation/${encodeURIComponent(s.id)}` }, { label: loss ? 'Loss report' : 'Report' }]);
     return () => setCrumb([]);
   });
 </script>
@@ -33,7 +33,7 @@
   <Opening />
 {:else if !s}
   <PageHead title="Report on a batch" />
-  <p class="empty">No batch here has this address. <a href="/propagation">Propagation</a></p>
+  <p class="empty">No batch here has this address. <a href="/propagation">Batches</a></p>
 {:else}
   <p class="small"><a href="/propagation/{encodeURIComponent(s.id)}">‹ {sowNo(s)} · <i>{s.taxonName}</i></a></p>
   <PageHead title={loss ? 'Write up what happened?' : 'Report on this batch'} sub={loss ? 'What killed a plant is the hardest knowledge to find. Yours would sit on the species page.' : 'Built from your record; you choose what goes in. Nothing leaves this device until you post it.'} />

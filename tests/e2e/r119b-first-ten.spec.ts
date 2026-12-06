@@ -3,7 +3,7 @@
  *
  * - An empty My plants: three ways in (Add a plant first), "What you get", the example a quiet link, joining a sync and
  *   restoring a backup; no numbered steps and no site asked.
- * - On a phone the top bar's + opens the ways in with Sow seed; Escape closes it. On a desktop it is the add form's link.
+ * - On a phone the top bar's + opens the ways in with New batch (round 221); Escape closes it. On a desktop it is the add form's link.
  * - A plant added: "Added as <number>" with Undo; the card names the spaces as chips, one tap places the plant and the
  *   comparison shows at once with the fixed line; three small steps, Placed marked once placed.
  *
@@ -46,13 +46,13 @@ test('r119b 2: on a phone the + opens four ways in, Escape closes it; on a deskt
   if (vw <= 900) {
     await plus.click();
     const menu = page.getByRole('dialog', { name: 'Add' });
-    await expect(menu.locator('a.way')).toHaveText([/Add a plant/, /Photo walk/, /Import a list/, /Sow seed/]);
+    await expect(menu.locator('a.way')).toHaveText([/Add a plant/, /Photo walk/, /Import a list/, /New batch/]); // round 221 (84.7): New batch, as everywhere but a species page
     await expect(plus).toHaveAttribute('aria-expanded', 'true');
     // Pressed until it closes: once, under the full suite's load, the menu was drawn before its keys were listened for (round 136's gate).
     await expect(async () => { await page.keyboard.press('Escape'); await expect(menu).toHaveCount(0, { timeout: 1000 }); }).toPass({ timeout: 10_000 });
     await expect(plus).toBeFocused();
     await plus.click();
-    await menu.getByRole('link', { name: /Sow seed/ }).click();
+    await menu.getByRole('link', { name: /New batch/ }).click();
     await expect(page).toHaveURL(/\/propagation\/new$/);
   } else {
     await plus.click();

@@ -109,6 +109,17 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 221,
+    date: '2026-12-06',
+    reader: 'Each thing in the tracker now has one name: a batch, your wanted list, your location, a stock check.',
+    lines: [
+      'A batch is "New batch" in the top bar, on Batches and on the form; a species page keeps "Sow seed".',
+      'A species page\'s button is "Add to wanted", and the list\'s way to add the plant is "I have it now".',
+      'Your location is where you grow; "this site" is the website. A stock check replaces the audit, and the Log is the Log in every hint.',
+      'The habitat\'s light is in mol/m²/day throughout, and the month table\'s columns use the charts\' words.'
+    ]
+  },
+  {
     n: 219,
     date: '2026-12-05',
     reader: 'The site works better by keyboard and with a screen reader, from the add sheet to the month table.',

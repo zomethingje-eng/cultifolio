@@ -6,10 +6,10 @@
  * the spaces are read from the collection on the device.
  *
  * The sums, as the hand-off gives them and /about/how says them:
- * - mol a day = µmol/m²/s × hours × 3,600 ÷ 1,000,000;
+ * - mol/m²/day = µmol/m²/s × hours × 3,600 ÷ 1,000,000;
  * - a reading in lux × 0.0185 = µmol/m²/s, Apogee Instruments' factor for sunlight (credited to Thimijan and Heins,
  *   1983), daylight through glass taken as sunlight;
- * - a lamp's µmol/m²/s at the plant for a share of a day's light = mol a day × share × 1,000,000 ÷ (hours × 3,600).
+ * - a lamp's µmol/m²/s at the plant for a share of a day's light = mol/m²/day × share × 1,000,000 ÷ (hours × 3,600).
  */
 import type { LocationKind } from '$lib/db/types';
 
@@ -78,13 +78,13 @@ export function greenhouseLines(o: { heldC: number; held: boolean; floorC: numbe
   return out;
 }
 
-/** Windowsill: the space's light and hours as mol a day against the habitat's darkest and brightest months; its winter night against the coolest nights. */
+/** Windowsill: the space's light and hours as mol/m²/day against the habitat's darkest and brightest months; its winter night against the coolest nights. */
 export function windowsillLines(o: { ppfd: number | null; hours: number | null; nightC: number | null; habitat: HabitatMonth[] } & Fmt): SpaceLine[] {
   const out: SpaceLine[] = [];
   const dli = o.habitat.map((m) => m.dli).filter((v): v is number => v != null);
   if (o.ppfd != null && o.hours != null && dli.length === 12) {
     const mol = molADay(o.ppfd, o.hours), dark = Math.min(...dli), bright = Math.max(...dli);
-    out.push({ k: 'light', text: `${o.ppfd} µmol/m²/s for ${o.hours} h is ${mol.toFixed(1)} mol a day: ${Math.round((mol / dark) * 100)}% of its darkest month (${dark.toFixed(1)}) and ${Math.round((mol / bright) * 100)}% of its brightest (${bright.toFixed(1)}).` });
+    out.push({ k: 'light', text: `${o.ppfd} µmol/m²/s for ${o.hours} h is ${mol.toFixed(1)} mol/m²/day: ${Math.round((mol / dark) * 100)}% of its darkest month (${dark.toFixed(1)}) and ${Math.round((mol / bright) * 100)}% of its brightest (${bright.toFixed(1)}).` });
   }
   if (o.nightC != null) {
     const its = coolestNight(o.habitat), d = Math.round((o.nightC - its) * 10) / 10;
@@ -108,7 +108,7 @@ export function lightsLines(o: { ppfd: number | null; hours: number | null; habi
   const dli = o.habitat.map((m) => m.dli).filter((v): v is number => v != null);
   if (o.ppfd != null && o.hours != null && dli.length === 12) {
     const mol = molADay(o.ppfd, o.hours), dark = Math.min(...dli);
-    out.push({ k: 'lamp', text: `Your lamp, ${o.ppfd} µmol/m²/s for ${o.hours} h, is ${mol.toFixed(1)} mol a day: ${Math.round((mol / dark) * 100)}% of its darkest month (${dark.toFixed(1)}).` });
+    out.push({ k: 'lamp', text: `Your lamp, ${o.ppfd} µmol/m²/s for ${o.hours} h, is ${mol.toFixed(1)} mol/m²/day: ${Math.round((mol / dark) * 100)}% of its darkest month (${dark.toFixed(1)}).` });
   }
   const gap = o.habitat.reduce((a, m) => a + (m.tmax - m.tmin), 0) / o.habitat.length;
   out.push({ k: 'day', text: `Its day length runs ${Math.min(...o.days).toFixed(1)} to ${Math.max(...o.days).toFixed(1)} h through the year, and its nights average ${o.dtemp(gap)} cooler than its days.` });

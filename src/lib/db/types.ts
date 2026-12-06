@@ -284,7 +284,7 @@ export const EVENT_LABEL: Record<EventType, string> = {
   note: 'Note',
   death: 'Died',
   propagate: 'Propagated',
-  audit: 'Seen at audit',
+  audit: 'Seen at a stock check',
   germinate: 'Germination count',
   potup: 'Potted up',
   loss: 'Lost',
