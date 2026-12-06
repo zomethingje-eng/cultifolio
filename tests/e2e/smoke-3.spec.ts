@@ -1653,9 +1653,27 @@ test('round fifty-four: the selected segment of "Your species / All" stays reada
   expect(color).toBe(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()).then((v) => (v.length === 4 ? '#' + [...v.slice(1)].map((c) => c + c).join('') : v)).then((v) => v.startsWith('#') ? `rgb(${parseInt(v.slice(1, 3), 16)}, ${parseInt(v.slice(3, 5), 16)}, ${parseInt(v.slice(5, 7), 16)})` : v)); // #ffffff is sent as #fff by the build's minifier (round eighty-seven)
 });
 
-test('round fifty-four: a Today page left open overnight dates the morning\'s watering today; a site set in Settings is watched without a reload; a watering dated ahead has its own row (4)', async ({ browser }) => {
+// Round 54's fourth finding was one test until 6 December 2026, proving two things in one context, and it ran out of its 30 s
+// twice (merge6's run of 66c1978 in Chromium, track-b's in Firefox), each time in a wait after a goto to /today. Timed step
+// by step (docs/REVIEW-ROUND-208.md, "smoke-3:1656"): no step hangs; alone it took 8 s in Chromium, 11 in Firefox and 13 in
+// WebKit, and with four at once on the one wrangler dev 15 to 17 s in Chromium and WebKit and 23 to 27.6 s in Firefox, the
+// two plants added through the form the largest step (7.6 s in Firefox). So it is two tests, each with its own two plants:
+// the site watched (below) and the clock's day (the next).
+const shiftedClock = async (browser: import('@playwright/test').Browser) => {
   const C = await browser.newContext({ serviceWorkers: 'block' });
   await C.addInitScript(() => { const real = Date.now; const OD = Date; let shift = 0; try { shift = Number(localStorage.getItem('__shift') ?? 0); } catch { /* none */ } (globalThis as { __shift?: number }).__shift = shift; globalThis.Date = class extends OD { constructor(...args: unknown[]) { if (args.length === 0) super(real() + ((globalThis as { __shift?: number }).__shift ?? 0)); else super(...(args as [number])); } static now() { return real() + ((globalThis as { __shift?: number }).__shift ?? 0); } } as DateConstructor; });
+  return C;
+};
+/** Two plants added through the form, with the 21-day rhythm this test was written for (round 175: the app sets none); the second's id. */
+const twoPlants = async (page: import('@playwright/test').Page) => {
+  for (let i = 0; i < 2; i++) { await page.goto('/plants/new?species=Refusia%20testii&key=999'); await ready(page); await addPlant(page); }
+  const second = page.url().split('/').pop()!;
+  await rhythmForAll(page);
+  return second;
+};
+
+test('round fifty-four: a site set in Settings is watched without a reload, and a cold Today asks once for the forecast (4)', async ({ browser }) => {
+  const C = await shiftedClock(browser);
   const page = await C.newPage();
   // The frosty night is tomorrow, read now: the bar shows a night within 72 hours of now (round eighty-four, U; outside
   // review A16), and the fixture's fixed 2 November fell outside that window when this ran before about 10:00 UTC on 30 October.
@@ -1664,9 +1682,7 @@ test('round fifty-four: a Today page left open overnight dates the morning\'s wa
   let asked = 0;
   await page.route(/\/api\/forecast/, (r) => { asked++; void r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(frosty) }); });
   // two plants, no site yet: no bar anywhere
-  for (let i = 0; i < 2; i++) { await page.goto('/plants/new?species=Refusia%20testii&key=999'); await ready(page); await addPlant(page); }
-  const second = page.url().split('/').pop()!;
-  await rhythmForAll(page); // the 21 days this test was written for, set on each plant (round 175: the app sets none)
+  await twoPlants(page);
   await page.goto('/plants');
   await expect(page.locator('#frostbar')).toHaveCount(0);
   // the site set in Settings: the watch reads it on the next navigation, no reload (round fifty-four, 4; the second reviewer's finding 2)
@@ -1685,6 +1701,13 @@ test('round fifty-four: a Today page left open overnight dates the morning\'s wa
   await expect(page.locator('#frost .risk')).toContainText('Frost forecast');
   await goneQuiet(page, 500); // a negative, read once the page has asked for nothing for 500 ms (helpers/settled.ts): no request may follow
   expect(asked).toBe(1);
+  await C.close();
+});
+
+test('round fifty-four: a Today page left open overnight dates the morning\'s watering today; a watering dated ahead has its own row (4)', async ({ browser }) => {
+  const C = await shiftedClock(browser);
+  const page = await C.newPage();
+  const second = await twoPlants(page);
   // twenty-five days on, the page is opened and left open across midnight: a watering after midnight is dated the new day
   await page.evaluate(() => localStorage.setItem('__shift', String(25 * 86_400_000)));
   await page.goto('/today');
