@@ -168,3 +168,105 @@ on the test corpus:
   (`storageState({ indexedDB: true })`), so the chunks are asked of the network in every engine. After the hold, the
   plant is shown in each engine. r208b in every engine, three times, no retry: 42 of 42.
 - Both were run on track-b's tree with round 210's work beside them, uncommitted; neither touches it.
+
+## Fixed after merge6's gate d (6 December 2026)
+
+Gate d on ddc6de1 (rounds 206, 208, 217, 219, 223): 3,413 passed, 3 failed, 3 flaky. Every one is round 208's, and
+none of them is round 206's or track A's.
+
+- **r62a a11y-perf 61-5 (Chromium, 0.10086 on try and retry): a grower's front page moved as Today came.** This round
+  loads Today's panel on demand, and on `/?view=mine` it was drawn by `{#await import}` after the tiles, which it pushed
+  down. The view now waits for it under the skeleton it already had, with a ceiling (`TODAY_WAIT`, 1.5 s). Past the
+  ceiling the view is drawn with Today's room held (`.today-wait`). The room is the panel as a new grower first sees it,
+  the backup line and the frost watch's note: 99 px at 1280 px and 115 px at 390 px, measured with 2 and with 8 plants,
+  margins as Today's. A panel that cannot be fetched is left out. r208b 6a (at once) and 6b (Today's chunk held 4 s)
+  measure the layout shift under 0.1 in both cases.
+- **smoke-3:1359 (WebKit, flaky, 120.59 between two tiles of one row): the same cause.** With two growing plants Today
+  always draws the backup line and the frost watch's note, about 120 px on a phone, and it came between the two
+  `boundingBox` calls. It is fixed by the wait above. The test now reads both tiles in one frame (`evaluateAll`); the
+  side-by-side assertion is unchanged.
+- **r84g (phone, flaky, [null, null] on its first try): the test, not the page.** Under 78.6 a phone draws a map once it
+  is near the screen, and the test read the maps' `href`s before the IntersectionObserver had named them. It now scrolls
+  each map into view and waits for it to be drawn (`use[data-href]` gone).
+- **smoke-4:44 (Firefox, flaky, no `<main>` within 5 s on the first cold `/plants`).** The pages drawn on the device
+  (plants, propagation, places, today, labels, backup, sync; `ssr` false) show nothing until the root layout's load has
+  filled `$lib/db/open`. That load's dynamic import starts only once Kit's entry, the layouts and the page have arrived
+  and run. Before this round the store came with the page's own static imports. Now `$lib/db/preload` imports the four
+  modules statically, and each of those seven layouts re-exports it (`_store`), so the page's response announces the
+  store's chunks as modulepreload links with its own. The root load's dynamic import then finds them loaded.
+  - SvelteKit's walk of a node's imports (`find_deps`) marks a chunk seen when it first meets it through a dynamic
+    import, and then never announces it, even when a static import reaches it later. The store's chunk imports the vault
+    on demand, so the vault and the seal were missing until `preload.ts` imported them first.
+  - A bare `import './vault'` was dropped by the bundler (no side effects); the layouts' export keeps it.
+  - The engine is then a shared chunk named for its module, with no entry of its own. `check-bundle`, r208b's
+    `storeFiles` and the timing script find it by entry or by name (r208a 4's new case; FAILED on cf68a3e: "no chunk
+    loads … on demand").
+  - r208b 7: `/plants`, `/today`, `/propagation` and `/labels` announce all four chunks. The build's node files show
+    all seven layouts announcing them and no other page.
+- **r80u offline 2 (WebKit and phone-WebKit, 262 against 245 on try and retry).** By `offlineBuild` on each build: 221
+  build files at aa8ce09 and at 8f13643 (round 206 adds none), 249 at cf68a3e and at ddc6de1 (track A's 217, 219 and 223
+  add none). Round 208 adds all 28. With the store, the vault, the seal and the engine loaded on demand, the bundler
+  split the small modules they share with the pages into chunks of their own:
+  - 26 modules: accession, attach, collected-at, crypto, dates, day, demo, held-words, hlc, identity, index-client,
+    keep-ask, key, limits, lock, medium, number-order, older-kind, own-fields, photo-label and its styles, pins, runs,
+    season, tag, types;
+  - the vault and the seal became chunks (2), and `$lib/db/open` one (1);
+  - the front page's changelog chunk left (-1, read on the server).
+  None of them is a share image, a large icon, a region map, a WOFF or a browse or about component. The ceiling is 272,
+  WebKit's 262 with its wander of ten.
+
+### Time to `<main>` on a cold `/plants` (scripts/dev/r208-cold-main.mjs)
+
+Each run uses a fresh context, 1280 × 900, with the service worker blocked and no retry. The server is `wrangler dev`
+on this PC (HTTP/1.1). Each build runs in its own worktree, with all three servers up at once and each warmed by one
+untimed run. "The fix" is cf68a3e with only this section's files. Figures are five runs per engine, in ms from
+navigation start, the median first.
+
+| Build | Chromium | Firefox | WebKit |
+|---|---|---|---|
+| aa8ce09 (before 206 and 208) | **393** (352, 381, 413, 429) | **672** (612, 634, 685, 795) | **408** (391, 401, 422, 439) |
+| ddc6de1 (merge6) | **535** (512, 517, 549, 563) | **997** (741, 747, 1033, 1217) | **625** (533, 612, 654, 668) |
+| the fix | **650** (593, 644, 676, 706) | **903** (750, 862, 962, 1094) | **554** (488, 525, 649, 669) |
+
+When the store's four chunks were asked for:
+
+| Build | Chromium | Firefox | WebKit |
+|---|---|---|---|
+| aa8ce09 | 19 to 35 ms | 29 to 189 ms | 25 to 44 ms |
+| ddc6de1 | 344 to 397 ms | 545 to 919 ms | 361 to 460 ms |
+| the fix | 26 to 159 ms | 32 to 172 ms | 29 to 52 ms |
+
+- 208 made the cold visit slower: medians 142 ms in Chromium, 325 ms in Firefox and 217 ms in WebKit, ddc6de1 against
+  aa8ce09. Two causes are seen in the resource timings.
+  - **The store asked late.** On ddc6de1 the store's chunks were asked 340 to 690 ms after navigation, once the nodes
+    had run. With the fix they are asked with the page's own chunks (about 30 ms), as on aa8ce09.
+  - **More files.** The page now waits for 94 or 95 scripts, 28 more than before. On this server, over HTTP/1.1 with
+    six connections, the last script arrives at 420 to 690 ms in every build after 208, and `<main>` follows it, so
+    removing the chain alone moves `<main>` little here. With the fix, the medians moved 94 ms sooner in Firefox and
+    71 ms sooner in WebKit, and 115 ms later in Chromium. Chromium was later in both measuring passes that day.
+    With the store announced in the Link header, Chromium gives the 94 preloads its own order over six connections,
+    and the page's own chunks share them with the store's. With 150 ms of latency and 1.5 MB/s in Chromium, `<main>` came at
+    3,008 to 3,023 ms with the fix against 3,045 to 3,056 ms on ddc6de1, with the file count dominating.
+- On Cloudflare (HTTP/2 and 3, many files on one connection) the chain costs a round trip, which the fix removes. The
+  file count costs little there.
+- Grouping the split chunks back would need a Vite chunk rule in vite.config.ts. About 41 kB of them already ride on the
+  species page, which sits at 288 of its 290 kB ceiling, so a group would have to keep the reader's modules apart from
+  the collection's. The coordinator decided on 6 December: no chunk rule in this round. The file count is a measured cost
+  only on HTTP/1.1, the local server's and the gate's, and is recorded here with these figures for a later round.
+
+### Runs (6 December 2026, track-b's tree, with round 210's work beside it, uncommitted and untouched)
+
+- svelte-check 0 errors. The build's check: the front page 182 kB of its 200 kB budget, the species page 285 kB of its
+  290 kB ceiling (288 kB with round 210 beside it); neither announces a store chunk.
+- r208b, r84g, r80u-offline, r80u-layout, r62a, r63fv-front, r135b, r81h-hybrid-tiles, r85u-frame, r172b, smoke-3:1359
+  and smoke-4:44, three times each with no retry, in Chromium, phone, WebKit, phone-WebKit and Firefox: 624 passed, and
+  9 failed, all r208b 6b. Its own fault: it read Today's chunk by an entry the build no longer gives it (Today is a chunk
+  named for its module, since /today imports it too). Found by entry or name, r208b in every engine, three times with no
+  retry: 69 of 69.
+- smoke-4:44 in Firefox passed all three runs; smoke-3:1359 in WebKit and phone-WebKit passed all of theirs; r80u
+  offline 2 under the new ceiling in every engine.
+- On a clean cf68a3e build: r208b 7 FAILED (/plants did not announce the store), 6b FAILED (no room held), r62a 61-5
+  FAILED five of five at 0.10086. 6a held there, and its header says so.
+- r208b 6a and 6b are marked chromiumOnly, with the reason (r63h: layout-shift entries are Chromium's alone, so in WebKit and Firefox the
+  sum was always 0 and the runs there proved nothing of the shift).
+- The unit tests of round 208 (r208a): 10 of 10. Its new case FAILED on cf68a3e's check-bundle.

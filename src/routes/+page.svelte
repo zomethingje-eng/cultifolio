@@ -559,7 +559,25 @@
   // Not the text sent on purpose (`sent`): that has been to the catalogue already, by its address or by the grower's step.
   const keepLocal = $derived(yourView || (q.trim() !== sent && (!collection.ready || plantHits.length > 0 || plantNumberShaped(q, collection.scheme))));
   // The hint says "your species" is coming; hold the catalogue back until the collection says which view this is.
-  const settling = $derived(expectMine && !collection.ready && mineAsked);
+  /**
+   * Today's panel, asked once your species are asked for (round 208: not in a visitor's first download). The view waits
+   * for it with the rest, under the skeleton, so it does not come after the tiles and push them down (merge6's gate:
+   * r62a 61-5 measured a shift of 0.10 at 1280 px when it arrived late). The wait has a ceiling: past TODAY_WAIT the
+   * view is drawn without it, in a box that holds its room (`.today-wait`), so a slow panel neither keeps a grower on
+   * the skeleton nor moves the tiles when it comes. A panel that cannot be fetched is left out.
+   */
+  const TODAY_WAIT = 1500;
+  let TodayC = $state<typeof import('$lib/ui/Today.svelte').default | null>(null);
+  let todayOut = $state(false);
+  let todayLate = $state(false);
+  let todayAsked = false;
+  $effect(() => {
+    if (!mineAsked || todayAsked) return;
+    todayAsked = true;
+    const t = setTimeout(() => (todayLate = true), TODAY_WAIT);
+    void import('$lib/ui/Today.svelte').then((m) => (TodayC = m.default), () => (todayOut = true)).finally(() => clearTimeout(t));
+  });
+  const settling = $derived(mineAsked && ((expectMine && !collection.ready) || (hasMine && !browsing && !TodayC && !todayOut && !todayLate)));
   type Row = (typeof data.rows)[number];
   type Item = NonNullable<Row['items']>[number];
   // The search is the server's: the index never comes to the browser whole (round thirty-nine). Debounced a little,
@@ -1080,8 +1098,8 @@
   </div>
 
   <!-- Hidden while a search is typed, not unmounted: it was built again on every cleared box (round fifty-two, 5). -->
-  <!-- Round 208: drawn only once your collection is open, so asked then, not in a visitor's first download. -->
-  <div hidden={!!q.trim()}>{#await import('$lib/ui/Today.svelte') then { default: Today }}<Today />{/await}</div>
+  <!-- Round 208: asked only on this view, not in a visitor's first download; the view waits for it under the skeleton. -->
+  <div hidden={!!q.trim()}>{#if TodayC}<TodayC />{:else if !todayOut}<div class="today-wait" aria-busy="true" aria-label="Opening Today"></div>{/if}</div>
 
   {#if q.trim()}
     {@render plantsFound()}
@@ -1696,4 +1714,10 @@
     .leadph img { height: 160px; }
   }
   .frontmine { margin: 8px 0 0; }
+  /* Today's room while its panel is on its way past the skeleton's ceiling: the panel as a new grower first sees it (the
+     backup line and the frost watch's note), measured with 2 and with 8 plants on 6 December 2026, its margins with it:
+     99 px at 1280 px, 115 px at 390 px (Today.svelte's margins, 12/4 and under 641 px 8/2). Another line makes it taller
+     when it comes; a grower with none of them sees the room close. */
+  .today-wait { height: 99px; margin: 12px 0 4px; }
+  @media (max-width: 640px) { .today-wait { height: 115px; margin: 8px 0 2px; } }
 </style>

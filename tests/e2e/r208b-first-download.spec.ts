@@ -10,6 +10,16 @@
  *    with the page's address says so; no map prints as sea. After the print the screen is as it was.
  * 4. A desktop keeps round 86's U1: in a short window, with no scroll, the close-up is drawn once the lead has come.
  * 5. A reader who asks to save data gets no idle download on a desktop either.
+ * 6. A grower's species view (/?view=mine) holds still as Today's panel comes, at once (a and b's fast half) or late:
+ *    past 1.5 s the view is drawn with the panel's room held. On cf68a3e: 6b FAILED (no room held: no
+ *    `.today-wait`). 6a held on cf68a3e and guards the fast arrival; the fast case's failure is r62a 61-5's, which on
+ *    cf68a3e measured 0.10086 five times of five in Chromium (merge6's gate's figure: Today came after the tiles and
+ *    pushed them down) and passes on this change.
+ * 7. Every page drawn on the device (the seven layouts with ssr false) announces the store's four chunks, each by itself,
+ *    as modulepreload links with its own, so they arrive in parallel with the page and not after the root layout's load
+ *    has started (smoke-4 in Firefox, merge6's gate: no <main> within 5 s on a cold first /plants); a page drawn on the
+ *    server (/, a species page, /settings) announces none. On cf68a3e: 7 FAILED (no page announced them). Before the
+ *    vault and the seal were imported first in $lib/db/preload, 7 FAILED on the vault (find_deps).
  *
  * 2 holds the chunks in a new context carrying the collection: in the same context WebKit and Firefox served them from
  * their memory cache on the second visit, unseen by the route (merge6's gate, 6 December 2026).
@@ -21,7 +31,8 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { inject } from './helpers/inject';
-import { goneQuiet } from './helpers/settled';
+import { goneQuiet, framesSettled } from './helpers/settled';
+import { chromiumOnly } from './helpers/engines';
 
 test.use({ serviceWorkers: 'block', locale: 'en-GB' });
 const ready = (p: Page) => p.locator('html[data-ready]').waitFor({ state: 'attached' });
@@ -35,9 +46,11 @@ const photos = (p: Page) => p.route(/img\.cultifolio\.com|inaturalist|wikimedia|
  * them; the bundler gives only the engine an entry of its own.
  */
 function storeFiles(): string[] {
-  const m = JSON.parse(readFileSync('.svelte-kit/output/client/.vite/manifest.json', 'utf8')) as Record<string, { file: string; src?: string; dynamicImports?: string[] }>;
+  const m = JSON.parse(readFileSync('.svelte-kit/output/client/.vite/manifest.json', 'utf8')) as Record<string, { file: string; src?: string; name?: string; dynamicImports?: string[] }>;
   const ENGINE = 'src/lib/sync/engine.svelte.ts';
-  const loaders = Object.values(m).filter((e) => (e.dynamicImports ?? []).includes(ENGINE));
+  // By its entry while only dynamic imports reach it; a shared chunk named for it once $lib/db/preload imports it too.
+  const isEngine = (d: string) => d === ENGINE || m[d]?.src === ENGINE || (!m[d]?.src && m[d]?.name === 'engine.svelte');
+  const loaders = Object.values(m).filter((e) => (e.dynamicImports ?? []).some(isEngine));
   expect(loaders.length, 'one chunk loads the collection code on demand').toBe(1);
   const files = loaders[0].dynamicImports!.map((k) => m[k].file);
   expect(files.length, 'the store, the engine, the vault and the seal').toBe(4);
@@ -56,6 +69,29 @@ test("r208b 1: a reader's first download holds none of the collection's code", a
   page.on('request', (r) => asked.push(new URL(r.url()).pathname));
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   for (const f of store) expect(asked, f).toContain(`/${f}`);
+});
+
+test("r208b 7: every page drawn on the device announces the collection's code with its own, and a page drawn on the server none", async ({ request, page }) => {
+  const store = storeFiles().map((f) => f.split('/').pop()!);
+  // Each chunk by itself, the vault and the seal included (SvelteKit's find_deps left those two out until $lib/db/preload
+  // imported them first), as a modulepreload in the response's Link header or its HTML.
+  const preloads = (text: string) => new Set([...text.matchAll(/<([^>]+)>;\s*rel="?modulepreload|<link[^>]*rel="modulepreload"[^>]*href="([^"]+)"|<link[^>]*href="([^"]+)"[^>]*rel="modulepreload"/g)].map((x) => (x[1] ?? x[2] ?? x[3]).split('/').pop()!));
+  const announced = async (path: string) => { const res = await request.get(path); return preloads(`${res.headers()['link'] ?? ''}\n${await res.text()}`); };
+  for (const path of ['/plants', '/propagation', '/places', '/today', '/labels', '/backup', '/sync']) {
+    const a = await announced(path);
+    for (const f of store) expect(a.has(f), `${path} announces ${f}`).toBe(true);
+  }
+  // A page drawn on the server, a collection page among them, announces none.
+  for (const path of ['/', '/species/copiapoa-cinerea', '/settings']) {
+    const a = await announced(path);
+    for (const f of store) expect(a.has(f), `${path} announces ${f}`).toBe(false);
+  }
+  // And the page, so announced, draws its frame and asks for each.
+  const asked = new Set<string>();
+  page.on('request', (r) => asked.add(new URL(r.url()).pathname));
+  await page.goto('/plants'); await ready(page);
+  await expect(page.locator('main')).toBeVisible();
+  for (const f of store) expect([...asked].some((u) => u.endsWith(`/${f}`)), f).toBe(true);
 });
 
 test('r208b 2: My plants, its collection code held back, never says there are no plants', async ({ page, browser }) => {
@@ -123,6 +159,51 @@ test('r208b 4: a desktop keeps the idle step: in a short window the close-up is 
   await expect.poll(() => page.locator('.maprow use[data-href]').count(), { message: 'every map drawn with no scroll', timeout: 20_000 }).toBe(0);
   expect(await page.evaluate(() => scrollY)).toBe(0);
 });
+
+/**
+ * r208b 6 (merge6's gate, r62a 61-5 at 0.10): a grower's view of their species does not move when Today's panel comes,
+ * fast or slow. Fast: the view waits for it under the skeleton. Slow (its file held 4 s): past the skeleton's ceiling the
+ * view is drawn with Today's room held, and the panel takes that room. Both at 1280 px, the layout shift under 0.1.
+ */
+for (const slow of [false, true]) {
+  test(`r208b 6${slow ? 'b' : 'a'}: a grower's species view holds still as Today comes ${slow ? 'late' : 'at once'}`, chromiumOnly("layout-shift entries are Chromium's alone; WebKit and Firefox report none, so there the sum is always 0"), async ({ page }, info) => {
+    test.skip(info.project.name.startsWith('phone'), 'measured at 1280 px');
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/plants'); await ready(page);
+    const rows: Parameters<typeof inject>[1] = [['location', 'gh', 'name', 'Greenhouse'], ['location', 'gh', 'type', 'greenhouse']];
+    for (let i = 1; i <= 8; i++) rows.push(['accession', `t${i}`, 'acc', `2026-02${String(i).padStart(2, '0')}`], ['accession', `t${i}`, 'taxonName', i % 2 ? 'Copiapoa cinerea' : 'Welwitschia mirabilis'], ['accession', `t${i}`, 'status', 'growing'], ['accession', `t${i}`, 'locationId', 'gh']);
+    await inject(page, rows, Date.now() - 3_600_000);
+    await page.goto('/?view=mine'); await ready(page); await page.locator('a.tile, a.accrow').first().waitFor();
+    if (slow) {
+      // Today's chunk: its own entry while only the front page imports it on demand, a chunk named for it once /today's
+      // pages import it too (as they do), so by entry or by name.
+      const m = JSON.parse(readFileSync('.svelte-kit/output/client/.vite/manifest.json', 'utf8')) as Record<string, { file: string; name?: string; src?: string }>;
+      const today = (m['src/lib/ui/Today.svelte'] ?? Object.values(m).find((e) => !e.src && e.name === 'Today' && e.file.endsWith('.js')))?.file;
+      expect(today, "Today's own chunk").toBeTruthy();
+      // A fresh context, so the chunk is asked of the network in every engine (r208b 2's reason).
+      const state = await page.context().storageState({ indexedDB: true });
+      const ctx = await page.context().browser()!.newContext({ storageState: state, serviceWorkers: 'block', locale: 'en-GB', viewport: { width: 1280, height: 900 } });
+      try {
+        await ctx.addInitScript(() => { try { localStorage.setItem('cultifolio.persistAfterFirst', '1'); sessionStorage.setItem('cultifolio.backupNudgeHidden', '1'); } catch { /* fine */ } });
+        const p = await ctx.newPage();
+        await p.route(new RegExp(today!.split('/').pop()!.replace(/\./g, '\\.')), async (r) => { await new Promise((res) => setTimeout(res, 4000)); await r.continue(); });
+        await p.addInitScript(() => { const w = window as unknown as { __cls: number }; w.__cls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries() as unknown as Array<{ value: number; hadRecentInput: boolean }>) if (!e.hadRecentInput) w.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
+        await p.goto(new URL('/?view=mine', page.url()).href);
+        await p.locator('.today-wait').waitFor({ state: 'attached', timeout: 3500 }); // the view drawn before the panel, its room held
+        await expect(p.locator('.today-wait')).toHaveCount(0, { timeout: 15_000 });
+        await framesSettled(p);
+        expect(await p.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.1);
+      } finally {
+        await ctx.close();
+      }
+    } else {
+      await page.addInitScript(() => { const w = window as unknown as { __cls: number }; w.__cls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries() as unknown as Array<{ value: number; hadRecentInput: boolean }>) if (!e.hadRecentInput) w.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
+      await page.reload(); await ready(page); await page.locator('a.tile, a.accrow').first().waitFor(); await framesSettled(page);
+      expect(await page.locator('.today-wait').count()).toBe(0);
+      expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.1);
+    }
+  });
+}
 
 test('r208b 5: with Save-Data, a desktop fetches nothing at idle either', async ({ page }) => {
   await page.addInitScript(() => { Object.defineProperty(navigator, 'connection', { configurable: true, value: { saveData: true } }); });

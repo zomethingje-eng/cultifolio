@@ -7,7 +7,9 @@
  * 3. The print's line says what was left out and gives the page's address.
  * 4. The build fails when a reader's page is sent more than the budget with its first download, or reaches the store
  *    statically; the collection's own pages are not weighed; a page within the budget passes (scripts/check-bundle.mjs,
- *    run on a made-up build, as r62h runs it).
+ *    run on a made-up build, as r62h runs it). It finds the store's chunks also when the sync engine is a shared chunk
+ *    with no entry of its own, as it is once the collection's pages import it statically ($lib/db/preload; merge6's gate,
+ *    smoke-4 in Firefox; on cf68a3e this case FAILED: "no chunk loads … on demand").
  *
  * 5. The service worker's install still fetches the root layout and the collection's code: the layout's node, which now has
  *    a universal load (+layout.ts, imported first in its generated source), is read by its component's route, so it
@@ -119,6 +121,18 @@ describe("r208a 4: the build's check of a first download", () => {
     const r = run();
     expect(r.code).toBe(1);
     expect(r.out).toContain('src/routes/+page.svelte loads the chunk collection.svelte with its first download');
+  });
+  // After merge6's gate: a collection page's layout imports the store statically ($lib/db/preload), and the engine is then
+  // a shared chunk named for its module, with no entry of its own. On cf68a3e: FAILED ("no chunk loads … on demand").
+  it('finds the store when the engine is a shared chunk, not an entry, and still fails a reader page reaching it', () => {
+    build([{ route: '+page.svelte', kb: 10, imports: ['_engine.js'] }, { route: 'plants/+page.svelte', kb: 10, imports: ['_engine.js', '_store.js'] }], {
+      '_open.js': { file: 'open.js', name: 'open', dynamicImports: ['_engine.js', '_store.js'] } as { file: string },
+      '_engine.js': { file: 'engine2.js', name: 'engine.svelte' } as { file: string }
+    });
+    const r = run();
+    expect(r.out).not.toContain('no chunk loads');
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('src/routes/+page.svelte loads the chunk engine.svelte with its first download');
   });
 });
 
