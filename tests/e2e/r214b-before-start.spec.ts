@@ -7,8 +7,9 @@
  *    menu's links, Settings among them.
  * 2. A term's tip is a link to its glossary entry, and the entry is there.
  * 3. A figure's name in the six (Cold) is a link to its panel, whose summary opens it.
- * 4. "Add to wanted" (Follow until round 221) is a link to /plants?want=<slug>#wanted; Compare a link to /compare?s=<slug>; Share card is drawn in its room,
- *    inert, and named "not ready yet" (the one recorded exception).
+ * 4. "Add to wanted" (Follow until round 221) is a link to /plants?want=<slug>#wanted; Compare a link to /compare?s=<slug>; Share card is hidden
+ *    with scripts off (round 219's noscript rule), and a term's link keeps its look. 12: with scripts on but not yet
+ *    started, Share card is inert in its room and named "not ready yet" (the one recorded exception).
  * 5. °F is a form sent to /api/units: the page comes back drawn in °F with the cookie set; °C puts it back. 5b: the
  *    route sets that cookie only, and a foreign return address (another host, `//`, `/\`, `/.//`) goes to the front page.
  * 6. The front page's "See the example collection" is a link to /plants?example=1; the catalogue's A–Z on a phone is a
@@ -83,12 +84,13 @@ for (const width of [390, 1280]) {
         const panel = p.locator('details#six-cold');
         await panel.locator('> summary').click();
         await expect(panel).toHaveAttribute('open', '');
-        // 4: "Add to wanted" and Compare are links; Share card is inert in its room and named not ready.
+        // 4: "Add to wanted" and Compare are links. Share card, which needs the script, is hidden with scripts off (round
+        // 219's noscript rule, every type="button" but a term's); its inert room before the start is test 12's.
         await expect(p.locator('a', { hasText: /^Add to wanted$/ })).toHaveAttribute('href', '/plants?want=copiapoa-cinerea#wanted');
         await expect(p.locator('a', { hasText: /^Compare$/ })).toHaveAttribute('href', '/compare?s=copiapoa-cinerea');
-        const share = p.getByRole('button', { name: /^Share card\s*, not ready yet$/ });
-        await expect(share).toBeVisible();
-        await expect(share).toHaveAttribute('aria-disabled', 'true');
+        await expect(p.locator('.acts2 button', { hasText: 'Share card' })).toBeHidden();
+        // A term's link keeps its look with scripts off: round 219's noscript style is for a term's button only.
+        expect(await p.locator('a.tw:visible').first().evaluate((e) => getComputedStyle(e).cursor)).toBe('help');
       } finally { await close(); }
     });
 
@@ -211,6 +213,21 @@ test.describe('r214b with JavaScript', () => {
       const h = (await page.locator('#l-W').boundingBox())!;
       return h.y >= bar.y + bar.height - 1 && h.y < bar.y + bar.height + 40;
     }, { timeout: 10_000 }).toBe(true);
+  });
+
+  test('12: Share card before the start is inert in its room and named not ready; once started, the button', async ({ page }) => {
+    let release!: () => void;
+    const held = new Promise<void>((r) => { release = r; });
+    await page.route('**/_app/immutable/**/*.js', async (route) => { await held; await route.continue(); });
+    await page.goto('/species/copiapoa-cinerea', { waitUntil: 'commit' }); // before the start, on purpose
+    const early = page.getByRole('button', { name: /^Share card\s*, not ready yet$/ });
+    await expect(early).toBeVisible();
+    await expect(early).toHaveAttribute('aria-disabled', 'true');
+    release();
+    await ready(page);
+    const share = page.getByRole('button', { name: 'Share card', exact: true });
+    await expect(share).toBeVisible();
+    await expect(share).not.toHaveAttribute('aria-disabled', 'true');
   });
 
   test('10: More opened before the start is the menu once started', async ({ page }) => {

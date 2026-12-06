@@ -176,3 +176,20 @@ and Firefox):
 ## Rebuilds and runs for the coordinator or the owner
 
 - No dossier or index is rebuilt.
+
+## After merging merge7 (6 December 2026)
+
+- Merged as 0f08ed1b (merge7's rounds 219, 221, 225 and 227 into track-b). Then, run in all five engines with no retry at
+  the gate's pace (two workers, WebKit and Firefox one each): r214b, r210b, r126b, r127b, r156b, r186b, r225b, r84e and
+  smoke-3: 360 passed, 11 failed, 1 skipped. The 11 were two tests in each engine, both faults of the merge, not load:
+  - r210b 4 expected "mol a day", which round 221 made "mol/m²/day". Moved.
+  - r214b 2 to 4 found no Share card with scripts off. Round 219's noscript style in app.html hides every
+    `type="button"` but a term's, so Share card, which needs the script, is hidden with scripts off. That is right, and
+    the test now says so. Its inert placeholder, named "not ready yet", is for the moment before the start with scripts
+    on: a new r214b 12 holds the scripts and checks it, then the button once started.
+  - The same noscript style made a term's word plain text (`.term .tw`), which hid round 214's working link to the
+    glossary as text. It is now `.term button.tw`, and r214b 4 checks the link keeps its look.
+- Then r214b and r210b in all five engines: 78 of 78. r84e and r186b, which also run with scripts off: 51 of 51.
+- The species page's first download is 296,771 bytes against its ceiling of 296,960: 189 bytes of room after merge7.
+  /about/how is 224,059 bytes of 225,280.
+
