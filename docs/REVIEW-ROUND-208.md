@@ -335,3 +335,44 @@ first contentful paint to the layout's `data-ready` mark, the page started. Medi
     found it already come, so the room was never drawn. It is now held until the test has seen the room, then let go.
   - Four failed once: smoke-3:207 in WebKit (addPlant, which round 221 changes) and smoke-3:1564, 1656 and 1867 in
     Firefox. The run that counts is the merged one below.
+
+## smoke-3:1656, timed and split (6 December 2026)
+
+Round 54's fourth finding, one test until now, ran out of its 30 s twice: once in Chromium on merge6's run of 66c1978
+(cb272bf), in the wait for `#water .stop .row.ahead` at its last /today, and once in Firefox on track-b's tree, in the
+wait for the "No space" stop after an earlier /today. Each failure was a 5 s expect that began with less than 5 s of the
+test left. So the question was which earlier step had taken the time.
+
+Every step was timed (a logged lap after each await, and any request over 1.5 s logged), with no retry, on builds of
+aa981e9 (merge6) and aa8ce09 (before round 208):
+
+| Build, load | Chromium | Firefox | WebKit |
+|---|---|---|---|
+| aa981e9, one at a time, 3 runs | 8.0 to 8.2 s | 10.9 to 11.6 s | 12.5 to 12.9 s |
+| aa981e9, four at once, 8 runs | 15.3 to 17.0 s | 23.1 to 27.6 s | 14.6 to 17.1 s |
+| aa8ce09, four at once, 8 runs | 12.9 to 15.8 s | 23.0 to 25.7 s | 15.3 to 16.6 s |
+
+- No step hung. The largest step was the two plants added through the form. Under load it took a median 7.6 s in
+  Firefox on merge6 and 7.9 s on aa8ce09, and 4.7 s against 4.1 s in Chromium.
+- Each goto to /today took 0.5 to 1.9 s. No request took over 2 s.
+- Round 208 adds about 1.5 s in Chromium under load and nothing measurable in Firefox or WebKit. No single step grew;
+  the cost is spread across the 28 more scripts, round 208's HTTP/1.1 cost, recorded above.
+- The test was long, not stalled: under load in Firefox its sum came within 2.4 s of the ceiling.
+
+So, on the coordinator's rule (split it when every step is honest and only the sum is long), it is now two tests, each
+in its own context with its own two plants and the 21-day rhythm:
+
+1. A site set in Settings is watched without a reload, and a cold Today asks once for the forecast.
+2. A Today page left open overnight dates the morning's watering today, and a watering dated ahead has its own row.
+
+Nothing either checks changed. The timeout is unchanged, and no page changed.
+
+### Runs
+
+- On merge6's tree (aa981e9's build), five times each with no retry, in chromium, phone, webkit, phone-webkit and
+  firefox at the gate's workers (2, WebKit 1, Firefox 1): 30 passed. The two tests carry no phone tag, so the phone
+  projects run neither.
+- Durations under that load:
+  - the settings test: Chromium 18.5 to 18.8 s, Firefox 9.4 to 10.2 s with one run at 21.8 s, WebKit 8.1 to 15.9 s;
+  - the Today test: Chromium 6.5 to 7.1 s, Firefox 5.5 to 6.7 s, WebKit 10.9 to 14.6 s.
+- Alone in Chromium the settings test took 4.1 to 4.3 s and the Today test 1.8 to 2.0 s, with every step run.
