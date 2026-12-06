@@ -200,6 +200,7 @@
     const moved = data.start !== shownStart;
     shownStart = data.start;
     start = data.start; rows = data.rows; rowsGen++; tailPad = 0;
+    if (!firstWindow) fromPad = page.url.searchParams.has('from');
     // A row opened from a window other than the server's (after a letter jump, the server's window for `?open=` starts
     // fifteen rows above the row, not where the jump did) replaced the rows under a scroll position that no longer
     // meant anything, and the short tail of the catalogue clamped at the footer (the author's phone, round forty-nine).
@@ -279,6 +280,7 @@
       rows = [...got.rows.map((r) => ({ ...r, items: undefined })), ...rows];
       start = at;
       tailPad = 0;
+      fromPad = false;
       await tick();
       if (anchor && wasAt != null && anchor.isConnected) window.scrollBy(0, anchor.getBoundingClientRect().top - wasAt);
       return got.rows.length > 0;
@@ -336,6 +338,8 @@
       if (!got || got.count !== data.rowCount) { location.href = `?by=${data.by}${chip !== 'all' ? `&chip=${chip}` : ''}&from=${l}#l-${l}`; return; }
       start = first;
       rows = got.rows.map((r) => ({ ...r, items: undefined }));
+      tailPad = 0; // new rows: their own padding, worked out below
+      fromPad = false;
     }
     await tick();
     // Placed by hand under whatever is pinned (the whole head on a desktop, the search row on a phone), rather than by a
@@ -353,8 +357,10 @@
       // A letter near the end (W, Z) has fewer rows below it than a screen holds, so the page could not scroll far enough
       // and the browser clamped at the footer with the heading just above the fold (the author's phone, round forty-nine).
       // The list is padded by what was short, so the heading sits under the bar; the padding goes once a chunk has filled in above.
+      // Padding already under the rows (the server's window at a letter, or an earlier jump) is kept while it is what
+      // lets the heading sit there: taken away, the page would clamp and the heading move down.
       const short = h.getBoundingClientRect().top - under;
-      tailPad = short > 2 ? short : 0;
+      tailPad = short > 2 ? tailPad + short : tailPad;
       if (tailPad) { await tick(); window.scrollTo({ top: h.getBoundingClientRect().top + window.scrollY - under }); }
     }
     history.replaceState(history.state, '', `#l-${l}`);
@@ -363,6 +369,15 @@
   let jumping = $state<string | null>(null);
   /** Padding under the rows after a jump to a letter the page is too short to place; see `jumpToLetter`. Dropped once a chunk has filled in above (the page is tall enough then, and taking it away moves nothing on screen) or the server's window replaces the rows. */
   let tailPad = $state(0);
+  /**
+   * The server's window at a letter (`?from=`, the letters' own addresses, opened by a tap before the page has started
+   * or with no JavaScript) is drawn with a screen's padding under its rows, so the browser's own jump to `#l-X` can place
+   * a letter near the end under the pinned row rather than clamp at the footer, and the page's jump, once it starts,
+   * finds it placed and moves nothing (merge6's gate e: smoke-3:1335, a tap before hydration, which round 208 made
+   * longer on a reader's page). Dropped as `tailPad` is: once a chunk has filled in above, or the rows are replaced.
+   */
+  // svelte-ignore state_referenced_locally
+  let fromPad = $state(page.url.searchParams.has('from'));
   let lettersEl = $state<HTMLElement | null>(null);
   /** Scroll the chips and the letter index back under the pinned search row, and put the keyboard on the first letter. */
   function showLetters() {
@@ -1386,7 +1401,7 @@
       {#if more.more}<p class="seccount moresearch"><button class="btn small" type="button" onclick={showMore} disabled={loadingMore}>{loadingMore ? 'Loading…' : `Show ${fmtN(more.more)} more`}</button></p>{:else if more.narrow}<p class="seccount moresearch">{more.narrow}</p>{/if}
     {/if}
   {:else if !front}
-    <div class="rows" class:withletters={data.letters.length > 1} style:padding-bottom={tailPad ? `${tailPad}px` : undefined}>
+    <div class="rows" class:withletters={data.letters.length > 1} style:padding-bottom={fromPad ? (tailPad ? `calc(100vh + ${tailPad}px)` : '100vh') : tailPad ? `${tailPad}px` : undefined}>
       {#if start > 0}<div class="more before" bind:this={topSentinel}><a class="btn small" href="?by={data.by}{chip !== 'all' ? `&chip=${chip}` : ''}&at={Math.max(0, start - 60)}" onclick={async (e) => { e.preventDefault(); if (!(await growBefore())) location.href = (e.currentTarget as HTMLAnchorElement).href; }}>Earlier {data.by === 'genus' ? 'genera' : data.by === 'family' ? 'families' : 'regions'}</a></div>{/if}
       {#each visibleRows as r, i (r.id)}
         {#if r.letter && (i === 0 || rows[i - 1].letter !== r.letter)}<h2 class="letter" id="l-{r.letter}">{r.letter}</h2>{/if}
@@ -1560,8 +1575,15 @@
   @keyframes letterbusy { from { opacity: 1; } to { opacity: 0.45; } }
   @media (prefers-reduced-motion: reduce) { .letters a.busy { animation: none; } }
   .letters .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .letter { font-family: var(--ui); font-weight: 600; font-size: var(--fs-sm); letter-spacing: 0.08em; color: var(--ink3); margin: 22px 0 6px; scroll-margin-top: 210px; }
-  @media (max-width: 640px) { .letter { scroll-margin-top: 150px; } } /* the `#l-X` hash without JavaScript: under the pinned search row, not the desktop's whole head */
+  .letter { font-family: var(--ui); font-weight: 600; font-size: var(--fs-sm); letter-spacing: 0.08em; color: var(--ink3); margin: 22px 0 6px; scroll-margin-top: var(--letter-land, 210px); }
+  @media (max-width: 640px) { .letter { scroll-margin-top: var(--letter-land-phone, 150px); } } /* the `#l-X` hash without JavaScript: under the pinned search row, not the desktop's whole head */
+  /* Round 208, after merge6's gate e: the browser's own jump (a letter tapped before the page has started, or with no
+     JavaScript) adds html's scroll-padding-top, calc(var(--bar-h, 49px) + 12px) with the bar not yet measured, to this
+     margin; jumpToLetter places the heading at the top bar, the pinned head and 4 px. So the margin is that place less
+     61 px. Measured on ?by=genus&from=W on 6 December 2026, alike in Chromium, WebKit and Firefox: the page's jump put W
+     at 164.7 px at 390 and 115.7 px at 1280; the browser's, with 150 and 210 here, at 211.1 and 270.9. So 104 and 55, and
+     the page's jump, when it starts, finds the heading where it puts it (r208b 8, within 4 px at 390 and 1280). */
+  .rows { --letter-land: 55px; --letter-land-phone: 104px; }
   .rows { display: flex; flex-direction: column; gap: 0; }
   /* Neither sentinel is a scroll anchor: anchored on the foot's, a page whose rows went in above it kept the foot in view
      and asked for the next chunk, without end (round eighty; the phone review's 1). */
