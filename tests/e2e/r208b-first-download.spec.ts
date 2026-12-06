@@ -11,6 +11,9 @@
  * 4. A desktop keeps round 86's U1: in a short window, with no scroll, the close-up is drawn once the lead has come.
  * 5. A reader who asks to save data gets no idle download on a desktop either.
  *
+ * 2 holds the chunks in a new context carrying the collection: in the same context WebKit and Firefox served them from
+ * their memory cache on the second visit, unseen by the route (merge6's gate, 6 December 2026).
+ *
  * On 8f13643: 1 FAILED (the store's chunks were in every page's preload list); 3 FAILED (no line, and on a phone the
  * close-up was drawn at idle, so the test's premise failed with it: the idle step fetched everything); 5 FAILED (the
  * close-up drawn at idle with Save-Data on). 2 and 4 held before and guard the change.
@@ -55,24 +58,34 @@ test("r208b 1: a reader's first download holds none of the collection's code", a
   for (const f of store) expect(asked, f).toContain(`/${f}`);
 });
 
-test('r208b 2: My plants, its collection code held back, never says there are no plants', async ({ page }) => {
-  await page.addInitScript(() => { try { sessionStorage.setItem('cultifolio.backupNudgeHidden', '1'); } catch { /* fine */ } });
+test('r208b 2: My plants, its collection code held back, never says there are no plants', async ({ page, browser }) => {
   await page.goto('/plants'); await ready(page);
   await inject(page, [['accession', 'r208-a', 'acc', '2026-0208'], ['accession', 'r208-a', 'taxonName', 'Copiapoa cinerea'], ['accession', 'r208-a', 'status', 'growing']], Date.now() - 3_600_000);
-  const store = new RegExp(storeFiles().map((f) => f.split('/').pop()!.replace(/\./g, '\\.')).join('|'));
-  let release!: () => void;
-  const gate = new Promise<void>((r) => (release = r));
-  let held = 0;
-  await page.route(store, async (r) => { held++; await gate; await r.continue(); });
-  await page.goto('/plants', { waitUntil: 'commit' });
-  await expect.poll(() => held).toBeGreaterThan(0);
-  await page.waitForLoadState('domcontentloaded');
-  await expect(page.locator('#first-ways')).toHaveCount(0);
-  await expect(page.getByText('Nothing here yet')).toHaveCount(0);
-  release();
-  await ready(page);
-  await expect(page.getByText('2026-0208').first()).toBeVisible();
-  await expect(page.locator('#first-ways')).toHaveCount(0);
+  // The held visit is a new context holding this one's collection: the store's chunks are then asked of the network on
+  // it, in every engine. On a second visit in the same context WebKit and Firefox took them from their memory cache, which
+  // no route sees, and the hold held nothing (merge6's gate, round 208's fix; Playwright's route turns Chromium's off).
+  const state = await page.context().storageState({ indexedDB: true });
+  const ctx = await browser.newContext({ storageState: state, serviceWorkers: 'block', locale: 'en-GB', viewport: page.viewportSize() });
+  try {
+    await ctx.addInitScript(() => { try { sessionStorage.setItem('cultifolio.backupNudgeHidden', '1'); } catch { /* fine */ } });
+    const held = await ctx.newPage();
+    const store = new RegExp(storeFiles().map((f) => f.split('/').pop()!.replace(/\./g, '\\.')).join('|'));
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    let asked = 0;
+    await held.route(store, async (r) => { asked++; await gate; await r.continue(); });
+    await held.goto(new URL('/plants', page.url()).href, { waitUntil: 'commit' });
+    await expect.poll(() => asked).toBeGreaterThan(0);
+    await held.waitForLoadState('domcontentloaded');
+    await expect(held.locator('#first-ways')).toHaveCount(0);
+    await expect(held.getByText('Nothing here yet')).toHaveCount(0);
+    release();
+    await ready(held);
+    await expect(held.getByText('2026-0208').first()).toBeVisible();
+    await expect(held.locator('#first-ways')).toHaveCount(0);
+  } finally {
+    await ctx.close();
+  }
 });
 
 test("r208b 3: a phone's print with nothing scrolled to says what it did not load, and prints no map as sea @phone-only", async ({ page }) => {

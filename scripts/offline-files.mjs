@@ -115,11 +115,20 @@ export function speciesBuild(manifest, routeOf, have = []) {
   return [...out].filter((f) => !held.has(f) && /\.(js|css)$/.test(f)).sort();
 }
 
-/** The route file a generated node re-exports, read from its source beside the build. */
+/**
+ * The route file a generated node re-exports, read from its source beside the build: its component's, where it has one.
+ * A node with a universal load imports that first (`import * as universal from ".../+layout.ts"`); read as its route, the
+ * root layout's node stopped matching OFFLINE_ROUTE when round 208 gave it one, and the install no longer fetched the
+ * layout, its imports or the collection's code (round 210's fix of the r172b failure on merge6).
+ */
 export function routeFromNode(root, key) {
   const f = join(root, key);
   if (!existsSync(f)) return null;
-  const m = /from\s+["']([^"']*src\/routes\/[^"']+)["']/.exec(readFileSync(f, 'utf8'));
+  return routeFromSource(readFileSync(f, 'utf8'));
+}
+/** The same, from a node's source text. */
+export function routeFromSource(src) {
+  const m = /default as component\s*\}\s*from\s+["']([^"']*src\/routes\/[^"']+)["']/.exec(src) ?? /from\s+["']([^"']*src\/routes\/[^"']+)["']/.exec(src);
   return m ? m[1].replace(/^(\.\.\/)+/, '') : null;
 }
 
