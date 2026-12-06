@@ -3,6 +3,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { goneQuiet } from './helpers/settled';
 import { inject, type Row } from './helpers/inject';
 import { allowWrites, seedWait, SEED_REQUESTS, WEBKIT_MS_PER_REQUEST } from './helpers/pace';
+import { addAndWait } from './helpers/added';
 
 /**
  * Round sixty-four (agent F): the faults of the site that the first Firefox run met, each emulated here in Chromium,
@@ -41,8 +42,7 @@ test.describe("Firefox's unanswered question about keeping the data", () => {
     await ready(page);
     await expect(page.locator('#species-name')).toHaveValue('Copiapoa cinerea');
     await expect(page.locator('.pill[data-key^="5384013"]')).toBeVisible(); // the link's key, checked after the load
-    await page.getByRole('button', { name: /^Add/ }).click();
-    await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+    await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   });
 
   test("r64f 2: a place's ?edit=1 opens its form, and My plants says the plants are kept in this browser only", async ({ page, context }) => {
@@ -139,8 +139,7 @@ test('r64f 5: nothing kept, nothing asked: a visitor on My plants and in the exa
   await ready(page);
   await expect(page.locator('#species-name')).toHaveValue('Copiapoa cinerea');
   expect(await asked()).toBe(0);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await expect.poll(asked).toBe(1);
   await expect.poll(() => page.evaluate(() => localStorage.getItem('cultifolio.persistAfterFirst'))).toBe('1'); // its answer said, so not asked again
   // A page loaded with a plant kept does not ask again within the month: every ask goes through one gate, written before

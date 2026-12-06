@@ -13,6 +13,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { inject, type Row } from './helpers/inject';
 import { ready, addPlant } from './helpers/smoke';
+import { waitAdded } from './helpers/added';
 
 test.use({ serviceWorkers: 'block' });
 test.beforeEach(async ({ context }) => {
@@ -24,7 +25,7 @@ async function own(page: Page) {
   await ready(page);
   await expect(page.getByRole('button', { name: /^Add/ })).toBeEnabled();
   await addPlant(page);
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await waitAdded(page);
 }
 
 test('r221b 1: a batch is "New batch" in the top bar, the empty state and the form', async ({ page }) => {

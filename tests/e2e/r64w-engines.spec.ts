@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { goneQuiet } from './helpers/settled';
 import { allowWrites, seedWait, SEED_REQUESTS, WEBKIT_MS_PER_REQUEST } from './helpers/pace';
+import { addAndWait } from './helpers/added';
 
 /**
  * Round sixty-four, agent W: what Safari's engine and Firefox met in the first all-engines run, each reproduced here in
@@ -75,8 +76,7 @@ test('r64w 2: where the browser refuses a Blob in its database (Safari, Private 
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013');
   await ready(page);
   await expect(page.locator('#species-name')).toHaveValue('Copiapoa cinerea');
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await ready(page);
   await page.locator('#acc-photo-file').setInputFiles({ name: 'a.jpg', mimeType: 'image/jpeg', buffer: await jpeg(page) });
   // Base: "Error preparing Blob/File data to be stored in object store" under the add row, and no photograph.

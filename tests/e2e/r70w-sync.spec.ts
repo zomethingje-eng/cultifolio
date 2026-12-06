@@ -6,6 +6,7 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 import { fromAddress } from './helpers/address';
+import { addAndWait } from './helpers/added';
 
 async function ready(p: Page) {
   await p.locator('html[data-ready]').waitFor({ state: 'attached' });
@@ -19,8 +20,7 @@ test('a tab open before sync was set up in another tab, moved to /sync by its ow
   const a = await ctx.newPage();
   await a.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013');
   await ready(a);
-  await a.getByRole('button', { name: /^Add/ }).click();
-  await expect(a).toHaveURL(/\/plants\/\d{4}-\d{4}$/, { timeout: 20_000 });
+  await addAndWait(a, () => a.getByRole('button', { name: /^Add/ }).click());
   // Tab B sets a vault up and syncs, then closes.
   const b = await ctx.newPage();
   await b.goto('/sync');

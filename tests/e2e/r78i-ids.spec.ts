@@ -7,6 +7,7 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 import { inject } from './helpers/inject';
+import { addAndWait } from './helpers/added';
 
 test.use({ serviceWorkers: 'block' });
 const ready = (p: Page) => p.locator('html[data-ready]').waitFor({ state: 'attached' });
@@ -38,8 +39,7 @@ test('a species page is its id, and gives the grower its GBIF key: the add links
   await expect(page).toHaveURL(/\/plants\/new\?/);
   await ready(page);
   await expect(page.locator('.picker .pill.ok')).toHaveAttribute('data-key', /^5384013/);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   // The plant records the GBIF key, which is the reference's: no notice that they differ.
   await expect(page.locator('h1.sci')).toContainText('Copiapoa cinerea');
   await expect(page.locator('#key-differs')).toHaveCount(0);

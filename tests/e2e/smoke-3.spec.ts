@@ -10,6 +10,7 @@ import { allowWrites, writeWait, WEBKIT_MS_PER_REQUEST } from './helpers/pace';
 import { traceSave, markSave } from './helpers/save-trace';
 import { watchStorage, whileStoring } from './helpers/progress';
 import { smokeSetup, ready, addPlant, localDay, year, more, syncRun, WEBKIT_OFFLINE, openFold } from './helpers/smoke';
+import { addAndWait } from './helpers/added';
 
 smokeSetup();
 
@@ -101,8 +102,7 @@ test('a grower\'s home says what needs them: sowings in the tray and plants with
   // acquired seven months ago: the photograph line counts records older than six months, not a plant filed today (round forty-nine, 3)
   const ago = new Date(); ago.setMonth(ago.getMonth() - 7);
   await page.fill('#f-date', `${ago.getFullYear()}-${String(ago.getMonth() + 1).padStart(2, '0')}-${String(ago.getDate()).padStart(2, '0')}`);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await page.goto('/?view=mine');
   await ready(page); // a server-drawn page: hydrated before the first press (round seventy-five; r75h-harness)
   const today = page.locator('.today');
@@ -286,8 +286,7 @@ test('a visitor sees the same places in the top bar and the phone\'s tab bar, an
   await expect(page.locator('.facts')).toContainText('52 open');
   await expect(page.locator('h2#s-summary')).toHaveText('What it is'); // in the header since round 115 // round 106: the page opens on what the plant is (the glance cards' hidden heading until then)
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await page.goto('/plants');
   await expect(page.locator('.topseg a:visible')).toHaveText(['Reference', 'My plants', 'Today']);
   // a grower's five, from the first plant, and on the next page load too (the hint is read before the first render)
@@ -302,8 +301,7 @@ test('the collection\'s pages need nothing from the server to open: a plant page
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   const acc = page.url().split('/').pop()!;
   await page.goto('/plants'); // lets the service worker install and precache the shells
   await controlledBy(page); // in control before going offline: a fixed 15 s ran out in Firefox (round sixty-nine; R46-30)
@@ -374,8 +372,7 @@ test('the front page offline asks for the catalogue once and offers a retry, nev
   await page.goto('/?view=mine');
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
   if (withWorker) await page.evaluate(() => navigator.serviceWorker.ready); // a collection page registers it (round seventy-three)
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   // The reference unreachable: the route is on the context, so the worker's own fetch of the bucket fails too (worker network events are on in the config).
   let calls = 0;
   await ctx.route(/\/api\/(index|entries)/, (r) => { calls++; r.abort(); });
@@ -392,8 +389,7 @@ test('the front page offline asks for the catalogue once and offers a retry, nev
 
 test('settings previews the next number from the numbers given, and an edited acquisition date follows into the log', async ({ page }) => {
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await page.goto('/plants/new?species=Copiapoa%20humilis&key=5384999'); await ready(page);
   await addPlant(page);
   await page.goto('/settings');
@@ -502,8 +498,7 @@ test('a germination count that potted plants rest on cannot be removed; bottom h
 
 test('the one search box finds a plant by its number, and the cold floor is one figure everywhere it appears (round seven, 18 and 1)', async ({ page }) => {
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await page.goto('/?view=mine');
   await page.waitForLoadState('networkidle'); // a value typed before hydration is dropped when the bound input hydrates
   await page.fill('.searchbar', `${year()}-0001`);
@@ -520,8 +515,7 @@ test('a link that pairs a species with another species\' key is corrected at the
   // Copiapoa cinerea with Copiapoa humilis's key: the reference's own key for the name is kept, not the one in the link.
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384999'); await ready(page);
   await expect(page.locator('.pill[data-key^="5384013"]')).toBeVisible();
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await expect(page.locator('h1.sci')).toContainText('Copiapoa cinerea');
   await expect(page.locator('.card', { hasText: 'Habitat rain season' })).toContainText('Cultivation on its species page'); // the habitat is read, by name ('The sheet' until round 221, 84.15)
   await more(page, 'Edit');
@@ -634,8 +628,7 @@ test('a place chosen on the add form while the reference is still answering is k
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
   const ghValue = await page.locator('#f-loc option', { hasText: 'Greenhouse' }).getAttribute('value');
   await page.selectOption('#f-loc', ghValue!);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   // the reference's answer is slow this time; the grower picks Cold frame before it lands
   await page.context().route(/\/api\/sheets/, async (r) => { await new Promise((res) => setTimeout(res, 1500)); await r.continue(); });
   const slow = page.waitForResponse(/\/api\/sheets/);
@@ -647,8 +640,7 @@ test('a place chosen on the add form while the reference is still answering is k
   await slow;
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   await expect(page.locator('#f-loc')).toHaveValue(cfValue!); // still the grower's choice after the reference answered
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await expect(page.locator('main')).toContainText('Cold frame');
 });
 });
@@ -690,8 +682,7 @@ test('round twenty-three: a name the reference does not hold is added on the sec
   // the line and the button say "Add as typed" before any press, and one press files the name as typed.
   await expect(page.locator('.picker .hint', { hasText: /press (?:Add|“Add[^”]*”) to keep exactly what you typed/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Add as typed/ })).toBeVisible();
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   const acc = page.url().split('/').pop()!;
   await expect(page.locator('h1.sci')).toContainText('Notaplantia fakeus');
   await expect(page.locator('#name-not-in-reference')).toHaveText('No species page under this name');
@@ -1506,8 +1497,7 @@ test('round fifty-one: a move into a place has an Undo that puts the plant back 
   await expect(page.getByRole('button', { name: /^Add/ })).toBeEnabled();
   await page.locator('details.moredetails > summary').click();
   await page.locator('#f-field').fill('WM 1');
-  await page.locator('#f-field').press('Enter');
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.locator('#f-field').press('Enter'));
   const acc = page.url().split('/').pop()!;
   await page.goto('/places');
   await page.locator('.tree .row', { hasText: 'Cold frame' }).click();

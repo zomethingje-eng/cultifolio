@@ -8,6 +8,7 @@
 import { test, expect, type Page, type Route } from '@playwright/test';
 import { ready } from './helpers/smoke';
 import { ROUNDS } from '../../src/lib/changes/rounds';
+import { addAndWait } from './helpers/added';
 
 test.use({ serviceWorkers: 'block' });
 test.afterEach(async ({ page }) => { await page.unrouteAll({ behavior: 'ignoreErrors' }); });
@@ -167,8 +168,7 @@ async function keep(page: Page, typed: string, sheets: () => number, plants = 1)
   const add = page.locator('form button[type=submit].add');
   await expect(add).toHaveText('Add as typed');
   await expect.poll(sheets, { timeout: 15_000 }).toBeGreaterThan(0); // the kind's question answered while the line shows
-  await press(add);
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => press(add));
   expect(await stored(page, 'olderOf')).toEqual(Array(plants).fill('Hoodia alstonii'));
 }
 

@@ -21,6 +21,7 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 import { ready, addPlant } from './helpers/smoke';
+import { addAndWait } from './helpers/added';
 
 test.use({ serviceWorkers: 'block' });
 test.beforeEach(async ({ context }) => {
@@ -37,8 +38,7 @@ test('r219b 1: after adding a plant by keyboard, Tab leaves the toast for good a
   const add = page.getByRole('button', { name: /^Add/ });
   await expect(add).toBeEnabled(); // once the form has read the collection and the address's name
   await add.focus();
-  await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.keyboard.press('Enter'));
   await ready(page);
   const toast = page.locator('.toast');
   await expect(toast).toBeVisible();

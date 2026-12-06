@@ -11,6 +11,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { inject as injectRows } from './helpers/inject';
 import { framesSettled } from './helpers/settled';
 import { textSize, textSizeHeld } from './helpers/text-size';
+import { addAndWait } from './helpers/added';
 
 async function ready(p: Page) {
   await p.locator('html[data-ready]').waitFor({ state: 'attached' });
@@ -185,8 +186,7 @@ test('r61a a11y-perf 7: at 320 px with 200% text, the Wanted note form, Today\'s
 test('r61a harness 3: a first flowering stays visible on Today when Today itself has no line to draw', async ({ page }) => {
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013');
   await ready(page);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await page.getByRole('button', { name: 'Record…' }).click(); // round 125: the kinds are Record…'s grid
   await page.locator('#ev-kinds input[value="flower"]').check();
   await page.getByRole('button', { name: 'Record', exact: true }).click();

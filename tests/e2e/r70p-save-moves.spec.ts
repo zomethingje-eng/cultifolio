@@ -21,6 +21,7 @@
 import { test, expect, type Page, type Route } from '@playwright/test';
 import { openFold } from './helpers/smoke';
 import { inject } from './helpers/inject';
+import { addAndWait } from './helpers/added';
 
 // The service worker answers /api/search itself once it controls the page, past the page's route: the test holds the
 // check's answers, so the page must ask the network.
@@ -69,8 +70,7 @@ test('r70p P1: a price edited on a plant with no key is saved by a Save pressed 
 
 test('r70p P1: a species changed in the edit form is saved by a Save pressed as the name check answers (IND-8, the species-change flake) @phone', async ({ page }) => {
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await page.locator('.idcard .cardmenu > button').click();
   await page.locator('#card-menu [role=menuitem]', { hasText: 'Edit' }).click();
   const hold = await holdAnswers(page);
@@ -86,8 +86,7 @@ test('r70p P1: a species changed in the edit form is saved by a Save pressed as 
 test('r70p P1: Save stays where it was pressed while the name check answers (IND-8) @phone', async ({ page }) => {
   // The measure behind the two above, kept as a check of its own: Save's place before the check's words and after.
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await page.locator('.idcard .cardmenu > button').click();
   await page.locator('#card-menu [role=menuitem]', { hasText: 'Edit' }).click();
   const hold = await holdAnswers(page);

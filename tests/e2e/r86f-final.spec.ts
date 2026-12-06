@@ -12,6 +12,7 @@
  */
 import { test, expect, type Page, type Route } from '@playwright/test';
 import { ready } from './helpers/smoke';
+import { addAndWait } from './helpers/added';
 
 test.use({ serviceWorkers: 'block' });
 test.afterEach(async ({ page }) => { await page.unrouteAll({ behavior: 'ignoreErrors' }); });
@@ -44,8 +45,7 @@ async function keptAsTyped(page: Page, typed: string) {
   await page.locator('#species-name').fill(typed);
   await leave(page);
   await expect(add(page)).toHaveText('Add as typed');
-  await press(add(page));
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => press(add(page)));
   expect(await stored(page, 'accession', 'olderOf')).toEqual(['Hoodia alstonii']);
 }
 
@@ -86,8 +86,7 @@ test("r86f U3 1b (round eighty-seven): a kind recorded when the plant was filed 
   await leave(page);
   await expect(add(page)).toHaveText('Add as typed');
   await expect.poll(() => served, { timeout: 15_000 }).toBeGreaterThan(0);
-  await press(add(page));
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => press(add(page)));
   expect(await stored(page, 'accession', 'olderKind')).toEqual(['gbif']);
   await page.unroute(/\/api\/sheets\?/);
   await page.route(/\/api\/sheets\?/, (r) => r.abort());
@@ -130,8 +129,7 @@ test("r86f U4 1: Enter, then Start batch while the reference's search is out, fi
 
 test("r86f U4 2: a species typed in the plant's edit, Save pressed while the reference's search is out, files the reference's key @phone", async ({ page }) => {
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
-  await press(page.getByRole('button', { name: /^Add/ }));
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => press(page.getByRole('button', { name: /^Add/ })));
   await page.route(/\/api\/names\?/, (r) => r.abort());
   let answered = 0;
   await page.route(/\/api\/search\?/, async (r) => { await later(1500); answered = Date.now(); await json(r, [HUMILIS]); });

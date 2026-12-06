@@ -17,6 +17,7 @@
 import { test, expect, type Page, type Route } from '@playwright/test';
 import { injectChanges } from './helpers/inject';
 import { ready } from './helpers/smoke';
+import { addAndWait } from './helpers/added';
 
 test.use({ serviceWorkers: 'block' });
 test.afterEach(async ({ page }) => { await page.unrouteAll({ behavior: 'ignoreErrors' }); });
@@ -41,8 +42,7 @@ test('r84k-p 1: a cultivar under a genus, in a phone\'s quotes, is a cultivar wi
   await expect(page.locator('.picker .pill', { hasText: 'hybrid' })).toHaveCount(0);
   await expect(page.locator('#f-parentage')).toHaveCount(0);
   await expect(page.locator('.picker .status')).toContainText('Filed under the genus Echeveria');
-  await press(page, page.locator('form button[type=submit].add'));
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => press(page, page.locator('form button[type=submit].add')));
   await expect(page.locator('h1.sci')).toContainText('‘Lola’');
   await expect(page.locator('.idcard .vern').first()).toContainText('cultivar, species not stated');
   await expect(page.locator('.idcard')).not.toContainText('hybrid');

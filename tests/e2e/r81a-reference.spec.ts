@@ -10,6 +10,7 @@
  */
 import { test, expect, type Page, type Locator } from '@playwright/test';
 import { smokeSetup, ready } from './helpers/smoke';
+import { addAndWait } from './helpers/added';
 
 test.use({ serviceWorkers: 'block' });
 smokeSetup();
@@ -33,8 +34,7 @@ test('r81a W6: a label\'s care line is whole clauses, the last ones left off, ne
   await page.goto('/plants/new'); await ready(page);
   await page.fill('#species-name', 'Copiapoa cinerea');
   await page.locator('#species-name').blur();
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await page.goto('/labels'); await ready(page);
   await page.selectOption('#lb-sheet', '5160');
   const care = page.locator('.page .label .care').first();

@@ -15,14 +15,14 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 import { ready } from './helpers/smoke';
+import { addAndWait } from './helpers/added';
 
 test.use({ serviceWorkers: 'block' });
 
 async function addPlant(page: Page, species: string, fill?: () => Promise<void>): Promise<string> {
   await page.goto(`/plants/new?species=${encodeURIComponent(species)}`); await ready(page);
   if (fill) { await page.locator('details.moredetails > summary').click(); await fill(); }
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/, { timeout: 20_000 });
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   return new URL(page.url()).pathname;
 }
 async function three(page: Page) {

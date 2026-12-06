@@ -22,6 +22,8 @@ the gate's load), TEST (the test itself was wrong).
 | merge6 e | smoke-3:1335 | chromium | HYDRATION | W tapped before hydration: the browser's own jump lands lower | 66c1978: the native landing equals jumpToLetter's, r208b 8 |
 | merge6 (track B's run) | smoke-3:1656 | chromium, firefox | LOAD | a long test's sum near 30 s under load | d26afde: split in two |
 | merge6 f | r156b 1 | webkit | ENGINE | round 221's "Add to wanted" wrapped the actions row: the six at 942 px | track A |
+| merge6 (217, 219, 206, 208) | r119b 3, r116b 3, r138b 1, r119b 4 | chromium | LOAD | "Adding…" past 5 s: the next page's code fetched only after the press | round 223 (93e0645): fetched while the form is open |
+| track A's run of 225 (bfd9a88) | smoke-2 "not reached" | firefox | LOAD | "Adding…" past 5 s: the name check, the writes and the navigation summed under load (round 229 measured each, the worst 3.4 s in 240 Adds) | round 229: helpers/added.ts, r229a |
 
 Repeated causes and their guards:
 - HYDRATION (r84g, smoke-3:1335, and before them smoke-3:1254 in round 62): a unit test that fails on a spec tapping
@@ -31,3 +33,6 @@ Repeated causes and their guards:
 - LATE DRAW (r80u layout 13, r62a, smoke-3:1359): each round's plan names the layout-shift and first-screen specs it can
   move and runs them in every engine before its commit.
 - LOAD (smoke-4:44, smoke-3:1656): a test whose sum under four workers passes 20 s is split.
+- LOAD, Add's wait (round 223's four, smoke-2 in round 225's run): every wait on a plant's address after Add goes
+  through tests/e2e/helpers/added.ts (`addAndWait`, `waitAdded`: 10 s, an Add over 5 s logged, the form's state said when it runs out);
+  r229a fails on a bare one (round 229, 6 December 2026).

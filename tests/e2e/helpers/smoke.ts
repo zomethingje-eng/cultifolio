@@ -12,6 +12,7 @@
  */
 import { test, expect } from '@playwright/test';
 import { attachSaveTrace } from './save-trace';
+import { waitAdded } from './added';
 
 /** The page hydrated: before then a value typed into a bound field is dropped, and a click has no handler (round fifty-nine). */
 export async function ready(p: import('@playwright/test').Page) {
@@ -32,7 +33,7 @@ export async function addPlant(p: import('@playwright/test').Page) {
   // press then files: a second press would meet the disabled "Adding…" button, then a page gone. So the second press is
   // made only if the form is still there to take it, briefly, and the page's address decides (the owner's WebKit run).
   if (await asked.isVisible() && /\/plants\/new/.test(p.url())) await add().click({ timeout: 3_000 }).catch(() => undefined);
-  await expect(p).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await waitAdded(p);
 }
 /** A day on the machine's own calendar, as the app dates things: `toISOString()` is UTC and is tomorrow for four evening hours in the Americas (round thirty, R1-3). */
 export function localDay(offset: number): string {

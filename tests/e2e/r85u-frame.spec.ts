@@ -17,6 +17,7 @@ import { inject, type Row } from './helpers/inject';
 import { ready, syncRun } from './helpers/smoke';
 import { fromAddress } from './helpers/address';
 import { writeWait, allowWrites } from './helpers/pace';
+import { addAndWait } from './helpers/added';
 
 // The app's own routes only: no service worker stands between the page and what a route holds back.
 test.use({ serviceWorkers: 'block' });
@@ -151,8 +152,7 @@ test('A17, C7: a photograph the server fails to hand over is said on the status 
   await fromAddress(A);
   const a = await A.newPage();
   await a.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(a);
-  await a.getByRole('button', { name: /^Add/ }).click();
-  await expect(a).toHaveURL(/\/plants\/\d{4}-\d{4}$/, { timeout: 20_000 });
+  await addAndWait(a, () => a.getByRole('button', { name: /^Add/ }).click());
   const jpeg = await a.screenshot({ type: 'jpeg', quality: 60 });
   await a.locator('#acc-photo-file').setInputFiles({ name: 'a.jpg', mimeType: 'image/jpeg', buffer: jpeg });
   await expect(a.locator('#photo-timeline .strip li, .phgrid .ph').first()).toBeVisible();

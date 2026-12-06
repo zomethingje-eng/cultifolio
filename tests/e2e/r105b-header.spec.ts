@@ -15,6 +15,7 @@
  * "⟳" on a first visit with nothing to sync, and Add a bare "+"; Labels and Settings were in "More" alone.
  */
 import { test, expect, type Page, type Browser } from '@playwright/test';
+import { addAndWait } from './helpers/added';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -26,8 +27,7 @@ async function at(browser: Browser, baseURL: string | undefined, width: number, 
 /** A plant in the collection, added as a grower adds one. */
 async function addPlant(page: Page) {
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/, { timeout: 20_000 });
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
 }
 
 test('r105b 1: no label beside the wordmark on a list page; a detail page keeps its trail and Back', async ({ browser, baseURL }) => {

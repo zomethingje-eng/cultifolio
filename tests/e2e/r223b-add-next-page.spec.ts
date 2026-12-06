@@ -13,6 +13,7 @@
  */
 import { test, expect } from '@playwright/test';
 import { ready, addPlant } from './helpers/smoke';
+import { waitAdded } from './helpers/added';
 
 test.use({ serviceWorkers: 'block' });
 test.beforeEach(async ({ context }) => {
@@ -26,7 +27,7 @@ test('r223b 1: offline after the form opened, Add opens the plant\'s page and Un
   await page.waitForLoadState('networkidle');
   await context.setOffline(true);
   await addPlant(page);
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await waitAdded(page);
   const no = page.url().split('/').pop()!;
   const toast = page.locator('.toast');
   await expect(toast).toContainText(`Added as ${no}`);

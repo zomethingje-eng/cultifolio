@@ -7,6 +7,7 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 import { goneQuiet } from './helpers/settled';
+import { addAndWait } from './helpers/added';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -85,8 +86,7 @@ test('a pick that leaves typed words out files them as the name as received (the
   await row.click();
   await expect(input).toHaveValue('Copiapoa cinerea');
   await expect(page.locator('.picker .hint')).toContainText('“Copiapoa cinerea Pan de Azucar”, is kept as the name as received');
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await expect(page.locator('main')).toContainText('Copiapoa cinerea Pan de Azucar'); // base: the typed words gone
 });
 
@@ -101,8 +101,7 @@ test('a genus followed by a capitalised word that is no species is read as the g
   await page.getByRole('button', { name: /^Add/ }).click();
   await expect(input).toHaveValue("Echeveria 'Lola'"); // base: filed as the species "Echeveria lola" on the second Add
   await expect(page.locator('.picker .hint')).toContainText('read as the genus');
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await expect(page.locator('h1')).toContainText('Lola');
 });
 

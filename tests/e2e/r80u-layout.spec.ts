@@ -23,6 +23,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { ready, addPlant } from './helpers/smoke';
 import * as devalue from 'devalue';
+import { addAndWait } from './helpers/added';
 
 test.use({ serviceWorkers: 'block' });
 test.afterEach(async ({ page }) => { await page.unrouteAll({ behavior: 'ignoreErrors' }); });
@@ -151,8 +152,7 @@ test('r80u layout 12: the name check\'s line names the button as it reads, "Add 
   // first press armed, and the line had said "Add keeps exactly what you typed" of a press that filed nothing.)
   await expect(page.getByRole('button', { name: 'Add as typed' })).toBeVisible();
   await expect(page.locator('.picker .hint')).toContainText('press “Add as typed” to keep exactly what you typed');
-  await page.getByRole('button', { name: 'Add as typed' }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: 'Add as typed' }).click());
 });
 
 test('r80u layout 13: a page of the collection, drawn on the device, raises no warning about unused preloaded fonts; a server page still preloads them @phone', async ({ page, request }) => {

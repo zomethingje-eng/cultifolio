@@ -6,6 +6,7 @@
  * service is the site's /api/names, answered here by the test (GBIF is not reachable from the test server).
  */
 import { test, expect, type Page } from '@playwright/test';
+import { addAndWait } from './helpers/added';
 
 // The service worker is not under test here, and once it controls the page its fetches pass by `page.route`, so a later
 // request went to the real server (whose GBIF is out of reach: "did not answer") in a full run (round sixty-two, at the merge).
@@ -74,8 +75,7 @@ test('a qualifier and an unknown variety keep what was typed and file no key, an
   await expect(input).toHaveValue('Copiapoa cinerea var. invented');
   await expect(page.locator('.picker .pill', { hasText: 'filed as written, with no reference key' })).toBeVisible(); // base: GBIF 5384013, the species' key
   // One Add files it: a pick that filed no key on purpose is not asked about again.
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await expect(page.locator('h1')).toContainText('Copiapoa cinerea var. invented');
 });
 

@@ -12,6 +12,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { ready } from './helpers/smoke';
 import { allowWrites } from './helpers/pace';
+import { addAndWait } from './helpers/added';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -67,8 +68,7 @@ test('r119b 3: a plant added says "Added as" with Undo; one tap on a space chip 
   await page.getByRole('link', { name: 'Add one to my plants' }).click();
   await ready(page);
   await page.selectOption('#f-loc', { label: 'No space' });
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   const no = page.url().split('/').pop()!;
   const toast = page.locator('.toast');
   await expect(toast).toContainText(`Added as ${no}`);
@@ -87,8 +87,7 @@ test('r119b 4: Undo on "Added as" removes the plant and opens the list', async (
   allowWrites(30_000);
   await page.goto('/plants/new?species=Copiapoa%20cinerea'); await ready(page);
   await page.selectOption('#f-loc', { label: 'No space' });
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await page.locator('.toast').getByRole('button', { name: 'Undo' }).click();
   await expect(page).toHaveURL(/\/plants$/);
   await expect(page.locator('#first-ways')).toBeVisible();

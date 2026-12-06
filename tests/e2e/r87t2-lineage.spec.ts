@@ -16,6 +16,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { inject, type Row } from './helpers/inject';
 import { ready, localDay, more } from './helpers/smoke';
 import { allowWrites } from './helpers/pace';
+import { addAndWait } from './helpers/added';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -101,8 +102,7 @@ test('an offset added from its mother\'s page, and a graft line\'s plants: the l
   await expect(page.locator('#f-mother')).toHaveValue('rM');
   await expect(page.locator('#species-name')).toHaveValue('Haworthia truncata');
   await page.locator('#f-mother-how').selectOption('division');
-  await page.getByRole('button', { name: /^Add/ }).first().click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).first().click());
   await ready(page);
   await expect(page.locator('#lineage + table tr.par')).toContainText(`Taken from${Y}-0201 Haworthia truncata`);
   await expect(page.locator('#lineage + table tr.par')).toContainText('a division');
