@@ -72,7 +72,7 @@ test('r156b 4: the "not measured" and "not read" lines are outside any fold at b
       await expect(el, `${w}: ${t}`).toBeVisible();
       expect(await el.evaluate((e) => !!e.closest('details')), `${w}: ${t}`).toBe(false);
     }
-    await expect(page.locator('#six-ground #ground-unread')).toHaveText('Soil pH and texture: not read yet.');
+    await expect(page.locator('#six-ground #ground-unread')).toHaveText('Soil pH and texture: not in the reference yet.'); // 'not read yet' until round 225 (84.28)
   }
 });
 

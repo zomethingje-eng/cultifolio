@@ -81,14 +81,17 @@ describe('the cookies (H204; the cookie clause of the full detail)', () => {
     units.set('us');
     site.set({ lat: -33.9, lon: 18.4 });
     site.set(null);
+    site.setHemi('n'); // the hemisphere chosen with no location writes the same cookie (round 225; 84.13)
+    site.setHemi(null);
     const names = [...new Set(cookies.map((c) => c.split('=')[0]))].sort();
     expect(names.length, s.where).toBe(n);
     expect(names).toEqual(['cultifolio.hemi', 'cultifolio.units']);
     // "your units", "its hemisphere": each cookie's value is what the sentence says it holds.
     expect(s.text).toMatch(/your units/);
-    expect(s.text).toMatch(/once a location is set, its hemisphere/);
+    expect(s.text).toMatch(/once a location or a hemisphere is set, that hemisphere/); // 'once a location is set, its hemisphere' until round 225
     expect(cookies).toContain('cultifolio.units=us; path=/; max-age=31536000; samesite=lax; secure'); // Secure since round eighty-two (sent over HTTPS only)
     expect(cookies.filter((c) => c.startsWith('cultifolio.hemi=s;')).length).toBeGreaterThan(0); // a southern site, one letter
+    expect(cookies.filter((c) => c.startsWith('cultifolio.hemi=n;')).length).toBeGreaterThan(0); // a northern choice, one letter
     expect(cookies.filter((c) => c.startsWith('cultifolio.hemi=;') && /max-age=0/.test(c)).length).toBeGreaterThan(0); // no site, no hemisphere
     // Every cookie the code writes is written by these two stores (a third writer would be a third cookie).
     expect(source.filter((f) => /document\.cookie\s*=/.test(raw(f))).sort()).toEqual(['src/lib/ui/site.svelte.ts', 'src/lib/ui/units.svelte.ts']);

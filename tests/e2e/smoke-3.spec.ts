@@ -596,7 +596,7 @@ test('the hemisphere cookie rides only on species and compare pages, never on sy
   await ready(page);
   await page.getByLabel('Latitude').fill('-33.9');
   await page.getByLabel('Longitude').fill('18.4');
-  await page.locator('#site').locator('..').getByRole('button', { name: 'Save site', exact: true }).click();
+  await page.locator('#site').locator('..').getByRole('button', { name: 'Save location', exact: true }).click(); // 'Save site' until round 225 (84.16)
   await expect(page.getByText('Saved on this device.')).toBeVisible();
   const on = async (path: string) => { await page.goto(path); return page.evaluate(() => document.cookie); };
   expect(await on('/species/copiapoa-cinerea')).toContain('cultifolio.hemi=s');
@@ -1690,7 +1690,7 @@ test('round fifty-four: a site set in Settings is watched without a reload, and 
   await ready(page);
   await page.fill('#site-lat', '40.38');
   await page.fill('#site-lon', '-80.05');
-  await page.getByRole('button', { name: 'Save site', exact: true }).click();
+  await page.getByRole('button', { name: 'Save location', exact: true }).click(); // 'Save site' until round 225 (84.16)
   await expect(page.getByText('Saved on this device.')).toBeVisible();
   await page.locator('.topseg a', { hasText: 'My plants' }).click();
   await expect(page.locator('#frostbar')).toContainText('Frost forecast');

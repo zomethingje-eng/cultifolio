@@ -84,9 +84,9 @@ describe('r186a 3: under the six cards, the site in one line; the soil in its pa
     expect(h.indexOf('id="site-line"')).toBeGreaterThan(h.indexOf('class="hrec'));
     expect(h.indexOf('id="site-line"')).toBeLessThan(h.indexOf('class="useg'));
   });
-  it('"Soil pH and texture: not read yet." is in the Ground panel alone', () => {
+  it('"Soil pH and texture: not in the reference yet." is in the Ground panel alone', () => {
     const panel = /<details class="sixpanel m-ground[\s\S]*?<\/details>/.exec(h)![0];
-    expect(text(panel)).toContain('Soil pH and texture: not read yet.');
+    expect(text(panel)).toContain('Soil pH and texture: not in the reference yet.'); // 'not read yet' until round 225 (84.28)
     expect(text(h.replace(panel, '')).includes('Soil pH and texture')).toBe(false);
   });
   it('each panel is named by its card, whose button has the id Escape returns the focus to', () => {

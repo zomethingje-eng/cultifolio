@@ -176,7 +176,7 @@
   });
   /** Round 186 (the review hand-off's 71.16, REVIEW round 71): what is not read of the ground, in the Ground panel only; a
    *  caveat about something absent was among the six headline answers on every climate page. */
-  const groundUnread = $derived(six?.ground.range || six?.ground.m == null ? 'Soil pH and texture: not read yet.' : 'Range across the cells: not read yet. Soil pH and texture: not read yet.');
+  const groundUnread = $derived(six?.ground.range || six?.ground.m == null ? 'Soil pH and texture: not in the reference yet.' : 'Range across the cells: not in the reference yet. Soil pH and texture: not in the reference yet.');
 </script>
 
 {#snippet fig(s: string)}{@const p = vu(s)}<b class="fig">{p[0]}{#if p[1]}<small>{' '}{p[1]}</small>{/if}</b>{/snippet}
