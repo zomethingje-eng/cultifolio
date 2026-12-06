@@ -144,7 +144,7 @@ test('r210b 4: a windowsill set here; its night drawn over its winter months onl
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page).toHaveURL(/\/species\/copiapoa-cinerea#year-panel$/);
   await ready(page);
-  await expect(page.locator('#growing-windowsill p[data-k=light]')).toContainText('296 µmol/m²/s for 8 h is 8.5 mol a day');
+  await expect(page.locator('#growing-windowsill p[data-k=light]')).toContainText('296 µmol/m²/s for 8 h is 8.5 mol/m²/day');
 });
 
 test('r210b 5: no panel says the plant needs, tolerates, is hardy or will do anything', async ({ page }) => {
