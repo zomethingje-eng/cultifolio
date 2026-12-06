@@ -109,6 +109,17 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 225,
+    date: '2026-12-06',
+    reader: 'A grower in the south can say so without giving a location, and labels on A4 come in three sizes.',
+    lines: [
+      'Under a habitat\'s year chart, and in Settings, "I grow in the north" or "in the south": the months follow it until a location is set, and it is kept on this device.',
+      'A plant\'s growing-season suggestion says what the habitat is: its cooler six months, read as its growing season, not that the plant grows in them.',
+      'The soil is "not in the reference yet", and the front page\'s temperatures are read at a typical spot, as the species page says.',
+      'Two A4 label sheets, Avery L7163 and L7651, beside L7160; the site says it is in English, with botanical names throughout.'
+    ]
+  },
+  {
     n: 221,
     date: '2026-12-06',
     reader: 'Each thing in the tracker now has one name: a batch, your wanted list, your location, a stock check.',

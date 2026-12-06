@@ -74,7 +74,7 @@ test('r186b 3: at 390 px a tapped card\'s panel opens inside the screen; Escape 
   await ground.click();
   await expect(page.locator('#six-ground')).toHaveJSProperty('open', true);
   await expect.poll(() => page.locator('#six-ground').evaluate((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; })).toBe(true);
-  await expect(page.locator('#six-ground #ground-unread')).toHaveText('Soil pH and texture: not read yet.');
+  await expect(page.locator('#six-ground #ground-unread')).toHaveText('Soil pH and texture: not in the reference yet.'); // 'not read yet' until round 225 (84.28)
   await page.keyboard.press('Escape');
   await expect(page.locator('#six-ground')).toHaveJSProperty('open', false);
   await expect(ground).toBeFocused();

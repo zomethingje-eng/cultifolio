@@ -82,7 +82,7 @@ test('an unreachable reference is "not reached", never "not in the reference"', 
   await page.getByRole('button', { name: /^Add/ }).click();
   await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
   const acc = page.url().split('/').pop()!;
-  await page.goto(`/plants/${acc}`);
+  await page.goto(`/plants/${acc}`); await ready(page); // round 225: it read the card before the page had started (once in Chromium, in a five-engine run)
   const t = page.locator('.card', { hasText: 'Habitat rain season' });
   await expect(t).toContainText('Reference not reached');
   await expect(t).toContainText('could not be reached from here; nothing is known either way');
@@ -116,7 +116,7 @@ test('the species page carries the envelope: median with its span, the cells it 
   const t = page.locator('.card', { hasText: 'Habitat rain season' });
   await page.locator('#habitat > summary').click(); // folded under the log since round fifty-eight
   await expect(t).toContainText('No rainy season to read');
-  await expect(t).toContainText("72 mm of rain in the median year; the temperature rule's cooler six months May–Oct (S), shifted to the north (no location set): Nov–Apr (CHELSA).");
+  await expect(t).toContainText("72 mm of rain in the median year; the temperature rule's cooler six months May–Oct (S), shifted to the north (no location or hemisphere set): Nov–Apr (CHELSA).");
   await expect(t.getByRole('link', { name: 'Cultivation on its species page' })).toBeVisible(); // 'The sheet' until round 221 (84.15)
   await expect(t).not.toContainText(/Rest expected|Growth expected|Water when/);
 });
@@ -470,7 +470,7 @@ test('a forecast source that does not answer is "not checked" in a plain notice 
   await ready(page);
   await page.fill('#site-lat', '40.38');
   await page.fill('#site-lon', '-80.05');
-  await page.getByRole('button', { name: 'Save site', exact: true }).click();
+  await page.getByRole('button', { name: 'Save location', exact: true }).click(); // 'Save site' until round 225 (84.16)
   await expect(page.getByText('Saved on this device.')).toBeVisible();
   await page.goto('/today');
   await expect(page.getByText('Your location: 40.38, -80.05')).toBeVisible();

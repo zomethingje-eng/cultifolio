@@ -64,7 +64,7 @@
   import { plantHref, batchHref } from '$lib/db/links';
   import PlantName from '$lib/ui/PlantName.svelte';
   import { plantLabel } from '$lib/ui/plant-label';
-  import { readerLat } from '$lib/ui/site.svelte';
+  import { readerLat, readerFrom } from '$lib/ui/site.svelte';
   import { habitatMonth } from '$climate/habitat-month';
   import type { Accession } from '$lib/db/types';
   import PhotoTimeline from '$lib/ui/grow/PhotoTimeline.svelte'; // round sixty, agent F: the photo strip; by its own path, not the barrel (round sixty-one; a11y 3)
@@ -457,7 +457,9 @@
     const southHere = (hereLat ?? 40) < 0;
     const here = runs(forReader(y, hereLat ?? 40), 'short');
     const home = `${runs(y.growMonths, 'short')} (${y.south ? 'S' : 'N'})`;
-    const shift = `shifted to ${cond?.lat != null ? 'this space' : hereLat != null ? 'your location' : 'the north'}${hereLat == null ? ' (no location set)' : ''}: ${here}`;
+    // Named by where the hemisphere came from (round 225; 84.13): a hemisphere the grower chose is said as theirs.
+    const from = cond?.lat != null ? 'space' : readerFrom(collection.locations);
+    const shift = `shifted to ${from === 'space' ? 'this space' : from === 'site' ? 'your location' : from === 'choice' ? 'your hemisphere, as you said' : from === 'spaces' ? "your spaces' hemisphere" : 'the north'}${from == null ? ' (no location or hemisphere set)' : ''}: ${here}`;
     // The median year's total, named as that: the species page's glance card shows the median of the cells' own yearly
     // totals, a different figure (round sixty-three; the fix pass, R2 1).
     if (y.none) return { label: 'No season to read', note: `${rain(y.annualMm, u)} of rain in the median year and a flat temperature curve (${deltaT(y.rangeT, u)} of range): no rainy season and no cooler half (CHELSA).` };

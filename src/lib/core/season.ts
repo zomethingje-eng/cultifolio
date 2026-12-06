@@ -86,7 +86,7 @@ export const seasonWords = (s: Season): string => (s === 'winter' ? 'a winter-gr
 /** The rule behind a suggestion, in the species page's words. */
 export function ruleWords(s: SeasonSuggestion, u: Units = 'metric'): string {
   if (s.rule === 'spread') return "by the rain rule of its species page: 70% of the habitat's rain takes eight months or more, so no dry season is read";
-  if (s.rule === 'cool') return `by the temperature rule of its species page (under ${ruleRain(120, u)} of rain a year): it grows in the habitat's cooler six months, ${runs(s.grow)}, here`;
+  if (s.rule === 'cool') return `by the temperature rule of its species page (under ${ruleRain(120, u)} of rain a year): the habitat's cooler six months are ${runs(s.grow)} here, read as its growing season`; // 'it grows in the habitat's cooler six months' until round 225 (84.19): the site says what the habitat is, never what the plant does
   return `by the rain rule of its species page: 70% of the habitat's rain falls in ${runs(s.grow)}, here, read as a ${s.season} growing season`;
 }
 

@@ -103,7 +103,7 @@
   const batchIn = $derived(batch ? { ...batch, germinated: stats?.germinated, lost: stats?.lost } : undefined);
   // Round 189 (65.23): the hemisphere chosen is kept with the grower's name, and stays a choice that can be changed.
   let hemiChosen = $state<'north' | 'south' | null>(untrack(() => collection.growerHemisphere));
-  const hemisphere = $derived<'north' | 'south' | null>(hemiChosen ?? (site.current ? (site.current.lat < 0 ? 'south' : 'north') : space?.lat != null ? (space.lat < 0 ? 'south' : 'north') : null));
+  const hemisphere = $derived<'north' | 'south' | null>(hemiChosen ?? (site.current ? (site.current.lat < 0 ? 'south' : 'north') : site.hemi ? (site.hemi === 's' ? 'south' : 'north') : space?.lat != null ? (space.lat < 0 ? 'south' : 'north') : null));
 
   let leaveOut = $state<Set<Chip>>(new Set());
   const toggle = (c: Chip) => { const n = new Set(leaveOut); if (n.has(c)) n.delete(c); else n.add(c); leaveOut = n; };

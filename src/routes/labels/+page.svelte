@@ -46,6 +46,12 @@
     { k: '5163', label: 'Avery 5163 · 10 per sheet · 4 × 2 in', page: [215.9, 279.4], cols: 2, rows: 5, w: 101.6, h: 50.8, left: 4.0, top: 12.7, gapX: 4.7, gapY: 0, qr: true },
     { k: '5167', label: 'Avery 5167 · 80 per sheet · 1¾ × ½ in (pot rim)', page: [215.9, 279.4], cols: 4, rows: 20, w: 44.45, h: 12.7, left: 7.62, top: 12.7, gapX: 7.62, gapY: 0, qr: false }, // 0.3 in each side and between: 7.3 and 7.6 set every column a third of a millimetre left (round sixty-two; A36)
     { k: 'L7160', label: 'Avery L7160 · 21 per sheet · 63.5 × 38.1 mm (A4)', page: [210, 297], cols: 3, rows: 7, w: 63.5, h: 38.1, left: 7.2, top: 15.1, gapX: 2.5, gapY: 0, qr: true },
+    // Round 225 (the review hand-off's 84.29): the A4 stocks beside 5163 and 5167, so a grower on A4 has the same three
+    // sizes. The margins are what the page leaves around the labels and the gaps between them: L7163, 2 by 7 at 99.1 by
+    // 38.1 mm with 2.5 mm between the columns; L7651, 5 by 13 at 38.1 by 21.2 mm with 2.5 mm between, too small for a code
+    // beside the words, as 5167 is.
+    { k: 'L7163', label: 'Avery L7163 · 14 per sheet · 99.1 × 38.1 mm (A4)', page: [210, 297], cols: 2, rows: 7, w: 99.1, h: 38.1, left: 4.65, top: 15.15, gapX: 2.5, gapY: 0, qr: true },
+    { k: 'L7651', label: 'Avery L7651 · 65 per sheet · 38.1 × 21.2 mm (A4, small)', page: [210, 297], cols: 5, rows: 13, w: 38.1, h: 21.2, left: 4.75, top: 10.7, gapX: 2.5, gapY: 0, qr: false },
     { k: 'strip', label: 'Strips to cut · 70 × 18 mm · 3 across', page: [215.9, 279.4], cols: 3, rows: 14, w: 70, h: 18, left: 3, top: 10, gapX: 2, gapY: 1, qr: true },
     // Label tape for a P-touch-style printer (round eighty-seven, t3; plan F10): one label a page, the page the tape's
     // width high and the label's length wide, so the printer's own dialog, set to the tape, prints each label as it is.

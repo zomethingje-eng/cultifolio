@@ -277,7 +277,7 @@
 <h2 class="sec" id="site">Your location</h2>
 <div class="cult">
   <div class="body">
-    <p class="small" style="margin: 0 0 10px">Where you grow: the frost watch reads its forecast here, and the months in the notes follow its hemisphere.{#if !site.current && benches.length}{' '}Until it is set, the first space with coordinates decides the hemisphere for the months; the frost watch here and on the front page needs the site itself, and a space with coordinates is watched on its own page regardless.{/if}</p>
+    <p class="small" style="margin: 0 0 10px">Where you grow: the frost watch reads its forecast here, and the months in the notes follow its hemisphere.{#if !site.current && benches.length}{' '}Until it is set, the hemisphere below, or else the first space with coordinates, decides the months; the frost watch here and on the front page needs the location itself, and a space with coordinates is watched on its own page regardless.{/if}</p>
     <!-- Placeholders that read as examples, muted, not as figures already set (round fifty-eight; the grower review). -->
     <div class="fields">
       <label><span>Name</span><input type="text" bind:value={siteName} placeholder="e.g. home, the greenhouse" maxlength={SITE_NAME_MAX} /></label>
@@ -287,7 +287,7 @@
     <p class="hint">North and east are positive, south and west negative.</p>
     <p class="small muted" id="site-why" style="margin: 0 0 6px">{LOCATION_WHY}</p>
     <div class="row">
-      <button class="btn pri" type="button" onclick={saveSite}>Save site</button>
+      <button class="btn pri" type="button" onclick={saveSite}>Save location</button>
       <button class="btn" type="button" onclick={locate} disabled={locating}>{locating ? 'Locating…' : 'Use my location'}</button>
       {#if benches.length}
         <label class="inline"><span>or a space:</span><select onchange={(e) => useBench((e.currentTarget as HTMLSelectElement).value)}><option value="">choose</option>{#each benches as b (b.id)}<option value={b.id}>{b.name}</option>{/each}</select></label>
@@ -298,6 +298,14 @@
     <TownSearch id="site-town" onpick={(p) => { lat = String(p.lat); lon = String(p.lon); siteName = p.short; saveSite(); }} />
     {#if siteMsg}<p class="small muted" role="status" style="margin: 8px 0 0">{siteMsg}</p>{/if}
     {#if site.current}<p class="small muted" style="margin: 8px 0 0">Set: {site.current.name ? site.current.name + ', ' : ''}{site.current.lat}, {site.current.lon} · <a href="/today#frost">frost watch</a>.</p>{/if}
+    <!-- Round 225 (the review hand-off's 84.13): the hemisphere alone, for a grower who gives no location. Kept on this device. -->
+    <fieldset class="opt hemi" id="pref-hemi">
+      <legend class="small">Your hemisphere, with no location</legend>
+      <label class="check"><input type="radio" name="hemi" checked={site.hemi === null} onchange={() => site.setHemi(null)} /><span>Not said (north is assumed)</span></label>
+      <label class="check"><input type="radio" name="hemi" checked={site.hemi === 'n'} onchange={() => site.setHemi('n')} /><span>I grow in the north</span></label>
+      <label class="check"><input type="radio" name="hemi" checked={site.hemi === 's'} onchange={() => site.setHemi('s')} /><span>I grow in the south</span></label>
+      <p class="hint">The months on species pages and your plants' pages follow it. {site.current ? 'Your location is set, so its hemisphere is read instead.' : 'A location, once set, is read instead.'} Kept on this device.</p>
+    </fieldset>
   </div>
 </div>
 
@@ -475,6 +483,8 @@
   .body :global(.seg) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: min(100%, 440px); border-radius: var(--r); }
   .body :global(.seg > button) { white-space: normal; overflow-wrap: anywhere; justify-content: center; text-align: center; padding: 6px 8px; line-height: 1.25; }
   /* One option per line, its name above and its hint under it (round fifty-eight; the grower review). */
+  fieldset.hemi { border: 0; padding: 0; margin: 14px 0 0; }
+  fieldset.hemi legend { padding: 0; font-weight: 600; color: var(--ink); }
   .opt + .opt { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rule); }
   .optlab { margin: 0 0 8px; font-size: var(--fs-md); font-weight: 600; color: var(--ink); }
   .hint { margin: 6px 0 0; font-size: var(--fs-md); line-height: 1.5; color: var(--ink3); }
