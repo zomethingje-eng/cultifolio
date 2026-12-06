@@ -92,11 +92,11 @@ describe('r87p data 3: how to cite it', () => {
 });
 
 describe('r87p data 4: the derived dataset', () => {
-  it('the DOI GBIF gave on registering it (14 November 2026), a DOI as the pages take one', () => {
-    expect(GBIF_DERIVED_DOI).toBe('10.15468/dd.pmx97y');
-    expect(doiOf(GBIF_DERIVED_DOI)).toBe('10.15468/dd.pmx97y');
+  it('the DOI GBIF gave on registering it (6 December 2026, round 227; first 14 November), a DOI as the pages take one', () => {
+    expect(GBIF_DERIVED_DOI).toBe('10.15468/dd.wewc53'); // round 227: registered again, 6 December 2026
+    expect(doiOf(GBIF_DERIVED_DOI)).toBe('10.15468/dd.wewc53');
     // As GBIF's API gave them back: its citation, and the datasets and records summed over its list.
-    expect(GBIF_DERIVED).toEqual({ citation: 'Derived dataset GBIF.org (14 November 2026) Filtered export of GBIF occurrence data', datasets: 2264, records: 908964, counted: '2026-11-13' });
+    expect(GBIF_DERIVED).toEqual({ citation: 'Derived dataset GBIF.org (6 December 2026) Filtered export of GBIF occurrence data', datasets: 4377, records: 2999104, counted: '2026-12-06' });
   });
   it('its section is drawn only with the DOI', () => {
     const src = readFileSync('src/routes/about/data/+page.svelte', 'utf8');

@@ -114,7 +114,8 @@ export const ROUNDS: readonly Round[] = [
     reader: "The downloadable dataset's derived figures now carry a licence: CC BY-NC 4.0, as the author decided.",
     lines: [
       'The habitat climates, seasons and cold floors rest partly on records whose licence allows no commercial use, so the dataset export releases them under CC BY-NC 4.0.',
-      "No copy has been deposited yet; each source's own part keeps its own licence."
+      "No copy has been deposited yet; each source's own part keeps its own licence.",
+      'The records read through GBIF's search are cited by a new GBIF derived dataset, registered on 6 December 2026: 4,377 datasets, 2,999,104 records.'
     ]
   },
   {

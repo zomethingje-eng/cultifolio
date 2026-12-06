@@ -53,9 +53,9 @@ test('r87p 2: /about/data reads the corpus served: its id for the citation, the 
   // Round ninety: the derived dataset registered on 14 November 2026, linked and cited as GBIF gives its citation (before:
   // no section).
   await expect(page.locator('#derived')).toHaveText("The records read through GBIF's search");
-  await expect(page.locator('a[href="https://doi.org/10.15468/dd.pmx97y"]')).toBeVisible();
-  await expect(page.locator('article')).toContainText('It names each of the 2,264 datasets those 908,964 records came from, counted from the pages as built on 13 November 2026.');
-  await expect(page.locator('#derived-cite')).toHaveText('Derived dataset GBIF.org (14 November 2026) Filtered export of GBIF occurrence data https://doi.org/10.15468/dd.pmx97y');
+  await expect(page.locator('a[href="https://doi.org/10.15468/dd.wewc53"]')).toBeVisible();
+  await expect(page.locator('article')).toContainText('It names each of the 4,377 datasets those 2,999,104 records came from, counted from the pages as built on 6 December 2026.');
+  await expect(page.locator('#derived-cite')).toHaveText('Derived dataset GBIF.org (6 December 2026) Filtered export of GBIF occurrence data https://doi.org/10.15468/dd.wewc53');
   await expect(page.locator('a[href="https://github.com/zomethingje-eng/cultifolio"]').first()).toBeVisible();
 });
 
