@@ -9,6 +9,10 @@
  *    statically; the collection's own pages are not weighed; a page within the budget passes (scripts/check-bundle.mjs,
  *    run on a made-up build, as r62h runs it).
  *
+ * 5. The service worker's install still fetches the root layout and the collection's code: the layout's node, which now has
+ *    a universal load (+layout.ts, imported first in its generated source), is read by its component's route, so it
+ *    matches the offline routes (merge6's gate: r172b 3 timed out offline in Chromium; on 6752374 this FAILED).
+ *
  * On 8f13643: 1 FAILED (no such module); 2 FAILED (no fetchesAtIdle); 3 FAILED (no such module); 4 FAILED (the gate
  * weighed nothing: the 300 kB page and the page reaching the store both passed).
  */
@@ -25,6 +29,7 @@ import * as vault from '$lib/db/vault';
 import * as seal from '$lib/db/seal';
 import { fetchesAtIdle } from '$lib/ui/ref/after-lead';
 import { mapLine, photosLine } from '$lib/ui/ref/print-gaps';
+import { routeFromSource, offlineBuild } from '../../scripts/offline-files.mjs';
 
 describe('r208a 1: the collection code, loaded once on demand', () => {
   it('fills the bindings with the modules themselves, once', async () => {
@@ -114,5 +119,24 @@ describe("r208a 4: the build's check of a first download", () => {
     const r = run();
     expect(r.code).toBe(1);
     expect(r.out).toContain('src/routes/+page.svelte loads the chunk collection.svelte with its first download');
+  });
+});
+
+describe("r208a 5: the install fetches the layout and the collection's code", () => {
+  it("reads a node with a universal load by its component's route", () => {
+    expect(routeFromSource('import * as universal from "../../../../src/routes/+layout.ts";\nexport { universal };\nexport { default as component } from "../../../../src/routes/+layout.svelte";\n')).toBe('src/routes/+layout.svelte');
+    expect(routeFromSource('export { default as component } from "../../../../src/routes/plants/+page.svelte";\n')).toBe('src/routes/plants/+page.svelte');
+    expect(routeFromSource('import * as universal from "../../../../src/routes/about/+page.ts";\nexport { universal };\n')).toBe('src/routes/about/+page.ts');
+  });
+  it('walks the layout and what $lib/db/open loads on demand', () => {
+    const m = {
+      '.svelte-kit/generated/client-optimized/nodes/0.js': { file: 'n0.js', isEntry: true, imports: ['_open.js'] },
+      '_open.js': { file: 'open.js', dynamicImports: ['src/lib/sync/engine.svelte.ts', '_store.js'] },
+      'src/lib/sync/engine.svelte.ts': { file: 'engine.js', isDynamicEntry: true },
+      '_store.js': { file: 'store.js' }
+    };
+    const src: Record<string, string> = { '.svelte-kit/generated/client-optimized/nodes/0.js': 'import * as universal from "../../../../src/routes/+layout.ts";\nexport { default as component } from "../../../../src/routes/+layout.svelte";\n' };
+    const files = offlineBuild(m, (k: string) => (src[k] ? routeFromSource(src[k]) : null));
+    expect(files).toEqual(expect.arrayContaining(['n0.js', 'open.js', 'engine.js', 'store.js']));
   });
 });

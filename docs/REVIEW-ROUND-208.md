@@ -152,3 +152,19 @@ on the test corpus:
 
 - No dossier or index is rebuilt; nothing the corpus holds changes.
 - The whole gate is merge6's, the coordinator's.
+
+## Fixed after merge6's gate (6 December 2026)
+
+- **Offline (r172b 3 timed out in Chromium).** The service worker's install list (scripts/offline-files.mjs) reads each
+  generated node's route from its first `src/routes` import. This round's `+layout.ts` made the root layout's node import
+  its universal load first, so the node read as `src/routes/+layout.ts`, which the offline routes do not name. The
+  install then left out the layout's own node and its imports, 15 files (235 against 250 on this build), and a
+  collection page opened offline waited for them. `routeFromNode` now reads a node by its component's route
+  (`routeFromSource`). r208a 5 holds it: a node with a universal load is read as its component, and the install walks
+  the layout and what `$lib/db/open` loads on demand. r172b and r80u passed after, in Chromium, with no retry.
+- **r208b 2 in WebKit and Firefox (held 0).** The page was right; the test was not. Its second visit to /plants took
+  the store's chunks from the engine's memory cache, which no route sees (Playwright's route turns Chromium's cache off,
+  not the others'). The held visit is now a new context carrying the first one's collection
+  (`storageState({ indexedDB: true })`), so the chunks are asked of the network in every engine. After the hold, the
+  plant is shown in each engine. r208b in every engine, three times, no retry: 42 of 42.
+- Both were run on track-b's tree with round 210's work beside them, uncommitted; neither touches it.
