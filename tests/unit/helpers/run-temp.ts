@@ -20,7 +20,7 @@ export function enter(env: NodeJS.ProcessEnv = process.env, under = tmpdir()): s
 }
 
 /** Remove the run's folder and put the variables back as they were. */
-export function leave(dir: string, before: Pick<NodeJS.ProcessEnv, 'TEMP' | 'TMP' | 'TMPDIR'>, env: NodeJS.ProcessEnv = process.env): void {
+export function leave(dir: string, before: Partial<Record<'TEMP' | 'TMP' | 'TMPDIR', string>>, env: NodeJS.ProcessEnv = process.env): void {
   for (const k of ['TEMP', 'TMP', 'TMPDIR'] as const) {
     if (before[k] === undefined) delete env[k];
     else env[k] = before[k];
