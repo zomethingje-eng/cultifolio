@@ -140,7 +140,7 @@ if (stop) console.log(`predeploy: it stops after ${stop} test${stop === 1 ? '' :
 const first = tier && !extra.length ? riskyFirst() : [];
 let status;
 if (first.length) {
-  console.log(`predeploy: first, ${first.length} spec file${first.length === 1 ? '' : 's'} the round changed or the last gate failed: ${first.join(', ')}`);
+  console.log(`predeploy: first, ${first.length} spec file${first.length === 1 ? '' : 's'} the round changed, the last gate failed or that hold a budget: ${first.join(', ')}`);
   status = playwright([...args, '--pass-with-no-tests'], { ...env, PW_FIRST_FILES: globsOf(first).join(',') });
   if (status === 0) {
     console.log('predeploy: those passed first time; now the rest of the run, without them');

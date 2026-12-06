@@ -7,7 +7,8 @@
  * want of the module.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { specsOf, firstFiles, globsOf, stopAfter } from '../../scripts/predeploy-order.mjs';
+import { specsOf, firstFiles, globsOf, stopAfter, BUDGET_SPECS } from '../../scripts/predeploy-order.mjs';
+import { existsSync } from 'node:fs';
 
 describe('r215g 1: which spec files run first', () => {
   it('only spec files directly under tests/e2e, once each, in order', () => {
@@ -15,8 +16,18 @@ describe('r215g 1: which spec files run first', () => {
   });
   it('the changed and the last failed together, leaving out a file since deleted', () => {
     const exists = (p: string) => p !== 'tests/e2e/gone.spec.ts';
-    expect(firstFiles({ changed: ['tests/e2e/r2.spec.ts', 'tests/e2e/gone.spec.ts'], failed: ['tests/e2e/r1.spec.ts', 'tests/e2e/r2.spec.ts'], exists })).toEqual(['tests/e2e/r1.spec.ts', 'tests/e2e/r2.spec.ts']);
-    expect(firstFiles({ changed: [], failed: [], exists })).toEqual([]);
+    expect(firstFiles({ changed: ['tests/e2e/r2.spec.ts', 'tests/e2e/gone.spec.ts'], failed: ['tests/e2e/r1.spec.ts', 'tests/e2e/r2.spec.ts'], exists, budget: [] })).toEqual(['tests/e2e/r1.spec.ts', 'tests/e2e/r2.spec.ts']);
+    expect(firstFiles({ changed: [], failed: [], exists, budget: [] })).toEqual([]);
+  });
+  // 6 December 2026 (the owner's rules after merge6): r80u's file count, r62a's shift and r156b's first screen broke in
+  // merge6 with none of their files changed, and each was found only in the second pass. Before: firstFiles had no
+  // budget list and BUDGET_SPECS did not exist; both checks below FAILED.
+  it('the budget specs run first even when nothing changed and nothing failed, each once, and every one exists', () => {
+    const all = () => true;
+    expect(firstFiles({ changed: [], failed: [], exists: all })).toEqual([...BUDGET_SPECS].sort());
+    expect(firstFiles({ changed: ['tests/e2e/r80u-offline.spec.ts'], failed: [], exists: all }).filter((f) => f.endsWith('r80u-offline.spec.ts'))).toHaveLength(1);
+    for (const f of ['r62a-interface', 'r80u-offline', 'r156b-first-screen']) expect(BUDGET_SPECS).toContain(`tests/e2e/${f}.spec.ts`);
+    for (const f of BUDGET_SPECS) expect(existsSync(f), f).toBe(true);
   });
   it('each file matched by its own name, so the second pass leaves out exactly those', () => {
     expect(globsOf(['tests/e2e/r161a-growers-look.spec.ts'])).toEqual(['**/r161a-growers-look.spec.ts']);
