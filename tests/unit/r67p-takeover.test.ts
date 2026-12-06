@@ -37,7 +37,7 @@ describe('onTakeOver: what a page does when a new build takes it over', () => {
   });
   it('the layout decides by onTakeOver, with the typed flag, the focus and the vault writes', () => {
     const layout = readFileSync('src/routes/+layout.svelte', 'utf8');
-    expect(layout).toMatch(/onTakeOver\(\{ servedByOld, askedSkip: takingOver, build: v, version, sinceStart: performance\.now\(\), typed: typedHere \|\| typing\(document\.activeElement\), writing: vaultWritesInFlight\(\) \}\)/);
+    expect(layout).toMatch(/onTakeOver\(\{ servedByOld, askedSkip: takingOver, build: v, version, sinceStart: performance\.now\(\), typed: typedHere \|\| typing\(document\.activeElement\), writing: vault\.vaultWritesInFlight\(\) \}\)/); // `vault.`: read through $lib/db/open since round 208
     expect(layout).not.toMatch(/if \(!takingOver \|\| !servedByOld\) return/);
     expect(layout).not.toMatch(/performance\.now\(\) < 4000\) location\.reload/);
     expect(layout).toMatch(/addEventListener\('input', mark, \{ capture: true \}\)/);

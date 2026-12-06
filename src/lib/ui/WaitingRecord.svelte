@@ -4,8 +4,8 @@
    * whose only missing field is its status, while nothing is set aside on Sync) the one default it is safe to write.
    * It used to be told it was removed, or that there was no such record (round thirty-seven, R1-4; round thirty-eight, R1-1, R1-3).
    */
-  import { sync } from '$lib/sync/engine.svelte';
-  import { collection } from '$lib/db/collection.svelte';
+  import { sync } from '$lib/db/open';
+  import { collection } from '$lib/db/open';
   import { toast } from '$lib/ui/toast.svelte';
   import StateNote from '$lib/ui/StateNote.svelte';
   import Parked from '$lib/ui/Parked.svelte';

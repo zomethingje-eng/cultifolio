@@ -11,7 +11,7 @@
  */
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
-import { collection } from '$lib/db/collection.svelte';
+import { collection } from '$lib/db/open';
 import { pins, pin, unpin, markSeen } from './recent';
 import { keysOf } from './data';
 import { sinceOf, type Since } from './since';

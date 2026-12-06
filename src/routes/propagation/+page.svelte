@@ -5,7 +5,7 @@
   import { accNo, sowNo } from '$lib/db/types';
   import PageHead from '$lib/ui/PageHead.svelte';
   import ToggleGroup from '$lib/ui/ToggleGroup.svelte';
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import Opening from '$lib/db/Opening.svelte';
   import { PROP_METHODS } from '$lib/db/types';
   import { plantHref, batchHref } from '$lib/db/links';

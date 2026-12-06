@@ -5,8 +5,8 @@
   import { keepSheet, storageWords } from '$lib/ui/grow/keep-sheet.svelte';
   import { imgUrl } from '$core/img';
   import { photoAt } from '$dossier/photo-size'; // round 206 (78.5): a row's 40 px from the square size, a tile from the small
-  import { sync } from '$lib/sync/engine.svelte';
-  import { collection } from '$lib/db/collection.svelte';
+  import { sync } from '$lib/db/open';
+  import { collection } from '$lib/db/open';
   import Opening from '$lib/db/Opening.svelte';
   import StateNote from '$lib/ui/StateNote.svelte';
   import { localDate, daysBetween } from '$core/dates';

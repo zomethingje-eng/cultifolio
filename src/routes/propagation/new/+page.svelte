@@ -12,7 +12,7 @@
   import { accNo, sowNo } from '$lib/db/types';
   import { page } from '$app/state';
   import { onMount } from 'svelte';
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { today as day } from '$lib/ui/day.svelte';
   import SpeciesPicker from '$lib/ui/SpeciesPicker.svelte';
   import { settlePlaces } from '$lib/ui/places-pending';

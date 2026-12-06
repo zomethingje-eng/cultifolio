@@ -14,7 +14,7 @@
   import LocationPicker from '$lib/ui/LocationPicker.svelte';
   import SpeciesName from '$lib/ui/SpeciesName.svelte';
   import { setCrumb } from '$lib/ui/crumb.svelte';
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { accNo } from '$lib/db/types';
   import { getMeta } from '$lib/db/vault';
   import { localDate } from '$core/dates';
@@ -33,7 +33,7 @@
   import { fillsOf, fillWords, plantsOfDone } from '$lib/import/fill';
   import { keepImport, forgetImport } from '$lib/import/undo';
   import { backupReminder } from '$lib/ui/backup-reminder.svelte';
-  import { sync } from '$lib/sync/engine.svelte';
+  import { sync } from '$lib/db/open';
   /** Safari's autocorrect off on the pasted lists (round 219; 84.6): it rewrote Latin names. Spread, since Svelte's types know it on an input but not a textarea. */
   const NO_AUTOCORRECT: Record<string, string> = { autocorrect: 'off' };
 

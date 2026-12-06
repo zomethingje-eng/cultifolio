@@ -19,7 +19,7 @@
   import { accNo, PROP_METHODS } from '$lib/db/types';
   import { page } from '$app/state';
   import QRCode from 'qrcode';
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import Opening from '$lib/db/Opening.svelte';
   import { kindOf, sowNo, type Accession, type Sowing } from '$lib/db/types';
   /**

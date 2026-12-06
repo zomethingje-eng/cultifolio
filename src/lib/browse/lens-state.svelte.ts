@@ -4,7 +4,7 @@
  * (Lens.svelte) and the results it marks (BrowseView): which of the page's species are the grower's, and whether the
  * results show all, the grower's or the others. All of it in this tab; none of it in the address or any request.
  */
-import { collection } from '$lib/db/collection.svelte';
+import { collection } from '$lib/db/open';
 import { entriesOr, isUnreached } from '$lib/ui/index.svelte';
 import { lensOf, slugsToAsk, type Lens, type LensOf, type LensEntry } from './lens';
 

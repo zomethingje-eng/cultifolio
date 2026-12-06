@@ -9,7 +9,7 @@
    * one line what a pin is (C9: an explainer, not example cards). The changes are asked for the pins shown, one request
    * a pin (/browse/data?part=keys, the view's query alone), and said "not reached" where no answer came, never as none.
    */
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { pins, unpin } from './recent';
   import { pinClick } from './pinned.svelte';
   import { sinceOf, type Since } from './since';

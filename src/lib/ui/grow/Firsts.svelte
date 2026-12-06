@@ -4,7 +4,7 @@
    * a batch's first count of what came up or struck (by its method), a plant's first photograph. A plain reading of the log (`firsts.ts`); nothing is
    * written.
    */
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { accNo, sowNo } from '$lib/db/types';
   import { plantHref, batchHref } from '$lib/db/links';
   import { localDate } from '$core/dates';

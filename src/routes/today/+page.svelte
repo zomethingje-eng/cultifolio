@@ -30,7 +30,7 @@
   import HabitatMonths from '$lib/ui/grow/HabitatMonths.svelte';
   import DayOne from '$lib/ui/grow/DayOne.svelte'; // round 179: day one's list that ends (74.6) // round 179: this month at the plants' habitats (74, mock 7)
   import CalendarExport from '$lib/ui/grow/CalendarExport.svelte';
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { accNo, kindOf, type Accession, type Location } from '$lib/db/types';
   import { daysBetween, localDate } from '$core/dates';
   import { wateredHere, type Watered } from '$lib/ui/watered.svelte';

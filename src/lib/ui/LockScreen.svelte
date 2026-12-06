@@ -5,7 +5,7 @@
    * of which takes the passcode off, to be set again in Settings. What it protects is said under it, and on /about/how.
    */
   import { lock } from './lock.svelte';
-  import { getMeta } from '$lib/db/vault';
+  import { vault } from '$lib/db/open';
   import { tick } from 'svelte';
 
   let pass = $state('');
@@ -58,7 +58,7 @@
       }
       return;
     }
-    const meta = await getMeta<{ key?: string }>('sync');
+    const meta = await vault.getMeta<{ key?: string }>('sync');
     const have = meta?.key ? parseVaultKey(meta.key) : null;
     if (!have && !lock.keptKey) { keyMsg = 'This device does not sync and kept no sync key, so there is no key to check against: open it with a backup file.'; return; }
     if (want && (want === have || (lock.keptKey && (await syncKeyHash(want)) === lock.keptKey))) { lock.recovered(); return; }
@@ -66,7 +66,7 @@
   }
   /** Which ways back this device has, said before they are tried: whether it syncs, or kept the key it synced with. */
   let syncs = $state<boolean | null>(null);
-  $effect(() => { if (forgot && syncs === null && !lock.sealed) void getMeta<{ key?: string }>('sync').then((m) => (syncs = !!m?.key), () => (syncs = false)); });
+  $effect(() => { if (forgot && syncs === null && !lock.sealed) void vault.getMeta<{ key?: string }>('sync').then((m) => (syncs = !!m?.key), () => (syncs = false)); });
   /* ---- encrypted, and no key: start again from a backup file (D7) ---- */
   let eraseSure = $state(false);
   let eraseMsg = $state('');

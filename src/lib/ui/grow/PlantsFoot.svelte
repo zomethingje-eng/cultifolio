@@ -5,7 +5,7 @@
    * their prices where a price is a plain number (the product review's 4.7). Both are readings of the grower's own
    * records; the Wanted note is written to the species' own notes, one line, on Save.
    */
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { today as day } from '$lib/ui/day.svelte';
   import { toast } from '$lib/ui/toast.svelte';
   import SpeciesName from '$lib/ui/SpeciesName.svelte';

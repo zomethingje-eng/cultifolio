@@ -162,6 +162,18 @@ export const ROUNDS: readonly Round[] = [
     ]
   },
   {
+    n: 208,
+    date: '2026-12-05',
+    reader: "Pages load your collection's code after they are drawn, and a phone fetches only the maps and photographs you scroll to.",
+    lines: [
+      'A first visit to a species page or the front page downloads less script: the code that keeps your plants comes once the page is on screen.',
+      'Your plants appear as before, and no page says you have none while that code is on its way.',
+      'On a phone, a species page no longer fetches its maps and gallery before you scroll to them.',
+      'A print taken on a phone before scrolling says which map or photographs were not loaded, with the page\'s address, instead of printing them blank.',
+      'On a wider screen the page still fetches them once it is idle, so a printed sheet holds them, unless your browser is set to save data.'
+    ]
+  },
+  {
     n: 207,
     date: '2026-12-05',
     reader: 'Name up to five fields of your own in Settings, such as a grade or a tray, and fill them in on each plant.',

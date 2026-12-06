@@ -4,7 +4,7 @@
    * wrong, kept in the log and never folded on their own (round fifty-two, 1). Apply writes the same values as edits made
    * now, so every device takes them; Dismiss leaves them in the log, unlisted here.
    */
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { hlcWall, type Kind } from '$core/log';
   import { localDate } from '$core/dates';
   import { fieldWords } from './held-words';

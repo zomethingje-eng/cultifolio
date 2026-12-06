@@ -13,7 +13,7 @@
    */
   import { goto } from '$app/navigation';
   import { tick } from 'svelte';
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { accNo, type Accession } from '$lib/db/types';
   import { localDate } from '$core/dates';
   import { toast } from '$lib/ui/toast.svelte';

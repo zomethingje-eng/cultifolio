@@ -53,7 +53,12 @@ export default defineConfig({
     include: ['tests/unit/**/*.test.ts', 'src/**/*.test.ts'],
     environment: 'node',
     // The counter class imports `cloudflare:workers`, which exists only in the Workers runtime; in tests the base class is a stub, so the real class runs against a fake storage (round twenty-three, 8).
-    alias: { 'cloudflare:workers': fileURLToPath(new URL('./tests/stubs/cloudflare-workers.ts', import.meta.url)) },
+    // The collection's code, which a page loads on demand (round 208; $lib/db/open), imported statically in tests, so mocks
+    // and module resets reach it as they did (tests/stubs/open-static.ts says why).
+    alias: [
+      { find: 'cloudflare:workers', replacement: fileURLToPath(new URL('./tests/stubs/cloudflare-workers.ts', import.meta.url)) },
+      { find: /^\$lib\/db\/open$/, replacement: fileURLToPath(new URL('./tests/stubs/open-static.ts', import.meta.url)) }
+    ],
     // The first test in a file pays for the file's transform (35 s on a cold Windows run); vitest's 5 s default is
     // for a warm machine. A real hang still fails, at 20 s.
     testTimeout: 20000

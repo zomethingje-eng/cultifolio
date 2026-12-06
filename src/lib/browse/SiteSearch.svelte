@@ -18,7 +18,7 @@
    */
   import { goto } from '$app/navigation';
   import { searchCatalogue, suggestRows, plantNumberShaped, type SearchFound } from '$lib/ui/index.svelte';
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { olderNameOf, homonymOf, mergedOf, mergedSentence, gbifNameWords, isGbifName, searchedSentence, narrowSentence } from '$lib/ui/ref/searched';
   import { recentSearches, rememberSearch, forgetSearches, pinnedViews, type Recent } from './recent';
   import { openPin } from './pinned.svelte';

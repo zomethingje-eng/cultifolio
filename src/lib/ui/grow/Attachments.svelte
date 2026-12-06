@@ -5,7 +5,7 @@
    * ($lib/attach/attach says how). Opened in a new tab, or saved, from the file on this device; nothing is sent anywhere
    * but in the encrypted vault, with sync on.
    */
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { DOCS, DOC_WORDS, EXT, MAX_ATTACHMENT_BYTES, sizeWords, type Doc, type Attachment } from '$lib/attach/attach';
   import { saveFile } from '$lib/export/save';
   import { toast } from '$lib/ui/toast.svelte';

@@ -174,6 +174,7 @@ window.__import = (p) => import(p);
 ${opts.setup ?? ''}
 try {
   const { start } = await import('/tests/unit/helpers/mount-entry.svelte.ts');
+  await (await import('/src/lib/db/open.ts')).openStore(); // as the root layout's load does before a page starts (round 208)
   const C = (await import('/${component}')).default;
   start(C, ${JSON.stringify(props)});
   window.__mounted = true;

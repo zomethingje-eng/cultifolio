@@ -27,7 +27,7 @@
   import { goto, beforeNavigate } from '$app/navigation';
   import { onMount, untrack } from 'svelte';
   import { prefs } from '$lib/ui/prefs.svelte';
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import Opening from '$lib/db/Opening.svelte';
   import { CLOSED_WORDS } from '$lib/db/demo';
   import WaitingRecord from '$lib/ui/WaitingRecord.svelte';

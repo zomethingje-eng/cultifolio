@@ -7,7 +7,7 @@
    * with the collection since this round, so it syncs and is in the backup); else it says where it can be changed.
    */
   import PageHead from '$lib/ui/PageHead.svelte';
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { myReports, withdrawReport } from '$lib/growers/client';
   import { SLIP } from '$lib/growers/slip';
   import { utcDay, shareTitle } from '$lib/growers/card';

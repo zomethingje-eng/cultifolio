@@ -11,6 +11,8 @@ import type { Report } from '$lib/growers/report';
 import { DOORS, startersOn } from '$dossier/starters';
 import { sixPropsOf } from '$lib/ui/ref/six-props';
 import { slugify } from '$core/names';
+import { regionOf } from '$lib/browse/tdwg';
+import { changedLately, latestReaders } from '$lib/changes/rounds';
 import type { PageServerLoad } from './$types';
 
 /**
@@ -112,7 +114,14 @@ export const load: PageServerLoad = async ({ platform, fetch, setHeaders, url, c
     starters: starters ? startersOn(starters, day) : null,
     doors,
     lead,
+    // The lead's first region with a page, for the "Try" line (round 102), read here: TDWG's table is 43 kB of the page's
+    // script on the wire that a visitor's first download no longer carries (round 208; the review hand-off's 78.9).
+    leadRegion: lead?.regionCodes?.map((code) => regionOf(code)).filter((r) => !!r?.slug).map((r) => ({ label: r!.label, slug: r!.slug }))[0] ?? null,
     leadSix,
+    // "Changed lately" (round 87) and the readers' lines (round 102), read here: the changelog is 19 kB of script on the
+    // wire that a visitor's first download no longer carries (round 208).
+    lately: changedLately(4),
+    readers: latestReaders(3),
     // `grownUncounted`: the counts were read and the index counts no cultivated observations (said so); with no counts read, not known.
     groups: browsable ? { regions: counts?.regions ?? null, families: counts?.families ?? null, genera: counts?.genera ?? null, grown: counts?.grown ?? null, grownNotCounted: counts?.grown != null ? (counts.grownNotCounted ?? null) : null, grownUncounted: !!counts && counts.grown === null } : null,
     catalogueGroups,

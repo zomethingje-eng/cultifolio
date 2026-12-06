@@ -7,7 +7,7 @@
  * page of a number with such a past shows both plants to choose from, as a label printed before the renumbering is
  * scanned to it, and a link inside the app knows which it means (round eighty-seven, the stage 3 fixes; review B1).
  */
-import { collection } from './collection.svelte';
+import { collection } from '$lib/db/open';
 import { accNo, sowNo, type Accession, type Sowing } from './types';
 
 // An item's number holds a "/" (2026-0012/A; round eighty-seven, t1), which an address must carry as %2F to stay one segment.

@@ -7,7 +7,7 @@
    * the rest by number; a plant dead or archived can still be a parent. The plant chosen stays in the list whatever is
    * typed, so a filter never quietly changes the choice.
    */
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { accNo, type Accession } from '$lib/db/types';
   let { value = $bindable(null), id, label, none = 'Not one of my plants', exclude = null, describedby }: { value?: string | null; id: string; label: string; none?: string; exclude?: string | null; describedby?: string } = $props();
   let q = $state('');

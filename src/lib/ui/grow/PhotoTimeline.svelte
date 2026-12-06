@@ -4,7 +4,7 @@
    * sixty; the grower review's §4, the self-review's experience item 10). Compare opens on the first and the latest, the
    * "then and now" a grower wants most; a tap on another photograph swaps it in. All on the device.
    */
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { daysBetween } from '$core/dates';
   import PhotoImg from '$lib/ui/PhotoImg.svelte';
   import { photoDay, photoLabel } from '$lib/ui/photo-label';

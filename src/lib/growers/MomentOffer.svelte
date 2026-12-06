@@ -11,7 +11,7 @@
    * that arrives later is asked. Which moments a page offers is $lib/growers/moments.
    */
   import { onMount } from 'svelte';
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { postingOpen } from './client';
   import { PAGE_IN_DEMO } from '$lib/db/demo';
   import { momentShown, type Moment } from './moments';

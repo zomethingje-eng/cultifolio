@@ -20,7 +20,7 @@
   import { niceAxis, tickText, MAX_TICKS } from '$climate/axis';
   import { LENS_VIEWS, openingView, viewOfPath, lampAtOf, greenhouseLines, windowsillLines, lightsLines, lampTable, lampCell, molADay, GLASS, LAMP_HOURS, isLensView, speciesLines, otherShift, type LensView } from '$climate/lens-spaces';
   import { searchCatalogue, type Found } from '$lib/ui/index.svelte';
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { readSetting, writeSetting } from '$lib/ui/stored';
   import type { Accession, Location } from '$lib/db/types';
   import { dayToNight } from './day-night';

@@ -1,4 +1,4 @@
-import { collection } from '$lib/db/collection.svelte';
+import { collection } from '$lib/db/open';
 import { accNo, sowNo, type Photo } from '$lib/db/types';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];

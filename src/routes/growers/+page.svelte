@@ -13,7 +13,7 @@
   import PageHead from '$lib/ui/PageHead.svelte';
   import ReportCard from '$lib/growers/ReportCard.svelte';
   import { utcDay } from '$lib/growers/card';
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { sheetForName } from '$lib/ui/index.svelte';
   import { accNo } from '$lib/db/types';
   import { temp } from '$core/units';

@@ -20,7 +20,8 @@
   import { motion } from '$lib/ui/focus';
   import { failedBeforeHydration } from '$lib/ui/ref/failed';
   import { leadShape } from '$lib/ui/ref/lead-shape';
-  import { afterLead, idleAfterLead } from '$lib/ui/ref/after-lead';
+  import { afterLead, idleAfterLead, fetchesAtIdle } from '$lib/ui/ref/after-lead';
+  import { markUnprinted } from '$lib/ui/ref/print-gaps';
   import { summaryRevision, summaryRoute, summaryWhat } from '$lib/ui/ref/credit-days';
   import { asCultigenWords, cultigenOf } from '$core/cultigen';
   import { habitatLatOf } from '$core/hemisphere';
@@ -38,7 +39,6 @@
   import { accNo, sowNo } from '$lib/db/types';
   import Photos from '$lib/ui/Photos.svelte';
   import PhotoImg from '$lib/ui/PhotoImg.svelte';
-  import Lightbox from '$lib/ui/Lightbox.svelte';
   import { photoLabel } from '$lib/ui/photo-label';
   import Provenance from '$lib/ui/Provenance.svelte';
   import RecordParts from '$lib/ui/ref/RecordParts.svelte';
@@ -61,7 +61,7 @@
   import { setCrumb } from '$lib/ui/crumb.svelte';
   import { cultivationSheet, CARD_ORDER } from '$core/sheet';
   import { lapseSetAside } from '$core/lapse';
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { addLeavesExample } from '$lib/ui/grow/example.svelte'; // in the example, an add leads out of it first (round sixty-seven; triage-66 V1)
   import { slugify, genusOf, speciesSlug, canonicalSynonym, parseName } from '$core/names';
   import { unitName } from '$core/regions';
@@ -379,9 +379,16 @@
    */
   onMount(() => {
     let opened: HTMLDetailsElement[] = [];
+    let unmark = () => {};
     const before = () => {
       opened = [...document.querySelectorAll<HTMLDetailsElement>('article.species details.acc:not([open]), article.species details.figures:not([open])')];
       for (const x of opened) x.open = true;
+      // A map not drawn and a photograph not loaded on this device are left out of the print, with a line saying so and
+      // where they are (round 208; the review hand-off's 78.6): a print waits for neither, and printed sea and empty
+      // frames. Read once the folds are open.
+      unmark();
+      const art = document.querySelector<HTMLElement>('article.species');
+      unmark = art ? markUnprinted(art, `${location.origin}${location.pathname}`) : () => {};
       // The gallery's photographs load when scrolled near, and a sheet printed from the top printed the first alone (round
       // eighty-five; outside review A's 16e): each is asked for now, and stays asked for.
       for (const im of document.querySelectorAll<HTMLImageElement>('article.species img[loading="lazy"]')) im.loading = 'eager';
@@ -389,6 +396,8 @@
     const after = () => {
       for (const x of opened) x.open = false;
       opened = [];
+      unmark();
+      unmark = () => {};
     };
     addEventListener('beforeprint', before);
     addEventListener('afterprint', after);
@@ -500,6 +509,9 @@
     void hero; // a new page's maps and photographs wait for its own lead
     const row = maprow;
     if (!row) return;
+    // Round 208 (the review hand-off's 78.6): on a wide screen only, and not when the reader asks to save data; a phone
+    // draws a map and asks a photograph as it nears the screen, and a print says what it never reached (`markUnprinted`).
+    if (!fetchesAtIdle()) return;
     return idleAfterLead(hero && !heroFailed ? leadImg : null, () => {
       drawAll(row);
       for (const im of document.querySelectorAll<HTMLImageElement>('article.species img[loading="lazy"]')) im.loading = 'eager';
@@ -1225,7 +1237,10 @@
     <p class="small muted">Photographs: {photoGaps.clause} when this page was built; what is shown came from the sources that answered.</p>
   {/if}
   {#if lightbox != null && myPhotos.length}
-    <Lightbox photos={myPhotos} bind:index={lightbox} acc={myPhotos[lightbox]?.plant.id ?? null} onclose={() => (lightbox = null)} />
+    <!-- Round 208: asked when a photograph of your own is opened, not in the page's first download. -->
+    {#await import('$lib/ui/Lightbox.svelte') then { default: Lightbox }}
+      <Lightbox photos={myPhotos} bind:index={lightbox} acc={myPhotos[lightbox]?.plant.id ?? null} onclose={() => (lightbox = null)} />
+    {/await}
   {/if}
   </section>
   <section class="sband b-plain">
@@ -1640,7 +1655,12 @@
      switch, the section row, the photograph strip, the notes line and the grower's own place line are for the screen; the
      cultivation sheets and the figures by month print open, by the script above and, where the browser has it, by the
      sheet alone; a closed "How this section is made" is a title with nothing under it on paper, and is left off. */
+  /* A map not drawn and a photograph not loaded on this device, as a print begins: left out, and a line in their place
+     with the page's address (round 208; $lib/ui/ref/print-gaps). The line is never on the screen. */
+  :global(article.species p.unprinted) { display: none; }
   @media print {
+    :global(article.species [data-unprinted]) { display: none !important; }
+    :global(article.species p.unprinted) { display: block; margin: 6px 0; font-size: 0.85rem; font-style: italic; }
     /* A photograph that did not load prints nothing, nor its screen-only link: page 1 printed the green "did not load"
        box with "The photograph's own page" over it, under the name card (round eighty-six; review W's W14). */
     .hero.photo.failed { display: none !important; }

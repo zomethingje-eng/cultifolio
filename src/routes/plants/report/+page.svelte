@@ -7,7 +7,7 @@
    * out.
    */
   import { onMount } from 'svelte';
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { accNo, kindOf, type Accession } from '$lib/db/types';
   import { localDate } from '$core/dates';
   import { setCrumb } from '$lib/ui/crumb.svelte';

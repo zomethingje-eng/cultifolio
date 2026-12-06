@@ -5,7 +5,7 @@
    * from it. Read from the log by `$lib/db/lineage`; nothing here writes. A cross's parentage is said beside the plant's
    * name, never in its place: the name is the reference's, and the cross is what the grower recorded.
    */
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { sowNo, type Accession } from '$lib/db/types';
   import { batchHref } from '$lib/db/links';
   import { ROLE_WORDS, HOW_WORDS, childWords } from '$lib/db/lineage';

@@ -5,7 +5,7 @@
   which is an absence where there was a refusal (rule 2). One place, so every page that waits for the collection says it.
 -->
 <script lang="ts">
-  import { collection } from './collection.svelte';
+  import { collection } from '$lib/db/open';
   /** The waiting line's own class on the page that shows it ("muted", "none"). */
   let { cls = 'muted' }: { cls?: string } = $props();
 </script>

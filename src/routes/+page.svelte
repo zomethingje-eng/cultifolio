@@ -14,13 +14,12 @@
   import { fillBefore } from '$lib/ui/fill';
   import PageHead from '$lib/ui/PageHead.svelte';
   import ToggleGroup from '$lib/ui/ToggleGroup.svelte';
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { onMount, tick, untrack } from 'svelte';
   import { prefs } from '$lib/ui/prefs.svelte';
   import { slugify, speciesSlug, genusOf, withoutSign } from '$core/names';
   import { groupFor } from '$core/regions';
   import type { MySpecies } from '$lib/db/species-list';
-  import Today from '$lib/ui/Today.svelte';
   import RefPhotoOffer from '$lib/ui/RefPhotoOffer.svelte';
   import { failedBeforeHydration } from '$lib/ui/ref/failed';
   import { tileCredit, OG_ALT } from '$lib/ui/ref/head';
@@ -36,15 +35,14 @@
   import { temp } from '$core/units';
   import { dayWords } from '$lib/ui/ref/lead-figure';
   import { kindToSay, olderWords, type OlderKind } from '$lib/ui/ref/older-kind';
-  import { changedLately, latestReaders } from '$lib/changes/rounds';
-  import { regionOf } from '$lib/browse/tdwg';
   import PinnedViews from '$lib/browse/PinnedViews.svelte';
   let { data } = $props();
   /**
    * What changed lately (round eighty-seven): the newest lines of the rounds' records, as /changes gives them, from the
-   * changelog's own module (`changedLately`, $lib/changes/rounds), never lines written here.
+   * changelog's own module (`changedLately`, $lib/changes/rounds), never lines written here; read by the page's server
+   * load since round 208, so the whole changelog is not in a visitor's first download.
    */
-  const lately = changedLately(4);
+  const lately = $derived(data.lately);
   /** The browse pages and the changes page, linked where they are in the build; the catalogue's groupings until then. */
   const ROUTES = import.meta.glob(['/src/routes/region/+page.svelte', '/src/routes/family/+page.svelte', '/src/routes/genus/+page.svelte', '/src/routes/browse/+page.svelte', '/src/routes/changes/+page.svelte']);
   const has = (r: string) => `/src/routes${r}/+page.svelte` in ROUTES;
@@ -781,7 +779,7 @@
   const front = $derived((visitor || !mineAsked) && !data.browse && !browsing);
   const frontIdle = $derived(front && !searchMode);
   /** "Changed lately" on the front page: one plain sentence a round, the newest three (round 102). */
-  const readers = latestReaders(3);
+  const readers = $derived(data.readers); // `latestReaders(3)`, read by the server load (round 208)
   /**
    * The "Try" line (round 102): a species, an English name, a genus and a place, each read from the day's own species so
    * each lands on a page that holds it, and none is typed here. The species is the lead's (else the strip's first); the
@@ -797,7 +795,7 @@
     if (named?.common) out.push({ label: named.common.toLowerCase(), href: `/search?q=${encodeURIComponent(named.common.toLowerCase())}`, search: named.common.toLowerCase() });
     const g = rest.find((f) => f !== named && genusOf(f.name) !== genusOf(first?.name ?? ''));
     if (g) out.push({ label: genusOf(g.name), href: `/genus/${slugify(genusOf(g.name))}`, sci: true });
-    const r = lead?.regionCodes?.map((c) => regionOf(c)).find((x) => !!x?.slug);
+    const r = lead ? data.leadRegion : null; // read on the server (round 208)
     if (r && has('/region')) out.push({ label: `plants native to ${r.label}`, href: `/region/${r.slug}` });
     return out;
   });
@@ -1082,7 +1080,8 @@
   </div>
 
   <!-- Hidden while a search is typed, not unmounted: it was built again on every cleared box (round fifty-two, 5). -->
-  <div hidden={!!q.trim()}><Today /></div>
+  <!-- Round 208: drawn only once your collection is open, so asked then, not in a visitor's first download. -->
+  <div hidden={!!q.trim()}>{#await import('$lib/ui/Today.svelte') then { default: Today }}<Today />{/await}</div>
 
   {#if q.trim()}
     {@render plantsFound()}

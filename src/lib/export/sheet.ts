@@ -5,7 +5,7 @@
  */
 import { materialise, live, type Record_ } from '$core/log';
 import { plantsCsv } from '$lib/backup/backup';
-import { collection } from '$lib/db/collection.svelte';
+import { collection } from '$lib/db/open';
 import { localDate } from '$core/dates';
 import type { Accession } from '$lib/db/types';
 import { saveFile } from './save';

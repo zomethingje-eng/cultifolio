@@ -6,7 +6,7 @@
    * habitat climate is listed, with why; sheets that did not answer are said as not read. Read from the sheets the device
    * reads by hash bucket, so no plant's name is sent to the server. It says what a habitat is doing, never what to do.
    */
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { kindOf, type Accession } from '$lib/db/types';
   import { speciesSlug } from '$core/names';
   import { sheetsOr, isUnreached, type Sheet } from '$lib/ui/index.svelte';

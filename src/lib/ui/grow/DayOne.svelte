@@ -4,10 +4,10 @@
    * each ticked from the record when it is there, and the list gone when all four are: a photograph of each plant, a first
    * measurement, the coldest it gets for each space, a first backup. A list that ends, not a feed; nothing here is due.
    */
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { plantHref } from '$lib/db/links';
   import { backupReminder } from '$lib/ui/backup-reminder.svelte';
-  import { sync } from '$lib/sync/engine.svelte';
+  import { sync } from '$lib/db/open';
 
   const growing = $derived(collection.ready ? collection.accessions.filter((a) => a.status === 'growing' && !a.deacc) : []);
   const noPhoto = $derived(growing.filter((a) => !collection.photos(a.id).length));

@@ -12,7 +12,7 @@
   import { counts, SHOW_FROM } from './counts';
   import { settingWords, ageWords } from './card';
   import type { Report } from './report';
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { settingAlong } from './from-record';
   import { growerKeys, myReports } from './client';
   import { lossAnswered } from './moments';

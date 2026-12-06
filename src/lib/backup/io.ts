@@ -1,10 +1,10 @@
 /** Browser wiring for backups: the vault in, a download out, and a file back in. */
 import { markRestore } from '$lib/growers/moments';
 import { PAGE_IN_DEMO } from '$lib/db/demo';
-import { collection } from '$lib/db/collection.svelte';
+import { collection } from '$lib/db/open';
 import { getPhotoBlobs, putPhotoBlobs, deletePhotoBlobs, photoBlobIds, getMeta, setMeta, changeKeys, openStaging, underReplaceLock } from '$lib/db/vault';
 import { accNo, sowNo } from '$lib/db/types';
-import { sync } from '$lib/sync/engine.svelte';
+import { sync } from '$lib/db/open';
 import { buildBackup, readBackup, previewMerge, summarise, photosWithoutPixels, type ReadBackup } from './backup';
 import { replaceThroughStaging } from './replace';
 import { backupName } from './format';

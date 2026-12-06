@@ -4,7 +4,7 @@
    * experience item 6): the rhythms as a .ics file made on this device and downloaded, for the grower to import into a
    * calendar of their choosing. No server, no subscription address, nothing sent: the calendar app keeps the file.
    */
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { localDate } from '$core/dates';
   import { calendarOf, type RhythmSource } from '$lib/export/rhythms';
   import { saveFile } from '$lib/export/save';

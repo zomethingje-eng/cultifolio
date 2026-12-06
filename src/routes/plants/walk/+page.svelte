@@ -11,7 +11,7 @@
    */
   import { onMount } from 'svelte';
   import { beforeNavigate } from '$app/navigation';
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { CLOSED_WORDS } from '$lib/db/demo';
   import { storageErrorText } from '$lib/db/vault';
   import { processImage, today, type Processed } from '$lib/photo/process';

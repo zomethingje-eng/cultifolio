@@ -5,7 +5,7 @@
    * still has it or not. A plant dead or archived is said so; one removed links its own page, which offers to restore it;
    * an id this device holds no plant under (a sync not yet arrived, a file from elsewhere) is said as that, unlinked.
    */
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { accNo } from '$lib/db/types';
   import { plantHref } from '$lib/db/links';
   import SpeciesName from '$lib/ui/SpeciesName.svelte';

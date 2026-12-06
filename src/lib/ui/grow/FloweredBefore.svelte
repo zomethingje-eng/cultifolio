@@ -6,7 +6,7 @@
    * is written, and a plant with no flower line is not here, whatever its species does in habitat. Dead and removed plants
    * are left out; an archived one is kept, since the grower may still have it.
    */
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { accNo } from '$lib/db/types';
   import { plantHref } from '$lib/db/links';
   import { today as day } from '$lib/ui/day.svelte';

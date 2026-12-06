@@ -1,14 +1,14 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { getMeta, setMeta, photoBlobIds, storageErrorText } from '$lib/db/vault';
   import { prepareBackup, downloadBackup, openBackup, restoreBackup, BACKUP_FROM, type Opened, type PreparedBackup } from '$lib/backup/io';
   import { ReplaceBegunError } from '$lib/backup/replace';
   import { KEPT_NUMBERS } from '$lib/db/types';
   import { PIN_PREFIX } from '$lib/browse/pins';
   import { PAPERS_MAX_BYTES, PAPERS_WARN, sizeWords } from '$lib/attach/attach'; // the papers' room in all (round eighty-seven, the stage 3 fixes; S2)
-  import { sync } from '$lib/sync/engine.svelte';
+  import { sync } from '$lib/db/open';
   import { setCrumb } from '$lib/ui/crumb.svelte';
   import { heldWords } from '$lib/ui/held-words';
   import { listWords, plural, some } from '$lib/ui/words';

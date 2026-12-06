@@ -6,7 +6,7 @@
    * last seen (a press opens them, under the row), and offers Unpin. Drawn once the page's scripts run and the collection
    * has opened: without them a pin cannot be written. Until then its room is held, unseen, so nothing moves when it comes.
    */
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import type { PinState } from './pinned.svelte';
 
   let { state: ps }: { state: PinState } = $props();
