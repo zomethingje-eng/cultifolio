@@ -51,12 +51,17 @@
   // to a phone had 6 px text). Once the width is measured, one is drawn at it.
   const narrow = $derived(shown === 0 ? climograph(cin, 340, units.current) : null);
   let fig: HTMLElement | undefined = $state();
+  // The text size is watched on a probe one rem wide (round 214, fixed after merge7's gate b), not on the page's root: the
+  // root's box changes whenever anything on the page is laid out again, and observing it, at the top of the tree, made
+  // WebKit throw "ResizeObserver loop completed with undelivered notifications" on a species page whose charts and panels
+  // settle in the same frame (r86m and r214d in webkit and phone-webkit). The probe changes size only with the text.
+  let probe: HTMLElement | undefined = $state();
   $effect(() => {
-    if (!fig) return;
+    if (!fig || !probe) return;
     const read = () => { const v = parseFloat(getComputedStyle(fig!).getPropertyValue('--fs-xs')) * parseFloat(getComputedStyle(document.documentElement).fontSize); if (Number.isFinite(v) && v > 0) label = v; };
     read();
     const ro = new ResizeObserver(read);
-    ro.observe(document.documentElement);
+    ro.observe(probe);
     return () => ro.disconnect();
   });
   const range = (lo: number, hi: number) => (hi - lo < 0.5 ? lo.toFixed(0) : `${lo.toFixed(0)}–${hi.toFixed(0)}`);
@@ -123,6 +128,7 @@
 <!-- The figure is named by the chart's title: named by its caption, the key, a screen reader read the whole key as the
      figure's name and then again in place (round sixty-three; U4). -->
 <figure class="climo" aria-labelledby="{id}-t" bind:clientWidth={shown} bind:this={fig}>
+  <i class="fsp" bind:this={probe}></i>
   <!-- Whose calendar: the chart is in the habitat's months, the season card in the reader's (round sixty; visitor 3, words 14). -->
   <div class="calrow">
     <p class="cal" id="{id}-cal">{calendar}</p>
@@ -146,6 +152,7 @@
 </figure>
 
 <style>
+  .fsp { display: block; width: 1rem; height: 0; }
   .climo { margin: 14px 0 0; background: transparent; border-radius: 0; border-top: 1px solid var(--ink); padding: 12px 0 8px; }
   .calrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin: 0 0 6px; }
   /* The switch works by script: hidden, not removed, until the app is drawn, as the unit switch is. */

@@ -5,10 +5,11 @@
    * since "Follow" said what it did only in a title a phone never shows. The link beside it keeps the list's place.
    */
   import { onMount } from 'svelte';
+  import { app } from '$lib/ui/started';
   import { collection } from '$lib/db/open';
   /** Round 214 (the owner's rule of 6 December 2026, b): until the page has started, "Add to wanted" is a link to My plants, which
    *  puts the species on the wanted list when it starts, says so and offers Undo; once started, the button below. */
-  let live = $state(false);
+  let live = $state(app.started);
   onMount(() => { live = true; });
   let { slug, name, gbifKey }: { slug: string; name: string; gbifKey?: number | null } = $props();
   const on = $derived.by(() => {

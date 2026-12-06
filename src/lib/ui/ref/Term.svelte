@@ -10,6 +10,7 @@
    * entry, which the browser follows on a tap; once started it is the button above. Both are drawn alike.
    */
   import { onMount, type Snippet } from 'svelte';
+  import { app } from '$lib/ui/started';
   import { TERMS, termHref, type TermKey } from './terms';
   let { k, children }: { k: TermKey; children?: Snippet } = $props();
   const t = $derived(TERMS[k]);
@@ -19,7 +20,7 @@
   let hovered = $state(false);
   const open = $derived(pinned || hovered);
   let root: HTMLElement | undefined = $state();
-  let live = $state(false);
+  let live = $state(app.started);
   onMount(() => { live = true; });
 
   function key(e: KeyboardEvent) {

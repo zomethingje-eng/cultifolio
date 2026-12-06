@@ -19,6 +19,7 @@
   import { yearRain } from '$climate/year-rain';
   import { seasonWords } from './season';
   import Term from './Term.svelte';
+  import { app } from '$lib/ui/started';
   import { yearLowsOf } from './cold-words';
   import { lowYear } from './brief';
   import { onMount, tick } from 'svelte';
@@ -144,7 +145,7 @@
   let open = $state<K | null>(null);
   /** Round 214 (the owner's rule of 6 December 2026, b): until the page has started, each figure's name is a link to its own
    *  panel below, whose summary opens it without the page's script; once started, the button that opens it in place. */
-  let live = $state(false);
+  let live = $state(app.started);
   /** A figure's name followed before the page started (`#six-cold`, …): the browser lands on that panel's summary, and
    *  once started the panel is opened as a tap would (round 214). */
   onMount(() => { live = true; const m = /^#six-(\w+)$/.exec(location.hash); if (m && (KEYS as readonly string[]).includes(m[1]) && open !== m[1]) toggle(m[1] as K); });

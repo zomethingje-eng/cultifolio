@@ -1,5 +1,6 @@
 <script lang="ts">
   import PlantName from '$lib/ui/PlantName.svelte';
+  import { app } from '$lib/ui/started';
   import { imgUrl, imgHosts } from '$core/img';
   import Placeholder from '$lib/ui/Placeholder.svelte';
   import SpeciesName from '$lib/ui/SpeciesName.svelte';
@@ -569,7 +570,7 @@
   // under a title that said Copiapoa (round thirty-four, 1).
   /** Round 214 (the owner's rule of 6 December 2026, b): until the page has started, the controls a visitor may tap first
    *  are links the browser follows (the example, the letter index); once started, the buttons, as before. */
-  let live = $state(false);
+  let live = $state(app.started);
   onMount(() => { live = true; });
   // svelte-ignore state_referenced_locally
   // And a search opened by its address: `?q=` is the catalogue's, so the catalogue is the view (round eighty-one; review-p 1).

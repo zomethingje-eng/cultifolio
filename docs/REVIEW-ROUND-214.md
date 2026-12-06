@@ -193,3 +193,46 @@ and Firefox):
 - The species page's first download is 296,771 bytes against its ceiling of 296,960: 189 bytes of room after merge7.
   /about/how is 224,059 bytes of 225,280.
 
+
+## After merge7's gate b (6 and 7 December 2026)
+
+Merge7's gate b (64be07a) failed r86m 1 (r86m-labels.spec.ts:15) in WebKit with the page error "ResizeObserver loop
+completed with undelivered notifications"; alone, with no retry, it failed 5 of 10 in webkit and phone-webkit. The
+coordinator's probe showed the error during a client-side move into a species page. Track A's tree (faffbb7, without
+rounds 210 and 214) gave 0 of 8.
+
+What it was:
+- The cause was not round 214's swaps. The proposed fix went first: each of round 214's controls starts as its button
+  once the app has started (below). With it, r86m and the new r214d still failed: 17 of 64 in webkit and phone-webkit.
+  With round 214's species-page components undone, r214d failed 4 of 10 in phone-webkit. With track A's YearPanel and
+  species page (no round 210), 0 of 10. With track A's YearPanel alone, 1 of 10.
+- A probe that wrapped ResizeObserver and kept the callbacks before each error found the same frame every time (6 of
+  8): YearLows' figure and the year panel's charts measured, then an observer on the `html` element, after which
+  WebKit threw. That observer is Climograph's. It watched the page's root to see the reader's text size change, but the
+  root's box also changes whenever anything on the page is laid out again. Round 210's panels and year panel settle in
+  the same frame as the charts, so the root changed again after its notification. The root is the top of the tree, so
+  WebKit could not deliver that change and threw.
+
+The fix:
+- Climograph watches a probe one rem wide and no height inside its figure ($lib/ui/Climograph.svelte). The probe changes
+  size only with the text, which is what it was watching for.
+- Round 214's controls (Term, HabitatLine's six, Add to wanted, Compare, Share card, the front page's example and
+  A–Z) start as their buttons on a client-side navigation: `$lib/ui/started.ts` holds a flag the root layout sets in its
+  onMount, after the first page's components have mounted. So a fallback is drawn only in the server's first paint,
+  never after the app has started, and no control is drawn twice on a move. It was not the cause, but it is right on its
+  own: on 64be07a every move into a species page drew the fallbacks and swapped them.
+
+Tests:
+- r214d (new, every engine and the phone): a client-side move from /about/how into a species page draws no fallback at
+  any moment (a MutationObserver set before the tap sees none added or swapped out), and the page throws nothing while
+  its map and charts come into view. On 64be07a it FAILED 8 of 8 in chromium and phone-webkit (the wanted link swapped
+  out). With the started flag alone, r214d and r86m still failed 17 of 64 in webkit and phone-webkit.
+- With both changes, r214d and r86m 1 ran 16 times each in webkit and phone-webkit: 64 of 64 passed, with no
+  ResizeObserver error.
+- Then r214b, r214d, r85e, r61w (both read Climograph with larger text) and r86m, in chromium, phone, webkit,
+  phone-webkit and firefox, with no retry at the gate's pace: 115 of 115. r214d again, after its fixed wait became
+  goneQuiet (r85q): 20 of 20, four times in each engine.
+- svelte-check 0 errors. Unit 7,627 passed and 3 failed in the whole run. Two were r85q on r214d's fixed wait, fixed.
+  The third was r213g's second taker, a load timing; it passed alone. Then r85q, r213g, r214a and r75h alone: 274 of 274.
+- The species page's first download is 296,419 bytes of its 296,960 ceiling, 541 bytes of room. /about/how is 223,984
+  of 225,280. No rebuild; not pushed.

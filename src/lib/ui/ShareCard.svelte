@@ -7,11 +7,12 @@
   import { updated } from '$app/state';
   import { cardCodeWords } from './share-words';
   import { onMount } from 'svelte';
+  import { app } from '$lib/ui/started';
   let { input }: { input: CardInput } = $props();
   /** The drawing code could not be fetched: the page can be reloaded to get it (round eighty-one; review C1). */
   let reload = $state(false);
   let busy = $state(false);
-  let live = $state(false);
+  let live = $state(app.started);
   onMount(() => { live = true; });
   let said = $state<string | null>(null);
   let saved = $state<string | null>(null); // the picture's own URL, so "saved" can be seen and not only believed

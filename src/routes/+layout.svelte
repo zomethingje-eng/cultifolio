@@ -1,5 +1,6 @@
 <script lang="ts">
   import { backLayer } from '$lib/ui/back-layer.svelte';
+  import { app } from '$lib/ui/started';
   import '$lib/ui/theme.css';
   import { page, updated, navigating } from '$app/state';
   import { crumb } from '$lib/ui/crumb.svelte';
@@ -60,6 +61,8 @@
   onMount(() => {
     const early = document.querySelector<HTMLDetailsElement>('details.menudet[open]');
     live = true;
+    // The root layout mounts after the first page's components: from here on a control is drawn as its button (started.ts).
+    app.started = true;
     if (early) void tick().then(() => { openedBy = early.classList.contains('tabdet') ? moreBtn : menuBtn; menuOpen = true; });
   });
   const menu = [
