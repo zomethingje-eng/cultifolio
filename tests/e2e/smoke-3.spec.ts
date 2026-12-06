@@ -166,7 +166,9 @@ test('the install bar waits for a second day, and stays away for thirty days onc
   await expect(page.locator('.install')).toBeVisible();
   await page.locator('.install button', { hasText: 'Not now' }).click();
   await expect(page.locator('.install')).toHaveCount(0);
-  await page.goto('/');
+  // Started first, so the page's listener is there to hear the event: before that the negative held whatever the page
+  // did (merge6's gate e: the tap-before-start read).
+  await page.goto('/'); await ready(page);
   await page.evaluate(() => window.dispatchEvent(new Event('beforeinstallprompt')));
   await expect(page.locator('.install')).toHaveCount(0);
 });
@@ -1637,7 +1639,10 @@ test('round fifty-three: the Today tab lists what needs you by place, "no wateri
 
 test('round fifty-four: the selected segment of "Your species / All" stays readable while hovered, as a phone leaves it after a tap (1)', async ({ page }) => {
   await page.goto('/plants/new?species=Refusia%20testii&key=999'); await ready(page); await addPlant(page);
-  await page.goto('/?view=mine');
+  // Started first: the view's buttons are buttons, which do nothing before the page has started (a link is followed
+  // by the browser, a button is not), and since round 208 a reader's page starts after the collection's code has come
+  // (merge6's gate e: the tap-before-start read of every test that taps right after a goto).
+  await page.goto('/?view=mine'); await ready(page);
   const all = page.locator('.viewseg button', { hasText: 'All' });
   await all.click();
   const on = page.locator('.viewseg button.on');

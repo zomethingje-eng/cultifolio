@@ -20,6 +20,9 @@
  *    has started (smoke-4 in Firefox, merge6's gate: no <main> within 5 s on a cold first /plants); a page drawn on the
  *    server (/, a species page, /settings) announces none. On cf68a3e: 7 FAILED (no page announced them). Before the
  *    vault and the seal were imported first in $lib/db/preload, 7 FAILED on the vault (find_deps).
+ * 8. A letter's heading lands in the same place, within 4 px, with no JavaScript (the browser's own jump to `#l-X` on the
+ *    server's window at the letter, as a tap before hydration gets) as with the page's jump, at 390 and 1280 px (merge6's
+ *    gate e, smoke-3:1335).
  *
  * 2 holds the chunks in a new context carrying the collection: in the same context WebKit and Firefox served them from
  * their memory cache on the second visit, unseen by the route (merge6's gate, 6 December 2026).
@@ -162,7 +165,7 @@ test('r208b 4: a desktop keeps the idle step: in a short window the close-up is 
 
 /**
  * r208b 6 (merge6's gate, r62a 61-5 at 0.10): a grower's view of their species does not move when Today's panel comes,
- * fast or slow. Fast: the view waits for it under the skeleton. Slow (its file held 4 s): past the skeleton's ceiling the
+ * fast or slow. Fast: the view waits for it under the skeleton. Slow (its file held until the room is drawn): past the skeleton's ceiling the
  * view is drawn with Today's room held, and the panel takes that room. Both at 1280 px, the layout shift under 0.1.
  */
 for (const slow of [false, true]) {
@@ -186,10 +189,16 @@ for (const slow of [false, true]) {
       try {
         await ctx.addInitScript(() => { try { localStorage.setItem('cultifolio.persistAfterFirst', '1'); sessionStorage.setItem('cultifolio.backupNudgeHidden', '1'); } catch { /* fine */ } });
         const p = await ctx.newPage();
-        await p.route(new RegExp(today!.split('/').pop()!.replace(/\./g, '\\.')), async (r) => { await new Promise((res) => setTimeout(res, 4000)); await r.continue(); });
+        // Held until the test lets it go, not for a fixed time: a page that started late under load (the follow-up's run,
+        // once in Chromium) found the panel's file already come at 4 s, and the room was never drawn.
+        let release!: () => void;
+        const gate = new Promise<void>((r) => (release = r));
+        await p.route(new RegExp(today!.split('/').pop()!.replace(/\./g, '\\.')), async (r) => { await gate; await r.continue(); });
         await p.addInitScript(() => { const w = window as unknown as { __cls: number }; w.__cls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries() as unknown as Array<{ value: number; hadRecentInput: boolean }>) if (!e.hadRecentInput) w.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
         await p.goto(new URL('/?view=mine', page.url()).href);
-        await p.locator('.today-wait').waitFor({ state: 'attached', timeout: 3500 }); // the view drawn before the panel, its room held
+        await p.locator('.today-wait').waitFor({ state: 'attached', timeout: 15_000 }); // past the ceiling: the view drawn before the panel, its room held
+        await expect(p.locator('a.tile, a.accrow').first()).toBeVisible();
+        release();
         await expect(p.locator('.today-wait')).toHaveCount(0, { timeout: 15_000 });
         await framesSettled(p);
         expect(await p.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.1);
@@ -218,3 +227,36 @@ test('r208b 5: with Save-Data, a desktop fetches nothing at idle either', async 
   expect(asked.filter((f) => f === '/maps/land50.svg' || f.startsWith('/maps/r/'))).toEqual([]);
   expect(await page.locator('.mapbox svg.map-region use[data-href]').count()).toBeGreaterThan(0);
 });
+
+/**
+ * r208b 8 (merge6's gate e: smoke-3:1335 in Chromium, a letter tapped before the page had started): the browser's own jump
+ * to a letter, with no JavaScript, puts the heading where the page's jump puts it, within 4 px, on a phone and a desktop,
+ * so a tap before hydration lands in place and nothing moves once the page starts. Before, the browser's landing added
+ * html's scroll-padding to the letter's margin and sat lower (with cf68a3e's margins: FAILED, 211 against 165 px at 390
+ * and 271 against 116 at 1280, alike in Chromium, WebKit and Firefox).
+ */
+for (const width of [390, 1280]) {
+  test(`r208b 8: a letter's heading lands in the same place with no JavaScript as with it (${width} px)`, async ({ page, browser }, info) => {
+    test.skip(info.project.name.startsWith('phone'), 'the widths are set here');
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/?by=genus'); await ready(page);
+    await page.locator('.letters a', { hasText: 'W' }).click();
+    await expect.poll(async () => page.evaluate(() => Math.round(document.getElementById('l-W')?.getBoundingClientRect().top ?? -1))).toBeGreaterThan(0);
+    await framesSettled(page);
+    const withJs = await page.evaluate(() => document.getElementById('l-W')!.getBoundingClientRect().top);
+    const ctx = await browser.newContext({ javaScriptEnabled: false, serviceWorkers: 'block', locale: 'en-GB', viewport: { width, height: 844 } });
+    try {
+      const p = await ctx.newPage();
+      await p.goto(new URL('/?by=genus&from=W#l-W', page.url()).href);
+      await p.waitForLoadState('load');
+      // Read after the browser's own jump has settled, by polling the place: with scripts off a page's own animation frames
+      // are not a clock the test can wait on (it timed out so in every engine).
+      const top = () => p.locator('#l-W').evaluate((e) => e.getBoundingClientRect().top);
+      let withoutJs = await top();
+      await expect.poll(async () => { const was = withoutJs; withoutJs = await top(); return Math.abs(withoutJs - was) < 0.5; }, { intervals: [200, 200, 300] }).toBe(true);
+      expect(Math.abs(withoutJs - withJs), `no JavaScript ${withoutJs}, with it ${withJs}`).toBeLessThanOrEqual(4);
+    } finally {
+      await ctx.close();
+    }
+  });
+}

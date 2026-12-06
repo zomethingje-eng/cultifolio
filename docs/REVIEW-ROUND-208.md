@@ -179,7 +179,7 @@ none of them is round 206's or track A's.
   down. The view now waits for it under the skeleton it already had, with a ceiling (`TODAY_WAIT`, 1.5 s). Past the
   ceiling the view is drawn with Today's room held (`.today-wait`). The room is the panel as a new grower first sees it,
   the backup line and the frost watch's note: 99 px at 1280 px and 115 px at 390 px, measured with 2 and with 8 plants,
-  margins as Today's. A panel that cannot be fetched is left out. r208b 6a (at once) and 6b (Today's chunk held 4 s)
+  margins as Today's. A panel that cannot be fetched is left out. r208b 6a (at once) and 6b (Today's chunk held until the room is drawn)
   measure the layout shift under 0.1 in both cases.
 - **smoke-3:1359 (WebKit, flaky, 120.59 between two tiles of one row): the same cause.** With two growing plants Today
   always draws the backup line and the frost watch's note, about 120 px on a phone, and it came between the two
@@ -270,3 +270,68 @@ When the store's four chunks were asked for:
 - r208b 6a and 6b are marked chromiumOnly, with the reason (r63h: layout-shift entries are Chromium's alone, so in WebKit and Firefox the
   sum was always 0 and the runs there proved nothing of the shift).
 - The unit tests of round 208 (r208a): 10 of 10. Its new case FAILED on cf68a3e's check-bundle.
+
+## Fixed after merge6's gate e (6 December 2026)
+
+- **smoke-3:1335 (Chromium, flaky, W's heading at 239.89 against under 200.80): a letter tapped before the page had
+  started.** The letters are links to the server's window at the letter (`?by=genus&from=W#l-W`), followed by the browser
+  until the page has started. The failed run's snapshot showed that window, a new document. The browser's own jump added
+  html's `scroll-padding-top` (`calc(var(--bar-h, 49px) + 12px)`, the bar not yet measured) to the letter's
+  `scroll-margin-top` (150 px on a phone, 210 px on a desktop), so the heading sat lower than `jumpToLetter` puts it. It
+  sat 46 px lower at 390 and 155 px lower at 1280, measured alike in Chromium, WebKit and Firefox; the page's jump moved it
+  once the page started. Since this round, a reader's page starts after the collection's code, which its first download
+  no longer holds, so the load event can come before the start, and a test's tap right after `goto` lands in between.
+  - The letter's margin is now the page's place less those 61 px: 104 px at 390 and 55 px at 1280 (`--letter-land-phone`,
+    `--letter-land`). The page's jump put W at 164.7 px and 115.7 px; the browser's, with the old margins, at 211.1 px
+    and 270.9 px.
+  - The server's window at a letter draws a screen's padding under its rows (`fromPad`), so a letter near the end is not
+    clamped at the footer without JavaScript. It is dropped as `tailPad` is: once a chunk fills in above, or the rows are
+    replaced. `jumpToLetter` keeps padding already there while the heading needs it, so the page's start moves nothing.
+  - r208b 8: with JavaScript off, at `?by=genus&from=W#l-W`, the heading lies within 4 px of where the page's jump puts it,
+    at 390 and 1280 px. With the old margins it FAILED, 211 against 165 at 390 and 271 against 116 at 1280. smoke-3:1335 is
+    unchanged and now covers the tap before the start too.
+- **Every test that taps right after a `goto` on a server-drawn page.** A scan found 16.
+  - Five run with JavaScript off on purpose. Five follow links whose native navigation lands the same. r69x opens
+    about:blank. r73p waits through `decided()`.
+  - smoke-3:541 is the same letter jump, covered above.
+  - Two were real, and now wait with `ready(page)`. smoke-3:1640 taps a view button on `/?view=mine`: a button, unlike a
+    link, does nothing before the page has started. smoke-3:169 dispatched `beforeinstallprompt` before the page listened,
+    so its negative held whatever the page did.
+
+### The window before a reader's page starts (scripts/dev/r208-hydrate-window.mjs)
+
+Cold runs, five each, in Chromium at 390 × 844 (mobile, touch), on `wrangler dev` over HTTP/1.1. The window runs from the
+first contentful paint to the layout's `data-ready` mark, the page started. Medians in ms:
+
+| Build, page | First paint | Load | Started | The window (range) |
+|---|---|---|---|---|
+| aa8ce09, `/?view=mine` | 252 | 405 | 415 | 151 (140 to 163) |
+| aa8ce09, `/?by=genus` | 264 | 425 | 417 | 148 (127 to 176) |
+| merge6 97519e2, `/?view=mine` | 260 | 311 | 504 | 247 (242 to 280) |
+| merge6 97519e2, `/?by=genus` | 268 | 331 | 512 | 244 (196 to 301) |
+
+- This round makes the window about 95 ms longer on HTTP/1.1. Before it, the page started about at the load event; now
+  it starts about 190 ms after it.
+- A button tapped in that window does nothing for a visitor. A link is followed by the browser, and with the margins
+  above it lands in place.
+- The coordinator's decision, 6 December: the window is recorded as it is. It is measured again on cultifolio.com over
+  HTTP/2 after the deploy, with the same script, five runs in Chromium at 390. That figure is the one that counts for
+  visitors.
+- Track B's next small round, before 212: the view switch on `/?view=mine` becomes `?view=` links with a native
+  fallback, as the letters are, with a test that each segment lands on its view with JavaScript off, and a fresh scan for
+  any other button on a reader page that a visitor taps in the first second.
+- Preloading the store on reader pages is out: it would undo this round.
+
+### Runs
+
+- r208b 8 in Chromium, WebKit and Firefox at 390 and 1280: 6 of 6. It first timed out in every engine: it waited on the
+  JS-off page's animation frames, which do not run there. It now polls the place until it holds.
+- smoke-3 whole, r208b and r63fv-front, three times each with no retry in all five engines, on track-b's tree (round
+  210 beside it): 619 passed and 32 failed.
+  - 18 were r208b 8's timeout, since fixed.
+  - Three in each desktop engine were smoke-3:228, the species page in reference order. It passes on merge6, without round 210:
+    round 210's to settle, not this.
+  - r208b 6b failed once in Chromium: Today's chunk was held for a fixed 4 s, and a page that started late under load
+    found it already come, so the room was never drawn. It is now held until the test has seen the room, then let go.
+  - Four failed once: smoke-3:207 in WebKit (addPlant, which round 221 changes) and smoke-3:1564, 1656 and 1867 in
+    Firefox. The run that counts is the merged one below.
