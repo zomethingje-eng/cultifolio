@@ -205,10 +205,10 @@
       <p class="pwho">{collection.ready ? 'No space with a lamp yet' : 'Your spaces · opening'} · what its habitat&rsquo;s light comes to</p>
     {/if}
     {#if table}
-      <table class="wx lamp" id="gp-lamp">
+      <div class="lampwrap"><table class="wx lamp" id="gp-lamp">
         <thead><tr><th scope="col">µmol/m²/s at the plant</th>{#each LAMP_HOURS as h (h)}<th scope="col">{h} h</th>{/each}</tr></thead>
         <tbody>{#each table.rows as r, i (r.label)}{#if r.share === 0.5 || r.share === 1 || r.share == null || (mark && mark[0] === i)}<tr><th scope="row">{r.label}</th>{#each r.cells as c, j (j)}<td class:mine={mark?.[0] === i && mark?.[1] === j}>{c}{#if mark?.[0] === i && mark?.[1] === j}<span class="sr"> (your lamp)</span>{/if}</td>{/each}</tr>{/if}{/each}</tbody>
-      </table>
+      </table></div>
       <p class="muted">Its darkest month, {table.dark.toFixed(1)} mol a day, is the least light the habitat&rsquo;s open sky gives in any month.</p>
     {:else}
       <p>The habitat&rsquo;s light is not in its figures, so no lamp table is made.</p>
@@ -228,8 +228,11 @@
   .pwho select { font: inherit; min-height: var(--tap); }
   .pmore { margin: 10px 0 0 !important; }
   .prow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }
-  .fields label { display: inline-flex; align-items: center; gap: 6px; color: var(--ink2); }
-  .fields input { width: 7em; min-height: var(--tap); font: inherit; border: 1px solid var(--rule); border-radius: var(--r-ctl); padding: 0 8px; background: var(--bg); color: var(--ink); }
+  /* Round 210, after r62ba N10 (320 px with 200% text): a field wraps under its name, and the lamp's table scrolls in
+     its own box, so the page never scrolls sideways (the fields reached 399 px, the table 363). */
+  .fields label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 100%; color: var(--ink2); }
+  .fields input { width: 7em; max-width: 100%; min-height: var(--tap); font: inherit; border: 1px solid var(--rule); border-radius: var(--r-ctl); padding: 0 8px; background: var(--bg); color: var(--ink); }
+  .lampwrap { max-width: 100%; overflow-x: auto; }
   .lamp { width: 100%; margin: 4px 0 8px; }
   .lamp td { text-align: right; font-variant-numeric: tabular-nums; }
   .lamp td.mine { font-weight: 700; text-decoration: underline; }

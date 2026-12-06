@@ -156,6 +156,15 @@ beside it. No retry.
   - The count includes round 214's guard, r214a, beside this round in the tree.
 - svelte-check: 0 errors. Its 2 warnings are in the plant page, which this round does not touch.
 
+## Fixed after round 214's runs (6 December 2026)
+
+- r62ba N10 (a species page at 320 px with 200% text does not scroll sideways) failed in Chromium: 399 px. Round 214's
+  runs found it; it is this round's. The Outdoors panel's latitude and longitude fields reached 375 and 399 px and the
+  Lights panel's lamp table 363 px. r62ba was not among this round's runs.
+- A field now wraps under its name (the label wraps, the field at most its line), and the lamp table scrolls in its
+  own box. r62ba passes three of three in Chromium. r210b and r62ba then ran in all five engines with no retry, with
+  round 214 beside them, and passed (REVIEW-ROUND-214, Runs).
+
 ## Rebuilds and runs for the coordinator or the owner
 
 - No dossier or index is rebuilt; the section reads figures every page already holds.
