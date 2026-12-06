@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * Settings: everything that is about you rather than about a plant. Units
-   * and appearance are this device's; your site is this device's too (the
+   * and appearance are this device's; your location is this device's too (the
    * frost watch and the hemisphere of the months read it); numbering is a
    * synced setting of the vault, since two devices must mint the same numbers.
    * Nothing here is sent anywhere, but for the site's coordinates, rounded, when its forecast is asked for.
@@ -49,7 +49,7 @@
   /** Which numbering fields the grower has changed by hand since the page opened. */
   const touched = { mode: false, prefix: false, width: false };
 
-  /* ---- your site ---- */
+  /* ---- your location ---- */
   let lat = $state(''), lon = $state(''), siteName = $state('');
   let siteMsg = $state('');
   let locating = $state(false);
@@ -249,7 +249,7 @@
 
 <svelte:head><title>Settings · Cultifolio</title></svelte:head>
 
-<PageHead title="Settings" places={false} sub="Units, appearance and your site stay on this device; numbering is part of your collection and syncs with it." />
+<PageHead title="Settings" places={false} sub="Units, appearance and your location stay on this device; numbering is part of your collection and syncs with it." />
 
 <!-- One heading per subject, one option per line with its hint under it; the Today option has its own heading, not the
      photographs' (round fifty-eight; the grower review). -->
@@ -274,7 +274,7 @@
 </div>
 
 <!-- Reachable at /settings#site from the first-visit setup; h2.sec carries the scroll margin for the sticky top bar (round fifty-eight; the grower review). -->
-<h2 class="sec" id="site">Your site</h2>
+<h2 class="sec" id="site">Your location</h2>
 <div class="cult">
   <div class="body">
     <p class="small" style="margin: 0 0 10px">Where you grow: the frost watch reads its forecast here, and the months in the notes follow its hemisphere.{#if !site.current && benches.length}{' '}Until it is set, the first space with coordinates decides the hemisphere for the months; the frost watch here and on the front page needs the site itself, and a space with coordinates is watched on its own page regardless.{/if}</p>
@@ -335,7 +335,7 @@
   <div class="body">
     <div class="opt">
       <label class="check"><input id="pref-refphotos" type="checkbox" aria-describedby="pref-refphotos-hint" checked={prefs.current.referencePhotos} onchange={(e) => prefs.set({ referencePhotos: e.currentTarget.checked })} /><span>Show the reference photograph on my own pages</span></label>
-      <p class="hint indent" id="pref-refphotos-hint">The species' photograph on my plants, my batches and my tiles when a plant has no photograph of its own. Off, your own pages ask no outside host for anything. On, the photograph comes straight from iNaturalist, Wikimedia Commons or the GBIF image cache, so that host sees this address ask for that species' picture; Cultifolio's server is asked only for the hash groups your species fall in, as your plant pages already ask, never a species' name. Species pages you open are unaffected either way.</p>
+      <p class="hint indent" id="pref-refphotos-hint">The species' photograph on my plants, my batches and my tiles when a plant has no photograph of its own. Off, your own pages ask no outside host for anything. On, the photograph comes straight from iNaturalist, Wikimedia Commons or the GBIF image cache, so that host sees your internet address ask for that species' picture; Cultifolio's server is asked only for the hash groups your species fall in, as your plant pages already ask, never a species' name. Species pages you open are unaffected either way.</p>
     </div>
   </div>
 </div>
@@ -443,7 +443,7 @@
 <h2 class="sec" id="data">Your data</h2>
 <div class="cult">
   <div class="body">
-    <p class="small" style="margin: 0 0 10px">Your collection stays in this browser unless you turn on sync{#if sync.configured}; it is on, so it is also in an encrypted vault only your key opens{/if}. Nothing on this site is stored about you beyond short-lived rate counters by address and, with sync on, your encrypted vault, whose sizes and timing the server can see and whose contents it cannot (<a href="/about/formats#sync">what the server can see</a>); there are no accounts and no analytics.</p>
+    <p class="small" style="margin: 0 0 10px">Your collection stays in this browser unless you turn on sync{#if sync.configured}; it is on, so it is also in an encrypted vault only your key opens{/if}. Nothing on this site is stored about you beyond short-lived rate counters by internet address and, with sync on, your encrypted vault, whose sizes and timing the server can see and whose contents it cannot (<a href="/about/formats#sync">what the server can see</a>); there are no accounts and no analytics.</p>
     <div class="row">
       <a class="btn" href="/backup">Back up or restore</a>
       <a class="btn" href="/sync">Sync between devices</a>

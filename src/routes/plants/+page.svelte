@@ -489,13 +489,13 @@
   <p class="muted" role="status" id="example-opening">Setting out the example collection…</p>
 {:else if !collection.accessions.length}
   <!-- Round 119 (MYPLANTS 27 a): three ways in, no setup first. The numbered steps (round fifty-eight) are gone: a plant's
-       own page asks where it lives, and Today asks for the frost watch's site. -->
+       own page asks where it lives, and Today asks for the frost watch's location. -->
   <div class="emptybox firstways" id="first-ways">
     <WayRows ways={FIRST_WAYS} />
     <h2 class="kick gets-h">What you get</h2>
     <dl class="gets">
       <div><dt>A number and a label</dt> <dd>for every plant, with a code that opens its record.</dd></div>
-      <div><dt>Today</dt> <dd>what is due a look, and frost at your site.</dd></div>
+      <div><dt>Today</dt> <dd>what is due a look, and frost at your location.</dd></div>
       <div><dt>Its habitat beside your space</dt> <dd>the species' figures set against yours.</dd></div>
     </dl>
     <TrySample quiet />

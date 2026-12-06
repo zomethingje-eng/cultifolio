@@ -1112,7 +1112,7 @@
       {/if}
     {/if}
     {#if mineTiles.follow.length}
-      <h2 class="q grouptitle">Following</h2>
+      <h2 class="q grouptitle">Wanted</h2>
       <div class="hgrid mine" data-sveltekit-preload-data="off">
         {#each mineTiles.follow as c (c.slug)}{@render tile(c)}{/each}
       </div>

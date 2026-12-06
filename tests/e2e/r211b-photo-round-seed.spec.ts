@@ -58,12 +58,12 @@ test('r211b 1: the photo round, photograph, not here and skip', async ({ page })
   await page.locator('#round-skip').click();
   await expect(page.locator('#round-done')).toContainText('Round done. 1 photographed, 1 not here, 1 skipped.');
   await page.goto('/plants/2026-0101'); await ready(page);
-  await expect(page.locator('.tl')).toContainText('Seen at audit');
+  await expect(page.locator('.tl')).toContainText('Seen at a stock check'); // 'Seen at audit' until round 221 (84.18)
   await expect(page.locator('img[alt]').first()).toBeVisible();
   await page.goto('/plants/2026-0102'); await ready(page);
-  await expect(page.locator('.tl')).toContainText('Not seen at audit');
+  await expect(page.locator('.tl')).toContainText('Not seen at a stock check');
   await page.goto('/plants/2026-0103'); await ready(page);
-  await expect(page.locator('main')).not.toContainText(/seen at audit/i);
+  await expect(page.locator('main')).not.toContainText(/seen at a stock check/i);
 });
 
 test('r211b 2: seed I can offer, the locality only when asked', async ({ page }) => {

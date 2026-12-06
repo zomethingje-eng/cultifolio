@@ -1,5 +1,5 @@
 /**
- * A town for the frost watch's site (round 107; the first hand-off's round 7: "offer typing a town instead" of the
+ * A town for the frost watch's location (round 107; the first hand-off's round 7: "offer typing a town instead" of the
  * browser's location). Asked of OpenStreetMap's Nominatim from the server (`/api/place`), never from the browser, so the
  * visitor's address is not Nominatim's to see; asked on a press, never as the visitor types (Nominatim's usage policy
  * forbids searching as one types), five answers, each a name and its coordinates to choose from. Nothing is kept by the

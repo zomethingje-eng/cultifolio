@@ -305,7 +305,7 @@
   <div class="notice err" role="alert" id="write-error">This change was not saved: {collection.lastWriteError.replace(/\.$/, '')}.{#if collection.lastWriteError !== CLOSED_WORDS}{' '}Free space or <a href="/backup">back up now</a>.{/if}</div>
 {/if}
 <form class="form" novalidate onsubmit={save}>
-  <PageHead title={m.veg ? 'Start a propagation' : 'Sow seed'} places={false}>
+  <PageHead title={`New batch: ${m.label.toLowerCase()}`} places={false}>
     {#snippet subline()}Batch <span class="accno">{nextNo}</span>. Plants potted up from it are numbered then, not now.{/snippet}
   </PageHead>
   <!-- In the example: the batch joins it and goes with it; "Keep it as my own" leaves with everything typed, the place included, and no "Leave site?" (round sixty-seven; triage-66 V1; round sixty-nine, triage-68 X3). -->

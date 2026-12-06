@@ -51,7 +51,7 @@ test('r123b 2: Watered records the space and those inside it; the menu holds eve
   await expect(page.locator('.toast')).toContainText('Watered 2 plants');
   await page.locator('#space-menu-btn').click();
   const menu = page.locator('#space-menu');
-  for (const n of ['Feed all', 'Move plants here', 'Start a batch here', 'Labels', 'Select', 'Edit', 'Remove space']) await expect(menu.getByText(n, { exact: true })).toBeVisible();
+  for (const n of ['Feed all', 'Move plants here', 'New batch here', 'Labels', 'Select', 'Edit', 'Remove space']) await expect(menu.getByText(n, { exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(menu).toBeHidden();
   await expect(page.locator('#space-menu-btn')).toBeFocused();
@@ -62,7 +62,7 @@ test('r123b 2: Watered records the space and those inside it; the menu holds eve
 test('r123b 3: the audit row says when it was last done; the space\'s label is its name and a code to its page', async ({ page }) => {
   await open(page);
   await page.goto('/places/b2'); await ready(page);
-  await expect(page.locator('#audit-start')).toContainText('never audited');
+  await expect(page.locator('#audit-start')).toContainText('never checked'); // 'never audited' until round 221 (84.18)
   await page.locator('#space-label').click();
   await expect(page).toHaveURL(/\/labels\?space=b2$/);
   await expect(page.locator('#space-label-page .no')).toHaveText('Bench 2');

@@ -107,7 +107,7 @@ test('a grower\'s home says what needs them: sowings in the tray and plants with
   await ready(page); // a server-drawn page: hydrated before the first press (round seventy-five; r75h-harness)
   const today = page.locator('.today');
   await expect(today.locator('.line', { hasText: 'without a photograph in the last twelve months' })).toBeVisible();
-  await expect(today).toContainText('Frost watch needs a site');
+  await expect(today).toContainText('Frost watch needs your location'); // 'needs a site' until round 221 (84.16)
   await today.locator('.line', { hasText: 'without a photograph' }).click();
   await expect(page).toHaveURL(/\/plants\?show=nophoto$/);
   // one plant: the list is the plant, with no chips until there are two to tell apart (round fifty-eight)
@@ -514,7 +514,7 @@ test('a link that pairs a species with another species\' key is corrected at the
   await page.getByRole('button', { name: /^Add/ }).click();
   await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
   await expect(page.locator('h1.sci')).toContainText('Copiapoa cinerea');
-  await expect(page.locator('.card', { hasText: 'Habitat rain season' })).toContainText('The sheet'); // the habitat is read, by name
+  await expect(page.locator('.card', { hasText: 'Habitat rain season' })).toContainText('Cultivation on its species page'); // the habitat is read, by name ('The sheet' until round 221, 84.15)
   await more(page, 'Edit');
   await expect(page.locator('.pill[data-key^="5384013"]')).toBeVisible(); // the record carries cinerea's key
   // The same at the sowing form; and a name below species rank keeps the key it was given (the reference has none for it).
@@ -1160,7 +1160,7 @@ test('round forty-one, as round 119 has it: the site is asked on Today, not on t
   await addPlant(page);
   const setup = page.locator('.setup');
   await expect(setup.locator('.setuprow', { hasText: 'Placed' })).toBeVisible(); // round 119: three small steps, Placed first
-  await expect(setup.locator('.setuprow', { hasText: 'Set your site' })).toHaveCount(0);
+  await expect(setup.locator('.setuprow', { hasText: 'Set your location' })).toHaveCount(0);
 });
 
 test('round forty-two: the species photograph is preloaded from the head, one size by surface, in a box that is laid out before it lands (1)', async ({ page }) => {

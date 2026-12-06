@@ -110,12 +110,14 @@ test('the species page carries the envelope: median with its span, the cells it 
   await expect(page.locator('#s-habitat ~ *').first()).not.toContainText('Habitat centre');
   // the plant page's season tile is a figure with its months, hemisphere and shift, and a link to the sheet
   await page.getByRole('link', { name: 'Add one to my plants' }).click();
-  await page.getByRole('button', { name: /^Add/ }).click();
+  // On the add form first: since round 221 the species page's "Add to wanted" also starts with "Add" (84.20).
+  await expect(page).toHaveURL(/\/plants\/new\?/);
+  await page.locator('form button.add').click();
   const t = page.locator('.card', { hasText: 'Habitat rain season' });
   await page.locator('#habitat > summary').click(); // folded under the log since round fifty-eight
   await expect(t).toContainText('No rainy season to read');
-  await expect(t).toContainText("72 mm of rain in the median year; the temperature rule's cooler six months May–Oct (S), shifted to the north (no site set): Nov–Apr (CHELSA).");
-  await expect(t.getByRole('link', { name: 'The sheet' })).toBeVisible();
+  await expect(t).toContainText("72 mm of rain in the median year; the temperature rule's cooler six months May–Oct (S), shifted to the north (no location set): Nov–Apr (CHELSA).");
+  await expect(t.getByRole('link', { name: 'Cultivation on its species page' })).toBeVisible(); // 'The sheet' until round 221 (84.15)
   await expect(t).not.toContainText(/Rest expected|Growth expected|Water when/);
 });
 
@@ -463,7 +465,7 @@ test('a forecast source that does not answer is "not checked" in a plain notice 
   // the site is set once, in Settings; the Today tab reads it (the old /frost address goes there; round fifty-three, 3)
   await page.goto('/frost');
   await expect(page).toHaveURL(/\/today$/);
-  await expect(page.locator('#frost .froststrip')).toContainText('No site set'); // one line under what needs you, not a box above it (round sixty; the grower review, §4)
+  await expect(page.locator('#frost .froststrip')).toContainText('No location set'); // one line under what needs you, not a box above it (round sixty; the grower review, §4)
   await page.goto('/settings');
   await ready(page);
   await page.fill('#site-lat', '40.38');
@@ -471,7 +473,7 @@ test('a forecast source that does not answer is "not checked" in a plain notice 
   await page.getByRole('button', { name: 'Save site', exact: true }).click();
   await expect(page.getByText('Saved on this device.')).toBeVisible();
   await page.goto('/today');
-  await expect(page.getByText('Your site: 40.38, -80.05')).toBeVisible();
+  await expect(page.getByText('Your location: 40.38, -80.05')).toBeVisible();
   await expect(page.locator('#frost .notice')).toHaveText('Forecast not checked: the forecast could not be reached just now, so this is not an all-clear. It is asked again when this page is next opened.');
   await expect(page.locator('#frost .notice')).not.toHaveClass(/err/);
   await expect(page.locator('.bad')).toHaveCount(0);

@@ -192,8 +192,8 @@ test('r87b 8: a grower\'s front page lists the pinned views with what changed si
   await page.goto('/?view=mine'); await ready(page);
   const pins = page.locator('section.pins');
   await expect(pins.locator('h2')).toHaveText('Your pinned views');
-  // After the Following tiles (base: no such section on the front page).
-  expect(await pins.evaluate((s) => { const f = [...document.querySelectorAll('h2.grouptitle')].find((h) => h.textContent?.trim() === 'Following'); return !!f && !!(f.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING); })).toBe(true);
+  // After the Wanted tiles ('Following' until round 221, 84.20; base: no such section on the front page).
+  expect(await pins.evaluate((s) => { const f = [...document.querySelectorAll('h2.grouptitle')].find((h) => h.textContent?.trim() === 'Wanted'); return !!f && !!(f.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING); })).toBe(true);
   const row = pins.locator('li', { hasText: 'Species native to Namibia' });
   await expect(row).toContainText('2 species');
   await expect(row.locator('.ch')).toContainText('+1 · −1 since 12 Oct');

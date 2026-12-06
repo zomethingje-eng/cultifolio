@@ -575,7 +575,7 @@
     return r ? sentence(r, '').replace(/^./, r[0]) : 'no in-range records to read one at.';
   }
   /** The grower's hemisphere, from the first place with coordinates, else north. Only the months in the note depend on it. */
-  // Your site's latitude decides the hemisphere of the months; a place with coordinates stands in when no site is set.
+  // Your location's latitude decides the hemisphere of the months; a place with coordinates stands in when no site is set.
   /** The season card's sentence: the sheet's own reading of this year, in plain words (the row the In short list used to repeat). */
   const seasonRow = $derived(sheet.rows.find((r) => r.k === 'Its year') ?? null);
   /** Where the reader's hemisphere came from, for the season card. */
@@ -950,7 +950,7 @@
     <YearPanel months={d.climate.months} p10={d.climate.p10} p90={d.climate.p90} lat={d.climate.at.lat} shift={myShift} floorC={d.climate.extremes?.minP01 ?? null} annualMm={d.climate.annualRain?.p50 ?? null} units={u} year={sheet.year ?? null} dossierKey={d.key} name={d.name.scientific} src={`CHELSA V2.1, 1981–2010; ${count(d.climate.cells)} ${coarse ? 'areas' : 'cells'}`} plants={mine} slug={d.slug} />
     {#if glance && sheet.year}
       <!-- One line on whose months are shown (round 158). -->
-      <p class="small muted yhemi" id="year-hemi">{#if !sheet.year.shiftable}The habitat's own months: it lies too near the equator, or its warmth changes too little, for them to be moved to your hemisphere.{:else}{myShift ? 'Your hemisphere is not the habitat\'s: "My months" above draws the charts in yours, and "Show in my months" moves the folded chart by six months.' : 'Your hemisphere is the habitat\'s, so its months are yours.'}{' '}{#if readerFrom === 'site'}Your hemisphere from your site.{:else if readerFrom === 'places'}Your hemisphere from your spaces.{:else}Northern hemisphere unless you <a href="/settings#site">set your site</a>.{/if}{/if}</p>
+      <p class="small muted yhemi" id="year-hemi">{#if !sheet.year.shiftable}The habitat's own months: it lies too near the equator, or its warmth changes too little, for them to be moved to your hemisphere.{:else}{myShift ? 'Your hemisphere is not the habitat\'s: "My months" above draws the charts in yours, and "Show in my months" moves the folded chart by six months.' : 'Your hemisphere is the habitat\'s, so its months are yours.'}{' '}{#if readerFrom === 'site'}Your hemisphere from your location.{:else if readerFrom === 'places'}Your hemisphere from your spaces.{:else}Northern hemisphere unless you <a href="/settings#site">set your location</a>.{/if}{/if}</p>
     {/if}
     <details class="figures" id="one-chart-fold">
       <summary>The year as one chart</summary>

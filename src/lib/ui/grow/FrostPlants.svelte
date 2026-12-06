@@ -52,7 +52,7 @@
           <li><a href={plantHref(r.a)}><b>{accNo(r.a)}</b> <i><PlantName plant={r.a} /></i></a> <span class="muted">{where(r.a)}</span>: coldest night on record at its habitat {temp(r.rec, u, 1)} (NASA POWER, {r.years} years at a typical spot in its range)</li>
         {/each}
       </ul>
-      <p class="small muted">Two figures side by side: the forecast at your site, and the lowest night the habitat's record holds. Neither says what a plant in a pot survives.</p>
+      <p class="small muted">Two figures side by side: the forecast at your location, and the lowest night the habitat's record holds. Neither says what a plant in a pot survives.</p>
     {:else if failed}
       <p class="small muted">The habitats' record lows were not read: the reference did not answer. Nothing is said either way.</p>
     {:else if sheets}

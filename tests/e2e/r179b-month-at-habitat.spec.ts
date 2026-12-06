@@ -96,7 +96,7 @@ test('r179b 6: no site set, a space with a position: Today offers it as the site
   await open(page, plant('h0', '2026-0001', 'Copiapoa cinerea', { taxonKey: 5384013 }), [['location', 'b1', 'lat', 53.8], ['location', 'b1', 'lon', -1.55]]);
   await page.goto('/today'); await ready(page);
   const offer = page.locator('#frost-use-space');
-  await expect(offer).toContainText("Use Bench 2's position as my site");
+  await expect(offer).toContainText("Use Bench 2's position as my location"); // 'as my site' until round 221 (84.16)
   await page.route(/\/api\/forecast/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ lat: 53.8, lon: -1.55, forecast: { source: 'met.no', fetched: new Date().toISOString(), days: [{ date: new Date().toISOString().slice(0, 10), tmin: 4, tmax: 9, precipMm: 0, steps: 24 }], hoursCovered: 48, offsetH: 0 }, alerts: [], alertsStatus: 'none', risk: { level: 'none', text: 'No frost in the forecast.' }, attribution: ['Forecast data from MET Norway (CC BY 4.0)'] }) }));
   await offer.getByRole('button').click();
   await expect.poll(() => page.evaluate(() => localStorage.getItem('cultifolio.frost.site'))).toContain('53.8');

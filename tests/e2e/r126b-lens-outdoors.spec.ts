@@ -39,7 +39,7 @@ test('r126b 1: with no site, Outdoors asks for one and asks nothing of the site 
   page.on('request', (r) => { if (r.url().includes('/api/site-climate')) asked.push(r.url()); });
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   await pickLens(page, 'Outdoors'); // round 182: one select on a phone
-  await expect(page.locator('#lens-card')).toContainText('Set your site in Settings to compare.');
+  await expect(page.locator('#lens-card')).toContainText('Set your location in Settings to compare.');
   expect(asked).toEqual([]);
 });
 
@@ -51,7 +51,7 @@ test('r126b 2: with a site, one square is asked; the lines name two figures each
   await pickLens(page, 'Outdoors');
   // Round 178 (finding 69.1): like for like, then the floor with the site's nights not read.
   await expect(page.locator('#lens-nights')).toContainText("Your coldest month's average night, 3.0 °C:");
-  await expect(page.locator('#lens-floor')).toContainText("Your site's coldest nights are not read");
+  await expect(page.locator('#lens-floor')).toContainText("Your location's coldest nights are not read");
   await expect(page.locator('#lens-rain')).toContainText('Your rain a year: 600 mm');
   await expect(page.locator('#lens-day')).toContainText('Your day length:');
   await expect(page.locator('#lens-card')).toContainText('It compares. It does not say what the plant will do.');

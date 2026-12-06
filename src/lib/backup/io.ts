@@ -77,7 +77,7 @@ export interface Opened {
   newPhotos: number;
   /** Photo records in the file that have no pixels in the file and none on this device: they restore as records without a photograph. */
   missingPixels: string[];
-  /** Device settings in the file that this device lacks and a restore would apply ('site', 'units', 'label settings', 'preferences'). */
+  /** Device settings in the file that this device lacks and a restore would apply ('location', 'units', 'label settings', 'preferences'). */
   settings: string[];
   /** Plants and batches here that the file does not hold, by number: what Replace loses (round fifty-one, 4). */
   onlyHere: string[];
@@ -140,7 +140,7 @@ export interface RestoreReport {
   photos: number;
   /** Photo records restored without pixels, because neither the file nor this device holds them. Said once, here; the record is kept. */
   photosMissing: number;
-  /** Device settings taken from the file because this device had none: 'site', 'units', 'label settings', 'preferences'. */
+  /** Device settings taken from the file because this device had none: 'location', 'units', 'label settings', 'preferences'. */
   settingsRestored: string[];
   /** The restore left the device exactly the file and was noted as a backup made now (`countedAsBackup`): the page reads the last backup again (round eighty-four; W8). */
   countedAsBackup: boolean;
