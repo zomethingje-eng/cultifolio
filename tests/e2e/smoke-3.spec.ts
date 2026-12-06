@@ -1187,7 +1187,7 @@ test('round forty-two: the species photograph is preloaded from the head, one si
   await expect(page.locator('.hero.photo source')).toHaveAttribute('srcset', /(photos|inat)\/1000\/medium\.jpg$/);
   await expect(page.locator('.hero.photo source')).toHaveAttribute('media', '(max-width: 640px)');
   await expect(page.locator('.hero.photo img')).toHaveAttribute('srcset', /medium\.jpg 500w, .*large\.jpg 1024w/);
-  await expect(page.locator('.hero.photo img')).toHaveAttribute('sizes', '(max-width: 700px) 100vw, (max-width: 859.98px) 320px, 500px'); // round 156: 500 px wide on a desktop; round 186: 320 on an upright tablet
+  await expect(page.locator('.hero.photo img')).toHaveAttribute('sizes', '(max-width: 700px) 100vw, (max-width: 859.98px) 320px, 460px'); // round 156: 500 px wide on a desktop; round 186: 320 on an upright tablet; round 221's fix (after merge6's gate f): 460, so the name card's column holds its verbs on a line
 });
 
 // Round eighty-seven's review fix (S6): the first screen's largest photograph is the lead's now, and the strip starts past
