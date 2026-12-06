@@ -1,0 +1,105 @@
+/**
+ * Round 214 (the owner's rule of 6 December 2026, b; docs/REVIEW-ROUND-214.md). Every browser test waits for the page to
+ * have started (`ready(page)`, `html[data-ready]`) after a goto and before it taps, fills or checks, unless the test runs
+ * with JavaScript off on purpose. Before the page starts a button does nothing and a bound field drops what is typed, so a
+ * test that acts too soon passes or fails on how fast the machine is (smoke-3:169 and 1640, round 208's scan).
+ *
+ * Proves:
+ * 1. The scan finds an action after a goto with no wait, accepts one with `ready(…)` or a `data-ready` wait between, and
+ *    leaves out a test that turns JavaScript off.
+ * 2. No spec file has more such places than it had when the rule came (BASELINE): a new spec has none, and a spec that
+ *    gains one fails here. A file that loses some must lower its number here, so the count only falls.
+ *
+ * On d26afde: FAILED (no such test). The places counted in BASELINE are the backlog, to be given their wait in later rounds.
+ */
+import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+
+/** An action that needs the page to have started. `.check(` is the checkbox's, not an assertion. */
+const ACT = /\.(click|dblclick|fill|check|uncheck|press|pressSequentially|tap|selectOption|type|setInputFiles|dragTo|hover)\(|\.(keyboard|mouse|touchscreen)\./;
+const WAIT = /ready\(|data-ready/;
+const JS_OFF = /javaScriptEnabled:\s*false/;
+/** A goto marked so acts before the start on purpose: a page with JavaScript off made by a helper, or a test of the
+ *  fallbacks themselves (r214b). */
+const ON_PURPOSE = /\/\/ (JavaScript off|before the start), on purpose/;
+const TEST_START = /^\s*test(\.\w+)?\(/;
+
+/** The lines (1-based, "goto->action") where a goto is followed by an action before any wait, in tests that run JavaScript. */
+export function unready(src: string): string[] {
+  const L = src.split('\n');
+  const starts = L.map((l, i) => (TEST_START.test(l) ? i : -1)).filter((i) => i >= 0);
+  const fileOff = L.some((l) => /^test\.use\(.*javaScriptEnabled:\s*false/.test(l));
+  const out: string[] = [];
+  for (let i = 0; i < L.length; i++) {
+    const m = L[i].match(/\w+\.goto\(/);
+    if (!m) continue;
+    const rest = L[i].slice(L[i].indexOf(m[0]));
+    if (WAIT.test(rest) || ON_PURPOSE.test(L[i])) continue;
+    let at = 0;
+    for (let j = i; j < Math.min(L.length, i + 40); j++) {
+      const line = j === i ? rest.replace(/^[^;]*;/, '') : L[j];
+      if (j > i && (TEST_START.test(line) || /^\}\);/.test(line))) break;
+      if (WAIT.test(line)) break;
+      if (j > i && /\.goto\(/.test(line)) break;
+      if (ACT.test(line)) { at = j + 1; break; }
+    }
+    if (!at) continue;
+    const s = [...starts].reverse().find((k) => k <= i) ?? 0;
+    const e = starts.find((k) => k > i) ?? L.length;
+    if (fileOff || JS_OFF.test(L.slice(s, e).join('\n'))) continue;
+    out.push(`${i + 1}->${at}`);
+  }
+  return out;
+}
+
+/** The places each spec held on 6 December 2026, when the rule came. A file not named here may hold none. */
+const BASELINE: Record<string, number> = {
+  'smoke-3.spec.ts': 49,
+  'smoke-1.spec.ts': 27,
+  'smoke-2.spec.ts': 10,
+  'smoke-4.spec.ts': 8,
+  'r60-grow.spec.ts': 3,
+  'r73p-first-visit.spec.ts': 2,
+  'r100c-backup-order.spec.ts': 1,
+  'r64f-firefox.spec.ts': 1,
+  'r69x-example.spec.ts': 1,
+  'r78i-ids.spec.ts': 1
+};
+
+describe('r214a 1: the scan', () => {
+  it('finds a tap after a goto with no wait, and accepts one with a wait', () => {
+    const bad = "test('a', async ({ page }) => {\n  await page.goto('/plants');\n  await page.getByRole('button').click();\n});\n";
+    const good = "test('a', async ({ page }) => {\n  await page.goto('/plants'); await ready(page);\n  await page.getByRole('button').click();\n});\n";
+    const waited = "test('a', async ({ page }) => {\n  await page.goto('/plants');\n  await page.locator('html[data-ready]').waitFor({ state: 'attached' });\n  await page.fill('#q', 'x');\n});\n";
+    expect(unready(bad)).toEqual(['2->3']);
+    expect(unready(good)).toEqual([]);
+    expect(unready(waited)).toEqual([]);
+  });
+  it('leaves out a test with JavaScript off, and only that test', () => {
+    const src = "test('off', async ({ browser }) => {\n  const c = await browser.newContext({ javaScriptEnabled: false });\n  const p = await c.newPage();\n  await p.goto('/');\n  await p.locator('a').click();\n});\ntest('on', async ({ page }) => {\n  await page.goto('/');\n  await page.locator('a').click();\n});\n";
+    expect(unready(src)).toEqual(['8->9']);
+  });
+  it('leaves out a goto marked as acting before the start on purpose', () => {
+    const src = "test('a', async ({ page }) => {\n  await page.goto('/'); // before the start, on purpose\n  await page.locator('summary').click();\n});\n";
+    expect(unready(src)).toEqual([]);
+  });
+  it('does not read an assertion as an action', () => {
+    const src = "test('a', async ({ page }) => {\n  await page.goto('/');\n  await expect(page.locator('h1')).toBeVisible();\n});\n";
+    expect(unready(src)).toEqual([]);
+  });
+});
+
+describe('r214a 2: no spec gains a tap before the page has started', () => {
+  const dir = path.resolve('tests/e2e');
+  const specs = fs.readdirSync(dir).filter((f) => f.endsWith('.spec.ts'));
+  it('reads the specs', () => expect(specs.length).toBeGreaterThan(100));
+  for (const f of specs) {
+    it(f, () => {
+      const found = unready(fs.readFileSync(path.join(dir, f), 'utf8'));
+      const allowed = BASELINE[f] ?? 0;
+      expect(found.length, `${f}: a goto followed by an action before ready(page), at ${found.join(', ')}; wait with ready(page) after the goto (the owner's rule of 6 December 2026, b)`).toBeLessThanOrEqual(allowed);
+      expect(found.length, `${f} now holds ${found.length}: lower its number in BASELINE to that`).toBe(allowed);
+    });
+  }
+});

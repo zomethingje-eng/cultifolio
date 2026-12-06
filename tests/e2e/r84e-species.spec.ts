@@ -115,11 +115,19 @@ test('r84e 5: each map is described by its caption; the record of sources shows 
   await expect(summary.locator('.op')).toBeHidden();
 });
 
-test('r84e 6: with scripts off the unit switch, which needs them, is not shown', async ({ browser }) => {
+test('r84e 6: with scripts off the unit switch is shown and works as a form (round 214; hidden from round 84 to 213)', async ({ browser }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false });
   const page = await ctx.newPage();
   await page.goto('/species/copiapoa-cinerea');
-  await expect(page.locator('#year-panel .useg')).toBeHidden(); // round 158: in the year's toolbar; r84base: visible, "°C" pressed, doing nothing (in the glance row's head until round 106)
+  // Round 214 (the owner's rule of 6 December 2026, b): the switch is a form sent to /api/units, so it is shown and
+  // works with scripts off (r84base: visible, "°C" pressed, doing nothing; rounds 84 to 213: hidden). The six's own
+  // switch is pressed in r214b 5; this one returns to the year panel.
+  const sw = page.locator('.htap form.useg');
+  await expect(sw).toBeVisible();
+  await expect(sw.locator('button[value="metric"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(sw.locator('input[name="back"]')).toHaveValue('/species/copiapoa-cinerea');
+  const yp = page.locator('#year-panel form.useg');
+  if (await yp.count()) await expect(yp.locator('input[name="back"]')).toHaveValue('/species/copiapoa-cinerea#year-panel');
   await expect(page.locator('section.hline dl > div').first()).toBeVisible();
   await expect(page.locator('.climo .mym')).toBeHidden(); // round 106: "Show in my months" needs scripts too
   await ctx.close();

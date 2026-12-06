@@ -1,0 +1,178 @@
+# Round 214: every first-screen control works before the page starts
+
+The owner's rule of 6 December 2026, (b): no control a visitor may tap in the first second may depend on the page having
+started (hydration) alone. Prefer a link or a form with a native fallback; never just disable it. Every browser test
+waits with ready(page) after a goto before it taps, fills or checks, unless it runs with JavaScript off on purpose.
+docs/GATE-FAILURES.md counts HYDRATION three times: r84g, smoke-3:1335, and smoke-3:1254 before them.
+
+Track B, on cc04fae (round 210), 6 December 2026. This replaces the view-switch round: that switch is never in the
+server's HTML (REVIEW-ROUND-208, the corrected reading of smoke-3:1640), and the coordinator decided to leave it as it is.
+
+## Plan (written before the code)
+
+### The survey
+
+Round 210's build was served with wrangler dev and each reader page read in Chromium with JavaScript off, at 390 and
+1280 px. The survey lists every visible button, summary, input and select. A `<summary>` opens a `<details>` without the
+page having started, and an input inside a form with an action submits, so those are fine. Everything below is a button
+that does nothing until the page starts.
+
+| Page | Control | Where | Proposed, then decided |
+|---|---|---|---|
+| every page | More (top bar from 901 px; the phone's tab bar) | first screen | Proposed: a link to a new page, /more. Decided (the coordinator): no /more page; More is a `<details>` holding the same links, in the top bar and in the phone's tab bar, and the script takes it over once the page starts |
+| every page | a term's tip (Term.svelte: DLI, Habitat zone, CITES, Köppen, USDA zone, RHS band, Cold floor, cells, …) | first screen on the front and species pages | a link to the term's entry in /glossary (or its section of /about/how where the glossary has none); once started, the tap opens the tip as now |
+| / | See the example collection | first screen, visitor | a link to /plants?example=1, whose page enters the example when it starts; once started, the tap does as now |
+| /?by= (the catalogue) | A–Z, show the letter index (phone) | first screen | a link to the index (`#letters`), shown by `:target` before the page starts; once started, as now |
+| /?by= | Not now (the welcome's ×) | first screen | Proposed: a form setting a cookie. Decided: recorded as harmless, no cookie. A tap before the start leaves the welcome up, which a visitor reads as nothing having happened yet; no figure, page or record is touched |
+| /genus, /browse | Filters (phone) | first screen | a link to the rail (`#bv-rail`, already a GET form with an action), shown by `:target`; once started, as now |
+| /species | the six figures' buttons (Cold … Ground) | first screen | links to their own `<details>` (`#six-cold` …), which open on arrival; once started, as now |
+| /species | Compare (sent disabled until the tray is read) | first screen | a link to /compare?s=<slug>; once started, it adds to the tray as now. Not disabled before the start. |
+| /species | Follow, Share card | first screen | Proposed: both inert until the start. Decided: Follow is a link to My plants with the species named (`?want=`), whose page adds it to the Wanted list, says so and offers Undo; Share card is inert in its room and named "not ready yet" to a screen reader, the one recorded exception (it draws the picture on the device, from the page's own figures, so it has no server answer to fall back on) |
+| /species | °C \| °F (hidden until the page started, round 84's A13) | first screen | Decided: a form sent by GET to a new server route, /api/units, which sets the units cookie as the browser does and sends the reader back to the page, drawn in those units; once started, the press is answered in the browser as now |
+| /species, below the first screen | the year panel's switches (the lens, My or Its months, Chart or Table, Köppen–Geiger or Walter–Lieth), the photograph filters, Show all photographs, Copy, "revision and day read" | below the fold | Recorded, not changed: no visitor reaches them in the first second. The ready(page) guard holds the tests. |
+
+### The guard (r214a)
+
+- tests/unit/r214a-ready-guard.test.ts scans every spec.
+  - It flags a goto followed by a tap, fill or check with no ready(page) or `data-ready` wait between, in a test that
+    does not turn JavaScript off.
+  - Each file may hold no more places than it held on 6 December (BASELINE: 103 places in ten files, smoke-3 49 and
+    smoke-1 27 of them). A new spec may hold none.
+  - A file that loses some must lower its number, so the count only falls.
+- Giving the 103 places their wait is the backlog, for later rounds, smoke-1 to smoke-4 first.
+
+### Budgets it can move
+
+- Each reader page's first download (check-bundle): the links add a few bytes to each component. The species page has
+  2 kB of headroom (288 of 290 kB) and /about/how 2 kB (218 of 220 kB).
+- The offline install count (r80u-offline): no new page; it moves only if a shared chunk splits.
+- Layout shift (r62a, r79f-steady): Follow and Share card keep their room. Nothing is drawn later than now.
+- The first-screen fits (r156b): the six figures, the actions row and the bar keep their sizes. A link is styled as the
+  button it replaces.
+
+### User flows it touches
+
+- The menu, from every page.
+- A term's tip.
+- Entering the example from the front page.
+- The catalogue's letter index on a phone.
+- Genus and browse filters on a phone.
+- The species page's six figures, Compare, Follow and Share card.
+
+### Specs it changes or adds
+
+- New: r214a (unit), and r214b (JavaScript off: each control above reaches its fallback at 390 and 1280).
+- Likely moved: the menu specs (r58 and r60's keyboard and focus tests, smoke-3:404), the tips' (r103's terms), the
+  example's (r69x), and the switch's (r84e: it was hidden before the start).
+- All are named once the code is written, and run in all five engines with no retry before the commit.
+
+## What was done
+
+Each control is drawn as its native form on the server and until the page has started (a `live` flag set in onMount);
+once started, the same button as before replaces it, unchanged.
+
+- **More** ($routes/+layout.svelte): a `<details>` whose `<summary>` is the bar's More from 901 px and the phone's More
+  tab, holding the menu's links (the example as a link, below), drawn in the menu's own place and styled as the menu
+  (`.menu-early`), so it opens over the page as the menu does. Whether the swap moves the layout is r62a's and r156b's
+  to measure (Runs). Once the page starts, the
+  script's menu replaces it; a More opened before the start is opened as the script's menu, so nothing closes under the
+  reader.
+- **A term's tip** (Term.svelte): a link to its entry in /glossary. Every term holds a glossary entry (all 12), so none
+  is left without one and none links to a section of /about/how.
+- **The six figures' names** (HabitatLine.svelte): links to their own panel (`#six-cold` …), whose summary is shown before
+  the start and opens it; once started, a panel named in the address is opened as a tap would.
+- **Follow** (FollowButton.svelte): a link to My plants, `/plants?want=<slug>#wanted`, on the existing page (the Wanted
+  list is at its foot; there is no /plants/wanted). Once that page has started it reads `want`, takes it out of the
+  address (replaceState, so a reload adds nothing), adds the species to the Wanted list and says so ("Added Copiapoa
+  cinerea to your Wanted list.") with an Undo; a species already there is said to be there. If the reference does not
+  answer, it says not added, never that the species is not there (rule 2). The address is read in afterNavigate:
+  replaceState from a page's onMount during the first hydration threw (the router's root not yet set) after it had
+  changed history, and nothing after it ran.
+- **Compare** (CompareButton.svelte): a link to /compare?s=<slug>, not disabled.
+- **Share card** (ShareCard.svelte): the one recorded exception. It draws the picture on the device from the page's own
+  figures, so there is no server answer to fall back on. Before the start it is drawn in its room, `aria-disabled`, and
+  named "Share card, not ready yet" to a screen reader.
+- **°C | °F** (UnitSwitch.svelte, and a new route, src/routes/api/units/+server.ts): a form sent by GET to /api/units with
+  the units and the page's path. The route sets `cultifolio.units` as the browser does (a year, the whole site, Lax,
+  Secure over HTTPS) and nothing else, and answers 303 to the page, which the server then draws in those units (the page
+  cache's key carries the units). It goes back to a path on this site only: another host, a scheme, `//`, `/\`, a
+  control character, or a path that parses to one beginning `//` (`/.//host`) goes to the front page, so the route is no
+  open redirect. It answers no-store and noindex. It is a GET, not a POST: a form POST met SvelteKit's cross-site check
+  under wrangler dev, and a units cookie needs no such guard (a link from elsewhere can only change the units). The
+  switch is no longer hidden before the start (round 84's A13 hid it because it did nothing).
+- **The front page's "See the example collection"**: a link to /plants?example=1; My plants enters the example once
+  started, and takes `example` out of the address. The menu's example is the same link before the start.
+- **A–Z on a phone** (/?by=): one link to the letter index, `#letters`, before and after the start; once started the
+  script takes the tap (it moves the letters under the pinned row and puts the keyboard on the first). It is never
+  swapped for a button, so nothing in the catalogue's bar is replaced as the page starts.
+- **A letter tapped before the start** (round 208's server window at the letter): once the page started and the rows
+  before W came in above it, W sat 75 px low (240 against under 200 px at 390; merge6's gate e had it as smoke-3:1335,
+  239.89). The page's `growBefore` dropped the window's padding in the same step as it put the rows in, so the page was
+  too short to hold W under the bar, the browser clamped the scroll and the correction fell short. Now the scroll is
+  corrected with the padding still there, and only the padding the view still needs is kept (`tailPad`). It showed in
+  round 214's runs because smoke-3:1344 (then 1335) taps a letter with no wait, and its tap now comes before the start
+  more often.
+- **Filters on a phone** (BrowseView.svelte, /genus and /browse): a link to the rail, `#bv-rail`, shown by `:target`
+  before the start (the rail is a GET form with an action already); once started, a rail named in the address is opened.
+- **Not now** (the catalogue's welcome): recorded as harmless, the coordinator's decision. A tap before the start leaves
+  the welcome up; nothing else happens.
+- **Left as they are, said here as the coordinator asked**: the lens's "Turn the lens off", "All", "Yours" and "Not
+  yours" (Lens.svelte) are drawn only on a device with a collection (`html[data-growing]`, set by the script), so no
+  visitor without the script sees them; they are disabled only while the lens matches. PinButton's "Pin this view" is an
+  invisible, `aria-hidden`, unfocusable placeholder holding its room until the start. None has a native form: each
+  reads or writes the collection on the device.
+- /about/how's list of requests names /api/units (one sentence; the about pages are track A's, told to the coordinator).
+
+## Tests
+
+- `tests/unit/r214a-ready-guard.test.ts`: the guard (above). A goto marked `// JavaScript off, on purpose` or `// before
+  the start, on purpose` is left out (r214b's). On d26afde: FAILED (no such test).
+- `tests/unit/r214c-units-back.test.ts`: /api/units's way back keeps a path on this site with its query and fragment, and
+  sends every foreign or ambiguous address to the front page. On cc04fae: FAILED (no such route).
+- `tests/e2e/r214b-before-start.spec.ts`: with JavaScript off at 390 and 1280, More (bar and tab), a tip, a figure's
+  name, Follow, Compare, Share card, °F and back to °C, the example link, A–Z and Filters; with JavaScript, /api/units
+  setting the cookie only and refusing foreign return addresses, the Wanted landing once with Undo, the example landing,
+  and More opened before the start found open once started. The phone's controls are tagged @phone at 390. On cc04fae:
+  every test FAILED. 11: a letter followed before the start keeps W under the bar once the rows before it come in
+  (scripts held, the tap before the start, then let through); with the old growBefore it FAILED two of two.
+- Moved, as the served HTML now holds a link where it held a button:
+  - r103c (a term as served is a link to its glossary entry), r87v and r92a (their text reads a term's link as its word),
+    r186a 3 (a figure's name as served is a link to its panel).
+  - r84e 6: with scripts off the switch is shown and is a form returning to the page (hidden from round 84 to 213).
+  - The disclosures' list (r69p): More's two disclosures, drawn only before the start, are listed and said to be pressed
+    by r214b, not by r69p's spec, which waits for the start.
+  - r75h: a goto marked `on purpose` is left out, as r214a leaves it out.
+
+## Runs
+
+Unit (from PowerShell, 6 December 2026): 7,572 passed and 3 failed on the whole run. One failure was r92a, a term's
+link (moved above), and it then passed. The other two were timeouts under the whole run's load, and each passes alone
+(for merge7's gate to watch):
+- tests/unit/r69w-server.test.ts, "W2: the listing budget holds for walks in flight … what a walk did not use is given
+  back: a small vault is pulled a thousand times in an hour, one after another": "Test timed out in 20000ms". Alone it
+  takes 15.3 s, three quarters of its 20 s, so a loaded machine takes it past the limit. Its file took 23.4 s in the
+  whole run.
+- tests/unit/sync-engine.test.ts, "the pull cursor > 501 batches that arrived in the same second all arrive: the second
+  page continues after the (arrival, key) pair": "Test timed out in 20000ms". Alone it takes 1.8 s. Its file took 56.7 s
+  in the whole run.
+- Neither is touched by this round.
+
+Browser (track-b's tree, round 210 and its fix beside it, 6 December 2026, no retry, three workers, one each for WebKit
+and Firefox):
+- First, in Chromium and phone, the specs that read the changed controls: 431 passed and 2 failed. The failures:
+  - r62ba N10, 399 px wide at 320 with 200% text: round 210's Growing panels, fixed there (REVIEW-ROUND-210).
+  - smoke-3:1344, a letter 75 px low: the letter landing above, fixed here.
+- r214b 11 against the old growBefore: failed two of two. With the fix: four of four in Chromium and phone.
+- Then the whole set in chromium, phone, webkit, phone-webkit and firefox: 1,222 passed, 0 failed, 1 skipped, in
+  45 minutes. The set was the 33 specs that read the changed controls (smoke-1 to smoke-4 among them), r214b, r69p,
+  r210b, r208b, and the budget specs r80u-offline, r62a, r62ba, r156b and r79f-steady.
+- First downloads (scripts/check-bundle.mjs): the species page 289 kB of its 290 kB ceiling, 1 kB more than round 210
+  (the links and the panel's way back). /about/how is 218 kB of 220 kB. Every other reader page is within 200 kB, and no
+  reader page loads the store's chunks.
+- svelte-check: 0 errors (its 2 warnings are in the plant page, untouched).
+- The window before a reader's page starts, on cultifolio.com after merge6's deploy: REVIEW-ROUND-208.
+
+
+## Rebuilds and runs for the coordinator or the owner
+
+- No dossier or index is rebuilt.

@@ -14,7 +14,8 @@ const lo = months.map((m) => ({ ...m, tmax: m.tmax - 1, tmin: m.tmin - 1 }));
 const hi = months.map((m) => ({ ...m, tmax: m.tmax + 1, tmin: m.tmin + 1 }));
 const climate = { status: 'ok', cells: 11, months, p10: lo, p90: hi, extremes: { minAbs: -0.7, years: 44 } };
 // Round 103: a word with a tip (Term) is read as its word, its button and empty tip taking no space.
-const text = (html: string) => html.replace(/<!--[^]*?-->/g, '').replace(/<span class="term[^"]*"[^>]*><button[^>]*>([^<]*)<\/button><span class="tip[^"]*"[^>]*><\/span><\/span>/g, '$1').replace(/<[^>]+>/g, ' ').replace(/&rsquo;/g, '’').replace(/\s+/g, ' ');
+// A term's word, a link as served since round 214 (a button once the page has started), read as the word alone.
+const text = (html: string) => html.replace(/<!--[^]*?-->/g, '').replace(/<span class="term[^"]*"[^>]*><(?:button|a)[^>]*>([^<]*)<\/(?:button|a)><span class="tip[^"]*"[^>]*><\/span><\/span>/g, '$1').replace(/<[^>]+>/g, ' ').replace(/&rsquo;/g, '’').replace(/\s+/g, ' ');
 
 // atHomeRows and AtHome went into the year panel's lens in round 129 (SPECIES 20; $climate/lens-spaces, r127a).
 describe('the sections rendered', () => {

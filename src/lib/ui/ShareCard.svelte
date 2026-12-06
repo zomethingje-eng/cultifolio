@@ -6,10 +6,13 @@
   import type { CardInput } from '$lib/share/card';
   import { updated } from '$app/state';
   import { cardCodeWords } from './share-words';
+  import { onMount } from 'svelte';
   let { input }: { input: CardInput } = $props();
   /** The drawing code could not be fetched: the page can be reloaded to get it (round eighty-one; review C1). */
   let reload = $state(false);
   let busy = $state(false);
+  let live = $state(false);
+  onMount(() => { live = true; });
   let said = $state<string | null>(null);
   let saved = $state<string | null>(null); // the picture's own URL, so "saved" can be seen and not only believed
   const file = () => `${input.slug}-climate.png`;
@@ -61,7 +64,10 @@
   }
 </script>
 
-<button class="btn" type="button" onclick={go} disabled={busy} title="One picture: the four figures, the year, the sources and the link">{busy ? 'Drawing…' : 'Share card'}</button>
+<!-- Round 214 (the owner's rule of 6 December 2026, b): the card is drawn on this device, so until the page has started there
+     is nothing a tap could do and no link that could do it. The button keeps its room and its look, and says so to a screen
+     reader; the one control of the rule's survey with no native fallback (docs/REVIEW-ROUND-214.md). -->
+{#if live}<button class="btn" type="button" onclick={go} disabled={busy} title="One picture: the four figures, the year, the sources and the link">{busy ? 'Drawing…' : 'Share card'}</button>{:else}<button class="btn" type="button" aria-disabled="true" title="One picture: the four figures, the year, the sources and the link">Share card<span class="sr">, not ready yet</span></button>{/if}
 <!-- The space before "Open it" is its own expression: Svelte trimmed it inside the block, and the line read "….png.Open it" (round sixty; visitor 14). -->
 {#if said}<span class="small muted" role="status">{said}{#if saved}{' '}<a href={saved} target="_blank" rel="noopener">Open it</a>.{/if}</span>{#if reload}{' '}<button class="btn small" type="button" onclick={() => location.reload()}>Reload the page</button>{/if}{/if}
 

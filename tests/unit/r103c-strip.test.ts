@@ -2,7 +2,8 @@
  * Round 103 (docs/PLAN-103.md, a and b; the launch review's round 2): the habitat in short, as drawn. With a climate, each
  * figure with its source and, under them, the records and grid cells it is read from; with none, the state and the page's
  * reason, never a blank cell; pending said as pending (rule 2). A word with a tip is a button whose tip is empty until it
- * opens, so a closed tip adds nothing to the page's text.
+ * opens, so a closed tip adds nothing to the page's text; as served, before the page starts, the word is a link to its
+ * glossary entry (round 214).
  *
  * Round 156 (the look hand-off's 50): the six as cards, each card's working in a closed panel in the served HTML; round
  * 160 (its 54): no dashes on a page with no climate, one band with the state, the reason and the sentence that the six are
@@ -61,13 +62,15 @@ describe('r103c: the habitat in short', () => {
     expect(t).toMatch(/Rain \d+ mm a year, monthly medians added/);
     expect(t).toMatch(/Light 20–31 DLI lowest to highest month, under open sky lowest to highest month CHELSA/);
     expect(t).not.toContain(TERMS.coldFloor.tip.slice(0, 30));
-    expect(h).toMatch(/<button type="button" class="tw[^"]*" aria-expanded="false"/);
+    // Round 214: as served, before the page has started, a term is a link to its glossary entry; once started, the button.
+    expect(h).toMatch(/<a class="tw[^"]*" href="\/glossary#[\w-]+"/);
   });
 
-  it('a term is a named button, its tip region empty until opened', async () => {
+  it('a term is a named link to its glossary entry as served (the button once started), its tip region empty until opened', async () => {
     const { render } = await import('svelte/server');
     const h = render(Term, { props: { k: 'dli' } }).body.replace(/<!--[\s\S]*?-->/g, '');
-    expect(h).toMatch(/<button[^>]*>DLI<\/button>/);
+    // Round 214 (the owner's rule of 6 December 2026, b): a tap before the page starts follows the link.
+    expect(h).toMatch(/<a class="tw[^"]*" href="\/glossary#[\w-]+">DLI<\/a>/);
     expect(h).not.toContain('aria-describedby');
     expect(h).toMatch(/<span class="tip[^"]*" id="tip-[^"]+" role="status" hidden=""><\/span>/);
   });

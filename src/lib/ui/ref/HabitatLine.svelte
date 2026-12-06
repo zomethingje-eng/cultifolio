@@ -21,7 +21,7 @@
   import Term from './Term.svelte';
   import { yearLowsOf } from './cold-words';
   import { lowYear } from './brief';
-  import { tick } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import UnitSwitch from './UnitSwitch.svelte';
   type M = { tmax: number; tmin: number; precipMm: number; dli?: number; rh?: number; vpdKpa?: number; windMs?: number };
   type Ex = { minP01: number; minAbs?: number; maxP99?: number; years?: number; frostDaysPerYear?: number; frostNights?: number; lows?: { from: number; t: Array<number | null> } };
@@ -49,9 +49,12 @@
     genus = null,
     landFraction = null,
     spotPlace = null,
-    page = null
+    page = null,
+    back = '/'
   }: {
     months: M[];
+    /** Round 214: the page the °C | °F form returns to (the site sends no referrer, so the form carries it). */
+    back?: string;
     /** Round 114 (SPECIES 18): the months' 10th and 90th percentiles across the range, and the typical cell's elevation sentence. */
     p10?: M[] | null;
     p90?: M[] | null;
@@ -139,6 +142,12 @@
   const LABEL: Record<K, string> = { cold: 'Cold', heat: 'Heat', rain: 'Rain', light: 'Light', air: 'Air', ground: 'Ground' };
   const KEYS: K[] = ['cold', 'heat', 'rain', 'light', 'air', 'ground'];
   let open = $state<K | null>(null);
+  /** Round 214 (the owner's rule of 6 December 2026, b): until the page has started, each figure's name is a link to its own
+   *  panel below, whose summary opens it without the page's script; once started, the button that opens it in place. */
+  let live = $state(false);
+  /** A figure's name followed before the page started (`#six-cold`, …): the browser lands on that panel's summary, and
+   *  once started the panel is opened as a tap would (round 214). */
+  onMount(() => { live = true; const m = /^#six-(\w+)$/.exec(location.hash); if (m && (KEYS as readonly string[]).includes(m[1]) && open !== m[1]) toggle(m[1] as K); });
   function toggle(k: K) {
     open = open === k ? null : k;
     for (const x of KEYS) { const el = document.getElementById(`six-${x}`) as HTMLDetailsElement | null; if (el) el.open = x === open; }
@@ -182,7 +191,7 @@
 {#snippet fig(s: string)}{@const p = vu(s)}<b class="fig">{p[0]}{#if p[1]}<small>{' '}{p[1]}</small>{/if}</b>{/snippet}
 {#snippet face(k: K, short: string, long: string, source: string, sourceName: string)}
   <div class="card m-{k}" class:on={open === k}>
-    <dt>{#if page}<a class="open" href={k === 'cold' ? (six?.cold.floor != null ? coldHref : href) : k === 'ground' ? `${page}#ground` : href}>{LABEL[k]}</a>{:else}<button type="button" class="open" id="six-btn-{k}" aria-expanded={open === k} aria-controls="six-{k}" onclick={() => toggle(k)}>{LABEL[k]}</button>{/if}</dt>
+    <dt>{#if page}<a class="open" href={k === 'cold' ? (six?.cold.floor != null ? coldHref : href) : k === 'ground' ? `${page}#ground` : href}>{LABEL[k]}</a>{:else if live}<button type="button" class="open" id="six-btn-{k}" aria-expanded={open === k} aria-controls="six-{k}" onclick={() => toggle(k)}>{LABEL[k]}</button>{:else}<a class="open" id="six-btn-{k}" href="#six-{k}">{LABEL[k]}</a>{/if}</dt>
     <dd>
       {@render body(k)}
       <span class="what"><span class="long">{long}</span><span class="short">{short}</span></span>
@@ -311,7 +320,7 @@
         {' '}<a href={coarse ? '/about/how#coarse' : '/about/how#climate'}>How</a></p>
       <!-- Round 186 (71.7): what the site is, once, where a visitor arriving on a species page reads it; /about says the same. -->
       <p class="hsite" id="site-line"><a href="/about">Cultifolio</a> is a free plant reference. Every figure names its source, and your own plants stay on your device unless you turn on sync.</p>
-      <div class="htap"><span>Tap a figure for its range, its working and its day read.</span><UnitSwitch /></div>
+      <div class="htap"><span>Tap a figure for its range, its working and its day read.</span><UnitSwitch {back} /></div>
     </div>
     {/if}
   {:else}

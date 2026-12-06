@@ -109,6 +109,18 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 214,
+    date: '2026-12-06',
+    reader: 'The controls on a page\'s first screen work the moment it appears, before its script has started, and with scripts off.',
+    lines: [
+      'More opens its menu at once, in the top bar and in the phone\'s tab bar.',
+      'A term\'s tip opens its glossary entry, and a figure\'s name opens its panel, until the page has started; then they open in place as before.',
+      'Follow takes you to My plants and adds the species to your Wanted list, saying so, with an Undo. Compare opens the comparison.',
+      'The °C and °F switch, the example collection, and on a phone the catalogue\'s A–Z and the filters all work before the page has started.',
+      'Share card is the one control that still waits for the page: it draws the picture on your device.'
+    ]
+  },
+  {
     n: 213,
     date: '2026-12-05',
     reader: 'The daily copies of the growers\' registry are now kept for 30 days, and the about page says so.',

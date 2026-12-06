@@ -5,8 +5,11 @@
    * link to the glossary's entry. A press, Enter or Space opens and closes it; Escape and a press elsewhere close it; a
    * pointer resting on the word shows it while it rests, and nothing is reached by hover alone (WCAG 1.4.13). The tip
    * describes the button while it is open (`aria-describedby`), and is said as it opens (a status region).
+   *
+   * Round 214 (the owner's rule of 6 December 2026, b): until the page has started, the word is a link to its glossary
+   * entry, which the browser follows on a tap; once started it is the button above. Both are drawn alike.
    */
-  import type { Snippet } from 'svelte';
+  import { onMount, type Snippet } from 'svelte';
   import { TERMS, termHref, type TermKey } from './terms';
   let { k, children }: { k: TermKey; children?: Snippet } = $props();
   const t = $derived(TERMS[k]);
@@ -16,6 +19,8 @@
   let hovered = $state(false);
   const open = $derived(pinned || hovered);
   let root: HTMLElement | undefined = $state();
+  let live = $state(false);
+  onMount(() => { live = true; });
 
   function key(e: KeyboardEvent) {
     if (e.key === 'Escape' && open) {
@@ -40,12 +45,12 @@
      to the page's text (a search engine's, a screen reader's reading of the line, a copy of it). The three are written with
      no space between them, so the word sits in its sentence as if plain ("Köppen–Geiger, worked out", not "Köppen–Geiger ,"). -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<span class="term" bind:this={root} onpointerenter={(e) => { if (e.pointerType === 'mouse') hovered = true; }} onpointerleave={(e) => { if (e.pointerType === 'mouse') hovered = false; }}><button type="button" class="tw" aria-expanded={open} aria-describedby={open ? tipId : undefined} onclick={() => { pinned = !pinned; if (!pinned) hovered = false; }} onkeydown={key}>{#if children}{@render children()}{:else}{t.label}{/if}</button><span class="tip" id={tipId} role="status" hidden={!open}>{#if open}{t.tip} <a href={termHref(k)}>More<span class="visually-hidden"> on {t.label}</span></a>{/if}</span></span>
+<span class="term" bind:this={root} onpointerenter={(e) => { if (e.pointerType === 'mouse') hovered = true; }} onpointerleave={(e) => { if (e.pointerType === 'mouse') hovered = false; }}>{#if live}<button type="button" class="tw" aria-expanded={open} aria-describedby={open ? tipId : undefined} onclick={() => { pinned = !pinned; if (!pinned) hovered = false; }} onkeydown={key}>{#if children}{@render children()}{:else}{t.label}{/if}</button>{:else}<a class="tw" href={termHref(k)}>{#if children}{@render children()}{:else}{t.label}{/if}</a>{/if}<span class="tip" id={tipId} role="status" hidden={!open}>{#if open}{t.tip} <a href={termHref(k)}>More<span class="visually-hidden"> on {t.label}</span></a>{/if}</span></span>
 
 <style>
   .term { position: relative; display: inline; }
   /* The word reads as itself, marked by a dotted underline: a button by its role, not by its look. */
-  .tw { all: unset; cursor: help; text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: currentColor; }
+  .tw { all: unset; cursor: help; color: inherit; text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: currentColor; }
   .tw:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px; border-radius: 2px; }
   .tip { position: absolute; z-index: 30; left: 0; top: calc(100% + 6px); width: max-content; max-width: min(300px, 80vw); padding: 8px 10px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--card); color: var(--ink2); box-shadow: 0 4px 14px rgb(0 0 0 / 0.14); font: 400 var(--fs-sm) / 1.45 var(--ui); letter-spacing: 0; text-transform: none; text-align: left; white-space: normal; }
   /* Round 186 (the review hand-off's 71.10): under a finger the word takes 44 px of height and at least 44 of width as an

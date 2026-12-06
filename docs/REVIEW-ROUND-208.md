@@ -321,6 +321,31 @@ first contentful paint to the layout's `data-ready` mark, the page started. Medi
   fallback, as the letters are, with a test that each segment lands on its view with JavaScript off, and a fresh scan for
   any other button on a reader page that a visitor taps in the first second.
 - Preloading the store on reader pages is out: it would undo this round.
+- Corrected after round 210's build was served, 6 December: the view switch is never in the server's HTML.
+  - /?view=mine and /?by=genus answer 200 with no "Your species" and no `viewseg`. The switch is drawn only where the
+    device holds plants (`yourView`, `hasMine`), and the store opens in the root load before the page starts. So it
+    comes as the page starts, with its handlers, and cannot be tapped in the window.
+  - The reading of smoke-3:1640 above as a tap before the page started was wrong. Its ready(page) stays, as the owner's
+    rule of 6 December asks of every test.
+  - The coordinator's decision: the switch stays as it is. Round 214 takes the guard for ready(page) and the scan of
+    the buttons reader pages do draw on the server.
+
+#### On cultifolio.com after merge6's deploy (version 8bfbf97f, main 6b516c2, 6 December 2026)
+
+The same script, `node scripts/dev/r208-hydrate-window.mjs https://cultifolio.com 5`, from the owner's PC over the
+internet, a fresh context each run, Cloudflare's edge cache as each request found it. Medians in ms:
+
+| Page | First paint | Load | Started | The window (range) |
+|---|---|---|---|---|
+| `/?view=mine` | 752 | 832 | 950 | 297 (198 to 502) |
+| `/?by=genus` | 312 | 345 | 664 | 222 (144 to 352) |
+
+- The window on the live site is about the size measured on wrangler dev (247 and 244), not smaller. The page starts 120
+  to 320 ms after the load event (medians), as on wrangler dev. The first run of each page was the slowest (502 and
+  255 ms), a cold edge and connection.
+- So, for a visitor, a button on a reader page's first screen does nothing for about a quarter of a second after it is
+  drawn, longer on a slow line. Round 214 makes those controls links and forms, which the browser follows at once.
+- Five runs from one machine are a small sample on a public network; the ranges are wide.
 
 ### Runs
 

@@ -89,10 +89,11 @@ describe('r186a 3: under the six cards, the site in one line; the soil in its pa
     expect(text(panel)).toContain('Soil pH and texture: not read yet.');
     expect(text(h.replace(panel, '')).includes('Soil pH and texture')).toBe(false);
   });
-  it('each panel is named by its card, whose button has the id Escape returns the focus to', () => {
+  it('each panel is named by its card, whose control has the id Escape returns the focus to (a link as served, round 214)', () => {
     for (const k of ['cold', 'heat', 'rain', 'light', 'air', 'ground']) {
       expect(h, k).toMatch(new RegExp(`<details[^>]*id="six-${k}"[^>]*aria-labelledby="six-btn-${k}"`));
-      expect(h, k).toMatch(new RegExp(`<button[^>]*id="six-btn-${k}"`));
+      // As served, before the page starts, the card's name is a link to its panel (round 214); the button once started.
+      expect(h, k).toMatch(new RegExp(`<a class="open[^"]*" id="six-btn-${k}" href="#six-${k}"`));
     }
   });
 });

@@ -374,7 +374,7 @@
           <button type="button" aria-pressed={!mine} aria-disabled={lens !== 'none'} title={lens !== 'none' ? 'Held on your months while comparing: the year at your site is in your months' : undefined} onclick={() => { if (lens === 'none') mine = false; }}>Its months</button>
         </div>
       {/if}
-      <UnitSwitch />
+      <UnitSwitch back={slug ? `/species/${slug}#year-panel` : '/'} />
       <div class="yps" role="group" aria-label="Chart or table">
         <button type="button" aria-pressed={view === 'chart'} onclick={() => (view = 'chart')}>Chart</button>
         <button type="button" aria-pressed={view === 'table'} onclick={() => (view = 'table')}>Table</button>

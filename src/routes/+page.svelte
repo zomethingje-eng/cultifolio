@@ -279,10 +279,20 @@
       const wasAt = anchor?.getBoundingClientRect().top;
       rows = [...got.rows.map((r) => ({ ...r, items: undefined })), ...rows];
       start = at;
-      tailPad = 0;
-      fromPad = false;
+      // Round 214: the scroll is corrected while the padding is still there, and then only the padding the view still
+      // needs is kept. Dropped in the same step as the rows went in, the page was too short to hold W under the bar, the
+      // browser clamped the scroll and the correction fell short, W 75 px low (a letter tapped before the page started,
+      // followed by the browser to the server's window at it: smoke-3:1335 in merge6's gate e, 239.89 px; 240.48 here).
+      const padded = fromPad || tailPad > 0;
       await tick();
       if (anchor && wasAt != null && anchor.isConnected) window.scrollBy(0, anchor.getBoundingClientRect().top - wasAt);
+      if (padded) {
+        const rowsEl = document.querySelector<HTMLElement>('.rows');
+        const pad = rowsEl ? parseFloat(getComputedStyle(rowsEl).paddingBottom) || 0 : 0;
+        const without = document.documentElement.scrollHeight - pad;
+        tailPad = Math.max(0, Math.ceil(window.scrollY + window.innerHeight - without));
+        fromPad = false;
+      }
       return got.rows.length > 0;
     });
     return fetchingBefore;
@@ -557,6 +567,10 @@
   // A link that names a group, a grouping or a letter (the genus pages' canonical addresses, the sitemap's) opens the
   // catalogue whatever the collection holds: a grower following `/?by=genus&open=copiapoa` got their own species
   // under a title that said Copiapoa (round thirty-four, 1).
+  /** Round 214 (the owner's rule of 6 December 2026, b): until the page has started, the controls a visitor may tap first
+   *  are links the browser follows (the example, the letter index); once started, the buttons, as before. */
+  let live = $state(false);
+  onMount(() => { live = true; });
   // svelte-ignore state_referenced_locally
   // And a search opened by its address: `?q=` is the catalogue's, so the catalogue is the view (round eighty-one; review-p 1).
   let browsing = $state(data.browse || !!sent);
@@ -1294,7 +1308,7 @@
           <a class="chipbtn" class:on={chip === 'noclimate'} aria-current={chip === 'noclimate' ? 'page' : undefined} href="?by={data.by}&chip=noclimate" data-sveltekit-noscroll aria-label="No climate: {fmtN(noneN)} species{chipRest ? `; besides them, ${chipRest}` : ''}" title="{fmtN(noneN)} with no habitat climate derived{chipNc ? `; besides them, ${chipNc} (not asked: the page has no GBIF key, so its records were not asked; not checked: a source did not answer)` : ''}{data.pending ? `, ${fmtN(data.pending)} pending` : ''}">No climate<span class="sep0">{', '}</span><span class="n">{fmtN(noneN)}</span>{#if chipRest}<span class="nc"><span class="sep0">{', '}</span>{chipRest}</span>{/if}</a>
         </nav>
         <!-- Kept in place with no index to show (regions), so the toolbar does not change shape (round sixty; visitor 16). -->
-        <button class="btn small azbtn" class:noaz={data.letters.length <= 1} type="button" onclick={showLetters} aria-label="A–Z, show the letter index" aria-hidden={data.letters.length <= 1 ? 'true' : undefined} tabindex={data.letters.length <= 1 ? -1 : undefined} disabled={data.letters.length <= 1}>A–Z</button>
+        {#if data.letters.length > 1}<a class="btn small azbtn" href="#letters" aria-label="A–Z, show the letter index" onclick={(e) => { e.preventDefault(); showLetters(); }}>A–Z</a>{:else}<button class="btn small azbtn" class:noaz={data.letters.length <= 1} type="button" onclick={showLetters} aria-label="A–Z, show the letter index" aria-hidden={data.letters.length <= 1 ? 'true' : undefined} tabindex={data.letters.length <= 1 ? -1 : undefined} disabled={data.letters.length <= 1}>A–Z</button>{/if}
       </div>
     {/if}
   </div>
@@ -1344,7 +1358,7 @@
       </div>
       <div class="acts">
         <a class="btn pri" href="/plants/new" onclick={(e) => addLeavesExample(e, '/plants/new')}>Add your first plant</a>
-        <button class="btn trysample" type="button" id="try-sample-home" onclick={() => { const r = enterExample('/plants'); exampleRefused = r === true ? null : r; }}>See the example collection</button>
+        {#if live}<button class="btn trysample" type="button" id="try-sample-home" onclick={() => { const r = enterExample('/plants'); exampleRefused = r === true ? null : r; }}>See the example collection</button>{:else}<a class="btn trysample" id="try-sample-home" href="/plants?example=1">See the example collection</a>{/if}
         <a href="/backup">or restore a backup</a>
       </div>
       {#if exampleRefused}<p class="small" role="status" id="try-sample-home-refused">{notEnteredWords(exampleRefused)}</p>{/if}
@@ -1361,7 +1375,7 @@
 
   {#if !searchMode && !front && data.letters.length > 1}
   <div class="filters" bind:this={filtersEl}>
-    <nav class="letters" aria-label="Jump to a letter" aria-busy={jumping ? 'true' : undefined} bind:this={lettersEl}>
+    <nav class="letters" id="letters" aria-label="Jump to a letter" aria-busy={jumping ? 'true' : undefined} bind:this={lettersEl}>
       {#each data.letters as l (l)}<a href="?by={data.by}{chip !== 'all' ? `&chip=${chip}` : ''}&from={l}#l-{l}" class:busy={jumping === l} onclick={(e) => { e.preventDefault(); jumpToLetter(l); }}>{l}</a>{/each}
       <span class="sr" role="status">{jumping ? `Fetching the rows from ${jumping}…` : ''}</span>
     </nav>

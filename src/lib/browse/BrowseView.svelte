@@ -38,7 +38,7 @@
   let { view, heading = true, actions, lens }: { view: BrowseView; heading?: boolean; /** A seam for more actions on a view. */ actions?: Snippet; /** The collection lens of an entrance page (C8). */ lens?: LensState } = $props();
   const pinState = new PinState(() => view.pin);
   let scripted = $state(false);
-  onMount(() => { pinState.start(); scripted = true; });
+  onMount(() => { pinState.start(); scripted = true; if (location.hash === '#bv-rail') railOpen = true; });
   /** The lens's marks: the page's species the grower grows, while it is on. */
   const mine = $derived(lens?.mine ?? null);
   /** The results this page shows, all, or the grower's or the others' where the lens says so (in this tab alone). */
@@ -88,7 +88,10 @@
 
 <div class="bv">
   <div class="phonebar">
-    <button class="filters" type="button" aria-expanded={railOpen} aria-controls="bv-rail" onclick={() => (railOpen = !railOpen)}>Filters{active ? ` (${active})` : ''}</button>
+    <!-- Round 214 (the owner's rule of 6 December 2026, b): until the page has started, Filters is a link to the rail, which
+         the phone's style shows while it is the address's target; the rail is a form with its own Show. Once started, the
+         button below; a rail opened by the link stays open. -->
+    {#if scripted}<button class="filters" type="button" aria-expanded={railOpen} aria-controls="bv-rail" onclick={() => (railOpen = !railOpen)}>Filters{active ? ` (${active})` : ''}</button>{:else}<a class="filters" href="#bv-rail">Filters{active ? ` (${active})` : ''}</a>{/if}
     <span class="cnt" aria-hidden="true"><b>{fmt(view.total)}</b> species</span>
     <nav class="views pv plain" aria-label="View">
       <a href={view.views.tiles} aria-current={view.query.view === 'tiles' ? 'page' : undefined}>Tiles</a>
@@ -383,7 +386,8 @@
     .views.pv a { min-height: 44px; display: inline-flex; align-items: center; }
     .filters { min-height: 44px; padding: 0 14px; border: 1px solid var(--edge, var(--field-edge)); border-radius: var(--r-ctl); background: var(--field, var(--bg)); color: var(--ink); font: inherit; }
     .rail { display: none; padding: 8px 0 16px; border-bottom: 1px solid var(--ink); }
-    .rail.open { display: block; }
+    .rail.open, :global(html:not([data-ready])) .rail:target { display: block; }
+    a.filters { display: inline-flex; align-items: center; text-decoration: none; }
     /* A tip's 44 px target is centred on its "?" (Tip.svelte), and the last "?" of a line sits at the rail's right edge:
        its target reached 391.4 px on a 390 px phone, so the open sheet made the page a pixel wider than the screen.
        Chromium widened its viewport to match; Safari's engine scrolled sideways (round eighty-seven, the owner's predeploy:

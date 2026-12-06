@@ -6,12 +6,17 @@
  * unit test can read it.
  *
  * `file` and `cls` name the element in the source (its static class attribute); `at` is the page and state the spec
- * sets up (a key of its setups); `sel` is the selector there. `unreached` says why one is not pressed, for the one whose
- * state the app cannot be brought to from a test without a server whose clock is wrong.
+ * sets up (a key of its setups); `sel` is the selector there. `unreached` says why one is not pressed here: a state the app cannot be brought to from a test without a
+ * server whose clock is wrong, or a disclosure drawn only before the page starts (round 214).
  */
 export type Disclosure = { file: string; cls: string; at: string; sel: string; unreached?: string };
 
 export const DISCLOSURES: Disclosure[] = [
+  // Round 214 (the owner's rule of 6 December 2026, b): More in the bar and in the phone's tab bar is a disclosure only
+  // until the page has started; once started the script's button replaces it, so this spec, which waits for the start,
+  // never meets it. tests/e2e/r214b-before-start.spec.ts presses both with JavaScript off, and the bar's before the start.
+  { file: 'src/routes/+layout.svelte', cls: 'menudet bardet', at: 'how', sel: 'details.bardet', unreached: 'drawn only before the page starts; pressed by r214b 1 and 10' },
+  { file: 'src/routes/+layout.svelte', cls: 'menudet tabdet', at: 'how', sel: 'details.tabdet', unreached: 'drawn only before the page starts; pressed by r214b 1 (390)' },
   // /about/how's lists of rules in full (round eighty-four): four of the sources' rules, six of the privacy section's.
   ...[0, 1, 2, 3].map((n) => ({ file: 'src/routes/about/how/+page.svelte', cls: 'more', at: 'how', sel: `details.more >> nth=${n}` })),
   ...[0, 1, 2, 3, 4, 5].map((n) => ({ file: 'src/routes/about/how/+page.svelte', cls: 'full', at: 'how', sel: `details.full:not(.in-full) >> nth=${n}` })),

@@ -16,12 +16,12 @@
   import SpeciesName from '$lib/ui/SpeciesName.svelte';
   import { slugify, speciesSlug } from '$core/names';
   import { onMount, tick, untrack } from 'svelte';
-  import { replaceState } from '$app/navigation';
+  import { replaceState, afterNavigate } from '$app/navigation';
   import { page } from '$app/state';
   import { prefs } from '$lib/ui/prefs.svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
   import ToggleGroup from '$lib/ui/ToggleGroup.svelte';
-  import { entriesFor } from '$lib/ui/index.svelte';
+  import { entriesFor, entriesOr, isUnreached } from '$lib/ui/index.svelte';
   import type { IndexEntry } from '$lib/server/dossiers';
   import PhotoImg from '$lib/ui/PhotoImg.svelte';
   import RefPhotoOffer from '$lib/ui/RefPhotoOffer.svelte';
@@ -36,7 +36,7 @@
   import WayRows from '$lib/ui/grow/WayRows.svelte';
   import { FIRST_WAYS } from '$lib/ui/grow/ways';
   import TrySample from '$lib/ui/grow/TrySample.svelte'; // round sixty-three, V2: the example at the head of the empty page
-  import { addLeavesExample, example } from '$lib/ui/grow/example.svelte';
+  import { addLeavesExample, example, enterExample, notEnteredWords } from '$lib/ui/grow/example.svelte';
   import { CLOSED_WORDS, PAGE_IN_DEMO } from '$lib/db/demo';
   import SelectMode from '$lib/ui/grow/SelectMode.svelte';
   import PlantsFoot from '$lib/ui/grow/PlantsFoot.svelte';
@@ -56,6 +56,34 @@
   import { COL_IDS, COL_LABEL, colValue, colSorter, isCol, filterOk, filterChoices, anyFilter, NO_FILTERS, FILTER_KEYS, type ColId, type AnyCol, type Filters, type TableCtx } from '$lib/ui/grow/plant-table';
   import { PROV_LABEL, type Provenance } from '$lib/db/types';
   onMount(() => { site.load(); collection.load(); }); // the site, for the empty list's third step (round fifty-eight; the grower review)
+  // Round 214 (the owner's rule of 6 December 2026, b): two controls on reader pages are links until their page has started,
+  // and land here. `?want=<slug>` is a species page's Follow: the species goes on the Wanted list, said, with an Undo, so a
+  // link opened by mistake costs nothing. `?example=1` is the front page's "See the example collection". Each is taken out
+  // of the address first (replaceState), so a reload does it once only. Read after the router has started (afterNavigate):
+  // replaceState from a page's onMount, during the first hydration, threw (the root not yet set) after changing history.
+  let wantMsg = $state<{ text: string; undo?: () => void } | null>(null);
+  let exampleMsg = $state<string | null>(null);
+  afterNavigate(() => {
+    const u = new URL(page.url);
+    const want = u.searchParams.get('want');
+    const ex = u.searchParams.get('example');
+    if (want == null && ex == null) return;
+    u.searchParams.delete('want');
+    u.searchParams.delete('example');
+    replaceState(u, page.state);
+    if (ex != null) { const r = enterExample('/plants'); exampleMsg = r === true ? null : notEnteredWords(r); return; }
+    if (want) void addWanted(want);
+  });
+  async function addWanted(slug: string) {
+    const got = await entriesOr([slug]);
+    if (isUnreached(got)) { wantMsg = { text: 'Not added to your Wanted list: the reference did not answer. Try again from the species page.' }; return; }
+    const e = got.get(slug);
+    if (!e) { wantMsg = { text: 'Not added to your Wanted list: the reference holds no species at that address.' }; return; }
+    if (!collection.ready) await collection.load();
+    if (collection.taxon(slug)?.followed) { wantMsg = { text: `${e.name} is already on your Wanted list.` }; return; }
+    await collection.follow(slug, e.name, e.gbif ?? null, true);
+    wantMsg = { text: `Added ${e.name} to your Wanted list.`, undo: async () => { await collection.follow(slug, e.name, e.gbif ?? null, false); wantMsg = { text: `Took ${e.name} off your Wanted list.` }; } };
+  }
   /** The storage warning can be put away for this tab's life only; the browser's promise has not changed, so it comes back on the next visit. */
   let storageNoticeHidden = $state(false);
   // The amber notice is for storage that is actually running out: under 50 MB left, or nine tenths used. A browser that
@@ -397,6 +425,8 @@
      collection…" down under the reader for the moment the page waits for its notices (round eighty-four; P2). -->
 <!-- Outside the list's block: an undo that empties the list still says what it did (round 181). -->
 {#if undoMsg}<p class="small" id="imported-undone" role="status">{undoMsg}</p>{/if}
+{#if wantMsg}<p class="small" id="want-added" role="status">{wantMsg.text}{#if wantMsg.undo}{' '}<button class="linkish" type="button" id="want-undo" onclick={wantMsg.undo}>Undo</button>{/if}</p>{/if}
+{#if exampleMsg}<p class="small" role="status" id="example-refused">{exampleMsg}</p>{/if}
 {#if opened && collection.accessions.length}
 {#if lastImport}
   <!-- An import undone from here for a day (round 181; the review hand-off's 75.6), asked once more before it removes anything. -->

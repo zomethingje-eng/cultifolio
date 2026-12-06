@@ -236,6 +236,9 @@ function pressedBeforeHydration(src: string, file: string): string[] {
     let start = i;
     while (start > 0 && !/^\s*test(?:\.\w+)?\(/.test(lines[start])) start--;
     if (lines.slice(start, i).some((l) => /javaScriptEnabled: false/.test(l))) continue;
+    // Round 214: a goto marked as acting before the start on purpose (r214b's tests of the fallbacks themselves, and its
+    // pages with JavaScript off made by a helper), as tests/unit/r214a-ready-guard.test.ts reads them.
+    if (/\/\/ (JavaScript off|before the start), on purpose/.test(lines[i])) continue;
     const at = lines[i].slice(g.index);
     if (WAIT.test(at)) continue;
     for (let j = i + 1; j < lines.length; j++) {

@@ -50,6 +50,18 @@
   // The menu: everything the app has, from anywhere, behind the mark in the corner. Closes on navigation, Escape, or a tap outside.
   let menuOpen = $state(false);
   let menuBtn = $state<HTMLButtonElement | null>(null);
+  /**
+   * Round 214 (the owner's rule of 6 December 2026, b): until the page has started, More (in the bar and in the phone's tab
+   * bar) is a native disclosure, a details element holding the menu's links, which opens on a tap with no script. Once started it
+   * is the button and panel below, with the focus, Escape, a tap outside and the back step; a menu opened before the start
+   * stays open, the panel taking its place.
+   */
+  let live = $state(false);
+  onMount(() => {
+    const early = document.querySelector<HTMLDetailsElement>('details.menudet[open]');
+    live = true;
+    if (early) void tick().then(() => { openedBy = early.classList.contains('tabdet') ? moreBtn : menuBtn; menuOpen = true; });
+  });
   const menu = [
     { href: '/', label: 'Reference' },
     { href: '/plants', label: 'My plants' },
@@ -593,7 +605,7 @@
     {#each navs as pl}<a href={pl.href} class:on={pl.on(page.url.pathname)} aria-current={pl.on(page.url.pathname) ? 'page' : undefined}>{pl.label}</a>{/each}
   </nav>
   <!-- A disclosure of links, not an ARIA menu: expanded and controls say all of it, and "has a popup" promised menu keys it never had (round fifty-eight; the accessibility review). -->
-  <button class="menubtn" type="button" bind:this={menuBtn} aria-expanded={menuOpen} aria-controls="menu" onclick={() => toggleMenu(menuBtn)}>More<span class="sr"> menu</span></button>
+  {#if live}<button class="menubtn" type="button" bind:this={menuBtn} aria-expanded={menuOpen} aria-controls="menu" onclick={() => toggleMenu(menuBtn)}>More<span class="sr"> menu</span></button>{:else}<details class="menudet bardet"><summary class="menubtn">More<span class="sr"> menu</span></summary>{@render earlyMenu()}</details>{/if}
   <!-- Round 105 (the first hand-off's round 3): Sync only once sync is set up or the collection holds a record, so a first
        visit sees no sync control for nothing to sync (/sync stays in "More"); Sync and Add say their names beside the
        sign from 901 px, the visible word the start of each one's accessible name (WCAG 2.5.3). -->
@@ -611,6 +623,16 @@
     <addWays.C ways={addWays.waysFor(pageSpecies)} compact onpick={() => closeAdd(false)} />
   </div>
 {/if}
+{#snippet earlyMenu()}
+  <!-- The menu's links, for the native disclosure before the page starts (round 214): the same items as the panel's, the
+       example's entry a link to My plants that enters it there; Install needs the page's script and is left out. -->
+  <nav class="menu-early" aria-label="Everything">
+    {#each menu as m, i (i)}
+      {#if m}{@const on = m.href === '/' ? page.url.pathname === '/' || page.url.pathname.startsWith('/species') : page.url.pathname.startsWith(m.href)}<a href={m.href} class:on aria-current={on ? 'page' : undefined} rel={m.href.startsWith('http') ? 'external' : undefined}>{m.label}</a>{:else}<hr />{/if}
+      {#if i === 5 && !demoTab}<a href="/plants?example=1">See the example collection</a>{/if}
+    {/each}
+  </nav>
+{/snippet}
 {#if menuOpen}
   <div class="scrim" onclick={closeMenu} aria-hidden="true"></div>
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
@@ -710,10 +732,13 @@
     </a>
   {/each}
   <!-- More: the menu, everything the tab bar does not hold (round eighty-seven). Named "More menu", so its visible word is in its name. -->
-  <button class="moretab" class:on={menuOpen} type="button" bind:this={moreBtn} aria-expanded={menuOpen} aria-controls="menu" onclick={() => toggleMenu(moreBtn)}>
+  {#if live}<button class="moretab" class:on={menuOpen} type="button" bind:this={moreBtn} aria-expanded={menuOpen} aria-controls="menu" onclick={() => toggleMenu(moreBtn)}>
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
     <span>More</span><span class="sr">{' menu'}</span>
-  </button>
+  </button>{:else}<details class="menudet tabdet"><summary class="moretab">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+    <span>More</span><span class="sr">{' menu'}</span>
+  </summary>{@render earlyMenu()}</details>{/if}
 </nav>
 
 <style>
@@ -822,22 +847,28 @@
   @media (max-width: 700px) and (min-height: 481px) { .menubtn { display: none; } }
   .iconbtn { border: 1px solid transparent; background: none; color: var(--ink2); font: inherit; font-size: var(--fs-base); font-weight: 600; padding: 4px 8px; border-radius: var(--r); line-height: 1.2; min-width: max(40px, var(--tap)); min-height: max(40px, var(--tap)); display: inline-flex; align-items: center; justify-content: center; text-align: center; }
   .iconbtn:hover { background: var(--sunk); color: var(--ink); text-decoration: none; }
+  /* Round 214: More as a native disclosure until the page starts, drawn as the button it becomes. */
+  .menudet > summary { list-style: none; }
+  .menudet > summary::-webkit-details-marker { display: none; }
+  .bardet { flex: none; }
+  summary.menubtn { display: flex; align-items: center; }
+  .menudet[open] > summary.menubtn { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
   .scrim { position: fixed; inset: 0; z-index: 55; background: rgba(0, 0, 0, 0.18); }
   #addways { position: fixed; z-index: 65; top: 57px; right: max(12px, env(safe-area-inset-right)); width: min(320px, calc(100vw - 24px)); background: var(--bg); border: 1px solid var(--ink); border-radius: var(--r); padding: 10px; }
   /* The menu: a list of links under a rule, at the bar's right on a desktop; the phone's opens from the left edge. */
-  #menu { position: fixed; z-index: 65; top: 57px; right: max(12px, env(safe-area-inset-right)); width: 240px; background: var(--bg); border: 1px solid var(--ink); border-radius: var(--r); padding: 6px 0; display: flex; flex-direction: column; }
+  #menu, .menu-early { position: fixed; z-index: 65; top: 57px; right: max(12px, env(safe-area-inset-right)); width: 240px; background: var(--bg); border: 1px solid var(--ink); border-radius: var(--r); padding: 6px 0; display: flex; flex-direction: column; }
   /* No taller than the window, and scrolled by a finger on it, not the page under it (round eighty-one; the phone review's 6). */
-  #menu { max-height: calc(100vh - 57px - 8px - env(safe-area-inset-bottom)); max-height: calc(100dvh - 57px - 8px - env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; }
+  #menu, .menu-early { max-height: calc(100vh - 57px - 8px - env(safe-area-inset-bottom)); max-height: calc(100dvh - 57px - 8px - env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; }
   /* A thumb's height, 44 px, as the touch token: the items were 41 px (round sixty-seven; triage-66 P6, R45-25). */
-  #menu a { display: flex; align-items: center; padding: 6px 16px; color: var(--link); font-weight: 400; font-size: var(--fs-md); min-height: 44px; }
-  #menu a:hover { background: var(--sunk); text-decoration: underline; }
+  #menu a, .menu-early a { display: flex; align-items: center; padding: 6px 16px; color: var(--link); font-weight: 400; font-size: var(--fs-md); min-height: 44px; }
+  #menu a:hover, .menu-early a:hover { background: var(--sunk); text-decoration: underline; }
   /* A link's look for the one item that is a button (it switches the tab into the example before it loads). */
   #menu .menuexample { display: block; width: 100%; text-align: start; padding: 6px 16px; border: 0; background: none; color: var(--link); font: inherit; font-weight: 400; font-size: var(--fs-md); min-height: 44px; cursor: pointer; }
   #menu .menuexample:hover { background: var(--sunk); text-decoration: underline; }
-  #menu a.on { color: var(--ink); font-weight: 600; }
+  #menu a.on, .menu-early a.on { color: var(--ink); font-weight: 600; }
   #menu .menuhead { display: none; align-items: center; justify-content: space-between; padding: 0 4px 4px 16px; }
-  #menu hr { border: 0; border-top: 1px solid var(--rule); margin: 6px 0; }
-  @media (max-width: 700px) { #menu { top: 0; left: 0; right: auto; bottom: 0; max-height: none; width: min(78vw, 300px); border-radius: 0; border-width: 0 1px 0 0; padding-top: max(8px, env(safe-area-inset-top)); overflow-y: auto; } #menu .menuhead { display: flex; } }
+  #menu hr, .menu-early hr { border: 0; border-top: 1px solid var(--rule); margin: 6px 0; }
+  @media (max-width: 700px) { #menu, .menu-early { top: 0; left: 0; right: auto; bottom: 0; max-height: none; width: min(78vw, 300px); border-radius: 0; border-width: 0 1px 0 0; padding-top: max(8px, env(safe-area-inset-top)); overflow-y: auto; } #menu .menuhead { display: flex; } }
   main { padding-block: 0 3rem; max-width: var(--maxw); }
   footer.credits { border-top: 1px solid var(--rule); margin: 44px auto 0; padding: 18px 0 40px; max-width: var(--maxw); font-size: var(--fs-sm); line-height: 1.6; color: var(--mut); overflow-anchor: none; } /* never a scroll anchor: what goes in above it must not carry the view down with it (round eighty; the phone review's 1) */
   footer.credits .made { font-size: 0.8125rem; max-width: 70ch; }
