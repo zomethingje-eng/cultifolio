@@ -11,6 +11,7 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { controlledBy } from './helpers/controlled';
 import { cuttableNetwork, type Cut } from './helpers/cut';
+import { addAndWait } from './helpers/added';
 
 let net: Cut;
 test.beforeEach(async ({ baseURL }) => { net = await cuttableNetwork(baseURL!); });
@@ -32,8 +33,7 @@ async function workerInControl(page: Page) {
 test('r67h offline 1: with the network gone behind the worker, a plant page never opened opens from the section shell @phone', async ({ browser }) => {
   const { ctx, page } = await controlled(browser);
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   const acc = page.url().split('/').pop()!;
   await page.goto('/places');
   await workerInControl(page);
@@ -47,8 +47,7 @@ test('r67h offline 1: with the network gone behind the worker, a plant page neve
 test("r67h offline 2: with the network gone behind the worker, the collection's pages open whatever the units (smoke's offline settings)", async ({ browser }) => {
   const { ctx, page } = await controlled(browser);
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   const acc = page.url().split('/').pop()!;
   await page.goto('/plants');
   await workerInControl(page);

@@ -8,6 +8,7 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 import { inject } from './helpers/inject';
+import { addAndWait } from './helpers/added';
 
 test.use({ serviceWorkers: 'block' });
 const ready = (p: Page) => p.locator('html[data-ready]').waitFor({ state: 'attached' });
@@ -89,8 +90,7 @@ test('a plant of it is filed with no GBIF key, and its page says why there is no
   await page.getByRole('link', { name: 'Add one to my plants' }).first().click();
   await expect(page).toHaveURL(/\/plants\/new\?species=Hesperocyparis%20lusitanica$/);
   await ready(page);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await expect(page.locator('h1.sci')).toContainText('Hesperocyparis lusitanica');
   await expect(page.locator('#key-differs')).toHaveCount(0);
   await expect(page.locator('#key-no-page')).toHaveCount(0);

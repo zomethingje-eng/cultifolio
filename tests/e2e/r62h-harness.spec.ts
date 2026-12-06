@@ -13,6 +13,7 @@ import { test, expect, type Page } from '@playwright/test';
 import zlib from 'node:zlib';
 import { inject, type Row } from './helpers/inject';
 import { allowWrites, seedWait, SEED_REQUESTS, WEBKIT_MS_PER_REQUEST } from './helpers/pace';
+import { addAndWait } from './helpers/added';
 
 // The service worker is not under test here; once it controls a page its fetches pass by `page.route` (flaky in the first
 // deploy's strict run on Windows; round sixty-two).
@@ -79,8 +80,7 @@ test('a plant page with the reference\'s photograph on shows it, credited, offer
   // Hydrated first: a click before then has no handler, and the full run on a loaded machine failed here twice, still on
   // the form (round sixty-two second pass; the harness's full run).
   await ready(page);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/, { timeout: 15_000 });
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await ready(page);
   await expect(page.locator('.hero img.spthumb')).toBeVisible();
   await expect(page.locator('.hero button.cred')).toContainText('add your own');

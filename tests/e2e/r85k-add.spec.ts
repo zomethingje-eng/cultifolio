@@ -27,6 +27,7 @@
  */
 import { test, expect, type Page, type Route } from '@playwright/test';
 import { ready } from './helpers/smoke';
+import { addAndWait } from './helpers/added';
 
 test.use({ serviceWorkers: 'block' });
 test.afterEach(async ({ page }) => { await page.unrouteAll({ behavior: 'ignoreErrors' }); });
@@ -67,8 +68,7 @@ test('r85k 1: an accepted name another page holds under another author draws no 
   await leave(page);
   await expect(page.locator('.picker .pill.ok')).toHaveAttribute('data-key', '2777724');
   await expect(page.locator('.picker .status')).not.toContainText('An older name of'); // base: "An older name of Aloe succotrina"
-  await press(add(page));
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/); // base: the first press armed "Add as typed"
+  await addAndWait(page, () => press(add(page))); // base: the first press armed "Add as typed"
   await expect.poll(() => stored(page, 'taxonKey'), { timeout: 15_000 }).toEqual([2777724]);
   expect(await stored(page, 'olderOf')).toEqual([]);
 });
@@ -79,8 +79,7 @@ test('r85k 1b: a cultivar of an accepted name, the search held, files on one pre
   await page.goto('/plants/new');
   await ready(page);
   await page.locator('#species-name').fill("Crassula ovata 'Gollum'");
-  await press(add(page));
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/); // base: "Add as typed", and the line names Crassula sarmentosa
+  await addAndWait(page, () => press(add(page))); // base: "Add as typed", and the line names Crassula sarmentosa
   await expect.poll(() => stored(page, 'taxonKey'), { timeout: 15_000 }).toEqual([5362063]);
   expect(await stored(page, 'cultivar')).toEqual(['Gollum']);
 });
@@ -97,8 +96,7 @@ for (const how of ['leave', 'enter', 'straight'] as const) {
     if (how === 'leave') await leave(page);
     if (how === 'enter') await input.press('Enter');
     if (how !== 'straight') await expect(page.locator('.picker .pill.ok')).toHaveAttribute('data-key', '9269454'); // base: GBIF 5525665
-    await press(add(page));
-    await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+    await addAndWait(page, () => press(add(page)));
     await expect.poll(() => stored(page, 'taxonKey'), { timeout: 15_000 }).toEqual([9269454]); // base: 5525665
     await expect(page.locator('#key-differs')).toHaveCount(0);
   });
@@ -125,8 +123,7 @@ test('r85k 3: two taps on Add, 120 ms apart, file one plant @phone', async ({ pa
   await later(120); // the grower's second tap, as review-c C3 tapped: the time is the case
   await tap();
   await later(250);
-  await tap();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => tap());
   expect(await stored(page, 'taxonName')).toEqual(['Crassula ovata']); // base: two or three
 });
 
@@ -149,8 +146,7 @@ test('r85k 5: the name service fails and the search is held: the reference\'s ke
   await ready(page);
   await page.locator('#species-name').fill('Hoodia alstonii');
   await leave(page);
-  await press(add(page));
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => press(add(page)));
   expect(await stored(page, 'taxonKey')).toEqual([9269454]);
 });
 
@@ -202,8 +198,7 @@ test('r85k 8: a cultivar in „…“ is a cultivar of the species @phone', asyn
   await expect(page.locator('.picker .pill', { hasText: 'cultivar' })).toHaveText('cultivar'); // base: no cultivar pill
   await leave(page);
   await expect(page.locator('.picker .pill.ok')).toHaveAttribute('data-key', '5362063'); // base: "not in the backbone"
-  await press(add(page));
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => press(add(page)));
   expect(await stored(page, 'cultivar')).toEqual(['Gollum']);
 });
 
@@ -234,8 +229,7 @@ test('r85k 10: a name kept as typed after the older-name line opens on a plant p
   await page.locator('#species-name').fill('Aloe aristata');
   await press(add(page));
   await expect(add(page)).toHaveText('Add as typed');
-  await press(add(page));
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => press(add(page)));
   expect(await stored(page, 'olderOf')).toEqual(['Aristaloe aristata']);
   await expect(page.locator('#found-by')).toHaveText('An older name of Aristaloe aristata'); // base: "No species page under this name"
   await expect(page.locator('#found-by a')).toHaveAttribute('href', '/species/aristaloe-aristata');

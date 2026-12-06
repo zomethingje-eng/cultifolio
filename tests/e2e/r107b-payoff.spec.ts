@@ -13,6 +13,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { ready } from './helpers/smoke';
 import { allowWrites } from './helpers/pace';
+import { addAndWait } from './helpers/added';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -42,8 +43,7 @@ async function addFromSpecies(page: Page, spaceName: string | null) {
     const opt = await page.locator('#f-loc option', { hasText: spaceName }).getAttribute('value');
     await page.selectOption('#f-loc', opt!);
   } else await page.selectOption('#f-loc', { label: 'No space' });
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
 }
 
 test('r107b 1: a plant just added opens on its space\'s floor beside the habitat\'s cold floor, and a reload shows no card', async ({ page }) => {

@@ -5,6 +5,7 @@ import { fromAddress, docAddress, limitAddress } from './helpers/address';
 import { openDisclosure } from './helpers/disclosure';
 import { writeWait } from './helpers/pace';
 import { smokeSetup, ready, addPlant, year, more, syncRun, openFold } from './helpers/smoke';
+import { addAndWait } from './helpers/added';
 
 smokeSetup();
 
@@ -62,8 +63,7 @@ test('the two renamed sections answer at their old paths with a redirect that ke
 
 test('the plant card\'s menu works from the keyboard: arrows move, Tab closes it, Edit lands in the first field; no Photo verb while the tile is showing (round twenty, 10 and 11)', async ({ page }) => {
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await expect(page.locator('.idcard label.tile')).toBeVisible();
   await expect(page.locator('.quickbar').getByRole('button', { name: 'Photo', exact: true })).toHaveCount(0); // the tile is the way to add one
   await page.locator('.idcard .cardmenu > button').focus();
@@ -274,8 +274,7 @@ test('the path species → my plants → bench is prefilled at every step and lo
   await expect(page.locator('#species-name')).toHaveValue('Copiapoa cinerea');
   const opt = await page.locator('#f-loc option', { hasText: 'East sill' }).getAttribute('value');
   await page.selectOption('#f-loc', opt!);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   const acc = page.url().split('/').pop()!;
   // the species page now shows ownership and the accession links back
   await page.goto('/species/copiapoa-cinerea');
@@ -330,8 +329,7 @@ test('photos: taken on the device, resized, stored, captioned, made the cover, s
   // review B14). The reference's photograph offering "add your own" is r62h-harness.spec.ts's, over a local image; the
   // sentence for one that did not load is "removing asks twice; a species photograph that fails to load...".
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   const acc = page.url().split('/').pop()!;
   await ready(page);
   // no photos yet: the card offers "Add a photo" beside the name; the section shows the add row
@@ -413,8 +411,7 @@ test('backup: export a zip, wipe the device, restore it, and the collection is i
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
   const opt = await page.locator('#f-loc option', { hasText: 'Back porch' }).getAttribute('value');
   await page.selectOption('#f-loc', opt!);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   const acc = page.url().split('/').pop()!;
   await page.getByRole('button', { name: 'Record…', exact: true }).click();
   await page.locator('#ev-kinds input[value="water"]').check(); // round 125
@@ -506,8 +503,7 @@ test('a hybrid is filed under its genus with its parents linked; a cultivar keep
   // PC Add was pressed and let go as they arrived, so the press missed it (round sixty-six; the all-engines run, where the
   // page showed the line and an untouched Add; round sixty-five's smoke 2322 the same in Safari's engine).
   await expect(page.locator('.picker .pill.ok').or(page.locator('.picker .hint.svc')).first()).toBeVisible({ timeout: 15_000 });
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   const hyb = page.url().split('/').pop()!;
   await expect(page.locator('h1.sci')).toContainText('Copiapoa');
   await expect(page.locator('h1.sci')).toContainText('‘Test Cross’');
@@ -529,8 +525,7 @@ test('a hybrid is filed under its genus with its parents linked; a cultivar keep
   await page.locator('#species-name').blur();
   await expect(page.locator('.picker .pill', { hasText: 'cultivar' })).toBeVisible();
   await expect(page.locator('#f-parentage')).toHaveCount(0);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await expect(page.locator('.idcard .kind', { hasText: 'cultivar' })).toBeVisible();
   await page.goto('/species/copiapoa-cinerea');
   await expect(page.locator('#you-grow a.accno')).toHaveCount(1);
@@ -545,8 +540,7 @@ test('labels: pick plants, choose a sheet, print at true size with a code that o
     await page.goto('/plants/new'); await ready(page);
     await page.fill('#species-name', n);
     await page.locator('#species-name').blur();
-    await page.getByRole('button', { name: /^Add/ }).click();
-    await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+    await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   }
   const acc = page.url().split('/').pop()!;
   // from a plant page, its own label
@@ -629,8 +623,7 @@ test('first run: the front page explains itself once, and stops once there is a 
   await page.locator('#welcome a', { hasText: 'Add your first plant' }).click();
   await page.fill('#species-name', 'Copiapoa cinerea');
   await page.locator('#species-name').blur();
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await page.goto('/?view=mine'); // a grower's own page is the bare `/` (round 102 leaves it so)
   await expect(page.getByRole('heading', { name: 'You grow' })).toBeVisible();
   await expect(page.locator('#welcome')).toHaveCount(0);
@@ -656,8 +649,7 @@ test('sync: two devices share one encrypted vault; changes and photos cross both
   await a.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(a);
   const opt = await a.locator('#f-loc option', { hasText: 'Kitchen sill' }).getAttribute('value');
   await a.selectOption('#f-loc', opt!);
-  await a.getByRole('button', { name: /^Add/ }).click();
-  await expect(a).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(a, () => a.getByRole('button', { name: /^Add/ }).click());
   const acc = a.url().split('/').pop()!;
   await a.getByRole('button', { name: 'Record…', exact: true }).click();
   await a.locator('#ev-kinds input[value="water"]').check(); // round 125
@@ -760,8 +752,7 @@ test('sync: an offline edit uploaded late is still discovered, and a backup merg
   await fromAddress(A); // the vault is made from an address of its own (round sixty-two second pass)
   const a = await A.newPage();
   await a.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(a);
-  await a.getByRole('button', { name: /^Add/ }).click();
-  await expect(a).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(a, () => a.getByRole('button', { name: /^Add/ }).click());
   const acc = a.url().split('/').pop()!;
   await a.goto('/sync');
   await a.click('#sync-start');
@@ -813,8 +804,7 @@ test('sync: an offline edit uploaded late is still discovered, and a backup merg
   const C = await browser.newContext();
   const c = await C.newPage();
   await c.goto('/plants/new?species=Welwitschia%20mirabilis&key=5411106'); await ready(c);
-  await c.getByRole('button', { name: /^Add/ }).click();
-  await expect(c).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(c, () => c.getByRole('button', { name: /^Add/ }).click());
   await c.goto('/backup');
   const dl = c.waitForEvent('download');
   await c.click('#bk-export');

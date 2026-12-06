@@ -2,6 +2,7 @@
 import { test, expect } from '@playwright/test';
 import { goneQuiet } from './helpers/settled';
 import { smokeSetup, ready, addPlant, more, WEBKIT_OFFLINE } from './helpers/smoke';
+import { addAndWait } from './helpers/added';
 
 smokeSetup();
 
@@ -57,8 +58,7 @@ test('a refused source is a distinct state on every surface: species page, front
   await expect(tile.locator('span[title]', { hasText: 'climate not checked' })).toHaveAttribute('title', /not checked: a source refused or did not answer/); // round 186: the tile's title again, as the old catalogue's
   // plant tile
   await page.goto('/plants/new?species=Refusia%20testii&key=999'); await ready(page);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   const t = page.locator('.card', { hasText: 'Habitat rain season' });
   await expect(t.locator('.nc .tok')).toHaveText('Climate not checked');
   await expect(t).toContainText('No season is read from an answer that was not given');
@@ -79,8 +79,7 @@ test('an unreachable reference is "not reached", never "not in the reference"', 
   await page.route('**/api/sheets**', (r) => r.abort()); // the plant asks for its species' sheet by hash bucket
   await page.route('**/api/dossier/**', (r) => r.abort());
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   const acc = page.url().split('/').pop()!;
   await page.goto(`/plants/${acc}`); await ready(page); // round 225: it read the card before the page had started (once in Chromium, in a five-engine run)
   const t = page.locator('.card', { hasText: 'Habitat rain season' });
@@ -135,8 +134,7 @@ const a11yScan = (page: import('@playwright/test').Page) => page.evaluate(() => 
 test('every control has a name, headings do not jump, images have alt text, muted ink meets 4.5:1, and µ survives the label style', async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   const acc = page.url().split('/').pop()!;
   await page.goto('/places');
   await page.getByRole('button', { name: 'New space' }).click();
@@ -262,8 +260,7 @@ test('removing asks twice; a species photograph that fails to load leaves the na
   await ready(page);
   await page.check('#pref-refphotos');
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   const acc = page.url().split('/').pop()!;
   await page.setViewportSize({ width: 360, height: 780 });
   // the species image host is unreachable: no hero, the card says so beside the tile, and the card sits below the topbar
@@ -360,8 +357,7 @@ test('offline, a plant page not yet cached still opens from the section shell', 
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   const acc = page.url().split('/').pop()!;
   await page.goto('/places');
   await page.evaluate(() => navigator.serviceWorker.ready);
@@ -397,8 +393,7 @@ test('the species field is a combobox: arrows and Enter pick a suggestion; Enter
   // Enter never files a plant from this field, resolved or not: Add is the deliberate act
   await input.press('Enter');
   await expect(page).toHaveURL(/\/plants\/new$/);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await expect(page.locator('h1')).toContainText('Copiapoa cinerea');
 
   // A partial name: Enter asks, and nothing is filed under "Welwit". The catalogue's search reads "Welwit" as the start of
@@ -592,8 +587,7 @@ test('pages about your own plants ask no outside host for anything unless the re
   page.on('request', (r) => { const u = new URL(r.url()); if (u.pathname.startsWith('/api/')) api.push(u.pathname + u.search); });
   // Welwitschia: its photograph (…/700/medium.jpg) is what an own page would fetch; the public front page shows it only as a small row thumbnail.
   await page.goto('/plants/new?species=Welwitschia%20mirabilis&key=5411106'); await ready(page);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   const acc = page.url().split('/').pop()!;
   await expect(page.locator('.card', { hasText: 'Habitat rain season' })).toContainText('Climate pending');
   // no hero at all: a tile where the photograph would go, and the reference's offered as one line whose disclosure opens on tap; nothing is fetched for a private page by default
@@ -646,8 +640,7 @@ test('hovering a species link on a page about your own plants sends nothing; the
   const data: string[] = [];
   page.context().on('request', (r) => { if (r.url().includes('__data.json')) data.push(new URL(r.url()).pathname); }); // the context sees a preload the worker answered; the page may not
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await page.getByRole('link', { name: 'Species page' }).hover();
   await goneQuiet(page, 700); // a negative, read once the page has asked for nothing for 700 ms (helpers/settled.ts): no request may follow
   expect(data.filter((u) => u.includes('/species/'))).toEqual([]);
@@ -675,8 +668,7 @@ test.describe('a label\'s sheet, routed without the service worker', () => {
 test.use({ serviceWorkers: 'block' });
 test('a label whose species could not be reached says so, and the sheet is not printed as if the species had no figures (round thirteen, 6)', async ({ page }) => {
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await page.context().route('**/api/sheets**', (r) => r.fulfill({ status: 429, contentType: 'application/json', body: '{"error":"wait"}' }));
   await page.goto('/labels');
   await expect(page.locator('#lb-unchecked')).toContainText('One care line not checked');
@@ -704,8 +696,7 @@ test('a label whose species could not be reached says so, and the sheet is not p
   await expect(page.locator('.page').first().locator('.label').nth(0).locator('.no')).toBeVisible();
   // a species the reference has but with no climate: its care line is empty, and that is an answer, not a wait (round fourteen, 3)
   await page.goto('/plants/new?species=Welwitschia%20mirabilis&key=5411106'); await ready(page);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await page.goto('/labels');
   await expect(page.locator('#lb-print')).toHaveText('Print 2 labels', { timeout: 10000 });
   await expect(page.locator('#lb-print')).toBeEnabled();
@@ -720,8 +711,7 @@ test('a returning grower never sees the catalogue or "You grow 0" while the coll
   await expect(page.locator('.chiprow')).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('cultifolio.hasMine'))).toBeNull();
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await page.goto('/?view=mine'); // a grower's own page is the bare `/` (round 102 leaves it so)
   await expect(page.getByRole('heading', { name: 'You grow' })).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('cultifolio.hasMine'))).toBe('1');
@@ -752,8 +742,7 @@ test('at 390 px every tap target is a finger wide: top-bar icons, breadcrumb, se
   // The link's key checked before Add: at 390 px its pill wraps under the field and moves Add 30 px down, and in Safari's
   // engine on the PC the press was made as it moved and missed (round sixty-six; the all-engines run, a flake).
   await expect(page.locator('.picker .pill.ok')).toHaveAttribute('data-key', '5384013', { timeout: 15_000 });
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await page.getByRole('button', { name: 'Water', exact: true }).click();
   await expect(page.locator('.tlrow', { hasText: 'Watered' })).toBeVisible();
   // Round eighty-five (U; W14, P7): at 480 px and under a detail page's crumb is its name alone, Back leading up.

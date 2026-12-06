@@ -20,6 +20,7 @@ import { test, expect, type Browser, type Page } from '@playwright/test';
 import { goneQuiet } from './helpers/settled';
 import { cuttableNetwork, type Cut } from './helpers/cut';
 import { controlledBy } from './helpers/controlled';
+import { addAndWait } from './helpers/added';
 
 let net: Cut;
 test.beforeEach(async ({ baseURL }) => { net = await cuttableNetwork(baseURL!); });
@@ -116,8 +117,7 @@ test('r80u offline 3: after the smaller install, with the network gone, every pa
   test.setTimeout(90_000);
   const { ctx, page } = await fresh(browser);
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   const acc = page.url().split('/').pop()!;
   await installed(page);
   // A species page read online, once the worker is in control: its scripts are kept as it asks for them.

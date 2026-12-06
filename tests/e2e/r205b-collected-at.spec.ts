@@ -11,6 +11,7 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 import { ready } from './helpers/smoke';
+import { addAndWait } from './helpers/added';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -28,8 +29,7 @@ async function addWithLocality(page: Page): Promise<string> {
   await expect(page.locator('#f-coll-lon')).toBeFocused();
   await page.fill('#f-coll-lon', '70°28.8\'W');
   await page.fill('#f-coll-alt', '300 m');
-  await page.getByRole('button', { name: /^Add/ }).click();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/, { timeout: 20_000 });
+  await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   return new URL(page.url()).pathname;
 }
 

@@ -13,6 +13,7 @@ import { ready } from './helpers/smoke';
 import { goneQuiet } from './helpers/settled';
 import { fromAddress } from './helpers/address';
 import { allowWrites } from './helpers/pace';
+import { addAndWait } from './helpers/added';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -23,8 +24,7 @@ test('r199b 1: three edits in a few seconds are sent as one batch, when the page
   await fromAddress(A);
   const a = await A.newPage();
   await a.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(a);
-  await a.getByRole('button', { name: /^Add/ }).click();
-  await expect(a).toHaveURL(/\/plants\/\d{4}-\d{4}$/, { timeout: 20_000 });
+  await addAndWait(a, () => a.getByRole('button', { name: /^Add/ }).click());
   const plant = a.url();
   await a.goto('/sync'); await ready(a);
   await a.click('#sync-start');

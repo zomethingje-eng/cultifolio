@@ -23,6 +23,7 @@
 import { test, expect, type Page, type Route } from '@playwright/test';
 import { ready } from './helpers/smoke';
 import { framesSettled } from './helpers/settled';
+import { waitAdded } from './helpers/added';
 
 test.use({ serviceWorkers: 'block' });
 test.afterEach(async ({ page }) => { await page.unrouteAll({ behavior: 'ignoreErrors' }); });
@@ -102,7 +103,7 @@ test('r84k 2: Add pressed while the reference\'s search is out waits for it, and
   await expect(add).toHaveText('Checking the name…'); // waiting for the search, not armed
   await expect(input).toHaveAttribute('aria-expanded', 'false');
   held.open();
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/); // base: the first press armed "Add as typed"
+  await waitAdded(page); // base: the first press armed "Add as typed"
   await expect.poll(() => storedKeys(page)).toEqual([5384999]);
 });
 

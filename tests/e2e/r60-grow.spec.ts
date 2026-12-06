@@ -3,6 +3,7 @@ import QRCode from 'qrcode';
 import { test, expect, type Page } from '@playwright/test';
 import { openDisclosure } from './helpers/disclosure';
 import { allowWrites, seedWait, SEED_REQUESTS, WEBKIT_MS_PER_REQUEST } from './helpers/pace';
+import { waitAdded } from './helpers/added';
 import { tag36 } from '../../src/lib/core/tag'; // a label's identity tag (round eighty-seven, the stage 3 fixes)
 
 /**
@@ -28,7 +29,7 @@ async function addPlant(p: Page) {
   const armed = p.locator('#species-name[aria-describedby]');
   await Promise.race([p.waitForURL(/\/plants\/\d{4}-\d{4}$/), armed.waitFor()]);
   if (!/\/plants\/\d{4}-\d{4}$/.test(p.url()) && (await armed.count())) await p.getByRole('button', { name: /^Add/ }).click();
-  await expect(p).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await waitAdded(p);
 }
 /** A day on the machine's own calendar, as the app dates things. */
 function localDay(offset: number): string {
@@ -514,7 +515,7 @@ test('r60 16: a label\'s QR code is the plant\'s address with the species and na
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013');
   await ready(page);
   await addPlant(page);
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await waitAdded(page);
   const no = page.url().split('/plants/')[1]; // the plant's number, which the code carries since round eighty-seven (t3, F10)
   await more(page, 'Label');
   await expect(page).toHaveURL(/\/labels\?acc=r[a-z0-9]+$/);

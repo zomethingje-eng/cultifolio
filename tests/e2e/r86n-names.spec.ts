@@ -24,6 +24,7 @@
  */
 import { test, expect, type Page, type Route } from '@playwright/test';
 import { ready } from './helpers/smoke';
+import { addAndWait } from './helpers/added';
 
 test.use({ serviceWorkers: 'block' });
 test.afterEach(async ({ page }) => { await page.unrouteAll({ behavior: 'ignoreErrors' }); });
@@ -65,8 +66,7 @@ test('r86n 1: Enter, then Add while the reference\'s search is out, files the re
   // "Add as typed", and the press filed the plant with no key).
   expect(answered).toBe(0);
   expect(await add(page).textContent()).not.toMatch(/as typed/);
-  await press(add(page));
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/, { timeout: 15_000 });
+  await addAndWait(page, () => press(add(page)));
   expect(answered).toBeGreaterThan(0);
   await expect.poll(() => stored(page, 'taxonKey'), { timeout: 15_000 }).toEqual([5384126]); // base: [null]
 });
@@ -83,8 +83,7 @@ test("r86n 2: GBIF's name for a renamed page is said so, and one press keeps it 
   await expect(line).toContainText("GBIF's name for Hoodia alstonii, which has a species page"); // base: "An older name of"
   await expect(line).toContainText('press “Add as typed” to keep exactly what you typed');
   await expect(add(page)).toHaveText('Add as typed');
-  await press(add(page));
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/); // base: the first press only armed
+  await addAndWait(page, () => press(add(page))); // base: the first press only armed
   expect(await stored(page, 'taxonName')).toEqual(['Ceropegia alstonii']);
   expect(await stored(page, 'olderOf')).toEqual(['Hoodia alstonii']);
   await expect(page.locator('#found-by')).toHaveText("GBIF's name for Hoodia alstonii");
@@ -101,8 +100,7 @@ test('r86n 3: an older name typed and left is filed as typed on one press @phone
   const line = page.locator('.picker .status .hint');
   await expect(line).toContainText('An older name of Hoodia alstonii, which has a species page: pick it, or press “Add as typed” to keep exactly what you typed.');
   await expect(add(page)).toHaveText('Add as typed');
-  await press(add(page));
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => press(add(page)));
   expect(await stored(page, 'taxonName')).toEqual(['Trichocaulon alstonii']);
   await expect(page.locator('#found-by')).toHaveText('An older name of Hoodia alstonii');
 });
@@ -129,8 +127,7 @@ test("r86n 4: the page's row picked for an older name keeps the name typed as re
   await page.locator('.picker [role=option]', { hasText: 'Hoodia alstonii' }).click();
   await expect(page.locator('#species-name')).toHaveValue('Hoodia alstonii');
   await expect(page.locator('.picker .status')).toContainText('What you typed, “Trichocaulon alstonii”, is kept as the name as received.');
-  await press(add(page));
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => press(add(page)));
   expect(await stored(page, 'nameAsReceived')).toEqual(['Trichocaulon alstonii']); // base: []
   expect(await stored(page, 'taxonKey')).toEqual([9269454]);
 });
@@ -145,8 +142,7 @@ test('r86n 5: the front page\'s tile of a name kept as typed says what its plant
   await page.locator('#species-name').fill('Ceropegia alstonii');
   await leave(page);
   await expect(add(page)).toHaveText('Add as typed');
-  await press(add(page));
-  await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+  await addAndWait(page, () => press(add(page)));
   await page.goto('/?view=mine');
   await ready(page);
   const tile = page.locator('a.tile[href="/species/ceropegia-alstonii"]').first();

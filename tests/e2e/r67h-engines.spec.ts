@@ -19,6 +19,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { goneQuiet } from './helpers/settled';
 import { positionsFromStart, positionMoves } from './helpers/positions';
 import { rootText } from './helpers/text-size';
+import { addAndWait } from './helpers/added';
 
 const quiet = () => { try { localStorage.setItem('cultifolio.persistAfterFirst', '1'); sessionStorage.setItem('cultifolio.backupNudgeHidden', '1'); } catch { /* fine */ } };
 test.use({ serviceWorkers: 'block' });
@@ -62,8 +63,7 @@ test('r67h engines 3: at 320 px with the text at 200%, no page scrolls sideways 
   try {
     await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('32px');
-    await page.getByRole('button', { name: /^Add/ }).click();
-    await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
+    await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
     const plant = new URL(page.url()).pathname;
     await page.goto('/propagation/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
     await page.fill('#s-count', '10');
