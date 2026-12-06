@@ -25,7 +25,9 @@ export const DISCLOSURES: Disclosure[] = [
   // Round 196: /about/how#coverage's fold, why coverage is thin, makes 51.
   ...Array.from({ length: 51 }, (_, n) => ({ file: 'src/routes/about/how/+page.svelte', cls: 'full in-full', at: 'how', sel: `details.full.in-full >> nth=${n}` })),
   ...Array.from({ length: 13 }, (_, n) => ({ file: 'src/routes/about/formats/+page.svelte', cls: 'full in-full', at: 'formats', sel: `details.full.in-full >> nth=${n}` })),
-  { file: 'src/routes/species/[slug]/+page.svelte', cls: 'cult acc', at: 'species', sel: 'details.cult.acc >> nth=1' }, // round 106: the first is open at rest
+  // Round 210 (80): the rule-read cards fold under one line below Growing it's panels; a card is pressed with that fold open.
+  { file: 'src/routes/species/[slug]/+page.svelte', cls: 'byrule', at: 'species', sel: 'details#year-by-rule' },
+  { file: 'src/routes/species/[slug]/+page.svelte', cls: 'cult acc', at: 'species-byrule', sel: 'details.cult.acc >> nth=1' }, // round 106: the first is open at rest
   { file: 'src/routes/species/[slug]/+page.svelte', cls: 'why howmade', at: 'species', sel: 'details.why.howmade' },
   { file: 'src/routes/species/[slug]/+page.svelte', cls: 'figures', at: 'species', sel: 'details#one-chart-fold' },
   // Round 158 (the look hand-off's 52): the rules' reading of the year, folded; round 159 (its 53): the evidence and how

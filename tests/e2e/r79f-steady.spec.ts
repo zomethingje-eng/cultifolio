@@ -11,6 +11,8 @@
  *    collection opens. The collection is held back here by an init script that keeps the database's open from
  *    answering until the test has measured.
  *
+ * Round 210 moved 2 to the fold that now holds the cards, below the four panels that read the collection (see there).
+ *
  * On r79base: 1 FAILED at both widths (the bar lower once the hero came), 2 FAILED (no `.notesline.hold`; the summary
  * lower once the collection opened).
  */
@@ -35,7 +37,7 @@ for (const size of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phon
     let release!: () => void;
     const held = new Promise<void>((r) => (release = r));
     await page.route('**/api/sheets**', async (route) => { await held; await route.continue(); });
-    await page.goto(at);
+    await page.goto(at); await ready(page); // the plant page is drawn on the device: read once it has started (the owner's rule of 6 December, b; round 210's run, Chromium at 390: no .quickbar within 5 s under five engines' load)
     await expect(page.locator('.quickbar')).toBeVisible();
     await expect(page.locator('.acts .skelbtn')).toBeAttached(); // still asking
     await expect(page.locator('.hero.hold')).toBeAttached(); // the hero's room, unseen
@@ -62,7 +64,7 @@ test('r79f steady 1b: with the reference\'s photographs off, the offer line is h
   let release!: () => void;
   const held = new Promise<void>((r) => (release = r));
   await page.route('**/api/sheets**', async (route) => { await held; await route.continue(); });
-  await page.goto(at);
+  await page.goto(at); await ready(page);
   await expect(page.locator('.rpo.hold')).toBeAttached();
   await expect(page.locator('.hero.hold')).toHaveCount(0);
   release();
@@ -91,7 +93,11 @@ test('r79f steady 2: a species page\'s cultivation cards do not move when the co
     try { sessionStorage.setItem('cultifolio.backupNudgeHidden', '1'); } catch { /* fine */ }
   });
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
-  const sum = 'details.cult.acc >> nth=1 >> :scope > summary'; // round 106: the first card is open at rest, so the second is pressed
+  // Round 210 (80): the cards fold under "The habitat's year, read by rule", below Growing it's four panels, which read the
+  // collection: that fold's summary is pressed, once the panels are in (they load after the page is drawn), and the
+  // panels hold their lines while the collection opens.
+  const sum = 'details#year-by-rule > summary';
+  await expect(page.locator('#growing-panels')).toBeAttached();
   await expect(page.locator(sum)).toBeVisible();
   await expect(page.locator('html[data-collection]')).toHaveCount(0); // the collection is still opening
   await expect(page.locator('.notesline.hold')).toBeAttached(); // the line's room, unseen
@@ -105,5 +111,5 @@ test('r79f steady 2: a species page\'s cultivation cards do not move when the co
   expect(await top(page, sum)).toBe(before);
   // and the press that was lost lands: one press opens it
   await page.locator(sum).click();
-  await expect(page.locator('details.cult.acc >> nth=1')).toHaveAttribute('open', '');
+  await expect(page.locator('details#year-by-rule')).toHaveAttribute('open', '');
 });

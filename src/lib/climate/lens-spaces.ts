@@ -168,3 +168,13 @@ export function viewOfPath(kinds: Array<string | null | undefined>, lampHours: n
 }
 /** Where on a space's path (the space first) its light was set: the index of the nearest space with hours of light, -1 when none (round 175). */
 export const lampAtOf = (path: ReadonlyArray<{ lightHours?: number | null }>): number => path.findIndex((l) => l.lightHours != null);
+
+/**
+ * The habitat's coolest months (round 210; the review hand-off's 80.4): the three with the lowest average night, as
+ * habitat months 0 to 11, ties to the earlier. A windowsill's winter night is the reader's figure for those months alone,
+ * so it is drawn and read against them, never against every month of the year.
+ */
+export const WINTER_MONTHS = 3;
+export function coolestMonths(habitat: ReadonlyArray<{ tmin: number }>, n = WINTER_MONTHS): number[] {
+  return habitat.map((m, i) => ({ i, t: m.tmin })).sort((a, b) => a.t - b.t || a.i - b.i).slice(0, n).map((x) => x.i).sort((a, b) => a - b);
+}

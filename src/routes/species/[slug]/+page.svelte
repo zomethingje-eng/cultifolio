@@ -381,7 +381,7 @@
     let opened: HTMLDetailsElement[] = [];
     let unmark = () => {};
     const before = () => {
-      opened = [...document.querySelectorAll<HTMLDetailsElement>('article.species details.acc:not([open]), article.species details.figures:not([open])')];
+      opened = [...document.querySelectorAll<HTMLDetailsElement>('article.species details.acc:not([open]), article.species details.byrule:not([open]), article.species details.figures:not([open])')];
       for (const x of opened) x.open = true;
       // A map not drawn and a photograph not loaded on this device are left out of the print, with a line saying so and
       // where they are (round 208; the review hand-off's 78.6): a print waits for neither, and printed sea and empty
@@ -1108,29 +1108,44 @@
   <section class="sband b-sunk" id="s-act-growing">
   <p class="actlab" aria-hidden="true">Growing it</p>
   <h2 class="sec" id="s-cultivation">Cultivation</h2>
-  <p class="secsub">What the habitat&rsquo;s year means for a season at home. Read from the figures by fixed rules, not advice.</p>
+  <!-- Round 210 (the review hand-off's 80, mocks 4a and 4b): four comparisons, the habitat's figures beside the reader's
+       site and spaces; the rule-read cards fold under one line below them. -->
+  <p class="secsub">The habitat&rsquo;s figures set beside where you grow it: your site, or a space you keep. Two sets of figures, side by side.</p>
   <div class="note-slot" data-key={d.key}>
     {#if sheet.arch}
       <!-- The group, as the table lists it and Kew describes the species; no figure: the groups' indoor conventions were
            removed in round eighty-one (the owner's decision on review D2). -->
       <p class="small archline">Grouped as {aLabel(sheet.arch.arch.lab)}, {sheet.arch.why}.</p>
     {/if}
-    <!-- Title only, as before (round sixty; visitor 2), but the first card open: a row of closed titles read as empty
-         (round 106; the first hand-off's round 4). -->
-    {#each sheetCards as c, i (c.title)}
-      <details class="cult acc" open={i === 0}>
-        <summary>
-          <span class="t">{c.title}</span>
-          <span class="pm" aria-hidden="true"><span class="pmw">open</span></span>
-        </summary>
-        <div class="body sheet">
-          {#each c.rows as r}
-            {#if c.rows.length > 1}<div class="rowk" role="heading" aria-level="3">{r.k}</div>{/if}
-            <p>{r.s}</p>
-          {/each}
-        </div>
+    {#if d.climate.status === 'ok'}
+      <!-- The panels read the reader's site and spaces on the device, so they come after the page is drawn, in their room. -->
+      {#await import('$lib/ui/ref/GrowingPanels.svelte')}
+        <div class="gp-wait" aria-hidden="true"></div>
+      {:then { default: GrowingPanels }}
+        <GrowingPanels months={d.climate.months} lat={d.climate.at.lat} floorC={d.climate.extremes?.minP01 ?? null} annualMm={d.climate.annualRain?.p50 ?? null} units={u} plants={mine} slug={d.slug} />
+      {/await}
+    {/if}
+    {#if sheetCards.length}
+      <!-- The four rule-read cards, folded under one line below the panels (round 210; 80). Nothing in them is removed. Inside,
+           title only (round sixty; visitor 2), the first card open (round 106; the first hand-off's round 4). -->
+      <details class="byrule" id="year-by-rule">
+        <summary><span class="t">The habitat&rsquo;s year, read by rule</span> <span class="byrule-k">{sheetCards.map((c) => c.title).join(' · ')}</span></summary>
+        {#each sheetCards as c, i (c.title)}
+          <details class="cult acc" open={i === 0}>
+            <summary>
+              <span class="t">{c.title}</span>
+              <span class="pm" aria-hidden="true"><span class="pmw">open</span></span>
+            </summary>
+            <div class="body sheet">
+              {#each c.rows as r}
+                {#if c.rows.length > 1}<div class="rowk" role="heading" aria-level="3">{r.k}</div>{/if}
+                <p>{r.s}</p>
+              {/each}
+            </div>
+          </details>
+        {/each}
       </details>
-    {/each}
+    {/if}
     {#if !sheetCards.length}
       <div class="cult"><div class="none">{#if d.climate.status === 'refused'}No sheet: there is no habitat climate to read one from (<a href="#s-climate">see Climate</a>).{:else if unchecked}No sheet: it is read from the habitat climate, which this page does not have (<a href="#records-unchecked">see the note at the top</a>).{:else if d.climate.status === 'pending'}Pending: the habitat climate has not been derived yet.{:else}Nothing derived: no habitat climate for this species.{/if}</div></div>
     {/if}
@@ -1140,7 +1155,8 @@
       <details class="why howmade">
         <summary>How this section is made</summary>
         <div class="whybody">
-          <p class="whyline">Each card states this species' habitat figures with their sources, and what two fixed rules read from them; nothing here says what the plant does, wants or tolerates. <a class="help" href="/about/how#year">The rules</a> · <a class="help" href="/glossary">the terms</a>.</p>
+          {#if d.climate.status === 'ok'}<p class="whyline"><b>The four comparisons.</b> Each sets the habitat&rsquo;s figures (CHELSA V2.1, 1981–2010, across the cells it is recorded in) beside the reader&rsquo;s own: the site&rsquo;s from the same grid, the 0.05° cell holding it; a space&rsquo;s from the figures set on it, or on the nearest space above it. They are the year panel&rsquo;s &ldquo;Compare with&rdquo;, in the same words. Two figures, side by side: nothing says what the plant needs or will do. The site and the spaces are kept on this device; only the one-degree square around the site is asked of this site.</p>{/if}
+          <p class="whyline">Under &ldquo;The habitat&rsquo;s year, read by rule&rdquo;, each card states this species' habitat figures with their sources, and what two fixed rules read from them; nothing there says what the plant does, wants or tolerates. <a class="help" href="/about/how#year">The rules</a> · <a class="help" href="/glossary">the terms</a>.</p>
           {#each sheetCards as c (c.title)}{#each c.rows as r}<p class="whyline"><b>{c.rows.length > 1 ? r.k : c.title}.</b> {r.why}</p>{/each}{/each}
           {#if sheet.arch}<p class="whyline"><b>Group.</b> {sheet.arch.why.charAt(0).toUpperCase() + sheet.arch.why.slice(1)}. A group is taken only where Kew's description of the species agrees with the list. The list gives no figure and no advice; the cold floor is the habitat's alone.</p>{/if}
         </div>
@@ -1611,6 +1627,17 @@
   .phkind button[aria-pressed='true'] { border-color: var(--ink); color: var(--ink); font-weight: 600; }
   .names { margin: 0 0 8px; }
   .archline { margin: 0 0 10px; color: var(--ink2); }
+  /* Round 210 (80): the rule-read cards under one line below the panels; the panels' room while they load. */
+  .byrule { margin: 6px 0 0; border-top: 1px solid var(--rule); }
+  .byrule > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 14px; padding: 12px 0; min-height: 44px; box-sizing: border-box; font-family: var(--ui); }
+  .byrule > summary::-webkit-details-marker { display: none; }
+  .byrule > summary .t { font-weight: 600; color: var(--ink); }
+  .byrule-k { font-size: var(--fs-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); font-weight: 700; }
+  .byrule-k::after { content: ' +'; }
+  .byrule[open] > summary .byrule-k::after { content: ' –'; }
+  .byrule > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--r); }
+  .gp-wait { min-height: 620px; }
+  @media (max-width: 700px) { .gp-wait { min-height: 1400px; } }
   .howmade { margin: 10px 0 0; }
   .howmade .whyline { margin: 0 0 6px; font-family: var(--ui); }
   .howmade .whyline b { color: var(--ink2); }

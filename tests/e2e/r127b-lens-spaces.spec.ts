@@ -87,7 +87,7 @@ test('r127b 2: with no plant the view used last opens; Windowsill and Under ligh
   await expect(page.locator('#lens-nights')).toContainText(dn === 0 ? 'the same as' : `${c1(Math.abs(dn))} °C ${dn > 0 ? 'warmer' : 'cooler'} than`);
   await page.locator('#lens-space').selectOption({ label: 'Spare room' });
   await expect(page.locator('#lens-ask')).toContainText('Set the light at Spare room and its hours');
-  await expect(page.locator('#lens-ask a')).toHaveAttribute('href', '/places/rm');
+  await expect(page.locator('#lens-ask a')).toHaveAttribute('href', '/places/rm?edit=1&back=%2Fspecies%2Fcopiapoa-cinerea%23year-panel'); // round 210 (80.4): its form, and back here after Save
   await expect(page.locator('#lens-light')).toHaveCount(0);
   await page.reload(); await ready(page);
   await expect(row.getByRole('button', { name: 'Windowsill' })).toHaveAttribute('aria-pressed', 'true'); // the view used last

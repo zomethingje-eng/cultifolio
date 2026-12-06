@@ -277,7 +277,7 @@
 <h2 class="sec" id="site">Your site</h2>
 <div class="cult">
   <div class="body">
-    <p class="small" style="margin: 0 0 10px">Where you grow: the frost watch reads its forecast here, and the months in the notes follow its hemisphere.{#if !site.current && benches.length}{' '}Until it is set, the first space with coordinates decides the hemisphere for the months; the frost watch here and on the front page needs the site itself, and a space with coordinates is watched on its own page regardless.{/if}</p>
+    <p class="small" style="margin: 0 0 10px">Where you grow: the frost watch reads its forecast here, the months in the notes follow its hemisphere, and the Outdoors comparison on every species page sets its year beside the habitat&rsquo;s.{#if !site.current && benches.length}{' '}Until it is set, the first space with coordinates decides the hemisphere for the months; the frost watch here and on the front page needs the site itself, and a space with coordinates is watched on its own page regardless.{/if}</p>
     <!-- Placeholders that read as examples, muted, not as figures already set (round fifty-eight; the grower review). -->
     <div class="fields">
       <label><span>Name</span><input type="text" bind:value={siteName} placeholder="e.g. home, the greenhouse" maxlength={SITE_NAME_MAX} /></label>

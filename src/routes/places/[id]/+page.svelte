@@ -14,6 +14,7 @@
   import { page } from '$app/state';
   import { accNo, sowNo } from '$lib/db/types';
   import { goto, beforeNavigate } from '$app/navigation';
+  import { backTo } from '$lib/ui/back';
   import { onMount } from 'svelte';
   import { collection } from '$lib/db/open';
   import Opening from '$lib/db/Opening.svelte';
@@ -186,6 +187,10 @@
       if (moving) collection.checkMove(id, f.parent ?? null);
       await collection.put('location', id, { ...fields, ...(moving ? { parentId: f.parent ?? null } : {}) });
       editing = false;
+      // Opened from a species page's comparison to set a figure (round 210; the review hand-off's 80.4): Save goes back
+      // to that page's year panel. Only a species page's own address is followed, never another site's.
+      const back = backTo(page.url.searchParams.get('back'));
+      if (back) void goto(back);
     } catch (e) {
       const why = collection.lastWriteError ?? (e instanceof Error ? e.message : String(e));
       formMsg = `Not saved: ${why.replace(/\.$/, '')}. What you typed is still here; try again.`;

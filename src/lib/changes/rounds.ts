@@ -130,6 +130,18 @@ export const ROUNDS: readonly Round[] = [
     ]
   },
   {
+    n: 210,
+    date: '2026-12-05',
+    reader: "A species page's Growing it sets the habitat beside your site, greenhouse, windowsill and lights, in four panels.",
+    lines: [
+      'Each panel says what the year panel\'s comparison says for the same site or space, with a link that shows it month by month.',
+      'You can set your site, or a windowsill\'s coldest night, in the panel itself, without going to Settings.',
+      'With a comparison on, your own figures are printed in the month\'s read-out, as "Yours" columns in the table and the CSV, and in the legend.',
+      'A windowsill\'s coldest night is drawn over the habitat\'s coolest months, and a space\'s page opened to set a figure comes back after Save.',
+      'The rule-read cards (Seasons, Rain, Light, Warmth and air) are folded under one line below the panels; nothing in them is removed.'
+    ]
+  },
+  {
     n: 209,
     date: '2026-12-05',
     reader: 'My plants grows for a large collection: filters, more table columns, a search by family, and lines recorded on many plants at once.',

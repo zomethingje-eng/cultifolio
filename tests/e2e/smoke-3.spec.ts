@@ -227,6 +227,7 @@ test('settings: numbering is previewed and saved as the vault setting; appearanc
 
 test('the species page reads in reference order: the facts and the figures, then the quoted summary and the genus, then the cards closed to one line each', async ({ page }) => {
   await page.goto('/species/copiapoa-cinerea');
+  await ready(page);
   // Round 106 (the first hand-off's round 4): the grower's order. The four figures stand under the name ("Habitat in
   // short"); then what the plant is, the genus, and how to keep it (round forty to 105: the figures' cards, then the summary).
   const order = await page.locator('h2.sec').allInnerTexts();
@@ -241,7 +242,13 @@ test('the species page reads in reference order: the facts and the figures, then
   await expect(page.locator('.top .acts .btn.pri')).toHaveText('Add one to my plants');
   await expect(page.locator('.top .acts2 .btn').first()).toHaveText('Sow seed');
   // the cards: closed at rest to their name since round sixty, but the first open since round 106 (a row of closed
-  // titles read as empty), opened with a click and no JavaScript needed
+  // titles read as empty), opened with a click and no JavaScript needed. Since round 210 (the review hand-off's 80) they
+  // fold under one line below Growing it's four panels, "The habitat's year, read by rule", closed at rest and opened the
+  // same way; inside it the first card is open, as before.
+  const fold = page.locator('details#year-by-rule');
+  await expect(fold).not.toHaveAttribute('open', '');
+  await fold.locator('> summary').click();
+  await expect(fold).toHaveAttribute('open', '');
   const cards = page.locator('details.acc');
   await expect(cards).toHaveCount(4);
   await expect(cards.nth(0)).toHaveAttribute('open', '');
