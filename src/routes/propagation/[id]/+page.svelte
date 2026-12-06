@@ -456,7 +456,7 @@
       <!-- "this version of the app", not "this build", here and under Seed provenance (round fifty-eight; the accessibility review). -->
       <label><span>Method</span><select id="se-method" bind:value={f.method} onchange={() => { const k = PROP_METHODS.find((x) => x.k === f.method); if (k && f.provenance === 'veg' && !k.veg) f.provenance = 'unknown'; }}>{#if !PROP_METHODS.some((x) => x.k === f.method)}<option value={f.method}>{f.method} (a method this version of the app does not know)</option>{/if}{#each PROP_METHODS as pm}<option value={pm.k}>{pm.label}</option>{/each}</select></label>
       <label><span>Date</span><input id="se-date" type="date" bind:value={f.sown} /></label>
-      <label><span>Started</span><input id="se-count" type="number" min="1" bind:value={f.count} /></label>
+      <label><span>Started</span><input id="se-count" type="number" inputmode="numeric" min="1" bind:value={f.count} /></label>
       {#if !(PROP_METHODS.find((x) => x.k === f.method) ?? m).veg}
         <label><span>Seed from</span><input id="se-from" type="text" bind:value={f.sourceFrom} /></label>
         <label><span>Field number</span><input id="se-fn" type="text" bind:value={f.fieldNumber} placeholder="e.g. KK 1462" /></label>
@@ -467,7 +467,7 @@
       <label><span>Container</span><input id="se-container" type="text" bind:value={f.container} /></label>
       <div class="wide"><span class="lbl">How much of it is mineral, and its parts</span>{#key seMedKey}<MediumFields bind:value={seMed} id="se-med" pot={false} />{/key}</div>
       <label><span>Pre-treatment</span><input id="se-treat" type="text" bind:value={f.treatment} /></label>
-      <label><span>Bottom heat {tempUnit(units.current)}</span><input id="se-heat" type="number" step="0.5" bind:value={f.bottomHeatC} placeholder="blank if none" oninput={() => (heatMsg = '')} aria-invalid={!!heatMsg} aria-describedby={heatMsg ? 'se-heat-bad' : undefined} />{#if heatMsg}<span class="bad small" id="se-heat-bad">{heatMsg}</span>{/if}</label>
+      <label><span>Bottom heat {tempUnit(units.current)}</span><input id="se-heat" type="number" inputmode="decimal" step="0.5" bind:value={f.bottomHeatC} placeholder="blank if none" oninput={() => (heatMsg = '')} aria-invalid={!!heatMsg} aria-describedby={heatMsg ? 'se-heat-bad' : undefined} />{#if heatMsg}<span class="bad small" id="se-heat-bad">{heatMsg}</span>{/if}</label>
       <label class="row"><input id="se-covered" type="checkbox" bind:checked={f.covered} /> Covered</label>
       <div class="wide"><span class="lbl">Where</span><LocationPicker bind:value={f.locationId} id="se-loc" label="Where" /></div>
       <label class="wide"><span>Notes</span><textarea id="se-notes" rows="3" bind:value={f.notes}></textarea></label>

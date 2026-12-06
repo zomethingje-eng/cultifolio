@@ -7,7 +7,7 @@
  *    menu's links, Settings among them.
  * 2. A term's tip is a link to its glossary entry, and the entry is there.
  * 3. A figure's name in the six (Cold) is a link to its panel, whose summary opens it.
- * 4. Follow is a link to /plants?want=<slug>#wanted; Compare a link to /compare?s=<slug>; Share card is drawn in its room,
+ * 4. "Add to wanted" (Follow until round 221) is a link to /plants?want=<slug>#wanted; Compare a link to /compare?s=<slug>; Share card is drawn in its room,
  *    inert, and named "not ready yet" (the one recorded exception).
  * 5. °F is a form sent to /api/units: the page comes back drawn in °F with the cookie set; °C puts it back. 5b: the
  *    route sets that cookie only, and a foreign return address (another host, `//`, `/\`, `/.//`) goes to the front page.
@@ -16,7 +16,7 @@
  * 7. Filters on /browse at 390 is a link to the rail, shown when it is the target, and the rail's form is there.
  *
  * With JavaScript, proves:
- * 8. /plants?want=<slug> adds the species to the Wanted list once and says so, the address losing `want` (a reload adds
+ * 8. /plants?want=<slug> adds the species to the wanted list once and says so, the address losing `want` (a reload adds
  *    nothing); Undo takes it off again.
  * 9. /plants?example=1 enters the example, and the address loses `example`.
  * 10. More opened before the page starts is the menu, open, once it has started.
@@ -83,8 +83,8 @@ for (const width of [390, 1280]) {
         const panel = p.locator('details#six-cold');
         await panel.locator('> summary').click();
         await expect(panel).toHaveAttribute('open', '');
-        // 4: Follow and Compare are links; Share card is inert in its room and named not ready.
-        await expect(p.locator('a', { hasText: /^Follow$/ })).toHaveAttribute('href', '/plants?want=copiapoa-cinerea#wanted');
+        // 4: "Add to wanted" and Compare are links; Share card is inert in its room and named not ready.
+        await expect(p.locator('a', { hasText: /^Add to wanted$/ })).toHaveAttribute('href', '/plants?want=copiapoa-cinerea#wanted');
         await expect(p.locator('a', { hasText: /^Compare$/ })).toHaveAttribute('href', '/compare?s=copiapoa-cinerea');
         const share = p.getByRole('button', { name: /^Share card\s*, not ready yet$/ });
         await expect(share).toBeVisible();
@@ -165,10 +165,10 @@ test.describe('r214b with JavaScript', () => {
     expect(bad.headersArray().some((h) => h.name.toLowerCase() === 'set-cookie')).toBe(false);
   });
 
-  test('8: a Follow followed before the start lands on the Wanted list once, with an Undo', async ({ page }) => {
+  test('8: "Add to wanted" followed before the start lands on the wanted list once, with an Undo', async ({ page }) => {
     await page.goto('/plants?want=copiapoa-cinerea#wanted'); await ready(page);
     const said = page.locator('#want-added');
-    await expect(said).toContainText('Added Copiapoa cinerea to your Wanted list.', { timeout: 20_000 });
+    await expect(said).toContainText('Added Copiapoa cinerea to your wanted list.', { timeout: 20_000 });
     await expect(page).toHaveURL(/\/plants#wanted$/);
     await expect(page.locator('#wanted')).toContainText('Copiapoa cinerea');
     await page.reload(); await ready(page);
@@ -176,14 +176,14 @@ test.describe('r214b with JavaScript', () => {
     await expect(page.locator('#want-added')).toHaveCount(0);
     // Again from the address: said as already there, not added twice.
     await page.goto('/plants?want=copiapoa-cinerea'); await ready(page);
-    await expect(page.locator('#want-added')).toContainText('already on your Wanted list');
+    await expect(page.locator('#want-added')).toContainText('already on your wanted list');
   });
 
   test('8b: Undo takes it off again', async ({ page }) => {
     await page.goto('/plants?want=copiapoa-cinerea'); await ready(page);
     await expect(page.locator('#want-added')).toContainText('Added Copiapoa cinerea', { timeout: 20_000 });
     await page.locator('#want-undo').click();
-    await expect(page.locator('#want-added')).toContainText('Took Copiapoa cinerea off your Wanted list');
+    await expect(page.locator('#want-added')).toContainText('Took Copiapoa cinerea off your wanted list');
     await page.reload(); await ready(page);
     await expect(page.locator('#wanted')).toHaveCount(0);
   });

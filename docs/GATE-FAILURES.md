@@ -1,0 +1,33 @@
+# Gate failures and their causes
+
+The owner's rule of 6 December 2026: every real failure of a whole gate (a test failed on its retry, or passed only on
+its retry, so the strict run failed) gets one line here with its cause and its fix. A cause seen twice gets a guard (a
+test or a check that fails before the gate) in the round that sees it the second time. Every round reads this file
+before it plans. Kinds: BUDGET (a limit moved), HYDRATION (a tap or a read before the page started), LATE DRAW (something
+drawn after the first paint moved the page), ENGINE (one engine's metrics or behaviour), LOAD (a test near its time under
+the gate's load), TEST (the test itself was wrong).
+
+| Gate | Test | Engine | Kind | Cause | Fix |
+|---|---|---|---|---|---|
+| merge5 a | r161a 1 | all | TEST | two growers' tests shared one species | track A |
+| merge5 b | r80u layout 13 | four | LATE DRAW | the body face preloaded on a page drawn on the device, unused | 9b53328, 07da176: the preload in the server's hook only |
+| merge5 b | r141b 2 | webkit | TEST | engines took each other's reports down on one species | 9b2a5eb: a lock file per species |
+| merge6 a | r172b 3, collection | all | BUDGET | round 208's offline install left out the layout's node | cf68a3e, r208a 5 |
+| merge6 a | r208b 2 | webkit, firefox | TEST | the memory cache kept the first download | cf68a3e: a new context |
+| merge6 d | r62a 61-5 | chromium | LATE DRAW | Today drawn after the tiles (shift 0.1009) | 96e5637: Today with the tiles, a held box |
+| merge6 d | r80u offline 2 | webkit, phone-webkit | BUDGET | 208's split chunks, 262 files against 245 | 96e5637: the 28 named, ceiling 272 |
+| merge6 d | r84g | phone | HYDRATION | the maps read before drawn | 96e5637: `drawn()` |
+| merge6 d | smoke-4:44 | firefox | LOAD | cold /plants: the store's chunks requested late | 96e5637: the device layouts announce the store's chunks |
+| merge6 d | smoke-3:1359 | webkit | LATE DRAW | Today moved the own tiles 120 px | 96e5637; the test reads one frame |
+| merge6 e | smoke-3:1335 | chromium | HYDRATION | W tapped before hydration: the browser's own jump lands lower | 66c1978: the native landing equals jumpToLetter's, r208b 8 |
+| merge6 (track B's run) | smoke-3:1656 | chromium, firefox | LOAD | a long test's sum near 30 s under load | d26afde: split in two |
+| merge6 f | r156b 1 | webkit | ENGINE | round 221's "Add to wanted" wrapped the actions row: the six at 942 px | track A |
+
+Repeated causes and their guards:
+- HYDRATION (r84g, smoke-3:1335, and before them smoke-3:1254 in round 62): a unit test that fails on a spec tapping
+  after goto without ready(page) (track B's viewseg round), and controls with a native fallback.
+- BUDGET (r172b, r80u): the budget specs always run in the gate's first pass (scripts/predeploy-order.mjs
+  `BUDGET_SPECS`, r215g, 6 December 2026).
+- LATE DRAW (r80u layout 13, r62a, smoke-3:1359): each round's plan names the layout-shift and first-screen specs it can
+  move and runs them in every engine before its commit.
+- LOAD (smoke-4:44, smoke-3:1656): a test whose sum under four workers passes 20 s is split.

@@ -1,5 +1,7 @@
 # Deploying Cultifolio
 
+This is the reference. The steps in order, for each kind of release, are in `docs/DEPLOY-CHECKLIST.md` (round 217); start there. The section numbers below are the ones the scripts print.
+
 The app is a SvelteKit Worker on Cloudflare. The corpus (one JSON per species plus an index) lives in R2 and is read by the Worker; encrypted sync vaults live in the same bucket under `vault/`; KV holds the small counters (storage allowance, rate limit); a Durable Object counts new vaults per address, per day and in all. Nothing else runs anywhere. The climate grid is a build-time input only and is never uploaded.
 
 Every command below runs from the project folder. In cmd, `npx` works as written. In Windows PowerShell 5 the `npx.ps1` shim is blocked by the default script policy: either write `npx.cmd` in place of `npx`, or run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once. PowerShell 5 also has no `&&`; separate commands with `;`. Where a line differs between the two shells, both are given; a line given once is the same in both.

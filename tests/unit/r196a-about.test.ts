@@ -84,7 +84,7 @@ describe('r196a 2: what this is not, what it will not do, who pays, if it closes
     expect(pays).toContain('The owner pays the running costs.');
     expect(/<p>([^<]*)<\/p>/.exec(pays)![1]).toBe('The owner pays the running costs. There is no advertising and nothing is sold.'); // no figure, no month
     expect(pays).toContain('{#if GBIF_DERIVED_DOI}');
-    expect(GBIF_DERIVED_DOI).toBe('10.15468/dd.pmx97y');
+    expect(GBIF_DERIVED_DOI).toBe('10.15468/dd.wewc53'); // round 227: registered again, 6 December 2026
     expect(pays).toContain('The reference itself is not deposited in an archive.');
     expect(pays).toContain('licensed CC BY 4.0, so anyone may rehost them with credit');
   });

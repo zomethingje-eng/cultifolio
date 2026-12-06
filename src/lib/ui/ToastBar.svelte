@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { toast } from '$lib/ui/toast.svelte';
+  import { toast, holdsToast } from '$lib/ui/toast.svelte';
   import { afterNavigate, beforeNavigate } from '$app/navigation';
   import { onMount, tick } from 'svelte';
   // The toast's age is judged at the navigation's start, so a slow page to draw does not put away a toast raised with it (round seventy-three).
@@ -27,9 +27,17 @@
       e.preventDefault();
       undoBtn.focus();
     };
+    // Escape puts a toast with an action away from anywhere on the page, not only from inside it (round 219; the review
+    // hand-off's 84.2). Read after the page's own handlers: an open menu or dialog that takes the Escape keeps it.
+    const escape = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || !toast.text || !toast.action) return;
+      if ((e.target as Element | null)?.closest?.('.toastregion')) return; // the toast's own onKey has it
+      toast.hide();
+    };
     document.addEventListener('focusin', away);
     document.addEventListener('keydown', keys, true);
-    return () => { document.removeEventListener('focusin', away); document.removeEventListener('keydown', keys, true); };
+    document.addEventListener('keydown', escape);
+    return () => { document.removeEventListener('focusin', away); document.removeEventListener('keydown', keys, true); document.removeEventListener('keydown', escape); };
   });
   /** The action, then focus back where it was if the action left it nowhere. */
   async function act() {
@@ -47,8 +55,10 @@
     // go back to, the Tab goes on through the page as usual. Swallowing it with nowhere to go held the keyboard on Undo for
     // good (WCAG 2.1.2; round sixty-one; the accessibility review, 1).
     if (e.key === 'Tab' && !e.shiftKey && e.target === btns[btns.length - 1]) {
+      // Never back to an element that holds the toast (<main>, after a page change): the next Tab would find the toast
+      // again, and the keyboard went round it for good (round 219; the review hand-off's 84.2).
       const to = toast.wayBack();
-      if (to) { e.preventDefault(); to.focus(); }
+      if (to && !to.contains(e.currentTarget as Node)) { e.preventDefault(); to.focus(); }
     }
   }
   /** The first focus into the toast: where it came from is the way back when the toast was raised with focus nowhere (round sixty-one; the accessibility review, 1). */
@@ -56,7 +66,7 @@
     const box = e.currentTarget as HTMLElement;
     const from = e.relatedTarget as HTMLElement | null;
     if (from && box.contains(from)) return; // a move between the toast's own buttons: already held
-    if (!toast.origin && from instanceof HTMLElement && from !== document.body && !from.closest('.toastregion')) toast.entry = from;
+    if (!toast.origin && from instanceof HTMLElement && from !== document.body && !from.closest('.toastregion') && !holdsToast(from)) toast.entry = from;
     hasWayBack = !!toast.wayBack();
     toast.hold('focus'); // once per visit, released on leaving: a hold per button moved through was never given back (round sixty-one); for as long as focus stays (round sixty-two)
   }

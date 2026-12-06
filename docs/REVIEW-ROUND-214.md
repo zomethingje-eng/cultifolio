@@ -81,10 +81,10 @@ once started, the same button as before replaces it, unchanged.
   is left without one and none links to a section of /about/how.
 - **The six figures' names** (HabitatLine.svelte): links to their own panel (`#six-cold` …), whose summary is shown before
   the start and opens it; once started, a panel named in the address is opened as a tap would.
-- **Follow** (FollowButton.svelte): a link to My plants, `/plants?want=<slug>#wanted`, on the existing page (the Wanted
+- **Follow**, "Add to wanted" since round 221 (FollowButton.svelte): a link named as the button is, to My plants, `/plants?want=<slug>#wanted`, on the existing page (the Wanted
   list is at its foot; there is no /plants/wanted). Once that page has started it reads `want`, takes it out of the
   address (replaceState, so a reload adds nothing), adds the species to the Wanted list and says so ("Added Copiapoa
-  cinerea to your Wanted list.") with an Undo; a species already there is said to be there. If the reference does not
+  cinerea to your wanted list.") with an Undo; a species already there is said to be there. If the reference does not
   answer, it says not added, never that the species is not there (rule 2). The address is read in afterNavigate:
   replaceState from a page's onMount during the first hydration threw (the router's root not yet set) after it had
   changed history, and nothing after it ran.

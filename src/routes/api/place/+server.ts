@@ -6,7 +6,7 @@ import { placeQuery, nominatimUrl, readPlaces, PLACE_CREDIT, type Place } from '
 import type { RequestHandler } from './$types';
 
 /**
- * GET /api/place?q=Kew (round 107; src/lib/weather/place.ts): a town for the frost watch's site, asked of OpenStreetMap's
+ * GET /api/place?q=Kew (round 107; src/lib/weather/place.ts): a town for the frost watch's location, asked of OpenStreetMap's
  * Nominatim from the server, so the visitor's address is never Nominatim's to see. Up to five places, each a name and
  * coordinates (three decimals), and the credit its licence asks. An answer is kept in the Worker's cache for a week under
  * the words asked, lower-cased, so a town asked twice is one call; the words themselves are not logged or kept otherwise.

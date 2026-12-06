@@ -23,14 +23,20 @@
  * Round ninety: registered by the owner on 14 November 2026 from derived-dataset.csv (`--list-derived` over the pages as
  * built on 13 November). Read back from GBIF's API the same day (https://api.gbif.org/v1/derivedDataset/10.15468/dd.pmx97y):
  * 2,264 datasets, registration date 2026-11-14, source URL https://cultifolio.com/about/data.
+ *
+ * Round 227: registered again by the owner on 6 December 2026, the list having grown from about 48,000 species to 62,372,
+ * from derived-dataset.csv (`--list-derived` over the pages as built that day: 2,999,104 in-range records on 14,189 pages
+ * from 4,377 datasets; 736 pages derived before round eighty-seven hold no count and are not in it, said by the command).
+ * Read back from GBIF's API the same day (https://api.gbif.org/v1/derivedDataset/10.15468/dd.wewc53): 4,377 datasets,
+ * registration date 2026-12-06, source URL https://cultifolio.com. The 14 November DOI stays GBIF's record of that list.
  */
-export const GBIF_DERIVED_DOI: string | null = '10.15468/dd.pmx97y';
+export const GBIF_DERIVED_DOI: string | null = '10.15468/dd.wewc53';
 
 /**
  * GBIF's citation of the derived dataset, as its API gives it (`citation`), so the page credits it as GBIF asks; and how
  * many datasets and records it cites, summed from the file it was registered from.
  */
-export const GBIF_DERIVED = { citation: 'Derived dataset GBIF.org (14 November 2026) Filtered export of GBIF occurrence data', datasets: 2264, records: 908964, counted: '2026-11-13' } as const;
+export const GBIF_DERIVED = { citation: 'Derived dataset GBIF.org (6 December 2026) Filtered export of GBIF occurrence data', datasets: 4377, records: 2999104, counted: '2026-12-06' } as const;
 
 /** A DOI as the pages take one: `10.<registrant>/<suffix>`, with or without the resolver's address before it. */
 export const doiOf = (x: string | null | undefined): string | null => {

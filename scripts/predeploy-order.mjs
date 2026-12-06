@@ -21,11 +21,31 @@ export function specsOf(paths) {
 }
 
 /**
- * The files the first pass runs: the changed specs and the last run's failed files, those that still exist.
- * @param {{ changed: string[], failed: string[], exists: (p: string) => boolean }} o
+ * The budget specs (6 December 2026, the owner's first of five rules after merge6 took three gates): the limits a round
+ * can break without touching their tests, so they are never in the changed files: the offline install's file count
+ * (r80u, r81u, r67h offline), the bundle and request budgets (r67h budget), layout shift (r62a's 61-5, r85u), and what
+ * the first screen holds (r156b, r63v). merge6 broke three of them (262 files against 245, a shift of 0.1009, the six
+ * cards at 942 px) and each was found only in the second pass. They take about nine minutes of test time, so the first
+ * pass always runs them and a broken budget ends the gate within its first hour.
  */
-export function firstFiles({ changed, failed, exists }) {
-  return specsOf([...changed, ...failed]).filter(exists);
+export const BUDGET_SPECS = [
+  'tests/e2e/r62a-interface.spec.ts',
+  'tests/e2e/r63v-first-screen.spec.ts',
+  'tests/e2e/r67h-budget.spec.ts',
+  'tests/e2e/r67h-offline.spec.ts',
+  'tests/e2e/r80u-offline.spec.ts',
+  'tests/e2e/r81u-offline.spec.ts',
+  'tests/e2e/r85u-plants-cls.spec.ts',
+  'tests/e2e/r156b-first-screen.spec.ts',
+];
+
+/**
+ * The files the first pass runs: the changed specs, the last run's failed files and the budget specs, those that still
+ * exist.
+ * @param {{ changed: string[], failed: string[], exists: (p: string) => boolean, budget?: string[] }} o
+ */
+export function firstFiles({ changed, failed, exists, budget = BUDGET_SPECS }) {
+  return specsOf([...changed, ...failed, ...budget]).filter(exists);
 }
 
 /** The glob each file is matched by in playwright.config.ts (testMatch or testIgnore): its own name under any folder. */

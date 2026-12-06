@@ -65,7 +65,7 @@
     {#if showAll}
     <div class="grid">
       {#each shown as p, i (p.src + p.id)}
-        <a class="ph" href={p.page ?? p.url} rel="noopener" title="{credit(p)}{p.captive ? ' · in cultivation' : ''}" aria-label="{name}{p.captive ? ', in cultivation' : ''}: photograph {i + 1} of {shown.length}, {credit(p)}"><img src={imgUrl(p.thumb)} alt="{name}, photograph {i + 1}" loading="lazy" onerror={(e) => { const a = (e.currentTarget as HTMLImageElement).closest('a'); a?.classList.add('failed'); }} /><span class="pcap">{#if p.captive === true}<span class="tag">cultivated</span>{/if}<!-- round 176: no "wild" tag; the mark is only "not captive" (finding 67.4) --><span class="pcr">{credit(p)}</span></span><span class="nope">did not load</span></a>
+        <a class="ph" href={p.page ?? p.url} rel="noopener" title="{credit(p)}{p.captive ? ' · in cultivation' : ''}" aria-label="{p.captive === true ? 'cultivated, ' : ''}{credit(p)}: {name}{p.captive ? ', in cultivation' : ''}, photograph {i + 1} of {shown.length}"><img src={imgUrl(p.thumb)} alt="{name}, photograph {i + 1}" loading="lazy" onerror={(e) => { const a = (e.currentTarget as HTMLImageElement).closest('a'); a?.classList.add('failed'); }} /><span class="pcap">{#if p.captive === true}<span class="tag">cultivated</span>{/if}<!-- round 176: no "wild" tag; the mark is only "not captive" (finding 67.4) --><span class="pcr">{credit(p)}</span></span><span class="nope">did not load</span></a>
       {/each}
     </div>
     {:else}
@@ -73,7 +73,7 @@
     <p class="rowhead" id="photos-{r.k}">{r.label} · {r.n}</p>
     <div class="grid">
       {#each r.shown as p, i (p.src + p.id)}
-        <a class="ph" href={p.page ?? p.url} rel="noopener" title="{credit(p)}{p.captive ? ' · in cultivation' : ''}" aria-label="{name}{p.captive ? ', in cultivation' : ''}: photograph {i + 1} of {r.shown.length}, {credit(p)}"><img src={imgUrl(p.thumb)} alt="{name}, photograph {i + 1}" loading="lazy" onerror={(e) => { const a = (e.currentTarget as HTMLImageElement).closest('a'); a?.classList.add('failed'); }} /><span class="pcap">{#if p.captive === true}<span class="tag">cultivated</span>{/if}<!-- round 176: no "wild" tag; the mark is only "not captive" (finding 67.4) --><span class="pcr">{credit(p)}</span></span><span class="nope">did not load</span></a>
+        <a class="ph" href={p.page ?? p.url} rel="noopener" title="{credit(p)}{p.captive ? ' · in cultivation' : ''}" aria-label="{p.captive === true ? 'cultivated, ' : ''}{credit(p)}: {name}{p.captive ? ', in cultivation' : ''}, photograph {i + 1} of {r.shown.length}"><img src={imgUrl(p.thumb)} alt="{name}, photograph {i + 1}" loading="lazy" onerror={(e) => { const a = (e.currentTarget as HTMLImageElement).closest('a'); a?.classList.add('failed'); }} /><span class="pcap">{#if p.captive === true}<span class="tag">cultivated</span>{/if}<!-- round 176: no "wild" tag; the mark is only "not captive" (finding 67.4) --><span class="pcr">{credit(p)}</span></span><span class="nope">did not load</span></a>
       {/each}
     </div>
     {/each}

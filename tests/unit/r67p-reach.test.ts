@@ -115,7 +115,7 @@ describe('the pages use them', () => {
     expect(t).not.toMatch(/<span>: the species sheets did not answer\./);
   });
   it('the home summary and the labels say why', () => {
-    expect(raw('src/lib/ui/Today.svelte')).toMatch(/resting months not checked: \$\{unreachedClause\(sheetsWhy, 'the species sheets'\)\}/);
+    expect(raw('src/lib/ui/Today.svelte')).toMatch(/resting months not checked: \$\{unreachedClause\(sheetsWhy, 'the species pages'\)\}/);
     const l = raw('src/routes/labels/+page.svelte');
     expect(l).toMatch(/sheetForNameOr\(a\.taxonName, a\.taxonKey\)/);
     expect(l).toMatch(/if \(waitLeft\(careWhy\)\) return;/);

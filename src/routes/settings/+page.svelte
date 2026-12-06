@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * Settings: everything that is about you rather than about a plant. Units
-   * and appearance are this device's; your site is this device's too (the
+   * and appearance are this device's; your location is this device's too (the
    * frost watch and the hemisphere of the months read it); numbering is a
    * synced setting of the vault, since two devices must mint the same numbers.
    * Nothing here is sent anywhere, but for the site's coordinates, rounded, when its forecast is asked for.
@@ -49,7 +49,7 @@
   /** Which numbering fields the grower has changed by hand since the page opened. */
   const touched = { mode: false, prefix: false, width: false };
 
-  /* ---- your site ---- */
+  /* ---- your location ---- */
   let lat = $state(''), lon = $state(''), siteName = $state('');
   let siteMsg = $state('');
   let locating = $state(false);
@@ -249,7 +249,7 @@
 
 <svelte:head><title>Settings · Cultifolio</title></svelte:head>
 
-<PageHead title="Settings" places={false} sub="Units, appearance and your site stay on this device; numbering is part of your collection and syncs with it." />
+<PageHead title="Settings" places={false} sub="Units, appearance and your location stay on this device; numbering is part of your collection and syncs with it." />
 
 <!-- One heading per subject, one option per line with its hint under it; the Today option has its own heading, not the
      photographs' (round fifty-eight; the grower review). -->
@@ -274,10 +274,10 @@
 </div>
 
 <!-- Reachable at /settings#site from the first-visit setup; h2.sec carries the scroll margin for the sticky top bar (round fifty-eight; the grower review). -->
-<h2 class="sec" id="site">Your site</h2>
+<h2 class="sec" id="site">Your location</h2>
 <div class="cult">
   <div class="body">
-    <p class="small" style="margin: 0 0 10px">Where you grow: the frost watch reads its forecast here, the months in the notes follow its hemisphere, and the Outdoors comparison on every species page sets its year beside the habitat&rsquo;s.{#if !site.current && benches.length}{' '}Until it is set, the first space with coordinates decides the hemisphere for the months; the frost watch here and on the front page needs the site itself, and a space with coordinates is watched on its own page regardless.{/if}</p>
+    <p class="small" style="margin: 0 0 10px">Where you grow: the frost watch reads its forecast here, the months in the notes follow its hemisphere, and the Outdoors comparison on every species page sets its year beside the habitat&rsquo;s.{#if !site.current && benches.length}{' '}Until it is set, the hemisphere below, or else the first space with coordinates, decides the months; the frost watch here and on the front page needs the location itself, and a space with coordinates is watched on its own page regardless.{/if}</p>
     <!-- Placeholders that read as examples, muted, not as figures already set (round fifty-eight; the grower review). -->
     <div class="fields">
       <label><span>Name</span><input type="text" bind:value={siteName} placeholder="e.g. home, the greenhouse" maxlength={SITE_NAME_MAX} /></label>
@@ -287,7 +287,7 @@
     <p class="hint">North and east are positive, south and west negative.</p>
     <p class="small muted" id="site-why" style="margin: 0 0 6px">{LOCATION_WHY}</p>
     <div class="row">
-      <button class="btn pri" type="button" onclick={saveSite}>Save site</button>
+      <button class="btn pri" type="button" onclick={saveSite}>Save location</button>
       <button class="btn" type="button" onclick={locate} disabled={locating}>{locating ? 'Locating…' : 'Use my location'}</button>
       {#if benches.length}
         <label class="inline"><span>or a space:</span><select onchange={(e) => useBench((e.currentTarget as HTMLSelectElement).value)}><option value="">choose</option>{#each benches as b (b.id)}<option value={b.id}>{b.name}</option>{/each}</select></label>
@@ -298,6 +298,14 @@
     <TownSearch id="site-town" onpick={(p) => { lat = String(p.lat); lon = String(p.lon); siteName = p.short; saveSite(); }} />
     {#if siteMsg}<p class="small muted" role="status" style="margin: 8px 0 0">{siteMsg}</p>{/if}
     {#if site.current}<p class="small muted" style="margin: 8px 0 0">Set: {site.current.name ? site.current.name + ', ' : ''}{site.current.lat}, {site.current.lon} · <a href="/today#frost">frost watch</a>.</p>{/if}
+    <!-- Round 225 (the review hand-off's 84.13): the hemisphere alone, for a grower who gives no location. Kept on this device. -->
+    <fieldset class="opt hemi" id="pref-hemi">
+      <legend class="small">Your hemisphere, with no location</legend>
+      <label class="check"><input type="radio" name="hemi" checked={site.hemi === null} onchange={() => site.setHemi(null)} /><span>Not said (north is assumed)</span></label>
+      <label class="check"><input type="radio" name="hemi" checked={site.hemi === 'n'} onchange={() => site.setHemi('n')} /><span>I grow in the north</span></label>
+      <label class="check"><input type="radio" name="hemi" checked={site.hemi === 's'} onchange={() => site.setHemi('s')} /><span>I grow in the south</span></label>
+      <p class="hint">The months on species pages and your plants' pages follow it. {site.current ? 'Your location is set, so its hemisphere is read instead.' : 'A location, once set, is read instead.'} Kept on this device.</p>
+    </fieldset>
   </div>
 </div>
 
@@ -319,12 +327,23 @@
   </div>
 </div>
 
+<!-- Round 219 (the review hand-off's 84.25): a single-key shortcut a reader can turn off (WCAG 2.1.4). -->
+<h2 class="sec" id="keys">Keyboard</h2>
+<div class="cult">
+  <div class="body">
+    <div class="opt">
+      <label class="check"><input id="pref-slash" type="checkbox" aria-describedby="pref-slash-hint" checked={prefs.slashSearch} onchange={(e) => prefs.set({ noSlash: !e.currentTarget.checked })} /><span>Press / to search</span></label>
+      <p class="hint indent" id="pref-slash-hint">The / key, pressed outside a field, puts the cursor in the search box. Turn it off if you use speech input or another tool that types it. Kept on this device.</p>
+    </div>
+  </div>
+</div>
+
 <h2 class="sec" id="privacy">Photographs</h2>
 <div class="cult">
   <div class="body">
     <div class="opt">
       <label class="check"><input id="pref-refphotos" type="checkbox" aria-describedby="pref-refphotos-hint" checked={prefs.current.referencePhotos} onchange={(e) => prefs.set({ referencePhotos: e.currentTarget.checked })} /><span>Show the reference photograph on my own pages</span></label>
-      <p class="hint indent" id="pref-refphotos-hint">The species' photograph on my plants, my batches and my tiles when a plant has no photograph of its own. Off, your own pages ask no outside host for anything. On, the photograph comes straight from iNaturalist, Wikimedia Commons or the GBIF image cache, so that host sees this address ask for that species' picture; Cultifolio's server is asked only for the hash groups your species fall in, as your plant pages already ask, never a species' name. Species pages you open are unaffected either way.</p>
+      <p class="hint indent" id="pref-refphotos-hint">The species' photograph on my plants, my batches and my tiles when a plant has no photograph of its own. Off, your own pages ask no outside host for anything. On, the photograph comes straight from iNaturalist, Wikimedia Commons or the GBIF image cache, so that host sees your internet address ask for that species' picture; Cultifolio's server is asked only for the hash groups your species fall in, as your plant pages already ask, never a species' name. Species pages you open are unaffected either way.</p>
     </div>
   </div>
 </div>
@@ -432,7 +451,7 @@
 <h2 class="sec" id="data">Your data</h2>
 <div class="cult">
   <div class="body">
-    <p class="small" style="margin: 0 0 10px">Your collection stays in this browser unless you turn on sync{#if sync.configured}; it is on, so it is also in an encrypted vault only your key opens{/if}. Nothing on this site is stored about you beyond short-lived rate counters by address and, with sync on, your encrypted vault, whose sizes and timing the server can see and whose contents it cannot (<a href="/about/formats#sync">what the server can see</a>); there are no accounts and no analytics.</p>
+    <p class="small" style="margin: 0 0 10px">Your collection stays in this browser unless you turn on sync{#if sync.configured}; it is on, so it is also in an encrypted vault only your key opens{/if}. Nothing on this site is stored about you beyond short-lived rate counters by internet address and, with sync on, your encrypted vault, whose sizes and timing the server can see and whose contents it cannot (<a href="/about/formats#sync">what the server can see</a>); there are no accounts and no analytics.</p>
     <div class="row">
       <a class="btn" href="/backup">Back up or restore</a>
       <a class="btn" href="/sync">Sync between devices</a>
@@ -464,6 +483,8 @@
   .body :global(.seg) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: min(100%, 440px); border-radius: var(--r); }
   .body :global(.seg > button) { white-space: normal; overflow-wrap: anywhere; justify-content: center; text-align: center; padding: 6px 8px; line-height: 1.25; }
   /* One option per line, its name above and its hint under it (round fifty-eight; the grower review). */
+  fieldset.hemi { border: 0; padding: 0; margin: 14px 0 0; }
+  fieldset.hemi legend { padding: 0; font-weight: 600; color: var(--ink); }
   .opt + .opt { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rule); }
   .optlab { margin: 0 0 8px; font-size: var(--fs-md); font-weight: 600; color: var(--ink); }
   .hint { margin: 6px 0 0; font-size: var(--fs-md); line-height: 1.5; color: var(--ink3); }

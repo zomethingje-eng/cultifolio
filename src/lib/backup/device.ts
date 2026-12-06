@@ -54,7 +54,7 @@ export function previewDeviceSettings(d: DeviceSettings | null): string[] {
   site.load();
   prefs.load();
   const out: string[] = [];
-  if (!site.current && siteShape(d.site)) out.push('site');
+  if (!site.current && siteShape(d.site)) out.push('location'); // the grower's location (round 221, 84.16: 'site' is the website)
   if (parseUnits(typeof d.units === 'string' ? d.units : null) && !document.cookie.includes('cultifolio.units=')) out.push('units');
   try {
     if (d.labels && typeof d.labels === 'object' && labelsShape(d.labels as Record<string, unknown>) && !readSetting(LABELS, 'device')) out.push('label settings');
@@ -75,7 +75,7 @@ export function applyDeviceSettings(d: DeviceSettings | null): string[] {
   const s = siteShape(d.site);
   if (!site.current && s) {
     site.set(s as never);
-    applied.push('site');
+    applied.push('location');
   }
   const u = parseUnits(typeof d.units === 'string' ? d.units : null);
   if (u && !document.cookie.includes('cultifolio.units=')) {

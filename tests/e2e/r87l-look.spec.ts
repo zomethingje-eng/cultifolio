@@ -151,7 +151,7 @@ test('r87 look 8: the front page leads with one figure from the reference and wh
   await expect(rows.locator('th')).toHaveText(['Records', 'From', 'Temperatures', 'Counted only']);
   await expect(rows.nth(0).locator('td')).toHaveText("352 wild records in 40 grid cells, inside Kew's native range (Chile North)");
   await expect(rows.nth(1).locator('td')).toHaveText("GBIF's occurrence search, asked 20 September 2026");
-  await expect(rows.nth(2).locator('td')).toHaveText('NASA POWER, daily, over 40 years, at the grid cell of a typical record');
+  await expect(rows.nth(2).locator('td')).toHaveText('NASA POWER, daily, over 40 years, at the grid cell of a typical spot'); // 'a typical record' until round 225 (84.28)
   await expect(rows.nth(3).locator('a[href="/about/how#records"]')).toHaveText('the rules');
   await expect(lead.locator('.leadmore a[href="/species/copiapoa-cinerea"]')).toContainText('The whole page for Copiapoa cinerea');
   await expect(lead.locator('.leadph a:has(img)')).toHaveAttribute('href', '/species/copiapoa-cinerea'); // round 168: the photograph opens the species too

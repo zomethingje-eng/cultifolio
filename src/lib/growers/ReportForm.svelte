@@ -103,7 +103,7 @@
   const batchIn = $derived(batch ? { ...batch, germinated: stats?.germinated, lost: stats?.lost } : undefined);
   // Round 189 (65.23): the hemisphere chosen is kept with the grower's name, and stays a choice that can be changed.
   let hemiChosen = $state<'north' | 'south' | null>(untrack(() => collection.growerHemisphere));
-  const hemisphere = $derived<'north' | 'south' | null>(hemiChosen ?? (site.current ? (site.current.lat < 0 ? 'south' : 'north') : space?.lat != null ? (space.lat < 0 ? 'south' : 'north') : null));
+  const hemisphere = $derived<'north' | 'south' | null>(hemiChosen ?? (site.current ? (site.current.lat < 0 ? 'south' : 'north') : site.hemi ? (site.hemi === 's' ? 'south' : 'north') : space?.lat != null ? (space.lat < 0 ? 'south' : 'north') : null));
 
   let leaveOut = $state<Set<Chip>>(new Set());
   const toggle = (c: Chip) => { const n = new Set(leaveOut); if (n.has(c)) n.delete(c); else n.add(c); leaveOut = n; };
@@ -472,7 +472,7 @@
         <label class="field"><span>Where it grew</span><select id="m-setting" bind:value={mSetting}><option value="" disabled>Choose…</option>{#each SETTINGS as s (s.k)}<option value={s.k}>{cap(settingWords(s.k))}</option>{/each}</select></label>
         <label class="field"><span>How it was raised <span class="faint">(optional)</span></span><select id="m-raised" bind:value={mRaised}><option value="">Not said</option>{#each RAISED as r (r.k)}<option value={r.k}>{cap(r.label)}</option>{/each}</select></label>
         <label class="field"><span>Since <span class="faint">(optional)</span></span><input id="m-since" type="month" bind:value={mSince} /></label>
-        <label class="field"><span>How long held, in years <span class="faint">(optional)</span></span><input id="m-age" type="number" min="0" max="100" step="0.5" bind:value={mAge} /></label>
+        <label class="field"><span>How long held, in years <span class="faint">(optional)</span></span><input id="m-age" type="number" inputmode="decimal" min="0" max="100" step="0.5" bind:value={mAge} /></label>
         {#if kind === 'growing'}<label class="check"><input id="m-alive" type="checkbox" bind:checked={mAlive} /> Still alive</label>{/if}
         {#if kindNow === 'loss'}<label class="field"><span>The month it was lost <span class="faint">(optional)</span></span><input id="m-lost" type="month" max={today.slice(0, 7)} bind:value={mLost} /></label>{/if}
         <label class="field"><span>Its winter minimum, in {tempUnit(u)} <span class="faint">(optional)</span></span><input id="m-floor" type="number" step="0.5" min={u === 'us' ? -58 : -50} max={u === 'us' ? 122 : 50} bind:value={mFloor} /></label>

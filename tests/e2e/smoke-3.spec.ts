@@ -107,7 +107,7 @@ test('a grower\'s home says what needs them: sowings in the tray and plants with
   await ready(page); // a server-drawn page: hydrated before the first press (round seventy-five; r75h-harness)
   const today = page.locator('.today');
   await expect(today.locator('.line', { hasText: 'without a photograph in the last twelve months' })).toBeVisible();
-  await expect(today).toContainText('Frost watch needs a site');
+  await expect(today).toContainText('Frost watch needs your location'); // 'needs a site' until round 221 (84.16)
   await today.locator('.line', { hasText: 'without a photograph' }).click();
   await expect(page).toHaveURL(/\/plants\?show=nophoto$/);
   // one plant: the list is the plant, with no chips until there are two to tell apart (round fifty-eight)
@@ -523,7 +523,7 @@ test('a link that pairs a species with another species\' key is corrected at the
   await page.getByRole('button', { name: /^Add/ }).click();
   await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
   await expect(page.locator('h1.sci')).toContainText('Copiapoa cinerea');
-  await expect(page.locator('.card', { hasText: 'Habitat rain season' })).toContainText('The sheet'); // the habitat is read, by name
+  await expect(page.locator('.card', { hasText: 'Habitat rain season' })).toContainText('Cultivation on its species page'); // the habitat is read, by name ('The sheet' until round 221, 84.15)
   await more(page, 'Edit');
   await expect(page.locator('.pill[data-key^="5384013"]')).toBeVisible(); // the record carries cinerea's key
   // The same at the sowing form; and a name below species rank keeps the key it was given (the reference has none for it).
@@ -603,7 +603,7 @@ test('the hemisphere cookie rides only on species and compare pages, never on sy
   await ready(page);
   await page.getByLabel('Latitude').fill('-33.9');
   await page.getByLabel('Longitude').fill('18.4');
-  await page.locator('#site').locator('..').getByRole('button', { name: 'Save site', exact: true }).click();
+  await page.locator('#site').locator('..').getByRole('button', { name: 'Save location', exact: true }).click(); // 'Save site' until round 225 (84.16)
   await expect(page.getByText('Saved on this device.')).toBeVisible();
   const on = async (path: string) => { await page.goto(path); return page.evaluate(() => document.cookie); };
   expect(await on('/species/copiapoa-cinerea')).toContain('cultifolio.hemi=s');
@@ -1169,7 +1169,7 @@ test('round forty-one, as round 119 has it: the site is asked on Today, not on t
   await addPlant(page);
   const setup = page.locator('.setup');
   await expect(setup.locator('.setuprow', { hasText: 'Placed' })).toBeVisible(); // round 119: three small steps, Placed first
-  await expect(setup.locator('.setuprow', { hasText: 'Set your site' })).toHaveCount(0);
+  await expect(setup.locator('.setuprow', { hasText: 'Set your location' })).toHaveCount(0);
 });
 
 test('round forty-two: the species photograph is preloaded from the head, one size by surface, in a box that is laid out before it lands (1)', async ({ page }) => {
@@ -1194,7 +1194,7 @@ test('round forty-two: the species photograph is preloaded from the head, one si
   await expect(page.locator('.hero.photo source')).toHaveAttribute('srcset', /(photos|inat)\/1000\/medium\.jpg$/);
   await expect(page.locator('.hero.photo source')).toHaveAttribute('media', '(max-width: 640px)');
   await expect(page.locator('.hero.photo img')).toHaveAttribute('srcset', /medium\.jpg 500w, .*large\.jpg 1024w/);
-  await expect(page.locator('.hero.photo img')).toHaveAttribute('sizes', '(max-width: 700px) 100vw, (max-width: 859.98px) 320px, 500px'); // round 156: 500 px wide on a desktop; round 186: 320 on an upright tablet
+  await expect(page.locator('.hero.photo img')).toHaveAttribute('sizes', '(max-width: 700px) 100vw, (max-width: 859.98px) 320px, 460px'); // round 156: 500 px wide on a desktop; round 186: 320 on an upright tablet; round 221's fix (after merge6's gate f): 460, so the name card's column holds its verbs on a line
 });
 
 // Round eighty-seven's review fix (S6): the first screen's largest photograph is the lead's now, and the strip starts past
@@ -1697,7 +1697,7 @@ test('round fifty-four: a site set in Settings is watched without a reload, and 
   await ready(page);
   await page.fill('#site-lat', '40.38');
   await page.fill('#site-lon', '-80.05');
-  await page.getByRole('button', { name: 'Save site', exact: true }).click();
+  await page.getByRole('button', { name: 'Save location', exact: true }).click(); // 'Save site' until round 225 (84.16)
   await expect(page.getByText('Saved on this device.')).toBeVisible();
   await page.locator('.topseg a', { hasText: 'My plants' }).click();
   await expect(page.locator('#frostbar')).toContainText('Frost forecast');

@@ -52,6 +52,9 @@ export default defineConfig({
   test: {
     include: ['tests/unit/**/*.test.ts', 'src/**/*.test.ts'],
     environment: 'node',
+    // Each run's own temporary folder, removed at its end (tests/unit/helpers/run-temp.ts; 6 December 2026, 37 GB left
+    // in %TEMP% by the runs since 27 November).
+    globalSetup: ['./tests/unit/helpers/run-temp.ts'],
     // The counter class imports `cloudflare:workers`, which exists only in the Workers runtime; in tests the base class is a stub, so the real class runs against a fake storage (round twenty-three, 8).
     // The collection's code, which a page loads on demand (round 208; $lib/db/open), imported statically in tests, so mocks
     // and module resets reach it as they did (tests/stubs/open-static.ts says why).

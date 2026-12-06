@@ -12,6 +12,16 @@ export const HOLD_MAX_MS = 30_000;
 type HoldBy = 'focus' | 'pointer';
 const nextFrame = (f: () => void) => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(f) : setTimeout(f, 16));
 
+/**
+ * Whether an element holds the toast (round 219; the review hand-off's 84.2). A toast raised after a page change takes
+ * <main> as where focus was, and the toast is inside <main>: Tab past its last button went "back" to <main>, the next Tab
+ * found the toast again, and each leaving gave it two seconds more, so the keyboard went round Undo, Back and <main> for
+ * as long as it was pressed. Such an element is never a way back: Tab goes on down the page and the toast times out.
+ */
+export function holdsToast(el: Element): boolean {
+  return !!el.querySelector?.('.toastregion');
+}
+
 class Toast {
   text = $state<string | null>(null);
   /**
@@ -55,7 +65,7 @@ class Toast {
     if (action) ms = Math.max(ms, 8000); // long enough to read and press
     this.shownAt = Date.now();
     const a = typeof document !== 'undefined' ? document.activeElement : null;
-    this.origin = typeof HTMLElement !== 'undefined' && a instanceof HTMLElement && a !== document.body && !a.closest('.toastregion') ? a : null;
+    this.origin = typeof HTMLElement !== 'undefined' && a instanceof HTMLElement && a !== document.body && !a.closest('.toastregion') && !holdsToast(a) ? a : null;
     this.entry = null;
     this.left = ms;
     // A new toast starts its own time: the earlier one's cap is cleared, so it cannot cut this one short; and a reader
@@ -108,8 +118,8 @@ class Toast {
   }
   /** Where focus goes from the toast: where it was raised, else where the keyboard came in from; null when neither is still on the page. */
   wayBack(): HTMLElement | null {
-    if (this.origin?.isConnected) return this.origin;
-    if (this.entry?.isConnected) return this.entry;
+    if (this.origin?.isConnected && !holdsToast(this.origin)) return this.origin;
+    if (this.entry?.isConnected && !holdsToast(this.entry)) return this.entry;
     return null;
   }
   hide() {

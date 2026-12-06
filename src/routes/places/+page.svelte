@@ -268,7 +268,7 @@
   .thumbs .th { width: 30px; height: 30px; border-radius: var(--r-sm); overflow: hidden; border: 2px solid var(--bg); margin-left: -8px; background: var(--sunk); }
   .thumbs .th:first-child { margin-left: 0; }
   .thumbs .th :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  .spacestate { font-size: var(--fs-sm); color: #9a5b12; font-weight: 600; }
+  .spacestate { font-size: var(--fs-sm); color: var(--warm-ink); font-weight: 600; }
   .line2 { display: flex; flex-wrap: wrap; align-items: baseline; line-height: 1.3; }
   .line2 .dot { margin: 0 0.45em; }
   .line2 .n { font-family: var(--ui); font-size: 13px; font-variant-numeric: tabular-nums; } /* words, not an identifier: no mono (round 183; 76.20) */

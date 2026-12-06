@@ -45,7 +45,7 @@
   const own = $derived(view === 'windowsill' || view === 'lights' ? null : space.floorC);
   const mol = $derived(space.ppfd != null && space.lightHours != null ? molADay(space.ppfd, space.lightHours) : null);
   const dli = $derived(months.every((m) => m.dli != null) ? months.map((m) => m.dli!) : null);
-  const series = $derived(own != null || !dli ? { a: days, b: nights, line: own, unit: tempUnit(units) } : { a: dli, b: null as number[] | null, line: mol, unit: 'mol a day' });
+  const series = $derived(own != null || !dli ? { a: days, b: nights, line: own, unit: tempUnit(units) } : { a: dli, b: null as number[] | null, line: mol, unit: 'mol/m²/day' });
   const lo = $derived(Math.min(...series.a, ...(series.b ?? []), ...(series.line != null ? [series.line] : [])));
   const hi = $derived(Math.max(...series.a, ...(series.b ?? []), ...(series.line != null ? [series.line] : [])));
   const yy = (v: number) => P + ((hi - v) / (hi - lo || 1)) * (H - 2 * P);
@@ -56,7 +56,7 @@
    * the space's figure in the ink, as on the species page; no axis figures, since the sentences beside it carry them.
    */
   const MI = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
-  const lineWord = $derived(series.line == null ? null : own != null ? `this space, ${space.floorHeld ? 'held at' : 'coldest'} ${fmtT(own)}` : `this space, ${series.line.toFixed(1)} mol a day`);
+  const lineWord = $derived(series.line == null ? null : own != null ? `this space, ${space.floorHeld ? 'held at' : 'coldest'} ${fmtT(own)}` : `this space, ${series.line.toFixed(1)} mol/m²/day`);
   const path = (v: number[]) => v.map((y, k) => `${k ? 'L' : 'M'}${xx(k).toFixed(1)},${yy(y).toFixed(1)}`).join('');
 </script>
 
@@ -71,7 +71,7 @@
         {#each MI as m, k (k)}<text x={xx(k)} y={H + 11} class="mi">{m}</text>{/each}
       </svg>
       <figcaption class="cmpkey" id="cmp-key">
-        {#if series.b}<span><i class="k ka"></i>habitat days</span> <span><i class="k kb"></i>habitat nights</span>{:else}<span><i class="k ka light"></i>habitat light, mol a day</span>{/if}
+        {#if series.b}<span><i class="k ka"></i>habitat days</span> <span><i class="k kb"></i>habitat nights</span>{:else}<span><i class="k ka light"></i>habitat light, mol/m²/day</span>{/if}
         {#if lineWord}<span><i class="k kl"></i>{lineWord}</span>{/if}
         <span class="muted">January to December</span>
       </figcaption>

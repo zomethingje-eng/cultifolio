@@ -55,7 +55,7 @@
     <li>Stamps order by wall time, then counter value, then writer.</li>
     <li>To find one device's changes, match the first 12 characters of the writer against the backup manifest's <code>device</code>, not the whole.</li>
     <li>A device follows a peer's clock only up to five minutes ahead of its own, so one phone set to the wrong year cannot become every device's clock.</li>
-    <li><code>kind</code> is one of <code>accession</code>, <code>event</code>, <code>location</code>, <code>sowing</code>, <code>photo</code>, <code>taxon</code> and <code>setting</code>. A <code>sowing</code> is what the app calls a propagation batch, and a <code>location</code> is a space.</li>
+    <li><code>kind</code> is one of <code>accession</code>, <code>event</code>, <code>location</code>, <code>sowing</code>, <code>photo</code>, <code>taxon</code> and <code>setting</code>. A <code>sowing</code> is what the app calls a batch, and a <code>location</code> is a space.</li>
     <li>A delete is a change setting <code>_deleted</code> to true. A later change to any other field of that record revives it.</li>
     <li>The fields <code>id</code>, <code>kind</code> and <code>_t</code> belong to the record and cannot be set by a change, nor can the names <code>*</code> and <code>_deleted=</code>.</li>
     <li>A change this version writes also carries its own <code>w</code>, beside <code>t</code>: the writing device's corrected clock when it wrote the change, in milliseconds since the epoch. It is not a field, so it is not a photograph's width <code>w</code>.</li>
@@ -239,7 +239,7 @@ unreadable.json      the changes in the log this version cannot fold (a kind it 
 photos/<id>.jpg      full-size JPEG, long edge 1600 px
 photos/<id>.t.jpg    320 px thumbnail
 plants.csv           one row per plant, for a spreadsheet, with its record id in the last column; the import reads it back (the id and sowing columns are listed apart, and a line whose id names a plant here is that plant, left out)
-batches.csv          one row per propagation batch, with its record id, its latest count, potted and lost figures (not for import)
+batches.csv          one row per batch, with its record id, its latest count, potted and lost figures (not for import)
 events.csv           one row per timeline entry, oldest first, with the plant's or batch's record id, number and species (not for import)
 device.json          the exporting device's settings { site: { lat, lon, name? } (as entered, not rounded), units, labels, prefs }; a restore applies each only where the device has none`}</code></pre>
   <ul class="rules">
@@ -262,7 +262,7 @@ device.json          the exporting device's settings { site: { lat, lon, name? }
     <li>A Replace, and a Merge into a device that held nothing, count as a backup taken that day, at once, and the backup page says it was a restore.</li>
     <li>A file names the app that wrote it. This version writes <code>cultifolio 3 (stored parks)</code> and lists only the parks its device stored.</li>
     <li>A version-1 file naming <code>cultifolio 3</code>, or no app, came from an older version, which also listed parks of its clock alone. Its list is read as parks all the same: that version judged by its clock alone only changes that reached it by sync, whose clock and arrival verdicts agree. Each is offered with Apply, which undoes a wrong one.</li>
-    <li>In <code>device.json</code>, a site's name is read as Settings keeps one: control characters and runs of spaces become one space, and a name over 120 characters is cut at a word and marked.</li>
+    <li>In <code>device.json</code>, a location's name is read as Settings keeps one: control characters and runs of spaces become one space, and a name over 120 characters is cut at a word and marked.</li>
     <li>Only the zip is read.</li>
   </ul>
   </details>
@@ -436,11 +436,11 @@ device.json          the exporting device's settings { site: { lat, lon, name? }
     <li>The address takes a tab out of the example, and marks the example for deletion only when its token matches the one Leave wrote in that same tab. So a copied link, a bookmark, the history or another tab's address deletes nothing.</li>
     <li>A page that asks "Leave site?" (an unsaved form) and is answered Cancel stays a working example tab, and that Leave is called off. A later reload or closing the tab keeps the example, and the Leave button comes back.</li>
     <li>When you added or changed records in the example, Leave says how many and asks first. A deletion held up because another tab still has the example open is said, and finishes when that tab closes.</li>
-    <li>Its settings are its own, and no cookie is written from it. In the example, units, the label sheet, preferences, the site, the last spaces chosen, the species compared and the plants picked for labels are kept for that tab only, in its session storage under <code>cultifolio.demo.</code> and the key's name.</li>
-    <li>Those keys are <code>cultifolio.demo.units</code>, <code>cultifolio.demo.labels</code>, <code>cultifolio.demo.prefs</code>, <code>cultifolio.demo.frost.site</code>, <code>cultifolio.demo.theme</code>, <code>cultifolio.demo.lastLocation</code>, <code>cultifolio.demo.plantsView</code>, <code>cultifolio.demo.plantsCols</code>, <code>cultifolio.demo.lensView</code>, <code>cultifolio.demo.lastSowLocation</code>, <code>cultifolio.demo.lastMedium</code>, <code>cultifolio.demo.desk</code>, <code>cultifolio.demo.countMode</code>, <code>cultifolio.demo.compare</code>, <code>cultifolio.demo.report</code> and <code>cultifolio.demo.labelsPicked</code>.</li>
+    <li>Its settings are its own, and no cookie is written from it. In the example, units, the label sheet, preferences, the location, the last spaces chosen, the species compared and the plants picked for labels are kept for that tab only, in its session storage under <code>cultifolio.demo.</code> and the key's name.</li>
+    <li>Those keys are <code>cultifolio.demo.units</code>, <code>cultifolio.demo.labels</code>, <code>cultifolio.demo.prefs</code>, <code>cultifolio.demo.frost.site</code>, <code>cultifolio.demo.hemisphere</code>, <code>cultifolio.demo.theme</code>, <code>cultifolio.demo.lastLocation</code>, <code>cultifolio.demo.plantsView</code>, <code>cultifolio.demo.plantsCols</code>, <code>cultifolio.demo.lensView</code>, <code>cultifolio.demo.lastSowLocation</code>, <code>cultifolio.demo.lastMedium</code>, <code>cultifolio.demo.desk</code>, <code>cultifolio.demo.countMode</code>, <code>cultifolio.demo.compare</code>, <code>cultifolio.demo.report</code> and <code>cultifolio.demo.labelsPicked</code>.</li>
     <li>Settings, Sync and Backup are shut there. A restore refuses to start in it, and so does sync, in the code and not only on the page.</li>
     <li>It offers no watering calendar file and no spreadsheet of its plants. Where a page says how your collection is kept (Today), the example says it is kept nowhere and is deleted when you leave it.</li>
-    <li>Its frost watch says it has no site of its own (none is made up for it), and that yours is set on Today or in Settings once you leave.</li>
+    <li>Its frost watch says it has no location of its own (none is made up for it), and that yours is set on Today or in Settings once you leave.</li>
     <li>It is set out in one commit (one transaction of the database, holding every change of the example), by one tab at a time. The tab holds a browser lock named <code>cultifolio-sample-seed</code>; without these locks, a claim in its own database that lapses after a minute and that only the tab holding it clears.</li>
     <li>The commit is refused, setting out nothing, when the example already holds a seed's mark, when its log already holds anything of yours (read in that same transaction), or, without the locks, when the claim is no longer that tab's.</li>
     <li>An example that already holds records of yours is not set out over, and its bar says so.</li>
@@ -610,7 +610,7 @@ device.json          the exporting device's settings { site: { lat, lon, name? }
     <li>Nor is anything shaped like a plant number: two to four digits and another, a dash between or not, as 2026-0013; under a prefix scheme, the collection's prefix followed by a dash or a digit, as ACC-0013; or a batch's number, as S2026-001.</li>
     <li>The catalogue's rows you scroll or jump to by letter are asked for by position (<code>/api/rows</code>: a grouping and a row number, nothing of yours).</li>
     <li>The service worker keeps those answers under the reference's id (each request carries it, from <code>/api/corpus</code>), so a second visit asks nothing until the reference is refreshed.</li>
-    <li>The reference's photographs are not fetched for your own pages unless you switch them on in Settings. Then they come from this site's copies (img.cultifolio.com), or, for a Wikimedia Commons photograph not yet copied, from Commons, which then sees which species this address asked a picture of.</li>
+    <li>The reference's photographs are not fetched for your own pages unless you switch them on in Settings. Then they come from this site's copies (img.cultifolio.com), or, for a Wikimedia Commons photograph not yet copied, from Commons, which then sees which species your internet address asked a picture of.</li>
   </ul>
   </details>
   </section>

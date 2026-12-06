@@ -104,7 +104,7 @@
   /** Behind the lock screen: every page but the about pages, which say what the lock is and how to come back without the passcode (round eighty-seven, t3). */
   const locked = $derived(lock.locked && !lockExempt(page.url.pathname));
   // The footer is made inert by its element, not by an attribute in its tag, which the about pages' tests read as written.
-  $effect(() => { void collection.ready; void frame.holding; document.querySelector('footer.credits')?.toggleAttribute('inert', locked); });
+  $effect(() => { void collection.ready; void frame.holding; document.querySelector('footer.credits')?.toggleAttribute('inert', behind); });
   // The page under the lock still sets its own title, and a plant's page is titled by its number and species, which the
   // tab strip and the app switcher show over the lock (round eighty-seven, the stage 3 fixes; M5). While locked the title
   // is the lock's, set again whenever the page sets its own; the page's own comes back on unlocking.
@@ -184,12 +184,15 @@
     if (first || nav.type === 'enter' || !nav.from || nav.to?.url.hash) return;
     mainEl?.focus({ preventScroll: true });
   });
-  const closeMenu = () => {
+  // The way back is focused once the bars are live again: while the menu is open they are inert (round 219), and a
+  // focus() on an inert button does nothing.
+  const closeMenu = async () => {
     menuOpen = false;
+    await tick();
     (openedBy ?? menuBtn)?.focus();
   };
   // Back closes the menu and stays on the page; a link in it replaces the menu's entry (round eighty-one; the phone review's 8).
-  const menuLayer = backLayer('menu', () => menuOpen, () => { const inside = !!menuEl?.contains(document.activeElement); menuOpen = false; if (inside) (openedBy ?? menuBtn)?.focus(); });
+  const menuLayer = backLayer('menu', () => menuOpen, () => { const inside = !!menuEl?.contains(document.activeElement); menuOpen = false; if (inside) void tick().then(() => (openedBy ?? menuBtn)?.focus()); });
   // Open: focus goes to the first item and Tab stays inside until Escape or a choice; closed: it returns to the mark.
   let menuEl = $state<HTMLElement | null>(null);
   $effect(() => {
@@ -197,12 +200,16 @@
   });
   /** The menu's focusable items that are actually shown: the close button is hidden on a desktop and must not swallow the focus. */
   const visible = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>('a, button')].filter((x) => x.offsetParent !== null);
-  function trapTab(e: KeyboardEvent) {
-    if (e.key !== 'Tab' || !menuEl) return;
-    const items = visible(menuEl);
-    const first = items[0], last = items[items.length - 1];
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  function trapTab(e: KeyboardEvent, el: HTMLElement | null | undefined = menuEl) {
+    if (e.key !== 'Tab' || !el) return;
+    const items = visible(el);
+    if (!items.length) return;
+    // Every Tab is moved here, through the items listed, wrapping at each end (round 219): Safari's Tab skips links by
+    // default, so a trap that acted only on the last item let focus out past a link it never reached.
+    e.preventDefault();
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    const next = at < 0 ? (e.shiftKey ? items.length - 1 : 0) : (at + (e.shiftKey ? -1 : 1) + items.length) % items.length;
+    items[next].focus();
   }
   let vaultNote = $state<string | null>(null);
   /**
@@ -286,7 +293,7 @@
   // What the "+" adds is what the section is about: a space on My spaces, a batch on Propagation, a plant everywhere else (round fifty-eight; the grower review).
   const adds = $derived(
     page.url.pathname.startsWith('/places') ? { href: '/places#add', path: '', label: 'Add a space', word: 'Add' }
-    : page.url.pathname.startsWith('/propagation') ? { href: '/propagation/new', path: '/propagation/new', label: 'Start a propagation batch', word: 'Start' }
+    : page.url.pathname.startsWith('/propagation') ? { href: '/propagation/new', path: '/propagation/new', label: 'New batch', word: 'New batch' }
     : { href: '/plants/new', path: '/plants/new', label: 'Add a plant', word: 'Add' }
   );
   // Round 119 (MYPLANTS 27 a): on a phone the plant section's "+" opens the ways in (add, photo walk, import, sow seed),
@@ -314,7 +321,28 @@
     addOpen = true;
     requestAnimationFrame(() => addEl?.querySelector<HTMLElement>('a')?.focus());
   }
-  function closeAdd(back = true) { addOpen = false; if (back) document.querySelector<HTMLElement>('#topbar a.addbtn')?.focus(); }
+  // The sheet is a modal dialog, as the More menu is (round 219; the review hand-off's 84.12): Tab is held inside it, it
+  // has a Close button, Escape closes it from anywhere while it is open, and the page behind (the top bar, the page and
+  // the tab bar) is inert, so neither Tab nor a screen reader reaches what the sheet covers. The top bar is inert while it
+  // is open, so the way back is focused once the bar is live again.
+  async function closeAdd(back = true) {
+    addOpen = false;
+    if (!back) return;
+    await tick();
+    document.querySelector<HTMLElement>('#topbar a.addbtn')?.focus();
+  }
+  /**
+   * The sync link's state, in its name and not only its colour and a mouse's tooltip (round 219; the review hand-off's
+   * 84.23): the name starts with the word shown, "Sync", and says the state; a failed or offline sync also draws a mark.
+   */
+  const syncSays = $derived.by(() => {
+    if (!sync.configured) return 'Sync';
+    const t = sync.busy ?? (sync.offline ? (sync.unreached === 'server' ? 'Sync: the server did not answer; changes are kept here' : 'Sync: offline; changes are kept here') : sync.lastError ? 'Sync: ' + (syncWords(sync.lastError)?.text ?? sync.lastError) : sync.runs ? 'Synced' : 'Sync: not checked yet');
+    return /^Sync/.test(t) ? t : `Sync: ${t}`;
+  });
+  const syncWrong = $derived(sync.configured && !sync.busy && (sync.offline || !!sync.lastError));
+  /** While the menu or the add sheet is open, the page behind it is inert (round 219; the review hand-off's 84.12, 84.24). */
+  const behind = $derived(locked || addOpen || menuOpen);
   // Sync wakes with the app when a vault key is on this device; it does nothing otherwise.
   // Focus moved by keyboard is scrolled clear of the sticky and fixed bars (WCAG 2.4.11; round fifty-nine).
   onMount(() => keepFocusClear());
@@ -511,6 +539,7 @@
    */
   function slashKey(e: KeyboardEvent) {
     if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+    if (!prefs.slashSearch) return; // turned off in Settings (round 219; 84.25)
     if (menuOpen || document.querySelector('[aria-modal="true"], dialog[open]')) return;
     const t = e.target as Element | null;
     if (typing(t) || (t instanceof HTMLElement && !!t.closest('[contenteditable]'))) return;
@@ -560,7 +589,7 @@
        "Cultifolio" to crawlers and link previews (round fifty-nine; the accessibility and words review). -->
 </svelte:head>
 
-<svelte:window onkeydown={(e) => { if (e.key === 'Escape' && menuOpen) closeMenu(); else slashKey(e); }} />
+<svelte:window onkeydown={(e) => { if (e.key === 'Escape' && menuOpen) closeMenu(); else if (e.key === 'Escape' && addOpen && !e.defaultPrevented) { e.preventDefault(); void closeAdd(); } else slashKey(e); }} />
 
 <!-- The first thing focusable in the document, ahead of the top bar's eight or so stops; it sat after the bar and the
      menu, where a keyboard reached it last (round fifty-eight; the accessibility review). -->
@@ -571,7 +600,7 @@
 <!-- The top bar is the page's banner; the crumb is a breadcrumb trail, an ordered list in its own nav (round fifty-eight; the accessibility review). -->
 <!-- Round eighty-seven (the owner's look): the name of the site, the search, the four places and a rule of ink under them.
      The menu, Back, the crumb, the example's mark, sync and "+" keep their places and their names. -->
-<header id="topbar" data-cover="top" inert={locked}>
+<header id="topbar" data-cover="top" inert={locked || addOpen}>
   <!-- Round ninety-one (the owner's icon): the mark beside the name, in the text's colour, hidden from assistive technology
        (the name is the link's). Its drawing is static/app/favicon.svg's figure alone (icon-handoff's mark.svg). -->
   <a class="wordmark" class:withback={!!back} href="/"><svg class="mark" xmlns="http://www.w3.org/2000/svg" viewBox="14 4 100 104" fill="currentColor" aria-hidden="true" focusable="false"><path d="M64 104 C52 90 36 86 18 90 L18 54 C36 50 52 54 64 68 Z"/><path d="M64 104 C76 90 92 86 110 90 L110 54 C92 50 76 54 64 68 Z"/><path d="M61.6 72 C61 60 61.6 48 61.6 36 L66.4 36 C66.4 48 67 60 66.4 72 Z"/><path d="M64 42 C52 30 56 14 64 8 C72 14 76 30 64 42 Z"/><path d="M63 58 C44 56 30 40 34 26 C50 30 62 44 63 58 Z"/><path d="M65 52 C84 50 98 34 94 20 C78 24 66 38 65 52 Z"/></svg><span class="wmtext">Cultifolio</span></a>
@@ -609,7 +638,7 @@
   <!-- Round 105 (the first hand-off's round 3): Sync only once sync is set up or the collection holds a record, so a first
        visit sees no sync control for nothing to sync (/sync stays in "More"); Sync and Add say their names beside the
        sign from 901 px, the visible word the start of each one's accessible name (WCAG 2.5.3). -->
-  {#if sync.configured || collection.recordCount > 0}<a class="iconbtn sync" href="/sync" title={sync.configured ? (sync.busy ?? (sync.offline ? (sync.unreached === 'server' ? 'Sync: the server did not answer; changes are kept here' : 'Sync: offline; changes are kept here') : sync.lastError ? 'Sync: ' + (syncWords(sync.lastError)?.text ?? sync.lastError) : sync.runs ? 'Synced' : 'Sync: not checked yet')) : 'Sync'} aria-label="Sync" class:on={sync.configured} class:busy={!!sync.busy} class:err={!!sync.lastError}><span class="sign" aria-hidden="true">⟳</span><span class="iw" aria-hidden="true">Sync</span></a>{/if}
+  {#if sync.configured || collection.recordCount > 0}<a class="iconbtn sync" href="/sync" title={syncSays} aria-label={syncSays} class:on={sync.configured} class:busy={!!sync.busy} class:err={!!sync.lastError}><span class="sign" aria-hidden="true">⟳</span><span class="iw" aria-hidden="true">Sync</span>{#if syncWrong}<span class="syncmark" aria-hidden="true">!</span>{/if}</a>{/if}
   <!-- Not on the add page itself: pressed there it threw the half-filled form away for an empty one (round forty-nine, 3).
        It adds what the section is about, and says which (round fifty-eight; the grower review). -->
   <!-- In the example it leads out of it first, to the same form in the grower's own collection: a first plant added there
@@ -619,7 +648,8 @@
 {#if addOpen && addWays}
   <div class="scrim" onclick={() => closeAdd()} aria-hidden="true"></div>
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <div id="addways" role="dialog" aria-label="Add" tabindex="-1" bind:this={addEl} onkeydown={(e) => { if (e.key === 'Escape') { e.preventDefault(); closeAdd(); } }}>
+  <div id="addways" role="dialog" aria-modal="true" aria-label="Add" tabindex="-1" bind:this={addEl} onkeydown={(e) => { if (e.key === 'Escape') { e.preventDefault(); void closeAdd(); } else trapTab(e, addEl); }}>
+    <div class="addhead"><span class="kick">Add</span><button class="iconbtn" type="button" aria-label="Close" onclick={() => closeAdd()}>×</button></div>
     <addWays.C ways={addWays.waysFor(pageSpecies)} compact onpick={() => closeAdd(false)} />
   </div>
 {/if}
@@ -663,7 +693,7 @@
 <!-- On the pages about your own plants, links are not preloaded on hover: a preload of a species page sends that species' name to the
      server before any click, which the bucket lookups exist to avoid; a tap or click is a visit the grower chose (round thirteen, 2). -->
 {#if navShown}<div id="navbar" aria-hidden="true"></div>{/if}
-<main class="wrap" class:measure={measureRoute} id="main" tabindex="-1" inert={locked} bind:this={mainEl} data-sveltekit-preload-data={privateRoute ? 'off' : 'hover'} aria-busy={navShown ? 'true' : undefined}>
+<main class="wrap" class:measure={measureRoute} id="main" tabindex="-1" inert={behind} bind:this={mainEl} data-sveltekit-preload-data={privateRoute ? 'off' : 'hover'} aria-busy={navShown ? 'true' : undefined}>
   <ToastBar />
   <InstallBar />
   <GrowLayer />
@@ -698,7 +728,7 @@
 <!-- When a label does not fit its column whole, the bar shows its icons, each tab named by its label: a label never breaks
      inside a word ("Spec/ies", "Prop/agati/on" at 320 px with 200% text). Measured on the bar's own resize and once the
      web font is in (round sixty-two; the outside review's A11). -->
-<nav id="tabbar" aria-label="Tabs" inert={locked} class:away={tabAway} data-cover="bottom" data-away={tabAway ? 'true' : undefined} onfocusin={() => (tabAway = false)} {@attach (bar: HTMLElement) => {
+<nav id="tabbar" aria-label="Tabs" inert={behind} class:away={tabAway} data-cover="bottom" data-away={tabAway ? 'true' : undefined} onfocusin={() => (tabAway = false)} {@attach (bar: HTMLElement) => {
   const tight = () => [...bar.querySelectorAll<HTMLElement>('a > span:not(.sr), button > span:not(.sr)')].some((s) => s.offsetParent !== null && s.scrollWidth > s.clientWidth + 1);
   const fit = () => {
     // An attribute, not a class: the bar's class is Svelte's to set, and it changes as the bar hides. Taken off only when
@@ -762,6 +792,7 @@
   .iconbtn .iw { display: none; }
   @media (min-width: 901px) { .iconbtn .iw { display: inline; margin-left: 5px; font-size: var(--fs-md); } .iconbtn.sync, .iconbtn.addbtn { padding-inline: 8px 10px; } }
   .iconbtn.sync.err { color: var(--bad); }
+  .iconbtn.sync .syncmark { display: inline-grid; place-items: center; width: 14px; height: 14px; margin-left: 2px; border-radius: 50%; background: var(--bad); color: var(--bg); font-size: 11px; font-weight: 700; line-height: 1; }
   @keyframes spin { to { transform: rotate(360deg); } }
   /* Opaque, not a blur: a sticky bar that lets headings ghost through reads as two lines of text. Round eighty-seven: a
      rule of ink under it, the name of the site at its start, the search, the places; 56 px on a desktop, 52 on a phone. */
@@ -840,6 +871,10 @@
      480 px tall: the places are in the top bar there (round eighty-four; A17). */
   @media (max-width: 700px) and (max-height: 480px) { #topbar .topseg { display: inline-flex; gap: 10px; margin-left: auto; } .iconbtn.searchicon { margin-left: 0; } }
   @media (max-width: 600px) and (max-height: 480px) { #topbar { gap: 4px; } #topbar .topseg { gap: 8px; } .wordmark { display: none; } }
+  /* Round 219 (the review hand-off's 84.9): at 400% zoom (320 by 256 CSS px) the bar ran off the screen by 48 px, and by
+     124 to 172 px with the example's chip and Sync in it. In a window this small the places and Sync are left to the
+     menu, which holds both, and anything else wraps to a second row rather than past the edge. */
+  @media (max-width: 480px) and (max-height: 480px) { #topbar { flex-wrap: wrap; row-gap: 2px; } #topbar .topseg, #topbar .iconbtn.sync { display: none; } }
   .menubtn { flex: none; background: none; border: 0; padding: 0 2px; font: inherit; font-size: var(--fs-md); color: var(--link); cursor: pointer; min-height: max(36px, var(--tap)); }
   .menubtn:hover { text-decoration: underline; text-underline-offset: 3px; color: var(--hov); }
   .menubtn[aria-expanded='true'] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
@@ -854,6 +889,7 @@
   summary.menubtn { display: flex; align-items: center; }
   .menudet[open] > summary.menubtn { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
   .scrim { position: fixed; inset: 0; z-index: 55; background: rgba(0, 0, 0, 0.18); }
+  #addways .addhead { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 4px 12px; }
   #addways { position: fixed; z-index: 65; top: 57px; right: max(12px, env(safe-area-inset-right)); width: min(320px, calc(100vw - 24px)); background: var(--bg); border: 1px solid var(--ink); border-radius: var(--r); padding: 10px; }
   /* The menu: a list of links under a rule, at the bar's right on a desktop; the phone's opens from the left edge. */
   #menu, .menu-early { position: fixed; z-index: 65; top: 57px; right: max(12px, env(safe-area-inset-right)); width: 240px; background: var(--bg); border: 1px solid var(--ink); border-radius: var(--r); padding: 6px 0; display: flex; flex-direction: column; }

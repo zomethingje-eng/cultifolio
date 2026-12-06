@@ -1,0 +1,65 @@
+/**
+ * Round 225 (docs/REVIEW-ROUND-225.md; the review hand-off's round 84: 84.13, 84.28, 84.29), in the browser. Proves:
+ *
+ * 1. A reader with no location says "I grow in the south" under a southern habitat's year chart: the page says the
+ *    habitat's months are theirs, as it says for a southern location, and keeps it on a reload (the cookie draws it
+ *    from the first paint); Settings shows the same choice, and "Save location" beside it.
+ * 2. The Ground answer says the soil is "not in the reference yet" (84.28).
+ * 3. Labels on A4 come in three sizes, as on Letter (84.29): L7163 holds 14 a sheet and L7651 65, every label inside
+ *    the A4 page.
+ *
+ * On 97519e2 (merge6, in a worktree made for it, Chromium, no retry): FAILED (see the record: each test's first failing line).
+ */
+import { test, expect, type Page } from '@playwright/test';
+import { ready, addPlant } from './helpers/smoke';
+
+test.use({ serviceWorkers: 'block' });
+const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+async function noThirdParty(page: Page) { await page.route(/img\.cultifolio\.com|inaturalist|wikimedia|staticflickr|api\.gbif\.org/, (r) => (r.request().resourceType() === 'image' ? r.fulfill({ status: 200, contentType: 'image/png', body: PIXEL }) : r.abort())); }
+
+test('r225b 1: "in the south" with no location: the habitat\'s months are the reader\'s, kept, and the same choice in Settings @phone', async ({ page }) => {
+  await noThirdParty(page);
+  await page.goto('/species/copiapoa-cinerea'); await ready(page);
+  const note = page.locator('#year-hemi');
+  await expect(note).toContainText('Your hemisphere is not the habitat\'s');
+  await expect(note.locator('#hemi-choice')).toContainText('Northern hemisphere unless you say');
+  await note.getByRole('button', { name: 'in the south' }).click();
+  await expect(note).toContainText('Your hemisphere is the habitat\'s, so its months are yours.');
+  await expect(note.locator('#hemi-choice')).toContainText('Southern hemisphere, as you said');
+  await expect(note.getByRole('button', { name: 'in the south' })).toHaveAttribute('aria-pressed', 'true');
+  await page.reload(); await ready(page);
+  await expect(note).toContainText('Your hemisphere is the habitat\'s, so its months are yours.');
+  await page.goto('/settings'); await ready(page);
+  await expect(page.locator('#pref-hemi').getByRole('radio', { name: 'I grow in the south' })).toBeChecked();
+  await expect(page.getByRole('button', { name: 'Save location', exact: true })).toBeVisible();
+  await page.locator('#pref-hemi').getByRole('radio', { name: 'Not said (north is assumed)' }).check();
+  await page.goto('/species/copiapoa-cinerea'); await ready(page);
+  await expect(note).toContainText('Your hemisphere is not the habitat\'s');
+});
+
+test('r225b 2: the Ground answer says the soil is not in the reference yet', async ({ page }) => {
+  await noThirdParty(page);
+  await page.goto('/species/copiapoa-cinerea'); await ready(page);
+  await expect(page.locator('#six-ground #ground-unread')).toHaveText('Soil pH and texture: not in the reference yet.');
+});
+
+test('r225b 3: three A4 sizes, as on Letter: L7163 holds 14 a sheet and L7651 65, inside the page', async ({ page }) => {
+  await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
+  await expect(page.locator('form').getByRole('button', { name: /^Add/ })).toBeEnabled();
+  await addPlant(page);
+  await page.goto('/labels'); await ready(page);
+  const a4 = await page.locator('#lb-sheet option').evaluateAll((os) => os.map((o) => o.textContent ?? '').filter((t) => t.includes('(A4')));
+  expect(a4).toHaveLength(3);
+  for (const [k, n] of [['L7163', 14], ['L7651', 65]] as const) {
+    await page.selectOption('#lb-sheet', k);
+    await expect(page.locator('#lb-skip')).toHaveAttribute('max', String(n - 1));
+    await page.fill('#lb-skip', String(n - 1)); // the one plant on the sheet's last cell
+    await page.locator('#lb-skip').blur();
+    const pg = page.locator('.sheets .page').first();
+    await expect(pg.locator('.label')).toHaveCount(n);
+    const box = (await pg.boundingBox())!;
+    const last = (await pg.locator('.label').last().boundingBox())!;
+    expect(last.x + last.width, k).toBeLessThanOrEqual(box.x + box.width + 0.5);
+    expect(last.y + last.height, k).toBeLessThanOrEqual(box.y + box.height + 0.5);
+  }
+});

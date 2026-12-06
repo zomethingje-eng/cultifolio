@@ -305,7 +305,7 @@
   <div class="notice err" role="alert" id="write-error">This change was not saved: {collection.lastWriteError.replace(/\.$/, '')}.{#if collection.lastWriteError !== CLOSED_WORDS}{' '}Free space or <a href="/backup">back up now</a>.{/if}</div>
 {/if}
 <form class="form" novalidate onsubmit={save}>
-  <PageHead title={m.veg ? 'Start a propagation' : 'Sow seed'} places={false}>
+  <PageHead title={`New batch: ${m.label.toLowerCase()}`} places={false}>
     {#snippet subline()}Batch <span class="accno">{nextNo}</span>. Plants potted up from it are numbered then, not now.{/snippet}
   </PageHead>
   <!-- In the example: the batch joins it and goes with it; "Keep it as my own" leaves with everything typed, the place included, and no "Leave site?" (round sixty-seven; triage-66 V1; round sixty-nine, triage-68 X3). -->
@@ -353,7 +353,7 @@
 
   <div class="two">
     <label class="field"><span>Date</span><input id="s-date" type="date" max={localDate()} bind:value={sown} oninput={() => (dateMsg = '')} aria-invalid={!!dateMsg} aria-describedby={dateMsg ? 's-date-bad' : undefined} />{#if dateMsg}<span class="bad small" id="s-date-bad">{dateMsg}</span>{/if}</label>
-    <label class="field"><span>How many {m.unit}</span><input id="s-count" type="number" min="1" max="5000" required bind:value={count} oninput={() => (countMissing = false)} aria-invalid={countMissing} aria-describedby={countMissing ? 's-count-missing' : undefined} />{#if countMissing}<span class="bad small" id="s-count-missing">Say how many {m.unit} went in; the germination figures divide by it.</span>{/if}</label>
+    <label class="field"><span>How many {m.unit}</span><input id="s-count" type="number" inputmode="numeric" min="1" max="5000" required bind:value={count} oninput={() => (countMissing = false)} aria-invalid={countMissing} aria-describedby={countMissing ? 's-count-missing' : undefined} />{#if countMissing}<span class="bad small" id="s-count-missing">Say how many {m.unit} went in; the germination figures divide by it.</span>{/if}</label>
   </div>
 
   {#if !m.veg}
@@ -383,7 +383,7 @@
   </details>
   <div class="two">
     <label class="field"><span>Pre-treatment</span><input id="s-treat" type="text" bind:value={treatment} placeholder="soak, GA3, smoke, scarified, callused 5 days…" /></label>
-    <label class="field"><span>Bottom heat {tempUnit(units.current)}</span><input id="s-heat" type="number" step="0.5" bind:value={bottomHeat} placeholder="blank if none" oninput={() => (heatMsg = '')} aria-invalid={!!heatMsg} aria-describedby={heatMsg ? 's-heat-bad' : undefined} />{#if heatMsg}<span class="bad small" id="s-heat-bad">{heatMsg}</span>{/if}</label>
+    <label class="field"><span>Bottom heat {tempUnit(units.current)}</span><input id="s-heat" type="number" inputmode="decimal" step="0.5" bind:value={bottomHeat} placeholder="blank if none" oninput={() => (heatMsg = '')} aria-invalid={!!heatMsg} aria-describedby={heatMsg ? 's-heat-bad' : undefined} />{#if heatMsg}<span class="bad small" id="s-heat-bad">{heatMsg}</span>{/if}</label>
   </div>
   <label class="check"><input id="s-covered" type="checkbox" bind:checked={covered} /> Covered (bag, lid, propagator)</label>
 

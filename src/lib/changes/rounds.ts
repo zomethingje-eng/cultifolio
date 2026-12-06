@@ -109,13 +109,66 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 227,
+    date: '2026-12-06',
+    reader: "The downloadable dataset's derived figures now carry a licence: CC BY-NC 4.0, as the author decided.",
+    lines: [
+      'The habitat climates, seasons and cold floors rest partly on records whose licence allows no commercial use, so the dataset export releases them under CC BY-NC 4.0.',
+      "No copy has been deposited yet; each source's own part keeps its own licence.",
+      "The records read through GBIF's search are cited by a new GBIF derived dataset, registered on 6 December 2026: 4,377 datasets, 2,999,104 records."
+    ]
+  },
+  {
+    n: 225,
+    date: '2026-12-06',
+    reader: 'A grower in the south can say so without giving a location, and labels on A4 come in three sizes.',
+    lines: [
+      'Under a habitat\'s year chart, and in Settings, "I grow in the north" or "in the south": the months follow it until a location is set, and it is kept on this device.',
+      'A plant\'s growing-season suggestion says what the habitat is: its cooler six months, read as its growing season, not that the plant grows in them.',
+      'The soil is "not in the reference yet", and the front page\'s temperatures are read at a typical spot, as the species page says.',
+      'Two A4 label sheets, Avery L7163 and L7651, beside L7160; the site says it is in English, with botanical names throughout.'
+    ]
+  },
+  {
+    n: 221,
+    date: '2026-12-06',
+    reader: 'Each thing in the tracker now has one name: a batch, your wanted list, your location, a stock check.',
+    lines: [
+      'A batch is "New batch" in the top bar, on Batches and on the form; a species page keeps "Sow seed".',
+      'A species page\'s button is "Add to wanted", and the list\'s way to add the plant is "I have it now".',
+      'Your location is where you grow; "this site" is the website. A stock check replaces the audit, and the Log is the Log in every hint.',
+      'The habitat\'s light is in mol/m²/day throughout, and the month table\'s columns use the charts\' words.'
+    ]
+  },
+  {
+    n: 219,
+    date: '2026-12-06',
+    reader: 'The site works better by keyboard and with a screen reader, from the add sheet to the month table.',
+    lines: [
+      "After adding a plant, Tab moves on down the page and the toast's Undo times out; Escape puts it away from anywhere.",
+      "On a phone the add sheet holds the keyboard, closes with Escape or its Close button, and the page behind it is out of reach.",
+      'The month table heads each row with its month and says what each range is. The compare page names each line and gives its figures as a table.',
+      'Add with no name now says what is missing. The "/" key to search can be turned off in Settings, under Keyboard.'
+    ]
+  },
+  {
+    n: 217,
+    date: '2026-12-06',
+    reader: 'The data page now says the downloadable dataset carries no licence for its derived figures until one question about non-commercial records is answered.',
+    lines: [
+      "The derived figures (habitat climates, seasons, cold floors) rest partly on records whose licence allows no commercial use.",
+      "Whether they may be released under an open licence waits on the author's written answer. Until then neither the site nor its dataset export states one.",
+      'The source code gained a short map of how the site is built, a five-minute note on the climate method, and a citation file.'
+    ]
+  },
+  {
     n: 214,
     date: '2026-12-06',
     reader: 'The controls on a page\'s first screen work the moment it appears, before its script has started, and with scripts off.',
     lines: [
       'More opens its menu at once, in the top bar and in the phone\'s tab bar.',
       'A term\'s tip opens its glossary entry, and a figure\'s name opens its panel, until the page has started; then they open in place as before.',
-      'Follow takes you to My plants and adds the species to your Wanted list, saying so, with an Undo. Compare opens the comparison.',
+      '"Add to wanted" takes you to My plants and adds the species to your wanted list, saying so, with an Undo. Compare opens the comparison.',
       'The °C and °F switch, the example collection, and on a phone the catalogue\'s A–Z and the filters all work before the page has started.',
       'Share card is the one control that still waits for the page: it draws the picture on your device.'
     ]
@@ -144,10 +197,10 @@ export const ROUNDS: readonly Round[] = [
   {
     n: 210,
     date: '2026-12-05',
-    reader: "A species page's Growing it sets the habitat beside your site, greenhouse, windowsill and lights, in four panels.",
+    reader: "A species page's Growing it sets the habitat beside your location, greenhouse, windowsill and lights, in four panels.",
     lines: [
       'Each panel says what the year panel\'s comparison says for the same site or space, with a link that shows it month by month.',
-      'You can set your site, or a windowsill\'s coldest night, in the panel itself, without going to Settings.',
+      'You can set your location, or a windowsill\'s coldest night, in the panel itself, without going to Settings.',
       'With a comparison on, your own figures are printed in the month\'s read-out, as "Yours" columns in the table and the CSV, and in the legend.',
       'A windowsill\'s coldest night is drawn over the habitat\'s coolest months, and a space\'s page opened to set a figure comes back after Save.',
       'The rule-read cards (Seasons, Rain, Light, Warmth and air) are folded under one line below the panels; nothing in them is removed.'

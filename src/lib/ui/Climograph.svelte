@@ -141,7 +141,7 @@
     {#if g.hasBand}<span class="key"><i class="sw band"></i>medians and 10th–90th percentile across {climate.cells} {climate.areas ? 'areas around records placed to 30 km' : 'habitat cells'}, CHELSA</span>{:else if climate.cells > 1}<span class="key muted">medians across {climate.cells} {climate.areas ? 'areas around records placed to 30 km' : 'habitat cells'}, CHELSA; no spread beyond rounding</span>{:else}<span class="key muted">one habitat cell, CHELSA, so no spread is drawn</span>{/if}
     <span class="key"><i class="sw quarter"></i>cold quarter: the three months around the coldest month's mean nightly low</span>
     {#if climate.extremes}<span class="key"><i class="sw ext"></i>lowest night and 1-in-100 hot day over {climate.extremes.years} years at a typical spot in the range, NASA POWER; drawn at the right edge, as they belong to no one month</span>{/if}
-    {#if g.strip}{#if g.strip.dli}<span class="key"><i class="sw dli"></i>DLI, mol/m²/day</span>{/if}{#if g.strip.rh}<span class="key"><i class="sw rh"></i>RH %</span>{/if}<span class="key muted">each on its own scale</span>{/if}
+    {#if g.strip}{#if g.strip.dli}<span class="key"><i class="sw dli"></i>DLI, mol/m²/day</span>{/if}{#if g.strip.rh}<span class="key"><i class="sw rh"></i>Humidity, %</span>{/if}<span class="key muted">each on its own scale</span>{/if}
   </figcaption>
 </figure>
 
@@ -168,7 +168,8 @@
   .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
   /* Round 186 (the review hand-off's 71.13): the year panel's colours for the same things, days, nights, rain and light. */
   .line.day { stroke: var(--m-heat); }
-  .line.night { stroke: var(--m-cold); }
+  /* The night line dashed, so day and night are told apart without their colours (round 219; the review hand-off's 84.24). */
+  .line.night { stroke: var(--m-cold); stroke-dasharray: 5 3; }
   .band { stroke: none; opacity: 0.18; }
   .band.day { fill: var(--m-heat); }
   .band.night { fill: var(--m-cold); }
@@ -191,7 +192,7 @@
   .key.muted { color: var(--ink3); }
   .sw { display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
   .sw.day { background: var(--m-heat); }
-  .sw.night { background: var(--m-cold); }
+  .sw.night { background: repeating-linear-gradient(90deg, var(--m-cold) 0 5px, transparent 5px 8px); }
   .sw.bar { background: var(--m-rain); opacity: 0.55; height: 9px; width: 9px; }
   .sw.band { background: var(--m-heat); opacity: 0.3; height: 9px; }
   .sw.ext { background: var(--ink); height: 2px; }

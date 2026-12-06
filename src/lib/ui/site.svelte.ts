@@ -1,5 +1,5 @@
 /**
- * Your site: one place with coordinates that the frost watch, the hemisphere
+ * Your location: one place with coordinates that the frost watch, the hemisphere
  * of the months in the notes, and the forecast on the front page read. Kept
  * on this device (the same key the frost page always used, so nothing set
  * before is lost); a place with coordinates stands in for it when it is not set.
@@ -9,6 +9,9 @@ import { readSetting, sampleTab, writeSetting } from '$lib/ui/stored';
 import { secureAttr } from './cookie';
 
 const KEY = 'cultifolio.frost.site';
+/** The hemisphere chosen with no location (round 225; the review hand-off's 84.13): 'n' or 's', kept on this device. */
+const HEMI_KEY = 'cultifolio.hemisphere';
+export type Hemi = 'n' | 's';
 /**
  * The longest site name kept, from Settings or a file's `device.json` (round eighty-four; outside review A16): a place's name, as
  * Settings writes it from a search, is a few words. A 3 MB name in a file was read whole, stored and drawn on every page
@@ -33,6 +36,8 @@ export interface Site {
 
 class SiteStore {
   current = $state<Site | null>(null);
+  /** "I grow in the north / the south", said with no location: a location set overrides it (round 225; 84.13). */
+  hemi = $state<Hemi | null>(null);
   loaded = $state(false);
   load() {
     if (this.loaded || !browser) return;
@@ -43,6 +48,8 @@ class SiteStore {
     } catch {
       this.current = null;
     }
+    const h = readSetting(HEMI_KEY, 'collection');
+    this.hemi = h === 'n' || h === 's' ? h : null;
     this.loaded = true;
     // The path-scoped hemisphere cookies, written here if the site is set (round seventeen, 8).
     this.writeCookie(this.current);
@@ -50,7 +57,7 @@ class SiteStore {
   private writeCookie(s: Site | null) {
     if (sampleTab()) return; // the hemisphere cookie is the device's: never written from the sample (round sixty-one; the records review, 17)
     try {
-      const v = s ? s.lat < 0 ? 's' : 'n' : null;
+      const v = s ? s.lat < 0 ? 's' : 'n' : this.hemi;
       for (const path of ['/species', '/compare']) document.cookie = v ? `cultifolio.hemi=${v}; path=${path}; max-age=31536000; samesite=lax${secureAttr()}` : `cultifolio.hemi=; path=${path}; max-age=0; samesite=lax${secureAttr()}`;
     } catch {
       /* no document: nothing to seed */
@@ -69,14 +76,30 @@ class SiteStore {
     // (round sixteen, 11); an older path=/ copy is expired.
     this.writeCookie(s);
   }
+  /** The hemisphere chosen with no location, or null to take it back. Kept on this device, and in the same cookie as a
+   *  location's hemisphere while no location is set, so the server draws the months in it from the first paint. */
+  setHemi(h: Hemi | null) {
+    this.hemi = h;
+    writeSetting(HEMI_KEY, 'collection', h);
+    this.writeCookie(this.current);
+  }
 }
 export const site = new SiteStore();
 
 /**
- * The reader's latitude for the hemisphere of the months: the site, else the first place with coordinates. One helper
+ * The reader's latitude for the hemisphere of the months: the site, else the hemisphere chosen with no location (round 225,
+ * a grower's own word before a space's coordinates), else the first place with coordinates. One helper
  * for the species page's rule, the labels and Today: Today read the site alone, so a grower with a place at −33.9 and
  * no site was told a Copiapoa was out of its cooler months in October (round sixty; the self-review's 10).
  */
-export function readerLat(places: ReadonlyArray<{ lat?: number | null }>, s: Site | null = site.current): number | null {
-  return s?.lat ?? places.map((l) => l.lat).find((x): x is number => x != null) ?? null;
+export function readerLat(places: ReadonlyArray<{ lat?: number | null }>, s: Site | null = site.current, h: Hemi | null = site.hemi): number | null {
+  return s?.lat ?? hemiLat(h) ?? places.map((l) => l.lat).find((x): x is number => x != null) ?? null;
+}
+
+/** A chosen hemisphere as a latitude whose sign is all that is read: the months' helpers read only north or south. */
+export const hemiLat = (h: Hemi | null | undefined): number | null => (h === 's' ? -1 : h === 'n' ? 1 : null);
+
+/** Where the reader's hemisphere comes from, in the order readerLat reads it: the location, the choice, a space. */
+export function readerFrom(places: ReadonlyArray<{ lat?: number | null }>, s: Site | null = site.current, h: Hemi | null = site.hemi): 'site' | 'choice' | 'spaces' | null {
+  return s ? 'site' : h ? 'choice' : places.some((l) => l.lat != null) ? 'spaces' : null;
 }

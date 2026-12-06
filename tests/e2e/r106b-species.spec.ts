@@ -74,10 +74,10 @@ test('r106b 3: a southern reader has no switch, and is told the habitat\'s month
   await page.goto('/settings'); await ready(page);
   await page.fill('#site-lat', '-33.9');
   await page.fill('#site-lon', '18.4');
-  await page.getByRole('button', { name: 'Save site', exact: true }).click();
+  await page.getByRole('button', { name: 'Save location', exact: true }).click(); // 'Save site' until round 225 (84.16)
   await expect(page.getByText('Saved on this device.')).toBeVisible();
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
-  await expect(page.locator('#year-hemi')).toContainText('Your hemisphere is the habitat\'s, so its months are yours. Your hemisphere from your site.');
+  await expect(page.locator('#year-hemi')).toContainText('Your hemisphere is the habitat\'s, so its months are yours. Your hemisphere from your location.');
   await expect(page.getByRole('button', { name: 'Show in my months' })).toHaveCount(0);
   await expect(page.locator('figure.climo .cal')).toHaveText('Habitat months, southern hemisphere');
 });

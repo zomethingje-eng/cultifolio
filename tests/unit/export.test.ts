@@ -15,7 +15,7 @@ describe('dataset bundle', () => {
   it('carries every species as built, plus the flat files and the terms', () => {
     expect(b.species).toBe(5); // five since round seventy-nine's page without a GBIF key, Hesperocyparis lusitanica
     expect(b.withClimate).toBe(2);
-    expect(Object.keys(b.files).sort()).toEqual(['LICENSE.md', 'README.md', 'build-report.txt', 'climate.csv', 'index.json', 'species.csv', 'species/copiapoa-cinerea.json', 'species/copiapoa-humilis.json', 'species/hesperocyparis-lusitanica.json', 'species/refusia-testii.json', 'species/welwitschia-mirabilis.json']);
+    expect(Object.keys(b.files).sort()).toEqual(['CITATION.cff', 'LICENSE.md', 'README.md', 'build-report.txt', 'climate.csv', 'index.json', 'species.csv', 'species/copiapoa-cinerea.json', 'species/copiapoa-humilis.json', 'species/hesperocyparis-lusitanica.json', 'species/refusia-testii.json', 'species/welwitschia-mirabilis.json']);
     expect(JSON.parse(b.files['species/copiapoa-cinerea.json']).name.scientific).toBe('Copiapoa cinerea');
   });
 

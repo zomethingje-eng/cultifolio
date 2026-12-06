@@ -186,18 +186,18 @@ test('benches: make a place, put a plant there, water the bench, audit it', asyn
   await page.getByRole('button', { name: 'Watered Laundry room' }).click(); // round 123: "Watered <space>"
   await expect(page.locator('.toast')).toContainText('Watered 1 plant.');
   // audit: tick it present
-  await page.getByRole('button', { name: 'Audit' }).click();
+  await page.getByRole('button', { name: 'Stock check' }).click(); // 'Audit' until round 221 (84.18)
   // Cancel with a tick made asks first; Tick all ticks the bench (round forty-nine, 3)
   await page.getByRole('button', { name: 'Tick all' }).click();
   await expect(page.locator('label.row input[type=checkbox]')).toBeChecked();
   await page.getByRole('button', { name: 'Cancel', exact: true }).click();
   await page.getByRole('button', { name: 'Keep going' }).click();
-  await page.getByRole('button', { name: 'Finish audit' }).click();
+  await page.getByRole('button', { name: 'Finish stock check' }).click();
   await expect(page.locator('#audit-result')).toContainText('1 present.');
   await expect(page.locator('.azrow .fig', { hasText: /seen today/ })).toBeVisible(); // and a phone's row says it too, in its own span (round fifty-two, 6)
   // the plant's timeline has both entries
   await page.locator('.rows a.row', { hasText: 'Tylecodon' }).first().click();
-  await expect(page.locator('.tlrow .t', { hasText: 'Seen at audit' })).toBeVisible();
+  await expect(page.locator('.tlrow .t', { hasText: 'Seen at a stock check' })).toBeVisible();
   await expect(page.locator('.tlrow .t', { hasText: /whole room: Laundry room/ })).toBeVisible();
 });
 
@@ -457,10 +457,10 @@ test('backup: export a zip, wipe the device, restore it, and the collection is i
   await page.reload();
   await page.locator('#bk-file').setInputFiles(path!);
   await expect(page.locator('#bk-preview')).toContainText('No records are added');
-  await expect(page.locator('#bk-preview')).toContainText("the file's site");
+  await expect(page.locator('#bk-preview')).toContainText("the file's location");
   await expect(page.locator('#bk-merge')).toBeEnabled();
   await page.click('#bk-merge');
-  await expect(page.locator('#bk-done')).toContainText(/site/);
+  await expect(page.locator('#bk-done')).toContainText(/location/);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('cultifolio.frost.site') ?? 'null'))).toMatchObject({ lat: 40.38, lon: -80.05 });
   // wipe: replace with the file is the wipe-and-restore path, but first prove a real wipe loses everything
   // Through the helper, which drops the snapshot and the arrival rows with the log (round sixty-seven; triage-66 H7).
@@ -471,11 +471,11 @@ test('backup: export a zip, wipe the device, restore it, and the collection is i
   // restore by merge into the empty device
   await page.goto('/backup');
   await page.locator('#bk-file').setInputFiles(path!);
-  await expect(page.locator('.preview')).toContainText('1 plant · 2 timeline entries · 1 space · 0 propagation batches · 1 photo');
-  await expect(page.locator('#bk-preview')).toContainText('1 plant, 1 space, 2 timeline entries and 1 photo will be added. Nothing here is removed.');
+  await expect(page.locator('.preview')).toContainText('1 plant · 2 log entries · 1 space · 0 batches · 1 photo');
+  await expect(page.locator('#bk-preview')).toContainText('1 plant, 1 space, 2 log entries and 1 photo will be added. Nothing here is removed.');
   await page.click('#bk-merge');
   await expect(page.locator('#bk-done')).toContainText('1 photo');
-  await expect(page.locator('#bk-done')).toContainText(/This device had no site( or preferences)? of its own, so the file's (was|were) applied/);
+  await expect(page.locator('#bk-done')).toContainText(/This device had no location( or preferences)? of its own, so the file's (was|were) applied/);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('cultifolio.frost.site') ?? 'null'))).toMatchObject({ lat: 40.38, lon: -80.05 });
   const after = await dump();
   expect(after).toEqual(before);

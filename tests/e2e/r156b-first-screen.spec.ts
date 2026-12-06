@@ -12,6 +12,10 @@
  *
  * On d4e6736: the six were a strip under the actions, below the first screen at 1280 × 900; no card had a panel; the
  * first screen had no units switch; a page with no climate drew six dashes. FAILED.
+ *
+ * Round 221, fixed after merge6's gate f (docs/REVIEW-ROUND-221.md): 1 again with the species on the wanted list (1b), the
+ * widest the verbs under the brief get ("On your wanted list ✓" and "See the list ›"). On aa981e9 (WebKit, no retry,
+ * three runs): 1 FAILED 3 of 3 and 1b 2 of 3, the six ending at 933 px of 900; 1b passed 3 of 3 in Chromium (877).
  */
 import { test, expect, type Page } from '@playwright/test';
 import { ready } from './helpers/smoke';
@@ -27,6 +31,15 @@ test('r156b 1: the first screen at 1280 × 900 holds the photograph, the name, t
   await expect(page.locator('dl.six > .card')).toHaveCount(6);
   expect(await page.locator('.top > .hero').evaluate((e) => e.getBoundingClientRect().height)).toBeGreaterThan(300);
   await expect(page.locator('.chip-rec')).toHaveCount(0);
+});
+
+test('r156b 1b: with the species on the wanted list, the six cards are still on the first screen at 1280 × 900', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(PAGE); await ready(page);
+  await page.getByRole('button', { name: 'Add to wanted' }).click();
+  await expect(page.getByRole('button', { name: 'On your wanted list ✓' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('link', { name: 'See the list ›' })).toBeVisible();
+  for (const sel of ['h1.sci', 'section.brief', 'dl.six']) expect(await bottomOf(page, sel), sel).toBeLessThanOrEqual(900);
 });
 
 test('r156b 2: the first screen at 390 × 844 holds the photograph, the name, the chips and the six tiles', async ({ page }) => {
@@ -59,7 +72,7 @@ test('r156b 4: the "not measured" and "not read" lines are outside any fold at b
       await expect(el, `${w}: ${t}`).toBeVisible();
       expect(await el.evaluate((e) => !!e.closest('details')), `${w}: ${t}`).toBe(false);
     }
-    await expect(page.locator('#six-ground #ground-unread')).toHaveText('Soil pH and texture: not read yet.');
+    await expect(page.locator('#six-ground #ground-unread')).toHaveText('Soil pH and texture: not in the reference yet.'); // 'not read yet' until round 225 (84.28)
   }
 });
 

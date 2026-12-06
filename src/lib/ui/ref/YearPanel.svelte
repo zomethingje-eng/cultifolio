@@ -144,7 +144,7 @@
   const ltLines = $derived(lens === 'lights' && sp ? lightsLines({ ppfd: sp.ppfd, hours: sp.lightHours, habitat: months, days, temp: fmtT, dtemp: fmtD }) : []);
   const table = $derived(lens === 'lights' ? lampTable(months) : null);
   const mark = $derived(table && sp ? lampCell(table, sp.ppfd, sp.lightHours) : null);
-  /** The space's held temperature, drawn solid across Temperature; its light as mol a day across Light. */
+  /** The space's held temperature, drawn solid across Temperature; its light as mol/m²/day across Light. */
   const heldT = $derived(lens === 'greenhouse' && sp?.floorC != null ? T(sp.floorC) : null);
   const spaceMol = $derived((lens === 'windowsill' || lens === 'lights') && sp?.ppfd != null && sp.lightHours != null ? molADay(sp.ppfd, sp.lightHours) : null);
   /**
@@ -218,7 +218,7 @@
   type Col = Array<number | null | undefined>;
   type Yours = { who: string; src: string; day: Col | null; night: Col | null; rain: Col | null; dli: Col | null };
   const yours = $derived.by<Yours | null>(() => {
-    if (lens === 'outdoors' && sm) return { who: 'Yours', src: `your site's figures: CHELSA V2.1, 1981–2010, the 0.05° cell holding your site${siteStore.current?.name ? ` (${siteStore.current.name})` : ''}`, day: sm.map((m) => m.tmax), night: sm.map((m) => m.tmin), rain: sm.map((m) => m.precipMm), dli: null };
+    if (lens === 'outdoors' && sm) return { who: 'Yours', src: `your location's figures: CHELSA V2.1, 1981–2010, the 0.05° cell holding your location${siteStore.current?.name ? ` (${siteStore.current.name})` : ''}`, day: sm.map((m) => m.tmax), night: sm.map((m) => m.tmin), rain: sm.map((m) => m.precipMm), dli: null };
     if (lens === 'greenhouse' && sp?.floorC != null) return { who: 'Yours', src: `${sp.name}'s own figure, ${sp.floorHeld ? 'the temperature it is held at' : 'the coldest it gets'}, kept on this device`, day: null, night: all12(sp.floorC), rain: null, dli: null };
     if (lens === 'windowsill' && sp && (sp.floorC != null || spaceMol != null)) return { who: 'Yours', src: `${sp.name}'s own figures, kept on this device; its coldest night is set against the habitat's three coolest months`, day: null, night: sp.floorC != null ? winterOnly(sp.floorC) : null, rain: null, dli: spaceMol != null && hasDli ? all12(spaceMol) : null };
     if (lens === 'lights' && sp && spaceMol != null && hasDli) return { who: 'Yours', src: `${sp.name}'s lamp, kept on this device`, day: null, night: null, rain: null, dli: all12(spaceMol) };
@@ -232,7 +232,7 @@
   const yL = (v: Col | null | undefined, k: number) => (v && v[k] != null ? `${v[k]!.toFixed(1)} DLI` : null);
 
   /** The dashed and solid lines on Temperature, named (round 210; 80.3): they were drawn without a word. */
-  const tKey = $derived(lens === 'outdoors' && sDay ? "long dashes: your site's days, short: its nights" : lens === 'species' && oDay ? `long dashes: ${oth?.name}'s days, short: its nights` : heldT != null ? `solid ink: ${sp?.floorHeld ? 'held at' : 'the coldest at'} ${sp?.name}` : sillT != null ? `solid ink over its winter months: the coldest at ${sp?.name}` : '');
+  const tKey = $derived(lens === 'outdoors' && sDay ? "long dashes: your location's days, short: its nights" : lens === 'species' && oDay ? `long dashes: ${oth?.name}'s days, short: its nights` : heldT != null ? `solid ink: ${sp?.floorHeld ? 'held at' : 'the coldest at'} ${sp?.name}` : sillT != null ? `solid ink over its winter months: the coldest at ${sp?.name}` : '');
   const W = 600, R = 8;
   /**
    * Round 186 (the review hand-off's 71.1): under 500 px the charts are drawn in their own boxes, not 600 units scaled to
@@ -371,7 +371,7 @@
       {#if shift}
         <div class="yps" role="group" aria-label="Whose months">
           <button type="button" aria-pressed={mine} onclick={() => (mine = true)}>My months</button>
-          <button type="button" aria-pressed={!mine} aria-disabled={lens !== 'none'} title={lens !== 'none' ? 'Held on your months while comparing: the year at your site is in your months' : undefined} onclick={() => { if (lens === 'none') mine = false; }}>Its months</button>
+          <button type="button" aria-pressed={!mine} aria-disabled={lens !== 'none'} title={lens !== 'none' ? 'Held on your months while comparing: the year at your location is in your months' : undefined} onclick={() => { if (lens === 'none') mine = false; }}>Its months</button>
         </div>
       {/if}
       <UnitSwitch back={slug ? `/species/${slug}#year-panel` : '/'} />
@@ -388,17 +388,17 @@
   {#if lens === 'outdoors'}
     <div class="lenscard" id="lens-card" role="status">
       {#if !siteStore.current}
-        <p>Set your site under <a href="#growing-outdoors">Outdoors at your site</a>, in Growing it below, or in <a href="/settings#site">Settings</a>, to compare.</p>
+        <p>Set your location under <a href="#growing-outdoors">Outdoors at your location</a>, in Growing it below, or in <a href="/settings#site">Settings</a>, to compare.</p>
       {:else if siteData === 'loading' || siteData == null}
-        <p class="muted">Reading your site's climate…</p>
+        <p class="muted">Reading your location's climate…</p>
       {:else if siteData === 'sea'}
-        <p>Your site's cell holds no land climate in the grid (it reads as sea), so there is nothing to set beside the habitat's.</p>
+        <p>Your location's cell holds no land climate in the grid (it reads as sea), so there is nothing to set beside the habitat's.</p>
       {:else if siteData === 'unreached'}
-        <p>Your site's climate was not reached just now, so nothing is compared. <button type="button" class="linkish" onclick={() => siteTry++}>Try again</button></p>
+        <p>Your location's climate was not reached just now, so nothing is compared. <button type="button" class="linkish" onclick={() => siteTry++}>Try again</button></p>
       {:else}
         {#each lensLines as l (l.k)}<p id="lens-{l.k}">{l.text}</p>{/each}
         {@render where()}
-        <p class="small muted">{CLOSING} Your site's figures: CHELSA V2.1, 1981–2010, the 0.05° cell holding your site{siteStore.current.name ? ` (${siteStore.current.name})` : ''}, drawn dashed; only the one-degree square around it was asked of this site.</p>
+        <p class="small muted">{CLOSING} Your location's figures: CHELSA V2.1, 1981–2010, the 0.05° cell holding your location{siteStore.current.name ? ` (${siteStore.current.name})` : ''}, drawn dashed; only the one-degree square around it was asked of this site.</p>
       {/if}
     </div>
   {:else if lens === 'species'}
@@ -445,7 +445,7 @@
           {#if sp?.ppfd == null || sp.lightHours == null}<p id="lens-ask">Set the light at {here.l.name} and its hours on <a href={editHref(here.l.id)}>its page</a> (in µmol/m²/s or lux) to compare its light.</p>{/if}
           {#if sp?.floorC == null}<p id="lens-ask-night">Set {here.l.name}'s coldest temperature on <a href={editHref(here.l.id)}>its page</a> to compare its winter night.</p>{/if}
           {@render where()}
-          {#if wsLines.length}<p class="small muted">mol a day = µmol/m²/s × hours × 3,600 ÷ 1,000,000; the habitat's light is under open sky.</p>{/if}
+          {#if wsLines.length}<p class="small muted">mol/m²/day = µmol/m²/s × hours × 3,600 ÷ 1,000,000; the habitat's light is under open sky.</p>{/if}
         {:else if lens === 'lights'}
           {#each ltLines as l (l.k)}<p id="lens-{l.k}">{l.text}</p>{/each}
           {@render where()}
@@ -460,7 +460,7 @@
             <tbody>{#each table.rows as r, i (r.label)}<tr><th scope="row">{r.label}</th>{#each r.cells as c, j (j)}<td class:mine={mark?.[0] === i && mark?.[1] === j}>{c}{#if mark?.[0] === i && mark?.[1] === j}<span class="sr"> (your lamp)</span>{/if}</td>{/each}</tr>{/each}</tbody>
           </table>
         </div>
-        <p class="small muted">Its darkest month, {table.dark.toFixed(1)} mol a day, is the least light the habitat's open sky gives in any month, and a lamp is usually held at one setting. µmol/m²/s = mol a day × share × 1,000,000 ÷ (hours × 3,600).</p>
+        <p class="small muted">Its darkest month, {table.dark.toFixed(1)} mol/m²/day, is the least light the habitat's open sky gives in any month, and a lamp is usually held at one setting. µmol/m²/s = mol/m²/day × share × 1,000,000 ÷ (hours × 3,600).</p>
       {/if}
     </div>
   {/if}
@@ -489,7 +489,7 @@
         {#if sillT != null}{#each winterCols as w, k (k)}{#if w}<line x1={x(k) - cw / 2} x2={x(k) + cw / 2} y1={y(sillT, tSc, hT)} y2={y(sillT, tSc, hT)} class="heldline sill" />{/if}{/each}{/if}
         {#if coldBelow}{#each coldBelow as b, k (k)}{#if b}<rect x={x(k) - cw * 0.4} y={hT - 6 * u} width={cw * 0.8} height={5 * u} class="belowfloor" />{/if}{/each}{/if}
       </svg>
-      <p class="chartname">Rain, {rainUnit(units)}{#if (lens === 'outdoors' && sRain) || oRain}<span class="key ky"> · dashed bars: {lens === 'species' && oth ? oth.name : 'your site'}</span>{/if}</p>
+      <p class="chartname">Rain, {rainUnit(units)}{#if (lens === 'outdoors' && sRain) || oRain}<span class="key ky"> · dashed bars: {lens === 'species' && oth ? oth.name : 'your location'}</span>{/if}</p>
       <svg viewBox="0 0 {W} {hR}" aria-hidden="true" data-w={W} data-l={L} data-r={R}>
         <rect x={x(sel) - cw / 2} y="0" width={cw} height={hR} class="nowcol" />
         {#each rSc.ticks as t (t)}<line x1={L} x2={W - R} y1={y(t, rSc, hR)} y2={y(t, rSc, hR)} class="grid" /><text x={L - 6} y={y(t, rSc, hR) + 4 * u} text-anchor="end">{tickText(t / rK, rAx.step)}</text>{/each}
@@ -498,7 +498,7 @@
         {#if sRain}{#each sRain as v, k (k)}<line x1={x(k) - cw * 0.38} x2={x(k) + cw * 0.38} y1={y(v, rSc, hR)} y2={y(v, rSc, hR)} class="siterain" />{/each}{/if}
       </svg>
       {#if lSc}
-        <p class="chartname">Light, DLI under open sky <span class="small muted">the year's mean {fmt((lDli as number[]).reduce((t: number, v: number) => t + v, 0) / 12, 1)} mol a day</span>{#if spaceMol != null || oDli}<span class="key ky"> · {spaceMol != null ? `solid ink: ${sp?.name ?? 'your space'}, ${spaceMol.toFixed(1)} mol a day` : `dashed: ${oth?.name ?? ''}`}</span>{/if}</p>
+        <p class="chartname">Light, DLI under open sky <span class="small muted">the year's mean {fmt((lDli as number[]).reduce((t: number, v: number) => t + v, 0) / 12, 1)} mol/m²/day</span>{#if spaceMol != null || oDli}<span class="key ky"> · {spaceMol != null ? `solid ink: ${sp?.name ?? 'your space'}, ${spaceMol.toFixed(1)} mol/m²/day` : `dashed: ${oth?.name ?? ''}`}</span>{/if}</p>
         <svg viewBox="0 0 {W} {hL}" aria-hidden="true" data-w={W} data-l={L} data-r={R}>
           <rect x={x(sel) - cw / 2} y="0" width={cw} height={hL} class="nowcol" />
           {#each lSc.ticks as t (t)}<line x1={L} x2={W - R} y1={y(t, lSc, hL)} y2={y(t, lSc, hL)} class="grid" /><text x={L - 6} y={y(t, lSc, hL) + 4 * u} text-anchor="end">{tickText(t, lSc.step)}</text>{/each}
@@ -539,12 +539,14 @@
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div class="scroll-x" class:sr={view === 'chart'} tabindex={view === 'table' ? 0 : -1} role="region" aria-label="Habitat climate by month">
     <table class="wx bymonth">
-      {#if yours}<caption class="small muted ycap" id="yours-caption">{yours.who === 'Yours' ? 'Yours' : yours.who}: {yours.src}.</caption>{/if}
-      <thead><tr><th scope="col">Month</th>{#if s}<th scope="col">At the habitat</th>{/if}<th scope="col">Day {tu}</th><th scope="col">Night {tu}</th><th scope="col">Day to night {tu}</th><th scope="col">Rain {rainUnit(units)}</th><th scope="col">DLI</th><th scope="col">RH %</th><th scope="col">VPD kPa</th><th scope="col">Wind m/s</th><th scope="col">Day h</th>{#if hasCloud}<th scope="col">Cloud %</th>{/if}{#each yCols as c (c.key)}<th scope="col" class="ycol">{c.head} {c.unit}</th>{/each}</tr></thead>
+      <!-- Round 219 (the review hand-off's 84.4): the table is the charts' only text for a blind reader, so it says what a
+           cell holds, each month is its row's header, and each span is named as the 10th to 90th percentile. -->
+      <caption class="small muted">Each cell: the month's median across the habitat's grid cells and, under it where it differs, the 10th to 90th percentile across them.{#if yours} <span class="ycap" id="yours-caption">{yours.who === 'Yours' ? 'Yours' : yours.who}: {yours.src}.</span>{/if}</caption>
+      <thead><tr><th scope="col">Month</th>{#if s}<th scope="col">At the habitat</th>{/if}<th scope="col">Day {tu}</th><th scope="col">Night {tu}</th><th scope="col">Day to night {tu}</th><th scope="col">Rain {rainUnit(units)}</th><th scope="col">Light, DLI</th><th scope="col">Humidity, %</th><th scope="col">Dryness of the air, kPa</th><th scope="col">Wind m/s</th><th scope="col">Day h</th>{#if hasCloud}<th scope="col">Cloud %</th>{/if}{#each yCols as c (c.key)}<th scope="col" class="ycol">{c.head} {c.unit}</th>{/each}</tr></thead>
       <tbody>
         {#each MON as mo, k (k)}
           {@const h = hm(k)}
-          <tr class:now={k === now}><td>{mo}</td>{#if s}<td>{MON[h]}</td>{/if}<td>{tempN(months[h].tmax, units, 0)}{#if spread(tempN(months[h].tmax, units, 0), tempN(p10[h].tmax, units, 0), tempN(p90[h].tmax, units, 0))}<span class="pp">{tempRangeN(p10[h].tmax, p90[h].tmax, units, 0)}</span>{/if}</td><td>{tempN(months[h].tmin, units, 0)}{#if spread(tempN(months[h].tmin, units, 0), tempN(p10[h].tmin, units, 0), tempN(p90[h].tmin, units, 0))}<span class="pp">{tempRangeN(p10[h].tmin, p90[h].tmin, units, 0)}</span>{/if}</td><td>{dayToNight(months[h], units).toFixed(1)}</td><td>{rain(months[h].precipMm, units).replace(/ (mm|in)$/, '')}{#if spread(rain(months[h].precipMm, units).replace(/ (mm|in)$/, ''), rain(p10[h].precipMm, units).replace(/ (mm|in)$/, ''), rain(p90[h].precipMm, units).replace(/ (mm|in)$/, ''))}<span class="pp">{rain(p10[h].precipMm, units).replace(/ (mm|in)$/, '')}–{rain(p90[h].precipMm, units).replace(/ (mm|in)$/, '')}</span>{/if}</td><td>{fmt(months[h].dli, 0)}{#if spread(fmt(months[h].dli, 0), fmt(p10[h].dli, 0), fmt(p90[h].dli, 0))}<span class="pp">{fmt(p10[h].dli, 0)}–{fmt(p90[h].dli, 0)}</span>{/if}</td><td>{fmt(months[h].rh, 0)}{#if spread(fmt(months[h].rh, 0), fmt(p10[h].rh, 0), fmt(p90[h].rh, 0))}<span class="pp">{fmt(p10[h].rh, 0)}–{fmt(p90[h].rh, 0)}</span>{/if}</td><td>{fmt(months[h].vpdKpa, 2)}{#if spread(fmt(months[h].vpdKpa, 2), fmt(p10[h].vpdKpa, 2), fmt(p90[h].vpdKpa, 2))}<span class="pp">{fmt(p10[h].vpdKpa, 2)}–{fmt(p90[h].vpdKpa, 2)}</span>{/if}</td><td>{fmt(months[h].windMs, 1)}{#if spread(fmt(months[h].windMs, 1), fmt(p10[h].windMs, 1), fmt(p90[h].windMs, 1))}<span class="pp">{fmt(p10[h].windMs, 1)}–{fmt(p90[h].windMs, 1)}</span>{/if}</td><td>{days[h].toFixed(1)}</td>{#if hasCloud}<td>{fmt(months[h].cloudPct, 0)}{#if spread(fmt(months[h].cloudPct, 0), fmt(p10[h].cloudPct, 0), fmt(p90[h].cloudPct, 0))}<span class="pp">{fmt(p10[h].cloudPct, 0)}–{fmt(p90[h].cloudPct, 0)}</span>{/if}</td>{/if}{#each yCols as c (c.key)}<td class="ycol">{c.cell(k)}</td>{/each}</tr>
+          <tr class:now={k === now}><th scope="row">{mo}</th>{#if s}<td>{MON[h]}</td>{/if}<td>{tempN(months[h].tmax, units, 0)}{#if spread(tempN(months[h].tmax, units, 0), tempN(p10[h].tmax, units, 0), tempN(p90[h].tmax, units, 0))}<span class="pp"><span class="sr">, 10th to 90th percentile{' '}</span>{tempRangeN(p10[h].tmax, p90[h].tmax, units, 0)}</span>{/if}</td><td>{tempN(months[h].tmin, units, 0)}{#if spread(tempN(months[h].tmin, units, 0), tempN(p10[h].tmin, units, 0), tempN(p90[h].tmin, units, 0))}<span class="pp"><span class="sr">, 10th to 90th percentile{' '}</span>{tempRangeN(p10[h].tmin, p90[h].tmin, units, 0)}</span>{/if}</td><td>{dayToNight(months[h], units).toFixed(1)}</td><td>{rain(months[h].precipMm, units).replace(/ (mm|in)$/, '')}{#if spread(rain(months[h].precipMm, units).replace(/ (mm|in)$/, ''), rain(p10[h].precipMm, units).replace(/ (mm|in)$/, ''), rain(p90[h].precipMm, units).replace(/ (mm|in)$/, ''))}<span class="pp"><span class="sr">, 10th to 90th percentile{' '}</span>{rain(p10[h].precipMm, units).replace(/ (mm|in)$/, '')}–{rain(p90[h].precipMm, units).replace(/ (mm|in)$/, '')}</span>{/if}</td><td>{fmt(months[h].dli, 0)}{#if spread(fmt(months[h].dli, 0), fmt(p10[h].dli, 0), fmt(p90[h].dli, 0))}<span class="pp"><span class="sr">, 10th to 90th percentile{' '}</span>{fmt(p10[h].dli, 0)}–{fmt(p90[h].dli, 0)}</span>{/if}</td><td>{fmt(months[h].rh, 0)}{#if spread(fmt(months[h].rh, 0), fmt(p10[h].rh, 0), fmt(p90[h].rh, 0))}<span class="pp"><span class="sr">, 10th to 90th percentile{' '}</span>{fmt(p10[h].rh, 0)}–{fmt(p90[h].rh, 0)}</span>{/if}</td><td>{fmt(months[h].vpdKpa, 2)}{#if spread(fmt(months[h].vpdKpa, 2), fmt(p10[h].vpdKpa, 2), fmt(p90[h].vpdKpa, 2))}<span class="pp"><span class="sr">, 10th to 90th percentile{' '}</span>{fmt(p10[h].vpdKpa, 2)}–{fmt(p90[h].vpdKpa, 2)}</span>{/if}</td><td>{fmt(months[h].windMs, 1)}{#if spread(fmt(months[h].windMs, 1), fmt(p10[h].windMs, 1), fmt(p90[h].windMs, 1))}<span class="pp"><span class="sr">, 10th to 90th percentile{' '}</span>{fmt(p10[h].windMs, 1)}–{fmt(p90[h].windMs, 1)}</span>{/if}</td><td>{days[h].toFixed(1)}</td>{#if hasCloud}<td>{fmt(months[h].cloudPct, 0)}{#if spread(fmt(months[h].cloudPct, 0), fmt(p10[h].cloudPct, 0), fmt(p90[h].cloudPct, 0))}<span class="pp"><span class="sr">, 10th to 90th percentile{' '}</span>{fmt(p10[h].cloudPct, 0)}–{fmt(p90[h].cloudPct, 0)}</span>{/if}</td>{/if}{#each yCols as c (c.key)}<td class="ycol">{c.cell(k)}</td>{/each}</tr>
         {/each}
       </tbody>
     </table>
@@ -621,7 +623,10 @@
   table.bymonth { width: auto; min-width: min(100%, 640px); }
   @media print { .scroll-x { overflow: visible !important; } .ytool { display: none; } } /* round 186 (71.15): the screen's controls are not printed */
   .bymonth .pp { display: block; font-size: var(--fs-xs); color: var(--ink3); }
-  .bymonth tr.now td { background: var(--sunk); }
+  .bymonth tr.now td, .bymonth tr.now th { background: var(--sunk); }
+  .bymonth caption { caption-side: top; text-align: start; padding: 0 0 6px; }
+  /* The month as its row's header (round 219), drawn as the first column was. */
+  .bymonth tbody th { font-family: var(--ui); font-size: var(--fs-sm); font-weight: 600; letter-spacing: normal; text-transform: none; color: var(--ink); text-align: left; white-space: nowrap; padding: 8px 10px; }
   .halves p { margin: 4px 0 8px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   /* The lens (round 126): the reader's place dashed in the ink, the habitat's lines as before; months below the floor marked. */
@@ -639,7 +644,7 @@
   .lenshits { list-style: none; margin: 6px 0; padding: 0; }
   .lenshits li { min-height: var(--tap); display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
   .ycol { background: var(--sunk); }
-  .ycap { caption-side: top; text-align: left; padding: 0 0 4px; }
+  .ycap { display: block; padding: 4px 0 0; } /* round 210's source of the reader's columns, inside round 219's caption */
   .readout .yo { color: var(--ink); }
   .sill { stroke-width: 2.4; }
   .lamptable td.mine { font-weight: 700; text-decoration: underline; }

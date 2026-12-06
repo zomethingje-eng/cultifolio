@@ -324,8 +324,8 @@ test('r60 9: a followed species not grown is on the Wanted list, with its page l
   await plant(page, 'Copiapoa cinerea');
   await page.goto('/species/welwitschia-mirabilis');
   await ready(page);
-  await page.getByRole('button', { name: 'Follow', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Following ✓' })).toBeVisible();
+  await page.getByRole('button', { name: 'Add to wanted', exact: true }).click(); // 'Follow' until round 221 (84.20)
+  await expect(page.getByRole('button', { name: 'On your wanted list ✓' })).toBeVisible();
   await page.goto('/plants');
   await ready(page);
   const wanted = page.locator('#wanted');

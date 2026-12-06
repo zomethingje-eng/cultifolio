@@ -82,7 +82,7 @@ test('an unreachable reference is "not reached", never "not in the reference"', 
   await page.getByRole('button', { name: /^Add/ }).click();
   await expect(page).toHaveURL(/\/plants\/\d{4}-\d{4}$/);
   const acc = page.url().split('/').pop()!;
-  await page.goto(`/plants/${acc}`);
+  await page.goto(`/plants/${acc}`); await ready(page); // round 225: it read the card before the page had started (once in Chromium, in a five-engine run)
   const t = page.locator('.card', { hasText: 'Habitat rain season' });
   await expect(t).toContainText('Reference not reached');
   await expect(t).toContainText('could not be reached from here; nothing is known either way');
@@ -95,9 +95,9 @@ test('the species page carries the envelope: median with its span, the cells it 
   await ready(page); // a disclosure opened before hydration is closed again by it (WebKit, round seventy-one, the owner's run)
   // every table cell is "median / p10–p90" where the span differs
   await page.locator('#year-panel').getByRole('button', { name: 'Its months', exact: true }).click(); // round 118: the year panel's table, in the habitat's months
-  const jan = page.locator('#year-panel table.wx tbody tr').first().locator('td');
-  await expect(jan.nth(1)).toHaveText('2220–24'); // January's day: the median, and under it the span (round 118)
-  await expect(jan.nth(1).locator('.pp')).toHaveText('20–24');
+  const jan = page.locator('#year-panel table.wx tbody tr').first().locator('th, td'); // round 219 (84.4): the month is a th
+  await expect(jan.nth(1)).toHaveText('22, 10th to 90th percentile 20–24'); // January's day: the median, and under it the span (round 118)
+  await expect(jan.nth(1).locator('.pp')).toHaveText(', 10th to 90th percentile 20–24'); // the span named for a screen reader (round 219)
   await expect(jan.nth(4)).toHaveText('4'); // rain: no spread in the fixture, so the median alone (months as rows since round eighty-five, W5)
   await page.locator('#s-climate ~ details.why').first().locator('summary').click(); // the provenance is one tap from the chart
   await expect(page.getByText('Each figure is the median across the 40 grid cells holding the 352 in-range records, with the 10th–90th percentile span')).toBeVisible();
@@ -110,12 +110,14 @@ test('the species page carries the envelope: median with its span, the cells it 
   await expect(page.locator('#s-habitat ~ *').first()).not.toContainText('Habitat centre');
   // the plant page's season tile is a figure with its months, hemisphere and shift, and a link to the sheet
   await page.getByRole('link', { name: 'Add one to my plants' }).click();
-  await page.getByRole('button', { name: /^Add/ }).click();
+  // On the add form first: since round 221 the species page's "Add to wanted" also starts with "Add" (84.20).
+  await expect(page).toHaveURL(/\/plants\/new\?/);
+  await page.locator('form button.add').click();
   const t = page.locator('.card', { hasText: 'Habitat rain season' });
   await page.locator('#habitat > summary').click(); // folded under the log since round fifty-eight
   await expect(t).toContainText('No rainy season to read');
-  await expect(t).toContainText("72 mm of rain in the median year; the temperature rule's cooler six months May–Oct (S), shifted to the north (no site set): Nov–Apr (CHELSA).");
-  await expect(t.getByRole('link', { name: 'The sheet' })).toBeVisible();
+  await expect(t).toContainText("72 mm of rain in the median year; the temperature rule's cooler six months May–Oct (S), shifted to the north (no location or hemisphere set): Nov–Apr (CHELSA).");
+  await expect(t.getByRole('link', { name: 'Cultivation on its species page' })).toBeVisible(); // 'The sheet' until round 221 (84.15)
   await expect(t).not.toContainText(/Rest expected|Growth expected|Water when/);
 });
 
@@ -463,15 +465,15 @@ test('a forecast source that does not answer is "not checked" in a plain notice 
   // the site is set once, in Settings; the Today tab reads it (the old /frost address goes there; round fifty-three, 3)
   await page.goto('/frost');
   await expect(page).toHaveURL(/\/today$/);
-  await expect(page.locator('#frost .froststrip')).toContainText('No site set'); // one line under what needs you, not a box above it (round sixty; the grower review, §4)
+  await expect(page.locator('#frost .froststrip')).toContainText('No location set'); // one line under what needs you, not a box above it (round sixty; the grower review, §4)
   await page.goto('/settings');
   await ready(page);
   await page.fill('#site-lat', '40.38');
   await page.fill('#site-lon', '-80.05');
-  await page.getByRole('button', { name: 'Save site', exact: true }).click();
+  await page.getByRole('button', { name: 'Save location', exact: true }).click(); // 'Save site' until round 225 (84.16)
   await expect(page.getByText('Saved on this device.')).toBeVisible();
   await page.goto('/today');
-  await expect(page.getByText('Your site: 40.38, -80.05')).toBeVisible();
+  await expect(page.getByText('Your location: 40.38, -80.05')).toBeVisible();
   await expect(page.locator('#frost .notice')).toHaveText('Forecast not checked: the forecast could not be reached just now, so this is not an all-clear. It is asked again when this page is next opened.');
   await expect(page.locator('#frost .notice')).not.toHaveClass(/err/);
   await expect(page.locator('.bad')).toHaveCount(0);

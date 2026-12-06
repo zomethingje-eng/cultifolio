@@ -69,6 +69,7 @@
   import { units } from '$lib/ui/units.svelte';
   import { site } from '$lib/ui/site.svelte';
   import { readerLat as readerLatOf } from '$lib/ui/ref/reader-lat.svelte';
+  import HemiChoice from '$lib/ui/HemiChoice.svelte';
   import { temp, deltaT, rain, tempUnit, rainUnit, cToF, mmToIn, fixed, ruleRain } from '$core/units';
   import { FOG_RAIN_MM } from '$lib/ui/ref/six-answers';
   import { worldSvg, regionSvg, type LabelAt } from '$lib/map/still';
@@ -162,8 +163,9 @@
   const heroSrc = $derived(hero ? shownAt(hero) : undefined);
   /** Round 164: the lead's sizes a desktop can take, asked at quality 80 once those copies are made (`LEAD_Q80`). */
   const heroBig = $derived(new Set(hero ? leadBig(hero) : []));
-  /** Round 186 (71.9): the lead's drawn width: the whole width on a phone, 320 px on an upright tablet, 500 px from 860 px. */
-  const HERO_SIZES = '(max-width: 700px) 100vw, (max-width: 859.98px) 320px, 500px';
+  /** Round 186 (71.9): the lead's drawn width: the whole width on a phone, 320 px on an upright tablet, 460 px from 860 px
+   *  (500 until round 221's fix; at a 1× screen the browser still takes the 500 px file, at 2× the 1,024 px one). */
+  const HERO_SIZES = '(max-width: 700px) 100vw, (max-width: 859.98px) 320px, 460px';
   const heroCredit = $derived(hero ? creditParts(hero) : { lic: '', who: '', whoAlone: '', named: false, disagree: false });
   // Synonyms as names, not as the backbone's strings: authorship dropped, and a malformed entry ("? glabra Salm-Dyck") left out (round thirty-one, 3).
   // A name another species of the reference is accepted under is not listed among them: it is said apart, with the
@@ -424,6 +426,12 @@
     active = id;
     h.scrollIntoView({ behavior: motion(), block: 'start' });
     replaceState(`#${id}`, page.state);
+    // Round 219 (the review hand-off's 84.3): the keyboard's place and the screen reader's move to the section too. The
+    // default is prevented (the address is replaced, not pushed), so the browser never moved its starting point, and the
+    // next Tab went to the next link in this row. The section's heading takes focus without a second scroll.
+    const head = h.matches('h1, h2, h3') ? h : (h.querySelector<HTMLElement>('h2, h3') ?? h);
+    if (!head.hasAttribute('tabindex')) head.setAttribute('tabindex', '-1');
+    head.focus({ preventScroll: true });
   }
   onMount(() => {
     // The stage-2 sections are each a <section> with its id, its heading inside it (round eighty-seven, stage 2).
@@ -581,11 +589,13 @@
     return r ? sentence(r, '').replace(/^./, r[0]) : 'no in-range records to read one at.';
   }
   /** The grower's hemisphere, from the first place with coordinates, else north. Only the months in the note depend on it. */
-  // Your site's latitude decides the hemisphere of the months; a place with coordinates stands in when no site is set.
+  // Your location's latitude decides the hemisphere of the months; a place with coordinates stands in when no site is set.
   /** The season card's sentence: the sheet's own reading of this year, in plain words (the row the In short list used to repeat). */
   const seasonRow = $derived(sheet.rows.find((r) => r.k === 'Its year') ?? null);
   /** Where the reader's hemisphere came from, for the season card. */
-  const readerFrom = $derived(readerLat == null ? null : site.current || !site.loaded ? ('site' as const) : ('places' as const));
+  // Where the months' hemisphere comes from (round 225; 84.13): before the site store has loaded only the cookie is known,
+  // which a location or a choice may have written; after, the location, the grower's choice, or a space, in that order.
+  const readerFrom = $derived(!site.loaded ? (readerLat == null ? null : ('cookie' as const)) : site.current ? ('site' as const) : site.hemi ? ('choice' as const) : readerLat == null ? null : ('places' as const));
   /** The chart's "Show in my months": six where the year can be moved and the reader is in the other hemisphere (round 106). */
   const myShift = $derived(myMonthsShift(sheet.year?.south ?? null, readerLat, !!sheet.year?.shiftable));
   // "rain rule, CHELSA": the source, and the rule that read it (the year strip's words until round 106, `Glance`).
@@ -956,7 +966,7 @@
     <YearPanel months={d.climate.months} p10={d.climate.p10} p90={d.climate.p90} lat={d.climate.at.lat} shift={myShift} floorC={d.climate.extremes?.minP01 ?? null} annualMm={d.climate.annualRain?.p50 ?? null} units={u} year={sheet.year ?? null} dossierKey={d.key} name={d.name.scientific} src={`CHELSA V2.1, 1981–2010; ${count(d.climate.cells)} ${coarse ? 'areas' : 'cells'}`} plants={mine} slug={d.slug} />
     {#if glance && sheet.year}
       <!-- One line on whose months are shown (round 158). -->
-      <p class="small muted yhemi" id="year-hemi">{#if !sheet.year.shiftable}The habitat's own months: it lies too near the equator, or its warmth changes too little, for them to be moved to your hemisphere.{:else}{myShift ? 'Your hemisphere is not the habitat\'s: "My months" above draws the charts in yours, and "Show in my months" moves the folded chart by six months.' : 'Your hemisphere is the habitat\'s, so its months are yours.'}{' '}{#if readerFrom === 'site'}Your hemisphere from your site.{:else if readerFrom === 'places'}Your hemisphere from your spaces.{:else}Northern hemisphere unless you <a href="/settings#site">set your site</a>.{/if}{/if}</p>
+      <p class="small muted yhemi" id="year-hemi">{#if !sheet.year.shiftable}The habitat's own months: it lies too near the equator, or its warmth changes too little, for them to be moved to your hemisphere.{:else}{myShift ? 'Your hemisphere is not the habitat\'s: "My months" above draws the charts in yours, and "Show in my months" moves the folded chart by six months.' : 'Your hemisphere is the habitat\'s, so its months are yours.'}{' '}{#if readerFrom === 'site'}Your hemisphere from your location.{:else if readerFrom === 'cookie'}Your hemisphere as this device keeps it.{:else if readerFrom === 'places'}Your hemisphere from your spaces.{:else}<HemiChoice />{/if}{/if}</p>
     {/if}
     <details class="figures" id="one-chart-fold">
       <summary>The year as one chart</summary>
@@ -1078,7 +1088,7 @@
     <summary>Evidence used, and what was left out</summary>
   <div class="factgrid" id="evidence-grid">
     <!-- Round 117 (SPECIES 22): the ground, as the Ground answer gives it, with what is not read yet (rule 2). -->
-    {#if d.climate.status === 'ok'}<div class="wide" id="ground"><b>Ground</b>{#if groundM != null}{groundM.toLocaleString('en-GB')} m, the elevation of the typical cell<span class="small muted">{' · '}ETOPO 2022, the cell's mean</span>{:else}Not in this page's record{/if}<span class="small muted">{' · '}{#if d.climate.status === 'ok' && d.climate.elevationRange}the range across the cells is above; the soil's pH and texture: not read yet{:else}the range across the cells, and the soil's pH and texture: not read yet{/if}</span></div>{/if}
+    {#if d.climate.status === 'ok'}<div class="wide" id="ground"><b>Ground</b>{#if groundM != null}{groundM.toLocaleString('en-GB')} m, the elevation of the typical cell<span class="small muted">{' · '}ETOPO 2022, the cell's mean</span>{:else}Not in this page's record{/if}<span class="small muted">{' · '}{#if d.climate.status === 'ok' && d.climate.elevationRange}the range across the cells is above; the soil's pH and texture: not in the reference yet{:else}the range across the cells, and the soil's pH and texture: not in the reference yet{/if}</span></div>{/if}
     <div class:wide={longRange}><b>Native</b>{#if d.distribution.native.length}{d.distribution.native.map((r) => unitName(r.name)).join(', ')}{#if cultigen}{asCultigen}<span class="small muted" id="cultigen-note">{' · '}Kew's World Checklist lists it only as a cultigen (its words below): the region is where the crop comes from, not a wild range</span>{/if}{#if d.distribution.verified === false}<span class="small muted">{' · '}stated native by a national checklist, not by WCVP: unverified</span>{/if}{:else if d.distribution.reported?.length}<span class="muted">Not verified.</span><span class="small muted">{' '}Reported present (native status not stated): {d.distribution.reported.map((r) => unitName(r.name)).join(', ')}</span>{:else}{distWords}{/if}{#if d.distribution.introduced.length}<span class="small muted">{' · '}introduced: {#if d.distribution.introduced.length > FOLD_AT}{d.distribution.introduced.length} regions, <a href="#introduced">listed above</a>{:else}{d.distribution.introduced.map((r) => unitName(r.name)).join(', ')}{/if}</span>{/if}{#if d.distribution.native.length || d.distribution.introduced.length || d.distribution.reported?.length}<span class="small muted" id="units-note">{' · '}{UNITS_NOTE} (<a class="help" href="/about/how#regions">how</a>).</span>{/if}</div>
     {#if d.centroid}<div class:wide={longRange}><b>Map marker</b>{d.centroid.lat}, {d.centroid.lon}<span class="small muted">{' · '}in the densest population, {d.centroid.n} records ({Math.round(d.centroid.share * 100)}% of {noWild ? 'them' : 'those in range'})</span></div>{/if}
     <!-- A range Kew files under another of the species' names says which (round sixty-eight). -->
@@ -1390,9 +1400,13 @@
     .top.withhero { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); grid-template-areas: 'hero card' 'hero lead' 'six six'; grid-template-rows: auto 1fr auto; column-gap: 28px; align-items: start; }
     .top > .sixw { margin-top: 22px; }
   }
+  /* Round 221, fixed after merge6's gate f: the photograph 460 px and the gap 40 (were 500 and 48), so the name card's
+     column is 580 px at 1280 (was 532). At 532 the verbs under the brief ("Add to wanted" since round 221; "On your wanted
+     list ✓" with "See the list ›" once on) took a second line, and in WebKit the name with its author a second line too,
+     and the six ended at 933 px of a 1280 × 900 window (r156b 1). */
   @media (min-width: 860px) {
     .top { grid-template-areas: 'card' 'lead' 'six'; margin-top: 26px; }
-    .top.withhero { grid-template-columns: minmax(0, 500px) minmax(0, 1fr); grid-template-areas: 'hero card' 'hero lead' 'six six'; grid-template-rows: auto 1fr auto; column-gap: 48px; align-items: start; }
+    .top.withhero { grid-template-columns: minmax(0, 460px) minmax(0, 1fr); grid-template-areas: 'hero card' 'hero lead' 'six six'; grid-template-rows: auto 1fr auto; column-gap: 40px; align-items: start; }
     .top > .sixw { margin-top: 30px; }
   }
   /* The photograph: 4 to 3 and covering its box, a 10 px corner, the count of photographs on it, its credit on one line. */

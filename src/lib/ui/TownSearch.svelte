@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * A town for the frost watch's site, typed instead of the browser's location (round 107; the first hand-off's round 7).
+   * A town for the frost watch's location, typed instead of the browser's location (round 107; the first hand-off's round 7).
    * Asked on a press (`/api/place`, which asks OpenStreetMap's Nominatim from the server), up to five places to choose
    * from, each with its coordinates; the one chosen is handed to `onpick`. A source that refused or did not answer, or a
    * call held back, is said as that; no place found is said as none found for those words.

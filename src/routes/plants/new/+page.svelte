@@ -1,6 +1,6 @@
 <script lang="ts">
   import { keepFieldsClearOf } from '$lib/ui/clear-of-bar';
-  import { goto, beforeNavigate, afterNavigate, replaceState } from '$app/navigation';
+  import { goto, beforeNavigate, afterNavigate, replaceState, preloadCode } from '$app/navigation';
   import { toast } from '$lib/ui/toast.svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
   import { localDate } from '$core/dates';
@@ -53,8 +53,19 @@
     if (page.url.searchParams.get('species') || name || !window.matchMedia('(min-width: 701px) and (pointer: fine)').matches) return;
     if (document.activeElement === document.body || document.activeElement?.id === 'main') document.getElementById('species-name')?.focus({ preventScroll: true });
   });
+  /**
+   * Round 223: the pages an Add goes on to, their code fetched while the form is open. Fetched only after the press, the
+   * plant was written and its toast said "Added as", and the form sat on "Adding…" until a busy server or a lost signal
+   * gave the next page's code (merge6's gate: five seconds and more, three files); the Undo's "removed" line ran out on
+   * the way to My plants the same way. Not awaited: Add waits for nothing here.
+   */
+  function fetchNextPages() {
+    for (const to of thenReport ? ['/plants/0000-0000/report', '/plants'] : ['/plants/0000-0000', '/plants']) void preloadCode(to).catch(() => undefined); // a page not fetched now is fetched by the navigation itself, as before round 223
+  }
   onMount(async () => {
+    fetchNextPages();
     await collection.load();
+    formReady = true; // set with the name below, in one step: Add waits for both
     // Carried from the example by "Keep it as my own": the whole form, read once (round sixty-nine; triage-68 X3).
     const kept = takeDraft('plant', page.url);
     if (kept) { applyDraft(kept); return; }
@@ -190,6 +201,11 @@
   let nameArmed = $state(false);
   let picker = $state<{ check: () => Promise<boolean>; olderFirst: () => Promise<boolean>; olderAnswer: () => string | null } | null>(null);
   let dateMsg = $state('');
+  /** Add pressed with no name: what is missing and why, in place of a button that did nothing (round 219; the review hand-off's 84.21). */
+  let nameMsg = $state('');
+  /** Add waits for the collection and the address's name (round 219): enabled before them, a quick press found no name yet. */
+  let formReady = $state(false);
+  $effect(() => { if (name.trim()) nameMsg = ''; });
   /** "Save and add another" keeps the form open with the place, the date, the source and the provenance; the name and what belongs to the one plant are cleared (round forty-nine, 3). */
   let addAnother = $state(false);
   /** Whether the form has anything typed that leaving would lose; a save clears it before the page moves on. */
@@ -247,7 +263,12 @@
     e.preventDefault();
     // A second tap during a slow name check made a second plant (round fifty-one, 4); one after the plant was written, while
     // the form waited for the plant's page, made a second and a third (round eighty-five; review-c C3): one press, one plant.
-    if (!name.trim() || busy || checking || saved) return;
+    if (!name.trim()) {
+      nameMsg = 'Type a name first: a plant is filed under its species, or its genus when the species is not known.';
+      document.getElementById('species-name')?.focus();
+      return;
+    }
+    if (busy || checking || saved) return;
     if (ownTaken || ownBad) return;
     // The number is minted for the acquisition year and never reused, so a future date (2099 for 2026) would give the plant a wrong identity for good; refused before anything is checked or written (round twenty-six, 3).
     // And a year before any living collection (1026 for 2026) would mint 1026-0001 for good, the same way (round fifty-two, 4).
@@ -391,7 +412,8 @@
   <div class="cult sheet">
 
   <!-- One hint line under the field; the ways to write a cultivar or a cross are one tap away, not a fourth paragraph (round sixty; the grower review, 18). -->
-  <label class="field"><span id="f-species-lab">Species</span><SpeciesPicker reserve labelledby="f-species-lab" {linked} addLabel={`Add${countN > 1 ? ` ${countN}` : ''} as typed`} bind:value={name} bind:taxonKey bind:cultivar bind:kind bind:parentage bind:unresolved={nameUnresolved} bind:armed={nameArmed} bind:received={pickReceived} pressing={checking} bind:this={picker} /></label>
+  <label class="field"><span id="f-species-lab">Species</span><SpeciesPicker reserve required labelledby="f-species-lab" describedby={nameMsg ? 'f-species-need' : undefined} {linked} addLabel={`Add${countN > 1 ? ` ${countN}` : ''} as typed`} bind:value={name} bind:taxonKey bind:cultivar bind:kind bind:parentage bind:unresolved={nameUnresolved} bind:armed={nameArmed} bind:received={pickReceived} pressing={checking} bind:this={picker} /></label>
+  {#if nameMsg}<p class="small bad" id="f-species-need" role="alert">{nameMsg}</p>{/if}
   <details class="namehelp"><summary class="faint">How to write cultivars and hybrids</summary><p class="faint small">A cultivar after its species (<i>Monstera deliciosa</i> 'Thai Constellation'), or after its genus when the species is not known (<i>Echeveria</i> 'Blue Curls'). A hybrid as the cross (<i>Paphiopedilum rothschildianum</i> × <i>philippinense</i>), or the genus and × when the parents are not known (<i>Echeveria</i> × 'Blue Curls').</p><!-- a cultivar under a genus is a cultivar, never a hybrid (round eighty-four; review-w W5) --></details>
   {#if kind === 'hybrid'}
     <label class="field"><span>Parentage <span class="faint">(if known)</span></span><input id="f-parentage" type="text" bind:value={parentage} placeholder="Seed parent × pollen parent" /><span class="faint small">The plant is filed under the genus; its parents' species pages carry the biology. A hybrid has no habitat of its own, so the climate-derived cultivation rows do not apply to it.</span></label>
@@ -407,11 +429,11 @@
   <summary class="faint">More: name as received, field number, collector, provenance, source, price, last watered, how many, notes</summary>
   <div class="two">
     <label class="field"><span>Name as received <span class="faint">(if different)</span></span><input id="f-received" type="text" bind:value={nameAsReceived} placeholder="e.g. Copiapoa cinerea v. albispina" /></label>
-    <label class="field"><span>Field number</span><input id="f-field" type="text" bind:value={fieldNumber} placeholder="e.g. KK 1462" /></label>
+    <label class="field"><span>Field number</span><input id="f-field" type="text" autocapitalize="characters" autocorrect="off" spellcheck="false" bind:value={fieldNumber} placeholder="e.g. KK 1462" /></label>
   </div>
   <!-- Who collected it and when, the holders before the source, and a clone's name (round eighty-seven, t1). The rest of ITF2's codes are on the plant's Edit. -->
   <div class="two">
-    <label class="field"><span>Collector <span class="faint">(if known)</span></span><input id="f-collector" type="text" maxlength="200" bind:value={collector} placeholder="e.g. Brack, S." /></label>
+    <label class="field"><span>Collector <span class="faint">(if known)</span></span><input id="f-collector" type="text" autocapitalize="words" autocorrect="off" maxlength="200" bind:value={collector} placeholder="e.g. Brack, S." /></label>
     <label class="field"><span>Collected</span><input id="f-collected" type="text" maxlength="10" bind:value={collected} oninput={() => (identMsg = '')} aria-invalid={!!identMsg} aria-describedby={identMsg ? 'f-collected-bad' : undefined} placeholder="2019-03-07, 2019-03 or 2019" />{#if identMsg}<span class="bad small" id="f-collected-bad">{identMsg}</span>{/if}</label>
   </div>
   <!-- Round 205 (the review hand-off's 85.3): where it, or its seed, was collected; the point and altitude optional. -->
@@ -452,7 +474,7 @@
 
   <div class="two">
     <label class="field"><span>Last watered <span class="faint">(if you know)</span></span><input id="f-watered" type="date" bind:value={lastWatered} oninput={() => (waterMsg = '')} aria-invalid={!!waterMsg} aria-describedby={waterMsg ? 'f-watered-bad' : 'f-watered-hint'} /><span class="faint small" id="f-watered-hint">Today counts from this day; kept for the next plant.</span>{#if waterMsg}<span class="bad small" id="f-watered-bad">{waterMsg}</span>{/if}</label>
-    <label class="field"><span>How many</span><input id="f-count" type="number" min="1" max="200" step="1" bind:value={count} /><span class="faint small">Each gets its own number.{#if numberOrNull(count) != null && numberOrNull(count) !== countN} {countN === 1 ? 'One plant' : `${countN} plants`} will be added.{/if}</span></label>
+    <label class="field"><span>How many</span><input id="f-count" type="number" inputmode="numeric" min="1" max="200" step="1" bind:value={count} /><span class="faint small">Each gets its own number.{#if numberOrNull(count) != null && numberOrNull(count) !== countN} {countN === 1 ? 'One plant' : `${countN} plants`} will be added.{/if}</span></label>
   </div>
 
   <label class="field"><span>Notes</span><textarea id="f-notes" rows="3" bind:value={notes}></textarea></label>
@@ -491,13 +513,16 @@
   <p class="small muted" id="add-device">Your plants are kept on this device; no account is needed (<a href="/about/how#privacy">what the site knows</a>).</p>
   <div class="actions sticky" class:loose={actsLoose} bind:this={actsEl} data-cover="bottom">
     <span class="sr" role="status">{addStatus}</span>
-    <button class="btn pri add" type="submit" onclick={() => (addAnother = false)} disabled={!name.trim() || busy || checking || saved || ownTaken || !!ownBad}>{checking ? 'Checking the name…' : busy ? 'Adding…' : nameArmed ? `Add${countN > 1 ? ` ${countN}` : ''} as typed` : `Add${countN > 1 ? ` ${countN} plants` : ''}`}</button>
+    <button class="btn pri add" type="submit" onclick={() => (addAnother = false)} disabled={!formReady || busy || checking || saved || ownTaken || !!ownBad}>{checking ? 'Checking the name…' : busy ? 'Adding…' : nameArmed ? `Add${countN > 1 ? ` ${countN}` : ''} as typed` : `Add${countN > 1 ? ` ${countN} plants` : ''}`}</button>
     <a class="btn cancel" href="/plants">Cancel</a>
-    <button class="btn another" type="submit" onclick={() => (addAnother = true)} disabled={!name.trim() || busy || checking || saved || ownTaken || !!ownBad} title="Add this plant and keep the form open for the next, with the space, date, source and provenance kept">Save and add another</button>
+    <button class="btn another" type="submit" onclick={() => (addAnother = true)} disabled={!formReady || busy || checking || saved || ownTaken || !!ownBad} title="Add this plant and keep the form open for the next, with the space, date, source and provenance kept">Save and add another</button>
   </div>
 </form>
 
 <style>
+  /* A message of what is missing, in the theme's colour for it (round 219). */
+  .bad { color: var(--bad); }
+  p.bad { margin: 4px 0 0; }
   .form { max-width: 720px; }
   .sheet { padding: 6px 17px 14px; margin-top: 12px; }
   .field { margin: 12px 0; display: block; }

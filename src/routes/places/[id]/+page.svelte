@@ -307,7 +307,7 @@
     const d = today();
     await collection.addEvents([...seen.map((a) => ({ acc: a.id, d, t: 'audit' as const, note: null })), ...missed.map((a) => ({ acc: a.id, d, t: 'audit' as const, note: 'not seen' }))]);
     const missing = missed.length;
-    auditResult = `Audit recorded: ${seen.length} present${missing ? `, ${missing} not seen: ${missed.map(accNo).join(', ')}` : ''}.`;
+    auditResult = `Stock check recorded: ${seen.length} present${missing ? `, ${missing} not seen: ${missed.map(accNo).join(', ')}` : ''}.`;
     auditing = false;
     backToAudit();
     } finally {
@@ -390,7 +390,7 @@
   const alertsSeen = $derived(alertsRead(forecast?.alertsStatus));
 
   let confirmRemove = $state(false);
-  /** The space's "···" menu (round 123; MYPLANTS 30): Feed all, Move plants here, Start a batch here, Labels, Select, Edit, Remove. */
+  /** The space's "···" menu (round 123; MYPLANTS 30): Feed all, Move plants here, New batch here, Labels, Select, Edit, Remove. */
   let menuOpen = $state(false);
   async function remove() {
     const r = await collection.removeLocation(id);
@@ -417,7 +417,7 @@
     <div class="who">
       <h1 class="q" style="margin: 0">{loc.name}</h1>
       {#if summary.length}<p class="rules" id="place-rules">{summary.join(' · ').replace(/^./, (c) => c.toUpperCase())}</p>{/if}
-      <p class="vern">{LOCATION_KINDS.find((k) => k.k === loc.type)?.label ?? 'Space'}{path.length > 1 ? ' inside ' + path.slice(0, -1).map((p) => p.name).join(' › ') : ''} · {plural(deep.length, 'growing plant')}{kids.length ? ` in ${plural(collection.subtree(id).length, 'space')}` : ''}{#if cond.indoor != null}{' · '}{cond.indoor ? 'indoors' : 'outdoors'}{/if}</p>
+      <p class="vern">{LOCATION_KINDS.find((k) => k.k === loc.type)?.label ?? 'Space'}{path.length > 1 ? ' inside ' + path.slice(0, -1).map((p) => p.name).join(' › ') : ''} · {plural(deep.length, 'growing plant')}{kids.length ? ` in ${plural(collection.subtree(id).length, 'space')}` : ''}{#if cond.indoor != null}{' · '}{cond.indoor ? 'indoors' : loc.type === 'greenhouse' || loc.type === 'coldframe' ? 'under glass, follows the weather' : 'outdoors'}{/if}</p>
       {#if cond.floorC != null || dli != null || (watchable && effectiveRisk) || (unseen && deep.length) || dueHere}
       <div class="pills">
         {#if cond.floorC != null}<span class="pill c">{cond.floorHeld ? 'held at' : 'coldest it gets'} {temp(cond.floorC, units.current, 1)}</span>{/if}
@@ -425,7 +425,7 @@
         {#if watchable && effectiveRisk}<span class="pill {effectiveRisk.level === 'none' ? 'a' : effectiveRisk.level === 'cold' ? 'w' : 'b'}">{effectiveRisk.level === 'none' ? (alertsUnchecked ? 'forecast clear; alerts not checked' : alertsSeen ? 'frost: clear' : 'forecast clear') : effectiveRisk.level === 'cold' ? 'cold night coming' : effectiveRisk.level === 'floor' ? 'reaches its coldest' : effectiveRisk.level === 'warning' ? 'weather warning' : 'frost forecast'}</span>{/if}
         <!-- The due count where it is seen whatever is recorded: it was only in the Last watered card, absent until a first watering (round fifty-nine). -->
         {#if dueHere}<span class="pill w">{dueHere} due</span>{/if}
-        {#if unseen && deep.length}<span class="pill w">{unseen} not seen{missedNow === unseen ? ' at the last audit' : ' in 90 d'}</span>{/if}
+        {#if unseen && deep.length}<span class="pill w">{unseen} not seen{missedNow === unseen ? ' at the last stock check' : ' in 90 d'}</span>{/if}
       </div>
       {/if}
     </div>
@@ -446,7 +446,7 @@
       <label><span>Coldest it gets {tempUnit(units.current)}</span><input id="e-floor" type="text" inputmode="decimal" bind:value={f.floorC} placeholder="the coldest it gets" oninput={() => clearBad('floorC')} aria-invalid={!!bad.floorC} aria-describedby={bad.floorC ? 'e-floor-bad' : undefined} />{#if bad.floorC}<span class="bad small" id="e-floor-bad">{bad.floorC}</span>{/if}</label>
       <!-- A set-point and a bottoming-out figure read oppositely on a cold night: outside reaching a set-point is the heater's job; reaching a bottoming-out figure is the plants' (round forty, own). -->
       <label><span>That is</span><select id="e-floorkind" bind:value={f.floorHeld}><option value="bottoms">what it bottoms out at (unheated)</option><option value="held">held by a heater (its set-point)</option></select></label>
-      <div class="wide grp" id="e-grp-light"><h3>Light</h3><p class="small muted">At the plant: a phone's light-meter app reads lux at the leaf at midday; a grow light's sheet gives µmol/m²/s at a stated distance. A daylight reading is one moment's light, and the comparison reads it as held for the hours given.</p></div>
+      <div class="wide grp" id="e-grp-light"><h3>Light</h3><p class="small muted">At the plant: a phone's light-meter app reads lux at the leaf at midday; a grow light's sheet gives µmol/m²/s at a stated distance. A daylight reading is one moment's light, and the comparison reads it as held for the hours given. Light × hours gives this space's DLI, in mol/m²/day, which a plant's page sets beside its habitat's.</p></div>
       <label><span>{#if lightIn === 'lux'}Light in lux{:else}<span style="text-transform: none">µ</span>mol/m²/s of light{/if}</span><input id="e-ppfd" type="text" inputmode="decimal" bind:value={f.ppfd} oninput={() => clearBad('ppfd')} aria-invalid={!!bad.ppfd} aria-describedby={bad.ppfd ? 'e-ppfd-bad' : 'e-ppfd-in'} />{#if bad.ppfd}<span class="bad small" id="e-ppfd-bad">{bad.ppfd}</span>{/if}</label>
       <!-- A light meter's reading in lux, turned to µmol/m²/s as it is saved (round 127; SPECIES 20): × 0.0185, Apogee Instruments' factor for sunlight, daylight through glass taken as sunlight. -->
       <label><span>Light typed in</span><select id="e-ppfd-unit" bind:value={lightIn} onchange={() => clearBad('ppfd')}><option value="umol">µmol/m²/s</option><option value="lux">lux (saved as µmol/m²/s × 0.0185)</option></select><span class="small muted" id="e-ppfd-in">{lightIn === 'lux' ? "A reading in lux is saved as µmol/m²/s: × 0.0185, Apogee Instruments' factor for sunlight, daylight through glass taken as sunlight." : ''}</span></label>
@@ -458,7 +458,7 @@
         {#each MONTHS as m, i (i)}<label class="mo"><input type="checkbox" checked={(f.dryMonths ?? inheritedDry ?? []).includes(i + 1)} onchange={(e) => { const on = (e.currentTarget as HTMLInputElement).checked; const base = f.dryMonths ?? [...(inheritedDry ?? [])]; f.dryMonths = on ? [...new Set([...base, i + 1])] : base.filter((x) => x !== i + 1); }} />{m}</label>{/each}
         {#if f.dryMonths !== null}<button type="button" class="linkish small" onclick={() => (f.dryMonths = null)}>Inherit again</button>{/if}
       </fieldset>
-      <div class="wide grp" id="e-grp-where"><h3>Where it is</h3><p class="small muted">Indoors leaves the space out of the frost watch. A position is sent with the frost watch's forecast, and with no site set Today offers it as your site.</p></div>
+      <div class="wide grp" id="e-grp-where"><h3>Where it is</h3><p class="small muted">Indoors leaves the space out of the frost watch. A position is sent with the frost watch's forecast, and with no location set Today offers it as your location.</p></div>
       <label><span>Indoors?</span><select id="e-indoor" bind:value={f.indoor}><option value="">Inherit{cond.indoorByKind && loc?.indoor == null ? ` (indoors: ${cond.from.indoor === loc?.name ? "by its kind" : `by ${cond.from.indoor}`})` : ""}</option><option value="yes">Yes</option><option value="no">No</option></select></label>
       <label><span>Latitude</span><input id="e-lat" type="text" inputmode="decimal" bind:value={f.lat} oninput={() => clearBad('lat', 'lon')} aria-invalid={!!bad.lat} aria-describedby={bad.lat ? 'e-lat-bad' : undefined} />{#if bad.lat}<span class="bad small" id="e-lat-bad">{bad.lat}</span>{/if}</label>
       <label><span>Longitude</span><input id="e-lon" type="text" inputmode="decimal" bind:value={f.lon} oninput={() => clearBad('lon', 'lat')} aria-invalid={!!bad.lon} aria-describedby={bad.lon ? 'e-lon-bad' : undefined} />{#if bad.lon}<span class="bad small" id="e-lon-bad">{bad.lon}</span>{/if}</label>
@@ -482,7 +482,7 @@
     {#if deep.length}<button class="btn" type="button" onclick={() => { menuOpen = false; void waterAll('feed'); }} aria-disabled={!!busy}>Feed all</button>{/if}
     {#if deep.length}<button class="btn" type="button" id="cold-space" onclick={() => { menuOpen = false; startCold(); }}>Record a cold night here</button>{/if}
     {#if movable.length}<button class="btn" type="button" onclick={() => { menuOpen = false; startMove(); }} disabled={movingIn}>Move plants here</button>{/if}
-    <a class="btn" href="/propagation/new?loc={id}" onclick={(e) => addLeavesExample(e, `/propagation/new?loc=${id}`)}>Start a batch here</a>
+    <a class="btn" href="/propagation/new?loc={id}" onclick={(e) => addLeavesExample(e, `/propagation/new?loc=${id}`)}>New batch here</a>
     <a class="btn" href="/labels?loc={id}">Labels</a>
     {#if deep.length}<a class="btn" id="select-these" href="/plants?place={encodeURIComponent(id)}&select=1">Select</a>{/if}
     <button class="btn" type="button" onclick={() => { menuOpen = false; startEdit(); }}>Edit</button>
@@ -521,7 +521,7 @@
   {/if}
 
   {#if nothingRecorded}
-    <p class="empty" style="margin: 14px 0 0">Nothing recorded here yet: how cold it gets, light, watering or audit. <button class="linkish" type="button" onclick={startEdit}>Set the coldest it gets and the light</button>{#if !watchable && cond.indoor !== true}, and coordinates for frost watch{/if}.</p>
+    <p class="empty" style="margin: 14px 0 0">Nothing recorded here yet: how cold it gets, light, watering or stock check. <button class="linkish" type="button" onclick={startEdit}>Set the coldest it gets and the light</button>{#if !watchable && cond.indoor !== true}, and coordinates for frost watch{/if}.</p>
   {:else}
   <!-- Round 123 (MYPLANTS 30): the three conditions as figures, each "from <space>" when inherited; one set nowhere is not shown. -->
   {#if cond.floorC != null || cond.waterDays != null || cond.dryMonths?.length}
@@ -542,7 +542,7 @@
 
   {#if watchable}
     <div class="secrule"><h2>Frost watch</h2><div class="line"></div></div>
-    {#if bySite}<p class="small muted" id="frost-site">Forecast for your site, set in <a href="/settings#site">Settings</a>; <button type="button" class="linkish" onclick={startEdit}>give this space coordinates</button> to watch it on its own.</p>{/if}
+    {#if bySite}<p class="small muted" id="frost-site">Forecast for your location, set in <a href="/settings#site">Settings</a>; <button type="button" class="linkish" onclick={startEdit}>give this space coordinates</button> to watch it on its own.</p>{/if}
     {#if forecastErr}<div class="notice">{forecastErr}</div>
     {:else if !forecast}<p class="muted">Fetching the forecast…</p>
     {:else}
@@ -550,7 +550,7 @@
       <p class="small muted">{forecast.attribution.join(' · ')}. <a href="/today#frost">Full forecast</a>.</p>
     {/if}
   {:else if cond.indoor !== true && !nothingRecorded}
-    <p class="small muted" style="margin-top: 10px"><button type="button" class="linkish" onclick={startEdit}>Add coordinates</button> to this space (or a parent), or set your site in <a href="/settings#site">Settings</a>, to watch the forecast for frost.</p>
+    <p class="small muted" style="margin-top: 10px"><button type="button" class="linkish" onclick={startEdit}>Add coordinates</button> to this space (or a parent), or set your location in <a href="/settings#site">Settings</a>, to watch the forecast for frost.</p>
   {/if}
 
   {#if cond.lat != null || cond.altM != null || loc.notes || cond.waterDays || cond.dryMonths?.length}
@@ -574,9 +574,9 @@
     </div>
   {/if}
 
-  <div class="secrule"><h2>{auditing ? 'Audit: tick what you can see' : `Plants${kids.length ? ' (including spaces inside)' : ''}`}</h2><div class="line"></div><span class="n">{deep.length}</span></div>
+  <div class="secrule"><h2>{auditing ? 'Stock check: tick what you can see' : `Plants${kids.length ? ' (including spaces inside)' : ''}`}</h2><div class="line"></div><span class="n">{deep.length}</span></div>
   {#if !deep.length}
-    <div class="cult"><div class="none">Nothing here yet. <a href="/plants/new?loc={id}" onclick={(e) => addLeavesExample(e, `/plants/new?loc=${id}`)}>Add a plant here</a>, <a href="/propagation/new?loc={id}" onclick={(e) => addLeavesExample(e, `/propagation/new?loc=${id}`)}>start a batch here</a>, or bring plants in with Move plants here, in the ··· menu.</div></div>
+    <div class="cult"><div class="none">Nothing here yet. <a href="/plants/new?loc={id}" onclick={(e) => addLeavesExample(e, `/plants/new?loc=${id}`)}>Add a plant here</a>, <a href="/propagation/new?loc={id}" onclick={(e) => addLeavesExample(e, `/propagation/new?loc=${id}`)}>make a new batch here</a>, or bring plants in with Move plants here, in the ··· menu.</div></div>
   {:else}
     <div class="rows" class:auditrows={auditing}>
       {#each deep as a (a.id)}
@@ -589,10 +589,10 @@
         {:else}
           <a class="azrow accrow row" href={plantHref(a)}>
             <!-- "Never audited" is said only once this place has had an audit: before the first, every row said it, which read as a reproach on a new grower's first bench (round forty-nine, 3). -->
-            {#if lastAudit || ds != null}<span class="dot statedot {missed ? 'wake' : ds == null ? '' : ds > 90 ? 'wake' : 'grow'}" role="img" aria-label={ds == null ? 'never audited' : ds > 90 ? `not seen for ${ds} days` : `seen ${ds} days ago`} title={ds == null ? 'never audited' : ds > 90 ? `not seen for ${ds} days` : `seen ${ds} days ago`}></span>{:else}<span class="dot statedot" aria-hidden="true"></span>{/if}
+            {#if lastAudit || ds != null}<span class="dot statedot {missed ? 'wake' : ds == null ? '' : ds > 90 ? 'wake' : 'grow'}" role="img" aria-label={ds == null ? 'never checked' : ds > 90 ? `not seen for ${ds} days` : `seen ${ds} days ago`} title={ds == null ? 'never checked' : ds > 90 ? `not seen for ${ds} days` : `seen ${ds} days ago`}></span>{:else}<span class="dot statedot" aria-hidden="true"></span>{/if}
             <span><span class="nm"><span class="accno lead">{accNo(a)}</span><PlantName plant={a} /></span><span class="fam">{a.locationId !== id ? collection.location(a.locationId!)?.name ?? '' : ''}</span></span>
-            <span class="fig" class:due={missed || (ds != null && ds > 90)}>{missed ? `not seen at the audit of ${missedAt}` : ds == null ? (lastAudit ? 'never audited' : '') : ds > 90 ? `not seen for ${ds} days` : ds === 0 ? 'seen today' : ds === 1 ? 'seen yesterday' : `seen ${ds} d ago`}</span>
-            {#if missed || (ds != null && ds > 90) || (ds == null && lastAudit)}<span class="fam due phoneonly">{missed ? `not seen at the audit of ${missedAt}` : ds == null ? 'never audited' : `not seen for ${ds} days`}</span>{:else if ds != null && ds <= 1}<span class="fam phoneonly">{ds === 0 ? 'seen today' : 'seen yesterday'}</span>{/if}
+            <span class="fig" class:due={missed || (ds != null && ds > 90)}>{missed ? `not seen at the stock check of ${missedAt}` : ds == null ? (lastAudit ? 'never checked' : '') : ds > 90 ? `not seen for ${ds} days` : ds === 0 ? 'seen today' : ds === 1 ? 'seen yesterday' : `seen ${ds} d ago`}</span>
+            {#if missed || (ds != null && ds > 90) || (ds == null && lastAudit)}<span class="fam due phoneonly">{missed ? `not seen at the stock check of ${missedAt}` : ds == null ? 'never checked' : `not seen for ${ds} days`}</span>{:else if ds != null && ds <= 1}<span class="fam phoneonly">{ds === 0 ? 'seen today' : 'seen yesterday'}</span>{/if}
           </a>
         {/if}
       {/each}
@@ -603,7 +603,7 @@
         <button class="btn" id="audit-clear" type="button" onclick={() => tickAll(false)} disabled={!tickedN}>Clear</button>
         <span class="small muted">{tickedN} of {deep.length} ticked</span>
         {#if confirmCancel}<span class="small">Drop the {tickedN} tick{tickedN === 1 ? '' : 's'}?</span><button class="btn" id="audit-cancel-yes" type="button" onclick={cancelAudit}>Yes, cancel</button><button class="btn" type="button" onclick={keepAuditing}>Keep going</button>{:else}<button class="btn" id="audit-cancel" type="button" onclick={cancelAudit}>Cancel</button>{/if}
-        <button class="btn pri" onclick={finishAudit}>Finish audit</button>
+        <button class="btn pri" onclick={finishAudit}>Finish stock check</button>
       </p>
     {:else if auditResult}
       <p class="small auditresult" role="status" id="audit-result">{auditResult}</p>
@@ -616,7 +616,7 @@
     <li><a href="/labels?space={encodeURIComponent(id)}" id="space-label"><span class="t">A label for this space</span><span class="small muted">its code opens this page; one scan for a bench, as a plant's label is one for a pot</span></a></li>
     <!-- Round 211 (85.5): a photograph of each plant here, one after the other, each also counted as seen. -->
     {#if deep.some((a) => a.status === 'growing')}<li><a href="/plants/round?space={encodeURIComponent(id)}" id="space-photo-round"><span class="t">Photo round</span><span class="small muted">photograph each plant here in turn; each photographed is counted as seen</span></a></li>{/if}
-    {#if deep.length}<li><button type="button" id="audit-start" onclick={startAudit}><span class="t">Audit</span><span class="small muted">tick what you can see · {lastAudit ? `last done ${lastAudit}` : 'never audited'}</span></button></li>{/if}
+    {#if deep.length}<li><button type="button" id="audit-start" onclick={startAudit}><span class="t">Stock check</span><span class="small muted">tick what you can see · {lastAudit ? `last done ${lastAudit}` : 'never checked'}</span></button></li>{/if}
   </ul>
   {/if}
   {#if confirmRemove}

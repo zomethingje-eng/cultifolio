@@ -177,6 +177,9 @@
           <span class="faint">{p.w}×{p.h}</span>
           <!-- Said when the photograph changes, so an arrow key or a swipe is heard as well as seen (round fifty-nine). -->
           {#if photos.length > 1}<span class="faint" aria-live="polite" aria-atomic="true"><span class="sr">{photoLabel(p)}{', '}</span>{index + 1} of {photos.length}</span>{/if}
+          <!-- Round 219 (the review hand-off's 84.10): on a phone, where the side arrows are not drawn, Previous and Next are
+               buttons beside the count, so a swipe (which VoiceOver and TalkBack take for themselves) is not the only way. -->
+          {#if photos.length > 1}<span class="phonenav"><button class="btn small" type="button" data-ctl="prev-bar" onclick={() => go(-1)}>‹ Previous</button><button class="btn small" type="button" data-ctl="next-bar" onclick={() => go(1)}>Next ›</button></span>{/if}
         </div>
         <div class="acts">
           <button class="btn small" type="button" data-ctl="edit" onclick={startEdit}>Caption / date</button>
@@ -219,5 +222,9 @@
   .lb .btn { background: rgba(255, 255, 255, 0.1); color: #fff; border-color: transparent; }
   .lb .btn.pri { background: var(--accent); color: var(--on-accent); }
   .lb .btn.danger { color: #f0a08c; }
-  @media (max-width: 640px) { .stage { padding: 52px 10px 6px; } .nav { display: none; } }
+  .phonenav { display: none; gap: 6px; }
+  @media (max-width: 640px) { .stage { padding: 52px 10px 6px; } .nav { display: none; } .phonenav { display: inline-flex; } }
+  /* Round 219 (84.10): the ring on the viewer's near-black ground is the dark theme's light green in either theme; the
+     light theme's accent was 2.5 to 1 there. */
+  .lb :global(:focus-visible) { outline-color: #8fcfb0; }
 </style>

@@ -57,7 +57,9 @@
 {#if y && scale}
   <figure class="lows" class:measured={figW > 0} bind:clientWidth={figW} style="--fsu: {fsu}px">
     {#if narrow}<p class="lowskey" aria-hidden="true"><span class="km">mean {t(y.meanC)}{zone ? `, zone ${zone}` : ''}</span> <span class="kf">1 night in 100 is colder</span></p>{/if}
-    <svg viewBox="0 0 {W} {H}" role="img" aria-labelledby="lows-cap" preserveAspectRatio="xMinYMin meet">
+    <svg viewBox="0 0 {W} {H}" role="img" aria-labelledby="lows-title" preserveAspectRatio="xMinYMin meet">
+      <!-- A short name; the figure's caption, read with the figure, is the description (round 219; it was read three times). -->
+      <title id="lows-title">The lowest night of each year, {y.from} to {y.to}</title>
       {#each scale.ticks as v, i (v)}
         <line x1={L} x2={W - R} y1={yOf(v)} y2={yOf(v)} class="grid" />
         <text x={L - 6} y={yOf(v) + 4 * (narrow ? u : 1)} class="tick" text-anchor="end">{scale.labels[i]}</text>

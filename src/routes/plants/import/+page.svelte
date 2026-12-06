@@ -34,6 +34,8 @@
   import { keepImport, forgetImport } from '$lib/import/undo';
   import { backupReminder } from '$lib/ui/backup-reminder.svelte';
   import { sync } from '$lib/db/open';
+  /** Safari's autocorrect off on the pasted lists (round 219; 84.6): it rewrote Latin names. Spread, since Svelte's types know it on an input but not a textarea. */
+  const NO_AUTOCORRECT: Record<string, string> = { autocorrect: 'off' };
 
   onMount(() => { void collection.load(); });
   $effect(() => {
@@ -517,7 +519,7 @@
 {#if mode === 'paste'}
   <div class="cult form">
     <label class="full"><span class="lab">One plant per line</span>
-      <textarea id="imp-text" rows="10" bind:value={text} spellcheck="false" placeholder={'Monstera deliciosa\nHaworthia truncata; Lime Green\nGymnocalycium ragonesei; ; 2024-0031; club sale; two heads'}></textarea>
+      <textarea id="imp-text" rows="10" bind:value={text} spellcheck="false" {...NO_AUTOCORRECT} placeholder={'Monstera deliciosa\nHaworthia truncata; Lime Green\nGymnocalycium ragonesei; ; 2024-0031; club sale; two heads'}></textarea>
       <span class="hint">The name, then if you like: cultivar; number; where it came from; notes, each after a semicolon. Leave a part empty to skip it. Columns copied from a spreadsheet work too.</span>
     </label>
     <p class="hint full">The same for every line:</p>
@@ -531,7 +533,7 @@
   <div class="cult form">
     <label class="full"><span class="lab">A spreadsheet saved as CSV</span><input id="imp-file" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" onchange={onFile} /><span class="hint">In your spreadsheet: File, then Save as or Download, then CSV. A Cultifolio plants.csv reads back as it is, its batch links and photographs apart.</span></label>
     <details class="full" id="imp-csv-paste-box"><summary class="small">Or paste the sheet's text</summary>
-      <textarea id="imp-csv-text" rows="6" bind:value={csvText} spellcheck="false" placeholder={'number,species,location,acquired\n2024-0001,Copiapoa cinerea,Greenhouse › Bench 1,2024-05-01'}></textarea>
+      <textarea id="imp-csv-text" rows="6" bind:value={csvText} spellcheck="false" {...NO_AUTOCORRECT} placeholder={'number,species,location,acquired\n2024-0001,Copiapoa cinerea,Greenhouse › Bench 1,2024-05-01'}></textarea>
       <button class="btn small" type="button" id="imp-csv-read" onclick={readPastedSheet} disabled={!csvText.trim()}>Read it</button>
     </details>
     {#if sheetMsg}<p class="bad full" role="alert">{sheetMsg}</p>{/if}

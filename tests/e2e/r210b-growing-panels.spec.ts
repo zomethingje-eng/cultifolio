@@ -51,7 +51,7 @@ const panels = (page: Page) => page.locator('#growing-panels');
 test('r210b 1: four panels, the closing line, and the cards under one fold with nothing lost @phone', async ({ page }) => {
   await page.goto(SLUG); await ready(page);
   const p = panels(page);
-  await expect(p.locator('section.panel h3')).toHaveText(['Outdoors at your site', 'In your greenhouse', 'On your windowsill', 'Under your lights']);
+  await expect(p.locator('section.panel h3')).toHaveText(['Outdoors at your location', 'In your greenhouse', 'On your windowsill', 'Under your lights']);
   await expect(page.locator('#growing-closing')).toHaveText('It compares. It does not say what the plant will do. Your figures stay on this device.');
   const boxes = await p.locator('section.panel').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ x: Math.round(r.x), y: Math.round(r.y) })));
   const phone = (page.viewportSize()?.width ?? 1280) < 701;
@@ -76,7 +76,7 @@ test('r210b 2: Outdoors is set in place; its sentences are the year panel\'s, an
   await page.route('**/api/site-climate?**', (r) => { asked.push(new URL(r.request().url()).search); return r.fulfill({ status: 200, contentType: 'application/gzip', body: tile() }); });
   await page.goto(SLUG); await ready(page);
   const out = page.locator('#growing-outdoors');
-  await expect(out).toContainText('No site set on this device');
+  await expect(out).toContainText('No location set on this device');
   expect(asked).toEqual([]);
   const at = page.url();
   await out.locator('#gp-lat').fill('51.48');
@@ -93,12 +93,12 @@ test('r210b 2: Outdoors is set in place; its sentences are the year panel\'s, an
   // Yours, printed: the read-out, the slider's words, the legend.
   await expect(page.locator('#year-readout')).toContainText(/nights .*· yours (3\.0|10\.0) °C/);
   await expect(page.locator('#year-panel .charts')).toHaveAttribute('aria-valuetext', /nights .* \(yours (3\.0|10\.0) °C\)/);
-  await expect(page.locator('#yours-key')).toContainText("your site's days");
+  await expect(page.locator('#yours-key')).toContainText("your location's days");
   await page.locator('#year-panel').getByRole('button', { name: 'Table', exact: true }).click();
   const head = page.locator('#year-panel table.bymonth thead th');
   await expect(head.filter({ hasText: 'Yours, night' })).toHaveCount(1);
   await expect(head.filter({ hasText: 'Yours, rain' })).toHaveCount(1);
-  await expect(page.locator('#yours-caption')).toContainText('CHELSA V2.1, 1981–2010, the 0.05° cell holding your site');
+  await expect(page.locator('#yours-caption')).toContainText('CHELSA V2.1, 1981–2010, the 0.05° cell holding your location');
   const nightCol = await page.locator('#year-panel table.bymonth tbody tr').evaluateAll((rows) => rows.map((r) => r.querySelectorAll('td.ycol')[1]?.textContent));
   expect(nightCol).toEqual(['3', '3', '3', '10', '10', '10', '10', '10', '10', '10', '3', '3']); // the site's months, January first
 });
@@ -152,7 +152,7 @@ test('r210b 5: no panel says the plant needs, tolerates, is hardy or will do any
   await seed(page, [...space('gh', { name: 'Glasshouse', type: 'greenhouse', floorC: 5, floorHeld: true }), ...space('ws', { name: 'Kitchen sill', type: 'windowsill', ppfd: 296, lightHours: 8, floorC: 15 }), ...space('sh', { name: 'Shelf 1', type: 'shelf', ppfd: 300, lightHours: 14 })]);
   await page.goto('/settings'); await ready(page);
   await page.fill('#site-lat', '51.48'); await page.fill('#site-lon', '-0.29');
-  await page.getByRole('button', { name: 'Save site', exact: true }).click();
+  await page.getByRole('button', { name: 'Save location', exact: true }).click(); // 'Save site' until round 225 (84.16)
   await page.goto(SLUG); await ready(page);
   await expect(page.locator('#growing-outdoors p[data-k=nights]')).toBeVisible();
   await expect(page.locator('#growing-lights p[data-k=lamp]')).toBeVisible();

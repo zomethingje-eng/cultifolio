@@ -82,8 +82,8 @@ test('r85e 4: the figures by month are twelve rows, whole on a desktop and on pa
   await yp.getByRole('button', { name: 'Its months', exact: true }).click();
   const rows = yp.locator('table.wx tbody tr');
   await expect(rows).toHaveCount(12); // r85base: 5
-  await expect(rows.first().locator('td').first()).toHaveText('Jan');
-  await expect(yp.locator('table.wx thead th')).toHaveText(['Month', 'Day °C', 'Night °C', 'Day to night °C', 'Rain mm', 'DLI', 'RH %', 'VPD kPa', 'Wind m/s', 'Day h']); // round 118: SPECIES 19's columns
+  await expect(rows.first().locator('th[scope="row"]')).toHaveText('Jan'); // round 219 (84.4): the month is its row's header
+  await expect(yp.locator('table.wx thead th')).toHaveText(['Month', 'Day °C', 'Night °C', 'Day to night °C', 'Rain mm', 'Light, DLI', 'Humidity, %', 'Dryness of the air, kPa', 'Wind m/s', 'Day h']); // round 118: SPECIES 19's columns
   const fits = () => yp.locator('.scroll-x').evaluate((e) => e.scrollWidth <= e.clientWidth + 1);
   expect(await fits()).toBe(true); // r85base: 1,430 px in 980
   await page.emulateMedia({ media: 'print' });

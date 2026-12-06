@@ -22,7 +22,7 @@ import { vault } from '$lib/db/open';
  * The grower's own collection holds nothing: its log folds to no record at all, live or removed, and no frost site is set
  * (round sixty-seven; triage-66 V4; S-A2, R45-20, IND-3). The test was the layout's grower test and a place (round
  * sixty-three, V2), and the example opened over a grower's frost site, a species' own notes, a removed plant and a
- * numbering scheme, telling them "No site set" or "Your own starts when you add a plant". Nor is a device empty whose
+ * numbering scheme, telling them "No location set" or "Your own starts when you add a plant". Nor is a device empty whose
  * records are all held (stamped ahead of its clock) or parked, which Today says as "N changes waiting", or one with sync
  * set up, which is a grower's device whose records may still be on their way (round sixty-three, the fix pass; R1, 2 and
  * 5). Meaningful only once the collection is open and sync's key has been read (`example.settled`), and only outside the

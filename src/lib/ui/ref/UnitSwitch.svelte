@@ -15,7 +15,7 @@
 </script>
 
 <form class="useg" role="group" aria-label="Units" method="get" action="/api/units"><input type="hidden" name="back" value={back} />
-  <button type="submit" name="units" value="metric" class:on={u !== 'us'} aria-pressed={u !== 'us'} aria-label="°C, Celsius and millimetres" onclick={(e) => { e.preventDefault(); units.set('metric'); }}>°C<span class="lng"> · mm</span></button><span aria-hidden="true">|</span><button type="submit" name="units" value="us" class:on={u === 'us'} aria-pressed={u === 'us'} aria-label="°F, Fahrenheit and inches" onclick={(e) => { e.preventDefault(); units.set('us'); }}>°F<span class="lng"> · in</span></button>
+  <button type="submit" name="units" value="metric" class:on={u !== 'us'} aria-pressed={u !== 'us'} aria-label="°C · mm, Celsius and millimetres" onclick={(e) => { e.preventDefault(); units.set('metric'); }}>°C<span class="lng"> · mm</span></button><span aria-hidden="true">|</span><button type="submit" name="units" value="us" class:on={u === 'us'} aria-pressed={u === 'us'} aria-label="°F · in, Fahrenheit and inches" onclick={(e) => { e.preventDefault(); units.set('us'); }}>°F<span class="lng"> · in</span></button>
 </form>
 
 <style>

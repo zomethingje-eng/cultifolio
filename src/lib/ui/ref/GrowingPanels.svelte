@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * "Growing it" as four comparisons (round 210; the review hand-off's 80, mocks 4a and 4b): Outdoors at your site, In your
+   * "Growing it" as four comparisons (round 210; the review hand-off's 80, mocks 4a and 4b): Outdoors at your location, In your
    * greenhouse, On your windowsill, Under your lights. Each panel holds the sentences the year panel's "Compare with"
    * writes for the same site or space, from the same functions and figures (`$climate/lens-outdoors`, `lens-spaces`,
    * `./lens-bus`), the like-for-like sentence first and its figure in the heavier weight; under its heading, one muted
@@ -124,11 +124,11 @@
 
 <div class="panels" id="growing-panels">
   <section class="panel" id="growing-outdoors" aria-labelledby="gp-out">
-    <h3 id="gp-out">Outdoors at your site</h3>
+    <h3 id="gp-out">Outdoors at your location</h3>
     {#if !siteStore.loaded}
-      <p class="pwho">Your site · opening</p>
+      <p class="pwho">Your location · opening</p>
     {:else if !siteStore.current}
-      <p class="pwho">No site set on this device</p>
+      <p class="pwho">No location set on this device</p>
       <p>Set where you grow to set its year beside the habitat&rsquo;s:</p>
       <p class="prow"><button type="button" class="btn" id="gp-locate" onclick={locate} disabled={locating}>{locating ? 'Locating…' : 'Use my location'}</button></p>
       <div class="prow fields">
@@ -136,16 +136,16 @@
         <label>Longitude <input id="gp-lon" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. -0.12" bind:value={lonIn} /></label>
         <button type="button" class="btn" id="gp-set-site" onclick={setTyped}>Set</button>
       </div>
-      <p class="small muted">North and east are positive, south and west negative. {LOCATION_WHY} For this comparison, only the one-degree square around it is asked of this site. It is the site in <a href="/settings#site">Settings</a>.</p>
+      <p class="small muted">North and east are positive, south and west negative. {LOCATION_WHY} For this comparison, only the one-degree square around it is asked of this site. It is the location in <a href="/settings#site">Settings</a>.</p>
       {#if siteMsg}<p class="small" role="status">{siteMsg}</p>{/if}
     {:else}
-      <p class="pwho">{siteStore.current.name ? `${siteStore.current.name} · ` : 'Your site · '}set on this device</p>
-      {#if siteData === 'loading' || siteData == null}<p class="muted">Reading your site&rsquo;s climate…</p>
-      {:else if siteData === 'sea'}<p>Your site&rsquo;s cell holds no land climate in the grid (it reads as sea), so there is nothing to set beside the habitat&rsquo;s.</p>
-      {:else if siteData === 'unreached'}<p>Your site&rsquo;s climate was not reached just now, so nothing is compared. <button type="button" class="linkish" onclick={() => siteTry++}>Try again</button></p>
+      <p class="pwho">{siteStore.current.name ? `${siteStore.current.name} · ` : 'Your location · '}set on this device</p>
+      {#if siteData === 'loading' || siteData == null}<p class="muted">Reading your location&rsquo;s climate…</p>
+      {:else if siteData === 'sea'}<p>Your location&rsquo;s cell holds no land climate in the grid (it reads as sea), so there is nothing to set beside the habitat&rsquo;s.</p>
+      {:else if siteData === 'unreached'}<p>Your location&rsquo;s climate was not reached just now, so nothing is compared. <button type="button" class="linkish" onclick={() => siteTry++}>Try again</button></p>
       {:else}
         {@render lines(outLines)}
-        <p class="small muted">Your site&rsquo;s figures: CHELSA V2.1, 1981–2010, the 0.05° cell holding your site.</p>
+        <p class="small muted">Your location&rsquo;s figures: CHELSA V2.1, 1981–2010, the 0.05° cell holding your location.</p>
         {@render charts('outdoors', null)}
       {/if}
     {/if}
@@ -209,7 +209,7 @@
         <thead><tr><th scope="col">µmol/m²/s at the plant</th>{#each LAMP_HOURS as h (h)}<th scope="col">{h} h</th>{/each}</tr></thead>
         <tbody>{#each table.rows as r, i (r.label)}{#if r.share === 0.5 || r.share === 1 || r.share == null || (mark && mark[0] === i)}<tr><th scope="row">{r.label}</th>{#each r.cells as c, j (j)}<td class:mine={mark?.[0] === i && mark?.[1] === j}>{c}{#if mark?.[0] === i && mark?.[1] === j}<span class="sr"> (your lamp)</span>{/if}</td>{/each}</tr>{/if}{/each}</tbody>
       </table></div>
-      <p class="muted">Its darkest month, {table.dark.toFixed(1)} mol a day, is the least light the habitat&rsquo;s open sky gives in any month.</p>
+      <p class="muted">Its darkest month, {table.dark.toFixed(1)} mol/m²/day, is the least light the habitat&rsquo;s open sky gives in any month.</p>
     {:else}
       <p>The habitat&rsquo;s light is not in its figures, so no lamp table is made.</p>
     {/if}

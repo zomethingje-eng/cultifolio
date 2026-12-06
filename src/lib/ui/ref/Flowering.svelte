@@ -16,7 +16,7 @@
 </script>
 
 <section class="flower" aria-labelledby="flowering-t" id="flowering">
-  <h3 class="fh" id="flowering-t">Flowering by month{#if v.state === 'read' && v.few && v.total}<span class="few" id="flowering-few">from few records: {v.total}</span>{/if}</h3>
+  <h3 class="fh" id="flowering-t">Flowering by month{#if v.state === 'read' && v.few && v.total}<span class="sr">, </span><span class="few" id="flowering-few">from few records: {v.total}</span>{/if}</h3>
   {#if v.state === 'not-asked'}
     <p class="small muted" id="flowering-not-asked">Not asked: {v.why}.</p>
   {:else if v.state === 'not-checked'}

@@ -64,7 +64,7 @@
   import { plantHref, batchHref } from '$lib/db/links';
   import PlantName from '$lib/ui/PlantName.svelte';
   import { plantLabel } from '$lib/ui/plant-label';
-  import { readerLat } from '$lib/ui/site.svelte';
+  import { readerLat, readerFrom } from '$lib/ui/site.svelte';
   import { habitatMonth } from '$climate/habitat-month';
   import type { Accession } from '$lib/db/types';
   import PhotoTimeline from '$lib/ui/grow/PhotoTimeline.svelte'; // round sixty, agent F: the photo strip; by its own path, not the barrel (round sixty-one; a11y 3)
@@ -457,7 +457,9 @@
     const southHere = (hereLat ?? 40) < 0;
     const here = runs(forReader(y, hereLat ?? 40), 'short');
     const home = `${runs(y.growMonths, 'short')} (${y.south ? 'S' : 'N'})`;
-    const shift = `shifted to ${cond?.lat != null ? 'this space' : hereLat != null ? 'your site' : 'the north'}${hereLat == null ? ' (no site set)' : ''}: ${here}`;
+    // Named by where the hemisphere came from (round 225; 84.13): a hemisphere the grower chose is said as theirs.
+    const from = cond?.lat != null ? 'space' : readerFrom(collection.locations);
+    const shift = `shifted to ${from === 'space' ? 'this space' : from === 'site' ? 'your location' : from === 'choice' ? 'your hemisphere, as you said' : from === 'spaces' ? "your spaces' hemisphere" : 'the north'}${from == null ? ' (no location or hemisphere set)' : ''}: ${here}`;
     // The median year's total, named as that: the species page's glance card shows the median of the cells' own yearly
     // totals, a different figure (round sixty-three; the fix pass, R2 1).
     if (y.none) return { label: 'No season to read', note: `${rain(y.annualMm, u)} of rain in the median year and a flat temperature curve (${deltaT(y.rangeT, u)} of range): no rainy season and no cooler half (CHELSA).` };
@@ -1309,14 +1311,14 @@
       <label><span>What it is</span><select id="ed-kind" bind:value={f.nameKind}>{#if !['species', 'cultivar', 'hybrid'].includes(f.nameKind)}<option value={f.nameKind}>{f.nameKind} (a kind this version of the app does not know)</option>{/if}<option value="species">A species</option><option value="cultivar">A cultivar (of the species, or of the genus when no species is named)</option><option value="hybrid">A hybrid (filed under the genus)</option></select></label>
       {#if f.nameKind === 'hybrid'}<label><span>Parentage</span><input id="ed-parentage" type="text" bind:value={f.parentage} placeholder="Seed parent × pollen parent" /></label>{/if}
       <label><span>Name as received</span><input id="ed-recv" type="text" bind:value={f.nameAsReceived} /></label>
-      <label><span>Field number</span><input id="ed-fn" type="text" bind:value={f.fieldNumber} /></label>
+      <label><span>Field number</span><input id="ed-fn" type="text" autocapitalize="characters" autocorrect="off" spellcheck="false" bind:value={f.fieldNumber} /></label>
       <label><span>Provenance <span class="hint">wild-collected, raised from wild seed (F1), or from cultivated plants</span></span><select id="ed-prov" aria-describedby={edIdentMsg ? 'ed-ident-bad' : undefined} bind:value={f.provenance}>{#if !['unknown', 'wild', 'f1', 'fn', 'veg'].includes(f.provenance)}<option value={f.provenance}>{f.provenance} (a word this version of the app does not know)</option>{/if}<option value="unknown">Not stated</option><option value="wild">Wild-collected</option><option value="f1">F1: raised from wild-collected seed</option><option value="fn">Cultivated seed (Fn)</option><option value="veg">Vegetative</option></select></label>
       <!-- ITF2's codes, the collection and the identification (round eighty-seven, t1; $core/identity). A code this version does not know is kept as it is. -->
       <!-- The collection standard's fields under "Collector's record", closed unless one is filled (round 181; the review hand-off's 75.12): database words leave the everyday form, nothing is removed. -->
       <details class="wide recfold" id="ed-collector-rec" bind:open={recOpen}><!-- bound: opened by the grower, it stays open through a refused save, which re-drew it closed --><summary class="small">Collector's record (ITF2): provenance type, collector, earlier holders, identification</summary><div class="recgrid">
       <label><span>Provenance type (ITF2)</span><select id="ed-prot" bind:value={f.provType}>{#if f.provType && !(PROV_TYPES as readonly string[]).includes(f.provType)}<option value={f.provType}>{f.provType} (a code this version of the app does not know)</option>{/if}<option value="">{ident?.provTypeRead && ident.provType && !a.provType ? `Not stated (read as ${ident.provType} from the provenance)` : 'Not stated'}</option>{#each PROV_TYPES as c}<option value={c}>{PROV_TYPE_LABEL[c]}</option>{/each}</select></label>
       <label><span>Propagation history (ITF2)</span><select id="ed-prohis" bind:value={f.propHistory}>{#if f.propHistory && !(PROP_HISTORIES as readonly string[]).includes(f.propHistory)}<option value={f.propHistory}>{f.propHistory} (a code this version of the app does not know)</option>{/if}<option value="">{ident?.propHistoryRead && ident.propHistory && !a.propHistory ? `Not stated (read as ${ident.propHistory} from the provenance)` : 'Not stated'}</option>{#each PROP_HISTORIES as c}<option value={c}>{PROP_HISTORY_LABEL[c]}</option>{/each}</select></label>
-      <label><span>Collector</span><input id="ed-collector" type="text" maxlength="200" bind:value={f.collector} placeholder="e.g. Brack, S." /></label>
+      <label><span>Collector</span><input id="ed-collector" type="text" autocapitalize="words" autocorrect="off" maxlength="200" bind:value={f.collector} placeholder="e.g. Brack, S." /></label>
       <label><span>Collected</span><input id="ed-collected" type="text" maxlength="10" bind:value={f.collected} placeholder="2019-03-07, 2019-03 or 2019" /></label>
       <!-- Round 205 (the review hand-off's 85.3): where it, or its seed, was collected. -->
       <label class="wide"><span>Locality (where it or its seed was collected)</span><input id="ed-locality" type="text" maxlength={LOCALITY_MAX} bind:value={f.locality} placeholder="e.g. N of Taltal, Chile" /></label>
@@ -1360,7 +1362,7 @@
 
   {#if moving && a.status !== 'dead'}
     <div class="cult evform">
-      <div class="sum">Move to <span class="hint">records a move on the timeline</span></div>
+      <div class="sum">Move to <span class="hint">records a move in the Log</span></div>
       <div class="fields"><LocationPicker bind:value={moveTo} id="mv-loc" label="Move to" /><div class="actions"><button class="btn" type="button" onclick={() => (moving = false)}>Cancel</button><button class="btn pri" type="button" onclick={doMove} aria-disabled={moveBusy}>Move</button></div></div>
     </div>
   {/if}
@@ -1385,7 +1387,7 @@
   {#if logOpen}
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
     <form class="cult evform" onsubmit={async (e) => { e.preventDefault(); const label = EVENT_LABEL[et]; try { await addEvent(e); } catch { return; } closeLog(recordedText(label)); }} onkeydown={(e) => { if (e.key === 'Escape') { e.preventDefault(); closeLog(undefined, 'back'); } }}>
-      <div class="sum">{#if correcting}Correct: {EVENT_LABEL[et]} <span class="hint">saved over the same line, in its place</span>{:else}Record: {EVENT_LABEL[et]} <span class="hint">goes on the timeline below</span>{/if}</div>
+      <div class="sum">{#if correcting}Correct: {EVENT_LABEL[et]} <span class="hint">saved over the same line, in its place</span>{:else}Record: {EVENT_LABEL[et]} <span class="hint">goes in the Log below</span>{/if}</div>
       <div class="fields">
         <!-- Each field with a visible name: the placeholders were the only ones, and went as soon as a word was typed (round fifty-eight; the accessibility review). -->
         <div class="row evrow">
@@ -1466,7 +1468,7 @@
   <details class="hab" id="habitat">
     <summary class="secrule"><h2>{#if compared}How it compares: <SpeciesName name={compared} />'s habitat and this space{:else}How it compares: the habitat and this space{/if}</h2><div class="line"></div><span class="n">{a.locationId && collection.placeOf(a.locationId) ? collection.locationName(a.locationId) : ''}</span></summary>
     <div class="cards">
-      <div class="card"><div class="lab">Habitat rain season</div><div class="val" style="font-family: var(--ui); font-size: var(--fs-lg); font-weight: 700">{#if !season && dossier && recordsUnchecked(dossier)}<NotChecked what="Climate" why={NO_GBIF_SENTENCE} />{:else if !season && dossier?.climate.status === 'refused'}<NotChecked what="Climate" why={detailSentence(dossier.climate.detail, 'A source did not answer when the species page was built').replace('when this page was built', 'when the species page was built')} />{:else}{season ? season.label : dossier?.climate.status === 'pending' ? 'Climate pending' : dossier ? 'No habitat climate' : ref === 'unreachable' ? (refused ? 'Reference refused' : 'Reference not reached') : ref === 'none' ? (kind === 'hybrid' ? 'A hybrid' : notStated ? 'No species named' : 'No species page') : '…'}{/if}</div><div class="sub">{#if season}{season.note} <a href="/species/{speciesHref}#s-cultivation">The sheet</a>.{:else if dossier && recordsUnchecked(dossier)}No season is read: the species page has no habitat climate, for that reason.{:else if dossier?.climate.status === 'refused'}No season is read from an answer that was not given.{:else if dossier?.climate.status === 'pending'}The habitat climate for this species has not been derived yet.{:else if dossier}Nothing to read a season from{dossier.climate.status === 'none' && dossier.climate.detail ? `: ${climateReason(dossier.climate.detail)}` : ''}.{:else if ref === 'unreachable'}{refused ?? 'The species reference could not be reached from here'}; nothing is known either way.{:else if ref === 'none'}{kind === 'hybrid' ? (parentLinks.some((p) => p.slug) ? 'No habitat of its own; its parents have species pages.' : 'No habitat of its own.') : notStated ? 'A cultivar filed under its genus; name its species to compare its habitat.' : 'Not in the reference.'}{:else}reading the species page{/if}</div></div>
+      <div class="card"><div class="lab">Habitat rain season</div><div class="val" style="font-family: var(--ui); font-size: var(--fs-lg); font-weight: 700">{#if !season && dossier && recordsUnchecked(dossier)}<NotChecked what="Climate" why={NO_GBIF_SENTENCE} />{:else if !season && dossier?.climate.status === 'refused'}<NotChecked what="Climate" why={detailSentence(dossier.climate.detail, 'A source did not answer when the species page was built').replace('when this page was built', 'when the species page was built')} />{:else}{season ? season.label : dossier?.climate.status === 'pending' ? 'Climate pending' : dossier ? 'No habitat climate' : ref === 'unreachable' ? (refused ? 'Reference refused' : 'Reference not reached') : ref === 'none' ? (kind === 'hybrid' ? 'A hybrid' : notStated ? 'No species named' : 'No species page') : '…'}{/if}</div><div class="sub">{#if season}{season.note} <a href="/species/{speciesHref}#s-cultivation">Cultivation on its species page</a>.{:else if dossier && recordsUnchecked(dossier)}No season is read: the species page has no habitat climate, for that reason.{:else if dossier?.climate.status === 'refused'}No season is read from an answer that was not given.{:else if dossier?.climate.status === 'pending'}The habitat climate for this species has not been derived yet.{:else if dossier}Nothing to read a season from{dossier.climate.status === 'none' && dossier.climate.detail ? `: ${climateReason(dossier.climate.detail)}` : ''}.{:else if ref === 'unreachable'}{refused ?? 'The species reference could not be reached from here'}; nothing is known either way.{:else if ref === 'none'}{kind === 'hybrid' ? (parentLinks.some((p) => p.slug) ? 'No habitat of its own; its parents have species pages.' : 'No habitat of its own.') : notStated ? 'A cultivar filed under its genus; name its species to compare its habitat.' : 'Not in the reference.'}{:else}reading the species page{/if}</div></div>
     </div>
     {#if !habitat && dossier && recordsUnchecked(dossier) && a.locationId}
       <!-- A species page without a GBIF key (round seventy-nine): nothing to compare this space with, and why. -->
@@ -1480,24 +1482,24 @@
     <!-- "across the range" and "a typical spot in the range", the glossary's words (round fifty-eight; the accessibility review). -->
     <details class="why">
       <summary>What this compares</summary>
-      <div class="whybody">A comparison, not a verdict: the habitat figures are what the sky and the weather do where the species is recorded (CHELSA across the range, NASA POWER at a typical spot in the range), not measured tolerances of this plant. This space's figures are its own settings, inherited from the spaces above it where set. <a class="tap" href="/species/{speciesHref}#s-cultivation">The full cultivation sheet</a>.</div>
+      <div class="whybody">A comparison, not a verdict: the habitat figures are what the sky and the weather do where the species is recorded (CHELSA across the range, NASA POWER at a typical spot in the range), not measured tolerances of this plant. This space's figures are its own settings, inherited from the spaces above it where set. <a class="tap" href="/species/{speciesHref}#s-cultivation">Cultivation on its species page</a>.</div>
     </details>
     {/if}
-    {#if !site.current && cond?.lat == null}<p class="small muted siteline">No site is set: set it once in <a href="/settings#site">Settings</a> and the seasons here are read from where you grow.</p>{/if}
+    {#if !site.current && cond?.lat == null}<p class="small muted siteline">No location is set: set it once in <a href="/settings#site">Settings</a> and the seasons here are read from where you grow.</p>{/if}
   </details>
 
   <div class="secrule"><h2>Log</h2><div class="line"></div><span class="n">{plural(timeline.length, 'entry', 'entries')}</span></div>
   {#if !events.length}
-    <p class="empty">Nothing recorded yet; each verb above adds a line here.</p>
+    <p class="empty">Nothing recorded yet; each button above adds a line here.</p>
   {:else}
     <div class="tl">
       {#each shownTimeline as row (row.k + row.id)}
         {#if row.k === 'e'}
           {@const e = row.e}
-          {@const which = `${e.t === 'audit' && e.note === 'not seen' ? 'Not seen at audit' : (EVENT_LABEL[e.t] ?? e.t)}, ${lineDates.get(e.id) ?? e.d}`}
+          {@const which = `${e.t === 'audit' && e.note === 'not seen' ? 'Not seen at a stock check' : (EVENT_LABEL[e.t] ?? e.t)}, ${lineDates.get(e.id) ?? e.d}`}
           <div class="tlrow" class:auto={!!e.auto} title={e.auto ? 'Written by the app or by a space-wide action, not an observation of this plant' : undefined}>
             <span class="d">{lineDates.get(e.id) ?? e.d}</span>
-            <span class="t">{e.t === 'audit' && e.note === 'not seen' ? 'Not seen at audit' : (EVENT_LABEL[e.t] ?? e.t)}{#if e.t === 'pollinate' && linkId(e.pollen, e.acc)}<span class="x2">{' · × '}<PlantRef id={linkId(e.pollen, e.acc)!} short /> (pollen parent)</span>{/if}{#if e.t === 'graft' && linkId(e.scion, e.acc)}<span class="x2">{' · scion from '}<PlantRef id={linkId(e.scion, e.acc)!} short /></span>{/if}{#if e.t === 'graft' && linkId(e.stock, e.acc)}<span class="x2">{' · on stock '}<PlantRef id={linkId(e.stock, e.acc)!} short /></span>{/if}{#if e.used}<span class="x2">{' · '}{e.used}</span>{/if}{#if e.cause}<span class="x2">{' · '}{e.cause}</span>{/if}{#if e.t === 'cold'}<span class="x2">{' · '}{coldWords(e, (c) => temp(c, u, 1))}</span>{/if}{#if e.t === 'repot' && mediumSet(fromFlat(e))}<span class="x2">{' · into '}{mediumLine(fromFlat(e))}</span>{/if}{#if e.measures}<span class="x2">{' · '}{Object.entries(e.measures).map(([k, v]) => { const m = measureOf(k); return `${m?.label ?? k} ${m?.unit ? len(v) : v}`; }).join(', ')}</span>{/if}{#if e.note && !(e.t === 'audit' && e.note === 'not seen')}<span class="x2">{' · '}{e.note}</span>{/if}</span>
+            <span class="t">{e.t === 'audit' && e.note === 'not seen' ? 'Not seen at a stock check' : (EVENT_LABEL[e.t] ?? e.t)}{#if e.t === 'pollinate' && linkId(e.pollen, e.acc)}<span class="x2">{' · × '}<PlantRef id={linkId(e.pollen, e.acc)!} short /> (pollen parent)</span>{/if}{#if e.t === 'graft' && linkId(e.scion, e.acc)}<span class="x2">{' · scion from '}<PlantRef id={linkId(e.scion, e.acc)!} short /></span>{/if}{#if e.t === 'graft' && linkId(e.stock, e.acc)}<span class="x2">{' · on stock '}<PlantRef id={linkId(e.stock, e.acc)!} short /></span>{/if}{#if e.used}<span class="x2">{' · '}{e.used}</span>{/if}{#if e.cause}<span class="x2">{' · '}{e.cause}</span>{/if}{#if e.t === 'cold'}<span class="x2">{' · '}{coldWords(e, (c) => temp(c, u, 1))}</span>{/if}{#if e.t === 'repot' && mediumSet(fromFlat(e))}<span class="x2">{' · into '}{mediumLine(fromFlat(e))}</span>{/if}{#if e.measures}<span class="x2">{' · '}{Object.entries(e.measures).map(([k, v]) => { const m = measureOf(k); return `${m?.label ?? k} ${m?.unit ? len(v) : v}`; }).join(', ')}</span>{/if}{#if e.note && !(e.t === 'audit' && e.note === 'not seen')}<span class="x2">{' · '}{e.note}</span>{/if}</span>
             <!-- Round 203: a line the form records can be corrected in place. -->{#if correctable(e) && confirmEvent !== e.id}<button class="ed" type="button" aria-label="Correct this entry: {which}" onclick={() => openEdit(e)}>Edit</button>{/if}<!-- each × named by its line, not five "Remove this entry" in a row (round eighty-one; the desktop review's 7) -->{#if confirmEvent === e.id}<button class="rm confirm" type="button" aria-label="Remove? {which}: press again to remove it" aria-describedby={e.t === 'pollinate' && crossNamedBy(e.id).length ? 'cross-named' : undefined} onclick={() => removeEntry(e.id)}>Remove?</button>{:else}<button class="rm" type="button" title="Remove this entry" aria-label="Remove this entry: {which}" onclick={() => { confirmEvent = e.id; void focusNext('.rm.confirm'); }}>×</button>{/if}
           </div>
           {#if confirmEvent === e.id && e.t === 'pollinate' && crossNamedBy(e.id).length}{@const named = crossNamedBy(e.id)}<p class="crossnamed small" id="cross-named" role="status">{named.length === 1 ? 'Batch' : 'Batches'} {named.join(', ')} {named.length === 1 ? 'names' : 'name'} this cross as {named.length === 1 ? 'its' : 'their'} seed's parents. Removing the line takes both parents off {named.length === 1 ? 'its' : 'their'} seedlings and the cross out of batches.csv. Press Remove? again to remove it.</p>{/if}
@@ -1562,7 +1564,7 @@
     <form class="medform" onsubmit={saveMedium}>
       <MediumFields bind:value={medDraft} id="pm" />
       {#if medMsg}<p class="refuse" role="alert">{medMsg}</p>{/if}
-      <p class="faint small">A correction of what it is in now. A repot into a new medium goes on the timeline instead: Record, Repotted.</p>
+      <p class="faint small">A correction of what it is in now. A repot into a new medium goes in the Log instead: Record, Repotted.</p>
       <div class="actions"><button class="btn" type="button" onclick={() => (medEditing = false)}>Cancel</button><button class="btn pri" type="submit" id="pm-save">Save the medium</button></div>
     </form>
   {:else if !mediumSet(medHere)}
@@ -1728,7 +1730,9 @@
   .cardmenu .dots { font-weight: 700; letter-spacing: 0.1em; padding-left: 12px; padding-right: 12px; }
   .cardmenu .menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 160px; background: var(--card); border-radius: var(--r); border: 1px solid var(--edge); box-shadow: none; padding: 6px; display: flex; flex-direction: column; }
   .cardmenu .menu > * { display: block; text-align: left; font: inherit; font-family: var(--ui); font-size: var(--fs-md); padding: 9px 12px; border: 0; background: none; color: var(--ink); border-radius: var(--r-sm); cursor: pointer; text-decoration: none; }
-  .cardmenu .menu > *:hover, .cardmenu .menu > *:focus-visible { background: var(--sunk); outline: none; }
+  .cardmenu .menu > *:hover, .cardmenu .menu > *:focus-visible { background: var(--sunk); }
+  /* Round 219 (the review hand-off's 84.14): focus shown by a ring, not by the fill alone, which was 1.1 to 1 on the paper. */
+  .cardmenu .menu > *:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .cardmenu .menu > hr { min-height: 0; height: 0; padding: 0; margin: 4px 6px; border: 0; border-top: 1px solid var(--rule); border-radius: 0; cursor: default; }
   .cardmenu .menu > .bad { color: var(--bad); }
   /* On a phone, a sheet above the tab bar with its own scroll: its last three items sat under the bar (round 183; 76.10). */
