@@ -13,7 +13,7 @@
   import PageHead from '$lib/ui/PageHead.svelte';
   import Opening from '$lib/db/Opening.svelte';
   import PlantName from '$lib/ui/PlantName.svelte';
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { storageErrorText } from '$lib/db/vault';
   import { processImage, today } from '$lib/photo/process';
   import { setCrumb } from '$lib/ui/crumb.svelte';

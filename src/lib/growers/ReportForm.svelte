@@ -27,7 +27,7 @@
    */
   import { untrack, onMount } from 'svelte';
   import { beforeNavigate } from '$app/navigation';
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { accNo, sowNo, type Accession, type Sowing } from '$lib/db/types';
   import { units } from '$lib/ui/units.svelte';
   import { temp, fToC, tempUnit } from '$core/units';

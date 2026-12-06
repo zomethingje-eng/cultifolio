@@ -5,7 +5,7 @@
    * the one shown marked as the current page.
    */
   import { page } from '$app/state';
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   const tabs = $derived([
     { href: '/plants', label: 'Plants', n: collection.ready ? collection.accessions.filter((a) => a.status === 'growing').length : null },
     { href: '/places', label: 'Spaces', n: collection.ready ? collection.locations.length : null },

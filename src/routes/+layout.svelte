@@ -5,11 +5,11 @@
   import { crumb } from '$lib/ui/crumb.svelte';
   import { onMount, tick } from 'svelte';
   import SiteSearch from '$lib/browse/SiteSearch.svelte';
-  import { sync } from '$lib/sync/engine.svelte';
+  import { sync } from '$lib/db/open';
   import { today } from '$lib/ui/day.svelte';
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { frost } from '$lib/ui/frost.svelte';
-  import { onVaultNotice, vaultWritesInFlight, whenVaultIdle } from '$lib/db/vault';
+  import { vault } from '$lib/db/open';
   import { onTakeOver, onArrival } from '$lib/ui/take-over';
   import { afterNavigate, goto } from '$app/navigation';
   import { browser, version } from '$app/environment';
@@ -241,9 +241,9 @@
     // as a plant page's Apply, which threw here.)
     if (nav.to?.url && nav.from?.url && nav.to.url.pathname !== nav.from.url.pathname) typedHere = false;
     if (!reloadOnNext || nav.type === 'enter') return;
-    const now = () => onArrival({ pending: reloadOnNext, typed: typedHere || typing(document.activeElement), writing: vaultWritesInFlight() });
+    const now = () => onArrival({ pending: reloadOnNext, typed: typedHere || typing(document.activeElement), writing: vault.vaultWritesInFlight() });
     let what = now();
-    if (what === 'wait') { await whenVaultIdle(5000); what = now(); }
+    if (what === 'wait') { await vault.whenVaultIdle(5000); what = now(); }
     if (what === 'reload') location.reload();
   });
   // The phone's tab bar steps out of the way while the reader scrolls down a page and comes back on the way up or at the
@@ -407,7 +407,7 @@
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (!servedByOld) return;
       void buildOf(navigator.serviceWorker.controller).then((v) => {
-        const what = onTakeOver({ servedByOld, askedSkip: takingOver, build: v, version, sinceStart: performance.now(), typed: typedHere || typing(document.activeElement), writing: vaultWritesInFlight() });
+        const what = onTakeOver({ servedByOld, askedSkip: takingOver, build: v, version, sinceStart: performance.now(), typed: typedHere || typing(document.activeElement), writing: vault.vaultWritesInFlight() });
         if (what === 'reload') location.reload();
         else if (what === 'next') reloadOnNext = true;
       });
@@ -420,7 +420,7 @@
     const known = 'serviceWorker' in navigator && !import.meta.env.DEV
       ? (navigator.serviceWorker.controller ? Promise.resolve(registerWorker()) : navigator.serviceWorker.getRegistration().then((r) => { if (r) registerWorker(); }, () => {}))
       : Promise.resolve();
-    onVaultNotice((t) => (vaultNote = t));
+    vault.onVaultNotice((t) => (vaultNote = t));
     await collection.load();
     // The frost watch for every tab (round fifty-three, 3): read once, and again on every navigation and every return to
     // the tab when the site changed or the answer is older than half an hour, so a page left open overnight shows the

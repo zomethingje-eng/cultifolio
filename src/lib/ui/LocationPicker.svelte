@@ -1,6 +1,7 @@
 <script lang="ts">
   /** Pick a location node from the tree, or make a new one in place. */
-  import { collection, indoorAlong } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
+  import { indoorAlong } from '$lib/db/collection.svelte';
   import { LOCATION_KINDS, type LocationKind } from '$lib/db/types';
   import { holdPlacePicker } from './places-pending';
   // `lastUsed`: the place the form pre-filled from the last one used; while it is still the one picked, the field says so (round fifty-eight; the grower review).

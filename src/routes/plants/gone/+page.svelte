@@ -5,7 +5,7 @@
    * was kept; and plants removed, whose records stay in the change log. Each opens its own page, which offers Restore.
    */
   import { onMount } from 'svelte';
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import Opening from '$lib/db/Opening.svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
   import PlantName from '$lib/ui/PlantName.svelte';

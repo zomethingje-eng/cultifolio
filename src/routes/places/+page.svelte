@@ -6,7 +6,7 @@
   import { page } from '$app/state';
   import { focusNext } from '$lib/ui/focus';
   import PageHead from '$lib/ui/PageHead.svelte';
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import Opening from '$lib/db/Opening.svelte';
   import { LOCATION_KINDS, accNo, type LocationKind, type Location, type Accession } from '$lib/db/types';
   import { plantHref } from '$lib/db/links';

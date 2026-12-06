@@ -11,7 +11,7 @@
    * as written; the pill is as wide as its words.
    */
   import { onMount, tick } from 'svelte';
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { postingOpen } from './client';
   import { PAGE_IN_DEMO } from '$lib/db/demo';
   import { lossAnswered } from './moments';

@@ -10,7 +10,7 @@
  * first screen of the sample re-laid itself twelve times in five seconds as the rows arrived and re-sorted. The records
  * are the ones the collection's own add, pot-up and follow functions write, built here with their numbers and ids.
  */
-import { collection } from '$lib/db/collection.svelte';
+import { collection } from '$lib/db/open';
 import { updateMeta, type MetaCondition } from '$lib/db/vault';
 import { PAGE_IN_DEMO, SEED_MARK, exampleClosed, seedState } from '$lib/db/demo';
 import { localDate } from '$core/dates';

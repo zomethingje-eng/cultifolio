@@ -8,7 +8,7 @@
    * whether a report is right. It is in no tile and never orders a list by default.
    */
   import { untrack } from 'svelte';
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { growerKeys } from './client';
   import { toast } from '$lib/ui/toast.svelte';
 

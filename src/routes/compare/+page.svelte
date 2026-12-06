@@ -14,7 +14,7 @@
   import Placeholder from '$lib/ui/Placeholder.svelte';
   import { site } from '$lib/ui/site.svelte';
   import { readerLat as readerLatOf } from '$lib/ui/ref/reader-lat.svelte';
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import PageHead from '$lib/ui/PageHead.svelte';
   import { cultivationSheet, CARD_ORDER, tiedMonths, monthNames, extremesWhyTag } from '$core/sheet';
   import { lapseCause } from '$core/lapse';

@@ -5,7 +5,7 @@
    * Arrow keys and swipes move through the set; Escape closes.
    */
   import { tick } from 'svelte';
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import PhotoImg from './PhotoImg.svelte';
   import { photoLabel } from './photo-label';
   import type { Photo } from '$lib/db/types';

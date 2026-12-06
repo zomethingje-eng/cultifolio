@@ -14,6 +14,12 @@
  * 3. With the service worker: its install keeps the two coastlines; a page read online and not scrolled hands the worker
  *    its region files; with the network gone the page opens and its maps draw.
  *
+ *
+ * Round 208 (the review hand-off's 78.6, on the coordinator's terms): a phone no longer fetches the maps and the gallery
+ * at idle, so 1 now proves the phone's rule (the close-up is not drawn and asks for nothing with no scroll, the lead come
+ * and the browser idle), and 2 and 2b hold the desktop's U1, where a sheet is printed. A phone's print with nothing
+ * scrolled to says what it did not load, and is tested in tests/e2e/r208b-first-download.spec.ts.
+ *
  * On r86base (1b663ea): 1 FAILED (every map file asked for as the page loaded, the close-up's /maps/land50.svg and
  * /maps/r/ files with them, more than a screen above); 2 FAILED on the phone the same way (nothing deferred); 3 FAILED
  * (the install kept neither coastline).
@@ -26,7 +32,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { cuttableNetwork, type Cut } from './helpers/cut';
 import { controlledBy } from './helpers/controlled';
 import { ready } from './helpers/smoke';
-import { framesSettled } from './helpers/settled';
+import { framesSettled, goneQuiet } from './helpers/settled';
 import { chromiumOnly } from './helpers/engines';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, readFileSync, readdirSync, rmSync } from 'node:fs';
@@ -104,7 +110,7 @@ const geometry = (page: Page) => page.locator('.maprow').evaluate((row) => ({ to
 test.describe('maps near the viewport', () => {
   test.use({ serviceWorkers: 'block' });
 
-  test('r86m 1: no map file for a map more than a screen below while the lead photograph comes; room kept; drawn after it with no scroll @phone-only', async ({ page }) => {
+  test('r86m 1: no map file for a map more than a screen below while the lead photograph comes, nor after it with no scroll; room kept @phone-only', async ({ page }) => {
     let release!: () => void;
     const held = new Promise<void>((ok) => (release = ok));
     const small: string[] = [];
@@ -132,15 +138,17 @@ test.describe('maps near the viewport', () => {
     for (const [w, h] of before.maps) { expect(w).toBeGreaterThan(200); expect(Math.abs(w / h - 1.5)).toBeLessThan(0.02); }
     // The range is said in words beside them, drawn or not.
     await expect(page.locator('#range-caption')).not.toBeEmpty();
-    // The lead come and the browser idle: the files come and the shapes are drawn with no scroll (U1: a print taken
-    // then holds them; Chromium's print does not wait for a file asked for in `beforeprint`).
+    // The lead come and the browser idle: on a phone the close-up still asks for nothing with no scroll (round 208, 78.6:
+    // the idle step fetched about 1.4 MB of Welwitschia's 2.3 MB whether or not the reader scrolled). Until round 208
+    // the files came here and the shapes were drawn (U1, now the desktop's alone: r86m 2, 2b and r208b 4).
+    const lead = page.locator('.hero.photo img').first();
     release();
-    await expect.poll(() => [...new Set(asked)].sort()).toEqual(['/maps/land110.svg', '/maps/land50.svg', '/maps/r/r-ANG.svg', '/maps/r/r-NAM.svg', '/maps/w/w-ANG.svg', '/maps/w/w-NAM.svg']);
+    await expect.poll(() => lead.evaluate((im) => (im as HTMLImageElement).complete)).toBe(true);
+    await goneQuiet(page, 1500); // a negative: nothing is asked for at idle; the idle step waited 5 s at most for it
+    expect(asked.filter((f) => f === '/maps/land50.svg' || f.startsWith('/maps/r/'))).toEqual([]);
     expect(await page.evaluate(() => scrollY)).toBe(0);
-    await expect.poll(() => page.locator('.mapbox svg.map-world use.range').first().evaluate((e) => Math.round((e as SVGGraphicsElement).getBBox().height))).toBeGreaterThan(8);
-    await expect.poll(() => page.locator('.mapbox svg.map-region use.land').first().evaluate((e) => Math.round((e as SVGGraphicsElement).getBBox().width))).toBeGreaterThan(1);
-    expect(await page.locator('.maprow use[data-href]').count()).toBe(0);
-    // Nothing moved when they drew.
+    expect(await page.locator('.mapbox svg.map-region use[data-href]').count()).toBeGreaterThan(2);
+    // Nothing moved.
     expect(await geometry(page)).toEqual(before);
   });
 
@@ -163,13 +171,13 @@ test.describe('maps near the viewport', () => {
   // `beforeprint`, nor for a lazy photograph switched to eager there, and printed the close-up as sea and the gallery
   // as empty squares. So these read the print itself, taken with no scroll once the page has settled, against the same
   // print taken after every map and photograph has been scrolled to.
-  test('r86m 2: with no scroll, the page as printed holds every map and the gallery\'s photographs @phone', chromiumOnly('page.pdf, which only Chromium prints; r86m 2b reads the print-media screenshot in every engine'), async ({ page }) => {
+  // Round 208: the desktop's alone (U1); a phone's print with nothing scrolled to says what it did not load (r208b 3).
+  test('r86m 2: with no scroll, the page as printed holds every map and the gallery\'s photographs ', chromiumOnly('page.pdf, which only Chromium prints; r86m 2b reads the print-media screenshot in every engine'), async ({ page }) => {
     test.setTimeout(60_000);
     test.skip(!PDFTOPPM, 'pdftoppm (poppler) is not on this machine to read the print; r86m 2b reads the print-media screenshot');
     await redPhotos(page);
     await page.goto('/species/welwitschia-mirabilis'); await ready(page);
     await page.waitForLoadState('networkidle');
-    if (test.info().project.name.startsWith('phone')) expect(await page.locator('.mapbox svg.map-region').evaluate((s) => s.getBoundingClientRect().top - 2 * innerHeight), 'the close-up begins more than a screen below').toBeGreaterThan(0);
     const first = printed(await page.pdf());
     await scrolledThrough(page);
     const all = printed(await page.pdf());
@@ -180,7 +188,10 @@ test.describe('maps near the viewport', () => {
     expect(first.red / all.red, "the gallery's photographs, printed with no scroll").toBeGreaterThan(0.99);
   });
 
-  test('r86m 2b: with no scroll and no print yet, every map is drawn and every photograph loaded once the page has settled @phone', async ({ page }) => {
+  test('r86m 2b: with no scroll and no print yet, every map is drawn and every photograph loaded once the page has settled', async ({ page }) => {
+    // Round 208: on a screen wider than a phone's (U1), here in a short window, so the close-up begins more than a
+    // screen below the first, as it did on the phone this test ran on until round 208.
+    await page.setViewportSize({ width: 1280, height: 480 });
     await redPhotos(page);
     await page.goto('/species/welwitschia-mirabilis'); await ready(page);
     await page.waitForLoadState('networkidle');

@@ -7,7 +7,7 @@
   import PageHead from '$lib/ui/PageHead.svelte';
   import Opening from '$lib/db/Opening.svelte';
   import ReportForm from '$lib/growers/ReportForm.svelte';
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { setCrumb } from '$lib/ui/crumb.svelte';
   import { sheetForName } from '$lib/ui/index.svelte';
   import { accNo, type Accession } from '$lib/db/types';

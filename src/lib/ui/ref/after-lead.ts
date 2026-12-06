@@ -59,3 +59,19 @@ export function idleAfterLead(lead: HTMLImageElement | null | undefined, go: () 
     if (idle !== undefined) (typeof win.cancelIdleCallback === 'function' ? win.cancelIdleCallback(idle) : win.clearTimeout(idle));
   };
 }
+
+/**
+ * Whether a species page asks for its maps and its gallery's photographs at idle (round 208; the review hand-off's
+ * 78.6): on a screen wider than a phone's, where a sheet is printed, and not when the reader has asked to save data.
+ * On a phone the idle step fetched about 1.4 MB of Welwitschia's 2.3 MB whether or not the reader scrolled; there a map
+ * is drawn and a photograph asked for as it nears the screen, and a print of what was never reached says so
+ * (`unprinted`, in ./print-gaps) rather than printing sea or empty frames. 701 px is where the site's desktop begins.
+ */
+export function fetchesAtIdle(win: Pick<Window, 'matchMedia' | 'navigator'> = window): boolean {
+  try {
+    if ((win.navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return false;
+    return win.matchMedia('(min-width: 701px)').matches;
+  } catch {
+    return true; // a browser that cannot say keeps the step it had
+  }
+}

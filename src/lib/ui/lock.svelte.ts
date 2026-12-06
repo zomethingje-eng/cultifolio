@@ -24,8 +24,8 @@
  * Not in the example collection, which is not the visitor's.
  */
 import { PAGE_IN_DEMO } from '$lib/db/demo';
-import { sealState, openSealWithPass, openSealWithKey, rewrapSealPass, sealPassOpens, lockSeal, sealVault, unsealVault, type SealProgress } from '$lib/db/vault';
-import { askOtherTabs, listenForKeyAsks, haveKey, SEAL_PASS_MIN } from '$lib/db/seal';
+import type { SealProgress } from '$lib/db/vault';
+import { vault, seal } from '$lib/db/open';
 /*
  * Kept in the browser's storage directly, not through stored.ts: the lock is never the example collection's (it is not
  * read or written in an example tab at all), so it has no example copy to route to.
@@ -101,7 +101,7 @@ export async function syncKeyHash(canonical: string): Promise<string> {
 
 /** Why a passcode is not taken for an encrypted collection, or null (D8: a short one is found from the wrapped key in minutes). */
 export function sealPassError(p: string): string | null {
-  return Array.from(p).length < SEAL_PASS_MIN ? `To encrypt the collection, the passcode is at least ${SEAL_PASS_MIN} characters: a shorter one is found from what is stored in minutes.` : null;
+  return Array.from(p).length < seal.SEAL_PASS_MIN ? `To encrypt the collection, the passcode is at least ${seal.SEAL_PASS_MIN} characters: a shorter one is found from what is stored in minutes.` : null;
 }
 
 /** Why a passcode is not taken, or null. */
@@ -157,32 +157,32 @@ class Lock {
     this.locked = !m || (m.hidden != null && Date.now() - m.hidden >= this.after * 60_000);
     if (!this.locked && m?.hidden != null) setTabMark({ at: m.at, hidden: null });
     // Encrypted (as this browser's lock record says, before the vault is read): nothing shows until the key is here.
-    if (this.stored.sealed && !haveKey()) { this.sealed = true; this.handing = !this.locked; this.locked = true; }
+    if (this.stored.sealed && !seal.haveKey()) { this.sealed = true; this.handing = !this.locked; this.locked = true; }
     this.watch();
   }
 
   /** Whether the collection is encrypted here, and the key for a tab that was unlocked before a reload (D6). */
   async loadSeal(): Promise<void> {
     if (PAGE_IN_DEMO || typeof window === 'undefined') return;
-    listenForKeyAsks();
-    const s = await sealState().catch(() => null);
+    seal.listenForKeyAsks();
+    const s = await vault.sealState().catch(() => null);
     if (!s?.sealed) {
       // Not encrypted after all (decrypted, or deleted, in another browser session): the lock as it is without it.
       if (this.sealed) { this.sealed = false; this.handing = false; this.markSealed(false); this.load(); }
       return;
     }
-    const handing = this.handing || (!this.locked && !haveKey());
+    const handing = this.handing || (!this.locked && !seal.haveKey());
     this.sealed = true;
     this.enabled = true;
     this.markSealed(true);
     this.watch();
-    if (haveKey()) { this.handing = false; this.locked = false; return; }
+    if (seal.haveKey()) { this.handing = false; this.locked = false; return; }
     this.locked = true;
     if (handing) {
       this.handing = true;
-      const k = await askOtherTabs();
+      const k = await seal.askOtherTabs();
       this.handing = false;
-      if (k && (await openSealWithKey(k))) { this.locked = false; return; }
+      if (k && (await vault.openSealWithKey(k))) { this.locked = false; return; }
       setTabMark(null);
     }
   }
@@ -218,7 +218,7 @@ class Lock {
     if (PAGE_IN_DEMO) throw new Error('The example collection has no lock.');
     const e = passError(pass) ?? (this.sealed ? sealPassError(pass) : null);
     if (e) throw new Error(e);
-    if (this.sealed) await rewrapSealPass(pass); // the collection's key wrapped under the new passcode first
+    if (this.sealed) await vault.rewrapSealPass(pass); // the collection's key wrapped under the new passcode first
     const salt = crypto.getRandomValues(new Uint8Array(16));
     const s: Stored = { v: 1, salt: b64(salt), hash: await hashPass(pass, salt), rounds: ROUNDS, after: (LOCK_AFTER as readonly number[]).includes(after) ? after : 5, ...(this.stored?.key ? { key: this.stored.key } : {}) };
     writeLockKey(JSON.stringify(s));
@@ -239,7 +239,7 @@ class Lock {
   }
 
   async check(pass: string): Promise<boolean> {
-    if (this.sealed) return sealPassOpens(pass);
+    if (this.sealed) return vault.sealPassOpens(pass);
     if (!this.stored) return true;
     const h = await hashPass(pass, unb64(this.stored.salt), this.stored.rounds);
     let d = h.length ^ this.stored.hash.length;
@@ -254,7 +254,7 @@ class Lock {
     this.wrong = t.wrong;
     if (t.until > this.waitUntil) this.waitUntil = t.until;
     if (Date.now() < this.waitUntil) return false;
-    if (this.sealed ? await openSealWithPass(pass) : await this.check(pass)) {
+    if (this.sealed ? await vault.openSealWithPass(pass) : await this.check(pass)) {
       this.wrong = 0;
       this.waitUntil = 0;
       writeTries(null);
@@ -287,7 +287,7 @@ class Lock {
     this.locked = true;
     setTabMark(null);
     // Encrypted: the key is forgotten in this tab, and the page reloads, so nothing it showed stays in its memory (D6).
-    if (this.sealed) { lockSeal(); if (typeof location !== 'undefined') location.reload(); }
+    if (this.sealed) { vault.lockSeal(); if (typeof location !== 'undefined') location.reload(); }
   }
 
   /** Encrypt the collection on this device under the passcode (set already, and asked again here). */
@@ -296,13 +296,13 @@ class Lock {
     if (!(await this.check(pass))) throw new Error('That is not the passcode.');
     const e = sealPassError(pass);
     if (e) throw new Error(e);
-    await sealVault(pass, onProgress);
+    await vault.sealVault(pass, onProgress);
     this.sealed = true;
     this.markSealed(true);
   }
   /** Decrypt the collection on this device back to plain (the tab holds the key). */
   async decrypt(onProgress?: (p: SealProgress) => void): Promise<void> {
-    await unsealVault(onProgress);
+    await vault.unsealVault(onProgress);
     this.sealed = false;
     this.markSealed(false);
   }

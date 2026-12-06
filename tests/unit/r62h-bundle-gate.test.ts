@@ -28,13 +28,27 @@ const run = (...args: string[]) => {
   return { code: r.status, out: `${r.stdout}${r.stderr}` };
 };
 const write = (p: string, text: string) => { fs.mkdirSync(path.dirname(path.join(dir, p)), { recursive: true }); fs.writeFileSync(path.join(dir, p), text); };
-/** A manifest whose root layout (nodes/0.js) imports `a`, which imports the named module. */
-const manifest = (inner: string) => write('.svelte-kit/output/client/.vite/manifest.json', JSON.stringify({
-  '.svelte-kit/generated/client-optimized/nodes/0.js': { file: 'n0.js', name: 'nodes/0', imports: ['_a.js'] },
-  '_a.js': { file: 'a.js', name: 'a', imports: [`_${inner}.js`] },
-  [`_${inner}.js`]: { file: `${inner}.js`, name: inner },
-  '_backup.js': { file: 'backup.js', name: 'backup' } // in the build, but not reached from the layout: allowed
-}));
+/**
+ * A manifest whose root layout (nodes/0.js) imports `a`, which imports the named module. Since round 208 the gate also
+ * weighs each reader page's first download, so the made-up build has what a real one has for that: Kit's two entries, one
+ * page (nodes/1.js, the front page, as Kit's generated node names it) and a small file for every chunk.
+ */
+const manifest = (inner: string) => {
+  write('.svelte-kit/output/client/.vite/manifest.json', JSON.stringify({
+    'node_modules/@sveltejs/kit/src/runtime/client/entry.js': { file: '_app/immutable/entry/start.x.js', isEntry: true },
+    '.svelte-kit/generated/client-optimized/app.js': { file: '_app/immutable/entry/app.x.js', isEntry: true },
+    '.svelte-kit/generated/client-optimized/nodes/0.js': { file: 'n0.js', name: 'nodes/0', isEntry: true, imports: ['_a.js', '_open.js'] },
+    '.svelte-kit/generated/client-optimized/nodes/1.js': { file: 'n1.js', name: 'nodes/1', isEntry: true },
+    // $lib/db/open, which loads the collection's code on demand (round 208)
+    '_open.js': { file: 'open.js', name: 'open', dynamicImports: ['src/lib/sync/engine.svelte.ts'] },
+    'src/lib/sync/engine.svelte.ts': { file: 'engine.js', name: 'engine.svelte', src: 'src/lib/sync/engine.svelte.ts', isDynamicEntry: true },
+    '_a.js': { file: 'a.js', name: 'a', imports: [`_${inner}.js`] },
+    [`_${inner}.js`]: { file: `${inner}.js`, name: inner },
+    '_backup.js': { file: 'backup.js', name: 'backup' } // in the build, but not reached from the layout: allowed
+  }));
+  for (const f of ['_app/immutable/entry/start.x.js', '_app/immutable/entry/app.x.js', 'n0.js', 'n1.js', 'a.js', 'open.js', 'engine.js', `${inner}.js`, 'backup.js']) write(`.svelte-kit/output/client/${f}`, 'export {};\n');
+  write('.svelte-kit/generated/client-optimized/nodes/1.js', 'export { default as component } from "../../../../src/routes/+page.svelte";\n');
+};
 
 beforeEach(() => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r62h-bundle-'));
@@ -109,7 +123,7 @@ describe('scripts/check-bundle.mjs', () => {
     write('src/lib/ui/grow/GrowLayer.svelte', '<p>bar</p>\n');
     write('src/routes/+layout.svelte', "<script lang=\"ts\">\n  import type { F } from '$lib/backup/format';\n  // import { s } from '$lib/ui/grow/spend';\n  import GrowLayer from '$lib/ui/grow/GrowLayer.svelte';\n  const later = () => import('$lib/ui/grow/spend');\n</script>\n<slot />\n");
     const r = run('--record');
-    expect(r.out).toMatch(/hold nothing under src\/lib\/backup\/ or src\/lib\/ui\/grow\/ but 1 named module/);
+    expect(r.out).toMatch(/hold nothing under src\/lib\/backup\/ or src\/lib\/ui\/grow\/ or src\/lib\/db\/ or src\/lib\/sync\/ but 1 named module/); // db/ and sync/ banned since round 208
     expect(r.code).toBe(0);
   });
   it('fails when a chunk the layout reaches in the build is a banned module\'s own entry, and no longer by a chunk\'s name', () => {

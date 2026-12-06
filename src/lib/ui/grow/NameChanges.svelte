@@ -6,7 +6,7 @@
    * Read from the sheets the device reads by hash bucket, so no plant's name is sent to the server; nothing is written
    * until the grower presses.
    */
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { accNo, kindOf } from '$lib/db/types';
   import { plantHref } from '$lib/db/links';
   import { speciesSlug } from '$core/names';

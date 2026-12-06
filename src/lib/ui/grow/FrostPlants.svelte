@@ -5,7 +5,7 @@
    * "at risk", never what to do: the grower reads the two. And the cold-night bar put away until a colder night, or
    * brought back. Read from the sheets the device reads by hash bucket; no plant's name is sent.
    */
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { accNo, kindOf, type Accession } from '$lib/db/types';
   import { plantHref } from '$lib/db/links';
   import { speciesSlug } from '$core/names';

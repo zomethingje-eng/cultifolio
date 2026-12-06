@@ -5,7 +5,7 @@
    * said "1 plant added", and the held changes were named only on the sync page (round sixty; the self-review's 8,
    * decision 2). The wording is the lead's.
    */
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { heldWords } from '$lib/ui/held-words';
 </script>
 

@@ -10,7 +10,7 @@
    * `loss`. A form left part-written says so ("a draft is kept · Go on with it"). The bare "none yet · Write one" row
    * is not shown while the loss offer asks the same thing.
    */
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { SLIP } from './slip';
   import { myReports, withdrawReport } from './client';
   import { toast } from '$lib/ui/toast.svelte';

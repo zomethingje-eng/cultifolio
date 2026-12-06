@@ -12,11 +12,11 @@
  * Its own file, not the grow barrel, which the root layout must not import (scripts/check-bundle.mjs).
  */
 import { goto } from '$app/navigation';
-import { collection } from '$lib/db/collection.svelte';
+import { collection } from '$lib/db/open';
 import { PAGE_IN_DEMO, enterDemo, inDemo, leaveDemo, sampleEdits } from '$lib/db/demo';
 import { readSetting } from '$lib/ui/stored';
-import { sync } from '$lib/sync/engine.svelte';
-import { replaceWaiting } from '$lib/db/vault';
+import { sync } from '$lib/db/open';
+import { vault } from '$lib/db/open';
 
 /**
  * The grower's own collection holds nothing: its log folds to no record at all, live or removed, and no frost site is set
@@ -36,7 +36,7 @@ import { replaceWaiting } from '$lib/db/vault';
 export function ownEmpty(): boolean {
   return records() === 0 && !siteSet()
     && collection.heldWaiting === 0 && collection.parkedRecords === 0 && !sync.configured
-    && !replaceWaiting() && !(collection as typeof collection & { malformed?: number }).malformed;
+    && !vault.replaceWaiting() && !(collection as typeof collection & { malformed?: number }).malformed;
 }
 /**
  * How many records the fold holds, removed ones included. `recordCount` is the collection's own count (round

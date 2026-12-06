@@ -1,5 +1,5 @@
 import { site } from '$lib/ui/site.svelte';
-import { collection } from '$lib/db/collection.svelte';
+import { collection } from '$lib/db/open';
 
 /**
  * The reader's latitude for the months a page shows: the site once loaded; else the first of the grower's places with

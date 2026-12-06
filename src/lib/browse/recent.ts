@@ -7,7 +7,7 @@
  * the box reads beside the recent ones, and `pin`, `unpin` and `markSeen` write them through the collection, as every record
  * of it is written.
  */
-import { collection } from '$lib/db/collection.svelte';
+import { collection } from '$lib/db/open';
 import { pinsOf, pinIdOf, PIN_PREFIX, PIN_MAX, PIN_FOLLOW_MAX, todayIso, type Pin } from './pins';
 
 export interface Recent { q: string; label: string; href: string; /** A line under it (a pin's count). */ sub?: string; /** A pin's browse query. */ view?: string }

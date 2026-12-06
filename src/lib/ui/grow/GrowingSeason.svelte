@@ -6,7 +6,7 @@
    * Today lists a species in its habitat's dry season apart, as before. Once set, Today does not count the plant as due in
    * its rest months, and says it is resting and why.
    */
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { seasonOf, suggestSeason, seasonWords, ruleWords, restAndDry, type Season, type SeasonFrom } from '$core/season';
   import { runs, type Year } from '$core/sheet';
   import type { Accession } from '$lib/db/types';

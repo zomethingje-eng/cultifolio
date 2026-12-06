@@ -5,7 +5,7 @@
    * is written (round fifty-eight; rule 5). Before this round the device that lost its text wrote a line on the plant's
    * log when a pull or a file replaced it.
    */
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { localDate } from '$core/dates';
   import type { ReplacedNotes } from '$core/notes';
   let { kind, id }: { kind: 'accession' | 'sowing' | 'taxon'; id: string } = $props();

@@ -8,7 +8,7 @@
  * or the species records) is caught and said with what was made; the page then keeps every row (round sixty-one; the
  * records review, 8).
  */
-import { collection } from '$lib/db/collection.svelte';
+import { collection } from '$lib/db/open';
 import { accNo, type Accession, type Provenance } from '$lib/db/types';
 import { parseName, speciesName, speciesSlug, tidyName, QUOTES } from '$core/names';
 import type { NameCheck } from './check';

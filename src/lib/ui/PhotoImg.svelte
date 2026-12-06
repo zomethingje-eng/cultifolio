@@ -1,6 +1,6 @@
 <script lang="ts">
   /** An <img> for one of your own photos, resolved from the vault to an object URL. */
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   let { id, size = 'thumb', alt = '', ...rest }: { id: string; size?: 'thumb' | 'full'; alt?: string; [k: string]: unknown } = $props();
   let src = $state<string | null>(null);
   $effect(() => {

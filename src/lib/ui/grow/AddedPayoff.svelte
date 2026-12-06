@@ -10,7 +10,7 @@
    * shows at once in the same card; "+ New space" last opens the picker, as do more than six spaces. Under the line, the
    * fixed words "It compares. It does not say what the plant will do."
    */
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { units } from '$lib/ui/units.svelte';
   import { fToC, tempUnit } from '$core/units';
   import { settlePlaces } from '$lib/ui/places-pending';

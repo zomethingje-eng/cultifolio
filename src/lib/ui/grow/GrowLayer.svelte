@@ -7,8 +7,8 @@
    * acts only on a collection a page has already opened; none opens it on a public page.
    */
   import { page, navigating } from '$app/state';
-  import { collection } from '$lib/db/collection.svelte';
-  import { sync } from '$lib/sync/engine.svelte';
+  import { collection } from '$lib/db/open';
+  import { sync } from '$lib/db/open';
   import { PAGE_IN_DEMO } from '$lib/db/demo'; // the page's collection, read as it loaded: a Leave called off cleared the tab's flag under a page still showing the example (round sixty-seven; triage-66 V3)
   import { readSetting, writeSetting } from '$lib/ui/stored';
   import { toast } from '$lib/ui/toast.svelte';

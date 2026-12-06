@@ -10,8 +10,8 @@
   import PageHead from '$lib/ui/PageHead.svelte';
   import QRCode from 'qrcode';
   import { cameraAvailable, frameReader, type ScanWay } from '$lib/sync/scan';
-  import { collection } from '$lib/db/collection.svelte';
-  import { sync } from '$lib/sync/engine.svelte';
+  import { collection } from '$lib/db/open';
+  import { sync } from '$lib/db/open';
   import { VAULT_NEAR_FULL } from '$lib/sync/limits';
   import { newVaultKey, parseVaultKey, pairingUrl } from '$lib/sync/crypto';
   import { setCrumb } from '$lib/ui/crumb.svelte';

@@ -5,7 +5,7 @@
    * device and downloaded directly.
    */
   import { toast } from '$lib/ui/toast.svelte';
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { PAGE_IN_DEMO } from '$lib/db/demo';
   import { addLeavesExample } from './example.svelte';
   let open = $state(false);

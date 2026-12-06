@@ -16,8 +16,8 @@
   import { site, SITE_NAME_MAX } from '$lib/ui/site.svelte';
   import { frost } from '$lib/ui/frost.svelte';
   import { theme } from '$lib/ui/theme.svelte';
-  import { collection } from '$lib/db/collection.svelte';
-  import { sync } from '$lib/sync/engine.svelte';
+  import { collection } from '$lib/db/open';
+  import { sync } from '$lib/db/open';
   import { nextAccession, type NumberingScheme } from '$core/accession';
   import { temp, rain } from '$core/units';
   import ToggleGroup from '$lib/ui/ToggleGroup.svelte';

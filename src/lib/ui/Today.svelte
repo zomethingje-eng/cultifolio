@@ -10,7 +10,7 @@
    * forecast turns, sowings still in the tray, plants not photographed in a year. Each line is a link, and a line
    * that has nothing to say is not shown; a forecast that did not answer says so rather than nothing.
    */
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { accNo, sowNo, PROP_METHODS, kindOf } from '$lib/db/types';
   import { onMount, tick } from 'svelte';
   import { frost } from '$lib/ui/frost.svelte';
@@ -21,10 +21,10 @@
   import { localDate } from '$core/dates';
   import { toast } from '$lib/ui/toast.svelte';
   import { wateredHere } from '$lib/ui/watered.svelte';
-  import { getMeta } from '$lib/db/vault';
+  import { vault } from '$lib/db/open';
   import { backupReminder } from '$lib/ui/backup-reminder.svelte';
   import { backupLine, askAgain } from '$lib/ui/backup-since';
-  import { sync } from '$lib/sync/engine.svelte';
+  import { sync } from '$lib/db/open';
   import { prefs } from '$lib/ui/prefs.svelte';
   import { PAGE_IN_DEMO } from '$lib/db/demo';
   import { photoDue, photoDueDays } from '$lib/ui/photo-due';
@@ -37,7 +37,7 @@
   // town can be typed; it asked for the location here in one tap, with no reason (round forty-nine, 3).
   /** When this device last wrote a backup file, for the line below (round forty-nine, 3). */
   let lastBackup = $state<string | null>(null);
-  onMount(() => { void getMeta<string>('lastBackup').then((v) => (lastBackup = v ?? null)); });
+  onMount(() => { void vault.getMeta<string>('lastBackup').then((v) => (lastBackup = v ?? null)); });
   const sowings = $derived(collection.ready ? collection.sowings.filter((s) => s.status === 'active').sort((a, b) => a.sown.localeCompare(b.sown) || a.id.localeCompare(b.id)) : []); // two batches sown the same day: the one made first is the older (round twenty-five, 16)
   const growing = $derived(collection.ready ? collection.accessions.filter((a) => a.status === 'growing') : []);
   // A plant recorded this spring is not "without a photograph in twelve months" yet: the line counts records six months

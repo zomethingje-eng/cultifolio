@@ -3,7 +3,7 @@
  * the requests to the server. Nothing leaves the device but what a request names: a post sends the report as previewed,
  * the name signed with and the grower's token; never the key.
  */
-import { collection } from '$lib/db/collection.svelte';
+import { collection } from '$lib/db/open';
 import { deriveGrowerKeys, newGrowerKey, type GrowerKeys } from './key';
 import type { Report } from './report';
 import { readSetting, writeSetting } from '$lib/ui/stored';

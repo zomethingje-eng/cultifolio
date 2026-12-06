@@ -8,7 +8,7 @@
    * Shown only to a device whose collection holds a plant growing; worked out in this browser (`LensState`), never on
    * the server.
    */
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { accNo, type Accession } from '$lib/db/types';
   import { plantHref as hrefOf } from '$lib/db/links';
   import SpeciesName from '$lib/ui/SpeciesName.svelte';

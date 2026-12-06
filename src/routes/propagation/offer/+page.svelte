@@ -7,7 +7,7 @@
   import { onMount } from 'svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
   import Opening from '$lib/db/Opening.svelte';
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { setCrumb } from '$lib/ui/crumb.svelte';
   import { saveFile } from '$lib/export/save';
   import { toast } from '$lib/ui/toast.svelte';

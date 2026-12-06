@@ -7,7 +7,7 @@
    * page's "Flowering by month" is the wild record and is another thing; a plant with no flower line is not here.
    */
   import { onMount } from 'svelte';
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import Opening from '$lib/db/Opening.svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
   import SpeciesName from '$lib/ui/SpeciesName.svelte';

@@ -43,10 +43,10 @@ describe('P2: a takeover waiting for the next move reloads the page the move rea
     const layout = raw('src/routes/+layout.svelte');
     expect(layout).not.toMatch(/location\.href\s*=/);
     expect(layout).not.toMatch(/beforeNavigate\(/);
-    expect(layout).toMatch(/afterNavigate\(async \(nav\) => \{[\s\S]{0,800}if \(!reloadOnNext \|\| nav\.type === 'enter'\) return;[\s\S]{0,300}onArrival\(\{ pending: reloadOnNext, typed: typedHere \|\| typing\(document\.activeElement\), writing: vaultWritesInFlight\(\) \}\)/);
+    expect(layout).toMatch(/afterNavigate\(async \(nav\) => \{[\s\S]{0,800}if \(!reloadOnNext \|\| nav\.type === 'enter'\) return;[\s\S]{0,300}onArrival\(\{ pending: reloadOnNext, typed: typedHere \|\| typing\(document\.activeElement\), writing: vault\.vaultWritesInFlight\(\) \}\)/); // `vault.` since round 208 ($lib/db/open)
     // A `from` whose url is null (a plant page's Apply) threw there in the first draft of this change; r62l's clock 3 caught it.
     expect(layout).toMatch(/if \(nav\.to\?\.url && nav\.from\?\.url && nav\.to\.url\.pathname !== nav\.from\.url\.pathname\) typedHere = false;/);
-    expect(layout).toMatch(/if \(what === 'wait'\) \{ await whenVaultIdle\(5000\); what = now\(\); \}\n\s*if \(what === 'reload'\) location\.reload\(\);/);
+    expect(layout).toMatch(/if \(what === 'wait'\) \{ await vault\.whenVaultIdle\(5000\); what = now\(\); \}\n\s*if \(what === 'reload'\) location\.reload\(\);/);
   });
 });
 

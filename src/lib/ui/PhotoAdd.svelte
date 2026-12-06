@@ -4,7 +4,7 @@
    * library or a file. Each file is resized on the device and stored; the
    * original is not kept. Several at once are fine.
    */
-  import { collection } from '$lib/db/collection.svelte';
+  import { collection } from '$lib/db/open';
   import { storageErrorText } from '$lib/db/vault';
   import { processImage, today } from '$lib/photo/process';
   import type { Photo } from '$lib/db/types';
