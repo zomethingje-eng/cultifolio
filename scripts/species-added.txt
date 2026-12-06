@@ -12999,3 +12999,1003 @@
 68361	Epidendrum escobarianum	Garay	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-05	5320844
 490363	Epidendrum esmeraldense	Hágsater, H.Medina & E.Santiago	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-05	9343209
 473131	Epidendrum flammeum	E.M.Pessoa & M.Alves	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-05	7764592
+457408	Epidendrum franckei	Hágsater	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5952094
+68444	Epidendrum frutex	Rchb.f.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5321014
+68466	Epidendrum galeottianum	A.Rich. & Galeotti	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5320515
+68473	Epidendrum gasteriferum	Scheeren	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5320510
+68497	Epidendrum glossaspis	Rchb.f.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5320058
+68545	Epidendrum guerrerense	Hágsater & García-Cruz	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5320756
+68552	Epidendrum hagsateri	Christenson	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5320636
+520637	Epidendrum hardingiae	J.S.Moreno, Hágsater & L.Sánchez	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	9506573
+68605	Epidendrum horichii	Hágsater	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5321208
+68675	Epidendrum jajense	Rchb.f.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5319949
+68683	Epidendrum jatunsachanum	Dodson & Hágsater	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5319785
+68686	Epidendrum jejunum	Rchb.f.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5319688
+457425	Epidendrum kymatochilum	Hágsater & Dodson	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5951988
+68722	Epidendrum lacertinum	Lindl.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5320676
+68767	Epidendrum lehmannii	Rchb.f.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5319922
+68816	Epidendrum lockhartioides	Schltr.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5320681
+529479	Epidendrum mainauanum	Hágsater & H.Medina	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	10795004
+68961	Epidendrum miserrimum	Rchb.f.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5708108
+68991	Epidendrum mora-retanae	Hágsater	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5320944
+69040	Epidendrum nicaraguense	Scheeren ex Hágsater	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5320143
+69175	Epidendrum paniculosum	Barb.Rodr.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5321090
+69187	Epidendrum parahybunense	Barb.Rodr.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5320920
+69212	Epidendrum pendens	L.O.Williams	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5320434
+346806	Epidendrum ptochicum	Hágsater	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5320065
+69386	Epidendrum quisayanum	Schltr.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5320727
+69428	Epidendrum revolutum	Barb.Rodr.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5319983
+490255	Epidendrum rhaibogyrum	Hágsater & E.Santiago	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	9447554
+457477	Epidendrum rhodovandoides	Hágsater	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5952106
+69449	Epidendrum robustum	Cogn.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5321221
+69478	Epidendrum ruizianum	Steud.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5320746
+69524	Epidendrum schumannianum	Schltr.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5319948
+69609	Epidendrum stallforthianum	Kraenzl.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5320085
+69647	Epidendrum subnutans	Ames & C.Schweinf.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5321009
+69660	Epidendrum succulentum	Hágsater	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	8862476
+69800	Epidendrum umbelliferum	J.F.Gmel.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5319797
+69885	Epidendrum volutum	Lindl. & Paxton	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5319882
+69907	Epidendrum williamsii	Dodson	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5321061
+69911	Epidendrum wrightii	Lindl.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5320992
+2790199	Epilobium brevifolium	D.Don	Onagraceae	inat 1 + gbif 0; queued, added 2026-12-06	3667325
+2607053	Epilobium campestre	(Jeps.) Hoch & W.L.Wagner	Onagraceae	inat 1 + gbif 0; queued, added 2026-12-06	3667152
+2790241	Epilobium capense	Buchinger ex Krauss	Onagraceae	inat 1 + gbif 0; queued, added 2026-12-06	3667034
+2790351	Epilobium denticulatum	Ruiz & Pav.	Onagraceae	inat 1 + gbif 0; queued, added 2026-12-06	8138456
+2790493	Epilobium gracilipes	Kirk	Onagraceae	inat 1 + gbif 0; queued, added 2026-12-06	3665454
+2790604	Epilobium lactiflorum	Hausskn.	Onagraceae	inat 1 + gbif 0; queued, added 2026-12-06	3189174
+2790815	Epilobium oreganum	Greene	Onagraceae	inat 1 + gbif 0; queued, added 2026-12-06	3189071
+2790910	Epilobium pictum	Petrie	Onagraceae	inat 1 + gbif 0; queued, added 2026-12-06	3667269
+2790941	Epilobium psilotum	Maire & Sam.	Onagraceae	inat 1 + gbif 0; queued, added 2026-12-06	3667102
+2790943	Epilobium pubens	A.Rich.	Onagraceae	inat 1 + gbif 0; queued, added 2026-12-06	7322234
+2790960	Epilobium pycnostachyum	Hausskn.	Onagraceae	inat 1 + gbif 0; queued, added 2026-12-06	3667033
+2791012	Epilobium rotundifolium	G.Forst.	Onagraceae	inat 1 + gbif 0; queued, added 2026-12-06	3666781
+2791018	Epilobium rubromarginatum	Cockayne	Onagraceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+2791070	Epilobium siskiyouense	(Munz) Hoch & P.H.Raven	Onagraceae	inat 1 + gbif 0; queued, added 2026-12-06	3189140
+2791202	Epilobium wilsonii	Petrie	Onagraceae	inat 1 + gbif 0; queued, added 2026-12-06	3665579
+2791264	Epimedium hunanense	(Hand.-Mazz.) Hand.-Mazz.	Berberidaceae	inat 1 + gbif 0; queued, added 2026-12-06	3982313
+2995724	Epimedium jinchengshanense	Yanjun Zhang & J.Q.Li	Berberidaceae	inat 1 + gbif 0; queued, added 2026-12-06	7439477
+2791291	Epimedium macrosepalum	Stearn	Berberidaceae	inat 1 + gbif 0; queued, added 2026-12-06	3982176
+2791330	Epimedium reticulatum	C.Y.Wu ex S.Y.Bao	Berberidaceae	inat 1 + gbif 0; queued, added 2026-12-06	7871148
+3009309	Epimedium xichangense	Yan J.Zhang	Berberidaceae	inat 1 + gbif 0; queued, added 2026-12-06	9297272
+70232	Epipactis kleinii	M.B.Crespo & M.R.Lowe & Piera	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5318903
+2791674	Epixiphium wislizeni	(Engelm. ex A.Gray) Munz	Plantaginaceae	inat 1 + gbif 0; queued, added 2026-12-06	3171822
+3137203	Equisetum diffusum	D.Don	Equisetaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+412385	Eragrostis ciliaris	(L.) R.Br.	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	2705373
+412517	Eragrostis elongata	(Willd.) J.Jacq.	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	2705362
+412692	Eragrostis japonica	(Thunb.) Trin.	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	2705394
+470412	Eragrostis multiflora	Trin.	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	8203074
+412919	Eragrostis obtusa	Munro ex Ficalho & Hiern	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	4143702
+412938	Eragrostis pallens	Hack.	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	4143512
+412953	Eragrostis parviflora	(R.Br.) Trin.	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	2705393
+413029	Eragrostis plana	Nees	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	2705350
+413121	Eragrostis reptans	(Michx.) Nees	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	2703320
+413278	Eragrostis tenellula	(Kunth) Steud.	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	4140180
+413306	Eragrostis tracyi	Hitchc.	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	4139780
+3244094	Eranthis tanhoensis	Erst	Ranunculaceae	inat 1 + gbif 0; queued, added 2026-12-06	10696393
+2791962	Eremalche exilis	(A.Gray) Greene	Malvaceae	inat 1 + gbif 0; queued, added 2026-12-06	3152749
+2792009	Eremocarya lepida	(A.Gray) Greene	Boraginaceae	inat 1 + gbif 0; queued, added 2026-12-06	4065509
+2792039	Eremogeton grandiflorus	(A.Gray) Standl. & L.O.Williams	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	3741474
+2792080	Eremogone ferrisiae	(Abrams) R.L.Hartm. & Rabeler	Caryophyllaceae	inat 1 + gbif 0; queued, added 2026-12-06	3814782
+2792176	Eremophila abietina	Kraenzl.	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	8031771
+2792177	Eremophila adenotricha	(F.Muell. ex Benth.) F.Muell.	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	7913433
+2792183	Eremophila arachnoides	Chinnock	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	8234551
+2792190	Eremophila behriana	(F.Muell.) F.Muell.	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	7632272
+2792210	Eremophila clarkei	Oldfleld & F.Muell.	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	8386543
+2792211	Eremophila compacta	S.Moore	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	7562255
+2792213	Eremophila cordatisepala	L.S.Sm.	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	7785594
+2792214	Eremophila crassifolia	(F.Muell.) F.Muell.	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	7948175
+2792231	Eremophila duttonii	F.Muell.	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	7838791
+2604319	Eremophila enata	Chinnock	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	7355013
+2604322	Eremophila fasciata	Chinnock	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	7712696
+2604324	Eremophila flaccida	Chinnock	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	8303884
+2792240	Eremophila forrestii	F.Muell.	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	8359560
+2792244	Eremophila gibbifolia	(F.Muell. ex Benth.) F.Muell.	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	7412004
+2792247	Eremophila gilesii	F.Muell.	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	6034552
+2792257	Eremophila granitica	S.Moore	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	7487692
+2792264	Eremophila inflata	C.A.Gardner	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	8410228
+2792272	Eremophila lactea	Chinnock	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	7402091
+2792305	Eremophila miniata	C.A.Gardner	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	8306244
+2604362	Eremophila mirabilis	Chinnock	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	7734046
+2792307	Eremophila muelleriana	C.A.Gardner	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	7764053
+2792324	Eremophila parvifolia	J.M.Black	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	8128867
+2604376	Eremophila phyllopoda	Chinnock	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	7957202
+2604380	Eremophila pinnatifida	Chinnock	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	7501239
+2604383	Eremophila praecox	Chinnock	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	8329983
+2604385	Eremophila prostrata	Chinnock	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	7735904
+2792332	Eremophila psilocalyx	F.Muell.	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	7736549
+2604388	Eremophila recurva	Chinnock	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	7615842
+2792340	Eremophila resinosa	(Endl.) F.Muell.	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	8326599
+2792341	Eremophila rotundifolia	F.Muell.	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	8152787
+2792345	Eremophila sargentii	(S.Moore) Chinnock	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	7351081
+2792369	Eremophila viscida	Endl.	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	8286307
+3243997	Eremophila waitii	Chinnock	Scrophulariaceae	inat 1 + gbif 0; queued, added 2026-12-06	10836149
+2607070	Eremothera chamaenerioides	(A.Gray) W.L.Wagner & Hoch	Onagraceae	inat 1 + gbif 0; queued, added 2026-12-06	5545086
+2607075	Eremothera refracta	(S.Watson) W.L.Wagner & Hoch	Onagraceae	inat 1 + gbif 0; queued, added 2026-12-06	5545081
+2792414	Erepsia dunensis	(Sond.) Klak	Aizoaceae	inat 1 + gbif 0; queued, added 2026-12-06	3704101
+2792435	Erepsia pillansii	(Kensit) Liede	Aizoaceae	inat 1 + gbif 0; queued, added 2026-12-06	3703943
+413526	Eriachne armitii	F.Muell. ex Benth.	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	5677784
+413574	Eriachne mucronata	R.Br.	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	4137039
+413595	Eriachne pallescens	R.Br.	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	4136722
+2792497	Eriastrum diffusum	(A.Gray) H.Mason	Polemoniaceae	inat 1 + gbif 0; queued, added 2026-12-06	2927818
+2792517	Eriastrum wilcoxii	(A.Nelson) H.Mason	Polemoniaceae	inat 1 + gbif 0; queued, added 2026-12-06	2927801
+71671	Eriaxis rigida	Rchb.f.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	2850640
+2794519	Erica × stuartii	(Macfarl.) Mast.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5682598
+2792602	Erica amicorum	E.G.H.Oliv.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5683053
+2792610	Erica andevalensis	Cabezudo & J.Rivera	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+2792617	Erica aneimena	Dulfer	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5683017
+2792648	Erica ardens	Andrews	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5682942
+2792667	Erica articularis	L.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	8095489
+2792764	Erica bodkinii	Guthrie & Bolus	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5682666
+2792801	Erica bruniifolia	Salisb.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5682584
+2792838	Erica calycina	L.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5682505
+2792865	Erica capitata	L.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	8049004
+2604421	Erica ceraria	E.G.H.Oliv. & I.M.Oliv.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5682408
+2792899	Erica chamissonis	Klotzsch ex Benth.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5682371
+2792928	Erica clavisepala	Guthrie & Bolus	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5682281
+2793022	Erica cristata	Dulfer	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5682075
+2604423	Erica croceovirens	E.G.H.Oliv. & I.M.Oliv.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5682071
+2793051	Erica curtophylla	Guthrie & Bolus	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5682015
+2793100	Erica deflexa	G.Sinclair	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5681935
+2793104	Erica demissa	Klotzsch ex Benth.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	8071428
+2793117	Erica depressa	L.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5681904
+2793286	Erica fimbriata	Andrews	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5681707
+2793362	Erica gigantea	Klotzsch ex Benth.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5684983
+2793368	Erica glabra	Thunb.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	7424187
+2793398	Erica glumiflora	Klotzsch ex Benth.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	7733638
+2793399	Erica glutinosa	P.J.Bergius	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5684944
+2793440	Erica haematocodon	T.M.Salter	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5684897
+2793457	Erica heleophila	Guthrie & Bolus	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	11176645
+2793535	Erica inconstans	Zahlbr.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5684655
+2793577	Erica jacksoniana	H.A.Baker	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5684592
+2793594	Erica junonia	Bolus	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	7541359
+2793648	Erica lasciva	Salisb.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5684456
+2793685	Erica leucantha	Link	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	8084042
+2793737	Erica lucida	Salisb.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5684263
+2793742	Erica lutea	P.J.Bergius	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5684255
+2793820	Erica melastoma	Andrews	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	7328558
+2793852	Erica mollis	Andrews	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5684023
+2793855	Erica monadelphia	Andrews	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5684015
+2793899	Erica nabea	Guthrie & Bolus	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5683923
+2793940	Erica nutans	J.C.Wendl.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5683848
+2793979	Erica opulenta	(J.C.Wendl. ex Klotzsch) Benth.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5683813
+2794021	Erica paniculata	L.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	8198465
+2794026	Erica parilis	Salisb.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5683751
+2794058	Erica pectinifolia	Salisb.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5683690
+2794068	Erica peltata	Andrews	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5683672
+2794076	Erica penicilliformis	Salisb.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5683662
+2794101	Erica petraea	Benth.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5683610
+2794110	Erica phillipsii	L.Bolus	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5683582
+2604437	Erica prolata	E.G.H.Oliv. & I.M.Oliv.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5683327
+2794257	Erica quadrifida	(Benth.) E.G.H.Oliv.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5683222
+2794302	Erica reunionensis	E.G.H.Oliv.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5683136
+2794325	Erica rosacea	(L.Guthrie) E.G.H.Oliv.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	7328095
+2794336	Erica rubens	Thunb.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5683052
+2794413	Erica serrata	Thunb.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5682883
+2794424	Erica setacea	Andrews	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	7599005
+2794488	Erica spumosa	L.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	7439607
+2794497	Erica steinbergiana	H.L.Wendl. ex Klotzsch	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5682662
+2794544	Erica syngenesia	Compton	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5682538
+2794551	Erica tegulifolia	Salisb.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	7790040
+2794639	Erica tristis	Bartl.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	8383419
+2794664	Erica uberiflora	E.G.H.Oliv.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5682185
+2794690	Erica uysii	H.A.Baker	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5682111
+2794748	Erica villosa	J.C.Wendl.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+2794810	Erica woodii	Bolus	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	7327662
+2794816	Erica xeranthemifolia	Salisb.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	5681856
+3094081	Ericameria arizonica	R.P.Roberts, Urbatsch & J.Anderson	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	3102930
+3094168	Ericameria nana	Nutt.	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	3102983
+3094313	Ericameria parryi	(A.Gray) G.L.Nesom & G.I.Baird	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	3103006
+3094372	Ericameria resinosa	Nutt.	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	3102960
+3104786	Erigeron aliceae	Howell	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	3146629
+3104921	Erigeron breweri	A.Gray	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	3147206
+3104967	Erigeron cardaminifolius	Wedd.	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	3126209
+3105289	Erigeron cervinus	Greene	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	3146964
+3105353	Erigeron cronquistii	Maguire	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	3146723
+3105511	Erigeron frigidus	Boiss. ex DC.	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	7444427
+3105621	Erigeron hungaricus	(Vierh.) Pawł.	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	3146789
+3105665	Erigeron krylovii	Serg.	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	3147430
+3105682	Erigeron laevigatus	Rich.	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	3126342
+3105748	Erigeron luxurians	(Skottsb.) Solbrig	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	3147288
+3303949	Erigeron palosverdensis	Uelman	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	12212312
+3105941	Erigeron piperianus	Cronquist	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	3147212
+3106016	Erigeron reductus	(Cronquist) G.L.Nesom	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	3146596
+3106037	Erigeron sanctarum	S.Watson	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	7818253
+3106239	Erigeron tweedyi	Canby	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	3146657
+3106281	Erigeron variifolius	S.F.Blake	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	3147392
+2948302	Eriobotrya bengalensis	(Roxb.) Kurz	Rosaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+2948357	Eriobotrya petiolata	Hook.f.	Rosaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+2948361	Eriobotrya prinoides	Rehder & E.H.Wilson	Rosaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+2948367	Eriobotrya serrata	J.E.Vidal	Rosaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+243871	Eriocaulon kolhapurense	S.P.Gaikwad, Sardesai & S.R.Yadav	Eriocaulaceae	inat 1 + gbif 0; queued, added 2026-12-06	2690605
+243976	Eriocaulon microcephalum	Kunth	Eriocaulaceae	inat 1 + gbif 0; queued, added 2026-12-06	2690633
+244072	Eriocaulon nudicuspe	Maxim.	Eriocaulaceae	inat 1 + gbif 0; queued, added 2026-12-06	2690768
+244374	Eriocaulon taishanense	F.Z.Li	Eriocaulaceae	inat 1 + gbif 0; queued, added 2026-12-06	2690620
+244389	Eriocaulon texense	Körn.	Eriocaulaceae	inat 1 + gbif 0; queued, added 2026-12-06	2690327
+3106558	Eriocephalus eximius	DC.	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	3130132
+3106561	Eriocephalus grandiflorus	M.A.N.Müll.	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	3130148
+3106566	Eriocephalus longifolius	M.A.N.Müll.	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	3130144
+71679	Eriochilus cucullatus	(Labill.) Rchb.f.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	2791973
+2795452	Eriochiton sclerolaenoides	(F.Muell.) F.Muell. ex A.J.Scott	Amaranthaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+413845	Eriochloa procera	(Retz.) C.E.Hubb.	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	2702527
+413849	Eriochloa punctata	(L.) Ham.	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	2702522
+2795669	Eriogonum brachyanthum	Coville	Polygonaceae	inat 1 + gbif 0; queued, added 2026-12-06	2889522
+2604447	Eriogonum callistum	Reveal	Polygonaceae	inat 1 + gbif 0; queued, added 2026-12-06	4038283
+2795754	Eriogonum cithariforme	S.Watson	Polygonaceae	inat 1 + gbif 0; queued, added 2026-12-06	2889646
+2795818	Eriogonum cusickii	M.E.Jones	Polygonaceae	inat 1 + gbif 0; queued, added 2026-12-06	2889475
+2795828	Eriogonum davidsonii	Greene	Polygonaceae	inat 1 + gbif 0; queued, added 2026-12-06	2889732
+2795863	Eriogonum deserticola	S.Watson	Polygonaceae	inat 1 + gbif 0; queued, added 2026-12-06	2889690
+2796087	Eriogonum hookeri	S.Watson	Polygonaceae	inat 1 + gbif 0; queued, added 2026-12-06	2889442
+2796151	Eriogonum lachnogynum	Torr. ex Benth.	Polygonaceae	inat 1 + gbif 0; queued, added 2026-12-06	2889557
+2796192	Eriogonum leptophyllum	(Torr.) Wooton & Standl.	Polygonaceae	inat 1 + gbif 0; queued, added 2026-12-06	2889460
+2796314	Eriogonum nidularium	Coville	Polygonaceae	inat 1 + gbif 0; queued, added 2026-12-06	2889486
+2796456	Eriogonum pharnaceoides	Torr.	Polygonaceae	inat 1 + gbif 0; queued, added 2026-12-06	2889551
+2796673	Eriogonum thomasii	Torr.	Polygonaceae	inat 1 + gbif 0; queued, added 2026-12-06	2889705
+2796798	Eriogonum ursinum	S.Watson	Polygonaceae	inat 1 + gbif 0; queued, added 2026-12-06	2889565
+2796867	Eriogonum wootonii	(Reveal) Reveal	Polygonaceae	inat 1 + gbif 0; queued, added 2026-12-06	4036919
+2796905	Eriolaena quinquelocularis	(Wight & Arn.) Drury	Malvaceae	inat 1 + gbif 0; queued, added 2026-12-06	10858707
+244552	Eriophorum gracile	Roth	Cyperaceae	inat 1 + gbif 0; queued, added 2026-12-06	2730137
+3126018	Eriophyllum latilobum	Rydb.	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	3130480
+536926	Eriopsis altissima	Lindl.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	10676554
+71775	Eriopsis biloba	Lindl.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5325355
+244625	Erioscirpus comosus	(Wall.) Palla	Cyperaceae	inat 1 + gbif 0; queued, added 2026-12-06	2730176
+3325439	Erioseira virgata	(A.Cunn. ex Hook.f.) H.K.Orel & Bayly	Rutaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+2796976	Eriosema chinense	Vogel	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	5348930
+2797005	Eriosema distinctum	N.E.Br.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	5349165
+2797065	Eriosema kraussianum	Meisn.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	5349171
+2797092	Eriosema luteopetalum	C.H.Stirt.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	5349163
+305571	Eriospermum capense	(L.) T.M.Salter	Asparagaceae	inat 1 + gbif 0; queued, added 2026-12-06	2775812
+305594	Eriospermum dielsianum	Schltr. ex Poelln.	Asparagaceae	inat 1 + gbif 0; queued, added 2026-12-06	2776003
+305642	Eriospermum lanceifolium	Jacq. ex Willd.	Asparagaceae	inat 1 + gbif 0; queued, added 2026-12-06	8402379
+305666	Eriospermum multifidum	Marloth	Asparagaceae	inat 1 + gbif 0; queued, added 2026-12-06	2775973
+305693	Eriospermum pubescens	Jacq.	Asparagaceae	inat 1 + gbif 0; queued, added 2026-12-06	2775882
+305712	Eriospermum spirale	(L.) Bergius ex Schult. & Schult.f.	Asparagaceae	inat 1 + gbif 0; queued, added 2026-12-06	2775934
+2797665	Eritrichium argenteum	W.Wight	Boraginaceae	inat 1 + gbif 0; queued, added 2026-12-06	7295259
+2798295	Erodium × kolbianum	Sünd. ex R.Knuth	Geraniaceae	inat 1 + gbif 0; queued, added 2026-12-06	10833674
+2798201	Erodium crassifolium	L'Hér.	Geraniaceae	inat 1 + gbif 0; queued, added 2026-12-06	9530810
+2798304	Erodium lebelii	Jord.	Geraniaceae	inat 1 + gbif 0; queued, added 2026-12-06	6366011
+2798355	Erodium mouretii	Pit.	Geraniaceae	inat 1 + gbif 0; queued, added 2026-12-06	7659159
+2798467	Erodium tordylioides	(Desf.) L'Hér.	Geraniaceae	inat 1 + gbif 0; queued, added 2026-12-06	9612492
+2798891	Erucastrum strigosum	(Thunb.) O.E.Schulz	Brassicaceae	inat 1 + gbif 0; queued, added 2026-12-06	5375544
+2798901	Erucastrum virgatum	C.Presl	Brassicaceae	inat 1 + gbif 0; queued, added 2026-12-06	5375501
+485940	Erycibe obtusifolia	Benth.	Convolvulaceae	inat 1 + gbif 0; queued, added 2026-12-06	3679474
+485961	Erycibe schmidtii	Craib	Convolvulaceae	inat 1 + gbif 0; queued, added 2026-12-06	3679345
+485975	Erycibe tomentosa	Blume	Convolvulaceae	inat 1 + gbif 0; queued, added 2026-12-06	3679257
+2799088	Eryngium alternatum	J.M.Coult. & Rose	Apiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3633735
+2799131	Eryngium baldwinii	Spreng.	Apiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3034424
+2799349	Eryngium huteri	Porta & Rigo	Apiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3630553
+2799575	Eryngium sanguisorba	Cham. & Schltdl.	Apiaceae	inat 1 + gbif 0; queued, added 2026-12-06	6027358
+3238554	Eryngium tenue	Desf.	Apiaceae	inat 1 + gbif 0; queued, added 2026-12-06	10930822
+2799648	Eryngium vaseyi	J.M.Coult. & Rose	Apiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3034422
+2799664	Eryngium viviparum	J.Gay	Apiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3641026
+2799856	Erysimum callicarpum	Lipsky	Brassicaceae	inat 1 + gbif 0; queued, added 2026-12-06	3048156
+2799930	Erysimum coarctatum	Fernald	Brassicaceae	inat 1 + gbif 0; queued, added 2026-12-06	3048632
+2800275	Erysimum myriophyllum	Lange	Brassicaceae	inat 1 + gbif 0; queued, added 2026-12-06	3048246
+2800358	Erysimum penyalarense	(Pau) Polatschek	Brassicaceae	inat 1 + gbif 0; queued, added 2026-12-06	3048153
+2800503	Erysimum suffrutescens	(Abrams) Rossbach	Brassicaceae	inat 1 + gbif 0; queued, added 2026-12-06	3048622
+3000964	Erythranthe arvensis	(Greene) G.L.Nesom	Phrymaceae	inat 1 + gbif 0; queued, added 2026-12-06	7880052
+3000929	Erythranthe breweri	(Greene) G.L.Nesom & N.S.Fraga	Phrymaceae	inat 1 + gbif 0; queued, added 2026-12-06	7346098
+3001030	Erythranthe corallina	(Greene) G.L.Nesom	Phrymaceae	inat 1 + gbif 0; queued, added 2026-12-06	7559353
+3001058	Erythranthe filicaulis	(S.Watson) G.L.Nesom & N.S.Fraga	Phrymaceae	inat 1 + gbif 0; queued, added 2026-12-06	7423401
+3001003	Erythranthe geniculata	(Greene) G.L.Nesom	Phrymaceae	inat 1 + gbif 0; queued, added 2026-12-06	8046390
+3000915	Erythranthe geyeri	(Torr.) G.L.Nesom	Phrymaceae	inat 1 + gbif 0; queued, added 2026-12-06	7346100
+3000918	Erythranthe laciniata	(A.Gray) G.L.Nesom	Phrymaceae	inat 1 + gbif 0; queued, added 2026-12-06	8352888
+3001059	Erythranthe linearifolia	(A.L.Grant) G.L.Nesom & N.S.Fraga	Phrymaceae	inat 1 + gbif 0; queued, added 2026-12-06	7519650
+3000961	Erythranthe michiganensis	(Pennell) G.L.Nesom	Phrymaceae	inat 1 + gbif 0; queued, added 2026-12-06	7569866
+2800770	Erythrina amazonica	Krukoff	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	5349510
+2912253	Erythrina bogotensis	W.Bull	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	11370547
+3227587	Erythrina calcicola	Tetsana & Poopath	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	10774895
+2800862	Erythrina gibbosa	Cufod.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	5349696
+2800907	Erythrina lanata	Rose	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	5349576
+2800927	Erythrina madagascariensis	D.J.Du Puy & Labat	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	5349768
+2800935	Erythrina melanacantha	Taub. ex Harms	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	5349649
+3009314	Erythrina nigrorosea	(Krukoff & Barneby) G.L.Nesom	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	10735742
+2800970	Erythrina perrieri	R.Vig.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	5349631
+3039920	Erythrocephalum longifolium	Benth. ex Oliv.	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	3109915
+72036	Erythrococca berberidea	Prain	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3054560
+473123	Erythronium sajanense	Stepanov & Stassova	Liliaceae	inat 1 + gbif 0; queued, added 2026-12-06	7480008
+72254	Erythrorchis altissima	(Blume) Blume	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	2781885
+3010944	Erythrostemon melanadenius	(Rose) Gagnon & G.P.Lewis	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	9426133
+2801357	Erythroxylum cuneifolium	(Mart.) O.E.Schulz	Erythroxylaceae	inat 1 + gbif 0; queued, added 2026-12-06	7284880
+2801364	Erythroxylum deciduum	A.St.-Hil.	Erythroxylaceae	inat 1 + gbif 0; queued, added 2026-12-06	7284845
+2801370	Erythroxylum delagoense	Schinz	Erythroxylaceae	inat 1 + gbif 0; queued, added 2026-12-06	3694094
+2801435	Erythroxylum guatemalense	Lundell	Erythroxylaceae	inat 1 + gbif 0; queued, added 2026-12-06	3694065
+2801511	Erythroxylum macrophyllum	Cav.	Erythroxylaceae	inat 1 + gbif 0; queued, added 2026-12-06	7870294
+2801557	Erythroxylum nitidulum	Baker	Erythroxylaceae	inat 1 + gbif 0; queued, added 2026-12-06	3694160
+2801614	Erythroxylum platyclados	Bojer	Erythroxylaceae	inat 1 + gbif 0; queued, added 2026-12-06	3694181
+2801625	Erythroxylum pulchrum	A.St.-Hil.	Erythroxylaceae	inat 1 + gbif 0; queued, added 2026-12-06	7284832
+2801648	Erythroxylum rufum	Cav.	Erythroxylaceae	inat 1 + gbif 0; queued, added 2026-12-06	2873944
+2801713	Erythroxylum ulei	O.E.Schulz	Erythroxylaceae	inat 1 + gbif 0; queued, added 2026-12-06	3694437
+2801895	Escallonia × rigida	Phil.	Escalloniaceae	inat 1 + gbif 0; queued, added 2026-12-06	3932827
+313806	Eschweilera grandiflora	(Aubl.) Sandwith	Lecythidaceae	inat 1 + gbif 0; queued, added 2026-12-06	3083408
+2802329	Esenbeckia flava	Brandegee	Rutaceae	inat 1 + gbif 0; queued, added 2026-12-06	5593060
+2802386	Espadaea amoena	A.Rich.	Solanaceae	inat 1 + gbif 0; queued, added 2026-12-06	7264477
+3124882	Espeletia cachaluensis	Rodr.-Cabeza & S.Díaz	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	7867857
+3124914	Espeletia incana	Cuatrec.	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	3105086
+3125026	Espeletia tibamoensis	Rodr.-Cabeza & S.Díaz	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	8853458
+346861	Etlingera burttii	A.D.Poulsen	Zingiberaceae	inat 1 + gbif 0; queued, added 2026-12-06	2760098
+244745	Etlingera punicea	(Roxb.) R.M.Sm.	Zingiberaceae	inat 1 + gbif 0; queued, added 2026-12-06	2760022
+473171	Eucalyptus × carolaniae	Rule	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	9300178
+73177	Eucalyptus × kirtoniana	F.Muell.	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3716556
+72379	Eucalyptus acmenoides	Schauer	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176907
+72427	Eucalyptus ancophila	L.A.S.Johnson & K.D.Hill	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3177000
+72451	Eucalyptus apiculata	R.T.Baker & H.G.Sm.	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176508
+216864	Eucalyptus arborella	Brooker & Hopper	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176353
+3314218	Eucalyptus arctata	(L.A.S.Johnson & K.D.Hill) D.Nicolle & M.E.French	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+72467	Eucalyptus arenacea	Marginson & Ladiges	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3177020
+72479	Eucalyptus aspratilis	L.A.S.Johnson & K.D.Hill	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176879
+72498	Eucalyptus balladoniensis	Brooker	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176856
+72524	Eucalyptus beyeriana	L.A.S.Johnson & K.D.Hill	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176674
+72573	Eucalyptus brunnea	L.A.S.Johnson & K.D.Hill	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176600
+72588	Eucalyptus cajuputea	F.Muell. ex Miq.	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+72589	Eucalyptus calcareana	Boomsma	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3177210
+72590	Eucalyptus calcicola	Brooker	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176716
+72624	Eucalyptus cambageana	Maiden	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176323
+72630	Eucalyptus campanulata	R.T.Baker & H.G.Sm.	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+72647	Eucalyptus capitellata	Sm.	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176767
+72654	Eucalyptus carnei	C.A.Gardner	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176338
+72655	Eucalyptus celastroides	Turcz.	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3177113
+72661	Eucalyptus cerasiformis	Brooker & Blaxell	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176596
+72686	Eucalyptus clivicola	Brooker & Hopper	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176540
+72702	Eucalyptus confluens	W.Fitzg. ex Maiden	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3177312
+72704	Eucalyptus conglobata	(R.Br. ex Benth.) Maiden	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176850
+72718	Eucalyptus conveniens	L.A.S.Johnson & K.D.Hill	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176438
+72768	Eucalyptus cunninghamii	Sweet	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176207
+72780	Eucalyptus cylindriflora	Maiden & Blakely	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3177261
+534240	Eucalyptus dalveenica	T.L.Collins, R.L.Andrew & J.J.Bruhl	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	10691797
+72806	Eucalyptus decurva	F.Muell.	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176957
+72807	Eucalyptus deflexa	Brooker	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176476
+72814	Eucalyptus dendromorpha	(Blakely) L.A.S.Johnson & Blaxell	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176461
+72825	Eucalyptus deuaensis	Boland & P.M.Gilmour	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176530
+72828	Eucalyptus dielsii	C.A.Gardner	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176286
+216871	Eucalyptus diminuta	Brooker & Hopper	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3177268
+72833	Eucalyptus discreta	Brooker	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176468
+72834	Eucalyptus dissimulata	Brooker	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176436
+72870	Eucalyptus ebbanoensis	Maiden	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176712
+488558	Eucalyptus ecostata	(Maiden) D.Nicolle & M.E.French	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	9516991
+72876	Eucalyptus effusa	Brooker	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176373
+72883	Eucalyptus elliptica	(Blakely & McKie) L.A.S.Johnson & K.D.Hill	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3177193
+72889	Eucalyptus eremicola	Boomsma	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176333
+490246	Eucalyptus expressa	S.A.J.Bell & D.Nicolle	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	9409410
+72918	Eucalyptus extensa	L.A.S.Johnson & K.D.Hill	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3177106
+72919	Eucalyptus extrica	D.Nicolle	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3177162
+72953	Eucalyptus flocktoniae	(Maiden) Maiden	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3177069
+72971	Eucalyptus fraseri	(Brooker) Brooker	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176698
+72976	Eucalyptus froggattii	Blakely	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3177211
+72979	Eucalyptus fulgens	Rule	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176607
+73035	Eucalyptus goniocarpa	L.A.S.Johnson & K.D.Hill	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176971
+73052	Eucalyptus griffithsii	Maiden	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176538
+73057	Eucalyptus guilfoylei	Maiden	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176515
+73107	Eucalyptus houseana	W.Fitzg. ex Maiden	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3177015
+73162	Eucalyptus jucunda	C.A.Gardner	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176236
+73181	Eucalyptus kochii	Maiden & Blakely	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176490
+73202	Eucalyptus langleyi	L.A.S.Johnson & Blaxell	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176364
+73214	Eucalyptus latens	Brooker	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3177042
+73227	Eucalyptus leptocalyx	Blakely	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3177151
+73232	Eucalyptus leptophleba	F.Muell.	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176854
+333347	Eucalyptus litoralis	Rule	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3716421
+73274	Eucalyptus litorea	Brooker & Hopper	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176911
+73276	Eucalyptus lockyeri	Blaxell & K.D.Hill	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176231
+73279	Eucalyptus longicornis	(F.Muell.) Maiden	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3177109
+73400	Eucalyptus morrisii	R.T.Baker	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176341
+372749	Eucalyptus nebulosa	A.M.Gray	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3716204
+73429	Eucalyptus neutra	D.Nicolle	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176885
+73441	Eucalyptus notabilis	Maiden	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176669
+488569	Eucalyptus notactites	(L.A.S.Johnson & K.D.Hill) D.Nicolle & M.E.French	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	9512194
+73552	Eucalyptus paedoglauca	L.A.S.Johnson & Blaxell	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176963
+73609	Eucalyptus percostata	Brooker & P.J.Lang	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3177120
+73619	Eucalyptus petraea	D.J.Carr & S.G.M.Carr	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176298
+73633	Eucalyptus pilbarensis	Brooker & Edgecombe	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176224
+73651	Eucalyptus placita	L.A.S.Johnson & K.D.Hill	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176766
+73654	Eucalyptus platycorys	Maiden & Blakely	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3177319
+73671	Eucalyptus polita	Brooker & Hopper	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3177313
+73700	Eucalyptus prolixa	D.Nicolle	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3177204
+216881	Eucalyptus purpurata	D.Nicolle	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3177221
+73772	Eucalyptus recta	L.A.S.Johnson & K.D.Hill	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176460
+372846	Eucalyptus retusa	D.Nicolle, M.E.French & McQuoid	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3715632
+73800	Eucalyptus rigens	Brooker & Hopper	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176844
+73879	Eucalyptus selachiana	L.A.S.Johnson & K.D.Hill	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3177329
+73913	Eucalyptus sparsa	Boomsma	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3177100
+73931	Eucalyptus squamosa	H.Deane & Maiden	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3177122
+73978	Eucalyptus subtilis	Brooker & Hopper	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176654
+457541	Eucalyptus sweedmaniana	Hopper & McQuoid	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	7377806
+73998	Eucalyptus tectifica	F.Muell.	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176594
+74027	Eucalyptus terrica	A.R.Bean	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176443
+74033	Eucalyptus tetrodonta	F.Muell.	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176575
+74036	Eucalyptus tindaliae	Blakely	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176946
+74043	Eucalyptus tortilis	L.A.S.Johnson & K.D.Hill	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176916
+74088	Eucalyptus valens	L.A.S.Johnson & K.D.Hill	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176775
+74089	Eucalyptus varia	Brooker & Hopper	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176549
+74093	Eucalyptus vegrandis	L.A.S.Johnson & K.D.Hill	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176753
+74143	Eucalyptus wetarensis	L.D.Pryor	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3177179
+74144	Eucalyptus whitei	Maiden & Blakely	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176409
+74148	Eucalyptus wilcoxii	Boland & Kleinig	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3177205
+74173	Eucalyptus yilgarnensis	(Maiden) Brooker	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3176507
+74174	Eucalyptus youmanii	Blakely & McKie	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	3177065
+3094592	Eucephalus paucicapitatus	(B.L.Rob.) Greene	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	5386324
+385342	Euclea polyandra	(L.f.) E.Mey. ex Hiern	Ebenaceae	inat 1 + gbif 0; queued, added 2026-12-06	5662648
+2802766	Eucryphia jinksii	P.I.Forst.	Cunoniaceae	inat 1 + gbif 0; queued, added 2026-12-06	3920264
+2802780	Eucrypta micrantha	(Torr.) A.Heller	Boraginaceae	inat 1 + gbif 0; queued, added 2026-12-06	2928376
+74439	Eugenia bahiensis	DC.	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	5417321
+74470	Eugenia basilaris	McVaugh	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	10438982
+74517	Eugenia blastantha	(O.Berg) D.Legrand	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	5417588
+74532	Eugenia boqueronensis	Britton	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	5417356
+74586	Eugenia bullata	Pancher ex Guillaumin	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	5416330
+534064	Eugenia caipora	A.R.Lourenço & Costa-Lima	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	10671351
+74748	Eugenia chlorophylla	O.Berg	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	5416928
+74883	Eugenia costaricensis	O.Berg	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	5417955
+75461	Eugenia horizontalis	Pancher ex Brongn. & Gris	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	5416746
+75676	Eugenia ledophylla	(Standl.) McVaugh	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	9899114
+76045	Eugenia multicostata	D.Legrand	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	5417398
+76254	Eugenia pachychremastra	Guillaumin	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	5416661
+76261	Eugenia padronii	Alain	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	5416486
+76275	Eugenia palumbis	Merr.	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	5418167
+76918	Eugenia stirpiflora	(O.Berg) Krug & Urb.	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+77320	Eugenia zuluensis	Dummer	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	5416993
+2607102	Eulobus crassifolius	(Greene) W.L.Wagner & Hoch	Onagraceae	inat 1 + gbif 0; queued, added 2026-12-06	3664572
+77362	Eulophia aculeata	(L.f.) Spreng.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5311564
+77392	Eulophia angolensis	(Rchb.f.) Summerh.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5312088
+77463	Eulophia calanthoides	Schltr.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5312011
+77465	Eulophia callichroma	Rchb.f.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5311898
+77498	Eulophia cochlearis	Lindl.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5312506
+77517	Eulophia cristata	(Afzel. ex Sw.) Steud.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5311673
+77642	Eulophia hereroensis	Schltr.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5311433
+77658	Eulophia horsfallii	(Bateman) Summerh.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5311649
+77692	Eulophia lamellata	Lindl.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5312507
+77721	Eulophia livingstoneana	(Rchb.f.) Summerh.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5311933
+77724	Eulophia lonchophylla	Rchb.f.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5323732
+77746	Eulophia macra	Ridl.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5311873
+77772	Eulophia micrantha	Lindl.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5312520
+77808	Eulophia nuda	Lindl.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5312136
+77821	Eulophia odontoglossa	Rchb.f.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5311354
+77897	Eulophia rhodesiaca	Schltr.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5311871
+78002	Eulophia tristis	(L.f.) Spreng.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5312515
+78038	Eulophia welwitschii	(Rchb.f.) Rolfe	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5311917
+2905536	Eulychnia chorosensis	P.Klaassen	Cactaceae	inat 1 + gbif 0; queued, added 2026-12-06	8327275
+2803396	Euonymus indicus	B.Heyne ex Wall.	Celastraceae	inat 1 + gbif 0; queued, added 2026-12-06	3792270
+2803676	Euonymus tsoi	Merr.	Celastraceae	inat 1 + gbif 0; queued, added 2026-12-06	3793308
+2926767	Eupatorium × truncatum	Muhl. ex Willd.	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	8168691
+3130382	Eupatorium cordigerum	Fernald	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	5403136
+78255	Euphorbia albomarginata	Torr. & A.Gray	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3067191
+78258	Euphorbia alcicornis	Baker	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3067047
+78333	Euphorbia analalavensis	Leandri	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3064106
+78354	Euphorbia angusta	Engelm.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3070287
+78377	Euphorbia antilibanotica	Mouterde	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3069581
+78660	Euphorbia blodgettii	Engelm. ex Hitchc.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3065638
+78700	Euphorbia brachycera	Engelm.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3063950
+78754	Euphorbia bupleuroides	Desf.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3063927
+78794	Euphorbia calamiformis	P.R.O.Bally & S.Carter	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3067235
+78935	Euphorbia chaetocalyx	(Boiss.) Tidestr.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3068354
+78968	Euphorbia charleswilsoniana	V.Vlk	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3067152
+244810	Euphorbia coalcomanensis	(Croizat) V.W.Steinm.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3065020
+79036	Euphorbia colletioides	Benth.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3064536
+79166	Euphorbia cristata	B.Heyne ex Roth	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3066084
+79203	Euphorbia cuphosperma	(Engelm.) Boiss.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3067005
+79284	Euphorbia degeneri	Sherff	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3068191
+79452	Euphorbia ebracteolata	Hayata	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3068544
+79462	Euphorbia eduardoi	L.C.Leach	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3068253
+79534	Euphorbia erinacea	Boiss. & Kotschy	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3065656
+79623	Euphorbia exstipulata	Engelm.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3069103
+79655	Euphorbia fendleri	Torr. & A.Gray	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3068027
+79735	Euphorbia fortissima	L.C.Leach	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3065059
+79749	Euphorbia francoana	Boiss.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3064546
+79762	Euphorbia friesiorum	(A.Hässl.) S.Carter	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3063844
+80099	Euphorbia heterospina	S.Carter	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3063937
+80204	Euphorbia humistrata	Engelm. ex A.Gray	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3066747
+80215	Euphorbia hylonoma	Hand.-Mazz.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3066347
+547426	Euphorbia imperatae	(Leandri ex J.-P.Castillon & J.-B.Castillon) Haev. & Hett.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	12242343
+80280	Euphorbia indivisa	(Engelm.) Tidestr.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3070475
+80344	Euphorbia itremensis	Kimnach & Lavranos	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3068007
+80360	Euphorbia japygica	Ten.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+80387	Euphorbia juttae	Dinter	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3066417
+80389	Euphorbia kaessneri	Pax	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3066290
+80444	Euphorbia komaroviana	Prokh.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+80482	Euphorbia lagunillarum	Croizat	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3069553
+80483	Euphorbia laikipiensis	S.Carter	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3069529
+80621	Euphorbia lividiflora	L.C.Leach	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3064040
+80673	Euphorbia lucorum	Rupr.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3068973
+80716	Euphorbia macropus	(Klotzsch & Garcke) Boiss.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3067298
+80743	Euphorbia makinoi	Hayata	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3066299
+80849	Euphorbia mendezii	Boiss.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3068804
+80876	Euphorbia micractina	Boiss.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3067814
+80987	Euphorbia multiceps	A.Berger	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3070120
+81111	Euphorbia niciciana	Borbás	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	8286849
+81167	Euphorbia obliqua	F.A.Bauer ex Endl.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3069716
+81176	Euphorbia oblongifolia	(K.Koch) K.Koch	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3069332
+244835	Euphorbia peritropoides	(Millsp.) V.W.Steinm.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3063892
+81519	Euphorbia pinetorum	(Small) G.L.Webster	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3067687
+81631	Euphorbia portulacoides	L.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3064873
+81669	Euphorbia procera	M.Bieb.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3070088
+81715	Euphorbia pseudograntii	Pax	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3068317
+81728	Euphorbia pseudotuberosa	Pax	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3067730
+81794	Euphorbia pyrifolia	Lam.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3065164
+81812	Euphorbia racemosa	E.Mey. ex Boiss.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	8082539
+81838	Euphorbia rapulum	Kar. & Kir.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3070072
+81885	Euphorbia restituta	N.E.Br.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3068318
+81975	Euphorbia rupestris	Ledeb.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3064709
+3291118	Euphorbia santamariae	(H.Schaef.) H.Schaef.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+82080	Euphorbia sclerophylla	Boiss.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3067307
+82128	Euphorbia semiperfoliata	Viv.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3065438
+372795	Euphorbia teres	M.Machado & Hofacker	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3067034
+82618	Euphorbia tuberosa	L.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3066251
+82686	Euphorbia variabilis	Ces.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3070292
+82705	Euphorbia venefica	Trémaux ex Kotschy	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	9249115
+82838	Euphorbia xalapensis	Kunth	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3064069
+2803997	Euphrasia cuneata	G.Forst.	Orobanchaceae	inat 1 + gbif 0; queued, added 2026-12-06	3739269
+2804024	Euphrasia disperma	Hook.f.	Orobanchaceae	inat 1 + gbif 0; queued, added 2026-12-06	3739099
+2804074	Euphrasia gibbsiae	Du Rietz	Orobanchaceae	inat 1 + gbif 0; queued, added 2026-12-06	8227995
+2804113	Euphrasia hirtella	Jord. ex Reut.	Orobanchaceae	inat 1 + gbif 0; queued, added 2026-12-06	3738480
+2804228	Euphrasia minima	Jacq. ex DC.	Orobanchaceae	inat 1 + gbif 0; queued, added 2026-12-06	7989064
+2804390	Euphrasia repens	Hook.f.	Orobanchaceae	inat 1 + gbif 0; queued, added 2026-12-06	7523721
+2804579	Euplassa duquei	Killip & Cuatrec.	Proteaceae	inat 1 + gbif 0; queued, added 2026-12-06	3996756
+3009226	Euploca humilis	(L.) Feuillet	Boraginaceae	inat 1 + gbif 0; queued, added 2026-12-06	8467440
+2804632	Euploca strigosa	(Willd.) Diane & Hilger	Boraginaceae	inat 1 + gbif 0; queued, added 2026-12-06	4062306
+3141809	Eupodium laeve	(Sm.) Murdock	Marattiaceae	inat 1 + gbif 0; queued, added 2026-12-06	9682141
+2804849	Eurya gnaphalocarpa	Hayata	Pentaphylacaceae	inat 1 + gbif 0; queued, added 2026-12-06	3591001
+3094649	Eurybia jonesiae	(Lamboy) G.L.Nesom	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	5396101
+3084961	Euryops floribundus	N.E.Br.	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	5394977
+3085724	Euryops indecorus	B.Nord.	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	5395075
+3085759	Euryops muirii	C.A.Sm.	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	5395058
+3085770	Euryops nodosus	B.Nord.	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	5395025
+3085780	Euryops othonnoides	(DC.) B.Nord.	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	5395040
+3088644	Ewartia nubigena	(F.Muell.) Beauverd	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	3147791
+2806130	Exacum tetragonum	Roxb.	Gentianaceae	inat 1 + gbif 0; queued, added 2026-12-06	3840363
+83242	Exallage auricularia	(L.) Bremek.	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2916058
+83462	Excoecaria perrieri	Leandri	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3071688
+369276	Exellodendron gracile	(Kuhlm.) Prance	Chrysobalanaceae	inat 1 + gbif 0; queued, added 2026-12-06	2985068
+2806232	Exocarpos sparteus	R.Br.	Santalaceae	inat 1 + gbif 0; queued, added 2026-12-06	3788749
+2806237	Exocarpos strictus	R.Br.	Santalaceae	inat 1 + gbif 0; queued, added 2026-12-06	7265220
+2806264	Exodeconus maritimus	(Benth.) D'Arcy	Solanaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+2806266	Exodeconus prostratus	(Dombey ex L'Hér.) Raf.	Solanaceae	inat 1 + gbif 0; queued, added 2026-12-06	8675589
+2806487	Facheiroa squamosa	(Gürke) P.J.Braun & Esteves	Cactaceae	inat 1 + gbif 0; queued, added 2026-12-06	7281798
+83682	Fadogia homblei	De Wild.	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2892878
+83725	Fadogia tomentosa	De Wild.	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2892889
+2807429	Fagraea gracilipes	A.Gray	Gentianaceae	inat 1 + gbif 0; queued, added 2026-12-06	4019958
+83930	Falconeria insignis	Royle	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3063740
+486290	Falkia oblonga	Bernh.	Convolvulaceae	inat 1 + gbif 0; queued, added 2026-12-06	8358575
+2807636	Fallopia cristata	(Engelm. & A.Gray) Holub	Polygonaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+2807639	Fallopia dentatoalata	(F.Schmidt) Holub	Polygonaceae	inat 1 + gbif 0; queued, added 2026-12-06	7569530
+2807857	Faurea galpinii	E.Phillips	Proteaceae	inat 1 + gbif 0; queued, added 2026-12-06	5636838
+3095159	Felicia drakensbergensis	J.M.Wood & M.S.Evans	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	5401228
+2808067	Fendlera linearis	Rehder	Hydrangeaceae	inat 1 + gbif 0; queued, added 2026-12-06	2985974
+320828	Fernandoa macrantha	(Baker) A.H.Gentry	Bignoniaceae	inat 1 + gbif 0; queued, added 2026-12-06	4093773
+320830	Fernandoa madagascariensis	(Baker) A.H.Gentry	Bignoniaceae	inat 1 + gbif 0; queued, added 2026-12-06	4093751
+2808394	Ferula drudeana	Korovin	Apiaceae	inat 1 + gbif 0; queued, added 2026-12-06	6307753
+3227602	Ferula melitensis	Brullo, C.Brullo, Cambria, Giusso, Salmeri & Bacch.	Apiaceae	inat 1 + gbif 0; queued, added 2026-12-06	10700247
+3304442	Ferula namanganica	Sennikov	Apiaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+2808574	Ferula orientalis	L.	Apiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3637115
+416271	Festuca × picoeuropeana	Nava	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	4117534
+414669	Festuca brigantina	(Markgr.-Dann.) Markgr.-Dann.	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	4127331
+414687	Festuca burgundiana	Auquier & Kerguélen	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	4127202
+414959	Festuca dimorpha	Guss.	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	4125372
+451788	Festuca francoi	Fern.Prieto, C.Aguiar, E.Días & M.I.Gut.	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	4124118
+496797	Festuca incurva	(Gouan) Gutermann	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	9293592
+415518	Festuca lachenalii	(C.C.Gmel.) Spenn.	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	4121799
+416294	Festuca plebeia	Vickery	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	4111064
+416857	Festuca stricta	Host	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	4113338
+417009	Festuca trichophylla	(Ducros ex Gaudin) K.Richt.	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	8213826
+417186	Festuca viridula	Vasey	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	2705006
+2809250	Fevillea cordifolia	L.	Cucurbitaceae	inat 1 + gbif 0; queued, added 2026-12-06	2874555
+2809324	Ficalhoa laurifolia	Hiern	Sladeniaceae	inat 1 + gbif 0; queued, added 2026-12-06	3591662
+245049	Ficinia bulbosa	(L.) Nees	Cyperaceae	inat 1 + gbif 0; queued, added 2026-12-06	2711601
+245106	Ficinia indica	(Lam.) H.Pfeiff.	Cyperaceae	inat 1 + gbif 0; queued, added 2026-12-06	2711342
+547767	Ficinia leucoloma	(Nees) Muasya	Cyperaceae	inat 1 + gbif 0; queued, added 2026-12-06	12260103
+245147	Ficinia oligantha	(Steud.) J.Raynal	Cyperaceae	inat 1 + gbif 0; queued, added 2026-12-06	2711563
+245167	Ficinia radiata	(L.f.) Kunth	Cyperaceae	inat 1 + gbif 0; queued, added 2026-12-06	2711329
+245176	Ficinia secunda	(Vahl) Kunth	Cyperaceae	inat 1 + gbif 0; queued, added 2026-12-06	2711460
+2809368	Ficus acamptophylla	(Miq.) Miq.	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	5570188
+2809429	Ficus alongensis	Gagnep.	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	5572410
+2809460	Ficus amplocarpa	Govind. & Masil.	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	5572285
+2809503	Ficus apiocarpa	(Miq.) Miq.	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	5572083
+2809570	Ficus aurata	(Miq.) Miq.	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	5571791
+2809589	Ficus austrocaledonica	Bureau	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	8272563
+2809709	Ficus boninsimae	Koidz.	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	5571326
+2809729	Ficus brachypoda	(Miq.) Miq.	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	5571254
+2810026	Ficus cookii	Standl.	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+2810030	Ficus copiosa	Steud.	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	7262424
+2810104	Ficus cundinamarcensis	Dugand	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	5569787
+2810117	Ficus curtipes	Corner	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	5569722
+2810136	Ficus cyrtophylla	(Miq.) Miq.	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	7819117
+2810145	Ficus dalhousieae	(Miq.) Miq.	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	10886479
+2810450	Ficus forstenii	Miq.	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	5571457
+2810519	Ficus geniculata	Kurz	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	7262657
+2810648	Ficus guaranitica	Chodat	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	5570839
+2810711	Ficus henryi	Warb. ex Diels	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	5570621
+2810726	Ficus heteropoda	Miq.	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	5570575
+2810962	Ficus kochummeniana	C.C.Berg	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+2811124	Ficus lilliputiana	D.J.Dixon	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	7262798
+2811207	Ficus macropodocarpa	H.Lév. & Vaniot	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	5571722
+2811302	Ficus melinocarpa	Blume	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	7262687
+2811306	Ficus membranacea	C.Wright	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	5571303
+2811307	Ficus menabeensis	H.Perrier	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	5571298
+2811532	Ficus odorata	(Blanco) Merr.	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	5570494
+2811568	Ficus orthoneura	H.Lév. & Vaniot	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	5570349
+2811640	Ficus pantoniana	King	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	7262414
+2811962	Ficus pyriformis	Hook. & Arn.	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	7262768
+2812017	Ficus reflexa	Thunb.	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	8385498
+2812068	Ficus ribes	Reinw. ex Blume	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	5571425
+2812207	Ficus saxophila	Blume	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	7262586
+2812362	Ficus spiralis	Corner	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	5570369
+2812552	Ficus tettensis	Hutch.	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	5572671
+2812597	Ficus torrentium	H.Perrier	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	5572415
+2812624	Ficus trichocarpa	Blume	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	5572273
+2812653	Ficus trimenii	King ex Trimen	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	7814489
+2812654	Ficus triradiata	Corner	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	7262822
+2812669	Ficus tsjakela	Burm.f.	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	5572063
+2812766	Ficus verruculosa	Warb.	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	5571688
+2812802	Ficus vogeliana	(Miq.) Miq.	Moraceae	inat 1 + gbif 0; queued, added 2026-12-06	5571515
+3093298	Filago carpetana	(Lange) Chrtek & Holub	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	3115914
+2948469	Filipendula angustiloba	(Turcz. ex Fisch. & C.A.Mey.) Maxim.	Rosaceae	inat 1 + gbif 0; queued, added 2026-12-06	2988106
+245520	Fimbristylis ferruginea	(L.) Vahl	Cyperaceae	inat 1 + gbif 0; queued, added 2026-12-06	2708137
+245725	Fimbristylis microcarya	F.Muell.	Cyperaceae	inat 1 + gbif 0; queued, added 2026-12-06	2708602
+245866	Fimbristylis quinquangularis	(Vahl) Kunth	Cyperaceae	inat 1 + gbif 0; queued, added 2026-12-06	2709171
+245914	Fimbristylis schoenoides	(Retz.) Vahl	Cyperaceae	inat 1 + gbif 0; queued, added 2026-12-06	2708724
+245933	Fimbristylis sieboldii	Miq. ex Franch. & Sav.	Cyperaceae	inat 1 + gbif 0; queued, added 2026-12-06	2708170
+245979	Fimbristylis stolonifera	C.B.Clarke	Cyperaceae	inat 1 + gbif 0; queued, added 2026-12-06	2708743
+246070	Fimbristylis umbellaris	(Lam.) Vahl	Cyperaceae	inat 1 + gbif 0; queued, added 2026-12-06	2708372
+246080	Fimbristylis vaginata	(R.Br.) Domin	Cyperaceae	inat 1 + gbif 0; queued, added 2026-12-06	2709066
+246081	Fimbristylis vahlii	(Lam.) Link	Cyperaceae	inat 1 + gbif 0; queued, added 2026-12-06	2709016
+3244146	Firmiana daweishanensis	Gui L.Zhang & J.Y.Xiang	Malvaceae	inat 1 + gbif 0; queued, added 2026-12-06	10697018
+2812993	Firmiana major	(W.W.Sm.) Hand.-Mazz.	Malvaceae	inat 1 + gbif 0; queued, added 2026-12-06	5792904
+2813004	Firmiana pulcherrima	H.H.Hsue	Malvaceae	inat 1 + gbif 0; queued, added 2026-12-06	3668643
+2813095	Fissistigma glaucescens	(Hance) Merr.	Annonaceae	inat 1 + gbif 0; queued, added 2026-12-06	3157333
+2813156	Fissistigma thorelii	(Pierre ex Finet & Gagnep.) Merr.	Annonaceae	inat 1 + gbif 0; queued, added 2026-12-06	3648957
+3117779	Fitchia speciosa	Cheeseman	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	5387281
+2924983	Flacourtia ramontchi	L'Hér.	Salicaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+3129048	Fleischmannia klattiana	(Hieron.) R.M.King & H.Rob.	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	5399571
+2813406	Flemingia semialata	Roxb. ex W.T.Aiton	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	5359883
+2813421	Flemingia vestita	Benth. ex Baker f.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	5359867
+3119448	Florestina pedata	Cass.	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	3139614
+2813539	Floribunda pusilliflora	F.Ritter	Cactaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+246180	Floscopa glomerata	(Willd. ex Schult. & Schult.f.) Hassk.	Commelinaceae	inat 1 + gbif 0; queued, added 2026-12-06	2765599
+246195	Floscopa peruviana	Hassk. ex C.B.Clarke	Commelinaceae	inat 1 + gbif 0; queued, added 2026-12-06	2765534
+3122344	Flourensia ilicifolia	Brandegee	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	3094559
+84581	Flueggea acidoton	(L.) G.L.Webster	Phyllanthaceae	inat 1 + gbif 0; queued, added 2026-12-06	5382868
+3238706	Foeniculum sanguineum	Triano & A.Pujadas	Apiaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+84650	Fontainea rostrata	Jessup & Guymer	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	5377883
+3021857	Fordiophyton cordifolium	C.Y.Wu ex C.Chen	Melastomataceae	inat 1 + gbif 0; queued, added 2026-12-06	3863995
+3021863	Fordiophyton peperomiifolium	(Oliv.) C.Hansen	Melastomataceae	inat 1 + gbif 0; queued, added 2026-12-06	3863908
+369358	Forestiera durangensis	Standl.	Oleaceae	inat 1 + gbif 0; queued, added 2026-12-06	3683419
+369398	Forestiera shrevei	Standl.	Oleaceae	inat 1 + gbif 0; queued, added 2026-12-06	3172381
+2813714	Forgesia racemosa	J.F.Gmel.	Escalloniaceae	inat 1 + gbif 0; queued, added 2026-12-06	5617104
+2813741	Forsskaolea candida	L.f.	Urticaceae	inat 1 + gbif 0; queued, added 2026-12-06	8076412
+514431	Fouquieria leonilae	Miranda	Fouquieriaceae	inat 1 + gbif 0; queued, added 2026-12-06	3874360
+2948745	Fragaria gracilis	Losinsk.	Rosaceae	inat 1 + gbif 0; queued, added 2026-12-06	3029983
+2814174	Frankenia ericifolia	C.Sm. ex DC.	Frankeniaceae	inat 1 + gbif 0; queued, added 2026-12-06	8596463
+369872	Fraxinus micrantha	Lingelsh.	Oleaceae	inat 1 + gbif 0; queued, added 2026-12-06	3682890
+328124	Freesia fucata	J.C.Manning & Goldblatt	Iridaceae	inat 1 + gbif 0; queued, added 2026-12-06	2747123
+306465	Freycinetia vidalii	Hemsl.	Pandanaceae	inat 1 + gbif 0; queued, added 2026-12-06	2862884
+321050	Fridericia subincana	(Mart.) L.G.Lohmann	Bignoniaceae	inat 1 + gbif 0; queued, added 2026-12-06	8179369
+2814663	Friesodielsia bakeri	(Merr.) Steenis	Annonaceae	inat 1 + gbif 0; queued, added 2026-12-06	3156689
+3217543	Fritzschia stenodon	(Naudin) M.J.Rocha & P.J.F.Guim.	Melastomataceae	inat 1 + gbif 0; queued, added 2026-12-06	9805211
+2814863	Fuchsia cochabambana	P.E.Berry	Onagraceae	inat 1 + gbif 0; queued, added 2026-12-06	6028992
+2814878	Fuchsia cylindracea	Lindl.	Onagraceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+2815034	Fuchsia putumayensis	Munz	Onagraceae	inat 1 + gbif 0; queued, added 2026-12-06	6029339
+2815090	Fuchsia tincta	I.M.Johnst.	Onagraceae	inat 1 + gbif 0; queued, added 2026-12-06	6029258
+246335	Fuirena hirsuta	(P.J.Bergius) P.L.Forbes	Cyperaceae	inat 1 + gbif 0; queued, added 2026-12-06	2719142
+246382	Fuirena pumila	(Torr.) Spreng.	Cyperaceae	inat 1 + gbif 0; queued, added 2026-12-06	2719021
+2815198	Fumana juniperina	(Lag. ex Dunal) Pau	Cistaceae	inat 1 + gbif 0; queued, added 2026-12-06	7644523
+2815211	Fumana paradoxa	Heywood	Cistaceae	inat 1 + gbif 0; queued, added 2026-12-06	3595402
+2815373	Fumaria flabellata	Gasp.	Papaveraceae	inat 1 + gbif 0; queued, added 2026-12-06	5530790
+2815424	Fumaria macrosepala	Boiss.	Papaveraceae	inat 1 + gbif 0; queued, added 2026-12-06	8246116
+2815627	Fumaria wirtgenii	W.D.J.Koch	Papaveraceae	inat 1 + gbif 0; queued, added 2026-12-06	9523596
+505264	Funastrum hirtellum	(A.Gray) Schltr.	Apocynaceae	inat 1 + gbif 0; queued, added 2026-12-06	3170220
+505290	Funastrum torreyi	(A.Gray) Schltr.	Apocynaceae	inat 1 + gbif 0; queued, added 2026-12-06	3170215
+85027	Gaertnera psychotrioides	(DC.) Baker	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	5339583
+307190	Gagea chanae	Grossh.	Liliaceae	inat 1 + gbif 0; queued, added 2026-12-06	5300018
+307201	Gagea commutata	K.Koch	Liliaceae	inat 1 + gbif 0; queued, added 2026-12-06	5299974
+307224	Gagea durieui	Parl.	Liliaceae	inat 1 + gbif 0; queued, added 2026-12-06	7589064
+307399	Gagea reverchonii	Degen	Liliaceae	inat 1 + gbif 0; queued, added 2026-12-06	5300261
+307409	Gagea sarmentosa	K.Koch	Liliaceae	inat 1 + gbif 0; queued, added 2026-12-06	5300129
+307425	Gagea soleirolii	F.W.Schultz	Liliaceae	inat 1 + gbif 0; queued, added 2026-12-06	5299984
+307472	Gagea triflora	(Ledeb.) Schult. & Schult.f.	Liliaceae	inat 1 + gbif 0; queued, added 2026-12-06	5299780
+246454	Gahnia beecheyi	H.Mann	Cyperaceae	inat 1 + gbif 0; queued, added 2026-12-06	2710110
+246494	Gahnia lacera	(A.Rich.) Steud.	Cyperaceae	inat 1 + gbif 0; queued, added 2026-12-06	2710193
+246513	Gahnia procera	J.R.Forst. & G.Forst.	Cyperaceae	inat 1 + gbif 0; queued, added 2026-12-06	2710056
+246542	Gahnia tristis	Nees	Cyperaceae	inat 1 + gbif 0; queued, added 2026-12-06	2710209
+3115663	Gaillardia arizonica	A.Gray	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	5387846
+3115667	Gaillardia coahuilensis	B.L.Turner	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	5387879
+3115670	Gaillardia gypsophila	B.L.Turner	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	5387869
+2815890	Galactia floridana	Torr. & A.Gray	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	2984159
+2815976	Galactia microphylla	(Chapm.) H.J.Rogers ex Isely	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	7789445
+2816069	Galactia smallii	H.J.Rogers ex A.Herndon	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	2984176
+85173	Galeandra greenwoodiana	Warford	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	2820997
+85179	Galeandra lacustris	Barb.Rodr.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	2820987
+2816235	Galega cirujanoi	Garcia Mur. & Talavera	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	3964927
+85293	Galeola faberi	Rolfe	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5315065
+87208	Galium × pomeranicum	Retz.	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2914963
+85603	Galium albescens	Hook.f.	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2913048
+85832	Galium boissierianum	(Steud.) Ehrend. & Krendl	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2914158
+85919	Galium bungei	Steud.	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2914653
+85935	Galium californicum	Hook. & Arn.	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2914281
+85989	Galium catalinense	A.Gray	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2913414
+86104	Galium concatenatum	Coss.	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2913962
+86232	Galium echinocarpum	Hayata	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2914337
+86266	Galium ephedroides	Willk.	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2913259
+216533	Galium eruptivum	Krendl	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2913246
+216535	Galium friedrichii	N.Torres, L.Sáez, Mus & Rosselló	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2913123
+86456	Galium hallii	Munz & I.M.Johnst.	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2914507
+86669	Galium labradoricum	(Wiegand) Wiegand	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2914640
+86697	Galium latoramosum	Clos	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2913255
+86796	Galium meliodorum	(Beck) Fritsch	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2915051
+86800	Galium mexicanum	Kunth	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2914829
+86913	Galium multiflorum	Kellogg	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2913599
+87093	Galium paniculatum	(Bunge) Pobed.	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2913839
+87182	Galium pilosum	Aiton	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2913935
+87188	Galium platygalium	(Maxim.) Pobed.	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2913719
+87311	Galium pyrenaicum	Gouan	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2914055
+87384	Galium rubrum	L.	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2913218
+87474	Galium semiamictum	Klokov	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2914940
+87570	Galium stellatum	Kellogg	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2914884
+87578	Galium sterneri	Ehrend.	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2914396
+87612	Galium sudeticum	Tausch	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2915084
+87684	Galium texense	A.Gray	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2913992
+87780	Galium tunetanum	Lam.	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2913929
+87916	Galium viridiflorum	Boiss. & Reut.	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2913980
+87979	Galopina circaeoides	Thunb.	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2910198
+2816562	Galvezia fruticosa	J.F.Gmel.	Plantaginaceae	inat 1 + gbif 0; queued, added 2026-12-06	3733296
+87995	Gambeya albida	(G.Don) Aubrév. & Pellegr.	Sapotaceae	inat 1 + gbif 0; queued, added 2026-12-06	2885630
+87998	Gambeya boiviniana	Pierre	Sapotaceae	inat 1 + gbif 0; queued, added 2026-12-06	2885665
+88003	Gambeya gorungosana	(Engl.) Liben	Sapotaceae	inat 1 + gbif 0; queued, added 2026-12-06	2885906
+3274130	Gamocarpha macrocephala	S.Denham & Pozner	Calyceraceae	inat 1 + gbif 0; queued, added 2026-12-06	11166087
+3093054	Gamochaeta stachidifolia	(Lam.) Cabrera	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	3139674
+534427	Gamogyne helix	(S.Y.Wong & P.C.Boyce) S.Y.Wong & P.C.Boyce	Araceae	inat 1 + gbif 0; queued, added 2026-12-06	11042240
+2816711	Garcinia binucao	(Blanco) Choisy	Clusiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3710915
+2816727	Garcinia brevirostris	Scheff.	Clusiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3710814
+2816933	Garcinia lanceifolia	Roxb.	Clusiaceae	inat 1 + gbif 0; queued, added 2026-12-06	8119004
+2816937	Garcinia lancilimba	C.Y.Wu ex Y.H.Li	Clusiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3714056
+2816940	Garcinia lateriflora	Blume	Clusiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3189557
+2817025	Garcinia myrtifolia	A.C.Sm.	Clusiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3189567
+2817035	Garcinia nitida	Pierre	Clusiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3713516
+2817180	Garcinia speciosa	Wall.	Clusiaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+3314455	Garcinia stuhlmannii	(Engl.) P.W.Sweeney	Clusiaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+88196	Gardenia erubescens	Stapf & Hutch.	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	5335013
+88218	Gardenia fosbergii	Tirveng.	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	5335026
+88317	Gardenia mannii	H.St.John & Kuykendall	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	5335163
+88407	Gardenia remyi	H.Mann	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	5335108
+417446	Garnotia stricta	Brongn.	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	5290099
+2817298	Garuga floribunda	Decne.	Burseraceae	inat 1 + gbif 0; queued, added 2026-12-06	7286844
+3087380	Garuleum bipinnatum	(Thunb.) Less.	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	3141011
+3087393	Garuleum sonchifolium	(DC.) Norl.	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	3141016
+534264	Gastrochilus changjiangensis	Q.Liu & M.Z.Huang	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	10705951
+88678	Gastrochilus distichus	(Lindl.) Kuntze	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5310691
+88757	Gastrochilus raraensis	Fukuy.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5310695
+88776	Gastrochilus somae	(Hayata) Hayata	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5951726
+520924	Gastrodia molloyi	Lehnebach & J.R.Rolfe	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	9518320
+2817431	Gastrolobium calycinum	Benth.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	5350209
+2817432	Gastrolobium capitatum	(Benth.) G.Chandler & Crisp	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	5628003
+2817485	Gastrolobium melanopetalum	(F.Muell.) G.Chandler & Crisp	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	5627879
+2817564	Gastrolobium villosum	Benth.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	5350201
+3304706	Gaudium neglectum	(Joy Thomps.) Peter G.Wilson	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+2817870	Gaultheria lanigera	Hook.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	7328438
+2818091	Gaultheria vaccinioides	Griseb. ex Wedd.	Ericaceae	inat 1 + gbif 0; queued, added 2026-12-06	7328118
+88916	Gavilea araucana	(Phil.) M.N.Correa	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	2847901
+462031	Gavilea gladysiae	Chemisquy	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	6102305
+88927	Gavilea odoratissima	Poepp.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	2847872
+2818263	Gaya cruziana	Krapov.	Malvaceae	inat 1 + gbif 0; queued, added 2026-12-06	5617727
+2818299	Gaya parviflora	(Phil.) Krapov.	Malvaceae	inat 1 + gbif 0; queued, added 2026-12-06	3668491
+2818477	Gayophytum diffusum	Torr. & A.Gray	Onagraceae	inat 1 + gbif 0; queued, added 2026-12-06	3189054
+2818482	Gayophytum eriospermum	Coville	Onagraceae	inat 1 + gbif 0; queued, added 2026-12-06	3189066
+3076303	Gazania serrata	DC.	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	3112503
+3076304	Gazania splendidissima	Mucina, Magee & Boatwr.	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	9369110
+2604502	Geissois bradfordii	H.C.Hopkins	Cunoniaceae	inat 1 + gbif 0; queued, added 2026-12-06	3613497
+2818663	Geissois hirsuta	Brongn. & Gris	Cunoniaceae	inat 1 + gbif 0; queued, added 2026-12-06	3613449
+2818667	Geissois magnifica	Baker f.	Cunoniaceae	inat 1 + gbif 0; queued, added 2026-12-06	3613401
+417553	Gelidocalamus kunishii	(Hayata) Keng f. & T.H.Wen	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	4108519
+3010982	Gelrebia bracteata	(Germish.) Gagnon & G.P.Lewis	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	9360168
+3010987	Gelrebia glandulosopedicellata	(R.Wilczek) Gagnon & G.P.Lewis	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	9288694
+3227613	Geniostoma tinifolium	(A.Gray) B.J.Conn	Loganiaceae	inat 1 + gbif 0; queued, added 2026-12-06	8081919
+2819022	Genista ancistrocarpa	Spach	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	5347645
+3314536	Genista ernii	L.Sáez & Blanca	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+2819379	Genista michelii	Spach	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	5347734
+2819450	Genista paivae	Lowe	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	5347556
+2819475	Genista polyanthos	R.Roem. ex Willk.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	5347610
+2819493	Genista pseudopilosa	Coss.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	5347803
+2819587	Genista spachiana	Webb	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	5347766
+2819588	Genista spartioides	Spach	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	5347582
+2819673	Genista tricuspidata	Desf.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	5347804
+2819639	Genista tyrrhena	Vals.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	8050106
+2819713	Genista versicolor	Boiss.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	5347736
+2820178	Gentiana catesbaei	Walter	Gentianaceae	inat 1 + gbif 0; queued, added 2026-12-06	3170117
+2820420	Gentiana dshimilensis	K.Koch	Gentianaceae	inat 1 + gbif 0; queued, added 2026-12-06	3839384
+2820767	Gentiana lacerulata	Harry Sm.	Gentianaceae	inat 1 + gbif 0; queued, added 2026-12-06	3842479
+2821871	Gentiana zollingeri	Fawc.	Gentianaceae	inat 1 + gbif 0; queued, added 2026-12-06	7270630
+2822083	Gentianella florida	(Griseb.) Holub	Gentianaceae	inat 1 + gbif 0; queued, added 2026-12-06	3842462
+2822123	Gentianella impressinervia	Glenny	Gentianaceae	inat 1 + gbif 0; queued, added 2026-12-06	3841937
+3291374	Geocarpon uniflorum	(Walter) E.E.Schill.	Caryophyllaceae	inat 1 + gbif 0; queued, added 2026-12-06	12228211
+246911	Geocharis fusiformis	(Ridl.) R.M.Sm.	Zingiberaceae	inat 1 + gbif 0; queued, added 2026-12-06	5301849
+89501	Geonoma pinnatifrons	Willd.	Arecaceae	inat 1 + gbif 0; queued, added 2026-12-06	2734333
+89511	Geonoma pohliana	Mart.	Arecaceae	inat 1 + gbif 0; queued, added 2026-12-06	2734352
+2822923	Geranium berteroanum	Colla	Geraniaceae	inat 1 + gbif 0; queued, added 2026-12-06	2890477
+2822978	Geranium californicum	G.N.Jones & F.F.Jones	Geraniaceae	inat 1 + gbif 0; queued, added 2026-12-06	2890862
+2823107	Geranium crenatifolium	H.E.Moore	Geraniaceae	inat 1 + gbif 0; queued, added 2026-12-06	2890533
+2823559	Geranium magellanicum	Hook.f.	Geraniaceae	inat 1 + gbif 0; queued, added 2026-12-06	2890492
+2823669	Geranium napuligerum	Franch.	Geraniaceae	inat 1 + gbif 0; queued, added 2026-12-06	2890340
+2823695	Geranium oaxacanum	H.E.Moore	Geraniaceae	inat 1 + gbif 0; queued, added 2026-12-06	2891016
+2823724	Geranium ornithopodioides	Hilliard & B.L.Burtt	Geraniaceae	inat 1 + gbif 0; queued, added 2026-12-06	2890620
+2823725	Geranium ornithopodon	Eckl. & Zeyh.	Geraniaceae	inat 1 + gbif 0; queued, added 2026-12-06	2891120
+2824136	Geranium suzukii	Masam.	Geraniaceae	inat 1 + gbif 0; queued, added 2026-12-06	2890657
+3039320	Gerbera crocea	(L.) Kuntze	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	5388658
+3291293	Geum × hainesianum	M.Hough, A.V.Gilman & Chapm.-Lam	Rosaceae	inat 1 + gbif 0; queued, added 2026-12-06	12231213
+2949185	Geum boliviense	Focke	Rosaceae	inat 1 + gbif 0; queued, added 2026-12-06	5370032
+417624	Gigantochloa kuring	Widjaja	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	4107872
+417631	Gigantochloa ligulata	Gamble	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	4107819
+417633	Gigantochloa luteostriata	Widjaja	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	4107803
+417636	Gigantochloa manggong	Widjaja	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	4107780
+417645	Gigantochloa nigrociliata	(Buse) Kurz	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	4107710
+417649	Gigantochloa parviflora	(Keng f.) Keng f.	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	5827950
+2825231	Gigasiphon humblotianum	(Baill.) Drake	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	2977461
+2825359	Gilia brecciarum	M.E.Jones	Polemoniaceae	inat 1 + gbif 0; queued, added 2026-12-06	5341575
+2825377	Gilia cana	(M.E.Jones) A.Heller	Polemoniaceae	inat 1 + gbif 0; queued, added 2026-12-06	5341559
+2825413	Gilia clivorum	(Jeps.) V.E.Grant	Polemoniaceae	inat 1 + gbif 0; queued, added 2026-12-06	5341519
+2825625	Gilia latiflora	(A.Gray) A.Gray	Polemoniaceae	inat 1 + gbif 0; queued, added 2026-12-06	5341517
+2825773	Gilia ochroleuca	M.E.Jones	Polemoniaceae	inat 1 + gbif 0; queued, added 2026-12-06	5341545
+2825894	Gilia stellata	A.Heller	Polemoniaceae	inat 1 + gbif 0; queued, added 2026-12-06	5341587
+2825980	Giliastrum acerosum	(A.Gray) Rydb.	Polemoniaceae	inat 1 + gbif 0; queued, added 2026-12-06	4056199
+2826183	Gironniera subaequalis	Planch.	Cannabaceae	inat 1 + gbif 0; queued, added 2026-12-06	4159324
+514463	Gisekia pharnaceoides	L.	Gisekiaceae	inat 1 + gbif 0; queued, added 2026-12-06	7265816
+89909	Givotia madagascariensis	Baill.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3071137
+328214	Gladiolus appendiculatus	G.J.Lewis	Iridaceae	inat 1 + gbif 0; queued, added 2026-12-06	2750020
+328217	Gladiolus aquamontanus	Goldblatt	Iridaceae	inat 1 + gbif 0; queued, added 2026-12-06	2749944
+328309	Gladiolus cataractarum	Oberm.	Iridaceae	inat 1 + gbif 0; queued, added 2026-12-06	2749751
+328383	Gladiolus dubius	Guss.	Iridaceae	inat 1 + gbif 0; queued, added 2026-12-06	2749813
+328463	Gladiolus gracilis	Jacq.	Iridaceae	inat 1 + gbif 0; queued, added 2026-12-06	2750529
+328619	Gladiolus marlothii	G.J.Lewis	Iridaceae	inat 1 + gbif 0; queued, added 2026-12-06	2750585
+328623	Gladiolus martleyi	L.Bolus	Iridaceae	inat 1 + gbif 0; queued, added 2026-12-06	2750325
+328632	Gladiolus merianellus	(L.) Thunb.	Iridaceae	inat 1 + gbif 0; queued, added 2026-12-06	2747172
+328655	Gladiolus monticola	G.J.Lewis ex Goldblatt & J.C.Manning	Iridaceae	inat 1 + gbif 0; queued, added 2026-12-06	2750009
+328707	Gladiolus overbergensis	Goldblatt & M.P.de Vos	Iridaceae	inat 1 + gbif 0; queued, added 2026-12-06	2750560
+328795	Gladiolus quadrangulus	(D.Delaroche) Barnard	Iridaceae	inat 1 + gbif 0; queued, added 2026-12-06	2750553
+328910	Gladiolus stefaniae	Oberm.	Iridaceae	inat 1 + gbif 0; queued, added 2026-12-06	2750262
+329032	Gladiolus vigilans	Barnard	Iridaceae	inat 1 + gbif 0; queued, added 2026-12-06	2750595
+329055	Gladiolus watermeyeri	L.Bolus	Iridaceae	inat 1 + gbif 0; queued, added 2026-12-06	2750572
+89966	Glandularia microphylla	(Kunth) Cabrera	Verbenaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+89983	Glandularia quadrangulata	(A.Heller) Umber	Verbenaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+90008	Glandularia venturii	(Moldenke) Botta	Verbenaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+2826264	Glandulicactus mathssonii	(A.Berger ex K.Schum.) D.J.Ferguson	Cactaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+247017	Globba albobracteata	N.E.Br.	Zingiberaceae	inat 1 + gbif 0; queued, added 2026-12-06	2757831
+247018	Globba andersonii	C.B.Clarke ex Baker	Zingiberaceae	inat 1 + gbif 0; queued, added 2026-12-06	2757807
+247053	Globba cernua	Baker	Zingiberaceae	inat 1 + gbif 0; queued, added 2026-12-06	2757871
+247062	Globba corneri	A.A.Weber	Zingiberaceae	inat 1 + gbif 0; queued, added 2026-12-06	2757781
+247089	Globba hasseltii	Boerl.	Zingiberaceae	inat 1 + gbif 0; queued, added 2026-12-06	2757865
+247138	Globba obscura	K.Larsen	Zingiberaceae	inat 1 + gbif 0; queued, added 2026-12-06	2757741
+334061	Globba rahmanii	Yusof	Zingiberaceae	inat 1 + gbif 0; queued, added 2026-12-06	2757898
+2826636	Globimetula braunii	(Engl.) Danser	Loranthaceae	inat 1 + gbif 0; queued, added 2026-12-06	4002296
+91019	Glossocarya hemiderma	(F.Muell. ex Benth.) Benth. ex B.D.Jacks.	Lamiaceae	inat 1 + gbif 0; queued, added 2026-12-06	8115174
+2826893	Glossoloma herthae	(Mansf.) J.L.Clark	Gesneriaceae	inat 1 + gbif 0; queued, added 2026-12-06	3819068
+2826896	Glossoloma medusaeum	(L.E.Skog) J.L.Clark	Gesneriaceae	inat 1 + gbif 0; queued, added 2026-12-06	3819040
+2826898	Glossoloma panamense	(C.V.Morton) J.L.Clark	Gesneriaceae	inat 1 + gbif 0; queued, added 2026-12-06	3819017
+2826900	Glossoloma purpureum	(L.P.Kvist & L.E.Skog) J.L.Clark	Gesneriaceae	inat 1 + gbif 0; queued, added 2026-12-06	3818996
+2826905	Glossoloma tetragonoides	(Mansf.) J.L.Clark	Gesneriaceae	inat 1 + gbif 0; queued, added 2026-12-06	3818943
+2826973	Glossostigma cleistanthum	W.R.Barker	Phrymaceae	inat 1 + gbif 0; queued, added 2026-12-06	3730174
+91153	Glossostipula concinna	(Standl.) Lorence	Rubiaceae	inat 1 + gbif 0; queued, added 2026-12-06	2907316
+2827028	Glottiphyllum neilii	N.E.Br.	Aizoaceae	inat 1 + gbif 0; queued, added 2026-12-06	3708243
+2827186	Gluta renghas	L.	Anacardiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3190574
+2827194	Gluta travancorica	Bedd.	Anacardiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3662346
+417889	Glyceria occidentalis	(Piper) J.C.Nelson	Poaceae	inat 1 + gbif 0; queued, added 2026-12-06	2705487
+2827270	Glycine cyrtoloba	Tindale	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	5359653
+2827348	Glycine latrobeana	(Meisn.) Benth.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	5359674
+2827377	Glycine microphylla	(Benth.) Tindale	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	5359676
+91175	Glycydendron espiritosantense	Kuhlm.	Euphorbiaceae	inat 1 + gbif 0; queued, added 2026-12-06	3061261
+2827823	Glyptopetalum geloniifolium	(Chun & F.C.How) C.Y.Cheng	Celastraceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+334105	Gnetum costatum	K.Schum.	Gnetaceae	inat 1 + gbif 0; queued, added 2026-12-06	2653111
+334110	Gnetum edule	(Willd.) Blume	Gnetaceae	inat 1 + gbif 0; queued, added 2026-12-06	9717715
+334154	Gnetum leyboldii	Tul.	Gnetaceae	inat 1 + gbif 0; queued, added 2026-12-06	2653166
+334189	Gnetum pendulum	C.Y.Cheng	Gnetaceae	inat 1 + gbif 0; queued, added 2026-12-06	2653116
+2827943	Gnidia geminiflora	E.Mey. ex Meisn.	Thymelaeaceae	inat 1 + gbif 0; queued, added 2026-12-06	5523165
+3326084	Goeppertia albobracteata	D.Santos, Saka & Loiola	Marantaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+475007	Goeppertia brasiliensis	(Körn.) Borchs. & S.Suárez	Marantaceae	inat 1 + gbif 0; queued, added 2026-12-06	7905496
+475082	Goeppertia colorata	(Hook.) Borchs. & S.Suárez	Marantaceae	inat 1 + gbif 0; queued, added 2026-12-06	7889524
+475057	Goeppertia eichleri	(Petersen) Borchs. & S.Suárez	Marantaceae	inat 1 + gbif 0; queued, added 2026-12-06	7667886
+475016	Goeppertia eximia	(K.Koch & C.D.Bouché) Borchs. & S.Suárez	Marantaceae	inat 1 + gbif 0; queued, added 2026-12-06	9455353
+473342	Goeppertia fatimae	(H.Kenn. & J.M.A.Braga) Borchs. & S.Suárez	Marantaceae	inat 1 + gbif 0; queued, added 2026-12-06	7774344
+475000	Goeppertia gandersii	(H.Kenn.) Borchs. & S.Suárez	Marantaceae	inat 1 + gbif 0; queued, added 2026-12-06	9529513
+473340	Goeppertia grazielae	(H.Kenn. & J.M.A.Braga) Borchs. & S.Suárez	Marantaceae	inat 1 + gbif 0; queued, added 2026-12-06	8115623
+473336	Goeppertia gymnocarpa	(H.Kenn.) Borchs. & S.Suárez	Marantaceae	inat 1 + gbif 0; queued, added 2026-12-06	9534306
+475039	Goeppertia lanata	(Petersen) Borchs. & S.Suárez	Marantaceae	inat 1 + gbif 0; queued, added 2026-12-06	7605729
+475050	Goeppertia legrelleana	(Linden) Borchs. & S.Suárez	Marantaceae	inat 1 + gbif 0; queued, added 2026-12-06	9455966
+494219	Goeppertia monophylla	(Vell.) Borchs. & S.Suárez	Marantaceae	inat 1 + gbif 0; queued, added 2026-12-06	7830993
+494218	Goeppertia multicincta	(H.Kenn.) Borchs. & S.Suárez	Marantaceae	inat 1 + gbif 0; queued, added 2026-12-06	9508392
+494191	Goeppertia pachystachya	(Poepp. & Endl.) Borchs. & S.Suárez	Marantaceae	inat 1 + gbif 0; queued, added 2026-12-06	9387920
+488583	Goeppertia squarrosa	(L.Andersson & H.Kenn.) Borchs. & S.Suárez	Marantaceae	inat 1 + gbif 0; queued, added 2026-12-06	7982292
+488610	Goeppertia wallisii	(Linden) Borchs. & S.Suárez	Marantaceae	inat 1 + gbif 0; queued, added 2026-12-06	7365667
+457755	Gomesa riograndensis	(Cogn.) M.W.Chase & N.H.Williams	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5951115
+457771	Gomesa venusta	(Drapiez) M.W.Chase & N.H.Williams	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	5826455
+2828470	Gomphandra australiana	F.Muell.	Stemonuraceae	inat 1 + gbif 0; queued, added 2026-12-06	3596982
+2828480	Gomphandra coriacea	Wight	Stemonuraceae	inat 1 + gbif 0; queued, added 2026-12-06	3596893
+91390	Gomphichis cundinamarcae	Renz	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	2816890
+505752	Gomphocarpus tomentosus	Burch.	Apocynaceae	inat 1 + gbif 0; queued, added 2026-12-06	7311874
+2828934	Gompholobium baxteri	Benth.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	2950808
+2828942	Gompholobium ecostatum	Kuchel	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	2950813
+2828951	Gompholobium grandiflorum	Sm.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	2950805
+2828977	Gompholobium pinnatum	Sm.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	2950810
+2829021	Gomphrena affinis	F.Muell. ex Benth.	Amaranthaceae	inat 1 + gbif 0; queued, added 2026-12-06	7323477
+2829100	Gomphrena cunninghamii	(Moq.) Druce	Amaranthaceae	inat 1 + gbif 0; queued, added 2026-12-06	3673664
+2829253	Gomphrena kanisii	J.Palmer	Amaranthaceae	inat 1 + gbif 0; queued, added 2026-12-06	3672752
+2829281	Gomphrena macrocephala	A.St.-Hil.	Amaranthaceae	inat 1 + gbif 0; queued, added 2026-12-06	7323829
+91523	Gonatopus clavatus	Mayo	Araceae	inat 1 + gbif 0; queued, added 2026-12-06	5330154
+91576	Gongora ilensis	Whitten & Jenny	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	11116810
+346981	Gongora meneziana	V.P.Castro & G.Gerlach	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	2839115
+3186470	Goniophlebium amamianum	(Tagawa) Nakaike	Polypodiaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+3223424	Goniophlebium niponicum	(Mett.) Bedd. ex Rödl-Linder	Polypodiaceae	inat 1 + gbif 0; queued, added 2026-12-06	5733753
+3244263	Goniophlebium raishaense	(Rosenst.) L.Y.Kuo	Polypodiaceae	inat 1 + gbif 0; queued, added 2026-12-06	11040471
+2829618	Goniorrhachis marginata	Taub.	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	2944250
+2829650	Goniothalamus chinensis	Merr. & Chun	Annonaceae	inat 1 + gbif 0; queued, added 2026-12-06	3154554
+2829678	Goniothalamus gardneri	Hook.f. & Thomson	Annonaceae	inat 1 + gbif 0; queued, added 2026-12-06	3154584
+2829687	Goniothalamus howii	Merr. & Chun	Annonaceae	inat 1 + gbif 0; queued, added 2026-12-06	3154541
+2829711	Goniothalamus macrophyllus	(Blume) Zoll.	Annonaceae	inat 1 + gbif 0; queued, added 2026-12-06	3154616
+2829770	Goniothalamus tapis	Miq.	Annonaceae	inat 1 + gbif 0; queued, added 2026-12-06	3154590
+2829845	Gonocarpus humilis	Orchard	Haloragaceae	inat 1 + gbif 0; queued, added 2026-12-06	5555341
+2829852	Gonocarpus mezianus	(Schindl.) Orchard	Haloragaceae	inat 1 + gbif 0; queued, added 2026-12-06	5555493
+505360	Gonolobus arizonicus	(A.Gray) Woodson	Apocynaceae	inat 1 + gbif 0; queued, added 2026-12-06	3170480
+505425	Gonolobus edulis	Hemsl.	Apocynaceae	inat 1 + gbif 0; queued, added 2026-12-06	3571387
+505872	Gonolobus lasiostemma	(Hemsl.) Woodson	Apocynaceae	inat 1 + gbif 0; queued, added 2026-12-06	3582361
+505979	Gonolobus sororius	A.Gray ex S.Watson	Apocynaceae	inat 1 + gbif 0; queued, added 2026-12-06	3581038
+506023	Gonolobus versicolor	Woodson	Apocynaceae	inat 1 + gbif 0; queued, added 2026-12-06	3580452
+2830267	Gonostegia parvifolia	(Wight) Miq.	Urticaceae	inat 1 + gbif 0; queued, added 2026-12-06	4100881
+2830396	Gonystylus bancanus	(Miq.) Kurz	Thymelaeaceae	inat 1 + gbif 0; queued, added 2026-12-06	3568838
+2830402	Gonystylus confusus	Airy Shaw	Thymelaeaceae	inat 1 + gbif 0; queued, added 2026-12-06	3568794
+2830465	Goodenia benthamiana	Carolin	Goodeniaceae	inat 1 + gbif 0; queued, added 2026-12-06	3761499
+2830469	Goodenia blackiana	Carolin	Goodeniaceae	inat 1 + gbif 0; queued, added 2026-12-06	3761440
+2830553	Goodenia gracilis	R.Br.	Goodeniaceae	inat 1 + gbif 0; queued, added 2026-12-06	7262258
+3244216	Goodenia heenanii	K.A.Sheph.	Goodeniaceae	inat 1 + gbif 0; queued, added 2026-12-06	10697660
+2830581	Goodenia heteromera	F.Muell.	Goodeniaceae	inat 1 + gbif 0; queued, added 2026-12-06	7262217
+2830595	Goodenia incana	R.Br.	Goodeniaceae	inat 1 + gbif 0; queued, added 2026-12-06	3761223
+2830692	Goodenia pusilla	(de Vriese) de Vriese	Goodeniaceae	inat 1 + gbif 0; queued, added 2026-12-06	3761294
+3244210	Goodenia reinwardtii	(de Vriese) K.A.Sheph.	Goodeniaceae	inat 1 + gbif 0; queued, added 2026-12-06	11190565
+3244211	Goodenia rosea	(S.Moore) K.A.Sheph.	Goodeniaceae	inat 1 + gbif 0; queued, added 2026-12-06	11170726
+2830769	Goodenia viscida	R.Br.	Goodeniaceae	inat 1 + gbif 0; queued, added 2026-12-06	3761636
+91792	Goodyera cordata	(Lindl.) G.Nicholson	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	2840867
+91814	Goodyera foliosa	(Lindl.) Benth. ex C.B.Clarke	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	2840670
+91830	Goodyera hachijoensis	Yatabe	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	2840780
+91931	Goodyera similis	Blume	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	2840622
+91962	Goodyera yamiana	Fukuy.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	2840720
+247289	Gorgonidium striatum	Hett., Ibisch & E.G.Gonç.	Araceae	inat 1 + gbif 0; queued, added 2026-12-06	2870152
+3076323	Gorteria personata	L.	Asteraceae	inat 1 + gbif 0; queued, added 2026-12-06	7542876
+216903	Gossia acmenoides	(F.Muell.) N.Snow & Guymer	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	5416222
+216908	Gossia floribunda	(A.J.Scott) N.Snow & Guymer	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	5416215
+216917	Gossia myrsinocarpa	(F.Muell.) N.Snow & Guymer	Myrtaceae	inat 1 + gbif 0; queued, added 2026-12-06	5416231
+2831124	Gossypium irenaeum	Lewton	Malvaceae	inat 1 + gbif 0; queued, added 2026-12-06	3933637
+2831224	Gossypium robinsonii	F.Muell.	Malvaceae	inat 1 + gbif 0; queued, added 2026-12-06	7518426
+2831483	Gouania polygama	(Jacq.) Urb.	Rhamnaceae	inat 1 + gbif 0; queued, added 2026-12-06	5372439
+92217	Govenia dressleriana	E.W.Greenw.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	2841040
+92234	Govenia sodiroi	Schltr.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	2841072
+2831576	Graderia subintegra	Mast.	Orobanchaceae	inat 1 + gbif 0; queued, added 2026-12-06	3729952
+92272	Grammatophyllum kinabaluense	Ames & C.Schweinf.	Orchidaceae	inat 1 + gbif 0; queued, added 2026-12-06	2821323
+3188191	Grammitis anfractuosa	(Kunze ex Klotzsch) Proctor	Polypodiaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+3187907	Grammitis apiculata	(Kuntze) F.Seym.	Polypodiaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+3218064	Grammitis contigua	(G.Forst.) Christenh. ex C.S.Chang, H.Kim & K.S.Chang	Polypodiaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+3186877	Grammitis obliquata	(Blume) Hassk.	Polypodiaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+3186580	Grammitis serrulata	(Sw.) Sw.	Polypodiaceae	inat 1 + gbif 0; queued, added 2026-12-06	-
+370340	Grangeria borbonica	Lam.	Chrysobalanaceae	inat 1 + gbif 0; queued, added 2026-12-06	5361956
+2831852	Gratiola heterosepala	H.Mason & Bacigal.	Plantaginaceae	inat 1 + gbif 0; queued, added 2026-12-06	3171933
+2831853	Gratiola hispida	(Benth.) Pollard	Plantaginaceae	inat 1 + gbif 0; queued, added 2026-12-06	3171922
+2831865	Gratiola japonica	Miq.	Plantaginaceae	inat 1 + gbif 0; queued, added 2026-12-06	3729489
+2831868	Gratiola linifolia	Vahl	Plantaginaceae	inat 1 + gbif 0; queued, added 2026-12-06	8323228
+2831921	Gratiola ramosa	Walter	Plantaginaceae	inat 1 + gbif 0; queued, added 2026-12-06	3171921
+2831972	Grazielodendron riodocense	H.C.Lima	Fabaceae	inat 1 + gbif 0; queued, added 2026-12-06	10866944
+520933	Gregbrownia brownii	(H.Luther) W.Till & Barfuss	Bromeliaceae	inat 1 + gbif 0; queued, added 2026-12-06	9264725
+2832068	Grevillea acropogon	Makinson	Proteaceae	inat 1 + gbif 0; queued, added 2026-12-06	3995833
+2832078	Grevillea albiflora	C.T.White	Proteaceae	inat 1 + gbif 0; queued, added 2026-12-06	3995699
+2832085	Grevillea alpivaga	Gand.	Proteaceae	inat 1 + gbif 0; queued, added 2026-12-06	3995590
+2832097	Grevillea angustiloba	(F.Muell.) Downing	Proteaceae	inat 1 + gbif 0; queued, added 2026-12-06	7287106
+2832164	Grevillea biternata	Meisn.	Proteaceae	inat 1 + gbif 0; queued, added 2026-12-06	7123664
+2832179	Grevillea bronweniae	Keighery	Proteaceae	inat 1 + gbif 0; queued, added 2026-12-06	3994469
+3009354	Grevillea burrowa	Molyneux & Forrester	Proteaceae	inat 1 + gbif 0; queued, added 2026-12-06	8771295
+2832192	Grevillea candelabroides	C.A.Gardner	Proteaceae	inat 1 + gbif 0; queued, added 2026-12-06	3999858
+2832193	Grevillea candicans	C.A.Gardner	Proteaceae	inat 1 + gbif 0; queued, added 2026-12-06	3999846
+3291617	Grevillea cooljarloo	Keighery & Olde	Proteaceae	inat 1 + gbif 0; queued, added 2026-12-06	12192865
+2832249	Grevillea decurrens	Ewart	Proteaceae	inat 1 + gbif 0; queued, added 2026-12-06	3999124
+2832251	Grevillea delta	(McGill.) Olde & Marriott	Proteaceae	inat 1 + gbif 0; queued, added 2026-12-06	3999106
+2832265	Grevillea diminuta	L.A.S.Johnson	Proteaceae	inat 1 + gbif 0; queued, added 2026-12-06	3998918
+2832281	Grevillea drummondii	Meisn.	Proteaceae	inat 1 + gbif 0; queued, added 2026-12-06	7287535
+2832295	Grevillea elongata	Olde & Marriott	Proteaceae	inat 1 + gbif 0; queued, added 2026-12-06	3998541
+2832304	Grevillea eriobotrya	F.Muell.	Proteaceae	inat 1 + gbif 0; queued, added 2026-12-06	3998448
+2832307	Grevillea eryngioides	Benth.	Proteaceae	inat 1 + gbif 0; queued, added 2026-12-06	3998402
+2832309	Grevillea evanescens	Olde & Marriott	Proteaceae	inat 1 + gbif 0; queued, added 2026-12-06	3998380
+2832340	Grevillea formosa	McGill.	Proteaceae	inat 1 + gbif 0; queued, added 2026-12-06	10240711
+2832348	Grevillea gillivrayi	Hook.	Proteaceae	inat 1 + gbif 0; queued, added 2026-12-06	3997987
+2832355	Grevillea glabrescens	Olde & Marriott	Proteaceae	inat 1 + gbif 0; queued, added 2026-12-06	3997916
+2832363	Grevillea gordoniana	C.A.Gardner	Proteaceae	inat 1 + gbif 0; queued, added 2026-12-06	3997798
+2832376	Grevillea helmsiae	F.M.Bailey	Proteaceae	inat 1 + gbif 0; queued, added 2026-12-06	3997629
+2832387	Grevillea hodgei	Olde & Marriott	Proteaceae	inat 1 + gbif 0; queued, added 2026-12-06	3997478
+2832411	Grevillea infecunda	McGill.	Proteaceae	inat 1 + gbif 0; queued, added 2026-12-06	9891535
