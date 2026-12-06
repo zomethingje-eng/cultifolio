@@ -87,3 +87,41 @@ was true then. Code comments and identifiers (`audit`, `sheets`, `site`) are not
   afterwards. In the stopped run one Firefox test, r106b 2, timed out while its page was being set up, before its
   first line; alone, three times each, it passed 3 of 3 on this round and 3 of 3 on 93e0645: not this round's.
 - svelte-check again: 0 errors.
+
+## Fixed after merge6's gate f (6 December 2026)
+
+Gate f (on e21c30e): 3,751 passed, 1 failed, r156b 1 in WebKit, on its retry too: the six cards on
+/species/copiapoa-cinerea ended at 942 px of a 1280 × 900 window, against 900. It passed in WebKit in gate d on ddc6de1.
+
+**What it can move (the owner's rule (a), 6 December).** Budgets: the species page's first screen at a desktop (r156b,
+r103d), its layout (r80u, r87l, r76p, r79f), the lead photograph's drawn size and so the file a browser takes (smoke-3's
+round forty-two test, r83w). Flows: reading a species page on a desktop; adding it to the wanted list there. Specs changed:
+r156b (1b new), smoke-3 (the lead's `sizes`).
+
+**The cause, measured** (aa981e9, 1280 × 900, WebKit and Chromium). The name card's column was 532 px. The verbs under the
+brief, "Add one to my plants" (181 px) and then Sow seed, Add to wanted, Compare and Share card with their gaps, need 551:
+with "Follow" (43 px against "Add to wanted"'s 93) they were one line, and since round 221 the verbs take a second (+46
+px). With the species on the wanted list ("On your wanted list ✓", 139 px, and "See the list ›", 75) they need 680 and
+take two lines in every engine. Apart from round 221, WebKit already set the name on two lines: "Copiapoa cinerea (Phil.)
+Britton & Rose" is about 523 px, and WebKit broke inside the binomial, so its name card was 221 px tall against
+Chromium's 165. With both, the six ended at 933 in WebKit (887 with "Follow" put back in the same page; 877 in Chromium
+with the species on the list).
+
+**What was done.** The photograph 460 px wide from 860 px and the gap beside it 40 (were 500 and 48), so the name card's
+column is 580 at 1280. The verbs are one line again while the species is not on the list, the name is one line in WebKit
+too, and the six end at 831 px in both engines, 877 with the species on the list (measured the same in WebKit and
+Chromium). The photograph is 345 px tall (was 375); its `sizes` says 460px, so a 1× screen still takes the 500 px file
+and a 2× screen the 1,024 px one. The verbs' words are the hand-off's and stay; the 900 limit stays.
+
+**Tests.** r156b 1b (new): with the species on the wanted list, the name, the brief and the six end within 900 at 1280 ×
+900. On aa981e9, WebKit, no retry, three runs: 1 FAILED 3 of 3 (933) and 1b FAILED 2 of 3 (933); 1b passed 3 of 3 in
+Chromium. smoke-3's round forty-two test reads `sizes` with 460px.
+
+**Runs** (on aa981e9 with the fix, one worker, no retry, track B running beside it). r156b with the specs that read the
+species page's head (r156a, r154a, r155a, r161a, r87l, r80u, r103d, r76p, r79f, r186b, r83w), three times each in
+Chromium, phone, WebKit, phone-WebKit and Firefox: 705 passed, 18 skipped, 9 failed, every one a page that did not finish
+loading (`html[data-ready]` not set in 30 s, a `goto` still waiting at the test's end, the plant page's bar not there in 5
+s), none a layout assertion: r79f 1 and 1b in Chromium and phone, r76p 4 in Chromium, r87l 10 in phone. Those three files
+alone, three times each in Chromium and phone: 75 of 75. smoke-3's round forty-two test, three times in the five engines:
+9 of 9. r156b 1 and 1b (desktop projects only): 18 of 18, in Chromium, WebKit and Firefox. svelte-check: 0 errors. The
+whole unit suite: 7,340 passed, 12 skipped.

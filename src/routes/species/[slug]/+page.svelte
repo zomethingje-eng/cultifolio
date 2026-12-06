@@ -162,8 +162,9 @@
   const heroSrc = $derived(hero ? shownAt(hero) : undefined);
   /** Round 164: the lead's sizes a desktop can take, asked at quality 80 once those copies are made (`LEAD_Q80`). */
   const heroBig = $derived(new Set(hero ? leadBig(hero) : []));
-  /** Round 186 (71.9): the lead's drawn width: the whole width on a phone, 320 px on an upright tablet, 500 px from 860 px. */
-  const HERO_SIZES = '(max-width: 700px) 100vw, (max-width: 859.98px) 320px, 500px';
+  /** Round 186 (71.9): the lead's drawn width: the whole width on a phone, 320 px on an upright tablet, 460 px from 860 px
+   *  (500 until round 221's fix; at a 1× screen the browser still takes the 500 px file, at 2× the 1,024 px one). */
+  const HERO_SIZES = '(max-width: 700px) 100vw, (max-width: 859.98px) 320px, 460px';
   const heroCredit = $derived(hero ? creditParts(hero) : { lic: '', who: '', whoAlone: '', named: false, disagree: false });
   // Synonyms as names, not as the backbone's strings: authorship dropped, and a malformed entry ("? glabra Salm-Dyck") left out (round thirty-one, 3).
   // A name another species of the reference is accepted under is not listed among them: it is said apart, with the
@@ -1380,9 +1381,13 @@
     .top.withhero { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); grid-template-areas: 'hero card' 'hero lead' 'six six'; grid-template-rows: auto 1fr auto; column-gap: 28px; align-items: start; }
     .top > .sixw { margin-top: 22px; }
   }
+  /* Round 221, fixed after merge6's gate f: the photograph 460 px and the gap 40 (were 500 and 48), so the name card's
+     column is 580 px at 1280 (was 532). At 532 the verbs under the brief ("Add to wanted" since round 221; "On your wanted
+     list ✓" with "See the list ›" once on) took a second line, and in WebKit the name with its author a second line too,
+     and the six ended at 933 px of a 1280 × 900 window (r156b 1). */
   @media (min-width: 860px) {
     .top { grid-template-areas: 'card' 'lead' 'six'; margin-top: 26px; }
-    .top.withhero { grid-template-columns: minmax(0, 500px) minmax(0, 1fr); grid-template-areas: 'hero card' 'hero lead' 'six six'; grid-template-rows: auto 1fr auto; column-gap: 48px; align-items: start; }
+    .top.withhero { grid-template-columns: minmax(0, 460px) minmax(0, 1fr); grid-template-areas: 'hero card' 'hero lead' 'six six'; grid-template-rows: auto 1fr auto; column-gap: 40px; align-items: start; }
     .top > .sixw { margin-top: 30px; }
   }
   /* The photograph: 4 to 3 and covering its box, a 10 px corner, the count of photographs on it, its credit on one line. */
