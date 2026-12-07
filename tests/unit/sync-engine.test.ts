@@ -12,6 +12,9 @@ import { batchFingerprint, deriveKeys, newVaultKey, sealJson, sha256hex } from '
 import { MAX_BYTES, LOG_RESERVE } from '$lib/server/sync';
 import { accNo } from '$lib/db/types';
 
+/** The 501-batches test's own time (round 233): about three times the worst measured under the whole unit suite, 21.4 s. */
+const SLOW_501 = 60_000;
+
 /* ------------------------------------------------------------------ fakes */
 
 /**
@@ -597,6 +600,11 @@ describe('a full vault is said, not split', () => {
 });
 
 describe('the pull cursor', () => {
+  // Round 233 (docs/REVIEW-ROUND-233.md; GATE-FAILURES): its own time, 60 s. The test seals 501 batches, posts each through
+  // the server's route and joins a second device over two pages of the listing: 0.7 s alone, no timer in it; 11.0, 12.6
+  // and 12.5 s in three whole unit runs of 7 December, every part slowed alike (sealing 2.0 s, posting 5.0, the join 5.3)
+  // by the other workers' CPU, and 21.4 s in a fourth. It passed 20 s in rounds 180, 214 and 219 too. 60 s is about three
+  // times the worst measured, so a real slowing of the pull still fails.
   it('501 batches that arrived in the same second all arrive: the second page continues after the (arrival, key) pair', async () => {
     const r2 = fakeR2();
     const B = await boot(newMem('bbbbbbbbbbbb'), r2);
@@ -622,7 +630,7 @@ describe('the pull cursor', () => {
     await D.sync.run();
     expect(D.calls.slice(n).filter((c) => c.startsWith('GET /api/sync/log/'))).toHaveLength(0);
     expect(D.collection.accessions).toHaveLength(501);
-  });
+  }, SLOW_501);
 });
 
 describe('a peer whose clock is ahead', () => {

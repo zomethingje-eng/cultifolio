@@ -29,6 +29,8 @@ the gate's load), TEST (the test itself was wrong).
 | merge7 b | r99c 2 | webkit | LOAD | passed on its retry; alone 10 of 10 | none (first seen) |
 | merge7 c | r62l clock 3 | webkit | ENGINE | the same message: the layout's bar heights and tab-bar fit wrote to the page inside their ResizeObserver callbacks | ab7068c: every observer writes in the next frame; r214e |
 | unit runs of rounds 180, 219 and 214 | r69w W2 "given back" (with sync-engine's 501 batches) | node | LOAD | 20 s timeout under the whole run's load: a thousand pulls in a row, each waiting the fake bucket's timer, which Windows rounds to its 15.5 ms clock tick (15.5 s alone, 15.8 s in the whole suite; the vault's pull under 0.2 ms) | round 231: the test's bucket answers on the next turn (`nextTurn`), 43 ms; r231a |
+| unit runs of rounds 180, 214 and 219 | sync-engine "501 batches … all arrive" | node | LOAD | 20 s timeout under the whole run's load: no timer; 501 seals, posts and a two-page join, 0.7 s alone and 11.0 to 21.4 s in a whole run, every part slowed alike by the CPU | round 233: its own time, 60 s (three times the worst), the reason beside it; r233a |
+| round 231's whole unit run | r213g 1 | node | ENGINE | Windows answered EPERM on creating the lock while the last holder's copy was still being deleted, and `exclusive` threw on any code but EEXIST | round 233: EPERM and EBUSY looked at again for up to 2 s, then failed naming the code; r233b |
 
 Repeated causes and their guards:
 - HYDRATION (r84g, smoke-3:1335, and before them smoke-3:1254 in round 62): a unit test that fails on a spec tapping
@@ -45,3 +47,5 @@ Repeated causes and their guards:
   callback or observes the root (round 214, 7 December 2026).
 - LOAD, a unit test's timer loop (r69w W2 in rounds 180, 219 and 214): r231a fails on a loop of 200 or more awaits in a row
   over the shared fake bucket's timer; such a loop uses `fakeR2({ wait: nextTurn })` (round 231, 7 December 2026).
+- LOAD, a unit test's honest work past 20 s in a whole run (sync-engine's 501 batches): measured alone and in the whole
+  run, then its own time of two to four times the worst, the reason beside it; r233a (round 233, 7 December 2026).
