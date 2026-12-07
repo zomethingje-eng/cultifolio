@@ -305,3 +305,34 @@ WebKit's cancelled-fetch message for the worker's script (r62l clock 3):
   "Cannot load http". Checked: the trace's error is set aside; another name, another host, a query on the path and
   another script are not. Then the same mix 32 times: 160 of 160. The message did not come in that run, so the set-aside
   was not exercised there.
+
+## The ready() backlog cleared (7 December 2026)
+
+The coordinator's next item after merge7's deploy: the 103 places r214a's BASELINE held when the rule came, a goto
+followed by a tap, fill or key before the page had started. Hand-off 82 was read first against round 180's record: the
+review's round 82 (the genus sheet, CITES points rounded) is all built, and the live Mammillaria sheet holds its record
+counts, so nothing of it is left to build.
+
+- Each of the 103 places now waits with `ready(<page>)` on the goto's own line, after its statement: smoke-3 49, smoke-1
+  27, smoke-2 10, smoke-4 8, r60 3, r73p 2, r100c, r64f and r78i 1 each (102). r73p imports the shared helper; the
+  others already had one.
+- r100c's goto keeps `waitUntil: 'commit'` and then waits: its observer, an init script, records which of the card and
+  the preview came first whenever they come, so the wait changes nothing it measures, and the file is no longer set
+  before the input's handler is bound.
+- r69x X2's place was `second.goto('about:blank')`, a page away from the app that never starts, followed by a tap on the
+  other tab. The scan now leaves out a goto to about:blank (a case in r214a 1), as it leaves out a test with JavaScript off.
+- BASELINE is empty: no spec may hold a place. On a7b0df7's specs with it empty, r214a 2 FAILED in each of the ten files.
+
+Runs, with no retry, after track A's quiet timings (PW_WORKERS 2, WebKit and Firefox 1): the ten specs and the budget
+specs in chromium, phone, webkit, phone-webkit and firefox, 609 passed, 2 failed, 2 skipped (38.5 min).
+- smoke-4:133 (chromium; the text at 200% at 320 px): `#tabbar a` named Today twice. Its loop over nine routes went
+  to each and measured the tab bar with no wait, and before the page starts the tab bar's More is round 214's
+  `<details>` fallback holding the early menu, with a Today link of its own. The scan counts a goto followed by a tap,
+  not by a read, so it did not list this one. The loop now waits with ready(page). TEST kind.
+- smoke-3:1887 (webkit; a hundred Tab presses checked under the bars): the test's 60 s ran out in its last forty
+  presses on the species page. Not touched here; it already waits with ready(page), and its own comment puts it at
+  36.6 s of its 60 in WebKit alone. LOAD kind.
+- Alone, four times each with no retry: smoke-4:133 in chromium 4 of 4, smoke-3:1887 in webkit 4 of 4. r214a 246 of 246.
+- A goto followed by a read, not a tap, with no wait: 189 places in 34 files by a rough count (a wait within the next
+  three lines). Many are on purpose (offline pages, first-paint and network counts). Widening the scan to them is
+  proposed to the coordinator as a round of its own.

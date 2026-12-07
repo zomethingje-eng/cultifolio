@@ -28,7 +28,7 @@ async function watered(page: import('@playwright/test').Page) {
 /* ---------------------------------------------------------------- honesty and accessibility, from the QA pass */
 
 test('a refused source is a distinct state on every surface: species page, front tile, plant tile', async ({ page }) => {
-  await page.goto('/species/refusia-testii');
+  await page.goto('/species/refusia-testii'); await ready(page);
   // photographs: GBIF media refused, so the hero says so rather than "no photograph"
   await expect(page.locator('h2#s-photos + .notice')).toContainText('GBIF media refused when this page was built. Not a statement that none exist.');
   await expect(page.locator('.hero.photo')).toHaveCount(0); // no grey box where a photograph would be (round sixty); round 160: the native range leads instead
@@ -136,7 +136,7 @@ test('every control has a name, headings do not jump, images have alt text, mute
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
   await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   const acc = page.url().split('/').pop()!;
-  await page.goto('/places');
+  await page.goto('/places'); await ready(page);
   await page.getByRole('button', { name: 'New space' }).click();
   await page.fill('#loc-name', 'Bench A');
   await page.selectOption('#loc-kind', 'shelf'); // a kind is chosen, never defaulted (round twenty-six, 16)
@@ -144,7 +144,7 @@ test('every control has a name, headings do not jump, images have alt text, mute
   await expect(page.locator('.tree .row', { hasText: 'Bench A' })).toBeVisible(); // the write is on screen before the page is left (round twenty-seven, R2-1)
   const findings: string[] = [];
   for (const r of ['/?view=mine', '/plants', '/plants/new', '/places', '/propagation', '/propagation/new', '/labels', '/backup', '/sync', '/today', '/offline', '/about/how', '/species/copiapoa-cinerea', '/species/refusia-testii', `/plants/${acc}`]) {
-    await page.goto(r);
+    await page.goto(r); await ready(page);
     await expect(page.locator('h1')).toBeVisible();
     // This reader grows a plant: `/` draws the visitor's front page until the collection opens, then the grower's. Scan
     // the grower's, not the moment between (round 102: WebKit once read it then, with no H1 drawn).
@@ -170,7 +170,7 @@ test('every control has a name, headings do not jump, images have alt text, mute
   await page.getByRole('button', { name: 'Pot up…' }).click();
   await page.getByRole('button', { name: 'Edit' }).click();
   expect((await a11yScan(page)).unlabeled).toEqual([]);
-  await page.goto('/places');
+  await page.goto('/places'); await ready(page);
   await page.locator('a.row').first().click();
   await page.locator('#space-menu-btn').click(); // round 123: Edit is in the space's "···" menu
   await page.getByRole('button', { name: 'Edit' }).click();
@@ -236,7 +236,7 @@ test('long and unicode names: nothing overflows at 360 px, the number chip never
     expect(o.sw).toBeLessThanOrEqual(o.iw);
     expect(o.chip).toBe(1); // one box: the chip did not wrap
   }
-  await page.goto('/plants');
+  await page.goto('/plants'); await ready(page);
   await expect(page.locator('a.accrow')).toHaveCount(3);
   await page.fill('#plants-q', '名前');
   await expect(page.locator('a.accrow')).toHaveCount(1);
@@ -304,7 +304,7 @@ test('removing asks twice; a species photograph that fails to load leaves the na
   await page.locator('.idcard .cardmenu > button').click(); await page.locator('#menu-remove').click(); // round 131: Remove is in the plant's menu
   await page.getByRole('button', { name: `Yes, remove ${acc}` }).click();
   await expect(page).toHaveURL(/\/plants$/);
-  await page.goto(`/plants/${acc}`);
+  await page.goto(`/plants/${acc}`); await ready(page);
   await expect(page.locator('p.muted')).toContainText('can be brought back');
   await page.getByRole('button', { name: 'Restore this plant' }).click();
   await expect(page.locator('h1.sci')).toContainText('Copiapoa cinerea');
@@ -474,7 +474,7 @@ test('a forecast source that does not answer is "not checked" in a plain notice 
   await expect(page.locator('.bad')).toHaveCount(0);
   await expect(page.locator('#frostbar')).toHaveCount(0); // a refusal is not a frost: nothing under the top bar
   // an outdoor place with coordinates watches the forecast on its own page
-  await page.goto('/places');
+  await page.goto('/places'); await ready(page);
   await page.getByRole('button', { name: 'New space' }).click();
   await page.fill('#loc-name', 'Back step');
   await page.selectOption('#loc-kind', 'outdoor');
@@ -504,7 +504,7 @@ test('a night under the place\'s floor "reaches the floor", not frost, and a flo
   let alerts: object[] = [], status = 'refused';
   // At the context, not the page: after the first load the service worker makes these requests, and a page route does not see them.
   await page.context().route(/\/api\/forecast/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: body(alerts, status) }));
-  await page.goto('/places');
+  await page.goto('/places'); await ready(page);
   await page.getByRole('button', { name: 'New space' }).click();
   await page.fill('#loc-name', 'Cold frame');
   await page.selectOption('#loc-kind', 'outdoor');
@@ -603,7 +603,7 @@ test('pages about your own plants ask no outside host for anything unless the re
   await expect(offer.locator('.why')).toBeHidden();
   await page.goto('/plants');
   await expect(page.locator('.accrow')).toHaveCount(1);
-  await page.goto('/?view=mine');
+  await page.goto('/?view=mine'); await ready(page);
   await page.waitForLoadState('networkidle');
   await expect(page.locator('a.tile', { hasText: 'Welwitschia' }).first()).toContainText('reference photograph off'); // the own tile, without its photograph
   await goneQuiet(page, 500); // a negative, read once the page has asked for nothing for 500 ms (helpers/settled.ts): no request may follow
@@ -670,7 +670,7 @@ test('a label whose species could not be reached says so, and the sheet is not p
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
   await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await page.context().route('**/api/sheets**', (r) => r.fulfill({ status: 429, contentType: 'application/json', body: '{"error":"wait"}' }));
-  await page.goto('/labels');
+  await page.goto('/labels'); await ready(page);
   await expect(page.locator('#lb-unchecked')).toContainText('One care line not checked');
   await expect(page.locator('#lb-unchecked .nc .tok')).toBeVisible();
   await expect(page.locator('#lb-print')).toHaveText('Print 1 label');

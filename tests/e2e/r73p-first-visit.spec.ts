@@ -9,6 +9,7 @@
  */
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { goneQuiet } from './helpers/settled';
+import { ready } from './helpers/smoke';
 import { cuttableNetwork, type Cut } from './helpers/cut';
 
 let net: Cut;
@@ -53,7 +54,7 @@ test('r73p 1: a reader of one species page is sent no service worker and no prec
 test('r73p 2: the second page registers it, a move inside the app or a load; a device that has one keeps it whatever its count', async ({ browser }) => {
   test.setTimeout(90_000);
   const { ctx, page } = await fresh(browser);
-  await page.goto('/species/copiapoa-cinerea');
+  await page.goto('/species/copiapoa-cinerea'); await ready(page);
   await page.locator('html[data-collection="open"]').waitFor({ state: 'attached' });
   expect(await registered(page)).toBe(false); // r73base: registered on the first page
   await decided(page, 'deferred');
@@ -82,7 +83,7 @@ test('r73p 2: the second page registers it, a move inside the app or a load; a d
 test('r73p 3: following a species from its page holds a collection, and registers the worker there and then', async ({ browser }) => {
   test.setTimeout(90_000);
   const { ctx, page } = await fresh(browser);
-  await page.goto('/species/copiapoa-cinerea');
+  await page.goto('/species/copiapoa-cinerea'); await ready(page);
   await decided(page, 'deferred');
   await page.getByRole('button', { name: 'Add to wanted', exact: true }).click(); // 'Follow' until round 221 (84.20)
   await expect(page.getByRole('button', { name: /^On your wanted list/ })).toBeVisible();

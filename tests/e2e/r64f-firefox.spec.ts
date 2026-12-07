@@ -125,7 +125,7 @@ test('r64f 5: nothing kept, nothing asked: a visitor on My plants and in the exa
   await expect(page.locator('#first-ways') /* round 119 */).toBeVisible(); // the collection has opened, empty
   expect(await asked()).toBe(0);
   // The example, for a visitor: its plants are not theirs to keep.
-  await page.goto('/plants');
+  await page.goto('/plants'); await ready(page);
   await page.locator('#try-sample').click();
   await expect(page.locator('html[data-demo]')).toBeAttached({ timeout: 20_000 });
   await expect(page.locator('#demobar')).toBeVisible();

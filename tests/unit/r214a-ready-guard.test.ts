@@ -10,7 +10,8 @@
  * 2. No spec file has more such places than it had when the rule came (BASELINE): a new spec has none, and a spec that
  *    gains one fails here. A file that loses some must lower its number here, so the count only falls.
  *
- * On d26afde: FAILED (no such test). The places counted in BASELINE are the backlog, to be given their wait in later rounds.
+ * On d26afde: FAILED (no such test). The places counted in BASELINE were the backlog, cleared on 7 December (on a7b0df7,
+ * the specs as they were and an empty BASELINE, 2 FAILED in each of the ten files that held them).
  */
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
@@ -36,6 +37,7 @@ export function unready(src: string): string[] {
     if (!m) continue;
     const rest = L[i].slice(L[i].indexOf(m[0]));
     if (WAIT.test(rest) || ON_PURPOSE.test(L[i])) continue;
+    if (/\.goto\(\s*['"`]about:blank/.test(rest)) continue; // a page away from the app, which never starts (r69x X2)
     let at = 0;
     for (let j = i; j < Math.min(L.length, i + 40); j++) {
       const line = j === i ? rest.replace(/^[^;]*;/, '') : L[j];
@@ -53,19 +55,10 @@ export function unready(src: string): string[] {
   return out;
 }
 
-/** The places each spec held on 6 December 2026, when the rule came. A file not named here may hold none. */
-const BASELINE: Record<string, number> = {
-  'smoke-3.spec.ts': 49,
-  'smoke-1.spec.ts': 27,
-  'smoke-2.spec.ts': 10,
-  'smoke-4.spec.ts': 8,
-  'r60-grow.spec.ts': 3,
-  'r73p-first-visit.spec.ts': 2,
-  'r100c-backup-order.spec.ts': 1,
-  'r64f-firefox.spec.ts': 1,
-  'r69x-example.spec.ts': 1,
-  'r78i-ids.spec.ts': 1
-};
+/** The places each spec held on 6 December 2026, when the rule came: 103 in ten files (smoke-3 49, smoke-1 27, smoke-2
+ *  10, smoke-4 8, r60 3, r73p 2, r100c, r64f, r69x and r78i 1 each). Round 214's backlog (7 December) gave every one its wait, and
+ *  r69x's was a goto to about:blank, a page away from the app, now left out by the scan. None is allowed now. */
+const BASELINE: Record<string, number> = {};
 
 describe('r214a 1: the scan', () => {
   it('finds a tap after a goto with no wait, and accepts one with a wait', () => {
@@ -82,6 +75,10 @@ describe('r214a 1: the scan', () => {
   });
   it('leaves out a goto marked as acting before the start on purpose', () => {
     const src = "test('a', async ({ page }) => {\n  await page.goto('/'); // before the start, on purpose\n  await page.locator('summary').click();\n});\n";
+    expect(unready(src)).toEqual([]);
+  });
+  it('leaves out a goto to about:blank, a page away from the app that never starts', () => {
+    const src = "test('a', async ({ page }) => {\n  await second.goto('about:blank');\n  await page.locator('#leave').click();\n});\n";
     expect(unready(src)).toEqual([]);
   });
   it('does not read an assertion as an action', () => {
