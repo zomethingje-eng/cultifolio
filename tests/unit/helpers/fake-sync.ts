@@ -9,10 +9,20 @@ import { Counters } from '$lib/server/counters';
 import type { CountersNs } from '$lib/server/sync';
 
 const tick = () => new Promise((r) => setTimeout(r, Math.random() * 3));
+/**
+ * One turn of the event loop and no timer (round 231; docs/REVIEW-ROUND-231.md): for a test that makes hundreds of the
+ * bucket's calls one after another, where nothing runs beside them for `tick`'s random order to shuffle. Every timer on
+ * Windows waits for the system clock's tick, about 15.5 ms on this PC whatever its delay (0 to 3 ms here), so a thousand
+ * calls in a row cost 15.5 s of waiting and nothing else: r69w W2's thousand pulls took 15.5 s alone and 15.8 s under the
+ * whole suite against the 20 s a unit test has, and timed out twice under load.
+ */
+export const nextTurn = () => new Promise<void>((r) => setImmediate(r));
 let clock = Date.UTC(2026, 9, 4, 12);
 
 export type FakeObject = { body: Uint8Array; size: number; md: Record<string, string>; etag: string; uploaded: Date; version: string };
-export function fakeR2() {
+/** The bucket; its calls wait `o.wait` (by default `tick`, a timer of 0 to 3 ms, so calls in flight together answer in any order). */
+export function fakeR2(o: { wait?: () => Promise<unknown> } = {}) {
+  const wait = o.wait ?? tick;
   const objs = new Map<string, FakeObject>();
   const hooks: { beforeDelete?: (k: string) => Promise<void>; afterHead?: (k: string) => Promise<void>; beforePut?: (k: string) => Promise<void> } = {};
   let lists = 0;
@@ -22,27 +32,27 @@ export function fakeR2() {
     lists: () => lists,
     async put(key: string, body: Uint8Array | string, o?: { customMetadata?: Record<string, string>; onlyIf?: { etagDoesNotMatch?: string } }) {
       await hooks.beforePut?.(key);
-      await tick();
+      await wait();
       if (o?.onlyIf?.etagDoesNotMatch === '*' && objs.has(key)) return null;
       const b = typeof body === 'string' ? new TextEncoder().encode(body) : body;
       objs.set(key, { body: b, size: b.length, md: o?.customMetadata ?? {}, etag: createHash('md5').update(b).digest('hex'), uploaded: new Date(clock++), version: randomUUID() });
       return { key };
     },
     async head(key: string) {
-      await tick();
+      await wait();
       const o = objs.get(key);
       const r = o ? { size: o.size, customMetadata: o.md, etag: o.etag, uploaded: o.uploaded, version: o.version } : null;
       await hooks.afterHead?.(key);
       return r;
     },
     async get(key: string) {
-      await tick();
+      await wait();
       const o = objs.get(key);
       return o ? { json: async () => JSON.parse(new TextDecoder().decode(o.body)), text: async () => new TextDecoder().decode(o.body), etag: o.etag } : null;
     },
     async delete(key: string) {
       await hooks.beforeDelete?.(key);
-      await tick();
+      await wait();
       objs.delete(key);
     },
     // As R2 lists (round sixty-seven; triage-66 S4, IND-8): at most `limit` keys (1,000 when none is given), in key order,
@@ -50,7 +60,7 @@ export function fakeR2() {
     // sliced at the limit and always said `truncated: false`, so a caller that ignored `truncated` passed every test.
     async list(o: { prefix: string; limit?: number; cursor?: string }) {
       lists++;
-      await tick();
+      await wait();
       const all = [...objs.keys()].filter((k) => k.startsWith(o.prefix) && (!o.cursor || k > o.cursor)).sort();
       const keys = all.slice(0, Math.min(o.limit ?? 1000, 1000));
       const truncated = all.length > keys.length;

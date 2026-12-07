@@ -8,7 +8,7 @@ import * as sync from '$lib/server/sync';
 import { storeOnce, storeCounted, deleteCounted, readMeta, writeMeta, listBatches, resetRateLimits, resetMetaFlush, PhotoBusy, PhotoRemoved, DayQuota } from '$lib/server/sync';
 import { Counters } from '$lib/server/counters';
 import { photoRef } from '$lib/server/photogen';
-import { fakeKV, fakeR2, countersNs, type FakeR2 } from './helpers/fake-sync';
+import { fakeKV, fakeR2, countersNs, nextTurn, type FakeR2 } from './helpers/fake-sync';
 import { casR2 } from './helpers/r62s-fake';
 import { countersWithStore } from './helpers/r63s-fake';
 import { pagedStorage } from './helpers/r61s-fake';
@@ -142,8 +142,12 @@ describe('W2: the listing budget holds for walks in flight (S-E2, IND-10, R46-22
     expect(calls.n).toBeLessThan(BUDGET + WALK);
     expect(got.filter((g) => g instanceof sync.ListingsSpent).length).toBeGreaterThan(70);
   });
+  // Round 231 (docs/REVIEW-ROUND-231.md; GATE-FAILURES): the bucket answers on the next turn, not on a timer. The pulls run
+  // one after another, so the timer's random order shuffled nothing; each of the thousand waited Windows' clock tick, about
+  // 15.5 ms, and the test took 15.5 s alone and 15.8 s under the whole suite (the counter's ask and settle 0.02 to 0.17
+  // ms a pull, the same over the first and last hundred), and timed out at 20 s twice under load.
   it('what a walk did not use is given back: a small vault is pulled a thousand times in an hour, one after another', async () => {
-    const r2 = fakeR2();
+    const r2 = fakeR2({ wait: nextTurn });
     const ns = countersNs();
     const now = Date.UTC(2026, 9, 10, 12, 15);
     for (let i = 0; i < 1000; i++) await listBatches(r2 as never, ID, null, 500, null, q(ns, now));
