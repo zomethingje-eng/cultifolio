@@ -750,7 +750,11 @@ export async function appendChangesClaiming<T>(kind: NumberKind, known: Set<stri
     // What the write stored is told (`stored`), so the tab moves its frontier over its own rows as `commit` does: the next
     // ordinary write re-read every change since the load, one request each (round sixty-seven; triage-66 R13, the
     // self-review's E5).
-    const s = await storeIn(tx, built.changes, false, {}, false, undefined, { [kind]: ledger });
+    // Strict (round 237; docs/REVIEW-ROUND-235.md, 237): every claim's changes are minted here, by this device's clock, in
+    // this transaction, so a stamp already stored is a bug, not a re-send. `add` refuses it and the whole claim aborts,
+    // where the loose path read each stamp first, one read awaited after another (20 for one plant: 0.33 s in WebKit on
+    // Windows, at a clock tick a request), and let a stored copy stand with a warning.
+    const s = await storeIn(tx, built.changes, false, {}, true, undefined, { [kind]: ledger });
     stored?.(s);
     return built.result;
   });
