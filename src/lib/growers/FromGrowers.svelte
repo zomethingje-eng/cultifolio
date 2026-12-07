@@ -13,9 +13,10 @@
   import { settingWords, ageWords } from './card';
   import type { Report } from './report';
   import { collection } from '$lib/db/open';
-  import { settingAlong } from './from-record';
-  import { growerKeys, myReports } from './client';
-  import { lossAnswered } from './moments';
+  // Round 218 (room on the species page): the device's own readings, loaded after the page has mounted, as they run only
+  // then (the reader's spaces, their own waiting report, a loss already answered): the grower's key and its crypto
+  // (./client), the setting along a space's path (./from-record) and the moments (./moments) leave its first download.
+  let lossAnswered: typeof import('./moments').lossAnswered | null = $state(null);
 
   type C = { rid: string; report: unknown; grower: { id: string; name: string; reports: number; recognised: string | null }; photo: string | null; posted: string; updated: string | null; helpful: number };
   let { cards, guide, speciesKey, speciesName, slug, temp, tallies = {}, habitat = null, relatives = null, gbifKey = null }: {
@@ -45,7 +46,7 @@
    * Round 189 (65.16): the reader's plants of it that died or failed, whose loss is not yet written up or put away: "no
    * plant of it in your record" was said of a plant the record holds.
    */
-  const goneMine = $derived(mounted && collection.ready ? collection.accessions.filter((a) => (a.status === 'dead' || a.deacc === 'died' || a.deacc === 'failed') && a.taxonName.toLowerCase() === speciesName.toLowerCase() && !lossAnswered(collection.settingRecord(`report-${a.id}`))) : []);
+  const goneMine = $derived(mounted && collection.ready && lossAnswered ? collection.accessions.filter((a) => (a.status === 'dead' || a.deacc === 'died' || a.deacc === 'failed') && a.taxonName.toLowerCase() === speciesName.toLowerCase() && !lossAnswered!(collection.settingRecord(`report-${a.id}`))) : []);
   const goneOn = (a: { id: string; deaccOn?: string | null }) => collection.events(a.id).filter((e) => e.t === 'death').sort((x, y) => (x.d < y.d ? 1 : -1))[0]?.d ?? a.deaccOn ?? null;
   let own = $state<C | null>(null);
   let mine = $state<{ setting: string | null; hemisphere: 'north' | 'south' | null; usda?: string | null }>({ setting: null, hemisphere: null });
@@ -107,12 +108,14 @@
     mounted = true;
     // The reader's conditions, read here and kept here: the kind of space their own plant of this species is in, else the
     // kind most of their plants are in; their hemisphere from their site or a space's position.
+    let settingAlong: typeof import('./from-record').settingAlong | null = null;
     const read = () => {
-      if (!collection.ready) return;
+      if (!collection.ready || !settingAlong) return;
+      const along = settingAlong;
       const plants = collection.accessions.filter((a) => a.status === 'growing');
       const ownPlant = plants.find((a) => a.taxonKey != null && a.taxonName.toLowerCase() === speciesName.toLowerCase());
       // Round 173 (64.1): the setting read along the space's path, as a report reads it (`settingAlong`).
-      const kindOf = (id: string | null | undefined) => (id ? settingAlong([...collection.locationPath(id)].reverse()) : null);
+      const kindOf = (id: string | null | undefined) => (id ? along([...collection.locationPath(id)].reverse()) : null);
       let setting: string | null = ownPlant ? kindOf(ownPlant.locationId) : null;
       if (!setting) {
         const n = new Map<string, number>();
@@ -132,6 +135,7 @@
       // Round 173 (64.5): asked only where this device has posted a report on this species; nothing is sent otherwise.
       const posted = collection.settingRecord('reports-posted')?.keys;
       if (!Array.isArray(posted) || !posted.includes(speciesKey)) return;
+      const { growerKeys, myReports } = await import('./client');
       if (!(await growerKeys())) return;
       const r = await myReports().catch(() => null);
       const w = r?.body.reports?.find((x) => x.key === speciesKey && (x.state === 'waiting' || x.state === 'held'));
@@ -139,6 +143,8 @@
       const name = r?.body.grower?.name ?? collection.grower?.name ?? 'You';
       own = { rid: w.rid, report: w.report, grower: { id: r!.body.grower!.id, name, reports: r!.body.reports!.filter((x) => x.state === 'live').length, recognised: null }, photo: null, posted: w.posted, updated: w.updated, helpful: 0 };
     };
+    void import('./from-record').then((m) => { settingAlong = m.settingAlong; read(); });
+    void import('./moments').then((m) => { lossAnswered = m.lossAnswered; });
     read();
     void ownReport();
     const t = setInterval(() => { if (collection.ready) { read(); void ownReport(); clearInterval(t); } }, 300);
