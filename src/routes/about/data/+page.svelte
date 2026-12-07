@@ -10,7 +10,7 @@
   import PageHead from '$lib/ui/PageHead.svelte';
   import AboutNav from '../AboutNav.svelte';
   import { REPO } from '$lib/changes/rounds';
-  import { citation, GBIF_DERIVED_DOI, GBIF_DERIVED } from './reference';
+  import { citation, GBIF_DERIVED_DOI, GBIF_DERIVED, DEPOSIT } from './reference';
   import { countText } from '$lib/ui/about-counts';
   let { data } = $props();
   $effect(() => {
@@ -19,7 +19,7 @@
   });
   const cited = $derived(data.cite ? citation(data.cite) : null);
   import { CC_BY, CC_BY_SA, CC0, datasetLd } from './dataset';
-  const ld = $derived(datasetLd({ species: data.species ?? null, built: data.cite?.built ?? null, derivedDoi: GBIF_DERIVED_DOI }));
+  const ld = $derived(datasetLd({ species: data.species ?? null, built: data.cite?.built ?? null, derivedDoi: GBIF_DERIVED_DOI, deposit: DEPOSIT.every }));
 </script>
 
 <SiteHead title="The data" path="/about/data" description="How to download the reference's index, which licence each part of it carries, where the source code is, and how to cite it." />
@@ -59,7 +59,7 @@
       </tbody>
     </table>
     </div>
-    <p>The habitat climates, map markers, seasons, cold floors, hardiness zones, climate classes and nearest climates are worked out by the build from these sources, by the rules on <a href="/about/how">How it is made</a>. The site states no licence of its own for them. The build's export, which packages a built reference as a dataset, releases them under CC BY-NC 4.0: they rest partly on CC BY-NC records, and the author decided so in writing on 6 December 2026. No copy has been deposited yet. Each part above keeps its own licence.</p>
+    <p>The habitat climates, map markers, seasons, cold floors, hardiness zones, climate classes and nearest climates are worked out by the build from these sources, by the rules on <a href="/about/how">How it is made</a>. The site states no licence of its own for them. The build's export, which packages a built reference as a dataset, releases them under CC BY-NC 4.0: they rest partly on CC BY-NC records, and the author decided so in writing on 6 December 2026. A copy is deposited in Zenodo under those terms (<a href="#deposit">How to cite it</a>). Each part above keeps its own licence.</p>
   </section>
 
   <section aria-labelledby="code">
@@ -76,6 +76,8 @@
     {:else}
       <p class="citation" id="citation">The corpus the site serves could not be read just now, so its id is not given here. Cite "Cultifolio species reference, https://cultifolio.com" with the day you read it.</p>
     {/if}
+    <!-- Round 238: the deposit, read back from Zenodo the day it was published (./reference.ts). -->
+    <p id="deposit">The site's pages change every day. A fixed copy of the reference, as built on 7 December 2026 ({DEPOSIT.species.toLocaleString('en-GB')} species), is deposited in Zenodo as version {DEPOSIT.version}, each part under the licence <a href="#licences">above</a>: <a href="https://doi.org/{DEPOSIT.doi}" rel="noopener">https://doi.org/{DEPOSIT.doi}</a>. Cite it when a figure must stay as you read it. One DOI names every version of the deposit: <a href="https://doi.org/{DEPOSIT.every}" rel="noopener">https://doi.org/{DEPOSIT.every}</a>.</p>
     <p>Cite the sources too: the figures are theirs. Kew's checklist: Govaerts R, Nic Lughadha E, Black N, Turner R, Paton A. The World Checklist of Vascular Plants, a continuously updated resource for exploring global plant diversity. Scientific Data 8, 215 (2021). CHELSA: Karger DN et al. Climatologies at high resolution for the earth's land surface areas. Scientific Data 4, 170122 (2017). NASA POWER: NASA Langley Research Center, Prediction Of Worldwide Energy Resources, daily data. GBIF: the download each page cites, below.</p>
   </section>
 

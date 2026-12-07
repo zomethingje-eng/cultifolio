@@ -36,6 +36,15 @@ export const GBIF_DERIVED_DOI: string | null = '10.15468/dd.wewc53';
  * GBIF's citation of the derived dataset, as its API gives it (`citation`), so the page credits it as GBIF asks; and how
  * many datasets and records it cites, summed from the file it was registered from.
  */
+/**
+ * Round 238: the reference deposited in Zenodo by the owner on 7 December 2026, the bundle `npm run export -- --licence
+ * CC-BY-NC-4.0 --answer docs/DEPOSIT-ANSWER.md` wrote that day (cultifolio-corpus-2026-12-07.zip, 709,401,469 bytes, md5
+ * fbe7b035cd24302bf6008a920a72063f). Read back from Zenodo's API the same day (https://zenodo.org/api/records/24952177): the
+ * version's DOI, the DOI of every version (`conceptdoi`), version 2026.12, published 2026-12-07, licence cc-by-nc-4.0, one
+ * file of that size and checksum, the creator "Cultifolio". `species` is the bundle's count, as its description says.
+ */
+export const DEPOSIT = { doi: '10.5281/zenodo.24952177', every: '10.5281/zenodo.24952176', version: '2026.12', built: '2026-12-07', species: 63372 } as const;
+
 export const GBIF_DERIVED = { citation: 'Derived dataset GBIF.org (6 December 2026) Filtered export of GBIF occurrence data', datasets: 4377, records: 2999104, counted: '2026-12-06' } as const;
 
 /** A DOI as the pages take one: `10.<registrant>/<suffix>`, with or without the resolver's address before it. */

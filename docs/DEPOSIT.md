@@ -2,8 +2,8 @@
 
 Round 217 (the review hand-off's 83.1). The reference's citation on `/about/data` names a corpus id that changes with
 every daily build, so yesterday's citation points at nothing anyone can fetch. A deposited, versioned copy with a DOI
-(on Zenodo, say, monthly) would fix that. **Nothing has been deposited.** One question came first, and only the owner
-could answer it: he did on 6 December 2026, CC BY-NC 4.0 (docs/DEPOSIT-ANSWER.md).
+(on Zenodo, say, monthly) would fix that. One question came first, and only the owner could answer it: he did on 6 December 2026, CC BY-NC 4.0
+(docs/DEPOSIT-ANSWER.md). **The first copy was deposited on 7 December 2026** (round 238, below).
 
 ## The owner's question
 
@@ -42,3 +42,15 @@ written down and committed, no export states a licence for the derived figures a
 4. Add both DOIs to `/about/data` ("How to cite it"), with the version and the day deposited (rule 5), and to the species
    page's citation if wanted.
 5. Repeat monthly, as a new version of the same record.
+
+## Deposited
+
+- 7 December 2026 (round 238): version 2026.12, https://doi.org/10.5281/zenodo.24952177; every version,
+  https://doi.org/10.5281/zenodo.24952176. The owner uploaded the bundle the export wrote that day,
+  `cultifolio-corpus-2026-12-07.zip` (709,401,469 bytes, md5 fbe7b035cd24302bf6008a920a72063f, 63,372 species), as a
+  Dataset by the organisation "Cultifolio" under CC BY-NC 4.0, related to cultifolio.com, the repository and GBIF derived
+  dataset 10.15468/dd.wewc53. Zenodo's API read back the same day gives the same DOI, version, date, licence, size and
+  checksum. Both DOIs are on /about/data ("How to cite it", `DEPOSIT` in src/routes/about/data/reference.ts), the version's
+  on /about, and the version in CITATION.cff. Zenodo's preview of the zip says "Too many files inside the ZIP file": its
+  listing stops at about a thousand entries; the file itself is whole.
+- The next version goes up as a new version of the same record (Zenodo's "New version"), which keeps the every-version DOI.

@@ -26,7 +26,7 @@ export const DATASET_SOURCES: ReadonlyArray<{ name: string; license: string; doi
   { name: 'NASA POWER', license: PUBLIC_DOMAIN, citation: 'NASA Langley Research Center, Prediction Of Worldwide Energy Resources, daily data.' }
 ];
 
-export function datasetLd(o: { species: number | null; built: string | null; derivedDoi: string | null }): string {
+export function datasetLd(o: { species: number | null; built: string | null; derivedDoi: string | null; deposit?: string | null }): string {
   return JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'Dataset',
@@ -36,6 +36,7 @@ export function datasetLd(o: { species: number | null; built: string | null; der
     creator: { '@type': 'Organization', name: 'Cultifolio', url: 'https://cultifolio.com/' },
     ...(o.built ? { dateModified: o.built } : {}),
     isAccessibleForFree: true,
+    ...(o.deposit ? { archivedAt: `https://doi.org/${o.deposit}` } : {}), // round 238: every version deposited in Zenodo
     isBasedOn: [
       ...DATASET_SOURCES.map((s) => ({ '@type': 'Dataset', name: s.name, license: s.license === PUBLIC_DOMAIN ? { '@type': 'CreativeWork', name: PUBLIC_DOMAIN } : s.license, ...(s.doi ? { identifier: `https://doi.org/${s.doi}` } : {}), ...(s.citation ? { citation: s.citation } : {}) })),
       ...(o.derivedDoi ? [{ '@type': 'Dataset', name: 'GBIF occurrence records (derived dataset)', identifier: `https://doi.org/${o.derivedDoi}` }] : [])

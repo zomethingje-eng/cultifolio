@@ -119,10 +119,12 @@ describe('4. no licence before the owner\'s written answer (83.1, rule 4)', () =
   });
   // Round 227 (6 December 2026): the owner's answer landed, CC BY-NC 4.0. Before (580e750): the page said the export
   // "states none for them yet" and no answer file was there; the page's sentence and the answer file's checks FAILED.
-  it('/about/data says the export releases them under CC BY-NC 4.0 by the answer in the repository, and none is deposited yet', () => {
+  // Round 238 (7 December 2026): the first copy deposited; the sentence "No copy has been deposited yet." gives way to the
+  // deposit's place on the page (r238a).
+  it('/about/data says the export releases them under CC BY-NC 4.0 by the answer in the repository, and where the copy is deposited', () => {
     const data = read('src/routes/about/data/+page.svelte');
     expect(data).not.toMatch(/puts the habitat centres, growing seasons, cold floors and the index under/);
-    expect(data).toContain('releases them under CC BY-NC 4.0: they rest partly on CC BY-NC records, and the author decided so in writing on 6 December 2026. No copy has been deposited yet.');
+    expect(data).toContain('releases them under CC BY-NC 4.0: they rest partly on CC BY-NC records, and the author decided so in writing on 6 December 2026. A copy is deposited in Zenodo under those terms (<a href="#deposit">How to cite it</a>).');
     expect(read('docs/DEPOSIT.md')).toContain('May figures derived partly from CC BY-NC records be released under an open licence');
     const answer = read('docs/DEPOSIT-ANSWER.md');
     expect(answer).toContain('**CC BY-NC 4.0**');

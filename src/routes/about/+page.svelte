@@ -16,7 +16,7 @@
   import { REPO } from '$lib/changes/rounds';
   import { CONTACT, CONTACT_HREF } from '$lib/ui/contact';
   import Coverage from '$lib/ui/Coverage.svelte';
-  import { GBIF_DERIVED_DOI } from './data/reference';
+  import { GBIF_DERIVED_DOI, DEPOSIT } from './data/reference';
   $effect(() => {
     setCrumb([{ label: 'About' }]);
     return () => setCrumb([]);
@@ -100,7 +100,7 @@
   <section aria-labelledby="pays">
     <h2 id="pays">Who pays, and if this site closes</h2>
     <p>The owner pays the running costs. There is no advertising and nothing is sold.</p>
-    <p id="closes">If the site closes, what it holds is not lost with it. The code is open (<a href="#source">the source</a>), so anyone may run it. While it runs, the index and every species page's file can be downloaded (<a href="/about/data">the data</a>){#if GBIF_DERIVED_DOI}, and the GBIF records the pages read are registered with GBIF as a derived dataset, <a href="https://doi.org/{GBIF_DERIVED_DOI}" rel="noopener">{GBIF_DERIVED_DOI}</a>{/if}. The reference itself is not deposited in an archive. Growers' reports are licensed CC BY 4.0, so anyone may rehost them with credit. Your own plants are on your device and in your backups, in a format <a href="/about/formats">set out in full</a>.</p>
+    <p id="closes">If the site closes, what it holds is not lost with it. The code is open (<a href="#source">the source</a>), so anyone may run it. While it runs, the index and every species page's file can be downloaded (<a href="/about/data">the data</a>){#if GBIF_DERIVED_DOI}, and the GBIF records the pages read are registered with GBIF as a derived dataset, <a href="https://doi.org/{GBIF_DERIVED_DOI}" rel="noopener">{GBIF_DERIVED_DOI}</a>{/if}. A copy of the reference as built on 7 December 2026 is deposited in Zenodo, an open archive, as <a href="https://doi.org/{DEPOSIT.doi}" rel="noopener">{DEPOSIT.doi}</a>. Growers' reports are licensed CC BY 4.0, so anyone may rehost them with credit. Your own plants are on your device and in your backups, in a format <a href="/about/formats">set out in full</a>.</p>
   </section>
 
   <section aria-labelledby="contact">

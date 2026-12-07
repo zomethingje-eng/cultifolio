@@ -1,7 +1,8 @@
 cff-version: 1.2.0
 message: >-
   To cite the software, cite this repository. To cite a figure from the reference, cite the species page and the sources
-  its figures rest on: /about/data on the site says how, and each page names its own GBIF download.
+  its figures rest on: /about/data on the site says how, and each page names its own GBIF download. To cite the reference
+  as a fixed dataset, cite its deposit in Zenodo (below): version 2026.12, as built on 7 December 2026.
 type: software
 title: "Cultifolio"
 abstract: >-
@@ -17,3 +18,13 @@ keywords:
   - habitat climate
   - GBIF
   - biodiversity data
+references:
+  - type: dataset
+    title: "Cultifolio species reference, dataset 2026.12"
+    authors:
+      - name: "Cultifolio"
+    version: "2026.12"
+    date-released: 2026-12-07
+    doi: 10.5281/zenodo.24952177
+    license: CC-BY-NC-4.0
+    url: "https://doi.org/10.5281/zenodo.24952177"
