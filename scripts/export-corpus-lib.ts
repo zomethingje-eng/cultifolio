@@ -159,7 +159,7 @@ export function buildBundle(c: Corpus, opts: { version: string; homepage: string
 
 ${rows.length} species, ${withClimate} with a habitat climate. Built ${built}; packaged ${today}.
 
-This is the reference data behind ${opts.homepage}, packaged so it can be read, checked and reused without the app. Every figure in it was derived by the open-source build at ${opts.repo} from the public sources listed in LICENSE.md. Nothing in it was written by a person or a language model, and no figure the build could not derive was filled in: where a value is missing it is missing.
+This is the reference data behind ${opts.homepage}, packaged so it can be read, checked and reused without the app. Every figure in it was derived by the open-source build at ${opts.repo} from the public sources listed in LICENSE.md. Nothing in it was written for it by a person or a language model: its one piece of prose is each species' Wikipedia summary, quoted from the article it names, under that article's licence. No figure the build could not derive was filled in: where a value is missing it is missing.
 
 ## What is here
 

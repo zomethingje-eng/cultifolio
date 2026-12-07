@@ -47,6 +47,10 @@ describe('dataset bundle', () => {
   it('README states the counts and the terms name every source', () => {
     expect(b.files['README.md']).toContain('5 species, 2 with a habitat climate');
     expect(b.files['README.md']).toContain('2026.09');
+    // 7 December 2026, before the first deposit: the README said nothing in it "was written by a person" while each species
+    // file carries its Wikipedia summary, which people wrote (on a7b0df7 this check FAILED).
+    expect(b.files['README.md']).not.toContain('Nothing in it was written by a person');
+    expect(b.files['README.md']).toContain("its one piece of prose is each species' Wikipedia summary");
     for (const s of ['GBIF', 'World Checklist', 'CHELSA', 'NASA POWER', 'Wikipedia', 'iNaturalist', 'OpenAlex', 'CC BY-SA']) expect(b.files['LICENSE.md']).toContain(s);
   });
 });
