@@ -9,7 +9,6 @@
    */
   import { untrack } from 'svelte';
   import { collection } from '$lib/db/open';
-  import { growerKeys } from './client';
   import { toast } from '$lib/ui/toast.svelte';
 
   // Round 149: a guide too (`guide`, its name), marked once per reader as a report is; kept in the reader's record as `guide:<name>`.
@@ -22,7 +21,8 @@
   const marked = $derived(Array.isArray(reader?.marked) ? (reader!.marked as string[]) : []);
   const on = $derived(marked.includes(mark));
   let mine = $state(false);
-  $effect(() => { void growerKeys().then((k) => { mine = !!k && !!growerId && k.id === growerId; }); });
+  // The grower's key loaded on demand (round 218: ./client and its crypto out of the species page's first download).
+  $effect(() => { void import('./client').then(({ growerKeys }) => growerKeys()).then((k) => { mine = !!k && !!growerId && k.id === growerId; }); });
 
   const newReader = () => [...crypto.getRandomValues(new Uint8Array(20))].map((b) => 'abcdefghjkmnpqrstvwxyz23456789'[b % 30]).join('');
   async function press() {

@@ -10,7 +10,6 @@
    */
   import { onMount, tick } from 'svelte';
   import { imgUrl } from '$core/img';
-  import { postingOpen } from '$lib/growers/client';
   import { PHOTO_SOURCE_WORDS, type ProblemPhoto } from '$lib/growers/problem-photo';
 
   type PagePhoto = ProblemPhoto & { credit: string; thumb: string };
@@ -26,7 +25,8 @@
   let msg = $state('');
   let sent = $state(false);
   const picked = $derived(part === 'photograph' && pick !== '' ? photos[Number(pick)] ?? null : null);
-  onMount(() => { void postingOpen().then((o) => { open = o.open; }); });
+  // Loaded on demand (round 218): $lib/growers/client and the grower's crypto leave the species page's first download.
+  onMount(() => { void import('$lib/growers/client').then(({ postingOpen }) => postingOpen()).then((o) => { open = o.open; }); });
 
   async function show() {
     shown = true; sent = false; msg = '';
