@@ -51,5 +51,8 @@ Firefox 1): 593 passed, 8 failed, 2 skipped (27.8 min).
   back.
 - r85u A16f at 375 px (phone): CLS 0.0237 against 0.01, a shift of the rows (0.0195), once. Alone six times 6 of 6,
   each 0.0042, the same as before this round: LOAD.
+  - The one sighting, recorded as the coordinator asks (7 December): at 375 px only, under five engines' load, the
+    rows (`UL.rows`) shifted 0.0195 beside the usual 0.0042 of the search icon and the switch. If a gate meets it again,
+    it is a real LATE DRAW to chase, not load.
 Then: r73p-first-visit and r73p-front in the five engines 19 passed, then r73p-front 9 of 9; r85u 375 six of six;
 r214a 487 of 487.
