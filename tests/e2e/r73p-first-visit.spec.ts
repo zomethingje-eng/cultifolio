@@ -42,7 +42,7 @@ test('r73p 1: a reader of one species page is sent no service worker and no prec
 
   const before = net.seen.length;
   const grower = await fresh(browser);
-  await grower.page.goto('/plants');
+  await grower.page.goto('/plants'); await ready(grower.page);
   await decided(grower.page, 'on');
   await grower.page.evaluate(() => navigator.serviceWorker.ready);
   // The install's precache came through: the shells and the offline page, which no page of this visit asked for.

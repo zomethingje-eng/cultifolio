@@ -152,7 +152,7 @@ test('a grower\'s home says what needs them: sowings in the tray and plants with
 test('the install bar waits for a second day, and stays away for thirty days once dismissed', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.install')).toHaveCount(0);
-  await page.goto('/');
+  await page.goto('/'); await ready(page);
   // two loads in one sitting are one visit: a visit is a day
   await expect.poll(() => page.evaluate(() => localStorage.getItem('cultifolio.visits'))).toBe('1');
   await page.evaluate(() => window.dispatchEvent(new Event('beforeinstallprompt')));
@@ -599,7 +599,7 @@ test('the hemisphere cookie rides only on species and compare pages, never on sy
   await page.getByLabel('Longitude').fill('18.4');
   await page.locator('#site').locator('..').getByRole('button', { name: 'Save location', exact: true }).click(); // 'Save site' until round 225 (84.16)
   await expect(page.getByText('Saved on this device.')).toBeVisible();
-  const on = async (path: string) => { await page.goto(path); return page.evaluate(() => document.cookie); };
+  const on = async (path: string) => { await page.goto(path); await ready(page); return page.evaluate(() => document.cookie); };
   expect(await on('/species/copiapoa-cinerea')).toContain('cultifolio.hemi=s');
   expect(await on('/compare')).toContain('cultifolio.hemi=s');
   expect(await on('/plants')).not.toContain('cultifolio.hemi');
@@ -652,7 +652,7 @@ test('a species page you grow six of does not scroll sideways on a phone (round 
   await page.getByRole('button', { name: /^Add/ }).click();
   await expect(page).toHaveURL(/\/plants$/, { timeout: writeWait(5_000, 400) }); // six plants, about 370 requests: some 7 s in Safari's engine (helpers/pace.ts)
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/species/copiapoa-cinerea');
+  await page.goto('/species/copiapoa-cinerea'); await ready(page);
   // three numbers and a count: the rest are one tap away on My plants (round fifty, 3); in the trail's line since round 186
   await expect(page.locator('#you-grow .accno')).toHaveCount(3);
   await expect(page.locator('#you-grow')).toContainText('+3');
@@ -1167,7 +1167,7 @@ test('round forty-two: the species photograph is preloaded from the head, one si
   // The photograph's host is never reached here; the request is held open so the box is measured before anything arrives.
   await page.route(/(img\.cultifolio\.com|inaturalist-open-data\.s3\.amazonaws\.com)/, () => new Promise(() => {}));
   await page.setViewportSize({ width: 390, height: 800 });
-  await page.goto('/species/copiapoa-cinerea', { waitUntil: 'domcontentloaded' }); // the held request means the load event never fires
+  await page.goto('/species/copiapoa-cinerea', { waitUntil: 'domcontentloaded' }); await ready(page); // the held request means the load event never fires
   // The fixture's cultivated set's first (1000) leads since round eighty-two (the independent review's 13); its wild first (900) before.
   await expect(page.locator('head link[rel="preload"][as="image"][media="(max-width: 640px)"]')).toHaveAttribute('href', /(photos|inat)\/1000\/medium\.jpg$/); // the copy since round 111
   await expect(page.locator('head link[rel="preload"][as="image"][media="(min-width: 641px)"]')).toHaveAttribute('imagesrcset', /medium\.jpg 500w, .*large\.jpg 1024w/);
@@ -1191,7 +1191,7 @@ test('round forty-two: the species photograph is preloaded from the head, one si
 // Round eighty-seven's review fix (S6): the first screen's largest photograph is the lead's now, and the strip starts past
 // a desktop's first screen, so the lead's is the one preloaded; the strip's first tile was, at its small size.
 test('round forty-two: the home page preloads its first screen\'s photograph (the lead\'s, since round eighty-seven) and preconnects to its host (1)', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/'); // the server's HTML, on purpose: what is read is in the page as sent, before any script
   await expect(page.locator('head link[rel="preload"][as="image"]')).toHaveAttribute('href', (await page.locator('section.lead .leadph img').getAttribute('src'))!);
   await expect(page.locator('head link[rel="preconnect"]').first()).toHaveAttribute('href', /^https:\/\/(img\.cultifolio\.com|inaturalist-open-data\.s3\.amazonaws\.com|api\.gbif\.org)$/);
 });
@@ -1226,7 +1226,7 @@ test('round forty-eight: on a phone the search row stays pinned through the list
 
 test('round forty-eight: a window opened partway (a letter, ?at=) fills in the rows before it as the reader scrolls up, and the list is whole (2)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 480 }); // short enough that the fixture's one-row list can be scrolled up under the bar
-  const res = await page.goto('/?at=3'); // the fourth row since K's Hesperocyparis joined the fixture (round seventy-nine)
+  const res = await page.goto('/?at=3'); await ready(page); // the fourth row since K's Hesperocyparis joined the fixture (round seventy-nine)
   expect(res?.status()).toBe(200);
   // the server's window starts at the fourth row; the rows before it come from the API once the reader is within the
   // rows, not while the chips and the letters above them are what is on screen (round forty-nine, 2: a jump to W on the
@@ -1360,7 +1360,7 @@ test('round fifty: on a phone the first screen of the catalogue, My plants and a
   await page.setViewportSize({ width: 390, height: 844 });
   // a visitor: the lead's figure and the top bar's search on one screen (round eighty-seven, plan D1); the sampler of
   // photographs, the catalogue's box and its first row follow, in that order
-  await page.goto('/?by=genus'); // round 102: the catalogue's address; the bare `/` is the front page
+  await page.goto('/?by=genus'); await ready(page); // round 102: the catalogue's address; the bare `/` is the front page
   let fs = await firstScreen(page);
   const leadH = await page.locator('section.lead h1').boundingBox();
   expect(leadH!.y + leadH!.height).toBeLessThan(fs.bottom);
@@ -1392,7 +1392,7 @@ test('round fifty: on a phone the first screen of the catalogue, My plants and a
     await addPlant(page);
   }
   // My plants: the head is one line (the + in the top bar adds), the search and the sort share a row, the chips are one row, and both plants are on the first screen
-  await page.goto('/plants');
+  await page.goto('/plants'); await ready(page);
   fs = await firstScreen(page);
   await expect(page.locator('.phead .acts .btn:not(.dots)')).toBeHidden(); // the "···" menu (import, spreadsheet) is the head's one control since round sixty
   await expect(page.locator('.phead .inlinecount')).toContainText('2 growing');
@@ -1437,7 +1437,7 @@ test('round fifty: on a phone the first screen of the catalogue, My plants and a
   expect(t0!.width).toBeLessThan(140); // three to a row
   expect(t1!.y + 60).toBeLessThan(fs.bottom);
   // the plant page: the checklist is one row of steps, scrolled sideways
-  await page.goto(`/plants/${year()}-0001`);
+  await page.goto(`/plants/${year()}-0001`); await ready(page);
   const steps = page.locator('.setup .setuprow');
   await expect(steps.first()).toBeVisible();
   // polled: the row's layout settles a moment after the fonts and the page's stylesheet do
@@ -1526,7 +1526,7 @@ test('round fifty-two: a device a year ahead is corrected by the server\'s clock
   await expect(a.locator('.card', { hasText: 'Status' })).toContainText('Synced');
   const join = async (p: import('@playwright/test').Page) => { await p.goto('/sync'); await ready(p); await p.click('#sync-have-key'); await p.fill('#sync-key', key.toLowerCase()); await p.click('#sync-join'); await expect(p.locator('.card', { hasText: 'Status' })).toContainText('Synced'); };
   // The file's syncRun, which waits for that run to finish; the local helper waited for an enabled button, which can be true before the run starts (round sixty; the harness review, 13).
-  const syncNow = async (p: import('@playwright/test').Page) => { if (!p.url().endsWith('/sync')) await p.goto('/sync'); await syncRun(p); };
+  const syncNow = async (p: import('@playwright/test').Page) => { if (!p.url().endsWith('/sync')) { await p.goto('/sync'); await ready(p); } await syncRun(p); };
   // P: a year ahead. The join is one reading; a second run a minute later (by its own clock) corrects it.
   const P = await shifted(365 * 86_400_000); const p = await P.newPage();
   await join(p);
@@ -1567,7 +1567,7 @@ test('round fifty-three: the Today tab lists what needs you by place, "no wateri
   const frosty = { lat: 40.38, lon: -80.05, forecast: { source: 'met.no', fetched: '2026-11-01T00:00:00Z', days: [{ date: '2026-11-02', tmin: -2, tmax: 9, precipMm: 0, steps: 24 }, { date: '2026-11-03', tmin: 4, tmax: 12, precipMm: 0, steps: 24 }], hoursCovered: 48, offsetH: -5, firstFrost: '2026-11-02' }, alerts: [], alertsStatus: 'none', risk: { level: 'frost', text: 'Frost forecast: −2.0 °C around 05:00 Monday solar time (2026-11-02, MET Norway).' }, attribution: ['Forecast data from MET Norway (CC BY 4.0)'] };
   await page.route(/\/api\/forecast/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(frosty) }));
   // a site, as Settings keeps it; a place and two plants in it
-  await page.goto('/places');
+  await page.goto('/places'); await ready(page);
   await page.evaluate(() => localStorage.setItem('cultifolio.frost.site', JSON.stringify({ lat: 40.38, lon: -80.05, name: 'Mt Lebanon' })));
   await page.goto('/places'); await ready(page);
   await page.getByRole('button', { name: 'New space' }).click();
@@ -1587,7 +1587,7 @@ test('round fifty-three: the Today tab lists what needs you by place, "no wateri
   await expect(page.locator('.tlrow', { hasText: 'Watered' }).first()).toBeVisible();
   await rhythmForAll(page); // 21 days set on each plant, the rhythm this test was written for (round 175: the app sets none)
   // nothing is due yet: the Today tab says so
-  await page.goto('/today');
+  await page.goto('/today'); await ready(page);
   await expect(page.locator('#nothing')).toContainText('All caught up. Nothing is past a watering rhythm you set.');
   await expect(page.locator('#nothing')).toContainText('in 21 days'); // when Today will next speak (round sixty)
   await expect(page.locator('#how-today')).toContainText('How Today decides'); // the method, one tap away
@@ -1716,7 +1716,7 @@ test('round fifty-four: a Today page left open overnight dates the morning\'s wa
   await expect(stop.locator('.row.done')).toContainText('Done · 2 watered'); // round 120
   const d = new Date(Date.now() + 26 * 86_400_000);
   const expectDay = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  await page.goto(`/plants/${second}`);
+  await page.goto(`/plants/${second}`); await ready(page);
   await expect(page.locator('.tlrow', { hasText: 'Watered' }).first()).toContainText(expectDay);
   // a watering dated ahead of today is its own row on Today, not "no watering recorded": watered under a clock fifty days on, read under one twelve hours behind it (a phone whose day turned early; the line is twelve hours ahead, within the hold)
   await page.evaluate(() => localStorage.setItem('__shift', String(50 * 86_400_000)));
@@ -1776,7 +1776,7 @@ test('round fifty-five, as round 120 has it: Done on one space opens the next; t
 });
 
 test('round fifty-six: two plants under one number are not renumbered by opening the collection; the later one says so and is renumbered when asked', async ({ page }) => {
-  await page.goto('/plants');
+  await page.goto('/plants'); await ready(page);
   await expect(page.locator('main')).toBeVisible();
   // two whole plants under one number, as a merge whose repair failed to store would leave them, put straight into the vault
   const wall = Date.now() - 3_600_000;
@@ -1932,7 +1932,7 @@ test('round fifty-nine: a control reached by the keyboard is never left under a 
 
 test('round fifty-nine: a species page\'s description is cut at a word and claims only what the page has', async ({ page }) => {
   for (const slug of ['copiapoa-cinerea', 'welwitschia-mirabilis', 'refusia-testii']) {
-    await page.goto(`/species/${slug}`);
+    await page.goto(`/species/${slug}`); // the server's HTML, on purpose: what is read is in the page as sent, before any script
     const d = (await page.locator('meta[name="description"]').getAttribute('content'))!;
     // 160 since round 114 (SPECIES 18 d, "under about 160": its own Welwitschia line is 157).
     expect(d.length).toBeLessThanOrEqual(160);
@@ -1940,7 +1940,7 @@ test('round fifty-nine: a species page\'s description is cut at a word and claim
     expect(await page.locator('meta[property="og:description"]').getAttribute('content')).toBe(d);
   }
   // Refusia's climate was not checked: its line does not offer one
-  await page.goto('/species/refusia-testii');
+  await page.goto('/species/refusia-testii'); // the server's HTML, on purpose: what is read is in the page as sent, before any script
   const desc = (await page.locator('meta[name="description"]').getAttribute('content'))!;
   expect(desc).toContain('habitat climate not checked'); // said as a check that did not happen (round sixty)
   expect(desc).not.toMatch(/habitat climate(?! not checked)/);

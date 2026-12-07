@@ -55,7 +55,7 @@ test('r84e 2: on a desktop the four habitat figures stand in one row, the year\'
 
 test('r84e 3: on a phone the six habitat figures are on the first screen, before the brief @phone-only', async ({ page }) => {
   await quiet(page);
-  await page.goto('/species/copiapoa-cinerea');
+  await page.goto('/species/copiapoa-cinerea'); await ready(page);
   const line = page.locator('section.hline');
   await expect(line).toBeVisible();
   await expect(line.locator('dt')).toHaveText(['Cold', 'Heat', 'Rain', 'Light', 'Air', 'Ground']); // round 114

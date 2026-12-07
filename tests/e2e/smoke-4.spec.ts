@@ -115,7 +115,7 @@ test('round sixty, as round 120 has it: Today with nothing ticked records every 
   const page = await C.newPage();
   for (let i = 0; i < 2; i++) { await page.goto('/plants/new?species=Refusia%20testii&key=999'); await ready(page); await addPlant(page); }
   await rhythmForAll(page); // the 21 days this test was written for, set on each plant (round 175: the app sets none)
-  await page.goto('/today');
+  await page.goto('/today'); await ready(page);
   await expect(page.locator('#first-weeks')).toContainText('counted from the day it was added'); // the first weeks say what will show here (the grower review, 6)
   await page.evaluate(() => localStorage.setItem('__shift', String(22 * 86_400_000)));
   await page.goto('/today'); await ready(page);
@@ -228,7 +228,7 @@ test('round sixty: a navigation with a query is not kept as the plain page\'s of
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.goto('/?by=origin');
   await expect(page.getByRole('link', { name: 'Origin' })).toHaveAttribute('aria-current', 'page');
-  await page.goto('/about/how'); // a page that is kept: once it is in the cache, the navigation before it has been dealt with too
+  await page.goto('/about/how'); await ready(page); // a page that is kept: once it is in the cache, the navigation before it has been dealt with too
   const plain = await page.evaluate(async () => {
     for (let i = 0; i < 100; i++) {
       for (const k of await caches.keys()) {

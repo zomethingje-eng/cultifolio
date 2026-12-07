@@ -51,7 +51,7 @@ for (const width of [320, 375, 414]) test(`A16f: My plants with 421 plants holds
   const cdp = await context.newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   try {
-    await page.goto('/plants', { waitUntil: 'commit' });
+    await page.goto('/plants', { waitUntil: 'commit' }); await ready(page);
     await expect(page.locator('a.accrow').first()).toBeVisible({ timeout: 60_000 });
     await expect(page.locator('#backup-nudge')).toBeVisible();
     release();

@@ -46,7 +46,7 @@ test('r188b 1: the Taxon, its parents, its registers and its trail, as the page 
 
 test('r188b 2: every public page has a canonical, a description and a preview image', async ({ page }) => {
   for (const path of ['/', '/browse', '/genus', '/genus/copiapoa', '/family', '/family/cactaceae', '/region', '/about', '/about/how', '/about/data', '/about/formats', '/about/corrections', '/about/posting', '/changes', '/growers', '/guides', '/species/copiapoa-cinerea', '/species/refusia-testii']) {
-    await page.goto(path);
+    await page.goto(path); // the server's HTML, on purpose: what is read is in the page as sent, before any script
     await expect(page.locator('link[rel="canonical"]'), path).toHaveCount(1);
     expect(await page.locator('link[rel="canonical"]').getAttribute('href'), path).toMatch(/^https:\/\/cultifolio\.com\//);
     const d = await page.locator('meta[name="description"]').getAttribute('content');
@@ -86,7 +86,7 @@ test('r188b 5: the sitemap\'s files hold every species page once', async ({ requ
 });
 
 test('r188b 6: /about/data is a Dataset, each source with its licence', async ({ page }) => {
-  await page.goto('/about/data');
+  await page.goto('/about/data'); // the server's HTML, on purpose: what is read is in the page as sent, before any script
   const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent())!);
   expect(ld['@type']).toBe('Dataset');
   expect(ld.license).toBeUndefined();
