@@ -28,6 +28,7 @@ the gate's load), TEST (the test itself was wrong).
 | merge7 b | r86m 1 | webkit, phone-webkit | ENGINE | "ResizeObserver loop completed with undelivered notifications": Climograph observed the page's root, which every relayout changes, and round 210's panels settle in the frame the charts measure | 5b83552: a one-rem probe inside the figure |
 | merge7 b | r99c 2 | webkit | LOAD | passed on its retry; alone 10 of 10 | none (first seen) |
 | merge7 c | r62l clock 3 | webkit | ENGINE | the same message: the layout's bar heights and tab-bar fit wrote to the page inside their ResizeObserver callbacks | ab7068c: every observer writes in the next frame; r214e |
+| unit runs of rounds 180, 219 and 214 | r69w W2 "given back" (with sync-engine's 501 batches) | node | LOAD | 20 s timeout under the whole run's load: a thousand pulls in a row, each waiting the fake bucket's timer, which Windows rounds to its 15.5 ms clock tick (15.5 s alone, 15.8 s in the whole suite; the vault's pull under 0.2 ms) | round 231: the test's bucket answers on the next turn (`nextTurn`), 43 ms; r231a |
 
 Repeated causes and their guards:
 - HYDRATION (r84g, smoke-3:1335, and before them smoke-3:1254 in round 62): a unit test that fails on a spec tapping
@@ -42,3 +43,5 @@ Repeated causes and their guards:
   r229a fails on a bare one (round 229, 6 December 2026).
 - ENGINE, ResizeObserver loop (r86m, r62l, merge7 b and c): r214e fails on an observer that writes to the page inside its
   callback or observes the root (round 214, 7 December 2026).
+- LOAD, a unit test's timer loop (r69w W2 in rounds 180, 219 and 214): r231a fails on a loop of 200 or more awaits in a row
+  over the shared fake bucket's timer; such a loop uses `fakeR2({ wait: nextTurn })` (round 231, 7 December 2026).
