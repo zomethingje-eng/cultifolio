@@ -347,6 +347,25 @@ internet, a fresh context each run, Cloudflare's edge cache as each request foun
   drawn, longer on a slow line. Round 214 makes those controls links and forms, which the browser follows at once.
 - Five runs from one machine are a small sample on a public network; the ranges are wide.
 
+#### On cultifolio.com after merge7's deploy (version 77bddb14, main a7b0df7, 7 December 2026)
+
+The same script and command, from the owner's PC, with rounds 210, 214, 219, 221, 225, 227 and 229 live beside 208.
+Medians in ms:
+
+| Page | First paint | Load | Started | The window (range) |
+|---|---|---|---|---|
+| `/?view=mine` | 332 | 379 | 510 | 249 (146 to 306) |
+| `/?by=genus` | 340 | 352 | 503 | 157 (138 to 169) |
+
+- The window is no longer than on merge6's deploy (297 and 222), and on `/?by=genus` about 65 ms shorter. The page
+  starts about 130 to 150 ms after the load event (medians), within the range of 6 December.
+- The slow first paints (820 and 948 ms, one run each, and 740 ms) came with ordinary windows: the edge and the line
+  set when the page is drawn, the window stays about the time the start takes.
+- The buttons a reader page draws on the server are links and forms since round 214, so a tap in that window is
+  followed by the browser.
+- Five runs from one machine, as before: the difference from 6 December is within the ranges, so read it as no worse,
+  not as better.
+
 ### Runs
 
 - r208b 8 in Chromium, WebKit and Firefox at 390 and 1280: 6 of 6. It first timed out in every engine: it waited on the
