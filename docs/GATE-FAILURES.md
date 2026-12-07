@@ -24,6 +24,10 @@ the gate's load), TEST (the test itself was wrong).
 | merge6 f | r156b 1 | webkit | ENGINE | round 221's "Add to wanted" wrapped the actions row: the six at 942 px | track A |
 | merge6 (217, 219, 206, 208) | r119b 3, r116b 3, r138b 1, r119b 4 | chromium | LOAD | "Adding…" past 5 s: the next page's code fetched only after the press | round 223 (93e0645): fetched while the form is open |
 | track A's run of 225 (bfd9a88) | smoke-2 "not reached" | firefox | LOAD | "Adding…" past 5 s: the name check, the writes and the navigation summed under load (round 229 measured each, the worst 3.4 s in 240 Adds) | round 229: helpers/added.ts, r229a |
+| merge7 a | smoke-1:588 | chromium, webkit, firefox | TEST | round 210 put two more disclaimers in the note ("nothing there says", "It does not say what the plant will do."), and the test stripped only the old one's wording | 64be07a: the test strips each disclaimer; the comparisons' line says "your location" |
+| merge7 b | r86m 1 | webkit, phone-webkit | ENGINE | "ResizeObserver loop completed with undelivered notifications": Climograph observed the page's root, which every relayout changes, and round 210's panels settle in the frame the charts measure | 5b83552: a one-rem probe inside the figure |
+| merge7 b | r99c 2 | webkit | LOAD | passed on its retry; alone 10 of 10 | none (first seen) |
+| merge7 c | r62l clock 3 | webkit | ENGINE | the same message: the layout's bar heights and tab-bar fit wrote to the page inside their ResizeObserver callbacks | ab7068c: every observer writes in the next frame; r214e |
 
 Repeated causes and their guards:
 - HYDRATION (r84g, smoke-3:1335, and before them smoke-3:1254 in round 62): a unit test that fails on a spec tapping
@@ -36,3 +40,5 @@ Repeated causes and their guards:
 - LOAD, Add's wait (round 223's four, smoke-2 in round 225's run): every wait on a plant's address after Add goes
   through tests/e2e/helpers/added.ts (`addAndWait`, `waitAdded`: 10 s, an Add over 5 s logged, the form's state said when it runs out);
   r229a fails on a bare one (round 229, 6 December 2026).
+- ENGINE, ResizeObserver loop (r86m, r62l, merge7 b and c): r214e fails on an observer that writes to the page inside its
+  callback or observes the root (round 214, 7 December 2026).
