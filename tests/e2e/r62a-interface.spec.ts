@@ -58,7 +58,7 @@ async function withTextSize<T>(baseURL: string | undefined, size: { width: numbe
   try {
     const page = ctx.pages()[0] ?? (await ctx.newPage());
     await page.addInitScript(quiet);
-    await page.goto('/about/how');
+    await page.goto('/about/how'); await ready(page);
     const size = () => page.evaluate(() => getComputedStyle(document.documentElement).fontSize);
     let text = await size();
     // A browser that did not read the profile is given the same setting through the DevTools protocol, which is what the

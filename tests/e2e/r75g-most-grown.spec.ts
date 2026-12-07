@@ -60,7 +60,7 @@ test('r75g grown 2: without JavaScript the chip is a link and its address draws 
 });
 
 test('r75g grown 3: /about/how names the source, the day and the rule, and that every device shows every genus', async ({ page }) => {
-  await page.goto('/about/how');
+  await page.goto('/about/how'); await ready(page);
   const day = new Date(`${file.day}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   // Round eighty-five (A, S11): the rules are folded under "The rules in full"; read with every list opened, as print opens them.
   await page.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));

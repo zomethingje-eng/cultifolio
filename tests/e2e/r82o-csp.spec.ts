@@ -40,7 +40,7 @@ test("r82o csp 2: the policy of a rendered page and of a prerendered one says ob
   const rendered = await request.get('/species/copiapoa-cinerea');
   expect(rendered.headers()['content-security-policy']).toMatch(/(^|;)\s*object-src 'none'/);
   // A prerendered page carries its policy in a meta tag.
-  await page.goto('/about/how');
+  await page.goto('/about/how'); // the server's HTML, on purpose: what is read is in the page as sent, before any script
   const meta = await page.locator('meta[http-equiv="content-security-policy"]').getAttribute('content');
   expect(meta ?? '').toMatch(/(^|;)\s*object-src 'none'/);
 });

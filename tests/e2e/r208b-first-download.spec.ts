@@ -195,7 +195,7 @@ for (const slow of [false, true]) {
         const gate = new Promise<void>((r) => (release = r));
         await p.route(new RegExp(today!.split('/').pop()!.replace(/\./g, '\\.')), async (r) => { await gate; await r.continue(); });
         await p.addInitScript(() => { const w = window as unknown as { __cls: number }; w.__cls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries() as unknown as Array<{ value: number; hadRecentInput: boolean }>) if (!e.hadRecentInput) w.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
-        await p.goto(new URL('/?view=mine', page.url()).href);
+        await p.goto(new URL('/?view=mine', page.url()).href); await ready(p);
         await p.locator('.today-wait').waitFor({ state: 'attached', timeout: 15_000 }); // past the ceiling: the view drawn before the panel, its room held
         await expect(p.locator('a.tile, a.accrow').first()).toBeVisible();
         release();

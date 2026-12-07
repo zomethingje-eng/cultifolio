@@ -230,7 +230,7 @@ test('long and unicode names: nothing overflows at 360 px, the number chip never
   const a2 = await add('Echeveria ‘Şträngé Nämé 名前 🌵’');
   const a3 = await add('Ariocarpus retusus x A. trigonus');
   for (const a of [a1, a2, a3]) {
-    await page.goto(`/plants/${a}`);
+    await page.goto(`/plants/${a}`); await ready(page);
     await expect(page.locator('h1.sci')).toBeVisible();
     const o = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth, chip: document.querySelector('h1.sci .accno')!.getClientRects().length }));
     expect(o.sw).toBeLessThanOrEqual(o.iw);
@@ -265,7 +265,7 @@ test('removing asks twice; a species photograph that fails to load leaves the na
   await page.setViewportSize({ width: 360, height: 780 });
   // the species image host is unreachable: no hero, the card says so beside the tile, and the card sits below the topbar
   await page.route(/img\.cultifolio\.com|inaturalist|wikimedia/, (r) => r.abort());
-  await page.goto(`/plants/${acc}`);
+  await page.goto(`/plants/${acc}`); await ready(page);
   // The photograph is asked for only once the species' sheet has answered, and the card says nothing of it before: the
   // answer is waited for first (the "Species page" link stands for it), up to 20 s. With the four smoke files side by side
   // on a loaded machine the sheet took past the 5 s the next line waits, and the card still showed its "Species page"
@@ -359,7 +359,7 @@ test('offline, a plant page not yet cached still opens from the section shell', 
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
   await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   const acc = page.url().split('/').pop()!;
-  await page.goto('/places');
+  await page.goto('/places'); await ready(page);
   await page.evaluate(() => navigator.serviceWorker.ready);
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 20_000 }).toBe(true);
   await expect.poll(() => page.evaluate(async () => { const ks = await caches.keys(); const c = await caches.open(ks[0]); return (await c.keys()).some((r) => new URL(r.url).pathname === '/plants'); }), { timeout: 20_000 }).toBe(true);
@@ -707,12 +707,12 @@ test('a label whose species could not be reached says so, and the sheet is not p
 
 test('a returning grower never sees the catalogue or "You grow 0" while the collection opens; a first visit sees the catalogue at once', async ({ page }) => {
   // first visit: no hint, the server-rendered catalogue stands
-  await page.goto('/?by=genus'); // round 102: the catalogue's address; the bare `/` is the front page
+  await page.goto('/?by=genus'); await ready(page); // round 102: the catalogue's address; the bare `/` is the front page
   await expect(page.locator('.chiprow')).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('cultifolio.hasMine'))).toBeNull();
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
   await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
-  await page.goto('/?view=mine'); // a grower's own page is the bare `/` (round 102 leaves it so)
+  await page.goto('/?view=mine'); await ready(page); // a grower's own page is the bare `/` (round 102 leaves it so)
   await expect(page.getByRole('heading', { name: 'You grow' })).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('cultifolio.hasMine'))).toBe('1');
   // next load: the collection is slow to open; the page holds a skeleton, not the catalogue
@@ -748,7 +748,7 @@ test('at 390 px every tap target is a finger wide: top-bar icons, breadcrumb, se
   // Round eighty-five (U; W14, P7): at 480 px and under a detail page's crumb is its name alone, Back leading up.
   await expect(page.locator('nav[aria-label="Breadcrumb"]')).toBeVisible();
   expect(await sample()).toEqual([]);
-  await page.goto('/species/copiapoa-cinerea');
+  await page.goto('/species/copiapoa-cinerea'); await ready(page);
   await expect(page.locator('nav.tabs a').first()).toBeVisible();
   expect(await sample()).toEqual([]);
   // the sticky bars are opaque: nothing ghosts through them

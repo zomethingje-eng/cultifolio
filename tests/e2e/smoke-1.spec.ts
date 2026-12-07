@@ -586,7 +586,7 @@ test('labels: pick plants, choose a sheet, print at true size with a code that o
 });
 
 test('the species page condenses its cultivation sheet into a note by rule', async ({ page }) => {
-  await page.goto('/species/copiapoa-cinerea');
+  await page.goto('/species/copiapoa-cinerea'); await ready(page);
   // the reading, fact first and its rule and source after: the season card's from round sixty, under the chart since round 106
   const season = page.locator('#year-lines');
   await expect(season).toContainText("72 mm of rain in the median year, under the rule's 120 mm, so no rainy season is read; the cooler six months are November to April");
@@ -629,7 +629,7 @@ test('first run: the front page explains itself once, and stops once there is a 
   await expect(page.locator('#welcome')).toHaveCount(0);
   // and on a phone every button is a finger's size
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`/plants/${year()}-0001`);
+  await page.goto(`/plants/${year()}-0001`); await ready(page);
   const small = await page.evaluate(() => [...document.querySelectorAll('a.btn, button.btn, #tabbar a, .chipbtn')].map((e) => e.getBoundingClientRect().height).filter((h) => h > 0 && h < 40));
   expect(small).toEqual([]);
 });
@@ -909,7 +909,7 @@ test('the app shell is installed for offline use: collection pages, a species pa
   await page.goto('/about/formats');
   await page.locator('html[data-worker="on"]').waitFor({ state: 'attached' });
   await page.evaluate(() => navigator.serviceWorker.ready);
-  await page.goto('/species/copiapoa-cinerea');
+  await page.goto('/species/copiapoa-cinerea'); await ready(page);
   const cached = await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
     for (let i = 0; i < 100; i++) {

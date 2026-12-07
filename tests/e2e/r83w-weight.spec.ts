@@ -142,7 +142,7 @@ test.describe('offline', () => {
     net.cut();
     // Each once: the offline page opens a page kept as its data once a minute for an address (src/lib/ui/offline-kept.ts).
     for (const [slug, name] of [['copiapoa-cinerea', 'Copiapoa cinerea'], ['copiapoa-humilis', 'Copiapoa humilis']]) {
-      await page.goto(`/species/${slug}`);
+      await page.goto(`/species/${slug}`); await ready(page);
       await expect(page.locator('h1').first(), slug).toContainText(name, { timeout: 15_000 }); // base: the second said "No connection"
       await expect(page.locator('.mapbox svg.map-region'), slug).toHaveAttribute('aria-label', `Openly licensed records of ${name}`);
       expect(await page.locator(RECORDS).count(), slug).toBe(52);

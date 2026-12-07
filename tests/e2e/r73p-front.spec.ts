@@ -42,7 +42,7 @@ test('r73p front 1 (round seventy-five): a phone draws the same catalogue as a d
 test('r73p front 2: without JavaScript a phone draws the same catalogue from the server\'s page', async ({ browser, baseURL }) => {
   const ctx = await phone(browser, baseURL, false);
   const page = await ctx.newPage();
-  await page.goto('/?by=genus'); // round 102: the catalogue's address; the bare `/` is the front page
+  await page.goto('/?by=genus'); // JavaScript off, on purpose: phone(…, false) makes a context without it; round 102: the catalogue's address
   expect(await page.locator('.rows a.grow:visible .gname').allTextContents()).toEqual(['Copiapoa', 'Hesperocyparis', 'Refusia', 'Welwitschia']);
   await expect(page.locator('.chiprow a:visible[aria-current="page"]')).toHaveText('All, 5');
   await ctx.close();

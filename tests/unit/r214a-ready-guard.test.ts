@@ -9,6 +9,9 @@
  *    leaves out a test that turns JavaScript off.
  * 2. No spec file has more such places than it had when the rule came (BASELINE): a new spec has none, and a spec that
  *    gains one fails here. A file that loses some must lower its number here, so the count only falls.
+ * 3. (Round 216, docs/REVIEW-ROUND-216.md.) No spec reads the page with a read that does not retry (textContent,
+ *    evaluate, boundingBox, count() and their kin) after a goto before the page has started, unless the goto is marked:
+ *    the server's HTML read on purpose, or a page that never starts. On c56b2232: 3 FAILED in 16 files, 42 places.
  *
  * On d26afde: FAILED (no such test). The places counted in BASELINE were the backlog, cleared on 7 December (on a7b0df7,
  * the specs as they were and an empty BASELINE, 2 FAILED in each of the ten files that held them).
@@ -19,15 +22,23 @@ import path from 'node:path';
 
 /** An action that needs the page to have started. `.check(` is the checkbox's, not an assertion. */
 const ACT = /\.(click|dblclick|fill|check|uncheck|press|pressSequentially|tap|selectOption|type|setInputFiles|dragTo|hover)\(|\.(keyboard|mouse|touchscreen)\./;
-const WAIT = /ready\(|data-ready/;
+/** Round 216: a read that does not retry, and so reads whatever is there at that moment. An `expect(locator)` assertion
+ *  retries, but it is not a wait for the start: on smoke-4:133 the tab bar was visible before the page started, and the
+ *  read after it met the fallback menu's second Today link. */
+const READ = /\.(textContent|innerText|innerHTML|inputValue|getAttribute|boundingBox|isVisible|isHidden|isChecked|isEnabled|isDisabled|isEditable|allTextContents|allInnerTexts|evaluate|evaluateHandle|\$eval|\$\$eval|screenshot|title|content)\(|\.count\(\)/;
+/** A wait for the start: ready(), its mark, or another mark the app sets on <html> once it has started (data-collection,
+ *  data-worker). */
+const WAIT = /ready\(|data-ready|html\[data-/;
 const JS_OFF = /javaScriptEnabled:\s*false/;
 /** A goto marked so acts before the start on purpose: a page with JavaScript off made by a helper, or a test of the
  *  fallbacks themselves (r214b). */
-const ON_PURPOSE = /\/\/ (JavaScript off|before the start), on purpose/;
+const ON_PURPOSE = /\/\/ (JavaScript off|before the start|the server's HTML), on purpose/;
 const TEST_START = /^\s*test(\.\w+)?\(/;
 
-/** The lines (1-based, "goto->action") where a goto is followed by an action before any wait, in tests that run JavaScript. */
-export function unready(src: string): string[] {
+/** The lines (1-based, "goto->action") where a goto is followed by an action (or, with 'read', a read that does not
+ *  retry) before any wait, in tests that run JavaScript. */
+export function unready(src: string, kind: 'act' | 'read' = 'act'): string[] {
+  const WHAT = kind === 'act' ? ACT : READ;
   const L = src.split('\n');
   const starts = L.map((l, i) => (TEST_START.test(l) ? i : -1)).filter((i) => i >= 0);
   const fileOff = L.some((l) => /^test\.use\(.*javaScriptEnabled:\s*false/.test(l));
@@ -44,7 +55,7 @@ export function unready(src: string): string[] {
       if (j > i && (TEST_START.test(line) || /^\}\);/.test(line))) break;
       if (WAIT.test(line)) break;
       if (j > i && /\.goto\(/.test(line)) break;
-      if (ACT.test(line)) { at = j + 1; break; }
+      if (WHAT.test(line)) { at = j + 1; break; }
     }
     if (!at) continue;
     const s = [...starts].reverse().find((k) => k <= i) ?? 0;
@@ -100,3 +111,27 @@ describe('r214a 2: no spec gains a tap before the page has started', () => {
     });
   }
 });
+
+describe('r214a 3 (round 216): no spec reads the page before it has started', () => {
+  it('finds a read that does not retry after a goto, and not one after a wait or an assertion that waits', () => {
+    const bad = "test('a', async ({ page }) => {\n  await page.goto('/plants');\n  await expect(page.locator('#tabbar')).toBeVisible();\n  const b = await page.locator('#tabbar a').boundingBox();\n});\n";
+    const good = "test('a', async ({ page }) => {\n  await page.goto('/plants'); await ready(page);\n  const b = await page.locator('#tabbar a').boundingBox();\n});\n";
+    const marked = "test('a', async ({ page }) => {\n  await page.locator('html[data-collection=\"open\"]').waitFor({ state: 'attached' });\n  await page.goto('/plants');\n  await page.locator('html[data-worker=\"on\"]').waitFor({ state: 'attached' });\n  await page.evaluate(() => 1);\n});\n";
+    const server = "test('a', async ({ page }) => {\n  await page.goto('/'); // the server's HTML, on purpose: a meta tag\n  const d = await page.locator('meta[name=\"description\"]').getAttribute('content');\n});\n";
+    const polled = "test('a', async ({ page }) => {\n  await page.goto('/');\n  await expect(page.locator('h1')).toHaveText('x');\n});\n";
+    expect(unready(bad, 'read')).toEqual(['2->4']); // smoke-4:133 before round 214's backlog: Today read twice
+    expect(unready(good, 'read')).toEqual([]);
+    expect(unready(marked, 'read')).toEqual([]);
+    expect(unready(server, 'read')).toEqual([]);
+    expect(unready(polled, 'read')).toEqual([]);
+    expect(unready("test('a', async ({ page }) => {\n  await page.goto('/');\n  expect(await page.locator('a').count()).toBe(2);\n});\n", 'read')).toEqual(['2->3']);
+  });
+  const dir = path.resolve('tests/e2e');
+  for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.spec.ts'))) {
+    it(f, () => {
+      const found = unready(fs.readFileSync(path.join(dir, f), 'utf8'), 'read');
+      expect(found, `${f}: a goto followed by a read that does not retry before ready(page), at ${found.join(', ')}; wait with ready(page), or mark the goto "// the server's HTML, on purpose: <why>" or "// before the start, on purpose: <why>"`).toEqual([]);
+    });
+  }
+});
+

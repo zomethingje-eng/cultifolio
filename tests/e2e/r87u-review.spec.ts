@@ -28,17 +28,17 @@ async function phonePage(browser: Browser, baseURL: string | undefined, width: n
 test('r87u 1: on a grower\'s device the lead, the facts line and Browse are never painted before the app is ready (S2)', async ({ page }) => {
   // The scripts never arrive, so the page stays as the server drew it, before hydration: what the first paint shows.
   await page.route(/\/_app\/immutable\/.*\.js$/, (r) => r.abort());
-  await page.goto('/?by=genus'); // round 102: the catalogue's address; the bare `/` is the front page
+  await page.goto('/?by=genus'); // round 102: the catalogue's address; the bare `/` is the front page // before the start, on purpose: its scripts are refused, so the page stays as the server drew it
   const seen = () => page.evaluate(() => ['section.lead', 'section.factsline', 'section.browselate', '.featured'].map((s) => { const e = document.querySelector(s); return e ? getComputedStyle(e).visibility : 'absent'; }));
   // A visitor's device paints them (the lead is the visitor's page).
   expect(await seen()).toEqual(['visible', 'visible', 'visible', 'visible']);
   await page.addInitScript(() => { try { localStorage.setItem('cultifolio.hasMine', '1'); } catch { /* the test fails below */ } });
-  await page.goto('/?by=genus'); // round 102: the catalogue's address; the bare `/` is the front page
+  await page.goto('/?by=genus'); // round 102: the catalogue's address; the bare `/` is the front page // before the start, on purpose: its scripts are refused, so the page stays as the server drew it
   expect(await page.evaluate(() => document.documentElement.dataset.grower)).toBe('1');
   // On the base: ['visible', 'visible', 'visible', 'hidden'].
   expect(await seen()).toEqual(['hidden', 'hidden', 'hidden', 'hidden']);
   // No other page's `.lead` is hidden by the rule: /region's lead paragraph is painted on a grower's device.
-  await page.goto('/region');
+  await page.goto('/region'); // before the start, on purpose: its scripts are refused, so the page stays as the server drew it
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('p.lead')!).visibility)).toBe('visible');
 });
 
