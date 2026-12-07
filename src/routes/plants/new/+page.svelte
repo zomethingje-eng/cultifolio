@@ -240,11 +240,12 @@
       actsLoose = h > innerHeight * 0.25;
       document.body.classList.toggle('stickyacts', !actsLoose); // the toast stands clear of a pinned bar only
     };
-    const ro = el ? new ResizeObserver(fit) : null;
-    if (el) ro!.observe(el);
+    let frame = 0;
+    const ro = el ? new ResizeObserver(() => { frame ||= requestAnimationFrame(() => { frame = 0; fit(); }); }) : null; // in the next frame, outside the observer's loop (the layout's bars say why)
+    if (el) { fit(); ro!.observe(el); }
     addEventListener('resize', fit);
     const clear = el ? keepFieldsClearOf(el) : () => {}; // no field under the pinned bar (round eighty-two; the independent review's 25)
-    return () => { ro?.disconnect(); clear(); removeEventListener('resize', fit); document.body.classList.remove('stickyacts'); document.body.style.removeProperty('--acts-h'); };
+    return () => { ro?.disconnect(); cancelAnimationFrame(frame); clear(); removeEventListener('resize', fit); document.body.classList.remove('stickyacts'); document.body.style.removeProperty('--acts-h'); };
   });
   /** What the Add button is doing, said in a status line beside it: the button itself was a live region, so every relabel was announced from a button (round sixty; the accessibility review, 12). */
   const addStatus = $derived(checking ? 'Checking the name against the reference…' : busy ? 'Adding…' : '');

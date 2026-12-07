@@ -369,14 +369,19 @@
   // The bars' heights, for the page's scroll padding: anchors and Tab land clear of them at any text size (round sixty; the visitor review, 5).
   onMount(() => {
     const root = document.documentElement;
-    const ro = new ResizeObserver(() => {
+    // Written in the next frame, not in the observer's call (round 214, after merge7's gate c): a page changed from inside
+    // a ResizeObserver's call is laid out again within the browser's loop of them, and WebKit threw "ResizeObserver loop
+    // completed with undelivered notifications" (r62l clock 3). Every observer of the app's writes so.
+    let frame = 0;
+    const ro = new ResizeObserver(() => { frame ||= requestAnimationFrame(() => {
+      frame = 0;
       const top = document.getElementById('topbar')?.getBoundingClientRect().height;
       const tab = document.getElementById('tabbar')?.getBoundingClientRect().height;
       if (top) root.style.setProperty('--bar-h', `${Math.round(top)}px`);
       if (tab) root.style.setProperty('--tab-h', `${Math.round(tab)}px`);
-    });
+    }); });
     for (const id of ['topbar', 'tabbar']) { const el = document.getElementById(id); if (el) ro.observe(el); }
-    return () => ro.disconnect();
+    return () => { ro.disconnect(); cancelAnimationFrame(frame); };
   });
   /**
    * The app shell offline, registered after load so it never competes with the page's own requests, and only on a device
@@ -748,11 +753,13 @@
   // Not measured here, during hydration: reading a label's width then laid the whole page out once more before its first
   // frame (round eighty-five; the cold front page's blocking time, outside review A). The observer's first call, made
   // after the browser's own layout of the frame, measures it.
-  const ro = new ResizeObserver(fit);
+  // Fitted in the next frame, outside the observer's loop: the fit changes the labels it observes (as the bars above).
+  let frame = 0;
+  const ro = new ResizeObserver(() => { frame ||= requestAnimationFrame(() => { frame = 0; fit(); }); });
   ro.observe(bar);
   for (const a of bar.querySelectorAll('a, button')) ro.observe(a); // a label's own width changes as the web font comes in, not the bar's
   void document.fonts?.ready.then(fit);
-  return () => ro.disconnect();
+  return () => { ro.disconnect(); cancelAnimationFrame(frame); };
 }}>
   {#each tabs as pl (pl.href)}
     <a href={pl.href} class:on={pl.on(page.url.pathname)} aria-current={pl.on(page.url.pathname) ? 'page' : undefined}><!-- aria-current: round fifty-eight; the accessibility review -->

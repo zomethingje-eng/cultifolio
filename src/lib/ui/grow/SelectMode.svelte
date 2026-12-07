@@ -111,7 +111,7 @@
       root.style.setProperty('--sel-lift', `${Math.round(lift)}px`);
     };
     const soon = () => { if (!frame) frame = requestAnimationFrame(place); };
-    const ro = new ResizeObserver(place);
+    const ro = new ResizeObserver(soon); // in the next frame, outside the observer's loop (the layout's bars say why)
     ro.observe(el);
     ro.observe(document.body); // rows archived or moved away move the bar without resizing it
     addEventListener('scroll', soon, { passive: true });

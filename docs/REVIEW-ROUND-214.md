@@ -236,3 +236,51 @@ Tests:
   The third was r213g's second taker, a load timing; it passed alone. Then r85q, r213g, r214a and r75h alone: 274 of 274.
 - The species page's first download is 296,419 bytes of its 296,960 ceiling, 541 bytes of room. /about/how is 223,984
   of 225,280. No rebuild; not pushed.
+
+## After merge7's gate c (7 December 2026)
+
+Gate c (5b83552) passed with one flaky test, of the same family: r62l clock 3 (r62l-plant.spec.ts:81) in WebKit threw
+"ResizeObserver loop completed with undelivered notifications" on its first try and passed on retry.
+
+What it was:
+- It did not show beside the daily run at one worker: the wrapping probe ran r62l clock 3 84 times in webkit with no
+  error. It needs the gate's load.
+- A run that logged every observer's delivery along the flow (/plants, a plant injected, /plants/r-fast, Apply, back to
+  /plants) found only the root layout's two observers deliver there:
+  - the bars' heights (the top bar and the tab bar, written to the root as --bar-h and --tab-h);
+  - the tab bar's fit, which sets data-small and data-icons on the bar and so changes the labels it observes. Its labels
+    were delivered 40 times on /plants alone.
+  Both wrote to the page inside the observer's call. A write there is laid out again within the browser's loop of
+  observers, and under load a change landed where WebKit could not deliver it.
+
+The fix (the rule, for every observer of the app's): an observer's call only asks for a frame, and its writes happen in
+that frame, outside the loop.
+- The layout's bars and tab bar fit: in the next frame, with the frame cancelled when the observer goes.
+- SelectMode's bar (it observes the body too, for rows that move the bar without resizing it): its existing next-frame
+  `soon` in place of `place`.
+- Add's bar on /plants/new: in the next frame, measured once at the start so its padding is there from the first frame.
+- Left as they are, with the reason: Climograph's text-size observer (it watches its one-rem probe since gate b; only the
+  text moves that box); propagation's fade (it flips a class on an absolutely placed gradient, so the observed scroller
+  keeps its box); the front page's settle observer (already in the next frame).
+- The four charts' size bindings (bind:clientWidth on Climograph, WalterLieth, YearLows and the year panel's charts) are
+  Svelte's and set their width inside the call. Each figure's width is its column's, so a redraw at that width does not
+  change it. They stay, named in r214e.
+
+Tests:
+- r214e (new, unit) checks, over every file under src/:
+  1. every ResizeObserver writes in the next frame, or is named with its reason;
+  2. nothing observes the page's root, and the body only from an observer that writes in the next frame;
+  3. the size bindings are the four charts' figures.
+  On 5b83552, 1 FAILED with the layout's two, SelectMode's and Add's observers. On 64be07a, 2 FAILED too (Climograph on
+  document.documentElement).
+
+Runs, with no retry, one worker beside the daily run:
+- r62l clock 3 in webkit (not tagged @phone, so it does not run in phone-webkit), and r86m 1 and r214d in webkit and
+  phone-webkit, 16 times each: 78 passed, 2 failed. No ResizeObserver error. The two were r62l clock 3 with another page
+  error, WebKit's cancelled-fetch message for /service-worker.js (below).
+- r62l, r60, r61a, r62a, r62ba, r63h, r214d and r86m in chromium, phone, webkit, phone-webkit and firefox: 248 passed,
+  1 failed. No ResizeObserver error. The failure was r60 2 in webkit, a name check left on "checking…" past 10 s.
+- Both alone, 24 times each in webkit: 48 of 48.
+- svelte-check 0 errors. Unit 7,637 of 7,637, r214e among them.
+- The species page's first download is 296,721 bytes of its 296,960 ceiling, 239 bytes of room. /about/how is 224,051
+  of 225,280. No rebuild; not pushed.
