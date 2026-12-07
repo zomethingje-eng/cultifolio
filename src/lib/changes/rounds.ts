@@ -111,7 +111,7 @@ export const ROUNDS: readonly Round[] = [
   {
     n: 238,
     date: '2026-12-07',
-    reader: 'A fixed copy of the reference, as built on 7 December 2026, is deposited in Zenodo with a DOI, so a figure can be cited as it was read.',
+    reader: 'A fixed copy of the reference as built on 7 December 2026 is deposited in Zenodo with a DOI, for citing figures as read.',
     lines: [
       'The reference as built on 7 December 2026, 63,372 species, is deposited in Zenodo as version 2026.12: https://doi.org/10.5281/zenodo.24952177.',
       'The data page says how to cite it, with a second DOI that names every version of the deposit; each part keeps its own licence.'
