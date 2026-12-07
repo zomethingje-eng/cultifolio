@@ -26,8 +26,9 @@ the gate's load), TEST (the test itself was wrong).
 | track A's run of 225 (bfd9a88) | smoke-2 "not reached" | firefox | LOAD | "Adding…" past 5 s: the name check, the writes and the navigation summed under load (round 229 measured each, the worst 3.4 s in 240 Adds) | round 229: helpers/added.ts, r229a |
 | merge7 a | smoke-1:588 | chromium, webkit, firefox | TEST | round 210 put two more disclaimers in the note ("nothing there says", "It does not say what the plant will do."), and the test stripped only the old one's wording | 64be07a: the test strips each disclaimer; the comparisons' line says "your location" |
 | merge7 b | r86m 1 | webkit, phone-webkit | ENGINE | "ResizeObserver loop completed with undelivered notifications": Climograph observed the page's root, which every relayout changes, and round 210's panels settle in the frame the charts measure | 5b83552: a one-rem probe inside the figure |
-| merge7 b | r99c 2 | webkit | LOAD | passed on its retry; alone 10 of 10 | none (first seen) |
+| merge7 b | r99c 2 | webkit | LATE DRAW | passed on its retry; alone 10 of 10. Named at its second sighting (merge8 a): the same cause | round 220 |
 | merge7 c | r62l clock 3 | webkit | ENGINE | the same message: the layout's bar heights and tab-bar fit wrote to the page inside their ResizeObserver callbacks | ab7068c: every observer writes in the next frame; r214e |
+| merge8 a | r99c 2 | webkit | LATE DRAW | Settings drew "Your own fields" (round 207) only once the collection opened, moving everything under it 109 px; a press on "Set the passcode" whose mousedown came before the move and mouseup after landed on the form, so no submit (a probe logging the events: 2 of 40 in WebKit, mousedown on #lock-set, mouseup and click on the FORM). /backup's count line arrived the same way (26 px) | round 220: both drawn from the first paint; r99c waits for the collection; r220 |
 | unit runs of rounds 180, 219 and 214 | r69w W2 "given back" (with sync-engine's 501 batches) | node | LOAD | 20 s timeout under the whole run's load: a thousand pulls in a row, each waiting the fake bucket's timer, which Windows rounds to its 15.5 ms clock tick (15.5 s alone, 15.8 s in the whole suite; the vault's pull under 0.2 ms) | round 231: the test's bucket answers on the next turn (`nextTurn`), 43 ms; r231a |
 | unit runs of rounds 180, 214 and 219 | sync-engine "501 batches … all arrive" | node | LOAD | 20 s timeout under the whole run's load: no timer; 501 seals, posts and a two-page join, 0.7 s alone and 11.0 to 21.4 s in a whole run, every part slowed alike by the CPU | round 233: its own time, 60 s (three times the worst), the reason beside it; r233a |
 | round 231's whole unit run | r213g 1 | node | ENGINE | Windows answered EPERM on creating the lock while the last holder's copy was still being deleted, and `exclusive` threw on any code but EEXIST | round 233: EPERM and EBUSY looked at again for up to 2 s, then failed naming the code; r233b |
@@ -39,6 +40,9 @@ Repeated causes and their guards:
   `BUDGET_SPECS`, r215g, 6 December 2026).
 - LATE DRAW (r80u layout 13, r62a, smoke-3:1359): each round's plan names the layout-shift and first-screen specs it can
   move and runs them in every engine before its commit.
+- LATE DRAW, the collection's opening (r99c 2 in merge7 b and merge8 a): r220 holds the browser's database 1.5 s and
+  fails on any control on /settings, /backup, /sync or /labels that moves when the collection opens (round 220,
+  7 December 2026).
 - LOAD (smoke-4:44, smoke-3:1656): a test whose sum under four workers passes 20 s is split.
 - LOAD, Add's wait (round 223's four, smoke-2 in round 225's run): every wait on a plant's address after Add goes
   through tests/e2e/helpers/added.ts (`addAndWait`, `waitAdded`: 10 s, an Add over 5 s logged, the form's state said when it runs out);

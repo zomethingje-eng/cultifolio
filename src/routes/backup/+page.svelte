@@ -246,7 +246,8 @@
 <svelte:head><title>Backup · Cultifolio</title></svelte:head>
 <svelte:window onbeforeunload={guardUnload} />
 
-<PageHead title="Backup" kick="My plants" places={false} sub="One file holds every record, every change and every photograph, and this device's settings (site, units, label choices), which a restore applies on a device that has none." count={collection.ready ? `${plural(collection.accessions.length, 'plant')} · ${photoCount == null ? '… photos' : plural(photoCount, 'photo')}` : undefined} />
+<!-- The count's line is there from the first paint, said as not yet read until the collection opens: arriving with it, it moved the page's buttons down 26 px under a press (round 220; merge8's gate). -->
+<PageHead title="Backup" kick="My plants" places={false} sub="One file holds every record, every change and every photograph, and this device's settings (site, units, label choices), which a restore applies on a device that has none." count={collection.ready ? `${plural(collection.accessions.length, 'plant')} · ${photoCount == null ? '… photos' : plural(photoCount, 'photo')}` : collection.failed ? undefined : '… plants · … photos'} />
 
 {#if collection.failed}
   <div class="notice err" role="alert" id="bk-failed">{collection.failed}</div>

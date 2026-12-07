@@ -47,6 +47,9 @@ async function lockAndEncrypt(page: Page) {
   await page.locator('#bk-saved-yes').click(); // "Saved" only once the grower says the file saved (round 177; the review hand-off's 70.3)
   await expect(page.locator('#bk-saved-q')).toHaveCount(0); // the stamp written before the page is left
   await page.goto('/settings'); await ready(page);
+  // The collection open before the first press: the page then holds still under it (round 220; merge8's gate lost this
+  // press in WebKit when the collection opened between its mousedown and mouseup).
+  await page.locator('html[data-collection=open]').waitFor({ state: 'attached', timeout: 20_000 });
   await page.locator('#lock-pass1').fill(PASS);
   await page.locator('#lock-pass2').fill(PASS);
   await page.locator('#lock-set').click();

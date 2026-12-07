@@ -372,30 +372,31 @@
 <div class="cult">
   <div class="body">
     <p class="small" style="margin: 0 0 10px">Up to {OWN_MAX} fields of your own, such as a bench code or a grade: each is shown on the plant and on its Edit, searched and sorted on My plants, and a column of its own in plants.csv, which the import reads back by its name. Renamed, a field keeps its values; removed, the plants keep them, unshown, and naming the field again brings them back.</p>
-    {#if collection.ready}
-      <ul class="ownlist" id="own-list">
-        {#each collection.ownFields as o (o.key)}
-          <li>
-            {#if ownEdit === o.slot}
-              <input type="text" aria-label="New name for {o.name}" maxlength={OWN_NAME_MAX} bind:value={ownName} />
-              <button class="btn" type="button" onclick={() => saveOwn(o.slot)}>Save</button>
-              <button class="btn" type="button" onclick={() => { ownEdit = null; ownMsg = ''; }}>Cancel</button>
-            {:else}
-              <b>{o.name}</b>
-              <button class="linkish" type="button" onclick={() => { ownEdit = o.slot; ownName = o.name; ownMsg = ''; }}>Rename</button>
-              <button class="linkish" type="button" onclick={() => removeOwn(o.slot, o.name)}>Remove</button>
-            {/if}
-          </li>
-        {/each}
-      </ul>
-      {#if freeSlot(collection.ownFields) != null}
-        <div class="row">
-          <label class="inline"><span>New field</span><input id="own-new" type="text" maxlength={OWN_NAME_MAX} bind:value={ownNew} placeholder="e.g. Bench code" /></label>
-          <button class="btn pri" type="button" id="own-add" onclick={addOwn}>Add field</button>
-        </div>
-      {:else}<p class="small muted">All {OWN_MAX} are named; remove one to add another.</p>{/if}
-      {#if ownMsg}<p class="small" role="status" id="own-msg" style="margin: 8px 0 0">{ownMsg}</p>{/if}
-    {/if}
+    <!-- Drawn from the first paint, its list empty and its field and button disabled until the collection opens: drawn only
+         once it opened, the block pushed everything under it down 109 px, and a press on "Set the passcode" that began before
+         and ended after it landed on the form, not the button, in Safari's engine (round 220; merge8's gate). -->
+    <ul class="ownlist" id="own-list">
+      {#each collection.ready ? collection.ownFields : [] as o (o.key)}
+        <li>
+          {#if ownEdit === o.slot}
+            <input type="text" aria-label="New name for {o.name}" maxlength={OWN_NAME_MAX} bind:value={ownName} />
+            <button class="btn" type="button" onclick={() => saveOwn(o.slot)}>Save</button>
+            <button class="btn" type="button" onclick={() => { ownEdit = null; ownMsg = ''; }}>Cancel</button>
+          {:else}
+            <b>{o.name}</b>
+            <button class="linkish" type="button" onclick={() => { ownEdit = o.slot; ownName = o.name; ownMsg = ''; }}>Rename</button>
+            <button class="linkish" type="button" onclick={() => removeOwn(o.slot, o.name)}>Remove</button>
+          {/if}
+        </li>
+      {/each}
+    </ul>
+    {#if !collection.ready || freeSlot(collection.ownFields) != null}
+      <div class="row">
+        <label class="inline"><span>New field</span><input id="own-new" type="text" maxlength={OWN_NAME_MAX} bind:value={ownNew} placeholder="e.g. Bench code" disabled={!collection.ready} /></label>
+        <button class="btn pri" type="button" id="own-add" onclick={addOwn} disabled={!collection.ready}>Add field</button>
+      </div>
+    {:else}<p class="small muted">All {OWN_MAX} are named; remove one to add another.</p>{/if}
+    {#if ownMsg}<p class="small" role="status" id="own-msg" style="margin: 8px 0 0">{ownMsg}</p>{/if}
   </div>
 </div>
 
