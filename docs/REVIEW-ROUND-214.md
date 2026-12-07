@@ -284,3 +284,24 @@ Runs, with no retry, one worker beside the daily run:
 - svelte-check 0 errors. Unit 7,637 of 7,637, r214e among them.
 - The species page's first download is 296,721 bytes of its 296,960 ceiling, 239 bytes of room. /about/how is 224,051
   of 225,280. No rebuild; not pushed.
+
+WebKit's cancelled-fetch message for the worker's script (r62l clock 3):
+- The message: name "Cannot load http", message "/127.0.0.1:4173/service-worker.js due to access control checks.".
+  This is the word WebKit uses for a fetch a navigation cancels, as r62l already says of /api/sheets (round 69, round 76).
+- A trace from a failing run (webkit, 1 of 16 with r86m 1 and r214d beside it) shows:
+  - the test's goto back to /plants at 218,742.959 ms;
+  - the plant page's /api/sheets "Load request cancelled" at 218,745.947;
+  - this message at 218,799.877, 57 ms after the goto, with no stack;
+  - the plant page's own fetch of the script never completing, while /plants's first visit and the next /plants each
+    fetch it with a 200.
+  So the goto cut off the plant page's registration of the worker. Nothing on the page threw.
+- New with merge7 or older:
+  - On merge7's code (ab7068c, and the run before it), with r86m and r214d beside it in one worker: 3 of 32.
+  - On 6b516c2 (merge6's last merge), r62l clock 3 with r86m 1 in webkit and phone-webkit, 32 times: 96 of 96, never
+    seen. That run left out r214d, which 6b516c2 does not hold.
+  - Alone, 48 times on each tree: never seen.
+  It is a matter of when the registration's fetch is still in flight at the goto, and it shows with merge7's timing.
+- r62l sets aside only this site's own address, the script's exact path and WebKit's exact wording, with the name
+  "Cannot load http". Checked: the trace's error is set aside; another name, another host, a query on the path and
+  another script are not. Then the same mix 32 times: 160 of 160. The message did not come in that run, so the set-aside
+  was not exercised there.

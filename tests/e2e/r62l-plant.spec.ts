@@ -87,7 +87,13 @@ test('a plant whose missing fields are all parked shows the Parked notice with A
   // Round seventy-six: WebKit on the owner's PC wrote it without the words before the address ("/127.0.0.1:4173/api/sheets?… due
   // to access control checks."), so the words before the address are optional; the address must still be this site's own /api/.
   const cancelled = (m: string) => /^(Fetch API cannot load )?(https?:\/\/|\/)?(127\.0\.0\.1|localhost)(:\d+)?\/api\/\S* due to access control checks\.?$/.test(m);
-  page.on('pageerror', (e) => { if (!cancelled(e.message)) thrown.push(e.message); });
+  // Round 214, after merge7's gate c: the same word for the worker's script, when the goto back to /plants cuts off the
+  // plant page's registration of it. A trace (webkit, 1 of 16 with r86m and r214d beside it) shows the goto, the page's
+  // /api/sheets "Load request cancelled" 3 ms later, this message 57 ms after the goto, and the next page's own fetch of
+  // the script answered 200. WebKit names the error "Cannot load http" and leaves the rest as its message. Only this site's
+  // own address, the script's exact path and that wording are set aside.
+  const cancelledWorker = (e: Error) => e.name === 'Cannot load http' && /^\/{1,2}(127\.0\.0\.1|localhost)(:\d+)?\/service-worker\.js due to access control checks\.$/.test(e.message);
+  page.on('pageerror', (e) => { if (!cancelled(e.message) && !cancelledWorker(e)) thrown.push(e.message); });
   await page.goto('/plants'); await ready(page);
   const far = Date.now() + 365 * 86_400_000;
   const made = plant('r-fast', far, { acc: '2026-0007', taxonName: 'Copiapoa cinerea', status: 'growing' });
