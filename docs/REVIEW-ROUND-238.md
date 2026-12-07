@@ -48,3 +48,12 @@ the bundle holds one file per species; the file itself is whole.
 ## Runs
 
 The record of the runs is in the commit message and docs/AWAY-2026-11.md.
+
+## After merge9's gates
+
+- Gate a stopped in the unit tests: r102b 2, the reader sentence 29 words against the changelog's 24. Now 24.
+- Gate b, r62bw and r62ba N10 in Chromium: the line "… as version 2026.12: https://doi.org/10.5281/zenodo.24952177." put a
+  41-character word on the front page's catalogue, which cannot wrap, and /?by=family was 509 px wide at 320 px with
+  text at 200%. The line now ends "as version 2026.12, with its own DOI."; the DOI is linked on /about/data, where the
+  line points. r87p now fails on any word past 24 characters in a line or a reader sentence. r62bw and r62ba in the five
+  engines 95 of 95 with no retry.

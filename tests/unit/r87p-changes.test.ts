@@ -67,6 +67,9 @@ describe('r87p changes 2: plain lines', () => {
         expect(l, `round ${r.n}`).toMatch(/[.)]$/);
         expect(l, `round ${r.n}`).not.toMatch(/[—!]|\p{Extended_Pictographic}/u);
         expect(l.split(/\s+/).length, `round ${r.n}: ${l}`).toBeLessThanOrEqual(40);
+        // Round 238, after merge9's gate b: a word that cannot wrap (a bare address) widened the front page's catalogue to
+        // 509 px at 320 px with text at 200% (r62bw, r62ba N10). No word of a line or a reader sentence past 24 characters.
+        for (const w of [...l.split(/\s+/), ...r.reader.split(/\s+/)]) expect(w.length, `round ${r.n}: "${w}"`).toBeLessThanOrEqual(24);
         // No word of the trade: these are what changed, not what is claimed for it.
         expect(l, `round ${r.n}`).not.toMatch(/\b(?:amazing|seamless|powerful|exciting|blazing|delight|revolution|game-changing|best-in-class)/i);
       }
