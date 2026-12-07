@@ -49,7 +49,7 @@ test('a plant under another key is told the reference\'s GBIF key, and takes it 
   await page.goto('/plants');
   await expect(page.locator('main')).toBeVisible();
   await inject(page, [['accession', 'r-r78i-a', 'acc', '2026-0078'], ['accession', 'r-r78i-a', 'taxonName', 'Copiapoa cinerea'], ['accession', 'r-r78i-a', 'taxonKey', 777], ['accession', 'r-r78i-a', 'status', 'growing']], Date.now() - 60_000);
-  await page.goto('/plants/r-r78i-a');
+  await page.goto('/plants/r-r78i-a'); await ready(page);
   const notice = page.locator('#key-differs');
   await expect(notice).toContainText('The reference files Copiapoa cinerea under GBIF key 5384013; this plant records key 777');
   await expect(notice).not.toContainText('k2735933');

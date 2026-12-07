@@ -149,7 +149,7 @@ test('add a plant, record an event, survive a reload', async ({ page }) => {
 });
 
 test('benches: make a place, put a plant there, water the bench, audit it', async ({ page }) => {
-  await page.goto('/places');
+  await page.goto('/places'); await ready(page);
   await page.getByRole('button', { name: 'New space' }).click();
   await page.fill('#loc-name', 'Laundry room');
   await page.selectOption('#loc-kind', 'room');
@@ -174,7 +174,7 @@ test('benches: make a place, put a plant there, water the bench, audit it', asyn
   await addPlant(page);
   await expect(page.locator('.idcard a.place', { hasText: 'Laundry room › Shelf 2' })).toBeVisible();
   // the room sees the plant through the shelf; water the whole room
-  await page.goto('/places');
+  await page.goto('/places'); await ready(page);
   await page.locator('.tree .row', { hasText: 'Laundry room' }).click();
   await expect(page.getByText('1 growing plant')).toBeVisible();
   await page.getByRole('button', { name: 'Watered Laundry room' }).click(); // round 123: "Watered <space>"
@@ -261,14 +261,14 @@ test('a species page hands its name to the add-plant and sow-seed forms', async 
 
 test('the path species → my plants → bench is prefilled at every step and loops back', async ({ page }) => {
   // a place to put things
-  await page.goto('/places');
+  await page.goto('/places'); await ready(page);
   await page.getByRole('button', { name: 'New space' }).click();
   await page.fill('#loc-name', 'East sill');
   await page.selectOption('#loc-kind', 'room');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(page.locator('.tree .row', { hasText: 'East sill' })).toBeVisible();
   // species page → Add one: the species arrives filled in
-  await page.goto('/species/copiapoa-cinerea');
+  await page.goto('/species/copiapoa-cinerea'); await ready(page);
   await page.getByRole('link', { name: 'Add one to my plants' }).click();
   await expect(page).toHaveURL(/\/plants\/new\?species=/);
   await expect(page.locator('#species-name')).toHaveValue('Copiapoa cinerea');
@@ -277,7 +277,7 @@ test('the path species → my plants → bench is prefilled at every step and lo
   await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   const acc = page.url().split('/').pop()!;
   // the species page now shows ownership and the accession links back
-  await page.goto('/species/copiapoa-cinerea');
+  await page.goto('/species/copiapoa-cinerea'); await ready(page);
   await expect(page.locator('#you-grow a.accno')).toHaveCount(1); // the "Yours" line is the ownership mark; no pill repeats it
   await page.locator('a.accno', { hasText: acc }).click();
   await expect(page).toHaveURL(new RegExp(`/plants/${acc}$`));
@@ -291,7 +291,7 @@ test('the path species → my plants → bench is prefilled at every step and lo
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.locator('#e-floor')).toHaveCount(0); // the save has landed once the form has closed; a hard navigation before that reads the old floor
   // back on the plant, the comparison shows both figures and no verdict: the judgement is the grower's
-  await page.goto(`/plants/${acc}`);
+  await page.goto(`/plants/${acc}`); await ready(page);
   await page.locator('#habitat > summary').click();
   await expect(page.locator('.hvh')).toContainText('this space is set to bottom out at 2.0 °C');
   // the habitat figure is the median with its 10th–90th span across the envelope cells, and the quantity is named
@@ -304,7 +304,7 @@ test('the path species → my plants → bench is prefilled at every step and lo
   await page.goto('/plants/new'); await ready(page);
   await expect(page.locator('#f-loc option:checked')).toHaveText('East sill');
   // move it from the quickbar: a new place made inline, the move on the timeline, the bench sees it
-  await page.goto(`/plants/${acc}`);
+  await page.goto(`/plants/${acc}`); await ready(page);
   await page.locator('.idcard .cardmenu > button').click(); await page.locator('#menu-move').click(); // round 125: Move is in the plant's menu
   await page.getByRole('button', { name: 'New…' }).click();
   await page.fill('#mv-loc-new-name', 'Cold frame');
@@ -386,7 +386,7 @@ test('photos: taken on the device, resized, stored, captioned, made the cover, s
   await expect(page.locator('h2', { hasText: 'Your photographs' })).toBeVisible();
   await expect(page.locator('.myph .ph')).toHaveCount(2);
   // survives a reload, then remove one
-  await page.goto(`/plants/${acc}`);
+  await page.goto(`/plants/${acc}`); await ready(page);
   await page.reload();
   await expect(page.locator('.phgrid .ph')).toHaveCount(2);
   await page.locator('.phgrid .ph').first().click();
@@ -402,7 +402,7 @@ test('photos: taken on the device, resized, stored, captioned, made the cover, s
 
 test('backup: export a zip, wipe the device, restore it, and the collection is identical, photo included', async ({ page }) => {
   // a collection with a place, a plant there, an event, a photo
-  await page.goto('/places');
+  await page.goto('/places'); await ready(page);
   await page.getByRole('button', { name: 'New space' }).click();
   await page.fill('#loc-name', 'Back porch');
   await page.selectOption('#loc-kind', 'outdoor');
@@ -435,7 +435,7 @@ test('backup: export a zip, wipe the device, restore it, and the collection is i
   // the device's settings travel too (round twenty-two, 5): a site set here comes back on a device that has none
   await page.evaluate(() => localStorage.setItem('cultifolio.frost.site', JSON.stringify({ lat: 40.38, lon: -80.05, name: 'Mt Lebanon' })));
   // export
-  await page.goto('/backup');
+  await page.goto('/backup'); await ready(page);
   await expect(page.locator('.secrule .n', { hasText: 'never' })).toBeVisible();
   const dl = page.waitForEvent('download');
   await page.click('#bk-export');
@@ -466,7 +466,7 @@ test('backup: export a zip, wipe the device, restore it, and the collection is i
   await page.goto('/plants');
   await expect(page.locator('a.accrow')).toHaveCount(0);
   // restore by merge into the empty device
-  await page.goto('/backup');
+  await page.goto('/backup'); await ready(page);
   await page.locator('#bk-file').setInputFiles(path!);
   await expect(page.locator('.preview')).toContainText('1 plant · 2 log entries · 1 space · 0 batches · 1 photo');
   await expect(page.locator('#bk-preview')).toContainText('1 plant, 1 space, 2 log entries and 1 photo will be added. Nothing here is removed.');
@@ -482,7 +482,7 @@ test('backup: export a zip, wipe the device, restore it, and the collection is i
   await expect(page.locator('.tlrow', { hasText: 'first drink' })).toBeVisible();
   await expect(page.locator('.hero.own img')).toBeVisible();
   // replace: wipes and reloads to the same state
-  await page.goto('/backup');
+  await page.goto('/backup'); await ready(page);
   await page.locator('#bk-file').setInputFiles(path!);
   await page.click('#bk-replace');
   await page.click('#bk-replace-yes');
@@ -558,7 +558,7 @@ test('labels: pick plants, choose a sheet, print at true size with a code that o
   await page.waitForLoadState('networkidle'); // the plant page's own sheet request must not be counted as the labels page's
   const asked: string[] = [];
   page.on('request', (r) => { if (r.url().includes('/api/')) asked.push(new URL(r.url()).pathname + new URL(r.url()).search); });
-  await page.goto('/labels');
+  await page.goto('/labels'); await ready(page);
   await expect(page.locator('.pick input:checked')).toHaveCount(2);
   await page.selectOption('#lb-sheet', '5160');
   await page.fill('#lb-skip', '3');
@@ -640,7 +640,7 @@ test('sync: two devices share one encrypted vault; changes and photos cross both
   const A = await browser.newContext();
   await fromAddress(A); // the vault is made from an address of its own, not 127.0.0.1's five a day (round sixty-two second pass)
   const a = await A.newPage();
-  await a.goto('/places');
+  await a.goto('/places'); await ready(a);
   await a.getByRole('button', { name: 'New space' }).click();
   await a.fill('#loc-name', 'Kitchen sill');
   await a.selectOption('#loc-kind', 'windowsill');
@@ -660,7 +660,7 @@ test('sync: two devices share one encrypted vault; changes and photos cross both
   await a.locator('#acc-photo-file').setInputFiles({ name: 'a.jpg', mimeType: 'image/jpeg', buffer: jpeg });
   await expect(a.locator('.phgrid .ph')).toHaveCount(1);
 
-  await a.goto('/sync');
+  await a.goto('/sync'); await ready(a);
   await a.click('#sync-start');
   const key = (await a.locator('#vault-key').textContent())!.trim();
   expect(key).toMatch(/^([A-HJKMNP-TV-Z2-9]{5}-){5}[A-HJKMNP-TV-Z2-9]{5}$/);
@@ -679,12 +679,12 @@ test('sync: two devices share one encrypted vault; changes and photos cross both
   const b = await B.newPage();
   await b.goto('/plants');
   await expect(b.locator('a.accrow')).toHaveCount(0);
-  await b.goto('/sync');
+  await b.goto('/sync'); await ready(b);
   await b.click('#sync-have-key');
   await b.fill('#sync-key', key.toLowerCase());
   await b.click('#sync-join');
   await expect(b.locator('.card', { hasText: 'Status' })).toContainText('Synced');
-  await b.goto(`/plants/${acc}`);
+  await b.goto(`/plants/${acc}`); await ready(b);
   await expect(b.locator('h1.sci')).toContainText('Copiapoa');
   await expect(b.locator('.idcard .place', { hasText: 'Kitchen sill' })).toBeVisible();
   await expect(b.locator('.tlrow', { hasText: 'from device A' })).toBeVisible();
@@ -702,7 +702,7 @@ test('sync: two devices share one encrypted vault; changes and photos cross both
   await expect(b.locator('.card', { hasText: 'Waiting to send' })).toContainText('0');
   await a.goto('/sync');
   await syncRun(a);
-  await a.goto(`/plants/${acc}`);
+  await a.goto(`/plants/${acc}`); await ready(a);
   await expect(a.locator('.tlrow', { hasText: 'from device B' })).toBeVisible();
   await expect(a.locator('.tl .tlrow')).toHaveCount(4); // acquired, watered, photographed, fed
 
@@ -712,7 +712,7 @@ test('sync: two devices share one encrypted vault; changes and photos cross both
   await a.fill('#acc-notes', 'A says sulky');
   await a.locator('#acc-notes').locator('..').getByRole('button', { name: 'Save' }).click();
   await expect(a.locator('#acc-notes')).toHaveCount(0); // the note is stored before the next device moves (round sixty; the harness review, 13)
-  await b.goto(`/plants/${acc}`);
+  await b.goto(`/plants/${acc}`); await ready(b);
   await openFold(b, 'plant-notes'); // round 136: the section is folded to one line
   await b.getByRole('button', { name: 'Add a note' }).click();
   await b.fill('#acc-notes', 'B says thriving');
@@ -730,7 +730,7 @@ test('sync: two devices share one encrypted vault; changes and photos cross both
   // A wrong key does not open the vault.
   const C = await browser.newContext();
   const c = await C.newPage();
-  await c.goto('/sync');
+  await c.goto('/sync'); await ready(c);
   await c.click('#sync-have-key');
   await c.fill('#sync-key', key.replace(/^..../, 'ZZZZ'));
   await c.click('#sync-join');
@@ -754,7 +754,7 @@ test('sync: an offline edit uploaded late is still discovered, and a backup merg
   await a.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(a);
   await addAndWait(a, () => a.getByRole('button', { name: /^Add/ }).click());
   const acc = a.url().split('/').pop()!;
-  await a.goto('/sync');
+  await a.goto('/sync'); await ready(a);
   await a.click('#sync-start');
   const key = (await a.locator('#vault-key').textContent())!.trim();
   await a.fill('#key-typeback', key.slice(-5)); // the last group typed back, not a box ticked (round forty-one, R9)
@@ -762,7 +762,7 @@ test('sync: an offline edit uploaded late is still discovered, and a backup merg
   await expect(a.locator('.card', { hasText: 'Status' })).toContainText('Synced', { timeout: 20_000 }); // 22 changes on a loaded server took past the 5 s default once (round sixty-nine)
   const B = await browser.newContext();
   const b = await B.newPage();
-  await b.goto('/sync');
+  await b.goto('/sync'); await ready(b);
   await b.click('#sync-have-key');
   await b.fill('#sync-key', key);
   await b.click('#sync-join');
@@ -773,7 +773,7 @@ test('sync: an offline edit uploaded late is still discovered, and a backup merg
   await expect(b.locator('.card', { hasText: 'Status' })).toContainText('Synced', { timeout: writeWait(10_000, 600) });
 
   // B goes offline and records an event (an older HLC); A then records one and syncs, moving its cursor past B's time.
-  await b.goto(`/plants/${acc}`);
+  await b.goto(`/plants/${acc}`); await ready(b);
   // Under load the worker's precache can still be filling when the page is up; offline before it holds the shell and the chunks is a different test.
   await b.evaluate(() => navigator.serviceWorker.ready);
   await expect.poll(async () => b.evaluate(async () => { for (const n of await caches.keys()) if (await (await caches.open(n)).match('/plants')) return true; return false; }), { timeout: 30000 }).toBe(true);
@@ -784,7 +784,7 @@ test('sync: an offline edit uploaded late is still discovered, and a backup merg
   await b.fill('#ev-note', 'B, offline, first');
   await b.getByRole('button', { name: 'Record', exact: true }).click();
   await expect(b.locator('.tlrow', { hasText: 'B, offline, first' })).toBeVisible();
-  await a.goto(`/plants/${acc}`);
+  await a.goto(`/plants/${acc}`); await ready(a);
   await a.getByRole('button', { name: 'Record…' }).click(); // round 125: the kinds are Record…'s grid
   await a.locator('#ev-kinds input[value="feed"]').check();
   await a.fill('#ev-note', 'A, online, second');
@@ -805,11 +805,11 @@ test('sync: an offline edit uploaded late is still discovered, and a backup merg
   const c = await C.newPage();
   await c.goto('/plants/new?species=Welwitschia%20mirabilis&key=5411106'); await ready(c);
   await addAndWait(c, () => c.getByRole('button', { name: /^Add/ }).click());
-  await c.goto('/backup');
+  await c.goto('/backup'); await ready(c);
   const dl = c.waitForEvent('download');
   await c.click('#bk-export');
   const path = await (await dl).path();
-  await a.goto('/backup');
+  await a.goto('/backup'); await ready(a);
   await a.locator('#bk-file').setInputFiles(path!);
   await expect(a.locator('.preview')).toContainText('1 plant ·');
   await a.click('#bk-merge');
@@ -819,7 +819,7 @@ test('sync: an offline edit uploaded late is still discovered, and a backup merg
   await b.goto('/plants');
   await expect(b.locator('a.accrow', { hasText: 'Welwitschia' })).toBeVisible();
   // B stops syncing: the page remembers the vault it was in and leads with rejoining, not with a second vault (round twenty-four, 10)
-  await b.goto('/sync');
+  await b.goto('/sync'); await ready(b);
   await b.click('#sync-forget');
   await b.getByRole('button', { name: 'Yes, stop' }).click();
   await expect(b.locator('.prose').first()).toContainText('This device was in vault');

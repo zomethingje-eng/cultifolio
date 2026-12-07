@@ -299,7 +299,7 @@ test('r60 7: a first flowering and a first photograph are each a line on Today',
   await expect(page.locator('#firsts')).toContainText(`First flowers on ${no} Copiapoa cinerea, today.`);
   await expect(page.locator('#firsts li')).toHaveCount(1);
   // a first photograph
-  await page.goto(`/plants/${no}`);
+  await page.goto(`/plants/${no}`); await ready(page);
   const [a] = await jpegs(page);
   await page.locator('#acc-photo-file').setInputFiles({ name: 'a.jpg', mimeType: 'image/jpeg', buffer: a });
   await expect(page.locator('.phgrid .ph')).toHaveCount(1);
@@ -313,7 +313,7 @@ test('r60 8: spending counts the plain prices of this year\'s plants and says ho
   await plant(page, 'Copiapoa cinerea', { price: '£5' });
   await plant(page, 'Copiapoa humilis', { price: '£10' });
   await plant(page, 'Welwitschia mirabilis', { price: 'a swap' });
-  await page.goto('/plants');
+  await page.goto('/plants'); await ready(page);
   const spend = page.locator('#spend');
   await expect(spend.locator('summary')).toHaveText(`Spent this year: £15 on 2 plants (${localDay(0).slice(0, 4)})`);
   await spend.locator('summary').click();
@@ -399,7 +399,7 @@ test('r60 12: the sample never touches the grower\'s own collection', async ({ p
   const no = await plant(page, 'Copiapoa cinerea');
   // The way in is on the empty My plants page and the visitor's front page; a grower with a plant is let in as enterDemo does.
   await page.evaluate(() => sessionStorage.setItem('cultifolio.demo', '1'));
-  await page.goto('/plants');
+  await page.goto('/plants'); await ready(page);
   await expect(page.locator('.demobar')).toBeVisible();
   await expect(page.locator('.rows > *')).toHaveCount(12, { timeout: seedWait() });
   await page.getByRole('button', { name: 'Leave the example' }).click();

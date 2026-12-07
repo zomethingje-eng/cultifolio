@@ -42,7 +42,7 @@ test('r100c: a file opened while the collection opens: the card is on the page b
       w.__order = document.querySelector('.cult.warn') ? 'card first' : 'preview first';
     }).observe(document, { childList: true, subtree: true });
   });
-  await b.goto('/backup', { waitUntil: 'commit' });
+  await b.goto('/backup', { waitUntil: 'commit' }); await ready(b);
   await b.locator('#bk-file').setInputFiles(file);
   await expect(b.locator('#bk-preview')).toBeVisible({ timeout: 60_000 });
   expect(await b.evaluate(() => (window as unknown as { __order?: string }).__order)).toBe('card first');

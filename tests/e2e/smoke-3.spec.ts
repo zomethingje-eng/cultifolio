@@ -17,7 +17,7 @@ smokeSetup();
 /* ---------------------------------------------------------------- the round after deploy: search, first screen, related, compare, card, today */
 
 test('search forgives a typing error, ranks the genus first, and the picker does the same', async ({ page }) => {
-  await page.goto('/?by=genus'); // round 104: the catalogue's box; the bare / has the header's engine
+  await page.goto('/?by=genus'); await ready(page); // round 104: the catalogue's box; the bare / has the header's engine
   await page.waitForLoadState('networkidle'); // a value typed before hydration is dropped when the bound input hydrates
   await page.fill('.searchbar', 'copiapao');
   await expect(page.locator('.hitrow .nm', { hasText: 'Copiapoa cinerea' })).toBeVisible();
@@ -137,7 +137,7 @@ test('a grower\'s home says what needs them: sowings in the tray and plants with
   await expect(page).toHaveURL(/\/today#water$/);
   await expect(page.locator('#water .stop .look')).toHaveCount(1); // round 120: one list of plants to look at // a Copiapoa in October is in its habitat's dry season by the sheet: its own row (round fifty-four, 4)
   await expect(page.locator('#water .stop h3')).toContainText('No space');
-  await page.goto('/plants?show=due');
+  await page.goto('/plants?show=due'); await ready(page);
   await expect(page.locator('.accrow')).toHaveCount(1);
   // a future-dated line is refused with a sentence and never becomes the last watering (round twenty-five, 1)
   await page.locator('.accrow').first().click();
@@ -268,7 +268,7 @@ test('the species page reads in reference order: the facts and the figures, then
 });
 
 test('a visitor sees the same places in the top bar and the phone\'s tab bar, and the rest in the menu (round sixty; the visitor review; round sixty-three, V1; the owner\'s four of round eighty-seven)', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/'); await ready(page);
   // Round 155 (the look hand-off's 49): the three places alone; About, Labels and Settings in More.
   await expect(page.locator('.topseg a:visible')).toHaveText(['Reference', 'My plants', 'Today']);
   // On a phone a visitor's tabs are the grower's five: an empty Today, My spaces or Propagation offers the example collection (round sixty-three, V1 and V2; a button since round seventy-four).
@@ -349,7 +349,7 @@ test('the batch page checks what it is told: no count above the seeds sown or be
   await page.fill('#p-n', '50');
   await page.getByRole('button', { name: /^Pot up 50/ }).click();
   await expect(page.locator('.refuse', { hasText: 'Only 5 in the pot; each potted plant gets a number' })).toBeVisible();
-  await page.goto('/plants');
+  await page.goto('/plants'); await ready(page);
   await expect(page.locator('.accrow')).toHaveCount(0);
   await page.goBack();
   // a slip in the log can be taken out again
@@ -395,7 +395,7 @@ test('settings previews the next number from the numbers given, and an edited ac
   await page.goto('/settings');
   await ready(page);
   await expect(page.locator('.accno')).toHaveText(/-0003$/);
-  await page.goto(`/plants/${year()}-0001`);
+  await page.goto(`/plants/${year()}-0001`); await ready(page);
   await more(page, 'Edit');
   await page.fill('#ed-date', '2024-03-07');
   await page.fill('#ed-from', 'A nursery');
@@ -405,7 +405,7 @@ test('settings previews the next number from the numbers given, and an edited ac
 });
 
 test('keyboard: the menu keeps Tab inside and Escape returns focus; Enter in the species field never files a plant; the search opens its first match on Enter', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/'); await ready(page);
   const menu = page.getByRole('button', { name: 'Menu' });
   await expect.poll(async () => { await menu.focus(); await page.keyboard.press('Enter'); return menu.getAttribute('aria-expanded'); }).toBe('true'); // before hydration the key does nothing
   await expect.poll(() => page.evaluate(() => document.activeElement?.textContent?.trim())).toBe('Reference'); // "Reference" since round eighty-seven
@@ -499,7 +499,7 @@ test('a germination count that potted plants rest on cannot be removed; bottom h
 test('the one search box finds a plant by its number, and the cold floor is one figure everywhere it appears (round seven, 18 and 1)', async ({ page }) => {
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
   await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
-  await page.goto('/?view=mine');
+  await page.goto('/?view=mine'); await ready(page);
   await page.waitForLoadState('networkidle'); // a value typed before hydration is dropped when the bound input hydrates
   await page.fill('.searchbar', `${year()}-0001`);
   await expect(page.locator('.plantsfound .accrow')).toHaveCount(1);
@@ -529,7 +529,7 @@ test('a link that pairs a species with another species\' key is corrected at the
 
 test('a species page opened from the catalogue starts at its top, on a short screen too (round eleven)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 560 }); // the section tabs sit below the fold, where a scrollIntoView on them pulled the page down on arrival
-  await page.goto('/?by=genus'); // round 102: the catalogue's address; the bare `/` is the front page
+  await page.goto('/?by=genus'); await ready(page); // round 102: the catalogue's address; the bare `/` is the front page
   await page.waitForLoadState('networkidle');
   await page.locator('.grow', { hasText: 'Copiapoa' }).click();
   await page.locator('a.tile').first().click();
@@ -541,7 +541,7 @@ test('a species page opened from the catalogue starts at its top, on a short scr
 });
 
 test('the catalogue renders a window of rows and the letter index lands on its heading, by tap and by link (round seven, 23)', async ({ page }) => {
-  await page.goto('/?by=genus'); // round 102: the catalogue's address; the bare `/` is the front page
+  await page.goto('/?by=genus'); await ready(page); // round 102: the catalogue's address; the bare `/` is the front page
   const letters = await page.locator('nav.letters a').allInnerTexts();
   expect(letters.length).toBeGreaterThan(1);
   const last = letters[letters.length - 1];
@@ -616,7 +616,7 @@ test('the hemisphere cookie rides only on species and compare pages, never on sy
 test.describe('a slow sheet, routed without the service worker', () => {
 test.use({ serviceWorkers: 'block' });
 test('a place chosen on the add form while the reference is still answering is kept, not overwritten by the last-used default (round seventeen, A3)', async ({ page }) => {
-  await page.goto('/places');
+  await page.goto('/places'); await ready(page);
   for (const n of ['Greenhouse', 'Cold frame']) {
     await page.getByRole('button', { name: 'New space' }).click();
     await page.fill('#loc-name', n);
@@ -714,7 +714,7 @@ test('round twenty-three: a name the reference does not hold is added on the sec
   await page.selectOption('#loc-parent', porch!);
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(page.locator('.tree .row', { hasText: 'Cold frame' })).toBeVisible(); // the write is on screen before the page is left
-  await page.goto(`/plants/${acc}`);
+  await page.goto(`/plants/${acc}`); await ready(page);
   await page.locator('.idcard .cardmenu > button').click(); await page.locator('#menu-move').click(); // round 125
   const frame = await page.locator('#mv-loc option', { hasText: 'Cold frame' }).getAttribute('value');
   await page.selectOption('#mv-loc', frame!);
@@ -725,7 +725,7 @@ test('round twenty-three: a name the reference does not hold is added on the sec
   // held 800 ms the sentence below was gone (round seventy-three). What is tested is the sentence, not the time, so
   // Date.now() is held still from here; timers run.
   await page.clock.setFixedTime(Date.now());
-  await page.goto(`/places/${frame}`);
+  await page.goto(`/places/${frame}`); await ready(page);
   await page.locator('#space-menu-btn').click(); // round 123: behind the space's "···" menu
   await page.getByRole('button', { name: 'Remove space' }).click();
   await page.getByRole('button', { name: 'Yes, remove' }).click();
@@ -745,7 +745,7 @@ test('round twenty-three: a name the reference does not hold is added on the sec
   await expect(page.locator('.tlrow', { hasText: 'Marked failed' })).toBeVisible();
   await expect(page.locator('.pill', { hasText: 'failed' }).first()).toBeVisible();
   // the plants list keeps its query, chip and sort in the URL, matches every word, and searches notes (round twenty-five, 11)
-  await page.goto(`/plants/${acc}`);
+  await page.goto(`/plants/${acc}`); await ready(page);
   await openFold(page, 'plant-notes'); // round 136: the section is folded to one line
   await page.getByRole('button', { name: 'Add a note' }).click();
   await page.fill('#acc-notes', 'looks etiolated on the porch');
@@ -754,7 +754,7 @@ test('round twenty-three: a name the reference does not hold is added on the sec
   // a second plant: the sort menu shows from two plants on (round fifty-eight)
   await page.goto('/plants/new?species=Welwitschia%20mirabilis&key=5411106'); await ready(page);
   await addPlant(page);
-  await page.goto('/plants');
+  await page.goto('/plants'); await ready(page);
   await page.fill('#plants-q', 'etiolated porch');
   await expect(page.locator('.accrow')).toHaveCount(1);
   await expect(page).toHaveURL(/\/plants\?q=etiolated\+porch$/);
@@ -842,7 +842,7 @@ test('round twenty-eight: a batch edit saves its medium and container, keeps the
   await openFold(page, 'provenance'); // round 136: the section is folded to one line
   await expect(page.getByText('H-2026-77')).toBeVisible();
   // Mark done with plants still in the pot asks first (round twenty-eight, 10)
-  await page.goto(url);
+  await page.goto(url); await ready(page);
   await page.getByRole('button', { name: 'Mark done', exact: true }).click();
   await expect(page.locator('#done-ask')).toContainText('4 still in the pot');
   await expect(page.locator('.pill', { hasText: 'in progress' })).toBeVisible();
@@ -926,7 +926,7 @@ test('round twenty-eight: a backup of four hundred plants with long notes is wri
   await page.goto('/plants');
   await whileStoring(page, (timeout) => expect(page.locator('.seccount').first()).toContainText('400', { timeout }), 45_000);
   // a plant whose stored acquired date is in the future (an older file) can have its price edited; only a date this edit types is judged (round twenty-eight, 0)
-  await page.goto('/plants/2025-0400');
+  await page.goto('/plants/2025-0400'); await ready(page);
   await more(page, 'Edit');
   await page.fill('#ed-price', '12');
   await markSave(page, 'click Save');
@@ -1014,7 +1014,7 @@ test('round twenty-nine: a potting is judged by what was in the pot on its day, 
 });
 
 test('round thirty-four: a genus address opens the catalogue for a grower with plants, not their own list', async ({ page }) => {
-  await page.goto('/species/copiapoa-cinerea');
+  await page.goto('/species/copiapoa-cinerea'); await ready(page);
   await page.getByRole('link', { name: 'Add one to my plants' }).click();
   await addPlant(page);
   // the front page is the grower's own species now
@@ -1067,7 +1067,7 @@ test('round thirty-eight: a monotypic genus does not quote the species paragraph
 });
 
 test('round forty: on "Your species" the search box stays on the device; the catalogue is one deliberate step away; punctuation and chips in a catalogue search', async ({ page }) => {
-  await page.goto('/species/copiapoa-cinerea');
+  await page.goto('/species/copiapoa-cinerea'); await ready(page);
   await page.getByRole('link', { name: 'Add one to my plants' }).click();
   await addPlant(page);
   const searches: string[] = [];
@@ -1114,13 +1114,13 @@ test('round forty: on "Your species" the search box stays on the device; the cat
 });
 
 test('round forty: a measurement typed in inches is stored in millimetres and read back in the reader\'s units (R2-2)', async ({ page }) => {
-  await page.goto('/species/copiapoa-cinerea');
+  await page.goto('/species/copiapoa-cinerea'); await ready(page);
   await page.getByRole('link', { name: 'Add one to my plants' }).click();
   await addPlant(page);
   await page.goto('/settings');
   await ready(page);
   await page.getByRole('button', { name: /°F and inches/ }).click();
-  await page.goto(`/plants/${year()}-0001`);
+  await page.goto(`/plants/${year()}-0001`); await ready(page);
   await page.getByRole('button', { name: 'Record…' }).click(); // round 125: the kinds are Record…'s grid
   await page.locator('#ev-kinds input[value="measure"]').check();
   await expect(page.locator('.measures label').first()).toContainText('(in)');
@@ -1276,7 +1276,7 @@ test('round forty-eight: a letter tapped on a phone lands with its heading just 
 });
 
 test('round forty-nine: Water is one tap with an Undo, on the plant page and on the list; Archive asks first (3)', async ({ page }) => {
-  await page.goto('/species/copiapoa-cinerea');
+  await page.goto('/species/copiapoa-cinerea'); await ready(page);
   await page.getByRole('link', { name: 'Add one to my plants' }).click();
   await addPlant(page);
   const acc = page.url().split('/').pop()!;
@@ -1286,13 +1286,13 @@ test('round forty-nine: Water is one tap with an Undo, on the plant page and on 
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(page.locator('.tlrow', { hasText: 'Watered' })).toHaveCount(0);
   // the list: the row's own button, without opening the page
-  await page.goto('/plants');
+  await page.goto('/plants'); await ready(page);
   await page.getByRole('button', { name: `Water ${acc}, record watered today` }).click();
   await expect(page.locator('a.accrow .fig', { hasText: 'watered today' })).toBeVisible();
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(page.locator('a.accrow .fig', { hasText: 'no watering recorded' })).toBeVisible();
   // Archive asks; Keep leaves the plant growing
-  await page.goto(`/plants/${acc}`);
+  await page.goto(`/plants/${acc}`); await ready(page);
   await page.locator('.idcard .cardmenu > button').click(); await page.locator('#menu-archive').click(); // round 125: in the plant's menu
   await page.getByRole('button', { name: 'Keep' }).click();
   await expect(page.locator('.tlrow', { hasText: 'Archived' })).toHaveCount(0);
@@ -1303,7 +1303,7 @@ test('round forty-nine: Water is one tap with an Undo, on the plant page and on 
 });
 
 test('round forty-nine: a place takes plants in from a ticked list, in one commit, each with its move line (3)', async ({ page }) => {
-  await page.goto('/places');
+  await page.goto('/places'); await ready(page);
   await page.getByRole('button', { name: 'New space' }).click();
   await page.fill('#loc-name', 'Cold frame');
   await page.selectOption('#loc-kind', 'room');
@@ -1317,7 +1317,7 @@ test('round forty-nine: a place takes plants in from a ticked list, in one commi
     await addPlant(page);
     accs.push(page.url().split('/').pop()!);
   }
-  await page.goto('/places');
+  await page.goto('/places'); await ready(page);
   await page.locator('.tree .row', { hasText: 'Cold frame' }).click();
   await page.locator('#space-menu-btn').click(); // round 123: behind the space's "···" menu
   await page.getByRole('button', { name: 'Move plants here' }).click();
@@ -1334,7 +1334,7 @@ test('round forty-nine: a place takes plants in from a ticked list, in one commi
 
 test('round forty-nine: a letter near the end of the catalogue still lands with its heading under the bar; the list is padded, and the padding goes once rows fill in above (4)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/?by=genus'); // round 102: the catalogue's address; the bare `/` is the front page
+  await page.goto('/?by=genus'); await ready(page); // round 102: the catalogue's address; the bare `/` is the front page
   // The fixture's catalogue is a few rows: the strip above them makes the page tall enough to place W without padding;
   // taken away here, the list is as short as the padding is for (round sixty-three, V4, when a phone's strip followed the
   // rows; the one strip is above the search since round seventy-six).
@@ -1379,14 +1379,14 @@ test('round fifty: on a phone the first screen of the catalogue, My plants and a
   expect(lead!.width).toBeGreaterThan(200);
   if (await tiles.count() > 1) { const second = await tiles.nth(1).boundingBox(); expect(Math.round(second!.width)).toBe(112); }
   // a grower with two plants on a shelf
-  await page.goto('/places');
+  await page.goto('/places'); await ready(page);
   await page.getByRole('button', { name: 'New space' }).click();
   await page.fill('#loc-name', 'Porch');
   await page.selectOption('#loc-kind', 'room');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(page.locator('.tree a', { hasText: 'Porch' })).toBeVisible(); // stored before the page is left (round sixty; the harness review, 13)
   for (const sp of ['Copiapoa%20cinerea&key=5384013', 'Welwitschia%20mirabilis&key=5411106']) {
-    await page.goto(`/plants/new?species=${sp}`);
+    await page.goto(`/plants/new?species=${sp}`); await ready(page);
     const v = await page.locator('#f-loc option', { hasText: 'Porch' }).getAttribute('value');
     await page.selectOption('#f-loc', v!);
     await addPlant(page);
@@ -1408,7 +1408,7 @@ test('round fifty: on a phone the first screen of the catalogue, My plants and a
   await expect(page.locator('details.rpo .why')).toBeHidden();
   await expect(page.locator('details.rpo summary')).toBeVisible();
   // the place: no band above the card, the empty pills row gone, the actions as one row of buttons and one of words, and both plants on the first screen
-  await page.goto('/places');
+  await page.goto('/places'); await ready(page);
   await page.locator('.tree .row', { hasText: 'Porch' }).click();
   await expect(page.locator('.hero.band')).toHaveCount(0);
   await expect(page.locator('.idcard .pills')).toHaveCount(0);
@@ -1481,7 +1481,7 @@ test('round fifty: typing a search is a mode on a phone: the box pinned, the str
 });
 
 test('round fifty-one: a move into a place has an Undo that puts the plant back and removes its line; Enter on the Add form is Add, not Save and add another (4)', async ({ page }) => {
-  await page.goto('/places');
+  await page.goto('/places'); await ready(page);
   await page.getByRole('button', { name: 'New space' }).click();
   await page.fill('#loc-name', 'Cold frame');
   await page.selectOption('#loc-kind', 'room');
@@ -1499,7 +1499,7 @@ test('round fifty-one: a move into a place has an Undo that puts the plant back 
   await page.locator('#f-field').fill('WM 1');
   await addAndWait(page, () => page.locator('#f-field').press('Enter'));
   const acc = page.url().split('/').pop()!;
-  await page.goto('/places');
+  await page.goto('/places'); await ready(page);
   await page.locator('.tree .row', { hasText: 'Cold frame' }).click();
   await page.locator('#space-menu-btn').click(); // round 123: behind the space's "···" menu
   await page.getByRole('button', { name: 'Move plants here' }).click();
@@ -1521,10 +1521,10 @@ test('round fifty-two: a device a year ahead is corrected by the server\'s clock
   const A = await browser.newContext(); await fromAddress(A); const a = await A.newPage(); // the vault from an address of its own (round sixty-two second pass)
   await a.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(a); await addPlant(a);
   const acc = a.url().split('/').pop()!;
-  await a.goto('/sync'); await a.click('#sync-start'); const key = (await a.locator('#vault-key').textContent())!.trim();
+  await a.goto('/sync'); await ready(a); await a.click('#sync-start'); const key = (await a.locator('#vault-key').textContent())!.trim();
   await a.fill('#key-typeback', key.slice(-5).toLowerCase()); await a.click('#sync-create');
   await expect(a.locator('.card', { hasText: 'Status' })).toContainText('Synced');
-  const join = async (p: import('@playwright/test').Page) => { await p.goto('/sync'); await p.click('#sync-have-key'); await p.fill('#sync-key', key.toLowerCase()); await p.click('#sync-join'); await expect(p.locator('.card', { hasText: 'Status' })).toContainText('Synced'); };
+  const join = async (p: import('@playwright/test').Page) => { await p.goto('/sync'); await ready(p); await p.click('#sync-have-key'); await p.fill('#sync-key', key.toLowerCase()); await p.click('#sync-join'); await expect(p.locator('.card', { hasText: 'Status' })).toContainText('Synced'); };
   // The file's syncRun, which waits for that run to finish; the local helper waited for an enabled button, which can be true before the run starts (round sixty; the harness review, 13).
   const syncNow = async (p: import('@playwright/test').Page) => { if (!p.url().endsWith('/sync')) await p.goto('/sync'); await syncRun(p); };
   // P: a year ahead. The join is one reading; a second run a minute later (by its own clock) corrects it.
@@ -1534,7 +1534,7 @@ test('round fifty-two: a device a year ahead is corrected by the server\'s clock
   await syncNow(p);
   await expect(p.locator('#clock-warning')).toContainText('about a year ahead');
   expect(Number(JSON.parse((await p.evaluate(() => localStorage.getItem('cultifolio.clockOffsetMs')))!).offset)).toBeLessThan(-360 * 86_400_000);
-  await p.goto(`/plants/${acc}`);
+  await p.goto(`/plants/${acc}`); await ready(p);
   await p.getByRole('button', { name: 'Water', exact: true }).click();
   await expect(p.locator('.tlrow', { hasText: 'Watered' }).first()).toContainText(localDay(0)); // dated by the corrected clock
   await syncNow(p); await syncNow(a);
@@ -1543,7 +1543,7 @@ test('round fifty-two: a device a year ahead is corrected by the server\'s clock
   // Q: five years ahead, one reading only: its note is parked on A, listed on the record with Apply, and on the sync page.
   const Q = await shifted(5 * 365 * 86_400_000); const q = await Q.newPage();
   await join(q);
-  await q.goto(`/plants/${acc}`); await openFold(q, 'plant-notes'); /* round 136: the section is folded to one line */ await q.getByRole('button', { name: 'Add a note' }).click(); await q.locator('textarea').first().fill('from 2031'); await q.getByRole('button', { name: 'Save' }).first().click();
+  await q.goto(`/plants/${acc}`); await ready(q); await openFold(q, 'plant-notes'); /* round 136: the section is folded to one line */ await q.getByRole('button', { name: 'Add a note' }).click(); await q.locator('textarea').first().fill('from 2031'); await q.getByRole('button', { name: 'Save' }).first().click();
   await expect(q.locator('textarea')).toHaveCount(0); // the note is stored before the page is left (round fifty-nine: a navigation cancelled it on a Windows run)
   await syncNow(q); await syncNow(a);
   await a.goto(`/plants/${acc}`);
@@ -1551,7 +1551,7 @@ test('round fifty-two: a device a year ahead is corrected by the server\'s clock
   await expect(a.locator('body')).not.toContainText('from 2031');
   await a.goto('/sync');
   await expect(a.locator('#parked')).toContainText('1 record has edits from a device whose clock was wrong');
-  await a.goto(`/plants/${acc}`);
+  await a.goto(`/plants/${acc}`); await ready(a);
   await a.locator('.parked').getByRole('button', { name: /Apply/ }).click();
   await expect(a.locator('.parked')).toHaveCount(0);
   await expect(a.locator('body')).toContainText('from 2031');
@@ -1569,7 +1569,7 @@ test('round fifty-three: the Today tab lists what needs you by place, "no wateri
   // a site, as Settings keeps it; a place and two plants in it
   await page.goto('/places');
   await page.evaluate(() => localStorage.setItem('cultifolio.frost.site', JSON.stringify({ lat: 40.38, lon: -80.05, name: 'Mt Lebanon' })));
-  await page.goto('/places');
+  await page.goto('/places'); await ready(page);
   await page.getByRole('button', { name: 'New space' }).click();
   await page.fill('#loc-name', 'Bench');
   await page.selectOption('#loc-kind', 'bench');
@@ -1593,7 +1593,7 @@ test('round fifty-three: the Today tab lists what needs you by place, "no wateri
   await expect(page.locator('#how-today')).toContainText('How Today decides'); // the method, one tap away
   // twenty-five days on: the never-watered plant's record is old enough to count, apart from the plant watered twenty-five days ago
   await page.evaluate(() => localStorage.setItem('__shift', String(25 * 86_400_000))); // read by the clock on the next load
-  await page.goto('/today');
+  await page.goto('/today'); await ready(page);
   const stop = page.locator('#water .stop', { hasText: 'Bench' });
   await expect(stop).toHaveCount(1);
   // Round 120 (MYPLANTS 28): one list; each row opens its reason, with the figure in use and where it comes from (round sixty; the grower review, 5)
@@ -1612,7 +1612,7 @@ test('round fifty-three: the Today tab lists what needs you by place, "no wateri
   // the frost in the forecast: on the front page as a line, on the Today tab as the card, and under the top bar on every other tab, going to the Today tab
   await expect(page.locator('.today .line', { hasText: 'Frost forecast: −2.0 °C' })).toBeVisible();
   await expect(page.locator('#frostbar')).toHaveCount(0); // the front page has the line; the bar is for the other tabs (round fifty-four, 4)
-  await page.goto('/plants');
+  await page.goto('/plants'); await ready(page);
   await expect(page.locator('#frostbar')).toContainText('Frost forecast');
   await page.locator('#frostbar').click();
   await expect(page).toHaveURL(/\/today#frost$/);
@@ -1707,7 +1707,7 @@ test('round fifty-four: a Today page left open overnight dates the morning\'s wa
   const second = await twoPlants(page);
   // twenty-five days on, the page is opened and left open across midnight: a watering after midnight is dated the new day
   await page.evaluate(() => localStorage.setItem('__shift', String(25 * 86_400_000)));
-  await page.goto('/today');
+  await page.goto('/today'); await ready(page);
   const stop = page.locator('#water .stop', { hasText: 'No space' });
   await expect(stop).toHaveCount(1);
   await page.evaluate(() => { (globalThis as { __shift?: number }).__shift = 26 * 86_400_000; }); // past midnight, by the clock; the day store notices within a minute, the tap reads it then
@@ -1720,7 +1720,7 @@ test('round fifty-four: a Today page left open overnight dates the morning\'s wa
   await expect(page.locator('.tlrow', { hasText: 'Watered' }).first()).toContainText(expectDay);
   // a watering dated ahead of today is its own row on Today, not "no watering recorded": watered under a clock fifty days on, read under one twelve hours behind it (a phone whose day turned early; the line is twelve hours ahead, within the hold)
   await page.evaluate(() => localStorage.setItem('__shift', String(50 * 86_400_000)));
-  await page.goto(`/plants/${second}`);
+  await page.goto(`/plants/${second}`); await ready(page);
   const aheadDay = await page.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
   await page.getByRole('button', { name: 'Water', exact: true }).click();
   // This watering's own line, not the morning's from twenty-four days before, which was already there: the page was left
@@ -1740,7 +1740,7 @@ test('round fifty-five, as round 120 has it: Done on one space opens the next; t
   const C = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 }, hasTouch: true });
   await C.addInitScript(() => { const real = Date.now; const OD = Date; let shift = 0; try { shift = Number(localStorage.getItem('__shift') ?? 0); } catch { /* none */ } (globalThis as { __shift?: number }).__shift = shift; globalThis.Date = class extends OD { constructor(...args: unknown[]) { if (args.length === 0) super(real() + ((globalThis as { __shift?: number }).__shift ?? 0)); else super(...(args as [number])); } static now() { return real() + ((globalThis as { __shift?: number }).__shift ?? 0); } } as DateConstructor; });
   const page = await C.newPage();
-  await page.goto('/places');
+  await page.goto('/places'); await ready(page);
   for (const name of ['Bench A', 'Bench B']) {
     await page.getByRole('button', { name: 'New space' }).click();
     await page.fill('#loc-name', name);
@@ -1756,7 +1756,7 @@ test('round fifty-five, as round 120 has it: Done on one space opens the next; t
   }
   await rhythmForAll(page); // the 21 days this test was written for, set on each plant (round 175: the app sets none)
   await page.evaluate(() => localStorage.setItem('__shift', String(25 * 86_400_000)));
-  await page.goto('/today');
+  await page.goto('/today'); await ready(page);
   const a = page.locator('#water .stop', { hasText: 'Bench A' });
   const b = page.locator('#water .stop', { hasText: 'Bench B' });
   await expect(a.locator('.spacehead')).toHaveAttribute('aria-expanded', 'true');
@@ -1789,7 +1789,7 @@ test('round fifty-six: two plants under one number are not renumbered by opening
     return all.filter((c) => c.kind === 'event' || c.id.startsWith('r-dup-')).map((c) => `${c.kind} ${c.id} ${c.field}`).sort();
   });
   const before = await ofTwo();
-  await page.goto('/plants/r-dup-b');
+  await page.goto('/plants/r-dup-b'); await ready(page);
   await expect(page.locator('#shared-number')).toContainText('2026-0042');
   await expect(page.locator('#shared-number')).toContainText('Renumbering gives this plant the next free number'); // the notice names the plant the button renumbers (round fifty-eight)
   expect(await ofTwo()).toEqual(before); // opening the collection wrote nothing about them
@@ -1805,7 +1805,7 @@ test('round fifty-eight: a place\'s watering rhythm decides what is due, its dry
   const C = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 }, hasTouch: true });
   await C.addInitScript(() => { const real = Date.now; const OD = Date; let shift = 0; try { shift = Number(localStorage.getItem('__shift') ?? 0); } catch { /* none */ } (globalThis as { __shift?: number }).__shift = shift; globalThis.Date = class extends OD { constructor(...args: unknown[]) { if (args.length === 0) super(real() + ((globalThis as { __shift?: number }).__shift ?? 0)); else super(...(args as [number])); } static now() { return real() + ((globalThis as { __shift?: number }).__shift ?? 0); } } as DateConstructor; });
   const page = await C.newPage();
-  await page.goto('/places');
+  await page.goto('/places'); await ready(page);
   await page.getByRole('button', { name: 'New space' }).click();
   await page.fill('#loc-name', 'Weekly bench');
   await page.selectOption('#loc-kind', 'bench');
@@ -1813,7 +1813,7 @@ test('round fifty-eight: a place\'s watering rhythm decides what is due, its dry
   await page.locator('.tree a.row', { hasText: 'Weekly bench' }).click();
   await expect(page).toHaveURL(/\/places\/.+/);
   const place = page.url();
-  await page.goto(place + '?edit=1');
+  await page.goto(place + '?edit=1'); await ready(page);
   await page.fill('#e-waterdays', '7');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.locator('.factgrid')).toContainText('about every 7 days');
@@ -1825,7 +1825,7 @@ test('round fifty-eight: a place\'s watering rhythm decides what is due, its dry
   }
   // eight days on: past the bench's seven (the twenty-one days this read against until round 175 are no longer a default)
   await page.evaluate(() => localStorage.setItem('__shift', String(8 * 86_400_000)));
-  await page.goto('/today');
+  await page.goto('/today'); await ready(page);
   const stop = page.locator('#water .stop', { hasText: 'Weekly bench' });
   await expect(stop.getByRole('button', { name: 'Done · 2 watered' })).toBeEnabled(); // round 120
   await expect(stop.locator('.look')).toHaveCount(2);
@@ -1839,7 +1839,7 @@ test('round fifty-eight: a place\'s watering rhythm decides what is due, its dry
   await expect(stop.locator('.row.done')).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('.stop'))).toBe(true);
   // the month kept dry: the plants here are not due, and the stop says so in one line
-  await page.goto(place + '?edit=1');
+  await page.goto(place + '?edit=1'); await ready(page);
   const month = await page.evaluate(() => new Date().getMonth());
   await page.locator('.months .mo input').nth(month).check();
   await page.getByRole('button', { name: 'Save' }).click();
@@ -1852,7 +1852,7 @@ test('round fifty-eight: a place\'s watering rhythm decides what is due, its dry
 
 test('round fifty-nine: the top bar\'s + opens the new-place form on every tap; the place form refuses what it cannot keep, with a sentence, and stays open (8, 9, 10)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/places');
+  await page.goto('/places'); await ready(page);
   const plus = page.locator('#topbar a[aria-label="Add a space"]');
   await plus.click();
   await expect(page.locator('#loc-name')).toBeFocused();
