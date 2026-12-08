@@ -57,3 +57,22 @@ Until the fill, every page reads as before: the code draws the sides only where 
   side; as served (both sides, a southern reader, one side, a few side); the switch pressed in Chromium. FAILED on
   c33ad10 (no side asked, kept or drawn).
 - r92a 1: the query as it now is. r92a 5: the monthly refresh passes on a sided download and stops on one without.
+
+## Gate a (8 December 2026)
+
+Two tests failed and passed on their retry, so the strict run failed; neither is the round's change:
+
+- **r64f 7 in WebKit, a second sighting** (round 242's gate a the first): the first service worker still "installing"
+  65 s after the page asked for it, its retry 2.4 s. Round 242 laid it on the dandelion's build reading the 62 GB download
+  from the same disk; this time nothing else read the disk. The install (`src/service-worker.ts`) waited on each of its
+  two hundred files with no limit, so one request that never answered held it open, and a visitor on a poor connection
+  out of offline use until a later visit. The guard: each file is let go after 30 s and said, as a file that failed
+  always was, and the next install asks it again (`precacheAll`, src/lib/core/sw-keep.ts). r243b (new; FAILED on
+  c33ad10): a request that never answers is let go at the limit and the others are kept; an error is said and not kept;
+  a late answer within the limit is kept.
+- **r214b 11 in phone-webkit, a first sighting**: a catalogue letter followed before the page started, W not under the
+  bar within 10 s once the rows before it came in; its retry 1.9 s. The poll said no figures, so the test now says where
+  W, the bar's foot and the scroll were last; a second sighting is read from them.
+
+Both in docs/GATE-FAILURES.md.
+

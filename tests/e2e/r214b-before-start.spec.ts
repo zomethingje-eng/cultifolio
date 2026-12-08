@@ -208,11 +208,17 @@ test.describe('r214b with JavaScript', () => {
     await ready(page);
     // The rows before W come in above it once the page has started; W stays where the browser put it, under the bar.
     await expect(page.locator('.rows h2.letter').first()).not.toHaveAttribute('id', 'l-W', { timeout: 10_000 });
+    // Round 243's gate a (phone-webkit, first try): the poll timed out with no figures. It now says where W and the bar
+    // were last, and the page's scroll, so a second sighting names its cause (docs/GATE-FAILURES.md).
+    let last = '';
     await expect.poll(async () => {
       const bar = (await page.locator('.stickyhead .toolrow').boundingBox())!;
       const h = (await page.locator('#l-W').boundingBox())!;
+      const sy = await page.evaluate(() => `scrollY ${Math.round(window.scrollY)} of ${document.documentElement.scrollHeight - window.innerHeight}, first row ${document.querySelector('.rows h2.letter')?.id}`);
+      last = `W at ${h.y.toFixed(1)}, the bar's foot at ${(bar.y + bar.height).toFixed(1)}; ${sy}`;
       return h.y >= bar.y + bar.height - 1 && h.y < bar.y + bar.height + 40;
-    }, { timeout: 10_000 }).toBe(true);
+    }, { timeout: 10_000, message: 'W under the bar' }).toBe(true).catch((e: Error) => { throw new Error(`${e.message}
+  last read: ${last}`); });
   });
 
   test('12: Share card before the start is inert in its room and named not ready; once started, the button', async ({ page }) => {

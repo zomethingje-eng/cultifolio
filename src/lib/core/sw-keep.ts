@@ -246,3 +246,31 @@ export async function carryOver(storage: CacheStorageLike, current: string, fetc
   done.left = pages.length;
   return done;
 }
+
+/** How long one file of the install may take before it is let go (round 243; see `precacheAll`). */
+export const PRECACHE_FILE_MS = 30_000;
+
+/**
+ * The install's files, each on its own and each within `ms` (round 243). Round 243's gate and round 242's both saw
+ * WebKit's first worker still "installing" 65 s after the page asked for it, under the full run's load, where its retry
+ * took 2.4 s: the install waited on every one of its two hundred files with no limit, so one request that never answered
+ * held it, and a visitor with it, out of offline use until a later visit. A file that does not answer within `ms`, or
+ * answers with an error, is let go and said (`failed`), as one that failed always was; the next install asks it again.
+ */
+export async function precacheAll(cache: { put(req: string, res: Response): Promise<void> }, paths: readonly string[], get: (path: string, signal?: AbortSignal) => Promise<Response>, ms = PRECACHE_FILE_MS): Promise<string[]> {
+  const failed: string[] = [];
+  await Promise.all(paths.map(async (p) => {
+    const ac = new AbortController();
+    const timer = setTimeout(() => ac.abort(), ms);
+    try {
+      const r = await get(p, ac.signal);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      await cache.put(p, r);
+    } catch {
+      failed.push(p);
+    } finally {
+      clearTimeout(timer);
+    }
+  }));
+  return failed;
+}
