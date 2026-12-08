@@ -405,6 +405,22 @@ if (!skip.has('weight') && !process.env.LIVE_CHECK_FIXTURE_OK) {
   else ok(`home-page photographs: every one from the site's copies (img.cultifolio.com)`);
 }
 
+// Round 239 (REVIEW-2's 86): a phone is sent the lead at quality 80. The species page's phone preload, as the page names
+// it, must answer 200 with an image, so a page never asks a `q80/` size that is not up. A page with no lead photograph
+// has no such preload and is said, not failed.
+if (!skip.has('weight') && !process.env.LIVE_CHECK_FIXTURE_OK && species) {
+  const r = await get(`/species/${species}`, { headers: { accept: 'text/html' } });
+  const link = [...r.text.matchAll(/<link\b[^>]*>/g)].map((m) => m[0]).find((l) => /\bas="image"/.test(l) && /media="\(max-width: 640px\)"/.test(l));
+  const href = link && /\bhref="([^"]+)"/.exec(link)?.[1].replace(/&amp;/g, '&');
+  if (!href) note(`/species/${species}: no phone lead to ask (the page has no lead photograph)`);
+  else {
+    const h = await fetch(href, { method: 'HEAD', signal: AbortSignal.timeout(20_000), headers: { 'user-agent': ua } }).catch(() => null);
+    const type = h?.headers.get('content-type') ?? '';
+    if (!h || h.status !== 200 || !type.startsWith('image/')) fail(`/species/${species}: the phone's lead ${href} answered ${h?.status ?? 'nothing'} ${type}`);
+    ok(`phone lead: ${h.status} ${type}, ${href.includes('/q80/') ? 'at quality 80' : 'the copy as made (not a JPEG)'} (/species/${species})`);
+  }
+}
+
 // The vault route refuses a body that is not an object with a 400, never a 500 (round sixteen, 16). Creates nothing.
 {
   const r = await get('/api/sync/vault', { method: 'POST', headers: { 'content-type': 'application/json' }, body: 'null' });

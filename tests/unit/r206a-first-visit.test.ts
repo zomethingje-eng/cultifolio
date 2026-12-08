@@ -43,9 +43,13 @@ describe('r206a 1: the 500 px sizes, named once for the pages and the copy step'
 
 describe('r206a 2: no page asks a copy not yet made', () => {
   const u = 'https://inaturalist-open-data.s3.amazonaws.com/photos/900/medium.jpg';
-  it('off until the run that makes them: the copy as made', () => {
-    expect(LEAD_PHONE_Q80).toBe(false);
-    expect(phoneImgUrl(u)).toBe(imgUrl(u));
+  // Round 239 (REVIEW-2's 86): on, once the run of 7 December 2026 had made every one; until then this read
+  // `expect(LEAD_PHONE_Q80).toBe(false)` and the copy as made.
+  it('on since the run that made them: the q80 copy of a JPEG, the copy of anything else', () => {
+    expect(LEAD_PHONE_Q80).toBe(true);
+    expect(phoneImgUrl(u)).toBe(`${IMG_ORIGIN}/q80/inat/900/medium.jpg`);
+    const png = 'https://inaturalist-open-data.s3.amazonaws.com/photos/901/medium.png';
+    expect(phoneImgUrl(png)).toBe(imgUrl(png));
   });
   it('the q80 path it will ask is the one the copy step writes', () => {
     expect(leadKey(u)).toBe('q80/inat/900/medium.jpg');

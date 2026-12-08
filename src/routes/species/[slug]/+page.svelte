@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { imgUrl, imgSrcset, imgHosts, leadImgUrl, phoneImgUrl } from '$core/img';
+  import { imgUrl, imgSrcset, imgHosts, leadImgUrl, phoneImgUrl, LEAD_PHONE_Q80 } from '$core/img';
   import { rowFigures } from '$lib/browse/row-words';
-  import { leadBig } from '$dossier/img-wanted';
+  import { leadQ80 } from '$dossier/img-wanted';
   import FromGrowers from '$lib/growers/FromGrowers.svelte';
   import PageProblem from '$lib/ui/ref/PageProblem.svelte'; // round 145: report a problem with this page
   import { ownSynonyms, isAutonymName } from '$core/shown-names';
@@ -162,7 +162,8 @@
   const hero = $derived(heroOf(photos)); // round 159: the pills are the Photographs section's, and leave the lead as it is
   const heroSrc = $derived(hero ? shownAt(hero) : undefined);
   /** Round 164: the lead's sizes a desktop can take, asked at quality 80 once those copies are made (`LEAD_Q80`). */
-  const heroBig = $derived(new Set(hero ? leadBig(hero) : []));
+  // Round 239: the 500 px candidate too, at quality 80 once the phone's are (the same path the phone's source asks).
+  const heroBig = $derived(new Set(hero ? leadQ80(hero, LEAD_PHONE_Q80) : []));
   /** Round 186 (71.9): the lead's drawn width: the whole width on a phone, 320 px on an upright tablet, 460 px from 860 px
    *  (500 until round 221's fix; at a 1× screen the browser still takes the 500 px file, at 2× the 1,024 px one). */
   const HERO_SIZES = '(max-width: 700px) 100vw, (max-width: 859.98px) 320px, 460px';

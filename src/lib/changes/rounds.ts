@@ -109,6 +109,15 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 239,
+    date: '2026-12-08',
+    reader: 'On a phone, the lead photograph of a species page is now the lighter copy, so the first screen draws sooner.',
+    lines: [
+      "A phone is now sent the lighter copy of each lead photograph that round 206 made, on species pages, the front page, Compare and a plant's own page.",
+      'The same photograph, credit and licence; a photograph that is not a JPEG is sent as it was made.'
+    ]
+  },
+  {
     n: 238,
     date: '2026-12-07',
     reader: 'A fixed copy of the reference as built on 7 December 2026 is deposited in Zenodo with a DOI, for citing figures as read.',

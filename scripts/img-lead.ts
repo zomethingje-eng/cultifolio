@@ -48,7 +48,7 @@ async function realFetchCopy(key: string): Promise<{ status: number; bytes?: Uin
 export const encodeQ80 = async (b: Uint8Array): Promise<Uint8Array> => new Uint8Array(await sharp(b).rotate().keepIccProfile().jpeg({ quality: 80, mozjpeg: true }).toBuffer());
 
 /** The run: 0 when every lead was asked (those with no copy or not answered asked again next run), 1 when rclone failed. */
-export async function makeLeads(o: LeadOptions): Promise<{ code: number; line: string; made: number; kept: number; left: number }> {
+export async function makeLeads(o: LeadOptions): Promise<{ code: number; line: string; made: number; kept: number; left: number; unanswered?: number }> {
   const { root, leads, exec, log = (s) => process.stdout.write(s), fetchCopy = realFetchCopy, encode = encodeQ80, batchFiles = 1000, lanes = 12 } = o;
   const work = join(root, 'bulk/img');
   mkdirSync(work, { recursive: true });
@@ -75,6 +75,9 @@ export async function makeLeads(o: LeadOptions): Promise<{ code: number; line: s
   let uploading: Promise<void> = Promise.resolve();
   const rotate = () => { const b = batch; batch = { dir: join(work, `q80-batch-${++n}`), keys: [] }; uploading = uploading.then(() => upOne(b)); };
   const q = [...todo];
+  /** Round 239: those whose copy did not answer, asked once more after the rest (a page asks these sizes now). */
+  const again: Array<[string, string]> = [];
+  let second = false;
   const lane = async () => {
     for (;;) {
       if (failed) return;
@@ -83,7 +86,7 @@ export async function makeLeads(o: LeadOptions): Promise<{ code: number; line: s
       const [qk, k] = t;
       const a = await fetchCopy(k);
       if (a?.status === 404) { noCopy++; continue; }
-      if (!a || a.status !== 200 || !a.bytes?.length) { unanswered++; continue; }
+      if (!a || a.status !== 200 || !a.bytes?.length) { if (second) unanswered++; else again.push(t); continue; }
       let out = a.bytes;
       try { const e = await encode(a.bytes); if (e.length < a.bytes.length * 0.9) { out = e; made++; } else kept++; } catch { kept++; }
       inBytes += a.bytes.length; outBytes += out.length;
@@ -95,6 +98,7 @@ export async function makeLeads(o: LeadOptions): Promise<{ code: number; line: s
     }
   };
   await Promise.all(Array.from({ length: lanes }, lane));
+  if (again.length && !failed) { second = true; q.push(...again); await Promise.all(Array.from({ length: lanes }, lane)); }
   rotate();
   await uploading;
   if (failed) {
@@ -105,7 +109,7 @@ export async function makeLeads(o: LeadOptions): Promise<{ code: number; line: s
   const left = todo.length - up;
   const line = `img (leads): ${leads.size} wanted, ${leads.size - todo.length} up before this run, ${up} up this run (${made} made at quality 80, ${kept} kept as they were; ${(inBytes / 1048576).toFixed(0)} MB to ${(outBytes / 1048576).toFixed(0)} MB), ${noCopy} with no copy yet, ${unanswered} not answered; ${left} left${left ? ', each asked this run, asked again by the next' : ''}.`;
   log(`${line}\n`);
-  return { code: 0, line, made, kept, left };
+  return { code: 0, line, made, kept, left, unanswered };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

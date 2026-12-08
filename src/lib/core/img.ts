@@ -99,8 +99,13 @@ export const leadImgUrl = (url: string): string => {
  * the slots of that size show (`phoneWanted` and `rowPhone` in src/lib/dossier/img-wanted.ts). Off until the step that
  * makes them (scripts/img-lead.ts, the daily plan's `img` step or alone) has made every one: a page that asked a copy not
  * yet made would show no photograph. Turned on by the round that records that run.
+ *
+ * Round 239 (REVIEW-2's 86): on. The daily run of 7 December 2026 made every one (103,071 sizes wanted at quality 80, the
+ * phone's among them; 0 left), and the bucket's own listing holds every `q80/` path the pages ask (docs/REVIEW-ROUND-239.md).
+ * From here a `q80/` size the day's `img` step could not make holds the day's upload (scripts/img-copy.ts), so no page goes
+ * up asking one that is not there.
  */
-export const LEAD_PHONE_Q80 = false;
+export const LEAD_PHONE_Q80 = true;
 /** A 500 px lead or slot's photograph: its `q80/` copy once the pages ask them (`LEAD_PHONE_Q80`), else its copy. */
 export const phoneImgUrl = (url: string): string => {
   const k = leadKey(url);

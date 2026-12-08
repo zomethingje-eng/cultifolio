@@ -54,6 +54,14 @@ export function leadBig(hero: Parameters<typeof shownAt>[0] & Parameters<typeof 
   return [...out];
 }
 
+/**
+ * Round 239 (REVIEW-2's 86): the lead's sizes its srcset asks at quality 80: the large sizes (`leadBig`), and its 500 px
+ * size too once the phone's are made (`LEAD_PHONE_Q80`), the same path the phone's source asks (`phoneWanted`).
+ */
+export function leadQ80(hero: Parameters<typeof leadBig>[0], phone: boolean): string[] {
+  return [...leadBig(hero), ...(phone ? [photoOf(hero, 'medium')] : [])];
+}
+
 /** The lead's large sizes of a page (`leadBig`), or none where it has no lead. */
 export function leadWanted(d: Pick<Dossier, 'photos'>): string[] {
   const hero = heroOf(d.photos.filter(showable));

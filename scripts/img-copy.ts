@@ -263,6 +263,9 @@ export async function copyImages(o: CopyOptions): Promise<{ code: number; line: 
     const r = await makeLeads({ root, leads, exec, log });
     leadLine = ` ${r.line}`;
     if (r.code === 1) code = 1;
+    // Round 239 (REVIEW-2's 86): the pages ask the 500 px sizes at quality 80 too (LEAD_PHONE_Q80), so a size whose copy is
+    // up and was not made (its copy did not answer, twice) holds the day's upload: the run is unfinished, and the next makes it.
+    else if (r.unanswered) { code = 3; leadLine += ` The upload waits: ${r.unanswered} quality-80 ${r.unanswered === 1 ? 'size was' : 'sizes were'} not made; run this again.`; }
   }
   const line0 = `img: ${want.size} copies wanted, ${before} up before this run, ${copied} copied this run (${(bytes / 1048576).toFixed(0)} MB), ${goneNow + goneHeld} gone at their source, ${unanswered} not answered; ${left} left${left ? (code === 0 ? ', each asked this run, asked again by the next' : `${why ? ` (${why})` : ''}: run this again`) : ''}.`;
   const line = `${line0}${leadLine}`;
