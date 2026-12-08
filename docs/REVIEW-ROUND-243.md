@@ -1,0 +1,59 @@
+# Round 243: flowering by month, north and south of the equator counted apart (8 December 2026)
+
+The second review's flowering by hemisphere (REVIEW 69), left by round 178 for the owner's word and given on 8 December
+2026 ("Ok great"; the download under his account when he is back). Hydrangea macrophylla, native to Japan, drew its
+tallest flowering month in January, 47 observations: the page counted iNaturalist's research-grade observations
+annotated flowers by calendar month over the whole world, so Australia's and New Zealand's summer flowering summed with
+Japan's. The page said so ("Calendar months, as each plant was observed; not moved to your hemisphere"), but the chart
+still drew two seasons as one.
+
+## The decision
+
+- **Counted apart, never moved.** The download groups each row by the side of the equator the plant was recorded on
+  (a latitude below 0 south, 0 or more north, none without one). Moving the south's months by six would be a guess at a
+  season (rule 3): a southern January is not a northern July in every climate. Each side keeps its calendar.
+- **One side drawn at a time.** Where both sides hold observations, a switch shows the other: the reader's side first
+  where the site knows it (the same reader latitude the climate chart's "Show in my months" reads), else the side with
+  more, north on a tie. A reader's side with no observations is not drawn first: an empty chart says nothing.
+- **One side only:** no switch; a line says all those with a latitude were seen on that side.
+- **Few records per side.** Each side is marked "from few records" on its own count (under 12: the months in a sentence).
+- **No latitude:** in the total only, and the caption counts them.
+- **The DOI.** The new download is a new citation; each page names it once filled, and the November download's DOI
+  stays in this record and the pages' history.
+
+## What changed
+
+- `src/lib/dossier/flowering-gbif.ts`: `FLOWERING_SQL` adds `CASE WHEN decimallatitude < 0 THEN 'S' WHEN
+  decimallatitude >= 0 THEN 'N' END AS hemisphere` to its columns and its grouping (GBIF's validation accepted it on
+  8 December 2026, HTTP 201; no account needed to validate). The parser keeps each row's side where the download has the
+  column and counts each side's observations; `countUnder` gives `north` and `south` beside the whole; the fill writes
+  them and its line says each side's count and how many pages hold any south. A download without the column (November's)
+  is read as before.
+- `src/lib/dossier/schema.ts`: `FloweringGbif` takes `north` and `south`, optional (absent on pages counted before).
+- `src/lib/ui/ref/links-words.ts`: `floweringSides` (the side drawn first and why), the words for the switch, the one-side
+  line and the caption.
+- `src/lib/ui/ref/Flowering.svelte`: the switch (two buttons, pressed state, 44 px on a touch screen), the side's chart
+  (`data-side`), the few rule per side; the species page passes the reader's latitude.
+- `scripts/corpus-plan-r92-monthly.txt`: the refresh stops on a download with no side (one asked on code before this
+  round's).
+- /about/how (`#flowering-sides`) and /changes.
+
+Until the fill, every page reads as before: the code draws the sides only where a page holds them.
+
+## The owner's step and the corpus step
+
+1. The owner, in his own PowerShell (his GBIF account, as for round 92's download), from the project folder:
+   `$env:GBIF_USER='…'; $env:GBIF_PASSWORD='…'; $env:GBIF_EMAIL='…'; npx tsx scripts/bulk-fetch.ts gbif-flowering --wait`.
+   It writes bulk/request-flowering.json, has GBIF validate the query, asks for the download, waits, and writes
+   bulk/flowering.zip and bulk/flowering-download.json (November's took 7 minutes).
+2. Then, between daily runs: `node scripts\corpus-step.mjs --plan scripts\corpus-plan-r92-monthly.txt` (the fill, its
+   review, the index, the upload, the live check).
+
+## Tests
+
+- r243a (new): the query's side column and grouping; the parser's sides, a row with no latitude in the whole alone; a
+  November download read as before; the fill writes the sides, valid by the schema, and says them; a page counted
+  before the sides written again, the same passed by; the side drawn first (yours, else more, north on a tie); few per
+  side; as served (both sides, a southern reader, one side, a few side); the switch pressed in Chromium. FAILED on
+  c33ad10 (no side asked, kept or drawn).
+- r92a 1: the query as it now is. r92a 5: the monthly refresh passes on a sided download and stops on one without.

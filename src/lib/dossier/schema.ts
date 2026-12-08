@@ -566,13 +566,17 @@ export const FloweringApi = v.object({
  * iNaturalist's research-grade observations (the openly licensed ones iNaturalist shares with GBIF), under the page's
  * GBIF keys: `key` the page's own when it has one, `keys` those that gave a row, `months` January first (twelve zeros:
  * none in the download), the download's `doi` and the day GBIF made it (`made`), and the day the fill wrote it
- * (`read`). Written by `--fill flowering-gbif`, which writes every page with a key.
+ * (`read`). Written by `--fill flowering-gbif`, which writes every page with a key. Round 243: `north` and `south`, the
+ * twelve on each side of the equator the plants were seen on, from a download that holds the side (December 2026 on);
+ * absent from one before it. An observation with no latitude is in `months` alone.
  */
 export const FloweringGbif = v.object({
   source: v.literal('gbif'),
   key: v.optional(v.number()),
   keys: v.array(v.number()),
   months: Twelve,
+  north: v.optional(Twelve),
+  south: v.optional(Twelve),
   doi: v.string(),
   made: v.string(),
   read: v.string()

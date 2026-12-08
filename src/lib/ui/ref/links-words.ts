@@ -36,7 +36,50 @@ export type FloweringView =
       source: 'gbif' | 'api';
       made?: string;
       doi?: string;
+      /** Round 243: the two sides of the equator counted apart, from a download that holds the side. Absent before it. */
+      sides?: FloweringSides;
     };
+
+/** One side of the equator's months (round 243), as the whole's are drawn. */
+export interface FloweringSide { months: Array<{ m: string; n: number; share: number }>; total: number; few: boolean }
+
+/**
+ * Round 243 (the second review's flowering by hemisphere): the two sides, and which is drawn first. `first` is the
+ * reader's side where the page knows the reader's latitude, else the side with more observations (north on a tie);
+ * `why` says which. `unplaced`: observations with no latitude, in the whole only.
+ */
+export interface FloweringSides { north: FloweringSide; south: FloweringSide; first: 'north' | 'south'; why: 'yours' | 'more'; unplaced: number }
+
+/** The sides as a page holds them (`north`, `south`), and the side to draw first for a reader at `readerLat` (null: not known). */
+export function floweringSides(north: number[], south: number[], whole: number, readerLat: number | null | undefined): FloweringSides {
+  const side = (months: number[]): FloweringSide => {
+    const max = Math.max(...months);
+    const total = months.reduce((a, n) => a + n, 0);
+    return { months: months.map((n, i) => ({ m: MON3[i], n, share: max ? n / max : 0 })), total, few: total < FEW_RECORDS };
+  };
+  const n = side(north), s = side(south);
+  const yours = readerLat == null ? null : readerLat < 0 ? 'south' : 'north';
+  // The reader's side first only where it holds observations: an empty chart for a southern reader of a northern plant says nothing.
+  const first = yours && (yours === 'north' ? n : s).total > 0 ? yours : s.total > n.total ? 'south' : 'north';
+  return { north: n, south: s, first, why: first === yours ? 'yours' : 'more', unplaced: whole - n.total - s.total };
+}
+
+/** The side's name, as the switch and the lines say it. */
+export const sideName = (side: 'north' | 'south') => (side === 'north' ? 'North of the equator' : 'South of the equator');
+
+/** Why the side drawn first is drawn first. */
+export const sideWhy = (s: FloweringSides) =>
+  s.why === 'yours' ? `Shown first: ${sideName(s.first).toLowerCase()}, your side.` : `Shown first: ${sideName(s.first).toLowerCase()}, where more were seen.`;
+
+/** A page all of whose placed observations are on one side: said, with no switch. */
+export const oneSideWords = (s: FloweringSides) => {
+  const only = s.north.total ? 'north' : 'south';
+  return `All ${s[only].total} with a latitude were seen ${only} of the equator.`;
+};
+
+/** Whose months the strip shows, once the sides are counted apart (round 243). */
+export const floweringSidesWords = (s: FloweringSides) =>
+  `Calendar months, as each plant was observed, north and south of the equator counted apart; no month is moved${s.unplaced > 0 ? `. ${s.unplaced} observation${s.unplaced === 1 ? '' : 's'} with no latitude ${s.unplaced === 1 ? 'is' : 'are'} in the total only` : ''}.`;
 
 /** Whether the habitat climate is read south of the equator: its records' side, else its typical cell's. */
 export function habitatSouth(c: Dossier['climate'] | null | undefined): boolean {
@@ -55,7 +98,7 @@ export const FLOWERING_NOT_YET = "this page has not been counted from GBIF's dow
  * to the reader's hemisphere, since an observation is dated where the plant was seen (the climate chart keeps the
  * habitat's months for the same reason).
  */
-export function floweringView(d: { ids: { inat?: number; gbif?: number }; flowering?: Flowering; climate?: Dossier['climate']; occurrences?: { keys?: unknown[] } }): FloweringView {
+export function floweringView(d: { ids: { inat?: number; gbif?: number }; flowering?: Flowering; climate?: Dossier['climate']; occurrences?: { keys?: unknown[] } }, readerLat: number | null = null): FloweringView {
   const f = d.flowering;
   const counted = (months: number[]) => {
     const max = Math.max(...months);
@@ -63,7 +106,8 @@ export function floweringView(d: { ids: { inat?: number; gbif?: number }; flower
   };
   if (f && 'source' in f) {
     const c = counted(f.months);
-    return { state: 'read', ...c, read: f.read, few: c.total < FEW_RECORDS, south: habitatSouth(d.climate), href: `https://doi.org/${f.doi}`, source: 'gbif', made: f.made, doi: f.doi };
+    const sides = f.north && f.south ? floweringSides(f.north, f.south, c.total, readerLat) : undefined;
+    return { state: 'read', ...c, read: f.read, few: c.total < FEW_RECORDS, south: habitatSouth(d.climate), href: `https://doi.org/${f.doi}`, source: 'gbif', made: f.made, doi: f.doi, ...(sides ? { sides } : {}) };
   }
   const hasKey = typeof d.ids.gbif === 'number' || !!d.occurrences?.keys?.length;
   if (!f || f.taxon !== d.ids.inat) return { state: 'not-asked', why: hasKey ? FLOWERING_NOT_YET : FLOWERING_NO_KEY };

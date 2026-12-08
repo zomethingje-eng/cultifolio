@@ -23,6 +23,13 @@
  *     shows the two side by side (decision 2 of docs/PLAN-92.md). `--dry-run` writes no page: it compares the download's
  *     counts with the API's on every page the API read, for the review stop, before anything is overwritten.
  *
+ *   - **By hemisphere** (round 243; the second review's flowering by hemisphere, REVIEW 69). Since the download of
+ *     December 2026 each row is grouped by the side of the equator the plant was seen on (`hemisphere`: "N" for a
+ *     latitude of 0 or more, "S" below 0, none without one), and the page holds the two sides' months apart (`north`,
+ *     `south`) beside the whole (`months`). Hydrangea macrophylla's tallest month was January: its observations in
+ *     Australia and New Zealand summed with Japan's. No month is moved: each side keeps the calendar it was seen in (rule
+ *     3). A download without the column (November 2026's) is read as before, the whole alone.
+ *
  * Pure: the build streams the file into `parseFloweringRows`, and the tests build tables from rows.
  */
 import type { DossierStore } from './corpus-run';
@@ -45,12 +52,15 @@ export const FLOWERS = 'flowers';
  * (0008674-261110092616502, 15 November 2026) asked the plain columns, `kingdomkey = 6`, and held no row.
  */
 const BB = 'occurrence.gbif_classification';
-export const FLOWERING_SQL = `SELECT ${BB}.taxonkey AS taxonkey, ${BB}.acceptedtaxonkey AS acceptedtaxonkey, ${BB}.specieskey AS specieskey, "month", reproductivecondition, COUNT(*) AS n FROM occurrence WHERE datasetkey = '${INAT_GBIF_DATASET}' AND ${BB}.kingdomkey = '6' AND reproductivecondition LIKE '%${FLOWERS}%' GROUP BY ${BB}.taxonkey, ${BB}.acceptedtaxonkey, ${BB}.specieskey, "month", reproductivecondition`;
+/** Round 243: the side of the equator, as GBIF's validation accepted it on 8 December 2026 (HTTP 201). */
+const SIDE = `CASE WHEN decimallatitude < 0 THEN 'S' WHEN decimallatitude >= 0 THEN 'N' END`;
+export const FLOWERING_SQL = `SELECT ${BB}.taxonkey AS taxonkey, ${BB}.acceptedtaxonkey AS acceptedtaxonkey, ${BB}.specieskey AS specieskey, "month", ${SIDE} AS hemisphere, reproductivecondition, COUNT(*) AS n FROM occurrence WHERE datasetkey = '${INAT_GBIF_DATASET}' AND ${BB}.kingdomkey = '6' AND reproductivecondition LIKE '%${FLOWERS}%' GROUP BY ${BB}.taxonkey, ${BB}.acceptedtaxonkey, ${BB}.specieskey, "month", ${SIDE}, reproductivecondition`;
 
 /** Whether a `reproductiveCondition` value holds the flowers annotation: one of its parts, split on "|", is exactly it. */
 export const isFlowering = (cond: string | undefined): boolean => !!cond && cond.split('|').some((p) => p.trim().toLowerCase() === FLOWERS);
 
-export interface FloweringRow { taxon?: number; accepted?: number; species?: number; month: number; n: number }
+/** `side`: round 243, the side of the equator the plant was seen on; absent in a download without the column, or a row with no latitude. */
+export interface FloweringRow { taxon?: number; accepted?: number; species?: number; month: number; n: number; side?: 'N' | 'S' }
 
 export interface FloweringTable {
   rows: FloweringRow[];
@@ -58,6 +68,8 @@ export interface FloweringTable {
   byKey: Map<number, number[]>;
   /** What was read: the lines, the rows taken, the observations taken, and those left out (and why). */
   read: { lines: number; rows: number; observations: number; notFlowers: number; noMonth: number; noKey: number; bad: number };
+  /** Round 243: the download holds the side of the equator (its `hemisphere` column), and the observations taken on each side and with no latitude. */
+  sided?: { north: number; south: number; unplaced: number };
 }
 
 const num = (s: string | undefined): number | undefined => {
@@ -81,6 +93,7 @@ export function parseFloweringRows(lines: Iterable<string>): FloweringTable {
       for (const need of ['taxonkey', 'acceptedtaxonkey', 'specieskey', 'month', 'reproductivecondition', 'n']) {
         if (!(need in col)) throw new Error(`the flowering download's header has no "${need}" column (it has: ${h.join(', ')}): not GBIF's answer to FLOWERING_SQL`);
       }
+      if ('hemisphere' in col) t.sided = { north: 0, south: 0, unplaced: 0 };
       continue;
     }
     if (!line) continue;
@@ -93,6 +106,11 @@ export function parseFloweringRows(lines: Iterable<string>): FloweringTable {
     if (!Number.isInteger(month) || month < 1 || month > 12) { t.read.noMonth += n; continue; }
     const row: FloweringRow = { taxon: num(c[col.taxonkey]), accepted: num(c[col.acceptedtaxonkey]), species: num(c[col.specieskey]), month, n };
     if (!row.taxon && !row.accepted && !row.species) { t.read.noKey += n; continue; }
+    if (t.sided) {
+      const h = (c[col.hemisphere] ?? '').trim().replace(/^"|"$/g, '');
+      if (h === 'N' || h === 'S') row.side = h;
+      t.sided[h === 'N' ? 'north' : h === 'S' ? 'south' : 'unplaced'] += n;
+    }
     const i = t.rows.push(row) - 1;
     for (const k of new Set([row.taxon, row.accepted, row.species])) {
       if (!k) continue;
@@ -109,9 +127,14 @@ export function parseFloweringRows(lines: Iterable<string>): FloweringTable {
 /** The keys a page counts under: its own (less the keys given to other pages), and its other keys with their exceptions. */
 export interface PageKeys { own?: number; givenAway?: ReadonlySet<number>; extra: ReadonlyArray<{ key: number; except?: readonly number[] }> }
 
-/** The page's twelve counts, January first, and the keys that gave a row. Each row once. */
-export function countUnder(t: FloweringTable, k: PageKeys): { months: number[]; keys: number[] } {
+/**
+ * The page's twelve counts, January first, and the keys that gave a row. Each row once. Round 243: from a download that
+ * holds the side of the equator, the twelve on each side too (`north`, `south`); a row with no latitude is in `months` alone.
+ */
+export function countUnder(t: FloweringTable, k: PageKeys): { months: number[]; keys: number[]; north?: number[]; south?: number[] } {
   const months = Array(12).fill(0) as number[];
+  const north = t.sided ? (Array(12).fill(0) as number[]) : undefined;
+  const south = t.sided ? (Array(12).fill(0) as number[]) : undefined;
   const seen = new Set<number>();
   const gave = new Set<number>();
   const take = (key: number, ok: (r: FloweringRow) => boolean) => {
@@ -122,6 +145,8 @@ export function countUnder(t: FloweringTable, k: PageKeys): { months: number[]; 
       seen.add(i);
       gave.add(key);
       months[r.month - 1] += r.n;
+      if (r.side === 'N' && north) north[r.month - 1] += r.n;
+      else if (r.side === 'S' && south) south[r.month - 1] += r.n;
     }
   };
   const away = k.givenAway;
@@ -130,7 +155,7 @@ export function countUnder(t: FloweringTable, k: PageKeys): { months: number[]; 
     const ex = x.except?.length ? new Set(x.except) : undefined;
     take(x.key, (r) => !ex || (r.taxon !== undefined && !ex.has(r.taxon)));
   }
-  return { months, keys: [...gave].sort((a, b) => a - b) };
+  return { months, keys: [...gave].sort((a, b) => a - b), ...(north && south ? { north, south } : {}) };
 }
 
 /** The download as the page cites it: GBIF's key for it, its DOI, and the day GBIF made it. */
@@ -154,6 +179,8 @@ export interface FloweringGbifCounts {
   /** Pages whose count was the download's already, from the same download: passed by. */
   same: number;
   compared: Compared[];
+  /** Round 243: pages counted with some observation south of the equator (a download that holds the side). */
+  withSouth?: number;
 }
 
 const peak = (m: number[]) => m.indexOf(Math.max(...m));
@@ -187,12 +214,13 @@ export function fillFloweringGbif(store: DossierStore, t: FloweringTable, dl: Fl
       if (prev) { c.apiDropped++; if (!opts.dryRun) { delete d.flowering; store.write(file, d); } }
       continue;
     }
-    const { months, keys } = countUnder(t, k);
+    const { months, keys, north, south } = countUnder(t, k);
     if (months.every((n) => n === 0)) c.none++; else c.counted++;
     if (prev && !fromGbif(prev) && prev.months) c.compared.push(compare(d.key, d.name.scientific, prev.months, months));
-    if (fromGbif(prev) && prev.doi === dl.doi && prev.months.join() === months.join() && prev.keys.join() === keys.join()) { c.same++; continue; }
+    if (south?.some((n) => n > 0)) c.withSouth = (c.withSouth ?? 0) + 1;
+    if (fromGbif(prev) && prev.doi === dl.doi && prev.months.join() === months.join() && prev.keys.join() === keys.join() && `${prev.north}` === `${north}` && `${prev.south}` === `${south}`) { c.same++; continue; }
     if (opts.dryRun) continue;
-    d.flowering = { source: 'gbif', ...(k.own ? { key: k.own } : {}), keys, months, doi: dl.doi, made: dl.made, read: day };
+    d.flowering = { source: 'gbif', ...(k.own ? { key: k.own } : {}), keys, months, ...(north && south ? { north, south } : {}), doi: dl.doi, made: dl.made, read: day };
     store.write(file, d);
   }
   return c;
@@ -240,6 +268,7 @@ export function floweringGbifLine(c: FloweringGbifCounts, t: FloweringTable, dl:
   const apart = c.compared.filter(sharplyApart).length;
   return [
     `  the flowering download ${dl.key} (GBIF.org, ${dl.made}, https://doi.org/${dl.doi}): ${r.lines} rows read, ${r.rows} taken, ${r.observations} observations annotated flowers; left out: ${r.noMonth} with no month, ${r.notFlowers} annotated otherwise ("no flowers or fruits" and the like), ${r.noKey} with no key, ${r.bad} rows unreadable.`,
+    t.sided ? `  by the side of the equator: ${t.sided.north} observations north (a latitude of 0 or more), ${t.sided.south} south, ${t.sided.unplaced} with no latitude (in a page's whole only); ${c.withSouth ?? 0} pages counted with some south.` : `  the download holds no side of the equator (a download before round 243's query): each page's whole alone.`,
     `  ${c.pages} pages ${dryRun ? 'read (a dry run: nothing written)' : 'read'}: ${c.counted} counted, ${c.none} with no observation annotated flowers in the download, ${c.noKey} with no GBIF key, not counted${c.apiDropped ? ` (${c.apiDropped} of them held iNaturalist's API count, ${dryRun ? 'which the fill takes off' : 'taken off'})` : ''}; ${c.same} counted from this download before and passed by.`,
     `  compared with iNaturalist's API on the ${k.compared} pages it read: ${k.both} with counts from both, median ratio ${k.median.toFixed(2)}; of the ${k.big} with ${COMPARE_MIN} or more from the API, peak month within one month on ${f1(k.peakWithin1)}%, the months of a tenth of the year the same on ${f1(k.tenthSame)}%; of the ${k.over100} with over 100 from the API, ${f1(k.lostOver100)}% with none in the download; ${k.apiOnly} with some from the API and none from the download, ${k.gbifOnly} the other way; ${apart} sharply apart, listed.`
   ].join('\n');

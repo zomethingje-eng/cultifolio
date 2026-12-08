@@ -55,8 +55,10 @@ describe('r92a 1: the download asked', () => {
     expect(INAT_GBIF_DATASET).toBe('50c9509d-22c7-4a22-a47d-8c48425ef4a7');
     // On 7897f2a: FAILED. The query asked the plain key columns, which in GBIF's SQL table are the Catalogue of Life's
     // (docs/COLXR-87.md): `kingdomkey = 6` matched nothing, and GBIF's download of 15 November 2026 held no row.
+    // Round 243 (r243a): grouped by the side of the equator too, the CASE GBIF's validation accepted on 8 December 2026.
     const bb = 'occurrence.gbif_classification';
-    expect(FLOWERING_SQL).toBe(`SELECT ${bb}.taxonkey AS taxonkey, ${bb}.acceptedtaxonkey AS acceptedtaxonkey, ${bb}.specieskey AS specieskey, "month", reproductivecondition, COUNT(*) AS n FROM occurrence WHERE datasetkey = '50c9509d-22c7-4a22-a47d-8c48425ef4a7' AND ${bb}.kingdomkey = '6' AND reproductivecondition LIKE '%flowers%' GROUP BY ${bb}.taxonkey, ${bb}.acceptedtaxonkey, ${bb}.specieskey, "month", reproductivecondition`);
+    const side = "CASE WHEN decimallatitude < 0 THEN 'S' WHEN decimallatitude >= 0 THEN 'N' END";
+    expect(FLOWERING_SQL).toBe(`SELECT ${bb}.taxonkey AS taxonkey, ${bb}.acceptedtaxonkey AS acceptedtaxonkey, ${bb}.specieskey AS specieskey, "month", ${side} AS hemisphere, reproductivecondition, COUNT(*) AS n FROM occurrence WHERE datasetkey = '50c9509d-22c7-4a22-a47d-8c48425ef4a7' AND ${bb}.kingdomkey = '6' AND reproductivecondition LIKE '%flowers%' GROUP BY ${bb}.taxonkey, ${bb}.acceptedtaxonkey, ${bb}.specieskey, "month", ${side}, reproductivecondition`);
     expect(floweringRequest()).toEqual({ sendNotification: false, format: 'SQL_TSV_ZIP', sql: FLOWERING_SQL });
     expect(floweringRequest({ creator: 'someone', email: 'someone@example.org' })).toMatchObject({ creator: 'someone', notificationAddresses: ['someone@example.org'], format: 'SQL_TSV_ZIP' });
   });
@@ -156,7 +158,7 @@ describe('r92a 4: the fill', () => {
 });
 
 /** The fill's output for a run of `n` pages compared, `bad` of them a taxon mismatch, as the plans' reviews read it. */
-function output(o: { n: number; ratio?: number; bad?: number; noKey?: number; dryRun?: boolean }) {
+function output(o: { n: number; ratio?: number; bad?: number; noKey?: number; dryRun?: boolean; sided?: boolean }) {
   const rows = [HEAD];
   const pages: Record<string, unknown> = {};
   for (let i = 0; i < o.n; i++) {
@@ -169,7 +171,8 @@ function output(o: { n: number; ratio?: number; bad?: number; noKey?: number; dr
   }
   for (let i = 0; i < (o.noKey ?? 10); i++) pages[`n${i}.json`] = { key: `n${i}`, name: { scientific: `N${i}` }, ids: {} };
   for (let i = o.n + (o.noKey ?? 10); i < 48375; i++) pages[`z${i}.json`] = { key: `z${i}`, name: { scientific: `Z${i}` }, ids: { gbif: 1 } };
-  const t = parseFloweringRows(rows);
+  // Round 243: a download of the query since round 243 holds the side of the equator, a last column here (columns are read by name).
+  const t = parseFloweringRows(o.sided ? rows.map((r, i) => `${r}	${i ? 'N' : 'hemisphere'}`) : rows);
   const s = memStore(pages);
   const c = fillFloweringGbif(s, t, DL, '2026-11-16', (d) => (d.ids.gbif ? { own: d.ids.gbif, extra: [] } : { extra: [] }), { dryRun: o.dryRun ?? true });
   return floweringGbifLine(c, t, DL, o.dryRun ?? true);
@@ -198,8 +201,10 @@ describe('r92a 5: the plans', () => {
   it("the monthly refresh: the fill's own line read; a short run or a refusal stops it", { timeout: 60_000 }, () => {
     expect(monthly.map((s) => s.line.split(/\s+/).slice(0, 3).join(' '))).toEqual(['dossier --fill flowering-gbif', 'review Read the', 'dossier --index', 'upload', 'live-check']);
     const review = monthly[1];
-    expect(runChecks(review.expects, output({ n: 20, dryRun: false })).pass).toBe(true);
-    expect(runChecks(review.expects, output({ n: 20, dryRun: false, noKey: 1500 })).pass).toBe(false);
+    expect(runChecks(review.expects, output({ n: 20, dryRun: false, sided: true })).pass).toBe(true);
+    expect(runChecks(review.expects, output({ n: 20, dryRun: false, sided: true, noKey: 1500 })).pass).toBe(false);
+    // Round 243: a download asked before round 243's query holds no side, and stops the refresh.
+    expect(runChecks(review.expects, output({ n: 20, dryRun: false })).pass).toBe(false);
   });
   it('the daily plan no longer counts flowering; BHL keeps it alone', () => {
     const daily = parsePlan(readFileSync('scripts/corpus-plan-r87-daily.txt', 'utf8'));

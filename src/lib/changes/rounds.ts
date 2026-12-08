@@ -109,6 +109,16 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 243,
+    date: '2026-12-08',
+    reader: 'Flowering by month counts plants seen north and south of the equator apart, so two seasons are no longer drawn as one.',
+    lines: [
+      'Hydrangea macrophylla, from Japan, drew its tallest month in January: its southern summer, summed with the north.',
+      'Where both sides hold observations, a switch shows the other; your side first when the site knows where you are.',
+      'No month is moved: each side keeps the calendar it was seen in.'
+    ]
+  },
+  {
     n: 242,
     date: '2026-12-08',
     reader: 'More species pages give an English name from Wikidata, and three kinds of name that are not English names are refused.',
