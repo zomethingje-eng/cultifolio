@@ -37,7 +37,7 @@ const runs = (p: Project, line: string) => list(p.grep).every((r) => r.test(line
 describe('the run waits for an answer, not an open port (H3)', () => {
   it('each webServer names its front page by url, with no port, and allows the slow start its three minutes', async () => {
     const c = await config({});
-    expect(c.webServer).toHaveLength(2); // round 172: the second reads its corpus through the lookup files
+    expect(c.webServer).toHaveLength(3); // round 172: the second reads its corpus through the lookup files; round 243: the third stands in for the internet
     for (const w of c.webServer) {
       expect(w.port).toBeUndefined();
       expect(w.url).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/$/);
@@ -45,6 +45,7 @@ describe('the run waits for an answer, not an open port (H3)', () => {
     }
     expect(c.webServer[0].command).toMatch(/^npm run build && /); // the first builds; the second serves that build
     expect(c.webServer[1].command).toMatch(/^npx tsx scripts\/dev\/files-corpus\.ts \.wrangler\/state-files && npx wrangler dev .*--persist-to \.wrangler\/state-files/);
+    expect(c.webServer[2].command).toMatch(/^node scripts\/dev\/no-internet\.mjs \d+$/);
   });
 });
 

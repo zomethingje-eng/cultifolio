@@ -32,7 +32,16 @@ process.env.CULTIFOLIO_E2E_RUN ??= `${Date.now()}-${process.pid}`;
 const engines = enginesNamed(process.env.PW_BROWSERS, process.argv);
 if (engines.size) process.env.PW_BROWSERS = [...engines].join(',');
 // PW_CHROMIUM names a Chromium binary: it goes to the Chromium projects only, never to WebKit or Firefox.
-const chromiumLaunch = process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {};
+// A test asks nothing of the internet (round 243, after gates d and e; docs/GATE-FAILURES.md, NETWORK): the fixtures'
+// photographs are made-up addresses on the real hosts, and a page whose load waited on one the browser never had answered
+// timed out (six in Firefox in gate d, r86f U3 1b in Chromium's phone in gate e). Every browser sends every address but
+// the test servers' to a stand-in on NO_NET_PORT (scripts/dev/no-internet.mjs) that answers 502 at once; a closed port
+// was refused as fast in Chromium and Firefox, but WebKit on Windows took 2 s a refusal, one after another. A test that
+// wants an outside answer routes it, as before (routes answer before the proxy is asked). The browser's own newPage and
+// newContext inherit it, being the browser's.
+const NO_NET_PORT = PORT + 4;
+const OFFLINE = { proxy: { server: `http://127.0.0.1:${NO_NET_PORT}`, bypass: '127.0.0.1,localhost' } };
+const chromiumLaunch = { ...OFFLINE, ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}) };
 const iPhone = devices['iPhone 13'];
 // `@phone` runs a test on the phone projects as well as the desktop ones; `@phone-only` on the phone projects alone (a test
 // of the phone's own layout). /@phone\b/ matches both tags.
@@ -70,15 +79,15 @@ const FIREFOX_PACE = { workers: OWN_WORKERS.firefox };
 // of their run was kept but the last page's snapshot. PW_FIREFOX_TRACE names another mode.
 const FIREFOX_TRACE = { ...WEBKIT_TRACE, mode: (process.env.PW_FIREFOX_TRACE ?? 'retain-on-failure') as typeof WEBKIT_TRACE.mode };
 projects.push({ name: 'files', grep: FILES, use: { browserName: 'chromium', launchOptions: chromiumLaunch, baseURL: `http://127.0.0.1:${FILES_PORT}` } });
-if (engines.has('webkit')) projects.push({ name: 'webkit', grepInvert: [PHONE_ONLY, CHROMIUM_ONLY, FILES], use: { browserName: 'webkit', trace: WEBKIT_TRACE }, ...WEBKIT_PACE });
-if (engines.has('phone-webkit')) projects.push({ name: 'phone-webkit', grep: PHONE, grepInvert: [CHROMIUM_ONLY, FILES], use: { ...iPhone, trace: WEBKIT_TRACE }, ...WEBKIT_PACE });
+if (engines.has('webkit')) projects.push({ name: 'webkit', grepInvert: [PHONE_ONLY, CHROMIUM_ONLY, FILES], use: { browserName: 'webkit', trace: WEBKIT_TRACE, launchOptions: OFFLINE }, ...WEBKIT_PACE });
+if (engines.has('phone-webkit')) projects.push({ name: 'phone-webkit', grep: PHONE, grepInvert: [CHROMIUM_ONLY, FILES], use: { ...iPhone, trace: WEBKIT_TRACE, launchOptions: OFFLINE }, ...WEBKIT_PACE });
 // Round 243's gate d: six Firefox tests timed out on both tries, each with a page whose load waited on the internet. The
 // fixture's photographs are made-up addresses on the real hosts; r77c's page with scripts off (not routed) asked
 // img.cultifolio.com for nine, and one (inat/900) was never answered in Firefox, though curl had it in 0.1 s, so the
-// load never fired. A test asks nothing of the internet: every address but the test server's goes to a closed port
-// here, refused at once. A test that wants a photograph answered routes it, as before; the server's own calls are not
+// load never fired. A test asks nothing of the internet: every address but the test server's goes to the stand-in
+// (OFFLINE, above), answered at once. A test that wants a photograph answered routes it, as before; the server's own calls are not
 // the browser's and are not touched.
-const OFFLINE_FIREFOX = { 'network.proxy.type': 1, 'network.proxy.http': '127.0.0.1', 'network.proxy.http_port': 9, 'network.proxy.ssl': '127.0.0.1', 'network.proxy.ssl_port': 9, 'network.proxy.share_proxy_settings': true, 'network.proxy.no_proxies_on': '127.0.0.1, localhost', 'network.proxy.allow_hijacking_localhost': false, 'network.http.http3.enable': false };
+const OFFLINE_FIREFOX = { 'network.proxy.type': 1, 'network.proxy.http': '127.0.0.1', 'network.proxy.http_port': NO_NET_PORT, 'network.proxy.ssl': '127.0.0.1', 'network.proxy.ssl_port': NO_NET_PORT, 'network.proxy.share_proxy_settings': true, 'network.proxy.no_proxies_on': '127.0.0.1, localhost', 'network.proxy.allow_hijacking_localhost': false, 'network.http.http3.enable': false };
 if (engines.has('firefox')) projects.push({ name: 'firefox', grepInvert: [PHONE_ONLY, CHROMIUM_ONLY, FILES], use: { browserName: 'firefox', trace: FIREFOX_TRACE, launchOptions: { firefoxUserPrefs: OFFLINE_FIREFOX } }, ...FIREFOX_PACE });
 // The gate's two passes (5 December 2026; scripts/predeploy-order.mjs): PW_FIRST_FILES names the spec files the first pass
 // runs alone (the round's changed specs and the last gate's failed files) and PW_REST_FILES the same files for the second
@@ -113,10 +122,12 @@ export default defineConfig({
   // under a minute to over two (clearing the old output took 42 to 54 s), and 180 s ran out before the server answered
   // (round sixty-four, the PC's runs). Ten minutes is a budget for a slow disk, not a wait: the run starts the moment the
   // front page answers.
-  // The servers start in this order, so the second serves the build the first made.
+  // The servers start in this order, so the second serves the build the first made; the third is the stand-in for the
+  // internet (round 243, OFFLINE), which answers its own front page and nothing else.
   webServer: [
     { command: `${BUILD}node scripts/dev/fresh-state.mjs && npx wrangler dev --port ${PORT} --inspector-port ${INSPECTOR_PORT} --var E2E_OFFLINE:1 --var EDITOR_KEY_HASH:${E2E_EDITOR_HASH} --var GROWERS_PER_ADDRESS:1000 --var DESK_FAILS_PER_HOUR:1000 --var REFERENCE_PER_ADDRESS:100000`, url: `http://127.0.0.1:${PORT}/`, reuseExistingServer: !!process.env.PW_REUSE, timeout: 600000 },
-    { command: `npx tsx scripts/dev/files-corpus.ts .wrangler/state-files && npx wrangler dev --port ${FILES_PORT} --inspector-port ${FILES_INSPECTOR_PORT} --persist-to .wrangler/state-files --var E2E_OFFLINE:1 --var EDITOR_KEY_HASH:${E2E_EDITOR_HASH} --var GROWERS_PER_ADDRESS:1000 --var DESK_FAILS_PER_HOUR:1000 --var REFERENCE_PER_ADDRESS:100000`, url: `http://127.0.0.1:${FILES_PORT}/`, reuseExistingServer: !!process.env.PW_REUSE, timeout: 600000 }
+    { command: `npx tsx scripts/dev/files-corpus.ts .wrangler/state-files && npx wrangler dev --port ${FILES_PORT} --inspector-port ${FILES_INSPECTOR_PORT} --persist-to .wrangler/state-files --var E2E_OFFLINE:1 --var EDITOR_KEY_HASH:${E2E_EDITOR_HASH} --var GROWERS_PER_ADDRESS:1000 --var DESK_FAILS_PER_HOUR:1000 --var REFERENCE_PER_ADDRESS:100000`, url: `http://127.0.0.1:${FILES_PORT}/`, reuseExistingServer: !!process.env.PW_REUSE, timeout: 600000 },
+    { command: `node scripts/dev/no-internet.mjs ${NO_NET_PORT}`, url: `http://127.0.0.1:${NO_NET_PORT}/`, reuseExistingServer: !!process.env.PW_REUSE, timeout: 180000 }
   ],
   // en-GB: the tests read metric figures; an en-US browser would be served Fahrenheit and inches on its first visit (by design).
   use: { baseURL: `http://127.0.0.1:${PORT}`, locale: 'en-GB' },

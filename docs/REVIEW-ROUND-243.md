@@ -102,4 +102,11 @@ stops 176; the clock runs; the real clock is back after.
   playwright.config.ts); the six then passed 18 of 18. r243b (new): a species page whose photographs are on the real
   hosts loads with scripts off within 15 s in Firefox; with the guard taken off it failed.
 - The nightly removed and r173a fixed (the owner's question of 8 December): see the commit d81d0b9.
+- Gate e (stopped 30 minutes in, when it could no longer pass): r86f U3 1b in Chromium's phone passed only on its retry,
+  /?view=mine drawn whole and its load never fired: the same cause in a second engine. The guard now covers every engine:
+  each browser's proxy is a stand-in (scripts/dev/no-internet.mjs, started as the run's third server and awaited by its
+  answer like the others) that answers every outside address with 502 at once. A closed port was tried first and failed
+  r243b in WebKit: on Windows each refused connection took 2 s, one after another (the species page with scripts off,
+  18.5 s); with the stand-in, 0.67 s. r243b (renamed r243b-offline) runs in every engine; r63h holds the third server.
+  The failed specs (r86f, r77c, r82u, r84e, r84u, r87c), r82o-csp, r64f and r243b: 212 passed in five engines, first try.
 
