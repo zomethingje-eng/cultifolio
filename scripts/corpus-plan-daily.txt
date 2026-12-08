@@ -10,6 +10,9 @@ each-day
 dossier --grow 1000
 if-exists grow-keys.txt dossier --keys grow-keys.txt --grid climate --bulk bulk --skip inat
 dossier --fill elsewhere
+# Round 242: the English names of the pages GBIF gives none, from each page's Wikidata item (the new pages of the day
+# among them), by the rule of src/lib/dossier/wikidata-names.ts; a query not answered carries on in the next run.
+daily dossier --fill wikidata-names --keyed
 daily dossier --fill inat
 daily dossier --fill bhl
 daily dossier --fill openalex --bulk bulk

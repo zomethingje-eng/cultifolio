@@ -109,6 +109,16 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 242,
+    date: '2026-12-08',
+    reader: 'More species pages give an English name from Wikidata, and three kinds of name that are not English names are refused.',
+    lines: [
+      "Pages that GBIF gives no English name now read their Wikidata item's English names, by the rule other pages use.",
+      'Refused, and said in the record: a genus from one of Kew\'s names for the species, named alone.',
+      'Refused too: a name with an accented capital inside a word, and a name that gives a genus twice.'
+    ]
+  },
+  {
     n: 241,
     date: '2026-12-08',
     reader: 'On a phone, the row of sections on a species page marks the section you are reading and keeps its tab in view.',

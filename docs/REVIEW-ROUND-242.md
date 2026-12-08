@@ -1,0 +1,60 @@
+# Round 242: English names from Wikidata for the pages GBIF gives none (8 December 2026)
+
+Round 240's measure (the second review's 87): of the 1,000 species the growers' list counts most, 30 had no English name
+from any source, each with a GBIF key under which GBIF gives none. A page with a GBIF key was never asked Wikidata's
+names: `--fill wikidata-names --keyed`, built in round eighty and left off then by the owner's decision, offered again in
+round 86 ("the owner's to decide"). Since round 176 the rule refuses the generic nouns, shared names and debris round
+eighty's worry was about. Decided here under the owner's standing word to decide design choices on the best
+recommendation, with the evidence below; reversible (a fill without the keyed pages, or GBIF giving a page an English
+name, takes Wikidata's away).
+
+## The dry run (8 December 2026, round 239's code, nothing written)
+
+`npm run dossier -- --fill wikidata-names --keyed --dry-run` over the corpus as the daily run of 8 December left it:
+64,372 pages read, 3,205 without a GBIF key, 31,923 with one and no English name from GBIF; 927 would take English names
+from Wikidata (829 of them would show one); 1,600 pages not checked (query.wikidata.org answered 502), to be asked again.
+
+Of the 30 most-grown pages with no English name, 8 would take one: Ixora coccinea "Scarlet jungleflame", Murraya
+paniculata "Orange jasmine", Clivia miniata "Bush lily", Chrysanthemum morifolium "Florist's daisy", Fremontodendron
+californicum "California flannelbush", Eucalyptus camaldulensis "River redgum", Hippeastrum puniceum "Barbados lily",
+and Philodendron bipinnatifidum "Thaumatophyllum", which is not an English name. Most of the other 22 were among the
+1,600 not answered (Eriobotrya japonica, the loquat, among them).
+
+Read by hand, the 927: most are Wikidata's English statements as written, many orchids' descriptive names from the
+English Wikipedia's articles ("Spotted Cattleya", "Quite Small Phalaenopsis"). They are the item's own English names,
+by the rule every page without a key has been read by since round eighty, and are kept (rule 3: matched by rule; the page
+says they are Wikidata's). Three kinds are not names:
+
+1. **"Thaumatophyllum"** for Philodendron bipinnatifidum: a genus, the genus of Kew's name Thaumatophyllum
+   bipinnatifidum. The rule refused a genus named alone only where the reference holds a species under it.
+2. **"Buglosse crÈpue"** for Anchusa crispa, stated as English: French, mis-encoded (an accented capital inside a word).
+3. **"False Epidendrum Epidendrum"** for Epidendrum pseudepidendrum: a genus given twice.
+
+## What changed
+
+- `src/lib/dossier/wikidata-names.ts`: refused, each said in the record with why: a genus of one of Kew's names for the
+  species (and its older names), named alone ("a genus named alone"); a name with an accented capital after a small
+  letter inside a word ("mis-encoded (an accented capital inside a word)"); a name that gives a genus of the reference,
+  or its own, twice ("a genus given twice"). Only a genus: an English name may give a word of its own twice ("Never
+  never plant"); a plain capital inside a word stays ("McCutcheon's grevillea").
+- Over every page that holds names from Wikidata now (321 pages, 409 names), the new rules refuse one: Myrica faya's
+  "Faya", the genus of Kew's name Faya fragifera named alone; its next fill takes it away and says why.
+- `scripts/corpus-plan-daily.txt`: `daily dossier --fill wikidata-names --keyed` after the registers fill (`--fill elsewhere`), so the day's
+  new pages and those not answered are asked each day; one not answered carries on in the next run and does not hold
+  the upload.
+- /about/how: the refused names, and the keyed pages' names from Wikidata since 8 December 2026 (it said "Pages with a
+  GBIF key take no names from Wikidata").
+- /changes: round 242's entry.
+
+## Tests
+
+- r242a (new): the three refused with why, and "McCutcheon's grevillea", "Great Barrier Island kānuka", "Oʻahu
+  soapberry", "Fire on the mountain", "Kiss-me-quick", "Mrs. Sander's Dendrobium" and "Never never plant" kept. FAILED
+  on 4d9705d, 3 of 4 (each taken).
+- r110b: the daily plan's steps, the names fill one of the day's fills.
+- r80n, r86s, r110b, r242a, the about tests and corpus-step's: 34 files, 367 passed, 2 skipped.
+
+## Corpus
+
+After the deploy: the dry run again on this round's code (the 1,600 asked again), then the fill, the index, the upload
+and the live check; from the next day the daily plan carries it.

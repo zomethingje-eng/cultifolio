@@ -13,9 +13,12 @@
  *       - a statement Wikidata ranks deprecated;
  *       - a name with a letter outside the Latin script;
  *       - the species' scientific name, or one of Kew's names for it, written as an English one;
- *       - a genus named on its own: the species' own genus, a genus of the reference, or a genus English uses as a
- *         noun (`bareGenus`), since for a page without any other source of names it would be the headline;
- *       - a scientific name the reference holds as another of its species ("Babiana odorata").
+ *       - a genus named on its own: the species' own genus, a genus of the reference, the genus of one of Kew's names
+ *         for it ("Thaumatophyllum" for Philodendron bipinnatifidum; round 242), or a genus English uses as a noun
+ *         (`bareGenus`), since for a page without any other source of names it would be the headline;
+ *       - a scientific name the reference holds as another of its species ("Babiana odorata");
+ *       - (round 242) a name mis-encoded, an accented capital inside a word ("Buglosse crÈpue"), and a name that gives
+ *         a genus twice ("False Epidendrum Epidendrum"; a word of English's own given twice stays, "Never never plant").
  *   - **Taken:** each other name, as a row of the page's common names (`source` "Wikidata"), so the common-name rule
  *     every page reads them by (`englishNames`) puts them in order and shows them, as it does GBIF's: a comma list
  *     split, spellings pooled, a generic noun never the headline, another genus set back, capitals as a source gave them.
@@ -142,10 +145,26 @@ export interface WdNameScope {
 
 const LATIN = /^[\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]*$/u;
 const binomialOf = (s: string) => s.replace(/^×\s*/, '').split(/\s+/).slice(0, 2).join(' ');
+/**
+ * Round 242: a capital with an accent inside a word, after a small letter ("Buglosse crÈpue"): text mis-encoded
+ * somewhere on its way, and not a name as anyone writes it. Plain capitals inside a word stay ("McCutcheon's").
+ */
+const MISENCODED = /\p{Ll}(?=\p{Lu})[^\x00-\x7f]/u;
+/**
+ * Round 242: a genus given twice in one name ("False Epidendrum Epidendrum"), its own or another of the reference's. Only
+ * a genus: an English name may give a word of its own twice ("Never never plant").
+ */
+const repeatsGenus = (name: string, genera: ReadonlySet<string>) => {
+  const ws = name.toLowerCase().split(/[\s-]+/).map((w) => w.replace(/[^a-z]/g, '')).filter((w) => genera.has(w));
+  return new Set(ws).size < ws.length;
+};
+/** The genera of a species' own names (Kew's, and its older ones): "Thaumatophyllum" for Philodendron bipinnatifidum. */
+const ownGenera = (names: readonly string[]) => new Set(names.map((n) => n.replace(/^×\s*/, '').split(/\s+/)[0]?.toLowerCase().replace(/[^a-z]/g, '')).filter((w): w is string => !!w));
 
 /** The rule above, over one item's statements. */
 export function wikidataNames(statements: readonly WdNameStatement[], scope: WdNameScope): WdNames {
   const own = new Set([scope.scientific, ...(scope.synonyms ?? [])].map((n) => nameKey(binomialOf(n))).filter(Boolean));
+  const genera = new Set([...(scope.genera ?? []), ...ownGenera(scope.synonyms ?? [])]);
   const refused: WdNames['refused'] = [];
   const kept: WdNameStatement[] = [];
   for (const s of statements) {
@@ -155,7 +174,9 @@ export function wikidataNames(statements: readonly WdNameStatement[], scope: WdN
       s.rank === 'deprecated' ? 'ranked deprecated in Wikidata'
       : !LATIN.test(name) ? 'not in the Latin script'
       : own.has(nameKey(name)) ? 'the scientific name'
-      : bareGenus(name, { genus: scope.scientific, genera: scope.genera }) ? 'a genus named alone'
+      : bareGenus(name, { genus: scope.scientific, genera }) ? 'a genus named alone'
+      : MISENCODED.test(name) ? 'mis-encoded (an accented capital inside a word)'
+      : repeatsGenus(name, new Set([...genera, binomialOf(scope.scientific).split(' ')[0].toLowerCase()])) ? 'a genus given twice'
       : /^\p{Lu}\p{Ll}+ \p{Ll}+$/u.test(name) && scope.heldElsewhere?.(name) ? 'a scientific name this reference holds as another species'
       : undefined;
     if (why) { if (!refused.some((r) => r.name === name)) refused.push({ name, why }); continue; }
