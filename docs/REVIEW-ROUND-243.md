@@ -90,3 +90,16 @@ the clock running on from there, and the real clock back when it ends (`atWindow
 tests/unit/helpers/window-start.ts). r243c (new): begun 100 ms before a boundary, the walk stays in one window and
 stops 176; the clock runs; the real clock is back after.
 
+## Gates c and d (8 December 2026)
+
+- Gate c: 3,667 passed; r189b 4 and r67p P6 in WebKit passed only on their retry, first sightings. Gates a and c ran
+  beside my own svelte-check, unit runs and component screenshots in the same tree; gate d ran with nothing beside it.
+- Gate d: 3,643 passed; six Firefox tests timed out on both tries (r77c, r82u 2, r84e 6, r84u P4 and A13, r87c 7), each
+  a page whose load waited on the internet. The fixture's photographs are made-up addresses on the real hosts; r77c's
+  trace showed nine asked of img.cultifolio.com by the page with scripts off and one never answered in Firefox, though
+  curl had it in 0.1 s. Alone, four of the six failed in one run and none in the next. The guard: Firefox's tests ask
+  nothing of the internet, every address but the test server's refused at once (`OFFLINE_FIREFOX`,
+  playwright.config.ts); the six then passed 18 of 18. r243b (new): a species page whose photographs are on the real
+  hosts loads with scripts off within 15 s in Firefox; with the guard taken off it failed.
+- The nightly removed and r173a fixed (the owner's question of 8 December): see the commit d81d0b9.
+

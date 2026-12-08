@@ -72,7 +72,14 @@ const FIREFOX_TRACE = { ...WEBKIT_TRACE, mode: (process.env.PW_FIREFOX_TRACE ?? 
 projects.push({ name: 'files', grep: FILES, use: { browserName: 'chromium', launchOptions: chromiumLaunch, baseURL: `http://127.0.0.1:${FILES_PORT}` } });
 if (engines.has('webkit')) projects.push({ name: 'webkit', grepInvert: [PHONE_ONLY, CHROMIUM_ONLY, FILES], use: { browserName: 'webkit', trace: WEBKIT_TRACE }, ...WEBKIT_PACE });
 if (engines.has('phone-webkit')) projects.push({ name: 'phone-webkit', grep: PHONE, grepInvert: [CHROMIUM_ONLY, FILES], use: { ...iPhone, trace: WEBKIT_TRACE }, ...WEBKIT_PACE });
-if (engines.has('firefox')) projects.push({ name: 'firefox', grepInvert: [PHONE_ONLY, CHROMIUM_ONLY, FILES], use: { browserName: 'firefox', trace: FIREFOX_TRACE }, ...FIREFOX_PACE });
+// Round 243's gate d: six Firefox tests timed out on both tries, each with a page whose load waited on the internet. The
+// fixture's photographs are made-up addresses on the real hosts; r77c's page with scripts off (not routed) asked
+// img.cultifolio.com for nine, and one (inat/900) was never answered in Firefox, though curl had it in 0.1 s, so the
+// load never fired. A test asks nothing of the internet: every address but the test server's goes to a closed port
+// here, refused at once. A test that wants a photograph answered routes it, as before; the server's own calls are not
+// the browser's and are not touched.
+const OFFLINE_FIREFOX = { 'network.proxy.type': 1, 'network.proxy.http': '127.0.0.1', 'network.proxy.http_port': 9, 'network.proxy.ssl': '127.0.0.1', 'network.proxy.ssl_port': 9, 'network.proxy.share_proxy_settings': true, 'network.proxy.no_proxies_on': '127.0.0.1, localhost', 'network.proxy.allow_hijacking_localhost': false, 'network.http.http3.enable': false };
+if (engines.has('firefox')) projects.push({ name: 'firefox', grepInvert: [PHONE_ONLY, CHROMIUM_ONLY, FILES], use: { browserName: 'firefox', trace: FIREFOX_TRACE, launchOptions: { firefoxUserPrefs: OFFLINE_FIREFOX } }, ...FIREFOX_PACE });
 // The gate's two passes (5 December 2026; scripts/predeploy-order.mjs): PW_FIRST_FILES names the spec files the first pass
 // runs alone (the round's changed specs and the last gate's failed files) and PW_REST_FILES the same files for the second
 // pass to leave out; PW_SKIP_BUILD has the second pass's server serve the build the first made (its state is reset all

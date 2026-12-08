@@ -3,7 +3,7 @@
 The owner's rule of 6 December 2026: every real failure of a whole gate (a test failed on its retry, or passed only on
 its retry, so the strict run failed) gets one line here with its cause and its fix. A cause seen twice gets a guard (a
 test or a check that fails before the gate) in the round that sees it the second time. Every round reads this file
-before it plans. Kinds: BUDGET (a limit moved), HYDRATION (a tap or a read before the page started), LATE DRAW (something
+before it plans. Kinds: NETWORK (a test that waited on the internet), BUDGET (a limit moved), HYDRATION (a tap or a read before the page started), LATE DRAW (something
 drawn after the first paint moved the page), ENGINE (one engine's metrics or behaviour), LOAD (a test near its time under
 the gate's load), TEST (the test itself was wrong).
 
@@ -44,6 +44,7 @@ the gate's load), TEST (the test itself was wrong).
 | round 243's gate b | r60-review-server "/48" | unit | CLOCK | a walk of 200 requests on the real clock across 17:40:00 UTC, a boundary of the server's ten-minute rate windows, counted two windows: 160 stopped where one window stops 176. The same walk on the real clock stood in r213e, r61h, r82o and sync-hardening | round 243: every such test starts one second into a window (`atWindowStart`, tests/unit/helpers/window-start.ts; r243c) |
 | round 243's gate c | r189b 4 | webkit | LOAD (one sighting) | the species page's loss offer for a dead plant (`#write-gone`) not drawn within 10 s of pressing Write a report; it waits on the collection opening and on `./moments` loaded on demand (FromGrowers.svelte); its retry 5.5 s | none yet: a second sighting gets a guard (the offer drawn without the chunk, or the test waiting for the collection) |
 | round 243's gate c | r67p P6 | webkit | LOAD (one sighting) | the menu opened on /plants with no link marked the current page within 10 s; its retry 3.0 s. Gate c ran beside my own svelte-check, unit runs and component screenshots in the same tree, as r189b 4 did: load the gate does not have alone | gate d run with nothing beside it; a second sighting gets a guard |
+| round 243's gate d | r77c, r82u 2, r84e 6, r84u P4 and A13, r87c 7 | firefox | NETWORK | each timed out at 30 s on both tries: a page whose load waited on the internet. The fixture's photographs are made-up addresses on the real hosts; r77c's page with scripts off (not routed) asked img.cultifolio.com for nine and one was never answered in Firefox (curl: 0.1 s). Alone, four of six failed in one run, none in the next | round 243: Firefox's tests ask nothing of the internet, every address but the test server's refused at once (OFFLINE_FIREFOX, playwright.config.ts); the six 18 of 18; r243b fails with the guard off |
 
 Repeated causes and their guards:
 - HYDRATION (r84g, smoke-3:1335, and before them smoke-3:1254 in round 62): a unit test that fails on a spec tapping
