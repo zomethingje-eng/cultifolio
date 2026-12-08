@@ -24,7 +24,7 @@ test('r243b: with scripts off, a species page whose photographs are on the real 
 });
 
 test('r243b: an outside address is refused at once; the test server answers', async ({ page }) => {
-  await page.goto('/about');
+  await page.goto('/about'); // before the start, on purpose: the fetch below asks nothing of the page, only of the browser's network
   const outside = await page.evaluate(async () => {
     const t = performance.now();
     try { await fetch('https://img.cultifolio.com/inat/900/medium.jpg', { mode: 'no-cors', cache: 'no-store' }); return { ok: true, ms: performance.now() - t }; }

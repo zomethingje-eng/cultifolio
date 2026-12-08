@@ -109,4 +109,6 @@ stops 176; the clock runs; the real clock is back after.
   r243b in WebKit: on Windows each refused connection took 2 s, one after another (the species page with scripts off,
   18.5 s); with the stand-in, 0.67 s. r243b (renamed r243b-offline) runs in every engine; r63h holds the third server.
   The failed specs (r86f, r77c, r82u, r84e, r84u, r87c), r82o-csp, r64f and r243b: 212 passed in five engines, first try.
-
+- Gate f stopped at its unit tests: r214a 3 (no spec reads a page before it has started) found r243b's second test's
+  goto unmarked. Its fetch asks nothing of the page, only of the browser's network: marked "before the start, on
+  purpose". The whole unit suite, 7,947 passed.
