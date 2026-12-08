@@ -80,3 +80,24 @@ site's files while the build read the download from the same disk. A first sight
 
 After the deploy: the dry run again on this round's code (the 1,600 asked again), then the fill, the index, the upload
 and the live check; from the next day the daily plan carries it.
+
+## The corpus step (8 December 2026, bulk/r240/corpus-plan-r240b.txt, not committed)
+
+Round 242 deployed (main 0867287, live check 26 of 26; its gate b 3,080, every test first time in every engine). Then:
+
+- k2916959 built again (15 min): Wikidata's item Q21379795 kept, `gbif.vernacular` "names fetched 2026-12-08; 180 read
+  under GBIF's key 5394163 (Taraxacum officinale Weber ex F.H.Wigg.), which the hand list gives this page", 15 English
+  names, 235 open records in range, a climate; 0 photographs, as before. No drops.
+- The dry run on this round's code: 967 pages would take names (873 shown); the four refused as meant (thaumatophyllum,
+  Faya, Buglosse crÈpue, False Epidendrum Epidendrum), and with them "Cactus" on five cacti (Kew's Linnaean names under
+  Cactus) and "monadenium" for Euphorbia lugardiae; 1,000 not checked (timeouts). The 32 other pages that took names in
+  the first run and not here were all among those not answered. 82 more read by hand; "Bromeliad" on six Vriesea and
+  "Bamboo" are one-word names other species of their genus share, which the index does not let head a page.
+- The fill: 999 pages given English names from Wikidata (904 now show one), 33,641 whose item holds none the rule takes,
+  488 with no item taken, 34,699 dossiers written (the record of each page asked); the index (corpus 23fe7d121db04719),
+  the photographs, the upload, the live check, the announce.
+- Live after it: "dandelion" and "common dandelion" give Taraxacum sect. Taraxacum first, headed "Common dandelion";
+  "river redgum" Eucalyptus camaldulensis; "bush lily" Clivia miniata; Camellia sasanqua headed "Sasanqua camellia".
+  "loquat" gives Eriobotrya japonica first, still with no English name: its item was among the 1,000 not answered, and
+  the daily plan's fill asks it again.
+

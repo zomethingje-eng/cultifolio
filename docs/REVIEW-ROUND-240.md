@@ -66,3 +66,8 @@ English name, or failing one, the English name the most sources give in its reco
 
 The dandelion page is rebuilt with this round's builder and the index made again after the deploy. Neither the heading
 nor the search changes on the live site before then.
+
+Done 8 December 2026 (docs/REVIEW-ROUND-242.md, its corpus step): the first rebuild stopped on Wikidata's timeout and
+was put back from its backup, and showed the build's names mark writing over this round's words (fixed in round 242);
+the second kept its item and the words. Live: "dandelion" gives the page first, headed "Common dandelion". The --keyed
+fill was decided and run in round 242 (999 pages given English names).
