@@ -27,7 +27,15 @@ Rule 5: the /about/how sentence above, read by r239a against the switch.
 
 The 7 December img step logged "img (leads): 103071 wanted ... 0 left"; bulk/img/q80-done.txt held 103,079 lines. The
 bucket proof (every `q80/` path the pages would ask, from the copy step's own list, against a listing of the bucket's
-`q80/` prefix) is taken after the 8 December daily run and written below before the gate.
+`q80/` prefix) is taken after the 8 December daily run and written below before the deploy.
+
+Taken 8 December 2026 at 00:15 EST, after the gate (it ran beside the daily run) and before the deploy. The daily run's
+img step: "104549 wanted, 103071 up before this run, 1474 up this run (1437 made at quality 80, 37 kept as they were;
+406 MB to 121 MB), 4 with no copy yet, 0 not answered; 4 left". `rclone lsf r2img:cultifolio-img/q80 -R --files-only`:
+104,553 files. Against it, `wantedOf` of round 239's code over the corpus as that run left it: 104,549 `q80/` paths
+wanted, 104,545 in the bucket, 4 not there, and none of those four has a copy of its photograph up at all (bulk/img/
+done.txt), so their pages asked for a file not there before round 239 as after it; 0 not there with the photograph's
+copy up. The gate: 3,080 passed, 40 skipped, every test on its first try in every engine (1.6 h, merge9 at a60904ac).
 
 ## Measured
 
@@ -37,7 +45,9 @@ whose largest paint is the lead, `inat/700229466/medium.jpg` (281 kB as made, 44
 
 - Before, the live page as served: largest paint 7,268, 7,196 and 6,240 ms.
 - The same page with that one request answered by the `q80/` copy: 3,360, 3,648 and 4,204 ms.
-- After the deploy, the page as served: written below.
+- After the deploy (main bcc203f9, version 1bcd5a26, 8 December 2026; live check 26 of 26, the phone lead 200 at quality
+  80), the page as served, the same profile, the PC idle: 4,104, 3,156 and 3,380 ms, the largest paint
+  `q80/inat/700229466/medium.jpg`.
 
 ## Tests
 
