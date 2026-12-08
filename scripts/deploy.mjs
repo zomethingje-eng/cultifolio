@@ -6,12 +6,11 @@
 // `npm run deploy` stays as it was, and runs everything. Each step stops the deploy at its first failure and says which.
 import { spawnSync } from 'node:child_process';
 import { treeMark, readStamp, deploySteps } from './deploy-stamp.mjs';
-import { nightlyNote } from './nightly-note.mjs';
 import { versionsOf, lastDeployed, compare, keepDeployed } from './deploy-versions.mjs';
 
 const root = process.cwd();
-// Round 174: the last night's whole suite, read before every deploy (the smoke tier gates it; the whole suite blocks nothing).
-await nightlyNote(root);
+// Round 243: no nightly to read. Since 5 December 2026 (the owner's rule) the whole suite passes in every engine on the PC
+// before every deploy, so round 174's nightly run on GitHub (and its note here) ran the same tests a second time.
 // Round 197 (79.2): the storage, fold-rule and backup versions of the build it replaces and of this one.
 const versions = versionsOf(root);
 for (const line of compare(lastDeployed(root), versions).lines) console.log(line);

@@ -58,12 +58,11 @@ browser tests (`tests/e2e/smoke-tier.txt`: the paths a grower or a reader takes,
 files among them) in every engine, strict: a test that passes only on its retry fails it. It ends "the deploy may go
 ahead" and stamps the code, and `node scripts/deploy.mjs` then leaves out svelte-check and the unit tests for that code.
 
-The whole suite no longer blocks a deploy. It runs every night on GitHub (`.github/workflows/nightly.yml`, 06:30 UTC,
-the app tier, strict); a failure, or a test that passed only on its retry, fails the run and GitHub emails the owner,
-with the report kept a week as the run's artifact. `node scripts/deploy.mjs` prints the last night's result first; a
-WARNING there is read and fixed (or said why not) before the deploy. `--tier=app` stays for a round that wants the whole
-suite on the PC before it ships (a change to the sync engine, the storage version, or the service worker's caching), and
-the round's record says which tier it passed.
+Since 5 December 2026 (the owner's rule: "nothing deploys without the full gate passing in every browser") the gate
+before every deploy is `--tier=app`, the whole suite in every engine, strict; the smoke tier stays as a quick check,
+never as the gate. Round 174's nightly run of the whole suite on GitHub (`.github/workflows/nightly.yml`) and the note
+`node scripts/deploy.mjs` printed from it were removed in round 243: they ran a second time what the PC now runs before
+every deploy, and failed each night from 4 to 8 December, emailing the owner.
 
 Away from the PC, also since round 174: the type check and the unit tests run on every push (`checks.yml`), and the live
 check runs every hour against cultifolio.com (`live-check.yml`, checked once more two minutes after a failure before the

@@ -216,8 +216,12 @@ describe('r173a 8: /about/how names every host the server asks, and counts them'
     const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
     // The code the Worker runs: the server's modules, the weather's, and every server route. Not the build (src/lib/dossier),
     // which runs on the owner's PC, and not the pages' markup.
-    const files = [...walk('src/lib/server'), ...walk('src/lib/weather'), ...walk('src/routes').filter((f) => /[\/]\+(page|layout)?\.?server\.ts$|[\/]\+server\.ts$/.test(f))].filter((f) => f.endsWith('.ts') && !/\.well-known/.test(f));
-    const own = new Set(['cultifolio.com', 'cache.cultifolio']);
+    const files = [...walk('src/lib/server'), ...walk('src/lib/weather'), ...walk('src/routes').filter((f) => /[\\/]\+(page|layout)?\.?server\.ts$|[\\/]\+server\.ts$/.test(f))].filter((f) => f.endsWith('.ts') && !/\.well-known/.test(f));
+    // Round 243: the routes were never read on Windows (the filter took "/" alone, and Windows joins with a backslash), so on the
+    // PC this passed with no route read; on GitHub's Linux it read them, met /api/units's own base for a return address
+    // ("cultifolio.invalid", a name that never resolves, asked nothing) and failed every push from 5 December 2026.
+    const own = new Set(['cultifolio.com', 'cache.cultifolio', 'cultifolio.invalid']);
+    expect(files.some((f) => /api[\\/]units[\\/]\+server\.ts$/.test(f))).toBe(true); // the routes are read, on every system
     const hosts = new Set(files.flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/https:\/\/([a-z0-9.-]+\.[a-z]+)/g)].map((m) => m[1])).filter((h) => !own.has(h)));
     expect([...hosts].sort()).toEqual(['api.gbif.org', 'api.met.no', 'api.weather.gov', 'nominatim.openstreetmap.org', 'yandex.com']);
     const page = readFileSync('src/routes/about/how/+page.svelte', 'utf8');

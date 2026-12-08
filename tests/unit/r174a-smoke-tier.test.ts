@@ -13,14 +13,13 @@
  * TypeError, not "live-check FAILED").
  */
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:net';
 import { readSmoke, smokeGrep, smokeLines } from '../../scripts/smoke-tier.mjs';
 import { runScope, closingLine } from '../../scripts/predeploy-scope.mjs';
 import { stampFor, deploySteps } from '../../scripts/deploy-stamp.mjs';
-import { nightlyWords, repoOf } from '../../scripts/nightly-note.mjs';
 
 const E2E = 'tests/e2e';
 /** Every test title in the specs, as written: a template's text up to its first `${`. */
@@ -84,15 +83,15 @@ describe('away from the PC', () => {
     expect(y).toMatch(/workflow_dispatch/);
     expect(y).not.toMatch(/@[a-z0-9-]+\.[a-z]{2,}/i); // no address of anyone's
   });
-  it('the type check and the unit tests run on every push; the whole suite every night', () => {
+  it('the type check and the unit tests run on every push; the whole suite on the PC before a deploy, not every night', () => {
     const c = wf('checks.yml');
     expect(c).toMatch(/on:\n {2}push:\n {2}pull_request:/);
     expect(c).toMatch(/run: npm run check -- --threshold error/);
     expect(c).toMatch(/run: npm test/);
     expect(c).toMatch(/libarchive-tools/);
-    const n = wf('nightly.yml');
-    expect(n).toMatch(/schedule:/);
-    expect(n).toMatch(/node scripts\/predeploy\.mjs --tier=app/);
+    // Round 243: the nightly (round 174) is gone. The owner's rule of 5 December 2026 runs the whole suite on the PC before
+    // every deploy; the nightly ran it again on GitHub, failed each night from 4 to 8 December, and emailed the owner.
+    expect(existsSync('.github/workflows/nightly.yml')).toBe(false);
   });
   it('the live check fails with its own line when the site does not answer', async () => {
     // A port this machine just held and let go: nothing answers on it.
@@ -101,21 +100,5 @@ describe('away from the PC', () => {
     expect(r.status).toBe(1);
     expect(r.stderr).toContain(`live-check FAILED: http://127.0.0.1:${port} did not answer (ECONNREFUSED`);
     expect(r.stderr).not.toMatch(/triggerUncaughtException/);
-  });
-});
-
-describe('the deploy reads the last night first', () => {
-  const run = (o: object) => ({ workflow_runs: [{ status: 'completed', conclusion: 'success', created_at: '2026-12-04T06:30:12Z', head_sha: 'abcdef1234', html_url: 'https://github.com/o/r/actions/runs/1', ...o }] });
-  it('says a pass, a failure with its address, a run in progress, and none', () => {
-    expect(nightlyWords(run({}))).toBe('nightly: the whole suite passed in every engine (2026-12-04 06:30 UTC, abcdef1)');
-    expect(nightlyWords(run({ conclusion: 'failure' }))).toMatch(/^nightly: WARNING the whole suite did not pass \(failure; .*https:\/\/github\.com\/o\/r\/actions\/runs\/1$/);
-    expect(nightlyWords(run({ status: 'in_progress', conclusion: null }))).toMatch(/is running/);
-    expect(nightlyWords({ workflow_runs: [] })).toMatch(/no run of the whole suite yet/);
-    expect(nightlyWords(null)).toMatch(/no run of the whole suite yet/);
-  });
-  it('finds the repository from either form of remote', () => {
-    expect(repoOf('https://github.com/o/r.git\n')).toBe('o/r');
-    expect(repoOf('git@github.com:o/r.git')).toBe('o/r');
-    expect(repoOf('https://example.com/x')).toBeNull();
   });
 });

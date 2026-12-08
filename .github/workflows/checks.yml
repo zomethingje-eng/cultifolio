@@ -2,7 +2,8 @@
 #
 # The same two steps a deploy runs first (npm run check, npm test), on Linux rather than the owner's PC. A red run says
 # the pushed code fails one of them; GitHub emails the pusher. The browser suite is not run here: the smoke tier runs
-# before each deploy on the PC, and the whole suite every night (nightly.yml).
+# on the PC before each deploy, the whole suite in every engine (the owner's rule since 5 December 2026; round 243 removed
+# the nightly run of it here, which ran the same tests a second time).
 name: checks
 
 on:

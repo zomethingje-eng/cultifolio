@@ -25,8 +25,8 @@
 //   --tier=app     the unit tests, then every engine (Chromium, its phone, WebKit, WebKit's phone, Firefox), strict
 //   --tier=launch  svelte-check, the unit tests, then every engine, strict, at the two workers every earlier deploy passed at
 //   --tier=smoke   svelte-check, the unit tests, then the smoke tier's tests (tests/e2e/smoke-tier.txt) in every engine,
-//                  strict: the gate before a deploy since round 174 (the review hand-off's 79a, the owner's yes of
-//                  3 December 2026); the whole suite runs every night (.github/workflows/nightly.yml) and reports
+//                  strict: a quick check (round 174). Since 5 December 2026 the gate before every deploy is --tier=app,
+//                  the owner's rule; round 174's nightly on GitHub was removed in round 243
 // Each step stops the script at its first failure and says which step it was. No `--tier` runs the browser suite alone, as before.
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';

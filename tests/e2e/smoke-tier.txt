@@ -1,6 +1,6 @@
 # The smoke tier (round 174, the review hand-off's 79a; docs/DEPLOY.md): the paths a grower or a reader takes that must
 # work in every engine before a deploy. `node scripts/predeploy.mjs --tier=smoke` runs these, strict, after svelte-check
-# and the unit tests; the whole suite runs every night (.github/workflows/nightly.yml) and reports without blocking.
+# and the unit tests, a quick check. Since 5 December 2026 the gate before a deploy is the whole suite (--tier=app).
 #
 # One line a test: the start of its title, as written in its spec (each must start exactly one test's title;
 # tests/unit/r174a-smoke-tier.test.ts reads them against the specs). A line starting with # is a note.

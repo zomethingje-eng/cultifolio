@@ -27,12 +27,10 @@ from PowerShell (Git Bash's tar cannot read the test zips).
    ```
    $env:PW_WORKERS='2'; $env:PW_WEBKIT_WORKERS='1'; $env:PW_FIREFOX_WORKERS='1'; node scripts/predeploy.mjs --tier=smoke
    ```
-   `--tier=smoke` is the default for a release. Use `--tier=app` (every browser test in every engine, about two hours)
-   after a change to the sync engine, the storage version or the service worker's caching, and `--tier=corpus` after a
-   change to the builder alone. The gate is strict: a test that passes only on its retry fails it. It must end "the
+   `--tier=app` (every browser test in every engine, about two hours) before every deploy of the app, the owner's rule
+   since 5 December 2026; `--tier=corpus` after a change to the builder alone. The gate is strict: a test that passes only on its retry fails it. It must end "the
    deploy may go ahead".
-3. Read last night's whole-suite result (GitHub Actions, `nightly.yml`). `node scripts/deploy.mjs` prints it first. Fix
-   a WARNING there, or say in the round's record why not.
+3. (Round 243: no nightly to read; the gate above is the whole suite.)
 4. Commit, then push.
 5. Deploy, keeping the whole output:
    ```
