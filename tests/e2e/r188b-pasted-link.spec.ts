@@ -45,6 +45,7 @@ test('r188b 1: the Taxon, its parents, its registers and its trail, as the page 
 });
 
 test('r188b 2: every public page has a canonical, a description and a preview image', async ({ page }) => {
+  test.setTimeout(90_000); // about twenty pages: 11.8 s alone in Firefox, past 30 s twice under load (round 241's runs; docs/GATE-FAILURES.md)
   for (const path of ['/', '/browse', '/genus', '/genus/copiapoa', '/family', '/family/cactaceae', '/region', '/about', '/about/how', '/about/data', '/about/formats', '/about/corrections', '/about/posting', '/changes', '/growers', '/guides', '/species/copiapoa-cinerea', '/species/refusia-testii']) {
     await page.goto(path); // the server's HTML, on purpose: what is read is in the page as sent, before any script
     await expect(page.locator('link[rel="canonical"]'), path).toHaveCount(1);

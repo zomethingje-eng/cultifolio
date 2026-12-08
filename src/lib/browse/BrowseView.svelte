@@ -135,7 +135,7 @@
         {#each r.line as l, i}{#if i}<span aria-hidden="true">{" › "}</span>{/if}<a href={l.href}>{l.label}</a>{/each}
       </p>
       {#if r.countries.length}
-        <p class="countries plain">Whole country:
+        <p class="countries">Whole country:
           {#each r.countries as c, i}{#if i}<span aria-hidden="true">{" · "}</span>{/if}<a href={c.href} aria-current={c.on ? 'true' : undefined}>{c.label}</a> <span class="n">{fmt(c.n ?? 0)}</span>{/each}
         </p>
       {/if}
@@ -343,7 +343,11 @@
   .views { display: flex; border: 1px solid var(--edge, var(--field-edge)); border-radius: var(--r-ctl); overflow: hidden; }
   .views a { padding: 3px 12px; }
   .views a[aria-current] { background: var(--ink); color: var(--bg); }
-  .sort a[aria-current] { font-weight: 600; color: var(--ink); }
+  /* Round 241 (REVIEW-2's 88, axe link-in-text-block): the order's links stand in a line of words, so they are underlined as
+     running text's are; the current one is not a link to follow, ink and bold. The "Whole country:" line is no longer plain for
+     the same reason. */
+  .sort a { text-decoration: underline; text-decoration-color: currentColor; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  .sort a[aria-current] { font-weight: 600; color: var(--ink); text-decoration: none; }
   .acts { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-left: auto; }
   .tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 18px 16px; }
   .tiles li { min-width: 0; }

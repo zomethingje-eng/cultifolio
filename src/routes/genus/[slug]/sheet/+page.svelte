@@ -34,7 +34,7 @@
       </tbody>
     </table>
   {/if}
-  <p class="count" id="sheet-count">{fmt(data.rows.length)} of {fmt(total)} species have a record low{#if data.without.length}; {fmt(data.without.length)} have none, listed below{/if}.{#if !data.lowsHeld} This build of the reference holds no record lows in its table, so none is listed: not checked, not none.{/if}</p>
+  <p class="count" id="sheet-count">{fmt(data.rows.length)} of {fmt(total)} species have a record low{#if data.without.length}; {fmt(data.without.length)} have none, listed below{/if}.{#if !data.lowsHeld}{' '}This build of the reference holds no record lows in its table, so none is listed: not checked, not none.{/if}</p>
   {#if data.without.length}
     <h2 class="sec" id="sheet-without">No record low</h2>
     <ul class="wo">

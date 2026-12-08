@@ -630,7 +630,8 @@ test('pages about your own plants ask no outside host for anything unless the re
   await ready(page);
   await expect(page.locator('#pref-refphotos')).toBeChecked();
   await page.goto(`/plants/${acc}`);
-  await expect.poll(() => outside.some((u) => u === `/plants/${acc} -> https://img.cultifolio.com/inat/700/medium.jpg`), { timeout: 10000 }).toBe(true);
+  // The species' photograph at 500 px, its quality-80 copy since round 239 turned LEAD_PHONE_Q80 on (src/lib/core/img.ts).
+  await expect.poll(() => outside.some((u) => u === `/plants/${acc} -> https://img.cultifolio.com/q80/inat/700/medium.jpg`), { timeout: 10000 }).toBe(true);
   expect(outside.every((u) => u.includes('img.cultifolio.com'))).toBe(true); // the front page's and the plant page's requests, to the site's copies (round 111), and nothing to any other host
   expect(api.some((u) => u.startsWith('/api/dossier') || /welwitschia|5411106/.test(u))).toBe(false); // still no key and no name to this server
 });

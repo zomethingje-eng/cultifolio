@@ -691,6 +691,9 @@ function wikiHeading(scope: NameScope, ownWords: string[], other: (w: string) =>
   return t;
 }
 
+/** Written in the Latin script, with its marks and punctuation (round 240). */
+const IN_LATIN = /^[\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]*$/u;
+
 /** A name a source marks preferred, in any language, that the quoted English article's lead uses as a word (round 176; finding 67.6: Peyote). */
 function preferredInLead(vernacular: VernacularName[], scope: NameScope): string | undefined {
   const text = scope.wiki?.text;
@@ -698,6 +701,9 @@ function preferredInLead(vernacular: VernacularName[], scope: NameScope): string
   for (const v of vernacular) {
     if (!v.preferred || typeof v.name !== 'string') continue;
     const n = v.name.trim();
+    // Round 240 (REVIEW-2's 87): in the Latin script only, as Wikidata's names are (`wikidata-names.ts`). Camellia sasanqua
+    // was headed "サザンカ", GreenList's preferred Japanese name, which the article's lead quotes in brackets.
+    if (!IN_LATIN.test(n)) continue;
     if (!n || debrisName(n) || n.includes(',') || genericNoun(n) || handName(n, scope.page) || scientificOfOwn(n, scope)) continue;
     const re = new RegExp(`(^|[^\\p{L}])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[^\\p{L}])`, 'iu');
     if (re.test(text)) return n;

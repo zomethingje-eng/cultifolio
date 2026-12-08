@@ -239,7 +239,7 @@
     </div>
     <div class="row" class:differs={differs.rain} role="row">
       <div class="rowlab" role="rowheader">{rainCells ? 'Rain a year (median across the range)' : 'Rain a year (sum of monthly medians)'}{#if differs.rain}<span class="dif">differs</span>{/if}</div>
-      {#each cols as c (c.d.key)}<div class="cell fig" role="cell">{#if rainOf(c) != null && c.wet}<b>{rain(rainOf(c)!, u)}</b><span>{#if rainCells && c.rainYr?.cells}the median of the range's cells' own yearly totals; {/if}{c.wet.n === 0 ? `no month of ${ruleRain(25, u)} or more` : `${c.wet.n} month${c.wet.n === 1 ? '' : 's'} of ${ruleRain(25, u)} or more`} · {c.wet.mo === 'every month' ? 'the same in every month' : `wettest ${c.wet.mo}`} at the habitat (CHELSA)</span>{:else}<span class="muted small">{climateWord(c.d) || 'no figure'}</span>{/if}</div>{/each}
+      {#each cols as c (c.d.key)}<div class="cell fig" role="cell">{#if rainOf(c) != null && c.wet}<b>{rain(rainOf(c)!, u)}</b><span>{#if rainCells && c.rainYr?.cells}the median of the range's cells' own yearly totals;{' '}{/if}{c.wet.n === 0 ? `no month of ${ruleRain(25, u)} or more` : `${c.wet.n} month${c.wet.n === 1 ? '' : 's'} of ${ruleRain(25, u)} or more`} · {c.wet.mo === 'every month' ? 'the same in every month' : `wettest ${c.wet.mo}`} at the habitat (CHELSA)</span>{:else}<span class="muted small">{climateWord(c.d) || 'no figure'}</span>{/if}</div>{/each}
     </div>
     <div class="row" class:differs={differs.light} role="row">
       <div class="rowlab" role="rowheader">Open-sky light{#if differs.light}<span class="dif">differs</span>{/if}</div>

@@ -282,7 +282,7 @@
           <!-- Round 185: the photograph the reader picked from the page's list, its source and id as the hand list keys
                it; its source's page worked out from them by rule; the line to finish (why, day) and file if it holds. -->
           {@const ph = p.photo}{@const link = problemPhotoLink(ph)}
-          <p class="small" id="problem-photo-{p.id}">The photograph, as the page listed it: {PHOTO_SOURCE_WORDS[ph.src]} <span class="mono">{ph.id}</span>{#if link} · <a href={link} rel="noopener noreferrer">its page at the source</a>{/if}</p>
+          <p class="small" id="problem-photo-{p.id}">The photograph, as the page listed it: {PHOTO_SOURCE_WORDS[ph.src]} <span class="mono">{ph.id}</span>{#if link}{' '}· <a href={link} rel="noopener noreferrer">its page at the source</a>{/if}</p>
           <p class="small muted">For the hand list, if it holds (add why and the day): <code class="handline">{handListLine(ph, p.slug)}</code></p>
         {/if}
         {#if p.where}<p class="small muted">Where they read otherwise, as they wrote it: <span class="plain">{p.where}</span></p>{/if}

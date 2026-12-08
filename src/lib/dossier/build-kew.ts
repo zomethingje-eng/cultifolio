@@ -34,7 +34,7 @@
  */
 import { cultigenClimateWhy, cultigenOf } from '../core/cultigen';
 import type { JsonFetcher, FetchResult, SourceResult } from './fetch';
-import type { GbifDistribution } from './sources/gbif';
+import { vernacular as gbifVernacular, type GbifDistribution } from './sources/gbif';
 import * as inat from './sources/inat';
 import * as wm from './sources/wikimedia';
 import * as commons from './sources/commons';
@@ -167,6 +167,32 @@ export const kewLabel = (k: Pick<KewSpecies, 'name' | 'authors'>) => `${k.name}$
  * San Pedro, Kew's Echinopsis pachanoi, took no iNaturalist taxon ("not taken: iNaturalist files Echinopsis pachanoi as
  * Trichocereus macrogonus pachanoi, which is neither this species' name nor one of Kew's names for it").
  */
+/**
+ * Round 240 (REVIEW-2's 87): GBIF's common names under the keys the hand list gives a Kew page (round 192: the common
+ * dandelion, Kew's Taraxacum sect. Taraxacum, read under GBIF's Taraxacum officinale). The key is the page's plant by the
+ * owner's match, so its names are the plant's, read as a GBIF page reads its own (`gbif.vernacular`), and as a page merged
+ * here lends its names (`extraNames`); none is written by hand (rule 3). A binomial this reference holds as another
+ * species is no common name (round seventy-two, A8). A key that did not answer is said as not answered (rule 2), and the
+ * page keeps the names it has.
+ */
+export async function handNames(f: JsonFetcher, keys: readonly ExtraKey[], heldElsewhere?: (name: string) => boolean): Promise<{ status: Upstream['status']; detail: string; rows: Dossier['name']['vernacular'] }> {
+  const rows: Dossier['name']['vernacular'] = [];
+  const said: string[] = [];
+  let answered = false, failed: Upstream['status'] | undefined;
+  for (const x of keys) {
+    const what = `GBIF's key ${x.key} (${x.label}), which the hand list gives this page`;
+    const v = await gbifVernacular(f, x.key);
+    if (v.status !== 'ok' && v.status !== 'none') { failed ??= v.status; said.push(`${what}: not answered (${v.status}${v.detail ? `: ${v.detail}` : ''})`); continue; }
+    answered = true;
+    const got = v.status === 'ok' ? v.data : [];
+    const drop = got.filter((r) => /^\p{Lu}\p{Ll}+ \p{Ll}+$/u.test(r.name.trim()) && !!heldElsewhere?.(r.name.trim()));
+    const add = got.filter((r) => !drop.includes(r) && !rows.some((y) => y.name === r.name && y.lang === r.lang));
+    rows.push(...add);
+    said.push(`${add.length} read under ${what}${v.status === 'ok' && v.truncated ? `, truncated: the first ${v.truncated} rows only` : ''}${drop.length ? `; ${drop.map((r) => `"${r.name}"`).join(', ')} not shown: a scientific name this reference holds` : ''}`);
+  }
+  return { status: rows.length ? 'ok' : answered ? 'none' : (failed ?? 'error'), detail: said.join('; '), rows };
+}
+
 export function kewOwnNames(k: Pick<KewSpecies, 'name' | 'synonyms'>, heldElsewhere?: (name: string) => boolean): OwnNames {
   const plain = (n: string) => canonicalOf(canonicalOfKew(n)) ?? canonicalOfKew(n);
   return ownNames({ scientific: plain(k.name), synonyms: k.synonyms.map((s) => ({ name: plain(s.name), status: s.status })), heldElsewhere });
@@ -254,8 +280,11 @@ export async function buildKewDossier(k: KewSpecies, o: KewBuildOptions): Promis
   /* ---- 1. The name, from Kew's file ---- */
   upstream['kew.names'] = { status: 'ok', at: now(), detail: `Kew's entry ${label} (plant_name_id ${k.id}), read from Kew's names file`, ...file };
   // GBIF's own records of the species are not asked: there is no one key to ask them by.
-  for (const s of ['gbif.species', 'gbif.synonyms', 'gbif.vernacular']) skipped(s, NO_GBIF_WHY);
   const keyList = o.extraKeys ?? [];
+  // Round 240 (REVIEW-2's 87): a key the hand list gives the page is its plant by the owner's match, so GBIF's common names
+  // under that key are read (`handNames`, below); every other source of GBIF's names stays unasked.
+  const handKeys = keyList.filter((x) => x.how === 'hand');
+  for (const s of ['gbif.species', 'gbif.synonyms', ...(handKeys.length ? [] : ['gbif.vernacular'])]) skipped(s, NO_GBIF_WHY);
   // Round eighty: a species Kew's synonymy gives no key says why, for itself (`unreadOf`), else the general reason.
   const unread = !keyList.length && o.noKey ? unreadOf(o.noKey.line, o.noKey.pageOf) : undefined;
   const whyNot = unread?.why ?? NO_GBIF_WHY;
@@ -358,6 +387,11 @@ export async function buildKewDossier(k: KewSpecies, o: KewBuildOptions): Promis
     vernacular = r.rows;
     upstream[WD_NAMES] = wdNamesRecord(x.data.wikidata, r, now());
   } else upstream[WD_NAMES] = wdNamesNoItem(upstream.wikidata, now());
+  if (handKeys.length) {
+    const h = await handNames(f, handKeys, o.heldElsewhere);
+    upstream['gbif.vernacular'] = { status: h.status, at: now(), detail: h.detail };
+    vernacular = [...h.rows, ...vernacular.filter((v) => !h.rows.some((x) => x.name === v.name && x.lang === v.lang))];
+  }
   let enTitle = scientific;
   if (x.status === 'ok') {
     // Kew's IPNI and POWO numbers stand: they are the page's own, and the item was found by them.

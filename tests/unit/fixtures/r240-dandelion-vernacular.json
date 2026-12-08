@@ -1,0 +1,185 @@
+{
+ "results": [
+  {
+   "vernacularName": "Blowball",
+   "language": "eng",
+   "source": "Martha's Vineyard species checklist"
+  },
+  {
+   "vernacularName": "Common Dandelion",
+   "language": "eng",
+   "source": "Martha's Vineyard species checklist"
+  },
+  {
+   "vernacularName": "Common Dandelion, Blow Ball, Faceclock",
+   "language": "eng",
+   "source": "Martha's Vineyard species checklist"
+  },
+  {
+   "vernacularName": "Common dandelion, Blow ball, Faceclock",
+   "language": "eng",
+   "source": "Checklist of Vascular Plants in Korea"
+  },
+  {
+   "vernacularName": "Dandelion",
+   "language": "eng",
+   "source": "TAXREF"
+  },
+  {
+   "vernacularName": "Dandelion",
+   "language": "eng",
+   "source": "Martha's Vineyard species checklist"
+  },
+  {
+   "vernacularName": "Eurasian dandelion",
+   "language": "eng",
+   "source": "Catalogue of Life"
+  },
+  {
+   "vernacularName": "Faceclock",
+   "language": "eng",
+   "source": "Martha's Vineyard species checklist"
+  },
+  {
+   "vernacularName": "Lion's Tooth",
+   "language": "eng",
+   "source": "Catalogue of Life"
+  },
+  {
+   "vernacularName": "Wandering Dandelion",
+   "language": "eng",
+   "source": "Catalogue of Life"
+  },
+  {
+   "vernacularName": "blowball",
+   "language": "eng",
+   "source": "Integrated Taxonomic Information System (ITIS)"
+  },
+  {
+   "vernacularName": "common dandelion",
+   "language": "eng",
+   "source": "Catalogue of Life"
+  },
+  {
+   "vernacularName": "common dandelion",
+   "language": "eng",
+   "source": "Belgian Species List"
+  },
+  {
+   "vernacularName": "common dandelion",
+   "language": "eng",
+   "source": "Integrated Taxonomic Information System (ITIS)"
+  },
+  {
+   "vernacularName": "dandelion",
+   "language": "eng",
+   "source": "Integrated Taxonomic Information System (ITIS)"
+  },
+  {
+   "vernacularName": "dandelion",
+   "language": "eng",
+   "source": "Catalogue of Life"
+  },
+  {
+   "vernacularName": "faceclock",
+   "language": "eng",
+   "source": "Integrated Taxonomic Information System (ITIS)"
+  },
+  {
+   "vernacularName": "lion's-tooth",
+   "language": "eng",
+   "source": "Catalogue of Life"
+  },
+  {
+   "vernacularName": "Common Dandelion",
+   "language": "eng",
+   "source": "Checklist of the Vascular Plants (Tracheophyta) of Vermont, USA",
+   "preferred": true
+  },
+  {
+   "vernacularName": "dandelion",
+   "language": "eng",
+   "source": "Database of Vascular Plants of Canada (VASCAN)",
+   "preferred": true
+  },
+  {
+   "vernacularName": "Blowball",
+   "language": "eng",
+   "source": "Checklist of Vermont Species",
+   "preferred": false
+  },
+  {
+   "vernacularName": "Common Dandelion",
+   "language": "eng",
+   "source": "Checklist of Vermont Species",
+   "preferred": false
+  },
+  {
+   "vernacularName": "Common dandelion, Blow ball, Faceclock",
+   "language": "eng",
+   "source": "Checklist of Vermont Species",
+   "preferred": false
+  },
+  {
+   "vernacularName": "Dandelion",
+   "language": "eng",
+   "source": "Checklist of Vermont Species",
+   "preferred": false
+  },
+  {
+   "vernacularName": "Eurasian Dandelion",
+   "language": "eng",
+   "source": "Martha's Vineyard species checklist",
+   "preferred": false
+  },
+  {
+   "vernacularName": "Eurasian dandelion",
+   "language": "eng",
+   "source": "Checklist of Vermont Species",
+   "preferred": false
+  },
+  {
+   "vernacularName": "Eurasian dandelion",
+   "language": "eng",
+   "source": "Database of Vascular Plants of Canada (VASCAN)",
+   "preferred": false
+  },
+  {
+   "vernacularName": "Faceclock",
+   "language": "eng",
+   "source": "Checklist of Vermont Species",
+   "preferred": false
+  },
+  {
+   "vernacularName": "Lion's Tooth",
+   "language": "eng",
+   "source": "Checklist of Vermont Species",
+   "preferred": false
+  },
+  {
+   "vernacularName": "Wandering Dandelion",
+   "language": "eng",
+   "source": "Checklist of Vermont Species",
+   "preferred": false
+  },
+  {
+   "vernacularName": "common dandelion",
+   "language": "eng",
+   "source": "Database of Vascular Plants of Canada (VASCAN)",
+   "preferred": false
+  },
+  {
+   "vernacularName": "dandelion",
+   "language": "eng",
+   "source": "World Register of Marine Species",
+   "preferred": false
+  },
+  {
+   "vernacularName": "lion's-tooth",
+   "language": "eng",
+   "source": "Checklist of Vermont Species",
+   "preferred": false
+  }
+ ],
+ "endOfRecords": true
+}

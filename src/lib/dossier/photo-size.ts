@@ -117,3 +117,15 @@ export function photoOf(p: { url: string; thumb?: string; width?: number | null 
   if (m && p.width) return COMMONS_PX[size] < p.width ? commonsThumbOf(m, COMMONS_PX[size]) : p.url;
   return photoAt(shownAt(p), size);
 }
+
+/**
+ * Round 241 (REVIEW-2's 88.2): the pixel size of an iNaturalist photograph's large copy, which a species page shares
+ * (og:image:width and og:image:height): the original's size fitted within 1024 px on its long side, rounded half up.
+ * Read against the files themselves on 8 December 2026, 60 of 60 leads sampled. Any other source, or a photograph whose
+ * size is not on file, gives none: no size is said that was not worked out by a tested rule (rule 3).
+ */
+export function inatLargeSize(p: { src: string; width?: number | null; height?: number | null }): { width: number; height: number } | null {
+  if (p.src !== 'inat' || !p.width || !p.height) return null;
+  const s = Math.min(1, 1024 / Math.max(p.width, p.height));
+  return { width: Math.round(p.width * s), height: Math.round(p.height * s) };
+}

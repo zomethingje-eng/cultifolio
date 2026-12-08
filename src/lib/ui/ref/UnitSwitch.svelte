@@ -14,8 +14,9 @@
   const u = $derived(units.current);
 </script>
 
-<form class="useg" role="group" aria-label="Units" method="get" action="/api/units"><input type="hidden" name="back" value={back} />
-  <button type="submit" name="units" value="metric" class:on={u !== 'us'} aria-pressed={u !== 'us'} aria-label="°C · mm, Celsius and millimetres" onclick={(e) => { e.preventDefault(); units.set('metric'); }}>°C<span class="lng"> · mm</span></button><span aria-hidden="true">|</span><button type="submit" name="units" value="us" class:on={u === 'us'} aria-pressed={u === 'us'} aria-label="°F · in, Fahrenheit and inches" onclick={(e) => { e.preventDefault(); units.set('us'); }}>°F<span class="lng"> · in</span></button>
+<!-- Round 241 (REVIEW-2's 88, axe aria-allowed-role): a form may not be a group, so the group is the span inside it. -->
+<form class="useg" method="get" action="/api/units"><input type="hidden" name="back" value={back} /><span class="usegi" role="group" aria-label="Units">
+  <button type="submit" name="units" value="metric" class:on={u !== 'us'} aria-pressed={u !== 'us'} aria-label="°C · mm, Celsius and millimetres" onclick={(e) => { e.preventDefault(); units.set('metric'); }}>°C<span class="lng"> · mm</span></button><span aria-hidden="true">|</span><button type="submit" name="units" value="us" class:on={u === 'us'} aria-pressed={u === 'us'} aria-label="°F · in, Fahrenheit and inches" onclick={(e) => { e.preventDefault(); units.set('us'); }}>°F<span class="lng"> · in</span></button></span>
 </form>
 
 <style>
@@ -25,7 +26,8 @@
   .useg button { min-width: var(--tap); min-height: var(--tap); padding: 0 10px; border: 0; background: none; color: var(--ink2); font-family: var(--ui); font-size: var(--fs-sm); font-weight: 400; cursor: pointer; }
   .useg button.on { background: var(--ink); color: var(--bg); font-weight: 600; }
   .useg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
-  .useg > span { align-self: stretch; width: 1px; background: var(--rule); font-size: 0; color: transparent; }
+  .usegi { display: inline-flex; align-items: center; align-self: stretch; }
+  .usegi > span { align-self: stretch; width: 1px; background: var(--rule); font-size: 0; color: transparent; }
   /* Round 186 (71.3): on a phone the year panel's controls are one line, so the halves read °C and °F (their names say the rest). */
   @media (max-width: 700px) { .useg .lng { display: none; } .useg button { padding: 0 8px; } }
   @media (forced-colors: active) { .useg button.on { forced-color-adjust: none; background: Highlight; color: HighlightText; } }

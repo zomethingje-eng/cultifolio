@@ -49,7 +49,7 @@
   import CompareButton from '$lib/ui/CompareButton.svelte';
   import ShareCard from '$lib/ui/ShareCard.svelte';
   import { isDatasetDoi, literatureOff } from '$dossier/sources/openalex';
-  import { photoAt, photoOf, srcsetOf, shownAt } from '$dossier/photo-size';
+  import { photoAt, photoOf, srcsetOf, shownAt, inatLargeSize } from '$dossier/photo-size';
   import { heroOf, spreadByObserver } from '$dossier/dedupe';
   import { showable, photoSourceGaps, markWords, UNMARKED_WORDS, CULTIVATED_WORDS } from '$lib/ui/ref/photos';
   import { notAnswered, climateDetail, registersNotChecked, namesSource } from '$lib/ui/ref/upstream';
@@ -287,6 +287,7 @@
    */
   /** The preview's image (73.1, 73.5): the lead's large size at quality 80, the file the page shows above 640 px, not the original. */
   const shareImg = $derived(hero ? leadImgUrl(photoOf(hero, 'large')) : null);
+  const shareSize = $derived(hero ? inatLargeSize(hero) : null);
   const jsonld = $derived.by(() => {
     const url = `https://cultifolio.com/species/${d.slug}`;
     const fam = d.name.family ? { '@type': 'Taxon', name: d.name.family, taxonRank: 'family', url: `https://cultifolio.com/family/${slugify(d.name.family)}` } : undefined;
@@ -436,14 +437,18 @@
   }
   onMount(() => {
     // The stage-2 sections are each a <section> with its id, its heading inside it (round eighty-seven, stage 2).
-    const heads = [...document.querySelectorAll<HTMLElement>('h2.sec[id], section#hardiness, section#at-home')].filter((h) => ['s-summary', 'at-home', 's-cultivation', 'hardiness', 's-climate', 's-habitat', 's-photos', 's-photos-open', 's-research', 's-related', 's-growers', 's-registers', 's-facts'].includes(h.id));
-    if (!heads.length) return;
+    // Read again at each scroll (round 241, the owner's note of 8 December 2026): a section drawn after the page started,
+    // From growers among them, was never in a list read once here, so the tab before it stayed marked through it.
+    const headsNow = () => [...document.querySelectorAll<HTMLElement>('h2.sec[id], section#hardiness, section#at-home')].filter((h) => ['s-summary', 'at-home', 's-cultivation', 'hardiness', 's-climate', 's-habitat', 's-photos', 's-photos-open', 's-research', 's-related', 's-growers', 's-registers', 's-facts'].includes(h.id));
+    const first = headsNow();
+    if (!first.length) return;
     // The line a heading counts as passed at: where a tab's jump puts it, the page's scroll padding (the top bar) and the
     // headings' scroll margin (this row), and a little more. At 110 px, a heading a tab or a #s-climate address put at
     // 176 to 181 px was not counted, and the tab before it stayed marked (round eighty-two; the independent review's 19).
-    const line = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + (parseFloat(getComputedStyle(heads[0]).scrollMarginTop) || 110) + 8;
+    const line = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + (parseFloat(getComputedStyle(first[0]).scrollMarginTop) || 110) + 8;
     const onScroll = () => {
       const prev = active;
+      const heads = headsNow();
       let cur = '';
       for (const h of heads) {
         const r = h.getBoundingClientRect();
@@ -458,12 +463,15 @@
       if (cur === prev) return;
       // Keep the marked tab within the strip by scrolling the strip itself, never the page: scrollIntoView on a tab whose
       // strip is below the fold scrolled the page down to it on arrival, so a species page opened part-way down.
+      // Round 241 (the owner's note of 8 December 2026, on a phone: the marked tab sat cut off at the strip's edge): the tab
+      // is found by the section it names. It was found as `a.on`, read here before Svelte had moved the mark, so the strip
+      // kept the tab before in view and the one just marked half out of it. It is now centred in the strip, so the tabs on
+      // either side show too.
       const nav = document.querySelector<HTMLElement>('nav.tabs');
-      const on = nav?.querySelector<HTMLElement>('a.on');
+      const on = cur ? nav?.querySelector<HTMLElement>(`a[href="#${cur === 's-photos-open' ? 's-photos' : cur}"]`) : null;
       if (nav && on) {
         const a = on.getBoundingClientRect(), n = nav.getBoundingClientRect();
-        if (a.left < n.left) nav.scrollLeft += a.left - n.left;
-        else if (a.right > n.right) nav.scrollLeft += a.right - n.right;
+        nav.scrollLeft += a.left + a.width / 2 - (n.left + n.width / 2);
       } else if (nav && !cur) nav.scrollLeft = 0; // round 186 (71.13): back at the top with no section passed, the strip at its start
     };
     onScroll();
@@ -748,6 +756,7 @@
   <meta property="og:url" content="https://cultifolio.com/species/{d.slug}" />
   <!-- A species with no photograph previews as the site's own card, not as no picture (round sixty; product 6, visitor 20). -->
   <meta property="og:image" content={shareImg ?? 'https://cultifolio.com/og.png'} />
+  {#if shareImg && shareSize}<meta property="og:image:width" content={String(shareSize.width)} /><meta property="og:image:height" content={String(shareSize.height)} />{:else if !shareImg}<meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />{/if}
   <meta property="og:image:alt" content={hero ? heroAlt : OG_ALT} />
   <meta name="twitter:card" content="summary_large_image" />
   {#if hero}
@@ -1418,6 +1427,8 @@
   .hero.photo img { display: block; width: 100%; height: 100%; max-height: none; object-fit: cover; }
   .phpill { position: absolute; right: 12px; bottom: 12px; display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.94); color: #1b1d1c; font-size: var(--fs-sm); font-weight: 600; text-decoration: none; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
   .phpill:hover { text-decoration: underline; color: #1b1d1c; }
+  /* Round 241 (REVIEW-2's 88.3): the pill stays 32 px to the eye, and its hit area is 44 px, as the cards' labels are (REVIEW 71). */
+  .phpill::after { content: ''; position: absolute; inset: -6px 0; }
   .hero.photo:not(.failed) .cred { position: static; max-width: none; padding: 0; background: none; border-radius: 0; display: block; margin: 8px 0 0; color: var(--ink3); font-size: var(--fs-xs); line-height: 1.45; text-decoration: none; overflow-wrap: anywhere; }
   .hero.photo:not(.failed) .cred:hover { color: var(--ink2); text-decoration: underline; }
   .hero.photo:not(.failed) .cred .lic::after { content: ' · '; }
@@ -1680,7 +1691,10 @@
   .srclines { margin: 0 0 8px; overflow-wrap: anywhere; }
   .conserve { margin-top: 12px; }
   /* The stage-2 sections are reached by the section row as the page's own headings are (round eighty-seven). */
-  :global(section#hardiness), :global(section#climate-class) { scroll-margin-top: 64px; }
+  /* Round 241 (the owner's note of 8 December 2026): From growers' heading is drawn by its own component, which the page's
+     `h2.sec` rule does not reach; at its own 108 px a tap landed it 44 px under the others, past the line the strip marks a
+     section at, so Cultivation stayed marked through it. */
+  :global(section#hardiness), :global(section#climate-class), :global(h2#s-growers) { scroll-margin-top: 64px; }
   .nobr { white-space: nowrap; }
   /* An upright lead whole in its box (round eighty-five; A9g, A16c; \`lead-shape.ts\`), on the placeholder's ground: the
      blurred fill of itself behind it is gone with the look (round eighty-seven; DESIGN-87, no blurred photograph). */

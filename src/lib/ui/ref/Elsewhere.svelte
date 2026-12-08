@@ -24,5 +24,10 @@
 <style>
   .names { margin: 0 0 6px; }
   .elsewhere a { white-space: nowrap; }
-  @media (pointer: coarse) { .elsewhere a { display: inline-block; min-height: var(--tap, 44px); line-height: var(--tap, 44px); } }
+  /* On a touch screen each link takes a tap of 44 px; the paragraph's every line is that height too, so its lines stand
+     evenly apart (round 241: a 44 px link on a line of the text's own height opened uneven gaps). */
+  @media (pointer: coarse) {
+    .elsewhere { line-height: var(--tap, 44px); }
+    .elsewhere a { display: inline-block; min-height: var(--tap, 44px); line-height: var(--tap, 44px); vertical-align: top; }
+  }
 </style>

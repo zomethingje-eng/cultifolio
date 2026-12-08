@@ -701,7 +701,8 @@
   .im { position: relative; }
   .refmark { position: absolute; right: 2px; bottom: 2px; padding: 0 4px; border-radius: 4px; background: rgb(0 0 0 / 0.55); color: #fff; font-size: 12px; line-height: 16px; }
   .listbar { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
-  .spacesel { flex: 1 1 10em; min-width: 0; max-width: 18em; min-height: var(--tap); }
+  /* Round 241 (REVIEW-2's 88.4): the site's own field ground and ink, as every .field select has, not the browser's grey. */
+  .spacesel { flex: 1 1 10em; min-width: 0; max-width: 18em; min-height: var(--tap); background: var(--field); color: var(--ink); }
   .listbar .viewsw { margin-left: auto; }
   .listbar > .btn { min-height: var(--tap); flex: none; }
   .viewsw { display: inline-flex; flex: none; border: 1px solid var(--field-edge); border-radius: var(--r-sm); overflow: hidden; }

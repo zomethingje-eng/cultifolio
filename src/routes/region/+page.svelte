@@ -46,7 +46,7 @@
   </ul>
 </section>
 
-<p class="foot">{#if data.unplaced}{fmt(data.unplaced)} {data.unplaced === 1 ? 'species has' : 'species have'} no native region TDWG names in the reference, and {data.unplaced === 1 ? 'is' : 'are'} in no region's count. {/if}{RANGE_SOURCE} {REGIONS_CITED_PAGE}{data.built ? ` Counts ${data.built}.` : ''}</p>
+<p class="foot">{#if data.unplaced}{fmt(data.unplaced)} {data.unplaced === 1 ? 'species has' : 'species have'} no native region TDWG names in the reference, and {data.unplaced === 1 ? 'is' : 'are'} in no region's count.{' '}{/if}{RANGE_SOURCE} {REGIONS_CITED_PAGE}{data.built ? ` Counts ${data.built}.` : ''}</p>
 
 <style>
   .h1 { margin: 10px 0 0; font-size: 2rem; font-weight: 400; line-height: 1.2; }

@@ -32,7 +32,7 @@
 <article class="data">
   <section aria-labelledby="download">
     <h2 id="download">What you can download</h2>
-    <p><a href="/api/index" download="cultifolio-index.json">The index</a> (JSON) lists every species page{#if data.species} ({countText(data.species)} now){/if}: its id and address, its name, family, English names and older names, its native regions, how many photographs and open records it has, whether it has a habitat climate, the six species of nearest climate, and its photograph's address and credit. It is a large file, and requests for it are counted per address (<a href="/about/formats#limits">the limits</a>).</p>
+    <p><a href="/api/index" download="cultifolio-index.json">The index</a> (JSON) lists every species page{#if data.species}{' '}({countText(data.species)} now){/if}: its id and address, its name, family, English names and older names, its native regions, how many photographs and open records it has, whether it has a habitat climate, the six species of nearest climate, and its photograph's address and credit. It is a large file, and requests for it are counted per address (<a href="/about/formats#limits">the limits</a>).</p>
     <p>Each species page's own file, with every figure the page shows and a record of every source asked, is at <code>/api/dossier/&lt;id&gt;</code>, the page's id (<a href="/about/formats#dossier">its format</a>).</p>
   </section>
 

@@ -543,7 +543,7 @@
             <div class="head">
               <h3 tabindex="-1"><button type="button" class="spacehead" aria-expanded={open} aria-controls="body-{s.key}" onclick={() => toggleOpen(s)} disabled={!ls.length || !!s.watered}>
                 <span class="sname">{s.place ? s.place.name : 'No space'}</span><span class="sr">,</span>
-                <span class="swhere muted small">{#if s.place?.parentId && collection.location(s.place.parentId)}{collection.location(s.place.parentId)?.name} · {/if}{s.n} growing{s.place && collection.children(s.place.id).length ? ' here and inside' : ''}</span>
+                <span class="swhere muted small">{#if s.place?.parentId && collection.location(s.place.parentId)}{collection.location(s.place.parentId)?.name} ·{' '}{/if}{s.n} growing{s.place && collection.children(s.place.id).length ? ' here and inside' : ''}</span>
                 <span class="spacestate" class:has={!!ls.length}>{s.watered ? 'done' : pillOf(s)}</span>
               </button></h3>
               {#if s.place}<a class="spacelink small" href="/places/{s.place.id}" aria-label="{s.place.name}: its page">›</a>{/if}

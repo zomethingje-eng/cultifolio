@@ -19,7 +19,7 @@
 </script>
 
 <h2 class="sec" id="s-research">Literature</h2>
-<p class="small muted litlead">Works whose title names <i>{name}</i>, with a DOI: articles, reviews, book chapters and preprints, as OpenAlex (CC0) counts them{at ? `, asked ${at.slice(0, 10)}` : ''}. Titles, authors and counts only: nothing here is summarised, and nothing on this page is drawn from them.{#if classed} Works in the plant's own fields come first, by OpenAlex's own classification of each (<a class="help" href="/about/how#literature-fields">which</a>).{/if}</p>
+<p class="small muted litlead">Works whose title names <i>{name}</i>, with a DOI: articles, reviews, book chapters and preprints, as OpenAlex (CC0) counts them{at ? `, asked ${at.slice(0, 10)}` : ''}. Titles, authors and counts only: nothing here is summarised, and nothing on this page is drawn from them.{#if classed}{' '}Works in the plant's own fields come first, by OpenAlex's own classification of each (<a class="help" href="/about/how#literature-fields">which</a>).{/if}</p>
 {#snippet one(p: P)}
   <li class="paper">
     <a href={p.url} rel="noopener">{p.title}</a>

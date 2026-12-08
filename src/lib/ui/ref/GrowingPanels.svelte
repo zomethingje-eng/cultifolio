@@ -202,7 +202,10 @@
       {@render choose('lights', lt)}
       {@render lines(ltLines)}
     {:else}
-      <p class="pwho">{collection.ready ? 'No space with a lamp yet' : 'Your spaces · opening'} · what its habitat&rsquo;s light comes to</p>
+      <!-- Round 241 (the owner's note of 8 December 2026): the table's words on a line of their own, so the line above is one line
+           opening and opened. Joined, "No space with a lamp yet · …" wrapped at 390 px where "Your spaces · opening · …" did not,
+           and everything below moved 20 px as the collection opened, under a tab just tapped. -->
+      <p class="pwho">{collection.ready ? 'No space with a lamp yet' : 'Your spaces · opening'}<span class="pwhat">What its habitat&rsquo;s light comes to</span></p>
     {/if}
     {#if table}
       <div class="lampwrap"><table class="wx lamp" id="gp-lamp">
@@ -226,6 +229,7 @@
   .panel p { margin: 0 0 8px; }
   .pwho { display: block; margin: 2px 0 10px !important; font-size: var(--fs-sm); color: var(--ink3); }
   .pwho select { font: inherit; min-height: var(--tap); }
+  .pwhat { display: block; }
   .pmore { margin: 10px 0 0 !important; }
   .prow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }
   /* Round 210, after r62ba N10 (320 px with 200% text): a field wraps under its name, and the lamp's table scrolls in

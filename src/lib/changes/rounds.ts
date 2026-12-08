@@ -109,6 +109,28 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 241,
+    date: '2026-12-08',
+    reader: 'On a phone, the row of sections on a species page marks the section you are reading and keeps its tab in view.',
+    lines: [
+      'As you scroll a species page, the marked tab moves to the middle of the row; it could sit cut off at the edge.',
+      'From growers is marked while you read it, and a tap on it lands its heading where the other sections land theirs.',
+      'Spaces lost at the start of 26 short phrases are back, such as "lowest. The cold floor" on a species page.',
+      "A shared species page gives its photograph's size, the photographs button takes a full tap, and the units switch is one named group.",
+      'Links within a line of words on the browse pages are underlined, and /growers/write with no species leads to where a report is started.'
+    ]
+  },
+  {
+    n: 240,
+    date: '2026-12-08',
+    reader: 'The common dandelion is found by "dandelion", and searches such as "Turk\'s cap" find their plant.',
+    lines: [
+      "The common dandelion's page takes its English names from GBIF under the key it was matched to by hand, and is headed by them.",
+      'A name in another script, quoted in a Wikipedia lead, no longer heads a page: Camellia sasanqua was headed by its Japanese name.',
+      'A search of two words that are each very common starts, such as "Turk\'s cap", found nothing; it now finds the plant.'
+    ]
+  },
+  {
     n: 239,
     date: '2026-12-08',
     reader: 'On a phone, the lead photograph of a species page is now the lighter copy, so the first screen draws sooner.',

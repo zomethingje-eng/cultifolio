@@ -550,7 +550,7 @@
     <!-- Round 189 (65.23): the hemisphere stays a choice, kept with the name you sign with; a wrong tap can be undone. -->
     <fieldset class="hemi" id="r-hemi"><legend class="eyebrow">Which hemisphere do you grow in?</legend><label><input type="radio" name="hemi" value="north" checked={hemisphere === 'north'} onchange={() => (hemiChosen = 'north')} /> Northern</label> <label><input type="radio" name="hemi" value="south" checked={hemisphere === 'south'} onchange={() => (hemiChosen = 'south')} /> Southern</label></fieldset>
 
-    <p class="foot small">{#if signed}Signed <b>{signed}</b> · {/if}{settingLine} · open to reuse with credit{#if signed} <button class="linkish" type="button" onclick={() => { nameDraft = signed ?? ''; step = 'name'; }}>Change</button>{/if}</p>
+    <p class="foot small">{#if signed}Signed <b>{signed}</b> ·{' '}{/if}{settingLine} · open to reuse with credit{#if signed} <button class="linkish" type="button" onclick={() => { nameDraft = signed ?? ''; step = 'name'; }}>Change</button>{/if}</p>
     {#if msg}<p class="bad small" role="alert" id="r-msg">{msg}</p>{/if}
     <button class="btn pri wide" type="submit" id="r-preview" disabled={busy}>Preview</button>
     <p class="faint small">Nothing leaves this device until you post it on the next screen.</p>

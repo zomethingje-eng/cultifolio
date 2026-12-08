@@ -520,7 +520,12 @@ async function searchFromFilesOnce<T>(r: SearchReader<T>, q: string, n: number, 
   const genera = r.genera();
   // Each word under the start the ranking reads it by: a plural in a phrase under its singular too (round eighty-one;
   // `readStart`), whose candidates hold the word's own.
-  const exact = lightest(await Promise.all(held.map((w) => exactBound(readStart(w, qs)))));
+  // Round 240 (REVIEW-2's 87): where every word's start is too common to read, a plural is read as typed instead: "turks
+  // cap" read "turk" (turkestanica, turkmenica, ...) and "cap" (capensis, ...), both too common, and answered nothing,
+  // where "turks" alone is light and holds "Turk's-cap" (Malvaviscus arboreus). A name holding only the singular is then
+  // not among the candidates; before, nothing was.
+  const exact = lightest(await Promise.all(held.map((w) => exactBound(readStart(w, qs)))))
+    ?? (held.some((w) => readStart(w, qs) !== w) ? lightest(await Promise.all(held.map((w) => exactBound(w)))) : null);
   if (exact) {
     // Kew's older names are reached only as a name typed, its genus the query's first word (`kewTyped`; round eighty).
     const cands = await read(exact, Infinity, qs.length >= 2 ? qs[0] : undefined);
