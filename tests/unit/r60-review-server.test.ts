@@ -9,6 +9,7 @@ import { limited, RATE, NET_RATE_FACTOR, photoObjectKey } from '$lib/server/sync
 import { Counters } from '$lib/server/counters';
 import { corpusNow, _forgetIndex, UNREADABLE } from '$lib/server/dossiers';
 import { createHash } from 'node:crypto';
+import { atWindowStart } from './helpers/window-start';
 
 const tick = () => new Promise((r) => setTimeout(r, Math.random() * 3));
 let clock = Date.UTC(2026, 9, 4, 12);
@@ -216,6 +217,7 @@ describe('a DELETE racing a PUT of one name', () => {
 describe('rate buckets and the /48', () => {
   const at = (ip: string) => () => ip;
   it('"index" (megabytes per answer) is counted per /48 too: one /48 rotating its /64s is stopped at four times one address\'s allowance', async () => {
+    atWindowStart(); // round 243: the walk counted in one rate window, not across a boundary of the clock
     vi.spyOn(console, 'error').mockImplementation(() => {});
     let stopped = 0;
     for (let i = 0; i < 200; i++) if (await limited(undefined, at(`2001:db8:1:${i.toString(16)}::1`), 'index')) stopped++;

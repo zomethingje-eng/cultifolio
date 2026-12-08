@@ -8,6 +8,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { recount, vaultBytes, storeCounted, storeOnce, admitVault, readBody, limited, resetRateLimits, ensureVault, vaultIdFor, RATE, NET_RATE_FACTOR, MAX_LIST_PAGES, type VaultMeta, type CountersNs } from '$lib/server/sync';
 import { Counters } from '$lib/server/counters';
 import { _foreignWrite } from '../../src/hooks.server';
+import { atWindowStart } from './helpers/window-start';
 
 function fakeR2() {
   const objs = new Map<string, { size: number; md: Record<string, string> }>();
@@ -199,6 +200,7 @@ describe('a photograph without its removal proof is refused before its body is r
 
 describe('the buckets that call another service count an IPv6 /48 too (round fifty-eight)', () => {
   it('rotating /64s within one /48 meets the network\'s window at four times one address\'s', async () => {
+    atWindowStart(); // round 243: the walk counted in one rate window, not across a boundary of the clock
     const limit = RATE.forecast.limit;
     let served = 0;
     for (let i = 0; i < limit * NET_RATE_FACTOR + 10; i++) {

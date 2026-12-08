@@ -76,3 +76,14 @@ Two tests failed and passed on their retry, so the strict run failed; neither is
 
 Both in docs/GATE-FAILURES.md.
 
+## Gate b (8 December 2026)
+
+The unit tests failed before the browser suite: r60-review-server's "/48" test found 160 requests stopped where one rate
+window stops 176. The server counts in windows of the clock (ten minutes, `Math.floor(now / windowMs)`), and the test
+walked its 200 requests on the real clock across 17:40:00 UTC, so 24 went through in each of two windows. Not the
+server: the test. The same walk on the real clock stood in four more files (r213e, r61h, r82o, sync-hardening;
+server-r60 holds its clock already), so the guard is for all of them: each such test starts one second into a window,
+the clock running on from there, and the real clock back when it ends (`atWindowStart`,
+tests/unit/helpers/window-start.ts). r243c (new): begun 100 ms before a boundary, the walk stays in one window and
+stops 176; the clock runs; the real clock is back after.
+

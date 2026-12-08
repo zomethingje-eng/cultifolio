@@ -16,12 +16,14 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { limited, RATE, NET_RATE_FACTOR, resetRateLimits } from '$lib/server/sync';
 import * as vaultRoute from '../../src/routes/api/sync/vault/+server';
 import { handle } from '../../src/hooks.server';
+import { atWindowStart } from './helpers/window-start';
 
 beforeEach(() => { resetRateLimits(); vi.spyOn(console, 'error').mockImplementation(() => {}); vi.spyOn(console, 'warn').mockImplementation(() => {}); });
 const at = (ip: string) => () => ip;
 
 describe('r82o limits 1: an IPv4 /24 is one network for the index and sync', () => {
   it('the index: one /24 is stopped at four times one address\'s allowance, said as the network\'s', async () => {
+    atWindowStart(); // round 243: the walk counted in one rate window, not across a boundary of the clock
     const said: string[] = [];
     let passed = 0;
     for (let i = 1; i <= 30; i++) {
@@ -34,6 +36,7 @@ describe('r82o limits 1: an IPv4 /24 is one network for the index and sync', () 
     expect(await limited(undefined, at('198.51.101.1'), 'index')).toBeNull();
   });
   it('sync and its batches and photographs too', async () => {
+    atWindowStart(); // round 243: the walk counted in one rate window, not across a boundary of the clock
     for (const bucket of ['sync', 'syncobj'] as const) {
       resetRateLimits();
       const per = RATE[bucket].limit;
@@ -44,6 +47,7 @@ describe('r82o limits 1: an IPv4 /24 is one network for the index and sync', () 
     }
   });
   it('a search from one /24 is counted by address alone, as before', async () => {
+    atWindowStart(); // round 243: the walk counted in one rate window, not across a boundary of the clock
     let stopped = 0;
     for (let i = 1; i <= 200; i++) if (await limited(undefined, at(`192.0.2.${i}`), 'search')) stopped++;
     expect(stopped).toBe(0);

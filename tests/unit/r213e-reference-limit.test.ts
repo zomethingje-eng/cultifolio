@@ -13,6 +13,7 @@
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { limited, referenceLimit, RATE, resetRateLimits } from '$lib/server/sync';
+import { atWindowStart } from './helpers/window-start';
 
 beforeEach(() => { resetRateLimits(); vi.spyOn(console, 'error').mockImplementation(() => {}); vi.spyOn(console, 'warn').mockImplementation(() => {}); });
 const at = (ip: string) => () => ip;
@@ -29,6 +30,7 @@ describe('r213e the reference limit', () => {
   });
 
   it('unset: the 601st read from one address in a window is refused', async () => {
+    atWindowStart(); // round 243: the walk counted in one rate window, not across a boundary of the clock
     let passed = 0;
     let refused: Response | null = null;
     for (let i = 0; i < 601; i++) { const r = await limited(undefined, at('198.51.100.9'), 'reference'); if (r) { refused = r; break; } passed++; }
@@ -37,6 +39,7 @@ describe('r213e the reference limit', () => {
   });
 
   it('set low: still applied, a 429 at its count, said as the address\'s', async () => {
+    atWindowStart(); // round 243: the walk counted in one rate window, not across a boundary of the clock
     const p = withVar('5');
     for (let i = 0; i < 5; i++) expect(await limited(p, at('198.51.100.10'), 'reference')).toBeNull();
     const r = await limited(p, at('198.51.100.10'), 'reference');

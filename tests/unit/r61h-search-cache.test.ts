@@ -16,6 +16,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { _forgetIndex } from '$lib/server/dossiers';
 import { resetRateLimits, limited, RATE } from '$lib/server/sync';
 import { md5 } from '$dossier/md5';
+import { atWindowStart } from './helpers/window-start';
 
 const mk = (names: string[]) => names.map((name, i) => ({ key: 1000 + i, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name, open: 0, photos: 0, climate: 'ok' }));
 const IDX = mk(['Copiapoa cinerea', 'Copiapoa humilis', 'Aloe vera', 'Lithops lesliei']);
@@ -50,6 +51,7 @@ describe('the search cache (harness review)', () => {
   });
 
   it('a query the cache holds is answered to an address whose allowance is spent; one it does not hold is refused', async () => {
+    atWindowStart(); // round 243: the walk counted in one rate window, not across a boundary of the clock
     const { GET } = await import('../../src/routes/api/search/+server');
     const { plat } = platform();
     const call = (q: string, ip: string) => GET({ url: new URL(`https://x/api/search?q=${q}`), platform: plat, fetch: noStatic, getClientAddress: () => ip } as never);
