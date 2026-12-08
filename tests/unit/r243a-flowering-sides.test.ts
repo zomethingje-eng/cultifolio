@@ -87,13 +87,21 @@ describe('r243a 2: the fill writes the sides, and says them', () => {
 });
 
 describe('r243a 3: the side drawn first', () => {
-  it('the reader\'s side where known and where it holds observations; else the side with more; north on a tie', () => {
+  it('the reader\'s side where known and where it holds observations; else the habitat\'s; else the side with more; north on a tie', () => {
     const whole = NORTH.reduce((a, n) => a + n) + SOUTH.reduce((a, n) => a + n) + 3;
     expect(floweringSides(NORTH, SOUTH, whole, -36.8)).toMatchObject({ first: 'south', why: 'yours', unplaced: 3 });
     expect(floweringSides(NORTH, SOUTH, whole, 51.5)).toMatchObject({ first: 'north', why: 'yours' });
     expect(floweringSides(NORTH, SOUTH, whole, null)).toMatchObject({ first: 'north', why: 'more' });
     expect(floweringSides([0, ...Array(11).fill(0)], [5, ...Array(11).fill(0)], 5, 40)).toMatchObject({ first: 'south', why: 'more' });
     expect(floweringSides([1, ...Array(11).fill(0)], [1, ...Array(11).fill(0)], 2, null)).toMatchObject({ first: 'north', why: 'more' });
+    // Hydrangea macrophylla in the download of 8 December 2026 (10.15468/dl.s6n4uf): 125 north, 153 south; its habitat
+    // climate read in Japan. With no reader's side the chart opens on the habitat's, not on Australia's season.
+    const hN = [4, 4, 1, 4, 4, 17, 34, 30, 12, 5, 6, 4], hS = [43, 20, 17, 14, 9, 5, 3, 2, 2, 3, 3, 32];
+    expect(floweringSides(hN, hS, 278, null, 'north')).toMatchObject({ first: 'north', why: 'habitat' });
+    expect(floweringSides(hN, hS, 278, null, null)).toMatchObject({ first: 'south', why: 'more' });
+    expect(floweringSides(hN, hS, 278, -37.8, 'north')).toMatchObject({ first: 'south', why: 'yours' });
+    // A habitat side with no observations is not drawn first.
+    expect(floweringSides(Array(12).fill(0), hS, 153, null, 'north')).toMatchObject({ first: 'south', why: 'more' });
   });
 
   it('each side is marked few on its own count', () => {
@@ -116,13 +124,19 @@ const html = (props: Record<string, unknown>) => render(Flowering, { props: prop
 
 describe('r243a 4: the chart, as served', () => {
   it('both sides: a switch, the side drawn first pressed and said, the caption says the sides are counted apart', () => {
-    const h = html({ dossier: dossier(NORTH, SOUTH, 3), readerLat: null });
+    const h = html({ dossier: dossier(NORTH, SOUTH, 3), readerLat: null }); // no climate: the side with more
     expect(h).toMatch(/<button[^>]*id="flowering-north"[^>]*aria-pressed="true"[^>]*>North<span class="sr[^"]*"> of the equator, <\/span><span class="sn[^"]*">155<\/span>/);
     expect(h).toMatch(/<button[^>]*id="flowering-south"[^>]*aria-pressed="false"[^>]*>South<span class="sr[^"]*"> of the equator, <\/span><span class="sn[^"]*">152<\/span>/);
     expect(h).toContain('Shown first: north of the equator, where more were seen.');
     expect(h).toContain('data-side="north"');
     expect(h).toContain('Calendar months, as each plant was observed, north and south of the equator counted apart; no month is moved. 3 observations with no latitude are in the total only.');
     expect(h).not.toContain('not moved to your hemisphere');
+  });
+
+  it('a page whose habitat climate is read in the north, no reader\'s side: the north first, said as the habitat\'s', () => {
+    const h = html({ dossier: { ...dossier([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], SOUTH), climate: { status: 'ok', at: { lat: 35, lon: 135 } } }, readerLat: null });
+    expect(h).toMatch(/id="flowering-north"[^>]*aria-pressed="true"/);
+    expect(h).toContain('Shown first: north of the equator, where its habitat climate is read.');
   });
 
   it('a southern reader: the south first, "your side"', () => {

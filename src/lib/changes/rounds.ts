@@ -114,7 +114,7 @@ export const ROUNDS: readonly Round[] = [
     reader: 'Flowering by month counts plants seen north and south of the equator apart, so two seasons are no longer drawn as one.',
     lines: [
       'Hydrangea macrophylla, from Japan, drew its tallest month in January: its southern summer, summed with the north.',
-      'Where both sides hold observations, a switch shows the other; your side first when the site knows where you are.',
+      'Where both sides hold observations, a switch shows the other: your side first when the site knows it, else the habitat\'s.',
       'No month is moved: each side keeps the calendar it was seen in.'
     ]
   },

@@ -13,8 +13,11 @@ still drew two seasons as one.
   (a latitude below 0 south, 0 or more north, none without one). Moving the south's months by six would be a guess at a
   season (rule 3): a southern January is not a northern July in every climate. Each side keeps its calendar.
 - **One side drawn at a time.** Where both sides hold observations, a switch shows the other: the reader's side first
-  where the site knows it (the same reader latitude the climate chart's "Show in my months" reads), else the side with
-  more, north on a tie. A reader's side with no observations is not drawn first: an empty chart says nothing.
+  where the site knows it (the same reader latitude the climate chart's "Show in my months" reads); else the side the
+  page's habitat climate is read on, so the chart opens on the season the climate describes; else the side with more,
+  north on a tie. A side with no observations is not drawn first: an empty chart says nothing. (Changed after the
+  download came in: Hydrangea macrophylla holds 153 south and 125 north, so by count alone the Japanese plant opened on
+  Australia's season.)
 - **One side only:** no switch; a line says all those with a latitude were seen on that side.
 - **Few records per side.** Each side is marked "from few records" on its own count (under 12: the months in a sentence).
 - **No latitude:** in the total only, and the caption counts them.
