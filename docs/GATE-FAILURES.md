@@ -38,6 +38,7 @@ the gate's load), TEST (the test itself was wrong).
 | round 241's changed specs, five engines, twice | r188b 2 | firefox | LOAD | about twenty pages in the default 30 s: 11.8 s alone, past 30 s with three workers beside the daily run | round 241: its own time, 90 s, the reason beside it |
 | round 241's changed specs, five engines | r241b 8 | firefox | ENGINE | a tab's jump lands at 128 or 129 px (a fractional scroll rounded) | round 241: one height to within 1 px |
 | round 241's changed specs, five engines | r241b 7 | phone | LATE DRAW (one sighting) | with the database held, every heading from From growers on stood 66 px lower before the collection opened than after; not seen again in 120 runs of a probe that records every block's height (30 at three workers, 90 at six), cause not found | none yet: a second sighting gets a guard |
+| round 242's gate a | r64f 7 | webkit | LOAD (one sighting) | the service worker still installing after 65 s (`{"controller":false,"installing":"installing"}`), its install copying the site's files while a page build read the 62 GB download from the same disk | none yet: the gate run again with the disk quiet; a second sighting gets a guard |
 
 Repeated causes and their guards:
 - HYDRATION (r84g, smoke-3:1335, and before them smoke-3:1254 in round 62): a unit test that fails on a spec tapping

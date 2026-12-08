@@ -16,6 +16,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { writeAtomic } from './write-atomic';
 import { fromWikidata } from '../src/lib/dossier/wikidata-names';
 import { vernacular } from '../src/lib/dossier/sources/gbif';
+import { HAND_KEY_WORDS } from '../src/lib/dossier/build-kew';
 import type { JsonFetcher } from '../src/lib/dossier/fetch';
 
 /** The start of the upstream record's detail for names fetched by this step. */
@@ -25,12 +26,15 @@ export const NAMES_MARK = 'names fetched';
  * The detail a build writes on its `gbif.vernacular` record (round sixty-two; the verification review's search 17). A
  * build that asked GBIF writes the step's mark with the day, and keeps a "truncated" detail after it; a build that
  * carried the name block (`carried`: the previous record's detail, for an offline re-derivation) keeps the mark the
- * block had and says it was carried. Any other record keeps its detail.
+ * block had and says it was carried. Any other record keeps its detail. Round 242: a Kew page's names read under the
+ * key the hand list gives it (`handNames`, round 240) keep the words that say so after the mark: the mark had written
+ * over them, and the dandelion's record said only "names fetched".
  */
 export function vernacularMark(u: { status: string; at: string; detail?: string }, carried: { detail?: string } | null): string | undefined {
   if (carried) return carried.detail?.startsWith(NAMES_MARK) ? `${carried.detail.replace(/; carried by an offline re-derivation.*$/, '')}; carried by an offline re-derivation of ${u.at.slice(0, 10)}` : u.detail;
   if (u.status !== 'ok' && u.status !== 'none') return u.detail;
-  return `${NAMES_MARK} ${u.at.slice(0, 10)}${u.detail?.startsWith('truncated') ? `; ${u.detail}` : ''}`;
+  const kept = u.detail?.startsWith('truncated') || u.detail?.includes(HAND_KEY_WORDS) ? `; ${u.detail}` : '';
+  return `${NAMES_MARK} ${u.at.slice(0, 10)}${kept}`;
 }
 
 export interface NamesRun {

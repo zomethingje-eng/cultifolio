@@ -48,3 +48,20 @@ describe('r242a: the names the keyed dry run found, refused by rule', () => {
     }
   });
 });
+
+/**
+ * 4. Round 240's dandelion, rebuilt on 8 December 2026: its names record said only "names fetched 2026-12-08". The
+ * build's names mark (`vernacularMark`, round sixty-two) wrote over the words `handNames` gives, which say the names were
+ * read under the GBIF key the hand list gives the page. The mark now keeps them after it. On 4d9705d: FAILED.
+ */
+import { vernacularMark } from '../../scripts/names-step';
+import { HAND_KEY_WORDS } from '../../src/lib/dossier/build-kew';
+
+describe('r242a 4: the names mark keeps the hand key\'s words', () => {
+  it('a hand key\'s record keeps them; a GBIF page\'s is as before', () => {
+    const detail = `33 read under GBIF's key 5394163 (Taraxacum officinale Weber ex F.H.Wigg.), ${HAND_KEY_WORDS}`;
+    expect(vernacularMark({ status: 'ok', at: '2026-12-08T08:03:22Z', detail }, null)).toBe(`names fetched 2026-12-08; ${detail}`);
+    expect(vernacularMark({ status: 'ok', at: '2026-12-08T08:03:22Z' }, null)).toBe('names fetched 2026-12-08');
+    expect(vernacularMark({ status: 'ok', at: '2026-12-08T08:03:22Z', detail: 'anything else' }, null)).toBe('names fetched 2026-12-08');
+  });
+});

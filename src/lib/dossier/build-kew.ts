@@ -175,12 +175,15 @@ export const kewLabel = (k: Pick<KewSpecies, 'name' | 'authors'>) => `${k.name}$
  * species is no common name (round seventy-two, A8). A key that did not answer is said as not answered (rule 2), and the
  * page keeps the names it has.
  */
+/** The words a hand key's names record says them by (round 240), kept after the build's names mark (round 242). */
+export const HAND_KEY_WORDS = 'which the hand list gives this page';
+
 export async function handNames(f: JsonFetcher, keys: readonly ExtraKey[], heldElsewhere?: (name: string) => boolean): Promise<{ status: Upstream['status']; detail: string; rows: Dossier['name']['vernacular'] }> {
   const rows: Dossier['name']['vernacular'] = [];
   const said: string[] = [];
   let answered = false, failed: Upstream['status'] | undefined;
   for (const x of keys) {
-    const what = `GBIF's key ${x.key} (${x.label}), which the hand list gives this page`;
+    const what = `GBIF's key ${x.key} (${x.label}), ${HAND_KEY_WORDS}`;
     const v = await gbifVernacular(f, x.key);
     if (v.status !== 'ok' && v.status !== 'none') { failed ??= v.status; said.push(`${what}: not answered (${v.status}${v.detail ? `: ${v.detail}` : ''})`); continue; }
     answered = true;

@@ -46,13 +46,35 @@ says they are Wikidata's). Three kinds are not names:
   GBIF key take no names from Wikidata").
 - /changes: round 242's entry.
 
+## Round 240's dandelion, rebuilt
+
+The one-off plan bulk/r240/corpus-plan-r240.txt rebuilt k2916959 on round 240's code on 8 December 2026 (03:03 to 03:07
+UTC after the backup). GBIF's names under 5394163 were read ("Common Dandelion", "Dandelion", "Blowball", "Lion's Tooth"
+and the others). Two things were wrong, and nothing was uploaded:
+
+- Wikidata's query service timed out, so the page would lose its item (Q21379795) and its Wikidata names turned "not
+  checked". The build's own guard stopped the plan (drops.txt). The page is built again once Wikidata answers.
+- Its names record said only "names fetched 2026-12-08": the build's names mark (`vernacularMark`, scripts/names-step.ts,
+  round sixty-two) wrote over the words `handNames` gives. Round 240's test read `handNames` and the Kew builder, not the
+  build script's last step. The mark now keeps the hand key's words after it (`HAND_KEY_WORDS`); a GBIF page's record
+  is as before.
+
 ## Tests
 
 - r242a (new): the three refused with why, and "McCutcheon's grevillea", "Great Barrier Island kānuka", "Oʻahu
   soapberry", "Fire on the mountain", "Kiss-me-quick", "Mrs. Sander's Dendrobium" and "Never never plant" kept. FAILED
   on 4d9705d, 3 of 4 (each taken).
+- r242a 4: the names mark keeps the hand key's words; a GBIF page's record is as before (FAILED on 4d9705d: no
+  `HAND_KEY_WORDS`, and the mark wrote over the words).
 - r110b: the daily plan's steps, the names fill one of the day's fills.
 - r80n, r86s, r110b, r242a, the about tests and corpus-step's: 34 files, 367 passed, 2 skipped.
+
+## The gate
+
+The first run (8 December, beside the dandelion's build, which reads the 62 GB download): unit tests 825 files passed;
+in the browser suite's first files, r64f 7 in WebKit failed and passed on its retry, so the strict run failed: the
+service worker still "installing" after 65 s (`{"controller":false,"installing":"installing"}`), its install copying the
+site's files while the build read the download from the same disk. A first sighting (docs/GATE-FAILURES.md, LOAD).
 
 ## Corpus
 
