@@ -9,14 +9,20 @@
 # is passed by. The review checks the figures and carries on by itself when they hold: the index, the upload and the
 # live check follow. Round 243: the query groups by the side of the equator, and the fill says each side's count; a
 # download without the column (one asked before round 243's code) stops the review.
+# Round 243's run (9 December 2026): 64,372 pages read, 1,114 with no GBIF key (the 264 of November and 851 of the
+# species the daily runs added, whose own list gives them no key). The daily runs add about 50 keyless pages a day, so
+# K's limit is 3,500, room for about two months; a K over it is read against the lists' own keyless counts (the last
+# column "-" of scripts/species-list.txt and scripts/species-added.txt) before going on, and the limit raised with the
+# list. The photograph copy runs before the upload, as in the daily plan: the upload stops on an index newer than it.
 dossier --fill flowering-gbif --bulk bulk
-review Read the fill's lines: "the flowering download <key> (GBIF.org, <day>, https://doi.org/<doi>): …", then "48375 pages read: C counted, N with no observation annotated flowers in the download, K with no GBIF key, not counted; S counted from this download before and passed by". Stop, and paste the end of corpus-step.log back, if fewer pages are read than the index holds, if K is over 1,000, or if a line says "not counted, nothing written" (the download was not read whole: fetch it again).
+review Read the fill's lines: "the flowering download <key> (GBIF.org, <day>, https://doi.org/<doi>): …", then "48375 pages read: C counted, N with no observation annotated flowers in the download, K with no GBIF key, not counted; S counted from this download before and passed by". Stop, and paste the end of corpus-step.log back, if fewer pages are read than the index holds, if K is over 3,500 and more than the lists' own keyless species, or if a line says "not counted, nothing written" (the download was not read whole: fetch it again).
 expect let P /^\s*([\d,]+) pages read: /
 expect let K /, ([\d,]+) with no GBIF key, not counted/
-expect P >= 48375
-expect K <= 1000
+expect P >= 64372
+expect K <= 3500
 expect no /not counted, nothing written/
 expect no /the download holds no side of the equator/
 dossier --index
+img --asked-once --served-only --hours 3
 upload
 live-check

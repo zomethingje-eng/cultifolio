@@ -121,4 +121,28 @@ stops 176; the clock runs; the real clock is back after.
 - Gate h stopped after its first pass (the round's specs and the budgets, 217 passed): r80u offline 3 in WebKit passed
   only on its retry, the tab bar's Today not reached offline within 10 s; its trace shows no file the install left out,
   and alone it passed 8 of 8 in both WebKit projects. A first sighting, logged; the gate run again.
+- Gate i (9 December 2026, on 2843e55b): every test passed first time in every engine (7,949 unit tests; 3,906 in the
+  browsers: the first pass 218, the rest 3,688; 2.1 h); "the deploy may go ahead".
+
+## Deploy (9 December 2026)
+
+main fast-forwarded to 2843e55b and pushed (c33ad10e..2843e55b); `node scripts/deploy.mjs` (the project's stamp was an
+older one, so svelte-check and the unit tests ran again first): 123 files uploaded, version d497c8cb, live check 26 of 26.
+The flowering fill (scripts/corpus-plan-r92-monthly.txt) started at 03:20 UTC on the owner's download of 8 December.
+
+## The flowering fill (9 December 2026, scripts/corpus-plan-r92-monthly.txt)
+
+- The fill read the owner's download 0008528-261203113834103 (GBIF.org, 2026-12-08, doi 10.15468/dl.s6n4uf): 716,469
+  rows, 571,802 taken, 6,445,272 observations annotated flowers; by the side of the equator 5,336,170 north, 1,099,709
+  south, 9,393 with no latitude; 17,555 pages counted with some south. 64,372 pages read: 40,264 counted, 22,994 with
+  none annotated flowers, 1,114 with no GBIF key.
+- The review stopped on one check, K <= 1,000, written when the reference held 48,375 pages (264 then). The 15,997
+  species the daily runs have added since hold 851 with no GBIF key in scripts/species-added.txt itself: 264 + 851 = 1,115,
+  less the dandelion the hand list keys, 1,114. Every other check held; passed with --go-on.
+- Hydrangea macrophylla on disk: north 4 4 1 4 4 17 34 30 12 5 6 4, south 43 20 17 14 9 5 3 2 2 3 3 32.
+- The index (corpus c2ebc2643e4733c1, 64,372 species). The upload stopped on its guard (the index newer than the last
+  photograph copy); `img-copy.ts --asked-once` found nothing new (28 not answered at their source, asked again by the next
+  run); the upload then went whole (154,594 files matching, 0 differences), the live check 26 of 26.
+- Live: Hydrangea macrophylla's chart opens on North, "Shown first: north of the equator, where its habitat climate is
+  read.", North 125 and South 153, the switch showing December and January's peak in the south; the DOI s6n4uf.
 

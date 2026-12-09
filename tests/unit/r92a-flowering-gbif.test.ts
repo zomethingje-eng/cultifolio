@@ -170,7 +170,8 @@ function output(o: { n: number; ratio?: number; bad?: number; noKey?: number; dr
     pages[`k${k}.json`] = { key: `k${k}`, name: { scientific: `P${k}` }, ids: { gbif: k, inat: k }, flowering: { taxon: k, months: api, read: '2026-11-10' } };
   }
   for (let i = 0; i < (o.noKey ?? 10); i++) pages[`n${i}.json`] = { key: `n${i}`, name: { scientific: `N${i}` }, ids: {} };
-  for (let i = o.n + (o.noKey ?? 10); i < 48375; i++) pages[`z${i}.json`] = { key: `z${i}`, name: { scientific: `Z${i}` }, ids: { gbif: 1 } };
+  // Round 243's monthly run read 64,372 pages (the reference as the daily runs have grown it); the plan asks at least that.
+  for (let i = o.n + (o.noKey ?? 10); i < 64372; i++) pages[`z${i}.json`] = { key: `z${i}`, name: { scientific: `Z${i}` }, ids: { gbif: 1 } };
   // Round 243: a download of the query since round 243 holds the side of the equator, a last column here (columns are read by name).
   const t = parseFloweringRows(o.sided ? rows.map((r, i) => `${r}	${i ? 'N' : 'hemisphere'}`) : rows);
   const s = memStore(pages);
@@ -199,10 +200,12 @@ describe('r92a 5: the plans', () => {
     expect(runChecks(review.expects, `${output({ n: 200 })}\n  not counted, nothing written: no bulk/flowering-download.json`).pass).toBe(false);
   });
   it("the monthly refresh: the fill's own line read; a short run or a refusal stops it", { timeout: 60_000 }, () => {
-    expect(monthly.map((s) => s.line.split(/\s+/).slice(0, 3).join(' '))).toEqual(['dossier --fill flowering-gbif', 'review Read the', 'dossier --index', 'upload', 'live-check']);
+    expect(monthly.map((s) => s.line.split(/\s+/).slice(0, 3).join(' '))).toEqual(['dossier --fill flowering-gbif', 'review Read the', 'dossier --index', 'img --asked-once --served-only', 'upload', 'live-check']);
     const review = monthly[1];
     expect(runChecks(review.expects, output({ n: 20, dryRun: false, sided: true })).pass).toBe(true);
-    expect(runChecks(review.expects, output({ n: 20, dryRun: false, sided: true, noKey: 1500 })).pass).toBe(false);
+    // Round 243: 1,114 pages with no key on 9 December, about 50 more a day; the limit 3,500.
+    expect(runChecks(review.expects, output({ n: 20, dryRun: false, sided: true, noKey: 1114 })).pass).toBe(true);
+    expect(runChecks(review.expects, output({ n: 20, dryRun: false, sided: true, noKey: 3600 })).pass).toBe(false);
     // Round 243: a download asked before round 243's query holds no side, and stops the refresh.
     expect(runChecks(review.expects, output({ n: 20, dryRun: false })).pass).toBe(false);
   });
