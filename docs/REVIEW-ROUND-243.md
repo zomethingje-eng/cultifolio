@@ -118,4 +118,7 @@ stops 176; the clock runs; the real clock is back after.
   or not WebKit's worker honours an abort or a cache write returns; the files still open are fetched and kept when asked,
   as any file not cached at install. r243b-precache-limit's two new tests FAILED on 95417826; the unit suite 7,949
   passed; svelte-check 0 errors; r64f 7 four of four in WebKit.
+- Gate h stopped after its first pass (the round's specs and the budgets, 217 passed): r80u offline 3 in WebKit passed
+  only on its retry, the tab bar's Today not reached offline within 10 s; its trace shows no file the install left out,
+  and alone it passed 8 of 8 in both WebKit projects. A first sighting, logged; the gate run again.
 
