@@ -251,15 +251,25 @@ export async function carryOver(storage: CacheStorageLike, current: string, fetc
 export const PRECACHE_FILE_MS = 30_000;
 
 /**
+ * The whole install's limit (round 243, its gate g): r64f 7 in WebKit, a third sighting, the first worker again still
+ * "installing" at 65 s with each file held to `PRECACHE_FILE_MS`. So something past a file's fetch held it: an abort that
+ * did not end WebKit's request in the worker, or a cache write that did not return. The install now ends at 40 s with
+ * what it has, whatever is still open; the worker serves those files from the network and keeps them once asked
+ * (the fetch handler), as it does any file not cached at install.
+ */
+export const PRECACHE_ALL_MS = 40_000;
+
+/**
  * The install's files, each on its own and each within `ms` (round 243). Round 243's gate and round 242's both saw
  * WebKit's first worker still "installing" 65 s after the page asked for it, under the full run's load, where its retry
  * took 2.4 s: the install waited on every one of its two hundred files with no limit, so one request that never answered
  * held it, and a visitor with it, out of offline use until a later visit. A file that does not answer within `ms`, or
  * answers with an error, is let go and said (`failed`), as one that failed always was; the next install asks it again.
  */
-export async function precacheAll(cache: { put(req: string, res: Response): Promise<void> }, paths: readonly string[], get: (path: string, signal?: AbortSignal) => Promise<Response>, ms = PRECACHE_FILE_MS): Promise<string[]> {
+export async function precacheAll(cache: { put(req: string, res: Response): Promise<void> }, paths: readonly string[], get: (path: string, signal?: AbortSignal) => Promise<Response>, ms = PRECACHE_FILE_MS, total = PRECACHE_ALL_MS): Promise<string[]> {
   const failed: string[] = [];
-  await Promise.all(paths.map(async (p) => {
+  const open = new Set(paths);
+  const all = Promise.all(paths.map(async (p) => {
     const ac = new AbortController();
     const timer = setTimeout(() => ac.abort(), ms);
     try {
@@ -270,7 +280,13 @@ export async function precacheAll(cache: { put(req: string, res: Response): Prom
       failed.push(p);
     } finally {
       clearTimeout(timer);
+      open.delete(p);
     }
   }));
-  return failed;
+  // The whole install within `total`, whether or not an abort ends a request (see PRECACHE_ALL_MS): what is still open
+  // then is said as failed, as a file past its own limit is.
+  let deadline: ReturnType<typeof setTimeout> | undefined;
+  const late = await Promise.race([all.then(() => false), new Promise<boolean>((res) => { deadline = setTimeout(() => res(true), total); })]);
+  clearTimeout(deadline);
+  return late ? [...failed, ...open] : failed;
 }

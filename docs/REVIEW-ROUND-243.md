@@ -112,3 +112,10 @@ stops 176; the clock runs; the real clock is back after.
 - Gate f stopped at its unit tests: r214a 3 (no spec reads a page before it has started) found r243b's second test's
   goto unmarked. Its fetch asks nothing of the page, only of the browser's network: marked "before the start, on
   purpose". The whole unit suite, 7,947 passed.
+- Gate g: 3,905 passed first time in every engine (the guard against the internet held: none of gate d's or e's
+  failures came back); r64f 7 in WebKit passed only on its retry, the first worker still "installing" at 65 s with each
+  file held to 30 s, a third sighting. The whole install now ends at 40 s with what it has (`PRECACHE_ALL_MS`), whether
+  or not WebKit's worker honours an abort or a cache write returns; the files still open are fetched and kept when asked,
+  as any file not cached at install. r243b-precache-limit's two new tests FAILED on 95417826; the unit suite 7,949
+  passed; svelte-check 0 errors; r64f 7 four of four in WebKit.
+

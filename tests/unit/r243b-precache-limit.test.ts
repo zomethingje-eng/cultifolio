@@ -8,9 +8,13 @@
  * The worker's install calls it (src/service-worker.ts); r64f 7 drives that install in every engine.
  *
  * On c33ad10: FAILED (no `precacheAll`; the worker's install was `Promise.all` of `cache.add` with no limit).
+ *
+ * Gate g, a third sighting with the file limit in place: the install still open at 65 s. The whole install now ends at
+ * `PRECACHE_ALL_MS` whatever is open, whether an abort ends a request or not, or a cache write returns. On 95417826 the
+ * last two tests here FAILED (the install waited on a request deaf to its abort, and on a write that never returned).
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { precacheAll, PRECACHE_FILE_MS } from '../../src/lib/core/sw-keep';
+import { precacheAll, PRECACHE_FILE_MS, PRECACHE_ALL_MS } from '../../src/lib/core/sw-keep';
 
 afterEach(() => { vi.useRealTimers(); });
 
@@ -61,5 +65,31 @@ describe('r243b: the install lets a file go that does not answer in time', () =>
     await vi.advanceTimersByTimeAsync(25_000);
     expect(await done).toEqual([]);
     expect([...c.kept.keys()]).toEqual(['/slow.js']);
+  });
+
+  it('the whole install ends at its limit even when a request ignores its abort; what is open is said as failed', async () => {
+    vi.useFakeTimers();
+    expect(PRECACHE_ALL_MS).toBe(40_000);
+    const c = cache();
+    const done = precacheAll(c, ['/a.js', '/deaf.js'], (p) => (p === '/deaf.js' ? new Promise<Response>(() => {}) : Promise.resolve(new Response('ok'))));
+    let failed: string[] | undefined;
+    void done.then((f) => (failed = f));
+    await vi.advanceTimersByTimeAsync(PRECACHE_ALL_MS - 1);
+    expect(failed).toBeUndefined();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(failed).toEqual(['/deaf.js']);
+    expect([...c.kept.keys()]).toEqual(['/a.js']);
+  });
+
+  it('a cache write that never returns does not hold the install past its limit', async () => {
+    vi.useFakeTimers();
+    const kept: string[] = [];
+    const stuck = { put: async (p: string) => { if (p === '/b.css') return new Promise<void>(() => {}); kept.push(p); } };
+    const done = precacheAll(stuck, ['/a.js', '/b.css'], async () => new Response('ok'));
+    let failed: string[] | undefined;
+    void done.then((f) => (failed = f));
+    await vi.advanceTimersByTimeAsync(PRECACHE_ALL_MS);
+    expect(failed).toEqual(['/b.css']);
+    expect(kept).toEqual(['/a.js']);
   });
 });
