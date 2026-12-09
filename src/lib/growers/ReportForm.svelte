@@ -27,7 +27,7 @@
    */
   import { untrack, onMount } from 'svelte';
   import { beforeNavigate } from '$app/navigation';
-  import { collection } from '$lib/db/open';
+  import { collection, sync } from '$lib/db/open';
   import { accNo, sowNo, type Accession, type Sowing } from '$lib/db/types';
   import { units } from '$lib/ui/units.svelte';
   import { temp, fToC, tempUnit } from '$core/units';
@@ -260,7 +260,12 @@
   // A dashed chip, a reload or Back lost everything typed. The form's state is kept with the record on this device, a
   // setting record (so it is in the backup and syncs, as the record does), written a moment after typing stops and when
   // the page is left; it is brought back whole when the form opens again, and cleared when the report is posted.
-  const FORM_KEY = untrack(() => (subjectId ? `reportdraft-${subjectId}-${kind}` : `reportdraft-mem-${species.key}`));
+  // Round 244 (the second review's private side, 3): a report from memory keeps its form under its own draft, and a new one
+  // under the species' "new"; until this round every report from memory on a species shared one kept form, so opening
+  // "change B" brought back A's words and draft, and posting it, or a "new" report, replaced A.
+  const FORM_KEY = untrack(() => (subjectId ? `reportdraft-${subjectId}-${kind}` : memDraft ? `reportdraft-mem-d-${memDraft}` : `reportdraft-mem-new-${species.key}`));
+  /** The one kept form per species from before round 244, read once into the form it belongs to and then cleared. */
+  const LEGACY_KEY = untrack(() => (subjectId ? null : `reportdraft-mem-${species.key}`));
   const snapshot = $derived({ settingChosen, hemiChosen, leaveOut: [...leaveOut], optIn: [...optIn], water, mounted, sunKind, sunPct, mSetting, mRaised, mSince, mAge, mAlive, mLost, mFloor, mCold, mDry, mFlower, mPhotoMonth, medium, words, cause, causeOther, caption, photoPick, memoryDraft });
   let restoredDraft = $state(false);
   let restoredAt = $state<string | null>(null);
@@ -298,14 +303,24 @@
     causeOther = str(f.causeOther) ?? '';
     caption = str(f.caption) ?? '';
     photoPick = str(f.photoPick);
-    if (str(f.memoryDraft) && /^d[a-z2-9]{10,20}$/.test(f.memoryDraft as string)) memoryDraft = f.memoryDraft as string;
+    if (!memDraft && str(f.memoryDraft) && /^d[a-z2-9]{10,20}$/.test(f.memoryDraft as string)) memoryDraft = f.memoryDraft as string; // a change keeps the draft it was opened for (round 244)
   }
   $effect(() => {
     if (!collection.ready || draftReady) return;
     draftReady = true;
     untrack(() => {
-      const rec = collection.settingRecord(FORM_KEY);
-      const f = rec?.form;
+      let rec = collection.settingRecord(FORM_KEY);
+      let f = rec?.form;
+      if (!(f && typeof f === 'object') && LEGACY_KEY) {
+        // The old shared form goes to the report it was for: the one changed (its draft), or a new one when its draft is
+        // no report posted from this device; any other form opens empty and the old one stays for the form it belongs to.
+        const old = collection.settingRecord(LEGACY_KEY), of = old?.form as Record<string, unknown> | null | undefined;
+        const md = of && typeof of === 'object' ? str(of.memoryDraft) : null;
+        if (of && typeof of === 'object' && (memDraft ? md === memDraft : !md || !collection.settingRecord(`${DRAFT_PREFIX}mem-${md}`))) {
+          rec = old; f = of;
+          void collection.put('setting', FORM_KEY, { form: of, at: str(old?.at) }).then(() => collection.put('setting', LEGACY_KEY, { form: null, at: null })).catch(() => { /* not moved: the form holds it, and the old one is read again next time */ });
+        }
+      }
       if (f && typeof f === 'object') { apply(f as Record<string, unknown>); restoredDraft = true; restoredAt = str(rec?.at); }
       lastSaved = JSON.stringify(snapshot);
     });
@@ -407,12 +422,29 @@
     msg = '';
     if (typeof navigator !== 'undefined' && navigator.onLine === false) { msg = 'Posting needs a connection. The report is kept here as it is; nothing is posted later by itself.'; return; }
     busy = true;
+    let d: string | null = null, sent = false;
     try {
       const open = await postingOpen();
       if (!open.open) { msg = open.words ?? 'Reports are not being taken yet.'; return; }
+      // Round 244 (the second review's private side, 5): a device that syncs and holds no grower's key asks its vault
+      // first, so a key another device made is used, not a second made beside it: two keys were two growers, their counts
+      // split, and one key's reports could no longer be changed once sync kept the other. Not reached, the key is made
+      // here as before. (Here, not in the growers' client: the desk's link on /about/how loads that.)
+      if (!collection.grower?.key) {
+        try { if (sync?.configured) await sync.run(); } catch { /* sync not reached: the key is made here */ }
+      }
       const k = await growerKeys(true);
-      const d = subjectId ? (draft !== memoryDraft ? draft : await draftFor(k!.key, subjectId, kind)) : memoryDraft;
-      const r = await sendReport({ ...report, draft: d }, signed, photoData, photoKeep && !photoData);
+      d = subjectId ? (draft !== memoryDraft ? draft : await draftFor(k!.key, subjectId, kind)) : memoryDraft;
+      sent = true;
+      let r: Awaited<ReturnType<typeof sendReport>> | null = await sendReport({ ...report, draft: d }, signed, photoData, photoKeep && !photoData).catch(() => null);
+      // Round 244 (the second review's private side, 7): no answer, or the server's own failure, does not say the report
+      // was not posted: it may have been written before the failure. The grower's reports are read: found under this
+      // draft, it was posted; not found, or not read, it is said as not known, never as not posted.
+      if (!r || r.status >= 500) {
+        const m = (await myReports().catch(() => null))?.body.reports?.find((x) => x.draft === d && x.state !== 'withdrawn' && x.report);
+        if (!m) { msg = r ? `The server answered ${r.status}; whether the report was posted is not known. It is under My reports if it was; posting again replaces it, never adds a second.` : 'No answer from the server; whether the report was posted is not known. It is under My reports if it was; posting again replaces it, never adds a second.'; return; }
+        r = { status: 200, body: { ok: true, rid: m.rid, state: m.state, photo: m.photo, first: false, held: null } };
+      }
       if (r.status !== 200 || !r.body.ok) { msg = r.body.error ?? `Not posted: the server answered ${r.status}.`; return; }
       // The draft and the report's address kept with the plant, so a later change replaces this report and its page says its state.
       if (subjectId) await collection.put('setting', `${DRAFT_PREFIX}${subjectId}`, { draft: d, rid: r.body.rid, reportKind: kind });
@@ -429,7 +461,7 @@
       posted = { state: r.body.state ?? 'waiting', first: !!r.body.first, photo: r.body.photo ?? null, slug: species.slug ?? null, held: r.body.held ?? null };
       step = 'posted';
     } catch {
-      msg = 'Posting needs a connection. The report is kept here as it is; nothing is posted later by itself.';
+      msg = sent ? 'The report may have been posted: see My reports. Posting again replaces it, never adds a second.' : 'Posting needs a connection. The report is kept here as it is; nothing is posted later by itself.';
     } finally {
       busy = false;
     }

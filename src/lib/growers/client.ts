@@ -47,7 +47,7 @@ export async function sendReport(report: Report, name: string | null, photo: str
 export async function myReports() {
   const k = await growerKeys();
   if (!k) return null;
-  return post<{ ok?: boolean; grower?: { id: string; name: string }; reports?: Array<{ rid: string; key: string; state: string; photo: string | null; reason: string | null; posted: string; updated: string | null; report: Report | null }>; error?: string }>('/api/growers/mine', { gid: k.id, token: k.token });
+  return post<{ ok?: boolean; grower?: { id: string; name: string; pending?: string | null; refused?: string | null }; reports?: Array<{ rid: string; key: string; draft?: string; state: string; photo: string | null; reason: string | null; posted: string; updated: string | null; report: Report | null }>; error?: string }>('/api/growers/mine', { gid: k.id, token: k.token });
 }
 
 export async function withdrawReport(rid: string) {
@@ -76,4 +76,10 @@ export const DESK_KEY = 'cultifolio.desk';
 /** The editor's passphrase, kept on the one device the editor opened the desk on, never synced and never in a backup. */
 export const deskPassphrase = (): string | null => readSetting(DESK_KEY, 'device');
 export const keepDeskPassphrase = (p: string | null) => writeSetting(DESK_KEY, 'device', p);
-export const desk = <T>(body: unknown, pass = deskPassphrase()) => post<T>('/api/growers/desk', body, pass ? { 'x-editor-key': pass } : {});
+/**
+ * The desk's request. Round 244 (the second review's private side, 6): no connection answers as a refusal the desk says
+ * ("No connection: not done."), status 0, never a thrown error: an act pressed offline left every button disabled until
+ * a reload, since the acts set the desk busy and only its list caught a failed fetch.
+ */
+export const desk = <T>(body: unknown, pass = deskPassphrase()) =>
+  post<T>('/api/growers/desk', body, pass ? { 'x-editor-key': pass } : {}).catch(() => ({ status: 0, body: { ok: false, error: 'No connection: not done.' } as T }));

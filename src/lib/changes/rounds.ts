@@ -109,6 +109,25 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 245,
+    date: '2026-12-09',
+    reader: 'Comparing with another species no longer reopens its list of matches once one is picked, and phones are not told to press Enter.',
+    lines: [
+      'The name a pick writes into the box is not searched again.',
+      "The search list's Enter badge shows only on a device with a keyboard and a mouse or trackpad."
+    ]
+  },
+  {
+    n: 244,
+    date: '2026-12-09',
+    reader: "Growers' reports: a slip sent back is corrected in place with its photograph, and a post the server took is never called failed.",
+    lines: [
+      'A report from memory keeps its draft apart from the others on its species; a name the editor refused is not offered again with each post.',
+      "A report moved to a species of another genus is counted in that genus; a second device uses the grower's key the first made.",
+      "The editor's desk says when it has no connection, and its buttons work again."
+    ]
+  },
+  {
     n: 243,
     date: '2026-12-08',
     reader: 'Flowering by month counts plants seen north and south of the equator apart, so two seasons are no longer drawn as one.',

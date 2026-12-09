@@ -157,15 +157,17 @@
   let spQ = $state('');
   let spHits = $state<Found[]>([]);
   let spOther = $state<Other | 'loading' | 'none' | 'unreached' | null>(null);
+  /** The name a pick wrote into the box (round 245): its matches are not asked again, and did come back over the pick. */
+  let spPicked = '';
   $effect(() => {
     const q = spQ.trim();
-    if (lens !== 'species' || q.length < 2) { spHits = []; return; }
+    if (lens !== 'species' || q.length < 2 || q === spPicked) { spHits = []; return; }
     let gone = false;
     const t = setTimeout(() => { void searchCatalogue(q, 8).then((r) => { if (!gone) spHits = Array.isArray(r) ? r.filter((h) => h.key !== dossierKey).slice(0, 8) : []; }); }, 250);
     return () => { gone = true; clearTimeout(t); };
   });
   async function pickOther(h: Found) {
-    spHits = []; spQ = h.name; spOther = 'loading';
+    spPicked = h.name.trim(); spHits = []; spQ = h.name; spOther = 'loading';
     try {
       const r = await fetch(`/api/dossier/${h.key}`);
       if (!r.ok) { spOther = 'unreached'; return; }

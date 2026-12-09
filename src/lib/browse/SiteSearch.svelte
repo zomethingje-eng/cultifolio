@@ -313,4 +313,7 @@
     .sitesearch:not(.large) .list { position: fixed; top: var(--bar-h, 56px); left: 0; right: 0; bottom: 0; max-height: none; border: 0; border-top: 1px solid var(--rule); border-radius: 0; min-width: 0; }
     .opt { min-height: 44px; align-content: center; padding: 8px 16px; }
   }
+  /* Round 245 (the second review's WebKit and Firefox pass, 2): a key to press is said only where there is one to press; a
+     phone's screen keyboard says Go or Search, not Enter, and the badge took a line's width from the name. */
+  @media (hover: none) and (pointer: coarse) { .enter { display: none; } }
 </style>

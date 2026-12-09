@@ -84,8 +84,9 @@
   async function load(p = held) {
     if (!p) return;
     busy = true;
-    const r = await desk<Desk & { error?: string }>({ op: 'list', q, ...pages }, p).catch(() => ({ status: 0, body: { error: 'No connection: the desk could not be read.' } as never }));
+    const r = await desk<Desk & { error?: string }>({ op: 'list', q, ...pages }, p);
     busy = false;
+    if (r.status === 0) { msg = 'No connection: the desk could not be read.'; return; }
     if (r.status === 403) { msg = 'That is not the editor\'s key. A passphrase from before 3 December 2026 no longer opens the desk: make a key with scripts/desk-key.ts.'; keepDeskPassphrase(null); held = null; return; }
     if (r.status === 429) { msg = 'Too many wrong keys from this address in the last hour. The desk opens again within the hour.'; keepDeskPassphrase(null); held = null; return; }
     if (r.status !== 200) { msg = (r.body as { error?: string }).error ?? `The desk answered ${r.status}.`; return; }
@@ -137,8 +138,9 @@
   }
   function goPage(which: 'wpage' | 'fpage' | 'spage', n: number) { pages[which] = n; cur = 0; void load(); }
   async function fetchDeskPhoto(rid: string) {
-    const r = await fetch('/api/growers/desk', { method: 'POST', headers: { 'content-type': 'application/json', 'x-editor-key': held ?? '' }, body: JSON.stringify({ op: 'photo', rid }) });
-    if (r.ok) photos[rid] = URL.createObjectURL(await r.blob());
+    const r = await fetch('/api/growers/desk', { method: 'POST', headers: { 'content-type': 'application/json', 'x-editor-key': held ?? '' }, body: JSON.stringify({ op: 'photo', rid }) }).catch(() => null);
+    if (r?.ok) photos[rid] = URL.createObjectURL(await r.blob());
+    else if (!r) msg = 'No connection: the photograph could not be read.';
   }
   async function act(act: string, o: { rid?: string; gid?: string; reason?: string }) {
     busy = true;

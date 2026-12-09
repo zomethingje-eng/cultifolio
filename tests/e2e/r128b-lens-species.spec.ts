@@ -59,3 +59,25 @@ test('r128b 3: a species whose page holds no habitat climate is said so, and not
   await expect(page.locator('#lens-card')).toContainText('Its page holds no habitat climate, so nothing is compared.', { timeout: 15_000 });
   await expect(page.locator('#lens-sp-nights')).toHaveCount(0);
 });
+
+// Round 245 (the second review's WebKit and Firefox pass, 1): the pick writes the species' name into the box, and that
+// name was searched again a moment later, so its matches came back over the comparison just drawn. The page's clock is
+// run past the search's pause after the pick; the searches asked are kept by the route. On 3d019d84: FAILED (the name
+// picked was searched again).
+test('r245 4: a species picked: its name is not searched again and the matches stay closed', async ({ page }) => {
+  await serveOther(page, FE.climate.at.lat);
+  const asked: string[] = [];
+  await page.route('**/api/search?**', (r) => { asked.push(new URL(r.request().url()).searchParams.get('q') ?? ''); return r.fallback(); });
+  await page.goto('/species/copiapoa-cinerea'); await ready(page);
+  await pickLens(page, 'Another species');
+  await page.clock.install();
+  await page.fill('#lens-sp-q', 'fenes');
+  await page.clock.runFor(1000);
+  await page.locator('#lens-sp-hits').getByRole('button', { name: 'Fenestraria rhopalophylla', exact: true }).click();
+  await expect(page.locator('#lens-sp-nights')).toContainText('for Fenestraria rhopalophylla;');
+  await page.clock.runFor(1000);
+  await page.evaluate(() => fetch('/api/search?q=marker').then((r) => r.status)); // after any search the pause let go
+  expect(asked).toContain('marker');
+  expect(asked.filter((q) => q === 'Fenestraria rhopalophylla')).toEqual([]);
+  await expect(page.locator('#lens-sp-hits')).toHaveCount(0);
+});

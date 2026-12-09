@@ -182,7 +182,10 @@ export async function handlePost(platform: Platform, fetch: Fetch, getClientAddr
   else if (a.photoGone) await r2.delete(`growers/v1/photo/${a.rid}`);
   await purgeDue(platform, now);
   await exportDue(platform, now);
-  await applyViews(platform, a.views ?? [], fetch, forgetPage);
+  // Round 244 (the second review's private side, 7): the report is posted once the registry and its document are written;
+  // a species card that could not be redrawn is logged and never answers the grower "not posted" (a 500 said so of a
+  // report already in the registry, perhaps live). The card is drawn again by the report's next change or desk act.
+  try { await applyViews(platform, a.views ?? [], fetch, forgetPage); } catch (e) { console.error('growers: a species card not redrawn after a post', a.rid, e); }
   return json({ ok: true, rid: a.rid, state: a.state, photo: a.photo, replaced: a.replaced, first: a.first, writtenAs: m.writtenAs, page: m.page.slug, key: m.page.key, held: hold }, { headers: NO_STORE });
 }
 

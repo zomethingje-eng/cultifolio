@@ -45,9 +45,11 @@ export type PhotoState = 'waiting' | 'live' | 'down';
  *  please correct", for a slip or a test post, which its author may change and post again (it then waits to be read). */
 export const DOWN_REASONS = ['not first-hand', 'selling something', 'about a person', 'abusive', 'not about this plant', 'a copyright complaint', 'a slip, please correct'] as const;
 export { SLIP } from '../growers/slip';
+import { SLIP as SLIP_REASON } from '../growers/slip';
 export const FLAG_REASONS = ['not first-hand', 'selling something', 'about a person', 'abusive', 'wrong plant', 'other'] as const;
 
-export interface Grower { hash: string; name: string; first: string; state: GrowerState; trustPhotos: boolean; recognised: string | null; accepted: boolean; pending?: string | null; photosOk?: number }
+/** `refused` (round 244): the last new name the editor refused, so a post that carries it again does not put it back before the editor. */
+export interface Grower { hash: string; name: string; first: string; state: GrowerState; trustPhotos: boolean; recognised: string | null; accepted: boolean; pending?: string | null; refused?: string | null; photosOk?: number }
 export interface ReportIndex { rid: string; gid: string; key: string; draft: string; state: ReportState; photo: PhotoState | null; reason: string | null; flags: string[]; flagsOther: number; hidden: boolean; posted: string; updated: string | null; held: string | null; said?: FlagSaid[]; purge?: string | null }
 export { WITHDRAWN_TEXT_DAYS, REVISIONS_KEPT } from '../growers/limits';
 import { WITHDRAWN_TEXT_DAYS } from '../growers/limits';
@@ -217,7 +219,8 @@ export async function registryOp(s: Storage, o: RegistryOp): Promise<unknown> {
     case 'mine': {
       const g = await one<Grower>(s, `g:${o.gid}`);
       if (!g || g.hash !== o.hash) return { ok: false, why: 'token' };
-      return { ok: true, grower: publicGrower(o.gid, g), reports: await growerReports(s, o.gid) };
+      // Round 244 (2): the grower's own page says the name the server holds and a new one waiting, never the device's alone.
+      return { ok: true, grower: { ...publicGrower(o.gid, g), pending: g.pending ?? null, refused: g.refused ?? null }, reports: await growerReports(s, o.gid) };
     }
     case 'rename': {
       const g = await one<Grower>(s, `g:${o.gid}`);
@@ -478,8 +481,10 @@ async function post(s: Storage, o: Extract<RegistryOp, { op: 'post' }>): Promise
     g = { hash: o.hash, name: o.name, first: o.day, state: 'new', trustPhotos: false, recognised: null, accepted: false };
     puts[`ng:${o.ip}:${o.day}`] = nIp + 1;
     if (o.net) puts[`nn:${o.net}:${o.day}`] = nNet + 1;
-  } else if (o.name && o.name !== g.name && o.name !== g.pending) {
-    // A post may carry a new name: logged and held as a rename is (round 169).
+  } else if (o.name && o.name !== g.name && o.name !== g.pending && o.name !== g.refused) {
+    // A post may carry a new name: logged and held as a rename is (round 169). Round 244 (the second review's private
+    // side, 2): every post carries the device's name, so a name the editor refused came back before them with each post
+    // until this round; the refused name is now passed over, and only a name chosen anew is held.
     g = { ...g };
     const { log } = await renamed(s, o.gid, g, o.name, o.now);
     puts[await logKey(s, o.now)] = log;
@@ -488,11 +493,17 @@ async function post(s: Storage, o: Extract<RegistryOp, { op: 'post' }>): Promise
   if (nDay >= GROWER_POSTS_PER_DAY) return { ok: false, why: 'grower-day', until: 'midnight UTC' };
   const was = got.get(`d:${o.gid}:${o.draft}`) as string | undefined;
   const prev = was ? await one<ReportIndex>(s, `r:${was}`) : undefined;
-  const replaced = !!prev && prev.state !== 'withdrawn' && prev.state !== 'down';
+  // Round 244 (the second review's private side, 1): a report the editor sent back as a slip, corrected under its draft,
+  // replaces it at the same address, as the form says ("Posting replaces it at the same address"), and so keeps its
+  // photograph when the grower keeps it: until this round it was posted as a new report, the slip left down, and a kept
+  // photograph refused as "no-photo". Any other report taken down, posted again, is a new report, as before.
+  const slip = !!prev && prev.state === 'down' && prev.reason === SLIP_REASON;
+  const replaced = !!prev && (slip || (prev.state !== 'withdrawn' && prev.state !== 'down'));
   const rid = replaced ? prev!.rid : o.rid;
-  // Round 193 (65.6): the ceiling counts the reports waiting, held or live, so a withdrawal or a take-down gives its place back.
+  // Round 193 (65.6): the ceiling counts the reports waiting, held or live, so a withdrawal or a take-down gives its place back
+  // (and a slip corrected takes one again).
   const c = await counts(s);
-  if (!replaced && c.lt >= GROWER_REPORTS_MAX) return { ok: false, why: 'total' };
+  if ((!replaced || !COUNTED.includes(prev!.state)) && c.lt >= GROWER_REPORTS_MAX) return { ok: false, why: 'total' };
   // The rules (GROWERS 35 b): words holding an address, an email or a phone number are held, whoever wrote them; a grower
   // with no accepted report waits; an accepted grower's report, or change, is live at once; a held grower's waits again.
   // Round 193 (65.6): a report the editor took down, posted again under its draft, waits to be read, whoever posts it.
@@ -512,7 +523,11 @@ async function post(s: Storage, o: Extract<RegistryOp, { op: 'post' }>): Promise
   const photo: PhotoState | null = o.photo ? (g.trustPhotos && g.state === 'accepted' ? 'live' : 'waiting') : o.keepPhoto ? had : null;
   const photoGone = !!had && !o.photo && !o.keepPhoto;
   const r: ReportIndex = { rid, gid: o.gid, key: o.key, draft: o.draft, state, photo, reason: null, flags: replaced ? prev!.flags : [], flagsOther: replaced ? prev!.flagsOther : 0, hidden: replaced ? prev!.hidden : false, posted: replaced ? prev!.posted : o.now, updated: replaced ? o.now : null, held: o.hold };
-  Object.assign(puts, { [`g:${o.gid}`]: g, [`r:${rid}`]: r, [`d:${o.gid}:${o.draft}`]: rid, [`pd:${o.gid}:${o.day}`]: nDay + 1, ...(replaced ? {} : { [`gr:${o.gid}:${rid}`]: 1, ...(o.genus ? { [`gk:${o.genus}:${rid}`]: o.key } : {}) }) });
+  // Round 244 (the second review's private side, 4): the genus's key on every post, a change too: a report moved to a
+  // species of another genus is counted in that genus (`genus-live`); until this round only a first post wrote it, and a
+  // report moved after the genus's list was first made dropped out of its new genus's count. Its old genus's key stays;
+  // the genus route keeps only the species of the genus it is asked (src/routes/api/growers/genus), so it counts nowhere.
+  Object.assign(puts, { [`g:${o.gid}`]: g, [`r:${rid}`]: r, [`d:${o.gid}:${o.draft}`]: rid, [`pd:${o.gid}:${o.day}`]: nDay + 1, ...(o.genus ? { [`gk:${o.genus}:${rid}`]: o.key } : {}), ...(replaced ? {} : { [`gr:${o.gid}:${rid}`]: 1 }) });
   moved(c, puts, replaced ? prev!.state : null, state);
   await s.put(puts);
   const views: ViewChange[] = [];
@@ -586,8 +601,8 @@ async function act(s: Storage, o: Extract<RegistryOp, { op: 'act' }>) {
     case 'untrust-photos': g!.trustPhotos = false; break;
     case 'recognise': g!.recognised = utcDay(o.now); break;
     case 'unrecognise': g!.recognised = null; break;
-    case 'name-accept': named = { from: g!.name, to: g!.pending! }; g!.name = g!.pending!; g!.pending = null; break;
-    case 'name-refuse': named = { from: g!.name, to: g!.pending! }; g!.pending = null; break;
+    case 'name-accept': named = { from: g!.name, to: g!.pending! }; g!.name = g!.pending!; g!.pending = null; g!.refused = null; break;
+    case 'name-refuse': named = { from: g!.name, to: g!.pending! }; g!.refused = g!.pending; g!.pending = null; break;
   }
   if (r) { puts[`r:${r.rid}`] = r; if (before !== r.state) moved(await counts(s), puts, before, r.state); }
   if (g && gid) puts[`g:${gid}`] = g;

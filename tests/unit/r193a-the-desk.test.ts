@@ -137,11 +137,18 @@ describe('3. the ceiling and the queue', () => {
 describe('4. a report taken down, posted again', () => {
   it('waits to be read, even from an accepted grower', async () => {
     const a = await accepted('g1');
-    await act('take-down', { rid: a.rid, reason: SLIP });
+    await act('take-down', { rid: a.rid, reason: 'not about this plant' });
     const again = await post('g1', { draft: 'd1' });
     expect(again).toMatchObject({ ok: true, state: 'waiting' });
-    expect(again.rid).not.toBe(a.rid);
+    expect(again.rid).not.toBe(a.rid); // taken down for another reason: a new report
     expect((await desk()).waiting.map((r) => r.rid)).toContain(again.rid);
+  });
+  it('a slip sent back and corrected replaces it at the same address and waits (round 244: it was a new report)', async () => {
+    const a = await accepted('g1');
+    await act('take-down', { rid: a.rid, reason: SLIP });
+    const again = await post('g1', { draft: 'd1' });
+    expect(again).toMatchObject({ ok: true, state: 'waiting', rid: a.rid, replaced: true });
+    expect((await desk()).waiting.map((r) => r.rid)).toContain(a.rid);
   });
 });
 

@@ -17,9 +17,13 @@
   type Mine = { rid: string; key: string; state: string; photo: string | null; reason: string | null; posted: string; updated: string | null; report: Report | null };
   let list = $state<Mine[] | null | 'unread' | 'nokey'>(null);
   let confirm = $state<string | null>(null);
+  /** The name the server holds, a new one waiting for the editor and the last one refused (round 244). */
+  let held = $state<{ name: string; pending: string | null; refused: string | null } | null>(null);
   async function read() {
     if (!collection.grower?.key) { list = 'nokey'; return; }
     const r = await myReports().catch(() => null);
+    const g = r?.status === 200 ? r.body.grower : undefined;
+    held = g?.name ? { name: g.name, pending: g.pending ?? null, refused: g.refused ?? null } : null;
     list = r?.status === 200 && Array.isArray(r.body.reports) ? (r.body.reports as Mine[]).sort((a, b) => ((a.updated ?? a.posted) < (b.updated ?? b.posted) ? 1 : -1)) : 'unread';
   }
   let asked = false;
@@ -59,7 +63,9 @@
 {:else if !list.length}
   <p class="empty" id="mine-none">No report posted with this key yet. <a href="/growers#growers-write">Write one ›</a></p>
 {:else}
-  {#if collection.grower?.name}<p class="small" id="mine-name">Signed <b>{collection.grower.name}</b>.</p>{/if}
+  {#if held}
+    <p class="small" id="mine-name">Signed <b>{held.name}</b>.{#if held.pending} <span id="mine-name-waits">Your new name, <b>{held.pending}</b>, waits for the editor.</span>{:else if held.refused && collection.grower?.name === held.refused} <span id="mine-name-refused">The editor did not take the name <b>{held.refused}</b>; your reports are signed as above.</span>{/if}</p>
+  {:else if collection.grower?.name}<p class="small" id="mine-name">Signed <b>{collection.grower.name}</b>.</p>{/if}
   <ul class="mine" id="mine-list">
     {#each list as m (m.rid)}
       {@const ch = m.state === 'down' && m.reason !== SLIP ? null : changeHref(m)}
