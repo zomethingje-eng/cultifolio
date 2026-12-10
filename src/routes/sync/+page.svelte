@@ -169,7 +169,7 @@
   let confirmForget = $state(false);
   const ago = (iso: string) => {
     const s = Math.floor((Date.now() - Date.parse(iso)) / 1000);
-    return s < 60 ? 'just now' : s < 3600 ? `${Math.floor(s / 60)} min ago` : s < 86400 ? `${Math.floor(s / 3600)} h ago` : `${Math.floor(s / 86400)} d ago`;
+    return s < 60 ? 'just now' : s < 3600 ? `${Math.floor(s / 60)}\u00a0min ago` : s < 86400 ? `${Math.floor(s / 3600)}\u00a0h ago` : `${Math.floor(s / 86400)} d ago`;
   };
   const mb = (n: number) => (n >= 100 * 1048576 ? Math.round(n / 1048576) : Math.round((n / 1048576) * 10) / 10);
   const when = (ms: number) => new Date(ms).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });

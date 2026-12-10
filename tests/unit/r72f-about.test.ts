@@ -16,7 +16,7 @@ describe('r72f /about/how', () => {
     expect(how).not.toMatch(/carry a Ceropegia name that Kew holds as a synonym/);
   });
   it('F1: a frozen wet winter is no growing season', () => {
-    expect(how).toMatch(/with a month whose mean nightly low is below 0 °C, is read as no growing season/);
+    expect(how).toMatch(/with a month whose mean nightly low is below 0&nbsp;°C, is read as no growing season/);
   });
   it('F9: a generic noun is no headline, and ranks after whole words', () => {
     expect(how).toMatch(/is never shown, as the heading or among the names, though it is still searched; a species no source gives a fuller name has no English name shown/); // round eighty-one: nor among the names
@@ -44,7 +44,7 @@ describe('r72f the about pass after the merge: every agent\'s sentences', () => 
     expect(how).toMatch(/as extinct, or as doubtfully present, are shown/);
     expect(how).toMatch(/where two or more do, that the range and the records disagree/);
     expect(how).toMatch(/an epithet of six letters or more that Kew spells otherwise by at most two letters/);
-    expect(how).toMatch(/Three land cells holding in-range records placed to within 10 km are the minimum/);
+    expect(how).toMatch(/Three land cells holding in-range records placed to within 10&nbsp;km are the minimum/);
     expect(how).toMatch(/as GBIF held them on the day it made the download/);
   });
   it('C: museum specimens, a bare genus, shared photographs, Kew\'s subspecies, e-mail credits, the stand-in', () => {

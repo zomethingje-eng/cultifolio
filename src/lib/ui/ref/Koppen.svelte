@@ -38,7 +38,7 @@
       <p class="note">No Köppen–Geiger class is worked out for this page yet: its record was written before the class was.</p>
     {/if}
     {#if wl}
-      <p class="wl"><Term k="walterLieth">Walter–Lieth</Term>: {#if runs.length}arid in {runs.map(runWords).join(' and ')}, where the month&rsquo;s rain in mm is under twice its mean temperature in °C ({minus(wl.arid.slice(0, 1).map((i) => `${MONTH[i]} ${wl.months[i].p} mm against 2 × ${(wl.months[i].twoT / 2).toFixed(1)} = ${wl.months[i].twoT.toFixed(1)}`).join(''))}){:else}no arid month: every month&rsquo;s rain in mm is at least twice its mean temperature in °C{/if}. The scale of Walter and Lieth&rsquo;s climate diagrams (1960–1967), 10 °C to 20 mm.</p>
+      <p class="wl"><Term k="walterLieth">Walter–Lieth</Term>: {#if runs.length}arid in {runs.map(runWords).join(' and ')}, where the month&rsquo;s rain in mm is under twice its mean temperature in °C ({minus(wl.arid.slice(0, 1).map((i) => `${MONTH[i]} ${wl.months[i].p}\u00a0mm against 2 × ${(wl.months[i].twoT / 2).toFixed(1)} = ${wl.months[i].twoT.toFixed(1)}`).join(''))}){:else}no arid month: every month&rsquo;s rain in mm is at least twice its mean temperature in °C{/if}. The scale of Walter and Lieth&rsquo;s climate diagrams (1960–1967), 10&nbsp;°C to 20&nbsp;mm.</p>
       <WalterLiethDiagram {months} arid={runs.map(runWords)} />
     {/if}
     {#if units === 'us'}<p class="note" id="climate-class-units">Köppen&rsquo;s and Walter&ndash;Lieth&rsquo;s thresholds are in °C and mm, so their working here is too.</p>{/if}<!-- round 182 (68.26) -->

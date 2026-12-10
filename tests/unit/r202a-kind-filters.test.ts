@@ -135,7 +135,7 @@ describe('r202a 3: Lithops and the record low', () => {
     expect(html).toContain('<a href="#bv-filter-night">Use the coldest month\'s night instead</a>');
     expect(html).toMatch(/<h2 id="bv-habitat">Habitat<\/h2>[^]*<h2 id="bv-kind">Kind of plant<\/h2>[^]*<h2 id="bv-native">Native to<\/h2>/);
     expect(html).toContain('Coldest month\'s night');
-    expect(html).toContain('3.1 °C');
+    expect(html).toContain('3.1\u00a0°C');
   });
 });
 
@@ -224,7 +224,7 @@ describe('r202a 8: the words', () => {
   it('the title and pills name the habitat\'s figure and Kew\'s words, never "hardy"', () => {
     const x = q({ night: ['m5'], group: ['carnivore'], life: ['geophyte'] });
     const t = titleOf(p, x);
-    expect(t).toMatch(/habitat's coldest month, mean night above [−-]10 °C, to [−-]5 °C/);
+    expect(t).toMatch(/habitat's coldest month, mean night above [−-]10\u00a0°C, to [−-]5\u00a0°C/);
     expect(t).toContain('care group carnivorous plant');
     expect(t).toContain('Kew\'s life form with “geophyte”');
     expect(t + pillsOf(p, x).map((y) => y.label).join(' ')).not.toMatch(/hardy|tolerat/i);

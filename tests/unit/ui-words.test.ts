@@ -47,7 +47,7 @@ describe("Today's words (the grower review, 5; the words review)", () => {
     const cool = restWords('cool', 'metric');
     expect(cool).not.toMatch(/dry season|rest|growing months the species sheet names/);
     expect(cool).toMatch(/warmer six months/);
-    expect(restWords('cool', 'us')).toMatch(/in \(120 mm\)/);
+    expect(restWords('cool', 'us')).toMatch(/in \(120\u00a0mm\)/);
     expect(restWords('rain', 'metric')).toMatch(/dry season/);
   });
   it('says today, not 0 d', () => {

@@ -30,30 +30,30 @@ describe('the archetype table (round sixty; self-review 3)', () => {
     expect(listedFor('Tillandsia ionantha', 'Bromeliaceae')?.arch.key).toBe('epiphyte');
     expect(listedFor('Phalaenopsis amabilis', 'Orchidaceae')?.arch.key).toBe('orchid');
   });
-  it('a habitat floor of -3 °C is never shown as 10 °C, even for a genus the table groups', () => {
+  it('a habitat floor of -3\u00a0°C is never shown as 10\u00a0°C, even for a genus the table groups', () => {
     const guess = listedFor('Tillandsia ionantha', 'Bromeliaceae');
     const fl = coldFloor(andes, cold, guess)!;
     expect(fl.habitat).toBe(-3);
-    expect(fl.s).toContain('Cold floor: −3.0 °C');
+    expect(fl.s).toContain('Cold floor: −3.0\u00a0°C');
     for (const t of [fl.s, fl.short, fl.plain.lead]) {
-      expect(t).not.toMatch(/10 °C/);
+      expect(t).not.toMatch(/10\u00a0°C/);
       expect(t).not.toMatch(/takes the higher|archetype minimum|group minimum/);
     }
     // No group's figure at all since round eighty-one (the owner's decision): before, the convention was said apart.
-    expect(JSON.stringify(fl)).not.toMatch(/convention|10 °C/);
+    expect(JSON.stringify(fl)).not.toMatch(/convention|10\u00a0°C/);
     // The sheet, the note and the label say the habitat's figure only.
     const { rows } = cultivationSheet({ scientific: 'Tillandsia ionantha', family: 'Bromeliaceae', months: andes, lat: -15, extremes: cold });
     const t = rows.find((r) => r.k === 'Temperature')!;
-    expect(t.s).toContain('Cold floor: −3.0 °C');
-    expect(t.s + t.why + (t.short ?? '')).not.toMatch(/10 °C|takes the higher/);
+    expect(t.s).toContain('Cold floor: −3.0\u00a0°C');
+    expect(t.s + t.why + (t.short ?? '')).not.toMatch(/10\u00a0°C|takes the higher/);
     const n = generatedNote({ scientific: 'Tillandsia ionantha', family: 'Bromeliaceae', months: andes, lat: -15, extremes: cold })!;
-    expect(n.text).not.toMatch(/10 °C/);
+    expect(n.text).not.toMatch(/10\u00a0°C/);
     expect(careLine({ scientific: 'Tillandsia ionantha', family: 'Bromeliaceae', months: andes, lat: -15, extremes: cold })).not.toContain('group min');
   });
   it('the share card prints the habitat night, never a group minimum over it', () => {
     const svg = climateCardSvg({ name: 'Tillandsia ionantha', family: 'Bromeliaceae', origin: ['PER'], slug: 'tillandsia-ionantha', cells: 12, climate: { months: andes, p10: andes, p90: andes, cells: 12, extremes: cold } });
-    expect(svg).toContain('−3.0 °C'); // round 182 (68.32): the true minus
-    expect(svg).not.toMatch(/group minimum|an epiphyte group|10 °C/);
+    expect(svg).toContain('−3.0\u00a0°C'); // round 182 (68.32): the true minus
+    expect(svg).not.toMatch(/group minimum|an epiphyte group|10\u00a0°C/);
   });
   it('no label reads "an other epiphyte"', () => {
     for (const a of Object.values(ARCH)) expect(aLabel(a.lab)).not.toMatch(/\ban other\b/);
@@ -90,12 +90,12 @@ describe('sheet wording (round sixty; words)', () => {
   it('tied months are not named as one month', () => {
     const dry = mk([22, 22, 21, 20, 18, 17, 17, 17, 17, 18, 19, 20], [16, 16, 15, 14, 12, 10, 9, 10, 11, 11, 13, 14], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
     const rain0 = cultivationSheet({ scientific: 'Copiapoa cinerea', family: 'Cactaceae', months: dry, lat: -26 }).rows.find((r) => r.k === 'Rain')!;
-    expect(rain0.s).toContain('The same in every month, 0 mm');
+    expect(rain0.s).toContain('The same in every month, 0\u00a0mm');
     expect(rain0.s).not.toMatch(/driest January/);
     const seven = mk([22, 22, 21, 20, 18, 17, 17, 17, 17, 18, 19, 20], [16, 16, 15, 14, 12, 10, 9, 10, 11, 11, 13, 14], [0, 0, 0, 0, 10, 30, 40, 20, 5, 0, 0, 0]);
     const r7 = cultivationSheet({ scientific: 'Copiapoa cinerea', family: 'Cactaceae', months: seven, lat: -26 }).rows.find((r) => r.k === 'Rain')!;
-    expect(r7.s).toContain('driest months (7 at 0 mm)');
-    expect(r7.s).toContain('Wettest month July at 40 mm');
+    expect(r7.s).toContain('driest months (7 at 0\u00a0mm)');
+    expect(r7.s).toContain('Wettest month July at 40\u00a0mm');
   });
   it('the fixed POWER years are never printed: the series says its own length', () => {
     const { rows } = cultivationSheet({ scientific: 'Tillandsia ionantha', family: 'Bromeliaceae', months: andes, lat: -15, extremes: { ...cold, years: 40 } });

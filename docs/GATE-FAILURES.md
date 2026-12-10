@@ -7,6 +7,12 @@ before it plans. Kinds: NETWORK (a test that waited on the internet), BUDGET (a 
 drawn after the first paint moved the page), ENGINE (one engine's metrics or behaviour), LOAD (a test near its time under
 the gate's load), TEST (the test itself was wrong).
 
+The owner's rule of 9 December 2026, on retries and re-runs: a test that passes only on its retry is run 20 times in
+that engine under the gate's load (`--repeat-each=20`, two at once); 20 of 20 is logged here and the deploy goes ahead,
+less blocks. After a failed gate only the changed specs run again in every engine, with the smoke tier, and only if the
+failed gate ran to its end and the fix touched spec files alone (not a helper, fixture or config, and not a spec that
+posts to the growers' server, which every engine's run shares); otherwise the whole gate. Nothing else runs during a gate.
+
 | Gate | Test | Engine | Kind | Cause | Fix |
 |---|---|---|---|---|---|
 | merge5 a | r161a 1 | all | TEST | two growers' tests shared one species | track A |
@@ -50,6 +56,11 @@ the gate's load), TEST (the test itself was wrong).
 | round 243's gate h (first pass) | r80u offline 3 | webkit | LOAD (first sighting) | offline, the tab bar's Today clicked from /plants and the address still /plants after 10 s; the trace holds no build file missing from the worker's cache (the one request it could not answer was /api/growers/open, offline by design) and Today's styles loaded; its retry passed. Alone, 8 of 8 in WebKit and the WebKit phone | none yet (first sighting); the gate run again |
 | round 244's gate a (unit tests) | r85u catches A19 | unit | CODE (the round's own) | the report form's move of the old shared memory draft ended in an empty catch; it now says why nothing is done (the form holds it, the old one is read again next time). The browser suite not run |
 | round 244's gate b (3,733 passed) | r208b 1, 2 and 7 | chromium, webkit, firefox | CODE (the round's own) | the report form loaded the sync engine by its own dynamic import, a second chunk loading the collection's code beside $lib/db/open's one; it now reads `sync` from $lib/db/open, open by then. Failed on both tries in every engine, never a flake |
+| round 246's gate a (unit tests) | products: a posting file the bucket lacks ... past the rate a refusal | unit | LOAD (first sighting; a clock window) | the 70 searches past the rate answered 200: the limiter counts in fixed ten-minute windows of the clock, and under the whole run's load the calls crossed a window's edge, so the count began again; alone it passed 7 of 7. The test now holds the clock at a window's start for its calls; the browser suite not run |
+| round 246's gate b | r102a 1, r91b 3, r130b 1, r82u 4, r81a, r182b | chromium, phone | TEST | six specs' patterns read a plain space before °C or km, which round 246 made a no-break space (the first sweep read the specs' strings, not their regexes; two were not-checks that would have passed unseen) | `\s` before the unit; every spec's regexes read by a script for the rest |
+| round 246's gate b | r196b 4 | chromium | TEST | an answer's source sentence holds the no-break space, the page's text was folded to plain spaces | the sentence folded the same way |
+| round 246's gate b | r62ba N10, r67h 3 | chromium | CODE (a real overflow the round made) | at 320 px with 200% text the hardiness tile's "29.0 °C", joined, ran 12 px past the screen and a phone's viewport grew with it | the tile's large figure keeps a plain space, as the habitat's six (Hardiness.svelte) |
+| round 246's gate c | r67h places 1 | webkit | LOAD (first sighting) | passed only on its retry: "Add space" not stable within the test's 60 s on its first try; the run otherwise 3,920 passed first time in every engine | none: 20 of 20 in WebKit at two at once (the owner's rule of 9 December), so the deploy went ahead; a second sighting is fixed before the next deploy |
 
 Repeated causes and their guards:
 - HYDRATION (r84g, smoke-3:1335, and before them smoke-3:1254 in round 62): a unit test that fails on a spec tapping

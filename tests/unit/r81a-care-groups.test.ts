@@ -77,7 +77,7 @@ describe('r81a: the four group temperatures are removed', () => {
     expect(page).not.toMatch(/convention\.text|minC/);
     expect(readFileSync('src/routes/labels/+page.svelte', 'utf8')).not.toMatch(/conventionLines|convention, no source/);
     const how = readFileSync('src/routes/about/how/+page.svelte', 'utf8');
-    expect(how).not.toMatch(/tropical foliage plant 12 °C|orchid 13 °C|epiphyte 10 °C|fern or moss 5 °C|<b>Convention<\/b>|group's convention instead/);
+    expect(how).not.toMatch(/tropical foliage plant 12\u00a0°C|orchid 13\u00a0°C|epiphyte 10\u00a0°C|fern or moss 5\u00a0°C|<b>Convention<\/b>|group's convention instead/);
     expect(how).toContain("a page takes its listing only where Kew's own description of the species");
   });
 });
@@ -89,7 +89,7 @@ describe('r81a W6: the label line as whole clauses', () => {
     const parts = careParts(input);
     expect(parts.length).toBe(3);
     expect(parts.join(' · ')).toBe(careLine(input));
-    expect(parts[1]).toBe('floor 4.1 °C (1\u00a0in\u00a0100, NASA POWER)');
+    expect(parts[1]).toBe('floor 4.1\u00a0°C (1\u00a0in\u00a0100, NASA POWER)');
     for (const p of parts) expect(p).not.toContain(' · ');
   });
   it('the labels page shows them as clauses fitted whole, not a line clamped to an ellipsis', () => {

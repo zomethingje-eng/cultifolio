@@ -119,13 +119,13 @@ describe('photograph credits outside a species page (round sixty; rule 1)', () =
 
 describe('the share card (round sixty; visitor 8)', () => {
   const card = (units?: 'metric' | 'us') => climateCardSvg({ units, name: 'Copiapoa cinerea', family: 'Cactaceae', origin: ['CLN'], slug: 'copiapoa-cinerea', cells: 12, south: true, climate: { months: cinerea.climate.months!, p10: cinerea.climate.months!, p90: cinerea.climate.months!, cells: 12, extremes: { minAbs: 3.1, minP01: 6.5, maxP99: 29, years: 44, frostDaysPerYear: 0, frostNights: 0 } } });
-  it('says the light as lowest to highest month, the rain rule as 25 mm or more, and no inch on a metric card', () => {
+  it('says the light as lowest to highest month, the rain rule as 25\u00a0mm or more, and no inch on a metric card', () => {
     const svg = card();
     expect(svg).toContain('lowest to highest month');
     expect(svg).not.toContain('winter to summer');
-    expect(svg).toContain('of 25 mm or more');
-    expect(svg).not.toMatch(/over 25 mm|\(1 in\)/);
-    expect(card('us')).toContain('0.98 in (25 mm) or more');
+    expect(svg).toContain('of 25\u00a0mm or more');
+    expect(svg).not.toMatch(/over 25\u00a0mm|\(1\u00a0in\)/);
+    expect(card('us')).toContain('0.98\u00a0in (25\u00a0mm) or more');
   });
   it('names its calendar and its sources, and the legend ends inside the card', () => {
     const svg = card();
@@ -145,6 +145,6 @@ describe('the climograph names no one month for a tie (round sixty; words 20)', 
     expect(even.alt).toContain('the same in every month');
     const tiedM = mk(Array(12).fill(20), Array(12).fill(10), [40, 40, 40, 10, 5, 5, 5, 5, 5, 5, 5, 10]);
     const tied = climograph({ months: tiedM, p10: tiedM, p90: tiedM, cells: 3 });
-    expect(tied.alt).toContain('the wettest months (3 at 40 mm)');
+    expect(tied.alt).toContain('the wettest months (3 at 40\u00a0mm)');
   });
 });

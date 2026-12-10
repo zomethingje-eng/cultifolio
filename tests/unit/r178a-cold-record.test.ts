@@ -49,7 +49,7 @@ describe('the title, the chip and the description say the habitat', () => {
 describe('a page with a climate and no zone says why', () => {
   const ok = { status: 'ok', months: [] };
   it('each reason its own, and a silent source said as not checked', () => {
-    expect(notDerived({ ...ok, coarse: { km: 30 } }, 'metric')).toMatchObject({ href: '#climate', text: expect.stringContaining('within 30 km') });
+    expect(notDerived({ ...ok, coarse: { km: 30 } }, 'metric')).toMatchObject({ href: '#climate', text: expect.stringContaining('within 30\u00a0km') });
     expect(notDerived({ ...ok, extremesStatus: 'sea', landFraction: 0.42 }, 'metric')).toMatchObject({ href: '#seacell', text: expect.stringContaining('42% land') });
     expect(notDerived({ ...ok, extremesStatus: 'lapse' }, 'metric')!.href).toBe('#lapsecell');
     expect(notDerived({ ...ok, extremesStatus: 'refused' }, 'metric')!.text).toContain('not checked, not none');

@@ -139,8 +139,8 @@ export function shareWords(share: number, side: (pct: number) => boolean, near: 
 const at70 = (share: number, over: boolean, from = 0) => shareWords(share, (p) => (p >= 70) === over, over ? '70%' : 'just under 70%', from);
 /** The places a share took to print (0 to 2), so the other half's share is printed to as many. */
 const placesOf = (words: string) => /\.(\d+)%$/.exec(words)?.[1].length ?? 0;
-const mm = (x: number) => `${Math.round(x)} mm`;
-const c1 = (x: number) => `${n1(x)} °C`;
+const mm = (x: number) => `${Math.round(x)}\u00a0mm`;
+const c1 = (x: number) => `${n1(x)}\u00a0°C`;
 
 /**
  * Each letter of the class with the test that gave it, in the figures it came from (°C and mm, the units of the
@@ -156,30 +156,30 @@ export function koppenReasons(k: KoppenFigures): Array<[string, string, string]>
   const s0 = at70(k.summerShare, by === 'summer'), w0 = at70(1 - k.summerShare, by === 'winter');
   const places = Math.max(placesOf(s0), placesOf(w0));
   const inSummer = at70(k.summerShare, by === 'summer', places), inWinter = at70(1 - k.summerShare, by === 'winter', places);
-  const pthWords = `${n1(k.pth)} mm (2 × ${n1(k.mat)}${by === 'summer' ? ` + 28: ${inSummer} of the rain in summer, 70% or more` : by === 'winter' ? `: ${inWinter} of the rain in winter, 70% or more` : ` + 14: ${inSummer} of the rain in summer and ${inWinter} in winter, neither 70% or more`})`;
+  const pthWords = `${n1(k.pth)}\u00a0mm (2 × ${n1(k.mat)}${by === 'summer' ? ` + 28: ${inSummer} of the rain in summer, 70% or more` : by === 'winter' ? `: ${inWinter} of the rain in winter, 70% or more` : ` + 14: ${inSummer} of the rain in summer and ${inWinter} in winter, neither 70% or more`})`;
   if (a === 'B') {
     out.push(['B', meaning(0), `${mm(k.map)} a year, under 10 × ${pthWords}`]);
-    out.push([b, meaning(1), b === 'W' ? `under 5 × ${n1(k.pth)} mm` : `5 × ${n1(k.pth)} mm or more`]);
-    out.push([c, meaning(2), c === 'h' ? `the year's mean temperature ${c1(k.mat)}, 18 °C or more` : `the year's mean temperature ${c1(k.mat)}, under 18 °C`]);
+    out.push([b, meaning(1), b === 'W' ? `under 5 × ${n1(k.pth)}\u00a0mm` : `5 × ${n1(k.pth)}\u00a0mm or more`]);
+    out.push([c, meaning(2), c === 'h' ? `the year's mean temperature ${c1(k.mat)}, 18\u00a0°C or more` : `the year's mean temperature ${c1(k.mat)}, under 18\u00a0°C`]);
     return out;
   }
   const notB = `not arid: ${mm(k.map)} a year, 10 × ${pthWords} or more`;
   if (a === 'A') {
-    out.push(['A', meaning(0), `the coldest month ${c1(k.tcold)}, 18 °C or more; ${notB}`]);
-    out.push([b, meaning(1), b === 'f' ? `the driest month ${mm(k.pdry)}, 60 mm or more` : b === 'm' ? `the driest month ${mm(k.pdry)}, under 60 mm but at least 100 − ${mm(k.map)} ÷ 25 = ${n1(100 - k.map / 25)} mm` : `the driest month ${mm(k.pdry)}, under 60 mm and under 100 − ${mm(k.map)} ÷ 25 = ${n1(100 - k.map / 25)} mm`]);
+    out.push(['A', meaning(0), `the coldest month ${c1(k.tcold)}, 18\u00a0°C or more; ${notB}`]);
+    out.push([b, meaning(1), b === 'f' ? `the driest month ${mm(k.pdry)}, 60\u00a0mm or more` : b === 'm' ? `the driest month ${mm(k.pdry)}, under 60\u00a0mm but at least 100 − ${mm(k.map)} ÷ 25 = ${n1(100 - k.map / 25)}\u00a0mm` : `the driest month ${mm(k.pdry)}, under 60\u00a0mm and under 100 − ${mm(k.map)} ÷ 25 = ${n1(100 - k.map / 25)}\u00a0mm`]);
     return out;
   }
   if (a === 'E') {
-    out.push(['E', meaning(0), `the warmest month ${c1(k.thot)}, under 10 °C; ${notB}`]);
-    out.push([b, meaning(1), b === 'T' ? `the warmest month over 0 °C` : `the warmest month 0 °C or under`]);
+    out.push(['E', meaning(0), `the warmest month ${c1(k.thot)}, under 10\u00a0°C; ${notB}`]);
+    out.push([b, meaning(1), b === 'T' ? `the warmest month over 0\u00a0°C` : `the warmest month 0\u00a0°C or under`]);
     return out;
   }
   const half = k.summer === 'AMJJAS' ? 'April to September' : 'October to March';
-  out.push([a, meaning(0), `${a === 'C' ? `the coldest month ${c1(k.tcold)}, over 0 and under 18 °C` : `the coldest month ${c1(k.tcold)}, 0 °C or under`}; the warmest ${c1(k.thot)}, over 10 °C; ${notB}`]);
+  out.push([a, meaning(0), `${a === 'C' ? `the coldest month ${c1(k.tcold)}, over 0 and under 18\u00a0°C` : `the coldest month ${c1(k.tcold)}, 0\u00a0°C or under`}; the warmest ${c1(k.thot)}, over 10\u00a0°C; ${notB}`]);
   const s = k.psdry < 40 && k.psdry < k.pwwet / 3, w = k.pwdry < k.pswet / 10;
-  const sWords = `the driest summer month (summer ${half}) ${mm(k.psdry)}, under 40 mm and under a third of the wettest winter month's ${mm(k.pwwet)}`;
+  const sWords = `the driest summer month (summer ${half}) ${mm(k.psdry)}, under 40\u00a0mm and under a third of the wettest winter month's ${mm(k.pwwet)}`;
   const wWords = `the driest winter month ${mm(k.pwdry)}, under a tenth of the wettest summer month's ${mm(k.pswet)} (summer ${half})`;
   out.push([b, meaning(1), b === 's' ? (w ? `${sWords}; the winter test holds too, and summer has the less rain (${shareWords(k.summerShare, (p) => p <= 50, 'half')})` : sWords) : b === 'w' ? (s ? `${wWords}; the summer test holds too, and summer has the more rain (${shareWords(k.summerShare, (p) => p > 50, 'just over half')})` : wWords) : `neither: the driest summer month ${mm(k.psdry)} against the wettest winter month's ${mm(k.pwwet)}, the driest winter month ${mm(k.pwdry)} against the wettest summer month's ${mm(k.pswet)} (summer ${half})`]);
-  out.push([c, meaning(2), c === 'a' ? `the warmest month ${c1(k.thot)}, 22 °C or more` : c === 'b' ? `the warmest month under 22 °C, ${k.tmon10} months over 10 °C` : c === 'd' ? `the coldest month ${c1(k.tcold)}, under −38 °C` : `the warmest month under 22 °C, ${k.tmon10} month${k.tmon10 === 1 ? '' : 's'} over 10 °C`]);
+  out.push([c, meaning(2), c === 'a' ? `the warmest month ${c1(k.thot)}, 22\u00a0°C or more` : c === 'b' ? `the warmest month under 22\u00a0°C, ${k.tmon10} months over 10\u00a0°C` : c === 'd' ? `the coldest month ${c1(k.tcold)}, under −38\u00a0°C` : `the warmest month under 22\u00a0°C, ${k.tmon10} month${k.tmon10 === 1 ? '' : 's'} over 10\u00a0°C`]);
   return out;
 }

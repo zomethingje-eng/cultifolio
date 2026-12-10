@@ -145,19 +145,19 @@ describe('r108a the words: not derived, never none (rule 2), and /about/how true
   const months = Array.from({ length: 12 }, (_, i) => ({ tmax: 30, tmin: 8 + (i === 6 ? -3 : 0), tmean: 18, precipMm: 10 }));
   it('the cold floor of a coarse climate is "not derived", with why', () => {
     const f = coldFloor(months as never, null, null, 'metric', 'coarse');
-    expect(f!.s).toMatch(/^Cold floor: not derived\. The nearest figure is 5\.0 °C, the coldest month's mean nightly low/);
-    expect(f!.s).toContain('this climate rests on records placed only to within 30 km');
-    expect(f!.plain.lead).toContain('the records are placed only to within 30 km, so no floor is derived');
+    expect(f!.s).toMatch(/^Cold floor: not derived\. The nearest figure is 5\.0\u00a0°C, the coldest month's mean nightly low/);
+    expect(f!.s).toContain('this climate rests on records placed only to within 30\u00a0km');
+    expect(f!.plain.lead).toContain('the records are placed only to within 30\u00a0km, so no floor is derived');
     expect(f!.s).not.toMatch(/none on file|no daily extremes/i);
   });
   it('the notice says what the figures rest on and what is left out', () => {
     const s = coarseSentence({ km: 30, areas: 4 }, 9);
-    expect(s).toContain('read from 9 records in 4 areas, each placed by its publisher only to within 30 km');
+    expect(s).toContain('read from 9 records in 4 areas, each placed by its publisher only to within 30\u00a0km');
     expect(s).toContain('no cold floor, record low or hardiness band is derived');
   });
   it('/about/how gives the regions as the code holds them, and /about/formats the field', () => {
     const how = readFileSync('src/routes/about/how/+page.svelte', 'utf8');
-    expect(how).toContain('<h2 id="coarse">From records placed only to within 30 km</h2>');
+    expect(how).toContain('<h2 id="coarse">From records placed only to within 30&nbsp;km</h2>');
     const [sa, sea] = COARSE_REGIONS;
     expect(how).toContain(`southern Africa (${-sa.n}° to ${-sa.s}° S, ${sa.w}° to ${sa.e}° E)`);
     expect(how).toContain(`South-East Asia (${-sea.s}° S to ${sea.n}° N, ${sea.w}° to ${sea.e}° E)`);
@@ -171,9 +171,9 @@ describe('r108a the strip says "placed to 30 km" and counts places', () => {
     const { default: HabitatLine } = await import('$lib/ui/ref/HabitatLine.svelte');
     const months = Array.from({ length: 12 }, () => ({ tmax: 30, tmin: 8, tmean: 18, precipMm: 10, dli: 40 }));
     const body = render(HabitatLine, { props: { months, units: 'metric', few: { records: 9, cells: 4 }, coarse: { km: 30 }, records: 9, cells: 4 } }).body;
-    expect(body).toMatch(/<a class="few[^"]*" id="coarse-line" href="#coarse-records">Placed to 30 km<\/a>/);
+    expect(body).toMatch(/<a class="few[^"]*" id="coarse-line" href="#coarse-records">Placed to 30\u00a0km<\/a>/);
     expect(body).not.toContain('id="few-records-line"');
-    expect(body.replace(/<!--[^]*?-->/g, '')).toContain('from 9 records placed only to within 30 km, in 4 areas');
+    expect(body.replace(/<!--[^]*?-->/g, '')).toContain('from 9 records placed only to within 30\u00a0km, in 4 areas');
     expect(body).toContain('href="/about/how#coarse"');
   });
 });

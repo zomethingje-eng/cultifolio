@@ -35,7 +35,7 @@ describe('a page without a GBIF key says whose keys its records were read under'
 describe('/about/how says the merged code', () => {
   it('the coast rule\'s reach is the code\'s', () => {
     const km = (COAST_DEG * 111.195).toFixed(1); // a degree of latitude; the code scales longitude by the latitude's cosine (round eighty-five: said to a tenth, A22)
-    expect(how).toContain(`The coast reach is ${COAST_DEG}° (about ${km} km).`);
+    expect(how).toContain(`The coast reach is ${COAST_DEG}° (about ${km}&nbsp;km).`);
     expect(how).toMatch(/A record on another region's land never does/);
   });
   it('the box margin is the shape\'s buffer', () => {

@@ -55,7 +55,7 @@ export function outdoorsLines(o: {
   const second = yDry > iWet ? ` Your driest month (${o.mm(yDry)}) is wetter than its wettest (${o.mm(iWet)}).` : yWet < iDry ? ` Your wettest month (${o.mm(yWet)}) is drier than its driest (${o.mm(iDry)}).` : '';
   out.push({ k: 'rain', text: `Your rain a year: ${o.mm(yours)}; its habitat's: ${o.mm(its)}.${second}` });
   const yd = dayLengths(o.siteLat), id = dayLengths(o.habitatLat);
-  const span = (d: number[]) => `${Math.min(...d).toFixed(1)} to ${Math.max(...d).toFixed(1)} h`;
+  const span = (d: number[]) => `${Math.min(...d).toFixed(1)} to ${Math.max(...d).toFixed(1)}\u00a0h`;
   out.push({ k: 'day', text: `Your day length: ${span(yd)} through the year; its habitat's: ${span(id)}.` });
   return out;
 }

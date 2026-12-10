@@ -22,11 +22,11 @@ describe('r107a payoff: one comparison, two figures, each with its source', () =
   it('the floor against the cold floor', () => {
     const p = payoff(base);
     expect(p.kind).toBe('cold');
-    expect(p.text).toBe("Your windowsill: coldest it gets 15.0 °C (as you set it), 10.6 °C over this habitat's cold floor, 4.4 °C (one night in a hundred colder, over 30 years, NASA POWER).");
+    expect(p.text).toBe("Your windowsill: coldest it gets 15.0\u00a0°C (as you set it), 10.6\u00a0°C over this habitat's cold floor, 4.4\u00a0°C (one night in a hundred colder, over 30 years, NASA POWER).");
   });
   it('a floor held, under the habitat, in °F', () => {
     const p = payoff({ ...base, floorC: 2, floorHeld: true, units: 'us' });
-    expect(p.text).toBe("Your windowsill: held at 35.6 °F (as you set it), 4.3 °F under this habitat's cold floor, 39.9 °F (one night in a hundred colder, over 30 years, NASA POWER).");
+    expect(p.text).toBe("Your windowsill: held at 35.6\u00a0°F (as you set it), 4.3\u00a0°F under this habitat's cold floor, 39.9\u00a0°F (one night in a hundred colder, over 30 years, NASA POWER).");
   });
   it('the same figure is said as the same', () => {
     expect(payoff({ ...base, floorC: 4.4 }).text).toContain('the same as this habitat');
@@ -34,12 +34,12 @@ describe('r107a payoff: one comparison, two figures, each with its source', () =
   it("no cold floor read: the coldest month's mean nightly low, CHELSA", () => {
     const p = payoff({ ...base, coldFloor: null });
     expect(p.kind).toBe('night');
-    expect(p.text).toBe("Your windowsill: coldest it gets 15.0 °C (as you set it), 7.8 °C over the habitat's coldest-month mean nightly low, 7.2 °C in July (median year, CHELSA).");
+    expect(p.text).toBe("Your windowsill: coldest it gets 15.0\u00a0°C (as you set it), 7.8\u00a0°C over the habitat's coldest-month mean nightly low, 7.2\u00a0°C in July (median year, CHELSA).");
   });
   it('no floor, a light: the light against the open sky, the hours said or assumed', () => {
     const p = payoff({ ...base, floorC: null, ppfd: 200 });
     expect(p.kind).toBe('light');
-    expect(p.text).toBe('Your windowsill: 9 mol/m²/day (from the light you set, 12 hours assumed); the open sky over the habitat 18–52 mol/m²/day across the year (median year, CHELSA).');
+    expect(p.text).toBe('Your windowsill: 9\u00a0mol/m²/day (from the light you set, 12 hours assumed); the open sky over the habitat 18–52\u00a0mol/m²/day across the year (median year, CHELSA).');
     expect(payoff({ ...base, floorC: null, ppfd: 200, lightHours: 14 }).text).toContain('over 14 hours');
   });
   it('neither figure: the card asks for the floor; no advice in any sentence', () => {

@@ -56,9 +56,9 @@ export function lapseCause(c: LapseIn): LapseCause | null {
 }
 
 /** A height in the reader's units, the metric figure kept beside feet so the rule stays checkable: "3,704 ft (1,129 m)". */
-const height = (m: number, u: Units) => (u === 'us' ? `${Math.round(Math.abs(m) * 3.28084).toLocaleString('en-US')} ft (${Math.abs(m).toLocaleString('en-US')} m)` : `${Math.abs(m).toLocaleString('en-US')} m`);
+const height = (m: number, u: Units) => (u === 'us' ? `${Math.round(Math.abs(m) * 3.28084).toLocaleString('en-US')}\u00a0ft (${Math.abs(m).toLocaleString('en-US')}\u00a0m)` : `${Math.abs(m).toLocaleString('en-US')}\u00a0m`);
 /** A height in the reader's units alone: "4,124 ft", "1,257 m". */
-const feetOrMetres = (m: number, u: Units) => (u === 'us' ? `${Math.round(Math.abs(m) * 3.28084).toLocaleString('en-US')} ft` : `${Math.abs(m).toLocaleString('en-US')} m`);
+const feetOrMetres = (m: number, u: Units) => (u === 'us' ? `${Math.round(Math.abs(m) * 3.28084).toLocaleString('en-US')}\u00a0ft` : `${Math.abs(m).toLocaleString('en-US')}\u00a0m`);
 /** Where the cell's ground lies against the typical spot's: the correction is the spot's height less the cell's. */
 const side = (m: number) => (m < 0 ? 'higher' : 'lower');
 
@@ -66,7 +66,7 @@ const side = (m: number) => (m < 0 ? 'higher' : 'lower');
 export function causeSentence(c: LapseCause, u: Units = METRIC): string {
   // One figure, once, in the reader's units, and no "lapse rate" (round eighty-five; P8, W12: "-1257 m" and "4,124 ft
   // (1,257 m)" stood in one sentence of a page in °F).
-  if (c.kind === 'elevation') return `the weather cell's ground is ${feetOrMetres(c.m, u)} ${side(c.m)} than the typical spot's, more than the ${u === 'us' ? `${feetOrMetres(MAX_LAPSE_M, u)} (${MAX_LAPSE_M.toLocaleString('en-US')} m)` : feetOrMetres(MAX_LAPSE_M, u)} over which a correction for height is applied, so the cell stands for other terrain`;
+  if (c.kind === 'elevation') return `the weather cell's ground is ${feetOrMetres(c.m, u)} ${side(c.m)} than the typical spot's, more than the ${u === 'us' ? `${feetOrMetres(MAX_LAPSE_M, u)} (${MAX_LAPSE_M.toLocaleString('en-US')}\u00a0m)` : feetOrMetres(MAX_LAPSE_M, u)} over which a correction for height is applied, so the cell stands for other terrain`;
   if (c.kind === 'record-low') return `the record low, ${temp(c.minAbs, u, 1)}, is warmer than the coldest month's mean nightly low across the range, ${temp(c.coldest, u, 1)}, by more than the ${deltaT(DISAGREE_MARGIN_C, u, 1)} a correction can be out by. At any one spot a record low is colder than any month's mean night, so the weather cell's nights and the habitat's monthly lows disagree`;
   return `the 1-in-100 night, ${temp(c.minP01, u, 1)}, is warmer than the coldest month's mean nightly low across the range, ${temp(c.coldest, u, 1)}, by more than the ${deltaT(DISAGREE_MARGIN_C, u, 1)} a correction can be out by. Usually several of that month's nights fall below its mean, more than one in a hundred of the year's, so the weather cell's nights and the habitat's monthly lows disagree. This is a check that two sources disagree, not proof that either is wrong`;
 }
@@ -74,7 +74,7 @@ export function causeSentence(c: LapseCause, u: Units = METRIC): string {
 /** The cause in a few words, for a card's small print beside the mean nightly low; `null` (a sheet built before) says only that they were set aside. */
 export function causeTag(c: LapseCause | null, u: Units = METRIC): string {
   if (!c) return 'extremes set aside';
-  if (c.kind === 'elevation') return `extremes set aside: weather cell ${u === 'us' ? `${Math.round(Math.abs(c.m) * 3.28084).toLocaleString('en-US')} ft` : `${Math.abs(c.m).toLocaleString('en-US')} m`} ${side(c.m)}`;
+  if (c.kind === 'elevation') return `extremes set aside: weather cell ${u === 'us' ? `${Math.round(Math.abs(c.m) * 3.28084).toLocaleString('en-US')}\u00a0ft` : `${Math.abs(c.m).toLocaleString('en-US')}\u00a0m`} ${side(c.m)}`;
   return 'extremes set aside: two sources disagree';
 }
 

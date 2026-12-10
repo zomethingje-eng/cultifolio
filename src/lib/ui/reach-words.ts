@@ -9,7 +9,7 @@ import { waitLeft, type Unreached } from '$lib/ui/index.svelte';
 export function waitWords(s: number): string {
   if (s <= 0) return '';
   if (s < 90) return `${s} s`;
-  if (s < 3600) return `${Math.round(s / 60)} min`;
+  if (s < 3600) return `${Math.round(s / 60)}\u00a0min`;
   return 'an hour';
 }
 

@@ -175,7 +175,7 @@ function closeUp(w: number, n: number, e: number, s: number, labels: ReadonlyArr
     const deg = km / kmPerDeg;
     const x0 = w + W * 0.04;
     lines += `<line class="scale" x1="${r3(x0)}" y1="${r3(-footLat)}" x2="${r3(x0 + deg)}" y2="${r3(-footLat)}"/>`;
-    words += `<span class="mscale" style="left:${pct(fx(x0))};top:${pct(fy(footLat))}">${km.toLocaleString('en-US')} km</span>`;
+    words += `<span class="mscale" style="left:${pct(fx(x0))};top:${pct(fy(footLat))}">${km.toLocaleString('en-US')}\u00a0km</span>`;
     avoid.push([fx(x0) - 0.01, fy(footLat) - 0.1, Math.max(fx(x0 + deg), fx(x0) + 0.16) + 0.01, fy(footLat) + 0.02]);
   }
   // The records, where they are few enough to see one by one (a name over one of three dots hides a third of them).

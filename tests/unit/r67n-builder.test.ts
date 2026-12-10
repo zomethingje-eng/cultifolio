@@ -114,11 +114,11 @@ describe('N10: an offline re-derivation no longer moves a page\'s day', () => {
 });
 
 describe('N11: the median year\'s rain is named as that', () => {
-  it('the season reading\'s long sentence beside the glance card (Aloidendron dichotomum: 133 mm at the top, 114 here)', () => {
+  it('the season reading\'s long sentence beside the glance card (Aloidendron dichotomum: 133\u00a0mm at the top, 114 here)', () => {
     const dry = Array.from({ length: 12 }, (_, i) => ({ tmax: 30 - (i % 6), tmin: 12 + (i % 5), tmean: 21, precipMm: [5, 8, 14, 12, 10, 9, 8, 9, 10, 12, 9, 8][i] }));
     const { rows } = cultivationSheet({ scientific: 'Aloidendron dichotomum', family: 'Asphodelaceae', months: dry, lat: -28, annualP50: 133 } as Parameters<typeof cultivationSheet>[0]);
     const s = rows.find((r) => r.k === 'Its year')!.s;
-    expect(s).toMatch(/^Rain at the habitat is 114 mm in the median year \(across the grid cells of the range, CHELSA\)\./); // base: "114 mm a year"
+    expect(s).toMatch(/^Rain at the habitat is 114\u00a0mm in the median year \(across the grid cells of the range, CHELSA\)\./); // base: "114 mm a year"
     expect(s).not.toMatch(/ a year/);
   });
   it('in the sheet\'s long sentence, the climograph\'s description and the glance and share card\'s month count', () => {

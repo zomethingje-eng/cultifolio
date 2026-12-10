@@ -23,7 +23,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'no-climate', q: 'Why has my plant no habitat climate?',
-    a: ['Three land cells holding in-range records placed to within 10 km are the minimum; with fewer, the page says so and derives nothing.', 'A page with no GBIF key has its records not asked, and a page whose range Kew does not state as native cannot tell wild records from cultivated ones; each says so.'],
+    a: ['Three land cells holding in-range records placed to within 10\u00a0km are the minimum; with fewer, the page says so and derives nothing.', 'A page with no GBIF key has its records not asked, and a page whose range Kew does not state as native cannot tell wild records from cultivated ones; each says so.'],
     href: '/about/how#coverage', more: 'Coverage by family', at: 'src/routes/about/how/+page.svelte'
   },
   {

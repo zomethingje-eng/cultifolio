@@ -109,7 +109,7 @@ export function settleRange(d: { name: { scientific: string; authorship?: string
  */
 export function climateReason(detail: string | undefined): string | undefined {
   if (!detail || !/^only \d+ distinct land cells? of the climate grid holds? an in-range record(?! placed)/.test(detail)) return detail;
-  return detail.replace(/an in-range record(?! placed)/, 'an in-range record placed to within 10 km');
+  return detail.replace(/an in-range record(?! placed)/, 'an in-range record placed to within 10\u00a0km');
 }
 
 /**

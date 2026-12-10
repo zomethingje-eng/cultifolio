@@ -118,7 +118,7 @@ describe('r82u: the close-up map names the regions and has a scale and a graticu
   it('the region\'s name, a scale bar in km and graticule lines', () => {
     const svg = regionSvg([box], [[-26, -70.6], [-26.1, -70.5], [-26.2, -70.7], [-26.3, -70.6]], { lat: -26.2, lon: -70.6 }, 'Records', [{ name: 'Chile North', box }]);
     expect(svg).toMatch(/<span class="mlab" style="left:[\d.]+%;top:[\d.]+%">Chile North<\/span>/);
-    expect(svg).toMatch(/<span class="mscale"[^>]*>[\d,]+ km<\/span>/);
+    expect(svg).toMatch(/<span class="mscale"[^>]*>[\d,]+\u00a0km<\/span>/);
     expect(svg).toMatch(/<line class="grat"/);
     expect(svg).toMatch(/<line class="scale"/);
     expect(svg).toContain('aria-hidden="true"'); // the words are for the eye; the map is named

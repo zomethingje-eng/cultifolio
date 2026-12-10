@@ -12,7 +12,8 @@ import { TERMS, termAnchor, termHref, type TermKey } from '$lib/ui/ref/terms';
 
 // Round 198 (the review hand-off's 72.9): the glossary at its own address; its entries are /about/how's, word for word.
 const how = readFileSync('src/routes/glossary/+page.svelte', 'utf8');
-const plain = (h: string) => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+// Round 246: &nbsp; read as the no-break space it is, as the tip writes it between a figure and its unit.
+const plain = (h: string) => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().replace(/&nbsp;/g, '\u00a0');
 const keys = Object.keys(TERMS) as TermKey[];
 
 describe('r103b: the tips and the glossary say one thing', () => {

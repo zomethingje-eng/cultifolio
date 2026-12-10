@@ -295,8 +295,15 @@ describe('the Worker and the manifest', () => {
     const platform = platformWith(store);
     const r = await call(searchGET as never, `/api/search?q=cop&c=${manifest.id}`, platform);
     expect(((await r.json()) as IndexEntry[]).length).toBe(6);
+    // The rate is counted in fixed windows of the clock (rateLimit in $lib/server/sync): under a whole run's load the 70
+    // calls once crossed a window's edge, the count began again and the last answer was a 200 (round 246's gate a, 9
+    // December 2026). The clock is held at a window's start, an hour's, which every window divides, for the calls.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(Math.ceil(Date.now() / 3_600_000) * 3_600_000 + 1);
     let last: Response | null = null;
-    for (let i = 0; i < 70; i++) { last = await call(searchGET as never, `/api/search?q=cop&c=${manifest.id}`, platform); if (last.status !== 200) break; }
+    try {
+      for (let i = 0; i < 70; i++) { last = await call(searchGET as never, `/api/search?q=cop&c=${manifest.id}`, platform); if (last.status !== 200) break; }
+    } finally { vi.useRealTimers(); }
     expect(last!.status).toBe(429);
     expect(last!.headers.get('retry-after')).toBeTruthy();
   });

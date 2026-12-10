@@ -9,22 +9,22 @@
   import YearLows from './YearLows.svelte';
   import { frostWording } from '$core/extremes';
   import { rhsOf, usdaRange, usdaOfShown, USDA_YEARS_MIN, type HardinessFigures } from '$dossier/hardiness';
-  import { tempN, tempUnit, type Units } from '$core/units';
+  import { tempN, tempUnit, UNIT_SPACE, type Units } from '$core/units';
   import { yearLowsOf } from './cold-words';
   import { lowYear } from './brief';
   // `extremes`: the shown daily extremes, for round 113's chart and tiles (SPECIES 21: "How cold it gets").
   type Shown = { years: number; minP01: number; maxP99: number; frostDaysPerYear: number; frostNights?: number; lapseAppliedM?: number; lows?: { from: number; t: Array<number | null> } };
   /** Round 148: a height correction over this many metres is said beside the cold figures, with what the mountain stations showed (/about/how#stations). */
   const BIG_LAPSE_M = 800;
-  const heightWords = (m: number) => (units === 'us' ? `${Math.round(Math.abs(m) * 3.28084).toLocaleString('en-GB')} ft` : `${Math.abs(m).toLocaleString('en-GB')} m`);
-  const degWords = (m: number) => (units === 'us' ? `${(Math.abs(m) * 0.0065 * 1.8).toFixed(1)} °F` : `${(Math.abs(m) * 0.0065).toFixed(1)} °C`);
+  const heightWords = (m: number) => (units === 'us' ? `${Math.round(Math.abs(m) * 3.28084).toLocaleString('en-GB')}\u00a0ft` : `${Math.abs(m).toLocaleString('en-GB')}\u00a0m`);
+  const degWords = (m: number) => (units === 'us' ? `${(Math.abs(m) * 0.0065 * 1.8).toFixed(1)}\u00a0°F` : `${(Math.abs(m) * 0.0065).toFixed(1)}\u00a0°C`);
   type Spread = { p10: number; p50: number; p90: number; cells: number };
   /** Round 137 (SPECIES 24): CHELSA's snow cover days and frost change frequency a year across the cells read, shown only where not zero. */
   // `zoneWhy` (round 178; finding 69.13): why a page with a habitat climate has no zone, said here so "How cold" is never absent without a trace.
   let { hardiness, extremesShown, zoneWhy = null, units, extremes = null, snowDays = null, freezeThaw = null }: { hardiness: HardinessFigures | null | undefined; extremesShown: boolean; zoneWhy?: { text: string; href: string } | null; units: Units; extremes?: (Shown & { minAbs?: number }) | null; snowDays?: Spread | null; freezeThaw?: Spread | null } = $props();
   const range = (s: Spread, d = 0) => (s.p10 === s.p90 ? '' : ` (10th to 90th percentile ${s.p10.toFixed(d)} to ${s.p90.toFixed(d)})`);
   const h = $derived(extremesShown ? (hardiness ?? null) : null);
-  const t = (c: number) => `${tempN(c, units, 1)} ${tempUnit(units)}`;
+  const t = (c: number) => `${tempN(c, units, 1)}\u00a0${tempUnit(units)}`;
   const minus = (s: string) => s.replace(/(^|\s)-(?=\d)/g, '$1−');
   // The sum as printed, worked from the mean as shown (round eighty-seven's review of stage 2, M1): every figure true, and
   // the zone the printed °F's, also for a record written before, whose zone was the unrounded mean's.
@@ -49,7 +49,7 @@
             {#if h?.usda && u}<div class="htile"><div class="tl"><Term k="usda">USDA zone</Term></div><div class="tv">{u.zone}</div></div>{/if}
             {#if h}<div class="htile"><div class="tl"><Term k="rhs">RHS band</Term></div><div class="tv">{h.rhs.band}</div><div class="ty" id="rhs-night">from one night, {minus(t(h.rhs.lowC))}{lowY != null ? `, in ${lowY}` : ''}</div></div>{/if}
             <div class="htile"><div class="tl">Frost</div><div class="tv small">{frostWording(extremes)}</div></div>
-            <div class="htile heat"><div class="tl">Hottest day in 100</div><div class="tv">{minus(t(extremes.maxP99))}</div></div>
+            <div class="htile heat"><div class="tl">Hottest day in 100</div><!-- A tile's large figure keeps a plain space before its unit, as the habitat's six do: joined, "29.0 °C" ran 12 px past a 320 px screen at 200% text (round 246). --><div class="tv">{minus(t(extremes.maxP99)).replace(UNIT_SPACE, ' ')}</div></div>
           </div>
         {/if}
         {#if h}<p class="lead" id="hard-habitat">Both are the habitat&rsquo;s, worked out from where it grows wild: neither is a tested hardiness of the plant.</p>
@@ -70,7 +70,7 @@
       <div class="folds">
         <details class="hfold" id="usda-how">
           <summary>How the USDA zone is worked out</summary>
-          <p class="how"><span class="hk"><Term k="usda">USDA zone</Term> of the habitat</span> {#if h.usda && u}<b class="v">{u.zone}</b>: the mean of the typical spot&rsquo;s lowest night in each of {h.usda.years} complete years, {h.usda.from}–{h.usda.to}: {minus(`${u.c.toFixed(1)} °C`)} = {minus(`${u.c.toFixed(1)}`)} × 9 ÷ 5 + 32 = {minus(`${u.fText} °F`)}, in zone {u.zone}{usdaRange(u.zone) ? ` (${minus(usdaRange(u.zone)!)})` : ''}. USDA&rsquo;s zones are the 30-year mean of each year&rsquo;s lowest temperature, in 10 °F zones with 5 °F half-zones (<a href="https://planthardiness.ars.usda.gov/">USDA Plant Hardiness Zone Map</a>); this mean is of the years the series holds, not USDA&rsquo;s 1991–2020.{:else}<b class="v none">not worked out</b>: {h.usdaWhy ?? `a mean needs ${USDA_YEARS_MIN} complete years`}.{/if}</p>
+          <p class="how"><span class="hk"><Term k="usda">USDA zone</Term> of the habitat</span> {#if h.usda && u}<b class="v">{u.zone}</b>: the mean of the typical spot&rsquo;s lowest night in each of {h.usda.years} complete years, {h.usda.from}–{h.usda.to}: {minus(`${u.c.toFixed(1)}\u00a0°C`)} = {minus(`${u.c.toFixed(1)}`)} × 9 ÷ 5 + 32 = {minus(`${u.fText}\u00a0°F`)}, in zone {u.zone}{usdaRange(u.zone) ? ` (${minus(usdaRange(u.zone)!)})` : ''}. USDA&rsquo;s zones are the 30-year mean of each year&rsquo;s lowest temperature, in 10&nbsp;°F zones with 5&nbsp;°F half-zones (<a href="https://planthardiness.ars.usda.gov/">USDA Plant Hardiness Zone Map</a>); this mean is of the years the series holds, not USDA&rsquo;s 1991–2020.{:else}<b class="v none">not worked out</b>: {h.usdaWhy ?? `a mean needs ${USDA_YEARS_MIN} complete years`}.{/if}</p>
         </details>
         <details class="hfold" id="rhs-how">
           <summary>How the RHS band is worked out</summary>

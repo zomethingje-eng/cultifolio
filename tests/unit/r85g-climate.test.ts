@@ -21,11 +21,11 @@ import { lapseSetAside, DISAGREE_MARGIN_C } from '$core/lapse';
 const months = (cold: number) => Array.from({ length: 12 }, (_, i) => ({ tmax: 25, tmin: i === 0 ? cold : cold + 3, tmean: 18, precipMm: 40 }));
 
 describe('decision 4: the extremes rule keeps its check, not on a hair', () => {
-  it('the margin is 1.5 °C', () => expect(DISAGREE_MARGIN_C).toBe(1.5));
+  it('the margin is 1.5\u00a0°C', () => expect(DISAGREE_MARGIN_C).toBe(1.5));
   it('a gap within it stands (Lonicera alberti, Cedrus deodara, Eulychnia acida +0.7; Tectaria +1.0; Aloe vera +1.2); beyond it, set aside', () => {
     for (const gap of [0.7, 1.0, 1.2, 1.5]) expect(lapseSetAside({ months: months(-1.8), extremes: { minAbs: -6, minP01: -1.8 + gap, lapseAppliedM: 311 } }), String(gap)).toBeNull();
-    expect(lapseSetAside({ months: months(-1.8), extremes: { minAbs: -6, minP01: -1.8 + 1.6, lapseAppliedM: 311 } })).toMatch(/by more than the 1\.5 °C a correction can be out by/);
-    expect(lapseSetAside({ months: months(-1.8), extremes: { minAbs: -6, minP01: 0, lapseAppliedM: 311 } }, 'us')).toMatch(/by more than the 2\.7 °F/);
+    expect(lapseSetAside({ months: months(-1.8), extremes: { minAbs: -6, minP01: -1.8 + 1.6, lapseAppliedM: 311 } })).toMatch(/by more than the 1\.5\u00a0°C a correction can be out by/);
+    expect(lapseSetAside({ months: months(-1.8), extremes: { minAbs: -6, minP01: 0, lapseAppliedM: 311 } }, 'us')).toMatch(/by more than the 2\.7\u00a0°F/);
   });
   it('a page set aside beyond the margin stays set aside at read', () => {
     const c = { status: 'ok', months: months(6.8), extremesLapse: { years: 44, minAbs: 4.3, minP01: 8.5, maxP99: 32, frostDaysPerYear: 0, lapseAppliedM: -432 }, extremesStatus: 'lapse', landFraction: 1 } as unknown as Dossier['climate'];

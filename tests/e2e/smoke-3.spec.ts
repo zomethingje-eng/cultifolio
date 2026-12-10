@@ -176,7 +176,7 @@ test('the install bar waits for a second day, and stays away for thirty days onc
 test('settings: units switch every figure and sentence, survive a reload through the cookie, and a species figure flips them too', async ({ page }) => {
   // an en-US browser with no cookie is Fahrenheit from the first byte; this British one is metric
   const us = await page.request.get('/species/copiapoa-cinerea', { headers: { 'accept-language': 'en-US,en;q=0.9' } });
-  expect(await us.text()).toContain('43.7 °F'); // round 106: "Habitat in short"'s figure (the glance card's markup until then)
+  expect(await us.text()).toMatch(/43\.7\s°F/); // the no-break space of round 246 // round 106: "Habitat in short"'s figure (the glance card's markup until then)
   await page.goto('/species/copiapoa-cinerea');
   await ready(page); // a server-drawn page: hydrated before the first press (round seventy-five; r75h-harness)
   // Round 106: the switch is in the Climate section's head, the figures "Habitat in short"'s (the glance row's until then).
@@ -194,8 +194,8 @@ test('settings: units switch every figure and sentence, survive a reload through
   expect(html).toContain('43.7');
   // Round 188 (the review hand-off's 73.6): the description and the structured data give the floor in both units, the
   // reader's first, since a crawler asks without one; the page's own body is the reader's unit alone.
-  expect(html).toContain('43.7 °F (6.5 °C; NASA POWER)');
-  expect(html.slice(html.indexOf('<body'))).not.toMatch(/6\.5 °C/);
+  expect(html).toMatch(/43\.7\s°F \(6\.5\s°C; NASA POWER\)/);
+  expect(html.slice(html.indexOf('<body'))).not.toMatch(/6\.5\s°C/);
   await page.goto('/settings');
   await ready(page);
   await expect(page.getByRole('button', { name: '°F and inches' })).toHaveAttribute('aria-pressed', 'true');

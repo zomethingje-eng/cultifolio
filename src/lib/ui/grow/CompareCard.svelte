@@ -17,8 +17,8 @@
     units: Units; speciesHref: string;
   } = $props();
 
-  const fmtT = (c: number) => `${tempN(c, units, 1)} ${tempUnit(units)}`;
-  const fmtD = (c: number) => `${units === 'us' ? (c * 1.8).toFixed(1) : c.toFixed(1)} ${tempUnit(units)}`;
+  const fmtT = (c: number) => `${tempN(c, units, 1)}\u00a0${tempUnit(units)}`;
+  const fmtD = (c: number) => `${units === 'us' ? (c * 1.8).toFixed(1) : c.toFixed(1)}\u00a0${tempUnit(units)}`;
   const lamp = $derived(space.ppfd != null && space.lightHours != null ? space.lightHours : null);
   /** Its view by its kind; a space of no kind is read by what it sets: a temperature as under glass, a light as a sill. */
   const view = $derived(viewOfPath(space.kinds, lamp, space.lampAt ?? 0) ?? (space.floorC != null ? 'greenhouse' : 'windowsill'));
@@ -56,7 +56,7 @@
    * the space's figure in the ink, as on the species page; no axis figures, since the sentences beside it carry them.
    */
   const MI = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
-  const lineWord = $derived(series.line == null ? null : own != null ? `this space, ${space.floorHeld ? 'held at' : 'coldest'} ${fmtT(own)}` : `this space, ${series.line.toFixed(1)} mol/m²/day`);
+  const lineWord = $derived(series.line == null ? null : own != null ? `this space, ${space.floorHeld ? 'held at' : 'coldest'} ${fmtT(own)}` : `this space, ${series.line.toFixed(1)}\u00a0mol/m²/day`);
   const path = (v: number[]) => v.map((y, k) => `${k ? 'L' : 'M'}${xx(k).toFixed(1)},${yy(y).toFixed(1)}`).join('');
 </script>
 

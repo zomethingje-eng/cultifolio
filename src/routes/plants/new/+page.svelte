@@ -289,7 +289,7 @@
     collMsg = (collLatT.trim() && latOut == null) ? `Latitude "${collLatT.trim()}" is not read as degrees (-25.41, 25.41 S or 25°24'S).`
       : (collLonT.trim() && lonOut == null) ? `Longitude "${collLonT.trim()}" is not read as degrees (-70.48, 70.48 W or 70°29'W).`
       : (!!collLatT.trim() !== !!collLonT.trim()) ? 'A point needs both its latitude and its longitude.'
-      : (collAltT.trim() && altOut == null) ? `Altitude "${collAltT.trim()}" is not read as metres or feet between ${ALT_RANGE.min} and ${ALT_RANGE.max} m.` : '';
+      : (collAltT.trim() && altOut == null) ? `Altitude "${collAltT.trim()}" is not read as metres or feet between ${ALT_RANGE.min} and ${ALT_RANGE.max}\u00a0m.` : '';
     if (collMsg) { moreOpen = true; setTimeout(() => document.getElementById(collMsg.startsWith('Altitude') ? 'f-coll-alt' : collMsg.startsWith('Longitude') ? 'f-coll-lon' : 'f-coll-lat')?.focus(), 0); return; }
     // The medium's question (a step to choose, or a step and a part that disagree) is asked, never fixed (round 138).
     if (mediumProblem(medium)) { mediumOpen = true; setTimeout(() => document.getElementById('f-medium-ask')?.scrollIntoView({ block: 'center' }), 0); return; }
@@ -442,7 +442,7 @@
   <div class="three">
     <label class="field"><span>Latitude</span><input id="f-coll-lat" type="text" inputmode="decimal" maxlength="24" bind:value={collLatT} oninput={() => (collMsg = '')} aria-invalid={!!collMsg && !collMsg.startsWith('Altitude')} aria-describedby={collMsg ? 'f-coll-bad' : undefined} placeholder="-25.41 or 25.41 S" /></label>
     <label class="field"><span>Longitude</span><input id="f-coll-lon" type="text" inputmode="decimal" maxlength="24" bind:value={collLonT} oninput={() => (collMsg = '')} aria-invalid={!!collMsg && !collMsg.startsWith('Altitude')} aria-describedby={collMsg ? 'f-coll-bad' : undefined} placeholder="-70.48 or 70.48 W" /></label>
-    <label class="field"><span>Altitude</span><input id="f-coll-alt" type="text" inputmode="decimal" maxlength="16" bind:value={collAltT} oninput={() => (collMsg = '')} aria-invalid={collMsg.startsWith('Altitude')} aria-describedby={collMsg ? 'f-coll-bad' : undefined} placeholder="300 m or 980 ft" /></label>
+    <label class="field"><span>Altitude</span><input id="f-coll-alt" type="text" inputmode="decimal" maxlength="16" bind:value={collAltT} oninput={() => (collMsg = '')} aria-invalid={collMsg.startsWith('Altitude')} aria-describedby={collMsg ? 'f-coll-bad' : undefined} placeholder="300&nbsp;m or 980&nbsp;ft" /></label>
   </div>
   {#if collMsg}<p class="bad small" id="f-coll-bad" role="alert">{collMsg}</p>{/if}
   <div class="two">

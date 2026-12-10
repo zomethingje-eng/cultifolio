@@ -374,7 +374,7 @@
 
   <div class="two">
     <label class="field"><span>Medium</span><input id="s-medium" type="text" bind:value={medium} placeholder="e.g. 50/50 pumice and sieved loam" /></label>
-    <label class="field"><span>Container</span><input id="s-container" type="text" bind:value={container} placeholder="e.g. 7 cm square, bagged" /></label>
+    <label class="field"><span>Container</span><input id="s-container" type="text" bind:value={container} placeholder="e.g. 7&nbsp;cm square, bagged" /></label>
   </div>
   <details class="medgroup" bind:open={medGroupOpen}>
     <summary class="faint">How much of it is mineral, and its parts{#if mediumSet(medGroup)}: {mediumLine(medGroup)}{/if}</summary>

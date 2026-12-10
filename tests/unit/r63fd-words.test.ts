@@ -21,17 +21,17 @@ const rainRow = (extra: Record<string, number>) => cultivationSheet({ scientific
 describe('R2 1: the median year\'s rain is named as that', () => {
   it('the Rain row\'s sentence, one-line form and plain lead say "in the median year"', () => {
     const r = rainRow({ annualP10: 150, annualP90: 420, annualP50: 260 });
-    expect(r.s).toMatch(/^215 mm in the median year at the habitat/);
-    expect(r.short).toMatch(/^Habitat rain 215 mm in the median year, wettest month May at 40 mm/);
-    expect(r.plain!.lead).toBe('215 mm of rain in the median year.');
-    expect(r.short).not.toMatch(/215 mm a year/);
+    expect(r.s).toMatch(/^215\u00a0mm in the median year at the habitat/);
+    expect(r.short).toMatch(/^Habitat rain 215\u00a0mm in the median year, wettest month May at 40\u00a0mm/);
+    expect(r.plain!.lead).toBe('215\u00a0mm of rain in the median year.');
+    expect(r.short).not.toMatch(/215\u00a0mm a year/);
   });
   it('the cells\' median is said whenever the dossier has it, even when the 10th and 90th percentiles round alike', () => {
     const r = rainRow({ annualP10: 260.2, annualP90: 260.4, annualP50: 260.3 });
-    expect(r.s).toContain("The median of the cells' own yearly totals, 260 mm, is the year's rain at the top of the page; the 215 mm here is the median year's");
+    expect(r.s).toContain("The median of the cells' own yearly totals, 260\u00a0mm, is the year's rain at the top of the page; the 215\u00a0mm here is the median year's");
     expect(r.s).not.toContain('10th to 90th percentile');
     const both = rainRow({ annualP10: 150, annualP90: 420, annualP50: 260 });
-    expect(both.s).toContain("the year's total runs 150 mm to 420 mm, the 10th to 90th percentile of each cell's own year. The median of the cells' own yearly totals, 260 mm");
+    expect(both.s).toContain("the year's total runs 150\u00a0mm to 420\u00a0mm, the 10th to 90th percentile of each cell's own year. The median of the cells' own yearly totals, 260\u00a0mm");
   });
   it('an old dossier with no median: no median clause, and the figure still named as the median year\'s', () => {
     const r = rainRow({ annualP10: 150, annualP90: 420 });
@@ -42,8 +42,8 @@ describe('R2 1: the median year\'s rain is named as that', () => {
     const dry = months.map((m) => ({ ...m, precipMm: 6 }));
     const { rows } = cultivationSheet({ scientific: 'Testus two', family: 'Aizoaceae', months: dry, lat: -30, annualP50: 90 } as never);
     const season = rows.find((x) => x.k === 'Its year')!;
-    expect(season.plain!.lead).toMatch(/^72 mm of rain in the median year, under the rule's 120 mm/);
-    expect(season.short).toContain('(72 mm in the median year)');
+    expect(season.plain!.lead).toMatch(/^72\u00a0mm of rain in the median year, under the rule's 120\u00a0mm/);
+    expect(season.short).toContain('(72\u00a0mm in the median year)');
   });
   it('the plant page\'s season notes name it the same way', () => {
     const page = code('src/routes/plants/[acc]/+page.svelte');
@@ -54,7 +54,7 @@ describe('R2 1: the median year\'s rain is named as that', () => {
 });
 
 describe('R2 2: the cells\' median is interpolated, and nothing says it is a total a cell has', () => {
-  it('four cells at 100, 200, 600 and 900 mm: the median is 400 mm, which no cell has', () => {
+  it('four cells at 100, 200, 600 and 900\u00a0mm: the median is 400\u00a0mm, which no cell has', () => {
     expect(quantile([100, 200, 600, 900], 0.5)).toBe(400);
   });
   // Round sixty-seven (triage-66 P4; R45-13): this asserted the code's comments; it now asserts the words a person reads,

@@ -29,7 +29,7 @@ export type ColdIn = {
  */
 export function notDerived(c: ColdIn, u: Units): { text: string; href: string } | null {
   if (c.status !== 'ok' || c.extremes) return null;
-  if (c.coarse || c.extremesStatus === 'coarse') return { text: `Its records are placed only to within ${c.coarse?.km ?? 30} km, and no night's low is read from records placed so loosely.`, href: '#climate' };
+  if (c.coarse || c.extremesStatus === 'coarse') return { text: `Its records are placed only to within ${c.coarse?.km ?? 30}\u00a0km, and no night's low is read from records placed so loosely.`, href: '#climate' };
   if (c.extremesStatus === 'sea' || c.extremesSea) return { text: `The weather cell it was read at is ${c.landFraction != null ? `${Math.round(c.landFraction * 100)}% land` : 'mostly sea'}, and nights are read only from a cell that is mostly land.`, href: '#seacell' };
   if (c.extremesStatus === 'lapse' || c.extremesLapse) {
     const cause = c.months && c.extremesLapse ? lapseCause({ months: c.months as never, extremes: c.extremesLapse as never }) : null;

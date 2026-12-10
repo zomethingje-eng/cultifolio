@@ -197,7 +197,7 @@
       ...(batch ? [{ k: 'count' as Chip, label: full.count?.alive != null ? `${full.count.alive} alive` : full.count?.lost != null ? `${full.count.lost} of ${full.count.of} lost` : 'How many', held: !!full.count, add: at }] : []),
       // Round 187 (65.1): a batch's germination, from its own record.
       ...(batch ? [{ k: 'germination' as Chip, label: full.germination ? cap(germinationWords(full) ?? 'Germination') : 'Germination', held: !!full.germination, add: at }] : []),
-      { k: 'light', label: full.light ? [full.light.hours != null ? `${full.light.hours} h a day` : '', full.light.ppfd != null ? `${full.light.ppfd} µmol/m²/s` : ''].filter(Boolean).join(', ') : 'Light', held: !!full.light, add: sp },
+      { k: 'light', label: full.light ? [full.light.hours != null ? `${full.light.hours}\u00a0h a day` : '', full.light.ppfd != null ? `${full.light.ppfd}\u00a0µmol/m²/s` : ''].filter(Boolean).join(', ') : 'Light', held: !!full.light, add: sp },
       // Round 187 (65.8): the waterings by month over the whole record; the dry months their own chip.
       { k: 'watered', label: full.waterings ? `Waterings by month, ${n(full.waterings.byMonth.reduce((a, b) => a + b, 0), 'watering', 'waterings')}` : 'Waterings', held: !!full.waterings, add: at },
       { k: 'dryMonths', label: full.dryMonths ? `Kept dry ${full.dryMonths.map((m) => MON[m - 1]).join(' ')}` : 'Months kept dry', held: !!full.dryMonths, add: plant ? `${at}?edit=1` : sp },

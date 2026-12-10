@@ -47,12 +47,12 @@ export function areaRadiusM(lat: number): number {
 export const COARSE_NO_FLOOR = `not derived: the records are placed only to within ${COARSE_KM} km, and the cold floor is read at one point, which such records cannot fix (round 108's proof: it moved more than 2.5 °C for one species in ten)`;
 
 /** The mark a coarse climate carries beside its figures. */
-export const COARSE_MARK = `from records placed only to within ${COARSE_KM} km`;
+export const COARSE_MARK = `from records placed only to within ${COARSE_KM}\u00a0km`;
 
 /**
  * The Climate section's notice on a coarse climate (`#coarse-records`): what the figures rest on, what is left out and why,
  * and the few-records counts where they apply, in one sentence each.
  */
 export function coarseSentence(c: { km: number; areas: number }, records: number): string {
-  return `From records placed only to within ${c.km} km: no three land cells hold a record of this plant placed to within 10 km, so this habitat climate is read from ${records} record${records === 1 ? '' : 's'} in ${c.areas} area${c.areas === 1 ? '' : 's'}, each placed by its publisher only to within ${c.km} km and read as the mean of the land around it. The months, the rain and the light are shown; no cold floor, record low or hardiness band is derived, since those are read at one point, which such records cannot fix.`;
+  return `From records placed only to within ${c.km}\u00a0km: no three land cells hold a record of this plant placed to within 10\u00a0km, so this habitat climate is read from ${records} record${records === 1 ? '' : 's'} in ${c.areas} area${c.areas === 1 ? '' : 's'}, each placed by its publisher only to within ${c.km}\u00a0km and read as the mean of the land around it. The months, the rain and the light are shown; no cold floor, record low or hardiness band is derived, since those are read at one point, which such records cannot fix.`;
 }

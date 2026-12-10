@@ -63,7 +63,7 @@ describe('r165a: the small charts\' scale', () => {
 
   it('6: the minimum spans are the ones the rounds\' record and both pages say', () => {
     expect(MIN_SPAN).toEqual({ day: 7, rh: 20, vpd: 1.2, wind: 3.5, cloud: 50 });
-    expect(SPAN_WORDS).toBe('7 h for day length, 20 points of humidity, 1.2 kPa for the dryness of the air, 3.5 m/s of wind and 50 points of cloud cover');
+    expect(SPAN_WORDS).toBe('7\u00a0h for day length, 20 points of humidity, 1.2\u00a0kPa for the dryness of the air, 3.5\u00a0m/s of wind and 50 points of cloud cover');
     const record = src('docs/REVIEW-ROUND-166.md');
     for (const w of ['7 h', '20 points', '1.2 kPa', '3.5 m/s', '50 points']) expect(record).toContain(w);
     // Round 186 (71.12): "wider scale" gone, each chart printing its scale's two ends.

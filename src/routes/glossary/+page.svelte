@@ -24,11 +24,11 @@
   <h2 id="g-species-page">On a species page</h2>
   <dl class="gloss">
     <div id="term-across-the-range"><dt>Across the range</dt><dd>Across every cell of the climate grid that holds the species' wild records inside its range. A figure across the range is the median of those cells, with the 10th to 90th percentile span.</dd></div>
-    <div id="term-cell"><dt>Cell</dt><dd>One square of the climate grid, 0.05° on a side: about 5.6 km north to south, and less east to west away from the equator.</dd></div>
+    <div id="term-cell"><dt>Cell</dt><dd>One square of the climate grid, 0.05° on a side: about 5.6&nbsp;km north to south, and less east to west away from the equator.</dd></div>
     <div id="term-cites-appendices"><dt>CITES Appendices</dt><dd>The lists of the Convention on International Trade in Endangered Species of Wild Fauna and Flora, Appendices I, II and III. The page says a listing as CITES publishes it, never what it requires: that is the Convention's text, linked from its entry. <a href="https://cites.org/eng/disc/text.php" rel="noopener">The Convention's text</a>; <a href="/about/how#cites">CITES</a> on How it is made says how a page's listing is read.</dd></div>
     <div id="term-cold-floor"><dt>Cold floor</dt><dd>The 1st-percentile night at a typical spot in the range, from NASA POWER, so one night in a hundred is colder. <a href="/about/how#floor">The cold floor</a> on How it is made says how it is read, and what stands in when none is.</dd></div>
     <dt>Day and night</dt><dd>On the chart and in the table, CHELSA's monthly means of the daily maximum and the daily minimum. A month's "mean daily high" and "mean nightly low" are these, not its mean temperature.</dd>
-    <div id="term-dli"><dt>DLI</dt><dd>Daily light integral: the light a day delivers, in moles of photosynthetically active photons per square metre. The habitat's is the open sky's, converted at 2.07 mol of PAR per MJ, and says nothing of the shade a plant grows in.</dd></div>
+    <div id="term-dli"><dt>DLI</dt><dd>Daily light integral: the light a day delivers, in moles of photosynthetically active photons per square metre. The habitat's is the open sky's, converted at 2.07&nbsp;mol of PAR per MJ, and says nothing of the shade a plant grows in.</dd></div>
     <dt>Habitat months</dt><dd>Months as they fall where the species grows wild, in its hemisphere. The chart is drawn in them, and the season card turns them into yours.</dd>
     <div id="term-koppen-geiger-class"><dt>Köppen–Geiger class</dt><dd>In Beck and others' words (2018): "The Köppen-Geiger system classifies climate into five main classes and 30 sub-types. The classification is based on threshold values and seasonality of monthly air temperature and precipitation." <a href="https://www.nature.com/articles/sdata2018214" rel="noopener">Beck et al. 2018</a>, read 21 November 2026; <a href="/about/how#koppen">the class</a> on How it is made says how a page's is worked out.</dd></div>
     <div id="term-research-grade"><dt>Research grade</dt><dd>In iNaturalist's words: "Observations become Research Grade when the community agrees on species-level ID or lower." Such an observation has a date, a location and a photograph or sound, and is not of a captive or cultivated organism. <a href="https://help.inaturalist.org/en/support/solutions/articles/151000169936" rel="noopener">iNaturalist's help</a>, read 21 November 2026.</dd></div>
@@ -36,7 +36,7 @@
     <dt>Species page</dt><dd>The reference's page for one species, built ahead of time from the sources <a href="/about/how#sources">How it is made</a> lists.</dd>
     <div id="term-a-typical-spot-in-the-range"><dt>A typical spot in the range</dt><dd>The one cell whose coldest month's mean nightly low is nearest the median across the range. The daily extremes, which need one weather series, are read there.</dd></div>
     <div id="term-usda-zone"><dt>USDA zone</dt><dd>In USDA's words: "The map is based on the average annual extreme minimum winter temperature, displayed as 10-degree F zones and 5-degree F half zones." The habitat's zone is worked out the same way from the yearly lowest nights at a typical spot. <a href="https://planthardiness.ars.usda.gov/" rel="noopener">USDA's map</a>, read 21 November 2026; <a href="/about/how#hardiness">Hardiness</a> on How it is made says how.</dd></div>
-    <div id="term-walter-lieth-diagram"><dt>Walter–Lieth diagram</dt><dd>A chart of the habitat's median year: mean temperature and rain on one scale, 10 °C to 20 mm, rain over 100 mm at a tenth. A month whose rain curve falls under its temperature curve is arid. <a href="/about/how#walter-lieth-diagram">The diagram</a> on How it is made says more.</dd></div>
+    <div id="term-walter-lieth-diagram"><dt>Walter–Lieth diagram</dt><dd>A chart of the habitat's median year: mean temperature and rain on one scale, 10&nbsp;°C to 20&nbsp;mm, rain over 100&nbsp;mm at a tenth. A month whose rain curve falls under its temperature curve is arid. <a href="/about/how#walter-lieth-diagram">The diagram</a> on How it is made says more.</dd></div>
   </dl>
   </section>
 
@@ -67,8 +67,8 @@
   <h2 id="g-records">Records and ranges</h2>
   <dl class="gloss">
     <dt>Box</dt><dd>A region's bounding rectangle, used to test records where the region has no shape.</dd>
-    <dt>Buffer</dt><dd>How far beyond a region's drawn edge a record still counts for it: 0.05°, about 5.6 km, the drawing's own accuracy. Only for a record in no region's shape that states that region's country.</dd>
-    <dt>Coast reach</dt><dd>How far off a drawn coast a record at sea, or on an islet too small to draw, still counts for the region whose coast is nearest: 0.15°, about 16.7 km. Only for a record that states that region's country.</dd>
+    <dt>Buffer</dt><dd>How far beyond a region's drawn edge a record still counts for it: 0.05°, about 5.6&nbsp;km, the drawing's own accuracy. Only for a record in no region's shape that states that region's country.</dd>
+    <dt>Coast reach</dt><dd>How far off a drawn coast a record at sea, or on an islet too small to draw, still counts for the region whose coast is nearest: 0.15°, about 16.7&nbsp;km. Only for a record that states that region's country.</dd>
     <dt>Default point</dt><dd>A coordinate a dataset gives records it has no place for, such as a country's middle. <a href="/about/how#default-points">Records there</a> are left out.</dd>
     <dt>Record</dt><dd>One sighting or specimen of a plant with a place, from GBIF. An open record is under CC0 or CC BY; a restricted one (CC BY-NC) is used but never published.</dd>
   </dl>

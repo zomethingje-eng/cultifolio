@@ -109,8 +109,8 @@ describe('4. a reader\'s words (D10, A9f, A16d, A22, W13)', () => {
 describe('5. the elevation cause in one unit system (P8, W12)', () => {
   const thelegona = { months: [{ tmin: 2 }], extremes: { minAbs: -3, minP01: -1, lapseAppliedM: -1257 } };
   it('in °F, feet alone, once; in °C, metres alone, once', () => {
-    expect(lapseSetAside(thelegona, 'us')).toBe("the weather cell's ground is 4,124 ft higher than the typical spot's, more than the 3,281 ft (1,000 m) over which a correction for height is applied, so the cell stands for other terrain");
-    expect(lapseSetAside(thelegona)).toBe("the weather cell's ground is 1,257 m higher than the typical spot's, more than the 1,000 m over which a correction for height is applied, so the cell stands for other terrain");
+    expect(lapseSetAside(thelegona, 'us')).toBe("the weather cell's ground is 4,124\u00a0ft higher than the typical spot's, more than the 3,281\u00a0ft (1,000\u00a0m) over which a correction for height is applied, so the cell stands for other terrain");
+    expect(lapseSetAside(thelegona)).toBe("the weather cell's ground is 1,257\u00a0m higher than the typical spot's, more than the 1,000\u00a0m over which a correction for height is applied, so the cell stands for other terrain");
   });
 });
 

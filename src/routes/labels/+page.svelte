@@ -42,24 +42,24 @@
 
   /** Sheet geometry in mm. Avery numbers are the common US and A4 stocks; the strip is for cutting by hand. */
   const SHEETS = [
-    { k: '5160', label: 'Avery 5160 · 30 per sheet · 2⅝ × 1 in', page: [215.9, 279.4], cols: 3, rows: 10, w: 66.675, h: 25.4, left: 4.7625, top: 12.7, gapX: 3.175, gapY: 0, qr: true },
-    { k: '5163', label: 'Avery 5163 · 10 per sheet · 4 × 2 in', page: [215.9, 279.4], cols: 2, rows: 5, w: 101.6, h: 50.8, left: 4.0, top: 12.7, gapX: 4.7, gapY: 0, qr: true },
-    { k: '5167', label: 'Avery 5167 · 80 per sheet · 1¾ × ½ in (pot rim)', page: [215.9, 279.4], cols: 4, rows: 20, w: 44.45, h: 12.7, left: 7.62, top: 12.7, gapX: 7.62, gapY: 0, qr: false }, // 0.3 in each side and between: 7.3 and 7.6 set every column a third of a millimetre left (round sixty-two; A36)
-    { k: 'L7160', label: 'Avery L7160 · 21 per sheet · 63.5 × 38.1 mm (A4)', page: [210, 297], cols: 3, rows: 7, w: 63.5, h: 38.1, left: 7.2, top: 15.1, gapX: 2.5, gapY: 0, qr: true },
+    { k: '5160', label: 'Avery 5160 · 30 per sheet · 2⅝ × 1\u00a0in', page: [215.9, 279.4], cols: 3, rows: 10, w: 66.675, h: 25.4, left: 4.7625, top: 12.7, gapX: 3.175, gapY: 0, qr: true },
+    { k: '5163', label: 'Avery 5163 · 10 per sheet · 4 × 2\u00a0in', page: [215.9, 279.4], cols: 2, rows: 5, w: 101.6, h: 50.8, left: 4.0, top: 12.7, gapX: 4.7, gapY: 0, qr: true },
+    { k: '5167', label: 'Avery 5167 · 80 per sheet · 1¾ × ½\u00a0in (pot rim)', page: [215.9, 279.4], cols: 4, rows: 20, w: 44.45, h: 12.7, left: 7.62, top: 12.7, gapX: 7.62, gapY: 0, qr: false }, // 0.3 in each side and between: 7.3 and 7.6 set every column a third of a millimetre left (round sixty-two; A36)
+    { k: 'L7160', label: 'Avery L7160 · 21 per sheet · 63.5 × 38.1\u00a0mm (A4)', page: [210, 297], cols: 3, rows: 7, w: 63.5, h: 38.1, left: 7.2, top: 15.1, gapX: 2.5, gapY: 0, qr: true },
     // Round 225 (the review hand-off's 84.29): the A4 stocks beside 5163 and 5167, so a grower on A4 has the same three
     // sizes. The margins are what the page leaves around the labels and the gaps between them: L7163, 2 by 7 at 99.1 by
     // 38.1 mm with 2.5 mm between the columns; L7651, 5 by 13 at 38.1 by 21.2 mm with 2.5 mm between, too small for a code
     // beside the words, as 5167 is.
-    { k: 'L7163', label: 'Avery L7163 · 14 per sheet · 99.1 × 38.1 mm (A4)', page: [210, 297], cols: 2, rows: 7, w: 99.1, h: 38.1, left: 4.65, top: 15.15, gapX: 2.5, gapY: 0, qr: true },
-    { k: 'L7651', label: 'Avery L7651 · 65 per sheet · 38.1 × 21.2 mm (A4, small)', page: [210, 297], cols: 5, rows: 13, w: 38.1, h: 21.2, left: 4.75, top: 10.7, gapX: 2.5, gapY: 0, qr: false },
-    { k: 'strip', label: 'Strips to cut · 70 × 18 mm · 3 across', page: [215.9, 279.4], cols: 3, rows: 14, w: 70, h: 18, left: 3, top: 10, gapX: 2, gapY: 1, qr: true },
+    { k: 'L7163', label: 'Avery L7163 · 14 per sheet · 99.1 × 38.1\u00a0mm (A4)', page: [210, 297], cols: 2, rows: 7, w: 99.1, h: 38.1, left: 4.65, top: 15.15, gapX: 2.5, gapY: 0, qr: true },
+    { k: 'L7651', label: 'Avery L7651 · 65 per sheet · 38.1 × 21.2\u00a0mm (A4, small)', page: [210, 297], cols: 5, rows: 13, w: 38.1, h: 21.2, left: 4.75, top: 10.7, gapX: 2.5, gapY: 0, qr: false },
+    { k: 'strip', label: 'Strips to cut · 70 × 18\u00a0mm · 3 across', page: [215.9, 279.4], cols: 3, rows: 14, w: 70, h: 18, left: 3, top: 10, gapX: 2, gapY: 1, qr: true },
     // Label tape for a P-touch-style printer (round eighty-seven, t3; plan F10): one label a page, the page the tape's
     // width high and the label's length wide, so the printer's own dialog, set to the tape, prints each label as it is.
     // `pad` is the margin kept inside the tape's width, top and bottom: the code and the text stay inside the middle
     // 9, 14 or 18 mm, clear of the edges a tape printer does not print to. A backup label is `bw` long.
-    { k: 'tape12', label: 'Label tape 12 mm (P-touch and the like) · one label a page · 50 mm long', page: [50, 12], cols: 1, rows: 1, w: 50, h: 12, left: 0, top: 0, gapX: 0, gapY: 0, qr: true, tape: true, pad: 1.5, bw: 26 },
-    { k: 'tape18', label: 'Label tape 18 mm · one label a page · 60 mm long', page: [60, 18], cols: 1, rows: 1, w: 60, h: 18, left: 0, top: 0, gapX: 0, gapY: 0, qr: true, tape: true, pad: 2, bw: 30 },
-    { k: 'tape24', label: 'Label tape 24 mm · one label a page · 70 mm long', page: [70, 24], cols: 1, rows: 1, w: 70, h: 24, left: 0, top: 0, gapX: 0, gapY: 0, qr: true, tape: true, pad: 3, bw: 34 }
+    { k: 'tape12', label: 'Label tape 12\u00a0mm (P-touch and the like) · one label a page · 50\u00a0mm long', page: [50, 12], cols: 1, rows: 1, w: 50, h: 12, left: 0, top: 0, gapX: 0, gapY: 0, qr: true, tape: true, pad: 1.5, bw: 26 },
+    { k: 'tape18', label: 'Label tape 18\u00a0mm · one label a page · 60\u00a0mm long', page: [60, 18], cols: 1, rows: 1, w: 60, h: 18, left: 0, top: 0, gapX: 0, gapY: 0, qr: true, tape: true, pad: 2, bw: 30 },
+    { k: 'tape24', label: 'Label tape 24\u00a0mm · one label a page · 70\u00a0mm long', page: [70, 24], cols: 1, rows: 1, w: 70, h: 24, left: 0, top: 0, gapX: 0, gapY: 0, qr: true, tape: true, pad: 3, bw: 34 }
   ] as const;
   /** A stock that is tape: one label a page, no cells to skip. */
   const isTape = (s: Sheet): s is Extract<Sheet, { tape: true }> => 'tape' in s && s.tape;
@@ -340,7 +340,7 @@
         <label class="field"><span>Sheet</span><select id="lb-sheet" bind:value={sheetK}>{#each SHEETS as s}<option value={s.k}>{s.label}</option>{/each}</select></label>
         {#if !isTape(sheet)}<label class="field"><span>Skip used cells</span><input id="lb-skip" type="number" inputmode="numeric" min="0" max={perPage - 1} bind:value={skip} onchange={() => (skip = skipN)} /></label>{/if}
         <!-- A stock that cannot carry a code shows the box empty, not ticked and greyed: a ticked box read as "the code will print" on 5167. The choice is kept for the next sheet that can (round fifty-eight; the grower review). -->
-        <label class="check"><input id="lb-qr" type="checkbox" checked={withQr && sheet.qr} onchange={(e) => (withQr = e.currentTarget.checked)} disabled={!sheet.qr} aria-describedby={sheet.qr ? undefined : 'lb-qr-why'} /> QR code{#if !sheet.qr}{' '}<span class="faint small" id="lb-qr-why">(not on this stock: at {sheet.h} mm tall the label has no room for a code)</span>{/if}</label>
+        <label class="check"><input id="lb-qr" type="checkbox" checked={withQr && sheet.qr} onchange={(e) => (withQr = e.currentTarget.checked)} disabled={!sheet.qr} aria-describedby={sheet.qr ? undefined : 'lb-qr-why'} /> QR code{#if !sheet.qr}{' '}<span class="faint small" id="lb-qr-why">(not on this stock: at {sheet.h}&nbsp;mm tall the label has no room for a code)</span>{/if}</label>
         <label class="check"><input type="checkbox" bind:checked={withCare} /> Care line</label>
         <label class="check"><input type="checkbox" bind:checked={withSource} /> Source and date</label>
         <label class="check"><input type="checkbox" id="labels-locality" bind:checked={withLocality} /> Locality</label>
@@ -409,9 +409,9 @@
   <div class="secrule"><h2>Preview</h2><div class="line"></div><span class="n">{pages.length} {pages.length === 1 ? 'page' : 'pages'}</span></div>
   {#if isTape(sheet)}
     <!-- Tape is one label a page (round eighty-seven, t3): the printer's dialog takes the tape's width. -->
-    <p class="small muted previewnote" id="lb-tape-note">Each label is a page {sheet.page[0]} mm long and {sheet.h} mm high, shown at its true size{backupLabel ? `, each backup label ${sheet.bw} mm long` : ''}. In the print dialog choose the tape printer, set the tape to {sheet.h} mm, and print at 100%; the code and the text keep {sheet.pad} mm clear of each edge of the tape.</p>
+    <p class="small muted previewnote" id="lb-tape-note">Each label is a page {sheet.page[0]}&nbsp;mm long and {sheet.h}&nbsp;mm high, shown at its true size{backupLabel ? `, each backup label ${sheet.bw}\u00a0mm long` : ''}. In the print dialog choose the tape printer, set the tape to {sheet.h}&nbsp;mm, and print at 100%; the code and the text keep {sheet.pad}&nbsp;mm clear of each edge of the tape.</p>
   {:else}
-    <p class="small muted previewnote">The sheet is shown at its true size, {sheet.page[0]} mm wide; on a narrow screen it scrolls sideways.</p>
+    <p class="small muted previewnote">The sheet is shown at its true size, {sheet.page[0]}&nbsp;mm wide; on a narrow screen it scrolls sideways.</p>
   {/if}
   {/if}
 </div>

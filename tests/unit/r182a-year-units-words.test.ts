@@ -100,10 +100,10 @@ describe('68.16: axes in the reader\'s unit', () => {
 
 describe('68.32, 68.36, 68.39, 68.42: the true minus, and ranges with a negative end', () => {
   it('temp and tempN write U+2212; fixed stays ASCII for a figure read back', () => {
-    expect(temp(-10.9, 'metric', 1)).toBe(`${MINUS}10.9 °C`);
+    expect(temp(-10.9, 'metric', 1)).toBe(`${MINUS}10.9\u00a0°C`);
     expect(tempN(-2.9, 'metric', 1)).toBe(`${MINUS}2.9`);
     expect(fixed(-2.9, 1)).toBe('-2.9');
-    expect(temp(-0.2, 'metric')).toBe('0 °C');
+    expect(temp(-0.2, 'metric')).toBe('0\u00a0°C');
   });
   it('"−12 to 1", "−17 to −9", and "3–12" where neither end is negative', () => {
     expect(tempRangeN(-12, 1, 'metric')).toBe(`${MINUS}12 to 1`);
@@ -113,11 +113,11 @@ describe('68.32, 68.36, 68.39, 68.42: the true minus, and ranges with a negative
 });
 
 describe('68.21, 68.26, 68.36, 68.40: the brief in the reader\'s units', () => {
-  it('"inches" in full, the dry-month rule in inches with its 5 mm, Kew\'s field quoted', () => {
+  it('"inches" in full, the dry-month rule in inches with its 5\u00a0mm, Kew\'s field quoted', () => {
     const us = habitatBrief(W, 'us')!.text;
-    expect(us).toContain('Rain is 3.1 inches a year');
-    expect(us).toContain('7 months bring under 0.20 in (5 mm)');
-    expect(us).not.toMatch(/ in a year| in in |under 5 mm/);
+    expect(us).toContain('Rain is 3.1\u00a0inches a year');
+    expect(us).toContain('7 months bring under 0.20\u00a0in (5\u00a0mm)');
+    expect(us).not.toMatch(/ in a year| in in |under 5\u00a0mm/);
     expect(us).toContain('Kew gives its climate as “desert or dry shrubland”');
     expect(us).not.toContain('Kew places it in');
   });
@@ -128,10 +128,10 @@ describe('68.21, 68.26, 68.36, 68.40: the brief in the reader\'s units', () => {
     expect(t).not.toContain('6,279');
   });
   it('a rule in °F: the season rule in inches with its own figure', () => {
-    expect(ruleWords({ season: 'winter', rest: [6, 7, 8], rule: 'cool', grow: [1, 2, 3] } as never, 'us')).toContain('under 4.7 in (120 mm) of rain a year');
-    expect(rainSay(80, 'us')).toBe('3.1 inches');
-    expect(rainSay(80, 'metric')).toBe('80 mm');
-    expect(ruleRain(5, 'us')).toBe('0.20 in (5 mm)');
+    expect(ruleWords({ season: 'winter', rest: [6, 7, 8], rule: 'cool', grow: [1, 2, 3] } as never, 'us')).toContain('under 4.7\u00a0in (120\u00a0mm) of rain a year');
+    expect(rainSay(80, 'us')).toBe('3.1\u00a0inches');
+    expect(rainSay(80, 'metric')).toBe('80\u00a0mm');
+    expect(ruleRain(5, 'us')).toBe('0.20\u00a0in (5\u00a0mm)');
   });
 });
 
@@ -139,7 +139,7 @@ describe('68.34: the Seasons card prints the share its two figures give', () => 
   it('the percentage equals the two figures\' ratio, rounded, and the rule\'s 70% is named as the rule\'s', () => {
     const sh = cultivationSheet({ scientific: 'X', climateStatus: 'ok', months: COP.climate.months, p10: COP.climate.p10, p90: COP.climate.p90, lat: COP.climate.at.lat, units: 'metric' });
     const s = sh.rows.find((r) => r.k === 'Its year')!.s;
-    const m = s.match(/(\d+)% of the median year's rain \(([\d,]+) mm of ([\d,]+) mm; the rule asks for 70%\)/);
+    const m = s.match(/(\d+)% of the median year's rain \(([\d,]+)\u00a0mm of ([\d,]+)\u00a0mm; the rule asks for 70%\)/);
     if (m) expect(Number(m[1])).toBe(Math.round((Number(m[2].replace(/,/g, '')) / Number(m[3].replace(/,/g, ''))) * 100));
     expect(s).not.toMatch(/\b70% of the median year's rain \(/);
   });
@@ -190,8 +190,8 @@ describe('68.19: flowering\'s empty state', () => {
 describe('68.33 (6), (11): the stored source sentences as printed', () => {
   it('counts get their separators, a year does not; in °F the elevation in feet with the metres kept', () => {
     expect(srcWords('across the 1703 distinct grid cells holding 1145 of the 1875 in-range records')).toBe('across the 1,703 distinct grid cells holding 1,145 of the 1,875 in-range records');
-    expect(srcWords('ETOPO 2022, 2013 m (cell mean)')).toBe('ETOPO 2022, 2,013 m (cell mean)');
-    expect(srcWords('ETOPO 2022, 2218 m (cell mean)', 'us')).toBe('ETOPO 2022, 7,277 ft (2,218 m, cell mean)');
+    expect(srcWords('ETOPO 2022, 2013 m (cell mean)')).toBe('ETOPO 2022, 2,013\u00a0m (cell mean)');
+    expect(srcWords('ETOPO 2022, 2218 m (cell mean)', 'us')).toBe('ETOPO 2022, 7,277\u00a0ft (2,218\u00a0m, cell mean)');
   });
 });
 

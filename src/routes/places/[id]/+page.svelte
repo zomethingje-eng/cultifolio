@@ -100,7 +100,7 @@
   // it follows); stored in metres whatever the display (round fifty-eight; round fifty-nine: it followed the temperature).
   const FT = 0.3048;
   const altFt = $derived(prefs.lengthUnits === 'in');
-  const altShown = (m: number) => (altFt ? `${Math.round(m / FT)} ft` : `${m} m`);
+  const altShown = (m: number) => (altFt ? `${Math.round(m / FT)}\u00a0ft` : `${m}\u00a0m`);
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   /** The place's rules in one line at the top: "Every 10 days · dry Dec to Feb · held at 5 °C" (round sixty; the grower review, §4). Only what is set here or above. */
   const summary = $derived([
@@ -124,13 +124,13 @@
     const isNum = (v: number | null) => v == null || Number.isFinite(v);
     const floor = num(f.floorC), us = units.current === 'us';
     if (!isNum(floor)) out.floorC = `${said(f.floorC)} is not a temperature; type a figure such as ${us ? '41' : '5'}, or leave it blank.`;
-    else if (floor != null && (us ? floor < -58 || floor > 122 : floor < -50 || floor > 50)) out.floorC = `${said(f.floorC)} is outside ${us ? '−58 to 122 °F' : '−50 to 50 °C'}, the range a floor can be.`;
+    else if (floor != null && (us ? floor < -58 || floor > 122 : floor < -50 || floor > 50)) out.floorC = `${said(f.floorC)} is outside ${us ? '−58 to 122\u00a0°F' : '−50 to 50\u00a0°C'}, the range a floor can be.`;
     const ppfd = num(f.ppfd);
     if (lightIn === 'lux') {
       if (!isNum(ppfd)) out.ppfd = `${said(f.ppfd)} is not a number; a reading in lux is such as 16000.`;
       else if (ppfd != null && (ppfd < 0 || ppfd > 160000)) out.ppfd = `${said(f.ppfd)} is outside 0 to 160,000 lux; full sun is about 100,000.`;
     } else if (!isNum(ppfd)) out.ppfd = `${said(f.ppfd)} is not a number; light is in µmol/m²/s, such as 300.`;
-    else if (ppfd != null && (ppfd < 0 || ppfd > 3000)) out.ppfd = `${said(f.ppfd)} is outside 0 to 3000 µmol/m²/s; full sun is about 2000.`;
+    else if (ppfd != null && (ppfd < 0 || ppfd > 3000)) out.ppfd = `${said(f.ppfd)} is outside 0 to 3000\u00a0µmol/m²/s; full sun is about 2000.`;
     const hours = num(f.lightHours);
     if (!isNum(hours)) out.lightHours = `${said(f.lightHours)} is not a number of hours.`;
     else if (hours != null && (hours < 0 || hours > 24)) out.lightHours = `${said(f.lightHours)} is outside 0 to 24 hours a day.`;
@@ -148,7 +148,7 @@
     if (!isNum(typedAlt)) out.altM = `${said(f.altM)} is not a number of ${altFt ? 'feet' : 'metres'}.`;
     else if (typedAlt != null) {
       const alt = altFt ? typedAlt * FT : typedAlt;
-      if (alt < -500 || alt > 9000) out.altM = altFt ? `${said(f.altM)} is outside −1640 to 29527 ft.` : `${said(f.altM)} is outside −500 to 9000 m${alt > 9000 && alt < 30000 ? `; in feet that would be ${Math.round(alt * FT)} m` : ''}.`;
+      if (alt < -500 || alt > 9000) out.altM = altFt ? `${said(f.altM)} is outside −1640 to 29527\u00a0ft.` : `${said(f.altM)} is outside −500 to 9000\u00a0m${alt > 9000 && alt < 30000 ? `; in feet that would be ${Math.round(alt * FT)}\u00a0m` : ''}.`;
     }
     // The plant form's rule and sentence (round fifty-nine): a whole number of days, 1 to 365; an empty box follows the place above.
     const wd = num(f.waterDays);
@@ -230,7 +230,7 @@
     if (busy) return;
     const n0 = coldLow === '' || coldLow == null ? null : Number(coldLow);
     const lowC = n0 == null || !Number.isFinite(n0) ? null : Math.round((units.current === 'us' ? fToC(n0) : n0) * 100) / 100; // two decimals, as the floor: a figure typed in °F reads back as typed
-    coldMsg = !coldD ? 'Give the night a date.' : coldD > today() ? `${coldD} is in the future.` : lowC == null ? 'Give the lowest it got down to.' : lowC < LOW_RANGE.min || lowC > LOW_RANGE.max ? `${n0} ${tempUnit(units.current)} is outside ${temp(LOW_RANGE.min, units.current)} to ${temp(LOW_RANGE.max, units.current)}; check the figure.` : '';
+    coldMsg = !coldD ? 'Give the night a date.' : coldD > today() ? `${coldD} is in the future.` : lowC == null ? 'Give the lowest it got down to.' : lowC < LOW_RANGE.min || lowC > LOW_RANGE.max ? `${n0}\u00a0${tempUnit(units.current)} is outside ${temp(LOW_RANGE.min, units.current)} to ${temp(LOW_RANGE.max, units.current)}; check the figure.` : '';
     if (coldMsg) return;
     busy = 'cold';
     const ids = await collection.addEventsIds(deep.map((a) => ({ acc: a.id, d: coldD, t: 'cold' as const, lowC, roots: coldRoots || null, auto: true, note: `whole ${loc?.type ?? 'space'}: ${loc?.name ?? ''}` })));
@@ -400,7 +400,7 @@
   }
 </script>
 
-{#snippet ago(n: number | null)}{#if n == null}–{:else if n === 0}today{:else}{n}<span class="u">{' d ago'}</span>{/if}{/snippet}
+{#snippet ago(n: number | null)}{#if n == null}–{:else if n === 0}today{:else}{n}<span class="u">{'\u00a0d ago'}</span>{/if}{/snippet}
 
 <svelte:head><title>{loc?.name ?? 'Space'} · Cultifolio</title></svelte:head>
 <!-- Escape closes the space's menu wherever focus is: in Safari a click does not focus the button (round 123's WebKit gate). -->
@@ -526,7 +526,7 @@
   <!-- Round 123 (MYPLANTS 30): the three conditions as figures, each "from <space>" when inherited; one set nowhere is not shown. -->
   {#if cond.floorC != null || cond.waterDays != null || cond.dryMonths?.length}
   <div class="conds" id="space-conds">
-    {#if cond.floorC != null}<div class="cond"><b>{tempN(cond.floorC, units.current, 1)} {tempUnit(units.current)}</b><span>{cond.floorHeld ? 'held at' : 'bottoms out at'}</span>{#if cond.from.floorC && cond.from.floorC !== loc.name}<span class="muted">from {cond.from.floorC}</span>{/if}</div>{/if}
+    {#if cond.floorC != null}<div class="cond"><b>{tempN(cond.floorC, units.current, 1)}&nbsp;{tempUnit(units.current)}</b><span>{cond.floorHeld ? 'held at' : 'bottoms out at'}</span>{#if cond.from.floorC && cond.from.floorC !== loc.name}<span class="muted">from {cond.from.floorC}</span>{/if}</div>{/if}
     {#if cond.waterDays != null}<div class="cond"><b>{cond.waterDays} days</b><span>between waterings</span>{#if cond.from.waterDays && cond.from.waterDays !== loc.name}<span class="muted">from {cond.from.waterDays}</span>{/if}</div>{/if}
     {#if cond.dryMonths?.length}<div class="cond"><b>{monthRuns(cond.dryMonths)}</b><span>kept dry</span>{#if cond.from.dryMonths && cond.from.dryMonths !== loc.name}<span class="muted">from {cond.from.dryMonths}</span>{/if}</div>{/if}
   </div>
@@ -534,7 +534,7 @@
   {/if}
   {#if dli != null || lastWater}
   <div class="cards">
-    {#if dli != null}<div class="card"><div class="lab">Light</div><div class="val">{dli == null ? '–' : dli.toFixed(0)}<span class="u">{dli == null ? '' : ' DLI'}</span></div><div class="sub">{cond.ppfd == null ? 'not measured' : `${cond.ppfd} µmol × ${cond.lightHours ?? 12} h${cond.lightHours == null ? ' (assumed; no hours set)' : ''}${cond.from.ppfd && cond.from.ppfd !== loc.name ? ` · from ${cond.from.ppfd}` : ''}`}</div></div>{/if}
+    {#if dli != null}<div class="card"><div class="lab">Light</div><div class="val">{dli == null ? '–' : dli.toFixed(0)}<span class="u">{dli == null ? '' : '\u00a0DLI'}</span></div><div class="sub">{cond.ppfd == null ? 'not measured' : `${cond.ppfd}\u00a0µmol × ${cond.lightHours ?? 12}\u00a0h${cond.lightHours == null ? ' (assumed; no hours set)' : ''}${cond.from.ppfd && cond.from.ppfd !== loc.name ? ` · from ${cond.from.ppfd}` : ''}`}</div></div>{/if}
     {#if lastWater}<div class="card"><div class="lab">Last watered</div><div class="val">{@render ago(daysSince(lastWater))}</div><div class="sub">{lastWater ? `the most recently watered plant${watering.oldest === lastWater ? (deep.length > 1 && !watering.never ? ', and every plant here was watered that day' : '') : `; the longest waiting ${daysSince(watering.oldest)} d`}${watering.never ? `; ${watering.never} with no watering recorded` : ''}${dueHere ? `; ${dueHere} due` : ''}` : 'nothing recorded'}</div></div>{/if}
   </div>
   {/if}

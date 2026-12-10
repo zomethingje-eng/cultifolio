@@ -61,7 +61,7 @@ describe('NWS reducer and risk', () => {
 
 describe('precipitation accounting', () => {
   const step = (isoTime: string, p6: number, p1?: number) => ({ time: isoTime, data: { instant: { details: { air_temperature: 10 } }, ...(p1 != null ? { next_1_hours: { details: { precipitation_amount: p1 } } } : {}), next_6_hours: { details: { air_temperature_max: 11, air_temperature_min: 9, precipitation_amount: p6 } } } });
-  it('counts each six-hourly interval once: four intervals of 6 mm are 24 mm, not 4', () => {
+  it('counts each six-hourly interval once: four intervals of 6\u00a0mm are 24\u00a0mm, not 4', () => {
     const ts = [0, 6, 12, 18].map((h) => step(`2026-03-10T${String(h).padStart(2, '0')}:00:00Z`, 6));
     const f = reduceMet({ properties: { timeseries: ts } } as never, 0);
     expect(f.days.find((d) => d.date === '2026-03-10')!.precipMm).toBe(24);
@@ -89,7 +89,7 @@ describe('what "no frost" is a statement about', () => {
     expect(f.hoursCovered).toBe(36);
     const r = frostRisk(f, []);
     expect(r.level).toBe('none');
-    expect(r.text).toBe('No frost in the next 36 hours of forecast; coldest 4.0 °C around 05:00 Thursday solar time (MET Norway).');
+    expect(r.text).toBe('No frost in the next 36 hours of forecast; coldest 4.0\u00a0°C around 05:00 Thursday solar time (MET Norway).');
   });
   it('a six-hour minimum across local midnight belongs to the later night and is reported with its interval', () => {
     // At longitude 0: an interval 21:00 Wed – 03:00 Thu whose minimum is -1 °C; the instant readings are mild.
@@ -97,7 +97,7 @@ describe('what "no frost" is a statement about', () => {
     const f = reduceMet({ properties: { timeseries: ts } } as never, 0);
     expect(f.firstFrost).toBe('2026-10-15');
     expect(f.days.find((d) => d.date === '2026-10-14')!.tmin).toBe(5);
-    expect(frostRisk(f, []).text).toBe('Frost forecast: −1.0 °C between 21:00 Wednesday and 03:00 Thursday solar time (2026-10-15, MET Norway).');
+    expect(frostRisk(f, []).text).toBe('Frost forecast: −1.0\u00a0°C between 21:00 Wednesday and 03:00 Thursday solar time (2026-10-15, MET Norway).');
     expect(f.hoursCovered).toBe(24);
   });
 });
@@ -113,7 +113,7 @@ describe('the frost line in clock time on the device (improvements, 6)', () => {
     const body = { forecast: f, risk: frostRisk(f, []) };
     expect(body.risk.text).toContain('around 03:00 Thursday solar time');
     const local = clockTime(body, 'America/Argentina/Mendoza');
-    expect(local.risk.text).toBe('No frost in the next 36 hours of forecast; coldest 4.0 °C around 05:00 Thursday, your time (MET Norway).');
+    expect(local.risk.text).toBe('No frost in the next 36 hours of forecast; coldest 4.0\u00a0°C around 05:00 Thursday, your time (MET Norway).');
     expect(body.risk.text).toContain('solar time'); // the server's answer, as cached, is not rewritten in place
     expect(clockTime(body, 'Europe/London').risk.text).toBe(body.risk.text); // five hours off: the reader is not there
     // a six-hour minimum keeps its span, and a span across the reader's midnight names both days

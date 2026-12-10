@@ -7,7 +7,7 @@
    */
   import { STEPS, STEP_NOTE, PARTS, FIRST_PARTS, LIMITS, partLabel, stepOf, problem, shareOf, type Medium, type MedStep } from '$core/medium';
 
-  let { value = $bindable(), id, pot = true, potLabel = 'Pot', potHint = 'e.g. 30 cm deep, clay' }: { value: Medium; id: string; pot?: boolean; potLabel?: string; potHint?: string } = $props();
+  let { value = $bindable(), id, pot = true, potLabel = 'Pot', potHint = 'e.g. 30\u00a0cm deep, clay' }: { value: Medium; id: string; pot?: boolean; potLabel?: string; potHint?: string } = $props();
 
   let more = $state(value.parts.some((p) => !FIRST_PARTS.includes(p)) || !!value.other);
   let pctText = $state(value.pct != null ? String(value.pct) : '');

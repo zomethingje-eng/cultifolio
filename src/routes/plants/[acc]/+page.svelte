@@ -434,10 +434,10 @@
   const lightCompare = $derived.by(() => {
     if (!habitat?.dli) return null;
     const d = habitat.dli;
-    const sky = `open sky over the habitat ${r0(d.lo)}–${r0(d.hi)} mol/m²/day across the year (median year${d.lo10 != null && d.hi90 != null ? `; across the range, ${habitat.cells} grid cells, ${r0(d.lo10)} to ${r0(d.hi90)}` : ''}; CHELSA)`;
+    const sky = `open sky over the habitat ${r0(d.lo)}–${r0(d.hi)}\u00a0mol/m²/day across the year (median year${d.lo10 != null && d.hi90 != null ? `; across the range, ${habitat.cells} grid cells, ${r0(d.lo10)} to ${r0(d.hi90)}` : ''}; CHELSA)`;
     if (hereDli == null) return { here: null, text: `${sky}; no light figure for this space` };
     // Hours not set are taken as 12 and said so: "from this place's settings" claimed a figure the grower never gave (round fifty-nine).
-    return { here: hereDli, text: `${r0(hereDli)} mol/m²/day here, from this space's light${cond?.lightHours == null ? ' and 12 hours assumed (no hours set)' : ` over ${cond.lightHours} hours`}; ${sky}` };
+    return { here: hereDli, text: `${r0(hereDli)}\u00a0mol/m²/day here, from this space's light${cond?.lightHours == null ? ' and 12 hours assumed (no hours set)' : ` over ${cond.lightHours} hours`}; ${sky}` };
   });
   const coldCompare = $derived.by(() => {
     if (!habitat) return null;
@@ -755,7 +755,7 @@
     // Round 205: the collection point both halves or neither, each read as degrees; the altitude in metres or feet.
     const cLatT = f.collLat.trim(), cLonT = f.collLon.trim(), cAltT = f.collAlt.trim();
     const cLat = cLatT ? readCoord(cLatT, 'lat') : null, cLon = cLonT ? readCoord(cLonT, 'lon') : null, cAlt = cAltT ? readAlt(cAltT) : null;
-    edIdentMsg = cLatT && cLat == null ? `Latitude "${cLatT}" is not read as degrees (-25.41, 25.41 S or 25°24'S).` : cLonT && cLon == null ? `Longitude "${cLonT}" is not read as degrees (-70.48, 70.48 W or 70°29'W).` : !!cLatT !== !!cLonT ? 'A point needs both its latitude and its longitude.' : cAltT && cAlt == null ? `Altitude "${cAltT}" is not read as metres or feet between ${ALT_RANGE.min} and ${ALT_RANGE.max} m.` : '';
+    edIdentMsg = cLatT && cLat == null ? `Latitude "${cLatT}" is not read as degrees (-25.41, 25.41 S or 25°24'S).` : cLonT && cLon == null ? `Longitude "${cLonT}" is not read as degrees (-70.48, 70.48 W or 70°29'W).` : !!cLatT !== !!cLonT ? 'A point needs both its latitude and its longitude.' : cAltT && cAlt == null ? `Altitude "${cAltT}" is not read as metres or feet between ${ALT_RANGE.min} and ${ALT_RANGE.max}\u00a0m.` : '';
     if (edIdentMsg) { recOpen = true; setTimeout(() => document.getElementById(edIdentMsg.startsWith('Altitude') ? 'ed-coll-alt' : edIdentMsg.startsWith('Longitude') ? 'ed-coll-lon' : 'ed-coll-lat')?.focus(), 0); return; }
     // A name this edit typed, as the add form checks it (plants/new's `save`), before anything is made or written: a name
     // nothing resolved is kept on the Save after the picker's line has said so, and an older name of a page is asked
@@ -890,7 +890,7 @@
     const lowN = et === 'cold' ? numberOrNull(elow) : null;
     const lowC = lowN == null ? null : Math.round((u === 'us' ? fToC(lowN) : lowN) * 100) / 100; // two decimals, as a space's floor: a figure typed in °F reads back as typed
     if (et === 'cold' && lowC == null) { evmsg = 'Give the lowest it got down to.'; document.getElementById('ev-low')?.focus(); throw new Error(evmsg); }
-    if (lowC != null && (lowC < LOW_RANGE.min || lowC > LOW_RANGE.max)) { evmsg = `${lowN} ${tempUnit(u)} is outside ${temp(LOW_RANGE.min, u)} to ${temp(LOW_RANGE.max, u)}; check the figure.`; document.getElementById('ev-low')?.focus(); throw new Error(evmsg); }
+    if (lowC != null && (lowC < LOW_RANGE.min || lowC > LOW_RANGE.max)) { evmsg = `${lowN}\u00a0${tempUnit(u)} is outside ${temp(LOW_RANGE.min, u)} to ${temp(LOW_RANGE.max, u)}; check the figure.`; document.getElementById('ev-low')?.focus(); throw new Error(evmsg); }
     // A repot into a new medium: what the group asks is answered first, never fixed (round 138).
     const medNow = fromFlat(a);
     const medNew = et === 'repot' && (!esame || !mediumSet(medNow)) && mediumSet(emed) && !sameMedium(emed, medNow) ? emed : null;
@@ -1324,7 +1324,7 @@
       <label class="wide"><span>Locality (where it or its seed was collected)</span><input id="ed-locality" type="text" maxlength={LOCALITY_MAX} bind:value={f.locality} placeholder="e.g. N of Taltal, Chile" /></label>
       <label><span>Latitude</span><input id="ed-coll-lat" type="text" inputmode="decimal" maxlength="24" bind:value={f.collLat} placeholder="-25.41 or 25.41 S" /></label>
       <label><span>Longitude</span><input id="ed-coll-lon" type="text" inputmode="decimal" maxlength="24" bind:value={f.collLon} placeholder="-70.48 or 70.48 W" /></label>
-      <label><span>Altitude</span><input id="ed-coll-alt" type="text" inputmode="decimal" maxlength="16" bind:value={f.collAlt} placeholder="300 m or 980 ft" /></label>
+      <label><span>Altitude</span><input id="ed-coll-alt" type="text" inputmode="decimal" maxlength="16" bind:value={f.collAlt} placeholder="300&nbsp;m or 980&nbsp;ft" /></label>
       <label><span>Ex (earlier holders)</span><input id="ed-ex" type="text" maxlength="400" bind:value={f.exChain} placeholder="ex Devon, ex Mesa Garden" /></label>
       <label><span>Clone</span><input id="ed-clone" type="text" maxlength="80" bind:value={f.clone} placeholder="e.g. clone A" /></label>
       <label><span>Identification (ITF2 level)</span><select id="ed-vlev" bind:value={f.idLevel}>{#if f.idLevel && !(ID_LEVELS as readonly string[]).includes(f.idLevel)}<option value={f.idLevel}>{f.idLevel} (a code this version of the app does not know)</option>{/if}<option value="">Not stated</option>{#each ID_LEVELS as c}<option value={c}>{ID_LEVEL_LABEL[c]}</option>{/each}</select></label>

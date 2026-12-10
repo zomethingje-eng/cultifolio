@@ -34,14 +34,14 @@ describe('every month that ties is named (V5)', () => {
   });
   it('the sheet names both months for the coldest night and the warmest day', () => {
     const t = cultivationSheet({ scientific: 'Copiapoa cinerea', family: 'Cactaceae', months: cinerea, lat: -28 }).rows.find((r) => r.k === 'Temperature')!.s;
-    expect(t).toContain("the coldest month's mean nightly low 9.0 °C in July and August");
-    expect(t).toContain("the warmest month's mean daily high 22.0 °C in January and February");
+    expect(t).toContain("the coldest month's mean nightly low 9.0\u00a0°C in July and August");
+    expect(t).toContain("the warmest month's mean daily high 22.0\u00a0°C in January and February");
     expect(t).toContain("the coldest month's mean nightly low, July and August,");
   });
   it("the chart's reading names each end's months, and the cold quarter is centred on a run of tied months", () => {
     const g = climograph({ months: cinerea, p10: cinerea, p90: cinerea, cells: 12 });
-    expect(g.alt).toContain('to 22 °C in Jan and Feb;');
-    expect(g.alt).toContain('from 9 °C in Jul and Aug');
+    expect(g.alt).toContain('to 22\u00a0°C in Jan and Feb;');
+    expect(g.alt).toContain('from 9\u00a0°C in Jul and Aug');
     // Jul and Aug tie: the quarter is Jun to Aug, centred on July, the run's first middle month, as before
     expect(g.alt).toContain('The cold quarter, Jun to Aug,');
     expect(g.alt).toContain('centred on the 2 months in a row that tie for it');
@@ -63,7 +63,7 @@ describe("the labels are the figures' own names, with the record low beside the 
       expect(svg).toContain(lab.toUpperCase());
     }
     for (const src of [compare, svg]) expect(src).not.toMatch(/Coldest nights|Warmest days|Rain in the wild|Light in the wild|COLDEST NIGHTS|WARMEST DAYS/);
-    expect(svg).toContain('record low 4.0 °C in 40 years at a typical spot · NASA POWER'); // round sixty-two (A3)
+    expect(svg).toContain('record low 4.0\u00a0°C in 40 years at a typical spot · NASA POWER'); // round sixty-two (A3)
   });
   it('the card says "cell" for one, and draws no band legend without a band (V22)', () => {
     const one = card({ cells: 1, months: cinerea.map(({ dli: _d, ...m }) => m) });

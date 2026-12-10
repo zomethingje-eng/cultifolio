@@ -122,7 +122,7 @@ test('r161a 2: three live reports: the chip, Cultivation\'s pointer, and three t
   }
   await expect(page.locator('#cultivation-growers')).toContainText(`${n} growers' reports on what they do`);
   const tiles = page.locator('#growers-tiles');
-  await expect(tiles.locator('.hab')).toHaveText([/^Habitat: soil pH and texture not in the reference yet$/, /^Habitat: \d+ mm of rain a year; fog and dew are not measured$/, /^Habitat: record low 4\.0 °C in \d+ years$/]);
+  await expect(tiles.locator('.hab')).toHaveText([/^Habitat: soil pH and texture not in the reference yet$/, /^Habitat: \d+\smm of rain a year; fog and dew are not measured$/, /^Habitat: record low 4\.0\s°C in \d+ years$/]);
   await expect(page.locator('#growers-beside')).toHaveText(new RegExp(`^${n} reports from \\d+ growers\\. Counts of what growers posted, set beside the habitat's figures\\. Neither changes the other\\.$`));
   await expect(page.locator('#s-growers')).not.toContainText(/\b(so|therefore|should|needs)\b/);
   // On a phone, two cards and the way to all three.

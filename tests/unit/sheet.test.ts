@@ -61,7 +61,7 @@ describe('the growing year', () => {
     expect(span(forReader(y, 52))).toBe('November to February');
     expect(span(forReader(y, -34))).toBe('May to August');
   });
-  it('under 120 mm the rain rule reads nothing and the temperature rule names the cooler half, labelled as such', () => {
+  it('under 120\u00a0mm the rain rule reads nothing and the temperature rule names the cooler half, labelled as such', () => {
     const y = growingYear(atacama, -26)!;
     expect(y.fog).toBe(true);
     expect(y.grow).toBe('cool');
@@ -80,7 +80,7 @@ describe('the growing year', () => {
     expect(y.spread).toBe(true);
     const { rows } = cultivationSheet({ scientific: 'Dioscorea elephantipes', family: 'Dioscoreaceae', months: karoo, lat: -33 });
     // What the rule reads: no short rainy season, not "no rainy season" (round sixty; the round forty-two review).
-    expect(rows.find((r) => r.k === 'Its year')!.s).toMatch(/The rain rule reads no short rainy season: \d+% of the median year's rain \(\d+ mm of \d+ mm; the rule asks for 70%\) takes \d+ months/); // round 182 (68.34): the share the figures give
+    expect(rows.find((r) => r.k === 'Its year')!.s).toMatch(/The rain rule reads no short rainy season: \d+% of the median year's rain \(\d+\u00a0mm of \d+\u00a0mm; the rule asks for 70%\) takes \d+ months/); // round 182 (68.34): the share the figures give
   });
   it('a sharp rainy season under a flat temperature curve is said to be sharp, and the rule infers nothing from it', () => {
     const y = growingYear(equatorial, 1)!;
@@ -91,7 +91,7 @@ describe('the growing year', () => {
     const s = rows.find((r) => r.k === 'Its year')!.s;
     expect(s).toContain('The rain rule reads a sharp season');
     expect(s).toContain('falls in March to May and October to November');
-    expect(s).toMatch(/The temperature curve is flat, \d\.\d °C between the warmest and coldest month, so the growing-season rule does not infer a growing season/);
+    expect(s).toMatch(/The temperature curve is flat, \d\.\d\u00a0°C between the warmest and coldest month, so the growing-season rule does not infer a growing season/);
     expect(s).not.toContain('no sharp season');
   });
 });
@@ -101,22 +101,22 @@ describe('the sheet', () => {
     const { rows, arch } = cultivationSheet({ scientific: 'Tylecodon pearsonii', family: 'Crassulaceae', months: namaqua, lat: -30, extremes: { minAbs: 1.2, minP01: 4.1, maxP99: 38, frostDaysPerYear: 0, years: 44 }, kew: { lifeform: 'succulent shrub' } });
     expect(arch?.arch.key).toBe('arid');
     const year = rows.find((r) => r.k === 'Its year')!;
-    expect(year.s).toContain('The rain rule reads a winter growing season: 70% of the median year\'s rain (136 mm of 194 mm; the rule asks for 70%) falls in May to August'); // round 182 (68.34)
+    expect(year.s).toContain('The rain rule reads a winter growing season: 70% of the median year\'s rain (136\u00a0mm of 194\u00a0mm; the rule asks for 70%) falls in May to August'); // round 182 (68.34)
     expect(year.s).toContain("Months are the habitat's, southern hemisphere; shifted six months for a northern-hemisphere collection: November to February.");
     expect(year.hab).toBe(true);
     const light = rows.find((r) => r.k === 'Light')!;
-    expect(light.s).toBe('Open sky over the habitat: 20 to 58 mol/m²/day across the year (daily light integral, median year across the grid cells of the range, CHELSA).');
+    expect(light.s).toBe('Open sky over the habitat: 20 to 58\u00a0mol/m²/day across the year (daily light integral, median year across the grid cells of the range, CHELSA).');
     const temp = rows.find((r) => r.k === 'Temperature')!;
-    expect(temp.s).toContain('the 1st-percentile night over 44 years at a typical spot in the range is 4.1 °C');
-    expect(temp.s).toContain('Cold floor: 4.1 °C, which is the 1st-percentile night over 44 years at a typical spot in the range (NASA POWER).');
+    expect(temp.s).toContain('the 1st-percentile night over 44 years at a typical spot in the range is 4.1\u00a0°C');
+    expect(temp.s).toContain('Cold floor: 4.1\u00a0°C, which is the 1st-percentile night over 44 years at a typical spot in the range (NASA POWER).');
     // Without the extremes, the month's mean night stands in and is named as what it is, never headed as a floor: a mean of
     // lows is warmer than the nights a floor is read from (round thirty-seven, R1-2).
     for (const extremesStatus of ['sea', 'none', 'refused'] as const) {
       const sea = cultivationSheet({ scientific: 'Tylecodon pearsonii', family: 'Crassulaceae', months: namaqua, lat: -30, extremes: null, extremesStatus });
       // Round eighty-five (W13, S8): the floor's state in the glossary's words, never "none read" of extremes that were read.
       expect(sea.floor?.s).toMatch(new RegExp(`^Cold floor: ${({ sea: 'set aside', none: 'none on file', refused: 'not checked' } as const)[extremesStatus]}\\. `));
-      expect(sea.floor?.s).toMatch(/The nearest figure is 6\.0 °C, the coldest month's mean nightly low, .*warmer than the nights a floor is read from/);
-      expect(sea.floor?.short).toMatch(/^Coldest month, mean nightly low 6\.0 °C \(CHELSA; no floor read\)\.$/); // round sixty-two (visitor-words 3)
+      expect(sea.floor?.s).toMatch(/The nearest figure is 6\.0\u00a0°C, the coldest month's mean nightly low, .*warmer than the nights a floor is read from/);
+      expect(sea.floor?.short).toMatch(/^Coldest month, mean nightly low 6\.0\u00a0°C \(CHELSA; no floor read\)\.$/); // round sixty-two (visitor-words 3)
       expect(sea.floor?.kind).toBe('mean');
     }
     expect(cultivationSheet({ scientific: 'Tylecodon pearsonii', family: 'Crassulaceae', months: namaqua, lat: -30, extremes: null, extremesStatus: 'sea' }).floor?.s).toContain('read at a weather cell that is mostly sea and are not used');
@@ -128,9 +128,9 @@ describe('the sheet', () => {
     const p90 = namaqua.map((m) => ({ ...m, tmin: m.tmin + 2, dli: (m.dli ?? 0) + 5, precipMm: m.precipMm + 3 }));
     const { rows } = cultivationSheet({ scientific: 'Tylecodon pearsonii', family: 'Crassulaceae', months: namaqua, p10, p90, lat: -30, annualP10: 170, annualP90: 240 });
     expect(rows.find((r) => r.k === 'Light')!.s).toContain('the lowest 10th-percentile month across the cells is 15, the highest 90th-percentile month 63');
-    expect(rows.find((r) => r.k === 'Temperature')!.s).toContain("the coldest month's mean nightly low 6.0 °C in July (across the grid cells of the range 4.0 °C to 8.0 °C)");
+    expect(rows.find((r) => r.k === 'Temperature')!.s).toContain("the coldest month's mean nightly low 6.0\u00a0°C in July (across the grid cells of the range 4.0\u00a0°C to 8.0\u00a0°C)");
     // The annual range is the percentiles of per-cell years, carried in, never a sum of monthly percentiles.
-    expect(rows.find((r) => r.k === 'Rain')!.s).toContain("Across the grid cells of the range the year's total runs 170 mm to 240 mm, the 10th to 90th percentile of each cell's own year.");
+    expect(rows.find((r) => r.k === 'Rain')!.s).toContain("Across the grid cells of the range the year's total runs 170\u00a0mm to 240\u00a0mm, the 10th to 90th percentile of each cell's own year.");
     const noAnnual = cultivationSheet({ scientific: 'Tylecodon pearsonii', family: 'Crassulaceae', months: namaqua, p10, p90, lat: -30 });
     expect(noAnnual.rows.find((r) => r.k === 'Rain')!.s).not.toContain('Across the grid cells of the range');
   });
@@ -140,9 +140,9 @@ describe('the sheet', () => {
     // convention is said apart, as one with no source (round sixty; self-review 3, words 1).
     const fl = coldFloor(namaqua, ex, listedFor('Monstera deliciosa', 'Araceae'))!;
     expect(fl).toMatchObject({ habitat: 4.1, kind: 'night' });
-    expect(fl.s).toBe('Cold floor: 4.1 °C, which is the 1st-percentile night over 44 years at a typical spot in the range (NASA POWER).');
+    expect(fl.s).toBe('Cold floor: 4.1\u00a0°C, which is the 1st-percentile night over 44 years at a typical spot in the range (NASA POWER).');
     expect(JSON.stringify(fl)).not.toMatch(/convention/); // no group's figure since round eighty-one (the owner's decision)
-    expect(fl.s + fl.short + fl.plain.lead).not.toMatch(/takes the higher|12 °C/);
+    expect(fl.s + fl.short + fl.plain.lead).not.toMatch(/takes the higher|12\u00a0°C/);
     // Without extremes the quantity is the coldest month's mean night, named as such, and why there are none is its own sentence.
     const fl2 = coldFloor(namaqua, null, listedFor('Tylecodon pearsonii', 'Crassulaceae'))!;
     expect(fl2.habitat).toBe(6);
@@ -153,7 +153,7 @@ describe('the sheet', () => {
     expect(fl2r.habitat).toBe(6);
     expect(fl2r.s).toContain('The daily extremes were not checked: NASA POWER did not answer when this page was built.');
     expect(fl2r.s).not.toContain('No daily extremes are on file');
-    expect(fl2r.plain.lead).toBe('Coldest month, mean nightly low 6.0 °C, not a cold floor: the daily extremes were not checked.'); // round sixty-two
+    expect(fl2r.plain.lead).toBe('Coldest month, mean nightly low 6.0\u00a0°C, not a cold floor: the daily extremes were not checked.'); // round sixty-two
     // No climate at all: nothing, since round eighty-one (the owner's decision); the group's convention stood in before.
     expect(coldFloor(null, null, listedFor('Monstera deliciosa', 'Araceae'))).toBeNull();
     expect(coldFloor(null, null, listedFor('Copiapoa cinerea', 'Cactaceae'))).toBeNull();

@@ -53,8 +53,8 @@ describe('Peel and others’ thresholds', () => {
     const k = koppenOf(year([10, 11, 13, 15, 19, 23, 26, 26, 23, 19, 14, 11], [90, 80, 70, 50, 30, 10, 2, 5, 30, 80, 100, 110]))!;
     const r = koppenReasons(k);
     expect(r.map(([l]) => l)).toEqual(['C', 's', 'a']);
-    expect(r[1][2]).toBe("the driest summer month (summer April to September) 2 mm, under 40 mm and under a third of the wettest winter month's 110 mm");
-    expect(r[2][2]).toBe('the warmest month 26.0 °C, 22 °C or more');
+    expect(r[1][2]).toBe("the driest summer month (summer April to September) 2\u00a0mm, under 40\u00a0mm and under a third of the wettest winter month's 110\u00a0mm");
+    expect(r[2][2]).toBe('the warmest month 26.0\u00a0°C, 22\u00a0°C or more');
   });
 });
 

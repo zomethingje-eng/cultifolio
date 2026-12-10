@@ -166,7 +166,7 @@ export function climograph(c: ClimoInput, width = 720, units: Units = METRIC): C
   // it is alone, the years and the source being in the key under the chart: at 328 px the full labels ran across the
   // whole panel (round eighty-four; the phone review's P1).
   const narrow = plotW < 420;
-  const deg = (v: number) => temp(v, units, 1).replace(/ °[CF]$/, '°');
+  const deg = (v: number) => temp(v, units, 1).replace(/\s°[CF]$/, '°');
   const minLabel = c.extremes ? (narrow ? `${deg(c.extremes.minAbs)} lowest night` : `${deg(c.extremes.minAbs)} lowest night in ${c.extremes.years} years, NASA POWER`) : '';
   // One name for the hot day, the legend's (round eighty-six; review W's W9): the chart said "99th-percentile day", the
   // phone's drawing "hot day, 1 in 100" and the legend "1-in-100 hot day", three names on one chart.

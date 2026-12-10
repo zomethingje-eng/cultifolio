@@ -29,8 +29,8 @@
   } = $props();
 
   const tu = $derived(tempUnit(units));
-  const fmtT = (c: number) => `${tempN(c, units, 1)} ${tempUnit(units)}`;
-  const fmtD = (c: number) => `${units === 'us' ? (c * 1.8).toFixed(1) : c.toFixed(1)} ${tempUnit(units)}`;
+  const fmtT = (c: number) => `${tempN(c, units, 1)}\u00a0${tempUnit(units)}`;
+  const fmtD = (c: number) => `${units === 'us' ? (c * 1.8).toFixed(1) : c.toFixed(1)}\u00a0${tempUnit(units)}`;
   const days = $derived(dayLengths(lat));
   /** The first sentence's lead, up to its colon, in the heavier weight; the rest as written. */
   const lead = (t: string): [string, string] => { const i = t.indexOf(': '); return i > 0 && i < 90 ? [t.slice(0, i + 1), t.slice(i + 1)] : ['', t]; };
@@ -48,7 +48,7 @@
     return () => { gone = true; };
   });
   const sm = $derived(Array.isArray(siteData) ? siteData : null);
-  const outLines = $derived(sm && siteStore.current ? outdoorsLines({ site: sm, siteLat: siteStore.current.lat, habitat: months, habitatLat: lat, floorC, habitatYearMm: annualMm, temp: (c) => `${tempN(c, units, 1)} ${tempUnit(units)}`, mm: (n) => rain(n, units), dtemp: (c) => deltaT(c, units, 1) }) : []);
+  const outLines = $derived(sm && siteStore.current ? outdoorsLines({ site: sm, siteLat: siteStore.current.lat, habitat: months, habitatLat: lat, floorC, habitatYearMm: annualMm, temp: (c) => `${tempN(c, units, 1)}\u00a0${tempUnit(units)}`, mm: (n) => rain(n, units), dtemp: (c) => deltaT(c, units, 1) }) : []);
 
   // Setting the site here: the same store and the same bounds as Settings.
   let latIn = $state(''), lonIn = $state('');
@@ -101,7 +101,7 @@
     const v = Number(coldIn.trim().replace('−', '-'));
     if (!coldIn.trim() || !Number.isFinite(v)) { coldMsg = `Type a figure such as ${units === 'us' ? '41' : '5'}.`; return; }
     const c = units === 'us' ? fToC(v) : v;
-    if (c < -50 || c > 50) { coldMsg = `${units === 'us' ? '−58 to 122 °F' : '−50 to 50 °C'} is the range a coldest night can be.`; return; }
+    if (c < -50 || c > 50) { coldMsg = `${units === 'us' ? '−58 to 122\u00a0°F' : '−50 to 50\u00a0°C'} is the range a coldest night can be.`; return; }
     try {
       await collection.put('location', ws.l.id, { floorC: units === 'us' ? +c.toFixed(2) : v });
       coldMsg = '';
@@ -209,10 +209,10 @@
     {/if}
     {#if table}
       <div class="lampwrap"><table class="wx lamp" id="gp-lamp">
-        <thead><tr><th scope="col">µmol/m²/s at the plant</th>{#each LAMP_HOURS as h (h)}<th scope="col">{h} h</th>{/each}</tr></thead>
+        <thead><tr><th scope="col">µmol/m²/s at the plant</th>{#each LAMP_HOURS as h (h)}<th scope="col">{h}&nbsp;h</th>{/each}</tr></thead>
         <tbody>{#each table.rows as r, i (r.label)}{#if r.share === 0.5 || r.share === 1 || r.share == null || (mark && mark[0] === i)}<tr><th scope="row">{r.label}</th>{#each r.cells as c, j (j)}<td class:mine={mark?.[0] === i && mark?.[1] === j}>{c}{#if mark?.[0] === i && mark?.[1] === j}<span class="sr"> (your lamp)</span>{/if}</td>{/each}</tr>{/if}{/each}</tbody>
       </table></div>
-      <p class="muted">Its darkest month, {table.dark.toFixed(1)} mol/m²/day, is the least light the habitat&rsquo;s open sky gives in any month.</p>
+      <p class="muted">Its darkest month, {table.dark.toFixed(1)}&nbsp;mol/m²/day, is the least light the habitat&rsquo;s open sky gives in any month.</p>
     {:else}
       <p>The habitat&rsquo;s light is not in its figures, so no lamp table is made.</p>
     {/if}

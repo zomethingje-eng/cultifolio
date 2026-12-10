@@ -122,7 +122,7 @@ export function habitatBrief(b: BriefIn, u: Units): Brief | null {
     if (b.landFraction != null && b.landFraction < 0.8) say(`The weather cell they are read at is ${Math.round(b.landFraction * 100)}% land, and a cell part sea reads its nights warmer. `);
   }
   // What the figures rest on, where it is thin (finding 69.14).
-  if (b.coarse && (m || e)) say(`Read from records placed only to within ${b.coarse.km} km. `);
+  if (b.coarse && (m || e)) say(`Read from records placed only to within ${b.coarse.km}\u00a0km. `);
   else if (b.few && (m || e)) say(`Read from only ${b.few.records.toLocaleString('en-GB')} record${b.few.records === 1 ? '' : 's'} in ${b.few.cells.toLocaleString('en-GB')} cell${b.few.cells === 1 ? '' : 's'}. `);
   // 3. The hardiness of the habitat, as the page shows it.
   const zone = e && b.hardiness?.usda ? usdaOfShown(b.hardiness.usda.meanC).zone : null;

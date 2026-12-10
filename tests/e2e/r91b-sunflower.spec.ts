@@ -72,7 +72,7 @@ test('r91b 2: selected text is ink on the icon\'s sunflower, in both modes', asy
 test('r91b 3: the lead figure marked in sunflower, a stroke on white and a line on the dark ground; nowhere else', async ({ page }) => {
   const mark = () => page.locator('.leadfig').evaluate((e) => { const s = getComputedStyle(e); return { bg: s.backgroundImage, line: s.textDecorationColor, thick: s.textDecorationThickness, offset: s.textUnderlineOffset }; });
   await home(page, 'light');
-  await expect(page.locator('.leadfig')).toHaveText(/^−?\d+(\.\d)? °[CF]$/);
+  await expect(page.locator('.leadfig')).toHaveText(/^−?\d+(\.\d)?\s°[CF]$/);
   const light = await mark();
   expect(light.bg).toContain(SUN);
   expect(light.bg).toMatch(/^linear-gradient/);

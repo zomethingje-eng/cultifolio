@@ -112,13 +112,13 @@ describe('r200a 5: named as the habitat\'s figure, in the reader\'s units; the C
   it('the title and pills', () => {
     const q = { ...EMPTY, cold: ['m20', 'm10'], rain: ['r100'], season: ['wet-winters'] };
     const title = titleOf(p, q);
-    expect(title).toContain("habitat's record low −20 °C or colder or above −20 °C, to −10 °C".replace(/−/g, coldWords('m20', 'metric').charAt(0)));
-    expect(title).toContain("habitat's rain a year under 100 mm");
+    expect(title).toContain("habitat's record low −20\u00a0°C or colder or above −20\u00a0°C, to −10\u00a0°C".replace(/−/g, coldWords('m20', 'metric').charAt(0)));
+    expect(title).toContain("habitat's rain a year under 100\u00a0mm");
     expect(title).toContain("habitat's season wet winters");
     expect(title + pillsOf(p, q).map((x) => x.label).join(' ')).not.toMatch(/hardy|tolerat/i);
     expect(pillsOf(p, q).map((x) => x.label)).toEqual(expect.arrayContaining([expect.stringMatching(/^Habitat's record low /), expect.stringMatching(/^Habitat's rain a year /), 'Habitat\'s season wet winters']));
     expect(habitatFilterWords({ cold: ['m20'], rain: ['r100'], season: [] }, 'us').join(' ')).toMatch(/°F.*in/);
-    expect(rainBandWords('wet', 'metric')).toMatch(/2,?000 mm or more/);
+    expect(rainBandWords('wet', 'metric')).toMatch(/2,?000\u00a0mm or more/);
   });
   it('the CSV holds only the filtered rows', () => {
     expect(allRows(p, { ...EMPTY, rain: ['r100'] }).map((i) => p.t.name[i])).toEqual(['Lithops lesliei']);

@@ -35,7 +35,7 @@ describe('the lens on the reader\'s spaces', () => {
     const ppfd = luxToPpfd(16000);
     expect(ppfd).toBe(296);
     const l = windowsillLines({ ppfd, hours: 8, nightC: 15, habitat, ...fmt });
-    expect(l[0].text).toBe('296 µmol/m²/s for 8 h is 8.5 mol/m²/day: 28% of its darkest month (30.4) and 16% of its brightest (53.3).');
+    expect(l[0].text).toBe('296\u00a0µmol/m²/s for 8\u00a0h is 8.5\u00a0mol/m²/day: 28% of its darkest month (30.4) and 16% of its brightest (53.3).');
     expect(l[1].text).toBe("Your winter night, 15.0 °C: 2.5 °C warmer than its coolest month's average night (12.5 °C).");
     expect(windowsillLines({ ppfd: null, hours: 8, nightC: null, habitat, ...fmt })).toEqual([]); // inputs missing: no figure
   });
@@ -47,8 +47,8 @@ describe('the lens on the reader\'s spaces', () => {
     expect(lampCell(t, 300, 14)).toEqual([1, 1]);
     expect(lampCell(t, 300, 13)).toBeNull();
     const l = lightsLines({ ppfd: 300, hours: 14, habitat, days: dayLengths(-20.5), ...fmt });
-    expect(l[0].text).toBe('Your lamp, 300 µmol/m²/s for 14 h, is 15.1 mol/m²/day: 50% of its darkest month (30.4).');
-    expect(l[1].text).toMatch(/^Its day length runs 10\.9 to 13\.4 h through the year, and its nights average 13\.5 °C cooler than its days\.$/);
+    expect(l[0].text).toBe('Your lamp, 300\u00a0µmol/m²/s for 14\u00a0h, is 15.1\u00a0mol/m²/day: 50% of its darkest month (30.4).');
+    expect(l[1].text).toMatch(/^Its day length runs 10\.9 to 13\.4\u00a0h through the year, and its nights average 13\.5 °C cooler than its days\.$/);
   });
   it('a space\'s kind chooses its view; a room with a lamp is under lights, without one a windowsill', () => {
     expect(viewOfKind('garden', null)).toBe('outdoors');

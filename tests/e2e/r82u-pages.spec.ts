@@ -118,7 +118,7 @@ test('r82u 4: the close-up map names the page\'s region, with a scale bar and a 
   const box = page.locator('.maprow .mapbox').nth(0); // round 159: the records' map leads the section
   const label = box.locator('.mwords .mlab', { hasText: 'Chile North' });
   await expect(label).toBeVisible();
-  await expect(box.locator('.mwords .mscale')).toHaveText(/^[\d,]+ km$/);
+  await expect(box.locator('.mwords .mscale')).toHaveText(/^[\d,]+\skm$/);
   expect(await box.locator('svg.map-region line.grat').count()).toBeGreaterThan(1);
   await expect(box.locator('svg.map-region line.scale')).toHaveCount(1);
   // Inside the map, and the page's own size of type.

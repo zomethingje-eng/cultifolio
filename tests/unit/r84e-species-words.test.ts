@@ -56,8 +56,8 @@ describe('1. each cause of extremes set aside, worded as itself', () => {
     expect(extremesWhyTag('lapse', cause)).toBe('extremes set aside: two sources disagree');
     const t = c('echinopsis-thelegona');
     const tc = lapseCause({ months: t.months, extremes: t.extremesLapse });
-    expect(extremesWhyTag('lapse', tc)).toBe('extremes set aside: weather cell 1,257 m higher');
-    expect(extremesWhyTag('lapse', tc, 'us')).toBe('extremes set aside: weather cell 4,124 ft higher');
+    expect(extremesWhyTag('lapse', tc)).toBe('extremes set aside: weather cell 1,257\u00a0m higher');
+    expect(extremesWhyTag('lapse', tc, 'us')).toBe('extremes set aside: weather cell 4,124\u00a0ft higher');
     expect(causeTag(null)).toBe('extremes set aside');
     for (const slug of Object.keys(LIVE)) expect(extremesWhyTag('lapse', lapseCause({ months: c(slug).months, extremes: c(slug).extremesLapse }))).not.toMatch(OLD);
   });
@@ -65,13 +65,13 @@ describe('1. each cause of extremes set aside, worded as itself', () => {
     const e = c('eulychnia-acida');
     const sheet = cultivationSheet({ scientific: 'Eulychnia acida', months: e.months, extremes: null, extremesStatus: 'lapse', extremesLapse: e.extremesLapse, lat: -30 });
     const row = sheet.rows.find((r) => r.k === 'Temperature')!;
-    expect(row.s).toContain('The daily extremes were read and set aside: the 1-in-100 night, 9.0 °C, is warmer than the coldest month\'s mean nightly low across the range, 6.8 °C, by more than the 1.5 °C a correction can be out by.');
+    expect(row.s).toContain('The daily extremes were read and set aside: the 1-in-100 night, 9.0\u00a0°C, is warmer than the coldest month\'s mean nightly low across the range, 6.8\u00a0°C, by more than the 1.5\u00a0°C a correction can be out by.');
     expect(row.s).toContain('This is a check that two sources disagree, not proof that either is wrong.');
-    expect(row.plain!.lead).toBe("Coldest month, mean nightly low 6.8 °C, not a cold floor: the weather cell's coldest nights run warmer than the habitat's coldest month, so the two sources disagree and its extremes are set aside.");
+    expect(row.plain!.lead).toBe("Coldest month, mean nightly low 6.8\u00a0°C, not a cold floor: the weather cell's coldest nights run warmer than the habitat's coldest month, so the two sources disagree and its extremes are set aside.");
     expect(JSON.stringify(sheet.rows)).not.toMatch(OLD);
     const t = c('echinopsis-thelegona');
     const us = cultivationSheet({ scientific: 'Echinopsis thelegona', months: t.months, extremes: null, extremesStatus: 'lapse', extremesLapse: t.extremesLapse, lat: -24, units: 'us' });
-    expect(us.floor!.plain.lead).toContain('a weather cell 4,124 ft (1,257 m) higher than the typical spot');
+    expect(us.floor!.plain.lead).toContain('a weather cell 4,124\u00a0ft (1,257\u00a0m) higher than the typical spot');
     // A sheet built before (no series kept): only that they were set aside, and where to read why.
     expect(cultivationSheet({ scientific: 'x', months: e.months, extremesStatus: 'lapse', lat: -30 }).floor!.plain.lead).toContain('set aside (the species page says why)');
   });
@@ -79,13 +79,13 @@ describe('1. each cause of extremes set aside, worded as itself', () => {
     const months = Array.from({ length: 12 }, (_, i) => ({ tmin: i === 6 ? 16.6 : 20 }));
     const rl = lapseCause({ months, extremes: { minAbs: 18.2, minP01: 18.4 } });
     expect(extremesWhyShort('lapse', rl)).toBe("the weather cell's record low is warmer than the habitat's coldest month's nights, so the two sources disagree and its extremes are set aside");
-    expect(lapseSetAside({ months, extremes: { minAbs: 18.2 } }, 'us')).toContain('the record low, 64.8 °F, is warmer than the coldest month\'s mean nightly low across the range, 61.9 °F');
+    expect(lapseSetAside({ months, extremes: { minAbs: 18.2 } }, 'us')).toContain('the record low, 64.8\u00a0°F, is warmer than the coldest month\'s mean nightly low across the range, 61.9\u00a0°F');
     expect(extremesWhyShort('lapse', null)).toContain('the species page says why');
   });
   it('the share card names the cause and keeps its small print inside the card', () => {
     const t = c('echinopsis-thelegona');
     const svg = climateCardSvg({ name: 'Echinopsis thelegona', origin: ['Argentina Northwest'], slug: 'echinopsis-thelegona', cells: 3, climate: { months: t.months, p10: t.months, p90: t.months, cells: 3, extremes: null }, extremesStatus: 'lapse', extremesLapse: t.extremesLapse, units: 'us' });
-    expect(svg).toContain('extremes set aside: weather cell 4,124 ft higher');
+    expect(svg).toContain('extremes set aside: weather cell 4,124\u00a0ft higher');
     const subs = [...svg.matchAll(/<text x="58" y="\d+" font-family="system-ui, sans-serif" font-size="12" fill="#4a5650">([^<]*)<\/text>/g)].map((m) => m[1]);
     expect(subs.length).toBeGreaterThanOrEqual(5);
     for (const t of subs) expect(t.length).toBeLessThanOrEqual(62); // the card's 400 px of 12 px type

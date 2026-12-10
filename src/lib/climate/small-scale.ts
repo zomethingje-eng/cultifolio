@@ -22,7 +22,7 @@ export const LIMITS: Readonly<Record<SmallKey, readonly [number, number]>> = { d
 export const ROOM = 0.06;
 
 /** The minimum spans in words, from the table above: what the species page's "How this section is made" and /about/how say. */
-export const SPAN_WORDS = `${MIN_SPAN.day} h for day length, ${MIN_SPAN.rh} points of humidity, ${MIN_SPAN.vpd} kPa for the dryness of the air, ${MIN_SPAN.wind} m/s of wind and ${MIN_SPAN.cloud} points of cloud cover`;
+export const SPAN_WORDS = `${MIN_SPAN.day}\u00a0h for day length, ${MIN_SPAN.rh} points of humidity, ${MIN_SPAN.vpd}\u00a0kPa for the dryness of the air, ${MIN_SPAN.wind}\u00a0m/s of wind and ${MIN_SPAN.cloud} points of cloud cover`;
 
 export type SmallScale = { lo: number; hi: number; wider: boolean };
 

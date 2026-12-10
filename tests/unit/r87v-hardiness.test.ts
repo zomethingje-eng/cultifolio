@@ -22,8 +22,8 @@ describe('USDA zones and RHS bands, by their published tables', () => {
     expect(usdaZone(15.1)).toBe('8b');
     expect(usdaZone(69.9)).toBe('13b');
     expect(usdaZone(70)).toBe('above 13b');
-    expect(usdaRange('8b')).toBe('15 to 20 °F');
-    expect(usdaRange('1a')).toBe('−60 to −55 °F');
+    expect(usdaRange('8b')).toBe('15 to 20\u00a0°F');
+    expect(usdaRange('1a')).toBe('−60 to −55\u00a0°F');
     expect(usdaRange('above 13b')).toBeNull();
   });
   it('RHS bands: each edge the warmer band’s, H1a only above 15 °C', async () => {

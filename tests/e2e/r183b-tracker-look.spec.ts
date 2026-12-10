@@ -92,7 +92,7 @@ test('r183b 3: the small chart has a key and its months', async ({ page }) => {
   const key = page.locator('#cmp-key');
   await expect(key).toContainText('habitat days');
   await expect(key).toContainText('habitat nights');
-  await expect(key).toContainText(/this space, held at 5(\.0)? °C/);
+  await expect(key).toContainText(/this space, held at 5(\.0)?\s°C/);
   await expect(key).toContainText('January to December');
   await expect(page.locator('#compare-card svg text')).toHaveCount(12);
 });

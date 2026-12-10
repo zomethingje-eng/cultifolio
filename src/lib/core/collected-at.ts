@@ -68,7 +68,7 @@ export function pointWords(lat: number, lon: number): string {
 }
 
 /** The altitude in the reader's units: metres, or feet for a reader who reads °F. */
-export const altWords = (m: number, units: 'metric' | 'us'): string => (units === 'us' ? `${Math.round(m / 0.3048).toLocaleString('en-US')} ft` : `${Math.round(m).toLocaleString('en-GB')} m`);
+export const altWords = (m: number, units: 'metric' | 'us'): string => (units === 'us' ? `${Math.round(m / 0.3048).toLocaleString('en-US')}\u00a0ft` : `${Math.round(m).toLocaleString('en-GB')}\u00a0m`);
 
 /** The whole as one phrase, or null: "N of Taltal, Chile (25.41° S, 70.48° W; 300 m)". */
 export function collectedAtWords(c: CollectedAt, units: 'metric' | 'us'): string | null {
@@ -95,6 +95,6 @@ export function readCollectedCells(c: Partial<Record<CollField, string>>): { fie
     }
   }
   const al = (c.collAltM ?? '').trim();
-  if (al) { const v = readAlt(al); if (v != null) fields.collAltM = v; else bad('Altitude', al, `was not read as metres or feet between ${ALT_RANGE.min} and ${ALT_RANGE.max} m`); }
+  if (al) { const v = readAlt(al); if (v != null) fields.collAltM = v; else bad('Altitude', al, `was not read as metres or feet between ${ALT_RANGE.min} and ${ALT_RANGE.max}\u00a0m`); }
   return { fields, problems, kept };
 }

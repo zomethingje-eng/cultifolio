@@ -38,7 +38,7 @@ describe('r186a 1: a similar habitat\'s tile has its figures', () => {
     expect(Object.keys(all['#k2'])).not.toContain('low');
     const card = await indexLookup([near, bare]).species('k1' as never);
     expect(card).toMatchObject({ low: -2.4, rain: 512, yr: 'summer' });
-    expect(rowFigures(card as never, 'metric')).toMatch(/^record low −?2\.4 °C · 512 mm a year · /);
+    expect(rowFigures(card as never, 'metric')).toMatch(/^record low −?2\.4\u00a0°C · 512\u00a0mm a year · /);
     expect(rowFigures((await indexLookup([near, bare]).species('k2' as never)) as never, 'metric')).toBe('');
   });
 });

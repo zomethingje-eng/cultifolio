@@ -37,7 +37,7 @@
     return Math.min(Math.abs(lo - zeroC), Math.abs(hi - zeroC)) <= Math.max(hi - lo, 1);
   });
   const scale = $derived(y ? lowsScale([...vals, floorC, y.meanC, ...(asBars ? [zeroC] : [])], units) : null);
-  const t = (c: number) => `${tempN(c, units, 1)} ${tempUnit(units)}`.replace(/(^|\s)-(?=\d)/g, '$1−');
+  const t = (c: number) => `${tempN(c, units, 1)}\u00a0${tempUnit(units)}`.replace(/(^|\s)-(?=\d)/g, '$1−');
   const yOf = (c: number) => (scale ? T + ((scale.max - c) / (scale.max - scale.min)) * (H - T - B) : 0);
   const bw = $derived(y ? (W - L - R) / y.bars.length : 0);
   // The two labels at the right a line apart at least (round 144): where the mean and the cold floor are close, the lower
@@ -51,7 +51,7 @@
   });
   // Round 144 (GROWERS 42 b): a count of the bars below the zone's lower edge, in the reader's unit (°F exact, °C to a tenth).
   const below = $derived(y ? belowZone(y, zone) : null);
-  const edge = (b: NonNullable<typeof below>) => (units === 'us' ? `${b.edgeF} °F` : `${tempN(b.edgeC, units, 1)} °C`).replace(/(^|\s)-(?=\d)/g, '$1−');
+  const edge = (b: NonNullable<typeof below>) => (units === 'us' ? `${b.edgeF}\u00a0°F` : `${tempN(b.edgeC, units, 1)}\u00a0°C`).replace(/(^|\s)-(?=\d)/g, '$1−');
 </script>
 
 {#if y && scale}

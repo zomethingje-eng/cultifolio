@@ -19,7 +19,7 @@
   <figure class="wld" id="walter-lieth" bind:clientWidth={figW} style="--fsu: {fsu}px">
     <svg viewBox="0 0 {WL_SIZE.w} {WL_SIZE.h}" role="img" aria-labelledby="wl-t wl-d">
       <title id="wl-t">Walter–Lieth diagram of the median year</title>
-      <desc id="wl-d">Mean temperature in °C on the left scale and rain in mm on the right, 10 °C to 20 mm, rain over 100 mm at a tenth of the scale. {arid.length ? `Arid, the rain curve under the temperature curve, in ${arid.join(' and ')}.` : 'No arid month: the rain curve is never under the temperature curve.'}</desc>
+      <desc id="wl-d">Mean temperature in °C on the left scale and rain in mm on the right, 10&nbsp;°C to 20&nbsp;mm, rain over 100&nbsp;mm at a tenth of the scale. {arid.length ? `Arid, the rain curve under the temperature curve, in ${arid.join(' and ')}.` : 'No arid month: the rain curve is never under the temperature curve.'}</desc>
       <defs>
         <pattern id="wl-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="0.9" class="dot" /></pattern>
         <pattern id="wl-lines" width="4" height="4" patternUnits="userSpaceOnUse"><line x1="2" y1="0" x2="2" y2="4" class="vl" /></pattern>
@@ -38,7 +38,7 @@
       <text x={c.box.x0 - 6} y={c.box.y0 - 12} class="t l u">°C</text>
       <text x={c.box.x1 + 6} y={c.box.y0 - 12} class="t r u">mm</text>
     </svg>
-    <figcaption><span class="k temp-k"></span>Mean temperature <span class="k rain-k"></span>Rain, on one scale: 10 °C to 20 mm{#if c.compressAt != null}, over 100 mm at a tenth (above the dashed line){/if}. Dotted: arid months; shaded: humid ones.</figcaption>
+    <figcaption><span class="k temp-k"></span>Mean temperature <span class="k rain-k"></span>Rain, on one scale: 10&nbsp;°C to 20&nbsp;mm{#if c.compressAt != null}, over 100&nbsp;mm at a tenth (above the dashed line){/if}. Dotted: arid months; shaded: humid ones.</figcaption>
   </figure>
 {/if}
 

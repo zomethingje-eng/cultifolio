@@ -84,6 +84,6 @@ test('r196b 4: the Questions page, each answer said on the page it links', async
       text[path] = (await p.locator('main').evaluate((m) => m.textContent ?? '')).replace(/\s+/g, ' ');
       await p.close();
     }
-    for (const s of q.a) expect(text[path], `${q.id}: ${s}`).toContain(s.replace(/\.$/, ''));
+    for (const s of q.a) expect(text[path], `${q.id}: ${s}`).toContain(s.replace(/\.$/, '').replace(/\s+/g, ' ')); // folded as the page's text is (the no-break space of round 246)
   }
 });

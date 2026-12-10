@@ -27,7 +27,7 @@ afterEach(() => vi.useRealTimers());
 
 describe('the frost bar (the independent review\'s 18)', () => {
   it('a cold night above freezing nine days out: amber on the front page, dated, and no bar', () => {
-    at('2026-10-23T12:00:00Z', [day('2026-10-24', 8), day('2026-10-28', 6), day('2026-11-01', 2.4)], { level: 'cold', text: 'Cold night ahead: 2.4 °C around 07:00 Sunday, your time (2026-11-01 in the table, MET Norway).' });
+    at('2026-10-23T12:00:00Z', [day('2026-10-24', 8), day('2026-10-28', 6), day('2026-11-01', 2.4)], { level: 'cold', text: 'Cold night ahead: 2.4\u00a0°C around 07:00 Sunday, your time (2026-11-01 in the table, MET Norway).' });
     const l = frost.line!;
     expect(l.tone).toBe('warn');
     expect(l.near).toBe(false);
@@ -35,28 +35,28 @@ describe('the frost bar (the independent review\'s 18)', () => {
     expect(frost.bar([])).toBeNull();
   });
   it('a frost within 72 hours: red, and on the bar', () => {
-    at('2026-10-23T12:00:00Z', [day('2026-10-24', 3), day('2026-10-25', -1.5)], { level: 'frost', text: 'Frost forecast: -1.5 °C around 06:00 Sunday solar time (2026-10-25, MET Norway).' });
+    at('2026-10-23T12:00:00Z', [day('2026-10-24', 3), day('2026-10-25', -1.5)], { level: 'frost', text: 'Frost forecast: -1.5\u00a0°C around 06:00 Sunday solar time (2026-10-25, MET Norway).' });
     const b = frost.bar([])!;
     expect(b.tone).toBe('bad');
     expect(b.near).toBe(true);
-    expect(b.text).toBe('Frost forecast: -1.5 °C around 06:00 Sunday solar time (Sunday 25 October, 2026-10-25, MET Norway).');
+    expect(b.text).toBe('Frost forecast: -1.5\u00a0°C around 06:00 Sunday solar time (Sunday 25 October, 2026-10-25, MET Norway).');
   });
   it('a cold night within 72 hours: on the bar, amber', () => {
-    at('2026-10-23T12:00:00Z', [day('2026-10-24', 2.1)], { level: 'cold', text: 'Cold night ahead: 2.1 °C around 06:00 Saturday solar time (2026-10-24, MET Norway).' });
+    at('2026-10-23T12:00:00Z', [day('2026-10-24', 2.1)], { level: 'cold', text: 'Cold night ahead: 2.1\u00a0°C around 06:00 Saturday solar time (2026-10-24, MET Norway).' });
     expect(frost.bar([])).toMatchObject({ tone: 'warn', near: true });
   });
   it('a frost beyond 72 hours: not on the bar, unless it falls below a space\'s floor, said with the space and the date', () => {
-    at('2026-10-23T12:00:00Z', [day('2026-10-24', 9), day('2026-10-30', -2)], { level: 'frost', text: 'Frost forecast: -2.0 °C around 06:00 Friday solar time (2026-10-30, MET Norway).' });
+    at('2026-10-23T12:00:00Z', [day('2026-10-24', 9), day('2026-10-30', -2)], { level: 'frost', text: 'Frost forecast: -2.0\u00a0°C around 06:00 Friday solar time (2026-10-30, MET Norway).' });
     expect(frost.line).toMatchObject({ tone: 'bad', near: false });
     expect(frost.bar([])).toBeNull();
     const b = frost.bar([{ name: 'Cold frame', floorC: 4 }])!;
     expect(b.tone).toBe('bad');
-    expect(b.text).toBe("Forecast colder than Cold frame gets (4.0 °C): −2.0 °C outside (Friday 30 October, 2026-10-30 in the table, MET Norway).");
+    expect(b.text).toBe("Forecast colder than Cold frame gets (4.0\u00a0°C): −2.0\u00a0°C outside (Friday 30 October, 2026-10-30 in the table, MET Norway).");
   });
   it('a night above freezing below a space\'s floor, days out: on the bar, amber, the first such night', () => {
-    at('2026-10-23T12:00:00Z', [day('2026-10-24', 12), day('2026-10-29', 6.5), day('2026-10-31', 5)], { level: 'none', text: 'No frost in the next 216 hours of forecast; coldest 5.0 °C around 07:00 Saturday solar time (MET Norway).' });
+    at('2026-10-23T12:00:00Z', [day('2026-10-24', 12), day('2026-10-29', 6.5), day('2026-10-31', 5)], { level: 'none', text: 'No frost in the next 216 hours of forecast; coldest 5.0\u00a0°C around 07:00 Saturday solar time (MET Norway).' });
     expect(frost.line).toBeNull();
-    expect(frost.bar([{ name: 'Greenhouse', floorC: 7 }])).toMatchObject({ tone: 'warn', text: expect.stringContaining("Greenhouse gets (7.0 °C): 6.5 °C outside (Thursday 29 October") });
+    expect(frost.bar([{ name: 'Greenhouse', floorC: 7 }])).toMatchObject({ tone: 'warn', text: expect.stringContaining("Greenhouse gets (7.0\u00a0°C): 6.5\u00a0°C outside (Thursday 29 October") });
     expect(frost.bar([{ name: 'Greenhouse', floorC: 4 }])).toBeNull();
   });
   it('an alert of the National Weather Service in force: red and on the bar, as it is said', () => {
@@ -92,11 +92,11 @@ describe('the bar\'s window is measured from now (round eighty-four; outside rev
   it('a forecast read 90 minutes ago: a frost 71.5 hours after its reading is 70 hours from now, on the bar; one 73 hours from now is not', () => {
     const fetched = '2026-10-23T10:30:00Z'; // read an hour and a half before now (12:00)
     // 71.5 h after the reading would have been near by the old rule as well; 73.5 h after it was not near, though only 72 h from now.
-    at(fetched, [day('2026-10-26', -1, '10:00')], { level: 'frost', text: 'Frost forecast: -1 °C (2026-10-26, MET Norway).' });
+    at(fetched, [day('2026-10-26', -1, '10:00')], { level: 'frost', text: 'Frost forecast: -1\u00a0°C (2026-10-26, MET Norway).' });
     expect(frost.line!.near).toBe(true); // 70 h from now
-    at(fetched, [day('2026-10-26', -1, '12:00')], { level: 'frost', text: 'Frost forecast: -1 °C (2026-10-26, MET Norway).' });
+    at(fetched, [day('2026-10-26', -1, '12:00')], { level: 'frost', text: 'Frost forecast: -1\u00a0°C (2026-10-26, MET Norway).' });
     expect(frost.line!.near).toBe(true); // 72 h from now, 73.5 h after the reading: r84base said not near
-    at(fetched, [day('2026-10-26', -1, '13:00')], { level: 'frost', text: 'Frost forecast: -1 °C (2026-10-26, MET Norway).' });
+    at(fetched, [day('2026-10-26', -1, '13:00')], { level: 'frost', text: 'Frost forecast: -1\u00a0°C (2026-10-26, MET Norway).' });
     expect(frost.line!.near).toBe(false); // 73 h from now
   });
 });

@@ -40,7 +40,7 @@ test('r182b 3: in °F and inches the brief says "inches" and the rule\'s thresho
   await ready(page);
   const brief = (await page.locator('.brieftext').innerText()).replace(/\s+/g, ' ');
   expect(brief).toMatch(/\d inches a year/);
-  expect(brief).not.toMatch(/\d in a year| in in |under 5 mm/);
+  expect(brief).not.toMatch(/\d in a year| in in |under 5\smm/);
   const body = await page.locator('main').innerText();
   expect(body).not.toMatch(/(^|[\s(])-\d+(\.\d+)? ?°[CF]/m);
 });

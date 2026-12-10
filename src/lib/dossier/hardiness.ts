@@ -48,15 +48,15 @@ export type RhsBand = 'H1a' | 'H1b' | 'H1c' | 'H2' | 'H3' | 'H4' | 'H5' | 'H6' |
 
 /** The RHS's bands, warmest first: each band's lower edge in °C (a figure at or above it, below the band before, is in it). */
 export const RHS_BANDS: ReadonlyArray<{ band: RhsBand; above: number; words: string; range: string }> = [
-  { band: 'H1a', above: 15, words: 'heated glasshouse, tropical', range: 'warmer than 15 °C' },
-  { band: 'H1b', above: 10, words: 'heated glasshouse, subtropical', range: '10 to 15 °C' },
-  { band: 'H1c', above: 5, words: 'heated glasshouse, warm temperate', range: '5 to 10 °C' },
-  { band: 'H2', above: 1, words: 'tender, cool or frost-free glasshouse', range: '1 to 5 °C' },
-  { band: 'H3', above: -5, words: 'half-hardy, unheated glasshouse or mild winter', range: '−5 to 1 °C' },
-  { band: 'H4', above: -10, words: 'hardy, average winter', range: '−10 to −5 °C' },
-  { band: 'H5', above: -15, words: 'hardy, cold winter', range: '−15 to −10 °C' },
-  { band: 'H6', above: -20, words: 'hardy, very cold winter', range: '−20 to −15 °C' },
-  { band: 'H7', above: -Infinity, words: 'very hardy', range: 'colder than −20 °C' }
+  { band: 'H1a', above: 15, words: 'heated glasshouse, tropical', range: 'warmer than 15\u00a0°C' },
+  { band: 'H1b', above: 10, words: 'heated glasshouse, subtropical', range: '10 to 15\u00a0°C' },
+  { band: 'H1c', above: 5, words: 'heated glasshouse, warm temperate', range: '5 to 10\u00a0°C' },
+  { band: 'H2', above: 1, words: 'tender, cool or frost-free glasshouse', range: '1 to 5\u00a0°C' },
+  { band: 'H3', above: -5, words: 'half-hardy, unheated glasshouse or mild winter', range: '−5 to 1\u00a0°C' },
+  { band: 'H4', above: -10, words: 'hardy, average winter', range: '−10 to −5\u00a0°C' },
+  { band: 'H5', above: -15, words: 'hardy, cold winter', range: '−15 to −10\u00a0°C' },
+  { band: 'H6', above: -20, words: 'hardy, very cold winter', range: '−20 to −15\u00a0°C' },
+  { band: 'H7', above: -Infinity, words: 'very hardy', range: 'colder than −20\u00a0°C' }
 ];
 
 /**
@@ -104,7 +104,7 @@ export function usdaRange(zone: string): string | null {
   if (!m) return null;
   const lo = -60 + (Number(m[1]) - 1) * 10 + (m[2] === 'b' ? 5 : 0);
   const f = (x: number) => (x < 0 ? `−${-x}` : String(x));
-  return `${f(lo)} to ${f(lo + 5)} °F`;
+  return `${f(lo)} to ${f(lo + 5)}\u00a0°F`;
 }
 
 /** The complete years a mean must rest on: 20, the least `extremesUsable` takes of the series. */

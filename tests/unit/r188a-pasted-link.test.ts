@@ -69,7 +69,7 @@ describe('r188a 3: a climate without cold figures, described by what it holds', 
   it('rain, dry months, wettest and driest, Kew, the range, each with its source, within 160', () => {
     const d = climateOnlyDescription(base({ climate: { status: 'ok', months: mo([1, 1, 2, 4, 10, 30, 60, 40, 20, 8, 2, 1]), annualRain: { p50: 179 } }, kew: { climate: 'desert or dry shrubland' }, nativeNames: ['Ecuador', 'Peru'] }))!;
     expect(d).toMatch(/^Tillandsia tectorum in habitat: /);
-    expect(d).toMatch(/mm of rain .*, \d months under 5 mm, wettest July, driest (January|February|December) \(CHELSA\)/);
+    expect(d).toMatch(/mm of rain .*, \d months under 5\u00a0mm, wettest July, driest (January|February|December) \(CHELSA\)/);
     expect(d).toContain('Kew: “desert or dry shrubland” (WCVP)');
     expect(d.length).toBeLessThanOrEqual(160);
     expect(d).not.toMatch(/cold|frost|zone/);

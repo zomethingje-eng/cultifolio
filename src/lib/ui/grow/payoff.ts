@@ -32,7 +32,7 @@ export type Payoff = { kind: 'cold' | 'night' | 'light'; text: string } | { kind
 function gap(here: number, there: number, u: Units): string {
   const d = here - there;
   const g = deltaT(Math.abs(d), u, 1);
-  return Number(g.split(' ')[0]) === 0 ? 'the same as' : `${g} ${d < 0 ? 'under' : 'over'}`;
+  return Number(g.split(/\s/)[0]) === 0 ? 'the same as' : `${g} ${d < 0 ? 'under' : 'over'}`;
 }
 
 export function payoff(p: PayoffIn): Payoff {
@@ -45,7 +45,7 @@ export function payoff(p: PayoffIn): Payoff {
   }
   if (p.ppfd != null && p.sky) {
     const dli = (p.ppfd * (p.lightHours ?? 12) * 3600) / 1e6;
-    return { kind: 'light', text: `${yours}: ${dli.toFixed(0)} mol/m²/day (from the light you set${p.lightHours == null ? ', 12 hours assumed' : ` over ${p.lightHours} hours`}); the open sky over the habitat ${p.sky.lo.toFixed(0)}–${p.sky.hi.toFixed(0)} mol/m²/day across the year (median year, CHELSA).` };
+    return { kind: 'light', text: `${yours}: ${dli.toFixed(0)}\u00a0mol/m²/day (from the light you set${p.lightHours == null ? ', 12 hours assumed' : ` over ${p.lightHours} hours`}); the open sky over the habitat ${p.sky.lo.toFixed(0)}–${p.sky.hi.toFixed(0)}\u00a0mol/m²/day across the year (median year, CHELSA).` };
   }
   return { kind: 'none', text: `${yours} has no "coldest it gets" set: the figure the page sets beside the habitat's.` };
 }

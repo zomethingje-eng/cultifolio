@@ -111,16 +111,17 @@
   const lowY = $derived(extremes?.minAbs != null ? lowYear(extremes.minAbs, extremes.lows) : null);
   /** Round 178 (finding 69.11): where the coldest month's nights span widely across the range, one spot cannot stand for it. */
   const WIDE_SPAN_C = 15;
-  const elev = (m: number) => (units === 'us' ? `${Math.round(m * 3.28084).toLocaleString('en-GB')} ft` : `${m.toLocaleString('en-GB')} m`);
+  const elev = (m: number) => (units === 'us' ? `${Math.round(m * 3.28084).toLocaleString('en-GB')}\u00a0ft` : `${m.toLocaleString('en-GB')}\u00a0m`);
   const six = $derived(ok ? sixAnswers({ months, p10, p90, annualRain, extremes, elevation, elevationRange }) : null);
   const minus = (x: string) => x.replace(/(^|[\s–(])-(?=\d)/g, '$1−');
   const t1 = (c: number) => minus(temp(c, units, 1));
-  const tRange = (a: number | null | undefined, b: number | null | undefined) => (a == null || b == null ? null : `${tempRangeN(a, b, units, 0)} ${tempUnit(units)}`);
-  const gapRange = (a: number, b: number) => (units === 'us' ? `${Math.round(a * 1.8)}–${Math.round(b * 1.8)} °F` : `${Math.round(a)}–${Math.round(b)} °C`);
+  const tRange = (a: number | null | undefined, b: number | null | undefined) => (a == null || b == null ? null : `${tempRangeN(a, b, units, 0)}\u00a0${tempUnit(units)}`);
+  const gapRange = (a: number, b: number) => (units === 'us' ? `${Math.round(a * 1.8)}–${Math.round(b * 1.8)}\u00a0°F` : `${Math.round(a)}–${Math.round(b)}\u00a0°C`);
   const r2 = (x: number) => x.toFixed(2);
   const r1 = (x: number) => x.toFixed(1);
   /** A figure as its number and its unit, so the unit can be set smaller: "5.5 °C" is "5.5" and "°C". */
-  const vu = (s: string): [string, string] => { const i = s.lastIndexOf(' '); return i > 0 ? [s.slice(0, i), s.slice(i + 1)] : [s, '']; };
+  // The last space of either kind: `temp` and `rain` join with the no-break space (round 246).
+  const vu = (s: string): [string, string] => { const i = s.search(/\s\S*$/); return i > 0 ? [s.slice(0, i), s.slice(i + 1)] : [s, '']; };
   const day = (iso: string | null | undefined) => (iso ? iso.slice(0, 10) : null);
   const read = (iso: string | null | undefined) => (day(iso) ? ` · read ${day(iso)}` : '');
   /** A chart's path: twelve months (or the yearly lows) as a line, a gap where a value is missing. Decoration only. */
@@ -178,7 +179,7 @@
     if (!six.air.rh) out.air = 'Humidity: not in this page\'s figures.';
     // Round 178 (findings 69.3, 69.14): what the cold figure rests on, on the card itself.
     const tags: string[] = [];
-    if (coarse) tags.push(`Placed to ${coarse.km} km.`);
+    if (coarse) tags.push(`Placed to ${coarse.km}\u00a0km.`);
     else if (few) tags.push(`From ${few.records} record${few.records === 1 ? '' : 's'} in ${few.cells} cell${few.cells === 1 ? '' : 's'}.`);
     if (six.cold.floor != null && landFraction != null && landFraction < 0.8) tags.push(`Weather cell ${Math.round(landFraction * 100)}% land.`);
     if (tags.length) out.cold = tags.join(' ');
@@ -290,7 +291,7 @@
         <div class="pbody">
           <div class="plines">
             {#if six.air.rh}<p>Humidity {six.air.rh.min.toFixed(0)}–{six.air.rh.max.toFixed(0)}%, lowest to highest month.</p>{:else}<p>Humidity not in this page's figures.</p>{/if}
-            {#if six.air.vpd || six.air.wind}<p>{six.air.vpd ? `Dryness ${r2(six.air.vpd.min)}–${r2(six.air.vpd.max)} kPa` : ''}{six.air.vpd && six.air.wind ? ', wind' : six.air.wind ? 'Wind' : ''}{six.air.wind ? ` ${r1(six.air.wind.min)}–${r1(six.air.wind.max)} m/s` : ''}, lowest to highest month.</p>{/if}
+            {#if six.air.vpd || six.air.wind}<p>{six.air.vpd ? `Dryness ${r2(six.air.vpd.min)}–${r2(six.air.vpd.max)}\u00a0kPa` : ''}{six.air.vpd && six.air.wind ? ', wind' : six.air.wind ? 'Wind' : ''}{six.air.wind ? ` ${r1(six.air.wind.min)}–${r1(six.air.wind.max)}\u00a0m/s` : ''}, lowest to highest month.</p>{/if}
             <p>Nights {gapRange(six.air.gap.min, six.air.gap.max)} cooler than days.</p>
             <p class="psrc">{src?.normals ?? 'CHELSA V2.1'}{read(src?.climateDay)}</p>
             <p><a {href}>The year at the habitat ›</a></p>
@@ -315,8 +316,8 @@
       </details>
     </div>
     <div class="hfrom">
-      <p class="hrec">{#if records && cells}{#if coarse}The wild habitat&rsquo;s figures, from {n(records, 'record', 'records')} placed only to within {coarse.km} km, in {n(cells, 'area', 'areas')}.{:else}The wild habitat&rsquo;s figures, from {n(records, 'record', 'records')} in {n(cells, 'grid cell', 'grid cells')}.{/if}{/if}
-        {#if coarse}{' '}<a class="few" id="coarse-line" href="#coarse-records">Placed to {coarse.km} km</a>{:else if few}{' '}{#if fewHref}<a class="few" id="few-records-line" href={fewHref}>From {few.records} record{few.records === 1 ? '' : 's'}</a>{:else}<span class="few">From {few.records} record{few.records === 1 ? '' : 's'}</span>{/if}{/if}
+      <p class="hrec">{#if records && cells}{#if coarse}The wild habitat&rsquo;s figures, from {n(records, 'record', 'records')} placed only to within {coarse.km}&nbsp;km, in {n(cells, 'area', 'areas')}.{:else}The wild habitat&rsquo;s figures, from {n(records, 'record', 'records')} in {n(cells, 'grid cell', 'grid cells')}.{/if}{/if}
+        {#if coarse}{' '}<a class="few" id="coarse-line" href="#coarse-records">Placed to {coarse.km}&nbsp;km</a>{:else if few}{' '}{#if fewHref}<a class="few" id="few-records-line" href={fewHref}>From {few.records} record{few.records === 1 ? '' : 's'}</a>{:else}<span class="few">From {few.records} record{few.records === 1 ? '' : 's'}</span>{/if}{/if}
         {#each KEYS as k (k)}{#if nm[k]}<span class="nmline">{' '}{nm[k]}</span>{/if}{/each}
         {' '}<a href={coarse ? '/about/how#coarse' : '/about/how#climate'}>How</a></p>
       <!-- Round 186 (71.7): what the site is, once, where a visitor arriving on a species page reads it; /about says the same. -->

@@ -30,9 +30,14 @@ export function fixed(x: number, digits: number): string {
  */
 export const MINUS = '−';
 export const trueMinus = (s: string) => s.replace(/^-/, MINUS);
-/** A temperature, from °C, with `digits` decimals: "6.5 °C", "−3.2 °C" or "43.7 °F". */
+/**
+ * The space between a figure and its unit (round 246, the second review's WebKit and Firefox pass, 5): a no-break space,
+ * so "−3.2" never ends a line with "°C" starting the next, at 320 px or with the text made larger.
+ */
+export const UNIT_SPACE = '\u00a0';
+/** A temperature, from °C, with `digits` decimals: "6.5 °C", "−3.2 °C" or "43.7 °F", joined by `UNIT_SPACE`. */
 export function temp(c: number, u: Units, digits = 0): string {
-  return `${tempN(c, u, digits)} ${tempUnit(u)}`;
+  return `${tempN(c, u, digits)}${UNIT_SPACE}${tempUnit(u)}`;
 }
 /** The number alone, for an axis or a card value: "43.7", "−3.2". */
 export function tempN(c: number, u: Units, digits = 0): string {
@@ -48,7 +53,7 @@ export function tempRangeN(lo: number, hi: number, u: Units, digits = 0): string
 }
 /** A difference of temperatures, from °C: "4.0 °C" or "7.2 °F". No offset. */
 export function deltaT(dc: number, u: Units, digits = 1): string {
-  return `${(u === 'us' ? dc * 1.8 : dc).toFixed(digits)} ${tempUnit(u)}`;
+  return `${(u === 'us' ? dc * 1.8 : dc).toFixed(digits)}${UNIT_SPACE}${tempUnit(u)}`;
 }
 /** One formatter for whole millimetres ("1,234"), made once rather than per figure (round sixty). */
 const MM = new Intl.NumberFormat('en-US');
@@ -57,32 +62,32 @@ const MM = new Intl.NumberFormat('en-US');
 export function rain(mm: number, u: Units): string {
   if (u === 'us') {
     const i = mmToIn(mm);
-    return `${i < 1 ? i.toFixed(2) : i.toFixed(1)} in`;
+    return `${i < 1 ? i.toFixed(2) : i.toFixed(1)}${UNIT_SPACE}in`;
   }
-  return `${mm < 10 && mm !== Math.round(mm) ? mm.toFixed(1) : MM.format(Math.round(mm))} mm`;
+  return `${mm < 10 && mm !== Math.round(mm) ? mm.toFixed(1) : MM.format(Math.round(mm))}${UNIT_SPACE}mm`;
 }
 /**
  * Rain in a running sentence (round 182, the review hand-off's 68.21, 68.26 and 68.40): "3.1 inches", since "Rain is 3.1
  * in a year" and "3.1 in in the median year" read "in" as the word. Millimetres as `rain` writes them.
  */
 export function rainSay(mm: number, u: Units): string {
-  return u === 'us' ? rain(mm, u).replace(/ in$/, ' inches') : rain(mm, u);
+  return u === 'us' ? rain(mm, u).replace(/\u00a0in$/, '\u00a0inches') : rain(mm, u);
 }
 /** The number alone: "2.8". */
 export function rainN(mm: number, u: Units): string {
-  return rain(mm, u).replace(/ (mm|in)$/, '');
+  return rain(mm, u).replace(/\u00a0(mm|in)$/, '');
 }
 /** A rule's metric threshold, with the metric figure kept beside the converted one so the rule stays checkable: "4.7 in (120 mm)". */
 export function ruleRain(mm: number, u: Units): string {
-  return u === 'us' ? `${rain(mm, u)} (${mm} mm)` : `${mm} mm`;
+  return u === 'us' ? `${rain(mm, u)} (${mm}\u00a0mm)` : `${mm}\u00a0mm`;
 }
 export function ruleDeltaT(dc: number, u: Units): string {
-  return u === 'us' ? `${deltaT(dc, u, dc === Math.round(dc) ? 1 : 1)} (${dc} °C)` : `${dc} °C`;
+  return u === 'us' ? `${deltaT(dc, u, dc === Math.round(dc) ? 1 : 1)} (${dc}\u00a0°C)` : `${dc}\u00a0°C`;
 }
 
 /** The units a first visit gets: US for an en-US reader, metric for everyone else. */
 /** The climograph's dry-panel label: the millimetre threshold, in the reader's units, with the rule's own figure kept. */
-export const dryLabel = (u: Units) => (u === 'us' ? 'no month reaches 0.04 in (1 mm)' : 'no month reaches a millimetre');
+export const dryLabel = (u: Units) => (u === 'us' ? 'no month reaches 0.04\u00a0in (1\u00a0mm)' : 'no month reaches a millimetre');
 
 export function unitsForLocale(lang: string | null | undefined): Units {
   return /^en-US\b/i.test((lang ?? '').split(',')[0].trim()) ? 'us' : 'metric';
@@ -106,8 +111,8 @@ export function bottomHeat(raw: unknown, u: Units): { c: number | null; msg: str
   const n = numberOrNull(raw);
   if (n == null) return { c: null, msg: '' };
   const c = u === 'us' ? fToC(n) : n;
-  if (c > 45) return { c: null, msg: `${n} ${tempUnit(u)} would cook seed${u === 'metric' && c <= 113 ? `; did you mean ${n} °F (${Math.round(fToC(n))} °C)?` : '.'}` };
-  if (c < 5) return { c: null, msg: `${n} ${tempUnit(u)} is colder than no heat at all; bottom heat is 5 to 45 °C.` };
+  if (c > 45) return { c: null, msg: `${n}\u00a0${tempUnit(u)} would cook seed${u === 'metric' && c <= 113 ? `; did you mean ${n}\u00a0°F (${Math.round(fToC(n))}\u00a0°C)?` : '.'}` };
+  if (c < 5) return { c: null, msg: `${n}\u00a0${tempUnit(u)} is colder than no heat at all; bottom heat is 5 to 45\u00a0°C.` };
   return { c: +c.toFixed(2), msg: '' };
 }
 
@@ -116,7 +121,7 @@ export function lengthUnit(u: Units): string {
   return u === 'us' ? 'in' : 'mm';
 }
 export function length(mm: number, u: Units): string {
-  return u === 'us' ? `${fixed(mmToIn(mm), 2)} in` : `${fixed(mm, mm === Math.round(mm) ? 0 : 1)} mm`;
+  return u === 'us' ? `${fixed(mmToIn(mm), 2)}${UNIT_SPACE}in` : `${fixed(mm, mm === Math.round(mm) ? 0 : 1)}${UNIT_SPACE}mm`;
 }
 /** The number alone, for a card or a form box: "4.72". */
 export function lengthN(mm: number, u: Units): number {

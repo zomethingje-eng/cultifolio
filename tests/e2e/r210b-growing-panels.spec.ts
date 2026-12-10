@@ -91,8 +91,8 @@ test('r210b 2: Outdoors is set in place; its sentences are the year panel\'s, an
   for (const [k, text] of mine) await expect(page.locator(`#lens-${k}`)).toHaveText(text!);
   expect(asked).toEqual(['?sq=51,-1']); // the year panel read the same answer
   // Yours, printed: the read-out, the slider's words, the legend.
-  await expect(page.locator('#year-readout')).toContainText(/nights .*· yours (3\.0|10\.0) °C/);
-  await expect(page.locator('#year-panel .charts')).toHaveAttribute('aria-valuetext', /nights .* \(yours (3\.0|10\.0) °C\)/);
+  await expect(page.locator('#year-readout')).toContainText(/nights .*· yours (3\.0|10\.0)\s°C/);
+  await expect(page.locator('#year-panel .charts')).toHaveAttribute('aria-valuetext', /nights .* \(yours (3\.0|10\.0)\s°C\)/);
   await expect(page.locator('#yours-key')).toContainText("your location's days");
   await page.locator('#year-panel').getByRole('button', { name: 'Table', exact: true }).click();
   const head = page.locator('#year-panel table.bymonth thead th');

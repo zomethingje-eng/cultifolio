@@ -98,7 +98,7 @@ export const R87_LINES: readonly StagedLine[] = [
   },
   {
     stage: 3,
-    text: 'A plant can keep its papers, such as a permit; labels print on 12, 18 or 24 mm tape with the plant\'s number in the code; and an app lock, a screen and not encryption, covers a shared device.'
+    text: 'A plant can keep its papers, such as a permit; labels print on 12, 18 or 24\u00a0mm tape with the plant\'s number in the code; and an app lock, a screen and not encryption, covers a shared device.'
   }
 ];
 
@@ -108,6 +108,15 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 }
 
 export const ROUNDS: readonly Round[] = [
+  {
+    n: 246,
+    date: '2026-12-09',
+    reader: 'A figure and its unit now stay on one line, even on a narrow phone.',
+    lines: [
+      'Temperatures, rain, lengths, distances and light keep their unit beside them in every sentence.',
+      'Pages built before this change print their stored sentences the same way.'
+    ]
+  },
   {
     n: 245,
     date: '2026-12-09',
@@ -617,7 +626,7 @@ export const ROUNDS: readonly Round[] = [
       "The two halves of the year are written as runs, such as November to April, never Jan to Dec, each half's rain as its share of the year's.",
       "A species whose map marker and climate lie either side of the equator has its months said for its climate's side.",
       "Each chart's axis has round steps in your units, at most six; inches and °F are no longer converted metric steps.",
-      "In °F and inches a sentence says inches in full, a rule's threshold keeps its own figure, under 0.20 in (5 mm), and every temperature has a true minus.",
+      "In °F and inches a sentence says inches in full, a rule's threshold keeps its own figure, under 0.20\u00a0in (5\u00a0mm), and every temperature has a true minus.",
       "The world map slides to hold the range, so plants of Japan, New Zealand and eastern Australia show on it.",
       "The Seasons card prints the share its figures give; flowering with no observation says so in one line; a page with no wild range heads its section Where it is recorded."
     ]
@@ -641,7 +650,7 @@ export const ROUNDS: readonly Round[] = [
     date: '2026-12-03',
     reader: "The exact localities of CITES-listed plants are no longer published again, and a genus prints as one sheet.",
     lines: [
-      "Where CITES lists a plant in Appendix I or II, its record points are shown rounded to about 10 km, on the map and in its files. No figure changes.",
+      "Where CITES lists a plant in Appendix I or II, its record points are shown rounded to about 10\u00a0km, on the map and in its files. No figure changes.",
       "A genus page offers one sheet to print: the coldest night on record in each species' habitat, with its records, rain and season, and the species with none.",
       "A view's CSV gains the records each climate rests on, the rain a year and the season.",
       "A habitat's months are read in the hemisphere of its climate's typical spot, not the map's marker, where the two lie either side of the equator."
@@ -1123,7 +1132,7 @@ export const ROUNDS: readonly Round[] = [
     date: '2026-11-22',
     reader: 'Plants whose locations are blurred to guard them now have a habitat climate, without a cold floor.',
     lines: [
-      'Where no record is placed to within 10 km, records placed only to within 30 km give the months, rain and light.',
+      'Where no record is placed to within 10\u00a0km, records placed only to within 30\u00a0km give the months, rain and light.',
       'Each such record is read as the land around it, in southern Africa and South-East Asia, where a test held.',
       'No cold floor is derived from them: it is read at one point, and the test showed blurred records move it.'
     ]
@@ -1331,7 +1340,7 @@ export const ROUNDS: readonly Round[] = [
       '"Popular genera" was counted again over the full list: 118 genera, dated 22 October 2026.',
       'A search says its true count ("30 of 259 matches"), and "Show more" lists the rest.',
       '243 of the 369 native regions are tested by shapes made from Natural Earth\'s provinces, where every region was a box.',
-      'A tomato\'s cold floor of 18.9 °C is set aside: extremes are not used when the weather cell stands far above or below the spot.',
+      'A tomato\'s cold floor of 18.9\u00a0°C is set aside: extremes are not used when the weather cell stands far above or below the spot.',
       'Pages without a GBIF key say why their records were not asked.',
       'Back on a phone returns to the catalogue row you left.'
     ]

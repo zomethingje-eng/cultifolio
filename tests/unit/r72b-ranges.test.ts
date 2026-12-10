@@ -127,7 +127,7 @@ describe('B4: the climate\'s reason names the records it read, on the species pa
     expect(c.status === 'none' ? c.detail : '').toBe('only 1 distinct land cell of the climate grid holds an in-range record placed to within 10 km; three are needed for an envelope'); // r72base: "... holds an in-range record; ..."
   });
   it('a stored reason of the old words is read so on both pages', () => {
-    expect(climateReason('only 1 distinct land cell of the climate grid holds an in-range record; three are needed for an envelope')).toBe('only 1 distinct land cell of the climate grid holds an in-range record placed to within 10 km; three are needed for an envelope');
+    expect(climateReason('only 1 distinct land cell of the climate grid holds an in-range record; three are needed for an envelope')).toBe('only 1 distinct land cell of the climate grid holds an in-range record placed to within 10\u00a0km; three are needed for an envelope');
     expect(climateReason('only 2 distinct land cells of the climate grid hold an in-range record placed to within 10 km; three are needed for an envelope')).toMatch(/hold an in-range record placed to within 10 km; three/);
     expect(readFileSync('src/routes/species/[slug]/+page.svelte', 'utf8')).toMatch(/sentence\(climateReason\(d\.climate\.detail\)/);
     expect(readFileSync('src/routes/plants/[acc]/+page.svelte', 'utf8')).toMatch(/climateReason\(dossier\.climate\.detail\)/);

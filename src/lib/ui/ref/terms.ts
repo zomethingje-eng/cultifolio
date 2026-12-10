@@ -21,8 +21,8 @@ export interface Term {
 
 export const TERMS: Record<TermKey, Term> = {
   coldFloor: { label: 'Cold floor', tip: 'The 1st-percentile night at a typical spot in the range, from NASA POWER, so one night in a hundred is colder.' },
-  dli: { label: 'DLI', tip: 'Daily light integral: the light a day delivers, in moles of photosynthetically active photons per square metre. The habitat\'s is the open sky\'s, converted at 2.07 mol of PAR per MJ, and says nothing of the shade a plant grows in.' },
-  cell: { label: 'Cell', tip: 'One square of the climate grid, 0.05° on a side: about 5.6 km north to south, and less east to west away from the equator.' },
+  dli: { label: 'DLI', tip: 'Daily light integral: the light a day delivers, in moles of photosynthetically active photons per square metre. The habitat\'s is the open sky\'s, converted at 2.07\u00a0mol of PAR per MJ, and says nothing of the shade a plant grows in.' },
+  cell: { label: 'Cell', tip: 'One square of the climate grid, 0.05° on a side: about 5.6\u00a0km north to south, and less east to west away from the equator.' },
   range: { label: 'Across the range', tip: 'Across every cell of the climate grid that holds the species\' wild records inside its range. A figure across the range is the median of those cells, with the 10th to 90th percentile span.' },
   typicalSpot: { label: 'A typical spot in the range', tip: 'The one cell whose coldest month\'s mean nightly low is nearest the median across the range. The daily extremes, which need one weather series, are read there.' },
   usda: {
@@ -40,7 +40,7 @@ export const TERMS: Record<TermKey, Term> = {
     tip: 'In Beck and others\' words (2018): "The Köppen-Geiger system classifies climate into five main classes and 30 sub-types. The classification is based on threshold values and seasonality of monthly air temperature and precipitation."',
     quoted: { from: 'Beck et al. 2018, Scientific Data 5, 180214', url: 'https://www.nature.com/articles/sdata2018214', read: '21 November 2026' }
   },
-  walterLieth: { label: 'Walter–Lieth diagram', tip: 'A chart of the habitat\'s median year: mean temperature and rain on one scale, 10 °C to 20 mm, rain over 100 mm at a tenth. A month whose rain curve falls under its temperature curve is arid.' },
+  walterLieth: { label: 'Walter–Lieth diagram', tip: 'A chart of the habitat\'s median year: mean temperature and rain on one scale, 10\u00a0°C to 20\u00a0mm, rain over 100\u00a0mm at a tenth. A month whose rain curve falls under its temperature curve is arid.' },
   researchGrade: {
     label: 'Research grade',
     tip: 'In iNaturalist\'s words: "Observations become Research Grade when the community agrees on species-level ID or lower." Such an observation has a date, a location and a photograph or sound, and is not of a captive or cultivated organism.',

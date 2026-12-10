@@ -37,7 +37,7 @@ function oneWetMonth(wet: number, mm: number): Record<string, number> {
 
 describe('the climate build keeps the median of the cells\' own years', () => {
   const lat = -24.877, lon = -70.504;
-  it('a range whose cells each have a wet month of their own: the median year adds to nothing, the cells\' median year to 60 mm', async () => {
+  it('a range whose cells each have a wet month of their own: the median year adds to nothing, the cells\' median year to 60\u00a0mm', async () => {
     const cells = new Map<string, ArrayBuffer>();
     const points: Array<[number, number]> = [];
     [[1, 60], [2, 60], [3, 60]].forEach(([wet, mm], k) => {
@@ -85,7 +85,7 @@ describe('each place the year\'s rain is shown names which figure it is', () => 
   });
   it("the chart's alternative names its total as the bars' own", () => {
     const g = climograph({ months, p10: months, p90: months, cells: 3 });
-    expect(g.alt).toContain('165 mm of rain in the median year (the twelve monthly medians added)'); // round sixty-seven (N11)
+    expect(g.alt).toContain('165\u00a0mm of rain in the median year (the twelve monthly medians added)'); // round sixty-seven (N11)
   });
   it('the export carries the cells\' percentiles and median after the columns it had', () => {
     const index = JSON.parse(readFileSync('fixtures/dossiers/index.json', 'utf8'));

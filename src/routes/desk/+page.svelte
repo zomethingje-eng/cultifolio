@@ -77,7 +77,7 @@
 
   const ago = (iso: string) => {
     const h = Math.round((Date.now() - Date.parse(iso)) / 3_600_000);
-    return h < 1 ? 'just now' : h < 48 ? `${h} h ago` : `${Math.round(h / 24)} d ago`;
+    return h < 1 ? 'just now' : h < 48 ? `${h}\u00a0h ago` : `${Math.round(h / 24)} d ago`;
   };
   const t = (c: number) => temp(c, units.current, 1);
 

@@ -1006,8 +1006,8 @@
             <tbody>
               <tr><th scope="row">Records</th><td><span class="num">{fmtN(lead.records)}</span> wild record{lead.records === 1 ? '' : 's'} in <span class="num">{fmtN(lead.cells)}</span> grid cell{lead.cells === 1 ? '' : 's'}, inside Kew's native range{#if lead.regions.length}{' '}({lead.regions.join(', ')}){/if}</td></tr>
               <tr><th scope="row">From</th><td>{#if lead.from.download}{#if lead.from.href}<a href={lead.from.href} rel="noopener">GBIF occurrence download</a>{:else}GBIF occurrence download{/if}{#if lead.from.day}{' '}of {dayWords(lead.from.day)}{/if}{:else}GBIF's occurrence search{#if lead.from.day}, asked {dayWords(lead.from.day)}{/if}{/if}</td></tr>
-              <tr><th scope="row">Temperatures</th><td>NASA POWER, daily, over {lead.years} years, at the grid cell of a typical spot{#if lead.place}{' '}({lead.place}){/if}{#if lead.lapseM}, corrected for {fmtN(Math.abs(lead.lapseM))} m of elevation{/if}</td></tr>
-              <tr><th scope="row">Counted only</th><td>records inside Kew's native range and placed to within 10 km; <a href="/about/how#records">the rules</a></td></tr>
+              <tr><th scope="row">Temperatures</th><td>NASA POWER, daily, over {lead.years} years, at the grid cell of a typical spot{#if lead.place}{' '}({lead.place}){/if}{#if lead.lapseM}, corrected for {fmtN(Math.abs(lead.lapseM))}&nbsp;m of elevation{/if}</td></tr>
+              <tr><th scope="row">Counted only</th><td>records inside Kew's native range and placed to within 10&nbsp;km; <a href="/about/how#records">the rules</a></td></tr>
             </tbody>
           </table>
           <p class="leadmore"><a href="/species/{lead.slug}">The whole page for <SpeciesName name={lead.name} /></a>{#if lead.slug !== 'welwitschia-mirabilis'} <span class="muted2">(a different species each day, from pages with a habitat climate and an open photograph)</span>{/if}</p>

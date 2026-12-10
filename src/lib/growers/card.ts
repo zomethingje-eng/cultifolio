@@ -112,8 +112,8 @@ export function factsLine(r: Report, temp: (c: number) => string): string[] {
   if (germ) out.push(germ);
   if (r.count?.alive != null) out.push(`${r.count.alive} plant${r.count.alive === 1 ? '' : 's'}`);
   if (r.count?.lost != null && r.count.of != null) out.push(`${r.count.lost} of ${r.count.of} lost`);
-  if (r.light?.hours != null) out.push(`${r.light.hours} h of light`);
-  if (r.light?.ppfd != null) out.push(`${r.light.ppfd} µmol/m²/s at the plant`);
+  if (r.light?.hours != null) out.push(`${r.light.hours}\u00a0h of light`);
+  if (r.light?.ppfd != null) out.push(`${r.light.ppfd}\u00a0µmol/m²/s at the plant`);
   // A report of format 1 or 2 keeps its figure, its basis said in full (65.8: "(middle of 3)" said nothing).
   if (r.watered) out.push(`watered every ${r.watered.medianDays} days, the middle of the last ${r.watered.gaps} gaps when written`);
   const dry = r.dryMonths ?? r.watered?.dryMonths;

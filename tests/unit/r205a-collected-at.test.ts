@@ -56,9 +56,9 @@ describe('2. what the record holds', () => {
   it('a point only whole, the words in the reader\'s units', () => {
     expect(collectedAtOf({ collLat: -25.41 })).toEqual({ locality: null, lat: null, lon: null, altM: null });
     const c = collectedAtOf({ locality: ' N of Taltal, Chile ', collLat: -25.41, collLon: -70.48, collAltM: 300 });
-    expect(collectedAtWords(c, 'metric')).toBe('N of Taltal, Chile (25.41° S, 70.48° W; 300 m)');
-    expect(collectedAtWords(c, 'us')).toBe('N of Taltal, Chile (25.41° S, 70.48° W; 984 ft)');
-    expect(collectedAtWords(collectedAtOf({ collAltM: 1200 }), 'metric')).toBe('1,200 m');
+    expect(collectedAtWords(c, 'metric')).toBe('N of Taltal, Chile (25.41° S, 70.48° W; 300\u00a0m)');
+    expect(collectedAtWords(c, 'us')).toBe('N of Taltal, Chile (25.41° S, 70.48° W; 984\u00a0ft)');
+    expect(collectedAtWords(collectedAtOf({ collAltM: 1200 }), 'metric')).toBe('1,200\u00a0m');
     expect(collectedAtWords(collectedAtOf({}), 'metric')).toBeNull();
     expect(collectedAtOf({ collAltM: 12000 }).altM).toBeNull();
   });

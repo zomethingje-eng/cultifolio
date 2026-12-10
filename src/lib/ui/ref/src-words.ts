@@ -7,12 +7,17 @@ import type { Units } from '$core/units';
  * as two years. A count of four figures or more followed by its noun gets its separators (never a year: a year is not
  * followed by a unit or a count's noun); in °F and inches the elevation is given in feet with the metres kept.
  */
-const COUNTED = /\b(\d{4,})(?= (?:m\b|km\b|distinct\b|grid\b|cells?\b|areas?\b|records?\b|in-range\b|openly\b|of the\b))/g;
+const COUNTED = /\b(\d{4,})(?=\s(?:m\b|km\b|distinct\b|grid\b|cells?\b|areas?\b|records?\b|in-range\b|openly\b|of the\b))/g;
+/**
+ * A figure and its unit in a stored sentence (round 246): the dossiers were written with a plain space, so the page joins
+ * them with the no-break space as it prints them, and "2,013" never ends a line with "m" on the next.
+ */
+const FIGURE_UNIT = /(\d) (m|km|mm|°C)(?![\p{L}\d/²])/gu;
 
 export function srcWords(s: string, u: Units = 'metric'): string {
   let out = s.replace(COUNTED, (n) => Number(n).toLocaleString('en-GB'));
-  if (u === 'us') out = out.replace(/\b([\d,]+) m \(cell mean\)/g, (_, m: string) => `${Math.round(Number(m.replace(/,/g, '')) * 3.28084).toLocaleString('en-GB')} ft (${m} m, cell mean)`);
-  return out;
+  if (u === 'us') out = out.replace(/\b([\d,]+)\sm \(cell mean\)/g, (_, m: string) => `${Math.round(Number(m.replace(/,/g, '')) * 3.28084).toLocaleString('en-GB')}\u00a0ft (${m}\u00a0m, cell mean)`);
+  return out.replace(FIGURE_UNIT, '$1\u00a0$2');
 }
 
 /** A count in a sentence, with its separators: "1,703". */

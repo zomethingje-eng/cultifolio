@@ -43,7 +43,7 @@ describe('M1: every printed USDA sum is true, and its zone follows from the °F 
   it('the review\'s two: −12.24 °C is 10.04 °F, zone 8a (it printed 10.0 °F, zone 7b); 4.44 °C is 39.92 °F, zone 10b', () => {
     expect(usdaOfShown(-12.24)).toEqual({ c: -12.2, f: 10.04, fText: '10.04', zone: '8a' });
     expect(usdaOfShown(4.44)).toMatchObject({ c: 4.4, f: 39.92, fText: '39.92', zone: '10b' });
-    expect(usdaRange('10b')).toBe('35 to 40 °F');
+    expect(usdaRange('10b')).toBe('35 to 40\u00a0°F');
     // An edge exactly: 10.0 °C is 50 °F, the first of 12a; 9.9 °C is 49.82 °F, 11b.
     expect(usdaOfShown(10)).toMatchObject({ fText: '50.0', zone: '12a' });
     expect(usdaOfShown(9.9)).toMatchObject({ fText: '49.82', zone: '11b' });
@@ -67,7 +67,7 @@ describe('S7: the RHS band on an edge, as /about/how now says it', () => {
     expect(rhsBand(-5)).toBe('H3');
     expect(rhsBand(-20)).toBe('H6');
     const how = readFileSync('src/routes/about/how/+page.svelte', 'utf8');
-    expect(how).toContain("A figure on a band's edge is in the warmer band, but for 15.0 °C, which is H1b, since H1a is warmer than 15 °C.");
+    expect(how).toContain("A figure on a band's edge is in the warmer band, but for 15.0&nbsp;°C, which is H1b, since H1a is warmer than 15&nbsp;°C.");
   });
 });
 

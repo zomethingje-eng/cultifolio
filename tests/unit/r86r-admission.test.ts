@@ -63,7 +63,8 @@ describe('1. one admission policy', () => {
   it('/about/how says the policy: every sentence of it is on the page, so the page changes when the rule does', () => {
     const how = aboutText('how') + ' ' + aboutText('glossary'); // round 198: the glossary's two entries on its own page
     const w = policyWords(ADMISSION_POLICY);
-    for (const [k, s] of Object.entries(w)) expect(how, k).toContain(s);
+    // Round 246: the code joins a figure and its unit with a no-break space, the page with &nbsp;, which the page's text reads as a space.
+    for (const [k, s] of Object.entries(w)) expect(how, k).toContain(s.replace(/\u00a0/g, ' '));
     // Round eighty-six (final review): a record on a native minor island needs no country, so the summary says so; the
     // coast reach takes only a record stating the region's country, so the glossary says so.
     expect(w.summary).toContain("unless it lies on one of Natural Earth's minor islands placed in that region and states no other country");

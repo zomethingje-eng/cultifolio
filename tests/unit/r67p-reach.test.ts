@@ -96,7 +96,7 @@ describe('the words: a refusal as a refusal, a limit as a limit, only silence as
     const at = Date.now();
     const u = (kind: 'refused' | 'limited' | 'unread' | 'unreachable', reason: string | null, retryAfter: number | null) => ({ failed: true as const, kind, status: null, reason, retryAfter, at });
     expect(unreachedClause(u('limited', 'too many requests from this address; wait and try again', 30), 'the species sheets', at)).toBe('the server refused the species sheets for now: this address has asked too often; it can be asked again in 30 s');
-    expect(unreachedClause(u('limited', 'too many requests from this network; wait and try again', 120), 'the species sheets', at)).toBe('the server refused the species sheets for now: this network has asked too often; it can be asked again in 2 min');
+    expect(unreachedClause(u('limited', 'too many requests from this network; wait and try again', 120), 'the species sheets', at)).toBe('the server refused the species sheets for now: this network has asked too often; it can be asked again in 2\u00a0min');
     expect(unreachedClause(u('refused', 'Not for this site.', null), 'the species sheets', at)).toBe('the server refused the species sheets just now (not for this site)');
     expect(unreachedClause(u('unread', 'The species sheets could not all be read just now.', 30), 'the species sheets', at)).toBe('the species sheets could not be read just now; it can be asked again in 30 s');
     expect(unreachedClause(u('unreachable', null, null), 'the species sheets', at)).toBe('the species sheets did not answer');
