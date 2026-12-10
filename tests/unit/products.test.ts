@@ -20,6 +20,7 @@ import { GET as rowsGET } from '../../src/routes/api/rows/+server';
 import { GET as sheetsGET } from '../../src/routes/api/sheets/+server';
 import { resetRateLimits } from '$lib/server/sync';
 import { gbifPage } from '../../src/lib/core/page-id';
+import { atWindowStart } from './helpers/window-start';
 
 const GENERA = ['Aloe', 'Copiapoa', 'Conophytum', 'Haworthia', 'Lithops', 'Mammillaria', 'Echeveria', 'Gasteria', 'Tulista', 'Welwitschia'];
 const index = (n: number): IndexEntry[] =>
@@ -295,15 +296,9 @@ describe('the Worker and the manifest', () => {
     const platform = platformWith(store);
     const r = await call(searchGET as never, `/api/search?q=cop&c=${manifest.id}`, platform);
     expect(((await r.json()) as IndexEntry[]).length).toBe(6);
-    // The rate is counted in fixed windows of the clock (rateLimit in $lib/server/sync): under a whole run's load the 70
-    // calls once crossed a window's edge, the count began again and the last answer was a 200 (round 246's gate a, 9
-    // December 2026). The clock is held at a window's start, an hour's, which every window divides, for the calls.
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(Math.ceil(Date.now() / 3_600_000) * 3_600_000 + 1);
+    atWindowStart(); // the rate counts in ten-minute windows of the clock: under the gate's load the 70 calls once crossed one (round 246's gate a)
     let last: Response | null = null;
-    try {
-      for (let i = 0; i < 70; i++) { last = await call(searchGET as never, `/api/search?q=cop&c=${manifest.id}`, platform); if (last.status !== 200) break; }
-    } finally { vi.useRealTimers(); }
+    for (let i = 0; i < 70; i++) { last = await call(searchGET as never, `/api/search?q=cop&c=${manifest.id}`, platform); if (last.status !== 200) break; }
     expect(last!.status).toBe(429);
     expect(last!.headers.get('retry-after')).toBeTruthy();
   });

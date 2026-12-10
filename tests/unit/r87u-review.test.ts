@@ -43,6 +43,7 @@ import { load as familyLoad } from '../../src/routes/family/[slug]/+page.server'
 import { GET as csvGet } from '../../src/routes/browse/csv/+server';
 import { GET as suggestGet } from '../../src/routes/api/suggest/+server';
 import { handleError } from '../../src/hooks.server';
+import { atWindowStart } from './helpers/window-start';
 
 const thumb = (k: number) => `https://inaturalist-open-data.s3.amazonaws.com/photos/${k}/medium.jpg`;
 const e = (k: number, name: string, origin: string[], o: Partial<IndexEntry> = {}): IndexEntry => ({ key: `k${k}`, gbif: 9000 + k, slug: slugify(name), name, family: 'Apocynaceae', origin, photos: 4, open: 3, climate: 'ok', thumb: thumb(k), credit: 'CC BY, someone', changed: 20765, ...o });
@@ -202,6 +203,7 @@ describe('r87u S4 and S5: the browse pages\' caching, counting and one spelling'
     }
   });
   it('every browse page\'s render is counted under `render`', async () => {
+    atWindowStart(); // round 248: the walk counted in one rate window, not across a boundary of the clock
     for (const [path, load, params] of pages) {
       resetRateLimits();
       const platform = indexOnly(IDX); // its own counters' store, so one page's count is not the next one's
@@ -210,6 +212,7 @@ describe('r87u S4 and S5: the browse pages\' caching, counting and one spelling'
     }
   });
   it('the CSV of results is counted with the whole index; its file of sources as a page', async () => {
+    atWindowStart(); // round 248: the walk counted in one rate window, not across a boundary of the clock
     const platform = indexOnly(IDX);
     for (let i = 0; i < RATE.index.limit; i++) expect((await csvGet(ev(platform, '/browse/csv?g=hoodia', {}, '192.0.2.50'))).status).toBe(200);
     expect((await csvGet(ev(platform, '/browse/csv?g=hoodia', {}, '192.0.2.50'))).status).toBe(429);

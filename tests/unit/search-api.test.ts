@@ -5,6 +5,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { GET, _MAX_HITS as MAX_HITS } from '../../src/routes/api/search/+server';
 import { resetRateLimits, RATE } from '$lib/server/sync';
+import { atWindowStart } from './helpers/window-start';
 
 const kv = () => { const m = new Map<string, string>(); return { get: async (k: string) => m.get(k) ?? null, put: async (k: string, v: string) => void m.set(k, v) }; };
 const noStatic = (async () => new Response('', { status: 404 })) as typeof fetch;
@@ -41,6 +42,7 @@ describe('/api/search', () => {
     expect(((await (await call('q=copiapoa&n=1&c=fixture')).json()) as unknown[]).length).toBe(1);
   });
   it('is rate-limited per address', async () => {
+    atWindowStart(); // round 248: the walk counted in one rate window, not across a boundary of the clock
     for (let i = 0; i < RATE.search.limit; i++) await call('q=a&c=fixture', '9.9.9.9');
     expect((await call('q=a&c=fixture', '9.9.9.9')).status).toBe(429);
     expect((await call('q=a&c=fixture', '9.9.9.8')).status).toBe(200);

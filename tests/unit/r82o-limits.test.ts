@@ -62,6 +62,7 @@ describe('r82o limits 2: no GET on the vault route', () => {
 
 describe('r82o limits 3: Compare is counted under the render bucket', () => {
   it('past the bucket\'s allowance from one address, /compare and its data are 429, and a page outside the bucket still answers', async () => {
+    atWindowStart(); // round 248: the walk counted in one rate window, not across a boundary of the clock
     const platform = {};
     const call = (path: string, isDataRequest = false) => handle({
       event: { url: new URL('http://x' + path), request: new Request('http://x' + path), cookies: { get: () => undefined }, platform, locals: {}, isDataRequest, getClientAddress: () => '198.51.100.7', fetch } as never,

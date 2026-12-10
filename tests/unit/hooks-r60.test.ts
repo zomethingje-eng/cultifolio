@@ -7,6 +7,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { handle, _foreignWrite } from '../../src/hooks.server';
 import { resetRateLimits, RATE } from '$lib/server/sync';
+import { atWindowStart } from './helpers/window-start';
 
 function world() {
   const store = new Map<string, Response>();
@@ -62,6 +63,7 @@ describe('the page cache (round sixty)', () => {
     expect(w.store.size).toBe(0);
   });
   it('renders the cache cannot hold (a data request, `?was=`, an uncached HEAD) are counted under `render`; a GET that is held once rendered is not', async () => {
+    atWindowStart(); // round 248: the walk counted in one rate window, not across a boundary of the clock
     const w = world();
     let refused = 0;
     for (let i = 0; i < RATE.render.limit + 3; i++) {
