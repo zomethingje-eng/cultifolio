@@ -917,18 +917,18 @@
       {#if d.summary || refused('wikipedia')}<div class="whatq">
         {#if d.summary}<p class="whattext">{whatCut.head}{#if whatCut.rest}{' '}<span id="what-rest" hidden={!whatOpen}>{whatCut.rest}</span>{' '}<button type="button" class="linkish" aria-expanded={whatOpen} aria-controls="what-rest" onclick={() => (whatOpen = !whatOpen)}>{whatOpen ? 'less' : 'more'}</button>{/if}</p>
           <!-- Rule 4: the source's name, the licence's name and its link stay outside the fold; the revision, the day and any redirect inside. -->
-          <p class="small muted" id="summary-source">Quoted from <a href={d.summary.url} rel="noopener">Wikipedia, "{d.summary.title}"</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener license">{d.summary.licence}</a>{#if d.summary.removed?.length}, {debrisWords(d.summary.removed)}{/if}{' · '}<button type="button" class="linkish" aria-expanded={revOpen} aria-controls="summary-rev" onclick={() => (revOpen = !revOpen)}>revision and day read</button><span id="summary-rev" hidden={!revOpen}>{' '}({summaryWhat(d.summary).replace(/^,\s*/, '')}{#if summaryRev.rev}{summaryWhat(d.summary) ? ', ' : ''}{#if summaryRev.href}<a href={summaryRev.href} rel="noopener">revision {summaryRev.rev}</a>{:else}revision {summaryRev.rev}{/if}{/if}{#if summaryRev.day}, read <span class="nobr">{summaryRev.day}</span>{/if}{#if summaryOlderName(d.summary.title, d.name)}; {summaryOlderName(d.summary.title, d.name)}{:else if sumRoute}; {#if sumRoute.route}{sumRoute.route}{:else}its title is not this plant's name, and the build quotes such an article only on a stated proof (<a class="help" href="/about/how#summary">which</a>){/if}{/if})</span>{#if excerpt?.more || d.summary.cut}{' · '}<a class="more" href={d.summary.url} rel="noopener">More on Wikipedia ›</a>{/if}</p>
+          <p class="small muted" id="summary-source">Quoted from <a href={d.summary.url} rel="noopener">Wikipedia, "{d.summary.title}"</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener license">{d.summary.licence}</a>{#if d.summary.removed?.length}, {debrisWords(d.summary.removed)}{/if}{' · '}<button type="button" class="linkish" aria-expanded={revOpen} aria-controls="summary-rev" onclick={() => (revOpen = !revOpen)}>revision and day read</button><span id="summary-rev" hidden={!revOpen}>{' '}({summaryWhat(d.summary).replace(/^,\s*/, '')}{#if summaryRev.rev}{summaryWhat(d.summary) ? ', ' : ''}{#if summaryRev.href}<a href={summaryRev.href} rel="noopener">revision {summaryRev.rev}</a>{:else}revision {summaryRev.rev}{/if}{/if}{#if summaryRev.day}, read <span class="nobr">{summaryRev.day}</span>{/if}{#if summaryOlderName(d.summary.title, d.name)}; {summaryOlderName(d.summary.title, d.name)}{:else if sumRoute}; {#if sumRoute.route}{sumRoute.route}{:else}its title is not this plant's name, and the build quotes such an article only on a stated proof (<a class="help" href="/about/how#summary">which</a>){/if}{/if})</span>{#if excerpt?.more || d.summary.cut}{' · '}<a class="more hit" href={d.summary.url} rel="noopener">More on Wikipedia ›</a>{/if}</p>
           {#if conserveSaid}<p class="small muted" id="summary-conserve">On its conservation status, see <a href="#conservation">The record</a>: {conserveSaid}.</p>{/if}
         {:else if refused('wikipedia')}<div class="notice"><b>{d.upstream['wikipedia']?.status === 'skipped' ? 'Not asked.' : 'Not checked.'}</b> Wikipedia {notAnswered(d.upstream['wikipedia']?.status)} when this page was built. Not a statement that it has no article.</div>
         {/if}
       </div>{/if}
       <dl class="whatlist">
-        {#if d.name.family}<div><dt>Family</dt><dd><a href="/family/{slugify(d.name.family)}">{d.name.family}</a></dd></div>{/if}
+        {#if d.name.family}<div><dt>Family</dt><dd><a class="hit" href="/family/{slugify(d.name.family)}">{d.name.family}</a></dd></div>{/if}
         <div><dt>Described by</dt><dd>{d.name.authorship ?? (isAutonymName(d.name.scientific) ? 'no author of its own: an autonym, named by its species' : 'authorship not stated by the backbone')}</dd></div>
-        <div><dt>Native to</dt><dd>{#if d.distribution.native.length}{#each d.distribution.native as r, i (r.name)}<span class="foldrest" hidden={i >= FOLD_AT && !listsOpen.native}>{i ? ', ' : ''}{#if regionHref(r.name)}<a href={regionHref(r.name)}>{unitName(r.name)}</a>{:else}{unitName(r.name)}{/if}</span>{/each}{@render more('native', d.distribution.native.length)}{asCultigen}{#if (d.name as { kew?: { file?: string } }).kew?.file}<span class="src">{' · '}Kew's World Checklist, file of {(d.name as { kew?: { file?: string } }).kew?.file}</span>{:else}<span class="src">{' · '}{d.distribution.source}</span>{/if}{:else}<span class="src">{distWords}</span>{/if}</dd></div>
+        <div><dt>Native to</dt><dd>{#if d.distribution.native.length}{#each d.distribution.native as r, i (r.name)}<span class="foldrest" hidden={i >= FOLD_AT && !listsOpen.native}>{i ? ', ' : ''}{#if regionHref(r.name)}<a class="hit" href={regionHref(r.name)}>{unitName(r.name)}</a>{:else}{unitName(r.name)}{/if}</span>{/each}{@render more('native', d.distribution.native.length)}{asCultigen}{#if (d.name as { kew?: { file?: string } }).kew?.file}<span class="src">{' · '}Kew's World Checklist, file of {(d.name as { kew?: { file?: string } }).kew?.file}</span>{:else}<span class="src">{' · '}{d.distribution.source}</span>{/if}{:else}<span class="src">{distWords}</span>{/if}</dd></div>
         {#if d.distribution.kew?.lifeform}<div><dt>Life form</dt><dd>“{d.distribution.kew.lifeform}”<span class="src">{' · '}in Kew's words</span></dd></div>{/if}
-        {#if sheet.arch}<div><dt>Group</dt><dd><a class="grouped" id="group-chip" href="#s-cultivation">{groupLine(sheet.arch)}</a></dd></div>{/if}
-        {#if !(collection.ready && mine.length)}<div><dt>Your plants</dt><dd><a href="/plants/new?{addQuery}" onclick={(e) => addLeavesExample(e, `/plants/new?${addQuery}`)}>Add one</a>{#if data.siblings.length || data.near.length}{' · '}<a href="#s-related">related species</a>{/if}</dd></div>{/if}
+        {#if sheet.arch}<div><dt>Group</dt><dd><a class="grouped hit" id="group-chip" href="#s-cultivation">{groupLine(sheet.arch)}</a></dd></div>{/if}
+        {#if !(collection.ready && mine.length)}<div><dt>Your plants</dt><dd><a class="hit" href="/plants/new?{addQuery}" onclick={(e) => addLeavesExample(e, `/plants/new?${addQuery}`)}>Add one</a>{#if data.siblings.length || data.near.length}{' · '}<a class="hit" href="#s-related">related species</a>{/if}</dd></div>{/if}
       </dl>
     </div>
     {#if cited}<p class="small muted" id="kew-cited">{cited}</p>{/if}
@@ -936,7 +936,7 @@
 
   {#if data.genusRecord?.status === 'ok' && data.genusRecord.summary && !genusRepeats}
     <h2 class="sec" id="s-genus">About the genus · <i>{genusName}</i></h2>
-    <div class="sumbody"><p>{genusExcerpt?.text}{#if genusExcerpt?.more}{' '}<a class="more" href={data.genusRecord.summary.url} rel="noopener">More on Wikipedia ›</a>{/if}</p></div>
+    <div class="sumbody"><p>{genusExcerpt?.text}{#if genusExcerpt?.more}{' '}<a class="more hit" href={data.genusRecord.summary.url} rel="noopener">More on Wikipedia ›</a>{/if}</p></div>
     <p class="small muted">Quoted from <a href={data.genusRecord.summary.url} rel="noopener">Wikipedia, "{data.genusRecord.summary.title}"</a>{summaryWhat(data.genusRecord.summary)}{#if genusRev.rev}, {#if genusRev.href}<a href={genusRev.href} rel="noopener">revision {genusRev.rev}</a>{:else}revision {genusRev.rev}{/if}{/if}{#if genusRev.day}, read <span class="nobr">{genusRev.day}</span>{/if}, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener license">{data.genusRecord.summary.licence}</a>.</p>
   {:else if data.genusRecord && ['refused', 'error', 'skipped'].includes(data.genusRecord.status as string)}
     <!-- The build wrote 'refused' for a refusal and for an error alike, and the detail says which ("refused: …" or
@@ -993,7 +993,7 @@
     {#if koppenShown}
       <details class="figures" id="climate-class-fold">
         <summary>Climate class and the Walter–Lieth diagram</summary>
-        <Koppen koppen={d.koppen} months={d.climate.months} cells={d.climate.cells} areas={!!coarse} src={d.climate.src.normals} units={u} />
+        <Koppen koppen={d.koppen} months={d.climate.months} cells={d.climate.cells} areas={!!coarse} src={srcWords(d.climate.src.normals)} units={u} />
       </details>
     {/if}
     <!-- "Figures by month" is the year panel's Table since round 118 (SPECIES 19). -->
@@ -1022,7 +1022,7 @@
       {:else}Each figure is the median across the {count(d.climate.cells)} grid <Term k="cell">cells</Term> {#if d.climate.seaCells}on land that hold in-range records ({count(d.climate.records)} records in those cells; {d.climate.seaCells} more {d.climate.seaCells === 1 ? 'cell holds' : 'cells hold'} records but no land by the elevation layer, so those records sit at sea and the {d.climate.seaCells === 1 ? 'cell is' : 'cells are'} left out){:else}holding the {count(d.climate.records)} in-range records{/if}, with the <Term k="range">10th–90th percentile span</Term> across those cells under it where it differs. A dash is a month one or more of those cells has no figure for in the grid (a variable CHELSA does not carry there), so no median is taken rather than one over fewer cells. Extremes and elevation were read at <Term k="typicalSpot">a typical spot in the range</Term>, cell {d.climate.cell} ({d.climate.at.lat}, {d.climate.at.lon}).{/if}
       {#if d.climate.extremes}Over {d.climate.extremes.years} years there: absolute minimum {temp(d.climate.extremes.minAbs, u, 1)}, 1st-percentile night {temp(d.climate.extremes.minP01, u, 1)}, 99th-percentile day {temp(d.climate.extremes.maxP99, u, 1)}.{/if}{#if u === 'us'}{' '}Shown in Fahrenheit and inches; the sources measure in °C and mm.{/if}
       The small charts under the year are each scaled to this species, from the lowest to the highest figure each draws (its 10th to 90th percentile included), and never tighter than {SPAN_WORDS}. Each prints its scale's two ends at its right edge.
-      Normals: {d.climate.src.normals}. Across the range: {srcWords(rangeWords(d.climate.src.envelope))}.{#if d.climate.src.extremes}{' '}Extremes: {srcWords(d.climate.src.extremes)}.{/if}{#if d.climate.src.elevation}{' '}Elevation: {srcWords(d.climate.src.elevation, u)}.{/if}
+      Normals: {srcWords(d.climate.src.normals)}. Across the range: {srcWords(rangeWords(d.climate.src.envelope))}.{#if d.climate.src.extremes}{' '}Extremes: {srcWords(d.climate.src.extremes)}.{/if}{#if d.climate.src.elevation}{' '}Elevation: {srcWords(d.climate.src.elevation, u)}.{/if}
       </div>
     </details>
   {:else}
@@ -1171,7 +1171,7 @@
     {/if}
     {#if sheetCards.length || sheet.arch}
       <!-- One account of the method per section, closed: the grey "by rule" lines under every block are gone (round sixty; visitor 2). -->
-      {#if gReports}<p class="cultgrow" id="cultivation-growers"><a href="#s-growers">{gReports} {gReports === 1 ? "grower's report" : "growers' reports"} on what they do ›</a></p>{/if}
+      {#if gReports}<p class="cultgrow" id="cultivation-growers"><a href="#s-growers" class="hit">{gReports} {gReports === 1 ? "grower's report" : "growers' reports"} on what they do ›</a></p>{/if}
       <details class="why howmade">
         <summary>How this section is made</summary>
         <div class="whybody">
@@ -1324,7 +1324,7 @@
   <div class="links">
     {#if registersNotChecked(d.upstream)}<NotChecked inline what="Registers" why={registersNotChecked(d.upstream) ?? ''} />{/if}
     {#each Object.entries(d.links) as [k, url]}
-      <a href={url} rel="noopener">{k === 'gbif' ? 'GBIF' : k === 'powo' ? 'POWO' : k === 'ipni' ? 'IPNI' : k === 'wfo' ? 'WFO' : k === 'wikidata' ? 'Wikidata' : k === 'wikipedia' ? 'Wikipedia' : k === 'inat' ? 'iNaturalist' : k.toUpperCase()}</a>
+      <a class="hit" href={url} rel="noopener">{k === 'gbif' ? 'GBIF' : k === 'powo' ? 'POWO' : k === 'ipni' ? 'IPNI' : k === 'wfo' ? 'WFO' : k === 'wikidata' ? 'Wikidata' : k === 'wikipedia' ? 'Wikipedia' : k === 'inat' ? 'iNaturalist' : k.toUpperCase()}</a>
     {/each}
     {#if hybrid?.kewLinked}<span class="faint small" id="hybrid-links">POWO and IPNI by the numbers of Kew's entry for this hybrid</span>{/if}
   </div>
@@ -1378,7 +1378,7 @@
   <section class="cite" aria-labelledby="cite-h">
     <h2 class="sec" id="cite-h">Cite this page</h2>
     <p class="citetext" id="cite-text">{citeText}</p>
-    <p class="small"><button type="button" class="linkish" onclick={copyCite}>{citeCopied ? 'Copied' : 'Copy'}</button> · <a href="/api/dossier/{d.key}">The page's data (JSON)</a></p>
+    <p class="small"><button type="button" class="linkish" onclick={copyCite}>{citeCopied ? 'Copied' : 'Copy'}</button> · <a class="hit" href="/api/dossier/{d.key}">The page's data (JSON)</a></p>
     <PageProblem slug={d.slug} name={d.name.scientific} photos={photos.flatMap((p) => (p.src === 'user' ? [] : [{ src: p.src, id: p.id, credit: p.attribution, thumb: p.thumb }]))} />
   </section>
   <Provenance dossier={d} datasets={data.datasets} />
@@ -1680,9 +1680,9 @@
        tall, the value at least 24 px wide; the trail's family and genus take 44 px as an invisible margin. */
     .chip { min-height: var(--tap); }
     .chip > a { position: relative; display: inline-block; min-width: 24px; text-align: center; }
-    .chip > a::after, .spcrumb .trail a::after, .yougrow1 a::after { content: ''; position: absolute; left: -2px; right: -2px; top: 50%; height: var(--tap); transform: translateY(-50%); }
+    .chip > a::after, .spcrumb .trail a::after, .yougrow1 a::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(calc(100% + 4px), var(--tap)); height: var(--tap); transform: translate(-50%, -50%); }
     .spcrumb .trail a, .yougrow1 a { position: relative; } /* the plant numbers in "You grow" too (r81u 5) */
-    nav.tabs a { min-height: var(--tap); }
+    nav.tabs a { min-height: var(--tap); min-width: var(--tap); justify-content: center; } /* "Names" was 43 px wide (round 247) */
     .links a { min-height: var(--tap); display: inline-flex; align-items: center; }
   }
 

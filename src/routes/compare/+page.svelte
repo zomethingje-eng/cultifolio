@@ -252,7 +252,7 @@
       {#each cols as c (c.d.key)}
         <div class="cell" role="cell">
           {#if c.ok && c.d.climate.status === 'ok'}
-            <a class="small" href="/species/{c.d.slug}#s-climate">Chart on its page<span class="visually-hidden">: {c.d.name.scientific}</span> ›</a>
+            <a class="small hit" href="/species/{c.d.slug}#s-climate">Chart on its page<span class="visually-hidden">: {c.d.name.scientific}</span> ›</a>
           {:else}
             <!-- The words end their own sentence: a full stop added here made "built.." (round sixty-seven; triage-66 P5, S-F11). -->
             <div class="none small muted">{ended(climateWord(c.d))}</div>

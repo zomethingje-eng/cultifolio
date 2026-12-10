@@ -181,7 +181,7 @@
   {#if cards === null}
     <p class="gempty" id="growers-unread">The growers' reports could not be read just now. The rest of the page is unaffected; they are asked again on the next visit.</p>
   {:else if !list.length && !guide && !own}
-    <div class="gempty" id="growers-none">{#if relatives && relatives.n > 0}<p id="growers-relatives"><b>No report on this species yet.</b> {relatives.n} report{relatives.n === 1 ? '' : 's'} on other <i>{relatives.genus}</i>, each on its own species' page. <a href={relatives.href}>See them ›</a></p>{:else}<p><b>No reports yet, and no guide covers this species.</b> If you grow it, a report from your own plant's record takes a few minutes, and a loss is worth as much as a success.</p>{/if}<p class="small"><a href="/growers">How this works ›</a></p></div>
+    <div class="gempty" id="growers-none">{#if relatives && relatives.n > 0}<p id="growers-relatives"><b>No report on this species yet.</b> {relatives.n} report{relatives.n === 1 ? '' : 's'} on other <i>{relatives.genus}</i>, each on its own species' page. <a href={relatives.href} class="hit">See them ›</a></p>{:else}<p><b>No reports yet, and no guide covers this species.</b> If you grow it, a report from your own plant's record takes a few minutes, and a loss is worth as much as a success.</p>{/if}<p class="small"><a href="/growers" class="hit">How this works ›</a></p></div>
   {:else}
     {#if list.length < SHOW_FROM}
       <p class="gcount small" id="growers-count"><b>{list.length} report{list.length === 1 ? '' : 's'} from {tally.growers} grower{tally.growers === 1 ? '' : 's'}.</b> Counts across growers appear here from the third report.</p>
@@ -224,7 +224,7 @@
         {@const why = order === 'nearest' ? nearness(c.report as Report).why.join(' · ') || 'nothing in common with your conditions' : null}
         <div class="rc" class:third={i === 2}><ReportCard report={c.report as Report} grower={c.grower} photo={c.photo} posted={c.posted} updated={c.updated} rid={c.rid} helpful={c.helpful} {temp} {why} tally={tallies[c.grower.id] ?? null} /></div>
       {/each}
-      {#if ordered.length > 3}<p class="small"><a href="/growers/reports?species={speciesKey}" id="growers-all">All {ordered.length} reports ›</a></p>{:else if ordered.length === 3}<p class="small phoneall"><a href="/growers/reports?species={speciesKey}">All 3 reports ›</a></p>{/if}
+      {#if ordered.length > 3}<p class="small"><a href="/growers/reports?species={speciesKey}" id="growers-all" class="hit">All {ordered.length} reports ›</a></p>{:else if ordered.length === 3}<p class="small phoneall"><a href="/growers/reports?species={speciesKey}" class="hit">All 3 reports ›</a></p>{/if}
     {/if}
 
     <div class="gside">
@@ -233,18 +233,18 @@
         {#if guide}
           <h3 class="gh3"><a href="/guides/{guide.name}">{guide.title}</a></h3>
           <p class="small muted">By {guide.by} · {settingWords(guide.setting)} · {guide.years} year{guide.years === 1 ? '' : 's'} growing it · {guide.updated ?? guide.written}</p>
-          <p class="small"><a href="/guides/{guide.name}">Read the guide ›</a></p>
+          <p class="small"><a href="/guides/{guide.name}" class="hit">Read the guide ›</a></p>
         {:else}
           <h3 class="gh3">Signed guide</h3>
           <p class="small"><b>None covers this species.</b> A guide is a longer account of one species, or of a group grown alike, written and signed by a named grower.</p>
-          <p class="small"><a href="/guides">All guides ›</a></p>
+          <p class="small"><a href="/guides" class="hit">All guides ›</a></p>
         {/if}
       </div>
       <div class="gcard" id="growers-how">
         <span class="pill">How this works</span>
         <h3 class="gh3">What appears here, and what does not</h3>
         <p class="small">Reports and guides only. A grower's first report is read by the editor before it appears. Nobody tests what a report says. There are no comments: a grower who sees it differently writes their own.</p>
-        <p class="small"><a href="/growers">The rules in full ›</a></p>
+        <p class="small"><a href="/growers" class="hit">The rules in full ›</a></p>
       </div>
     </div>
   {/if}

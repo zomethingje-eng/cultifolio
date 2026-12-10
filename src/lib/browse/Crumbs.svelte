@@ -11,7 +11,7 @@
 <nav class="crumbs plain" aria-label="Where this page is">
   <ol>
     {#each parts as p, i}
-      <li>{#if i}<span aria-hidden="true">›</span>{/if}{#if p.href && i < parts.length - 1}<a href={p.href}>{#if p.italic}<i>{p.label}</i>{:else}{p.label}{/if}</a>{:else}<span aria-current="page">{#if p.italic}<i>{p.label}</i>{:else}{p.label}{/if}</span>{/if}</li>
+      <li>{#if i}<span aria-hidden="true">›</span>{/if}{#if p.href && i < parts.length - 1}<a class="hit" href={p.href}>{#if p.italic}<i>{p.label}</i>{:else}{p.label}{/if}</a>{:else}<span aria-current="page">{#if p.italic}<i>{p.label}</i>{:else}{p.label}{/if}</span>{/if}</li>
     {/each}
   </ol>
 </nav>

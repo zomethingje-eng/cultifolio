@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { srcWords } from './src-words';
   /**
    * The six answers on a species page's first screen (round 114, SPECIES 18 c; as cards since round 156, the look hand-off's
    * 50): Cold, Heat, Rain, Light, Air and Ground, the same six in the same order on every page, on the sunk band under the
@@ -244,8 +245,8 @@
             {#if six.cold.floor != null && six.cold.coolest.p10 != null && six.cold.coolest.p90 != null && six.cold.coolest.p90 - six.cold.coolest.p10 > WIDE_SPAN_C}<p id="cold-wide">Across the range the coldest month's nights span {tRange(six.cold.coolest.p10, six.cold.coolest.p90)}: one spot cannot stand for it.</p>{/if}
             {#if six.cold.floor != null && tRange(six.cold.coolest.p10, six.cold.coolest.p90)}<p>The coolest month's nights, {tRange(six.cold.coolest.p10, six.cold.coolest.p90)} across the range.</p>{/if}
             {#if six.cold.lows}<p>Yearly lows {tRange(six.cold.lows.min, six.cold.lows.max)}{extremes?.frostDaysPerYear != null && extremes.years != null ? `, ${frostWording({ frostDaysPerYear: extremes.frostDaysPerYear, frostNights: extremes.frostNights, years: extremes.years })}` : ''}.</p>{/if}
-            <p class="psrc">{#if six.cold.floor != null}{src?.extremes ?? 'NASA POWER'}{read(src?.extremesDay)}{:else}{src?.normals ?? 'CHELSA V2.1'}{read(src?.climateDay)}{/if}</p>
-            <p><a href={six.cold.floor != null ? coldHref : href}>{six.cold.floor != null ? 'How cold it gets' : 'The year at the habitat'} ›</a></p>
+            <p class="psrc">{#if six.cold.floor != null}{srcWords(src?.extremes ?? 'NASA POWER')}{read(src?.extremesDay)}{:else}{srcWords(src?.normals ?? 'CHELSA V2.1')}{read(src?.climateDay)}{/if}</p>
+            <p><a href={six.cold.floor != null ? coldHref : href} class="hit">{six.cold.floor != null ? 'How cold it gets' : 'The year at the habitat'} ›</a></p>
           </div>
           {#if six.cold.lows}<svg class="pc" viewBox="0 0 240 56" aria-hidden="true">{#each bars(six.spark.cold) as r, i (i)}<rect x={r.x} y={r.y} width={r.w} height={r.h} />{/each}</svg>{/if}
         </div>
@@ -256,8 +257,8 @@
           <div class="plines">
             <p>The warmest month's mean daily high{tRange(six.heat.warmest.p10, six.heat.warmest.p90) ? `, ${tRange(six.heat.warmest.p10, six.heat.warmest.p90)} across the range` : ''}.</p>
             {#if six.heat.p99 != null}<p>The hottest day in 100: {t1(six.heat.p99)}, at a typical spot (NASA POWER{spot}).</p>{/if}
-            <p class="psrc">{src?.normals ?? 'CHELSA V2.1'}{read(src?.climateDay)}{#if six.heat.p99 != null}; {src?.extremes ?? 'NASA POWER'}{read(src?.extremesDay)}{/if}</p>
-            <p><a {href}>The year at the habitat ›</a></p>
+            <p class="psrc">{srcWords(src?.normals ?? 'CHELSA V2.1')}{read(src?.climateDay)}{#if six.heat.p99 != null}; {srcWords(src?.extremes ?? 'NASA POWER')}{read(src?.extremesDay)}{/if}</p>
+            <p><a {href} class="hit">The year at the habitat ›</a></p>
           </div>
           <svg class="pc" viewBox="0 0 240 56" aria-hidden="true"><path d={spark(six.spark.heat)} /></svg>
         </div>
@@ -269,8 +270,8 @@
             <p>{rainSay(yr.mm, units)} a year, {yr.cells ? 'median across the range' : 'monthly medians added'}{six.rain.p10 != null && six.rain.p90 != null ? `, ${rain(six.rain.p10, units)}–${rain(six.rain.p90, units)}` : ''}.</p>
             {#if yr.cells && addedMm != null && Math.abs(addedMm - yr.mm) > 0.1 * yr.mm}<p id="rain-added">The month-by-month year below adds to {rainSay(addedMm, units)}, the twelve monthly medians: <a href="#s-cultivation">why the two differ</a>.</p>{/if}
             {#if season}<p>{season.head}, {season.months}{six.rain.dryMonths ? `; ${six.rain.dryMonths} month${six.rain.dryMonths === 1 ? '' : 's'} under ${ruleRain(5, units)}` : ''}.</p>{:else if six.rain.dryMonths}<p>{six.rain.dryMonths} month{six.rain.dryMonths === 1 ? '' : 's'} under {ruleRain(5, units)}.</p>{/if}
-            <p class="psrc">{src?.normals ?? 'CHELSA V2.1'}{read(src?.climateDay)}</p>
-            <p><a {href}>The year at the habitat ›</a></p>
+            <p class="psrc">{srcWords(src?.normals ?? 'CHELSA V2.1')}{read(src?.climateDay)}</p>
+            <p><a {href} class="hit">The year at the habitat ›</a></p>
           </div>
           <svg class="pc" viewBox="0 0 240 56" aria-hidden="true">{#each bars(six.spark.rain) as r, i (i)}<rect x={r.x} y={r.y} width={r.w} height={r.h} />{/each}</svg>
         </div>
@@ -280,8 +281,8 @@
         <div class="pbody">
           <div class="plines">
             {#if six.light}<p>{six.light.min.toFixed(0)}–{six.light.max.toFixed(0)} <Term k="dli" />, lowest to highest month, under open sky: the open sky's light, not the shade a plant grows in.</p>{:else}<p>Not in this page's figures.</p>{/if}
-            <p class="psrc">{src?.normals ?? 'CHELSA V2.1'}{read(src?.climateDay)}</p>
-            <p><a {href}>The year at the habitat ›</a></p>
+            <p class="psrc">{srcWords(src?.normals ?? 'CHELSA V2.1')}{read(src?.climateDay)}</p>
+            <p><a {href} class="hit">The year at the habitat ›</a></p>
           </div>
           {#if six.light}<svg class="pc" viewBox="0 0 240 56" aria-hidden="true"><path d={spark(six.spark.light)} /></svg>{/if}
         </div>
@@ -293,8 +294,8 @@
             {#if six.air.rh}<p>Humidity {six.air.rh.min.toFixed(0)}–{six.air.rh.max.toFixed(0)}%, lowest to highest month.</p>{:else}<p>Humidity not in this page's figures.</p>{/if}
             {#if six.air.vpd || six.air.wind}<p>{six.air.vpd ? `Dryness ${r2(six.air.vpd.min)}–${r2(six.air.vpd.max)}\u00a0kPa` : ''}{six.air.vpd && six.air.wind ? ', wind' : six.air.wind ? 'Wind' : ''}{six.air.wind ? ` ${r1(six.air.wind.min)}–${r1(six.air.wind.max)}\u00a0m/s` : ''}, lowest to highest month.</p>{/if}
             <p>Nights {gapRange(six.air.gap.min, six.air.gap.max)} cooler than days.</p>
-            <p class="psrc">{src?.normals ?? 'CHELSA V2.1'}{read(src?.climateDay)}</p>
-            <p><a {href}>The year at the habitat ›</a></p>
+            <p class="psrc">{srcWords(src?.normals ?? 'CHELSA V2.1')}{read(src?.climateDay)}</p>
+            <p><a {href} class="hit">The year at the habitat ›</a></p>
           </div>
           {#if six.air.rh}<svg class="pc" viewBox="0 0 240 56" aria-hidden="true"><path d={spark(six.spark.air)} /></svg>{/if}
         </div>
@@ -309,8 +310,8 @@
             {:else if six.ground.m != null}<p>{elev(six.ground.m)}, the elevation of the typical cell.</p>{/if}
             <!-- Round 186 (71.16): what is not read of the ground is said here, in its panel, not on the card or the line of sources. -->
             <p id="ground-unread">{groundUnread}</p>
-            <p class="psrc">{src?.elevation ?? 'ETOPO 2022'}{read(src?.climateDay)}</p>
-            <p><a href="#ground">Where it grows wild ›</a></p>
+            <p class="psrc">{srcWords(src?.elevation ?? 'ETOPO 2022')}{read(src?.climateDay)}</p>
+            <p><a href="#ground" class="hit">Where it grows wild ›</a></p>
           </div>
         </div>
       </details>
@@ -331,7 +332,7 @@
     <h2 id="hline-t" class="nohead">{cstate === 'pending' ? 'Habitat climate pending' : cstate === 'refused' ? 'Habitat climate not checked' : 'No habitat climate'}</h2>
     <p class="hnone" id="hline-state"><b class="vh" aria-hidden="true">{cstate === 'pending' ? 'Habitat climate pending.' : cstate === 'refused' ? 'Habitat climate not checked.' : 'No habitat climate.'}</b>{why ? ` ${why}` : ''}</p>
     <p class="hnone">The six habitat figures are not shown for this species. <a href="#s-climate" onclick={() => { const f = document.getElementById('s-climate'); if (f instanceof HTMLDetailsElement) f.open = true; }}>How the rule reads it</a></p>
-    {#if genus && genus.n > 0}<p class="hgenus"><a class="btn" href={genus.href}>{genus.n} other <i>{genus.name}</i> {genus.n === 1 ? 'has' : 'have'} one ›</a></p>{/if}
+    {#if genus && genus.n > 0}<p class="hgenus"><a class="btn hit" href={genus.href}>{genus.n} other <i>{genus.name}</i> {genus.n === 1 ? 'has' : 'have'} one ›</a></p>{/if}
   {/if}
 </section>
 

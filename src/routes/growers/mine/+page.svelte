@@ -61,7 +61,7 @@
 {:else if list === 'unread'}
   <p class="empty" id="mine-unread">Your reports could not be read just now. They are asked again when you open this page.</p>
 {:else if !list.length}
-  <p class="empty" id="mine-none">No report posted with this key yet. <a href="/growers#growers-write">Write one ›</a></p>
+  <p class="empty" id="mine-none">No report posted with this key yet. <a href="/growers#growers-write" class="hit">Write one ›</a></p>
 {:else}
   {#if held}
     <p class="small" id="mine-name">Signed <b>{held.name}</b>.{#if held.pending} <span id="mine-name-waits">Your new name, <b>{held.pending}</b>, waits for the editor.</span>{:else if held.refused && collection.grower?.name === held.refused} <span id="mine-name-refused">The editor did not take the name <b>{held.refused}</b>; your reports are signed as above.</span>{/if}</p>

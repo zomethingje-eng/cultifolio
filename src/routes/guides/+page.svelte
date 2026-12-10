@@ -8,7 +8,7 @@
 
 <SiteHead title="Guides" path="/guides" description="Guides written by growers, each signed and dated with its basis. What a grower says is the grower's, never merged into the habitat's figures." />
 <PageHead title="Guides" sub="Longer accounts of one species, or of a group grown alike, each written and signed by a named grower." />
-<p class="small"><a href="/growers">How this works ›</a></p>
+<p class="small"><a href="/growers" class="hit">How this works ›</a></p>
 {#if !data.guides.length}
   <div class="empty" id="guides-none"><p><b>No guide yet.</b> A guide is a longer account of one species, or of a group grown alike, by a grower who has grown it for years.</p><p class="small">The editor adds each one, signed by its grower and open to reuse with credit; a text already published elsewhere is republished only with its rights holder's written leave, and says where it first appeared. A grower's own report needs no editor: open one of <a href="/plants">your plants</a> and choose Write a grower's report.</p></div>
 {:else}

@@ -60,8 +60,8 @@
     <label class="field"><span>Or from memory, for a plant you grew: the species</span><input id="growers-species" type="text" autocomplete="off" spellcheck="false" bind:value={spName} placeholder="Lithops lesliei" /></label>
     <button class="btn" type="submit" disabled={finding}>Write from memory</button>
   </form>
-  {#if spMsg}<p class="small" role="status" id="growers-species-msg">{spMsg} {#if spMsg.startsWith('No species')}<a href="/search?q={encodeURIComponent(spName.trim())}">Search for it ›</a>{/if}</p>{/if}
-  {#if hasKey}<p class="small" id="growers-my-reports"><a href="/growers/mine">My reports ›</a> every report this device's key has posted, with Change and Withdraw.</p>{/if}
+  {#if spMsg}<p class="small" role="status" id="growers-species-msg">{spMsg} {#if spMsg.startsWith('No species')}<a href="/search?q={encodeURIComponent(spName.trim())}" class="hit">Search for it ›</a>{/if}</p>{/if}
+  {#if hasKey}<p class="small" id="growers-my-reports"><a href="/growers/mine" class="hit">My reports ›</a> every report this device's key has posted, with Change and Withdraw.</p>{/if}
 </section>
 
 {#if data.latest}
@@ -82,7 +82,7 @@
   </ul>
 </section>
 
-<p class="links small"><a href="/growers/reports">Every report{data.reports != null ? ` (${data.reports})` : ''} ›</a> <a href="/guides">Every guide ({data.guides}) ›</a></p>
+<p class="links small"><a href="/growers/reports" class="hit">Every report{data.reports != null ? ` (${data.reports})` : ''} ›</a> <a href="/guides" class="hit">Every guide ({data.guides}) ›</a></p>
 
 <h2 class="sec" id="growers-list">Growers, by their latest report</h2>
 {#if data.growers === null}

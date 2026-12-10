@@ -61,6 +61,7 @@ posts to the growers' server, which every engine's run shares); otherwise the wh
 | round 246's gate b | r196b 4 | chromium | TEST | an answer's source sentence holds the no-break space, the page's text was folded to plain spaces | the sentence folded the same way |
 | round 246's gate b | r62ba N10, r67h 3 | chromium | CODE (a real overflow the round made) | at 320 px with 200% text the hardiness tile's "29.0 °C", joined, ran 12 px past the screen and a phone's viewport grew with it | the tile's large figure keeps a plain space, as the habitat's six (Hardiness.svelte) |
 | round 246's gate c | r67h places 1 | webkit | LOAD (first sighting) | passed only on its retry: "Add space" not stable within the test's 60 s on its first try; the run otherwise 3,920 passed first time in every engine | none: 20 of 20 in WebKit at two at once (the owner's rule of 9 December), so the deploy went ahead; a second sighting is fixed before the next deploy |
+| round 247's gate a | r219b 10 | webkit | LOAD (first sighting) | passed only on its retry: the photo viewer (.lb) not open after the plant's photograph was clicked, on the first try (desktop WebKit, so round 247's touch-screen hit areas were not drawn); the run otherwise 3,930 passed first time in every engine | none: 20 of 20 in WebKit at two at once (the owner's rule of 9 December); a second sighting is fixed before the next deploy |
 
 Repeated causes and their guards:
 - HYDRATION (r84g, smoke-3:1335, and before them smoke-3:1254 in round 62): a unit test that fails on a spec tapping

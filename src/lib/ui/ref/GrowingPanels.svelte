@@ -158,7 +158,7 @@
     {#if !collection.ready || !gh}
       <p class="pwho">{collection.ready ? 'No greenhouse or cold frame yet' : 'Your spaces · opening'}</p>
       <p>A greenhouse or cold frame with the temperature it is held at, or bottoms out at, sets that figure beside the habitat&rsquo;s coolest nights.</p>
-      <p class="pmore"><a href="/places">{collection.ready ? 'Add a greenhouse or cold frame ›' : 'Your spaces ›'}</a></p>
+      <p class="pmore"><a class="hit" href="/places">{collection.ready ? 'Add a greenhouse or cold frame ›' : 'Your spaces ›'}</a></p>
     {:else}
       {@const p = keptHere(gh)}
       <p class="pwho">{pathName(gh)}{p ? ` · where your ${accNo(p)} is kept` : ''}</p>
@@ -178,7 +178,7 @@
     {#if !collection.ready || !ws}
       <p class="pwho">{collection.ready ? 'No windowsill yet' : 'Your spaces · opening'}</p>
       <p>A windowsill, or a room, shelf or bench without a lamp, with the coldest it gets, sets that figure beside the habitat&rsquo;s coolest nights.</p>
-      <p class="pmore"><a href="/places">{collection.ready ? 'Add a windowsill ›' : 'Your spaces ›'}</a></p>
+      <p class="pmore"><a class="hit" href="/places">{collection.ready ? 'Add a windowsill ›' : 'Your spaces ›'}</a></p>
     {:else}
       {@const p = keptHere(ws)}
       <p class="pwho">{pathName(ws)}{wsLines.length ? (p ? ` · where your ${accNo(p)} is kept` : '') : ' · nothing set yet'}</p>
@@ -216,7 +216,7 @@
     {:else}
       <p>The habitat&rsquo;s light is not in its figures, so no lamp table is made.</p>
     {/if}
-    {#if lt}{@render charts('lights', lt.l.id)}{:else}<p class="pmore"><a href="/places">{collection.ready ? 'Add a shelf or tray with a lamp ›' : 'Your spaces ›'}</a></p>{/if}
+    {#if lt}{@render charts('lights', lt.l.id)}{:else}<p class="pmore"><a class="hit" href="/places">{collection.ready ? 'Add a shelf or tray with a lamp ›' : 'Your spaces ›'}</a></p>{/if}
   </section>
 </div>
 <p class="pclose" id="growing-closing">{CLOSING} Your figures stay on this device.</p>

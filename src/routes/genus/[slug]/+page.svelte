@@ -66,7 +66,7 @@
     {/if}
   </div>
   <!-- Round 180 (the review hand-off's 82.2): the genus as one sheet to print, the habitats' coldest nights first. -->
-  {#if f.climate}<p class="src" id="sheet-link"><a href="/genus/{data.slug}/sheet">The coldest night on record in each species' habitat, as one sheet to print</a></p>{/if}
+  {#if f.climate}<p class="src" id="sheet-link"><a class="hit" href="/genus/{data.slug}/sheet">The coldest night on record in each species' habitat, as one sheet to print</a></p>{/if}
   <Lens state={lens} total={f.total} here="of {data.genus} here" />
 </header>
 

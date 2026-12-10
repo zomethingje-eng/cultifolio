@@ -109,6 +109,15 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 247,
+    date: '2026-12-10',
+    reader: 'On a phone every link and button is at least 44 pixels to the finger, and nothing on the page moved for it.',
+    lines: [
+      "The source lines under the habitat's figures keep each figure beside its unit, as the sentences do.",
+      'Small links set alone, the register links, the crumbs and the short labels take a larger invisible tap area.'
+    ]
+  },
+  {
     n: 246,
     date: '2026-12-09',
     reader: 'A figure and its unit now stay on one line, even on a narrow phone.',

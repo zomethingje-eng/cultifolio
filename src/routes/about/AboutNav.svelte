@@ -12,7 +12,7 @@
 <nav class="aboutnav" id="about-pages" aria-label="About pages">
   <ul>
     {#each ABOUT_PAGES as l (l.id)}
-      <li><a class="plain" class:on={l.id === at} href={l.href} aria-current={l.id === at ? 'page' : undefined}>{l.label}</a></li>
+      <li><a class="plain hit" class:on={l.id === at} href={l.href} aria-current={l.id === at ? 'page' : undefined}>{l.label}</a></li>
     {/each}
   </ul>
 </nav>

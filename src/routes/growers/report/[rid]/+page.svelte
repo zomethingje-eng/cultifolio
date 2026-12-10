@@ -34,7 +34,7 @@
 {#if data.r.state === 'live'}
   {@const r = data.r}
   <PageHead title={r.report.kind === 'loss' ? 'Loss report' : "Grower's report"} sub="One grower's account, in their own conditions. The site does not test what it says." />
-  {#if data.page}<p class="small"><a href="/species/{data.page.slug}#s-growers">The species page: <i>{data.page.name}</i> ›</a></p>{/if}
+  {#if data.page}<p class="small"><a href="/species/{data.page.slug}#s-growers" class="hit">The species page: <i>{data.page.name}</i> ›</a></p>{/if}
   <ReportCard report={r.report} grower={r.grower} posted={r.posted} updated={r.updated} rid={r.rid} temp={t} full headingLevel={2} helpful={r.helpful} />
   {#if r.photo}
     {@const src = r.photo}<figure class="rfig"><img {src} alt="The grower's photograph of their plant{r.report.photo?.caption ? `: ${r.report.photo.caption}` : ''}" />
@@ -47,7 +47,7 @@
 {:else}
   <PageHead title="A grower's report" />
   <p class="empty" id="report-gone">{data.r.state === 'withdrawn' ? 'This report was withdrawn by the grower who wrote it.' : data.r.state === 'down' ? `This report was taken down by the editor: ${data.r.reason ?? 'a reason from the list'}.` : 'This report is waiting to be read by the editor; only its author can see it until then.'}</p>
-  {#if data.page}<p class="small"><a href="/species/{data.page.slug}#s-growers">The species page: <i>{data.page.name}</i> ›</a></p>{/if}
+  {#if data.page}<p class="small"><a href="/species/{data.page.slug}#s-growers" class="hit">The species page: <i>{data.page.name}</i> ›</a></p>{/if}
 {/if}
 
 <style>

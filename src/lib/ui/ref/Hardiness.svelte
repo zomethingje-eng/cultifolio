@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { srcWords } from './src-words';
   /**
    * The habitat's hardiness (round eighty-seven, derived agent; `$dossier/hardiness`): the USDA zone the mean of the
    * typical spot's yearly lowest nights falls in, and the RHS band of its record low, each with its years, its source and
@@ -78,7 +79,7 @@
         </details>
         <details class="hfold" id="cell-how">
           <summary>The grid cell and the correction</summary>
-          <p class="how">Lows from {h.src}.</p>
+          <p class="how">Lows from {srcWords(h.src)}.</p>
         </details>
       </div>
     {/if}

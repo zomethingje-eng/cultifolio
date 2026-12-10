@@ -592,7 +592,12 @@ input[type='checkbox'], input[type='radio'] { width: 20px; height: 20px; accent-
      20 px gap in the sentence on every species page (round eighty-four; P8). A page that sets one apart on its own row
      still gives it its own height. */
   .linkish { position: relative; }
-  .linkish::after { content: ''; position: absolute; left: -2px; right: -2px; top: 50%; min-height: 100%; height: var(--tap); transform: translateY(-50%); }
+  .linkish::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(calc(100% + 4px), var(--tap)); min-height: 100%; height: var(--tap); transform: translate(-50%, -50%); }
+  /* A small link set alone ("How cold it gets ›", "All 5 species") or a short label ("A–Z") takes the same invisible box,
+     at least 44 px each way and centred on it, without moving anything (round 247; the review's tap targets measured on
+     a phone: 24 under 44 on a species page that were not links inside a sentence). */
+  .hit { position: relative; }
+  .hit::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, var(--tap)); height: max(100%, var(--tap)); transform: translate(-50%, -50%); }
   .btn { min-width: var(--tap); justify-content: center; }
   a.accno { position: relative; } /* the credit is placed already, absolute or relative, which holds its margin too */
   a.accno::after { content: ''; position: absolute; left: -2px; right: -2px; top: 50%; height: var(--tap); transform: translateY(-50%); }

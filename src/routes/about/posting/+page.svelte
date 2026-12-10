@@ -34,7 +34,7 @@
 </ol>
 <!-- Round 196 (the review hand-off's 72, decision 11): the takedown route the terms promise, the site's one address. -->
 <p id="posting-contact">To ask for a report to be taken down, for one of the reasons above, use "Report a problem with this report" under it, or mail <a href={CONTACT_HREF}>{CONTACT}</a>.</p>
-<p class="small"><a href="/about/how#from-growers">How growers' reports work, in full ›</a></p>
+<p class="small"><a href="/about/how#from-growers" class="hit">How growers' reports work, in full ›</a></p>
 
 <style>
   .terms { display: grid; gap: 10px; padding-left: 1.3em; max-width: 42rem; }

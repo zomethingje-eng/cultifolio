@@ -26,7 +26,7 @@
 
 <SiteHead title={data.species && name ? `Reports on ${name}` : "Growers' reports"} path="/growers/reports" description="Reports from growers on the plants they grow, each signed and dated with its basis. What a grower says is the grower's, never merged into the habitat's figures." />
 <PageHead title={data.species && name ? `Growers' reports on ${name}` : data.genus ? `Growers' reports on ${data.genus}` : "Growers' reports"} sub="Each is one grower's, signed and dated." />
-<p class="small"><a href="/growers">How this works ›</a></p>
+<p class="small"><a href="/growers" class="hit">How this works ›</a></p>
 {#if data.cards?.length}<SortLinks current={data.sort} params={{ species: data.species, genus: data.genus }} />{/if}
 {#if data.cards !== null && data.unread > 0}<p class="notice small" id="reports-unread">Reports on {data.unread} species could not be read just now; they are asked again on the next visit.</p>{/if}
 {#if data.cards === null}
@@ -38,7 +38,7 @@
   {#each data.cards as c (c.rid)}
     <ReportCard report={c.report as Report} grower={c.grower} photo={c.photo} posted={c.posted} updated={c.updated} rid={c.rid} helpful={c.helpful} temp={t} headingLevel={2} tally={data.tallies[c.grower.id] ?? null} />
   {/each}
-  {#if data.pages > 1}<nav class="pager small" aria-label="Pages">{#if data.page > 1}<a href={pageHref(data.page - 1)} rel="prev">‹ Previous</a>{/if}{#if data.page < data.pages}<a href={pageHref(data.page + 1)} rel="next">Next ›</a>{/if}</nav>{/if}
+  {#if data.pages > 1}<nav class="pager small" aria-label="Pages">{#if data.page > 1}<a href={pageHref(data.page - 1)} rel="prev">‹ Previous</a>{/if}{#if data.page < data.pages}<a href={pageHref(data.page + 1)} rel="next" class="hit">Next ›</a>{/if}</nav>{/if}
 {/if}
 
 <style>

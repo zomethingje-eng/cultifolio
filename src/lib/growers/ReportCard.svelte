@@ -73,7 +73,7 @@
     {#if causeWords(report)}<p class="small"><b>What they think killed it:</b> {causeWords(report)}</p>{/if}
     {#if words}<p class="rwords" class:full>{words.text}</p>{/if}
     {#if why}<p class="faint small rwhy">{why}</p>{/if}
-    {#if helpful != null || (!full && link)}<p class="small rmore">{#if helpful != null}<Helpful {rid} count={helpful} growerId={grower.id} />{/if}{#if !full && link}<a href="/growers/report/{rid}">Read the whole report ›</a>{/if}</p>{/if}
+    {#if helpful != null || (!full && link)}<p class="small rmore">{#if helpful != null}<Helpful {rid} count={helpful} growerId={grower.id} />{/if}{#if !full && link}<a href="/growers/report/{rid}" class="hit">Read the whole report ›</a>{/if}</p>{/if}
   </div>
 </article>
 

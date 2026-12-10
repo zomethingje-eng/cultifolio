@@ -10,9 +10,11 @@ import type { Units } from '$core/units';
 const COUNTED = /\b(\d{4,})(?=\s(?:m\b|km\b|distinct\b|grid\b|cells?\b|areas?\b|records?\b|in-range\b|openly\b|of the\b))/g;
 /**
  * A figure and its unit in a stored sentence (round 246): the dossiers were written with a plain space, so the page joins
- * them with the no-break space as it prints them, and "2,013" never ends a line with "m" on the next.
+ * them with the no-break space as it prints them, and "2,013" never ends a line with "m" on the next. A compound unit
+ * is joined too ("6.5 °C/km", "4 m²"; round 247: the lapse rate's "°C/km" was left plain); a word after the letters
+ * ("5 months") is not a unit.
  */
-const FIGURE_UNIT = /(\d) (m|km|mm|°C)(?![\p{L}\d/²])/gu;
+const FIGURE_UNIT = /(\d) (m|km|mm|°C)(?![\p{L}\d])/gu;
 
 export function srcWords(s: string, u: Units = 'metric'): string {
   let out = s.replace(COUNTED, (n) => Number(n).toLocaleString('en-GB'));

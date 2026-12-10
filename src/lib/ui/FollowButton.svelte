@@ -31,7 +31,7 @@
 </script>
 
 <!-- aria-disabled, not disabled: a disabled button drops keyboard focus to the page while it saves (round sixty-one; the accessibility review, 2). -->
-{#if !live}<a class="btn" href="/plants?want={encodeURIComponent(slug)}#wanted" title="Keep this species on your wanted list without a plant of it">Add to wanted</a>{:else}<button class="btn" type="button" aria-pressed={on} aria-disabled={!collection.ready || busy} title="Keep this species on your wanted list without a plant of it" onclick={toggle}>{on ? 'On your wanted list ✓' : 'Add to wanted'}</button>{/if}{#if wanted}<a class="wantedlink small" href="/plants#wanted">See the list ›</a>{/if}
+{#if !live}<a class="btn" href="/plants?want={encodeURIComponent(slug)}#wanted" title="Keep this species on your wanted list without a plant of it">Add to wanted</a>{:else}<button class="btn" type="button" aria-pressed={on} aria-disabled={!collection.ready || busy} title="Keep this species on your wanted list without a plant of it" onclick={toggle}>{on ? 'On your wanted list ✓' : 'Add to wanted'}</button>{/if}{#if wanted}<a class="wantedlink small hit" href="/plants#wanted">See the list ›</a>{/if}
 
 <style>
   .wantedlink { margin-left: 8px; white-space: nowrap; display: inline-flex; align-items: center; min-height: var(--tap); }
