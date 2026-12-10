@@ -2,6 +2,7 @@
   import type { Dossier } from '$dossier/schema';
   import { UPSTREAM_WORD as label, UPSTREAM_NAME, climateDetail, foundNotShown, registerRow, registerDetail } from '$lib/ui/ref/upstream';
   import { readerWords } from '$lib/ui/ref/words';
+  import { unitJoin } from '$lib/ui/ref/src-words';
   // What it reads of the record, and the count of the datasets its open records came from: the species page carries the count, not the list (round seventy-seven).
   let { dossier, datasets }: { dossier: Pick<Dossier, 'upstream' | 'built'> & Partial<Pick<Dossier, 'photos' | 'climate' | 'distribution'>>; datasets: number } = $props();
   // Each row as the page shows it: a source read and set aside is "answered", never "nothing to report" (round eighty-five; A8, S8).
@@ -12,7 +13,8 @@
   // An answer the page shows none of says what was found (round eighty-two, F; review 1's 29).
   // In a reader's words: no file of the repository, and a merged page's key said as that (round eighty-four; A6e).
   // The row's status word is its pill; the detail does not say it again (round eighty-five; round eighty-six, S15: `registerDetail`).
-  const detail = (src: string, d: string | undefined) => registerDetail(dossier.upstream[src] ? registerRow(src, dossier.upstream[src]!, dossier).status : '', readerWords([src === 'climate' ? climateDetail(d, dossier.upstream) : d, foundNotShown(src, registerRow(src, dossier.upstream[src]!, dossier), dossier)].filter(Boolean).join('; ')));
+  const detail = (src: string, d: string | undefined) => { const t = detailAsStored(src, d); return t ? unitJoin(t) : t; }; // round 248: "6.5 °C/km" joined
+  const detailAsStored = (src: string, d: string | undefined) => registerDetail(dossier.upstream[src] ? registerRow(src, dossier.upstream[src]!, dossier).status : '', readerWords([src === 'climate' ? climateDetail(d, dossier.upstream) : d, foundNotShown(src, registerRow(src, dossier.upstream[src]!, dossier), dossier)].filter(Boolean).join('; ')));
   // Two answers where one is taken is a settled answer, not a failure: no warning tone (round sixty-nine; triage-68 M8).
   const tone = (s: string) => (s === 'ok' ? 'ok' : s === 'none' || s === 'skipped' || s === 'ambiguous' ? '' : 'warn');
 </script>

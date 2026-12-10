@@ -18,7 +18,7 @@
   <div class="greports" id="genus-growers">
     {#if got}
       <p><a href="/growers/reports?genus={encodeURIComponent(genus)}" class="hit">{got.reports} grower{got.reports === 1 ? "'s report" : "s' reports"} on {got.species.length} species of <i>{genus}</i> ›</a></p>
-      <p class="small" id="genus-growers-species">{#each got.species as s, i (s.slug)}{i ? ', ' : ''}<a href="/species/{s.slug}#s-growers"><i>{s.name}</i></a> ({s.n}){/each}</p>
+      <p class="small" id="genus-growers-species">{#each got.species as s, i (s.slug)}{i ? ', ' : ''}<a class="hit" href="/species/{s.slug}#s-growers"><i>{s.name}</i></a> ({s.n}){/each}</p>
     {/if}
     {#if guide}<p class="small" id="genus-guide">The guide: <a href="/guides/{guide.name}">{guide.title}</a>, by {guide.by}.</p>{/if}
   </div>

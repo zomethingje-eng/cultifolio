@@ -22,5 +22,8 @@ export function srcWords(s: string, u: Units = 'metric'): string {
   return out.replace(FIGURE_UNIT, '$1\u00a0$2');
 }
 
+/** A stored line's figures joined to their units, and nothing else changed (round 248: the sources list's details). */
+export const unitJoin = (s: string) => s.replace(FIGURE_UNIT, '$1\u00a0$2');
+
 /** A count in a sentence, with its separators: "1,703". */
 export const count = (n: number) => n.toLocaleString('en-GB');
