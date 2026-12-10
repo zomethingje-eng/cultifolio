@@ -74,6 +74,9 @@ describe('r250a 2: /views', () => {
     expect(cold.unplaced).toEqual([{ key: 'cold', n: 1 }]);
     expect(r.views.find((v) => v.id === 'under-100-mm')!.n).toBe(1);
     expect(r.views.find((v) => v.id === 'carnivorous')!.n).toBe(1);
+    // Round 251: a species in no care group is an answer, not a figure missing: the group says nothing not counted.
+    expect(r.views.find((v) => v.id === 'carnivorous')!.unplaced).toEqual([]);
+    expect(r.views.find((v) => v.id === 'arid-little-rain')!.n).toBe(1);
     // Galanthus: a geophyte of wet winters, its origin given here as the Cape Provinces.
     expect(r.views.find((v) => v.id === 'geophyte-cape-wet-winters')!.n).toBe(1);
     expect(r.views.find((v) => v.id === 'little-rain-fog')!.n).toBe(1);
@@ -83,7 +86,7 @@ describe('r250a 2: /views', () => {
     // An index written before the care groups and the coldest month's night (round 202): no such columns.
     const old = INDEX.map(({ group: _g, night: _n, life: _l, ...x }) => x as IndexEntry);
     const r = (await load(ev('/views', old))) as { views: ViewRow[] };
-    for (const id of ['arid-record-low-20', 'geophyte-cape-wet-winters', 'cold-nights', 'orchids-freezing-winters', 'carnivorous']) {
+    for (const id of ['arid-record-low-20', 'geophyte-cape-wet-winters', 'cold-nights', 'arid-little-rain', 'carnivorous']) {
       const row = r.views.find((v) => v.id === id)!;
       expect(row.held, id).toBe(false);
       expect(row.n, id).toBeNull();

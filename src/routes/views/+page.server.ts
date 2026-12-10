@@ -1,6 +1,6 @@
 import { browseOf, corpusOf, countRender, canonicalSearch, toCanonical, BROWSE_HEADERS } from '$lib/browse/load.server';
 import { facetsOf, runQuery, titleOf } from '$lib/browse/engine';
-import { FACET_KEYS } from '$lib/browse/habitat-filters';
+import { FACET_KEYS, type FacetKey } from '$lib/browse/habitat-filters';
 import { READY_VIEWS, queryOfView, hrefOfView } from '$lib/browse/views';
 import { unitsFor } from '$lib/server/units';
 import type { PageServerLoad } from './$types';
@@ -11,6 +11,13 @@ import type { PageServerLoad } from './$types';
  * does not hold says so and counts nothing (rule 2: never the wider view as if it were the one named). Each filter on a
  * habitat figure says how many of the species the view's other filters give it cannot place, as the browse page does.
  */
+/**
+ * The filters on a habitat figure: a species without the figure is not counted, and said (rule 2). Round 251: not the
+ * care group or Kew's life form, where a species in none is an answer, not a figure missing (the live /views said
+ * "Not counted: 50,016 with no care group" of the carnivorous plants).
+ */
+const FIGURES: readonly FacetKey[] = ['cold', 'night', 'rain', 'season'];
+
 export const load: PageServerLoad = async ({ cookies, request, url, platform, fetch, setHeaders, getClientAddress, locals }) => {
   toCanonical(url, canonicalSearch(url, 'index'));
   await countRender(platform, getClientAddress);
@@ -25,7 +32,7 @@ export const load: PageServerLoad = async ({ cookies, request, url, platform, fe
     const absent = FACET_KEYS.filter((k) => q[k].length && facets[k].absent);
     if (absent.length) return { ...base, held: false as const, n: null, unplaced: [] };
     const a = runQuery(p, q);
-    const unplaced = FACET_KEYS.filter((k) => q[k].length && a.habitat[k].unplaced > 0).map((k) => ({ key: k, n: a.habitat[k].unplaced }));
+    const unplaced = FIGURES.filter((k) => q[k].length && a.habitat[k].unplaced > 0).map((k) => ({ key: k, n: a.habitat[k].unplaced }));
     return { ...base, held: true as const, n: a.total, unplaced };
   });
   return { units: u, views, total: p.t.n };

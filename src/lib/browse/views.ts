@@ -17,7 +17,8 @@ export interface ReadyView {
   q: Partial<BrowseQuery>;
 }
 
-/** In this order on /views: cold, dry and wet habitats, then the kinds of plant growers ask after. */
+/** In this order on /views: cold, dry and wet habitats, then the kinds of plant growers ask after. Round 251: a view of the
+ *  fog deserts' succulents in place of orchids of wet, freezing winters, which held no species in the live index. */
 export const READY_VIEWS: readonly ReadyView[] = [
   { id: 'arid-record-low-20', q: { group: ['arid'], cold: ['m20'], sort: 'low' } },
   { id: 'geophyte-cape-wet-winters', q: { r: ['CPP'], group: ['geophyte'], season: ['wet-winters'] } },
@@ -25,7 +26,7 @@ export const READY_VIEWS: readonly ReadyView[] = [
   { id: 'little-rain-fog', q: { season: ['little-rain'] } },
   { id: 'over-2000-mm', q: { rain: ['wet'] } },
   { id: 'cold-nights', q: { night: ['m10'], sort: 'night' } },
-  { id: 'orchids-freezing-winters', q: { group: ['orchid'], season: ['freezing-winters'] } },
+  { id: 'arid-little-rain', q: { group: ['arid'], season: ['little-rain'] } },
   { id: 'carnivorous', q: { group: ['carnivore'] } }
 ];
 
