@@ -726,6 +726,8 @@
 
 {#snippet more(k: string, n: number)}{#if n > FOLD_AT}{' '}<button type="button" class="linkish foldbtn" aria-expanded={!!listsOpen[k]} onclick={() => (listsOpen = { ...listsOpen, [k]: !listsOpen[k] })}>{listsOpen[k] ? 'fewer' : `${n - FOLD_AT} more`}</button>{/if}{/snippet}
 {#snippet rel(c: (typeof data.near)[number])}
+  <!-- Round 250 (compare from browse, REVIEW 77.10): each tile has Compare under it, which puts the species in the tray. -->
+  <div class="relcell">
   <a class="reltile" href="/species/{c.slug}">
     <!-- Hidden on a failure heard before hydration too, and credited: the tile names its photograph's source, and the species
          page it opens names the author and licence (round sixty; visitor 4, rule 1, the round forty-two review G). -->
@@ -744,6 +746,8 @@
     {#if d.climate.status !== 'ok'}<span class="rclim" class:has={c.climate === 'ok'}>{c.climate === 'ok' ? 'habitat climate' : 'no habitat climate'}</span>{/if}
     {#if c.thumb && tileCredit(c)}<span class="rc">{tileCredit(c)}</span>{/if}
   </a>
+  <CompareButton slug={c.slug} name={c.name} small />
+  </div>
 {/snippet}
 
 <svelte:head>
@@ -1589,6 +1593,9 @@
   :global(html:not([data-ready])) .foldrest[hidden] { display: inline !important; }
   :global(html:not([data-ready])) .foldbtn { display: none; }
   .relstrip { display: grid; grid-auto-flow: column; grid-auto-columns: 132px; gap: 10px; overflow-x: auto; padding: 2px 2px 10px; scroll-snap-type: x proximity; }
+  .relcell { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; scroll-snap-align: start; } /* round 250: the tile and its Compare */
+  .relcell > .reltile { align-self: stretch; }
+  @media (pointer: coarse) { .relcell { gap: 12px; } } /* round 250: Compare's tap area clear of the tile */
   .reltile { display: block; overflow: hidden; color: inherit; scroll-snap-align: start; }
   .reltile:hover { text-decoration: none; color: inherit; }
   .reltile:hover .rn { text-decoration: underline; text-underline-offset: 2px; }

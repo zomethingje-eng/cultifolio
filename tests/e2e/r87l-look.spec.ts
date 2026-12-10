@@ -160,7 +160,7 @@ test('r87 look 8: the front page leads with one figure from the reference and wh
   // The plain facts, counted from the reference, and the Browse table's counts, each the number its page lists (the
   // review of stage 1, B1: they were the catalogue's groupings, "4" genera where /genus lists the one of two species).
   await expect(page.locator('.factsline')).toContainText('5 plant species, named as Kew\'s World Checklist names them');
-  await expect(page.locator('table.browse tr')).toHaveCount(4);
+  await expect(page.locator('table.browse tr')).toHaveCount(5); // round 250: and the ready-made views
   await expect(page.locator('table.browse tr').nth(2).locator('td').last()).toHaveText('1');
   // Round eighty-seven, the integration: "Grown by someone" is the browse page's filter, with the browse engine's count;
   // the fixture's index counts no cultivated observations, so the row says no number (not counted, never 0).

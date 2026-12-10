@@ -1,3 +1,4 @@
+import { READY_VIEWS } from '$lib/browse/views';
 import { corpusNow, getDossier, resolveSlug } from '$lib/server/dossiers';
 import { leadFrom } from '$lib/ui/ref/lead-figure';
 import { unitsFor } from '$lib/server/units';
@@ -109,6 +110,7 @@ export const load: PageServerLoad = async ({ platform, fetch, setHeaders, url, c
   const rowsOf = (b: 'family' | 'origin' | 'genus') => (by === b && chip === 'all' ? Promise.resolve(rows.length) : catalogueRows(platform, fetch, b, 'all', c).then((r) => r.cat.rows.length, () => null));
   const catalogueGroups = browsable ? null : await Promise.all([rowsOf('origin'), rowsOf('family'), rowsOf('genus')]).then(([origins, families, genera]) => ({ origins, families, genera }));
   return {
+    viewsCount: READY_VIEWS.length, // round 250: the Browse row's count of ready-made views (the list stays off the page's script)
     units: unitsFor(cookies, request),
     featured,
     starters: starters ? startersOn(starters, day) : null,

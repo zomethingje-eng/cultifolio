@@ -109,6 +109,16 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 250,
+    date: '2026-12-10',
+    reader: 'Ready-made views, a species at random, and Compare from any browse list.',
+    lines: [
+      "Ready-made views (/views) are browse addresses made by rule, each named by its filters and counted as the address gives today.",
+      'A species at random opens any species of the reference, each as likely as the next.',
+      "A browse list's rows and a species page's related tiles have Compare, which puts the species in the compare tray."
+    ]
+  },
+  {
     n: 247,
     date: '2026-12-10',
     reader: 'On a phone every link and button is at least 44 pixels to the finger, and nothing on the page moved for it.',

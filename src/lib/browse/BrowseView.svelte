@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CompareButton from '$lib/ui/CompareButton.svelte';
   import { imgUrl } from '$core/img';
   /**
    * The browse engine's page (round eighty-seven, C1 to C4): the rail of choices, each with its count, and the results as
@@ -262,7 +263,7 @@
         <tbody>
           {#each items as it (it.slug)}
             <tr class:yours={mine?.has(it.slug)}>
-              <th scope="row"><a href="/species/{it.slug}"><SpeciesName name={it.name} /></a>{#if it.common}<span class="com">{it.common}</span>{/if}</th>
+              <th scope="row"><a href="/species/{it.slug}"><SpeciesName name={it.name} /></a>{#if it.common}<span class="com">{it.common}</span>{/if}<span class="cmp"><CompareButton slug={it.slug} name={it.name} small /></span></th><!-- round 250: compare from browse -->
               <td data-label="Family">{it.family ?? ''}</td>
               <td data-label="Native to">{it.where}{#if it.only}<span class="only"> · only here</span>{/if}</td>
               <td data-label="Habitat climate" class:mut={!it.climateKnown} title={climateTitle(it.climate)}>{it.climateCell}</td>
@@ -372,6 +373,8 @@
   .list thead th { position: sticky; top: var(--bar-h, 0px); background: var(--bg); text-align: left; font-size: var(--fs-sm); font-weight: 500; color: var(--mut, var(--ink3)); border-bottom: 1px solid var(--ink); padding: 6px 8px 6px 0; }
   .list td, .list tbody th { border-bottom: 1px solid var(--rule2, var(--rule)); padding: 7px 8px 7px 0; vertical-align: top; text-align: left; font-weight: 400; }
   .list .com { display: block; }
+  .list .cmp { display: block; margin-top: 4px; } /* round 250: Compare under the name */
+  @media (pointer: coarse) { .list .cmp { margin-top: 12px; } } /* its tap area (.linkish, 44 px) clear of the name above */
   .list .num { text-align: right; white-space: nowrap; }
   .list .mut, .list .only { color: var(--mut, var(--ink3)); }
   .pager { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 16px 0 0; font-size: var(--fs-ui); color: var(--ink2); }

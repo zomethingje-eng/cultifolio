@@ -1227,6 +1227,8 @@
     <li>A species the index holds no such figure for is in no band: each filter says how many species have none, and a tick leaves them out, never reading them as warm or dry. An index built without a column offers no such filter and says so.</li>
     <li>A list of more than one page can be jumped within: by first letter in A to Z, by band in a cold order.</li>
     <li>Names on the browse pages are in one alphabet, English at base strength: accents and case are not differences, Æ is read as Ae, and numbers as numbers.</li>
+    <li id="ready-views">The ready-made views (<a href="/views">/views</a>) are browse addresses with names, made by rule: each is named by its filters, in the words the browse page heads that address with, and counted as the address gives today. A view whose filter the index does not hold says so and counts nothing; each filter on a habitat figure says how many of the view's species have no such figure in the index. "A species at random" (<a href="/random" data-sveltekit-reload>/random</a>) opens any species of the index, each as likely as the next, drawn again at each visit.</li>
+    <li>A list row of a browse view, and each tile of a species page's related strips, has Compare: it puts the species in the compare tray, three at most, as a species page's Compare does.</li>
   </ul>
   </section>
 

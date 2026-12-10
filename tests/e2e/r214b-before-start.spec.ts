@@ -87,7 +87,9 @@ for (const width of [390, 1280]) {
         // 4: "Add to wanted" and Compare are links. Share card, which needs the script, is hidden with scripts off (round
         // 219's noscript rule, every type="button" but a term's); its inert room before the start is test 12's.
         await expect(p.locator('a', { hasText: /^Add to wanted$/ })).toHaveAttribute('href', '/plants?want=copiapoa-cinerea#wanted');
-        await expect(p.locator('a', { hasText: /^Compare$/ })).toHaveAttribute('href', '/compare?s=copiapoa-cinerea');
+        // The page's own Compare (a.btn); since round 250 each related tile has its own small Compare, a link to its species.
+        await expect(p.locator('a.btn', { hasText: /^Compare$/ })).toHaveAttribute('href', '/compare?s=copiapoa-cinerea');
+        await expect(p.locator('.relcell', { has: p.locator('a.reltile[href="/species/copiapoa-humilis"]') }).first().locator('a', { hasText: /^Compare$/ })).toHaveAttribute('href', '/compare?s=copiapoa-humilis');
         await expect(p.locator('.acts2 button', { hasText: 'Share card' })).toBeHidden();
         // A term's link keeps its look with scripts off: round 219's noscript style is for a term's button only.
         expect(await p.locator('a.tw:visible').first().evaluate((e) => getComputedStyle(e).cursor)).toBe('help');

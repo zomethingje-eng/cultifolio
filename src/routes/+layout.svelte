@@ -152,8 +152,9 @@
     const img = e.target;
     if (img instanceof HTMLImageElement && img.closest('main')) img.classList.add('cf-in');
   }
-  /** The pages that pick species to compare: the species pages (the Compare page shows its picks itself). */
-  const comparePage = $derived(page.url.pathname.startsWith('/species/'));
+  /** The pages that pick species to compare: the species pages, and since round 250 the browse lists (/browse, a region's,
+   *  family's, genus's or care group's page), whose rows have Compare. The Compare page shows its picks itself. */
+  const comparePage = $derived(/^\/(species\/|browse$|(region|family|genus|group)\/[^/]+$)/.test(page.url.pathname));
   // Hover preloading off on these pages everywhere, not only inside <main>: the compare tray, the top bar, the frost and
   // clock lines and the footer sit outside it, and a hover on the tray's "Compare 2" sent both species to the server before
   // any click (round sixty-seven; triage-66 P3, S-F6, R45-7). The body's attribute is the one the router reads last.

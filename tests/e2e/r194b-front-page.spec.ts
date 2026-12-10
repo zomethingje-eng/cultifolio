@@ -71,7 +71,7 @@ test('r194b 3: the order under the box, the starters one a day from each door, C
   await expect(page.locator('section.featured .ftile')).toHaveCount(1);
   await expect(page.locator('section.featured .ftile').first()).toHaveAttribute('href', '/species/copiapoa-cinerea');
   // The Browse table in plain words (72.17).
-  await expect(page.locator('table.browse tr a')).toHaveText(['By country or region', 'By family', 'By genus', 'Recorded in cultivation (iNaturalist)']);
+  await expect(page.locator('table.browse tr a')).toHaveText(['By country or region', 'By family', 'By genus', 'Recorded in cultivation (iNaturalist)', 'Ready-made views']);
   await expect(page.locator('section.browselate.front .lateline')).toHaveCount(0);
 });
 

@@ -321,7 +321,8 @@ describe('hover preloading on the pages about your own plants (the full detail)'
     const places = claim({ ...detail, text: clause }, /anywhere on the page, (.*) included/).split(/, | and /).map((w) => w.replace(/^the /, '')).sort();
     expect(places, detail.where).toEqual(['footer', 'top bar']);
     // Round eighty-four (U, P4; the merge): the tray is drawn on species pages only, so on none of these.
-    expect(layout).toMatch(/const comparePage = \$derived\(page\.url\.pathname\.startsWith\('\/species\/'\)\);/);
+    // Round 250: and the browse lists, whose rows have Compare; still no private page.
+    expect(layout).toContain("const comparePage = $derived(/^\\/(species\\/|browse$|(region|family|genus|group)\\/[^/]+$)/.test(page.url.pathname));");
     expect(layout).toMatch(/\{#if comparePage\}<CompareBar /);
     // The body's attribute is the router's last word for every link outside <main>: the top bar and the footer.
     expect(layout).toMatch(/document\.body\.setAttribute\('data-sveltekit-preload-data', privateRoute \? 'off' : 'hover'\)/);

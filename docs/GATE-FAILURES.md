@@ -66,6 +66,8 @@ posts to the growers' server, which every engine's run shares); otherwise the wh
 | round 249, gate a | r247b: three targets drawn only with growers' reports under 44 px (Helpful, the growers' chip, a genus page's species link) | phone, phone-webkit | REAL: given .hit; seen once the posting specs ran first (round 247's order had not) |
 | round 249, gate b | r81u phone 5: the growers' chip's new area over a plant number in landscape | phone, phone-webkit | REAL: the plant numbers take z-index 1 |
 | round 249, gate b | r82u 14: the heading photographs' complete poll timed out (60 s) | webkit | retry-pass, first sighting; 20 of 20 under the gate's load |
+| round 250, gate a | r214b 2 to 4: the page's Compare read by its text, and the related tiles now have theirs | chromium, webkit, firefox | REAL (the spec): its locator takes a.btn; r214b in every engine and the smoke tier |
+| round 250, gate a | r83w weight 4: two species opened offline | webkit | retry-pass, first sighting; 20 of 20 under the gate's load |
 
 Repeated causes and their guards:
 - HYDRATION (r84g, smoke-3:1335, and before them smoke-3:1254 in round 62): a unit test that fails on a spec tapping

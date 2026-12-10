@@ -45,7 +45,7 @@
    */
   const lately = $derived(data.lately);
   /** The browse pages and the changes page, linked where they are in the build; the catalogue's groupings until then. */
-  const ROUTES = import.meta.glob(['/src/routes/region/+page.svelte', '/src/routes/family/+page.svelte', '/src/routes/genus/+page.svelte', '/src/routes/browse/+page.svelte', '/src/routes/changes/+page.svelte']);
+  const ROUTES = import.meta.glob(['/src/routes/region/+page.svelte', '/src/routes/family/+page.svelte', '/src/routes/genus/+page.svelte', '/src/routes/browse/+page.svelte', '/src/routes/changes/+page.svelte', '/src/routes/views/+page.svelte']);
   const has = (r: string) => `/src/routes${r}/+page.svelte` in ROUTES;
   /**
    * The Browse table (round eighty-seven; the review of stage 1, B1 and B2): the browse pages where the corpus has their
@@ -63,7 +63,9 @@
       { label: 'By genus', note: 'A to Z, the genera of two species or more', n: g.genera, href: '/genus' },
       // The browse page's own filter (round eighty-seven, C1): the species iNaturalist holds observations of in cultivation.
       // Not counted at all is said, with no number (never 0); counted for some, how many are not.
-      ...(has('/browse') ? [{ label: 'Recorded in cultivation (iNaturalist)', note: g.grownUncounted ? 'not counted in this build' : g.grownNotCounted ? `species observed in cultivation; ${fmtN(g.grownNotCounted)} not counted` : 'species observed in cultivation', n: g.grown, href: '/browse?grown=1' }] : [])
+      ...(has('/browse') ? [{ label: 'Recorded in cultivation (iNaturalist)', note: g.grownUncounted ? 'not counted in this build' : g.grownNotCounted ? `species observed in cultivation; ${fmtN(g.grownNotCounted)} not counted` : 'species observed in cultivation', n: g.grown, href: '/browse?grown=1' }] : []),
+      // Round 250 (the second review's 89): the ready-made views, each a browse address named by its rule.
+      ...(has('/views') ? [{ label: 'Ready-made views', note: 'browse addresses named by the rule that made them', n: data.viewsCount ?? null, href: '/views' }] : []),
     ];
     if (cg) return [
       { label: 'By region of origin', note: "the catalogue's groups of origins", n: cg.origins, href: '/?by=origin' },
@@ -1348,7 +1350,7 @@
             {#each browseRows as b (b.label)}<tr><td><a class="hit" href={b.href}>{b.label}</a></td><td class="note">{b.note}</td><td class="n">{b.n != null ? fmtN(b.n) : ''}</td></tr>{/each}
           </tbody>
         </table>
-        <p class="latemore"><a class="hit" href={has('/browse') ? '/browse' : '/?by=genus'}>All {fmtN(data.total)} species</a></p>
+        <p class="latemore"><a class="hit" href={has('/browse') ? '/browse' : '/?by=genus'}>All {fmtN(data.total)} species</a>{#if has('/views')}{' · '}<a class="hit" href="/random" data-sveltekit-preload-data="off" data-sveltekit-reload>A species at random</a>{/if}</p>
       </div>
     </section>
     {#if data.starters?.length}{@render featured('A few to start with', 6, data.starters)}{:else if data.featured.length}{@render featured('A few to start with', 6)}{/if}
