@@ -25,6 +25,10 @@ expect let I /index: ([\d,]+) species/
 expect B - T = 0
 expect BU <= 300
 expect I >= 48375
+expect let MV /the change check: ([\d,]+) pages' own figures moved with no step writing them/
+expect let US /the change check: ([\d,]+) pages whose change stamp moved with no step writing them/
+expect MV = 0
+expect US = 0
 img --asked-once --served-only --hours 3
 upload
 live-check

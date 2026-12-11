@@ -192,7 +192,7 @@
  * so you see every dossier before anyone else does.
  */
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync, readdirSync, unlinkSync, rmSync, renameSync, createReadStream } from 'node:fs';
-import { createGunzip } from 'node:zlib';
+import { createGunzip, gzipSync, gunzipSync } from 'node:zlib';
 import { createInterface } from 'node:readline';
 import { loadKewNames, kewFileDay } from './kew-names-load';
 import { signEntries } from '../src/lib/core/hybrids';
@@ -237,7 +237,8 @@ import type { GrownRule } from '../src/lib/dossier/catalogue';
 import { makeFetcher, fixtureFetcher, isThrottle, gbifTaxonomyAsked, type JsonFetcher } from '../src/lib/dossier/fetch';
 import { dayCached, type DayStore } from '../src/lib/dossier/day-cache';
 import { dayBudget, INAT_DAY_BUDGET } from '../src/lib/dossier/day-budget';
-import { writeAtomic } from './write-atomic';
+import { writeAtomic, setWriteLedger, ledgerHeld } from './write-atomic';
+import { figuresOf, compareFigures, ledgerKeys, movesWords, movesText, FIGURES_FILE, MOVES_FILE, LEDGER_FILE, type Figures } from './index-moves';
 import { writeProduct, checkProducts, productsSentence } from './product-files';
 import { writeExamplesFixture } from './about-examples';
 import { loadKewInfra } from './kew-infra-load';
@@ -451,6 +452,9 @@ const skip: SkippableSource[] = rederive ? [...NETWORK_EXTRAS] : (() => { const 
 const gridDir = (() => { const i = args.indexOf('--grid'); return i >= 0 ? args[i + 1] : undefined; })();
 const bulkDir = (() => { const i = args.indexOf('--bulk'); return i >= 0 ? args[i + 1] : undefined; })();
 const outDir = fixtures ? 'fixtures/dossiers' : 'static'; // static/s/v<N>/<key>.json is served by the app and mirrors the R2 key
+// Round 253, the change check (scripts/index-moves.ts): every dossier this run writes is named in the ledger, with the run's
+// arguments, for the next --index to set beside the pages whose figures moved. A dry run writes no dossier.
+if (!fixtures && !dryRun) setWriteLedger(LEDGER_FILE, args.join(' '));
 
 /**
  * The dossiers on disk by GBIF key (round seventy-eight): a dossier is stored under its page's id (`s/v3/<id>.json`),
@@ -778,6 +782,29 @@ let aliases: Alias[] = [];
  * hand edit changed the dossier since, written again with today's day (or, never stamped, its last reading); only those
  * files are rewritten (round sixty-three; src/lib/dossier/changed.ts).
  */
+/** The pages whose change stamp the last scan moved (round 253's check). */
+const stampedKeys = new Set<string>();
+
+/**
+ * Round 253, the change check (scripts/index-moves.ts): this index's figures against the last index's, for the pages no
+ * step wrote since; said, listed in index-moves.txt, then kept for the next index, and the ledger emptied.
+ */
+function changeCheck(index: ReadonlyArray<IndexEntry>): void {
+  const at = new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+  const now = figuresOf(index, at);
+  const before = (() => { try { return existsSync(FIGURES_FILE) ? (JSON.parse(gunzipSync(readFileSync(FIGURES_FILE)).toString('utf8')) as Figures) : null; } catch (e) { console.error(`  the change check: ${FIGURES_FILE} could not be read (${e instanceof Error ? e.message : String(e)}), so nothing is compared this time`); return null; } })();
+  const written = existsSync(LEDGER_FILE) ? ledgerKeys(readFileSync(LEDGER_FILE, 'utf8')) : new Set<string>();
+  if (!before) console.log(`  the change check: not run, no figures kept by an earlier index (${FIGURES_FILE}); this index's are kept for the next`);
+  else {
+    const m = compareFigures(before, now, written, stampedKeys);
+    for (const line of movesWords(m, before.at)) console.log(line);
+    writeFileSync(MOVES_FILE, movesText(m, before.at, at));
+  }
+  writeFileSync(`${FIGURES_FILE}.tmp`, gzipSync(JSON.stringify(now)));
+  renameSync(`${FIGURES_FILE}.tmp`, FIGURES_FILE);
+  writeFileSync(LEDGER_FILE, '');
+}
+
 function scanDossiers(stamp = false): Array<IndexEntry & { status?: string }> {
   const dir = `${outDir}/s/v${DOSSIER_V}`;
   if (!existsSync(dir)) return [];
@@ -787,6 +814,7 @@ function scanDossiers(stamp = false): Array<IndexEntry & { status?: string }> {
   // until then, every page's photographs were most of the build's memory at the full list's 48,368).
   const forPhotos: string[] = [];
   let stamped = 0;
+  stampedKeys.clear();
   notAccepted = [];
   unreadable = [];
   aliases = [];
@@ -796,7 +824,7 @@ function scanDossiers(stamp = false): Array<IndexEntry & { status?: string }> {
     try {
       const d = JSON.parse(readFileSync(`${dir}/${f}`, 'utf8')) as Dossierish;
       const st = stamp ? restamp(d, today(), sha1) : null;
-      if (st) { d.changed = st; writeAtomic(`${dir}/${f}`, JSON.stringify(d)); stamped++; }
+      if (st) { d.changed = st; ledgerHeld(() => writeAtomic(`${dir}/${f}`, JSON.stringify(d))); stamped++; stampedKeys.add(d.key); }
       out.push(indexEntry(d));
       for (const x of d.occurrences.keys ?? []) if (x.slug) aliases.push({ slug: x.slug, key: d.key });
       // GBIF's name for the page's key, where Kew's heads the page: the sheets answer a plant of that key by it (round eighty-five; review-c C4).
@@ -2865,6 +2893,10 @@ function writeIndexFromDisk(): void {
   const same = fixtures ? null : upToDate('.', corpusDir, CODE_ROOT);
   if (same) {
     console.log(`  index: ${same.species} species`);
+    // Round 253: the index is the one the last wrote, from the same dossiers and code, so no figure in it moved; the
+    // ledger is kept for the index that is written.
+    console.log(`  the change check: 0 pages' own figures moved with no step writing them: the index is as the last --index wrote it, from the same dossiers and the same code`);
+    console.log(`  the change check: 0 pages whose change stamp moved with no step writing them: no dossier changed since that index`);
     console.log(`  the index, its products and the manifest are as written ${same.at.replace('T', ' ').slice(0, 16)} UTC: no dossier and none of the builder's code has changed since, so they are not written again (delete ${INDEX_STAMP} to write them anyway)`);
     // The browse pages' two files as the manifest on disk names them (round eighty-seven).
     const m = (() => { try { return JSON.parse(readFileSync(`${corpusDir}/manifest.json`, 'utf8')) as Manifest; } catch { return null; } })();
@@ -2892,6 +2924,7 @@ function writeIndexFromDisk(): void {
   const indexText = JSON.stringify(shownIndex, null, 1);
   writeAtomic(`${idxDir}/index.json`, indexText);
   console.log(`  index: ${index.length} species`);
+  if (!fixtures) changeCheck(shownIndex);
   console.log(c5Line());
   console.log(hemispheresLine());
   // The about pages' search examples tested against this index, and its counts for their prerendered text (round

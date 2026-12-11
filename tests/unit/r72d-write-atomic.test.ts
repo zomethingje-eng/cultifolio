@@ -40,7 +40,7 @@ describe('write then rename', () => {
   });
   it('the corpus script writes every dossier, the index and the manifest so', () => {
     const src = readFileSync('scripts/build-dossiers.ts', 'utf8');
-    for (const re of [/write: \(file: string, d: unknown\) => writeAtomic\(/, /writeAtomic\(`\$\{idxDir\}\/manifest\.json`/, /writeAtomic\(`\$\{idxDir\}\/index\.json`, indexText\)/, /if \(st\) \{ d\.changed = st; writeAtomic\(/]) expect(src, String(re)).toMatch(re);
+    for (const re of [/write: \(file: string, d: unknown\) => writeAtomic\(/, /writeAtomic\(`\$\{idxDir\}\/manifest\.json`/, /writeAtomic\(`\$\{idxDir\}\/index\.json`, indexText\)/, /if \(st\) \{ d\.changed = st; ledgerHeld\(\(\) => writeAtomic\(/]) expect(src, String(re)).toMatch(re);
     // No dossier is written in place any more: every JSON.stringify(d) goes through writeAtomic.
     expect(src).not.toMatch(/writeFileSync\([^)]*JSON\.stringify\(d\)\)/);
     expect(readFileSync('scripts/names-step.ts', 'utf8')).toMatch(/writeAtomic\(path, JSON\.stringify\(d\)\)/);

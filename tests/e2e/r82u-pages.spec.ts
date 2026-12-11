@@ -267,18 +267,36 @@ test('r82u 14: compare\'s photographs failing after its columns are drawn again 
   await context.addCookies([{ name: 'cultifolio.hemi', value: 's', url: `${baseURL}/compare` }]);
   let release!: () => void;
   const held = new Promise<void>((r) => (release = r));
-  await page.route(/^https:\/\/(?!127\.0\.0\.1)/, async (r: Route) => { await held; await r.abort(); });
+  // Round 253: each request the route holds and what became of it, so a photograph left incomplete is named with its fate.
+  const routed: string[] = [];
+  const t0 = Date.now();
+  const at = () => `${Date.now() - t0} ms`;
+  page.on('requestfailed', (q) => routed.push(`failed ${at()} ${q.url()} ${q.failure()?.errorText ?? ''}`));
+  page.on('requestfinished', (q) => routed.push(`finished ${at()} ${q.url()}`));
+  await page.route(/^https:\/\/(?!127\.0\.0\.1)/, async (r: Route) => { routed.push(`held ${at()} ${r.request().url()}`); await held; routed.push(`aborted ${at()} ${r.request().url()}`); await r.abort(); });
   // Round 206: compare's photographs are asked at once (eager), so the ones held here hold the load event too; the page
   // is read from its own ready mark, not from load.
   await page.goto('/compare?s=copiapoa-cinerea,hesperocyparis-lusitanica', { waitUntil: 'commit' }); await ready(page);
   await page.locator('html[data-collection="open"]').waitFor({ state: 'attached' }).catch(() => {});
   // The page drawn with its photographs still held: two frames. Not framesSettled, whose fonts.ready waits, in WebKit, for
   // the document to finish loading, which the held photographs keep it from doing.
-  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  // Round 253 (r82u 14's second sighting, round 252's gate): under load, desktop WebKit sometimes draws no frame while
+  // every photograph is held, and the page answered nothing until the hold ended at the test's timeout (2 of 200 runs,
+  // four at once; both traces: the frames' evaluate open 57 s, the page back the moment the held requests ended). The
+  // wait for frames and the hold waited on each other; the frames are now waited for at most 2 s (Playwright's own limit,
+  // kept outside the page, so a page that draws nothing cannot hold it).
+  // `polling: 'raf'` reads the predicate once at once and then once a frame: a third reading is two frames drawn.
+  await page.waitForFunction(() => { const w = window as unknown as { __r82uFrames?: number }; w.__r82uFrames = (w.__r82uFrames ?? 0) + 1; return w.__r82uFrames >= 3; }, undefined, { polling: 'raf', timeout: 2_000 }).catch(() => {});
   release();
   // Each photograph failed is said by its column: no credit under a photograph that is not there (on the base the
   // handler threw before it could say so, and the credits stayed).
-  await expect.poll(() => page.locator('.head img').evaluateAll((xs) => xs.every((i) => (i as HTMLImageElement).complete))).toBe(true);
+  const heads = () => page.locator('.head img').evaluateAll((xs) => xs.map((i) => { const m = i as HTMLImageElement; return `${m.complete ? 'complete' : 'INCOMPLETE'} w=${m.naturalWidth} ${m.currentSrc || m.src}`; }));
+  try {
+    await expect.poll(async () => (await heads()).every((x) => x.startsWith('complete')), { timeout: 30_000 }).toBe(true);
+  } catch (e) {
+    console.log(`r82u 14 diagnosis: photographs ${JSON.stringify(await heads())}; requests ${JSON.stringify(routed)}`);
+    throw e;
+  }
   await goneQuiet(page); // a negative, read once the page has gone quiet (helpers/settled.ts): an error would follow the photographs' arrival
   expect(errors).toEqual([]); // base: ["n is not a function"] in Chromium's build
   await expect(page.locator('.head .cred')).toHaveCount(0);

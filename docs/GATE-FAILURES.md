@@ -71,6 +71,7 @@ posts to the growers' server, which every engine's run shares); otherwise the wh
 | round 252, gate a | r67v V1: "Add another" clicked, the address still /species/copiapoa-cinerea after 10 s | webkit | retry-pass, first sighting; 20 of 20 under the gate's load |
 | round 252, gate a | r82u 14: the heading photographs' complete poll timed out (60 s), as in round 249 | webkit | retry-pass, second sighting; 20 of 20 under the gate's load. The cause is not known: the log does not say which photograph stayed incomplete after the held requests were released. Round 253 has the poll name it (src, complete, naturalWidth), so a third sighting gives the cause and its guard |
 | round 252, gate a | r87t2: the Record form's pollinate box not found within 30 s | firefox | retry-pass, first sighting; 20 of 20 under the gate's load |
+| round 253 (r82u 14 settled) | r82u 14 | webkit | LOAD (the test's own wait) | reproduced 2 of 200 (four at once): under load WebKit drew no frame while every photograph was held, and the test waited for two frames before it let them go; both traces show the page back the moment the hold ended | round 253: the frame wait bounded at 2 s (400 of 400 after); guard r253b, no spec awaits frames inside a hold with no limit |
 
 Repeated causes and their guards:
 - HYDRATION (r84g, smoke-3:1335, and before them smoke-3:1254 in round 62): a unit test that fails on a spec tapping
@@ -90,5 +91,7 @@ Repeated causes and their guards:
   callback or observes the root (round 214, 7 December 2026).
 - LOAD, a unit test's timer loop (r69w W2 in rounds 180, 219 and 214): r231a fails on a loop of 200 or more awaits in a row
   over the shared fake bucket's timer; such a loop uses `fakeR2({ wait: nextTurn })` (round 231, 7 December 2026).
+- LOAD, frames awaited while a route holds the page's requests (r82u 14 in rounds 249 and 252): r253b fails on a spec
+  that awaits two frames inside a hold with no time limit (round 253, 11 December 2026).
 - LOAD, a unit test's honest work past 20 s in a whole run (sync-engine's 501 batches): measured alone and in the whole
   run, then its own time of two to four times the worst, the reason beside it; r233a (round 233, 7 December 2026).

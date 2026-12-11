@@ -62,3 +62,9 @@ tests/.r75h-harness-*/
 
 # Claude Code's notes for this folder: they name files kept out of git, so they stay out of it too
 /CLAUDE.md
+
+# Round 253's change check: the pages written since the last index, the figures it kept, and what moved (scripts/index-moves.ts)
+/corpus-writes.txt
+/corpus-figures.json.gz
+/corpus-figures.json.gz.tmp
+/index-moves.txt
