@@ -68,6 +68,9 @@ posts to the growers' server, which every engine's run shares); otherwise the wh
 | round 249, gate b | r82u 14: the heading photographs' complete poll timed out (60 s) | webkit | retry-pass, first sighting; 20 of 20 under the gate's load |
 | round 250, gate a | r214b 2 to 4: the page's Compare read by its text, and the related tiles now have theirs | chromium, webkit, firefox | REAL (the spec): its locator takes a.btn; r214b in every engine and the smoke tier |
 | round 250, gate a | r83w weight 4: two species opened offline | webkit | retry-pass, first sighting; 20 of 20 under the gate's load |
+| round 252, gate a | r67v V1: "Add another" clicked, the address still /species/copiapoa-cinerea after 10 s | webkit | retry-pass, first sighting; 20 of 20 under the gate's load |
+| round 252, gate a | r82u 14: the heading photographs' complete poll timed out (60 s), as in round 249 | webkit | retry-pass, second sighting; 20 of 20 under the gate's load. The cause is not known: the log does not say which photograph stayed incomplete after the held requests were released. Round 253 has the poll name it (src, complete, naturalWidth), so a third sighting gives the cause and its guard |
+| round 252, gate a | r87t2: the Record form's pollinate box not found within 30 s | firefox | retry-pass, first sighting; 20 of 20 under the gate's load |
 
 Repeated causes and their guards:
 - HYDRATION (r84g, smoke-3:1335, and before them smoke-3:1254 in round 62): a unit test that fails on a spec tapping

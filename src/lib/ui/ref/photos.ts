@@ -13,6 +13,23 @@ export const UNMARKED_WORDS = { row: 'Not marked cultivated', credit: 'not marke
 /** The cultivated side was always iNaturalist's own mark, said as before ("in cultivation"). */
 export const CULTIVATED_WORDS = { row: 'In cultivation', credit: 'in cultivation', count: 'in cultivation' } as const;
 /** The credit's words for a photograph's mark, or '' for one its source does not mark. */
+/** Round 252: the photographs whose source marks neither (GBIF's and Commons' carry no such mark), as Photos' row says. */
+export const NONE_WORDS = { row: 'Not marked by their source', count: 'from sources that mark neither' } as const;
+
+/** Round 252: how many photographs each mark holds; the three add up to all of them. */
+export const markCounts = (photos: ReadonlyArray<{ captive?: boolean | null }>) => ({
+  wild: photos.filter((p) => p.captive === false).length,
+  cult: photos.filter((p) => p.captive === true).length,
+  none: photos.filter((p) => p.captive == null).length
+});
+
+/** The Photographs section's sentence of marks: iNaturalist's two, and since round 252 those whose source marks neither
+ *  (Welwitschia mirabilis read "42 …, 31 …" against 93: GBIF's 20 were in no count). '' where iNaturalist marks none. */
+export function marksLine(photos: ReadonlyArray<{ captive?: boolean | null }>): string {
+  const n = markCounts(photos);
+  if (!n.wild && !n.cult) return '';
+  return `iNaturalist's mark: ${n.wild} ${UNMARKED_WORDS.count}, ${n.cult} ${CULTIVATED_WORDS.count}${n.none ? `; ${n.none} ${NONE_WORDS.count}` : ''}.`;
+}
 export const markWords = (p: { captive?: boolean | null }) => (p.captive === true ? CULTIVATED_WORDS.credit : p.captive === false ? UNMARKED_WORDS.credit : '');
 
 const COMMONS = /^https:\/\/upload\.wikimedia\.org\//;

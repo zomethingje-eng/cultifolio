@@ -37,10 +37,11 @@ test('r225b 1: "in the south" with no location: the habitat\'s months are the re
   await expect(note).toContainText('Your hemisphere is not the habitat\'s');
 });
 
-test('r225b 2: the Ground answer says the soil is not in the reference yet', async ({ page }) => {
+test('r225b 2: the Ground answer says nothing of the soil (round 252: not planned; "not in the reference yet" from round 225 to 251)', async ({ page }) => {
   await noThirdParty(page);
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
-  await expect(page.locator('#six-ground #ground-unread')).toHaveText('Soil pH and texture: not in the reference yet.');
+  await expect(page.locator('#six-ground')).not.toContainText('Soil');
+  await expect(page.locator('#ground')).not.toContainText('soil');
 });
 
 test('r225b 3: three A4 sizes, as on Letter: L7163 holds 14 a sheet and L7651 65, inside the page', async ({ page }) => {

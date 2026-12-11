@@ -54,3 +54,14 @@ export function madeOn(id: string): string | null {
   const wall = parseInt(id.slice(1, 9), 36);
   return Number.isFinite(wall) && wall > 1_000_000_000_000 && wall < 4_000_000_000_000 ? localDate(new Date(wall)) : null;
 }
+
+/**
+ * Round 252 (the owner, 11 December 2026): the day a page's figures last changed, when that is after the day it was built
+ * (a fill writes a page between builds: Welwitschia mirabilis was built on 30 November and its flowering written on
+ * 9 December). Both are the builder's own UTC days (`changed.on` is one; a build's instant is read as its UTC date), so
+ * the two are compared as written. Null where the page has not changed since its build, or carries no such day.
+ */
+export function changedSince(d: { built: string; changed?: { on?: string } | null }): string | null {
+  const on = d.changed?.on;
+  return on && /^\d{4}-\d{2}-\d{2}$/.test(on) && on > d.built.slice(0, 10) ? on : null;
+}

@@ -67,6 +67,7 @@ const ALLOWED: Array<{ file: string; has: string; why: string }> = [
   { file: 'src/lib/db/collection.svelte.ts', has: "d: when.toISOString().slice(0, 10)", why: 'the number repair\'s note: every device derives the same note from the same log, so its day is UTC (round eleven, 3)' },
   { file: 'src/lib/weather/forecast.ts', has: 'new Date(ms + offsetH * 3600_000).toISOString().slice(0, 10)', why: 'the site\'s solar day: the instant is shifted by the site\'s own offset first' },
   { file: 'src/lib/import/csv.ts', has: "Date.UTC(1899, 11, 30)", why: 'a spreadsheet\'s day number counted in UTC: a calendar date, not an instant' },
+  { file: 'src/lib/core/dates.ts', has: 'on > d.built.slice(0, 10)', why: 'the build\'s UTC day against `changed.on`, the builder\'s own UTC day: two of the builder\'s days compared as written (round 252)' },
   { file: 'src/lib/ui/Provenance.svelte', has: 'dossier.built.slice(0, 10)', why: 'the reference page\'s build day, a UTC stamp the page states as such' },
   { file: 'src/lib/ui/Provenance.svelte', has: 'u.at.slice(0, 10)', why: 'the day a source was asked during the build, in UTC like the build' },
   { file: 'src/lib/ui/ref/HabitatLine.svelte', has: 'iso.slice(0, 10)', why: 'the day a source was asked during the build, in a six-answer panel, in UTC like the build (round 156)' },

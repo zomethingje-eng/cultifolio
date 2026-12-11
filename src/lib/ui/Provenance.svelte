@@ -3,8 +3,9 @@
   import { UPSTREAM_WORD as label, UPSTREAM_NAME, climateDetail, foundNotShown, registerRow, registerDetail } from '$lib/ui/ref/upstream';
   import { readerWords } from '$lib/ui/ref/words';
   import { unitJoin } from '$lib/ui/ref/src-words';
+  import { changedSince } from '$core/dates';
   // What it reads of the record, and the count of the datasets its open records came from: the species page carries the count, not the list (round seventy-seven).
-  let { dossier, datasets }: { dossier: Pick<Dossier, 'upstream' | 'built'> & Partial<Pick<Dossier, 'photos' | 'climate' | 'distribution'>>; datasets: number } = $props();
+  let { dossier, datasets }: { dossier: Pick<Dossier, 'upstream' | 'built'> & Partial<Pick<Dossier, 'photos' | 'climate' | 'distribution' | 'changed'>>; datasets: number } = $props();
   // Each row as the page shows it: a source read and set aside is "answered", never "nothing to report" (round eighty-five; A8, S8).
   const rows = $derived(Object.entries(dossier.upstream).map(([src, u]) => [src, registerRow(src, u, dossier)] as const));
   // "refused" for a refusal, as the photographs' line and the footer say it, never "did not answer"; each row named in
@@ -20,7 +21,7 @@
 </script>
 
 <details class="prov">
-  <summary><span class="k">Where this page came from</span> <span class="faint small">built {dossier.built.slice(0, 10)}</span><span class="op" aria-hidden="true">open</span></summary>
+  <summary><span class="k">Where this page came from</span> <span class="faint small">built {dossier.built.slice(0, 10)}{#if changedSince(dossier)}, changed {changedSince(dossier)}{/if}</span><span class="op" aria-hidden="true">open</span></summary>
   <div class="rows">
     {#each rows as [src, u]}
       <div class="row"><span>{UPSTREAM_NAME[src] ?? src}{#if UPSTREAM_NAME[src]}{' '}<code class="faint">{src}</code>{/if}</span> <span class="pill {tone(u.status)}">{label[u.status] ?? u.status}</span>{#if u.asOf}<span class="faint small">as of {u.asOf}</span>{:else if u.at && u.status !== 'skipped' && !/carried from build of/.test(u.detail ?? '')}<span class="faint small">asked {u.at.slice(0, 10)}</span>{/if}<!-- a source read from a file (Kew's files, a GBIF download) is as of the file's day, not asked on the build's (round seventy-two, B1) --><!-- a source not asked has no day it was asked (round sixty-two; outside review A35) -->{#if detail(src, u.detail)}<span class="faint small">{detail(src, u.detail)}</span>{/if}</div>

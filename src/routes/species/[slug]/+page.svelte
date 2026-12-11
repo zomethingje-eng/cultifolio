@@ -29,7 +29,7 @@
   import { HABITAT_ZONE, notDerived } from '$lib/ui/ref/cold-words';
   import { firstSentences as cutSentences } from '$lib/ui/ref/sentences';
   import { growing, plantSlug } from '$lib/browse/lens';
-  import { localDateOf } from '$core/dates';
+  import { localDateOf, changedSince } from '$core/dates';
   import { elevationOf } from '$lib/ui/ref/six-answers';
   import { usdaOfShown } from '$dossier/hardiness';
   import { commonOf, speciesTitle, speciesDescription, climateOnlyDescription, noClimateDescription, brandTitle, tileCredit, detailSentence, creditParts, groupLine, OG_ALT, shownAttribution } from '$lib/ui/ref/head';
@@ -51,7 +51,7 @@
   import { isDatasetDoi, literatureOff } from '$dossier/sources/openalex';
   import { photoAt, photoOf, srcsetOf, shownAt, inatLargeSize } from '$dossier/photo-size';
   import { heroOf, spreadByObserver } from '$dossier/dedupe';
-  import { showable, photoSourceGaps, markWords, UNMARKED_WORDS, CULTIVATED_WORDS } from '$lib/ui/ref/photos';
+  import { showable, photoSourceGaps, markWords, UNMARKED_WORDS, CULTIVATED_WORDS, NONE_WORDS, markCounts, marksLine } from '$lib/ui/ref/photos';
   import { notAnswered, climateDetail, registersNotChecked, namesSource } from '$lib/ui/ref/upstream';
   import { noGbif, recordsUnchecked, kewKeysSentence, uncheckedSentence, leftWords, type KeyLeft } from '$core/no-gbif';
   import { climateReason, outsideOnly, outsideUnused, wideRange, wideRangeSaid } from '$dossier/range-via';
@@ -153,12 +153,15 @@
    * Round 115 (SPECIES 18 a): which photographs the lead and the strip show: all, those their source marks as observed
    * growing wild, or those it marks as in cultivation. "Wild" is what a source says (iNaturalist marks each photograph;
    * Commons and GBIF carry no mark), so a photograph with no mark is in neither count and stays under All (round thirty,
-   * R2-12; rule 3). The switch shows only when both counts are above zero.
+   * R2-12; rule 3). Round 252: those are counted too, with a pill of their own; the switch shows when two kinds have any.
    */
-  let photoKind = $state<'all' | 'wild' | 'cult'>('all');
-  const wildN = $derived(photos.filter((p) => p.captive === false).length);
-  const cultN = $derived(photos.filter((p) => p.captive === true).length);
-  const kindPhotos = $derived(photoKind === 'wild' ? photos.filter((p) => p.captive === false) : photoKind === 'cult' ? photos.filter((p) => p.captive === true) : photos);
+  let photoKind = $state<'all' | 'wild' | 'cult' | 'none'>('all');
+  // Round 252 (the owner, 11 December 2026: Welwitschia mirabilis read 42 and 31 against 93): the photographs whose source
+  // marks neither (GBIF's, Commons') are counted and have their own pill, so the groups add up to All (`markCounts`).
+  const marks = $derived(markCounts(photos));
+  const wildN = $derived(marks.wild), cultN = $derived(marks.cult), noneN = $derived(marks.none);
+  const kindsN = $derived([wildN, cultN, noneN].filter((n) => n > 0).length);
+  const kindPhotos = $derived(photoKind === 'wild' ? photos.filter((p) => p.captive === false) : photoKind === 'cult' ? photos.filter((p) => p.captive === true) : photoKind === 'none' ? photos.filter((p) => p.captive == null) : photos);
   const hero = $derived(heroOf(photos)); // round 159: the pills are the Photographs section's, and leave the lead as it is
   const heroSrc = $derived(hero ? shownAt(hero) : undefined);
   /** Round 164: the lead's sizes a desktop can take, asked at quality 80 once those copies are made (`LEAD_Q80`). */
@@ -715,7 +718,10 @@
    * comes first.
    */
   // Round 117 (SPECIES 22): the page's citation: the site, the name with its author, the build's day and fingerprint, the address.
-  const citeText = $derived(`Cultifolio. ${d.name.scientific}${d.name.authorship ? ` ${d.name.authorship}` : ''}. Page built ${localDateOf(d.built) ?? d.built}${d.changed?.h ? `, fingerprint ${d.changed.h}` : ''}. https://cultifolio.com/species/${d.slug}`);
+  /** Round 252 (the owner, 11 December 2026: Welwitschia mirabilis's flowering was read after its build day): the day the
+   *  page's figures last changed, where a fill wrote them after the build; the fingerprint is that day's. */
+  const changedAfter = $derived(changedSince(d));
+  const citeText = $derived(`Cultifolio. ${d.name.scientific}${d.name.authorship ? ` ${d.name.authorship}` : ''}. Page built ${localDateOf(d.built) ?? d.built}${changedAfter ? `, changed ${changedAfter}` : ''}${d.changed?.h ? `, fingerprint ${d.changed.h}` : ''}. https://cultifolio.com/species/${d.slug}`);
   let citeCopied = $state(false);
   async function copyCite() { try { await navigator.clipboard.writeText(citeText); citeCopied = true; setTimeout(() => (citeCopied = false), 2000); } catch { /* the text is on the page to select */ } }
   const grownSlugs = $derived(new Set(collection.ready ? growing(collection.accessions).map(plantSlug) : []));
@@ -1102,7 +1108,7 @@
     <summary>Evidence used, and what was left out</summary>
   <div class="factgrid" id="evidence-grid">
     <!-- Round 117 (SPECIES 22): the ground, as the Ground answer gives it, with what is not read yet (rule 2). -->
-    {#if d.climate.status === 'ok'}<div class="wide" id="ground"><b>Ground</b>{#if groundM != null}{groundM.toLocaleString('en-GB')}&nbsp;m, the elevation of the typical cell<span class="small muted">{' · '}ETOPO 2022, the cell's mean</span>{:else}Not in this page's record{/if}<span class="small muted">{' · '}{#if d.climate.status === 'ok' && d.climate.elevationRange}the range across the cells is above; the soil's pH and texture: not in the reference yet{:else}the range across the cells, and the soil's pH and texture: not in the reference yet{/if}</span></div>{/if}
+    {#if d.climate.status === 'ok'}<div class="wide" id="ground"><b>Ground</b>{#if groundM != null}{groundM.toLocaleString('en-GB')}&nbsp;m, the elevation of the typical cell<span class="small muted">{' · '}ETOPO 2022, the cell's mean</span>{:else}Not in this page's record{/if}<span class="small muted">{' · '}{#if d.climate.status === 'ok' && d.climate.elevationRange}the range across the cells is above{:else}the range across the cells: not in the reference yet{/if}</span></div>{/if}
     <div class:wide={longRange}><b>Native</b>{#if d.distribution.native.length}{d.distribution.native.map((r) => unitName(r.name)).join(', ')}{#if cultigen}{asCultigen}<span class="small muted" id="cultigen-note">{' · '}Kew's World Checklist lists it only as a cultigen (its words below): the region is where the crop comes from, not a wild range</span>{/if}{#if d.distribution.verified === false}<span class="small muted">{' · '}stated native by a national checklist, not by WCVP: unverified</span>{/if}{:else if d.distribution.reported?.length}<span class="muted">Not verified.</span><span class="small muted">{' '}Reported present (native status not stated): {d.distribution.reported.map((r) => unitName(r.name)).join(', ')}</span>{:else}{distWords}{/if}{#if d.distribution.introduced.length}<span class="small muted">{' · '}introduced: {#if d.distribution.introduced.length > FOLD_AT}{d.distribution.introduced.length} regions, <a href="#introduced">listed above</a>{:else}{d.distribution.introduced.map((r) => unitName(r.name)).join(', ')}{/if}</span>{/if}{#if d.distribution.native.length || d.distribution.introduced.length || d.distribution.reported?.length}<span class="small muted" id="units-note">{' · '}{UNITS_NOTE} (<a class="help" href="/about/how#regions">how</a>).</span>{/if}</div>
     {#if d.centroid}<div class:wide={longRange}><b>Map marker</b>{d.centroid.lat}, {d.centroid.lon}<span class="small muted">{' · '}in the densest population, {d.centroid.n} records ({Math.round(d.centroid.share * 100)}% of {noWild ? 'them' : 'those in range'})</span></div>{/if}
     <!-- A range Kew files under another of the species' names says which (round sixty-eight). -->
@@ -1246,13 +1252,14 @@
     <!-- One photograph or many, its credit and the day it was read are said here (round eighty-six; outside review B's 1:
          Pseudolithos migiurtinus's one photograph had no read day on the page). -->
     <h2 class="sec" id={myPhotos.length ? 's-photos-open' : 's-photos'}>{myPhotos.length ? 'Open photographs' : photos.length > 1 ? 'Photographs' : 'Photograph'}</h2>
-    <p class="secsub" id="photos-sub">Openly licensed, each with its credit.{#if wildN || cultN}{' '}iNaturalist's mark: {wildN} {UNMARKED_WORDS.count}, {cultN} {CULTIVATED_WORDS.count}.{/if}</p>
-    {#if wildN && cultN}
+    <p class="secsub" id="photos-sub">Openly licensed, each with its credit.{#if marksLine(photos)}{' '}{marksLine(photos)}{/if}</p>
+    {#if kindsN > 1}
       <!-- Round 159 (the look hand-off's 53): All, In the wild, In cultivation, as their sources mark them (round 115). -->
       <div class="phkind" role="group" aria-label="Which photographs the section shows">
         <button type="button" aria-pressed={photoKind === 'all'} onclick={() => (photoKind = 'all')}>All · {photos.length}</button>
-        <button type="button" aria-pressed={photoKind === 'wild'} onclick={() => (photoKind = 'wild')}>{UNMARKED_WORDS.row} · {wildN}</button>
-        <button type="button" aria-pressed={photoKind === 'cult'} onclick={() => (photoKind = 'cult')}>{CULTIVATED_WORDS.row} · {cultN}</button>
+        {#if wildN}<button type="button" aria-pressed={photoKind === 'wild'} onclick={() => (photoKind = 'wild')}>{UNMARKED_WORDS.row} · {wildN}</button>{/if}
+        {#if cultN}<button type="button" aria-pressed={photoKind === 'cult'} onclick={() => (photoKind = 'cult')}>{CULTIVATED_WORDS.row} · {cultN}</button>{/if}
+        {#if noneN}<button type="button" aria-pressed={photoKind === 'none'} onclick={() => (photoKind = 'none')}>{NONE_WORDS.row} · {noneN}</button>{/if}
       </div>
     {/if}
     <Photos {photos} name={d.name.scientific} strip lead upstream={d.upstream} kind={photoKind} />

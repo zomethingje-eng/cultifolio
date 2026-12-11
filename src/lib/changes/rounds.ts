@@ -109,6 +109,16 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 252,
+    date: '2026-12-11',
+    reader: "A species page counts every photograph by its mark, says the day it last changed, and no longer mentions the soil.",
+    lines: [
+      "The photographs whose source marks neither cultivated nor not (GBIF's and Commons') are counted beside iNaturalist's two marks and have their own button, so the groups add up to all.",
+      "Where a source's figures were written after a page was built, \"Where this page came from\" and the citation give the day the page last changed beside the day it was built.",
+      "The soil's pH and texture are not planned, so the species page no longer lists them as not in the reference yet."
+    ]
+  },
+  {
     n: 250,
     date: '2026-12-10',
     reader: 'Ready-made views, a species at random, and Compare from any browse list.',

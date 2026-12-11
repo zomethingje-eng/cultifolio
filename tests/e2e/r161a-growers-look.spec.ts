@@ -3,7 +3,7 @@
  *
  * Proves: the head says the site writes none of the growers' words; with no report the chip is absent; with live reports
  * the chip at the end of the trail counts live reports only and goes to the section, and Cultivation's foot points there;
- * from the third report three tiles carry the habitat's own line under a rule (rain, soil not read, the record low), and
+ * from the third report two tiles carry the habitat's own line under a rule (rain, the record low; round 252: the soil not said), and
  * the line under the tiles says neither changes the other; a relative's reports are pointed to, never shown or counted on
  * this page, and the reports list holds them by genus; the reader's own notes are a dashed row at the section's foot,
  * kept on the device and not in the HTML the server sends.
@@ -122,7 +122,7 @@ test('r161a 2: three live reports: the chip, Cultivation\'s pointer, and three t
   }
   await expect(page.locator('#cultivation-growers')).toContainText(`${n} growers' reports on what they do`);
   const tiles = page.locator('#growers-tiles');
-  await expect(tiles.locator('.hab')).toHaveText([/^Habitat: soil pH and texture not in the reference yet$/, /^Habitat: \d+\smm of rain a year; fog and dew are not measured$/, /^Habitat: record low 4\.0\s°C in \d+ years$/]);
+  await expect(tiles.locator('.hab')).toHaveText([/^Habitat: \d+\smm of rain a year; fog and dew are not measured$/, /^Habitat: record low 4\.0\s°C in \d+ years$/]);
   await expect(page.locator('#growers-beside')).toHaveText(new RegExp(`^${n} reports from \\d+ growers\\. Counts of what growers posted, set beside the habitat's figures\\. Neither changes the other\\.$`));
   await expect(page.locator('#s-growers')).not.toContainText(/\b(so|therefore|should|needs)\b/);
   // On a phone, two cards and the way to all three.

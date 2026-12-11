@@ -187,8 +187,9 @@
     return out;
   });
   /** Round 186 (the review hand-off's 71.16, REVIEW round 71): what is not read of the ground, in the Ground panel only; a
-   *  caveat about something absent was among the six headline answers on every climate page. */
-  const groundUnread = $derived(six?.ground.range || six?.ground.m == null ? 'Soil pH and texture: not in the reference yet.' : 'Range across the cells: not in the reference yet. Soil pH and texture: not in the reference yet.');
+   *  caveat about something absent was among the six headline answers on every climate page. Round 252: the soil is not
+   *  planned (the owner, 11 December 2026), so the panel no longer names it; only a range the page lacks is said. */
+  const groundUnread = $derived(six?.ground.range || six?.ground.m == null ? '' : 'Range across the cells: not in the reference yet.');
 </script>
 
 {#snippet fig(s: string)}{@const p = vu(s)}<b class="fig">{p[0]}{#if p[1]}<small>{' '}{p[1]}</small>{/if}</b>{/snippet}
@@ -309,7 +310,7 @@
               <p id="ground-range">{elev(six.ground.range.p50)}, the median elevation across {six.ground.range.cells} cells, 10th to 90th percentile {elev(six.ground.range.p10)} to {elev(six.ground.range.p90)}.</p>
             {:else if six.ground.m != null}<p>{elev(six.ground.m)}, the elevation of the typical cell.</p>{/if}
             <!-- Round 186 (71.16): what is not read of the ground is said here, in its panel, not on the card or the line of sources. -->
-            <p id="ground-unread">{groundUnread}</p>
+            {#if groundUnread}<p id="ground-unread">{groundUnread}</p>{/if}
             <p class="psrc">{srcWords(src?.elevation ?? 'ETOPO 2022')}{read(src?.climateDay)}</p>
             <p><a href="#ground" class="hit">Where it grows wild ›</a></p>
           </div>

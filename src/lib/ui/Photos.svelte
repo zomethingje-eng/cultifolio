@@ -4,10 +4,10 @@
   import { heroOf, spreadByObserver } from '$dossier/dedupe';
   import { photoCredit, shownAttribution } from '$lib/ui/ref/head';
   import { creditDays, type CreditUp } from '$lib/ui/ref/credit-days';
-  import { markWords, UNMARKED_WORDS, CULTIVATED_WORDS } from '$lib/ui/ref/photos';
+  import { markWords, UNMARKED_WORDS, CULTIVATED_WORDS, NONE_WORDS } from '$lib/ui/ref/photos';
   // `upstream`: the page's record of sources, for the day each source's credits were read (round eighty-five, the owner's
   // decision 7); `lead`: the lead photograph's credit is said first, as it is shown above the gallery, not in it.
-  let { photos, name, strip = false, upstream = {}, lead = false, kind = 'all' }: { photos: Photo[]; name: string; strip?: boolean; upstream?: CreditUp; lead?: boolean; kind?: 'all' | 'wild' | 'cult' } = $props();
+  let { photos, name, strip = false, upstream = {}, lead = false, kind = 'all' }: { photos: Photo[]; name: string; strip?: boolean; upstream?: CreditUp; lead?: boolean; kind?: 'all' | 'wild' | 'cult' | 'none' } = $props();
   // "Wild" is what a source says, not what it leaves unsaid: iNaturalist marks each photograph; Commons and GBIF media
   // carry no flag, so those go unsaid rather than captioned as wild (round thirty, R2-12).
   const wild = $derived(photos.filter((p) => !p.captive));
@@ -28,7 +28,7 @@
     // Round 176 (finding 67.4): what iNaturalist's mark is, not "in the wild" (`UNMARKED_WORDS`).
     { k: 'wild', label: UNMARKED_WORDS.row, is: (p) => p.captive === false },
     { k: 'cult', label: CULTIVATED_WORDS.row, is: (p) => p.captive === true },
-    { k: 'none', label: 'Not marked by their source', is: (p) => p.captive == null }
+    { k: 'none', label: NONE_WORDS.row, is: (p) => p.captive == null }
   ];
   const rows = $derived.by(() => {
     // spreadByObserver orders, it does not cut: round 117's "six of each" drew every one, so each kind is sliced to its share.
@@ -36,7 +36,7 @@
     // Round 159: the section's pills show one kind; that kind's row then holds the eight.
     return KINDS.filter((x) => kind === 'all' || x.k === kind).map((x) => { const n = Math.min(kind === 'all' ? LIMIT : TOTAL, left); const shown = spreadByObserver(rest.filter(x.is), n).slice(0, n); left -= shown.length; return { ...x, n: photos.filter(x.is).length, shown }; }).filter((r) => r.shown.length);
   });
-  const shown = $derived(showAll ? rest.filter((p) => kind === 'all' || (kind === 'wild' ? p.captive === false : p.captive === true)) : rows.flatMap((r) => r.shown));
+  const shown = $derived(showAll ? rest.filter((p) => kind === 'all' || (KINDS.find((x) => x.k === kind)?.is(p) ?? false)) : rows.flatMap((r) => r.shown));
   // A credit names its licence only when the attribution does not already, and says so when the two disagree: one helper
   // for the gallery, compare and the tests (round sixty-two; outside review A35).
   const credit = (p: Photo) => photoCredit(p);
