@@ -68,7 +68,9 @@ test('r169c 2: the desk has a title and is sent noindex; security.txt is served'
 });
 
 test('r169c 3: a filtered, sorted or paged view is sent noindex, nofollow; the pages themselves with neither (61.11)', async ({ page }) => {
-  for (const a of ['/browse?in=4', '/browse?view=map', '/region/southern-america?view=map', '/genus/copiapoa?in=1', '/family/cactaceae?in=1']) {
+  // Round 254: a search's results too (its pages link each to the next). The fixture's index holds no care groups, so a
+  // group's page draws no view to mark here; tests/unit/r254b-crawl-lists.test.ts reads the rule in its markup.
+  for (const a of ['/browse?in=4', '/browse?view=map', '/region/southern-america?view=map', '/genus/copiapoa?in=1', '/family/cactaceae?in=1', '/search?q=copiapoa']) {
     await page.goto(a); await ready(page);
     await expect(page.locator('meta[name="robots"]'), a).toHaveAttribute('content', 'noindex, nofollow');
   }

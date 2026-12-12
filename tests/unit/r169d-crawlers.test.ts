@@ -20,27 +20,13 @@ async function robots(): Promise<string> {
   return (await r).text();
 }
 
-/** RFC 9309, section 2.2.2: the most specific (longest) matching rule decides; on a tie Allow wins; none matching allows. */
-export function allowed(txt: string, address: string): boolean {
-  const rules: { allow: boolean; pat: string }[] = [];
-  for (const line of txt.split('\n')) {
-    const m = /^(Allow|Disallow):\s*(\S*)\s*$/i.exec(line.trim());
-    if (m && m[2]) rules.push({ allow: m[1].toLowerCase() === 'allow', pat: m[2] });
-  }
-  let best: { allow: boolean; len: number } | null = null;
-  for (const r of rules) {
-    const end = r.pat.endsWith('$');
-    const body = (end ? r.pat.slice(0, -1) : r.pat).split('*').map((x) => x.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*');
-    if (!new RegExp('^' + body + (end ? '$' : '')).test(address)) continue;
-    if (!best || r.pat.length > best.len || (r.pat.length === best.len && r.allow)) best = { allow: r.allow, len: r.pat.length };
-  }
-  return best ? best.allow : true;
-}
+export { allowed } from './helpers/robots-match';
+import { allowed } from './helpers/robots-match';
 
 describe('r169d: crawlers cannot loop in the browse filters (61.11)', () => {
   it('1: robots.txt keeps out /browse with a query and a region, genus or family page with one, and still names the sitemap', async () => {
     const t = await robots();
-    for (const l of ['Disallow: /browse?', 'Disallow: /region/*?', 'Disallow: /genus/*?', 'Disallow: /family/*?', 'Disallow: /api/', 'Disallow: /browse/csv', 'Sitemap: https://cultifolio.com/sitemap.xml'])
+    for (const l of ['Disallow: /browse?', 'Disallow: /region/*?', 'Disallow: /genus/*?', 'Disallow: /family/*?', 'Disallow: /group/*?', 'Disallow: /search?', 'Disallow: /api/', 'Disallow: /browse/csv', 'Sitemap: https://cultifolio.com/sitemap.xml'])
       expect(t.split('\n')).toContain(l);
     expect(t.startsWith('User-agent: *\n')).toBe(true);
   });
@@ -48,9 +34,11 @@ describe('r169d: crawlers cannot loop in the browse filters (61.11)', () => {
   it('2: every filtered, sorted, mapped or paged view is kept out; each page\'s own address is open', async () => {
     const t = await robots();
     const out = ['/browse?in=4', '/browse?view=map', '/browse?r=8&climate=1', '/browse?sort=cold&at=1240', '/region/southern-america?at=48',
-      '/region/jamaica?view=map', '/genus/copiapoa?in=1', '/family/cactaceae?at=48&sort=name', '/browse/csv', '/browse/csv?r=8', '/api/index'];
+      '/region/jamaica?view=map', '/genus/copiapoa?in=1', '/family/cactaceae?at=48&sort=name', '/browse/csv', '/browse/csv?r=8', '/api/index',
+      '/group/carnivorous-plants?in=1', '/group/carnivorous-plants?at=48', '/search?q=aloe', '/search?q=aloe&at=30']; // round 254
     const open = ['/', '/browse', '/region', '/region/southern-america', '/genus/copiapoa', '/family/cactaceae',
-      '/?by=family&open=cactaceae', '/?by=genus&open=copiapoa', '/?by=genus', '/species/welwitschia-mirabilis', '/about/how', '/sitemap.xml', '/sitemap-1.xml'];
+      '/?by=family&open=cactaceae', '/?by=genus&open=copiapoa', '/?by=genus', '/species/welwitschia-mirabilis', '/about/how', '/sitemap.xml', '/sitemap-1.xml',
+      '/group', '/group/carnivorous-plants', '/search', '/views', '/genus', '/genus?from=B']; // round 254
     expect(out.filter((a) => allowed(t, a))).toEqual([]);
     expect(open.filter((a) => !allowed(t, a))).toEqual([]);
   });

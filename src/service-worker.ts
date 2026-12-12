@@ -17,7 +17,7 @@
  * for one (a plant's page reads its species from the sheet buckets).
  */
 import { build, files, version } from '$service-worker';
-import { pruneOnActivate, sweepPrevious, capCache, isSpeciesEntry, carryList, saveCarry, carryOver, keepFiles, SPECIES_KEEP, CORPUS_KEEP, precacheAll } from '$core/sw-keep';
+import { pruneOnActivate, sweepPrevious, capCache, isSpeciesEntry, carryList, saveCarry, carryOver, keepFiles, SPECIES_KEEP, CORPUS_KEEP, precacheAll, within, INSTALL_MS } from '$core/sw-keep';
 
 declare const self: ServiceWorkerGlobalScope;
 
@@ -78,12 +78,17 @@ const PRECACHE = [...build.filter((p) => !isLazyFont(p) && (!OFFLINE_BUILD || OF
 self.addEventListener('install', (e) => {
   // Each file on its own: one shell that answers with a redirect or a 500 must not fail the whole install and leave the
   // app with no offline shell at all. What could not be cached is logged; the next install tries again.
+  // The whole of it within INSTALL_MS, the cache's opening included (round 254, `within`).
   e.waitUntil(
-    caches.open(CACHE).then(async (c) => {
-      // Each within PRECACHE_FILE_MS (round 243): one request that never answered held the install open (`precacheAll`).
-      const failed = await precacheAll(c, PRECACHE, (p, signal) => fetch(p, { signal }));
-      if (failed.length) console.warn(`service worker: ${failed.length} of ${PRECACHE.length} files not cached at install`, failed.slice(0, 5));
-    })
+    within(
+      caches.open(CACHE).then(async (c) => {
+        // Each within PRECACHE_FILE_MS (round 243): one request that never answered held the install open (`precacheAll`).
+        const failed = await precacheAll(c, PRECACHE, (p, signal) => fetch(p, { signal }));
+        if (failed.length) console.warn(`service worker: ${failed.length} of ${PRECACHE.length} files not cached at install`, failed.slice(0, 5));
+      }),
+      INSTALL_MS,
+      () => console.warn(`service worker: the install ended unfinished after ${INSTALL_MS / 1000} s; the next install asks again`)
+    )
   );
   // No skipWaiting by itself: the new worker waits until every page of the old build is gone. An open page that learns
   // of the deploy from the version poll sends 'skip' (below) and reloads under this worker; the old build's cache is

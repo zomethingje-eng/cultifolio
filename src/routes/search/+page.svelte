@@ -24,7 +24,8 @@
 
 <svelte:head>
   <title>{title}</title>
-  <meta name="robots" content="noindex, follow" />
+  <!-- Round 254: nofollow too, as the filtered views say (round 169): each results page links to the next, and a crawler that reads the page and not robots.txt walked every query to its end. The species it lists are each in the sitemap. -->
+  <meta name="robots" content="noindex, nofollow" />
 </svelte:head>
 
 <div class="search-page">

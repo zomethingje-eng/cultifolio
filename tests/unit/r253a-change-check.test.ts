@@ -66,7 +66,7 @@ describe('r253a 2: the ledger', () => {
 });
 
 const ROOT = resolve('.');
-const run = (cwd: string) => spawnSync(process.execPath, ['--import', pathToFileURL(join(ROOT, 'node_modules/tsx/dist/loader.mjs')).href, join(ROOT, 'scripts/build-dossiers.ts'), '--index'], { cwd, encoding: 'utf8', env: { ...process.env, TSX_TSCONFIG_PATH: join(ROOT, 'tsconfig.json') } });
+const run = (cwd: string, ...more: string[]) => spawnSync(process.execPath, ['--import', pathToFileURL(join(ROOT, 'node_modules/tsx/dist/loader.mjs')).href, join(ROOT, 'scripts/build-dossiers.ts'), '--index', ...more], { cwd, encoding: 'utf8', env: { ...process.env, TSX_TSCONFIG_PATH: join(ROOT, 'tsconfig.json') } });
 
 describe('r253a 3: --index runs the check', () => {
   it('keeps the figures, catches a change round the builder, passes one a step wrote, and says 0 when nothing changed', () => {
@@ -94,13 +94,25 @@ describe('r253a 3: --index runs the check', () => {
     expect(second.stdout).toMatch(new RegExp(`the change check: 1 pages' own figures moved with no step writing them, of ${files.length - 1} compared with the index of [0-9-]+ [0-9:]+ UTC \\(1 written by a step since, 0 new, 0 gone\\): (changed 1, open 1|open 1, changed 1); listed in index-moves.txt`));
     expect(second.stdout).toContain(`the change check: 1 pages whose change stamp moved with no step writing them (${a.replace('.json', '')}; listed in index-moves.txt)`);
     expect(readFileSync(join(dir, MOVES_FILE), 'utf8')).toContain(`${a.replace('.json', '')}\t`);
-    expect(readFileSync(join(dir, LEDGER_FILE), 'utf8')).toBe(''); // emptied for the next
-    // Nothing changed since: the same index, said as 0.
+    // Round 254: a finding is held until it has been read. The figures and the ledger stay, so the next index, the one a
+    // plan's review reads, names the same page (on 170ee7bd: FAILED, the figures replaced and the third run said 0).
+    expect(second.stdout).toContain('the change check: the figures of ');
+    expect(readFileSync(join(dir, LEDGER_FILE), 'utf8')).toBe(`${b.replace('.json', '')}\t--fill test\n`);
     const third = run(dir);
     expect(third.status, third.stderr).toBe(0);
-    expect(third.stdout).toContain("the change check: 0 pages' own figures moved with no step writing them");
-    expect(third.stdout).toContain('the change check: 0 pages whose change stamp moved with no step writing them');
-  }, 240_000);
+    expect(third.stdout).toMatch(/the change check: 1 pages' own figures moved with no step writing them/);
+    // Read, and taken: --accept-moves keeps this index's figures and empties the ledger.
+    const taken = run(dir, '--accept-moves');
+    expect(taken.status, taken.stderr).toBe(0);
+    expect(taken.stdout).toMatch(/the change check: 1 pages' own figures moved with no step writing them/);
+    expect(taken.stdout).not.toContain('the change check: the figures of ');
+    expect(readFileSync(join(dir, LEDGER_FILE), 'utf8')).toBe('');
+    // Nothing changed since: the same index, said as 0.
+    const fourth = run(dir);
+    expect(fourth.status, fourth.stderr).toBe(0);
+    expect(fourth.stdout).toContain("the change check: 0 pages' own figures moved with no step writing them");
+    expect(fourth.stdout).toContain('the change check: 0 pages whose change stamp moved with no step writing them');
+  }, 360_000);
 
   it('the daily plan\'s review checks both counts', () => {
     const plan = readFileSync('scripts/corpus-plan-daily.txt', 'utf8');

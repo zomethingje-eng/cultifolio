@@ -290,3 +290,18 @@ export async function precacheAll(cache: { put(req: string, res: Response): Prom
   clearTimeout(deadline);
   return late ? [...failed, ...open] : failed;
 }
+
+/**
+ * The whole install within `ms`, opening the cache included (round 254). Round 254's gate saw r64f 7's fourth sighting,
+ * the first since PRECACHE_ALL_MS: WebKit's first worker still "installing" at 65 s, its page's requests all answered
+ * within 1.5 s. That limit was started only once `caches.open` had answered, so a cache store slow to open under load
+ * held the install, with no limit, before it. The install's work now races this: past `ms` the install ends, says it
+ * ended unfinished (`late`), and the worker goes on without the files it had not kept, as one that failed always did.
+ */
+export const INSTALL_MS = PRECACHE_ALL_MS + 5_000;
+export async function within(work: Promise<unknown>, ms: number, late: () => void): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const over = await Promise.race([work.then(() => false, () => false), new Promise<boolean>((res) => { timer = setTimeout(() => res(true), ms); })]);
+  clearTimeout(timer);
+  if (over) late();
+}

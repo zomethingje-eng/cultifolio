@@ -13,6 +13,11 @@ import type { RequestHandler } from './$types';
  *   and the query, so `/browse?` leaves /browse itself open, and `/region/*?` leaves each region's own page open. The
  *   front page's `/?by=family&open=` and `/?by=genus&open=` are left open: one address a family or genus, no filter
  *   links onward. Crawlers are not answered differently by user agent in the Worker.
+ * - a care group's page with a query (round 254): /group/<slug>, added in round 202 beside the other three, holds the
+ *   same `in` and `at` links on its own path and was left out of this list. And /search with a query: each results page
+ *   links to the next (`at`), so every query a crawler found was walked to its end. /search itself stays open.
+ *   tests/unit/r254b-crawl-lists.test.ts fails on a list route that draws query links on its own path and is not kept
+ *   out here.
  */
 export const GET: RequestHandler = () =>
-  new Response('User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /browse/csv\nDisallow: /browse?\nDisallow: /region/*?\nDisallow: /genus/*?\nDisallow: /family/*?\nSitemap: https://cultifolio.com/sitemap.xml\n', { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=86400' } });
+  new Response('User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /browse/csv\nDisallow: /browse?\nDisallow: /region/*?\nDisallow: /genus/*?\nDisallow: /family/*?\nDisallow: /group/*?\nDisallow: /search?\nSitemap: https://cultifolio.com/sitemap.xml\n', { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=86400' } });

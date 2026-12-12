@@ -67,4 +67,5 @@ tests/.r75h-harness-*/
 /corpus-writes.txt
 /corpus-figures.json.gz
 /corpus-figures.json.gz.tmp
+/corpus-figures.held
 /index-moves.txt

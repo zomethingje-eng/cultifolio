@@ -20,10 +20,16 @@
 import type { IndexEntry } from '../src/lib/dossier/index-entry';
 
 /** Decided with other pages or files read at index time, not by the page's own dossier alone. */
-export const CROSS_FIELDS = ['near', 'hom', 'homBy', 'slug', 'merged', 'thumb', 'credit', 'photos', 'grown'] as const;
+// Round 254: `kew`, `syn` and `older` too. At index time a page's Kew names and synonyms lose any name another page now
+// holds, and a former heading Kew's file holds for another plant becomes that page's older name (build-dossiers.ts,
+// `awayFormers`): the first daily run under the check (12 December) found 19 pages no step wrote whose lists moved so
+// when that night's 1,000 pages came in (older 9, kew 6, syn 4).
+export const CROSS_FIELDS = ['near', 'hom', 'homBy', 'slug', 'merged', 'thumb', 'credit', 'photos', 'grown', 'kew', 'syn', 'older'] as const;
 export const FIGURES_FILE = 'corpus-figures.json.gz';
 export const MOVES_FILE = 'index-moves.txt';
 export const LEDGER_FILE = 'corpus-writes.txt';
+/** Round 254: present while a finding is held (the figures and ledger kept until --accept-moves). */
+export const HELD_FILE = 'corpus-figures.held';
 
 export type Figures = { at: string; pages: Record<string, Record<string, unknown>> };
 export type Moves = {
@@ -58,6 +64,15 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
  * Each page of `now` against the figures the last index kept. `written` holds the pages a step wrote since (the ledger),
  * `stamped` the pages whose change stamp this index moved.
  */
+/**
+ * Kew's hybrid sign on a name is the index's, from src/lib/core/hybrids.json (`signEntries`), which the count after each
+ * daily run rewrites: a name that gained or lost only its "×" moved with that file, not with the page (round 254: the
+ * first comparison, 11 December, found the 15 hybrids that morning's count added). Counted apart, as the fields above.
+ */
+export const HYBRID_SIGN = 'the hybrid sign (src/lib/core/hybrids.json)';
+const unsigned = (v: unknown) => (typeof v === 'string' ? v.replace(/×\s?/g, '').replace(/\s+/g, ' ').trim() : null);
+export const signOnly = (a: unknown, b: unknown): boolean => { const x = unsigned(a), y = unsigned(b); return x !== null && x === y; };
+
 export function compareFigures(before: Figures, now: Figures, written: ReadonlySet<string>, stamped: ReadonlySet<string>): Moves {
   const out: Moves = { compared: 0, written: 0, newPages: 0, gone: 0, moved: [], cross: {}, unwrittenStamps: [] };
   for (const [key, f] of Object.entries(now.pages)) {
@@ -68,6 +83,7 @@ export function compareFigures(before: Figures, now: Figures, written: ReadonlyS
     const fields: string[] = [];
     for (const k of new Set([...Object.keys(was), ...Object.keys(f)])) {
       if (same(was[k], f[k])) continue;
+      if (k === 'name' && signOnly(was[k], f[k])) { out.cross[HYBRID_SIGN] = (out.cross[HYBRID_SIGN] ?? 0) + 1; continue; }
       if (CROSS.has(k)) out.cross[k] = (out.cross[k] ?? 0) + 1;
       else fields.push(k);
     }

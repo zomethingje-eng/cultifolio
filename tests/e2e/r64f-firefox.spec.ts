@@ -191,7 +191,7 @@ test('r64f 7: on a first visit the second page is loaded once and keeps what was
   // left it out in 1 run of 10, so there the page may wait for its next navigation. In WebKit, then, a page left out is
   // allowed when the worker is activated, and the next page must be in its control. Elsewhere a worker that never takes
   // control fails here. Either way it says where the registration stood, and the reload and the typed name are checked.
-  test.setTimeout(140_000);
+  test.setTimeout(200_000);
   await context.addInitScript(() => {
     try { sessionStorage.setItem('__r64f_loads', String(Number(sessionStorage.getItem('__r64f_loads') ?? 0) + 1)); } catch { /* counted nowhere */ }
   });
@@ -219,16 +219,23 @@ test('r64f 7: on a first visit the second page is loaded once and keeps what was
       if (st.controller) console.log(`r64f 7: WebKit's first worker installed and took control ${((Date.now() - t0) / 1000).toFixed(1)} s after the second page was asked for`);
     }
     if (!st.controller) {
-      if (!webkit || st.active !== 'activated') throw new Error(`r64f 7: no worker in control; the registration: ${JSON.stringify(st)}`, { cause: e });
+      // Round 254 (the fourth sighting, under the gate's load): this test asks two things, kept apart since. The page is
+      // loaded once and keeps what was typed (strict, every engine, below). And a worker takes control: in WebKit an
+      // install still running past these 65 s is allowed now, as a page left out is, and the next page must be in a
+      // worker's control (the install itself ends by INSTALL_MS since round 254, so the next page waits for it).
+      if (webkit && st.installing) console.log(`r64f 7: WebKit's first worker still installing at 65 s; the next page must be in its control`);
+      else if (!webkit || st.active !== 'activated') throw new Error(`r64f 7: no worker in control; the registration: ${JSON.stringify(st)}`, { cause: e });
       leftOut = true;
-      console.log(`r64f 7: WebKit left the second page out of the first worker's claim; the registration: ${JSON.stringify(st)}`);
+      if (!st.installing) console.log(`r64f 7: WebKit left the second page out of the first worker's claim; the registration: ${JSON.stringify(st)}`);
     }
   }
   await page.waitForTimeout(5000); // a negative, by the app's own rule: a takeover's reload comes within a page's first four seconds, so the page is read past them
   expect(await page.evaluate(() => sessionStorage.getItem('__r64f_loads'))).toBe('2');
   await expect(page.locator('#species-name')).toHaveValue('Copiapoa cinerea');
   if (leftOut) {
-    // The page left out: the next one is the worker's, so offline use starts one page late and nothing else is lost.
+    // The page left out, or the install still running: the next one is the worker's, so offline use starts one page late
+    // and nothing else is lost. An install still running is let end first (INSTALL_MS, 45 s, src/lib/core/sw-keep.ts).
+    await expect.poll(async () => (await state()).active === 'activated', { timeout: 50_000 }).toBe(true);
     await page.goto('/plants');
     await ready(page);
     expect(await page.evaluate(() => !!navigator.serviceWorker?.controller)).toBe(true);

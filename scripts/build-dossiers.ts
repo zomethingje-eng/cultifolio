@@ -238,7 +238,7 @@ import { makeFetcher, fixtureFetcher, isThrottle, gbifTaxonomyAsked, type JsonFe
 import { dayCached, type DayStore } from '../src/lib/dossier/day-cache';
 import { dayBudget, INAT_DAY_BUDGET } from '../src/lib/dossier/day-budget';
 import { writeAtomic, setWriteLedger, ledgerHeld } from './write-atomic';
-import { figuresOf, compareFigures, ledgerKeys, movesWords, movesText, FIGURES_FILE, MOVES_FILE, LEDGER_FILE, type Figures } from './index-moves';
+import { figuresOf, compareFigures, ledgerKeys, movesWords, movesText, FIGURES_FILE, MOVES_FILE, LEDGER_FILE, HELD_FILE, type Figures } from './index-moves';
 import { writeProduct, checkProducts, productsSentence } from './product-files';
 import { writeExamplesFixture } from './about-examples';
 import { loadKewInfra } from './kew-infra-load';
@@ -418,6 +418,8 @@ let walkSince: string | undefined;
 let walkDone: string[] = [];
 const upload = args.includes('--upload');
 const fixtures = args.includes('--fixtures');
+/** --index --accept-moves: the change check's findings read, this index's figures are kept for the next (round 254). */
+const acceptMoves = args.includes('--accept-moves');
 const quick = args.includes('--quick');
 const offline = args.includes('--offline');
 /**
@@ -799,10 +801,20 @@ function changeCheck(index: ReadonlyArray<IndexEntry>): void {
     const m = compareFigures(before, now, written, stampedKeys);
     for (const line of movesWords(m, before.at)) console.log(line);
     writeFileSync(MOVES_FILE, movesText(m, before.at, at));
+    // Round 254: a finding is held until it has been read. An index run inside a step (a fill's own) replaced the kept
+    // figures, so the plan's own index, the one its review reads, compared only with it: the 12 December run's 19 moves
+    // were found at 02:40 and gone from the review. While pages moved with no step writing them, the figures and the
+    // ledger kept stay as they are, so every later index names the same pages, until --accept-moves takes this index's.
+    if ((m.moved.length || m.unwrittenStamps.length) && !acceptMoves) {
+      console.log(`  the change check: the figures of ${before.at} and the ledger are kept until these are read; index-moves.txt lists them; --index --accept-moves takes this index's`);
+      writeFileSync(HELD_FILE, `${before.at}\n`);
+      return;
+    }
   }
   writeFileSync(`${FIGURES_FILE}.tmp`, gzipSync(JSON.stringify(now)));
   renameSync(`${FIGURES_FILE}.tmp`, FIGURES_FILE);
   writeFileSync(LEDGER_FILE, '');
+  if (existsSync(HELD_FILE)) rmSync(HELD_FILE);
 }
 
 function scanDossiers(stamp = false): Array<IndexEntry & { status?: string }> {
@@ -2890,7 +2902,8 @@ function writeIndexFromDisk(): void {
   // Round eighty-one (the owner's queued item): an index the same code would write from the same files is not written
   // again (`index-stamp.ts`), as after a fill's run that changed nothing, or the plan's --index after the fill's last run.
   const corpusDir = `${outDir}/s/v${DOSSIER_V}`;
-  const same = fixtures ? null : upToDate('.', corpusDir, CODE_ROOT);
+  // A finding held (round 254), or one being taken, is checked again: the shortcut below would say 0 over it.
+  const same = fixtures || existsSync(HELD_FILE) || acceptMoves ? null : upToDate('.', corpusDir, CODE_ROOT);
   if (same) {
     console.log(`  index: ${same.species} species`);
     // Round 253: the index is the one the last wrote, from the same dossiers and code, so no figure in it moved; the

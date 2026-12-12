@@ -1,16 +1,17 @@
-# Plan: size in habitat (rounds 254 to 256)
+# Plan: size in habitat (round 255 and two later rounds)
 
-The owner's size hand-off of 11 December 2026 (its rounds 90 to 92) runs here as rounds 254 to 256, after round 252
-(the soil line, the photograph groups, the day a page last changed) and round 253 (the daily run's check that no page
-changes without a step that wrote it).
+The owner's size hand-off of 11 December 2026 (its rounds 90 to 92) runs here as round 255 and two later rounds, after round 252
+(the soil line, the photograph groups, the day a page last changed), round 253 (the daily run's check that no page
+changes without a step that wrote it) and round 254 (robots.txt and the list routes, the owner's note of 11 December).
 
-- Round 254 (the hand-off's 90): the table of size statements from TRY's global-spectrum file, CactEcoDB V1, AusTraits
+- Round 255 (the hand-off's 90): the table of size statements from TRY's global-spectrum file, CactEcoDB V1, AusTraits
   7.0.0 and the e-Flora of South Africa v1.42, matched through Kew's ids on the whole name, and the trial; no page
   changes.
-- Round 255 (the hand-off's 91): the "Size in habitat" row, after the owner has read the trial's synonym matches.
-- Round 256 (the hand-off's 92): the sources still to come, each only once its condition is met.
+- A later round (the hand-off's 91), after round 258 (the growers' parts out of the held species page, the owner's
+  order of 11 December): the "Size in habitat" row, after the owner has read the trial's synonym matches.
+- A later round (the hand-off's 92): the sources still to come, each only once its condition is met.
 
-## Round 256: the sources still to come
+## The hand-off's 92: the sources still to come
 
 - **Kew's flora descriptions (Plants of the World Online): closed as a source, 11 December 2026.** Asked from this PC
   on 11 December: the search API (`/api/2/search`, and `/api/1/search`), a taxon page and the home page each answered
