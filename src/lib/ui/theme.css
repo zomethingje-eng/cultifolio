@@ -298,6 +298,10 @@ table.data th, table.data td { padding: 0.4em 0.6em; border-bottom: 1px solid va
 table.data th { font-family: var(--mono); font-size: var(--fs-xs); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink3); font-weight: 500; }
 table.data th:first-child, table.data td:first-child { text-align: left; }
 .scroll-x { overflow-x: auto; }
+/* Every shown scroller holds what it scrolls (round 256; the UX hand-off's 93.1): a hidden span placed absolutely inside a
+   table took its place from outside the scroller and widened the phone's page to 560 px (the month table). Not one
+   itself hidden (.sr, the month table in Chart view), which stays out of the flow. */
+.scroll-x:not(.sr) { position: relative; }
 /* A table wider than a phone: the right edge fades so the eye knows there is more, and the hint says to scroll (round twenty-three, 19). */
 .scroll-x.cue { position: relative; }
 .scroll-x.cue::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 28px; pointer-events: none; background: linear-gradient(to right, transparent, var(--bg)); }

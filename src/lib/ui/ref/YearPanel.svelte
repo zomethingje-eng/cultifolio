@@ -37,6 +37,19 @@
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   let view = $state<'chart' | 'table'>('chart');
+  // The month table's right edge fades while there is more to the right (round 256; the batches table's cue).
+  let scroller = $state<HTMLDivElement | null>(null);
+  let atEnd = $state(true);
+  const measure = () => { const el = scroller; atEnd = !el || el.scrollLeft + el.clientWidth >= el.scrollWidth - 2; };
+  $effect(() => {
+    const el = scroller;
+    void view;
+    if (!el) return;
+    measure();
+    const ro = new ResizeObserver(() => requestAnimationFrame(measure)); // r214e: written in the next frame
+    ro.observe(el);
+    return () => ro.disconnect();
+  });
   let mine = $state(true);
   /** The 10th–90th span is shown only where it differs from the median, as the month table showed it (rounds 61 to 117). */
   const spread = (med: unknown, lo: unknown, hi: unknown) => lo != null && hi != null && lo !== '' && hi !== '' && !(String(lo) === String(med) && String(hi) === String(med)) && !String(lo).includes('–') && !String(hi).includes('–');
@@ -538,12 +551,17 @@
     <p class="small"><button type="button" class="linkish" onclick={csv}>CSV</button> · <a href="/api/dossier/{dossierKey}">JSON</a></p>
   {/if}
   <!-- The table is the charts' text: shown with Table, and read by assistive technology always. -->
+  <!-- Round 256 (the UX hand-off's 93.1): the sentence a cell holds is a paragraph above the scroller, wrapped at the
+       screen's width (as the table's caption it was the table's width, cut mid-word at a phone's edge); the table is
+       described by it, and its own caption is short. -->
+  <p class="small muted" class:sr={view === 'chart'} id="bymonth-what">Each cell: the month's median across the habitat's grid cells and, under it where it differs, the 10th to 90th percentile across them.{#if yours} <span class="ycap" id="yours-caption">{yours.who === 'Yours' ? 'Yours' : yours.who}: {yours.src}.</span>{/if}</p>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-  <div class="scroll-x" class:sr={view === 'chart'} tabindex={view === 'table' ? 0 : -1} role="region" aria-label="Habitat climate by month">
-    <table class="wx bymonth">
+  <div class="scroll-x" class:cue={view === 'table'} class:end={atEnd} class:sr={view === 'chart'} bind:this={scroller} onscroll={measure} tabindex={view === 'table' ? 0 : -1} role="region" aria-label="Habitat climate by month">
+    <table class="wx bymonth" aria-describedby="bymonth-what">
       <!-- Round 219 (the review hand-off's 84.4): the table is the charts' only text for a blind reader, so it says what a
-           cell holds, each month is its row's header, and each span is named as the 10th to 90th percentile. -->
-      <caption class="small muted">Each cell: the month's median across the habitat's grid cells and, under it where it differs, the 10th to 90th percentile across them.{#if yours} <span class="ycap" id="yours-caption">{yours.who === 'Yours' ? 'Yours' : yours.who}: {yours.src}.</span>{/if}</caption>
+           cell holds (the paragraph above, since round 256), each month is its row's header, and each span is named as the
+           10th to 90th percentile. -->
+      <caption class="small muted">Habitat climate by month</caption>
       <thead><tr><th scope="col">Month</th>{#if s}<th scope="col">At the habitat</th>{/if}<th scope="col">Day {tu}</th><th scope="col">Night {tu}</th><th scope="col">Day to night {tu}</th><th scope="col">Rain {rainUnit(units)}</th><th scope="col">Light, DLI</th><th scope="col">Humidity, %</th><th scope="col">Dryness of the air, kPa</th><th scope="col">Wind m/s</th><th scope="col">Day h</th>{#if hasCloud}<th scope="col">Cloud %</th>{/if}{#each yCols as c (c.key)}<th scope="col" class="ycol">{c.head} {c.unit}</th>{/each}</tr></thead>
       <tbody>
         {#each MON as mo, k (k)}

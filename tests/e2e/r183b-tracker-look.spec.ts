@@ -56,7 +56,9 @@ test('r183b 1: in the example on a phone, one line of bar, the spaces a select, 
   await expect(page.locator('.rows > *')).toHaveCount(12, { timeout: seedWait() });
   const bar = page.locator('#demobar');
   await expect(bar).toHaveText(/^\s*Example collection\. Nothing here is kept\.\s*Leave\s*$/);
-  expect((await bar.boundingBox())!.height).toBeLessThanOrEqual(50);
+  const lb = (await page.locator('#demo-leave').boundingBox())!, bb = (await bar.boundingBox())!;
+  expect(bb.height).toBeLessThanOrEqual(50 + 8); // round 256 (93.9.2): as before, and the 4 px above and below that keep Leave inside the bar
+  for (const [inner, outer] of [[lb.x - bb.x, 'left'], [bb.x + bb.width - lb.x - lb.width, 'right'], [lb.y - bb.y, 'top'], [bb.y + bb.height - lb.y - lb.height, 'bottom']] as const) expect(inner, `Leave inside the bar, ${outer}`).toBeGreaterThanOrEqual(4);
   await expect(page.getByRole('button', { name: 'Leave the example' })).toBeVisible();
   await expect(page.locator('#storage-notice')).toHaveCount(0);
   await expect(page.locator('#plants-space')).toBeVisible();

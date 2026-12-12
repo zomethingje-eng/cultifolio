@@ -414,8 +414,9 @@
      open took (round sixty-six; the all-engines run, smoke 2527, a minute in Safari's engine on the PC; rule 2). -->
 <!-- The sentence only while there is nothing yet (round 183; the review hand-off's 76.12): once there are plants, the list says it. -->
 <PageHead compact title="My plants" sub={opened && collection.accessions.length ? undefined : 'Your plants, each under its own number. Kept on this device, with no account.'} count={!opened || !collection.accessions.length ? undefined : `${collection.accessions.filter((a) => a.status === 'growing').length} growing`}>
-  <!-- The + in the top bar is the phone's add button; the head keeps its one line (round fifty, 4). -->
-  <a class="btn pri wideonly" href="/plants/new" onclick={(e) => addLeavesExample(e, '/plants/new')}>Add a plant</a>
+  <!-- Round 256 (the UX hand-off's 93.10): shown at every width, as New space and New batch are; the top bar's bare "+"
+       was a phone's only way to add a plant (it was hidden there since round fifty, 4, to keep the head to one line). -->
+  <a class="btn pri" href="/plants/new" onclick={(e) => addLeavesExample(e, '/plants/new')}>Add a plant</a>
   <PlantsMenu />
 </PageHead>
 <CollectionSwitch /><!-- round 121 (MYPLANTS 29): one home, Plants, Spaces, Batches -->

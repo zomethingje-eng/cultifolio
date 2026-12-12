@@ -171,9 +171,14 @@ describe('r108a the strip says "placed to 30 km" and counts places', () => {
     const { default: HabitatLine } = await import('$lib/ui/ref/HabitatLine.svelte');
     const months = Array.from({ length: 12 }, () => ({ tmax: 30, tmin: 8, tmean: 18, precipMm: 10, dli: 40 }));
     const body = render(HabitatLine, { props: { months, units: 'metric', few: { records: 9, cells: 4 }, coarse: { km: 30 }, records: 9, cells: 4 } }).body;
-    expect(body).toMatch(/<a class="few[^"]*" id="coarse-line" href="#coarse-records">Placed to 30\u00a0km<\/a>/);
+    // Round 256: the sentence's own words are the link; "Placed to 30 km" is not said again after it.
+    expect(body).toMatch(/<a class="few[^"]*" id="coarse-line" href="#coarse-records">placed only to within 30\u00a0km<\/a>/);
+    // The cold card keeps its own note; the line under the cards says it once (the sentence), not again as a note.
+    const at = body.search(/<p class="hrec[^"]*">/);
+    const line = body.slice(at, body.indexOf('</p>', at));
+    expect(line.match(/30\u00a0km/g)).toHaveLength(1);
     expect(body).not.toContain('id="few-records-line"');
-    expect(body.replace(/<!--[^]*?-->/g, '')).toContain('from 9 records placed only to within 30\u00a0km, in 4 areas');
+    expect(body.replace(/<!--[^]*?-->/g, '').replace(/<[^>]+>/g, '')).toContain('from 9 records placed only to within 30\u00a0km, in 4 areas');
     expect(body).toContain('href="/about/how#coarse"');
   });
 });

@@ -972,12 +972,29 @@
     {#if placeLine}
       <a class="placeline" class:warn={placeLine.under} href={placeLine.href}>{placeLine.text}<span class="chev">›</span></a>
     {/if}
+  {:else}
+  <!-- Round 256 (the UX hand-off's 93.3): with no habitat climate the band holds why, under its label (it held the label and nothing, and the fold followed in a white block, like a section that failed to load). -->
+  <!-- Round 160 (the look hand-off's 54): with no habitat climate, "How cold it gets" and "The year at the habitat" are not
+       drawn; what this section said, in full, is the fold the band under the name opens. -->
+  <!-- Open where a source refused: no band under the name says so for that state, and rule 2's statement is not folded away. -->
+  <details class="figures" id="s-climate" open={d.climate.status === 'refused' && !unchecked}><summary>Why there is no habitat climate</summary>
+  {#if unchecked}
+    <div class="notice" id="no-gbif-climate">No habitat climate: it is read only from GBIF's records (<a href="#records-unchecked">see the note at the top</a>).</div>
+  {:else if d.climate.status === 'pending'}
+    <div class="cult"><div class="none">Pending: the habitat climate for this species has not been derived yet{d.climate.detail ? ` (${d.climate.detail})` : ''}. Not a statement that none exists.</div></div>
+  {:else if d.climate.status === 'refused'}
+    <!-- Said "not checked" once, by the mark under the name; here, why (round eighty-four; A10). -->
+    <div class="notice" id="climate-refused"><b>No habitat climate shown.</b> {sentence(climDetail, 'An upstream source did not answer when this page was built')} This is not a statement that no climate exists.</div>
+  {:else}
+    <div class="cult"><div class="none">No habitat climate can be derived: {sentence(climateReason(d.climate.detail), 'no in-range records to read one at')}{#if d.occurrences.nVague}{' '}{d.occurrences.nVague} of the {d.occurrences.nOpenInRange + (d.occurrences.nRestrictedInRange ?? 0)} in-range records {d.occurrences.nVague === 1 ? 'is' : 'are'} placed only roughly (to worse than 10&nbsp;km, or with no stated accuracy), too roughly to read a climate at, though {d.occurrences.nVague === 1 ? 'it counts' : 'they count'} for the map and its marker (<a class="help" href="/about/how#records">which records count</a>).{/if}</div></div>
+  {/if}
+  </details>
   {/if}
   </section>
+  {#if d.climate.status === 'ok'}
   <section class="sband b-plain">
   <!-- Round 158 (the look hand-off's 52): "The year at the habitat", its subtitle naming the source, its period and the
        count of cells; the units switch is in the panel's one toolbar. -->
-  {#if d.climate.status === 'ok'}
   <h2 class="sec" id="s-climate">The year at the habitat</h2>
     <p class="secsub" id="climate-sub">The median of each month across the range, with the 10th to 90th percentile shaded. CHELSA V2.1, 1981–2010 · {d.climate.cells.toLocaleString('en-GB')} {coarse ? 'areas' : 'cells'}.</p>
     {#if coarse}<p class="notice small" id="coarse-records">{coarseSentence(coarse, d.climate.records)} <a class="help" href="/about/how#coarse">The rule</a>.</p>{/if}<!-- round 108 -->
@@ -1035,24 +1052,8 @@
       Normals: {srcWords(d.climate.src.normals)}. Across the range: {srcWords(rangeWords(d.climate.src.envelope))}.{#if d.climate.src.extremes}{' '}Extremes: {srcWords(d.climate.src.extremes)}.{/if}{#if d.climate.src.elevation}{' '}Elevation: {srcWords(d.climate.src.elevation, u)}.{/if}
       </div>
     </details>
-  {:else}
-  <!-- Round 160 (the look hand-off's 54): with no habitat climate, "How cold it gets" and "The year at the habitat" are not
-       drawn; what this section said, in full, is the fold the band under the name opens. -->
-  <!-- Open where a source refused: no band under the name says so for that state, and rule 2's statement is not folded away. -->
-  <details class="figures" id="s-climate" open={d.climate.status === 'refused' && !unchecked}><summary>Why there is no habitat climate</summary>
-  {#if unchecked}
-    <div class="notice" id="no-gbif-climate">No habitat climate: it is read only from GBIF's records (<a href="#records-unchecked">see the note at the top</a>).</div>
-  {:else if d.climate.status === 'pending'}
-    <div class="cult"><div class="none">Pending: the habitat climate for this species has not been derived yet{d.climate.detail ? ` (${d.climate.detail})` : ''}. Not a statement that none exists.</div></div>
-  {:else if d.climate.status === 'refused'}
-    <!-- Said "not checked" once, by the mark under the name; here, why (round eighty-four; A10). -->
-    <div class="notice" id="climate-refused"><b>No habitat climate shown.</b> {sentence(climDetail, 'An upstream source did not answer when this page was built')} This is not a statement that no climate exists.</div>
-  {:else}
-    <div class="cult"><div class="none">No habitat climate can be derived: {sentence(climateReason(d.climate.detail), 'no in-range records to read one at')}{#if d.occurrences.nVague}{' '}{d.occurrences.nVague} of the {d.occurrences.nOpenInRange + (d.occurrences.nRestrictedInRange ?? 0)} in-range records {d.occurrences.nVague === 1 ? 'is' : 'are'} placed only roughly (to worse than 10&nbsp;km, or with no stated accuracy), too roughly to read a climate at, though {d.occurrences.nVague === 1 ? 'it counts' : 'they count'} for the map and its marker (<a class="help" href="/about/how#records">which records count</a>).{/if}</div></div>
-  {/if}
-  </details>
-  {/if}
   </section>
+  {/if}
   <section class="sband b-green">
   <h2 class="sec" id="s-habitat">{noWild ? 'Where it is recorded' : 'Where it grows wild'}</h2>
   {#if d.distribution.native.length}<p class="secsub">Native to {placesPhrase(d.distribution.native.map((r) => unitName(r.name)))}{asCultigen}, as Kew&rsquo;s World Checklist records it.{#if d.occurrences.nOpenInRange}{' '}Dots are the openly licensed records inside that range.{/if}</p>{/if}

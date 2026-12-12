@@ -1394,8 +1394,10 @@ test('round fifty: on a phone the first screen of the catalogue, My plants and a
   // My plants: the head is one line (the + in the top bar adds), the search and the sort share a row, the chips are one row, and both plants are on the first screen
   await page.goto('/plants'); await ready(page);
   fs = await firstScreen(page);
-  await expect(page.locator('.phead .acts .btn:not(.dots)')).toBeHidden(); // the "···" menu (import, spreadsheet) is the head's one control since round sixty
-  await expect(page.locator('.phead .inlinecount')).toContainText('2 growing');
+  // Round 256 (the UX hand-off's 93.10): "Add a plant" beside the "···" menu at every width, as New space and New batch
+  // are (the top bar's bare "+" was a phone's only way to add one); the count is the line under the title.
+  await expect(page.locator('.phead .acts .btn:not(.dots)')).toHaveText('Add a plant');
+  await expect(page.locator('.phead .fullcount')).toContainText('2 growing');
   const sb = await page.locator('#plants-q').boundingBox();
   const sort = await page.locator('#plants-sort').boundingBox();
   expect(Math.abs(sb!.y - sort!.y)).toBeLessThan(4);

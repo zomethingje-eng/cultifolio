@@ -106,7 +106,7 @@
       {/each}{/if}
     </ul>
     {#if rest.length && !all}
-      <p class="more"><button type="button" class="linkish" id="habitat-months-more" onclick={() => (all = true)}>{rest.length} more species</button>{#if restNone}<span class="muted">{' '}{restNone === 1 ? 'one has' : `${restNone} have`} no habitat month to show</span>{/if}</p>
+      <p class="more"><button type="button" class="linkish" id="habitat-months-more" onclick={() => (all = true)}>{rest.length} more species</button>{#if restNone}<span class="muted">{' · '}{restNone === 1 ? 'one has' : `${restNone} have`} no habitat month to show</span>{/if}</p>
     {:else if all && noneAll && rest.length}
       <p class="more muted">{noneAll === 1 ? 'One has' : `${noneAll} have`} no habitat month to show.</p>
     {/if}

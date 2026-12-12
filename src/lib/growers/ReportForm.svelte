@@ -381,7 +381,7 @@
     msg = '';
     const q = isSet(medium) ? mediumProblem(medium) : null;
     if (q) { msg = q.text; return; }
-    if (!hemisphere) { msg = 'Say which hemisphere you grow in.'; return; }
+    if (!hemisphere) { msg = 'Say which hemisphere you grow in.'; const h = document.getElementById('r-hemi'); h?.scrollIntoView({ block: 'center' }); h?.querySelector('input')?.focus({ preventScroll: true }); return; } // round 256: taken to it, wherever it is
     if (memory && !mSetting) { msg = 'Say where it grew.'; document.getElementById('m-setting')?.focus(); return; }
     if (memory && photoData && !/^\d{4}-\d{2}$/.test(mPhotoMonth)) { msg = 'Give the month the photograph was taken.'; document.getElementById('m-photo-month')?.focus(); return; }
     // Kept with the name for the next report; the step does not wait for the write (the form holds it meanwhile).
@@ -476,8 +476,20 @@
   }
   const left = $derived(1500 - words.length);
   const asCard = $derived({ id: collection.grower?.key ? 'you' : 'you', name: signed ?? 'You', reports: 1, recognised: null });
-  const settingLine = $derived(`${(memory ? mSetting : settingNow) ? settingWords(report.setting) : 'where it grows to choose above'}, ${hemisphere ? `${hemisphere}ern hemisphere` : 'hemisphere to choose below'}`);
+  /** The preview's setting (the preview opens only once both are chosen). */
+  const settingLine = $derived(`${settingWords(report.setting)}, ${hemisphere}ern hemisphere`);
+  /** Round 256 (the UX hand-off's 93.7): the form's foot as sentences; while something is still to choose it says so
+   *  ("where it grows to choose above, hemisphere to choose below" read as a template left unfilled). */
+  const footLine = $derived.by(() => {
+    const todo = [(memory ? mSetting : settingNow) ? '' : 'where it grows', hemisphere ? '' : 'your hemisphere'].filter(Boolean);
+    const said = todo.length ? `Still to choose: ${todo.join(', ')}.` : `${settingLine[0].toUpperCase()}${settingLine.slice(1)}.`;
+    return `${said} Open to reuse with credit.`;
+  });
 </script>
+
+{#snippet hemiField()}
+  <fieldset class="hemi" id="r-hemi"><legend class="eyebrow">Which hemisphere do you grow in?</legend><label><input type="radio" name="hemi" value="north" checked={hemisphere === 'north'} onchange={() => (hemiChosen = 'north')} /> Northern</label> <label><input type="radio" name="hemi" value="south" checked={hemisphere === 'south'} onchange={() => (hemiChosen = 'south')} /> Southern</label></fieldset>
+{/snippet}
 
 {#if step === 'form'}
   <form class="rform" id="report-form" onsubmit={(e) => { e.preventDefault(); void toPreview(); }}>
@@ -510,6 +522,7 @@
         <label class="field"><span>Its winter minimum, in {tempUnit(u)} <span class="faint">(optional)</span></span><input id="m-floor" type="number" step="0.5" min={u === 'us' ? -58 : -50} max={u === 'us' ? 122 : 50} bind:value={mFloor} /></label>
         <label class="field"><span>The coldest night it came through, in {tempUnit(u)} <span class="faint">(optional)</span></span><input id="m-cold" type="number" step="0.5" min={u === 'us' ? -76 : -60} max={u === 'us' ? 122 : 50} bind:value={mCold} /></label>
       </div>
+      {@render hemiField()}
       <fieldset class="months" id="m-dry"><legend class="small">Months kept dry <span class="faint">(optional)</span></legend>{#each MON as mo, i (mo)}<button type="button" class="mchip" aria-pressed={mDry.includes(i + 1)} onclick={() => (mDry = toggleMonth(mDry, i + 1))}>{mo}</button>{/each}</fieldset>
       <fieldset class="months" id="m-flower"><legend class="small">Months it flowered <span class="faint">(optional)</span></legend>{#each MON as mo, i (mo)}<button type="button" class="mchip" aria-pressed={mFlower.includes(i + 1)} onclick={() => (mFlower = toggleMonth(mFlower, i + 1))}>{mo}</button>{/each}</fieldset>
       <p class="faint small">Each is said on the report as from memory, and counted apart from records.</p>
@@ -579,10 +592,11 @@
       <p class="faint small">Made again on this device: where it was taken and the rest of the file's details are removed.</p>
     {/if}
 
-    <!-- Round 189 (65.23): the hemisphere stays a choice, kept with the name you sign with; a wrong tap can be undone. -->
-    <fieldset class="hemi" id="r-hemi"><legend class="eyebrow">Which hemisphere do you grow in?</legend><label><input type="radio" name="hemi" value="north" checked={hemisphere === 'north'} onchange={() => (hemiChosen = 'north')} /> Northern</label> <label><input type="radio" name="hemi" value="south" checked={hemisphere === 'south'} onchange={() => (hemiChosen = 'south')} /> Southern</label></fieldset>
+    <!-- Round 189 (65.23): the hemisphere stays a choice, kept with the name you sign with; a wrong tap can be undone.
+         Round 256 (the UX hand-off's 98): where the form asks months, it is asked just above them; here otherwise. -->
+    {#if !memory}{@render hemiField()}{/if}
 
-    <p class="foot small">{#if signed}Signed <b>{signed}</b> ·{' '}{/if}{settingLine} · open to reuse with credit{#if signed} <button class="linkish" type="button" onclick={() => { nameDraft = signed ?? ''; step = 'name'; }}>Change</button>{/if}</p>
+    <p class="foot small">{#if signed}Signed <b>{signed}</b>.{' '}{/if}{footLine}{#if signed} <button class="linkish" type="button" onclick={() => { nameDraft = signed ?? ''; step = 'name'; }}>Change</button>{/if}</p>
     {#if msg}<p class="bad small" role="alert" id="r-msg">{msg}</p>{/if}
     <button class="btn pri wide" type="submit" id="r-preview" disabled={busy}>Preview</button>
     <p class="faint small">Nothing leaves this device until you post it on the next screen.</p>

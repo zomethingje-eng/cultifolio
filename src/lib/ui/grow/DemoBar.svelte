@@ -131,7 +131,7 @@
   .demobar { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; margin: 12px 0 0; padding: 8px 12px; border: 1px solid var(--accent); border-radius: var(--r); background: var(--accent-soft, var(--card)); font-size: var(--fs-md); }
   .demobar .btn { min-height: var(--tap); }
   /* One line, a tap target's height (round 183; 76.6). */
-  .demobar.folded { flex-wrap: nowrap; padding: 0 0 0 12px; min-height: var(--tap); }
+  .demobar.folded { flex-wrap: nowrap; padding: 4px 4px 4px 12px; min-height: var(--tap); } /* round 256 (93.9.2): Leave inside the line by 4 px, not on its border */
   .demobar.folded > span:first-child { min-width: 0; }
   /* The two buttons keep to one row beside the words, or under them on a phone; "Setting it out" is said to a screen
      reader only, since the page itself says it where its list will be: shown in the bar it changed the bar's height for a

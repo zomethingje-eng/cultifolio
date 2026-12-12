@@ -33,6 +33,7 @@
   import { GROWN_WORDS, RANGE_SOURCE, GROWN_SOURCE, CLIMATE_SOURCE, LOW_SOURCE, NIGHT_SOURCE, GROUP_SOURCE, LIFE_SOURCE } from './sources';
   import { units } from '$lib/ui/units.svelte';
   import { temp, rain as rainOf } from '$core/units';
+  import { rowAbout, rowRun } from './row-run';
   import { SEASON_HEAD } from '$core/season-key';
   import { facetWords, type FacetKey } from './habitat-filters';
 
@@ -249,21 +250,25 @@
     {:else if view.query.view === 'map' && view.map}
       <ResultsMap map={view.map} total={view.total} />
     {:else if view.query.view === 'list'}
+      <!-- Round 256 (the UX hand-off's 93.4): at 1280 px the table ran 36 px past its column, every number column's header
+           held to one line; the headers wrap now, each "?" kept with its header's last word. Not in a scroller: the head is
+           sticky to the page, and inside an overflow box it stuck to the box and covered the first row. -->
+      <div class="listwrap">
       <table class="list">
         <thead><tr>
           <th scope="col">Species</th><th scope="col">Family</th>
-          <th scope="col">Native to <Tip label="About Native to" text={`${RANGE_SOURCE} "Only here": native to the regions ticked and nowhere else.`} /></th>
-          <th scope="col">Habitat climate <Tip label="About Habitat climate" text={CLIMATE_SOURCE} /></th>
-          <th scope="col" class="num">Record low <Tip label="About Record low" text={view.lows ? LOW_SOURCE : 'This build of the index holds no record lows; each species page gives its own, with its source.'} /></th>
-          <th scope="col" class="num">Coldest month's night <Tip label="About Coldest month's night" text={NIGHT_SOURCE} /></th><!-- round 202 -->
+          <th scope="col">Native <span class="nw">to <Tip label="About Native to" text={`${RANGE_SOURCE} "Only here": native to the regions ticked and nowhere else.`} /></span></th>
+          <th scope="col">Habitat <span class="nw">climate <Tip label="About Habitat climate" text={CLIMATE_SOURCE} /></span></th>
+          <th scope="col" class="num">Record <span class="nw">low <Tip label="About Record low" text={view.lows ? LOW_SOURCE : 'This build of the index holds no record lows; each species page gives its own, with its source.'} /></span></th>
+          <th scope="col" class="num">Coldest month's <span class="nw">night <Tip label="About Coldest month's night" text={NIGHT_SOURCE} /></span></th><!-- round 202 -->
           <th scope="col" class="num">Rain a year</th><th scope="col">Season</th><!-- round 200 -->
-          <th scope="col" class="num">Grown <Tip label="About Grown" text={`${GROWN_SOURCE} "Not counted" where the species list does not count the species.`} /></th>
+          <th scope="col" class="num"><span class="nw">Grown <Tip label="About Grown" text={`${GROWN_SOURCE} "Not counted" where the species list does not count the species.`} /></span></th>
           {#if mine}<th scope="col">Yours</th>{/if}
         </tr></thead>
         <tbody>
           {#each items as it (it.slug)}
             <tr class:yours={mine?.has(it.slug)}>
-              <th scope="row"><a href="/species/{it.slug}"><SpeciesName name={it.name} /></a>{#if it.common}<span class="com">{it.common}</span>{/if}<span class="cmp"><CompareButton slug={it.slug} name={it.name} small /></span></th><!-- round 250: compare from browse -->
+              <th scope="row"><a href="/species/{it.slug}"><SpeciesName name={it.name} /></a>{#if it.common}<span class="com">{it.common}</span>{/if}<span class="cmp"><CompareButton slug={it.slug} name={it.name} small /></span><span class="run"><span class="about">{rowAbout(it)}</span><span class="figs">{rowRun(it, { lows: !!view.lows, low: lowWords, rain: (mm) => rainOf(mm, units.current), fmt, yours: !!mine?.has(it.slug) })}</span></span></th><!-- round 250: compare from browse; round 256 (95): the phone's row, its cells said in two lines (.run) -->
               <td data-label="Family">{it.family ?? ''}</td>
               <td data-label="Native to">{it.where}{#if it.only}<span class="only"> · only here</span>{/if}</td>
               <td data-label="Habitat climate" class:mut={!it.climateKnown} title={climateTitle(it.climate)}>{it.climateCell}</td>
@@ -277,6 +282,7 @@
           {/each}
         </tbody>
       </table>
+      </div>
     {:else}
       <ul class="tiles plain">
         {#each items as it, i (it.slug)}
@@ -373,9 +379,13 @@
   .list thead th { position: sticky; top: var(--bar-h, 0px); background: var(--bg); text-align: left; font-size: var(--fs-sm); font-weight: 500; color: var(--mut, var(--ink3)); border-bottom: 1px solid var(--ink); padding: 6px 8px 6px 0; }
   .list td, .list tbody th { border-bottom: 1px solid var(--rule2, var(--rule)); padding: 7px 8px 7px 0; vertical-align: top; text-align: left; font-weight: 400; }
   .list .com { display: block; }
+  .list .run { display: none; } /* the phone's lines; the cells say it here */
   .list .cmp { display: block; margin-top: 4px; } /* round 250: Compare under the name */
   @media (pointer: coarse) { .list .cmp { margin-top: 12px; } } /* its tap area (.linkish, 44 px) clear of the name above */
-  .list .num { text-align: right; white-space: nowrap; }
+  .list .num { text-align: right; }
+  /* Round 256: a header wraps, its "?" with its last word; a figure keeps its unit by its no-break space (round 246). */
+  .list .nw { white-space: nowrap; }
+  .list tbody th { min-width: 10.5rem; } /* a two-word name on one line at 1280 px */
   .list .mut, .list .only { color: var(--mut, var(--ink3)); }
   .pager { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 16px 0 0; font-size: var(--fs-ui); color: var(--ink2); }
   .nothing { border-top: 1px solid var(--rule); padding: 16px 0; }
@@ -408,11 +418,21 @@
     .views a { min-height: 40px; }
     .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
     .list thead { display: none; }
-    .list, .list tbody, .list tr, .list td, .list tbody th { display: block; }
-    .list tr { border-bottom: 1px solid var(--rule); padding: 8px 0; }
-    .list td, .list tbody th { border: 0; padding: 1px 0; }
-    .list td::before { content: attr(data-label) ': '; color: var(--mut, var(--ink3)); }
-    .list .num { text-align: left; }
+    .list, .list tbody, .list tr, .list tbody th { display: block; }
+    .list tr { border-bottom: 1px solid var(--rule); padding: 6px 0; }
+    .list tbody th { border: 0; padding: 0; min-width: 0; }
+    /* Round 256 (the UX hand-off's 95, board 16): three lines a species, not nine labelled ones: the name with Compare at
+       its right, a 44 px button; the English name, family and range; the figures as one run with their words (row-run.ts).
+       The cells are the table's from 900 px. */
+    .list td { display: none; }
+    .list tbody th { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; }
+    .list tbody th > a { grid-column: 1; }
+    .list .com { display: none; }
+    .list .cmp { grid-column: 2; grid-row: 1; margin: 0; }
+    .list .cmp :global(.cmpsm), .list .cmp :global(button) { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 4px; }
+    .list .run { display: block; grid-column: 1 / -1; font-size: var(--fs-sm); line-height: 1.4; }
+    .list .run .about { display: block; color: var(--mut, var(--ink3)); }
+    .list .run .figs { display: block; }
   }
   @media print { .phonebar, .rail, .tools, .pager { display: none; } .bv { display: block; } }
 </style>

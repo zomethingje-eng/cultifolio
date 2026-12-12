@@ -162,8 +162,8 @@ describe('8. the phone\'s line, one word, the rain bar (P4, B4, A16g, W12)', () 
   it('the few-records mark on the phone\'s line is a link to the climate\'s notice', async () => {
     const { render } = await import('svelte/server');
     const HabitatLine = (await import('$lib/ui/ref/HabitatLine.svelte')).default;
-    const body = render(HabitatLine, { props: { months, units: 'metric', few: { records: 3, cells: 3 }, fewHref: '#few-records' } as never }).body;
-    expect(body).toMatch(/<a class="few[^"]*" id="few-records-line" href="#few-records">From 3 records<\/a>/);
+    const body = render(HabitatLine, { props: { months, units: 'metric', few: { records: 3, cells: 3 }, fewHref: '#few-records', records: 3, cells: 3 } as never }).body;
+    expect(body).toMatch(/<a class="few[^"]*" id="few-records-line" href="#few-records">from 3 records<\/a>/); // round 256: the sentence's own words
     // Round 156: "Figures ›" left the head; each card's panel links to the section with its working.
     expect(body).toMatch(/<a href="#s-climate"[^>]*>The year at the habitat ›<\/a>/);
   });

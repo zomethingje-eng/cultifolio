@@ -124,7 +124,11 @@ test('r219b 5: the month table heads each row with its month and says what a ran
   await ready(page);
   const t = page.locator('table.bymonth');
   await expect(t.locator('tbody th[scope="row"]')).toHaveCount(12);
-  await expect(t.locator('caption')).toContainText('the 10th to 90th percentile across them');
+  // Round 256: what a cell holds is the paragraph the table is described by (a caption as wide as the table was cut at a
+  // phone's edge); the caption names the table.
+  await expect(t).toHaveAttribute('aria-describedby', 'bymonth-what');
+  await expect(page.locator('#bymonth-what')).toContainText('the 10th to 90th percentile across them');
+  await expect(t.locator('caption')).toHaveText('Habitat climate by month');
   const pp = t.locator('.pp').first();
   if (await pp.count()) expect(await pp.textContent()).toContain('10th to 90th percentile');
 

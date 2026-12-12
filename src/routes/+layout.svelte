@@ -167,7 +167,10 @@
   let arrived = false;
   afterNavigate((nav) => {
     if (browser) void frost.check();
-    menuOpen = false;
+    // A move closes the menu; the session's first arrival is not a move (round 256; r67p P6's second sighting): SvelteKit
+    // reports it after the layout has mounted and set data-ready, and a tap on Menu in that gap, as under load, opened the
+    // menu only for this line to close it. A menu opened before the start stays open (round 214).
+    if (arrived) menuOpen = false;
     // A new page starts with the tab bar in view (round fifty-eight; the grower review).
     tabAway = false;
     if (browser) lastY = scrollY;
@@ -185,6 +188,8 @@
     // focus to #main, so the first Tab skipped the skip link (round fifty-nine; measured on /plants, /places, /today).
     const first = !arrived;
     arrived = true;
+    // Said for the end-to-end tests, as `data-ready` is: the session's first arrival has been handled (round 256, r256c).
+    if (first) document.documentElement.dataset.arrived = '1';
     if (first || nav.type === 'enter' || !nav.from || nav.to?.url.hash) return;
     mainEl?.focus({ preventScroll: true });
   });
@@ -847,6 +852,9 @@
     .crumb:not(.detail) ol { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .crumb.detail li:not(:last-child) { display: none; }
     .crumb.detail li:last-child .sep { display: none; }
+    /* Round 256 (the UX hand-off's 93.9.1): beside the Example pill a phone's bar had room for two letters of the page's
+       name ("2..", "G."); the name is read, not drawn, while the pill shows. The pill stays: nothing here is kept. */
+    :global(html[data-demo]) .crumb ol { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
   /* A page's own name, not the section's, is the trail on a desktop too (the bar names the section): the trail is read
      whole by a screen reader and drawn in the room the search leaves. */

@@ -69,7 +69,7 @@
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div class="scroll-x cue wide" class:end={atEnd} bind:this={scroller} onscroll={measure} tabindex="0" role="region" aria-label="Batches as a table">
       <table class="wx">
-        <thead><tr><th>Batch</th><th>Species</th><th>Method</th><th>Date</th><th>Days</th><th>Started</th><th>Up</th><th>Rate</th><th>Potted</th><th>Status</th></tr></thead>
+        <thead><tr><th>Batch</th><th class="left">Species</th><th class="left">Method</th><th class="left">Date</th><th>Days</th><th>Started</th><th>Up</th><th>Rate</th><th>Potted</th><th class="left">Status</th></tr></thead>
         <tbody>
           {#each rows as { s, st, m }}
             <tr>
@@ -93,6 +93,7 @@
 
 <style>
   table.wx td.left { text-align: left; font-family: var(--ui); font-weight: 400; }
+  table.wx th.left { text-align: left; } /* round 256 (the UX hand-off's 93.5): a header aligned as its column's cells */
   table.wx a.mono { font-size: inherit; } /* the cell's own size: 0.86em of it was 10.3 px (round fifty-nine) */
   .muted { color: var(--ink3); }
   .bcards { display: none; list-style: none; margin: 14px 0; padding: 0; gap: 10px; }
