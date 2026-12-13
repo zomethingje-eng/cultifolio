@@ -4,7 +4,8 @@ import { unitsFor } from '$lib/server/units';
 import { building, version } from '$app/environment';
 import { corpusNow } from '$lib/server/dossiers';
 import { catalogueRows, homeWindow, byOf, chipOf } from '$lib/server/catalogue';
-import { limited } from '$lib/server/sync';
+import { limited, rateLimit } from '$lib/server/sync';
+import { cloudListKey, cloudListRefusal } from '$lib/server/crawl-limit';
 import { placeDrawn } from '$lib/server/drawn';
 import { withShellTitle } from '$lib/server/shell-title';
 import { withFontPreload } from '$lib/server/font-preload';
@@ -217,6 +218,15 @@ export const handle: Handle = async ({ event, resolve }) => {
         r.headers.set('x-cultifolio-page', 'held');
         return policy(r);
       }
+    }
+  }
+  // Round 258: an address robots.txt keeps out, asked from a cloud provider's network, that no held copy answered: counted
+  // for the whole network, thirty a minute ($lib/server/crawl-limit says why and who meets it: no reader does).
+  if (!building) {
+    const cloud = cloudListKey(path + (event.url.search || ''), (event.platform as { cf?: { asn?: unknown } } | undefined)?.cf?.asn ?? (event.request as (Request & { cf?: { asn?: unknown } }) | undefined)?.cf?.asn);
+    if (cloud) {
+      const r = await rateLimit(event.platform?.env?.QUEUE, 'cloudlist', cloud).catch(() => ({ ok: true as const }));
+      if (!r.ok) return policy(cloudListRefusal(r.retryAfter));
     }
   }
   // A render of a held page that cannot be held (a `?was=` page, a client navigation's data, a HEAD the copy did not

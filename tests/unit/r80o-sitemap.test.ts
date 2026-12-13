@@ -76,9 +76,9 @@ describe('the sitemap turns over with the corpus (round eighty; review C 2)', ()
   });
 
   it('robots.txt still names the index, and the live check reads the first file the index names', () => {
-    expect(readFileSync('src/routes/robots.txt/+server.ts', 'utf8')).toContain('Sitemap: https://cultifolio.com/sitemap.xml');
+    expect(readFileSync('src/lib/server/crawl-limit.ts', 'utf8')).toContain('Sitemap: https://cultifolio.com/sitemap.xml');
     // Round eighty-seven (C1): the browse pages' CSV files are not for crawlers.
-    expect(readFileSync('src/routes/robots.txt/+server.ts', 'utf8')).toContain('Disallow: /browse/csv\\n');
+    expect(readFileSync('src/lib/server/crawl-limit.ts', 'utf8')).toContain('Disallow: /browse/csv\\n');
     expect(readFileSync('scripts/live-check.mjs', 'utf8')).toContain(String.raw`sitemap-(?:[0-9a-f]+-)?1\.xml`);
   });
 });

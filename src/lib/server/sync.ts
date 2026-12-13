@@ -1594,6 +1594,8 @@ export const RATE = {
   render: { limit: 1200, windowMs: 600_000 },
   /** Growers' reports (round 140): a post, a change, a withdrawal, a flag, a Helpful press, the desk; a grower makes a few, a reader a few dozen. The day's limits on each are counted exactly in the counter object besides (caps.ts). */
   growers: { limit: 300, windowMs: 600_000 },
+  /** A page at an address robots.txt keeps out, asked from a cloud provider's network and answered by no held copy, counted for the whole network (round 258; $lib/server/crawl-limit). */
+  cloudlist: { limit: 300, windowMs: 600_000 },
   /** Calls to another service under this site's name, for every address together: a pool of addresses could otherwise get the site's User-Agent blocked, and the frost watch would say "not checked" for everyone (round sixty; the server review, 16). Since round sixty-one each service (MET Norway, the NWS, GBIF) has a share of its own of this many a minute, counted in the counter object, and one address may take a tenth of a share (`upstreamCall`). */
   upstream: { limit: 600, windowMs: 60_000 }
 } as const;

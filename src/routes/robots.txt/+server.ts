@@ -1,4 +1,5 @@
 import type { RequestHandler } from './$types';
+import { ROBOTS_TXT } from '$lib/server/crawl-limit';
 
 /**
  * Every public page may be crawled at its own address, and the sitemap names every species page; the collection pages
@@ -18,6 +19,8 @@ import type { RequestHandler } from './$types';
  *   links to the next (`at`), so every query a crawler found was walked to its end. /search itself stays open.
  *   tests/unit/r254b-crawl-lists.test.ts fails on a list route that draws query links on its own path and is not kept
  *   out here.
+ * The file's text is in $lib/server/crawl-limit (round 258), where the page hook reads the same rules for its limit on
+ * cloud networks.
  */
 export const GET: RequestHandler = () =>
-  new Response('User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /browse/csv\nDisallow: /browse?\nDisallow: /region/*?\nDisallow: /genus/*?\nDisallow: /family/*?\nDisallow: /group/*?\nDisallow: /search?\nSitemap: https://cultifolio.com/sitemap.xml\n', { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=86400' } });
+  new Response(ROBOTS_TXT, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=86400' } });
