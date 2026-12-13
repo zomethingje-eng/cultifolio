@@ -25,7 +25,7 @@
   import RefPhotoOffer from '$lib/ui/RefPhotoOffer.svelte';
   import { failedBeforeHydration } from '$lib/ui/ref/failed';
   import { tileCredit, OG_ALT } from '$lib/ui/ref/head';
-  import { SITE_SHORT, SITE_TITLE } from '$lib/ui/site-words';
+  import { SITE_SHORT, SITE_TITLE, SEARCH_PLACEHOLDER } from '$lib/ui/site-words';
   import { searchedSentence, narrowSentence, countSentence, moreOf, regionSentence, olderNameOf, homonymOf, mergedOf, mergedSentence, gbifNameWords, isGbifName, SEARCH_PAGE, SEARCH_MORE, type SearchedAnswer } from '$lib/ui/ref/searched';
   import { plantHref } from '$lib/db/links';
   import { site } from '$lib/ui/site.svelte';
@@ -1286,9 +1286,9 @@
       <!-- One search, the header's, everywhere (round 104; the second hand-off's round 9): the front page's large box is the
            header's engine and rows (Your plants, Browse, Species), its panel under it; the catalogue's list of every species
            matching is its last row (/?q=), which draws the box below as before. -->
-      <div class="frontsearch"><SiteSearch bind:this={frontSearch} size="large" id="search" placeholder="Search a plant, a genus, a family or a region" label="Search the reference and your own plants" /></div>
+      <div class="frontsearch"><SiteSearch bind:this={frontSearch} size="large" id="search" label="Search the reference and your own plants" /></div>
     {:else}
-    <input class="searchbar" type="search" placeholder={front ? 'Search a plant, a genus, a family or a region' : 'Search species, genus, family or origin…'} id="search" bind:value={q} onkeydown={openTop} onfocus={pinSearch} aria-label="Search the whole species catalogue" />
+    <input class="searchbar" type="search" placeholder={front ? SEARCH_PLACEHOLDER : 'Search species, genus, family or origin…'} id="search" bind:value={q} onkeydown={openTop} onfocus={pinSearch} aria-label="Search the whole species catalogue" />
     {/if}
     {#if searchMode}
       <!-- Typing is a mode on a phone: the box pinned under the top bar, the strip, the grouping, the chips and the letters out of the way, the matches as rows under it, and Cancel to put the page back (round fifty, 2). -->

@@ -31,7 +31,7 @@ import { gbifPage } from '../../src/lib/core/page-id';
 const H = 'plant_name_id|ipni_id|taxon_rank|taxon_status|family|genus_hybrid|genus|species_hybrid|species|infraspecific_rank|infraspecies|parenthetical_author|primary_author|publication_author|place_of_publication|volume_and_page|first_published|nomenclatural_remarks|geographic_area|lifeform_description|climate_description|taxon_name|taxon_authors|accepted_plant_name_id|basionym_plant_name_id|replaced_synonym_author|homotypic_synonym|parent_plant_name_id|powo_id|hybrid_formula|reviewed'.split('|');
 const D = 'plant_name_id|area_code_l3|area|introduced|extinct|location_doubtful'.split('|');
 /** A sentence read to an end of the caller's choosing, where `said` would stop at an author's ") L". */
-function upTo(page: 'how' | 'formats', opening: string, end: string) {
+function upTo(page: 'how' | 'privacy' | 'formats', opening: string, end: string) {
   const t = aboutText(page);
   const a = t.indexOf(opening);
   if (a < 0) throw new Error(`/about/${page}: no "${opening}"`);
@@ -242,12 +242,12 @@ describe('D: the import\'s short dates and keys', () => {
 /* ---------------- E: the server, sync and the alerts ---------------- */
 describe('E: what the server keeps, the listing, the kept 429 and the keep-data keys', () => {
   it('"in each of the last sixty-one minutes": the listing span is sixty-one minutes', () => {
-    const s = upTo('how', 'how many log batches and how many photographs it stored', 'for the hourly limits');
+    const s = upTo('privacy', 'how many log batches and how many photographs it stored', 'for the hourly limits');
     expect(s.text, s.where).toMatch(/in each of the last sixty-one minutes \(a minute and a number\)/);
     expect(readFileSync('src/lib/server/counters.ts', 'utf8')).toMatch(/const LIST_SPAN = 61;/);
   });
   it('the alerts\' places include all of Alaska: each one is asked of the NWS (St Lawrence Island, the Pribilofs)', () => {
-    const s = said('how', 'The frost watch asks MET Norway');
+    const s = said('privacy', 'The frost watch asks MET Norway');
     expect(claim(s, /and all of Alaska, the Aleutians, (St Lawrence Island) and the Pribilofs included/), s.where).toBe('St Lawrence Island');
     expect(isUS(63.78, -171.74)).toBe(true); // Gambell
     expect(isUS(57.13, -170.28)).toBe(true); // St Paul
@@ -257,7 +257,7 @@ describe('E: what the server keeps, the listing, the kept 429 and the keep-data 
     expect(f).toMatch(/The server finishes a listing, and settles it, even when the device has gone\./);
     // Round seventy-two (E5): the shorter refusal is kept beside the day's.
     expect(f).toMatch(/A shorter refusal met by such a log batch \(a 503, or a request window's 429\) leaves the day's wait standing and is kept beside it/);
-    const h = aboutText('how');
+    const h = aboutText('how') + ' ' + aboutText('privacy'); // round 260: the key list is on /about/privacy
     expect(h).toMatch(/once there was a plant to keep, whichever page asked\)/);
     expect(h).toMatch(/is read from the browser's own record, which asks nothing,/);
   });

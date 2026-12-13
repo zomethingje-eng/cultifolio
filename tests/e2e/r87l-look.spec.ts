@@ -85,6 +85,9 @@ test('r87 look 4: the top bar\'s search opens the front page\'s search for what 
   await noThirdParty(page);
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   await page.locator('#topbar .site-search input').fill('Welwitschia');
+  // The answers first (round 260, a first sighting in gate c, 1 in 20 in Firefox): the row is drawn at once and the
+  // species rows arrive above it about 0.2 s later, so a click aimed before they land met what moved into its place.
+  await expect(page.getByRole('option', { name: /Welwitschia mirabilis/ })).toBeVisible();
   await page.getByRole('option', { name: 'Every species matching “Welwitschia”' }).click();
   await expect(page).toHaveURL(/\/search\?q=Welwitschia$/); // round 184: the results page
   await expect(page.locator('main .frontsearch input')).toHaveValue('Welwitschia');
@@ -137,7 +140,7 @@ test('r87 look 7: the footer says what the site is (round 155, the look hand-off
   expect(box.y + box.height - (last.y + last.height)).toBeLessThan(160);
   await expect(f.locator('a[href="/about"]')).toHaveText('About');
   await expect(f.locator('a[href="https://github.com/zomethingje-eng/cultifolio"]')).toHaveText('Source');
-  await expect(f.locator('a[href="/about/how#privacy"]')).toHaveText('Privacy');
+  await expect(f.locator('a[href="/about/privacy"]')).toHaveText('Privacy');
 });
 
 test('r87 look 8: the front page leads with one figure from the reference and where it came from @phone', async ({ page }) => {

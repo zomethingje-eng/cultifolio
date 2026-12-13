@@ -25,7 +25,7 @@ import { said, claim, numberWord, spanWords } from '../about-pages';
 
 const raw = (f: string) => readFileSync(f, 'utf8');
 const text = (f: string) => raw(f).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
-const how = text('src/routes/about/how/+page.svelte');
+const how = (text('src/routes/about/how/+page.svelte') + '\n' + text('src/routes/about/privacy/+page.svelte'));
 const formats = text('src/routes/about/formats/+page.svelte');
 function walk(dir: string, out: string[] = []): string[] {
   for (const f of readdirSync(dir)) {
@@ -124,15 +124,15 @@ describe('the cached 404 and 302 of a species address (R46-8)', () => {
     const adapter = raw('node_modules/@sveltejs/adapter-cloudflare/files/worker.js');
     expect(adapter).toMatch(/pragma && res\.status < 400 \? c\(req, res, ctx\) : res/);
     expect(adapter).toMatch(/new Set\(\[200, 203, 204, 300, 301, 404, 405, 410, 414, 501\]\)/);
-    const short = said('how', 'It keeps a forecast for a rounded site for an hour');
+    const short = said('privacy', 'It keeps a forecast for a rounded site for an hour');
     expect(short.text).not.toMatch(/answered "not found", for five minutes/);
-    const before = said('how', 'The edge keeps no copy of an error or of a redirect to another page');
+    const before = said('privacy', 'The edge keeps no copy of an error or of a redirect to another page');
     expect(before.text).toMatch(/The edge keeps no copy of an error or of a redirect to another page: an address the reference does not hold is answered "not found" anew each time/);
-    expect(said('how', "The server keeps GBIF's answer on whether it is an older name").text).toMatch(/your browser may keep the page for five minutes, not when GBIF could not be asked/);
-    expect(said('how', "An older name's redirect to its species is made anew").text).toMatch(/An older name's redirect to its species is made anew each time too, your browser keeping it for a day/);
-    expect(said('how', 'The edge keeps no error answer and no redirect to another page').text).toBe('The edge keeps no error answer and no redirect to another page.');
-    expect(said('how', 'A species address the reference does not hold is answered "not found"').text).toMatch(/anew each time, from the server's day-old copy of the old-name check/);
-    const full = said('how', 'Your browser keeps the "not found" for five minutes');
+    expect(said('privacy', "The server keeps GBIF's answer on whether it is an older name").text).toMatch(/your browser may keep the page for five minutes, not when GBIF could not be asked/);
+    expect(said('privacy', "An older name's redirect to its species is made anew").text).toMatch(/An older name's redirect to its species is made anew each time too, your browser keeping it for a day/);
+    expect(said('privacy', 'The edge keeps no error answer and no redirect to another page').text).toBe('The edge keeps no error answer and no redirect to another page.');
+    expect(said('privacy', 'A species address the reference does not hold is answered "not found"').text).toMatch(/anew each time, from the server's day-old copy of the old-name check/);
+    const full = said('privacy', 'Your browser keeps the "not found" for five minutes');
     expect(claim(full, /the "not found" for five minutes \((public, max-age=\d+)/)).toBe('public, max-age=300');
     expect(claim(full, /the redirect for a day \((public, max-age=\d+)\)/), full.where).toBe('public, max-age=86400');
     expect(full.text).toMatch(/not at all when GBIF could not be asked or a species' record could not be read/);
@@ -168,7 +168,7 @@ describe("/about/formats on the server's sweep and listings, and the example (S-
     expect(raw('src/lib/server/counters.ts')).toMatch(/await this\.faultThere\('sweep', now\);/);
     expect(raw('wrangler.jsonc')).toMatch(/"observability"\s*:\s*\{\s*"enabled"\s*:\s*false\s*\}/);
     expect(s.text).toMatch(/by kind alone \(Cloudflare's request logs are off, so no log keeps its name\)/);
-    expect(said('how', "The server's faults").text).toMatch(/Cloudflare's own request logs \(Workers Logs\) are off\./);
+    expect(said('privacy', "The server's faults").text).toMatch(/Cloudflare's own request logs \(Workers Logs\) are off\./);
   });
   it('the example is set out in one commit, refused over anything of yours', () => {
     const s = said('formats', 'It is set out in one commit');

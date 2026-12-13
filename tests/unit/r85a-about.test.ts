@@ -35,7 +35,7 @@ import { GET as searchGet } from '../../src/routes/api/search/+server';
 import { allExamples, makeFixture, wrongness, placeOf, writeExamplesFixture, dayWords, FIXTURE, type Example, type ExamplesFixture } from '../../scripts/about-examples';
 
 const raw = (f: string) => readFileSync(f, 'utf8');
-const FILE: Record<AboutPage, string> = { how: 'src/routes/about/how/+page.svelte', formats: 'src/routes/about/formats/+page.svelte', glossary: 'src/routes/glossary/+page.svelte' };
+const FILE: Record<AboutPage, string> = { how: 'src/routes/about/how/+page.svelte', privacy: 'src/routes/about/privacy/+page.svelte', formats: 'src/routes/about/formats/+page.svelte', glossary: 'src/routes/glossary/+page.svelte' };
 const FX = JSON.parse(raw(FIXTURE)) as ExamplesFixture;
 const EXAMPLES = allExamples();
 

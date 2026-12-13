@@ -30,7 +30,7 @@ import { said, claim, numberWord, spanWords } from '../about-pages';
 
 const raw = (f: string) => readFileSync(f, 'utf8');
 const text = (f: string) => raw(f).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
-const how = text('src/routes/about/how/+page.svelte');
+const how = (text('src/routes/about/how/+page.svelte') + '\n' + text('src/routes/about/privacy/+page.svelte'));
 const formats = text('src/routes/about/formats/+page.svelte');
 const pages = how + ' ' + formats;
 
@@ -187,8 +187,9 @@ describe('IndexedDB, cache, lock and channel names, both ways', () => {
   const parts = (): Record<Kind, string> => ({
     idb: part('in IndexedDB, the collection itself', 'in the cache storage'),
     cache: part('in the cache storage', "in the browser's own HTTP cache"),
-    lock: part('names the browser holds for coordination', 'Words the app uses'),
-    channel: part('names the browser holds for coordination', 'Words the app uses')
+    // Round 260: the list is the last part of /about/privacy, read after /about/how here; it runs to the page's end.
+    lock: how.slice(how.indexOf('names the browser holds for coordination')),
+    channel: how.slice(how.indexOf('names the browser holds for coordination'))
   });
   it('every call names its store by a name the walk could read', () => {
     const names = inCode();
@@ -313,10 +314,10 @@ describe('the figures the pages state are the constants', () => {
   // Round seventy (triage-69 P2): each figure is read out of its sentence (tests/about-pages.ts) and compared with the
   // constant the code uses, rather than a fragment built from the constant and looked for anywhere on the page.
   it('600 calls a minute per service, a tenth per address, four tenths per /48', () => {
-    const s = said('how', 'The server also caps how often it asks the weather services and GBIF');
+    const s = said('privacy', 'The server also caps how often it asks the weather services and GBIF');
     expect(RATE.upstream.windowMs).toBe(60_000);
     expect(numberWord(claim(s, /has a share of ([\d,]+) calls a minute/)), s.where).toBe(RATE.upstream.limit);
-    const part = said('how', 'One address (an IPv4 address or an IPv6 /64) may take');
+    const part = said('privacy', 'One address (an IPv4 address or an IPv6 /64) may take');
     expect(tenths[UPSTREAM_ADDRESS_PART]).toBe(claim(part, /may take (a tenth|\w+ tenths) of a share in a minute/));
     expect(tenths[Math.round(UPSTREAM_ADDRESS_PART * NET_FACTOR * 10) / 10]).toBe(claim(part, /an IPv6 \/48 (a tenth|\w+ tenths)/));
   });

@@ -522,7 +522,8 @@ test('a night under the place\'s floor "reaches the floor", not frost, and a flo
   await expect(page.locator('.notice')).not.toContainText('Frost forecast');
   await expect(page.locator('.notice')).toContainText('Alerts not checked');
   await expect(page.locator('.pill', { hasText: 'reaches its coldest' })).toBeVisible();
-  await expect(page.locator('.pill', { hasText: 'coldest it gets 10.0 °C' })).toBeVisible();
+  // Round 260 (94.8): the floor is said once, on its tile; the "coldest it gets" chip under the name is gone.
+  await expect(page.locator('#space-conds .cond', { hasText: 'bottoms out at' })).toContainText(/10\.0\s°C/);
   // a floor the coldest night reaches exactly counts (round thirteen, 11); a floor of 2.5 prints as 2.5, not 3
   await page.locator('#space-menu-btn').click(); // round 123: Edit is in the space's "···" menu
   await page.getByRole('button', { name: 'Edit' }).click();
@@ -535,7 +536,8 @@ test('a night under the place\'s floor "reaches the floor", not frost, and a flo
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.locator('.notice')).toContainText('above 2.5 °C, the coldest this space gets');
   await expect(page.locator('.notice')).toContainText('Forecast clear.');
-  await expect(page.locator('.pill', { hasText: 'coldest it gets 2.5 °C' })).toBeVisible();
+  // Round 260 (94.8): the floor is said once, on its tile; the "coldest it gets" chip under the name is gone.
+  await expect(page.locator('#space-conds .cond', { hasText: 'bottoms out at' })).toContainText(/2\.5\s°C/);
   // a floor the forecast does not reach is not a clear forecast: a frost night keeps its own level, with the floor said (round fifteen, 11)
   days = frosty;
   await page.evaluate(() => sessionStorage.clear());

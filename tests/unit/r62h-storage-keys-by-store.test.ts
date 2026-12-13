@@ -21,7 +21,7 @@ function walk(dir: string, out: string[] = []): string[] {
   }
   return out;
 }
-const how = readFileSync('src/routes/about/how/+page.svelte', 'utf8').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+const how = (readFileSync('src/routes/about/how/+page.svelte', 'utf8') + '\n' + readFileSync('src/routes/about/privacy/+page.svelte', 'utf8')).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
 const list = how.slice(how.indexOf('every key:'), how.indexOf('in IndexedDB'));
 const localPart = list.slice(0, list.indexOf("in this tab's session storage"));
 const sessionPart = list.slice(list.indexOf("in this tab's session storage"));

@@ -55,10 +55,10 @@ afterAll(() => {
 
 describe('the method (tests/about-pages.ts)', () => {
   it('finds a sentence by its opening words, whole, with its line', () => {
-    const s = said('how', 'Two small cookies');
+    const s = said('privacy', 'Two small cookies');
     expect(s.text).toMatch(/^Two small cookies.*\.$/);
-    expect(s.line).toBeGreaterThan(80);
-    expect(raw('src/routes/about/how/+page.svelte').split('\n')[s.line - 1]).toContain('Two small cookies');
+    expect(s.line).toBeGreaterThan(40);
+    expect(raw('src/routes/about/privacy/+page.svelte').split('\n')[s.line - 1]).toContain('Two small cookies'); // round 260: Privacy's own page
   });
   it('refuses an opening that is absent or opens two sentences, so a test never reads the wrong one', () => {
     expect(() => said('how', 'No such sentence opens this page')).toThrow(/no sentence opens/);
@@ -73,7 +73,7 @@ describe('the method (tests/about-pages.ts)', () => {
 
 describe('the cookies (H204; the cookie clause of the full detail)', () => {
   it('as many cookies as the sentence counts, each named by what it holds, and written by the code with no other', async () => {
-    const s = said('how', 'Two small cookies');
+    const s = said('privacy', 'Two small cookies');
     const n = numberWord(claim(s, /^(\w+) small cookies/));
     const { units } = await import('$lib/ui/units.svelte');
     const { site } = await import('$lib/ui/site.svelte');
@@ -97,7 +97,7 @@ describe('the cookies (H204; the cookie clause of the full detail)', () => {
     expect(source.filter((f) => /document\.cookie\s*=/.test(raw(f))).sort()).toEqual(['src/lib/ui/site.svelte.ts', 'src/lib/ui/units.svelte.ts']);
   });
   it('the hemisphere goes only with the pages the full detail names, and the units with every page', () => {
-    const detail = said('how', 'The hemisphere goes only with');
+    const detail = said('privacy', 'The hemisphere goes only with');
     const clause = detail.text;
     const pages = claim({ ...detail, text: clause }, /goes only with ([a-z]+(?: and [a-z]+)*) pages/).split(' and ').map((w) => `/${w}`).sort();
     const paths = (name: string) => [...new Set(cookies.filter((c) => c.startsWith(`${name}=`)).map((c) => /path=([^;]+)/.exec(c)![1]))].sort();
@@ -115,7 +115,7 @@ describe("the framework's session keys (the session storage part of the key list
   const kit = raw('node_modules/@sveltejs/kit/src/runtime/client/constants.js');
   const client = raw('node_modules/@sveltejs/kit/src/runtime/client/client.js');
   it('the keys the list names are the ones the framework writes, and it writes no other', () => {
-    const list = said('how', 'Two the framework writes in every tab');
+    const list = said('privacy', 'Two the framework writes in every tab');
     const clause = list.text;
     const n = numberWord(claim({ ...list, text: clause }, /^(\w+) the framework/));
     const named = [...clause.matchAll(/\b(sveltekit:[a-z]+)\b/g)].map((m) => m[1]).sort();
@@ -126,7 +126,7 @@ describe("the framework's session keys (the session storage part of the key list
   // Round eighty (U): the front page keeps the reader's place in the catalogue for Back (the phone review's 1), and the
   // sentence says so; it is the one page that exports a snapshot, and what it keeps is the catalogue's, nothing of yours.
   it('"the front page keeps which catalogue row or species tile was at the top of the screen": the one page that exports a snapshot', () => {
-    const list = said('how', 'The front page keeps which catalogue row');
+    const list = said('privacy', 'The front page keeps which catalogue row');
     expect(list.text).toMatch(/The front page keeps which catalogue row or species tile was at the top of the screen and how far down, with the grouping and chip it was under, so Back returns to it; nothing of yours/);
     expect(source.filter((f) => /export const snapshot\b/.test(raw(f)))).toEqual(['src/routes/+page.svelte']);
     const page = raw('src/routes/+page.svelte');
@@ -146,9 +146,9 @@ describe("the browser's HTTP cache of this site's answers (the key list)", () =>
   ];
   it("every lifetime the clause gives is the route's own, and every route it names says no other to the browser", () => {
     // Round eighty-four: the HTTP cache's part of the key list is a list, one lifetime a line: "a, b, c and d: for a day".
-    const whole = aboutText('how');
+    const whole = aboutText('privacy');
     const clause = whole.slice(whole.indexOf("in the browser's own HTTP cache"), whole.indexOf('and, while a page is open'));
-    const list = { text: clause, line: 0, where: "/about/how, the browser's own HTTP cache" };
+    const list = { text: clause, line: 0, where: "/about/privacy, the browser's own HTTP cache" };
     const pairs: Array<[string, number]> = [];
     for (const line of clause.split(/(?<=\.) (?=[A-Z])/).slice(1)) {
       const m = /^(?:With sync on, )?(.*?): for (a minute|five minutes|an hour|half an hour|a day|a year)\b/.exec(line);
@@ -177,7 +177,7 @@ describe("the browser's HTTP cache of this site's answers (the key list)", () =>
 });
 
 describe('the reload under a new version (the full detail; H225)', () => {
-  const detail = said('how', 'It is reloaded at once only in its first');
+  const detail = said('privacy', 'It is reloaded at once only in its first');
   const early = spanWords(claim(detail, /reloaded at once only in its first (\w+ seconds?)/));
   const base = { servedByOld: true, askedSkip: true, build: 'new', version: 'old', sinceStart: 0, typed: false, writing: 0 };
   it('at once only in the first seconds the sentence gives, with nothing typed and nothing being written', () => {
@@ -188,13 +188,13 @@ describe('the reload under a new version (the full detail; H225)', () => {
     expect(onTakeOver({ ...base, sinceStart: 1, writing: 1 })).toBe('next'); // "and nothing being written to your collection"
   });
   it('never for a first visit, a second copy of the same version, or a worker that does not say', () => {
-    expect(said('how', 'The page asks the worker itself').text).toMatch(/so a first visit, a second copy of the same version and a worker that does not say are never reloaded under you/);
+    expect(said('privacy', 'The page asks the worker itself').text).toMatch(/so a first visit, a second copy of the same version and a worker that does not say are never reloaded under you/);
     expect(onTakeOver({ ...base, servedByOld: false })).toBe('none');
     expect(onTakeOver({ ...base, build: 'old' })).toBe('none');
     expect(onTakeOver({ ...base, build: null })).toBe('none');
   });
   it('otherwise once the next move has finished, the page it reaches reloading when nothing is typed on it and nothing is being written', () => {
-    expect(said('how', 'Otherwise it waits until your next move').text).toMatch(/the page it reaches reloading when nothing is typed on it and nothing is being written/);
+    expect(said('privacy', 'Otherwise it waits until your next move').text).toMatch(/the page it reaches reloading when nothing is typed on it and nothing is being written/);
     expect(onArrival({ pending: true, typed: false, writing: 0 })).toBe('reload');
     expect(onArrival({ pending: true, typed: true, writing: 0 })).toBe('none');
     expect(onArrival({ pending: true, typed: false, writing: 2 })).toBe('wait');
@@ -204,7 +204,7 @@ describe('the reload under a new version (the full detail; H225)', () => {
 
 describe('"keep data", asked at most once a month (the key list, cultifolio.persistAskedAt)', () => {
   it('every ask waits the span the sentence gives from the last, and a page asks once at most', async () => {
-    const list = said('how', 'Every ask, the one after your first plant included');
+    const list = said('privacy', 'Every ask, the one after your first plant included');
     const span = spanWords(claim(list, /waits (a month|\w+ weeks?|\w+ days?) from the last/));
     const keep = await import('$lib/ui/keep-ask');
     expect(keep.ASK_EVERY_MS, list.where).toBe(span);
@@ -229,7 +229,7 @@ describe('"keep data", asked at most once a month (the key list, cultifolio.pers
     }
   });
   it('"only once there is something of yours to keep, never for a visitor or in the example collection"', () => {
-    const list = said('how', 'An answer not yet said when your first plant comes');
+    const list = said('privacy', 'An answer not yet said when your first plant comes');
     expect(list.text).toMatch(/only once there is something of yours to keep, never for a visitor or in the example collection/);
     // The two callers: a load with something in the collection, and the first plant; the example refuses inside the gate.
     expect(raw('src/lib/db/collection.svelte.ts')).toMatch(/if \(this\.state\.size > 0\) void askToKeep\('load'\)/);
@@ -253,7 +253,7 @@ describe('Natural Earth (H64)', () => {
 
 describe("the labels page's picks (the key list, cultifolio.labelsPicked)", () => {
   it('read back only on a reload or a return through history', () => {
-    const list = said('how', 'cultifolio.labelsPicked:');
+    const list = said('privacy', 'cultifolio.labelsPicked:');
     const clause = list.text;
     expect(clause).toMatch(/read back only when that page is reloaded or brought back through the browser's history/);
     const labels = raw('src/routes/labels/+page.svelte');
@@ -314,7 +314,7 @@ describe('the page text the tests read', () => {
 });
 
 describe('hover preloading on the pages about your own plants (the full detail)', () => {
-  const detail = said('how', 'Links on these pages are not preloaded on hover');
+  const detail = said('privacy', 'Links on these pages are not preloaded on hover');
   const clause = detail.text;
   const layout = raw('src/routes/+layout.svelte');
   it('off on the whole page, the body included, which holds the top bar and the footer; the compare tray is not on these pages', () => {
@@ -341,7 +341,7 @@ describe('hover preloading on the pages about your own plants (the full detail)'
 
 describe('a move between pages that fails (H206)', () => {
   it('the framework asks for the version file once, and only when a new version is out does the app ask for the worker', () => {
-    const s = said('how', 'When a move between pages fails or ends on an error page');
+    const s = said('privacy', 'When a move between pages fails or ends on an error page');
     expect(claim(s, /asks once for (\/_app\/version\.json)/)).toBe('/_app/version.json');
     expect(claim(s, /asks once more for (\/service-worker\.js)/)).toBe('/service-worker.js');
     expect(raw('svelte.config.js')).toMatch(/pollInterval: 0/); // the framework's own poll is off: only a failed move asks

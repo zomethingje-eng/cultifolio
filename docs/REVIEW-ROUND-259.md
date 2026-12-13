@@ -35,3 +35,26 @@ one core, its ceiling; the PC about half busy.
   `.wrangler/state-webkit`.
 
 ## The gates
+
+- Gate a, the gate of record (one server), on 899260bd: 4,011 passed, every test first time in every engine; the unit
+  tests then 153 browser tests first in 5.5 min, the rest in 2.1 h. Deployed as version 510f6bec, live check 26 of 26.
+- Gate b, the same commit with `PW_WEBKIT_SERVER=1`: 4,010 passed first time; r67v V1 (the three adds that lead out of
+  the example) passed only on its retry in WebKit, its second sighting (the first in round 252's one-server gate a), so
+  not a fault of the layout. 153 first in 6.0 min, the rest in 2.1 h: no time saved.
+
+## The first pair, read
+
+WebKit's own server did not shorten the gate. The time is WebKit's own: its two projects run at one worker each
+(`PW_WEBKIT_WORKERS=1`), and with the load of the other engines off its server they took as long. A server of its own is
+what would let WebKit take a second worker without sharing one workerd with Chromium and Firefox; that is the next
+pair's question (the same commit, `PW_WEBKIT_SERVER=1 PW_WEBKIT_WORKERS=2`), and the one-server gate stays the gate of
+record meanwhile.
+
+## r67v V1, fixed (the rule: a second sighting is fixed before the next deploy)
+
+The click on "Add another" was taken: leaveExample counts the visitor's changes in the example's log before it leaves
+(sampleEdits), and no request for the add form began within the 10 s the address was waited for. The page had arrived
+1.5 s before, and in WebKit on the PC each IndexedDB request waits its turn at about 16 ms behind the page's own reads of
+that log. The app does what it should; the wait was a Chromium-sized one. Each of the three leaves is now waited for with
+a read of the seed's size in WebKit (seedWait, tests/e2e/helpers/pace.ts, 46 s; 20 s elsewhere), the test's time grown
+to match. 20 of 20 in WebKit, two at once (about 50 s each). It rides with the next round's gate.

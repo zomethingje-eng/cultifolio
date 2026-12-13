@@ -155,7 +155,7 @@ describe('r87p about 5: the row of links', () => {
 });
 
 describe('r87p about 6: /about/how says what this round\'s code does', () => {
-  const t = visible(HOW);
+  const t = visible(HOW) + ' ' + visible('src/routes/about/privacy/+page.svelte'); // round 260: Privacy's own page
   it('the not-found page\'s photograph and its one request', () => {
     // The browse pages named among them since the review of stage 1 (S3): their tiles load from the same hosts.
     expect(t).toMatch(/Species pages, the front page, the browse pages \(\s*\/browse\s* and the pages of a region, a genus and a family\), the compare page and the not-found page load photographs from img\.cultifolio\.com/); // the site's copies since round 111

@@ -1818,7 +1818,7 @@ test('round fifty-eight: a place\'s watering rhythm decides what is due, its dry
   await page.goto(place + '?edit=1'); await ready(page);
   await page.fill('#e-waterdays', '7');
   await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.locator('.factgrid')).toContainText('about every 7 days');
+  await expect(page.locator('#space-conds .cond', { hasText: 'between waterings' })).toContainText('7 days'); // round 260 (94.8): the tile alone says it
   for (let i = 0; i < 2; i++) {
     await page.goto('/plants/new?species=Refusia%20testii&key=999'); await ready(page);
     const opt = await page.locator('#f-loc option', { hasText: 'Weekly bench' }).getAttribute('value');
@@ -1881,7 +1881,7 @@ test('round fifty-nine: the top bar\'s + opens the new-place form on every tap; 
   await page.fill('#e-alt', '300');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.locator('#e-msg')).toHaveCount(0); // saved: the form closed
-  await expect(page.locator('.factgrid')).toContainText('about every 10 days');
+  await expect(page.locator('#space-conds .cond', { hasText: 'between waterings' })).toContainText('10 days'); // round 260 (94.8): the tile alone says it
   await expect(page.locator('.factgrid > div', { hasText: 'Altitude' })).toContainText('300 m');
   await expect(page.getByText('Nothing recorded here yet: how cold it gets')).toHaveCount(0);
 });

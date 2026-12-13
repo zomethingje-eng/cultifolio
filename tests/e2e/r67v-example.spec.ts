@@ -218,10 +218,17 @@ test('r67v V5: the seed comes with its mark and boundary, a cut-off mark is repa
 
 test('r67v V1: inside the example the top bar\'s "+", "Add one to my plants" and "New space" lead out of it first', async ({ page }) => {
   test.setTimeout(120_000);
+  // Round 259 (its second sighting, gate b, WebKit): each add counts the visitor's changes in the example's log before it
+  // leaves (leaveExample, sampleEdits), and in WebKit on the PC every IndexedDB request waits its turn at about 16 ms,
+  // behind the page's own reads of that log as it opens. Pressed 1.5 s after the species page arrived, the count had not
+  // answered when the 10 s wait for the address ran out; no request for the add form had begun, and the retry passed in
+  // 53 s. Each leave is given the wait of a read of the seed's size in WebKit (seedWait, helpers/pace.ts), elsewhere 20 s.
+  const leaves = seedWait();
+  allowWrites(3 * (leaves - 10_000));
   await intoExample(page);
   await page.goto('/today'); await ready(page);
   await page.locator('#topbar a[aria-label="Add a plant"]').click();
-  await expect(page).toHaveURL(/\/plants\/new(\?left=sample)?$/);
+  await expect(page).toHaveURL(/\/plants\/new(\?left=sample)?$/, { timeout: leaves });
   await ready(page);
   await expect(page.locator('html[data-demo]')).not.toBeAttached(); // base: the add form inside the example
   await expect(page.locator('#example-add-line')).toHaveCount(0);
@@ -230,14 +237,14 @@ test('r67v V1: inside the example the top bar\'s "+", "Add one to my plants" and
   await expect(page.locator('html[data-demo]')).toBeAttached();
   // Round 186: the example grows Copiapoa cinerea, so the button reads "Add another" (the review hand-off's 71.5).
   await page.getByRole('link', { name: /^(Add one to my plants|Add another)$/ }).click();
-  await expect(page).toHaveURL(/\/plants\/new\?species=Copiapoa(\+|%20)cinerea/);
+  await expect(page).toHaveURL(/\/plants\/new\?species=Copiapoa(\+|%20)cinerea/, { timeout: leaves });
   await ready(page);
   await expect(page.locator('html[data-demo]')).not.toBeAttached();
   await expect(page.locator('#species-name')).toHaveValue('Copiapoa cinerea');
   await intoExample(page);
   await page.goto('/places'); await ready(page);
   await page.getByRole('button', { name: 'New space' }).click();
-  await expect(page).toHaveURL(/\/places(\?left=sample)?(#add)?$/);
+  await expect(page).toHaveURL(/\/places(\?left=sample)?(#add)?$/, { timeout: leaves });
   await ready(page);
   await expect(page.locator('html[data-demo]')).not.toBeAttached();
   await expect(page.locator('#loc-name')).toBeVisible();

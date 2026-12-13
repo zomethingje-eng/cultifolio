@@ -122,7 +122,7 @@ describe('r196a 4: the Questions page', () => {
     expect(QUESTIONS.length).toBeGreaterThanOrEqual(8);
     expect(QUESTIONS.length).toBeLessThanOrEqual(10);
     const ids = (f: string) => new Set([...raw(f).matchAll(/\bid="([\w-]+)"/g)].map((m) => m[1]));
-    const FILE: Record<string, string> = { '/about': ABOUT, '/about/how': HOW, '/about/posting': POSTING, '/about/corrections': 'src/routes/about/corrections/+page.svelte' };
+    const FILE: Record<string, string> = { '/about': ABOUT, '/about/how': HOW, '/about/posting': POSTING, '/about/corrections': 'src/routes/about/corrections/+page.svelte', '/about/privacy': 'src/routes/about/privacy/+page.svelte' }; // round 260: Privacy's own page
     for (const q of QUESTIONS) {
       expect(q.q, q.id).toMatch(/\?$/);
       expect(q.a, q.id).toHaveLength(2);

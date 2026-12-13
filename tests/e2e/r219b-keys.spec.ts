@@ -196,7 +196,7 @@ test('r219b 8: names start with what is shown; landmarks named apart; the plants
   await expect(page.getByRole('region', { name: 'The licences, part by part' })).toHaveCount(1);
   await expect(page.locator('a.under, a[href="#on-device"]')).toHaveCount(0); // on /about/how, below
 
-  await page.goto('/about/how');
+  await page.goto('/about/privacy'); // round 260: the list it links into is Privacy's own page
   await ready(page);
   expect(await page.locator('a[href="#on-device"]').first().evaluate((e) => getComputedStyle(e).textDecorationLine)).toContain('underline');
 

@@ -118,21 +118,21 @@ test('r190b 6: a tool page\'s paragraphs keep to 72 characters, the footer\'s so
   expect(await over('footer.credits p', 90)).toEqual([]);
 });
 
-test('r190b 7: on a phone each footer link keeps its dot; Feed beside Changes; the feed named once in every head', async ({ page }) => {
+test('r190b 7: on a phone each footer link is whole on its line, no dot strands; Feed beside Changes; the feed named once in every head', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/about'); await ready(page);
   const links = page.locator('footer.credits .links1');
   await expect(links.locator('a')).toHaveText(['Growers', 'Guides', 'About', 'How it is made', 'The data', 'Privacy', 'Questions', 'Corrections', 'Changes', 'Feed', 'Formats', 'Posting terms', 'Glossary', 'Compare species', 'Source']); // round 198: Growers and Guides first, then the about pages' one list
   await expect(links.locator('a', { hasText: 'Feed' })).toHaveAttribute('href', '/changes.atom');
-  // more than one line at 390, and each unit on one line: a line never begins with a dot
+  // more than one line at 390, and each link on one line; round 260 (the UX hand-off's 94.3): no dot at all, so none strands
   const lines = await links.evaluate((p) => {
-    const units = [...p.querySelectorAll('.fl')];
+    const units = [...p.querySelectorAll('a')];
     const tops = new Set(units.map((u) => Math.round(u.getBoundingClientRect().top)));
     return { tops: tops.size, broken: units.filter((u) => u.getClientRects().length > 1).map((u) => u.textContent) };
   });
   expect(lines.tops).toBeGreaterThan(1);
   expect(lines.broken).toEqual([]);
-  expect(await links.innerText()).not.toMatch(/\n\s*·/);
+  expect(await links.innerText()).not.toContain('·');
   for (const at of ['/about', '/species/copiapoa-cinerea', '/changes']) {
     await page.goto(at); await ready(page);
     await expect(page.locator('link[rel=alternate][type="application/atom+xml"]')).toHaveCount(1);

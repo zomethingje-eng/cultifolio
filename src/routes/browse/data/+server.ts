@@ -25,7 +25,7 @@ import type { RequestHandler } from './$types';
  *   species a pinned view gained or lost; a page id the reference no longer holds is left out, and the page says so.
  *
  * The query is the view's alone (a pinned view's, a page's): nothing of a collection is in it, and the scripts never
- * add anything of one (the collection lens works in the browser and asks nothing; /about/how#privacy). Counted under the
+ * add anything of one (the collection lens works in the browser and asks nothing; /about/privacy). Counted under the
  * `render` allowance, as a browse page is. Kept five minutes by the browser and the edge only under the corpus and the
  * build it was asked under, as /api/suggest keeps its answers; asked under another corpus or none, answered and not kept.
  * A corpus with no browse table answers 503 in words, as the pages do.

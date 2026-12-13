@@ -167,7 +167,7 @@ describe('r83w 3: the stylesheets stay in the HTML; the species page\'s are kept
     expect(list).not.toContain('_app/immutable/chunks/photo.E.js');
     expect(STYLE_ROUTE.test('src/routes/species/[slug]/+page.svelte')).toBe(true);
     // And /about/how says so.
-    expect(readFileSync('src/routes/about/how/+page.svelte', 'utf8')).toContain("the scripts, styles and typefaces of the collection's pages, the front page and the offline page, the species page's styles, the tab's icon, the web manifest and the maps' two coastlines.");
+    expect((readFileSync('src/routes/about/how/+page.svelte', 'utf8') + '\n' + readFileSync('src/routes/about/privacy/+page.svelte', 'utf8'))).toContain("the scripts, styles and typefaces of the collection's pages, the front page and the offline page, the species page's styles, the tab's icon, the web manifest and the maps' two coastlines.");
   });
   it('the live check says the page\'s weight, and only notes a Worker of an earlier round (the plan runs it after each upload)', () => {
     const live = readFileSync('scripts/live-check.mjs', 'utf8');

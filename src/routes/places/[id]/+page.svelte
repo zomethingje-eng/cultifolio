@@ -10,7 +10,6 @@
   import { temp, tempN, tempUnit, cToF, fToC } from '$core/units';
   import { ROOTS, LOW_RANGE } from '$core/cold';
   import { plural } from '$core/words';
-  import { everyWords } from '$lib/ui/today-words';
   import { page } from '$app/state';
   import { accNo, sowNo } from '$lib/db/types';
   import { goto, beforeNavigate } from '$app/navigation';
@@ -102,12 +101,6 @@
   const altFt = $derived(prefs.lengthUnits === 'in');
   const altShown = (m: number) => (altFt ? `${Math.round(m / FT)}\u00a0ft` : `${m}\u00a0m`);
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  /** The place's rules in one line at the top: "Every 10 days · dry Dec to Feb · held at 5 °C" (round sixty; the grower review, §4). Only what is set here or above. */
-  const summary = $derived([
-    cond.waterDays ? everyWords(cond.waterDays) : null,
-    cond.dryMonths?.length ? `dry ${monthRuns(cond.dryMonths)}` : null,
-    cond.floorC != null ? `${cond.floorHeld ? 'held at' : 'bottoms out at'} ${temp(cond.floorC, units.current, 1)}` : null
-  ].filter((x): x is string => !!x));
   /** What the place above says, for the form's placeholders: the rhythm and the dry months this place inherits when it sets none. */
   const parentCond = $derived(loc?.parentId && collection.location(loc.parentId) ? collection.conditions(loc.parentId) : null);
   const inheritedDays = $derived(parentCond?.waterDays ?? null);
@@ -416,11 +409,11 @@
   <div class="idcard flat">
     <div class="who">
       <h1 class="q" style="margin: 0">{loc.name}</h1>
-      {#if summary.length}<p class="rules" id="place-rules">{summary.join(' · ').replace(/^./, (c) => c.toUpperCase())}</p>{/if}
+      <!-- Round 260 (the UX hand-off's 94.8): no line of the rules under the name and no "held at" chip: the three tiles
+           below say the coldest, the watering and the dry months once each. Lists of spaces keep their one-line summary. -->
       <p class="vern">{LOCATION_KINDS.find((k) => k.k === loc.type)?.label ?? 'Space'}{path.length > 1 ? ' inside ' + path.slice(0, -1).map((p) => p.name).join(' › ') : ''} · {plural(deep.length, 'growing plant')}{kids.length ? ` in ${plural(collection.subtree(id).length, 'space')}` : ''}{#if cond.indoor != null}{' · '}{cond.indoor ? 'indoors' : loc.type === 'greenhouse' || loc.type === 'coldframe' ? 'under glass, follows the weather' : 'outdoors'}{/if}</p>
-      {#if cond.floorC != null || dli != null || (watchable && effectiveRisk) || (unseen && deep.length) || dueHere}
+      {#if dli != null || (watchable && effectiveRisk) || (unseen && deep.length) || dueHere}
       <div class="pills">
-        {#if cond.floorC != null}<span class="pill c">{cond.floorHeld ? 'held at' : 'coldest it gets'} {temp(cond.floorC, units.current, 1)}</span>{/if}
         {#if dli != null}<span class="pill w">DLI {dli.toFixed(0)}</span>{/if}
         {#if watchable && effectiveRisk}<span class="pill {effectiveRisk.level === 'none' ? 'a' : effectiveRisk.level === 'cold' ? 'w' : 'b'}">{effectiveRisk.level === 'none' ? (alertsUnchecked ? 'forecast clear; alerts not checked' : alertsSeen ? 'frost: clear' : 'forecast clear') : effectiveRisk.level === 'cold' ? 'cold night coming' : effectiveRisk.level === 'floor' ? 'reaches its coldest' : effectiveRisk.level === 'warning' ? 'weather warning' : 'frost forecast'}</span>{/if}
         <!-- The due count where it is seen whatever is recorded: it was only in the Last watered card, absent until a first watering (round fifty-nine). -->
@@ -553,9 +546,9 @@
     <p class="small muted" style="margin-top: 10px"><button type="button" class="linkish" onclick={startEdit}>Add coordinates</button> to this space (or a parent), or set your location in <a href="/settings#site">Settings</a>, to watch the forecast for frost.</p>
   {/if}
 
-  {#if cond.lat != null || cond.altM != null || loc.notes || cond.waterDays || cond.dryMonths?.length}
+  <!-- Round 260 (94.8): the watering and the dry months are the tiles' alone (this grid said them a third time). -->
+  {#if cond.lat != null || cond.altM != null || loc.notes}
     <div class="factgrid">
-      {#if cond.waterDays || cond.dryMonths?.length}<div><b>Watering</b>{cond.waterDays ? `about ${everyWords(cond.waterDays)}` : "no rhythm set"}{cond.dryMonths?.length ? `; kept dry ${monthRuns(cond.dryMonths)}` : ''}{#if (cond.from.waterDays && cond.from.waterDays !== loc.name) || (cond.from.dryMonths && cond.from.dryMonths !== loc.name)}<span class="small muted">{' · '}from {cond.from.waterDays ?? cond.from.dryMonths}</span>{/if}</div>{/if}
       {#if cond.lat != null}<div><b>Coordinates</b>{cond.lat}, {cond.lon}{#if cond.from.lat && cond.from.lat !== loc.name}<span class="small muted">{' · '}from {cond.from.lat}</span>{/if}</div>{/if}
       <!-- Its own row: an altitude saved without coordinates showed nowhere but the edit form (round fifty-nine). -->
       {#if cond.altM != null}<div><b>Altitude</b>{altShown(cond.altM)}{#if cond.from.altM && cond.from.altM !== loc.name}<span class="small muted">{' · '}from {cond.from.altM}</span>{/if}</div>{/if}
@@ -631,7 +624,6 @@
 <style>
   .dangerrow { margin: 46px 0 10px; display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; font-size: var(--fs-md); color: var(--ink3); }
   .idcard.flat { margin-top: 14px; }
-  .rules { margin: 4px 0 2px; font-size: var(--fs-md); font-weight: 600; color: var(--ink2); }
   .muted { color: var(--ink3); }
   .movein { margin-top: 12px; }
   .movein .body { padding: 10px 14px 14px; font-family: var(--ui); font-size: var(--fs-md); white-space: normal; } /* a form, not a note: not the notes' serif (round fifty-two, 6) */
@@ -681,8 +673,14 @@
   .cond { display: grid; gap: 1px; padding: 10px 12px; border-radius: var(--r-card); background: var(--card-bg); box-shadow: var(--card-sh); font-size: var(--fs-sm); } /* round 190 (76.16): a figure on the white 10 px card */
   .cond b { font-size: var(--fs-lg, 1.15rem); color: var(--ink); }
   .spacerows { list-style: none; margin: 18px 0 0; padding: 0; border-top: 1px solid var(--rule); }
-  .spacerows li > * { display: grid; width: 100%; min-height: 56px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--rule); background: none; color: inherit; font: inherit; text-align: start; text-decoration: none; cursor: pointer; }
-  .spacerows .t { font-weight: 600; }
+  /* Round 260 (the UX hand-off's 94.8): each row the chevron row of "How Today decides" (theme.css, details.why > summary):
+     the drawn "›" before it, the muted words that take the link colour on hover; the whole row the hit area. They were
+     ink headings over a grey line, with no sign that they open anything. */
+  .spacerows li > * { display: grid; grid-template-columns: 1em minmax(0, 1fr); column-gap: 6px; align-content: center; width: 100%; min-height: 56px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--rule); background: none; color: inherit; font: inherit; text-align: start; text-decoration: none; cursor: pointer; }
+  .spacerows li > *::before { content: '›'; content: '›' / ''; grid-row: 1 / span 2; align-self: center; font-size: var(--fs-md); color: var(--mut); }
+  .spacerows li > * > span { grid-column: 2; }
+  .spacerows .t { font-family: var(--ui); font-weight: 600; color: var(--ink2); }
+  .spacerows li > *:hover .t, .spacerows li > *:hover::before { color: var(--link); }
   .coldin { margin: 12px 0; }
   .coldbody { display: flex; flex-wrap: wrap; gap: 10px 14px; }
   .coldbody label { display: grid; gap: 4px; }

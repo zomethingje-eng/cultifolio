@@ -6,7 +6,7 @@
   import PageHead from '$lib/ui/PageHead.svelte';
   import { ALLOWED, NEVER } from '$lib/growers/report';
   import { PHOTO_LONG_EDGE } from '$lib/growers/photo';
-  import { GROWER_POSTS_PER_DAY, NEW_GROWERS_PER_ADDRESS, GROWER_HELPFUL_PER_DAY, GROWER_FLAGS_PER_DAY, GROWER_REPORTS_MAX, PROBLEMS_PER_DAY, REVISIONS_KEPT, WITHDRAWN_TEXT_WORDS, NEW_GROWER_WAITING, WAITING_MAX } from '$lib/growers/limits';
+  import { GROWER_POSTS_PER_DAY, NEW_GROWERS_PER_ADDRESS, GROWER_HELPFUL_PER_DAY, GROWER_FLAGS_PER_DAY, GROWER_REPORTS_MAX, NEW_GROWER_WAITING, WAITING_MAX } from '$lib/growers/limits';
   import { KEW_DAY } from '$lib/browse/sources';
   import AboutNav from '../AboutNav.svelte';
   import { COUNTS_ON, liveCounts, countText, type Counts } from '$lib/ui/about-counts';
@@ -44,17 +44,39 @@
       <li>Each species page is built ahead of time from public data (GBIF, Kew's WCVP, CHELSA, ETOPO, NASA POWER, Natural Earth, iNaturalist, Wikimedia Commons, Wikidata, Wikipedia, Kew's extinction risk predictions, CITES Appendices, ChromoDB, WFO Plant List, OpenAlex, Biodiversity Heritage Library), and every figure names its source.</li>
       <li>Nothing about a species is written for its page by a person or by AI, apart from credited quotations (<a href="#written">who wrote the templates</a>).</li>
       <li>A source that did not answer is said as "not checked", and one the build or this site did not ask as "not asked", each with why; never as "none".</li>
-      <li>Your own plants are kept in this browser. They leave it only through sync, encrypted with a key only you hold, or a backup you download. A name you type or import may be looked up in the catalogue, as <a href="#privacy">the privacy section</a> says.</li>
+      <li>Your own plants are kept in this browser. They leave it only through sync, encrypted with a key only you hold, or a backup you download. A name you type or import may be looked up in the catalogue, as <a href="/about/privacy">the privacy section</a> says.</li>
       <li>No accounts, no analytics, no third-party scripts; the code is open.</li>
       <li id="language">In English, with botanical names throughout; figures in metric units, or in US units if you choose them in <a href="/settings#units">Settings</a>.</li>
       <li>A page shows what its sources said on the day it was built; its record of its sources gives that day.</li>
       <li>Each section below opens with what a grower needs. The rules behind it are one tap away, under "The rules in full".</li>
     </ul>
     <p class="counts" id="counts">The reference {held} <b>{countText(shown.species)}</b> species pages in <b>{countText(shown.genera)}</b> genera, and <b>{countText(shown.withClimate)}</b> of those pages have a habitat climate.</p>
-    <nav class="toc" aria-label="On this page">
-      <a href="#sources">Sources</a> · <a href="#list">Which species</a> · <a href="#search">Search</a> · <a href="#written">Who writes</a> · <a href="#refusal">Refusals</a> · <a href="#records">Records</a> · <a href="#marker">Map marker</a> · <a href="#climate">Climate</a> · <a href="#extremes">Extremes</a> · <a href="#year">Seasons</a> · <a href="#floor">Cold floor</a> · <a href="#archetypes">Care groups</a> · <a href="#notes">The figures at the top</a> · <a href="#at-home">At home</a> · <a href="#related">Similar climate</a> · <a href="#corpus">How it is stored</a> · <a href="#collection">Your collection</a> · <a href="#browse-own">Browse, with your collection</a> · <a href="#privacy">Privacy</a> · <a href="#glossary">Glossary</a> · <a href="#source">Source code</a>
-    </nav>
   </section>
+  <!-- Round 260 (the UX hand-off's 94.4): the contents, out of the brief so it can stay beside the text from 1100 px up;
+       under that each section ends with a link back to it. A row of links spaced by a gap, no "·" to strand (94.3). -->
+  <nav class="toc linkrow" id="contents" aria-label="On this page">
+    <a href="#sources">Sources</a>
+    <a href="#list">Which species</a>
+    <a href="#search">Search</a>
+    <a href="#written">Who writes</a>
+    <a href="#refusal">Refusals</a>
+    <a href="#records">Records</a>
+    <a href="#marker">Map marker</a>
+    <a href="#climate">Climate</a>
+    <a href="#extremes">Extremes</a>
+    <a href="#year">Seasons</a>
+    <a href="#floor">Cold floor</a>
+    <a href="#archetypes">Care groups</a>
+    <a href="#notes">The figures at the top</a>
+    <a href="#at-home">At home</a>
+    <a href="#related">Similar climate</a>
+    <a href="#corpus">How it is stored</a>
+    <a href="#collection">Your collection</a>
+    <a href="#browse-own">Browse, with your collection</a>
+    <a href="/about/privacy">Privacy</a>
+    <a href="#glossary">Glossary</a>
+    <a href="#source">Source code</a>
+  </nav>
 
   <!-- ─────────────────────────── Sources ─────────────────────────── -->
   <section aria-labelledby="sources">
@@ -504,6 +526,7 @@
     <li>The asking: one request a page where it has 100 works or fewer (the most cited first; the newest and the decades read from the same answer), three where it has more; at five requests a second, under OpenAlex's thirty. OpenAlex's searches are paid past a free daily allowance; the site's are paid for. A page is asked once; its papers stay as read until it is asked again, and its record says on which day.</li>
   </ul>
   </details>
+  <p class="tocback"><a href="#contents">Contents</a></p>
   </section>
 
   <!-- ─────────────────────────── The species list ─────────────────────────── -->
@@ -557,6 +580,7 @@
     <li>The not-found page of an address that is neither a species address nor a page of your own collection shows the first species of the day's strip, with its lead photograph, its author and licence, and the day its credit was read.</li>
   </ul>
   </details>
+  <p class="tocback"><a href="#contents">Contents</a></p>
   </section>
 
   <!-- ─────────────────────────── Search ─────────────────────────── -->
@@ -631,6 +655,7 @@
     <li>The search is kept in the page's address, so a reload or a shared link answers it again. Back from a species page returns to the same list, as long as it was, at the same place.</li>
   </ul>
   </details>
+  <p class="tocback"><a href="#contents">Contents</a></p>
   </section>
 
   <!-- ─────────────────────────── Who writes ─────────────────────────── -->
@@ -645,6 +670,7 @@
     <li>No row says what a plant does, wants or tolerates, or what to do to it.</li>
   </ul>
   </details>
+  <p class="tocback"><a href="#contents">Contents</a></p>
   </section>
 
   <!-- ─────────────────────────── Refusals ─────────────────────────── -->
@@ -665,6 +691,7 @@
     <li>The same holds the other way. A species with no habitat climate on file gets no climate rows derived from one.</li>
   </ul>
   </details>
+  <p class="tocback"><a href="#contents">Contents</a></p>
   </section>
 
   <!-- ─────────────────────────── Records ─────────────────────────── -->
@@ -721,6 +748,7 @@
     <li>Restricted-licence records (CC BY-NC) inform the marker and the climate like any other. Only openly licensed records are published, on the map, in the data, or as the marker itself.</li>
   </ul>
   </details>
+  <p class="tocback"><a href="#contents">Contents</a></p>
   </section>
 
   <!-- ─────────────────────────── Marker ─────────────────────────── -->
@@ -738,6 +766,7 @@
     <li id="no-wild-range">Where Kew gives no native region, the section is headed "Where it is recorded" and its records are records, not in-range records. A plant whose only regions Kew marks extinct says so at the top, in Kew's terms.</li>
   </ul>
   </details>
+  <p class="tocback"><a href="#contents">Contents</a></p>
   </section>
 
   <!-- ─────────────────────────── Climate ─────────────────────────── -->
@@ -782,6 +811,7 @@
     <li>A page with few records shows where its typical cell is, beside the figures read there, and Kew's own words for where the plant grows, where Kew gives them. The page does not judge whether the spot lies in Kew's area: Kew's words name islands and districts no shape here draws. The Poor Knights lily's spot is in Auckland, among garden plants, and Kew's area is "New Zealand (Poor Knights Is., Hen I.)".</li>
   </ul>
   </details>
+  <p class="tocback"><a href="#contents">Contents</a></p>
   </section>
 
   <!-- ─────────────────────────── Coarse (round 108) ─────────────────────────── -->
@@ -804,6 +834,7 @@
     <li>A page with no GBIF key has its records not asked, and a page whose range Kew does not state as native cannot tell wild records from cultivated ones; each says so.</li>
   </ul>
   </details>
+  <p class="tocback"><a href="#contents">Contents</a></p>
   </section>
 
   <!-- ─────────────────────────── Extremes ─────────────────────────── -->
@@ -851,6 +882,7 @@
     <li id="snow-frost">Below the chart, where the grid holds them and they are not zero: the days a year snow covers the ground (CHELSA V2.1's snow cover days) and the times a year the temperature crosses 0&nbsp;°C (its frost change frequency), each the median across the cells read with its 10th to 90th percentile, 1981 to 2010. Each is the habitat's, not a tested hardiness of the plant.</li>
   </ul>
   </details>
+  <p class="tocback"><a href="#contents">Contents</a></p>
   </section>
 
   <!-- ─────────────────────────── Seasons ─────────────────────────── -->
@@ -904,6 +936,7 @@
     <li id="lens-plant">A plant's page sets the same lens on its own space: "On <i>space</i>, against its habitat", open under its figures, with a small chart of the habitat's year and the space's own temperature or light across it, the lines of the space's view, the closing line and a link to the species page. A space's view is read from its kind and the spaces above it: a room, shelf, bench, tray or other space with its light and hours set on itself is under lights; without them it takes the view of the nearest space above it that has one (a bench in a greenhouse is under glass), else Windowsill. A missing input is said as the setting to make, never as a figure. Under the card, "How it compares" holds the habitat's rain season and the light and cold figures with their sources, as before.</li>
   </ul>
   </details>
+  <p class="tocback"><a href="#contents">Contents</a></p>
   </section>
 
   <!-- ─────────────────────────── Floor ─────────────────────────── -->
@@ -918,6 +951,7 @@
     <li>Nothing stands in for a floor: the care groups carry no figure.</li>
   </ul>
   </details>
+  <p class="tocback"><a href="#contents">Contents</a></p>
   </section>
 
   <!-- ─────────────────────────── Archetypes ─────────────────────────── -->
@@ -941,6 +975,7 @@
     <li>Browse can be filtered by the group, and each group has its own page, listed at <a href="/group">/group</a>. A species in no group is counted as in none. The search offers a group's page for its words ("carnivorous", "orchids").</li>
   </ul>
   </details>
+  <p class="tocback"><a href="#contents">Contents</a></p>
   </section>
 
   <!-- ─────────────────────────── The figures at the top ─────────────────────────── -->
@@ -979,6 +1014,7 @@
     <li id="lens-range">Under the lens, each measure it compares gets one fixed line. It says where your figure falls against the habitat's 10th to 90th percentile across its cells, month by month in the same season: "inside the range it is recorded in", or below it ("colder than nine in ten of the cells it is recorded in"; drier, dimmer, cooler), or above it (warmer, wetter, brighter), each with its months. A figure on an edge is inside. It states a position and never says "too", "will", "needs", "safe" or "risk": the range is where its records are, not the limit of where it can grow.</li>
   </ul>
   </details>
+  <p class="tocback"><a href="#contents">Contents</a></p>
   </section>
 
   <!-- ─────────────────────────── At home (round eighty-seven, stage 2; the lens since round 129) ─────────────────────────── -->
@@ -994,6 +1030,7 @@
     <li>Your own figures in each view: mol/m²/day = µmol/m²/s × hours × 3,600 ÷ 1,000,000; a reading in lux × 0.0185 = µmol/m²/s (<a href="#lens-spaces">the views on your spaces</a>). A page's old address <code>#at-home</code> lands on the year panel.</li>
   </ul>
   </details>
+  <p class="tocback"><a href="#contents">Contents</a></p>
   </section>
 
   <!-- ─────────────────────────── Related ─────────────────────────── -->
@@ -1009,6 +1046,7 @@
     <li>Photographs do not enter the list, only how it is shown: in each strip, and in "Other" species of the genus, the species with a photograph come first and the rest follow as tiles of their name alone, in their order. None is hidden: a related species with no photograph is still a result.</li>
   </ul>
   </details>
+  <p class="tocback"><a href="#contents">Contents</a></p>
   </section>
 
   <!-- ─────────────────────────── Corpus ─────────────────────────── -->
@@ -1039,6 +1077,7 @@
     <li id="indexnow">After each update, once the reference is up and checked, the site tells the search engines that take part in IndexNow, through <code>yandex.com</code> (Bing among them; Google does not), the addresses of its own pages that are new or changed since the last such message, and a grower's report when it goes live, changes or goes. Only those addresses: nothing about any reader.</li>
   </ul>
   </details>
+  <p class="tocback"><a href="#contents">Contents</a></p>
   </section>
 
   <!-- ─────────────────────────── Collection ─────────────────────────── -->
@@ -1177,6 +1216,7 @@
     <li>While the app is unlocked, the page holds what it shows in memory, as any page does. The example collection is never encrypted.</li>
   </ul>
   </details>
+  <p class="tocback"><a href="#contents">Contents</a></p>
   </section>
 
   <!-- ─────────────────────────── Lineage, batches and flowering (round eighty-seven, stage 3, t2) ─────────────────────────── -->
@@ -1201,6 +1241,7 @@
     <li id="seed-offer">Seed I can offer, under Batches, lists the plants with a "Set seed" line in the year you choose, for a seed exchange. Each line says garden seed, with the parent's provenance and field number as you recorded them. Where the parent was collected is added only when you tick it. The list is made on this device.</li>
   </ul>
   </details>
+  <p class="tocback"><a href="#contents">Contents</a></p>
   </section>
 
   <!-- ─────────────────────────── Browse, with your collection (round eighty-seven, stage 2) ─────────────────────────── -->
@@ -1230,6 +1271,7 @@
     <li id="ready-views">The ready-made views (<a href="/views">/views</a>) are browse addresses with names, made by rule: each is named by its filters, in the words the browse page heads that address with, and counted as the address gives today. A view whose filter the index does not hold says so and counts nothing; each filter on a habitat figure says how many of the view's species have no such figure in the index. "A species at random" (<a href="/random" data-sveltekit-reload>/random</a>) opens any species of the index, each as likely as the next, drawn again at each visit.</li>
     <li>A list row of a browse view, and each tile of a species page's related strips, has Compare: it puts the species in the compare tray, three at most, as a species page's Compare does.</li>
   </ul>
+  <p class="tocback"><a href="#contents">Contents</a></p>
   </section>
 
   <!-- ─────────────────────────── From growers (round 143; GROWERS round 41) ───────────────────────────
@@ -1261,252 +1303,16 @@
     <li>Everything posted is the grower's, licensed CC BY 4.0 and credited "© name, CC BY 4.0" wherever it shows. A grower changes or withdraws a report from the plant's page, or from My reports; its address then says withdrawn. Withdrawing takes it off this site; copies others made under the licence keep it. The <a href="/about/posting">posting terms</a> say the same in full.</li>
   </ul>
   </details>
+  <p class="tocback"><a href="#contents">Contents</a></p>
   </section>
 
   <!-- ─────────────────────────── Privacy ─────────────────────────── -->
+  <!-- Round 260 (the UX hand-off's 97): Privacy is a page of its own. The heading stays where the section was, and the ids
+       that moved stay here as anchors, so a link made before lands beside the link to the page. -->
   <section aria-labelledby="privacy">
-  <h2 id="privacy">What the site knows about you</h2>
-  <p class="sum">There is no sign-up, no email, no password, no analytics and no tracking. Your plants stay in this browser unless you turn on sync, which encrypts them first. The list below is everything your pages send, and everything the server keeps.</p>
-  <ul class="plain">
-    <li>No sign-up, no email, no password, no analytics, no tracking, no third-party scripts.</li>
-    <li>Posting a grower's report sends the report as previewed, the name it is signed with and the grower's token, made from a key on the device the first time you post. With it goes its draft id, not shown in the preview: a keyed hash under your grower's key, so a change from any of your devices replaces the report; nothing of the record, the device or the time can be read from it. The server keeps the report and at most {REVISIONS_KEPT} earlier texts a change replaced, the name, the grower's id and a hash of the token; it gives the draft id to nobody.</li>
-    <li>A withdrawn report's address goes on saying it was withdrawn. <span id="withdrawn-text">{WITHDRAWN_TEXT_WORDS}</span></li>
-    <li>Pressing Helpful sends the report's id and a random reader's id, nothing of a grower's; the server keeps what it needs to count that reader once. A flag sends its reason, which is kept with the report for the editor; from a device that holds a grower's key it sends that grower's id and token too, since a flag from a grower with an accepted report counts towards hiding one. Addresses are counted for these limits as for sync's, and dropped two days after, on the first post, flag, Helpful press or problem reported on a later day. Nothing the server keeps for a grower names a device or a sync vault.</li>
-    <li>Your collection is stored in this browser. It leaves only through sync, encrypted on the device, or a backup file you download.</li>
-    <li>Your plant pages ask the server for the reference's figures by hash group (a few hundred species each), never by name.</li>
-    <li>A plant page's "Is it an older name?" sends that plant's species name to the catalogue's search, as the search box does, only when you press it.</li>
-    <li id="bcss">A plant page's "Look up at BCSS Field Number Database" sends that plant's field number to the British Cactus and Succulent Society's database only when you press it. It opens in a new tab, without this page's address. The page never asks BCSS anything by itself.</li>
-    <li>The frost watch sends the coordinates of your location and of any space that has them, rounded to about a kilometre, with an altitude if one is set, and your units. This server asks the weather services.</li>
-    <li>Frost shows on Today, and under the top bar on every page, when a frost is within the next 72 hours for a plant outside or in no space, or a night colder than one of your spaces gets. It is red only at or below freezing, and dated. No notification is sent: that would mean the server keeping a push address and a location for each device.</li>
-    <li>A search typed in the catalogue or on the compare page goes to the server. A search of your own plants stays on the device.</li>
-    <li>The species picker sends the name you are typing to the server twice. Once as typed, to the catalogue's search, which the server answers from the reference's own files. Once as its species part alone (the genus as typed and the epithet in lower case) to the name service, which the server passes on to GBIF.</li>
-    <li>The picker's list shows the reference's species pages first, at most six. Then at most two names with no species page: the genus with a cultivar kept after it, and GBIF's name spelt as typed. GBIF's other names wait behind one row, "N more names in GBIF", which opens them below. Each group keeps its place while the two answers come in, and an answer to text since changed is dropped. GBIF's names are not filtered: its suggest answer marks no fossil taxon, so a fossil genus (Welwitschiapites, for "welw") can be among them.</li>
-    <li>The species part never holds a qualifier, a rank and what follows it, a cultivar, an author or a field number. When the species is not found and the name is a genus followed by capitalised words, the genus alone is asked too.</li>
-    <li>The names in a list you import are checked by hash group, then by the catalogue's search, never by GBIF's name service.</li>
-    <li>The about pages ask this site once for the reference's counts (<code>/api/counts</code>) and coverage (<code>/api/coverage</code>), and whether the editor's desk is open (<code>/api/growers/open</code>), which carry nothing of yours. The not-found page asks once for the species of the day (<code>/about/data/today</code>), which carries nothing of yours either; under a species address or the address of a page of your own collection it asks nothing.</li>
-    <li>A browse page's own requests (<code>/browse/data</code>) carry the view's query alone: its count as you tick regions on the map, its regions' counts, its species for a pin. A pin's changes are asked with that pin's query, one request a pin shown, as opening the view would. Nothing of your plants is sent, and the collection lens asks only by hash group.</li>
-    <li>Two small cookies: your units (<code>cultifolio.units</code>), and once a location or a hemisphere is set, that hemisphere (<code>cultifolio.hemi</code>). The units are set in the browser once the page has started; a press on °C or °F before that is a request to this site (<code>/api/units</code>) carrying the units and the page's address, which sets the same cookie, and nothing else, and sends you back to the page (a page of this site only).</li>
-    <li>The app's service worker keeps the app on the device for use without a signal. It is installed from the second page this device opens on the site, or at once on a page of your own collection, or as soon as the device holds a collection (<a href="#on-device" class="under">in full below</a>).</li>
-    <li>A visit of one page of the reference installs nothing, and nothing is fetched for offline use.</li>
-    <li>The server keeps short-lived rate counters by internet address, dropped within two days, and nothing about your plants.</li>
-    <li>Public answers are kept for a while by Cloudflare's edge, linked to no address, and the server keeps its own copies under keys that name the app's version, so a new version is never answered from an old one's copies.</li>
-    <li>The edge keeps no copy of an error or of a redirect to another page: an address the reference does not hold is answered "not found" anew each time. The server keeps GBIF's answer on whether it is an older name for a day, and your browser may keep the page for five minutes, not when GBIF could not be asked. An older name's redirect to its species is made anew each time too, your browser keeping it for a day.</li>
-    <li>Species pages, the front page, the browse pages (<code>/browse</code> and the pages of a region, a genus and a family), the compare page and the not-found page load photographs from img.cultifolio.com, this site's own copies of them, so iNaturalist and GBIF do not see your internet address. Your own pages do not load them, unless you switch that on.</li>
-  </ul>
-
-  <details class="full" id="on-device"><summary>Full detail: the app kept on the device</summary>
-  <ul class="rules">
-    <li>The service worker is installed from the second page this device opens on the site: a page loaded in full, a reload, or a move inside the app to another address.</li>
-    <li>It is installed at once on a page of your own collection (My plants, Spaces, Batches, Today, Sync, Labels or Backup, an import among them), or as soon as the device holds a collection: a plant added, a species followed, a view pinned, a backup restored, sync set up.</li>
-    <li>The install fetches, once, the app's own files that the pages working offline use: the scripts, styles and typefaces of the collection's pages, the front page and the offline page, the species page's styles, the tab's icon, the web manifest and the maps' two coastlines. It fetches the collection's pages, the offline page and the front page too.</li>
-    <li>The app's other files (a species page's scripts, the maps, the large icons and the share image other sites show beside a link) are kept the first time a page asks for them.</li>
-    <li>So a species page opened online, by its address or by a link inside the app, is readable offline after. When the app updates itself, it reads the last fifty species pages you opened again from the server, one request each, and each of their maps' files it does not already keep, so they stay readable offline, with their maps, in the new version. A species page read online also hands the worker its maps' files to keep. Its maps are drawn when you scroll near them, or once the lead photograph has loaded and the browser is idle, whichever comes first, so a page printed without scrolling holds them.</li>
-    <li>From then on, when a page loads, the worker asks this site whether a new version is out: one conditional request for <code>/service-worker.js</code>, once each time a page is loaded in full. Moving between pages inside the app does not repeat it.</li>
-    <li id="offline-fallback">Offline, a move inside the app to a page this device does not hold loads that address once in full, so the worker answers with the kept page or the "No connection" page. That page has Try again, and opens the address by itself when the connection returns.</li>
-    <li>When a move between pages fails or ends on an error page, the framework asks once for <code>/_app/version.json</code>, to learn whether a new version is out, and when one is, the app asks once more for <code>/service-worker.js</code>, so the new version's worker is fetched.</li>
-  </ul>
-  </details>
-
-  <details class="full"><summary>Full detail: what is sent</summary>
-  <ul class="rules">
-    <li>Species pages are served from a static reference. Your collection (names, numbers, notes, dates, spaces, photographs) is stored in this browser, and sent nowhere unless you turn on sync, encrypted then.</li>
-    <li>What the pages about your own plants do send this site's server is this list and nothing else.</li>
-    <li>When any page loads, the service worker's check for a new version: one conditional request for <code>/service-worker.js</code>, once each time a page is loaded in full. Moving between pages inside the app does not repeat it. The framework's own five-minute version poll is turned off.</li>
-    <li>The worker is installed by the first of these pages a device opens, if a second page had not installed it already. Its install fetches the app's own files, the collection's pages, the offline page and the front page, nothing of yours.</li>
-    <li>A page is reloaded under a new version only when an older version was serving it and the new one says it is another. The page asks the worker itself, inside the browser, so a first visit, a second copy of the same version and a worker that does not say are never reloaded under you.</li>
-    <li>It is reloaded at once only in its first four seconds, with nothing typed, ticked or chosen on it and nothing being written to your collection.</li>
-    <li>Otherwise it waits until your next move to another page has finished, the page it reaches reloading when nothing is typed on it and nothing is being written. A page that asks before you leave it still asks, once. So nothing you have typed is lost to it.</li>
-    <li>The hash group of each species you grow, when a page needs the reference's figures. The catalogue is split into groups of at most 320 species, and of at least about 160 once it holds more than 5,120.</li>
-    <li>The number of groups doubles as the catalogue grows, and <code>/api/corpus</code> announces it. So a species is narrowed to one of its group's species and no further; <a href="/about/formats#privacy">the formats page</a> gives the rule.</li>
-    <li>The coordinates of your location and of any space with coordinates, when the frost watch asks for a forecast (<code>/api/forecast</code>). They go with the space's altitude if one is set, and your units, so the answer comes back in them.</li>
-    <li>They are rounded on the device before they leave it: to a hundredth of a degree, about a kilometre, and to ten metres.</li>
-    <li id="site-square">When you compare a species with Outdoors, the one-degree square holding your location (its south-west corner in whole degrees, <code>/api/site-climate?sq=51,-1</code>), about 110&nbsp;km across: never your location itself. The square comes back whole and your cell in it is found on your device. No other host is asked.</li>
-    <li>Growers' reports (<code>/api/growers</code>): nothing is sent until you post a report, press Helpful or flag one, and what each sends is set out under <a href="#privacy">What the site knows about you</a>. Once this device has posted on a species, that species' page asks for your own reports (your grower's id and token), to show you yours while they wait for the editor; no other page does. Reading a report asks for nothing of yours.</li>
-    <li id="problem-sent">A problem you report with a species page (<code>/api/problem</code>), when you press Send: the page, which part, the photograph you chose by its source and its id there, what you wrote and where you read otherwise, with no name and no key. The server keeps them for the editor and counts your internet address for the day's limit, {PROBLEMS_PER_DAY} a day, as it counts a flag's. The form is shown only while the editor's desk is open.</li>
-    <li>A town or place you type for your location, on Today's frost watch or in Settings, when you press Find (<code>/api/place</code>): never as you type. The server asks OpenStreetMap's Nominatim for up to five places and keeps the answer in its cache for a week under the words asked, and nothing else of the request. The place you choose is kept on this device as your location, with its first name.</li>
-    <li>Before the browser is asked for your position, the watch says why in one sentence: your location gives the forecast for your nights, it is kept on this device, and only its position, rounded to about a kilometre, goes to MET Norway, through this site.</li>
-    <li>Once a location is set, the watch asks from any page: when a page opens or is returned to, every five minutes while one is in view, and at once when your location is changed in Settings.</li>
-    <li>An answer is kept half an hour on the device, in this tab's session storage, or five minutes when the National Weather Service refused or did not answer for its alerts. The same site is not asked again until its answer is that old.</li>
-    <li>A refused request, or no answer within ten seconds, is not kept, and is said as a check that did not happen.</li>
-    <li>The two cookies, sent over HTTPS only: your units and, once a location or a hemisphere is set, one letter for it. The hemisphere goes only with species and compare pages, so they render your months the right way up before any script runs.</li>
-    <li>The name you are typing in the species picker, sent twice: as typed to <code>/api/search</code>, answered from the reference's own files, and its species part to <code>/api/names</code>, which the server passes to GBIF's name service. A cross is asked about by its genus alone, and only of the name service.</li>
-    <li>The names in a list you import that the hash groups do not settle, each asked of the catalogue's search as the front page asks it, never of GBIF's name service.</li>
-    <li>A plant's species name, when you press "Is it an older name?" on its page (shown only where the name has no species page): sent to <code>/api/search</code> as the catalogue's search sends it.</li>
-    <li>The hash group of the species a scanned plant label names, when this device holds no plant of that label, or holds its number under another name. So the page can show that species, as a plant page asks for its own; the species is never sent by name.</li>
-    <li>The text you type into the search box at the top of every page or the front page's large box (one search), the results page of every species matching, or the search on the compare page. The server answers it from the reference's files (<code>/api/search</code>, and for the box's rows of genera, families, countries and regions, and of a genus or family in a region or country, <code>/api/suggest</code>), and it is the same thing a page you then open already shows.</li>
-    <li>A browse view's query, to <code>/browse/data</code>, from the map picker (how many species the regions ticked give, and each region's count), from a pin (the view's species now, to count what changed), and for the names of the species a pin gained or lost (their page ids). The answer is the same for anyone who asks it.</li>
-    <li>Not your plants, on a region's, a genus's or a family's page: the collection lens asks for their species by hash group only, as a plant's page does.</li>
-    <li>Not the text you type on "Your species", which is searched on the device. Nor anything shaped like a plant number, nor anything typed before your collection has opened.</li>
-    <li>The position of the catalogue's rows you scroll or jump to by letter: a grouping and a row number, nothing of yours.</li>
-    <li>A species address the reference does not answer to, which the server asks the backbone about once, in case it is an older name of a species that is here. Never an older name two species of the reference hold, which the page names without asking.</li>
-    <li>A request for the reference's current version (<code>/api/corpus</code>), once per page, which carries nothing but the request.</li>
-    <li>After a move between pages that fails or ends on an error page, the framework's one request for the app's version (nothing of yours), and, when it says a new version is out, one more conditional request for the service worker, as above.</li>
-    <li>When you follow a link to a species page, that species, since you opened it.</li>
-    <li>Links on these pages are not preloaded on hover, anywhere on the page, the top bar and the footer included, so a name goes only when you click.</li>
-    <li>No page address is sent as a referrer with any request, so a plant's number or a search never rides along with one.</li>
-    <li>Those pages ask no outside host for anything unless you switch the reference's photographs on for them, in Settings or where a photograph is withheld, or open the example collection, where they are on. Then the photograph is fetched from this site's copies (img.cultifolio.com), or, for a Wikimedia Commons photograph not yet copied, from Commons, which then sees that your internet address asked for that species' picture.</li>
-    <li>One path does reach the server: the address of a plant's page (<code>/plants/2026-0001</code>), or of its report page (<code>/plants/2026-0001/report</code>). It is fetched when that page is loaded in full before the service worker is in place on this device, and again if the browser's offline cache is cleared. After that the page is served from the device. The server does not log paths.</li>
-  </ul>
-  </details>
-
-  <details class="full"><summary>Full detail: other hosts</summary>
-  <ul class="rules">
-    <li>Your browser loads the reference's photographs from img.cultifolio.com on species pages, the front page, the browse pages (<code>/browse</code>, <code>/region/…</code>, <code>/genus/…</code> and <code>/family/…</code>), the compare page and the not-found page. That host is this site's own bucket of photographs, and asks no one else. Photographs from Wikimedia Commons are among them: their copy was complete on 28 November 2026, Commons having made each size on request, asked two at a time.</li>
-    <li>The copies are made on the site's own computer, at the sizes the pages show, from iNaturalist's image hosts (inaturalist-open-data.s3.amazonaws.com and static.inaturalist.org), Wikimedia Commons (upload.wikimedia.org) and GBIF's image cache (api.gbif.org). Each keeps its licence, and the page credits it as before. A photograph its source no longer served when it was copied has no copy, and the page says it did not load.</li>
-    <li id="lead-q80">A species page's lead photograph, at the sizes a desktop takes, is that copy made again as JPEG at quality 80: the same photograph at the same size, under the same licence and credit, about a third of the bytes (18.5 GB of copies to 5.9 GB across 48,086 leads on 2 December 2026). Where making it again saved less than a tenth, the copy is served as it was. Since 8 December 2026 the 500-pixel size a phone takes is made again the same way, for the lead and for the lead photographs shown at that size elsewhere (the front page, Compare, a plant's own page). Every other photograph is the copy as made.</li>
-    <li>Commons is asked at its 120-, 250-, 500- and 960-pixel sizes, or at a file's own size when it is narrower. A photograph that reached GBIF from another dataset is shown from GBIF's cache, not from that dataset's own server.</li>
-    <li>The species picker's species part goes to this site's <code>/api/names</code>, which asks api.gbif.org from the server. So that host sees the server's address, not yours.</li>
-    <li>The server waits eight seconds for GBIF's name service, and the picker ten seconds for the server. A name not answered by then is said as not checked, and the reference's own search, which the picker waits for apart, is not held up by it.</li>
-    <li>The frost watch asks MET Norway (api.met.no) and, in the US and its territories (Puerto Rico, the US Virgin Islands, Guam, the Northern Mariana Islands and American Samoa, and all of Alaska, the Aleutians, St Lawrence Island and the Pribilofs included), the National Weather Service (api.weather.gov), from the server, never from your browser.</li>
-    <li>The National Weather Service's are the only weather alerts read, so a place it does not cover says its forecast is clear, never "All clear.".</li>
-    <li>A name the reference does not answer to is asked of GBIF (api.gbif.org) from the server too.</li>
-    <li>A town typed for your location is asked of OpenStreetMap's Nominatim (nominatim.openstreetmap.org) from the server, on a press, never as you type, as its usage policy asks. The places it offers are credited to OpenStreetMap's contributors, under the Open Database Licence, where they are shown.</li>
-    <li>The fifth is IndexNow (yandex.com), told the addresses of this site's pages that changed (<a href="#indexnow">above</a>). Those five are the only hosts the server asks. Your browser asks no host but this site and its photographs' copies (img.cultifolio.com). "Use my location" asks the browser for its position; how the browser finds it is the browser's own.</li>
-    <li id="nel">Cloudflare's network error logging is off for the site since 3 December 2026, so its answers carry no <code>Report-To</code> or <code>NEL</code> header. A Chromium browser told by those headers on a visit before then goes on reporting a failed request to <code>a.nel.cloudflare.com</code> for up to a week after that visit.</li>
-    <li>The site's three typefaces are Adobe's Source Sans 3 for the text, Source Serif 4 italic for the scientific names and Source Code Pro for identifiers such as a plant's number, under the SIL Open Font Licence, and are among the site's own files. Until they arrive, a page is set in faces the device already has, each scaled to the same average width, so the text hardly moves when they land: Segoe UI, Georgia and Consolas on Windows; Helvetica Neue, Georgia and Menlo on Apple devices; Roboto and Noto Serif on Android; Liberation and DejaVu on Linux.</li>
-  </ul>
-  </details>
-
-  <details class="full"><summary>Full detail: what the server keeps</summary>
-  <ul class="rules">
-    <li>The one thing the server keeps about a visitor is short-lived rate counters keyed by internet address: an IPv4 address or an IPv6 /64.</li>
-    <li>For vault creation, sync, searches, reference reads and the requests that call another service, the /48 around an IPv6 address is counted too. For the calls to other services, the index and sync, so is an IPv4 address's /24.</li>
-    <li>Pages rendered with no copy kept are counted per address under one allowance: 1,200 per ten minutes, and four times that for an IPv6 /48. They are Compare, a species page or the front page the server cannot keep a copy of (one reached by an older name, a move inside the app, a HEAD), every browse page (<code>/browse</code>, <code>/region</code>, <code>/genus</code>, <code>/family</code> and the pages under them) and a browse page's own requests (<code>/browse/data</code>). A browse page's address with a query it does not read, or spelt another way, is moved to its one spelling first.</li>
-    <li id="cloud-limit">Addresses robots.txt keeps out, asked from a cloud network and not kept, are counted per network: 300 per ten minutes, then 429. Homes and privacy relays are not.</li>
-    <li>A browse view's CSV is counted with the whole index: six per ten minutes for one address, and four times that for its IPv4 /24 or IPv6 /48. Its file of columns and sources is counted as a page.</li>
-    <li>Requests are counted per ten minutes in KV. Calls to other services are counted per minute in the counter object's memory, never stored; without the counter object, in KV for two minutes.</li>
-    <li>Bytes stored per day and vaults created per day are counted in a small counter object. The networks that took the most of a day's new-vault places are recorded once half the day's places are taken, for the operator.</li>
-    <li>For each vault that takes a place, the network it was counted to is kept beside the vault's id with the day's counts. So a place given back on its day goes back to that network.</li>
-    <li>Every address key is dropped within two days of the day it was written. The request windows a running Worker holds in memory are dropped as later requests arrive, each within ten minutes of its last use. None holds a page, a name or a record.</li>
-    <li>The server's faults (a counter that did not answer, a lease not released) are counted by kind alone, a number a day kept for a week, with no address, path or name; Cloudflare's own request logs (Workers Logs) are off.</li>
-    <li>Cloudflare's edge keeps copies of public answers, linked to no address, each under its full web address, and the server keeps its own copies of searches, figure sheets, name lookups, forecasts, town lookups and old-name checks under keys that name the app's version.</li>
-    <li>The requests the app's pages make name the app's version in their address too, so a new version is never answered from an old one's copies.</li>
-    <li>It keeps a forecast for a rounded site for an hour, or five minutes when the National Weather Service refused or did not answer for its alerts, keyed by the version and the rounded position and altitude.</li>
-    <li>It keeps a catalogue search for a day, by the version, the reference, the number asked for and the query, its case kept. It keeps a name typed into the species picker for a day, by the version and the name in lower case, with GBIF's answer.</li>
-    <li>It keeps a town looked up for a week, by the version and the words asked in lower case, with Nominatim's answer.</li>
-    <li>It keeps a species address the backbone was asked about for a day, by the version and the name in lower case.</li>
-    <li>It keeps a hash group's figure sheets for a day, by the version, the group and the reference, and its index entries and a window of the catalogue's rows for a day, keyed the same way. It keeps robots.txt and the maps' files (the coastlines and the regions' shapes) for a day.</li>
-    <li>It keeps the sitemap's index for five minutes, and each of its files for a day under an address that names the reference's version. It keeps the whole species index and the reference's counts for five minutes.</li>
-    <li>It keeps the app's own files, named by their contents, for a year. It keeps the front page and each species page as rendered for a minute, keyed by the build, the reference's version, the address, the queries the page reads, the units and (on a species page) the hemisphere letter.</li>
-    <li>The edge keeps no error answer and no redirect to another page. A species address the reference does not hold is answered "not found", with what the old-name check found or with the species that hold it as an older name, anew each time, from the server's day-old copy of the old-name check. The redirect from an older name to its species' page is made anew each time too.</li>
-    <li>Your browser keeps the "not found" for five minutes (<code>public, max-age=300</code>; not at all when GBIF could not be asked or a species' record could not be read), and the redirect for a day (<code>public, max-age=86400</code>), under the page's address alone. So for that long your browser can show the answer the version before gave.</li>
-    <li>None of these holds an address, a plant or anything of a grower's own.</li>
-    <li>With sync on, the server also keeps each vault's stored size, beside the vault and in the counter object, for the storage allowance. A note of each removed object is kept for two days, so its size is given back once.</li>
-    <li>It keeps how many log batches and how many photographs it stored, and how many pages of its log were listed, in each of the last sixty-one minutes (a minute and a number), for the hourly limits. A listing under way is kept (a random id, when it was asked, its pages) until it ends or a minute passes.</li>
-    <li>It keeps when each photograph's name was last claimed by an upload, for two days, so a removal asked for before a newer upload leaves that upload alone.</li>
-    <li>It keeps the count of vaults that hold something, with each one's id (the random name your key derives, which the server holds anyway) and the day of its last upload. So a vault is counted once, and a place left unused for 90 days is given back. Without the counter object, KV keeps the same as <code>vaultplace:&lt;id&gt;</code>.</li>
-    <li>It keeps a small pointer beside the vault for each photograph removed, stored again after a removal, or uploaded again while already there. After a removal, it holds the removal's receipt (its proof, its time and the generation it removes), so the removal stands and one cut off partway is finished when the device asks again.</li>
-    <li>For a vault whose place was given back after 90 days, it keeps when that was, until an upload takes a place again. While a removal is deleting, it keeps a note of it in the counter object for up to ten minutes, so the vault's size is not put right from a listing made halfway.</li>
-    <li>For each photograph a removal, or a storing after a removal, has touched, it keeps a mark (the photograph's id and when), until the midnight sweep finds nothing of it left unnamed or has failed to read it on seven nights.</li>
-    <li>For a moment while its midnight sweep is cut short, it keeps the name of the last key it read (<code>s:&lt;prefix&gt;</code>), deleted once the sweep finishes.</li>
-    <li>A write to a vault from a page on another site is refused. Every sync request carries the header <code>X-Cultifolio-Sync: 1</code>, which a page on another site cannot send. So this site's own sync writes from a browser that does not say which site a request came from (Safari before 16.4, which sends <code>Origin: null</code>) are still let through.</li>
-    <li>A photograph you remove is removed from the server too. Once the removal is ten minutes old (past any Undo), a device asks the server to drop the sealed bytes, with a proof only a holder of the sync key can make. So the bearer token alone, which can add to a vault, can never destroy in it.</li>
-    <li>If another device's upload of that photograph lands after the removal, the server keeps it for up to two days, and the device asks again later, at most hourly. The bytes go once that claim has lapsed, unless the photograph was brought back.</li>
-    <li>A photograph brought back after the server removed its bytes is stored again only by a device with the sync key.</li>
-  </ul>
-  </details>
-
-  <details class="full"><summary>Full detail: the calls this site makes for everyone</summary>
-  <ul class="rules">
-    <li>The server also caps how often it asks the weather services and GBIF: each of MET Norway, the National Weather Service and GBIF has a share of 600 calls a minute for every visitor together.</li>
-    <li>OpenStreetMap's Nominatim, asked for a town, has a share of 30 calls a minute, since its usage policy allows a site one search a second, every visitor together.</li>
-    <li>One address (an IPv4 address or an IPv6 /64) may take a tenth of a share in a minute, and an IPv4 /24 or an IPv6 /48 four tenths. A US forecast takes from both MET Norway's share and the NWS's, both or neither.</li>
-    <li>The last quarter of each share is kept, every minute, for networks that have not yet called that service in it. Once three quarters are used, a network that has made two calls that minute is held back, and one that has made fewer may make up to two.</li>
-    <li>So ten addresses can no longer spend a share; it takes at least 77 different networks in one minute. That is the limit that remains, since a share is 600 calls by design.</li>
-    <li>The reserve is felt sooner than that. Two networks at their parts use up the open three quarters, and until the minute ends every other network gets two calls to that service. A grower typing a name can see the name service held back from the third name the edge has not kept that minute.</li>
-    <li>Past the cap a forecast or a name is not asked, and the page says the site held the call back, not that the service did not answer: "this site's calls are used up for this minute" when the share is spent.</li>
-    <li>"The rest of this site's calls for this minute are kept for visitors on networks that have not called yet" when only the reserve is left and this network has had its two calls. "This address has used its part" or "this network has used its part" for an address or a network past its part.</li>
-    <li>The species page's line about GBIF says only that this site held its call back for this minute, which covers all four.</li>
-    <li>A network here is a block of addresses (an IPv4 /24 or an IPv6 /48), which a mobile carrier, a university or a shared building may give to many people at once. A grower on such a network can be held back for calls others on it made, and is told so.</li>
-    <li>The same holds for uploads: the 12 GB a day an IPv6 /48 may store is shared by every household its provider numbers inside it.</li>
-    <li>The reserve is kept by the server's counter object. If that does not answer, each server process counts the shares and the parts itself, sharing its counts through KV once a second, and keeps no reserve.</li>
-  </ul>
-  </details>
-
-  <details class="full" id="keys-kept"><summary>Full detail: every key kept on the device</summary>
-  <p>What the device keeps outside the collection, every key:</p>
-  <p class="store">in the browser's local storage:</p>
-  <ul class="rules">
-    <li><code>cultifolio.keepSheetShownAt</code>: when the "keep your plants" sheet last showed on an iPhone or iPad, so it shows again only a week later; once there is a backup, only when it is more than seven days old with changes since.</li>
-    <li><code>cultifolio.frost.site</code>: your location's coordinates and name, as you set them. "Use my location" keeps three decimals; they are rounded further only when a forecast is asked for.</li>
-    <li><code>cultifolio.hemisphere</code>: the hemisphere you chose with no location, "n" or "s"; the hemisphere cookie above carries its letter while no location is set.</li>
-    <li><code>cultifolio.prefs</code>: your settings. <code>cultifolio.theme</code>: light or dark.</li>
-    <li><code>cultifolio.compare</code>: the species in your comparison; in the example collection, that tab's own copy.</li>
-    <li><code>cultifolio.corpus</code>: the reference's version last seen. <code>cultifolio.labels</code>: the label sheet's choices. <code>cultifolio.report</code>: the collection report's choices.</li>
-    <li><code>cultifolio.lock</code>: the app lock's passcode, as a salted hash, and how long the app may be out of sight before it asks again; and, once this device stopped syncing while locked, a SHA-256 hash of the sync key it synced with, made with the prefix <code>cultifolio-lock-key:</code>, so that key still opens the lock.</li>
-    <li><code>cultifolio.lock.tries</code>: how many wrong passcodes in a row, and until when the lock screen waits after five, so a reload or another tab does not start them again.</li>
-    <li><code>cultifolio.lastLocation</code> and <code>cultifolio.lastSowLocation</code>: the space last used on the Add and sowing forms. <code>cultifolio.lastMedium</code>: the medium last set, with its plant's number, offered for the next plant. <code>cultifolio.desk</code>: on the editor's own device alone, the key that opens the desk where growers' reports are read. <code>cultifolio.countMode</code>: how a batch page last took its counts.</li>
-    <li><code>cultifolio.visits</code>, <code>cultifolio.lastVisit</code> and <code>cultifolio.installSnoozedUntil</code>: when to offer installing the app.</li>
-    <li><code>cultifolio.plantsView</code>: how My plants lists your plants on this device, as photographs, rows or a table.</li>
-    <li><code>cultifolio.plantsCols</code>: the columns you added to My plants' table on this device.</li>
-    <li><code>cultifolio.lensView</code>: the view you last chose to compare a species with, on this device.</li>
-    <li><code>cultifolio.views</code>: 1 or 2, whether this device has opened a page of the site before, so the service worker is installed from the second.</li>
-    <li><code>cultifolio.recentSearches</code>: the last eight searches you opened from the search box at the top of every page (the words typed, the row's name and its address), shown when the box is empty and forgotten by its "Clear recent searches". Never sent.</li>
-    <li><code>cultifolio.welcomed</code>: the front page's welcome dismissed. <code>cultifolio.hasMine</code>: that this device has species of its own, so the front page opens on them; never written from the example collection.</li>
-    <li><code>cultifolio.growing</code>: that this device's collection holds a plant growing, so a region's, a genus's or a family's page holds the collection lens's room from its first paint and its results do not move when the lens fills; never written from the example collection, which holds the room while it is open.</li>
-    <li><code>cultifolio.sampleGen</code>: the example collection's generation, a random value written anew by every Leave and every deletion of the example. A tab that was in the example while another tab left it opens your own collection on its next load.</li>
-    <li><code>cultifolio.backupNudgeDone</code>: that the line suggesting a backup, shown once at the tenth plant while there is no backup and no sync, was put away with Not now, and when; it comes back after 30 days with changes since and no sync.</li>
-    <li>On an iPhone or iPad, Safari can delete what a website has stored once seven days pass without the site being used, and an app added to the Home Screen keeps a collection of its own, apart from Safari's; a label's code scanned with the Camera opens Safari. So, once there is a plant and no sync or backup, a sheet says so and offers three ways to keep the collection: sync (which keeps Safari, the Home Screen app and other devices the same), the Home Screen with those two facts, and a backup. Put off, it asks again a week later. The site asks the browser to keep its storage after the first plant, on every device. With a collection, the installed app opens on Today; its shortcuts work where the system offers them (Android, desktop Chromium). Settings and the backup page show the storage used, the browser's allowance, and whether it has promised to keep it.</li>
-    <li><code>cultifolio.persistAfterFirst</code>: that the browser's answer to whether it will keep this site's storage was said (once there was a plant to keep, whichever page asked).</li>
-    <li><code>cultifolio.persistAskedAt</code>: when a page last asked the browser that question, written before it asks. Every ask, the one after your first plant included, waits a month from the last, and a page asks once at most. The installed app asks again when it is installed, and on its first load each day while the browser has not promised.</li>
-    <li><code>cultifolio.persistAskedDay</code>: the day the installed app last asked the browser to keep this site's storage.</li>
-    <li><code>cultifolio.rhythmTold</code>: that Today's note on the 21 days that are no longer set was read.</li>
-    <li><code>cultifolio.lastImport</code>: the plants and spaces the last import made, and when, so My plants can offer to undo it for a day; removed by the undo or by Keep, and not read once the day has passed.</li>
-    <li><code>cultifolio.lastRestore</code>: when this device last restored a backup, so no plant or batch asks for a grower's report for 30 days after.</li>
-    <li><code>cultifolio.frostAway</code>: the night's low the cold-night bar was put away at; it comes back for a colder night.</li>
-    <li>An answer not yet said when your first plant comes within that month is read from the browser's own record, which asks nothing, and only once there is something of yours to keep, never for a visitor or in the example collection. Safari and Chrome answer by themselves, Firefox asks you, and no page waits for your answer.</li>
-    <li><code>cultifolio.clockOffsetMs</code> and <code>cultifolio.clockPending</code>: a correction to the device's clock, read from the sync server's <code>Date</code> header, and one waiting for its second reading. The formats page has the rule.</li>
-  </ul>
-  <p class="store">in this tab's session storage:</p>
-  <ul class="rules">
-    <li><code>cultifolio.forecast</code>: the frost watch's answers, for half an hour, or five minutes when the National Weather Service refused or did not answer for the alerts.</li>
-    <li><code>cultifolio.demo</code>: the example collection is open in this tab.</li>
-    <li><code>cultifolio.demo.</code> and a setting's name: that setting, for the example's tab only, such as <code>cultifolio.demo.units</code> or <code>cultifolio.demo.compare</code>.</li>
-    <li><code>cultifolio.demo.own</code>: whether this device had a collection of its own when the example was opened, so the example's bar says the right thing. <code>cultifolio.demo.gen</code>: the example's generation when this tab opened it. Both go with the example's other copies.</li>
-    <li><code>cultifolio.keepDraft</code>: what an add form inside the example held when Keep it as my own was pressed, read once by the same form in your own collection and taken off.</li>
-    <li><code>cultifolio.unlocked</code>: that the app lock was opened in this tab, and when the app went out of sight, so a reload stays unlocked and the time set is counted. With the collection encrypted it holds no key: a reload asks another open tab for it.</li>
-    <li><code>cultifolio.labelsPicked</code>: the plants picked on the labels page, written when the page is hidden or left, forgotten when you move to another page of the app, and read back only when that page is reloaded or brought back through the browser's history.</li>
-    <li><code>cultifolio.sampleLeft</code>: this tab has just left the example by Leave, so its next page deletes the example's database. An address alone never does.</li>
-    <li><code>cultifolio.offlineRetry</code>: the address a move offline last loaded in full, and when, so it is loaded once and not again within ten seconds.</li>
-    <li><code>cultifolio.sampleLeaving</code>: a one-use token Leave writes and its address carries (<code>?left=</code>). Only when the two match does the first page after Leave mark the example for deletion; the token is taken off as it is read.</li>
-    <li><code>cultifolio.sampleEntering</code>: a one-use token the button Show the example collection writes and its address carries (<code>?enter=</code>). Only when the two match does the page it opens set <code>cultifolio.demo</code>.</li>
-    <li><code>cultifolio.sampleClosed</code>: this tab was sent home because the example closed in another tab, so its next page opens outside it and says so.</li>
-    <li><code>cultifolio.freshKey</code>: a sync key just made, so a reload still shows it.</li>
-    <li><code>cultifolio.offline-tried</code>: the address the offline page last tried to open from the device's own copy, and when, so it tries each address once a minute and never in a loop.</li>
-    <li><code>cultifolio.backupNudgeHidden</code>: the line suggesting a backup put away for this tab, where the device's own storage could not keep Not now. <code>storage-notice-hidden</code>: the plants list's storage notice dismissed.</li>
-    <li>Two the framework writes in every tab: <code>sveltekit:scroll</code>, how far each page of the tab's history was scrolled, so Back returns there; and <code>sveltekit:snapshot</code>, what a page keeps for Back and Forward.</li>
-    <li>The front page keeps which catalogue row or species tile was at the top of the screen and how far down, with the grouping and chip it was under, so Back returns to it; nothing of yours.</li>
-  </ul>
-  <p class="store">in IndexedDB, the collection itself:</p>
-  <ul class="rules">
-    <li><code>cultifolio</code>, your collection, and <code>cultifolio-staging</code>, a copy while a backup is being restored. With the collection <a href="#sealed">encrypted</a>, its key is kept in <code>cultifolio</code> only wrapped (the record <code>seal</code>), and <code>sealing</code> while it is being encrypted or decrypted.</li>
-    <li><code>cultifolio-demo</code>, the example collection, is deleted by the first page after you leave it or, when another tab still has it open, as that tab lets it go, which the page says.</li>
-    <li>One left by a tab closed without leaving is deleted by a later page when nothing in it is yours. Otherwise it is offered back on each page until you answer (open it, delete it, or not now), and deleted, answered or not, once nothing in it has changed for 30 days.</li>
-    <li>A browser without Web Locks cannot tell an open example from a left one, so there one left by a tab closed without leaving is kept.</li>
-  </ul>
-  <p class="store">in the cache storage, once the service worker is installed:</p>
-  <ul class="rules">
-    <li><code>cultifolio-</code> and the build's version: the app's own files, and the species pages you have opened since, for offline use.</li>
-    <li><code>cultifolio-corpus</code>, the hash groups' entries and sheets your pages asked for, kept by the reference's version, so a new build of the app does not fetch them again.</li>
-  </ul>
-  <p class="store">in the browser's own HTTP cache, as for any site:</p>
-  <ul class="rules" id="http-cache">
-    <li>This site's answers are kept under their addresses for as long as each answer says.</li>
-    <li>A catalogue search, the name you typed into the species picker as typed and its species part, a hash group's entries and figure sheets, and a window of the catalogue's rows: for a day.</li>
-    <li>A forecast for a rounded site: for an hour, or five minutes when the National Weather Service refused or did not answer for its alerts.</li>
-    <li>A page as rendered: for a minute.</li>
-    <li>The reference's counts and its whole index: for five minutes, as their answers say. The check run after every deploy and upload asks for both until Cloudflare's edge answers from its copy, and fails unless that copy says five minutes too.</li>
-    <li>With sync on, each sealed batch of your log and each sealed photograph this browser fetched from the vault (encrypted, as the server holds them): for a year, since a sealed object never changes under its name.</li>
-    <li>All of them are cleared with the browser's own history and cache controls.</li>
-  </ul>
-  <p class="store">and, while a page is open, names the browser holds for coordination and nothing else:</p>
-  <ul class="rules">
-    <li>The channel <code>cultifolio-vault</code> (<code>cultifolio-demo-vault</code> in the example), on which a tab tells this browser's other tabs that it wrote to the collection, so they read it again, or that it began or ended encrypting it, so they reload.</li>
-    <li>The channel <code>cultifolio-key</code>, on which a reloaded tab asks the other open tabs of the app for the collection's key, when it is encrypted, and an unlocked tab answers with it. Never stored.</li>
-    <li>The lock <code>cultifolio-sync:</code> and the vault id, so two tabs never sync at once. The lock <code>cultifolio-import</code>, so two tabs never write an import at once. The lock <code>cultifolio-replace</code>, so one tab at a time replaces the collection from a backup.</li>
-    <li>In the example collection, the locks <code>cultifolio-sample-open</code> and <code>cultifolio-sample-seed</code> and the channel <code>cultifolio-sample</code>; <a href="/about/formats#sample">the formats page</a> says what they do.</li>
-  </ul>
-  </details>
+  <h2 id="privacy">Privacy</h2>
+  <p class="sum"><span id="withdrawn-text"></span><span id="bcss"></span><span id="on-device"></span><span id="offline-fallback"></span><span id="site-square"></span><span id="problem-sent"></span><span id="lead-q80"></span><span id="nel"></span><span id="cloud-limit"></span><span id="keys-kept"></span><span id="http-cache"></span>What the site knows about you, on this device and on its server, is on <a href="/about/privacy">its own page</a>.</p>
+  <p class="tocback"><a href="#contents">Contents</a></p>
   </section>
 
   <!-- ─────────────────────────── Glossary ─────────────────────────── -->
@@ -1514,22 +1320,24 @@
   <section aria-labelledby="glossary">
   <h2 id="glossary">Words the app uses</h2>
   <p class="sum">The app uses a few words in a set sense, each defined once in the <a href="/glossary">glossary</a>, which has its own page. A word dotted on a species page opens its first words there in a tip.</p>
+  <p class="tocback"><a href="#contents">Contents</a></p>
   </section>
 
   <section aria-labelledby="source">
   <h2 id="source">The source</h2>
   <p class="sum">Cultifolio is open source: the app under AGPL-3.0, the reference's tooling under MIT. Everything on this page can be checked, run and rebuilt from <a href="https://github.com/zomethingje-eng/cultifolio">github.com/zomethingje-eng/cultifolio</a>, including the scripts that build the reference. Problems and corrections are welcome there.</p>
   <p id="notice">The source code's NOTICE names every source the reference reads, with its licence: those in <a href="#sources">the table above</a>, and the lists read only as codes, names or links (TDWG's region codes and tables, IPNI's and POWO's identifiers, iNaturalist's taxon numbers, and GBIF's dataset descriptions).</p>
+  <p class="tocback"><a href="#contents">Contents</a></p>
   </section>
 </article>
 
 <style>
   /* A link in a sentence of a plain list still carries the underline (round 219; axe link-in-text-block). */
-  a.under { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 50%, transparent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .prose { max-width: 720px; font-size: var(--fs-base); line-height: 1.6; color: var(--ink); font-family: var(--ui); }
   /* Headings in the text face, the brief flush with the page under a rule (round eighty-seven's look; the review of stage
      2's pages, 8): the serif is the scientific names' alone, and its roman is never loaded. */
-  .prose h2 { font-family: var(--ui); font-weight: 400; font-size: 1.25rem; margin: 32px 0 8px; }
+  /* Round 260 (the UX hand-off's 94.4): an h2 is never lighter than the h3 under it (600, theme.css); it was 400. */
+  .prose h2 { font-family: var(--ui); font-weight: 600; font-size: 1.25rem; margin: 32px 0 8px; }
   .prose h3 { font-family: var(--ui); font-size: var(--fs-lg); margin: 20px 0 6px; }
   .prose p { margin: 0 0 12px; }
   .brief { background: none; border-radius: 0; box-shadow: none; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 4px 0 14px; margin: 0 0 18px; }
@@ -1537,6 +1345,15 @@
   .brief li, .plain li { margin: 4px 0; }
   .counts { margin: 8px 0 10px; }
   .toc { font-size: var(--fs-md); line-height: 2; }
+  /* Round 260 (the UX hand-off's 94.4): from 1100 px the contents stay in view beside the text, in the room the 720 px
+     column leaves; under that each section ends with a link back to them. */
+  .tocback { margin: 4px 0 0; font-size: var(--fs-md); }
+  @media (min-width: 1100px) {
+    .prose { display: grid; grid-template-columns: minmax(0, 720px) minmax(0, 240px); column-gap: 40px; max-width: none; align-items: start; }
+    .prose > :global(*) { grid-column: 1; }
+    .prose > .toc { grid-column: 2; grid-row: 1 / span 400; position: sticky; top: calc(var(--bar-h, 56px) + 16px); max-height: calc(100vh - var(--bar-h, 56px) - 32px); overflow-y: auto; flex-direction: column; flex-wrap: nowrap; gap: 2px; line-height: 1.5; }
+    .tocback { display: none; }
+  }
   /* The section's plain summary: what a grower reads first, before the rules (round eighty-four; the reviews' S5, A19). */
   .sum { font-size: var(--fs-lg); line-height: 1.55; margin: 0 0 12px; }
   .rules { padding-left: 1.1rem; margin: 0 0 12px; }
@@ -1548,7 +1365,6 @@
   .more > summary::before, .full > summary::before { content: '›'; content: '›' / ''; display: inline-block; width: 1em; flex: none; color: var(--accent); font-weight: 700; transition: transform 0.15s; }
   .more[open] > summary::before, .full[open] > summary::before { transform: rotate(90deg); }
   @media (prefers-reduced-motion: reduce) { .more > summary::before, .full > summary::before { transition: none; } }
-  .store { margin: 10px 0 4px; font-weight: 600; }
   .tablewrap { overflow-x: auto; margin: 0 0 12px; }
   .src { border-collapse: collapse; width: 100%; font-size: var(--fs-md); }
   .src th, .src td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }

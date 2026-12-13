@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import { kewKeysWords, KEW_KEYS_WORDS } from '$dossier/build-kew';
 import { COAST_DEG, SHAPE_BUFFER_DEG } from '$dossier/tdwg-shapes';
 
-const how = readFileSync('src/routes/about/how/+page.svelte', 'utf8');
+const how = (readFileSync('src/routes/about/how/+page.svelte', 'utf8') + '\n' + readFileSync('src/routes/about/privacy/+page.svelte', 'utf8'));
 
 describe('a page without a GBIF key says whose keys its records were read under', () => {
   it('only merged pages\' keys: says so, and not that Kew\'s file holds them as this plant', () => {

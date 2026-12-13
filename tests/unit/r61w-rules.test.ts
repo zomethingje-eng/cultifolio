@@ -74,7 +74,7 @@ describe('/about/how: "What the device keeps outside the collection, every key"'
     // Cookies are listed apart; these two are not storage keys.
     keys.delete('cultifolio.units');
     keys.delete('cultifolio.hemi');
-    const how = readFileSync('src/routes/about/how/+page.svelte', 'utf8');
+    const how = (readFileSync('src/routes/about/how/+page.svelte', 'utf8') + '\n' + readFileSync('src/routes/about/privacy/+page.svelte', 'utf8'));
     const missing = [...keys].filter((k) => !how.includes(k)).sort();
     // Today: cultifolio.backupNudgeHidden, cultifolio.iosFirstHidden, cultifolio.persistAfterFirst.
     expect(missing).toEqual([]);

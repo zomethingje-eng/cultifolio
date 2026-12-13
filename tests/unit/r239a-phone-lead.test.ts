@@ -87,7 +87,7 @@ describe('r239a 3 and 4: the live check and /about/how', () => {
     expect(live).toContain("if (!h || h.status !== 200 || !type.startsWith('image/')) fail(`/species/${species}: the phone's lead ${href} answered");
   });
   it('/about/how says the phone size is made at quality 80', () => {
-    const how = read('src/routes/about/how/+page.svelte');
+    const how = (read('src/routes/about/how/+page.svelte') + '\n' + read('src/routes/about/privacy/+page.svelte'));
     const li = how.slice(how.indexOf('<li id="lead-q80">'), how.indexOf('</li>', how.indexOf('<li id="lead-q80">')));
     expect(li).toContain('the 500-pixel size a phone takes is made again the same way');
     expect(li).not.toContain("A phone's size, and every other photograph, are the copies as made.");

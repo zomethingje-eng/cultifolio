@@ -31,6 +31,7 @@ const forecast = (alertsStatus: string) => JSON.stringify({ lat: 40.38, lon: -80
 /** Each page and the state its disclosures need; the page they are pressed on is returned. */
 const setups: Record<string, (page: Page) => Promise<Page>> = {
   how: async (page) => { await page.goto('/about/how'); await ready(page); return page; },
+  privacy: async (page) => { await page.goto('/about/privacy'); await ready(page); return page; }, // round 260
   species: async (page) => { await page.goto('/species/copiapoa-cinerea'); await ready(page); return page; },
   // Round 210: the rule-read cards inside their fold, opened first.
   'species-byrule': async (page) => { await page.goto('/species/copiapoa-cinerea'); await ready(page); await page.locator('details#year-by-rule > summary').click(); await expect(page.locator('details#year-by-rule')).toHaveAttribute('open', ''); return page; },

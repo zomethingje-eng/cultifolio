@@ -308,6 +308,12 @@ table.data th:first-child, table.data td:first-child { text-align: left; }
 .scroll-x.cue.end::after { display: none; }
 /* An inline link on a phone is a few millimetres of text: the same link, with a hit area the height of a finger, without moving the line (round twenty-three, 19). */
 a.tap, button.tap { display: inline-block; padding: 8px 2px; margin: -8px -2px; }
+/* A row of links that wraps (round 260; the UX hand-off's 94.3): the links spaced by a gap, with no "·" between them, so
+   nothing is stranded at a line's start or end. Used by the footer, browse's "Order:" line and /about/how's contents; a
+   paragraph that mixes text with its links (Elsewhere) drops its dots and spaces its links by the same gap. Set at the
+   text's own line height: these rows are not first-screen controls, and each link takes a.tap's hit area where it
+   asks for one (Elsewhere keeps 44 px lines on a touch screen, round 241). */
+.linkrow { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 16px; row-gap: 2px; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 

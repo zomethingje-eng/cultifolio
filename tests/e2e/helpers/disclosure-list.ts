@@ -17,9 +17,10 @@ export const DISCLOSURES: Disclosure[] = [
   // never meets it. tests/e2e/r214b-before-start.spec.ts presses both with JavaScript off, and the bar's before the start.
   { file: 'src/routes/+layout.svelte', cls: 'menudet bardet', at: 'how', sel: 'details.bardet', unreached: 'drawn only before the page starts; pressed by r214b 1 and 10' },
   { file: 'src/routes/+layout.svelte', cls: 'menudet tabdet', at: 'how', sel: 'details.tabdet', unreached: 'drawn only before the page starts; pressed by r214b 1 (390)' },
-  // /about/how's lists of rules in full (round eighty-four): four of the sources' rules, six of the privacy section's.
+  // /about/how's lists of rules in full (round eighty-four): four of the sources' rules, and six of the privacy
+  // section's, on /about/privacy since round 260 (the UX hand-off's 97).
   ...[0, 1, 2, 3].map((n) => ({ file: 'src/routes/about/how/+page.svelte', cls: 'more', at: 'how', sel: `details.more >> nth=${n}` })),
-  ...[0, 1, 2, 3, 4, 5].map((n) => ({ file: 'src/routes/about/how/+page.svelte', cls: 'full', at: 'how', sel: `details.full:not(.in-full) >> nth=${n}` })),
+  ...[0, 1, 2, 3, 4, 5].map((n) => ({ file: 'src/routes/about/privacy/+page.svelte', cls: 'full', at: 'privacy', sel: `details.full:not(.in-full) >> nth=${n}` })),
   // Each section's rules or format in full, one tap away (round eighty-five, A; S11): 34 on /about/how, 13 on /about/formats.
   // Round eighty-seven, stage 2: six more on /about/how (where the name was published; extinction risk, CITES and
   // chromosomes; flowering by month; climate class; hardiness of the habitat; at home, aim for): 40.

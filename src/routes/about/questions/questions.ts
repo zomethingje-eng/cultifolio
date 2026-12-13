@@ -9,7 +9,7 @@ export const QUESTIONS: Question[] = [
   {
     id: 'private', q: 'Is my data private?',
     a: ['Your plants stay on your device unless you turn on sync, which encrypts them on the device with a key only you hold, or download a backup.', 'There is no account, no tracking, no analytics and no advertising.'],
-    href: '/about/how#privacy', more: 'What the site knows about you', at: 'src/routes/about/+page.svelte'
+    href: '/about/privacy', more: 'What the site knows about you', at: 'src/routes/about/+page.svelte'
   },
   {
     id: 'sources', q: 'Where do the figures come from?',

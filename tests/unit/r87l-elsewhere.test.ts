@@ -123,7 +123,8 @@ describe('the line under Names and registers', () => {
   it('the links, their source and day; a register the page links already left out', () => {
     // The CITES table checked for the page (round eighty-seven, the review of stage 2's pages, 7: Species+ waits for it).
     const h = html({ ids: { wikidata: 'Q10' }, links: { ipni: 'https://www.ipni.org/n/1-1' }, elsewhere: { wikidata: read }, cites: { status: 'none', read: '2026-11-09', validFrom: '2025-02-07' } });
-    expect(h).toContain('<a href="https://www.tropicos.org/name/7" rel="noopener">Tropicos</a> · <a href="https://speciesplus.net/#/taxon_concepts/4371" rel="noopener">Species+ (CITES)</a>');
+    // Round 260 (the UX hand-off's 94.3): a space between the links, no "·"; the gap is the stylesheet's.
+    expect(h).toContain('<a href="https://www.tropicos.org/name/7" rel="noopener">Tropicos</a> <a href="https://speciesplus.net/#/taxon_concepts/4371" rel="noopener">Species+ (CITES)</a>');
     expect(h).toContain("(identifiers from Wikidata's item Q10, read 2026-11-09, CC0)");
     expect(h).not.toContain('>IPNI<');
   });

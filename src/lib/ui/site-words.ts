@@ -14,3 +14,9 @@ export const SITE_SENTENCE = 'A plant species reference in which every figure sa
 export const SITE_SHORT = 'A reference for the plants people grow, with a private plant record.';
 /** The title of the front page: "Cultifolio: " and the short form, its first letter lower and no full stop. */
 export const SITE_TITLE = `Cultifolio: ${SITE_SHORT[0].toLowerCase()}${SITE_SHORT.slice(1, -1)}`;
+/**
+ * Every search box's placeholder but /compare's (round 260; the UX hand-off's 94.5): the front page, the bar, the search
+ * page and the not-found page said three things. The front page's wording, since families are searched; a box too narrow
+ * for it is made wider, never given a second wording. /compare's "A name or a genus" asks for something else.
+ */
+export const SEARCH_PLACEHOLDER = 'Search a plant, a genus, a family or a region';

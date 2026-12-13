@@ -258,6 +258,7 @@
   const u = $derived(narrow ? W / chartW : 1);
   const L = $derived(narrow ? Math.round(38 * u) : 46);
   const hA = $derived(narrow ? Math.round(18 * u) : s ? 30 : 16);
+  const hF = $derived(narrow ? Math.round(18 * u) : 16); // the foot's strip: the letters alone
   const hT = $derived(narrow ? Math.round(150 * u) : 130), hR = $derived(narrow ? Math.round(110 * u) : 100), hL = $derived(narrow ? Math.round(110 * u) : 90);
   const TICKS = $derived(narrow ? 4 : MAX_TICKS);
   const x = (k: number) => L + ((k + 0.5) * (W - L - R)) / 12;
@@ -513,7 +514,7 @@
         {#if sRain}{#each sRain as v, k (k)}<line x1={x(k) - cw * 0.38} x2={x(k) + cw * 0.38} y1={y(v, rSc, hR)} y2={y(v, rSc, hR)} class="siterain" />{/each}{/if}
       </svg>
       {#if lSc}
-        <p class="chartname">Light, DLI under open sky <span class="small muted">the year's mean {fmt((lDli as number[]).reduce((t: number, v: number) => t + v, 0) / 12, 1)}&nbsp;mol/m²/day</span>{#if spaceMol != null || oDli}<span class="key ky"> · {spaceMol != null ? `solid ink: ${sp?.name ?? 'your space'}, ${spaceMol.toFixed(1)}\u00a0mol/m²/day` : `dashed: ${oth?.name ?? ''}`}</span>{/if}</p>
+        <p class="chartname">Light, DLI under open sky <span class="muted mean">the year's mean {fmt((lDli as number[]).reduce((t: number, v: number) => t + v, 0) / 12, 1)}&nbsp;mol/m²/day</span>{#if spaceMol != null || oDli}<span class="key ky"> · {spaceMol != null ? `solid ink: ${sp?.name ?? 'your space'}, ${spaceMol.toFixed(1)}\u00a0mol/m²/day` : `dashed: ${oth?.name ?? ''}`}</span>{/if}</p>
         <svg viewBox="0 0 {W} {hL}" aria-hidden="true" data-w={W} data-l={L} data-r={R}>
           <rect x={x(sel) - cw / 2} y="0" width={cw} height={hL} class="nowcol" />
           {#each lSc.ticks as t (t)}<line x1={L} x2={W - R} y1={y(t, lSc, hL)} y2={y(t, lSc, hL)} class="grid" /><text x={L - 6} y={y(t, lSc, hL) + 4 * u} text-anchor="end">{tickText(t, lSc.step)}</text>{/each}
@@ -523,6 +524,12 @@
           {#if spaceMol != null}<line x1={L} x2={W - R} y1={y(spaceMol, lSc, hL)} y2={y(spaceMol, lSc, hL)} class="heldline" />{/if}
         </svg>
       {/if}
+      <!-- Round 260 (the UX hand-off's 94.1): the month letters again at the stack's foot, under its last chart, so the bars
+           can be read by month once the strip at the top has scrolled away (482 px of charts on a phone). -->
+      <svg viewBox="0 0 {W} {hF}" class="axis foot" aria-hidden="true" data-w={W} data-l={L} data-r={R}>
+        <rect x={x(sel) - cw / 2} y="0" width={cw} height={hF} class="nowcol" />
+        {#each MON as m, k (k)}<text x={x(k)} y={12 * u} text-anchor="middle">{narrow ? m[0] : m}</text>{/each}
+      </svg>
       <!-- Small charts in a row (five across on a desktop, two on a phone), each on its own scale (rounds 165 and 166), with the read-out month's figure. -->
       <div class="smalls">
         {#each scaled as r (r.k)}

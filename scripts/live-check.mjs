@@ -145,7 +145,8 @@ if (!species) {
   species = /<loc>[^<]*\/species\/([a-z0-9-]+)<\/loc>/.exec(sm.text)?.[1];
   if (!species) fail(`/${first} names no species page`, sm);
 }
-for (const path of ['/about/how', `/species/${species}`, '/offline', '/api/corpus']) {
+// Round 260 (the UX hand-off's 97): Privacy is a page of its own, and the NEL sentence is on it.
+for (const path of ['/about/how', '/about/privacy', `/species/${species}`, '/offline', '/api/corpus']) {
   let r = await get(path, { headers: { accept: 'text/html,*/*' } });
   // The corpus route from the previous Worker, in the minute after a deploy when both answer (round fifty-three, 4): asked again, a few times, before it is judged.
   for (let tries = 0; path === '/api/corpus' && r.status === 200 && !/"buckets":/.test(r.text) && tries < 6; tries++) {
@@ -161,9 +162,9 @@ for (const path of ['/about/how', `/species/${species}`, '/offline', '/api/corpu
   // A deploy with no corpus in R2 falls back to the four fixture species and answers every check above; that is the most broken deploy there is, so it fails here unless a local run says the fixture is expected (round twenty-six, 9).
   if (path === '/api/corpus' && /"id":"fixture"/.test(r.text) && !process.env.LIVE_CHECK_FIXTURE_OK) fail(`${path} says the corpus is the fixture: R2 holds no index.json, or the Worker cannot read it (set LIVE_CHECK_FIXTURE_OK=1 only for a local wrangler dev)`, r);
   ok(`${path}: 200 with both headers`);
-  // Cloudflare's network error logging (round eighty; review C 5): a zone setting, not the code's. /about/how says the
+  // Cloudflare's network error logging (round eighty; review C 5): a zone setting, not the code's. /about/privacy says the
   // headers are on while the setting is; a note says which, so the owner knows when that sentence is to go.
-  if (path === '/about/how') console.log(r.h('nel') ? `  note  ${path}: Cloudflare adds its NEL and Report-To headers (network error logging is on for the site; /about/how says so; DEPLOY.md, round eighty, says how to turn it off)` : `  note  ${path}: no NEL header: network error logging is off for the site; /about/how's sentence about it is to go`);
+  if (path === '/about/privacy') console.log(r.h('nel') ? `  note  ${path}: Cloudflare adds its NEL and Report-To headers (network error logging is on for the site; /about/privacy says so; DEPLOY.md, round eighty, says how to turn it off)` : `  note  ${path}: no NEL header: network error logging is off for the site; /about/how's sentence about it is to go`);
 }
 
 // "Write from memory" for the same species (round 172; the review hand-off's 63.2): the page finds its species through the

@@ -61,11 +61,13 @@
   {#if data.countries.length}
     <p class="near plain"><span class="lbl">Countries:</span> {#each data.countries as x, i (x.name)}{#if i}<span aria-hidden="true">{" · "}</span>{/if}<a href={x.href}>{x.name}</a> <span class="n">{fmt(x.n)}</span>{/each}</p>
   {/if}
-  <p class="src">{REGIONS_CITED_PAGE} Next door: regions whose outlines touch, read from those shapes (TDWG's own tables give no neighbours).</p>
   <Lens state={lens} total={f.total} here="native here" next={(data.next ?? []).map((x) => ({ key: x.key, label: x.label, slug: x.slug, n: x.n }))} />
 </header>
 
 <BrowseView view={data.view} heading={false} {lens} />
+<!-- Round 260 (the UX hand-off's 94.7): the regions' sources below the results, as browse's own are, so a phone reaches
+     the first plant on its first screen; moved, not shortened. -->
+<p class="src after" id="region-sources">{REGIONS_CITED_PAGE} Next door: regions whose outlines touch, read from those shapes (TDWG's own tables give no neighbours).</p>
 
 <style>
   .ehead { border-bottom: 1px solid var(--rule); padding-bottom: 12px; }
@@ -79,5 +81,6 @@
   .lbl { color: var(--mut, var(--ink3)); }
   .n { color: var(--mut, var(--ink3)); font-variant-numeric: tabular-nums lining-nums; }
   .src { margin: 10px 0 0; font-size: var(--fs-sm); color: var(--mut, var(--ink3)); }
+  .src.after { margin-top: 16px; }
   @media (max-width: 899px) { .h1 { font-size: 1.875rem; } .figs { width: 100%; } }
 </style>

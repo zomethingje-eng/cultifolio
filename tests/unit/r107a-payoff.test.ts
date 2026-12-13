@@ -82,7 +82,7 @@ describe('r107a the backup line: once, at the tenth plant', () => {
       backupReminder.hidden = false;
       vi.unstubAllGlobals();
     }
-    expect(readFileSync('src/routes/about/how/+page.svelte', 'utf8')).toContain('<code>cultifolio.backupNudgeDone</code>');
+    expect((readFileSync('src/routes/about/how/+page.svelte', 'utf8') + '\n' + readFileSync('src/routes/about/privacy/+page.svelte', 'utf8'))).toContain('<code>cultifolio.backupNudgeDone</code>');
   });
 });
 

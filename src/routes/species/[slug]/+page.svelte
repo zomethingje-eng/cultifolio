@@ -1603,6 +1603,11 @@
   .relstrip { display: grid; grid-auto-flow: column; grid-auto-columns: 132px; gap: 10px; overflow-x: auto; padding: 2px 2px 10px; scroll-snap-type: x proximity; }
   .relcell { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; scroll-snap-align: start; } /* round 250: the tile and its Compare */
   .relcell > .reltile { align-self: stretch; }
+  /* Round 260 (the UX hand-off's 94.2): Compare at the card's foot, so a strip's are level whatever the text above runs to;
+     and from 1100 px the cards share the row's width (six ended at 844 px of 1,080), never narrower than 132 px, so a
+     longer strip still scrolls. On a phone the strip is as it was: the half-shown card is its cue. */
+  .relcell > :global(:last-child) { margin-top: auto; }
+  @media (min-width: 1100px) { .relstrip { grid-auto-columns: minmax(132px, 1fr); } }
   @media (pointer: coarse) { .relcell { gap: 12px; } } /* round 250: Compare's tap area clear of the tile */
   .reltile { display: block; overflow: hidden; color: inherit; scroll-snap-align: start; }
   .reltile:hover { text-decoration: none; color: inherit; }

@@ -56,7 +56,7 @@ describe('round seventy-three (P): when the worker is registered', () => {
     expect(fn.indexOf('serviceWorker.register(')).toBeLessThan(fn.indexOf('\n  }\n'));
     expect(layout).toMatch(/registerNow\(\{ registered: false, views: sessionViews, path, records: collection\.ready \? collection\.recordCount : null, syncing: sync\.configured \}\)/);
     expect(layout).toMatch(/dataset\.worker = 'deferred'/);
-    const how = readFileSync('src/routes/about/how/+page.svelte', 'utf8');
+    const how = (readFileSync('src/routes/about/how/+page.svelte', 'utf8') + '\n' + readFileSync('src/routes/about/privacy/+page.svelte', 'utf8'));
     expect(how).toContain(`<code>${VIEWS_KEY}</code>`);
   });
 });

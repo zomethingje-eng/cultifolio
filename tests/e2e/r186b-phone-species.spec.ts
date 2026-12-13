@@ -50,7 +50,7 @@ test('r186b 1: at 390 px the year\'s charts are their own boxes, four ticks, one
     expect(c.overlap, `chart ${i}`).toBe(false);
   }
   expect(cs[0].h).toBeGreaterThanOrEqual(140); // temperature about 150 px
-  const months = await page.locator('#year-panel svg.axis text').allTextContents();
+  const months = await page.locator('#year-panel svg.axis:not(.foot) text').allTextContents();
   expect(months).toEqual(['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D']);
   const lows = page.locator('figure.lows');
   if (await lows.count()) {

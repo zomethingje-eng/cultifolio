@@ -523,8 +523,8 @@
         <label class="field"><span>The coldest night it came through, in {tempUnit(u)} <span class="faint">(optional)</span></span><input id="m-cold" type="number" step="0.5" min={u === 'us' ? -76 : -60} max={u === 'us' ? 122 : 50} bind:value={mCold} /></label>
       </div>
       {@render hemiField()}
-      <fieldset class="months" id="m-dry"><legend class="small">Months kept dry <span class="faint">(optional)</span></legend>{#each MON as mo, i (mo)}<button type="button" class="mchip" aria-pressed={mDry.includes(i + 1)} onclick={() => (mDry = toggleMonth(mDry, i + 1))}>{mo}</button>{/each}</fieldset>
-      <fieldset class="months" id="m-flower"><legend class="small">Months it flowered <span class="faint">(optional)</span></legend>{#each MON as mo, i (mo)}<button type="button" class="mchip" aria-pressed={mFlower.includes(i + 1)} onclick={() => (mFlower = toggleMonth(mFlower, i + 1))}>{mo}</button>{/each}</fieldset>
+      <fieldset class="months field" id="m-dry"><legend class="lbl">Months kept dry <span class="faint">(optional)</span></legend><div class="mgrid">{#each MON as mo, i (mo)}<button type="button" class="mchip" aria-pressed={mDry.includes(i + 1)} onclick={() => (mDry = toggleMonth(mDry, i + 1))}>{mo}</button>{/each}</div></fieldset>
+      <fieldset class="months field" id="m-flower"><legend class="lbl">Months it flowered <span class="faint">(optional)</span></legend><div class="mgrid">{#each MON as mo, i (mo)}<button type="button" class="mchip" aria-pressed={mFlower.includes(i + 1)} onclick={() => (mFlower = toggleMonth(mFlower, i + 1))}>{mo}</button>{/each}</div></fieldset>
       <p class="faint small">Each is said on the report as from memory, and counted apart from records.</p>
     {/if}
 
@@ -673,9 +673,14 @@
   .pchoice span:not(.sr) { position: absolute; left: 4px; bottom: 2px; font-size: var(--fs-xs); color: var(--bg); text-shadow: 0 0 3px #000; }
   /* Round 189 (65.23): a finger's height on a touch screen. */
   @media (pointer: coarse) { .rchip, .mchip { min-height: 44px; } }
-  .months { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-  .months legend { margin-bottom: 4px; }
-  .mchip { min-height: 34px; min-width: 3.2em; border: 1px solid var(--rule); border-radius: 999px; background: var(--card); color: var(--ink); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+  /* Round 260 (the UX hand-off's 94.6): a month picker is twelve across from 700 px up and six by two under it, each
+     chip a finger's height on a phone (it was a wrapped row: eleven and "Dec" alone in the 544 px form, seven and five on
+     a phone). The legend takes the form's field-label class (.field > .lbl), as every other field's label does. */
+  .months { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .months legend { padding: 0; margin-bottom: 4px; }
+  .mgrid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; }
+  .mchip { min-height: 34px; min-width: 0; padding: 0 2px; border: 1px solid var(--rule); border-radius: 999px; background: var(--card); color: var(--ink); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+  @media (max-width: 699.98px) { .mgrid { grid-template-columns: repeat(6, minmax(0, 1fr)); } .mchip { min-height: 44px; } }
   .mchip[aria-pressed='true'] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
   .mphoto { width: 120px; height: 120px; object-fit: cover; border-radius: var(--r-sm); }
   .kept { background: var(--sunk); border-radius: var(--r-sm); padding: 8px 12px; margin: 0; }

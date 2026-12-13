@@ -18,12 +18,14 @@
 {/if}
 <p class="small muted names elsewhere" id="elsewhere">
   <b>Elsewhere</b>
-  {#if v.wikidata.state === 'not-asked'}not asked: {v.wikidata.why}.{:else if v.wikidata.state === 'not-checked'}not checked: Wikidata's item {v.wikidata.item} was asked on {v.wikidata.read} and not answered ({v.wikidata.why}).{:else if v.links.length}{#each v.links as l, i (l.p)}{i ? ' · ' : ''}<a href={l.url} rel="noopener">{l.label}</a>{/each} <span class="faint">(identifiers from Wikidata's item {v.wikidata.item}, read {v.wikidata.read}, CC0)</span>{:else}Wikidata's item {v.wikidata.item} names no other register <span class="faint">(read {v.wikidata.read}, CC0)</span>{/if}
+  {#if v.wikidata.state === 'not-asked'}not asked: {v.wikidata.why}.{:else if v.wikidata.state === 'not-checked'}not checked: Wikidata's item {v.wikidata.item} was asked on {v.wikidata.read} and not answered ({v.wikidata.why}).{:else if v.links.length}{#each v.links as l, i (l.p)}{i ? ' ' : ''}<a href={l.url} rel="noopener">{l.label}</a>{/each} <span class="faint">(identifiers from Wikidata's item {v.wikidata.item}, read {v.wikidata.read}, CC0)</span>{:else}Wikidata's item {v.wikidata.item} names no other register <span class="faint">(read {v.wikidata.read}, CC0)</span>{/if}
 </p>
 
 <style>
   .names { margin: 0 0 6px; }
   .elsewhere a { white-space: nowrap; }
+  /* Round 260 (the UX hand-off's 94.3): the links spaced by the link rows' gap (.linkrow, theme.css), no "·" between them to strand at a line's end. */
+  .elsewhere a { margin-right: 12px; }
   /* On a touch screen each link takes a tap of 44 px; the paragraph's every line is that height too, so its lines stand
      evenly apart (round 241: a 44 px link on a line of the text's own height opened uneven gaps). */
   @media (pointer: coarse) {

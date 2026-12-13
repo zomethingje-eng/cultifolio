@@ -966,7 +966,8 @@ device.json          the exporting device's settings { site: { lat, lon, name? }
   .prose { max-width: 720px; font-size: var(--fs-base); line-height: 1.6; color: var(--ink); font-family: var(--ui); }
   /* Headings in the text face, the brief flush with the page under a rule (round eighty-seven's look; the review of stage
      2's pages, 8): the serif is the scientific names' alone, and its roman is never loaded. */
-  .prose h2 { font-family: var(--ui); font-weight: 400; font-size: 1.25rem; margin: 32px 0 8px; }
+  /* Round 260 (the UX hand-off's 94.4): an h2 is never lighter than the h3 under it (600, theme.css); it was 400. */
+  .prose h2 { font-family: var(--ui); font-weight: 600; font-size: 1.25rem; margin: 32px 0 8px; }
   .prose h3 { font-family: var(--ui); font-size: var(--fs-lg); margin: 20px 0 6px; }
   .prose p { margin: 0 0 12px; }
   .prose pre { background: var(--sunk); border-radius: var(--r); padding: 12px 14px; overflow-x: auto; font-size: var(--fs-md); line-height: 1.5; margin: 0 0 12px; }

@@ -12,7 +12,7 @@ import { BUCKETS, PER_BUCKET, bucketsFor } from '$core/bucket';
 import { SITEMAP_INDEX_CACHE, SITEMAP_FILE_CACHE } from '$lib/server/sitemap';
 
 const text = (f: string) => readFileSync(f, 'utf8').replace(/<[^>]+>/g, '');
-const how = text('src/routes/about/how/+page.svelte');
+const how = (text('src/routes/about/how/+page.svelte') + '\n' + text('src/routes/about/privacy/+page.svelte'));
 const formats = text('src/routes/about/formats/+page.svelte');
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 

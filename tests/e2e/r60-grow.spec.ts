@@ -61,7 +61,7 @@ async function newPlace(p: Page, name: string, waterDays?: number): Promise<stri
     await ready(p);
     await p.fill('#e-waterdays', String(waterDays));
     await p.getByRole('button', { name: 'Save' }).click();
-    await expect(p.locator('.factgrid')).toContainText(`about every ${waterDays} days`);
+    await expect(p.locator('#space-conds .cond', { hasText: 'between waterings' })).toContainText(`${waterDays} days`); // round 260 (94.8): the tile alone says it
   }
   return url;
 }

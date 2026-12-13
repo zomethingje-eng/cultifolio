@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { SEARCH_PLACEHOLDER } from '$lib/ui/site-words';
   import { onMount } from 'svelte';
   import { page } from '$app/state';
   import { addLeavesExample } from '$lib/ui/grow/example.svelte'; // the adds below lead out of the example first (round sixty-nine; triage-68 X7; S-C4)
@@ -24,7 +25,7 @@
    * A real plant on the not-found page (round eighty-seven; plan D7): the first species the front page shows today, with
    * its lead photograph, its author, licence and the day its credit was read, asked of /about/data/today once the page
    * runs (an error page has no load of its own). Not on the pages about your own plants, which ask no outside host for a
-   * photograph unless you switch that on, and send this site nothing they do not list (/about/how#privacy); not for an
+   * photograph unless you switch that on, and send this site nothing they do not list (/about/privacy); not for an
    * address that could not be read, which is a moment's failure, not a missing page. A photograph that does not load
    * takes its credit with it.
    */
@@ -93,12 +94,12 @@
       <p>This species has no species page: the reference is built from a fixed list of names, and this one is not on it. You can still <a href="/plants/new" onclick={(e) => addLeavesExample(e, '/plants/new')}>add it as a plant</a>; its record works without a species page.</p>
     {/if}
     <!-- The search the other 404 has, so a misspelt address is one step from the page it meant (round sixty; visitor 14). -->
-    <form class="find" action="/" method="get" role="search" aria-label="Search from this page"><label for="nf-q">Search the species</label><input id="nf-q" class="searchbar" name="q" type="search" value={sp?.name ?? ''} placeholder="A name, a genus, a family or a region" /><button class="btn" type="submit">Search</button></form>
+    <form class="find" action="/" method="get" role="search" aria-label="Search from this page"><label for="nf-q">Search the species</label><input id="nf-q" class="searchbar" name="q" type="search" value={sp?.name ?? ''} placeholder={SEARCH_PLACEHOLDER} /><button class="btn" type="submit">Search</button></form>
     {@render browse()}
   {:else if page.status === 404}
     <!-- Any other address: what was asked for, and a way back in, not a dead end (round fifty-eight; the address said, round sixty-one, visitor 18). -->
     {#if !message}<p>No page at <code>{page.url.pathname}</code>.</p>{/if}
-    <form class="find" action="/" method="get" role="search" aria-label="Search from this page"><label for="nf-q">Search the species</label><input id="nf-q" class="searchbar" name="q" type="search" placeholder="A name, a genus, a family or a region" /><button class="btn" type="submit">Search</button></form>
+    <form class="find" action="/" method="get" role="search" aria-label="Search from this page"><label for="nf-q">Search the species</label><input id="nf-q" class="searchbar" name="q" type="search" placeholder={SEARCH_PLACEHOLDER} /><button class="btn" type="submit">Search</button></form>
     {@render browse()}
     <p><a href="/">The front page</a> · <a href="/plants">My plants</a> · <a href="/about">About</a></p>
     {#if plant?.photo && !photoFailed}
@@ -126,6 +127,10 @@
   .find label { flex-basis: 100%; font-weight: 600; }
   /* The site's search bar, not the browser's default box; it shrinks with the column rather than pushing the page sideways at a large text size (round fifty-nine). */
   .find .searchbar { flex: 1 1 14rem; min-width: 0; min-height: var(--tap); }
+  /* Round 260 (the UX hand-off's 94.5): the one placeholder whole. Under 700 px the box takes the row (the button below),
+     and on the narrowest screens its placeholder's face follows the screen; what is typed stays 16 px (iOS zooms under). */
+  @media (max-width: 699.98px) { .find .searchbar { flex-basis: 100%; } }
+  .find .searchbar::placeholder { font-size: min(1em, max(0.6875rem, 3.8vw)); }
   .today { margin: 24px 0 0; padding-top: 14px; border-top: 1px solid var(--rule); }
   /* The photograph's box is held at its shape before it loads, so the caption does not move when it arrives. */
   .today img { display: block; width: 100%; max-width: 500px; height: auto; aspect-ratio: 4 / 3; object-fit: contain; border-radius: var(--r-card); background: var(--rule2, var(--rule)); }

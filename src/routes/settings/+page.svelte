@@ -457,7 +457,7 @@
       <a class="btn" href="/backup">Back up or restore</a>
       <a class="btn" href="/sync">Sync between devices</a>
       <a class="btn" href="/about/formats">The file formats</a>
-      <a class="btn" href="/about/how#privacy">What the site knows about you</a>
+      <a class="btn" href="/about/privacy">What the site knows about you</a>
       <DeskLine link />
       {#if collection.grower?.key}<a class="btn" href="/growers/mine" id="settings-my-reports">My reports</a>{/if}
       <InstallButton cls="btn" />

@@ -16,9 +16,10 @@
  */
 import { readFileSync } from 'node:fs';
 
-export type AboutPage = 'how' | 'formats' | 'glossary';
+export type AboutPage = 'how' | 'privacy' | 'formats' | 'glossary';
 // Round 198: the glossary, /about/how's until then, at its own address (src/routes/glossary).
-const FILES: Record<AboutPage, string> = { how: 'src/routes/about/how/+page.svelte', formats: 'src/routes/about/formats/+page.svelte', glossary: 'src/routes/glossary/+page.svelte' };
+// Round 260 (the UX hand-off's 97): Privacy, /about/how's "What the site knows about you" until then, at its own address.
+const FILES: Record<AboutPage, string> = { how: 'src/routes/about/how/+page.svelte', privacy: 'src/routes/about/privacy/+page.svelte', formats: 'src/routes/about/formats/+page.svelte', glossary: 'src/routes/glossary/+page.svelte' };
 
 /** The page's markup without its script, style and comments, line breaks kept (so a sentence can be given its line). */
 function markup(page: AboutPage, prose = false): string {

@@ -94,7 +94,7 @@
 
   <section aria-labelledby="cost">
     <h2 id="cost">What it costs, and what it keeps</h2>
-    <p>It is free. There is no account, no tracking, no analytics and no advertising. Your plants stay on your device unless you turn on sync, which encrypts them on the device with a key only you hold, or download a backup. <a href="/about/how#privacy">What the site knows about you</a> lists everything the pages send.</p>
+    <p>It is free. There is no account, no tracking, no analytics and no advertising. Your plants stay on your device unless you turn on sync, which encrypts them on the device with a key only you hold, or download a backup. <a href="/about/privacy">What the site knows about you</a> lists everything the pages send.</p>
   </section>
 
   <section aria-labelledby="pays">

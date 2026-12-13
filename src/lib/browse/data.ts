@@ -2,7 +2,7 @@
  * The browse pages' own requests from the browser (round eighty-seven, C6 and C7): /browse/data's parts, each under the
  * corpus and the build the page reads (`c`, `v`), as the search box's are, so an answer is kept by the edge for that
  * reference and version only. What goes is a browse view's query and nothing else: never a plant, a name of the
- * collection's, or which pins a device holds beyond the view asked about (/about/how#privacy).
+ * collection's, or which pins a device holds beyond the view asked about (/about/privacy).
  *
  * Each answer is kept for this page's life by its address, so a pin's species asked for the front page and again on its
  * view are asked once. A failed request is not kept, and the caller says "not reached", never a count of none (rule 2).

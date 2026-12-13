@@ -1005,8 +1005,9 @@ test('the about pages are served without JavaScript and say what the app refuses
   await expect(p).toHaveURL(/\/about\/how$/);
   await expect(p.locator('h2#marker')).toHaveText('The map marker');
   await expect(p.locator('h2#climate')).toHaveText('The climate across the range');
-  await expect(p.locator('article')).toContainText('inaturalist-open-data.s3.amazonaws.com');
   await expect(p.locator('article')).toContainText('A refusal is not an absence');
+  await p.goto('/about/privacy'); // round 260: the hosts the browser connects to are listed on Privacy's own page
+  await expect(p.locator('article')).toContainText('inaturalist-open-data.s3.amazonaws.com');
   await p.goto('/about/formats');
   await expect(p.locator('article')).toContainText('cultifolio-vault-v1');
   await expect(p.locator('article')).toContainText('vault/<id>/log/<hour>-0000-<device>-<fingerprint>.bin');

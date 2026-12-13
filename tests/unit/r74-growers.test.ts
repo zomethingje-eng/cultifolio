@@ -48,7 +48,7 @@ const ALLOWED: Array<[string, RegExp]> = [
   ['src/routes/plants/[acc]/+page.svelte', /^A bulb split$|^bulb split$/],
   ['src/routes/about/formats/+page.svelte', /an offset, division or bulb split of an accession/],
   ['src/routes/about/how/+page.svelte', /An offset, division or bulb split can be split off a plant/],
-  ['src/routes/about/how/+page.svelte', /the British Cactus and Succulent Society's database only when you press/],
+  ['src/routes/about/privacy/+page.svelte', /the British Cactus and Succulent Society's database only when you press/],
   ['src/routes/plants/[acc]/+page.svelte', /Opens the British Cactus and Succulent Society's database/],
   // the example collection's own greenhouse bench
   ['src/lib/ui/grow/demo-seed.ts', /The cacti, in full sun\./],

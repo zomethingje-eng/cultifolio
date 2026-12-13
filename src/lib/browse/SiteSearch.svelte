@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { SEARCH_PLACEHOLDER } from '$lib/ui/site-words';
   /**
    * The search box at the top of every page (round eighty-seven, C3), for the layout's header. As you type it suggests,
    * in two groups: Browse, the views a query names (a genus with a place, a genus, a family, a country, a TDWG region;
@@ -32,7 +33,7 @@
    * `size`: "bar" in the header; "large" for the home page's own box (round 104; the second hand-off's round 9: one search,
    * the header's, everywhere), the same engine and rows, its panel in the page's flow under the box.
    */
-  let { placeholder = 'Search a plant, a genus, a region', id = 'site-search', size = 'bar', label = 'Search the reference', value = '' }: { placeholder?: string; id?: string; size?: 'bar' | 'large'; label?: string; /** The words already searched (the results page's box). */ value?: string } = $props();
+  let { placeholder = SEARCH_PLACEHOLDER, id = 'site-search', size = 'bar', label = 'Search the reference', value = '' }: { placeholder?: string; id?: string; size?: 'bar' | 'large'; label?: string; /** The words already searched (the results page's box). */ value?: string } = $props();
   /** The results page for the words (round 184, 68.4 and 68.31): its own address, never the front page's `/?q=`. */
   const resultsHref = (t: string) => `/search?q=${encodeURIComponent(t)}`;
 
@@ -65,7 +66,7 @@
   /** The words typed while the collection was still opening, asked once it has (or once it cannot open). */
   let waiting = $state<string | null>(null);
   /**
-   * What stays on this device (round eighty-seven, the integration; /about/how#privacy): text shaped like one of the
+   * What stays on this device (round eighty-seven, the integration; /about/privacy): text shaped like one of the
    * collection's plant numbers is never sent, as the front page's search never sends it (`plantNumberShaped`, by the
    * collection's own scheme), and nothing is sent before the collection has opened, while that scheme is not known. The
    * box says so, and its last row still opens the front page's search for the words, on purpose.
@@ -305,6 +306,10 @@
   .foot { margin: 6px 12px 2px; font-size: var(--fs-sm); color: var(--mut, var(--ink3)); }
   /* The home page's large box (round 104): the box the page sets; its panel under it in every width, never over the bar. */
   .large { max-width: none; }
+  /* Round 260 (the UX hand-off's 94.5): the one placeholder whole at every width. A large box (the front page's, /search's)
+     is its column's full width on a phone already, so its placeholder's face follows the screen, never over the box's own,
+     whole with 8 px to spare at 320 px; what is typed keeps the box's size, at or over the 16 px under which iOS zooms. */
+  .large input::placeholder { font-size: min(1em, max(0.6875rem, 3.5vw)); }
   .large .list { min-width: 0; }
   @media (max-width: 899px) {
     .foot { display: none; }

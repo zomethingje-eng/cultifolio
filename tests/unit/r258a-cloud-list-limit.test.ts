@@ -85,7 +85,7 @@ describe('r258a', () => {
     }
   });
   it('5: /about/how says the limit as the code holds it (rule 5)', () => {
-    const how = readFileSync('src/routes/about/how/+page.svelte', 'utf8');
+    const how = (readFileSync('src/routes/about/how/+page.svelte', 'utf8') + '\n' + readFileSync('src/routes/about/privacy/+page.svelte', 'utf8'));
     const li = /<li id="cloud-limit">([^<]*)<\/li>/.exec(how)?.[1] ?? '';
     expect(RATE.cloudlist.windowMs).toBe(600_000);
     expect(li).toContain(`${RATE.cloudlist.limit} per ten minutes, then 429`);

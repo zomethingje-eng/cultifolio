@@ -29,8 +29,8 @@ import { GET as searchGet } from '../../src/routes/api/search/+server';
 import { GET as countsGet } from '../../src/routes/api/counts/+server';
 
 const raw = (f: string) => readFileSync(f, 'utf8');
-const FILE: Record<AboutPage, string> = { how: 'src/routes/about/how/+page.svelte', formats: 'src/routes/about/formats/+page.svelte', glossary: 'src/routes/glossary/+page.svelte' };
-const PAGES: AboutPage[] = ['how', 'formats'];
+const FILE: Record<AboutPage, string> = { how: 'src/routes/about/how/+page.svelte', privacy: 'src/routes/about/privacy/+page.svelte', formats: 'src/routes/about/formats/+page.svelte', glossary: 'src/routes/glossary/+page.svelte' };
+const PAGES: AboutPage[] = ['how', 'privacy', 'formats']; // round 260: Privacy, /about/how's until then
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 
 function walk(dir: string, out: string[] = []): string[] {
@@ -52,7 +52,7 @@ describe('1. the pages read at once (S5, A19)', () => {
     it(`/about/${p}: each section opens with a plain summary of three sentences at most`, () => {
       const src = raw(FILE[p]);
       const sections = [...src.matchAll(/<section aria-labelledby="([\w-]+)">\s*<h2 id="\1">[^<]*<\/h2>\s*([\s\S]*?)(?=<\/section>)/g)];
-      expect(sections.length).toBeGreaterThan(p === 'how' ? 18 : 12);
+      expect(sections.length).toBeGreaterThan(p === 'how' ? 18 : p === 'privacy' ? 0 : 12);
       for (const [, id, body] of sections) {
         const sum = /^<p class="sum">([\s\S]*?)<\/p>/.exec(body.trim());
         expect(sum, `#${id}`).not.toBeNull();
@@ -100,7 +100,7 @@ describe('2. every key and name the code keeps on the device is on /about/how (A
     for (const m of raw(f).matchAll(/['"`](cultifolio\.[A-Za-z][\w.-]*?)(?:=)?['"`$]/g)) keys.add(m[1]);
     for (const m of raw(f).matchAll(/['"`](cultifolio-[a-z][\w-]*:?|cultifolio-)['"`$]/g)) names.add(m[1]);
   }
-  const how = aboutText('how');
+  const how = aboutText('how') + ' ' + aboutText('privacy'); // round 260: the key list is on /about/privacy
   const pages = PAGES.map(aboutText).join(' ');
   const whole = (t: string, k: string) => new RegExp(`(?<![\\w.-])${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-]|\\.\\w)`).test(t);
   it('the walk found the code', () => {
@@ -123,9 +123,9 @@ describe('3. every link into the about pages lands on an id', () => {
   const ids = (p: AboutPage) => new Set([...raw(FILE[p]).matchAll(/\bid="([\w-]+)"/g)].map((m) => m[1]));
   it('from the app, from the pages themselves, and from one page to the other', () => {
     const missing: string[] = [];
-    const files = [...source, FILE.how, FILE.formats];
+    const files = [...source, FILE.how, FILE.privacy, FILE.formats];
     for (const f of files) {
-      for (const m of raw(f).matchAll(/\/about\/(how|formats)#([\w-]+)/g)) if (!ids(m[1] as AboutPage).has(m[2])) missing.push(`${f}: /about/${m[1]}#${m[2]}`);
+      for (const m of raw(f).matchAll(/\/about\/(how|privacy|formats)#([\w-]+)/g)) if (!ids(m[1] as AboutPage).has(m[2])) missing.push(`${f}: /about/${m[1]}#${m[2]}`);
     }
     for (const p of PAGES) for (const m of raw(FILE[p]).matchAll(/href="#([\w-]+)"/g)) if (!ids(p).has(m[1])) missing.push(`/about/${p}: #${m[1]}`);
     expect(missing).toEqual([]);

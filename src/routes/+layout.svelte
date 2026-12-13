@@ -40,7 +40,7 @@
   import { countView, registerNow } from '$lib/ui/worker-gate';
   import { frame } from '$lib/ui/frame.svelte';
   import { ABOUT_PAGES, MORE_ABOUT, ALL_ABOUT_HREF } from '$lib/ui/about-pages';
-  import { SITE_SHORT } from '$lib/ui/site-words';
+  import { SITE_SHORT, SEARCH_PLACEHOLDER } from '$lib/ui/site-words';
   let { children } = $props();
   // Seed before anything renders. A server-rendered page carries the reader's units in its data (from the cookie or the
   // language); a client-rendered page has no server data and the store reads the cookie itself. So the first paint is in
@@ -639,7 +639,7 @@
   {:else}
     <!-- On the front page the bar's search is the way to the page's own box, which searches the catalogue and the grower's
          plants: it takes the cursor there, so the search is on the first screen under the lead (round eighty-seven). -->
-    <a class="site-search site-search-box tobox" href="#search" onclick={(e) => { const box = document.querySelector<HTMLInputElement>('main .toolrow .searchbar, main .frontsearch input'); if (box) { e.preventDefault(); box.scrollIntoView({ block: 'center' }); box.focus({ preventScroll: true }); } }}><span class="ph">Search a plant, a genus, a region</span><kbd aria-hidden="true">/</kbd></a>
+    <a class="site-search site-search-box tobox" href="#search" onclick={(e) => { const box = document.querySelector<HTMLInputElement>('main .toolrow .searchbar, main .frontsearch input'); if (box) { e.preventDefault(); box.scrollIntoView({ block: 'center' }); box.focus({ preventScroll: true }); } }}><span class="ph">{SEARCH_PLACEHOLDER}</span><kbd aria-hidden="true">/</kbd></a>
   {/if}
   <a class="iconbtn searchicon" href="/#search" aria-label="Search the reference" onclick={(e) => { const box = document.querySelector<HTMLInputElement>('main .toolrow .searchbar, main .frontsearch input'); if (box) { e.preventDefault(); box.scrollIntoView({ block: 'center' }); box.focus(); } else if (!ownSearch && barBox()) { e.preventDefault(); void openBarSearch(); } }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg></a>
   <!-- The places, from every page, in the bar that is always there; the phone has them in the tab bar instead. The
@@ -734,7 +734,7 @@
   <p class="made">{SITE_SHORT} Every figure names its source and the day it was read. No text about a species is generated.</p>
   <!-- Round 190 (the review hand-off's 76.21): each link and the dot after it one unit that never breaks, so a phone's
        second line never starts with a dot; Feed beside Changes (track A's round 175 left it to the layout). -->
-  <p class="plain links1">{#each footLinks as l, i (l.href)}<span class="fl"><a href={l.href}>{l.label}</a>{i < footLinks.length - 1 ? ' ·' : ''}</span>{i < footLinks.length - 1 ? ' ' : ''}{/each}</p>
+  <p class="plain links1 linkrow">{#each footLinks as l, i (l.href)}{i ? ' ' : ''}<a href={l.href}>{l.label}</a>{/each}</p>
   <p>Sources: GBIF Backbone, WCVP (RBG Kew), CHELSA, NASA POWER, ETOPO, Natural Earth, iNaturalist, Wikimedia Commons, Wikidata, Wikipedia, Kew's extinction risk predictions, CITES Appendices, ChromoDB, WFO Plant List, OpenAlex, Biodiversity Heritage Library; each figure and photograph names its own, with its licence. No account, no analytics. Your collection stays on this device{#if sync.configured}, and in a vault only your key opens{/if}.</p>
 </footer>
 {/if}
@@ -941,9 +941,14 @@
   footer.credits a { display: inline-block; padding: 12px 10px; margin: -12px -10px; color: var(--link); text-decoration: none; }
   /* Round 155: the links as one group wrap to three lines on a phone; each line is a 44 px target's height, so a link's
      padding never lies over the line above (the keyboard check, WCAG 2.4.11, found About under Formats' padding). */
-  footer.credits .links1 { line-height: 44px; margin: 6px 0 0; }
-  footer.credits .links1 .fl { white-space: nowrap; }
-  footer.credits .links1 a { padding: 0 10px; margin: 0 -10px; }
+  /* Round 260 (the UX hand-off's 94.3): a link row (.linkrow), no dot after each link. Each link stays a 44 px tap on a
+     phone (smoke-2's finger-wide rule holds the footer's links to it), a box of its own: no negative margin, so no row's
+     tap area covers the row above (smoke-3's round fifty-nine found a focused link under the next with a.tap's). */
+  /* Each link a box at least 44 px both ways (r247b's rule on a phone), 9 px either side of its word, the boxes side by
+     side with no gap between them, so the words stand 18 px apart and no box lies over another; the row starts 9 px
+     to the left so the first word keeps the footer's edge. */
+  footer.credits .links1 { margin: 6px -9px 0; gap: 0; }
+  footer.credits .links1 a { white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); min-width: var(--tap); padding: 0 9px; margin: 0; }
   footer.credits a:hover { text-decoration: underline; text-underline-offset: 3px; }
   #tabbar { display: none; }
   @media (max-width: 700px) {

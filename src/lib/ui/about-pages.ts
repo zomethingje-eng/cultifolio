@@ -10,7 +10,7 @@ export const ABOUT_PAGES: readonly AboutPage[] = [
   { id: 'about', href: '/about', label: 'About' },
   { id: 'how', href: '/about/how', label: 'How it is made' },
   { id: 'data', href: '/about/data', label: 'The data' },
-  { id: 'privacy', href: '/about/how#privacy', label: 'Privacy' },
+  { id: 'privacy', href: '/about/privacy', label: 'Privacy' },
   { id: 'questions', href: '/about/questions', label: 'Questions' },
   { id: 'corrections', href: '/about/corrections', label: 'Corrections' },
   { id: 'changes', href: '/changes', label: 'Changes' },

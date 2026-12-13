@@ -15,7 +15,7 @@ import { WAIT_PAST_MS } from '$core/hlc';
 import { said, claim, spanWords, part } from '../about-pages';
 
 const text = (f: string) => readFileSync(f, 'utf8').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
-const how = text('src/routes/about/how/+page.svelte');
+const how = (text('src/routes/about/how/+page.svelte') + '\n' + text('src/routes/about/privacy/+page.svelte'));
 const formats = text('src/routes/about/formats/+page.svelte');
 
 function walk(dir: string, out: string[] = []): string[] {

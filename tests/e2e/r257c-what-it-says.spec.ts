@@ -55,11 +55,12 @@ test('r257c 2: a species page names no growing season, and its Ground card says 
 test('r257c 3: the withdrawal sentence is one on both pages, and the merge sentence says the later one', async ({ page }) => {
   await page.goto('/about/posting'); await ready(page);
   const a = await page.locator('#withdrawn-text').textContent();
-  await page.goto('/about/how'); await ready(page);
+  await page.goto('/about/privacy'); await ready(page); // round 260: Privacy's own page
   const b = await page.locator('#withdrawn-text').textContent();
   expect(a).toBeTruthy();
   expect(b).toBe(a);
   expect(a).toContain('once 30 days have passed');
+  await page.goto('/about/how'); await ready(page);
   const m1 = await page.locator('#merge-words').textContent();
   await page.goto('/about/formats'); await ready(page);
   const m2 = await page.locator('#merge-words').textContent();

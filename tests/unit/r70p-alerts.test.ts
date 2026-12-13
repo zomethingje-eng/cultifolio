@@ -87,7 +87,7 @@ describe('only alerts read are "All clear."', () => {
 describe('/about/how says where the alerts are read (H229)', () => {
   it('each place the sentence names is asked of the NWS, and the sentence says no other service\'s alerts are read', async () => {
     const { said } = await import('../about-pages');
-    const s = said('how', 'The frost watch asks MET Norway');
+    const s = said('privacy', 'The frost watch asks MET Norway');
     const named = /in the US and its territories \(([^)]*)\)/.exec(s.text);
     expect(named, s.where).not.toBeNull();
     const AT: Record<string, [number, number]> = { 'Puerto Rico': [18.47, -66.11], 'the US Virgin Islands': [18.34, -64.93], Guam: [13.47, 144.75], 'the Northern Mariana Islands': [15.18, 145.75], 'American Samoa': [-14.28, -170.7] };
@@ -101,6 +101,6 @@ describe('/about/how says where the alerts are read (H229)', () => {
     expect(far.sort(), s.where).toEqual(Object.keys(ALASKA).sort());
     for (const p of far) expect(isUS(...ALASKA[p]), p).toBe(true);
     expect(isUS(52.9, 173.2)).toBe(true);
-    expect(said('how', "The National Weather Service's are the only weather alerts read").text).toMatch(/a place it does not cover says its forecast is clear, never "All clear\."/);
+    expect(said('privacy', "The National Weather Service's are the only weather alerts read").text).toMatch(/a place it does not cover says its forecast is clear, never "All clear\."/);
   });
 });
