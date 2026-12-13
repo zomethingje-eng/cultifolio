@@ -6,7 +6,7 @@
   import PageHead from '$lib/ui/PageHead.svelte';
   import { ALLOWED, NEVER } from '$lib/growers/report';
   import { PHOTO_LONG_EDGE } from '$lib/growers/photo';
-  import { GROWER_POSTS_PER_DAY, NEW_GROWERS_PER_ADDRESS, GROWER_HELPFUL_PER_DAY, GROWER_FLAGS_PER_DAY, GROWER_REPORTS_MAX, PROBLEMS_PER_DAY, REVISIONS_KEPT, WITHDRAWN_TEXT_DAYS, NEW_GROWER_WAITING, WAITING_MAX } from '$lib/growers/limits';
+  import { GROWER_POSTS_PER_DAY, NEW_GROWERS_PER_ADDRESS, GROWER_HELPFUL_PER_DAY, GROWER_FLAGS_PER_DAY, GROWER_REPORTS_MAX, PROBLEMS_PER_DAY, REVISIONS_KEPT, WITHDRAWN_TEXT_WORDS, NEW_GROWER_WAITING, WAITING_MAX } from '$lib/growers/limits';
   import { KEW_DAY } from '$lib/browse/sources';
   import AboutNav from '../AboutNav.svelte';
   import { COUNTS_ON, liveCounts, countText, type Counts } from '$lib/ui/about-counts';
@@ -551,7 +551,7 @@
     <li id="starters">"A few to start with" shows one species a day from each door. Of each door's species with an open photograph, the seven most observed in cultivation on iNaturalist, then the most photographed, then by name; the day takes one of the seven in turn. Until the reference's index holds this list, the first six of the day's strip are shown instead.</li>
     <li>The catalogue's addresses show a strip chosen by rule from the "Popular genera", most grown first. Of each such genus, one species with eight photographs or more and a habitat climate: the one most observed in cultivation on iNaturalist, then the most photographed. The first 48 genera that have one make the strip, and twelve of them are shown a day, in turn.</li>
     <li>A tile's photograph is its species page's lead photograph, chosen by that page's rule. Nothing reads what a photograph shows, so a tile can show what the observer photographed with the plant, such as a bird at its fruit.</li>
-    <li>The figure on the front page, under its search, is the coldest night on record where Welwitschia mirabilis grows wild, every day, by the owner's choice of 28 November 2026. It is NASA POWER's lowest daily minimum over its years at the grid cell of a typical record. Beside it are the records and grid cells it rests on, where the records came from and on what day, and the rule they were counted by; under it, the species' six cards, drawn from its record as its own page draws them, each a link to that page.</li>
+    <li>The figure on the front page, under its search, is the coldest night on record at a typical spot where Welwitschia mirabilis grows wild, every day, by the owner's choice of 28 November 2026 ("at a typical spot" since 12 December 2026). It is NASA POWER's lowest daily minimum over its years at the grid cell of a typical record. Beside it are its records and cells, their source and day, and the rule that counted them; under it, the species' six cards, each a link to its page.</li>
     <li>Its photograph is shown with its author, its licence and the day its credit was read and, where iNaturalist marks it, in the species page's words: in cultivation, or not marked cultivated. A species whose lead photograph's credit has no such day is passed over for the next, as one without the figure is.</li>
     <li>Where that species' record cannot give the figure, the first three species of the day's strip are read; where none of them holds one, the front page shows no such figure. A device that holds plants of its own shows the same front page.</li>
     <li>The not-found page of an address that is neither a species address nor a page of your own collection shows the first species of the day's strip, with its lead photograph, its author and licence, and the day its credit was read.</li>
@@ -678,6 +678,7 @@
     <li>GBIF's search has no order by location. Where it holds more than the pages read, the build also asks for the first 300 inside the box of each of up to five native regions, the largest first, so no region is read only where GBIF's order puts it.</li>
     <li>It drops living specimens (something somebody planted), and records marked introduced or managed.</li>
     <li>It drops every record within 1&nbsp;km of a botanic garden, arboretum, herbarium or zoo on Wikidata's list of them (CC0). Such a record is most often a planted plant, or a sheet placed at the herbarium that keeps it. A wild plant within that kilometre is left out with them, and counted.</li>
+    <li id="records-unseen">The tests leave out a garden plant its source marks, and cannot see one it does not.</li>
   </ul>
   </details>
   <h3 id="default-points">Default points</h3>
@@ -860,11 +861,11 @@
   <ul class="rules">
     <li>The rain rule: the wet season is the smallest set of months that carries 70% of the median year's rain.</li>
     <li id="season-share">The page prints the share those months carry, worked from the two figures beside it, which is 70% or more.</li>
-    <li>A wet season more than half a degree cooler than the year's mean is a winter growing season; more than half a degree warmer, a summer one; within that band, neither.</li>
-    <li>A wet season it would call winter, with a month whose mean nightly low is below 0&nbsp;°C, is read as no growing season: a rainy season with nights below freezing. Today reads no resting months from it.</li>
+    <li>A wet season more than half a degree cooler than the year's mean is wet winters; warmer by as much, wet summers; between, neither.</li>
+    <li>A wet season it would call winter, with a month whose mean nightly low is below 0&nbsp;°C, is printed as wet winters with nights below freezing. Today reads no resting months from it.</li>
     <li>A summer wet season keeps its reading when a month at its edge dips below freezing.</li>
     <li>When 70% of the rain takes eight months or more, the rule reads no short rainy season. The rain is spread, which says nothing against a long one.</li>
-    <li>A temperature curve that moves less than 4&nbsp;°C between its warmest and coldest month is flat. Then the rule infers no growing season even from a sharp rainy season, and the page says the rain is sharp and nothing is inferred from it.</li>
+    <li>A temperature curve that moves less than 4&nbsp;°C between its warmest and coldest month is flat: a sharp rainy season is then called neither winter nor summer.</li>
     <li>Under 120&nbsp;mm in the median year (its twelve monthly medians added) there is no rainy season to read. The temperature rule then names the cooler six months, if they are at least a degree cooler than the other six; a flat year names nothing.</li>
     <li>A season that falls in two runs of months is printed as two runs.</li>
   </ul>
@@ -1043,12 +1044,13 @@
   <!-- ─────────────────────────── Collection ─────────────────────────── -->
   <section aria-labelledby="collection">
   <h2 id="collection">Your collection</h2>
-  <p class="sum">Everything you record stays in this browser, as a log of changes. Two copies of a collection merge by one rule, so a restore or a sync loses nothing. Sync encrypts on the device with a key only you hold.</p>
+  <p class="sum">Everything you record stays in this browser, as a log of changes. Two copies of a collection merge by one rule, so a restore or a sync drops no change. Sync encrypts on the device with a key only you hold.</p>
   <details class="full in-full"><summary>The rules in full<span class="sr">: your collection</span></summary>
   <ul class="rules">
     <li>Your records live in your browser's storage as an append-only log of field-level changes, each stamped with a hybrid logical clock.</li>
     <li>What the app shows is a reading of the log from the start. It is kept as a snapshot between loads, so opening the app does not read every change again; <a href="/about/formats#snapshot">the formats page</a> says when the snapshot is dropped.</li>
-    <li>Two devices merge by taking the union of their logs, and for each field the latest change wins. Backup restore and sync both use that one rule, which is why restoring an old backup over a newer collection loses nothing, and why a sync interrupted halfway simply resumes.</li>
+    <li><span id="merge-words">Every change is kept in the log; where two devices changed one field, the page shows the later one. The earlier stays in the log, which a backup holds whole (changes.json).</span></li>
+    <li>Two devices merge by taking the union of their logs; restore and sync use that one rule, so an old backup restored over a newer collection drops no change, and a sync cut off halfway resumes.</li>
     <li>Sync encrypts every sync bundle on the device with a key only you hold. The server stores ciphertext and cannot read a plant name.</li>
     <li>The server holds a token derived from the key, which cannot be turned back into the key. It is sent with every request, so it is visible wherever request headers are, the platform included.</li>
     <li>Whoever holds the token can read the ciphertext, write junk into the vault up to its limit, and take a photograph's name before your upload does. They cannot open anything.</li>
@@ -1092,15 +1094,13 @@
   </details>
 
   <h3 id="season">A plant's growing season</h3>
-  <p class="sum">A plant can be a winter-grower, a summer-grower, or have no rest, with the months it rests. In those months Today does not count it as due, and says it is resting and why.</p>
+  <p class="sum">You set a plant's season; its page offers rest months from the habitat's rain and names none. Today does not count it as due in its rest months.</p>
   <details class="full in-full"><summary>The rules in full<span class="sr">: a plant's growing season</span></summary>
   <ul class="rules">
-    <li>A plant's page suggests a season from its species page's reading of the habitat (<a href="#year">what the rules read</a>), says it is a suggestion, and names the rule that made it. Nothing is written until you confirm it or set your own.</li>
-    <li>The rain rule's winter or summer growing season suggests that season, resting in every month outside the rainy months, shifted to your hemisphere as the season card shifts them.</li>
-    <li>Under 120&nbsp;mm of rain a year, the temperature rule's cooler six months suggest a winter-grower resting in the other six. Rain spread over eight months or more suggests no rest.</li>
-    <li>A rainy season at the year's mean temperature, a flat temperature curve, a wet season with nights below freezing, or no season at all suggests nothing; nor does a hybrid, which has no one habitat.</li>
-    <li>A suggestion reads the habitat's rain and temperature, not the plant. You can change its months, and set a season on any plant.</li>
-    <li>In a plant's rest months Today lists it under its space as resting, with no Water button, in one line that says the season, the months, and whether you confirmed it from the habitat or set it yourself.</li>
+    <li>Where the rain rule reads wet winters or summers (<a href="#year">what the rules read</a>), the page offers the months outside the rain, in your hemisphere: "Rest it October to April". Nothing is written until you take it or set your own.</li>
+    <li>Nothing is offered under 120&nbsp;mm a year, for spread rain, a rainy season at the year's mean, a flat curve, frozen wet months, or a hybrid. The page says why.</li>
+    <li>A season from the offer reads "Resting October to April, as you set it from its habitat's rain"; a winter-grower, a summer-grower or no rest is one you chose.</li>
+    <li>In them Today lists it as resting, with no Water button, and says why.</li>
     <li>A plant's rest months add to its space's dry months: a plant with no rest, in a space kept dry in winter, is kept dry there.</li>
     <li>A plant with a season set is not listed apart in its habitat's dry season; its own months decide. The watering calendar leaves its rest months out too.</li>
   </ul>
@@ -1270,7 +1270,7 @@
   <ul class="plain">
     <li>No sign-up, no email, no password, no analytics, no tracking, no third-party scripts.</li>
     <li>Posting a grower's report sends the report as previewed, the name it is signed with and the grower's token, made from a key on the device the first time you post. With it goes its draft id, not shown in the preview: a keyed hash under your grower's key, so a change from any of your devices replaces the report; nothing of the record, the device or the time can be read from it. The server keeps the report and at most {REVISIONS_KEPT} earlier texts a change replaced, the name, the grower's id and a hash of the token; it gives the draft id to nobody.</li>
-    <li>A withdrawn report's photograph is deleted at once, and its text {WITHDRAWN_TEXT_DAYS} days after, on the first post, withdrawal or visit to the editor's desk of a day past that. Its address goes on saying it was withdrawn.</li>
+    <li>A withdrawn report's address goes on saying it was withdrawn. <span id="withdrawn-text">{WITHDRAWN_TEXT_WORDS}</span></li>
     <li>Pressing Helpful sends the report's id and a random reader's id, nothing of a grower's; the server keeps what it needs to count that reader once. A flag sends its reason, which is kept with the report for the editor; from a device that holds a grower's key it sends that grower's id and token too, since a flag from a grower with an accepted report counts towards hiding one. Addresses are counted for these limits as for sync's, and dropped two days after, on the first post, flag, Helpful press or problem reported on a later day. Nothing the server keeps for a grower names a device or a sync vault.</li>
     <li>Your collection is stored in this browser. It leaves only through sync, encrypted on the device, or a backup file you download.</li>
     <li>Your plant pages ask the server for the reference's figures by hash group (a few hundred species each), never by name.</li>

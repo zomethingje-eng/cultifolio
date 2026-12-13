@@ -109,6 +109,28 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 257,
+    date: '2026-12-12',
+    reader: "The site no longer names a growing season: it says when the rain falls, and a plant's page offers you those months to set.",
+    lines: [
+      "A species page says \"wet summers\" or \"wet winters\" and whether the rainy months are warmer or cooler than the year; it no longer reads them as a growing season, which would be the plant's, not the habitat's.",
+      "A plant's page no longer suggests a summer-grower or a winter-grower. Where its habitat has wet summers or winters it says where the rain falls and offers the other months as rest months; elsewhere it says why nothing is offered.",
+      "Under 120 mm of rain a year, or with rain spread over eight months or more, nothing is offered.",
+      "Seasons suggested before this change were the site's reading of the habitat, not of the plant. One you confirmed is kept, and said as set by you from its habitat."
+    ]
+  },
+  {
+    n: 256,
+    date: '2026-12-12',
+    reader: "Small fixes across the site, three lines a species in browse on a phone, and the hemisphere asked first in a report from memory.",
+    lines: [
+      "On a phone the month table no longer widens the page, and browse lists each species in three lines with its figures said in words, a figure not in the index said so.",
+      "A species with no habitat climate says why inside its habitat section; the line under the six figures says each thing once.",
+      "A report from memory asks your hemisphere just above the months; the report form's foot says what is still to choose in a sentence.",
+      "A tap on a plant's photograph opens it even while a newer photograph takes the cover, and the cover keeps its size meanwhile."
+    ]
+  },
+  {
     n: 252,
     date: '2026-12-11',
     reader: "A species page counts every photograph by its mark, says the day it last changed, and no longer mentions the soil.",

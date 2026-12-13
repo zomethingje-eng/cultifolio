@@ -206,6 +206,10 @@ test('r70x P need 2: the batch form\'s "Start batch" does not move when the name
   await page.goto('/propagation/new'); await ready(page);
   await page.fill('#species-name', 'Zzyzxia improbabilis');
   const start = page.getByRole('button', { name: 'Start batch' });
+  // Round 257 (gate b, WebKit: moved 3 px): the base is read once the page has gone quiet and its faces have come, as the
+  // end is; read straight after typing, a face arriving late moved the bar between the two readings.
+  await page.evaluate(() => document.fonts.ready);
+  await goneQuiet(page);
   const before = (await start.boundingBox())!.y;
   await page.locator('#species-name').blur();
   await expect(page.locator('#species-name').locator('xpath=ancestor::div[contains(@class,"picker")][1]').locator('.status')).not.toBeEmpty({ timeout: 15_000 });

@@ -16,7 +16,7 @@ describe('harness review', () => {
     const m = mk([18, 21, 25, 30, 33, 35, 34, 33, 31, 27, 22, 18], [4, 6, 9, 14, 18, 22, 22, 22, 19, 15, 9, 4], [5, 5, 5, 5, 8, 20, 90, 95, 60, 10, 5, 5]);
     const { rows } = cultivationSheet({ scientific: 'Ariocarpus fissuratus', family: 'Cactaceae', months: m as never, lat: 29, readerLat: 52 });
     const lead = rows.find((r) => r.k === 'Its year')!.plain!.lead;
-    expect(lead).toBe('Wet summers: the rain comes July to September, read as a summer growing season.');
+    expect(lead).toBe('Wet summers: the rain comes July to September, warmer than the year.'); // round 257 (OUTSIDE 99): the rain, not a growing season
     // and for a reader in the other hemisphere the habitat's months are given once, in brackets
     const south = cultivationSheet({ scientific: 'Ariocarpus fissuratus', family: 'Cactaceae', months: m as never, lat: 29, readerLat: -34 }).rows.find((r) => r.k === 'Its year')!.plain!.lead;
     expect(south.match(/July to September/g)).toHaveLength(1);

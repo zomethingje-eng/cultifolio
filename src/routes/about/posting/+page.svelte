@@ -10,7 +10,7 @@
   import AboutNav from '../AboutNav.svelte';
   import { setCrumb } from '$lib/ui/crumb.svelte';
   import { NEVER } from '$lib/growers/report';
-  import { WITHDRAWN_TEXT_DAYS } from '$lib/growers/limits';
+  import { WITHDRAWN_TEXT_WORDS } from '$lib/growers/limits';
   import { CONTACT, CONTACT_HREF } from '$lib/ui/contact';
   $effect(() => {
     setCrumb([{ label: 'About', href: '/about' }, { label: 'Posting terms' }]);
@@ -29,7 +29,7 @@
   <li><b>It is open to reuse with credit.</b> What you post, your words and your photograph, is licensed <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener">CC BY 4.0</a>: anyone may reuse it, crediting you as "© your name, CC BY 4.0". Post only a photograph you took.</li>
   <li><b>Only what you preview is sent,</b> and the report's draft id, which you do not see: a keyed hash made under your grower's key so a later change replaces the report, holding nothing of your record, your device or the time. From your record, the preview may include what your log holds (how many dated lines, the months of the first and the last) and three counts: your waterings, repots and photographs of the plant; your waterings counted by month of the year, a batch's germination, the months it flowered, feeds in the last year and one measure then and now; and, only if you tick it, its cultivar or collector's field number. You can leave them out. A plant's age is said only where its log holds a dated line; an acquisition date alone is said as "Since". Never: {NEVER.join(', ')}. The name you sign with is shown with every report.</li>
   <li><b>The editor may take a report down,</b> for one of these reasons alone: {REASONS.join('; ')}. You are shown which. A report sent back as a slip is yours to correct and post again; it then waits to be read. A first report is read before it appears, and every photograph until the editor trusts the grower's.</li>
-  <li><b>You may change or withdraw it</b> from the plant's page, or from My reports (a report written from memory has no plant), on any device that holds your collection. Its address then says it was withdrawn. Its photograph is deleted at once, and its text {WITHDRAWN_TEXT_DAYS} days after. Withdrawing takes it off this site; copies others made under the licence keep it. If you lose your collection and have no backup, your reports stay and only the editor can take them down.</li>
+  <li><b>You may change or withdraw it</b> from the plant's page, or from My reports (a report written from memory has no plant), on any device that holds your collection. Its address then says it was withdrawn. <span id="withdrawn-text">{WITHDRAWN_TEXT_WORDS}</span> Withdrawing takes it off this site; copies others made under the licence keep it. If you lose your collection and have no backup, your reports stay and only the editor can take them down.</li>
   <li><b>It is one grower's account.</b> Nobody tests what a report says. A reader follows it at their own judgment, in their own conditions. The site may change or close, and gives no warranty for what a report says.</li>
 </ol>
 <!-- Round 196 (the review hand-off's 72, decision 11): the takedown route the terms promise, the site's one address. -->

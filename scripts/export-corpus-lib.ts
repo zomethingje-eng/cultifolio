@@ -234,9 +234,9 @@ None. The figures are derived from records of where plants have been found and w
 /** The derived figures' terms, as LICENSE.md states them: none until the owner's written answer is in the repository. */
 export function derivedLicence(repo: string, d: DerivedTerms | null): string {
   if (!d) {
-    return `No licence is stated for the habitat centres, growing seasons, cold floors, the CSV files, the index and the arrangement of this bundle. Some of these figures rest partly on GBIF records published under CC BY-NC, which the build reads but never publishes. Whether figures derived partly from them may be released under an open licence has not yet been answered in writing by the author (docs/DEPOSIT.md at ${repo}). Until it is, this bundle grants no licence for them. The parts below keep their own licences.`;
+    return `No licence is stated for the habitat centres, rainy seasons, cold floors, the CSV files, the index and the arrangement of this bundle. Some of these figures rest partly on GBIF records published under CC BY-NC, which the build reads but never publishes. Whether figures derived partly from them may be released under an open licence has not yet been answered in writing by the author (docs/DEPOSIT.md at ${repo}). Until it is, this bundle grants no licence for them. The parts below keep their own licences.`;
   }
-  return `The habitat centres, growing seasons, cold floors, the CSV files, the index and the arrangement of this bundle are released under ${d.licence}, as the author decided in writing (${d.answer} at ${repo}). Attribute "Cultifolio species reference, ${repo}" and keep the source attributions below, which the figures rest on.`;
+  return `The habitat centres, rainy seasons, cold floors, the CSV files, the index and the arrangement of this bundle are released under ${d.licence}, as the author decided in writing (${d.answer} at ${repo}). Attribute "Cultifolio species reference, ${repo}" and keep the source attributions below, which the figures rest on.`;
 }
 
 /** The bundle's CITATION.cff (Citation File Format 1.2.0): a dataset, its version and day; a licence only once decided. */

@@ -17,7 +17,7 @@ test('front page renders server-side with the fixture corpus: closed genus rows,
   // A visitor's page names the site (round fifty-eight) in the top bar's name, and leads with one figure of the reference
   // and where it came from (round eighty-seven; plan D1), drawn by the server, no script needed.
   await expect(page.locator('#topbar .wordmark')).toHaveText('Cultifolio');
-  await expect(page.locator('h1')).toContainText('The coldest night on record where Copiapoa cinerea grows wild');
+  await expect(page.locator('h1')).toContainText('The coldest night on record at a typical spot where Copiapoa cinerea grows wild'); // round 257 (OUTSIDE 100)
   await expect(page.locator('.grow')).toHaveCount(4); // Copiapoa, Hesperocyparis (K's page without a GBIF key, round seventy-nine), Refusia, Welwitschia: rows, not tiles
   await expect(page.locator('a.tile')).toHaveCount(0);
   await expect(page.locator('.seg[aria-label="Group by"] .on')).toHaveText('Genus');

@@ -31,5 +31,12 @@ export const GROWER_DOC_BYTES = 16_000;
 export const GROWER_PHOTO_BYTES = 1_500_000;
 /** Round 173 (the review hand-off's 64.8): a withdrawn report's text is kept this many days, then deleted; its address still says "withdrawn". */
 export const WITHDRAWN_TEXT_DAYS = 30;
+/**
+ * When a withdrawn report's photograph and text go, in one sentence the posting terms and /about/how both print
+ * (round 257; OUTSIDE 101, 2): the text goes on the first post, withdrawal or visit to the editor's desk of a day past
+ * the thirty, which on a quiet site is later than thirty days (there is no scheduled sweep: it would need a cron in
+ * wrangler.jsonc).
+ */
+export const WITHDRAWN_TEXT_WORDS = `Its photograph is deleted at once; its text on the first post, withdrawal or editor's visit once ${WITHDRAWN_TEXT_DAYS} days have passed, so on a quiet site a little later.`;
 /** Round 173: the earlier texts a report keeps, the newest; an older one goes when a change would keep more. */
 export const REVISIONS_KEPT = 20;

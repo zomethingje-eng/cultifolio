@@ -122,3 +122,5 @@ in WebKit two at once.
 Gate g (13:50 to 16:05 UTC): 3,984 passed (the 519 of the changed, last-failed and budget specs first, then 3,465), 52
 skipped, every test first time in every engine.
 
+Deployed 12 December 2026 as version 6512c220 (0606252e; the deploy's unit tests 8,037 passed; live check 26 of 26). Live:
+a species page's line under the figures ends "How this is worked out" and the month table is described by #bymonth-what.

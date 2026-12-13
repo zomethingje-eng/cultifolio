@@ -13,10 +13,10 @@
   import { settingWords, ageWords } from './card';
   import type { Report } from './report';
   import { collection } from '$lib/db/open';
+  import { lossAnswered } from './loss-answered';
   // Round 218 (room on the species page): the device's own readings, loaded after the page has mounted, as they run only
   // then (the reader's spaces, their own waiting report, a loss already answered): the grower's key and its crypto
   // (./client), the setting along a space's path (./from-record) and the moments (./moments) leave its first download.
-  let lossAnswered: typeof import('./moments').lossAnswered | null = $state(null);
 
   type C = { rid: string; report: unknown; grower: { id: string; name: string; reports: number; recognised: string | null }; photo: string | null; posted: string; updated: string | null; helpful: number };
   let { cards, guide, speciesKey, speciesName, slug, temp, tallies = {}, habitat = null, relatives = null, gbifKey = null }: {
@@ -46,7 +46,7 @@
    * Round 189 (65.16): the reader's plants of it that died or failed, whose loss is not yet written up or put away: "no
    * plant of it in your record" was said of a plant the record holds.
    */
-  const goneMine = $derived(mounted && collection.ready && lossAnswered ? collection.accessions.filter((a) => (a.status === 'dead' || a.deacc === 'died' || a.deacc === 'failed') && a.taxonName.toLowerCase() === speciesName.toLowerCase() && !lossAnswered!(collection.settingRecord(`report-${a.id}`))) : []);
+  const goneMine = $derived(mounted && collection.ready ? collection.accessions.filter((a) => (a.status === 'dead' || a.deacc === 'died' || a.deacc === 'failed') && a.taxonName.toLowerCase() === speciesName.toLowerCase() && !lossAnswered(collection.settingRecord(`report-${a.id}`))) : []);
   const goneOn = (a: { id: string; deaccOn?: string | null }) => collection.events(a.id).filter((e) => e.t === 'death').sort((x, y) => (x.d < y.d ? 1 : -1))[0]?.d ?? a.deaccOn ?? null;
   let own = $state<C | null>(null);
   let mine = $state<{ setting: string | null; hemisphere: 'north' | 'south' | null; usda?: string | null }>({ setting: null, hemisphere: null });
@@ -144,7 +144,6 @@
       own = { rid: w.rid, report: w.report, grower: { id: r!.body.grower!.id, name, reports: r!.body.reports!.filter((x) => x.state === 'live').length, recognised: null }, photo: null, posted: w.posted, updated: w.updated, helpful: 0 };
     };
     void import('./from-record').then((m) => { settingAlong = m.settingAlong; read(); });
-    void import('./moments').then((m) => { lossAnswered = m.lossAnswered; });
     read();
     void ownReport();
     const t = setInterval(() => { if (collection.ready) { read(); void ownReport(); clearInterval(t); } }, 300);
@@ -168,6 +167,8 @@
       {#if minePlants.length > 1}
         <p class="small">Which plant?</p>
         <ul class="small">{#each minePlants as p (p.id)}<li><a href="/plants/{encodeURIComponent(p.id)}/report">{p.acc ?? p.id}</a></li>{/each}</ul>
+      {:else if !collection.ready}
+        <p class="small" id="write-reading">Reading your record…</p>
       {:else if goneMine.length}
         <ul class="small" id="write-gone">{#each goneMine as p (p.id)}{@const on = goneOn(p)}<li>Your {p.acc ?? p.id} {p.deacc === 'failed' ? 'failed' : 'died'}{on ? ` on ${on}` : ''}. <a href="/plants/{encodeURIComponent(p.id)}/report?kind=loss">Write up what happened?</a></li>{/each}</ul>
         <p class="gways"><a class="btn" id="write-memory" href="/growers/write?species={slug}">Write from memory</a></p>

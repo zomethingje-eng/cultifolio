@@ -3,8 +3,8 @@
  *
  * 1. F7: a plant resting this month by its own season is listed on Today as resting, with why, and no Water button; a
  *    plant beside it with no season is due as before.
- * 2. F7: a plant's page suggests a season from its species page's reading, says it is a suggestion and the rule, and
- *    writes nothing until it is confirmed; confirmed, it says what was set.
+ * 2. F7: a plant's page says why it offers no months where its habitat has no rainy season (round 257), and a season
+ *    the grower sets is said as theirs.
  * 3. F9: a paper added to a plant is listed with its kind, opens and downloads as its own file, and is in the backup.
  * 4. F11: the collection report lists the plants with their numbers and papers, and prints without the app around it.
  * 5. F12: the lock is set only with a way back; a new tab is locked, the about pages are not; the passcode opens it; a
@@ -44,24 +44,23 @@ test('r87t3 2.1: a plant resting this month by its own season is listed as resti
   await expect(page.locator('#how-today')).toContainText("a plant's own rest months");
 });
 
-test('r87t3 2.2: a plant\'s page suggests a season by its species page\'s rule and writes nothing until it is confirmed (F7) @phone', async ({ page }) => {
+// Round 257 (OUTSIDE 103): Copiapoa cinerea's habitat has under 120 mm of rain, so nothing is offered, and why is said in
+// the habitat's terms; a season of the grower's own is set and cleared as before. The offer itself is r257a's.
+test('r87t3 2.2: a plant\'s page offers no months where its habitat has no rainy season, and a season set by the grower is said as theirs (F7) @phone', async ({ page }) => {
   await open(page, plant('c1', '2026-0001', 'Copiapoa cinerea'), 'r87t3tttttttt002');
   await page.goto('/plants/2026-0001'); await ready(page);
   const box = page.locator('#growing-season');
-  await expect(box.locator('#season-suggested')).toContainText('Suggested:', { timeout: 20_000 });
-  await expect(box.locator('#season-suggested')).toContainText('by the');
-  await expect(box).toContainText('nothing changes until you confirm it');
+  await expect(box.locator('#season-none')).toContainText('Its habitat has no rainy season to read', { timeout: 20_000 });
+  await expect(box).not.toContainText('Suggested');
+  await expect(box).not.toContainText('grower');
   await openFold(page, 'growing-season'); // round 136: the section is folded to one line
-  await box.locator('#season-confirm').click();
-  await expect(box.locator('#season-set')).toContainText('confirmed by you from its species page');
-  // the change set and cleared through its form
-  await box.locator('#season-change').click();
+  await box.locator('#season-open').click();
   await box.getByLabel('All year, no rest').check();
   await box.locator('#season-save').click();
-  await expect(box.locator('#season-set')).toContainText('No rest; set by you');
+  await expect(box.locator('#season-set')).toContainText('No rest, as you set it');
   await box.locator('#season-change').click();
   await box.locator('#season-clear').click();
-  await expect(box.locator('#season-suggested')).toBeVisible();
+  await expect(box.locator('#season-none')).toBeVisible();
 });
 
 test('r87t3 2.3: a paper kept with a plant opens, downloads and is in the backup, as stored (F9)', async ({ page }) => {

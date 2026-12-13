@@ -27,7 +27,7 @@ describe('the season card (round sixty; visitor 3)', () => {
     expect(on).toContain(12);
     expect(on).not.toContain(6);
     expect(north.calendar).toBe('your months, northern hemisphere');
-    expect(north.shadeIs).toBe('the rainy season, read as a winter growing season');
+    expect(north.shadeIs).toBe('the rainy season: wet winters'); // round 257 (OUTSIDE 99): the rain, not a growing season
     // The months under 5 mm (the habitat's December to February and November, March's 6 mm is not) move with them.
     const dry = north.cells.filter((c) => c.dry).map((c) => c.m);
     expect(dry.sort((a, b) => a - b)).toEqual([5, 6, 7, 8]);

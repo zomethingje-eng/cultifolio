@@ -46,8 +46,9 @@ export interface Lead {
   place: string | null;
   /** Where the records came from: GBIF's download (with its address and the file's day) or the search API and the day asked. */
   from: { download: boolean; href: string | null; day: string | null };
-  /** The extremes' source as the record states it. */
+  /** The extremes' source as the record states it, and the day they were read, as the species page dates them (round 257; OUTSIDE 100). */
   power: string | null;
+  powerDay?: string | null;
   /** Always with the day its credit was read (M2); null is kept in the type for a lead of an older shape. */
   /** Round 194 (72.19): `captive`, iNaturalist's mark on the photograph where its source marks it (said in the species page's words). */
   photo: { src: string; alt: string; lic: string; who: string; via: string; read: string; href: string; captive?: boolean | null } | null;
@@ -86,6 +87,7 @@ export function leadOf(d: Pick<Dossier, 'slug' | 'name' | 'climate' | 'distribut
     place: c.place ?? null,
     from: { download, href: doi, day },
     power: c.src.extremes ?? null,
+    powerDay: DAY.exec(d.upstream['climate.extremes']?.at ?? d.upstream['climate']?.at ?? '')?.[0] ?? null,
     photo: { src: phoneImgUrl(photoAt(hero.thumb, 'medium')), // round 206: at quality 80 once made (phoneWanted)
       alt: `${d.name.scientific}${hero.place ? `, ${hero.place}` : ''}`, lic: cp.lic, who: cp.whoAlone, via: VIA[hero.src] ?? hero.src, read, href: hero.page ?? hero.url, captive: hero.captive ?? null }
   };

@@ -59,6 +59,6 @@ describe('the lead figure (round eighty-seven, plan D1)', () => {
   });
   it('the front page says each part of the trail and the rule that chose the species', () => {
     const p = readFileSync('src/routes/+page.svelte', 'utf8');
-    for (const t of ['A figure from the reference, and where it came from', 'The coldest night on record where', '>Records</th>', '>From</th>', '>Temperatures</th>', '>Counted only</th>', 'a different species each day, from pages with a habitat climate and an open photograph']) expect(p).toContain(t);
+    for (const t of ['A figure from the reference, and where it came from', 'The coldest night on record at a typical spot where', '>Records</th>', '>From</th>', '>Temperatures</th>', '>Counted only</th>', 'a different species each day, from pages with a habitat climate and an open photograph']) expect(p).toContain(t);
   });
 });

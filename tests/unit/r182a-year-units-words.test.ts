@@ -31,7 +31,7 @@ import { lowsScale } from '$lib/ui/ref/year-lows';
 import { habitatBrief, type BriefIn } from '$lib/ui/ref/brief';
 import { cultivationSheet } from '$core/sheet';
 import { habitatLatOf } from '$core/hemisphere';
-import { ruleWords } from '$core/season';
+import { noOfferWords } from '$core/season';
 import { worldWindow, worldSvg, WORLD_WINDOW } from '$lib/map/still';
 import { srcWords } from '$lib/ui/ref/src-words';
 import { floweringZero } from '$lib/ui/ref/links-words';
@@ -128,7 +128,8 @@ describe('68.21, 68.26, 68.36, 68.40: the brief in the reader\'s units', () => {
     expect(t).not.toContain('6,279');
   });
   it('a rule in °F: the season rule in inches with its own figure', () => {
-    expect(ruleWords({ season: 'winter', rest: [6, 7, 8], rule: 'cool', grow: [1, 2, 3] } as never, 'us')).toContain('under 4.7\u00a0in (120\u00a0mm) of rain a year');
+    // Round 257 (OUTSIDE 103): the temperature rule offers nothing; why is said in the reader's units.
+    expect(noOfferWords({ fog: true, annualMm: 80 } as never, 'us')).toContain('under the rule\'s 4.7\u00a0in (120\u00a0mm)');
     expect(rainSay(80, 'us')).toBe('3.1\u00a0inches');
     expect(rainSay(80, 'metric')).toBe('80\u00a0mm');
     expect(ruleRain(5, 'us')).toBe('0.20\u00a0in (5\u00a0mm)');

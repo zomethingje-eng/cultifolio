@@ -148,23 +148,27 @@ describe('r87t3 the season suggested and kept', () => {
     const south = suggestSeason(y, -33.9)!;
     expect(south.grow).toEqual([4, 5, 6, 7, 8]);
   });
-  it('suggests nothing where the sheet reads no growing season, and "no rest" for rain spread over the year', () => {
+  // Round 257 (OUTSIDE 103, item 3): spread rain offers nothing, as under 120 mm and the other cases.
+  it('offers nothing where the rain rule reads no wet summers or winters, spread rain included', () => {
     const flat = m([50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50], [25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25]);
     const y = growingYear(flat, 0)!;
     expect(y.spread).toBe(true);
-    expect(suggestSeason(y, 51)).toEqual({ season: 'none', rest: [], rule: 'spread', grow: [] });
+    expect(suggestSeason(y, 51)).toBeNull();
     expect(suggestSeason(null, 51)).toBeNull();
     const frozen = growingYear(m([5, 6, 8, 15, 30, 40, 38, 30, 15, 8, 6, 5], [12, 12, 10, 7, 2, -2, -3, -2, 4, 7, 9, 11]), 40)!;
     expect(frozen.frozen).toBe(true);
     expect(suggestSeason(frozen, 40)).toBeNull();
   });
+  // Round 257 (OUTSIDE 103, item 4): a season set from the habitat is said as what the grower did; a season of their own keeps its kind.
   it('rests in its months only; the reason says what was set and from what', () => {
     const p: PlantSeason = { season: 'winter', rest: [6, 7, 8], from: 'rain' };
     expect(restsIn(p, 7)).toBe(true);
     expect(restsIn(p, 9)).toBe(false);
     expect(restsIn({ season: 'none', rest: [], from: 'grower' }, 7)).toBe(false);
     expect(restsIn(null, 7)).toBe(false);
-    expect(restReason(p)).toBe("A winter-grower resting June to August, as you confirmed from its habitat's rain");
+    expect(restReason(p)).toBe("Resting June to August, as you set it from its habitat's rain");
+    expect(restReason({ ...p, from: 'cool' })).toBe("Resting June to August, as you set it from its habitat's cooler six months");
+    expect(restReason(p)).not.toMatch(/grower/);
     expect(restReason({ ...p, from: 'grower', season: 'summer', rest: [12, 1, 2] })).toBe('A summer-grower resting December to February, as you set it');
   });
 });

@@ -17,8 +17,9 @@ const plain = (h: string) => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim
 const keys = Object.keys(TERMS) as TermKey[];
 
 describe('r103b: the tips and the glossary say one thing', () => {
-  it('the eleven words the hand-off named, each with a tip', () => {
-    expect(keys.sort()).toEqual(['cell', 'cites', 'coldFloor', 'dli', 'koppen', 'range', 'researchGrade', 'rhs', 'typicalSpot', 'usda', 'walterLieth'].sort());
+  // Round 257 (OUTSIDE 100): 'wildRecord', the twelfth.
+  it('the eleven words the hand-off named, and the wild record, each with a tip', () => {
+    expect(keys.sort()).toEqual(['cell', 'cites', 'coldFloor', 'dli', 'koppen', 'range', 'researchGrade', 'rhs', 'typicalSpot', 'usda', 'walterLieth', 'wildRecord'].sort());
     for (const k of keys) {
       expect(TERMS[k].tip.length, k).toBeGreaterThan(40);
       expect(TERMS[k].tip, k).toMatch(/[.!?"]$/);

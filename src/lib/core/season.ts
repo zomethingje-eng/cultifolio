@@ -1,21 +1,22 @@
 /**
  * A plant's growing season (round eighty-seven, t3; plan F7): a winter-grower, a summer-grower, or a plant with no rest,
- * and the months it rests in. Set by the grower on the plant, never by the app: the app suggests one from the habitat's
- * rain by month, by the species page's own reading (`growingYear` and `forReader` in $core/sheet, the rain rule and,
- * under 120 mm a year, the temperature rule), says it is a suggestion and which rule made it, and the grower confirms
- * or changes it.
+ * and the months it rests in. Set by the grower on the plant, never by the app. Since round 257 (OUTSIDE 99 and 103;
+ * rule 3) the app names no season for a plant: where the species page's rain rule reads wet summers or wet winters
+ * (`growingYear` and `forReader` in $core/sheet), the plant's page offers the months outside the rain as rest months,
+ * said as the habitat's rain and not the plant's; the grower sets them or a season of their own. The temperature rule
+ * and spread rain offer nothing. Seasons set before round 257 from those rules are the grower's and are kept.
  *
  * Stored on the accession as three fields (`season`, `restMonths`, `seasonFrom`), which the live code of round
  * eighty-six folds as fields it does not know. Read here, and only here, so a value another version wrote that is not
  * one of these words or months is read as not set, and the plant follows its space as before.
  */
 import { forReader, runs } from './runs';
-import { ruleRain, type Units } from './units';
+import { rain, ruleRain, type Units } from './units';
 import type { Year } from './sheet';
 
 export const SEASONS = ['winter', 'summer', 'none'] as const;
 export type Season = (typeof SEASONS)[number];
-/** What made the season the grower confirmed: the rain rule's suggestion, the temperature rule's, or the grower alone. */
+/** What the season was set from: the rain rule's offer, the temperature rule's or spread rain's suggestion (before round 257, kept as set), or the grower alone. */
 export const SEASON_FROM = ['rain', 'cool', 'spread', 'grower'] as const;
 export type SeasonFrom = (typeof SEASON_FROM)[number];
 
@@ -54,47 +55,61 @@ export function seasonOf(r: { season?: unknown; restMonths?: unknown; seasonFrom
   return { season, rest: rest ?? [], from };
 }
 
-/** A suggestion from the species sheet: the season, the months it rests in for the reader, and the rule that made it. */
+/** An offer from the species sheet's rain rule: the season it stores, the months outside the rain for the reader, and the rule. */
 export interface SeasonSuggestion {
   season: Season;
   rest: number[];
-  rule: 'rain' | 'cool' | 'spread';
+  rule: 'rain';
   /** The months it grows in, for the reader, as the species page says them. */
   grow: number[];
 }
 
 /**
- * What the habitat's year suggests, by the species page's own reading: a winter or summer growing season by the rain
- * rule (the rest is every month outside it, in the reader's hemisphere, as Today has read a habitat's dry season since
- * round fifty-four); the cooler six months by the temperature rule under 120 mm a year (a winter-grower); rain spread
- * over eight months or more (no rest). Nothing where the sheet reads no growing season: a rainy season at the year's
- * mean temperature, a flat temperature curve, wet months below freezing, or no season at all.
+ * What the plant's page offers from the habitat's year: where the rain rule reads wet winters or wet summers, the months
+ * outside the rain, in the reader's hemisphere (as Today has read a habitat's dry season since round fifty-four).
+ * Nothing otherwise (round 257; OUTSIDE 99 and 103): under 120 mm a year (the temperature rule's cooler half is the
+ * habitat's, not a season of the plant's), rain spread over eight months or more (it says nothing against a long rainy
+ * season), a rainy season at the year's mean temperature, a flat temperature curve, wet months below freezing.
  */
 export function suggestSeason(year: Year | null | undefined, readerLat: number | null | undefined): SeasonSuggestion | null {
-  if (!year || year.none || year.frozen || year.flat) return null;
-  if (year.spread) return { season: 'none', rest: [], rule: 'spread', grow: [] };
-  if (year.grow !== 'winter' && year.grow !== 'summer' && year.grow !== 'cool') return null;
+  if (!year || year.none || year.fog || year.spread || year.frozen || year.flat) return null;
+  if (year.grow !== 'winter' && year.grow !== 'summer') return null;
   const grow = [...forReader(year, readerLat)].sort((a, b) => a - b);
   if (!grow.length || grow.length >= 12) return null;
   const rest = Array.from({ length: 12 }, (_, i) => i + 1).filter((m) => !grow.includes(m));
-  return { season: year.grow === 'summer' ? 'summer' : 'winter', rest, rule: year.fog ? 'cool' : 'rain', grow };
+  return { season: year.grow, rest, rule: 'rain', grow };
 }
 
-/** "a winter-grower", "a summer-grower", "no rest". */
+/** "a winter-grower", "a summer-grower", "no rest": the words for a season the grower chose under "Set my own" (round 257). */
 export const seasonWords = (s: Season): string => (s === 'winter' ? 'a winter-grower' : s === 'summer' ? 'a summer-grower' : 'no rest');
 
-/** The rule behind a suggestion, in the species page's words. */
-export function ruleWords(s: SeasonSuggestion, u: Units = 'metric'): string {
-  if (s.rule === 'spread') return "by the rain rule of its species page: 70% of the habitat's rain takes eight months or more, so no dry season is read";
-  if (s.rule === 'cool') return `by the temperature rule of its species page (under ${ruleRain(120, u)} of rain a year): the habitat's cooler six months are ${runs(s.grow)} here, read as its growing season`; // 'it grows in the habitat's cooler six months' until round 225 (84.19): the site says what the habitat is, never what the plant does
-  return `by the rain rule of its species page: 70% of the habitat's rain falls in ${runs(s.grow)}, here, read as a ${s.season} growing season`;
+/** The habitat's rain behind an offer, in the species page's words (round 257: "wet summers", never a growing season). */
+export function ruleWords(s: SeasonSuggestion): string {
+  return `At its habitat 70% of the year's rain falls in ${runs(s.grow)}, here: wet ${s.season === 'winter' ? 'winters' : 'summers'}, by the rain rule of its page.`;
+}
+
+/** Why the page offers nothing, in the habitat's terms (round 257; OUTSIDE 103, item 2): under 120 mm, or spread rain; null otherwise. */
+export function noOfferWords(year: Year | null | undefined, u: Units = 'metric'): string | null {
+  if (!year) return null;
+  if (year.fog || year.none) return `Its habitat has no rainy season to read: ${rain(year.annualMm, u)} of rain in the median year, under the rule's ${ruleRain(120, u)}. No months are offered from it.`;
+  if (year.spread) return `At its habitat 70% of the rain takes ${year.growMonths.length} months, so no short rainy season is read. No months are offered from it.`;
+  return null;
+}
+
+/**
+ * A season as set, said as what the grower did (round 257; OUTSIDE 103, item 4): a season set from the habitat's rain
+ * (or, before round 257, its cooler half or spread rain) says the months and that the grower set them so; a season chosen
+ * under "Set my own" keeps its kind ("A winter-grower resting …").
+ */
+export function seasonSetWords(p: PlantSeason): string {
+  if (p.from === 'grower') return `${seasonWords(p.season).replace(/^a /, 'A ').replace(/^no rest/, 'No rest')}${p.season !== 'none' ? ` resting ${p.rest.length ? runs(p.rest) : 'in no month'}` : ''}`;
+  if (p.season === 'none') return `No rest months, as you set it from its habitat's ${p.from === 'spread' ? 'spread rain' : 'rain'}`;
+  return `Resting ${p.rest.length ? runs(p.rest) : 'in no month'}, as you set it from its habitat's ${p.from === 'cool' ? 'cooler six months' : 'rain'}`;
 }
 
 /** Why a plant is resting now, in one line for Today: what was set, and from what. */
 export function restReason(p: PlantSeason): string {
-  const what = `${p.season === 'winter' ? 'A winter-grower' : 'A summer-grower'} resting ${runs(p.rest)}`;
-  const by = p.from === 'rain' ? "as you confirmed from its habitat's rain" : p.from === 'cool' ? "as you confirmed from its habitat's cooler six months" : 'as you set it';
-  return `${what}, ${by}`;
+  return p.from === 'grower' ? `${seasonSetWords(p)}, as you set it` : seasonSetWords(p);
 }
 
 /** Whether the plant rests in this month (1 to 12) by its own season. */

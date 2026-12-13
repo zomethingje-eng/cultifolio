@@ -4,6 +4,7 @@
   import { imgUrl, imgHosts } from '$core/img';
   import Placeholder from '$lib/ui/Placeholder.svelte';
   import SpeciesName from '$lib/ui/SpeciesName.svelte';
+  import Term from '$lib/ui/ref/Term.svelte';
   import { goto, replaceState, afterNavigate } from '$app/navigation';
   import { browser } from '$app/environment';
   import { page } from '$app/state';
@@ -997,7 +998,7 @@
     <section class="lead" class:proof aria-labelledby="lead-h">
       <div class="leadtext">
         <p class="sechead leadkick">A figure from the reference, and where it came from</p>
-        <svelte:element this={proof ? 'h2' : 'h1'} id="lead-h" class="leadh">The coldest night on record where <SpeciesName name={lead.name} /> grows wild: <span class="leadfig">{temp(lead.coldC, units.current, 1).replace(/^-/, '−')}</span>.</svelte:element>
+        <svelte:element this={proof ? 'h2' : 'h1'} id="lead-h" class="leadh">The coldest night on record at a typical spot where <SpeciesName name={lead.name} /> grows wild: <span class="leadfig">{temp(lead.coldC, units.current, 1).replace(/^-/, '−')}</span>.</svelte:element>
         {#if !proof}
           <!-- A phone's first screen held the figure and its photograph alone, and nothing on it said what the site is (the
                review of stage 1, S7; the owner's decision): on a phone, one sentence of what this is, from the facts line's own
@@ -1006,9 +1007,9 @@
         {/if}
           <table class="trail">
             <tbody>
-              <tr><th scope="row">Records</th><td><span class="num">{fmtN(lead.records)}</span> wild record{lead.records === 1 ? '' : 's'} in <span class="num">{fmtN(lead.cells)}</span> grid cell{lead.cells === 1 ? '' : 's'}, inside Kew's native range{#if lead.regions.length}{' '}({lead.regions.join(', ')}){/if}</td></tr>
+              <tr><th scope="row">Records</th><td><span class="num">{fmtN(lead.records)}</span> <Term k="wildRecord">wild record{lead.records === 1 ? '' : 's'}</Term> in <span class="num">{fmtN(lead.cells)}</span> grid cell{lead.cells === 1 ? '' : 's'}, inside Kew's native range{#if lead.regions.length}{' '}({lead.regions.join(', ')}){/if}</td></tr>
               <tr><th scope="row">From</th><td>{#if lead.from.download}{#if lead.from.href}<a href={lead.from.href} rel="noopener">GBIF occurrence download</a>{:else}GBIF occurrence download{/if}{#if lead.from.day}{' '}of {dayWords(lead.from.day)}{/if}{:else}GBIF's occurrence search{#if lead.from.day}, asked {dayWords(lead.from.day)}{/if}{/if}</td></tr>
-              <tr><th scope="row">Temperatures</th><td>NASA POWER, daily, over {lead.years} years, at the grid cell of a typical spot{#if lead.place}{' '}({lead.place}){/if}{#if lead.lapseM}, corrected for {fmtN(Math.abs(lead.lapseM))}&nbsp;m of elevation{/if}</td></tr>
+              <tr><th scope="row">Temperatures</th><td>NASA POWER, daily, over {lead.years} years, at the grid cell of a typical spot{#if lead.place}{' '}({lead.place}){/if}{#if lead.lapseM}, corrected for {fmtN(Math.abs(lead.lapseM))}&nbsp;m of elevation{/if}{#if lead.powerDay}; read {dayWords(lead.powerDay)}{/if}</td></tr>
               <tr><th scope="row">Counted only</th><td>records inside Kew's native range and placed to within 10&nbsp;km; <a href="/about/how#records">the rules</a></td></tr>
             </tbody>
           </table>
@@ -1702,8 +1703,11 @@
     .frontpitch h1 { font-size: 1.625rem; margin-top: 10px; }
     .frontwhat { font-size: 0.9375rem; margin-top: 12px; line-height: 1.5; }
     
-    /* The lead's own phone size (round eighty-seven), not smaller: at 1.5rem its sentence took three lines in the fallback face and two in the web one, and the page moved 30 px as the fonts came (r62ba N10, 0.115). */
-    .lead.proof .leadh { font-size: 1.6875rem; }
+    /* The lead's own phone size (round eighty-seven): at 1.5rem its sentence then took three lines in the fallback face and two
+       in the web one, and the page moved 30 px as the fonts came (r62ba N10, 0.115). Round 257's longer sentence ("at a
+       typical spot") took four lines in a wider face at 1.6875rem and three in the others; at 1.5625rem it is three in every
+       face and engine, measured from 1.375 to 1.625rem (r69p P4). */
+    .lead.proof .leadh { font-size: 1.5625rem; }
     .tracker { padding: 18px; }
   }
   .factsline p { margin: 0; font-size: 1.0625rem; max-width: 70ch; }
@@ -1729,7 +1733,7 @@
     .lead { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding-top: 22px; }
     .leadtext { display: contents; }
     .leadkick { order: 1; font-size: 0.75rem; }
-    .lead .leadh { order: 2; font-size: 1.6875rem; line-height: 1.25; margin-top: 8px; }
+    .lead .leadh { order: 2; font-size: 1.5625rem; line-height: 1.25; margin-top: 8px; } /* round 257: 25 px, so "at a typical spot" takes three lines in every face at 390 px (r69p P4) */
     .leadph { order: 3; margin-top: 16px; }
     .trail { order: 4; margin-top: 14px; }
     .leadmore { order: 5; }

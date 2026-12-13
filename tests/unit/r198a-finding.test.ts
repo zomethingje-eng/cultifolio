@@ -83,8 +83,9 @@ describe('r198a 3: the glossary at /glossary', () => {
   const g = read('src/routes/glossary/+page.svelte');
   const how = read('src/routes/about/how/+page.svelte');
   const entries = [...g.matchAll(/<dt>([^<]+)<\/dt><dd>([\s\S]*?)<\/dd>/g)];
-  it('53 entries in eight headed groups, the species page\'s first, each alphabetical', () => {
-    expect(entries).toHaveLength(53);
+  // Round 257 (OUTSIDE 100): 54, with the wild record.
+  it('54 entries in eight headed groups, the species page\'s first, each alphabetical', () => {
+    expect(entries).toHaveLength(54);
     const heads = [...g.matchAll(/<h2 id="g-[a-z-]+">([^<]+)<\/h2>/g)].map((m) => m[1]);
     expect(heads).toEqual(['On a species page', 'What a source answered', 'Names', 'Records and ranges', 'Your plants', 'Sync', 'Growers', 'The server']);
     const key = (t: string) => t.replace(/^(A|The) /, '').replace(/^\//, '').toLowerCase();

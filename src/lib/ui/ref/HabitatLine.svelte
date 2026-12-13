@@ -124,6 +124,8 @@
   // The last space of either kind: `temp` and `rain` join with the no-break space (round 246).
   const vu = (s: string): [string, string] => { const i = s.search(/\s\S*$/); return i > 0 ? [s.slice(0, i), s.slice(i + 1)] : [s, '']; };
   const day = (iso: string | null | undefined) => (iso ? iso.slice(0, 10) : null);
+  /** The elevation's source by name alone ("ETOPO 2022"): its sentence carries the typical cell's figure, said elsewhere as that cell's (round 257). */
+  const elevSrc = $derived((src?.elevation ?? 'ETOPO 2022').split(',')[0].trim());
   const read = (iso: string | null | undefined) => (day(iso) ? ` · read ${day(iso)}` : '');
   /** A chart's path: twelve months (or the yearly lows) as a line, a gap where a value is missing. Decoration only. */
   function spark(v: number[], w = 240, h = 56): string {
@@ -314,7 +316,8 @@
             {:else if six.ground.m != null}<p>{elev(six.ground.m)}, the elevation of the typical cell.</p>{/if}
             <!-- Round 186 (71.16): what is not read of the ground is said here, in its panel, not on the card or the line of sources. -->
             {#if groundUnread}<p id="ground-unread">{groundUnread}</p>{/if}
-            <p class="psrc">{srcWords(src?.elevation ?? 'ETOPO 2022')}{read(src?.climateDay)}</p>
+            <!-- Round 257 (OUTSIDE 101, 1): the line names the figure's own source; the typical cell's elevation is said, as that cell's, under "The grid cell and the correction". -->
+            <p class="psrc" id="ground-src">{elevSrc}{six.ground.range ? ` across ${six.ground.range.cells} cells` : ", the typical cell's mean"}{read(src?.climateDay)}</p>
             <p><a href="#ground" class="hit">Where it grows wild ›</a></p>
           </div>
         </div>

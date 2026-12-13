@@ -8,7 +8,7 @@
  * 2018. CITES's site refused an automated reader that day, so the CITES tip says what the page reads and links to the
  * Convention, and quotes nothing of it.
  */
-export type TermKey = 'coldFloor' | 'dli' | 'cell' | 'range' | 'typicalSpot' | 'usda' | 'rhs' | 'koppen' | 'walterLieth' | 'researchGrade' | 'cites';
+export type TermKey = 'coldFloor' | 'dli' | 'cell' | 'range' | 'typicalSpot' | 'usda' | 'rhs' | 'koppen' | 'walterLieth' | 'researchGrade' | 'cites' | 'wildRecord';
 
 export interface Term {
   /** The word as the glossary heads its entry (the `<dt>`). */
@@ -46,7 +46,9 @@ export const TERMS: Record<TermKey, Term> = {
     tip: 'In iNaturalist\'s words: "Observations become Research Grade when the community agrees on species-level ID or lower." Such an observation has a date, a location and a photograph or sound, and is not of a captive or cultivated organism.',
     quoted: { from: 'iNaturalist Help, the Data Quality Assessment', url: 'https://help.inaturalist.org/en/support/solutions/articles/151000169936', read: '21 November 2026' }
   },
-  cites: { label: 'CITES Appendices', tip: 'The lists of the Convention on International Trade in Endangered Species of Wild Fauna and Flora, Appendices I, II and III. The page says a listing as CITES publishes it, never what it requires: that is the Convention\'s text, linked from its entry.' }
+  cites: { label: 'CITES Appendices', tip: 'The lists of the Convention on International Trade in Endangered Species of Wild Fauna and Flora, Appendices I, II and III. The page says a listing as CITES publishes it, never what it requires: that is the Convention\'s text, linked from its entry.' },
+  // Round 257 (OUTSIDE 100): the site's word for a record that passed its tests, with what the tests cannot see.
+  wildRecord: { label: 'Wild record', tip: "A record inside Kew's native range that passed the page's tests: its source does not mark it a living specimen, introduced or managed, it is not within a kilometre of a known garden, arboretum, herbarium or zoo, and it is not at a country's or a province's default point. The tests leave out a garden plant its source marks, and cannot see one it does not." }
 };
 
 /** The glossary's anchor for a word: `#term-` and its label in lower case, joined by hyphens. */

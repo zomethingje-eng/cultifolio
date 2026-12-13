@@ -145,13 +145,13 @@ test('r87 look 8: the front page leads with one figure from the reference and wh
   await page.goto('/?by=genus'); await ready(page); // round 102: the catalogue's address; the bare `/` is the front page
   const lead = page.locator('section.lead');
   // The fixture's strip leads with Copiapoa cinerea, whose record's lowest night over 40 years is 4.0 °C.
-  await expect(lead.locator('h1')).toHaveText('The coldest night on record where Copiapoa cinerea grows wild: 4.0 °C.');
+  await expect(lead.locator('h1')).toHaveText('The coldest night on record at a typical spot where Copiapoa cinerea grows wild: 4.0 °C.'); // round 257 (OUTSIDE 100)
   await expect(page.locator('main h1')).toHaveCount(1);
   const rows = lead.locator('table.trail tr');
   await expect(rows.locator('th')).toHaveText(['Records', 'From', 'Temperatures', 'Counted only']);
   await expect(rows.nth(0).locator('td')).toHaveText("352 wild records in 40 grid cells, inside Kew's native range (Chile North)");
   await expect(rows.nth(1).locator('td')).toHaveText("GBIF's occurrence search, asked 20 September 2026");
-  await expect(rows.nth(2).locator('td')).toHaveText('NASA POWER, daily, over 40 years, at the grid cell of a typical spot'); // 'a typical record' until round 225 (84.28)
+  await expect(rows.nth(2).locator('td')).toHaveText('NASA POWER, daily, over 40 years, at the grid cell of a typical spot; read 20 September 2026'); // round 257 (OUTSIDE 100): the day read; // 'a typical record' until round 225 (84.28)
   await expect(rows.nth(3).locator('a[href="/about/how#records"]')).toHaveText('the rules');
   await expect(lead.locator('.leadmore a[href="/species/copiapoa-cinerea"]')).toContainText('The whole page for Copiapoa cinerea');
   await expect(lead.locator('.leadph a:has(img)')).toHaveAttribute('href', '/species/copiapoa-cinerea'); // round 168: the photograph opens the species too

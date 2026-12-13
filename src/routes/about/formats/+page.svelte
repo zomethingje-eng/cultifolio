@@ -137,7 +137,7 @@
     <li><code>motherAcc</code>: the plant this one was taken from, by its record id, when it was added from one of yours without a batch. <code>motherHow</code> (offset, cutting, division, leaf, bulbil): how. A plant potted up from a batch knows its parent through the batch instead.</li>
     <li>A link to another plant stays when that plant is removed. A value that is not a record id (not text, longer than 64 characters, or the plant's own) is read as none, and a word for how that this version does not know is shown as it is.</li>
     <li><code>season</code> (winter, summer, none): the plant's growing season, as you set or confirmed it on its page. <code>restMonths</code>: the months, 1 to 12, it rests in, at most eleven; none for a plant with no rest.</li>
-    <li><code>seasonFrom</code> (rain, cool, spread, grower): what you confirmed the season from. That is the species page's rain rule, its temperature rule or its spread rain, or your own setting.</li>
+    <li><code>seasonFrom</code> (rain, cool, spread, grower): what you set the season from: rain, the months the page offered from the habitat's rain; cool or spread, the cooler six months or the spread rain the page suggested from until 12 December 2026, which it no longer offers (a season set so is kept and read); grower, your own setting.</li>
     <li>A season of another word, or months that are not whole numbers from 1 to 12, or all twelve, is read as no season set, and the plant follows its space. Absent on a plant never given one.</li>
     <li><code>olderKindOf</code>: the <code>olderOf</code> that <code>olderKind</code> was read for, filed with it. The kind is read only while <code>olderOf</code> is still that name: an older version of the app moves <code>olderOf</code> on a change of name and leaves the kind, so a kind filed for another name, or with no name beside it, is read as not known. A change of name clears it with the kind.</li>
     <!-- Round eighty-seven (t1): identity and provenance, read and checked by src/lib/core/identity.ts. -->
@@ -225,7 +225,7 @@
   <!-- ─────────────────────────── Backup ─────────────────────────── -->
   <section aria-labelledby="backup">
   <h2 id="backup">The backup file</h2>
-  <p class="sum">A backup is an ordinary zip you can open anywhere. It holds the whole log, your photographs and three spreadsheets. Restoring it merges by the log's rule, so restoring an old file over a newer collection loses nothing.</p>
+  <p class="sum">A backup is an ordinary zip you can open anywhere. It holds the whole log, your photographs and three spreadsheets. Restoring it merges by the log's rule, so restoring an old file over a newer collection drops no change.</p>
   <details class="full in-full"><summary>The format in full<span class="sr">: the backup file</span></summary>
   <p><code>cultifolio-YYYY-MM-DD.cultifolio.zip</code>, an ordinary zip:</p>
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -252,7 +252,7 @@ device.json          the exporting device's settings { site: { lat, lon, name? }
     <li>One with no stamp, or with a value its field never takes, is left out, and a replace is refused, since it would lose it.</li>
     <li>A replace is refused too while this device holds a change this version cannot read that the file does not carry, since a replacement clears the device's log. A merge keeps it.</li>
     <li>A file none of whose changes can be read is refused.</li>
-    <li>Restoring merges by the log rule, so restoring an old file over a newer collection loses nothing, and restoring twice changes nothing.</li>
+    <li>Restoring merges by the log rule, so restoring an old file over a newer collection drops no change, and restoring twice changes nothing. <span id="merge-words">Every change is kept in the log; where two devices changed one field, the page shows the later one. The earlier stays in the log, which a backup holds whole (changes.json).</span></li>
     <li>The changes the file names as parked are parked here too, before anything is read. A replace takes the file's parked set in place of the device's.</li>
     <li>While a replacement whose switch has begun is unfinished, nothing can be saved on the device, and Replace cannot start again, since it would delete the staged copy, the only one. The page that ran it says so and reloads.</li>
     <li>A copy that cannot finish when the collection opens (the device still full) leaves the collection open on what was copied so far, says why, and finishes at a later load when there is room. The other open tabs are then told, and reload onto it.</li>

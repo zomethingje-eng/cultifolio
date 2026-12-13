@@ -1,13 +1,13 @@
 <script lang="ts">
   /**
-   * A plant's growing season on its page (round eighty-seven, t3; plan F7): what is set, or what the species page's
-   * reading of the habitat suggests, said as a suggestion with the rule that made it. Nothing is written until the grower
-   * confirms the suggestion or sets a season of their own; until then the plant is watered by its space's rules, and
-   * Today lists a species in its habitat's dry season apart, as before. Once set, Today does not count the plant as due in
-   * its rest months, and says it is resting and why.
+   * A plant's growing season on its page (round eighty-seven, t3; plan F7): what is set, or, since round 257 (OUTSIDE 103;
+   * rule 3), the months the habitat's rain leaves dry, offered as months and said as the habitat's, never as what the plant
+   * is. Nothing is written until the grower takes the offer or sets a season of their own; until then the plant is
+   * watered by its space's rules. Once set, Today does not count the plant as due in its rest months, and says it is
+   * resting and why, as what the grower did.
    */
   import { collection } from '$lib/db/open';
-  import { seasonOf, suggestSeason, seasonWords, ruleWords, restAndDry, type Season, type SeasonFrom } from '$core/season';
+  import { seasonOf, suggestSeason, ruleWords, noOfferWords, seasonSetWords, restAndDry, type Season, type SeasonFrom } from '$core/season';
   import { runs, type Year } from '$core/sheet';
   import type { Accession } from '$lib/db/types';
   import { toast } from '$lib/ui/toast.svelte';
@@ -60,9 +60,10 @@
     void write(f.season, f.rest, same ? suggestion!.rule : 'grower');
   }
   const restBad = $derived(f.season !== 'none' && (!f.rest.length || f.rest.length >= 12));
-  const fromWords = (p: { from: SeasonFrom }) => (p.from === 'rain' ? "confirmed by you from its species page's rain rule" : p.from === 'cool' ? "confirmed by you from its species page's temperature rule" : p.from === 'spread' ? "confirmed by you from its species page's spread rain" : 'set by you');
-  /** The fold's line (round 136): the season set, the one suggested, or none yet. */
-  const stateLine = $derived(set ? `${seasonWords(set.season).replace(/^a /, '')}${set.season !== 'none' && set.rest.length ? `, resting ${runs(set.rest)}` : ''}` : suggestion ? `suggested: ${seasonWords(suggestion.season).replace(/^a /, '')}, to confirm` : 'none yet');
+  /** Why nothing is offered, in the habitat's terms: under 120 mm and spread rain here, the plant page's reason otherwise (round 257). */
+  const noOffer = $derived(noOfferWords(year, units.current));
+  /** The fold's line (round 136): the season as set, said as the grower's (round 257), or not set. */
+  const stateLine = $derived(set ? (set.from === 'grower' ? seasonSetWords(set).replace(/^A /, '').replace(/^No rest/, 'no rest') : set.season === 'none' ? 'no rest months' : `resting ${set.rest.length ? runs(set.rest) : 'in no month'}`) : 'not set');
 </script>
 
 <!-- One line with its state (round 136; MYPLANTS 31 item 7): what is set, the suggestion to confirm, or "none yet"; opened by the reader. -->
@@ -70,13 +71,15 @@
   <summary class="secrule"><h2>Growing season</h2><div class="line"></div><span class="n" id="season-state">{stateLine}</span></summary>
   {#if !editing}
     {#if set}
-      <p id="season-set"><b>{seasonWords(set.season).replace(/^a /, 'A ').replace(/^no rest/, 'No rest')}</b>{#if set.season !== 'none'}, resting {set.rest.length ? runs(set.rest) : 'in no month'}{/if}; {fromWords(set)}. {#if set.season !== 'none'}Today does not count it as due in those months, and says it is resting.{#if both}{' '}<span id="season-dry">{dryBy ?? 'Its space'} is kept dry {both.dry}, so Today counts it as due by its rhythm only {both.due}.</span>{/if}{:else}Today counts it as due by its rhythm all year, outside any months its space is kept dry.{/if} <button class="linkish" type="button" id="season-change" onclick={open}>Change</button></p>
+      <p id="season-set"><b>{seasonSetWords(set)}</b>{set.from === 'grower' ? ', as you set it' : ''}. {#if set.season !== 'none'}Today does not count it as due in those months, and says it is resting.{#if both}{' '}<span id="season-dry">{dryBy ?? 'Its space'} is kept dry {both.dry}, so Today counts it as due by its rhythm only {both.due}.</span>{/if}{:else}Today counts it as due by its rhythm all year, outside any months its space is kept dry.{/if} <button class="linkish" type="button" id="season-change" onclick={open}>Change</button></p>
     {:else if suggestion}
-      <p id="season-suggested"><b>Suggested: {seasonWords(suggestion.season)}</b>{#if suggestion.rest.length}, resting {runs(suggestion.rest)}{/if}, {ruleWords(suggestion, units.current)}.</p>
-      <p class="small muted">A suggestion read from the habitat's rain and temperature, not from this plant: nothing changes until you confirm it. Confirmed, Today does not count it as due in its rest months.{#if bothSuggested}{' '}<span id="season-dry-ask">{dryBy ?? 'Its space'} is kept dry {bothSuggested.dry}, so confirmed, Today would count it as due by its rhythm only {bothSuggested.due}.</span>{/if}</p>
-      <p class="acts"><button class="btn small" type="button" id="season-confirm" onclick={confirm} aria-disabled={busy}>Confirm</button> <button class="btn small" type="button" id="season-other" onclick={open}>Set another</button></p>
+      <p id="season-suggested"><b>Not set.</b> {ruleWords(suggestion)}</p>
+      <p class="small muted">That is the habitat's rain, not this plant. If you rest it outside those months, {runs(suggestion.rest)}, Today does not count it as due then.{#if bothSuggested}{' '}<span id="season-dry-ask">{dryBy ?? 'Its space'} is kept dry {bothSuggested.dry}, so Today would count it as due by its rhythm only {bothSuggested.due}.</span>{/if}</p>
+      <p class="acts"><button class="btn small" type="button" id="season-confirm" onclick={confirm} aria-disabled={busy}>Rest it {runs(suggestion.rest)}</button> <button class="btn small" type="button" id="season-other" onclick={open}>Set my own</button></p>
     {:else}
-      <p id="season-none">No growing season set{why ? `: ${why}` : ''}. It is watered by its space's rhythm and dry months. <button class="linkish" type="button" id="season-open" onclick={open}>Set one</button></p>
+      <p id="season-none"><b>Not set.</b> {noOffer ?? (why ? `${why[0].toUpperCase()}${why.slice(1)}.` : '')}</p>
+      <p class="small muted">Set a season yourself if this plant has one. Until then Today counts it as due by its rhythm in every month its space is not kept dry.</p>
+      <p class="acts"><button class="btn small" type="button" id="season-open" onclick={open}>Set my own</button></p>
     {/if}
   {:else}
     <form class="seasonform" onsubmit={(e) => { e.preventDefault(); save(); }}>

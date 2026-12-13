@@ -40,7 +40,7 @@ test('r198b 2: the glossary at its own address, the tips leading to it', async (
   await page.goto('/glossary'); await ready(page);
   await expect(page).toHaveTitle(/^Glossary/);
   await expect(page.locator('article.glossary h2')).toHaveText(['On a species page', 'What a source answered', 'Names', 'Records and ranges', 'Your plants', 'Sync', 'Growers', 'The server']);
-  await expect(page.locator('article.glossary dt')).toHaveCount(53);
+  await expect(page.locator('article.glossary dt')).toHaveCount(54); // round 257 (OUTSIDE 100): the wild record
   await expect(page.locator('#term-cold-floor dt')).toHaveText('Cold floor');
   await page.goto('/about/how'); await ready(page);
   await expect(page.locator('#glossary + p.sum a')).toHaveAttribute('href', '/glossary');

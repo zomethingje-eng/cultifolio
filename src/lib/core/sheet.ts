@@ -341,11 +341,11 @@ export function cultivationSheet(input: SheetInput): { rows: Row[]; arch: ArchGu
     // The reader's months first, the habitat's once in brackets: one hemisphere per sentence (round fifty-eight).
     const yours = year.shiftable ? `${reader}${reader !== at ? ` (${at} at the habitat)` : ''}` : `${at} (the habitat's months, not shifted)`;
     if (year.none) {
-      s = `Rain at the habitat is ${RAIN(year.annualMm)} in the median year (${ENV_YEAR}). Under ${ruleRain(120, U)} the rain rule reads no rainy season, and the growing-season rule infers nothing from it. The temperature curve moves ${DT(year.rangeT)} between the warmest and coldest month and the coolest six months are within a degree of the warmest six, so the temperature rule names no cooler half either.`;
+      s = `Rain at the habitat is ${RAIN(year.annualMm)} in the median year (${ENV_YEAR}). Under ${ruleRain(120, U)} the rain rule reads no rainy season. The temperature curve moves ${DT(year.rangeT)} between the warmest and coldest month and the coolest six months are within a degree of the warmest six, so the temperature rule names no cooler half either.`;
       short = `Rain rule: no rainy season to read (${RAIN(year.annualMm)} in the median year); the temperature curve is flat (${DT(year.rangeT)} of range), so no cooler half is named.`;
       lead = `${RAIN(year.annualMm)} of rain in the median year, under the rule's ${ruleRain(120, U)}, and an even temperature: no season to read.`;
     } else if (year.fog) {
-      s = `Rain at the habitat is ${RAIN(year.annualMm)} in the median year (${ENV_YEAR}). Under ${ruleRain(120, U)} the rain rule reads no rainy season, and the growing-season rule infers nothing from it. The temperature rule reads the cooler six months as ${at}. ${hemi}`;
+      s = `Rain at the habitat is ${RAIN(year.annualMm)} in the median year (${ENV_YEAR}). Under ${ruleRain(120, U)} the rain rule reads no rainy season. The temperature rule reads the cooler six months as ${at}. ${hemi}`;
       short = `Rain rule: no rainy season to read (${RAIN(year.annualMm)} in the median year); the temperature rule's cooler six months are ${forYou}.`;
       lead = `${RAIN(year.annualMm)} of rain in the median year, under the rule's ${ruleRain(120, U)}, so no rainy season is read; the cooler six months are ${yours}.`;
     } else if (year.spread) {
@@ -356,24 +356,25 @@ export function cultivationSheet(input: SheetInput): { rows: Row[]; arch: ArchGu
       // "51.9 in in the median year" here, and "12 months of 25 mm" against "spread over 8 months"): the months the rule counts, said as what they are.
       lead = `Rain spread: at least 70% of the median year's rain takes ${year.growMonths.length} months, so no short rainy season.`;
     } else if (year.flat) {
-      s = `The rain rule reads a sharp season: ${wetPct}% of the median year's rain (${RAIN(year.wetMm)} of ${RAIN(year.annualMm)}; the rule asks for 70%) falls in ${at}. The temperature curve is flat, ${DT(year.rangeT)} between the warmest and coldest month, so the growing-season rule does not infer a growing season from it. ${hemi}`;
-      short = `Rain rule: a sharp rainy season, ${forYou}; the temperature curve is flat (${DT(year.rangeT)} of range), so no growing season is inferred.`;
+      s = `The rain rule reads a sharp season: ${wetPct}% of the median year's rain (${RAIN(year.wetMm)} of ${RAIN(year.annualMm)}; the rule asks for 70%) falls in ${at}. The temperature curve is flat, ${DT(year.rangeT)} between the warmest and coldest month, so the rule calls the rainy season neither winter nor summer. ${hemi}`;
+      short = `Rain rule: a sharp rainy season, ${forYou}; the temperature curve is flat (${DT(year.rangeT)} of range).`;
       lead = `A sharp rainy season, ${yours}, in a year of even temperature.`;
     } else if (year.grow === 'even') {
       s = `The rain rule reads a rainy season with no name: ${wetPct}% of the median year's rain (${RAIN(year.wetMm)} of ${RAIN(year.annualMm)}; the rule asks for 70%) falls in ${at}, whose mean temperature, ${T1(year.wetT)}, is within ${U === 'us' ? 'a degree Fahrenheit (half a degree Celsius)' : 'half a degree'} of the year's, ${T1(year.meanT)}, so it is neither the cooler nor the warmer part of the year. ${hemi}`;
       short = `Rain rule: a rainy season, ${forYou}, at the year's mean temperature, so called neither winter nor summer.`;
       lead = `A rainy season, ${yours}, neither the cool nor the warm half of the year.`;
     } else if (year.frozen) {
-      // A wet season with nights below freezing is no growing season, whichever half of the year it falls in (round seventy-two; triage F1).
+      // A wet season with nights below freezing is said with its frost, whichever half of the year it falls in (round seventy-two; triage F1);
+      // since round 257 (OUTSIDE 99) no sentence names a growing season: the site says what the habitat is, never what the plant does (rule 3).
       const fm = monthNames(year.frozenMonths);
-      s = `The rain rule reads a rainy season and no growing season: ${wetPct}% of the median year's rain (${RAIN(year.wetMm)} of ${RAIN(year.annualMm)}; the rule asks for 70%) falls in ${at}, the cooler part of the year, but the mean nightly low is below freezing in ${fm}, so the rule reads no growing season from it. ${hemi}`;
-      short = `Rain rule: a rainy season, ${forYou}, with mean nightly lows below freezing in ${fm}, so no growing season is read.`;
-      lead = `Wet winters: the rain comes ${yours}, with nights below freezing; no growing season read.`;
+      s = `The rain rule reads a rainy season: ${wetPct}% of the median year's rain (${RAIN(year.wetMm)} of ${RAIN(year.annualMm)}; the rule asks for 70%) falls in ${at}, the cooler part of the year, with the mean nightly low below freezing in ${fm}. ${hemi}`;
+      short = `Rain rule: a rainy season, ${forYou}, with mean nightly lows below freezing in ${fm}.`;
+      lead = `Wet winters: the rain comes ${yours}, with nights below freezing.`;
     } else {
-      s = `The rain rule reads a ${year.grow} growing season: ${wetPct}% of the median year's rain (${RAIN(year.wetMm)} of ${RAIN(year.annualMm)}; the rule asks for 70%) falls in ${at}, ${year.grow === 'winter' ? 'cooler' : 'warmer'} than the year (wet-season mean ${T1(year.wetT)} against a yearly mean of ${T1(year.meanT)}). ${hemi}`;
+      s = `The rain rule reads wet ${year.grow === 'winter' ? 'winters' : 'summers'}: ${wetPct}% of the median year's rain (${RAIN(year.wetMm)} of ${RAIN(year.annualMm)}; the rule asks for 70%) falls in ${at}, ${year.grow === 'winter' ? 'cooler' : 'warmer'} than the year (wet-season mean ${T1(year.wetT)} against a yearly mean of ${T1(year.meanT)}). ${hemi}`;
       // The habitat's months once, and only when they differ from the reader's (round sixty; words 7).
-      short = `Rain rule: a ${year.grow} growing season, ${forYou}${year.shiftable && reader !== at ? ` (${at} at the habitat, ${home})` : ''}.`;
-      lead = `Wet ${year.grow === 'winter' ? 'winters' : 'summers'}: the rain comes ${yours}, read as a ${year.grow} growing season.`;
+      short = `Rain rule: wet ${year.grow === 'winter' ? 'winters' : 'summers'}, ${forYou}${year.shiftable && reader !== at ? ` (${at} at the habitat, ${home})` : ''}.`;
+      lead = `Wet ${year.grow === 'winter' ? 'winters' : 'summers'}: the rain comes ${yours}, ${year.grow === 'winter' ? 'cooler' : 'warmer'} than the year.`;
     }
     add('Seasons', 'Its year', s, `Read from the median year of CHELSA monthly rainfall and mean temperature across the grid cells of the range: the rain rule takes the smallest set of months carrying 70% of the rain and calls it winter when its mean is more than ${U === 'us' ? 'a degree Fahrenheit (0.5\u00a0°C)' : 'half a degree'} below the year's, summer when more than that above, and neither in between; the temperature rule, used only under ${ruleRain(120, U)}, names the cooler six months when they are at least ${U === 'us' ? '1.8\u00a0°F (1\u00a0°C)' : 'a degree'} cooler than the other six. Months are shifted for the other hemisphere only where the temperature curve moves ${ruleDeltaT(4, U)} or more and the habitat lies 10° or more from the equator. A reading of the curves, not an observation of the plant.`, true, short, { lead, rule: year.fog || year.none ? 'rain and temperature rules, CHELSA' : 'rain rule, CHELSA' });
 

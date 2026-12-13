@@ -78,7 +78,7 @@ describe('sheet wording (round sixty; words)', () => {
     const m = mk([18, 21, 25, 30, 33, 35, 34, 33, 31, 27, 22, 18], [4, 6, 9, 14, 18, 22, 22, 22, 19, 15, 9, 4], [5, 5, 5, 5, 8, 20, 90, 95, 60, 10, 5, 5]);
     const { rows } = cultivationSheet({ scientific: 'Ariocarpus fissuratus', family: 'Cactaceae', months: m, lat: 29, readerLat: 52 });
     const short = rows.find((r) => r.k === 'Its year')!.short!;
-    expect(short).toBe('Rain rule: a summer growing season, July to September in the northern hemisphere.');
+    expect(short).toBe('Rain rule: wet summers, July to September in the northern hemisphere.'); // round 257 (OUTSIDE 99): the rain, not a growing season
   });
   it('rain spread over eight or more months is read as no short rainy season', () => {
     const karoo = mk([28, 28, 26, 23, 20, 17, 17, 18, 21, 23, 25, 27], [14, 14, 12, 9, 6, 3, 3, 4, 6, 9, 11, 13], [30, 32, 40, 30, 22, 18, 16, 20, 25, 30, 35, 30]);

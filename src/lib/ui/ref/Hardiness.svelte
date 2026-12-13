@@ -22,7 +22,7 @@
   type Spread = { p10: number; p50: number; p90: number; cells: number };
   /** Round 137 (SPECIES 24): CHELSA's snow cover days and frost change frequency a year across the cells read, shown only where not zero. */
   // `zoneWhy` (round 178; finding 69.13): why a page with a habitat climate has no zone, said here so "How cold" is never absent without a trace.
-  let { hardiness, extremesShown, zoneWhy = null, units, extremes = null, snowDays = null, freezeThaw = null }: { hardiness: HardinessFigures | null | undefined; extremesShown: boolean; zoneWhy?: { text: string; href: string } | null; units: Units; extremes?: (Shown & { minAbs?: number }) | null; snowDays?: Spread | null; freezeThaw?: Spread | null } = $props();
+  let { hardiness, extremesShown, cellElevation = null, zoneWhy = null, units, extremes = null, snowDays = null, freezeThaw = null }: { cellElevation?: string | null;  hardiness: HardinessFigures | null | undefined; extremesShown: boolean; zoneWhy?: { text: string; href: string } | null; units: Units; extremes?: (Shown & { minAbs?: number }) | null; snowDays?: Spread | null; freezeThaw?: Spread | null } = $props();
   const range = (s: Spread, d = 0) => (s.p10 === s.p90 ? '' : ` (10th to 90th percentile ${s.p10.toFixed(d)} to ${s.p90.toFixed(d)})`);
   const h = $derived(extremesShown ? (hardiness ?? null) : null);
   const t = (c: number) => `${tempN(c, units, 1)}\u00a0${tempUnit(units)}`;
@@ -80,6 +80,8 @@
         <details class="hfold" id="cell-how">
           <summary>The grid cell and the correction</summary>
           <p class="how">Lows from {srcWords(h.src)}.</p>
+          <!-- Round 257 (OUTSIDE 101, 1): the typical cell's own elevation is said here, as that cell's; the Ground card's figure is the median across the cells. -->
+          {#if cellElevation}<p class="how" id="cell-elevation">The typical cell's elevation: {srcWords(cellElevation)}.</p>{/if}
         </details>
       </div>
     {/if}

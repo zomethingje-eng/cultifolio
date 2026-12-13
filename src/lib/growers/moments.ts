@@ -69,13 +69,5 @@ export function momentShown(moments: readonly Moment[], quiet: readonly string[]
   return moments.find((x) => !quiet.includes(x.k) && !declined(x.k)) ?? null;
 }
 
-/**
- * Whether the loss offer is answered: "Not now", or a loss report posted. A plant whose report says it was growing is
- * offered the loss report all the same (65.16), in its own words. A report kept before round 173 named no kind, and
- * counts as answered, as it did.
- */
-export function lossAnswered(kept: Record<string, unknown> | null | undefined): boolean {
-  if (!kept) return false;
-  if (kept.declined === true) return true;
-  return typeof kept.rid === 'string' && kept.reportKind !== 'growing';
-}
+/** Whether the loss offer is answered (its own module since round 257, so the species page draws the offer without this one). */
+export { lossAnswered } from './loss-answered';

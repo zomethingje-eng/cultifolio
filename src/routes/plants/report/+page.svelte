@@ -17,8 +17,7 @@
   import Opening from '$lib/db/Opening.svelte';
   import { spendOf, amountWords } from '$lib/ui/grow/spend';
   import { DOC_WORDS } from '$lib/attach/attach';
-  import { seasonOf, seasonWords } from '$core/season';
-  import { runs } from '$core/sheet';
+  import { seasonOf, seasonSetWords } from '$core/season';
   import { readSetting, writeSetting } from '$lib/ui/stored';
 
   onMount(() => { void collection.load(); });
@@ -88,7 +87,7 @@
               {#if sourceOf(a)}<dt>Source</dt><dd>{sourceOf(a)}</dd>{/if}
               {#if withPrices && a.price}<dt>Price</dt><dd>{a.price}</dd>{/if}
               {#if placeOf(a)}<dt>Kept</dt><dd>{placeOf(a)}</dd>{/if}
-              {#if season}<dt>Season</dt><dd>{seasonWords(season.season)}{season.rest.length ? `, rests ${runs(season.rest)}` : ''}</dd>{/if}
+              {#if season}<dt>Season</dt><dd>{seasonSetWords(season)}</dd>{/if}
               {#if papers.length}<dt>Papers</dt><dd>{papers.map((p) => `${DOC_WORDS[p.doc]} (${p.fileName})`).join('; ')}</dd>{/if}
               {#if withNotes && a.notes}<dt>Notes</dt><dd class="notes">{a.notes}</dd>{/if}
             </dl>

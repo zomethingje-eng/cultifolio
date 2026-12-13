@@ -91,7 +91,7 @@ describe('the growing year', () => {
     const s = rows.find((r) => r.k === 'Its year')!.s;
     expect(s).toContain('The rain rule reads a sharp season');
     expect(s).toContain('falls in March to May and October to November');
-    expect(s).toMatch(/The temperature curve is flat, \d\.\d\u00a0°C between the warmest and coldest month, so the growing-season rule does not infer a growing season/);
+    expect(s).toMatch(/The temperature curve is flat, \d\.\d\u00a0°C between the warmest and coldest month, so the rule calls the rainy season neither winter nor summer/); // round 257 (OUTSIDE 99): the rain, not a growing season
     expect(s).not.toContain('no sharp season');
   });
 });
@@ -101,7 +101,7 @@ describe('the sheet', () => {
     const { rows, arch } = cultivationSheet({ scientific: 'Tylecodon pearsonii', family: 'Crassulaceae', months: namaqua, lat: -30, extremes: { minAbs: 1.2, minP01: 4.1, maxP99: 38, frostDaysPerYear: 0, years: 44 }, kew: { lifeform: 'succulent shrub' } });
     expect(arch?.arch.key).toBe('arid');
     const year = rows.find((r) => r.k === 'Its year')!;
-    expect(year.s).toContain('The rain rule reads a winter growing season: 70% of the median year\'s rain (136\u00a0mm of 194\u00a0mm; the rule asks for 70%) falls in May to August'); // round 182 (68.34)
+    expect(year.s).toContain('The rain rule reads wet winters: 70% of the median year\'s rain (136\u00a0mm of 194\u00a0mm; the rule asks for 70%) falls in May to August, cooler than the year'); // round 182 (68.34); round 257 (OUTSIDE 99)
     expect(year.s).toContain("Months are the habitat's, southern hemisphere; shifted six months for a northern-hemisphere collection: November to February.");
     expect(year.hab).toBe(true);
     const light = rows.find((r) => r.k === 'Light')!;

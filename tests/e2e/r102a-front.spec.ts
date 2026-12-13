@@ -31,7 +31,7 @@ test('r102a 1: the pitch and the one search box are on the first screen, with no
   // No catalogue on the bare address: no grouping, chips, letters or rows; the welcome card and the pitch list are gone.
   for (const gone of ['nav.seg', '.chiprow', '.letters', '.rows .grow', '#welcome', 'ul.pitch']) await expect(page.locator(gone), gone).toHaveCount(0);
   // The proof is the lead, as an H2 now, its mark on the number and unit alone.
-  await expect(page.locator('h2#lead-h')).toContainText('The coldest night on record where');
+  await expect(page.locator('h2#lead-h')).toContainText('The coldest night on record at a typical spot where'); // round 257 (OUTSIDE 100)
   await expect(page.locator('#lead-h .leadfig')).toHaveText(/^−?\d+(\.\d)?\s°[CF]$/);
   // The invitation keeps the welcome's ways in, the example first by its id.
   await expect(page.locator('section.tracker #try-sample-home')).toBeVisible();

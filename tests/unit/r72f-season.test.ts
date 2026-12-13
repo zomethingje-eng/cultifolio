@@ -24,10 +24,11 @@ describe('r72f F1: no growing season from a frozen wet season', () => {
     expect(y.frozenMonths).toEqual([1, 2, 12]);
     const sheet = cultivationSheet({ scientific: 'Rubus parviflorus', months: rubus, lat: 49.3 });
     const seasons = sheet.rows.find((r) => r.card === 'Seasons')!;
-    expect(seasons.s).not.toMatch(/reads a winter growing season/);
-    expect(seasons.s).toMatch(/no growing season/);
-    expect(seasons.plain?.lead).toMatch(/no growing season read/);
-    expect(seasonStrip(y, rubus, 49.3)?.shadeIs).toBe('the rainy season (no growing season read: nights below freezing)');
+    // Round 257 (OUTSIDE 99): the frost is said, and no growing season is named either way.
+    expect(seasons.s).not.toMatch(/growing season/);
+    expect(seasons.s).toMatch(/with the mean nightly low below freezing in/);
+    expect(seasons.plain?.lead).toMatch(/^Wet winters: the rain comes .+, with nights below freezing\.$/);
+    expect(seasonStrip(y, rubus, 49.3)?.shadeIs).toBe('the rainy season (nights below freezing)');
   });
   it('Colchicum kurdicum: a wet season at a mean of −4.9 °C is no growing season either', () => {
     const y = growingYear(kurdicum, 38.1)!;
@@ -37,11 +38,11 @@ describe('r72f F1: no growing season from a frozen wet season', () => {
     // The label still says when the rain falls, which is a fact of the habitat, not of the plant.
     expect(careLine({ scientific: 'Colchicum kurdicum', months: kurdicum, lat: 38.1 })).toMatch(/winter rain/);
   });
-  it('a winter rainfall year with no frost keeps its winter growing season (guard)', () => {
+  it('a winter rainfall year with no frost keeps its wet winters (guard)', () => {
     const y = growingYear(namaqua, -30)!;
     expect(y.grow).toBe('winter');
     expect(y.frozen).toBe(false);
-    expect(seasonStrip(y, namaqua, -30)?.shadeIs).toBe('the rainy season, read as a winter growing season');
+    expect(seasonStrip(y, namaqua, -30)?.shadeIs).toBe('the rainy season: wet winters');
   });
 });
 

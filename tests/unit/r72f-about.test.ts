@@ -15,8 +15,9 @@ describe('r72f /about/how', () => {
     // carries a Ceropegia name Kew holds as a stapeliad's synonym, and the paragraph names no such pages (round eighty).
     expect(how).not.toMatch(/carry a Ceropegia name that Kew holds as a synonym/);
   });
-  it('F1: a frozen wet winter is no growing season', () => {
-    expect(how).toMatch(/with a month whose mean nightly low is below 0&nbsp;°C, is read as no growing season/);
+  // Round 257 (OUTSIDE 99): said with its frost; no growing season is named for any wet season.
+  it('F1: a frozen wet winter is said with its frost', () => {
+    expect(how).toMatch(/with a month whose mean nightly low is below 0&nbsp;°C, is printed as wet winters with nights below freezing/);
   });
   it('F9: a generic noun is no headline, and ranks after whole words', () => {
     expect(how).toMatch(/is never shown, as the heading or among the names, though it is still searched; a species no source gives a fuller name has no English name shown/); // round eighty-one: nor among the names
