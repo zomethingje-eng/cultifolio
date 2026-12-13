@@ -20,6 +20,17 @@ const INSPECTOR_PORT = Number(process.env.PW_INSPECTOR_PORT ?? PORT + 5000);
 const FILES_PORT = PORT + 2;
 const FILES_INSPECTOR_PORT = INSPECTOR_PORT + 2;
 const FILES = /@files\b/;
+// Round 259 (the owner's trial of 11 December): WebKit's own server, with its own state folder, when PW_WEBKIT_SERVER=1.
+// WebKit and the WebKit phone were 54% of a gate's test time on the one wrangler dev, whose workerd runs at about one
+// core, its ceiling; a server of their own takes that load off the others' and theirs off WebKit's. During the trial the
+// one-server gate stays the gate of record, and the two layouts run on the same commit, one after the other. It serves the
+// build the first server made (it starts after it). What a server per engine would make unnecessary, removed only after
+// the trial: the turn-taking lock of tests/e2e/helpers/exclusive.ts (round 213), and the eight posting specs held to
+// Chromium because every engine's run shared one server's reports.
+const WEBKIT_SERVER = process.env.PW_WEBKIT_SERVER === '1';
+const WEBKIT_PORT = PORT + 6;
+const WEBKIT_INSPECTOR_PORT = INSPECTOR_PORT + 6;
+const WEBKIT_BASE = WEBKIT_SERVER ? { baseURL: `http://127.0.0.1:${WEBKIT_PORT}` } : {};
 // One mark per run, set here before the workers start (they inherit it): tests/e2e/helpers/address.ts moves the
 // documentation addresses that vault-making specs send by it, so a reused server sees new ones next run (round sixty-two second pass).
 process.env.CULTIFOLIO_E2E_RUN ??= `${Date.now()}-${process.pid}`;
@@ -79,8 +90,8 @@ const FIREFOX_PACE = { workers: OWN_WORKERS.firefox };
 // of their run was kept but the last page's snapshot. PW_FIREFOX_TRACE names another mode.
 const FIREFOX_TRACE = { ...WEBKIT_TRACE, mode: (process.env.PW_FIREFOX_TRACE ?? 'retain-on-failure') as typeof WEBKIT_TRACE.mode };
 projects.push({ name: 'files', grep: FILES, use: { browserName: 'chromium', launchOptions: chromiumLaunch, baseURL: `http://127.0.0.1:${FILES_PORT}` } });
-if (engines.has('webkit')) projects.push({ name: 'webkit', grepInvert: [PHONE_ONLY, CHROMIUM_ONLY, FILES], use: { browserName: 'webkit', trace: WEBKIT_TRACE, launchOptions: OFFLINE }, ...WEBKIT_PACE });
-if (engines.has('phone-webkit')) projects.push({ name: 'phone-webkit', grep: PHONE, grepInvert: [CHROMIUM_ONLY, FILES], use: { ...iPhone, trace: WEBKIT_TRACE, launchOptions: OFFLINE }, ...WEBKIT_PACE });
+if (engines.has('webkit')) projects.push({ name: 'webkit', grepInvert: [PHONE_ONLY, CHROMIUM_ONLY, FILES], use: { browserName: 'webkit', trace: WEBKIT_TRACE, launchOptions: OFFLINE, ...WEBKIT_BASE }, ...WEBKIT_PACE });
+if (engines.has('phone-webkit')) projects.push({ name: 'phone-webkit', grep: PHONE, grepInvert: [CHROMIUM_ONLY, FILES], use: { ...iPhone, trace: WEBKIT_TRACE, launchOptions: OFFLINE, ...WEBKIT_BASE }, ...WEBKIT_PACE });
 // Round 243's gate d: six Firefox tests timed out on both tries, each with a page whose load waited on the internet. The
 // fixture's photographs are made-up addresses on the real hosts; r77c's page with scripts off (not routed) asked
 // img.cultifolio.com for nine, and one (inat/900) was never answered in Firefox, though curl had it in 0.1 s, so the
@@ -127,6 +138,7 @@ export default defineConfig({
   webServer: [
     { command: `${BUILD}node scripts/dev/fresh-state.mjs && npx wrangler dev --port ${PORT} --inspector-port ${INSPECTOR_PORT} --var E2E_OFFLINE:1 --var EDITOR_KEY_HASH:${E2E_EDITOR_HASH} --var GROWERS_PER_ADDRESS:1000 --var DESK_FAILS_PER_HOUR:1000 --var REFERENCE_PER_ADDRESS:100000`, url: `http://127.0.0.1:${PORT}/`, reuseExistingServer: !!process.env.PW_REUSE, timeout: 600000 },
     { command: `npx tsx scripts/dev/files-corpus.ts .wrangler/state-files && npx wrangler dev --port ${FILES_PORT} --inspector-port ${FILES_INSPECTOR_PORT} --persist-to .wrangler/state-files --var E2E_OFFLINE:1 --var EDITOR_KEY_HASH:${E2E_EDITOR_HASH} --var GROWERS_PER_ADDRESS:1000 --var DESK_FAILS_PER_HOUR:1000 --var REFERENCE_PER_ADDRESS:100000`, url: `http://127.0.0.1:${FILES_PORT}/`, reuseExistingServer: !!process.env.PW_REUSE, timeout: 600000 },
+    ...(WEBKIT_SERVER && (engines.has('webkit') || engines.has('phone-webkit')) ? [{ command: `node scripts/dev/fresh-state.mjs .wrangler/state-webkit && npx wrangler dev --port ${WEBKIT_PORT} --inspector-port ${WEBKIT_INSPECTOR_PORT} --persist-to .wrangler/state-webkit --var E2E_OFFLINE:1 --var EDITOR_KEY_HASH:${E2E_EDITOR_HASH} --var GROWERS_PER_ADDRESS:1000 --var DESK_FAILS_PER_HOUR:1000 --var REFERENCE_PER_ADDRESS:100000`, url: `http://127.0.0.1:${WEBKIT_PORT}/`, reuseExistingServer: !!process.env.PW_REUSE, timeout: 600000 }] : []),
     { command: `node scripts/dev/no-internet.mjs ${NO_NET_PORT}`, url: `http://127.0.0.1:${NO_NET_PORT}/`, reuseExistingServer: !!process.env.PW_REUSE, timeout: 180000 }
   ],
   // en-GB: the tests read metric figures; an en-US browser would be served Fahrenheit and inches on its first visit (by design).
