@@ -71,6 +71,9 @@ jobs:
           echo "$HOME/bin" >> "$GITHUB_PATH"
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.engine }}
+      # The specs import the app's code by its aliases ($core, $lib), which .svelte-kit/tsconfig.json names; svelte-kit sync
+      # writes it. A checkout has none (the first run, c5e91707: "Cannot find package '$core'" in every shard).
+      - run: npx svelte-kit sync
       - name: The suite, strict (${{ matrix.project }}, shard ${{ matrix.shard }} of ${{ matrix.of }})
         # Playwright's GitHub reporter writes each failed test as an annotation, which anyone can read without signing in
         # (a run's log needs a GitHub sign-in); the output is kept for the step after.
