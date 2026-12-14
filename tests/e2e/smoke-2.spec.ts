@@ -98,15 +98,15 @@ test('the species page carries the envelope: median with its span, the cells it 
   await expect(jan.nth(1)).toHaveText('22, 10th to 90th percentile 20–24'); // January's day: the median, and under it the span (round 118)
   await expect(jan.nth(1).locator('.pp')).toHaveText(', 10th to 90th percentile 20–24'); // the span named for a screen reader (round 219)
   await expect(jan.nth(4)).toHaveText('4'); // rain: no spread in the fixture, so the median alone (months as rows since round eighty-five, W5)
-  await page.locator('#s-climate ~ details.why').first().locator('summary').click(); // the provenance is one tap from the chart
+  await page.locator('[data-fold="s-climate"] details.why').first().locator('summary').click(); // the provenance is one tap from the chart
   await expect(page.getByText('Each figure is the median across the 40 grid cells holding the 352 in-range records, with the 10th–90th percentile span')).toBeVisible();
   await expect(page.getByText(/Extremes and elevation were read at a typical spot in the range, cell fixture \(-25\.261, -70\.589\)/)).toBeVisible();
   await expect(page.locator('#range-caption')).toContainText('The marker is where the records are densest; the climate comes from all the well-placed records, not from this spot'); // round eighty-four: in a grower's words (A7)
-  const marker = page.locator('#s-habitat ~ details.why', { hasText: 'How this section is made' }).first();
+  const marker = page.locator('[data-fold="s-habitat"] details.why', { hasText: 'How this section is made' }).first();
   await expect(marker).toBeVisible();
   await expect(marker).toContainText('The map marker: the centre of the tenth-degree cell'); // said once (round sixty)
   await expect(page.locator('.wglist b', { hasText: /^Densest part$/ })).toBeVisible(); // round 159: the marker's place, named for what it is
-  await expect(page.locator('#s-habitat ~ *').first()).not.toContainText('Habitat centre');
+  await expect(page.locator('[data-fold="s-habitat"] *').first()).not.toContainText('Habitat centre');
   // the plant page's season tile is a figure with its months, hemisphere and shift, and a link to the sheet
   await page.getByRole('link', { name: 'Add one to my plants' }).click();
   // On the add form first: since round 221 the species page's "Add to wanted" also starts with "Add" (84.20).
@@ -739,7 +739,8 @@ test('a returning grower never sees the catalogue or "You grow 0" while the coll
 
 test('at 390 px every tap target is a finger wide: top-bar icons, breadcrumb, section tabs, log-entry removes, footer links', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  const SEL = 'a.btn, button.btn, #tabbar a, .chipbtn, #topbar .iconbtn, .crumb a, nav.tabs a, .rm, footer.credits a';
+  // Round 265: on a species page at 390 px the sections' rows and "Open all sections" are the navigation (no link row).
+  const SEL = 'a.btn, button.btn, #tabbar a, .chipbtn, #topbar .iconbtn, .crumb a, nav.tabs a, .rm, footer.credits a, details.sfold > summary, #open-all';
   const sample = () => page.evaluate((sel) => [...document.querySelectorAll(sel)].map((e) => { const r = e.getBoundingClientRect(); return { t: (e.textContent ?? e.getAttribute('aria-label') ?? '').trim().slice(0, 20), h: Math.round(r.height), w: Math.round(r.width) }; }).filter((x) => x.h > 0 && (x.h < 40 || x.w < 40)), SEL);
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
   // The link's key checked before Add: at 390 px its pill wraps under the field and moves Add 30 px down, and in Safari's
@@ -752,10 +753,15 @@ test('at 390 px every tap target is a finger wide: top-bar icons, breadcrumb, se
   await expect(page.locator('nav[aria-label="Breadcrumb"]')).toBeVisible();
   expect(await sample()).toEqual([]);
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
-  await expect(page.locator('nav.tabs a').first()).toBeVisible();
+  await expect(page.locator('details.sfold > summary').first()).toBeVisible();
+  await expect(page.locator('#open-all')).toBeVisible();
   expect(await sample()).toEqual([]);
-  // the sticky bars are opaque: nothing ghosts through them
-  const bg = await page.evaluate(() => [getComputedStyle(document.querySelector('#topbar')!).backgroundColor, getComputedStyle(document.querySelector('nav.tabs')!).backgroundColor]);
+  // the sticky bars are opaque: nothing ghosts through them (the top bar, and an open section's heading, which stays under it)
+  // Opened by a tap where it is closed (the config records every section as opened; a reader's first visit has it closed).
+  const climate = page.locator('details[data-fold="s-climate"]');
+  if (!(await climate.evaluate((d) => (d as HTMLDetailsElement).open))) await climate.locator('> summary').click();
+  await expect(climate).toHaveAttribute('open', '');
+  const bg = await page.evaluate(() => [getComputedStyle(document.querySelector('#topbar')!).backgroundColor, getComputedStyle(document.querySelector('details[data-fold="s-climate"] > summary')!).backgroundColor]);
   for (const c of bg) expect(c).not.toMatch(/rgba\(.*, 0(\.\d+)?\)$/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });

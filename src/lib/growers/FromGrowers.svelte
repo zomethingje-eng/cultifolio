@@ -19,7 +19,7 @@
   // (./client), the setting along a space's path (./from-record) and the moments (./moments) leave its first download.
 
   type C = { rid: string; report: unknown; grower: { id: string; name: string; reports: number; recognised: string | null }; photo: string | null; posted: string; updated: string | null; helpful: number };
-  let { cards, guide, speciesKey, speciesName, slug, temp, tallies = {}, habitat = null, relatives = null, gbifKey = null }: {
+  let { heading = true, cards, guide, speciesKey, speciesName, slug, temp, tallies = {}, habitat = null, relatives = null, gbifKey = null }: {
     /** The species' GBIF key, sent with "Add it to my plants first" as the page's own add does (round 184, 68.11). */
     gbifKey?: number | null;
     /** Round 161 (the look hand-off's 55 d): the habitat's own figures, set beside three tiles; null on a page with no climate. */
@@ -29,6 +29,8 @@
     /** Round 149: each grower's Helpful marks in all, beside their name. */
     tallies?: Record<string, { total: number; readers: number }>;
     cards: C[] | null;
+    /** Round 265: none where the species page's fold holds the heading. */
+    heading?: boolean;
     guide: { name: string; title: string; by: string; written: string; updated?: string; years: number; setting: string } | null;
     speciesKey: string;
     speciesName: string;
@@ -152,7 +154,7 @@
 </script>
 
 <section class="growers" aria-labelledby="s-growers">
-  <h2 class="sec" id="s-growers">From growers</h2>
+  {#if heading}<h2 class="sec" id="s-growers">From growers</h2>{/if}
   <div class="gtop">
     <!-- Round 161 (the look hand-off's 55 f): what the site can say truly. It writes none of the growers' words; it cannot know
          how a grower wrote them, and a card's title is put together by rule, so it does not say "nothing here is generated". -->

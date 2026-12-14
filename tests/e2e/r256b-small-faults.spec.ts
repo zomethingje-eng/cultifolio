@@ -21,6 +21,10 @@
 import { test, expect, type Page } from '@playwright/test';
 import { ready } from './helpers/smoke';
 import { seedWait } from './helpers/pace';
+import { allOpen } from './helpers/folds';
+
+// Round 265: this test reads the long page; every section starts open (helpers/folds.ts).
+test.beforeEach(async ({ context }) => allOpen(context));
 
 test.use({ locale: 'en-GB', serviceWorkers: 'block' });
 

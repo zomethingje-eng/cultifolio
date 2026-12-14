@@ -19,6 +19,10 @@
 import { test, expect } from '@playwright/test';
 import { ready } from './helpers/smoke';
 import { seedWait } from './helpers/pace';
+import { allOpen } from './helpers/folds';
+
+// Round 265: this file reads the long species page; on a phone every section starts open (helpers/folds.ts).
+test.beforeEach(async ({ context }) => allOpen(context));
 
 test.use({ serviceWorkers: 'block' });
 
@@ -88,8 +92,10 @@ test('r241b 5: /growers/write with no species lands on Write a report', async ({
  * the one before. On efc2527 at 390 px the marked tab ended outside the strip from the fourth section on: FAILED.
  */
 test('r241b 6: scrolling down a species page, the marked tab is the section reached and sits whole in the strip @phone', async ({ page }) => {
+  // Round 265 (UX-3's round 109, item 5): the link row is not drawn under 700 px (the sections' rows are the navigation
+  // there, r265b 10), so this reads it at 1280 px, where it is; it was read at 390 px.
   test.setTimeout(90_000);
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   const ids = await page.locator('nav.tabs a[href^="#"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!.slice(1)));
   expect(ids.length).toBeGreaterThan(5);
@@ -152,8 +158,10 @@ test('r241b 7: no section heading of a species page moves when the collection op
  * again: FAILED.
  */
 test('r241b 8: each tab lands its heading at one height, and stays marked @phone', async ({ page }) => {
+  // Round 265 (UX-3's round 109, item 5): the link row is not drawn under 700 px (the sections' rows are the navigation
+  // there, r265b 10), so this reads it at 1280 px, where it is; it was read at 390 px.
   test.setTimeout(90_000);
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   await page.locator('html[data-collection=open]').waitFor({ state: 'attached', timeout: 20_000 });
   const ids = await page.locator('nav.tabs a[href^="#"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!.slice(1)));

@@ -13,6 +13,10 @@ import { test, expect, type Page } from '@playwright/test';
 import { gzipSync } from 'node:zlib';
 import { ready } from './helpers/smoke';
 import { pickLens, expectLens } from './helpers/lens';
+import { allOpen } from './helpers/folds';
+
+// Round 265: this file reads the long species page; on a phone every section starts open (helpers/folds.ts).
+test.beforeEach(async ({ context }) => allOpen(context));
 
 test.use({ serviceWorkers: 'block' });
 /** A tile whose every cell has nights of 3 °C in November to March and 10 °C otherwise, days 12 °C, 50 mm of rain a month. */

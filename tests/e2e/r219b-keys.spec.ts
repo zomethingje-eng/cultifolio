@@ -22,6 +22,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { ready, addPlant } from './helpers/smoke';
 import { addAndWait } from './helpers/added';
+import { NO_STATE } from './helpers/folds';
 
 test.use({ serviceWorkers: 'block' });
 test.beforeEach(async ({ context }) => {
@@ -214,7 +215,7 @@ test('r219b 8: names start with what is shown; landmarks named apart; the plants
 });
 
 test('r219b 9: without script, the buttons that need it are not shown', async ({ browser, baseURL }) => {
-  const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const ctx = await browser.newContext({ javaScriptEnabled: false, storageState: NO_STATE, baseURL });
   const page = await ctx.newPage();
   try {
     await page.goto('/species/copiapoa-cinerea');

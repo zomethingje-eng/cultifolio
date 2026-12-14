@@ -10,6 +10,10 @@ import { pressOnce, expectOneTap } from './helpers/disclosure';
 import { DISCLOSURES, type Disclosure } from './helpers/disclosure-list';
 import { inject, injectChanges, type Row } from './helpers/inject';
 import { fromAddress } from './helpers/address';
+import { allOpen } from './helpers/folds';
+
+// Round 265: this file reads the long species page; on a phone every section starts open (helpers/folds.ts).
+test.beforeEach(async ({ context }) => allOpen(context));
 
 test.use({ serviceWorkers: 'block' });
 test.beforeEach(async ({ context }) => {

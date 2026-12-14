@@ -36,7 +36,7 @@ test('the species page answers in the first screen and relates the species by ge
   const glance = page.locator('section.hline');
   await expect(glance.locator('dd').first()).toContainText('6.2'); // round 178 (69): the Cold card leads with the mean of the yearly lowest nights (6.18); the cold floor, 6.5, is in its panel
   await expect(page.locator('#six-cold')).toContainText('6.5 °C');
-  await expect(page.locator('#s-climate ~ details.why .whybody').first()).toContainText('absolute minimum 4.0 °C'); // the figure says what it is (round sixty)
+  await expect(page.locator('[data-fold="s-climate"] details.why .whybody').first()).toContainText('absolute minimum 4.0 °C'); // the figure says what it is (round sixty)
   await expect(glance.locator('dl > div', { has: page.locator('dt', { hasText: /^Rain$/ }) }).locator('dd')).toContainText('72');
   // related: the nearest habitat climate from the index, with the rule beside it
   await expect(page.locator('#s-related')).toBeVisible();
@@ -237,7 +237,7 @@ test('the species page reads in reference order: the facts and the figures, then
   await expect(page.locator('.spcrumb')).toContainText('Cactaceae'); // round 156: the trail names the family; the facts are in "What it is"
   await expect(page.locator('.idcard')).not.toContainText('Described by');
   await expect(page.locator('.whatlist > div', { hasText: 'Described by' })).toContainText('(Phil.) Britton & Rose'); // round 157: said once, in "What it is"
-  await expect(page.locator('#s-facts + .facts .fact', { hasText: 'Wild records' })).toContainText('352 in range');
+  await expect(page.locator('[data-fold="s-facts"] .facts .fact', { hasText: 'Wild records' })).toContainText('352 in range');
   // one primary action; the other verbs are a quieter row under it
   await expect(page.locator('.top .acts .btn.pri')).toHaveText('Add one to my plants');
   await expect(page.locator('.top .acts2 .btn').first()).toHaveText('Sow seed');

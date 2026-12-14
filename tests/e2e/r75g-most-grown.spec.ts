@@ -10,6 +10,7 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { parseMostGrown, openingGenera } from '../../src/lib/ui/ref/most-grown-rule';
+import { NO_STATE } from './helpers/folds';
 
 test.use({ serviceWorkers: 'block' });
 async function ready(p: Page) { await p.locator('html[data-ready]').waitFor({ state: 'attached' }); }
@@ -47,7 +48,7 @@ for (const [device, opts] of Object.entries(DEVICES)) {
 }
 
 test('r75g grown 2: without JavaScript the chip is a link and its address draws the filtered catalogue, by family too', async ({ browser, baseURL }) => {
-  const ctx = await browser.newContext({ ...DEVICES.phone, baseURL, locale: 'en-GB', javaScriptEnabled: false, serviceWorkers: 'block' });
+  const ctx = await browser.newContext({ ...DEVICES.phone, baseURL, locale: 'en-GB', javaScriptEnabled: false, storageState: NO_STATE, serviceWorkers: 'block' });
   const page = await ctx.newPage();
   await page.goto('/?by=genus'); // round 102: the catalogue's address; the bare `/` is the front page
   await page.locator('.chiprow a', { hasText: 'Popular genera' }).click();

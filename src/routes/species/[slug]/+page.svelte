@@ -3,9 +3,11 @@
   import { rowFigures } from '$lib/browse/row-words';
   import { leadQ80 } from '$dossier/img-wanted';
   import FromGrowers from '$lib/growers/FromGrowers.svelte';
-  import PageProblem from '$lib/ui/ref/PageProblem.svelte'; // round 145: report a problem with this page
+  import { settingWords } from '$lib/growers/card';
   import { ownSynonyms, isAutonymName } from '$core/shown-names';
-  import ReplacedNotes from '$lib/ui/ReplacedNotes.svelte';
+  import Fold from '$lib/ui/ref/Fold.svelte';
+  import YearStrip from '$lib/ui/ref/YearStrip.svelte';
+  import { closedLines } from '$lib/ui/ref/closed-lines';
   import { aLabel } from '$core/arch';
   import { growersSites } from '$lib/ui/ref/growers-sites';
   import { myMonthsShift } from '$climate/my-months';
@@ -25,7 +27,9 @@
   import { summaryRevision, summaryRoute, summaryWhat } from '$lib/ui/ref/credit-days';
   import { asCultigenWords, cultigenOf } from '$core/cultigen';
   import { habitatLatOf } from '$core/hemisphere';
-  import { habitatBrief, briefDescription, titleWords, coldTitle, placesPhrase } from '$lib/ui/ref/brief';
+  import { lowYear } from '$lib/ui/ref/brief';
+  import { frostWording } from '$core/extremes';
+  import { habitatBrief, firstSentence, briefDescription, titleWords, coldTitle, placesPhrase } from '$lib/ui/ref/brief';
   import { HABITAT_ZONE, notDerived } from '$lib/ui/ref/cold-words';
   import { firstSentences as cutSentences } from '$lib/ui/ref/sentences';
   import { growing, plantSlug } from '$lib/browse/lens';
@@ -52,7 +56,7 @@
   import { photoAt, photoOf, srcsetOf, shownAt, inatLargeSize } from '$dossier/photo-size';
   import { heroOf, spreadByObserver } from '$dossier/dedupe';
   import { showable, photoSourceGaps, markWords, UNMARKED_WORDS, CULTIVATED_WORDS, NONE_WORDS, markCounts, marksLine } from '$lib/ui/ref/photos';
-  import { notAnswered, climateDetail, registersNotChecked, namesSource } from '$lib/ui/ref/upstream';
+  import { notAnswered, climateDetail, registersNotChecked, namesSource, UPSTREAM_NAME, registerRow } from '$lib/ui/ref/upstream';
   import { noGbif, recordsUnchecked, kewKeysSentence, uncheckedSentence, leftWords, type KeyLeft } from '$core/no-gbif';
   import { climateReason, outsideOnly, outsideUnused, wideRange, wideRangeSaid } from '$dossier/range-via';
   import { citedNote, rangeNote, olderNames, summaryOlderName, alsoCalledOrder } from '$lib/ui/ref/notes';
@@ -276,6 +280,8 @@
     return out;
   });
   const brief = $derived(d.climate.status === 'ok' ? habitatBrief(briefIn, u) : null);
+  /** Round 265 (item 3): the brief's first sentence and the rest, for a phone's "more". */
+  const briefParts = $derived(brief ? firstSentence(brief.runs) : null);
   const title = $derived.by(() => { const w = d.climate.status === 'ok' ? titleWords({ hardiness: extremesShown && !!(d.hardiness?.usda || d.hardiness?.rhs), extremes: extremesShown }) : null; return w ? coldTitle(d.name.scientific, headCommon, w) : speciesTitle(headIn); });
   // Round 188 (the review hand-off's 73.3 and 73.7): every description says its sources: the cold and rain with NASA POWER and
   // CHELSA, Kew's own words with WCVP, the records with GBIF; a page with a climate and no cold nights its rain and months.
@@ -388,8 +394,12 @@
     let opened: HTMLDetailsElement[] = [];
     let unmark = () => {};
     const before = () => {
-      opened = [...document.querySelectorAll<HTMLDetailsElement>('article.species details.acc:not([open]), article.species details.byrule:not([open]), article.species details.figures:not([open])')];
-      for (const x of opened) x.open = true;
+      // Round 265: the phone's closed sections too, marked so their opening is not kept as the reader's choice.
+      opened = [...document.querySelectorAll<HTMLDetailsElement>('article.species details.acc:not([open]), article.species details.byrule:not([open]), article.species details.figures:not([open]), article.species details.sfold:not([open])')];
+      for (const x of opened) {
+        if (x.classList.contains('sfold')) x.dataset.printing = '1';
+        x.open = true;
+      }
       // A map not drawn and a photograph not loaded on this device are left out of the print, with a line saying so and
       // where they are (round 208; the review hand-off's 78.6): a print waits for neither, and printed sea and empty
       // frames. Read once the folds are open.
@@ -402,6 +412,9 @@
     };
     const after = () => {
       for (const x of opened) x.open = false;
+      // The toggles fire after this; the mark stays until they have.
+      const marked = opened.filter((x) => x.dataset.printing);
+      setTimeout(() => { for (const x of marked) delete x.dataset.printing; }, 500);
       opened = [];
       unmark();
       unmark = () => {};
@@ -672,7 +685,7 @@
       const whose = "this habitat's cold floor";
       // Said only to a grower who grows this species in a space: "None of your spaces has a floor set" stood on every page
       // with a climate, for a reader of the reference who may have no space at all (round eighty-four; A13).
-      return p ? { text: `Your ${p.name}, where you grow it, has no "coldest it gets" set. Set it to see how it compares with ${whose}.`, href: `/places/${p.id}`, under: false } : null;
+      return p ? { text: `Your ${p.name}, where you grow it, has no "coldest it gets" set. Set it to see how it compares with ${whose}.`, short: `Your ${p.name}: no "coldest it gets" set`, href: `/places/${p.id}`, under: false } : null;
     }
     const diff = withFloor.c.floorC! - floorC;
     // A difference in the reader's degrees, never through temp() (which adds 32 for °F: a 2 °C gap read as 35.6 °F), and
@@ -680,7 +693,8 @@
     const gap = deltaT(Math.abs(diff), u, 1);
     const by = Number(gap.split(/\s/)[0]) === 0 ? 'the same as' : `${gap} ${diff < 0 ? 'under' : 'over'}`;
     const ref = `this habitat's cold floor, ${temp(floorC, u, 1)} (one night in a hundred colder, NASA POWER)`;
-    return { text: `Your ${withFloor.l.name}: ${withFloor.c.floorHeld ? 'held at' : 'coldest it gets'} ${temp(withFloor.c.floorC!, u, 1)}, ${by} ${ref}.`, href: `/places/${withFloor.l.id}`, under: diff < 0 && Number(gap.split(/\s/)[0]) !== 0 };
+    // Round 265 (item 2): `short`, the same comparison and figures for the compare row's one line.
+    return { text: `Your ${withFloor.l.name}: ${withFloor.c.floorHeld ? 'held at' : 'coldest it gets'} ${temp(withFloor.c.floorC!, u, 1)}, ${by} ${ref}.`, short: `Your ${withFloor.l.name}: ${by} the habitat's cold floor`, href: `/places/${withFloor.l.id}`, under: diff < 0 && Number(gap.split(/\s/)[0]) !== 0 };
   });
   // What the distribution source said when no native region is listed: its own answer, never "did not answer" for an
   // answer (round fifty-nine; the round forty-one review, 2: an answer listing only introduced or extinct regions, or a
@@ -728,8 +742,90 @@
   const groundM = $derived(d.climate.status === 'ok' ? elevationOf(d.climate.src.elevation) : null);
   const youFirst = <T extends { slug: string }>(xs: T[]): T[] => [...xs.filter((x) => grownSlugs.has(x.slug)), ...xs.filter((x) => !grownSlugs.has(x.slug))];
   const markerHow = (how: string) => (how.toLowerCase().startsWith('the map marker: ') ? how.charAt(0).toUpperCase() + how.slice(1) : `The map marker: ${how}`);
+  // Round 265 (UX-3's round 109, item 4): each section's closed line on a phone, by its own rule (closed-lines.ts).
+  const lines = $derived(
+    closedLines(
+      {
+        family: d.name.family ?? null,
+        native: d.distribution.native.map((r) => unitName(r.name)),
+        asCultigen,
+        record:
+          d.climate.status === 'ok' && d.climate.extremes
+            ? { lowC: d.climate.extremes.minAbs, year: lowYear(d.climate.extremes.minAbs, d.climate.extremes.lows), frost: frostWording(d.climate.extremes) }
+            : null,
+        seasonLead: seasonRow?.plain?.closed ?? null,
+        site: site.current ? (site.current.name ?? 'your site') : null,
+        photos: photos.length,
+        near: data.near.length,
+        genus: genusName,
+        siblings: data.siblingCount ?? 0,
+        otherNames: synonyms.length,
+        registers: Object.keys(d.links).length,
+        works: d.literatureCounts?.total ?? papers.length,
+        firstDecade: d.literatureCounts?.decades[0]?.[0] ?? null
+      },
+      (c) => temp(c, u, 1)
+    )
+  );
+  /** Round 265 (item 6): reports and no guide, the row's line: the count and the settings they were grown in. */
+  function growersLine(cards: Array<{ report: unknown }>): string | null {
+    if (!cards.length) return null;
+    const settings = [...new Set(cards.map((c) => settingWords(String((c.report as { setting?: string }).setting ?? ''))).filter(Boolean))];
+    return `${cards.length} report${cards.length === 1 ? '' : 's'}${settings.length ? ` · ${settings.join(', ')}` : ''}`;
+  }
+  // Round 265 (item 7): the record's card. The records in the facts' own words, the sources that answered as the record
+  // lists them (RecordParts' "Where each figure comes from"), and whether the editor's desk takes a problem.
+  const recordWords = $derived.by(() => {
+    const o = d.occurrences, lab = o.rangeTested === false || !d.distribution.native.length || cultigen ? 'Records' : 'Wild records';
+    if (o.nOpenInRange || o.nRestrictedInRange) return `${lab}: ${(o.nOpenInRange + o.nRestrictedInRange).toLocaleString('en-GB')} ${o.rangeTested === false ? 'georeferenced' : 'in range'}, ${o.nOpenInRange.toLocaleString('en-GB')} open`;
+    if (unchecked) return `${lab}: not asked`;
+    if (['refused', 'error'].includes(d.upstream['gbif.occurrences']?.status ?? '')) return `${lab}: not checked`;
+    return `${lab}: none ${o.rangeTested === false ? 'georeferenced' : 'in range'}`;
+  });
+  const recordSources = $derived([...new Set(Object.entries(d.upstream).flatMap(([src, up]) => (registerRow(src, up, d as never).status === 'ok' ? [UPSTREAM_NAME[src] ?? src] : [])))]);
+  let deskOpen = $state(false);
+  onMount(() => { void import('$lib/growers/client').then(({ postingOpen }) => postingOpen()).then((o) => { deskOpen = o.open; }).catch(() => {}); }); // the desk unanswered: its link and form stay out, as when it is closed
+  /** Round 265 (item 2): the reader's plants of this species growing now, for the compare row. */
+  const growingN = $derived(collection.ready ? mine.filter((a) => a.status === 'growing').length : 0);
+  /** Round 265 (item 10): whether every section is open, read from the folds as they stand (a toggle reaches the article
+   * by capture: it does not bubble). */
+  let allOpen = $state(false);
+  const foldsOf = () => [...document.querySelectorAll<HTMLDetailsElement>('article.species details.sfold')].filter((x) => x.getClientRects().length > 0);
+  const readAll = () => { const f = foldsOf(); allOpen = f.length > 0 && f.every((x) => x.open); };
+  function openAll() {
+    const to = !allOpen;
+    for (const x of foldsOf()) if (x.open !== to) x.open = to;
+    allOpen = to;
+    if (!to) document.getElementById('open-all')?.scrollIntoView({ block: 'nearest' });
+  }
+  onMount(() => {
+    readAll();
+    const art = document.querySelector('article.species');
+    art?.addEventListener('toggle', readAll, true);
+    return () => art?.removeEventListener('toggle', readAll, true);
+  });
+  /** Round 265 (item 8): Cultivation with no habitat climate and nothing else in it. */
+  const cultQuiet = $derived(d.climate.status !== 'ok' && !sheet.arch && !gReports && !writeSites.length);
 </script>
 
+{#snippet yearStrip()}
+  <!-- Round 265 (board 22a): the year's closed row, the section's own monthly medians as a strip, in its months. -->
+  {#if d.climate.status === 'ok' && d.climate.months.length === 12}<YearStrip months={d.climate.months} shift={myShift} words={sheet.year?.shiftable ? 'days, nights and rain by month, your months' : 'days, nights and rain by month, the habitat\'s own months'} />{/if}
+{/snippet}
+{#snippet recordCard()}
+  <!-- Round 265 (UX-3's round 109, item 7): the record is never behind a click. The card under its heading on a phone, in
+       the record's own words; the full record opens under it. -->
+  <p class="rc1">Every figure on this page names its source and the day it was read.</p>
+  <p class="small" id="record-card-records">{recordWords}{#if recordSources.length}. Read for this page: {recordSources.join(' · ')}{/if}.</p>
+  <p class="small muted">Page built {localDateOf(d.built) ?? d.built}{changedAfter ? `, changed ${changedAfter}` : ''}</p>
+  <p class="small"><a href="#cite-h" class="hit">Cite this page</a>{' · '}<a href="/api/dossier/{d.key}" class="hit">The page's data</a>{#if deskOpen}{' · '}<a href="#page-problem" class="hit">Report a problem</a>{/if}</p>
+{/snippet}
+{#snippet decadeBars()}
+  <!-- Round 265 (UX-3's round 109, item 4): Literature's closed row, works by decade as bars; the section holds the counts. -->
+  {@const dec = d.literatureCounts?.decades ?? []}
+  {@const top = Math.max(1, ...dec.map(([, k]) => k))}
+  <svg class="decbars" viewBox="0 0 {dec.length * 10} 24" preserveAspectRatio="none" aria-hidden="true">{#each dec as [y, k], i (y)}<rect x={i * 10 + 1} y={24 - Math.max(1, (k / top) * 24)} width="8" height={Math.max(1, (k / top) * 24)} />{/each}</svg>
+{/snippet}
 {#snippet more(k: string, n: number)}{#if n > FOLD_AT}{' '}<button type="button" class="linkish foldbtn" aria-expanded={!!listsOpen[k]} onclick={() => (listsOpen = { ...listsOpen, [k]: !listsOpen[k] })}>{listsOpen[k] ? 'fewer' : `${n - FOLD_AT} more`}</button>{/if}{/snippet}
 {#snippet rel(c: (typeof data.near)[number])}
   <!-- Round 250 (compare from browse, REVIEW 77.10): each tile has Compare under it, which puts the species in the tray. -->
@@ -861,12 +957,20 @@
     <div class="sixw">
       {#if glance}
         <!-- Round 194: the six's figures by one reading of the record (`sixPropsOf`), as the front page draws its lead's. -->
-        <HabitatLine {...sixPropsOf(d)!} back="/species/{d.slug}" year={sheet.year} {readerLat} units={u} fewHref="#few-records" href="#s-climate" coldHref={extremesShown ? '#hardiness' : '#s-climate'} />
+        <HabitatLine {...sixPropsOf(d)!} recordHref="#s-facts" back="/species/{d.slug}" year={sheet.year} {readerLat} units={u} fewHref="#few-records" href="#s-climate" coldHref={extremesShown ? '#hardiness' : '#s-climate'} />
       {:else}
         <!-- No habitat climate: the band says the state and why, in the Climate section's words (round 103; rule 2). -->
         <HabitatLine months={[]} units={u} state={d.climate.status === 'pending' ? 'pending' : 'none'} why={climWhy} genus={genusClimate} />
       {/if}
     </div>
+    {#if glance}
+      <!-- Round 265 (UX-3's round 109, item 2): one row under the units switch, every width, to Cultivation. Two lines from the
+           first paint; only its words change when the reader's place and plants are read. -->
+      <div class="cmprow" id="compare-row">
+        <a class="cmpmain" href="#s-cultivation">Compare with where you grow</a>
+        {#if growingN}<a class="cmpsub cmpmine" href="/plants?q={encodeURIComponent(d.name.scientific)}">You grow {growingN === 1 ? 'one' : growingN} of these ›</a>{:else if placeLine}<span class="cmpsub">{placeLine.short}</span>{:else}<span class="cmpsub">Outdoors, a greenhouse, a windowsill or under lights</span>{/if}
+      </div>
+    {/if}
   {/if}
   <div class="lead">
     <!-- Round 114 (SPECIES 18 d): the six answers read aloud, fixed sentences filled from the page's figures, each figure's
@@ -877,7 +981,8 @@
            which gave such a page no block; its title and description are as round 18 d left them. -->
       <section class="brief" aria-labelledby="from-h"><h2 id="from-h" class="brief-h">Where it is from</h2><p class="brieftext">Native to <b>{fromLine.places}</b>.{#if fromLine.kew}{' '}In Kew's words: {fromLine.kew}.{/if}</p><p class="briefsrc">{fromLine.src}</p></section>
     {/if}
-    {#if brief}<section class="brief" aria-labelledby="brief-h"><h2 id="brief-h" class="brief-h">Habitat in brief</h2><p class="brieftext">{#each brief.runs as r, i (i)}{#if r.i}<i>{r.t}</i>{:else if r.b}<b>{r.t}</b>{:else}{r.t}{/if}{/each}</p><p class="briefsrc">{brief.sources.join(' · ')}</p></section>{/if}
+    {#if brief}<section class="brief" aria-labelledby="brief-h"><h2 id="brief-h" class="brief-h">Habitat in brief</h2>{#snippet runsOf(rs: typeof brief.runs)}{#each rs as r, i (i)}{#if r.i}<i>{r.t}</i>{:else if r.b}<b>{r.t}</b>{:else}{r.t}{/if}{/each}{/snippet}{#if briefParts?.rest.length}<!-- Round 265 (item 3): under 700 px the first sentence, whole, then "more": a checkbox laid over its word, so the word is
+         what a finger and the keyboard reach (no script, no flash). --><p class="brieftext">{@render runsOf(briefParts.first)}<span class="brest">{' '}{@render runsOf(briefParts.rest)}</span>{' '}<label class="briefml"><input type="checkbox" id="brief-more" class="briefmore" aria-label="Show the rest of the brief" /><span aria-hidden="true">more</span></label></p>{:else}<p class="brieftext">{@render runsOf(brief.runs)}</p>{/if}<p class="briefsrc">{brief.sources.join(' · ')}</p></section>{/if}
     <!-- The one filled button, the reader's own plants beside it, and the other verbs as quiet links (round fifty, 3; round 156). -->
     <div class="acts">
       <a class="btn pri" href="/plants/new?{addQuery}" onclick={(e) => addLeavesExample(e, `/plants/new?${addQuery}`)}>{collection.ready && mine.length ? 'Add another' : 'Add one to my plants'}</a>
@@ -922,7 +1027,10 @@
        revision, day and any redirect a tap away; at the right Family, Described by, Native to with Kew's file, the life form
        in Kew's words and the group, each only where held. -->
   <section class="whatsec sband b-plain" aria-labelledby="s-summary">
-    <h2 class="sec" id="s-summary">What it is</h2>
+    <!-- Round 265 (item 10): one link for the whole page at once, under 700 px. Each section it opens or closes is kept as
+         the reader's own choice (item 9). -->
+    <p class="openall"><button type="button" class="linkish" id="open-all" onclick={openAll}>{allOpen ? 'Close all sections' : 'Open all sections'}</button></p>
+    <Fold id="s-summary" line={lines.what} anchors={['summary-source', 'summary-conserve', 'group-chip', 'kew-cited', 's-genus']}>{#snippet heading()}What it is{/snippet}
     <div class="whatcols" class:nosum={!d.summary && !refused('wikipedia')}>
       {#if d.summary || refused('wikipedia')}<div class="whatq">
         {#if d.summary}<p class="whattext">{whatCut.head}{#if whatCut.rest}{' '}<span id="what-rest" hidden={!whatOpen}>{whatCut.rest}</span>{' '}<button type="button" class="linkish" aria-expanded={whatOpen} aria-controls="what-rest" onclick={() => (whatOpen = !whatOpen)}>{whatOpen ? 'less' : 'more'}</button>{/if}</p>
@@ -938,12 +1046,14 @@
         <div><dt>Native to</dt><dd>{#if d.distribution.native.length}{#each d.distribution.native as r, i (r.name)}<span class="foldrest" hidden={i >= FOLD_AT && !listsOpen.native}>{i ? ', ' : ''}{#if regionHref(r.name)}<a class="hit" href={regionHref(r.name)}>{unitName(r.name)}</a>{:else}{unitName(r.name)}{/if}</span>{/each}{@render more('native', d.distribution.native.length)}{asCultigen}{#if (d.name as { kew?: { file?: string } }).kew?.file}<span class="src">{' · '}Kew's World Checklist, file of {(d.name as { kew?: { file?: string } }).kew?.file}</span>{:else}<span class="src">{' · '}{d.distribution.source}</span>{/if}{:else}<span class="src">{distWords}</span>{/if}</dd></div>
         {#if d.distribution.kew?.lifeform}<div><dt>Life form</dt><dd>“{d.distribution.kew.lifeform}”<span class="src">{' · '}in Kew's words</span></dd></div>{/if}
         {#if sheet.arch}<div><dt>Group</dt><dd><a class="grouped hit" id="group-chip" href="#s-cultivation">{groupLine(sheet.arch)}</a></dd></div>{/if}
-        {#if !(collection.ready && mine.length)}<div><dt>Your plants</dt><dd><a class="hit" href="/plants/new?{addQuery}" onclick={(e) => addLeavesExample(e, `/plants/new?${addQuery}`)}>Add one</a>{#if data.siblings.length || data.near.length}{' · '}<a class="hit" href="#s-related">related species</a>{/if}</dd></div>{/if}
+        <!-- Round 265: the row stays when the record is read, and says what it holds; it was taken out for a reader with the
+             plant, about 2.5 s after load under WebKit's load, and everything below it moved up 62 px (r257d's click met the
+             section where the button had been). -->
+        <div id="your-plants-row"><dt>Your plants</dt><dd>{#if collection.ready && mine.length}<a class="hit" href="/plants?q={encodeURIComponent(d.name.scientific)}">{mine.length === 1 ? 'One' : mine.length} in your record</a>{' · '}<a class="hit" href="/plants/new?{addQuery}" onclick={(e) => addLeavesExample(e, `/plants/new?${addQuery}`)}>Add another</a>{:else}<a class="hit" href="/plants/new?{addQuery}" onclick={(e) => addLeavesExample(e, `/plants/new?${addQuery}`)}>Add one</a>{/if}{#if data.siblings.length || data.near.length}{' · '}<a class="hit" href="#s-related">related species</a>{/if}</dd></div>
       </dl>
     </div>
     {#if cited}<p class="small muted" id="kew-cited">{cited}</p>{/if}
-  </section>
-
+    <!-- Round 265 (UX-3's round 109, item 4): the loose block between sections, "About the genus", sits inside What it is. -->
   {#if data.genusRecord?.status === 'ok' && data.genusRecord.summary && !genusRepeats}
     <h2 class="sec" id="s-genus">About the genus · <i>{genusName}</i></h2>
     <div class="sumbody"><p>{genusExcerpt?.text}{#if genusExcerpt?.more}{' '}<a class="more hit" href={data.genusRecord.summary.url} rel="noopener">More on Wikipedia ›</a>{/if}</p></div>
@@ -955,6 +1065,9 @@
     <h2 class="sec" id="s-genus">About the genus · <i>{genusName}</i></h2>
     <div class="notice"><b>{gst === 'skipped' ? 'Not asked.' : 'Not checked.'}</b> Wikipedia {notAnswered(gst)} for the genus when this page was built. Not a statement that it has no article.</div>
   {/if}
+    </Fold>
+  </section>
+
 
 
   {#if d.upstream['gbif.accepted']?.detail}
@@ -968,7 +1081,9 @@
   {#if d.climate.status === 'ok'}
     <!-- The habitat's hardiness, its two scales beside "neither is a tested hardiness of the plant"; the grower's own place
          against the cold floor under it (round fifty, 3; under the figures until round 106). -->
-    <Hardiness hardiness={d.hardiness} {extremesShown} {zoneWhy} units={u} extremes={d.climate.extremes ?? null} cellElevation={d.climate.status === 'ok' ? (d.climate.src.elevation ?? null) : null} snowDays={d.climate.status === 'ok' ? (d.climate.snowDays ?? null) : null} freezeThaw={d.climate.status === 'ok' ? (d.climate.freezeThaw ?? null) : null} />
+    {#if extremesShown || zoneWhy}<Fold id="s-cold" hid="hard-t" hclass="hsec" line={lines.cold} anchors={['hardiness', 'rhs-night', 'zone-why']}>{#snippet heading()}How cold it gets{/snippet}
+        <Hardiness heading={false} hardiness={d.hardiness} {extremesShown} {zoneWhy} units={u} extremes={d.climate.extremes ?? null} cellElevation={d.climate.status === 'ok' ? (d.climate.src.elevation ?? null) : null} snowDays={d.climate.status === 'ok' ? (d.climate.snowDays ?? null) : null} freezeThaw={d.climate.status === 'ok' ? (d.climate.freezeThaw ?? null) : null} />
+    </Fold>{/if}
     {#if placeLine}
       <a class="placeline" class:warn={placeLine.under} href={placeLine.href}>{placeLine.text}<span class="chev">›</span></a>
     {/if}
@@ -995,7 +1110,7 @@
   <section class="sband b-plain">
   <!-- Round 158 (the look hand-off's 52): "The year at the habitat", its subtitle naming the source, its period and the
        count of cells; the units switch is in the panel's one toolbar. -->
-  <h2 class="sec" id="s-climate">The year at the habitat</h2>
+  <Fold id="s-climate" line={lines.year} picture={yearStrip} anchors={['one-chart-fold', 'year-lines', 'climate-class-fold', 'climate-sub', 'coarse-records', 'few-records', 'year-hemi']}>{#snippet heading()}The year at the habitat{/snippet}
     <p class="secsub" id="climate-sub">The median of each month across the range, with the 10th to 90th percentile shaded. CHELSA V2.1, 1981–2010 · {d.climate.cells.toLocaleString('en-GB')} {coarse ? 'areas' : 'cells'}.</p>
     {#if coarse}<p class="notice small" id="coarse-records">{coarseSentence(coarse, d.climate.records)} <a class="help" href="/about/how#coarse">The rule</a>.</p>{/if}<!-- round 108 -->
     {#if few}<p class="notice small" id="few-records">{fewRecordsSentence(few, kewArea)} <a class="help" href="/about/how#few">The rule</a>.</p>{/if}<!-- linked to its rule, as the other notices are (round eighty-six; review P's P11) -->
@@ -1052,10 +1167,29 @@
       Normals: {srcWords(d.climate.src.normals)}. Across the range: {srcWords(rangeWords(d.climate.src.envelope))}.{#if d.climate.src.extremes}{' '}Extremes: {srcWords(d.climate.src.extremes)}.{/if}{#if d.climate.src.elevation}{' '}Elevation: {srcWords(d.climate.src.elevation, u)}.{/if}
       </div>
     </details>
+  </Fold>
   </section>
   {/if}
+  {#snippet evidenceBody()}
+
+    <summary>Evidence used, and what was left out</summary>
+  <div class="factgrid" id="evidence-grid">
+    <!-- Round 117 (SPECIES 22): the ground, as the Ground answer gives it, with what is not read yet (rule 2). -->
+    {#if d.climate.status === 'ok'}<div class="wide" id="ground"><b>Ground</b>{#if groundM != null}{groundM.toLocaleString('en-GB')}&nbsp;m, the elevation of the typical cell<span class="small muted">{' · '}ETOPO 2022, the cell's mean</span>{:else}Not in this page's record{/if}<span class="small muted">{' · '}{#if d.climate.status === 'ok' && d.climate.elevationRange}the range across the cells is above{:else}the range across the cells: not in the reference yet{/if}</span></div>{/if}
+    <div class:wide={longRange}><b>Native</b>{#if d.distribution.native.length}{d.distribution.native.map((r) => unitName(r.name)).join(', ')}{#if cultigen}{asCultigen}<span class="small muted" id="cultigen-note">{' · '}Kew's World Checklist lists it only as a cultigen (its words below): the region is where the crop comes from, not a wild range</span>{/if}{#if d.distribution.verified === false}<span class="small muted">{' · '}stated native by a national checklist, not by WCVP: unverified</span>{/if}{:else if d.distribution.reported?.length}<span class="muted">Not verified.</span><span class="small muted">{' '}Reported present (native status not stated): {d.distribution.reported.map((r) => unitName(r.name)).join(', ')}</span>{:else}{distWords}{/if}{#if d.distribution.introduced.length}<span class="small muted">{' · '}introduced: {#if d.distribution.introduced.length > FOLD_AT}{d.distribution.introduced.length} regions, <a href="#introduced">listed above</a>{:else}{d.distribution.introduced.map((r) => unitName(r.name)).join(', ')}{/if}</span>{/if}{#if d.distribution.native.length || d.distribution.introduced.length || d.distribution.reported?.length}<span class="small muted" id="units-note">{' · '}{UNITS_NOTE} (<a class="help" href="/about/how#regions">how</a>).</span>{/if}</div>
+    {#if d.centroid}<div class:wide={longRange}><b>Map marker</b>{d.centroid.lat}, {d.centroid.lon}<span class="small muted">{' · '}in the densest population, {d.centroid.n} records ({Math.round(d.centroid.share * 100)}% of {noWild ? 'them' : 'those in range'})</span></div>{/if}
+    <!-- A range Kew files under another of the species' names says which (round sixty-eight). -->
+    {#if d.distribution.doubtful?.length}<div class:wide={longList(d.distribution.doubtful.length)}><b>Doubtfully present in</b>{d.distribution.doubtful.map((r) => unitName(r.name)).join(', ')}<span class="small muted">{' · '}recorded by WCVP as doubtfully present: not part of the range records are tested against</span></div>{/if}
+    {#if d.distribution.extinct?.length}<div class:wide={longList(d.distribution.extinct.length)}><b>Extinct in</b>{d.distribution.extinct.map((r) => unitName(r.name)).join(', ')}<span class="small muted">{' · '}recorded as extinct by WCVP: history, not habitat; no records are tested against these regions</span></div>{/if}
+    {#if d.distribution.kew?.lifeform || d.distribution.kew?.climate}<div class="wide"><b>Kew's description</b>{[d.distribution.kew.lifeform, d.distribution.kew.climate].filter(Boolean).map((t) => `“${t}”`).join(' · ')}<span class="small muted">{' · '}quoted from WCVP, RBG Kew (CC BY 4.0); not derived here</span></div>{/if}
+    <div class="wide"><b>Evidence used</b>{evidence.text}{#if d.occurrences.nVague}{' '}{d.occurrences.nVague} in-range record{d.occurrences.nVague === 1 ? ' is' : 's are'} placed only roughly (to worse than 10&nbsp;km, or with no stated accuracy) and stay{d.occurrences.nVague === 1 ? 's' : ''} on the map but out of the climate (<a class="help" href="/about/how#records">which records count</a>).{/if}</div>
+    {#if d.distribution.native.length && !d.distribution.boxes.length}<div><b>Range source</b>{d.distribution.source}: {wide ? `${wideRangeSaid(wide)}, so records are not tested against it` : 'country level only, so records are not tested against it'}.</div>{/if}
+    <!-- The other GBIF keys the records come from, each named with its Kew reading and its source (round seventy-three; K). -->
+    {#if otherKeys.length}<div class="wide" id="other-keys"><b>Other GBIF keys</b>{#each otherKeys as k (k.key)}<span class="otherkey">Records also from GBIF's key <a href="https://www.gbif.org/species/{k.key}" rel="noopener">{k.key}</a> ({k.name}): {readerWords(k.kew)}; {k.n.toLocaleString('en-US')} record{k.n === 1 ? '' : 's'}, from {fromWords(k.from)}{#if k.left}; <span class="keyleft">{leftWords(k.left)}</span>{/if}.</span>{/each}</div>{/if}
+  </div>
+  {/snippet}
   <section class="sband b-green">
-  <h2 class="sec" id="s-habitat">{noWild ? 'Where it is recorded' : 'Where it grows wild'}</h2>
+  <Fold id="s-habitat" line={lines.wild} anchors={['evidence-fold', 'introduced', 'kew-area', 'range-caption']}>{#snippet heading()}{noWild ? 'Where it is recorded' : 'Where it grows wild'}{/snippet}
   {#if d.distribution.native.length}<p class="secsub">Native to {placesPhrase(d.distribution.native.map((r) => unitName(r.name)))}{asCultigen}, as Kew&rsquo;s World Checklist records it.{#if d.occurrences.nOpenInRange}{' '}Dots are the openly licensed records inside that range.{/if}</p>{/if}
   <!-- Round 159 (the look hand-off's 53): the records' map larger at the left with one line under it; at the right the small
        world map, the range in Kew's words and a short list (Kew's climate, the elevation across the cells as a strip, the
@@ -1104,24 +1238,6 @@
     <p class="small muted" id="kew-keys-records">{kewKeysSentence(d.occurrences.keys)} <a class="help" href="/about/how#no-gbif-key">How</a>.</p>
   {/if}
   <!-- Open (a fixed attribute, set once: a live one shut the fold again after a reader opened it) where it says a source was not asked or did not answer, or that no record counts: rule 2's statements are not folded away. -->
-  {#snippet evidenceBody()}
-
-    <summary>Evidence used, and what was left out</summary>
-  <div class="factgrid" id="evidence-grid">
-    <!-- Round 117 (SPECIES 22): the ground, as the Ground answer gives it, with what is not read yet (rule 2). -->
-    {#if d.climate.status === 'ok'}<div class="wide" id="ground"><b>Ground</b>{#if groundM != null}{groundM.toLocaleString('en-GB')}&nbsp;m, the elevation of the typical cell<span class="small muted">{' · '}ETOPO 2022, the cell's mean</span>{:else}Not in this page's record{/if}<span class="small muted">{' · '}{#if d.climate.status === 'ok' && d.climate.elevationRange}the range across the cells is above{:else}the range across the cells: not in the reference yet{/if}</span></div>{/if}
-    <div class:wide={longRange}><b>Native</b>{#if d.distribution.native.length}{d.distribution.native.map((r) => unitName(r.name)).join(', ')}{#if cultigen}{asCultigen}<span class="small muted" id="cultigen-note">{' · '}Kew's World Checklist lists it only as a cultigen (its words below): the region is where the crop comes from, not a wild range</span>{/if}{#if d.distribution.verified === false}<span class="small muted">{' · '}stated native by a national checklist, not by WCVP: unverified</span>{/if}{:else if d.distribution.reported?.length}<span class="muted">Not verified.</span><span class="small muted">{' '}Reported present (native status not stated): {d.distribution.reported.map((r) => unitName(r.name)).join(', ')}</span>{:else}{distWords}{/if}{#if d.distribution.introduced.length}<span class="small muted">{' · '}introduced: {#if d.distribution.introduced.length > FOLD_AT}{d.distribution.introduced.length} regions, <a href="#introduced">listed above</a>{:else}{d.distribution.introduced.map((r) => unitName(r.name)).join(', ')}{/if}</span>{/if}{#if d.distribution.native.length || d.distribution.introduced.length || d.distribution.reported?.length}<span class="small muted" id="units-note">{' · '}{UNITS_NOTE} (<a class="help" href="/about/how#regions">how</a>).</span>{/if}</div>
-    {#if d.centroid}<div class:wide={longRange}><b>Map marker</b>{d.centroid.lat}, {d.centroid.lon}<span class="small muted">{' · '}in the densest population, {d.centroid.n} records ({Math.round(d.centroid.share * 100)}% of {noWild ? 'them' : 'those in range'})</span></div>{/if}
-    <!-- A range Kew files under another of the species' names says which (round sixty-eight). -->
-    {#if d.distribution.doubtful?.length}<div class:wide={longList(d.distribution.doubtful.length)}><b>Doubtfully present in</b>{d.distribution.doubtful.map((r) => unitName(r.name)).join(', ')}<span class="small muted">{' · '}recorded by WCVP as doubtfully present: not part of the range records are tested against</span></div>{/if}
-    {#if d.distribution.extinct?.length}<div class:wide={longList(d.distribution.extinct.length)}><b>Extinct in</b>{d.distribution.extinct.map((r) => unitName(r.name)).join(', ')}<span class="small muted">{' · '}recorded as extinct by WCVP: history, not habitat; no records are tested against these regions</span></div>{/if}
-    {#if d.distribution.kew?.lifeform || d.distribution.kew?.climate}<div class="wide"><b>Kew's description</b>{[d.distribution.kew.lifeform, d.distribution.kew.climate].filter(Boolean).map((t) => `“${t}”`).join(' · ')}<span class="small muted">{' · '}quoted from WCVP, RBG Kew (CC BY 4.0); not derived here</span></div>{/if}
-    <div class="wide"><b>Evidence used</b>{evidence.text}{#if d.occurrences.nVague}{' '}{d.occurrences.nVague} in-range record{d.occurrences.nVague === 1 ? ' is' : 's are'} placed only roughly (to worse than 10&nbsp;km, or with no stated accuracy) and stay{d.occurrences.nVague === 1 ? 's' : ''} on the map but out of the climate (<a class="help" href="/about/how#records">which records count</a>).{/if}</div>
-    {#if d.distribution.native.length && !d.distribution.boxes.length}<div><b>Range source</b>{d.distribution.source}: {wide ? `${wideRangeSaid(wide)}, so records are not tested against it` : 'country level only, so records are not tested against it'}.</div>{/if}
-    <!-- The other GBIF keys the records come from, each named with its Kew reading and its source (round seventy-three; K). -->
-    {#if otherKeys.length}<div class="wide" id="other-keys"><b>Other GBIF keys</b>{#each otherKeys as k (k.key)}<span class="otherkey">Records also from GBIF's key <a href="https://www.gbif.org/species/{k.key}" rel="noopener">{k.key}</a> ({k.name}): {readerWords(k.kew)}; {k.n.toLocaleString('en-US')} record{k.n === 1 ? '' : 's'}, from {fromWords(k.from)}{#if k.left}; <span class="keyleft">{leftWords(k.left)}</span>{/if}.</span>{/each}</div>{/if}
-  </div>
-  {/snippet}
   {#if unchecked || ['refused', 'error'].includes(d.upstream['gbif.occurrences']?.status ?? '') || !(d.occurrences.nOpenInRange || d.occurrences.nRestrictedInRange)}
   <details class="figures" id="evidence-fold" open>{@render evidenceBody()}</details>
   {:else}
@@ -1135,10 +1251,15 @@
       <div class="whybody">{rangeWords(markerHow(d.centroid.how))}. Records outside the native range, living specimens and records marked introduced are not used; <a class="help" href="/about/how#records">which records count</a>.</div>
     </details>
   {/if}
+  </Fold>
   </section>
   <section class="sband b-sunk" id="s-act-growing">
   <p class="actlab" aria-hidden="true">Growing it</p>
-  <h2 class="sec" id="s-cultivation">Cultivation</h2>
+  <!-- Round 265 (item 8): with no habitat climate there is nothing to compare; on a phone the section is one quiet line
+       when it holds nothing else, and otherwise a row that says so. Desktop is as it was. -->
+  {#if cultQuiet}<p class="quietline" id="cultivation-quiet">Growing it · no habitat climate to compare</p>{/if}
+  <div class="cfold" class:quiet={cultQuiet}>
+  <Fold id="s-cultivation" line={d.climate.status === 'ok' ? lines.growing : 'No habitat climate to compare'}>{#snippet heading()}Cultivation{/snippet}
   <!-- Round 210 (the review hand-off's 80, mocks 4a and 4b): four comparisons, the habitat's figures beside the reader's
        site and spaces; the rule-read cards fold under one line below them. -->
   <p class="secsub">The habitat&rsquo;s figures set beside where you grow it: your site, or a space you keep. Two sets of figures, side by side.</p>
@@ -1198,9 +1319,32 @@
       <p class="small writesites" id="where-growers-write"><b>Where growers write about this species:</b> {#each writeSites as w, i (w.id)}{#if i}{' · '}{/if}<a href={w.url} rel="noopener" data-site={w.id}>search {w.who}</a>{/each}. Searches of other sites for this name; what they hold is theirs, and this page takes nothing from them (<a class="help" href="/about/how#where-growers-write">which sites, and why</a>).</p>
     {/if}
   </div>
+  </Fold>
+  </div>
   </section>
   <section class="sband b-warm">
-  {#if d.key && data.growers}<FromGrowers cards={data.growers.cards} guide={data.growers.guide} speciesKey={d.key} speciesName={d.name.scientific} gbifKey={d.ids.gbif ?? null} slug={d.slug} temp={(c) => temp(c, u, 1)} tallies={data.growers.tallies ?? {}} habitat={growHabitat} relatives={data.growers.relatives ?? null} />{/if}
+  {#if d.key && data.growers}
+    <!-- Round 265 (UX-3's round 109, item 6): on a phone, a guide's card shows open under the row; reports alone are a row with
+         their count and settings; neither is one quiet line in the section's place. Desktop is as it was. -->
+    {@const gc = data.growers.cards ?? []}
+    {@const quiet = !data.growers.guide && !gc.length}
+    {#if quiet}<p class="quietline" id="growers-quiet">From growers · no guide or report yet · <a href="/growers/write?species={d.slug}">Write the first</a></p>{/if}
+    <div class="gfold" class:quiet>
+      <Fold id="s-growers" line={data.growers.guide ? null : growersLine(gc)}>{#snippet heading()}From growers{/snippet}
+        <FromGrowers heading={false} cards={data.growers.cards} guide={data.growers.guide} speciesKey={d.key} speciesName={d.name.scientific} gbifKey={d.ids.gbif ?? null} slug={d.slug} temp={(c) => temp(c, u, 1)} tallies={data.growers.tallies ?? {}} habitat={growHabitat} relatives={data.growers.relatives ?? null} />
+      </Fold>
+      {#if data.growers.guide}{@const g = data.growers.guide}
+        <div class="gopen" id="growers-guide-open">
+          <p class="gcov">{g.covers?.rank === 'genus' ? `A guide to the genus ${g.covers.name}` : g.covers?.rank === 'family' ? `A guide to the family ${g.covers.name}` : 'A guide to this species'}</p>
+          <p class="gtitle"><a href="/guides/{g.name}">{g.title}</a></p>
+          <p class="small muted">By {g.by} · {g.updated ?? g.written}</p>
+          {#if g.opening}<p class="gopening">{g.opening}</p>{/if}
+          <p class="small"><a href="/guides/{g.name}" class="hit">Read the guide ›</a></p>
+          <p class="small muted gcount">{gc.length ? `${gc.length} report${gc.length === 1 ? '' : 's'} from growers, in the section` : 'No report from a grower yet'}</p>
+        </div>
+      {/if}
+    </div>
+  {/if}
   <!-- Round 161 (the look hand-off's 55 g): the reader's own notes, one dashed row at the foot of From growers, unlike a
        report's card on purpose: one is private, the other published. Kept on the device, in no count. -->
   <div class="mynotes" id="your-notes">
@@ -1213,7 +1357,9 @@
       <div class="cult">
         <div class="sum"><b>Your own notes</b> <span class="hint">only you see these, on this device; shown on every plant of this species you own</span></div>
         <div class="body">{myTaxon.myNotes}</div><div class="foot"><button class="linkish" onclick={() => openMy(myTaxon?.myNotes ?? '')}>Edit</button></div>
-        <ReplacedNotes kind="taxon" id={d.slug} />
+        <!-- Round 265: it reads only the device's notes and draws nothing before they are read, so it loads once they can be
+             (its script left the page's first download). -->
+        {#if collection.ready}{#await import('$lib/ui/ReplacedNotes.svelte') then { default: ReplacedNotes }}<ReplacedNotes kind="taxon" id={d.slug} />{/await}{/if}
       </div>
     {:else if collection.ready && !oldTaxa.some((x) => x.t?.myNotes)}
       <p class="small muted notesline"><b>Your own notes</b> · only you see these, on this device · none yet. <button class="linkish" onclick={() => openMy('')}>Write a note</button></p>
@@ -1252,7 +1398,7 @@
   {#if photos.length}
     <!-- One photograph or many, its credit and the day it was read are said here (round eighty-six; outside review B's 1:
          Pseudolithos migiurtinus's one photograph had no read day on the page). -->
-    <h2 class="sec" id={myPhotos.length ? 's-photos-open' : 's-photos'}>{myPhotos.length ? 'Open photographs' : photos.length > 1 ? 'Photographs' : 'Photograph'}</h2>
+    <Fold id="s-photos" hid={myPhotos.length ? 's-photos-open' : 's-photos'} anchors={['s-photos', 's-photos-open']} line={lines.photos}>{#snippet heading()}{myPhotos.length ? 'Open photographs' : photos.length > 1 ? 'Photographs' : 'Photograph'}{/snippet}
     <p class="secsub" id="photos-sub">Openly licensed, each with its credit.{#if marksLine(photos)}{' '}{marksLine(photos)}{/if}</p>
     {#if kindsN > 1}
       <!-- Round 159 (the look hand-off's 53): All, In the wild, In cultivation, as their sources mark them (round 115). -->
@@ -1264,6 +1410,7 @@
       </div>
     {/if}
     <Photos {photos} name={d.name.scientific} strip lead upstream={d.upstream} kind={photoKind} />
+    </Fold>
   {:else}
     <!-- Why there is no photograph, here and not as the page's hero (round sixty; visitor 12). -->
     <h2 class="sec" id={myPhotos.length ? 's-photos-open' : 's-photos'}>{myPhotos.length ? 'Open photographs' : 'Photographs'}</h2>
@@ -1287,7 +1434,7 @@
   </section>
   <section class="sband b-plain">
   {#if data.siblings.length || data.near.length || unchecked}
-    <h2 class="sec" id="s-related">Related</h2>
+    <Fold id="s-related" line={lines.related}>{#snippet heading()}Related{/snippet}
     {#if unchecked}
       <!-- No habitat climate, so no nearest one: said, with why (round seventy-nine), in the glossary's word for a state
            that follows from a source not asked, never "None" where a reader scans for a figure (round eighty-five; W13, S9). -->
@@ -1306,10 +1453,11 @@
         {#if data.siblingCount > 12}<a class="reltile more" href="/genus/{genusSlug}"><span>all {data.siblingCount + 1} ›</span></a>{/if}
       </div>
     {/if}
+    </Fold>
   {/if}
   </section>
   <section class="sband b-plain">
-  <h2 class="sec" id="s-registers">Names &amp; registers</h2>
+  <Fold id="s-registers" line={lines.registers}>{#snippet heading()}Names &amp; registers{/snippet}
   <!-- Round 117 (SPECIES 22): the same content in columns on a wide screen, each block whole. -->
   <div class="namecols">
   {#if gbifOwn}
@@ -1346,18 +1494,23 @@
   <div class="srclines"><ChromosomeLine chromosomes={d.chromosomes} /></div>
   {#if d.parents}<Parents parents={d.parents} pages={data.parentPages} units={u} />{/if}
   </div>
+  </Fold>
   </section>
   <!-- Round 186 (the review hand-off's 71.13): no band with nothing in it; a page with no papers drew an empty one, 88 px. -->
+  {#if !papers.length && !litOff}
+    <!-- Round 265 (item 8): on a phone, no work is one quiet line in Literature's place, in the record's words. -->
+    {@const oa = d.upstream['openalex']}
+    <p class="quietline" id="literature-quiet">Literature · {refused('openalex') ? `${oa?.status === 'skipped' ? 'not asked' : 'not checked'}: OpenAlex ${notAnswered(oa?.status)} when this page was built` : `OpenAlex lists no paper naming this species${oa?.at || oa?.asOf ? `, asked ${localDateOf(oa?.asOf ?? oa?.at ?? '') ?? oa?.asOf ?? oa?.at}` : ''}`}</p>
+  {/if}
   {#if (refused('openalex') && !papers.length && !litOff) || papers.length}
-  <section class="sband b-sunk">
+  <section class="sband b-sunk" class:litquiet={!papers.length}>
+  <Fold id="s-research" line={papers.length ? lines.literature : `Not checked: OpenAlex ${notAnswered(d.upstream['openalex']?.status)}`} picture={litNew && papers.length && d.literatureCounts?.decades.length ? decadeBars : undefined}>{#snippet heading()}{litNew && papers.length ? 'Literature' : 'Papers naming this species'}{/snippet}
   {#if refused('openalex') && !papers.length && !litOff}
     <!-- Literature off (round seventy-eight, the owner's decision 2) has no section: nothing is asked, and the record of
          sources says so, "not asked" with why (round eighty-two; the independent review's 23). A source that did not answer is said here. -->
-    <h2 class="sec" id="s-research">Papers naming this species</h2>
     <div class="notice"><b>{d.upstream['openalex']?.status === 'skipped' ? 'Not asked.' : 'Not checked.'}</b> OpenAlex {notAnswered(d.upstream['openalex']?.status)} when this page was built. Not a statement that no paper names this species.</div>
   {/if}
   {#if papers.length && !litNew}
-    <h2 class="sec" id="s-research">Papers naming this species</h2>
     <p class="small muted" style="margin: 0 0 8px">Works whose title or abstract names <i>{d.name.scientific}</i>, most cited first, from OpenAlex (CC0). A mention, not a cultivation source: nothing on this page is drawn from them.</p>
     {#each allPapers ? papers : papers.slice(0, 3) as p}
       <div class="paper"><a href={p.url} rel="noopener">{p.title}</a><div class="meta">{p.authors?.join(', ')}{p.year ? ` (${p.year})` : ''}{p.venue ? ` · ${p.venue}` : ''}</div></div>
@@ -1367,13 +1520,14 @@
 
   {#if litNew && papers.length}
     <!-- Literature (round 133; SPECIES 23): after Names, the works whose title names the species, with a DOI. -->
-    <Literature name={d.name.scientific} papers={papers} counts={d.literatureCounts!} at={d.upstream['openalex']?.at} />
+    <Literature name={d.name.scientific} papers={papers} counts={d.literatureCounts!} at={d.upstream['openalex']?.at} heading={false} />
   {/if}
+  </Fold>
   </section>
   {/if}
   <section class="sband b-plain">
   <!-- The facts that led the page until round fifty, and the sentence about derivation: here, where someone checking the page looks. -->
-  <h2 class="sec" id="s-facts">The record</h2>
+  <Fold id="s-facts" opener="Open the full record" card={recordCard} anchors={['conservation', 'cite-h', 'cite-text', 'page-problem', 'problem-open', 'provenance']}>{#snippet heading()}The record{/snippet}
   <div class="facts">
     <!-- Round 157 (the look hand-off's 51): Family, Described by and Native to are said once, in "What it is". -->
     <!-- "Wild" only of records the rule tested against a native range (round sixty; words 20). -->
@@ -1391,9 +1545,12 @@
     <h2 class="sec" id="cite-h">Cite this page</h2>
     <p class="citetext" id="cite-text">{citeText}</p>
     <p class="small"><button type="button" class="linkish" onclick={copyCite}>{citeCopied ? 'Copied' : 'Copy'}</button> · <a class="hit" href="/api/dossier/{d.key}">The page's data (JSON)</a></p>
-    <PageProblem slug={d.slug} name={d.name.scientific} photos={photos.flatMap((p) => (p.src === 'user' ? [] : [{ src: p.src, id: p.id, credit: p.attribution, thumb: p.thumb }]))} />
+    <!-- Round 265: "Report a problem" is loaded only once the desk is known to be open (it drew nothing before then, and its
+         script left the page's first download to keep it under its ceiling). -->
+    {#if deskOpen}{#await import('$lib/ui/ref/PageProblem.svelte') then { default: PageProblem }}<PageProblem slug={d.slug} name={d.name.scientific} photos={photos.flatMap((p) => (p.src === 'user' ? [] : [{ src: p.src, id: p.id, credit: p.attribution, thumb: p.thumb }]))} />{/await}{/if}
   </section>
   <Provenance dossier={d} datasets={data.datasets} />
+  </Fold>
   </section>
 </article>
 
@@ -1515,6 +1672,8 @@
   nav.tabs .actsep { flex: none; align-self: center; width: 1px; height: 18px; margin: 0 6px; background: var(--rule); }
   nav.tabs .tabn { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: 4px; padding: 0 6px; border-radius: 999px; background: var(--band-warm); color: var(--ink); font-size: var(--fs-xs); }
   @media (max-width: 700px) { nav.tabs .otp { display: none; } }
+  /* Round 265 (item 5): under 700 px the sections' rows are the navigation; the link row is not drawn. */
+  @media (max-width: 700px) { nav.tabs { display: none; } }
   /* Round 157 (the look hand-off's 51): each section on its band, the band the window's width and the content held to the
      page's; a section's title a real h2 at the section size; an act's label in small capitals above its first title. */
   .sband { position: relative; isolation: isolate; padding: var(--pad-section) 0; }
@@ -1526,8 +1685,19 @@
   .b-warm { --bandc: var(--band-warm); }
   .sband.b-plain + .sband.b-plain { padding-top: 0; }
   .sband:empty { display: none; }
-  .species :global(h2.sec) { margin: 32px 0 8px; font-family: var(--ui); font-size: var(--fs-2xl); font-weight: 600; line-height: 1.2; letter-spacing: 0; text-transform: none; color: var(--ink); }
+  /* Round 265 (UX-3's round 109): under 700 px each band holds one row, its own padding inside it; the band's 30 px
+     each way was 660 px down a page of rows. */
+  @media (max-width: 700px) { .sband { padding: 6px 0; } .actlab { margin-top: 6px; } }
+  .species :global(h2.sec), .species :global(h2.hsec) { margin: 32px 0 8px; font-family: var(--ui); font-size: var(--fs-2xl); font-weight: 600; line-height: 1.2; letter-spacing: 0; text-transform: none; color: var(--ink); }
   .sband > :global(h2.sec:first-child), .actlab + :global(h2.sec), .sband > :global(:first-child > h2.sec:first-child) { margin-top: 0; }
+  /* Round 265: a folding section's heading is in its summary; the fold takes the heading's place in the band's spacing. */
+  .species :global(.sfold > summary > h2.sec), .species :global(.sfold > summary > h2.hsec) { margin: 0 0 8px; }
+  .species :global(.sfold) { margin-top: 32px; }
+  .sband > :global(.sfold:first-child), .actlab + :global(.sfold), .sband > :global(:first-child > .sfold:first-child) { margin-top: 0; }
+  @media (max-width: 700px) {
+    .species :global(.sfold > summary > h2.sec), .species :global(.sfold > summary > h2.hsec) { margin: 0; }
+    .species :global(.sfold:not([open])) { margin-top: 0; }
+  }
   .actlab { margin: 0 0 6px; font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); }
   /* What it is: the quotation at the left, the short list at the right. */
   .whatcols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px 48px; }
@@ -1693,7 +1863,7 @@
   /* Anchors land under the top bar and the pinned section row, not beneath them (round sixty; visitor 5). The page's
      own scroll padding already clears the top bar (theme.css, `--bar-h` and 12 px), so the margin clears the section row:
      with the bar counted twice a heading landed 80 px under the row (round eighty-two; the independent review's 19). */
-  h2.sec { scroll-margin-top: 64px; }
+  .species :global(h2.sec), .species :global(h2.hsec) { scroll-margin-top: 64px; } /* round 265: the headings are drawn by Fold */
   /* 44 px under a finger: the section row, the register links and the photograph strip (round sixty; a11y 6). */
   @media (pointer: coarse) {
     /* Round 186 (the review hand-off's 71.10 and 71.11): each half of a chip 44 px tall under a finger, the chip itself as
@@ -1758,4 +1928,44 @@
       details.acc::details-content, details.figures::details-content { content-visibility: visible; display: block; }
     }
   }
+  /* Round 265: Literature's closed row, works by decade. */
+  .decbars { display: block; width: 100%; height: 24px; fill: currentColor; opacity: 0.45; }
+  /* Round 265 (item 6): the guide's card under a closed row, and the quiet line, on a phone only. */
+  .quietline, .gopen { display: none; }
+  @media (max-width: 700px) {
+    .quietline { display: block; margin: 0; padding: 12px 0; color: var(--ink2); font-size: var(--fs-sm); }
+    .gfold.quiet, .cfold.quiet, .litquiet { display: none; }
+    .gopen { display: block; border: 1px solid var(--rule); border-radius: var(--r-ctl); padding: 12px 14px; margin-top: 8px; }
+    :global(.gfold > details.sfold[open] ~ .gopen) { display: none; }
+    .gopen p { margin: 0 0 6px; }
+    .gcov { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink2); }
+    .gtitle { font-weight: 600; }
+  }
+  /* Round 265 (item 7): the record's card. */
+  .rc1 { margin: 0 0 6px; font-weight: 600; }
+  .species :global(.fcard p) { margin: 0 0 6px; }
+  /* Round 265 (item 2): the compare row; the whole row goes to Cultivation, the plants' line to My plants above it. */
+  .cmprow { position: relative; display: grid; gap: 2px; margin: 12px 0 0; padding: 10px 40px 10px 14px; border: 1px solid var(--rule); border-radius: var(--r-ctl); min-height: calc(2 * 1.45em + 20px); align-content: center; }
+  .cmprow::after { content: '›'; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--ink3); font-size: 1.25rem; }
+  .cmpmain { font-weight: 600; color: var(--ink); text-decoration: none; }
+  .cmpmain::after { content: ''; position: absolute; inset: 0; } /* the whole row is the link's target (r247b reads ::after) */
+  .cmpsub { color: var(--ink2); font-size: var(--fs-sm); line-height: 1.45; }
+  .cmpmine { position: relative; z-index: 1; }
+  /* Round 265 (item 3): the brief's "more", under 700 px only. */
+  .briefmore { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .briefml { display: none; }
+  @media (max-width: 700px) {
+    .brest { display: none; }
+    .briefml { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; color: var(--link, var(--ink)); text-decoration: underline; cursor: pointer; }
+    .brieftext:has(.briefmore:checked) .brest { display: inline; }
+    .brieftext:has(.briefmore:checked) .briefml { display: none; }
+    .briefml:has(.briefmore:focus-visible) { outline: 2px solid var(--focus, currentColor); outline-offset: 2px; }
+  }
+  /* Round 265 (item 10). */
+  .openall { display: none; }
+  @media (max-width: 700px) {
+    .openall { display: flex; justify-content: flex-end; margin: 0; }
+    .openall button { min-height: 44px; padding: 0 4px; font-size: var(--fs-sm); }
+  }
+  @media print { .openall { display: none !important; } }
 </style>

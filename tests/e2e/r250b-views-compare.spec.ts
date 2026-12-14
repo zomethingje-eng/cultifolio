@@ -12,6 +12,10 @@
  * On 19899923: every test FAILED (no /views, no /random, no row on the front page, no Compare on a row or a tile).
  */
 import { test, expect, type Page } from '@playwright/test';
+import { allOpen } from './helpers/folds';
+
+// Round 265: this file reads the long species page; on a phone every section starts open (helpers/folds.ts).
+test.beforeEach(async ({ context }) => allOpen(context));
 
 test.use({ locale: 'en-GB' });
 async function ready(p: Page) { await p.locator('html[data-ready]').waitFor({ state: 'attached' }); }

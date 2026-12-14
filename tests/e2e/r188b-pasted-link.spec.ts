@@ -35,7 +35,7 @@ test('r188b 1: the Taxon, its parents, its registers and its trail, as the page 
   const trail = await page.locator('.spcrumb .trail a').evaluateAll((as) => as.map((a) => [a.textContent!.trim(), new URL((a as HTMLAnchorElement).href).pathname]));
   expect(crumbs.itemListElement.map((c) => [c.name, new URL(c.item).pathname])).toEqual([...trail, ['Copiapoa cinerea', '/species/copiapoa-cinerea']]);
   // every sameAs is a register link the page shows
-  const shown = await page.locator('#s-registers + .namecols .links a').evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href));
+  const shown = await page.locator('[data-fold="s-registers"] .namecols .links a').evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href));
   for (const u of (taxon.sameAs as string[] | undefined) ?? []) expect(shown).toContain(u);
   // the preview's image is the lead's large file, as the page draws it, and the structured data's
   const og = await page.locator('meta[property="og:image"]').getAttribute('content');

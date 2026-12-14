@@ -36,6 +36,10 @@ import { readFileSync } from 'node:fs';
 import { inject } from './helpers/inject';
 import { goneQuiet, framesSettled } from './helpers/settled';
 import { chromiumOnly } from './helpers/engines';
+import { allOpen, NO_STATE } from './helpers/folds';
+
+// Round 265: this file reads the long species page; on a phone every section starts open (helpers/folds.ts).
+test.beforeEach(async ({ context }) => allOpen(context));
 
 test.use({ serviceWorkers: 'block', locale: 'en-GB' });
 const ready = (p: Page) => p.locator('html[data-ready]').waitFor({ state: 'attached' });
@@ -244,7 +248,7 @@ for (const width of [390, 1280]) {
     await expect.poll(async () => page.evaluate(() => Math.round(document.getElementById('l-W')?.getBoundingClientRect().top ?? -1))).toBeGreaterThan(0);
     await framesSettled(page);
     const withJs = await page.evaluate(() => document.getElementById('l-W')!.getBoundingClientRect().top);
-    const ctx = await browser.newContext({ javaScriptEnabled: false, serviceWorkers: 'block', locale: 'en-GB', viewport: { width, height: 844 } });
+    const ctx = await browser.newContext({ javaScriptEnabled: false, storageState: NO_STATE, serviceWorkers: 'block', locale: 'en-GB', viewport: { width, height: 844 } });
     try {
       const p = await ctx.newPage();
       await p.goto(new URL('/?by=genus&from=W#l-W', page.url()).href);

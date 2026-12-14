@@ -4,6 +4,7 @@
  * trail, and the species page's trail and facts. Each fails on the base (r86 head), which had none of them.
  */
 import { test, expect, type Page } from '@playwright/test';
+import { NO_STATE } from './helpers/folds';
 
 test.use({ serviceWorkers: 'block' });
 async function ready(p: Page) { await p.locator('html[data-ready]').waitFor({ state: 'attached', timeout: 60_000 }); }
@@ -92,7 +93,7 @@ test('r87 look 4: the top bar\'s search opens the front page\'s search for what 
   await expect(page).toHaveURL(/\/search\?q=Welwitschia$/); // round 184: the results page
   await expect(page.locator('main .frontsearch input')).toHaveValue('Welwitschia');
   await expect(page.locator('#search-hits a').first()).toContainText('Welwitschia mirabilis');
-  const bare = await browser.newContext({ javaScriptEnabled: false, baseURL, locale: 'en-GB' });
+  const bare = await browser.newContext({ javaScriptEnabled: false, storageState: NO_STATE, baseURL, locale: 'en-GB' });
   try {
     const p = await bare.newPage();
     await p.goto('/species/copiapoa-cinerea');

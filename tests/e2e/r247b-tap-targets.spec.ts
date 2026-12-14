@@ -10,6 +10,10 @@
  */
 import { test, expect } from '@playwright/test';
 import { ready } from './helpers/smoke';
+import { allOpen } from './helpers/folds';
+
+// Round 265: this file reads the long species page; on a phone every section starts open (helpers/folds.ts).
+test.beforeEach(async ({ context }) => allOpen(context));
 
 for (const path of ['/species/copiapoa-cinerea', '/', '/?by=genus', '/genus/copiapoa', '/about']) {
   test(`r247b: ${path} has no tap target under 44 px on a phone @phone-only`, async ({ page }) => {

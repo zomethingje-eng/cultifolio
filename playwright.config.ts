@@ -2,6 +2,7 @@ import { defineConfig, devices, type PlaywrightTestProject } from '@playwright/t
 import { CHROMIUM_ONLY, enginesNamed } from './tests/e2e/helpers/engines';
 import { engineWorkers } from './scripts/engine-pace.mjs';
 import { E2E_EDITOR_HASH } from './tests/e2e/helpers/editor';
+import { ALL_SECTIONS } from './tests/e2e/helpers/folds';
 // Offline means offline for the service worker too: without this, a worker's own fetches ignore `context.setOffline` and
 // a page that should say "reference not reached" quietly gets its data through the worker.
 process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = '1';
@@ -30,6 +31,10 @@ const FILES = /@files\b/;
 const WEBKIT_SERVER = process.env.PW_WEBKIT_SERVER === '1';
 const WEBKIT_PORT = PORT + 6;
 const WEBKIT_INSPECTOR_PORT = INSPECTOR_PORT + 6;
+const OPEN_SECTIONS = {
+  cookies: [],
+  origins: [PORT, PORT + 2, PORT + 6].map((p) => ({ origin: `http://127.0.0.1:${p}`, localStorage: [{ name: 'cultifolio.openSections', value: JSON.stringify(ALL_SECTIONS) }] }))
+};
 const WEBKIT_BASE = WEBKIT_SERVER ? { baseURL: `http://127.0.0.1:${WEBKIT_PORT}` } : {};
 // One mark per run, set here before the workers start (they inherit it): tests/e2e/helpers/address.ts moves the
 // documentation addresses that vault-making specs send by it, so a reused server sees new ones next run (round sixty-two second pass).
@@ -142,6 +147,8 @@ export default defineConfig({
     { command: `node scripts/dev/no-internet.mjs ${NO_NET_PORT}`, url: `http://127.0.0.1:${NO_NET_PORT}/`, reuseExistingServer: !!process.env.PW_REUSE, timeout: 180000 }
   ],
   // en-GB: the tests read metric figures; an en-US browser would be served Fahrenheit and inches on its first visit (by design).
-  use: { baseURL: `http://127.0.0.1:${PORT}`, locale: 'en-GB' },
+  // Round 265: a species page's sections fold under 700 px. Every test context starts with them recorded as opened, the
+  // page as it was drawn before the folds, at any width a test sets; r265b, which tests the folds, starts with nothing kept.
+  use: { baseURL: `http://127.0.0.1:${PORT}`, locale: 'en-GB', storageState: OPEN_SECTIONS },
   projects
 });

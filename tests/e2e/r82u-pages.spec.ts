@@ -31,6 +31,10 @@ import { test, expect, type Page, type Route } from '@playwright/test';
 import { goneQuiet, framesSettled } from './helpers/settled';
 import * as devalue from 'devalue';
 import { ready } from './helpers/smoke';
+import { allOpen } from './helpers/folds';
+
+// Round 265: this file reads the long species page; on a phone every section starts open (helpers/folds.ts).
+test.beforeEach(async ({ context }) => allOpen(context));
 
 test.use({ serviceWorkers: 'block' });
 test.afterEach(async ({ page }) => { await page.unrouteAll({ behavior: 'ignoreErrors' }); });
@@ -137,6 +141,9 @@ test('r82u 5: the lead photograph is the cultivated set\'s first @phone', async 
 });
 
 test('r82u 6: the section row marks the section an address or a tab scrolled to @phone', async ({ page }) => {
+  // Round 265 (UX-3's round 109, item 5): the link row is not drawn under 700 px; the sections' rows are the navigation
+  // there (r265b). This reads the row where it is drawn.
+  test.skip((page.viewportSize()?.width ?? 1280) <= 700, 'no link row under 700 px since round 265');
   await noThirdParty(page);
   await page.goto('/species/copiapoa-cinerea#s-climate'); await ready(page);
   await expect(page.locator('nav.tabs a.on')).toHaveText('The year'); // base: Cultivation; round 157: the section is "The year at the habitat"

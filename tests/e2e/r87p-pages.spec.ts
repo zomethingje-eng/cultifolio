@@ -9,6 +9,7 @@ import { test, expect, type Page, type Route } from '@playwright/test';
 import { ready } from './helpers/smoke';
 import { ROUNDS } from '../../src/lib/changes/rounds';
 import { addAndWait } from './helpers/added';
+import { NO_STATE } from './helpers/folds';
 
 test.use({ serviceWorkers: 'block' });
 test.afterEach(async ({ page }) => { await page.unrouteAll({ behavior: 'ignoreErrors' }); });
@@ -22,7 +23,7 @@ const photosLoad = async (page: Page) => {
 const wide = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 test('r87p 1: /about is the owner\'s page, served whole without JavaScript @phone', async ({ browser, baseURL }) => {
-  const ctx = await browser.newContext({ baseURL, javaScriptEnabled: false, locale: 'en-GB' });
+  const ctx = await browser.newContext({ baseURL, javaScriptEnabled: false, storageState: NO_STATE, locale: 'en-GB' });
   const p = await ctx.newPage();
   const r = await p.goto('/about');
   expect(r?.status()).toBe(200);

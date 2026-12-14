@@ -29,6 +29,7 @@
   type Ex = { minP01: number; minAbs?: number; maxP99?: number; years?: number; frostDaysPerYear?: number; frostNights?: number; lows?: { from: number; t: Array<number | null> } };
   let {
     months,
+    recordHref = null,
     p10 = null,
     p90 = null,
     elevation = null,
@@ -54,6 +55,8 @@
     page = null,
     back = '/'
   }: {
+    /** Round 265 (UX-3's round 109, item 1): the figures' source line links the page's record. */
+    recordHref?: string | null;
     months: M[];
     /** Round 214: the page the °C | °F form returns to (the site sends no referrer, so the form carries it). */
     back?: string;
@@ -329,7 +332,7 @@
            third time), and the last link's words stand alone ("How" ran into the site's sentence below). -->
       <p class="hrec">{#if records && cells}{#if coarse}The wild habitat&rsquo;s figures, from {n(records, 'record', 'records')} <a class="few" id="coarse-line" href="#coarse-records">placed only to within {coarse.km}&nbsp;km</a>, in {n(cells, 'area', 'areas')}.{:else if few}The wild habitat&rsquo;s figures, {#if fewHref}<a class="few" id="few-records-line" href={fewHref}>from {n(records, 'record', 'records')}</a>{:else}<span class="few">from {n(records, 'record', 'records')}</span>{/if} in {n(cells, 'grid cell', 'grid cells')}.{:else}The wild habitat&rsquo;s figures, from {n(records, 'record', 'records')} in {n(cells, 'grid cell', 'grid cells')}.{/if}{/if}
         {#each KEYS as k (k)}{@const line = k === 'cold' ? coldLine : nm[k]}{#if line}<span class="nmline">{' '}{line}</span>{/if}{/each}
-        {' '}<a href={coarse ? '/about/how#coarse' : '/about/how#climate'}>How this is worked out</a></p>
+        {' '}<a href={coarse ? '/about/how#coarse' : '/about/how#climate'}>How this is worked out</a>{#if recordHref}{' · '}<a href={recordHref} id="to-record">The record</a>{/if}</p>
       <!-- Round 186 (71.7): what the site is, once, where a visitor arriving on a species page reads it; /about says the same. -->
       <p class="hsite" id="site-line"><a href="/about">Cultifolio</a> is a free plant reference. Every figure names its source, and your own plants stay on your device unless you turn on sync.</p>
       <div class="htap"><span>Tap a figure for its range, its working and its day read.</span><UnitSwitch {back} /></div>

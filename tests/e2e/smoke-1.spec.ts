@@ -6,11 +6,12 @@ import { openDisclosure } from './helpers/disclosure';
 import { writeWait } from './helpers/pace';
 import { smokeSetup, ready, addPlant, year, more, syncRun, openFold } from './helpers/smoke';
 import { addAndWait } from './helpers/added';
+import { NO_STATE } from './helpers/folds';
 
 smokeSetup();
 
 test('front page renders server-side with the fixture corpus: closed genus rows, one open by URL, no JavaScript needed', async ({ browser }) => {
-  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const ctx = await browser.newContext({ javaScriptEnabled: false, storageState: NO_STATE });
   const page = await ctx.newPage();
   const res = await page.goto('/?by=genus'); // round 102: the catalogue's address; the bare `/` is the front page
   expect(res?.status()).toBe(200);
@@ -83,7 +84,7 @@ test('the plant card\'s menu works from the keyboard: arrows move, Tab closes it
 });
 
 test('species page is readable without JavaScript and states its evidence', async ({ browser }) => {
-  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const ctx = await browser.newContext({ javaScriptEnabled: false, storageState: NO_STATE });
   const page = await ctx.newPage();
   await page.goto('/species/copiapoa-cinerea');
   await expect(page.locator('h1')).toContainText('Copiapoa cinerea');
@@ -592,7 +593,7 @@ test('the species page condenses its cultivation sheet into a note by rule', asy
   await expect(season).toContainText("72 mm of rain in the median year, under the rule's 120 mm, so no rainy season is read; the cooler six months are November to April");
   await expect(season).toContainText('How the rain and temperature rules read it');
   await expect(season).not.toContainText(/fog/);
-  await expect(page.locator('#s-climate ~ details.why .whybody').first()).toContainText('absolute minimum 4.0 °C');
+  await expect(page.locator('[data-fold="s-climate"] details.why .whybody').first()).toContainText('absolute minimum 4.0 °C');
   await expect(page.locator('section.hline dd').first()).toContainText('6.2'); // round 178: the Cold line leads with the mean of the yearly lowest nights; the floor, 6.5, is the note's below
   // the note's floor is the card's floor, the same figure with the same quantity named
   await expect(page.locator('.cult', { hasText: /^Warmth and air/ }).first().locator('.body')).toContainText('Cold floor: 6.5 °C, which is the 1st-percentile night over 40 years at a typical spot in the range (NASA POWER).');
@@ -998,7 +999,7 @@ test('the front page carries closed rows, never fetches the whole index, and a s
 });
 
 test('the about pages are served without JavaScript and say what the app refuses to guess', async ({ browser }) => {
-  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const ctx = await browser.newContext({ javaScriptEnabled: false, storageState: NO_STATE });
   const p = await ctx.newPage();
   // /about is the owner's page since round eighty-seven, no longer a move to /about/how (r87p-pages 1 reads it).
   await p.goto('/about/how');

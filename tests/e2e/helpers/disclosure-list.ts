@@ -96,6 +96,10 @@ export const DISCLOSURES: Disclosure[] = [
   { file: 'src/routes/backup/+page.svelte', cls: 'infile', at: 'backup', sel: 'details.infile' },
   { file: 'src/routes/sync/+page.svelte', cls: 'tech', at: 'sync', sel: 'details.tech:has(#fold)' },
   { file: 'src/routes/sync/+page.svelte', cls: 'tech', at: 'sync', sel: '#sync-error-detail' },
+  // Round 265: the species page's sections. Opened and closed by their heading on a phone, in r265b (one press, the state
+  // kept across a reload); from 700 px the heading does not close one, which r265b 1 checks.
+  { file: 'src/lib/ui/ref/Fold.svelte', cls: 'sfold', at: 'species', sel: 'details.sfold:not(.opener)', unreached: "A species page's section: pressed on a phone by tests/e2e/r265b-folds.spec.ts, open and closed, its state kept across a reload; from 700 px its heading does not toggle it (r265b 1)." },
+  { file: 'src/lib/ui/ref/Fold.svelte', cls: 'sfold opener', at: 'species', sel: 'details.sfold.opener', unreached: "The record's section, opened under its card by 'Open the full record' on a phone and closed again, in tests/e2e/r265b-folds.spec.ts 6; from 700 px it is open and has no opener." },
   {
     file: 'src/routes/sync/+page.svelte', cls: 'tech inline', at: 'sync', sel: '#clock-ahead details',
     unreached: "Shown only when the sync server dates a batch ahead of its own clock, which a test of this app's own server cannot make it do; its summary is the same markup and style as the two sync disclosures pressed above"

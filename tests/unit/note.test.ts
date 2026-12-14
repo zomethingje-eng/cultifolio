@@ -21,7 +21,7 @@ describe('the generated note', () => {
     // line by line in a grower's words, one hemisphere per line, the rule apart (round fifty-eight)
     expect(n.items).toEqual([
       { lead: 'A cactus or succulent, by its genus.', rule: "growers' groups" },
-      { lead: 'Wet winters: the rain comes November to February (May to August at the habitat), cooler than the year.', rule: 'rain rule, CHELSA' }, // round 257 (OUTSIDE 99)
+      { lead: 'Wet winters: the rain comes November to February (May to August at the habitat), cooler than the year.', closed: 'Wet winters, November to February', rule: 'rain rule, CHELSA' }, // round 257 (OUTSIDE 99); round 265: the closed row's phrase, the reader's months, no figure
       { lead: '194\u00a0mm of rain in the median year, 4 months under 5\u00a0mm.', rule: 'CHELSA' },
       { lead: 'Open-sky light of 20 to 58 DLI across the year.', rule: 'CHELSA shortwave' },
       { lead: 'Cold floor 4.1\u00a0°C: one night in a hundred at a typical spot in the range is colder.', rule: 'NASA POWER, 44 years' }

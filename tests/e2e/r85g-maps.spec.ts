@@ -4,6 +4,10 @@
  * FAILS on r85base: the page fetches /maps/regions50.svg (436 kB) and /maps/regions110.svg, and the range is 1.16:1.
  */
 import { test, expect, type Page } from '@playwright/test';
+import { allOpen } from './helpers/folds';
+
+// Round 265: this file reads the long species page; on a phone every section starts open (helpers/folds.ts).
+test.beforeEach(async ({ context }) => allOpen(context));
 
 test.use({ serviceWorkers: 'block' });
 async function ready(p: Page) { await p.locator('html[data-ready]').waitFor({ state: 'attached' }); }

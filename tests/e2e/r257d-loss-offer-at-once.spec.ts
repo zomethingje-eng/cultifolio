@@ -34,5 +34,8 @@ test('r257d: the loss offer is drawn without the chunks loaded on demand', async
   await page.locator('#write-report').click();
   await expect(page.locator('#write-gone')).toContainText('Your 2024-0777 died on 2026-11-03. Write up what happened?', { timeout: 5_000 });
   await expect(page.locator('#write-ask')).not.toContainText('no plant of it');
+  // Round 265: the facts' "Your plants" row stays when the record is read, and says it; it was removed for a reader with the
+  // plant about 2.5 s after load, everything below moved up 62 px, and the click above met the section in WebKit (1 in 10).
+  await expect(page.locator('#your-plants-row dd')).toContainText('One in your record');
   await page.unrouteAll({ behavior: 'ignoreErrors' });
 });

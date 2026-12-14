@@ -14,6 +14,7 @@
  *    has no such page; the words are the unit tests'.)
  */
 import { test, expect, type Page } from '@playwright/test';
+import { NO_STATE } from './helpers/folds';
 
 test.use({ serviceWorkers: 'block' });
 const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
@@ -113,7 +114,7 @@ test('r85e 5: at 200% text the chart\'s ticks do not meet and its labels are not
 });
 
 test('r85e 6: with scripts off a phone shows the chart drawn for a phone, its words readable', async ({ browser }) => {
-  const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 664 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block', locale: 'en-GB' });
+  const ctx = await browser.newContext({ javaScriptEnabled: false, storageState: NO_STATE, viewport: { width: 390, height: 664 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block', locale: 'en-GB' });
   const page = await ctx.newPage();
   await page.goto('/species/copiapoa-cinerea');
   await page.locator('#one-chart-fold > summary').click(); // round 118: folded under the year panel; a <details> opens with scripts off

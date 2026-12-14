@@ -11,11 +11,12 @@
  * FAILED on its only try: the page's load waited on the internet.
  */
 import { test, expect } from '@playwright/test';
+import { NO_STATE } from './helpers/folds';
 
 test.use({ serviceWorkers: 'block' });
 
 test('r243b: with scripts off, a species page whose photographs are on the real hosts loads', async ({ browser }) => {
-  const raw = await browser.newPage({ javaScriptEnabled: false });
+  const raw = await browser.newPage({ javaScriptEnabled: false, storageState: NO_STATE });
   const t = Date.now();
   await raw.goto('/species/copiapoa-cinerea', { timeout: 15_000 });
   expect(Date.now() - t).toBeLessThan(15_000);

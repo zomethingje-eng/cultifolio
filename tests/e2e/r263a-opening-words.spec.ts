@@ -7,6 +7,7 @@
  * r263a 1 and 2 FAILED; 3 and 4 passed (the box sat higher).
  */
 import { test, expect, type Page } from '@playwright/test';
+import { NO_STATE } from './helpers/folds';
 
 test.use({ locale: 'en-GB' });
 async function ready(p: Page) { await p.locator('html[data-ready]').waitFor({ state: 'attached' }); }
@@ -15,7 +16,7 @@ const FIRST = 'Worked out from wild records. Not advice on how to grow it.';
 const THIRD = 'Keep your collection on your device. Free and open source, with no account, no tracking and no advertising.';
 
 test('r263a 1: with scripts off the home page serves the three paragraphs, no trace of the old one, its counts the description\'s', async ({ browser, baseURL }) => {
-  const ctx = await browser.newContext({ baseURL, javaScriptEnabled: false, locale: 'en-GB' });
+  const ctx = await browser.newContext({ baseURL, javaScriptEnabled: false, storageState: NO_STATE, locale: 'en-GB' });
   try {
     const p = await ctx.newPage();
     await p.goto('/');

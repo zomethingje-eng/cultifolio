@@ -8,9 +8,12 @@
  *   - The summary is quoted and credited as before, with its licence and the article's address (guard: the batched
  *     source writes the same fields).
  */
+import { allOpen } from './helpers/folds';
 import { test, expect, type Page } from '@playwright/test';
 
 test.use({ serviceWorkers: 'block' });
+// Round 265: this test reads the long page; every section starts open (helpers/folds.ts).
+test.beforeEach(async ({ context }) => allOpen(context));
 async function ready(p: Page) { await p.locator('html[data-ready]').waitFor({ state: 'attached' }); }
 
 // Round eighty-two (the independent review's 23): no Papers section or tab while papers are not asked; the record of
@@ -52,7 +55,7 @@ test('r78b: a cultivated photograph is marked as grown in cultivation, as the pa
   const all = page.locator('#photos-all'); // round 136: a button of its own under the grid
   if (await all.count()) await all.click();
   // Round 159: each photograph carries its tag, wild or cultivated; the cultivated one is found by its own.
-  const cult = page.locator('#s-photos ~ .grid a.ph', { has: page.locator('.tag', { hasText: /^cultivated$/ }) }).first();
+  const cult = page.locator('[data-fold="s-photos"] .grid a.ph', { has: page.locator('.tag', { hasText: /^cultivated$/ }) }).first();
   await expect(cult.locator('.tag')).toHaveText('cultivated');
   await expect(cult).toHaveAttribute('title', /· in cultivation$/);
   // Round 219: the name starts with what the tile shows, the tag and the credit (axe label-content-name-mismatch).

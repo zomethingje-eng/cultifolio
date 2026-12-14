@@ -5,10 +5,11 @@
  * by default (r75g-phone-opening.spec.ts). The fixture holds three genera: Copiapoa, Refusia and Welwitschia.
  */
 import { test, expect, type Browser, type Page } from '@playwright/test';
+import { NO_STATE } from './helpers/folds';
 
 test.use({ serviceWorkers: 'block' });
 async function ready(p: Page) { await p.locator('html[data-ready]').waitFor({ state: 'attached' }); }
-const phone = (browser: Browser, baseURL: string | undefined, js = true) => browser.newContext({ baseURL, viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true, locale: 'en-GB', javaScriptEnabled: js, serviceWorkers: 'block' });
+const phone = (browser: Browser, baseURL: string | undefined, js = true) => browser.newContext({ baseURL, viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true, locale: 'en-GB', javaScriptEnabled: js, serviceWorkers: 'block', ...(js ? {} : { storageState: NO_STATE }) });
 const desktop = (browser: Browser, baseURL: string | undefined) => browser.newContext({ baseURL, viewport: { width: 1280, height: 800 }, locale: 'en-GB', serviceWorkers: 'block' });
 
 /** What a reader is shown of the catalogue: the rows drawn, the letters, the chip that is on, every chip drawn and the count line. */

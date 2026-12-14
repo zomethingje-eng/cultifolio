@@ -38,6 +38,10 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { allOpen } from './helpers/folds';
+
+// Round 265: this file reads the long species page; on a phone every section starts open (helpers/folds.ts).
+test.beforeEach(async ({ context }) => allOpen(context));
 
 const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 const mapFiles = (page: Page) => {
@@ -220,6 +224,7 @@ test.describe('maps offline', () => {
     test.setTimeout(120_000);
     const use = test.info().project.use;
     const ctx = await browser.newContext({ baseURL: net.origin, locale: 'en-GB', viewport: use.viewport, isMobile: use.isMobile, hasTouch: use.hasTouch, userAgent: use.userAgent, deviceScaleFactor: use.deviceScaleFactor });
+    await allOpen(ctx); // round 265: its own context, so the file's beforeEach does not reach it
     const page = await ctx.newPage();
     const held = (path: string) => page.evaluate(async (p) => { for (const k of await caches.keys()) if (await (await caches.open(k)).match(p)) return true; return false; }, path);
     await page.goto('/plants'); await ready(page);

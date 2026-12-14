@@ -30,6 +30,7 @@
  */
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { ready } from './helpers/smoke';
+import { NO_STATE } from './helpers/folds';
 
 test.use({ serviceWorkers: 'block', locale: 'en-GB' });
 // The phone's controls (More's tab, A–Z, Filters) are tagged @phone at 390 so the phone projects run them too; their
@@ -38,7 +39,7 @@ test.use({ serviceWorkers: 'block', locale: 'en-GB' });
 const SPECIES = '/species/copiapoa-cinerea';
 
 async function off(browser: Browser, base: string, width: number): Promise<{ p: Page; close: () => Promise<void> }> {
-  const ctx = await browser.newContext({ javaScriptEnabled: false, serviceWorkers: 'block', locale: 'en-GB', baseURL: base, viewport: { width, height: 844 } });
+  const ctx = await browser.newContext({ javaScriptEnabled: false, storageState: NO_STATE, serviceWorkers: 'block', locale: 'en-GB', baseURL: base, viewport: { width, height: 844 } });
   const p = await ctx.newPage();
   return { p, close: () => ctx.close() };
 }

@@ -15,6 +15,10 @@ import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { ready } from './helpers/smoke';
 import { pickLens } from './helpers/lens';
+import { allOpen } from './helpers/folds';
+
+// Round 265: this file reads the long species page; on a phone every section starts open (helpers/folds.ts).
+test.beforeEach(async ({ context }) => allOpen(context));
 
 test.use({ serviceWorkers: 'block' });
 const FE = JSON.parse(readFileSync('tests/unit/fixtures/r128a-k2808089.json', 'utf8'));

@@ -10,10 +10,13 @@
  * species, read by a link from the first, said "No connection" offline: its page's own stylesheet had never been fetched,
  * the first page carrying it in its HTML, so the offline page could not load its scripts; the install now keeps it).
  */
+import { allOpen, NO_STATE } from './helpers/folds';
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { ready } from './helpers/smoke';
 import { cuttableNetwork, type Cut } from './helpers/cut';
 import { controlledBy } from './helpers/controlled';
+// Round 265: this test reads the long page; every section starts open (helpers/folds.ts).
+test.beforeEach(async ({ context }) => allOpen(context));
 
 /** The fixture's photographs are made-up addresses on the real hosts: answered here with a pixel, so the console holds the page's own faults only. */
 const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
@@ -55,7 +58,7 @@ test.describe('the page as sent', () => {
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     await pixels(page);
     // With scripts off: named, with its dots, and the caption.
-    const off = await browser.newPage({ javaScriptEnabled: false });
+    const off = await browser.newPage({ javaScriptEnabled: false, storageState: NO_STATE });
     await off.goto('/species/copiapoa-cinerea');
     // A map's files are named in data-href until it nears the viewport, then in href (round eighty-six; outside review
     // B's 4): the same map either way.
@@ -74,7 +77,7 @@ test.describe('the page as sent', () => {
     expect(await page.locator('.mapbox svg.map-region').evaluate(html)).toBe(served);
     expect(await page.evaluate(() => (window as unknown as { __mapGone: number }).__mapGone)).toBe(0);
     // A move inside the app: the page draws the next map from its data, and back again the first, as the server drew it.
-    await page.locator('#s-related ~ .relstrip a', { hasText: 'Copiapoa humilis' }).first().click();
+    await page.locator('[data-fold="s-related"] .relstrip a', { hasText: 'Copiapoa humilis' }).first().click();
     await expect(page.locator('.mapbox svg.map-region')).toHaveAttribute('aria-label', 'Openly licensed records of Copiapoa humilis');
     expect(await page.locator(RECORDS).count()).toBe(52);
     await page.goBack();
@@ -124,6 +127,7 @@ test.describe('offline', () => {
   async function fresh(browser: Browser) {
     const use = test.info().project.use;
     const ctx = await browser.newContext({ baseURL: net.origin, locale: 'en-GB', viewport: use.viewport, isMobile: use.isMobile, hasTouch: use.hasTouch, userAgent: use.userAgent, deviceScaleFactor: use.deviceScaleFactor });
+    await allOpen(ctx);
     return { ctx, page: await ctx.newPage() };
   }
 
@@ -134,7 +138,7 @@ test.describe('offline', () => {
     await controlledBy(page);
     await expect.poll(() => page.evaluate(async () => { for (const k of await caches.keys()) if (await (await caches.open(k)).match('/offline')) return true; return false; }), { timeout: 30_000 }).toBe(true);
     await page.goto('/species/copiapoa-cinerea'); await ready(page);
-    await page.locator('#s-related ~ .relstrip a', { hasText: 'Copiapoa humilis' }).first().click();
+    await page.locator('[data-fold="s-related"] .relstrip a', { hasText: 'Copiapoa humilis' }).first().click();
     await expect(page.locator('h1.sci')).toContainText('Copiapoa humilis');
     // The worker's writes are done before the network goes: the first page, and the second page's data.
     await expect.poll(() => page.evaluate(async () => { const urls: string[] = []; for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) urls.push(new URL(r.url).pathname); return urls.includes('/species/copiapoa-humilis/__data.json') && urls.includes('/species/copiapoa-cinerea'); }), { timeout: 10_000 }).toBe(true);

@@ -27,7 +27,7 @@ test.describe('the species notes draft (A13)', () => {
     await page.getByRole('button', { name: 'Write a note' }).click();
     await page.locator('#my-notes').fill('CINEREA draft');
   }
-  const humilisTile = (page: Page) => page.locator('#s-related ~ .relstrip a.reltile[href="/species/copiapoa-humilis"]').first();
+  const humilisTile = (page: Page) => page.locator('[data-fold="s-related"] .relstrip a.reltile[href="/species/copiapoa-humilis"]').first();
 
   test('a related tile asks first; leaving drops the draft, and the other species keeps its own notes', async ({ page }) => {
     await draftOnCinerea(page);

@@ -93,6 +93,35 @@ export function guideFor(guides: readonly Guide[], species: { name: string; fami
   return by('species', species.name) ?? by('genus', genus) ?? by('family', species.family) ?? null;
 }
 
+/** Round 265 (UX-3's round 109, item 6): what of the page a guide covers, the most exact first, as `guideFor` chose it. */
+export function coverOf(guide: Guide, species: { name: string; family?: string | null }): Covers | null {
+  const genus = species.name.split(' ')[0];
+  const has = (rank: Covers['rank'], name: string | null | undefined) => (name ? guide.head.covers.find((c) => c.rank === rank && c.name.toLowerCase() === name.toLowerCase()) ?? null : null);
+  return has('species', species.name) ?? has('genus', genus) ?? has('family', species.family) ?? null;
+}
+
+/** Round 265 (item 6): a guide's opening paragraph as the grower wrote it, its Markdown marks taken out (a link keeps its
+ * words, a picture is left out), nothing else changed. The first paragraph of prose: headings, lists and pictures are skipped. */
+export function openingOf(body: string): string | null {
+  const para: string[] = [];
+  for (const line of body.replace(/\r\n?/g, '\n').split('\n')) {
+    const t = line.trim();
+    if (!t) { if (para.length) break; continue; }
+    if (/^#{1,3}\s/.test(t) || /^[-*]\s|^\d+[.)]\s/.test(t) || /^!\[[^\]]*\]\([^)]*\)$/.test(t)) { if (para.length) break; continue; }
+    para.push(t);
+  }
+  if (!para.length) return null;
+  return para
+    .join(' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1$2')
+    .replace(/(^|\W)_([^_\s][^_]*)_(?=\W|$)/g, '$1$2')
+    .replace(/\s+/g, ' ')
+    .trim() || null;
+}
+
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 /** Emphasis, links and pictures inside an already escaped line. A link is http(s) only; a picture is a file of the guide's own folder. */

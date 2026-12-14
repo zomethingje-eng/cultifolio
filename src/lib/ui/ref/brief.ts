@@ -216,3 +216,23 @@ export function briefDescription(b: BriefIn, u: Units): string | null {
   for (const t of tries) if (t.some(Boolean) && line(t).length <= 160) return line(t);
   return line([head ?? coldShort ?? wet]);
 }
+
+/**
+ * Round 265 (UX-3's round 109, item 3): the brief's first sentence, whole, and the rest, for a phone's "more". The brief's
+ * own sentences end ". " in a plain run (`say`); a figure (bold) or a name (italic) never ends one, so "4.5 °C" or
+ * "subsp." is never taken for an end. Nothing is rewritten: the two parts joined are the runs as made. No end found:
+ * the whole brief is the first part.
+ */
+export function firstSentence<R extends { t: string; b?: boolean; i?: boolean }>(runs: R[]): { first: R[]; rest: R[] } {
+  for (let k = 0; k < runs.length; k++) {
+    const r = runs[k];
+    if (r.b || r.i) continue;
+    const at = r.t.indexOf('. ');
+    if (at < 0) continue;
+    const head = r.t.slice(0, at + 1), tail = r.t.slice(at + 2);
+    const first = [...runs.slice(0, k), { ...r, t: head }];
+    const rest = [...(tail ? [{ ...r, t: tail }] : []), ...runs.slice(k + 1)];
+    return rest.some((x) => x.t.trim()) ? { first, rest } : { first: runs, rest: [] };
+  }
+  return { first: runs, rest: [] };
+}

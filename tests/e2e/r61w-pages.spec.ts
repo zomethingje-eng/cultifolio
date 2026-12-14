@@ -141,7 +141,7 @@ test.describe('desktop', () => {
     await expect(g.locator('dt').first()).toHaveText('Cold');
     await expect(g.locator('#six-cold')).toContainText('1 night in 100 is colder'); // round 156: in the Cold card's panel
     await expect(page.locator('.climo desc').first()).toContainText('Warmest months January and February, mean daily high'); // round sixty-two (visitor-words 3)
-    await expect(page.locator('#s-climate ~ details.why .whybody').first()).toContainText('absolute minimum 4.0 °C');
+    await expect(page.locator('[data-fold="s-climate"] details.why .whybody').first()).toContainText('absolute minimum 4.0 °C');
     await expect(g.locator('dd', { hasText: 'monthly medians added' })).toHaveCount(1); // the Rain card's face says it
     await expect(g.locator('dt', { hasText: /^Light$/ })).toHaveCount(1);
     await expect(g).not.toContainText('in the wild');

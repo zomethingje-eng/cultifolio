@@ -9,6 +9,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { ready } from './helpers/smoke';
 import { chromiumOnly } from './helpers/engines';
+import { NO_STATE } from './helpers/folds';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -128,7 +129,7 @@ test('r87c 6: an entrance page: breadcrumbs, its own figures, indexable; a filte
 });
 
 test('r87c 7: without scripts the rail is a form: tick and Show', async ({ browser, baseURL }) => {
-  const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL, serviceWorkers: 'block' });
+  const ctx = await browser.newContext({ javaScriptEnabled: false, storageState: NO_STATE, baseURL, serviceWorkers: 'block' });
   const page = await ctx.newPage();
   await page.goto('/browse');
   await page.locator('#bv-rail input[name="f"][value="cactaceae"]').check();

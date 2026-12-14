@@ -22,7 +22,7 @@
   type Spread = { p10: number; p50: number; p90: number; cells: number };
   /** Round 137 (SPECIES 24): CHELSA's snow cover days and frost change frequency a year across the cells read, shown only where not zero. */
   // `zoneWhy` (round 178; finding 69.13): why a page with a habitat climate has no zone, said here so "How cold" is never absent without a trace.
-  let { hardiness, extremesShown, cellElevation = null, zoneWhy = null, units, extremes = null, snowDays = null, freezeThaw = null }: { cellElevation?: string | null;  hardiness: HardinessFigures | null | undefined; extremesShown: boolean; zoneWhy?: { text: string; href: string } | null; units: Units; extremes?: (Shown & { minAbs?: number }) | null; snowDays?: Spread | null; freezeThaw?: Spread | null } = $props();
+  let { heading = true, hardiness, extremesShown, cellElevation = null, zoneWhy = null, units, extremes = null, snowDays = null, freezeThaw = null }: { /** Round 265: none where the species page's fold holds the heading. */ heading?: boolean; cellElevation?: string | null;  hardiness: HardinessFigures | null | undefined; extremesShown: boolean; zoneWhy?: { text: string; href: string } | null; units: Units; extremes?: (Shown & { minAbs?: number }) | null; snowDays?: Spread | null; freezeThaw?: Spread | null } = $props();
   const range = (s: Spread, d = 0) => (s.p10 === s.p90 ? '' : ` (10th to 90th percentile ${s.p10.toFixed(d)} to ${s.p90.toFixed(d)})`);
   const h = $derived(extremesShown ? (hardiness ?? null) : null);
   const t = (c: number) => `${tempN(c, units, 1)}\u00a0${tempUnit(units)}`;
@@ -43,7 +43,7 @@
          working of each figure in a fold at the foot, named for what it holds; a correction over 800 m stays outside. -->
     <div class="hcols">
       <div class="hleft">
-        <h2 id="hard-t">How cold it gets</h2>
+        {#if heading}<h2 id="hard-t">How cold it gets</h2>{/if}
         {#if extremes?.lows}<p class="sub">The lowest night of each year at the habitat&rsquo;s typical spot, {extremes.lows.from}&ndash;{extremes.lows.from + extremes.lows.t.length - 1}.</p>{/if}
         {#if extremes}
           <div class="tiles">
@@ -88,7 +88,7 @@
   </section>
 {:else if zoneWhy}
   <section class="hard" aria-labelledby="hard-t" id="hardiness">
-    <h2 id="hard-t">How cold it gets</h2>
+    {#if heading}<h2 id="hard-t">How cold it gets</h2>{/if}
     <p class="lead" id="zone-why">No USDA zone or RHS band is derived for this habitat. {zoneWhy.text} <a href={zoneWhy.href}>Where the page says more</a>.</p>
   </section>
 {/if}

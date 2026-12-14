@@ -151,6 +151,7 @@ describe('r196a 5: the desk said as it is', () => {
   it('/about/how names the section by its heading', () => {
     expect(raw(HOW)).not.toContain('The Climate section further down');
     expect(raw(HOW)).toContain('The year at the habitat, further down, draws it in one chart');
-    expect(raw('src/routes/species/[slug]/+page.svelte')).toContain('<h2 class="sec" id="s-climate">The year at the habitat</h2>');
+    // Round 265: the section is a Fold, its h2 drawn by Fold.svelte from the heading snippet.
+    expect(raw('src/routes/species/[slug]/+page.svelte')).toMatch(/<Fold id="s-climate"[^>]*>\{#snippet heading\(\)\}The year at the habitat\{\/snippet\}/);
   });
 });

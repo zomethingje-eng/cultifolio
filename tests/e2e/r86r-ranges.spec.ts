@@ -12,6 +12,10 @@
 import { test, expect, type Page, type Route } from '@playwright/test';
 import * as devalue from 'devalue';
 import { ready } from './helpers/smoke';
+import { allOpen } from './helpers/folds';
+
+// Round 265: this file reads the long species page; on a phone every section starts open (helpers/folds.ts).
+test.beforeEach(async ({ context }) => allOpen(context));
 
 test.use({ serviceWorkers: 'block' });
 test.afterEach(async ({ page }) => { await page.unrouteAll({ behavior: 'ignoreErrors' }); });

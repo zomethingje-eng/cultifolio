@@ -1,0 +1,89 @@
+// Round 265 (UX-3's round 109, item 4): the one line under a closed section's heading on a phone. Each is made by a fixed
+// rule from what the section already holds, with the section's own words where a value is missing (rule 2), and never
+// from a field a tile, the six figures or a chip on the same page shows (`READS` lists the fields each rule reads; a
+// unit test checks none is one of those). Never cut: a long line wraps.
+
+export type LineInput = {
+  family: string | null;
+  native: string[];
+  /** Kew's words where it lists the plant only as a cultigen (' (as a cultigen)'), else empty (round 86, D1). */
+  asCultigen: string;
+  /** The record low, its year where the yearly lows name it, and the frost in the section's own words (frostWording). */
+  record: { lowC: number; year: number | null; frost: string | null } | null;
+  seasonLead: string | null;
+  site: string | null;
+  photos: number;
+  near: number;
+  genus: string;
+  siblings: number;
+  otherNames: number;
+  registers: number;
+  works: number;
+  firstDecade: number | null;
+};
+
+/** The fields each section's rule reads (the hand-off's "by construction"). */
+export const READS = {
+  what: ['family', 'native', 'asCultigen'],
+  cold: ['record'],
+  year: ['seasonLead'],
+  wild: ['native', 'asCultigen'],
+  growing: ['site'],
+  photos: ['photos'],
+  related: ['near', 'genus', 'siblings'],
+  registers: ['otherNames', 'registers'],
+  literature: ['works', 'firstDecade']
+} as const;
+
+/**
+ * Where the species page reads each field, as the expression in its `lines` (a unit test checks the page's source holds
+ * each, and that none is what a tile's face or a chip shows at a phone's width: `FACES`, `CHIPS`).
+ */
+export const SOURCES: Record<keyof LineInput, string> = {
+  family: 'd.name.family',
+  native: 'd.distribution.native',
+  asCultigen: 'asCultigen',
+  record: 'd.climate.extremes.minAbs',
+  seasonLead: 'seasonRow?.plain?.closed',
+  site: 'site.current',
+  photos: 'photos.length',
+  near: 'data.near.length',
+  genus: 'genusName',
+  siblings: 'data.siblingCount',
+  otherNames: 'synonyms.length',
+  registers: 'd.links',
+  works: 'd.literatureCounts?.total',
+  firstDecade: 'd.literatureCounts?.decades'
+};
+/** What the six tiles' faces show at a phone's width (HabitatLine's `face`; the lines under them are drawn from 641 px). */
+export const FACES = ['extremes.minP01', 'mean of extremes.lows', 'months.tmin', 'months.tmax', 'annualRain', 'months.precipMm', 'months.dli', 'months.rh', 'elevation', 'elevationRange'];
+/** What a chip shows (the page's chipList). */
+export const CHIPS = ['d.koppen.cls', 'd.hardiness.usda', 'd.cites.appendix'];
+
+const n = (k: number) => k.toLocaleString('en-GB');
+
+/** "Angola and Namibia"; the first two and "+N" where there are more. */
+export function nativeShort(native: string[]): string | null {
+  if (!native.length) return null;
+  if (native.length <= 2) return native.join(' and ');
+  return `${native.slice(0, 2).join(', ')} +${native.length - 2}`;
+}
+
+export function closedLines(i: LineInput, temp: (c: number) => string) {
+  const places = nativeShort(i.native);
+  return {
+    what: [i.family, places ? `native to ${places}${i.asCultigen}` : 'native range not recorded by Kew'].filter(Boolean).join(' · ') || null,
+    cold: i.record ? [`Record low ${temp(i.record.lowC)}${i.record.year != null ? ` in ${i.record.year}` : ''}`, i.record.frost].filter(Boolean).join(' · ') : null,
+    year: i.seasonLead,
+    wild: places ? `Native to ${places}${i.asCultigen}` : 'Native range not recorded by Kew',
+    growing: i.site ? `Compared with ${i.site}` : 'No site set yet',
+    photos: i.photos ? `${n(i.photos)} photograph${i.photos === 1 ? '' : 's'}, each with its credit` : null,
+    related: i.near
+      ? `${n(i.near)} species with a similar habitat climate`
+      : i.siblings
+        ? `${n(i.siblings)} other ${i.genus} in the reference`
+        : null,
+    registers: [i.otherNames ? `${n(i.otherNames)} other name${i.otherNames === 1 ? '' : 's'}` : 'no other name', `${n(i.registers)} register${i.registers === 1 ? '' : 's'}`].join(' · '),
+    literature: i.works ? `${n(i.works)} work${i.works === 1 ? '' : 's'}${i.firstDecade != null ? ` since the ${i.firstDecade}s` : ''}` : null
+  };
+}

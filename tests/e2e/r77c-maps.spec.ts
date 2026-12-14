@@ -6,9 +6,12 @@
  * line still counts the records' datasets, which the page now carries as a count.
  * On r77base this passes too (the maps were drawn by the server alone); it guards the move, not a fault.
  */
+import { allOpen, NO_STATE } from './helpers/folds';
 import { test, expect, type Page } from '@playwright/test';
 
 test.use({ serviceWorkers: 'block' });
+// Round 265: this test reads the long page; every section starts open (helpers/folds.ts).
+test.beforeEach(async ({ context }) => allOpen(context));
 async function ready(p: Page) { await p.locator('html[data-ready]').waitFor({ state: 'attached' }); }
 // A map's files are named in data-href until it nears the viewport, then in href (round eighty-six; outside review B's 4):
 // the same map either way.
@@ -24,7 +27,7 @@ test('the maps drawn in the browser are the ones the server drew @phone', async 
   const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
   await page.route(/img\.cultifolio\.com|inaturalist|wikimedia|staticflickr|api\.gbif\.org/, (r) => (r.request().resourceType() === 'image' ? r.fulfill({ status: 200, contentType: 'image/png', body: PIXEL }) : r.continue()));
   // As the server sent them, before any script ran.
-  const raw = await browser.newPage({ javaScriptEnabled: false });
+  const raw = await browser.newPage({ javaScriptEnabled: false, storageState: NO_STATE });
   const server = async (slug: string) => { await raw.goto(`/species/${slug}`); return maps(raw); };
   const cinerea = await server('copiapoa-cinerea');
   const humilis = await server('copiapoa-humilis');
@@ -40,7 +43,7 @@ test('the maps drawn in the browser are the ones the server drew @phone', async 
   expect(await maps(page)).toEqual(cinerea);
   await expect(page.locator('details.prov')).toContainText('Records came from 2 datasets via GBIF.org');
   // A client-side visit: the page's data comes from the server as data, and the page draws the maps itself.
-  await page.locator('#s-related ~ .relstrip a', { hasText: 'Copiapoa humilis' }).first().click();
+  await page.locator('[data-fold="s-related"] .relstrip a', { hasText: 'Copiapoa humilis' }).first().click();
   await expect(page).toHaveURL(/\/species\/copiapoa-humilis$/);
   await expect(page.locator('.mapbox svg.map-region')).toHaveAttribute('aria-label', 'Openly licensed records of Copiapoa humilis');
   expect(await maps(page)).toEqual(humilis);

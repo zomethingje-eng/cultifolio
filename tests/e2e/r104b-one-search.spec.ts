@@ -17,6 +17,7 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 import { ready, addPlant } from './helpers/smoke';
+import { NO_STATE } from './helpers/folds';
 
 test.use({ locale: 'en-GB' });
 
@@ -83,7 +84,7 @@ test('r104b 4: Your plants first in the header\'s panel, matched on the device; 
 });
 
 test('r104b 5: with no script the front page\'s box is a form that opens the catalogue\'s list', async ({ browser }) => {
-  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const ctx = await browser.newContext({ javaScriptEnabled: false, storageState: NO_STATE });
   const page = await ctx.newPage();
   await page.goto('/');
   await page.locator('main .frontsearch input').fill('copiapoa');

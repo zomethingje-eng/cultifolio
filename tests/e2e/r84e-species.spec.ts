@@ -13,6 +13,7 @@
  * 7. "Not checked" once per source on a page of refusals (A10). FAILED on r84base: the climate's three times.
  */
 import { test, expect, type Page } from '@playwright/test';
+import { NO_STATE } from './helpers/folds';
 
 test.use({ serviceWorkers: 'block' });
 const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
@@ -116,7 +117,7 @@ test('r84e 5: each map is described by its caption; the record of sources shows 
 });
 
 test('r84e 6: with scripts off the unit switch is shown and works as a form (round 214; hidden from round 84 to 213)', async ({ browser }) => {
-  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const ctx = await browser.newContext({ javaScriptEnabled: false, storageState: NO_STATE });
   const page = await ctx.newPage();
   await page.goto('/species/copiapoa-cinerea');
   // Round 214 (the owner's rule of 6 December 2026, b): the switch is a form sent to /api/units, so it is shown and
@@ -143,6 +144,6 @@ test('r84e 7: on a page of refusals each source says "not checked" once', async 
   expect(text.match(/not checked/gi)?.length).toBeLessThanOrEqual(4); // climate, photographs, the genus's summary, the records; r84base: 6
   // Round eighty-five (A16g): one word for one state, the mark's; the sections say what follows.
   await expect(page.locator('#climate-refused')).toContainText('No habitat climate shown.');
-  await expect(page.locator('#s-cultivation ~ .note-slot')).toContainText('No sheet: there is no habitat climate to read one from');
+  await expect(page.locator('[data-fold="s-cultivation"] .note-slot')).toContainText('No sheet: there is no habitat climate to read one from');
   expect(text).not.toMatch(/not read\b/);
 });

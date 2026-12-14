@@ -37,7 +37,7 @@ test('r136b 1: a plant page\'s sections fold to one line each with its state @ph
 
 test('r136b 2: a species page shows eight photographs at most, then a button for the rest', async ({ page }) => {
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
-  const tiles = page.locator('#s-photos ~ .rowhead + .grid a.ph'); // the gallery's rows, not the related species' grid below
+  const tiles = page.locator('[data-fold="s-photos"] .rowhead + .grid a.ph'); // the gallery's rows, not the related species' grid below
   expect(await tiles.count()).toBeLessThanOrEqual(8);
   const all = page.locator('#photos-all');
   if (await all.count()) {

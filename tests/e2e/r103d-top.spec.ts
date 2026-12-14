@@ -34,7 +34,7 @@ for (const [width, height] of [[1024, 768], [1280, 800], [1440, 900]] as const) 
     // Round 144 (GROWERS 42 a): each source with what stands behind it, the cells across the range or the one typical spot and its years.
     const C = '[\\d,]+ cells?', SPOT = '1 typical spot, \\d+ years';
     for (const [i, src] of [`NASA POWER · ${SPOT}`, `CHELSA · ${C}`, `CHELSA · ${C}`, `CHELSA · ${C}`, `CHELSA · ${C}`, `ETOPO 2022( · (${C}|1 typical cell))?`].entries()) await expect(figs.nth(i).locator('dd i.src .long')).toHaveText(new RegExp(`^${src}$`));
-    await expect(line.locator('.hrec')).toHaveText(/^The wild habitat’s figures, from [\d,]+ records? in [\d,]+ grid cells?\.[^]* How this is worked out$/); // round 256: the link's words stand alone
+    await expect(line.locator('.hrec')).toHaveText(/^The wild habitat’s figures, from [\d,]+ records? in [\d,]+ grid cells?\.[^]* How this is worked out · The record$/); // round 265: the record's link last (UX-3 109, item 1); round 256: the link's words stand alone
   });
 }
 

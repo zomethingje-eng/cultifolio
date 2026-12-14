@@ -1,4 +1,8 @@
 import { ownSynonyms } from '$core/shown-names';
+import { coverOf, openingOf } from '$lib/growers/guide';
+import { firstSentences } from '$core/text';
+/** Round 265 (UX-3's round 109, item 6): a guide's opening lines, its first two sentences whole, as the grower wrote them. */
+const openingLines = (body: string) => { const o = openingOf(body); return o ? firstSentences(o, 2).text : null; };
 import { speciesCards, tallies, genusLive } from '$lib/server/growers-read';
 import { postingOpen } from '$lib/server/growers';
 import { guideForSpecies } from '$lib/server/guides';
@@ -349,7 +353,7 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   // this page (rule 7).
   const relN = growerCards && !growerCards.length && genusRead ? Object.values(genusRead).reduce((a, n) => a + n, 0) : 0;
   const relatives = relN ? { genus, n: relN, href: `/growers/reports?genus=${encodeURIComponent(genus)}` } : null;
-  const growers = !postingOpen(platform) && !growerCards?.length && !g ? null : { relatives, tallies: growerTallies, cards: growerCards, guide: g ? { name: g.name, title: g.head.title, by: g.head.by, written: g.head.written, updated: g.head.updated, years: g.head.years, setting: g.head.setting } : null };
+  const growers = !postingOpen(platform) && !growerCards?.length && !g ? null : { relatives, tallies: growerTallies, cards: growerCards, guide: g ? { name: g.name, title: g.head.title, by: g.head.by, written: g.head.written, updated: g.head.updated, years: g.head.years, setting: g.head.setting, covers: coverOf(g, { name: d.name.scientific, family: d.name.family ?? null }), opening: openingLines(g.body) } : null };
   // Round 184 (the review hand-off's 68.18): each native region's browse page, by the name the record gives it, where
   // TDWG's table names it; a name it does not stands unlinked. Worked out here, so the page does not carry the table.
   const regionSlugs: Record<string, string> = {};

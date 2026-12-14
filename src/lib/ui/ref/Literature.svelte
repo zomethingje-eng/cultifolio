@@ -7,7 +7,7 @@
    * which sum to "All N"; "All N" opens the same search on OpenAlex. Nothing is summarised, and the section says so.
    */
   type P = { title: string; year?: number; doi?: string; url?: string; authors?: string[]; venue?: string; kind?: string; free?: boolean; cited?: number; list?: string; field?: string };
-  let { name, papers, counts, at }: { name: string; papers: P[]; counts: { total: number; decades: Array<[number, number]>; other?: number; read?: number }; at?: string } = $props();
+  let { name, papers, counts, at, heading = true }: { name: string; papers: P[]; counts: { total: number; decades: Array<[number, number]>; other?: number; read?: number }; at?: string; /** Round 265: none where the page's fold holds the heading. */ heading?: boolean } = $props();
   /** Round 176 (finding 67.9): the works OpenAlex classes outside the plant's fields, behind their own fold, with their count. */
   const other = $derived(papers.filter((p) => p.list === 'other'));
   const classed = $derived(papers.some((p) => !!p.field));
@@ -18,7 +18,7 @@
   const search = $derived(`https://openalex.org/works?filter=title.search:${encodeURIComponent(`"${name}"`)},type:article|review|book-chapter|preprint,has_doi:true`);
 </script>
 
-<h2 class="sec" id="s-research">Literature</h2>
+{#if heading}<h2 class="sec" id="s-research">Literature</h2>{/if}
 <p class="small muted litlead">Works whose title names <i>{name}</i>, with a DOI: articles, reviews, book chapters and preprints, as OpenAlex (CC0) counts them{at ? `, asked ${at.slice(0, 10)}` : ''}. Titles, authors and counts only: nothing here is summarised, and nothing on this page is drawn from them.{#if classed}{' '}Works in the plant's own fields come first, by OpenAlex's own classification of each (<a class="help" href="/about/how#literature-fields">which</a>).{/if}</p>
 {#snippet one(p: P)}
   <li class="paper">

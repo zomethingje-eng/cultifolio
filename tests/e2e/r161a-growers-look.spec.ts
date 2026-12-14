@@ -11,10 +11,14 @@
  * On d4e6736: no chip, no habitat lines, no relatives' pointer, and "Your notes" at the top of Cultivation. FAILED.
  */
 import { test, expect, type APIRequestContext, type APIResponse } from '@playwright/test';
+import { allOpen } from './helpers/folds';
 import { webcrypto } from 'node:crypto';
 import { newVaultKey } from '../../src/lib/sync/crypto';
 import { ready } from './helpers/smoke';
 import { E2E_EDITOR } from './helpers/editor';
+
+// Round 265: this test reads the long page; every section starts open (helpers/folds.ts).
+test.beforeEach(async ({ context }) => allOpen(context));
 
 test.use({ serviceWorkers: 'block' });
 test.describe.configure({ mode: 'serial' });
