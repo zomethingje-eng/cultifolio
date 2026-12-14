@@ -72,7 +72,20 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.engine }}
       - name: The suite, strict (${{ matrix.project }}, shard ${{ matrix.shard }} of ${{ matrix.of }})
-        run: npx playwright test --project=${{ matrix.project }} --shard=${{ matrix.shard }}/${{ matrix.of }} --fail-on-flaky-tests
+        # Playwright's GitHub reporter writes each failed test as an annotation, which anyone can read without signing in
+        # (a run's log needs a GitHub sign-in); the output is kept for the step after.
+        shell: bash
+        run: |
+          set -o pipefail
+          npx playwright test --project=${{ matrix.project }} --shard=${{ matrix.shard }}/${{ matrix.of }} --fail-on-flaky-tests --reporter=github,line 2>&1 | tee suite.log
+      # A failure before any test ran (a server that did not start, a build that failed) has no test to annotate: its last
+      # lines are written as one annotation.
+      - name: Say why, where anyone can read it
+        if: failure()
+        shell: bash
+        run: |
+          tail -n 60 suite.log 2>/dev/null | sed -e 's/\x1b\[[0-9;]*m//g' -e 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}' > tail.txt || true
+          echo "::error title=${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.of }}: the last lines::$(cat tail.txt)"
       - name: Keep a failed shard's results (7 days)
         if: failure()
         uses: actions/upload-artifact@v4
