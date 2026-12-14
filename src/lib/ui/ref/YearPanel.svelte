@@ -624,7 +624,8 @@
   /* Round 190 (the review hand-off's 76.7): Compare with, the months and Chart or Table are the site's joined control,
      as the units are: one 8 px edge round the group, the choice filled with the ink (they were separate 3 px boxes). */
   .yps { display: inline-flex; flex-wrap: wrap; gap: 0; max-width: 100%; border: 1px solid var(--edge); border-radius: var(--r-ctl); overflow: hidden; background: var(--bg); }
-  .yps button { min-height: var(--tap); padding: 0 10px; border: 0; border-right: 1px solid var(--rule); background: none; color: var(--ink2); font: inherit; font-size: var(--fs-sm); border-radius: 0; cursor: pointer; transition: background-color 120ms ease, color 120ms ease; }
+  /* Round 267: at least a tap wide as well as tall; on a phone "Table" was 43 px wide in Liberation Sans (GitHub's gate). */
+  .yps button { min-height: var(--tap); min-width: var(--tap); padding: 0 10px; border: 0; border-right: 1px solid var(--rule); background: none; color: var(--ink2); font: inherit; font-size: var(--fs-sm); border-radius: 0; cursor: pointer; transition: background-color 120ms ease, color 120ms ease; }
   .yps button:last-child { border-right: 0; }
   .yps button[aria-pressed='true'] { background: var(--ink); color: var(--bg); font-weight: 600; }
   @media (forced-colors: active) { .yps button[aria-pressed='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }

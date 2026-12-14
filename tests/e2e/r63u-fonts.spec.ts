@@ -12,6 +12,7 @@
  * (Newsreader's italic is 6% narrower than its roman; Georgia's synthetic italic is not).
  */
 import { test, expect } from '@playwright/test';
+import { mkdirSync, writeFileSync } from 'node:fs';
 
 const SENTENCES = [
   'A reference for the plants people grow, 8,945 species so far, each with its habitat climate where its records allow one.', // the front page's first line since round seventy-four
@@ -59,6 +60,9 @@ test('r63u U1: every fallback face this machine has sets the site\'s sentences w
     return { rows, missing };
   }, { SENTENCES, MONO });
   console.log(`fallback faces against the web fonts:\n  ${out.rows.map((r) => `${r.face}: ${(r.ratio * 100).toFixed(1)}%`).join('\n  ')}\n  not on this machine: ${out.missing.length}`);
+  // Round 267: the table kept as a file, which the gate on GitHub writes out as a notice anyone can read (the faces of
+  // Linux are measured there, and nowhere on the owner's PC).
+  if (process.env.GITHUB_ACTIONS) { mkdirSync('test-results', { recursive: true }); writeFileSync(`test-results/notice-r63u-${test.info().project.name}.txt`, out.rows.map((r) => `${r.face}: ${(r.ratio * 100).toFixed(1)}%`).join('\n') + '\n'); }
   test.skip(out.rows.length === 0, 'none of the fallback faces\' local fonts is on this machine, so nothing here can be measured');
   for (const r of out.rows) expect.soft(Math.abs(r.ratio - 1), `${r.face} sets the sentences at ${(r.ratio * 100).toFixed(1)}% of the web font's width`).toBeLessThan(0.025);
 });

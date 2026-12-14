@@ -89,6 +89,12 @@ jobs:
         run: |
           tail -n 60 suite.log 2>/dev/null | sed -e 's/\x1b\[[0-9;]*m//g' -e 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}' > tail.txt || true
           echo "::error title=${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.of }}: the last lines::$(cat tail.txt)"
+      # Measurements a test keeps for reading (test-results/notice-*.txt, r63u's fallback faces), as notices, pass or fail.
+      - name: The measurements, where anyone can read them
+        if: always()
+        shell: bash
+        run: |
+          for f in test-results/notice-*.txt; do [ -f "$f" ] || continue; echo "::notice title=$(basename "$f" .txt)::$(sed -e 's/%/%25/g' "$f" | awk 'BEGIN{ORS="%0A"} {print}')"; done
       - name: Keep a failed shard's results (7 days)
         if: failure()
         uses: actions/upload-artifact@v4
