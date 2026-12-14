@@ -164,7 +164,7 @@ for (const path of ['/about/how', '/about/privacy', `/species/${species}`, '/off
   ok(`${path}: 200 with both headers`);
   // Cloudflare's network error logging (round eighty; review C 5): a zone setting, not the code's. /about/privacy says the
   // headers are on while the setting is; a note says which, so the owner knows when that sentence is to go.
-  if (path === '/about/privacy') console.log(r.h('nel') ? `  note  ${path}: Cloudflare adds its NEL and Report-To headers (network error logging is on for the site; /about/privacy says so; DEPLOY.md, round eighty, says how to turn it off)` : `  note  ${path}: no NEL header: network error logging is off for the site; /about/how's sentence about it is to go`);
+  if (path === '/about/privacy') console.log(r.h('nel') ? `  note  ${path}: Cloudflare adds its NEL and Report-To headers (network error logging is on for the site; /about/privacy says so; DEPLOY.md, round eighty, says how to turn it off)` : `  note  ${path}: no NEL header: network error logging is off for the site, as /about/privacy says`);
 }
 
 // "Write from memory" for the same species (round 172; the review hand-off's 63.2): the page finds its species through the
@@ -275,7 +275,9 @@ for (const path of ['/about/how', '/about/privacy', `/species/${species}`, '/off
     // ("48,375 plant species") is read where an older page is served.
     // Round 194 (5 December 2026): the H1 is the pitch, and the count is said under it, "47,111 of 61,372 species, and
     // every figure says where it came from": the reference's count is the second figure.
-    const live = (/\bof ([\d,]+) species, and every figure/.exec(r.text) ?? /<h1[^>]*>([\d,]+) species, and every figure/.exec(r.text) ?? /([\d,]+) plant species/.exec(r.text))?.[1];
+    // Round 263 (14 December 2026): the paragraph under the H1 begins with the count, "70,372 species, a habitat climate
+    // for 51,204 of them, and every figure names its source": the reference's count is the first figure.
+    const live = (/([\d,]+) species, a habitat climate for/.exec(r.text) ?? /\bof ([\d,]+) species, and every figure/.exec(r.text) ?? /<h1[^>]*>([\d,]+) species, and every figure/.exec(r.text) ?? /([\d,]+) plant species/.exec(r.text))?.[1];
     if (!card || !live) fail(`/: the share card's count (${card ?? 'not found in og:image:alt'}) or the page's (${live ?? 'not found'}) could not be read`, r);
     const num = (x) => Number(x.replace(/,/g, ''));
     const floor = (Math.floor(num(live) / 1000) * 1000).toLocaleString('en-GB');

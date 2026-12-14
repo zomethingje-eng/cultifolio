@@ -73,3 +73,12 @@ each engine under the specs' own load. No change was made for it: gate d passed 
 Rounds 261 and 263 in one gate, 14 December (04:46 to 06:55 UTC, after the daily run; round 264's files set aside so
 they did not ride it): svelte-check clean, the unit tests, then the browser suite in every engine, 3,871 passed and 53
 skipped in 2.1 hours, every test first time in every engine.
+
+## Deploy
+
+14 December 2026, about 07:05 UTC, with round 261 (main at 5109cbd5). The Worker deployed; the live check failed on
+reading the front page's count: it read "of N species, and every figure", round 194's sentence, which this round
+replaced. scripts/live-check.mjs now reads "N species, a habitat climate for" first (the old patterns kept after it),
+and its /about/privacy NEL note says the page says so (it named /about/how's sentence, which round 260 moved). The
+live check's unit tests (52) pass, and the check run again against cultifolio.com passed, 27 of 27. Only the check
+changed: nothing served.
