@@ -45,6 +45,23 @@
 // Bold Italic 96.5%, DejaVu Sans 400 97.0%, so their averages are the files' times that (913 x 1.0314 = 941.6, 983 x
 // 0.9654 = 949, 1041 x 0.9686 = 1008.4); Liberation Serif Italic 102.7% and DejaVu Serif Bold Italic 103.5% at 20 px, of
 // which 2.1% is the serif's optical size, as for Georgia: 836 x 102.7/102.1 = 840.9, 1168 x 103.46/102.1 = 1183.5.
+//
+// Round 267 (the gate on GitHub, 14 December 2026): every Linux face measured again on the runner, in each engine that
+// sets it (r63u U1 writes its table there as a notice: Chromium, Firefox, WebKit's two), and each scaled by the mean of
+// its engines, so that every engine is within 2.5% (the engines differ by up to 4.5% on one face; the faces of 4 December
+// were fitted to one engine's figure and were 1 to 4% out in the others):
+//   Liberation Sans 96.1/97.7/97.6% (mean 97.13%): 941.6 x 0.9713 = 914.6
+//   Liberation Sans Bold 101.9/100.9% (mean 101.40%): 983 x 1.0140 = 996.8
+//   Liberation Sans Italic 97.7/100.7% (mean 99.20%): 913 x 0.9920 = 905.7
+//   Liberation Sans Bold Italic 103.6/104.2% (mean 103.90%): 949 x 1.0390 = 986
+//   DejaVu Sans 102.3/103.8/103.7% (mean 103.27%): 1008.4 x 1.0327 = 1041.3
+//   DejaVu Sans Bold 100.8/100.6% (mean 100.70%): 1176 x 1.0070 = 1184.2
+//   DejaVu Sans Oblique 98.5/100.4% (mean 99.45%): 1041 x 0.9945 = 1035.3
+//   DejaVu Sans Bold Oblique 102.5/100.2% (mean 101.35%): 1176 x 1.0135 = 1191.9
+//   Liberation Serif Italic 102.7/101.6% (mean 102.15%): 840.9 x 1.0215 = 859
+//   Liberation Serif Bold Italic 99.5/102.2% (mean 100.85%): 857 x 1.0085 = 864.3
+//   DejaVu Serif Italic 97.9/102.4% (mean 100.15%): 1058 x 1.0015 = 1059.6
+//   DejaVu Serif Bold Italic 96.7/101.0% (mean 98.85%): 1183.5 x 0.9885 = 1169.9
 
 const WEB = {
   sans: { name: 'Source Sans 3', upm: 1000, ascent: 1024, descent: 400, xw: { 400: 418, 600: 431, 700: 443 }, xwi: { 400: 408, 600: 419 } },
@@ -62,18 +79,18 @@ const SANS = [
     ['100 500', 'italic', 400, ['Helvetica Neue Italic', 'HelveticaNeue-Italic'], 448, 1000], ['600 900', 'italic', 600, ['Helvetica Neue Bold Italic', 'HelveticaNeue-BoldItalic'], 481, 1000]]],
   ['Arial', [['100 500', 'normal', 400, ['Arial', 'ArialMT'], 913, 2048], ['600 900', 'normal', 600, ['Arial Bold', 'Arial-BoldMT'], 983, 2048],
     ['100 500', 'italic', 400, ['Arial Italic', 'Arial-ItalicMT'], 913, 2048], ['600 900', 'italic', 600, ['Arial Bold Italic', 'Arial-BoldItalicMT'], 983, 2048]]],
-  ['Liberation', [['100 500', 'normal', 400, ['Liberation Sans', 'LiberationSans'], 941.6, 2048], ['600 900', 'normal', 600, ['Liberation Sans Bold', 'LiberationSans-Bold'], 983, 2048],
-    ['100 500', 'italic', 400, ['Liberation Sans Italic', 'LiberationSans-Italic'], 913, 2048], ['600 900', 'italic', 600, ['Liberation Sans Bold Italic', 'LiberationSans-BoldItalic'], 949, 2048]]],
-  ['DejaVu', [['100 500', 'normal', 400, ['DejaVu Sans', 'DejaVuSans'], 1008.4, 2048], ['600 900', 'normal', 600, ['DejaVu Sans Bold', 'DejaVuSans-Bold'], 1176, 2048],
-    ['100 500', 'italic', 400, ['DejaVu Sans Oblique', 'DejaVuSans-Oblique'], 1041, 2048], ['600 900', 'italic', 600, ['DejaVu Sans Bold Oblique', 'DejaVuSans-BoldOblique'], 1176, 2048]]]
+  ['Liberation', [['100 500', 'normal', 400, ['Liberation Sans', 'LiberationSans'], 914.6, 2048], ['600 900', 'normal', 600, ['Liberation Sans Bold', 'LiberationSans-Bold'], 996.8, 2048],
+    ['100 500', 'italic', 400, ['Liberation Sans Italic', 'LiberationSans-Italic'], 905.7, 2048], ['600 900', 'italic', 600, ['Liberation Sans Bold Italic', 'LiberationSans-BoldItalic'], 986, 2048]]],
+  ['DejaVu', [['100 500', 'normal', 400, ['DejaVu Sans', 'DejaVuSans'], 1041.3, 2048], ['600 900', 'normal', 600, ['DejaVu Sans Bold', 'DejaVuSans-Bold'], 1184.2, 2048],
+    ['100 500', 'italic', 400, ['DejaVu Sans Oblique', 'DejaVuSans-Oblique'], 1035.3, 2048], ['600 900', 'italic', 600, ['DejaVu Sans Bold Oblique', 'DejaVuSans-BoldOblique'], 1191.9, 2048]]]
 ];
 const two = (i, bi, upm) => [['100 500', 'italic', 400, ...i, upm], ['600 900', 'italic', 600, ...bi, upm]];
 const SERIF = [
   ['Georgia', two([['Georgia Italic', 'Georgia-Italic'], 936.5], [['Georgia Bold Italic', 'Georgia-BoldItalic'], 1092.6], 2048)],
   ['Times', two([['Times New Roman Italic', 'TimesNewRomanPS-ItalicMT'], 836], [['Times New Roman Bold Italic', 'TimesNewRomanPS-BoldItalicMT'], 857], 2048)],
   ['Noto', two([['Noto Serif Italic', 'NotoSerif-Italic'], 469], [['Noto Serif Bold Italic', 'NotoSerif-BoldItalic'], 517], 1000)],
-  ['Liberation', two([['Liberation Serif Italic', 'LiberationSerif-Italic'], 840.9], [['Liberation Serif Bold Italic', 'LiberationSerif-BoldItalic'], 857], 2048)],
-  ['DejaVu', two([['DejaVu Serif Italic', 'DejaVuSerif-Italic'], 1058], [['DejaVu Serif Bold Italic', 'DejaVuSerif-BoldItalic'], 1183.5], 2048)]
+  ['Liberation', two([['Liberation Serif Italic', 'LiberationSerif-Italic'], 859], [['Liberation Serif Bold Italic', 'LiberationSerif-BoldItalic'], 864.3], 2048)],
+  ['DejaVu', two([['DejaVu Serif Italic', 'DejaVuSerif-Italic'], 1059.6], [['DejaVu Serif Bold Italic', 'DejaVuSerif-BoldItalic'], 1169.9], 2048)]
 ];
 /** [suffix, locals, advance, upm] */
 const MONO = [
