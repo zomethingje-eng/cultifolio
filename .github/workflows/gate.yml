@@ -1,0 +1,95 @@
+# The gate (round 267; the owner's decision of 14 December 2026). Each round is pushed to its own branch, round-<n>; this
+# runs the whole browser suite on it, sharded over GitHub's standard runners, strict: a test that passes only on its
+# retry fails the run (--fail-on-flaky-tests). The branch is merged to main only after a pass on that exact commit, so
+# main never holds a commit that has not passed. scripts/deploy.mjs, on the PC, deploys only a commit whose run of this
+# workflow and of checks.yml (svelte-check and the unit tests) passed (scripts/github-gate.mjs).
+#
+# Standard runners only, never a larger or paid one; no secret of any kind: the suite runs offline against the fixture
+# corpus in the repo. A failed shard keeps its test-results (each failed test's error, and WebKit's and Firefox's traces
+# of failed attempts only, as playwright.config.ts sets them) for 7 days; a passing shard keeps nothing. If the repo ever
+# goes private, the PC gate (node scripts/predeploy.mjs --tier=app) is the gate again.
+name: gate
+
+on:
+  push:
+    branches: ['round-*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shard:
+    name: ${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.of }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { project: chromium, engine: chromium, browsers: '', shard: 1, of: 4 }
+          - { project: chromium, engine: chromium, browsers: '', shard: 2, of: 4 }
+          - { project: chromium, engine: chromium, browsers: '', shard: 3, of: 4 }
+          - { project: chromium, engine: chromium, browsers: '', shard: 4, of: 4 }
+          - { project: phone, engine: chromium, browsers: '', shard: 1, of: 2 }
+          - { project: phone, engine: chromium, browsers: '', shard: 2, of: 2 }
+          - { project: files, engine: chromium, browsers: '', shard: 1, of: 1 }
+          - { project: webkit, engine: webkit, browsers: webkit, shard: 1, of: 4 }
+          - { project: webkit, engine: webkit, browsers: webkit, shard: 2, of: 4 }
+          - { project: webkit, engine: webkit, browsers: webkit, shard: 3, of: 4 }
+          - { project: webkit, engine: webkit, browsers: webkit, shard: 4, of: 4 }
+          - { project: phone-webkit, engine: webkit, browsers: phone-webkit, shard: 1, of: 2 }
+          - { project: phone-webkit, engine: webkit, browsers: phone-webkit, shard: 2, of: 2 }
+          - { project: firefox, engine: firefox, browsers: firefox, shard: 1, of: 3 }
+          - { project: firefox, engine: firefox, browsers: firefox, shard: 2, of: 3 }
+          - { project: firefox, engine: firefox, browsers: firefox, shard: 3, of: 3 }
+    env:
+      # The owner's PC's zone, where the suite's snapshots were written (a page's build day is read on the reader's
+      # calendar; the first nightly, 4 December 2026, failed r156a in UTC).
+      TZ: America/New_York
+      PW_BROWSERS: ${{ matrix.browsers }}
+      PW_WORKERS: '2'
+      PW_WEBKIT_WORKERS: '2'
+      PW_FIREFOX_WORKERS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      # Backups are zips, and tests read them with tar as Windows' tar (bsdtar) does; GNU tar does not read zips.
+      - name: A tar that reads zips
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libarchive-tools
+          mkdir -p "$HOME/bin"
+          ln -sf "$(command -v bsdtar)" "$HOME/bin/tar"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - name: The suite, strict (${{ matrix.project }}, shard ${{ matrix.shard }} of ${{ matrix.of }})
+        run: npx playwright test --project=${{ matrix.project }} --shard=${{ matrix.shard }}/${{ matrix.of }} --fail-on-flaky-tests
+      - name: Keep a failed shard's results (7 days)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failed-${{ matrix.project }}-${{ matrix.shard }}
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # One line for the deploy to read: every shard passed.
+  gate:
+    needs: shard
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every shard passed
+        run: |
+          if [ "${{ needs.shard.result }}" != "success" ]; then echo "gate: a shard did not pass (${{ needs.shard.result }})"; exit 1; fi
+          echo "gate: every shard passed"
