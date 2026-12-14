@@ -32,10 +32,14 @@ test('r63u U1: every fallback face this machine has sets the site\'s sentences w
     // The faces of round eighty-seven (DESIGN-87): Source Sans 3, Source Serif 4 (its italic) and Source Code Pro.
     const webOf = (fam: string) => (fam.startsWith('Source Sans 3') ? 'Source Sans 3' : fam.startsWith('Source Serif 4') ? 'Source Serif 4' : 'Source Code Pro');
     const span = document.createElement('span');
-    span.style.cssText = 'position:absolute;left:-99999px;top:0;white-space:nowrap;font-size:20px;letter-spacing:0;font-synthesis:none';
+    // Round 267: measured at 200 px, the serif's optical size held at its 20 px instance. Chromium on Linux draws hinted
+    // text at whole pixel sizes, so at 20 px a face's width moved in steps of about 5% (GitHub's runner: Liberation Sans
+    // 96.1% at one size-adjust and 103.1% at one 3% smaller); a pixel at 200 px is 0.5%. The width ratio is the same.
+    span.style.cssText = 'position:absolute;left:-99999px;top:0;white-space:nowrap;font-size:200px;letter-spacing:0;font-synthesis:none';
     document.body.appendChild(span);
     const width = (family: string, weight: string, style: string, text: string) => {
       span.style.fontFamily = `'${family}'`; span.style.fontWeight = weight; span.style.fontStyle = style; span.textContent = text;
+      span.style.fontVariationSettings = family === 'Source Serif 4' ? "'opsz' 20" : 'normal';
       return span.getBoundingClientRect().width;
     };
     const rows: Array<{ face: string; ratio: number }> = [];
