@@ -45,3 +45,24 @@ rendered, species pages only) is read from a tail sample to size what a day's ho
   nothing, while its open pages are answered; a reader's network, a relay's and none are never counted; /about/how says
   the limit as the code holds it. On 7d372c9d no limit existed (3, FAILED).
 - r80o reads robots.txt's text in its new home.
+
+## The repeat-request sample (14 December 2026)
+
+What a page hold of a day would save, measured before it is built. `scripts/dev/r258-repeat-sample.mjs` read
+`wrangler tail` for an hour, 00:41 to 01:41 UTC on 14 December, during the daily run. It kept each request's path, data
+centre, network number (ASN), status and time only; no address, header or user agent, and no raw tail output.
+
+- 10,268 requests (171 a minute); 1,699 species pages answered 200.
+- Those 1,699 were 1,669 different species, 1,693 species at their data centre.
+- A repeat of the same species page at the same data centre: 1 within 60 s (the hold today answers it), 5 after.
+- So a hold of a day would have answered 5 of the hour's 1,699 species pages (0.3%), against one of 60 s.
+- Who asks for species pages, by network: AS396982 (Google Cloud) 662; AS14618 (Amazon) 415; AS714 (Apple) 70;
+  AS132203 (Tencent) 68; AS8075 (Microsoft) 53; AS32934 (Meta) 36; AS7922 (Comcast) 16; AS13238 (Yandex) 10. Crawlers,
+  each walking pages it has not asked for, at least nine in ten.
+
+An hour is not a day: over a day a crawler that comes back to a page, or a reader who opens one twice, adds repeats.
+They cannot add many: the hour's pages were 98% different, and a day's crawl covers more of the 69,000 pages, not the
+same ones again. **Recommended: the page hold of a day is not built.** It would cost a held copy for every page asked,
+a purge rule for each upload and a test round, to save well under 1% of species-page renders. The cloud-network limit
+(this round) and the AS45102 block are what moved the bill. Measure again if readers, not crawlers, become most of the
+species pages.

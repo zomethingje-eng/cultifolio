@@ -58,3 +58,14 @@ The click on "Add another" was taken: leaveExample counts the visitor's changes 
 that log. The app does what it should; the wait was a Chromium-sized one. Each of the three leaves is now waited for with
 a read of the seed's size in WebKit (seedWait, tests/e2e/helpers/pace.ts, 46 s; 20 s elsewhere), the test's time grown
 to match. 20 of 20 in WebKit, two at once (about 50 s each). It rides with the next round's gate.
+
+## The second pair, read (13 December, round 260's commit 1bd09829)
+
+- One server (round 260's gate d, the gate of record): 4,086 passed first time; about 1 h 50 min from svelte-check to the end.
+- WebKit's own server (`PW_WEBKIT_SERVER=1 PW_WEBKIT_WORKERS=2`, alone): 4,086 passed first time (153 first, 3,933 after),
+  2 h 20 min wall. No retry-pass and no test failing only in the new layout.
+- Read: the layout held (two pairs, no new failure), but it was 30 minutes slower, not faster: two WebKit workers on
+  their own server took more of the processor than they saved on the shared one. A third pair tries one WebKit
+  worker on its own server, on round 261's commit; if it is not faster either, the trial ends and the one-server gate
+  stays, with exclusive.ts's lock and the Chromium-only posting specs kept.
+
