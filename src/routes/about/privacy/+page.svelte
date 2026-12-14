@@ -218,6 +218,7 @@
     <li><code>cultifolio.persistAskedAt</code>: when a page last asked the browser that question, written before it asks. Every ask, the one after your first plant included, waits a month from the last, and a page asks once at most. The installed app asks again when it is installed, and on its first load each day while the browser has not promised.</li>
     <li><code>cultifolio.persistAskedDay</code>: the day the installed app last asked the browser to keep this site's storage.</li>
     <li><code>cultifolio.rhythmTold</code>: that Today's note on the 21 days that are no longer set was read.</li>
+    <li><code>cultifolio.todaySkips</code>: the plants skipped on Today, and the day; let go the next day, never synced or in a backup.</li>
     <li><code>cultifolio.lastImport</code>: the plants and spaces the last import made, and when, so My plants can offer to undo it for a day; removed by the undo or by Keep, and not read once the day has passed.</li>
     <li><code>cultifolio.lastRestore</code>: when this device last restored a backup, so no plant or batch asks for a grower's report for 30 days after.</li>
     <li><code>cultifolio.frostAway</code>: the night's low the cold-night bar was put away at; it comes back for a colder night.</li>

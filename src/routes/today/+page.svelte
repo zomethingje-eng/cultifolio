@@ -278,9 +278,37 @@
   ];
   /** The grower's own ticks, over each plant's default, for this visit. */
   let ticks = $state(new Map<string, boolean>());
-  const isTicked = (l: Look) => ticks.get(l.a.id) ?? l.tick;
-  const setTick = (id: string, on: boolean) => { const n = new Map(ticks); n.set(id, on); ticks = n; };
-  /** "Done · 1 watered, 1 left dry": the words follow the ticks. */
+  /**
+   * Round 261 (the outside hand-off's 102, board 20; rule 2): a plant the grower did not get to is skipped, and Done writes
+   * nothing for it, so it is not recorded as looked at; it stays on Today. Held on this device for the day
+   * (`cultifolio.todaySkips`: the day and the plants' ids), so a reload keeps it and the next day starts clean; not part of
+   * the collection, never synced, never in a backup.
+   */
+  const SKIPS_KEY = 'cultifolio.todaySkips';
+  let skipState = $state<{ d: string; ids: Set<string> }>({ d: '', ids: new Set() });
+  const skipsNow = $derived(skipState.d === today ? skipState.ids : new Set<string>());
+  onMount(() => {
+    try {
+      const v = JSON.parse(localStorage.getItem(SKIPS_KEY) ?? 'null') as { d?: unknown; ids?: unknown } | null;
+      if (v && v.d === day.current && Array.isArray(v.ids)) skipState = { d: v.d, ids: new Set(v.ids.filter((x): x is string => typeof x === 'string')) };
+      else localStorage.removeItem(SKIPS_KEY);
+    } catch { /* none held */ }
+  });
+  const setSkip = (id: string, on: boolean) => {
+    const n = new Set(skipsNow);
+    if (on) n.add(id); else n.delete(id);
+    skipState = { d: today, ids: n };
+    if (on) { const t = new Map(ticks); t.set(id, false); ticks = t; }
+    try { if (n.size) localStorage.setItem(SKIPS_KEY, JSON.stringify({ d: today, ids: [...n] })); else localStorage.removeItem(SKIPS_KEY); } catch { /* held for this page only */ }
+  };
+  const isTicked = (l: Look) => !skipsNow.has(l.a.id) && (ticks.get(l.a.id) ?? l.tick);
+  /** Ticking a skipped plant un-skips it. */
+  const setTick = (id: string, on: boolean) => { if (on && skipsNow.has(id)) setSkip(id, false); const n = new Map(ticks); n.set(id, on); ticks = n; };
+  /** A space's plants still to look at: after its Done, those Done wrote nothing for (skipped), as they were before the round. */
+  const shown = (s: Stop): Look[] => { const w = s.watered; return w ? looks(s).filter((l) => !w.plants.some((p) => p.id === l.a.id)) : looks(s); };
+  /** What Done writes for: every plant listed but the skipped ones. */
+  const toRecord = (s: Stop): Look[] => shown(s).filter((l) => !skipsNow.has(l.a.id));
+  /** "Done · 1 watered, 1 left dry": the words follow the ticks, and count only what will be written. */
   const doneWords = (ls: Look[]) => { const w = ls.filter(isTicked).length, d = ls.length - w; return [w ? `${w} watered` : '', d ? `${d} left dry` : ''].filter(Boolean).join(', '); };
   /** Why a plant is listed, in a grower's words; "You have watered it about every N days" where the log holds three gaps. */
   const reasonOf = (l: Look): string => {
@@ -297,7 +325,7 @@
   /** The pill: what is to look at, else when the next plant here comes due, else nothing due. */
   const WEEKDAY = new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'UTC' });
   const pillOf = (s: Stop): string => {
-    const n = looks(s).length;
+    const n = shown(s).length;
     if (n) return `${n} to look at`;
     let best: number | null = null;
     for (const a of growing) {
@@ -322,11 +350,11 @@
   let whyOpen = $state(new Set<string>());
   const toggleWhy = (id: string) => { const n = new Set(whyOpen); if (n.has(id)) n.delete(id); else n.add(id); whyOpen = n; };
   /**
-   * Done records the space: a watering on each ticked plant, a "looked at, left dry" on each unticked one, dated today, in
-   * one write. The space closes to one line with Undo, and the next space with something to look at opens.
+   * Done records the space: a watering on each ticked plant, a "looked at, left dry" on each unticked one not skipped,
+   * dated today, in one write; nothing for a skipped one (round 261). The space closes to one line with Undo, and the next space with something to look at opens.
    */
   async function doneHere(s: Stop) {
-    const ls = looks(s);
+    const ls = toRecord(s);
     if (watering || !ls.length || !sheetsSettled) return;
     watering = s.key;
     try {
@@ -506,9 +534,6 @@
   <!-- What needs you first, the frost watch under it: at 390 px the first stop started 570 px down, after the frost card and a method paragraph (round sixty; the grower review, §3 and §4). -->
   <!-- While it waits, the section keeps most of a screen, so what is drawn under it (the footer) does not jump down when the stops arrive (round sixty-one; the accessibility review, 5). -->
   <section id="water" aria-labelledby="water-h" class:waiting={waterWaiting}>
-    <!-- Round 179 (74.1, mock 7): this month at the plants' habitats, above "By space". Drawn in the frame the stops are, and
-         the heading under it kept from sight until then, so nothing already drawn is moved down (r61a a11y-perf 5). -->
-    {#if !waterWaiting}<HabitatMonths month={Number(today.slice(5, 7))} />{/if}
     <div class="secrule"><h2 id="water-h" tabindex="-1">By space</h2><div class="line"></div></div>
     <!-- The stops wait for the species sheets as their buttons did: a stop drawn before them reflowed as its resting plants
          moved to their own row, and the page shifted under the reader (round sixty-one; the accessibility review, 5). -->
@@ -537,14 +562,15 @@
       <p class="small" id="today-count">{#if workPlaces || workNoPlace}<b>{workPlaces + (workNoPlace ? 1 : 0)} {workPlaces + (workNoPlace ? 1 : 0) === 1 ? 'space' : 'spaces'} to look at</b>, in your walking order.{:else}Nothing to look at; your spaces, in your walking order.{/if}</p>
       <ol class="stops spaces">
         {#each stops as s (s.key)}
-          {@const ls = looks(s)}
-          {@const open = isOpen(s) && !!ls.length && !s.watered}
+          {@const ls = shown(s)}
+          {@const rec = toRecord(s)}
+          {@const open = isOpen(s) && !!ls.length}
           <li class="stop" class:quiet={!ls.length && !s.watered} class:open id="stop-{s.key}" style="--depth: {s.depth}">
             <div class="head">
-              <h3 tabindex="-1"><button type="button" class="spacehead" aria-expanded={open} aria-controls="body-{s.key}" onclick={() => toggleOpen(s)} disabled={!ls.length || !!s.watered}>
+              <h3 tabindex="-1"><button type="button" class="spacehead" aria-expanded={open} aria-controls="body-{s.key}" onclick={() => toggleOpen(s)} disabled={!ls.length}>
                 <span class="sname">{s.place ? s.place.name : 'No space'}</span><span class="sr">,</span>
                 <span class="swhere muted small">{#if s.place?.parentId && collection.location(s.place.parentId)}{collection.location(s.place.parentId)?.name} ·{' '}{/if}{s.n} growing{s.place && collection.children(s.place.id).length ? ' here and inside' : ''}</span>
-                <span class="spacestate" class:has={!!ls.length}>{s.watered ? 'done' : pillOf(s)}</span>
+                <span class="spacestate" class:has={!!ls.length}>{s.watered && !ls.length ? 'done' : pillOf(s)}</span>
               </button></h3>
               {#if s.place}<a class="spacelink small" href="/places/{s.place.id}" aria-label="{s.place.name}: its page">›</a>{/if}
             </div>
@@ -563,7 +589,8 @@
                 <ul class="looks" data-row="{s.key}-l">
                   {#each firstOf(ls, `${s.key}-l`) as l (l.a.id)}
                     {@const cover = collection.cover(l.a.id)}
-                    <li class="look" class:ticked={isTicked(l)}>
+                    {@const sk = skipsNow.has(l.a.id)}
+                    <li class="look" class:ticked={isTicked(l)} class:skipped={sk}>
                       <label class="tickbox" for="w-{l.a.id}"><input type="checkbox" id="w-{l.a.id}" checked={isTicked(l)} onchange={(e) => setTick(l.a.id, (e.currentTarget as HTMLInputElement).checked)} aria-label="Water {accNo(l.a)} {plantLabel(l.a)}" /></label>
                       <button type="button" class="lookrow" aria-expanded={whyOpen.has(l.a.id)} aria-controls="why-{l.a.id}" onclick={() => toggleWhy(l.a.id)}>
                         {#if cover}<span class="th"><PhotoImg id={cover.id} alt="" loading="lazy" /></span>{/if}
@@ -571,13 +598,20 @@
                         <span class="ldays" class:due={l.why === 'past'}>{collection.lastWatered(l.a.id) ? dayWords(days(l.a)) : '–'}</span>
                       </button>
                       {#if whyOpen.has(l.a.id)}<p class="why small" id="why-{l.a.id}">{reasonOf(l)} <a href={plantHref(l.a)}>Its page</a></p>{/if}
+                      <!-- Round 261 (102): what Done will write for an unticked plant, and Skip for one not got to. -->
+                      {#if sk}
+                        <p class="lookrec small" id="rec-{l.a.id}">Skipped: nothing is recorded, it stays on Today<span aria-hidden="true">{' · '}</span><button class="linkish skipbtn" type="button" onclick={() => setSkip(l.a.id, false)} aria-label="Undo the skip of {accNo(l.a)} {plantLabel(l.a)}">Undo</button></p>
+                      {:else if !isTicked(l)}
+                        <p class="lookrec small muted" id="rec-{l.a.id}">Will be recorded: looked at, left dry<span aria-hidden="true">{' · '}</span><button class="linkish skipbtn" type="button" onclick={() => setSkip(l.a.id, true)} aria-label="Skip {accNo(l.a)} {plantLabel(l.a)}: record nothing for it today">Skip</button></p>
+                      {/if}
                     </li>
                   {/each}
                 </ul>
                 {@render more(ls, `${s.key}-l`, true)}
                 {@render notes(s)}
                 {#if !sheetsSettled}<p class="nonetick small muted" id="why-{s.key}">{sheetsSlow ? 'Still reading the species pages…' : 'Reading the species pages first…'}</p>{/if}
-                <button class="btn pri water doneall" type="button" onclick={() => doneHere(s)} aria-disabled={!!watering || !sheetsSettled} aria-describedby={!sheetsSettled ? `why-${s.key}` : undefined} title="A watering on each ticked plant and a looked-at, left-dry entry on each unticked one, dated today; Undo on the space takes them back">Done · {doneWords(ls)}</button>
+                <button class="btn pri water doneall" type="button" onclick={() => doneHere(s)} aria-disabled={!!watering || !sheetsSettled || !rec.length} aria-describedby={!sheetsSettled ? `why-${s.key}` : undefined} title="A watering on each ticked plant and a looked-at, left-dry entry on each unticked one, dated today; nothing for a skipped one; Undo on the space takes them back">{rec.length ? `Done · ${doneWords(rec)}` : 'Nothing to record: every plant here is skipped'}</button>
+                {#if ls.length > rec.length}{@const k = ls.length - rec.length}<p class="small muted skipline" id="skips-{s.key}">{k} skipped: nothing is recorded for {k === 1 ? 'it' : 'them'}, and {k === 1 ? 'it stays' : 'they stay'} on Today.</p>{/if}
               </div>
             {/if}
           </li>
@@ -602,7 +636,7 @@
           <li><b>Resting:</b> a space's dry months keep its plants off the list, and so do a plant's own rest months, once you set its growing season on its page; it is listed as resting, with why, and no Water button.</li>
           <li><b>Habitat dry season:</b> a species whose habitat is in its dry season now, by the rain rule on its species page, is listed apart, to water only if you want to. Under {ruleRain(120, units.current)} of rain a year the page reads the habitat's year by temperature instead, and a plant is listed apart in its habitat's warmer six months.</li>
           <li><b>Not seen:</b> a plant missed at a stock check, or not seen for ninety days since its space's last stock check, is listed too, for a look.</li>
-          <li><b>Done:</b> spaces come in the order they are kept, spaces inside after their parent, those with something to look at first. A plant past its watering days opens ticked; one listed only for a look opens unticked. Done records a watering on each ticked plant and "looked at, left dry" on each unticked one. Left dry, a plant is off this list for half its watering days, and at least three days; it does not change "since watered". "You have watered it about every N days" is the middle of its last waterings' gaps, up to six, said with three or more; it changes nothing here.</li>
+          <li><b>Done:</b> spaces come in the order they are kept, spaces inside after their parent, those with something to look at first. A plant past its watering days opens ticked; one listed only for a look opens unticked. Done records a watering on each ticked plant and "looked at, left dry" on each unticked one. Skip, on an unticked plant you did not get to, records nothing for it: it stays on Today, and the skip is held on this device for the day. Left dry, a plant is off this list for half its watering days, and at least three days; it does not change "since watered". "You have watered it about every N days" is the middle of its last waterings' gaps, up to six, said with three or more; it changes nothing here.</li>
         </ul>
       </details>
     {/if}
@@ -673,6 +707,11 @@
     {/if}
   </section>
 
+  <!-- Round 261 (UX 96, board 17): this month at the plants' habitats is its own section after Frost watch, so the jobs
+       come first at every width (at 390 px "By space" began 847 px down, under the 592 px card). Its condition, words and
+       heading are as round 179 made them; this block is drawn exactly when the stops are (`waterWaiting`'s converse). -->
+  <HabitatMonths month={Number(today.slice(5, 7))} />
+
   <section id="rest" aria-labelledby="rest-h">
     <div class="secrule"><h2 id="rest-h">Also today</h2><div class="line"></div></div>
     <Firsts />
@@ -692,7 +731,8 @@
   #water { order: 2; }
   #frost { order: 3; }
   #frost.first { order: 1; }
-  #rest { order: 4; }
+  .page > :global(#habitat-months) { order: 4; }
+  #rest { order: 5; }
   section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
   section.waiting { min-height: 80vh; align-content: start; }
   section.waiting .secrule { visibility: hidden; }
@@ -793,6 +833,11 @@
   .lname i { overflow-wrap: anywhere; }
   .ldays { font-variant-numeric: tabular-nums; color: var(--ink2); }
   .ldays.due { color: var(--warm-ink); font-weight: 600; }
+  .look .lookrec { grid-column: 2; margin: -6px 0 6px; display: flex; flex-wrap: wrap; align-items: center; }
+  .look .skipbtn { min-height: 44px; /* the outside hand-off's 102.6 */ padding: 0 10px; margin-left: -10px; color: var(--accent); font-weight: 600; }
+  .look.skipped > :not(.lookrec) { opacity: 0.55; }
+  .look.skipped .lookrec { color: var(--ink2); }
+  .skipline { margin: 6px 0 0; }
   .look .why { grid-column: 2; margin: 0 0 10px; padding: 10px 12px; border-radius: var(--r-sm); background: var(--sunk); }
   .notes { padding: 0 14px 8px; }
   .doneall { width: 100%; margin-top: 12px; min-height: 48px; }

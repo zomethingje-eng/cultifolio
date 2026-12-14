@@ -1,7 +1,7 @@
 /**
  * r179b: Today has something to say each month (round 179; the review hand-off's 74, decision 7, mock 7).
  *
- * 1. "This month at your plants' habitats" sits above "By space", a row for each species grown with where it is kept and
+ * 1. "This month at your plants' habitats" sits below "By space" (round 261, UX 96: the jobs first), a row for each species grown with where it is kept and
  *    the habitat's month; with twelve species, four rows and "8 more species"; a species with no page is listed with why.
  * 2. No request names a species while the card is drawn (the sheets are read by hash bucket).
  * 3. A plant's page gives the same month for its species, linked to the species page's year.
@@ -25,7 +25,7 @@ async function open(page: Page, rows: Row[], extra: Row[] = []) {
 }
 const NAMES = ['Refusia alpha', 'Refusia beta', 'Refusia gamma', 'Refusia delta', 'Refusia epsilon', 'Refusia zeta', 'Refusia eta', 'Refusia theta', 'Refusia iota', 'Refusia kappa', 'Refusia lambda'];
 
-test('r179b 1 and 2: the card above By space; twelve species, four rows and 8 more; no request names a species', async ({ page }) => {
+test('r179b 1 and 2: the card below By space; twelve species, four rows and 8 more; no request names a species', async ({ page }) => {
   await open(page, [...plant('h0', '2026-0001', 'Copiapoa cinerea', { taxonKey: 5384013, acquired: '2019-05-01' }), ...NAMES.flatMap((n, i) => plant(`h${i + 1}`, `2026-${String(i + 2).padStart(4, '0')}`, n))]);
   const urls: string[] = [];
   page.on('request', (r) => urls.push(r.url()));
@@ -34,7 +34,7 @@ test('r179b 1 and 2: the card above By space; twelve species, four rows and 8 mo
   await expect(card).toBeVisible();
   await expect(card.locator('h2')).toHaveText("This month at your plants' habitats");
   const box = await card.boundingBox(), by = await page.locator('#water-h').boundingBox();
-  expect(box!.y).toBeLessThan(by!.y);
+  expect(box!.y).toBeGreaterThan(by!.y);
   await expect(card.locator('li')).toHaveCount(4);
   await expect(card.locator('#habitat-months-more')).toHaveText('8 more species');
   // the longest held, with a habitat climate, first; its month and figures
