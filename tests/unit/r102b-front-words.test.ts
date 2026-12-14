@@ -19,14 +19,16 @@ describe('r102b 1: the front page claims only what /about claims', () => {
   // Round 194 (the review hand-off's 72, decision 5): the pitch rewritten; each phrase it says of the site still /about's.
   const PHRASES = [
     'wild records from GBIF|Worked out from wild records',
-    'and the day it was read|every figure says where it came from and the day it was read',
+    'and the day it was read|every figure names its source and the day it was read',
+    'not care advice|Not advice on how to grow it', // round 263 (UX-3 110 C): /about's words for what the figures are not
     'on a windowsill or under lights',
     'no account, no tracking|with no account, no tracking and no advertising',
     'No text about a species is generated. Every sentence on a species page is a quotation, a figure with its source, or a template filled in by a fixed rule',
     'kept only where they lie inside',
     "the habitat's climate month by month",
     "space set beside its species' habitat figures",
-    'GNU AGPL 3.0'
+    'GNU AGPL 3.0',
+    'open source|Free and <a href="/about#source">open source</a>'
   ];
   it('every phrase is on the front page and on /about', () => {
     for (const p of PHRASES) {
@@ -39,7 +41,7 @@ describe('r102b 1: the front page claims only what /about claims', () => {
     const pitch = front.slice(front.indexOf('<section class="frontpitch"'), front.indexOf('</section>', front.indexOf('<section class="frontpitch"')));
     // Round 194: the climate's own count of the whole, never a climate for every species (rule 5).
     expect(pitch).toContain('The climate each plant comes from, month by month.');
-    expect(pitch).toContain('for {fmtN(data.withClimate)} of {fmtN(data.total)} species');
+    expect(pitch).toContain('{fmtN(data.total)} species, a habitat climate for {fmtN(data.withClimate)} of them'); // round 263: all species first
     expect(pitch.replace(/\{[^}]*\}/g, '').replace(/<[^>]*>/g, '')).not.toMatch(/\d/); // no number typed in the words
   });
   it('the mock\'s words that /about does not hold are not used', () => {

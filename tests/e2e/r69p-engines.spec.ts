@@ -53,7 +53,7 @@ test('r69p P4: at 390 px the front page\'s title and pitch are as many lines in 
     await page.goto('/'); await ready(page);
     await page.evaluate(() => document.fonts.ready);
     if (face === 'narrow' || face === 'wide') await page.addStyleTag({ content: `.frontpitch #front-h, .frontpitch .frontwhat { letter-spacing: ${face === 'narrow' ? '-0.01em' : '0.01em'}; }` });
-    lines[face] = await page.evaluate(() => ['#front-h', '.frontpitch .frontwhat'].map((s) => { const e = document.querySelector(s) as HTMLElement; return Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)); }).join(' and '));
+    lines[face] = await page.evaluate(() => ['#front-h', '.frontpitch .frontwhat', '.frontpitch .frontwhat + .frontwhat', '.frontpitch .frontwhat + .frontwhat + .frontwhat'].map((s) => { const e = document.querySelector(s) as HTMLElement; /* round 263: each of the three paragraphs */ return Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)); }).join(' and '));
     await ctx.close();
   }
   expect(new Set(Object.values(lines)).size, JSON.stringify(lines)).toBe(1);

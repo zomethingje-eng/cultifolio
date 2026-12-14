@@ -27,9 +27,14 @@ test('r194b 1: the pitch, the doors with their views\' counts, the kicker and th
   await page.goto('/'); await ready(page);
   await expect(page.locator('#front-h')).toHaveText('The climate each plant comes from, month by month.');
   const what = page.locator('.frontwhat');
-  await expect(what).toHaveText(`Worked out from wild records for ${climate} of ${total} species, and every figure says where it came from and the day it was read. For people who grow plants outdoors, in a greenhouse, on a windowsill or under lights. Keep your own plants beside it: on your device, free, with no account, no tracking and no advertising.`);
+  // Round 263 (UX-3 round 110, item C): three paragraphs, the owner's words exactly, both counts the index's.
+  await expect(what).toHaveText([
+    'Worked out from wild records. Not advice on how to grow it.',
+    `${total} species, a habitat climate for ${climate} of them, and every figure names its source and the day it was read. Set a plant's habitat beside your own conditions, outdoors, in a greenhouse, on a windowsill or under lights.`,
+    'Keep your collection on your device. Free and open source, with no account, no tracking and no advertising.'
+  ]);
   // The privacy words were hidden on a phone (72.6): the whole paragraph is drawn at every width.
-  expect(await what.evaluate((e) => [...e.querySelectorAll('*')].every((x) => getComputedStyle(x).display !== 'none'))).toBe(true);
+  for (const p of await what.all()) expect(await p.evaluate((e) => getComputedStyle(e).display !== 'none' && [...e.querySelectorAll('*')].every((x) => getComputedStyle(x).display !== 'none'))).toBe(true);
   // One door on this corpus: Cacti, its families in its name, its count the browse view's.
   const doors = page.locator('#front-doors a.door');
   await expect(doors).toHaveCount(1);

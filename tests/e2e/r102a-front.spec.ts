@@ -48,7 +48,7 @@ test('r102a 2: the counts are the index\'s, and the strip shows six at most', as
   await page.goto('/');
   await ready(page);
   // Round 194 (72, decision 5): both counts in the paragraph under the H1, the climate's of the whole.
-  await expect(page.locator('.frontwhat')).toContainText(`for ${climate} of ${total} species`);
+  await expect(page.locator('.frontwhat').nth(1)).toContainText(`${total} species, a habitat climate for ${climate} of them`); // round 263: all species first
   await expect(page.locator('.browselate.front .latemore a').first()).toHaveText(`All ${total} species`);
   expect(await page.locator('section.featured .ftile').count()).toBeLessThanOrEqual(6);
   // "Changed lately" is one reader's sentence a round, three rounds (at the foot since round 194, 72.17).

@@ -1184,7 +1184,12 @@
         <!-- Round 194 (the review hand-off's 72, decision 5; mocks 5a and 5b): the use first, both counts the index's; never a
              climate for every species (rule 5), and the whole sentence on a phone too (72.6). -->
         <h1 id="front-h">The climate each plant comes from, month by month.</h1>
-        <p class="frontwhat">Worked out from wild records for {fmtN(data.withClimate)} of {fmtN(data.total)} species, and every figure says where it came from and the day it was read. For people who grow plants outdoors, in a greenhouse, on a windowsill or under lights. Keep your own plants beside it: on your device, free, with no account, no tracking and no advertising.</p>
+        <!-- The opening words (UX-3 round 110, item C; the owner's wording of 13 December): what the site is and is not, what a grower
+             does with it, and what keeping a collection here costs. The two counts are the page's own; "open source" goes where
+             "the source" goes in "Open, private, free" below. -->
+        <p class="frontwhat">Worked out from wild records. Not advice on how to grow it.</p>
+        <p class="frontwhat">{fmtN(data.total)} species, a habitat climate for {fmtN(data.withClimate)} of them, and every figure names its source and the day it was read. Set a plant's habitat beside your own conditions, outdoors, in a greenhouse, on a windowsill or under lights.</p>
+        <p class="frontwhat">Keep your collection on your device. Free and <a href="/about#source">open source</a>, with no account, no tracking and no advertising.</p>
         {#if hasMine}<p class="frontmine small" id="front-mine"><a href="/?view=mine">Your species</a>: {grownN} you grow{followingN ? `, ${followingN} following` : ''}. <a href="/plants">My plants</a></p>{/if}
       </section>
     {/if}
@@ -1653,7 +1658,7 @@
   .frontpitch { padding: 40px 0 20px; max-width: 54rem; }
   .frontkick { margin: 0; letter-spacing: 0.12em; }
   .frontpitch h1 { margin: 18px 0 0; font-weight: 400; font-size: 2.75rem; line-height: 1.15; text-wrap: balance; }
-  .frontwhat { margin: 18px 0 0; font-size: 1.25rem; line-height: 1.6; color: var(--ink2); max-width: 46rem; }
+  .frontwhat { margin: 18px 0 0; font-size: 1.25rem; line-height: 1.6; color: var(--ink2); max-width: 46rem; text-wrap: pretty; } /* pretty: no line of one word ("it." at 1280 px), where the browser has it */
   /* The large box sits in the page, not pinned under the bar, until a search is typed (then it is pinned as ever). */
   .stickyhead.frontidle .toolrow { position: static; border-bottom: 0; margin-top: 4px; }
   /* One search box in view (round 102; the launch review): the bar's stand-in box, which only takes the cursor to the
@@ -1701,7 +1706,10 @@
        engines 4, merge4's gate); at 1.625rem, round 190's 26 px display step, it is two lines in every engine and face, and
        still two at 1.6875rem, a step of margin (r69p P4's pitch test). */
     .frontpitch h1 { font-size: 1.625rem; margin-top: 10px; }
-    .frontwhat { font-size: 0.9375rem; margin-top: 12px; line-height: 1.5; }
+    /* Round 263: the three paragraphs at 1.0625rem wrap alike in every face (r69p P4's narrow, wide and fallback faces) at
+       360, 375 and 390 px in Chromium, WebKit and Firefox, the middle of the band 1.04 to 1.08rem that does; at 0.9375rem
+       the third sat on a line's edge, two lines in one face and three in another, so the page moved as the fonts came. */
+    .frontwhat { font-size: 1.0625rem; margin-top: 12px; line-height: 1.5; }
     
     /* The lead's own phone size (round eighty-seven): at 1.5rem its sentence then took three lines in the fallback face and two
        in the web one, and the page moved 30 px as the fonts came (r62ba N10, 0.115). Round 257's longer sentence ("at a
