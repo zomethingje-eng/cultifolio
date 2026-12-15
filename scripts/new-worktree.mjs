@@ -11,6 +11,9 @@
 // svelte-kit sync, and with --corpus links static\s to this folder's corpus (for a builder's dry run or a size trial that
 // reads real pages; the browser suite needs none, it reads the fixtures). It prints each step and stops at the first that
 // fails. It never removes anything: a folder or branch of that name already there stops it.
+//
+// To remove one: first `cmd /c rmdir <dir>\node_modules` (and static\s with --corpus), which removes the link and not what
+// it points to; then `git worktree remove <dir>`. Never a recursive delete through a link.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, symlinkSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -20,7 +23,8 @@ const round = args.find((a) => /^\d+[a-z]?$/.test(a));
 const base = args.filter((a) => !a.startsWith('--') && a !== round)[0] ?? 'main';
 if (!round) { console.error('new-worktree: give the round: node scripts/new-worktree.mjs <round> [<base>] [--corpus]'); process.exit(64); }
 
-const root = resolve(execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim());
+// The main checkout (the folder that holds .git), wherever this is run from: a worktree's own node_modules is a link.
+const root = resolve(execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8' }).trim(), '..');
 const dir = resolve(root, '..', `cultifolio-r${round}`);
 const branch = `round-${round}`;
 const say = (s) => console.log(`new-worktree: ${s}`);

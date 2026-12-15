@@ -25,6 +25,12 @@ checklist to the order the owner decided.
   minutes for the push's runs to be filed: on 15 December, read seconds after main's push of round 280, it called the
   branch's runs a pass while main's own checks run was still going. `node scripts/deploy.mjs` refused to deploy, which is
   why the deploy checks GitHub itself.
+- `scripts/new-worktree.mjs`: a round's worktree made one way: the branch, node_modules linked to the main checkout's,
+  svelte-kit sync, and the corpus linked with --corpus. On 15 December three pushes were refused for worktrees made by
+  hand: no node_modules, no .svelte-kit/ (the hook now runs svelte-kit sync before svelte-check, as npm run check does),
+  and a node_modules of caches only. Tried the same night: a worktree made by it, then the hook run from inside it with
+  GIT_DIR set as git sets it for a hook: svelte-kit sync, svelte-check (39 s) and the whole unit suite (196 s) passed,
+  r267a and r89c among them, and the shared config stayed non-bare. The throwaway worktree was removed, its link first.
 - `docs/DEPLOY-CHECKLIST.md`: steps 2 to 4 say the order of D17: branch, push through the hook, gh-wait's strict pass,
   the smoke tier on the PC, then main.
 - `tests/unit/r268a-kit.test.ts`: its teardown (closing the mount helper's browser and Vite server) given a minute, as

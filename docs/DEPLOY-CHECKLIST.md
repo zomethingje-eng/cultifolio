@@ -22,7 +22,8 @@ from PowerShell (Git Bash's tar cannot read the test zips).
 
 ## Every release of the app (section 3)
 
-1. Change the code, with its tests. Each test file says what it proves and what failed before the change.
+1. Make the round's worktree with `node scripts/new-worktree.mjs <round> [<base>]`. Change the code, with its tests; run the
+   new and changed tests before pushing. Each test file says what it proves and what failed before the change.
 2. Commit on the round's own branch and push it there. The pre-push hook (`node scripts/install-hooks.mjs` once) runs
    svelte-check and the unit tests first, and runs nothing beside a gate on the PC.
 3. Wait for GitHub's verdict on that exact commit, both workflows, strict (the owner's decisions of 14 and 15 December
