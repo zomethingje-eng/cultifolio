@@ -1087,3 +1087,30 @@ function collect<T>(prepared: Prepared<T>[], qs: string[], match: (q: string, w:
   }
   return hits.sort((a, b) => a.g - b.g || a.d - b.d || a.o - b.o || a.c - b.c || a.k - b.k || a.t[0] - b.t[0] || a.t[1] - b.t[1] || a.t[2] - b.t[2] || a.t[3] - b.t[3] || (a.p.sortKey < b.p.sortKey ? -1 : a.p.sortKey > b.p.sortKey ? 1 : 0));
 }
+
+/**
+ * The species most grown under a name typed (round 264; UX-3 round 110, item A; the owner's answer of 14 December 2026:
+ * no reorder, one line above the results, `$core/grown-line`). Over every result in the order given, the first left
+ * where it is: the result most grown of those, after the first, one of whose English names (`common`, `commons`) holds
+ * every word typed as a whole word, grown `GROWN_LINE_RATIO` times the first result or more and `GROWN_AMONG_NAMES` times
+ * or more. Null where none is. "pothos" answers six species of Pothos first, none grown more than 20 times; Epipremnum
+ * aureum ("Golden pothos", 25,705) is the line. The line states the counts as the index gives them: where the name typed
+ * is the first result's own and a much-grown species carries it too ("billygoat weed", Ageratum conyzoides first), the
+ * line names that species, and the first result stays first. The trial of 14 December 2026 showed no count can tell a
+ * name from a loose alias, so the order is never changed by it.
+ */
+export const GROWN_LINE_RATIO = 10;
+export function mostGrownUnder<T extends Searchable>(ranked: readonly T[], q: string): T | null {
+  if (ranked.length < 2) return null;
+  const qs = rankedWords(q).filter((w) => !RANK_MARKERS.has(w));
+  if (!qs.length) return null;
+  const count = (e: Searchable) => (typeof e.grown === 'number' && e.grown > 0 ? e.grown : 0);
+  const floor = Math.max(GROWN_AMONG_NAMES, GROWN_LINE_RATIO * count(ranked[0]));
+  let best: T | null = null;
+  for (let i = 1; i < ranked.length; i++) {
+    const e = ranked[i], g = count(e);
+    if (g < floor || (best && g <= count(best))) continue;
+    if ([e.common, ...(e.commons ?? [])].some((n) => { if (!n) return false; const ws = words(n); return qs.every((x) => ws.includes(x)); })) best = e;
+  }
+  return best;
+}

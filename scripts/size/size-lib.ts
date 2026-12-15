@@ -14,10 +14,11 @@
  *   height decides only which sentence is taken (`statesHeight`).
  * - Nothing is blended: each source's statement is its own row.
  */
+import { readFileSync } from 'node:fs';
 import { matchStrict, speciesOf, type Kew } from '../select-species-lib';
 import { words } from '../../src/lib/dossier/kew-names';
 
-export type SourceId = 'try' | 'cactecodb' | 'austraits' | 'eflora';
+export type SourceId = 'try' | 'cactecodb' | 'austraits' | 'eflora' | 'palmtraits';
 
 /** Each source as the record names it: what it is, its version and its licence as its own page states it. */
 export const SOURCES: Record<SourceId, { name: string; version: string; licence: string; licenceRead: string; what: string }> = {
@@ -41,6 +42,13 @@ export const SOURCES: Record<SourceId, { name: string; version: string; licence:
     licence: 'CC BY 4.0',
     licenceRead: 'cc-by-4.0, on the Zenodo record, read 11 December 2026',
     what: 'plant_height (m), the minima and maxima of species descriptions'
+  },
+  palmtraits: {
+    name: 'PalmTraits 1.0 (Kissling et al. 2019, Scientific Data 6, 178, doi:10.1038/s41597-019-0189-0)',
+    version: 'Dryad doi:10.5061/dryad.ts45225, the files of the "Sep 09, 2020 version", downloaded by the owner 13 December 2026',
+    licence: 'CC0',
+    licenceRead: '"License: Public domain" with the CC0 mark, on the Dryad page, read by the owner 13 December 2026',
+    what: 'MaxStemHeight_m, "Maximum stem height" (m), and Max_Blade_Length_m for a palm with no visible stem; one source line a species'
   },
   eflora: {
     name: 'e-Flora of South Africa (SANBI)',
@@ -105,8 +113,72 @@ export function matchName(kew: Kew, name: string, author?: string | null): Match
   const rows = kew.byWords.get(words(w.join(' '))) ?? [];
   const direct = rows.some((r) => r.status === 'Accepted' && r.id === m.id);
   if (direct) return { id: m.id, how: m.how === 'author' ? 'author' : 'strict' };
-  const via = rows.filter((r) => r.status !== 'Misapplied' && speciesOf(kew, r.id) === m.id).map((r) => `${r.name} ${r.authors}`.trim() + ` (Kew: ${r.status.toLowerCase()})`).join('; ');
+  const leading = rows.filter((r) => r.status !== 'Misapplied' && speciesOf(kew, r.id) === m.id);
+  const via = leading.map((r) => `${r.name} ${r.authors}`.trim() + ` (Kew: ${r.status.toLowerCase()}${r.homotypic ? ', homotypic' : ''})`).join('; ');
+  // The owner's rule of 12 December 2026 (round 262's trial, its recommendation 3): a homotypic synonym (the same type
+  // renamed, or a spelling Kew files as orthographic) is the same plant and is taken; a heterotypic one (another taxon
+  // Kew sinks into the species) measures a part of it and is left out. Kew's names file says which; where the rows the
+  // name leads by are not all homotypic, it is left out (rule 3: not guessed).
+  if (!leading.length || !leading.every((r) => r.homotypic || r.status === 'Orthographic')) return { id: null, why: `heterotypic: Kew sinks this taxon into the species, so its figure is of a part of it (the owner's rule, 12 December 2026): ${via || 'no row leads to it'}` };
   return { id: m.id, how: 'synonym', via };
+}
+
+/**
+ * Round 264: the owner's synonym rule for a match made by another authority (TRY 55040's, through GBIF's backbone): what
+ * Kew says of `name` against the page of Kew's `pageId`. "same" where Kew accepts the name as the page's own, "homotypic"
+ * where every row of the name that leads to the page is homotypic or a spelling; otherwise why it is left out: Kew
+ * sinks another taxon into the species, or Kew holds no row of the name leading to the page (not guessed, rule 3).
+ */
+export function synonymRule(kew: Kew, name: string, pageId: string | null, spellings: ReadonlySet<string> = SPELLINGS_TAKEN): { take: true; kind: 'same' | 'homotypic' | 'spelling' } | { take: false; why: string } {
+  if (!pageId) return { take: false, why: 'a synonym on a page Kew does not hold: Kew cannot say whether it is the same plant' };
+  const all = kew.byWords.get(words(name)) ?? [];
+  const rows = all.filter((r) => r.status !== 'Misapplied' && speciesOf(kew, r.id) === pageId);
+  if (!rows.length) {
+    // A spelling Kew does not list (the owner took "Robinia pseudacacia" and "Impatiens wallerana" as the same plant, 12
+    // December 2026): a name Kew holds no row of at all, within two letters of the page's own accepted name, taken only
+    // where the pair is on the owner's list (his yes of 14 December 2026 to the 53 pairs read; `SPELLINGS_TAKEN`). A pair
+    // within two letters that is not on it is refused, and says so, for the owner to read.
+    const own = kew.rows.get(pageId);
+    if (!all.length && own && editWithin(words(name), words(own.name), SPELLING_LETTERS)) {
+      if (spellings.has(spellingPair(name, own.name))) return { take: true, kind: 'spelling' };
+      return { take: false, why: `a spelling Kew does not list, within ${SPELLING_LETTERS} letters of ${own.name}, not on the owner's list of spellings taken (${SPELLINGS_FILE}): not read, so not taken` };
+    }
+    return { take: false, why: `Kew holds no row of ${name} leading to the page: whether it is the same plant is not known` };
+  }
+  if (rows.some((r) => r.status === 'Accepted' && r.id === pageId)) return { take: true, kind: 'same' };
+  if (rows.every((r) => r.homotypic || r.status === 'Orthographic')) return { take: true, kind: 'homotypic' };
+  return { take: false, why: `heterotypic: Kew sinks this taxon into the species, so its figure is of a part of it (the owner's rule, 12 December 2026): ${rows.map((r) => `${r.name} ${r.authors}`.trim() + ` (Kew: ${r.status.toLowerCase()})`).join('; ')}` };
+}
+
+/** How many letters a spelling may differ from the page's own name (round 264): "pseudacacia" is one from "pseudoacacia". */
+export const SPELLING_LETTERS = 2;
+/**
+ * The spellings Kew does not list that are taken (round 264; the owner's yes of 14 December 2026): the 53 name pairs read
+ * in the trial, as written and the page's accepted name, one a line, tab between. `editWithin` finds a candidate; only
+ * this list takes it.
+ */
+export const SPELLINGS_FILE = 'scripts/size/spellings-taken.tsv';
+export const spellingPair = (asWritten: string, page: string) => `${words(asWritten)}\u0000${words(page)}`;
+export function readSpellings(text: string): Set<string> {
+  const out = new Set<string>();
+  for (const l of text.split(/\r?\n/)) {
+    if (!l.trim() || l.startsWith('#') || l.startsWith('as written\t')) continue;
+    const [a, b] = l.split('\t');
+    if (a?.trim() && b?.trim()) out.add(spellingPair(a.trim(), b.trim()));
+  }
+  return out;
+}
+export const SPELLINGS_TAKEN: ReadonlySet<string> = readSpellings(readFileSync(new URL('./spellings-taken.tsv', import.meta.url), 'utf8'));
+/** Whether two strings are within `n` single-letter edits. */
+export function editWithin(a: string, b: string, n: number): boolean {
+  if (Math.abs(a.length - b.length) > n) return false;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length] <= n;
 }
 
 /**
@@ -226,4 +298,92 @@ export function disagreements(rows: SizeRow[]): SizePair[] {
     else if (p.ratio > 3) out.push({ ...p, why: `${p.ratio.toFixed(1)} times apart` });
   }
   return out;
+}
+
+/*
+ * Round 264: the size row's order and the one rule for two figures that contradict outright (the owner's answer of 14
+ * December 2026 to item 1, "Your rec"; docs/TRIALS-264.md). The order, the row first and the rest "Also:": CactEcoDB and
+ * PalmTraits; the e-Flora's sentence; AusTraits; TRY's global mean; TRY 55040's stated maxima (A); the tallest measured
+ * (B). In an outright contradiction the lower-ranked source's figure is not shown, and the record says which and why.
+ * Round 262's rule (A not shown where under half the global mean) is this rule: A now ranks below the mean.
+ *
+ * An outright contradiction: a figure more than twice a maximum another source states (a stated maximum is a ceiling; a
+ * mean, another maximum or a measured plant over twice it cannot both stand), with no regional words on either to explain
+ * it (AusTraits' "in Australia" for a species native beyond). A maximum over twice a mean is no contradiction: a maximum
+ * may be far above a mean. A quoted sentence and a palm's leaf blade are not heights, so they are never compared. Nothing
+ * is blended and no value is changed: a figure is shown as its source gives it, or not shown and listed.
+ */
+export type RowSource = SourceId | 'try55040-a' | 'try55040-b';
+/** The order of the row's sources, the first the row; sources in one group rank alike (a palm is no cactus). */
+export const ROW_ORDER: ReadonlyArray<ReadonlyArray<RowSource>> = [['cactecodb', 'palmtraits'], ['eflora'], ['austraits'], ['try'], ['try55040-a'], ['try55040-b']];
+export const rankOf = (s: RowSource): number => ROW_ORDER.findIndex((g) => g.includes(s));
+/** Each source as the record names it in a figure's reason. */
+export const ROW_NAMES: Record<RowSource, string> = { cactecodb: 'CactEcoDB', palmtraits: 'PalmTraits', eflora: 'the e-Flora of South Africa', austraits: 'AusTraits', try: 'TRY', 'try55040-a': 'TRY 55040', 'try55040-b': 'TRY 55040' };
+/** What a figure is: a stated maximum, a species mean, the tallest plant measured, or neither (a quoted sentence, a leaf blade). */
+export type FigureKind = 'maximum' | 'mean' | 'measured' | 'other';
+export const KIND_WORDS: Record<FigureKind, string> = { maximum: 'stated maximum', mean: 'mean', measured: 'tallest measured', other: 'figure' };
+export type Figure = { source: RowSource; kind: FigureKind; metres: number | null; /** Words that explain a figure by its region ("in Australia"); such a figure contradicts nothing. */ regional?: string };
+/** How many times a stated maximum another figure must pass to contradict it. */
+export const CONTRADICTS = 2;
+const passes = (a: Figure, ceiling: Figure) => ceiling.kind === 'maximum' && a.kind !== 'other' && a.metres !== null && ceiling.metres !== null && a.metres > CONTRADICTS * ceiling.metres;
+/** Whether two figures contradict outright: one more than twice the other's stated maximum, neither explained by its region. */
+export function contradict(a: Figure, b: Figure): boolean {
+  if (a.regional || b.regional || a.kind === 'other' || b.kind === 'other') return false;
+  return passes(a, b) || passes(b, a);
+}
+const metresText = (x: number) => (x >= 10 ? x.toFixed(0) : x >= 1 ? x.toFixed(1).replace(/\.0$/, '') : x.toFixed(2).replace(/0$/, '')) + ' m';
+const whose = (name: string) => (name.endsWith('s') ? `${name}'` : `${name}'s`);
+/** The record's words for a figure not shown: "TRY's mean, 0.8 m, not shown: over twice PalmTraits' stated maximum". */
+export function heldWords(f: Figure, by: Figure): string {
+  const mine = `${whose(ROW_NAMES[f.source])} ${KIND_WORDS[f.kind]}, ${metresText(f.metres!)}, not shown`;
+  const theirs = `${whose(ROW_NAMES[by.source])} ${KIND_WORDS[by.kind]}`;
+  return passes(f, by) ? `${mine}: over twice ${theirs}` : `${mine}: under half ${theirs}, ${metresText(by.metres!)}`;
+}
+export type Held<F extends Figure = Figure> = { fig: F; by: F; why: string };
+/**
+ * The rule over one page's figures: in the order, each figure shown unless it contradicts one shown above it from a
+ * higher-ranked source; then it is held, with the figure it contradicts and the reason. A figure held contradicts nothing
+ * below it. Two of one rank are both shown. The row (the first shown) is never held: nothing ranks above it.
+ */
+export function sizeRule<F extends Figure>(figs: readonly F[]): { shown: F[]; held: Held<F>[] } {
+  const sorted = figs.map((f, i) => ({ f, i })).sort((x, y) => rankOf(x.f.source) - rankOf(y.f.source) || x.i - y.i).map((x) => x.f);
+  const shown: F[] = [], held: Held<F>[] = [];
+  for (const f of sorted) {
+    const by = shown.find((s) => rankOf(s.source) < rankOf(f.source) && contradict(f, s));
+    if (by) held.push({ fig: f, by, why: heldWords(f, by) });
+    else shown.push(f);
+  }
+  return { shown, held };
+}
+
+/*
+ * Round 264 (the owner's answer of 14 December 2026 to item 2): a figure withheld by the Corrections record
+ * (corrections/corrections.json, `done: "withheld"`; src/lib/corrections.ts checks its fields). The size table reads it
+ * and leaves that one source's figure off that one page; an entry whose figure is not the source's row there is refused,
+ * so the table stops rather than leave out a figure nobody read.
+ */
+export type WithheldEntry = { page: string; source: string; withheld: { table: string; figure: string; unit: string }; reason: string; against: string[] };
+export function withheldOf(raw: unknown): WithheldEntry[] {
+  const es = (raw as { entries?: unknown[] } | null)?.entries;
+  return Array.isArray(es) ? (es as Array<WithheldEntry & { done?: string }>).filter((e) => e && e.done === 'withheld') : [];
+}
+type Withholdable = { key: string; source: string; value?: string; max?: string; unit: string };
+/**
+ * The rows of `sources` with every withheld figure taken out. `keyOf` gives a page's key from its address (the index's
+ * slug). `problems` lists each entry of these sources that does not hold: no page of that address, or no row of that
+ * source on the page with that figure and unit.
+ */
+export function applyWithheld<R extends Withholdable>(rows: readonly R[], entries: readonly WithheldEntry[], keyOf: (page: string) => string | undefined, sources: ReadonlySet<string>): { kept: R[]; withheld: Array<{ row: R; entry: WithheldEntry }>; problems: string[] } {
+  const problems: string[] = [];
+  const out = new Map<R, WithheldEntry>();
+  for (const e of entries) {
+    if (!sources.has(e.withheld.table)) continue;
+    const key = keyOf(e.page);
+    if (!key) { problems.push(`corrections.json withholds the ${e.withheld.table} figure ${e.withheld.figure} ${e.withheld.unit} on ${e.page}, a page the index does not hold`); continue; }
+    const mine = rows.filter((r) => r.key === key && r.source === e.withheld.table);
+    const r = mine.find((x) => x.unit === e.withheld.unit && (x.value === e.withheld.figure || x.max === e.withheld.figure));
+    if (!r) { problems.push(`corrections.json withholds the ${e.withheld.table} figure ${e.withheld.figure} ${e.withheld.unit} on ${e.page}, but the table's ${e.withheld.table} row there is ${mine.length ? mine.map((x) => `${x.max ?? x.value} ${x.unit}`).join(', ') : 'none'}`); continue; }
+    out.set(r, e);
+  }
+  return { kept: rows.filter((r) => !out.has(r)), withheld: [...out].map(([row, entry]) => ({ row, entry })), problems };
 }
