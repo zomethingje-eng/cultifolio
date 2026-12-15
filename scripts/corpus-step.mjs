@@ -886,7 +886,8 @@ async function prune({ root, argv, exec, say, fetchCorpus, inPlan = false }) {
   const hit = doomed.filter((f) => protectedFiles.has(f));
   if (unread.length || hit.length) { say(`\nThe prune stopped before deleting: ${unread.length ? `the live manifest's search directories ${unread.slice(0, 3).join(', ')} could not be read here` : `${hit.length} files on the delete list are named by the live manifest or its search directories (${hit.slice(0, 3).join(', ')}…), so keep.txt was read short`}. Nothing was deleted. Paste the end of corpus-step.log back.\n`); return inPlan ? EXIT.blocked : EXIT.failed; }
   writeFileSync(at('prune.txt'), doomed.map((f) => `${f}\n`).join(''));
-  const args = ['delete', `${BUCKET}/p`, '--files-from-raw', 'prune.txt'];
+  // 32 at once, as the upload (15 December 2026: 163,366 deletes at rclone's default of eight took 73 minutes).
+  const args = ['delete', `${BUCKET}/p`, '--files-from-raw', 'prune.txt', '--checkers', '32'];
   if (inPlan) {
     const n = doomed.length;
     // A ceiling (4 December 2026): a plan's prune deletes no more than three corpora's search files (three times the

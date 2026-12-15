@@ -51,7 +51,7 @@ describe('the prune at full size (round seventy-nine)', () => {
     calls = [];
     expect(await go(['--prune', '--go-on'], exec)).toBe(EXIT.done);
     const del = calls.filter((c) => c.args[0] === 'delete');
-    expect(del.map((c) => c.args)).toEqual([['delete', 'r2:cultifolio/s/v3/p', '--files-from-raw', 'prune.txt', '--stats-one-line']]);
+    expect(del.map((c) => c.args)).toEqual([['delete', 'r2:cultifolio/s/v3/p', '--files-from-raw', 'prune.txt', '--checkers', '32', '--stats-one-line']]);
     expect(calls.some((c) => c.args.includes('--exclude-from'))).toBe(false);
   });
 
