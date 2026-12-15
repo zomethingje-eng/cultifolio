@@ -109,6 +109,16 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 280,
+    date: '2026-12-15',
+    reader: "Buttons stay where they are while a page finishes reading, and a species page's cold figures start with the lowest night.",
+    lines: [
+      'Settings, Backup, Sync, My plants, Labels, Today, a plant\'s page and the front page keep room for lines that arrive late, so nothing you are about to press moves under your finger.',
+      'A species page you grow keeps the room for "You grow" from the first paint; this device remembers which species you grow to do it, and /about/privacy names what it keeps.',
+      '"How cold it gets" starts with the lowest night of the years read, and its year. The hottest day is left to the six answers above it.'
+    ]
+  },
+  {
     n: 278,
     date: '2026-12-15',
     reader: "A species page names its name's type specimen, with the herbarium that holds it, from the herbaria's open records on GBIF.",

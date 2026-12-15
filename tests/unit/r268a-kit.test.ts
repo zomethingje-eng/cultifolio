@@ -13,7 +13,7 @@ import { render } from 'svelte/server';
 import Kit from './harness/R268Kit.svelte';
 import { mount, stopMounting } from './helpers/mount';
 
-afterAll(stopMounting);
+afterAll(stopMounting, 60_000); // round 281: closing the browser and its server ran past 10 s under the whole suite's load (15 December)
 
 describe('r268a 1: the pieces as served, scripts off', () => {
   const h = render(Kit).body.replace(/<!--[^]*?-->/g, '');

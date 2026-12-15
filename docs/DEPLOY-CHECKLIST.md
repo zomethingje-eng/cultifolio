@@ -23,15 +23,17 @@ from PowerShell (Git Bash's tar cannot read the test zips).
 ## Every release of the app (section 3)
 
 1. Change the code, with its tests. Each test file says what it proves and what failed before the change.
-2. Run the gate from PowerShell:
+2. Commit on the round's own branch and push it there. The pre-push hook (`node scripts/install-hooks.mjs` once) runs
+   svelte-check and the unit tests first, and runs nothing beside a gate on the PC.
+3. Wait for GitHub's verdict on that exact commit, both workflows, strict (the owner's decisions of 14 and 15 December
+   2026, D17): `node scripts/gh-wait.mjs <commit>`. Only "strict pass" counts: a test that passes only on its retry
+   fails it, and a failed job's notes are printed. Then, on the PC, the smoke tier in every engine, strict:
    ```
    $env:PW_WORKERS='2'; $env:PW_WEBKIT_WORKERS='1'; $env:PW_FIREFOX_WORKERS='1'; node scripts/predeploy.mjs --tier=smoke
    ```
-   `--tier=app` (every browser test in every engine, about two hours) before every deploy of the app, the owner's rule
-   since 5 December 2026; `--tier=corpus` after a change to the builder alone. The gate is strict: a test that passes only on its retry fails it. It must end "the
-   deploy may go ahead".
-3. (Round 243: no nightly to read; the gate above is the whole suite.)
-4. Commit, then push.
+   The full PC gate (`--tier=app`) runs once before 16 January 2027 and for a change only Windows shows (fonts, form
+   controls). It must end "the deploy may go ahead".
+4. Fast-forward `main` to the commit and push; `node scripts/gh-wait.mjs <commit> --fresh` for `main`'s own checks run.
 5. Deploy, keeping the whole output:
    ```
    node scripts/corpus-ready.mjs; node scripts/deploy.mjs 2>&1 | Tee-Object -FilePath deploy.log
