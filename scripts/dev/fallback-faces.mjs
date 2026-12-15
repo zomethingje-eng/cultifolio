@@ -62,6 +62,15 @@
 //   Liberation Serif Bold Italic 99.5/102.2% (mean 100.85%): 857 x 1.0085 = 864.3
 //   DejaVu Serif Italic 97.9/102.4% (mean 100.15%): 1058 x 1.0015 = 1059.6
 //   DejaVu Serif Bold Italic 96.7/101.0% (mean 98.85%): 1183.5 x 0.9885 = 1169.9
+//
+// Round 265 (r67h engines 4 on GitHub, 15 December 2026): the Liberation Sans faces measured again after round 267's fit,
+// in all three engines (run 49443216991's notices), all within 0.3% of each other and all a little wide; a diagnostic
+// (round-265-diag) found the front page at 390 px with its headline and first paragraph one line longer in the regular
+// stand-in than in Source Sans 3, so the page moved 99 px as the web font came. Scaled again by the mean:
+//   Liberation Sans 100.6/100.5/100.6% (mean 100.57%): 914.6 x 1.0057 = 919.8
+//   Liberation Sans Bold 99.3/99.6% (mean 99.45%): 996.8 x 0.9945 = 991.3
+//   Liberation Sans Italic 101.8/101.5% (mean 101.65%): 905.7 x 1.0165 = 920.6
+//   Liberation Sans Bold Italic 100.0/100.4% (mean 100.20%): 986 x 1.0020 = 988
 
 const WEB = {
   sans: { name: 'Source Sans 3', upm: 1000, ascent: 1024, descent: 400, xw: { 400: 418, 600: 431, 700: 443 }, xwi: { 400: 408, 600: 419 } },
@@ -79,8 +88,8 @@ const SANS = [
     ['100 500', 'italic', 400, ['Helvetica Neue Italic', 'HelveticaNeue-Italic'], 448, 1000], ['600 900', 'italic', 600, ['Helvetica Neue Bold Italic', 'HelveticaNeue-BoldItalic'], 481, 1000]]],
   ['Arial', [['100 500', 'normal', 400, ['Arial', 'ArialMT'], 913, 2048], ['600 900', 'normal', 600, ['Arial Bold', 'Arial-BoldMT'], 983, 2048],
     ['100 500', 'italic', 400, ['Arial Italic', 'Arial-ItalicMT'], 913, 2048], ['600 900', 'italic', 600, ['Arial Bold Italic', 'Arial-BoldItalicMT'], 983, 2048]]],
-  ['Liberation', [['100 500', 'normal', 400, ['Liberation Sans', 'LiberationSans'], 914.6, 2048], ['600 900', 'normal', 600, ['Liberation Sans Bold', 'LiberationSans-Bold'], 996.8, 2048],
-    ['100 500', 'italic', 400, ['Liberation Sans Italic', 'LiberationSans-Italic'], 905.7, 2048], ['600 900', 'italic', 600, ['Liberation Sans Bold Italic', 'LiberationSans-BoldItalic'], 986, 2048]]],
+  ['Liberation', [['100 500', 'normal', 400, ['Liberation Sans', 'LiberationSans'], 919.8, 2048], ['600 900', 'normal', 600, ['Liberation Sans Bold', 'LiberationSans-Bold'], 991.3, 2048],
+    ['100 500', 'italic', 400, ['Liberation Sans Italic', 'LiberationSans-Italic'], 920.6, 2048], ['600 900', 'italic', 600, ['Liberation Sans Bold Italic', 'LiberationSans-BoldItalic'], 988, 2048]]],
   ['DejaVu', [['100 500', 'normal', 400, ['DejaVu Sans', 'DejaVuSans'], 1041.3, 2048], ['600 900', 'normal', 600, ['DejaVu Sans Bold', 'DejaVuSans-Bold'], 1184.2, 2048],
     ['100 500', 'italic', 400, ['DejaVu Sans Oblique', 'DejaVuSans-Oblique'], 1035.3, 2048], ['600 900', 'italic', 600, ['DejaVu Sans Bold Oblique', 'DejaVuSans-BoldOblique'], 1191.9, 2048]]]
 ];
