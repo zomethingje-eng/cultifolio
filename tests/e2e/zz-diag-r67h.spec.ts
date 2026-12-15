@@ -1,11 +1,11 @@
-// A diagnostic, never merged (branch round-265-diag), seventh probe: does loading the stand-in faces once the stylesheet has loaded (where an inline line after it would run), before
+// A diagnostic, never merged (branch round-265-diag), eighth probe: does hidden text at the top of the body, each span in one stand-in, load them in time, before
 // the body is laid out, put the front page's first paint in them in every engine? Two runs per engine at 390 px with the
 // web fonts held 1.5 s: without the kick and with it. Nothing measures text in between (the fifth probe's measuring itself
 // loaded the faces). It fails on purpose so its figures come back as an annotation.
 import { test, expect } from '@playwright/test';
 import { ready } from './helpers/smoke';
 const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
-test('diag r67h 7: the stand-ins kicked when the stylesheet loads', async ({ browser, baseURL, browserName }) => {
+test('diag r67h 8: the stand-ins kicked by hidden text at the top of the body', async ({ browser, baseURL, browserName }) => {
   test.setTimeout(120_000);
   const out: string[] = [`${browserName} ${process.platform}`];
   for (const kick of [false, true]) {
@@ -14,23 +14,20 @@ test('diag r67h 7: the stand-ins kicked when the stylesheet loads', async ({ bro
     await ctx.route(/img\.cultifolio\.com|inaturalist|wikimedia|staticflickr/, (r) => (r.request().resourceType() === 'image' ? r.fulfill({ status: 200, contentType: 'image/png', body: PIXEL }) : r.continue()));
     await ctx.route(/\.woff2(\?|$)/, async (r) => { await new Promise((x) => setTimeout(x, 1500)); await r.continue(); });
     if (kick) await ctx.addInitScript(() => {
-      // What a line after the stylesheet in the head would do: it runs once the stylesheet has loaded, before the body is
-      // laid out, and asks for each stand-in at the weights and styles the page sets.
+      // What markup at the top of app.html's body would be: a hidden block, one span per stand-in family, weight and style,
+      // each with that family first, so that laying it out asks for the face. No script runs on the page's side.
       const t0 = performance.now();
-      const kickNow = (why: string) => {
-        if ((window as any).__kicked) return; (window as any).__kicked = why;
-        const fams = ['Segoe', 'Roboto', 'Helvetica Neue', 'Arial', 'Liberation', 'DejaVu'].map((k) => `"Source Sans 3 Fallback ${k}"`)
-          .concat(['Georgia', 'Times', 'Noto', 'Liberation', 'DejaVu'].map((k) => `"Source Serif 4 Fallback ${k}"`))
-          .concat(['Consolas', 'Menlo', 'Liberation', 'DejaVu'].map((k) => `"Source Code Pro Fallback ${k}"`));
-        const ps: Promise<unknown>[] = [];
-        for (const f of fams) for (const st of ['400', '600', 'italic 400']) ps.push(document.fonts.load(`${st} 16px ${f}`).catch(() => []));
-        const faces = [...document.fonts].length, body = !!document.body;
-        Promise.all(ps).then(() => ((window as any).__kickdone = `kicked by ${why} at ${Math.round(performance.now() - t0)} ms (faces ${faces}, body ${body}), done at ${Math.round(performance.now() - t0)} ms`));
-      };
-      new MutationObserver(() => {
-        for (const l of document.querySelectorAll('link[rel=stylesheet]')) if (!(l as any).__w) { (l as any).__w = 1; l.addEventListener('load', () => kickNow('a stylesheet load')); }
-        if ([...document.fonts].some((f) => f.family.includes('Fallback'))) kickNow('faces present');
-      }).observe(document, { childList: true, subtree: true });
+      new MutationObserver((ms, o) => {
+        if (!document.body) return; o.disconnect();
+        const d = document.createElement('div'); d.setAttribute('aria-hidden', 'true');
+        d.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap';
+        const fams = ['Segoe', 'Roboto', 'Helvetica Neue', 'Arial', 'Liberation', 'DejaVu'].map((k) => `'Source Sans 3 Fallback ${k}'`)
+          .concat(['Georgia', 'Times', 'Noto', 'Liberation', 'DejaVu'].map((k) => `'Source Serif 4 Fallback ${k}'`))
+          .concat(['Consolas', 'Menlo', 'Liberation', 'DejaVu'].map((k) => `'Source Code Pro Fallback ${k}'`));
+        for (const f of fams) for (const [w, st] of [['400', 'normal'], ['600', 'normal'], ['400', 'italic']]) { const s = document.createElement('span'); s.textContent = 'a'; s.style.cssText = `font-family:${f},monospace;font-weight:${w};font-style:${st}`; d.appendChild(s); }
+        document.body.prepend(d);
+        (window as any).__kickdone = `hidden text placed at ${Math.round(performance.now() - t0)} ms`;
+      }).observe(document.documentElement, { childList: true });
     });
     await ctx.addInitScript(() => {
       (window as any).__p = [];
