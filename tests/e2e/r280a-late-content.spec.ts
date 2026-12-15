@@ -70,7 +70,6 @@ async function before(page: Page, sels: string[]) {
 async function after(page: Page, sels: string[]) {
   await page.locator('html[data-collection=open]').waitFor({ state: 'attached', timeout: 20_000 });
   await expect(page.locator('main')).not.toContainText(/Reading (whether|what|this browser)/, { timeout: 20_000 });
-  await page.waitForTimeout(400); // past My plants' 400 ms ceiling and a forecast's first answer; the reads are held, not raced
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   return where(page, sels);
 }
