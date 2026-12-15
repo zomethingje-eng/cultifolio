@@ -202,7 +202,8 @@ import { loadKewNames, kewFileDay } from './kew-names-load';
 import { signEntries } from '../src/lib/core/hybrids';
 import { fillWikidataNames } from '../src/lib/dossier/wikidata-names';
 import { fillKewNames, KewNamesIndex } from '../src/lib/dossier/kew-names';
-import { execSync } from 'node:child_process';
+import { execSync, spawn } from 'node:child_process';
+import { sameNameAuthor, withoutInitials } from '../src/lib/dossier/authors';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { defaultPoints, formatDefaultPoints, parseDefaultPoints, pointKey, MIN_SPECIES, MIN_UNDATED } from '../src/lib/dossier/default-points';
@@ -313,6 +314,7 @@ import { loadSources, fillSources, sourcesLines, carrySources, sourcePage } from
 import { fillFloweringGbif, floweringGbifLine, sharplyApart, COMPARE_MIN, type FloweringGbifPage, type PageKeys } from '../src/lib/dossier/flowering-gbif';
 import { fillElsewhere, elsewhereLine } from '../src/lib/dossier/elsewhere';
 import { fillKewPublished, kewPublishedLine, entryOf as kewEntryOfPage, type KewPublishedPage } from '../src/lib/dossier/kew-published';
+import { fillTypes, typesLine, type TypeRow } from '../src/lib/dossier/type-specimen';
 import { fillBhl, bhlLine, BHL_DAY_BUDGET } from '../src/lib/dossier/bhl';
 import { carryLinks, carryTitleLiterature } from '../src/lib/dossier/links-carry';
 import { fileEcoregionSource } from '../src/lib/climate/ecoregion-file';
@@ -2135,6 +2137,33 @@ async function fillKewPublishedStep(keys?: Set<PageId>): Promise<void> {
 }
 
 /**
+ * `--fill types --bulk <dir>` (round 278, UX-4's 113; `src/lib/dossier/type-specimen.ts`): every page's type specimen, or
+ * `none`, from GBIF's type-only download (`<dir>/types.zip`, its DOI and day in `<dir>/types-download.json`) and Kew's names
+ * (`<dir>/wcvp_names.csv`). Offline; a second run writes nothing. No index (the plan's `--index` follows).
+ */
+async function fillTypesStep(): Promise<void> {
+  const dir = bulkDir ?? 'bulk';
+  const zip = `${dir}/types.zip`, meta = `${dir}/types-download.json`, csv = `${dir}/wcvp_names.csv`;
+  for (const f of [zip, meta, csv]) if (!existsSync(f)) { console.error(`--fill types: no ${f}: nothing done`); process.exit(2); }
+  const dl = JSON.parse(readFileSync(meta, 'utf8')) as { doi: string; day: string };
+  if (!dl.doi || !/^\d{4}-\d{2}-\d{2}$/.test(dl.day ?? '')) { console.error(`--fill types: ${meta} names no DOI or day: nothing done`); process.exit(2); }
+  console.log(`Reading GBIF's type specimens (doi:${dl.doi}, ${dl.day}) against Kew's names…`);
+  async function* rows(): AsyncIterable<TypeRow> {
+    // bsdtar reads zips on Windows and macOS; unzip elsewhere (the occurrence reader's rule).
+    const child = process.platform === 'win32' ? spawn('tar', ['-xOf', zip], { stdio: ['ignore', 'pipe', 'inherit'] }) : spawn('unzip', ['-p', zip], { stdio: ['ignore', 'pipe', 'inherit'] });
+    let head: Record<string, number> | null = null;
+    for await (const line of createInterface({ input: child.stdout!, crlfDelay: Infinity })) {
+      const f = line.split('\t');
+      if (!head) { head = Object.fromEntries(f.map((k, i) => [k, i])); for (const k of ['gbifid', 'typestatus', 'license', 'basisofrecord', 'typifiedname', 'scientificname', 'institutioncode', 'year']) if (!(k in head)) { console.error(`--fill types: ${zip} has no ${k} column: nothing written`); process.exit(2); } continue; }
+      yield { gbifid: f[head.gbifid], typestatus: f[head.typestatus], license: f[head.license], basisofrecord: f[head.basisofrecord], typifiedname: f[head.typifiedname], scientificname: f[head.scientificname], institutioncode: f[head.institutioncode], year: f[head.year] };
+    }
+  }
+  const kew = () => createInterface({ input: createReadStream(csv, 'utf8'), crlfDelay: Infinity });
+  const c = await fillTypes(diskStore(), rows, kew, { same: sameNameAuthor, bare: withoutInitials }, dl);
+  console.log(typesLine(c, dl));
+}
+
+/**
  * `--fill bhl` (round eighty-seven, stage 2; links agent; `src/lib/dossier/bhl.ts`): BHL's page for each citation Kew's
  * file gives, asked of BHL's OpenURL resolver one at a time, a second apart, under a day's allowance of its own
  * (`BHL_DAY_BUDGET`, counted in cache/day-budget/ as iNaturalist's day is); taken only where BHL answers one page whose
@@ -3056,8 +3085,9 @@ async function main() {
   if (fill === 'elsewhere') return fillElsewhereStep();
   if (fill === 'kew-published') return fillKewPublishedStep();
   if (fill === 'bhl') return fillBhlStep();
+  if (fill === 'types') return fillTypesStep();
   if (fill === 'commons-record') return fillCommonsRecordStep();
-  if (fill) throw new Error(`--fill ${fill}: commons-record, openalex, inat, inat-ids, inat-restore, inat-urls, wikidata, wikidata-names, gbif, gbif-open, gbif-licence, gbif-basis, commons, commons-kind, summaries, range-source, kew-links, kew-names, kew-why, gbif-infra, gbif-media-day, cultigens, sources, credits, flowering-gbif, elsewhere, kew-published, bhl, summary-leads (summary-revisions) or genus`);
+  if (fill) throw new Error(`--fill ${fill}: commons-record, openalex, inat, inat-ids, inat-restore, inat-urls, wikidata, wikidata-names, gbif, gbif-open, gbif-licence, gbif-basis, commons, commons-kind, summaries, range-source, kew-links, kew-names, kew-why, gbif-infra, gbif-media-day, cultigens, sources, credits, flowering-gbif, elsewhere, kew-published, bhl, types, summary-leads (summary-revisions) or genus`);
   if (args.includes('--list-rebuild')) return listRebuild();
   if (args.includes('--list-extra-keys')) return listExtraKeysStep();
   // Round eighty (A): the default points from the dossiers on disk, and the pages that hold one, for --keys.

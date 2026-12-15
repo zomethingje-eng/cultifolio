@@ -3,6 +3,8 @@
  * Wikidata item holds (CC0), read fifty items a request by `--fill elsewhere`, made links by each property's formatter
  * URL, a register the page links itself never twice; where the name was published as Kew's file gives it, linked to BHL
  * only where BHL's resolver answers one page for exactly that citation. Each test fails on the base, where none exists.
+ * Since round 278 the page's server draws where the name was published (publishedHtml) and Elsewhere places it as its
+ * head, so `html` renders the two as the page does.
  */
 import { describe, it, expect } from 'vitest';
 import { render } from 'svelte/server';
@@ -11,13 +13,14 @@ import { bhlAsk, bhlUrl, bhlPage, fillBhl, bhlWanted, bhlLine } from '$dossier/b
 import { fixtureFetcher, type JsonFetcher } from '$dossier/fetch';
 import { elsewhereView, citationText } from '$lib/ui/ref/links-words';
 import Elsewhere from '$lib/ui/ref/Elsewhere.svelte';
+import { publishedHtml } from '$lib/ui/ref/published-html';
 
 const memStore = (pages: Record<string, unknown>) => {
   const m = new Map(Object.entries(pages).map(([k, d]) => [k, structuredClone(d)]));
   return { m, files: () => [...m.keys()], read: <T,>(f: string) => structuredClone(m.get(f)) as T, write: (f: string, d: unknown) => void m.set(f, structuredClone(d)) };
 };
 const claim = (v: string, rank = 'normal') => ({ rank, mainsnak: { snaktype: 'value', datavalue: { value: v } } });
-const html = (dossier: unknown) => render(Elsewhere, { props: { dossier } as never }).body.replace(/<!--[^]*?-->/g, '').replace(/ class="s[0-9a-z]+"/g, '').replace(/\s+/g, ' ');
+const html = (dossier: unknown) => render(Elsewhere, { props: { dossier, head: publishedHtml(elsewhereView(dossier as never).published) } as never }).body.replace(/<!--[^]*?-->/g, '').replace(/ class="s[0-9a-z]+"/g, '').replace(/\s+/g, ' ');
 const words = (h: string) => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
 
 describe('the registers read, by the property ids and formatters Wikidata gives (read 2026-11-09)', () => {

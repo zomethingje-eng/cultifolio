@@ -83,9 +83,9 @@ describe('r198a 3: the glossary at /glossary', () => {
   const g = read('src/routes/glossary/+page.svelte');
   const how = read('src/routes/about/how/+page.svelte');
   const entries = [...g.matchAll(/<dt>([^<]+)<\/dt><dd>([\s\S]*?)<\/dd>/g)];
-  // Round 257 (OUTSIDE 100): 54, with the wild record; round 276 (UX-4's 111): 55, with the IUCN Red List; round 277 (UX-4's 112): 57, with biome and ecoregion.
-  it('57 entries in eight headed groups, the species page\'s first, each alphabetical', () => {
-    expect(entries).toHaveLength(57);
+  // Round 257 (OUTSIDE 100): 54, with the wild record; round 276 (UX-4's 111): 55, with the IUCN Red List; round 277 (UX-4's 112): 57, with biome and ecoregion; round 278 (UX-4's 113): 58, with the type specimen.
+  it('58 entries in eight headed groups, the species page\'s first, each alphabetical', () => {
+    expect(entries).toHaveLength(58);
     const heads = [...g.matchAll(/<h2 id="g-[a-z-]+">([^<]+)<\/h2>/g)].map((m) => m[1]);
     expect(heads).toEqual(['On a species page', 'What a source answered', 'Names', 'Records and ranges', 'Your plants', 'Sync', 'Growers', 'The server']);
     const key = (t: string) => t.replace(/^(A|The) /, '').replace(/^\//, '').toLowerCase();

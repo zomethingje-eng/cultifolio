@@ -28,11 +28,13 @@ import { unitName } from '$core/regions';
 import { drawOnce } from '$lib/server/drawn';
 import { getRedList } from '$lib/server/redlist';
 import { redListView, redListHtml } from '$dossier/redlist';
+import { typeWords, typeHtml } from '$dossier/type-specimen';
 import { ecoregionView, type EcoregionTable } from '$dossier/ecoregion-view';
 import ecoregionTable from '$dossier/ecoregions.json';
 import { ecoregionRow, ecoregionRowHtml, ecoregionWords, ecoregionHtml } from '$lib/ui/ref/ecoregion-words';
 import { describedBy } from '$lib/ui/ref/words';
-import { parentKeys, parentPage } from '$lib/ui/ref/links-words';
+import { parentKeys, parentPage, elsewhereView } from '$lib/ui/ref/links-words';
+import { publishedHtml } from '$lib/ui/ref/published-html';
 import { regionOf, regionOfOrigin } from '$lib/browse/tdwg';
 import type { PageServerLoad } from './$types';
 
@@ -374,6 +376,9 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
     /** Round 276: the page's IUCN Red List entry (the category, the year, the link; never in the dossier or JSON-LD). */
     redList: rlv,
     redListHtml: redListHtml(rlv),
+    /** Round 278: Elsewhere's head, where the name was published and the type specimen, as markup drawn here (every word
+     *  escaped there), so the page's script carries neither their words nor their markup. */
+    elsewhereHead: publishedHtml(elsewhereView(d).published) + (typeHtml(typeWords(d.type, d.name.scientific)) ?? ''),
     /** Round 277: the fact list's row and the line, as markup (every word escaped there); null without a tally. */
     ecoRow: eco ? ecoregionRowHtml(ecoregionRow(eco)) : null,
     ecoHtml: eco ? ecoregionHtml(ecoregionWords(eco)) : null,

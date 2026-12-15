@@ -1517,7 +1517,7 @@
   </div>
   <!-- Where the name was published and the other registers the page's Wikidata item names, the chromosome counts, and a
        hybrid's parents (round eighty-seven, stage 2; the links and sources agents' sections). -->
-  <Elsewhere dossier={d} redListLinked={!!redListTaken} />
+  <Elsewhere dossier={d} redListLinked={!!redListTaken} head={data.elsewhereHead} />
   <div class="srclines"><ChromosomeLine chromosomes={d.chromosomes} /></div>
   {#if d.parents}<Parents parents={d.parents} pages={data.parentPages} units={u} />{/if}
   </div>

@@ -109,6 +109,17 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 278,
+    date: '2026-12-15',
+    reader: "A species page names its name's type specimen, with the herbarium that holds it, from the herbaria's open records on GBIF.",
+    lines: [
+      'Under where the name was published, the names block gives the holotype, else the lectotype or neotype, else a duplicate, with its herbarium and the year collected.',
+      'Where the sheet carries another name that shares the type, the line names it.',
+      "A sheet is read for the page only where its typified name is the page's, or its own name, status and year fit; a sheet another of the plant's names could own is left out.",
+      'A page with none says none was found among the openly licensed records read.'
+    ]
+  },
+  {
     n: 277,
     date: '2026-12-15',
     reader: 'A species page names the ecoregions its wild records fall in, from the RESOLVE Ecoregions 2017 map, with their biomes.',

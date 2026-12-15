@@ -56,6 +56,7 @@
         <tr><td>WFO's reading of the name (in each species file)</td><td>WFO Plant List, release 2026-06 (10.5281/zenodo.20782718)</td><td><a href={CC0}>CC0 1.0</a></td></tr>
         <tr><td>Wild plants observed in flower, counted by month (in each species file)</td><td>iNaturalist's research-grade observations, from a GBIF download of those iNaturalist shares with GBIF (its observers' CC0, CC BY and CC BY-NC); on a page not yet counted from it, iNaturalist's API</td><td>Counts only, no observation copied; each page cites the download by its DOI and day, as GBIF asks, or names the day iNaturalist's API was read and links its search</td></tr>
         <tr><td>The ecoregions the wild records fall in (in each species file, with the habitat climate)</td><td>RESOLVE Ecoregions 2017 (Dinerstein et al. 2017)</td><td><a href={CC_BY}>CC BY 4.0</a></td></tr>
+        <tr><td>The type specimen: its herbarium, the year collected and its GBIF record (in each species file)</td><td>GBIF type specimens, preserved specimens only (doi:10.15468/dl.mmhn4x)</td><td>Per record: <a href={CC0}>CC0</a> or <a href={CC_BY}>CC BY 4.0</a> only</td></tr>
         <tr><td>Monthly climate normals</td><td>CHELSA V2.1</td><td><a href={CC0}>CC0 1.0</a></td></tr>
         <tr><td>Elevation; daily temperatures; coastlines and the regions' shapes</td><td>ETOPO 2022 (NOAA); NASA POWER; Natural Earth</td><td>Public domain</td></tr>
       </tbody>

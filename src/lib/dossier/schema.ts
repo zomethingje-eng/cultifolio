@@ -634,6 +634,20 @@ export const Parents = v.object({
   of: v.array(v.object({ name: v.string(), row: v.optional(v.string()), entry: v.optional(v.string()), page: v.optional(PageIdSchema), why: v.optional(v.string()), others: v.optional(v.number()) }))
 });
 
+/**
+ * Round 278 (UX-4's 113; `src/lib/dossier/type-specimen.ts`): the type specimen of the page's name, from GBIF's type-only
+ * download of preserved specimens (CC0 and CC BY records only) and Kew's names, by the owner's rule of 15 December: the
+ * lead record (holotype, else lectotype, else neotype; else a duplicate; else an epitype), its herbarium, the year
+ * collected, the name on the sheet and whether it is the page's own, the duplicates counted; or `withheld`, records found
+ * and none named, with why; or `none`, read and none found. Each carries the download's DOI and day. Written by `--fill
+ * types`. Absent: not read, or a page with no entry in Kew's checklist, which no record can be matched to.
+ */
+export const TypeSpecimen = v.union([
+  v.object({ status: v.literal('ok'), kind: v.picklist(['holotype', 'lectotype', 'neotype', 'duplicates', 'epitype']), gbif: v.string(), herbarium: v.string(), name: v.string(), own: v.boolean(), recorded: v.optional(v.literal(true)), collected: v.optional(v.string()), duplicates: v.number(), download: v.string(), read: v.string() }),
+  v.object({ status: v.literal('withheld'), why: v.picklist(['left out', 'disagree', 'shared']), download: v.string(), read: v.string() }),
+  v.object({ status: v.literal('none'), download: v.string(), read: v.string() })
+]);
+
 export const Dossier = v.object({
   v: v.literal(DOSSIER_V),
   /** The page's id (round seventy-eight; `$core/page-id`): `k<Kew plant_name_id>`, or `g<GBIF key>` where Kew's file gives no one taxon that is this page's alone. Its GBIF key is `ids.gbif`. */
@@ -689,7 +703,9 @@ export const Dossier = v.object({
   /** Round eighty-seven, stage 2 (links agent): `Flowering`, `Elsewhere` and `Parents` above say each. Absent: not asked. */
   flowering: v.optional(Flowering),
   elsewhere: v.optional(Elsewhere),
-  parents: v.optional(Parents)
+  parents: v.optional(Parents),
+  /** Round 278: `TypeSpecimen` above. */
+  type: v.optional(TypeSpecimen)
 });
 
 export type Dossier = v.InferOutput<typeof Dossier>;
