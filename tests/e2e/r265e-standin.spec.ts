@@ -7,8 +7,9 @@
  *
  * On 0e57cf41 this FAILED in Firefox on GitHub's runner: no face of any kind was loaded at the first frame (seven
  * diagnostic runs, branch round-265-diag: Firefox sets text in its default face while a web font loads and starts no
- * load for the stand-ins), and the headline took three lines where it ends with two. app.html's #standins block
- * (theme.css says how) has the page's own layout ask for them. The first form of this test measured the faces
+ * load for the stand-ins), and the headline took three lines where it ends with two. app.html's second line
+ * (r265c says how) loads them in Firefox as the stylesheet arrives. A hidden block of text in each face (621e83ca) loaded
+ * them only after the first paint on the runner, and this test FAILED so there: three lines, then two. The first form of this test measured the faces
  * itself, which loads them, and so could not see this; it was rewritten before it ran in a gate.
  */
 import { test, expect } from '@playwright/test';
