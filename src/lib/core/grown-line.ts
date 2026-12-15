@@ -14,6 +14,13 @@ export const MOST_GROWN_LEAD = 'Most grown under this name: ';
 export const mostGrownCount = (m: MostGrown) => `${m.grown.toLocaleString('en-GB')} ${GROWN_COUNT_WORDS}`;
 /** The line's words whole, for a page that writes it as text. */
 export const mostGrownText = (m: MostGrown) => `${MOST_GROWN_LEAD}${m.name}${m.common ? ` (${m.common})` : ''}, ${mostGrownCount(m)}`;
+/**
+ * The line as the search box draws it, put together by the server and sent whole in /api/search's x-search-most header,
+ * so the box carries no words or counting code of its own: the species page's first download holds the box, and its
+ * ceiling (296,960 B) had 198 B of room before this round.
+ */
+export type MostLine = { slug: string; label: string; sci: string; sub: string };
+export const mostLineOf = (m: MostGrown): MostLine => ({ slug: m.slug, label: MOST_GROWN_LEAD + m.name, sci: m.name, sub: [m.common, mostGrownCount(m)].filter(Boolean).join(' · ') });
 /** A `most` from an answer or a header, read as it must be or not at all. */
 export function readMostGrown(x: unknown): MostGrown | undefined {
   const m = x as Partial<MostGrown> | null;

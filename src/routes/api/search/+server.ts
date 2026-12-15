@@ -10,7 +10,7 @@ import { droppedLabel, nearAnswer, genusReading, genusOfReading, leftOut, shorte
 import { lookupOf } from '$lib/server/lookup';
 import { placeSpelt as placeSpeltAs } from '$lib/browse/suggest';
 import { genusOf } from '$core/names';
-import { readMostGrown, type MostGrown } from '$core/grown-line';
+import { readMostGrown, mostLineOf, type MostGrown } from '$core/grown-line';
 
 /**
  * GET /api/search?q=<text>&n=<limit>&c=<corpus> — the catalogue search, answered from the index the Worker holds in
@@ -89,7 +89,7 @@ export const GET: RequestHandler = async ({ url, platform, fetch, getClientAddre
   // only on an answer to the words as typed, on its first page. The hits and their order are untouched.
   type Counted = { total?: number; kept?: number; regions?: Region[]; held?: Held; most?: MostGrown };
   const answer = (corpus: string, hits: unknown[], relaxed: Relaxed | undefined, near: boolean, narrow = false, k: Counted = {}) =>
-    new Response(JSON.stringify(shaped ? { hits, ...(relaxed ? { relaxed } : {}), ...(near ? { near } : {}), ...(narrow ? { narrow } : {}), ...(k.total !== undefined ? { total: k.total } : {}), ...(k.kept !== undefined ? { kept: k.kept } : {}), ...(at ? { at } : {}), ...(k.regions?.length ? { regions: k.regions } : {}), ...(k.held ? { held: k.held } : {}), ...(k.most ? { most: k.most } : {}) } : hits), { headers: { 'content-type': 'application/json', ...headers(corpus), ...(relaxed ? { 'x-search-relaxed': encodeURIComponent(relaxed.query) } : {}), ...(relaxed?.left ? { 'x-search-left': encodeURIComponent(relaxed.left) } : {}), ...(near ? { 'x-search-near': '1' } : {}), ...(narrow ? { 'x-search-narrow': '1' } : {}), ...(k.total !== undefined ? { 'x-search-total': String(k.total) } : {}), ...(k.kept !== undefined ? { 'x-search-kept': String(k.kept) } : {}), ...(k.regions?.length ? { 'x-search-regions': encodeURIComponent(JSON.stringify(k.regions)) } : {}), ...(k.held ? { 'x-search-held': encodeURIComponent(JSON.stringify(k.held)) } : {}), ...(k.most ? { 'x-search-most': encodeURIComponent(JSON.stringify(k.most)) } : {}) } });
+    new Response(JSON.stringify(shaped ? { hits, ...(relaxed ? { relaxed } : {}), ...(near ? { near } : {}), ...(narrow ? { narrow } : {}), ...(k.total !== undefined ? { total: k.total } : {}), ...(k.kept !== undefined ? { kept: k.kept } : {}), ...(at ? { at } : {}), ...(k.regions?.length ? { regions: k.regions } : {}), ...(k.held ? { held: k.held } : {}), ...(k.most ? { most: k.most } : {}) } : hits), { headers: { 'content-type': 'application/json', ...headers(corpus), ...(relaxed ? { 'x-search-relaxed': encodeURIComponent(relaxed.query) } : {}), ...(relaxed?.left ? { 'x-search-left': encodeURIComponent(relaxed.left) } : {}), ...(near ? { 'x-search-near': '1' } : {}), ...(narrow ? { 'x-search-narrow': '1' } : {}), ...(k.total !== undefined ? { 'x-search-total': String(k.total) } : {}), ...(k.kept !== undefined ? { 'x-search-kept': String(k.kept) } : {}), ...(k.regions?.length ? { 'x-search-regions': encodeURIComponent(JSON.stringify(k.regions)) } : {}), ...(k.held ? { 'x-search-held': encodeURIComponent(JSON.stringify(k.held)) } : {}), ...(k.most ? { 'x-search-most': encodeURIComponent(JSON.stringify(mostLineOf(k.most))) } : {}) } });
   const heldOf = (h: unknown): Held | undefined => {
     const x = h as Held | null;
     return x && typeof x.genus === 'string' && Number.isInteger(x.n) && typeof x.slug === 'string' ? { genus: x.genus, n: x.n, slug: x.slug, ...(typeof x.family === 'string' ? { family: x.family } : {}) } : undefined;
