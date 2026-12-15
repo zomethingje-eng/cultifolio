@@ -63,9 +63,9 @@
     try {
       const ids = await recordOnPlants(collection, list.map((a) => a.id), { t: recKind, d: recDate, note: recNote, used: recUsed });
       await closeRecord();
-      toast.show(`${EVENT_LABEL[recKind]} recorded on ${ids.length} ${ids.length === 1 ? 'plant' : 'plants'}.`, 8000, { label: 'Undo', run: () => { void collection.removeEvents(ids).then(() => toast.show('Undone: the lines are removed.')); } });
+      show(`${EVENT_LABEL[recKind]} recorded on ${ids.length} ${ids.length === 1 ? 'plant' : 'plants'}.`, 8000, { label: 'Undo', run: () => { void collection.removeEvents(ids).then(() => show('Undone: the lines are removed.')); } });
     } catch (e) {
-      toast.show(`Not recorded: ${collection.lastWriteError ?? (e instanceof Error ? e.message : String(e))}.`);
+      show(`Not recorded: ${collection.lastWriteError ?? (e instanceof Error ? e.message : String(e))}.`);
     } finally { busy = false; }
   }
   async function openSet() { if (busy || !chosen.length) return; setting = true; setValue = ''; await focusNext('#sel-set-field'); }
@@ -79,9 +79,9 @@
       const done = await setOnPlants(setStore, chosen.map((a) => a.id), setField, v);
       await closeSet();
       const what = setField === 'sourceFrom' ? 'Source' : 'Provenance';
-      toast.show(done.before.length ? `${what} set on ${done.before.length} ${done.before.length === 1 ? 'plant' : 'plants'}.` : `${what} was already that.`, 8000, done.before.length ? { label: 'Undo', run: () => { void undoSet(setStore, done).then((n) => toast.show(n ? 'Undone: each is as it was.' : 'Nothing to undo: they were changed since.')); } } : null);
+      show(done.before.length ? `${what} set on ${done.before.length} ${done.before.length === 1 ? 'plant' : 'plants'}.` : `${what} was already that.`, 8000, done.before.length ? { label: 'Undo', run: () => { void undoSet(setStore, done).then((n) => show(n ? 'Undone: each is as it was.' : 'Nothing to undo: they were changed since.')); } } : null);
     } catch (e) {
-      toast.show(`Not set: ${collection.lastWriteError ?? (e instanceof Error ? e.message : String(e))}.`);
+      show(`Not set: ${collection.lastWriteError ?? (e instanceof Error ? e.message : String(e))}.`);
     } finally { busy = false; }
   }
   /** Remove, with a count and a confirm (round 181; the review hand-off's 75.6): a first import gone wrong is mended at once. */
@@ -93,6 +93,12 @@
   });
   /** The bar's height, for the toast to stand clear of it on a phone, as it does of the add form's pinned bar (round sixty-two; the accessibility review, 3). */
   let barEl = $state<HTMLElement | null>(null);
+  /** Round 280: the toast placed for the bar where it is now, measured as the toast is raised. The observers below place it a
+   * frame after a change, and only when the body's size changes: when an archived row left a short list the bar moved up
+   * with no resize, and the toast was raised for its old place, over the Archive button focus had moved to (r62a 61-3,
+   * WebKit on GitHub's runner, round 268 and round 280, passing on its retry). */
+  let placeNow: (() => void) | null = null;
+  function show(...a: Parameters<typeof toast.show>) { placeNow?.(); toast.show(...a); }
   $effect(() => {
     const el = barEl;
     if (!el || typeof ResizeObserver === 'undefined') return;
@@ -110,13 +116,14 @@
       const lift = r.top >= 160 && r.top < innerHeight ? innerHeight - r.top + 8 : tab + 10;
       root.style.setProperty('--sel-lift', `${Math.round(lift)}px`);
     };
+    placeNow = place;
     const soon = () => { if (!frame) frame = requestAnimationFrame(place); };
     const ro = new ResizeObserver(soon); // in the next frame, outside the observer's loop (the layout's bars say why)
     ro.observe(el);
     ro.observe(document.body); // rows archived or moved away move the bar without resizing it
     addEventListener('scroll', soon, { passive: true });
     addEventListener('resize', soon);
-    return () => { ro.disconnect(); removeEventListener('scroll', soon); removeEventListener('resize', soon); if (frame) cancelAnimationFrame(frame); root.style.removeProperty('--sel-h'); root.style.removeProperty('--sel-lift'); };
+    return () => { placeNow = null; ro.disconnect(); removeEventListener('scroll', soon); removeEventListener('resize', soon); if (frame) cancelAnimationFrame(frame); root.style.removeProperty('--sel-h'); root.style.removeProperty('--sel-lift'); };
   });
   /** Escape answers the open panel or question as Cancel or Keep does, focus back on the button that opened it (round sixty-two; the outside review's A40). */
   function onBarKey(e: KeyboardEvent) {
@@ -160,12 +167,12 @@
     if (busy) return;
     const today = localDate();
     const list = growing.filter((a) => collection.lastWatered(a.id) !== today); // one watering a day, as the single Water
-    if (!list.length) { toast.show(growing.length ? 'Already recorded as watered today.' : 'Nothing growing is ticked.'); return; }
+    if (!list.length) { show(growing.length ? 'Already recorded as watered today.' : 'Nothing growing is ticked.'); return; }
     busy = true;
     try {
       const ids = await collection.addEventsIds(list.map((a) => ({ acc: a.id, d: today, t: 'water' as const })));
       const skipped = growing.length - list.length;
-      toast.show(`${ids.length} watered${skipped ? `; ${skipped} already were today` : ''}.`, 8000, { label: 'Undo', run: () => { void collection.removeEvents(ids).then(() => toast.show(`Undone: ${ids.length} watering line${ids.length === 1 ? '' : 's'} removed.`)); } });
+      show(`${ids.length} watered${skipped ? `; ${skipped} already were today` : ''}.`, 8000, { label: 'Undo', run: () => { void collection.removeEvents(ids).then(() => show(`Undone: ${ids.length} watering line${ids.length === 1 ? '' : 's'} removed.`)); } });
     } finally {
       busy = false;
     }
@@ -173,7 +180,7 @@
   /** Move opens on the picker, with nothing chosen yet. */
   async function openMove() {
     if (busy) return;
-    if (!chosen.length) { toast.show('Nothing is ticked.'); return; }
+    if (!chosen.length) { show('Nothing is ticked.'); return; }
     moveTo = ''; moveWhy = ''; moving = true;
     await focusNext('#sel-sheet button:not([aria-disabled="true"]), .sheetfoot a');
   }
@@ -201,7 +208,7 @@
       // Focus to the button the panel gives way to before the toast is raised, so the toast's origin is that button and
       // Tab reaches its Undo (round sixty-one; the accessibility review, 2).
       await closeMove();
-      toast.show(n ? `${n} moved to ${to ? collection.locationName(to) : 'no space'}.` : 'Already there.', 8000, n ? { label: 'Undo', run: () => { void undo().then(() => toast.show('Undone: back where they were.')); } } : null);
+      show(n ? `${n} moved to ${to ? collection.locationName(to) : 'no space'}.` : 'Already there.', 8000, n ? { label: 'Undo', run: () => { void undo().then(() => show('Undone: back where they were.')); } } : null);
     } finally {
       busy = false;
     }
@@ -225,16 +232,16 @@
       const n = await collection.removeMany(ids);
       picked = new Set([...picked].filter((id) => !ids.includes(id)));
       await focusNext('#sel-water');
-      toast.show(`${n} removed. Each is under No longer held, Removed.`, 8000, { label: 'Undo', run: () => { void Promise.all(ids.map((id) => collection.restore('accession', id))).then(() => toast.show('Undone: the plants are back.'), (e) => toast.show(`Not undone: ${e instanceof Error ? e.message : String(e)}.`)); } });
+      show(`${n} removed. Each is under No longer held, Removed.`, 8000, { label: 'Undo', run: () => { void Promise.all(ids.map((id) => collection.restore('accession', id))).then(() => show('Undone: the plants are back.'), (e) => show(`Not undone: ${e instanceof Error ? e.message : String(e)}.`)); } });
     } catch (e) {
-      toast.show(`Not removed: ${collection.lastWriteError ?? (e instanceof Error ? e.message : String(e))}.`);
+      show(`Not removed: ${collection.lastWriteError ?? (e instanceof Error ? e.message : String(e))}.`);
     } finally {
       busy = false;
     }
   }
   async function askArchive() {
     if (busy) return;
-    if (!growing.length) { toast.show('Nothing growing is ticked.'); return; }
+    if (!growing.length) { show('Nothing growing is ticked.'); return; }
     confirmArchive = true;
     await focusNext('#sel-archive-keep'); // the question's safe answer first: Enter twice does not archive
   }
@@ -253,7 +260,7 @@
       const done = await archivePlants(collection, list.map((a) => a.id), localDate());
       picked = new Set([...picked].filter((id) => !list.some((a) => a.id === id)));
       await focusNext('#sel-archive');
-      toast.show(`${list.length} archived, and logged.`, 8000, { label: 'Undo', run: () => { void unarchive(done); } });
+      show(`${list.length} archived, and logged.`, 8000, { label: 'Undo', run: () => { void unarchive(done); } });
     } finally {
       busy = false;
     }
@@ -266,13 +273,13 @@
   async function unarchive(done: Archived[]) {
     try {
       const { back, lines } = await undoArchive(collection, done);
-      toast.show(back ? `Undone: ${back} growing again, the archive line${lines === 1 ? '' : 's'} removed.` : 'Nothing to undo: they were marked otherwise since.');
+      show(back ? `Undone: ${back} growing again, the archive line${lines === 1 ? '' : 's'} removed.` : 'Nothing to undo: they were marked otherwise since.');
     } catch (err) {
-      toast.show(`Not undone: ${err instanceof Error ? err.message : String(err)}. They are still archived.`);
+      show(`Not undone: ${err instanceof Error ? err.message : String(err)}. They are still archived.`);
     }
   }
   function labels() {
-    if (!chosen.length) { toast.show('Nothing is ticked.'); return; }
+    if (!chosen.length) { show('Nothing is ticked.'); return; }
     void goto('/labels?acc=' + chosen.map((a) => a.id).join(','));
   }
 </script>
