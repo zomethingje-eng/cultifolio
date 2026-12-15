@@ -9,7 +9,7 @@
   import PageHead from '$lib/ui/PageHead.svelte';
   import AboutNav from '../AboutNav.svelte';
   import { setCrumb } from '$lib/ui/crumb.svelte';
-  import { corrections, doneWords } from '$lib/corrections';
+  import { corrections, doneWords, whoseWords } from '$lib/corrections';
   import { dayText } from '$lib/changes/rounds';
   import { HAND } from '$lib/core/hand-list';
   import DeskOpen from '$lib/ui/DeskOpen.svelte';
@@ -24,7 +24,7 @@
 <PageHead title="Corrections" kick="About" places={false} sub="What was wrong on a species page, whose error it was, and what was done." />
 <AboutNav at="corrections" />
 
-<p class="lead">Every figure here comes from a public source, and sources make mistakes, as this site does. When something is found wrong, it is listed here: the source's error as the source's, this site's as this site's. A reader can report a problem from any species page, beside "Cite this page"; it goes to the editor, who checks it against the source. Nothing a reader sends changes a figure by itself.</p>
+<p class="lead">Every figure here comes from a public source, and sources make mistakes, as this site does. When something is found wrong, it is listed here: the source's error as the source's, this site's as this site's. A reader can report a problem from any species page, beside "Cite this page"; it goes to the editor, who checks it against the source. Nothing a reader sends changes a figure by itself. Where other sources contradict one source's figure for a plant, that figure can be kept off its page; the list names the figure, the reason and the sources that contradict it.</p>
 <p id="desk-open"><DeskOpen /></p>
 
 {#if c.entries.length}
@@ -34,10 +34,11 @@
         <span class="day mono">{e.day}</span>
         <span class="pg">{#if e.page}<a href="/species/{e.page}">/species/{e.page}</a>{:else}The site as a whole{/if}</span>
         <span class="what">{e.what}</span>
-        <span class="whose">{e.whose === 'source' ? `${e.source}'s error` : "This site's error"} · {doneWords(e)}.</span>
+        <span class="whose">{whoseWords(e)} · {doneWords(e)}.</span>
       </li>
     {/each}
   </ol>
+  <p id="corrections-unchecked">Problems reported and not yet looked at are not yet checked, so they are not on this list.</p>
 {:else}
   <p id="corrections-none">No correction is listed yet: the list starts on {dayText(c.from)}. Problems reported and not yet looked at are not yet checked, which is not the same as none. Changes made before the list began are on <a href="/changes">Changes</a>, each with its round's record.</p>
 {/if}
@@ -78,5 +79,5 @@
   .corr li { display: grid; gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
   .day { color: var(--ink3); font-size: var(--fs-sm); }
   .whose { color: var(--ink2); font-size: var(--fs-sm); }
-  #corrections-none { max-width: 42rem; }
+  #corrections-none, #corrections-unchecked { max-width: 42rem; }
 </style>

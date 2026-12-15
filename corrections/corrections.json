@@ -1,5 +1,17 @@
 {
-  "note": "Corrections (round 145; GROWERS 44 b): what was wrong on a species page, whose error it was and what was done, kept by the editor, newest first. Read by src/lib/corrections.ts and shown at /about/corrections; checked by tests/unit/r145a-names-problems.test.ts. Each entry: day (YYYY-MM-DD), page (the species page's address after /species/, or null for the site as a whole), what (what was wrong), whose ('source' with source naming it, or 'site'), done ('reported' to the source, 'fixed' with the round, or 'left' with the reason).",
+  "note": "Corrections (round 145; GROWERS 44 b): what was wrong on a species page, whose error it was and what was done, kept by the editor, newest first. Read by src/lib/corrections.ts and shown at /about/corrections; checked by tests/unit/r145a-names-problems.test.ts. Each entry: day (YYYY-MM-DD), page (the species page's address after /species/, or null for the site as a whole), what (what was wrong), whose ('source' with source naming it, or 'site'), done ('reported' to the source, 'fixed' with the round, or 'left' with the reason, or 'withheld': one source's figure kept off one page, with the figure (withheld: the size table's source, the figure as written, its unit and what it is), the reason, and the sources that contradict it by name (against); scripts/size-table.ts reads it and leaves the figure out).",
   "from": "2026-11-30",
-  "entries": []
+  "entries": [
+    {
+      "day": "2026-12-14",
+      "page": "chamaedorea-seifrizii",
+      "what": "PalmTraits 1.0 gives the stem a maximum height of 0.25 m.",
+      "whose": "source",
+      "source": "PalmTraits 1.0",
+      "done": "withheld",
+      "withheld": { "table": "palmtraits", "figure": "0.25", "unit": "m", "what": "stem maximum" },
+      "reason": "two other sources give the plant many times that height",
+      "against": ["RBG Victoria's HortFlora: trunks to 3 m", "UF/IFAS: 4 to 12 feet"]
+    }
+  ]
 }

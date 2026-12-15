@@ -16,18 +16,19 @@
  */
 import { describe, it, expect } from 'vitest';
 import { loadKew } from '../../scripts/select-species-lib';
-import { matchName, nativeHere, heightSentence, statesHeight, sentences, splitAuthor, tableLine, TABLE_HEAD, unitSlips, disagreements, metres, SYNONYM_LEFT_OUT, type SizeRow } from '../../scripts/size/size-lib';
+import { synonymRule, spellingPair, matchName, nativeHere, heightSentence, statesHeight, sentences, splitAuthor, tableLine, TABLE_HEAD, unitSlips, disagreements, metres, SYNONYM_LEFT_OUT, type SizeRow } from '../../scripts/size/size-lib';
 
 const HEAD = 'plant_name_id|ipni_id|taxon_rank|taxon_status|family|genus_hybrid|genus|species_hybrid|species|infraspecific_rank|infraspecies|parenthetical_author|primary_author|publication_author|place_of_publication|volume_and_page|first_published|nomenclatural_remarks|geographic_area|lifeform_description|climate_description|taxon_name|taxon_authors|accepted_plant_name_id|basionym_plant_name_id|replaced_synonym_author|homotypic_synonym|parent_plant_name_id|powo_id|hybrid_formula|reviewed';
-const row = (id: string, rank: string, status: string, family: string, genus: string, name: string, authors: string, acc: string, parent = '', hybrid = '') =>
-  [id, '', rank, status, family, '', genus, hybrid, '', '', '', '', '', '', '', '', '', '', '', '', '', name, authors, acc, '', '', '', parent, `${id}-1`, '', ''].join('|');
+const row = (id: string, rank: string, status: string, family: string, genus: string, name: string, authors: string, acc: string, parent = '', hybrid = '', homotypic = '') =>
+  [id, '', rank, status, family, '', genus, hybrid, '', '', '', '', '', '', '', '', '', '', '', '', '', name, authors, acc, '', '', homotypic, parent, `${id}-1`, '', ''].join('|');
 const kew = loadKew([
   HEAD,
   row('1', 'Species', 'Accepted', 'Magnoliaceae', 'Magnolia', 'Magnolia obovata', 'Thunb.', '1'),
   row('2', 'Species', 'Accepted', 'Magnoliaceae', 'Magnolia', 'Magnolia × soulangeana', 'Soul.-Bod.', '2', '', '×'),
   row('3', 'Species', 'Accepted', 'Aizoaceae', 'Ruschia', 'Ruschia pungens', '(A.Berger) H.Jacobsen', '3'),
   row('4', 'Variety', 'Accepted', 'Aizoaceae', 'Ruschia', 'Ruschia pungens var. minor', 'L.Bolus', '4', '3'),
-  row('5', 'Species', 'Synonym', 'Aizoaceae', 'Mesembryanthemum', 'Mesembryanthemum pungens', 'A.Berger', '3'),
+  row('5', 'Species', 'Synonym', 'Aizoaceae', 'Mesembryanthemum', 'Mesembryanthemum pungens', 'A.Berger', '3', '', '', 'T'),
+  row('10', 'Species', 'Synonym', 'Aizoaceae', 'Ruschia', 'Ruschia acuta', 'L.Bolus', '3'),
   row('6', 'Species', 'Accepted', 'Rutaceae', 'Citrus', 'Citrus × aurantium', 'L.', '6', '', '×'),
   row('7', 'Species', 'Accepted', 'Fabaceae', 'Acacia', 'Acacia dupla', 'A.Smith', '7'),
   row('8', 'Species', 'Accepted', 'Fabaceae', 'Vachellia', 'Vachellia dupla', 'B.Jones', '8'),
@@ -45,10 +46,31 @@ describe('r255a 1: names matched on the whole name', () => {
     expect(matchName(kew, 'Magnolia obovata')).toEqual({ id: '1', how: 'strict' });
   });
   it('a synonym is marked, with Kew\'s row; a name Kew leads to two species is no match', () => {
-    expect(matchName(kew, 'Mesembryanthemum pungens')).toEqual({ id: '3', how: 'synonym', via: 'Mesembryanthemum pungens A.Berger (Kew: synonym)' });
+    expect(matchName(kew, 'Mesembryanthemum pungens')).toEqual({ id: '3', how: 'synonym', via: 'Mesembryanthemum pungens A.Berger (Kew: synonym, homotypic)' });
     expect(matchName(kew, 'Acacia dupla')).toEqual({ id: null, why: 'Kew rows lead to two or more species' });
     expect(matchName(kew, 'Acacia dupla', 'A.Smith')).toEqual({ id: '7', how: 'author' });
     expect(matchName(kew, 'Ruschia sp.').id).toBe(null);
+  });
+  it('round 264: a heterotypic synonym (another taxon Kew sinks into the species) is left out (the owner\'s rule, 12 December 2026)', () => {
+    // On 1bd09829 it matched Ruschia pungens as a synonym: FAILED.
+    const m = matchName(kew, 'Ruschia acuta');
+    expect(m.id).toBe(null);
+    expect('why' in m && m.why).toMatch(/^heterotypic: .*Ruschia acuta L\.Bolus \(Kew: synonym\)/);
+  });
+  it('round 264: the rule for another authority\'s synonym match (TRY 55040, through GBIF): Kew\'s own name, homotypic, a spelling Kew does not list; else left out', () => {
+    expect(synonymRule(kew, 'Ruschia pungens', '3')).toEqual({ take: true, kind: 'same' });
+    expect(synonymRule(kew, 'Mesembryanthemum pungens', '3')).toEqual({ take: true, kind: 'homotypic' });
+    // a spelling Kew holds no row of, one letter from the page's own name (as "Robinia pseudacacia"): taken only from the
+    // owner's list (his yes of 14 December 2026; r264c 1 reads the list itself)
+    expect(synonymRule(kew, 'Ruschia pungen', '3', new Set([spellingPair('Ruschia pungen', 'Ruschia pungens')]))).toEqual({ take: true, kind: 'spelling' });
+    expect(synonymRule(kew, 'Ruschia pungen', '3').take).toBe(false);
+    const het = synonymRule(kew, 'Ruschia acuta', '3');
+    expect(het.take).toBe(false);
+    expect('why' in het && het.why).toMatch(/^heterotypic/);
+    // far from the page's name and unknown to Kew: not guessed
+    const far = synonymRule(kew, 'Ruschia longa', '3');
+    expect('why' in far && far.why).toMatch(/^Kew holds no row of Ruschia longa/);
+    expect(synonymRule(kew, 'Ruschia pungens', null).take).toBe(false);
   });
   it('the e-Flora\'s name is read apart from its author', () => {
     expect(splitAuthor('Ruschia pungens (A.Berger) H.Jacobsen')).toEqual({ name: 'Ruschia pungens', author: '(A.Berger) H.Jacobsen' });

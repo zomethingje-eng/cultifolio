@@ -12,3 +12,13 @@ otherwise has been checked against its source, newest first:
 
 `whose` is `source` (with `source` naming it) or `site`; `done` is `reported` (to the source), `fixed` (with the `round`)
 or `left` (with the `reason`). The unit tests refuse an entry that does not hold.
+
+Round 264 (the owner's decision of 14 December 2026): `done` may be `withheld`, which keeps one source's figure off one
+page where other sources contradict it. It needs the page, `whose: "source"` with `source`, the `reason`, `against` (the
+sources that contradict it, by name) and `withheld`: the size table's source, the figure as that source writes it, its unit
+and what it is. scripts/size-table.ts leaves the figure out of the table and lists it in size-refused.tsv; an entry whose
+figure is not that source's row on that page stops the table.
+
+```json
+{ "day": "2026-12-14", "page": "chamaedorea-seifrizii", "what": "PalmTraits 1.0 gives the stem a maximum height of 0.25 m.", "whose": "source", "source": "PalmTraits 1.0", "done": "withheld", "withheld": { "table": "palmtraits", "figure": "0.25", "unit": "m", "what": "stem maximum" }, "reason": "two other sources give the plant many times that height", "against": ["RBG Victoria's HortFlora: trunks to 3 m", "UF/IFAS: 4 to 12 feet"] }
+```

@@ -123,6 +123,8 @@ export interface KewRow {
   powo: string;
   /** A genus or species hybrid sign in Kew's row. */
   hybrid: boolean;
+  /** Kew's `homotypic_synonym` ("T"): the name has the type of the name it is filed under (read by the size row's synonym rule). */
+  homotypic?: boolean;
 }
 
 export interface Kew {
@@ -162,7 +164,8 @@ export function kewLoader(): { kew: Kew; add(line: string): void } {
         acc: x[h.accepted_plant_name_id],
         parent: x[h.parent_plant_name_id],
         powo: x[h.powo_id],
-        hybrid: !!((h.genus_hybrid != null && x[h.genus_hybrid]) || (h.species_hybrid != null && x[h.species_hybrid]))
+        hybrid: !!((h.genus_hybrid != null && x[h.genus_hybrid]) || (h.species_hybrid != null && x[h.species_hybrid])),
+        ...(h.homotypic_synonym != null && x[h.homotypic_synonym] === 'T' ? { homotypic: true } : {})
       };
       kew.rows.set(r.id, r);
       if (r.powo) kew.byPowo.set(r.powo, r.id);

@@ -4,27 +4,28 @@
  * the rules), keeps a regional source to its natives, and writes:
  *
  *   <out>/size-statements.tsv   one row a species and source (`TABLE_HEAD`)
- *   <out>/size-refused.tsv      every name not matched or not kept, with the reason
+ *   <out>/size-refused.tsv      every name not matched or not kept, with the reason, and every figure the Corrections
+ *                               record withholds (round 264: corrections/corrections.json, `done: "withheld"`)
  *   <out>/size-trial.md         the trial: counts per source, the synonym matches of the most grown 300, the spot check
  *
  * Nothing on a page changes. Asks nothing of the internet.
  *
  *   npx tsx scripts/size-table.ts --data "<size-handoff>\data" --austraits bulk/size/austraits-7.0.0.zip --bulk bulk \
- *     --index static/s/v3/index.json --out bulk/size
+ *     --index static/s/v3/index.json --out bulk/size [--corrections corrections/corrections.json]
  */
 import { readFileSync, writeFileSync, mkdirSync, createReadStream, readdirSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { unzipSync, strFromU8 } from 'fflate';
 import { kewLoader, type Kew } from './select-species-lib';
 import { readWorkbook } from './size/xlsx';
-import { NATIVE, nativeHere, matchName, heightSentence, sentences, splitAuthor, tableLine, TABLE_HEAD, unitSlips, disagreements, SYNONYM_LEFT_OUT, type SizeRow, type SourceId, type Native, type SizePair } from './size/size-lib';
+import { NATIVE, nativeHere, matchName, applyWithheld, withheldOf, SOURCES, heightSentence, sentences, splitAuthor, tableLine, TABLE_HEAD, unitSlips, disagreements, SYNONYM_LEFT_OUT, type SizeRow, type SourceId, type Native, type SizePair } from './size/size-lib';
 
 const arg = (k: string) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
 const DATA = arg('--data'), AUS = arg('--austraits'), BULK = arg('--bulk') ?? 'bulk', INDEX = arg('--index') ?? 'static/s/v3/index.json', OUT = arg('--out') ?? 'bulk/size';
-if (!DATA || !AUS) { console.error('size-table: --data <folder of the three archives> and --austraits <zip> are needed'); process.exit(2); }
+const CORRECTIONS = arg('--corrections') ?? 'corrections/corrections.json';
 const today = new Date().toISOString().slice(0, 10);
 
-type Entry = { key: string; name: string; grown?: number; group?: string };
+type Entry = { key: string; slug: string; name: string; grown?: number; group?: string };
 type Cand = { source: SourceId; name: string; author?: string | null; row: Omit<SizeRow, 'key' | 'page' | 'how' | 'via' | 'asGiven' | 'read' | 'source'>; extra?: Record<string, string> };
 type Refusal = { source: SourceId; name: string; why: string };
 
@@ -203,6 +204,45 @@ function readEflora(): { cands: Cand[]; read: string; stats: { taxa: number; wit
   return { cands, stats, read: `${zip}: taxon.txt ${stats.taxa} taxa, ${stats.withMorph} with a Morphology description, ${stats.withHeight} stating a height (${stats.first} in the first sentence, ${stats.later} later)` };
 }
 
+/**
+ * PalmTraits 1.0 (SIZE-2's round 104 with the amendment of 13 December 2026): the stem's maximum, or for a palm the file
+ * marks acaulescent (1) the leaf blade's, never a stem height of 0. The row's words follow from `basis` (the flags as the
+ * file gives them); the figure is the file's, as written. The source is the species' line of ReferenceToSpecies.
+ */
+function readPalm(): { cands: Cand[]; stats: Record<string, number>; read: string } {
+  const dir = `${DATA}/PalmTraits_1.0_dryad.ts45225`;
+  const text = readFileSync(`${dir}/PalmTraits_1.0.txt`, 'utf8').split(/\r?\n/).filter(Boolean);
+  const head = text[0].split('\t').map((x) => x.trim());
+  const iN = col(head, 'SpecName'), iC = col(head, 'Climbing'), iA = col(head, 'Acaulescent'), iS = col(head, 'MaxStemHeight_m'), iB = col(head, 'Max_Blade_Length_m');
+  const refs = new Map<string, string>();
+  for (const l of readFileSync(`${dir}/ReferenceToSpecies_PalmTraits_1.0.txt`, 'latin1').split(/\r?\n/).slice(1)) { const [n, r] = l.split('\t'); if (n && r) refs.set(n.trim(), r.trim().replace(/^"|"$/g, '')); }
+  const stats = { species: text.length - 1, stem: 0, blade: 0, none: 0, zeroStem: 0, acaulWithStem: 0 };
+  const cands: Cand[] = [];
+  for (const l of text.slice(1)) {
+    const r = l.split('\t');
+    const name = r[iN].trim();
+    if (num(r[iS]) === 0) stats.zeroStem++;
+    const c = palmCand(name, r[iC]?.trim(), r[iA]?.trim(), r[iS]?.trim(), r[iB]?.trim(), refs.get(name) ?? '');
+    if (!c) { stats.none++; continue; }
+    if (c.row.basis!.startsWith('stem')) stats.stem++; else { stats.blade++; if (/MaxStemHeight_m/.test(c.row.basis!)) stats.acaulWithStem++; }
+    cands.push(c);
+  }
+  return { cands, stats, read: `${dir}/PalmTraits_1.0.txt: ${stats.species} species; ${stats.stem} a stem row, ${stats.blade} a leaf blade row, ${stats.none} none (no stem above 0 and no blade); ${stats.zeroStem} with a stem height of 0; ${stats.acaulWithStem} acaulescent with a stem height above 0 (kept to the fold)` };
+}
+
+const num = (x: string | undefined) => { const v = Number(x?.trim()); return x && x.trim() !== '' && x.trim() !== 'NA' && Number.isFinite(v) ? v : null; };
+/** One palm's row by the amendment's words (exported for r264b), or null where it gives none. */
+export function palmCand(name: string, climb: string | undefined, acaul: string | undefined, stemS: string | undefined, bladeS: string | undefined, reference: string): Cand | null {
+  const stem = num(stemS), blade = num(bladeS);
+  const flags = [climb === '1' ? 'a climbing palm (the stem figure is a length)' : climb === '2' ? 'climbing in some populations' : '', acaul === '2' ? 'with or without a visible stem, by population' : ''].filter(Boolean);
+  if (acaul !== '1' && stem !== null && stem > 0) return { source: 'palmtraits', name, row: { kind: 'number', value: stemS!.trim(), unit: 'm', what: 'maximum', basis: ['stem', ...flags].join('; '), reference } };
+  if (blade !== null && blade > 0) {
+    const why = acaul === '1' ? 'no visible stem above ground, as PalmTraits records it' : 'no stem height above 0 in the file';
+    return { source: 'palmtraits', name, row: { kind: 'number', value: bladeS!.trim(), unit: 'm', what: 'maximum', basis: [`leaf blade; ${why}`, ...flags, ...(acaul === '1' && stem !== null && stem > 0 ? [`the file's MaxStemHeight_m: ${stemS!.trim()} (in the fold, not the row)`] : [])].join('; '), reference } };
+  }
+  return null;
+}
+
 const readdirOf = (dir: string): string[] => readdirSync(dir);
 
 // ---- Kew -----------------------------------------------------------------------------------------------------------
@@ -232,6 +272,7 @@ async function loadNative(ids: Set<string>): Promise<Map<string, Native>> {
 // ---- The run -------------------------------------------------------------------------------------------------------
 
 async function main() {
+  if (!DATA || !AUS) { console.error('size-table: --data <folder of the three archives> and --austraits <zip> are needed'); process.exit(2); }
   mkdirSync(OUT, { recursive: true });
   const index = JSON.parse(readFileSync(INDEX, 'utf8')) as Entry[];
   const page = new Map(index.map((e) => [e.key, e] as const));
@@ -242,7 +283,8 @@ async function main() {
   const ca = readCact(); console.log(`  ${ca.read}`);
   const au = await readAusTraits(); console.log(`  ${au.read}`);
   const ef = readEflora(); console.log(`  ${ef.read}`);
-  const all: Cand[] = [...ca.cands, ...ef.cands, ...au.cands, ...tr.cands];
+  const pa = readPalm(); console.log(`  ${pa.read}`);
+  const all: Cand[] = [...ca.cands, ...pa.cands, ...ef.cands, ...au.cands, ...tr.cands];
   // Matching, then the native rule.
   const matched: Array<{ c: Cand; id: string; how: SizeRow['how']; via?: string }> = [];
   const refused: Refusal[] = [];
@@ -256,7 +298,7 @@ async function main() {
   const native = await loadNative(new Set(matched.map((x) => x.id)));
   const rows: SizeRow[] = [];
   const seen = new Map<string, number>();
-  const counts: Record<SourceId, { read: number; matched: number; page: number; native: number; rows: number; synonym: number; twice: number }> = Object.fromEntries((['try', 'cactecodb', 'austraits', 'eflora'] as SourceId[]).map((s) => [s, { read: 0, matched: 0, page: 0, native: 0, rows: 0, synonym: 0, twice: 0 }])) as never;
+  const counts: Record<SourceId, { read: number; matched: number; page: number; native: number; rows: number; synonym: number; twice: number }> = Object.fromEntries((['try', 'cactecodb', 'palmtraits', 'austraits', 'eflora'] as SourceId[]).map((s) => [s, { read: 0, matched: 0, page: 0, native: 0, rows: 0, synonym: 0, twice: 0 }])) as never;
   for (const c of all) counts[c.source].read++;
   for (const x of matched) {
     const k = counts[x.c.source];
@@ -275,6 +317,13 @@ async function main() {
     rows.push({ key, page: e.name, source: x.c.source, ...x.c.row, asGiven: x.c.name + (x.c.author ? ` ${x.c.author}` : ''), how: x.how, via: x.via, read: today });
     k.rows++;
   }
+  // Round 264: the figures the Corrections record withholds, each left off its page and listed with its reason. An entry
+  // whose figure is not the source's row on that page stops the table: nothing is left out that was not read.
+  const w = applyWithheld(rows, withheldOf(JSON.parse(readFileSync(CORRECTIONS, 'utf8'))), (slug) => index.find((e) => e.slug === slug)?.key, new Set(Object.keys(SOURCES)));
+  if (w.problems.length) { for (const p of w.problems) console.error(`size-table: ${p}`); process.exit(1); }
+  for (const x of w.withheld) { counts[x.row.source].rows--; refused.push({ source: x.row.source, name: x.row.asGiven, why: `withheld on ${x.entry.page} by the Corrections record (${CORRECTIONS}): ${x.row.max ?? x.row.value} ${x.row.unit}, ${x.entry.reason} (${x.entry.against.join('; ')})` }); }
+  rows.splice(0, rows.length, ...w.kept);
+  console.log(`size-table: ${w.withheld.length} figures withheld by ${CORRECTIONS}${w.withheld.length ? `: ${w.withheld.map((x) => `${x.row.page}, ${x.row.source} ${x.row.max ?? x.row.value} ${x.row.unit}`).join('; ')}` : ''}`);
   writeFileSync(`${OUT}/size-statements.tsv`, [TABLE_HEAD.join('\t'), ...rows.map(tableLine)].join('\n') + '\n');
   writeFileSync(`${OUT}/size-refused.tsv`, ['source\tname\twhy', ...refused.map((r) => `${r.source}\t${r.name}\t${r.why}`)].join('\n') + '\n');
   const forms = ca.forms.map((f) => ({ f, m: matchName(kew, f.name) })).filter((x) => x.m.id && page.has(`k${x.m.id}`));
@@ -292,7 +341,7 @@ async function main() {
     cacti: cacti.length, cactusHeights: [...cactusHeights].filter((k) => cacti.some((e) => e.key === k)).length, forms: forms.length,
     synonyms300: rows.filter((r) => r.how === 'synonym' && top300.has(r.key)),
     twoSources: grown.filter((e) => (bySpecies.get(e.key)?.length ?? 0) >= 2).slice(0, 50).map((e) => bySpecies.get(e.key)!),
-    eflora: ef.stats, austraitsBasis: au.basis, refusedWhy: tally(refused)
+    eflora: ef.stats, palmtraits: pa.stats, austraitsBasis: au.basis, refusedWhy: tally(refused)
   };
   writeFileSync(`${OUT}/size-trial.json`, JSON.stringify(trial, null, 1));
   // SIZE-2's 105: the unit slips and the disagreements, the most grown first. Reported; no value changed.
@@ -306,6 +355,8 @@ async function main() {
   writeFileSync(`${OUT}/size-disagreements.tsv`, pairLines(dis));
   console.log(`size-table: ${slips.length} possible unit slips (size-unit-slips.tsv); ${dis.length} disagreements, ${dis.filter((p) => p.why === 'a maximum below a mean').length} of them a maximum below a mean (size-disagreements.tsv)`);
   console.log(`size-table: ${rows.length} rows for ${bySpecies.size} species (${trial.two} with two sources or more); ${refused.length} names not taken → ${OUT}/size-statements.tsv, size-refused.tsv, growth-forms.tsv, size-trial.json`);
+  const het = refused.filter((r) => r.why.startsWith('heterotypic'));
+  console.log(`size-table: the synonym rule (round 264): ${rows.filter((r) => r.how === 'synonym').length} rows taken through a homotypic synonym or a spelling; ${het.length} names left out as heterotypic (${Object.entries(tally(het)).map(([s, w]) => `${s} ${Object.values(w).reduce((a, b) => a + b, 0)}`).join(', ')})`);
   for (const [s, k] of Object.entries(counts)) console.log(`  ${s}: ${k.read} read, ${k.matched} matched to a Kew species, ${k.page} with a page here, ${k.native} after the native rule, ${k.rows} rows (${k.synonym} through a synonym, ${k.twice} a second name for one page)`);
 }
 

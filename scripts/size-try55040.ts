@@ -14,13 +14,14 @@
  *
  *   npx tsx scripts/size-try55040.ts --extract bulk/size/try55040 --bulk bulk --index static/s/v3/index.json --out bulk/size/try55040
  */
-import { readFileSync, writeFileSync, createReadStream, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, createReadStream, existsSync, mkdirSync } from 'node:fs';
 import { gunzipSync, createGunzip } from 'node:zlib';
 import { createInterface } from 'node:readline';
 import { regionTester, SHAPES_FILE, type ShapesFile } from '../src/lib/dossier/tdwg-shapes';
 import { statedKind, notMeasuredPlant, tallestOf, statedRange, regionHolds, binomial, TRAIT_VEGETATIVE, B_MIN_PLANTS, type Plant, type DatasetClass } from './size/try55040-lib';
 import { DATASET_CLASS } from './size/try55040-datasets';
-import { unitSlips, disagreements, type SizeRow, type SizePair } from './size/size-lib';
+import { unitSlips, disagreements, synonymRule, type SizeRow, type SizePair } from './size/size-lib';
+import { kewLoader } from './select-species-lib';
 
 const arg = (k: string) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
 const EXTRACT = arg('--extract') ?? 'bulk/size/try55040', BULK = arg('--bulk') ?? 'bulk', INDEX = arg('--index') ?? 'static/s/v3/index.json', OUT = arg('--out') ?? EXTRACT;
@@ -83,6 +84,15 @@ async function main() {
     const page = [...pages.values()][0];
     return acc.length ? { page, how: 'strict' } : { page, how: 'synonym', via: `${name} (GBIF: a synonym, accepted as key ${page.gbif})` };
   };
+  // Kew's names, for the owner's synonym rule (round 264): a match through a synonym is taken only where Kew holds the
+  // name as the page's own, homotypic, or a spelling.
+  const kl = kewLoader();
+  { const rl = createInterface({ input: createReadStream(`${BULK}/wcvp_names.csv`, { encoding: 'utf8' }), crlfDelay: Infinity }); for await (const l of rl) kl.add(l); }
+  const kew = kl.kew;
+  console.log(`  Kew's names: ${kew.rows.size} rows read from ${BULK}/wcvp_names.csv`);
+  /** The spellings Kew does not list that the rule took (name as written, the page), for the owner to read. */
+const spellings: string[] = [];
+const synonymsChecked = { taken: 0, same: 0, homotypic: 0, spelling: 0, heterotypic: 0, spellingOffList: 0, unknown: 0 };
   const memo = new Map<string, Match>();
   const match = (h: H): Match => {
     const k = `${h.speciesName}\u0001${h.accName}`;
@@ -99,6 +109,15 @@ async function main() {
       if (o.page === null) m = { page: null, why: `TRY moved "${b.name}" to ${h.accName}; "${b.name}" itself: ${o.why}` };
       else if (o.page.key !== acc.page.key) m = { page: null, why: `TRY moved "${b.name}" to ${h.accName}, but "${b.name}" is ${o.page.name}'s here` };
       else m = { page: acc.page, how: 'synonym', via: `${b.name}, as the contributor wrote it, filed by TRY under ${h.accName}${acc.how === 'synonym' ? `; ${acc.via}` : ''}` };
+    }
+    if (m.page !== null && m.how === 'synonym') {
+      // Every name the match passed through: the contributor's (where TRY moved it) and TRY's own (where GBIF holds it as a synonym).
+      const through = [...new Set([...('name' in b && b.name !== h.accName ? [b.name] : []), ...(acc.page !== null && acc.how === 'synonym' ? [h.accName] : [])])];
+      const pageId = /^k\d+$/.test(m.page.key) ? m.page.key.slice(1) : null;
+      const verdicts = through.map((n) => synonymRule(kew, n, pageId));
+      const no = verdicts.find((v) => !v.take);
+      if (no && !no.take) { m = { page: null, why: no.why }; if (no.why.startsWith('heterotypic')) synonymsChecked.heterotypic++; else if (no.why.startsWith('a spelling Kew does not list')) synonymsChecked.spellingOffList++; else synonymsChecked.unknown++; }
+      else { synonymsChecked.taken++; verdicts.forEach((v, i) => { if (v.take) { synonymsChecked[v.kind]++; if (v.kind === 'spelling') spellings.push(`${through[i]}\t${m.page!.name}`); } }); }
     }
     memo.set(k, m);
     return m;
@@ -223,6 +242,7 @@ async function main() {
   const cell = (s: string | number | undefined) => String(s ?? '').replace(/[\t\r\n]+/g, ' ');
   const tsv = (head: string[], rows: Array<Array<string | number | undefined>>) => [head.join('\t'), ...rows.map((r) => r.map(cell).join('\t'))].join('\n') + '\n';
   const version = 'TRY 7.0, request 55040, released 12 December 2026';
+  mkdirSync(OUT, { recursive: true });
   writeFileSync(`${OUT}/a-stated.tsv`, tsv(['key', 'page', 'source', 'what', 'min', 'max', 'unit', 'maxima_stated', 'dataset_id', 'dataset', 'reference', 'how', 'via', 'version', 'licence', 'read'], byRank(aRows).map((r) => [r.key, r.page, 'try55040-a', r.what, r.min, r.max, 'm', r.maxima, r.datasetId, r.dataset, r.reference, r.how, r.via, version, 'CC BY', read])));
   writeFileSync(`${OUT}/b-measured.tsv`, tsv(['key', 'page', 'source', 'what', 'value', 'unit', 'plants', 'datasets', 'dataset_id', 'dataset', 'reference', 'how', 'via', 'version', 'licence', 'read'], byRank(bRows).map((r) => [r.key, r.page, 'try55040-b', 'tallest measured', r.value, 'm', r.plants, r.datasets, r.datasetId, r.dataset, r.reference, r.how, r.via, version, 'CC BY', read])));
   writeFileSync(`${OUT}/refused.tsv`, tsv(['species_name', 'acc_species_name', 'rows', 'why'], [...refused.entries()].sort((a, b) => b[1].rows - a[1].rows).map(([k, v]) => [...k.split('\t'), v.rows, v.why])));
@@ -253,6 +273,8 @@ async function main() {
   writeFileSync(`${OUT}/trial.json`, JSON.stringify(trial, null, 1) + '\n');
   console.log(`size-try55040: ${matched.length} rows matched, ${trial.rowsRefused} not; A ${aRows.length} rows for ${keysA.size} species, B ${bRows.length} species (${B_MIN_PLANTS}+ plants); floor ${JSON.stringify(trial.floor)}`);
   console.log(`  check 4: ${below.length} A maxima below the global mean; check 5: ${taller.length} B plants over half again A's maximum; ${slips.length} unit slips, ${dis.length} disagreements → ${OUT}`);
+  writeFileSync(`${OUT}/spellings-taken.tsv`, ['as written\tthe page', ...spellings].join('\n') + '\n');
+  console.log(`  synonyms (the owner's rule, round 264), by name pair: ${synonymsChecked.taken} taken (${synonymsChecked.same} Kew's own name, ${synonymsChecked.homotypic} homotypic or a spelling Kew lists, ${synonymsChecked.spelling} a spelling Kew does not list, on the owner's list), ${synonymsChecked.heterotypic} heterotypic left out, ${synonymsChecked.spellingOffList} spellings within two letters not on the owner's list left out (refused.tsv), ${synonymsChecked.unknown} that Kew cannot place left out`);
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

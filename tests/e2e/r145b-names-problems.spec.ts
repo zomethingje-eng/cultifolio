@@ -8,11 +8,14 @@
  * 3. "Report a problem with this page": the form's parts and limits; what is sent reaches the editor's desk, the source
  *    kept as text; nothing on the page changes.
  * 4. Corrections: linked from the about pages, says when its list starts and that what is not yet checked is not none,
- *    and is in the sitemap.
+ *    and is in the sitemap. Round 264: with entries listed, each is shown, a withheld figure as the source's figure kept
+ *    off the page, and the page still says what is not yet checked is not on the list (cc1a540e's page with round 264's
+ *    entry: FAILED, no such sentence beside a list).
  *
  * On 5dd35f4: FAILED (no notice, no list on Today, no form, no Corrections page).
  */
 import { test, expect, type Page, type Route } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { injectChanges } from './helpers/inject';
 import { ready } from './helpers/smoke';
 import { E2E_EDITOR } from './helpers/editor';
@@ -115,7 +118,15 @@ test('r145b 4: Corrections is linked from the about pages, says what it holds, a
   await page.locator('nav.aboutnav a', { hasText: 'Corrections' }).click();
   await expect(page).toHaveURL(/\/about\/corrections$/);
   await expect(page.locator('h1')).toHaveText('Corrections');
-  await expect(page.locator('#corrections-none')).toContainText('not yet checked, which is not the same as none');
+  // Round 264: the list's first entry (a figure withheld, corrections/corrections.json); with entries, the page still says
+  // that what is not yet checked is not on it (rule 2).
+  const entries = (JSON.parse(readFileSync('corrections/corrections.json', 'utf8')) as { entries: Array<{ done: string; source?: string }> }).entries;
+  if (entries.length) {
+    await expect(page.locator('#corrections-list > li')).toHaveCount(entries.length);
+    await expect(page.locator('#corrections-unchecked')).toContainText('not yet checked, so they are not on this list');
+    const w = entries.find((e) => e.done === 'withheld');
+    if (w) await expect(page.locator('#corrections-list')).toContainText(`${w.source}'s figure · kept off the page:`);
+  } else await expect(page.locator('#corrections-none')).toContainText('not yet checked, which is not the same as none');
   const index = await (await request.get('/sitemap.xml')).text();
   const files = [...index.matchAll(/<loc>[^<]*?(\/sitemap-[^<]+\.xml)<\/loc>/g)].map((m) => m[1]);
   let found = false;

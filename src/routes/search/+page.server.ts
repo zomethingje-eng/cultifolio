@@ -2,6 +2,7 @@ import { unitsFor } from '$lib/server/units';
 import type { PageServerLoad } from './$types';
 import type { Suggestion } from '$lib/browse/suggest';
 import type { Found, SearchHeld, SearchRegion } from '$lib/ui/index.svelte';
+import type { MostGrown } from '$core/grown-line';
 
 /**
  * /search?q=<words> (round 184, the review hand-off's 68.4, 68.31 and 68.37): a search's results as a page of their
@@ -23,7 +24,7 @@ export const load: PageServerLoad = async ({ url, fetch, cookies, request, setHe
   // Private: the rows are in the reader's units; short, as the box's own answers are.
   setHeaders({ 'cache-control': 'private, max-age=60', 'x-robots-tag': 'noindex' });
   const units = unitsFor(cookies, request);
-  type Answer = { hits: Found[]; relaxed?: { query: string; left?: string }; near?: boolean; narrow?: boolean; total?: number; kept?: number; regions?: SearchRegion[]; held?: SearchHeld };
+  type Answer = { hits: Found[]; relaxed?: { query: string; left?: string }; near?: boolean; narrow?: boolean; total?: number; kept?: number; regions?: SearchRegion[]; held?: SearchHeld; most?: MostGrown };
   const base = { q, at, units, page: _PAGE };
   if (!q || !/[\p{L}\p{N}]/u.test(q)) return { ...base, state: 'empty' as const, answer: null, browse: [] as Suggestion[] };
   if (OWN.test(q)) return { ...base, state: 'own' as const, answer: null, browse: [] as Suggestion[] };
