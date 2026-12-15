@@ -11,13 +11,18 @@
  * (r265c says how) loads them in Firefox as the stylesheet arrives. A hidden block of text in each face (621e83ca) loaded
  * them only after the first paint on the runner, and this test FAILED so there: three lines, then two. The first form of this test measured the faces
  * itself, which loads them, and so could not see this; it was rewritten before it ran in a gate.
+ *
+ * The loaded faces are asked of Firefox alone (round 268's first gates, 15 December): Chromium and WebKit lay text out in
+ * the stand-in as they draw it, and WebKit once reported no face "loaded" yet at the first frame on GitHub's runner
+ * (round 276's gate on cd177278, webkit 2/4, passing on its retry) while the status caught up a frame later. The
+ * headline's lines are asked of every engine, first: that is what a reader sees move.
  */
 import { test, expect } from '@playwright/test';
 import { ready } from './helpers/smoke';
 
 test.use({ serviceWorkers: 'block' });
 
-test('r265e: with the web fonts held back, the first frame is set in a loaded sans stand-in and the headline keeps its lines', async ({ browser, baseURL }) => {
+test('r265e: with the web fonts held back, the headline keeps its lines from the first frame, and in Firefox that frame is set in a loaded sans stand-in', async ({ browser, baseURL, browserName }) => {
   test.skip(!['linux', 'win32', 'darwin'].includes(process.platform), `the stand-ins are fitted for Linux's, Windows' and Apple's fonts, not ${process.platform}'s`);
   test.setTimeout(60_000);
   const ctx = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, locale: 'en-GB', serviceWorkers: 'block' });
@@ -46,6 +51,6 @@ test('r265e: with the web fonts held back, the first frame is set in a loaded sa
   const after = await page.locator('#front-h').evaluate((h) => { const r = document.createRange(); r.selectNodeContents(h); return new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size; });
   await ctx.close();
   test.info().annotations.push({ type: 'notice-r265e', description: `first frame: ${first.faces.join(' | ') || 'no face loaded'}; headline ${first.lines} lines, then ${after}` });
-  expect(first.faces.some((f) => /^Source Sans 3 Fallback .+ normal 100 500$/.test(f)), `loaded at the first frame: ${first.faces.join(' | ') || 'none'}`).toBe(true);
   expect(first.lines, 'the headline\'s lines at the first frame and once Source Sans 3 has come').toBe(after);
+  if (browserName === 'firefox') expect(first.faces.some((f) => /^Source Sans 3 Fallback .+ normal 100 500$/.test(f)), `loaded at the first frame: ${first.faces.join(' | ') || 'none'}`).toBe(true);
 });
