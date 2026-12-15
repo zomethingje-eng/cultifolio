@@ -13,4 +13,4 @@
 // millisecond it was asked for, in Firefox on the runner), and the body is laid out in them. A face the platform lacks
 // fails silently and the stack goes on as before. It reads nothing and writes nothing.
 export const STANDIN_KICK =
-  "try{document.fonts.forEach(function(f){if(f.family.indexOf(' Fallback ')>0&&f.status==='unloaded')f.load().catch(function(){})})}catch(e){}";
+  "try{document.fonts.forEach(function(f){if(f.family.indexOf(' Fallback ')>0&&f.status==='unloaded')f.load().catch(function(){/*a face this platform lacks: the stack goes on*/})})}catch(e){/*no font list: the stack as before*/}";
