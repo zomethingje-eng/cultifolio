@@ -236,7 +236,13 @@ test('r67v V1: inside the example the top bar\'s "+", "Add one to my plants" and
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   await expect(page.locator('html[data-demo]')).toBeAttached();
   // Round 186: the example grows Copiapoa cinerea, so the button reads "Add another" (the review hand-off's 71.5).
-  await page.getByRole('link', { name: /^(Add one to my plants|Add another)$/ }).click();
+  // Round 265: the facts' "Your plants" row says "Add another" too once the collection is read, so the press is the
+  // button at the head of the page; by name alone it met two links (GitHub's gate and the PC's, Firefox, both runs).
+  // The press waits for "Add another": in the same frame the trail's "You grow" chip lands, and at 390 px it wraps the
+  // trail to a second line and moves the button 34 px down; a press aimed before it met the gap (WebKit, 1 of 9 runs).
+  const add = page.locator('.top .acts .btn.pri');
+  await expect(add).toHaveText('Add another', { timeout: leaves });
+  await add.click();
   await expect(page).toHaveURL(/\/plants\/new\?species=Copiapoa(\+|%20)cinerea/, { timeout: leaves });
   await ready(page);
   await expect(page.locator('html[data-demo]')).not.toBeAttached();
