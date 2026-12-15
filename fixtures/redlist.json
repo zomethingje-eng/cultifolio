@@ -1,0 +1,10 @@
+{
+ "_note": "Round 276's test entries, made up for the tests and NOT IUCN's assessments: the fixture corpus's species pages read these in place of the bucket's read. The links are IUCN's address form with made-up numbers. Copiapoa cinerea is not taken (its page keeps the line it had); Welwitschia mirabilis is not in the read (not asked).",
+ "now": { "v": 1, "version": "2026-2", "day": "2026-12-15", "shards": 256 },
+ "pages": {
+  "g999": { "c": "EN", "w": "Endangered", "y": 2013, "u": "https://www.iucnredlist.org/species/999001/999002" },
+  "k2735990": { "c": "LC", "w": "Least Concern", "y": 2009, "u": "https://www.iucnredlist.org/species/999003/999004", "as": "Echinocactus humilis" },
+  "k457911": "none",
+  "k2735933": "not-taken"
+ }
+}

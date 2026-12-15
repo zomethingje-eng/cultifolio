@@ -179,7 +179,10 @@ export const citationText = (p: NonNullable<Elsewhere['published']>) => `${p.pla
 /** Species+'s link in Elsewhere, Wikidata's P2040: the CITES species database. */
 const SPECIES_PLUS = 'P2040';
 
-export function elsewhereView(d: { ids: { wikidata?: string }; links: Record<string, string>; elsewhere?: Elsewhere; cites?: Cites | null }): ElsewhereView {
+/** IUCN's link in Elsewhere, Wikidata's P627: left out where the record's Red List line links the assessment (round 276). */
+const IUCN = 'P627';
+
+export function elsewhereView(d: { ids: { wikidata?: string }; links: Record<string, string>; elsewhere?: Elsewhere; cites?: Cites | null }, o: { redListLinked?: boolean } = {}): ElsewhereView {
   const w = d.elsewhere?.wikidata;
   const item = d.ids.wikidata;
   const wikidata: ElsewhereView['wikidata'] = !item
@@ -193,7 +196,7 @@ export function elsewhereView(d: { ids: { wikidata?: string }; links: Record<str
   // never read, a link named for CITES read as a listing. The same signal as the CITES line's own (`notAskedWords`: no
   // CITES field, or one the build skipped); IUCN's link stays, as the risk line does not name it.
   const citesUnchecked = notAskedWords(d.cites) !== null;
-  const links = wikidata.state === 'read' ? elsewhereLinks(w, d.links).filter((l) => !(citesUnchecked && l.p === SPECIES_PLUS)) : [];
+  const links = wikidata.state === 'read' ? elsewhereLinks(w, d.links).filter((l) => !(citesUnchecked && l.p === SPECIES_PLUS) && !(o.redListLinked && l.p === IUCN)) : [];
   const p = d.elsewhere?.published;
   // BHL's page only where BHL answered one page for exactly this citation (`bhl.ts`); a citation changed since is not linked.
   const bhl = p?.bhl?.page != null && !('not' in bhlAsk(p)) ? `https://www.biodiversitylibrary.org/page/${p.bhl.page}` : undefined;

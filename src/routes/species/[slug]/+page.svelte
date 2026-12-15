@@ -214,8 +214,10 @@
   /** Round 178 (finding 69.6): why a page with a habitat climate has no zone, in its own reason; null where it has its nights. */
   const zoneWhy = $derived(d.climate.status === 'ok' ? notDerived(d.climate as never, u) : null);
   // Round 178 (finding 69.16): the quoted summary may speak of threat; a fixed line points to the record's sourced lines, judging neither.
+  /** Round 276 (UX-4's 111): the page's Red List assessment, where the build's read took one (`$lib/server/redlist`). */
+  const redListTaken = $derived(data.redList?.kind === 'taken' ? data.redList : null);
   const conserveSaid = $derived.by(() => {
-    const xs = [...(d.risk?.status === 'ok' ? (d.risk.assessed ? ["the IUCN Red List's assessment", "Kew's prediction"] : ["Kew's prediction"]) : []), ...(d.cites && ['ok', 'none', 'undecided'].includes(d.cites.status) ? ['CITES'] : [])];
+    const xs = [...(redListTaken ? ["the IUCN Red List's assessment"] : []), ...(d.risk?.status === 'ok' ? (d.risk.assessed && !redListTaken ? ["the IUCN Red List's assessment", "Kew's prediction"] : ["Kew's prediction"]) : []), ...(d.cites && ['ok', 'none', 'undecided'].includes(d.cites.status) ? ['CITES'] : [])];
     return xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : (xs[0] ?? '');
   });
   const koppenShown = $derived(d.climate.status === 'ok' && d.climate.months.length === 12);
@@ -277,6 +279,8 @@
     if (extremesShown && d.hardiness?.usda) out.push({ k: 'usda', label: HABITAT_ZONE, value: usdaOfShown(d.hardiness.usda.meanC).zone, href: '#hardiness', term: 'usda' });
     else if (zoneWhy) out.push({ k: 'usda-none', label: 'USDA zone:', value: 'not derived', href: '#zone-why' });
     if (d.cites?.status === 'ok' && d.cites.appendix) out.push({ k: 'cites', label: 'CITES', value: `Appendix ${d.cites.appendix}`, href: '#conservation', term: 'cites' });
+    // Round 276 (UX-4's 111): the Red List's mark beside CITES's, drawn as it is, for every category; linked to the record's line.
+    if (redListTaken) out.push({ k: 'redlist', label: 'Red List', value: redListTaken.mark, href: '#risk-iucn' });
     // Round 156: the records are said on the line under the six answers, no longer as a chip.
     return out;
   });
@@ -998,6 +1002,8 @@
     {/if}
     {#if brief}<section class="brief" aria-labelledby="brief-h"><h2 id="brief-h" class="brief-h">Habitat in brief</h2>{#snippet runsOf(rs: typeof brief.runs)}{#each rs as r, i (i)}{#if r.i}<i>{r.t}</i>{:else if r.b}<b>{r.t}</b>{:else}{r.t}{/if}{/each}{/snippet}{#if briefParts?.rest.length}<!-- Round 265 (item 3): under 700 px the first sentence, whole, then "more": a checkbox laid over its word, so the word is
          what a finger and the keyboard reach (no script, no flash). --><p class="brieftext">{@render runsOf(briefParts.first)}<span class="brest">{' '}{@render runsOf(briefParts.rest)}</span>{' '}<label class="briefml"><input type="checkbox" id="brief-more" class="briefmore" aria-label="Show the rest of the brief" /><span aria-hidden="true">more</span></label></p>{:else}<p class="brieftext">{@render runsOf(brief.runs)}</p>{/if}<p class="briefsrc">{brief.sources.join(' · ')}</p></section>{/if}
+    <!-- Round 276 (UX-4's 111): the Red List's line under the brief, its words the server's (`redListView`). -->
+    {#if redListTaken}<p class="rlbrief" id="redlist-brief">{redListTaken.brief} <a href="#conservation">The record</a>{redListTaken.briefRest}</p>{/if}
     <!-- The one filled button, the reader's own plants beside it, and the other verbs as quiet links (round fifty, 3; round 156). -->
     <div class="acts">
       <a class="btn pri" href="/plants/new?{addQuery}" onclick={(e) => addLeavesExample(e, `/plants/new?${addQuery}`)}><span class="addw"><span>{collection.ready && mine.length ? 'Add another' : 'Add one to my plants'}</span></span></a>
@@ -1506,7 +1512,7 @@
   </div>
   <!-- Where the name was published and the other registers the page's Wikidata item names, the chromosome counts, and a
        hybrid's parents (round eighty-seven, stage 2; the links and sources agents' sections). -->
-  <Elsewhere dossier={d} />
+  <Elsewhere dossier={d} redListLinked={!!redListTaken} />
   <div class="srclines"><ChromosomeLine chromosomes={d.chromosomes} /></div>
   {#if d.parents}<Parents parents={d.parents} pages={data.parentPages} units={u} />{/if}
   </div>
@@ -1552,7 +1558,7 @@
   <!-- Kew's predicted extinction risk and the CITES status, in a short block of their own under the facts (round
        eighty-seven, stage 2; the sources agent's lines), each linking IUCN's or Species+'s page by the ids the page's own
        Wikidata item gives. -->
-  <div class="srclines conserve" id="conservation"><RiskLine risk={d.risk} iucnId={wdValue('P627')} /><CitesLine cites={d.cites} speciesPlusId={wdValue('P2040')} /></div>
+  <div class="srclines conserve" id="conservation"><RiskLine risk={d.risk} iucnId={wdValue('P627')} redList={data.redList ?? null} html={data.redListHtml} /><CitesLine cites={d.cites} speciesPlusId={wdValue('P2040')} /></div>
   <p class="small muted derived">Every figure here is derived from public data by a stated rule and names its source. Nothing about this species is written for its page by a person or by AI, apart from the marked, credited quotations. <a class="help" href="/about/how#written">How&nbsp;→</a></p>
   <!-- Round 117 (SPECIES 22): the record in a reader's three parts, over "Where this page came from". -->
   <RecordParts {d} />
@@ -1778,6 +1784,8 @@
   .brief-h { margin: 0 0 3px; font-size: var(--fs-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink3); font-weight: 700; font-family: var(--ui); }
   .brieftext b { font-weight: 600; }
   .briefsrc { margin: 3px 0 0; font-size: var(--fs-xs); color: var(--mut); }
+  /* Round 276: the Red List's line under the brief. */
+  .rlbrief { margin: 8px 0 0; font-size: var(--fs-sm); line-height: 1.45; color: var(--ink2); font-variant-numeric: var(--figs); }
   .acts2 :global(.btn) { background: none; border: 0; box-shadow: none; padding: 6px 0; min-height: var(--tap); min-width: max(40px, var(--tap)); justify-content: center; color: var(--accent); font-weight: 600; font-size: var(--fs-md); }
   .acts2 :global(.btn:hover) { text-decoration: underline; }
   .placeline { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 10px 0 0; padding: 9px 0 9px 12px; background: none; border-left: 2px solid var(--accent); border-radius: 0; color: var(--ink); font-size: var(--fs-md); text-decoration: none; }

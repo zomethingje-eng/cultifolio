@@ -6,11 +6,13 @@
    * Checklist gives it (WCVP), linked to BHL only where BHL's resolver gave one page for exactly that citation (`--fill
    * bhl`), else the citation as text. "Not asked" until the fill reads the item, "not checked" where it did not answer.
    * Species+ is linked only once the CITES table is checked for the page (`elsewhereView`; the review of stage 2's pages, 7).
+   * Round 276 (UX-4's 111): where the record's Red List line links the assessment, IUCN's link is left out here: the page
+   * links a register once.
    */
   import type { Dossier } from '$dossier/schema';
   import { elsewhereView } from './links-words';
-  let { dossier }: { dossier: Pick<Dossier, 'ids' | 'links' | 'elsewhere'> & { cites?: Dossier['cites'] | null } } = $props();
-  const v = $derived(elsewhereView(dossier));
+  let { dossier, redListLinked = false }: { dossier: Pick<Dossier, 'ids' | 'links' | 'elsewhere'> & { cites?: Dossier['cites'] | null }; redListLinked?: boolean } = $props();
+  const v = $derived(elsewhereView(dossier, { redListLinked }));
 </script>
 
 {#if v.published}

@@ -26,6 +26,8 @@ import { regionSvg, mapPoints, mapFiles } from '$lib/map/still';
 import { LABEL_AT } from '$lib/map/region-labels';
 import { unitName } from '$core/regions';
 import { drawOnce } from '$lib/server/drawn';
+import { getRedList } from '$lib/server/redlist';
+import { redListView, redListHtml } from '$dossier/redlist';
 import { describedBy } from '$lib/ui/ref/words';
 import { parentKeys, parentPage } from '$lib/ui/ref/links-words';
 import { regionOf, regionOfOrigin } from '$lib/browse/tdwg';
@@ -342,7 +344,8 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   // Round 197 (the review hand-off's 79.3): the species' object and its genus's live reports by species asked together, each
   // with a short time limit; the genus's are read from its own keys in the registry, never its whole table.
   const siblingKeys = new Set(allSiblings.map((e) => e.key));
-  const [speciesRead, genusRead] = await Promise.all([speciesCards(platform, key), siblingKeys.size ? genusLive(platform, genus, [...siblingKeys] as string[]) : Promise.resolve({})]);
+  // Round 276 (UX-4's 111): the page's Red List entry, read from what the build stored, beside the growers' read.
+  const [speciesRead, genusRead, redList] = await Promise.all([speciesCards(platform, key), siblingKeys.size ? genusLive(platform, genus, [...siblingKeys] as string[]) : Promise.resolve({}), getRedList(platform, fetch, key, c)]);
   const growerCards = speciesRead?.cards ?? null;
   const g = guideForSpecies({ name: d.name.scientific, family: d.name.family ?? null });
   // Shown once posting is open (the editor's secret set), or where reports or a guide exist: before then the section would
@@ -358,9 +361,13 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   // TDWG's table names it; a name it does not stands unlinked. Worked out here, so the page does not carry the table.
   const regionSlugs: Record<string, string> = {};
   for (const r of d.distribution?.native ?? []) { const code = regionOfOrigin(r.name); const x = code ? regionOf(code) : undefined; if (x) regionSlugs[r.name] = x.slug; }
+  const rlv = redListView(redList, { prediction: d.risk?.status === 'ok', cites: !!d.cites && ['ok', 'none', 'undecided'].includes(d.cites.status) });
   return {
     regionSlugs,
     growers,
+    /** Round 276: the page's IUCN Red List entry (the category, the year, the link; never in the dossier or JSON-LD). */
+    redList: rlv,
+    redListHtml: redListHtml(rlv),
     viaPage: viaEntry ? { slug: viaEntry.slug, name: viaEntry.name } : null,
     /** The pages GBIF files this page's names under, when it reads no key for that reason (round eighty). */
     heldUnder,

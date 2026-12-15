@@ -58,6 +58,12 @@ eighty-seven):
     https://doi.org/10.5281/zenodo.10605228. CC BY 4.0. Paper: New Phytologist
     242: 797-808, https://doi.org/10.1111/nph.19592. IUCN categories in the
     file are not used.
+  The IUCN Red List of Threatened Species, IUCN, https://www.iucnredlist.org,
+    read through the Red List API (version and day on each page's line): the
+    global category, the year of the assessment and a link, shown on the
+    species page only, with IUCN's written permission of 14 December 2026. Not
+    in any species file, the CSV, the Atom feed, the Zenodo deposit, the GBIF
+    derived dataset or JSON-LD, and not licensed for reuse from this site.
   CITES Appendices I, II and III (valid from 5 March 2026), CITES Secretariat,
     https://cites.org/eng/app/appendices.php: plant listings transcribed by
     hand (src/lib/dossier/cites-appendices.tsv). No Species+ or CITES

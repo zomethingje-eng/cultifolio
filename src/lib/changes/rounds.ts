@@ -109,6 +109,17 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 276,
+    date: '2026-12-15',
+    reader: "A species page gives the plant's IUCN Red List category and the year it was assessed, with a link, by IUCN's permission.",
+    lines: [
+      "A species page the IUCN Red List has assessed shows its global category in IUCN's words beside the CITES mark, with the year it was assessed.",
+      "The record links the assessment and cites the Red List's version and the day it was read.",
+      "Where IUCN assessed the plant under another of its names, the line says \"assessed as\" that name; where the Red List holds no assessment, the record says so and shows Kew's prediction open.",
+      "The category is shown by IUCN's written permission and is left out of every download: the species files, the CSV, the feed and the deposit."
+    ]
+  },
+  {
     n: 268,
     date: '2026-12-15',
     reader: 'A calmer look: a paper ground, headings in a serif, one style for buttons, fields and labels, and plainer words across the site.',
