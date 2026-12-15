@@ -77,10 +77,12 @@ const config = {
         'default-src': ['self'],
         // Round 265: the second hash is the species page's fold line, `cfFold(document.currentScript)` in every folding
         // section (src/lib/ui/ref/fold-rule.ts, FOLD_SCRIPT), which app.html's line defines.
+        // Round 265: the last hash is app.html's second line, after the head: it loads the stand-in faces before the body
+        // is laid out (src/lib/ui/standins.ts, STANDIN_KICK; Firefox sets text in its default face otherwise).
         // The first hash is app.html's one inline line (the theme and the dismissed welcome, before first paint); change that line and this hash together.
         // The second hash is Svelte's own `this.__e=event` on images and iframes, which lets a load or error that fires
         // before hydration be replayed after it; `unsafe-hashes` is what lets a hash cover an attribute handler.
-        'script-src': ['self', 'sha256-ht6wuhmqktBGoCD1ikdfykBGAWQ03Hjplw+b3J+rKog=', 'sha256-DbTEuivjlW4kQvCJBhhUMJhiG3hDEsBiMVC1jIAfi1s=', 'unsafe-hashes', 'sha256-7dQwUgLau1NFCCGjfn9FsYptB6ZtWxJin6VohGIu20I='],
+        'script-src': ['self', 'sha256-ht6wuhmqktBGoCD1ikdfykBGAWQ03Hjplw+b3J+rKog=', 'sha256-DbTEuivjlW4kQvCJBhhUMJhiG3hDEsBiMVC1jIAfi1s=', 'unsafe-hashes', 'sha256-7dQwUgLau1NFCCGjfn9FsYptB6ZtWxJin6VohGIu20I=', 'sha256-6VUfeTnXYXVuof5mWbIi9hnAk3cyryZoOA4MdmA1Ono='],
         'style-src': ['self', 'unsafe-inline'],
         // Round 111: the reference's photographs are served from the site's own copies (img.cultifolio.com, the bucket
         // cultifolio-img; docs/PLAN-109.md), so no page asks iNaturalist or GBIF for an image; Wikimedia Commons' until its

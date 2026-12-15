@@ -8,7 +8,8 @@
  *    the device's record is per section.
  * 4. A link to a section's anchor opens it and lands on it, from the address and from a link on the page.
  * 5. Every figure is in the HTML as served, with every section closed.
- * On 5cdbef7f: no section folds, every test here FAILED.
+ * On 5cdbef7f: no section folds, every test here FAILED. On 0e57cf41 r265b 1, 2 FAILED in Firefox on GitHub (both tries):
+ * every section's own ruling counted as a change (watchFolds says why).
  */
 import { test, expect, type Page } from '@playwright/test';
 import { ready } from './helpers/smoke';
@@ -20,19 +21,32 @@ const SP = '/species/welwitschia-mirabilis';
 // A page with a habitat climate (the fixture's Welwitschia has none: its climate is pending), for the six and the compare row.
 const CL = '/species/copiapoa-cinerea';
 
-/** Record every change to a folding section's `open` after the first paint, from before any of the page's scripts. */
+/** Record every change to a folding section's `open` after its own ruling, from before any of the page's scripts. A
+ * section's inline line (cfFold) marks it `data-folded` and then closes it, in one script and so in one batch of
+ * mutations: that change is the ruling, made before the section is drawn (r265a checks the line sits straight after the
+ * summary, before the section's content), and is not counted. Any later change to `open` is. A section never ruled (a
+ * navigation inside the site) is counted from the first frame. Round 265's gate fix: two animation frames were taken as
+ * "the first paint" before, and Firefox can run them while the page is still being parsed, so a section's own ruling,
+ * parsed after them, was counted as a change (r265b 1, 2 and 4 on GitHub, dd426e5a and 0e57cf41).
+ */
 async function watchFolds(page: Page) {
   await page.addInitScript(() => {
     const w = window as unknown as { foldChanges: string[]; painted: boolean };
     w.foldChanges = [];
     w.painted = false;
     requestAnimationFrame(() => requestAnimationFrame(() => (w.painted = true)));
+    const ruled = new WeakSet<Element>();
     new MutationObserver((ms) => {
+      const rulingNow = new Set<Element>();
+      for (const m of ms) if (m.attributeName === 'data-folded' && m.oldValue === null && !ruled.has(m.target as Element)) rulingNow.add(m.target as Element);
       for (const m of ms) {
         const el = m.target as HTMLElement;
-        if (m.attributeName === 'open' && el.matches?.('details.sfold') && w.painted && (m.oldValue !== null) !== el.hasAttribute('open')) w.foldChanges.push(`${el.dataset.fold} ${(el as HTMLDetailsElement).open}`);
+        if (m.attributeName !== 'open' || !el.matches?.('details.sfold') || rulingNow.has(el)) continue;
+        if ((m.oldValue !== null) === el.hasAttribute('open')) continue;
+        if (ruled.has(el) || w.painted) w.foldChanges.push(`${el.dataset.fold} ${(el as HTMLDetailsElement).open}`);
       }
-    }).observe(document, { subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['open'] });
+      for (const el of rulingNow) ruled.add(el);
+    }).observe(document, { subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['open', 'data-folded'] });
   });
 }
 

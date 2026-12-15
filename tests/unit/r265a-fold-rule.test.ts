@@ -74,3 +74,16 @@ describe('r265a 3: what the device keeps', () => {
   it('a store that refuses keeps nothing and does not throw', () =>
     expect(() => keepChoice({ getItem: () => null, setItem: () => { throw new Error('full'); } }, 'x', true)).not.toThrow());
 });
+
+describe('r265a 4: the line rules before the section is drawn (round 265 gate fix; r265b counts only after it)', () => {
+  const src = readFileSync('src/lib/ui/ref/Fold.svelte', 'utf8');
+  it('in each of the two forms, the fold line sits straight after </summary>, before the section content', () => {
+    const at = [...src.matchAll(/<\/summary>\s*\n\s*\{@html `<script>\$\{FOLD_SCRIPT\}<\/script>`\}\s*\n\s*\{@render children\(\)\}/g)];
+    expect(at.length).toBe(2);
+    expect(src.match(/FOLD_SCRIPT\}<\/script>/g)?.length).toBe(2);
+  });
+  it('the line marks the section before it closes it, in one script', () => {
+    expect(FOLD_INLINE.indexOf('d.dataset.folded=1')).toBeGreaterThan(0);
+    expect(FOLD_INLINE.indexOf('d.dataset.folded=1')).toBeLessThan(FOLD_INLINE.indexOf('d.open=false'));
+  });
+});
