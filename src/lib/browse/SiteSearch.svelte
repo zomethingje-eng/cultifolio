@@ -28,7 +28,6 @@
   import { units } from '$lib/ui/units.svelte';
   import { accNo, type Accession } from '$lib/db/types';
   import { plantHref } from '$lib/db/links';
-  import { MOST_GROWN_LEAD, mostGrownCount } from '$core/grown-line';
 
   /**
    * `size`: "bar" in the header; "large" for the home page's own box (round 104; the second hand-off's round 9: one search,
@@ -142,7 +141,7 @@
     // Round 264 (UX-3 110 A; the owner's answer of 14 December 2026): one line above the species rows where a species grown
     // ten times the first or more carries the name typed; the rows keep their order.
     const m = Array.isArray(species) ? species.most : undefined;
-    const ml: Option[] = m ? [{ id: `${id}-mg`, group: 'species', label: MOST_GROWN_LEAD + m.name, sci: m.name, sub: [m.common, mostGrownCount(m)].filter(Boolean).join(' · '), href: `/species/${m.slug}`, most: true }] : [];
+    const ml: Option[] = m ? [{ id: `${id}-mg`, group: 'species', label: m.label, sci: m.sci, sub: m.sub, href: `/species/${m.slug}`, most: true }] : [];
     // Text kept on this device (a plant number) opens your plants; anything else the results page (round 184).
     const kept = note === KEPT_HERE;
     return [...mine, ...b, ...ml, ...sp, { id: `${id}-all`, group: 'all', label: kept ? `Your plants matching “${typed}”` : `Every species matching “${typed}”`, href: kept ? `/plants?q=${encodeURIComponent(typed)}` : resultsHref(typed) }];
