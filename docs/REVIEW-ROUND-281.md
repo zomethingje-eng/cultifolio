@@ -11,7 +11,10 @@ checklist to the order the owner decided.
 
 - `scripts/pre-push.mjs`: svelte-check, then the whole unit suite, in the tree being pushed; a failure refuses the push.
   It runs nothing beside a gate on this PC (node running predeploy.mjs) or while corpus-step.lock is held, and says so.
-  Every run's output is kept in the temp folder's cultifolio-pre-push.log.
+  Every run's output is kept in the temp folder's cultifolio-pre-push.log. It clears the GIT_ variables git sets for a
+  hook before the tests run: from a linked worktree GIT_DIR sent the git commands of r267a and r89c (each in a
+  repository of its own in a temporary folder) to the tree being pushed, and UX-4's push of rounds 277 and 278 was
+  refused on them ("this operation must be run in a work tree"), while the same tests passed run directly.
 - `scripts/install-hooks.mjs`: writes .git/hooks/pre-push, shared by every worktree; the hook runs the pushed tree's
   pre-push.mjs, or this tree's where a branch is older than the script.
 - `scripts/gh-wait.mjs`: GitHub's verdict on one exact commit, both workflows (checks and gate), each failed job's

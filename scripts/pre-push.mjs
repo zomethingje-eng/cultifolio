@@ -45,6 +45,10 @@ const npx = process.platform === 'win32' ? 'npx.cmd' : 'npx';
 // unit tests that read zipped downloads fail (CLAUDE.md: run the gate from PowerShell). Windows' own tar (bsdtar, in
 // System32) reads them, so System32 goes first, as it is in PowerShell (15 December: the hook's first two runs).
 const env = { ...process.env };
+// Git runs a hook with its own variables set (from a linked worktree, GIT_DIR at least), and tests that make a repository
+// of their own in a temporary folder (r267a, r89c) would send their git commands to the tree being pushed. UX-4 found it
+// on 15 December pushing rounds 277 and 278 from a worktree: "fatal: this operation must be run in a work tree".
+for (const k of Object.keys(env)) if (/^GIT_(DIR|WORK_TREE|INDEX_FILE|PREFIX|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES|COMMON_DIR|QUARANTINE_PATH)$/i.test(k)) delete env[k];
 if (process.platform === 'win32') {
   const key = Object.keys(env).find((k) => k.toUpperCase() === 'PATH') ?? 'PATH';
   env[key] = `${join(env.SystemRoot ?? 'C:\\Windows', 'System32')};${env[key] ?? ''}`;
