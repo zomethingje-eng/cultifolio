@@ -10,18 +10,56 @@ import { LITERATURE_OFF } from './sources/openalex';
 
 type Upstream = { status: string; at?: string; detail?: string };
 
+/** What an offline run's record says of a request it did not send (round 279: offline fails closed). */
+export const NOT_READ_OFFLINE = 'not read offline';
+const OCC_SEARCH = /\/occurrence\/search\?taxonKey=(\d+)&hasCoordinate=true/;
+const POWER_HOST = 'power.larc.nasa.gov';
+
 /**
- * The fetcher of an offline re-derivation: nothing upstream is asked but NASA POWER (its cache is on disk, and a cell not
- * yet cached is better fetched) and the occurrence search for a species the download left to the API path (a dossier
- * holds only its open records, so there is nothing on disk to derive from). `/species/{key}`, which the bulk fetcher asks
- * on its own for a name's authorship, is answered from the previous dossier. Anything else is `skipped`, not asked, and
- * never `refused`: nothing refused the site.
+ * What an offline run may send, each named by `--offline-ask` (round 279); none by default. `power`: NASA POWER for a
+ * cell its cache on disk lacks. `gbif`: GBIF's occurrence search for a species the download left to the API path. A dry
+ * run takes neither. `kept`: the answers an earlier pass that asked kept with the download (round eighty-nine), read in
+ * place of asking; reading them sends nothing.
  */
-export function offlineFetcher(net: JsonFetcher, prevName: (key: number) => { key: number; scientific: string; authorship?: string | null } | null): JsonFetcher {
-  return async <T = unknown>(url: string, opts?: FetchOptions): Promise<FetchResult<T>> => {
+export interface OfflineAsk { power?: boolean; gbif?: boolean; kept?: JsonFetcher }
+
+/** The requests an offline run did not send: the species whose records were not read, and the POWER cells not asked. */
+export interface OfflineStats { notRead: Set<number>; powerCells: number }
+
+/** A fetcher that sends nothing: every request is answered as not read offline, its host named (round 279). */
+export const closedFetcher: JsonFetcher = (async (url: string) => ({ status: 'skipped', detail: `${NOT_READ_OFFLINE}: ${new URL(url).host} not asked, nothing sent` })) as JsonFetcher;
+
+/**
+ * The fetcher of an offline re-derivation. Round 279 (the reviewer's reply 4, the owner's order: offline fails closed):
+ * it sends nothing unless `ask` names it. Two UX-4 dry runs had sent about 533 anonymous requests each to GBIF's search
+ * for the species the download left to the API path, because the fetcher passed those requests on by default.
+ *
+ * - The occurrence search for such a species: the answer kept from an earlier pass if there is one; otherwise, unless
+ *   `ask.gbif`, not read offline and counted in `stats.notRead` (a dossier holds only its open records, so there is
+ *   nothing on disk to derive from, and the page is said as not read, never as having no records).
+ * - NASA POWER for a cell its cache lacks: unless `ask.power`, not asked and counted.
+ * - `/species/{key}`, which the bulk fetcher asks on its own for a name's authorship: answered from the previous dossier.
+ * - Anything else is `skipped`, not asked, and never `refused`: nothing refused the site.
+ */
+export function offlineFetcher(net: JsonFetcher, prevName: (key: number) => { key: number; scientific: string; authorship?: string | null } | null, ask: OfflineAsk = {}): JsonFetcher & { stats: OfflineStats } {
+  const stats: OfflineStats = { notRead: new Set<number>(), powerCells: 0 };
+  const f = async <T = unknown>(url: string, opts?: FetchOptions): Promise<FetchResult<T>> => {
     const host = new URL(url).host;
-    if (host === 'power.larc.nasa.gov') return net<T>(url, opts);
-    if (/\/occurrence\/search\?taxonKey=\d+&hasCoordinate=true/.test(url)) return net<T>(url, opts);
+    if (host === POWER_HOST) {
+      if (ask.power) return net<T>(url, opts);
+      stats.powerCells++;
+      return closedFetcher<T>(url, opts);
+    }
+    const occ = OCC_SEARCH.exec(url);
+    if (occ) {
+      if (ask.gbif) return net<T>(url, opts);
+      const r = await (ask.kept ?? closedFetcher)<T>(url, opts);
+      if (r.status === 'skipped' && r.detail?.startsWith(NOT_READ_OFFLINE)) {
+        stats.notRead.add(Number(occ[1]));
+        return { status: 'skipped', detail: `${NOT_READ_OFFLINE}: the download leaves this species to GBIF's search API, and an offline run sends nothing` };
+      }
+      return r;
+    }
     const m = /\/species\/(\d+)$/.exec(url);
     if (m) {
       const prev = prevName(Number(m[1]));
@@ -29,6 +67,28 @@ export function offlineFetcher(net: JsonFetcher, prevName: (key: number) => { ke
     }
     return { status: 'skipped', detail: `${host} not asked: offline re-derivation` };
   };
+  return Object.assign(f as JsonFetcher, { stats });
+}
+
+/** The words a run says of what it did not send (round 279), or none when it sent everything it needed. */
+export function offlineWords(s: OfflineStats): string[] {
+  const out: string[] = [];
+  if (s.notRead.size) {
+    const keys = [...s.notRead].sort((a, b) => a - b);
+    out.push(`${keys.length} species not read offline: the download leaves them to GBIF's search API, no answer is kept for them, and nothing was sent (${keys.slice(0, 20).join(', ')}${keys.length > 20 ? `, and ${keys.length - 20} more` : ''}); --offline-ask=gbif asks GBIF for them, in a build that writes`);
+  }
+  if (s.powerCells) out.push(`${s.powerCells} NASA POWER request${s.powerCells === 1 ? '' : 's'} not sent: a cell the cache on disk lacks; --offline-ask=power asks for them, in a build that writes`);
+  if (!out.length) out.push('offline: no request sent');
+  return out;
+}
+
+/** `--offline-ask=power,gbif` (round 279): what an offline run may send; a word it does not know is an error. */
+export function parseOfflineAsk(v: string | undefined): { power: boolean; gbif: boolean } | { error: string } {
+  if (v == null) return { power: false, gbif: false };
+  const words = v.split(',').map((w) => w.trim()).filter(Boolean);
+  const bad = words.filter((w) => w !== 'power' && w !== 'gbif');
+  if (bad.length || !words.length) return { error: `--offline-ask takes power, gbif or both (--offline-ask=power,gbif); not ${bad.join(', ') || 'nothing'}` };
+  return { power: words.includes('power'), gbif: words.includes('gbif') };
 }
 
 /** The upstream rows of the one derivation (range, records, climate), never carried row by row. */

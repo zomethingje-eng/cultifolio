@@ -4,6 +4,10 @@
  * none), and passes every other address through; the store belongs to one download and clears for another; and on twelve
  * pages, two of them on the API path, a pass reading the kept answers writes the pages the pass that asked wrote, asking
  * nothing, while a build asking GBIF as before differs only in the record's words of the day.
+ *
+ * Round 279 (offline fails closed): only a build given --offline-ask=gbif asks GBIF and keeps its answers; an offline
+ * build without it, and every dry run, sends nothing, reads what is kept, and says the species it could not read. On
+ * 221d0a7a: FAILED (the dry run with no answer kept asked GBIF five times; the build without the flag asked too).
  */
 import { describe, it, expect } from 'vitest';
 import { spawnSync } from 'node:child_process';
@@ -103,7 +107,7 @@ describe('r89a 3: twelve pages, two on the API path', () => {
     const a = folder(undefined, { apiPath: ON_API }), b = join(tmpdir(), `r89a-b-${process.pid}`), c = join(tmpdir(), `r89a-c-${process.pid}`);
     cpSync(a, b, { recursive: true });
     cpSync(a, c, { recursive: true });
-    const first = run(a, '--keys', 'list.txt', '--offline', '--bulk', 'bulk');
+    const first = run(a, '--keys', 'list.txt', '--offline', '--offline-ask=gbif', '--bulk', 'bulk');
     expect(first.status, first.stderr + first.stdout).toBe(0);
     // The two on the API path, and the three the download holds no record of (0, 5 and 10), which fall through to GBIF's
     // search as they always have.
@@ -120,14 +124,16 @@ describe('r89a 3: twelve pages, two on the API path', () => {
     }
     // The next pass: the answers kept with the download.
     cpSync(join(a, 'bulk/api-answers'), join(b, 'bulk/api-answers'), { recursive: true });
+    // Read by a build that asks nothing (round 279: no --offline-ask): every answer is kept, so nothing is left unread.
     const second = run(b, '--keys', 'list.txt', '--offline', '--bulk', 'bulk');
     expect(second.status, second.stderr + second.stdout).toBe(0);
+    expect(second.stdout).toContain('offline: no request sent');
     expect(second.stdout).toContain(`${ASKED} answers of GBIF's occurrence search kept for the download`);
     expect(second.stdout).toContain(`GBIF's occurrence search (the API path): ${ASKED} answers read as kept (${day})`);
     expect(asked(b)).toHaveLength(0);
     expect(pagesOf(b)).toEqual(pagesOf(a));
     // Asked as before (--no-api-answers): the same pages but for the record's words of the day.
-    const before = run(c, '--keys', 'list.txt', '--offline', '--bulk', 'bulk', '--no-api-answers');
+    const before = run(c, '--keys', 'list.txt', '--offline', '--offline-ask=gbif', '--bulk', 'bulk', '--no-api-answers');
     expect(before.status, before.stderr + before.stdout).toBe(0);
     expect(asked(c)).toHaveLength(ASKED);
     expect(existsSync(join(c, 'bulk/api-answers'))).toBe(false);
@@ -135,30 +141,38 @@ describe('r89a 3: twelve pages, two on the API path', () => {
     expect(pagesOf(c, true)).toEqual(pagesOf(a, true));
   }, 300_000);
 
-  it('a dry run reads the kept answers and keeps none; with none kept it asks and keeps nothing', () => {
+  it('a dry run reads the kept answers and keeps none; with none kept it sends nothing and says so (round 279)', () => {
     const a = folder(undefined, { apiPath: ON_API }), b = join(tmpdir(), `r89a-d-${process.pid}`);
     cpSync(a, b, { recursive: true });
     const dryNone = run(a, '--dry-run', '--offline', '--bulk', 'bulk', '--keys', 'list.txt', '--policy-before', 'r85');
     expect(dryNone.status, dryNone.stderr + dryNone.stdout).toBe(0);
-    expect(asked(a)).toHaveLength(ASKED);
+    expect(asked(a)).toHaveLength(0);
+    expect(dryNone.stdout).toContain(`${ASKED} species not read offline: the download leaves them to GBIF's search API, no answer is kept for them, and nothing was sent`);
     expect(existsSync(join(a, 'bulk/api-answers'))).toBe(false);
-    const kept = run(b, '--keys', 'list.txt', '--offline', '--bulk', 'bulk');
+    // An offline build without --offline-ask sends nothing either, and keeps nothing.
+    const closed = run(a, '--keys', 'list.txt', '--offline', '--bulk', 'bulk');
+    expect(closed.status, closed.stderr + closed.stdout).toBe(0);
+    expect(asked(a)).toHaveLength(0);
+    expect(closed.stdout).toContain(`${ASKED} species not read offline`);
+    expect(existsSync(join(a, 'bulk/api-answers'))).toBe(false);
+    const kept = run(b, '--keys', 'list.txt', '--offline', '--offline-ask=gbif', '--bulk', 'bulk');
     expect(kept.status, kept.stderr + kept.stdout).toBe(0);
     const files = readdirSync(join(b, 'bulk/api-answers')).sort();
     cpSync(join(b, 'bulk/api-answers'), join(a, 'bulk/api-answers'), { recursive: true });
     const dry = run(a, '--dry-run', '--offline', '--bulk', 'bulk', '--keys', 'list.txt', '--policy-before', 'r85');
     expect(dry.status, dry.stderr + dry.stdout).toBe(0);
-    expect(asked(a)).toHaveLength(ASKED);
+    expect(asked(a)).toHaveLength(0);
+    expect(dry.stdout).toContain('offline: no request sent');
     expect(dry.stdout).toContain(`${ASKED} answers read as kept`);
     expect(readdirSync(join(a, 'bulk/api-answers')).sort()).toEqual(files);
   }, 300_000);
 
   it('a new download clears the answers kept for the old one, and GBIF is asked again', () => {
     const a = folder(undefined, { apiPath: ON_API });
-    expect(run(a, '--keys', 'list.txt', '--offline', '--bulk', 'bulk').status).toBe(0);
+    expect(run(a, '--keys', 'list.txt', '--offline', '--offline-ask=gbif', '--bulk', 'bulk').status).toBe(0);
     const dl = JSON.parse(readFileSync(join(a, 'bulk/download.json'), 'utf8'));
     writeFileSync(join(a, 'bulk/download.json'), JSON.stringify({ ...dl, key: '0099999-260928105237408' }));
-    const again = run(a, '--keys', 'list.txt', '--offline', '--bulk', 'bulk');
+    const again = run(a, '--keys', 'list.txt', '--offline', '--offline-ask=gbif', '--bulk', 'bulk');
     expect(again.status, again.stderr + again.stdout).toBe(0);
     expect(again.stdout).toMatch(new RegExp(`the ${ASKED} answers kept in .* were of another download \\(0038605-260928105237408\\).*cleared`));
     // Asked again by this build (the day's own cache of GBIF's answers, cache/upstream/<day>, may answer it without GBIF).

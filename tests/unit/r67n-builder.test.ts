@@ -24,9 +24,13 @@ describe('N4: an offline re-derivation writes "not asked"', () => {
     const f = offlineFetcher(net, () => null);
     const r = await f('https://api.gbif.org/v1/species/9476326/distributions?limit=100');
     expect(r).toEqual({ status: 'skipped', detail: 'api.gbif.org not asked: offline re-derivation' }); // base: refused
-    // guard: POWER and the API path's occurrence search are still asked, and /species/{key} answered from the last build
-    expect((await f('https://power.larc.nasa.gov/api/x')).status).toBe('ok');
-    expect((await f('https://api.gbif.org/v1/occurrence/search?taxonKey=1&hasCoordinate=true&limit=300')).status).toBe('ok');
+    // Round 279: POWER and the API path's occurrence search are not sent unless --offline-ask names them (r279a); asked
+    // when it does; /species/{key} answered from the last build.
+    expect((await f('https://power.larc.nasa.gov/api/x')).status).toBe('skipped');
+    expect((await f('https://api.gbif.org/v1/occurrence/search?taxonKey=1&hasCoordinate=true&limit=300')).status).toBe('skipped');
+    const asking = offlineFetcher(net, () => null, { power: true, gbif: true });
+    expect((await asking('https://power.larc.nasa.gov/api/x')).status).toBe('ok');
+    expect((await asking('https://api.gbif.org/v1/occurrence/search?taxonKey=1&hasCoordinate=true&limit=300')).status).toBe('ok');
     const named = offlineFetcher(net, (k) => ({ key: k, scientific: 'Aeonium tabulaeforme', authorship: 'Webb & Berthel.' }));
     expect(await named('https://api.gbif.org/v1/species/9476326')).toMatchObject({ status: 'ok', data: { canonicalName: 'Aeonium tabulaeforme' } });
   });

@@ -73,9 +73,10 @@ describe('every occurrence search names the GBIF Backbone', () => {
     expect(r.status === 'ok' && r.data.map((o) => o.key)).toEqual([10]);
     expect(bf.stats.occ).toBe(1);
     expect(base.asked).toEqual([]);
-    // Offline: the records' search goes to the network (a species left to the API path); nothing else is asked.
+    // Offline, asked by --offline-ask=gbif (round 279): the records' search goes to the network (a species left to the
+    // API path) with the backbone named; nothing else is asked. Without it, nothing is sent (r279a).
     const net = recording(() => page([]));
-    const off = offlineFetcher(net.f, () => null);
+    const off = offlineFetcher(net.f, () => null, { gbif: true });
     await gbif.occurrences(off, 100);
     expect(net.asked).toHaveLength(1);
     expect(net.asked[0].endsWith(PIN)).toBe(true);

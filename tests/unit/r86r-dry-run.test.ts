@@ -11,7 +11,10 @@
  * (GBIF 4168528352, Mexico's, 0.005° inside Guatemala's drawn line) is admitted by the border allowance.
  *
  * On r86base: FAILED (no `range-dry-run.ts`; `--dry-run` was no flag: the builder derived the page and wrote it, the index
- * and the report).
+ * and the report). *
+ * Round 279 (offline fails closed; the reviewer's reply 4): with every request refused in the builder's process, a dry
+ * run for a species the download leaves to GBIF's API (bulk/api-path.txt, no row in the download) completes, sends
+ * nothing and says the species was not read offline. On 221d0a7a: FAILED (the occurrence search for 4159264 was sent).
  */
 import { describe, it, expect } from 'vitest';
 import { spawnSync } from 'node:child_process';
@@ -127,6 +130,43 @@ describe('--dry-run, end to end on the real builder', () => {
     expect(readFileSync(join(dir, 'dry-run-records.txt'), 'utf8')).toMatch(/^k361567 Begonia faustinoi\trecords in range 16 → \d+, \+1 admitted/);
     expect(existsSync(join(dir, 'static/s/v3/index.json'))).toBe(false);
   }, 180_000);
+  it('round 279: with the network refused, a dry run of a species left to the API path completes, sends nothing and says it', () => {
+    const dir = folder();
+    // The species is one the download left to GBIF's API: listed in api-path.txt, with no row in the download (whose one
+    // row is of another species: the loader refuses a download with none).
+    writeFileSync(join(dir, 'bulk/api-path.txt'), '4159264\t283700\n');
+    const head = SQL_SELECT.map(([, a]) => a);
+    const other = { ...RECS.k361567[0], speciesKey: 2874508, taxonKey: 2874508, acceptedTaxonKey: 2874508 };
+    writeZip(join(dir, 'bulk/occurrence.zip'), { [`${KEY}.csv`]: [head.join('\t'), head.map((a) => sqlCell(other, a)).join('\t')].join('\n') + '\n' });
+    // Every request the builder's process could send is refused and written down: fetch, and any socket.
+    const refused = join(dir, 'refused.txt');
+    const guard = join(dir, 'no-network.mjs');
+    writeFileSync(guard, [
+      "import { appendFileSync } from 'node:fs';",
+      "import net from 'node:net';",
+      `const out = ${JSON.stringify(refused)};`,
+      "const say = (what) => appendFileSync(out, what + '\\n');",
+      "globalThis.fetch = async (u) => { say('fetch ' + String(u && u.url ? u.url : u)); throw new Error('network refused (r86r round 279)'); };",
+      "const connect = net.Socket.prototype.connect;",
+      "// A local pipe (tsx's, by path) is not the network; anything with a host or a port is refused.",
+      "net.Socket.prototype.connect = function (...a) { const o = Array.isArray(a[0]) ? a[0][0] : a[0]; const local = o && typeof o === 'object' && o.path && o.host == null && o.port == null; if (local) return connect.apply(this, a); say('socket ' + String(o && typeof o === 'object' ? (o.host ?? '') + ':' + (o.port ?? '') : o)); throw new Error('network refused (r86r round 279)'); };"
+    ].join('\n'));
+    const r = spawnSync(process.execPath, ['--import', pathToFileURL(guard).href, '--import', pathToFileURL(join(ROOT, 'node_modules/tsx/dist/loader.mjs')).href, join(ROOT, 'scripts/build-dossiers.ts'), '--dry-run', '--offline', '--bulk', 'bulk', '--keys', 'list.txt', '--policy-before', 'r85'], { cwd: dir, encoding: 'utf8', env: { ...process.env, TSX_TSCONFIG_PATH: join(ROOT, 'tsconfig.json') } });
+    expect(r.status, r.stderr + r.stdout).toBe(0);
+    expect(existsSync(refused) ? readFileSync(refused, 'utf8') : '').toBe('');
+    expect(r.stdout).toContain('offline: sends nothing');
+    expect(r.stdout).toContain("1 species not read offline: the download leaves them to GBIF's search API, no answer is kept for them, and nothing was sent (4159264)");
+    expect(r.stdout).toContain('1 pages derived, nothing written');
+  }, 180_000);
+  it('round 279: a dry run takes no --offline-ask, and the flag takes its words only after an equals sign', () => {
+    const dir = folder();
+    const asked = builder(dir, '--dry-run', '--offline', '--bulk', 'bulk', '--keys', 'list.txt', '--offline-ask=gbif');
+    expect(asked.status).toBe(2);
+    expect(asked.stderr).toContain('--dry-run sends nothing: --offline-ask is for an offline build that writes');
+    const bare = builder(dir, '--dry-run', '--offline', '--bulk', 'bulk', '--keys', 'list.txt', '--offline-ask', 'gbif');
+    expect(bare.status).toBe(2);
+    expect(bare.stderr).toContain('--offline-ask takes its words after an equals sign');
+  }, 120_000);
   it('refuses to run otherwise than the walk derives (online, or with --upload)', () => {
     const dir = folder();
     const r = builder(dir, '--dry-run', '--bulk', 'bulk', '--keys', 'list.txt');

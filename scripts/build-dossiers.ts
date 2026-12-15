@@ -142,6 +142,10 @@
  *                                                                # rebuild-r83c.txt (round eighty-three): every page whose records the October 2026
  *                                                                # repair took out that the regions' shapes or the default points now keep; offline
  *   npx tsx scripts/build-dossiers.ts --walk --offline --grid climate --bulk bulk
+ *                                                                # round 279: --offline sends nothing (offline fails closed): a species the
+ *                                                                # download leaves to GBIF's API, with no answer kept, and a NASA POWER cell
+ *                                                                # not cached are said as not read offline and counted; --offline-ask=power,gbif
+ *                                                                # (either or both) lets a build that writes ask them; never a dry run
  *                                                                # the walk (round eighty-four): --list-walk, then those pages derived as --keys derives
  *                                                                # them; the same command resumes a walk that stopped
  *   npx tsx scripts/build-dossiers.ts --list-walk                # rebuild-walk.txt (round eighty-four): every page, for one offline re-derivation of the
@@ -288,7 +292,7 @@ import { tileCreditOf } from '../src/lib/ui/ref/head';
 import { dropsBetween, dropsAsWritten, type PendingDrop } from '../src/lib/dossier/drops';
 import { referenceOf } from '../src/lib/dossier/reference';
 import { ownNames } from '../src/lib/dossier/own-names';
-import { offlineFetcher, carryRederivedRows, carriedRow, carriedDetail, literatureOff, keptInatId, carryInatRows, keptInatSetRow, keepsInatSet, carryWdNames } from '../src/lib/dossier/rederive';
+import { offlineFetcher, offlineWords, parseOfflineAsk, closedFetcher, type OfflineStats, carryRederivedRows, carriedRow, carriedDetail, literatureOff, keptInatId, carryInatRows, keptInatSetRow, keepsInatSet, carryWdNames } from '../src/lib/dossier/rederive';
 import { startCorpusRun, prevIdsFor, heldElsewhereIn, fillOpenGbifAll, fillCommonsAll, type DossierStore } from '../src/lib/dossier/corpus-run';
 import { fillGbifLicenceAll, fillGbifBasisAll, fillRangeSource, fillKewLinks, fillInatIds, fillWikidata, wikidataRetryList, inatTaxonRow, checkSummaries, recordedProof, rebuildList, kewRebuildList, keysMissing } from '../src/lib/dossier/corpus-fills';
 import { proofByName } from '../src/lib/dossier/summary-proof';
@@ -943,6 +947,8 @@ function needsKewRebuild(kewId: string): boolean {
 let bulkStats: BulkStats | null = null;
 /** What GBIF's kept answers gave this build (round eighty-nine). */
 let answerStats: AnswerStats | null = null;
+/** What an offline run did not send (round 279: offline fails closed), said at its end. */
+let offlineStats: OfflineStats | null = null;
 /** Kew's names answered from Kew's file this run (round seventy-eight), when `--bulk` holds it. */
 let kewRowsStats: { answered: number; through: number } | null = null;
 /** The batched sources of this run (round seventy-eight), when it asks Wikidata or Wikipedia. */
@@ -3317,8 +3323,8 @@ async function main() {
     if (!regions) { console.error(`${SHAPES_FILE} is not there: every record is tested against the native regions' shapes, so nothing is built without it (git checkout -- ${SHAPES_FILE})`); process.exit(2); }
     // Round eighty-six: the shapes file and the policy are one rule; a file of another round's rule derives nothing.
     if (regions.rule !== RANGE_RULE) { console.error(`${SHAPES_FILE} is of shapes rule ${regions.rule ?? 'none'}, and this code's rule is ${RANGE_RULE}: nothing is derived by the two mixed (git checkout -- ${SHAPES_FILE})`); process.exit(2); }
-    // The dry run (round eighty-six) derives offline from the download and Kew's files, and asks no one but NASA POWER for
-    // a cell its cache lacks (kept nowhere), as the walk does.
+    // The dry run (round eighty-six) derives offline from the download and Kew's files, and since round 279 sends nothing
+    // at all: a POWER cell its cache lacks and a species the download leaves to GBIF's API are said as not read offline.
     if (dryRun && (!offline || !bulkDir || upload || args.includes('--walk'))) { console.error('--dry-run derives as the walk does and writes nothing: run it as npm run dossier -- --dry-run --offline --bulk bulk [--grid climate] [--keys <file>] [--shapes-before <file>] (no --walk, no --upload)'); process.exit(2); }
     let file = keysFile ?? args.find((a) => !a.startsWith('--'));
     // Several files of lines at once (round eighty-one, review B8): `--keys a.txt,b.txt` builds the pages of both in one
@@ -3433,15 +3439,30 @@ async function main() {
       // Not asked, never "refused": nothing refused the site, and 44 pages said it had (round sixty-seven; triage-66 N4).
       // Those answers are kept with the download (round eighty-nine; `api-answers.ts`), and read in place of asking by every
       // offline pass after the one that asked; a dry run reads them and keeps none. --no-api-answers asks GBIF as before.
-      let net = upstream();
+      // Round 279 (the reviewer's reply 4; the owner's order): offline fails closed. Nothing is sent unless --offline-ask
+      // names it (power, gbif), and a dry run takes neither: two dry runs had sent about 533 anonymous requests each to
+      // GBIF's search for the species the download leaves to the API path. Those species read the answers kept by an
+      // earlier pass that asked; without one they are not read offline, counted and said at the end, and nothing is sent.
+      // Only as --offline-ask=power,gbif: a word after a bare flag would be read as the list of pages.
+      if (args.includes('--offline-ask')) { console.error('--offline-ask takes its words after an equals sign: --offline-ask=power, --offline-ask=gbif or --offline-ask=power,gbif'); process.exit(2); }
+      const ask = parseOfflineAsk(args.find((a) => a.startsWith('--offline-ask='))?.slice('--offline-ask='.length));
+      if ('error' in ask) { console.error(ask.error); process.exit(2); }
+      if (dryRun && (ask.power || ask.gbif)) { console.error('--dry-run sends nothing: --offline-ask is for an offline build that writes'); process.exit(2); }
+      const net = ask.power || ask.gbif ? upstream() : closedFetcher;
+      let kept: JsonFetcher | undefined;
       if (bulkDir && !args.includes('--no-api-answers')) {
-        const { store, note } = answerStore(bulkDir, !dryRun);
+        // The kept answers are written only by a pass that asks GBIF for them (--offline-ask gbif); any other offline pass reads them.
+        const write = !dryRun && ask.gbif;
+        const { store, note } = answerStore(bulkDir, write);
         console.log(`  ${note}`);
-        const kept = keptAnswers(net, store, { write: !dryRun, today: () => new Date().toISOString().slice(0, 10) });
-        answerStats = kept.stats;
-        net = kept;
+        const k = keptAnswers(ask.gbif ? net : closedFetcher, store, { write, today: () => new Date().toISOString().slice(0, 10) });
+        answerStats = k.stats;
+        kept = k;
       }
-      f = offlineFetcher(net, (key) => { const prev = readPrev(key); return prev ? { key: prev.ids.gbif ?? key, scientific: prev.name.scientific, authorship: prev.name.authorship } : null; });
+      const off = offlineFetcher(ask.gbif && kept ? kept : net, (key) => { const prev = readPrev(key); return prev ? { key: prev.ids.gbif ?? key, scientific: prev.name.scientific, authorship: prev.name.authorship } : null; }, { ...ask, kept });
+      offlineStats = off.stats;
+      console.log(`  offline: ${ask.power || ask.gbif ? `sends only what --offline-ask names (${[ask.power ? 'NASA POWER for a cell not cached' : '', ask.gbif ? "GBIF's search for the API path's species" : ''].filter(Boolean).join('; ')})` : 'sends nothing (--offline-ask =power,gbif, in a build that writes, names what it may send)'}`);
+      f = off;
     }
     if (bulkDir) {
       console.log(`Loading bulk files from ${bulkDir}/…`);
@@ -3897,6 +3918,7 @@ async function main() {
     if (gridDir) for (const l of figuresTally.lines(true)) console.log(`  ${l}`);
     console.log(`  the ${dryLines.length} pages that change, one a line → ${out}${gridDir ? '' : `; for their climates and typical spots: npm run dossier -- --dry-run --offline --grid climate --bulk bulk --keys ${out}`}`);
     if (answerStats) console.log(answerLine(answerStats));
+    if (offlineStats) for (const l of offlineWords(offlineStats)) console.log(`  ${l}`);
     sayUnreadable();
     return;
   }
@@ -3946,6 +3968,7 @@ async function main() {
   else if (!places && built) console.log(`  Institution rule not applied: ${INSTITUTIONS} not found, so each page built says its records were not tested`);
   if (bulkStats) console.log(bulkWords(bulkStats));
   if (answerStats) console.log(answerLine(answerStats));
+  if (offlineStats) for (const l of offlineWords(offlineStats)) console.log(`  ${l}`);
   if (figuresTally.pages && gridDir) for (const l of figuresTally.lines()) console.log(`  ${l}`);
   // Which taxonomy the build's GBIF occurrence searches named (round eighty-seven; docs/COLXR-87.md 4): the backbone's
   // checklistKey on each, or how many named none or another. Silent when the build sent none (an offline build).
