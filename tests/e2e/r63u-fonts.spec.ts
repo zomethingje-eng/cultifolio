@@ -29,7 +29,7 @@ test('r63u U1: every fallback face this machine has sets the site\'s sentences w
   await page.locator('html[data-ready]').waitFor({ state: 'attached', timeout: 60_000 });
   await page.evaluate(() => document.fonts.ready);
   const out = await page.evaluate(async ({ SENTENCES, MONO }) => {
-    // The faces of round eighty-seven (DESIGN-87): Source Sans 3, Source Serif 4 (its italic) and Source Code Pro.
+    // The faces of round eighty-seven (DESIGN-87): Source Sans 3, Source Serif 4 (upright and italic, round 268) and Source Code Pro.
     const webOf = (fam: string) => (fam.startsWith('Source Sans 3') ? 'Source Sans 3' : fam.startsWith('Source Serif 4') ? 'Source Serif 4' : 'Source Code Pro');
     const span = document.createElement('span');
     // Round 267: measured at 200 px, the serif's optical size held at its 20 px instance. Chromium on Linux draws hinted
@@ -39,7 +39,7 @@ test('r63u U1: every fallback face this machine has sets the site\'s sentences w
     document.body.appendChild(span);
     const width = (family: string, weight: string, style: string, text: string) => {
       span.style.fontFamily = `'${family}'`; span.style.fontWeight = weight; span.style.fontStyle = style; span.textContent = text;
-      span.style.fontVariationSettings = family === 'Source Serif 4' ? "'opsz' 20" : 'normal';
+      // Round 268: the serif is two fixed files (optical size 14), so no optical size is set.
       return span.getBoundingClientRect().width;
     };
     const rows: Array<{ face: string; ratio: number }> = [];

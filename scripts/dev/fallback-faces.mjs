@@ -74,7 +74,7 @@
 
 const WEB = {
   sans: { name: 'Source Sans 3', upm: 1000, ascent: 1024, descent: 400, xw: { 400: 418, 600: 431, 700: 443 }, xwi: { 400: 408, 600: 419 } },
-  serif: { name: 'Source Serif 4', upm: 1000, ascent: 1036, descent: 335, xwi: { 400: 426, 600: 443 } },
+  serif: { name: 'Source Serif 4', upm: 1000, ascent: 1036, descent: 335, xw: { 400: 480.6 }, xwi: { 400: 441 } },
   mono: { name: 'Source Code Pro', upm: 1000, ascent: 984, descent: 273, adv: 600 }
 };
 
@@ -93,13 +93,25 @@ const SANS = [
   ['DejaVu', [['100 500', 'normal', 400, ['DejaVu Sans', 'DejaVuSans'], 1041.3, 2048], ['600 900', 'normal', 600, ['DejaVu Sans Bold', 'DejaVuSans-Bold'], 1184.2, 2048],
     ['100 500', 'italic', 400, ['DejaVu Sans Oblique', 'DejaVuSans-Oblique'], 1035.3, 2048], ['600 900', 'italic', 600, ['DejaVu Sans Bold Oblique', 'DejaVuSans-BoldOblique'], 1191.9, 2048]]]
 ];
-const two = (i, bi, upm) => [['100 500', 'italic', 400, ...i, upm], ['600 900', 'italic', 600, ...bi, upm]];
+// Round 268 (UX-5; the owner's ruling of 15 December 2026): the serif is two fixed files at 400, upright and italic,
+// Adobe's static cut, which matches the variable font at optical size 14 (widths within 0.006%, measured in Chromium).
+// Every weight is drawn from the 400 (the @font-face is declared 100 900), so each family falls back to its local regular
+// and italic at every weight; the bold faces go. The web figures are measured against the old ones on r63u's sentences
+// at 200 px (Chromium and Firefox agree to 0.02%): the italic at 14 is 103.52% of the variable italic at 18, so 426 x
+// 1.0352 = 441; the upright is 108.98% of the italic, so 441 x 1.0898 = 480.6. The local italic figures are unchanged
+// (the local fonts did not change). Georgia's and Times New Roman's upright are measured on the owner's PC the same way:
+// Georgia 93.06% of the upright web serif (0.4806 x 0.9306 x 2048 = 916), Times New Roman 85.02% (836.8). The method
+// agrees with the italics already here: it gives Times New Roman Italic 838.5 and Georgia Italic 939.2 against 836 and
+// 936.5. Liberation Serif is Times New Roman's metric twin, so it starts at Times's 836.8; Noto Serif's and DejaVu
+// Serif's upright start at their italic's figure; all three are on no machine here and are measured on GitHub's runner
+// by r63u U1 and fitted again before the round is committed.
+const pair = (r, i, upm) => [['100 900', 'normal', 400, ...r, upm], ['100 900', 'italic', 400, ...i, upm]];
 const SERIF = [
-  ['Georgia', two([['Georgia Italic', 'Georgia-Italic'], 936.5], [['Georgia Bold Italic', 'Georgia-BoldItalic'], 1092.6], 2048)],
-  ['Times', two([['Times New Roman Italic', 'TimesNewRomanPS-ItalicMT'], 836], [['Times New Roman Bold Italic', 'TimesNewRomanPS-BoldItalicMT'], 857], 2048)],
-  ['Noto', two([['Noto Serif Italic', 'NotoSerif-Italic'], 469], [['Noto Serif Bold Italic', 'NotoSerif-BoldItalic'], 517], 1000)],
-  ['Liberation', two([['Liberation Serif Italic', 'LiberationSerif-Italic'], 859], [['Liberation Serif Bold Italic', 'LiberationSerif-BoldItalic'], 864.3], 2048)],
-  ['DejaVu', two([['DejaVu Serif Italic', 'DejaVuSerif-Italic'], 1059.6], [['DejaVu Serif Bold Italic', 'DejaVuSerif-BoldItalic'], 1169.9], 2048)]
+  ['Georgia', pair([['Georgia'], 916], [['Georgia Italic', 'Georgia-Italic'], 936.5], 2048)],
+  ['Times', pair([['Times New Roman', 'TimesNewRomanPSMT'], 836.8], [['Times New Roman Italic', 'TimesNewRomanPS-ItalicMT'], 836], 2048)],
+  ['Noto', pair([['Noto Serif', 'NotoSerif-Regular', 'NotoSerif'], 469], [['Noto Serif Italic', 'NotoSerif-Italic'], 469], 1000)],
+  ['Liberation', pair([['Liberation Serif', 'LiberationSerif'], 836.8], [['Liberation Serif Italic', 'LiberationSerif-Italic'], 859], 2048)],
+  ['DejaVu', pair([['DejaVu Serif', 'DejaVuSerif'], 1059.6], [['DejaVu Serif Italic', 'DejaVuSerif-Italic'], 1059.6], 2048)]
 ];
 /** [suffix, locals, advance, upm] */
 const MONO = [
@@ -125,8 +137,8 @@ for (const [suffix, faces] of SANS) for (const [w, st, ww, locals, xw, upm] of f
   face(`Source Sans 3 Fallback ${suffix}`, w, st, locals, web, wx / web.upm, xw / upm, `(${wx}/${web.upm}) / (${xw}/${upm}), ${web.name} ${st === 'italic' ? 'italic ' : ''}${ww} over ${locals[0]}`);
 }
 for (const [suffix, faces] of SERIF) for (const [w, st, ww, locals, xw, upm] of faces) {
-  const web = WEB.serif; const wx = web.xwi[ww];
-  face(`Source Serif 4 Fallback ${suffix}`, w, st, locals, web, wx / web.upm, xw / upm, `(${wx}/${web.upm}) / (${xw}/${upm}), ${web.name} italic ${ww} at optical size 18 over ${locals[0]}`);
+  const web = WEB.serif; const wx = (st === 'italic' ? web.xwi : web.xw)[ww];
+  face(`Source Serif 4 Fallback ${suffix}`, w, st, locals, web, wx / web.upm, xw / upm, `(${wx}/${web.upm}) / (${xw}/${upm}), ${web.name} ${st === 'italic' ? 'italic ' : ''}${ww} (optical size 14) over ${locals[0]}`);
 }
 for (const [suffix, locals, adv, upm] of MONO) {
   const web = WEB.mono;

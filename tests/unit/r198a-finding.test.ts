@@ -73,7 +73,7 @@ describe('r198a 2: one list of about pages, and Growers in reach', () => {
     const layout = read('src/routes/+layout.svelte');
     const menu = layout.slice(layout.indexOf('const menu = ['), layout.indexOf('];', layout.indexOf('const menu = [')));
     const first = menu.slice(0, menu.indexOf('null'));
-    expect([...first.matchAll(/label: '([^']+)'/g)].map((m) => m[1])).toEqual(['Reference', 'My plants', 'Spaces', 'Batches', 'Today', 'Growers']);
+    expect([...first.matchAll(/label: '([^']+)'/g)].map((m) => m[1])).toEqual(['Reference', 'My plants', 'Spaces', 'Propagation', 'Today', 'Growers']); // round 268 (UX-5 7.3): Batches is named Propagation
     expect(layout).toContain('{#if i === 5 && !demoTab}');
     expect(menu).toContain("{ href: '/glossary', label: 'Glossary' }");
   });

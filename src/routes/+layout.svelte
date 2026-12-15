@@ -69,7 +69,7 @@
     { href: '/', label: 'Reference' },
     { href: '/plants', label: 'My plants' },
     { href: '/places', label: 'Spaces' }, // round 121 (MYPLANTS 29, the owner's decision 1): headings and menus say Spaces
-    { href: '/propagation', label: 'Batches' },
+    { href: '/propagation', label: 'Propagation' },
     { href: '/today', label: 'Today' },
     { href: '/growers', label: 'Growers' }, // round 198 (the review hand-off's 72.10): in the first group, after Today
     null,
@@ -699,10 +699,10 @@
      whether a sync answer has confirmed the clock: confirmed, the changes were made under a fast clock; not, the clock
      itself may be the one that is wrong. Either way an edit made now saves and shows; "Nothing is lost" was not true of
      every case and is not said (round sixty; the lead's wording, the outside review's A17). -->
-{#if collection.clockBehindAt && privateRoute}{@const when = new Date(collection.clockBehindAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}<p class="clockbar" role="status" id="clockbar">{#if collection.clockTrusted}Some changes on this device are dated ahead of now, up to {when}: its clock was probably fast when they were made. They count here. Once synced, any change dated more than two days after the sync bundle carrying it arrived is parked on every device: kept, not applied, and offered with Apply on the Sync page. What you edit now saves and shows.{:else}This device's date reads earlier than its last change ({when}). What you edit now still saves and shows; set the date right when you can.{/if}</p>{/if}
+{#if collection.clockBehindAt && privateRoute}{@const when = new Date(collection.clockBehindAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}<p class="clockbar" role="status" id="clockbar">{#if collection.clockTrusted}Some changes on this device are dated in the future, up to {when}. Its clock was probably fast when they were made. They count here. Once synced, any change dated more than two days after its sync bundle arrived is parked on every device: kept, not applied, and offered with Apply on the Sync page. What you edit now still saves.{:else}This device's date is earlier than its last change ({when}). What you edit now still saves. Set the date right when you can.{/if}</p>{/if}
 <!-- Round 190 (track A's round 179, 74.2): the bar can be put away from where it stands, as Today offers; it comes back for a
      colder night (frost.bar's rule). -->
-{#if frostBar && !page.url.pathname.startsWith('/today') && page.url.pathname !== '/'}<div class="frostrow" class:warn={frostBar.tone === 'warn'}><a class="frostbar" class:warn={frostBar.tone === 'warn'} href="/today#frost" id="frostbar">{frostBar.text} <span class="go">Today ›</span></a><button class="frostaway" type="button" id="frostbar-away" onclick={() => frost.putAway()}>Put away</button></div>{/if}
+{#if frostBar && !page.url.pathname.startsWith('/today') && page.url.pathname !== '/'}<div class="frostrow" class:warn={frostBar.tone === 'warn'}><a class="frostbar" class:warn={frostBar.tone === 'warn'} href="/today#frost" id="frostbar">{frostBar.text} <span class="go">Today ›</span></a><button class="frostaway" type="button" id="frostbar-away" onclick={() => frost.putAway()}>Hide until colder</button></div>{/if}
 
 <!-- On the pages about your own plants, links are not preloaded on hover: a preload of a species page sends that species' name to the
      server before any click, which the bucket lookups exist to avoid; a tap or click is a visit the grower chose (round thirteen, 2). -->

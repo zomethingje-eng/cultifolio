@@ -46,7 +46,7 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme });
     await page.goto('/about/how'); await ready(page);
     const t = await tokens(page);
-    expect(t['--bg']).toEqual(scheme === 'light' ? [255, 255, 255] : [0x14, 0x16, 0x15]);
+    expect(t['--bg']).toEqual(scheme === 'light' ? [0xfa, 0xf8, 0xf3] : [0x13, 0x16, 0x14]); // round 268's paper and dark ground
     expect(t['--link']).toEqual(scheme === 'light' ? [0x1d, 0x5c, 0x45] : [0x8f, 0xcf, 0xb0]);
     for (const fg of ['--ink', '--ink2', '--mut', '--link', '--hov']) for (const bg of ['--bg', '--field', '--sunk']) expect(contrast(t[fg], t[bg]), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
     for (const bg of ['--bg', '--field']) expect(contrast(t['--edge'], t[bg]), `--edge on ${bg}`).toBeGreaterThanOrEqual(3);
@@ -123,7 +123,7 @@ test('r87 look 6: the tab bar is Reference, My plants, Today and More, and More 
   await more.click();
   await expect(page.locator('#menu')).toBeVisible();
   await expect(page.locator('#menu a[href="/places"]')).toHaveText('Spaces'); // round 121
-  await expect(page.locator('#menu a[href="/propagation"]')).toHaveText('Batches');
+  await expect(page.locator('#menu a[href="/propagation"]')).toHaveText('Propagation'); // round 268: Batches renamed
   await page.keyboard.press('Escape');
   await expect(page.locator('#menu')).toHaveCount(0);
   await expect(more).toBeFocused();

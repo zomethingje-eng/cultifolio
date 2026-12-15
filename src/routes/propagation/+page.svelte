@@ -38,7 +38,7 @@
 
 <svelte:head><title>Batches · Cultifolio</title></svelte:head>
 
-<PageHead compact title="Batches" sub="Seed, cuttings, offsets and divisions, a batch each, counted up; each potted survivor gets its own number." count="{collection.sowings.filter((s) => s.status === 'active').length} in progress · {plural(collection.sowings.length, 'batch', 'batches')}">
+<PageHead compact title="Propagation" sub="Seed, cuttings, offsets and divisions, a batch each, counted up; each potted survivor gets its own number." count="{collection.sowings.filter((s) => s.status === 'active').length} in progress · {plural(collection.sowings.length, 'batch', 'batches')}">
   <a class="btn pri" href="/propagation/new" onclick={(e) => addLeavesExample(e, '/propagation/new')}>New batch</a>
 </PageHead>
 <CollectionSwitch /><!-- round 121 (MYPLANTS 29): one home, Plants, Spaces, Batches -->

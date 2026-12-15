@@ -24,7 +24,7 @@ const altCount = /More than ([\d,]+) species/.exec(alt)?.[1];
 if (altCount !== count) throw new Error(`og.mjs: the index holds ${species.toLocaleString('en-GB')} species and OG_ALT says ${altCount ? `more than ${altCount}` : 'no count'}: set OG_ALT to "More than ${count} species" first, so the card and its words say the same`);
 const html = readFileSync(root + 'scripts/dev/og.html', 'utf8')
   .replaceAll('{{FONT_SANS}}', data('static/fonts/source-sans-3/source-sans-3-latin-wght-normal.woff2', 'font/woff2'))
-  .replaceAll('{{FONT_SERIF_ITALIC}}', data('static/fonts/source-serif-4/source-serif-4-latin-opsz-italic.woff2', 'font/woff2'))
+  .replaceAll('{{FONT_SERIF_ITALIC}}', data('static/fonts/source-serif-4/source-serif-4-latin-400-italic.woff2', 'font/woff2'))
   .replaceAll('{{ICON}}', data('static/app/favicon.svg', 'image/svg+xml'))
   .replaceAll('{{SPECIES}}', count);
 const left = html.match(/\{\{[A-Z_]+\}\}/g);

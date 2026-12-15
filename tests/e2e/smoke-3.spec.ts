@@ -281,7 +281,7 @@ test('a visitor sees the same places in the top bar and the phone\'s tab bar, an
   await page.keyboard.press('Escape');
   // the species page says what it is, once, under the name
   await page.goto('/species/copiapoa-cinerea');
-  await expect(page.locator('.derived')).toContainText('nothing about this species is written for its page by a person or by AI');
+  await expect(page.locator('.derived')).toContainText('Nothing about this species is written for its page by a person or by AI'); // round 268: its own sentence
   await expect(page.locator('.pill', { hasText: 'open records' })).toHaveCount(0); // the fact strip says it
   await expect(page.locator('.facts')).toContainText('52 open');
   await expect(page.locator('h2#s-summary')).toHaveText('What it is'); // in the header since round 115 // round 106: the page opens on what the plant is (the glance cards' hidden heading until then)

@@ -52,7 +52,7 @@ test('r104b 2: a genus held and a word that is no name of it: the genus first in
   await page.goto('/?q=copiapoa%20albo'); // round 184: moves to /search, which names the genus as the front page did
   await expect(page).toHaveURL(/\/search\?q=copiapoa%20albo$/);
   const held = page.locator('#search-held');
-  await expect(held).toContainText('No name in the reference is spelt “copiapoa albo”. It holds');
+  await expect(held).toContainText('No name in the reference is spelt “copiapoa albo”. It has'); // round 268's words: "It has"
   await expect(held).toContainText('species of Copiapoa');
   await expect(held.locator('a[href="/genus/copiapoa"]')).toBeVisible();
   await expect(held.locator('a[href="/about/how#list"]')).toBeVisible();

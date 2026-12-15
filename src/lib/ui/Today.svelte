@@ -221,7 +221,7 @@
 {:else if collection.ready && !hasSite && growing.length && where === 'home'}
   <!-- To Today, where the reason is said before the browser asks and a town can be typed (round 107; the first
      hand-off's round 7): this line asked for the location with no reason. -->
-  <p class="small muted todaynote">Frost watch needs your location: <a href="/today#frost">set it on Today</a>, from your location or a town, and the forecast shows here when it turns.</p>
+  <p class="small muted todaynote">Frost watch needs your location. <a href="/today#frost">Set it on Today</a>, from your location or a town, and the forecast shows here when a cold night is forecast or a weather alert is in force.</p>
 {/if}
 
 <style>

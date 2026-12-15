@@ -182,9 +182,9 @@
   {/if}
 
   {#if cards === null}
-    <p class="gempty" id="growers-unread">The growers' reports could not be read just now. The rest of the page is unaffected; they are asked again on the next visit.</p>
+    <p class="gempty" id="growers-unread">The growers' reports could not be loaded just now. The rest of the page is unaffected. They are asked for again on the next visit.</p>
   {:else if !list.length && !guide && !own}
-    <div class="gempty" id="growers-none">{#if relatives && relatives.n > 0}<p id="growers-relatives"><b>No report on this species yet.</b> {relatives.n} report{relatives.n === 1 ? '' : 's'} on other <i>{relatives.genus}</i>, each on its own species' page. <a href={relatives.href} class="hit">See them ›</a></p>{:else}<p><b>No reports yet, and no guide covers this species.</b> If you grow it, a report from your own plant's record takes a few minutes, and a loss is worth as much as a success.</p>{/if}<p class="small"><a href="/growers" class="hit">How this works ›</a></p></div>
+    <div class="gempty" id="growers-none">{#if relatives && relatives.n > 0}<p id="growers-relatives"><b>No report on this species yet.</b> {relatives.n} report{relatives.n === 1 ? '' : 's'} on other <i>{relatives.genus}</i>, each on its own species' page. <a href={relatives.href} class="hit">See them ›</a></p>{:else}<p><b>No reports yet, and no guide covers this species.</b> If you grow it, a report from your own plant's record takes a few minutes. A loss is worth as much as a success.</p>{/if}<p class="small"><a href="/growers" class="hit">How this works ›</a></p></div>
   {:else}
     {#if list.length < SHOW_FROM}
       <p class="gcount small" id="growers-count"><b>{list.length} report{list.length === 1 ? '' : 's'} from {tally.growers} grower{tally.growers === 1 ? '' : 's'}.</b> Counts across growers appear here from the third report.</p>

@@ -413,14 +413,14 @@ device.json          the exporting device's settings { site: { lat, lon, name? }
     <li>Which collection a page shows is decided once, as it loads. Its settings, the "keep data" question, sync and the front page's hint all read that decision, never the flag as it is later.</li>
     <li>A device's own collection is empty when its log holds nothing at all: no plant, removed or not, nothing in Propagation, no species followed or noted, no space, no numbering scheme and no pinned view.</li>
     <li>It also has no frost site, no change waiting for this device's date or parked, no replacement waiting to finish, no change this version could not read, and no sync set up. This is read once the collection and the sync key have been read.</li>
-    <li>On such a device, Today, Spaces and Batches show their own empty state with one button under it, Show the example collection, which opens it on the same page. One sentence beside it says it is a sample kept apart from your own collection, which you can close at any time.</li>
+    <li>On such a device, Today, Spaces and Propagation show their own empty state with one button under it, Show the example collection, which opens it on the same page. One sentence beside it says it is a sample kept apart from your own collection, which you can close at any time.</li>
     <li>My plants, while it lists no plant, has the same button and sentence at its head, whatever else the collection holds.</li>
     <li>Nothing opens it by itself: arriving on a page, by a tab, a link or its address, never does.</li>
     <li>The button goes to its page at an address that says so: <code>?enter=</code> and a one-use token the button writes in the tab's session storage, <code>cultifolio.sampleEntering</code>.</li>
     <li>That page's first script sets the flag only when the token matches the one written in that same tab, taking the token off as it reads it, and the page then takes it off the address. So a copied link, a bookmark, the history or another tab's address opens nothing.</li>
     <li>While it loads the page says "Opening the example collection". A load into it that a page calls off (a "Leave site?" answered Cancel) leaves the tab outside it, however soon the page is reloaded after, since nothing but the token was written.</li>
     <li>In a tab whose session storage refuses the token, the button says so.</li>
-    <li>On a device with a collection of its own, Today, Spaces and Batches show their usual empty state alone.</li>
+    <li>On a device with a collection of its own, Today, Spaces and Propagation show their usual empty state alone.</li>
     <li>Nothing opens it while a restore, a merge, an import or a sync is in progress on the device; a button pressed then says why.</li>
     <li>Anyone can open it from the menu, a grower with plants too. The menu moves to Today first, so a page with something typed on it asks before it is left. Their own collection is left as it is, and Leave returns to it.</li>
     <li>Leave goes to the front page, and Add your first plant (offered to a visitor) to the add form, both in your own collection, never back to the page that opened the example. Both ask first when you added or changed records in it.</li>
@@ -964,10 +964,10 @@ device.json          the exporting device's settings { site: { lat, lon, name? }
 
 <style>
   .prose { max-width: 720px; font-size: var(--fs-base); line-height: 1.6; color: var(--ink); font-family: var(--ui); }
-  /* Headings in the text face, the brief flush with the page under a rule (round eighty-seven's look; the review of stage
-     2's pages, 8): the serif is the scientific names' alone, and its roman is never loaded. */
+  /* The brief flush with the page under a rule (round eighty-seven's look; the review of stage 2's pages, 8). Round 268
+     (UX-5 2.2): the headings are the serif at 400, upright; it was the scientific names' alone before. */
   /* Round 260 (the UX hand-off's 94.4): an h2 is never lighter than the h3 under it (600, theme.css); it was 400. */
-  .prose h2 { font-family: var(--ui); font-weight: 600; font-size: 1.25rem; margin: 32px 0 8px; }
+  .prose h2 { font-family: var(--serif); font-weight: 400; font-size: 1.25rem; margin: 32px 0 8px; }
   .prose h3 { font-family: var(--ui); font-size: var(--fs-lg); margin: 20px 0 6px; }
   .prose p { margin: 0 0 12px; }
   .prose pre { background: var(--sunk); border-radius: var(--r); padding: 12px 14px; overflow-x: auto; font-size: var(--fs-md); line-height: 1.5; margin: 0 0 12px; }

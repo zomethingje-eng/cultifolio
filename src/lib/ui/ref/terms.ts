@@ -48,7 +48,7 @@ export const TERMS: Record<TermKey, Term> = {
   },
   cites: { label: 'CITES Appendices', tip: 'The lists of the Convention on International Trade in Endangered Species of Wild Fauna and Flora, Appendices I, II and III. The page says a listing as CITES publishes it, never what it requires: that is the Convention\'s text, linked from its entry.' },
   // Round 257 (OUTSIDE 100): the site's word for a record that passed its tests, with what the tests cannot see.
-  wildRecord: { label: 'Wild record', tip: "A record inside Kew's native range that passed the page's tests: its source does not mark it a living specimen, introduced or managed, it is not within a kilometre of a known garden, arboretum, herbarium or zoo, and it is not at a country's or a province's default point. The tests leave out a garden plant its source marks, and cannot see one it does not." }
+  wildRecord: { label: 'Wild record', tip: "A record inside Kew's native range that passed the page's tests: its source does not mark it a living specimen, introduced or managed, it is not within a kilometre of a known garden, arboretum, herbarium or zoo, and it is not at a country's or a province's default point. The tests leave out a garden plant its source marks, and cannot see one it does not. So a garden or roadside plant inside the range can be among the wild records." }
 };
 
 /** The glossary's anchor for a word: `#term-` and its label in lower case, joined by hyphens. */

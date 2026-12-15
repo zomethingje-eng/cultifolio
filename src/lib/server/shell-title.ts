@@ -9,7 +9,7 @@ const SHELLS: ReadonlyArray<[RegExp, string]> = [
   [/^\/plants(\/|$)/, 'My plants'],
   [/^\/today(\/|$)/, 'Today'],
   [/^\/places(\/|$)/, 'Spaces'],
-  [/^\/propagation(\/|$)/, 'Batches'],
+  [/^\/propagation(\/|$)/, 'Propagation'],
   [/^\/labels(\/|$)/, 'Labels'],
   [/^\/sync(\/|$)/, 'Sync'],
   [/^\/backup(\/|$)/, 'Backup']

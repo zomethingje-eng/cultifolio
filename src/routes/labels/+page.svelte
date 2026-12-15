@@ -498,7 +498,7 @@
   .no { font-family: var(--mono); font-size: 7.5pt; font-weight: 700; letter-spacing: 0.02em; }
   .no .fn { font-weight: 400; color: #333; margin-left: 1mm; }
   /* A name is never cut to "…": it wraps to a second line before anything else gives way. */
-  .sci { font-family: var(--serif); font-size: 9.5pt; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .sci { font-family: var(--serif); font-size: 9.5pt; font-weight: 400; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .sci .cv { font-style: normal; font-weight: 500; }
   .care.unchecked { font-style: italic; color: #666; }
   @media print { .care.unchecked { display: none; } .noprint { display: none; } } /* on paper the line is simply blank: a label lives in a pot for years, and the notice belongs on the screen, not in the pot */

@@ -109,6 +109,17 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 268,
+    date: '2026-12-15',
+    reader: 'A calmer look: a paper ground, headings in a serif, one style for buttons, fields and labels, and plainer words across the site.',
+    lines: [
+      'The page ground is a warm paper white; cards sit on it with a thin edge and no shadow, in both themes.',
+      'Headings are set in Source Serif 4, the face the scientific names already use, at one weight. Its files are smaller than the italic it replaces: about 90 KB less to fetch on a first visit.',
+      'Buttons, fields, chips and the small capital labels share one style. Water is always the rain colour and never green.',
+      "Sentences across the site are shorter and plainer, with the same claims; where something was not checked or did not answer, it still says so. Batches is named Propagation."
+    ]
+  },
+  {
     n: 257,
     date: '2026-12-12',
     reader: "The site no longer names a growing season: it says when the rain falls, and a plant's page offers you those months to set.",

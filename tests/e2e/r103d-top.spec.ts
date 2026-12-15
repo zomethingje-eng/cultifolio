@@ -41,7 +41,7 @@ for (const [width, height] of [[1024, 768], [1280, 800], [1440, 900]] as const) 
 test('r103d 2: a pending page says pending in the strip, not none (rule 2) @phone', async ({ page }) => {
   await page.goto('/species/welwitschia-mirabilis');
   await ready(page);
-  await expect(page.locator('#hline-state')).toHaveText('Habitat climate pending. It has not been derived yet; this is not a refusal.');
+  await expect(page.locator('#hline-state')).toHaveText('Habitat climate pending. It has not been derived yet. This is not a refusal.'); // round 268's words: two sentences
   // Round 160: no cards and no dash for a figure; the band says the six are not shown.
   await expect(page.locator('section.hline dl')).toHaveCount(0);
   await expect(page.locator('section.hline')).toContainText('The six habitat figures are not shown for this species.');

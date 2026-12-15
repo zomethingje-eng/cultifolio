@@ -40,7 +40,7 @@
   .changes { max-width: 72ch; }
   section { border-top: 1px solid var(--rule); padding: 12px 0 4px; }
   section:first-child { border-top: 1px solid var(--ink); }
-  h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 0 0 6px; font-family: var(--ui); font-size: var(--fs-lg); font-weight: 600; }
+  h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 0 0 6px; font-family: var(--serif); font-size: var(--fs-lg); font-weight: 400; }
   h2 time { font-size: var(--fs-md); font-weight: 400; color: var(--mut, var(--ink3)); font-variant-numeric: tabular-nums lining-nums; }
   ul { margin: 0 0 6px; padding-left: 1.1rem; }
   li { margin: 4px 0; line-height: 1.5; }

@@ -55,7 +55,7 @@
   let siteMsg = $state('');
   let locating = $state(false);
   function saveSite(la: number, lo: number) {
-    if (!Number.isFinite(la) || !Number.isFinite(lo) || Math.abs(la) > 90 || Math.abs(lo) > 180) { siteMsg = 'Latitude is −90 to 90 and longitude −180 to 180; check the figures.'; return; }
+    if (!Number.isFinite(la) || !Number.isFinite(lo) || Math.abs(la) > 90 || Math.abs(lo) > 180) { siteMsg = 'Latitude is −90 to 90 and longitude −180 to 180. Check the figures.'; return; }
     siteStore.set({ lat: +la.toFixed(4), lon: +lo.toFixed(4) });
     siteMsg = '';
     // The frost watch reads the new site, as it does when Settings saves one.
@@ -66,7 +66,7 @@
     saveSite(Number(latIn.replace('−', '-')), Number(lonIn.replace('−', '-')));
   }
   function locate() {
-    if (!navigator.geolocation) { siteMsg = 'This browser has no location service; type the coordinates instead.'; return; }
+    if (!navigator.geolocation) { siteMsg = 'This browser has no location service. Type the coordinates instead.'; return; }
     locating = true;
     navigator.geolocation.getCurrentPosition(
       (p) => { locating = false; saveSite(Number(p.coords.latitude.toFixed(3)), Number(p.coords.longitude.toFixed(3))); },
@@ -141,7 +141,7 @@
     {:else}
       <p class="pwho">{siteStore.current.name ? `${siteStore.current.name} · ` : 'Your location · '}set on this device</p>
       {#if siteData === 'loading' || siteData == null}<p class="muted">Reading your location&rsquo;s climate…</p>
-      {:else if siteData === 'sea'}<p>Your location&rsquo;s cell holds no land climate in the grid (it reads as sea), so there is nothing to set beside the habitat&rsquo;s.</p>
+      {:else if siteData === 'sea'}<p>Your location&rsquo;s cell has no land climate in the grid (it counts as sea), so there is nothing to put beside the habitat&rsquo;s.</p>
       {:else if siteData === 'unreached'}<p>Your location&rsquo;s climate was not reached just now, so nothing is compared. <button type="button" class="linkish" onclick={() => siteTry++}>Try again</button></p>
       {:else}
         {@render lines(outLines)}

@@ -54,7 +54,7 @@
           </div>
         {/if}
         {#if h}<p class="lead" id="hard-habitat">Both are the habitat&rsquo;s, worked out from where it grows wild: neither is a tested hardiness of the plant.</p>
-          <p class="lead" id="record-low">The lowest night was {minus(t(h.rhs.lowC))}{lowY != null ? `, in ${lowY}` : ''}{nextLow ? `; the next lowest ${minus(t(nextLow.c))}, in ${nextLow.year}` : ''}. The RHS band rests on that one night of a coarse weather model; the USDA zone on the mean of every year&rsquo;s lowest.{#if extremes}{' '}The cold floor, 1 night in 100 colder, is {minus(t(extremes.minP01))}.{/if}</p>{:else}<p class="note">Not worked out for this page yet: its record was written before the hardiness figures were.</p>{/if}
+          <p class="lead" id="record-low">The lowest night was {minus(t(h.rhs.lowC))}{lowY != null ? `, in ${lowY}` : ''}{nextLow ? `; the next lowest ${minus(t(nextLow.c))}, in ${nextLow.year}` : ''}. The RHS band rests on that one night of a coarse weather model. The USDA zone rests on the mean of every year&rsquo;s lowest.{#if extremes}{' '}The cold floor, 1 night in 100 colder, is {minus(t(extremes.minP01))}.{/if}</p>{:else}<p class="note">Not worked out for this page yet: its record was written before the hardiness figures were.</p>{/if}
         {#if extremes && extremes.lapseAppliedM != null && Math.abs(extremes.lapseAppliedM) > BIG_LAPSE_M}<p class="note" id="lapse-big">The typical cell lies {heightWords(extremes.lapseAppliedM)} {extremes.lapseAppliedM > 0 ? 'above' : 'below'} NASA POWER's cell, so these figures are corrected {degWords(extremes.lapseAppliedM)} {extremes.lapseAppliedM > 0 ? 'colder' : 'warmer'}. At mountain stations, corrections this large missed by several degrees, most often too cold on summits. <a href="/about/how#stations">The stations</a></p>{/if}
         {#if extremes && ((snowDays && snowDays.p50 > 0) || (freezeThaw && freezeThaw.p50 > 0))}
           <p class="note" id="cold-chelsa">{#if snowDays && snowDays.p50 > 0}Snow covers the ground {snowDays.p50} days a year{range(snowDays)}.{' '}{/if}{#if freezeThaw && freezeThaw.p50 > 0}The temperature crosses 0 &deg;C, freezing or thawing, {freezeThaw.p50.toFixed(1)} times a year{range(freezeThaw, 1)}.{' '}{/if}The medians across {Math.max(snowDays?.cells ?? 0, freezeThaw?.cells ?? 0)} cells, CHELSA V2.1, 1981&ndash;2010.</p>
@@ -63,7 +63,7 @@
       {#if extremes?.lows}
         <div class="hcard">
           <YearLows lows={extremes.lows} floorC={extremes.minP01} zone={u?.zone ?? null} {units} />
-          <p class="csrc">NASA POWER, daily, at a typical spot; the cell and its correction below.</p>
+          <p class="csrc">NASA POWER, daily, at a typical spot. The cell and its correction are below.</p>
         </div>
       {/if}
     </div>
@@ -97,7 +97,7 @@
   .hard { margin: 0; }
   .hcols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px 48px; align-items: start; }
   @media (min-width: 900px) { .hcols { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); } }
-  h2 { margin: 0 0 6px; font-family: var(--ui); font-size: var(--fs-2xl); font-weight: 600; line-height: 1.2; color: var(--ink); } /* round 157: a section title */
+  h2 { margin: 0 0 6px; font-family: var(--serif); font-size: var(--fs-2xl); font-weight: 400; line-height: 1.2; color: var(--ink); } /* round 157: a section title */
   .sub { margin: 0 0 16px; font-size: var(--fs-md); color: var(--ink3); max-width: 78ch; }
   .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; }
   .htile { background: var(--card-bg); border-radius: var(--r-card); box-shadow: var(--card-sh); padding: 12px 14px; border-top: 3px solid var(--m-cold); min-width: 0; }

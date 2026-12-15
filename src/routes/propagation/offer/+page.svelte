@@ -13,7 +13,7 @@
   import { toast } from '$lib/ui/toast.svelte';
   import { offerYears, offerRows, offerText, offerCsv } from '$lib/ui/grow/seed-offer';
   onMount(() => { void collection.load(); });
-  $effect(() => { setCrumb([{ label: 'Batches', href: '/propagation' }, { label: 'Seed I can offer' }]); return () => setCrumb([]); });
+  $effect(() => { setCrumb([{ label: 'Propagation', href: '/propagation' }, { label: 'Seed I can offer' }]); return () => setCrumb([]); });
   const lines = (acc: string) => collection.events(acc);
   const years = $derived(collection.ready ? offerYears(collection.accessions, lines) : []);
   let year = $state('');

@@ -29,8 +29,8 @@ export function rhythmWords(rs: Rhythm[]): string {
  */
 export function restWords(rule: 'rain' | 'cool', u: Units): string {
   return rule === 'rain'
-    ? "Its habitat's dry season now (outside the rainy months); water only if you want to"
-    : `Its habitat's warmer six months now (under ${ruleRain(120, u)} of rain a year, its year is read by temperature); water only if you want to`;
+    ? "Its habitat's dry season now (outside the rainy months). Water only if you want to"
+    : `Its habitat's warmer six months now (with under ${ruleRain(120, u)} of rain a year, the year is divided by temperature). Water only if you want to`;
 }
 
 /** A rhythm in words: "every day" for one day, never "every 1 days" (round sixty-two; the grower review, 11). */

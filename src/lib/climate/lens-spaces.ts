@@ -62,9 +62,13 @@ type Fmt = { temp: (c: number) => string; dtemp: (c: number) => string };
 
 const coolestNight = (h: HabitatMonth[]) => Math.min(...h.map((m) => m.tmin));
 /** "0.5 °C under its cold floor (5.5 °C)", "over", or "at", in the reader's units. */
+// Round 268 (UX-5 10.12): a difference is converted to the reader's unit first and rounded once, as shown; it was rounded
+// to a tenth of a °C and then multiplied, so a °F difference could be a tenth off. "At" and "the same as" are said when
+// the difference as shown is nought.
+export const shownZero = (shown: string): boolean => Number.parseFloat(shown) === 0;
 function against(yours: number, its: number, what: string, f: Fmt): string {
-  const d = Math.round((yours - its) * 10) / 10;
-  return d === 0 ? `at ${what} (${f.temp(its)})` : `${f.dtemp(Math.abs(d))} ${d < 0 ? 'under' : 'over'} ${what} (${f.temp(its)})`;
+  const d = yours - its, shown = f.dtemp(Math.abs(d));
+  return shownZero(shown) ? `at ${what} (${f.temp(its)})` : `${shown} ${d < 0 ? 'under' : 'over'} ${what} (${f.temp(its)})`;
 }
 
 export const GLASS = 'Light under glass is not estimated.';
@@ -87,8 +91,8 @@ export function windowsillLines(o: { ppfd: number | null; hours: number | null; 
     out.push({ k: 'light', text: `${o.ppfd}\u00a0µmol/m²/s for ${o.hours}\u00a0h is ${mol.toFixed(1)}\u00a0mol/m²/day: ${Math.round((mol / dark) * 100)}% of its darkest month (${dark.toFixed(1)}) and ${Math.round((mol / bright) * 100)}% of its brightest (${bright.toFixed(1)}).` });
   }
   if (o.nightC != null) {
-    const its = coolestNight(o.habitat), d = Math.round((o.nightC - its) * 10) / 10;
-    out.push({ k: 'nights', text: `Your winter night, ${o.temp(o.nightC)}: ${d === 0 ? 'the same as' : `${o.dtemp(Math.abs(d))} ${d > 0 ? 'warmer' : 'cooler'} than`} its coolest month's average night (${o.temp(its)}).` });
+    const its = coolestNight(o.habitat), d = o.nightC - its, shown = o.dtemp(Math.abs(d));
+    out.push({ k: 'nights', text: `Your winter night, ${o.temp(o.nightC)}: ${shownZero(shown) ? 'the same as' : `${shown} ${d > 0 ? 'warmer' : 'cooler'} than`} its coolest month's average night (${o.temp(its)}).` });
   }
   return out;
 }

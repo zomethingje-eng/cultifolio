@@ -109,7 +109,7 @@
     {#snippet facet(h: (typeof view.rail.habitat)[number])}
       <section aria-labelledby="bv-{h.key}" class="habfilter" id="bv-filter-{h.key}">
         <h3 id="bv-{h.key}" class="sub">{HABITAT_HEAD[h.key]}</h3>
-        {#if h.absent}<p class="note">Not in this build of the index; each species page gives its own.</p>
+        {#if h.absent}<p class="note">Not in this build of the index. Each species page gives its own.</p>
         {:else}
           <ul class="choices">
             {#each h.choices as x (x.value)}
@@ -188,7 +188,7 @@
           <li><label class:off={x.disabled}><input type="checkbox" name={x.key} value="1" checked={x.on} disabled={x.disabled} data-href={x.href} /> <span class="lab">{x.label}</span> <span class="n">{x.uncounted ? 'not counted' : x.disabled ? '' : count(x)}</span></label>{#if x.key === 'grown'}<Tip label="About Grown" text={`${GROWN_SOURCE} The one meaning of "grown" on these pages.`} />{/if}</li>
         {/each}
       </ul>
-      {#if grownFlag?.uncounted}<p class="note">Grown is not counted in this build of the reference: its species list holds no count of iNaturalist's cultivated observations.</p>
+      {#if grownFlag?.uncounted}<p class="note">Grown is not counted in this build of the reference: its species list has no count of iNaturalist's cultivated observations.</p>
       {:else if grownFlag?.notCounted}<p class="note">{fmt(grownFlag.notCounted)} of these species are not counted for Grown, and ticking it leaves them out.</p>{/if}
       {#if r.flags.find((x) => x.key === 'only')?.disabled}<p class="note">"Native only to" asks for a region ticked first.</p>{/if}
     </section>
@@ -259,7 +259,7 @@
           <th scope="col">Species</th><th scope="col">Family</th>
           <th scope="col">Native <span class="nw">to <Tip label="About Native to" text={`${RANGE_SOURCE} "Only here": native to the regions ticked and nowhere else.`} /></span></th>
           <th scope="col">Habitat <span class="nw">climate <Tip label="About Habitat climate" text={CLIMATE_SOURCE} /></span></th>
-          <th scope="col" class="num">Record <span class="nw">low <Tip label="About Record low" text={view.lows ? LOW_SOURCE : 'This build of the index holds no record lows; each species page gives its own, with its source.'} /></span></th>
+          <th scope="col" class="num">Record <span class="nw">low <Tip label="About Record low" text={view.lows ? LOW_SOURCE : 'This build of the index has no record lows. Each species page gives its own, with its source.'} /></span></th>
           <th scope="col" class="num">Coldest month's <span class="nw">night <Tip label="About Coldest month's night" text={NIGHT_SOURCE} /></span></th><!-- round 202 -->
           <th scope="col" class="num">Rain a year</th><th scope="col">Season</th><!-- round 200 -->
           <th scope="col" class="num"><span class="nw">Grown <Tip label="About Grown" text={`${GROWN_SOURCE} "Not counted" where the species list does not count the species.`} /></span></th>

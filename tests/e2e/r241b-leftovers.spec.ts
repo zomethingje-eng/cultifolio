@@ -76,7 +76,7 @@ test('r241b 4: the space picker reads at 4.5 to 1 in the dark theme', async ({ p
     return (a + 0.05) / (b + 0.05);
   });
   expect(ratio).toBeGreaterThanOrEqual(4.5);
-  expect(await page.locator('#plants-space').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(29, 32, 30)');
+  expect(await page.locator('#plants-space').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(27, 31, 28)'); // round 268's dark card, #1b1f1c
 });
 
 test('r241b 5: /growers/write with no species lands on Write a report', async ({ page }) => {

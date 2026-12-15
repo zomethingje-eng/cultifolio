@@ -103,5 +103,10 @@ export const DISCLOSURES: Disclosure[] = [
   {
     file: 'src/routes/sync/+page.svelte', cls: 'tech inline', at: 'sync', sel: '#clock-ahead details',
     unreached: "Shown only when the sync server dates a batch ahead of its own clock, which a test of this app's own server cannot make it do; its summary is the same markup and style as the two sync disclosures pressed above"
+  },
+  {
+    // Round 268: the row that opens in place, a shared piece rounds 269 to 275 put on their pages.
+    file: 'src/lib/ui/kit/OpenRow.svelte', cls: 'orow', at: 'how', sel: 'details.orow',
+    unreached: 'Drawn by no page until round 269 puts it on one; opened by a single press in tests/unit/r268a-kit.test.ts, and listed here so the page that first draws it is pressed here'
   }
 ];

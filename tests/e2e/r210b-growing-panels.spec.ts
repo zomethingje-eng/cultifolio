@@ -102,7 +102,7 @@ test('r210b 2: Outdoors is set in place; its sentences are the year panel\'s, an
   const head = page.locator('#year-panel table.bymonth thead th');
   await expect(head.filter({ hasText: 'Yours, night' })).toHaveCount(1);
   await expect(head.filter({ hasText: 'Yours, rain' })).toHaveCount(1);
-  await expect(page.locator('#yours-caption')).toContainText('CHELSA V2.1, 1981–2010, the 0.05° cell holding your location');
+  await expect(page.locator('#yours-caption')).toContainText('CHELSA V2.1, 1981–2010, the 0.05° cell your location falls in'); // round 268's words
   const nightCol = await page.locator('#year-panel table.bymonth tbody tr').evaluateAll((rows) => rows.map((r) => r.querySelectorAll('td.ycol')[1]?.textContent));
   expect(nightCol).toEqual(['3', '3', '3', '10', '10', '10', '10', '10', '10', '10', '3', '3']); // the site's months, January first
 });

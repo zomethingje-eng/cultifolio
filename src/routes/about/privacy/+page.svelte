@@ -64,7 +64,7 @@
   <details class="full" id="on-device"><summary>Full detail: the app kept on the device</summary>
   <ul class="rules">
     <li>The service worker is installed from the second page this device opens on the site: a page loaded in full, a reload, or a move inside the app to another address.</li>
-    <li>It is installed at once on a page of your own collection (My plants, Spaces, Batches, Today, Sync, Labels or Backup, an import among them), or as soon as the device holds a collection: a plant added, a species followed, a view pinned, a backup restored, sync set up.</li>
+    <li>It is installed at once on a page of your own collection (My plants, Spaces, Propagation, Today, Sync, Labels or Backup, an import among them), or as soon as the device holds a collection: a plant added, a species followed, a view pinned, a backup restored, sync set up.</li>
     <li>The install fetches, once, the app's own files that the pages working offline use: the scripts, styles and typefaces of the collection's pages, the front page and the offline page, the species page's styles, the tab's icon, the web manifest and the maps' two coastlines. It fetches the collection's pages, the offline page and the front page too.</li>
     <li>The app's other files (a species page's scripts, the maps, the large icons and the share image other sites show beside a link) are kept the first time a page asks for them.</li>
     <li>So a species page opened online, by its address or by a link inside the app, is readable offline after. When the app updates itself, it reads the last fifty species pages you opened again from the server, one request each, and each of their maps' files it does not already keep, so they stay readable offline, with their maps, in the new version. A species page read online also hands the worker its maps' files to keep. Its maps are drawn when you scroll near them, or once the lead photograph has loaded and the browser is idle, whichever comes first, so a page printed without scrolling holds them.</li>
@@ -130,7 +130,7 @@
     <li>A town typed for your location is asked of OpenStreetMap's Nominatim (nominatim.openstreetmap.org) from the server, on a press, never as you type, as its usage policy asks. The places it offers are credited to OpenStreetMap's contributors, under the Open Database Licence, where they are shown.</li>
     <li>The fifth is IndexNow (yandex.com), told the addresses of this site's pages that changed (<a href="/about/how#indexnow">above</a>). Those five are the only hosts the server asks. Your browser asks no host but this site and its photographs' copies (img.cultifolio.com). "Use my location" asks the browser for its position; how the browser finds it is the browser's own.</li>
     <li id="nel">Cloudflare's network error logging is off for the site since 3 December 2026, so its answers carry no <code>Report-To</code> or <code>NEL</code> header. A Chromium browser told by those headers on a visit before then goes on reporting a failed request to <code>a.nel.cloudflare.com</code> for up to a week after that visit.</li>
-    <li>The site's three typefaces are Adobe's Source Sans 3 for the text, Source Serif 4 italic for the scientific names and Source Code Pro for identifiers such as a plant's number, under the SIL Open Font Licence, and are among the site's own files. Until they arrive, a page is set in faces the device already has, each scaled to the same average width, so the text hardly moves when they land: Segoe UI, Georgia and Consolas on Windows; Helvetica Neue, Georgia and Menlo on Apple devices; Roboto and Noto Serif on Android; Liberation and DejaVu on Linux.</li>
+    <li>The site's three typefaces are Adobe's Source Sans 3 for the text, Source Serif 4 for the headings and, in italic, the scientific names, and Source Code Pro for identifiers such as a plant's number, under the SIL Open Font Licence, and are among the site's own files. Until they arrive, a page is set in faces the device already has, each scaled to the same average width, so the text hardly moves when they land: Segoe UI, Georgia and Consolas on Windows; Helvetica Neue, Georgia and Menlo on Apple devices; Roboto and Noto Serif on Android; Liberation and DejaVu on Linux.</li>
   </ul>
   </details>
 
@@ -217,7 +217,6 @@
     <li><code>cultifolio.persistAfterFirst</code>: that the browser's answer to whether it will keep this site's storage was said (once there was a plant to keep, whichever page asked).</li>
     <li><code>cultifolio.persistAskedAt</code>: when a page last asked the browser that question, written before it asks. Every ask, the one after your first plant included, waits a month from the last, and a page asks once at most. The installed app asks again when it is installed, and on its first load each day while the browser has not promised.</li>
     <li><code>cultifolio.persistAskedDay</code>: the day the installed app last asked the browser to keep this site's storage.</li>
-    <li><code>cultifolio.rhythmTold</code>: that Today's note on the 21 days that are no longer set was read.</li>
     <li><code>cultifolio.openSections</code>: the sections of a species page you opened on a phone, by name, so they are open on the next species page; closing one takes it out. Never synced or in a backup.</li>
     <li><code>cultifolio.todaySkips</code>: the plants skipped on Today, and the day; let go the next day, never synced or in a backup.</li>
     <li><code>cultifolio.lastImport</code>: the plants and spaces the last import made, and when, so My plants can offer to undo it for a day; removed by the undo or by Keep, and not read once the day has passed.</li>
@@ -283,10 +282,10 @@
   /* A link in a sentence of a plain list still carries the underline (round 219; axe link-in-text-block). */
   a.under { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 50%, transparent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .prose { max-width: 720px; font-size: var(--fs-base); line-height: 1.6; color: var(--ink); font-family: var(--ui); }
-  /* Headings in the text face, the brief flush with the page under a rule (round eighty-seven's look; the review of stage
-     2's pages, 8): the serif is the scientific names' alone, and its roman is never loaded. */
+  /* The brief flush with the page under a rule (round eighty-seven's look; the review of stage 2's pages, 8). Round 268
+     (UX-5 2.2): the headings are the serif at 400, upright; it was the scientific names' alone before. */
   /* Round 260 (the UX hand-off's 94.4): an h2 is never lighter than the h3 under it (600, theme.css); it was 400. */
-  .prose h2 { font-family: var(--ui); font-weight: 600; font-size: 1.25rem; margin: 32px 0 8px; }
+  .prose h2 { font-family: var(--serif); font-weight: 400; font-size: 1.25rem; margin: 32px 0 8px; }
   .prose p { margin: 0 0 12px; }
   /* The section's plain summary: what a grower reads first, before the rules (round eighty-four; the reviews' S5, A19). */
   .sum { font-size: var(--fs-lg); line-height: 1.55; margin: 0 0 12px; }

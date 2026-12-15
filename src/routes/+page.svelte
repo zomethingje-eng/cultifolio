@@ -60,18 +60,18 @@
     if (g && has('/region')) return [
       // Round 194 (72.17): the rows in plain words; each page they open names its source (TDWG's regions on /region).
       { label: 'By country or region', note: 'continent by continent', n: g.regions, href: '/region' },
-      { label: 'By family', note: 'every family the reference holds', n: g.families, href: '/family' },
+      { label: 'By family', note: 'every family in the reference', n: g.families, href: '/family' },
       { label: 'By genus', note: 'A to Z, the genera of two species or more', n: g.genera, href: '/genus' },
       // The browse page's own filter (round eighty-seven, C1): the species iNaturalist holds observations of in cultivation.
       // Not counted at all is said, with no number (never 0); counted for some, how many are not.
       ...(has('/browse') ? [{ label: 'Recorded in cultivation (iNaturalist)', note: g.grownUncounted ? 'not counted in this build' : g.grownNotCounted ? `species observed in cultivation; ${fmtN(g.grownNotCounted)} not counted` : 'species observed in cultivation', n: g.grown, href: '/browse?grown=1' }] : []),
       // Round 250 (the second review's 89): the ready-made views, each a browse address named by its rule.
-      ...(has('/views') ? [{ label: 'Ready-made views', note: 'browse addresses named by the rule that made them', n: data.viewsCount ?? null, href: '/views' }] : []),
+      ...(has('/views') ? [{ label: 'Ready-made views', note: 'filtered lists, each named for the rule that makes it', n: data.viewsCount ?? null, href: '/views' }] : []),
     ];
     if (cg) return [
-      { label: 'By region of origin', note: "the catalogue's groups of origins", n: cg.origins, href: '/?by=origin' },
-      { label: 'By family', note: "the catalogue's families", n: cg.families, href: '/?by=family' },
-      { label: 'By genus', note: "the catalogue's genera", n: cg.genera, href: '/?by=genus' }
+      { label: 'By region of origin', note: "the reference's groups of origins", n: cg.origins, href: '/?by=origin' },
+      { label: 'By family', note: "the reference's families", n: cg.families, href: '/?by=family' },
+      { label: 'By genus', note: "the reference's genera", n: cg.genera, href: '/?by=genus' }
     ];
     return [];
   });
@@ -1112,7 +1112,7 @@
     </div>
   </div>
 {:else if yourView}
-  <PageHead title="Species" compact sub="The species you grow, want, or are reading up on; the whole reference is one switch away." count="{grownN} you grow{followingN ? ` · ${followingN} following` : ''}">
+  <PageHead title="Species" compact sub="The species you grow, want or are reading up on. The whole reference is one switch away." count="{grownN} you grow{followingN ? ` · ${followingN} following` : ''}">
     <a class="btn pri headadd" href="/plants/new" onclick={(e) => addLeavesExample(e, '/plants/new')}>Add a plant</a>
   </PageHead>
 
@@ -1146,10 +1146,10 @@
       <div class="emptybox"><p class="muted">None of your plants or species matches.</p></div>
     {/if}
     <!-- Searched here, on the device; the catalogue is one deliberate step away, and that step is the one on which the text leaves the device (round forty, R2-1). -->
-    <p class="seccount" style="margin-top: 10px"><button class="linkish" type="button" id="search-catalogue" onclick={searchTheCatalogue}>Search the whole catalogue for “{q.trim()}”</button></p>
+    <p class="seccount" style="margin-top: 10px"><button class="linkish" type="button" id="search-catalogue" onclick={searchTheCatalogue}>Search the whole reference for “{q.trim()}”</button></p>
   {:else}
     {#if ownFailed}
-      <p class="seccount" style="margin-top: 14px">The reference could not be reached, so your tiles are without their photographs and climate. <button class="linkish" type="button" onclick={retryOwn}>Try again</button></p>
+      <p class="seccount" style="margin-top: 14px">The reference could not be reached, so your tiles show no photographs or climate. <button class="linkish" type="button" onclick={retryOwn}>Try again</button></p>
     {/if}
     {#if mineTiles.grow.length}
       <h2 class="q grouptitle">You grow</h2>
@@ -1268,7 +1268,7 @@
     <!-- Drawn from the server for every visitor and shown by the dismissal's flag before the first paint, as the welcome is
          hidden by it: drawn once the collection had opened, it pushed the rows down 49 px at 750 ms on every load of a
          returning visitor's front page (round sixty-seven; triage-66 V10; R45-8). -->
-    <p class="welcome quiet" class:shown={welcomeHidden} id="welcome-after"><a href="/plants/new" onclick={(e) => addLeavesExample(e, '/plants/new')}>Keep a record of your plants</a>; it stays on this device unless you turn on sync.</p>
+    <p class="welcome quiet" class:shown={welcomeHidden} id="welcome-after"><a href="/plants/new" onclick={(e) => addLeavesExample(e, '/plants/new')}>Keep a record of your plants</a>. It stays on this device unless you turn on sync.</p>
   {/if}
 
   {#if visitor && data.featured.length && !searchMode && !front}
@@ -1293,7 +1293,7 @@
            matching is its last row (/?q=), which draws the box below as before. -->
       <div class="frontsearch"><SiteSearch bind:this={frontSearch} size="large" id="search" label="Search the reference and your own plants" /></div>
     {:else}
-    <input class="searchbar" type="search" placeholder={front ? SEARCH_PLACEHOLDER : 'Search species, genus, family or origin…'} id="search" bind:value={q} onkeydown={openTop} onfocus={pinSearch} aria-label="Search the whole species catalogue" />
+    <input class="searchbar" type="search" placeholder={front ? SEARCH_PLACEHOLDER : 'Search species, genus, family or origin…'} id="search" bind:value={q} onkeydown={openTop} onfocus={pinSearch} aria-label="Search the whole reference" />
     {/if}
     {#if searchMode}
       <!-- Typing is a mode on a phone: the box pinned under the top bar, the strip, the grouping, the chips and the letters out of the way, the matches as rows under it, and Cancel to put the page back (round fifty, 2). -->
@@ -1305,7 +1305,7 @@
           {#each ['genus', 'origin', 'family'] as const as b (b)}<a href="?by={b}{chip !== 'all' ? `&chip=${chip}` : ''}" class:on={data.by === b} aria-current={data.by === b ? 'page' : undefined}>{byLabel[b]}</a>{/each}
         </nav>
         <!-- Links between addresses, so the current one is the page, not "true" (round fifty-eight; the accessibility review). -->
-        <nav class="chiprow" aria-label="Filter the catalogue">
+        <nav class="chiprow" aria-label="Filter the reference">
           <!-- Each chip named in one phrase: read from its parts, "No climate" was "No climate , 9,711 , 919 not checked" to a
                screen reader (round eighty-four; outside review A13). The name starts with the chip's visible words. -->
           <a class="chipbtn" class:on={chip === 'all'} aria-current={chip === 'all' ? 'page' : undefined} href="?by={data.by}" data-sveltekit-noscroll aria-label="All: {fmtN(data.total)} species">All<span class="sep0">{', '}</span><span class="n">{fmtN(data.total)}</span></a>
@@ -1394,10 +1394,10 @@
   {#if flat}
     {#if q.trim()}{@render plantsFound()}{/if}
     {#if searchFailed}
-      <p class="seccount" style="margin-top: 14px" role="status">{searchFailed.kind === 'offline' ? 'Offline: the catalogue search needs a connection; your own plants are under “Your species”.' : searchFailed.kind === 'limited' ? `Too many searches from this network; try again in ${Math.max(1, Math.ceil((searchFailed.wait ?? 60) / 60))} minute${(searchFailed.wait ?? 60) > 60 ? 's' : ''}.` : searchFailed.kind === 'unread' ? 'The catalogue search could not be read just now.' : searchFailed.kind === 'refused' ? 'The server refused this search just now.' : 'The catalogue could not be reached.'} <button class="linkish" type="button" onclick={retrySearch}>Try again</button></p>
+      <p class="seccount" style="margin-top: 14px" role="status">{searchFailed.kind === 'offline' ? 'Offline: searching the reference needs a connection. Your own plants are under “Your species”.' : searchFailed.kind === 'limited' ? `Too many searches from this network. Try again in ${Math.max(1, Math.ceil((searchFailed.wait ?? 60) / 60))} minute${(searchFailed.wait ?? 60) > 60 ? 's' : ''}.` : searchFailed.kind === 'unread' ? 'The search could not be read just now.' : searchFailed.kind === 'refused' ? 'The server refused this search just now.' : 'The reference could not be reached.'} <button class="linkish" type="button" onclick={retrySearch}>Try again</button></p>
     {:else if keepLocal && collection.ready}
       <!-- Kept on this device: the text is one of the grower's plants' (round forty-nine, 3), so the catalogue was not asked, and the page says so rather than "nothing matches" (round eighty-one; rule 2). -->
-      <p class="seccount" style="margin-top: 14px" role="status" id="kept-local">The catalogue was not searched for “{q.trim()}”: it {plantHits.length ? 'matches your own plants' : 'is shaped like one of your plant numbers'}, so it stayed on this device. <button class="linkish" type="button" onclick={searchTheCatalogue}>Search the catalogue for it</button></p>
+      <p class="seccount" style="margin-top: 14px" role="status" id="kept-local">The reference was not searched for “{q.trim()}”: it {plantHits.length ? 'matches your own plants' : 'looks like one of your plant numbers'}, so it stayed on this device. <button class="linkish" type="button" onclick={searchTheCatalogue}>Search the reference for it</button></p>
     {:else if (searching || keepLocal || answered !== q.trim()) && !found.length}
       <p class="seccount" style="margin-top: 14px" role="status">Searching…</p>
     {:else if !found.length && relaxedFor?.narrow === true}
@@ -1409,9 +1409,9 @@
       {#if foundHeld && chip === 'all'}
       <!-- The genus that is held (round 104; the third hand-off's 15a): the first word is a genus here, the rest no name of it.
            The sentence says nothing of what the other words are, and lists none of the genus's species as hits (rule 3). -->
-      <div class="emptybox" id="held"><p class="muted">No name in the reference is spelt “{q.trim()}”. It holds {fmtN(foundHeld.n)} species of <i>{foundHeld.genus}</i>: <a href="/genus/{foundHeld.slug}">{foundHeld.n === 1 ? 'that one' : 'all of them'}</a>. The reference lists species (<a href="/about/how#list">which ones</a>), so a cultivar or a trade name has no page of its own: you can still <a href="/plants/new?species={encodeURIComponent(q.trim())}" onclick={(e) => addLeavesExample(e, `/plants/new?species=${encodeURIComponent(q.trim())}`)}>add it as a plant</a>; its record works without a species page.</p></div>
+      <div class="emptybox" id="held"><p class="muted">No name in the reference is spelt “{q.trim()}”. It has {fmtN(foundHeld.n)} species of <i>{foundHeld.genus}</i>: <a href="/genus/{foundHeld.slug}">{foundHeld.n === 1 ? 'that one' : 'all of them'}</a>. The reference lists species (<a href="/about/how#list">which ones</a>), so a cultivar or a trade name has no page of its own. You can still <a href="/plants/new?species={encodeURIComponent(q.trim())}" onclick={(e) => addLeavesExample(e, `/plants/new?species=${encodeURIComponent(q.trim())}`)}>add it as a plant</a>. Its record works without a species page.</p></div>
       {:else}
-      <div class="emptybox"><p class="muted">Nothing in the reference matches “{q.trim()}”{chip !== 'all' && found.length ? ` with the chip on (${fmtN(found.length)} without it)` : ''}. It holds a fixed list of {fmtN(data.total)} species (<a href="/about/how#list">which ones</a>), so a plant you grow may not be on it: you can still <a href="/plants/new?species={encodeURIComponent(q.trim())}" onclick={(e) => addLeavesExample(e, `/plants/new?species=${encodeURIComponent(q.trim())}`)}>add it as a plant</a>; its record works without a species page.</p></div>
+      <div class="emptybox"><p class="muted">Nothing in the reference matches “{q.trim()}”{chip !== 'all' && found.length ? ` with the chip on (${fmtN(found.length)} without it)` : ''}. It has a fixed list of {fmtN(data.total)} species (<a href="/about/how#list">which ones</a>), so a plant you grow may not be on it. You can still <a href="/plants/new?species={encodeURIComponent(q.trim())}" onclick={(e) => addLeavesExample(e, `/plants/new?species=${encodeURIComponent(q.trim())}`)}>add it as a plant</a>. Its record works without a species page.</p></div>
       {/if}
     {:else}
       <p class="seccount" style="margin: 8px 0" role="status">{countSentence({ loaded: found.length, shown: shownFound.length, total: foundTotal, kept: foundKept, of: data.total, chip: chip !== 'all' })} · Enter opens the first</p>
@@ -1605,8 +1605,11 @@
      margin; jumpToLetter places the heading at the top bar, the pinned head and 4 px. So the margin is that place less
      61 px. Measured on ?by=genus&from=W on 6 December 2026, alike in Chromium, WebKit and Firefox: the page's jump put W
      at 164.7 px at 390 and 115.7 px at 1280; the browser's, with 150 and 210 here, at 211.1 and 270.9. So 104 and 55, and
-     the page's jump, when it starts, finds the heading where it puts it (r208b 8, within 4 px at 390 and 1280). */
-  .rows { --letter-land: 55px; --letter-land-phone: 104px; }
+     the page's jump, when it starts, finds the heading where it puts it (r208b 8, within 4 px at 390 and 1280). Round 268:
+     the shared buttons and fields make the pinned search row taller, and the page's jump put W at 167.4 px at 390 and
+     121.2 at 1280 (the mean of Chromium, WebKit and Firefox, 15 December 2026), the browser's at 165.3 and 116.2; so 106
+     and 60. */
+  .rows { --letter-land: 60px; --letter-land-phone: 106px; }
   .rows { display: flex; flex-direction: column; gap: 0; }
   /* Neither sentinel is a scroll anchor: anchored on the foot's, a page whose rows went in above it kept the foot in view
      and asked for the next chunk, without end (round eighty; the phone review's 1). */

@@ -25,26 +25,28 @@ import { offlineBuild } from '../../scripts/offline-files.mjs';
 import { keepForOffline } from '../../src/lib/map/near';
 
 const css = readFileSync('src/lib/ui/theme.css', 'utf8');
-const face = (fam: string, w: string) => css.split('\n').find((l) => l.startsWith(`@font-face { font-family: '${fam}'; font-style: italic; font-weight: ${w};`)) ?? '';
+const face = (fam: string, w: string, style = 'italic') => css.split('\n').find((l) => l.startsWith(`@font-face { font-family: '${fam}';${style === 'italic' ? ' font-style: italic;' : ''} font-weight: ${w};`)) ?? '';
 const num = (line: string, prop: string) => Number((new RegExp(`${prop}: ([\\d.]+)%`).exec(line) ?? [])[1]);
 
+// Round 268 (UX-5; the serif fixed at 400, upright and italic, optical size 14): each family falls back to its regular
+// and italic at every weight (100 900), and the web italic's width is 441 (426 at optical size 18 before). Georgia's
+// italic keeps its own measured average (936.5, round eighty-seven's correction), so its size is (441/1000)/(936.5/2048).
 describe('r87pd 1: the Georgia faces, measured', () => {
-  it('Georgia italic is scaled by its own error at 20 px, the optical size left as Times shows it', () => {
-    const g = face('Source Serif 4 Fallback Georgia', '100 500'), b = face('Source Serif 4 Fallback Georgia', '600 900');
-    expect(num(g, 'size-adjust')).toBeCloseTo((93.7108 * 102.1) / 102.7, 1);
-    expect(num(b, 'size-adjust')).toBeCloseTo((83.8506 * 102.1) / 103.1, 1);
+  it('Georgia italic is scaled by its own measured average, the web italic at optical size 14', () => {
+    expect(num(face('Source Serif 4 Fallback Georgia', '100 900'), 'size-adjust')).toBeCloseTo((0.441 / (936.5 / 2048)) * 100, 3);
+    expect(face('Source Serif 4 Fallback Georgia', '600 900')).toBe('');
   });
   it('their ascent and descent are the web font\'s 1.036 and 0.335 over the new size, as every serif face\'s are', () => {
-    for (const fam of ['Georgia', 'Times', 'Noto', 'Liberation', 'DejaVu']) for (const w of ['100 500', '600 900']) {
-      const l = face(`Source Serif 4 Fallback ${fam}`, w);
-      const s = num(l, 'size-adjust') / 100;
-      expect((num(l, 'ascent-override') / 100) * s, `${fam} ${w}`).toBeCloseTo(1.036, 3);
-      expect((num(l, 'descent-override') / 100) * s, `${fam} ${w}`).toBeCloseTo(0.335, 3);
+    for (const fam of ['Georgia', 'Times', 'Noto', 'Liberation', 'DejaVu']) for (const st of ['italic', 'normal']) {
+      const l = face(`Source Serif 4 Fallback ${fam}`, '100 900', st);
+      const sz = num(l, 'size-adjust') / 100;
+      expect((num(l, 'ascent-override') / 100) * sz, `${fam} ${st}`).toBeCloseTo(1.036, 3);
+      expect((num(l, 'descent-override') / 100) * sz, `${fam} ${st}`).toBeCloseTo(0.335, 3);
     }
   });
-  it('the Times faces, which the run measured at 102.1%, are as they were', () => {
-    expect(num(face('Source Serif 4 Fallback Times', '100 500'), 'size-adjust')).toBe(104.3598);
-    expect(num(face('Source Serif 4 Fallback Times', '600 900'), 'size-adjust')).toBe(105.8651);
+  it('the Times faces: the italic over 836 as measured in round eighty-seven, the upright over 836.8 measured on the PC', () => {
+    expect(num(face('Source Serif 4 Fallback Times', '100 900'), 'size-adjust')).toBe(108.0344);
+    expect(num(face('Source Serif 4 Fallback Times', '100 900', 'normal'), 'size-adjust')).toBe(117.6229);
   });
 });
 

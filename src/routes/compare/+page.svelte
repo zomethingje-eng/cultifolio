@@ -177,7 +177,7 @@
 
 <SiteHead title={cols.length ? `Compare ${cols.map((c) => c.d.name.scientific).join(' · ')}` : 'Compare species'} path="/compare" robots="noindex" description="Up to three species side by side: each species page's own habitat figures next to each other, each with its source, and no verdict drawn." />
 
-<PageHead title="Side by side" places={false} sub="The pages' own figures next to each other, each with its source; no verdict is drawn." />
+<PageHead title="Side by side" places={false} sub="Each page's own figures side by side, each with its source. No verdict is given." />
 {#if data.missing.length}<p class="notice">Not in the reference: {data.missing.join(', ')}.</p>{/if}
 <!-- A page the reference lists but whose data could not be read just now is not an absence (round sixty; A6). -->
 {#if data.leftOut?.length}
@@ -197,13 +197,13 @@
 </div>
 {#if !cols.length}
   <div class="emptybox">
-    <p>Search for one above, or press <b>Compare</b> on a species page, up to three; the tray at the foot of the page brings you here.</p>
+    <p>Search for a species above, or press <b>Compare</b> on a species page. Up to three. The tray at the foot of the page brings you here.</p>
     {#if compare.picks.length >= 2}<p><a class="btn pri wrap" href={compare.href}>Compare these {compare.picks.length}</a> <span class="small muted">{#each compare.picks as p, i (p.slug)}{i ? ', ' : ''}<i>{p.name}</i>{/each}</span></p>{:else if compare.picks.length === 1}<p class="small muted">In the tray: <i>{compare.picks[0].name}</i>. One more to compare.</p>{/if}
   </div>
 {/if}
 
 {#if cols.length}
-  {#if cols.length > 2}<p class="small muted swipehint">{cols.length} species side by side; on a narrow screen the table swipes sideways, and the third column shows at the edge.</p>{/if}
+  {#if cols.length > 2}<p class="small muted swipehint">{cols.length} species side by side. On a narrow screen the table swipes sideways, and the third column shows at the edge.</p>{/if}
   <!-- The species' names, pinned under the top bar once the photographs have scrolled away, and moved sideways with the
        table, so every row below says whose figure is whose (round sixty; visitor 10). For the eye only: the table's own
        column headers name each value for a screen reader. -->
@@ -269,7 +269,7 @@
             {#each c.cards.find((x) => x.title === t)?.rows ?? [] as r}<p>{r.short ?? r.s}</p>{:else}<p class="muted small">{climateWord(c.d) || 'no figure'}</p>{/each}
             <!-- The two rain totals, each said as what it is, where they differ (round eighty-two; the second review's 5:
                  agavoides read 573 mm above and 582 mm here, with nothing to say why). -->
-            {#if t === 'Rain' && rainCells && c.rainYr?.cells && c.sheet.year && rain(c.sheet.year.annualMm, u) !== rain(c.rainYr.mm, u)}<p class="muted small rainnote">The {rain(c.sheet.year.annualMm, u)} here is the twelve monthly medians added, the year the rain rule reads; the {rain(c.rainYr.mm, u)} in "Rain a year" is the median of the range's cells' own yearly totals. Two figures, which need not agree.</p>{/if}
+            {#if t === 'Rain' && rainCells && c.rainYr?.cells && c.sheet.year && rain(c.sheet.year.annualMm, u) !== rain(c.rainYr.mm, u)}<p class="muted small rainnote">The {rain(c.sheet.year.annualMm, u)} here is the twelve monthly medians added up, which is the year the rain rule uses. The {rain(c.rainYr.mm, u)} in "Rain a year" is the median of the yearly totals of the range's cells. The two need not agree.</p>{/if}
           </div>
         {/each}
       </div>
@@ -304,7 +304,7 @@
       </table>
     </div>
   {/if}
-  <p class="small muted" style="margin-top: 14px">Each figure is the species page's own, with the same source; the sheet lines are the cards' one-line forms. A row marked "differs" is shaded by a fixed rule, not a verdict: the coldest nights, when they are figures of one kind, or the warmest months' mean daily highs, more than {ruleDeltaT(2, u)} apart; the year's rain, the larger more than a quarter above the smaller and {ruleRain(10, u)} besides; the light, the brightest months more than 5 DLI apart. Open a column's page for the spans, the cells and the evidence.</p>
+  <p class="small muted" style="margin-top: 14px">Each figure is the species page's own, with the same source. The sheet lines are the cards' one-line forms. A row marked "differs" is shaded by a fixed rule, not a verdict. Cold: the coldest nights, when they are figures of one kind, are more than {ruleDeltaT(2, u)} apart. Heat: the warmest months' mean daily highs are more than {ruleDeltaT(2, u)} apart. Rain: the larger year is more than a quarter above the smaller, and by more than {ruleRain(10, u)}. Light: the brightest months are more than 5 DLI apart. Open a column's page for the spans, the cells and the evidence.</p>
 {/if}
 
 <style>
@@ -317,7 +317,7 @@
   .pinnames { position: sticky; top: var(--bar-h, 53px); z-index: 30; height: 0; overflow-x: clip; overflow-y: visible; pointer-events: none; } /* clipped sideways: unclipped, the moved row widened the page on a phone */
   .pinnames .pinrow { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 12px; background: var(--bg); border-bottom: 1px solid var(--rule); padding: 6px 0; opacity: 0; transition: opacity 0.15s; }
   .pinnames.on .pinrow { opacity: 1; }
-  .pinnames span { font-family: var(--serif); font-size: var(--fs-md); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 6px; }
+  .pinnames span { font-family: var(--serif); font-size: var(--fs-md); font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 6px; }
   @media (prefers-reduced-motion: reduce) { .pinnames .pinrow { transition: none; } }
   .swipehint { margin: 10px 0 0; display: none; }
   .row { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 12px; }
@@ -330,7 +330,7 @@
   .rowlab .dif { color: var(--warm-ink); }
   .rowlab .kinds { color: var(--ink3); font-weight: 500; }
   .btn.wrap { white-space: normal; height: auto; }
-  .head .nm { display: block; padding: 10px 14px 0; font-family: var(--serif); font-style: italic; font-size: var(--fs-xl); font-weight: 600; color: var(--ink); }
+  .head .nm { display: block; padding: 10px 14px 0; font-family: var(--serif); font-style: italic; font-size: var(--fs-xl); font-weight: 400; color: var(--ink); }
   /* The names and the chart's link under a finger (round eighty-one; the phone review's 10: 36 to 38 px and 16 px tall). */
   @media (pointer: coarse) { .head .nm { min-height: var(--tap); } a.small[href*='#s-climate'] { display: inline-flex; align-items: center; min-height: var(--tap); } }
   .head .fam { padding: 3px 14px 0; font-size: var(--fs-sm); color: var(--ink2); }

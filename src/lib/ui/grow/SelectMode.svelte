@@ -331,7 +331,7 @@
     {:else if confirmArchive}
       <span>Archive {growing.length}? They leave the growing list and can be marked growing again.</span><button class="btn" type="button" id="sel-archive-yes" onclick={archive} aria-disabled={busy}>Yes, archive</button><button class="btn" type="button" id="sel-archive-keep" onclick={keep}>Keep</button>
     {:else}
-      <button class="btn pri" type="button" id="sel-water" onclick={water} aria-disabled={busy || !growing.length}>Water</button>
+      <button class="btn pri water" type="button" id="sel-water" onclick={water} aria-disabled={busy || !growing.length}>Water</button>
       <button class="btn" type="button" id="sel-move" onclick={openMove} aria-disabled={busy || !chosen.length}>Move to a space</button>
       <button class="btn" type="button" id="sel-record" onclick={openRecord} aria-disabled={busy || !chosen.length}>Record…</button>
       <button class="btn" type="button" id="sel-set" onclick={openSet} aria-disabled={busy || !chosen.length}>Set…</button>

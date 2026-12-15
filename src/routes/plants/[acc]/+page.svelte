@@ -1352,7 +1352,7 @@
   <!-- The four verbs a grower uses most, then the rest on request: a new plant's page is not the tracker's whole vocabulary. A plant that is dead or archived is not watered first: Log leads and Water waits behind More (round twenty-three, 19). -->
   <div class="quickbar">
     <!-- aria-disabled, not disabled, while it saves: a disabled button drops keyboard focus to the page (round sixty; the accessibility review, 1). -->
-    {#if a.status === 'growing'}<button class="btn pri" id="water-now" onclick={waterNow} aria-disabled={wateringNow}>Water</button>{/if}
+    {#if a.status === 'growing'}<button class="btn pri water" id="water-now" onclick={waterNow} aria-disabled={wateringNow}>Water</button>{/if}
     {#if heroRoom}<button class="btn" onclick={() => { adding = !adding; if (adding) setTimeout(() => document.getElementById('photos')?.scrollIntoView({ behavior: motion(), block: 'center' }), 0); }}>Photo</button>{/if}
     <!-- "Record…", not "Log": it records any event, and "Log" read as "show the log" (round sixty; the grower review, 16). -->
     <button class="btn" class:pri={a.status !== 'growing'} onclick={() => quick('note')}>Record…</button>

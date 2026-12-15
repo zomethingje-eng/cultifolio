@@ -603,7 +603,7 @@
   const extinctWhy = $derived(extinctOnly ? `Kew's World Checklist records it as extinct in ${d.distribution.extinct!.map((r) => unitName(r.name)).join(', ')} and lists no region where it is native, so there is no habitat to read.` : '');
   const climWhy = $derived(
     extinctOnly && d.climate.status !== 'ok' && d.climate.status !== 'pending' ? extinctWhy
-    : d.climate.status === 'pending' ? 'It has not been derived yet; this is not a refusal.'
+    : d.climate.status === 'pending' ? 'It has not been derived yet. This is not a refusal.'
     : d.climate.status === 'refused' ? sentence(climDetail, 'A source did not answer when this page was built')
     : d.climate.status !== 'ok' ? `None can be derived: ${noneWhy('detail' in d.climate ? d.climate.detail : undefined)}`
     : ''
@@ -704,9 +704,9 @@
     if (st === 'none') return 'No published distribution for this name.';
     if (st === 'refused' || st === 'error' || !st) return `Not checked: the distribution source ${notAnswered(st)} when this page was built.`;
     // Kew holds no entry under this name and its older names lead to more than one: nothing taken (round sixty-nine; triage-68 M2, M8).
-    if (st === 'ambiguous') return `Not taken: ${d.upstream['wcvp.distribution']?.detail ?? 'Kew holds no entry under this name, and its older names lead to more than one entry'}.`;
-    if (d.distribution.ambiguous) return `WCVP holds more than one name spelt this way (${d.distribution.ambiguous}); no native region is read from it.`;
-    return d.distribution.introduced.length || d.distribution.extinct?.length ? 'WCVP lists no region where it is native; the regions it does list are named here.' : 'WCVP lists no native region for this name.';
+    if (st === 'ambiguous') return `Not taken: ${d.upstream['wcvp.distribution']?.detail ?? 'Kew has no entry under this name, and its older names lead to more than one entry'}.`;
+    if (d.distribution.ambiguous) return `WCVP has more than one name spelt this way (${d.distribution.ambiguous}), so no native region is taken from it.`;
+    return d.distribution.introduced.length || d.distribution.extinct?.length ? 'WCVP lists no region where it is native. The regions it does list are named here.' : 'WCVP lists no native region for this name.';
   });
   const glance = $derived.by(() => {
     if (d.climate.status !== 'ok') return null;
@@ -754,7 +754,7 @@
             ? { lowC: d.climate.extremes.minAbs, year: lowYear(d.climate.extremes.minAbs, d.climate.extremes.lows), frost: frostWording(d.climate.extremes) }
             : null,
         seasonLead: seasonRow?.plain?.closed ?? null,
-        site: site.current ? (site.current.name ?? 'your site') : null,
+        site: site.current ? (site.current.name ?? 'your location') : null,
         photos: photos.length,
         near: data.near.length,
         genus: genusName,
@@ -1000,7 +1000,7 @@
   </div>
   {#if unchecked}
     <!-- Why GBIF's records were not asked, said once, under the name (round eighty-two; round eighty-four, P7; A10). -->
-    <div class="notice" id="records-unchecked"><p><b>GBIF's records not asked.</b> {#if data.heldUnder?.length}GBIF files this species' names under {#each data.heldUnder as h, i}{i ? (i === data.heldUnder.length - 1 ? ' and ' : ', ') : ''}<a href="/species/{h.slug}"><i>{h.name}</i></a>{/each}, where its records are.{' '}{/if}So this page has no record map, no habitat climate and no cultivation sheet; the range is Kew's. Not a statement that none exist.</p><details class="why unchecked-why"><summary>Why</summary><div class="whybody">{noSentence} <a class="help" href="/about/how#no-gbif-key">How</a>.</div></details></div>
+    <div class="notice" id="records-unchecked"><p><b>GBIF's records not asked.</b> {#if data.heldUnder?.length}GBIF files this species' names under {#each data.heldUnder as h, i}{i ? (i === data.heldUnder.length - 1 ? ' and ' : ', ') : ''}<a href="/species/{h.slug}"><i>{h.name}</i></a>{/each}, where its records are.{' '}{/if}So this page has no record map, no habitat climate and no cultivation sheet. The range is Kew's. Not a statement that none exist.</p><details class="why unchecked-why"><summary>Why</summary><div class="whybody">{noSentence} <a class="help" href="/about/how#no-gbif-key">How</a>.</div></details></div>
   {/if}
 
   <!-- "On this page", in the page's three acts (round 157, the look hand-off's 51); on a desktop it stays at the top of the
@@ -1162,8 +1162,8 @@
       <div class="whybody">
       {#if coarse}Each figure is the median across the {count(d.climate.cells)} areas of the {count(d.climate.records)} in-range records placed only to within {coarse.km}&nbsp;km, each area the mean of the land <Term k="cell">cells</Term> around it, with the <Term k="range">10th–90th percentile span</Term> across those areas under it where it differs. No cold floor or other daily extreme is derived from such records. The typical area, near {d.climate.at.lat}, {d.climate.at.lon}, is the one whose coldest month is nearest the median.
       {:else}Each figure is the median across the {count(d.climate.cells)} grid <Term k="cell">cells</Term> {#if d.climate.seaCells}on land that hold in-range records ({count(d.climate.records)} records in those cells; {d.climate.seaCells} more {d.climate.seaCells === 1 ? 'cell holds' : 'cells hold'} records but no land by the elevation layer, so those records sit at sea and the {d.climate.seaCells === 1 ? 'cell is' : 'cells are'} left out){:else}holding the {count(d.climate.records)} in-range records{/if}, with the <Term k="range">10th–90th percentile span</Term> across those cells under it where it differs. A dash is a month one or more of those cells has no figure for in the grid (a variable CHELSA does not carry there), so no median is taken rather than one over fewer cells. Extremes and elevation were read at <Term k="typicalSpot">a typical spot in the range</Term>, cell {d.climate.cell} ({d.climate.at.lat}, {d.climate.at.lon}).{/if}
-      {#if d.climate.extremes}Over {d.climate.extremes.years} years there: absolute minimum {temp(d.climate.extremes.minAbs, u, 1)}, 1st-percentile night {temp(d.climate.extremes.minP01, u, 1)}, 99th-percentile day {temp(d.climate.extremes.maxP99, u, 1)}.{/if}{#if u === 'us'}{' '}Shown in Fahrenheit and inches; the sources measure in °C and mm.{/if}
-      The small charts under the year are each scaled to this species, from the lowest to the highest figure each draws (its 10th to 90th percentile included), and never tighter than {SPAN_WORDS}. Each prints its scale's two ends at its right edge.
+      {#if d.climate.extremes}Over {d.climate.extremes.years} years there: absolute minimum {temp(d.climate.extremes.minAbs, u, 1)}, 1st-percentile night {temp(d.climate.extremes.minP01, u, 1)}, 99th-percentile day {temp(d.climate.extremes.maxP99, u, 1)}.{/if}{#if u === 'us'}{' '}Shown in Fahrenheit and inches. The sources measure in °C and mm.{/if}
+      Each small chart under the year is scaled to this species, from its lowest figure to its highest (10th to 90th percentile included), and never tighter than {SPAN_WORDS}. The two ends of its scale are printed at its right edge.
       Normals: {srcWords(d.climate.src.normals)}. Across the range: {srcWords(rangeWords(d.climate.src.envelope))}.{#if d.climate.src.extremes}{' '}Extremes: {srcWords(d.climate.src.extremes)}.{/if}{#if d.climate.src.elevation}{' '}Elevation: {srcWords(d.climate.src.elevation, u)}.{/if}
       </div>
     </details>
@@ -1210,7 +1210,7 @@
   {#if d.occurrences.pointsRounded}<p class="wgline" id="points-rounded">The points are shown rounded to {d.occurrences.pointsRounded.deg}° (about 10&nbsp;km), here and in the published file, because CITES lists this plant in Appendix {d.occurrences.pointsRounded.appendix}. Its figures are worked out from the exact records, as GBIF publishes them. <a href="/about/how#cites-points">Why</a></p>{/if}
       <div class="wglist">
     {#if kewArea}<div class="wide" id="kew-area"><b>Range in Kew's words</b>“{kewArea}”<span class="small muted">{' · '}quoted from WCVP, RBG Kew (CC BY 4.0); not derived here</span></div>{/if}
-    {#if kewSpot}<div class="wide" id="kew-spot"><b>Where the climate is read</b>Kew names {kewSpot.named}; the typical spot the habitat's figures are read at is in {kewSpot.place}.<span class="small muted">{' · '}both as their sources give them; neither is moved</span></div>{/if}
+    {#if kewSpot}<div class="wide" id="kew-spot"><b>Where the climate is read</b>Kew names {kewSpot.named}. The typical spot for the habitat's figures is in {kewSpot.place}.<span class="small muted">{' · '}Both are as their sources give them. Neither is moved.</span></div>{/if}
     {#if hybridPlanted}<div class="wide" id="hybrid-planted"><b>A hybrid</b>Some of the records inside Kew's range may be of planted plants, and the habitat's figures are read from every record there.<span class="small muted">{' · '}<a href="/about/how#hybrid-planted">why</a></span></div>{/if}
     {#if viaNote}<div class="wide" id="range-via"><b>Range source</b>{viaNote.text}{#if data.viaPage}{' '}(<a href="/species/{data.viaPage.slug}"><i>{data.viaPage.name}</i></a>, a page of its own here){/if}{#if viaNote.clause}<span class="small muted">{' · '}{viaNote.clause}</span>{/if}</div>{/if}
     {#if d.distribution.ambiguous}<div class="wide"><b>Name not resolved</b>{d.distribution.ambiguous}<span class="small muted">{' · '}WCVP lists this name more than once and authorship did not decide, so no range is attached and nothing is derived from records</span></div>{/if}
@@ -1248,7 +1248,7 @@
   {#if d.centroid}
     <details class="why">
       <summary>How this section is made</summary>
-      <div class="whybody">{rangeWords(markerHow(d.centroid.how))}. Records outside the native range, living specimens and records marked introduced are not used; <a class="help" href="/about/how#records">which records count</a>.</div>
+      <div class="whybody">{rangeWords(markerHow(d.centroid.how))}. Records outside the native range, living specimens and records marked introduced are not used. <a class="help" href="/about/how#records">Which records count</a>.</div>
     </details>
   {/if}
   </Fold>
@@ -1262,7 +1262,7 @@
   <Fold id="s-cultivation" line={d.climate.status === 'ok' ? lines.growing : 'No habitat climate to compare'}>{#snippet heading()}Cultivation{/snippet}
   <!-- Round 210 (the review hand-off's 80, mocks 4a and 4b): four comparisons, the habitat's figures beside the reader's
        site and spaces; the rule-read cards fold under one line below them. -->
-  <p class="secsub">The habitat&rsquo;s figures set beside where you grow it: your site, or a space you keep. Two sets of figures, side by side.</p>
+  <p class="secsub">The habitat&rsquo;s figures beside where you grow it: your location, or one of your spaces. Two sets of figures, side by side.</p>
   <div class="note-slot" data-key={d.key}>
     {#if sheet.arch}
       <!-- The group, as the table lists it and Kew describes the species; no figure: the groups' indoor conventions were
@@ -1307,16 +1307,16 @@
       <details class="why howmade">
         <summary>How this section is made</summary>
         <div class="whybody">
-          {#if d.climate.status === 'ok'}<p class="whyline"><b>The four comparisons.</b> Each sets the habitat&rsquo;s figures (CHELSA V2.1, 1981–2010, across the cells it is recorded in) beside the reader&rsquo;s own: your location&rsquo;s from the same grid, the 0.05° cell holding it; a space&rsquo;s from the figures set on it, or on the nearest space above it. They are the year panel&rsquo;s &ldquo;Compare with&rdquo;, in the same words. Two figures, side by side: nothing here says what the plant needs or does. Your location and your spaces are kept on this device; only the one-degree square around your location is asked of this site.</p>{/if}
-          <p class="whyline">Under &ldquo;The habitat&rsquo;s year, read by rule&rdquo;, each card states this species' habitat figures with their sources, and what two fixed rules read from them; nothing there says what the plant does, wants or tolerates. <a class="help" href="/about/how#year">The rules</a> · <a class="help" href="/glossary">the terms</a>.</p>
+          {#if d.climate.status === 'ok'}<p class="whyline"><b>The four comparisons.</b> Each puts the habitat&rsquo;s figures (CHELSA V2.1, 1981–2010, across the cells it is recorded in) beside your own. Your location&rsquo;s come from the same grid, from the 0.05° cell it falls in. A space&rsquo;s come from the figures set on it, or on the nearest space above it. They are the year panel&rsquo;s &ldquo;Compare with&rdquo;, in the same words. Two figures, side by side: nothing here says what the plant needs or does. Your location and your spaces are kept on this device. Only the one-degree square around your location is asked of this site.</p>{/if}
+          <p class="whyline">Under &ldquo;The habitat&rsquo;s year, read by rule&rdquo;, each card states this species' habitat figures with their sources, and what two fixed rules make of them. Nothing there says what the plant does, wants or tolerates. <a class="help" href="/about/how#year">The rules</a> · <a class="help" href="/glossary">the terms</a>.</p>
           {#each sheetCards as c (c.title)}{#each c.rows as r}<p class="whyline"><b>{c.rows.length > 1 ? r.k : c.title}.</b> {r.why}</p>{/each}{/each}
-          {#if sheet.arch}<p class="whyline"><b>Group.</b> {sheet.arch.why.charAt(0).toUpperCase() + sheet.arch.why.slice(1)}. A group is taken only where Kew's description of the species agrees with the list. The list gives no figure and no advice; the cold floor is the habitat's alone.</p>{/if}
+          {#if sheet.arch}<p class="whyline"><b>Group.</b> {sheet.arch.why.charAt(0).toUpperCase() + sheet.arch.why.slice(1)}. A group is taken only where Kew's description of the species agrees with the list. The list gives no figure and no advice. The cold floor is the habitat's alone.</p>{/if}
         </div>
       </details>
     {/if}
     {#if writeSites.length}
       <!-- Round 201: links only, outside From growers; each a search of that site, so what it holds is not checked here. -->
-      <p class="small writesites" id="where-growers-write"><b>Where growers write about this species:</b> {#each writeSites as w, i (w.id)}{#if i}{' · '}{/if}<a href={w.url} rel="noopener" data-site={w.id}>search {w.who}</a>{/each}. Searches of other sites for this name; what they hold is theirs, and this page takes nothing from them (<a class="help" href="/about/how#where-growers-write">which sites, and why</a>).</p>
+      <p class="small writesites" id="where-growers-write"><b>Where growers write about this species:</b> {#each writeSites as w, i (w.id)}{#if i}{' · '}{/if}<a href={w.url} rel="noopener" data-site={w.id}>search {w.who}</a>{/each}. These are searches of other sites for this name. What they show is theirs, and this page takes nothing from them (<a class="help" href="/about/how#where-growers-write">which sites, and why</a>).</p>
     {/if}
   </div>
   </Fold>
@@ -1350,12 +1350,12 @@
   <div class="mynotes" id="your-notes">
     {#if editingMy}
       <div class="cult">
-        <div class="sum"><b>Your own notes</b> <span class="hint">only you see these, on this device; shown on every plant of this species you own</span></div>
+        <div class="sum"><b>Your own notes</b> <span class="hint">only you see these, on this device. They show on every plant of this species you own</span></div>
         <div class="fields"><textarea id="my-notes" rows="4" bind:value={myDraft}></textarea><div class="end"><button class="btn" onclick={() => (editingMy = false)}>Cancel</button><button class="btn pri" onclick={saveMy}>Save</button></div></div>
       </div>
     {:else if myTaxon?.myNotes}
       <div class="cult">
-        <div class="sum"><b>Your own notes</b> <span class="hint">only you see these, on this device; shown on every plant of this species you own</span></div>
+        <div class="sum"><b>Your own notes</b> <span class="hint">only you see these, on this device. They show on every plant of this species you own</span></div>
         <div class="body">{myTaxon.myNotes}</div><div class="foot"><button class="linkish" onclick={() => openMy(myTaxon?.myNotes ?? '')}>Edit</button></div>
         <!-- Round 265: it reads only the device's notes and draws nothing before they are read, so it loads once they can be
              (its script left the page's first download). -->
@@ -1393,7 +1393,7 @@
         </button>
       {/each}
     </div>
-    {#if myPhotos.length > 12}<p class="faint small">Showing the newest 12 of {myPhotos.length}; the rest are on each plant's page.</p>{/if}
+    {#if myPhotos.length > 12}<p class="faint small">Showing the newest 12 of {myPhotos.length}. The rest are on each plant's page.</p>{/if}
   {/if}
   {#if photos.length}
     <!-- One photograph or many, its credit and the day it was read are said here (round eighty-six; outside review B's 1:
@@ -1511,7 +1511,7 @@
     <div class="notice"><b>{d.upstream['openalex']?.status === 'skipped' ? 'Not asked.' : 'Not checked.'}</b> OpenAlex {notAnswered(d.upstream['openalex']?.status)} when this page was built. Not a statement that no paper names this species.</div>
   {/if}
   {#if papers.length && !litNew}
-    <p class="small muted" style="margin: 0 0 8px">Works whose title or abstract names <i>{d.name.scientific}</i>, most cited first, from OpenAlex (CC0). A mention, not a cultivation source: nothing on this page is drawn from them.</p>
+    <p class="small muted" style="margin: 0 0 8px">Works whose title or abstract names <i>{d.name.scientific}</i>, most cited first, from OpenAlex (CC0). A mention, not a cultivation source: nothing on this page is taken from them.</p>
     {#each allPapers ? papers : papers.slice(0, 3) as p}
       <div class="paper"><a href={p.url} rel="noopener">{p.title}</a><div class="meta">{p.authors?.join(', ')}{p.year ? ` (${p.year})` : ''}{p.venue ? ` · ${p.venue}` : ''}</div></div>
     {/each}
@@ -1537,7 +1537,7 @@
        eighty-seven, stage 2; the sources agent's lines), each linking IUCN's or Species+'s page by the ids the page's own
        Wikidata item gives. -->
   <div class="srclines conserve" id="conservation"><RiskLine risk={d.risk} iucnId={wdValue('P627')} /><CitesLine cites={d.cites} speciesPlusId={wdValue('P2040')} /></div>
-  <p class="small muted derived">Every figure here is derived from public data by a stated rule and names its source; nothing about this species is written for its page by a person or by AI, apart from the marked, credited quotations. <a class="help" href="/about/how#written">How&nbsp;→</a></p>
+  <p class="small muted derived">Every figure here is derived from public data by a stated rule and names its source. Nothing about this species is written for its page by a person or by AI, apart from the marked, credited quotations. <a class="help" href="/about/how#written">How&nbsp;→</a></p>
   <!-- Round 117 (SPECIES 22): the record in a reader's three parts, over "Where this page came from". -->
   <RecordParts {d} />
   <!-- Round 117 (SPECIES 22): how to cite this page, with its build's day and its fingerprint, and its data's address. -->
@@ -1688,7 +1688,7 @@
   /* Round 265 (UX-3's round 109): under 700 px each band holds one row, its own padding inside it; the band's 30 px
      each way was 660 px down a page of rows. */
   @media (max-width: 700px) { .sband { padding: 6px 0; } .actlab { margin-top: 6px; } }
-  .species :global(h2.sec), .species :global(h2.hsec) { margin: 32px 0 8px; font-family: var(--ui); font-size: var(--fs-2xl); font-weight: 600; line-height: 1.2; letter-spacing: 0; text-transform: none; color: var(--ink); }
+  .species :global(h2.sec), .species :global(h2.hsec) { margin: 32px 0 8px; font-family: var(--serif); font-size: var(--fs-2xl); font-weight: 400; line-height: 1.2; letter-spacing: 0; text-transform: none; color: var(--ink); }
   .sband > :global(h2.sec:first-child), .actlab + :global(h2.sec), .sband > :global(:first-child > h2.sec:first-child) { margin-top: 0; }
   /* Round 265: a folding section's heading is in its summary; the fold takes the heading's place in the band's spacing. */
   .species :global(.sfold > summary > h2.sec), .species :global(.sfold > summary > h2.hsec) { margin: 0 0 8px; }

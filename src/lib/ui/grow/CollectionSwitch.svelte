@@ -9,7 +9,7 @@
   const tabs = $derived([
     { href: '/plants', label: 'Plants', n: collection.ready ? collection.accessions.filter((a) => a.status === 'growing').length : null },
     { href: '/places', label: 'Spaces', n: collection.ready ? collection.locations.length : null },
-    { href: '/propagation', label: 'Batches', n: collection.ready ? collection.sowings.filter((s) => s.status === 'active').length : null }
+    { href: '/propagation', label: 'Propagation', n: collection.ready ? collection.sowings.filter((s) => s.status === 'active').length : null }
   ]);
   const at = (href: string) => page.url.pathname === href;
 </script>

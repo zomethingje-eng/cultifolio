@@ -60,7 +60,7 @@ test('r128b 3: a species whose page holds no habitat climate is said so, and not
   // Welwitschia's page is the test server's own, not routed: under a whole gate's three engines on one server its
   // /api/dossier read went unanswered past the default 5 s (merge4's gate, 5 December, Firefox: "Reading its page…",
   // passed on the retry), so the wait is a server read's, as elsewhere.
-  await expect(page.locator('#lens-card')).toContainText('Its page holds no habitat climate, so nothing is compared.', { timeout: 15_000 });
+  await expect(page.locator('#lens-card')).toContainText('Its page has no habitat climate, so nothing is compared.', /* round 268's words */ { timeout: 15_000 });
   await expect(page.locator('#lens-sp-nights')).toHaveCount(0);
 });
 

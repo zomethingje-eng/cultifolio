@@ -6,8 +6,8 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#faf8f3",
+  "theme_color": "#faf8f3",
   "shortcuts": [
     { "name": "Today", "url": "/today", "description": "What needs you, space by space" },
     { "name": "Add a plant", "url": "/plants/new" },

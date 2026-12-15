@@ -233,7 +233,7 @@
   type Col = Array<number | null | undefined>;
   type Yours = { who: string; src: string; day: Col | null; night: Col | null; rain: Col | null; dli: Col | null };
   const yours = $derived.by<Yours | null>(() => {
-    if (lens === 'outdoors' && sm) return { who: 'Yours', src: `your location's figures: CHELSA V2.1, 1981–2010, the 0.05° cell holding your location${siteStore.current?.name ? ` (${siteStore.current.name})` : ''}`, day: sm.map((m) => m.tmax), night: sm.map((m) => m.tmin), rain: sm.map((m) => m.precipMm), dli: null };
+    if (lens === 'outdoors' && sm) return { who: 'Yours', src: `your location's figures: CHELSA V2.1, 1981–2010, the 0.05° cell your location falls in${siteStore.current?.name ? ` (${siteStore.current.name})` : ''}`, day: sm.map((m) => m.tmax), night: sm.map((m) => m.tmin), rain: sm.map((m) => m.precipMm), dli: null };
     if (lens === 'greenhouse' && sp?.floorC != null) return { who: 'Yours', src: `${sp.name}'s own figure, ${sp.floorHeld ? 'the temperature it is held at' : 'the coldest it gets'}, kept on this device`, day: null, night: all12(sp.floorC), rain: null, dli: null };
     if (lens === 'windowsill' && sp && (sp.floorC != null || spaceMol != null)) return { who: 'Yours', src: `${sp.name}'s own figures, kept on this device; its coldest night is set against the habitat's three coolest months`, day: null, night: sp.floorC != null ? winterOnly(sp.floorC) : null, rain: null, dli: spaceMol != null && hasDli ? all12(spaceMol) : null };
     if (lens === 'lights' && sp && spaceMol != null && hasDli) return { who: 'Yours', src: `${sp.name}'s lamp, kept on this device`, day: null, night: null, rain: null, dli: all12(spaceMol) };
@@ -408,13 +408,13 @@
       {:else if siteData === 'loading' || siteData == null}
         <p class="muted">Reading your location's climate…</p>
       {:else if siteData === 'sea'}
-        <p>Your location's cell holds no land climate in the grid (it reads as sea), so there is nothing to set beside the habitat's.</p>
+        <p>Your location's cell has no land climate in the grid (it counts as sea), so there is nothing to put beside the habitat's.</p>
       {:else if siteData === 'unreached'}
         <p>Your location's climate was not reached just now, so nothing is compared. <button type="button" class="linkish" onclick={() => siteTry++}>Try again</button></p>
       {:else}
         {#each lensLines as l (l.k)}<p id="lens-{l.k}">{l.text}</p>{/each}
         {@render where()}
-        <p class="small muted">{CLOSING} Your location's figures: CHELSA V2.1, 1981–2010, the 0.05° cell holding your location{siteStore.current.name ? ` (${siteStore.current.name})` : ''}, drawn dashed; only the one-degree square around it was asked of this site.</p>
+        <p class="small muted">{CLOSING} Your location's figures: CHELSA V2.1, 1981–2010, the 0.05° cell your location falls in{siteStore.current.name ? ` (${siteStore.current.name})` : ''}, drawn dashed. Only the one-degree square around it was asked of this site.</p>
       {/if}
     </div>
   {:else if lens === 'species'}
@@ -426,7 +426,7 @@
       {/if}
       <div role="status">
         {#if spOther === 'loading'}<p class="muted">Reading its page…</p>
-        {:else if spOther === 'none'}<p>Its page holds no habitat climate, so nothing is compared.</p>
+        {:else if spOther === 'none'}<p>Its page has no habitat climate, so nothing is compared.</p>
         {:else if spOther === 'unreached'}<p>Its page was not reached just now, so nothing is compared.</p>
         {:else if oth}
           {#if oS}<p class="small muted" id="lens-sp-shift">{oth.name} grows wild in the other hemisphere: its months are moved six, so each is drawn in its own season.</p>{/if}

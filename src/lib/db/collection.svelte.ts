@@ -2457,7 +2457,7 @@ class Collection {
         // A number given is one this app keeps (round eighty-five; outside review A10): one of 309 digits hung the form.
         const bad = given[i] ? plantNumberProblem(no) : null;
         if (bad) throw new Error(`Plant number ${no.length > 40 ? `${no.slice(0, 40)}…` : no} cannot be used: ${bad}. Pick another.`);
-        if (given[i] && issued.has(no)) throw new Error(`Plant number ${no} is already used. A number is never reused; pick another.`);
+        if (given[i] && issued.has(no)) throw new Error(`Plant number ${no} is already used. A number is never reused. Pick another.`);
         taken.add(no);
         // The kind of name filed with the name it describes (round eighty-seven, M1; `withKindOf`).
         const r: Accession = withKindOf({ status: 'growing', ...a, ...each?.[i], id, acc: no });

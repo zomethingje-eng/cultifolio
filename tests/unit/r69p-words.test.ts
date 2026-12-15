@@ -99,6 +99,7 @@ describe('W6: a 503 with Retry-After "could not be read just now", a bare 5xx "d
     expect(picker).toMatch(/if \(d === 'refused'\) return "The server refused the reference's own search just now";/);
     const home = raw('src/routes/+page.svelte');
     expect(home).toMatch(/searchFailed = \{ kind: r\.kind \?\? 'limited', wait: r\.limited \}/);
-    expect(home).toMatch(/searchFailed\.kind === 'unread' \? 'The catalogue search could not be read just now\.'/);
+    // Round 268 (UX-5 7.3): "the catalogue search" is "the search" on the front page, the same claim.
+    expect(home).toMatch(/searchFailed\.kind === 'unread' \? 'The search could not be read just now\.'/);
   });
 });

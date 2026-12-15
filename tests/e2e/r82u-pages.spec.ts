@@ -170,7 +170,7 @@ test('r82u 7: compare gives the regions\' "+N" and says what each rain total is 
   await page.locator('.found a', { hasText: 'Copiapoa humilis' }).click();
   await expect(page).toHaveURL(/s=copiapoa-cinerea,copiapoa-humilis/);
   await expect(page.locator('.rainnote')).toHaveCount(2);
-  await expect(page.locator('.rainnote').first()).toContainText('is the twelve monthly medians added, the year the rain rule reads');
+  await expect(page.locator('.rainnote').first()).toContainText('is the twelve monthly medians added up, which is the year the rain rule uses'); // round 268's words
   await expect(page.locator('.rainnote').first()).toContainText('"Rain a year" is the median of the range\'s cells\' own yearly totals');
   await expect(page.locator('.row', { hasText: 'Rain a year' }).locator('.cell.fig').first()).toContainText("the median of the range's cells' own yearly totals");
 });

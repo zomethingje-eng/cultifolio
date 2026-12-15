@@ -1,7 +1,8 @@
 /*
  * The three faces (round eighty-seven; the owner's choice of 8 November, in place of Public Sans, Newsreader and DM Mono,
  * which read as a template): Source Sans 3 for all text and every control, its tabular lining figures for every figure in
- * a table; Source Serif 4 italic, with its optical sizes, for the scientific names alone; Source Code Pro for keys and
+ * a table; Source Serif 4 for the scientific names, in italic (and, since round 268, UX-5, for the headings, upright, both
+ * fixed at 400, optical size 14); Source Code Pro for keys and
  * identifiers (a plant's number, a revision, a key) and the "/" hint. All three are Adobe's, under the SIL Open Font
  * Licence 1.1; the files are this site's own, in static/fonts/<family>/ beside each family's OFL.txt (the Latin and
  * Latin-extended subsets as Fontsource cuts them), so a font is asked of this origin and no other (the policy's
@@ -13,9 +14,12 @@
 @font-face { font-family: 'Source Sans 3'; font-style: normal; font-display: swap; font-weight: 200 900; src: url('../../../static/fonts/source-sans-3/source-sans-3-latin-ext-wght-normal.woff2') format('woff2-variations'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: 'Source Sans 3'; font-style: italic; font-display: swap; font-weight: 200 900; src: url('../../../static/fonts/source-sans-3/source-sans-3-latin-wght-italic.woff2') format('woff2-variations'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: 'Source Sans 3'; font-style: italic; font-display: swap; font-weight: 200 900; src: url('../../../static/fonts/source-sans-3/source-sans-3-latin-ext-wght-italic.woff2') format('woff2-variations'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-/* The serif's italic alone: it is set only in italic, so its roman is never asked for. */
-@font-face { font-family: 'Source Serif 4'; font-style: italic; font-display: swap; font-weight: 200 900; src: url('../../../static/fonts/source-serif-4/source-serif-4-latin-opsz-italic.woff2') format('woff2-variations'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: 'Source Serif 4'; font-style: italic; font-display: swap; font-weight: 200 900; src: url('../../../static/fonts/source-serif-4/source-serif-4-latin-ext-opsz-italic.woff2') format('woff2-variations'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+/* The serif at one weight, 400, upright and italic (UX-5, the owner's ruling of 15 December 2026: both faces fixed at 400).
+ * Each file is declared for every weight, so a name inside bold text keeps the 400 and no browser thickens it. */
+@font-face { font-family: 'Source Serif 4'; font-style: normal; font-display: swap; font-weight: 100 900; src: url('../../../static/fonts/source-serif-4/source-serif-4-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Source Serif 4'; font-style: normal; font-display: swap; font-weight: 100 900; src: url('../../../static/fonts/source-serif-4/source-serif-4-latin-ext-400-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Source Serif 4'; font-style: italic; font-display: swap; font-weight: 100 900; src: url('../../../static/fonts/source-serif-4/source-serif-4-latin-400-italic.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Source Serif 4'; font-style: italic; font-display: swap; font-weight: 100 900; src: url('../../../static/fonts/source-serif-4/source-serif-4-latin-ext-400-italic.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: 'Source Code Pro'; font-style: normal; font-display: swap; font-weight: 400; src: url('../../../static/fonts/source-code-pro/source-code-pro-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: 'Source Code Pro'; font-style: normal; font-display: swap; font-weight: 400; src: url('../../../static/fonts/source-code-pro/source-code-pro-latin-ext-400-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 /*
@@ -33,6 +37,8 @@
  *   Source Sans 3 400 over Segoe UI: (418/1000) / (908/2048) = 94.2802%; ascent 1.024 / 0.9428 = 108.6124%, descent
  *     0.4 / 0.9428 = 42.4267%. Its 600 over Segoe UI Semibold (937): 94.2006%; 700 over Bold (973): 93.2399%; its italic
  *     400 (408) over Segoe UI Italic (888): 94.0973%.
+ *   Round 268: the serif's faces are refitted to the fixed files (scripts/dev/fallback-faces.mjs says how); what
+ *   follows is round eighty-seven's, kept for its method.
  *   Source Serif 4 italic 400 at optical size 18 (426) over Georgia Italic (936.5, measured): 93.1605%; ascent 1.036 /
  *     0.93160 = 111.2059%. The serif's width follows its optical size (449 at 12 px, 418 at 20, 400 at 44): the faces are
  *     scaled at 18, within 2.5% of every running-text size, where a name in a sentence decides the line's wrap. Georgia's
@@ -75,16 +81,16 @@
 @font-face { font-family: 'Source Sans 3 Fallback DejaVu'; font-weight: 600 900; src: local('DejaVu Sans Bold'), local('DejaVuSans-Bold'); ascent-override: 137.3782%; descent-override: 53.6634%; line-gap-override: 0%; size-adjust: 74.5388%; }
 @font-face { font-family: 'Source Sans 3 Fallback DejaVu'; font-style: italic; font-weight: 100 500; src: local('DejaVu Sans Oblique'), local('DejaVuSans-Oblique'); ascent-override: 126.875%; descent-override: 49.5605%; line-gap-override: 0%; size-adjust: 80.7094%; }
 @font-face { font-family: 'Source Sans 3 Fallback DejaVu'; font-style: italic; font-weight: 600 900; src: local('DejaVu Sans Bold Oblique'), local('DejaVuSans-BoldOblique'); ascent-override: 142.2315%; descent-override: 55.5592%; line-gap-override: 0%; size-adjust: 71.9953%; }
-@font-face { font-family: 'Source Serif 4 Fallback Georgia'; font-style: italic; font-weight: 100 500; src: local('Georgia Italic'), local('Georgia-Italic'); ascent-override: 111.2059%; descent-override: 35.9594%; line-gap-override: 0%; size-adjust: 93.1605%; }
-@font-face { font-family: 'Source Serif 4 Fallback Georgia'; font-style: italic; font-weight: 600 900; src: local('Georgia Bold Italic'), local('Georgia-BoldItalic'); ascent-override: 124.7634%; descent-override: 40.3434%; line-gap-override: 0%; size-adjust: 83.0372%; }
-@font-face { font-family: 'Source Serif 4 Fallback Times'; font-style: italic; font-weight: 100 500; src: local('Times New Roman Italic'), local('TimesNewRomanPS-ItalicMT'); ascent-override: 99.2719%; descent-override: 32.1005%; line-gap-override: 0%; size-adjust: 104.3598%; }
-@font-face { font-family: 'Source Serif 4 Fallback Times'; font-style: italic; font-weight: 600 900; src: local('Times New Roman Bold Italic'), local('TimesNewRomanPS-BoldItalicMT'); ascent-override: 97.8604%; descent-override: 31.644%; line-gap-override: 0%; size-adjust: 105.8651%; }
-@font-face { font-family: 'Source Serif 4 Fallback Noto'; font-style: italic; font-weight: 100 500; src: local('Noto Serif Italic'), local('NotoSerif-Italic'); ascent-override: 114.0573%; descent-override: 36.8815%; line-gap-override: 0%; size-adjust: 90.8316%; }
-@font-face { font-family: 'Source Serif 4 Fallback Noto'; font-style: italic; font-weight: 600 900; src: local('Noto Serif Bold Italic'), local('NotoSerif-BoldItalic'); ascent-override: 120.9056%; descent-override: 39.0959%; line-gap-override: 0%; size-adjust: 85.6867%; }
-@font-face { font-family: 'Source Serif 4 Fallback Liberation'; font-style: italic; font-weight: 100 500; src: local('Liberation Serif Italic'), local('LiberationSerif-Italic'); ascent-override: 102.0031%; descent-override: 32.9836%; line-gap-override: 0%; size-adjust: 101.5655%; }
-@font-face { font-family: 'Source Serif 4 Fallback Liberation'; font-style: italic; font-weight: 600 900; src: local('Liberation Serif Bold Italic'), local('LiberationSerif-BoldItalic'); ascent-override: 98.694%; descent-override: 31.9136%; line-gap-override: 0%; size-adjust: 104.971%; }
-@font-face { font-family: 'Source Serif 4 Fallback DejaVu'; font-style: italic; font-weight: 100 500; src: local('DejaVu Serif Italic'), local('DejaVuSerif-Italic'); ascent-override: 125.8236%; descent-override: 40.6862%; line-gap-override: 0%; size-adjust: 82.3375%; }
-@font-face { font-family: 'Source Serif 4 Fallback DejaVu'; font-style: italic; font-weight: 600 900; src: local('DejaVu Serif Bold Italic'), local('DejaVuSerif-BoldItalic'); ascent-override: 133.5903%; descent-override: 43.1976%; line-gap-override: 0%; size-adjust: 77.5506%; }
+@font-face { font-family: 'Source Serif 4 Fallback Georgia'; font-weight: 100 900; src: local('Georgia'); ascent-override: 96.4143%; descent-override: 31.1764%; line-gap-override: 0%; size-adjust: 107.4529%; }
+@font-face { font-family: 'Source Serif 4 Fallback Georgia'; font-style: italic; font-weight: 100 900; src: local('Georgia Italic'), local('Georgia-Italic'); ascent-override: 107.4234%; descent-override: 34.7363%; line-gap-override: 0%; size-adjust: 96.4408%; }
+@font-face { font-family: 'Source Serif 4 Fallback Times'; font-weight: 100 900; src: local('Times New Roman'), local('TimesNewRomanPSMT'); ascent-override: 88.0781%; descent-override: 28.4808%; line-gap-override: 0%; size-adjust: 117.6229%; }
+@font-face { font-family: 'Source Serif 4 Fallback Times'; font-style: italic; font-weight: 100 900; src: local('Times New Roman Italic'), local('TimesNewRomanPS-ItalicMT'); ascent-override: 95.8953%; descent-override: 31.0086%; line-gap-override: 0%; size-adjust: 108.0344%; }
+@font-face { font-family: 'Source Serif 4 Fallback Noto'; font-weight: 100 900; src: local('Noto Serif'), local('NotoSerif-Regular'), local('NotoSerif'); ascent-override: 101.0995%; descent-override: 32.6914%; line-gap-override: 0%; size-adjust: 102.4733%; }
+@font-face { font-family: 'Source Serif 4 Fallback Noto'; font-style: italic; font-weight: 100 900; src: local('Noto Serif Italic'), local('NotoSerif-Italic'); ascent-override: 110.1778%; descent-override: 35.627%; line-gap-override: 0%; size-adjust: 94.0299%; }
+@font-face { font-family: 'Source Serif 4 Fallback Liberation'; font-weight: 100 900; src: local('Liberation Serif'), local('LiberationSerif'); ascent-override: 88.0781%; descent-override: 28.4808%; line-gap-override: 0%; size-adjust: 117.6229%; }
+@font-face { font-family: 'Source Serif 4 Fallback Liberation'; font-style: italic; font-weight: 100 900; src: local('Liberation Serif Italic'), local('LiberationSerif-Italic'); ascent-override: 98.5336%; descent-override: 31.8617%; line-gap-override: 0%; size-adjust: 105.1418%; }
+@font-face { font-family: 'Source Serif 4 Fallback DejaVu'; font-weight: 100 900; src: local('DejaVu Serif'), local('DejaVuSerif'); ascent-override: 111.529%; descent-override: 36.0639%; line-gap-override: 0%; size-adjust: 92.8906%; }
+@font-face { font-family: 'Source Serif 4 Fallback DejaVu'; font-style: italic; font-weight: 100 900; src: local('DejaVu Serif Italic'), local('DejaVuSerif-Italic'); ascent-override: 121.5439%; descent-override: 39.3023%; line-gap-override: 0%; size-adjust: 85.2367%; }
 @font-face { font-family: 'Source Code Pro Fallback Consolas'; src: local('Consolas'); ascent-override: 90.168%; descent-override: 25.0161%; line-gap-override: 0%; size-adjust: 109.1297%; }
 @font-face { font-family: 'Source Code Pro Fallback Menlo'; src: local('Menlo Regular'), local('Menlo-Regular'), local('Menlo'); ascent-override: 98.7363%; descent-override: 27.3933%; line-gap-override: 0%; size-adjust: 99.6594%; }
 @font-face { font-family: 'Source Code Pro Fallback Liberation'; src: local('Liberation Mono'), local('LiberationMono'); ascent-override: 98.416%; descent-override: 27.3044%; line-gap-override: 0%; size-adjust: 99.9837%; }
@@ -102,12 +108,12 @@
  * 4 px. --sunk is a placeholder's ground and a pressed row's, the one fill the look keeps.
  */
 :root {
-  --bg: #ffffff; --ink: #1b1d1c; --ink2: #4a4842; --mut: #6b685f;
-  --rule: #d9d6cf; --rule2: #ebebe8; --edge: #949086; --kbd: #cfcbc1; --field: #fff;
+  --bg: #faf8f3; --ink: #1b1d1c; --ink2: #55534c; --mut: #706d64;
+  --rule: #e2ded3; --rule2: #ebe7de; --edge: #bdb9ad; --kbd: #cfcbc1; --field: #fff;
   --link: #1d5c45; --hov: #123d2e;
-  --card: var(--bg); --sunk: #f3f2ee; --ink3: var(--mut); --line: var(--rule);
-  --accent: var(--link); --accent-soft: #e4eee8; --on-accent: #fff;
-  --warm: #a8702a; --warm-soft: #f7ecdc; --warn: var(--warm);
+  --card: #ffffff; --sunk: #f1eee6; --ink3: var(--mut); --line: var(--rule);
+  --accent: var(--link); --accent-soft: #eaf2ed; --on-accent: #fff;
+  --warm: #a8702a; --warm-soft: #fbf1e8; --warnline: #e3cdb9; --warn: var(--warm);
   --cool: #3f6d8c; --cool-soft: #e4eef4;
   --bad: #a3402f; --bad-soft: #fbeae7;
   --map-sea: #d3e1e7; --map-land: #e7e2d4; --map-coast: #a89f8d;
@@ -136,8 +142,8 @@
   /* Round 154: the bands a section sits on, the card, and the six measures' colours (each 4.5:1 or more as text on the
      card and on its band, in both themes; a colour never carries meaning alone). */
   --band-plain: var(--bg); --band-sunk: var(--sunk); --band-cool: #f1f5f8; --band-green: #f2f5f0; --band-warm: #faf6ee;
-  --card-bg: #ffffff; --card-sh: 0 1px 2px rgba(20, 22, 21, 0.08), 0 0 0 1px rgba(20, 22, 21, 0.04); --r-card: 10px; --r-ctl: 8px;
-  --m-cold: #2f6690; --m-heat: #b04a22; --m-rain: #1d7375; --m-light: #806009; --m-air: #6b5f96; --m-ground: #6f5d3c;
+  --card-bg: #ffffff; --card-sh: none; --r-card: 14px; --r-ctl: 8px;
+  --m-cold: #2c6e9b; --m-heat: #b54d28; --m-rain: #1d7974; --m-light: #916412; --m-air: #63668f; --m-ground: #7c6046;
   --pad-section: 44px;
   /* The look's 14 px (a table's sources, the browse rail and its tools), in rem like the rest: the stage-2 sections and
      the browse pages were set in px and stayed 12 to 14 px when the reader's text was 200% (the review of stage 2's
@@ -156,34 +162,34 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #141615; --ink: #e8e6e1; --ink2: #c3bfb6; --mut: #a19d94;
-    --rule: #3a3d3b; --rule2: #2c2f2d; --edge: #6b6e6b; --kbd: #4a4d4a; --field: #1d201e;
-    --link: #8fcfb0; --hov: #b5e3cc;
-    --sunk: #1d201e;
-    --accent-soft: #1a2a23; --on-accent: #141615;
-    --warm: #d3a05e; --warm-soft: #2e2718;
+    --bg: #131614; --ink: #ecebe4; --ink2: #aaa79c; --mut: #8f8c82;
+    --rule: #2f3430; --rule2: #262a27; --edge: #4a504b; --kbd: #4a4d4a; --field: #1b1f1c;
+    --link: #7fcaa8; --hov: #a9dec5;
+    --card: #1b1f1c; --sunk: #181b19;
+    --accent-soft: #1a2e26; --on-accent: #131614;
+    --warm: #d3a05e; --warm-soft: #2f211a; --warnline: #5a3a2a;
     --cool: #7fb0cd; --cool-soft: #1a2833;
     --bad: #e08a76; --bad-soft: #31201c;
     --map-sea: #15201f; --map-land: #2e3630; --map-coast: #5b6862;
     --warm-ink: #e0b57c;
-    --band-cool: #172027; --band-green: #18201a; --band-warm: #221e17; --card-bg: #232725; --card-sh: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04);
-    --m-cold: #8bb8d6; --m-heat: #eb9a76; --m-rain: #70c4c4; --m-light: #dcbb5f; --m-air: #b4a8de; --m-ground: #c9b48c;
+    --band-cool: #172027; --band-green: #18201a; --band-warm: #221e17; --card-bg: #1b1f1c; --card-sh: none;
+    --m-cold: #74b4e0; --m-heat: #ec8a66; --m-rain: #52c4bd; --m-light: #dcab4e; --m-air: #a6a9d6; --m-ground: #c6a084;
     color-scheme: dark;
   }
 }
 :root[data-theme='dark'] {
-  --bg: #141615; --ink: #e8e6e1; --ink2: #c3bfb6; --mut: #a19d94;
-  --rule: #3a3d3b; --rule2: #2c2f2d; --edge: #6b6e6b; --kbd: #4a4d4a; --field: #1d201e;
-  --link: #8fcfb0; --hov: #b5e3cc;
-  --sunk: #1d201e;
-  --accent-soft: #1a2a23; --on-accent: #141615;
-  --warm: #d3a05e; --warm-soft: #2e2718;
+  --bg: #131614; --ink: #ecebe4; --ink2: #aaa79c; --mut: #8f8c82;
+  --rule: #2f3430; --rule2: #262a27; --edge: #4a504b; --kbd: #4a4d4a; --field: #1b1f1c;
+  --link: #7fcaa8; --hov: #a9dec5;
+  --card: #1b1f1c; --sunk: #181b19;
+  --accent-soft: #1a2e26; --on-accent: #131614;
+  --warm: #d3a05e; --warm-soft: #2f211a; --warnline: #5a3a2a;
   --cool: #7fb0cd; --cool-soft: #1a2833;
   --bad: #e08a76; --bad-soft: #31201c;
   --map-sea: #15201f; --map-land: #2e3630; --map-coast: #5b6862;
   --warm-ink: #e0b57c;
-  --band-cool: #172027; --band-green: #18201a; --band-warm: #221e17; --card-bg: #232725; --card-sh: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04);
-  --m-cold: #8bb8d6; --m-heat: #eb9a76; --m-rain: #70c4c4; --m-light: #dcbb5f; --m-air: #b4a8de; --m-ground: #c9b48c;
+  --band-cool: #172027; --band-green: #18201a; --band-warm: #221e17; --card-bg: #1b1f1c; --card-sh: none;
+  --m-cold: #74b4e0; --m-heat: #ec8a66; --m-rain: #52c4bd; --m-light: #dcab4e; --m-air: #a6a9d6; --m-ground: #c6a084;
   color-scheme: dark;
 }
 @media (max-width: 700px) { :root { --tap: 40px; --fs-2xl: 1.25rem; --fs-figure: 1.25rem; --fs-name: 1.875rem; --pad-section: 30px; } } /* a narrow window is likely a finger even when the pointer says not */
@@ -324,11 +330,11 @@ a.tap, button.tap { display: inline-block; padding: 8px 2px; margin: -8px -2px; 
    tiles in mono; fact grids; cards for anything you read.
    ===================================================================== */
 .kick { font-size: var(--fs-xs); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink3); font-weight: 700; }
-h1.sci { font-family: var(--serif); font-style: italic; font-size: 2rem; line-height: 1.14; font-weight: 600; letter-spacing: -0.015em; overflow-wrap: anywhere; }
+h1.sci { font-family: var(--serif); font-style: italic; font-size: 2rem; line-height: 1.14; font-weight: 400; letter-spacing: -0.015em; overflow-wrap: anywhere; }
 .azrow .nm, .tile .nm { overflow-wrap: anywhere; }
 h1.sci i { font-style: italic; }
 h1.sci .auth { font-family: var(--ui); font-style: normal; font-size: var(--fs-md); color: var(--ink3); font-weight: 400; letter-spacing: 0; } /* wraps within itself at 320 px (round eighty-six; P4) */
-h1.q, h3.q { font-family: var(--serif); font-size: 2rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.15; margin: 0 0 14px; }
+h1.q, h3.q { font-family: var(--serif); font-size: 2rem; font-weight: 400; letter-spacing: -0.01em; line-height: 1.15; margin: 0 0 14px; }
 .vern { font-size: var(--fs-md); color: var(--ink2); margin: 5px 0 0; }
 h2.sec { font-size: var(--fs-xs); letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink3); font-weight: 700; margin: var(--section-gap) 0 8px; font-family: var(--ui); scroll-margin-top: 108px; /* under the top bar and the sticky section row */ }
 h2.sec:first-child { margin-top: 14px; }
@@ -401,7 +407,7 @@ nav.tabs a.on { background: var(--ink); color: var(--bg); }
 .cult .none { color: var(--ink3); font-style: italic; padding: 14px 17px; font-family: var(--serif); font-size: var(--fs-base); }
 .cult .foot { padding: 0 17px 12px; font-size: var(--fs-sm); color: var(--ink3); }
 .paper { background: var(--card); border-radius: var(--r); box-shadow: var(--sh); padding: 13px 16px; margin-bottom: 9px; }
-.paper a { font-weight: 600; font-size: var(--fs-base); line-height: 1.35; font-family: var(--serif); color: var(--ink); }
+.paper a { font-weight: 400; font-size: var(--fs-base); line-height: 1.35; font-family: var(--serif); color: var(--ink); }
 .paper a:hover { color: var(--accent); }
 .paper .meta { font-size: var(--fs-sm); color: var(--ink3); margin-top: 4px; }
 .links { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 4px; }
@@ -454,7 +460,7 @@ nav.tabs a.on { background: var(--ink); color: var(--bg); }
 .tile:hover .im img { transform: scale(1.04); }
 .tile .im.ph { display: flex; align-items: center; justify-content: center; color: var(--ink3); font-family: var(--mono); font-size: var(--fs-xs); text-align: center; padding: 0 8px; line-height: 1.4; }
 .tile .tx { padding: 10px 12px 12px; }
-.tile .nm { font-family: var(--serif); font-style: italic; font-size: var(--fs-base); line-height: 1.25; font-weight: 600; }
+.tile .nm { font-family: var(--serif); font-style: italic; font-size: var(--fs-base); line-height: 1.25; font-weight: 400; }
 .tile .nm i { font-style: italic; }
 .tile .fam { font-size: var(--fs-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink3); font-weight: 700; margin-top: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tile .fig { font-family: var(--mono); font-size: var(--fs-xs); color: var(--ink2); margin-top: 5px; display: flex; align-items: center; gap: 6px; }
@@ -470,7 +476,7 @@ nav.tabs a.on { background: var(--ink); color: var(--bg); }
 .azrow:hover { background: var(--card); box-shadow: var(--sh); text-decoration: none; color: inherit; }
 .azrow .im { width: 40px; height: 40px; border-radius: var(--r-sm); flex: none; background: var(--sunk); overflow: hidden; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: var(--fs-xs); color: var(--ink3); }
 .azrow .im img { width: 100%; height: 100%; object-fit: cover; }
-.azrow .nm { font-family: var(--serif); font-style: italic; font-size: var(--fs-base); font-weight: 600; line-height: 1.25; }
+.azrow .nm { font-family: var(--serif); font-style: italic; font-size: var(--fs-base); font-weight: 400; line-height: 1.25; }
 .azrow .nm i { font-style: italic; }
 .azrow .fam { font-size: var(--fs-xs); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink3); font-weight: 700; margin-top: 2px; }
 .azrow.accrow .fam { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; text-transform: none; letter-spacing: 0; font-weight: 400; font-size: var(--fs-sm); color: var(--ink2); }
@@ -722,7 +728,7 @@ html[data-grower]:not([data-ready]) :is(.headwrap, #welcome, .featured, section.
    rules above keep their places and their reasons; these restate how they
    are drawn, after them, so the cascade takes these.
    ===================================================================== */
-/* Headings in the text face: the serif is the scientific names' alone. */
+/* Headings in the text face here; round 268's layer at the end sets h1, h2 and the section heads in the serif at 400. */
 h1, h2, h3, h4 { font-family: var(--ui); }
 h1 { font-weight: 400; font-size: 2rem; line-height: 1.2; letter-spacing: 0; }
 h2 { font-weight: 400; font-size: 1.25rem; line-height: 1.25; } /* round 190 (76.20): display sizes 50, 44, 32, 26, 20 */
@@ -732,7 +738,7 @@ h2 { font-weight: 400; font-size: 1.25rem; line-height: 1.25; } /* round 190 (76
 /* The Latin of a name in the serif's italic; a rank word ("var.", "subsp."), a cultivar and the author stay in the text
    face, upright, as botanical convention sets them (SpeciesName marks the italic parts; round eighty-five, W12). The
    containers that hold a SpeciesName are set in the text face, so its upright parts are upright: the serif has no roman. */
-.sciname i, i.sciname, .hitrow .im .ini { font-family: var(--serif); font-style: italic; font-optical-sizing: auto; }
+.sciname i, i.sciname, .hitrow .im .ini { font-family: var(--serif); font-style: italic; }
 h1.sci, .tile .nm, .azrow .nm { font-family: var(--ui); font-style: normal; }
 /* Every figure in a table or a row of figures: tabular, lining, in the text face, never a monospace. */
 table, .seccount, .card .val, .grouphead .st, .tile .fig, .azrow .fig, .tlrow .d, .secrule .n, .chipbtn .n, .mwords .mscale, .num { font-variant-numeric: var(--figs); }
@@ -936,3 +942,38 @@ img.cf-in { animation: cf-fadein 150ms ease-out; }
 main.measure :where(p, dd, ul:not([class]) > li, ol:not([class]) > li) { max-width: 72ch; }
 .srclines, .credits:not(footer) { max-width: 78ch; }
 footer.credits p { max-width: 90ch; }
+
+/* =====================================================================
+   Round 268: UX-5's look (part 2; the owner approved boards 26 to 30, the palette on 15 December). The tokens above
+   carry the palette, light and dark; these restate the shapes after every earlier rule, so the cascade takes them.
+   Nothing here moves a block: the pages' layouts are rounds 269 to 275.
+   ===================================================================== */
+/* A card: the card colour, a one-pixel line, a 14 px corner, no shadow (a sheet alone has one). */
+.card, .emptybox { background: var(--card-bg); border: 1px solid var(--rule); border-radius: var(--r-card); box-shadow: none; }
+/* Buttons: the main one filled in green; the others the card's colour inside a 1.5 px ink edge. */
+.btn { border: 1.5px solid var(--ink); background: var(--card); color: var(--ink); border-radius: 9px; }
+.btn:hover { border-color: var(--ink); color: var(--ink); background: var(--sunk); }
+.btn.primary, .btn.pri { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.primary:hover, .btn.pri:hover { background: color-mix(in srgb, var(--accent) 86%, var(--ink)); border-color: color-mix(in srgb, var(--accent) 86%, var(--ink)); color: var(--on-accent); }
+/* Water is the rain colour, and the rain colour is Water's alone among the buttons: outlined in a list row, filled on a
+   plant's record, in Select and on Today's Done. Green is never Water. */
+.btn.water, .btn.pri.water { background: var(--m-rain); border-color: var(--m-rain); color: var(--on-accent); }
+.btn.water:hover, .btn.pri.water:hover { background: color-mix(in srgb, var(--m-rain) 86%, var(--ink)); border-color: color-mix(in srgb, var(--m-rain) 86%, var(--ink)); color: var(--on-accent); }
+.btn.wbtn { border-color: var(--m-rain); color: var(--m-rain); background: var(--card); }
+.btn.wbtn:hover { background: var(--sunk); color: var(--m-rain); border-color: var(--m-rain); }
+/* Chips: a pill with the rule's edge on the card's colour; a filter that is on is filled in ink. */
+.chipbtn { border: 1px solid var(--edge); background: var(--card); }
+.seg { background: var(--card); }
+/* Fields: 48 px, a 1.5 px ink edge and a 10 px corner; an empty field that is not required takes the rule's edge. */
+.field input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']), .field select, .field textarea, .searchbar { border: 1.5px solid var(--ink); border-radius: 10px; background: var(--field); }
+.field input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']), .field select, .searchbar { min-height: 48px; }
+.field input:not([required]):placeholder-shown, .field textarea:not([required]):placeholder-shown, .searchbar:placeholder-shown { border-color: var(--edge); }
+.field input:focus, .field textarea:focus, .field select:focus, .searchbar:focus { border-color: var(--ink); }
+/* A label in small capitals: 12 px, 600, spaced a tenth of an em. */
+.eyebrow, .kick, .toollab, .sechead { font-size: 0.75rem; letter-spacing: 0.1em; font-weight: 600; }
+/* A figure is heavier than its label. */
+.card .val { font-weight: 600; }
+/* Headings: h1, h2 and a section's or a card's title in the upright serif at 400 (UX-5 2.2). A plant's name keeps its
+   italic (`.sciname i`); the species name's h1 keeps the sans for its author and the italic serif for the name. Labels set
+   as small capitals stay the sans. */
+h1, h2, h1.q, h2.q, h3.q, h2.sec, .secrule h2, .grouphead h2 { font-family: var(--serif); font-style: normal; font-weight: 400; letter-spacing: 0; }

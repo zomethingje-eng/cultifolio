@@ -67,7 +67,8 @@ describe('r165a: the small charts\' scale', () => {
     const record = src('docs/REVIEW-ROUND-166.md');
     for (const w of ['7 h', '20 points', '1.2 kPa', '3.5 m/s', '50 points']) expect(record).toContain(w);
     // Round 186 (71.12): "wider scale" gone, each chart printing its scale's two ends.
-    expect(src('src/routes/species/[slug]/+page.svelte')).toContain("never tighter than {SPAN_WORDS}. Each prints its scale's two ends at its right edge.");
+    // Round 268 (UX-5 7.3, the owner's list of 15 December): the species page's sentence reworded, the same claim.
+    expect(src('src/routes/species/[slug]/+page.svelte')).toContain("never tighter than {SPAN_WORDS}. The two ends of its scale are printed at its right edge.");
     expect(src('src/routes/about/how/+page.svelte')).toContain("Each is never tighter than a set span: {SPAN_WORDS}. Each prints its scale's two ends at its right edge");
   });
 

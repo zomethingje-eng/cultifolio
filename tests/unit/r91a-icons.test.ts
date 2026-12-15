@@ -36,7 +36,7 @@ describe('r91a: the icon files', () => {
     ]);
     for (const i of manifest.icons) expect(png(APP + i.src.slice(1)).size, i.src).toBe(i.sizes);
     // What does not change: the manifest's colours.
-    expect([manifest.theme_color, manifest.background_color]).toEqual(['#ffffff', '#ffffff']); // the pages' own bar colour since round 179 (the review hand-off's 74.9; #1d5c45, the link green, before)
+    expect([manifest.theme_color, manifest.background_color]).toEqual(['#faf8f3', '#faf8f3']); // the pages' own bar colour since round 179 (the review hand-off's 74.9; #1d5c45, the link green, before); paper since round 268 (UX-5 2.1; #ffffff before)
   });
 
   it('the apple-touch icon is a 180 px PNG of its own', () => {

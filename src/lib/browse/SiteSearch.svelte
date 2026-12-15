@@ -163,7 +163,7 @@
       if (n !== asked) return; // a later query is on its way
       browse = b;
       species = Array.isArray(s) ? s : null;
-      note = s === null ? 'The reference could not be reached, so no species are listed.' : Array.isArray(s) && !s.length && !b.length && !s.held && !s.narrow ? NONE(text) : !Array.isArray(s) ? `The search is resting for this address; try again in ${Math.max(1, Math.round(s.limited / 60))} minute${Math.round(s.limited / 60) > 1 ? 's' : ''}.` : s.narrow ? narrowSentence(text) : searchedSentence(text, s, s);
+      note = s === null ? 'The reference could not be reached, so no species are listed.' : Array.isArray(s) && !s.length && !b.length && !s.held && !s.narrow ? NONE(text) : !Array.isArray(s) ? `Too many searches from this network. Try again in ${Math.max(1, Math.round(s.limited / 60))} minute${Math.round(s.limited / 60) > 1 ? 's' : ''}.` : s.narrow ? narrowSentence(text) : searchedSentence(text, s, s);
       busy = false;
       active = -1;
       answeredFor = text;

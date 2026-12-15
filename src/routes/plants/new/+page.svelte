@@ -405,7 +405,7 @@
 {#snippet no(n: string)}{#if collection.ready}<span class="accno">{n}</span>{:else}<span class="accno pending"><span class="dots">…</span><span class="room" aria-hidden="true">0000-0000</span></span>{/if}{/snippet}
 <form class="form" onsubmit={save}>
   <PageHead title="Add a plant" kick="My plants" places={false}>
-    {#snippet subline()}{#if countN > 1}{#if useOwnNumber && ownNumber.trim()}The first will be numbered <span class="accno">{ownNumber.trim()}</span>, the rest from {@render no(nextNo)}.{:else}They will be numbered from {@render no(nextNo)}, one each.{/if}{:else}It will be numbered {#if useOwnNumber && ownNumber}<span class="accno">{ownNumber}</span>{:else}{@render no(nextNo)}{/if}.{/if} A number is never reused; its year is the year acquired.{/snippet}
+    {#snippet subline()}{#if countN > 1}{#if useOwnNumber && ownNumber.trim()}The first will be numbered <span class="accno">{ownNumber.trim()}</span>, the rest from {@render no(nextNo)}.{:else}They will be numbered from {@render no(nextNo)}, one each.{/if}{:else}It will be numbered {#if useOwnNumber && ownNumber}<span class="accno">{ownNumber}</span>{:else}{@render no(nextNo)}{/if}.{/if} A number is never reused. Its year is the year acquired.{/snippet}
   </PageHead>
   <!-- In the example: the plant joins it and goes with it; "Keep it as my own" leaves with everything typed, the place included, and no "Leave site?" (round sixty-seven; triage-66 V1; round sixty-nine, triage-68 X3). -->
   <ExampleAddLine what="plant" draft={draftOf} hold={(on) => (saved = on)} />
@@ -417,7 +417,7 @@
   {#if nameMsg}<p class="small bad" id="f-species-need" role="alert">{nameMsg}</p>{/if}
   <details class="namehelp"><summary class="faint">How to write cultivars and hybrids</summary><p class="faint small">A cultivar after its species (<i>Monstera deliciosa</i> 'Thai Constellation'), or after its genus when the species is not known (<i>Echeveria</i> 'Blue Curls'). A hybrid as the cross (<i>Paphiopedilum rothschildianum</i> × <i>philippinense</i>), or the genus and × when the parents are not known (<i>Echeveria</i> × 'Blue Curls').</p><!-- a cultivar under a genus is a cultivar, never a hybrid (round eighty-four; review-w W5) --></details>
   {#if kind === 'hybrid'}
-    <label class="field"><span>Parentage <span class="faint">(if known)</span></span><input id="f-parentage" type="text" bind:value={parentage} placeholder="Seed parent × pollen parent" /><span class="faint small">The plant is filed under the genus; its parents' species pages carry the biology. A hybrid has no habitat of its own, so the climate-derived cultivation rows do not apply to it.</span></label>
+    <label class="field"><span>Parentage <span class="faint">(if known)</span></span><input id="f-parentage" type="text" bind:value={parentage} placeholder="Seed parent × pollen parent" /><span class="faint small">The plant is filed under the genus. Its parents' species pages carry the biology. A hybrid has no habitat of its own, so the climate-derived cultivation rows do not apply to it.</span></label>
   {/if}
 
   <div class="two">
@@ -459,7 +459,7 @@
         <option value="fn">Cultivated seed (Fn)</option>
         <option value="veg">Vegetative</option>
       </select>
-      <span class="faint small">Not sure? Leave it as not stated; a field number is kept either way.</span>
+      <span class="faint small">Not sure? Leave it as not stated. A field number is kept either way.</span>
     </label>
     <label class="field"><span>Form</span>
       <select id="f-form" bind:value={sourceForm}>
@@ -474,7 +474,7 @@
   </div>
 
   <div class="two">
-    <label class="field"><span>Last watered <span class="faint">(if you know)</span></span><input id="f-watered" type="date" bind:value={lastWatered} oninput={() => (waterMsg = '')} aria-invalid={!!waterMsg} aria-describedby={waterMsg ? 'f-watered-bad' : 'f-watered-hint'} /><span class="faint small" id="f-watered-hint">Today counts from this day; kept for the next plant.</span>{#if waterMsg}<span class="bad small" id="f-watered-bad">{waterMsg}</span>{/if}</label>
+    <label class="field"><span>Last watered <span class="faint">(if you know)</span></span><input id="f-watered" type="date" bind:value={lastWatered} oninput={() => (waterMsg = '')} aria-invalid={!!waterMsg} aria-describedby={waterMsg ? 'f-watered-bad' : 'f-watered-hint'} /><span class="faint small" id="f-watered-hint">Today counts from this day. With Add another, it stays filled in for the next plant.</span>{#if waterMsg}<span class="bad small" id="f-watered-bad">{waterMsg}</span>{/if}</label>
     <label class="field"><span>How many</span><input id="f-count" type="number" inputmode="numeric" min="1" max="200" step="1" bind:value={count} /><span class="faint small">Each gets its own number.{#if numberOrNull(count) != null && numberOrNull(count) !== countN} {countN === 1 ? 'One plant' : `${countN} plants`} will be added.{/if}</span></label>
   </div>
 
@@ -511,7 +511,7 @@
   <!-- data-cover: a bar pinned over the page's foot, which the species list stops above (round eighty-five; outside review A16b). -->
   <!-- Round 181 (75.10): where the plant is kept, said above the form's buttons: under the heading it pushed the name
        field down a line, and on a short phone screen with the keyboard up the list of names had no room left (r85k 6). -->
-  <p class="small muted" id="add-device">Your plants are kept on this device; no account is needed (<a href="/about/privacy">what the site knows</a>).</p>
+  <p class="small muted" id="add-device">Your plants are kept on this device. No account is needed (<a href="/about/privacy">what the site knows</a>).</p>
   <div class="actions sticky" class:loose={actsLoose} bind:this={actsEl} data-cover="bottom">
     <span class="sr" role="status">{addStatus}</span>
     <button class="btn pri add" type="submit" onclick={() => (addAnother = false)} disabled={!formReady || busy || checking || saved || ownTaken || !!ownBad}>{checking ? 'Checking the name…' : busy ? 'Adding…' : nameArmed ? `Add${countN > 1 ? ` ${countN}` : ''} as typed` : `Add${countN > 1 ? ` ${countN} plants` : ''}`}</button>

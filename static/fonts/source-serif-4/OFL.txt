@@ -1,5 +1,9 @@
 Source Serif 4, version 4.004: © 2014-2021 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name 'Source'.
-Files here: the Latin and Latin-extended subsets of the variable italic (weight and optical-size axes), as @fontsource-variable/source-serif-4 5.3.1 cuts them.
+Files here: the Latin and Latin-extended subsets of the upright and the italic at weight 400 (Adobe's static cut, version 4.004), as @fontsource/source-serif-4 5.3.2 cuts them, fetched from cdn.jsdelivr.net/npm/@fontsource/source-serif-4@5.3.2/files/ on 15 December 2026 (UTC). SHA-256:
+  02194deb92d3975dd30e11a3824a1f1db32b48c93654e60560cb81ce8e7b5f95  source-serif-4-latin-400-normal.woff2
+  78ff74ea29d0cc5594ff9efd5c0a30911691b89e9021e7bcf118b95e285e007f  source-serif-4-latin-ext-400-normal.woff2
+  882b7c150c29f29d4f8daae6b8dcae8662aac7f28ca34b34615305154136ecfd  source-serif-4-latin-400-italic.woff2
+  d06253118f11f443e5799217c5ecaf55f68a1681115fa3a1d947e8ca288e7b8c  source-serif-4-latin-ext-400-italic.woff2
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

@@ -18,20 +18,30 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const css = readFileSync('src/lib/ui/theme.css', 'utf8');
-/** The declarations of the last top-level rule whose selector list is exactly `sel`. */
+/**
+ * The declarations of every top-level rule whose selector list is exactly `sel`, later ones over earlier, as the cascade
+ * reads them (round 268: its layer at the end of the theme restates some properties of a rule and leaves the rest; the
+ * last rule alone was read before).
+ */
 const rule = (sel: string): Record<string, string> => {
-  const at = css.lastIndexOf(`\n${sel} {`);
+  const out: Record<string, string> = {};
+  let at = css.indexOf(`\n${sel} {`);
   expect(at, sel).toBeGreaterThan(0);
-  const body = css.slice(css.indexOf('{', at) + 1, css.indexOf('}', at));
-  return Object.fromEntries(body.split(';').map((d) => d.trim()).filter(Boolean).map((d) => [d.slice(0, d.indexOf(':')).trim(), d.slice(d.indexOf(':') + 1).trim()]));
+  for (; at >= 0; at = css.indexOf(`\n${sel} {`, at + 1)) {
+    const body = css.slice(css.indexOf('{', at) + 1, css.indexOf('}', at));
+    for (const d of body.split(';').map((x) => x.trim()).filter(Boolean)) out[d.slice(0, d.indexOf(':')).trim()] = d.slice(d.indexOf(':') + 1).trim();
+  }
+  return out;
 };
 
 describe('r190a 1: a section title on a tool page', () => {
   it('18 px, 600, sentence case, the ink; folded 17 px; capitals only for the labels', () => {
     expect(rule('.secrule h2, .secrule h4')).toMatchObject({ 'font-size': 'var(--fs-lg)', 'font-weight': '600', 'text-transform': 'none', color: 'var(--ink)', 'letter-spacing': '0' });
+    // Round 268 (UX-5 2.2): a section's h2 is the serif at 400; its h4 keeps the rule above.
+    expect(rule('h1, h2, h1.q, h2.q, h3.q, h2.sec, .secrule h2, .grouphead h2')).toMatchObject({ 'font-family': 'var(--serif)', 'font-style': 'normal', 'font-weight': '400', 'letter-spacing': '0' });
     expect(css).toMatch(/--fs-lg: 1\.125rem/);
     expect(rule('summary.secrule h2, summary.secrule h4')).toMatchObject({ 'font-size': '1.0625rem', color: 'var(--ink)' });
-    expect(rule('.eyebrow, .kick, .toollab, .sechead')).toMatchObject({ 'text-transform': 'uppercase', 'font-size': 'var(--fs-head)' });
+    expect(rule('.eyebrow, .kick, .toollab, .sechead')).toMatchObject({ 'text-transform': 'uppercase', 'font-size': '0.75rem', 'letter-spacing': '0.1em', 'font-weight': '600' }); // round 268 (UX-5 2.2)
   });
 });
 
@@ -42,11 +52,12 @@ const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((
 describe('r190a 2: the dark card', () => {
   const dark = css.slice(css.indexOf(":root[data-theme='dark'] {"), css.indexOf('}', css.indexOf(":root[data-theme='dark'] {")));
   const v = (name: string) => new RegExp(`--${name}: (#[0-9a-f]{6})`).exec(dark)![1];
-  it('#232725, lighter than the sunk band, in both ways the dark theme is chosen', () => {
-    expect(v('card-bg')).toBe('#232725');
-    expect(v('sunk')).toBe('#1d201e');
+  // Round 268 (UX-5 2.1, board 30): the dark card #1b1f1c over the sunk band #181b19 (#232725 and #1d201e before).
+  it('#1b1f1c, lighter than the sunk band, in both ways the dark theme is chosen', () => {
+    expect(v('card-bg')).toBe('#1b1f1c');
+    expect(v('sunk')).toBe('#181b19');
     expect(lum(v('card-bg'))).toBeGreaterThan(lum(v('sunk')));
-    expect(css.match(/--card-bg: #232725;/g)).toHaveLength(2);
+    expect(css.match(/--card-bg: #1b1f1c;/g)).toHaveLength(2);
   });
   it('the muted ink, the links, the six measures and the warnings 4.5 to 1 or more on it', () => {
     for (const n of ['mut', 'ink2', 'link', 'm-cold', 'm-heat', 'm-rain', 'm-light', 'm-air', 'm-ground', 'bad', 'warm-ink']) expect(ratio(v(n), v('card-bg')), n).toBeGreaterThanOrEqual(4.5);

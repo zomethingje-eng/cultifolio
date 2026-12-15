@@ -78,7 +78,7 @@
     const got = await entriesOr([slug]);
     if (isUnreached(got)) { wantMsg = { text: 'Not added to your wanted list: the reference did not answer. Try again from the species page.' }; return; }
     const e = got.get(slug);
-    if (!e) { wantMsg = { text: 'Not added to your wanted list: the reference holds no species at that address.' }; return; }
+    if (!e) { wantMsg = { text: 'Not added to your wanted list: the reference has no species at that address.' }; return; }
     if (!collection.ready) await collection.load();
     if (collection.taxon(slug)?.followed) { wantMsg = { text: `${e.name} is already on your wanted list.` }; return; }
     await collection.follow(slug, e.name, e.gbif ?? null, true);
@@ -446,7 +446,7 @@
   <!-- The one toggle group, as chips, with a name for the group (round fifty-eight; the accessibility review). -->
   {#if !few}<ToggleGroup chips class="showrow" style="margin: 0" label="Which plants" bind:value={show} options={[
     { value: 'growing', label: 'Growing', n: collection.accessions.filter((a) => a.status === 'growing').length },
-    { value: 'due', label: 'To look at', n: dueN, title: 'Past a watering rhythm you set on the plant or its space; a plant with none set is never listed here' },
+    { value: 'due', label: 'To look at', n: dueN, title: 'Past a watering rhythm you set on the plant or its space. A plant with none set is never listed here' },
     ...(noPhotoN || show === 'nophoto' ? [{ value: 'nophoto' as const, label: 'No photo in 12 months', n: noPhotoN, title: 'Growing plants kept six months or more and not photographed in the last year' }] : []),
     ...(anyFlowerLine || show === 'noflower' ? [{ value: 'noflower' as const, label: `No flowering in ${years} ${years === 1 ? 'year' : 'years'}`, n: noFlowerN, title: `Growing plants with no flowering line in your own log in the last ${years === 1 ? 'year' : `${years} years`}` }] : []),
     { value: 'all', label: 'All', n: collection.accessions.length }

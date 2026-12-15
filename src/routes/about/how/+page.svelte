@@ -687,7 +687,7 @@
     <li>What is carried is exact. The summary and the photographs are carried per source, so a refused iNaturalist does not discard the Commons photographs the same build got.</li>
     <li>The range, the records, the map marker and the climate are carried as one snapshot, never piecemeal: a range from one build with records from another would be a page no build made. They are carried only to a page whose GBIF key is the one the records were read under.</li>
     <li>A species page whose data cannot be read at the moment it is asked for says so, and no cache keeps that answer. It is never said to be absent.</li>
-    <li>On Today, when the species pages do not answer within fifteen seconds, every plant past the watering days you set is listed, and each stop says "Resting months not checked". They are asked again on "Check again" and at the next visit.</li>
+    <li>On Today, when the species pages do not answer within fifteen seconds, every plant past the rhythm you set is listed, and each stop says "Resting months not checked". They are asked again on "Check again" and at the next visit.</li>
     <li>The same holds the other way. A species with no habitat climate on file gets no climate rows derived from one.</li>
   </ul>
   </details>
@@ -1100,7 +1100,7 @@
     <li>A plant number is at most 32 characters, with no more than 15 digits in a row. An import keeps a longer one in the plant's notes and gives the next free number.</li>
     <li>When you add a plant, make a new batch or change a plant's name, the reference's own key for a name it heads is filed, whichever answer came first. One press of Add adds one plant.</li>
     <li id="payoff">One plant added opens its page with one comparison at the top: its space's floor beside the habitat's cold floor (NASA POWER), else beside the coldest month's mean nightly low (CHELSA), else its light beside the open sky over the habitat (CHELSA). Each figure is named with where it came from, and nothing is advised. A plant with no space is asked for one there, each space a chip where there are six or fewer, so one tap puts it there and the comparison shows at once; a space with neither figure is asked for its floor. Under it: "It compares. It does not say what the plant will do." It shows on that visit only, until Close.</li>
-    <li id="one-home">My plants, Spaces and Batches are one switch at the head of each, with their counts; each keeps its address, so no link breaks. My plants offers each space holding plants of its own in a list, in the order the spaces are kept, after All spaces; a space that holds only other spaces is not one. "To look at" lists the plants past their watering rhythm.</li>
+    <li id="one-home">My plants, Spaces and Propagation are one switch at the head of each, with their counts; each keeps its address, so no link breaks. My plants offers each space holding plants of its own in a list, in the order the spaces are kept, after All spaces; a space that holds only other spaces is not one. "To look at" lists the plants past their watering rhythm.</li>
     <li id="plant-actions">A plant's page leads with Water and Record…; Record… opens with the kinds as a grid, one tap each, then the day and a note. Move, Edit, Label, Archive and the rest are in its "···" menu. Since watered says, with three gaps or more between its waterings, how often you water it on average; beside it the latest size, or Measure it. The log shows its latest three lines, then All.</li>
     <li id="identity">A plant's page says its name's state: as received; checked by you, with the day and what you checked it against; or verified by someone, with their name and the day. It is kept in the identification fields of the International Transfer Format (ITF2, BGCI's "Taxonomic Verification"): level 1 for your own check, level 2 for someone else's. It is a record you make; the site infers nothing from it.</li>
     <li id="space-page">A space's page leads with its name, the space it sits in, its count and a "···" menu, then its three conditions as figures: the temperature it is held at or bottoms out at, the days between waterings and the months kept dry, each "from" the space above when inherited; one set nowhere is not shown. Two buttons follow: Watered, which records a watering on every growing plant in the space and those inside it, and Add a plant here. The menu holds Feed all, Move plants here, New batch here, Labels, Select, Edit and Remove. Under the plants: a label for the space, and the stock check with when it was last done.</li>
@@ -1239,7 +1239,7 @@
     <li>The photo walk, under My plants, adds a room of plants one photograph at a time: take a photograph, name the plant, next. Each becomes a plant with its photograph, in the space chosen at the top.</li>
     <li>The name is the one you type, checked against the reference as the add form checks it. The photograph is resized and kept on this device as every photograph is, and is sent nowhere to be identified.</li>
     <li id="photo-round">The photo round, from a space's page, steps through the space's growing plants in number order, by default those with no photograph in twelve months. Photograph keeps the picture with that plant and counts it as seen, as the space's Stock check does. Not here records it as not seen, and Skip writes nothing.</li>
-    <li id="seed-offer">Seed I can offer, under Batches, lists the plants with a "Set seed" line in the year you choose, for a seed exchange. Each line says garden seed, with the parent's provenance and field number as you recorded them. Where the parent was collected is added only when you tick it. The list is made on this device.</li>
+    <li id="seed-offer">Seed I can offer, under Propagation, lists the plants with a "Set seed" line in the year you choose, for a seed exchange. Each line says garden seed, with the parent's provenance and field number as you recorded them. Where the parent was collected is added only when you tick it. The list is made on this device.</li>
   </ul>
   </details>
   <p class="tocback"><a href="#contents">Contents</a></p>
@@ -1335,10 +1335,10 @@
 <style>
   /* A link in a sentence of a plain list still carries the underline (round 219; axe link-in-text-block). */
   .prose { max-width: 720px; font-size: var(--fs-base); line-height: 1.6; color: var(--ink); font-family: var(--ui); }
-  /* Headings in the text face, the brief flush with the page under a rule (round eighty-seven's look; the review of stage
-     2's pages, 8): the serif is the scientific names' alone, and its roman is never loaded. */
+  /* The brief flush with the page under a rule (round eighty-seven's look; the review of stage 2's pages, 8). Round 268
+     (UX-5 2.2): the headings are the serif at 400, upright; it was the scientific names' alone before. */
   /* Round 260 (the UX hand-off's 94.4): an h2 is never lighter than the h3 under it (600, theme.css); it was 400. */
-  .prose h2 { font-family: var(--ui); font-weight: 600; font-size: 1.25rem; margin: 32px 0 8px; }
+  .prose h2 { font-family: var(--serif); font-weight: 400; font-size: 1.25rem; margin: 32px 0 8px; }
   .prose h3 { font-family: var(--ui); font-size: var(--fs-lg); margin: 20px 0 6px; }
   .prose p { margin: 0 0 12px; }
   .brief { background: none; border-radius: 0; box-shadow: none; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 4px 0 14px; margin: 0 0 18px; }

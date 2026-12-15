@@ -41,7 +41,7 @@ test('the menu behind the mark reaches every place from any page', async ({ page
   await page.getByRole('button', { name: 'Menu' }).click();
   const menu = page.locator('#menu');
   await expect(menu).toBeVisible();
-  for (const l of ['Reference', 'My plants', 'Spaces', 'Batches', 'Today', 'Compare species', 'Labels', 'Backup', 'Sync', 'Growers', 'About', 'How it is made', 'The data', 'Privacy', 'All about pages', 'Glossary', 'Source']) await expect(menu.getByRole('link', { name: l, exact: true })).toBeVisible();
+  for (const l of ['Reference', 'My plants', 'Spaces', 'Propagation', 'Today', 'Compare species', 'Labels', 'Backup', 'Sync', 'Growers', 'About', 'How it is made', 'The data', 'Privacy', 'All about pages', 'Glossary', 'Source']) await expect(menu.getByRole('link', { name: l, exact: true })).toBeVisible();
   await expect(menu.locator('a.on')).toHaveText('Reference'); // "Reference" since round eighty-seven (DESIGN-87)
   await page.keyboard.press('Escape');
   await expect(menu).toHaveCount(0);
@@ -598,7 +598,7 @@ test('the species page condenses its cultivation sheet into a note by rule', asy
   // the note's floor is the card's floor, the same figure with the same quantity named
   await expect(page.locator('.cult', { hasText: /^Warmth and air/ }).first().locator('.body')).toContainText('Cold floor: 6.5 °C, which is the 1st-percentile night over 40 years at a typical spot in the range (NASA POWER).');
   // nothing on the sheet says what the plant does, wants or tolerates, or what to do to it
-  const sheet = (await page.locator('.note-slot').textContent())!.replace(/nothing (here|there) says what the plant does, wants or tolerates/, '').replace('It does not say what the plant will do.', ''); // the disclaimers themselves: the method's (round sixty; "there" since round 210) and the Growing panels' closing line (round 210, the hand-off's words)
+  const sheet = (await page.locator('.note-slot').textContent())!.replace(/nothing (here|there) says what the plant does, wants or tolerates/i, '').replace('It does not say what the plant will do.', ''); // the disclaimers themselves: the method's (round sixty; "there" since round 210) and the Growing panels' closing line (round 210, the hand-off's words)
   expect(sheet).not.toMatch(/\b(rests?|wants?|tolerat\w*|will|water it|feed|repot|misting|kills?|fatal|scorch\w*|bleach\w*|keep it|give it|wakes?|grows in the open)\b/i);
 });
 
@@ -929,7 +929,7 @@ test('the app shell is installed for offline use: collection pages, a species pa
   // the Latin font subsets are installed; the extended and Vietnamese ones are not, until a name needs them (improvements, 9)
   const fonts = cached.filter((u) => u.endsWith('.woff2'));
   // Round eighty-seven: the owner's type, the site's own files (Source Sans 3's roman and italic, Source Serif 4's italic, Source Code Pro).
-  for (const f of ['source-sans-3-latin-wght-normal', 'source-sans-3-latin-wght-italic', 'source-serif-4-latin-opsz-italic', 'source-code-pro-latin-400-normal']) expect(fonts.some((u) => u.includes(f)), f).toBe(true);
+  for (const f of ['source-sans-3-latin-wght-normal', 'source-sans-3-latin-wght-italic', 'source-serif-4-latin-400-normal', 'source-serif-4-latin-400-italic', 'source-code-pro-latin-400-normal']) expect(fonts.some((u) => u.includes(f)), f).toBe(true);
   expect(fonts.filter((u) => /public-sans|newsreader|dm-mono/.test(u))).toEqual([]);
   expect(fonts.filter((u) => /latin-ext|vietnamese/.test(u))).toEqual([]);
   expect(cached).toContain('/species/copiapoa-cinerea'); // read once, kept
