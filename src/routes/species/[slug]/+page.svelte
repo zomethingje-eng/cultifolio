@@ -1066,6 +1066,8 @@
         {#if d.name.family}<div><dt>Family</dt><dd><a class="hit" href="/family/{slugify(d.name.family)}">{d.name.family}</a></dd></div>{/if}
         <div><dt>Described by</dt><dd>{d.name.authorship ?? (isAutonymName(d.name.scientific) ? 'no author of its own: an autonym, named by its species' : 'authorship not stated by the backbone')}</dd></div>
         <div><dt>Native to</dt><dd>{#if d.distribution.native.length}{#each d.distribution.native as r, i (r.name)}<span class="foldrest" hidden={i >= FOLD_AT && !listsOpen.native}>{i ? ', ' : ''}{#if regionHref(r.name)}<a class="hit" href={regionHref(r.name)}>{unitName(r.name)}</a>{:else}{unitName(r.name)}{/if}</span>{/each}{@render more('native', d.distribution.native.length)}{asCultigen}{#if (d.name as { kew?: { file?: string } }).kew?.file}<span class="src">{' · '}Kew's World Checklist, file of {(d.name as { kew?: { file?: string } }).kew?.file}</span>{:else}<span class="src">{' · '}{d.distribution.source}</span>{/if}{:else}<span class="src">{distWords}</span>{/if}</dd></div>
+        <!-- Round 277 (UX-4's 112): the ecoregion holding most of its wild records' places, the row drawn by the server. -->
+        {@html data.ecoRow ?? ''}
         {#if d.distribution.kew?.lifeform}<div><dt>Life form</dt><dd>“{d.distribution.kew.lifeform}”<span class="src">{' · '}in Kew's words</span></dd></div>{/if}
         {#if sheet.arch}<div><dt>Group</dt><dd><a class="grouped hit" id="group-chip" href="#s-cultivation">{groupLine(sheet.arch)}</a></dd></div>{/if}
         <!-- Round 265: the row stays when the record is read, and says what it holds; it was taken out for a reader with the
@@ -1211,8 +1213,11 @@
   </div>
   {/snippet}
   <section class="sband b-green">
-  <Fold id="s-habitat" line={lines.wild} anchors={['evidence-fold', 'introduced', 'kew-area', 'range-caption']}>{#snippet heading()}{noWild ? 'Where it is recorded' : 'Where it grows wild'}{/snippet}
+  <Fold id="s-habitat" line={lines.wild} anchors={['evidence-fold', 'introduced', 'kew-area', 'range-caption', 'ecoregions']}>{#snippet heading()}{noWild ? 'Where it is recorded' : 'Where it grows wild'}{/snippet}
   {#if d.distribution.native.length}<p class="secsub">Native to {placesPhrase(d.distribution.native.map((r) => unitName(r.name)))}{asCultigen}, as Kew&rsquo;s World Checklist records it.{#if d.occurrences.nOpenInRange}{' '}Dots are the openly licensed records inside that range.{/if}</p>{/if}
+  <!-- Round 277 (UX-4's 112): the ecoregions, drawn by the server (`ecoregionHtml`, every word escaped there), so the page's
+       script carries neither their words nor their markup. -->
+  {@html data.ecoHtml ?? ''}
   <!-- Round 159 (the look hand-off's 53): the records' map larger at the left with one line under it; at the right the small
        world map, the range in Kew's words and a short list (Kew's climate, the elevation across the cells as a strip, the
        densest part, the flowering); the evidence, how the regions are named and how the section is made in folds. -->
@@ -1734,10 +1739,11 @@
   @media (min-width: 860px) { .whatcols { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); } .whatcols.nosum { grid-template-columns: minmax(0, 1fr); } .whatcols.nosum .whatlist { columns: 2 18rem; column-gap: 48px; } .whatcols.nosum .whatlist > div { break-inside: avoid; } }
   .whattext { margin: 0 0 8px; font-size: var(--fs-base); line-height: 1.6; color: var(--ink); max-width: 66ch; }
   .whatlist { margin: 0; }
-  .whatlist > div { padding: 8px 0; border-top: 1px solid var(--rule); }
-  .whatlist > div:last-child { border-bottom: 1px solid var(--rule); }
-  .whatlist dt { font-size: var(--fs-sm); color: var(--ink3); }
-  .whatlist dd { margin: 2px 0 0; font-size: var(--fs-md); overflow-wrap: anywhere; }
+  /* Round 277: global within the list, for the server-drawn row (#eco-row) as for the page's own. */
+  .whatlist > :global(div) { padding: 8px 0; border-top: 1px solid var(--rule); }
+  .whatlist > :global(div:last-child) { border-bottom: 1px solid var(--rule); }
+  .whatlist :global(dt) { font-size: var(--fs-sm); color: var(--ink3); }
+  .whatlist :global(dd) { margin: 2px 0 0; font-size: var(--fs-md); overflow-wrap: anywhere; }
   .whatlist .src { color: var(--ink3); font-size: var(--fs-sm); }
   /* The page's trail, its other names and its facts (round eighty-seven; the owner's look). */
   /* A whole number of px high (round eighty-seven, the owner's predeploy): at the body's 1.55 the trail was 18.6 px, and
@@ -1765,6 +1771,15 @@
   .estrip .ebar { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: var(--m-ground); opacity: 0.55; }
   .estrip .emed { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1px; background: var(--m-ground); border-radius: 2px; }
   .elabs { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: var(--fs-sm); color: var(--ink2); }
+  /* Round 277: the ecoregions' line, server markup (src/lib/ui/ref/ecoregion-words.ts). */
+  :global(.eco) { margin: 6px 0 10px; }
+  :global(.eco .ecolead), :global(.eco .ecosrc) { margin: 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--ink2); font-variant-numeric: var(--figs); overflow-wrap: anywhere; }
+  :global(.eco .ecosrc) { color: var(--mut); }
+  :global(.eco .ecomore) { display: inline; }
+  :global(.eco .ecomore summary) { display: inline; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+  :global(.eco .ecomore summary::-webkit-details-marker) { display: none; }
+  :global(.eco .ecomore summary::marker) { content: ''; }
+  :global(.eco a.tw) { color: inherit; text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   .secsub { margin: -2px 0 16px; font-size: var(--fs-md); color: var(--ink3); max-width: 78ch; }
   .yhemi { margin: 10px 0 0; }
   .yearlines p { margin: 4px 0 8px; }

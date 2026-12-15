@@ -315,6 +315,7 @@ import { fillElsewhere, elsewhereLine } from '../src/lib/dossier/elsewhere';
 import { fillKewPublished, kewPublishedLine, entryOf as kewEntryOfPage, type KewPublishedPage } from '../src/lib/dossier/kew-published';
 import { fillBhl, bhlLine, BHL_DAY_BUDGET } from '../src/lib/dossier/bhl';
 import { carryLinks, carryTitleLiterature } from '../src/lib/dossier/links-carry';
+import { fileEcoregionSource } from '../src/lib/climate/ecoregion-file';
 /** This checkout's folder: the builder's code, whose content the index's stamp holds (round eighty-one). */
 const CODE_ROOT = fileURLToPath(new URL('..', import.meta.url));
 // @ts-ignore a plain .mjs module, shared with scripts/corpus-step.mjs, with no declarations
@@ -3299,7 +3300,13 @@ async function main() {
       console.error(`--grid ${gridDir}: climate.grid / climate.json not found (run scripts/pack-climate.py first)`);
       process.exit(2);
     }
-    climate = makeClimateProvider({ grid: fileGridSource(`${gridDir}/climate.grid`, `${gridDir}/climate.json`), fetcher: makeFetcher(), powerCache: diskPowerCache(`${gridDir}/power-cache`), noExtremes: quick });
+    // Round 277 (UX-4's 112): RESOLVE Ecoregions 2017 on the grid's cells (`scripts/ecoregion-grid.ts`), from the bulk
+    // folder's ecoregions/ where it is there; where it is not, the climate is read as before and holds no tally.
+    // --ecoregions <dir> reads the grid from another folder (a trial's grid beside the one in use).
+    const ecoDir = (() => { const i = args.indexOf('--ecoregions'); return i >= 0 ? args[i + 1] : bulkDir ? `${bulkDir}/ecoregions` : undefined; })();
+    const ecoregions = ecoDir ? fileEcoregionSource(ecoDir) : null;
+    console.log(ecoregions ? `  ecoregions: ${ecoDir}/ecoregions-005.u16 (${ecoregions.label}): each climate's cells tallied by ecoregion` : `  ecoregions: no ${bulkDir ?? '<bulk>'}/ecoregions/ecoregions-005.u16; climates hold no ecoregion tally`);
+    climate = makeClimateProvider({ grid: fileGridSource(`${gridDir}/climate.grid`, `${gridDir}/climate.json`), fetcher: makeFetcher(), powerCache: diskPowerCache(`${gridDir}/power-cache`), noExtremes: quick, ...(ecoregions ? { ecoregions } : {}) });
   }
   const jobs: Array<{ name: string; key?: number; kew?: string; fetcher: ReturnType<typeof makeFetcher> }> = [];
   if (fixtures) {
@@ -3607,6 +3614,10 @@ async function main() {
   // The walk reports its changes as the dry run does (round eighty-eight, 2): offline, with the shapes, by the rule before.
   const walkReport = !dryRun && offline && !!walkSince && args.includes('--walk');
   const beforeRegions = (dryRun || walkReport) && regions ? regionTester(shapesBefore ? (JSON.parse(readFileSync(shapesBefore, 'utf8')) as ShapesFile) : (JSON.parse(readFileSync(SHAPES_FILE, 'utf8')) as ShapesFile), policyBefore) : undefined;
+  // Round 277's trial file is removed when a dry run starts (the reviewer, 15 December: it was only ever appended to), and
+  // written only where a page's ecoregions are derived, so a run with no grid leaves none (r86r: a dry run writes nothing
+  // but its own lists). A dry run sends nothing: --offline-ask is refused with it, above.
+  if (dryRun) rmSync('dry-run-ecoregions.jsonl', { force: true });
   if (dryRun) console.log(`  dry run: nothing is written; each record is tested by rule ${RANGE_RULE} and by rule ${policyBefore.rule}${policyBefore === POLICY_BEFORE ? ', the one live,' : ''} on ${shapesBefore ? `${shapesBefore} (shapes rule ${beforeRegions?.rule ?? 'none'})` : `this shapes file${policyBefore === POLICY_BEFORE ? " (the shapes are the same; only how a record's stated state is read differs: its ISO 3166-2 code and old provinces' names)" : ''}`}`);
   const dryTotals = new DryRunTotals();
   const dryLines: string[] = [];
@@ -3855,6 +3866,8 @@ async function main() {
       // With the grid, the records and the climate's figures before and after too (round eighty-six; review D's D6: the
       // owner decides San Pedro's records rule on how many records and which figures it changes).
       if (gridDir && line) say(`    ${dryLine(prevFile as never, d as never)}`);
+      // Round 277's trial: each page's climate cells by ecoregion, beside the dry run's own files.
+      if (d.climate.status === 'ok' && d.climate.ecoregions) appendFileSync('dry-run-ecoregions.jsonl', JSON.stringify({ key: d.key, name: d.name.scientific, cells: d.climate.cells, records: d.climate.records, hemispheres: d.climate.hemispheres ?? null, ...d.climate.ecoregions }) + '\n');
       built++;
       continue;
     }

@@ -29,6 +29,7 @@ const codeLike = (t: string) => !/\s/.test(t) && (/^[/#.[]|[=?]/.test(t) || /^[a
  */
 const BARE: Record<string, number> = {
   'src/lib/import/csv.ts': 2, // the import's field key `place` and its header alias "place" (the label says "Space")
+  'src/lib/ui/ref/ecoregion-words.ts': 1, // round 277: `place${n === 1 ? '' : 's'}`, the climate's unit counted
   'src/lib/import/rows.ts': 2, // the field key, read for the import key (hashed into importKey: unchanged)
   'src/lib/ui/grow/keep-draft.ts': 1, // the draft's form name, kept in the tab's storage
   'src/lib/ui/grow/ExampleAddLine.svelte': 1, // the same form name, as a prop's type
@@ -63,6 +64,8 @@ const ALLOWED: Array<[string, RegExp]> = [
   ['geographic', /facts about places/],
   ['geographic', /a word of a place|the places it grows/],
   ['geographic', /among a place's maps|Commons files as a place/],
+  // Round 277 (UX-4's 112): the ecoregions' unit, a cell of the climate grid holding a wild record
+  ['geographic', /a tenth of its places|a tenth of the page's places|The unit is the place|the page's places|places it holds|with the places|counted by place|a tenth of the places|holding the most places|counts the places its wild records|prefers or needs a place/],
   // round eighty-four removed the species page's "cannot place a climate cell" (A7: a grower's words)
   // Kew's word for a name it does not place under an accepted species, and a verb
   ['Kew', /\bunplaced\b/i],

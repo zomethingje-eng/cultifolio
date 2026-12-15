@@ -28,6 +28,9 @@ import { unitName } from '$core/regions';
 import { drawOnce } from '$lib/server/drawn';
 import { getRedList } from '$lib/server/redlist';
 import { redListView, redListHtml } from '$dossier/redlist';
+import { ecoregionView, type EcoregionTable } from '$dossier/ecoregion-view';
+import ecoregionTable from '$dossier/ecoregions.json';
+import { ecoregionRow, ecoregionRowHtml, ecoregionWords, ecoregionHtml } from '$lib/ui/ref/ecoregion-words';
 import { describedBy } from '$lib/ui/ref/words';
 import { parentKeys, parentPage } from '$lib/ui/ref/links-words';
 import { regionOf, regionOfOrigin } from '$lib/browse/tdwg';
@@ -345,6 +348,9 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   // with a short time limit; the genus's are read from its own keys in the registry, never its whole table.
   const siblingKeys = new Set(allSiblings.map((e) => e.key));
   // Round 276 (UX-4's 111): the page's Red List entry, read from what the build stored, beside the growers' read.
+  // Round 277 (UX-4's 112): the ecoregions the wild records fall in, named and worded here from the map's table, so the
+  // page carries neither the table nor the words' code.
+  const eco = d.climate.status === 'ok' ? ecoregionView(d.climate.ecoregions, ecoregionTable as unknown as EcoregionTable) : null;
   const [speciesRead, genusRead, redList] = await Promise.all([speciesCards(platform, key), siblingKeys.size ? genusLive(platform, genus, [...siblingKeys] as string[]) : Promise.resolve({}), getRedList(platform, fetch, key, c)]);
   const growerCards = speciesRead?.cards ?? null;
   const g = guideForSpecies({ name: d.name.scientific, family: d.name.family ?? null });
@@ -368,6 +374,9 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
     /** Round 276: the page's IUCN Red List entry (the category, the year, the link; never in the dossier or JSON-LD). */
     redList: rlv,
     redListHtml: redListHtml(rlv),
+    /** Round 277: the fact list's row and the line, as markup (every word escaped there); null without a tally. */
+    ecoRow: eco ? ecoregionRowHtml(ecoregionRow(eco)) : null,
+    ecoHtml: eco ? ecoregionHtml(ecoregionWords(eco)) : null,
     viaPage: viaEntry ? { slug: viaEntry.slug, name: viaEntry.name } : null,
     /** The pages GBIF files this page's names under, when it reads no key for that reason (round eighty). */
     heldUnder,

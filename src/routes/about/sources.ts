@@ -6,6 +6,8 @@
 export const SOURCES = [
   'GBIF',
   "Kew's World Checklist of Vascular Plants",
+  // Round 277 (UX-4's 112): the map the ecoregions are read from.
+  'RESOLVE Ecoregions 2017',
   'CHELSA',
   'ETOPO',
   'NASA POWER',

@@ -344,6 +344,13 @@ export const Climate = v.variant('status', [
      * the records placed to within 10 km give none; `cells` then counts the areas. Absent on every other climate.
      */
     coarse: v.optional(v.object({ km: v.number(), areas: v.number(), region: v.string(), how: v.optional(v.picklist(['strict', 'buffer', 'coast', 'island'])) })),
+    /**
+     * Round 277 (UX-4's round 112): the envelope's cells by the RESOLVE Ecoregions 2017 polygon each centre falls in
+     * (`$climate/ecoregion-source`): `by` is [ECO_ID, cells], most first; `outside` the cells in no polygon, and in Rock and
+     * Ice where `ice` is absent; `ice` the cells in Rock and Ice, where there are any; `by`, `outside` and `ice` sum to
+     * `cells`. `map` names the map and the day its grid was made ("…; read 2026-12-15"). Absent on a climate read before, or of areas (`coarse`).
+     */
+    ecoregions: v.optional(v.object({ by: v.array(v.tuple([v.number(), v.number()])), outside: v.number(), ice: v.optional(v.number()), map: v.string() })),
     /*
      * No `wild` (round eighty-seven's review of stage 2, S4): the stage's rule that chose the typical cell among the cells
      * holding an iNaturalist research-grade record, and said so here, is taken out; the typical cell is every cell's.

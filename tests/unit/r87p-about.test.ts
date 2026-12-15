@@ -71,6 +71,7 @@ describe('r87p about 2: the sources are /about/how\'s table, row for row', () =>
   const KEYS: Record<(typeof SOURCES)[number], RegExp> = {
     GBIF: /^GBIF |^National checklists, through GBIF$/,
     "Kew's World Checklist of Vascular Plants": /^World Checklist of Vascular Plants/,
+    'RESOLVE Ecoregions 2017': /^RESOLVE Ecoregions 2017$/,
     CHELSA: /^CHELSA/,
     ETOPO: /^ETOPO/,
     'NASA POWER': /^NASA POWER$/,

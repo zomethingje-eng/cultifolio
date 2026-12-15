@@ -109,6 +109,17 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 277,
+    date: '2026-12-15',
+    reader: 'A species page names the ecoregions its wild records fall in, from the RESOLVE Ecoregions 2017 map, with their biomes.',
+    lines: [
+      'Where it grows wild names up to three ecoregions its wild records fall in, each with the places it holds; "and N more" opens the rest.',
+      'An ecoregion is named only where it holds at least a tenth of the places and at least two, so one record near a border names none.',
+      'A page whose records spread thin says how many ecoregions they are spread across, and that none holds a tenth.',
+      'The facts list gives the ecoregion holding the most places; the glossary explains ecoregion and biome.'
+    ]
+  },
+  {
     n: 276,
     date: '2026-12-15',
     reader: "A species page gives the plant's IUCN Red List category and the year it was assessed, with a link, by IUCN's permission.",

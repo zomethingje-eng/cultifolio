@@ -6,6 +6,7 @@
  * lapse-corrected to that cell's elevation. Every number says where it came from.
  */
 import type { JsonFetcher } from '$dossier/fetch';
+import { tallyEcoregions, type EcoregionSource } from './ecoregion-source';
 import type { Climate } from '$dossier/schema';
 
 type ClimateOk = Extract<Climate, { status: 'ok' }>;
@@ -40,6 +41,8 @@ export interface ProviderOptions {
   powerCache?: PowerCache;
   /** Skip POWER (offline or quick builds). Extremes are then absent, and say so. */
   noExtremes?: boolean;
+  /** Round 277: the ecoregion of each grid cell (RESOLVE Ecoregions 2017), to tally the cells an envelope rests on. Absent: no tally. */
+  ecoregions?: EcoregionSource;
 }
 
 type Month = { tmax: number; tmin: number; tmean: number; precipMm: number; dli?: number; rh?: number; vpdKpa?: number; windMs?: number; cloudPct?: number };
@@ -269,7 +272,10 @@ export function makeClimateProvider(o: ProviderOptions): ClimateProvider {
       const admitted = { strict: 0, buffer: 0, coast: 0, island: 0 };
       for (const c of used) admitted[c.how]++;
       const edge = used.filter((c) => c.how !== 'strict').map((c) => [+c.lat.toFixed(3), +c.lon.toFixed(3), c.how] as [number, number, Exclude<Admission, 'strict'>]);
-      return { status: 'ok', cells: used.length, records, cell: typical.id, ...(points.some((p) => p[2]) ? { admitted, ...(edge.length ? { edge } : {}) } : {}), at: { lat: +typical.lat.toFixed(3), lon: +typical.lon.toFixed(3) }, months, p10, p90, annualRain, extremes, extremesStatus, ...(hemispheres ? { hemispheres } : {}), ...(sea ? { seaCells: sea } : {}), landFraction: r2(landFraction), ...spreadOf(used), src };
+      // Round 277 (UX-4's 112): the same cells by the ecoregion each centre falls in, so the two counts are in one unit and
+      // sum to `cells`. Only here: a climate of areas placed to within 30 km (`coarse`) or of one point is not tallied.
+      const ecoregions = o.ecoregions ? { ...tallyEcoregions(used.map((c) => c.id), o.ecoregions), map: o.ecoregions.label } : undefined;
+      return { status: 'ok', cells: used.length, records, cell: typical.id, ...(points.some((p) => p[2]) ? { admitted, ...(edge.length ? { edge } : {}) } : {}), at: { lat: +typical.lat.toFixed(3), lon: +typical.lon.toFixed(3) }, months, p10, p90, annualRain, extremes, extremesStatus, ...(hemispheres ? { hemispheres } : {}), ...(sea ? { seaCells: sea } : {}), landFraction: r2(landFraction), ...spreadOf(used), ...(ecoregions ? { ecoregions } : {}), src };
     },
     async coarse(points): Promise<Climate> {
       // Round 108 (`$core/coarse`; docs/PLAN-108.md): each record placed only to within 30 km is read as an area, the mean
