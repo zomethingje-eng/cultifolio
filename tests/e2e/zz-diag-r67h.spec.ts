@@ -26,11 +26,12 @@ test('diag r67h: blocks above the first main h2 before and after the fonts land'
     (window as any).__states = [];
     const probe = (t: number) => {
       const out: string[] = [`@${t}`];
-      const sp = document.createElement('span'); sp.style.cssText = 'position:absolute;left:-9999px;font-size:40px;white-space:nowrap;font-weight:600'; sp.textContent = 'Hamburgefonstiv climate'; document.body.appendChild(sp);
+      const sp = document.createElement('span'); sp.style.cssText = 'position:absolute;left:-9999px;font-size:40px;white-space:nowrap;font-weight:400'; sp.textContent = 'Hamburgefonstiv climate'; document.body.appendChild(sp);
       for (const fam of ['"Source Sans 3 Fallback Liberation"', '"Source Sans 3 Fallback Segoe", "Source Sans 3 Fallback Liberation"', 'var(--ui)', '"Liberation Sans"', 'sans-serif', 'serif']) { sp.style.fontFamily = fam; out.push(`  w ${fam.slice(0, 50)} = ${Math.round(sp.getBoundingClientRect().width)}`); }
       sp.remove();
-      for (const f of document.fonts) if (/Liberation|Segoe/.test(f.family) && f.style === 'normal' && f.family.includes('Sans')) out.push(`  ${f.family.replace(/"/g, '')} ${f.weight}: ${f.status}`);
-      out.push(`  check Liberation 600: ${document.fonts.check('600 16px "Source Sans 3 Fallback Liberation"')}`);
+      for (const f of document.fonts) if (f.style === 'normal' && f.family.includes('Sans 3 Fallback') && !f.weight.startsWith('6') && !f.weight.startsWith('7')) out.push(`  ${f.family.replace(/"/g, '').replace('Source Sans 3 Fallback ', '')} ${f.weight}: ${f.status}`);
+      out.push(`  check Liberation 400: ${document.fonts.check('400 16px "Source Sans 3 Fallback Liberation"')}`);
+      const p1 = document.querySelector('p.frontwhat'); if (p1) out.push(`  p ${getComputedStyle(p1).fontWeight} ${getComputedStyle(p1).fontFamily.slice(0, 40)}`);
       const h1 = document.querySelector('h1'); if (h1) out.push(`  h1 ${getComputedStyle(h1).fontWeight} ${Math.round(h1.getBoundingClientRect().height)}`);
       (window as any).__states.push(out.join('\n'));
     };
