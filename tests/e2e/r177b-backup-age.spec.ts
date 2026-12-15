@@ -81,7 +81,7 @@ test('r177b 4: a label this device does not hold never says whose it is', async 
 
 test('r177b 5: Settings prints the storage the site uses of what the browser allows, and whether it promised to keep it', async ({ page }) => {
   await page.goto('/settings'); await ready(page);
-  const facts = page.locator('#storage-facts');
-  await expect(facts).toContainText('This browser has promised to keep your plants:');
-  await expect(facts).toContainText(/This site is using about .+ of about .+ this browser allows|not reported by this browser/);
+  // Round 279: the lines as shown; each holds an unseen copy of its longest answer beside it, read by no one.
+  await expect(page.locator('#storage-kept')).toContainText('This browser has promised to keep your plants:');
+  await expect(page.locator('#storage-use')).toContainText(/This site is using about .+ of about .+ this browser allows|does not report how much storage/);
 });

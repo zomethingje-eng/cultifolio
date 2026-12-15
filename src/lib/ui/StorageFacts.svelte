@@ -19,7 +19,16 @@
   });
 </script>
 
+<!-- Round 279: each line holds the room of its longest answer from the first paint (an unseen copy in the same grid cell),
+     so the browser's answers arriving move nothing under them. The second line was empty until persisted() answered,
+     and its arrival moved /backup's "Choose a file" 24 px in Firefox (r220 on GitHub, round 279's first gate). -->
 <p class="small" id="storage-facts">
-  {#if est === null}Reading this browser's storage figures…{:else if est === 'none'}This browser does not report how much storage this site uses.{:else}This site is using about {size(est.usage)} of about {size(est.quota)} this browser allows (the browser's estimate, read at {at}).{/if}
-  <br />{#if promised === null}{:else if promised === 'none'}Whether this browser has promised to keep your plants: not reported by this browser.{:else}This browser has promised to keep your plants: {promised ? 'yes' : 'no'}.{/if}
+  <span class="fact"><span class="hold" aria-hidden="true">This site is using about 1023 MB of about 9999.9 GB this browser allows (the browser's estimate, read at 00:00).</span><span class="now" id="storage-use">{#if est === null}Reading this browser's storage figures…{:else if est === 'none'}This browser does not report how much storage this site uses.{:else}This site is using about {size(est.usage)} of about {size(est.quota)} this browser allows (the browser's estimate, read at {at}).{/if}</span></span>
+  <span class="fact"><span class="hold" aria-hidden="true">Whether this browser has promised to keep your plants: not reported by this browser.</span><span class="now" id="storage-kept">{#if promised === null}Reading whether this browser has promised to keep your plants…{:else if promised === 'none'}Whether this browser has promised to keep your plants: not reported by this browser.{:else}This browser has promised to keep your plants: {promised ? 'yes' : 'no'}.{/if}</span></span>
 </p>
+
+<style>
+  .fact { display: grid; }
+  .fact > span { grid-area: 1 / 1; }
+  .hold { visibility: hidden; }
+</style>

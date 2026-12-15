@@ -70,3 +70,29 @@ flag.
 
 UX-4 corrects the opening line of `2026-12-15-ux4-decision-counts.md` so that it says the dry runs asked GBIF's
 public search. Builder runs for UX-4's rounds go through the coordinating session.
+
+## GitHub's first gate: a retry-pass, and its fix folded in
+
+GitHub's gate on a85454c6 failed on one test that passed only on its retry: r220 /backup, Firefox shard 1 of 3,
+"#bk-file 722 -> 746". All other tests passed, 374 in that shard. Round 279's own change cannot cause it: the app never
+loads the builder.
+
+**The cause is in main's code.** StorageFacts (/backup and /settings) leaves its second line empty until the browser
+answers `navigator.storage.persisted()`. When the answer comes, a new line appears and everything under it moves down
+one line. Its first line also grows, from "Reading this browser's storage figures…" to the long figure, so on a phone it
+can take more lines. When Firefox on the runner answered after r220's first measurement, the test saw the move. A reader
+sees it too.
+
+**The fix** (folded into this round, as the fold-fixes rule allows: the files differ from round 268's and nothing
+waits on them):
+- Each line sits in a grid cell with an unseen copy of its longest answer: "…about 1023 MB of about 9999.9 GB…" and
+  "…not reported by this browser". The line's height is therefore set from the first paint.
+- The copy is hidden from sight and from assistive technology (`visibility: hidden`, `aria-hidden`).
+- The second line reads "Reading whether this browser has promised to keep your plants…" until the answer comes.
+
+**Tests:**
+- r279b (new) holds both answers 1.5 s, so a late answer is certain. On /backup and /settings, at 1280 and 360 px, the
+  paragraph's height and the top of every control under it must not change.
+- r177b 5 now reads the lines as shown (#storage-use, #storage-kept), not the paragraph with its unseen copies.
+
+Because this changes the app, round 279's PC gate is `--tier=app`.
