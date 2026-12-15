@@ -347,21 +347,8 @@
         <label class="check"><input id="lb-big" type="checkbox" bind:checked={bigNo} /> Large number</label>
         <label class="check"><input id="lb-backup" type="checkbox" bind:checked={backupLabel} /> A backup label each (the number alone)</label>
         <span class="grow"></span>
-        <button id="lb-print" class="btn pri" onclick={() => window.print()} disabled={(!picked.length && !spaceLoc) || pending}>{#if spaceLoc}Print the label for {spaceLoc.name}{:else}{pending ? 'Reading the reference…' : `Print ${labelCount} ${labelCount === 1 ? 'label' : 'labels'}`}{/if}</button>
+        <button id="lb-print" class="btn pri" onclick={() => window.print()} disabled={(!picked.length && !spaceLoc) || pending}>{#if spaceLoc}Print the label for {spaceLoc.name}{:else}<span class="lbstack"><span>{pending ? 'Reading the reference…' : `Print ${labelCount} ${labelCount === 1 ? 'label' : 'labels'}`}</span></span>{/if}</button>
       </div>
-      {#if withCare && stillPending.length}
-        <p class="small muted" role="status">{stillPending.length === 1 ? 'One care line' : `${stillPending.length} care lines`} {stillPending.length === 1 ? 'says' : 'say'} "climate pending": the reference has not built that species' climate yet.</p>
-      {/if}
-      {#if withCare && refused.length}
-        <p class="small muted" role="status">{refused.length === 1 ? 'One care line' : `${refused.length} care lines`} <NotChecked inline why="The climate source did not answer when the species page was built." />: the preview marks {refused.length === 1 ? 'it' : 'them'}; the printed labels leave {refused.length === 1 ? 'it' : 'them'} blank.</p>
-      {/if}
-      {#if withCare && nightOffCount}
-        <!-- "so not used", not "set aside": what it means (round fifty-eight; the accessibility review). -->
-        <p class="small muted" role="status">{nightOffCount === 1 ? 'One label prints' : `${nightOffCount} labels print`} no habitat night: the species has no daily extremes series on file (none read, the source did not answer or was not asked, or it was read at a weather cell that is mostly sea and so not used); the coldest month's mean nightly low is a different, warmer figure, so it is left off rather than printed in its place.</p>
-      {/if}
-      {#if withCare && unchecked.length}
-        <div class="notice" id="lb-unchecked" role="status">{unchecked.length === 1 ? 'One care line' : `${unchecked.length} care lines`} <NotChecked inline why={`${careClause[0].toUpperCase()}${careClause.slice(1)}.`} />: the preview marks {unchecked.length === 1 ? 'it' : 'them'}; the printed labels leave {unchecked.length === 1 ? 'it' : 'them'} blank. <button type="button" class="linkish" onclick={retryCare} aria-disabled={careWait > 0}>{againWords(careWhy, nowMs).replace('Check again', 'Try again')}</button> before printing.</div>
-      {/if}
     </div>
   </div>
 
@@ -413,6 +400,23 @@
   {:else}
     <p class="small muted previewnote">The sheet is shown at its true size, {sheet.page[0]}&nbsp;mm wide; on a narrow screen it scrolls sideways.</p>
   {/if}
+  <!-- Round 280 (the layout-shift audit, 6): the care lines' notices come once the species sheets are read; drawn here,
+       over the preview, they move no control (they stood above the plant list and its checkboxes). -->
+  <div class="noprint carenotes">
+        {#if withCare && stillPending.length}
+          <p class="small muted" role="status">{stillPending.length === 1 ? 'One care line' : `${stillPending.length} care lines`} {stillPending.length === 1 ? 'says' : 'say'} "climate pending": the reference has not built that species' climate yet.</p>
+        {/if}
+        {#if withCare && refused.length}
+          <p class="small muted" role="status">{refused.length === 1 ? 'One care line' : `${refused.length} care lines`} <NotChecked inline why="The climate source did not answer when the species page was built." />: the preview marks {refused.length === 1 ? 'it' : 'them'}; the printed labels leave {refused.length === 1 ? 'it' : 'them'} blank.</p>
+        {/if}
+        {#if withCare && nightOffCount}
+          <!-- "so not used", not "set aside": what it means (round fifty-eight; the accessibility review). -->
+          <p class="small muted" role="status">{nightOffCount === 1 ? 'One label prints' : `${nightOffCount} labels print`} no habitat night: the species has no daily extremes series on file (none read, the source did not answer or was not asked, or it was read at a weather cell that is mostly sea and so not used); the coldest month's mean nightly low is a different, warmer figure, so it is left off rather than printed in its place.</p>
+        {/if}
+        {#if withCare && unchecked.length}
+          <div class="notice" id="lb-unchecked" role="status">{unchecked.length === 1 ? 'One care line' : `${unchecked.length} care lines`} <NotChecked inline why={`${careClause[0].toUpperCase()}${careClause.slice(1)}.`} />: the preview marks {unchecked.length === 1 ? 'it' : 'them'}; the printed labels leave {unchecked.length === 1 ? 'it' : 'them'} blank. <button type="button" class="linkish" onclick={retryCare} aria-disabled={careWait > 0}>{againWords(careWhy, nowMs).replace('Check again', 'Try again')}</button> before printing.</div>
+        {/if}
+  </div>
   {/if}
 </div>
 
@@ -461,6 +465,10 @@
 {/if}
 
 <style>
+  /* Round 280: Print holds the width of its widest words, so its words changing never moves it. */
+  .lbstack { display: inline-grid; }
+  .lbstack > span, .lbstack::before { grid-area: 1 / 1; }
+  .lbstack::before { content: 'Reading the reference…'; visibility: hidden; }
   .opts .body { padding: 12px 17px; font-family: var(--ui); }
   .picklist { font-family: var(--ui); }
   .row { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 16px; }

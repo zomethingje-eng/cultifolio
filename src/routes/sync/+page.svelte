@@ -6,7 +6,9 @@
    * second device needs. The server keeps ciphertext and cannot read or
    * recover any of it.
    */
-  import { onMount } from 'svelte';
+  import { onMount, onDestroy } from 'svelte';
+  import { example } from '$lib/ui/grow/example.svelte';
+  import { frame } from '$lib/ui/frame.svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
   import QRCode from 'qrcode';
   import { cameraAvailable, frameReader, type ScanWay } from '$lib/sync/scan';
@@ -38,6 +40,13 @@
 
   /** A fresh key is kept for the tab's life, not the page's: a reload between its showing and "Start syncing" (a phone's browser restarted; the print dialog) lost a key the card had called the only one (round forty-nine, 3). */
   const FRESH = 'cultifolio.freshKey';
+  // Round 280 (the layout-shift audit, 3): the page is drawn once sync's key has been read (`example.settled`, set by
+  // the layout after sync.init). Before, its first frame was "Not syncing" with "Set up sync" and "I have a key", which
+  // then swapped to the cards, or to "Rejoin" with its buttons in another order, under a reader's press. The footer
+  // waits with it, as on My plants.
+  const releaseFooter = frame.hold();
+  onDestroy(releaseFooter);
+  $effect(() => { if (example.settled || collection.failed) releaseFooter(); });
   onMount(async () => {
     await collection.load();
     if (demo) return;
@@ -190,7 +199,9 @@
 {:else}
 <PageHead title="Sync" kick="My plants" places={false} sub="The same collection on your phone and your computer, encrypted with a key only you hold." />
 
-{#if sync.configured}
+{#if !example.settled && !collection.failed}
+  <p class="small muted" id="sync-reading" role="status">Reading whether this device syncs…</p>
+{:else if sync.configured}
   <div class="secrule"><h2>This device</h2><div class="line"></div><span class="n">vault {sync.vaultId.slice(0, 6)}…</span></div>
   <!-- Round 199 (the review hand-off's 79.5): a vault near the 50,000 batches one listing can walk, said before it stops receiving. -->
   {#if sync.vaultBatches != null && sync.vaultBatches >= VAULT_NEAR_FULL}<p class="bad small" id="vault-near-full" role="status">This vault holds {sync.vaultBatches.toLocaleString('en-GB')} batches of changes, near the 50,000 it can hold: past that, no device receives from it. Back up, stop syncing, and start a new vault from this device.</p>{/if}
@@ -364,7 +375,7 @@
   </div></div>
 {/if}
 <!-- Held changes are said here with sync off too: a restored file's changes dated ahead wait the same way, and the lists link here (round sixty; decision 2). -->
-{#if !sync.configured && collection.heldWaiting}
+{#if example.settled && !sync.configured && collection.heldWaiting}
   <p class="notice" id="held">{heldWords(collection.heldWaiting)} They came with a backup restored here, or from a device this one synced with before, and are stored on this device; nothing needs doing.</p>
 {/if}
 {/if}

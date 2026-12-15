@@ -116,6 +116,7 @@ test('r87s3 4: five wrong passcodes wait across a reload; a locked plant page ke
   await page.locator('#bk-saved-yes').click(); // "Saved" only once the grower says the file saved (round 177; the review hand-off's 70.3)
   await expect(page.locator('#bk-saved-q')).toHaveCount(0); // the stamp written before the page is left
   await page.goto('/settings'); await ready(page);
+  await expect(page.locator('#lock-wayok'), 'the way back read before the first press (round 280)').toBeVisible();
   await page.locator('#lock-pass1').fill('2468');
   await page.locator('#lock-pass2').fill('2468');
   await page.locator('#lock-set').click();
@@ -164,6 +165,7 @@ test('r87s3 5: stopping sync on a locked device says what opens the lock after, 
   await page.click('#sync-create');
   await expect(page.locator('.card', { hasText: 'Status' })).toContainText('Synced', { timeout: 20_000 });
   await page.goto('/settings'); await ready(page);
+  await expect(page.locator('#lock-wayok'), 'the way back read before the first press (round 280)').toBeVisible();
   await page.locator('#lock-pass1').fill('2468');
   await page.locator('#lock-pass2').fill('2468');
   await page.locator('#lock-set').click();

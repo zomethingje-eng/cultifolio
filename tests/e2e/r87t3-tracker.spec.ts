@@ -145,6 +145,7 @@ test('r87t3 2.5: the lock: set only with a way back, a new tab locked but not th
   await page.locator('#bk-saved-yes').click(); // "Saved" only once the grower says the file saved (round 177; the review hand-off's 70.3)
   await expect(page.locator('#bk-saved-q')).toHaveCount(0); // the stamp written before the page is left
   await page.goto('/settings'); await ready(page);
+  await expect(page.locator('#lock-wayok'), 'the way back read before the first press (round 280)').toBeVisible();
   await page.locator('#lock-pass1').fill('2468');
   await page.locator('#lock-pass2').fill('2468');
   await page.locator('#lock-set').click();

@@ -1190,7 +1190,9 @@
         <p class="frontwhat">Worked out from wild records. Not advice on how to grow it.</p>
         <p class="frontwhat">{fmtN(data.total)} species, a habitat climate for {fmtN(data.withClimate)} of them, and every figure names its source and the day it was read. Set a plant's habitat beside your own conditions, outdoors, in a greenhouse, on a windowsill or under lights.</p>
         <p class="frontwhat">Keep your collection on your device. Free and <a href="/about#source">open source</a>, with no account, no tracking and no advertising.</p>
-        {#if hasMine}<p class="frontmine small" id="front-mine"><a href="/?view=mine">Your species</a>: {grownN} you grow{followingN ? `, ${followingN} following` : ''}. <a href="/plants">My plants</a></p>{/if}
+        <!-- Round 280 (the layout-shift audit, 9): drawn from the first paint where the device's hint says a collection is kept
+             (html[data-mine], app.html), its counts filled once the collection opens; it used to arrive over the search box. -->
+        <p class="frontmine small" class:shown={hasMine} id="front-mine"><a href="/?view=mine">Your species</a>{#if hasMine}: {grownN} you grow{followingN ? `, ${followingN} following` : ''}{/if}. <a href="/plants">My plants</a></p>
       </section>
     {/if}
   {:else if leading && lead}
@@ -1527,6 +1529,9 @@
   @media (min-width: 901px) { .tools .chiprow .chipbtn { padding-left: 11px; padding-right: 11px; } .tools { gap: 6px; } .tools .chiprow { gap: 5px; } .toolrow .searchbar { min-width: 170px; } }
   .welcome.quiet { color: var(--ink3); font-size: var(--fs-md); display: none; }
   :global(html[data-welcomed]) .welcome.quiet, .welcome.quiet.shown { display: flex; }
+  /* Round 280: the grower's line, held from the first paint by the device's hint. */
+  .frontmine { display: none; }
+  :global(html[data-mine]) .frontmine, .frontmine.shown { display: block; }
   /* dismissed on this device: hidden before first paint, by the flag app.html sets, until the state catches up at mount */
   :global(html[data-welcomed]) .welcome:not(.quiet) { display: none; }
   .linkish { padding: 0 4px; font-size: var(--fs-md); }

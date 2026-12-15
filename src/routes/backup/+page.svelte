@@ -277,7 +277,9 @@
       <p class="row" id="bk-saved-q">Did the file save? <button class="btn small" type="button" id="bk-saved-yes" onclick={stamp}>Yes</button> <button class="btn small" type="button" id="bk-saved-no" onclick={again}>No, try again</button></p>
     {/if}
     {#if shareMsg}<p class="small" role="status">{shareMsg}</p>{/if}
-    {#if backupReminder.since && collection.ready && collection.accessions.length}<p class="small muted" id="bk-since">{backupLine(backupReminder.since, day.current)}</p>{/if}
+    <!-- Round 280 (the layout-shift audit, 2): the line read after the collection opens holds its room from the first
+         paint, the room of its longest words, so its arrival moves nothing under it (the storage facts, "Choose a file"). -->
+    <p class="small muted sinceslot"><span class="hold" aria-hidden="true">Last backup on a date this device cannot read: 99,999 changes and 9,999 photographs since.</span>{#if !collection.ready || (collection.accessions.length && !backupReminder.since)}<span id="bk-since-reading">Reading what has changed since the last backup…</span>{:else if collection.accessions.length && backupReminder.since}<span id="bk-since">{backupLine(backupReminder.since, day.current)}</span>{:else}<span id="bk-since-none">No plants on this device yet, so nothing to back up.</span>{/if}</p>
     {#if collection.ready && collection.allAttachments.length}
       <!-- The papers kept with plants, against the collection's room for them (S2): said with the amount used, warned near it. -->
       <p class:notice={collection.papersBytes >= PAPERS_MAX_BYTES * PAPERS_WARN} id="bk-papers">Papers kept with your plants: {sizeWords(collection.papersBytes)} of the {PAPERS_MAX_BYTES / 1048576} MB a collection keeps.{#if collection.papersBytes >= PAPERS_MAX_BYTES * PAPERS_WARN}{' '}That is near the most: a paper that would pass it is refused, so remove the papers you no longer need.{/if}</p>
@@ -351,6 +353,10 @@
 </div>
 
 <style>
+  /* Round 280: the since line holds the room of its longest words in one grid cell. */
+  .sinceslot { display: grid; }
+  .sinceslot > span { grid-area: 1 / 1; }
+  .sinceslot > .hold { visibility: hidden; }
   .cult { margin-top: 12px; }
   /* The round's look (the review of stage 2's pages, 8): the sections are their rules, the words flush with their heads,
      no card's inset; the caution between two thin rules with no warm bar; a file's name in the monospace, not a filled chip. */

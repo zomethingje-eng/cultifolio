@@ -1136,24 +1136,6 @@
 {#if collection.lastWriteError}
   <div class="notice err" role="alert" id="write-error">This change was not saved: {collection.lastWriteError}.{#if collection.lastWriteError !== CLOSED_WORDS}{' '}Free space or <a href="/backup">back up now</a>.{/if}</div><!-- the example closed in another tab is not a full phone (round sixty-nine; triage-68 X9; S-C5) -->
 {/if}
-{#if a && keyDiffers && !PAGE_IN_DEMO}
-  <div class="notice" id="key-differs">The reference files {a.taxonName} under GBIF key {refKey}; this plant records key {a.taxonKey}, which the reference does not hold under that name. The species shown here is the reference's. <button class="btn" onclick={useReferenceKey}>Use the reference's key</button></div>
-{/if}
-{#if a && change && !changeKept && !PAGE_IN_DEMO}
-  <!-- Round 145 (GROWERS 44 a): Kew's name for this plant changed, said once with the two answers; nothing happens until one
-       is pressed, and the name as received stays on the plant either way. Kept, the line under the name still says it. -->
-  <div class="notice namechange" id="name-change" role="status">
-    <p>Kew now accepts <SpeciesName name={change.from} /> as <SpeciesName name={change.to} /> (Kew's file of {KEW_DAY}).</p>
-    <div class="ncbtns"><button class="btn pri" type="button" id="name-use" onclick={fileUnderOlder} aria-disabled={refiling}>Use the accepted name</button><button class="btn" type="button" id="name-keep" onclick={keepName}>Keep the name on my label</button></div>
-    <p class="small muted">Either way, the name it came under stays on the plant as received.</p>
-  </div>
-{/if}
-{#if a && dossier && noGbif(dossier) && a.taxonKey != null}
-  <!-- The species page has no GBIF key (round seventy-nine), so this plant's key is compared with none: the species is the
-       one of its name, and the line says so rather than leave the key unexplained. -->
-  <!-- A page that reads GBIF's records under Kew's keys says so, and whether this plant's key is one (round eighty, A). -->
-  <div class="notice" id="key-no-page">{keylessPlantNotice(dossier, a.taxonName, a.taxonKey)}</div>
-{/if}
 {#if a && sharedWith.length}
   <!-- The other plant is a link by its identity: by number it opened whichever loaded first (round sixty). -->
   {#snippet others()}{#each othersIds as o, i (o.id)}{i ? (i === othersIds.length - 1 ? ' and ' : ', ') : ''}<a href="/plants/{encodeURIComponent(o.id)}">{o.name}</a>{/each}{/snippet}
@@ -1445,6 +1427,27 @@
     <div class="setup" role="group" aria-label="Set it up" id="setup-steps">
       {#each setup as st (st.k)}<button class="setuprow" class:done={st.done} type="button" aria-disabled={st.done} aria-label={st.done ? `${st.t}, done` : undefined} onclick={() => { if (!st.done) st.go(); }}>{#if st.done}<span class="tick" aria-hidden="true">✓</span>{/if}<span class="t">{st.t}</span></button>{/each}
     </div>
+  {/if}
+
+  <!-- Round 280 (the layout-shift audit, 8): what the species sheet says of this plant's name and key arrives with the
+       sheet; drawn here, under the card and the verb bar, its arrival moves neither. -->
+  {#if a && keyDiffers && !PAGE_IN_DEMO}
+    <div class="notice" id="key-differs">The reference files {a.taxonName} under GBIF key {refKey}; this plant records key {a.taxonKey}, which the reference does not hold under that name. The species shown here is the reference's. <button class="btn" onclick={useReferenceKey}>Use the reference's key</button></div>
+  {/if}
+  {#if a && change && !changeKept && !PAGE_IN_DEMO}
+    <!-- Round 145 (GROWERS 44 a): Kew's name for this plant changed, said once with the two answers; nothing happens until one
+         is pressed, and the name as received stays on the plant either way. Kept, the line under the name still says it. -->
+    <div class="notice namechange" id="name-change" role="status">
+      <p>Kew now accepts <SpeciesName name={change.from} /> as <SpeciesName name={change.to} /> (Kew's file of {KEW_DAY}).</p>
+      <div class="ncbtns"><button class="btn pri" type="button" id="name-use" onclick={fileUnderOlder} aria-disabled={refiling}>Use the accepted name</button><button class="btn" type="button" id="name-keep" onclick={keepName}>Keep the name on my label</button></div>
+      <p class="small muted">Either way, the name it came under stays on the plant as received.</p>
+    </div>
+  {/if}
+  {#if a && dossier && noGbif(dossier) && a.taxonKey != null}
+    <!-- The species page has no GBIF key (round seventy-nine), so this plant's key is compared with none: the species is the
+         one of its name, and the line says so rather than leave the key unexplained. -->
+    <!-- A page that reads GBIF's records under Kew's keys says so, and whether this plant's key is one (round eighty, A). -->
+    <div class="notice" id="key-no-page">{keylessPlantNotice(dossier, a.taxonName, a.taxonKey)}</div>
   {/if}
 
   <!-- The plant's own figures under the actions; then the log, the photographs, and the habitat comparison folded at the foot: on a phone the climate cards stood between the verbs and the log (round fifty-eight; the grower review). -->

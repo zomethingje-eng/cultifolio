@@ -23,6 +23,7 @@
   import ToggleGroup from '$lib/ui/ToggleGroup.svelte';
   import { lock, LOCK_AFTER, passError } from '$lib/ui/lock.svelte';
   import { getMeta } from '$lib/db/vault';
+  import { example } from '$lib/ui/grow/example.svelte';
   import { PAGE_IN_DEMO } from '$lib/db/demo';
   import TownSearch from '$lib/ui/TownSearch.svelte';
   import DeskLine from '$lib/growers/DeskLine.svelte';
@@ -111,9 +112,17 @@
   /* ---- the app lock (round eighty-seven, t3; plan F12) ---- */
   /** When this device last wrote a backup file: the lock is set only with a way back (sync on, or a backup within a day). */
   let lastBackup = $state<string | null>(null);
-  onMount(() => { void getMeta<string>('lastBackup').then((v) => (lastBackup = v ?? null)); });
+  let backupRead = $state(false);
+  onMount(() => { void getMeta<string>('lastBackup').then((v) => (lastBackup = v ?? null), () => (lastBackup = null)).finally(() => (backupRead = true)); });
   const backedUpToday = $derived(!!lastBackup && Date.now() - Date.parse(lastBackup) < 86_400_000);
   const wayBack = $derived(sync.configured || backedUpToday);
+  // Round 280 (the layout-shift audit, 1): whether there is a way back is known only once the last backup is read and
+  // sync's key has been read (example.settled). Until then the line says it is reading, in a slot that holds the room of
+  // its longest words, and the buttons wait: the line used to vanish under the passcode fields, and a press before the
+  // read was refused.
+  const wayKnown = $derived(backupRead && example.settled);
+  const WAY_READING = 'Reading whether this device has a way back if the passcode is forgotten…';
+  const WAY_HOLD = 'First turn on sync or make a backup: one of the two is the way back if the passcode is forgotten.';
   let lockPass = $state(''), lockPass2 = $state(''), lockOld = $state('');
   let lockAfter = $state(5);
   let lockMsg = $state('');
@@ -127,6 +136,7 @@
     const e = passError(lockPass);
     if (e) { lockMsg = e; return; }
     if (lockPass !== lockPass2) { lockMsg = 'The two passcodes are not the same.'; return; }
+    if (!wayKnown) { lockMsg = 'Still reading whether this device has a way back: try again in a moment.'; return; }
     if (!wayBack) { lockMsg = 'Turn on sync, or make a backup, first: the sync key or a backup file opens the app if the passcode is forgotten.'; return; }
     lockBusy = true;
     try {
@@ -160,6 +170,7 @@
   async function encryptHere() {
     if (sealBusy) return;
     sealMsg = '';
+    if (!wayKnown) { sealMsg = 'Still reading whether this device has a way back: try again in a moment.'; return; }
     if (!wayBack) { sealMsg = 'Turn on sync, or make a backup, first: with the passcode forgotten, the sync key opens it, and a backup file is the only other way back.'; return; }
     if (!sealSure) { sealMsg = 'Tick the box first.'; return; }
     sealBusy = true;
@@ -426,14 +437,14 @@
           <div class="row"><button class="btn" type="button" id="seal-off" aria-disabled={sealBusy} onclick={decryptHere}>Decrypt it</button></div>
         {:else}
           <p class="small" style="margin: 0 0 8px" id="seal-what">With this on, the collection's records, photographs, papers and the sync key are kept in this browser only as ciphertext under a key the passcode opens, so someone with a copy of the browser's storage and without the passcode cannot read them. It needs a passcode of 8 characters or more; a shorter one is found from what is stored in minutes. If the passcode is forgotten, a sync key this device synced with opens it; without one, only a backup file brings the collection back, and what was added since it was made is lost. A backup file is not encrypted. Records kept before it was turned on may stay in the browser's own files until the browser tidies them. <a href="/about/how#sealed">What it protects</a>.</p>
-          {#if !wayBack}<p class="small" id="seal-wayback" style="margin: 0 0 8px">First turn on <a href="/sync">sync</a> or <a href="/backup">make a backup</a>.</p>{/if}
+          <p class="small wayslot"><span class="hold" aria-hidden="true">{WAY_HOLD}</span>{#if !wayKnown}<span id="seal-wayreading">{WAY_READING}</span>{:else if !wayBack}<span id="seal-wayback">First turn on <a href="/sync">sync</a> or <a href="/backup">make a backup</a>.</span>{:else}<span id="seal-wayok">{sync.configured ? 'Sync is on: its key is the way back if the passcode is forgotten.' : 'A backup was made today: it is the way back if the passcode is forgotten.'}</span>{/if}</p>
           <div class="fields"><label><span>Passcode</span><input id="seal-pass" type="password" autocomplete="current-password" bind:value={sealPass} /></label></div>
           <label class="check" style="margin-top: 8px; font-weight: 400"><input type="checkbox" id="seal-sure" bind:checked={sealSure} /> <span>I know a forgotten passcode, with no sync key, leaves only a backup file to come back with</span></label>
-          <div class="row"><button class="btn" type="button" id="seal-on-btn" aria-disabled={sealBusy || !wayBack} onclick={encryptHere}>Encrypt it</button></div>
+          <div class="row"><button class="btn" type="button" id="seal-on-btn" aria-disabled={sealBusy || !wayKnown || !wayBack} onclick={encryptHere}>Encrypt it</button></div>
         {/if}
         <p class="small muted" role="status" id="seal-msg" style="margin: 8px 0 0">{sealMsg}</p>
       {:else}
-        {#if !wayBack}<p class="small" id="lock-wayback" style="margin: 0 0 8px">First turn on <a href="/sync">sync</a> or <a href="/backup">make a backup</a>: one of the two is the way back if the passcode is forgotten.</p>{/if}
+        <p class="small wayslot"><span class="hold" aria-hidden="true">{WAY_HOLD}</span>{#if !wayKnown}<span id="lock-wayreading">{WAY_READING}</span>{:else if !wayBack}<span id="lock-wayback">First turn on <a href="/sync">sync</a> or <a href="/backup">make a backup</a>: one of the two is the way back if the passcode is forgotten.</span>{:else}<span id="lock-wayok">{sync.configured ? 'Sync is on: its key is the way back if the passcode is forgotten.' : 'A backup was made today: it is the way back if the passcode is forgotten.'}</span>{/if}</p>
         <form onsubmit={(e) => { e.preventDefault(); void setLock(); }}>
           <div class="fields">
             {#if lock.enabled}<label><span>Current passcode</span><input id="lock-old" type="password" autocomplete="current-password" bind:value={lockOld} /></label>{/if}
@@ -441,7 +452,7 @@
             <label><span>The same again</span><input id="lock-pass2" type="password" autocomplete="new-password" bind:value={lockPass2} /></label>
           </div>
           <label class="inline" style="margin-top: 10px"><span>Asks again</span><select id="lock-after-new" bind:value={lockAfter}>{#each LOCK_AFTER as n (n)}<option value={n}>{afterWords(n)}{n ? ' out of sight' : ' the app goes out of sight'}</option>{/each}</select></label>
-          <div class="row"><button class="btn pri" type="submit" id="lock-set" aria-disabled={lockBusy || !wayBack}>{lock.enabled ? 'Change the passcode' : 'Set the passcode'}</button>{#if lockChanging}<button class="btn" type="button" onclick={() => { lockChanging = false; lockMsg = ''; }}>Cancel</button>{/if}</div>
+          <div class="row"><button class="btn pri" type="submit" id="lock-set" aria-disabled={lockBusy || !wayKnown || !wayBack}>{lock.enabled ? 'Change the passcode' : 'Set the passcode'}</button>{#if lockChanging}<button class="btn" type="button" onclick={() => { lockChanging = false; lockMsg = ''; }}>Cancel</button>{/if}</div>
         </form>
       {/if}
       <p class="small muted" role="status" id="lock-msg-set" style="margin: 8px 0 0">{lockMsg}</p>
@@ -468,6 +479,10 @@
 </div>
 
 <style>
+  /* Round 280: the way-back line holds the room of its longest words in one grid cell, so its answer moves nothing. */
+  .wayslot { display: grid; margin: 0 0 8px; }
+  .wayslot > span { grid-area: 1 / 1; }
+  .wayslot > .hold { visibility: hidden; }
   .cult .body { padding: 14px 17px 15px; font-family: var(--ui); }
   .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
   .fields label, .inline { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-sm); color: var(--ink2); }

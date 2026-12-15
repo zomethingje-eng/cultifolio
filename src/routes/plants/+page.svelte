@@ -89,6 +89,8 @@
   // The amber notice is for storage that is actually running out: under 50 MB left, or nine tenths used. A browser that
   // merely has not promised to keep the data gets one quiet line under the count instead.
   let storageLow = $state(false);
+  /** The browser's storage estimate has answered, or cannot (round 280: the storage notice is one of the keeping lines). */
+  let estimateRead = $state(false);
   onMount(async () => {
     try {
       storageNoticeHidden = sessionStorage.getItem('storage-notice-hidden') === '1';
@@ -100,6 +102,8 @@
       if (est?.quota && est.usage != null) storageLow = est.quota - est.usage < 50 * 1024 * 1024 || est.usage / est.quota > 0.9;
     } catch {
       /* no estimate: no warning */
+    } finally {
+      estimateRead = true;
     }
   });
   function hideStorageNotice() {
@@ -200,13 +204,16 @@
   // backup read) and whether sync is set up (sync's key read, `example.settled`). Drawn with the list, not after it, so
   // nothing arrives over a list already on screen; at most 400 ms, then the list is drawn whatever is still unread.
   let persistWaited = $state(false);
-  const settled = $derived(collection.persisted !== null && backupReminder.known && example.settled);
+  const settled = $derived(collection.persisted !== null && backupReminder.known && example.settled && estimateRead);
   $effect(() => {
     if (!collection.ready || settled) return;
     const t = setTimeout(() => (persistWaited = true), 400);
     return () => clearTimeout(t);
   });
   const opened = $derived(collection.ready && (settled || persistWaited));
+  /** Whether the keeping lines were known when the list was drawn (round 280): true above it, false under it. */
+  let drawnWith = $state<boolean | null>(null);
+  $effect(() => { if (opened && drawnWith === null) drawnWith = settled; });
   // The footer waits for the list too (round eighty-four; P2, A12, B4: drawn in view under "Opening your collection…",
   // it was pushed off by 200 rows, a shift of 0.29 to 0.39 on a cold load of 400 plants).
   const releaseFooter = frame.hold();
@@ -495,6 +502,9 @@
 {#if collection.lastWriteError}
   <div class="notice err" role="alert" id="write-error">This change was not saved: {collection.lastWriteError}.{#if collection.lastWriteError !== CLOSED_WORDS}{' '}Free space or <a href="/backup">back up now</a>.{/if}</div><!-- the example closed in another tab is not a full phone (round sixty-nine; triage-68 X9; S-C5) -->
 {/if}
+<!-- Round 280 (the layout-shift audit, 5): the keeping lines are drawn above the list only when they were known as it was
+     drawn; when the list came first (the 400 ms ceiling under load), they come under it, where they move no row. -->
+{#snippet keepLines()}
 {#if opened && storageLow && !storageNoticeHidden && !PAGE_IN_DEMO}<!-- not in the example, where Backup is shut and nothing is kept (round sixty-nine; triage-68 X9; S-C5) -->
   <div class="notice" id="storage-notice">This browser's storage is nearly full{collection.persisted === false ? ', and it has not promised to keep this site\'s data' : ''}: it may clear photographs to make room. <a href="/backup">Back up now</a>. <button class="linkish" type="button" onclick={hideStorageNotice}>Hide for now</button></div>
 {:else if opened && PAGE_IN_DEMO}
@@ -511,6 +521,8 @@
 {:else if opened && !sync.configured && collection.accessions.length && backupReminder.since}
   <p class="small muted keepline" id="backup-age">{backupLine(backupReminder.since, day.current)} <a href="/backup">Back up</a></p>
 {/if}
+{/snippet}
+{#if drawnWith === true}{@render keepLines()}{/if}
 <!-- What "set aside" meant, and "version of the app", not "build" (round fifty-eight; the accessibility review). -->
 {#if collection.incomplete}<StateNote word="{collection.incomplete} waiting" id="incomplete-notice">{collection.incomplete} {collection.incomplete === 1 ? 'record waits' : 'records wait'} for a field this device does not have ({#if sync.quarantined.length}a sync bundle from a newer version of the app, which could not be read here; see <a href="/sync">Sync</a>{:else}a file that never had it, or a sync bundle from a newer version of the app that has not arrived{/if}), and {collection.incomplete === 1 ? 'is' : 'are'} not shown until it comes; a plant's own page, by its number, says which field. <a href="/glossary">Glossary</a>.</StateNote>{/if}
 
@@ -621,6 +633,7 @@
   <p class="seccount">{list.length} of {collection.accessions.length} shown</p>
   {/if}
 {/if}
+{#if drawnWith === false}<div class="keepbelow">{@render keepLines()}</div>{/if}
 <PlantsFoot />
 
 <style>

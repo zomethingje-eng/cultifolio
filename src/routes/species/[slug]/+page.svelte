@@ -66,6 +66,7 @@
   import { cultivationSheet, CARD_ORDER } from '$core/sheet';
   import { lapseSetAside } from '$core/lapse';
   import { collection } from '$lib/db/open';
+  import { PAGE_IN_DEMO } from '$lib/db/demo'; // round 280: the example's plants teach the device nothing
   import { addLeavesExample } from '$lib/ui/grow/example.svelte'; // in the example, an add leads out of it first (round sixty-seven; triage-66 V1)
   import { slugify, genusOf, speciesSlug, canonicalSynonym, parseName } from '$core/names';
   import { unitName } from '$core/regions';
@@ -516,6 +517,20 @@
   // photographs are not this species' (round sixty-two; outside review A21).
   const isCompared = (a: { taxonName: string }) => { const q = parseName(a.taxonName).qualifier; return q === 'cf.' || q === 'aff.'; };
   const mine = $derived(joined.filter((a) => !isCompared(a)));
+  /** Round 280 (the layout-shift audit, 10): the species this device grows, as this page last found them, a space between
+   * each (`cultifolio.grows`); app.html reads it before the first paint and sets html[data-grows-this], so the "You grow"
+   * chip's line is held on a phone, where it wraps under the trail. At most 500 kept; learned on each visit. */
+  $effect(() => {
+    if (!collection.ready || PAGE_IN_DEMO) return;
+    const grows = mine.length > 0, slug = d.slug;
+    try {
+      const was = (localStorage.getItem('cultifolio.grows') ?? '').split(' ').filter(Boolean);
+      const now = was.filter((x) => x !== slug);
+      if (grows) now.unshift(slug);
+      const next = now.slice(0, 500).join(' ');
+      if (next !== was.join(' ')) { if (next) localStorage.setItem('cultifolio.grows', next); else localStorage.removeItem('cultifolio.grows'); }
+    } catch { /* storage refused: the chip arrives as before */ }
+  });
   const compared = $derived(joined.filter(isCompared));
   /** Your own photographs of this species, across every plant of it you own. */
   const myPhotos = $derived(mine.flatMap((a) => collection.photos(a.id).map((p) => ({ ...p, plant: a }))).sort((x, y) => y.d.localeCompare(x.d)));
@@ -931,7 +946,7 @@
   <div class="idcard" class:nophoto={!hero}>
     <div class="who">
       <!-- The trail of the reference: the family, the genus, and where the species stands in the genus's row. -->
-      <p class="spcrumb plain"><span class="trail">{#if d.name.family}<a href="/family/{slugify(d.name.family)}">{d.name.family}</a>{' › '}{/if}<a href="/genus/{genusSlug}"><i>{genusName}</i></a>{#if data.genusAt && data.genusAt.of > 1}{' › '}{data.genusAt.n} of {data.genusAt.of}{/if}</span>{#if collection.ready && mine.length}<!-- Round 186 (the review hand-off's 71.5): a species the reader grows says so on its first screen, drawn on the device once the collection opens, in a line that is there for every visitor. --><span class="yougrow1" id="you-grow"><a href="#s-cultivation">You grow {mine.length}</a>{#each mine.slice(0, 3) as a (a.id)}{' · '}<a class="accno" href={plantHref(a)} title={a.status !== 'growing' ? a.status : 'yours'}>{accNo(a)}</a>{/each}{#if mine.length > 3}<span class="more">{' '}+{mine.length - 3}</span>{/if}{' '}›</span>{/if}{#if gReports || gGuide}<a class="gchip hit" id="growers-chip" href="#s-growers">{#if gReports}<span class="gl">{gReports} {gReports === 1 ? "grower's report" : "growers' reports"}</span><span class="gs">{gReports} report{gReports === 1 ? '' : 's'}</span>{/if}{#if gReports && gGuide}{' · '}{/if}{#if gGuide}1 guide{/if} ›</a>{/if}</p>
+      <p class="spcrumb plain"><span class="trail">{#if d.name.family}<a href="/family/{slugify(d.name.family)}">{d.name.family}</a>{' › '}{/if}<a href="/genus/{genusSlug}"><i>{genusName}</i></a>{#if data.genusAt && data.genusAt.of > 1}{' › '}{data.genusAt.n} of {data.genusAt.of}{/if}</span>{#if !collection.ready}<span class="yougrow1 hint" aria-hidden="true"><span>You grow 1</span>{' · '}<span class="accno">2026-0001</span>{' '}›</span>{/if}{#if collection.ready && mine.length}<!-- Round 186 (the review hand-off's 71.5): a species the reader grows says so on its first screen, drawn on the device once the collection opens, in a line that is there for every visitor. --><span class="yougrow1" id="you-grow"><a href="#s-cultivation">You grow {mine.length}</a>{#each mine.slice(0, 3) as a (a.id)}{' · '}<a class="accno" href={plantHref(a)} title={a.status !== 'growing' ? a.status : 'yours'}>{accNo(a)}</a>{/each}{#if mine.length > 3}<span class="more">{' '}+{mine.length - 3}</span>{/if}{' '}›</span>{/if}{#if gReports || gGuide}<a class="gchip hit" id="growers-chip" href="#s-growers">{#if gReports}<span class="gl">{gReports} {gReports === 1 ? "grower's report" : "growers' reports"}</span><span class="gs">{gReports} report{gReports === 1 ? '' : 's'}</span>{/if}{#if gReports && gGuide}{' · '}{/if}{#if gGuide}1 guide{/if} ›</a>{/if}</p>
       <h1 class="sci"><SpeciesName name={d.name.scientific} authorship={d.name.authorship} /></h1>
       <!-- Up to three common names, a middle dot between them; the rest a tap away (round 156). -->
       {#if common.length || d.name.status !== 'accepted'}<p class="vern">
@@ -985,16 +1000,17 @@
          what a finger and the keyboard reach (no script, no flash). --><p class="brieftext">{@render runsOf(briefParts.first)}<span class="brest">{' '}{@render runsOf(briefParts.rest)}</span>{' '}<label class="briefml"><input type="checkbox" id="brief-more" class="briefmore" aria-label="Show the rest of the brief" /><span aria-hidden="true">more</span></label></p>{:else}<p class="brieftext">{@render runsOf(brief.runs)}</p>{/if}<p class="briefsrc">{brief.sources.join(' · ')}</p></section>{/if}
     <!-- The one filled button, the reader's own plants beside it, and the other verbs as quiet links (round fifty, 3; round 156). -->
     <div class="acts">
-      <a class="btn pri" href="/plants/new?{addQuery}" onclick={(e) => addLeavesExample(e, `/plants/new?${addQuery}`)}>{collection.ready && mine.length ? 'Add another' : 'Add one to my plants'}</a>
-      {#if compared.length}
-        <span class="vern mine compared" id="compared-plants">Compared with this species: {#each compared.slice(0, 3) as a (a.id)}<a class="accno" href={plantHref(a)} title={a.taxonName}>{accNo(a)}</a>{/each}{#if compared.length > 3}<span class="more">+{compared.length - 3}</span>{/if}</span>
-      {/if}
+      <a class="btn pri" href="/plants/new?{addQuery}" onclick={(e) => addLeavesExample(e, `/plants/new?${addQuery}`)}><span class="addw"><span>{collection.ready && mine.length ? 'Add another' : 'Add one to my plants'}</span></span></a>
       <span class="acts2">
         <a class="btn" href="/propagation/new?{addQuery}" onclick={(e) => addLeavesExample(e, `/propagation/new?${addQuery}`)}>Sow seed</a><!-- leads out of the example first (round sixty-nine; triage-68 X7; S-C4) -->
         <FollowButton slug={d.slug} name={d.name.scientific} gbifKey={d.ids.gbif} />
         <CompareButton slug={d.slug} name={d.name.scientific} />
         {#if d.climate.status === 'ok'}<ShareCard input={{ units: u, name: d.name.scientific, family: d.name.family, origin: d.distribution.native.map((r) => unitName(r.name)), slug: d.slug, cells: d.climate.cells, areas: !!coarse, south: sheet.year?.south, climate: { months: d.climate.months, p10: d.climate.p10, p90: d.climate.p90, cells: d.climate.cells, extremes: d.climate.extremes ?? null }, extremesStatus: d.climate.extremesStatus ?? null, extremesLapse: d.climate.extremesLapse ?? null, annualRain: d.climate.annualRain ?? null }} />{/if}
       </span>
+      <!-- Round 280 (the layout-shift audit, 10): the plants compared with it come after the verbs, so their arrival moves none. -->
+      {#if compared.length}
+        <span class="vern mine compared" id="compared-plants">Compared with this species: {#each compared.slice(0, 3) as a (a.id)}<a class="accno" href={plantHref(a)} title={a.taxonName}>{accNo(a)}</a>{/each}{#if compared.length > 3}<span class="more">+{compared.length - 3}</span>{/if}</span>
+      {/if}
     </div>
   </div>
   </div>
@@ -1618,11 +1634,18 @@
     .leadmap .short { display: inline; }
   }
   /* Round 161: the growers' chip at the right end of the trail. */
-  .spcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; }
+  /* Round 280: the line holds the height of the you-grow chip (30 px) from the first paint, and Add the width of its longer words. */
+  .spcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; min-height: 30px; }
+  .addw { display: inline-grid; }
+  .addw > span, .addw::before { grid-area: 1 / 1; }
+  .addw::before { content: 'Add one to my plants'; visibility: hidden; }
   .gchip { margin-left: auto; display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border-radius: 999px; background: var(--band-warm); color: var(--ink) !important; font-size: var(--fs-sm); font-weight: 600; text-decoration: none !important; box-shadow: 0 0 0 1px var(--rule); }
   .gchip .gs { display: none; }
   .yougrow1 { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 4px; margin-left: 12px; min-height: 30px; padding: 0 12px; border-radius: 999px; background: var(--band-sunk); color: var(--ink); font-size: var(--fs-sm); font-weight: 600; }
   .yougrow1 a { color: var(--ink); }
+  /* Round 280: the chip's room held from the first paint where this device last found it grows this species. */
+  .yougrow1.hint { visibility: hidden; }
+  :global(html:not([data-grows-this])) .yougrow1.hint { display: none; }
   .yougrow1 .accno { font-weight: 400; font-variant-numeric: tabular-nums; }
   @media (max-width: 700px) { .gchip .gl { display: none; } .gchip .gs { display: inline; } }
   .cultgrow { margin: 12px 0 0; font-size: var(--fs-md); }

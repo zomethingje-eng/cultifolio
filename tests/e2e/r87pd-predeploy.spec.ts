@@ -156,6 +156,10 @@ test('r87pd 7: the backup page does not move when the browser says it has not pr
   await page.addInitScript(() => {
     const was = StorageManager.prototype.persisted;
     StorageManager.prototype.persisted = function (this: StorageManager) { return new Promise((r) => setTimeout(() => r(was.call(this)), 2000)); };
+    // Round 280 (the layout-shift audit, tests 2): the estimate late too, so the storage line and the since line (read
+    // after the collection opens) both land while the positions are watched, every run, not only on a slow machine.
+    const est = StorageManager.prototype.estimate;
+    StorageManager.prototype.estimate = function (this: StorageManager) { return new Promise((r, j) => setTimeout(() => est.call(this).then(r, j), 2000)); };
   });
   await page.goto('/backup'); await ready(page);
   await page.locator('html[data-collection="open"]').waitFor({ state: 'attached' });
@@ -164,6 +168,8 @@ test('r87pd 7: the backup page does not move when the browser says it has not pr
   await startPositions(page, ['#bk-export', '#bk-file']);
   await expect(page.locator('.cult.warn:not(.hold)')).toBeVisible({ timeout: 10_000 });
   await expect(page.locator('.cult.warn')).toContainText('Your plants live only in this browser.');
+  await expect(page.locator('#bk-since')).toBeVisible(); // round 280: the since line read, in its held room
+  await expect(page.locator('#storage-facts')).not.toContainText("Reading this browser's storage figures");
   await framesSettled(page);
   const { moves, frames } = await positionMoves(page);
   expect(frames).toBeGreaterThan(5);

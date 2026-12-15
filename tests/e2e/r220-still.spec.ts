@@ -8,6 +8,11 @@
  * again once it is: no control on /settings, /backup, /sync or /labels has moved on the page.
  *
  * On 1956816: /settings 13 controls moved (#lock-set 3970 -> 4079 px), /backup 2 (#bk-export 396 -> 422 px); FAILED.
+ *
+ * Round 280 (the layout-shift audit, tests 3): the browser's storage answers (estimate, persisted) are held with the
+ * database, so they land after the first measure, never by chance between the two; and the second measure waits for
+ * every read the page says it is doing ("Reading whether…", "Reading what…"). On GitHub's gate for round 279 (a85454c6)
+ * this test passed only on its retry in Firefox: "#bk-file 722 -> 746", the storage line arriving between the measures.
  */
 import { test, expect } from '@playwright/test';
 import { ready } from './helpers/smoke';
@@ -44,16 +49,30 @@ for (const path of ['/settings', '/backup', '/sync', '/labels']) {
         });
         return req;
       };
+      // The storage answers, held as long as the database and a little more (round 280).
+      const S = (globalThis as unknown as { StorageManager?: { prototype: Record<string, unknown> } }).StorageManager;
+      for (const name of ['estimate', 'persisted']) {
+        const real = S?.prototype[name] as ((...a: unknown[]) => Promise<unknown>) | undefined;
+        if (!S || typeof real !== 'function') continue;
+        S.prototype[name] = function (this: unknown, ...a: unknown[]) {
+          const answer = real.apply(this, a);
+          return new Promise((res, rej) => setTimeout(() => answer.then(res, rej), 1800));
+        };
+      }
     });
     await page.goto(path); await ready(page);
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     expect(await page.evaluate(() => document.documentElement.dataset.collection ?? null), 'measured before the collection opens').toBeNull();
+    // /sync draws its body only once sync's key is read (round 280): before, it says it is reading, and holds no control.
+    if (path === '/sync') await expect(page.locator('#sync-reading')).toBeVisible();
     const before = await page.evaluate(places);
     await page.locator('html[data-collection=open]').waitFor({ state: 'attached', timeout: 20_000 });
+    // Every late read done (round 280): the page's own "Reading…" words gone.
+    await expect(page.locator('main')).not.toContainText(/Reading (whether|what|this browser)/, { timeout: 20_000 });
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     const after = await page.evaluate(places);
     const kept = Object.keys(before).filter((k) => k in after);
-    expect(kept.length, 'controls drawn before the collection opens').toBeGreaterThan(0);
+    if (path !== '/sync') expect(kept.length, 'controls drawn before the collection opens').toBeGreaterThan(0);
     expect(kept.filter((k) => before[k] !== after[k]).map((k) => `${k} ${before[k]} -> ${after[k]}`)).toEqual([]);
   });
 }

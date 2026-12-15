@@ -47,10 +47,12 @@
         {#if extremes?.lows}<p class="sub">The lowest night of each year at the habitat&rsquo;s typical spot, {extremes.lows.from}&ndash;{extremes.lows.from + extremes.lows.t.length - 1}.</p>{/if}
         {#if extremes}
           <div class="tiles">
+            <!-- Round 280 (the owner's note of 15 December): "How cold it gets" leads with the lowest night of the series, its year
+                 and the years read; the hottest day in 100 is heat, and is in the Heat panel above, where it was also. -->
+            {#if yl}<div class="htile" id="low-night"><div class="tl">Lowest night</div><div class="tv">{minus(t(yl.low.c)).replace(UNIT_SPACE, ' ')}</div><div class="ty">in {yl.low.year}, of {yl.n} years</div></div>{/if}
             {#if h?.usda && u}<div class="htile"><div class="tl"><Term k="usda">USDA zone</Term></div><div class="tv">{u.zone}</div></div>{/if}
-            {#if h}<div class="htile"><div class="tl"><Term k="rhs">RHS band</Term></div><div class="tv">{h.rhs.band}</div><div class="ty" id="rhs-night">from one night, {minus(t(h.rhs.lowC))}{lowY != null ? `, in ${lowY}` : ''}</div></div>{/if}
+            {#if h}<div class="htile"><div class="tl"><Term k="rhs">RHS band</Term></div><div class="tv">{h.rhs.band}</div><div class="ty" id="rhs-night">{yl && lowY != null && yl.low.year === lowY ? 'from the lowest night' : `from one night, ${minus(t(h.rhs.lowC))}${lowY != null ? `, in ${lowY}` : ''}`}</div></div>{/if}
             <div class="htile"><div class="tl">Frost</div><div class="tv small">{frostWording(extremes)}</div></div>
-            <div class="htile heat"><div class="tl">Hottest day in 100</div><!-- A tile's large figure keeps a plain space before its unit, as the habitat's six do: joined, "29.0 °C" ran 12 px past a 320 px screen at 200% text (round 246). --><div class="tv">{minus(t(extremes.maxP99)).replace(UNIT_SPACE, ' ')}</div></div>
           </div>
         {/if}
         {#if h}<p class="lead" id="hard-habitat">Both are the habitat&rsquo;s, worked out from where it grows wild: neither is a tested hardiness of the plant.</p>
@@ -101,7 +103,6 @@
   .sub { margin: 0 0 16px; font-size: var(--fs-md); color: var(--ink3); max-width: 78ch; }
   .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; }
   .htile { background: var(--card-bg); border-radius: var(--r-card); box-shadow: var(--card-sh); padding: 12px 14px; border-top: 3px solid var(--m-cold); min-width: 0; }
-  .htile.heat { border-top-color: var(--m-heat); }
   .tl { font-size: var(--fs-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); font-weight: 600; }
   .tv { font-size: var(--fs-tile); font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums lining-nums; margin-top: 4px; }
   .ty { font-size: var(--fs-xs); color: var(--ink3); margin-top: 2px; }

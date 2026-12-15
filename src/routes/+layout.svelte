@@ -579,6 +579,9 @@
       const growing = collection.accessions.some((a) => a.status === 'growing');
       if (growing) localStorage.setItem('cultifolio.growing', '1');
       else localStorage.removeItem('cultifolio.growing');
+      // Round 280: whether the header draws Sync, for app.html to hold its room before the first paint (html[data-sync-link]).
+      if (sync.configured || collection.recordCount > 0) localStorage.setItem('cultifolio.syncLink', '1');
+      else localStorage.removeItem('cultifolio.syncLink');
       if (growing) document.documentElement.dataset.growing = '1';
       else delete document.documentElement.dataset.growing;
     } catch {
@@ -652,7 +655,10 @@
   <!-- Round 105 (the first hand-off's round 3): Sync only once sync is set up or the collection holds a record, so a first
        visit sees no sync control for nothing to sync (/sync stays in "More"); Sync and Add say their names beside the
        sign from 901 px, the visible word the start of each one's accessible name (WCAG 2.5.3). -->
-  {#if sync.configured || collection.recordCount > 0}<a class="iconbtn sync" href="/sync" title={syncSays} aria-label={syncSays} class:on={sync.configured} class:busy={!!sync.busy} class:err={!!sync.lastError}><span class="sign" aria-hidden="true">⟳</span><span class="iw" aria-hidden="true">Sync</span>{#if syncWrong}<span class="syncmark" aria-hidden="true">!</span>{/if}</a>{/if}
+  <!-- Round 280 (the layout-shift audit, 4): until the collection opens, the link's room is held where the device's hint
+       (html[data-sync-link], set by app.html before first paint) says it will be drawn, unseen and out of reach; it used to
+       arrive once the records were counted and move the search box and More by its width. -->
+  {#if collection.ready ? sync.configured || collection.recordCount > 0 : true}<a class="iconbtn sync" class:hint={!collection.ready} aria-hidden={!collection.ready ? 'true' : undefined} tabindex={!collection.ready ? -1 : undefined} href="/sync" title={syncSays} aria-label={syncSays} class:on={sync.configured} class:busy={!!sync.busy} class:err={!!sync.lastError}><span class="sign" aria-hidden="true">⟳</span><span class="iw" aria-hidden="true">Sync</span>{#if syncWrong}<span class="syncmark" aria-hidden="true">!</span>{/if}</a>{/if}
   <!-- Not on the add page itself: pressed there it threw the half-filled form away for an empty one (round forty-nine, 3).
        It adds what the section is about, and says which (round fifty-eight; the grower review). -->
   <!-- In the example it leads out of it first, to the same form in the grower's own collection: a first plant added there
@@ -788,6 +794,9 @@
 </nav>
 
 <style>
+  /* Round 280: the Sync link's held room before the collection opens: unseen, and not drawn at all without the hint. */
+  .iconbtn.sync.hint { visibility: hidden; pointer-events: none; }
+  :global(html:not([data-sync-link])) .iconbtn.sync.hint { display: none; }
   .iconbtn.sync { color: var(--ink3); }
   .vaultnote { margin: 0; padding: 8px 16px; background: var(--bad); color: #fff; font-size: var(--fs-md); }
   .reloadbtn { background: none; border: 1px solid currentColor; border-radius: var(--r); color: inherit; font: inherit; font-weight: 600; padding: 0 12px; min-height: var(--tap); margin-left: 6px; cursor: pointer; }

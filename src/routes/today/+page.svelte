@@ -595,8 +595,9 @@
                 </ul>
                 {@render more(ls, `${s.key}-l`, true)}
                 {@render notes(s)}
-                {#if !sheetsSettled}<p class="nonetick small muted" id="why-{s.key}">{sheetsSlow ? 'Still reading the species pages…' : 'Reading the species pages first…'}</p>{/if}
                 <button class="btn pri water doneall" type="button" onclick={() => doneHere(s)} aria-disabled={!!watering || !sheetsSettled || !rec.length} aria-describedby={!sheetsSettled ? `why-${s.key}` : undefined} title="Records a watering for each ticked plant and “looked at, left dry” for each unticked one, dated today. A skipped plant gets nothing. Undo on the space takes it back.">{rec.length ? `Done · ${doneWords(rec)}` : 'Nothing to record: every plant here is skipped'}</button>
+                <!-- Round 280 (the layout-shift audit, 7): the reason under the button, so its coming and going moves nothing. -->
+                {#if !sheetsSettled}<p class="nonetick small muted" id="why-{s.key}">{sheetsSlow ? 'Still reading the species pages…' : 'Reading the species pages first…'}</p>{/if}
                 {#if ls.length > rec.length}{@const k = ls.length - rec.length}<p class="small muted skipline" id="skips-{s.key}">{k} skipped: nothing is recorded for {k === 1 ? 'it' : 'them'}, and {k === 1 ? 'it stays' : 'they stay'} on Today.</p>{/if}
               </div>
             {/if}
