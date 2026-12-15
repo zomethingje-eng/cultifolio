@@ -631,6 +631,16 @@ details.why > summary { min-height: var(--tap); }
 
 /* Anchors and Tab land clear of the bars: the top bar's height, and the phone's tab bar at the foot, measured by the
    layout into --bar-h and --tab-h (round sixty; the visitor review, 5: every anchor on /about/how landed under the bar). */
+/* Round 265 (r67h engines 4 on GitHub's Linux runner): app.html's #standins, a hidden block at the head of the body (a span, so the shell's rule reads
+   the first div, `div:first-of-type`)
+   with one empty span per stand-in face above, each set in that face first. Laying out its one letter asks for the face.
+   Firefox does not otherwise: while a web font loads it sets the page's text in its default face and starts no load for
+   the stand-ins further down the stack (the front page at 390 px took a third line and moved 99 px when the web font
+   came). Faces loaded so, by text, are laid out again once loaded (eight diagnostic runs, branch round-265-diag, 15
+   December 2026; a script asking document.fonts for them loaded them too, but Firefox did not lay the page out again, and
+   WebKit held the page while that script waited on the head). The letter is generated content: it is in no page's text. */
+#standins { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; pointer-events: none; }
+#standins span::before { content: 'a'; }
 html { scroll-padding-top: calc(var(--bar-h, 49px) + 12px); }
 @media (max-width: 700px) { html { scroll-padding-bottom: calc(var(--tab-h, 57px) + 8px); } }
 
