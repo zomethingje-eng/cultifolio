@@ -31,7 +31,7 @@ test('r83k 1: the kept page\'s row says the old name is merged into it, and open
   await page.route(/\/api\/search\?/, answer);
   await page.goto('/?by=genus'); // round 104: the catalogue's box; the bare / has the header's engine
   await ready(page);
-  await page.getByLabel('Search the whole species catalogue').fill('Echeveria peacockii');
+  await page.getByLabel('Search the whole reference').fill('Echeveria peacockii');
   const rows = page.locator('.hits a.hitrow');
   await expect(rows).toHaveCount(2);
   await expect(rows.nth(0)).toContainText('Echeveria peacockii is merged into this page'); // base: "older name: Echeveria peacockii"
@@ -40,7 +40,7 @@ test('r83k 1: the kept page\'s row says the old name is merged into it, and open
   await expect(rows.nth(1)).toContainText('older name: Echeveria peacockii');
   await expect(rows.nth(1)).toHaveAttribute('href', '/species/dudleya-pulverulenta?was=Echeveria%20peacockii');
   // Another older name of the kept page is said as before.
-  await page.getByLabel('Search the whole species catalogue').fill('Echeveria subsessilis');
+  await page.getByLabel('Search the whole reference').fill('Echeveria subsessilis');
   await expect(rows.nth(0)).toContainText('older name: Echeveria subsessilis');
 });
 

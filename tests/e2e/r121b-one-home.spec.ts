@@ -35,7 +35,7 @@ async function open(page: Page) {
 test('r121b 1: Plants, Spaces and Batches are one switch with counts, at their own addresses @phone', async ({ page }) => {
   await open(page);
   const sw = page.getByRole('navigation', { name: 'Your collection' });
-  await expect(sw.getByRole('link')).toHaveText([/^Plants\D*4$/, /^Spaces\D*3$/, /^Batches\D*0$/]);
+  await expect(sw.getByRole('link')).toHaveText([/^Plants\D*4$/, /^Spaces\D*3$/, /^Propagation\D*0$/]); // round 268: Batches named Propagation
   await expect(sw.getByRole('link', { name: /^Plants/ })).toHaveAttribute('aria-current', 'page');
   await sw.getByRole('link', { name: /^Spaces/ }).click();
   await expect(page).toHaveURL(/\/places$/);

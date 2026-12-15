@@ -27,7 +27,7 @@ test('r175b 1: a plant with no rhythm is never due; its space lists it by the da
   await page.goto('/today'); await ready(page);
   const stop = page.locator('#water .stop', { hasText: 'Bench' });
   await expect(stop).toHaveCount(1);
-  await expect(stop.locator('.row.norhythm')).toContainText('No watering rhythm set, longest since watered first; never counted as due');
+  await expect(stop.locator('.row.norhythm')).toContainText('No watering rhythm set: longest since watering first, never counted as due' /* round 268's words */);
   await expect(stop.locator('.row.norhythm .chip')).toHaveCount(2);
   await expect(stop.locator('.look')).toHaveCount(0);
   await expect(page.locator('#nothing')).toContainText('Nothing is past a watering rhythm you set.');

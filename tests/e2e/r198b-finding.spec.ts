@@ -25,7 +25,7 @@ test('r198b 1: More, the footer and the about pages\' row, one list @phone', asy
   await expect(page.locator('#menu')).toBeVisible();
   const items = page.locator('#menu > a');
   const labels = (await items.allInnerTexts()).map((s) => s.trim());
-  expect(labels.slice(0, 6)).toEqual(['Reference', 'My plants', 'Spaces', 'Batches', 'Today', 'Growers']);
+  expect(labels.slice(0, 6)).toEqual(['Reference', 'My plants', 'Spaces', 'Propagation', 'Today', 'Growers']);
   const about = labels.indexOf('About');
   expect(labels.slice(about, about + 7)).toEqual(['About', 'How it is made', 'The data', 'Privacy', 'All about pages', 'Glossary', 'Source']);
   await page.keyboard.press('Escape');

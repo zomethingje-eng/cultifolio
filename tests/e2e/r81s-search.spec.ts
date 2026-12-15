@@ -48,7 +48,7 @@ test('r81s 1: a shared search link lists its matches, keeps its address, and sea
   await expect(page.getByRole('status').filter({ hasText: '30 of 75 matches' })).toBeVisible(); // base: "Nothing in the reference matches"
   await expect(page.locator('.emptybox')).toHaveCount(0);
   expect(new URL(page.url()).searchParams.get('q')).toBe('echeveria'); // base: dropped
-  const box = page.getByLabel('Search the whole species catalogue');
+  const box = page.getByLabel('Search the whole reference');
   await box.fill('aloe');
   await expect.poll(() => qOf(asked).has('aloe')).toBe(true); // base: nothing sent
   await expect(page).toHaveURL(/[?&]q=aloe\b/);
@@ -61,13 +61,13 @@ test('r81s 2: a search reloaded is answered again, not "nothing matches" @phone'
   await answers(page, 'Lithops', 43, asked);
   await page.goto('/?by=genus'); // round 104: the catalogue's box; the bare / has the header's engine
   await ready(page);
-  await page.getByLabel('Search the whole species catalogue').fill('lithops');
+  await page.getByLabel('Search the whole reference').fill('lithops');
   await expect(page.getByRole('status').filter({ hasText: '30 of 43 matches' })).toBeVisible();
   await expect(page).toHaveURL(/[?&]q=lithops\b/);
   await page.reload();
   await ready(page);
   await expect(page.getByRole('status').filter({ hasText: /^30 of 43 matches/ })).toBeVisible();
-  await expect(page.getByLabel('Search the whole species catalogue')).toHaveValue('lithops');
+  await expect(page.getByLabel('Search the whole reference')).toHaveValue('lithops');
   await expect(page.locator('.emptybox')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
@@ -77,7 +77,7 @@ test('r81s 3: Back from a species page brings the list back as long as it was, t
   await answers(page, 'Echeveria', 259, asked);
   await page.goto('/?by=genus'); // round 104: the catalogue's box; the bare / has the header's engine
   await ready(page);
-  await page.getByLabel('Search the whole species catalogue').fill('echeveria');
+  await page.getByLabel('Search the whole reference').fill('echeveria');
   await expect(page.getByRole('status').filter({ hasText: '30 of 259 matches' })).toBeVisible();
   await page.getByRole('button', { name: 'Show 60 more' }).click();
   await expect(page.locator('.hits .hitrow')).toHaveCount(90);
@@ -119,7 +119,7 @@ test('r81s 5: a hit found by an older name says so, and opens its page with the 
   await answers(page, 'Newgenus', 5, asked);
   await page.goto('/?by=genus'); // round 104: the catalogue's box; the bare / has the header's engine
   await ready(page);
-  await page.getByLabel('Search the whole species catalogue').fill('Oldgenus quux');
+  await page.getByLabel('Search the whole reference').fill('Oldgenus quux');
   const row = page.locator('.hits a.hitrow').nth(2);
   await expect(row).toContainText('older name: Oldgenus quuxensis'); // base: nothing
   await expect(row).toHaveAttribute('href', '/species/newgenus-sp2?was=Oldgenus%20quuxensis');

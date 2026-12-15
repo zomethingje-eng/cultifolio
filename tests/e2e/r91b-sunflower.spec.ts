@@ -17,7 +17,7 @@ import { servePhotos } from './r62w-shapes';
 test.use({ serviceWorkers: 'block' });
 const SUN = 'rgb(255, 208, 46)';
 const INK_LIGHT = 'rgb(27, 29, 28)';
-const INK_DARK = 'rgb(232, 230, 225)';
+const INK_DARK = 'rgb(236, 235, 228)'; // round 268's dark ink, #ecebe4
 async function ready(p: Page) { await p.locator('html[data-ready]').waitFor({ state: 'attached', timeout: 60_000 }); }
 async function home(page: Page, scheme: 'light' | 'dark') {
   await page.emulateMedia({ colorScheme: scheme });

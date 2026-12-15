@@ -173,7 +173,7 @@ test('r87b 7: an index without record lows says so in the list and offers no ord
   await expect(page.locator('.bv .sort')).not.toContainText('record low');
   // The column's footnote is in its header's tip, a button.
   await page.getByRole('button', { name: 'About Record low' }).click();
-  await expect(page.getByRole('note')).toContainText('holds no record lows');
+  await expect(page.getByRole('note')).toContainText('This build of the index has no record lows') /* round 268's words */;
   await page.goto('/browse?view=list&sort=low'); await ready(page);
   await expect(page.locator('table.list tbody tr')).toHaveCount(5);
 });

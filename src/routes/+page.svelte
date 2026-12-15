@@ -1708,7 +1708,7 @@
        and two in WebKit's and Firefox's fallback faces, and what followed moved 33 px as the fonts came (r69p P4, r67h
        engines 4, merge4's gate); at 1.625rem, round 190's 26 px display step, it is two lines in every engine and face, and
        still two at 1.6875rem, a step of margin (r69p P4's pitch test). */
-    .frontpitch h1 { font-size: 1.625rem; margin-top: 10px; }
+    .frontpitch h1 { font-size: 1.75rem; margin-top: 10px; } /* round 268: in the serif, three lines in every face and engine at 360 to 390 px from 1.6875 to 1.875rem (1.625 was on the edge; r69p P4) */
     /* Round 263: the three paragraphs at 1.0625rem wrap alike in every face (r69p P4's narrow, wide and fallback faces) at
        360, 375 and 390 px in Chromium, WebKit and Firefox, the middle of the band 1.04 to 1.08rem that does; at 0.9375rem
        the third sat on a line's edge, two lines in one face and three in another, so the page moved as the fonts came. */
@@ -1717,8 +1717,9 @@
     /* The lead's own phone size (round eighty-seven): at 1.5rem its sentence then took three lines in the fallback face and two
        in the web one, and the page moved 30 px as the fonts came (r62ba N10, 0.115). Round 257's longer sentence ("at a
        typical spot") took four lines in a wider face at 1.6875rem and three in the others; at 1.5625rem it is three in every
-       face and engine, measured from 1.375 to 1.625rem (r69p P4). */
-    .lead.proof .leadh { font-size: 1.5625rem; }
+       face and engine, measured from 1.375 to 1.625rem (r69p P4). Round 268 sets it in the serif: four lines in every face
+       and engine at 360 to 390 px from 1.625 to 1.75rem, three or four at 1.5625 (r69p P4), so 1.6875rem. */
+    .lead.proof .leadh { font-size: 1.6875rem; }
     .tracker { padding: 18px; }
   }
   .factsline p { margin: 0; font-size: 1.0625rem; max-width: 70ch; }
@@ -1744,7 +1745,7 @@
     .lead { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding-top: 22px; }
     .leadtext { display: contents; }
     .leadkick { order: 1; font-size: 0.75rem; }
-    .lead .leadh { order: 2; font-size: 1.5625rem; line-height: 1.25; margin-top: 8px; } /* round 257: 25 px, so "at a typical spot" takes three lines in every face at 390 px (r69p P4) */
+    .lead .leadh { order: 2; font-size: 1.6875rem; line-height: 1.25; margin-top: 8px; } /* round 268: in the serif, four lines in every face and engine at 360 to 390 px from 1.625 to 1.75rem (round 257's 1.5625 was on the edge; r69p P4) */
     .leadph { order: 3; margin-top: 16px; }
     .trail { order: 4; margin-top: 14px; }
     .leadmore { order: 5; }

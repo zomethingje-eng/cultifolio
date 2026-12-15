@@ -49,7 +49,7 @@ test('r163a 1: a section title is an h2 at the section size; a card, a control a
     probe.remove(); host.remove();
     return out;
   });
-  expect(look).toEqual({ cardR: '10px', cardSh: true, cardBg: true, btnR: '8px', chipRound: true });
+  expect(look).toEqual({ cardR: '14px', cardSh: true, cardBg: true, btnR: '9px', chipRound: true }); // round 268 (UX-5 2.3): cards 14 px with no shadow, buttons 9 px
 });
 
 const enc = new TextEncoder();

@@ -24,7 +24,9 @@
   /* Round 190 (the review hand-off's 76.7): page tabs, so underlined text, not a raised tab on a grey track: the one
      shown in the ink with a 2 px ink line under it, the others in the muted ink on the section's own rule. */
   .cswitch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0 0 12px; border-bottom: 1px solid var(--rule); }
-  .cswitch a { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--tap); color: var(--ink2); text-decoration: none; font-size: var(--fs-md); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color 120ms ease, border-color 120ms ease; }
+  /* Round 268: "Propagation" (was Batches) and its count do not fit a third of 320 px with the text at 200%; the count
+     goes under the name there, and a name wider than its third breaks rather than push the page sideways (r67h 3). */
+  .cswitch a { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 4px; min-width: 0; text-align: center; overflow-wrap: anywhere; hyphens: auto; min-height: var(--tap); color: var(--ink2); text-decoration: none; font-size: var(--fs-md); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color 120ms ease, border-color 120ms ease; }
   .cswitch a:hover { color: var(--ink); border-bottom-color: var(--rule); }
   .cswitch a.on { color: var(--ink); font-weight: 600; border-bottom-color: var(--ink); }
   .n { font-size: var(--fs-sm); color: var(--ink3); font-weight: 400; font-variant-numeric: tabular-nums; }

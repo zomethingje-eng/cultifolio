@@ -73,7 +73,7 @@ test('r221b 3: a space\'s Stock check, a greenhouse under glass, and How Today d
   const how = page.locator('#how-today');
   await how.locator('summary').click();
   await expect(how.locator('ul.rules > li')).toHaveCount(7);
-  await expect(how.locator('ul.rules > li b').first()).toHaveText('Watering days you set:');
+  await expect(how.locator('ul.rules > li b').first()).toHaveText('Watering rhythm you set:') /* round 268's words */;
   await expect(how).toContainText('missed at a stock check');
   await expect(how).not.toContainText(/audit|species sheet/);
 });

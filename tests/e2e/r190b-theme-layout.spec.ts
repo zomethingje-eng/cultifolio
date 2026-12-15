@@ -39,7 +39,7 @@ const plants = (n: number): Row[] => {
 /** The ink as the page computes it. */
 const ink = (page: Page) => page.evaluate(() => { const e = document.createElement('span'); e.style.color = 'var(--ink)'; document.body.appendChild(e); const c = getComputedStyle(e).color; e.remove(); return c; });
 
-test('r190b 1: a tool page\'s section titles are 18 px, 600, sentence case, in the ink; none in 12 px capitals', async ({ page }) => {
+test('r190b 1: a tool page\'s section titles are 18 px, the serif at 400 (round 268), sentence case, in the ink; none in 12 px capitals', async ({ page }) => {
   await page.goto('/plants'); await ready(page);
   await inject(page, plants(1), Date.now() - 86_400_000, 'r190bbbbbbbbbbb1');
   await page.goto('/plants/2026-0001'); await ready(page);
@@ -51,7 +51,7 @@ test('r190b 1: a tool page\'s section titles are 18 px, 600, sentence case, in t
   expect(secs.length).toBeGreaterThan(3);
   for (const h of secs) {
     expect(h.size, h.t).toBe(h.fold ? '17px' : '18px');
-    expect([h.weight, h.tt, h.color], h.t).toEqual(['600', 'none', want]);
+    expect([h.weight, h.tt, h.color], h.t).toEqual(['400', 'none', want]); // round 268 (UX-5 2.2): section heads in the serif at 400
   }
 });
 
@@ -104,7 +104,7 @@ test('r190b 5: in the dark theme a card is lighter than the sunk band', async ({
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/about'); await ready(page);
   const [card, sunk] = await page.evaluate(() => ['var(--card-bg)', 'var(--sunk)'].map((v) => { const e = document.createElement('div'); e.style.background = v; document.body.appendChild(e); const c = getComputedStyle(e).backgroundColor; e.remove(); return c; }));
-  expect(card).toBe('rgb(35, 39, 37)');
+  expect(card).toBe('rgb(27, 31, 28)'); // round 268's dark card, #1b1f1c, over the sunk band's #181b19
   expect(card).not.toBe(sunk);
 });
 

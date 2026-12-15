@@ -26,7 +26,7 @@ test('r202b 1: Habitat and Kind of plant first in the rail, the new three said a
   for (const [key, head] of [['night', "Habitat's coldest month, mean night"], ['group', 'Care group'], ['life', "Kew's life form"]]) {
     const box = page.locator(`#bv-filter-${key}`);
     await expect(box.locator('h3')).toHaveText(head);
-    await expect(box).toContainText('Not in this build of the index; each species page gives its own.');
+    await expect(box).toContainText('Not in this build of the index. Each species page gives its own.' /* round 268: two sentences */);
     await expect(box.locator('input')).toHaveCount(0);
   }
   await expect(page.locator('.sort')).not.toContainText("coldest month's night first");

@@ -176,8 +176,10 @@ const DESKTOP_BASE: Record<string, { stripTop: number; stripBottom: number; sear
   // engines (27 November), the middle taken.
   // Round 154 (the look hand-off's 48): the type scale's larger running and secondary text, measured in Chromium on
   // 1 December: 993, 1200, 1214, 1356 at 1280 and 993, 1188, 1202, 1345 at 1024; the order and the gaps as before.
-  '1280': { stripTop: 993, stripBottom: 1200, searchTop: 1214, rowTop: 1356, tile: [172, 196] },
-  '1024': { stripTop: 993, stripBottom: 1188, searchTop: 1202, rowTop: 1345, tile: [155, 185] }
+  // Round 268 (UX-5 2.3): the search a 48 px field with a 1.5 px ink edge, so the first row 5 px lower under it (the
+  // letter landing moved with it): 1134, 1340, 1354, 1501 at 1280 and 1199, 1394, 1408, 1555 at 1024 (Chromium, 15 December).
+  '1280': { stripTop: 1134, stripBottom: 1340, searchTop: 1354, rowTop: 1501, tile: [172, 196] },
+  '1024': { stripTop: 1199, stripBottom: 1394, searchTop: 1408, rowTop: 1555, tile: [155, 185] }
 };
 
 // Named for what it holds since round eighty-seven's review fix (S7): the desktop's strip is where round eighty-seven put

@@ -18,7 +18,7 @@ test('r201b 1: a southern African plant with no habitat climate links a search o
   const line = page.locator('#s-act-growing #where-growers-write');
   await expect(line).toBeVisible();
   await expect(line).toContainText('Where growers write about this species:');
-  await expect(line).toContainText('what they hold is theirs, and this page takes nothing from them');
+  await expect(line).toContainText('What they show is theirs, and this page takes nothing from them' /* round 268's words */);
   const a = line.locator('a[data-site]');
   await expect(a).toHaveCount(1);
   await expect(a).toHaveText(/^search PlantZAfrica/);

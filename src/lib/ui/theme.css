@@ -108,8 +108,8 @@
  * 4 px. --sunk is a placeholder's ground and a pressed row's, the one fill the look keeps.
  */
 :root {
-  --bg: #faf8f3; --ink: #1b1d1c; --ink2: #55534c; --mut: #706d64;
-  --rule: #e2ded3; --rule2: #ebe7de; --edge: #bdb9ad; --kbd: #cfcbc1; --field: #fff;
+  --bg: #faf8f3; --ink: #1b1d1c; --ink2: #55534c; --mut: #6c695f; /* round 268: the board's #706d64 is 4.46:1 on --sunk; one step darker holds 4.5 everywhere (r87l 2) */
+  --rule: #e2ded3; --rule2: #ebe7de; --edge: #8f8b80; /* round 268: the board's #bdb9ad is 1.85:1; a control's edge holds 3:1 (WCAG 1.4.11, r87l 2) */ --kbd: #cfcbc1; --field: #fff;
   --link: #1d5c45; --hov: #123d2e;
   --card: #ffffff; --sunk: #f1eee6; --ink3: var(--mut); --line: var(--rule);
   --accent: var(--link); --accent-soft: #eaf2ed; --on-accent: #fff;
@@ -163,7 +163,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     --bg: #131614; --ink: #ecebe4; --ink2: #aaa79c; --mut: #8f8c82;
-    --rule: #2f3430; --rule2: #262a27; --edge: #4a504b; --kbd: #4a4d4a; --field: #1b1f1c;
+    --rule: #2f3430; --rule2: #262a27; --edge: #686e69; --kbd: #4a4d4a; --field: #1b1f1c;
     --link: #7fcaa8; --hov: #a9dec5;
     --card: #1b1f1c; --sunk: #181b19;
     --accent-soft: #1a2e26; --on-accent: #131614;
@@ -179,7 +179,7 @@
 }
 :root[data-theme='dark'] {
   --bg: #131614; --ink: #ecebe4; --ink2: #aaa79c; --mut: #8f8c82;
-  --rule: #2f3430; --rule2: #262a27; --edge: #4a504b; --kbd: #4a4d4a; --field: #1b1f1c;
+  --rule: #2f3430; --rule2: #262a27; --edge: #686e69; --kbd: #4a4d4a; --field: #1b1f1c;
   --link: #7fcaa8; --hov: #a9dec5;
   --card: #1b1f1c; --sunk: #181b19;
   --accent-soft: #1a2e26; --on-accent: #131614;

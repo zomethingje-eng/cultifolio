@@ -98,7 +98,7 @@ async function lookProblems(page: Page): Promise<string[]> {
       if (cs.boxShadow && cs.boxShadow !== 'none' && cs.boxShadow !== cardSh) out.push(`shadow ${name(el)} ${cs.boxShadow}`);
       const r = Math.max(...[cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomLeftRadius, cs.borderBottomRightRadius].map((v) => parseFloat(v) || 0));
       const round = r >= el.getBoundingClientRect().height / 2 - 0.5; // a chip or pill, fully round
-      if (r > 10 && !round) out.push(`radius ${name(el)} ${r}`);
+      if (r > 14 && !round) out.push(`radius ${name(el)} ${r}`); // round 268 (UX-5 2.3): a card's corner 14 px
       if (el.matches('.accno, .pill, .chip, .fnchip')) {
         const filled = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent';
         const edged = ['Top', 'Right', 'Bottom', 'Left'].some((s) => parseFloat(cs.getPropertyValue(`border-${s.toLowerCase()}-width`)) > 0);

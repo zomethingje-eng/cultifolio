@@ -32,7 +32,7 @@ test('r82s 1: a hit found by a name by another author says so, with the record\'
   await page.route(/\/api\/search\?/, (r: Route) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'x-search-total': '3' }, body: JSON.stringify({ hits: HITS, total: 3 }) }));
   await page.goto('/?by=genus'); // round 104: the catalogue's box; the bare / has the header's engine
   await ready(page);
-  await page.getByLabel('Search the whole species catalogue').fill('Sempervivum montanum');
+  await page.getByLabel('Search the whole reference').fill('Sempervivum montanum');
   const rows = page.locator('.hits a.hitrow');
   await expect(rows).toHaveCount(3);
   await expect(rows.nth(0)).not.toContainText('older name');
@@ -41,7 +41,7 @@ test('r82s 1: a hit found by a name by another author says so, with the record\'
   await expect(rows.nth(1)).toHaveAttribute('href', '/species/sempervivum-tectorum?was=Sempervivum%20montanum'); // base: no ?was=
   await expect(rows.nth(2)).toContainText('older name under another author: Sempervivum montanum, with no author in the record');
   // An older name of the species' own is said as before.
-  await page.getByLabel('Search the whole species catalogue').fill('Sempervivum requienii');
+  await page.getByLabel('Search the whole reference').fill('Sempervivum requienii');
   await expect(rows.nth(1)).toContainText('older name: Sempervivum requienii');
 });
 

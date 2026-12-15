@@ -57,4 +57,10 @@
     .phead.compact .acts > :global(.wideonly) { display: none; } /* an action the phone has elsewhere, such as the + in the top bar */
     .phead.compact .acts :global(.btn) { padding: 7px 13px; font-size: var(--fs-md); min-height: var(--tap); } /* the tap token, not 36 px (round fifty-eight) */
   }
+  /* Round 268: at 320 px "My plants" and its two buttons need 289 px in the stand-in faces and 286 px in the web fonts,
+     with 288 px of room, so the row wrapped and then closed up as the fonts came (r85u A16f, 0.033). Below 360 px the
+     buttons take their own line, in either face. */
+  @media (max-width: 359px) {
+    .phead.compact .acts { flex: 0 0 100%; margin-left: 0; }
+  }
 </style>

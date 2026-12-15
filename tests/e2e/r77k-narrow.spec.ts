@@ -26,7 +26,7 @@ test('the front page asks for another letter or word, never "nothing matches" @p
   await narrow(page);
   await page.goto('/?by=genus'); // round 104: the catalogue's box; the bare / has the header's engine
   await ready(page);
-  await page.getByLabel('Search the whole species catalogue').fill('cape provinces');
+  await page.getByLabel('Search the whole reference').fill('cape provinces');
   const said = page.getByText('Too many species match “cape provinces” to list them all. Type another letter or another word to narrow it.');
   await expect(said).toBeVisible();
   await expect(page.getByText('Nothing in the reference matches')).toHaveCount(0);
@@ -47,5 +47,5 @@ test('the add form\'s species picker says the reference\'s species were too many
   await page.goto('/plants/new');
   await ready(page);
   await page.locator('#species-name').fill('cape provinces');
-  await expect(page.locator('.picker .hint')).toContainText("Too many of the reference's species match what is typed to list them; type another letter or word, so only the backbone's names are offered.");
+  await expect(page.locator('.picker .hint')).toContainText("Too many species match to list them. Type another letter or word, so only the backbone's names are offered." /* round 268's words */);
 });

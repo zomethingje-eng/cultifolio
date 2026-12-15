@@ -32,7 +32,7 @@ async function answers(p: Page, o: { genus: string; total: number; kept?: number
     return r.fulfill({ status: 200, contentType: 'application/json', headers, body: JSON.stringify(hits) });
   });
 }
-const box = (p: Page) => p.getByLabel('Search the whole species catalogue');
+const box = (p: Page) => p.getByLabel('Search the whole reference');
 
 test('the count is how many match, and "Show more" brings the rest @phone', async ({ page }) => {
   const asked: string[] = [];

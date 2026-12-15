@@ -109,7 +109,7 @@ test('r260c 4b: at 1280 px /about/how\'s contents stay in view as the page scrol
   }
 });
 
-test('r260c 4c: at 390 px every h2 section of /about/how links back to the contents, and h2 is never lighter or smaller than h3', async ({ page }) => {
+test('r260c 4c: at 390 px every h2 section of /about/how links back to the contents, and h2 is never smaller than h3 (round 268: h2 the serif at 400, h3 the sans at 600)', async ({ page }) => {
   await at(page, 390, '/about/how');
   const missing = await page.locator('article.prose > section:not(.brief)').evaluateAll((ss) => ss.filter((s) => s.querySelector('h2') && !s.querySelector('a[href="#contents"]')).map((s) => s.querySelector('h2')!.id));
   expect(missing).toEqual([]);
@@ -117,7 +117,7 @@ test('r260c 4c: at 390 px every h2 section of /about/how links back to the conte
   for (const path of ['/about/how', '/about/formats', '/about/privacy']) {
     await at(page, 390, path);
     const [h2, h3] = await page.evaluate(() => ['h2', 'h3'].map((t) => { const e = document.querySelector(`article.prose ${t}`); if (!e) return null; const c = getComputedStyle(e); return { w: Number(c.fontWeight), s: parseFloat(c.fontSize) }; }));
-    if (h2 && h3) { expect(h2.w, path).toBeGreaterThanOrEqual(h3.w); expect(h2.s, path).toBeGreaterThanOrEqual(h3.s); }
+    if (h2 && h3) { expect(h2.w, path).toBe(400); expect(h2.s, path).toBeGreaterThanOrEqual(h3.s); }
   }
 });
 

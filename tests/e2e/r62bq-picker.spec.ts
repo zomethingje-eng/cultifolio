@@ -100,7 +100,7 @@ test('a genus followed by a capitalised word that is no species is read as the g
   await expect(page.locator('.picker [role=option]').first()).toContainText("'Lola' kept as the cultivar");
   await page.getByRole('button', { name: /^Add/ }).click();
   await expect(input).toHaveValue("Echeveria 'Lola'"); // base: filed as the species "Echeveria lola" on the second Add
-  await expect(page.locator('.picker .hint')).toContainText('read as the genus');
+  await expect(page.locator('.picker .hint')).toContainText('taken as the genus') /* round 268's words */;
   await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await expect(page.locator('h1')).toContainText('Lola');
 });
@@ -108,7 +108,7 @@ test('a genus followed by a capitalised word that is no species is read as the g
 test('a correct name with its author is not said to have matched nothing (search 3; needs W\'s sentence)', async ({ page }) => {
   await page.goto('/?by=genus'); // round 104: the catalogue's box; the bare / has the header's engine
   await ready(page);
-  const box = page.getByLabel('Search the whole species catalogue');
+  const box = page.getByLabel('Search the whole reference');
   await box.fill('Copiapoa cinerea Phil.');
   await expect(page.getByText('Copiapoa cinerea').first()).toBeVisible();
   await goneQuiet(page); // a negative, read once the page has gone quiet (helpers/settled.ts): the late answer has replaced the first line
@@ -119,6 +119,6 @@ test('a correct name with its author is not said to have matched nothing (search
 test('a similar spelling is said on the front page (search 18; needs W\'s sentence)', async ({ page }) => {
   await page.goto('/?by=genus'); // round 104: the catalogue's box; the bare / has the header's engine
   await ready(page);
-  await page.getByLabel('Search the whole species catalogue').fill('Copiapoa cinereaa');
+  await page.getByLabel('Search the whole reference').fill('Copiapoa cinereaa');
   await expect(page.locator('.seccount.relaxed')).toContainText('No name in the reference is spelt “Copiapoa cinereaa”; these are similar spellings.'); // base: nothing said
 });
