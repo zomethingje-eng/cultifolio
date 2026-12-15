@@ -39,7 +39,7 @@ for (const width of [1280, 360]) {
       test.setTimeout(60_000);
       await page.setViewportSize({ width, height: 900 });
       await page.addInitScript(() => {
-        const S = (globalThis as { StorageManager?: { prototype: Record<string, unknown> } }).StorageManager;
+        const S = (globalThis as unknown as { StorageManager?: { prototype: Record<string, unknown> } }).StorageManager;
         if (!S) return;
         for (const name of ['estimate', 'persisted']) {
           const real = S.prototype[name] as ((...a: unknown[]) => Promise<unknown>) | undefined;
