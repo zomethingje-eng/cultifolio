@@ -63,6 +63,9 @@ const run = (what, args) => {
   say(`${what}: ${r.status === 0 ? 'passed' : 'FAILED'} (${Math.round((Date.now() - t) / 1000)} s)`);
   return r.status === 0;
 };
-if (!run('svelte-check', ['svelte-check', '--threshold', 'error'])) { say('push refused: svelte-check has errors'); process.exit(1); }
+// As `npm run check` does: a fresh worktree has no .svelte-kit/ until svelte-kit sync writes it, and svelte-check then
+// reads no tsconfig (round 281's own first push, 15 December).
+if (!run('svelte-kit sync', ['svelte-kit', 'sync'])) { say('push refused: svelte-kit sync failed'); process.exit(1); }
+if (!run('svelte-check', ['svelte-check', '--tsconfig', './tsconfig.json', '--threshold', 'error'])) { say('push refused: svelte-check has errors'); process.exit(1); }
 if (!run('the unit tests', ['vitest', 'run', '--reporter=dot'])) { say('push refused: a unit test failed'); process.exit(1); }
 say(`svelte-check and the unit tests passed: pushing (the whole output: ${LOG})`);
