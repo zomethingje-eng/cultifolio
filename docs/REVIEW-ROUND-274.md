@@ -98,3 +98,11 @@ are columns under a heading row (Plant, Space, Watered): the space with its pare
   room GitHub's build needs (300 B or more on the PC's measure).
 - Shots: ux-handoff\shots\ux5\274-{first,plants}-{390,1280}-{light,dark}.png; heights in 274-heights.md (390 px: first
   visit 1,656 px, two plants 1,181 px; 1,280 px: 1,351 and 1,002 px).
+
+## The gate's finding (16 December)
+
+GitHub's gate on 82aa40e7 failed one test in chromium, webkit and firefox: r241b 4, the space picker's contrast in the
+dark theme, waited for `#plants-space`, which from 1,100 px this round no longer draws (the spaces are the left
+column). The test now sets 1,000 px, where the picker is the one it measures; r241b and r122b (the other reader of the
+picker not run before the push) pass in all five projects. The checks run passed.
+
