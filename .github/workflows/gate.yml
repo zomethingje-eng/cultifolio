@@ -94,7 +94,12 @@ jobs:
         if: failure()
         shell: bash
         run: |
-          tail -n 60 suite.log 2>/dev/null | sed -e 's/\x1b\[[0-9;]*m//g' -e 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}' > tail.txt || true
+          # Round 264: an annotation holds 4,096 characters and keeps the first of them, so the compiler's warnings (each
+          # with its code frame) filled it and cut off the error itself (firefox 1/3 on dbad620d: the server did not
+          # start, and why was lost). The warnings and their frames are left out, and the last 3,500 characters kept.
+          tail -n 400 suite.log 2>/dev/null | sed -e 's/\x1b\[[0-9;]*m//g' \
+            | grep -v -E '\[vite-plugin-svelte\]|svelte\.dev/e/|^\[WebServer\] +[0-9]+: |^\[WebServer\] +\^|^\[WebServer\] *$|PLUGIN_TIMINGS|The slowest callbacks' \
+            | tail -n 60 | tail -c 3500 | sed -e 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}' > tail.txt || true
           echo "::error title=${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.of }}: the last lines::$(cat tail.txt)"
       # Measurements a test keeps for reading (test-results/notice-*.txt, r63u's fallback faces), as notices, pass or fail.
       - name: The measurements, where anyone can read them
