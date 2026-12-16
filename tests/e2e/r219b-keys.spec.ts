@@ -96,13 +96,15 @@ test('r219b 2: at a phone\'s width the + sheet holds Tab, makes the page inert, 
 test('r219b 3: an "On this page" link takes the keyboard to the section\'s heading', async ({ page }) => {
   await page.goto('/species/copiapoa-cinerea');
   await ready(page);
-  const link = page.locator('nav.tabs[aria-label="Sections"] a[href="#s-cultivation"]');
+  // Round 270 (UX-5 4.3): from 900 px the index of sections at the left is the page's "On this page"; under it, the row.
+  const nav = (page.viewportSize()?.width ?? 1280) >= 900 ? 'nav.sindex' : 'nav.tabs[aria-label="Sections"]';
+  const link = page.locator(`${nav} a[href="#s-cultivation"]`);
   await link.focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/#s-cultivation$/);
   await expect.poll(() => page.evaluate(() => { const a = document.activeElement; return !!a && /^H[23]$/.test(a.tagName) && !!(a.id === 's-cultivation' || a.closest('#s-cultivation')); })).toBe(true);
   await page.keyboard.press('Tab');
-  expect(await page.evaluate(() => !!document.activeElement?.closest('nav.tabs'))).toBe(false); // on into the section, not the next link in the row
+  expect(await page.evaluate((n) => !!document.activeElement?.closest(n), nav)).toBe(false); // on into the section, not the next link in the row
 });
 
 test('r219b 4: at 400% zoom (320 x 256) no page scrolls sideways, with a collection open', async ({ page }) => {

@@ -7,7 +7,7 @@
   import { ownSynonyms, isAutonymName } from '$core/shown-names';
   import Fold from '$lib/ui/ref/Fold.svelte';
   import YearStrip from '$lib/ui/ref/YearStrip.svelte';
-  import { closedLines } from '$lib/ui/ref/closed-lines';
+  import { closedLines, indexFacts } from '$lib/ui/ref/closed-lines';
   import { aLabel } from '$core/arch';
   import { growersSites } from '$lib/ui/ref/growers-sites';
   import { myMonthsShift } from '$climate/my-months';
@@ -763,9 +763,7 @@
   const youFirst = <T extends { slug: string }>(xs: T[]): T[] => [...xs.filter((x) => grownSlugs.has(x.slug)), ...xs.filter((x) => !grownSlugs.has(x.slug))];
   const markerHow = (how: string) => (how.toLowerCase().startsWith('the map marker: ') ? how.charAt(0).toUpperCase() + how.slice(1) : `The map marker: ${how}`);
   // Round 265 (UX-3's round 109, item 4): each section's closed line on a phone, by its own rule (closed-lines.ts).
-  const lines = $derived(
-    closedLines(
-      {
+  const lineIn = $derived({
         quote: excerpt?.text ? cutSentences(excerpt?.text, 1).head || null : null,
         kew: d.distribution.kew ?? null,
         family: d.name.family ?? null,
@@ -785,10 +783,10 @@
         registers: Object.keys(d.links).length,
         works: d.literatureCounts?.total ?? papers.length,
         firstDecade: d.literatureCounts?.decades[0]?.[0] ?? null
-      },
-      (c) => temp(c, u, 1)
-    )
-  );
+      });
+  const lines = $derived(closedLines(lineIn, (c) => temp(c, u, 1)));
+  /** Round 270 (UX-5 4.3): the desktop index's one fact a row, from the closed lines' input. */
+  const facts = $derived(indexFacts(lineIn, (c) => temp(c, u, 1)));
   /** Round 265 (item 6): reports and no guide, the row's line: the count and the settings they were grown in. */
   function growersLine(cards: Array<{ report: unknown }>): string | null {
     if (!cards.length) return null;
@@ -828,6 +826,9 @@
   });
   /** Round 265 (item 8): Cultivation with no habitat climate and nothing else in it. */
   const cultQuiet = $derived(d.climate.status !== 'ok' && !sheet.arch && !gReports && !writeSites.length);
+  // Round 270: from 900 px, as on a phone, a section with nothing in it is its quiet line, so the index goes to that line.
+  const growQuiet = $derived(!!data.growers && !data.growers.guide && !(data.growers.cards ?? []).length);
+  const ix = $derived({ cult: cultQuiet ? 'cultivation-quiet' : 's-cultivation', grow: growQuiet ? 'growers-quiet' : 's-growers', lit: papers.length ? 's-research' : 'literature-quiet' });
 </script>
 
 {#snippet yearStrip()}
@@ -931,6 +932,9 @@
        the chips, the six as tiles, then "Habitat in brief" and the actions. The facts table, the records chip, the strip of
        small photographs and "More from here" left it: the facts are in "What it is", the records on the line under the six,
        the photographs behind the pill on the lead, the relatives in Related. -->
+  <!-- Round 270 (UX-5 4.3): from 900 px two columns: at the left the photograph, the name card, the six, the compare row
+       and an index of the sections; at the right the brief and the sections. Under 900 px one column, as before. -->
+  <div class="spgrid">
   <div class="top" class:withhero={!!hero || !!leadMap}>
   {#if hero && heroFailed}
     <!-- The one placeholder, in the photograph's own box, so nothing below moves; the credit and its page stay (round sixty; visitor 12). -->
@@ -994,6 +998,23 @@
       <div class="cmpw"><CompareRow growing={growingN} plantsHref="/plants?q={encodeURIComponent(d.name.scientific)}" place={placeLine?.short ?? null} /></div>
     {/if}
   {/if}
+  <!-- Round 270 (UX-5 4.3): the desktop's index of the sections, each row a link with its one fact at the right (indexFacts
+       in closed-lines.ts). Not drawn under 900 px, where the sections' own rows are the navigation. -->
+  <nav class="sindex" aria-label="Sections of this page">
+    <a href="#s-summary" class:on={active === 's-summary'} onclick={(e) => goTab(e, 's-summary')}><span class="ixn">What it is</span>{#if facts.what}<span class="ixf">{facts.what}</span>{/if}</a>
+    {#if d.climate.status === 'ok'}<a href="#s-climate" class:on={active === 's-climate'} onclick={(e) => goTab(e, 's-climate')}><span class="ixn">The year at the habitat</span></a>{/if}
+    {#if extremesShown || zoneWhy}<a href="#hardiness" class:on={active === 'hardiness'} onclick={(e) => goTab(e, 'hardiness')}><span class="ixn">How cold it gets</span>{#if facts.cold}<span class="ixf">{facts.cold}</span>{/if}</a>{/if}
+    <a href="#s-habitat" class:on={active === 's-habitat'} onclick={(e) => goTab(e, 's-habitat')}><span class="ixn">{noWild ? 'Where it is recorded' : 'Where it grows wild'}</span>{#if facts.wild}<span class="ixf">{facts.wild}</span>{/if}</a>
+    <a href="#{ix.cult}" class:on={active === 's-cultivation'} onclick={(e) => goTab(e, ix.cult)}><span class="ixn">Cultivation</span>{#if facts.growing}<span class="ixf">{facts.growing}</span>{/if}</a>
+    {#if data.growers}<a href="#{ix.grow}" class:on={active === 's-growers'} onclick={(e) => goTab(e, ix.grow)}><span class="ixn">From growers</span>{#if data.growers.cards?.length}<span class="ixf">{data.growers.cards.length}</span>{/if}</a>{/if}
+    {#if photos.length}<a href="#s-photos" class:on={active === 's-photos' || active === 's-photos-open'} onclick={(e) => goTab(e, 's-photos')}><span class="ixn">{photos.length === 1 ? 'Photograph' : 'Photographs'}</span>{#if facts.photos}<span class="ixf">{facts.photos}</span>{/if}</a>{/if}
+    {#if data.siblings.length || data.near.length || unchecked}<a href="#s-related" class:on={active === 's-related'} onclick={(e) => goTab(e, 's-related')}><span class="ixn">Related</span>{#if facts.related}<span class="ixf">{facts.related}</span>{/if}</a>{/if}
+    <a href="#s-registers" class:on={active === 's-registers'} onclick={(e) => goTab(e, 's-registers')}><span class="ixn">Names &amp; registers</span>{#if facts.registers}<span class="ixf">{facts.registers}</span>{/if}</a>
+    {#if papers.length || (refused('openalex') && !litOff)}<a href="#{ix.lit}" class:on={active === 's-research'} onclick={(e) => goTab(e, ix.lit)}><span class="ixn">Literature</span>{#if facts.literature}<span class="ixf">{facts.literature}</span>{/if}</a>{/if}
+    <a href="#s-facts" class:on={active === 's-facts'} onclick={(e) => goTab(e, 's-facts')}><span class="ixn">The record</span></a>
+  </nav>
+  </div>
+  <div class="rcol">
   <div class="lead">
     <!-- Round 114 (SPECIES 18 d): the six answers read aloud, fixed sentences filled from the page's figures, each figure's
          source on the line under it, in the HTML the server sends. None on a page without a habitat climate. -->
@@ -1021,7 +1042,6 @@
         <span class="vern mine compared" id="compared-plants">Compared with this species: {#each compared.slice(0, 3) as a (a.id)}<a class="accno" href={plantHref(a)} title={a.taxonName}>{accNo(a)}</a>{/each}{#if compared.length > 3}<span class="more">+{compared.length - 3}</span>{/if}</span>
       {/if}
     </div>
-  </div>
   </div>
   {#if unchecked}
     <!-- Why GBIF's records were not asked, said once, under the name (round eighty-two; round eighty-four, P7; A10). -->
@@ -1134,7 +1154,7 @@
   {/if}
   </section>
   {#if d.climate.status === 'ok'}
-  <section class="sband b-plain">
+  <section class="sband b-plain yearsec">
   <!-- Round 158 (the look hand-off's 52): "The year at the habitat", its subtitle naming the source, its period and the
        count of cells; the units switch is in the panel's one toolbar. -->
   <Fold id="s-climate" line={lines.year} picture={yearStrip} anchors={['one-chart-fold', 'year-lines', 'climate-class-fold', 'climate-sub', 'coarse-records', 'few-records', 'year-hemi']}>{#snippet heading()}The year at the habitat{/snippet}
@@ -1289,7 +1309,7 @@
        when it holds nothing else, and otherwise a row that says so. Desktop is as it was. -->
   {#if cultQuiet}<p class="quietline" id="cultivation-quiet">Growing it · no habitat climate to compare</p>{/if}
   <div class="cfold" class:quiet={cultQuiet}>
-  <Fold id="s-cultivation" line={d.climate.status === 'ok' ? lines.growing : 'No habitat climate to compare'}>{#snippet heading()}Cultivation{/snippet}
+  <Fold row id="s-cultivation" line={d.climate.status === 'ok' ? lines.growing : 'No habitat climate to compare'}>{#snippet heading()}Cultivation{/snippet}
   <!-- Round 210 (the review hand-off's 80, mocks 4a and 4b): four comparisons, the habitat's figures beside the reader's
        site and spaces; the rule-read cards fold under one line below them. -->
   <p class="secsub">The habitat&rsquo;s figures beside where you grow it: your location, or one of your spaces. Two sets of figures, side by side.</p>
@@ -1360,7 +1380,7 @@
     {@const quiet = !data.growers.guide && !gc.length}
     {#if quiet}<p class="quietline" id="growers-quiet">From growers · no guide or report yet · <a href="/growers/write?species={d.slug}">Write the first</a></p>{/if}
     <div class="gfold" class:quiet>
-      <Fold id="s-growers" line={data.growers.guide ? null : growersLine(gc)}>{#snippet heading()}From growers{/snippet}
+      <Fold row id="s-growers" line={data.growers.guide ? null : growersLine(gc)}>{#snippet heading()}From growers{/snippet}
         <FromGrowers heading={false} cards={data.growers.cards} guide={data.growers.guide} speciesKey={d.key} speciesName={d.name.scientific} gbifKey={d.ids.gbif ?? null} slug={d.slug} temp={(c) => temp(c, u, 1)} tallies={data.growers.tallies ?? {}} habitat={growHabitat} relatives={data.growers.relatives ?? null} />
       </Fold>
       {#if data.growers.guide}{@const g = data.growers.guide}
@@ -1428,7 +1448,7 @@
   {#if photos.length}
     <!-- One photograph or many, its credit and the day it was read are said here (round eighty-six; outside review B's 1:
          Pseudolithos migiurtinus's one photograph had no read day on the page). -->
-    <Fold id="s-photos" hid={myPhotos.length ? 's-photos-open' : 's-photos'} anchors={['s-photos', 's-photos-open']} line={lines.photos}>{#snippet heading()}{myPhotos.length ? 'Open photographs' : photos.length > 1 ? 'Photographs' : 'Photograph'}{/snippet}
+    <Fold row id="s-photos" hid={myPhotos.length ? 's-photos-open' : 's-photos'} anchors={['s-photos', 's-photos-open']} line={lines.photos}>{#snippet heading()}{myPhotos.length ? 'Open photographs' : photos.length > 1 ? 'Photographs' : 'Photograph'}{/snippet}
     <p class="secsub" id="photos-sub">Openly licensed, each with its credit.{#if marksLine(photos)}{' '}{marksLine(photos)}{/if}</p>
     {#if kindsN > 1}
       <!-- Round 159 (the look hand-off's 53): All, In the wild, In cultivation, as their sources mark them (round 115). -->
@@ -1464,7 +1484,7 @@
   </section>
   <section class="sband b-plain">
   {#if data.siblings.length || data.near.length || unchecked}
-    <Fold id="s-related" line={lines.related}>{#snippet heading()}Related{/snippet}
+    <Fold row id="s-related" line={lines.related}>{#snippet heading()}Related{/snippet}
     {#if unchecked}
       <!-- No habitat climate, so no nearest one: said, with why (round seventy-nine), in the glossary's word for a state
            that follows from a source not asked, never "None" where a reader scans for a figure (round eighty-five; W13, S9). -->
@@ -1487,7 +1507,7 @@
   {/if}
   </section>
   <section class="sband b-plain">
-  <Fold id="s-registers" line={lines.registers}>{#snippet heading()}Names &amp; registers{/snippet}
+  <Fold row id="s-registers" line={lines.registers}>{#snippet heading()}Names &amp; registers{/snippet}
   <!-- Round 117 (SPECIES 22): the same content in columns on a wide screen, each block whole. -->
   <div class="namecols">
   {#if gbifOwn}
@@ -1534,7 +1554,7 @@
   {/if}
   {#if (refused('openalex') && !papers.length && !litOff) || papers.length}
   <section class="sband b-sunk" class:litquiet={!papers.length}>
-  <Fold id="s-research" line={papers.length ? lines.literature : `Not checked: OpenAlex ${notAnswered(d.upstream['openalex']?.status)}`} picture={litNew && papers.length && d.literatureCounts?.decades.length ? decadeBars : undefined}>{#snippet heading()}{litNew && papers.length ? 'Literature' : 'Papers naming this species'}{/snippet}
+  <Fold row id="s-research" line={papers.length ? lines.literature : `Not checked: OpenAlex ${notAnswered(d.upstream['openalex']?.status)}`} picture={litNew && papers.length && d.literatureCounts?.decades.length ? decadeBars : undefined}>{#snippet heading()}{litNew && papers.length ? 'Literature' : 'Papers naming this species'}{/snippet}
   {#if refused('openalex') && !papers.length && !litOff}
     <!-- Literature off (round seventy-eight, the owner's decision 2) has no section: nothing is asked, and the record of
          sources says so, "not asked" with why (round eighty-two; the independent review's 23). A source that did not answer is said here. -->
@@ -1582,6 +1602,8 @@
   <Provenance dossier={d} datasets={data.datasets} />
   </Fold>
   </section>
+  </div>
+  </div>
 </article>
 
 <style>
@@ -1597,16 +1619,19 @@
   /* Round 156 (the look hand-off's 50): the first screen. A phone: the photograph, the name card, the six, then the brief
      and the actions. A desktop: the photograph at the left over two rows, the name card and then the brief and actions at
      the right, the six across the width under both. */
-  .top { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'hero' 'card' 'six' 'cmp' 'lead'; margin-top: 18px; }
+  .top { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'hero' 'card' 'six' 'cmp'; margin-top: 18px; }
   .top > .hero { grid-area: hero; min-width: 0; }
+  /* The reviewer's reply 7: the name's words stay on one line wherever they fit, and the author drops to its own line
+     first ("Copiapoa" over "humilis (Phil.) Hutchison" before). One box, moved whole to the next line; inside it the
+     words still wrap when the name is wider than the line. */
+  .idcard h1.sci :global(.bin) { display: inline-block; max-width: 100%; }
   .top > .idcard { grid-area: card; min-width: 0; }
   .top > .sixw { grid-area: six; min-width: 0; margin: 18px 0 0; }
-  .top > .lead { grid-area: lead; min-width: 0; }
   /* Round 186 (the review hand-off's 71.9): the two columns from 701 px, the photograph 320 px wide to 859 px. Between the
      phone's cap and the desktop's columns an upright tablet opened on one photograph 540 to 580 px tall, the name under it. */
   @media (min-width: 701px) and (max-width: 859.98px) {
-    .top { grid-template-areas: 'card' 'lead' 'six' 'cmp'; margin-top: 20px; }
-    .top.withhero { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); grid-template-areas: 'hero card' 'hero lead' 'six six' 'cmp cmp'; grid-template-rows: auto 1fr auto; column-gap: 28px; align-items: start; }
+    .top { grid-template-areas: 'card' 'six' 'cmp'; margin-top: 20px; }
+    .top.withhero { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); grid-template-areas: 'hero card' 'six six' 'cmp cmp'; grid-template-rows: auto auto auto; column-gap: 28px; align-items: start; }
     .top > .sixw { margin-top: 22px; }
   }
   /* Round 221, fixed after merge6's gate f: the photograph 460 px and the gap 40 (were 500 and 48), so the name card's
@@ -1614,8 +1639,8 @@
      list ✓" with "See the list ›" once on) took a second line, and in WebKit the name with its author a second line too,
      and the six ended at 933 px of a 1280 × 900 window (r156b 1). */
   @media (min-width: 860px) {
-    .top { grid-template-areas: 'card' 'lead' 'six' 'cmp'; margin-top: 26px; }
-    .top.withhero { grid-template-columns: minmax(0, 460px) minmax(0, 1fr); grid-template-areas: 'hero card' 'hero lead' 'six six' 'cmp cmp'; grid-template-rows: auto 1fr auto; column-gap: 40px; align-items: start; }
+    .top { grid-template-areas: 'card' 'six' 'cmp'; margin-top: 26px; }
+    .top.withhero { grid-template-columns: minmax(0, 460px) minmax(0, 1fr); grid-template-areas: 'hero card' 'six six' 'cmp cmp'; grid-template-rows: auto auto auto; column-gap: 40px; align-items: start; }
     .top > .sixw { margin-top: 20px; } /* Round 269: 30 px until the identity line took a line of the name card */
   }
   /* The photograph: 4 to 3 and covering its box, a 10 px corner, the count of photographs on it, its credit on one line. */
@@ -1691,8 +1716,87 @@
   .acts .btn.pri { min-height: 46px; padding: 0 22px; border-radius: var(--r-ctl); font-size: var(--fs-md); }
   .acts .mine { margin: 0; display: inline-flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: var(--fs-md); }
   .acts2 { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 22px; }
-  @media (max-width: 859.98px) {
-    .top > .lead .brief { margin-top: 18px; }
+  /* Round 270: the brief and the verbs follow the compare row under 900 px (they stood beside the photograph from 701 px). */
+  .rcol > .lead .brief { margin-top: 18px; }
+  .sindex { display: none; }
+  /* Round 270 (UX-5 4.3): from 900 px two columns in the page's frame. The left, 400 px: the photograph, the name card,
+     the six three by two, the trust line, the compare row and the index. The right: "What it is" first, then the brief
+     and the verbs, the year, how cold it gets, where it grows wild, and the rest (CSS order; the reading order under 900
+     px is the board's for a phone). */
+  @media (min-width: 900px) {
+    /* The reviewer's reply 7: the name card heads the right column, so the six's place rests on the photograph's block
+       alone, the same on every page. CSS placement only, the markup and its order (what a screen reader hears) as they
+       were: .top gives way (display: contents), the photograph, the six, the compare row and the index float left in a
+       400 px column, each under the last, and the name card and the sections stand 448 px in. A float never starts above
+       a box before it in the source, so the six start under the photograph, whatever the name's height; the index's
+       containing block is the whole grid, so it stays in the window down the page. */
+    .spgrid { display: flow-root; }
+    .spgrid > .top, .spgrid > .top.withhero { display: contents; }
+    .top > .hero, .top > .sixw, .top > .cmpw, .top > .sindex { float: left; clear: left; width: 400px; }
+    .spgrid > .top > .hero { margin-top: 26px; } /* above .hero.photo:not(.failed)'s margin: 0 */
+    .top > .idcard { margin: 26px 0 0 448px; }
+    .top > .sixw { margin-top: 18px; }
+    .top :global(dl.six) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    /* The reviewer's reply 6 (choice 2): in the 400 px column the six take the phone's tile, the label, the figure, one
+       short line and the source by its name; the longer line and the notes stay where the phone has them (the panels,
+       the line under the tiles). HabitatLine's own rules for a phone, here from the page, so the front page's six keep
+       theirs. */
+    .top :global(.hline) { padding: 12px 0 10px; }
+    .top :global(dl.six .card) { padding: 10px 10px 8px; }
+    .top :global(dl.six .fig) { margin: 4px 0 2px; }
+    .top :global(dl.six .fig small), .top :global(dl.six .what) { font-size: var(--fs-xs); }
+    .top :global(dl.six .long), .top :global(dl.six .nm), .top :global(.hline .htap > span) { display: none; }
+    .top :global(dl.six .short), .top :global(.hline .nmline) { display: inline; }
+    .top :global(dl.six .src) { padding-top: 4px; }
+    /* And the photograph (or the map in its place) 260 px tall, not 300, so the six's second row ends on a 1,280 x 900
+       first screen: with the phone's tile it ended 38 px below it. 260 and no lower (the reviewer's reply 6). */
+    .top .phbox, .top .lmbox, .top .hero.failed { aspect-ratio: auto; height: 260px; }
+    /* theme.css's .hero hides overflow; the photograph's and the map's own boxes clip them, so the block need not, and the
+       credit's first letter, set at the column's half-pixel edge, is no longer shaved. */
+    .top > .hero.photo:not(.failed), .top > .hero.leadmap { overflow: visible; }
+    .top .idcard h1.sci { font-size: 2.25rem; }
+    .rcol .actlab { display: none; }
+    .rcol { display: flex; flex-direction: column; min-width: 0; margin: 26px 0 0 448px; }
+    .rcol > * { order: 3; }
+    .rcol > .whatsec { order: 0; padding-top: 0; }
+    .rcol > .lead { order: 1; }
+    .rcol > .yearsec { order: 2; }
+    .rcol > .lead .brief { margin-top: 0; padding-top: 0; border-top: 0; }
+    .top :global(section.hline::before) { inset: 0 -16px; border-radius: var(--r-card); } /* its band a card in the column, not the window's width */
+    .rcol .sband::before { inset: 0 -24px; border-radius: var(--r-card); }
+    nav.tabs { display: none; }
+    .relstrip { grid-auto-columns: minmax(132px, 168px); }
+    .sindex { grid-area: index; display: flex; flex-direction: column; margin: 22px 0 0; border-top: 1px solid var(--rule); font-size: var(--fs-md); }
+    .sindex a { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; min-height: 40px; padding: 9px 2px 9px 10px; border-bottom: 1px solid var(--rule); color: var(--ink); text-decoration: none; }
+    .sindex a:hover .ixn { text-decoration: underline; }
+    .sindex a.on .ixn { font-weight: 600; }
+    .sindex a.on { box-shadow: inset 3px 0 0 var(--accent); }
+    .sindex .ixf { color: var(--ink3); font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; max-width: 55%; }
+  }
+  /* "Your plants" can be one line before the collection opens ("Add one · related species") and two after ("One in
+     your record · Add another · ..."), and the brief and the verbs stand under it. Two lines' room from the first paint
+     (r280a 2 at 1,280 px moved "Add one" 23 px). */
+  @media (min-width: 900px) {
+    .rcol #your-plants-row dd { min-height: 2lh; }
+  }
+  /* "What it is" from 900 px: the short list under the quotation, in two columns (the reviewer's reply 7: beside a real
+     quotation it left about 190 px empty, Chrysosplenium alternifolium at 1,280 px). */
+  @media (min-width: 900px) {
+    .rcol .whatcols { grid-template-columns: minmax(0, 1fr); }
+    .rcol .whatcols .whatlist { columns: 2 12rem; column-gap: 32px; }
+  }
+  /* The six's panel links (each panel's summary, one a card) are for a reader with no script: HabitatLine hides them once
+     the page is ready, so a reader with one saw them, 216 px of them, until then, and everything under the six rose
+     when they went (r270b 4: the compare row 1,093 -> 877 px, now on the first screen). Hidden from the first frame
+     where script runs; a reader without it keeps them. From 900 px, this round's layout. */
+  @media (min-width: 900px) and (scripting: enabled) {
+    .top :global(.sixpanel > summary) { display: none; }
+  }
+  /* The index stays in the window as the page scrolls (it is about 450 px, and fits any desktop window from 600 px tall):
+     a float whose containing block is the whole grid (.top gives way from 900 px). The column above it scrolls with the
+     page (UX-5 4.3's last point). CSS alone (r214e). */
+  @media (min-width: 900px) and (min-height: 600px) {
+    .sindex { position: sticky; top: 72px; }
   }
   /* A phone: the photograph edge to edge, a third of the window's height (never under 200 px or over 300), the credit
      under it; Köppen leaves the first screen. */
@@ -1759,7 +1863,7 @@
   .whattext { margin: 0 0 8px; font-size: var(--fs-base); line-height: 1.6; color: var(--ink); max-width: 66ch; }
   .whatlist { margin: 0; }
   /* Round 277: global within the list, for the server-drawn row (#eco-row) as for the page's own. */
-  .whatlist > :global(div) { padding: 8px 0; border-top: 1px solid var(--rule); }
+  .whatlist > :global(div) { padding: 8px 0; border-top: 1px solid var(--rule); break-inside: avoid; } /* round 270: an item whole in one column ("Native to" ran across two) */
   .whatlist > :global(div:last-child) { border-bottom: 1px solid var(--rule); }
   .whatlist :global(dt) { font-size: var(--fs-sm); color: var(--ink3); }
   .whatlist :global(dd) { margin: 2px 0 0; font-size: var(--fs-md); overflow-wrap: anywhere; }
@@ -1983,7 +2087,9 @@
     .acc .body { border-top: 0; }
     /* Round 186 (the review hand-off's 71.15): the photograph about 300 px wide beside the name, its credit under it, at
        any paper width; A4's 794 px drew it across the page, about 60% of page one. */
-    .top.withhero { display: grid; grid-template-columns: 300px minmax(0, 1fr); grid-template-areas: 'hero card' 'hero lead' 'six six' 'cmp cmp'; grid-template-rows: auto 1fr auto; column-gap: 24px; align-items: start; }
+    .spgrid, .rcol { display: block !important; }
+    .sindex { display: none !important; }
+    .top.withhero, .spgrid > .top.withhero { display: grid; grid-template-columns: 300px minmax(0, 1fr); grid-template-areas: 'hero card' 'six six' 'cmp cmp'; grid-template-rows: auto auto auto; column-gap: 24px; align-items: start; }
     .hero.photo:not(.failed) { margin: 0; }
     .phbox { aspect-ratio: 4 / 3; height: auto; border-radius: var(--r-card); }
     .phpill { display: none; }
@@ -1995,9 +2101,10 @@
   }
   /* Round 265: Literature's closed row, works by decade. */
   .decbars { display: block; width: 100%; height: 24px; fill: currentColor; opacity: 0.45; }
-  /* Round 265 (item 6): the guide's card under a closed row, and the quiet line, on a phone only. */
+  /* Round 265 (item 6): the guide's card under a closed row, and the quiet line, on a phone; round 270, from 900 px too,
+     where these sections are rows (UX-5 4.3). */
   .quietline, .gopen { display: none; }
-  @media (max-width: 700px) {
+  @media (max-width: 700px), (min-width: 900px) {
     .quietline { display: block; margin: 0; padding: 12px 0; color: var(--ink2); font-size: var(--fs-sm); }
     .gfold.quiet, .cfold.quiet, .litquiet { display: none; }
     /* Round 269 (board 27): the guide card, a card with the green rule at its left, its kind in small capitals. */

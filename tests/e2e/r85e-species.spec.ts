@@ -38,7 +38,7 @@ for (const [width, height] of [[320, 568], [320, 700], [375, 667], [390, 664]]) 
     const l = (await page.locator('dl.six').boundingBox())!;
     const br = (await page.locator('section.brief').boundingBox())!;
     expect(br.y).toBeGreaterThanOrEqual(l.y + l.height - 1);
-    const add = (await page.locator('.top .acts .btn.pri').boundingBox())!;
+    const add = (await page.locator('.lead .acts .btn.pri').boundingBox())!;
     expect(add.y).toBeGreaterThan(br.y);
     // The family is in the trail over the name; the rest of the names and the facts are in "What it is".
     await expect(page.locator('.spcrumb')).toContainText('Cactaceae');

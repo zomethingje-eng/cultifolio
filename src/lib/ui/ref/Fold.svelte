@@ -3,7 +3,7 @@
   // open; under the phone width the inline line closes it before it is drawn unless the reader opened it before or the
   // address points into it (src/lib/ui/ref/fold-rule.ts). From 700 px it stays open and its heading does not toggle it.
   import type { Snippet } from 'svelte';
-  import { foldSection, FOLD_SCRIPT, PHONE_QUERY } from './fold-rule';
+  import { foldSection, foldsHere, FOLD_SCRIPT } from './fold-rule';
 
   let {
     id,
@@ -15,6 +15,7 @@
     hclass = 'sec',
     opener = null,
     card,
+    row = false,
     children
   }: {
     /** The section's key, kept on the device when the reader opens it. */
@@ -33,13 +34,15 @@
      * row is this text ("Open the full record"). From 700 px the row is not drawn and the section is open as before. */
     opener?: string | null;
     card?: Snippet;
+    /** Round 270 (UX-5 4.3): from 900 px a row that opens in place (its line beside the heading), as on a phone. */
+    row?: boolean;
     children: Snippet;
   } = $props();
 
   const list = $derived([...new Set([id, hid, ...anchors])].join(' '));
-  // From 700 px the heading is a heading: a click on it does not close the section.
+  // From 700 px the heading is a heading: a click on it does not close the section; a row's heading opens it from 900 px.
   const wide = (e: MouseEvent) => {
-    if (!matchMedia(PHONE_QUERY).matches) e.preventDefault();
+    if (!foldsHere(row)) e.preventDefault();
   };
 </script>
 
@@ -52,7 +55,7 @@
     {@render children()}
   </details>
 {:else}
-  <details class="sfold" data-fold={id} data-anchors={list} open use:foldSection={id}>
+  <details class="sfold" data-fold={id} data-anchors={list} data-row={row ? '1' : undefined} open use:foldSection={id}>
     <summary onclick={wide}>
       <h2 class={hclass} id={hid}>{@render heading()}</h2>
       {#if line}<span class="cline">{line}</span>{/if}
@@ -166,6 +169,44 @@
     .sfold:not([open]) .cpic {
       display: block;
       margin-top: 0.4rem;
+    }
+  }
+  /* Round 270 (UX-5 4.3): from 900 px a row section is a row with its line and a chevron, and opens in place. */
+  @media (min-width: 900px) {
+    .sfold[data-row] > summary {
+      cursor: pointer;
+      position: relative;
+      padding: 0.75rem 2.5rem 0.75rem 0;
+      min-height: 44px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .sfold[data-row][open] > summary {
+      border-bottom: 0;
+    }
+    .sfold[data-row] > summary :global(h2) {
+      margin: 0;
+    }
+    .sfold[data-row] > summary::after {
+      content: '';
+      position: absolute;
+      right: 0.75rem;
+      top: 1.35rem;
+      width: 0.55rem;
+      height: 0.55rem;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: rotate(45deg);
+      opacity: 0.6;
+    }
+    .sfold[data-row][open] > summary::after {
+      transform: rotate(-135deg);
+      top: 1.6rem;
+    }
+    .sfold[data-row]:not([open]) .cline {
+      display: block;
+      margin-top: 0.2rem;
+      font-size: 0.9375rem;
+      color: var(--ink2);
     }
   }
   @media print {

@@ -39,7 +39,7 @@ for (const width of [360, 320]) {
   });
 }
 
-test('r84e 2: on a desktop the four habitat figures stand in one row, the year\'s reading under the chart', async ({ page }) => {
+test('r84e 2: on a desktop the six habitat figures stand three by two, the year\'s reading under the chart', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await quiet(page);
   await page.goto('/species/copiapoa-cinerea');
@@ -47,9 +47,14 @@ test('r84e 2: on a desktop the four habitat figures stand in one row, the year\'
   // glance table and its season card are gone, the season's reading said under the chart.
   const cards = page.locator('section.hline dl > div');
   await expect(cards).toHaveCount(6);
+  // Round 270 (UX-5 4.3): in the left column, 400 px, three by two (rounds 103 to 269: one row of six from 1,100 px).
   const boxes = await cards.evaluateAll((xs) => xs.map((x) => x.getBoundingClientRect()));
-  expect(new Set(boxes.map((b) => Math.round(b.top))).size).toBe(1);
-  for (let i = 1; i < boxes.length; i++) expect(boxes[i].left).toBeGreaterThanOrEqual(boxes[i - 1].right - 1);
+  const tops = [...new Set(boxes.map((b) => Math.round(b.top)))];
+  expect(tops).toHaveLength(2);
+  for (const row of [boxes.slice(0, 3), boxes.slice(3)]) {
+    expect(new Set(row.map((b) => Math.round(b.top))).size).toBe(1);
+    for (let i = 1; i < row.length; i++) expect(row[i].left).toBeGreaterThanOrEqual(row[i - 1].right - 1);
+  }
   await expect(page.locator('.glance, .gcards, .gseason')).toHaveCount(0);
   await expect(page.locator('#year-lines')).toBeVisible();
 });
@@ -88,7 +93,7 @@ test('r84e 4: paper opens the cultivation sheets, by the script and by the sheet
     const shown = await sheets.evaluateAll((xs) => xs.map((x) => x.querySelector('.body')!.getBoundingClientRect().height));
     for (const h of shown) expect(h).toBeGreaterThan(10); // r84base: 0, closed
   }
-  await expect(page.locator('.top .acts').first()).toBeHidden();
+  await expect(page.locator('.lead .acts').first()).toBeHidden();
   await expect(page.locator('nav.tabs')).toBeHidden();
   // The script: opened for the print, closed after it.
   await page.evaluate(() => dispatchEvent(new Event('beforeprint')));

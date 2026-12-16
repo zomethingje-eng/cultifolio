@@ -530,6 +530,17 @@
         <rect x={x(sel) - cw / 2} y="0" width={cw} height={hF} class="nowcol" />
         {#each MON as m, k (k)}<text x={x(k)} y={12 * u} text-anchor="middle">{narrow ? m[0] : m}</text>{/each}
       </svg>
+      <!-- Round 270 (UX-5 part 2): from 900 px the month table's figures in twelve columns under the chart's months, at the
+           chart's own x; the table below stays the text a screen reader hears. -->
+      <div class="mcolw">
+      <svg viewBox="0 0 {W} {lSc ? 60 : 46}" class="mcols" aria-hidden="true" data-w={W} data-l={L} data-r={R}>
+        <rect x={x(sel) - cw / 2} y="0" width={cw} height={lSc ? 60 : 46} class="nowcol" />
+        {#each [['Day', 'mw', tDay.map(tN)], ['Night', 'mc', tNight.map(tN)], ['Rain', 'mr', rMm.map((v) => (v == null ? '–' : units === 'us' ? (v / 25.4).toFixed(1) : String(Math.round(v))))], ...(lSc ? [['DLI', 'ml', lDli.map((v) => (v == null ? '–' : fmt(v, 0)))]] : [])] as row, i (row[0])}
+          <text x={L - 6} y={12 + 14 * i} text-anchor="end">{row[0]}</text>
+          {#each row[2] as v, k (k)}<text x={x(k)} y={12 + 14 * i} text-anchor="middle" class={row[1] as string}>{v}</text>{/each}
+        {/each}
+      </svg>
+      </div>
       <!-- Small charts in a row (five across on a desktop, two on a phone), each on its own scale (rounds 165 and 166), with the read-out month's figure. -->
       <div class="smalls">
         {#each scaled as r (r.k)}
@@ -632,6 +643,9 @@
   .charts svg { display: block; width: 100%; height: auto; }
   .charts text { font-size: var(--fsu, 11px); fill: var(--ink3); font-variant-numeric: tabular-nums; }
   .charts .hab { fill: var(--ink3); }
+  .mcolw { display: none; }
+  @media (min-width: 900px) { .mcolw { display: block; margin-top: 4px; } }
+  .charts .mcols .mw { fill: var(--m-heat); } .charts .mcols .mc { fill: var(--m-cold); } .charts .mcols .mr { fill: var(--m-rain); } .charts .mcols .ml { fill: var(--m-light); }
   .chartname { margin: 10px 0 0; font-size: var(--fs-sm); color: var(--ink2); display: flex; flex-wrap: wrap; gap: 0 10px; }
   .key { color: var(--ink3); }
   .grid { stroke: var(--rule2); }

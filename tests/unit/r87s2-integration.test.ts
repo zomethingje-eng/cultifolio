@@ -75,6 +75,8 @@ describe("1. a hybrid's parents, each read from its own page; one not read is no
   it('the page mounts the section under Names and registers: the parent linked with its figures, the unread one not checked, the unmatched one why', async () => {
     const m = await mount('src/routes/species/[slug]/+page.svelte', { data: await speciesData('copiapoa-cinerea') }, { answer: nothing });
     try {
+      // Names and registers is a row from 900 px (round 270), closed until opened: opened here, as a reader opens it.
+      await m.page.locator('details[data-fold="s-registers"] > summary').click();
       const sec = m.page.locator('section#parents');
       await sec.waitFor();
       // After the registers' links (Names and registers), not elsewhere.

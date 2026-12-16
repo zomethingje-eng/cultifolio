@@ -159,9 +159,11 @@ test("r208b 3: a phone's print with nothing scrolled to says what it did not loa
 });
 
 test('r208b 4: a desktop keeps the idle step: in a short window the close-up is drawn with no scroll', async ({ page }) => {
+  // Round 270: Copiapoa cinerea, whose close-up is far down; on Welwitschia (no year, no cold) the two columns from 900 px
+  // brought "Where it grows wild" to 883 px, inside two screens of 480 px.
   await photos(page);
   await page.setViewportSize({ width: 1280, height: 480 });
-  await page.goto('/species/welwitschia-mirabilis'); await ready(page);
+  await page.goto('/species/copiapoa-cinerea'); await ready(page);
   expect(await page.locator('.mapbox svg.map-region').evaluate((s) => s.getBoundingClientRect().top - 2 * innerHeight), 'the close-up begins more than a screen below').toBeGreaterThan(0);
   await expect.poll(() => page.locator('.maprow use[data-href]').count(), { message: 'every map drawn with no scroll', timeout: 20_000 }).toBe(0);
   expect(await page.evaluate(() => scrollY)).toBe(0);
@@ -224,7 +226,7 @@ test('r208b 5: with Save-Data, a desktop fetches nothing at idle either', async 
   await page.setViewportSize({ width: 1280, height: 480 });
   const asked: string[] = [];
   page.on('request', (r) => { const u = new URL(r.url()); if (u.pathname.startsWith('/maps/')) asked.push(u.pathname); });
-  await page.goto('/species/welwitschia-mirabilis'); await ready(page);
+  await page.goto('/species/copiapoa-cinerea'); await ready(page);
   await goneQuiet(page, 1500); // a negative: the idle step would have asked by now (it waits 5 s at most, from the lead)
   await page.evaluate(() => new Promise((r) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(() => r(true), { timeout: 6000 }) : setTimeout(() => r(true), 300)))); // the browser idle once more
   await goneQuiet(page, 500);

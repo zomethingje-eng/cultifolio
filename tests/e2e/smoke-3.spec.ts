@@ -239,8 +239,8 @@ test('the species page reads in reference order: the facts and the figures, then
   await expect(page.locator('.whatlist > div', { hasText: 'Described by' })).toContainText('(Phil.) Britton & Rose'); // round 157: said once, in "What it is"
   await expect(page.locator('[data-fold="s-facts"] .facts .fact', { hasText: 'Wild records' })).toContainText('352 in range');
   // one primary action; the other verbs are a quieter row under it
-  await expect(page.locator('.top .acts .btn.pri')).toHaveText('Add one to my plants');
-  await expect(page.locator('.top .acts2 .btn').first()).toHaveText('Sow seed');
+  await expect(page.locator('.lead .acts .btn.pri')).toHaveText('Add one to my plants');
+  await expect(page.locator('.lead .acts2 .btn').first()).toHaveText('Sow seed');
   // the cards: closed at rest to their name since round sixty, but the first open since round 106 (a row of closed
   // titles read as empty), opened with a click and no JavaScript needed. Since round 210 (the review hand-off's 80) they
   // fold under one line below Growing it's four panels, "The habitat's year, read by rule", closed at rest and opened the

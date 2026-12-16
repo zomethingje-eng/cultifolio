@@ -8,6 +8,10 @@
  * heat card's hottest day in 100 and the cold floor's word are in their panels; a page with no climate draws no dashes.
  * Moved here.
  *
+ * Round 270 (UX-5 4.3, as the reviewer's reply 7 and 8 have it): from 900 px the six stand in the left column, three by
+ * two in the phone's tile, under the photograph; the name card heads the right column, beside the photograph, and "What
+ * it is" follows it. So r103d 1 holds all six on every first screen it tries and "What it is" in its upper half. On f0f27277 (one column) r103d 1's new checks FAILED ("What it is" under the six).
+ *
  * On f7f2867: the strip was hidden from 641 px (the glance cards begin at y 753 on cultifolio.com at 1024 × 768, 1280 × 800
  * and 1440 × 900), there were no tips, and a page without a habitat climate was titled by its name: every test FAILED.
  */
@@ -24,13 +28,19 @@ for (const [width, height] of [[1024, 768], [1280, 800], [1440, 900]] as const) 
     const line = page.locator('section.hline');
     await expect(line).toBeVisible();
     const b = (await line.boundingBox())!;
-    // Round 114: the habitat's figures on the first screen are "Habitat in brief"'s, which comes first; its first three
-    // lines are on it. The six answers follow it.
-    const br = (await page.locator('section.brief').boundingBox())!;
-    expect(br.y + 72, `brief at ${br.y} of ${height}`).toBeLessThanOrEqual(height);
-    expect(b.y).toBeGreaterThan(br.y);
+    // Round 270 (UX-5 4.1 point 6 and 4.3): from 900 px the six stand in the left column under the name, and "What it is"
+    // leads the right column with the brief after it. On the first screen: the six's first row, label and figure, and
+    // "What it is". (Rounds 114 to 269: the brief's first three lines, then the six, in one column.)
     const figs = line.locator('dl > div');
     await expect(figs).toHaveCount(6);
+    const first = (await figs.first().locator('dd b').boundingBox())!;
+    expect(first.y + first.height, `the first figure at ${first.y} of ${height}`).toBeLessThanOrEqual(height);
+    expect((await figs.nth(2).locator('dd b').boundingBox())!.y).toBeCloseTo(first.y, 0);
+    { const six = (await line.locator('dl.six').boundingBox())!; expect(six.y + six.height, 'all six').toBeLessThanOrEqual(height); }
+    const what = (await page.locator('#s-summary').boundingBox())!;
+    expect(what.y).toBeLessThan(height / 2); // round 270, reply 7: under the name card, which heads the right column
+    expect(what.x).toBeGreaterThan(b.x + b.width);
+    expect((await page.locator('section.brief').boundingBox())!.y).toBeGreaterThan(what.y);
     // Round 144 (GROWERS 42 a): each source with what stands behind it, the cells across the range or the one typical spot and its years.
     const C = '[\\d,]+ cells?', SPOT = '1 typical spot, \\d+ years';
     for (const [i, src] of [`NASA POWER · ${SPOT}`, `CHELSA · ${C}`, `CHELSA · ${C}`, `CHELSA · ${C}`, `CHELSA · ${C}`, `ETOPO 2022( · (${C}|1 typical cell))?`].entries()) await expect(figs.nth(i).locator('dd i.src .long')).toHaveText(new RegExp(`^${src}$`));

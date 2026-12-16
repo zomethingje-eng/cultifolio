@@ -101,7 +101,9 @@ test('r82u 2: no Papers section or tab while papers are not asked, and the recor
   // A page that lists papers keeps the section and its tab (guard).
   await page.goto('/species/welwitschia-mirabilis'); await ready(page);
   await expect(page.locator('#s-research')).toHaveText('Papers naming this species');
-  await expect(page.locator('a[href="#s-research"]')).toHaveCount(1);
+  // Round 270: the row of tabs under 900 px, the index of sections from 900 px; one link to it in each.
+  await expect(page.locator('nav.tabs a[href="#s-research"]')).toHaveCount(1);
+  await expect(page.locator('nav.sindex a[href="#s-research"]')).toHaveCount(1);
 });
 
 // The merge, round eighty-five (review-s S9, A's need): the page without a GBIF key is "not asked", the refused one "not checked".
@@ -144,6 +146,8 @@ test('r82u 6: the section row marks the section an address or a tab scrolled to 
   // Round 265 (UX-3's round 109, item 5): the link row is not drawn under 700 px; the sections' rows are the navigation
   // there (r265b). This reads the row where it is drawn.
   test.skip((page.viewportSize()?.width ?? 1280) <= 700, 'no link row under 700 px since round 265');
+  // Round 270 (UX-5 4.3): from 900 px the index of sections replaces the row (r270b); the row is read at 800 px.
+  if ((page.viewportSize()?.width ?? 1280) >= 900) await page.setViewportSize({ width: 800, height: 900 });
   await noThirdParty(page);
   await page.goto('/species/copiapoa-cinerea#s-climate'); await ready(page);
   await expect(page.locator('nav.tabs a.on')).toHaveText('The year'); // base: Cultivation; round 157: the section is "The year at the habitat"

@@ -102,3 +102,23 @@ export function closedLines(i: LineInput, temp: (c: number) => string) {
     literature: i.works ? `${n(i.works)} work${i.works === 1 ? '' : 's'}${i.firstDecade != null ? ` since the ${i.firstDecade}s` : ''}` : null
   };
 }
+
+/**
+ * Round 270 (UX-5 4.3): the desktop's section index, each row's one fact at its right ("record 2.1 °C", "110 works"), by
+ * the same input as the closed lines and from the same fields (`READS`), shorter. None where the section holds no such
+ * figure: the row is its name alone.
+ */
+export function indexFacts(i: LineInput, temp: (c: number) => string) {
+  const n = (x: number) => x.toLocaleString('en-GB');
+  return {
+    what: i.family,
+    cold: i.record ? `record ${temp(i.record.lowC)}` : null,
+    year: null,
+    wild: i.native.length === 1 ? i.native[0] : i.native.length > 1 ? `${n(i.native.length)} regions` : null,
+    growing: i.site ? 'compared' : null,
+    photos: i.photos ? n(i.photos) : null,
+    related: i.near ? `${n(i.near)} similar` : i.siblings ? `${n(i.siblings)} in the genus` : null,
+    registers: i.registers ? `${n(i.registers)} register${i.registers === 1 ? '' : 's'}` : null,
+    literature: i.works ? `${n(i.works)} work${i.works === 1 ? '' : 's'}` : null
+  } as Record<keyof typeof READS, string | null>;
+}

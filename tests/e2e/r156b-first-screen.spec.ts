@@ -13,6 +13,12 @@
  * On d4e6736: the six were a strip under the actions, below the first screen at 1280 × 900; no card had a panel; the
  * first screen had no units switch; a page with no climate drew six dashes. FAILED.
  *
+ * Round 270 (UX-5 4.3, as the reviewer's reply 7 and 8 have it): from 900 px two columns; at 1280 × 900 the first screen
+ * holds the photograph (260 px), the name beside it at the head of the right column, "What it is" under the name, and
+ * all six under the photograph in the phone's tile (1 and 1b). On f0f27277 (one
+ * column) the new 1 FAILED ("What it is" under the six); on round 270's first build, with the desktop's tile, the six's
+ * second row ended at 1,120 px and 1 FAILED.
+ *
  * Round 221, fixed after merge6's gate f (docs/REVIEW-ROUND-221.md): 1 again with the species on the wanted list (1b), the
  * widest the verbs under the brief get ("On your wanted list ✓" and "See the list ›"). On aa981e9 (WebKit, no retry,
  * three runs): 1 FAILED 3 of 3 and 1b 2 of 3, the six ending at 933 px of 900; 1b passed 3 of 3 in Chromium (877).
@@ -24,12 +30,20 @@ test.use({ serviceWorkers: 'block' });
 const PAGE = '/species/copiapoa-cinerea';
 const bottomOf = (page: Page, sel: string) => page.locator(sel).first().evaluate((e) => e.getBoundingClientRect().bottom);
 
-test('r156b 1: the first screen at 1280 × 900 holds the photograph, the name, the brief and the six cards', async ({ page }) => {
+test('r156b 1: the first screen at 1280 × 900 holds the photograph, the name, "What it is" and the six cards', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(PAGE); await ready(page);
-  for (const sel of ['.top > .hero', 'h1.sci', 'section.brief', 'dl.six']) expect(await bottomOf(page, sel), sel).toBeLessThanOrEqual(900);
+  // Round 270 (UX-5 4.3, the reviewer's reply 7 and 8): the left column, 400 px, holds the photograph (260 px) and the six
+  // three by two in the phone's tile under it; the name heads the right column, beside the photograph, and "What it is"
+  // follows it (rounds 156 to 269: the brief and all six, the photograph at the name's left).
+  for (const sel of ['.top > .hero', 'h1.sci', '#s-summary', 'dl.six']) expect(await bottomOf(page, sel), sel).toBeLessThanOrEqual(900);
+  const hero = (await page.locator('.top > .hero').boundingBox())!;
+  const name = (await page.locator('h1.sci').boundingBox())!;
+  expect(name.x, 'the name beside the photograph').toBeGreaterThan(hero.x + hero.width);
+  expect(name.y, 'the name at the photograph\'s height').toBeLessThan(hero.y + hero.height);
+  expect((await page.locator('dl.six').boundingBox())!.y, 'the six under the photograph').toBeGreaterThanOrEqual(hero.y + hero.height);
   await expect(page.locator('dl.six > .card')).toHaveCount(6);
-  expect(await page.locator('.top > .hero').evaluate((e) => e.getBoundingClientRect().height)).toBeGreaterThan(300);
+  expect(await page.locator('.top > .hero').evaluate((e) => e.getBoundingClientRect().height)).toBeGreaterThanOrEqual(260);
   await expect(page.locator('.chip-rec')).toHaveCount(0);
 });
 
@@ -39,7 +53,8 @@ test('r156b 1b: with the species on the wanted list, the six cards are still on 
   await page.getByRole('button', { name: 'Add to wanted' }).click();
   await expect(page.getByRole('button', { name: 'On your wanted list ✓' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('link', { name: 'See the list ›' })).toBeVisible();
-  for (const sel of ['h1.sci', 'section.brief', 'dl.six']) expect(await bottomOf(page, sel), sel).toBeLessThanOrEqual(900);
+  // Round 270: the verbs stand under the brief in the right column; the six, at the left, do not move with them.
+  for (const sel of ['h1.sci', '#s-summary', 'dl.six']) expect(await bottomOf(page, sel), sel).toBeLessThanOrEqual(900);
 });
 
 test('r156b 2: the first screen at 390 × 844 holds the photograph, the name, the chips and the six tiles', async ({ page }) => {

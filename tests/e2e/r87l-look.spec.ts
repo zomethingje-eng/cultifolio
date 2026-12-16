@@ -194,9 +194,11 @@ test('r87 look 9: the species page has its trail, its other names and its facts,
   const [dt, b] = await Promise.all([fig.locator('dt').boundingBox(), fig.locator('dd b').boundingBox()]);
   expect(b!.y).toBeGreaterThan(dt!.y);
   await expect(fig.locator('dd i.src .long')).toHaveText(/^NASA POWER · 1 typical spot, \d+ years$/); // round 144: with what stands behind it
-  // The photograph at the left of the name, its credit under it.
+  // Round 270 (UX-5 4.3, the reviewer's reply 7): from 900 px the photograph heads the left column and the name heads
+  // the right, beside it (round 156 had it at the name's left too, in one column).
   const [h1, hero] = await Promise.all([page.locator('h1.sci').boundingBox(), page.locator('.top > .hero').boundingBox()]);
-  expect(h1!.x).toBeGreaterThan(hero!.x + 300);
+  expect(h1!.x).toBeGreaterThan(hero!.x + hero!.width);
+  expect(h1!.y).toBeLessThan(hero!.y + hero!.height / 2);
 });
 
 for (const width of [320, 390, 414]) {

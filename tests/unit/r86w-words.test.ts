@@ -260,7 +260,7 @@ describe("review W's W5 and P's P4: the binomial stays whole and the author wrap
     const { render } = await import('svelte/server');
     const SpeciesName = (await import('$lib/ui/SpeciesName.svelte')).default;
     const body = render(SpeciesName, { props: { name: 'Sabdariffa acetosella', authorship: '(Welw. ex Hiern) M.M.Hanes & R.L.Barrett' } }).body;
-    expect(body).toMatch(/<\/i>(?:<!--[^>]*-->)* <span class="auth[^"]*">/); // base: "</i>&nbsp;<span" (U+00A0)
+    expect(body).toMatch(/<\/i>(?:<!--[^>]*-->)*(?:<\/span>(?:<!--[^>]*-->)*)? <span class="auth[^"]*">/); // base: "</i>&nbsp;<span" (U+00A0); round 270: the name's words in .bin, closed before the space
     expect(body).not.toContain(' ');
     expect(readFileSync('src/lib/ui/theme.css', 'utf8')).not.toMatch(/h1\.sci \.auth \{[^}]*white-space: nowrap/); // base: kept whole, out of the card at 320 px
   });

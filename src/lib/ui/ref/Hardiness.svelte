@@ -50,8 +50,10 @@
             <!-- Round 280 (the owner's note of 15 December): "How cold it gets" leads with the lowest night of the series, its year
                  and the years read; the hottest day in 100 is heat, and is in the Heat panel above, where it was also. -->
             {#if yl}<div class="htile" id="low-night"><div class="tl">Lowest night</div><div class="tv">{minus(t(yl.low.c)).replace(UNIT_SPACE, ' ')}</div><div class="ty">in {yl.low.year}, of {yl.n} years</div></div>{/if}
-            {#if h?.usda && u}<div class="htile"><div class="tl"><Term k="usda">USDA zone</Term></div><div class="tv">{u.zone}</div></div>{/if}
-            {#if h}<div class="htile"><div class="tl"><Term k="rhs">RHS band</Term></div><div class="tv">{h.rhs.band}</div><div class="ty" id="rhs-night">{yl && lowY != null && yl.low.year === lowY ? 'from the lowest night' : `from one night, ${minus(t(h.rhs.lowC))}${lowY != null ? `, in ${lowY}` : ''}`}</div></div>{/if}
+            <!-- Round 270 (UX-5 4.3): four figures: the lowest night, the cold floor, the zone and band, frost. UX-5's fourth, the
+                 hottest day in 100, stays in the Heat panel (the owner's note of 15 December, above). -->
+            {#if extremes.minP01 != null}<div class="htile" id="cold-floor"><div class="tl">Cold floor</div><div class="tv">{minus(t(extremes.minP01)).replace(UNIT_SPACE, ' ')}</div><div class="ty">1 night in 100 is colder</div></div>{/if}
+            {#if h}<div class="htile"><div class="tl">{#if h.usda && u}<Term k="usda">USDA zone</Term> ·{' '}{/if}<Term k="rhs">RHS band</Term></div><div class="tv">{#if h.usda && u}{u.zone} ·{' '}{/if}{h.rhs.band}</div><div class="ty" id="rhs-night">{yl && lowY != null && yl.low.year === lowY ? 'from the lowest night' : `from one night, ${minus(t(h.rhs.lowC))}${lowY != null ? `, in ${lowY}` : ''}`}</div></div>{/if}
             <div class="htile"><div class="tl">Frost</div><div class="tv small">{frostWording(extremes)}</div></div>
           </div>
         {/if}

@@ -24,7 +24,9 @@ import type { PageId } from '$core/page-id';
 
 export type Fetch = typeof fetch;
 
-const fixtureFiles = import.meta.glob('/fixtures/dossiers/s/v3/*.json', { eager: true, import: 'default' }) as Record<string, unknown>;
+// Round 270: fixtures/dossiers/layout/ holds real pages kept for the layout's tests (a name card taller than any of the
+// five's), served by their slug alone and in no index, so the fixture corpus stays five species everywhere it is counted.
+const fixtureFiles = import.meta.glob(['/fixtures/dossiers/s/v3/*.json', '/fixtures/dossiers/layout/*.json'], { eager: true, import: 'default' }) as Record<string, unknown>;
 const fixtureIndex = (import.meta.glob('/fixtures/dossiers/index.json', { eager: true, import: 'default' }) as Record<string, IndexEntry[]>)['/fixtures/dossiers/index.json'] ?? [];
 
 /**

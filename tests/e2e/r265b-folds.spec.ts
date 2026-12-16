@@ -255,9 +255,12 @@ test.describe('r265b on a phone', () => {
   });
 });
 
-test.describe('r265b on a desktop', () => {
-  test.use({ viewport: { width: 1280, height: 900 } });
-  test('r265b 1, 2: every section open, no line, a heading click does not close it, nothing changes', async ({ page }) => {
+// Round 270 (UX-5 4.3): from 900 px Cultivation, From growers, Photographs, Related, Names & registers and Literature are
+// rows that open in place (r270b); the other sections are open, as at every width from 701 px. 701 to 899 px: all open.
+const ROWS = new Set(['s-cultivation', 's-growers', 's-photos', 's-related', 's-registers', 's-research']);
+test.describe('r265b between a phone and a desktop', () => {
+  test.use({ viewport: { width: 800, height: 900 } });
+  test('r265b 1, 2 (800 px): every section open, no line, a heading click does not close it, nothing changes', async ({ page }) => {
     await watchFolds(page);
     await page.goto(SP);
     await ready(page);
@@ -268,6 +271,25 @@ test.describe('r265b on a desktop', () => {
     await expect(page.locator('details[data-fold="s-facts"] > summary')).toBeHidden();
     await page.locator('details[data-fold="s-registers"] > summary h2').click();
     await expect(page.locator('details[data-fold="s-registers"]')).toHaveAttribute('open', '');
+    expect(await page.evaluate(() => (window as unknown as { foldChanges: string[] }).foldChanges)).toEqual([]);
+  });
+});
+
+test.describe('r265b on a desktop', () => {
+  test.use({ viewport: { width: 1280, height: 900 } });
+  test('r265b 1, 2: the rows closed with their line from the first paint, the rest open with none; a heading click does not close an open section', async ({ page }) => {
+    await watchFolds(page);
+    await page.goto(SP);
+    await ready(page);
+    await page.waitForLoadState('networkidle');
+    const f = await folds(page);
+    // From growers with a guide has the guide's card under it instead of a line (item 6), as on a phone.
+    for (const s of f) expect({ open: s.open, line: s.line > 0 || s.guide }, s.id).toEqual({ open: !ROWS.has(s.id), line: ROWS.has(s.id) });
+    if (f.some((s) => s.guide)) await expect(page.locator('#growers-guide-open')).toBeVisible();
+    await expect(page.locator('.fcard')).toBeHidden();
+    await expect(page.locator('details[data-fold="s-facts"] > summary')).toBeHidden();
+    await page.locator('details[data-fold="s-habitat"] > summary h2').click();
+    await expect(page.locator('details[data-fold="s-habitat"]')).toHaveAttribute('open', '');
     expect(await page.evaluate(() => (window as unknown as { foldChanges: string[] }).foldChanges)).toEqual([]);
   });
   test('r265b 9: on a desktop too, "The record" under the figures and the compare row (items 1, 2)', async ({ page }) => {

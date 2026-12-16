@@ -51,13 +51,13 @@ test('r269b 1: the trail holds one line and nothing under it moves when the coll
       return req;
     };
   });
-  const SELS = ['article.species', '.spcrumb', '.top .acts .btn.pri', '#compare-row', '#s-summary'];
+  const SELS = ['article.species', '.spcrumb', '.lead .acts .btn.pri', '#compare-row', '#s-summary'];
   await positionsFromStart(page, SELS);
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   const trailH = await page.locator('.spcrumb').evaluate((e) => Math.round(e.getBoundingClientRect().height));
   // The chip lands once the collection opens: the hold is over, and the button's words say the reader grows it.
   await expect(page.locator('#you-grow')).toBeVisible({ timeout: seedWait() });
-  await expect(page.locator('.top .acts .btn.pri')).toHaveText(/Add another/);
+  await expect(page.locator('.lead .acts .btn.pri')).toHaveText(/Add another/);
   const { moves, frames } = await positionMoves(page);
   expect(frames, 'frames recorded').toBeGreaterThan(5);
   // Each move is read against the article's own in the same frame: what stands above the article (the site's bar, the

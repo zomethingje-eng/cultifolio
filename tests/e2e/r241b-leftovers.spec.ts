@@ -93,9 +93,10 @@ test('r241b 5: /growers/write with no species lands on Write a report', async ({
  */
 test('r241b 6: scrolling down a species page, the marked tab is the section reached and sits whole in the strip @phone', async ({ page }) => {
   // Round 265 (UX-3's round 109, item 5): the link row is not drawn under 700 px (the sections' rows are the navigation
-  // there, r265b 10), so this reads it at 1280 px, where it is; it was read at 390 px.
+  // there, r265b 10), so this reads it at 1280 px, where it is; it was read at 390 px. Round 270 (UX-5 4.3): from 900 px
+  // the index of sections replaces the row (r270b), so it is read at 800 px.
   test.setTimeout(90_000);
-  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.setViewportSize({ width: 800, height: 900 });
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   const ids = await page.locator('nav.tabs a[href^="#"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!.slice(1)));
   expect(ids.length).toBeGreaterThan(5);
@@ -146,9 +147,19 @@ test('r241b 7: no section heading of a species page moves when the collection op
   const tops = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('main h2.sec[id]')].map((h) => [h.id, Math.round(h.getBoundingClientRect().top + scrollY)])));
   expect(await page.evaluate(() => document.documentElement.dataset.collection ?? null), 'measured before the collection opens').toBeNull();
   const before = await tops();
+  // Round 270, at the second sighting of a 66 px move (docs/GATE-FAILURES.md): every block in main's height, by its place
+  // in the page, so a failure names the block that changed, the cause round 241's probe never caught.
+  const heights = () => page.evaluate(() => [...document.querySelectorAll('main *')].map((e) => `${e.tagName.toLowerCase()}.${String(e.className).split(' ')[0]}#${e.id} ${Math.round(e.getBoundingClientRect().height)}`));
+  const hb = await heights();
   await page.locator('html[data-collection=open]').waitFor({ state: 'attached', timeout: 20_000 });
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-  expect(await tops()).toEqual(before);
+  const after = await tops();
+  if (JSON.stringify(after) !== JSON.stringify(before)) {
+    const ha = await heights();
+    const changed = hb.flatMap((h, k) => (ha[k] !== h ? [`${k}: ${h} -> ${ha[k]}`] : [])).slice(0, 30);
+    console.log(`r241b 7: blocks whose height changed as the collection opened (the first 30):\n  ${changed.join('\n  ')}`);
+  }
+  expect(after).toEqual(before);
 });
 
 /**
@@ -159,9 +170,10 @@ test('r241b 7: no section heading of a species page moves when the collection op
  */
 test('r241b 8: each tab lands its heading at one height, and stays marked @phone', async ({ page }) => {
   // Round 265 (UX-3's round 109, item 5): the link row is not drawn under 700 px (the sections' rows are the navigation
-  // there, r265b 10), so this reads it at 1280 px, where it is; it was read at 390 px.
+  // there, r265b 10), so this reads it at 1280 px, where it is; it was read at 390 px. Round 270 (UX-5 4.3): from 900 px
+  // the index of sections replaces the row (r270b), so it is read at 800 px.
   test.setTimeout(90_000);
-  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.setViewportSize({ width: 800, height: 900 });
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   await page.locator('html[data-collection=open]').waitFor({ state: 'attached', timeout: 20_000 });
   const ids = await page.locator('nav.tabs a[href^="#"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!.slice(1)));

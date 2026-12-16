@@ -34,7 +34,8 @@ describe('r265c closed lines', () => {
 
   it("the species page builds each line's input from the expression SOURCES names", () => {
     const page = readFileSync('src/routes/species/[slug]/+page.svelte', 'utf8');
-    const block = page.slice(page.indexOf('const lines = $derived('), page.indexOf('(c) => temp(c, u, 1)'));
+    // Round 270: the input is one block, `lineIn`, which the closed lines and the desktop index's facts both read.
+    const block = page.slice(page.indexOf('const lineIn = $derived('), page.indexOf('const lines = $derived('));
     expect(block.length).toBeGreaterThan(100);
     for (const [k, src] of Object.entries(SOURCES)) {
       // The record's input runs over several lines: its field is read from the block from "record:" to "seasonLead:".

@@ -51,6 +51,8 @@ test('r87s2 1: every stage-2 section on the species page, each with its source a
 });
 
 test('r87s2 2: the section row lists the new sections, and each tab takes the reader to its section', async ({ page }) => {
+  // Round 270 (UX-5 4.3): from 900 px the index of sections replaces the row (r270b); the row is read at 800 px.
+  if ((page.viewportSize()?.width ?? 1280) >= 900) await page.setViewportSize({ width: 800, height: 900 });
   await noThirdParty(page);
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   const tabs = page.locator('nav.tabs a');

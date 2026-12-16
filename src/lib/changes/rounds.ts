@@ -110,6 +110,16 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 270,
+    date: '2026-12-16',
+    reader: 'Wide screens show a species page in two columns: photograph, six figures and section index at left; name and sections at right.',
+    lines: [
+      'From 900 px the photograph, the six figures and the compare row stand at the left over an index giving each section\'s one fact; it stays in the window as you read. The name heads the right column.',
+      'Cultivation, From growers, Photographs, Related, Names & registers and Literature are rows that open in place; "How cold it gets" gives four figures, with the cold floor.',
+      'Under the year\'s charts each month\'s figures stand under its month.'
+    ]
+  },
+  {
     n: 269,
     date: '2026-12-16',
     reader: "A species page says what the plant is and where it is native under its name, and what its six figures rest on.",
