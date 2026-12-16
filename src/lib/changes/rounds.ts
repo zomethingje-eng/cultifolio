@@ -125,6 +125,16 @@ export const ROUNDS: readonly Round[] = [
     ]
   },
   {
+    n: 272,
+    date: '2026-12-16',
+    reader: 'A species page sets where you grow in place: your location, a greenhouse, a windowsill or lights, then compares it with the habitat.',
+    lines: [
+      'A species page\'s "Add a greenhouse", "Add a windowsill" and "Add a shelf with a lamp" open one sheet on the page, asking a figure or two.',
+      'A space saved there is named for its kind and is an ordinary space under My plants › Spaces. A note says what was saved, with Undo.',
+      'A shelf with its lamp\'s hours set counts as under lights without a light reading: you get the habitat\'s day length and the lamp table.'
+    ]
+  },
+  {
     n: 270,
     date: '2026-12-16',
     reader: 'Wide screens show a species page in two columns: photograph, six figures and section index at left; name and sections at right.',

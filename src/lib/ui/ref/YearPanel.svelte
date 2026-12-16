@@ -11,7 +11,7 @@
   import { yearHalves } from '$climate/year-halves';
   import { site as siteStore } from '$lib/ui/site.svelte';
   import type { SiteMonth } from '$climate/site-climate';
-  import { readSite, siteReadNow, lensBus, spaceFor, readSpaces, lampOf, viewOf, holdingOf, type SpaceIn } from './lens-bus.svelte';
+  import { readSite, siteReadNow, lensBus, spaceFor, readSpaces, lampOf, viewOf, holdingOf, openWhere, type SpaceIn } from './lens-bus.svelte';
   import { tick } from 'svelte';
   import { outdoorsLines, CLOSING, monthRunsText } from '$climate/lens-outdoors';
   import { niceAxis, tickText, MAX_TICKS } from '$climate/axis';
@@ -404,7 +404,9 @@
   {#if lens === 'outdoors'}
     <div class="lenscard" id="lens-card" role="status">
       {#if !siteStore.current}
-        <p>Set your location under <a href="#growing-outdoors">Outdoors at your location</a>, in Growing it below, or in <a href="/settings#site">Settings</a>, to compare.</p>
+        <!-- Round 272 (UX-5 5.1): set in place, from the "where you grow" sheet; with no sheet yet (no scripts, or before it
+             is mounted) the link goes to Growing it's Outdoors panel, as it did. -->
+        <p><a href="#growing-outdoors" id="lens-set-site" onclick={(e) => { if (openWhere('outdoors')) e.preventDefault(); }}>Set your location</a> to compare.</p>
       {:else if siteData === 'loading' || siteData == null}
         <p class="muted">Reading your location's climate…</p>
       {:else if siteData === 'sea'}
@@ -440,7 +442,7 @@
       {#if !collection.ready}
         <p class="muted">Opening your collection…</p>
       {:else if !here}
-        <p id="lens-ask">Add {KIND_WORD[lens]} in <a href="/places">Spaces</a> to compare.</p>
+        <p id="lens-ask"><a href="/places" onclick={(e) => { if (openWhere(lens as 'greenhouse' | 'windowsill' | 'lights')) e.preventDefault(); }}>Add {KIND_WORD[lens]}</a> to compare.</p>
       {:else}
         {#if fits.length > 1}
           <label class="small lensspace">Your space <select id="lens-space" bind:value={spaceId}>{#each fits as x (x.l.id)}<option value={x.l.id}>{x.l.name}</option>{/each}</select></label>

@@ -3,7 +3,9 @@
   // Cultivation (`#s-cultivation`), with scripts or without; the reader's own plants of the species are a link to My plants
   // above it. Two lines from the first paint; only the second line's words change, in the room of its first words, when the reader's place and plants are
   // read (round 265's row, moved here). Round 272 (session 2) opens the "where you grow" sheet from it and lists the
-  // reader's places as chips; this file passes to that round once 269 is on main.
+  // reader's places as chips; this file passes to that round once 269 is on main. Round 272: the row opens the sheet
+  // (`openWhere`) where it is mounted, and is a link to Cultivation where it is not (no scripts, or not mounted yet).
+  import { openWhere } from './lens-bus.svelte';
   let {
     growing = 0,
     plantsHref,
@@ -19,7 +21,8 @@
 </script>
 
 <div class="cmprow" id="compare-row">
-  <a class="cmpmain" href="#s-cultivation">Compare with where you grow</a>
+  <!-- Round 272 (UX-5 5.1): opens the "where you grow" sheet where it is mounted; without it the link goes to Cultivation. -->
+  <a class="cmpmain" href="#s-cultivation" onclick={(e) => { if (openWhere()) e.preventDefault(); }}>Compare with where you grow</a>
   <span class="cmpsubw">{#if growing}<a class="cmpsub cmpmine" href={plantsHref}>You grow {growing === 1 ? 'one' : growing} of these ›</a>{:else if place}<span class="cmpsub">{place}</span>{:else}<span class="cmpsub">{FIRST}</span>{/if}</span>
 </div>
 

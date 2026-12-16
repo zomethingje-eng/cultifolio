@@ -46,6 +46,21 @@ export function showOnCharts(view: LensView, spaceId: string | null = null): voi
   lensBus.n++;
 }
 
+/**
+ * "Where you grow" (round 272; UX-5 5.1): the sheet that sets the reader's location or a space on the plant's page, at the
+ * kind a link names (null: its first view, every kind). Asked here, opened by Growing it's panels, which are loaded after
+ * the page is drawn and load the sheet on demand: the species page's first download carries this bus alone (its own
+ * import's list of files was 378 B past the page's ceiling). `openWhere` says whether a host will open it: until the
+ * panels are there, a link that calls it goes where it points, as it does without scripts.
+ */
+export const whereBus = $state<{ kind: 'outdoors' | 'greenhouse' | 'windowsill' | 'lights' | null; n: number; host: boolean }>({ kind: null, n: 0, host: false });
+export function openWhere(kind: typeof whereBus.kind = null): boolean {
+  if (!whereBus.host) return false;
+  whereBus.kind = kind;
+  whereBus.n++;
+  return true;
+}
+
 /** Of the spaces that fit a view, the one holding a plant of this species, else the first. */
 export function spaceFor<T extends { l: { id: string } }>(fits: readonly T[], holding: ReadonlySet<string>): T | null {
   return fits.find((x) => holding.has(x.l.id)) ?? fits[0] ?? null;
@@ -61,7 +76,12 @@ export function readSpaces(): SpaceIn[] {
   if (!collection.ready) return [];
   return collection.locations.map((l) => ({ l, kinds: collection.locationPath(l.id).reverse().map((x) => x.type ?? null), c: collection.conditions(l.id) }));
 }
-export const lampOf = (x: SpaceIn): number | null => (x.c.lightHours != null && x.c.ppfd != null ? x.c.lightHours : null);
+/**
+ * A space's lamp hours: its hours of light, set on itself or above it (`lampAtOf` decides whose). Round 272 (UX-5 amendment
+ * 8): the hours alone make a lamp, as `viewOfKind` has always read them; until then a reading of the light was also asked,
+ * so a shelf saved from "Under lights" with its hours alone read as a windowsill.
+ */
+export const lampOf = (x: SpaceIn): number | null => x.c.lightHours;
 export const viewOf = (x: SpaceIn): LensView | null => viewOfPath(x.kinds, lampOf(x), lampAtOf(collection.locationPath(x.l.id).reverse()));
 /** The spaces holding the reader's growing plants of this species. */
 export function holdingOf(growing: ReadonlyArray<Accession>): Set<string> {
