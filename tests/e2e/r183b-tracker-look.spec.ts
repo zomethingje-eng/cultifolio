@@ -114,7 +114,8 @@ test("r183b 4: on a desktop the species' photograph is a 320 px square beside th
   const card = (await page.locator('.idcard').boundingBox())!;
   expect(card.x).toBeGreaterThanOrEqual(b.x + b.width); // beside it, not over it
   expect(card.y).toBeLessThan(b.y + b.height);
-  await expect(page.locator('.hero.sp .cred')).toContainText('species photograph'); // the credit stays on it (rule 4)
+  await expect(page.locator('.hero.sp .cred')).toHaveText('Species photograph · add your own'); // round 274b: the label over it,
+  await expect(page.locator('.hero.sp #sp-credit')).toBeAttached(); // the credit on its line under it (rule 4)
 });
 
 test('r183b 5: the first-run card: a filled main action, and a site button for the example', async ({ page }) => {

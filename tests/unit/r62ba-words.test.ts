@@ -63,7 +63,8 @@ describe('Today\'s words (the verification review\'s words 6 and 7)', () => {
     // before "or" to drop its space: triage-66 P5).
     // Round 107: the reason first (#frost-why), and a town typed is offered beside the location and Settings.
     // Round 268 (UX-5 7.3): the example's line reworded ("has no location, so there is no frost forecast here").
-    expect(today).toMatch(/\{#if PAGE_IN_DEMO\}\s*<p class="small muted froststrip" id="frost-example">The example collection has no location[^<]*<\/p>\s*\{:else\}\s*(?:<!--[^]*?-->\s*)?<p class="small muted whyline" id="frost-why">\{LOCATION_WHY\}<\/p>\s*<p class="small muted froststrip">No location set\. <button[^>]*>\{locating \? 'Locating…' : 'Use my location'\}<\/button>, type a town below, or <a href="\/settings#site">/);
+    // Round 274b (UX-5 6.3): a card, its main button "Use my location", "Or find a town", the reason, then Settings.
+    expect(today).toMatch(/\{#if PAGE_IN_DEMO\}\s*<p class="small muted froststrip" id="frost-example">The example collection has no location[^<]*<\/p>\s*\{:else\}\s*(?:<!--[^]*?-->\s*)?<div class="frostnone" id="frost-none">[^]*?<button class="btn pri fnuse"[^>]*>\{locating \? 'Locating…' : 'Use my location'\}<\/button>[^]*?>Or find a town<\/button>[^]*?<p class="small muted whyline" id="frost-why">\{LOCATION_WHY\}<\/p>\s*<p class="small muted froststrip">Or <a href="\/settings#site">/);
   });
   it('the front page\'s one plant to water is named by its number, not "this one"', () => {
     const line = code('src/lib/ui/Today.svelte');

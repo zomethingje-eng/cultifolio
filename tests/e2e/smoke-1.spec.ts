@@ -8,6 +8,7 @@ import { smokeSetup, ready, addPlant, year, more, syncRun, openFold } from './he
 import { addAndWait } from './helpers/added';
 import { NO_STATE } from './helpers/folds';
 
+import { openRow } from './helpers/record';
 smokeSetup();
 
 test('front page renders server-side with the fixture corpus: closed genus rows, one open by URL, no JavaScript needed', async ({ browser }) => {
@@ -198,6 +199,7 @@ test('benches: make a place, put a plant there, water the bench, audit it', asyn
   await expect(page.locator('.azrow .fig', { hasText: /seen today/ })).toBeVisible(); // and a phone's row says it too, in its own span (round fifty-two, 6)
   // the plant's timeline has both entries
   await page.locator('.rows a.row', { hasText: 'Tylecodon' }).first().click();
+  await openRow(page, 'log'); // round 274b: the Log, a row closed when the page opens
   await expect(page.locator('.tlrow .t', { hasText: 'Seen at a stock check' })).toBeVisible();
   await expect(page.locator('.tlrow .t', { hasText: /whole room: Laundry room/ })).toBeVisible();
 });
@@ -343,6 +345,7 @@ test('photos: taken on the device, resized, stored, captioned, made the cover, s
   await page.locator('#acc-photo-file').setInputFiles({ name: 'bench.jpg', mimeType: 'image/jpeg', buffer: jpeg }); // the section's row, which stays open for the second
   await expect(page.locator('.phgrid .ph')).toHaveCount(1);
   await expect(page.locator('.hero.own')).toBeVisible();
+  await openRow(page, 'log'); // round 274b: the Log, a row closed when the page opens
   await expect(page.locator('.tlphoto', { hasText: 'Photographed' })).toBeVisible();
   // resized: the stored width is the long edge cap
   const dims = await page.evaluate(async () => {
@@ -390,6 +393,7 @@ test('photos: taken on the device, resized, stored, captioned, made the cover, s
   await page.goto(`/plants/${acc}`); await ready(page);
   await page.reload();
   await expect(page.locator('.phgrid .ph')).toHaveCount(2);
+  await openRow(page, 'photos'); // round 274b: the Photographs, a row closed when the page opens
   await page.locator('.phgrid .ph').first().click();
   await page.getByRole('button', { name: 'Remove', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Remove', exact: true }).click();
@@ -480,6 +484,7 @@ test('backup: export a zip, wipe the device, restore it, and the collection is i
   // and the plant is back with its photo and its place
   await page.goto(`/plants/${acc}`);
   await expect(page.locator('.idcard .place', { hasText: 'Back porch' })).toBeVisible();
+  await openRow(page, 'log'); // round 274b: the Log, a row closed when the page opens
   await expect(page.locator('.tlrow', { hasText: 'first drink' })).toBeVisible();
   await expect(page.locator('.hero.own img')).toBeVisible();
   // replace: wipes and reloads to the same state
@@ -688,6 +693,7 @@ test('sync: two devices share one encrypted vault; changes and photos cross both
   await b.goto(`/plants/${acc}`); await ready(b);
   await expect(b.locator('h1.sci')).toContainText('Copiapoa');
   await expect(b.locator('.idcard .place', { hasText: 'Kitchen sill' })).toBeVisible();
+  await openRow(b, 'log'); // round 274b: the Log, a row closed when the page opens
   await expect(b.locator('.tlrow', { hasText: 'from device A' })).toBeVisible();
   await expect(b.locator('.hero.own img')).toBeVisible(); // the photo came across
   await expect(b.locator('.phgrid .ph')).toHaveCount(1);
@@ -704,6 +710,7 @@ test('sync: two devices share one encrypted vault; changes and photos cross both
   await a.goto('/sync');
   await syncRun(a);
   await a.goto(`/plants/${acc}`); await ready(a);
+  await openRow(a, 'log'); // round 274b: the Log, a row closed when the page opens
   await expect(a.locator('.tlrow', { hasText: 'from device B' })).toBeVisible();
   await expect(a.locator('.tl .tlrow')).toHaveCount(4); // acquired, watered, photographed, fed
 
@@ -797,8 +804,10 @@ test('sync: an offline edit uploaded late is still discovered, and a backup merg
   await syncNow(b);
   await syncNow(a);
   await a.goto(`/plants/${acc}`);
+  await openRow(a, 'log'); // round 274b: the Log, a row closed when the page opens
   await expect(a.locator('.tlrow', { hasText: 'B, offline, first' })).toBeVisible({ timeout: 20000 });
   await b.goto(`/plants/${acc}`);
+  await openRow(b, 'log'); // round 274b: the Log, a row closed when the page opens
   await expect(b.locator('.tlrow', { hasText: 'A, online, second' })).toBeVisible({ timeout: 20000 }); // a pull can take a few seconds under load; the wait is generous, the assertion is exact
 
   // A third, unsynced device makes its own plant and exports a backup; A merges that file. B must get the plant.

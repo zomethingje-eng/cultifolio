@@ -12,6 +12,7 @@ import { watchStorage, whileStoring } from './helpers/progress';
 import { smokeSetup, ready, addPlant, localDay, year, more, syncRun, WEBKIT_OFFLINE, openFold } from './helpers/smoke';
 import { addAndWait } from './helpers/added';
 
+import { openRow } from './helpers/record';
 smokeSetup();
 
 /* ---------------------------------------------------------------- the round after deploy: search, first screen, related, compare, card, today */
@@ -732,6 +733,7 @@ test('round twenty-three: a name the reference does not hold is added on the sec
   await expect(page.locator('.toast')).toContainText('1 plant moved up to Porch');
   await page.goto(`/plants/${acc}`);
   await expect(page.locator('.idcard')).toContainText('Porch');
+  await openRow(page, 'log'); // round 274b: the Log, a row closed when the page opens
   await expect(page.locator('.tlrow', { hasText: 'Cold frame was removed' })).toBeVisible();
 
   // A batch marked failed: the log says so and the page says it happened (round twenty-three, 16)
@@ -968,6 +970,7 @@ test('round twenty-nine: the photo viewer removes the photograph it shows after 
   await expect(page.locator('.phgrid .pd', { hasText: '2019-01-01' })).toHaveCount(1);
   await page.reload();
   await expect(page.locator('.phgrid .ph')).toHaveCount(3); // the pixels came back with the record
+  await openRow(page, 'photos'); // round 274b: the Photographs, a row closed when the page opens
   await page.locator('.phgrid .ph').last().click();
   await expect(page.locator('.stage img')).toBeVisible();
   await expect(page.getByRole('dialog')).toContainText('Oldest');
@@ -1329,6 +1332,7 @@ test('round forty-nine: a place takes plants in from a ticked list, in one commi
   await expect(page.locator('.rows a.row', { hasText: 'Welwitschia' })).toBeVisible();
   await expect(page.locator('.rows a.row', { hasText: 'Copiapoa' })).toHaveCount(0);
   await page.locator('.rows a.row', { hasText: 'Welwitschia' }).click();
+  await openRow(page, 'log'); // round 274b: the Log, a row closed when the page opens
   await expect(page.locator('.tlrow', { hasText: 'to Cold frame' })).toBeVisible();
 });
 

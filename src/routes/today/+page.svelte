@@ -83,6 +83,7 @@
   }
   /** The site from the device's own location, rounded as Settings rounds it (round sixty-two; as the front page's line does since round forty-nine). */
   let locating = $state(false);
+  let townOpen = $state(false); // round 274b: "Or find a town" opens the town search in the frost card
   let locateMsg = $state('');
   function locate() {
     if (locating) return;
@@ -643,10 +644,16 @@
       {#if PAGE_IN_DEMO}
         <p class="small muted froststrip" id="frost-example">The example collection has no location, so there is no frost forecast here. Once you leave the example, set your location on Today with Use my location, or in Settings. The forecast then appears on Today and on the front page. Under the top bar it appears for a cold night within three days, a night colder than one of your unheated spaces outdoors or under glass, or a weather alert.</p>
       {:else}
-        <!-- The reason before the browser asks, and a town instead (round 107; the first hand-off's round 7). -->
-        <p class="small muted whyline" id="frost-why">{LOCATION_WHY}</p>
-        <p class="small muted froststrip">No location set. <button class="linkish" type="button" onclick={locate} aria-disabled={locating}>{locating ? 'Locating…' : 'Use my location'}</button>, type a town below, or <a href="/settings#site">set your location in Settings</a>, and the forecast appears here and on the front page. Under the top bar it appears for a cold night within three days, a night colder than one of your unheated spaces outdoors or under glass, or a weather alert.{#if watched.length}{' '}Spaces with coordinates are watched on their own pages either way.{/if}</p>
-        <TownSearch id="frost-town" onpick={(p) => { site.set({ lat: p.lat, lon: p.lon, name: p.short }); void frost.check(true); }} />
+        <!-- The reason before the browser asks, and a town instead (round 107; the first hand-off's round 7). Round 274b (UX-5
+             6.3, board 29): a card, what the watch gives, "Use my location" as its main button, "Or find a town" (round
+             272's words) opening the town search; the reason and where else it is set under them. -->
+        <div class="frostnone" id="frost-none">
+          <p class="fnlead">The nights ahead at your location: the coldest forecast, and any weather alert in force.</p>
+          <button class="btn pri fnuse" type="button" onclick={locate} aria-disabled={locating}>{locating ? 'Locating…' : 'Use my location'}</button>
+          {#if townOpen}<TownSearch id="frost-town" onpick={(p) => { site.set({ lat: p.lat, lon: p.lon, name: p.short }); void frost.check(true); }} />{:else}<p class="fntown"><button class="linkish" type="button" id="frost-find-town" onclick={() => { townOpen = true; void tick().then(() => document.getElementById('frost-town-q')?.focus()); }}>Or find a town</button></p>{/if}
+          <p class="small muted whyline" id="frost-why">{LOCATION_WHY}</p>
+          <p class="small muted froststrip">Or <a href="/settings#site">set your location in Settings</a>. The forecast then appears here and on the front page. Under the top bar it appears for a cold night within three days, a night colder than one of your unheated spaces outdoors or under glass, or a weather alert.{#if watched.length}{' '}Spaces with coordinates are watched on their own pages either way.{/if}</p>
+        </div>
         {@const placed = collection.ready ? collection.locations.find((l) => l.lat != null && l.lon != null) : undefined}
         {#if placed}<!-- round 179 (74.8): a space with a position offers it as the site -->
           <p class="small froststrip" id="frost-use-space"><button class="linkish" type="button" onclick={() => { site.set({ lat: placed.lat!, lon: placed.lon!, name: placed.name }); void frost.check(true); }}>Use {placed.name}'s position as my location</button> ({placed.lat}, {placed.lon}, set on its page).</p>
@@ -819,7 +826,12 @@
   .lname { display: grid; min-width: 0; }
   .lname i { overflow-wrap: anywhere; }
   .ldays { font-variant-numeric: tabular-nums; color: var(--ink2); }
-  .ldays.due { color: var(--warm-ink); font-weight: 600; }
+  .frostnone { margin: 6px 0 0; padding: 14px 16px; border: 1px solid var(--rule); border-radius: var(--r-card, var(--r)); background: var(--card-bg, var(--field)); }
+  .frostnone .fnlead { margin: 0 0 12px; }
+  .frostnone .fnuse { display: flex; width: 100%; justify-content: center; min-height: 48px; }
+  .frostnone .fntown { margin: 8px 0 0; text-align: center; }
+  .frostnone .whyline { margin-top: 10px; }
+  .ldays.due { color: var(--m-heat); font-weight: 600; } /* round 274b (UX-5 6.3): a due plant's days in the heat colour */
   .look .lookrec { grid-column: 2; margin: -6px 0 6px; display: flex; flex-wrap: wrap; align-items: center; }
   .look .skipbtn { min-height: 44px; /* the outside hand-off's 102.6 */ padding: 0 10px; margin-left: -10px; color: var(--accent); font-weight: 600; }
   .look.skipped > :not(.lookrec) { opacity: 0.55; }

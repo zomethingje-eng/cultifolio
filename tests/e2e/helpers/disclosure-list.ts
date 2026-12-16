@@ -79,6 +79,8 @@ export const DISCLOSURES: Disclosure[] = [
   { file: 'src/routes/plants/[acc]/+page.svelte', cls: 'hab fold1', at: 'plant', sel: 'details#plant-notes' },
   { file: 'src/routes/plants/[acc]/+page.svelte', cls: 'hab fold1', at: 'plant', sel: 'details#medium' },
   { file: 'src/routes/plants/[acc]/+page.svelte', cls: 'hab fold1', at: 'plant', sel: 'details#cold-nights' },
+  { file: 'src/routes/plants/[acc]/+page.svelte', cls: 'hab fold1 logfold', at: 'plant', sel: 'details#log' }, // round 274b (UX-5 6.2)
+  { file: 'src/routes/plants/[acc]/+page.svelte', cls: 'hab fold1', at: 'plant', sel: 'details#photos' }, // round 274b (UX-5 6.2)
   { file: 'src/lib/ui/grow/GrowingSeason.svelte', cls: 'season fold1', at: 'plant', sel: 'details#growing-season' },
   { file: 'src/lib/ui/grow/Attachments.svelte', cls: 'att fold1', at: 'plant', sel: 'details#attachments' },
   { file: 'src/lib/ui/ReplacedNotes.svelte', cls: 'replaced', at: 'plant-notes', sel: 'details.replaced' },

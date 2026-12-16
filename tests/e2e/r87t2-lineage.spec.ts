@@ -18,6 +18,7 @@ import { ready, localDay, more } from './helpers/smoke';
 import { allowWrites } from './helpers/pace';
 import { addAndWait } from './helpers/added';
 
+import { openRow } from './helpers/record';
 test.use({ serviceWorkers: 'block' });
 
 const Y = localDay(0).slice(0, 4);
@@ -211,7 +212,8 @@ test('the photo walk: a photograph, a name, next; a plant each with its photogra
   await added.first().getByRole('link').click();
   await ready(page);
   await expect(page.locator('.idcard .place, .vern .place')).toContainText('Kitchen window');
-  await expect(page.locator('#photos ~ .phgrid .ph')).toHaveCount(1);
+  await openRow(page, 'photos'); // round 274b: the Photographs, a row closed when the page opens
+  await expect(page.locator('#photos .phgrid .ph')).toHaveCount(1);
   expect(offsite).toEqual([]);
   expect(sent).toEqual([]);
 });

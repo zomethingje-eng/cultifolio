@@ -315,7 +315,7 @@ test('r62a A40: on a phone nothing stands empty above "By place"', async ({ page
 
 test('r62a grower: in the sample, Today\'s frost line offers "use my location"', async ({ page }) => {
   await seeded(page, plants(2), '/today');
-  await expect(page.locator('#frost')).toContainText('No location set');
+  await expect(page.locator('#frost')).toContainText('The nights ahead at your location'); // round 274b: the frost card's words
   await expect(page.locator('#frost').getByRole('button', { name: 'Use my location', exact: true })).toBeVisible();
 });
 

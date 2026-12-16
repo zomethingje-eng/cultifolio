@@ -70,6 +70,13 @@ test('r80u plant 2b: with the reference\'s photographs on, the species\' photogr
   await expect(page.locator('.hero img.spthumb')).toBeVisible();
   const box = (await page.locator('.hero:has(img.spthumb)').boundingBox())!;
   const img = (await page.locator('.hero img.spthumb').boundingBox())!;
-  expect(Math.abs(img.height - box.height), JSON.stringify({ box, img })).toBeLessThanOrEqual(1);
+  // Round 274b (UX-5 6.2): the box holds the photograph and, under it, its credit's line.
+  const cred = (await page.locator('#sp-credit').boundingBox())!;
+  const at = JSON.stringify({ box, img, cred });
+  expect(Math.abs(img.y - box.y), at).toBeLessThanOrEqual(1);
+  expect(Math.abs(cred.y - (img.y + img.height)), at).toBeLessThanOrEqual(1);
+  const below = box.y + box.height - (cred.y + cred.height);
+  expect(below, at).toBeGreaterThanOrEqual(-1);
+  expect(below, at).toBeLessThanOrEqual(3);
 });
 });

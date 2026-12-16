@@ -97,7 +97,7 @@
         <li data-slug={r.slug}>
           <p class="who">{#if r.species}<a href="/species/{r.slug}#year-readout"><SpeciesName name={r.name} /></a>{:else}<SpeciesName name={r.name} />{/if}{' '}<span class="where">{r.where}</span></p>
           {#if r.hm}
-            <p class="figs">{r.hm.atName} there: days <b>{temp(r.hm.m.tmax, u, 1)}</b>, nights <b>{temp(r.hm.m.tmin, u, 1)}</b>, rain <b>{rain(r.hm.m.precipMm, u)}</b></p>
+            <p class="figs">{r.hm.atName} there: days <b class="heat">{temp(r.hm.m.tmax, u, 1)}</b>, nights <b class="cold">{temp(r.hm.m.tmin, u, 1)}</b>, rain <b class="rain">{rain(r.hm.m.precipMm, u)}</b></p>
             {#if r.hm.turn}<p class="turn">{r.hm.turn}</p>{/if}
           {:else}
             <p class="none">{why(r)}</p>
@@ -123,6 +123,10 @@
      grew then moved Today's stops under it. */
   li { padding: 8px 0; border-bottom: 1px solid var(--rule); overflow-wrap: anywhere; min-height: calc(3 * 1.5 * var(--fs-sm) + 16px); }
   li p { margin: 0; }
+  /* Round 274b (UX-5 6.3, board 29): each figure in its measure's colour, as the species page draws them. */
+  .figs b.heat { color: var(--m-heat); }
+  .figs b.cold { color: var(--m-cold); }
+  .figs b.rain { color: var(--m-rain); }
   .who { font-size: var(--fs-md); }
   .who a { color: var(--ink); }
   .where { font-size: var(--fs-sm); color: var(--ink3); }

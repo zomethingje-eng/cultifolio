@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { goneQuiet } from './helpers/settled';
 import { allowWrites, seedWait, SEED_REQUESTS, WEBKIT_MS_PER_REQUEST } from './helpers/pace';
 import { addAndWait } from './helpers/added';
+import { openRow } from './helpers/record';
 
 /**
  * Round sixty-four, agent W: what Safari's engine and Firefox met in the first all-engines run, each reproduced here in
@@ -84,6 +85,7 @@ test('r64w 2: where the browser refuses a Blob in its database (Safari, Private 
   await expect(page.locator('main')).not.toContainText('Error preparing Blob');
   await page.reload();
   await ready(page);
+  await openRow(page, 'photos'); // round 274b: the Photographs, a row closed when the page opens
   await expect(page.locator('.phgrid .ph img')).toHaveCount(1);
   await expect.poll(() => page.locator('.phgrid .ph img').first().evaluate((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
 });

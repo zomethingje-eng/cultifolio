@@ -112,12 +112,16 @@ export const ROUNDS: readonly Round[] = [
   {
     n: 274,
     date: '2026-12-16',
-    reader: 'My plants starts with one button and the example, says what Today has for you, and shows each plant with its own photograph.',
+    reader: 'My plants starts with one button and the example; a plant\'s record and Today put what you use first.',
     lines: [
       'On a first visit My plants has one main button, "Add your first plant", with the example collection right under it.',
       'With plants, a line says how many Today has to look at and where, and leads there.',
       'Each row shows the plant\'s own newest photograph, or a camera tile, never the species photograph, and one line of space and watering.',
-      'Sort, space, filters and views share one row; "Select several" is at the foot of the list. On a wide screen, spaces and views are a column at the left.'
+      'Sort, space and views share one row, the filters beside the search; "Select several" is at the foot of the list. On a wide screen, spaces and views are a column at the left.',
+      'A plant\'s record leads with its photograph, its number and name, then Water, Photo, Record… and the species page in one row.',
+      'This month at the habitat is a card of three figures, days, nights and rain, each in its colour.',
+      'The log, the photographs and the sections below are one line each, opened in place; the log opens when you record something.',
+      'On Today, a plant\'s days are in the heat colour, and with no location set, the frost watch is a card with "Use my location" and "Or find a town".'
     ]
   },
   {

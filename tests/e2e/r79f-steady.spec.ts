@@ -39,7 +39,7 @@ for (const size of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phon
     await page.route('**/api/sheets**', async (route) => { await held; await route.continue(); });
     await page.goto(at); await ready(page); // the plant page is drawn on the device: read once it has started (the owner's rule of 6 December, b; round 210's run, Chromium at 390: no .quickbar within 5 s under five engines' load)
     await expect(page.locator('.quickbar')).toBeVisible();
-    await expect(page.locator('.acts .skelbtn')).toBeAttached(); // still asking
+    await expect(page.locator('.quickbar .skelbtn')).toBeAttached(); // still asking (in the row of actions since round 274b)
     await expect(page.locator('.hero.hold')).toBeAttached(); // the hero's room, unseen
     await expect(page.locator('.hero.hold')).toBeHidden();
     await expect(page.locator('.hero.hold')).toHaveAttribute('aria-hidden', 'true');

@@ -12,6 +12,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { inject, type Row } from './helpers/inject';
 import { ready } from './helpers/smoke';
 
+import { openRow } from './helpers/record';
 test.use({ serviceWorkers: 'block' });
 const DAY = 86_400_000;
 const ago = (n: number) => { const d = new Date(Date.now() - n * DAY); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -53,5 +54,6 @@ test('r125b 2: since watered says the average from three gaps; "Measure it" open
   await expect(page.locator('#ev-kinds input[value="measure"]')).toBeChecked();
   await page.getByRole('button', { name: 'Cancel' }).click();
   await expect(page.locator('.tl .tlrow:not(.tlmore)')).toHaveCount(3);
+  await openRow(page, 'log'); // round 274b: the Log, a row closed when the page opens
   await expect(page.getByRole('button', { name: /^All 4 entries$/ })).toBeVisible();
 });

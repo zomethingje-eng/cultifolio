@@ -53,7 +53,10 @@ test('r179b 3: a plant\'s page gives this month at its habitat, linked to the sp
   await open(page, plant('h0', '2026-0001', 'Copiapoa cinerea', { taxonKey: 5384013 }));
   await page.goto('/plants/2026-0001'); await ready(page);
   const line = page.locator('#habitat-month');
-  await expect(line).toContainText(/This month at the habitat \(\w+ there\): days .+, nights .+, rain /);
+  // Round 274b (UX-5 6.2): a card, the month there and three tiles (Days, Nights, Rain), the same figures.
+  await expect(line.locator('h2')).toHaveText('This month at the habitat');
+  await expect(line.locator('.mline')).toContainText(/^\w+ there\./);
+  await expect(line.locator('.mt span')).toHaveText(['Days', 'Nights', 'Rain']);
   await expect(line.locator('a')).toHaveAttribute('href', /\/species\/copiapoa-cinerea#year-readout$/);
 });
 

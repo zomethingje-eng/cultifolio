@@ -23,6 +23,7 @@ import { fromAddress } from './helpers/address';
 import { chromiumOnly } from './helpers/engines';
 import { tag36 } from '../../src/lib/core/tag';
 
+import { openRow } from './helpers/record';
 test.use({ serviceWorkers: 'block' });
 const DAY = 86_400_000;
 /** The identity tag a label's code carries ($lib/ui/grow/qr's `idTag`). */
@@ -83,6 +84,7 @@ test('r87s3 2: a cross a batch names asks before it goes, and the batch says its
     ...plant('q1', '2026-0003', 'Lithops lesliei', { deacc: 'given', deaccOn: '2026-10-02' }) // round 86's "Mark growing" left the reason
   ], 'r87s3aaaaaaaaa02');
   await page.goto('/plants/2026-0001'); await ready(page);
+  await openRow(page, 'log'); // round 274b: the Log, a row closed when the page opens
   const row = page.locator('.tlrow', { hasText: 'Pollinated' });
   await row.locator('button.rm').click();
   await expect(page.locator('#cross-named')).toHaveText("Batch S2026-001 names this cross as its seed's parents. Removing the line takes both parents off its seedlings and the cross out of batches.csv. Press Remove? again to remove it.");

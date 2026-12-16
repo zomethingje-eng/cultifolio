@@ -14,6 +14,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { ready } from './helpers/smoke';
 import { addAndWait } from './helpers/added';
 
+import { openRow } from './helpers/record';
 test.use({ serviceWorkers: 'block' });
 
 const dayBefore = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -57,6 +58,7 @@ test('r203b 1: a line corrected in place, its Undo, and a cancelled correction n
   await page.reload(); await ready(page);
   await expect(page.locator('.tlrow', { hasText: 'Treated' })).toContainText('Safari 20SG drnch');
   // A correction cancelled leaves nothing behind for "Record…".
+  await openRow(page, 'log'); // round 274b: the Log, a row closed when the page opens
   await page.locator('.tlrow', { hasText: 'Treated' }).getByRole('button', { name: /^Correct this entry/ }).click();
   await page.fill('#ev-note', 'changed my mind');
   await page.getByRole('button', { name: 'Cancel' }).click();

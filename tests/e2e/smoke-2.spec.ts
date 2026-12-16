@@ -460,7 +460,7 @@ test('a forecast source that does not answer is "not checked" in a plain notice 
   // the site is set once, in Settings; the Today tab reads it (the old /frost address goes there; round fifty-three, 3)
   await page.goto('/frost');
   await expect(page).toHaveURL(/\/today$/);
-  await expect(page.locator('#frost .froststrip')).toContainText('No location set'); // one line under what needs you, not a box above it (round sixty; the grower review, §4)
+  await expect(page.locator('#frost #frost-none')).toContainText('The nights ahead at your location'); // under what needs you, not above it (round sixty; the grower review, §4); a card since round 274b (UX-5 6.3)
   await page.goto('/settings');
   await ready(page);
   await page.fill('#site-lat', '40.38');

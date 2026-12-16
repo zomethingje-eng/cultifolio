@@ -146,6 +146,28 @@
   const cover = $derived(collection.cover(id));
   let lightbox = $state<number | null>(null);
   let adding = $state(false);
+  // Round 274b (UX-5 6.2): the Log and the Photographs are rows that open in place. A line written from this page opens the
+  // Log, so the grower sees what was recorded; Photo, the timeline's + and the species photograph's "add your own" open
+  // the Photographs at the add.
+  let logFold = $state(false);
+  let photosOpen = $state(false);
+  // The plant's line count once its page is drawn; a count that grows after that is a line written while the page is
+  // open (Water, Record…, a move, a status), and the Log opens on it. Kept per plant: another plant's page starts again.
+  // A photograph added while the page is open opens the Photographs the same way.
+  let linesSeen: { id: string; n: number; ph: number } | null = null;
+  $effect(() => {
+    if (!collection.ready || !a) return;
+    const n = events.length, ph = photos.length, at = id;
+    if (linesSeen && linesSeen.id === at && n > linesSeen.n) logFold = true;
+    if (linesSeen && linesSeen.id === at && ph > linesSeen.ph) photosOpen = true;
+    if (!linesSeen || linesSeen.id !== at) { logFold = false; photosOpen = false; }
+    linesSeen = { id: at, n, ph };
+  });
+  function addOwnPhoto() {
+    adding = true;
+    photosOpen = true;
+    setTimeout(() => document.getElementById('photos')?.scrollIntoView({ behavior: motion(), block: 'center' }), 0);
+  }
   let thumbFailed = $state(false);
   let confirmRemove = $state(false);
   /** The log entry whose × was pressed once; a second press removes it. */
@@ -551,7 +573,7 @@
     if (!a || a.status !== 'growing') return [];
     const rows: { k: string; t: string; done: boolean; go: () => void }[] = [
       { k: 'place', t: 'Placed', done: !!collection.placeOf(a.locationId), go: () => { moveTo = null; moving = true; } },
-      { k: 'photo', t: 'Photograph', done: photos.length > 0, go: () => { adding = true; setTimeout(() => document.getElementById('photos')?.scrollIntoView({ behavior: motion(), block: 'center' }), 0); } },
+      { k: 'photo', t: 'Photograph', done: photos.length > 0, go: addOwnPhoto },
       { k: 'measure', t: 'First measurement', done: !!lastMeasure, go: () => quick('measure') }
     ];
     return rows.every((r) => r.done) ? [] : rows;
@@ -1212,13 +1234,16 @@
     </div>
   {:else if speciesThumb && !thumbFailed}
     <div class="hero sp">
-      <img src={phoneImgUrl(speciesThumb)} alt={a.taxonName} class="spthumb" onerror={() => (thumbFailed = true)} /><button class="cred" type="button" onclick={() => { adding = true; setTimeout(() => document.getElementById('photos')?.scrollIntoView({ behavior: motion(), block: 'center' }), 0); }}>species photograph{dossier?.credit ? ` (${dossier.credit})` : ''} · add your own</button>
+      <img src={phoneImgUrl(speciesThumb)} alt={a.taxonName} class="spthumb" onerror={() => (thumbFailed = true)} /><button class="cred" type="button" onclick={addOwnPhoto}>Species photograph · add your own</button>
+      <!-- Round 274b (UX-5 6.2, board 29): the credit on its own line under the photograph, in a line of fixed height that
+           the hold keeps too, so a credit arriving with the sheet moves nothing. -->
+      <p class="spcred" id="sp-credit">{dossier?.credit ?? ''}</p>
     </div>
   {:else if heroHeld}
     <!-- The hero's room while the sheet is asked, unseen and out of the accessibility tree (round seventy-nine; `heroHeld`). -->
     <div class="hero sp hold" aria-hidden="true"></div>
   {/if}
-  <PhotoTimeline acc={id} onadd={() => { adding = true; setTimeout(() => document.getElementById('photos')?.scrollIntoView({ behavior: motion(), block: 'center' }), 0); }} />
+  <PhotoTimeline acc={id} onadd={addOwnPhoto} />
   <div class="idcard" class:flat={!heroRoom}>
     {#if !heroRoom}
       <!-- No photograph: a small tile where one would go, beside the name, not a screen-high empty box. The reference's is one line beneath, with what showing it discloses on tap. -->
@@ -1257,7 +1282,6 @@
       {/if}
     </div>
     <div class="acts">
-      {#if asSpecies && ref === 'ok'}<a class="btn" href="/species/{speciesHref}" id="species-link">{#if compared}Compare: <SpeciesName name={compared} />{:else}Species page{/if}</a>{:else if asSpecies && ref === 'loading'}<span class="btn skelbtn" aria-hidden="true">Species page</span>{/if}
       <div class="cardmenu">
         <button class="btn dots" type="button" bind:this={cardMenuBtn} aria-haspopup="menu" aria-expanded={cardMenu} aria-controls="card-menu" aria-label="More for this plant: edit, label, propagate" title="Edit, label, propagate" onclick={() => (cardMenu = !cardMenu)}>···</button>
         {#if cardMenu}
@@ -1335,9 +1359,12 @@
   <div class="quickbar">
     <!-- aria-disabled, not disabled, while it saves: a disabled button drops keyboard focus to the page (round sixty; the accessibility review, 1). -->
     {#if a.status === 'growing'}<button class="btn pri water" id="water-now" onclick={waterNow} aria-disabled={wateringNow}>Water</button>{/if}
-    {#if heroRoom}<button class="btn" onclick={() => { adding = !adding; if (adding) setTimeout(() => document.getElementById('photos')?.scrollIntoView({ behavior: motion(), block: 'center' }), 0); }}>Photo</button>{/if}
+    {#if heroRoom}<button class="btn" onclick={() => { if (adding) adding = false; else addOwnPhoto(); }}>Photo</button>{/if}
     <!-- "Record…", not "Log": it records any event, and "Log" read as "show the log" (round sixty; the grower review, 16). -->
     <button class="btn" class:pri={a.status !== 'growing'} onclick={() => quick('note')}>Record…</button>
+    <!-- Round 274b (UX-5 6.2, board 29): the species page is the row's last action, after the three verbs (it stood in the
+         card's corner beside "···"); while the sheet is asked its room is held at the row's end, where it moves nothing. -->
+    {#if asSpecies && ref === 'ok'}<a class="btn" href="/species/{speciesHref}" id="species-link">{#if compared}Compare: <SpeciesName name={compared} />{:else}Species page{/if}</a>{:else if asSpecies && ref === 'loading'}<span class="btn skelbtn" aria-hidden="true">Species page</span>{/if}
     <!-- Round 125 (MYPLANTS 31): Water and Record… lead; Move, Edit, Label and the rest are in the "···" menu, the kinds in Record…'s grid. -->
     {#if a.status === 'growing'}{#if confirmArchive}<span class="confirmrow"><span class="small muted" id="archive-why">Still yours, not growing (resting, or lent out): it comes off the growing list and can be marked growing again.</span><button class="btn" id="status-toggle" onclick={() => { confirmArchive = false; setStatus('archived'); }}>Yes, archive</button><button class="btn" type="button" onclick={() => (confirmArchive = false)}>Keep</button></span>{/if}{:else if a.status === 'archived'}<button class="btn" id="status-toggle" onclick={() => setStatus('growing')}>Mark growing</button>{/if}
   </div>
@@ -1466,7 +1493,18 @@
     <CompareCard months={dossier.climate.months} floorC={dossier.climate.extremes?.minP01 ?? null} lat={dossier.climate.at?.lat ?? null} space={{ id: collection.placeOf(a.locationId)!, name: collection.location(collection.placeOf(a.locationId)!)?.name ?? collection.locationName(a.locationId), kinds: spaceKinds, lampAt: spaceLampAt, floorC: cond.floorC, floorHeld: cond.floorHeld, ppfd: cond.ppfd, lightHours: cond.lightHours }} units={u} speciesHref={speciesHref} />
   {/if}
   {#if thisMonth}
-    <p class="small" id="habitat-month">This month at the habitat ({thisMonth.atName} there): days {temp(thisMonth.m.tmax, u, 1)}, nights {temp(thisMonth.m.tmin, u, 1)}, rain {rain(thisMonth.m.precipMm, u)}.{#if thisMonth.turn}{' '}{thisMonth.turn}{/if} <span class="muted">CHELSA V2.1, 1981–2010, the median month across the habitat's grid cells.</span> <a class="tap" href="/species/{speciesHref}#year-readout">Its year at the habitat</a></p>
+    <!-- Round 274b (UX-5 6.2, board 29): a card, the month and its turn, three tiles in their measures' colours, the source
+         line and its link; the same words as the one-line sentence it was. -->
+    <section class="monthcard" id="habitat-month" aria-labelledby="habitat-month-h">
+      <h2 id="habitat-month-h">This month at the habitat</h2>
+      <p class="small mline">{thisMonth.atName} there.{#if thisMonth.turn}{' '}{thisMonth.turn}{/if}</p>
+      <div class="mtiles">
+        <div class="mt heat"><span>Days</span><b>{temp(thisMonth.m.tmax, u, 1)}</b></div>
+        <div class="mt cold"><span>Nights</span><b>{temp(thisMonth.m.tmin, u, 1)}</b></div>
+        <div class="mt rain"><span>Rain</span><b>{rain(thisMonth.m.precipMm, u)}</b></div>
+      </div>
+      <p class="small muted">CHELSA V2.1, 1981–2010, the median month across the habitat's grid cells. <a class="tap" href="/species/{speciesHref}#year-readout">Its year at the habitat</a></p>
+    </section>
   {/if}
   <details class="hab" id="habitat">
     <summary class="secrule"><h2>{#if compared}How it compares: <SpeciesName name={compared} />'s habitat and this space{:else}How it compares: the habitat and this space{/if}</h2><div class="line"></div><span class="n">{a.locationId && collection.placeOf(a.locationId) ? collection.locationName(a.locationId) : ''}</span></summary>
@@ -1491,7 +1529,10 @@
     {#if !site.current && cond?.lat == null}<p class="small muted siteline">No location is set: set it once in <a href="/settings#site">Settings</a> and the seasons here are read from where you grow.</p>{/if}
   </details>
 
-  <div class="secrule"><h2>Log</h2><div class="line"></div><span class="n">{plural(timeline.length, 'entry', 'entries')}</span></div>
+  <!-- Round 274b (UX-5 6.2): a row that opens in place, its line the count and the latest entry; it opens itself when a
+       line is written from this page (`linesSeen`). -->
+  <details class="hab fold1 logfold" id="log" bind:open={logFold}>
+  <summary class="secrule"><h2>Log</h2><div class="line"></div><span class="n">{plural(timeline.length, 'entry', 'entries')}</span>{#if timeline[0]}{@const t0 = timeline[0]}<span class="nl" id="log-latest">{' · '}{t0.k === 'e' ? (t0.e.t === 'audit' && t0.e.note === 'not seen' ? 'not seen at a stock check' : (EVENT_LABEL[t0.e.t] ?? t0.e.t).toLowerCase()) : 'photographed'} {t0.d}</span>{/if}</summary>
   {#if !events.length}
     <p class="empty">Nothing recorded yet; each button above adds a line here.</p>
   {:else}
@@ -1520,8 +1561,8 @@
       {/if}
     </div>
   {/if}
+  </details>
 
-  <!-- The grower's own notes come before the photographs when there are any: they are read more than anything below (round sixty; the grower review, §4). -->
   {#snippet plantNotes()}
   <!-- One line with its state (round 136): the note's first words, or "none yet"; opened by the reader. -->
   <details class="hab fold1" id="plant-notes">
@@ -1538,8 +1579,8 @@
   </div>
   </details>
   {/snippet}
-  {#if a.notes}{@render plantNotes()}{/if}
-  <div class="secrule" id="photos"><h2>Photographs</h2><div class="line"></div><span class="n">{photos.length ? `${photos.length}` : ''}</span></div>
+  <details class="hab fold1" id="photos" bind:open={photosOpen}>
+  <summary class="secrule"><h2>Photographs</h2><div class="line"></div><span class="n">{photos.length ? `${photos.length}` : 'none of your own yet'}</span></summary>
   {#if adding || !photos.length}
     <div class="cult addrow"><PhotoAdd acc={id} id="acc-photo" onstart={() => (adding = true)} onadded={() => (adding = true)} /></div>
   {/if}
@@ -1555,6 +1596,7 @@
       {/each}
     </div>
   {/if}
+  </details>
 
   <!-- Its growing season and its papers, each its own component (round eighty-seven, t3; plans F7 and F9). -->
   {#if a.status === 'dead' && a.deacc !== 'died' && a.deacc !== 'failed'}{@const death = events.filter((e) => e.t === 'death').sort((x, y) => (x.d < y.d ? 1 : -1))[0]}<LossOffer id={a.id} href="/plants/{encodeURIComponent(a.id)}/report?kind=loss" recorded={`died ${death?.d ?? a.deaccOn ?? ''}`.trim()} focus={lossFocus} />{/if}
@@ -1562,7 +1604,7 @@
   <MomentOffer id={a.id} href="/plants/{encodeURIComponent(a.id)}/report" {moments} />
   <!-- Round 138 (GROWERS 32 a): the medium it is in now as one line, or "not recorded"; its history is the repot lines. -->
   <details class="hab fold1" id="medium">
-  <summary class="secrule"><h2>Medium</h2><div class="line"></div><span class="n" id="medium-state">{mediumLine(medHere) ?? 'not recorded'}</span></summary>
+  <summary class="secrule"><h2>Medium and pot</h2><div class="line"></div><span class="n" id="medium-state">{mediumLine(medHere) ?? 'not recorded'}</span></summary>
   {#if medEditing}
     <form class="medform" onsubmit={saveMedium}>
       <MediumFields bind:value={medDraft} id="pm" />
@@ -1583,6 +1625,9 @@
     <p class="small"><button class="linkish" type="button" id="medium-change" onclick={startMedium}>Correct it</button> <span class="faint">· a repot into a new one: Record, Repotted</span></p>
   {/if}
   </details>
+  <!-- Round 274b (UX-5 6.2, board 29): the notes after the medium, a row like the others (they stood before the photographs when
+       there were any, round sixty; with the Log and the Photographs closed, a row's place costs one line). -->
+  {@render plantNotes()}
   <!-- Round 138 (GROWERS 32 b): two figures, never merged: the coldest night it came through, and the space's floor. -->
   <details class="hab fold1" id="cold-nights">
   <summary class="secrule"><h2>Cold nights</h2><div class="line"></div><span class="n" id="cold-state">{coldest ? `came through ${temp(coldest.lowC!, u, 1)}` : 'not recorded'}</span></summary>
@@ -1597,7 +1642,6 @@
   <Attachments acc={a.id} />
 
 
-  {#if !a.notes}{@render plantNotes()}{/if}
   <div class="cult">
     <!-- A cf. or aff. plant's notes are the compared species' (shown on every plant of it and on its page), and say so: they read as this plant's species' own (round sixty-two, second pass; the grower review). -->
     <div class="sum" id="species-notes-head">My notes on <SpeciesName name={notesOn?.name ?? a.taxonName} />{#if compared}, the species it is compared with{/if} <span class="hint">{notesOn?.shared ? 'kept under this name, shared by every plant you have under it' : compared ? 'shared by every plant of that species you own; shown on its species page' : 'shared by every plant of this species you own; shown on the species page'}</span></div>
@@ -1759,7 +1803,7 @@
   @media (min-width: 641px) {
     .top.sp { display: grid; grid-template-columns: 320px minmax(0, 1fr); column-gap: 20px; align-items: start; }
     .top.sp > :global(*) { grid-column: 1 / -1; }
-    .top.sp > .hero.sp { grid-column: 1; min-height: 320px; margin-top: 14px; position: relative; border-radius: var(--r); overflow: hidden; }
+    .top.sp > .hero.sp { grid-column: 1; min-height: 344px; margin-top: 14px; position: relative; } /* 320 px and the credit's line */
     .top.sp > .hero.sp .spthumb { width: 320px; height: 320px; object-fit: cover; }
     .top.sp > .idcard { grid-column: 2; margin: 14px 0 0; }
   }
@@ -1860,6 +1904,28 @@
      number as plain figures, and its state ("not watered for 39 d") as words in their colour, not a box. */
   .accno { background: none; padding: 0; border-radius: 0; color: var(--ink2); font-variant-numeric: tabular-nums lining-nums; }
   .accno.big { padding: 0; }
+  /* Round 274b (UX-5 6.2, board 29): the number on its own line above the name, in the mono face; still the h1's, so the
+     heading reads "2026-0007 Astrophytum asterias" as before. The skeleton's h1 is drawn the same way. */
+  .idcard h1.sci > .accno.lead { display: block; margin: 0 0 2px; font-family: var(--mono); font-size: var(--fs-sm); font-weight: 400; letter-spacing: 0.02em; }
+  /* The species photograph's credit on one line under it, of a fixed height: the hold has it too. */
+  .spcred { margin: 0; height: 22px; line-height: 22px; padding-top: 2px; font-size: var(--fs-xs); color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hero.sp:not(.own), .hero.hold { min-height: 284px; }
+  .hero.sp:not(.hold) { background: transparent; border-radius: 0; overflow: visible; }
+  .hero.sp .spthumb { border-radius: var(--r-card, var(--r)); background: var(--sunk); }
+  .hero.sp .cred { top: auto; bottom: 32px; } /* on the photograph's foot, above the credit's line */
+  .monthcard { margin: 14px 0; padding: 14px 16px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--field); }
+  .monthcard h2 { margin: 0; font-size: var(--fs-lg); }
+  .monthcard .mline { margin: 2px 0 10px; color: var(--ink2); }
+  .mtiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5em), 1fr)); /* three across, fewer at 200% text (r67h, smoke-4) */ border: 1px solid var(--rule); border-radius: var(--r-sm); overflow: hidden; }
+  .mtiles { gap: 1px; background: var(--rule); } /* hairlines between the tiles, however they wrap */
+  .mtiles .mt { padding: 8px 10px; border-top: 3px solid var(--rule); background: var(--field); }
+  .mtiles .mt.heat { border-top-color: var(--m-heat); }
+  .mtiles .mt.cold { border-top-color: var(--m-cold); }
+  .mtiles .mt.rain { border-top-color: var(--m-rain); }
+  .mtiles span { display: block; font-size: var(--fs-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); }
+  .mtiles b { display: block; overflow-wrap: anywhere; font-size: var(--fs-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .monthcard > .muted { margin: 10px 0 0; }
+  .logfold .nl { color: var(--ink3); font-size: var(--fs-sm); overflow-wrap: anywhere; }
   .fnchip { background: none; border: 0; padding: 0; border-radius: 0; }
   .idcard .pills .pill { border: 0; background: none; padding: 0; border-radius: 0; letter-spacing: 0; font-size: var(--fs-md); }
   .idcard .pills .pill.w { color: var(--warm-ink); }

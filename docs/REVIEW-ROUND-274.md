@@ -106,3 +106,61 @@ dark theme, waited for `#plants-space`, which from 1,100 px this round no longer
 column). The test now sets 1,000 px, where the picker is the one it measures; r241b and r122b (the other reader of the
 picker not run before the push) pass in all five projects. The checks run passed.
 
+# Part two, round 274b: a plant's record and Today (UX-5 6.2 and 6.3)
+
+Branch round-274b on round-274, so the two go to main together; one changelog entry (274) holds both, as the changelog
+keeps one entry per numbered record. The plan is docs/PLAN-274b.md.
+
+## What a reader sees
+
+**A plant's record.** The species photograph (when the reference's photographs are on and the plant has none of its
+own) has "Species photograph · add your own" over its foot, and its credit on a line under it. The number is its own
+line above the name, in the mono face, still in the heading. Water, Photo, Record… and the species page share one row
+(the species link left the card's corner; "···" stays beside the name). The first steps, Since watered and Size, and
+"On {space}, against its habitat" are as they were. "This month at the habitat" is a card: the month there and its
+turn, then three tiles, Days, Nights and Rain, each edged in its measure's colour, then the source and "Its year at the
+habitat". Below, each section is one line that opens in place: the Log (its count and latest entry), the Photographs
+(how many, or "none of your own yet"), the grower's report, Medium and pot, Notes, Cold nights and the rest, Where it
+came from, No longer held…
+
+**Today.** The same order and words. A due plant's days are in the heat colour. "This month at your plants'
+habitats" draws days, nights and rain in their colours. With no location set, Frost watch is a card: "The nights ahead
+at your location: the coldest forecast, and any weather alert in force.", "Use my location" as its button, "Or find a
+town", then the reason and Settings.
+
+## Decisions
+
+- **The Log opens itself on a line written from the page**, and the Photographs on a photograph added: a grower who
+  presses Water or Record… sees the line. A count taken once the page is drawn is the baseline, per plant, so the page's
+  own first load (and another plant's) opens nothing.
+- **Notes after Medium and pot**, always: they came before the photographs when there were any (round sixty); with
+  the rows closed a place costs one line, and the board puts them there.
+- **"Medium" is "Medium and pot"**, as the board names it; the row holds the pot.
+- **Identity and Where it came from stay two**: the board's "Identity and source" merges them, but Identity is its own
+  record with its own form (round 124), and no sentence changes in this round.
+- **The frost card keeps the site's own privacy sentence** (the position rounded to about a kilometre, to MET Norway
+  through this site). The board's "only the one-degree square around it is asked of this site" is the species page's
+  comparison's, not the forecast's.
+- **"Or find a town"**, round 272's words: "place" is never a grower's space (r74), so a town is a town.
+- **No layout shift**: the credit's line has a fixed height that the hold has too (284 px on a phone, 344 px beside
+  the card on a desktop); the tiles wrap at 200% text rather than push the page sideways (r67h engines 3, smoke-4).
+
+## Tests
+
+- r274c (e2e, new): the record on a phone (the number's line, the actions row with the species page last, the month's
+  tiles in their colours, the Log and Photographs closed with their lines, the rows in order, Water opening the Log on
+  its line); Today's frost card with no location ("Or find a town" opens the search focused); a due plant's days in the
+  heat colour. FAILED on round-274 (a011aed4).
+- tests/e2e/helpers/record.ts, new: `openRow(page, 'log' | 'photos')`, for a test that reads a row on a page it has just
+  opened.
+- Moved: r125b 2, r203b 1, r87s3 2, r87t2 (the photo walk; `#photos .phgrid`), smoke-1 (benches, photos, backup, the
+  two syncs), smoke-3 (twenty-three, twenty-nine, forty-nine) open the row first; r62a grower and smoke-2's forecast
+  read the frost card's words; r107b opens the town search from "Or find a town"; r179b 3 reads the month's card; r183b
+  4 the photograph's label and its credit line; r62ba the frost card's markup (unit, a source test kept as it was, its
+  pattern moved).
+- Moved after the rebase on 7023ec5f (Chromium, desktop and phone, D26): r64w 2 opens the Photographs after its reload;
+  r78m and r79f read the species link's hold in the row of actions (`.quickbar .skelbtn`), and r78m reads the page once
+  it has started, as r79f does; r80u 2b's box holds the photograph and its credit's line under it.
+- GitHub's gate on 648f8cd9 (the train, 274 with 274b): r274c 1 passed only on its retry, in chromium and phone: its
+  `top()` measured a row below the card before the collection had drawn it (a null box). It now waits for the row to be
+  visible first (D15); 25 of 25 runs in Chromium desktop and phone (`--repeat-each 5`, no retries).
