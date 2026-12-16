@@ -239,13 +239,13 @@ test('r61a G8: Archive in select mode has an Undo that puts the plants back to g
   await page.locator('#sel-archive-yes').focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('.toast')).toContainText('2 archived, and logged.');
-  await expect(page.locator('.phead .fullcount')).toHaveText('1 growing');
+  await expect(page.locator('.phead .fullcount')).toHaveText(/^1 growing( · |$)/ /* round 274: spaces and batches follow */);
   await expect(page.locator('#sel-archive')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.locator('.toast .undo')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.locator('.toast')).toContainText('Undone: 2 growing again, the archive lines removed.');
-  await expect(page.locator('.phead .fullcount')).toHaveText('3 growing');
+  await expect(page.locator('.phead .fullcount')).toHaveText(/^3 growing( · |$)/ /* round 274: spaces and batches follow */);
   await page.goto('/plants/2026-0001');
   await ready(page);
   await expect(page.locator('.tlrow', { hasText: 'Archived' })).toHaveCount(0);

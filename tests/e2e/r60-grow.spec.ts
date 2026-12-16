@@ -140,7 +140,7 @@ test('r60 1: a pasted list is checked name by name, a number in use is renumbere
   await expect(page.locator('#imp-done')).toContainText(`4 plants added, numbered ${y}-0001 to ${y}-0004`);
   await page.goto('/plants');
   await expect(page.locator('.rows > *')).toHaveCount(4);
-  await expect(page.locator('.seccount', { hasText: 'shown' })).toHaveText('4 of 4 shown');
+  await expect(page.locator('.seccount', { hasText: 'shown' })).toHaveText(/^4 of 4 shown( · Select several)?$/); // round 274: Select at the list's foot
 });
 
 test('r60 2: an ambiguous name offers the reference\'s spelling, and "Use it" renames the line and matches it', async ({ page }) => {
@@ -224,7 +224,7 @@ test('r60 5: Select ticks plants, then Water with Undo, Move with Undo, Print la
   for (const n of ['Copiapoa cinerea', 'Copiapoa humilis', 'Welwitschia mirabilis']) await plant(page, n);
   await page.goto('/plants');
   await ready(page);
-  await expect(page.locator('.phead .fullcount')).toHaveText('3 growing');
+  await expect(page.locator('.phead .fullcount')).toHaveText(/^3 growing( · |$)/ /* round 274: spaces and batches follow */);
   await page.click('#select-toggle');
   const ticks = page.locator('.selrow input');
   await expect(ticks).toHaveCount(3);
@@ -262,7 +262,7 @@ test('r60 5: Select ticks plants, then Water with Undo, Move with Undo, Print la
   await expect(page.locator('.selbar')).toContainText('Archive 2?');
   await page.click('#sel-archive-yes');
   await expect(page.locator('.toast')).toContainText('2 archived, and logged.');
-  await expect(page.locator('.phead .fullcount')).toHaveText('1 growing');
+  await expect(page.locator('.phead .fullcount')).toHaveText(/^1 growing( · |$)/ /* round 274: spaces and batches follow */);
   await page.goto(`/plants/${nos[1]}`);
   await expect(page.locator('.tlrow', { hasText: 'Archived' })).toHaveCount(1);
 });

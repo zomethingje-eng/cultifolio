@@ -10,7 +10,8 @@
  *    months (76.9, 76.11).
  * 4. On a desktop, a plant with the species' photograph and none of its own shows it in a 320 px square beside the name,
  *    not stretched across the page (76.3).
- * 5. The first-run card: "Add a plant" filled with the ink, and "Show the example collection" a site button with a 1 px
+ * 5. The first-run card: "Add a plant" ("Add your first plant" since round 274) filled as every primary action is
+ *    (the ink until round 268, the accent since), and "Show the example collection" a site button with a 1 px
  *    solid edge, not the browser's 2 px outset (76.4, 76.8, 76.15).
  *
  * On 91563a7: 1 FAILED (the bar was the whole paragraph with two buttons on every page, My plants said "kept nowhere" a
@@ -63,7 +64,7 @@ test('r183b 1: in the example on a phone, one line of bar, the spaces a select, 
   await expect(page.locator('#storage-notice')).toHaveCount(0);
   await expect(page.locator('#plants-space')).toBeVisible();
   const row = await page.locator('.listbar').boundingBox();
-  for (const sel of ['#plants-space', '.listbar .viewsw', '.listbar #select-toggle']) {
+  for (const sel of ['#plants-space', '.listbar .viewsw', '#plants-sort']) { // round 274: the sort joined the row, Select went to the list's foot
     const b = (await page.locator(sel).boundingBox())!;
     expect(Math.abs(b.y + b.height / 2 - (row!.y + row!.height / 2)), sel).toBeLessThanOrEqual(4); // one row
   }
@@ -116,11 +117,13 @@ test("r183b 4: on a desktop the species' photograph is a 320 px square beside th
   await expect(page.locator('.hero.sp .cred')).toContainText('species photograph'); // the credit stays on it (rule 4)
 });
 
-test('r183b 5: the first-run card: ink, and a site button for the example', async ({ page }) => {
+test('r183b 5: the first-run card: a filled main action, and a site button for the example', async ({ page }) => {
   await page.goto('/plants'); await ready(page);
   // The card is drawn once the collection has opened, after the page is ready (the merge gate: read before it was there).
-  await expect(page.locator('#first-ways a.way.pri')).toBeVisible();
-  const [way, ink] = await page.evaluate(() => [getComputedStyle(document.querySelector('#first-ways a.way.pri')!).backgroundColor, (() => { const p = document.createElement('p'); p.style.color = 'var(--ink)'; document.body.appendChild(p); const c = getComputedStyle(p).color; p.remove(); return c; })()]);
+  // Round 274 (UX-5 6.1): the card's main action is the page's own "Add your first plant", the site's filled button.
+  await expect(page.locator('#first-add')).toBeVisible();
+  // Filled as every primary action is: round 268's look fills them with the accent, as board 29 draws this one.
+  const [way, ink] = await page.evaluate(() => [getComputedStyle(document.querySelector('#first-add')!).backgroundColor, (() => { const p = document.createElement('p'); p.style.color = 'var(--accent)'; document.body.appendChild(p); const c = getComputedStyle(p).color; p.remove(); return c; })()]);
   expect(way).toBe(ink);
   const s = await page.locator('#try-sample').evaluate((e) => { const c = getComputedStyle(e); return { style: c.borderTopStyle, width: c.borderTopWidth, radius: parseFloat(c.borderTopLeftRadius) }; });
   expect(s.style).toBe('solid');

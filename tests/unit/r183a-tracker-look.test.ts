@@ -10,7 +10,7 @@
  * 4. A plant's menu is three groups with hairlines, Delete in the warning colour, a sheet above the tab bar on a phone
  *    (76.10, 76.19).
  * 5. The small chart has a key and the months (76.9, 76.11), in the measures' colours.
- * 6. My plants' spaces are a select beside the view switch, with Select on that row (76.12).
+ * 6. My plants' spaces are a select beside the view switch (76.12); Select is at the list's foot since round 274.
  * 7. The small type: badges 12 px, the spaces list's count in the site's type, the report form's hints 13 px in sentence
  *    case, compare's row labels wrapping on a phone (76.17, 76.18, 76.20).
  *
@@ -68,14 +68,16 @@ describe('r183a: the tracker as the boards draw it', () => {
     expect(s).toMatch(/\.cb \{ fill: none; stroke: var\(--m-cold\);[^}]*stroke-dasharray/);
   });
 
-  it("6: My plants' spaces a select beside the view switch and Select", () => {
+  it("6: My plants' spaces a select beside the view switch, and Select at the list's foot (round 274)", () => {
     const s = src('src/routes/plants/+page.svelte');
     expect(s).not.toMatch(/class="spacechips"/);
     const bar = s.slice(s.indexOf('<div class="listbar">'), s.indexOf('{/if}\n{/if}', s.indexOf('<div class="listbar">')));
     const sel = bar.indexOf('id="plants-space"'), view = bar.indexOf('class="viewsw"'), pick = bar.indexOf('id="select-toggle"');
     expect(sel).toBeGreaterThan(0);
     expect(view).toBeGreaterThan(sel);
-    expect(pick).toBeGreaterThan(view);
+    // Round 274 (UX-5 6.1): Select left the row for the list's foot, as "Select several" (r274b 2 sees it there).
+    expect(pick).toBe(-1);
+    expect(s.indexOf('id="select-toggle"')).toBeGreaterThan(s.indexOf('class="seccount listfoot"'));
     expect(s).toMatch(/sub=\{opened && collection\.accessions\.length \? undefined :/);
     expect(src('src/lib/ui/grow/SelectMode.svelte')).toMatch(/\{#if on\}\n<div class="selhead">/);
   });

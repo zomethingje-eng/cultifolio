@@ -6,13 +6,14 @@
    */
   import { addLeavesExample } from './example.svelte';
   import type { Way } from './ways';
-  let { ways, compact = false, onpick }: { ways: readonly Way[]; compact?: boolean; onpick?: () => void } = $props();
+  // `lead`: the first row is the primary one (round 274: My plants' "Other ways to start" has none, its own button leads).
+  let { ways, compact = false, lead = true, onpick }: { ways: readonly Way[]; compact?: boolean; lead?: boolean; onpick?: () => void } = $props();
 </script>
 
 <ul class="ways" class:compact>
   {#each ways as w, i (w.href)}
     <li>
-      <a class="way" class:pri={i === 0} href={w.href} onclick={(e) => { addLeavesExample(e, w.href); onpick?.(); }}>
+      <a class="way" class:pri={lead && i === 0} href={w.href} onclick={(e) => { addLeavesExample(e, w.href); onpick?.(); }}>
         <span class="sign" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             {#if w.sign === 'plus'}<path d="M12 5v14M5 12h14" />

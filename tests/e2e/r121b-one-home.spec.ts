@@ -44,6 +44,7 @@ test('r121b 1: Plants, Spaces and Batches are one switch with counts, at their o
 });
 
 test('r121b 2: a chip for each space with plants of its own, in walking order; one filters, its count agrees @phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 }); // round 274: from 1,100 px the spaces are a column at the left (r274b 3)
   await open(page);
   // Round 183 (the review hand-off's 76.12): a select beside the view switch, where the chips were a second row of pills.
   const sel = page.locator('#plants-space');
@@ -79,6 +80,7 @@ test('r121b 3: three views of the same plants in the same order, the choice reme
 });
 
 test('r121b 4: "CSV of these N" is the rows shown, in plants.csv\'s columns', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 }); // round 274: the select is a phone's; a desktop's spaces are a column
   await open(page);
   await page.locator('#plants-space').selectOption({ label: 'Bench 1 · 2' });
   await page.getByRole('button', { name: 'Table' }).click();

@@ -1391,24 +1391,32 @@ test('round fifty: on a phone the first screen of the catalogue, My plants and a
     await page.selectOption('#f-loc', v!);
     await addPlant(page);
   }
-  // My plants: the head is one line (the + in the top bar adds), the search and the sort share a row, the chips are one row, and both plants are on the first screen
+  // My plants: the head is one line (the + in the top bar adds), the search and the filters share a row (the sort and the views another, round 274), the chips are one row, and both plants are on the first screen
   await page.goto('/plants'); await ready(page);
   fs = await firstScreen(page);
   // Round 256 (the UX hand-off's 93.10): "Add a plant" beside the "···" menu at every width, as New space and New batch
   // are (the top bar's bare "+" was a phone's only way to add one); the count is the line under the title.
   await expect(page.locator('.phead .acts .btn:not(.dots)')).toHaveText('Add a plant');
   await expect(page.locator('.phead .fullcount')).toContainText('2 growing');
+  // Round 274 (UX-5 6.1): the search shares its row with the filters' funnel, and the sort its row with the views.
   const sb = await page.locator('#plants-q').boundingBox();
+  const fl = await page.locator('#plant-filters > summary').boundingBox();
+  expect(Math.abs(sb!.y + sb!.height / 2 - (fl!.y + fl!.height / 2))).toBeLessThan(4);
   const sort = await page.locator('#plants-sort').boundingBox();
-  expect(Math.abs(sb!.y - sort!.y)).toBeLessThan(4);
+  const views = await page.locator('.listbar .viewsw').boundingBox();
+  expect(Math.abs(sort!.y + sort!.height / 2 - (views!.y + views!.height / 2))).toBeLessThan(4);
   const rows = page.locator('.rows .accrow');
   await expect(rows).toHaveCount(2);
   const second = await rows.nth(1).boundingBox();
   expect(second!.y + second!.height).toBeLessThanOrEqual(fs.bottom + 1);
-  // the reference-photograph offer is one line until opened
+  // the reference-photograph offer is one line until opened; since round 274 it is the grid's only (the rows show a
+  // plant's own photographs alone)
+  await expect(page.locator('details.rpo')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Photographs' }).click();
   await expect(page.locator('details.rpo')).not.toHaveAttribute('open', ''); // closed: the disclosure is behind the summary
   await expect(page.locator('details.rpo .why')).toBeHidden();
   await expect(page.locator('details.rpo summary')).toBeVisible();
+  await page.getByRole('button', { name: 'Rows' }).click();
   // the place: no band above the card, the empty pills row gone, the actions as one row of buttons and one of words, and both plants on the first screen
   await page.goto('/places'); await ready(page);
   await page.locator('.tree .row', { hasText: 'Porch' }).click();

@@ -236,9 +236,10 @@ test('r63v V2: My plants keeps its own empty page, its three ways in first and t
   await expect(page.locator('#first-ways')).toBeVisible(); // round 119 (MYPLANTS 27 a): three ways in, where "Nothing here yet" and its steps stood
   await expect(page.locator('html[data-demo]')).not.toBeAttached();
   await expect(page.locator('#try-sample')).toHaveText('Show the example collection'); // round seventy-four's words
-  await expect(page.locator('#first-ways a.way')).toHaveText([/Add a plant/, /Photo walk/, /Import a list/]);
+  // Round 274 (UX-5 6.1): "Add your first plant" is the page's main button, the other two ways under the example's card.
+  await expect(page.locator('#first-add, #first-ways a.way')).toHaveText([/Add your first plant/, /Photo walk/, /Import a list/]);
   // The first way adds a plant: the add form, not the example.
-  await page.locator('#first-ways a.way').first().click();
+  await page.locator('#first-add').click();
   await expect(page.locator('#species-name')).toBeVisible();
   await goneQuiet(page); // a negative, read once the page has gone quiet (helpers/settled.ts): the example does not open by itself
   await expect(page.locator('html[data-demo]')).not.toBeAttached();
