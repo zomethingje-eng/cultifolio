@@ -110,6 +110,17 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 274,
+    date: '2026-12-16',
+    reader: 'My plants starts with one button and the example, says what Today has for you, and shows each plant with its own photograph.',
+    lines: [
+      'On a first visit My plants has one main button, "Add your first plant", with the example collection right under it.',
+      'With plants, a line says how many Today has to look at and where, and leads there.',
+      'Each row shows the plant\'s own newest photograph, or a camera tile, never the species photograph, and one line of space and watering.',
+      'Sort, space, filters and views share one row; "Select several" is at the foot of the list. On a wide screen, spaces and views are a column at the left.'
+    ]
+  },
+  {
     n: 270,
     date: '2026-12-16',
     reader: 'Wide screens show a species page in two columns: photograph, six figures and section index at left; name and sections at right.',

@@ -13,7 +13,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { WAYS, FIRST_WAYS, waysFor } from '../../src/lib/ui/grow/ways';
+import { WAYS, OTHER_WAYS, waysFor } from '../../src/lib/ui/grow/ways';
 import { EVENT_LABEL } from '../../src/lib/db/types';
 import { windowsillLines, lightsLines } from '../../src/lib/climate/lens-spaces';
 import { dayLengths } from '../../src/lib/climate/day-length';
@@ -21,7 +21,7 @@ import { dayLengths } from '../../src/lib/climate/day-length';
 describe('1. one name for a batch (84.7)', () => {
   it('"New batch" in the ways in; "Sow seed" from a species page alone', () => {
     expect(WAYS.map((w) => w.title)).toEqual(['Add a plant', 'Photo walk', 'Import a list', 'New batch']);
-    expect(FIRST_WAYS.map((w) => w.title)).not.toContain('Sow seed');
+    expect(OTHER_WAYS.map((w) => w.title)).not.toContain('Sow seed'); // round 274: the empty page's other ways (was FIRST_WAYS)
     expect(waysFor(null).map((w) => w.title)).toEqual(['Add a plant', 'Photo walk', 'Import a list', 'New batch']);
     const sp = waysFor({ name: 'Lithops lesliei', gbif: 3084856 });
     expect(sp.map((w) => w.title)).toEqual(['Add Lithops lesliei', 'Photo walk', 'Import a list', 'Sow seed']);

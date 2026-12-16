@@ -34,7 +34,8 @@
   // Each by its own path, not the barrel: a barrel import carries every grower component into this page's chunk (round sixty-one; the accessibility review, 3).
   import PlantsMenu from '$lib/ui/grow/PlantsMenu.svelte'; // round sixty, agent F: import, the sample, selection, Wanted and spending
   import WayRows from '$lib/ui/grow/WayRows.svelte';
-  import { FIRST_WAYS } from '$lib/ui/grow/ways';
+  import { OTHER_WAYS } from '$lib/ui/grow/ways';
+  import { FIRST_LEAD, EXAMPLE_CARD, countWords, lookLine, lookWhere } from '$lib/ui/grow/my-plants-head'; // round 274 (UX-5 6.1)
   import TrySample from '$lib/ui/grow/TrySample.svelte'; // round sixty-three, V2: the example at the head of the empty page
   import { addLeavesExample, example, enterExample, notEnteredWords } from '$lib/ui/grow/example.svelte';
   import { CLOSED_WORDS, PAGE_IN_DEMO } from '$lib/db/demo';
@@ -131,6 +132,16 @@
   let selectStart = $state(false);
   /** Select mode is on: kept drawn while the list is empty, so a Move that empties a filtered list keeps it and its focus (round sixty-two; the grower review, 10). */
   let selecting = $state(false);
+  // "Select several" is at the list's foot; the selection's head ("Done selecting") is above the list. WebKit does not
+  // scroll to an element given focus from below it, which left the page at the foot, past the list the select bar
+  // sticks within (r62a P3, 425 px above the window's foot): the head is brought into view, then focused.
+  async function selectSeveral() {
+    selecting = true;
+    await tick();
+    const head = document.getElementById('select-toggle');
+    head?.scrollIntoView({ block: 'center' });
+    head?.focus({ preventScroll: true });
+  }
   // The chip, the query and the sort live in the URL (?show=, ?q=, ?sort=), so Back from a plant returns to the same list
   // and a filtered list can be bookmarked; /plants?show=due is where Today points (round twenty-five, 11).
   onMount(() => {
@@ -262,6 +273,42 @@
   // One figure for the row, the chip, the filter and Today: the collection's (round twenty-five, R1-1 and 2).
   const sinceWater = (id: string) => { const d = collection.lastWatered(id); return d ? daysBetween(d) : null; };
   const dueN = $derived(collection.due.length);
+  /** Round 274 (UX-5 6.1): the first visit, nothing added: its own lead and main button. */
+  const firstVisit = $derived(opened && !collection.accessions.length);
+  /** Round 274 (UX-5 6.1, board 29): the head's counts, and the line to Today when Today has something to look at. */
+  const growingN = $derived(collection.accessions.filter((a) => a.status === 'growing').length);
+  const headCount = $derived(countWords(growingN, collection.locations.length, collection.sowings.filter((s) => s.status === 'active').length));
+  const look = $derived(opened ? lookLine(collection.accessions, (a) => collection.isDue(a), (a) => !!collection.unseenWhy(a.id), (a) => (a.locationId && collection.location(a.locationId) ? collection.placeOf(a.locationId) : null)) : null);
+  /** The states the list can show: the phone's chips and the desktop's "Show" list, one list (round 274). */
+  const showOpts = $derived([
+    { value: 'growing' as const, label: 'Growing', n: growingN },
+    { value: 'due' as const, label: 'To look at', n: dueN, title: 'Past a watering rhythm you set on the plant or its space. A plant with none set is never listed here' },
+    ...(noPhotoN || show === 'nophoto' ? [{ value: 'nophoto' as const, label: 'No photo in 12 months', n: noPhotoN, title: 'Growing plants kept six months or more and not photographed in the last year' }] : []),
+    ...(anyFlowerLine || show === 'noflower' ? [{ value: 'noflower' as const, label: `No flowering in ${years} ${years === 1 ? 'year' : 'years'}`, n: noFlowerN, title: `Growing plants with no flowering line in your own log in the last ${years === 1 ? 'year' : `${years} years`}` }] : []),
+    { value: 'all' as const, label: 'All', n: collection.accessions.length }
+  ]);
+  /** The desktop's left column (round 274; board 29): from 1,100 px, once there are two plants to sort. */
+  const side = $derived(opened && collection.accessions.length >= 2); // `few`'s rule, which is declared further down
+  const wantedN = $derived(collection.ready ? [...collection.mySpecies.values()].filter((t) => t.followed && !t.grown).length : 0);
+  const goneN = $derived(collection.accessions.filter((a) => a.status !== 'growing').length);
+  /** The spaces as a list: the tree in walking order, inner spaces indented, each with the growing plants in it and inside it. */
+  const sideSpaces = $derived.by(() => {
+    if (!side) return [] as Array<{ id: string; name: string; depth: number; n: number }>;
+    const out: Array<{ id: string; name: string; depth: number; n: number }> = [];
+    const growing = collection.accessions.filter((a) => a.status === 'growing' && !!a.locationId);
+    const walk = (parent: string | null, depth: number) => {
+      for (const l of collection.children(parent)) {
+        const sub = new Set(collection.subtree(l.id));
+        const n = growing.filter((a) => sub.has(collection.placeOf(a.locationId!) ?? '')).length;
+        if (n || l.id === place) out.push({ id: l.id, name: l.name, depth, n });
+        walk(l.id, depth + 1);
+      }
+    };
+    walk(null, 0);
+    return out;
+  });
+  /** The space a row names: its own name on a phone, its path in the desktop's column (the title holds the path). */
+  const spaceOf = (a: Accession) => (a.locationId && collection.location(a.locationId) ? collection.locationName(a.locationId) : null);
   /** Lower-cased with accents folded, as the species search does: "Echeveria agavoïdes" is found by "agavoides" (round twenty-six, 8). */
   const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const words = $derived(fold(q).split(/\s+/).filter(Boolean));
@@ -400,8 +447,6 @@
   const shown = $derived(list.slice(0, limit));
   /** The plants listed with no repotting in the grower's log, for the line over the list (round 203). */
   const noRepotN = $derived(sort === 'repotted' ? list.filter((a) => collection.lastLine(a.id, 'repot') == null).length : 0);
-  /** The picture column only when something in view has a picture: a column of dashes was a fifth of a phone's row (round fifty-eight; the grower review). */
-  const anyPic = $derived(shown.some((a) => !!collection.cover(a.id) || thumbs.has(speciesSlug(a.taxonName))));
   let moreEl = $state<HTMLElement | null>(null);
   $effect(() => { void list; limit = PAGE; });
   $effect(() => {
@@ -420,12 +465,37 @@
 <!-- And no count while the collection is still opening: "0 growing" stood over "Opening your collection…" for as long as the
      open took (round sixty-six; the all-engines run, smoke 2527, a minute in Safari's engine on the PC; rule 2). -->
 <!-- The sentence only while there is nothing yet (round 183; the review hand-off's 76.12): once there are plants, the list says it. -->
-<PageHead compact title="My plants" sub={opened && collection.accessions.length ? undefined : 'Your plants, each under its own number. Kept on this device, with no account.'} count={!opened || !collection.accessions.length ? undefined : `${collection.accessions.filter((a) => a.status === 'growing').length} growing`}>
+<!-- Round 274 (UX-5 6.1, board 29): the count under the title on a phone, growing, spaces and batches; the first visit's
+     lead kept on a phone too, and its own "Add your first plant" in place of the head's button. -->
+<div class="mp" class:side>
+<div class="mpside">
+<PageHead compact countRow keepSub={firstVisit} title="My plants" sub={opened && collection.accessions.length ? undefined : FIRST_LEAD} count={!opened || !collection.accessions.length ? undefined : headCount}>
   <!-- Round 256 (the UX hand-off's 93.10): shown at every width, as New space and New batch are; the top bar's bare "+"
        was a phone's only way to add a plant (it was hidden there since round fifty, 4, to keep the head to one line). -->
-  <a class="btn pri" href="/plants/new" onclick={(e) => addLeavesExample(e, '/plants/new')}>Add a plant</a>
+  {#if !firstVisit}<a class="btn pri" href="/plants/new" onclick={(e) => addLeavesExample(e, '/plants/new')}>Add a plant</a>{/if}
   <PlantsMenu />
 </PageHead>
+<!-- Round 274 (UX-5 6.1): one line to Today, only when Today has something to look at, counted as Today counts it. -->
+{#if look}<a class="tline" id="look-today" href="/today"><span><b>{look.n} to look at today</b> · {lookWhere(look, (id) => collection.location(id)?.name ?? collection.locationName(id))}</span><span class="arr" aria-hidden="true">→</span></a>{/if}
+{#if side}
+  <!-- Round 274 (UX-5 6.1, board 29): on a desktop the spaces and the states move to a left column, as the species index's
+       filters do; the phone keeps the select and the chips. The same choices, in the address as before. -->
+  <nav class="sidenav" id="plants-side" aria-label="Your plants by space and by state">
+    <h2 class="k">Spaces</h2>
+    <ul>
+      <li><button type="button" aria-pressed={!place} onclick={() => (place = '')}>All spaces<span class="n">{growingN}</span></button></li>
+      {#each sideSpaces as c (c.id)}<li style:padding-left="{c.depth * 14}px"><button type="button" aria-pressed={place === c.id} onclick={() => (place = c.id)}>{c.name}<span class="n">{c.n}</span></button></li>{/each}
+    </ul>
+    <h2 class="k">Show</h2>
+    <ul>
+      {#each showOpts as o (o.value)}<li><button type="button" aria-pressed={show === o.value} title={o.title} onclick={() => (show = o.value)}>{o.label}<span class="n">{o.n}</span></button></li>{/each}
+      {#if wantedN}<li><a href="#wanted">Wanted<span class="n">{wantedN}</span></a></li>{/if}
+      <li><a href="/plants/gone">No longer held<span class="n">{goneN}</span></a></li>
+    </ul>
+  </nav>
+{/if}
+</div>
+<div class="mpmain">
 <CollectionSwitch /><!-- round 121 (MYPLANTS 29): one home, Plants, Spaces, Batches -->
 
 
@@ -444,25 +514,14 @@
   </p>
 {/if}
 <div class="toolrow plantstools">
-  <input id="plants-q" class="searchbar" type="search" placeholder="Search plants…" aria-label="Search your plants" bind:value={q} />
-  {#if !few}<select id="plants-sort" class="sortsel" aria-label="Sort" bind:value={sort}><option value="number">Newest first</option><option value="name">By name</option><option value="watered">Longest unwatered</option><option value="place">By space</option>{#each collection.ownFields as o (o.key)}<option value={o.key}>By {o.name}</option>{/each}<option value="repotted">Longest since repotted</option></select>{/if}
-  <!-- One place and what is inside it; the address carries it, so a place page can link here (round sixty-one; the grower
-       review, 7). Offered with the "By space" order, or while a space is chosen, so the phone's first screen keeps its one row. -->
-  {#if (q.trim() || show !== 'growing') && list.length}<a class="btn small" href="/labels?acc={list.map((a) => a.id).join(',')}" title="Labels for exactly the plants listed here">Labels for these {list.length}</a>{/if}
-  <!-- "Due" by each plant's rhythm, which a place or the plant may set; none by default since round 175 (66.2). -->
-  <!-- The one toggle group, as chips, with a name for the group (round fifty-eight; the accessibility review). -->
-  {#if !few}<ToggleGroup chips class="showrow" style="margin: 0" label="Which plants" bind:value={show} options={[
-    { value: 'growing', label: 'Growing', n: collection.accessions.filter((a) => a.status === 'growing').length },
-    { value: 'due', label: 'To look at', n: dueN, title: 'Past a watering rhythm you set on the plant or its space. A plant with none set is never listed here' },
-    ...(noPhotoN || show === 'nophoto' ? [{ value: 'nophoto' as const, label: 'No photo in 12 months', n: noPhotoN, title: 'Growing plants kept six months or more and not photographed in the last year' }] : []),
-    ...(anyFlowerLine || show === 'noflower' ? [{ value: 'noflower' as const, label: `No flowering in ${years} ${years === 1 ? 'year' : 'years'}`, n: noFlowerN, title: `Growing plants with no flowering line in your own log in the last ${years === 1 ? 'year' : `${years} years`}` }] : []),
-    { value: 'all', label: 'All', n: collection.accessions.length }
-  ]} />{/if}
-</div>
-<!-- Round 209 (the review hand-off's 85.1): filters for a collection of hundreds, folded until one is on; each is in the address. -->
+  <input id="plants-q" class="searchbar" type="search" placeholder="Search my plants" aria-label="Search your plants" bind:value={q} />
 {#if !few}
-<details class="plantfilters" id="plant-filters" bind:open={filtersOpen}>
-  <summary class="small">Filter{filtersOn ? `: ${FILTER_KEYS.filter((k) => filters[k]).length + (filters.fn ? 1 : 0)} on` : ''}</summary>
+  <!-- Round 209 (the review hand-off's 85.1): filters for a collection of hundreds, folded until one is on; each is in the address.
+       Round 274 (UX-5 6.1: "the stray Filter label goes"): its summary sits at the end of the search box's row, a funnel with
+       its name for a screen reader (and in words on a wide screen); open, the filters take a row of their own under the
+       chips, the summary at their head, its name in words. -->
+  <details class="plantfilters" id="plant-filters" bind:open={filtersOpen}>
+  <summary class="small" title="Filter"><svg class="funnel" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4h14l-5.5 6.5V16l-3-1.5v-4z" /></svg><span class="ftxt">Filter{filtersOn ? `: ${FILTER_KEYS.filter((k) => filters[k]).length + (filters.fn ? 1 : 0)} on` : ''}</span></summary>
   <div class="fltrow">
     {#each FILTER_KEYS as k (k)}
       {@const opts = filters[k] && !choices[k].some(([v]) => v === filters[k]) ? [...choices[k], [filters[k], 0] as [string, number]] : choices[k]}
@@ -474,26 +533,33 @@
   <p class="small muted">The family is the reference entry's for the species each plant is filed under{refs.size ? '' : ', not read yet: no plant is listed by family until it is'}.</p>
 </details>
 {/if}
+  <!-- One place and what is inside it; the address carries it, so a place page can link here (round sixty-one; the grower
+       review, 7). Offered with the "By space" order, or while a space is chosen, so the phone's first screen keeps its one row. -->
+  {#if (q.trim() || show !== 'growing') && list.length}<a class="btn small" href="/labels?acc={list.map((a) => a.id).join(',')}" title="Labels for exactly the plants listed here">Labels for these {list.length}</a>{/if}
+  <!-- "Due" by each plant's rhythm, which a place or the plant may set; none by default since round 175 (66.2). -->
+  <!-- The one toggle group, as chips, with a name for the group (round fifty-eight; the accessibility review). -->
+  {#if !few}<ToggleGroup chips class="showrow" style="margin: 0" label="Which plants" bind:value={show} options={showOpts} />{/if}
+</div>
 {#if !few && (show === 'noflower' || sort === 'repotted')}
   <!-- Round 203 (the review hand-off's 85.6): what the view reads, and what it does not say. -->
   <p class="small muted" id="own-record">{#if show === 'noflower'}<label>No flowering line in the last <select id="flower-years" aria-label="Years" bind:value={years}>{#each [1, 2, 3, 4, 5, 10] as y (y)}<option value={y}>{y}</option>{/each}</select> {years === 1 ? 'year' : 'years'}</label>, from your own log only: a plant listed has none recorded, which is not the same as not flowering.{/if}{#if show === 'noflower' && sort === 'repotted'}{' '}{/if}{#if sort === 'repotted'}Oldest repotting in your own log first; {noRepotN === 0 ? 'every plant listed has one recorded.' : `${noRepotN} with none recorded ${noRepotN === 1 ? 'comes' : 'come'} last.`}{/if} Neither says when a species should flower or be repotted.</p>
 {/if}
 {#if opened && collection.accessions.length}
+<!-- Round 274 (UX-5 6.1): one row of controls, sort, space and the three views; Select is at the list's foot. -->
 <div class="listbar">
+  {#if !few}<select id="plants-sort" class="sortsel" aria-label="Sort" bind:value={sort}><option value="number">Newest first</option><option value="name">By name</option><option value="watered">Longest unwatered</option><option value="place">By space</option>{#each collection.ownFields as o (o.key)}<option value={o.key}>By {o.name}</option>{/each}<option value="repotted">Longest since repotted</option></select>{/if}
 {#if !few && spaceChips.length}
   <!-- Round 121 (MYPLANTS 29): each space holding plants of its own, in walking order, with its count; "All spaces" first.
-       Round 183 (the review hand-off's 76.12): a select beside the view switch and Select, where a second row of pills
-       stood under the state chips with nothing to say which was which. -->
+       Round 183 (the review hand-off's 76.12): a select beside the view switch, where a second row of pills stood under
+       the state chips with nothing to say which was which. -->
   <select id="plants-space" class="spacesel" aria-label="Space" bind:value={place}>
-    <option value="">All spaces · {collection.accessions.filter((a) => a.status === 'growing').length}</option>
+    <option value="">All spaces · {growingN}</option>
     {#each spaceChips as c (c.id)}<option value={c.id}>{c.name} · {c.n}</option>{/each}
   </select>
 {/if}
   <div class="viewsw" role="group" aria-label="View">
   {#each [{ v: 'grid', t: 'Photographs' }, { v: 'rows', t: 'Rows' }, { v: 'table', t: 'Table' }] as o (o.v)}<button type="button" aria-pressed={view === o.v} aria-label={o.t} title={o.t} onclick={() => setView(o.v as View)}><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">{#if o.v === 'grid'}<rect x="3" y="3" width="6" height="6" /><rect x="11" y="3" width="6" height="6" /><rect x="3" y="11" width="6" height="6" /><rect x="11" y="11" width="6" height="6" />{:else if o.v === 'rows'}<path d="M3 5h14M3 10h14M3 15h14" />{:else}<rect x="3" y="4" width="14" height="12" /><path d="M3 8h14M8 8v8" />{/if}</svg></button>{/each}
-</div>
-  <!-- Select on the same row (round 183; 76.12); the selection's own head takes over while it is on. -->
-  {#if !selecting && list.length}<button class="btn small" type="button" id="select-toggle" onclick={async () => { selecting = true; await tick(); document.getElementById('select-toggle')?.focus(); }}>Select</button>{/if}
+  </div>
 </div>
 {/if}
 {/if}
@@ -534,15 +600,19 @@
 {:else if !collection.accessions.length}
   <!-- Round 119 (MYPLANTS 27 a): three ways in, no setup first. The numbered steps (round fifty-eight) are gone: a plant's
        own page asks where it lives, and Today asks for the frost watch's location. -->
+  <!-- Round 274 (UX-5 6.1, board 29): one main action, the example directly under it, then the other ways and what you
+       get, in the same words. The example's button stood 713 px down, under the list of what you get. -->
   <div class="emptybox firstways" id="first-ways">
-    <WayRows ways={FIRST_WAYS} />
-    <h2 class="kick gets-h">What you get</h2>
+    <p class="firstadd"><a class="btn pri big" id="first-add" href="/plants/new" onclick={(e) => addLeavesExample(e, '/plants/new')}>Add your first plant</a><span class="muted">Type its name. Half a minute.</span></p>
+    {#if !PAGE_IN_DEMO}<section class="excard" id="example-card" aria-labelledby="example-card-h"><h2 id="example-card-h">{EXAMPLE_CARD.head}</h2><p>{EXAMPLE_CARD.body}</p><TrySample quiet /></section>{/if}
+    <h2 class="sec2">Other ways to start</h2>
+    <WayRows ways={OTHER_WAYS} lead={false} />
+    <h2 class="sec2 gets-h">What you get</h2>
     <dl class="gets">
       <div><dt>A number and a label</dt> <dd>for every plant, with a code that opens its record.</dd></div>
       <div><dt>Today</dt> <dd>what is due a look, and frost at your location.</dd></div>
       <div><dt>Its habitat beside your space</dt> <dd>the species' figures set against yours.</dd></div>
     </dl>
-    <TrySample quiet />
     <p class="muted small" id="first-moving">Moving from another device? <a href="/sync#join">Join your sync</a> or <a href="/backup">restore a backup</a>.{#if appleDevice}{' '}On an iPhone or iPad, Safari and the Home Screen app keep separate collections: plants added in one are not in the other.{/if}</p>
   </div>
 {:else}
@@ -550,7 +620,7 @@
     <!-- What the list is held to, said, with the way to the words instead (round sixty-one; the grower review, 7). -->
     <p class="small muted" id="q-place">The plants at {byPlace.map((id) => collection.locationName(id)).join(' and ')} and inside, since the search names {byPlace.length === 1 ? 'that space' : 'those spaces'}. <button class="linkish" type="button" id="q-words" onclick={() => (wordsOnly = true)}>Every plant that mentions “{q.trim()}” instead</button></p>
   {/if}
-  {#if list.length && !prefs.referencePhotos && list.some((a) => !collection.cover(a.id))}
+  {#if view === 'grid' && list.length && !prefs.referencePhotos && list.some((a) => !collection.cover(a.id))}<!-- the grid only: the rows show a plant's own photograph or none (round 274) -->
     <!-- One line, the disclosure behind it: the paragraph stood between the chips and the first plant on a phone (round fifty, 4). -->
     <div style="margin: 0 0 8px"><RefPhotoOffer link buckets what="the reference’s photographs for plants without their own" /></div>
   {/if}
@@ -603,24 +673,30 @@
   </table>
   </div>
   {:else}
-  <ul class="rows" class:nopic={!anyPic}>
+  <!-- Round 274 (UX-5 6.1, board 29): each row a 52 px thumbnail, the plant's own newest photograph or a quiet camera tile
+       (never the species photograph: a list of third-party thumbnails would need a credit on each); the number, the name,
+       and one line "{space} · {watered}", the watered words first, in the warm ink, for a plant past its rhythm. On a
+       desktop the space (with its parent) and the watered words are columns of their own. -->
+  <div class="rowhead" aria-hidden="true"><span></span><span>Plant</span><span>Space</span><span>Watered</span></div>
+  <ul class="rows">
     {#each shown as a (a.id)}
       {@const w = sinceWater(a.id)}
-      {@const th = thumbs.get(speciesSlug(a.taxonName))}
       {@const own = collection.cover(a.id)}
       {@const wtext = w == null ? collection.wateringWords(a) : w === 0 ? 'watered today' : `watered ${w} d ago`}
+      {@const due = collection.isDue(a)}
+      {@const sp = spaceOf(a)}
+      {@const said = a.status === 'growing' || !!collection.lastWatered(a.id)}
       <li class="accline">
         <!-- By its identity while another plant shares its number (round sixty). -->
         <a class="azrow accrow" href={plantHref(a)}>
-          <!-- No photograph: the name's initials, not a grey dash that read as a missing image thirty times (round sixty; the grower review, 17). -->
-          {#if anyPic}<span class="im" class:own={!!own}>{#if own}<PhotoImg id={own.id} alt="" loading="lazy" />{:else if th}<img src={imgUrl(photoAt(th, 'square'))} alt="" loading="lazy" onerror={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')} /><span class="refmark" aria-hidden="true" title="The reference's photograph of the species, not of this plant">ref</span>{:else}<span class="ini" aria-hidden="true">{initials(a)}</span>{/if}</span>{/if}
+          <span class="im" class:own={!!own}>{#if own}<PhotoImg id={own.id} alt="" loading="lazy" />{:else}<svg class="cam" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z" /><circle cx="12" cy="13" r="3.4" /></svg>{/if}</span>
           <span class="txt">
-            <span class="nm"><span class="accno lead">{accNo(a)}</span>{' '}<PlantName plant={a} /></span>
-            <!-- On a phone the watering figure leads the second line, so a row is two lines, not three (round fifty-eight; the grower review). -->
-            <span class="fam"><span class="sr">{', '}</span>{#if a.status === 'growing' || collection.lastWatered(a.id)}<span class="figphone" class:due={collection.isDue(a)}>{wtext}</span>{/if}{#if kindOf(a) !== 'species'}<span class="pill c">{kindOf(a)}</span>{/if}{#if a.fieldNumber}<span class="fnchip">{a.fieldNumber}</span>{/if}{#if a.locationId}<span class="where" title={collection.locationName(a.locationId)}><span aria-hidden="true">{placeTail(collection.locationName(a.locationId))}</span><span class="sr">{collection.locationName(a.locationId)}</span></span>{/if}{#if a.status !== 'growing'}<span class="pill">{a.status}</span>{/if}</span>
+            <span class="accno">{accNo(a)}</span>
+            <span class="nm"><PlantName plant={a} /></span>
+            <span class="me"><span class="sr">{', '}</span>{#if due && said}<b class="wdue">{wtext}</b>{#if sp}<span class="mesp" title={sp}>{' · '}{placeTail(sp)}</span>{/if}{:else}<span class="mesp" title={sp}>{sp ? placeTail(sp) : 'No space'}</span>{#if said}<span class="mew">{' · '}{wtext}</span>{/if}{/if}{#if kindOf(a) !== 'species'}<span class="pill c">{kindOf(a)}</span>{/if}{#if a.fieldNumber}<span class="fnchip">{a.fieldNumber}</span>{/if}{#if a.status !== 'growing'}<span class="pill">{a.status}</span>{/if}</span>
           </span>
-          <span class="fig" class:due={collection.isDue(a)}><span class="sr">{', '}</span>{wtext}</span>
-          {#if anyPic && !own && th}<span class="sr">, shown with the reference's photograph of the species</span>{/if}
+          <span class="col csp"><span class="sr">{', '}</span>{sp ?? 'No space'}</span>
+          <span class="col cw fig" class:due>{#if said}<span class="sr">{', '}</span>{wtext}{/if}</span>
         </a>
         <!-- The one thing done to a plant without opening its page: a watering today, with an Undo (round forty-nine, 3). -->
         <!-- aria-disabled while it saves: a disabled button drops keyboard focus to the page, and the toast's Undo is then 23 Tabs away (round sixty; the accessibility review, 1). -->
@@ -630,11 +706,15 @@
   </ul>
   {/if}
   {#if shown.length < list.length}<div class="more" bind:this={moreEl}><button class="btn small" type="button" onclick={() => (limit += PAGE)}>More ({list.length - shown.length} further down)</button></div>{/if}
-  <p class="seccount">{list.length} of {collection.accessions.length} shown</p>
+  <!-- Round 274 (UX-5 6.1): "Select several" at the list's foot, where the head's row held "Select"; the selection's own
+       head takes over above the list while it is on, with its "Done selecting" focused. -->
+  <p class="seccount listfoot">{list.length} of {collection.accessions.length} shown{#if !selecting}{' · '}<button class="linkish" type="button" id="select-toggle" onclick={selectSeveral}>Select several</button>{/if}</p>
   {/if}
 {/if}
 {#if drawnWith === false}<div class="keepbelow">{@render keepLines()}</div>{/if}
 <PlantsFoot />
+</div>
+</div>
 
 <style>
   .keepline { margin: -6px 0 10px; }
@@ -657,20 +737,14 @@
   .sortsel { border: 1px solid var(--field-edge); background: var(--card); border-radius: var(--r); padding: 8px 10px; min-height: 48px; /* round 268: a field's 48 px, as the search beside it, so the two stand level (smoke-3 round fifty: 4 px apart in Firefox at 44) */ font: inherit; font-size: var(--fs-md); color: var(--ink); } /* an edge at 3:1: --rule was 1.17:1 (round fifty-nine) */
   .muted { color: var(--ink3); }
   .notice .linkish { background: none; border: 0; padding: 0; color: var(--ink3); font: inherit; text-decoration: underline; cursor: pointer; }
-  .accrow .nm .accno { font-style: normal; vertical-align: 2px; }
   .im.own { box-shadow: none; outline: 2px solid var(--accent); outline-offset: -2px; } /* a ring, not a shadow (DESIGN-87; round eighty-seven's stage-3 integration) */
-  .im .ini { font-family: var(--ui); font-size: var(--fs-sm); font-weight: 700; letter-spacing: 0.04em; color: var(--ink3); }
   /* The rows are a list, so a screen reader says how many and where it is (round 219). */
   ul.rows { list-style: none; padding: 0; }
   .accline { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px; }
   .wbtn { min-height: var(--tap); min-width: var(--tap); } /* the tap token: 44 px under a finger (round fifty-nine) */
-  .im :global(img) { width: 100%; height: 100%; object-fit: cover; }
   /* Rows of two lines, about 56px; a name wraps between words, never inside one ("Astrophytu m"): the theme's anywhere is for the catalogue's tiles (round fifty-eight; the grower review). */
-  .accrow { min-height: 56px; }
   .accrow .nm { overflow-wrap: break-word; word-break: normal; }
   .accrow .nm :global(i) { overflow-wrap: break-word; }
-  .rows.nopic .azrow { grid-template-columns: minmax(0, 1fr) auto; }
-  .figphone { display: none; }
   .firstways { display: grid; gap: 14px; margin: 4px 0 16px; }
   .gets-h { margin: 8px 0 0; font-size: var(--fs-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); }
   .gets { margin: 0; display: grid; border-top: 1px solid var(--rule2); }
@@ -685,8 +759,6 @@
     .plantstools { margin-top: 0; padding-top: 4px; row-gap: 6px; }
     .plantstools .searchbar { min-width: 0; flex-basis: 160px; }
     .plantstools > a.btn.small { flex: none; order: 3; } /* the labels link does not squeeze the search box (round fifty-two, 6) */
-    /* As wide as its longest option, up to the row, and onto a line of its own before it is cut: at 200% text a 44% cap showed "Newe" (round sixty-one; the accessibility review, 7). */
-    .plantstools .sortsel { flex: 0 1 9.5em; min-width: min(9.5em, 100%); max-width: 100%; }
     /* :global, since the row is the toggle group's own markup (round fifty-eight; the accessibility review). */
     .plantstools :global(.showrow) { flex-basis: 100%; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; margin: 0 -16px !important; padding: 2px 16px; }
     .plantstools :global(.showrow::-webkit-scrollbar) { display: none; }
@@ -694,31 +766,18 @@
     .plantstools :global(.showrow) { mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
     .plantstools :global(.showrow .chipbtn) { flex: none; white-space: nowrap; }
   }
-  /* On a phone the figure leads the row's second line rather than taking a third (round fifty-eight; the grower review). */
-  @media (max-width: 640px) {
-    .azrow { grid-template-columns: 40px minmax(0, 1fr); }
-    .rows.nopic .azrow { grid-template-columns: minmax(0, 1fr); }
-    .azrow .fig { display: none; }
-    .accrow .fam { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
-    .accrow .fam > :global(*) { flex: none; }
-    .accrow .fam .where { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-    .figphone { display: inline; font-family: var(--ui); font-variant-numeric: var(--figs); font-size: var(--fs-sm); color: var(--ink2); }
-    .figphone.due { color: var(--bad); font-weight: 600; }
-  }
   /* Round eighty-seven, stage-3 integration (DESIGN-87: data looks like data, no chips): a number as plain figures. */
   .accno { background: none; padding: 0; border-radius: 0; font-variant-numeric: tabular-nums lining-nums; }
   /* A kind and a field number as words in a row, not a pill or a chip. */
   .pill { border: 0; background: none; padding: 0; border-radius: 0; letter-spacing: 0; }
   .pill.c { color: var(--cool); }
   .fnchip { background: none; border: 0; padding: 0; border-radius: 0; }
-  /* A reference photograph in the list is marked as one (round 119; MYPLANTS 27 c). */
-  .im { position: relative; }
+  /* A reference photograph in the grid is marked as one (round 119; MYPLANTS 27 c). */
   .refmark { position: absolute; right: 2px; bottom: 2px; padding: 0 4px; border-radius: 4px; background: rgb(0 0 0 / 0.55); color: #fff; font-size: 12px; line-height: 16px; }
   .listbar { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
   /* Round 241 (REVIEW-2's 88.4): the site's own field ground and ink, as every .field select has, not the browser's grey. */
   .spacesel { flex: 1 1 10em; min-width: 0; max-width: 18em; min-height: var(--tap); background: var(--field); color: var(--ink); }
   .listbar .viewsw { margin-left: auto; }
-  .listbar > .btn { min-height: var(--tap); flex: none; }
   .viewsw { display: inline-flex; flex: none; border: 1px solid var(--field-edge); border-radius: var(--r-sm); overflow: hidden; }
   .viewsw button { display: grid; place-items: center; width: var(--tap); min-height: var(--tap); border: 0; background: none; color: var(--ink3); cursor: pointer; }
   .viewsw button[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
@@ -738,4 +797,78 @@
   .ptable .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
   .ptable .num.due { color: var(--warm-ink); font-weight: 600; }
   .tablecsv { margin: 0 0 6px; }
+  /* Round 274 (UX-5 6.1, board 29): the list's rows. A 52 px thumbnail, the plant's own photograph or a camera tile; the
+     number in the mono face over the name (which may wrap to two lines); one line under it. The rows are the theme's
+     .azrow grid, set here. */
+  .rows .accrow { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 64px; padding: 8px 0; }
+  .rows .im { position: relative; display: grid; place-items: center; width: 52px; height: 52px; border-radius: var(--r-sm); overflow: hidden; background: var(--sunk); color: var(--ink3); }
+  .rows .im :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .rows .txt { display: grid; gap: 1px; min-width: 0; }
+  .rows .accno { font-family: var(--mono); font-size: var(--fs-xs); color: var(--ink3); }
+  .rows .me { display: flex; gap: 0 8px; min-width: 0; overflow: hidden; white-space: nowrap; font-family: var(--ui); font-variant-numeric: var(--figs); font-size: var(--fs-sm); color: var(--ink2); }
+  .rows .me > :global(*) { flex: none; }
+  .rows .me .mesp { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .rows .wdue { color: var(--warm-ink); font-weight: 600; }
+  .rows .col, .rowhead { display: none; }
+  /* The line to Today (round 274): on the warning ground, the count first. */
+  .tline { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; padding: 10px 14px; min-height: var(--tap); border: 1px solid var(--warnline); border-radius: var(--r); background: var(--warm-soft); color: var(--warm-ink); text-decoration: none; font-size: var(--fs-md); }
+  .tline:hover b { text-decoration: underline; }
+  /* Drawn with the list, so set in the system's own face, as the backup line is (round eighty-five, A16f): in the web
+     font's stand-in it was another height once the font arrived, and moved the whole list (r85u, 0.025). One line. */
+  .tline { font-family: var(--ui-local); }
+  .tline > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .listfoot .linkish { font-weight: 600; }
+  /* The first visit (round 274): the main action across the column, its time under it; the example in its own card. */
+  .firstadd { display: grid; gap: 6px; justify-items: center; margin: 4px 0 0; }
+  .firstadd .btn { width: 100%; min-height: 48px; justify-content: center; } /* a way row's height (r119b 1) */
+  .excard { padding: 14px 16px; border: 1px solid var(--accent); border-radius: var(--r); background: var(--accent-soft); }
+  .excard h2 { margin: 0; font-size: var(--fs-lg); }
+  .excard p { margin: 4px 0 12px; font-size: var(--fs-md); }
+  .excard :global(.trysample .btn) { width: 100%; justify-content: center; }
+  .sec2 { margin: 10px 0 0; font-size: var(--fs-lg); }
+  /* As wide as its longest option, up to the row, and onto a line of its own before it is cut: at 200% text a 44% cap showed "Newe" (round sixty-one; the accessibility review, 7). */
+  .listbar .sortsel { flex: 0 1 9.5em; min-width: min(9.5em, 100%); max-width: 100%; min-height: var(--tap); }
+  /* The row of controls (round 274): sort and space share what the views leave. */
+  .listbar { flex-wrap: wrap; }
+  /* The filters (round 274): a funnel at the end of the search's row; open, a row of their own under the chips. */
+  .plantstools .plantfilters { order: 1; flex: none; margin: 0; }
+  .plantstools :global(.showrow) { order: 2; }
+  .plantstools .plantfilters[open] { order: 3; flex-basis: 100%; }
+  /* Open, the row stops being sticky: the filters would otherwise ride over the list as it scrolls. */
+  .plantstools:has(.plantfilters[open]) { position: static; }
+  .plantfilters > summary { gap: 6px; min-width: var(--tap); justify-content: center; }
+  .plantfilters:not([open]) .ftxt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .plantfilters[open] > summary { justify-content: start; }
+  @media (max-width: 640px) {
+    .listbar .sortsel, .listbar .spacesel { flex: 1 1 0; min-width: min(7.5em, 100%); max-width: none; font-size: var(--fs-sm); }
+    .listbar .spacesel { min-width: 0; }
+    .listbar .viewsw button { width: 40px; }
+  }
+  @media (min-width: 641px) { .plantfilters:not([open]) .ftxt { position: static; width: auto; height: auto; clip-path: none; } }
+  @media (min-width: 900px) {
+    /* A desktop's rows in columns: thumbnail, plant, space (with its parent), watered, Water. */
+    .rows .accrow, .rowhead { grid-template-columns: 52px minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.8fr); }
+    .rows .col { display: block; min-width: 0; text-align: left; font-family: var(--ui); font-size: var(--fs-sm); color: var(--ink2); overflow-wrap: anywhere; }
+    .rows .cw.due { color: var(--warm-ink); font-weight: 600; }
+    .rows .me .mesp, .rows .me .mew, .rows .me .wdue { display: none; }
+    .rowhead { display: grid; gap: 12px; margin-right: calc(var(--tap) + 4px); padding: 0 0 6px; font-size: var(--fs-xs); /* the first row's rule under it */ letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); }
+  }
+  .sidenav { display: none; }
+  /* Below the left column's width the two columns are no boxes at all, so the page lays out as before them: as a box the
+     list's column moved whole when the head's count line arrived with the list (r85u 0.025, where the tabs' 44 px
+     moving alone are 0.003). */
+  .mpside, .mpmain { display: contents; }
+  @media (min-width: 1100px) {
+    .mp.side > .mpside, .mp.side > .mpmain { display: block; min-width: 0; }
+    /* Round 274: the left column, 240 px, beside the list; the chips and the space select give way to its lists. */
+    .mp.side { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 0 40px; align-items: start; }
+    .mp.side .sidenav { display: block; }
+    .mp.side .plantstools :global(.showrow), .mp.side #plants-space { display: none; }
+    .sidenav .k { margin: 18px 0 6px; }
+    .sidenav ul { list-style: none; margin: 0; padding: 0; }
+    .sidenav button, .sidenav a { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 36px; padding: 4px 8px; border: 0; border-radius: var(--r-sm); background: none; color: var(--ink2); font: inherit; font-size: var(--fs-md); text-align: start; text-decoration: none; cursor: pointer; }
+    .sidenav button:hover, .sidenav a:hover { background: var(--sunk); color: var(--ink); }
+    .sidenav button[aria-pressed='true'] { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+    .sidenav .n { font-size: var(--fs-sm); color: var(--ink3); font-variant-numeric: tabular-nums; }
+  }
 </style>

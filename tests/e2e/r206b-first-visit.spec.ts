@@ -4,7 +4,8 @@
  * 1. The theme's sheet comes after the inlined component sheets, so a theme rule still beats a component's of the same
  *    weight: in the first response of a species page, the front page, a genus page and /browse, the layout's sheet (the
  *    one holding the theme's tokens) is a stylesheet link after the inlined <style>, not inside it.
- * 2. My plants draws a row's 40 px thumbnail from the square size and a tile's from the small, never the 500 px one.
+ * 2. My plants draws a tile's thumbnail from the small size, never the 500 px one (a row's, from the square, until round
+ *    274, when the rows stopped showing the species photograph).
  * 3. Compare's heroes are asked at once, the first first: none is lazy.
  * 5. A genus page's growers' line, read after the page is drawn, comes after the results, so its arrival moves no tile.
  *
@@ -36,8 +37,8 @@ test('r206b 2: My plants asks the small sizes for its thumbnails', async ({ page
   await page.goto('/plants'); await ready(page);
   await inject(page, [['accession', 'r-t', 'acc', '2026-0001'], ['accession', 'r-t', 'taxonName', 'Copiapoa cinerea'], ['accession', 'r-t', 'status', 'growing']], Date.now() - 3_600_000);
   await page.goto('/plants'); await ready(page);
-  const row = page.locator('.accline img').first();
-  await expect(row).toHaveAttribute('src', /\/square\.jpe?g$/);
+  // Round 274 (UX-5 6.1): the rows show a plant's own photograph only, never the species one (r274b 2); the grid keeps it.
+  await expect(page.locator('.accline .im svg.cam')).toHaveCount(1);
   await page.getByRole('button', { name: 'Photographs' }).click();
   await expect(page.locator('.pgrid .pim img').first()).toHaveAttribute('src', /\/small\.jpe?g$/);
 });

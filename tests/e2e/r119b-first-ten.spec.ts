@@ -1,8 +1,9 @@
 /**
  * Round 119 (MYPLANTS 27, docs/REVIEW-ROUND-119.md): the first ten minutes.
  *
- * - An empty My plants: three ways in (Add a plant first), "What you get", the example a quiet link, joining a sync and
- *   restoring a backup; no numbered steps and no site asked.
+ * - An empty My plants: three ways in (since round 274, "Add your first plant" as the page's main button and two ways
+ *   under the example's card), "What you get", the example a quiet button, joining a sync and restoring a backup; no
+ *   numbered steps and no site asked.
  * - On a phone the top bar's + opens the ways in with New batch (round 221); Escape closes it. On a desktop it is the add form's link.
  * - A plant added: "Added as <number>" with Undo; the card names the spaces as chips, one tap places the plant and the
  *   comparison shows at once with the fixed line; three small steps, Placed marked once placed.
@@ -27,7 +28,7 @@ async function space(page: Page, name: string) {
 
 test('r119b 1: an empty My plants is three ways in, what you get and quiet links, and asks nothing first @phone', async ({ page }) => {
   await page.goto('/plants'); await ready(page);
-  const ways = page.locator('#first-ways a.way');
+  const ways = page.locator('#first-add, #first-ways a.way'); // round 274 (UX-5 6.1): the first is the page's main button
   await expect(ways).toHaveCount(3);
   await expect(ways.nth(0)).toHaveAttribute('href', '/plants/new');
   await expect(ways.nth(1)).toHaveAttribute('href', '/plants/walk');

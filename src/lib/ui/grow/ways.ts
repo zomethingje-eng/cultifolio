@@ -1,6 +1,7 @@
 /**
- * The ways into a collection (round 119; MYPLANTS 27 a): the empty My plants page shows the first three as large rows,
- * and the top bar's "+" on a phone opens all four. One list, so the two cannot disagree.
+ * The ways into a collection (round 119; MYPLANTS 27 a): the empty My plants page shows the second and third as large
+ * rows under its own "Add your first plant" (round 274), and the top bar's "+" on a phone opens all four. One list,
+ * so the two cannot disagree.
  */
 export interface Way {
   href: string;
@@ -30,5 +31,8 @@ export function waysFor(species: { name: string; gbif?: number | null } | null):
   return WAYS.map((w) => (w.href === '/plants/new' ? { ...w, href: `/plants/new?${q}`, title: `Add ${species.name}` } : w.href === '/propagation/new' ? { ...w, href: `/propagation/new?${q}`, title: 'Sow seed' } : w));
 }
 
-/** The empty page's three: the fourth, a batch, is for a grower who has begun. */
-export const FIRST_WAYS = WAYS.slice(0, 3);
+/**
+ * The empty page's other ways to start (round 274, UX-5 6.1): a photo walk and an import. "Add your first plant" is
+ * the page's own main button above them, and a batch is for a grower who has begun.
+ */
+export const OTHER_WAYS = WAYS.slice(1, 3);
