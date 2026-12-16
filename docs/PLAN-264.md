@@ -100,3 +100,25 @@ The size count prints the figures held by kind and the pages that change from th
 figures shown, the same in another order, the row itself), with size-rule-held.tsv and size-rule-changes.tsv. The
 search count prints how many of the 5,244 searches show the line, with line.tsv. Both go into this record before the
 gate.
+
+### What they found (15 to 16 December 2026, on the index of 71,372 species)
+
+- **The size count:** 24,015 rows for 21,905 species; 1 figure withheld by the Corrections record (Chamaedorea seifrizii,
+  PalmTraits 0.25 m); 1,617 rows read through a synonym on the allow-list, 1,462 heterotypic names left out. The try55040
+  check: 53 spellings taken, 0 off the list. Against the row as planned before the owner's answers: 7,409 of 23,954
+  pages with a size figure change, 334 showing other figures, 7,075 the same figures in another order.
+- **The search count:** the line shows on 389 of the 5,244 searches. pothos, christmas cactus and redwood come out as
+  the hand-off asked (the plant first unchanged; the line names Epipremnum aureum, S. truncata, Metasequoia). A random
+  25 read by hand: about 15 helpful, about 10 true of a source but likely to mislead (Silver vine names Devil's ivy).
+- **A tightening tried and dropped:** no line when the typed name is the first result's own common name. It would drop
+  two of the hand-off's three cases (christmas cactus is S. kautskyi's listed name, redwood is Acaciella glauca's), and
+  growers' counts do not separate them. Nothing in the data tells a plant's own name from an alias a source gives it.
+
+### The decision
+
+Sent to the owner on 16 December 00:20 UTC (ux-handoff\reports\2026-12-16-round-264-trials.md): ship the line as built,
+since it never reorders, its words are true of the sources and name the count's source, and a misleading line costs a
+glance. Reversible, so under the 12-hour rule it went ahead at 12:20 UTC with no answer.
+
+The round also carries the day's data files the gate reads: src/lib/core/hybrids.json and /about/how's count (864
+hybrids after the daily run of 16 December, 845 nothospecies and 19 nothogenera) and scripts/species-added.txt.
