@@ -10,8 +10,8 @@ reports\2026-12-16-271-words.md (outside the repo); the card's rule in reports\2
 
 The front page's first download has a budget of 200 kB (check-bundle, round 208). Round 270 left it at 189,330 B (the
 PC's measure, compressed as the wire sends it). Drawn with the growers' card component it was 201 kB and the build
-refused it; the card's lines are now worked out on the server (below, 6), and the page is 193,585 B. The species page
-carries none of the front page's code; with 7.6's words it is 287,876 B, 9,084 B under its 296,960 B ceiling.
+refused it; the card's lines are now worked out on the server (below, 6), and the page is 193,801 B. The species page
+carries none of the front page's code; with 7.6's words it is 287,898 B, 9,062 B under its 296,960 B ceiling.
 
 ## What changed
 
@@ -85,6 +85,12 @@ carries none of the front page's code; with 7.6's words it is 287,876 B, 9,084 B
     AGPL 3.0 · Source code", the licence's name linking its text in the repository (/about names it without a link of its
     own), "Source code" the repository, which the AGPL asks a network service to offer. The footer's own "Source" link
     leaves, the line taking its place; the menu's stays. `src/routes/+layout.svelte`.
+16. **A photograph that does not load** (the coordinator, from the shots): the hero card's photograph, each of the pair's
+    and the catalogue address's lead are the placeholder that says "photograph did not load", in the photograph's own
+    box, with no credit under it, as on a species page (`failedBeforeHydration`, which also hears a failure before the
+    page's script runs). The shots on the test corpus showed the browser's broken-image icon over the hero: what a reader
+    offline, or with img.cultifolio.com failing, would have seen. The catalogue lead's lack predates this round (it had
+    no fallback on round 270 either); it is fixed here, beside the hero's, as one rule.
 
 ## Tests
 
@@ -97,7 +103,11 @@ carries none of the front page's code; with 7.6's words it is 287,876 B, 9,084 B
   every test FAILED.
 - r271a 2 also holds a missing figure as null, and r271b 4 its words and its row at 390 and 1,280 px (the cells on one
   row, side by side, inside the card, the words in two lines at most); r271b 6 the licence line and its two links on
-  eight kinds of page.
+  eight kinds of page (90 s for its eight loads: 30 s ran out once at the seventh on a shared PC); r271b 7 (new, desktop
+  and phone) refuses the photographs' hosts and finds the placeholder in each photograph's box, the hero's, the pair's
+  and the catalogue lead's, the same size as the photograph drawn, and no credit under it. Before: FAILED (an img with
+  no fallback). The tests that read a front-page photograph or its credit (r271b, r168a 3, r194b 1, r61w, r87u 4,
+  smoke-3's preload) now have the photographs answered first (`servePhotos`), as a reader's would be.
 - Changed: r194b 1 to 3, r102a 1 and 2 (the catalogue's `nav.letters`, the hero chart holding a `span.letters` of its
   own), r263a 1 and 2, r135b, r69p (the lead's sentence now under "How it is made"; the pitch has one line; what follows
   the head is measured from the pitch), r168a 3, r163a 2 (from the first report, not the third), r102b 1 (the space
@@ -118,3 +128,9 @@ carries none of the front page's code; with 7.6's words it is 287,876 B, 9,084 B
   the tests did not: the pair's missing figure ran on into its neighbour ("not in its page's figures30–65 DLI"), and the
   hero's name and native line were the lead's grey, not white, over the photograph. Both fixed, and r271b 3 and 4 now
   hold them.
+- The push's hook refused the first push on r79d-gbif-forms (11 of 20, "exit 128"), a test of the bulk loader this
+  round does not touch, while another session's hook ran its unit suite beside it. The cause is not settled: the hook
+  puts Windows' own tar first, and from PowerShell the file passes, 20 of 20. The two runs that tell the causes apart
+  (the hook's PATH from Git Bash; beside a second unit run) are logged in GATE-FAILURES.md when made.
+- After the fallback: Chromium desktop and phone, the specs that read a front-page photograph (r271b, r168a, r194b, r61w,
+  r87u, smoke-3, r82u, r76p): 132 passed, 2 skipped, 1 failed (r271b 6's timeout, above); r271b again: 8 passed.

@@ -14,6 +14,7 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 import { ready } from './helpers/smoke';
+import { servePhotos } from './r62w-shapes';
 
 test.use({ serviceWorkers: 'block' });
 const heights = (page: Page) => page.locator('section.hline .card').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
@@ -55,6 +56,7 @@ test('r168a 2: Where it grows wild, the maps level and the list under both', asy
 });
 
 test('r168a 3: the front page\'s photograph opens the species page; the credit links its source @phone', async ({ page }) => {
+  await servePhotos(page); // round 271: the photographs answered (the runner refuses outside hosts, and a photograph that did not load is the placeholder)
   await page.goto('/'); await ready(page);
   const more = await page.locator('.fronthero .herosrc a').getAttribute('href'); // round 271: the hero card's "The whole page →"
   expect(more).toMatch(/^\/species\/[a-z0-9-]+$/);

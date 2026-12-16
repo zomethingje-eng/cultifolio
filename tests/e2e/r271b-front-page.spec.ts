@@ -19,12 +19,20 @@
  *    name linking its text and "Source code" the repository (the reviewer's reply 10, choice 2 and its addition: the AGPL
  *    asks that a site's users be offered its source).
  *
+ * 7. A photograph that does not load (its host refused, as for a reader offline) is the placeholder that says so, with no
+ *    credit under it, as on a species page: the hero card's, each of the pair's, and the catalogue address's lead (which
+ *    had no fallback before this round either: the browser's broken-image icon).
+ *
  * On 458bcff8 (round 270): every test FAILED (no index, hero card, parts, pair or preview; no page named the licence in
  * its footer).
  */
 import { test, expect, type Page } from '@playwright/test';
+import { servePhotos } from './r62w-shapes';
 
 test.use({ locale: 'en-GB', serviceWorkers: 'block' });
+// The photographs answered, as a reader's would be (the runner refuses outside hosts); r271b 7 refuses them itself, its
+// route registered later and so heard first.
+test.beforeEach(async ({ page }) => { await servePhotos(page); });
 async function ready(p: Page) { await p.locator('html[data-ready]').waitFor({ state: 'attached' }); }
 const box = async (p: Page, sel: string) => (await p.locator(sel).first().boundingBox())!;
 
@@ -155,6 +163,8 @@ test('r271b 5: My plants on a device with none shows the example\'s own figures 
 
 const PAGES = ['/', '/species/copiapoa-cinerea', '/genus/copiapoa', '/about', '/plants', '/growers', '/compare', '/glossary'];
 test('r271b 6: every kind of page ends with the licence line, the licence and the source each a link', async ({ page }) => {
+  // eight pages opened in turn: 30 s was too short for them on a shared PC (one timeout at the seventh, 16 December)
+  test.setTimeout(90_000);
   for (const path of PAGES) {
     await page.goto(path); await ready(page);
     const line = page.locator('footer.credits p.licence');
@@ -162,4 +172,34 @@ test('r271b 6: every kind of page ends with the licence line, the licence and th
     await expect(line.getByRole('link', { name: 'GNU AGPL 3.0' }), path).toHaveAttribute('href', 'https://github.com/zomethingje-eng/cultifolio/blob/main/LICENSE');
     await expect(line.getByRole('link', { name: 'Source code' }), path).toHaveAttribute('href', 'https://github.com/zomethingje-eng/cultifolio');
   }
+});
+
+test('r271b 7: a photograph that does not load is the placeholder saying so, with no credit under it @phone', async ({ page }) => {
+  // the boxes with the photographs drawn (beforeEach serves them), then the same pages with their host refused
+  await page.goto('/'); await ready(page);
+  const heroImg = (await page.locator('section.fronthero .heroph img').boundingBox())!;
+  await page.goto('/?by=genus'); await ready(page);
+  const leadImg = (await page.locator('section.lead .leadph img').boundingBox())!;
+  await page.route(/^https:\/\/(img\.cultifolio\.com|inaturalist-open-data\.s3\.amazonaws\.com|static\.inaturalist\.org|upload\.wikimedia\.org)\//, (r) => r.abort('connectionrefused'));
+  await page.goto('/'); await ready(page);
+  const hero = page.locator('section.fronthero');
+  await expect(hero.locator('.heroph .phfail')).toContainText('photograph did not load');
+  await expect(hero.locator('.heroph img')).toHaveCount(0);
+  await expect(hero.locator('.heroname h2')).not.toBeEmpty(); // the name still over it
+  await expect(page.locator('section.fronthero + p.herocredit')).toHaveCount(0);
+  const pair = page.locator('#front-ref .pairhead');
+  await expect(pair.locator('.pairnoph')).toHaveCount(2);
+  for (const ph of await pair.locator('.pairnoph').all()) await expect(ph).toContainText('photograph did not load');
+  await expect(page.locator('#front-ref p.herocredit')).toHaveCount(0);
+  const box = (await hero.locator('.heroph .phfail').boundingBox())!;
+  expect(Math.abs(box.height - heroImg.height)).toBeLessThanOrEqual(0.5); // the photograph's own box, so nothing under it moves
+  expect(Math.abs(box.width - heroImg.width)).toBeLessThanOrEqual(0.5);
+  await page.goto('/?by=genus'); await ready(page);
+  const lead = page.locator('section.lead .leadph');
+  await expect(lead.locator('.phfail')).toContainText('photograph did not load');
+  await expect(lead.locator('img')).toHaveCount(0);
+  await expect(lead.locator('figcaption')).toBeHidden();
+  const lb = (await lead.locator('.phfail').boundingBox())!;
+  expect(Math.abs(lb.height - leadImg.height)).toBeLessThanOrEqual(0.5);
+  expect(Math.abs(lb.width - leadImg.width)).toBeLessThanOrEqual(0.5);
 });
