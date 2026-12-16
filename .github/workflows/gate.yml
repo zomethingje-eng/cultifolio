@@ -64,8 +64,15 @@ jobs:
       # Backups are zips, and tests read them with tar as Windows' tar (bsdtar) does; GNU tar does not read zips.
       - name: A tar that reads zips
         run: |
-          sudo apt-get update -q
-          sudo apt-get install -y -q libarchive-tools
+          # Round 264: the runner's package mirror failed this step twice on 16 December (rounds 283 and 264), before any
+          # of our code ran; bsdtar is taken as it is if the image has it, and the mirror is asked three times.
+          if ! command -v bsdtar >/dev/null; then
+            for i in 1 2 3; do
+              sudo apt-get update -q -o Acquire::Retries=3 && sudo apt-get install -y -q -o Acquire::Retries=3 libarchive-tools && break
+              [ "$i" = 3 ] && exit 1
+              sleep 30
+            done
+          fi
           mkdir -p "$HOME/bin"
           ln -sf "$(command -v bsdtar)" "$HOME/bin/tar"
           echo "$HOME/bin" >> "$GITHUB_PATH"
