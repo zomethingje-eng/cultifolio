@@ -3,7 +3,6 @@ import type { IndexEntry } from '$lib/server/dossiers';
 import { bucketOf, BUCKETS } from '$core/bucket';
 import { speciesOf, speciesSlug } from '$core/names';
 import { version } from '$app/environment';
-import type { MostLine } from '$core/grown-line';
 /**
  * The build this page runs, on every request the adapter's cache can answer (`v=`; round sixty-seven, triage-66 S7):
  * that cache keys by the full URL and never by the build, so after a deploy the old build's answers were served for a
@@ -207,7 +206,7 @@ export type SearchRegion = { name: string; row: { id: string; label: string } };
  */
 /** A genus of the reference that a query nothing answered begins with (round 104; the third hand-off's 15a). */
 export type SearchHeld = { genus: string; n: number; slug: string; family?: string };
-export type SearchFound = Found[] & { relaxed?: { query: string; left?: string }; near?: boolean; narrow?: boolean; total?: number; kept?: number; from?: number; regions?: SearchRegion[]; held?: SearchHeld; /** Round 264: the species most grown under the name typed, for the line above the results. */ most?: MostLine };
+export type SearchFound = Found[] & { relaxed?: { query: string; left?: string }; near?: boolean; narrow?: boolean; total?: number; kept?: number; from?: number; regions?: SearchRegion[]; held?: SearchHeld };
 export async function searchCatalogue(q: string, n = 60, at = 0): Promise<SearchFound | SearchStop | null> {
   // Cut by code point, as the server's `_clean` does: a cut through an emoji's surrogate pair made `encodeURIComponent`
   // throw, and the page said the reference could not be reached (round sixty-one; the corpus review, 12).
@@ -245,9 +244,7 @@ export async function searchCatalogue(q: string, n = 60, at = 0): Promise<Search
     try { const x = JSON.parse(decodeURIComponent(r.headers.get('x-search-regions') ?? '') || '[]'); if (Array.isArray(x)) regions = x.filter((y) => y && typeof y.name === 'string' && typeof y.row?.id === 'string' && typeof y.row?.label === 'string'); } catch { regions = []; }
     let held: SearchHeld | undefined;
     try { const x = JSON.parse(decodeURIComponent(r.headers.get('x-search-held') ?? '') || 'null'); if (x && typeof x.genus === 'string' && Number.isInteger(x.n) && typeof x.slug === 'string') held = { genus: x.genus, n: x.n, slug: x.slug, ...(typeof x.family === 'string' ? { family: x.family } : {}) }; } catch { held = undefined; }
-    let most: MostLine | undefined;
-    try { const x = JSON.parse(decodeURIComponent(r.headers.get('x-search-most') ?? '') || 'null'); if (x && /^[a-z0-9][a-z0-9-]*$/.test(x.slug) && typeof x.label === 'string' && typeof x.sci === 'string' && typeof x.sub === 'string') most = x; } catch { most = undefined; }
-    return Object.assign(hits, held ? { held } : {}, most ? { most } : {}, relaxed ? { relaxed: { query: relaxed, ...(left ? { left } : {}) } } : {}, near ? { near } : {}, narrow ? { narrow } : {}, total !== undefined ? { total } : {}, kept !== undefined ? { kept } : {}, at > 0 ? { from: at } : {}, regions.length ? { regions } : {});
+    return Object.assign(hits, held ? { held } : {}, relaxed ? { relaxed: { query: relaxed, ...(left ? { left } : {}) } } : {}, near ? { near } : {}, narrow ? { narrow } : {}, total !== undefined ? { total } : {}, kept !== undefined ? { kept } : {}, at > 0 ? { from: at } : {}, regions.length ? { regions } : {});
   } catch {
     return null;
   }

@@ -10,7 +10,6 @@ import { droppedLabel, nearAnswer, genusReading, genusOfReading, leftOut, shorte
 import { lookupOf } from '$lib/server/lookup';
 import { placeSpelt as placeSpeltAs } from '$lib/browse/suggest';
 import { genusOf } from '$core/names';
-import { readMostGrown, mostLineOf, type MostGrown } from '$core/grown-line';
 
 /**
  * GET /api/search?q=<text>&n=<limit>&c=<corpus> — the catalogue search, answered from the index the Worker holds in
@@ -85,18 +84,15 @@ export const GET: RequestHandler = async ({ url, platform, fetch, getClientAddre
   // the third hand-off's 15a: "monstera albo" ended at "Nothing in the reference matches" beside 14 Monstera). The genus,
   // its count and its family, never its species as hits: the page names the genus and says what the reference lists.
   type Held = { genus: string; n: number; slug: string; family?: string };
-  // `most`: the species most grown under the words as typed (round 264; `mostGrownUnder`), for the line above the results;
-  // only on an answer to the words as typed, on its first page. The hits and their order are untouched.
-  type Counted = { total?: number; kept?: number; regions?: Region[]; held?: Held; most?: MostGrown };
+  type Counted = { total?: number; kept?: number; regions?: Region[]; held?: Held };
   const answer = (corpus: string, hits: unknown[], relaxed: Relaxed | undefined, near: boolean, narrow = false, k: Counted = {}) =>
-    new Response(JSON.stringify(shaped ? { hits, ...(relaxed ? { relaxed } : {}), ...(near ? { near } : {}), ...(narrow ? { narrow } : {}), ...(k.total !== undefined ? { total: k.total } : {}), ...(k.kept !== undefined ? { kept: k.kept } : {}), ...(at ? { at } : {}), ...(k.regions?.length ? { regions: k.regions } : {}), ...(k.held ? { held: k.held } : {}), ...(k.most ? { most: k.most } : {}) } : hits), { headers: { 'content-type': 'application/json', ...headers(corpus), ...(relaxed ? { 'x-search-relaxed': encodeURIComponent(relaxed.query) } : {}), ...(relaxed?.left ? { 'x-search-left': encodeURIComponent(relaxed.left) } : {}), ...(near ? { 'x-search-near': '1' } : {}), ...(narrow ? { 'x-search-narrow': '1' } : {}), ...(k.total !== undefined ? { 'x-search-total': String(k.total) } : {}), ...(k.kept !== undefined ? { 'x-search-kept': String(k.kept) } : {}), ...(k.regions?.length ? { 'x-search-regions': encodeURIComponent(JSON.stringify(k.regions)) } : {}), ...(k.held ? { 'x-search-held': encodeURIComponent(JSON.stringify(k.held)) } : {}), ...(k.most ? { 'x-search-most': encodeURIComponent(JSON.stringify(mostLineOf(k.most))) } : {}) } });
+    new Response(JSON.stringify(shaped ? { hits, ...(relaxed ? { relaxed } : {}), ...(near ? { near } : {}), ...(narrow ? { narrow } : {}), ...(k.total !== undefined ? { total: k.total } : {}), ...(k.kept !== undefined ? { kept: k.kept } : {}), ...(at ? { at } : {}), ...(k.regions?.length ? { regions: k.regions } : {}), ...(k.held ? { held: k.held } : {}) } : hits), { headers: { 'content-type': 'application/json', ...headers(corpus), ...(relaxed ? { 'x-search-relaxed': encodeURIComponent(relaxed.query) } : {}), ...(relaxed?.left ? { 'x-search-left': encodeURIComponent(relaxed.left) } : {}), ...(near ? { 'x-search-near': '1' } : {}), ...(narrow ? { 'x-search-narrow': '1' } : {}), ...(k.total !== undefined ? { 'x-search-total': String(k.total) } : {}), ...(k.kept !== undefined ? { 'x-search-kept': String(k.kept) } : {}), ...(k.regions?.length ? { 'x-search-regions': encodeURIComponent(JSON.stringify(k.regions)) } : {}), ...(k.held ? { 'x-search-held': encodeURIComponent(JSON.stringify(k.held)) } : {}) } });
   const heldOf = (h: unknown): Held | undefined => {
     const x = h as Held | null;
     return x && typeof x.genus === 'string' && Number.isInteger(x.n) && typeof x.slug === 'string' ? { genus: x.genus, n: x.n, slug: x.slug, ...(typeof x.family === 'string' ? { family: x.family } : {}) } : undefined;
   };
-  const counted = (x: { total?: unknown; kept?: unknown; regions?: unknown; held?: unknown; most?: unknown }): Counted => ({
+  const counted = (x: { total?: unknown; kept?: unknown; regions?: unknown; held?: unknown }): Counted => ({
     ...(heldOf(x.held) ? { held: heldOf(x.held) } : {}),
-    ...(readMostGrown(x.most) ? { most: readMostGrown(x.most) } : {}),
     ...(Number.isInteger(x.total) ? { total: x.total as number } : {}),
     ...(Number.isInteger(x.kept) ? { kept: x.kept as number } : {}),
     ...(Array.isArray(x.regions) ? { regions: (x.regions as Region[]).filter((r) => r && typeof r.name === 'string' && r.row && typeof r.row.id === 'string' && typeof r.row.label === 'string') } : {})
@@ -105,7 +101,7 @@ export const GET: RequestHandler = async ({ url, platform, fetch, getClientAddre
   const hit = edge ? await edge.match(key).catch(() => undefined) : undefined;
   if (hit) {
     // Kept as `{ hits, relaxed? }` whichever shape was asked, and answered in the shape this request asks for.
-    const kept = (await hit.json().catch(() => null)) as { hits?: unknown; relaxed?: { query?: unknown; left?: unknown }; near?: unknown; narrow?: unknown; total?: unknown; kept?: unknown; regions?: unknown; held?: unknown; most?: unknown } | null;
+    const kept = (await hit.json().catch(() => null)) as { hits?: unknown; relaxed?: { query?: unknown; left?: unknown }; near?: unknown; narrow?: unknown; total?: unknown; kept?: unknown; regions?: unknown; held?: unknown } | null;
     if (kept && Array.isArray(kept.hits)) return answer(c.corpus, kept.hits, typeof kept.relaxed?.query === 'string' ? { query: kept.relaxed.query, ...(typeof kept.relaxed.left === 'string' ? { left: kept.relaxed.left } : {}) } : undefined, kept.near === true, kept.narrow === true, counted(kept));
   }
   // The reads every search makes first (the directories of its words, the tables and blocks), started before the address's
@@ -213,8 +209,7 @@ export const GET: RequestHandler = async ({ url, platform, fetch, getClientAddre
       held = { genus: g, n, slug: slugify(g), ...(family ? { family } : {}) };
     }
   }
-  const most = !relaxed && !near && !narrow && !at && hits.length && a.most ? readMostGrown({ slug: a.most.slug, name: a.most.name, common: a.most.common, grown: a.most.grown }) : undefined;
-  const k: Counted = { ...(a.total !== undefined ? { total: a.total } : {}), ...(a.kept !== undefined ? { kept: a.kept } : {}), ...(regions.length ? { regions } : {}), ...(held ? { held } : {}), ...(most ? { most } : {}) };
+  const k: Counted = { ...(a.total !== undefined ? { total: a.total } : {}), ...(a.kept !== undefined ? { kept: a.kept } : {}), ...(regions.length ? { regions } : {}), ...(held ? { held } : {}) };
   // Kept only under the corpus the answer is from (the key names the corpus loaded above, which is the one searched).
   if (edge && corpus === c.corpus) {
     const put = edge.put(key, new Response(JSON.stringify({ hits, ...(relaxed ? { relaxed } : {}), ...(near ? { near } : {}), ...(narrow ? { narrow } : {}), ...k }), { headers: { 'content-type': 'application/json', 'cache-control': `public, max-age=${CACHE_S}` } })).catch(() => { /* the answer is given; a copy not kept at the edge is searched again next time */ });

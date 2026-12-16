@@ -4,7 +4,7 @@
  * scripts/build-dossiers.ts writes, served as assets), then the fixture
  * corpus compiled into the build (so tests work with nothing else present).
  */
-import { prepare, search, hasExact, rankedWords, relaxedQuery, searchGenera, mostGrownUnder, type Prepared } from '$core/search';
+import { prepare, search, hasExact, rankedWords, relaxedQuery, searchGenera, type Prepared } from '$core/search';
 import { queryPlan, candidates, postingFileOf } from '$core/postings';
 import { searchFromFiles, searchDirsFor, searchDirsOfQuery, kewHoldersFromFiles, kewHoldersOfIndex, type SearchReader, type Dir, type Answers, type Tables, type Blocks } from '$core/search-files';
 import { bucketOf, BUCKETS } from '$core/bucket';
@@ -623,7 +623,7 @@ export const WHOLE_LIKE = 2000;
  * `total` and `kept` (round eighty; review-w 2, review-p 3): how many species answer, and how many of them can be listed
  * (`KeyAnswer`); `at` is where the hits start among them, for the page's "Show more".
  */
-export type SearchAnswer = { hits: IndexEntry[]; corpus: string; relaxed?: { query: string }; narrow?: true; total?: number; kept?: number; /** Round 264: the species most grown under the name typed (`mostGrownUnder`). */ most?: IndexEntry } | { stop: Response };
+export type SearchAnswer = { hits: IndexEntry[]; corpus: string; relaxed?: { query: string }; narrow?: true; total?: number; kept?: number } | { stop: Response };
 export async function searchAnswer(platform: Platform, fetch: Fetch, q: string, n: number, mayWhole: () => Promise<Response | null>, held?: Loaded, at = 0): Promise<SearchAnswer> {
   const c = held ?? (await loadIndex(platform, fetch));
   // Charged once a request, however many passes cost what the whole index costs (round sixty; the corpus review, 6).
@@ -645,7 +645,7 @@ export async function searchAnswer(platform: Platform, fetch: Fetch, q: string, 
   if (!again.hits.length) return first;
   return { ...again, relaxed: { query: relaxed } };
 }
-async function searchOnce(c: Loaded, platform: Platform, fetch: Fetch, q: string, n: number, charge: () => Promise<Response | null>, heavy: (k: number) => boolean = (k) => k > WHOLE_LIKE, at = 0): Promise<{ hits: IndexEntry[]; corpus: string; narrow?: true; total?: number; kept?: number; most?: IndexEntry } | { stop: Response }> {
+async function searchOnce(c: Loaded, platform: Platform, fetch: Fetch, q: string, n: number, charge: () => Promise<Response | null>, heavy: (k: number) => boolean = (k) => k > WHOLE_LIKE, at = 0): Promise<{ hits: IndexEntry[]; corpus: string; narrow?: true; total?: number; kept?: number } | { stop: Response }> {
   const corpus = c.corpus; // the id the answer is from, from the same load (round seventeen, 10)
   const m = c.manifest;
   // From the key files (round seventy-seven): a few small files a query, and never the index.
@@ -653,13 +653,12 @@ async function searchOnce(c: Loaded, platform: Platform, fetch: Fetch, q: string
     let stop: Response | null = null;
     const a = await searchFromFiles(keyReader(c, platform, fetch), q, n, async (k) => (heavy(k) ? !!(stop = await charge()) : false), undefined, undefined, at);
     if ('stop' in a) return { stop: stop! };
-    return 'narrow' in a ? { hits: [], corpus, narrow: true } : { hits: a.hits, corpus, ...(a.total !== undefined ? { total: a.total } : {}), ...(a.kept !== undefined ? { kept: a.kept } : {}), ...(a.most ? { most: a.most } : {}) };
+    return 'narrow' in a ? { hits: [], corpus, narrow: true } : { hits: a.hits, corpus, ...(a.total !== undefined ? { total: a.total } : {}), ...(a.kept !== undefined ? { kept: a.kept } : {}) };
   }
   // The search is what still reads the index whole (round seventy-six): held from the load, or read on the first query.
   const idx = await indexOf(c, platform, fetch);
-  // Every hit ranked and those from `at` given, with their count (round eighty); on the first page, the species most grown
-  // under the name typed, for the line above the results (round 264).
-  const paged = (all: IndexEntry[]) => { const most = at === 0 ? mostGrownUnder(all, q) : null; return { hits: all.slice(at, at + n), corpus, total: all.length, ...(most ? { most } : {}) }; };
+  // Every hit ranked and those from `at` given, with their count (round eighty).
+  const paged = (all: IndexEntry[]) => ({ hits: all.slice(at, at + n), corpus, total: all.length });
   if (!m) return paged(search(searchIndex(idx), q));
   const plan = queryPlan(q);
   if (!plan.exact.length) return { hits: [], corpus, total: 0 }; // no word the tokeniser keeps: nothing matches, and nothing is read

@@ -38,7 +38,7 @@
   const resultsHref = (t: string) => `/search?q=${encodeURIComponent(t)}`;
 
   type Group = 'mine' | 'pinned' | 'recent' | 'browse' | 'species' | 'all' | 'clear';
-  type Option = { id: string; group: Group; label: string; /** The whole label is a scientific name, or this part of it is. */ sci?: boolean | string; sub?: string; href: string; exact?: boolean; /** A pin's browse query. */ view?: string; /** The line above the species rows (round 264): never the row Enter opens unpicked. */ most?: boolean };
+  type Option = { id: string; group: Group; label: string; /** The whole label is a scientific name, or this part of it is. */ sci?: boolean | string; sub?: string; href: string; exact?: boolean; /** A pin's browse query. */ view?: string };
 
   // svelte-ignore state_referenced_locally
   let q = $state(value);
@@ -138,16 +138,12 @@
     const held = Array.isArray(species) && !species.length ? species.held : undefined;
     if (held && !browse.some((x) => x.href === `/genus/${held.slug}`)) b.unshift({ id: `${id}-bh`, group: 'browse', label: held.genus, sci: true, sub: `genus${held.family ? ` · ${held.family}` : ''} · ${held.n.toLocaleString('en-GB')} species`, href: `/genus/${held.slug}` });
     const sp: Option[] = Array.isArray(species) ? species.slice(0, 6).map((h, i) => speciesOption(h, i, typed)) : [];
-    // Round 264 (UX-3 110 A; the owner's answer of 14 December 2026): one line above the species rows where a species grown
-    // ten times the first or more carries the name typed; the rows keep their order.
-    const m = Array.isArray(species) ? species.most : undefined;
-    const ml: Option[] = m ? [{ id: `${id}-mg`, group: 'species', label: m.label, sci: m.sci, sub: m.sub, href: `/species/${m.slug}`, most: true }] : [];
     // Text kept on this device (a plant number) opens your plants; anything else the results page (round 184).
     const kept = note === KEPT_HERE;
-    return [...mine, ...b, ...ml, ...sp, { id: `${id}-all`, group: 'all', label: kept ? `Your plants matching “${typed}”` : `Every species matching “${typed}”`, href: kept ? `/plants?q=${encodeURIComponent(typed)}` : resultsHref(typed) }];
+    return [...mine, ...b, ...sp, { id: `${id}-all`, group: 'all', label: kept ? `Your plants matching “${typed}”` : `Every species matching “${typed}”`, href: kept ? `/plants?q=${encodeURIComponent(typed)}` : resultsHref(typed) }];
   });
   /** The row Enter opens with nothing picked: a full species name typed, else the first row. */
-  const firstPick = $derived.by(() => { const e = options.findIndex((o) => o.exact); return e >= 0 ? e : options.findIndex((o) => !o.most); });
+  const firstPick = $derived.by(() => { const e = options.findIndex((o) => o.exact); return e >= 0 ? e : options.length ? 0 : -1; });
   const shown = $derived(open && options.length > 0);
   const activeId = $derived(shown && active >= 0 && options[active] ? options[active].id : undefined);
 
@@ -271,7 +267,7 @@
         <!-- The note on the species rows, or, with none (not reached, or kept on this device), above the last row. -->
         {#if note && (grp.g === 'species' || (grp.g === 'all' && !groups.some((x) => x.g === 'species')))}<p class="note" aria-hidden="true">{note}</p>{/if}
         {#each grp.items as { o, i } (o.id)}
-          <a class="opt {o.group}" class:most={o.most} id={o.id} role="option" aria-selected={i === active} href={o.href || undefined} tabindex="-1"
+          <a class="opt {o.group}" id={o.id} role="option" aria-selected={i === active} href={o.href || undefined} tabindex="-1"
             onmousedown={(e) => e.preventDefault()} onmousemove={() => (active = i)}
             onclick={(e) => { e.preventDefault(); choose(o); }}>
             <span class="lab">{#if o.sci === true}<i>{o.label}</i>{:else if typeof o.sci === 'string' && o.label.includes(o.sci)}{o.label.slice(0, o.label.indexOf(o.sci))}<i>{o.sci}</i>{o.label.slice(o.label.indexOf(o.sci) + o.sci.length)}{:else}{o.label}{/if}</span>
@@ -307,7 +303,6 @@
   .sub { grid-column: 1; font-size: var(--fs-head); color: var(--mut, var(--ink3)); overflow-wrap: anywhere; }
   .enter { grid-column: 2; grid-row: 1; font-size: var(--fs-xs); color: var(--mut, var(--ink3)); border: 1px solid var(--kbd, var(--rule2)); border-radius: 3px; padding: 0 4px; align-self: center; }
   .opt.all .lab, .opt.clear .lab { color: var(--link, var(--accent)); }
-  .opt.most .lab { font-size: var(--fs-head); color: var(--ink2); }
   .foot { margin: 6px 12px 2px; font-size: var(--fs-sm); color: var(--mut, var(--ink3)); }
   /* The home page's large box (round 104): the box the page sets; its panel under it in every width, never over the bar. */
   .large { max-width: none; }

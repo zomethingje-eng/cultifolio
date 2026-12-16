@@ -49,7 +49,7 @@
  */
 import { words, entryWords, type Wordy } from './postings';
 import { rankOfWord } from './names';
-import { prepare, search, hasExact, readingHits, rankedWords, wholeReading, wholeHits, cultivarShape, typedOf, searchGenera, readStart, mostGrownUnder, RANK_MARKERS, type Searchable, type Prepared } from './search';
+import { prepare, search, hasExact, readingHits, rankedWords, wholeReading, wholeHits, cultivarShape, typedOf, searchGenera, readStart, RANK_MARKERS, type Searchable, type Prepared } from './search';
 
 /** A key with more entries than this is heavy: its file would be the size of a large part of the reference. */
 export const SEARCH_CAP = 2000;
@@ -369,7 +369,7 @@ type Bound = { kind: 'none' } | { kind: 'light'; count: number; files: string[] 
  * `at`; absent where it is not known (a heavy key's answers of a file built before). `kept`: how many of them can be
  * listed, past which the page asks for another letter (a heavy key's answers keep `SEARCH_HITS`); absent when all can.
  */
-export type KeyAnswer<T> = ({ hits: T[]; total?: number; kept?: number; /** Round 264: the species most grown under the name typed (`mostGrownUnder`), for the line above the results. */ most?: T } | { narrow: true }) & { reads: number; ranked: number; nearCount: number };
+export type KeyAnswer<T> = ({ hits: T[]; total?: number; kept?: number } | { narrow: true }) & { reads: number; ranked: number; nearCount: number };
 
 /**
  * The answer to `q` from the key files: the hits as the whole index ranks them, best first, `n` at most; or `narrow`
@@ -505,15 +505,8 @@ async function searchFromFilesOnce<T>(r: SearchReader<T>, q: string, n: number, 
     return ats.map((i) => got.get(Math.floor(i / SHOW_BLOCK))![i % SHOW_BLOCK]);
   };
   // Every hit ranked, and those from `at` shown: the count is the whole answer's, and only the hits shown are read.
-  // Round 264: with `line`, an answer to the words as typed on its first page, the species most grown under the name
-  // (`mostGrownUnder`) is read too, for the line above the results; the hits and their order are as ranked.
-  const hitsOf = async (cs: Cand[], line = false) => {
-    const most = line && at === 0 ? mostGrownUnder(cs, q) : null;
-    const ats = cs.slice(at, at + n).map((c) => c.at);
-    const got = await show(most ? [...ats, most.at] : ats);
-    return { hits: most ? got.slice(0, -1) : got, total: cs.length, ...(most && got[got.length - 1] ? { most: got[got.length - 1] } : {}) };
-  };
-  const done = (x: { hits: T[]; total?: number; kept?: number; most?: T } | { narrow: true }): KeyAnswer<T> => ({ ...x, reads, ranked, nearCount });
+  const hitsOf = async (cs: Cand[]) => ({ hits: await show(cs.slice(at, at + n).map((c) => c.at)), total: cs.length });
+  const done = (x: { hits: T[]; total?: number; kept?: number } | { narrow: true }): KeyAnswer<T> => ({ ...x, reads, ranked, nearCount });
   const rank = async (cands: Cand[]) => { ranked += cands.length; return charge(cands.length); };
 
   const qs = rankedWords(q);
@@ -538,7 +531,7 @@ async function searchFromFilesOnce<T>(r: SearchReader<T>, q: string, n: number, 
     const cands = await read(exact, Infinity, qs.length >= 2 ? qs[0] : undefined);
     if (await rank(cands)) return { stop: true };
     const pe = prepare(cands, await genera);
-    if (hasExact(pe, q)) return done(await hitsOf(search(pe, q), true));
+    if (hasExact(pe, q)) return done(await hitsOf(search(pe, q)));
     // Nothing matches as typed: the near pass, as `search` runs it, only for a word of four letters or more.
     if (!qs.some((x) => x.length >= 4)) return done({ hits: [], total: 0 });
     const near = lightest(await Promise.all(held.map(nearBound)));
@@ -556,7 +549,7 @@ async function searchFromFilesOnce<T>(r: SearchReader<T>, q: string, n: number, 
     const cands = await read(w);
     if (await rank(cands)) return { stop: true };
     const hits = wholeHits(prepare(cands, await genera), q) ?? [];
-    if (hits.length) return done(await hitsOf(hits, true));
+    if (hits.length) return done(await hitsOf(hits));
   }
   // A trailing rank marker the hits may hold as a word ("cape var"): from its own light key, when anything has both.
   let full: 'none' | 'unknown' = 'unknown';

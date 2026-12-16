@@ -9,7 +9,6 @@
   import { searchedSentence, narrowSentence } from '$lib/ui/ref/searched';
   import { units } from '$lib/ui/units.svelte';
   import { addLeavesExample } from '$lib/ui/grow/example.svelte';
-  import { MOST_GROWN_LEAD, mostGrownCount } from '$core/grown-line';
   let { data } = $props();
   const fmt = (n: number) => n.toLocaleString('en-GB');
   const a = $derived(data.answer);
@@ -54,8 +53,6 @@
       <h2 class="sec" id="search-species-h">Species</h2>
       {#if said}<p class="note" id="search-said">{said}</p>{/if}
       {#if hits.length}
-        <!-- Round 264 (UX-3 110 A; the owner's answer of 14 December 2026): one line where a species grown ten times the first or more carries the name typed; the results keep their order. -->
-        {#if a.most && !data.at}<p class="note" id="search-most">{MOST_GROWN_LEAD}<a href="/species/{a.most.slug}"><i>{a.most.name}</i></a>{a.most.common ? ` (${a.most.common})` : ''}, {mostGrownCount(a.most)}.</p>{/if}
         <p class="count" role="status">{data.at ? `${fmt(data.at + 1)} to ${fmt(data.at + hits.length)} of ` : hits.length < total ? `${fmt(hits.length)} of ` : ''}{fmt(total)} species</p>
         <ul class="rows" id="search-hits">
           {#each hits as h (h.slug)}

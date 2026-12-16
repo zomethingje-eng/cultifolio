@@ -1,5 +1,8 @@
 # Plan: round 264, the size table's answers and the line above the search results
 
+**Shipped without the line (the owner, 16 December): see "The decision: the line held" below. What follows describes
+the line as built; it is kept on the branch `round-264-line`.**
+
 Round 264 was first built on 14 December 2026, before the owner's answers. This is the round rebuilt to match them
 (docs/TRIALS-264.md, "The owner's answers of 14 December (afternoon)" and the two items decided after). Nothing on a
 species page shows a size yet. What a reader sees change: the line above the search results, the first entry on
@@ -114,11 +117,17 @@ gate.
   two of the hand-off's three cases (christmas cactus is S. kautskyi's listed name, redwood is Acaciella glauca's), and
   growers' counts do not separate them. Nothing in the data tells a plant's own name from an alias a source gives it.
 
-### The decision
+### The decision: the line held
 
-Sent to the owner on 16 December 00:20 UTC (ux-handoff\reports\2026-12-16-round-264-trials.md): ship the line as built,
-since it never reorders, its words are true of the sources and name the count's source, and a misleading line costs a
-glance. Reversible, so under the 12-hour rule it went ahead at 12:20 UTC with no answer.
+Sent to the owner on 16 December 00:20 UTC (ux-handoff\reports\2026-12-16-round-264-trials.md) with the advice to
+ship it. The reviewer's reply 5 (about 13:50 UTC) advised holding it: on a reference whose claim is care with names, a
+line wrong for the reader four times in ten costs more trust than it earns. The owner held it (16 December): round 264
+ships the size row and the Corrections record without the line, and nothing of the line is drawn, sent or said.
+
+The line's code is kept on the branch `round-264-line` (5182b895), with the trial script. Before it goes anywhere, the
+reviewer's count: under "no line when the first result is itself grown more than 20 times", how many of the 389 lines
+remain, and in a fresh random 25 of them how many still mislead (two or fewer: ship with that rule; more: it stays out).
+The count goes to the owner first.
 
 The round also carries the day's data files the gate reads: src/lib/core/hybrids.json and /about/how's count (864
 hybrids after the daily run of 16 December, 845 nothospecies and 19 nothogenera) and scripts/species-added.txt.
