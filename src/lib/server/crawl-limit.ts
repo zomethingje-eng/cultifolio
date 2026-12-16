@@ -15,14 +15,26 @@
 
 /** The file, as served at /robots.txt. */
 export const ROBOTS_TXT =
-  'User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /browse/csv\nDisallow: /browse?\nDisallow: /region/*?\nDisallow: /genus/*?\nDisallow: /family/*?\nDisallow: /group/*?\nDisallow: /search?\nSitemap: https://cultifolio.com/sitemap.xml\n';
+  'User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /browse/csv\nDisallow: /browse?\nDisallow: /region/*?\nDisallow: /genus/*?\nDisallow: /family/*?\nDisallow: /group/*?\nDisallow: /search?\n\n' +
+  // Round 285 (the owner's decision of 16 December 2026, D25): Semrush's crawler, which reads pages for its customers'
+  // marketing reports and sends no reader, is kept out of everything. It keeps to robots.txt. Search engines and link
+  // previews are under the group above.
+  'User-agent: SemrushBot\nDisallow: /\n\n' +
+  'Sitemap: https://cultifolio.com/sitemap.xml\n';
 
 /** RFC 9309, section 2.2.2: the most specific (longest) matching rule decides; on a tie Allow wins; none matching allows. */
 export function allowed(txt: string, address: string): boolean {
   const rules: { allow: boolean; pat: string }[] = [];
+  // Only the rules of the group for every crawler (`User-agent: *`) are read: a group that names one crawler (round 285)
+  // says nothing of anyone else. Rules before any User-agent line are read as that group's, as the file was before.
+  let everyone = true;
+  let inAgents = false;
   for (const line of txt.split('\n')) {
+    const ua = /^User-agent:\s*(\S+)\s*$/i.exec(line.trim());
+    if (ua) { everyone = inAgents ? everyone || ua[1] === '*' : ua[1] === '*'; inAgents = true; continue; }
+    inAgents = false;
     const m = /^(Allow|Disallow):\s*(\S*)\s*$/i.exec(line.trim());
-    if (m && m[2]) rules.push({ allow: m[1].toLowerCase() === 'allow', pat: m[2] });
+    if (m && m[2] && everyone) rules.push({ allow: m[1].toLowerCase() === 'allow', pat: m[2] });
   }
   let best: { allow: boolean; len: number } | null = null;
   for (const r of rules) {
@@ -73,4 +85,41 @@ export function cloudListRefusal(retryAfter: number): Response {
     status: 429,
     headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'retry-after': String(retryAfter), 'x-robots-tag': 'noindex' }
   });
+}
+
+/**
+ * Round 285 (D25, 16 December 2026): the check Cloudflare makes in front of this site, as its rule is written there.
+ *
+ * Three samples of the live requests on 16 December found one scraper taking six tenths of the Worker's CPU time: real
+ * browsers driven through home connections (198 networks in 59 countries in five minutes), each asking a filtered view
+ * as a page of its own, sending every header a browser sends. The limit above does not see it (no cloud network), and
+ * nothing in a request tells it from a reader. So a page load of a filtered view is given Cloudflare's managed
+ * challenge: a WAF custom rule in the zone, made by the owner, not code in this Worker. This holds the rule's own words
+ * so that /about/privacy and the tests read them from one place: the paths are the list routes robots.txt keeps out
+ * with a query, less /search (a reader's first search is a page load) and less a move inside the app (a data request).
+ */
+export const EDGE_CHECK = {
+  /** The whole path. */
+  exact: ['/browse'],
+  /** A path under one of these. */
+  under: ['/genus/', '/family/', '/region/', '/group/'],
+  /** Never: a move inside the app asks the page's data at this address, and a script cannot answer a challenge. */
+  notEnding: '/__data.json',
+  /** The cookie Cloudflare sets in a browser that has passed. */
+  cookie: 'cf_clearance'
+} as const;
+
+/** The rule's expression, in Cloudflare's rules language, as it is entered in the zone (action: Managed Challenge). */
+export const EDGE_CHECK_EXPRESSION =
+  '(http.request.uri.query ne "" and (' +
+  [...EDGE_CHECK.exact.map((p) => `http.request.uri.path eq "${p}"`), ...EDGE_CHECK.under.map((p) => `starts_with(http.request.uri.path, "${p}")`)].join(' or ') +
+  `) and not ends_with(http.request.uri.path, "${EDGE_CHECK.notEnding}") and not cf.client.bot)`;
+
+/** Whether the rule above asks its check of this address (a verified crawler aside): the same test, for this site's tests. */
+export function edgeChecked(pathAndQuery: string): boolean {
+  const q = pathAndQuery.indexOf('?');
+  if (q < 0 || q === pathAndQuery.length - 1) return false;
+  const path = pathAndQuery.slice(0, q);
+  if (path.endsWith(EDGE_CHECK.notEnding)) return false;
+  return EDGE_CHECK.exact.some((p) => path === p) || EDGE_CHECK.under.some((p) => path.startsWith(p));
 }

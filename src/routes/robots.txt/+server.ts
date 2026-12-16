@@ -19,6 +19,8 @@ import { ROBOTS_TXT } from '$lib/server/crawl-limit';
  *   links to the next (`at`), so every query a crawler found was walked to its end. /search itself stays open.
  *   tests/unit/r254b-crawl-lists.test.ts fails on a list route that draws query links on its own path and is not kept
  *   out here.
+ * - Semrush's crawler from everything, in a group of its own (round 285, 16 December 2026): it reads pages for marketing
+ *   reports and sends no reader. Every other crawler is under the first group, as before.
  * The file's text is in $lib/server/crawl-limit (round 258), where the page hook reads the same rules for its limit on
  * cloud networks.
  */
