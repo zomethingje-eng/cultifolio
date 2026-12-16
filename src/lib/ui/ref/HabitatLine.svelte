@@ -53,8 +53,11 @@
     landFraction = null,
     spotPlace = null,
     page = null,
+    trust = null,
     back = '/'
   }: {
+    /** Round 269 (UX-5 4.1, point 4): the trust line under the tiles, as markup (`trustHtml`, every word escaped there), the page's to give. */
+    trust?: string | null;
     /** Round 265 (UX-3's round 109, item 1): the figures' source line links the page's record. */
     recordHref?: string | null;
     months: M[];
@@ -180,7 +183,7 @@
   const nm = $derived.by(() => {
     if (!six) return {} as Partial<Record<K, string>>;
     const out: Partial<Record<K, string>> = {};
-    if (six.rain.fog) out.rain = 'Fog and dew are not measured.';
+    // Round 269: fog, dew and shade are said once, in the trust line's fixed sentence.
     if (!six.light) out.light = 'Light: not in this page\'s figures.';
     if (!six.air.rh) out.air = 'Humidity: not in this page\'s figures.';
     // Round 178 (findings 69.3, 69.14): what the cold figure rests on, on the card itself.
@@ -330,7 +333,9 @@
       <!-- Round 256 (the UX hand-off's 93.2): each thing said once. The sentence's own words are the link to the records
            (a second link after it said "Placed to 30 km" or "From 7 records" again, and on a phone the note under it a
            third time), and the last link's words stand alone ("How" ran into the site's sentence below). -->
-      <p class="hrec">{#if records && cells}{#if coarse}The wild habitat&rsquo;s figures, from {n(records, 'record', 'records')} <a class="few" id="coarse-line" href="#coarse-records">placed only to within {coarse.km}&nbsp;km</a>, in {n(cells, 'area', 'areas')}.{:else if few}The wild habitat&rsquo;s figures, {#if fewHref}<a class="few" id="few-records-line" href={fewHref}>from {n(records, 'record', 'records')}</a>{:else}<span class="few">from {n(records, 'record', 'records')}</span>{/if} in {n(cells, 'grid cell', 'grid cells')}.{:else}The wild habitat&rsquo;s figures, from {n(records, 'record', 'records')} in {n(cells, 'grid cell', 'grid cells')}.{/if}{/if}
+      <!-- Round 269 (UX-5 4.1, point 4; amendment 6): the trust line, worded to what is true of each tile
+           (src/lib/ui/ref/trust-words.ts), from the species page. -->
+      <p class="hrec">{#if trust}{@html trust}{/if}
         {#each KEYS as k (k)}{@const line = k === 'cold' ? coldLine : nm[k]}{#if line}<span class="nmline">{' '}{line}</span>{/if}{/each}
         {' '}<a href={coarse ? '/about/how#coarse' : '/about/how#climate'}>How this is worked out</a>{#if recordHref}{' · '}<a href={recordHref} id="to-record">The record</a>{/if}</p>
       <!-- Round 186 (71.7): what the site is, once, where a visitor arriving on a species page reads it; /about says the same. -->
@@ -393,7 +398,7 @@
   @media print { .htap, .hsite { display: none; } }
   .htap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .nmline { display: none; }
-  .few { white-space: nowrap; }
+  .hrec :global(.few) { white-space: nowrap; }
   .hstate { padding: 22px 0 20px; }
   .nohead { margin: 0 0 6px; font-size: var(--fs-2xl); font-weight: 600; line-height: 1.2; }
   .hnone { margin: 0 0 6px; font-size: var(--fs-base); line-height: 1.5; color: var(--ink2); max-width: 66ch; }

@@ -151,7 +151,10 @@
       right: 1.75rem;
       top: 0.95rem;
       font-size: var(--fs-sm);
-      color: var(--ink2);
+      /* Round 269 (board 27): Close in the link's colour, underlined, as a control reads. */
+      color: var(--link);
+      text-decoration: underline;
+      text-underline-offset: 2px;
     }
     .sfold:not([open]) .cline {
       display: block;

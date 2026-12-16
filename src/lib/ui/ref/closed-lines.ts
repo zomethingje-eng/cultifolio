@@ -4,6 +4,10 @@
 // unit test checks none is one of those). Never cut: a long line wraps.
 
 export type LineInput = {
+  /** Round 269 (UX-5 4.2): the opening sentence of the Wikipedia quotation "What it is" holds, as quoted there. */
+  quote: string | null;
+  /** Round 269: Kew's description, its life form and climate in Kew's own words, where there is no quotation. */
+  kew: { lifeform?: string | null; climate?: string | null } | null;
   family: string | null;
   native: string[];
   /** Kew's words where it lists the plant only as a cultigen (' (as a cultigen)'), else empty (round 86, D1). */
@@ -24,7 +28,7 @@ export type LineInput = {
 
 /** The fields each section's rule reads (the hand-off's "by construction"). */
 export const READS = {
-  what: ['family', 'native', 'asCultigen'],
+  what: ['quote', 'kew', 'family', 'native', 'asCultigen'],
   cold: ['record'],
   year: ['seasonLead'],
   wild: ['native', 'asCultigen'],
@@ -40,6 +44,8 @@ export const READS = {
  * each, and that none is what a tile's face or a chip shows at a phone's width: `FACES`, `CHIPS`).
  */
 export const SOURCES: Record<keyof LineInput, string> = {
+  quote: 'excerpt?.text',
+  kew: 'd.distribution.kew',
   family: 'd.name.family',
   native: 'd.distribution.native',
   asCultigen: 'asCultigen',
@@ -69,14 +75,23 @@ export function nativeShort(native: string[]): string | null {
   return `${native.slice(0, 2).join(', ')} +${native.length - 2}`;
 }
 
+/** Kew's life form and climate, each quoted, where Kew gives them. */
+const kewWords = (k: LineInput['kew']): string | null => [k?.lifeform, k?.climate].map((t) => t?.trim()).filter(Boolean).map((t) => `“${t}”`).join(' · ') || null;
+
 export function closedLines(i: LineInput, temp: (c: number) => string) {
   const places = nativeShort(i.native);
   return {
-    what: [i.family, places ? `native to ${places}${i.asCultigen}` : 'native range not recorded by Kew'].filter(Boolean).join(' · ') || null,
+    // Round 269 (UX-5 4.2): the quotation's opening with its source after it; else Kew's description in Kew's words; else
+    // the family and where it is native, as before.
+    what: i.quote
+      ? `“${i.quote}” Wikipedia`
+      : kewWords(i.kew)
+        ? `${kewWords(i.kew)}, Kew's description`
+        : [i.family, places ? `native to ${places}${i.asCultigen}` : 'native range not recorded by Kew'].filter(Boolean).join(' · ') || null,
     cold: i.record ? [`Record low ${temp(i.record.lowC)}${i.record.year != null ? ` in ${i.record.year}` : ''}`, i.record.frost].filter(Boolean).join(' · ') : null,
     year: i.seasonLead,
     wild: places ? `Native to ${places}${i.asCultigen}` : 'Native range not recorded by Kew',
-    growing: i.site ? `Compared with ${i.site}` : 'No site set yet',
+    growing: i.site ? `Compared with ${i.site}` : 'No place set yet', // round 269: board 27's words (UX-5 7.2: a place, not a site)
     photos: i.photos ? `${n(i.photos)} photograph${i.photos === 1 ? '' : 's'}, each with its credit` : null,
     related: i.near
       ? `${n(i.near)} species with a similar habitat climate`

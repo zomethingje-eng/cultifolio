@@ -22,7 +22,8 @@ import { unitsFor } from '$lib/server/units';
 import { englishNames, generaOf, mergedNamesOf, wikiOf } from '$dossier/index-entry';
 import { addressGenus } from '$lib/ui/ref/notes';
 import { authorKey, plainlyAnother } from '$dossier/authors';
-import { regionSvg, mapPoints, mapFiles } from '$lib/map/still';
+import { regionSvg, worldSvg, mapPoints, mapFiles } from '$lib/map/still';
+import { cultigenOf } from '$core/cultigen';
 import { LABEL_AT } from '$lib/map/region-labels';
 import { unitName } from '$core/regions';
 import { drawOnce } from '$lib/server/drawn';
@@ -335,15 +336,24 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   // data. A move inside the app asks for the data alone (`isDataRequest`), and gets it all, as before: the page draws the
   // map from it, and the offline page and a tab of the build before read what they always did. Anything else that is not
   // plainly the page's HTML (a caller that does not say) gets the whole data too.
-  const regionMark = isDataRequest === false ? drawOnce(locals, 'region-map', describedBy(regionSvg(shown.distribution.boxes, points, shown.centroid, `Openly licensed records of ${shown.name.scientific}`, shown.distribution.native.filter((r) => r.box).map((r) => ({ name: unitName(r.name), box: r.box! })), true, LABEL_AT), 'records-caption')) : null; // tied to its caption (round eighty-four; B8); drawn near the viewport, its names on their own land (round eighty-six; outside review B's 4, review P's P1)
-  // A move inside the app's data names the files the two maps draw from too, for the service worker, which keeps them with
-  // a page it carries over an update (round eighty-six; review C's C4): the page's HTML names them in its markup.
+  // Round 269 (UX-5; the species page's first download): every map is drawn here, for the HTML and for a move inside the
+  // app alike, so the page's script carries no map drawing (`$lib/map/still`, its regions' table and the names' table,
+  // about 7.7 kB at the wire's compression). The page's own HTML gets each as a mark the hook fills (as above); a move
+  // inside the app's data gets each drawn whole under the same name, which the page puts in place with the same
+  // `{@html}`, and which a tab of the build before shows as it showed a mark's markup. The data still names the map
+  // files, for the service worker (round eighty-six).
+  const cultigenArea = cultigenOf((d.distribution as { kew?: { area?: string } }).kew?.area);
+  const labelled = shown.distribution.native.filter((r) => r.box).map((r) => ({ name: unitName(r.name), box: r.box! }));
+  const asHtml = isDataRequest === false;
+  const mapOf = (name: string, html: string): string | null => (asHtml ? drawOnce(locals, name, html) : html);
+  const regionMark = mapOf('region-map', describedBy(regionSvg(shown.distribution.boxes, points, shown.centroid, `Openly licensed records of ${shown.name.scientific}`, labelled, true, LABEL_AT), 'records-caption')); // tied to its caption (round eighty-four; B8); drawn near the viewport, its names on their own land (round eighty-six; outside review B's 4, review P's P1)
+  const worldMark = mapOf('world-map', describedBy(worldSvg(shown.distribution.boxes, shown.centroid, cultigenArea ? `Region of origin of ${shown.name.scientific}, a cultigen` : `Native range of ${shown.name.scientific}`, true), 'range-caption'));
   // Round 160 (the look hand-off's 54): a page with no photograph leads with its native range, the close-up with its open
   // records, in the photograph's place on the first screen; drawn now, not when it nears the view, and drawn once, as the
   // close-up below is. A page with a photograph draws none.
-  const leadMark = regionMark && !shown.photos.length && shown.distribution.boxes.length ? drawOnce(locals, 'lead-map', describedBy(regionSvg(shown.distribution.boxes, points, shown.centroid, `Native range of ${shown.name.scientific}, with its openly licensed records`, shown.distribution.native.filter((r) => r.box).map((r) => ({ name: unitName(r.name), box: r.box! })), false, LABEL_AT), 'leadmap-caption')) : null;
-  const map: { regionMark?: string; leadMark?: string; points?: typeof points; mapFiles?: string[] } = regionMark ? { regionMark, ...(leadMark ? { leadMark } : {}) } : { points, mapFiles: mapFiles(shown.distribution.boxes, points, shown.centroid) };
-  const sent = regionMark ? { ...shown, name: { ...shown.name, vernacular: shown.name.vernacular.filter((v) => v.source === 'Wikidata') } } : shown;
+  const leadMark = !shown.photos.length && shown.distribution.boxes.length ? mapOf('lead-map', describedBy(regionSvg(shown.distribution.boxes, points, shown.centroid, `Native range of ${shown.name.scientific}, with its openly licensed records`, labelled, false, LABEL_AT), 'leadmap-caption')) : null;
+  const map: { regionMark: string | null; worldMark: string | null; leadMark?: string; mapFiles?: string[] } = { regionMark, worldMark, ...(leadMark ? { leadMark } : {}), ...(asHtml ? {} : { mapFiles: mapFiles(shown.distribution.boxes, points, shown.centroid) }) };
+  const sent = asHtml ? { ...shown, name: { ...shown.name, vernacular: shown.name.vernacular.filter((v) => v.source === 'Wikidata') } } : shown;
   // Round 141 (GROWERS 36): the growers' live reports, one object read, in the HTML the server sends; null when it did
   // not answer, which the section says. The guide that covers the species most exactly, from the repo's guides.
   // Round 197 (the review hand-off's 79.3): the species' object and its genus's live reports by species asked together, each
@@ -420,9 +430,8 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
     /** A hybrid's parents' habitat figures, by page id, each read from its own page; null for one not read (round eighty-seven, stage 2). */
     parentPages,
     /**
-     * The open records' places (latitude, longitude), which the page draws its regional map from, in the browser and on the
-     * server, rather than carried as drawn (round seventy-seven); in a move inside the app's data only. The page's own HTML
-     * carries the map drawn and, in its data, the mark the map takes the place of (round eighty-three).
+     * The three maps, drawn here (round 269): in the page's own HTML a mark each, filled by the hook (round eighty-three);
+     * in a move inside the app's data each drawn whole, with the files they draw from for the service worker.
      */
     ...map,
     /** How many datasets the open records came from (the provenance line). */

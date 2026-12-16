@@ -100,13 +100,13 @@ describe('2. each map is tied to its caption', () => {
     it(`the range map and the records map name their captions, ${how}; no description names an element that is not there`, async () => {
       const locals: { drawn?: Map<string, string> } = {};
       const data = await speciesData('copiapoa-cinerea', isDataRequest, locals);
-      expect(isDataRequest ? 'points' in data : typeof data.regionMark === 'string').toBe(true);
+      expect(isDataRequest ? /<svg\b/.test(String(data.regionMark)) : /^<i data-drawn/.test(String(data.regionMark))).toBe(true); // round 269: a move's data carries the map drawn
       const m = await mount('src/routes/species/[slug]/+page.svelte', { data }, { answer: nothing });
       try {
         // The server's first page: its hook puts the markup the load kept in its mark's place (src/lib/server/drawn.ts).
         if (!isDataRequest) {
           const drawn = [...(locals.drawn ?? new Map<string, string>())].map(([mark, html]) => [/data-drawn="([^"]+)"/.exec(mark)![1], html]);
-          expect(drawn.map(([name]) => name)).toEqual(['region-map']);
+          expect(drawn.map(([name]) => name)).toEqual(['region-map', 'world-map']); // round 269: the range map too
           await m.page.evaluate((d) => { for (const [name, html] of d) document.querySelector(`[data-drawn="${name}"]`)!.outerHTML = html; }, drawn);
         }
         const maps = await mapsTo(m.page);

@@ -128,19 +128,30 @@ describe('r83w 2: the species page\'s data, for its HTML and for a move inside t
     expect((drawn!.match(/<path d="M/g) ?? []).length).toBe(52);
     expect(data.d.name.vernacular).toEqual([VERNACULAR[1]]); // base: all three
   });
-  it('a move inside the app (its data alone): the points and every common name, no mark, nothing drawn, as before', async () => {
+  // Round 269 (UX-5; the species page's first download): a move inside the app's data carries the maps drawn, not the
+  // points the page drew them from, so the page's script carries no map drawing. On da54ee79 the two tests below FAILED:
+  // the data carried the 52 points and no map.
+  it('a move inside the app (its data alone): each map drawn whole, the map files, every common name, no points, no mark', async () => {
     const { data, locals } = await pageOf(true);
-    expect(data.points.length).toBe(52);
-    expect(data).not.toHaveProperty('regionMark');
+    expect(data).not.toHaveProperty('points');
+    const html = await pageOf(false);
+    const drawn = html.locals.drawn!;
+    // The very maps the page's own HTML carries: the same function of the same page, under the same names.
+    expect(data.regionMark).toBe(drawn.get(html.data.regionMark));
+    expect(data.worldMark).toBe(drawn.get(html.data.worldMark));
+    expect((data.regionMark.match(/<path d="M/g) ?? []).length).toBe(52);
+    expect(data.worldMark).toContain('aria-describedby="range-caption"');
+    expect(data.mapFiles.length).toBeGreaterThan(0);
     expect(data.d.name.vernacular).toEqual(VERNACULAR);
     expect(locals.drawn).toBeUndefined();
   });
-  it('a caller that does not say which: the whole data, as before', async () => {
+  it('a caller that does not say which: the whole data, the maps drawn', async () => {
     const { data } = await pageOf(undefined);
-    expect(data.points.length).toBe(52);
+    expect(data).not.toHaveProperty('points');
+    expect((data.regionMark.match(/<path d="M/g) ?? []).length).toBe(52);
     expect(data.d.name.vernacular.length).toBe(3);
   });
-  // The page draws from the points when it has them, else holds the mark the server's map stands in: tests/unit/
+  // The page puts each map in place whether it holds the map or the mark the server's map stands in: tests/unit/
   // r85q-guards.test.ts 2 mounts the page both ways and finds the map, tied to its caption (round eighty-five; this read
   // the page's source, outside review A23).
 });

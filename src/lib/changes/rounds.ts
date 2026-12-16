@@ -152,6 +152,16 @@ export const ROUNDS: readonly Round[] = [
     ]
   },
   {
+    n: 269,
+    date: '2026-12-15',
+    reader: "A species page says what the plant is and where it is native under its name, and what its six figures rest on.",
+    lines: [
+      'Under the common names, Kew\'s word for the plant\'s form and its native regions; under the six figures, how many wild records and cells they come from, and which figure is at one spot.',
+      'A row under the figures compares the plant with where you grow it. On a phone the trail stays one line, so nothing under it moves as your plants are read.',
+      'The year\'s table colours each column as its measure, and "What it is", closed, opens with the Wikipedia quotation or Kew\'s description.'
+    ]
+  },
+  {
     n: 268,
     date: '2026-12-15',
     reader: 'A calmer look: a paper ground, headings in a serif, one style for buttons, fields and labels, and plainer words across the site.',

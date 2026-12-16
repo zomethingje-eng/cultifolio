@@ -8,13 +8,13 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { closedLines, nativeShort, READS, SOURCES, FACES, CHIPS, type LineInput } from '../../src/lib/ui/ref/closed-lines';
 
-const base: LineInput = { family: 'Welwitschiaceae', native: ['Angola', 'Namibia'], asCultigen: '', record: { lowC: -3.2, year: 1987, frost: 'frost on about 2 nights a year' }, seasonLead: 'Rain falls in February and March', site: null, photos: 12, near: 4, genus: 'Welwitschia', siblings: 0, otherNames: 2, registers: 6, works: 30, firstDecade: 1860 };
+const base: LineInput = { quote: null, kew: null, family: 'Welwitschiaceae', native: ['Angola', 'Namibia'], asCultigen: '', record: { lowC: -3.2, year: 1987, frost: 'frost on about 2 nights a year' }, seasonLead: 'Rain falls in February and March', site: null, photos: 12, near: 4, genus: 'Welwitschia', siblings: 0, otherNames: 2, registers: 6, works: 30, firstDecade: 1860 };
 const t = (c: number) => `${c.toFixed(1)} °C`;
 
 describe('r265c closed lines', () => {
   it('each rule reads only its listed fields: changing any other field leaves its line as it was', () => {
     const keys = Object.keys(base) as (keyof LineInput)[];
-    const alt: Record<keyof LineInput, unknown> = { family: 'Other', native: ['Chile'], asCultigen: ' (as a cultigen)', record: { lowC: 1, year: 2001, frost: null }, seasonLead: 'Dry all year', site: 'Leeds', photos: 1, near: 0, genus: 'Other', siblings: 3, otherNames: 0, registers: 1, works: 0, firstDecade: null };
+    const alt: Record<keyof LineInput, unknown> = { quote: 'Welwitschia is a monotypic genus.', kew: { lifeform: 'subshrub', climate: 'desert or dry shrubland' }, family: 'Other', native: ['Chile'], asCultigen: ' (as a cultigen)', record: { lowC: 1, year: 2001, frost: null }, seasonLead: 'Dry all year', site: 'Leeds', photos: 1, near: 0, genus: 'Other', siblings: 3, otherNames: 0, registers: 1, works: 0, firstDecade: null };
     const before = closedLines(base, t);
     for (const [sec, reads] of Object.entries(READS) as [keyof typeof READS, readonly string[]][]) {
       for (const k of keys.filter((x) => !reads.includes(x))) {
@@ -49,7 +49,15 @@ describe('r265c closed lines', () => {
     expect(l.wild).toBe('Native range not recorded by Kew');
     expect(l.cold).toBeNull();
     expect(l.registers).toBe('no other name · 6 registers');
-    expect(l.growing).toBe('No site set yet');
+    expect(l.growing).toBe('No place set yet'); // round 269: board 27's words (UX-5 7.2)
+  });
+
+  // Round 269 (UX-5 4.2): "What it is" shows the quotation's opening with "Wikipedia" after it, or Kew's description where
+  // there is none. On da54ee79 this FAILED: the line was the family and the native range whatever the section held.
+  it('What it is: the quotation, else Kew\'s description, else the family and range', () => {
+    expect(closedLines({ ...base, quote: 'Welwitschia is a monotypic genus.' }, t).what).toBe('“Welwitschia is a monotypic genus.” Wikipedia');
+    expect(closedLines({ ...base, kew: { lifeform: 'subshrub', climate: 'desert or dry shrubland' } }, t).what).toBe("“subshrub” · “desert or dry shrubland”, Kew's description");
+    expect(closedLines({ ...base, kew: { lifeform: ' ', climate: null } }, t).what).toBe('Welwitschiaceae · native to Angola and Namibia');
   });
 
   it('the lines as written', () => {

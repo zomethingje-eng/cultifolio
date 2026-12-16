@@ -16,6 +16,7 @@ import { describe, it, expect } from 'vitest';
 import HabitatLine from '$lib/ui/ref/HabitatLine.svelte';
 import Term from '$lib/ui/ref/Term.svelte';
 import { TERMS } from '$lib/ui/ref/terms';
+import { trustHtml } from '$lib/ui/ref/trust-words';
 
 const months = Array.from({ length: 12 }, (_, i) => ({ tmax: 25 + (i % 3), tmin: 8 + (i % 4), precipMm: 10 + i, dli: 20 + i }));
 const draw = async (props: Record<string, unknown>) => {
@@ -26,10 +27,12 @@ const text = (h: string) => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim
 
 describe('r103c: the habitat in short', () => {
   it('with a climate: the records and cells under the figures, with "How"', async () => {
-    const h = await draw({ months, extremes: { minP01: -2.5 }, records: 521, cells: 48 });
-    expect(text(h)).toContain('The wild habitat’s figures, from 521 records in 48 grid cells.');
+    // Round 269 (UX-5 4.1, point 4): the line is the server's markup (trust-words.ts), worded to what each tile is.
+    const trust = trustHtml({ records: 521, cells: 48, wild: true, few: false, coarse: null, spot: { years: 44 }, ground: 'range' });
+    const h = await draw({ months, extremes: { minP01: -2.5 }, records: 521, cells: 48, trust });
+    expect(text(h)).toContain('From 521 wild records in 48 grid cells. The cold figure is at one typical spot, over 44 years. The others are taken across the cells. Fog, dew and shade are not measured.');
     // Round 186: the line that says what the site is stands between them (the review hand-off's 71.6).
-    expect(text(h)).toMatch(/48 grid cells\..* How this is worked out Cultifolio is a free plant reference\..* Tap a figure for its range, its working and its day read\./);
+    expect(text(h)).toMatch(/not measured\..* How this is worked out Cultifolio is a free plant reference\..* Tap a figure for its range, its working and its day read\./);
     // Round 256 (the UX hand-off's 93.2): no link's whole text is "How" (it read on into the site's sentence below).
     expect(h).not.toMatch(/>How<\/a>/);
     expect(h).toContain('href="/about/how#climate"');

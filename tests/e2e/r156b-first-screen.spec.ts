@@ -67,8 +67,8 @@ test('r156b 4: the "not measured" and "not read" lines are outside any fold at b
   for (const w of [1280, 390]) {
     await page.setViewportSize({ width: w, height: 900 });
     await page.goto(PAGE); await ready(page);
-    for (const t of ['Fog and dew are not measured.']) {
-      const el = page.locator('section.hline').getByText(t, { exact: true }).filter({ visible: true }).first();
+    for (const t of ['Fog, dew and shade are not measured.']) { // round 269: the trust line's last sentence (was "Fog and dew are not measured.", under the rain card)
+      const el = page.locator('section.hline .hrec').filter({ hasText: t }).filter({ visible: true }).first();
       await expect(el, `${w}: ${t}`).toBeVisible();
       expect(await el.evaluate((e) => !!e.closest('details')), `${w}: ${t}`).toBe(false);
     }

@@ -9,7 +9,8 @@
  *   yearly lows; the frost count as the page words it.
  * - Heat: the warmest month's mean daily high, its 10th to 90th percentile; the hottest day in 100 (`maxP99`).
  * - Rain: the year's rain, its 10th to 90th percentile across the range; the months under 5 mm, as the Rain fold counts
- *   them (`sheet.ts`); "Fog and dew are not measured" where the year's rain is under the rain rule's 120 mm.
+ *   them (`sheet.ts`); `fog` where the year's rain is under the rain rule's 120 mm (round 269: the card no longer says
+ *   so; the trust line under the six says "Fog, dew and shade are not measured." on every page).
  * - Light: the lowest to the highest month's DLI, under open sky.
  * - Air: the lowest to the highest month's humidity, dryness of the air (VPD) and wind; how much cooler the nights are
  *   than the days, lowest to highest month.

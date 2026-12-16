@@ -13,6 +13,7 @@
   import { myMonthsShift } from '$climate/my-months';
   import UnitSwitch from '$lib/ui/ref/UnitSwitch.svelte';
   import HabitatLine from '$lib/ui/ref/HabitatLine.svelte';
+  import CompareRow from '$lib/ui/ref/CompareRow.svelte';
   import { sixPropsOf } from '$lib/ui/ref/six-props';
   import { SPAN_WORDS } from '$climate/small-scale';
   import Term from '$lib/ui/ref/Term.svelte';
@@ -35,6 +36,8 @@
   import { growing, plantSlug } from '$lib/browse/lens';
   import { localDateOf, changedSince } from '$core/dates';
   import { elevationOf } from '$lib/ui/ref/six-answers';
+  import { identityHtml } from '$lib/ui/ref/identity-words';
+  import { trustHtml } from '$lib/ui/ref/trust-words';
   import { usdaOfShown } from '$dossier/hardiness';
   import { commonOf, speciesTitle, speciesDescription, climateOnlyDescription, noClimateDescription, brandTitle, tileCredit, detailSentence, creditParts, groupLine, OG_ALT, shownAttribution } from '$lib/ui/ref/head';
   import { plantHref } from '$lib/db/links';
@@ -77,7 +80,6 @@
   import HemiChoice from '$lib/ui/HemiChoice.svelte';
   import { temp, deltaT, rain, tempUnit, rainUnit, cToF, mmToIn, fixed, ruleRain } from '$core/units';
   import { FOG_RAIN_MM } from '$lib/ui/ref/six-answers';
-  import { worldSvg, regionSvg, type LabelAt } from '$lib/map/still';
   import { drawNear, drawAll, keepForOffline } from '$lib/map/near';
   import { fewRecords, fewRecordsSentence } from '$core/few-records';
   import { coarseSentence } from '$core/coarse';
@@ -101,26 +103,13 @@
   /** Kew's words where it lists the plant only as a cultigen (round eighty-six; review D's D1): the region is never said as native alone. */
   const cultigen = $derived(cultigenOf((d.distribution as { kew?: { area?: string } }).kew?.area));
   const asCultigen = $derived(asCultigenWords(cultigen));
-  // The two maps, drawn here from the page's own data (round seventy-seven): the load carried them drawn, beside the
-  // range and the points they are drawn from, so each was in the page twice, once in the markup and once in its data.
-  // Each map tied to its caption, the caption its description for a screen reader (round eighty-four; B8).
-  // Both maps are drawn when they near the viewport (`defer`, $lib/map/near; round eighty-six, outside review B's 4): their
-  // files are no longer fetched while a phone is still fetching the lead photograph, three screens above them.
-  const worldMap = $derived(describedBy(worldSvg(d.distribution.boxes, d.centroid, cultigen ? `Region of origin of ${d.name.scientific}, a cultigen` : `Native range of ${d.name.scientific}`, true), 'range-caption'));
-  // The close-up names the page's own native regions where they fall in its frame, with a scale bar and a light graticule (round eighty-two; the independent review's 12).
-  // The page's own HTML carries it drawn, and its data only a mark in its place (round eighty-three; $lib/server/drawn):
-  // the mark is what the browser's copy holds, and Svelte keeps the server's markup for it. A move inside the app carries
-  // the records' places, and the map is drawn from them here.
-  // Where the close-up may write its regions' names (round eighty-six; review P's P1): a table the page's script does not
-  // carry, loaded when a move inside the app draws a close-up here; until then, and if it cannot be loaded (offline before
-  // it was ever loaded), the map is drawn without the names, which are listed beside it.
-  let labelAt: LabelAt | undefined = $state();
-  $effect(() => {
-    if (data.points && !labelAt) import('$lib/map/region-labels').then((m) => (labelAt = m.LABEL_AT), () => { /* drawn without the names */ });
-  });
-  const regionMap = $derived(data.points ? describedBy(regionSvg(d.distribution.boxes, data.points, d.centroid, `Openly licensed records of ${d.name.scientific}`, d.distribution.native.filter((r) => r.box).map((r) => ({ name: unitName(r.name), box: r.box! })), true, labelAt), 'records-caption') : (data.regionMark ?? ''));
-  // Round 160: the native range in the photograph's place on a page with none (the server's drawing, or drawn here from the data on a move inside the app).
-  const leadMap = $derived(!d.photos.length && d.distribution.boxes.length ? ((data as { leadMark?: string }).leadMark ?? (data.points ? describedBy(regionSvg(d.distribution.boxes, data.points, d.centroid, `Native range of ${d.name.scientific}, with its openly licensed records`, d.distribution.native.filter((r) => r.box).map((r) => ({ name: unitName(r.name), box: r.box! })), false, labelAt), 'leadmap-caption') : null)) : null);
+  // The three maps (the native range, the close-up of the records, and the close-up in the photograph's place on a page
+  // with none), each drawn by the server (round 269; +page.server.ts): in the page's own HTML a mark the hook fills, which
+  // Svelte keeps as the server drew it (round eighty-three), and in a move inside the app's data the map itself. The
+  // page's script carries no map drawing: about 7.7 kB of its first download (the species page's ceiling).
+  const worldMap = $derived(data.worldMark ?? '');
+  const regionMap = $derived(data.regionMark ?? '');
+  const leadMap = $derived(!d.photos.length && d.distribution.boxes.length ? (data.leadMark ?? null) : null);
   let maprow: HTMLDivElement | undefined = $state();
   // Drawn again for each page the row shows (a move inside the app draws new maps into the same row).
   $effect(() => {
@@ -231,6 +220,18 @@
   const few = $derived(fewRecords(d.climate as { status: string; records?: number; cells?: number }));
   /** A climate from records placed only to within 30 km (round 108; `$core/coarse`): marked on the strip, said in the Climate section. */
   const coarse = $derived(d.climate.status === 'ok' ? (d.climate.coarse ?? null) : null);
+  // Round 269 (UX-5 4.1, points 1 and 4; amendments 5 to 7): the identity line under the names and the trust line under the
+  // six, from the page's own record (src/lib/ui/ref/identity-words.ts, trust-words.ts), every word escaped there.
+  const identity = $derived(identityHtml({ lifeform: (d.distribution as { kew?: { lifeform?: string | null } }).kew?.lifeform, native: d.distribution.native.map((r) => unitName(r.name)), cultigen }));
+  const trust = $derived(d.climate.status === 'ok' ? trustHtml({
+    records: d.climate.records,
+    cells: d.climate.cells,
+    wild: !!d.distribution.native.length && d.occurrences.rangeTested !== false && !cultigen,
+    few: !!few,
+    coarse,
+    spot: d.climate.extremes?.minP01 != null ? { years: d.climate.extremes.years ?? null } : null,
+    ground: d.climate.elevationRange ? 'range' : elevationOf(d.climate.src.elevation) != null ? 'cell' : 'none'
+  }) : null);
   // Round eighty-six (the plan's B16): a range Kew gives only as a level-2 region or a continent ("Mexico"), said as Kew's.
   const wide = $derived(wideRange(d.distribution as Parameters<typeof wideRange>[0]));
   // Kew's own words for where the plant grows (WCVP's geographic_area; round eighty-six, review D2), where a build gave them.
@@ -765,6 +766,8 @@
   const lines = $derived(
     closedLines(
       {
+        quote: excerpt?.text ? cutSentences(excerpt?.text, 1).head || null : null,
+        kew: d.distribution.kew ?? null,
         family: d.name.family ?? null,
         native: d.distribution.native.map((r) => unitName(r.name)),
         asCultigen,
@@ -957,6 +960,9 @@
         {#if common.length}{common.slice(0, 3).join(' · ')}{#if common.length > 3}{' '}<span class="restnames" id="names-rest" hidden={!namesOpen}>· {common.slice(3).join(' · ')}</span>{' '}<button type="button" class="linkish" aria-expanded={namesOpen} aria-controls="names-rest" onclick={() => (namesOpen = !namesOpen)}>{namesOpen ? 'fewer' : `${common.length - 3} more`}</button>{/if}{/if}
         {#if d.name.status === 'synonym' && d.name.acceptedName}· <span class="pill w">synonym of {d.name.acceptedName}</span>{:else if d.name.status !== 'accepted'}· <span class="pill">{d.name.status}</span>{/if}
       </p>{/if}
+      <!-- Round 269 (UX-5 4.1, point 1; amendment 7): the identity line, Kew's life form and the native regions, from
+           src/lib/ui/ref/identity-words.ts. -->
+      {@html identity ?? ''}
       <!-- Its other names, as the record holds them; the whole list under Names and registers (round eighty-seven). -->
       {#if (gbifOwn && d.name.gbif) || synonyms.length}<p class="also">Also called {#if gbifOwn && d.name.gbif}<i class="sciname">{d.name.gbif.scientific}</i> (GBIF's name){#if synonyms.length}{', '}{/if}{/if}{#each synonyms.slice(0, 2) as n, i (n)}{i ? ', ' : ''}<i class="sciname">{n}</i>{/each}{#if synonyms.length > 2}, and <a href="#s-registers">{synonyms.length - 2} more</a>{/if}.</p>{/if}
       <!-- Round 115 (SPECIES 18 b): the page's classes as chips, each only where the page holds it (never "none"). Köppen
@@ -976,19 +982,16 @@
     <div class="sixw">
       {#if glance}
         <!-- Round 194: the six's figures by one reading of the record (`sixPropsOf`), as the front page draws its lead's. -->
-        <HabitatLine {...sixPropsOf(d)!} recordHref="#s-facts" back="/species/{d.slug}" year={sheet.year} {readerLat} units={u} fewHref="#few-records" href="#s-climate" coldHref={extremesShown ? '#hardiness' : '#s-climate'} />
+        <HabitatLine {...sixPropsOf(d)!} trust={trust} recordHref="#s-facts" back="/species/{d.slug}" year={sheet.year} {readerLat} units={u} fewHref="#few-records" href="#s-climate" coldHref={extremesShown ? '#hardiness' : '#s-climate'} />
       {:else}
         <!-- No habitat climate: the band says the state and why, in the Climate section's words (round 103; rule 2). -->
         <HabitatLine months={[]} units={u} state={d.climate.status === 'pending' ? 'pending' : 'none'} why={climWhy} genus={genusClimate} />
       {/if}
     </div>
     {#if glance}
-      <!-- Round 265 (UX-3's round 109, item 2): one row under the units switch, every width, to Cultivation. Two lines from the
-           first paint; only its words change when the reader's place and plants are read. -->
-      <div class="cmprow" id="compare-row">
-        <a class="cmpmain" href="#s-cultivation">Compare with where you grow</a>
-        {#if growingN}<a class="cmpsub cmpmine" href="/plants?q={encodeURIComponent(d.name.scientific)}">You grow {growingN === 1 ? 'one' : growingN} of these ›</a>{:else if placeLine}<span class="cmpsub">{placeLine.short}</span>{:else}<span class="cmpsub">Outdoors, a greenhouse, a windowsill or under lights</span>{/if}
-      </div>
+      <!-- Round 265 (UX-3's round 109, item 2): one row under the units switch, every width, to Cultivation. Round 269 (UX-5 4.1,
+           point 5): its own component, and on a phone before the brief (board 27). -->
+      <div class="cmpw"><CompareRow growing={growingN} plantsHref="/plants?q={encodeURIComponent(d.name.scientific)}" place={placeLine?.short ?? null} /></div>
     {/if}
   {/if}
   <div class="lead">
@@ -1594,7 +1597,7 @@
   /* Round 156 (the look hand-off's 50): the first screen. A phone: the photograph, the name card, the six, then the brief
      and the actions. A desktop: the photograph at the left over two rows, the name card and then the brief and actions at
      the right, the six across the width under both. */
-  .top { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'hero' 'card' 'six' 'lead'; margin-top: 18px; }
+  .top { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'hero' 'card' 'six' 'cmp' 'lead'; margin-top: 18px; }
   .top > .hero { grid-area: hero; min-width: 0; }
   .top > .idcard { grid-area: card; min-width: 0; }
   .top > .sixw { grid-area: six; min-width: 0; margin: 18px 0 0; }
@@ -1602,8 +1605,8 @@
   /* Round 186 (the review hand-off's 71.9): the two columns from 701 px, the photograph 320 px wide to 859 px. Between the
      phone's cap and the desktop's columns an upright tablet opened on one photograph 540 to 580 px tall, the name under it. */
   @media (min-width: 701px) and (max-width: 859.98px) {
-    .top { grid-template-areas: 'card' 'lead' 'six'; margin-top: 20px; }
-    .top.withhero { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); grid-template-areas: 'hero card' 'hero lead' 'six six'; grid-template-rows: auto 1fr auto; column-gap: 28px; align-items: start; }
+    .top { grid-template-areas: 'card' 'lead' 'six' 'cmp'; margin-top: 20px; }
+    .top.withhero { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); grid-template-areas: 'hero card' 'hero lead' 'six six' 'cmp cmp'; grid-template-rows: auto 1fr auto; column-gap: 28px; align-items: start; }
     .top > .sixw { margin-top: 22px; }
   }
   /* Round 221, fixed after merge6's gate f: the photograph 460 px and the gap 40 (were 500 and 48), so the name card's
@@ -1611,9 +1614,9 @@
      list ✓" with "See the list ›" once on) took a second line, and in WebKit the name with its author a second line too,
      and the six ended at 933 px of a 1280 × 900 window (r156b 1). */
   @media (min-width: 860px) {
-    .top { grid-template-areas: 'card' 'lead' 'six'; margin-top: 26px; }
-    .top.withhero { grid-template-columns: minmax(0, 460px) minmax(0, 1fr); grid-template-areas: 'hero card' 'hero lead' 'six six'; grid-template-rows: auto 1fr auto; column-gap: 40px; align-items: start; }
-    .top > .sixw { margin-top: 30px; }
+    .top { grid-template-areas: 'card' 'lead' 'six' 'cmp'; margin-top: 26px; }
+    .top.withhero { grid-template-columns: minmax(0, 460px) minmax(0, 1fr); grid-template-areas: 'hero card' 'hero lead' 'six six' 'cmp cmp'; grid-template-rows: auto 1fr auto; column-gap: 40px; align-items: start; }
+    .top > .sixw { margin-top: 20px; } /* Round 269: 30 px until the identity line took a line of the name card */
   }
   /* The photograph: 4 to 3 and covering its box, a 10 px corner, the count of photographs on it, its credit on one line. */
   .hero.photo:not(.failed) { margin: 0; background: none; }
@@ -1659,6 +1662,15 @@
   :global(html:not([data-grows-this])) .yougrow1.hint { display: none; }
   .yougrow1 .accno { font-weight: 400; font-variant-numeric: tabular-nums; }
   @media (max-width: 700px) { .gchip .gl { display: none; } .gchip .gs { display: inline; } }
+  /* Round 269 (UX-5 4.2; the retry-pass of r67v V1): on a phone the trail is one line whatever lands in it. The "You grow"
+     chip, drawn once the collection opens, wrapped it to two lines at 390 px and moved the actions 34 px; now the family and
+     genus give way first (cut with an ellipsis, still a link), then the chip's numbers, and the line keeps its height. */
+  @media (max-width: 700px) {
+    .spcrumb { flex-wrap: nowrap; }
+    .spcrumb .trail { flex: 0 10 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .spcrumb .yougrow1 { flex: 0 1 auto; min-width: 0; flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
+    .spcrumb .gchip { flex: none; }
+  }
   .cultgrow { margin: 12px 0 0; font-size: var(--fs-md); }
   .writesites { margin: 12px 0 0; color: var(--ink2); }
   /* The name card. */
@@ -1668,11 +1680,11 @@
   .idcard h1.sci { margin: 6px 0 8px; font-size: var(--fs-name); line-height: 1.08; }
   .idcard .vern { margin: 0 0 4px; font-size: var(--fs-lg); line-height: 1.4; color: var(--ink2); }
   .also { margin: 0; font-size: var(--fs-md); color: var(--ink3); }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
   .chip { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 14px; border: 1px solid var(--rule); border-radius: 999px; background: var(--card-bg); font-size: var(--fs-sm); color: var(--ink2); }
   .idcard .pills { margin-top: 10px; }
   /* The brief and the actions, under the name card on a desktop and under the six on a phone. */
-  .brief { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--rule); }
+  .brief { margin: 18px 0 0; padding-top: 18px; border-top: 1px solid var(--rule); }
   .brieftext { max-width: 66ch; font-size: var(--fs-base); line-height: 1.6; }
   .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin: 18px 0 0; min-width: 0; }
   .acts :global(.btn) { white-space: normal; max-width: 100%; }
@@ -1692,14 +1704,21 @@
     .hero.failed { aspect-ratio: auto; height: clamp(200px, 30.8vh, 300px); border-radius: 0; }
     .hero.photo:not(.failed) .cred { padding: 0 16px; margin-top: 6px; }
     .phpill { right: 10px; bottom: 10px; }
-    .idcard { margin-top: 12px; }
-    .idcard h1.sci { margin: 2px 0 4px; }
+    .idcard { margin-top: 8px; } /* round 269: 12 px, and the name's 4 px under it, until the identity line */
+    .idcard h1.sci { margin: 2px 0 2px; }
     .idcard .vern { font-size: var(--fs-md); }
-    .chips { margin-top: 10px; gap: 6px; }
+    .chips { margin-top: 6px; gap: 6px; }
     .chip { min-height: 30px; padding: 0 10px; }
     .chip-kop { display: none; }
     .also { display: none; }
-    .top > .sixw { margin-top: 12px; }
+    .top > .sixw { margin-top: 6px; }
+  }
+  /* Round 269: on the narrowest phones (320 px) the identity line takes two lines; the name card's gaps give 6 px more back so
+     the six's first row still begins above the tab bar at 320 × 568 (r85e 1). */
+  @media (max-width: 360px) {
+    .idcard { margin-top: 6px; }
+    .idcard h1.sci { margin: 0 0 2px; }
+    .chips { margin-top: 4px; }
   }
   /* "On this page": the acts set apart by a thin rule. */
   nav.tabs .otp { color: var(--ink3); font-size: var(--fs-sm); display: inline-flex; align-items: center; margin-right: 6px; white-space: nowrap; flex: none; }
@@ -1964,7 +1983,7 @@
     .acc .body { border-top: 0; }
     /* Round 186 (the review hand-off's 71.15): the photograph about 300 px wide beside the name, its credit under it, at
        any paper width; A4's 794 px drew it across the page, about 60% of page one. */
-    .top.withhero { display: grid; grid-template-columns: 300px minmax(0, 1fr); grid-template-areas: 'hero card' 'hero lead' 'six six'; grid-template-rows: auto 1fr auto; column-gap: 24px; align-items: start; }
+    .top.withhero { display: grid; grid-template-columns: 300px minmax(0, 1fr); grid-template-areas: 'hero card' 'hero lead' 'six six' 'cmp cmp'; grid-template-rows: auto 1fr auto; column-gap: 24px; align-items: start; }
     .hero.photo:not(.failed) { margin: 0; }
     .phbox { aspect-ratio: 4 / 3; height: auto; border-radius: var(--r-card); }
     .phpill { display: none; }
@@ -1981,22 +2000,20 @@
   @media (max-width: 700px) {
     .quietline { display: block; margin: 0; padding: 12px 0; color: var(--ink2); font-size: var(--fs-sm); }
     .gfold.quiet, .cfold.quiet, .litquiet { display: none; }
-    .gopen { display: block; border: 1px solid var(--rule); border-radius: var(--r-ctl); padding: 12px 14px; margin-top: 8px; }
+    /* Round 269 (board 27): the guide card, a card with the green rule at its left, its kind in small capitals. */
+    .gopen { display: block; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--r-card); background: var(--card-bg); padding: 12px 14px; margin-top: 8px; }
     :global(.gfold > details.sfold[open] ~ .gopen) { display: none; }
     .gopen p { margin: 0 0 6px; }
-    .gcov { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink2); }
-    .gtitle { font-weight: 600; }
+    .gcov { font-family: var(--ui); font-size: var(--fs-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); }
+    .gtitle { font-family: var(--serif); font-size: var(--fs-lg); font-weight: 400; }
   }
   /* Round 265 (item 7): the record's card. */
   .rc1 { margin: 0 0 6px; font-weight: 600; }
   .species :global(.fcard p) { margin: 0 0 6px; }
-  /* Round 265 (item 2): the compare row; the whole row goes to Cultivation, the plants' line to My plants above it. */
-  .cmprow { position: relative; display: grid; gap: 2px; margin: 12px 0 0; padding: 10px 40px 10px 14px; border: 1px solid var(--rule); border-radius: var(--r-ctl); min-height: calc(2 * 1.45em + 20px); align-content: center; }
-  .cmprow::after { content: '›'; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--ink3); font-size: 1.25rem; }
-  .cmpmain { font-weight: 600; color: var(--ink); text-decoration: none; }
-  .cmpmain::after { content: ''; position: absolute; inset: 0; } /* the whole row is the link's target (r247b reads ::after) */
-  .cmpsub { color: var(--ink2); font-size: var(--fs-sm); line-height: 1.45; }
-  .cmpmine { position: relative; z-index: 1; }
+  /* Round 269 (UX-5 4.1): the compare row (CompareRow.svelte) under the units, before the brief on a phone. */
+  .top > .cmpw { grid-area: cmp; min-width: 0; }
+  /* Round 269 (UX-5 4.1): the identity line, small and on one line where it fits, so the six stay on the first screen. */
+  .idcard :global(.ident) { margin: 2px 0 0; font-size: var(--fs-sm); line-height: 1.4; color: var(--ink2); }
   /* Round 265 (item 3): the brief's "more", under 700 px only. */
   .briefmore { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
   .briefml { display: none; }

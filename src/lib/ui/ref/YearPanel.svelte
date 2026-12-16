@@ -564,7 +564,7 @@
   <p class="small muted" class:sr={view === 'chart'} id="bymonth-what">Each cell: the month's median across the habitat's grid cells and, under it where it differs, the 10th to 90th percentile across them.{#if yours} <span class="ycap" id="yours-caption">{yours.who === 'Yours' ? 'Yours' : yours.who}: {yours.src}.</span>{/if}</p>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div class="scroll-x" class:cue={view === 'table'} class:end={atEnd} class:sr={view === 'chart'} bind:this={scroller} onscroll={measure} tabindex={view === 'table' ? 0 : -1} role="region" aria-label="Habitat climate by month">
-    <table class="wx bymonth" aria-describedby="bymonth-what">
+    <table class="wx bymonth" class:hs={!!s} aria-describedby="bymonth-what">
       <!-- Round 219 (the review hand-off's 84.4): the table is the charts' only text for a blind reader, so it says what a
            cell holds (the paragraph above, since round 256), each month is its row's header, and each span is named as the
            10th to 90th percentile. -->
@@ -652,6 +652,17 @@
   @media print { .scroll-x { overflow: visible !important; } .ytool { display: none; } } /* round 186 (71.15): the screen's controls are not printed */
   .bymonth .pp { display: block; font-size: var(--fs-xs); color: var(--ink3); }
   .bymonth tr.now td, .bymonth tr.now th { background: var(--sunk); }
+  /* Round 269 (UX-5 4.2): each column in its measure's colour, its head and its figures (the head names the measure, so the
+     colour is never alone): day heat, night cold, rain, light, humidity and dryness air. With "At the habitat" the columns
+     are one along. The current month's row keeps ink: on its fill heat, rain and light are 4.46 to 4.49 to 1, under 4.5. */
+  .bymonth tr > :nth-child(2) { --mc: var(--m-heat); } .bymonth tr > :nth-child(3) { --mc: var(--m-cold); }
+  .bymonth tr > :nth-child(5) { --mc: var(--m-rain); } .bymonth tr > :nth-child(6) { --mc: var(--m-light); }
+  .bymonth tr > :nth-child(7), .bymonth tr > :nth-child(8) { --mc: var(--m-air); }
+  .bymonth.hs tr > :nth-child(2) { --mc: initial; } .bymonth.hs tr > :nth-child(3) { --mc: var(--m-heat); } .bymonth.hs tr > :nth-child(4) { --mc: var(--m-cold); }
+  .bymonth.hs tr > :nth-child(5) { --mc: initial; } .bymonth.hs tr > :nth-child(6) { --mc: var(--m-rain); } .bymonth.hs tr > :nth-child(7) { --mc: var(--m-light); }
+  .bymonth.hs tr > :nth-child(8), .bymonth.hs tr > :nth-child(9) { --mc: var(--m-air); }
+  .bymonth thead th, .bymonth td { color: var(--mc, inherit); }
+  .bymonth tr.now td { color: inherit; }
   .bymonth caption { caption-side: top; text-align: start; padding: 0 0 6px; }
   /* The month as its row's header (round 219), drawn as the first column was. */
   .bymonth tbody th { font-family: var(--ui); font-size: var(--fs-sm); font-weight: 600; letter-spacing: normal; text-transform: none; color: var(--ink); text-align: left; white-space: nowrap; padding: 8px 10px; }
