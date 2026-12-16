@@ -62,6 +62,7 @@ test('r241b 3: the photographs pill takes a tap 44 px tall @phone', async ({ pag
 test('r241b 4: the space picker reads at 4.5 to 1 in the dark theme', async ({ page }) => {
   test.setTimeout(120_000);
   await page.emulateMedia({ colorScheme: 'dark' });
+  await page.setViewportSize({ width: 1000, height: 800 }); // round 274: from 1,100 px the spaces are a left column and the picker is not drawn
   await page.goto('/plants'); await ready(page);
   await page.click('#try-sample');
   await expect(page.locator('html[data-demo]')).toBeAttached({ timeout: 20_000 });
