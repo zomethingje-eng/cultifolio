@@ -29,7 +29,8 @@ function textOf(html: string): string {
 export function tokensOf(html: string): string[] {
   const t = textOf(html);
   const out = new Set<string>();
-  for (const m of t.matchAll(new RegExp(`(-?\\d[\\d,]*(?:\\.\\d+)?)\\s?${UNIT}(?![a-z])`, 'g'))) out.add(m[0].replace(/\s/g, ''));
+  // Round 269: the trust line counts "352 wild records"; the same figure as "352 records", so "wild" between is read through.
+  for (const m of t.matchAll(new RegExp(`(-?\\d[\\d,]*(?:\\.\\d+)?)\\s?(?:wild )?${UNIT}(?![a-z])`, 'g'))) out.add(m[0].replace(/\s/g, '').replace('wild', ''));
   for (const m of t.matchAll(/\b\d{4}-\d\d-\d\d\b/g)) out.add(m[0]);
   for (const s of SOURCES) if (t.includes(s)) out.add(s);
   return [...out].sort();

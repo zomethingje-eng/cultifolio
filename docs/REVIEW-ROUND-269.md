@@ -103,3 +103,18 @@ cards, where the trust line went).
 
 In the changelog (src/lib/changes/rounds.ts) the round stands under 276, by its number, and so takes the day of the
 amendments it builds, 15 December: the list runs newest first by number with the days never rising.
+
+## GitHub's first gate (f0f27277), and the fix
+
+The gate failed on three specs, none a retry-pass:
+
+- **r106c and r156a** (every engine): the trust line counts "352 wild records" where the page said "352 records", and
+  both specs take a figure as a number directly before its unit. The figure and its source are on the page; both now
+  read "wild" between as the same figure.
+- **r269b 1** (WebKit on GitHub's runner, both tries): the whole species article stood 52 px lower in the first frames
+  and rose to its place, the trail with it (".spcrumb 492 -> 440"). On the PC the article is at its place from its first
+  frame in WebKit (a probe of every frame, 16 December). What above the article changed (the site's bar, the example's
+  bar, or a face arriving on Linux) cannot be told from the PC. The spec's claim is the trail and what follows it, so
+  each move is now read against the article's own in the same frame; the article's move is noted on the test result.
+  The shift itself is a found issue, outside this round: a first-frame move of the page's head in WebKit on Linux, in the
+  example, at 390 px.

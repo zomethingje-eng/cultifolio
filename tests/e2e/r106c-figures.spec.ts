@@ -23,7 +23,8 @@ async function figures(page: Page) {
   const text = (await page.locator('article.species').evaluate((el) => (el as HTMLElement).textContent ?? ''))
     .replace(/\s+/g, ' ')
     .replace(/bar 0 to [\d,.]+ (?:mm|in|DLI)/g, '');
-  const figs = [...new Set([...text.matchAll(new RegExp(String.raw`-?\d[\d,]*(?:\.\d+)?\s?${UNIT}`, 'g'))].map((m) => m[0].replace(/\s/g, ' ')))].sort();
+  // Round 269: the trust line counts "352 wild records"; the same figure as "352 records", so "wild" between is read through.
+  const figs = [...new Set([...text.matchAll(new RegExp(String.raw`-?\d[\d,]*(?:\.\d+)?\s?(?:wild )?${UNIT}`, 'g'))].map((m) => m[0].replace(' wild', '').replace(/\s/g, ' ')))].sort();
   const srcs = SOURCES.filter((s) => text.includes(s));
   return { figs, srcs };
 }
