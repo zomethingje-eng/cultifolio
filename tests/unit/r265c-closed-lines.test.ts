@@ -49,7 +49,7 @@ describe('r265c closed lines', () => {
     expect(l.wild).toBe('Native range not recorded by Kew');
     expect(l.cold).toBeNull();
     expect(l.registers).toBe('no other name · 6 registers');
-    expect(l.growing).toBe('No place set yet'); // round 269: board 27's words (UX-5 7.2)
+    expect(l.growing).toBe('No location set yet'); // round 269: UX-5 7.2's "your location" (was "No site set yet")
   });
 
   // Round 269 (UX-5 4.2): "What it is" shows the quotation's opening with "Wikipedia" after it, or Kew's description where

@@ -43,8 +43,8 @@ A data request no longer carries `points` (r83w, r85q now say so); `mapFiles` st
    collection opens, wrapped the trail to two lines at 390 px and moved everything under it 34 px. Now the family and
    genus give way first (an ellipsis, still links), then the chip's numbers.
 5. **"What it is", closed,** shows the opening of the Wikipedia quotation with "Wikipedia" after it, else Kew's
-   description, else the family and native range as before (4.2). Growing's closed line with no place: "No place set
-   yet".
+   description, else the family and native range as before (4.2). Growing's closed line with no location: "No location
+   set yet" (UX-5 7.2's name; it said "No site set yet").
 6. **The year's month table** colours each column as its measure (heat, cold, rain, light, air), the current month's
    row in ink (the measure colours are under 4.5 to 1 on its sunk band in the light theme: heat 4.46, rain 4.48, light
    4.49).
@@ -83,7 +83,8 @@ cultigen. Nothing is said where its figure is missing: no counts, no count sente
   the box, a late source of its own); 2, both lines in the HTML sent without script and the same once started.
 - Changed for the new words or layout: r103c, r108a, r85e-species-words (the trust line is the page's to give to the
   strip), r265c (the closed lines), r83w and r85q (a data request carries drawn maps, no points), r103d 1, r156b 4,
-  r82u 12 (the trust line's words; "from 4 records" was the old link).
+  r82u 12 (the trust line's words; "from 4 records" was the old link); r77c 3 (the data carries the maps drawn, not
+  the records' places).
 
 ## Heights and screenshots
 

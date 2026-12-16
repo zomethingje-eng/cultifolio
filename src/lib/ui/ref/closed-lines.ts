@@ -91,7 +91,7 @@ export function closedLines(i: LineInput, temp: (c: number) => string) {
     cold: i.record ? [`Record low ${temp(i.record.lowC)}${i.record.year != null ? ` in ${i.record.year}` : ''}`, i.record.frost].filter(Boolean).join(' · ') : null,
     year: i.seasonLead,
     wild: places ? `Native to ${places}${i.asCultigen}` : 'Native range not recorded by Kew',
-    growing: i.site ? `Compared with ${i.site}` : 'No place set yet', // round 269: board 27's words (UX-5 7.2: a place, not a site)
+    growing: i.site ? `Compared with ${i.site}` : 'No location set yet', // round 269: UX-5 7.2's name for where the grower is ("your location", no longer "site"); r74 keeps "place" for none of it
     photos: i.photos ? `${n(i.photos)} photograph${i.photos === 1 ? '' : 's'}, each with its credit` : null,
     related: i.near
       ? `${n(i.near)} species with a similar habitat climate`

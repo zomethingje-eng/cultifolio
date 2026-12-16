@@ -6,16 +6,17 @@
  *    Round seventy-six read one name file of 113 KB (at 8,947 species) for each, two thirds of it older names.
  * 2. A manifest of round seventy-six's layout (`names/`, no `cards/`) is read through the index, as any corpus built
  *    before the lookup files: the same page either way, so deploy and upload may come in either order.
- * 3. The page carries the open records' places (`points`) and the count of their datasets, never the records, the
- *    dataset list or the two maps drawn: the page draws the maps from what it carries (proved page for page on the real
- *    corpus by scripts/dev/scale/r77c-page-proof.mjs).
+ * 3. The page carries the count of the open records' datasets, never the records or the dataset list. Until round 269
+ *    it carried the records' places (`points`) and the page drew the two maps from them (proved page for page on the
+ *    real corpus by scripts/dev/scale/r77c-page-proof.mjs); since round 269 the server draws the maps for a move inside
+ *    the app too (`regionMark`, `worldMark`, the drawn SVG), so the page's script holds no map drawing and the data no
+ *    points (docs/REVIEW-ROUND-269.md).
  * 4. The parsed products an isolate holds stay under twelve megabytes of text, not twenty-four.
  *
  * FAILS on r77base: there are no card files (the page read `names/`), the page data held `worldSvg`, `regionSvg` and
  * every open record, and the products held reached 24 MB.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { withRoundedPoints } from '$core/cites-points';
 import { readFileSync } from 'node:fs';
 import * as dossiers from '$lib/server/dossiers';
 import { corpusNow, _forgetIndex, fromFiles, product, type IndexEntry, type Loaded } from '$lib/server/dossiers';
@@ -119,7 +120,7 @@ describe('a species page the cache does not hold (round seventy-seven)', () => {
     expect(namesRead(then.store, then.manifest).filter((n) => n.startsWith('names/'))).toEqual([]);
   });
 
-  it('carries the points and the count of datasets, never the open records, the datasets or the maps drawn', async () => {
+  it('carries the maps drawn and the count of datasets, never the open records, their places or the datasets', async () => {
     const { store } = corpus();
     const platform = platformOf(store);
     const c = await corpusNow(platform, noStatic);
@@ -128,8 +129,10 @@ describe('a species page the cache does not hold (round seventy-seven)', () => {
     expect(page).not.toHaveProperty('regionSvg');
     expect(page.d.occurrences).not.toHaveProperty('open');
     expect(page.d.occurrences).not.toHaveProperty('datasets');
-    expect(page.points).toEqual(withRoundedPoints(template).occurrences.open.map((p: number[]) => [p[0], p[1]])); // round 180: CITES Appendix II, rounded to 0.1 degree
-    expect(page.points.length).toBe(52);
+    expect(page).not.toHaveProperty('points'); // round 269: drawn by the server (52 places, rounded to 0.1 degree for CITES Appendix II, round 180)
+    expect(String(page.regionMark)).toMatch(/<svg\b/);
+    expect(String(page.worldMark)).toMatch(/<svg\b/);
+    expect(Array.isArray(page.mapFiles)).toBe(true);
     expect(page.datasets).toBe(template.occurrences.datasets.length);
     expect(page.d.occurrences.nOpenInRange).toBe(template.occurrences.nOpenInRange);
   });
