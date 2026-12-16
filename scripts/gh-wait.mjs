@@ -8,9 +8,10 @@
 // Waits (a look every eight minutes, GH_WAIT_S to change it) until both runs have ended, then prints one verdict line:
 //   "gh-wait: strict pass on <sha>: checks and gate, N jobs, no retry" and exits 0, or
 //   "gh-wait: NOT a pass on <sha>: …" with each failed job, failed step and note, and exits 1.
-// --once reads once and exits 2 while either run is still going. Unauthenticated, public API only: no token, and
-// the user-agent names the project, not a person.
-const UA = { 'user-agent': 'cultifolio-deploy', accept: 'application/vnd.github+json' };
+// --once reads once and exits 2 while either run is still going. The user-agent names the project, not a person.
+// Round 286: signed with the owner's read-only token where this shell holds it (GH_READ_TOKEN: 5,000 reads an hour, not
+// the PC's shared 60); unsigned otherwise, and again unsigned if GitHub refuses the token. The token is never printed.
+import { ghGet } from './github-gate.mjs';
 const REPO = 'zomethingje-eng/cultifolio';
 const WANT = ['checks', 'gate'];
 // Between looks: eight minutes, or GH_WAIT_S. GitHub allows 60 unsigned reads an hour from this address, shared by every
@@ -18,7 +19,7 @@ const WANT = ['checks', 'gate'];
 const WAIT_S = Math.max(120, Number(process.env.GH_WAIT_S) || 480);
 
 const get = async (path) => {
-  const r = await fetch(`https://api.github.com/repos/${REPO}/${path}${path.includes('?') ? '&' : '?'}t=${Date.now()}`, { headers: UA });
+  const r = await ghGet(fetch, `https://api.github.com/repos/${REPO}/${path}${path.includes('?') ? '&' : '?'}t=${Date.now()}`, process.env, (l) => console.log(`gh-wait: ${l}`));
   if (!r.ok) throw new Error(`GitHub answered ${r.status} for ${path}`);
   return r.json();
 };

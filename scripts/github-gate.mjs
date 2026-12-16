@@ -52,8 +52,39 @@ export function drift(git) {
 }
 
 /**
+ * The headers of a read of GitHub's API (round 286). Unsigned reads are 60 an hour for the whole PC, and on 15 December
+ * two sessions' watchers ran them out twice. The owner made a read-only token for this one repository on 16 December
+ * and set it as GH_READ_TOKEN in his own environment: where a shell holds it, it is sent, to api.github.com alone
+ * (5,000 reads an hour). It is never printed, logged or written, and GitHub's workflows hold none (no secret in any
+ * workflow): there the read is unsigned, as before.
+ * @param {string} url @param {Record<string, string | undefined>} [env] @param {string} [agent]
+ */
+export function ghHeaders(url, env = process.env, agent = 'cultifolio-deploy') {
+  /** @type {Record<string, string>} */
+  const h = { accept: 'application/vnd.github+json', 'user-agent': agent };
+  const token = env.GH_READ_TOKEN;
+  if (token && new URL(url).origin === 'https://api.github.com') h.authorization = `Bearer ${token}`;
+  return h;
+}
+
+/**
+ * One read of GitHub's API: signed where the token is held, and read again unsigned if GitHub refuses the token (401:
+ * expired or withdrawn), so a bad token is never worse than none. `said` is told of the refusal, never the token.
+ * @param {typeof fetch} get @param {string} url @param {Record<string, string | undefined>} [env] @param {(line: string) => void} [said]
+ */
+export async function ghGet(get, url, env = process.env, said = () => {}) {
+  const headers = ghHeaders(url, env);
+  const res = await get(url, { headers });
+  if (res.status === 401 && headers.authorization) {
+    said('GitHub refused the read token (401): read again unsigned');
+    return get(url, { headers: ghHeaders(url, {}) });
+  }
+  return res;
+}
+
+/**
  * The check, as the deploy runs it. @param {string} root
- * @param {{ get?: typeof fetch, git?: (args: string[]) => string }} [io]
+ * @param {{ get?: typeof fetch, git?: (args: string[]) => string, env?: Record<string, string | undefined> }} [io]
  * @returns {Promise<{ ok: boolean, lines: string[] }>}
  */
 export async function gateOfHead(root, io = {}) {
@@ -65,12 +96,15 @@ export async function gateOfHead(root, io = {}) {
   const repo = repoOf(git(['remote', 'get-url', 'origin']));
   if (!repo) return { ok: false, lines: ['origin is not a GitHub repository: the gate cannot be read; node scripts/deploy.mjs --pc-gate'] };
   let res;
+  /** @type {string[]} */
+  const notes = [];
   try {
-    res = await get(`https://api.github.com/repos/${repo}/actions/runs?head_sha=${sha}&per_page=100`, { headers: { accept: 'application/vnd.github+json', 'user-agent': 'cultifolio-deploy' } });
+    res = await ghGet(get, `https://api.github.com/repos/${repo}/actions/runs?head_sha=${sha}&per_page=100`, io.env ?? process.env, (l) => notes.push(l));
   } catch (e) {
     return { ok: false, lines: [`GitHub did not answer (${e instanceof Error ? e.message : String(e)}): the gate is not known, so nothing is deployed`] };
   }
   if (!res.ok) return { ok: false, lines: [`GitHub answered ${res.status}: the gate is not known, so nothing is deployed`] };
   const body = /** @type {{ workflow_runs?: any[] }} */ (await res.json());
-  return judge(body.workflow_runs ?? [], sha);
+  const verdict = judge(body.workflow_runs ?? [], sha);
+  return { ok: verdict.ok, lines: [...notes, ...verdict.lines] };
 }
