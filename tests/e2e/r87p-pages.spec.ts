@@ -68,7 +68,8 @@ test('r87p 3: /changes lists the rounds, newest first, each with its date and it
   // Round 174 (the review hand-off's 79a, finding 79.4): every round's entry in the order rounds.ts holds, newest first,
   // each heading its number and its day, read from ROUNDS rather than written here, which every round had to edit.
   // What a round must not lose is held below: the rounds that have an entry, by their ids, and round 83 none.
-  expect(ROUNDS.map((r) => r.n)).toEqual([...ROUNDS.map((r) => r.n)].sort((a, b) => b - a));
+  // Round 269: newest first by the record's day, then by number within a day (r87p changes 1).
+  expect(ROUNDS.map((r) => `${r.date} ${r.n}`)).toEqual([...ROUNDS].sort((a, b) => b.date.localeCompare(a.date) || b.n - a.n).map((r) => `${r.date} ${r.n}`));
   await expect(heads).toHaveCount(ROUNDS.length);
   expect(ROUNDS.map((r) => r.n)).toEqual(expect.arrayContaining([80, 81, 82, 84, 85, 86, 87, 91, 92, 93, 95, 98, 99, 100, 102, 103, 104, 105, 106, 107, 108, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 144, 145, 148, 149, 155, 156, 161, 163, 164, 166, 168, 169, 170, 172, 173])); // every round with an entry on 3 December 2026
   for (const [k, r] of ROUNDS.entries()) {

@@ -101,8 +101,10 @@ Found on the way, not this round's: a lead photograph that fails to load moves i
 script, and passed 6 of 6 alone; the front page draws nothing this round changed (its six are HabitatLine's, but drawn without the line under the
 cards, where the trust line went).
 
-In the changelog (src/lib/changes/rounds.ts) the round stands under 276, by its number, and so takes the day of the
-amendments it builds, 15 December: the list runs newest first by number with the days never rising.
+In the changelog (src/lib/changes/rounds.ts) the round is dated the day its record was finished, 16 December, and
+stands at the top. The list now runs newest first by day, then by number within a day (r87p changes 1; the order round
+272 proposed, taken here because 269 lands first, the coordinator's word of 16 December): by number alone a round
+numbered before 276 to 280 and finished after them could only be dated wrongly, and a reader's date must be true.
 
 ## GitHub's first gate (f0f27277), and the fix
 

@@ -18,7 +18,10 @@ describe('r87p changes 1: each entry is a recorded round', () => {
   it('rounds 80 to 86 that kept a record are all here, newest first', () => {
     const ns = ROUNDS.map((r) => r.n);
     for (const n of [80, 81, 82, 84, 85, 86]) expect(ns).toContain(n);
-    expect(ns).toEqual([...ns].sort((a, b) => b - a));
+    // Newest first: by the day the record was finished, then by number within a day. Round 269 (UX-5, as round 272
+    // proposed): rounds 269 to 275 were numbered before 276 to 280 and finish after them, so the number alone no longer
+    // orders the list by day.
+    expect(ROUNDS.map((r) => `${r.date} ${r.n}`)).toEqual(ROUNDS.map((r) => r).sort((a, b) => b.date.localeCompare(a.date) || b.n - a.n).map((r) => `${r.date} ${r.n}`));
     expect(new Set(ns).size).toBe(ns.length);
   });
   it('each has its record in docs/, and links it on GitHub', () => {

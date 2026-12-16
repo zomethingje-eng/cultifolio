@@ -41,7 +41,9 @@ test('r87rec 2: the front page\'s "Changed lately" holds the newest lines in ord
   const newest = changedLately(4);
   // Round 174 (finding 79.4): the newest round's lines first, then older, read from ROUNDS rather than written here.
   expect(newest[0].round).toBe(ROUNDS[0].n);
-  expect(newest.map((l) => l.round)).toEqual([...newest.map((l) => l.round)].sort((a, b) => b - a));
+  // Round 269: in ROUNDS' own order, newest by day and then by number (r87p changes 1), no longer by number alone.
+  const at = (n: number) => ROUNDS.findIndex((r) => r.n === n);
+  expect(newest.map((l) => at(l.round))).toEqual([...newest.map((l) => at(l.round))].sort((a, b) => a - b));
   await expect(lines).toHaveCount(4);
   for (const [i, l] of newest.entries()) await expect(lines.nth(i)).toContainText(l.text);
   const all = (await lines.allInnerTexts()).join('\n');

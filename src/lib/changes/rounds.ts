@@ -13,7 +13,8 @@
  * and only the live stages' lines are listed (`R87_LIVE_STAGE`, `liveLines`): /changes and the front page's "Changed
  * lately" read `ROUNDS` and know nothing of stages, so a line of a stage not yet live is left out of `ROUNDS` itself.
  *
- * Newest first. A test (tests/unit/r87p-changes.test.ts) holds every entry to its record: the file exists, the date is
+ * Newest first: by the day the record was finished, then by number within a day (round 269, as round 272 proposed). A test
+ * (tests/unit/r87p-changes.test.ts) holds every entry to its record: the file exists, the date is
  * the record's, and no line uses a word the site's style rules out; tests/unit/r87rec-changes.test.ts holds round
  * eighty-seven's stages.
  */
@@ -109,6 +110,16 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 269,
+    date: '2026-12-16',
+    reader: "A species page says what the plant is and where it is native under its name, and what its six figures rest on.",
+    lines: [
+      'Under the common names, Kew\'s word for the plant\'s form and its native regions; under the six figures, how many wild records and cells they come from, and which figure is at one spot.',
+      'A row under the figures compares the plant with where you grow it. On a phone the trail stays one line, so nothing under it moves as your plants are read.',
+      'The year\'s table colours each column as its measure, and "What it is", closed, opens with the Wikipedia quotation or Kew\'s description.'
+    ]
+  },
+  {
     n: 280,
     date: '2026-12-15',
     reader: "Buttons stay where they are while a page finishes reading, and a species page's cold figures start with the lowest night.",
@@ -149,16 +160,6 @@ export const ROUNDS: readonly Round[] = [
       "The record links the assessment and cites the Red List's version and the day it was read.",
       "Where IUCN assessed the plant under another of its names, the line says \"assessed as\" that name; where the Red List holds no assessment, the record says so and shows Kew's prediction open.",
       "The category is shown by IUCN's written permission and is left out of every download: the species files, the CSV, the feed and the deposit."
-    ]
-  },
-  {
-    n: 269,
-    date: '2026-12-15',
-    reader: "A species page says what the plant is and where it is native under its name, and what its six figures rest on.",
-    lines: [
-      'Under the common names, Kew\'s word for the plant\'s form and its native regions; under the six figures, how many wild records and cells they come from, and which figure is at one spot.',
-      'A row under the figures compares the plant with where you grow it. On a phone the trail stays one line, so nothing under it moves as your plants are read.',
-      'The year\'s table colours each column as its measure, and "What it is", closed, opens with the Wikipedia quotation or Kew\'s description.'
     ]
   },
   {
