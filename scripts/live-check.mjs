@@ -220,7 +220,9 @@ for (const path of ['/about/how', '/about/privacy', `/species/${species}`, '/off
     // `01`, which leaves the page's node out ("skip"), so it held no points on any page (the owner's deploy of round
     // eighty-three failed here, on a sound page).
     const move = await get(`/species/${species}/__data.json?x-sveltekit-invalidated=001`, { headers: { accept: '*/*' } });
-    if (markup.includes('data-drawn') || /\bpoints:\[/.test(a.text) || !/"points"/.test(move.text)) fail(`${path}: the regional map's mark was left in the markup, or the records' places are in the page's data, or not in a move's data (round eighty-three, src/lib/server/drawn.ts)`, a);
+    // From round 269 the server draws every map for a move too: a move's data carries the drawn map (regionMark) and
+    // never the records' places (the round's own deploy failed here on a sound page, 16 December 2026).
+    if (markup.includes('data-drawn') || /\bpoints:\[/.test(a.text) || /"points"/.test(move.text) || !/"regionMark"/.test(move.text)) fail(`${path}: the regional map's mark was left in the markup, or the records' places are in the page's or a move's data, or a move's data lacks the drawn map (rounds eighty-three and 269, src/lib/server/drawn.ts)`, a);
     ok(`species page: ${Math.round(a.text.length / 1024)} kB of HTML, the regional map drawn once`);
   }
 }
