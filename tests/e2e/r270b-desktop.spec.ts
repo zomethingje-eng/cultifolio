@@ -15,12 +15,13 @@
  *    panel links (shown until the page is ready, for a reader with no script) went: FAILED in all three engines on the
  *    first build of reply 7's layout ("#compare-row 1093 -> 877"). They are hidden from the first frame where script
  *    runs; 9 holds that a reader without script still has them.
- *    Then on the PC's WebKit only, 35 px more (912 -> 877): a font gap of WebKit on Windows, which no reader meets (the
- *    test says why); there the web fonts are fetched first.
+ *    Then 35 px more in WebKit (912 -> 877), on Windows and on GitHub's Linux: the fallback face, wider than Source Sans
+ *    there, broke a figure ("2–35 DLI") before its unit until the web font came. Each figure now keeps to one line.
  * 5. The index stays in the window as the page scrolls (CSS alone); the photograph and the six above it scroll away.
  * 6. At 800 px: one column as before, no index, the section tabs, every section open, no month columns.
- * 7. Every link in the index goes to something shown: a section with nothing in it is its quiet line from 900 px, as on a
- *    phone (From growers, Cultivation, Literature), and the index links that line, not the hidden section.
+ * 7. Every link in the index goes to something shown: Cultivation and Literature with nothing in them are their quiet
+ *    lines from 900 px, as on a phone, and the index links that line; From growers stays a row (it holds the reader's
+ *    own notes and the write button even with no report), closed with "no guide or report yet".
  * 8. On a page whose name card is about 90 px taller (Arctostaphylos coloradensis, a real page kept in
  *    fixtures/dossiers/layout/), the six start at the same distance under the photograph and end on a 1,280 x 720
  *    first screen: their place does not rest on a short name.
@@ -120,21 +121,6 @@ test('r270b 4: nothing in either column moves from the first frame', async ({ pa
   test.setTimeout(90_000);
   await photosLoad(page);
   const SELS = ['.sindex', '#compare-row', '#s-summary', '#hardiness', 'details[data-fold="s-photos"]', '#s-facts'];
-  // Where Segoe UI is on the machine but its semibold face cannot be found by name (WebKit on Windows, which finds a
-  // local() face by its family alone: r63u U1 lists the face as missing there), the six's semibold figures are set in
-  // the system's Segoe UI Semibold, unscaled and about 6% wider, until the web font comes, and "2–35 DLI" takes two
-  // lines (the compare row 912 -> 877 px). No reader's browser has that gap: Safari on a Mac and WebKit on Linux find
-  // their faces by name, as Chromium and Firefox here do. There only, the web fonts are fetched once first, so their
-  // arrival is not measured; the photographs are still held.
-  const gap = await page.evaluate(async () => {
-    const loads = async (src: string) => { try { await new FontFace('probe', src).load(); return true; } catch { return false; } };
-    return (await loads("local('Segoe UI')")) && !(await loads("local('Segoe UI Semibold'), local('SegoeUI-Semibold')"));
-  });
-  if (gap) {
-    await page.goto('/species/copiapoa-cinerea');
-    await page.locator('html[data-ready]').waitFor({ state: 'attached', timeout: 60_000 });
-    await page.evaluate(() => document.fonts.ready.then(() => undefined));
-  }
   await positionsFromStart(page, SELS);
   await page.goto('/species/copiapoa-cinerea');
   await page.locator('html[data-ready]').waitFor({ state: 'attached', timeout: 60_000 });

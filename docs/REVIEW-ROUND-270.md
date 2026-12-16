@@ -7,7 +7,7 @@ in reports\2026-12-16-270-desktop.md (outside the repo), reversible.
 ## Room
 
 Round 269 left the species page's first download at 285,830 B of its 296,960 B ceiling. This round adds the index, the
-rows, the month columns, the phone's tile and the name card's move from 900 px: 287,716 B, 9,244 B under the ceiling (the PC's measure; GitHub's build moves about 100 B
+rows, the month columns, the phone's tile and the name card's move from 900 px: 287,837 B, 9,123 B under the ceiling (the PC's measure; GitHub's build moves about 100 B
 either way).
 
 ## What changed
@@ -42,10 +42,11 @@ either way).
 8. "Your plants", in the list beside the quotation from 1,150 px, holds two lines' room from the first paint: it is one
    line before the collection opens and two after, and the brief and the verbs now stand under it (r280a 2 at 1,280 px
    moved "Add one" 23 px).
-9. **A section with nothing in it is its quiet line from 900 px, as on a phone**: From growers with no guide or report,
-   Cultivation with nothing to compare, Literature with no work. From growers with a guide but no report shows the
-   guide's card under its closed row, as on a phone. The index links the quiet line, not the hidden section. The first
-   Chromium run found it: on Welwitschia mirabilis From growers was a closed row over an empty section.
+9. **Cultivation with nothing to compare and Literature with no work are their quiet lines from 900 px, as on a
+   phone**; the index links the quiet line, not the hidden section. From growers with a guide but no report shows the
+   guide's card under its closed row, as on a phone; with neither, it is a row closed with "no guide or report yet"
+   (it still holds the reader's own notes and the write button: GitHub's first gate, below). The first Chromium run
+   found it: on Welwitschia mirabilis From growers was a closed row with no line.
 10. **All six on the first screen at 1,280 × 900** (the reviewer's reply 6, choice 2, which did not accept the first row
     alone). In the 400 px column the six take the phone's tile: the label, the figure, the short line, the source by
     name; the long line and the notes stay where the phone has them (the panels, the line under the tiles). HabitatLine's
@@ -104,6 +105,39 @@ either way).
   and 5 (Copiapoa cinerea, whose close-up is still more than two screens down), r265c (the shared input), and the
   verbs' selector (`.lead .acts`, outside `.top` now) in r186b, r269b, r67v, r84e, r85e and smoke-3.
 
+## GitHub's first gate (456ae364): failed
+
+The PC ran round 270's own 26 spec files in five projects, not the whole suite; the gate found what the layout reached
+beyond them, each failing on its retry too:
+- **From growers under its quiet line from 900 px** (r141b 1, r161a 3 and r172b 4 in Chromium, r141b 1 in WebKit and
+  Firefox, r257d in Chromium and WebKit). This round had made a From growers with no guide or report its quiet line on a
+  desktop too, as round 265 made it on a phone. The section is not empty then: it holds the reader's own notes, their
+  waiting report ("Only you can see this."), the genus's reports and "Write a report on your plant", all hidden under
+  "no guide or report yet". From 900 px From growers is a row again whatever it holds, closed with "no guide or report
+  yet" when it has neither; the index goes to it. Cultivation's and Literature's quiet lines stay: their rules already
+  count what they hold.
+- **r194b 2** compared the front page's six with the species page's by their whole text; the species page now draws
+  the phone's tile from 900 px, with the short words under each figure. It compares each card's label and figure.
+- **r270b 4 in WebKit on Linux**: the same 35 px (912 -> 877) as on the PC's WebKit. A fallback face 2 to 8% wider
+  than Source Sans broke "2–35 DLI" before its unit until the web font came. The PC's first reading (a gap of WebKit on
+  Windows alone, worked round in the test) was wrong, and is withdrawn: from 900 px each figure keeps to one line, and
+  the tile's sides are 8 px, not 10. The widest a habitat gives, "57–100 %", is 108 px in Source Sans and 117 in the
+  widest fallback, inside the card's 126. The test is strict in every engine again.
+- **The phone's quiet line hid the same, since round 265** (the coordinator's ruling: a live fault, fixed here). From
+  growers is its quiet line only when it holds nothing for this reader: no guide, no report read, the reports read at
+  all ("could not be loaded" is not "none"), none on the genus, and nothing of the reader's own. FromGrowers says the
+  last (`holds`, bound): their waiting report, or a plant of it in their record, growing or lost, for which "Write a
+  report on your plant" is theirs. r270c 1 (a reader with a plant of Welwitschia mirabilis has the section and its
+  button) FAILED with the old rule put back in this worktree's build; r270c 2 holds the quiet line for a reader with
+  nothing. A reader whose device finds a plant or a waiting report after the first paint sees the line give way to the
+  row, below the first screen.
+- The six's 2 px narrower sides and one-line figures are for the reviewer's next bundle; the coordinator ruled no look
+  before the merge.
+- Before the second push: every spec that loads a species page or the front page (174 files) in Chromium on a desktop
+  and a phone (1,183 passed; r208b 8, the front page's known fault on main, and r85k 3, the add form's picker under
+  load on /plants, 10 of 10 alone), then the 26 changed ones in WebKit and Firefox (477 passed); svelte-check 0 errors;
+  the unit suite 8,347 passed.
+
 ## Found on the way
 
 - The cold section's zone tile read "USDA zone ·RHS band" and "9b ·H2": Svelte drops a space at the end of an `{#if}`
@@ -116,13 +150,6 @@ either way).
 - Under 900 px the same panel links show until the page is ready and then go, moving what is under the six by about
   216 px. Nothing on the first screen moves there today (it is below it), so this round leaves it; a follow-up for the
   layout audit.
-- WebKit on Windows finds a `local()` face by its family alone, so the fallback faces named by their full names (Segoe
-  UI Semibold and Bold) are missing there (r63u U1 lists them so). The six's semibold figures are set in the system's
-  Segoe UI Semibold, unscaled and about 6% wider, until Source Sans comes; "2–35 DLI" took two lines in a 106 px tile
-  and the compare row fell 35 px (912 -> 877), in that engine only. Chromium and Firefox on the same PC find the faces;
-  Safari on a Mac and WebKit on Linux find theirs by name. No reader meets it, so the faces are left; r270b 4 fetches
-  the web fonts first only where the probe shows the gap. Figures wider than a tile (57–100 %, 10,234 mm) take two
-  lines in every face, so a figure kept to one line is not the fix.
 
 - Round 269's gate on GitHub failed on r106c and r156a ("352 wild records") and r269b 1 in WebKit on Linux; fixed on
   round-269 (abf70463), its record says how.

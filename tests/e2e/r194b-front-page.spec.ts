@@ -55,14 +55,17 @@ test('r194b 2: the lead species\' six cards are its page\'s, each a link to it',
   const slug = (await page.locator('section.lead .leadmore a').getAttribute('href'))!;
   const cards = page.locator('#front-six dl.six .card');
   await expect(cards).toHaveCount(6);
-  const front = await cards.evaluateAll((cs) => cs.map((c) => (c as HTMLElement).innerText.replace(/\s+/g, ' ').trim()));
+  // Each card's label and figure. Round 270: from 900 px the species page draws the phone's tile, whose words under the
+  // figure are its short form, so the words are not compared; a card with no figure (Ground with no elevation) is said so (on 456ae364 the full text was, and r194b 2 FAILED).
+  const read = (cs: Element[]) => cs.map((c) => `${(c.querySelector('dt') as HTMLElement).innerText} ${(c.querySelector('.fig') as HTMLElement | null)?.innerText ?? 'no figure'}`.replace(/\s+/g, ' ').trim());
+  const front = await cards.evaluateAll(read);
   const hrefs = await cards.evaluateAll((cs) => cs.map((c) => c.querySelector('a.open')?.getAttribute('href')));
   expect(hrefs.every((h) => h?.startsWith(`${slug}#`))).toBe(true);
   expect(hrefs[5]).toBe(`${slug}#ground`);
   await expect(page.locator('#front-six .sixpanel')).toHaveCount(0); // the page holds the panels
   await expect(page.locator('#front-six .sixline')).toHaveText('The same species in six figures. Every species page opens with these.');
   await page.goto(slug); await ready(page);
-  const own = await page.locator('.sixw dl.six .card').evaluateAll((cs) => cs.map((c) => (c as HTMLElement).innerText.replace(/\s+/g, ' ').trim()));
+  const own = await page.locator('.sixw dl.six .card').evaluateAll(read);
   expect(front).toEqual(own);
 });
 

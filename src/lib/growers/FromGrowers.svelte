@@ -19,7 +19,13 @@
   // (./client), the setting along a space's path (./from-record) and the moments (./moments) leave its first download.
 
   type C = { rid: string; report: unknown; grower: { id: string; name: string; reports: number; recognised: string | null }; photo: string | null; posted: string; updated: string | null; helpful: number };
-  let { heading = true, cards, guide, speciesKey, speciesName, slug, temp, tallies = {}, habitat = null, relatives = null, gbifKey = null }: {
+  let { heading = true, cards, guide, speciesKey, speciesName, slug, temp, tallies = {}, habitat = null, relatives = null, gbifKey = null, holds = $bindable(false) }: {
+    /**
+     * Round 270: whether the section holds anything for this reader that only the device knows: their waiting report, or a
+     * plant of it in their record (growing or lost), for which "Write a report on your plant" is theirs. The species page
+     * shows its quiet line only when this is false and the server's part holds nothing either.
+     */
+    holds?: boolean;
     /** The species' GBIF key, sent with "Add it to my plants first" as the page's own add does (round 184, 68.11). */
     gbifKey?: number | null;
     /** Round 161 (the look hand-off's 55 d): the habitat's own figures, set beside three tiles; null on a page with no climate. */
@@ -51,6 +57,7 @@
   const goneMine = $derived(mounted && collection.ready ? collection.accessions.filter((a) => (a.status === 'dead' || a.deacc === 'died' || a.deacc === 'failed') && a.taxonName.toLowerCase() === speciesName.toLowerCase() && !lossAnswered(collection.settingRecord(`report-${a.id}`))) : []);
   const goneOn = (a: { id: string; deaccOn?: string | null }) => collection.events(a.id).filter((e) => e.t === 'death').sort((x, y) => (x.d < y.d ? 1 : -1))[0]?.d ?? a.deaccOn ?? null;
   let own = $state<C | null>(null);
+  $effect(() => { holds = !!own || minePlants.length > 0 || goneMine.length > 0; });
   let mine = $state<{ setting: string | null; hemisphere: 'north' | 'south' | null; usda?: string | null }>({ setting: null, hemisphere: null });
 
   const list = $derived(cards ?? []);

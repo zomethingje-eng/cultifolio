@@ -826,9 +826,13 @@
   });
   /** Round 265 (item 8): Cultivation with no habitat climate and nothing else in it. */
   const cultQuiet = $derived(d.climate.status !== 'ok' && !sheet.arch && !gReports && !writeSites.length);
-  // Round 270: from 900 px, as on a phone, a section with nothing in it is its quiet line, so the index goes to that line.
-  const growQuiet = $derived(!!data.growers && !data.growers.guide && !(data.growers.cards ?? []).length);
-  const ix = $derived({ cult: cultQuiet ? 'cultivation-quiet' : 's-cultivation', grow: growQuiet ? 'growers-quiet' : 's-growers', lit: papers.length ? 's-research' : 'literature-quiet' });
+  /** FromGrowers' word on what it holds for this reader alone (round 270): their waiting report, or a plant of it. */
+  let growHolds = $state(false);
+  // Round 270: from 900 px, as on a phone, Cultivation and Literature with nothing in them are their quiet lines, so the
+  // index goes to that line.
+  // From growers is never its quiet line from 900 px (below): it holds the reader's own notes, their waiting report, the
+  // genus's reports and the write button even with no guide or report (GitHub's gate of 456ae364: r141b, r161a, r172b, r257d).
+  const ix = $derived({ cult: cultQuiet ? 'cultivation-quiet' : 's-cultivation', grow: 's-growers', lit: papers.length ? 's-research' : 'literature-quiet' });
 </script>
 
 {#snippet yearStrip()}
@@ -1377,11 +1381,14 @@
     <!-- Round 265 (UX-3's round 109, item 6): on a phone, a guide's card shows open under the row; reports alone are a row with
          their count and settings; neither is one quiet line in the section's place. Desktop is as it was. -->
     {@const gc = data.growers.cards ?? []}
-    {@const quiet = !data.growers.guide && !gc.length}
+    <!-- Round 270: quiet only when the section holds nothing for this reader: no guide, no report read (and the reports
+         were read: "could not be loaded" is not "none"), none on the genus, and nothing of the reader's own (FromGrowers'
+         holds: their waiting report, a plant of it). Since round 265 a phone hid all of that under the line. -->
+    {@const quiet = !data.growers.guide && !gc.length && data.growers.cards !== null && !(data.growers.relatives?.n) && !growHolds}
     {#if quiet}<p class="quietline" id="growers-quiet">From growers · no guide or report yet · <a href="/growers/write?species={d.slug}">Write the first</a></p>{/if}
     <div class="gfold" class:quiet>
-      <Fold row id="s-growers" line={data.growers.guide ? null : growersLine(gc)}>{#snippet heading()}From growers{/snippet}
-        <FromGrowers heading={false} cards={data.growers.cards} guide={data.growers.guide} speciesKey={d.key} speciesName={d.name.scientific} gbifKey={d.ids.gbif ?? null} slug={d.slug} temp={(c) => temp(c, u, 1)} tallies={data.growers.tallies ?? {}} habitat={growHabitat} relatives={data.growers.relatives ?? null} />
+      <Fold row id="s-growers" line={data.growers.guide ? null : gc.length ? growersLine(gc) : 'no guide or report yet'}>{#snippet heading()}From growers{/snippet}
+        <FromGrowers heading={false} cards={data.growers.cards} guide={data.growers.guide} speciesKey={d.key} speciesName={d.name.scientific} gbifKey={d.ids.gbif ?? null} slug={d.slug} temp={(c) => temp(c, u, 1)} tallies={data.growers.tallies ?? {}} habitat={growHabitat} relatives={data.growers.relatives ?? null} bind:holds={growHolds} />
       </Fold>
       {#if data.growers.guide}{@const g = data.growers.guide}
         <div class="gopen" id="growers-guide-open">
@@ -1742,7 +1749,11 @@
        the line under the tiles). HabitatLine's own rules for a phone, here from the page, so the front page's six keep
        theirs. */
     .top :global(.hline) { padding: 12px 0 10px; }
-    .top :global(dl.six .card) { padding: 10px 10px 8px; }
+    .top :global(dl.six .card) { padding: 10px 8px 8px; }
+    /* A figure on one line in every face: a fallback face 2 to 8% wider than Source Sans broke "2–35 DLI" before its
+       unit until the web font came, and the compare row rose 35 px (GitHub's WebKit, r270b 4). The widest a habitat gives
+       ("57–100 %") is 108 px in Source Sans and 117 in the widest fallback, inside the card's 126. */
+    .top :global(dl.six .fig) { white-space: nowrap; }
     .top :global(dl.six .fig) { margin: 4px 0 2px; }
     .top :global(dl.six .fig small), .top :global(dl.six .what) { font-size: var(--fs-xs); }
     .top :global(dl.six .long), .top :global(dl.six .nm), .top :global(.hline .htap > span) { display: none; }
@@ -2099,6 +2110,11 @@
       details.acc::details-content, details.figures::details-content { content-visibility: visible; display: block; }
     }
   }
+  /* From growers' quiet line is a phone's alone (round 265). From 900 px the section stays a row, closed with "no guide or
+     report yet", since it holds the reader's own notes, their waiting report, the genus's reports and the write button
+     (round 270's first build hid them under the line: GitHub's gate, r141b 1, r161a 3, r172b 4, r257d). */
+  @media (max-width: 700px) { .gfold.quiet { display: none; } }
+  @media (min-width: 900px) { #growers-quiet { display: none; } }
   /* Round 265: Literature's closed row, works by decade. */
   .decbars { display: block; width: 100%; height: 24px; fill: currentColor; opacity: 0.45; }
   /* Round 265 (item 6): the guide's card under a closed row, and the quiet line, on a phone; round 270, from 900 px too,
@@ -2106,7 +2122,7 @@
   .quietline, .gopen { display: none; }
   @media (max-width: 700px), (min-width: 900px) {
     .quietline { display: block; margin: 0; padding: 12px 0; color: var(--ink2); font-size: var(--fs-sm); }
-    .gfold.quiet, .cfold.quiet, .litquiet { display: none; }
+    .cfold.quiet, .litquiet { display: none; }
     /* Round 269 (board 27): the guide card, a card with the green rule at its left, its kind in small capitals. */
     .gopen { display: block; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--r-card); background: var(--card-bg); padding: 12px 14px; margin-top: 8px; }
     :global(.gfold > details.sfold[open] ~ .gopen) { display: none; }
