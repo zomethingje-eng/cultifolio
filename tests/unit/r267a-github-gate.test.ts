@@ -15,7 +15,7 @@ import { readFileSync, existsSync, mkdtempSync, mkdirSync, copyFileSync, rmSync 
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { judge, drift, repoOf, gateOfHead, GATES } from '../../scripts/github-gate.mjs';
+import { judge, drift, repoOf, gateOfHead, ghHeaders, GATES } from '../../scripts/github-gate.mjs';
 
 const wf = existsSync('.github/workflows/gate.yml') ? readFileSync('.github/workflows/gate.yml', 'utf8') : '';
 const SHA = 'a'.repeat(40);
@@ -87,12 +87,27 @@ describe('r267a 2: the deploy reads the gate on the very commit', () => {
     const down = await gateOfHead('.', { git, get: (async () => { throw new Error('ENOTFOUND'); }) as unknown as typeof fetch });
     expect(down.ok).toBe(false);
     const asked: string[] = [];
-    const up = await gateOfHead('.', { git, get: (async (u: string, init: RequestInit) => { asked.push(u, JSON.stringify(init.headers)); return { ok: true, json: async () => ({ workflow_runs: GATES.map((p) => run(p)) }) }; }) as unknown as typeof fetch });
+    const up = await gateOfHead('.', { git, get: (async (u: string, init: RequestInit) => { asked.push(u, JSON.stringify(init.headers)); return { ok: true, json: async () => ({ workflow_runs: GATES.map((p) => run(p)) }) }; }) as unknown as typeof fetch, env: {} });
     expect(up.ok).toBe(true);
     expect(asked[0]).toBe(`https://api.github.com/repos/zomethingje-eng/cultifolio/actions/runs?head_sha=${SHA}&per_page=100`);
-    // A generic client name; no token, no address of anyone's.
+    // A generic client name; no token where the shell holds none (GitHub's own runners: no secret in any workflow), no address of anyone's.
     expect(asked[1]).toContain('cultifolio-deploy');
     expect(asked[1]).not.toMatch(/authorization|@/i);
+    // Round 286: where the shell holds the owner's read-only token it is sent, to api.github.com alone, and no line says it.
+    const signed: string[] = [];
+    const withToken = await gateOfHead('.', { git, get: (async (u: string, init: RequestInit) => { signed.push(u, JSON.stringify(init.headers)); return { ok: true, status: 200, json: async () => ({ workflow_runs: GATES.map((p) => run(p)) }) }; }) as unknown as typeof fetch, env: { GH_READ_TOKEN: 'not-a-real-token' } });
+    expect(withToken.ok).toBe(true);
+    expect(JSON.parse(signed[1]).authorization).toBe('Bearer not-a-real-token');
+    expect(withToken.lines.join(' ')).not.toContain('not-a-real-token');
+    expect(ghHeaders('https://example.com/x', { GH_READ_TOKEN: 'not-a-real-token' }).authorization).toBeUndefined();
+    expect(ghHeaders('https://api.github.com.example.com/x', { GH_READ_TOKEN: 'not-a-real-token' }).authorization).toBeUndefined();
+    // A token GitHub refuses (401) is read again unsigned, and the line says so without the token.
+    const tries: string[] = [];
+    const refused = await gateOfHead('.', { git, get: (async (_u: string, init: RequestInit) => { const h = init.headers as Record<string, string>; tries.push(h.authorization ? 'signed' : 'unsigned'); return h.authorization ? { ok: false, status: 401, json: async () => ({}) } : { ok: true, status: 200, json: async () => ({ workflow_runs: GATES.map((p) => run(p)) }) }; }) as unknown as typeof fetch, env: { GH_READ_TOKEN: 'not-a-real-token' } });
+    expect(tries).toEqual(['signed', 'unsigned']);
+    expect(refused.ok).toBe(true);
+    expect(refused.lines[0]).toBe('GitHub refused the read token (401): read again unsigned');
+    expect(refused.lines.join(' ')).not.toContain('not-a-real-token');
   });
   it('deploy.mjs, run, stops before the build: a gate it cannot read, and --pc-gate with no stamp', () => {
     // A scratch repository whose origin is not GitHub: the deploy must refuse at the gate and never reach the build.
