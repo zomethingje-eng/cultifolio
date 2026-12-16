@@ -3,8 +3,8 @@
  *
  * Proves: a section's title on every page is a real h2 at the section size in the ink, not a label in capitals; a card is
  * the card colour with a 10 px corner and the one soft shadow, a control an 8 px corner, a chip fully round; the front page
- * shows the three newest live growers' reports once the site holds three or more, each linking to its report with its
- * grower and day, and the way to all of them.
+ * shows a live growers' report as a card (round 271: the newest first report, from the first report, not the third), with
+ * the count, the way to all of them and "Write one".
  *
  * On d4e6736: section titles 13 px capitals in the muted colour, cards ruled and square, controls 4 px, no growers on the
  * front page. FAILED.
@@ -69,21 +69,21 @@ async function postAccepted(request: APIRequestContext, name: string) {
   return p.rid as string;
 }
 
-test('r163a 2: three or more live reports: the front page shows the three newest, each linked, signed and dated', async ({ page, request }) => {
+test('r163a 2: the front page shows a live report as a card, with the count, a way to all of them and "Write one"', async ({ page, request }) => {
   // Every engine's run shares the one server and other tests take reports down: one project posts and reads.
   test.skip(test.info().project.name !== 'chromium', 'posts to the server every engine shares; run in one project');
   test.setTimeout(120_000);
-  for (const n of ['Sample Grower Front A', 'Sample Grower Front B', 'Sample Grower Front C']) await postAccepted(request, n);
-  const sec = page.locator('section.frontgrowers');
+  // Round 271 (UX-5 part 3, item 8; the reviewer's reply 9): the block draws from the first report, not from three; the card
+  // is the newest first report, which an accepted grower's first report is. Other tests post too, so the card is one such
+  // report, not necessarily this one (r271a 1 holds which one, through the registry).
+  const rid = await postAccepted(request, 'Sample Grower Front A');
+  const sec = page.locator('#front-growers');
   // The front page may be held a minute in the Worker's cache: read again until it shows.
-  await expect(async () => { await page.goto('/'); await ready(page); await expect(sec).toBeVisible({ timeout: 2000 }); }).toPass({ timeout: 90_000, intervals: [5000] });
-  await expect(sec.locator('h2')).toHaveText('From growers');
-  const items = sec.locator('.fglist li a');
-  await expect(items).toHaveCount(3);
-  for (const a of await items.all()) {
-    await expect(a).toHaveAttribute('href', /^\/growers\/report\/[a-z0-9]+$/);
-    await expect(a.locator('.fgw')).toHaveText(/ · \d{4}-\d{2}-\d{2}$/);
-  }
-  await expect(sec.getByRole('link', { name: "All growers' reports ›" })).toHaveAttribute('href', '/growers/reports');
-  await expect(sec).toContainText("Each is one grower's, signed and dated.");
+  await expect(async () => { await page.goto('/'); await ready(page); await expect(sec.locator('article.frontcard')).toBeVisible({ timeout: 2000 }); }).toPass({ timeout: 90_000, intervals: [5000] });
+  expect(rid).toBeTruthy();
+  await expect(sec.locator('h2')).toHaveText('How others grow it');
+  await expect(sec.locator('article.frontcard')).toHaveCount(1);
+  await expect(sec.locator('.partwhat')).toHaveText(/^\d[\d,]* reports? so far, each signed and dated\. The site gives no care advice of its own\. Growers say what they did, under their names\.$/);
+  await expect(sec.getByRole('link', { name: "Read growers' reports" })).toHaveAttribute('href', '/growers/reports');
+  await expect(sec.getByRole('link', { name: 'Write one' })).toHaveAttribute('href', '/growers/write');
 });

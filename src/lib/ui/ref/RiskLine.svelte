@@ -30,7 +30,7 @@
   <!-- Round 178 (finding 69.9): where the IUCN Red List has assessed the species, the assessment leads and the model's
        prediction is folded under it. The category is not copied (IUCN's terms); the line links. -->
   <div class="srcline" id="risk-line">
-    <p id="risk-iucn"><b>Assessed by the IUCN Red List:</b> {#if iucnId}<a href={iucnUrl(iucnId)} rel="noopener">read the assessment there</a>{:else}read the assessment there (the page holds no IUCN id to link){/if}. Kew's file marks the species as assessed; the category is not copied here.</p>
+    <p id="risk-iucn"><b>Assessed by the IUCN Red List:</b> {#if iucnId}<a href={iucnUrl(iucnId)} rel="noopener">read the assessment there</a>{:else}read the assessment there (the page has no IUCN id to link){/if}. Kew's file marks the species as assessed. The category is not copied here.</p>
     {@render model()}
   </div>
 {:else}

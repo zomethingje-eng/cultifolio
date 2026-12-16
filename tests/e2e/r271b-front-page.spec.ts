@@ -1,0 +1,165 @@
+/**
+ * Round 271 (UX-5 part 3; board 26): the front page rebuilt. Proves, on the test corpus (its lead Copiapoa cinerea, since
+ * Welwitschia's record there holds no climate; Astrophytum asterias's real page as a layout fixture):
+ *
+ * 1. On a desktop the hero card stands at the right of the pitch, the search and the index; the index's three rows link
+ *    the three parts, which stand side by side from 1,100 px; "How it is made" beside Browse.
+ * 2. On a phone the search box sits at about 330 px and the hero card's photograph begins on the first screen; no index.
+ * 3. The hero card: the name and "Native to …" over the photograph, the year chart in the habitat's months with its
+ *    caption saying so in the species page's words and naming the wild records, the six, the source line with the day
+ *    read, "The whole page →", the credit. The months follow the reader's hemisphere as the species page's do.
+ * 4. The reference: both counts, the range rule, "wild records" as the glossary's button; the pair's five rows, each
+ *    species a link; "Compare these two →" opens Compare with both. A figure a page lacks (Astrophytum asterias's layout
+ *    fixture holds no daily light) is said "not in its page's figures", never a number or a dash (rule 2), and its row
+ *    keeps both cells side by side inside the card, at 390 and 1,280 px.
+ * 5. My plants on a device with none: the example's own figures (12 plants, 4 spaces, the batch S2026-001, 40 sown and 23
+ *    up), "See the example collection" and "Add your first plant".
+ * 6. Every kind of page (the front page, a species page, a catalogue address, an about page, My plants, Growers,
+ *    Compare, the glossary) ends with the licence line: "Open source under the GNU AGPL 3.0 · Source code", the licence's
+ *    name linking its text and "Source code" the repository (the reviewer's reply 10, choice 2 and its addition: the AGPL
+ *    asks that a site's users be offered its source).
+ *
+ * On 458bcff8 (round 270): every test FAILED (no index, hero card, parts, pair or preview; no page named the licence in
+ * its footer).
+ */
+import { test, expect, type Page } from '@playwright/test';
+
+test.use({ locale: 'en-GB', serviceWorkers: 'block' });
+async function ready(p: Page) { await p.locator('html[data-ready]').waitFor({ state: 'attached' }); }
+const box = async (p: Page, sel: string) => (await p.locator(sel).first().boundingBox())!;
+
+test('r271b 1: on a desktop the hero card beside the pitch, the index\'s three rows, the parts side by side', async ({ page }) => {
+  test.skip(page.viewportSize()!.width < 900, 'a desktop layout');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/'); await ready(page);
+  const pitch = await box(page, 'section.frontpitch');
+  const search = await box(page, '.stickyhead.frontidle .toolrow'); // the sticky head is display: contents; its row is the box
+  const hero = await box(page, 'section.fronthero');
+  expect(hero.x).toBeGreaterThanOrEqual(pitch.x + pitch.width);
+  expect(hero.x).toBeGreaterThanOrEqual(search.x + search.width);
+  expect(hero.y).toBeLessThan(search.y);
+  const ix = page.locator('nav.frontindex a');
+  await expect(ix).toHaveCount(3);
+  expect(await ix.evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(['#front-ref', '#front-growers', '#front-plants']);
+  await expect(ix.locator('.ixh')).toHaveText(['The reference', 'From growers', 'My plants']);
+  const index = await box(page, 'nav.frontindex');
+  expect(index.x + index.width).toBeLessThanOrEqual(hero.x);
+  const tops = await Promise.all(['#front-ref', '#front-growers', '#front-plants'].map(async (s) => Math.round((await box(page, s)).y)));
+  expect(new Set(tops).size).toBe(1);
+  const how = await box(page, '#front-how');
+  const browse = await box(page, 'section.browselate.front');
+  expect(Math.round(how.y)).toBe(Math.round(browse.y));
+  expect(browse.x).toBeGreaterThan(how.x + how.width);
+  // Nothing of the page runs sideways.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});
+
+test('r271b 2: on a phone the search box at about 330 px and the hero\'s photograph on the first screen; no index @phone', async ({ page }) => {
+  test.skip(page.viewportSize()!.width >= 900, 'a phone layout');
+  await page.goto('/'); await ready(page);
+  await page.evaluate(() => document.fonts.ready);
+  const field = await box(page, '.frontsearch');
+  expect(field.y).toBeGreaterThan(250);
+  expect(field.y).toBeLessThan(400);
+  const ph = await box(page, '.fronthero .heroph img');
+  expect(ph.y).toBeLessThan(page.viewportSize()!.height);
+  await expect(page.locator('nav.frontindex')).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});
+
+test('r271b 3: the hero card, its chart in the habitat\'s months, and in the reader\'s once their hemisphere is the other', async ({ page }) => {
+  await page.goto('/'); await ready(page);
+  const hero = page.locator('section.fronthero');
+  const slug = (await hero.locator('.herosrc a').getAttribute('href'))!;
+  expect(slug).toMatch(/^\/species\/[a-z0-9-]+$/);
+  await expect(hero.locator('.herosrc a')).toHaveText('The whole page →');
+  await expect(hero.locator('.heroname h2')).not.toBeEmpty();
+  await expect(hero.locator('.heroname p')).toHaveText(/^Native to \S/);
+  // White over the photograph's dark foot, both lines (on round 271's first build the page's own h2 and p colours won).
+  for (const sel of ['.heroname h2', '.heroname p']) await expect(hero.locator(sel), sel).toHaveCSS('color', 'rgb(255, 255, 255)');
+  // Copiapoa cinerea's months may shift (a habitat 10° and more from the equator, with a season): "your months", as its page says.
+  await expect(hero.locator('.heroyear .sechead')).toHaveText('The year in your months');
+  await expect(hero.locator('.heroyear .ywords')).toHaveText(/^Days and nights by month, with rain below, in your months\. From [\d,]+ wild records? in [\d,]+ grid cells?\.$/);
+  await expect(hero.locator('#front-six dl.six .card')).toHaveCount(6);
+  // Three sources by name, then the day read (on the test corpus the record names its fixtures' sources; live, "NASA
+  // POWER · CHELSA · ETOPO 2022").
+  await expect(hero.locator('.herosrc span')).toHaveText(/^[^·]+ · [^·]+ · [^·]+ · read \d{1,2} [A-Z][a-z]+ \d{4}$/);
+  await expect(page.locator('section.fronthero + p.herocredit')).toHaveText(/^Photograph: /);
+  // The lead here is Copiapoa cinerea, of the southern hemisphere. A reader not known is read as northern, as on its page,
+  // so its months are shifted; a reader who has chosen the southern hemisphere (kept on the device, as the settings keep
+  // it) reads the habitat's months unshifted, and the northern one shifted again.
+  const nights = () => hero.locator('.heroyear path.nights').getAttribute('d');
+  const north = await nights();
+  for (const [h, same] of [['s', false], ['n', true]] as const) {
+    await page.evaluate((v) => localStorage.setItem('cultifolio.hemisphere', v), h);
+    await page.goto('/'); await ready(page);
+    if (same) await expect.poll(nights, h).toBe(north);
+    else await expect.poll(nights, h).not.toBe(north);
+  }
+});
+
+test('r271b 4: the reference, its pair of five rows, and Compare with the pair loaded', async ({ page }) => {
+  await page.goto('/'); await ready(page);
+  const ref = page.locator('#front-ref');
+  await expect(ref.locator('h2')).toHaveText('Where each plant grows wild');
+  await expect(ref.locator('.partn')).toHaveText('1 · The reference');
+  await expect(ref.locator('.partwhat')).toContainText("Only records inside a species' native range are used. Set two side by side.");
+  await expect(ref.locator('.partwhat .term')).toHaveCount(1); // the glossary's "Wild record" (amendment 5)
+  await expect(ref.locator('.partwhat .term')).toContainText('wild records');
+  const sp = ref.locator('.pairhead a.pairsp');
+  await expect(sp).toHaveCount(2);
+  expect(await sp.evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(['/species/astrophytum-asterias', '/species/copiapoa-cinerea']);
+  await expect(sp.locator('.pn')).toHaveText(['Astrophytum asterias', 'Copiapoa cinerea']);
+  await expect(ref.locator('.pairt tbody th')).toHaveText(['Coldest night of a typical year', 'Coldest on record', 'Warmest month, daily high', 'Rain in a year', 'Light, low to high month']);
+  // Four rows with both figures; the light row says what Astrophytum asterias's page lacks, in the six's own words.
+  const rows = ref.locator('.pairt tbody tr');
+  for (let i = 0; i < 4; i++) for (const td of await rows.nth(i).locator('td').all()) await expect(td).toHaveText(/^−?-?\d|^\d/);
+  await expect(rows.nth(4).locator('td')).toHaveText(["not in its page's figures", /^\d+–\d+ DLI$/]);
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const card = (await ref.locator('.pairt').boundingBox())!;
+    const [a, b] = await rows.nth(4).locator('td').evaluateAll((tds) => tds.map((t) => t.getBoundingClientRect().toJSON()));
+    expect(Math.abs(a.top - b.top), `${width}: the two cells on one row`).toBeLessThan(1);
+    expect(b.left - a.right, `${width}: side by side, a gap between`).toBeGreaterThanOrEqual(8);
+    // The words wrap inside their own cell: none of them past its right edge (on round 271's first build the words ran on
+    // into the other cell, "not in its page's figures30–65 DLI").
+    expect(await rows.nth(4).locator('td').first().evaluate((td) => { const r = document.createRange(); r.selectNodeContents(td); return r.getBoundingClientRect().right - td.getBoundingClientRect().right; }), `${width}: the words inside their cell`).toBeLessThanOrEqual(0.5);
+    expect(b.right, `${width}: inside the card`).toBeLessThanOrEqual(card.x + card.width + 1);
+    expect(a.height, `${width}: the words in at most two lines`).toBeLessThan(60);
+  }
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(ref.locator('.pairfoot span')).toHaveText('Each figure from its species page, with its source.');
+  const go = ref.locator('#front-pair-compare');
+  await expect(go).toHaveAttribute('href', '/compare?s=astrophytum-asterias,copiapoa-cinerea');
+  await go.click();
+  await expect(page).toHaveURL(/\/compare\?s=astrophytum-asterias,copiapoa-cinerea$/);
+  await ready(page);
+  await expect(page.locator('main')).toContainText('Astrophytum asterias');
+  await expect(page.locator('main')).toContainText('Copiapoa cinerea');
+});
+
+test('r271b 5: My plants on a device with none shows the example\'s own figures and its two ways in', async ({ page }) => {
+  await page.goto('/'); await ready(page);
+  const mine = page.locator('#front-plants');
+  await expect(mine.locator('h2')).toHaveText('A record of your own');
+  await expect(mine.locator('.partwhat')).toHaveText('Plants, spaces, seed batches and a log, kept on your device unless you turn on sync. A plant\'s space, outdoors, in a greenhouse, on a windowsill or under lights, is shown beside its habitat. No account, no tracking, no analytics, no advertising.'); // the reviewer's reply 10, choice 1
+  const pv = mine.locator('#front-preview');
+  await expect(pv).toHaveAttribute('data-of', 'example');
+  await expect(pv.locator('.pvn div')).toHaveText(['12plants', '4spaces', '1seed batch'].map((t) => new RegExp(`^${t.replace(/^(\d+)/, '$1\\s*')}$`)));
+  await expect(pv.locator('.pvrows li')).toHaveCount(3);
+  await expect(pv.locator('.pvrows li').last()).toContainText('S2026-001');
+  await expect(pv.locator('.pvrows li').last()).toContainText('40 sown, 23 up');
+  await expect(mine.locator('#try-sample-home')).toHaveText('See the example collection');
+  await expect(mine.getByRole('link', { name: 'Add your first plant' })).toHaveAttribute('href', '/plants/new');
+});
+
+const PAGES = ['/', '/species/copiapoa-cinerea', '/genus/copiapoa', '/about', '/plants', '/growers', '/compare', '/glossary'];
+test('r271b 6: every kind of page ends with the licence line, the licence and the source each a link', async ({ page }) => {
+  for (const path of PAGES) {
+    await page.goto(path); await ready(page);
+    const line = page.locator('footer.credits p.licence');
+    await expect(line, path).toHaveText('Open source under the GNU AGPL 3.0 · Source code');
+    await expect(line.getByRole('link', { name: 'GNU AGPL 3.0' }), path).toHaveAttribute('href', 'https://github.com/zomethingje-eng/cultifolio/blob/main/LICENSE');
+    await expect(line.getByRole('link', { name: 'Source code' }), path).toHaveAttribute('href', 'https://github.com/zomethingje-eng/cultifolio');
+  }
+});

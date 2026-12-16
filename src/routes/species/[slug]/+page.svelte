@@ -911,7 +911,7 @@
   {#if data.was && data.wasAcceptedBy?.length}
     <!-- A name another species of the reference is accepted under is that species' name here, never this species' (round
          seventy-one; S-F3: ?was=Annona%20muricata on Annona montana). -->
-    <p class="notice" id="was-synonym"><b>{data.was}</b> is the name of another species of the reference, {#each data.wasAcceptedBy as o, i (o.slug)}{i ? ', ' : ''}<a href="/species/{o.slug}"><i>{o.name}</i></a>{/each}; this species' GBIF record holds it only as an older name{wasAuthors.length ? ` (${wasAuthors.map((a) => `${data.was} ${a}`).join(', ')})` : ''}, so it is not this species' name.</p>
+    <p class="notice" id="was-synonym"><b>{data.was}</b> is the name of another species of the reference, {#each data.wasAcceptedBy as o, i (o.slug)}{i ? ', ' : ''}<a href="/species/{o.slug}"><i>{o.name}</i></a>{/each}. This species' GBIF record lists it only as an older name{wasAuthors.length ? ` (${wasAuthors.map((a) => `${data.was} ${a}`).join(', ')})` : ''}, so it is not this species' name.</p>
   {:else if data.was && data.wasMerged && data.wasShared?.length}
     <!-- The old name of a page merged into this one, which other species of the reference hold too: its old address leads
          here, and the line names the others, each with the author under which its record holds the name (round eighty-three, A). -->
@@ -923,7 +923,7 @@
   {:else if data.was && data.wasShared?.length}
     <!-- A name other species of the reference hold too is no one species' name: the line names them, and never says the
          backbone accepts this species as it (round seventy; triage-69 F1, S-F1). -->
-    <p class="notice" id="was-synonym"><b>{data.was}</b> is {data.wasVariety ? 'an older name of a variety of this species' : data.wasOfOlder ? 'a variety under an older name of this species' : 'an older name of this species'}, and the reference holds it for {data.wasShared.length === 1 ? 'another species' : `${data.wasShared.length} other species`} too, {#each data.wasShared as o, i (o.slug)}{i ? (i === data.wasShared.length - 1 ? ' and ' : ', ') : ''}<a href="/species/{o.slug}"><i>{o.name}</i></a>{/each}, so it names no one species here.</p>
+    <p class="notice" id="was-synonym"><b>{data.was}</b> is {data.wasVariety ? 'an older name of a variety of this species' : data.wasOfOlder ? 'a variety under an older name of this species' : 'an older name of this species'}, and the reference lists it under {data.wasShared.length === 1 ? 'another species' : `${data.wasShared.length} other species`} too, {#each data.wasShared as o, i (o.slug)}{i ? (i === data.wasShared.length - 1 ? ' and ' : ', ') : ''}<a href="/species/{o.slug}"><i>{o.name}</i></a>{/each}, so it names no one species here.</p>
   {:else if data.was}
     <!-- Whose verdict the name is, by the record that holds it: Kew's, GBIF's, or the reference's own filing; never "the
          GBIF backbone accepts this species as" a heading that is Kew's (round eighty-five; W1, P1, C1, A1; `was-words.ts`).
@@ -1122,7 +1122,7 @@
 
 
   {#if d.upstream['gbif.accepted']?.detail}
-    <p class="small muted">This page was reached by a name the GBIF Backbone holds as a synonym: {d.upstream['gbif.accepted'].detail}.</p>
+    <p class="small muted">This page was reached by a name the GBIF Backbone lists as a synonym: {d.upstream['gbif.accepted'].detail}.</p>
   {/if}
 
   <!-- Round 157 (the look hand-off's 51): the habitat's data first, then what growers have found, then the rest. Each act's
@@ -1205,7 +1205,7 @@
       <p class="notice small" id="lapsecell"><b>No cold floor read.</b> The daily extremes were set aside: {lapseSetAside({ months: d.climate.months, extremes: d.climate.extremesLapse }, u) ?? 'they did not pass the checks a cold floor is read through'}. The coldest month's mean nightly low is shown in its place, and is not a floor. What the weather cell gave over {d.climate.extremesLapse.years} years{d.climate.extremesLapse.lapseAppliedM ? ', after its correction for elevation' : ''}: lowest night {temp(d.climate.extremesLapse.minAbs, u, 1)}, 1-in-100 night {temp(d.climate.extremesLapse.minP01, u, 1)}. <a class="help" href="/about/how#set-aside">How the checks work</a>.</p><!-- to the checks' own rules, not the floor's (round eighty-six; review P's P11) -->
     {/if}
     {#if d.climate.extremesSea && d.climate.landFraction != null}
-      <p class="notice small" id="seacell">The daily extremes were read at a NASA POWER cell that is {Math.round(d.climate.landFraction * 100)}% land: neither it nor the next candidates whose coldest month's mean nightly low is within 2&nbsp;°C of the median across cells sit in a POWER cell that is mostly land, and the rule reads a cold floor only from a cell that is mostly land, so none is read for this species. Nor is the coldest month's mean nightly low taken as one: it is a mean of a month's lows, not its coldest night. What that cell gave over {d.climate.extremesSea.years} years: absolute minimum {temp(d.climate.extremesSea.minAbs, u, 1)}, 1st-percentile night {temp(d.climate.extremesSea.minP01, u, 1)}, 1-in-100 hot day {temp(d.climate.extremesSea.maxP99, u, 1)}. <a class="help" href="/about/how#extremes">The rule</a>.</p><!-- the chart's name for the hot day, and the rule linked (round eighty-six; W9, P11) -->
+      <p class="notice small" id="seacell">The daily extremes were read at a NASA POWER cell that is {Math.round(d.climate.landFraction * 100)}% land. Neither the typical spot nor the next candidates (the cells whose coldest month's mean nightly low is within 2&nbsp;°C of the median across cells) are in a POWER cell that is mostly land. The rule takes a cold floor only from a cell that is mostly land, so none is taken for this species. Nor is the coldest month's mean nightly low taken as one: it is a mean of a month's lows, not its coldest night. What that cell gave over {d.climate.extremesSea.years} years: absolute minimum {temp(d.climate.extremesSea.minAbs, u, 1)}, 1st-percentile night {temp(d.climate.extremesSea.minP01, u, 1)}, 1-in-100 hot day {temp(d.climate.extremesSea.maxP99, u, 1)}. <a class="help" href="/about/how#extremes">The rule</a>.</p><!-- the chart's name for the hot day, and the rule linked (round eighty-six; W9, P11) -->
     {/if}
     <!-- "a typical spot in the range" and "across the range", the glossary's words (round fifty-eight; the accessibility review). -->
     <details class="why">
@@ -1231,7 +1231,7 @@
     {#if d.centroid}<div class:wide={longRange}><b>Map marker</b>{d.centroid.lat}, {d.centroid.lon}<span class="small muted">{' · '}in the densest population, {d.centroid.n} records ({Math.round(d.centroid.share * 100)}% of {noWild ? 'them' : 'those in range'})</span></div>{/if}
     <!-- A range Kew files under another of the species' names says which (round sixty-eight). -->
     {#if d.distribution.doubtful?.length}<div class:wide={longList(d.distribution.doubtful.length)}><b>Doubtfully present in</b>{d.distribution.doubtful.map((r) => unitName(r.name)).join(', ')}<span class="small muted">{' · '}recorded by WCVP as doubtfully present: not part of the range records are tested against</span></div>{/if}
-    {#if d.distribution.extinct?.length}<div class:wide={longList(d.distribution.extinct.length)}><b>Extinct in</b>{d.distribution.extinct.map((r) => unitName(r.name)).join(', ')}<span class="small muted">{' · '}recorded as extinct by WCVP: history, not habitat; no records are tested against these regions</span></div>{/if}
+    {#if d.distribution.extinct?.length}<div class:wide={longList(d.distribution.extinct.length)}><b>Extinct in</b>{d.distribution.extinct.map((r) => unitName(r.name)).join(', ')}<span class="small muted">{' · '}recorded as extinct by WCVP: history, not habitat. No records are tested against these regions</span></div>{/if}
     {#if d.distribution.kew?.lifeform || d.distribution.kew?.climate}<div class="wide"><b>Kew's description</b>{[d.distribution.kew.lifeform, d.distribution.kew.climate].filter(Boolean).map((t) => `“${t}”`).join(' · ')}<span class="small muted">{' · '}quoted from WCVP, RBG Kew (CC BY 4.0); not derived here</span></div>{/if}
     <div class="wide"><b>Evidence used</b>{evidence.text}{#if d.occurrences.nVague}{' '}{d.occurrences.nVague} in-range record{d.occurrences.nVague === 1 ? ' is' : 's are'} placed only roughly (to worse than 10&nbsp;km, or with no stated accuracy) and stay{d.occurrences.nVague === 1 ? 's' : ''} on the map but out of the climate (<a class="help" href="/about/how#records">which records count</a>).{/if}</div>
     {#if d.distribution.native.length && !d.distribution.boxes.length}<div><b>Range source</b>{d.distribution.source}: {wide ? `${wideRangeSaid(wide)}, so records are not tested against it` : 'country level only, so records are not tested against it'}.</div>{/if}
@@ -1253,7 +1253,7 @@
       <div class="mapbox">{@html regionMap}<div class="mapcap" id="records-caption">{unchecked ? 'No records drawn: see the note at the top.' : d.occurrences.nOpenInRange ? (d.occurrences.rangeTested === false ? 'Openly licensed records, not tested against the stated range, framed on where they fall.' : 'Openly licensed records inside the range, framed on where they fall.') : ['refused', 'error'].includes(d.upstream['gbif.occurrences']?.status ?? '') ? `No records drawn: the occurrence source ${notAnswered(d.upstream['gbif.occurrences']?.status)} when this page was built.` : d.occurrences.rangeTested === false ? 'No openly licensed georeferenced record to show; records were not tested against the stated range.' : 'No openly licensed record to show inside the range.'}</div></div>
     </div>
     <div class="wgright">
-      <div class="mapbox">{@html worldMap}<div class="mapcap" id="range-caption">{rangeCaption(d.distribution as never, d.upstream['wcvp.distribution']?.status)}{#if d.centroid}. The marker is where the records are densest{#if d.climate.status === 'ok'}; the climate comes from all the well-placed records, not from this spot{/if}{/if}.</div></div>
+      <div class="mapbox">{@html worldMap}<div class="mapcap" id="range-caption">{rangeCaption(d.distribution as never, d.upstream['wcvp.distribution']?.status)}{#if d.centroid}. The marker is where the records are densest{#if d.climate.status === 'ok'}. The climate comes from all the well-placed records, not from this spot{/if}{/if}.</div></div>
     </div>
   </div>
   <!-- Round 168 (the owner's word, "a little more symmetrical"): the two maps side by side, their cards ending level; the
@@ -1474,13 +1474,13 @@
     {#if photoGaps}
       <!-- The state is the mark's word under the name ("Photographs not checked" or "not asked"); here, what follows, with no
            second word for the same state (round eighty-five; outside review A's 16g: "not checked" there, "not read" here). -->
-      <div class="notice"><b>No photograph shown.</b> {photoGaps.allUncredited ? `${photoGaps.names.join(' and ')} answered, but every photograph they gave lacked an author to credit under its licence, so none is shown` : `${photoGaps.clause} when this page was built`}{#if d.upstream['gbif.media']?.status === 'none' && !photoGaps.names.includes('GBIF media')}; GBIF's observation records with coordinates hold none{/if}. Not a statement that none exist.</div>
+      <div class="notice"><b>No photograph shown.</b> {photoGaps.allUncredited ? `${photoGaps.names.join(' and ')} answered, but every photograph they gave lacked an author to credit under its licence, so none is shown` : `${photoGaps.clause} when this page was built`}{#if d.upstream['gbif.media']?.status === 'none' && !photoGaps.names.includes('GBIF media')}. GBIF's observation records with coordinates have none{/if}. Not a statement that none exist.</div>
     {:else}
       <p class="small muted">No openly licensed photograph on file. If you grow this plant, add your own photograph to your record.</p>
     {/if}
   {/if}
   {#if photoGaps && photos.length}
-    <p class="small muted">Photographs: {photoGaps.clause} when this page was built; what is shown came from the sources that answered.</p>
+    <p class="small muted">Photographs: {photoGaps.clause} when this page was built. What is shown came from the sources that answered.</p>
   {/if}
   {#if lightbox != null && myPhotos.length}
     <!-- Round 208: asked when a photograph of your own is opened, not in the page's first download. -->
@@ -1536,7 +1536,7 @@
     <!-- A name spelt as another species of the reference, which GBIF's record of this one holds as an older name: said as
          that, and an author named only where the record names one (round eighty-four; A6a: Cylindropuntia fosbergii's
          line said "Under another author" of a name whose record names none; A7: in a grower's words). -->
-    <p class="small muted names" id="named-elsewhere"><b>Same spelling, another plant</b> {#each data.namedElsewhere as o, i (o.name)}{i ? ' ' : ''}{#if o.authors.length}GBIF's record of this species holds {o.authors.map((a) => `${o.name} ${a}`).join(' and ')} as an older name. The reference's <a href="/species/{o.slug}"><i>{o.name}</i></a> is another plant, named by another author.{:else}GBIF's record of this species holds {o.name}, with no author given, as an older name. The reference's <a href="/species/{o.slug}"><i>{o.name}</i></a> is another plant.{/if}{/each} <span class="faint">(GBIF Backbone)</span></p>
+    <p class="small muted names" id="named-elsewhere"><b>Same spelling, another plant</b> {#each data.namedElsewhere as o, i (o.name)}{i ? ' ' : ''}{#if o.authors.length}GBIF's record of this species lists {o.authors.map((a) => `${o.name} ${a}`).join(' and ')} as an older name. The reference's <a href="/species/{o.slug}"><i>{o.name}</i></a> is another plant, named by another author.{:else}GBIF's record of this species lists {o.name}, with no author given, as an older name. The reference's <a href="/species/{o.slug}"><i>{o.name}</i></a> is another plant.{/if}{/each} <span class="faint">(GBIF Backbone)</span></p>
   {/if}
   <div class="links">
     {#if registersNotChecked(d.upstream)}<NotChecked inline what="Registers" why={registersNotChecked(d.upstream) ?? ''} />{/if}
@@ -1878,7 +1878,7 @@
   .whatlist > :global(div:last-child) { border-bottom: 1px solid var(--rule); }
   .whatlist :global(dt) { font-size: var(--fs-sm); color: var(--ink3); }
   .whatlist :global(dd) { margin: 2px 0 0; font-size: var(--fs-md); overflow-wrap: anywhere; }
-  .whatlist .src { color: var(--ink3); font-size: var(--fs-sm); }
+  .whatlist .src { color: var(--ink3); font-size: var(--fs-sm); display: inline-block; } /* round 271 (the reviewer's reply 8): a credit that does not fit goes to its own line whole ("Kew's World" / "Checklist, file of …" was split) */
   /* The page's trail, its other names and its facts (round eighty-seven; the owner's look). */
   /* A whole number of px high (round eighty-seven, the owner's predeploy): at the body's 1.55 the trail was 18.6 px, and
      the genus in the serif, whose ascent and descent sit otherwise on the baseline, made its line 19.6, so the photograph's

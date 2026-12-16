@@ -61,19 +61,14 @@ const VIA: Record<string, string> = { inat: 'iNaturalist', commons: 'Wikimedia C
 export function leadOf(d: Pick<Dossier, 'slug' | 'name' | 'climate' | 'distribution' | 'photos' | 'upstream'>): Lead | null {
   const c = d.climate;
   if (c.status !== 'ok' || !c.extremes || (c.extremesStatus && c.extremesStatus !== 'ok')) return null;
-  const hero = heroOf(d.photos.filter(showable));
-  if (!hero) return null;
+  const photo = leadPhotoOf(d);
+  if (!photo) return null; // no open photograph, or a credit without its day (M2): the next species is taken
   const up = d.upstream['gbif.occurrences'];
   if (!up || up.status !== 'ok') return null;
   const detail = up.detail ?? '';
   const doi = /https:\/\/doi\.org\/\S+/.exec(detail)?.[0]?.replace(/[).,;]+$/, '') ?? null;
   const download = /download/i.test(detail) || !!up.asOf;
   const day = DAY.exec(up.asOf ?? '')?.[0] ?? DAY.exec(up.at ?? '')?.[0] ?? null;
-  const cp = creditParts(hero);
-  const row = rowOf(hero);
-  const rowUp = row ? d.upstream[row] : undefined;
-  const read = DAY.exec(hero.read ?? '')?.[0] ?? (rowUp && rowUp.status === 'ok' ? DAY.exec(rowUp.asOf ?? rowUp.at ?? '')?.[0] ?? null : null);
-  if (!read) return null; // a credit without its day is not shown (M2): the next species is taken
   return {
     slug: d.slug,
     name: d.name.scientific,
@@ -88,9 +83,25 @@ export function leadOf(d: Pick<Dossier, 'slug' | 'name' | 'climate' | 'distribut
     from: { download, href: doi, day },
     power: c.src.extremes ?? null,
     powerDay: DAY.exec(d.upstream['climate.extremes']?.at ?? d.upstream['climate']?.at ?? '')?.[0] ?? null,
-    photo: { src: phoneImgUrl(photoAt(hero.thumb, 'medium')), // round 206: at quality 80 once made (phoneWanted)
-      alt: `${d.name.scientific}${hero.place ? `, ${hero.place}` : ''}`, lic: cp.lic, who: cp.whoAlone, via: VIA[hero.src] ?? hero.src, read, href: hero.page ?? hero.url, captive: hero.captive ?? null }
+    photo
   };
+}
+
+/**
+ * A species' lead photograph as the lead shows it: the page's hero among its open photographs, with its credit and the day
+ * the credit was read; null when there is none, or the credit's day is not known (M2). Round 271: the front page's pair
+ * reads its two photographs by the same rule.
+ */
+export function leadPhotoOf(d: Pick<Dossier, 'name' | 'photos' | 'upstream'>): Lead['photo'] {
+  const hero = heroOf(d.photos.filter(showable));
+  if (!hero) return null;
+  const cp = creditParts(hero);
+  const row = rowOf(hero);
+  const rowUp = row ? d.upstream[row] : undefined;
+  const read = DAY.exec(hero.read ?? '')?.[0] ?? (rowUp && rowUp.status === 'ok' ? DAY.exec(rowUp.asOf ?? rowUp.at ?? '')?.[0] ?? null : null);
+  if (!read) return null;
+  return { src: phoneImgUrl(photoAt(hero.thumb, 'medium')), // round 206: at quality 80 once made (phoneWanted)
+    alt: `${d.name.scientific}${hero.place ? `, ${hero.place}` : ''}`, lic: cp.lic, who: cp.whoAlone, via: VIA[hero.src] ?? hero.src, read, href: hero.page ?? hero.url, captive: hero.captive ?? null };
 }
 
 /** The lead from the day's strip: the first of its first three species whose record holds the figure; null otherwise. */

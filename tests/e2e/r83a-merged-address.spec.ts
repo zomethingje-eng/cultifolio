@@ -70,7 +70,7 @@ test('r83a 2: a holder whose record writes no author is said so, and a name no m
   await page.unrouteAll({ behavior: 'ignoreErrors' });
   await withWas(page, { was: 'Echeveria peacockii', wasMerged: false, wasShared: [DUDLEYA] });
   await open(page);
-  await expect(page.locator('#was-synonym')).toHaveText('Echeveria peacockii is an older name of this species, and the reference holds it for another species too, Dudleya pulverulenta, so it names no one species here.');
+  await expect(page.locator('#was-synonym')).toHaveText('Echeveria peacockii is an older name of this species, and the reference lists it under another species too, Dudleya pulverulenta, so it names no one species here.');
 });
 
 test('r83a 4: a merged name no other page holds is said as merged, not as Kew\'s filing (Bisnaga hamatacantha) @phone', async ({ page }) => {

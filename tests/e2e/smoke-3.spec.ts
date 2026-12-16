@@ -1196,7 +1196,7 @@ test('round forty-two: the species photograph is preloaded from the head, one si
 // a desktop's first screen, so the lead's is the one preloaded; the strip's first tile was, at its small size.
 test('round forty-two: the home page preloads its first screen\'s photograph (the lead\'s, since round eighty-seven) and preconnects to its host (1)', async ({ page }) => {
   await page.goto('/'); // the server's HTML, on purpose: what is read is in the page as sent, before any script
-  await expect(page.locator('head link[rel="preload"][as="image"]')).toHaveAttribute('href', (await page.locator('section.lead .leadph img').getAttribute('src'))!);
+  await expect(page.locator('head link[rel="preload"][as="image"]')).toHaveAttribute('href', (await page.locator('.fronthero .leadph img').getAttribute('src'))!); // round 271: the hero card's
   await expect(page.locator('head link[rel="preconnect"]').first()).toHaveAttribute('href', /^https:\/\/(img\.cultifolio\.com|inaturalist-open-data\.s3\.amazonaws\.com|api\.gbif\.org)$/);
 });
 

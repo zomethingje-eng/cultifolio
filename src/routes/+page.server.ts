@@ -1,33 +1,23 @@
 import { READY_VIEWS } from '$lib/browse/views';
 import { corpusNow, getDossier, resolveSlug } from '$lib/server/dossiers';
-import { leadFrom } from '$lib/ui/ref/lead-figure';
+import { leadFrom, leadPhotoOf } from '$lib/ui/ref/lead-figure';
 import { unitsFor } from '$lib/server/units';
+import { temp } from '$core/units';
 import { catalogueRows, rowItemsOf, featuredOfCorpus, startersOfCorpus, byOf, chipOf, homeWindow, HOME_ITEMS, type Item } from '$lib/server/catalogue';
 import { grownChipFrom, grownFrom } from '$lib/ui/ref/most-grown';
 import { lookupOf } from '$lib/server/lookup';
 import { browseCounts, hasBrowse } from '$lib/browse/load.server';
-import { lists, speciesCards } from '$lib/server/growers-read';
-import { shareTitle, utcDay } from '$lib/growers/card';
-import type { Report } from '$lib/growers/report';
+import { frontReport } from '$lib/server/front-report';
+import { FRONT_PAIR, pairSide, type PairSide } from '$lib/ui/front-pair';
+import { examplePreview } from '$lib/ui/front-plants';
 import { DOORS, startersOn } from '$dossier/starters';
 import { sixPropsOf } from '$lib/ui/ref/six-props';
+import { growingYear } from '$core/sheet';
+import { habitatLatOf } from '$core/hemisphere';
 import { slugify } from '$core/names';
 import { regionOf } from '$lib/browse/tdwg';
 import { changedLately, latestReaders } from '$lib/changes/rounds';
 import type { PageServerLoad } from './$types';
-
-/**
- * Round 163 (the look hand-off's 57): the three newest live growers' reports for the front page, only once the site holds
- * three or more; until then none, and nothing stands in their place. Each its title by rule, its grower and its day.
- */
-async function newestReports(platform: App.Platform | undefined): Promise<Array<{ rid: string; title: string; name: string; who: string; on: string; loss: boolean }> | null> {
-  const l = await lists(platform as never).catch(() => null);
-  if (!l || l.reports.length < 3) return null;
-  const newest = [...l.reports].sort((a, b) => ((b.updated ?? b.posted) < (a.updated ?? a.posted) ? -1 : 1)).slice(0, 3);
-  const out = await Promise.all(newest.map(async (r) => { const c = (await speciesCards(platform as never, r.key).catch(() => null))?.cards.find((x) => x.rid === r.rid); return c ? { rid: r.rid, title: shareTitle(c.report as Report), name: (c.report as Report).species.name, who: c.grower.name, on: utcDay(c.updated ?? c.posted), loss: (c.report as Report).kind === 'loss' } : null; }));
-  const got = out.filter((x): x is NonNullable<typeof x> => !!x);
-  return got.length >= 3 ? got : null;
-}
 
 /** Rows in the first window: a phone shows about ten; the rest come from /api/rows as the reader nears the end (round forty-seven, 1). */
 export { HOME_WINDOW as _WINDOW } from '$lib/server/catalogue';
@@ -89,6 +79,18 @@ export const load: PageServerLoad = async ({ platform, fetch, setHeaders, url, c
   // reads them (`sixPropsOf`). None where the record is not read.
   const leadD = lead ? await readLead(lead.slug).catch(() => null) : null;
   const leadSix = leadD ? sixPropsOf(leadD) : null;
+  // Round 271 (item 6): the hero's year chart follows the species page's month rule; the habitat's hemisphere and whether
+  // its months may be shifted, read as that page reads them (`growingYear` at the habitat's latitude).
+  const leadYear = leadD && leadD.climate.status === 'ok' && leadD.climate.months.length === 12 ? growingYear(leadD.climate.months, habitatLatOf(leadD)) : null;
+  // Round 271 (UX-5 part 3): the front page's blocks, read only where the front page is drawn (no catalogue address).
+  const catalogue = byParam != null || !!w.open || chip !== 'all' || fromValid || atValid;
+  // Item 7: the fixed pair, each figure read as its own page reads it (`pairSide`); a side not read leaves the pair out.
+  const pair = catalogue ? null : await Promise.all(FRONT_PAIR.map(async (slug) => { const d = await readLead(slug).catch(() => null); return d ? pairSide(slug, d.name.scientific, sixPropsOf(d), leadPhotoOf(d)) : null; })).then(([x, y]) => (x && y ? ([x, y] as [PairSide, PairSide]) : null));
+  // Item 8 (amendment 2): the live reports' count and the newest first report, which the editor has read.
+  const u = unitsFor(cookies, request);
+  const growersFront = catalogue ? null : await frontReport(platform as never, (x) => temp(x, u, 1));
+  // Item 9: the example collection's preview, for a device with no plants (the browser draws its own collection's).
+  const examplePlants = catalogue ? null : await examplePreview().catch(() => null);
   // The Browse table (round eighty-seven; the review of stage 1, B1 and B2). Where the corpus has a browse table
   // (`hasBrowse`), its rows are the browse pages, each with the count its page lists: the TDWG level-3 regions /region
   // names, the families /family lists, the genera with a page /genus lists, and "Grown by someone", the species with
@@ -120,6 +122,8 @@ export const load: PageServerLoad = async ({ platform, fetch, setHeaders, url, c
     // script on the wire that a visitor's first download no longer carries (round 208; the review hand-off's 78.9).
     leadRegion: lead?.regionCodes?.map((code) => regionOf(code)).filter((r) => !!r?.slug).map((r) => ({ label: r!.label, slug: r!.slug }))[0] ?? null,
     leadSix,
+    leadMonths: leadYear ? { south: leadYear.south, shiftable: leadYear.shiftable } : null,
+    // The reader's hemisphere as the species page reads it from its cookie (the months above follow it).
     // "Changed lately" (round 87) and the readers' lines (round 102), read here: the changelog is 19 kB of script on the
     // wire that a visitor's first download no longer carries (round 208).
     lately: changedLately(4),
@@ -143,7 +147,8 @@ export const load: PageServerLoad = async ({ platform, fetch, setHeaders, url, c
     notAsked: without.notAsked,
     pending: without.pending,
     grown,
-    // Drawn on the front page only, never on a catalogue address (`browsable` is whether the corpus has a browse table).
-    growersNewest: byParam != null || !!w.open || chip !== 'all' || fromValid || atValid ? null : await newestReports(platform)
+    pair,
+    growersFront,
+    examplePlants
   };
 };

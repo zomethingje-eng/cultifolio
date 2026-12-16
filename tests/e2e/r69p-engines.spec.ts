@@ -12,11 +12,11 @@ test.use({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
 
 /**
  * Round eighty-seven (plan D1, DESIGN-87): the visitor's front page leads with one figure, not a title and a count; the
- * count is in the plain facts under it. What IND-13 asked of the head is asked of the lead: its sentence wraps at the same
+ * count is in the plain facts under it. Round 271: the figure's sentence heads "How it is made" (UX-5 part 3, item 10). What IND-13 asked of the head is asked of the lead: its sentence wraps at the same
  * words in a narrower and a wider face and in the fallback faces, so what follows it does not move a line.
  */
 async function leadLines(p: Page) {
-  return p.locator('section.lead .leadh').evaluate((h) => Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight)));
+  return p.locator('#front-how .chainh').evaluate((h) => Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight)));
 }
 
 test('r69p P4: at 390 px the front page\'s lead is as many lines in a narrow face, a wide one and the fallback faces alike (IND-13)', async ({ browser, baseURL }) => {
@@ -30,7 +30,7 @@ test('r69p P4: at 390 px the front page\'s lead is as many lines in a narrow fac
     const page = await ctx.newPage();
     await page.goto('/'); await ready(page);
     await page.evaluate(() => document.fonts.ready);
-    if (face === 'narrow' || face === 'wide') await page.addStyleTag({ content: `section.lead .leadh { letter-spacing: ${face === 'narrow' ? '-0.01em' : '0.01em'}; }` });
+    if (face === 'narrow' || face === 'wide') await page.addStyleTag({ content: `#front-how .chainh { letter-spacing: ${face === 'narrow' ? '-0.01em' : '0.01em'}; }` });
     lines[face] = await leadLines(page);
     await ctx.close();
   }
@@ -53,7 +53,7 @@ test('r69p P4: at 390 px the front page\'s title and pitch are as many lines in 
     await page.goto('/'); await ready(page);
     await page.evaluate(() => document.fonts.ready);
     if (face === 'narrow' || face === 'wide') await page.addStyleTag({ content: `.frontpitch #front-h, .frontpitch .frontwhat { letter-spacing: ${face === 'narrow' ? '-0.01em' : '0.01em'}; }` });
-    lines[face] = await page.evaluate(() => ['#front-h', '.frontpitch .frontwhat', '.frontpitch .frontwhat + .frontwhat', '.frontpitch .frontwhat + .frontwhat + .frontwhat'].map((s) => { const e = document.querySelector(s) as HTMLElement; /* round 263: each of the three paragraphs */ return Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)); }).join(' and '));
+    lines[face] = await page.evaluate(() => ['#front-h', '.frontpitch .frontwhat'].map((s) => { const e = document.querySelector(s) as HTMLElement; /* round 263: each of the three paragraphs */ return Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)); }).join(' and '));
     await ctx.close();
   }
   expect(new Set(Object.values(lines)).size, JSON.stringify(lines)).toBe(1);
@@ -67,7 +67,7 @@ test('r69p P4: what follows the head starts where it did whichever faces are in 
     const page = await ctx.newPage();
     await page.goto('/'); await ready(page);
     if (fonts === 'web') await page.evaluate(() => document.fonts.ready);
-    const box = (await page.locator('main section.lead').boundingBox())!;
+    const box = (await page.locator('main section.frontpitch').boundingBox())!; // round 271: the pitch is the head; the lead's sentence moved under "How it is made"
     ys.push(box.y + box.height); // where what follows the head starts
     await ctx.close();
   }

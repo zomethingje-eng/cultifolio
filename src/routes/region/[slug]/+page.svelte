@@ -56,7 +56,7 @@
   {#if data.next?.length}
     <p class="near plain"><span class="lbl">Next door:</span> {#each data.next as x, i (x.code)}{#if i}<span aria-hidden="true">{" · "}</span>{/if}<a href="/region/{x.slug}">{x.label}</a> <span class="n">{fmt(x.n)}</span>{/each}</p>
   {:else if data.next === null}
-    <p class="near"><span class="lbl">Next door:</span> not worked out: the shapes file holds no outline of {r.label}.</p>
+    <p class="near"><span class="lbl">Next door:</span> not worked out: the shapes file has no outline of {r.label}.</p>
   {/if}
   {#if data.countries.length}
     <p class="near plain"><span class="lbl">Countries:</span> {#each data.countries as x, i (x.name)}{#if i}<span aria-hidden="true">{" · "}</span>{/if}<a href={x.href}>{x.name}</a> <span class="n">{fmt(x.n)}</span>{/each}</p>

@@ -348,7 +348,7 @@
          way to the relatives that hold a climate. Nothing of theirs is shown here (rule 3). -->
     <h2 id="hline-t" class="nohead">{cstate === 'pending' ? 'Habitat climate pending' : cstate === 'refused' ? 'Habitat climate not checked' : 'No habitat climate'}</h2>
     <p class="hnone" id="hline-state"><b class="vh" aria-hidden="true">{cstate === 'pending' ? 'Habitat climate pending.' : cstate === 'refused' ? 'Habitat climate not checked.' : 'No habitat climate.'}</b>{why ? ` ${why}` : ''}</p>
-    <p class="hnone">The six habitat figures are not shown for this species. <a href="#s-climate" onclick={() => { const f = document.getElementById('s-climate'); if (f instanceof HTMLDetailsElement) f.open = true; }}>How the rule reads it</a></p>
+    <p class="hnone">The six habitat figures are not shown for this species. <a href="#s-climate" onclick={() => { const f = document.getElementById('s-climate'); if (f instanceof HTMLDetailsElement) f.open = true; }}>How the rule decides</a></p>
     {#if genus && genus.n > 0}<p class="hgenus"><a class="btn hit" href={genus.href}>{genus.n} other <i>{genus.name}</i> {genus.n === 1 ? 'has' : 'have'} one ›</a></p>{/if}
   {/if}
 </section>

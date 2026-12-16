@@ -73,7 +73,7 @@ test('r87u 3: a desktop has the facts line for it, and the sentence is not drawn
 
 test('r87u 4: the lead\'s photograph is preloaded, the strip\'s is not (S6)', async ({ page }) => {
   await page.goto('/'); await ready(page);
-  const src = await page.locator('section.lead .leadph img').getAttribute('src');
+  const src = await page.locator('.fronthero .leadph img').getAttribute('src'); // round 271: the hero card's photograph
   const preloads = await page.locator('head link[rel="preload"][as="image"]').evaluateAll((ls) => ls.map((l) => [l.getAttribute('href'), l.getAttribute('fetchpriority')]));
   // On the base: the strip's first tile at 'small', and nothing of the lead's.
   expect(preloads).toEqual([[src, 'high']]);

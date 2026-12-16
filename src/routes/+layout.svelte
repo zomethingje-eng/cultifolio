@@ -516,9 +516,8 @@
   const footLinks = [
     { href: '/growers', label: 'Growers' }, { href: '/guides', label: 'Guides' },
     ...ABOUT_PAGES.flatMap((a) => (a.id === 'changes' ? [{ href: a.href, label: a.label }, { href: '/changes.atom', label: 'Feed' }] : [{ href: a.href, label: a.label }])),
-    { href: '/glossary', label: 'Glossary' }, { href: '/compare', label: 'Compare species' },
-    { href: 'https://github.com/zomethingje-eng/cultifolio', label: 'Source' }
-  ];
+    { href: '/glossary', label: 'Glossary' }, { href: '/compare', label: 'Compare species' }
+  ]; // the repository is the licence line's "Source code" (round 271)
   /*
    * The top bar's search box is the browse pages' component (`SiteSearch`, the browse half of round eighty-seven), with its
    * list of answers; with no script it is a plain form that opens the front page's search for what was typed.
@@ -738,6 +737,10 @@
   <!-- Round 155 (the look hand-off's 49, the owner's decision): the first line is the site's, not its maker's; that the app is
        built with an AI coding agent is said on /about/how (#written). The links as one group. -->
   <p class="made">{SITE_SHORT} Every figure names its source and the day it was read. No text about a species is generated.</p>
+  <!-- Round 271 (the reviewer's reply 10, choice 2 and its addition): the licence on every page, as board 26 draws it, and
+       the source it offers to anyone who uses the site over a network (the AGPL's section 13). The licence's name links its
+       text in the repository; /about names it without a link of its own. -->
+  <p class="licence">Open source under the <a href="https://github.com/zomethingje-eng/cultifolio/blob/main/LICENSE" rel="noopener">GNU AGPL 3.0</a> · <a href="https://github.com/zomethingje-eng/cultifolio" rel="noopener">Source code</a></p>
   <!-- Round 190 (the review hand-off's 76.21): each link and the dot after it one unit that never breaks, so a phone's
        second line never starts with a dot; Feed beside Changes (track A's round 175 left it to the layout). -->
   <p class="plain links1 linkrow">{#each footLinks as l, i (l.href)}{i ? ' ' : ''}<a href={l.href}>{l.label}</a>{/each}</p>

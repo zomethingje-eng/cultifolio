@@ -419,11 +419,16 @@ export async function registryOp(s: Storage, o: RegistryOp): Promise<unknown> {
     }
     case 'lists': {
       // Round 141: every live report, newest first, and the growers who have one, by their latest report (never by a count).
-      const live = [...(await s.list<ReportIndex>({ prefix: 'r:' })).values()].filter(liveCard).sort((a, b) => ((a.updated ?? a.posted) < (b.updated ?? b.posted) ? 1 : -1));
+      const all = [...(await s.list<ReportIndex>({ prefix: 'r:' })).values()];
+      const live = all.filter(liveCard).sort((a, b) => ((a.updated ?? a.posted) < (b.updated ?? b.posted) ? 1 : -1));
+      // Round 271 (the front page's card; the reviewer's reply 9): each grower's first report of all, withdrawn and taken
+      // down ones included (their index stays), the one report of theirs the editor has read.
+      const firstOf = new Map<string, ReportIndex>();
+      for (const r of all) { const f = firstOf.get(r.gid); if (!f || r.posted < f.posted) firstOf.set(r.gid, r); }
       const gs = await s.list<Grower>({ prefix: 'g:' });
       const latest = new Map<string, string>();
       for (const r of live) if (!latest.has(r.gid)) latest.set(r.gid, r.updated ?? r.posted);
-      const growers = [...latest].map(([gid, at]) => { const g = gs.get(`g:${gid}`)!; return { ...publicGrower(gid, g), latest: at, reports: live.filter((r) => r.gid === gid).length }; });
+      const growers = [...latest].map(([gid, at]) => { const g = gs.get(`g:${gid}`)!; return { ...publicGrower(gid, g), latest: at, reports: live.filter((r) => r.gid === gid).length, firstRid: firstOf.get(gid)?.rid ?? null, standing: g.accepted && g.state === 'accepted' }; });
       return { reports: live.map((r) => ({ rid: r.rid, gid: r.gid, key: r.key, posted: r.posted, updated: r.updated, photo: r.photo === 'live' })), growers };
     }
     case 'genus-live': {

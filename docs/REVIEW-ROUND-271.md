@@ -1,0 +1,120 @@
+# Round 271: the front page (UX-5 part 3)
+
+16 December 2026. UX-5's round 271, built in its own worktree on round 270 (458bcff8) by the first of the two UX-5
+sessions (reports\2026-12-16-ux5-plan.md, outside the repo). Part 3 with amendments 1, 2, 4 and 5 (part 10), the
+reviewer's reply 9 on the growers' card, and two batches of 7.6: the species panels' (with reply 8's "Native to"
+credit) and the front page and browse words. The words not given by part 3, what left the page and the batch are in
+reports\2026-12-16-271-words.md (outside the repo); the card's rule in reports\2026-12-16-271-report-card.md.
+
+## Room
+
+The front page's first download has a budget of 200 kB (check-bundle, round 208). Round 270 left it at 189,330 B (the
+PC's measure, compressed as the wire sends it). Drawn with the growers' card component it was 201 kB and the build
+refused it; the card's lines are now worked out on the server (below, 6), and the page is 193,585 B. The species page
+carries none of the front page's code; with 7.6's words it is 287,876 B, 9,084 B under its 296,960 B ceiling.
+
+## What changed
+
+1. **The pitch** (items 1 to 3): the eyebrow "A reference for the plants people grow"; the headline in three lines,
+   the second in green, "Where each plant grows wild." / "How others grow it." / "A record of your own."; one line under
+   it, "{total} species, every figure with its source. Free and open source, with no account.", the link on "open
+   source" as round 263 left it (amendment 4).
+2. **The index** (item 5), from 900 px, under the search and its "Try" line: three rows, each a link to its part.
+   **The hero card** stands at their right: the page's blocks are siblings (their `{#if}`s draw no element), so a grid
+   on their parent places the pitch, the search, the "Try" line and the index in the left column by row, the card in the
+   right across them, and every other block across both.
+3. **The hero card** (item 6), for the species the page already picks: the photograph with the name and Kew's native
+   regions over it; the year chart (`YearStrip`) in the species page's months at that moment (`myMonthsShift` on the
+   habitat's hemisphere and whether its months may shift, read on the server as the species page reads them; the
+   reader's place or chosen hemisphere once the page has started, since the hemisphere's cookie is kept to /species and
+   /compare and never reaches this address), its label and caption saying which months in the species page's words
+   ("your months", "the habitat's own months"), the caption naming the wild records and cells; the six (`HabitatLine` on the lead's own record, as round 194); the source line, each source by its name
+   and the day the climate was read; "The whole page →"; the photograph's credit.
+4. **The reference** (item 7): the count of the whole, the range rule (amendment 4), "wild records" as the glossary's
+   button (amendment 5: its definition already says garden and roadside plants inside the range can be among them).
+   The pair, *Astrophytum asterias* and *Copiapoa cinerea* (fixed, as the lead is): their photographs by the lead's rule
+   (`leadPhotoOf`, split out of `leadOf`), their places, and five rows, each figure read by the six's own readings
+   (`pairSide` in `src/lib/ui/front-pair.ts`: `sixAnswers`, `yearLowsOf`, `yearRain`). A figure a page lacks is said
+   "not in its page's figures", the six's own words (reply 10), never a number or a dash. "Compare these two →" opens
+   `/compare?s=astrophytum-asterias,copiapoa-cinerea`. A side whose page is not read leaves the pair out.
+5. **From growers** (item 8, amendment 2, reply 9): the count of live reports, and the newest report the editor has
+   read: the newest **first report** (`newestFirst` in `src/lib/server/front-report.ts`). A report qualifies when it is
+   its grower's first report of all (withdrawn and taken-down reports included, whose index stays), has not been edited
+   (an accepted grower's edit goes live unread), and its grower is still accepted (holding or blocking a grower leaves
+   their reports live). The registry's list gains each grower's first report and standing (`growers-do.ts`, `lists`).
+   Reply 9 accepted "posted on the grower's first day"; building the tests showed a grower accepted in the morning can
+   post a second report that day, which passed that test once the first was withdrawn, so the test is the first report
+   itself. No report: the heading, the sentence without its count, "Write one". The list not read: no count, no card.
+   The earlier rule of three reports is withdrawn by the owner. The editor's mark on a report is for after the first
+   readers (reply 9).
+6. **The card** is board 26's shape (the grower and day, the kind, the title, the chips, the lines, the words in a
+   box), its lines worked out on the server by the cards' own rules (`frontCard`: `cardTitle`, `kindTag`, `basisChip`,
+   `stateChip`, `settingWords`, `evidenceLine`, `factsLine`, `mediumWords`, `causeWords`, `cutWords`), so the page
+   carries none of the cards' code (ReportCard and what it imports, 12.9 kB at the wire's compression).
+7. **My plants** (item 9, amendments 3 and 4, reply 10's choice 1): "kept on your device unless you turn on sync", "A
+   plant's space, outdoors, in a greenhouse, on a windowsill or under lights, is shown beside its habitat" (the four
+   views the species page's lens draws; /about's "a plant's space set beside its species' habitat figures") and "no
+   analytics". A small
+   preview, three counts and three rows: the device's own collection where it holds plants (read in the browser), else
+   the example's, read on the server from the records the example writes (`examplePreview` in
+   `src/lib/ui/front-plants.ts`): 12 plants, 4 spaces, the batch S2026-001 with 40 sown and 23 up. One row a species (the
+   two seedlings potted from the batch are the newest plants). Two buttons either way, so the block keeps its height.
+8. **How it is made** (item 10): the sentence, then the lead's record low and its chain, the same table as the lead's on
+   a catalogue address (one snippet, `trail`). **Browse** (item 11) under its heading and sentence, beside it from 900
+   px, the doors as chips under its table (board 26). "A few to start with" and "Changed lately" as before.
+9. **What left** (rule 5): the three opening lines, the three blocks, the tracker's invitation, the six's line, the
+   three newest reports, and the old blocks' "not advice" line and frost warnings, labels and watering (reply 10). Of the
+   facts the old blocks stated, the space beside its habitat is back in item 9's words and the licence is in the footer
+   (below, 15).
+10. **Amendment 1, recorded with the rule 5 check** (`tests/unit/r102b-front-words.test.ts`): the owner's ruling that the
+    headline "Where each plant grows wild." is not a break of rule 5, since a species with no native range or a
+    cultigen says so on its page. r102b 1's phrases are the new page's claims beside /about's.
+11. **7.6, the species panels' batch**, as the reviewer ruled (reports\2026-12-16-76-species-panels.md): list A, all of
+    B, line 1204 in the reviewer's words, Hardiness:78 split at its semicolon. Reply 8's "Native to" credit is kept whole
+    on its own line when it does not fit (`.whatlist .src { display: inline-block }`).
+12. **7.6, the front page and browse batch**: the four plain changes of the words file's section 5 A, and B as reply 10
+    rules it: BrowseView's "+" note in two sentences; a country "the level-3 regions it covers: those it covers alone or
+    covers most of"; the welcome list's third line in the front page's words ("Your plants stay on your device unless you
+    turn on sync. Free and open source, with no account."). Its first two lines go to the reviewer with the next batch.
+13. `--on-photo` (theme.css): white in both themes, for words over a photograph's darkened foot; the dark theme's
+    `--on-accent` is dark.
+14. A layout fixture: `fixtures/dossiers/layout/k2664164.json`, the real page of Astrophytum asterias with its daily
+    light taken out (every month's, p10's and p90's `dli`), served by its slug alone and in no index, so the front page's
+    pair draws on the test corpus and one of its cells is a figure the page lacks.
+15. **The licence on every page** (reply 10, choice 2 and its addition): the footer's line "Open source under the GNU
+    AGPL 3.0 · Source code", the licence's name linking its text in the repository (/about names it without a link of its
+    own), "Source code" the repository, which the AGPL asks a network service to offer. The footer's own "Source" link
+    leaves, the line taking its place; the menu's stays. `src/routes/+layout.svelte`.
+
+## Tests
+
+- `tests/unit/r271a-front-blocks.test.ts` (new): the card's rule through the registry's own store, one test for each way
+  out (edited, withdrawn with a second report live, grower held or blocked, none left); the card's lines are the
+  cards' own; the pair's five are the six's readings on two real pages; the example's preview. Before: FAILED (no such
+  modules; the list held no grower's first report or standing).
+- `tests/e2e/r271b-front-page.spec.ts` (new): the desktop layout, the phone's first screen, the hero card and its
+  months (the reader's months with the other hemisphere's cookie), the pair and Compare, the example's preview. Before:
+  every test FAILED.
+- r271a 2 also holds a missing figure as null, and r271b 4 its words and its row at 390 and 1,280 px (the cells on one
+  row, side by side, inside the card, the words in two lines at most); r271b 6 the licence line and its two links on
+  eight kinds of page.
+- Changed: r194b 1 to 3, r102a 1 and 2 (the catalogue's `nav.letters`, the hero chart holding a `span.letters` of its
+  own), r263a 1 and 2, r135b, r69p (the lead's sentence now under "How it is made"; the pitch has one line; what follows
+  the head is measured from the pitch), r168a 3, r163a 2 (from the first report, not the third), r102b 1 (the space
+  sentence beside /about's), r111a (the pair's photographs by the lead's rule), r87s2u (7.6's split sentence), r83a and
+  smoke-2 (7.6's species words), r87l, r190b and r198b (the footer's links without "Source").
+
+## Checks
+
+- svelte-check: 0 errors (the two warnings in plants/[acc] as before). The unit suite: 8,386 passed, 12 skipped.
+- Chromium desktop and phone, every spec that opens the front page or a species page (169 files): 1,186 passed, 12
+  failed, 7 skipped. Six were this round's (r257c 1 and 1b, r87u 4 and smoke-3's preload test reading the old lead;
+  r87rec 2 against a build older than the changelog's entry; r247b, the card's grower link 20 px tall), fixed and passing
+  (135 of 135 on the rerun of the failed files). r208b 8 and the three private pages slow to start are main's, not this
+  round's, each in GATE-FAILURES.md with its cause: round 270's build failed them as often or more.
+- WebKit, the WebKit phone and Firefox, the round's new and changed specs (17 files): 318 passed, 10 skipped.
+- The shots (outside the repo, ux-handoff\shots\ux5\271-*): the front page before (round 270) and after at 390 and
+  1,280 px, the whole page and the first screen, and the My plants block alone, as reply 10 asks. They showed two faults
+  the tests did not: the pair's missing figure ran on into its neighbour ("not in its page's figures30–65 DLI"), and the
+  hero's name and native line were the lead's grey, not white, over the photograph. Both fixed, and r271b 3 and 4 now
+  hold them.
