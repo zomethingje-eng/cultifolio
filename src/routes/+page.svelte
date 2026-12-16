@@ -170,6 +170,10 @@
   const focusOnDesktop = (el: HTMLInputElement) => { if (window.matchMedia('(min-width: 701px)').matches && !el.value) el.focus({ preventScroll: true }); };
   /** Featured tiles whose photograph did not load: shown as placeholders rather than blank cards. */
   let failedTiles = $state(new Set<string>());
+  /** Round 271: the lead's, the hero card's and the pair's photographs that did not load ('lead', 'hero', 'pair:<slug>'),
+   *  each shown as the species page shows one, the placeholder saying so and no credit under it. */
+  let failedPh = $state(new Set<string>());
+  const phFailed = (k: string) => { if (!failedPh.has(k)) failedPh = new Set([...failedPh, k]); };
   /** The climate chips are the server's now (`?chip=`): they filter the grouped catalogue rather than flattening the whole index on the client (round thirty-nine). */
   const chip = $derived(data.chip);
   // Shown from the server's render, so a stranger's first screen has it before hydration and nothing moves when the
@@ -1063,8 +1067,8 @@
           <figure class="leadph">
             <!-- Round 168 (the owner's word): the photograph opens the species' page, as a tile does; its source keeps its link in
                  the credit, where the licence's credit is read (until round 168 the photograph itself went to the source). -->
-            <a href="/species/{lead.slug}" tabindex="-1" aria-hidden="true"><img src={lead.photo.src} alt="" width="300" height="300" fetchpriority="high" /></a>
-            <figcaption>{#if lead.photo.captive != null}<span id="lead-photo-mark">{markSay(lead.photo.captive)}</span>{' '}{/if}{lead.photo.who}{lead.photo.lic ? `, ${lead.photo.lic}` : ''}, via {#if lead.photo.href}<a class="hit" href={lead.photo.href} rel="noopener" id="lead-photo-source">{lead.photo.via}</a>{:else}{lead.photo.via}{/if}{#if lead.photo.read}, credit read {dayWords(lead.photo.read)}{/if}</figcaption>
+            <a href="/species/{lead.slug}" tabindex="-1" aria-hidden="true">{#if failedPh.has('lead')}<span class="phfail"><Placeholder name={lead.name} caption="photograph did not load" /></span>{:else}<img src={lead.photo.src} alt="" width="300" height="300" fetchpriority="high" use:failedBeforeHydration={() => phFailed('lead')} />{/if}</a>
+            <figcaption class:gone={failedPh.has('lead')}>{#if lead.photo.captive != null}<span id="lead-photo-mark">{markSay(lead.photo.captive)}</span>{' '}{/if}{lead.photo.who}{lead.photo.lic ? `, ${lead.photo.lic}` : ''}, via {#if lead.photo.href}<a class="hit" href={lead.photo.href} rel="noopener" id="lead-photo-source">{lead.photo.via}</a>{:else}{lead.photo.via}{/if}{#if lead.photo.read}, credit read {dayWords(lead.photo.read)}{/if}</figcaption>
           </figure>
         {/if}
       </section>
@@ -1373,7 +1377,7 @@
       <section class="fronthero" aria-labelledby="hero-h">
         {#if lead.photo}
           <figure class="leadph heroph">
-            <a href="/species/{lead.slug}" tabindex="-1" aria-hidden="true"><img src={lead.photo.src} alt="" width="400" height="240" fetchpriority="high" /></a>
+            <a href="/species/{lead.slug}" tabindex="-1" aria-hidden="true">{#if failedPh.has('hero')}<span class="phfail"><Placeholder name={lead.name} caption="photograph did not load" /></span>{:else}<img src={lead.photo.src} alt="" width="400" height="240" fetchpriority="high" use:failedBeforeHydration={() => phFailed('hero')} />{/if}</a>
             <figcaption class="heroname"><h2 id="hero-h"><SpeciesName name={lead.name} /></h2>{#if heroNative}<p>Native to {heroNative}</p>{/if}</figcaption>
           </figure>
         {:else}
@@ -1390,7 +1394,7 @@
         {/if}
         <p class="herosrc">{#if heroSrc}<span>{heroSrc.names.join(' · ')}{#if heroSrc.day}{' · '}read {dayWords(heroSrc.day)}{/if}</span>{/if}<a class="hit" href="/species/{lead.slug}">The whole page →</a></p>
       </section>
-      {#if lead.photo}<p class="herocredit">Photograph: {#if lead.photo.captive != null}<span id="lead-photo-mark">{markSay(lead.photo.captive)}</span>{' '}{/if}{lead.photo.who}{lead.photo.lic ? `, ${lead.photo.lic}` : ''}, via {#if lead.photo.href}<a class="hit" href={lead.photo.href} rel="noopener" id="lead-photo-source">{lead.photo.via}</a>{:else}{lead.photo.via}{/if}.</p>{/if}
+      {#if lead.photo && !failedPh.has('hero')}<p class="herocredit">Photograph: {#if lead.photo.captive != null}<span id="lead-photo-mark">{markSay(lead.photo.captive)}</span>{' '}{/if}{lead.photo.who}{lead.photo.lic ? `, ${lead.photo.lic}` : ''}, via {#if lead.photo.href}<a class="hit" href={lead.photo.href} rel="noopener" id="lead-photo-source">{lead.photo.via}</a>{:else}{lead.photo.via}{/if}.</p>{/if}
     {/if}
     <div class="frontparts">
       <!-- Item 7, with amendments 4 and 5: the count, the range rule and the site's one name for the records. -->
@@ -1402,7 +1406,7 @@
           {@const [a, b] = data.pair}
           <div class="pair" id="front-pair">
             <div class="pairhead">
-              {#each data.pair as p (p.slug)}<a class="pairsp" href="/species/{p.slug}">{#if p.photo}<img src={p.photo.src} alt="" width="160" height="110" loading="lazy" />{:else}<span class="pairnoph"></span>{/if}<span class="pn"><SpeciesName name={p.name} /></span>{#if p.place}<span class="pp">{p.place}</span>{/if}</a>{/each}
+              {#each data.pair as p (p.slug)}<a class="pairsp" href="/species/{p.slug}">{#if p.photo && failedPh.has(`pair:${p.slug}`)}<span class="pairnoph"><Placeholder name={p.name} caption="photograph did not load" /></span>{:else if p.photo}<img src={p.photo.src} alt="" width="160" height="110" loading="lazy" use:failedBeforeHydration={() => phFailed(`pair:${p.slug}`)} />{:else}<span class="pairnoph"></span>{/if}<span class="pn"><SpeciesName name={p.name} /></span>{#if p.place}<span class="pp">{p.place}</span>{/if}</a>{/each}
             </div>
             <table class="pairt">
               <caption class="vh">{a.name} and {b.name}, five figures from their species pages</caption>
@@ -1417,7 +1421,7 @@
             </table>
             <p class="pairfoot"><span>Each figure from its species page, with its source.</span> <a class="hit" href={pairHref(a.slug, b.slug)} id="front-pair-compare">Compare these two →</a></p>
           </div>
-          {#if a.photo || b.photo}<p class="herocredit">Photographs: {data.pair.filter((p) => p.photo).map((p) => `${p.photo!.who}${p.photo!.lic ? `, ${p.photo!.lic}` : ''}`).join('; ')}, via {[...new Set(data.pair.filter((p) => p.photo).map((p) => p.photo!.via))].join(' and ')}.</p>{/if}
+          {#if data.pair.some((p) => p.photo && !failedPh.has(`pair:${p.slug}`))}<p class="herocredit">Photographs: {data.pair.filter((p) => p.photo && !failedPh.has(`pair:${p.slug}`)).map((p) => `${p.photo!.who}${p.photo!.lic ? `, ${p.photo!.lic}` : ''}`).join('; ')}, via {[...new Set(data.pair.filter((p) => p.photo && !failedPh.has(`pair:${p.slug}`)).map((p) => p.photo!.via))].join(' and ')}.</p>{/if}
         {/if}
       </section>
       <!-- Item 8, with amendment 2: the count of live reports and the newest first report, the one kind the editor has read
@@ -1781,7 +1785,7 @@
   .leadmore { margin: 12px 0 0; font-size: 0.875rem; }
   .muted2 { color: var(--mut); }
   .leadph { margin: 0; }
-  .leadph img { width: 300px; height: 300px; object-fit: cover; border-radius: var(--r-card); background: var(--sunk); }
+  .leadph img, .leadph .phfail { width: 300px; height: 300px; object-fit: cover; border-radius: var(--r-card); background: var(--sunk); }
   .leadph figcaption { margin-top: 6px; font-size: 0.75rem; color: var(--mut); overflow-wrap: anywhere; }
   .factsline { padding: 24px 0; border-bottom: 1px solid var(--rule); }
   /* The front page (round 102): the pitch, the large box, "Try", then the proof and the rest, each under a rule. */
@@ -1818,7 +1822,7 @@
   .fronthero { margin: 4px 0 0; border: 1px solid var(--rule); border-radius: var(--r-card); background: var(--card-bg); overflow: hidden; }
   .heroph { position: relative; margin: 0; }
   .heroph a { display: block; }
-  .heroph img { display: block; width: 100%; height: 240px; object-fit: cover; background: var(--sunk); }
+  .heroph img, .heroph .phfail { display: block; width: 100%; height: 240px; object-fit: cover; background: var(--sunk); }
   .heroname { position: absolute; left: 0; right: 0; bottom: 0; padding: 32px 14px 10px; color: var(--on-photo); background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.62)); }
   .heroname h2, h2.heroname { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1.375rem; line-height: 1.2; }
   h2.heroname.plain { position: static; padding: 14px 14px 0; color: var(--ink); background: none; }
@@ -1832,6 +1836,9 @@
   .heroyear :global(.ystrip) { display: block; }
   .fronthero .frontsix { margin: 0; }
   .herosrc { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 10px 14px; border-top: 1px solid var(--rule); font-size: var(--fs-sm); color: var(--mut); }
+  /* A photograph that did not load: the placeholder takes the photograph's own box (the rules above and below name both). */
+  .phfail { display: block; overflow: hidden; }
+  .leadph figcaption.gone { display: none; }
   .herocredit { margin: 6px 0 0; font-size: 0.75rem; color: var(--mut); overflow-wrap: anywhere; }
   /* The parts: one column on a phone, three from 1,100 px; then how it is made beside Browse from 900 px. */
   .frontparts, .frontmade { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; padding: 32px 0 8px; }
@@ -1961,7 +1968,7 @@
     .leadph { order: 3; margin-top: 16px; }
     .trail { order: 4; margin-top: 14px; }
     .leadmore { order: 5; }
-    .leadph img { width: 100%; height: 200px; }
+    .leadph img, .leadph .phfail { width: 100%; height: 200px; }
     .browselate { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   }
   /* A phone: the trail's rows stacked, its label over its value (LookFrontPhone). */
@@ -1978,7 +1985,7 @@
     .leadph { order: 4; margin-top: 14px; }
     .trail { order: 5; }
     .leadmore { order: 6; }
-    .leadph img { height: 160px; }
+    .leadph img, .leadph .phfail { height: 160px; }
   }
   .frontmine { margin: 8px 0 0; }
   /* Today's room while its panel is on its way past the skeleton's ceiling: the panel as a new grower first sees it (the

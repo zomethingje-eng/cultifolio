@@ -9,6 +9,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import zlib from 'node:zlib';
 import { inject } from './helpers/inject';
+import { servePhotos } from './r62w-shapes';
 import { textSize } from './helpers/text-size';
 
 // The service worker is not under test here; once it controls a page its fetches pass by `page.route` (flaky in the first
@@ -112,6 +113,7 @@ test.describe('desktop', () => {
   // owner's decision 3): the species shown whole after the first rows, with its figures and chart, is gone; the photographs,
   // the search and the first rows stay in that order on a desktop's first screen. On r74base the section was drawn.
   test('the front page: the photographs come first, then the search and the first rows, and no species is shown whole (round seventy-four)', async ({ page }) => {
+    await servePhotos(page); // round 271: the photographs answered (the runner refuses outside hosts, and a photograph that did not load is the placeholder)
     await page.goto('/?by=genus'); // round 102: the catalogue's address; the bare `/` is the front page
     await ready(page);
     const box = async (sel: string) => (await page.locator(sel).first().boundingBox())!;

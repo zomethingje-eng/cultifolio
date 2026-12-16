@@ -17,11 +17,13 @@
  * "Grown by someone"; the tiles the strip's); 4 FAILED (f=cactaceae,welwitschiaceae read as no family: 5 species).
  */
 import { test, expect, type Page } from '@playwright/test';
+import { servePhotos } from './r62w-shapes';
 
 test.use({ locale: 'en-GB' });
 async function ready(p: Page) { await p.locator('html[data-ready]').waitFor({ state: 'attached' }); }
 
 test('r194b 1: the pitch, the doors with their views\' counts, the kicker and the credit\'s mark @phone', async ({ page }) => {
+  await servePhotos(page); // round 271: the photographs answered (the runner refuses outside hosts, and a photograph that did not load is the placeholder)
   await page.goto('/?by=genus'); await ready(page);
   const facts = (await page.locator('.factsline, .headwrap').first().innerText()).replace(/\s+/g, ' ');
   const [, total, climate] = /([\d,]+) (?:plant )?species.*?(?:for |· )([\d,]+)(?: of them| with habitat climate)/.exec(facts)!;
