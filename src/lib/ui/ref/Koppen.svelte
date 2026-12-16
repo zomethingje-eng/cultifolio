@@ -31,7 +31,7 @@
           {/each}
         </tbody>
       </table>
-      <p class="note">By the thresholds of <a href={KOPPEN_DOI}>{KOPPEN_CITED}</a>; summer is the warmer of October to March and April to September. The class of the median year, each month&rsquo;s median across the cells, not of each cell.</p>
+      <p class="note">By the thresholds of <a href={KOPPEN_DOI}>{KOPPEN_CITED}</a>. Summer is the warmer of October to March and April to September. The class of the median year, each month&rsquo;s median across the cells, not of each cell.</p>
     {:else if koppen?.why}
       <p class="note">No Köppen–Geiger class: {koppen.why}.</p>
     {:else}

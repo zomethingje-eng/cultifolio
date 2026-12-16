@@ -21,7 +21,7 @@ test('r102a 1: the pitch and the one search box are on the first screen, with no
   await ready(page);
   const h1 = page.locator('h1');
   await expect(h1).toHaveCount(1);
-  await expect(h1).toHaveText('The climate each plant comes from, month by month.'); // round 194 (72, decision 5)
+  await expect(h1).toHaveText('Where each plant grows wild. How others grow it. A record of your own.'); // round 271 (UX-5 part 3, item 2)
   const vh = page.viewportSize()!.height;
   for (const sel of ['h1', '#search']) {
     const b = (await page.locator(sel).boundingBox())!;
@@ -29,13 +29,14 @@ test('r102a 1: the pitch and the one search box are on the first screen, with no
   }
   expect(await boxesInView(page)).toBe(1);
   // No catalogue on the bare address: no grouping, chips, letters or rows; the welcome card and the pitch list are gone.
-  for (const gone of ['nav.seg', '.chiprow', '.letters', '.rows .grow', '#welcome', 'ul.pitch']) await expect(page.locator(gone), gone).toHaveCount(0);
-  // The proof is the lead, as an H2 now, its mark on the number and unit alone.
-  await expect(page.locator('h2#lead-h')).toContainText('The coldest night on record at a typical spot where'); // round 257 (OUTSIDE 100)
-  await expect(page.locator('#lead-h .leadfig')).toHaveText(/^−?\d+(\.\d)?\s°[CF]$/);
-  // The invitation keeps the welcome's ways in, the example first by its id.
-  await expect(page.locator('section.tracker #try-sample-home')).toBeVisible();
-  await expect(page.locator('section.tracker a[href="/plants/new"]')).toBeVisible();
+  // nav.letters: the catalogue's letter index (round 271's hero chart has a span.letters of its own, the months')
+  for (const gone of ['nav.seg', '.chiprow', 'nav.letters', '.rows .grow', '#welcome', 'ul.pitch']) await expect(page.locator(gone), gone).toHaveCount(0);
+  // The proof is the lead's figure, its mark on the number and unit alone; round 271 sets it under "How it is made".
+  await expect(page.locator('#front-how .chainh')).toContainText('The coldest night on record at a typical spot where'); // round 257 (OUTSIDE 100)
+  await expect(page.locator('#front-how .chainh .leadfig')).toHaveText(/^−?\d+(\.\d)?\s°[CF]$/);
+  // The invitation keeps the welcome's ways in, the example first by its id (round 271: in "My plants").
+  await expect(page.locator('#front-plants #try-sample-home')).toBeVisible();
+  await expect(page.locator('#front-plants a[href="/plants/new"]')).toBeVisible();
 });
 
 test('r102a 2: the counts are the index\'s, and the strip shows six at most', async ({ page }) => {
@@ -47,8 +48,9 @@ test('r102a 2: the counts are the index\'s, and the strip shows six at most', as
   const [, total, climate] = /([\d,]+) (?:plant )?species.*?(?:for |· )([\d,]+)(?: of them| with habitat climate)/.exec(facts)!;
   await page.goto('/');
   await ready(page);
-  // Round 194 (72, decision 5): both counts in the paragraph under the H1, the climate's of the whole.
-  await expect(page.locator('.frontwhat').nth(1)).toContainText(`${total} species, a habitat climate for ${climate} of them`); // round 263: all species first
+  // Round 271 (UX-5 part 3, items 3 and 7): the whole count under the H1, the climate's of the whole in "The reference".
+  await expect(page.locator('.frontwhat')).toContainText(`${total} species, every figure with its source.`);
+  await expect(page.locator('#front-ref .partwhat')).toContainText(`A habitat climate for ${climate} of ${total} species`);
   await expect(page.locator('.browselate.front .latemore a').first()).toHaveText(`All ${total} species`);
   expect(await page.locator('section.featured .ftile').count()).toBeLessThanOrEqual(6);
   // "Changed lately" is one reader's sentence a round, three rounds (at the foot since round 194, 72.17).

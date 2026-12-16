@@ -54,7 +54,7 @@
 {#if open}
   <div class="pageproblem" id="page-problem">
     {#if sent}
-      <p class="small" id="problem-sent" role="status">Sent to the editor, who checks it against the source. Nothing on this page changes until then; what was wrong and what was done are listed on <a href="/about/corrections">Corrections</a>.</p>
+      <p class="small" id="problem-sent" role="status">Sent to the editor, who checks it against the source. Nothing on this page changes until then. What was wrong and what was done are listed on <a href="/about/corrections">Corrections</a>.</p>
     {:else if !shown}
       <p class="small"><button type="button" class="linkish" id="problem-open" onclick={show}>Report a problem with this page</button></p>
     {:else}
@@ -79,7 +79,7 @@
         <p class="faint small left" id="problem-what-left">{500 - what.length} characters left</p>
         <label class="field"><span>Where you read otherwise</span><input id="problem-where" maxlength="200" bind:value={where} aria-describedby="problem-where-hint" /></label>
         <p class="faint small hint" id="problem-where-hint">Optional: a book, a flora or an address. The editor sees it as text, never as a link.</p>
-        <p class="faint small">No name and no key. It goes to the editor, who checks it against the source; nothing you send changes a figure by itself.</p>
+        <p class="faint small">No name and no key. It goes to the editor, who checks it against the source. Nothing you send changes a figure by itself.</p>
         {#if msg}<p class="bad small" role="alert">{msg}</p>{/if}
         <div class="pbtns"><button class="btn" type="button" onclick={() => { shown = false; msg = ''; }}>Cancel</button><button class="btn pri" type="submit" id="problem-send" disabled={busy}>Send to the editor</button></div>
       </form>

@@ -21,7 +21,7 @@
 
 <Crumbs parts={[{ label: 'Reference', href: '/' }, { label: 'Families' }]} />
 <h1 class="h1">Families</h1>
-<p class="lead">{fmt(data.families.length)} families, as Kew's World Checklist puts each species{data.without ? `; ${fmt(data.without)} species have no family in the reference` : ''}.</p>
+<p class="lead">{fmt(data.families.length)} families, as Kew's World Checklist puts each species.{data.without ? ` ${fmt(data.without)} species have no family in the reference.` : ''}</p>
 <table class="fl">
   <thead><tr><th scope="col">Family</th><th scope="col" class="num">Genera here</th><th scope="col" class="num">Species here</th></tr></thead>
   <tbody>

@@ -122,7 +122,7 @@ test('r87s2u 6: a pin of a region the reference no longer holds says so, and its
   await expect(row).toContainText('2 species');
   await row.getByRole('link').click();
   await expect(page).toHaveURL(/\/browse\?f=cactaceae&gone=XYZ$/);
-  await expect(page.locator('#bv-gone')).toHaveText('The region XYZ this address names is not in the reference, so the view is shown without it.');
+  await expect(page.locator('#bv-gone')).toHaveText('The region XYZ this address names is not in the reference. The view is shown without it.');
   await expect(page.locator('.bv .head')).toContainText('2 species');
   // A link from the page leaves the code behind.
   expect(await page.locator('.bv a[href*="gone="]').count()).toBe(0);

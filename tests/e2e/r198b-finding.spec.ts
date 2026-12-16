@@ -30,7 +30,7 @@ test('r198b 1: More, the footer and the about pages\' row, one list @phone', asy
   expect(labels.slice(about, about + 7)).toEqual(['About', 'How it is made', 'The data', 'Privacy', 'All about pages', 'Glossary', 'Source']);
   await page.keyboard.press('Escape');
   const foot = (await page.locator('footer .links1 a').allInnerTexts()).map((s) => s.trim());
-  const want = ['Growers', 'Guides', ...ABOUT_PAGES.flatMap((a) => (a.id === 'changes' ? [a.label, 'Feed'] : [a.label])), 'Glossary', 'Compare species', 'Source'];
+  const want = ['Growers', 'Guides', ...ABOUT_PAGES.flatMap((a) => (a.id === 'changes' ? [a.label, 'Feed'] : [a.label])), 'Glossary', 'Compare species']; // round 271: the repository is the licence line's "Source code"
   expect(foot).toEqual(want);
   await expect(page.locator('#about-pages a')).toHaveText(ABOUT_PAGES.map((a) => a.label));
   await expect(page.locator('footer p.made')).toContainText(SITE_SHORT);

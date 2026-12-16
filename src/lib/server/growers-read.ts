@@ -75,7 +75,7 @@ export async function genusLive(platform: Platform, genus: string, keys?: string
 
 export async function lists(platform: Platform) {
   if (!platform?.env?.COUNTERS) return { reports: [], growers: [] };
-  return registry<{ reports: Array<{ rid: string; gid: string; key: string; posted: string; updated: string | null; photo: boolean }>; growers: Array<{ id: string; name: string; first: string; recognised: string | null; latest: string; reports: number }> }>(platform, { op: 'lists' }).catch(() => null);
+  return registry<{ reports: Array<{ rid: string; gid: string; key: string; posted: string; updated: string | null; photo: boolean }>; growers: Array<{ id: string; name: string; first: string; recognised: string | null; latest: string; reports: number; firstRid?: string | null; standing?: boolean }> }>(platform, { op: 'lists' }).catch(() => null);
 }
 
 /** Round 149: each grower's Helpful marks in all and the distinct readers who gave them; empty when not reached (said as not shown). */

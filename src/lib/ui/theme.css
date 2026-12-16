@@ -143,6 +143,7 @@
      card and on its band, in both themes; a colour never carries meaning alone). */
   --band-plain: var(--bg); --band-sunk: var(--sunk); --band-cool: #f1f5f8; --band-green: #f2f5f0; --band-warm: #faf6ee;
   --card-bg: #ffffff; --card-sh: none; --r-card: 14px; --r-ctl: 8px;
+  --on-photo: #fff; /* round 271: words set over a photograph's darkened foot (the front page's hero), white in both themes */
   --m-cold: #2c6e9b; --m-heat: #b54d28; --m-rain: #1d7974; --m-light: #916412; --m-air: #63668f; --m-ground: #7c6046;
   --pad-section: 44px;
   /* The look's 14 px (a table's sources, the browse rail and its tools), in rem like the rest: the stage-2 sections and

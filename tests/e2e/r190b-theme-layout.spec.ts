@@ -122,7 +122,7 @@ test('r190b 7: on a phone each footer link is whole on its line, no dot strands;
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/about'); await ready(page);
   const links = page.locator('footer.credits .links1');
-  await expect(links.locator('a')).toHaveText(['Growers', 'Guides', 'About', 'How it is made', 'The data', 'Privacy', 'Questions', 'Corrections', 'Changes', 'Feed', 'Formats', 'Posting terms', 'Glossary', 'Compare species', 'Source']); // round 198: Growers and Guides first, then the about pages' one list
+  await expect(links.locator('a')).toHaveText(['Growers', 'Guides', 'About', 'How it is made', 'The data', 'Privacy', 'Questions', 'Corrections', 'Changes', 'Feed', 'Formats', 'Posting terms', 'Glossary', 'Compare species']); // round 198: Growers and Guides first, then the about pages' one list
   await expect(links.locator('a', { hasText: 'Feed' })).toHaveAttribute('href', '/changes.atom');
   // more than one line at 390, and each link on one line; round 260 (the UX hand-off's 94.3): no dot at all, so none strands
   const lines = await links.evaluate((p) => {

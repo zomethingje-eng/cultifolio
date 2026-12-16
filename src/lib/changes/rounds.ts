@@ -135,6 +135,17 @@ export const ROUNDS: readonly Round[] = [
     ]
   },
   {
+    n: 271,
+    date: '2026-12-16',
+    reader: 'The front page now shows the three parts of the site: the reference, growers\' reports and your own record, each with a real example.',
+    lines: [
+      'The day\'s species heads the page with its photograph, its year by month and its six figures, and every source named with the day it was read.',
+      'Two species stand side by side, five figures each from their own pages, with a link that opens them in Compare.',
+      'The newest report the editor has read appears as a card, and My plants previews your collection, or the example\'s, with its real figures.',
+      'Every page\'s footer names the licence, the GNU AGPL 3.0, and links the source code.'
+    ]
+  },
+  {
     n: 270,
     date: '2026-12-16',
     reader: 'Wide screens show a species page in two columns: photograph, six figures and section index at left; name and sections at right.',

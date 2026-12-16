@@ -40,7 +40,7 @@
 
 <section aria-labelledby="by-country">
   <h2 id="by-country" class="sec">By country</h2>
-  <p class="note">A country is the level-3 regions it holds: those it holds alone or most of, as Natural Earth's states and provinces assign them. Each opens the browse page with them ticked.</p>
+  <p class="note">A country is the level-3 regions it covers: those it covers alone or covers most of, as Natural Earth's states and provinces assign them. Each opens the browse page with them ticked.</p>
   <ul class="countries plain">
     {#each data.countries as x (x.name)}<li><a href={x.href}>{x.name}</a> <span class="n">{fmt(x.n)}</span>{#if x.shared}<span class="sh"> · a region it shares</span>{/if}</li>{/each}
   </ul>

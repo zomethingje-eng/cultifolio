@@ -195,7 +195,7 @@
     {#if view.query.sort !== 'grownc'}<input type="hidden" name="sort" value={view.query.sort} />{/if}
     {#if view.query.view !== 'tiles'}<input type="hidden" name="view" value={view.query.view} />{/if}
     <noscript><button class="show" type="submit">Show</button></noscript>
-    <p class="note">Each number is what ticking it gives. "+" is how many a region adds to the regions ticked; beside a ticked region, how many of these are native to it.</p>
+    <p class="note">Each number is what ticking it gives. "+" is how many a region adds to the regions ticked. Beside a ticked region, the number is how many of these are native to it.</p>
   </form>
 
   <div class="main">
@@ -211,7 +211,7 @@
     {/if}
     {#if view.grown.asked && view.grown.state === 'none'}<p class="wide">Grown, per iNaturalist, is not counted in this build of the reference, so this view is not narrowed by it.</p>
     {:else if view.query.grown && view.grown.notCounted}<p class="wide">{fmt(view.grown.notCounted)} more {view.grown.notCounted === 1 ? 'species is' : 'species are'} not counted for Grown, and {view.grown.notCounted === 1 ? 'is' : 'are'} not among these.</p>{/if}
-    {#if view.gone?.length}<p class="wide" id="bv-gone">{view.gone.length === 1 ? `The region ${view.gone[0]} this address names is` : `The regions ${view.gone.slice(0, -1).join(', ')} and ${view.gone.at(-1)} this address names are`} not in the reference, so the view is shown without {view.gone.length === 1 ? 'it' : 'them'}.</p>{/if}
+    {#if view.gone?.length}<p class="wide" id="bv-gone">{view.gone.length === 1 ? `The region ${view.gone[0]} this address names is` : `The regions ${view.gone.slice(0, -1).join(', ')} and ${view.gone.at(-1)} this address names are`} not in the reference. The view is shown without {view.gone.length === 1 ? 'it' : 'them'}.</p>{/if}
     {#each view.wide as w (w.href)}<p class="wide">{w.label} are not counted here: <a href={w.href}>see them there</a>.</p>{/each}
 
     <div class="tools plain">
@@ -308,7 +308,7 @@
         {#if view.pages.next}<a href={view.pages.next} rel="next">Next {Math.min(48, view.total - view.pages.to)}</a>{/if}
       </nav>
     {/if}
-    <p class="foot">Grown: {GROWN_WORDS}; "not counted" where the species list does not count it. {RANGE_SOURCE} {GROWN_SOURCE} {CLIMATE_SOURCE} {view.lows ? LOW_SOURCE : 'Record low: not in this index.'}{view.sorts.night ? ` ${NIGHT_SOURCE}` : ''}{view.rail.habitat.some((h) => h.key === 'group' && !h.absent) ? ` ${GROUP_SOURCE}` : ''}{view.rail.habitat.some((h) => h.key === 'life' && !h.absent) ? ` ${LIFE_SOURCE}` : ''}{view.built ? ` Counts ${view.built}.` : ''} The CSV holds every result, not only this page's.</p>
+    <p class="foot">Grown: {GROWN_WORDS}; "not counted" where the species list does not count it. {RANGE_SOURCE} {GROWN_SOURCE} {CLIMATE_SOURCE} {view.lows ? LOW_SOURCE : 'Record low: not in this index.'}{view.sorts.night ? ` ${NIGHT_SOURCE}` : ''}{view.rail.habitat.some((h) => h.key === 'group' && !h.absent) ? ` ${GROUP_SOURCE}` : ''}{view.rail.habitat.some((h) => h.key === 'life' && !h.absent) ? ` ${LIFE_SOURCE}` : ''}{view.built ? ` Counts ${view.built}.` : ''} The CSV has every result, not only this page's.</p>
   </div>
 </div>
 

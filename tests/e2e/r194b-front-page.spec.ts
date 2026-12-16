@@ -3,12 +3,13 @@
  * owner's decision 5). Proves, on the test corpus (five species; its lead is Copiapoa cinerea, Welwitschia's record there
  * holding no climate; its one door is Cacti, two species):
  *
- * 1. The pitch leads with the use, both counts the index's, the whole paragraph shown on a phone; "Or start with" draws a
- *    door for each door family the reference holds, with the count its browse view lists; the lead's kicker is "A figure
- *    from the reference", the same every day; its photograph's credit says iNaturalist's mark in the species page's words.
+ * 1. The pitch (round 271: UX-5 part 3's), both counts the index's, the whole line shown on a phone; the doors (under
+ *    Browse since round 271) draw a door for each door family the reference holds, with the count its browse view lists;
+ *    the lead photograph's credit says iNaturalist's mark in the species page's words.
  * 2. The lead species' six cards under it are the cards its own page opens with, each a link to that page; no panel.
- * 3. The order under the box: the doors, the lead, the six, the principles, Browse, "A few to start with" (one a day from
- *    each door), the record's invitation, then "Changed lately" at the foot; the Browse table in plain words.
+ * 3. The order under the box (round 271: part 3's): the hero card with the six, the three parts, how it is made, Browse
+ *    with the doors under it, "A few to start with" (one a day from each door), then "Changed lately" at the foot; the
+ *    Browse table in plain words.
  * 4. Browse reads an address of several families: their species, a title naming each, a pill for each.
  *
  * On 941092c: 1 FAILED (the H1 "5 species, and every figure says where it came from."; no doors; "Today's figure"; the
@@ -25,14 +26,12 @@ test('r194b 1: the pitch, the doors with their views\' counts, the kicker and th
   const facts = (await page.locator('.factsline, .headwrap').first().innerText()).replace(/\s+/g, ' ');
   const [, total, climate] = /([\d,]+) (?:plant )?species.*?(?:for |· )([\d,]+)(?: of them| with habitat climate)/.exec(facts)!;
   await page.goto('/'); await ready(page);
-  await expect(page.locator('#front-h')).toHaveText('The climate each plant comes from, month by month.');
+  // Round 271 (UX-5 part 3, items 2 and 3): the three-line headline and one line under it, the count the index's; the
+  // habitat-climate count is in "The reference" now (r271b).
+  await expect(page.locator('#front-h')).toHaveText('Where each plant grows wild. How others grow it. A record of your own.');
   const what = page.locator('.frontwhat');
-  // Round 263 (UX-3 round 110, item C): three paragraphs, the owner's words exactly, both counts the index's.
-  await expect(what).toHaveText([
-    'Worked out from wild records. Not advice on how to grow it.',
-    `${total} species, a habitat climate for ${climate} of them, and every figure names its source and the day it was read. Set a plant's habitat beside your own conditions, outdoors, in a greenhouse, on a windowsill or under lights.`,
-    'Keep your collection on your device. Free and open source, with no account, no tracking and no advertising.'
-  ]);
+  await expect(what).toHaveText([`${total} species, every figure with its source. Free and open source, with no account.`]);
+  await expect(page.locator('#front-ref .partwhat')).toContainText(`A habitat climate for ${climate} of ${total} species`);
   // The privacy words were hidden on a phone (72.6): the whole paragraph is drawn at every width.
   for (const p of await what.all()) expect(await p.evaluate((e) => getComputedStyle(e).display !== 'none' && [...e.querySelectorAll('*')].every((x) => getComputedStyle(x).display !== 'none'))).toBe(true);
   // One door on this corpus: Cacti, its families in its name, its count the browse view's.
@@ -42,7 +41,6 @@ test('r194b 1: the pitch, the doors with their views\' counts, the kicker and th
   await expect(doors.first()).toHaveAttribute('title', 'Cactaceae');
   const n = (await doors.first().locator('.dn').innerText()).trim();
   expect(await doors.first().evaluate((a) => a.textContent!.replace(/\s+/g, ' ').trim())).toBe(`Cacti (Cactaceae) ${n}`);
-  await expect(page.locator('section.lead .leadkick')).toHaveText('A figure from the reference, and where it came from');
   // iNaturalist's mark on the lead photograph, in the species page's words (`markWords`): the fixture's hero is marked captive.
   await expect(page.locator('#lead-photo-mark')).toHaveText('In cultivation.');
   await doors.first().click();
@@ -52,7 +50,7 @@ test('r194b 1: the pitch, the doors with their views\' counts, the kicker and th
 
 test('r194b 2: the lead species\' six cards are its page\'s, each a link to it', async ({ page }) => {
   await page.goto('/'); await ready(page);
-  const slug = (await page.locator('section.lead .leadmore a').getAttribute('href'))!;
+  const slug = (await page.locator('.fronthero .herosrc a').getAttribute('href'))!; // round 271: "The whole page →" on the hero card
   const cards = page.locator('#front-six dl.six .card');
   await expect(cards).toHaveCount(6);
   // Each card's label and figure. Round 270: from 900 px the species page draws the phone's tile, whose words under the
@@ -63,7 +61,6 @@ test('r194b 2: the lead species\' six cards are its page\'s, each a link to it',
   expect(hrefs.every((h) => h?.startsWith(`${slug}#`))).toBe(true);
   expect(hrefs[5]).toBe(`${slug}#ground`);
   await expect(page.locator('#front-six .sixpanel')).toHaveCount(0); // the page holds the panels
-  await expect(page.locator('#front-six .sixline')).toHaveText('The same species in six figures. Every species page opens with these.');
   await page.goto(slug); await ready(page);
   const own = await page.locator('.sixw dl.six .card').evaluateAll(read);
   expect(front).toEqual(own);
@@ -71,7 +68,7 @@ test('r194b 2: the lead species\' six cards are its page\'s, each a link to it',
 
 test('r194b 3: the order under the box, the starters one a day from each door, Changed lately at the foot', async ({ page }) => {
   await page.goto('/'); await ready(page);
-  const order = await page.evaluate(() => ['#front-doors', 'section.lead', '#front-six', 'section.three', 'section.browselate.front', 'section.featured', 'section.tracker', 'section.latefoot'].map((s) => { const e = document.querySelector(s); return e ? e.getBoundingClientRect().top + scrollY : -1; }));
+  const order = await page.evaluate(() => ['section.fronthero', '#front-six', '#front-ref', '#front-growers', '#front-plants', '#front-how', 'section.browselate.front', '#front-doors', 'section.featured', 'section.latefoot'].map((s) => { const e = document.querySelector(s); return e ? e.getBoundingClientRect().top + scrollY : -1; }));
   expect(order.every((y) => y >= 0)).toBe(true);
   expect([...order].sort((a, b) => a - b)).toEqual(order);
   // One door on this corpus, so one tile: its one species with a photograph.

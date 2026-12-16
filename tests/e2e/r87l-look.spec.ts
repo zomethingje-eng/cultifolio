@@ -135,12 +135,12 @@ test('r87 look 7: the footer says what the site is (round 155, the look hand-off
   const f = page.locator('footer.credits');
   await expect(f.locator('.made')).toHaveText('A reference for the plants people grow, with a private plant record. Every figure names its source and the day it was read. No text about a species is generated.'); // round 198: the site's short form
   // round 190 (track A's batch 6): Feed, the changes' Atom feed, beside Changes
-  await expect(f.locator('.links1 a')).toHaveText(['Growers', 'Guides', 'About', 'How it is made', 'The data', 'Privacy', 'Questions', 'Corrections', 'Changes', 'Feed', 'Formats', 'Posting terms', 'Glossary', 'Compare species', 'Source']); // round 198: Growers and Guides first, then the about pages' one list
+  await expect(f.locator('.links1 a')).toHaveText(['Growers', 'Guides', 'About', 'How it is made', 'The data', 'Privacy', 'Questions', 'Corrections', 'Changes', 'Feed', 'Formats', 'Posting terms', 'Glossary', 'Compare species']); // round 198: Growers and Guides first, then the about pages' one list
   // the footer ends near the last link on a phone: no band of empty page under it but the tab bar's own room
   const box = (await f.boundingBox())!, last = (await f.locator('p').last().boundingBox())!;
   expect(box.y + box.height - (last.y + last.height)).toBeLessThan(160);
   await expect(f.locator('a[href="/about"]')).toHaveText('About');
-  await expect(f.locator('a[href="https://github.com/zomethingje-eng/cultifolio"]')).toHaveText('Source');
+  await expect(f.locator('a[href="https://github.com/zomethingje-eng/cultifolio"]')).toHaveText('Source code'); // round 271: in the licence line
   await expect(f.locator('a[href="/about/privacy"]')).toHaveText('Privacy');
 });
 
