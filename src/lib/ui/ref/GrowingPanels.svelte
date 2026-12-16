@@ -18,7 +18,7 @@
   import { LOCATION_WHY } from '$lib/weather/place';
   import { collection } from '$lib/db/open';
   import { accNo, type Accession } from '$lib/db/types';
-  import { readSite, showOnCharts, spaceFor, readSpaces, viewOf, holdingOf, type SpaceIn } from './lens-bus.svelte';
+  import { readSite, showOnCharts, spaceFor, readSpaces, viewOf, holdingOf, openWhere, whereBus, type SpaceIn } from './lens-bus.svelte';
   type M = { tmax: number; tmin: number; tmean: number; precipMm: number; dli?: number };
   let { months, lat, floorC = null, annualMm = null, units, plants = [], slug = '' }: {
     months: M[]; lat: number; floorC?: number | null; annualMm?: number | null; units: Units;
@@ -91,6 +91,15 @@
   const ltLines = $derived(lt ? lightsLines({ ppfd: lt.c.ppfd, hours: lt.c.lightHours, habitat: months, days, temp: fmtT, dtemp: fmtD }) : []);
   const table = $derived(lampTable(months));
   const mark = $derived(table && lt ? lampCell(table, lt.c.ppfd, lt.c.lightHours) : null);
+  /**
+   * Round 272 (UX-5 5.1): "Add a …" opens "Where you grow" at its kind, on this page; the link to Spaces stays for a page
+   * without scripts, and for "Your spaces ›" while the collection opens.
+   */
+  const where = (k: 'greenhouse' | 'windowsill' | 'lights') => (e: MouseEvent) => { if (!collection.ready || e.metaKey || e.ctrlKey || e.shiftKey) return; if (openWhere(k)) e.preventDefault(); };
+  // The host of "Where you grow" for the whole page (lens-bus): the sheet's chunk is loaded on the first ask.
+  $effect(() => { whereBus.host = true; return () => { whereBus.host = false; }; });
+  // Each ask answered once, by whichever panels are on the page (`asked`, kept across pages).
+  $effect(() => { const n = whereBus.n; if (n === asked.n) return; asked.n = n; void import('$lib/ui/where/open.svelte').then((m) => m.show(whereBus.kind)); });
   const editHref = (id: string, slug: string) => `/places/${id}?edit=1&back=${encodeURIComponent(`/species/${slug}#year-panel`)}`;
 
   // The windowsill's one figure, set here: written to the space as its page writes it (°C as stored).
@@ -110,6 +119,12 @@
       coldMsg = `Not saved: ${(collection.lastWriteError ?? (e instanceof Error ? e.message : String(e))).replace(/\.$/, '')}.`;
     }
   }
+</script>
+
+<!-- After the instance script, so r210a 4 reads the panel's words from its markup on. -->
+<script module lang="ts">
+  /** The last "Where you grow" ask answered (round 272): one count for every panel drawn on any page of the visit. */
+  const asked = { n: 0 };
 </script>
 
 {#snippet charts(v: LensView, spaceId: string | null)}
@@ -158,7 +173,7 @@
     {#if !collection.ready || !gh}
       <p class="pwho">{collection.ready ? 'No greenhouse or cold frame yet' : 'Your spaces · opening'}</p>
       <p>A greenhouse or cold frame with the temperature it is held at, or bottoms out at, sets that figure beside the habitat&rsquo;s coolest nights.</p>
-      <p class="pmore"><a class="hit" href="/places">{collection.ready ? 'Add a greenhouse or cold frame ›' : 'Your spaces ›'}</a></p>
+      <p class="pmore"><a class="hit" id="gp-add-gh" href="/places" onclick={where('greenhouse')}>{collection.ready ? 'Add a greenhouse or cold frame ›' : 'Your spaces ›'}</a></p>
     {:else}
       {@const p = keptHere(gh)}
       <p class="pwho">{pathName(gh)}{p ? ` · where your ${accNo(p)} is kept` : ''}</p>
@@ -178,7 +193,7 @@
     {#if !collection.ready || !ws}
       <p class="pwho">{collection.ready ? 'No windowsill yet' : 'Your spaces · opening'}</p>
       <p>A windowsill, or a room, shelf or bench without a lamp, with the coldest it gets, sets that figure beside the habitat&rsquo;s coolest nights.</p>
-      <p class="pmore"><a class="hit" href="/places">{collection.ready ? 'Add a windowsill ›' : 'Your spaces ›'}</a></p>
+      <p class="pmore"><a class="hit" id="gp-add-ws" href="/places" onclick={where('windowsill')}>{collection.ready ? 'Add a windowsill ›' : 'Your spaces ›'}</a></p>
     {:else}
       {@const p = keptHere(ws)}
       <p class="pwho">{pathName(ws)}{wsLines.length ? (p ? ` · where your ${accNo(p)} is kept` : '') : ' · nothing set yet'}</p>
@@ -216,7 +231,7 @@
     {:else}
       <p>The habitat&rsquo;s light is not in its figures, so no lamp table is made.</p>
     {/if}
-    {#if lt}{@render charts('lights', lt.l.id)}{:else}<p class="pmore"><a class="hit" href="/places">{collection.ready ? 'Add a shelf or tray with a lamp ›' : 'Your spaces ›'}</a></p>{/if}
+    {#if lt}{@render charts('lights', lt.l.id)}{:else}<p class="pmore"><a class="hit" id="gp-add-lt" href="/places" onclick={where('lights')}>{collection.ready ? 'Add a shelf or tray with a lamp ›' : 'Your spaces ›'}</a></p>{/if}
   </section>
 </div>
 <p class="pclose" id="growing-closing">{CLOSING} Your figures stay on this device.</p>

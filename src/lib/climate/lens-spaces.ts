@@ -151,7 +151,7 @@ export function speciesLines(o: {
 
 /**
  * A space's view from its path, the space first, then each above it (round 130): a garden bed, outdoors, a greenhouse, a
- * cold frame or a windowsill decides by its kind; a room, shelf, bench, tray or other space with its light and hours set
+ * cold frame or a windowsill decides by its kind; a room, shelf, bench, tray or other space with its hours of light set
  * is under lights; without them, the nearest space above it that decides gives its view (a bench in a greenhouse is under
  * glass), else Windowsill, as the hand-off's table has it for such a space alone. `lampAt` is where on the path the light
  * was set (`lampAtOf`): light set on a space above is not this space's lamp (round 175).

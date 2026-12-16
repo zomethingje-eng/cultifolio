@@ -125,21 +125,21 @@ test.describe('r265b on a phone', () => {
     await expect(page.locator('#cite-text')).toBeVisible();
   });
 
-  test('r265b 7: "The record" under the figures and the compare row open their sections and land on them (items 1, 2)', async ({ page }) => {
+  test('r265b 7: "The record" under the figures opens its section and lands on it, again after the reader closed it; the compare row opens "Where you grow" (items 1, 2; round 272)', async ({ page }) => {
     await page.goto(CL);
     await ready(page);
     await page.waitForLoadState('networkidle');
     await page.locator('#to-record').click();
     await expect(page.locator('details[data-fold="s-facts"]')).toHaveAttribute('open', '');
     await expect(page.locator('#s-facts')).toBeInViewport();
-    await page.locator('#compare-row .cmpmain').click();
-    await expect(page.locator('details[data-fold="s-cultivation"]')).toHaveAttribute('open', '');
-    await expect(page.locator('#s-cultivation')).toBeInViewport();
     // A second tap, the address unchanged, after the reader closed it: it opens again.
-    await page.locator('details[data-fold="s-cultivation"] > summary').click();
-    await expect(page.locator('details[data-fold="s-cultivation"]')).not.toHaveAttribute('open', '');
+    await page.locator('details[data-fold="s-facts"] > summary').click();
+    await expect(page.locator('details[data-fold="s-facts"]')).not.toHaveAttribute('open', '');
+    await page.locator('#to-record').click();
+    await expect(page.locator('details[data-fold="s-facts"]')).toHaveAttribute('open', '');
+    // Round 272: the compare row opens the "where you grow" sheet where it is mounted (a link to Cultivation without it).
     await page.locator('#compare-row .cmpmain').click();
-    await expect(page.locator('details[data-fold="s-cultivation"]')).toHaveAttribute('open', '');
+    await expect(page.locator('#where-kinds')).toBeVisible({ timeout: 10_000 });
   });
 
   test('r265b 8: the compare row with nothing set, two lines, in its words (item 2); none without a climate', async ({ page }) => {

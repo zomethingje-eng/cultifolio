@@ -43,7 +43,7 @@ test('r126b 1: with no site, Outdoors asks for one and asks nothing of the site 
   page.on('request', (r) => { if (r.url().includes('/api/site-climate')) asked.push(r.url()); });
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   await pickLens(page, 'Outdoors'); // round 182: one select on a phone
-  await expect(page.locator('#lens-card')).toContainText('Set your location under Outdoors at your location, in Growing it below, or in Settings, to compare.'); // round 210: set in place; round 225: "location"
+  await expect(page.locator('#lens-card')).toContainText('Set your location to compare.'); // round 210: set in place; round 225: "location"; round 272: from the sheet
   expect(asked).toEqual([]);
 });
 

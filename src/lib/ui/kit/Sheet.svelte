@@ -6,8 +6,12 @@
    * where the reader has not asked for less. Without scripts nothing opens it: each caller keeps its link (UX-5 1.8).
    */
   import type { Snippet } from 'svelte';
-  let { open = $bindable(false), title, from = 'bottom', id, onclose, children, foot }: {
-    open?: boolean; title: string; from?: 'bottom' | 'top'; id: string; onclose?: () => void; children: Snippet; foot?: Snippet;
+  let { open = $bindable(false), title, from = 'bottom', id, onclose, refocus, children, foot }: {
+    open?: boolean; title: string; from?: 'bottom' | 'top'; id: string; onclose?: () => void;
+    /** Round 272: where focus goes on closing, when the sheet's work moved the reader elsewhere (Save in "Where you grow"
+     *  lands on the year's comparison); null, or not given, returns it to the control that opened the sheet. */
+    refocus?: () => HTMLElement | null;
+    children: Snippet; foot?: Snippet;
   } = $props();
   let dlg: HTMLDialogElement;
   let opener: HTMLElement | null = null;
@@ -15,7 +19,11 @@
     if (open && !dlg.open) { opener = document.activeElement instanceof HTMLElement ? document.activeElement : null; dlg.showModal(); }
     if (!open && dlg.open) dlg.close();
   });
-  const closed = () => { open = false; onclose?.(); const o = opener; opener = null; if (o?.isConnected) o.focus(); };
+  const closed = () => {
+    open = false; onclose?.();
+    const to = refocus?.() ?? null, o = opener; opener = null;
+    if (to?.isConnected) to.focus({ preventScroll: true }); else if (o?.isConnected) o.focus();
+  };
   // A press on the dimmed page (the dialog's own box outside its panel) closes it, as Escape does.
   const backdrop = (e: MouseEvent) => { if (e.target === dlg) dlg.close(); };
 </script>
