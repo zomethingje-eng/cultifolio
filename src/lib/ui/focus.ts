@@ -129,20 +129,26 @@ export function keepFocusClear(): () => void {
       else if (r.right > nr.right) n.scrollBy({ left: r.right - nr.right + 16, behavior: 'instant' as ScrollBehavior });
       break;
     }
-    const rects = [...el.getClientRects()].filter((b) => b.width > 0 && b.height > 0);
-    if (!rects.length) return;
-    const er = el.getBoundingClientRect();
-    const x = Math.min(innerWidth - 1, Math.max(1, rects[0].left + rects[0].width / 2));
-    const top = stack(x, 'top', el);
-    const bottom = stack(x, 'bottom', el);
-    const room = bottom - top;
-    if (room <= 0) return;
-    // An element taller than half the room (a table region, the page's content) is left alone while part of it shows.
-    if (er.height > room / 2 && er.bottom > top && er.top < bottom) return;
-    let dy = 0;
-    if (er.top < top + 8) dy = er.top - top - 8;
-    else if (er.bottom > bottom - 8) dy = Math.min(er.bottom - bottom + 8, er.top - top - 8);
-    if (Math.abs(dy) >= 1) window.scrollBy({ top: dy, behavior: 'instant' as ScrollBehavior });
+    // Measured again after each scroll (three at most): the scroll can bring a new bar over the element. A link off the
+    // screen above, in a section that had ended above the screen, was brought under the top bar alone, and its section's
+    // heading then stuck over it (round 283; smoke-3's round 59 test in WebKit on GitHub, r283c).
+    for (let pass = 0; pass < 3; pass++) {
+      const rects = [...el.getClientRects()].filter((b) => b.width > 0 && b.height > 0);
+      if (!rects.length) return;
+      const er = el.getBoundingClientRect();
+      const x = Math.min(innerWidth - 1, Math.max(1, rects[0].left + rects[0].width / 2));
+      const top = stack(x, 'top', el);
+      const bottom = stack(x, 'bottom', el);
+      const room = bottom - top;
+      if (room <= 0) return;
+      // An element taller than half the room (a table region, the page's content) is left alone while part of it shows.
+      if (er.height > room / 2 && er.bottom > top && er.top < bottom) return;
+      let dy = 0;
+      if (er.top < top + 8) dy = er.top - top - 8;
+      else if (er.bottom > bottom - 8) dy = Math.min(er.bottom - bottom + 8, er.top - top - 8);
+      if (Math.abs(dy) < 1) return;
+      window.scrollBy({ top: dy, behavior: 'instant' as ScrollBehavior });
+    }
   };
   const onFocus = (e: FocusEvent) => {
     const el = e.target;

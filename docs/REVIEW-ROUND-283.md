@@ -120,3 +120,42 @@ The plan: `corpus-plan-r283-ecoregions.txt` in the coordinator's notes folder, o
 - tests/e2e/r283b-no-tally.spec.ts: that page makes no ecoregion claim anywhere in its main content (no line, no row, no
   "ecoregion", "biome" or "RESOLVE"); /about/how says a page may have none. On round-281 (44154b11): 1 passed (277's page
   already drew nothing) and must keep passing; 2 FAILED (no such sentence).
+
+## The gate finding of 16 December: a focused link left under a section's heading
+
+GitHub's gate on 18940c96 was not a pass, for two reasons the fill did not cause.
+
+- **The phone shard, 1 of 2**, failed at "A tar that reads zips" (`apt-get` and libarchive-tools on the runner), before
+  any of the checkout's code ran: the runner's package mirror. Nothing to fix in the code; the next push runs it again.
+- **smoke-3:1889, round fifty-nine (WCAG 2.4.11), WebKit**, failed once and passed on its retry: Shift+Tab from the foot
+  of Copiapoa cinerea reached the chromosome count's reference link in Names & registers, `A "Example & Sample 1999"`,
+  and left it under that section's sticky heading (`H2.sec`). 60 repeats on the PC's WebKit passed (20 alone, 40 at
+  eight workers).
+
+The cause is in keepFocusClear (src/lib/ui/focus.ts, round 59), not the page's styles. One frame after a control takes
+focus by keyboard it measures what covers the top of the screen and scrolls the control clear of it by 8 px; it measured
+once, before its own scroll. For a control off the screen above, in a section that has ended above the screen, nothing
+of that section is stuck when it measures: the top bar alone, 52 px at 390, so the link was brought to 60 px. That scroll
+brings the section back under the bar, its heading sticks at 52 to 100 px, and the link is under it. Every engine scrolls
+an off-screen control in itself when it is focused, before that frame, and then the measure is right; a WebKit that had
+not done so in time (a loaded runner) showed the fault, hence once on GitHub and never on the PC.
+
+The fix: the measure is taken again after each scroll, three times at most, until nothing new covers the control.
+
+The coordinator's first suggestion, a scroll padding that counts the sticky heading, was tried first and set aside:
+`html:has(details.sfold[open] > summary)` with a `--sfold-h` token both rules read. A test built on it (a glossary word,
+whose `all: unset` drops `:focus`'s scroll margin, placed under the heading at 80 px) passed on 18940c96 in every
+engine, because keepFocusClear already moves such a control; the padding did not touch the gate's path, and a heading
+wraps to 72 px at 320 in Chromium's fonts, so the token would need a width rule of its own. Nothing of it is in the round.
+
+- tests/e2e/r283c-sticky-focus.spec.ts: the link in Names & registers, with the section ended 40 px above the screen,
+  focused by keyboard without the engine's own scroll (`preventScroll`, as the late engine) ends clear of every bar and
+  heading and 8 px below its section's heading, at 390. On 18940c96: FAILED in every engine
+  (`A "Example & Sample 1999" at 60 px under H2.sec s1rxf2dx`, the gate's own words).
+- docs/GATE-FAILURES.md has both rows.
+- Run before the push: r283c, r62a and smoke-3 whole in Chromium, Firefox and WebKit, no retries (256 passed, 1
+  skipped); r283c 20 times in WebKit at two workers (20 passed); r208b and r80u, the size specs, in Chromium and WebKit;
+  svelte-check (0 errors); the unit suite (8,324 passed).
+- Seen beside it, not this round's: r208b 8 (a letter's heading with and without JavaScript, 1280 px) fails about one
+  run in ten at four workers in Chromium, always by 22.39 px, on 18940c96's focus.ts as on this one (3 of 20 and 2 of
+  20); it passed alone and in GitHub's gate. Left to the front page's owner.
