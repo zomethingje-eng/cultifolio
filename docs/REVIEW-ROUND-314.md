@@ -23,14 +23,26 @@ today's two.
   shown by the heading, and a page with no other English name shows its scientific name alone.
 - `src/routes/species/[slug]/+page.server.ts`: `commonNames` is that list. The page's own code is unchanged, so its
   first download is unchanged.
-- `tests/unit/r314a-set-back-never-leads.test.ts`: the four cases, and that the page's server sends that list.
+- `tests/unit/r314a-set-back-never-leads.test.ts`: the rule's four cases; and the page itself: its own server run
+  on a fixture page given those English names and the page mounted on what it sent (the title, the heading's line,
+  the structured data, the whole text). The two with a set-back name failed with the server's old line put back.
 - `docs/REVIEW-ROUND-312.md`: its sentence on *Lycium afrum* corrected.
 
 Nothing is removed from a page's data file or from the search; round 308 does that for every source.
 
+## The first push failed, by a house rule
+
+6ace40c2 was pushed while corpus-step.lock was held (the index step), when the pre-push hook runs nothing, and its
+rule tests had not been run by hand. GitHub's checks refused it: r85q-source-text (tests of code that read source
+text only fall in number) counted one in r314a, which read `+page.server.ts` for the line it wanted. That test is
+replaced by the mounted ones above, which is also what the fault called for: the fault was one the rule's answer
+did not show and the page did. GitHub's gate on 6ace40c2 also had two tests pass only on their retry in WebKit's
+third shard (r63v V2, r64f 5; neither reads a name): read in GATE-FAILURES.
+
 ## Checked
 
-- r314a, r312a, r176a: 23 tests.
+- r314a: 7 tests; with r312a, r176a and the house-rule tests before the second push; svelte-check and the whole unit
+  suite by hand under the lease.
 - After the deploy: both pages read again on the live site (the title, the heading's line, the structured data),
   in this record's last section.
 

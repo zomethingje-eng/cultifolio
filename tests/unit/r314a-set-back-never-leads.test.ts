@@ -12,13 +12,57 @@
  * What is held: `shownNames` (the list the page's server now sends) for a page whose only English name is set back
  * (nothing shown: the scientific name alone), with one other and with two others (the others only), with three or
  * more (three others, then the set-back name as the fourth, a tap away, as before); a page with no set-back name
- * is as before; and the species page's server sends that list and no other.
+ * is as before. And the page itself, since the fault was one the rule's answer did not show: the species page's own
+ * server is run on a fixture page given those English names, and the page is mounted on what it sent. With the
+ * set-back name its only English name, the title, the heading's line, the structured data and the page's whole text
+ * hold no English name; with one other name they hold that one and not the set-back name.
  * On 3f5bea0e the first three FAILED (no such function; by the page's own expression the lists were
- * ["Kaffir boxthorn"], ["Ice plant", "Kaffir Fig"] and ["Sour fig", "Kaffir Fig", "Ice plant"]: read, not run).
+ * ["Kaffir boxthorn"], ["Ice plant", "Kaffir Fig"] and ["Sour fig", "Kaffir Fig", "Ice plant"]: read, not run). The
+ * two tests of the page with a set-back name FAILED with the server's old line put back (run: it sent
+ * ["Kaffir boxthorn"] and ["Ice plant", "Kaffir Fig"]), and the live page that day said "Lycium afrum (Kaffir
+ * boxthorn)" in its title.
  */
-import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { describe, it, expect, afterAll } from 'vitest';
+import { readFileSync, existsSync } from 'node:fs';
+import type { Route } from '@playwright/test';
+import { load } from '../../src/routes/species/[slug]/+page.server';
+import { _forgetIndex } from '$lib/server/dossiers';
+import { mount, stopMounting } from './helpers/mount';
 import { englishNames, shownNames } from '$dossier/index-entry';
+
+afterAll(stopMounting, 60_000);
+const SLOW = 240_000; // the first mount of a file pays for the browser and the transform
+
+/** The fixture corpus, with Copiapoa cinerea's page given these English names (two sources each, as GBIF gives a name). */
+const fixturesWith = (names: string[]) => (async (u: string | URL) => {
+  const p = new URL(String(u), 'http://x').pathname;
+  const f = p === '/s/v3/index.json' ? 'fixtures/dossiers/index.json' : p.startsWith('/s/v3/') ? `fixtures/dossiers${p}` : '';
+  if (!f || !existsSync(f)) return new Response('{}', { status: 404 });
+  if (!p.endsWith('/k2735933.json')) return new Response(readFileSync(f), { headers: { 'content-type': 'application/json' } });
+  const d = JSON.parse(readFileSync(f, 'utf8')) as { name: { vernacular: unknown[] } };
+  d.name.vernacular = names.flatMap((name) => [{ name, lang: 'eng', source: 'A' }, { name, lang: 'eng', source: 'B' }]);
+  return new Response(JSON.stringify(d), { headers: { 'content-type': 'application/json' } });
+}) as typeof fetch;
+const nothing = (r: Route) => r.fulfill({ status: 404, contentType: 'application/json', body: '{}' });
+/** The species page as its own server sends it and as it is drawn, for a page with these English names. */
+async function drawn(names: string[]): Promise<{ sent: string[]; title: string; vern: string | null; head: string; text: string }> {
+  _forgetIndex();
+  const url = new URL('http://x/species/copiapoa-cinerea');
+  const data = JSON.parse(JSON.stringify(await load({ params: { slug: 'copiapoa-cinerea' }, platform: undefined, fetch: fixturesWith(names), setHeaders: () => {}, cookies: { get: () => undefined }, request: new Request(url), url, getClientAddress: () => '192.0.2.1', locals: {}, isDataRequest: true } as never))) as { commonNames: string[] };
+  const m = await mount('src/routes/species/[slug]/+page.svelte', { data }, { answer: nothing });
+  try {
+    const vern = m.page.locator('#target p.vern');
+    return {
+      sent: data.commonNames,
+      title: await m.page.title(),
+      vern: (await vern.count()) ? ((await vern.first().textContent()) ?? '').replace(/\s+/g, ' ').trim() : null,
+      head: await m.page.evaluate(() => document.head.innerHTML),
+      text: await m.page.locator('#target').evaluate((el) => el.textContent ?? '')
+    };
+  } finally {
+    await m.close();
+  }
+}
 
 const v = (name: string, source = 'A', lang = 'eng') => ({ name, lang, source });
 const of = (names: string[], sci: string) => englishNames(names.flatMap((n) => [v(n), v(n, 'B')]) as never, { genus: sci });
@@ -49,9 +93,26 @@ describe('r314a: a set-back name never leads a species page', () => {
     expect(shownNames({ common: 'Fig' })).toEqual(['Fig']);
     expect(shownNames({})).toEqual([]);
   });
-  it('the species page sends that list, and makes no list of its own', () => {
-    const src = readFileSync('src/routes/species/[slug]/+page.server.ts', 'utf8');
-    expect(src).toContain('commonNames: shownNames(names, d.slug),');
-    expect(src).not.toMatch(/commonNames:\s*\[names\.common/);
-  });
+  it('the page, its only English name set back: no English name in the title, by the heading, in the structured data or anywhere on it', async () => {
+    const p = await drawn(['Kaffir boxthorn']);
+    expect(p.sent).toEqual([]);
+    expect(p.title).toMatch(/^Copiapoa cinerea[:,]/); // the scientific name, then the title's own words: no "(…)"
+    expect(p.title).not.toMatch(/\(/);
+    expect(p.vern).toBeNull();
+    for (const part of [p.title, p.head, p.text]) expect(part).not.toMatch(/kaffir/i);
+  }, SLOW);
+  it('the page, with one other English name: that one leads, the set-back name nowhere on it', async () => {
+    const p = await drawn(['Kaffir Fig', 'Ice plant']);
+    expect(p.sent).toEqual(['Ice plant']);
+    expect(p.title).toContain('Copiapoa cinerea (Ice plant)');
+    expect(p.vern).toBe('Ice plant');
+    expect(p.head).toContain('"alternateName":["Ice plant"');
+    for (const part of [p.title, p.head, p.text]) expect(part).not.toMatch(/kaffir/i);
+  }, SLOW);
+  it('the page, with no name set back, is as before: its lead in the title and three by the heading', async () => {
+    const p = await drawn(['Ash copiapoa', 'Grey copiapoa', 'Cinerea cactus', 'Fourth name', 'Fifth name']);
+    expect(p.sent).toHaveLength(4);
+    expect(p.title).toContain(`Copiapoa cinerea (${p.sent[0]})`);
+    expect(p.vern).toContain(p.sent.slice(0, 3).join(' · '));
+  }, SLOW);
 });
