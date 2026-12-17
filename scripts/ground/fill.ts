@@ -58,8 +58,9 @@ export function groundReaders(data1: string, o: { ultramaficCover?: (lat: number
  * round 300's: a line a record, the GBIF id its first field (tab or comma between fields); a first line that is not a
  * number is a header. Anything else in a line is not read.
  */
-export function loadRounded(file: string): Set<number> {
-  const out = new Set<number>();
+export function loadRounded(file: string | readonly string[], out = new Set<number>()): Set<number> {
+  // Several files (round 300 writes one for the download's archive and one for the SQL download): one set.
+  if (typeof file !== 'string') { for (const f of file) loadRounded(f, out); return out; }
   const text = readFileSync(file, 'utf8');
   let first = true;
   for (const line of text.split(/\r?\n/)) {
