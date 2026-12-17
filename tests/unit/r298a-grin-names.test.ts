@@ -225,7 +225,7 @@ describe('r298a 6: the row for the species page', () => {
     const rows = listRows({ cards: [shown], now: { v: 1, set: 'open', read: '2026-12-17-0badf00d', day: '2026-12-17', shards: 4, sources: [{ id: shown.id, version: shown.version }] }, entries: { 'grin-names': `${line}\n` } }, LIST_SECTIONS_ALL);
     expect(rows.map((r) => r.id)).toEqual(['grin-names']);
     const html = listRowHtml(rows[0], { lifeform: null, wildPhoto: false });
-    expect(html).toContain('<dt>Common names in GRIN</dt>');
+    expect(html.startsWith('<p id="ls-grin-names" class="ls-n" data-ls="taken"><b>Common names in GRIN</b> ')).toBe(true);
     expect(Buffer.byteLength(html, 'utf8')).toBeLessThanOrEqual(LIST_BUDGET.row);
   });
   it('the card: sound, in "Names & registers", the row drawing the first part, and not shown', () => {
