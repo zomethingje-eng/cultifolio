@@ -120,6 +120,20 @@ So no part reads, at construction, a prop whose `first` differs from `current`. 
 - **With the fix:** r299a (every test), r127b and r148b in Chromium, phone and Firefox: 39 passed, 2 skipped (3e in Firefox, which has no layout-shift entries), no retry, 2.1 minutes.
 - **The unit suite by hand** (the hook found corpus-step.lock held and ran nothing): svelte-check 0 errors; 1 failed of 8,849, r63h-engines: 3e reads layout-shift entries and skipped the other engines in its body, where the rule asks for the @chromium tag. 3e now carries `chromiumOnly(...)` and the skip is gone; a second push follows (4a21aa4b's gate cancelled by it).
 
+## The gate on c9d773fd (17 December 2026): one retry, outside the round
+
+- **The checks run passed.** Every gate shard passed but firefox 3/3 (run 50143874565). There, smoke-1:649 ("sync: two devices share one encrypted vault…") failed once at line 702, device B's `openRow(b, 'log')`, and passed on its retry. So the strict gate failed.
+- **The failure:** after the sync join, `details#log` was not open within 5 s of its summary being clicked.
+- **The cause, found in the failed job's trace** (downloaded on the owner's yes, D69; read by session 2): late content moved the target, round 280's class.
+  - The plant page's compare card ("On Kitchen sill, against its habitat") arrived above the Log in the same few ms as the click: its sheet had just come.
+  - The Log moved down under the pointer. The mouse's down and up fell on different elements, so no click was dispatched.
+  - A reader tapping the Log as the card arrives loses the tap the same way.
+- **Two readings were ruled out first** (GATE-FAILURES has the row, with the probes' figures):
+  - Mine, that the line-count effect's first pass shuts a Log opened early, cannot happen.
+  - Session 2's, that the page's own auto-open races the click, did not reproduce in 22 probe runs.
+- **The mend is round 316** (session 2): the card's place held, the page-ready rule counting it, tests that failed before.
+- **Why 299 is not held:** the page is round 130's and 274b's, and this round touches neither. By the coordinator's D67, 299 goes for a fresh gate on this commit.
+
 ## Noted for a later round
 
 - The coordinator found this while fixing r305c on 17 December. On the live page at 390 px, a lead photograph that fails to load moves the page up 52 px, because the placeholder's box is shorter than the photograph's. This is a layout-shift item for a later round, not 299.
