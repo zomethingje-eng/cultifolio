@@ -59,6 +59,8 @@
         <tr><td>The type specimen: its herbarium, the year collected and its GBIF record (in each species file)</td><td>GBIF type specimens, preserved specimens only (doi:10.15468/dl.mmhn4x)</td><td>Per record: <a href={CC0}>CC0</a> or <a href={CC_BY}>CC BY 4.0</a> only</td></tr>
         <tr><td>Monthly climate normals</td><td>CHELSA V2.1</td><td><a href={CC0}>CC0 1.0</a></td></tr>
         <tr><td>Elevation; daily temperatures; coastlines and the regions' shapes</td><td>ETOPO 2022 (NOAA); NASA POWER; Natural Earth</td><td>Public domain</td></tr>
+        <!-- Round 291 (DATA-1's step 1): the list sources the site serves just now, generated from their cards. -->
+        {#each data.lists as r (r.id)}<tr id="ls-row-{r.id}"><td>{r.part}</td><td>{r.source}</td><td>{#if r.licenceUrl}<a href={r.licenceUrl}>{r.licence}</a>{:else}{r.licence}{/if}</td></tr>{/each}
       </tbody>
     </table>
     </div>

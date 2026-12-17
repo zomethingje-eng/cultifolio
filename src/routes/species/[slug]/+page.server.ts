@@ -28,6 +28,8 @@ import { LABEL_AT } from '$lib/map/region-labels';
 import { unitName } from '$core/regions';
 import { drawOnce } from '$lib/server/drawn';
 import { getRedList } from '$lib/server/redlist';
+import { getLists } from '$lib/server/lists';
+import { listsHtml } from '$dossier/lists';
 import { redListView, redListHtml } from '$dossier/redlist';
 import { typeWords, typeHtml } from '$dossier/type-specimen';
 import { ecoregionView, type EcoregionTable } from '$dossier/ecoregion-view';
@@ -363,7 +365,8 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   // Round 277 (UX-4's 112): the ecoregions the wild records fall in, named and worded here from the map's table, so the
   // page carries neither the table nor the words' code.
   const eco = d.climate.status === 'ok' ? ecoregionView(d.climate.ecoregions, ecoregionTable as unknown as EcoregionTable) : null;
-  const [speciesRead, genusRead, redList] = await Promise.all([speciesCards(platform, key), siblingKeys.size ? genusLive(platform, genus, [...siblingKeys] as string[]) : Promise.resolve({}), getRedList(platform, fetch, key, c)]);
+  // Round 291 (DATA-1's step 1): the page's list sources, read from the shards a build stored, beside the Red List's.
+  const [speciesRead, genusRead, redList, lists] = await Promise.all([speciesCards(platform, key), siblingKeys.size ? genusLive(platform, genus, [...siblingKeys] as string[]) : Promise.resolve({}), getRedList(platform, fetch, key, c), getLists(platform, fetch, key, c)]);
   const growerCards = speciesRead?.cards ?? null;
   const g = guideForSpecies({ name: d.name.scientific, family: d.name.family ?? null });
   // Shown once posting is open (the editor's secret set), or where reports or a guide exist: before then the section would
@@ -379,6 +382,7 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   // TDWG's table names it; a name it does not stands unlinked. Worked out here, so the page does not carry the table.
   const regionSlugs: Record<string, string> = {};
   for (const r of d.distribution?.native ?? []) { const code = regionOfOrigin(r.name); const x = code ? regionOf(code) : undefined; if (x) regionSlugs[r.name] = x.slug; }
+  const listRows = listsHtml(lists);
   const rlv = redListView(redList, { prediction: d.risk?.status === 'ok', cites: !!d.cites && ['ok', 'none', 'undecided'].includes(d.cites.status) });
   return {
     regionSlugs,
@@ -390,8 +394,10 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
      *  escaped there), so the page's script carries neither their words nor their markup. */
     elsewhereHead: publishedHtml(elsewhereView(d).published) + (typeHtml(typeWords(d.type, d.name.scientific)) ?? ''),
     /** Round 277: the fact list's row and the line, as markup (every word escaped there); null without a tally. */
-    ecoRow: eco ? ecoregionRowHtml(ecoregionRow(eco)) : null,
-    ecoHtml: eco ? ecoregionHtml(ecoregionWords(eco)) : null,
+    /** Round 291: the list sources' rows ride in the same two places, after the ecoregion's: a row of "What it is" and a
+     *  line of "Where it grows wild", each drawn here (`listsHtml`), so a source adds nothing to the page's script. */
+    ecoRow: (eco ? ecoregionRowHtml(ecoregionRow(eco)) : '') + listRows.what || null,
+    ecoHtml: (eco ? ecoregionHtml(ecoregionWords(eco)) : '') + listRows.wild || null,
     viaPage: viaEntry ? { slug: viaEntry.slug, name: viaEntry.name } : null,
     /** The pages GBIF files this page's names under, when it reads no key for that reason (round eighty). */
     heldUnder,

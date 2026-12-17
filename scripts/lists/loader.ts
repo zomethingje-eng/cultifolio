@@ -1,0 +1,185 @@
+/**
+ * Round 291 (DATA-1's step 1): the list-source loader. A source is a description: its card (src/lib/dossier/list-cards.ts:
+ * the file with its bytes and sha-256, the version, the licence, the label and the credit) and its reader here (the
+ * columns that hold the name and the fact, and how the fact is worded). The loader does the rest, the same for every
+ * source: the checksum guard, the name rule (scripts/lists/list-lib.ts, round 264's `matchName` as it stands), the four
+ * states, and the shards the species page's server joins when a page is served (src/lib/dossier/lists.ts).
+ *
+ * Nothing here asks the internet or writes into a species file: a build reads files already on disk (the hand-off's
+ * part 1, point 4) and writes shards into a folder of its own, which the coordinator uploads to the bucket's s/lists/.
+ */
+import { createHash } from 'node:crypto';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { cardFaults, LIST_SETS_READ, LIST_SHARDS, listNowPath, listShardOf, listShardPath, type ListCard, type ListEntry, type ListNow, type ListSet, type ListShard } from '../../src/lib/dossier/lists';
+import { col, guard, matchRow, parseDelimited, readText, type How, type KewAll, type Places, type Row } from './list-lib';
+
+/** A page as the loader needs it: its key ("k" and Kew's number where Kew holds the species), and what a scope may read. */
+export type PageEntry = { key: string; name?: string; family?: string; origin?: string[] };
+
+export interface ListReader {
+  /** The card's id. */
+  id: string;
+  /** The folder under <bulk>/data1 that holds the card's files. */
+  folder: string;
+  /** What the source covers, where it says: a page outside it is "not asked", never "none". */
+  scope?: { words: string; has(e: PageEntry, places: Places | undefined): boolean };
+  /** The file as rows: a name, the author or IPNI number where the file gives one, and the fact as the file writes it. */
+  rows(dir: string): Row[] | Promise<Row[]>;
+  /** How a page's facts are worded on its row. Null: these facts are not worded (a code the reader has no words for), and the page takes nothing. */
+  word(facts: readonly string[]): string | null;
+}
+
+export interface Description { card: ListCard; reader: ListReader }
+
+/** A reader for the common shape, a delimited table with one column for the name and one for the fact. */
+export function columns(o: { file: string; delimiter?: string; name: string; author?: string; ipni?: string; fact: string }): (dir: string) => Row[] {
+  return (dir) => {
+    const t = parseDelimited(readText(join(dir, o.file)), o.delimiter ?? ',');
+    const head = t[0] ?? [];
+    const iName = col(head, o.name), iFact = col(head, o.fact), iAuthor = o.author ? col(head, o.author) : -1, iIpni = o.ipni ? col(head, o.ipni) : -1;
+    const rows: Row[] = [];
+    for (const r of t.slice(1)) {
+      const name = (r[iName] ?? '').trim(), fact = (r[iFact] ?? '').trim();
+      if (!name || !fact) continue;
+      rows.push({ name, fact, ...(iAuthor >= 0 && r[iAuthor]?.trim() ? { author: r[iAuthor].trim() } : {}), ...(iIpni >= 0 && r[iIpni]?.trim() ? { ipni: r[iIpni].trim() } : {}) });
+    }
+    return rows;
+  };
+}
+
+/**
+ * The descriptions a build takes for one set. With no ids: every card marked shown. With ids (a trial): those cards,
+ * shown or not. It refuses, by name: an id with no card or no reader, a card that is not sound, a card of another set,
+ * and the held set whole, which no list source is in (the species page reads the open set only; the Red List's shards
+ * are the held set and are built by scripts/redlist-build.ts).
+ */
+export function describe(cards: readonly ListCard[], readers: readonly ListReader[], set: ListSet, ids: readonly string[] | null = null): Description[] {
+  if (!LIST_SETS_READ.includes(set)) throw new Error(`the ${set} set is not built by the loader: no list source is held by permission, and the species page reads ${LIST_SETS_READ.join(', ')} only`);
+  const seen = new Set<string>();
+  for (const c of cards) { if (seen.has(c.id)) throw new Error(`two cards have the id ${c.id}`); seen.add(c.id); }
+  const seenReader = new Set<string>();
+  for (const r of readers) { if (seenReader.has(r.id)) throw new Error(`two readers have the id ${r.id}`); seenReader.add(r.id); if (!seen.has(r.id)) throw new Error(`the reader ${r.id} has no card`); }
+  const want = ids ? ids.map((id) => { const c = cards.find((x) => x.id === id); if (!c) throw new Error(`no card has the id ${id}`); return c; }) : cards.filter((c) => c.shown);
+  return want.map((card) => {
+    const faults = cardFaults(card);
+    if (faults.length) throw new Error(`the card ${card.id} is not sound: ${faults.join('; ')}`);
+    if (card.set !== set) throw new Error(`the card ${card.id} is of the ${card.set} set, not the ${set} set: the two are never built into one`);
+    const reader = readers.find((r) => r.id === card.id);
+    if (!reader) throw new Error(`the card ${card.id} has no reader`);
+    return { card, reader };
+  });
+}
+
+export interface Loaded {
+  id: string;
+  /** The pages with an entry: the words taken, 0 (not matched) or 1 (not asked). A page with none has no entry. */
+  entries: Map<string, ListEntry>;
+  count: {
+    rows: number; names: number; how: Record<How, number>; refused: Record<string, number>;
+    taken: number; none: number; notMatched: number; notAsked: number;
+    /** Pages whose rows matched and whose facts the reader does not word: stored as not matched, never as none. */
+    notWorded: number;
+  };
+  /** Each name not taken, once, and why (the build's report; "not matched, and why"). */
+  refusedNames: Array<{ name: string; why: string; detail: string }>;
+}
+
+/** The four states of every page for one source, from the source's rows. Pure. */
+export function loadRows(d: Description, rows: readonly Row[], k: KewAll, index: readonly PageEntry[], places: ReadonlyMap<string, Places> = new Map()): Loaded {
+  const byKey = new Set(index.map((e) => e.key));
+  const site = { byKey };
+  const how: Record<How, number> = { ipni: 0, exact: 0, author: 0, homotypic: 0 };
+  const refused: Record<string, number> = {};
+  const refusedNames: Loaded['refusedNames'] = [];
+  const facts = new Map<string, string[]>();
+  const near = new Set<string>();
+  const seen = new Map<string, ReturnType<typeof matchRow>>();
+  for (const r of rows) {
+    const nk = `${r.ipni ?? ''}\u0000${r.name}\u0000${r.author ?? ''}`;
+    let m = seen.get(nk);
+    if (!m) {
+      m = matchRow(k, site, r);
+      seen.set(nk, m);
+      if (m.key !== null) how[m.how]++;
+      else {
+        refused[m.why] = (refused[m.why] ?? 0) + 1;
+        refusedNames.push({ name: `${r.name}${r.author ? ` ${r.author}` : ''}`, why: m.why, detail: m.detail });
+        // The pages the name might have meant are not matched. `m.own` (the one page that holds the name as its own
+        // accepted name) is among them: the looser rule is not the loader's.
+        for (const p of m.near) near.add(p);
+      }
+    }
+    if (m.key === null) continue;
+    const f = facts.get(m.key) ?? [];
+    if (r.fact && !f.includes(r.fact)) f.push(r.fact);
+    facts.set(m.key, f);
+  }
+  const entries = new Map<string, ListEntry>();
+  const count = { rows: rows.length, names: seen.size, how, refused, taken: 0, none: 0, notMatched: 0, notAsked: 0, notWorded: 0 };
+  for (const e of index) {
+    const f = facts.get(e.key);
+    if (f?.length) {
+      const words = d.reader.word(f);
+      if (words) { entries.set(e.key, words); count.taken++; } else { entries.set(e.key, 0); count.notWorded++; count.notMatched++; }
+      continue;
+    }
+    if (near.has(e.key)) { entries.set(e.key, 0); count.notMatched++; continue; }
+    if (!e.key.startsWith('k')) { entries.set(e.key, 1); count.notAsked++; continue; }
+    if (d.reader.scope && !d.reader.scope.has(e, places.get(e.key.slice(1)))) { entries.set(e.key, 1); count.notAsked++; continue; }
+    count.none++;
+  }
+  return { id: d.card.id, entries, count, refusedNames };
+}
+
+/** One source, from its folder: the checksum guard first, and nothing read from a file that is not the one described. */
+export async function loadSource(d: Description, bulk: string, k: KewAll, index: readonly PageEntry[], places: ReadonlyMap<string, Places> = new Map()): Promise<Loaded> {
+  const dir = join(bulk, 'data1', d.reader.folder);
+  const g = await guard(dir, d.card);
+  if (!g.ok) throw new Error(`${d.card.id}: the files are not the ones the card describes, so nothing is read from them:\n  ${g.lines.join('\n  ')}`);
+  return loadRows(d, await d.reader.rows(dir), k, index, places);
+}
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** A build's name: the day and eight letters of a hash of what it read (each source's id, version and files' sha-256), so two builds of other files never share a folder. */
+export function readId(day: string, ds: readonly Description[]): string {
+  const h = createHash('sha256');
+  for (const d of ds) h.update(`${d.card.id}\n${d.card.version}\n${d.card.files.map((f) => f.sha256).join(',')}\n`);
+  return `${day}-${h.digest('hex').slice(0, 8)}`;
+}
+
+export interface Built { now: ListNow; shards: Map<string, ListShard> }
+
+/**
+ * The shards of one set: every page of the index is in its shard, with an entry for each source it has one of, so a
+ * page with no entry reads "none" and a page that is not there (it joined the index later) reads "not asked".
+ */
+export function buildSet(set: ListSet, day: string, ds: readonly Description[], loaded: readonly Loaded[], index: readonly PageEntry[], shards = LIST_SHARDS): Built {
+  if (!DAY.test(day)) throw new Error(`the day read is not a day: ${day}`);
+  if (ds.length !== loaded.length || ds.some((d, i) => d.card.id !== loaded[i].id)) throw new Error('the descriptions and what was loaded from them are not the same list');
+  for (const d of ds) if (d.card.set !== set) throw new Error(`the card ${d.card.id} is of the ${d.card.set} set, not the ${set} set`);
+  const read = readId(day, ds);
+  const out = new Map<string, ListShard>();
+  for (let i = 0; i < shards; i++) { const s = i.toString(16).padStart(2, '0'); out.set(s, { v: 1, set, read, pages: {} }); }
+  for (const e of index) {
+    const page: Record<string, ListEntry> = {};
+    for (const l of loaded) { const x = l.entries.get(e.key); if (x !== undefined) page[l.id] = x; }
+    out.get(listShardOf(e.key, shards))!.pages[e.key] = page;
+  }
+  return { now: { v: 1, set, read, day, shards, sources: ds.map((d) => ({ id: d.card.id, version: d.card.version })) }, shards: out };
+}
+
+/** Writes a set under <out>/s/lists/: the shards first and now.json last, so a read is named only once it is whole. */
+export function writeSet(out: string, b: Built): { files: number; bytes: number; largest: number } {
+  let bytes = 0, largest = 0;
+  for (const [s, shard] of b.shards) {
+    const p = join(out, listShardPath(b.now.set, b.now.read, s));
+    mkdirSync(dirname(p), { recursive: true });
+    const text = JSON.stringify(shard) + '\n';
+    writeFileSync(p, text);
+    bytes += Buffer.byteLength(text); largest = Math.max(largest, Buffer.byteLength(text));
+  }
+  writeFileSync(join(out, listNowPath(b.now.set)), JSON.stringify(b.now) + '\n');
+  return { files: b.shards.size + 1, bytes, largest };
+}

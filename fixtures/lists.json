@@ -1,0 +1,44 @@
+{
+  "_note": "Round 291's test source and entries, made up for the tests: Testus et al. 2020 is no publication and these are no plant's facts. The fixture corpus's species pages and /about/data read these in place of the bucket's read. Hesperocyparis lusitanica takes both rows; Copiapoa humilis is not matched for the first (it draws no row, and never \"none\"); Copiapoa cinerea has none; Refusia testii, which has no Kew name, is not asked; Welwitschia mirabilis is not in the read (not asked).",
+  "cards": [
+    {
+      "id": "test-dormancy",
+      "shown": true,
+      "set": "open",
+      "section": "what",
+      "label": "Seed dormancy",
+      "name": "Testus et al. 2020",
+      "part": "The seed dormancy class (a test source)",
+      "source": "Testus et al. 2020, a made-up source for the tests",
+      "credit": "Testus et al. 2020",
+      "url": "https://example.org/testus-2020",
+      "version": "version 2",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "licenceRead": "2026-12-16",
+      "files": [{ "file": "testus.csv", "bytes": 1, "sha256": "0000000000000000000000000000000000000000000000000000000000000000" }]
+    },
+    {
+      "id": "test-naturalised",
+      "shown": true,
+      "set": "open",
+      "section": "wild",
+      "label": "Naturalised",
+      "name": "Testus et al. 2020",
+      "part": "Where a plant is naturalised (a test source)",
+      "source": "Testus et al. 2020, a made-up source for the tests",
+      "credit": "Testus et al. 2020",
+      "version": "version 2",
+      "licence": "CC BY 4.0",
+      "licenceRead": "2026-12-16",
+      "files": [{ "file": "testus.csv", "bytes": 1, "sha256": "0000000000000000000000000000000000000000000000000000000000000000" }]
+    }
+  ],
+  "now": { "v": 1, "set": "open", "read": "2026-12-17-0badf00d", "day": "2026-12-17", "shards": 256, "sources": [{ "id": "test-dormancy", "version": "version 2" }, { "id": "test-naturalised", "version": "version 2" }] },
+  "pages": {
+    "k457911": { "test-dormancy": "physiological (PD)", "test-naturalised": "in 3 regions outside its native range" },
+    "k2735990": { "test-dormancy": 0 },
+    "k2735933": {},
+    "g999": { "test-dormancy": 1, "test-naturalised": 1 }
+  }
+}

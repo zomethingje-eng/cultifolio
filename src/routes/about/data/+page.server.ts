@@ -2,6 +2,8 @@ import { corpusNow } from '$lib/server/dossiers';
 import { today } from './today.server';
 import { citeOf } from './reference';
 import { limited } from '$lib/server/sync';
+import { listsNow } from '$lib/server/lists';
+import { listTable } from '$dossier/lists';
 import type { PageServerLoad } from './$types';
 
 /**
@@ -19,7 +21,11 @@ export const load: PageServerLoad = async ({ platform, fetch, setHeaders, getCli
   // says the download could not be read just now, as it says when the record does not answer.
   const held = c ? await limited(platform, getClientAddress, 'reference').catch(() => null) : null;
   const t = c && !held ? await today(platform, fetch, c).catch(() => null) : null;
+  // Round 291 (DATA-1's step 1): the list sources the served read shows, as rows of the licences' table, from the same
+  // cards the species page draws by; none where there is no read, which is so until a build is in the bucket.
+  const lists = c ? listTable(await listsNow(platform, fetch, c).catch(() => [])) : [];
   return {
+    lists,
     cite: citeOf(c),
     species: c?.manifest?.species ?? null,
     downloads: t?.downloads ?? null,

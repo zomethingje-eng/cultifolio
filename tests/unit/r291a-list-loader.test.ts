@@ -1,0 +1,238 @@
+/**
+ * Round 291 (DATA-1's step 1; docs/REVIEW-ROUND-291.md): the list-source loader (scripts/lists/loader.ts), which every
+ * list source of the data hand-off is read by. What each part proves:
+ *
+ * 1. A description is a card and a reader, and a build takes only what is sound: by default the cards marked shown,
+ *    in a trial the cards named. It refuses, by name, an id with no card, a card with no reader, a reader with no
+ *    card, a card whose section has no place on the page, a card of another set, and the held set whole.
+ * 2. No source is shown by this round: the committed cards are sound, each has its reader, and none is marked shown,
+ *    so a build without --trial builds nothing and no About page lists a new source. A shown card's name must be in
+ *    /about's list of sources (rule 5).
+ * 3. The four states (the hand-off's part 1, point 3): taken, none, not matched, not asked. A page a refused name
+ *    might have meant is not matched, never none (rule 2). The looser name rule is not the loader's (the
+ *    coordinator's ruling of 17 December 2026): a name of two species is taken for neither, not even for the page
+ *    that holds it as its own accepted name.
+ * 4. The name rule is round 290's count's, unchanged: the IPNI number, the exact name with the author, a homotypic
+ *    synonym; a heterotypic synonym and a name below species rank are not taken.
+ * 5. The checksum guard: a file that is not the bytes its card states stops the source, and its reader is never run.
+ * 6. The common shape, a table with a name column and a fact column, is read by naming the columns.
+ * 7. A build's shards hold every page of the index once, in the shard the page's server looks in; the read's name
+ *    changes when a file's checksum does; and what is written is read back by the server's reader to the same row.
+ * 8. The seed dormancy reader words each of the file's four codes and no other.
+ *
+ * On 06f1dd13 (round 290's tip): FAILED (no scripts/lists/loader.ts, no src/lib/dossier/lists.ts).
+ */
+import { describe as group, it, expect } from 'vitest';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { kewAllOf, matchRow } from '../../scripts/lists/list-lib';
+import { buildSet, columns, describe, loadRows, loadSource, readId, writeSet, type Description, type ListReader, type PageEntry } from '../../scripts/lists/loader';
+import { DORMANCY, LIST_READERS } from '../../scripts/lists/descriptions';
+import { LIST_CARDS } from '$dossier/list-cards';
+import { cardFaults, isListNow, isListShard, listReader, listRows, listRowHtml, listShardOf, listShardPath, listNowPath, type ListCard } from '$dossier/lists';
+import { SOURCES } from '../../src/routes/about/sources';
+
+const HEAD = 'plant_name_id|ipni_id|taxon_rank|taxon_status|family|genus_hybrid|genus|species_hybrid|species|infraspecific_rank|infraspecies|parenthetical_author|primary_author|publication_author|place_of_publication|volume_and_page|first_published|nomenclatural_remarks|geographic_area|lifeform_description|climate_description|taxon_name|taxon_authors|accepted_plant_name_id|basionym_plant_name_id|replaced_synonym_author|homotypic_synonym|parent_plant_name_id|powo_id|hybrid_formula|reviewed';
+const row = (id: string, status: string, name: string, authors: string, acc: string, o: { homotypic?: boolean; ipni?: string; rank?: string; parent?: string } = {}) =>
+  [id, o.ipni ?? '', o.rank ?? 'Species', status, 'Pinaceae', '', name.split(' ')[0], '', '', '', '', '', '', '', '', '', '', '', '', '', '', name, authors, acc, '', '', o.homotypic ? 'T' : '', o.parent ?? '', `${id}-1`, '', ''].join('|');
+
+const kew = kewAllOf([
+  HEAD,
+  // Abies alba Mill. is page k1's own name; the same words under another author are a synonym of Picea glauca (k2).
+  row('1', 'Accepted', 'Abies alba', 'Mill.', '1', { ipni: '261486-1' }),
+  row('2', 'Accepted', 'Picea glauca', '(Moench) Voss', '2'),
+  row('3', 'Synonym', 'Abies alba', '(Münchh.) Michx.', '2'),
+  // A homotypic synonym of k2, and a heterotypic one.
+  row('4', 'Synonym', 'Pinus glauca', 'Moench', '2', { homotypic: true, ipni: '999-1' }),
+  row('5', 'Synonym', 'Picea canadensis', 'Britton, Sterns & Poggenb.', '2'),
+  // A species with no page here, and one the reference holds.
+  row('6', 'Accepted', 'Picea abies', '(L.) H.Karst.', '6'),
+  row('7', 'Accepted', 'Larix decidua', 'Mill.', '7'),
+  row('8', 'Accepted', 'Larix decidua subsp. polonica', '(Racib.) Domin', '8', { rank: 'Subspecies', parent: '7' })
+]);
+const index: PageEntry[] = [{ key: 'k1', name: 'Abies alba' }, { key: 'k2', name: 'Picea glauca' }, { key: 'k7', name: 'Larix decidua' }, { key: 'g9', name: 'Cactus sine numero' }, { key: 'k99', name: 'Mammillaria extra' }];
+const site = { byKey: new Set(index.map((e) => e.key)) };
+
+const card = (o: Partial<ListCard> = {}): ListCard => ({
+  id: 'test-class', shown: true, set: 'open', section: 'what', label: 'Class', name: 'Testus et al. 2020', part: 'The class', source: 'Testus et al. 2020, a made-up source', credit: 'Testus et al. 2020',
+  version: 'version 2', licence: 'CC BY 4.0', licenceRead: '2026-12-16', files: [{ file: 'testus.csv', bytes: 1, sha256: '0'.repeat(64) }], ...o
+});
+const reader = (o: Partial<ListReader> = {}): ListReader => ({ id: 'test-class', folder: 'testus', rows: () => [], word: (f) => f.join('; '), ...o });
+const d = (c: Partial<ListCard> = {}, r: Partial<ListReader> = {}): Description => ({ card: card(c), reader: reader(r) });
+
+group('r291a 1: what a build takes', () => {
+  it('the cards marked shown, each with its reader; a trial takes the cards it names, shown or not', () => {
+    const cards = [card(), card({ id: 'hidden', shown: false })], readers = [reader(), reader({ id: 'hidden' })];
+    expect(describe(cards, readers, 'open').map((x) => x.card.id)).toEqual(['test-class']);
+    expect(describe(cards, readers, 'open', ['hidden']).map((x) => x.card.id)).toEqual(['hidden']);
+  });
+  it('refuses by name what is not sound', () => {
+    expect(() => describe([card()], [reader()], 'open', ['other'])).toThrow(/no card has the id other/);
+    expect(() => describe([card()], [], 'open')).toThrow(/test-class has no reader/);
+    expect(() => describe([card()], [reader(), reader({ id: 'orphan' })], 'open')).toThrow(/reader orphan has no card/);
+    expect(() => describe([card(), card()], [reader()], 'open')).toThrow(/two cards have the id test-class/);
+    expect(() => describe([card({ section: 'cold' as never })], [reader()], 'open')).toThrow(/section "cold" has no place on the page yet/);
+    expect(() => describe([card({ url: 'http://example.org/x' })], [reader()], 'open')).toThrow(/not an https address/);
+    expect(() => describe([card({ files: [{ file: 'a.csv', bytes: 10, sha256: 'abc' }] })], [reader()], 'open')).toThrow(/no size or sha-256/);
+    expect(() => describe([card({ licenceRead: '' })], [reader()], 'open')).toThrow(/no day the licence was read/);
+  });
+  it('the two sets are never built into one, and no list source is held', () => {
+    expect(() => describe([card({ set: 'held' })], [reader()], 'open')).toThrow(/is of the held set, not the open set/);
+    expect(() => describe([card({ set: 'held' })], [reader()], 'held')).toThrow(/the held set is not built by the loader/);
+  });
+});
+
+group('r291a 2: no source is shown by this round', () => {
+  it('the committed cards are sound, each with its reader, and none is marked shown', () => {
+    for (const c of LIST_CARDS) expect(cardFaults(c), c.id).toEqual([]);
+    expect(describe(LIST_CARDS, LIST_READERS, 'open', LIST_CARDS.map((c) => c.id)).map((x) => x.reader.id)).toEqual(LIST_CARDS.map((c) => c.id));
+    expect(LIST_CARDS.filter((c) => c.shown).map((c) => c.id)).toEqual([]);
+    expect(describe(LIST_CARDS, LIST_READERS, 'open')).toEqual([]);
+  });
+  it('a shown card is named among /about\'s sources (rule 5)', () => {
+    for (const c of LIST_CARDS.filter((x) => x.shown)) expect(SOURCES as readonly string[], c.id).toContain(c.name);
+  });
+});
+
+group('r291a 3: the four states', () => {
+  const rows = [
+    { name: 'Larix decidua', fact: 'A' },            // taken: k7
+    { name: 'Picea canadensis', fact: 'B' },         // a heterotypic synonym of k2: k2 is not matched
+    { name: 'Nomen ignotum', fact: 'C' }             // no Kew row: no page is meant
+  ];
+  const l = loadRows(d(), rows, kew, index);
+  it('taken, none, not matched and not asked, adding up to the index', () => {
+    expect(l.entries.get('k7')).toBe('A');
+    expect(l.entries.has('k1')).toBe(false); // none: no entry
+    expect(l.entries.has('k99')).toBe(false);
+    expect(l.entries.get('k2')).toBe(0); // not matched, never none
+    expect(l.entries.get('g9')).toBe(1); // no Kew name to match by: not asked
+    expect(l.count).toMatchObject({ rows: 3, names: 3, taken: 1, none: 2, notMatched: 1, notAsked: 1, notWorded: 0 });
+    expect(l.count.taken + l.count.none + l.count.notMatched + l.count.notAsked).toBe(index.length);
+    expect(l.refusedNames.map((r) => `${r.name}: ${r.why}`)).toEqual(['Picea canadensis: a heterotypic synonym', 'Nomen ignotum: no Kew row of the name']);
+  });
+  it('a page outside what the source says it covers is not asked', () => {
+    const s = loadRows(d({}, { scope: { words: 'larches', has: (e) => e.name!.startsWith('Larix') } }), rows, kew, index);
+    expect(s.entries.get('k1')).toBe(1);
+    expect(s.entries.get('k7')).toBe('A');
+    expect(s.count).toMatchObject({ taken: 1, none: 0, notMatched: 1, notAsked: 3 });
+  });
+  it('a name of two species is taken for neither: the looser rule is not the loader\'s', () => {
+    // "Abies alba" with no author is page k1's own accepted name and a synonym of k2 under another author.
+    const two = loadRows(d(), [{ name: 'Abies alba', fact: 'A' }], kew, index);
+    expect(two.entries.get('k1')).toBe(0);
+    expect(two.entries.get('k2')).toBe(0);
+    expect(two.count.taken).toBe(0);
+    expect(two.refusedNames[0].why).toBe('the name fits two species');
+  });
+  it('facts the reader has no words for are not worded, and the page is not matched rather than none', () => {
+    const w = loadRows(d({}, { word: (f) => (f.every((x) => x === 'A') ? 'a' : null) }), [{ name: 'Larix decidua', fact: 'Z' }, { name: 'Picea glauca', fact: 'A' }], kew, index);
+    expect(w.entries.get('k7')).toBe(0);
+    expect(w.entries.get('k2')).toBe('a');
+    expect(w.count).toMatchObject({ taken: 1, notMatched: 1, notWorded: 1 });
+  });
+  it('two rows of one page give its facts once each, in the file\'s order', () => {
+    const w = loadRows(d(), [{ name: 'Larix decidua', fact: 'B' }, { name: 'Larix decidua', fact: 'A' }, { name: 'Larix decidua', fact: 'B' }], kew, index);
+    expect(w.entries.get('k7')).toBe('B; A');
+  });
+});
+
+group('r291a 4: the name rule is the count\'s, unchanged', () => {
+  it('the IPNI number, the exact name, the author, a homotypic synonym', () => {
+    expect(matchRow(kew, site, { name: 'A name spelt otherwise', ipni: '261486-1' })).toMatchObject({ key: 'k1', how: 'ipni' });
+    expect(matchRow(kew, site, { name: 'Larix decidua' })).toMatchObject({ key: 'k7', how: 'exact' });
+    expect(matchRow(kew, site, { name: 'Abies alba', author: 'Mill.' })).toMatchObject({ key: 'k1', how: 'author' });
+    expect(matchRow(kew, site, { name: 'Pinus glauca' })).toMatchObject({ key: 'k2', how: 'homotypic' });
+  });
+  it('a heterotypic synonym, a name below species rank and a species with no page are not taken', () => {
+    expect(matchRow(kew, site, { name: 'Picea canadensis' })).toMatchObject({ key: null, why: 'a heterotypic synonym' });
+    expect(matchRow(kew, site, { name: 'Larix decidua subsp. polonica' })).toMatchObject({ key: null, why: 'below species rank' });
+    expect(matchRow(kew, site, { name: 'Picea abies' })).toMatchObject({ key: null, why: 'a Kew species with no page here' });
+  });
+});
+
+group('r291a 5 and 6: the checksum guard, and a table read by its columns', () => {
+  const bulk = mkdtempSync(join(tmpdir(), 'r291a-'));
+  const dir = join(bulk, 'data1', 'testus');
+  mkdirSync(dir, { recursive: true });
+  const csv = 'Taxon,Authority,Class,Note\n"Larix decidua",Mill.,A,"a note, with a comma"\nPicea glauca,,B,\nAbies alba,Mill.,,no class\n';
+  writeFileSync(join(dir, 'testus.csv'), csv);
+  const sha = createHash('sha256').update(csv).digest('hex');
+  const rows = columns({ file: 'testus.csv', name: 'Taxon', author: 'Authority', fact: 'Class' });
+  it('the name, the author and the fact are read from the columns named; a row with no fact is not a row', () => {
+    expect(rows(dir)).toEqual([{ name: 'Larix decidua', fact: 'A', author: 'Mill.' }, { name: 'Picea glauca', fact: 'B' }]);
+    expect(() => columns({ file: 'testus.csv', name: 'Species', fact: 'Class' })(dir)).toThrow(/no column Species/);
+  });
+  it('a file of the bytes its card states is read', async () => {
+    const l = await loadSource(d({ files: [{ file: 'testus.csv', bytes: Buffer.byteLength(csv), sha256: sha }] }, { rows }), bulk, kew, index);
+    expect(l.entries.get('k7')).toBe('A');
+    expect(l.entries.get('k2')).toBe('B');
+  });
+  it('a file that is not the one described stops the source, and its reader is never run', async () => {
+    let ran = false;
+    const r = { rows: (x: string) => { ran = true; return rows(x); } };
+    await expect(loadSource(d({ files: [{ file: 'testus.csv', bytes: Buffer.byteLength(csv), sha256: 'f'.repeat(64) }] }, r), bulk, kew, index)).rejects.toThrow(/not the ones the card describes/);
+    await expect(loadSource(d({ files: [{ file: 'testus.csv', bytes: Buffer.byteLength(csv) + 1, sha256: sha }] }, r), bulk, kew, index)).rejects.toThrow(/not the ones the card describes/);
+    await expect(loadSource(d({ files: [{ file: 'missing.csv', bytes: 5, sha256: sha }] }, r), bulk, kew, index)).rejects.toThrow(/NOT THERE/);
+    expect(ran).toBe(false);
+  });
+});
+
+group('r291a 7: a build\'s shards, and the way back to a page\'s row', () => {
+  const ds = [d({ files: [{ file: 'testus.csv', bytes: 10, sha256: 'a'.repeat(64) }] })];
+  const loaded = [loadRows(ds[0], [{ name: 'Larix decidua', fact: 'A' }, { name: 'Picea canadensis', fact: 'B' }], kew, index)];
+  const built = buildSet('open', '2026-12-17', ds, loaded, index, 4);
+  it('every page of the index is in one shard, the one its key hashes to, with its entries', () => {
+    const where = new Map<string, string[]>();
+    for (const [s, shard] of built.shards) for (const key of Object.keys(shard.pages)) where.set(key, [...(where.get(key) ?? []), s]);
+    expect([...where.keys()].sort()).toEqual(index.map((e) => e.key).sort());
+    for (const e of index) expect(where.get(e.key)).toEqual([listShardOf(e.key, 4)]);
+    const page = (key: string) => built.shards.get(listShardOf(key, 4))!.pages[key];
+    expect(page('k7')).toEqual({ 'test-class': 'A' });
+    expect(page('k2')).toEqual({ 'test-class': 0 });
+    expect(page('g9')).toEqual({ 'test-class': 1 });
+    expect(page('k1')).toEqual({}); // there, with no entry: none
+  });
+  it('the read names each source with its version, and its name changes with a file\'s checksum', () => {
+    expect(built.now).toEqual({ v: 1, set: 'open', read: readId('2026-12-17', ds), day: '2026-12-17', shards: 4, sources: [{ id: 'test-class', version: 'version 2' }] });
+    expect(built.now.read).toMatch(/^2026-12-17-[0-9a-f]{8}$/);
+    expect(readId('2026-12-17', [d({ files: [{ file: 'testus.csv', bytes: 10, sha256: 'b'.repeat(64) }] })])).not.toBe(built.now.read);
+    expect(() => buildSet('open', '17 December', ds, loaded, index)).toThrow(/not a day/);
+    expect(() => buildSet('open', '2026-12-17', ds, [], index)).toThrow(/not the same list/);
+  });
+  it('what is written is what the page\'s server reads: the same row comes back', async () => {
+    const out = mkdtempSync(join(tmpdir(), 'r291a-out-'));
+    const w = writeSet(out, built);
+    expect(w.files).toBe(5);
+    expect(existsSync(join(out, listNowPath('open')))).toBe(true);
+    const read = async (path: string) => { try { return JSON.parse(readFileSync(join(out, path), 'utf8')); } catch { return null; } };
+    const now = await read(listNowPath('open'));
+    expect(isListNow(now, 'open')).toBe(true);
+    expect(isListShard(await read(listShardPath('open', now.read, '00')), now)).toBe(true);
+    const r = listReader('open');
+    const page = await r.page(read, 'k7');
+    const rows = listRows({ cards: [card()], now: page!.now, entries: page!.entries });
+    expect(rows.map((x) => [x.id, x.state, x.text])).toEqual([['test-class', 'taken', 'A']]);
+    expect(listRowHtml(rows[0])).toContain('<dt>Class</dt><dd>A<span');
+    expect(listRowHtml(rows[0])).toContain('Testus et al. 2020, version 2, CC BY 4.0; read 17 December 2026');
+    // The page that is not matched draws no row: the card has no words for none, and "not matched" is never drawn as none.
+    const k2 = await r.page(read, 'k2');
+    expect(listRows({ cards: [card()], now: k2!.now, entries: k2!.entries })).toEqual([]);
+  });
+});
+
+group('r291a 8: the seed dormancy reader\'s words', () => {
+  const r = LIST_READERS.find((x) => x.id === 'seed-dormancy')!;
+  it('each of the file\'s four codes in words with the code beside it; two classes are both said', () => {
+    expect(Object.keys(DORMANCY)).toEqual(['ND', 'PD', 'PY(PD)', 'M(P)D']);
+    expect(r.word(['PD'])).toBe('physiological (PD)');
+    expect(r.word(['ND', 'PD'])).toBe('non-dormant (ND); physiological (PD)');
+  });
+  it('a code it has no words for is not worded', () => {
+    expect(r.word(['XD'])).toBeNull();
+    expect(r.word(['PD', 'XD'])).toBeNull();
+    expect(r.word([])).toBeNull();
+  });
+});
