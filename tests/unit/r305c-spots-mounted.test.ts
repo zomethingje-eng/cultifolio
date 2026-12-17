@@ -30,13 +30,24 @@
  * it. On 27396b7d this file FAILED (no traitRows, wildRows, coldLine, namesRow, askedHtml or ground in the page; the
  * sources' rows of "What it is" before Life form): reasoned from the page's file there, not run. Checked to fail here:
  * with the traits rows drawn before Life form in the page, both traits tests FAILED (the row after Native to).
+ *
+ * The lead photograph (the train of 17 December, 42e5122f's whole unit run beside other work on the PC: "life ... at 390
+ * px" FAILED once, every element above the spot 52 px apart between the two mounts, and passed in the next run). The
+ * mount answers only its own origin; the page's lead photograph is asked of img.cultifolio.com itself, over the network
+ * (a probe: `https://img.cultifolio.com/q80/inat/1000/medium.jpg`, the fixture's key, failed 180 ms after it was asked),
+ * and when it fails the page draws its placeholder in its place (`.hero.photo.failed`), 52 px shorter at 390 px (329
+ * to 277). So the page's height hung on the live site's answer: 65, 117 and 248 ms after the mount on a quiet PC, and
+ * under load after two reads 300 ms apart had agreed in one mount and before them in the other. Two changes: this file
+ * answers every request that leaves the mount's origin itself (404; no test here asks the live site), and `settled`
+ * waits for the photograph's own end state before it reads, not for quiet alone. The last test holds that answer back
+ * 1.5 s in the empty mount alone: with the wait taken out it FAILED here (run), every element 52 px apart.
  */
 import { describe, it, expect, afterAll } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import type { Page, Route } from '@playwright/test';
 import { load } from '../../src/routes/species/[slug]/+page.server';
 import { _forgetIndex } from '$lib/server/dossiers';
-import { mount, stopMounting } from './helpers/mount';
+import { mount, stopMounting, ORIGIN } from './helpers/mount';
 import { ecoregionRowHtml } from '$lib/ui/ref/ecoregion-words';
 
 afterAll(stopMounting, 60_000);
@@ -80,6 +91,18 @@ const SPOTS: Record<string, { set: (d: Data) => void; sel: string }> = {
  * by its reading order instead (`where`).
  */
 const MEASURED = 'h2, summary, dt, p, figure';
+/** The lead photograph's end state where its request is answered 404: the page's placeholder in its place. */
+const LEAD_ENDED = '.hero.photo.failed';
+/**
+ * Every request that leaves the mount's own origin (the lead photograph's, asked of the photographs' own host) answered
+ * here and never by the network: 404, `ms` late. The late source of the 52 px, held as round 280's tests hold theirs.
+ */
+const outside = (ms = 0) => async (page: Page): Promise<void> => {
+  await page.route((u) => u.protocol.startsWith('http') && u.origin !== ORIGIN, async (r) => {
+    if (ms) await new Promise((done) => setTimeout(done, ms));
+    await r.fulfill({ status: 404, contentType: 'text/plain', body: '' });
+  });
+};
 async function tops(p: Page, sel: string | null): Promise<Record<string, number>> {
   return p.evaluate(({ sel, MEASURED }) => {
     for (const d of document.querySelectorAll('details')) if (!d.closest('#lists-asked')) d.open = true;
@@ -106,6 +129,7 @@ async function tops(p: Page, sel: string | null): Promise<Record<string, number>
  * the page's late lines were still arriving at the first read, and the top of the page moved 30 to 50 px after it).
  */
 async function settled(p: Page, sel: string | null): Promise<Record<string, number>> {
+  await p.waitForSelector(LEAD_ENDED, { state: 'attached', timeout: 60_000 });
   await p.evaluate(() => document.fonts.ready.then(() => undefined));
   let last = await tops(p, sel);
   for (let i = 0; i < 40; i++) {
@@ -147,28 +171,35 @@ const EXPECT: Record<string, (w: Record<string, unknown>) => void> = {
 for (const width of [390, 1280]) {
   describe(`r305c: each spot filled, at ${width} px`, () => {
     for (const spot of Object.keys(SPOTS)) {
-      it(`${spot}: where the design puts it, nothing above it moved`, async () => {
-        const viewport = { width, height: 900 };
-        const empty = await mount('src/routes/species/[slug]/+page.svelte', { data: await cinerea() }, { answer: nothing, viewport });
-        let was: Record<string, number>;
-        try {
-          expect(await empty.page.locator(SPOTS[spot].sel).count()).toBe(0);
-          was = await settled(empty.page, null);
-        } finally { await empty.close(); }
-        const data = await cinerea();
-        SPOTS[spot].set(data);
-        const full = await mount('src/routes/species/[slug]/+page.svelte', { data }, { answer: nothing, viewport });
-        try {
-          await expect.poll(() => full.page.locator(SPOTS[spot].sel).count()).toBe(1);
-          const now = await settled(full.page, SPOTS[spot].sel);
-          EXPECT[spot](await where(full.page, spot));
-          expect(Object.keys(now).length, 'measured elements above the spot').toBeGreaterThan(5);
-          expect(now, 'the elements above the spot').toEqual(Object.fromEntries(Object.keys(now).map((k) => [k, was[k]])));
-        } finally { await full.close(); }
-      }, SLOW);
+      it(`${spot}: where the design puts it, nothing above it moved`, () => held(spot, width), SLOW);
     }
   });
 }
+
+/** One spot at one width: mounted empty, then filled; `emptyLate`, how late the empty mount's photograph is answered. */
+async function held(spot: string, width: number, emptyLate = 0): Promise<void> {
+  const viewport = { width, height: 900 };
+  const empty = await mount('src/routes/species/[slug]/+page.svelte', { data: await cinerea() }, { answer: nothing, viewport, before: outside(emptyLate) });
+  let was: Record<string, number>;
+  try {
+    expect(await empty.page.locator(SPOTS[spot].sel).count()).toBe(0);
+    was = await settled(empty.page, null);
+  } finally { await empty.close(); }
+  const data = await cinerea();
+  SPOTS[spot].set(data);
+  const full = await mount('src/routes/species/[slug]/+page.svelte', { data }, { answer: nothing, viewport, before: outside() });
+  try {
+    await expect.poll(() => full.page.locator(SPOTS[spot].sel).count()).toBe(1);
+    const now = await settled(full.page, SPOTS[spot].sel);
+    EXPECT[spot](await where(full.page, spot));
+    expect(Object.keys(now).length, 'measured elements above the spot').toBeGreaterThan(5);
+    expect(now, 'the elements above the spot').toEqual(Object.fromEntries(Object.keys(now).map((k) => [k, was[k]])));
+  } finally { await full.close(); }
+}
+
+describe('r305c: the lead photograph late in one mount', () => {
+  it('life at 390 px, the photograph answered 1.5 s late in the empty mount: still nothing above it moved', () => held('life', 390, 1500), SLOW);
+});
 
 describe('r305c order: the fact list with Life form, Group and Ecoregion together', () => {
   for (const width of [390, 1280]) {

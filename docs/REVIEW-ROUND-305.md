@@ -120,6 +120,14 @@ the rows cost 1,422 B raw (658 B drawn, 764 B in the data, where `<` is escaped)
 - Under the lease: svelte-check 0 errors; r305a, r305c, r297d, r291*, r270a, r109a and r69p; r305b, r291c, r277c
   and r270's specs in Chromium on desktop and phone. The whole unit suite before the push (the hook runs nothing while
   the corpus lock is held).
+- On the train (42e5122f, 17 December, the whole unit suite beside other sessions' work): r305c's "life ... at 390 px"
+  FAILED once, every element above the spot 52 px apart between its two mounts, and passed ten minutes later. The
+  cause, found with a probe: the mount answers its own origin alone, so the page's lead photograph was asked of
+  img.cultifolio.com over the network; when it fails the page draws its placeholder, 52 px shorter at 390 px, 65 to
+  250 ms after the mount on a quiet PC and later under load. r305c now answers every request that leaves the mount's
+  origin itself and waits for the photograph's end state before it reads; its last test holds that answer back 1.5 s
+  in one mount and FAILED by the same 52 px with the wait taken out (run). The helper's `ORIGIN` is exported for it.
+  Seen in passing, not changed: a lead photograph that fails on the live page moves the page up 52 px at 390 px.
 
 ## Not yet
 

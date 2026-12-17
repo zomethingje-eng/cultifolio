@@ -55,7 +55,7 @@ async function fromVite(url: string): Promise<{ status: number; headers: Record<
 }
 
 const root = resolve(__dirname, '../../..');
-const ORIGIN = 'http://component.test';
+export const ORIGIN = 'http://component.test';
 
 let server: ViteDevServer | null = null;
 let browser: Browser | null = null;
