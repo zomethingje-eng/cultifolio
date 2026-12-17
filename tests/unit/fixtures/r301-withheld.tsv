@@ -1,0 +1,8 @@
+# round 300's habitat pass (made up for r301b 11)
+gbifID	page	field	value
+201	g1	dataGeneralizations	TAXON INITIALEMENT RATTACHÉ AU RÉFÉRENTIEL TAXREF V5 N'AYANT PAS SUBIT DE MODIFICATIONS DEPUIS / TAXON INITIALLY ATTACHED TO THE TAXONOMIC REPOSITORY TAXREF V5. THIS TAXON HASN'T UNDERGONE CHANGES SINCE
+202	g1	dataGeneralizations	Taxon initialement rattaché au référentiel TAXREF v5 n'ayant pas subit de modifications depuis / taxon initially attached to the Taxonomic repository TAXREF v5. This taxon hasn't undergone changes since
+202	g1	informationWithheld	Géographie soumise à floutage à la demande du producteur
+203	g1	informationWithheld	  Libre acceso  
+204	g1	informationWithheld	Libre acceso, salvo la localidad
+205	g1

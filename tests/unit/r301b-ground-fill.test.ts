@@ -20,7 +20,9 @@ import { describe, expect, it } from 'vitest';
 import { mkdtempSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { groundRun, loadRounded, readTally, type GroundReader } from '../../scripts/ground/fill';
+import { groundRun, loadRounded, OFF_SHIFT, CLASS1, recordClass, readTally, fileLines, RoundedTable, type GroundReader } from '../../scripts/ground/fill';
+import { loadWithheldTable, withheldClass } from '../../scripts/ground/withheld';
+import { drawnLine } from '../../src/lib/dossier/ground';
 import { albersUsgs, laeaEurope } from '../../scripts/ground/proj';
 import { polygonsOf, insidePoly, hitMapOf, soilLayer, egdiMap, NOT_GROUND } from '../../scripts/ground/maps';
 import { loadCover, coverTest } from '../../scripts/ground/cover';
@@ -71,10 +73,10 @@ describe('r301b 2: rounded coordinates', () => {
   it('reads round 300\'s file by its first field and its field, its # lines and header allowed, and refuses a line with no id', () => {
     const d = dir();
     writeFileSync(join(d, 'a.tsv'), '# round 300\'s habitat pass: GBIF download 0006111\ngbifID\tpage\tfield\tvalue\n101\tg1\tdataGeneralizations\tIFBL 1km\n102\tg1\tinformationWithheld\tLibre acceso\n');
-    expect([...loadRounded(join(d, 'a.tsv'))]).toEqual([[101, WITHHELD.dataGeneralizations], [102, WITHHELD.informationWithheld]]);
+    expect([...loadRounded(join(d, 'a.tsv'))].map(([k, x]) => [k, x & 7])).toEqual([[101, WITHHELD.dataGeneralizations], [102, WITHHELD.informationWithheld]]);
     // Several files, one map: round 300 writes the archive's and the SQL download's apart; a record with both, both bits.
     writeFileSync(join(d, 'c.tsv'), 'gbifID\tpage\tfield\n102\tg9\tdataGeneralizations\n103\tg9\n');
-    expect([...loadRounded([join(d, 'a.tsv'), join(d, 'c.tsv')])].sort((a, b) => a[0] - b[0])).toEqual([[101, 1], [102, 3], [103, WITHHELD.unnamed]]);
+    expect([...loadRounded([join(d, 'a.tsv'), join(d, 'c.tsv')])].sort((a, b) => a[0] - b[0]).map(([k, x]) => [k, x & 7])).toEqual([[101, 1], [102, 3], [103, WITHHELD.unnamed]]);
     writeFileSync(join(d, 'b.csv'), '101,g1\nx,g2\n');
     expect(() => loadRounded(join(d, 'b.csv'))).toThrow(/does not begin with a GBIF id/);
   });
@@ -238,6 +240,10 @@ describe('r301b 9: the shards\' entries', () => {
   });
 });
 
+// r301b 10 runs everywhere but its fourth test, which reads geodatabase_Americas.zip and runs only where the archive is on
+// disk (the PC; bulk\data1 is not in the repository). GitHub's runners therefore do not check that every one of the
+// dataset's 1,617 polygons has a point in the cover file's regions: a cover file changed without the archive at hand is
+// checked there only for its codes and the points named here. Run it on the PC after any change to the cover file.
 describe('r301b 10: source 19\'s cover and the classes that are no ground', () => {
   const cover = loadCover('scripts/ground/ultramafic-cover.txt');
   const regions = regionTester(JSON.parse(readFileSync(SHAPES_FILE, 'utf8')) as ShapesFile);
@@ -278,5 +284,117 @@ describe('r301b 10: source 19\'s cover and the classes that are no ground', () =
   it('counts water, ice, a glacier and a dam as no ground, by whole words', () => {
     for (const w of ['Water', 'Ice', 'Dam', 'glacier ice']) expect(NOT_GROUND.test(w), w).toBe(true);
     for (const r of ['non clastic siliceous sedimentary rock', 'Pumice', 'Melange', 'Amsterdam Formation', 'Icelandite']) expect(NOT_GROUND.test(r), r).toBe(false);
+  });
+});
+
+describe('r301b 11: step 2, the table of withheld wordings (the reviewer\'s reply 13)', () => {
+  const table = loadWithheldTable('tests/unit/fixtures/r301-withheld-table.tsv');
+  const TAXREF = 'Taxon initialement rattaché au référentiel TAXREF v5 n\'ayant pas subit de modifications depuis / taxon initially attached to the Taxonomic repository TAXREF v5. This taxon hasn\'t undergone changes since';
+  it('reads a wording against the two lists, rounded first, an unknown wording rounded, "é" matched from a file', () => {
+    expect(withheldClass(table, TAXREF)).toBe(2);
+    expect(withheldClass(table, TAXREF.toUpperCase())).toBe(2); // "RATTACHÉ" lower-cased is the file's "rattaché"
+    expect(withheldClass(table, '  Libre acceso ')).toBe(2);
+    expect(withheldClass(table, 'Libre acceso; coordinates generalized to 10 km')).toBe(1); // both: rounded, checked first
+    expect(withheldClass(table, 'Géographie soumise à floutage à la demande du producteur')).toBe(1);
+    expect(withheldClass(table, 'One or more of location, time, personally identifiable and/or other information withheld.')).toBe(1);
+    expect(withheldClass(table, 'Location of the herbarium sheet')).toBe(3); // "location" alone is neither
+    expect(withheldClass(table, 'see metadata')).toBe(3);
+    expect(withheldClass(table, undefined)).toBe(3);
+  });
+  it('keeps a record only when every wording it carries is "not the place"', () => {
+    const v = [...loadRounded('tests/unit/fixtures/r301-withheld.tsv', { table })].sort((a, b) => a[0] - b[0]);
+    expect(v.map(([k, x]) => [k, recordClass(x)])).toEqual([
+      [201, 2], // TAXREF's sentence in capitals
+      [202, 1], // TAXREF's, and the producer's blur ("Géographie … floutage") in the other field
+      [203, 2], // "  Libre acceso  "
+      [204, 2], // "Libre acceso, salvo la localidad": holds "libre acceso" and no pattern of the first list
+      [205, 3] // no field named
+    ]);
+  });
+  it('reads the real table: sixteen patterns rounded, four not the place, every count given', () => {
+    const real = loadWithheldTable('scripts/ground/withheld-table.tsv');
+    expect([real.rounded.length, real.notPlace.length]).toEqual([16, 4]);
+    expect(real.rounded).toContainEqual(['location', 'not given']);
+    const lines = readFileSync('scripts/ground/withheld-table.tsv', 'utf8').split('\n').filter((l) => l && !l.startsWith('#'));
+    for (const l of lines) expect(l.split('\t')[3], l).toMatch(/^\d+$/);
+    expect(withheldClass(real, TAXREF)).toBe(2);
+  });
+  it('refuses a line of no class, with no reason, or in capitals', () => {
+    const d = dir();
+    for (const [name, text] of [['a', 'rounded\tgrid\n'], ['b', 'maybe\tgrid\twhy\t1\n'], ['c', 'rounded\tGrid\twhy\t1\n']]) {
+      writeFileSync(join(d, name), text);
+      expect(() => loadWithheldTable(join(d, name)), name).toThrow();
+    }
+  });
+  const run = (t: typeof table | null) => {
+    const d = dir(), tally = join(d, 't.jsonl');
+    const r = groundRun({ readers: [rockReader], rounded: loadRounded('tests/unit/fixtures/r301-withheld.tsv', { table: t }), tally, day: '2026-12-17', table: t });
+    r.sink({ page: 'g1', cells: ['a', 'b', 'c', 'd', 'e'], points: [
+      { lat: 0, lon: -1, key: 201, rounded: false, cell: 'a' }, // from the file: class 2
+      { lat: 0, lon: -1, key: 202, rounded: false, cell: 'b' }, // from the file: class 1
+      { lat: 0, lon: 1, key: 9, rounded: true, withheld: 2, values: { informationWithheld: 'Libre acceso' }, search: true, cell: 'c' }, // its own field: class 2
+      { lat: 0, lon: 1, key: 8, rounded: true, withheld: 1, values: { dataGeneralizations: 'see metadata' }, search: true, cell: 'd' }, // class 3
+      { lat: 0, lon: 1, key: 10, rounded: false, cell: 'e' }
+    ] });
+    return r.take('g1', { climate: climate(5, 5) }, climate(5, 5));
+  };
+  it('keeps two tallies on both paths, draws the table\'s, and counts the records in each class', () => {
+    const line = run(table);
+    expect(line.rock!['rock-usgs']).toEqual({ places: 1, rounded: 4, by: [[2, 1]], notMapped: 0, offMap: 0 });
+    expect(line.byTable).toEqual({ in: 2, rock: { 'rock-usgs': { places: 3, rounded: 2, by: [[2, 2], [1, 1]], notMapped: 0, offMap: 0 } } });
+    expect(drawnLine(line).rock!['rock-usgs']).toEqual(line.byTable!.rock!['rock-usgs']);
+    expect(line.via!.classes).toEqual({ rounded: 1, notPlace: 2, neither: 1 });
+  });
+  it('never changes the presence tally, and an empty table draws what presence does', () => {
+    const none = run(null), empty = run({ rounded: [], notPlace: [] }), full = run(table);
+    expect(full.rock).toEqual(none.rock);
+    expect(empty.rock).toEqual(none.rock);
+    expect(empty.byTable).toBeUndefined();
+    expect(drawnLine(empty)).toEqual(empty);
+    expect(empty.via!.classes).toEqual({ rounded: 0, notPlace: 0, neither: 4 });
+  });
+});
+
+describe('r301b 12: round 300\'s files streamed, not held as one string', () => {
+  it('reads lines across chunk edges, an "é" split between two chunks included', () => {
+    const d = dir();
+    writeFileSync(join(d, 'a.tsv'), 'ab\r\ncdé\nfg\n\nhij');
+    for (const chunk of [1, 2, 3, 4, 7, 64]) expect([...fileLines(join(d, 'a.tsv'), chunk)], String(chunk)).toEqual(['ab', 'cdé', 'fg', '', 'hij']);
+  });
+  it('gives the same table at any chunk size, ids merged across lines and files', () => {
+    const big = 4_999_999_999_999; // above 2^32
+    const d = dir();
+    writeFileSync(join(d, 'a.tsv'), `# x\ngbifID\tpage\tfield\tvalue\n7\tg1\tinformationWithheld\tLibre acceso\n${big}\tg2\tdataGeneralizations\tIFBL 1km\n7\tg1\tdataGeneralizations\tcoordinates generalized\n`);
+    writeFileSync(join(d, 'b.tsv'), `gbifID\tpage\tfield\tvalue\n3\tg1\tinformationWithheld\tsee metadata\n${big}\tg2\tinformationWithheld\tsee metadata\n`);
+    const table = loadWithheldTable('tests/unit/fixtures/r301-withheld-table.tsv');
+    const want = [[3, 2 | (2 << OFF_SHIFT)], [7, 3 | (1 << OFF_SHIFT) | CLASS1], [big, 3 | (3 << OFF_SHIFT)]];
+    for (const chunk of [5, 13, 1 << 20]) {
+      const t = loadRounded([join(d, 'a.tsv'), join(d, 'b.tsv')], { table, chunk });
+      expect([...t], String(chunk)).toEqual(want);
+      expect(t.size).toBe(3);
+      expect(t.get(big)).toBe(want[2][1]);
+      expect(t.get(5)).toBeUndefined();
+    }
+  });
+  it('holds a million ids and finds each', () => {
+    const t = new RoundedTable(16);
+    for (let i = 1_000_000; i > 0; i--) t.add(i * 4099, i % 7);
+    t.seal();
+    expect(t.size).toBe(1_000_000);
+    for (const i of [1, 2, 500_000, 1_000_000]) expect(t.get(i * 4099)).toBe(i % 7);
+    expect(t.get(4100)).toBeUndefined();
+  });
+  it('refuses loudly an id x 128 could not hold exactly, and an id that is no number: never rounded', () => {
+    const t = new RoundedTable();
+    expect(() => t.add(2 ** 46, 1)).toThrow(/below 2\^46/);
+    expect(() => t.add(-1, 1)).toThrow(/out of range/);
+    expect(() => t.add(1.5, 1)).toThrow(/out of range/);
+    t.add(2 ** 46 - 1, 1);
+    expect(t.seal().get(2 ** 46 - 1)).toBe(1);
+    const d = dir();
+    writeFileSync(join(d, 'a.tsv'), 'gbifID\tpage\tfield\n99999999999999999\tg1\tdataGeneralizations\n');
+    expect(() => loadRounded(join(d, 'a.tsv'))).toThrow(/out of range/);
+    writeFileSync(join(d, 'b.tsv'), 'gbifID\tpage\tfield\n12\tg1\tdataGeneralizations\n12a\tg1\tdataGeneralizations\n');
+    expect(() => loadRounded(join(d, 'b.tsv'))).toThrow(/does not begin with a GBIF id/);
   });
 });

@@ -325,6 +325,7 @@ import { carryLinks, carryTitleLiterature } from '../src/lib/dossier/links-carry
 import { fileEcoregionSource } from '../src/lib/climate/ecoregion-file';
 import { ecoregionFillOf, ecoFillCounts, ecoFillLine } from '../src/lib/dossier/ecoregion-fill';
 import { groundReaders, groundRun, loadRounded, type GroundRun } from './ground/fill';
+import { loadWithheldTable } from './ground/withheld';
 import { loadCover, coverTest } from './ground/cover';
 /** This checkout's folder: the builder's code, whose content the index's stamp holds (round eighty-one). */
 const CODE_ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -3388,7 +3389,7 @@ async function main() {
     // at all: a POWER cell its cache lacks and a species the download leaves to GBIF's API are said as not read offline.
     // Round 283: the fill needs the grid and the ecoregion grid beside it; it is the dry run's derivation, so its rules too.
     if (ecoFill && (!offline || !bulkDir || !gridDir || upload || args.includes('--walk') || args.some((x) => x.startsWith('--offline-ask')) || !climateEcoMap)) { console.error(`--fill ecoregions derives each page as the dry run does, sends nothing and writes only its tally: run it as npm run dossier -- --fill ecoregions --offline --bulk bulk --grid climate [--keys <file>] (no --walk, no --upload, no --offline-ask)${gridDir && !climateEcoMap ? `; no ecoregion grid: ${bulkDir ?? '<bulk>'}/ecoregions/ecoregions-005.u16 (scripts/ecoregion-grid.ts), or --ecoregions <dir>` : ''}`); process.exit(2); }
-    if (groundFill && (!offline || !bulkDir || !gridDir || upload || args.includes('--walk') || args.some((x) => x.startsWith('--offline-ask')))) { console.error('--fill ground derives each page as the dry run does, sends nothing and writes only its tally file: run it as npm run dossier -- --fill ground --offline --bulk bulk --grid climate [--rounded <round 300 file>[,<file>]] [--ultramafic-cover scripts/ground/ultramafic-cover.txt] [--tally <file>] [--keys <file>] (no --walk, no --upload, no --offline-ask)'); process.exit(2); }
+    if (groundFill && (!offline || !bulkDir || !gridDir || upload || args.includes('--walk') || args.some((x) => x.startsWith('--offline-ask')))) { console.error('--fill ground derives each page as the dry run does, sends nothing and writes only its tally file: run it as npm run dossier -- --fill ground --offline --bulk bulk --grid climate [--rounded <round 300 file>[,<file>]] [--ultramafic-cover scripts/ground/ultramafic-cover.txt] [--withheld-table scripts/ground/withheld-table.tsv] [--tally <file>] [--keys <file>] (no --walk, no --upload, no --offline-ask)'); process.exit(2); }
     if (dryRun && (!offline || !bulkDir || upload || args.includes('--walk'))) { console.error('--dry-run derives as the walk does and writes nothing: run it as npm run dossier -- --dry-run --offline --bulk bulk [--grid climate] [--keys <file>] [--shapes-before <file>] (no --walk, no --upload)'); process.exit(2); }
     let file = keysFile ?? args.find((a) => !a.startsWith('--'));
     // Several files of lines at once (round eighty-one, review B8): `--keys a.txt,b.txt` builds the pages of both in one
@@ -3693,14 +3694,20 @@ async function main() {
     if (cover) console.log(`  --fill ground: source 19's cover, ${cover.size} regions (${coverFile})`);
     const found = groundReaders(data1, cover && regions ? { ultramaficCover: coverTest(cover, regions) } : {});
     const roundedFiles = roundedFile?.split(',').map((f) => f.trim()).filter(Boolean) ?? [];
-    const rounded = roundedFiles.length ? loadRounded(roundedFiles) : null;
+    // Step 2: the table of withheld wordings (--withheld-table <file>, the reviewer's reply 13): a second tally a page by it.
+    const tableFile = (() => { const i = args.indexOf('--withheld-table'); return i >= 0 ? args[i + 1] : undefined; })();
+    const table = tableFile ? loadWithheldTable(tableFile) : null;
+    if (table) console.log(`  --fill ground: the table of withheld wordings, ${table.rounded.length} patterns rounded, ${table.notPlace.length} not the place (${tableFile}): a second tally a page by it, the one drawn`);
+    const t0 = Date.now();
+    const rounded = roundedFiles.length ? loadRounded(roundedFiles, { table }) : null;
+    if (rounded) console.log(`  --fill ground: round 300's files read in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
     const readers = rounded ? found.readers : found.readers.filter((r) => r.id === 'soil-temperature');
     if (!readers.length) { console.error(`--fill ground: no map read from ${data1} (${found.missing.join('; ')})`); process.exit(2); }
     for (const r of readers) console.log(`  --fill ground: ${r.id}, ${r.label}`);
     for (const m of found.missing) console.log(`  --fill ground: not read (no prepared file): ${m}`);
     if (!rounded) console.log('  --fill ground: no --rounded file, so the rock maps are not read: their pages are not asked');
     else console.log(`  --fill ground: ${rounded.size.toLocaleString('en-GB')} records with rounded or withheld coordinates (${roundedFile}), left out of the rock maps`);
-    ground = groundRun({ readers, rounded, tally, day: new Date().toISOString().slice(0, 10) });
+    ground = groundRun({ readers, rounded, tally, day: new Date().toISOString().slice(0, 10), table });
     console.log(`  --fill ground: each page derived as the dry run derives it (nothing sent, no page written); its line written to ${tally} only where the derived climate's cells, records and typical cell are the page's`);
   }
   if (dryRun && !derivedFill) console.log(`  dry run: nothing is written; each record is tested by rule ${RANGE_RULE} and by rule ${policyBefore.rule}${policyBefore === POLICY_BEFORE ? ', the one live,' : ''} on ${shapesBefore ? `${shapesBefore} (shapes rule ${beforeRegions?.rule ?? 'none'})` : `this shapes file${policyBefore === POLICY_BEFORE ? " (the shapes are the same; only how a record's stated state is read differs: its ISO 3166-2 code and old provinces' names)" : ''}`}`);
@@ -4030,6 +4037,8 @@ async function main() {
   // Round 283: the fill's line, and what the offline derivation could not read; no index (run --index after, as for any fill).
   if (ground) {
     console.log(`\n${ground.end()}`);
+    // The coordinator, 17 December: the fill's memory at its peak (round 300's 20 million records are held as numbers).
+    console.log(`  --fill ground: peak memory ${(process.resourceUsage().maxRSS / 1024).toFixed(0)} MB (resident)`);
     if (answerStats) console.log(answerLine(answerStats));
     if (offlineStats) for (const l of offlineWords(offlineStats)) console.log(`  ${l}`);
     sayUnreadable();
