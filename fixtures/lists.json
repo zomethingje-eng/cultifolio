@@ -1,5 +1,5 @@
 {
-  "_note": "Round 291's test source and entries, made up for the tests: Testus et al. 2020 is no publication and these are no plant's facts. The fixture corpus's species pages and /about/data read these in place of the bucket's read. Hesperocyparis lusitanica takes both rows; Copiapoa humilis is not matched for the first (it draws no row, and never \"none\"); Copiapoa cinerea has none; Refusia testii, which has no Kew name, is not asked; Welwitschia mirabilis is not in the read (not asked).",
+  "_note": "Round 291's test source and entries, made up for the tests: Testus et al. 2020 is no publication and these are no plant's facts. The fixture corpus's species pages and /about/data read these in place of the bucket's read. Hesperocyparis lusitanica takes both rows, and one fact of each of the five further spots' test sources (spots-297, for round 297's filled test); Copiapoa humilis is not matched for the first (it draws no row, and never \"none\"); Copiapoa cinerea has none; Refusia testii, which has no Kew name, is not asked; Welwitschia mirabilis is not in the read (not asked).",
   "cards": [
     {
       "id": "test-dormancy",
@@ -33,10 +33,86 @@
       "licenceRead": "2026-12-16",
       "files": [{ "file": "testus.csv", "bytes": 1, "sha256": "0000000000000000000000000000000000000000000000000000000000000000" }]
     }
+,
+    {
+      "id": "test-lifeform",
+      "shown": true,
+      "set": "open",
+      "section": "life",
+      "label": "Growth form",
+      "name": "Testus et al. 2020",
+      "part": "The growth form (a test source)",
+      "source": "Testus et al. 2020, a made-up source for the tests",
+      "credit": "Testus et al. 2020",
+      "version": "version 2",
+      "licence": "CC BY 4.0",
+      "licenceRead": "2026-12-16",
+      "files": [{ "file": "testus.csv", "bytes": 1, "sha256": "0000000000000000000000000000000000000000000000000000000000000000" }]
+    },
+    {
+      "id": "test-storage",
+      "shown": true,
+      "set": "open",
+      "section": "traits",
+      "label": "Storage organ",
+      "name": "Testus et al. 2020",
+      "part": "The storage organ (a test source)",
+      "source": "Testus et al. 2020, a made-up source for the tests",
+      "credit": "Testus et al. 2020",
+      "version": "version 2",
+      "licence": "CC BY 4.0",
+      "licenceRead": "2026-12-16",
+      "files": [{ "file": "testus.csv", "bytes": 1, "sha256": "0000000000000000000000000000000000000000000000000000000000000000" }]
+    },
+    {
+      "id": "test-soilcold",
+      "shown": true,
+      "set": "open",
+      "section": "cold",
+      "label": "Soil, coldest month",
+      "name": "Testus et al. 2020",
+      "part": "The soil temperature of the coldest month (a test source)",
+      "source": "Testus et al. 2020, a made-up source for the tests",
+      "credit": "Testus et al. 2020",
+      "version": "version 2",
+      "licence": "CC BY 4.0",
+      "licenceRead": "2026-12-16",
+      "files": [{ "file": "testus.csv", "bytes": 1, "sha256": "0000000000000000000000000000000000000000000000000000000000000000" }]
+    },
+    {
+      "id": "test-grin-names",
+      "shown": true,
+      "set": "open",
+      "section": "names",
+      "label": "Common names in a test list",
+      "name": "Testus et al. 2020",
+      "part": "Common names (a test source)",
+      "source": "Testus et al. 2020, a made-up source for the tests",
+      "credit": "Testus et al. 2020",
+      "version": "version 2",
+      "licence": "CC BY 4.0",
+      "licenceRead": "2026-12-16",
+      "files": [{ "file": "testus.csv", "bytes": 1, "sha256": "0000000000000000000000000000000000000000000000000000000000000000" }]
+    },
+    {
+      "id": "test-substrate",
+      "shown": true,
+      "set": "open",
+      "section": "ground",
+      "label": "Substrate",
+      "name": "Testus et al. 2020",
+      "part": "The ground it grows on (a test source)",
+      "source": "Testus et al. 2020, a made-up source for the tests",
+      "credit": "Testus et al. 2020",
+      "version": "version 2",
+      "licence": "CC BY 4.0",
+      "licenceRead": "2026-12-16",
+      "files": [{ "file": "testus.csv", "bytes": 1, "sha256": "0000000000000000000000000000000000000000000000000000000000000000" }]
+    }
   ],
-  "now": { "v": 1, "set": "open", "read": "2026-12-17-0badf00d", "day": "2026-12-17", "shards": 256, "sources": [{ "id": "test-dormancy", "version": "version 2" }, { "id": "test-naturalised", "version": "version 2" }] },
+  "now": { "v": 1, "set": "open", "read": "2026-12-17-0badf00d", "day": "2026-12-17", "shards": 256, "sources": [{ "id": "test-dormancy", "version": "version 2" }, { "id": "test-naturalised", "version": "version 2" }, { "id": "test-lifeform", "version": "version 2" }, { "id": "test-storage", "version": "version 2" }, { "id": "test-soilcold", "version": "version 2" }, { "id": "test-grin-names", "version": "version 2" }, { "id": "test-substrate", "version": "version 2" }] },
   "pages": {
-    "k457911": { "test-dormancy": "physiological (PD)", "test-naturalised": "in 3 regions outside its native range" },
+    "k457911": { "test-dormancy": "physiological (PD)", "test-naturalised": "in 3 regions outside its native range", "test-lifeform": "tree", "test-storage": "none", "test-soilcold": "4", "test-grin-names": "Mexican cypress; cedar of Goa", "test-substrate": "volcanic soils" },
     "k2735990": { "test-dormancy": 0 },
     "k2735933": {},
     "g999": { "test-dormancy": 1, "test-naturalised": 1 }
