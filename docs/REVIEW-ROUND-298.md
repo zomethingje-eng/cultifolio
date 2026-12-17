@@ -70,7 +70,9 @@ Neither list removes a name the index holds from another source.
 
 **Neither list says GRIN holds no other name a reader would object to** (rule 2). The candidates are found by one
 search: every English name GRIN gives an accepted species, for a fixed list of words (`CANDIDATE_WORDS` in
-`scripts/grin-names.ts`), each as a whole word or the start of one. A word not on that list was not looked for.
+`scripts/grin-names.ts`), each as a whole word or the start of one, six of them as a whole word only
+(`CANDIDATE_WHOLE`: as the start of a word "jap" finds "Japanese painted fern", which the first run on the real file
+did). A word not on that list was not looked for.
 /about/data says so, with both lists' counts in sentences that are true whatever the lists hold.
 
 ## The row for the species page (not shown)
@@ -81,6 +83,35 @@ shoeblackplant and 2 more in English; 5 in other languages" (five names at most 
 so the row is within 600 bytes at its longest), and the one English name where GRIN holds exactly one, else nothing.
 The second part is for the name card's one line, which is the species page's session's to draw: where a page has no
 English name of its own and GRIN holds exactly one, the card may take it from the shard.
+
+## The names file as made (17 December 2026)
+
+`scripts/grin-names.txt`, 512,854 B, from `grin.zip` of 13 December 2026 against the index of 73,372 pages:
+
+- 26,275 English names of 12,048 pages read. The index already holds 24,978 of them from another source.
+- 1,288 are entered, on 769 pages; 392 of those pages hold no English name before. 1,266 distinct names, 20 of them
+  on more than one page.
+- 9 are left out as waiting: the eight names of `GRIN_WAITING` (one of them on two pages, on one of which the index
+  holds the same name from another source, where it stays).
+- GRIN marks no preferred name: `VernacularName.tsv` has three columns, the taxon's id, the name and the language.
+- The search files, built both ways from the same index before the eight were kept out: 81,265 files, 2,215,092,193
+  B, 640,576,501 B gzipped as the index is; 81,419 files, 2,221,667,961 B (+0.30%), 643,003,246 B gzipped (+0.38%)
+  with GRIN's names.
+
+**The candidates.** The first run found 296 names holding one of the 35 words, 195 of them by "jap" at the start of
+"Japanese" and 18 by "jew" at the start of "jewel"; six words are now looked for as whole words only. Twelve
+candidates would have entered the search, four of them "Japanese ..." names; the eight that remain are on
+`GRIN_WAITING` and go to the owner. Most names that hold one of the words are in the index already from another
+source ("Kaffir lime", "squawroot", "Hottentot-fig", "wandering-Jew"); neither list removes those, and whether they
+should stay is put to the owner beside the eight.
+
+**An example on /about/how that GRIN's names made untrue.** The page said "loquat" finds Eriobotrya japonica, "which
+no source gives an English name"; GRIN gives it "loquat". The example is now "arctic", which finds Picea laxa
+first (no English name in any source, once named Abies arctica) before "Arctic beauty kiwi", in the index as it is
+and in the index with GRIN's names (`--q arctic`).
+`scripts/dev/r298-example.ts` found it: the much-grown species with no English name once GRIN's are entered (36 of
+them), each tried by the words of its older names. The page's twenty marked examples answer the index with GRIN's
+names as they answer it without (`scripts/about-examples.ts --check`).
 
 ## The About pages (rule 5)
 
@@ -118,4 +149,5 @@ is, and the proof that a name is found is the unit test through the search files
 
 - The name card's one line (the species page's session).
 - A name in another language is counted in the row and not searched: the search reads English names only.
+- The owner's answer on the eight waiting names, and on the names with the same words the index holds already.
 - The names file is made once. Making it again when the reference has grown is a run of the script and a commit.

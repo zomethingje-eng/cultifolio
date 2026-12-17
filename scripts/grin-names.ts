@@ -43,7 +43,13 @@ import { grinNamesForSearch } from './lists/descriptions';
  * owner to rule on; it is not a list of what is excluded, and not a claim that these are all.
  */
 export const CANDIDATE_WORDS = ['kaffir', 'kafir', 'caffre', 'kaffer', 'nigger', 'niggerhead', 'negro', 'darky', 'darkie', 'squaw', 'hottentot', 'bushman', 'bushmen', 'jew', 'jews', 'gypsy', 'gipsy', 'coolie', 'injun', 'redskin', 'eskimo', 'chinaman', 'jap', 'dago', 'paddy', 'mongol', 'mulatto', 'papoose', 'savage', 'heathen', 'whore', 'bastard', 'bitch', 'piss', 'arse'] as const;
-const CANDIDATE = new RegExp(`(^|[^\\p{L}])(${CANDIDATE_WORDS.join('|')})`, 'iu');
+/**
+ * Those of them looked for as a whole word only: as the start of a word they find "Japanese", "jewel", "Mongolian",
+ * "arsenic", which are no candidates (the first run on the real file, 17 December 2026, found four names of
+ * "Japanese ..." among the twelve that would enter).
+ */
+export const CANDIDATE_WHOLE: readonly string[] = ['jap', 'jew', 'jews', 'mongol', 'dago', 'arse'];
+const CANDIDATE = new RegExp(`(?:^|[^\\p{L}])(?:(${CANDIDATE_WORDS.filter((w) => !CANDIDATE_WHOLE.includes(w)).join('|')})|(${CANDIDATE_WHOLE.join('|')})(?!\\p{L}))`, 'iu');
 
 const args = process.argv.slice(2);
 const FLAGS = ['--report', '--day', '--waiting', '--index-out'];
@@ -106,7 +112,7 @@ if (out || waitingOut) {
     english++;
     const m = CANDIDATE.exec(name);
     if (!m) continue;
-    const k = nameKey(name), x = cand.get(k) ?? { name, species: [], onPage: 0, heldElsewhere: 0, word: m[2].toLowerCase(), enters: 0 };
+    const k = nameKey(name), x = cand.get(k) ?? { name, species: [], onPage: 0, heldElsewhere: 0, word: (m[1] ?? m[2]).toLowerCase(), enters: 0 };
     if (!x.species.includes(r.name)) {
       x.species.push(r.name);
       const e = pageOf.get(r.name.toLowerCase());
@@ -124,7 +130,7 @@ if (out || waitingOut) {
     `- ${n(shared.size)} distinct names entered; ${n(sharedNames)} of them name more than one species here.`,
     `- Pages: ${n(c.taken)} with an English name of GRIN's, ${n(c.quiet)} held with none in English, ${n(c.notMatched)} not matched by the name rule, ${n(c.notAsked)} not asked.`, '',
     '## Candidates for the excluded list', '',
-    `**How they were found.** Every English name GRIN gives an accepted species (${n(english)} names) was searched for these ${CANDIDATE_WORDS.length} words, each as a whole word or the start of one, in any case: ${CANDIDATE_WORDS.join(', ')}. **These are the names that search finds, not every name a reader might object to:** a word not on that list was not looked for. A name is a candidate because it holds the word; whether it is excluded is the owner's to say. Until he has, every candidate that would enter the search is kept out of it.`, '',
+    `**How they were found.** Every English name GRIN gives an accepted species (${n(english)} names) was searched for these ${CANDIDATE_WORDS.length} words, in any case, each as a whole word or the start of one, but ${CANDIDATE_WHOLE.join(', ')} as a whole word only (as the start of a word they find "Japanese", "jewel", "Mongolian", "arsenic"): ${CANDIDATE_WORDS.join(', ')}. **These are the names that search finds, not every name a reader might object to:** a word not on that list was not looked for. A name is a candidate because it holds the word; whether it is excluded is the owner's to say. Until he has, every candidate that would enter the search is kept out of it.`, '',
     `${n(list.length)} names. "Pages" is how many of its species have a page here by the species' own name; "would enter" is on how many of those the name would be new to the search; "already searched" is on how many the index holds the same name from another source, which neither list removes. Kept out now: ${list.filter((x) => grinExcluded(x.name)).length} of them (excluded ${GRIN_EXCLUDED.length}, waiting ${GRIN_WAITING.length}).`, '',
     '| Name, as GRIN writes it | Word | Species | Pages | Would enter | Already searched |', '|---|---|---|---:|---:|---:|',
     ...list.map((x) => `| ${x.name.replace(/\|/g, '/')} | ${x.word} | ${x.species.slice(0, 4).map((s) => `*${s}*`).join(', ')}${x.species.length > 4 ? ` and ${x.species.length - 4} more` : ''} | ${x.onPage} | ${x.enters} | ${x.heldElsewhere} |`), '');
