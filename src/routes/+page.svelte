@@ -1953,6 +1953,10 @@
        360, 375 and 390 px in Chromium, WebKit and Firefox, the middle of the band 1.04 to 1.08rem that does; at 0.9375rem
        the third sat on a line's edge, two lines in one face and three in another, so the page moved as the fonts came. */
     .frontwhat { font-size: 1.0625rem; margin-top: 12px; line-height: 1.5; }
+    /* Round 271 (the gate on 88d5f2d8, chromium at 320 px): the line under the headline is two lines and a word there, and
+       Linux's fallback face, a few px narrower, set it in two, so the page rose 26 px when the web face came. Under 370 px
+       it keeps three lines' room; from 370 px the real count's two lines leave 8% of their width or more. */
+    @media (max-width: 369px) { .frontwhat { min-height: 4.5em; } }
     
     /* The lead's own phone size (round eighty-seven): at 1.5rem its sentence then took three lines in the fallback face and two
        in the web one, and the page moved 30 px as the fonts came (r62ba N10, 0.115). Round 257's longer sentence ("at a

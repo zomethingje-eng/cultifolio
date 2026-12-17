@@ -114,6 +114,13 @@ carries none of the front page's code; with 7.6's words it is 287,876 B, 9,084 B
     kept to the foot (tried) cut the horizon on a phone. The pair's two photographs are `loading="lazy"` and start below
     the first screen at 390 and 1,280 px (about 1,110 px down at 1,280), so Copiapoa cinerea's 220 kB is not asked
     before the reader scrolls toward it.
+20. **The line under the headline keeps three lines' room under 370 px** (the gate on 88d5f2d8: r67h engines 4 at 320
+    px in Chromium on Linux, both tries, the first heading 647 -> 621 as the web face came). At 320 px the fixture's line
+    is two lines and one word ("account.", 58 px of 273). Linux's fallback face sets it in three and its web face in two;
+    the PC's web face in three. A probe set the line 2% narrower on the PC and the heading rose the same 26 px, 647 to
+    621. The line now keeps 4.5em (three lines) under 370 px; from 370 px the real count's two lines leave 8% of their
+    width or more. r271b 9 sets the line 2% narrower at 320 px and reads three lines' room (before the hold: two lines,
+    51 px).
 
 ## Tests
 
