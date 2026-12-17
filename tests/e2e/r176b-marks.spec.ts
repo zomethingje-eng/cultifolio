@@ -24,7 +24,7 @@ test('r176b 2: /about/corrections lists the hand list, each entry with its day a
   await ready(page);
   await expect(page.locator('#hand-list')).toHaveText('The hand list');
   const names = page.locator('#hand-names-list li');
-  await expect(names).toHaveCount(9);
+  await expect(names).toHaveCount(11);
   await expect(names.first()).toContainText('2026-12-03');
   await expect(names.first()).toContainText('"Kaffir lime", on every page');
   await expect(page.locator('#hand-photos-none')).toBeVisible();
