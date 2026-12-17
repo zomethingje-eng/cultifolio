@@ -76,9 +76,10 @@ for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height: 900 });
       await grower(page);
       const sheet = await holdSheet(page);
+      // Watched from the page's first script: under load the ceiling can pass before a look after the name would see it.
+      await watchWait(page);
       await page.goto(`/plants/${acc}`); await ready(page);
       await expect(page.locator('h1.sci')).toBeVisible({ timeout: 20_000 });
-      const sawWait = await page.locator('#sheet-wait').isVisible();
       await expect(page.locator('details#log')).toBeAttached({ timeout: 20_000 });
       await page.evaluate(() => document.fonts.ready.then(() => undefined));
       await frames(page);
@@ -90,7 +91,7 @@ for (const width of [1280, 390]) {
       await frames(page);
       expect(await where(page)).toEqual(before);
       // Held past the ceiling: the line said the page was reading meanwhile, and the card came at the foot, under every row.
-      expect(sawWait, '"Reading the species sheet…" while the sheet was asked for').toBe(true);
+      expect(await page.evaluate(() => document.documentElement.dataset.sawWait ?? ''), '"Reading the species sheet…" while the sheet was asked for').toBe('1');
       if (draws) {
         const card = (await page.locator('#compare-card').boundingBox())!;
         const foot = (await page.locator('#deacc-open').boundingBox())!;
@@ -124,8 +125,25 @@ test('r316a 3: a sheet inside the ceiling draws its blocks in place, above the L
   test.setTimeout(90_000);
   await page.setViewportSize({ width: 1280, height: 900 });
   await grower(page);
-  await holdSheet(page, 150);
+  // The server taken out of it (the coordinator, 17 December): under two workers' load a 150 ms delay on both sources and
+  // a loaded server passed the ceiling. A first visit keeps the server's answers for the sheet's two sources; the visit
+  // measured is answered from them at once, so only the page's own clock is in play.
+  const kept = new Map<string, { status: number; contentType: string; body: Buffer }>();
+  for (const path of ['**/api/sheets**', '**/api/corpus**']) {
+    await page.route(path, async (route) => {
+      const hit = kept.get(route.request().url());
+      if (hit) return route.fulfill(hit);
+      const r = await route.fetch();
+      const got = { status: r.status(), contentType: r.headers()['content-type'] ?? 'application/json', body: await r.body() };
+      kept.set(route.request().url(), got);
+      await route.fulfill(got);
+    });
+  }
   await page.goto('/plants/2026-0001'); await ready(page);
+  await expect(page.locator('#compare-card')).toBeVisible({ timeout: 20_000 });
+  const asked = kept.size;
+  await page.goto('/plants/2026-0001'); await ready(page);
+  expect(kept.size, 'the measured visit asked only what the first visit kept').toBe(asked);
   await expect(page.locator('details#log')).toBeAttached({ timeout: 20_000 });
   await expect(page.locator('#compare-card')).toBeVisible();
   const card = (await page.locator('#compare-card').boundingBox())!;
@@ -161,7 +179,7 @@ const TOP = ['.idcard', '#water-now', '.quickbar [aria-label^="More for this pla
 const tops = (page: Page) => page.evaluate((sels) => sels.map((s) => { const r = document.querySelector(s)?.getBoundingClientRect(); return r ? `${Math.round(r.left)},${Math.round(r.top + scrollY)},h${Math.round(r.height)}` : 'none'; }), TOP);
 
 for (const on of [false, true]) {
-  test(`r316a 5: a name the reference lacks keeps its top's room, photographs ${on ? 'on' : 'off'}: nothing moves (390 px)`, async ({ page }, info) => {
+  test(`r316a 5: a name the reference lacks keeps its top's room, photographs ${on ? 'on' : 'off'}: nothing moves (390 px)`, async ({ page }) => {
     test.setTimeout(90_000);
     await page.setViewportSize({ width: 390, height: 844 });
     if (on) await photosOn(page);
@@ -175,9 +193,10 @@ for (const on of [false, true]) {
     await page.waitForLoadState('networkidle');
     await frames(page);
     expect(await tops(page)).toEqual(before);
-    if (on) await expect(page.locator('#hero-kept')).toHaveText('No species page under this name, so no reference photograph · add your own');
-    await page.evaluate(() => scrollTo(0, 0)); await frames(page);
-    await page.screenshot({ path: info.outputPath(`r316-plant-page-photographs-${on ? 'on' : 'off'}-390.png`) });
+    if (on) {
+      await expect(page.locator('#hero-kept').locator('.keptline')).toHaveText('No species page under this name, so no reference photograph');
+      await expect(page.locator('#hero-kept').getByRole('button', { name: 'No species page under this name, so no reference photograph · add your own' })).toHaveText('add your own');
+    }
   });
 }
 
@@ -192,18 +211,16 @@ test('r316a 6: a reference photograph that fails to load keeps its room, with it
   await expect(page.locator('details#log')).toBeAttached({ timeout: 20_000 });
   await frames(page);
   const before = await tops(page);
-  await expect(page.locator('#hero-kept')).toHaveText('The reference’s photograph did not load · add your own', { timeout: 20_000 });
+  await expect(page.locator('#hero-kept').locator('.keptline')).toHaveText('The reference’s photograph did not load', { timeout: 20_000 });
+  await expect(page.locator('#hero-kept').getByRole('button', { name: 'The reference’s photograph did not load · add your own' })).toHaveText('add your own');
   await page.waitForLoadState('networkidle');
   await frames(page);
   expect(await tops(page)).toEqual(before);
 });
 
-/** Round 316 (D78): a plant added from its species page, as r107b adds one; `sheets` routes /api/sheets meanwhile. */
+/** Round 316 (D78): a plant added through the address a species page's add link opens (name and key), as smoke-2 adds one. */
 async function addCinerea(page: Page) {
-  await page.goto('/species/copiapoa-cinerea'); await ready(page);
-  await page.getByRole('link', { name: 'Add one to my plants' }).click();
-  await expect(page).toHaveURL(/\/plants\/new\?species=/);
-  await ready(page);
+  await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
   const opt = await page.locator('#f-loc option', { hasText: 'Kitchen sill' }).getAttribute('value');
   await page.selectOption('#f-loc', opt!);
   await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
@@ -255,5 +272,30 @@ for (const width of [390, 1280]) {
     const pay = (await page.locator('#payoff').boundingBox())!;
     expect(pay.y, 'the payoff at the foot').toBeGreaterThan((await page.locator('#deacc-open').boundingBox())!.y);
     await expect(room.locator('a')).toHaveAttribute('href', '#payoff');
+  });
+}
+
+for (const on of [false, true]) {
+  test(`r316a 9: a fresh load of a name the reference lacks, photographs ${on ? 'on' : 'off'}, as a grower sees it (390 px)`, async ({ page }, info) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize({ width: 390, height: 844 });
+    if (on) await photosOn(page);
+    await grower(page);
+    await page.goto('/plants/2026-0002'); await ready(page);
+    await expect(page.locator('#name-not-in-reference')).toBeVisible({ timeout: 20_000 });
+    await page.waitForLoadState('networkidle');
+    await frames(page);
+    // Inside the ceiling the species link's room is let go before anything under the verbs is drawn: no blank row there.
+    await expect(page.locator('.skelbtn')).toHaveCount(0);
+    if (on) {
+      const add = page.getByRole('button', { name: 'No species page under this name, so no reference photograph · add your own' });
+      await expect(add).toHaveText('add your own');
+      const box = (await add.boundingBox())!;
+      const tap = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tap')));
+      expect(box.height, 'the page\'s minimum target').toBeGreaterThanOrEqual(tap);
+      expect(box.width).toBeGreaterThanOrEqual(tap);
+    }
+    await page.evaluate(() => scrollTo(0, 0)); await frames(page);
+    await page.screenshot({ path: info.outputPath(`r316-plant-page-photographs-${on ? 'on' : 'off'}-390.png`) });
   });
 }

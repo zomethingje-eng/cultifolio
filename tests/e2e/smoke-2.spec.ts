@@ -263,7 +263,8 @@ test('removing asks twice; a species photograph that fails to load leaves the na
   await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   const acc = page.url().split('/').pop()!;
   await page.setViewportSize({ width: 360, height: 780 });
-  // the species image host is unreachable: no hero, the card says so beside the tile, and the card sits below the topbar
+  // the species image host is unreachable: the hero's room stays for the visit with its line (round 316, D75: it closed,
+  // and the line stood under the name beside the tile, which moved the verbs), and the card sits below the topbar
   await page.route(/img\.cultifolio\.com|inaturalist|wikimedia/, (r) => r.abort());
   await page.goto(`/plants/${acc}`); await ready(page);
   // The photograph is asked for only once the species' sheet has answered, and the card says nothing of it before: the
@@ -271,9 +272,10 @@ test('removing asks twice; a species photograph that fails to load leaves the na
   // on a loaded machine the sheet took past the 5 s the next line waits, and the card still showed its "Species page"
   // placeholder (round seventy-three; round seventy-two read it as the photograph failing to say so).
   await expect(page.locator('#species-link')).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator('.idcard.flat')).toContainText("The reference's photograph did not load.");
-  await expect(page.locator('.hero')).toHaveCount(0);
-  await expect(page.locator('.idcard label.tile')).toBeVisible();
+  await expect(page.locator('#hero-kept').locator('.keptline')).toHaveText('The reference’s photograph did not load');
+  await expect(page.locator('#hero-kept').getByRole('button', { name: 'The reference’s photograph did not load · add your own' })).toHaveText('add your own');
+  await expect(page.locator('.idcard.flat')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Photo', exact: true })).toBeVisible();
   const pos = await page.evaluate(() => ({ card: document.querySelector('.idcard')!.getBoundingClientRect().top, bar: document.querySelector('#topbar')!.getBoundingClientRect().bottom }));
   expect(pos.card).toBeGreaterThanOrEqual(pos.bar);
   await page.goto('/species/copiapoa-cinerea');
@@ -281,7 +283,7 @@ test('removing asks twice; a species photograph that fails to load leaves the na
   // a log entry: × then Remove?; the plant: Remove then Yes
   await page.goto(`/plants/${acc}`);
   // The page settled before the tap (round seventy-five): hydrated, and the species' sheet answered, so the reference's
-  // photograph has been asked for, failed and taken its space back. In Firefox on the owner's PC the tap once left no
+  // photograph has been asked for, failed and kept its room (round 316). In Firefox on the owner's PC the tap once left no
   // line and no toast on a page that looked drawn; that was not reproduced here (no Firefox), and the line now says
   // which it was if it comes again (`watered`).
   await ready(page);

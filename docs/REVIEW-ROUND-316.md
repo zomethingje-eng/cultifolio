@@ -43,7 +43,9 @@ measurement.
 - The ceiling, measured on the live site on 17 December 2026 from a wired line, ten reads each: /api/corpus 54 to 79 ms
   (p90 77); a sheet bucket the edge had not kept 230 to 555 ms (p90 450); one it had 80 to 117 ms (p90 105). A first
   read is the two in turn: nine in ten inside about 530 ms, so 600 ms. A device whose worker holds the bucket waits for
-  /api/corpus alone. On these figures about one first read in ten of a species whose bucket the edge has not kept
+  /api/corpus alone. A slow server sends more visits down the late path: in the run of every plant-page spec on this PC
+  (two workers, wrangler dev under load) a sheet delayed 150 ms on each source came after the ceiling, which is the
+  argument for drawing from the worker-held sheet (Not done, below). On these figures about one first read in ten of a species whose bucket the edge has not kept
   reaches the ceiling, and none where the edge or the worker holds it. A poor signal (a greenhouse) was not measured: it
   adds its round trip twice to a first read and once to a worker-held one, so at 300 ms a trip most first reads would
   reach 600 ms; the grower then waits 0.6 s for the rows, and the sheet's blocks come at the foot.
@@ -60,6 +62,12 @@ measurement.
   photograph that fails (that line stood under the name, and the hero closed). The sheet is asked by name, not by key, so a
   plant with no key can still have one; the case known at once to bring nothing is a hybrid that is not a named one, or a
   cultivar with no species stated, and there nothing is held (r316a 4).
+- What a grower with reference photographs on sees on every fresh load of a plant the reference lacks (or one whose
+  species has no photograph): the hero's room, 284 px, with one muted line in it and "add your own" as a link (at least
+  the page's minimum target), Water near y 500 at 390 px. The species link's room is let go when the sheet comes
+  inside the ceiling, since nothing under the verbs is drawn yet; it is kept only past the ceiling, where it can stand
+  as an empty row under the verbs at 390 when Photo is in the row (48 px; the coordinator's question on the first
+  screenshots).
 - The name's words (D77): the sheet's words about the plant's name (no species page under it with "Is it an older
   name?", the older-name result, the page found under another name with "File it under…", the not-reached line with
   "Try again") stood in the line under the name; at 390 px their arrival wrapped that line and moved the verbs 23 px
@@ -93,6 +101,13 @@ device last saw (`cultifolio.corpus`), and keeping that sheet for the visit even
 the wait away for every species read before on the device. Its costs: a sheet up to a day old for one visit (it still
 says its own day), and a second rule beside the corpus id's turn-over of the caches. Not built; the coordinator puts it
 to the owner with the figures above.
+
+A plant the reference lacks, or whose species has no photograph, holds the hero's room (284 px, its line) on every
+fresh load with reference photographs on. The device could remember, on the plant, that the reference had no
+photograph when last asked, and hold no room on the next visit: a stored field (synced with the plant), and a line on
+/about/how. Its costs: a field the sync carries for one picture's absence; a photograph the reference gains later is
+then drawn late, moving the verbs once on that visit (the room is held again after it); and the field must be cleared
+when the plant's name changes. Not built.
 
 ## Tests
 
