@@ -356,10 +356,24 @@ What the real files showed that the tables written by hand did not:
 - **GloNAF holds regions that lie in no Kew area** (its code for them begins "000"): 29 whole countries and 16
   regions it draws its own way ("St. Martin (island)", "China incl. Taiwan and Hong Kong", "Russian Far East,
   temperate part, Russia"). The first version said each by GloNAF's label, and the coordinator's read of the five
-  pages found the labels raw beside Kew's names. Now: Kew's areas by Kew's names; a whole country by the site's own
-  name (`GLONAF_COUNTRY`, 29 codes, to the country table of `tdwg-levels.json`), only where none of the country's
-  areas is on that row; the 16 others by no name, counted. "Leeward Is. AB Ant" is Kew's own name of the area and
-  the heading of its page under /region/, which `r297a 6` holds for every area, letter for letter.
+  pages found the labels raw beside Kew's names. Now: Kew's areas by the names of their pages here; a whole
+  country by the site's own name (`GLONAF_COUNTRY`, 29 codes, to the country table of `tdwg-levels.json`), only
+  where none of the country's areas is on that row; the 16 others by no name, counted. A row's name of an area is
+  the heading of the area's page under /region/, which `r297a 6` holds for every area, letter for letter.
+- **"Leeward Is. AB Ant" is not Kew's name of the area** (the reviewer's reply 17; an earlier commit of this round,
+  `86269fc5`, said in its message that it is, and that was wrong). Kew's distribution file as the site holds it
+  (`wcvp_distribution.csv`, 1,995,338 rows) writes "Leeward Is." on each of its 4,426 rows of LEE. The site names an
+  area by its code from its own table (`src/lib/dossier/tdwg3.json`, in the repository's first commit, with the
+  areas' boxes), and that table differs from the file's spelling for 15 of 369 codes: LEE, and 14 where Kew has
+  since renamed the area ("Turkey" for "Türkiye", "Zaïre" for "DR Congo", "Yugoslavia" for "NW. Balkan Pen.",
+  "Czechoslovakia", "Swaziland", "Sudan", "Surinam", "Kirgizistan", "Yakutskiya", "Turkey-in-Europe", "Panama",
+  "Gambia, The", "Cocos (Keeling) I.", "C. American Pacific Is."). The region pages, every page's list of native
+  areas and these rows all say the table's name. Not changed here: the region pages are not this round's, a name
+  is a page's address, and it was put to the coordinator. The test names no area, so the rows follow a heading
+  when it is set right.
+- **Regions with no name on a short row** (the reviewer's reply 17 read "and 3 more areas" on *Aloe vera* as a list
+  cut short). They are three of GloNAF's own regions (St. Martin, the Virgin Islands as one, China with Taiwan and
+  Hong Kong), and the row now says what they are: "and 3 regions GloNAF draws differently from Kew".
 - **Flora e Funga do Brasil's file holds 16 substrate terms; the table has words for nine.** The seven with none are
   terms of mosses, fungi and lichens, and no page here holds one (the build counted no page as matched and not
   worded for this source). All 24 vegetation types have words.

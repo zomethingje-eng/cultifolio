@@ -308,11 +308,11 @@ group('r297a 6: naturalised (GloNAF)', () => {
   it('two parts: every area GloNAF lists it for, and those it reports as invasive, by Kew\'s names in the alphabet\'s order', () => {
     expect(AREA_NAME.get('GAM')).toBe('The Gambia');
     // The United States as a whole adds nothing beside its states. St. Martin, which GloNAF draws its own way and its
-    // table lists twice (the island and its French part), is one more area and is not said by GloNAF's label.
-    expect(r.word(facts('Nerium oleander'))).toEqual(['California, Hawaii, New South Wales and 1 more area', 'Hawaii and 1 more area']);
+    // table lists twice (the island and its French part), is one region more and is not said by GloNAF's label.
+    expect(r.word(facts('Nerium oleander'))).toEqual(['California, Hawaii, New South Wales and 1 region GloNAF draws differently from Kew', 'Hawaii and 1 region GloNAF draws differently from Kew']);
   });
   it('a country as a whole, by the site\'s own name, among the areas and only where none of its areas is on that row', () => {
-    expect(r.word(facts('Acer palmatum'))).toEqual(['China, Transcaucasus, United States and 1 more area', 'United States']);
+    expect(r.word(facts('Acer palmatum'))).toEqual(['China, Transcaucasus, United States and 1 region GloNAF draws differently from Kew', 'United States']);
     // Naturalised in California and invasive in the country as a whole: the first row names the state alone, the second the country.
     expect(r.word(['naturalised\u0001CAL', 'invasive\u0001c:US'])).toEqual(['California', 'United States']);
     // A country with no area of its own lies in another's: Azerbaijan adds nothing beside Transcaucasus.
@@ -326,7 +326,7 @@ group('r297a 6: naturalised (GloNAF)', () => {
   it('ten areas or fewer: all of them by name; an area said by no name is counted after them', () => {
     expect(GLONAF_LINE.show).toBe(10);
     expect(r.word(many.slice(0, 10))).toEqual(['California, Florida, Great Britain, Hawaii, New South Wales, New Zealand North, Réunion, Spain, Transcaucasus, Victoria', '']);
-    expect(r.word([...many.slice(0, 9), 'naturalised\u0001x:STM'])).toEqual(['California, Florida, Great Britain, Hawaii, New South Wales, New Zealand North, Réunion, Spain, Victoria and 1 more area', '']);
+    expect(r.word([...many.slice(0, 9), 'naturalised\u0001x:STM'])).toEqual(['California, Florida, Great Britain, Hawaii, New South Wales, New Zealand North, Réunion, Spain, Victoria and 1 region GloNAF draws differently from Kew', '']);
   });
   it('more than ten (reply 12, 1a): the count, then Kew\'s continents with theirs, the largest first and Kew\'s order between equals; no area\'s name', () => {
     expect(CONTINENTS).toEqual(['Europe', 'Africa', 'Asia-Temperate', 'Asia-Tropical', 'Australasia', 'Pacific', 'Northern America', 'Southern America', 'Antarctic']);
@@ -354,12 +354,12 @@ group('r297a 6: naturalised (GloNAF)', () => {
     expect(new RegExp(GLONAF_BY_CONTINENT).test('California, Hawaii and 12 areas: x')).toBe(false);
   });
   it('every name a row can draw is a name of the site\'s own (reply 12, 1b): an area\'s the name of its page under /region/, letter for letter', () => {
-    // Kew's level-3 areas: the name on the row is the heading of the area's own page ("Leeward Is. AB Ant" is Kew's
-    // name of the area and that page's, so it is the row's).
+    // Kew's level-3 areas: the name on the row is the heading of the area's own page, whatever that heading is. No
+    // name is written here: the site's table names 15 of the 369 areas otherwise than Kew's file of today does
+    // ("Leeward Is. AB Ant" for Kew's "Leeward Is.": the reviewer's reply 17), and when a heading is set right the row
+    // follows it.
     expect(AREA_NAME.size).toBe(levels.l3.length);
     for (const [code, name] of AREA_NAME) { const page = regionOf(code); expect(page?.level, code).toBe(3); expect(name, code).toBe(page!.label); expect(page!.slug, code).toBeTruthy(); }
-    expect(AREA_NAME.get('LEE')).toBe('Leeward Is. AB Ant');
-    expect(regionOf('LEE')!.label).toBe('Leeward Is. AB Ant');
     // Kew's continents: the names of the nine continent pages, and every area is in one.
     const continentPages = [...REGIONS.values()].filter((x) => x.level === 1).map((x) => x.label);
     expect([...CONTINENTS].sort()).toEqual([...continentPages].sort());
@@ -375,7 +375,7 @@ group('r297a 6: naturalised (GloNAF)', () => {
     for (const [code, label, continent] of GLONAF_STRETCH) {
       expect(CONTINENTS, code).toContain(continent);
       const w = r.word([`naturalised\u0001x:${code}`, 'naturalised\u0001CAL']) as string[];
-      expect(w[0], code).toBe('California and 1 more area');
+      expect(w[0], code).toBe('California and 1 region GloNAF draws differently from Kew');
       expect(w[0], code).not.toContain(label);
     }
     expect(new Set(GLONAF_STRETCH.map((x) => x[0])).size).toBe(16);
@@ -385,8 +385,8 @@ group('r297a 6: naturalised (GloNAF)', () => {
     expect(r.word([])).toBeNull();
   });
   it('only areas GloNAF draws its own way: the row says how many, and no label of GloNAF\'s', () => {
-    expect(r.word(['naturalised\u0001x:STM'])).toEqual(['one area GloNAF draws otherwise than Kew', '']);
-    expect(r.word(['naturalised\u0001x:STM', 'invasive\u0001x:BOR'])).toEqual(['2 areas GloNAF draws otherwise than Kew', 'one area GloNAF draws otherwise than Kew']);
+    expect(r.word(['naturalised\u0001x:STM'])).toEqual(['one region GloNAF draws differently from Kew', '']);
+    expect(r.word(['naturalised\u0001x:STM', 'invasive\u0001x:BOR'])).toEqual(['2 regions GloNAF draws differently from Kew', 'one region GloNAF draws differently from Kew']);
   });
 });
 

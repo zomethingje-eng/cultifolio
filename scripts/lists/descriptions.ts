@@ -301,15 +301,16 @@ const grinUses: ListReader = {
  * - anything else (an island or a stretch of land GloNAF draws its own way: "St. Martin (island)", "China incl. Taiwan
  *   and Hong Kong"): never said by GloNAF's label; counted.
  * An area is any of the three. A row of `show` areas or fewer names them all, in the alphabet's order, Kew's areas by
- * the names of their own pages under /region/, and counts the ones that have no name ("and 1 more area"). A longer
- * row gives the count and then Kew's continents with theirs, the largest first and Kew's order between equals: "65
+ * the names of their own pages under /region/, and counts the ones that have no name in words that say what they
+ * are ("and 1 region GloNAF draws differently from Kew": the reviewer's reply 17 read "and 3 more areas" as a list
+ * cut short). A longer row gives the count and then Kew's continents with theirs, the largest first and Kew's order between equals: "65
  * areas: Northern America 31, Europe 22, Australasia 6, Asia-Temperate 4, Southern America 2", and no area's name. A
  * whole country and a region of GloNAF's own drawing are counted in the continent the fixed tables give them
  * (`GLONAF_COUNTRY`, `GLONAF_STRETCH`: src/lib/dossier/list-terms.ts, printed on /about/data). Nothing sets GloNAF's
  * areas against Kew's range.
  */
 export const GLONAF_LINE = {
-  between: ', ', more: ' and {n} more areas', more1: ' and 1 more area', only: '{n} areas GloNAF draws otherwise than Kew', only1: 'one area GloNAF draws otherwise than Kew', show: 10,
+  between: ', ', more: ' and {n} regions GloNAF draws differently from Kew', more1: ' and 1 region GloNAF draws differently from Kew', only: '{n} regions GloNAF draws differently from Kew', only1: 'one region GloNAF draws differently from Kew', show: 10,
   byContinent: '{n} areas: {continents}', continent: '{name} {n}', unplaced: '{n} in no continent of the tables'
 } as const;
 const GLONAF_ISO: ReadonlyMap<string, string> = new Map(GLONAF_COUNTRY.map(([code, iso]) => [code, iso]));
