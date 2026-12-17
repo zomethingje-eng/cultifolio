@@ -13,6 +13,7 @@
  * PW_CHROMIUM names. Without it the test fails and says so: a guard that skips itself guards nothing.
  */
 import { createServer, type ViteDevServer } from 'vite';
+import { pagePlugins } from '../../../scripts/late-css.mjs';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { chromium, type Browser, type Page, type Route } from '@playwright/test';
 import { resolve } from 'node:path';
@@ -76,7 +77,9 @@ async function start(): Promise<void> {
     root,
     logLevel: 'error',
     clearScreen: false,
-    plugins: [svelte({ compilerOptions: { dev: false } })],
+    // Round 299: the app's own page plugins, from the one list vite.config.ts reads (`pagePlugins`, scripts/late-css.mjs),
+    // so a mounted page resolves what the built page resolves (the late parts' sheet among them).
+    plugins: [...pagePlugins(root), svelte({ compilerOptions: { dev: false } })],
     resolve: {
       alias: [
         { find: /^\$app\/(environment|navigation|state|paths)$/, replacement: `${stubs}/$1.js` },

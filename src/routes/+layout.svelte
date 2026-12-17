@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { whenLateDone } from '$lib/ui/ref/late-ready';
   import { backLayer } from '$lib/ui/back-layer.svelte';
   import { app } from '$lib/ui/started';
   import '$lib/ui/theme.css';
@@ -357,7 +358,9 @@
   onMount(() => keepFocusClear());
   // Hydrated: the end-to-end tests wait for this before typing into a bound field, since a value typed into the
   // server's HTML is dropped when the field hydrates and a click before then has no handler (round fifty-nine; a slow Windows run).
-  onMount(() => { document.documentElement.dataset.ready = '1'; });
+  // Round 299 (the coordinator's condition 2): the ready mark waits for every late part of the page to have hydrated
+  // (late.ts), so it says one thing: the page is whole and answers.
+  onMount(() => { whenLateDone().then(() => { document.documentElement.dataset.ready = '1'; }); });
   // The collection read: the end-to-end tests wait for this, not a fixed pause, before they count what a load did (the
   // "keep data" question's ask, round seventy; triage-69 P3, R47-20: under a loaded WebKit run no page finished reading
   // within the 1.2 s each was given, and nothing was asked).

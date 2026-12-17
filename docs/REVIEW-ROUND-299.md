@@ -1,0 +1,80 @@
+# Round 299: the species page split (the year section)
+
+The coordinator approved the split on 17 December 2026 with four conditions, and this round meets them. The year section has three parts: the year panel, the year as one chart, and the climate class with its Walter–Lieth diagram. The server still draws all three into the page's HTML as before. Their code now arrives after the first download and hydrates the server's nodes in place. Readers see no change, so there is no /changes entry.
+
+## How it works
+
+- **`src/lib/ui/ref/Late.svelte`.** Each part sits in a wrapper with its server markup in one `{@html}` block.
+  - The block's client value is a constant `' '`. With an empty value, Svelte steps over one node when it hydrates, and the page's own hydration failed. The first draft had this fault.
+  - At idle, or at once on the first press, focus or key inside a part, the part's code is fetched. Svelte's `hydrate()` then adopts the same nodes; nothing is drawn again.
+  - When a part is reached by the client's own navigation, it has no server markup, so it is mounted instead.
+  - Each part's markup sits in one element of its own, `div.late-in` with `display: contents`.
+- **`src/lib/ui/ref/late.ts`.** Holds the loaders: one chunk, `year-late.ts`, for all three parts.
+- **`src/lib/server/late-ssr.ts`.** The server's renderer, imported only by the page's server, so `svelte/server` and the parts never reach a client chunk by this path.
+  - Each part's `$props.id()` ids carry a prefix of its own, such as `tip-koppen-s1`. A separate render starts its own count, and without a prefix a part's ids repeated the page's (`tip-s1` appeared twice).
+- **`src/lib/ui/ref/late-ready.ts`.** The count of parts still waiting, and the record of each arrival.
+  - It is a module of its own because the root layout imports it. When the layout imported `late.ts`, Kit named the late chunk's stylesheet on every page of the site.
+- **The parts' styles** stay in the page's own stylesheet, through `scripts/late-css.mjs` (a Vite plugin):
+  - `virtual:late-css` gathers every late component's compiled CSS, and the page imports it.
+  - In the client's build, each late component's own style import resolves to an empty script, so the late chunk carries no stylesheet and Kit names none.
+  - The page's sheet is 66.3 kB, as before. WalterLieth is on the list because only Koppen reaches it. UnitSwitch and Term are not, because the page uses them itself.
+- **The fact row** stays in the first download.
+
+## Weight
+
+| Build | First download (check-bundle's measure) |
+|---|---|
+| 3073e80f | 288,528 B |
+| This round | 264,664 B |
+
+The ceiling stays at 296,960 B.
+
+## The four conditions
+
+1. **A tap is never lost.**
+   - While a part's code is on its way, a press on a control (button, tab, switch, radio or slider) is kept with where it was made. Keys other than Enter and Space are kept too; on a button, Enter and Space make a click, which is kept.
+   - When the code lands, each kept press and key is dispatched again on the same element. Hydration keeps the server's nodes, so the element is still the same one.
+   - r299a 1 tests "Table" with the chunk held 3 s, on a desktop and on a phone (a tap there). r299a 1b tests an arrow key on the month slider. "Show in my months" is not tested: the server's markup does not hold the switch, which appears once the page knows the reader's hemisphere, as it did before the split, so it cannot be pressed before the code is here.
+2. **One ready signal.**
+   - Each part counts as waiting from its mount until it has hydrated. The layout's `html[data-ready]` turns only once none waits.
+   - No e2e helper changed: `helpers/smoke.ts` `ready()` and `helpers/text-size.ts` already wait on that mark, so they now meet every part hydrated.
+   - r299a 2 holds that the mark stays off while the chunk is held. At the mark, all three parts have hydrated with nought changes, on cinerea and humilis.
+3. **Shared state reaches the parts as before.**
+   - Each part's props are read from the page's own values: the values the server drew with while it hydrates, then live.
+   - One event needed a fix: a "Month by month on the year's charts" press sent before the panel's code arrived. The panel took the lens bus's count at its own start, so the send was dropped. It now starts from the count at the page's start (`busFrom`), which is taken afresh on a move to another species.
+   - r299a 3a covers the units (the habitat line's switch), 3b the place (Outdoors set in place, a southern site), and 3c the lens on a greenhouse. Each is changed in the page's part and read in the late part, while the chunk is held and after it has landed.
+4. **A mismatch fails loudly.**
+   - The changes each part's hydration makes to the server's markup are counted and must be nought. A count above nought is logged as a console error.
+   - **What counts as a change.** Svelte 5 writes back every numeric attribute as it hydrates, comparing the server's string with the client's number (`x="12.5"` against 12.5). That write changes nothing. So a change is a record whose value differs, backed by a comparison of the part's markup before and after.
+   - **Measured on 3073e80f's build.** Counted raw, the page's own hydration made exactly as many writes as the split, part by part: on cinerea at 390 px, 1,899 for the year panel, 639 for the one chart and 227 for the climate class.
+   - **Effects after hydration** are counted apart (`effects`). These are the charts measuring their width and drawing to it, as they did after the page's hydration before.
+   - **One fix.** Round 214's glossary word is a link until the app has started and a button after. It hydrated after the start and swapped while hydrating: four changes counted. A part now hydrates as before the start and swaps in its own mount, as before the split.
+   - r299a 4 alters one grid line's `x1` in the server's markup of the climate class. The change is counted and logged.
+
+## Probe against 3073e80f
+
+Both builds were served side by side: cinerea and humilis, at 390 and 1280 px, waiting for the ready mark plus 800 ms.
+
+- The final HTML of the year panel and the one chart is identical.
+- The climate class differs only by the id prefix.
+- The DOM changes inside each part are equal in number.
+
+## Tests
+
+- `tests/e2e/r299a-late-year.spec.ts`. Before the split there is no late chunk or `__late` record, so the file cannot run on 3073e80f. The behaviour its tests check was probed on 3073e80f's build. The split's own drafts failed:
+  - 2: the page's hydration failed and the mark never turned;
+  - 4's count: the glossary word swap;
+  - 3c held: the dropped send.
+
+## The hook's first refusal, and the house rules it met
+
+- **r214a (the owner's rule of 6 December: no action before `ready(page)` after a goto).** r299a's held tests act on the page before its ready mark on purpose: the page has started (the layout's arrival mark), and the mark waits for the parts whose code the test holds back.
+  - r214a's list of goto markers gains one: "// the late parts held, on purpose".
+  - Each held goto in r299a carries it.
+- **The mount helper (`tests/unit/helpers/mount.ts`).** It serves the page through its own Vite, which does not resolve `virtual:late-css`, so every mount of the species page failed to load.
+  - The helper now resolves that sheet to an empty one.
+  - In a mount, a late part has no server markup to style before its code arrives, so it is mounted with its own styles, as any component is.
+
+## Noted for a later round
+
+- The coordinator found this while fixing r305c on 17 December. On the live page at 390 px, a lead photograph that fails to load moves the page up 52 px, because the placeholder's box is shorter than the photograph's. This is a layout-shift item for a later round, not 299.

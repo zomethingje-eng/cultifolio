@@ -5,6 +5,7 @@ import { createReadStream, statSync } from 'node:fs';
 import { resolve, sep, extname } from 'node:path';
 // What the service worker caches at install: the offline pages' build files only (round eighty; scripts/offline-files.mjs).
 import { offlineFiles } from './scripts/offline-files.mjs';
+import { pagePlugins } from './scripts/late-css.mjs';
 
 /**
  * The corpus on disk at /s/ under `vite dev` (round eighty). The corpus is in static/s/, outside the app's own files
@@ -46,7 +47,9 @@ export function corpusOnDisk(root = resolve('static/s')): Plugin {
 }
 
 export default defineConfig({
-  plugins: [corpusOnDisk(), sveltekit(), offlineFiles()],
+  // Round 299: the late parts' styles in the page's own stylesheet (scripts/late-css.mjs says why).
+  // pagePlugins: also the mount helper's (tests/unit/helpers/mount.ts), so a mounted page resolves what the built one does.
+  plugins: [...pagePlugins(), corpusOnDisk(), sveltekit(), offlineFiles()],
   // Nor is the corpus watched: up to 145,812 files under static/s/ that no module imports (round eighty).
   server: { watch: { ignored: ['**/static/s/**'] } },
   test: {

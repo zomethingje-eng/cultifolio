@@ -50,9 +50,7 @@
   import { photoLabel } from '$lib/ui/photo-label';
   import Provenance from '$lib/ui/Provenance.svelte';
   import RecordParts from '$lib/ui/ref/RecordParts.svelte';
-  import YearPanel from '$lib/ui/ref/YearPanel.svelte';
   import Literature from '$lib/ui/ref/Literature.svelte';
-  import Climograph from '$lib/ui/Climograph.svelte';
   import FollowButton from '$lib/ui/FollowButton.svelte';
   import CompareButton from '$lib/ui/CompareButton.svelte';
   import ShareCard from '$lib/ui/ShareCard.svelte';
@@ -74,7 +72,7 @@
   import { addLeavesExample } from '$lib/ui/grow/example.svelte'; // in the example, an add leads out of it first (round sixty-seven; triage-66 V1)
   import { slugify, genusOf, speciesSlug, canonicalSynonym, parseName } from '$core/names';
   import { unitName } from '$core/regions';
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { units } from '$lib/ui/units.svelte';
   import { site } from '$lib/ui/site.svelte';
   import { readerLat as readerLatOf } from '$lib/ui/ref/reader-lat.svelte';
@@ -89,7 +87,11 @@
   import { readerWords, describedBy } from '$lib/ui/ref/words';
   // Round eighty-seven, stage 2: each agent's section, mounted where the owner's look puts it (the integration).
   import Hardiness from '$lib/ui/ref/Hardiness.svelte';
-  import Koppen from '$lib/ui/ref/Koppen.svelte';
+  import Late from '$lib/ui/ref/Late.svelte';
+  import { lensBus } from '$lib/ui/ref/lens-bus.svelte';
+  // Round 299: the year section's three parts arrive after the first download (late.ts); their styles stay in this
+  // page's stylesheet (scripts/late-css.mjs), so the server's markup is drawn styled before their code is here.
+  import 'virtual:late-css';
   import Flowering from '$lib/ui/ref/Flowering.svelte';
   import Elsewhere from '$lib/ui/ref/Elsewhere.svelte';
   import Parents from '$lib/ui/ref/Parents.svelte';
@@ -643,6 +645,12 @@
   // which a location or a choice may have written; after, the location, the grower's choice, or a space, in that order.
   const readerFrom = $derived(!site.loaded ? (readerLat == null ? null : ('cookie' as const)) : site.current ? ('site' as const) : site.hemi ? ('choice' as const) : readerLat == null ? null : ('places' as const));
   /** The chart's "Show in my months": six where the year can be moved and the reader is in the other hemisphere (round 106). */
+  /** Round 299: the lens bus's count as this page started (again on a move to another species), for the year panel, whose
+   *  code comes later (YearPanel's busFrom). */
+  /** Round 299: the climate inside the year section, which is drawn only where its status is 'ok'; the late parts' props are
+   *  read in closures (Late.svelte), where the template's narrowing does not reach. */
+  const okClimate = () => d.climate as Extract<typeof d.climate, { status: 'ok' }>;
+  const busFrom = $derived.by(() => { void d.key; return untrack(() => lensBus.n); });
   const myShift = $derived(myMonthsShift(sheet.year?.south ?? null, readerLat, !!sheet.year?.shiftable));
   // "rain rule, CHELSA": the source, and the rule that read it (the year strip's words until round 106, `Glance`).
   const seasonSrc = $derived((seasonRow?.plain?.rule ?? '').split(', ').pop() ?? '');
@@ -1171,14 +1179,14 @@
     {#if coarse}<p class="notice small" id="coarse-records">{coarseSentence(coarse, d.climate.records)} <a class="help" href="/about/how#coarse">The rule</a>.</p>{/if}<!-- round 108 -->
     {#if few}<p class="notice small" id="few-records">{fewRecordsSentence(few, kewArea)} <a class="help" href="/about/how#few">The rule</a>.</p>{/if}<!-- linked to its rule, as the other notices are (round eighty-six; review P's P11) -->
     <!-- Round 118 (SPECIES 19): the year panel, three charts and four thin rows on one month axis, Chart | Table, the halves. -->
-    <YearPanel months={d.climate.months} p10={d.climate.p10} p90={d.climate.p90} lat={d.climate.at.lat} shift={myShift} floorC={d.climate.extremes?.minP01 ?? null} annualMm={d.climate.annualRain?.p50 ?? null} units={u} year={sheet.year ?? null} dossierKey={d.key} name={d.name.scientific} src={`CHELSA V2.1, 1981–2010; ${count(d.climate.cells)} ${coarse ? 'areas' : 'cells'}`} plants={mine} slug={d.slug} />
+    <Late name="YearPanel" props={() => ({ months: okClimate().months, p10: okClimate().p10, p90: okClimate().p90, lat: okClimate().at.lat, shift: myShift, floorC: okClimate().extremes?.minP01 ?? null, annualMm: okClimate().annualRain?.p50 ?? null, units: u, year: sheet.year ?? null, dossierKey: d.key, name: d.name.scientific, src: `CHELSA V2.1, 1981–2010; ${count(okClimate().cells)} ${coarse ? 'areas' : 'cells'}`, plants: mine, slug: d.slug, busFrom })} />
     {#if glance && sheet.year}
       <!-- One line on whose months are shown (round 158). -->
       <p class="small muted yhemi" id="year-hemi">{#if !sheet.year.shiftable}The habitat's own months: it lies too near the equator, or its warmth changes too little, for them to be moved to your hemisphere.{:else}{myShift ? 'Your hemisphere is not the habitat\'s: "My months" above draws the charts in yours, and "Show in my months" moves the folded chart by six months.' : 'Your hemisphere is the habitat\'s, so its months are yours.'}{' '}{#if readerFrom === 'site'}Your hemisphere from your location.{:else if readerFrom === 'cookie'}Your hemisphere as this device keeps it.{:else if readerFrom === 'places'}Your hemisphere from your spaces.{:else}<HemiChoice />{/if}{/if}</p>
     {/if}
     <details class="figures" id="one-chart-fold">
       <summary>The year as one chart</summary>
-    <Climograph name={d.name.scientific} south={sheet.year?.south ?? null} shift={myShift} climate={{ areas: !!coarse, months: d.climate.months, p10: d.climate.p10, p90: d.climate.p90, cells: d.climate.cells, extremes: d.climate.extremes ?? null }} /><!-- named: round fifty-eight; the accessibility review; its calendar named, round sixty -->
+    <Late name="Climograph" props={() => ({ name: d.name.scientific, south: sheet.year?.south ?? null, shift: myShift, climate: { areas: !!coarse, months: okClimate().months, p10: okClimate().p10, p90: okClimate().p90, cells: okClimate().cells, extremes: okClimate().extremes ?? null } })} /><!-- named: round fifty-eight; the accessibility review; its calendar named, round sixty -->
     </details>
     {#if glance}
       <!-- The year's reading by the rain and temperature rules, and the months of rain, in a fold (round 158). -->
@@ -1191,7 +1199,7 @@
     {#if koppenShown}
       <details class="figures" id="climate-class-fold">
         <summary>Climate class and the Walter–Lieth diagram</summary>
-        <Koppen koppen={d.koppen} months={d.climate.months} cells={d.climate.cells} areas={!!coarse} src={srcWords(d.climate.src.normals)} units={u} />
+        <Late name="Koppen" props={() => ({ koppen: d.koppen, months: okClimate().months, cells: okClimate().cells, areas: !!coarse, src: srcWords(okClimate().src.normals), units: u })} />
       </details>
     {/if}
     <!-- "Figures by month" is the year panel's Table since round 118 (SPECIES 19). -->

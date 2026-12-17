@@ -26,8 +26,12 @@
   import UnitSwitch from './UnitSwitch.svelte';
   type M = { tmax: number; tmin: number; tmean: number; precipMm: number; dli?: number; rh?: number; vpdKpa?: number; windMs?: number; cloudPct?: number };
   type YearRead = { grow: string; fog: boolean; frozen: boolean; growMonths: number[] } | null;
-  let { months, p10, p90, lat, shift = 0, floorC = null, annualMm = null, units, year = null, dossierKey, name, src, plants = [], slug = '' }: {
+  let { months, p10, p90, lat, shift = 0, floorC = null, annualMm = null, units, year = null, dossierKey, name, src, plants = [], slug = '', busFrom }: {
     months: M[]; p10: M[]; p90: M[]; lat: number; shift?: number; floorC?: number | null; /** Round 182 (68.15): the card's year of rain. */ annualMm?: number | null; units: Units; year?: YearRead; dossierKey: string; name: string; src: string;
+    /** Round 299: the lens bus's count when the page started. The panel's code arrives after the page's (Late.svelte), so
+     *  a "Month by month on the year's charts" pressed before it is a send this panel has not seen, and is shown as it
+     *  arrives (the coordinator's condition 3). Absent, the count at the panel's own start, as before. */
+    busFrom?: number;
     /** The reader's plants of this species (round 127): the view opens on the space of the one written last. */
     plants?: Accession[];
     /** The page's address name, for the full comparison's link (round 128). */
@@ -139,7 +143,7 @@
    * here, on the panel's space, and the page moves to the charts. A space's page is opened to set its figures (?edit=1),
    * and comes back here after Save (80.4).
    */
-  let busSeen = lensBus.n;
+  let busSeen = busFrom ?? lensBus.n;
   $effect(() => {
     const n = lensBus.n;
     if (n === busSeen || !lensBus.view) return;

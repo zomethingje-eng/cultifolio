@@ -30,6 +30,8 @@ import { drawOnce } from '$lib/server/drawn';
 import { getRedList } from '$lib/server/redlist';
 import { getLists } from '$lib/server/lists';
 import { listSpots } from '$dossier/lists';
+// Round 299: the server's renderer for the page's late parts (the year section), set when this module loads.
+import '$lib/server/late-ssr';
 import { groundPhotoHtml, groundPhotoOf } from '$lib/ui/ref/ground-photo';
 import { redListView, redListHtml } from '$dossier/redlist';
 import { typeWords, typeHtml } from '$dossier/type-specimen';
