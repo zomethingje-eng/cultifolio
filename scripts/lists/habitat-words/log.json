@@ -1,0 +1,8 @@
+[
+  {
+    "version": "1",
+    "date": "2026-12-17",
+    "files": ["habitat-words-v1.csv", "habitat-words-v1.json", "habitat-words-v1-tests.csv"],
+    "what": "The reviewer's first list: 1,247 rows, 2,202 word forms, 82 terms in four groups (rock, soil material, microsite, growth form), seven languages (English, Spanish, Portuguese, German, French, Afrikaans, Latin), and 144 test notes the matcher passes. Written from the languages; no word was proposed by a model."
+  }
+]

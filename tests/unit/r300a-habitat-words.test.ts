@@ -11,12 +11,15 @@
  *    or notes; the notes file only wild, open, noted ones.
  * 5. One collection counts once: one collector (names in any order), number and day across herbaria; another number or
  *    day is another collection; a record missing one is its own.
- * 6. The matcher: whole word, stem and phrase; a look-alike never counts ("sandstone" is no "sand"); a negating word
- *    within N words before, in its clause, skips the hit; beyond N or past a comma it counts; accents and case folded as the entry says.
- * 7. The page's states: under 3 notes nothing; 3 to 9 quotations only; 10 and over the line as part 6.2 writes it; at
- *    most two quotations, word for word, each linked to its record.
- * 8. The pass writes the same rows from a DWCA zip and an SQL zip, stops at a byte limit, and the pilot's sample is even
- *    by genus and term, the same each run for a seed, with the stand-in mark and the settings at the head of every output.
+ * 6. The matcher passes every one of the reviewer's 144 test notes (version 1, scripts/lists/habitat-words/), each its own
+ *    test; a record counts once a term across fields and languages; "limestone and sand" is one hit for each; a generic
+ *    term gives way to a named one of its group across the record's fields; a question mark and a clause's end are read.
+ * 7. The page's words by reply 11, part 6: under 3 notes nothing, with the foot's reason; 3 to 9 quotations only; 10 and
+ *    over the line with three terms at most, the commonest first, a term named only from three records; the credit and
+ *    the index fact; at most two quotations, each the field whole, linked to its record.
+ * 8. The pass writes the same rows from a DWCA zip and an SQL zip and stops at a byte limit; the 300 are 20 a genus, then
+ *    60 from rows with no English, then the shortfall at random, the same for a seed; 100 skips across the reasons; the
+ *    list's files agree with their version and its log.
  * On 27396b7d (main) every test FAILED: none of the modules exists there (habitat-records.ts, habitat-words.ts,
  * scripts/lists/zip-member.ts, habitat-pass.ts, habitat-pilot.ts), and build.ts and bulk.ts export neither
  * `readsUnderKey` nor `recordKeys`.
@@ -27,10 +30,10 @@ import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { columnMap, pick, isWild, isOpenRecord, pageMap, pagesOf, rowsOf, noteRow, collectionKey, collections, NOTES_HEADER, type HabitatField, type NoteRow } from '../../src/lib/dossier/habitat-records';
-import { matchNote, pageHabitat, habitatLine, collectionHits, settingsLine, DEFAULT_SETTINGS, type WordList, type WordEntry } from '../../src/lib/dossier/habitat-words';
+import { matcherOf, parseCsv, pageHabitat, habitatLine, habitatFact, habitatFootReason, habitatCredit, type CollectionTerms, type WordSettings } from '../../src/lib/dossier/habitat-words';
 import { memberStream, zipEntries } from '../../scripts/lists/zip-member';
 import { pass } from '../../scripts/lists/habitat-pass';
-import { pilot, sampleHits, outputHead, type PilotHit } from '../../scripts/lists/habitat-pilot';
+import { pilot, sampleHits, sampleSkips, outputHead, PILOT_GENERA, type PilotHit, type PilotSkip } from '../../scripts/lists/habitat-pilot';
 
 const DWCA = ['gbifID', 'license', 'locality', 'institutionCode', 'catalogNumber', 'basisOfRecord', 'recordNumber', 'recordedBy', 'establishmentMeans', 'degreeOfEstablishment', 'occurrenceRemarks', 'eventDate', 'habitat', 'fieldNotes', 'decimalLatitude', 'decimalLongitude', 'informationWithheld', 'dataGeneralizations', 'taxonKey', 'acceptedTaxonKey', 'speciesKey'];
 type Rec = Partial<Record<HabitatField | 'locality', string>>;
@@ -38,13 +41,9 @@ const line = (cols: string[], r: Rec) => cols.map((c) => (r as Record<string, st
 const base: Rec = { gbifID: '1', license: 'CC_BY_4_0', basisOfRecord: 'PRESERVED_SPECIMEN', speciesKey: '100', taxonKey: '100', acceptedTaxonKey: '100', recordedBy: 'D.J. Pinkava', recordNumber: '123', eventDate: '1970-05-01', institutionCode: 'ASU', catalogNumber: 'A1', decimalLatitude: '31.1', decimalLongitude: '-104.2' };
 const rec = (r: Rec) => pick(line(DWCA, { ...base, ...r }), columnMap(DWCA.join('\t')));
 
-const E = (term: string, x: Partial<WordEntry> = {}): WordEntry => ({ term, lang: 'en', group: 'rock', shown: term, match: 'word', ...x });
-const LIST: WordList = {
-  version: 'test list', standin: "stand-in, not the reviewer's",
-  entries: [E('limestone', { match: 'stem' }), E('sand', { group: 'soil material', match: 'stem', not: ['sandstone', 'sandstones'] }), E('sandstone', { match: 'stem' }), E('under shrubs', { group: 'microsite', match: 'phrase' }), E('caliza', { lang: 'es', shown: 'limestone' }), E('Kalk', { lang: 'de', shown: 'limestone', fold: { case: false } }), E('gypsum')],
-  negation: [{ word: 'not', lang: 'en' }, { word: 'no', lang: 'en' }]
-};
-const terms = (note: string, s = DEFAULT_SETTINGS) => matchNote(note, LIST, s).map((h) => h.entry.term);
+const DIR = 'scripts/lists/habitat-words/';
+const M = matcherOf(readFileSync(`${DIR}habitat-words-v1.csv`, 'utf8'), readFileSync(`${DIR}habitat-words-v1.json`, 'utf8'));
+const terms = (note: string) => M.termsOf(note);
 
 describe('r300a 1: the column map; locality never read', () => {
   it('a DWCA header and an SQL one (lowercase, another order) give the same fields', () => {
@@ -131,52 +130,49 @@ describe('r300a 5: one collection counts once', () => {
   });
 });
 
-describe('r300a 6: the matcher', () => {
-  it('whole word, stem, phrase', () => {
-    expect(terms('On gypsum hills')).toEqual(['gypsum']);
-    expect(terms('gypsumlike crust')).toEqual([]);
-    expect(terms('Limestones and sandy flats')).toEqual(['limestone', 'sand']);
-    expect(terms('growing under shrubs')).toEqual(['under shrubs']);
-    expect(terms('under some shrubs')).toEqual([]);
+describe("r300a 6: the reviewer's 144 test notes, and counting by record", () => {
+  const tests = parseCsv(readFileSync(`${DIR}habitat-words-v1-tests.csv`, 'utf8'));
+  it('the test file holds 144 notes', () => expect(tests).toHaveLength(144));
+  it.each(tests.map((t) => [t.id, t.note, t.terms] as const))('%s: %j gives %j', (_id, note, want) => {
+    expect(terms(note)).toEqual(want.split('|').filter(Boolean).sort());
   });
-  it('a look-alike never counts: sandstone is sandstone, not sand', () => {
-    expect(terms('sandstone ledges')).toEqual(['sandstone']);
+  it('a record counts once a term, across its fields and languages; two terms in one note, one hit each', () => {
+    const r = M.matchRecord([{ field: 'habitat', text: 'On limestone and sand' }, { field: 'occurrenceRemarks', text: 'sur calcaire' }]);
+    expect([...r.terms.keys()].sort()).toEqual(['limestone', 'sand']);
+    expect(r.terms.get('limestone')!.field).toBe('habitat');
   });
-  it('a negating word within N words before skips the hit; beyond N it counts; N is a setting', () => {
-    expect(terms('not on limestone')).toEqual([]);
-    expect(terms('no sand here, on limestone')).toEqual(['limestone']);
-    expect(terms('no sand here on limestone')).toEqual([]);
-    expect(terms('not seen in the dry season on limestone')).toEqual(['limestone']);
-    expect(terms('not seen in the dry season on limestone', { ...DEFAULT_SETTINGS, window: 7 })).toEqual([]);
+  it("a generic term gives way to a named one of its group in another field of the record", () => {
+    expect([...M.matchRecord([{ field: 'habitat', text: 'rocky slope' }]).terms.keys()]).toEqual(['rock, kind not given']);
+    expect([...M.matchRecord([{ field: 'habitat', text: 'rocky slope' }, { field: 'fieldNotes', text: 'granite' }]).terms.keys()]).toEqual(['granite']);
   });
-  it('accents and case folded as the entry says', () => {
-    expect(terms('Sobre CALIZA')).toEqual(['caliza']);
-    expect(terms('Sobre cáliza')).toEqual(['caliza']);
-    expect(terms('auf Kalk')).toEqual(['Kalk']);
-    expect(terms('auf kalk')).toEqual([]);
+  it('each skip is logged with its reason', () => {
+    expect(M.matchField('not on limestone').skips.map((s) => [s.term, s.reason])).toEqual([['limestone', 'negated']]);
+    expect(M.matchField('limestone?').skips.map((s) => s.reason)).toEqual(['question mark']);
   });
 });
 
-describe("r300a 7: the page's states and line", () => {
-  const nr = (id: number, habitat: string): NoteRow => noteRow(rowsOf(rec({ gbifID: String(id), recordNumber: String(id), habitat }), ['k1']).notes[0]);
-  const page = (notes: string[]) => pageHabitat(collectionHits(collections(notes.map((h, i) => nr(i + 1, h))), LIST), LIST);
-  it('under 3 notes, nothing', () => {
-    expect(page(['On limestone', 'On sand'])).toEqual({ state: 'nothing', n: 2 });
+describe("r300a 7: the page's words (reply 11, part 6)", () => {
+  const col = (id: number, ts: string[]): CollectionTerms => ({ gbifIDs: [String(id)], terms: new Map(ts.map((t) => [t, { hit: { term: t, row: M.rows[0], words: t }, field: 'habitat', text: `note ${id}: ${t}`, gbifID: String(id), link: `https://www.gbif.org/occurrence/${id}` }])) });
+  const page = (sets: string[][]) => pageHabitat(sets.map((ts, i) => col(i + 1, ts)), '1', ['limestone', 'sand', 'clay', 'gravel or grit']);
+  it('under 3 notes, nothing, and the foot says why', () => {
+    expect(page([['limestone'], ['sand']])).toEqual({ state: 'nothing', n: 2, foot: 'habitat notes (2 on its open wild records; 3 are needed)' });
+    expect(habitatFootReason(0)).toBe('habitat notes (none on its open wild records; 3 are needed)');
   });
-  it('3 to 9, quotations only: at most two, word for word, each linked', () => {
-    const p = page(['Rocky slope', 'Crevices of limestone, with Agave', 'Deep sand', 'On limestone']);
-    expect(p).toEqual({ state: 'quotations', n: 4, quotations: [{ words: 'Crevices of limestone, with Agave', link: 'https://www.gbif.org/occurrence/2', gbifID: '2' }, { words: 'Deep sand', link: 'https://www.gbif.org/occurrence/3', gbifID: '3' }] });
+  it('3 to 9, quotations only: at most two, each the field whole, linked; with the credit', () => {
+    const p = page([[], ['limestone'], ['sand'], ['limestone']]);
+    expect(p).toEqual({ state: 'quotations', n: 4, credit: habitatCredit('1'), quotations: [{ words: 'note 2: limestone', field: 'habitat', link: 'https://www.gbif.org/occurrence/2', gbifID: '2' }, { words: 'note 3: sand', field: 'habitat', link: 'https://www.gbif.org/occurrence/3', gbifID: '3' }] });
+    expect(habitatCredit('1')).toBe("Counted by a fixed word list, version 1. A note can mention more than one. Notes are in the collectors' words.");
   });
-  it('10 and over, the line as part 6.2 writes it', () => {
-    const p = page([...Array(7).fill('On limestone'), ...Array(3).fill('sandy wash'), 'grassland', 'meadow']);
-    expect(p.state).toBe('line');
-    expect(p.state === 'line' && p.line).toBe('Of 12 wild records with a habitat note, 7 mention limestone and 3 sand.');
-    expect(p.state === 'line' && p.quotations).toHaveLength(2);
+  it('10 and over: three terms at most, the commonest first, each from three records; the index fact', () => {
+    const p = page([...Array(7).fill(['limestone', 'sand']), ['clay'], ['clay'], ['clay'], ['gravel or grit'], ['gravel or grit'], []]);
+    expect(p.state === 'line' && p.line).toBe('Of 13 wild records with a habitat note, 7 mention limestone, 7 sand and 3 clay.');
+    expect(p.state === 'line' && p.fact).toBe('limestone in 7 of 13 notes');
   });
-  it('one collection mentioning a term reads "mentions"; a language twice is still one collection', () => {
-    expect(habitatLine(11, [{ shown: 'limestone', k: 1 }])).toBe('Of 11 wild records with a habitat note, 1 mentions limestone.');
-    const p = page([...Array(9).fill('meadow'), 'On limestone (caliza)']);
-    expect(p.state === 'line' && p.line).toBe('Of 10 wild records with a habitat note, 1 mentions limestone.');
+  it('one or two terms named; none when no term has three records', () => {
+    expect(habitatLine(12, [{ term: 'limestone', k: 5 }, { term: 'sand', k: 2 }])).toBe('Of 12 wild records with a habitat note, 5 mention limestone.');
+    expect(habitatLine(12, [{ term: 'limestone', k: 5 }, { term: 'sand', k: 4 }])).toBe('Of 12 wild records with a habitat note, 5 mention limestone and 4 sand.');
+    expect(habitatLine(12, [{ term: 'limestone', k: 2 }])).toBeNull();
+    expect(habitatFact(12, { term: 'sand', k: 2 })).toBeNull();
   });
 });
 
@@ -221,31 +217,44 @@ describe('r300a 8: the pass and the pilot', () => {
     expect(c.records).toBeLessThan(5000);
     expect(c.records).toBeGreaterThan(0);
   });
-  it("the sample: even by genus and term, the same for a seed, n at most; random is a setting", () => {
-    const hits: PilotHit[] = [];
-    for (const genus of ['Aloe', 'Agave']) for (const shown of ['limestone', 'sand']) for (let i = 0; i < (genus === 'Aloe' && shown === 'sand' ? 50 : 5); i++) hits.push({ genus, page: 'k', gbifID: `${genus}${shown}${i}`, link: '', term: shown, shown, lang: 'en', group: 'rock', matched: shown, note: shown });
-    const s = sampleHits(hits, { n: 16, how: 'even', seed: 300 });
-    expect(s).toHaveLength(16);
-    const cell = (g: string, t: string) => s.filter((h) => h.genus === g && h.shown === t).length;
-    expect([cell('Agave', 'limestone'), cell('Agave', 'sand'), cell('Aloe', 'limestone'), cell('Aloe', 'sand')]).toEqual([4, 4, 4, 4]);
-    expect(sampleHits(hits, { n: 16, how: 'even', seed: 300 })).toEqual(s);
-    expect(sampleHits(hits, { n: 16, how: 'even', seed: 301 })).not.toEqual(s);
-    expect(sampleHits(hits, { n: 300, how: 'random', seed: 1 })).toHaveLength(hits.length);
+  const hit = (genus: string, i: number, lang = 'en'): PilotHit => ({ genus, page: `k${genus}`, gbifID: String(i), link: '', field: 'habitat', note: 'n', term: `t${i % 3}`, rowId: 'W0001', lang, words: '' });
+  it('the 300: 20 a genus, then 60 from rows with no English, then the shortfall at random; the same for a seed', () => {
+    const hits = PILOT_GENERA.flatMap((g, gi) => Array.from({ length: gi === 0 ? 5 : 40 }, (_, i) => hit(g, gi * 1000 + i, i % 2 === 0 ? 'es' : i % 4 === 1 ? 'en+es' : 'en')));
+    const s = sampleHits(hits, PILOT_GENERA, 300);
+    expect(s).toHaveLength(300);
+    expect(new Set(s.map((h) => `${h.page}|${h.gbifID}|${h.term}`)).size).toBe(300);
+    expect(s.slice(0, 5).every((h) => h.genus === PILOT_GENERA[0])).toBe(true);
+    for (const g of PILOT_GENERA.slice(1)) expect(s.slice(0, 225).filter((h) => h.genus === g)).toHaveLength(20);
+    expect(s.slice(225, 285).every((h) => !h.lang.split('+').includes('en'))).toBe(true);
+    expect(sampleHits(hits, PILOT_GENERA, 300)).toEqual(s);
+    expect(sampleHits(hits, PILOT_GENERA, 301)).not.toEqual(s);
   });
-  it('every output opens with the stand-in mark and the settings; unmatched notes are kept apart', () => {
-    const head = outputHead(LIST, { window: 4, twoLanguages: 'term' }, { n: 300, how: 'even', seed: 300 });
-    expect(head[0]).toMatch(/^# STAND-IN, NOT THE REVIEWER'S/);
-    expect(head[1]).toBe("# settings: word list test list (stand-in, not the reviewer's); negation window 4 words; a note in two languages counts once a term; sample 300 hits, evenly by genus and term, seed 300");
-    expect(settingsLine(LIST, { window: 2, twoLanguages: 'language' })).toMatch(/window 2 words; .* once a language$/);
-    const rows = [1, 2, 3].map((i) => noteRow(rowsOf(rec({ gbifID: String(i), recordNumber: String(i), habitat: i === 3 ? 'Meadow' : 'On limestone' }), ['k1']).notes[0]));
-    const p = pilot(rows, new Map([['k1', 'Aloe vera']]), LIST, DEFAULT_SETTINGS, { n: 300, how: 'even', seed: 300 });
-    expect(p.hits.map((h) => h.gbifID)).toEqual(['1', '2']);
-    expect(p.unmatched.map(([note, u]) => [note, u.n])).toEqual([['Meadow', 1]]);
-    expect(p.genera).toEqual([{ genus: 'Aloe', pages: 1, withNotes: 1, records: 3, collections: 3, withHit: 2, nothing: 0, quotations: 1, line: 0 }]);
+  it('100 skips across the reasons, round by round', () => {
+    const sk = (reason: string, i: number): PilotSkip => ({ genus: 'Aloe', page: 'k1', gbifID: String(i), link: '', field: 'habitat', note: 'n', term: 't', rowId: 'W1', reason, words: '' });
+    const skips = [...Array.from({ length: 200 }, (_, i) => sk('negated', i)), ...Array.from({ length: 5 }, (_, i) => sk('organism name', 500 + i)), ...Array.from({ length: 50 }, (_, i) => sk('geographic name (c)', 900 + i))];
+    const s = sampleSkips(skips, 100, 1);
+    expect(s).toHaveLength(100);
+    expect(s.filter((x) => x.reason === 'organism name')).toHaveLength(5);
+    expect(s.filter((x) => x.reason === 'geographic name (c)').length).toBeGreaterThanOrEqual(47);
   });
-  it("the stand-in list's file is marked so, and every entry is of a group and a match the code knows", () => {
-    const list = JSON.parse(readFileSync('scripts/lists/habitat-words-standin.json', 'utf8')) as WordList;
-    expect(list.standin).toBe("stand-in, not the reviewer's");
-    for (const e of list.entries) { expect(['rock', 'soil material', 'microsite', 'growth form']).toContain(e.group); expect(['word', 'stem', 'phrase']).toContain(e.match); }
+  it('the pilot: a collection read as one record, its hits, skips and unmatched notes; every output opens with the version', () => {
+    expect(outputHead(M, 300)[0]).toMatch(/^# word list version 1 \(scripts\/lists\/habitat-words\/, 1247 rows\); seed 300; the 300: 20 from each genus/);
+    const rows = [1, 2, 3, 4].map((i) => noteRow(rowsOf(rec({ gbifID: String(i), recordNumber: i === 4 ? '3' : String(i), institutionCode: i === 4 ? 'MO' : 'ASU', habitat: i === 3 ? 'Meadow' : i === 4 ? 'on granite' : i === 2 ? 'not on limestone' : 'On limestone' }), ['k1']).notes[0]));
+    const p = pilot(rows, new Map([['k1', 'Aloe vera']]), M, 300);
+    expect(p.hits.map((h) => [h.gbifID, h.term])).toEqual([['1', 'limestone'], ['4', 'granite']]);
+    expect(p.skips.map((s) => [s.gbifID, s.reason])).toEqual([['2', 'negated']]);
+    expect(p.unmatched.map((u) => u.gbifID)).toEqual(['2', '3']);
+    expect(p.genera[PILOT_GENERA.indexOf('Aloe')]).toEqual({ genus: 'Aloe', pages: 1, withNotes: 1, records: 4, collections: 3, withHit: 2, nothing: 0, quotations: 1, line: 0 });
+    expect(p.byRow.size).toBe(1247);
+  });
+  it("the list's files agree with their version and its log", () => {
+    const settings = JSON.parse(readFileSync(`${DIR}habitat-words-v1.json`, 'utf8')) as WordSettings;
+    const log = JSON.parse(readFileSync(`${DIR}log.json`, 'utf8')) as Array<{ version: string; date: string; files: string[] }>;
+    expect(settings.version).toBe('1');
+    expect(log.find((l) => l.version === settings.version)).toMatchObject({ date: settings.date, files: ['habitat-words-v1.csv', 'habitat-words-v1.json', 'habitat-words-v1-tests.csv'] });
+    expect(M.rows).toHaveLength(1247);
+    const known = new Set(settings.terms.map((t) => t.term));
+    expect(M.rows.filter((r) => !known.has(r.term))).toEqual([]);
+    expect(new Set(M.rows.map((r) => r.id)).size).toBe(1247);
   });
 });
