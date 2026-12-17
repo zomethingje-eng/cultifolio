@@ -21,8 +21,13 @@ import { ROBOTS_TXT } from '$lib/server/crawl-limit';
  *   out here.
  * - Semrush's crawler from everything, in a group of its own (round 285, 16 December 2026): it reads pages for marketing
  *   reports and sends no reader. Every other crawler is under the first group, as before.
- * The file's text is in $lib/server/crawl-limit (round 258), where the page hook reads the same rules for its limit on
- * cloud networks.
+ * - the forms for adding a plant or a batch with a query (round 295, 17 December 2026): `/plants/new?species=…&key=…`
+ *   and `/propagation/new?…`, linked from every species page, about 145,000 addresses that each answer noindex, which
+ *   Google fetched to learn it. The bare forms stay open. These two lines are for crawlers alone: the limit on cloud
+ *   networks below does not read them (crawl-limit's LIMIT_TXT), so a grower adding a plant through a VPN on a cloud
+ *   provider's network is never counted, and Cloudflare's check in front of the site (EDGE_CHECK) is unchanged.
+ * The file's text is in $lib/server/crawl-limit (round 258), where the page hook reads the same rules, less round 295's
+ * crawler-only lines, for its limit on cloud networks.
  */
 export const GET: RequestHandler = () =>
   new Response(ROBOTS_TXT, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=86400' } });
