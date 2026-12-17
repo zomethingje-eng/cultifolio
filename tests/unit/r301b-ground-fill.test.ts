@@ -22,8 +22,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { groundRun, loadRounded, readTally, type GroundReader } from '../../scripts/ground/fill';
 import { albersUsgs, laeaEurope } from '../../scripts/ground/proj';
-import { polygonsOf, insidePoly, hitMapOf, soilLayer, egdiMap } from '../../scripts/ground/maps';
-import { rockTally, OFF_MAP, type RockMap } from '../../src/lib/dossier/ground';
+import { polygonsOf, insidePoly, hitMapOf, soilLayer, egdiMap, NOT_GROUND } from '../../scripts/ground/maps';
+import { loadCover, coverTest } from '../../scripts/ground/cover';
+import { regionTester, SHAPES_FILE, type ShapesFile } from '../../src/lib/dossier/tdwg-shapes';
+import { existsSync } from 'node:fs';
+import { unzipSync } from 'fflate';
+import { rockTally, OFF_MAP, WITHHELD, type RockMap } from '../../src/lib/dossier/ground';
 import { groundWhy } from '../../src/lib/dossier/ground-fill';
 import { makeClimateProvider } from '../../src/lib/climate/provider';
 import { fillPolygon, type Grid } from '../../scripts/ground/rasterise';
@@ -41,7 +45,7 @@ const rockReader: GroundReader = { id: 'rock-usgs', label: 'made-up halves', nam
 describe('r301b 1: the run', () => {
   it('tallies a page whose derived climate is the page\'s, and leaves the others with their reason', () => {
     const d = dir(), tally = join(d, 't.jsonl');
-    const run = groundRun({ readers: [rockReader], rounded: new Set(), tally, day: '2026-12-17' });
+    const run = groundRun({ readers: [rockReader], rounded: new Map(), tally, day: '2026-12-17' });
     const pts = (n: number, lon: number) => Array.from({ length: n }, (_, i) => ({ lat: 0, lon, key: 100 + i + (lon < 0 ? 0 : 50), rounded: false, cell: `c${i}${lon < 0 ? 'w' : 'e'}` }));
     run.sink({ page: 'g1', cells: ['c0w', 'c1w', 'c2w', 'c0e'], points: [...pts(3, -1), ...pts(1, 1)] });
     expect(run.take('g1', { climate: climate(4, 4) }, climate(4, 4)).why).toBeUndefined();
@@ -64,24 +68,25 @@ describe('r301b 1: the run', () => {
 });
 
 describe('r301b 2: rounded coordinates', () => {
-  it('reads round 300\'s file by its first field, a header allowed, and refuses a line with no id', () => {
+  it('reads round 300\'s file by its first field and its field, its # lines and header allowed, and refuses a line with no id', () => {
     const d = dir();
-    writeFileSync(join(d, 'a.tsv'), 'gbifID\tpage\tfield\n101\tg1\tdataGeneralizations\n102\tg1\tinformationWithheld\n');
-    expect([...loadRounded(join(d, 'a.tsv'))]).toEqual([101, 102]);
-    // Several files, one set: round 300 writes the archive's and the SQL download's apart.
-    writeFileSync(join(d, 'c.tsv'), 'gbifID\tpage\tfield\n102\tg9\tdataGeneralizations\n103\tg9\tinformationWithheld\n');
-    expect([...loadRounded([join(d, 'a.tsv'), join(d, 'c.tsv')])].sort()).toEqual([101, 102, 103]);
+    writeFileSync(join(d, 'a.tsv'), '# round 300\'s habitat pass: GBIF download 0006111\ngbifID\tpage\tfield\tvalue\n101\tg1\tdataGeneralizations\tIFBL 1km\n102\tg1\tinformationWithheld\tLibre acceso\n');
+    expect([...loadRounded(join(d, 'a.tsv'))]).toEqual([[101, WITHHELD.dataGeneralizations], [102, WITHHELD.informationWithheld]]);
+    // Several files, one map: round 300 writes the archive's and the SQL download's apart; a record with both, both bits.
+    writeFileSync(join(d, 'c.tsv'), 'gbifID\tpage\tfield\n102\tg9\tdataGeneralizations\n103\tg9\n');
+    expect([...loadRounded([join(d, 'a.tsv'), join(d, 'c.tsv')])].sort((a, b) => a[0] - b[0])).toEqual([[101, 1], [102, 3], [103, WITHHELD.unnamed]]);
     writeFileSync(join(d, 'b.csv'), '101,g1\nx,g2\n');
     expect(() => loadRounded(join(d, 'b.csv'))).toThrow(/does not begin with a GBIF id/);
   });
   it('leaves out a record the file names, and one whose own record says so', () => {
     const d = dir(), tally = join(d, 't.jsonl');
-    const run = groundRun({ readers: [rockReader], rounded: new Set([1]), tally, day: '2026-12-17' });
-    run.sink({ page: 'g1', cells: ['a', 'b', 'c'], points: [{ lat: 0, lon: -1, key: 1, rounded: false, cell: 'a' }, { lat: 0, lon: -1, key: 2, rounded: true, search: true, cell: 'b' }, { lat: 0, lon: 1, key: 3, rounded: false, cell: 'c' }] });
+    const run = groundRun({ readers: [rockReader], rounded: new Map([[1, WITHHELD.informationWithheld]]), tally, day: '2026-12-17' });
+    run.sink({ page: 'g1', cells: ['a', 'b', 'c'], points: [{ lat: 0, lon: -1, key: 1, rounded: false, cell: 'a' }, { lat: 0, lon: -1, key: 2, rounded: true, withheld: 3, search: true, cell: 'b' }, { lat: 0, lon: 1, key: 3, rounded: false, cell: 'c' }] });
     const line = run.take('g1', { climate: climate(3, 3) }, climate(3, 3));
     expect(line.rock!['rock-usgs']).toEqual({ places: 1, rounded: 2, by: [[2, 1]], notMapped: 0, offMap: 0 });
     // Which path each record took, and how its rounding was known: said on the line for the dry run's record.
-    expect(line.via).toEqual({ search: 1, download: 2, ownField: 1, fromFile: 1 });
+    // And by which field, kept apart (both on one record counted once, as both).
+    expect(line.via).toEqual({ search: 1, download: 2, ownField: 1, fromFile: 1, left: { dataGeneralizations: 0, informationWithheld: 1, both: 1, unnamed: 0 } });
     expect(JSON.parse(readFileSync(tally, 'utf8').split('\n')[0]).rounded).toBe(1);
   });
 });
@@ -230,5 +235,48 @@ describe('r301b 9: the shards\' entries', () => {
   });
   it('a reader by place is never read by name', () => {
     expect(() => GROUND_LIST_READERS[0].rows('x')).toThrow(/read by place/);
+  });
+});
+
+describe('r301b 10: source 19\'s cover and the classes that are no ground', () => {
+  const cover = loadCover('scripts/ground/ultramafic-cover.txt');
+  const regions = regionTester(JSON.parse(readFileSync(SHAPES_FILE, 'utf8')) as ShapesFile);
+  const inCover = coverTest(cover, regions);
+  it('lists the README\'s ten source maps as level-3 regions, and none of the regions ruled out', () => {
+    expect(cover.size).toBe(96);
+    expect(new Set([...cover.values()].map((s) => s.slice(0, s.indexOf(']') + 1)))).toEqual(new Set(['[1]', '[2]', '[3]', '[4]', '[5]', '[6]', '[7]', '[8]', '[9]', '[10]']));
+    for (const out of ['ASK', 'HAW', 'BLZ', 'HON', 'ELS', 'NIC', 'PAN', 'HAI', 'JAM', 'BAH', 'LEE', 'WIN', 'GNL', 'MXI', 'GAL', 'FAL', 'TRT']) expect(cover.has(out), out).toBe(false);
+    for (const inn of ['MXN', 'PER', 'URU', 'GUY', 'SUR', 'PAR', 'CUB', 'DOM', 'PUE', 'QUE', 'CAL']) expect(cover.has(inn), inn).toBe(true);
+  });
+  it('tests a point by the region whose shape holds it: Hispaniola split, Alaska and Panama out', () => {
+    expect(inCover(18.47, -69.9)).toBe(true); // Santo Domingo
+    expect(inCover(18.54, -72.34)).toBe(false); // Port-au-Prince
+    expect(inCover(61.22, -149.9)).toBe(false); // Anchorage
+    expect(inCover(8.98, -79.52)).toBe(false); // Panama City
+    expect(inCover(-12.05, -77.04)).toBe(true); // Lima: South America, by the continent's map
+    expect(inCover(37.77, -122.42)).toBe(true); // San Francisco
+    expect(inCover(51.5, -0.13)).toBe(false); // London
+  });
+  it('refuses a code that is no level-3 region, and one listed twice', () => {
+    const d = dir();
+    writeFileSync(join(d, 'a.txt'), '# x\nXXX\t[1] nowhere\n');
+    expect(() => loadCover(join(d, 'a.txt'))).toThrow(/not a TDWG level-3 region/);
+    writeFileSync(join(d, 'b.txt'), 'GUA\t[1] a\nGUA\t[1] b\n');
+    expect(() => loadCover(join(d, 'b.txt'))).toThrow(/listed twice/);
+  });
+  // Every polygon of the dataset lies in the cover (a polygon outside would show the cover is wrong): read where the
+  // archive is on disk (bulk\data1 is not in the repository), so on the PC and not on GitHub's runners.
+  const zip = ['bulk', '../Cultifolio v3/bulk'].map((b) => join(b, 'data1', '19-ultramafic-americas', 'geodatabase_Americas.zip')).find((f) => existsSync(f));
+  it.skipIf(!zip)('every polygon of geodatabase_Americas.zip has a point in the cover', () => {
+    const z = unzipSync(readFileSync(zip!), { filter: (f) => f.name.endsWith('serp_comb_americas.shp') });
+    const m = Object.values(z)[0];
+    const polys = polygonsOf(Buffer.from(m.buffer, m.byteOffset, m.byteLength));
+    expect(polys.length).toBeGreaterThan(1500);
+    const outside = polys.filter((p) => { for (let i = 0; i < p.xy.length; i += 2) if (inCover(p.xy[i + 1], p.xy[i])) return false; return true; });
+    expect(outside.map((p) => [p.xy[1], p.xy[0]])).toEqual([]);
+  });
+  it('counts water, ice, a glacier and a dam as no ground, by whole words', () => {
+    for (const w of ['Water', 'Ice', 'Dam', 'glacier ice']) expect(NOT_GROUND.test(w), w).toBe(true);
+    for (const r of ['non clastic siliceous sedimentary rock', 'Pumice', 'Melange', 'Amsterdam Formation', 'Icelandite']) expect(NOT_GROUND.test(r), r).toBe(false);
   });
 });

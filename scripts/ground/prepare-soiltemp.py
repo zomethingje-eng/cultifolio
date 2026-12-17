@@ -23,6 +23,8 @@ import rasterio
 from rasterio.windows import Window
 
 CELL, COLS, ROWS, NORTH, WEST, NODATA = 0.05, 7200, 3600, 90.0, -180.0, -32768
+# Below any soil temperature on Earth in either unit (the file may write its sea as a large negative fill).
+FLOOR = -1000
 
 
 def sha256(path):
@@ -61,7 +63,17 @@ def main(argv):
             print('refused: the pixels do not line up with the cells')
             return 2
         row0, col0 = int(round(row0)), int(round(col0))
-        if row0 < 0 or col0 < 0 or col0 + r.width > COLS * per or row0 + r.height > ROWS * per:
+        # A column past 180 E repeats the one at 180 W (SoilTemp's file is 43,201 columns wide): read only the columns that
+        # fall on the grid, and say how many were left. More than one cell's worth is refused.
+        width = r.width
+        if col0 + width > COLS * per:
+            extra = col0 + width - COLS * per
+            if extra >= per:
+                print(f'refused: {extra} columns past 180 E')
+                return 2
+            width -= extra
+            print(f'  {extra} column(s) past 180 E left out (the file repeats 180 W there)')
+        if row0 < 0 or col0 < 0 or row0 + r.height > ROWS * per:
             print('refused: the file reaches outside the grid')
             return 2
         if check:
@@ -72,7 +84,10 @@ def main(argv):
                 w = Window(int(rng.integers(0, r.width - side + 1)), int(rng.integers(0, r.height - side + 1)), side, side)
                 a = r.read(1, window=w, masked=True)
                 vals.append(a.compressed())
-            v = np.concatenate(vals)
+            v = np.concatenate(vals).astype('f8')
+            bad = ~np.isfinite(v)
+            print(f'  sample: {v.size} pixels, {int(bad.sum())} not finite, min {np.nanmin(v[~bad]) if (~bad).any() else None}, max {np.nanmax(v[~bad]) if (~bad).any() else None}, below -100: {int((v[~bad] < -100).sum())}')
+            v = v[~bad]
             print(f'  sample of {v.size} pixels with a value: 1st {np.percentile(v, 1):.2f}, 50th {np.percentile(v, 50):.2f}, 99th {np.percentile(v, 99):.2f}')
             print(f'  {per} pixels to a cell; the first pixel at cell row {row0 / per:g}, column {col0 / per:g}')
             return 0
@@ -89,11 +104,13 @@ def main(argv):
             if sr1 <= 0 or sr0 >= r.height:
                 continue
             a0, a1 = max(sr0, 0), min(sr1, r.height)
-            a = r.read(1, window=Window(0, a0, r.width, a1 - a0), masked=True).astype('f8')
+            a = r.read(1, window=Window(0, a0, width, a1 - a0), masked=True).astype('f8')
+            # No value where the file says none, or holds a number that is not one (NaN), or a fill below any soil's.
+            a = np.ma.masked_where(~np.isfinite(a.filled(np.nan)) | (a.filled(np.nan) < FLOOR), a)
             # Pad to whole cells, the pixels outside the file as no value.
             full = np.ma.masked_all((sr1 - sr0, COLS * per))
             c0 = col0
-            full[a0 - sr0:a1 - sr0, c0:c0 + r.width] = a
+            full[a0 - sr0:a1 - sr0, c0:c0 + width] = a
             blocks = full.reshape(band, per, COLS, per)
             mean = blocks.mean(axis=(1, 3))
             vals = np.ma.round(mean * to_tenths)

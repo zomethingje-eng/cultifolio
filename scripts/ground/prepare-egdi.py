@@ -113,7 +113,8 @@ def main(argv):
         a = np.where(a == nodata, 0, a).astype(np.uint8) if nodata is not None else a.astype(np.uint8)
     os.makedirs(out, exist_ok=True)
     a.astype(np.uint8).tofile(os.path.join(out, 'egdi-250m.u8'))
-    not_rock = [k for k, v in legend.items() if re.search(r'water|ice|glacier', v, re.I)]
+    # Whole words of the class's name as the page writes it ("siliceous" holds "ice"): NOT_GROUND in scripts/ground/maps.ts.
+    not_rock = [k for k, v in legend.items() if re.search(r'\b(water|ice|glacier|dam)\b', label(v), re.I)]
     head = {'v': 1, 'cols': int(a.shape[1]), 'rows': int(a.shape[0]), 'x0': t.c, 'y0': t.f, 'res': t.a,
             'built': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
             'source': {'file': os.path.basename(src), 'sha256': sha256(src), 'legend': os.path.basename(legend_file), 'legendSha256': sha256(legend_file)},

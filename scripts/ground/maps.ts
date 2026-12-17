@@ -80,6 +80,13 @@ export function usgsMap(dir: string): (RockMap & { label: string }) | null {
   };
 }
 
+/**
+ * A map class that is no ground: water, ice, a glacier, a dam (SGMC's own classes "Water", "Ice" and "Dam"). Whole words
+ * only: "siliceous" holds "ice" (EGDI's class 72, read as no rock by the first preparation of 17 December). The same
+ * words in scripts/ground/prepare-egdi.py.
+ */
+export const NOT_GROUND = /\b(water|ice|glacier|dam)\b/i;
+
 // ---- 18 ---------------------------------------------------------------------------------------------------------------
 
 export interface EgdiHeader extends RasterHeader {
