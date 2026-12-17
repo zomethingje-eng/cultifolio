@@ -34,7 +34,11 @@ jobs:
           # of our code ran; bsdtar is taken as it is if the image has it, and the mirror is asked three times.
           if ! command -v bsdtar >/dev/null; then
             for i in 1 2 3; do
-              sudo apt-get update -q -o Acquire::Retries=3 && sudo apt-get install -y -q -o Acquire::Retries=3 libarchive-tools && break
+              # Round 306: `apt-get update` fails whole when any one source refuses (17 December, round 301: the image's
+              # packages.microsoft.com source answered 403 on one shard of 18, three times), though Ubuntu's own archive,
+              # which holds libarchive-tools, answered. The update may fail; the install is the test.
+              sudo apt-get update -q -o Acquire::Retries=3 || echo "apt-get update did not end clean: the install is tried on the lists there are"
+              sudo apt-get install -y -q -o Acquire::Retries=3 libarchive-tools && break
               [ "$i" = 3 ] && exit 1
               sleep 30
             done
