@@ -363,7 +363,7 @@ export async function buildKewDossier(k: KewSpecies, o: KewBuildOptions): Promis
       // Round 301: the maps' fill is told the cells the climate rests on and the records in them (`o.ground`).
       const land = drawnLandOf(native, o.regions);
       const sink = o.ground;
-      const eo: EnvelopeOptions | undefined = sink ? { ...land, onUsed: (cells, cellOf) => sink({ page: pageId, cells, points: r.forClimate.map(([lat, lon], i) => ({ lat, lon, key: r.forClimateRec[i].key, rounded: r.forClimateRec[i].rounded, withheld: r.forClimateRec[i].withheld, search: r.forClimateRec[i].search, cell: cellOf(lat, lon) })) }) } : land;
+      const eo: EnvelopeOptions | undefined = sink ? { ...land, onUsed: (cells, cellOf) => sink({ page: pageId, cells, points: r.forClimate.map(([lat, lon], i) => ({ lat, lon, key: r.forClimateRec[i].key, rounded: r.forClimateRec[i].rounded, withheld: r.forClimateRec[i].withheld, values: r.forClimateRec[i].values, search: r.forClimateRec[i].search, cell: cellOf(lat, lon) })) }) } : land;
       climate = await withCoarse(withPlace(await (o.climate ?? noClimate).envelope(r.forClimate, eo), o.regions), r.forCoarse, o);
     }
     else if (r.allPts.length) climate = await withCoarse({ status: 'none', detail: noPlacedWords(r.nInRangeRecords, r.allPts.length) }, r.forCoarse, o);

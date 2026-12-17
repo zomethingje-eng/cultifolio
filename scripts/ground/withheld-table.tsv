@@ -1,0 +1,32 @@
+# Round 301: the table of withheld wordings (the reviewer's reply 13, part 1, 17 December). Each wording of
+# dataGeneralizations or informationWithheld is lower-cased and read against the two lists, the first checked first:
+#   rounded        the wording holds the pattern: the coordinates were moved or withheld; the record is left out.
+#   not the place  the wording holds the pattern and none of the first list: nothing about the place was withheld.
+# A wording in neither list is rounded. A record is kept only if every flag value it carries, in both fields, is "not the
+# place". A pattern is lower-case text held anywhere in the wording; parts joined by " + " must all be held by that same
+# wording: "location + withheld" is a wording holding both "location" and "withheld", and "location + not given" one
+# holding both "location" and "not given". No other "near" is read.
+# A line: the class, a tab, the pattern, a tab, why, a tab, the rows whose wording it decided in round 300's two files of
+# 17 December (withheld-dwca.tsv and withheld-sql.tsv), first match in this order.
+# A 0 is a pattern whose every wording an earlier one decided first (France's "floutage" wordings all also say
+# "generalized"), kept for wordings yet to come.
+rounded	generaliz	says the coordinates were generalized	10056858
+rounded	generalis	says the coordinates were generalised	90428
+rounded	floutage	French: the place was blurred	0
+rounded	obscur	says the place was obscured	34529
+rounded	rounded	says the coordinates were rounded	1987
+rounded	denatured	says the location was denatured to a grid	0
+rounded	centroid	says the point is a centroid, not the place	440908
+rounded	utm square	says the point is a UTM square	0
+rounded	grid	says the point is a grid square	0
+rounded	ifbl	the Belgian IFBL grid	509063
+rounded	mesh	says the point is a mesh square	0
+rounded	uncertainty increased	says the coordinate uncertainty was increased	2232047
+rounded	location + withheld	says a location was withheld	111058
+rounded	location + not given	says a location was not given	32314
+rounded	locality has been removed	says the locality was removed	21450
+rounded	exact location is available from	says the exact location is held elsewhere	438839
+not the place	libre acceso	Spanish: open access; nothing is withheld	1481812
+not the place	taxon initialement rattaché	TAXREF's note on a name's history, not a place	4884883
+not the place	associated ecological data	what was left out is ecological data and vouchers, not the place	44048
+not the place	authors of identifications	what was left out is the identifiers' names, not the place	74003

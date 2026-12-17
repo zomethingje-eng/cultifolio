@@ -9,7 +9,7 @@
  */
 import { join } from 'node:path';
 import type { ListEntry } from '../../src/lib/dossier/lists';
-import { groundEntries, type GroundLine, type RockMap } from '../../src/lib/dossier/ground';
+import { groundEntries, drawnLine, type GroundLine, type RockMap } from '../../src/lib/dossier/ground';
 import type { Description, ListReader, Loaded, PageEntry } from '../lists/loader';
 import { readTally } from './fill';
 import { usgsMap, egdiMap } from './maps';
@@ -35,7 +35,8 @@ const emptyCount = (): Loaded['count'] => ({ rows: 0, names: 0, how: { ipni: 0, 
 
 /** Each description's entries from the tally's lines. Pure: the names and the tally are given. */
 export function groundLoaded(ds: readonly Description[], lines: readonly GroundLine[], names: Record<string, Omit<RockMap, 'at'>>, index: readonly PageEntry[]): Loaded[] {
-  const byKey = new Map(lines.map((l) => [l.key, l]));
+  // Drawn by the table of withheld wordings (the reviewer's reply 13): the presence test is the rule nowhere.
+  const byKey = new Map(lines.map((l) => [l.key, drawnLine(l)]));
   const out = ds.map((d): Loaded => ({ id: d.card.id, entries: new Map<string, ListEntry>(), count: emptyCount(), refusedNames: [] }));
   for (const e of index) {
     const line = byKey.get(e.key);

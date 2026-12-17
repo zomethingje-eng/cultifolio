@@ -46,6 +46,8 @@ export interface GroundPoint {
   rounded: boolean;
   /** Which of the two fields is set (`WITHHELD`'s bits), so the tally counts them apart (the coordinator, 17 December). */
   withheld?: number;
+  /** The two fields' values where set, on GBIF's search path (the download's are in round 300's file): for step 2's list. */
+  values?: { dataGeneralizations?: string; informationWithheld?: string };
   /** The record came by GBIF's search (its own answer holds both fields), not from the download (round 300's file says). */
   search?: boolean;
 }
@@ -316,7 +318,20 @@ export interface GroundLine {
    * Where the page's records came from and how a rounded one was known (the coordinator, 17 December: the record says it
    * for the dry run's pages): by GBIF's search or from the download; rounded by the record's own field or by round 300's file.
    */
-  via?: { search: number; download: number; ownField: number; fromFile: number; left?: WithheldCounts };
+  via?: { search: number; download: number; ownField: number; fromFile: number; left?: WithheldCounts; classes?: { rounded: number; notPlace: number; neither: number } };
+  /**
+   * Step 2 (the reviewer's reply 13, the coordinator, 17 December): the rock maps' tallies by the table of withheld
+   * wordings (scripts/ground/withheld-table.tsv), with the records all of whose wordings are "not the place" let in (`in`
+   * of them). Written only where the fill was given the table and it let a record in; absent, the tallies by the table are
+   * the ones above, by presence. The data is drawn by the table (`drawnLine`); the tallies by presence are kept beside it.
+   */
+  byTable?: { in: number; rock?: Record<string, RockTally>; hit?: Record<string, HitTally> };
+}
+
+/** The line as it is drawn: its tallies by the table of withheld wordings where the fill made them, else by presence. */
+export function drawnLine(line: GroundLine): GroundLine {
+  if (!line.byTable) return line;
+  return { ...line, rock: { ...line.rock, ...line.byTable.rock }, hit: { ...line.hit, ...line.byTable.hit } };
 }
 
 /**
