@@ -10,8 +10,8 @@
  *    rest of the tree on 3f5bea0e), 3d FAILED held and landed in Chromium (Greenhouse aria-pressed "false", the panel
  *    on Nothing, the retry the same); with the fix it passes in Chromium and Firefox.
  * 3e (the coordinator's point of 17 December): the year section does not move as its code arrives (Chromium's
- *    layout-shift entries). Passes held and landed in Chromium on the fix (0 shift); Firefox has no layout-shift entries
- *    and skips it. Not run on the code before the fix.
+ *    layout-shift entries). Passes held and landed in Chromium on the fix (0 shift); Firefox has no layout-shift entries,
+ *    so it is tagged @chromium. Not run on the code before the fix.
  * 1. Condition 1, a tap is never lost: a press on "Table" (a tap on the phone) and an arrow key on the month slider,
  *    made while the chunk is held, each act when it lands. ("Show in my months" is not among them: the server's markup
  *    does not hold the switch, which appears once the page knows the reader's hemisphere, so it cannot be pressed early.)
@@ -31,6 +31,7 @@
  * send before the panel's code was dropped). Each is recorded in the round's record.
  */
 import { test, expect, type Page, type Route, type TestInfo } from '@playwright/test';
+import { chromiumOnly } from './helpers/engines';
 import { gzipSync } from 'node:zlib';
 import { readFileSync } from 'node:fs';
 import { inject, type Row } from './helpers/inject';
@@ -218,7 +219,7 @@ for (const held of [true, false]) {
   // prop that redrew what the server drew would move the page as the code arrives. The arrival's `effects` count is not
   // held anywhere (each part's measuring effects write to it); this holds the page still instead: no layout shift from a
   // node inside the year section, from the start to two frames after the last arrival, with no plant on the device.
-  test(`r299a 3e: the year section does not move when its code arrives, ${when}`, async ({ page }) => {
+  test(`r299a 3e: the year section does not move when its code arrives, ${when}`, chromiumOnly('layout-shift entries are Chromium\'s'), async ({ page }) => {
     await page.addInitScript(() => {
       const w = globalThis as unknown as { __yshift: number };
       w.__yshift = 0;
@@ -229,7 +230,6 @@ for (const held of [true, false]) {
         }
       }).observe({ type: 'layout-shift', buffered: true });
     });
-    test.skip(test.info().project.name.includes('firefox') || test.info().project.name.includes('webkit'), 'layout-shift entries are Chromium\'s');
     if (held) { const h = await hold(page); await page.goto(SLUG); await h.asked; await startedHeld(page); } // the late parts held, on purpose: the page has started; its ready mark waits for them
     else { await page.goto(SLUG); }
     await ready(page);
