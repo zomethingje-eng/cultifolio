@@ -22,12 +22,14 @@
  * notes, quotations only; under 3, nothing. Up to two quotations, each linked to its record.
  */
 
-export type Group = 'rock' | 'soil material' | 'microsite' | 'growth form';
-export const GROUPS: readonly Group[] = ['rock', 'soil material', 'microsite', 'growth form'];
+export type Group = 'rock' | 'soil material' | 'microsite' | 'growth form' | 'leave out';
+export const GROUPS: readonly Group[] = ['rock', 'soil material', 'microsite', 'growth form', 'leave out'];
+/** Version 1.1's group whose hit leaves the record out of the count ("cultivated"): never counted, never quoted. */
+export const LEAVE_OUT: Group = 'leave out';
 
 /** One row of the list, as its CSV gives it. */
 export interface WordRow {
-  id: string; term: string; group: Group; lang: string; pattern: string; match: 'word' | 'phrase'; endings: string; gap: number; gap_deny: string;
+  id: string; term: string; group: Group; lang: string; pattern: string; field: string; match: 'word' | 'phrase'; endings: string; gap: number; gap_deny: string;
   generic: boolean; consumes: boolean; require_capital: boolean; skip_if_capital: boolean; accents: 'fold' | 'exact'; not_after: string; not_before: string;
 }
 
@@ -37,8 +39,12 @@ export interface WordSettings {
   fold: { extra: Record<string, string> };
   negation: { window_before: number; window_after: number; portuguese_field: { markers: string[] }; before: Record<string, string[]>; before_adjacent_only: string[]; after: Record<string, string[]> };
   place_names: { particles: string[]; geographic_after: string[]; geographic_before: string[] };
-  organism_words: { after: string[] };
-  man_made: { after: string[]; before: string[] };
+  organism_words: { after: string[]; applies_to?: string[] };
+  man_made: { after: string[]; before: string[]; road_ground?: string[] };
+  /** Version 1.1: a plant's name is not a habitat word; the build gives Kew's genera, the tests their own ten. */
+  binomial?: { ranks: string[]; genera_for_tests: string[] };
+  /** Version 1.1: a field with two or more labels is a form. */
+  form_fields?: string;
   terms: Array<{ term: string; group: Group }>;
 }
 
@@ -63,7 +69,7 @@ export function parseCsv(text: string): Array<Record<string, string>> {
 
 export function wordRows(csv: string): WordRow[] {
   return parseCsv(csv).map((r) => ({
-    id: r.id, term: r.term, group: r.group as Group, lang: r.lang, pattern: r.pattern, match: r.match as WordRow['match'], endings: r.endings, gap: Number(r.gap || 0), gap_deny: r.gap_deny,
+    id: r.id, term: r.term, group: r.group as Group, lang: r.lang, pattern: r.pattern, field: r.field ?? '', match: r.match as WordRow['match'], endings: r.endings, gap: Number(r.gap || 0), gap_deny: r.gap_deny,
     generic: r.generic === 'yes', consumes: r.consumes === 'yes', require_capital: r.require_capital === 'yes', skip_if_capital: r.skip_if_capital === 'yes', accents: r.accents === 'exact' ? 'exact' : 'fold', not_after: r.not_after, not_before: r.not_before
   }));
 }
@@ -73,16 +79,18 @@ const LETTERS = /\p{L}+/gu;
 const tokensOf = (s: string) => s.match(LETTERS) ?? [];
 const isCap = (w: string) => /^[\p{Lu}\p{Lt}]/u.test(w);
 const HARD = /[.;:!?,()[\]/\n]/;
-const SENT = /[.!?;\n]/;
+const SENT = /[.!?;:\n]/;
+const FORM_LABEL = /[\p{L}\p{N}_]:\s/gu;
+const EPITHET_LANGS = new Set(['es', 'pt', 'la']);
 const SPACED_DASH = /\s[-–—]\s/;
 
-export type SkipReason = 'inside a consuming phrase' | 'capital required' | 'capitalised' | 'not after' | 'not before' | 'question mark' | 'negated' | 'organism name' | 'man-made' | 'geographic name (a)' | 'geographic name (b)' | 'geographic name (c)' | 'geographic name (d)';
+export type SkipReason = 'inside a consuming phrase' | 'capital required' | 'capitalised' | 'not after' | 'not before' | 'question mark' | 'negated' | 'plant name' | 'organism name' | 'man-made' | 'geographic name (a)' | 'geographic name (b)' | 'geographic name (c)' | 'geographic name (d)';
 /** A row that hit a field: the term, the row, the words as written. */
 export interface FieldHit { term: string; row: WordRow; words: string }
 export interface Skip { term: string; row: WordRow; reason: SkipReason; words: string }
 
-interface Tok { w: string; f: string; x: string; clause: number; first: boolean; hy: boolean; cap: boolean; q: boolean }
-type Form = { row: WordRow; toks: string[] };
+interface Tok { w: string; f: string; x: string; clause: number; first: boolean; hy: boolean; cap: boolean; q: boolean; gap: string; acc: boolean; lc: boolean }
+type Form = { row: WordRow; toks: string[]; written: string[] };
 
 export class Matcher {
   readonly version: string;
@@ -90,21 +98,23 @@ export class Matcher {
   private index = new Map<string, Form[]>();
   private negB: Set<string>; private negA: Set<string>; private negAdj: Set<string>;
   private pt: Set<string>; private particles: string[][];
-  private geoA: Set<string>; private geoB: Set<string>; private org: Set<string>; private mmA: Set<string>; private mmB: Set<string>;
+  private geoA: Set<string>; private geoB: Set<string>; private org: Set<string>; private orgOn: Set<string> | null; private mmA: Set<string>; private mmB: Set<string>; private roadOk: Set<string>;
+  private ranks: Set<string>; private genera: Set<string>;
   private groupOf: Map<string, Group>; private genericTerms: Set<string>;
   private notAfter = new Map<WordRow, Set<string>>(); private notBefore = new Map<WordRow, Set<string>>(); private deny = new Map<WordRow, Set<string>>();
 
-  constructor(rows: WordRow[], private s: WordSettings) {
+  constructor(rows: WordRow[], private s: WordSettings, genera?: Iterable<string>) {
     this.version = s.version;
     this.rows = rows;
     const set = (xs: Iterable<string>) => new Set([...xs].map((x) => this.fold(x)));
     for (const r of rows) {
       const ends = r.endings !== '' ? r.endings.split('|') : [''];
       for (const e of ends) {
-        const toks = tokensOf(r.pattern + e).map((t) => (r.accents === 'exact' ? lower(t) : this.fold(t)));
+        const written = tokensOf(r.pattern + e).map(lower);
+        const toks = written.map((t) => (r.accents === 'exact' ? t : this.fold(t)));
         if (!toks.length) continue;
         const k = `${r.accents === 'exact' ? 'x' : 'f'}:${toks[0]}`;
-        this.index.set(k, [...(this.index.get(k) ?? []), { row: r, toks }]);
+        this.index.set(k, [...(this.index.get(k) ?? []), { row: r, toks, written }]);
       }
       this.notAfter.set(r, set(r.not_after.split('|').filter(Boolean)));
       this.notBefore.set(r, set(r.not_before.split('|').filter(Boolean)));
@@ -114,11 +124,15 @@ export class Matcher {
     this.negA = set(Object.values(s.negation.after).flat());
     this.negAdj = set(s.negation.before_adjacent_only);
     // A field looks Portuguese when it holds a marker or a word of a row whose language is pt alone.
-    const ptRows = rows.filter((r) => r.lang === 'pt' && r.match === 'word').flatMap((r) => (r.endings !== '' ? r.endings.split('|') : ['']).map((e) => r.pattern + e)).flatMap(tokensOf).map((t) => this.fold(t));
+    const ptRows = rows.filter((r) => r.lang === 'pt' && r.match === 'word' && r.group !== LEAVE_OUT).flatMap((r) => (r.endings !== '' ? r.endings.split('|') : ['']).map((e) => r.pattern + e)).flatMap(tokensOf).map((t) => this.fold(t));
     this.pt = new Set([...set(s.negation.portuguese_field.markers), ...ptRows]);
     this.particles = s.place_names.particles.map((p) => tokensOf(this.fold(p)));
     this.geoA = set(s.place_names.geographic_after); this.geoB = set(s.place_names.geographic_before);
     this.org = set(s.organism_words.after); this.mmA = set(s.man_made.after); this.mmB = set(s.man_made.before);
+    this.orgOn = s.organism_words.applies_to ? set(s.organism_words.applies_to) : null;
+    this.roadOk = set(s.man_made.road_ground ?? []);
+    this.ranks = set(s.binomial?.ranks ?? []);
+    this.genera = new Set(genera ?? s.binomial?.genera_for_tests ?? []);
     this.groupOf = new Map(s.terms.map((t) => [t.term, t.group]));
     this.genericTerms = new Set(rows.filter((r) => r.generic).map((r) => r.term));
   }
@@ -130,6 +144,23 @@ export class Matcher {
     return x.normalize('NFD').replace(/\p{Mn}/gu, '');
   }
 
+  /** A word's letters as [base, accented?], the extra letters counted as accented (version 1.1's fold rule). */
+  private letters(s: string): Array<[string, boolean]> {
+    const out: Array<[string, boolean]> = [];
+    for (const ch of lower(s)) {
+      const ex = this.s.fold.extra[ch];
+      if (ex) for (const c of ex) out.push([c, true]);
+      else { const d = ch.normalize('NFD'); out.push([d[0], d.length > 1]); }
+    }
+    return out;
+  }
+
+  /** An accent may be missing from a note, never added: every accented letter of the token is accented in the pattern. */
+  private accentOk(token: string, pattern: string): boolean {
+    const t = this.letters(token), p = this.letters(pattern);
+    return t.length === p.length && t.every((a, k) => a[0] === p[k][0] && (p[k][1] || !a[1]));
+  }
+
   private tokenize(text: string): Tok[] {
     const out: Tok[] = [];
     let clause = 0, first = true, pos = 0;
@@ -138,31 +169,35 @@ export class Matcher {
       if (HARD.test(gap) || SPACED_DASH.test(gap)) clause++;
       if (SENT.test(gap)) first = true;
       const w = m[0];
-      out.push({ w, f: this.fold(w), x: lower(w), clause, first, hy: gap === '-', cap: isCap(w), q: text[m.index! + w.length] === '?' });
+      out.push({ w, f: this.fold(w), x: lower(w), clause, first, hy: gap === '-', cap: isCap(w), q: text[m.index! + w.length] === '?', gap, acc: this.letters(w).some(([, a]) => a), lc: w === w.toLowerCase() });
       first = false; pos = m.index! + w.length;
     }
     return out;
   }
 
   /** One field's hits and skips. */
-  matchField(raw: string): { hits: FieldHit[]; skips: Skip[] } {
+  matchField(raw: string, field = 'habitat'): { hits: FieldHit[]; skips: Skip[] } {
     const text = raw.normalize('NFC');
     const tk = this.tokenize(text);
     const letters = [...text].filter((c) => /\p{L}/u.test(c));
     const capsField = letters.length > 0 && letters.filter((c) => /\p{Lu}/u.test(c)).length / letters.length > 0.6;
     const ptField = tk.some((t) => this.pt.has(t.f));
+    const formField = (text.match(FORM_LABEL) ?? []).length >= 2;
     const cands: Array<{ i: number; j: number; row: WordRow; idx: number[] }> = [];
     tk.forEach((t, i) => {
       for (const [exact, key] of [[false, t.f], [true, t.x]] as const) {
-        for (const { row, toks } of this.index.get(`${exact ? 'x' : 'f'}:${key}`) ?? []) {
+        for (const { row, toks, written } of this.index.get(`${exact ? 'x' : 'f'}:${key}`) ?? []) {
+          if (row.field && row.field !== field) continue;
+          const tokOk = (n: number, w: number) => (exact ? tk[n].x === toks[w] : tk[n].f === toks[w] && this.accentOk(tk[n].w, written[w]));
+          if (!tokOk(i, 0)) continue;
           const idx = [i]; let k = i, ok = true;
           const deny = this.deny.get(row)!;
-          for (const want of toks.slice(1)) {
+          for (let w = 1; w < toks.length; w++) {
             let found: number | null = null;
             for (let step = 1; step <= row.gap + 1; step++) {
               const n = k + step;
               if (n >= tk.length || tk[n].clause !== t.clause) break;
-              if ((exact ? tk[n].x : tk[n].f) === want) { found = n; break; }
+              if (tokOk(n, w)) { found = n; break; }
               if (deny.has(tk[n].f)) break;
             }
             if (found === null) { ok = false; break; }
@@ -197,10 +232,20 @@ export class Matcher {
       if (!neg && same(i, i - 1) && this.negAdj.has(tk[i - 1].f)) neg = true;
       if (!neg && same(j, j + 1) && this.negA.has(tk[j + 1].f)) neg = true;
       if (neg) { skip('negated'); continue; }
-      if (idx.length === 1) {
+      if (idx.length === 1 && row.group !== LEAVE_OUT) {
         const nx = same(i, i + 1) ? tk[i + 1] : null, pv = same(i, i - 1) ? tk[i - 1] : null;
-        if (nx && this.org.has(nx.f)) { skip('organism name'); continue; }
-        if (nx && this.mmA.has(nx.f)) { skip('man-made'); continue; }
+        if (this.genera.size || this.ranks.size) {
+          // A plant's name (1.1): a lower-case, unaccented hit of an es, pt or la row right after a genus, an initial or a rank.
+          if (row.lang.split('+').every((l) => EPITHET_LANGS.has(l)) && t.lc && !t.acc && i > 0) {
+            const b = tk[i - 1], g = t.gap;
+            if ((g === ' ' && this.genera.has(b.w)) || (g === '. ' && b.w.length === 1 && b.cap) || ((g === ' ' || g === '. ') && this.ranks.has(b.f))) { skip('plant name'); continue; }
+          }
+        }
+        if (nx && (!this.orgOn || this.orgOn.has(t.f)) && this.org.has(nx.f)) { skip('organism name'); continue; }
+        if (nx && this.mmA.has(nx.f)) {
+          const n2 = same(j, j + 2) ? tk[j + 2] : null;
+          if (!(nx.f === 'road' && n2 && this.roadOk.has(n2.f))) { skip('man-made'); continue; }
+        }
         const beforeIs = (ws: Set<string>, needCap: boolean) => {
           const opts: number[] = pv ? [i - 1] : [];
           for (const p of this.particles) {
@@ -211,8 +256,8 @@ export class Matcher {
         };
         if (beforeIs(this.mmB, false)) { skip('man-made'); continue; }
         if (nx?.cap && this.geoA.has(nx.f)) { skip('geographic name (a)'); continue; }
-        if (beforeIs(this.geoB, true)) { skip('geographic name (b)'); continue; }
-        if (!capsField && t.cap) {
+        if (t.cap && beforeIs(this.geoB, true)) { skip('geographic name (b)'); continue; }
+        if (!capsField && !formField && t.cap) {
           if (!t.first && nx?.cap && !nx.hy && !hitTokens.has(i + 1)) { skip('geographic name (c)'); continue; }
           const specificRock = row.group === 'rock' && !row.generic;
           if (pv?.cap && !t.hy && !hitTokens.has(i - 1) && !specificRock && (!pv.first || !row.lang.split('+').includes('de'))) { skip('geographic name (d)'); continue; }
@@ -227,20 +272,23 @@ export class Matcher {
    * A record's terms: each field read on its own, then one hit a term (its first, in field order), and a generic term
    * given way where another term of its group was hit in the record.
    */
-  matchRecord<F extends { field: string; text: string }>(fields: readonly F[]): { terms: Map<string, FieldHit & F>; skips: Array<Skip & F> } {
+  matchRecord<F extends { field: string; text: string }>(fields: readonly F[]): { terms: Map<string, FieldHit & F>; skips: Array<Skip & F>; leftOut: Map<string, FieldHit & F> } {
     const terms = new Map<string, FieldHit & F>();
     const skips: Array<Skip & F> = [];
     for (const f of fields) {
       if (!f.text) continue;
-      const r = this.matchField(f.text);
+      const r = this.matchField(f.text, f.field);
       for (const h of r.hits) if (!terms.has(h.term)) terms.set(h.term, { ...f, ...h });
       for (const s of r.skips) skips.push({ ...f, ...s });
     }
+    // A record that hits a term of "leave out" counts for nothing and is never quoted (1.1).
+    const leftOut = new Map([...terms].filter(([t]) => this.groupOf.get(t) === LEAVE_OUT));
+    if (leftOut.size) return { terms: new Map(), skips, leftOut };
     for (const g of GROUPS) {
       const inGroup = [...terms.keys()].filter((t) => this.groupOf.get(t) === g);
       if (inGroup.some((t) => !this.genericTerms.has(t))) for (const t of inGroup) if (this.genericTerms.has(t)) terms.delete(t);
     }
-    return { terms, skips };
+    return { terms, skips, leftOut };
   }
 
   /** The terms a note gives, as the list's test file states them. */
@@ -250,8 +298,8 @@ export class Matcher {
 }
 
 /** The list's two files' contents. */
-export function matcherOf(csv: string, settingsJson: string): Matcher {
-  return new Matcher(wordRows(csv), JSON.parse(settingsJson) as WordSettings);
+export function matcherOf(csv: string, settingsJson: string, genera?: Iterable<string>): Matcher {
+  return new Matcher(wordRows(csv), JSON.parse(settingsJson) as WordSettings, genera);
 }
 
 // ---------------------------------------------------------------------------------------------- the page's words
@@ -259,34 +307,83 @@ export function matcherOf(csv: string, settingsJson: string): Matcher {
 /** The credit under the line (reply 11, part 6). */
 export const habitatCredit = (version: string) => `Counted by a fixed word list, version ${version}. A note can mention more than one. Notes are in the collectors' words.`;
 
-/** A term is named on the line only from this many records. */
+/** A term is named on the line only from this many records (reply 11) and at least this share of the notes (reply 14, 4.2). */
 export const TERM_FLOOR = 3;
+export const TERM_SHARE = 0.1;
+/** A quotation's length in characters (reply 14, 4.3). */
+export const QUOTE_MIN = 20, QUOTE_MAX = 240;
 
-/** "Of {n} wild records with a habitat note, {k} mention {term}, {j} {term} and {i} {term}." Null when no term has three. */
+/** The terms the line may name: three records and a tenth of the notes, three at most, in the order given. */
+export function namedTerms(n: number, counts: ReadonlyArray<{ term: string; k: number }>): Array<{ term: string; k: number }> {
+  return counts.filter((c) => c.k >= TERM_FLOOR && c.k >= TERM_SHARE * n).slice(0, 3);
+}
+
+/** "Of {n} wild records with a habitat note, {k} mention {term}, {j} {term} and {i} {term}." Null when no term is named. */
 export function habitatLine(n: number, counts: ReadonlyArray<{ term: string; k: number }>): string | null {
-  const named = counts.filter((c) => c.k >= TERM_FLOOR).slice(0, 3);
+  const named = namedTerms(n, counts);
   if (!named.length) return null;
   const rest = named.slice(1).map((c) => `${c.k} ${c.term}`);
   const tail = rest.length ? (rest.length === 1 ? ` and ${rest[0]}` : `, ${rest[0]} and ${rest[1]}`) : '';
   return `Of ${n} wild records with a habitat note, ${named[0].k} mention ${named[0].term}${tail}.`;
 }
 
-/** The section's closed line and the index fact: "limestone in 31 of 39 notes". */
-export const habitatFact = (n: number, top: { term: string; k: number } | undefined) => (top && top.k >= TERM_FLOOR ? `${top.term} in ${top.k} of ${n} notes` : null);
+/** The section's closed line and the index fact: "limestone in 31 of 39 notes", or "{n} habitat notes" where no term is named. */
+export const habitatFact = (n: number, top: { term: string; k: number } | undefined) => (top && namedTerms(n, [top]).length ? `${top.term} in ${top.k} of ${n} notes` : `${n} habitat notes`);
+
+/** Where no term is in a tenth of the notes, the quotations stand alone over this (reply 14, 4.2). */
+export const habitatUnnamed = (n: number) => `${n} notes read; no term of the word list is in a tenth of them.`;
 
 /** The foot's reason where the notes are too few: "habitat notes (2 on its open wild records; 3 are needed)". */
 export const habitatFootReason = (n: number) => `habitat notes (${n === 0 ? 'none' : n} on its open wild records; 3 are needed)`;
 
+const LINK = /https?:\/\/|www\.|\.(?:com|org|net)\b/i;
+const MARKUP = /<\/?[a-z][^>]*>|&[a-z]+;|&#\d+;/i;
+const FORM = /[\p{L}\p{N}_]:\s/gu;
+/** A field may be quoted: 20 to 240 characters, no link, no markup, not a line of a form (two labels or more). */
+export function quotable(text: string): boolean {
+  const t = text.trim();
+  return t.length >= QUOTE_MIN && t.length <= QUOTE_MAX && !LINK.test(t) && !MARKUP.test(t) && (t.match(FORM) ?? []).length < 2;
+}
+
+/** One field of a counted record that might be quoted, with the terms its own words hit. */
+export interface QuoteCandidate { field: string; text: string; gbifID: string; link: string; collector: string; terms: readonly string[] }
 export interface Quotation { words: string; field: string; link: string; gbifID: string }
+
+const who = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+/**
+ * Up to two quotations (reply 14, 4.3): from the habitat field before the other two, quotable, each holding a named term
+ * where the line names terms (else any counted term), from two different collectors, the shortest that qualifies first.
+ */
+export function pickQuotations(cands: readonly QuoteCandidate[], need: readonly string[] | null): Quotation[] {
+  const ok = cands
+    .filter((c) => quotable(c.text) && (need ? c.terms.some((t) => need.includes(t)) : c.terms.length > 0))
+    .sort((a, b) => (a.field === 'habitat' ? 0 : 1) - (b.field === 'habitat' ? 0 : 1) || a.text.trim().length - b.text.trim().length || (Number(a.gbifID) || 0) - (Number(b.gbifID) || 0));
+  const first = ok[0];
+  if (!first) return [];
+  const second = ok.find((c) => c.gbifID !== first.gbifID && who(c.collector) !== who(first.collector));
+  return [first, ...(second ? [second] : [])].map((c) => ({ words: c.text.trim(), field: c.field, link: c.link, gbifID: c.gbifID }));
+}
+
 export type PageHabitat =
   | { state: 'nothing'; n: number; foot: string }
   | { state: 'quotations'; n: number; quotations: Quotation[]; credit: string }
-  | { state: 'line'; n: number; line: string | null; fact: string | null; counts: Array<{ term: string; k: number }>; quotations: Quotation[]; credit: string };
+  | { state: 'unnamed'; n: number; fact: string; counts: Array<{ term: string; k: number }>; quotations: Quotation[]; credit: string }
+  | { state: 'line'; n: number; line: string; fact: string; counts: Array<{ term: string; k: number }>; quotations: Quotation[]; credit: string };
 
-/** One collection's counted terms: a term once, from the first of its records (by id) that has it. */
-export interface CollectionTerms { gbifIDs: string[]; terms: Map<string, { hit: FieldHit; field: string; text: string; gbifID: string; link: string }> }
+/**
+ * One counted collection on a page (left-out records and repeats of a dataset's text already taken away): its terms, a
+ * term once from the first of its records (by id) that has it, and its fields that might be quoted.
+ */
+export interface CollectionTerms {
+  gbifIDs: string[];
+  terms: Map<string, { hit: FieldHit; field: string; text: string; gbifID: string; link: string }>;
+  quotes: QuoteCandidate[];
+}
 
-/** A page's words from its collections: the state, the line, the commonest terms first, up to two quotations. */
+/**
+ * A page's words from its counted collections: under 3 nothing (the foot's reason); 3 to 9 quotations only; 10 or more
+ * the line where a term is in three records and a tenth of the notes, else the quotations over "{n} notes read; …".
+ */
 export function pageHabitat(cols: CollectionTerms[], version: string, termOrder: readonly string[]): PageHabitat {
   const n = cols.length;
   if (n < 3) return { state: 'nothing', n, foot: habitatFootReason(n) };
@@ -294,14 +391,10 @@ export function pageHabitat(cols: CollectionTerms[], version: string, termOrder:
   for (const c of cols) for (const t of c.terms.keys()) tally.set(t, (tally.get(t) ?? 0) + 1);
   const pos = (t: string) => { const i = termOrder.indexOf(t); return i < 0 ? termOrder.length : i; };
   const counts = [...tally].map(([term, k]) => ({ term, k })).sort((a, b) => b.k - a.k || pos(a.term) - pos(b.term));
-  const quotations: Quotation[] = [];
-  for (const { term } of counts) {
-    if (quotations.length >= 2) break;
-    const c = cols.find((x) => x.terms.has(term) && !quotations.some((q) => x.gbifIDs.includes(q.gbifID)));
-    const got = c?.terms.get(term);
-    if (got) quotations.push({ words: got.text, field: got.field, link: got.link, gbifID: got.gbifID });
-  }
+  const cands = cols.flatMap((c) => c.quotes);
   const credit = habitatCredit(version);
-  if (n < 10) return { state: 'quotations', n, quotations, credit };
-  return { state: 'line', n, line: habitatLine(n, counts), fact: habitatFact(n, counts[0]), counts, quotations, credit };
+  if (n < 10) return { state: 'quotations', n, quotations: pickQuotations(cands, null), credit };
+  const named = namedTerms(n, counts);
+  if (!named.length) return { state: 'unnamed', n, fact: habitatFact(n, undefined), counts, quotations: pickQuotations(cands, null), credit: habitatUnnamed(n) };
+  return { state: 'line', n, line: habitatLine(n, counts)!, fact: habitatFact(n, counts[0]), counts, quotations: pickQuotations(cands, named.map((c) => c.term)), credit };
 }

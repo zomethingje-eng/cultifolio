@@ -89,3 +89,38 @@ keys (13 files, 150 tests) pass unchanged.
 
 The first gigabyte's measure, the full pass of both sources and the pilot wait for the coordinator's word and the PC
 lease; their counts, sizes and files are reported when run. The pilot's files go to the hand-off folder.
+
+## Version 1.1 (the reviewer's reply 14, 17 December)
+
+The pilot's hand check: 285 of 300 right, the bar with nothing to spare, and "bog" wrong on four, so version 1 does not
+go to a build. The reviewer's version 1.1 is in `scripts/lists/habitat-words/` beside version 1, each file his as
+written, with its line in `log.json`. The matcher now follows 1.1 (match.py, his reference, read and not run):
+
+- an accent may be missing from a note, never added (Danish "bøg" is not "bog", Swedish "gräva" not "grava");
+- a plant's name is not a habitat word (`binomial`): a lower-case, unaccented hit of an es, pt or la row right after a
+  genus, an initial and a full stop, or a rank word; the genera are Kew's, as the corpus's index names them (each page's
+  first word), and the tests' own ten in the unit tests;
+- the group "leave out" (cultivated, 59 rows): a record that hits it counts for nothing and is never quoted; negation
+  applies; a row's `field` limits it to that field ("garden" in the habitat field only);
+- forms (two labels or more) turn place-name rules (c) and (d) off; a colon begins a sentence; rule (b) needs a
+  capitalised hit; a road cut or road bank is ground; the organism rule applies to its 17 nouns only;
+- `not_after` and `not_before` inside the clause, as this round already read them.
+
+It passes all 193 test notes, each its own unit test, and version 1's 144 still pass by the same code on version 1's
+files. The page's words follow reply 14, part 4: a term is named only from three records and a tenth of the notes;
+where none is, the quotations stand alone over "{n} notes read; no term of the word list is in a tenth of them." and
+the index fact is "{n} habitat notes"; quotations from the habitat field first, 20 to 240 characters, no link, markup or
+form line, never from a record left out, each holding a named term where the line names terms, two different
+collectors, the shortest first.
+
+The pilot now reads a page's records as the build reads them (`readRecords` in build.ts, its order and its functions):
+no point, not read; within 1 km of a botanic garden, herbarium or zoo (`PlaceIndex.near` over
+`scripts/institutions.txt`), not read; at a dataset's default point unless placed to within 10 km
+(`scripts/default-points.txt`), not read; outside Kew's native range (`rangeTest` over the page's native regions and
+`scripts/tdwg3-shapes.json`, the point to three decimals, the country and state), not read; a page the build did not
+range-test reads every record with a point. coverage.md counts what each rule took out. Then the same text from the same
+dataset counts once on a page. The notes file gains four columns for this, `datasetKey`, `countryCode`,
+`stateProvince` and `coordinateUncertaintyInMeters` (both sources hold them), so both passes run again, under new tags
+beside the old files; the withheld file's columns are unchanged, so its rows and hash should be too. The
+pilot adds `dataset-texts-40.tsv`, `left-out.tsv` and, given version 1's folder, `v1-mistakes.md`: version 1's 15
+wrong hits and the 19 wrong skips the reviewer named, each read again by 1.1.

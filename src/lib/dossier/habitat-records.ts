@@ -23,7 +23,10 @@ import { licenceTag } from '../core/licence';
 export const HABITAT_FIELDS = [
   'gbifID', 'speciesKey', 'taxonKey', 'acceptedTaxonKey', 'basisOfRecord', 'license', 'establishmentMeans', 'degreeOfEstablishment',
   'habitat', 'occurrenceRemarks', 'fieldNotes', 'recordedBy', 'recordNumber', 'eventDate', 'institutionCode', 'catalogNumber',
-  'decimalLatitude', 'decimalLongitude', 'informationWithheld', 'dataGeneralizations'
+  'decimalLatitude', 'decimalLongitude', 'informationWithheld', 'dataGeneralizations',
+  // Version 1.1 (the reviewer's reply 14): the dataset, for "the same text from the same dataset counts once", and the
+  // country and state the build's range test reads (rangeTest, build.ts), and the uncertainty its default-point rule reads.
+  'datasetKey', 'countryCode', 'stateProvince', 'coordinateUncertaintyInMeters'
 ] as const;
 export type HabitatField = (typeof HABITAT_FIELDS)[number];
 /** The note fields, in the order a note is shown. Never locality. */
@@ -109,7 +112,7 @@ export function pagesOf(r: Pick<Record<HabitatField, string>, 'speciesKey' | 'ta
 /** A field as one cell: tabs and line breaks as spaces (the words otherwise as written). */
 const cell = (s: string) => s.replace(/[\t\r\n]+/g, ' ');
 
-export const NOTES_HEADER = ['gbifID', 'page', 'license', 'basisOfRecord', ...NOTE_FIELDS, 'recordedBy', 'recordNumber', 'eventDate', 'institutionCode', 'catalogNumber', 'decimalLatitude', 'decimalLongitude', 'link'] as const;
+export const NOTES_HEADER = ['gbifID', 'page', 'license', 'basisOfRecord', ...NOTE_FIELDS, 'recordedBy', 'recordNumber', 'eventDate', 'institutionCode', 'catalogNumber', 'decimalLatitude', 'decimalLongitude', 'link', 'datasetKey', 'countryCode', 'stateProvince', 'coordinateUncertaintyInMeters'] as const;
 export const WITHHELD_HEADER = ['gbifID', 'page', 'field', 'value'] as const;
 export const recordLink = (id: string) => `https://www.gbif.org/occurrence/${id}`;
 
@@ -122,7 +125,7 @@ export function rowsOf(r: Record<HabitatField, string>, pages: readonly string[]
     if (r[f]) for (const p of pages) withheld.push([r.gbifID, p, f, cell(r[f])].join('\t'));
   const why: Why | undefined = !isWild(r) ? 'not wild' : !isOpenRecord(r.license) ? 'not CC0 or CC BY' : !NOTE_FIELDS.some((f) => r[f]) ? 'no note' : undefined;
   if (why) return { notes: [], withheld, why };
-  const notes = pages.map((p) => [r.gbifID, p, r.license, r.basisOfRecord, ...NOTE_FIELDS.map((f) => cell(r[f])), cell(r.recordedBy), cell(r.recordNumber), cell(r.eventDate), cell(r.institutionCode), cell(r.catalogNumber), r.decimalLatitude, r.decimalLongitude, recordLink(r.gbifID)].join('\t'));
+  const notes = pages.map((p) => [r.gbifID, p, r.license, r.basisOfRecord, ...NOTE_FIELDS.map((f) => cell(r[f])), cell(r.recordedBy), cell(r.recordNumber), cell(r.eventDate), cell(r.institutionCode), cell(r.catalogNumber), r.decimalLatitude, r.decimalLongitude, recordLink(r.gbifID), r.datasetKey, r.countryCode, cell(r.stateProvince), r.coordinateUncertaintyInMeters].join('\t'));
   return { notes, withheld };
 }
 
