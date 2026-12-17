@@ -76,13 +76,13 @@ where a plant grows wild); the reviewer's files name each reason's rule in the l
 
 ## Tests
 
-r300a (174 unit tests, made-up rows and a zip made by the test; no archive or page read): the column map for a DWCA and
+r300a (175 unit tests, made-up rows and a zip made by the test; no archive or page read): the column map for a DWCA and
 an SQL header; locality never read; licence and wild; a record's pages by own key, other key, exceptions and keys under
 another; the two files; one collection; the 144 test notes, one test each; a record once a term across fields and
 languages; the generic rule across fields; skips logged with their reasons; the page's three states, the line with one
 to three terms and the floor of three, the credit, the fact and the foot; the pass on a DWCA zip and an SQL zip giving
 the same rows, and its byte limit; the 300's draw, the skips' draw, the pilot over a collection; the list's files agree
-with their version and the log; the pass's source and .done line; the clause question's note. All FAILED on 27396b7d (none of the modules exists). The tests of OccIndex and the extra
+with their version and the log; the pass's source and .done line; the clause question's note; the ten pages for the owner. All FAILED on 27396b7d (none of the modules exists). The tests of OccIndex and the extra
 keys (13 files, 150 tests) pass unchanged.
 
 ## Not done here

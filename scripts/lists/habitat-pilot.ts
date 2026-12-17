@@ -128,3 +128,23 @@ export function pilot(rows: Iterable<NoteRow>, pages: ReadonlyMap<string, string
 export function outputHead(m: Matcher, seed: number): string[] {
   return [`# word list version ${m.version} (scripts/lists/habitat-words/, ${m.rows.length} rows); seed ${seed}; the 300: ${SAMPLE.perGenus} from each genus, then ${SAMPLE.nonEnglish} from rows with no English, the rest at random from all hits; the bar: 285 of 300 right and no term wrong on more than three of its sampled hits`];
 }
+
+export const TEN_PAGES_MARK = 'word list version 1, before the reviewer\'s hand check';
+/**
+ * Ten pages' habitat-notes words as a page would read them, for the owner's reading: five with a line, three with
+ * quotations only, two with the foot's reason, drawn by the seed (fewer where a state has fewer pages).
+ */
+export function tenPages(pageRows: readonly PageRow[], seed: number): string[] {
+  const r = rng(seed + 3);
+  const pick = (state: PageHabitat['state'], n: number) => shuffle(pageRows.filter((p) => p.habitat.state === state && (state !== 'line' || (p.habitat.state === 'line' && p.habitat.line))), r).slice(0, n);
+  const out = [`# Ten pages' habitat notes (${TEN_PAGES_MARK})`, ''];
+  for (const p of [...pick('line', 5), ...pick('quotations', 3), ...pick('nothing', 2)]) {
+    const h = p.habitat;
+    out.push(`## *${p.name}* (${p.page})`, '');
+    if (h.state === 'nothing') { out.push(`Not shown. The section's foot: "${h.foot}"`, ''); continue; }
+    if (h.state === 'line') out.push(h.line!, '', `Index fact: "${h.fact ?? ''}"`, '');
+    for (const q of h.quotations) out.push(`> ${q.words} ([record](${q.link}), ${q.field})`, '');
+    out.push(`*${h.credit}*`, '');
+  }
+  return out;
+}

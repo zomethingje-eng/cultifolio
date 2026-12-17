@@ -35,7 +35,7 @@ import { columnMap, pick, isWild, isOpenRecord, pageMap, pagesOf, rowsOf, noteRo
 import { matcherOf, parseCsv, pageHabitat, habitatLine, habitatFact, habitatFootReason, habitatCredit, type CollectionTerms, type WordSettings } from '../../src/lib/dossier/habitat-words';
 import { memberStream, zipEntries } from '../../scripts/lists/zip-member';
 import { pass, sourceOf, fileDigest, doneLine } from '../../scripts/lists/habitat-pass';
-import { pilot, sampleHits, sampleSkips, outputHead, PILOT_GENERA, CLAUSE_QUESTION, RULE_IN_LIST, type PilotHit, type PilotSkip } from '../../scripts/lists/habitat-pilot';
+import { pilot, sampleHits, sampleSkips, outputHead, PILOT_GENERA, CLAUSE_QUESTION, RULE_IN_LIST, tenPages, TEN_PAGES_MARK, type PilotHit, type PilotSkip } from '../../scripts/lists/habitat-pilot';
 
 const DWCA = ['gbifID', 'license', 'locality', 'institutionCode', 'catalogNumber', 'basisOfRecord', 'recordNumber', 'recordedBy', 'establishmentMeans', 'degreeOfEstablishment', 'occurrenceRemarks', 'eventDate', 'habitat', 'fieldNotes', 'decimalLatitude', 'decimalLongitude', 'informationWithheld', 'dataGeneralizations', 'taxonKey', 'acceptedTaxonKey', 'speciesKey'];
 type Rec = Partial<Record<HabitatField | 'locality', string>>;
@@ -276,5 +276,15 @@ describe('r300a 8: the pass and the pilot', () => {
     expect(terms(note)).toEqual(['saline or alkali ground']);
     expect(M.matchField('brak water').skips.map((x) => [x.row.id, x.reason])).toEqual([['W0716', 'not before']]);
     expect(RULE_IN_LIST['geographic name (c)']).toBe('place_names, rule (c)');
+  });
+  it("ten pages for the owner: five lines, three quotations only, two foot reasons, marked before the hand check", () => {
+    const hab = (state: string, i: number) => state === 'nothing' ? { state: 'nothing' as const, n: 2, foot: habitatFootReason(2) } : state === 'quotations' ? { state: 'quotations' as const, n: 4, credit: habitatCredit('1'), quotations: [{ words: `q${i}`, field: 'habitat', link: `https://www.gbif.org/occurrence/${i}`, gbifID: String(i) }] } : { state: 'line' as const, n: 12, line: `Of 12 wild records with a habitat note, 5 mention limestone.`, fact: 'limestone in 5 of 12 notes', counts: [], quotations: [], credit: habitatCredit('1') };
+    const rows = ['line', 'quotations', 'nothing'].flatMap((st) => Array.from({ length: 7 }, (_, i) => ({ genus: 'Aloe', page: `k${st}${i}`, name: `Aloe ${st}${i}`, records: 1, collections: 1, withHit: 1, habitat: hab(st, i) })));
+    const md = tenPages(rows, 300);
+    expect(md[0]).toBe(`# Ten pages' habitat notes (${TEN_PAGES_MARK})`);
+    expect(TEN_PAGES_MARK).toBe("word list version 1, before the reviewer's hand check");
+    const heads = md.filter((l) => l.startsWith('## '));
+    expect(heads.map((h) => /Aloe (line|quotations|nothing)/.exec(h)![1])).toEqual(['line', 'line', 'line', 'line', 'line', 'quotations', 'quotations', 'quotations', 'nothing', 'nothing']);
+    expect(md).toContain('Not shown. The section\'s foot: "habitat notes (2 on its open wild records; 3 are needed)"');
   });
 });

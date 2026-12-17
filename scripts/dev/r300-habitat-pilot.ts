@@ -11,12 +11,13 @@
  *   skips-100.tsv     skips at random across the reasons, with the note
  *   unmatched-100.tsv notes that matched nothing, at random
  *   hits-by-row.tsv   every row of the list with its counted hits in the 12 genera
+ *   ten-pages.md      ten pages' words as a page would read them (five lines, three quotations only, two foot reasons)
  */
 import { readFileSync, writeFileSync, mkdirSync, createReadStream } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { noteRow, NOTES_HEADER, type NoteRow } from '../../src/lib/dossier/habitat-records';
 import { matcherOf } from '../../src/lib/dossier/habitat-words';
-import { pilot, outputHead, PILOT_GENERA, RULE_IN_LIST, CLAUSE_QUESTION } from '../lists/habitat-pilot';
+import { pilot, outputHead, PILOT_GENERA, RULE_IN_LIST, CLAUSE_QUESTION, tenPages } from '../lists/habitat-pilot';
 import type { SkipReason } from '../../src/lib/dossier/habitat-words';
 
 const args = process.argv.slice(2);
@@ -63,4 +64,5 @@ writeFileSync(`${outDir}/hits-300.tsv`, head + tsv([['#', 'right? (y/n)', 'recor
 writeFileSync(`${outDir}/skips-100.tsv`, head + tsv([['#', 'reason', 'rule in the list', 'record', 'field', 'note', 'term', 'row', 'words', 'genus', 'page'], ...p.skipSample.map((s, i) => [i + 1, s.reason, RULE_IN_LIST[s.reason as SkipReason], s.link, s.field, s.note, s.term, s.rowId, s.words, s.genus, s.page])]));
 writeFileSync(`${outDir}/unmatched-100.tsv`, head + tsv([['#', 'record', 'field', 'note', 'genus', 'page'], ...p.unmatchedSample.map((u, i) => [i + 1, u.link, u.field, u.note, u.genus, u.page])]));
 writeFileSync(`${outDir}/hits-by-row.tsv`, head + tsv([['row', 'term', 'group', 'language', 'pattern', 'endings', 'counted hits'], ...m.rows.map((r) => [r.id, r.term, r.group, r.lang, r.pattern, r.endings, p.byRow.get(r.id) ?? 0])]));
+writeFileSync(`${outDir}/ten-pages.md`, head + tenPages(p.pageRows, seed).join('\n'));
 console.log(`r300: ${pages.size} pilot pages, ${rows.length} note rows; ${p.hits.length} counted hits, ${p.sample.length} sampled; ${p.skips.length} skips; ${p.unmatched.length} unmatched notes; ${outDir}`);
