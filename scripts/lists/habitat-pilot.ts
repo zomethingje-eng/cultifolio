@@ -22,7 +22,7 @@ export const RULE_IN_LIST: Record<SkipReason, string> = {
   'inside a consuming phrase': 'row column consumes', 'capital required': 'row column require_capital', capitalised: 'row column skip_if_capital; place_names.skip_if_capital',
   'not after': 'row column not_after', 'not before': 'row column not_before', 'question mark': 'question_mark', negated: 'negation',
   'plant name': 'binomial', 'organism name': 'organism_words', 'man-made': 'man_made',
-  'geographic name (a)': 'place_names, rule (a)', 'geographic name (b)': 'place_names, rule (b)', 'geographic name (c)': 'place_names, rule (c)', 'geographic name (d)': 'place_names, rule (d)'
+  'geographic name (a)': 'place_names, rule (a)', 'geographic name (b)': 'place_names, rule (b)', 'geographic name (c)': 'place_names, rule (c)', 'geographic name (d)': 'place_names, rule (d)', 'geographic name (e)': 'place_names, rule (e)'
 };
 
 /**
@@ -140,7 +140,7 @@ export function pilot(rows: Iterable<NoteRow>, pages: ReadonlyMap<string, string
       const quotes: QuoteCandidate[] = records.flatMap((r) => NOTE_FIELDS.filter((f) => r[f]).map((f) => ({ field: f, text: r[f], gbifID: r.gbifID, link: r.link, collector: r.recordedBy, terms: [...new Set(m.matchField(r[f], f).hits.map((h) => h.term).filter((t) => terms.has(t)))] })));
       cols.push({ gbifIDs: records.map((r) => r.gbifID), terms, quotes });
     }
-    pageRows.push({ genus, page, name, records: all.length, inRange: read.length, repeats: read.length - rs.length, leftOut: left, collections: cols.length, withHit: cols.filter((c) => c.terms.size).length, habitat: pageHabitat(cols, m.version, termOrder) });
+    pageRows.push({ genus, page, name, records: all.length, inRange: read.length, repeats: read.length - rs.length, leftOut: left, collections: cols.length, withHit: cols.filter((c) => c.terms.size).length, habitat: pageHabitat(cols, m.version, termOrder, m.inLine) });
   }
   const names = [...pages.values()];
   const sum = (ps: PageRow[], k: 'records' | 'inRange' | 'repeats' | 'leftOut' | 'collections' | 'withHit') => ps.reduce((a, p) => a + p[k], 0);

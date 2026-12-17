@@ -48,6 +48,8 @@ const DIR = 'scripts/lists/habitat-words/';
 const M = matcherOf(readFileSync(`${DIR}habitat-words-v1.csv`, 'utf8'), readFileSync(`${DIR}habitat-words-v1.json`, 'utf8'));
 /** Version 1.1, the reviewer's of reply 14; the plant's-name rule takes the tests' own ten genera (the settings' genera_for_tests). */
 const M11 = matcherOf(readFileSync(`${DIR}habitat-words-v1.1.csv`, 'utf8'), readFileSync(`${DIR}habitat-words-v1.1.json`, 'utf8'));
+/** Version 1.2, the reviewer's of reply 19: the list the build uses. */
+const M12 = matcherOf(readFileSync(`${DIR}habitat-words-v1.2.csv`, 'utf8'), readFileSync(`${DIR}habitat-words-v1.2.json`, 'utf8'));
 const terms = (note: string) => M.termsOf(note);
 
 describe('r300a 1: the column map; locality never read', () => {
@@ -199,6 +201,30 @@ describe("r300a 6b: version 1.1's 193 test notes (reply 14), each by its field, 
   });
 });
 
+describe("r300a 6c: version 1.2's 203 test notes (reply 19), and what 1.2 adds", () => {
+  const tests = parseCsv(readFileSync(`${DIR}habitat-words-v1.2-tests.csv`, 'utf8'));
+  it('the test file holds 203 notes', () => expect(tests).toHaveLength(203));
+  it.each(tests.map((t) => [t.id, t.field, t.note, t.terms, t.left_out] as const))('%s (%s): %j gives %j, left out %j', (_id, field, note, want, left) => {
+    const r = M12.matchRecord([{ field, text: note }]);
+    expect([...r.terms.keys()].sort()).toEqual(want.split('|').filter(Boolean).sort());
+    expect([...r.leftOut.keys()].sort()).toEqual(left.split('|').filter(Boolean).sort());
+  });
+  it('rule (e): "Boulder, Colorado" is a place; a named rock before a comma is not; a "?" before a word skips it', () => {
+    expect(M12.matchField('Herbarium of the University of Colorado; Boulder, Colorado').skips.map((x) => x.reason)).toContain('geographic name (e)');
+    expect(M12.termsOf('(?sandstone)')).toEqual([]);
+    expect(M12.termsOf('Greenriver Shale Formation')).toEqual(['shale']);
+  });
+  it('an "ignore" phrase takes its words and counts nothing', () => {
+    expect(M12.termsOf('Brejo de Altitude')).toEqual([]);
+  });
+  it("the line in each term's in_line words; the index fact by the term", () => {
+    expect(M12.inLine.get('rocky ground')).toBe('rocky ground');
+    const line = habitatLine(73, [{ term: 'rocky ground', k: 20 }, { term: 'sand', k: 11 }, { term: 'road cut', k: 9 }], M12.inLine);
+    expect(line).toBe(`Of 73 wild records with a habitat note, 20 mention rocky ground, 11 sand and 9 ${M12.inLine.get('road cut')}.`);
+    expect(habitatLine(11, [{ term: 'epiphyte', k: 3 }], M12.inLine)).toBe(`Of 11 wild records with a habitat note, 3 mention ${M12.inLine.get('epiphyte')}.`);
+  });
+});
+
 describe("r300a 7: the page's words (reply 11, part 6; reply 14, part 4)", () => {
   const quote = (id: number, t: string, who = `Collector ${id}`, field = 'habitat', text = `Open slope with ${t} at note ${id}`): QuoteCandidate => ({ field, text, gbifID: String(id), link: `https://www.gbif.org/occurrence/${id}`, collector: who, terms: t ? [t] : [] });
   const col = (id: number, ts: string[], q = ts.map((t) => quote(id, t))): CollectionTerms => ({ gbifIDs: [String(id)], terms: new Map(ts.map((t) => [t, { hit: { term: t, row: M.rows[0], words: t }, field: 'habitat', text: `Open slope with ${t} at note ${id}`, gbifID: String(id), link: `https://www.gbif.org/occurrence/${id}` }])), quotes: q });
@@ -347,6 +373,12 @@ describe('r300a 8: the pass and the pilot', () => {
     const known11 = new Set(s11.terms.map((t) => t.term));
     expect(M11.rows.filter((r) => !known11.has(r.term))).toEqual([]);
     expect(M11.rows.filter((r) => r.group === 'leave out').map((r) => r.term)).toEqual(Array(59).fill('cultivated'));
+    const s12 = JSON.parse(readFileSync(`${DIR}habitat-words-v1.2.json`, 'utf8')) as WordSettings;
+    expect(s12.version).toBe('1.2');
+    expect(log.find((l) => l.version === '1.2')).toMatchObject({ date: s12.date, files: ['habitat-words-v1.2.csv', 'habitat-words-v1.2.json', 'habitat-words-v1.2-tests.csv'] });
+    expect(M12.rows).toHaveLength(1311);
+    expect(M12.rows.filter((r) => !new Set(s12.terms.map((t) => t.term)).has(r.term))).toEqual([]);
+    expect(s12.terms.every((t) => t.in_line)).toBe(true);
   });
   it("the pass's source: the archive's day and key from its download.json, else the key from the zip's name", () => {
     const dj = JSON.stringify({ key: '0038605-260928105237408', doi: '10.15468/dl.x', created: '2026-10-21T10:00:00.000+00:00' });

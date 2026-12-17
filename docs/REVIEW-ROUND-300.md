@@ -124,3 +124,17 @@ dataset counts once on a page. The notes file gains four columns for this, `data
 beside the old files; the withheld file's columns are unchanged, so its rows and hash should be too. The
 pilot adds `dataset-texts-40.tsv`, `left-out.tsv` and, given version 1's folder, `v1-mistakes.md`: version 1's 15
 wrong hits and the 19 wrong skips the reviewer named, each read again by 1.1.
+
+## Version 1.2 (the reviewer's reply 19, 17 December)
+
+The second pilot (1.1, seed 301) passed: 295 of 300 right, no term wrong more than once. Version 1.2 goes to the build,
+for two things that should not wait (a place-name rule for "Boulder, Colorado", an imaging stamp the repeated-text rule
+cannot fold, and the words a page prints) and three small mends. It is in `scripts/lists/habitat-words/` beside 1 and
+1.1, his files as written, with its line in `log.json`. The matcher adds, to the reference script (read, not run):
+place-name rule (e), a capitalised hit that is not a named rock, then a comma and a capitalised word that is no hit and
+no label; a question mark before a word skips it; the plant's-name rule takes any white space; a named rock stands
+before the settings' formation words in rule (c); the group "ignore", whose phrases take their words and count nothing.
+Rule (e) and the question mark before a word apply to lists of version 1.2 and after, so each version still reads its
+own tests as written. The line takes each term's `in_line` words after "mention" ("20 mention rocky ground, 11 sand and
+9 a road cut"); the index fact keeps the term. No third pilot: 1.2 runs on the same 12 genera for the "boulder" row's
+count before and after, the five lines judged wrong read again, and the ten pages (`v1.2-check.md`, `ten-pages.md`).

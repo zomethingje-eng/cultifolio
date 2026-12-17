@@ -3,7 +3,7 @@
  *
  *   npx tsx scripts/dev/r300-habitat-pilot.ts --notes bulk/data1-counts/habitat/notes-dwca.tsv [--notes <another>]
  *       --out <dir> [--list-dir scripts/lists/habitat-words] [--version 1.1] [--pages static/s/v3] [--seed 301]
- *       [--v1 <version 1's pilot folder>]
+ *       [--v1 <version 1's pilot folder>] [--before <the 1.1 pilot's folder> --lines 18,43,125,249,264]
  *
  * Version 1.1 (the reviewer's reply 14): a page reads only its wild records inside Kew's native range, by the build's own
  * rangeTest over the page's native regions and scripts/tdwg3-shapes.json (a page the build did not range-test keeps all);
@@ -20,6 +20,7 @@
  *   ten-pages.md      ten pages' words as a page would read them (five lines, three quotations only, two foot reasons)
  *   dataset-texts-40.tsv the 40 commonest pairs of dataset and text, with their records, pages and genera
  *   left-out.tsv      every record left out as cultivated, with its note
+ *   v1.2-check.md     with --before: the "boulder" rows before and after, and the named lines read again
  *   v1-mistakes.md    with --v1: version 1's 15 wrong hits and the skips the reviewer named wrong, each read again
  */
 import { readFileSync, writeFileSync, mkdirSync, createReadStream } from 'node:fs';
@@ -132,5 +133,28 @@ if (v1) {
     `Version 1's 15 wrong hits (reply 14, part 1): **${hitLines.filter((x) => x.changed).length} of 15 no longer counted.** The skips he named wrong (reply 14, part 2, and the version 1.1 note: 19 of his about 25; the other six he did not name by line): **${skipLines.filter((x) => x.changed).length} of 19 now counted.**`, '',
     '## The 15 wrong hits', '', '| Line | Term | Note | Now |', '|---:|---|---|---|', ...hitLines.map((x) => `| ${x.n} | ${x.r[5]} | ${x.r[4].replace(/\|/g, '/')} | ${x.v} |`), '',
     '## The 19 wrong skips named', '', '| Line | Reason then | Term | Note | Now |', '|---:|---|---|---|---|', ...skipLines.map((x) => `| ${x.n} | ${x.r[1]} | ${x.r[6]} | ${x.r[5].replace(/\|/g, '/')} | ${x.v} |`), ''].join('\n'));
+}
+// Version 1.2's check (reply 19): with --before <the 1.1 pilot's folder> and --lines, the "boulder" rows' counted hits
+// before and after, and the named lines of the earlier hits-300.tsv, each read again.
+const before = opt('--before');
+if (before) {
+  const lineNos = (opt('--lines', '') ?? '').split(',').filter(Boolean).map(Number);
+  const table = (f: string) => readFileSync(`${before}/${f}`, 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).slice(1).map((l) => l.split('\t'));
+  // Rows matched across versions by language, pattern and endings (a row's id can move between versions).
+  const oldByRow = new Map(table('hits-by-row.tsv').map((r) => [`${r[3]}|${r[4]}|${r[5]}`, r]));
+  const boulder = m.rows.filter((r) => /^boulder/i.test(r.pattern));
+  const hits11 = table('hits-300.tsv');
+  const again = (field: string, note: string, term: string) => {
+    const g = m.matchRecord([{ field, text: note }]);
+    const named = term === 'rock, kind not given' ? 'rocky ground' : term;
+    const skip = g.skips.find((x) => x.term === named);
+    return g.leftOut.size ? 'left out as cultivated' : g.terms.has(named) ? 'counted' : skip ? `not counted (${skip.reason})` : `not counted (${[...g.terms.keys()].join(', ') || 'no term'})`;
+  };
+  writeFileSync(`${outDir}/v1.2-check.md`, [head, "# Version 1.2's check (reply 19)", '',
+    '## The "boulder" rows, counted hits in the 12 genera', '', '| Row | Term | Pattern | Endings | Version 1.1 | Version 1.2 |', '|---|---|---|---|---:|---:|',
+    ...boulder.map((r) => { const o = oldByRow.get(`${r.lang}|${r.pattern}|${r.endings}`); return `| ${r.id} | ${r.term} | ${r.pattern} | ${r.endings} | ${o ? o[o.length - 1] : '(no row)'} | ${p.byRow.get(r.id) ?? 0} |`; }), '',
+    `Version 1.2's pilot: ${p.skips.filter((x) => x.reason === 'geographic name (e)').length} skips by rule (e) in all, ${p.skips.filter((x) => x.reason === 'geographic name (e)' && /^boulder/i.test(x.words)).length} of them "Boulder".`, '',
+    "## The five lines of 1.1's hits-300.tsv the reviewer judged wrong, read again", '', '| Line | Term then | Note | Now |', '|---:|---|---|---|',
+    ...lineNos.map((n) => { const r = hits11.find((x) => x[0] === String(n)); return r ? `| ${n} | ${r[5]} | ${r[4].replace(/\|/g, '/')} | ${again(r[3], r[4], r[5])} |` : `| ${n} | | (no such line) | |`; }), ''].join('\n'));
 }
 console.log(`r300: ${pages.size} pilot pages, ${rows.length} note rows (${t.inRange} in range); ${p.hits.length} counted hits, ${p.sample.length} sampled; ${p.skips.length} skips; ${p.unmatched.length} unmatched notes; ${t.leftOut} collections left out; ${outDir}`);
