@@ -22,11 +22,18 @@
  *   not matched  0: a row of the source names this plant by a name the rule does not take; never shown as none (rule 2)
  *   not asked    1: the page is outside what the source covers, or has no Kew name to match by; and every page that is
  *                not in the shard at all (it joined the index after the read)
- * Round 297 adds what the first sources needed, which is none of the four: a page the source does hold, of which it
- * states only what the card leaves undrawn (the source's default class: "free-standing", "non-geophyte", a plant the
- * list of Brazil gives as exotic there). Stored as 2 and drawn as nothing, whatever the card says of none: it is not
- * none (the source lists the plant), not "not matched" (the name was taken) and not "not asked". And a reason: a number
- * from 10 up is "not matched" or "not asked" with why (`LIST_WHY`), for the page's own list of what was asked.
+ * Round 297 adds a fifth, which the first sources needed (the reviewer's reply 12, 1d): not shown. A page the source
+ * does hold, of which nothing is drawn: it states only what the card leaves undrawn (the source's default class:
+ * "free-standing", "non-geophyte", a plant the list of Brazil gives as exotic there), or its entry holds a term the
+ * site has no words for, or the source has it under two names whose entries differ. Drawn as nothing, whatever the
+ * card says of none: it is not none (the source lists the plant), not "not matched" (the name was taken) and not "not
+ * asked". And a reason: a number from 10 up is a state with why (`LIST_WHY`, or the card's own words), for the page's
+ * own list of what was asked.
+ *
+ * The name rule (the owner's ruling of 17 December 2026, which changes D28 for a list that writes no author): a bare
+ * name that fits two species is taken for the page whose own accepted name it is, where every other species holds the
+ * words only as a synonym. A page matched that way says so in its line of the closed list, and its entry is marked
+ * (`LIST_BY_ACCEPTED`, or a not-shown reason moved up by `LIST_ACCEPTED_SHIFT`).
  *
  * Round 297 also takes the reviewer's reply 11 (17 December 2026) for where a row stands and how it reads. A source
  * that holds no entry of a page, a name not matched and a page not asked draw nothing where the row would be; the
@@ -59,6 +66,12 @@ export const LIST_SETS_READ: readonly ListSet[] = ['open'];
 export type ListSection = 'what' | 'wild' | 'life' | 'traits' | 'cold' | 'names' | 'asked' | 'ground';
 export type ListDrawn = Readonly<Record<ListSection, 'drawn' | 'not yet drawn'>>;
 export const LIST_SECTIONS: ListDrawn = { what: 'drawn', wild: 'drawn', life: 'not yet drawn', traits: 'not yet drawn', cold: 'not yet drawn', names: 'not yet drawn', asked: 'not yet drawn', ground: 'not yet drawn' };
+/**
+ * Whether a table of spots keeps the reviewer's condition for the short credits (reply 12, point 12; the owner's
+ * ruling of 17 December 2026): no row is drawn in any spot unless "Lists asked for this page" is drawn with it. A row
+ * names its source in a few words; the closed list is where the page says what each list gave and what it did not.
+ */
+export const sectionsSound = (drawn: ListDrawn): boolean => drawn.asked === 'drawn' || (Object.keys(drawn) as ListSection[]).every((s) => s === 'asked' || drawn[s] !== 'drawn');
 /** Every spot drawn: for a test, and for the session that builds a spot before the round that ships it. */
 export const LIST_SECTIONS_ALL: ListDrawn = { what: 'drawn', wild: 'drawn', life: 'drawn', traits: 'drawn', cold: 'drawn', names: 'drawn', asked: 'drawn', ground: 'drawn' };
 /**
@@ -168,6 +181,12 @@ export interface ListRowSpec {
    * `{words>/path}` to a page of the site. Without it: the full credit.
    */
   credit?: string;
+  /**
+   * Another credit for a row whose words are of another form: `words` is a pattern (a regular expression) the row's
+   * words are tried against, `credit` the credit where they fit ("by Kew's areas and continents" on a row that counts
+   * its areas by continent).
+   */
+  creditFor?: { words: string; credit: string };
 }
 
 /** A source's words in "Lists asked for this page" (reply 11, part 5). */
@@ -176,29 +195,42 @@ export interface ListAsked {
   name?: string;
   /** Why a page outside what the source covers was not asked, after "not asked: ": "the list covers monocots only". */
   covers?: string;
-  /** What is said of a page the source holds with nothing drawn: "listed as free-standing, which draws no line". */
-  quiet?: string;
+  /**
+   * Why nothing is drawn on a page the source holds, after "not shown: ": "the list gives it as free-standing". A source
+   * with more than one such reason gives them in a list, and its reader says which by its place (`ListReader.quiet`).
+   */
+  quiet?: string | readonly string[];
 }
 
 /**
- * 0: not matched. 1: not asked. 2: held by the source, which states of it only what the card leaves undrawn. 10 to 19:
- * not matched, and why; 20 to 29: not asked, and why (`LIST_WHY`). A string: taken, the words the source states, a part
- * a line where the source draws more than one row.
+ * 0: not matched. 1: not asked. 2: not shown, no reason kept. 10 to 19: not matched, and why; 20 to 29: not asked, and
+ * why; 30 to 39: not shown, and why (`LIST_WHY`; 30 to 35 are the card's own reasons, `ListAsked.quiet`, by their
+ * place); 40 to 49: 30 to 39 of a page matched by its accepted name (`LIST_ACCEPTED_SHIFT`). A string: taken, the words
+ * the source states, a part a line where the source draws more than one row; with `LIST_BY_ACCEPTED` before them
+ * where the page was matched by its accepted name.
  */
 export type ListEntry = string | number;
-/** Why a page is not matched (10 to 19) or not asked (20 to 29), as "Lists asked for this page" says it. `{covers}` is the card's. */
+/** Why a page is not matched (10, 11), not asked (20 to 29) or not shown (36, 37), as "Lists asked for this page" says it. `{covers}` is the card's. */
 export const LIST_WHY: Readonly<Record<number, string>> = {
   10: 'it fits two species in Kew’s list',
   11: 'the list has it under a name Kew gives as a synonym, which the name rule does not take',
-  12: 'its entry holds a term the site has no words for',
-  13: 'the list has it under two names whose entries differ',
   20: '{covers}',
   21: 'the page has no Kew name to match by',
   22: 'its places could not be read again in this pass',
-  23: 'every record at its places has rounded coordinates'
+  23: 'every record at its places has rounded coordinates',
+  36: 'the list has it under two names whose entries differ',
+  37: 'its entry holds a term the site has no words for'
 };
-export const NOT_MATCHED = { twoSpecies: 10, synonym: 11, notWorded: 12, twoEntries: 13 } as const;
+export const NOT_MATCHED = { twoSpecies: 10, synonym: 11 } as const;
 export const NOT_ASKED = { outside: 20, noKewName: 21, placesNotRead: 22, roundedOnly: 23 } as const;
+/** Not shown: `own` and the five after it are the card's own reasons, in their order; the last two are any source's. */
+export const NOT_SHOWN = { own: 30, twoEntries: 36, notWorded: 37 } as const;
+/** Before the words of an entry taken by the page's accepted name, where the same words are a synonym of another species. */
+export const LIST_BY_ACCEPTED = '\t';
+/** Added to a not-shown reason (30 to 39) of a page matched that way. */
+export const LIST_ACCEPTED_SHIFT = 10;
+/** What the closed list says of such a page (the owner's condition, 17 December 2026). */
+export const LIST_ACCEPTED_WORDS = 'matched by its accepted name; the same words are also an older name of another species';
 
 /** The read the site serves for one set: which build, the day it read the files, how many shards, and each source's version. */
 export interface ListNow { v: 1; set: ListSet; read: string; day: string; shards: number; sources: Array<{ id: string; version: string }> }
@@ -231,7 +263,7 @@ export function isListShard(x: unknown, now: ListNow): x is ListShard {
   return !!x && typeof x === 'object' && s.v === 1 && s.set === now.set && s.read === now.read && !!s.pages && typeof s.pages === 'object' && !Array.isArray(s.pages);
 }
 
-const isEntry = (x: unknown): x is ListEntry => x === 0 || x === 1 || x === 2 || (typeof x === 'number' && Number.isInteger(x) && x >= 10 && x <= 29) || (typeof x === 'string' && x.length > 0);
+const isEntry = (x: unknown): x is ListEntry => x === 0 || x === 1 || x === 2 || (typeof x === 'number' && Number.isInteger(x) && x >= 10 && x <= 49) || (typeof x === 'string' && x.length > 0 && x !== LIST_BY_ACCEPTED);
 
 /** What a card must be before a build takes it or a page draws it; the reasons it is not, none where it is. */
 export function cardFaults(c: ListCard, drawn: ListDrawn = LIST_SECTIONS): string[] {
@@ -252,6 +284,7 @@ export function cardFaults(c: ListCard, drawn: ListDrawn = LIST_SECTIONS): strin
     if (AS_LINES.has(r.section) && (r.form ?? 'words') !== 'words') out.push(`a row of the form "${r.form}" in "${r.section}": a line holds words only`);
     if (r.key !== undefined && !ID.test(r.key)) out.push(`a row's key "${r.key}" is not lower-case words joined by hyphens`);
     if (r.credit !== undefined && creditFaults(r.credit)) out.push(`a row's credit "${r.credit}" is not words with {linked words} or {words>/a-page-of-the-site}`);
+    if (r.creditFor !== undefined && (creditFaults(r.creditFor.credit) || !patternOf(r.creditFor.words))) out.push(`a row's second credit "${r.creditFor.credit}" for words like "${r.creditFor.words}" is not a credit and a pattern`);
   }
   if (new Set(specs.map((r) => r.key ?? '')).size !== specs.length) out.push('two rows of the source have one id');
   for (const k of ['label', 'name', 'part', 'source', 'credit', 'version', 'licence'] as const) if (!c[k]?.trim()) out.push(`no ${k}`);
@@ -277,7 +310,7 @@ export function rowSpecs(c: ListCard): readonly ListRowSpec[] {
 /** What the species page's server reads for one set: the cards it may draw, the read, and the page's entries (null: the page is not in the read). */
 export interface ListShown { cards: readonly ListCard[]; now: ListNow; entries: Record<string, ListEntry> | null }
 
-export type ListState = 'taken' | 'none' | 'not-matched' | 'not-asked' | 'quiet';
+export type ListState = 'taken' | 'none' | 'not-matched' | 'not-shown' | 'not-asked';
 export interface ListRow {
   /** The card's id, with the row's key where the source draws more than one. */
   id: string; section: ListSection; label: string; state: ListState; text: string;
@@ -292,24 +325,29 @@ export interface ListRow {
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 export const listDayWords = (iso: string): string => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso); return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : iso; };
 
-/** One page's state for one source, from what the shard holds of it; `why` where the shard says why (`LIST_WHY`). */
-export function listState(entries: Record<string, ListEntry> | null, id: string): { state: ListState; fact?: string; why?: number } {
+/**
+ * One page's state for one source, from what the shard holds of it; `why` where the shard says why (`LIST_WHY`, or the
+ * card's own reason); `accepted` where the page was matched by its accepted name, the words being a synonym elsewhere.
+ */
+export function listState(entries: Record<string, ListEntry> | null, id: string): { state: ListState; fact?: string; why?: number; accepted?: true } {
   if (!entries) return { state: 'not-asked' };
   const e: unknown = Object.prototype.hasOwnProperty.call(entries, id) ? entries[id] : undefined;
   if (e === undefined) return { state: 'none' };
   if (!isEntry(e)) return { state: 'not-asked' }; // an entry of a shape this code does not know: never read as a fact or as none
-  if (typeof e === 'string') return { state: 'taken', fact: e };
+  if (typeof e === 'string') return e.startsWith(LIST_BY_ACCEPTED) ? { state: 'taken', fact: e.slice(LIST_BY_ACCEPTED.length), accepted: true } : { state: 'taken', fact: e };
   if (e === 0) return { state: 'not-matched' };
   if (e === 1) return { state: 'not-asked' };
-  if (e === 2) return { state: 'quiet' };
-  return e < 20 ? { state: 'not-matched', why: e } : { state: 'not-asked', why: e };
+  if (e === 2) return { state: 'not-shown' };
+  if (e < 20) return { state: 'not-matched', why: e };
+  if (e < 30) return { state: 'not-asked', why: e };
+  return e < 40 ? { state: 'not-shown', why: e } : { state: 'not-shown', why: e - LIST_ACCEPTED_SHIFT, accepted: true };
 }
 
 /**
  * The rows a page draws, by their `order` and then in the cards' own order. A page that takes a fact draws each row of
  * the source that has words. A page that takes none draws a row only where the card says what none reads as, and then
  * each of the other states in its own words: not matched is never the card's words for none (rule 2). A page the source
- * holds and says nothing drawn of (2) draws no row at all. `drawn`: the spots the page has (`LIST_SECTIONS`).
+ * holds and shows nothing of draws no row at all. `drawn`: the spots the page has (`LIST_SECTIONS`).
  */
 export function listRows(s: ListShown | null, drawn: ListDrawn = LIST_SECTIONS): ListRow[] {
   if (!s) return [];
@@ -317,7 +355,7 @@ export function listRows(s: ListShown | null, drawn: ListDrawn = LIST_SECTIONS):
   for (const card of cardsShown(s.cards, s.now, drawn)) {
     const { state, fact } = listState(s.entries, card.id);
     const specs = rowSpecs(card);
-    const row = (spec: ListRowSpec, text: string, fact = text): ListRow => ({ id: card.id + (spec.key ? `-${spec.key}` : ''), section: spec.section, label: spec.label, state, text, fact, form: spec.form ?? 'words', credit: spec.credit ?? null, order: spec.order, card, day: s.now.day });
+    const row = (spec: ListRowSpec, text: string, fact = text): ListRow => ({ id: card.id + (spec.key ? `-${spec.key}` : ''), section: spec.section, label: spec.label, state, text, fact, form: spec.form ?? 'words', credit: (spec.creditFor && patternOf(spec.creditFor.words)?.test(text) ? spec.creditFor.credit : spec.credit) ?? null, order: spec.order, card, day: s.now.day });
     if (state === 'taken') {
       const parts = fact!.split('\n');
       for (const spec of specs) {
@@ -326,7 +364,7 @@ export function listRows(s: ListShown | null, drawn: ListDrawn = LIST_SECTIONS):
       }
       continue;
     }
-    if (state === 'quiet' || !card.none) continue;
+    if (state === 'not-shown' || !card.none) continue;
     let text: string;
     if (state === 'none') text = card.none;
     else if (state === 'not-matched') text = `not matched: ${card.credit} lists this plant under a name the site's name rule does not take, so nothing is read from it here`;
@@ -341,6 +379,11 @@ export function listRows(s: ListShown | null, drawn: ListDrawn = LIST_SECTIONS):
 /** `{words}` or `{words>/a-page-of-the-site}` in a row's credit. */
 const CREDIT_LINK = /\{([^{}>]+)(?:>(\/[^{}\s"<>]*))?\}/g;
 const creditFaults = (t: string): boolean => !t.trim() || /[{}]/.test(t.replace(CREDIT_LINK, ''));
+/** A row's pattern of words (`ListRowSpec.creditFor`) as a regular expression; null where it is none. */
+function patternOf(words: string): RegExp | null {
+  if (typeof words !== 'string' || !words) return null;
+  try { return new RegExp(words); } catch { return null; }
+}
 
 /**
  * The credit as markup, every word escaped. A row's own credit is the reviewer's words for it, the linked words leading
@@ -410,9 +453,9 @@ export function listRowHtml(r: ListRow, page: ListPage = { lifeform: null, wildP
     return `<br><span id="${id}">${said}</span>`;
   }
   // A line: the label, its words and the credit in one paragraph. The page's wrapper of the spot names the reader's unit.
-  // Among the paragraphs of "Names & registers" the label is written as theirs are, with no colon.
+  // No label is followed by a colon (the reviewer's reply 12, 1c): the label is an element of its own.
   if (r.section === 'names') return `<p id="${id}" class="ls-n" data-ls="${r.state}"><b>${esc(r.label)}</b> ${wordsHtml(r.text)}<span class="ls-cr"> · ${credit}</span></p>`;
-  if (AS_LINES.has(r.section)) return `<p id="${id}" data-ls="${r.state}"><b>${esc(r.label)}:</b> ${wordsHtml(r.text)}<span class="ls-cr"> · ${credit}</span></p>`;
+  if (AS_LINES.has(r.section)) return `<p id="${id}" data-ls="${r.state}"><b>${esc(r.label)}</b> ${wordsHtml(r.text)}<span class="ls-cr"> · ${credit}</span></p>`;
   // An item of "Where it grows wild"'s own list (round 305 draws the spot inside it, after "Introduced in").
   const item = AS_ITEMS.has(r.section);
   const open = item ? `<div id="${id}" class="ls-w" data-ls="${r.state}"><b>${esc(r.label)}</b>` : `<div id="${id}" data-ls="${r.state}"><dt>${esc(r.label)}</dt><dd>`;
@@ -436,12 +479,15 @@ const inList = (rows: string): string => (rows ? `<dl class="ls">${rows}</dl>` :
 export function askedLines(s: ListShown | null, drawn: ListDrawn = LIST_SECTIONS): Array<{ id: string; name: string; says: string; state: ListState }> {
   if (!s) return [];
   return cardsShown(s.cards, s.now, drawn).map((card) => {
-    const { state, why } = listState(s.entries, card.id);
+    const { state, why, accepted } = listState(s.entries, card.id);
     let says: string;
-    if (state === 'taken') says = 'taken';
+    if (state === 'taken') says = accepted ? `taken: ${LIST_ACCEPTED_WORDS}` : 'taken';
     else if (state === 'none') says = 'no entry';
-    else if (state === 'quiet') says = card.asked?.quiet ?? 'listed, with nothing that draws a line';
-    else if (state === 'not-matched') says = `name not matched${why && LIST_WHY[why] ? `: ${LIST_WHY[why]}` : ''}`;
+    else if (state === 'not-shown') {
+      const q = card.asked?.quiet, own = why === undefined || why < NOT_SHOWN.own || why >= NOT_SHOWN.twoEntries ? undefined : typeof q === 'string' ? (why === NOT_SHOWN.own ? q : undefined) : q?.[why - NOT_SHOWN.own];
+      const reason = own ?? (why === undefined ? undefined : LIST_WHY[why]);
+      says = `not shown${reason ? `: ${reason}` : ''}${accepted ? `; ${LIST_ACCEPTED_WORDS}` : ''}`;
+    } else if (state === 'not-matched') says = `name not matched${why && LIST_WHY[why] ? `: ${LIST_WHY[why]}` : ''}`;
     else if (!s.entries) says = 'not asked: the page joined after the lists were read';
     else if (why === NOT_ASKED.outside) says = `not asked: ${card.asked?.covers ?? 'the page is outside what the list covers'}`;
     else says = `not asked${why && LIST_WHY[why] ? `: ${LIST_WHY[why]}` : ''}`;

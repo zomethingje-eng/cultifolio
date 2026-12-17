@@ -31,21 +31,24 @@ const card = (o: Partial<ListCard> = {}): ListCard => ({
 });
 const nowOf = (cards: readonly ListCard[]): ListNow => ({ v: 1, set: 'open', read: '2026-12-17-0badf00d', day: '2026-12-17', shards: 4, sources: cards.map((c) => ({ id: c.id, version: c.version })) });
 const page = (cards: readonly ListCard[], entries: Record<string, ListEntry> | null): ListShown => ({ cards, now: nowOf(cards), entries });
-const CODES = [2, 10, 11, 12, 13, 20, 21];
+const CODES = [2, 10, 11, 20, 21, 30, 31, 36, 37, 40, 47];
 
 describe('r297d 1: a shard\'s numbers draw no row', () => {
-  it('2 and 10 to 21 draw nothing in either spot (so on main before they were named)', () => {
+  it('2 and 10 to 47 draw nothing in either spot (so on main before they were named)', () => {
     for (const code of CODES) {
       const entries = { 'test-class': code } as unknown as Record<string, ListEntry>;
       expect(listRows(page([card()], entries)), String(code)).toEqual([]);
       expect(listsHtml([page([card()], entries), page([card({ section: 'wild' })], entries)]), String(code)).toEqual({ what: '', wild: '' });
     }
     // A fact beside them is drawn as it was.
-    expect(listRows(page([card(), card({ id: 'other' })], { 'test-class': 'A', other: 12 } as unknown as Record<string, ListEntry>)).map((r) => [r.id, r.text])).toEqual([['test-class', 'A']]);
+    expect(listRows(page([card(), card({ id: 'other' })], { 'test-class': 'A', other: 37 } as unknown as Record<string, ListEntry>)).map((r) => [r.id, r.text])).toEqual([['test-class', 'A']]);
   });
-  it('what each is read as: 2 held with nothing drawn; 10 to 19 not matched and 20 to 29 not asked, with why', () => {
-    expect(listState({ a: 2 }, 'a')).toEqual({ state: 'quiet' });
-    expect(lists.NOT_MATCHED).toEqual({ twoSpecies: 10, synonym: 11, notWorded: 12, twoEntries: 13 });
+  it('what each is read as: 2 and 30 to 49 not shown; 10 to 19 not matched and 20 to 29 not asked, with why', () => {
+    expect(listState({ a: 2 }, 'a')).toEqual({ state: 'not-shown' });
+    expect(lists.NOT_MATCHED).toEqual({ twoSpecies: 10, synonym: 11 });
+    // Reply 12, 1d: a term with no words and two entries that differ are not about a name: not shown, with the card's own reasons.
+    expect(lists.NOT_SHOWN).toEqual({ own: 30, twoEntries: 36, notWorded: 37 });
+    for (const why of Object.values(lists.NOT_SHOWN)) expect(listState({ a: why }, 'a')).toEqual({ state: 'not-shown', why });
     // Round 297 adds two for the UX-4 cards' places (22, 23), in this one table.
     expect(lists.NOT_ASKED).toEqual({ outside: 20, noKewName: 21, placesNotRead: 22, roundedOnly: 23 });
     for (const why of Object.values(lists.NOT_MATCHED)) expect(listState({ a: why }, 'a')).toEqual({ state: 'not-matched', why });
@@ -54,7 +57,7 @@ describe('r297d 1: a shard\'s numbers draw no row', () => {
     expect(listState({ a: 1 }, 'a')).toEqual({ state: 'not-asked' });
   });
   it('a number outside them is never a fact and never none', () => {
-    for (const odd of [3, 9, 30, 10.5, -1]) expect(listState({ a: odd }, 'a'), String(odd)).toEqual({ state: 'not-asked' });
+    for (const odd of [3, 9, 50, 10.5, -1]) expect(listState({ a: odd }, 'a'), String(odd)).toEqual({ state: 'not-asked' });
   });
   it('2 draws nothing also where the card says what none reads as: held is not none, not matched or not asked', () => {
     const none = 'not in the list of Testus et al. 2020';

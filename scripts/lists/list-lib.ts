@@ -8,9 +8,12 @@
  *      gives one (`matchStrict`, scripts/select-species-lib.ts);
  *   3. otherwise a synonym Kew marks homotypic, which is the name of no other page (`matchName`, scripts/size/size-lib.ts,
  *      round 264's rule, called as it stands).
- * A name whose rows lead to two species is not taken; not even where one page holds it as its own accepted name (the
- * looser rule round 290 counted beside, 2,181 pages for one source: it waits for the owner, so `own` below is reported
- * and never taken). A name below species rank never stands for its species. Each refusal keeps its reason.
+ * A name whose rows lead to two species is not taken, with one exception, the owner's ruling of 17 December 2026 for a
+ * list that writes no author (`matchRow`'s `bare`): a bare name is taken for the one page whose own accepted name it
+ * is, where every other species holds the words only as a synonym (`how: 'accepted'`, which the loader records and the
+ * page says). Two accepted species of the same words stay not matched, and a list that writes an author keeps the
+ * strict rule whether or not a row has one. A name below species rank never stands for its species. Each refusal
+ * keeps its reason.
  */
 import { createReadStream, readFileSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -132,9 +135,9 @@ export const readText = (path: string, enc: BufferEncoding = 'utf8') => readFile
 
 // ---- The match ------------------------------------------------------------------------------------------------------
 
-export type How = 'ipni' | 'exact' | 'author' | 'homotypic';
+export type How = 'ipni' | 'exact' | 'author' | 'homotypic' | 'accepted';
 export type Why = 'no Kew row of the name' | 'the name fits two species' | 'a heterotypic synonym' | 'below species rank' | 'not a species name' | 'Kew gives it no species (unplaced, misapplied or an artificial hybrid)' | 'a Kew species with no page here' | 'left out by the owner (round 255)';
-export type Matched = { key: string; how: How; via?: string; /** Taken by the author where the words alone are of two species: whether the author chose the page that holds the name as its own accepted name. */ twoByAuthor?: 'own' | 'other' } | { key: null; why: Why; detail: string; /** The pages the row might have meant. */ near: string[]; /** For a name of two species given with no author: the one page that holds it as its own accepted name, where there is one (reported, never taken). */ own?: string };
+export type Matched = { key: string; how: How; via?: string; /** Taken by the author where the words alone are of two species: whether the author chose the page that holds the name as its own accepted name. */ twoByAuthor?: 'own' | 'other' } | { key: null; why: Why; detail: string; /** The pages the row might have meant. */ near: string[]; /** For a name of two species given with no author: the one page that holds it as its own accepted name, where there is one (reported; taken only for a list that writes no author, as `how: 'accepted'`). */ own?: string };
 
 const INFRA_WORD = /^(subsp|ssp|var|subvar|f|fo|forma|nothosubsp|nothovar|cv|convar|agg|aff|cf|sp|spp|s\.l|s\.str|sect|ser)\.?$/i;
 
@@ -149,7 +152,7 @@ function pagesOfWords(k: KewAll, site: Pages, w: string): string[] {
   return [...out];
 }
 
-export function matchRow(k: KewAll, site: Pages, row: Pick<Row, 'name' | 'author' | 'ipni'>): Matched {
+export function matchRow(k: KewAll, site: Pages, row: Pick<Row, 'name' | 'author' | 'ipni'>, o: { /** The list writes no author: the looser rule for a bare name of two species. */ bare?: boolean } = {}): Matched {
   let clean = row.name.replace(/_/g, ' ').replace(/\s+x\s+/g, ' × ').replace(/\s+/g, ' ').trim();
   // A source that writes the author into the name ("Taxodium ascendens Brongn."): the name is its words, the rest its author.
   let author = row.author?.trim() || undefined;
@@ -176,12 +179,16 @@ export function matchRow(k: KewAll, site: Pages, row: Pick<Row, 'name' | 'author
   const m = matchName(k.kew, clean, author ?? null);
   if (m.id === null) {
     const why: Why = m.why.startsWith('heterotypic') ? 'a heterotypic synonym' : /two or more/.test(m.why) ? 'the name fits two species' : /^no Kew row/.test(m.why) ? 'no Kew row of the name' : /unplaced|artificial hybrid/.test(m.why) ? 'Kew gives it no species (unplaced, misapplied or an artificial hybrid)' : 'not a species name';
-    // Reported beside the count, never taken: where the source gives no author and the name is of two species, the one
-    // species that holds it as its accepted name (the other holding it as a synonym under another author).
+    // Where the source gives no author and the name is of two species: the one species that holds it as its accepted
+    // name. Reported beside the count; taken only for a list that writes no author, and only where every other row of
+    // the words is a synonym of a species (not a second accepted name, not a name Kew places nowhere, not a hybrid's).
     let own: string | undefined;
     if (why === 'the name fits two species') {
-      const acc = new Set((k.kew.byWords.get(two) ?? []).filter((r) => r.status === 'Accepted' && r.rank === 'Species').map((r) => r.id));
-      if (acc.size === 1 && site.byKey.has(`k${[...acc][0]}`)) own = `k${[...acc][0]}`;
+      const rs = (k.kew.byWords.get(two) ?? []).filter((r) => r.status !== 'Misapplied');
+      const acc = new Set(rs.filter((r) => r.status === 'Accepted' && r.rank === 'Species').map((r) => r.id));
+      const one = [...acc][0];
+      if (acc.size === 1 && site.byKey.has(`k${one}`)) own = `k${one}`;
+      if (own && o.bare && !author && !row.ipni && rs.every((r) => { if (r.id === one) return true; const s = speciesOf(k.kew, r.id); return r.status !== 'Accepted' && !!s && !s.startsWith('hybrid:'); })) return { key: own, how: 'accepted' };
     }
     return { key: null, why, detail: m.why, near: why === 'no Kew row of the name' ? [] : pagesOfWords(k, site, two), ...(own ? { own } : {}) };
   }

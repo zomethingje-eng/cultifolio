@@ -17,11 +17,12 @@
  *    poison class, none where the one use left is "ornamental"; the classes that are no uses left out; a class in no
  *    list is not worded.
  * 6. Naturalised (source 10): two parts, every area and those reported as invasive, by Kew's areas through the code
- *    GloNAF gives its regions, ten at most; a region with no area of its own said by name only where no area inside
+ *    GloNAF gives its regions: ten or fewer by name in the alphabet's order, more by Kew's continents with their counts;
+ *    each area's name the name of its own page under /region/; a region with no area of its own said by name only where no area inside
  *    it is named; the POWO number carried for the name rule.
  * 7. EIVE (source 12): species rank only; each value a figure with what a higher value means; only pages Kew gives as
  *    native in Europe, whatever EIVE holds of another; two entries of one page draw neither.
- * 8. The loader stores a page the source holds and says nothing drawn of as 2, a page outside a strict scope as not
+ * 8. The loader stores a page the source holds and says nothing drawn of as not shown, a page outside a strict scope as not
  *    asked though the source holds it, and an entry of two parts as its lines.
  * 9. Each table /about/data prints is the table its reader words by, and the notes say where a source's words come
  *    from (rule 5).
@@ -32,10 +33,12 @@
 import { describe as group, it, expect } from 'vitest';
 import { kewAllOf } from '../../scripts/lists/list-lib';
 import { describe, loadRows, type Description, type PageEntry } from '../../scripts/lists/loader';
-import { AREA_NAME, BRAZIL_L3, EUROPE_L3, GLONAF_COUNTRY, GLONAF_LINE, LIST_READERS, countryName, MONOCOT_FAMILIES, brazilRows, eiveRows, glonafRows, grinUseRows, organRows, supportRows } from '../../scripts/lists/descriptions';
+import { AREA_CONTINENT, AREA_NAME, BRAZIL_L3, CONTINENTS, EUROPE_L3, GLONAF_LINE, LIST_READERS, countryName, MONOCOT_FAMILIES, brazilRows, eiveRows, glonafRows, grinUseRows, organRows, supportRows } from '../../scripts/lists/descriptions';
 import { LIST_CARDS } from '$dossier/list-cards';
-import { BR_SUBSTRATE, BR_SUBSTRATE_TERMS, BR_VEGETATION, BR_VEGETATION_TERMS, DORMANCY, DORMANCY_TERMS, EIVE_DIMS, EIVE_TERMS, GRIN_LEFT_OUT, GRIN_POISON, GRIN_TERMS, GRIN_USES, ORGAN, ORGAN_TERMS, SUPPORT, SUPPORT_TERMS } from '$dossier/list-terms';
-import { cardFaults, rowSpecs, NOT_ASKED, NOT_MATCHED, OPEN_LICENCES } from '$dossier/lists';
+import { BR_SUBSTRATE, BR_SUBSTRATE_TERMS, BR_VEGETATION, BR_VEGETATION_TERMS, DORMANCY, DORMANCY_TERMS, EIVE_DIMS, EIVE_TERMS, GLONAF_BY_CONTINENT, GLONAF_COUNTRY, GLONAF_COUNTRY_TERMS, GLONAF_STRETCH, GLONAF_STRETCH_TERMS, GRIN_LEFT_OUT, GRIN_POISON, GRIN_TERMS, GRIN_USES, ORGAN, ORGAN_TERMS, SUPPORT, SUPPORT_TERMS } from '$dossier/list-terms';
+import { cardFaults, listRows, rowSpecs, NOT_ASKED, NOT_SHOWN, OPEN_LICENCES } from '$dossier/lists';
+import { REGIONS, regionOf } from '$lib/browse/tdwg';
+import levels from '$lib/browse/tdwg-levels.json';
 import type { Places } from '../../scripts/lists/list-lib';
 
 const reader = (id: string) => { const r = LIST_READERS.find((x) => x.id === id); if (!r) throw new Error(`no reader ${id}`); return r; };
@@ -103,9 +106,14 @@ group('r297a 1: seven descriptions, none shown', () => {
   });
   it('each card\'s line in "Lists asked for this page": the name, and the words of the cases that need their own', () => {
     expect(OWN.map((c) => c.asked?.name)).toEqual(['Growth form · Taseski et al. 2019', 'Storage organ · Howard et al. 2019', 'Seed dormancy · Rosbakh et al. 2023', 'Recorded uses · GRIN Taxonomy', 'Flora e Funga do Brasil', 'Naturalised range · GloNAF 2.02', 'Indicator values · EIVE 1.0']);
-    expect(card('growth-form').asked!.quiet).toBe('listed as free-standing, which draws no line');
-    expect(card('storage-organ').asked!.quiet).toBe('listed as a non-geophyte, which draws no line');
-    expect(card('grin-uses').asked!.quiet).toBe('listed with uses that are not shown');
+    // Why nothing is drawn on a page the list holds, after "not shown: ": the reviewer's reply 12, 1d.
+    expect(card('growth-form').asked!.quiet).toBe('the list gives it as free-standing');
+    expect(card('storage-organ').asked!.quiet).toBe('the list gives it as a non-geophyte');
+    expect(card('grin-uses').asked!.quiet).toBe('its uses in the list are not ones the site shows');
+    // Brazil's are two, since the build knows which; and a third for a plant whose origin the list does not state (rule 2).
+    expect(card('brazil-flora').asked!.quiet).toEqual(['the list gives it as not native to Brazil', 'the list gives no substrate or vegetation for it', 'the list does not say whether it is native to Brazil']);
+    // The lists that write no author beside a name, to which the owner's ruling of 17 December 2026 applies.
+    expect(LIST_READERS.filter((r) => r.bare).map((r) => r.id)).toEqual(['growth-form', 'storage-organ', 'seed-dormancy', 'eive']);
     expect(card('storage-organ').asked!.covers).toBe('the list covers monocots only');
     // Every reader with a scope has the words for it, and every reader that holds pages undrawn the words for that.
     for (const r of LIST_READERS) { if (r.scope) expect(card(r.id).asked?.covers, r.id).toBeTruthy(); if (r.quiet) expect(card(r.id).asked?.quiet, r.id).toBeTruthy(); }
@@ -202,12 +210,13 @@ group('r297a 4: Brazil (Flora e Funga do Brasil)', () => {
     expect(r.word(['origin: Nativa', ...veg])).toEqual(['', 'Vegetation: Restinga, mangrove, Carrasco, palm grove and 2 more.']);
   });
   it('drawn only where the list gives the species as native to Brazil', () => {
-    expect(r.quiet!(facts('Hibiscus rosa-sinensis'))).toBe(true);
-    expect(r.quiet!(['origin: not stated', 'substrate: Terrícola'])).toBe(true);
+    // Which of the card's reasons: 0 the list gives it as not native, 2 the list does not say.
+    expect(r.quiet!(facts('Hibiscus rosa-sinensis'))).toBe(0);
+    expect(r.quiet!(['origin: not stated', 'substrate: Terrícola'])).toBe(2);
     expect(r.quiet!(facts('Cereus jamacaru'))).toBe(false);
   });
   it('the list\'s "Desconhecido" draws nothing: alone it is held, beside a vegetation type it is left out', () => {
-    expect(r.quiet!(['origin: Nativa', 'substrate: Desconhecido'])).toBe(true);
+    expect(r.quiet!(['origin: Nativa', 'substrate: Desconhecido'])).toBe(1);
     expect(r.word(['origin: Nativa', 'substrate: Desconhecido', 'vegetation: Cerrado (lato sensu)'])).toEqual(['', 'Vegetation: Cerrado.']);
   });
   it('a substrate the table has no words for is not worded; a vegetation type with none keeps the list\'s own name', () => {
@@ -294,32 +303,82 @@ group('r297a 6: naturalised (GloNAF)', () => {
     expect(facts('Nerium oleander')).toEqual(['naturalised\u0001c:US', 'naturalised\u0001CAL', 'invasive\u0001HAW', 'naturalised\u0001NSW', 'invasive\u0001x:STM']);
     // The contiguous United States is no Kew area and no country: its parent is one. China's parent is no country: China is.
     expect(facts('Acer palmatum')).toEqual(['naturalised\u0001TCS', 'invasive\u0001c:US', 'naturalised\u0001c:CN', 'naturalised\u0001x:CHN.THK']);
-    for (const iso of Object.values(GLONAF_COUNTRY)) expect(countryName(iso), iso).toBeTruthy();
+    for (const [, iso, name] of GLONAF_COUNTRY) expect(countryName(iso), iso).toBe(name);
   });
-  it('two parts: every area GloNAF lists it for, and those it reports as invasive, by Kew\'s names in the page\'s own order', () => {
+  it('two parts: every area GloNAF lists it for, and those it reports as invasive, by Kew\'s names in the alphabet\'s order', () => {
     expect(AREA_NAME.get('GAM')).toBe('The Gambia');
-    // Kew's order: TDWG's region, then the code. New South Wales (50) before Hawaii (63) before California (76). The
-    // United States as a whole adds nothing beside its states. St. Martin, which GloNAF draws its own way and its
+    // The United States as a whole adds nothing beside its states. St. Martin, which GloNAF draws its own way and its
     // table lists twice (the island and its French part), is one more area and is not said by GloNAF's label.
-    expect(r.word(facts('Nerium oleander'))).toEqual(['New South Wales, Hawaii, California and 1 more area', 'Hawaii and 1 more area']);
+    expect(r.word(facts('Nerium oleander'))).toEqual(['California, Hawaii, New South Wales and 1 more area', 'Hawaii and 1 more area']);
   });
-  it('a country as a whole, by the site\'s own name, after the areas and only where none of its areas is on that row', () => {
-    expect(r.word(facts('Acer palmatum'))).toEqual(['Transcaucasus, China, United States and 1 more area', 'United States']);
+  it('a country as a whole, by the site\'s own name, among the areas and only where none of its areas is on that row', () => {
+    expect(r.word(facts('Acer palmatum'))).toEqual(['China, Transcaucasus, United States and 1 more area', 'United States']);
     // Naturalised in California and invasive in the country as a whole: the first row names the state alone, the second the country.
     expect(r.word(['naturalised\u0001CAL', 'invasive\u0001c:US'])).toEqual(['California', 'United States']);
     // A country with no area of its own lies in another's: Azerbaijan adds nothing beside Transcaucasus.
     expect(r.word(['naturalised\u0001TCS', 'naturalised\u0001c:AZ'])).toEqual(['Transcaucasus', '']);
     expect(r.word(['naturalised\u0001c:AZ'])).toEqual(['Azerbaijan', '']);
     // No name of the row is GloNAF's label: a country GloNAF writes "(the)" after, a name with a comma, an open bracket.
-    for (const iso of Object.values(GLONAF_COUNTRY)) expect((r.word([`naturalised\u0001c:${iso}`]) as string[])[0]).not.toMatch(/,|\(|\)/);
+    for (const [, iso] of GLONAF_COUNTRY) expect((r.word([`naturalised\u0001c:${iso}`]) as string[])[0]).not.toMatch(/,|\(|\)/);
     expect(GLONAF_LINE.between).toBe(', ');
   });
-  it('ten at most, then how many more areas, as plain words; an area said by no name is among the more', () => {
-    const many = ['CAL', 'HAW', 'NSW', 'FLA', 'REU', 'VIC', 'NZN', 'GRB', 'SPA', 'TCS', 'GAM', 'CPV'].map((c) => `naturalised\u0001${c}`);
-    expect(r.word(many.slice(0, 10))).toEqual(['Great Britain, Spain, Réunion, Transcaucasus, New South Wales, Victoria, New Zealand North, Hawaii, California, Florida', '']);
-    expect(r.word(many.slice(0, 11))).toEqual(['Great Britain, Spain, The Gambia, Réunion, Transcaucasus, New South Wales, Victoria, New Zealand North, Hawaii, California and 1 more area', '']);
-    expect((r.word(many) as string[])[0]).toMatch(/ and 2 more areas$/);
-    expect((r.word([...many, 'naturalised\u0001x:STM', 'naturalised\u0001c:JP']) as string[])[0]).toMatch(/ and 4 more areas$/);
+  const many = ['CAL', 'HAW', 'NSW', 'FLA', 'REU', 'VIC', 'NZN', 'GRB', 'SPA', 'TCS', 'GAM', 'CPV'].map((c) => `naturalised\u0001${c}`);
+  it('ten areas or fewer: all of them by name; an area said by no name is counted after them', () => {
+    expect(GLONAF_LINE.show).toBe(10);
+    expect(r.word(many.slice(0, 10))).toEqual(['California, Florida, Great Britain, Hawaii, New South Wales, New Zealand North, Réunion, Spain, Transcaucasus, Victoria', '']);
+    expect(r.word([...many.slice(0, 9), 'naturalised\u0001x:STM'])).toEqual(['California, Florida, Great Britain, Hawaii, New South Wales, New Zealand North, Réunion, Spain, Victoria and 1 more area', '']);
+  });
+  it('more than ten (reply 12, 1a): the count, then Kew\'s continents with theirs, the largest first and Kew\'s order between equals; no area\'s name', () => {
+    expect(CONTINENTS).toEqual(['Europe', 'Africa', 'Asia-Temperate', 'Asia-Tropical', 'Australasia', 'Pacific', 'Northern America', 'Southern America', 'Antarctic']);
+    expect(r.word(many.slice(0, 11))).toEqual(['11 areas: Australasia 3, Europe 2, Africa 2, Northern America 2, Asia-Temperate 1, Pacific 1', '']);
+    expect(r.word(many)).toEqual(['12 areas: Africa 3, Australasia 3, Europe 2, Northern America 2, Asia-Temperate 1, Pacific 1', '']);
+    // A region GloNAF draws its own way and a whole country are each counted in the continent the fixed tables give.
+    expect(r.word([...many, 'naturalised\u0001x:STM', 'naturalised\u0001c:JP'])).toEqual(['14 areas: Africa 3, Australasia 3, Europe 2, Asia-Temperate 2, Northern America 2, Pacific 1, Southern America 1', '']);
+    // A whole country beside one of its own areas is not an area more.
+    expect(r.word([...many, 'naturalised\u0001c:US'])).toEqual(r.word(many));
+    // A region of a later version, in neither table: counted, and said to be in no continent of the tables; never guessed.
+    expect((r.word([...many, 'naturalised\u0001x:NEW'])as string[])[0]).toBe('13 areas: Africa 3, Australasia 3, Europe 2, Northern America 2, Asia-Temperate 1, Pacific 1, 1 in no continent of the tables');
+    // Each row is counted by itself: a long first row and a short second.
+    expect(r.word([...many, 'invasive\u0001HAW'])).toEqual(['12 areas: Africa 3, Australasia 3, Europe 2, Northern America 2, Asia-Temperate 1, Pacific 1', 'Hawaii']);
+    for (const w of [r.word(many), r.word(many.slice(0, 11))]) for (const name of AREA_NAME.values()) expect((w as string[])[0].includes(name) && !CONTINENTS.includes(name), name).toBe(false);
+  });
+  it('the credit of a row counted by continent says so, on either row; a row of names keeps reply 11\'s credit', () => {
+    const c = card('glonaf');
+    const now = { v: 1 as const, set: 'open' as const, read: '2026-12-17-0badf00d', day: '2026-12-17', shards: 4, sources: [{ id: c.id, version: c.version }] };
+    const all = { what: 'drawn', wild: 'drawn', life: 'drawn', traits: 'drawn', cold: 'drawn', names: 'drawn', asked: 'drawn', ground: 'drawn' } as const;
+    const credits = (facts: string[]) => listRows({ cards: [{ ...c, shown: true }], now, entries: { glonaf: (r.word(facts) as string[]).join('\n') } }, all).map((x) => x.credit);
+    expect(credits(['naturalised\u0001CAL', 'invasive\u0001CAL'])).toEqual(['{GloNAF 2.02}, by Kew’s areas', '{GloNAF 2.02}']);
+    expect(credits([...many, ...many.map((m) => m.replace('naturalised', 'invasive'))])).toEqual(['{GloNAF 2.02}, by Kew’s areas and continents', '{GloNAF 2.02}, by Kew’s areas and continents']);
+    expect(credits([...many, 'invasive\u0001CAL'])).toEqual(['{GloNAF 2.02}, by Kew’s areas and continents', '{GloNAF 2.02}']);
+    expect(new RegExp(GLONAF_BY_CONTINENT).test('12 areas: Africa 3')).toBe(true);
+    expect(new RegExp(GLONAF_BY_CONTINENT).test('California, Hawaii and 12 areas: x')).toBe(false);
+  });
+  it('every name a row can draw is a name of the site\'s own (reply 12, 1b): an area\'s the name of its page under /region/, letter for letter', () => {
+    // Kew's level-3 areas: the name on the row is the heading of the area's own page ("Leeward Is. AB Ant" is Kew's
+    // name of the area and that page's, so it is the row's).
+    expect(AREA_NAME.size).toBe(levels.l3.length);
+    for (const [code, name] of AREA_NAME) { const page = regionOf(code); expect(page?.level, code).toBe(3); expect(name, code).toBe(page!.label); expect(page!.slug, code).toBeTruthy(); }
+    expect(AREA_NAME.get('LEE')).toBe('Leeward Is. AB Ant');
+    expect(regionOf('LEE')!.label).toBe('Leeward Is. AB Ant');
+    // Kew's continents: the names of the nine continent pages, and every area is in one.
+    const continentPages = [...REGIONS.values()].filter((x) => x.level === 1).map((x) => x.label);
+    expect([...CONTINENTS].sort()).toEqual([...continentPages].sort());
+    for (const [code, continent] of AREA_CONTINENT) expect(CONTINENTS, code).toContain(continent);
+    // A whole country: the site's own name of it, and a continent that holds at least one of its areas.
+    const countries = levels.countries as Record<string, { name: string; own: string[]; main: string[]; also: string[] }>;
+    for (const [code, iso, name, continent] of GLONAF_COUNTRY) {
+      expect(countries[iso]?.name, code).toBe(name);
+      expect([...countries[iso].own, ...countries[iso].main, ...countries[iso].also].map((a) => AREA_CONTINENT.get(a)), code).toContain(continent);
+    }
+    expect(new Set(GLONAF_COUNTRY.map((x) => x[0])).size).toBe(29);
+    // A region of GloNAF's own drawing is never named on a row: only counted, in a continent of Kew's.
+    for (const [code, label, continent] of GLONAF_STRETCH) {
+      expect(CONTINENTS, code).toContain(continent);
+      const w = r.word([`naturalised\u0001x:${code}`, 'naturalised\u0001CAL']) as string[];
+      expect(w[0], code).toBe('California and 1 more area');
+      expect(w[0], code).not.toContain(label);
+    }
+    expect(new Set(GLONAF_STRETCH.map((x) => x[0])).size).toBe(16);
   });
   it('not reported as invasive: the second part is empty, and its row is not drawn; nothing at all is not worded', () => {
     expect(r.word(['naturalised\u0001c:JP'])).toEqual(['Japan', '']);
@@ -351,7 +410,7 @@ group('r297a 7: EIVE', () => {
     expect(r.word([])).toBeNull();
   });
   it('two of EIVE\'s names that reach one page with other values: neither is drawn, and the entry says why', () => {
-    expect(r.word([rows[0].fact, rows[1].fact])).toBe(NOT_MATCHED.twoEntries);
+    expect(r.word([rows[0].fact, rows[1].fact])).toBe(NOT_SHOWN.twoEntries);
   });
   it('only pages Kew gives as native somewhere in Europe (call 2), and strictly so', () => {
     expect(EUROPE_L3.size).toBe(41);
@@ -372,15 +431,15 @@ group('r297a 8: what the loader stores', () => {
   const kew = kewAllOf([HEAD, row('1', 'Hedera helix', 'L.'), row('2', 'Quercus robur', 'L.'), row('3', 'Ficus aurea', 'Nutt.'), row('4', 'Odd one', 'X.'), row('6', 'Magnolia grandiflora', 'L.')]);
   const index: PageEntry[] = [{ key: 'k1' }, { key: 'k2' }, { key: 'k3' }, { key: 'k4' }, { key: 'k5' }, { key: 'k6' }, { key: 'g7' }];
   const of = (id: string): Description => describe(LIST_CARDS, LIST_READERS, 'open', [id])[0];
-  it('a page the source holds and says nothing drawn of is 2: not none, not "not matched", and counted apart', () => {
+  it('a page the source holds and says nothing drawn of is not shown, with the card\'s reason: not none, not "not matched", and counted apart', () => {
     const l = loadRows(of('growth-form'), supportRows([['sp', 'support'], ['Hedera helix', 'C'], ['Quercus robur', 'F'], ['Odd one', 'Q']]), kew, index);
     expect(l.entries.get('k1')).toBe('climber');
-    expect(l.entries.get('k2')).toBe(2);
-    expect(l.entries.get('k4')).toBe(NOT_MATCHED.notWorded); // a code with no word: matched and not worded, never none
+    expect(l.entries.get('k2')).toBe(NOT_SHOWN.own);
+    expect(l.entries.get('k4')).toBe(NOT_SHOWN.notWorded); // a code with no word: matched and not worded, never none
     expect(l.entries.has('k3')).toBe(false); // none: the source holds no row of it
     expect(l.entries.get('g7')).toBe(NOT_ASKED.noKewName);
-    expect(l.count).toMatchObject({ taken: 1, quiet: 1, notMatched: 1, notWorded: 1, none: 3, notAsked: 1 });
-    expect(l.count.taken + l.count.quiet + l.count.none + l.count.notMatched + l.count.notAsked).toBe(index.length);
+    expect(l.count).toMatchObject({ taken: 1, quiet: 1, notShown: 2, notMatched: 0, notWorded: 1, none: 3, notAsked: 1 });
+    expect(l.count.taken + l.count.notShown + l.count.none + l.count.notMatched + l.count.notAsked).toBe(index.length);
   });
   it('a source shown only for the pages it covers is not asked of another, though it holds a row of it', () => {
     const fig = 'Moisture=5.0=higher: wetter ground';
@@ -394,7 +453,7 @@ group('r297a 8: what the loader stores', () => {
   });
   it('an entry of two parts is its two lines, the second empty where the page has none of it', () => {
     const l = loadRows(of('glonaf'), [{ name: 'Hedera helix', fact: 'naturalised\u0001CAL' }, { name: 'Hedera helix', fact: 'invasive\u0001HAW' }, { name: 'Quercus robur', fact: 'naturalised\u0001CAL' }], kew, index);
-    expect(l.entries.get('k1')).toBe('Hawaii, California\nHawaii');
+    expect(l.entries.get('k1')).toBe('California, Hawaii\nHawaii');
     expect(l.entries.get('k2')).toBe('California\n');
   });
 });
@@ -415,8 +474,10 @@ group('r297a 9: the tables /about/data prints are the tables the readers word by
     expect(GRIN_TERMS.rows.map((x) => x[0])).toEqual([...GRIN_USES, ...GRIN_POISON, ...Object.keys(GRIN_LEFT_OUT)]);
     expect(table('eive')).toEqual([EIVE_TERMS]);
     expect(EIVE_TERMS.rows).toEqual(EIVE_DIMS.map(([, label, higher]) => [label, higher]));
-    // GloNAF writes no code or foreign term of its own: its areas are Kew's, named as the page's range names them.
-    expect(table('glonaf')).toEqual([]);
+    // GloNAF's two tables: the countries it lists whole and the regions it draws its own way, each with the continent it is counted in.
+    expect(table('glonaf')).toEqual([GLONAF_COUNTRY_TERMS, GLONAF_STRETCH_TERMS]);
+    expect(GLONAF_COUNTRY_TERMS.rows).toEqual(GLONAF_COUNTRY.map(([, , name, continent]) => [name, continent]));
+    expect(GLONAF_STRETCH_TERMS.rows).toEqual(GLONAF_STRETCH.map(([, label, continent]) => [label, continent]));
   });
   it('the words the reviewer settled, and the sources\' own', () => {
     expect(BR_SUBSTRATE['Terrícola']).toBe('terrestrial');

@@ -7,13 +7,17 @@
  *
  * Each reader is two parts: `rows(dir)`, which opens the file, and a function of the file's tables that gives the rows
  * (`organRows`, `supportRows`, ...), which the unit tests call with tables written by hand. A fact a reader has no
- * words for (a code the fixed table lacks) is kept as a fact and not worded, so its page is stored as "not matched"
+ * words for (a code the fixed table lacks) is kept as a fact and not worded, so its page is stored as "not shown"
  * and counted, never as "none" and never guessed at (rule 3).
  *
  * The wording of a row is the strings named `..._LINE` here and the row's label and credit on the card, as the
  * reviewer's reply 11 wrote them (17 December 2026): a change of wording is a change of those and of nothing else.
  * Every code or foreign term is worded by a fixed table in src/lib/dossier/list-terms.ts, which /about/data prints.
- * A list is cut inside the row (ten areas, four vegetation types, four classes of use), then a count in plain words.
+ * A list is cut inside the row (four vegetation types, four classes of use), then a count in plain words; GloNAF's
+ * areas past ten are counted by continent (the reviewer's reply 12).
+ *
+ * `bare` on a reader: the list writes no author beside its names, so the owner's ruling of 17 December 2026 applies
+ * to it (scripts/lists/list-lib.ts). Sources 4, 6, 8 and 12 are such lists; 7, 9 and 10 write an author or a number.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -21,11 +25,12 @@ import { unzipSync, strFromU8 } from 'fflate';
 import { readWorkbook } from '../size/xlsx';
 import { readRData, frameOf, cell } from './rdata';
 import { col, parseDelimited, readText, type Places, type Row } from './list-lib';
+import { nameOrder } from '../../src/lib/browse/order';
 import type { ListReader, PageEntry } from './loader';
 import { LIST_READERS_UX4 } from './descriptions-ux4';
 import { unitName } from '../../src/lib/core/regions';
-import { BR_NOT_KNOWN, BR_SUBSTRATE, BR_VEGETATION, DORMANCY, EIVE_DIMS, GRIN_ALONE_NOT_SHOWN, GRIN_LEFT_OUT, GRIN_POISON, GRIN_USES, ORGAN, ORGAN_QUIET, SUPPORT, SUPPORT_QUIET } from '../../src/lib/dossier/list-terms';
-import { NOT_MATCHED } from '../../src/lib/dossier/lists';
+import { BR_NOT_KNOWN, BR_SUBSTRATE, BR_VEGETATION, DORMANCY, EIVE_DIMS, GLONAF_COUNTRY, GLONAF_STRETCH, GRIN_ALONE_NOT_SHOWN, GRIN_LEFT_OUT, GRIN_POISON, GRIN_USES, ORGAN, ORGAN_QUIET, SUPPORT, SUPPORT_QUIET } from '../../src/lib/dossier/list-terms';
+import { NOT_SHOWN } from '../../src/lib/dossier/lists';
 
 export { DORMANCY };
 
@@ -41,10 +46,14 @@ const tsv = (text: string): string[][] => text.split(/\r?\n/).filter(Boolean).ma
 
 // ---- Kew's areas (TDWG level 3), for a scope and for GloNAF's regions -----------------------------------------------
 
-type Levels = { l2: Array<[string, string, string]>; l3: Array<[string, string, string]>; countries: Record<string, { name: string; own: string[]; main: string[]; also: string[] }> };
+type Levels = { l1: Array<[string, string]>; l2: Array<[string, string, string]>; l3: Array<[string, string, string]>; countries: Record<string, { name: string; own: string[]; main: string[]; also: string[] }> };
 const levels = JSON.parse(readFileSync(new URL('../../src/lib/browse/tdwg-levels.json', import.meta.url), 'utf8')) as Levels;
-/** Kew's level-3 areas by code, each with the name a person reads ("The Gambia"). */
+/** Kew's level-3 areas by code, each with the name a person reads ("The Gambia"): the name of the area's own page under /region/ (src/lib/browse/tdwg.ts writes it by the same rule; r297a holds the two letter for letter). */
 export const AREA_NAME: ReadonlyMap<string, string> = new Map(levels.l3.map(([code, name]) => [code, unitName(name).replace(/\s+/g, ' ')]));
+/** Kew's continents (TDWG's level 1) in Kew's order, as Kew writes them, and the continent of each level-3 area. */
+export const CONTINENTS: readonly string[] = levels.l1.map(([, name]) => name);
+const l2Continent = new Map(levels.l2.map(([code, , up]) => [code, levels.l1.find(([c]) => c === up)?.[1] ?? '']));
+export const AREA_CONTINENT: ReadonlyMap<string, string> = new Map(levels.l3.map(([code, , up]) => [code, l2Continent.get(up) ?? '']));
 const areasOf = (continent: string): ReadonlySet<string> => { const l2 = new Set(levels.l2.filter(([, , up]) => up === continent).map(([c]) => c)); return new Set(levels.l3.filter(([, , up]) => l2.has(up)).map(([c]) => c)); };
 /** Kew's level-3 areas of Europe (TDWG's continent 1) and of Brazil (its region 84). */
 export const EUROPE_L3: ReadonlySet<string> = areasOf('1');
@@ -82,6 +91,7 @@ export function organRows(t: readonly string[][]): Row[] {
 const storageOrgan: ListReader = {
   id: 'storage-organ',
   folder: '04-howard-geophytes',
+  bare: true,
   scope: { words: 'monocots only: pages of another family', has: (e: PageEntry) => !!e.family && MONOCOT_FAMILIES.has(e.family) },
   rows: (dir) => organRows(parseDelimited(readText(join(dir, 'mean_monocot_climate_data.csv')))),
   // "Non-geophyte" is the source's class for a monocot with none of the four. Kew's life form names a bulb, corm, rhizome
@@ -106,6 +116,7 @@ export function supportRows(t: readonly string[][]): Row[] {
 const growthForm: ListReader = {
   id: 'growth-form',
   folder: '06-taseski-growth-form',
+  bare: true,
   rows: (dir) => supportRows(parseDelimited(readText(join(dir, 'growth_form.csv')))),
   // "Free-standing" is the source's word for every tree, shrub and herb that is none of the others.
   quiet: (facts) => facts.every((f) => f === SUPPORT_QUIET),
@@ -166,11 +177,12 @@ const brazilFlora: ListReader = {
   },
   // The row is drawn only where the list itself gives the species as native to Brazil: under a plant it gives as exotic
   // (cultivated or naturalised there) "human-altered areas" says nothing of the plant. And not where it has no
-  // vegetation and its one substrate is the list's "not known".
+  // vegetation and its one substrate is the list's "not known". Each is a reason of its own on the card, by its place
+  // (reply 12: the build knows which, so the page says which); a plant whose origin the list does not state is a third.
   quiet(facts) {
-    if (!facts.includes('origin: Nativa')) return true;
+    if (!facts.includes('origin: Nativa')) return facts.includes('origin: Exótica') ? 0 : 2;
     const { sub, veg } = brazilTerms(facts);
-    return !veg.length && sub.every((s) => BR_SUBSTRATE[s] === BR_NOT_KNOWN);
+    return !veg.length && sub.every((s) => BR_SUBSTRATE[s] === BR_NOT_KNOWN) ? 1 : false;
   },
   word(facts) {
     const { sub, veg } = brazilTerms(facts);
@@ -196,6 +208,7 @@ export const DORMANCY_LINE = { one: '{words} (class {code})', between: '; ' } as
 const seedDormancy: ListReader = {
   id: 'seed-dormancy',
   folder: '08-rosbakh-dormancy',
+  bare: true,
   async rows(dir) {
     const w = await readRData(join(dir, 'Rosbakh et al.(2023)_NewPhyt_Seed dormancy.Rdata'));
     const dat = w.vars.get('dat'), f = dat && frameOf(dat);
@@ -280,28 +293,28 @@ const grinUses: ListReader = {
 // ---- 10. GloNAF 2.02 ------------------------------------------------------------------------------------------------
 
 /**
- * Two rows (reply 11): "Naturalised" and "Reported as invasive". Each is Kew's level-3 areas by Kew's names, in the
- * order the page's own range lists use (Kew's: by TDWG's region, then the area's code), `show` at most and then how
- * many more. GloNAF gives a region the code of the Kew area it lies in; a region with none is one of two kinds:
- * - a whole country (or a part of one that is no Kew area): said by the site's own name of the country
- *   (src/lib/browse/tdwg-levels.json, Unicode CLDR's English), after the areas, and only where none of the country's
- *   areas is on that row ("United States" adds nothing beside "California");
+ * Two rows (reply 11; their form the reviewer's reply 12, 1a): "Naturalised" and "Reported as invasive". GloNAF gives a
+ * region the code of the Kew area it lies in; a region with none is one of two kinds:
+ * - a whole country: said by the site's own name of the country (src/lib/browse/tdwg-levels.json, Unicode CLDR's
+ *   English), and counted, only where none of the country's areas is on that row ("United States" adds nothing beside
+ *   "California");
  * - anything else (an island or a stretch of land GloNAF draws its own way: "St. Martin (island)", "China incl. Taiwan
- *   and Hong Kong"): never said by GloNAF's label; counted among the "more areas".
- * Nothing sets GloNAF's areas against Kew's range.
+ *   and Hong Kong"): never said by GloNAF's label; counted.
+ * An area is any of the three. A row of `show` areas or fewer names them all, in the alphabet's order, Kew's areas by
+ * the names of their own pages under /region/, and counts the ones that have no name ("and 1 more area"). A longer
+ * row gives the count and then Kew's continents with theirs, the largest first and Kew's order between equals: "65
+ * areas: Northern America 31, Europe 22, Australasia 6, Asia-Temperate 4, Southern America 2", and no area's name. A
+ * whole country and a region of GloNAF's own drawing are counted in the continent the fixed tables give them
+ * (`GLONAF_COUNTRY`, `GLONAF_STRETCH`: src/lib/dossier/list-terms.ts, printed on /about/data). Nothing sets GloNAF's
+ * areas against Kew's range.
  */
-export const GLONAF_LINE = { between: ', ', more: ' and {n} more areas', more1: ' and 1 more area', only: '{n} areas GloNAF draws otherwise than Kew', only1: 'one area GloNAF draws otherwise than Kew', show: 10 } as const;
-/**
- * GloNAF's codes of the regions that are whole countries and carry no code of a Kew area (glonaf_region.csv of version
- * 2.02, read 17 December 2026), each with the country's ISO 3166 code, by which the site's table names it. A fixed
- * table: a region whose code is not here, and none of whose parents' is, is said by no name.
- */
-export const GLONAF_COUNTRY: Readonly<Record<string, string>> = {
-  ARG: 'AR', AUS: 'AU', AZE: 'AZ', BRA: 'BR', CAN: 'CA', CHL: 'CL', CHN: 'CN', COK: 'CK', 'ECU.ALL': 'EC', ESP: 'ES', FRA: 'FR', GBR: 'GB', IDN: 'ID', IND: 'IN', ITA: 'IT', JPN: 'JP',
-  KIR: 'KI', MEX: 'MX', MYS: 'MY', NZL: 'NZ', PNG: 'PG', PRT: 'PT', PYF: 'PF', RUS: 'RU', STP: 'ST', TUR: 'TR', USA: 'US', YEM: 'YE', ZAF: 'ZA'
-};
-/** The page's own order of Kew's areas: TDWG's region, then the area's code (as Kew's file lists a range). */
-const AREA_ORDER: ReadonlyMap<string, string> = new Map(levels.l3.map(([code, , up]) => [code, `${up} ${code}`]));
+export const GLONAF_LINE = {
+  between: ', ', more: ' and {n} more areas', more1: ' and 1 more area', only: '{n} areas GloNAF draws otherwise than Kew', only1: 'one area GloNAF draws otherwise than Kew', show: 10,
+  byContinent: '{n} areas: {continents}', continent: '{name} {n}', unplaced: '{n} in no continent of the tables'
+} as const;
+const GLONAF_ISO: ReadonlyMap<string, string> = new Map(GLONAF_COUNTRY.map(([code, iso]) => [code, iso]));
+const COUNTRY_CONTINENT: ReadonlyMap<string, string> = new Map(GLONAF_COUNTRY.map(([, iso, , continent]) => [iso, continent]));
+const STRETCH_CONTINENT: ReadonlyMap<string, string> = new Map(GLONAF_STRETCH.map(([code, , continent]) => [code, continent]));
 /** A country's areas: those that are its own or mainly its; for a country with neither, the areas it lies in. */
 const countryAreas = (iso: string): readonly string[] => { const c = levels.countries[iso]; return !c ? [] : c.own.length || c.main.length ? [...c.own, ...c.main] : c.also; };
 /** The site's own name of a country, by its ISO 3166 code. */
@@ -330,8 +343,8 @@ export function glonafRows(taxon: readonly string[][], region: readonly string[]
     if (known != null) return known;
     const chain: Array<{ code: string; l3: string }> = [];
     for (let x = raw.get(id), hops = 0; x && hops++ < 9; x = x.parent ? raw.get(x.parent) : undefined) chain.push(x);
-    const area = chain.find((x) => AREA_NAME.has(x.l3)), country = chain.find((x) => GLONAF_COUNTRY[x.code]);
-    const w = area ? area.l3 : country ? `c:${GLONAF_COUNTRY[country.code]}` : `x:${chain[chain.length - 1]?.code || id}`;
+    const area = chain.find((x) => AREA_NAME.has(x.l3)), country = chain.find((x) => GLONAF_ISO.has(x.code));
+    const w = area ? area.l3 : country ? `c:${GLONAF_ISO.get(country.code)}` : `x:${chain[chain.length - 1]?.code || id}`;
     whereOf.set(id, w);
     return w;
   };
@@ -357,13 +370,25 @@ const glonaf: ListReader = {
         if (!only(status) || !where) continue;
         if (where.startsWith('c:')) countries.add(where.slice(2)); else if (where.startsWith('x:')) other.add(where); else if (AREA_NAME.has(where)) areas.add(where);
       }
-      const order = (a: string) => AREA_ORDER.get(a) ?? a;
-      const names = [...areas].sort((x, y) => (order(x) < order(y) ? -1 : 1)).map((a) => AREA_NAME.get(a)!);
-      // A country as a whole, after the areas, and only where none of its areas is on the row.
-      names.push(...[...countries].filter((c) => countryName(c) && !countryAreas(c).some((a) => areas.has(a))).map((c) => countryName(c)!).sort((x, y) => x.localeCompare(y, 'en')));
-      if (!names.length) return other.size > 1 ? fill(GLONAF_LINE.only, { n: other.size }) : other.size === 1 ? GLONAF_LINE.only1 : '';
-      const more = Math.max(0, names.length - GLONAF_LINE.show) + other.size;
-      return names.slice(0, GLONAF_LINE.show).join(GLONAF_LINE.between) + (more > 1 ? fill(GLONAF_LINE.more, { n: more }) : more === 1 ? GLONAF_LINE.more1 : '');
+      // A country as a whole only where none of its areas is on the row.
+      const whole = [...countries].filter((c) => countryName(c) && !countryAreas(c).some((a) => areas.has(a)));
+      const total = areas.size + whole.length + other.size;
+      if (!total) return '';
+      if (total <= GLONAF_LINE.show) {
+        const names = [...[...areas].map((a) => AREA_NAME.get(a)!), ...whole.map((c) => countryName(c)!)].sort(nameOrder);
+        if (!names.length) return other.size > 1 ? fill(GLONAF_LINE.only, { n: other.size }) : GLONAF_LINE.only1;
+        return names.join(GLONAF_LINE.between) + (other.size > 1 ? fill(GLONAF_LINE.more, { n: other.size }) : other.size === 1 ? GLONAF_LINE.more1 : '');
+      }
+      // A longer list: the count, then Kew's continents with theirs, the largest first, Kew's order between equals.
+      const by = new Map<string, number>();
+      let unplaced = 0;
+      const count = (continent: string | undefined) => { if (continent && CONTINENTS.includes(continent)) by.set(continent, (by.get(continent) ?? 0) + 1); else unplaced++; };
+      for (const a of areas) count(AREA_CONTINENT.get(a));
+      for (const c of whole) count(COUNTRY_CONTINENT.get(c));
+      for (const x of other) count(STRETCH_CONTINENT.get(x.slice(2)));
+      const said = [...by].sort((x, y) => y[1] - x[1] || CONTINENTS.indexOf(x[0]) - CONTINENTS.indexOf(y[0])).map(([name, n]) => fill(GLONAF_LINE.continent, { name, n }));
+      if (unplaced) said.push(fill(GLONAF_LINE.unplaced, { n: unplaced }));
+      return fill(GLONAF_LINE.byContinent, { n: total, continents: said.join(GLONAF_LINE.between) });
     };
     const naturalised = row(() => true), invasive = row((s) => s === 'invasive');
     return naturalised ? [naturalised, invasive] : null;
@@ -394,6 +419,7 @@ export function eiveRows(t: readonly string[][]): Row[] {
 const eive: ListReader = {
   id: 'eive',
   folder: '12-eive',
+  bare: true,
   // Shown only on a page Kew gives as native somewhere in Europe (TDWG's continent 1; reply 11, call 2): for a plant
   // merely introduced there the values say where an alien turns up, under a heading that says "Where it grows wild".
   scope: { words: 'the vascular flora of Europe: pages Kew does not give as native in any European area', strict: true, has: (_e, p) => !!p && [...p.native].some((a) => EUROPE_L3.has(a)) },
@@ -403,7 +429,7 @@ const eive: ListReader = {
     return eiveRows(t);
   },
   // Two of EIVE's names that reach one page with other values: neither is drawn, and nothing is reconciled.
-  word: (facts) => (facts.length === 1 ? facts[0] : facts.length ? NOT_MATCHED.twoEntries : null)
+  word: (facts) => (facts.length === 1 ? facts[0] : facts.length ? NOT_SHOWN.twoEntries : null)
 };
 
 export const LIST_READERS: readonly ListReader[] = [growthForm, storageOrgan, seedDormancy, grinUses, brazilFlora, glonaf, eive, ...LIST_READERS_UX4];

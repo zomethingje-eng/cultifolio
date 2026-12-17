@@ -1,18 +1,20 @@
-# Round 297: seven list sources described, as the reviewer's reply 11 draws them
+# Round 297: seven list sources described, as the reviewer's replies 11 and 12 draw them
 
 Round 291 built the loader and proved it with one source. This round writes the descriptions of the seven lists the
 counts kept: storage organs (the data hand-off's source 4), growth form (6), the flora of Brazil (7), seed dormancy
 (8), GRIN's recorded uses (9), GloNAF's naturalised range (10) and EIVE's indicator values (12). The first version of
 the round (`6c2fd923`) drew them as the hand-off worded them. The reviewer's reply 11 and board 31 (17 December 2026)
-then replaced the wording, the positions and the form of every row, and the owner let its four calls stand (D39). This
-record describes the round as it is after that.
+then replaced the wording, the positions and the form of every row, and the owner let its four calls stand (D39). The
+reviewer's reply 12 read the lines on five real pages and changed four things, and the owner ruled on the name rule
+and the short credits the same day (17 December 2026). This record describes the round as it is after both.
 
 **No card is shown and nothing is drawn on the live site.** Each source waits for the owner's read of its lines on
 five real pages (his decision of 16 December 2026, D27), and four of the rows wait for a spot the species page does
 not have yet. The species page, its shards and the About pages are what they were.
 
-Built on main's tip `27396b7d` (round 294) and on the interface commit `a92ef4f3` (below), as one commit. The two
-earlier versions of the round (`6c2fd923`, `22134476`) were never pushed.
+Built on main's tip `27396b7d` (round 294) and on the interface commit `a92ef4f3` (below): eight commits for reply
+11, to `c4eede03`, and one for reply 12 and the owner's rulings. None is pushed, and the two earlier versions of
+the round (`6c2fd923`, `22134476`) never were.
 
 ## The rows
 
@@ -26,8 +28,8 @@ are the reader's, one constant a source (`BRAZIL_LINE`, `DORMANCY_LINE`, `USES_L
 | `storage-organ` | traits, 10 | Storage organ | bulb, corm, rhizome or tuber | Howard et al. 2019 |
 | `seed-dormancy` | traits, 20 | Seed dormancy | "physiological (class PD)" | Rosbakh et al. 2023 |
 | `grin-uses` | What it is, 10 | Recorded uses | GRIN's classes in the file's order, each with its kinds, four at most, then "and n more classes" | GRIN Taxonomy, version of 13 December 2026. A record of use, not advice that a plant is safe to eat or to use. |
-| `glonaf-naturalised` | Where it grows wild, 10 | Naturalised | Kew's areas by name, ten at most, then "and n more areas" | GloNAF 2.02, by Kew's areas |
-| `glonaf-invasive` | Where it grows wild, 20 | Reported as invasive | the same, for the areas GloNAF reports so; no row where there is none | GloNAF 2.02 |
+| `glonaf-naturalised` | Where it grows wild, 10 | Naturalised | ten areas or fewer: Kew's areas by name, in the alphabet's order; more: "65 areas: Northern America 38, Europe 14, ..." by Kew's continents, the largest first | GloNAF 2.02, by Kew's areas; by continent: GloNAF 2.02, by Kew's areas and continents |
+| `glonaf-invasive` | Where it grows wild, 20 | Reported as invasive | the same, for the areas GloNAF reports so; no row where there is none | GloNAF 2.02; by continent as above |
 | `brazil-flora` | Where it grows wild, 30 | In Brazil | "Substrate: on rock; terrestrial. Vegetation: Caatinga, Cerrado, Restinga, rain forest and 3 more." | Flora e Funga do Brasil, v393.434 · its terms put into English by a fixed table (a link to that table on /about/data) |
 | `eive` | Where it grows wild, 40 | In Europe's vegetation · indicator values, each on a scale of 0 to 10 | five small figures, each with its name above and "higher: wetter ground" under it | EIVE 1.0, Dengler et al. 2023 · where it is found in Europe's vegetation, not what a plant needs |
 
@@ -44,7 +46,9 @@ What draws no row, by the reply's calls:
   of EIVE's names that reach one page with different values draw neither.
 - **Growth form.** "Free-standing" draws nothing. **Storage organ.** The source's "non-geophyte" draws nothing.
 - **Brazil.** Only where the list itself gives the species as native to Brazil; a substrate the list gives as
-  "Desconhecido" is not shown.
+  "Desconhecido" is not shown. The closed list says which of three things held: the list gives it as not native, the
+  list gives no substrate or vegetation for it, or the list does not say whether it is native (its origin field is
+  "Nativa", "Exótica" or empty).
 
 Left out of the round, as the coordinator ruled on 17 December: the gypsum list (2), the epiphyte list (5), GRIIS (11),
 AusTraits (13, on the site since round 264), CITES trade (14), CHELSA (15, on the site), and sources 1 and 3 (not
@@ -61,6 +65,10 @@ did, so that round's cards and tests stand.
 - **Parts.** An entry may be several lines. GloNAF's is two (every area; those reported as invasive) and draws two
   rows; Brazil's is two (substrate; vegetation) and draws one row of both, so the substrate can move to "What it grows
   on" in wave 3 by the card alone (`r297b 7`).
+- **A second credit.** A row may carry a credit for words of one pattern (`creditFor`): GloNAF's rows said by
+  continent say "by Kew's areas and continents" (`r297a 6`).
+- **No label is followed by a colon** (reply 12, 1c): a label and its value are two elements in every form
+  (`r297b 14`). The line under the four figures had one and has none.
 - **Forms.** `words`; `figures` (an entry of "name=value=note" joined by "|", drawn as small figures); `under` (drawn
   inside the page's own Life form row, and only there: `cardFaults` refuses the form anywhere else and any other form
   in that spot) (`r297b 9`).
@@ -104,32 +112,57 @@ so a build that writes them is safe beside the code main serves.
 
 ## "Lists asked for this page"
 
-The four states are said once a page, in one closed list at the foot of "The record" (`askedHtml`, the spot `asked`),
-one line a source from its card (`asked`): "taken"; "no entry"; the card's own words where the source holds the plant
-and states only what draws no line ("listed as free-standing, which draws no line"); "name not matched" with why;
-"not asked" with why. The list links /about/data#lists, which says what each word means. No state is ever said as
-another, and "no entry" only of a page in the read with no entry of the source (`r297b 10`). Until the page draws
-the list, /about/data explains the four states without naming it (rule 5).
+Five states are said once a page, in one closed list at the foot of "The record" (`askedHtml`, the spot `asked`), one
+line a source from its card (`asked`), in the words of the reviewer's reply 12 (1d): "taken"; "no entry"; "name not
+matched" with why; "not shown" with why; "not asked" with why. The list links /about/data#lists, which says what each
+word means. No state is ever said as another, and "no entry" only of a page in the read with no entry of the source
+(`r297b 10`). Until the page draws the list, /about/data explains the states without naming it (rule 5).
 
-For the reasons a shard now holds more than round 291's 0 and 1 (`LIST_WHY`):
+"Not shown" is the state round 291 did not have: the list holds the plant and nothing of it is drawn. It is not none
+(the list has the plant), not "name not matched" (the name was taken) and not "not asked".
+
+What a shard holds for a page and a source (`LIST_WHY`, `NOT_MATCHED`, `NOT_SHOWN`, `NOT_ASKED`):
 
 | Entry | State | Said as |
 |---|---|---|
 | a string | taken | the row's words |
-| 2 | held, nothing drawn | the card's words for it |
-| 10 | not matched | it fits two species in Kew's list |
-| 11 | not matched | the list has it under a name Kew gives as a synonym, which the name rule does not take |
-| 12 | not matched | its entry holds a term the site has no words for |
-| 13 | not matched | the list has it under two names whose entries differ |
-| 20 | not asked | the card's words for what the list covers |
+| a string after a tab | taken | "taken: matched by its accepted name; the same words are also an older name of another species" |
+| 10 | name not matched | it fits two species in Kew's list |
+| 11 | name not matched | the list has it under a name Kew gives as a synonym, which the name rule does not take |
+| 20 | not asked | the card's words for what the list covers ("the list covers monocots only") |
 | 21 | not asked | the page has no Kew name to match by |
-| 22 | not asked | its places could not be read again in this pass (for round 301's cards) |
-| 23 | not asked | every record at its places has rounded coordinates (for round 301's cards) |
-| 0, 1 | not matched, not asked | no reason kept (round 291's entries, still read) |
+| 22, 23 | not asked | round 301's two reasons (below) |
+| 30 to 35 | not shown | the card's own reasons, by place ("the list gives it as free-standing") |
+| 36 | not shown | the list has it under two names whose entries differ |
+| 37 | not shown | its entry holds a term the site has no words for |
+| 40 to 47 | not shown | the same as 30 to 37, for a page matched by its accepted name: the reason, then those words |
+| 0, 1, 2 | not matched, not asked, not shown | no reason kept (round 291's entries and the interface commit's, still read) |
+| not in the shard | not asked | the page joined after the lists were read |
 
-A number outside these is never read as a fact or as none (`r297b 2`). A source shown only for the pages it covers
-(EIVE; `scope.strict`) is stored as not asked for another page though it holds a row of it, and the build counts
-those pages (`r297a 8`).
+A number outside these is never read as a fact or as none (`r297b 2`, `r297d`). A source shown only for the pages it
+covers (EIVE; `scope.strict`) is stored as not asked for another page though it holds a row of it, and the build
+counts those pages (`r297a 8`).
+
+## The name rule for a list that writes no author (the owner's ruling of 17 December 2026)
+
+Round 291's rule took a name that fits two species in Kew's list for neither. Four of the seven lists write no author
+beside a name (growth form, storage organ, seed dormancy, EIVE), and the trial build showed the price: Aloe vera took
+nothing from three lists, since Kew holds "Aloe vera (L.) Burm.f.", accepted, and "Aloe vera Mill.", illegitimate,
+which it places under Aloe succotrina (`scripts/dev/r297-kew-words.ts`).
+
+The owner changed the rule (D28) for such a list. A reader says so (`bare: true`), and `matchRow` then takes a bare
+name for the page whose own accepted name it is, where:
+
+- the row has no author and no IPNI number;
+- exactly one accepted species of those words has a page here;
+- every other row of the words is a synonym of a species: not a second accepted name, not a name Kew places nowhere,
+  not a hybrid's (`r291a 3`).
+
+His condition: every page matched that way says so in "Lists asked for this page", and the record keeps which rule
+matched. The entry carries a mark (`LIST_BY_ACCEPTED`, or a not-shown reason moved up by ten), the closed list words
+it, the row itself does not draw it, and the build counts the names taken by each rule and the pages matched this way.
+A list that writes authors keeps the strict rule, also for a row of it that has none. `matchName`, which the size
+rounds share, is not changed.
 
 ## The reviewer's budget: 600 bytes a row, 3,000 a page
 
@@ -170,6 +203,14 @@ word of "Lists asked for this page" means (`listTable`; `r297a 9`, `r297b 4`, `r
   repository holds. The paper joins two pairs of classes under one code each, so "M(P)D" is "morphological or
   morphophysiological" and "PY(PD)" is "physical, alone or with physiological".
 - **GRIN.** Eighteen classes: eleven named, two never named (a page with either shows no use at all), five left out.
+- **GloNAF.** Two tables: the 29 countries it lists whole and the 16 regions it draws its own way, each with the
+  continent of Kew's it is counted in (`GLONAF_COUNTRY`, `GLONAF_STRETCH`). A country's continent is the one that
+  holds the Kew area of its capital, so Russia is counted in Europe and Türkiye in Asia-Temperate; every one is
+  checked to hold at least one of the country's areas (`r297a 6`). A region of GloNAF's own drawing is counted and
+  never named. Four of the sixteen carry GloNAF's mark that they equal areas of Kew's (Borneo, New Guinea, the Korean
+  peninsula, the Comoros); that key was not read, so they are counted and not named either (rule 3).
+- **EIVE.** The card's note says that each value rests on one or more of the indicator systems EIVE was made from,
+  and that how many is not shown (reply 12). The reader never read those counts.
 
 /about and /about/how are prerendered and name a source only when its card is shown (`r291a 2` fails the suite
 otherwise). No card is shown, so neither page changes; /about/data is generated and says nothing of these sources
@@ -194,7 +235,7 @@ four figures above it do. Only what `listTemp` writes is read so: other braces i
 minus or a figure with no unit are drawn as the words they are (`r297b 13`).
 
 What it costs against the 600 bytes: the reviewer's line at its longest (a four-figure count of places, every figure
-negative) is 463 bytes, 132 of them the second unit: two pairs of spans and the two figures in °F. Where no markup is drawn (a section's closed line, the index's fact) a temperature is said in °C (`listPlain`).
+negative) is 462 bytes, 132 of them the second unit: two pairs of spans and the two figures in °F. Where no markup is drawn (a section's closed line, the index's fact) a temperature is said in °C (`listPlain`).
 
 None of the seven sources of this round states a temperature. The soil's source is the UX-4 session's; the fixture
 holds a made-up line (`test-soil`) in `cold`, a spot not drawn yet, so it is on no page today.
@@ -208,87 +249,133 @@ in a few words ("granodiorite under 26 of 41 places"). The closed line and the i
 the first row, in the rows' order, that has one (reply 11, part 6); the row itself draws its line and never those
 words (`r297b 11`).
 
+## No row without "Lists asked for this page" (the owner's ruling of 17 December 2026)
+
+The rows' credits are a few words ("Rosbakh et al. 2023"); the version, the licence and the day read are said once,
+in the closed list's foot and on /about/data. The reviewer accepted that on one condition, which the owner confirmed:
+no row is shown on the site before the closed list is shown with it.
+
+- `sectionsSound(drawn)`: a table of spots is sound only where no row's spot is drawn unless `asked` is.
+- `r297b 15`: on every fixture page and for every real card, a drawn row means the closed list is drawn, with a line
+  that says "taken" for the row's source.
+- `scripts/dev/r297-lines.ts` ends with an error where a page of a build draws a row without the list: 29,880 of
+  29,880 on the build below.
+
+`LIST_SECTIONS` on this commit is main's (`what` and `wild` drawn, `asked` not), and no card is shown, so no row is on
+the site. The six words turn after the rebase onto the round that adds the spots, in the push that carries the proof
+of each filled; `LIST_SECTIONS` is held to `sectionsSound` by a test in that push, not before, since it would fail on
+main's table today.
+
 ## Tests
 
 | File | What it proves | On main before this round (`27396b7d`) |
 |---|---|---|
-| `tests/unit/r297a-list-readers.test.ts` (44) | The seven descriptions, none shown; each row's spot, order, label and credit; each reader on tables written by hand: what is read and what is not, the wording, what is held and not drawn, what is not worded, each scope; what the loader stores; the printed tables and notes | Cannot pass: it imports the readers and tables the round adds. Not run there |
-| `tests/unit/r297b-list-order.test.ts` (53) | Order, the entry 2 and the reasons, the open set's licences, the tables and notes on /about/data's rows, the fixture, the spots, a card's rows, the credit, the forms, "Lists asked for this page", "What it grows on", the row's budget, a temperature in both units | Cannot pass: it imports what the round adds. Not run there |
+| `tests/unit/r297a-list-readers.test.ts` (49) | The seven descriptions, none shown; each row's spot, order, label and credit; each reader on tables written by hand: what is read and what is not, the wording, what is not shown and why, what is not worded, each scope; GloNAF by name and by continent, and every name a row can draw against the site's region pages; what the loader stores; the printed tables and notes | Cannot pass: it imports the readers and tables the round adds. Not run there |
+| `tests/unit/r297b-list-order.test.ts` (59) | Order, the five states and their reasons, the mark of a page matched by its accepted name, the open set's licences, the tables and notes on /about/data's rows, the fixture, the spots, a card's rows, the credit, the forms, "Lists asked for this page", "What it grows on", the row's budget, a temperature in both units, no colon after a label, no row without the closed list | Cannot pass: it imports what the round adds. Not run there |
 | `tests/unit/r297d-list-interface.test.ts` (11) | The interface commit's test, as it stands with the rows built: the shards' numbers draw nothing; the spots and the card shown in one not drawn; what `listSpots` returns; the UX-4 files | Its first test PASSED on `27396b7d` (run there before the commit); the others import what the commit adds |
 | `tests/e2e/r297c-list-order.spec.ts` | On the fixture: rows by their order numbers; two rows of one source with their credits and links; figures that fit at both widths, light and dark; a page with nothing drawn; /about/data's terms, notes and states; a card in a spot not drawn yet is nowhere | Not run in a browser yet, on either tip. 1, 2, 3 and 5 rest on what the round adds; 4 and 6 hold what must stay true |
-| `tests/unit/r291a`, `r291b`, `tests/e2e/r291c` | What they proved, on the new markup and entries: a row of "Where it grows wild" is a label, a value and a credit in a list; a not-matched or not-asked entry carries its reason; the dormancy words are "(class PD)" | pass |
+| `tests/unit/r291a` (24), `r291b`, `tests/e2e/r291c` | What they proved, on the new markup and entries: a row of "Where it grows wild" is a label, a value and a credit in a list; a not-matched or not-asked entry carries its reason; the dormancy words are "(class PD)"; and the name rule for a list that writes no author | pass |
 
-**Checked to fail, one change at a time, on this round's code** (the change made, the file run, the change undone;
-23 changes, each caught by a test): a row drawing every part of its entry; a card shown in a spot not drawn taken as
-sound; a link into the site given the source's `rel`; a word inside another taken for that word; "no entry" said in
-other words; a held page said as "no entry"; a photograph alone opening "What it grows on"; a spot's own list left
-off; the form `under` allowed anywhere; a class put back on each row (the budget); a strict scope not held; the
-reason left out of a not-matched entry; a poison class not hiding the uses; "ornamental" alone drawing a line; five
-classes of use; six areas; EIVE on a page where the plant is introduced; the first of EIVE's two entries drawn;
-Brazil's native-only rule; six vegetation types; "none" for the source's "non-geophyte"; a credit naming another
-version than the card's; another word for "Terrícola".
+**Checked to fail, one change at a time, on this round's code** (the change made, the file run, the change undone).
+After reply 11, 23 changes, each caught by a test: a row drawing every part of its entry; a card shown in a spot not
+drawn taken as sound; a link into the site given the source's `rel`; a word inside another taken for that word; "no
+entry" said in other words; a held page said as "no entry"; a photograph alone opening "What it grows on"; a spot's
+own list left off; the form `under` allowed anywhere; a class put back on each row (the budget); a strict scope not
+held; the reason left out of a not-matched entry; a poison class not hiding the uses; "ornamental" alone drawing a
+line; five classes of use; six areas; EIVE on a page where the plant is introduced; the first of EIVE's two entries
+drawn; Brazil's native-only rule; six vegetation types; "none" for the source's "non-geophyte"; a credit naming
+another version than the card's; another word for "Terrícola".
+
+After reply 12 and the rulings, 23 more, run on this commit's code: the looser rule applied to a
+list that writes authors; the other row of the words taken as a synonym whatever it is; a page matched by its
+accepted name not marked, taken or not shown; the closed list not saying how a page was matched; the mark drawn in
+the row; "not shown" with no reason; a not-shown page said as "no entry"; fifteen areas by name; the names not in the
+alphabet's order; the continents in Kew's order only; equal continents in the alphabet's order; a region in neither
+table counted in Europe; a whole country counted beside its own area; the first credit on a row by continent; a
+colon after a line's label; Russia counted in Africa; a country by another name than the site's; an area by a name
+that is not its region page's; one reason for every Brazilian page; EIVE's two entries said as a name not matched; a
+table of spots sound without the closed list. 22 were caught at once. One was not: no test held that another row of
+the words must be a synonym of a species, and `r291a 3` now does (an artificial hybrid of the same words; a third
+row Kew places nowhere). The last, the count of accepted species relaxed alone, changes nothing a test can see,
+because the next condition refuses a second accepted row too; with both changed at once `r291a 3` fails.
 
 The fixture (`fixtures/lists.json`) holds eight made-up cards: round 291's two; one that stands later in the cards
 and earlier on the page; one drawn as figures, with a note; one that draws two rows from one entry, with a link into
 the site; and three in spots the page does not draw yet (`life`, `traits`, `cold`), which must stay undrawn. One
-page's entry says why it is not matched.
+page's entries say why a name is not matched and why a row is not shown.
 
-Run for this record: the unit files r290, r291 and r297 with the house-rule tests (14 files, 217 passed). The 23
-one-change checks were run on the round's second version, before the styles moved and the temperatures were added;
-the code they change is as it was. Not run yet: the browser specs (they wait for the species page's import of
-`lists.css`), the site's build, the full unit suite.
+Run for this record, on this commit's code: the unit files r290, r291 and r297 with the house-rule tests and the
+About pages' (15 files, 254 passed); svelte-check (0 errors). Not run yet on this commit: the browser specs (they
+wait for the species page's import of `lists.css`), the site's build, the full unit suite.
 
 ## The trial build on the real files (17 December 2026)
 
 `scripts/list-build.ts` as a trial (nothing uploaded, no card shown), then `scripts/dev/r297-lines.ts` on what it
-wrote: 73,372 pages, 257 files, 7,969,745 B of shards, the largest 39,107 B. 29,039 pages draw at least one row.
+wrote. The second build of the day, on this commit's code: the read `2026-12-17-7c45b4ac`, 73,372 pages, 257 files,
+7,991,581 B of shards, the largest 38,705 B. 29,880 pages draw at least one row (29,039 on the first build, before
+the name rule changed).
 
-| Row | Pages that draw it | Of the 1,000 most grown | Heaviest, B |
-|---|---:|---:|---:|
-| growth-form | 8,425 | 70 | 169 |
-| storage-organ | 1,937 | 68 | 203 |
-| seed-dormancy | 6,936 | 434 | 275 |
-| grin-uses | 4,966 | 435 | 518 |
-| brazil-flora | 5,381 | 79 | 479 |
-| glonaf-naturalised | 10,783 | 907 | 403 |
-| glonaf-invasive | 3,730 | 574 | 383 |
-| eive | 4,794 | 156 | 596 |
+| Row | Pages that draw it | First build | Of the 1,000 most grown | First build | Heaviest, B |
+|---|---:|---:|---:|---:|---:|
+| growth-form | 8,796 | 8,425 | 79 | 70 | 169 |
+| storage-organ | 2,093 | 1,937 | 74 | 68 | 203 |
+| seed-dormancy | 7,570 | 6,936 | 461 | 434 | 275 |
+| grin-uses | 4,966 | 4,966 | 435 | 435 | 518 |
+| brazil-flora | 5,381 | 5,381 | 79 | 79 | 479 |
+| glonaf-naturalised | 10,783 | 10,783 | 907 | 907 | 380 |
+| glonaf-invasive | 3,730 | 3,730 | 574 | 574 | 383 |
+| eive | 5,677 | 4,794 | 165 | 156 | 596 |
 
-No row is over 600 B on any page. The heaviest page is Typha angustifolia, seven rows, 2,507 B; four pages draw
-seven rows and none eight. The counts after the reviewer's calls 1 and 2 are the uses row's 4,966 and EIVE's 4,794.
+No row is over 600 B on any page. The heaviest page is Typha domingensis, seven rows, 2,466 B (the first build's was
+Typha angustifolia at 2,507 B: a long GloNAF row is shorter by continent than by ten names); four pages draw seven
+rows and none eight. Every page that draws a row draws the closed list.
+
+**The name rule.** Pages matched by their accepted name, where the words are also a synonym of another species:
+
+| List | Pages | Of them, draw the row | Among the 1,000 most grown | Of them, draw the row |
+|---|---:|---:|---:|---:|
+| growth-form | 2,164 | 377 | 55 | 9 |
+| storage-organ | 258 | 156 | 8 | 6 |
+| seed-dormancy | 635 | 635 | 27 | 27 |
+| eive | 890 | 886 | 9 | 9 |
+
+58 of the 1,000 most grown are matched that way in at least one list. Those that draw no row are pages the list
+gives as free-standing (1,787) or as a non-geophyte (102), or that EIVE holds under two names whose values differ
+(4). Under the strict rule 73 of the 1,000 most grown were a page a bare name might have meant and that took nothing
+(growth form 60, seed dormancy 38, EIVE 10, storage organ 7, Brazil 2; both pages of a pair counted). What still
+takes nothing among them: 8 pages whose name fits two species where the looser rule does not apply, 17 a list has
+under a name Kew gives as a synonym, 24 in all. "Name not matched" over every page: growth form 1,194 (2,955 on the
+first build), storage organ 148, seed dormancy 245 (1,128), uses 296, Brazil 204, GloNAF 470, EIVE 187 (1,064).
 
 What the real files showed that the tables written by hand did not:
 
 - **GloNAF holds regions that lie in no Kew area** (its code for them begins "000"): 29 whole countries and 16
-  stretches it draws its own way ("St. Martin (island)", "China incl. Taiwan and Hong Kong", "Russian Far East,
+  regions it draws its own way ("St. Martin (island)", "China incl. Taiwan and Hong Kong", "Russian Far East,
   temperate part, Russia"). The first version said each by GloNAF's label, and the coordinator's read of the five
-  pages found the labels raw beside Kew's names. Now: Kew's areas by Kew's names in the order the page's own range
-  lists use (TDWG's region, then the code); a whole country by the site's own name (`GLONAF_COUNTRY`, 29 codes, to
-  the country table of `tdwg-levels.json`), after the areas and only where none of the country's areas is on that
-  row; the 16 others by no name, counted among the "more areas" (r297a 6). "Leeward Is. AB Ant" is Kew's own name of
-  the area, as the page's range list writes it.
+  pages found the labels raw beside Kew's names. Now: Kew's areas by Kew's names; a whole country by the site's own
+  name (`GLONAF_COUNTRY`, 29 codes, to the country table of `tdwg-levels.json`), only where none of the country's
+  areas is on that row; the 16 others by no name, counted. "Leeward Is. AB Ant" is Kew's own name of the area and
+  the heading of its page under /region/, which `r297a 6` holds for every area, letter for letter.
 - **Flora e Funga do Brasil's file holds 16 substrate terms; the table has words for nine.** The seven with none are
   terms of mosses, fungi and lichens, and no page here holds one (the build counted no page as matched and not
   worded for this source). All 24 vegetation types have words.
+- **Its origin field is "Nativa", "Exótica" or empty.** 1,246 pages are of a species whose field is empty: the
+  closed list says "the list does not say whether it is native to Brazil" (rule 2). 2,983 are given as not native,
+  and 4 as native with no substrate or vegetation.
 - **87 pages are "name not matched" for GloNAF with no reason given**: beside a name of its list that the name rule
   does not take as a species (below species rank, not a species name, or one Kew gives no species). The closed list
   says "name not matched" and no more.
 
-- **What the strict name rule costs among the 1,000 most grown.** 73 of them are a page some list's name might have
-  meant where the name, given with no author, fits two species in Kew's list (growth form 60, seed dormancy 38, EIVE
-  10, storage organ 7, Brazil 2; GRIN and GloNAF none, since they give an author or Kew's number); 20 are a page
-  the list has under a name Kew gives as a synonym; 88 either. A pair of pages counts twice, and at most one of a
-  pair would have taken the row. Aloe vera is one: Kew holds "Aloe vera (L.) Burm.f.", accepted, and "Aloe vera
-  Mill.", illegitimate, which it places under Aloe succotrina (`scripts/dev/r297-kew-words.ts`).
-
-The read-back picks its pages by a rule (`--pick n`): first the pages that between them draw every row some page
-draws, the more grown first; then, to the count asked for, the much-grown pages whose closed list says the most
-states no page chosen says. With the page of most rows and the heaviest page they were, on this build: Bougainvillea
-glabra, Narcissus pseudonarcissus, Aloe vera, Typha domingensis and Typha angustifolia. They went to the owner and
-the reviewer as a file outside the repository.
+The five pages the owner and the reviewer read are the first build's, named again for the second so the two files
+can be set side by side: Bougainvillea glabra, Narcissus pseudonarcissus, Aloe vera, Typha domingensis and Typha
+angustifolia. They were picked by a rule on the first build (`--pick n`: the pages that between them draw every row
+some page draws, the more grown first; then the much-grown pages whose closed list says the most states no page
+chosen says; the page of most rows and the heaviest). They went to both as a file outside the repository.
 
 ## Not done
 
 - No card is shown, no shard is built for upload, nothing is deployed.
 - The spots `life`, `traits`, `cold`, `names`, `ground` and `asked` on the species page: another session's round.
+  `LIST_SECTIONS`' six words, and the test that holds the table to `sectionsSound`, come with the rebase onto it.
+- The glossary's term for seed dormancy: its text went to the reviewer first, as reply 12 asked.
 - GRIN's common names into the search: the next round.

@@ -5,8 +5,10 @@
  * 1. Where a row is drawn is data: its section and order. The rows of a spot follow `order`, lowest first, whatever
  *    the cards' own order; a row with no order follows the numbered ones; moving a row to another spot or position is
  *    a change of those two fields and of no code.
- * 2. A page the source holds and states nothing drawn of (2 in a shard) draws no row, also where the card says what
- *    none reads as: it is never said as none, as not matched or as not asked.
+ * 2. A page the source holds and states nothing drawn of (not shown: 2, or 30 to 49 in a shard, with the card's
+ *    reason) draws no row, also where the card says what none reads as: it is never said as none, as not matched or
+ *    as not asked. A page matched by its accepted name, where the words are also an older name of another species,
+ *    carries a mark the row does not draw and the closed list says (the owner's ruling of 17 December 2026).
  * 3. A card of the open set under a licence the open set does not take is not sound: no build takes it and no page
  *    draws it (the owner's decision of 15 December 2026, D19, point 2).
  * 4. /about/data's rows carry each source's fixed tables of terms and its notes, from the same cards; a table that is
@@ -20,12 +22,17 @@
  *    escaped; a credit of unbalanced braces is a fault; with none, round 291's full credit.
  * 9. The forms: figures (a name, the figure, what a higher one means); under (inside the page's own Life form row:
  *    Kew's words first, the source's under them, and not said twice where each is a whole word of Kew's phrase).
- * 10. "Lists asked for this page": one line a source in the cards' order, each state in its own words and the reason
- *    where the shard holds one; none is ever said as another; nothing where no list is shown.
+ * 10. "Lists asked for this page": one line a source in the cards' order, each of the five states in its own words
+ *    (taken, no entry, name not matched, not shown, not asked) and the reason where the shard holds one, as the
+ *    reviewer's reply 12 words them; none is ever said as another; nothing where no list is shown.
  * 11. "What it grows on": nothing at all where the page has no kind; a wild photograph alone opens it only by the
  *    switch.
  * 12. The reviewer's budget, on the seven sources' own cards with the longest entries their readers write: no row
  *    over 600 bytes. (The page's 3,000 is held on real pages, by the read-back of a build.)
+ * 13. A temperature in both units, and what the second unit costs of the row's budget.
+ * 14. No label is followed by a colon: a label and its value are two elements (reply 12, 1c).
+ * 15. No row without "Lists asked for this page": on every fixture page and for every real card a drawn row means
+ *    the closed list is drawn, and a table of spots is sound only so (the owner's ruling on the short credits).
  *
  * On 27396b7d (main before this round) it cannot pass: no order, no entry 2, no licence guard, no terms, none of 6 to
  * 12. Checked to fail one change at a time on this round's code: see the round's record.
@@ -33,8 +40,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
-  askedHtml, askedLines, cardFaults, cardsShown, listPlain, listRowHtml, listRows, listSpots, listsHtml, listState, listTable, listTemp, rowSpecs,
-  GROUND_PHOTO_ALONE, LIST_BUDGET, LIST_SECTIONS, LIST_SECTIONS_ALL, LIST_WHY, NOT_ASKED, NOT_MATCHED, OPEN_LICENCES,
+  askedHtml, askedLines, cardFaults, cardsShown, listPlain, listRowHtml, listRows, listSpots, listsHtml, listState, listTable, listTemp, rowSpecs, sectionsSound,
+  GROUND_PHOTO_ALONE, LIST_BUDGET, LIST_SECTIONS, LIST_ACCEPTED_SHIFT, LIST_ACCEPTED_WORDS, LIST_BY_ACCEPTED, LIST_SECTIONS_ALL, LIST_WHY, NOT_ASKED, NOT_MATCHED, NOT_SHOWN, OPEN_LICENCES,
   type ListCard, type ListEntry, type ListNow, type ListShown
 } from '$dossier/lists';
 import { LIST_CARDS } from '$dossier/list-cards';
@@ -49,7 +56,7 @@ const ids = (html: string) => (html.match(/id="ls-[a-z-]+"/g) ?? []).map((x) => 
 const NO_PAGE = { lifeform: null, wildPhoto: false };
 const bytes = (s: string) => Buffer.byteLength(s, 'utf8');
 /** The soil's line at its longest, and what the second unit adds to it (r297b 13). */
-const SOIL_BYTES = 463, SOIL_UNIT_BYTES = 132;
+const SOIL_BYTES = 462, SOIL_UNIT_BYTES = 132;
 
 describe('r297b 1: a row\'s section and order are data', () => {
   const cards = [card({ id: 'c-row', order: 30 }), card({ id: 'a-row', order: 10 }), card({ id: 'z-line', section: 'wild', order: 20 }), card({ id: 'b-row', order: 20 }), card({ id: 'y-line', section: 'wild', order: 10 })];
@@ -82,7 +89,7 @@ describe('r297b 1: a row\'s section and order are data', () => {
 
 describe('r297b 2: a page the source holds and says nothing drawn of', () => {
   it('2 in a shard is its own state', () => {
-    expect(listState({ a: 2 }, 'a')).toEqual({ state: 'quiet' });
+    expect(listState({ a: 2 }, 'a')).toEqual({ state: 'not-shown' });
   });
   it('draws no row, whether or not the card says what none reads as', () => {
     expect(listRows(page([card()], { 'test-class': 2 }))).toEqual([]);
@@ -96,11 +103,35 @@ describe('r297b 2: a page the source holds and says nothing drawn of', () => {
   });
   it('an entry that says why is the same state as round 291\'s 0 and 1, and a number outside the codes is never a fact or none', () => {
     expect(listState({ a: NOT_MATCHED.twoSpecies }, 'a')).toEqual({ state: 'not-matched', why: 10 });
-    expect(listState({ a: NOT_MATCHED.twoEntries }, 'a')).toEqual({ state: 'not-matched', why: 13 });
     expect(listState({ a: NOT_ASKED.outside }, 'a')).toEqual({ state: 'not-asked', why: 20 });
     expect(listState({ a: NOT_ASKED.noKewName }, 'a')).toEqual({ state: 'not-asked', why: 21 });
-    for (const odd of [3, 9, 30, 10.5, -1]) expect(listState({ a: odd }, 'a'), String(odd)).toEqual({ state: 'not-asked' });
-    for (const why of [...Object.values(NOT_MATCHED), NOT_ASKED.noKewName]) expect(LIST_WHY[why], String(why)).toBeTruthy();
+    for (const odd of [3, 9, 50, 10.5, -1]) expect(listState({ a: odd }, 'a'), String(odd)).toEqual({ state: 'not-asked' });
+    for (const why of [...Object.values(NOT_MATCHED), NOT_ASKED.noKewName, NOT_SHOWN.twoEntries, NOT_SHOWN.notWorded]) expect(LIST_WHY[why], String(why)).toBeTruthy();
+  });
+  it('not shown is a state of its own with its reason (reply 12, 1d): the card\'s own, or one of the two any source has', () => {
+    expect(NOT_SHOWN).toEqual({ own: 30, twoEntries: 36, notWorded: 37 });
+    expect(listState({ a: NOT_SHOWN.own }, 'a')).toEqual({ state: 'not-shown', why: 30 });
+    expect(listState({ a: NOT_SHOWN.own + 2 }, 'a')).toEqual({ state: 'not-shown', why: 32 });
+    expect(listState({ a: NOT_SHOWN.twoEntries }, 'a')).toEqual({ state: 'not-shown', why: 36 });
+    expect(listState({ a: NOT_SHOWN.notWorded }, 'a')).toEqual({ state: 'not-shown', why: 37 });
+    // Neither is a name not matched: the name was taken.
+    expect(LIST_WHY[12]).toBeUndefined();
+    expect(LIST_WHY[13]).toBeUndefined();
+    for (const e of [2, 30, 31, 36, 37, 40, 47]) expect(listRows(page([card({ none: 'not in the list' })], { 'test-class': e })), String(e)).toEqual([]);
+  });
+  it('a page matched by its accepted name (the owner\'s ruling of 17 December 2026) keeps its state, and the entry is marked', () => {
+    expect(LIST_BY_ACCEPTED).toBe('\t');
+    expect(listState({ a: `${LIST_BY_ACCEPTED}climber` }, 'a')).toEqual({ state: 'taken', fact: 'climber', accepted: true });
+    expect(listState({ a: 'climber' }, 'a')).toEqual({ state: 'taken', fact: 'climber' });
+    expect(listState({ a: NOT_SHOWN.own + LIST_ACCEPTED_SHIFT }, 'a')).toEqual({ state: 'not-shown', why: 30, accepted: true });
+    expect(listState({ a: NOT_SHOWN.notWorded + LIST_ACCEPTED_SHIFT }, 'a')).toEqual({ state: 'not-shown', why: 37, accepted: true });
+    // The mark alone is no fact.
+    expect(listState({ a: LIST_BY_ACCEPTED }, 'a')).toEqual({ state: 'not-asked' });
+    // The row is drawn as any taken row is: the mark is in no markup.
+    const marked = listRows(page([card()], { 'test-class': `${LIST_BY_ACCEPTED}A` })), plain = listRows(page([card()], { 'test-class': 'A' }));
+    expect(marked.map((r) => [r.text, r.fact, r.state])).toEqual([['A', 'A', 'taken']]);
+    expect(marked.map((r) => listRowHtml(r))).toEqual(plain.map((r) => listRowHtml(r)));
+    expect(listRowHtml(marked[0])).not.toContain('\t');
   });
 });
 
@@ -147,7 +178,7 @@ describe('r297b 5: the fixture holds each for the browser', () => {
     expect(ids(html.wild)).toEqual(['test-values', 'test-range-naturalised', 'test-range-invasive', 'test-naturalised']);
     expect((html.wild.match(/<li>/g) ?? []).length).toBe(5);
     expect(listTable([{ cards: f.cards, now: f.now }]).find((r) => r.id === 'test-dormancy')!.terms[0].rows).toEqual([['PD', 'physiological'], ['ND', 'non-dormant']]);
-    expect(listState(f.pages.k2735933, 'test-form').state).toBe('quiet');
+    expect(listState(f.pages.k2735933, 'test-form').state).toBe('not-shown');
     expect(listsHtml([{ cards: f.cards, now: f.now, entries: f.pages.k2735933 }])).toEqual({ what: '', wild: '' });
     expect(listsHtml([{ cards: f.cards, now: f.now, entries: f.pages.k2735990 }])).toEqual({ what: '', wild: '' });
   });
@@ -163,12 +194,12 @@ describe('r297b 5: the fixture holds each for the browser', () => {
     expect(spots.life).toBe('<br><span id="ls-test-life">climber<span class="ls-cr"> · <a href="https://example.org/testus-2020" rel="noopener">Testus et al. 2020</a></span></span>');
     expect(spots.traits).toBe('<div id="ls-test-organ" data-ls="taken"><dt>Storage organ</dt><dd>bulb<span class="ls-cr"> · <a href="https://example.org/testus-2020" rel="noopener">Testus et al. 2020</a></span></dd></div>');
     // The line under the four figures: one paragraph, each temperature in both units as the build wrote them.
-    expect(spots.cold).toBe('<p id="ls-test-soil" data-ls="taken"><b>Soil in Testland, coldest month · modelled:</b> median <span class="ls-c">4.9\u00a0°C</span><span class="ls-f">40.8\u00a0°F</span> across its 83 places · 10th to 90th percentile '
+    expect(spots.cold).toBe('<p id="ls-test-soil" data-ls="taken"><b>Soil in Testland, coldest month · modelled</b> median <span class="ls-c">4.9\u00a0°C</span><span class="ls-f">40.8\u00a0°F</span> across its 83 places · 10th to 90th percentile '
       + '<span class="ls-c">\u22122.5 to 10.7\u00a0°C</span><span class="ls-f">27.5 to 51.3\u00a0°F</span><span class="ls-cr"> · <a href="https://example.org/testus-2020" rel="noopener">Testus 2.0</a> · a model, not a measurement at these places</span></p>');
     const said = (key: string) => askedLines({ cards: f.cards, now: f.now, entries: f.pages[key] ?? null }, LIST_SECTIONS_ALL).map((l) => `${l.name}: ${l.says}`);
     expect(said('k2735990')).toEqual([
       'Seed dormancy · Testus et al. 2020: name not matched: it fits two species in Kew’s list', 'Naturalised · Testus et al. 2020: no entry', 'Growth form · Testus et al. 2020: no entry', 'Indicator values for Testland · Testus et al. 2020: no entry',
-      'Naturalised range · Testus 2.0: listed as free-standing, which draws no line', 'Life form · Testus et al. 2020: no entry', 'Storage organ · Testus et al. 2020: no entry', 'Soil in Testland, coldest month · Testus et al. 2020: no entry'
+      'Naturalised range · Testus 2.0: not shown: the list gives it as free-standing', 'Life form · Testus et al. 2020: no entry', 'Storage organ · Testus et al. 2020: no entry', 'Soil in Testland, coldest month · Testus et al. 2020: no entry'
     ]);
     expect(said('k2735933').slice(-2, -1)).toEqual(['Storage organ · Testus et al. 2020: not asked: the list covers monocots only']);
     expect(said('k339841')[0]).toBe('Seed dormancy · Testus et al. 2020: not asked: the page joined after the lists were read');
@@ -301,25 +332,36 @@ describe('r297b 9: the forms', () => {
 
 describe('r297b 10: "Lists asked for this page"', () => {
   const cards = [
-    card({ id: 'a-taken', asked: { name: 'Class · Testus 2.0' } }), card({ id: 'b-none' }), card({ id: 'c-quiet', asked: { quiet: 'listed as free-standing, which draws no line' } }), card({ id: 'd-quiet' }),
+    card({ id: 'a-taken', asked: { name: 'Class · Testus 2.0' } }), card({ id: 'b-none' }), card({ id: 'c-quiet', asked: { quiet: 'the list gives it as free-standing' } }), card({ id: 'd-quiet' }),
     card({ id: 'e-two' }), card({ id: 'f-synonym' }), card({ id: 'g-outside', asked: { covers: 'the list covers monocots only' } }), card({ id: 'h-outside' }), card({ id: 'i-no-kew' }), card({ id: 'j-old-zero' }), card({ id: 'k-old-one' }),
-    card({ id: 'l-hidden', shown: false })
+    card({ id: 'l-hidden', shown: false }),
+    card({ id: 'm-accepted' }), card({ id: 'n-second', asked: { quiet: ['the list gives it as not native to Testland', 'the list gives no ground for it'] } }), card({ id: 'o-both', asked: { quiet: 'the list gives it as free-standing' } }),
+    card({ id: 'p-two-names' }), card({ id: 'q-no-words' }), card({ id: 'r-no-such-reason', asked: { quiet: 'the list gives it as free-standing' } })
   ];
-  const entries = { 'a-taken': 'x', 'c-quiet': 2, 'd-quiet': 2, 'e-two': 10, 'f-synonym': 11, 'g-outside': 20, 'h-outside': 20, 'i-no-kew': 21, 'j-old-zero': 0, 'k-old-one': 1, 'l-hidden': 'y' };
+  const entries = { 'a-taken': 'x', 'c-quiet': 30, 'd-quiet': 2, 'e-two': 10, 'f-synonym': 11, 'g-outside': 20, 'h-outside': 20, 'i-no-kew': 21, 'j-old-zero': 0, 'k-old-one': 1, 'l-hidden': 'y', 'm-accepted': '\tx', 'n-second': 31, 'o-both': 40, 'p-two-names': 36, 'q-no-words': 47, 'r-no-such-reason': 33 };
   it('one line a shown source in the cards\' order, each state in its own words, the reason where the shard holds one', () => {
     expect(askedLines(page(cards, entries), LIST_SECTIONS_ALL).map((l) => [l.name, l.says, l.state])).toEqual([
       ['Class · Testus 2.0', 'taken', 'taken'],
       ['Class · Testus et al. 2020', 'no entry', 'none'],
-      ['Class · Testus et al. 2020', 'listed as free-standing, which draws no line', 'quiet'],
-      ['Class · Testus et al. 2020', 'listed, with nothing that draws a line', 'quiet'],
+      ['Class · Testus et al. 2020', 'not shown: the list gives it as free-standing', 'not-shown'],
+      ['Class · Testus et al. 2020', 'not shown', 'not-shown'],
       ['Class · Testus et al. 2020', 'name not matched: it fits two species in Kew’s list', 'not-matched'],
       ['Class · Testus et al. 2020', 'name not matched: the list has it under a name Kew gives as a synonym, which the name rule does not take', 'not-matched'],
       ['Class · Testus et al. 2020', 'not asked: the list covers monocots only', 'not-asked'],
       ['Class · Testus et al. 2020', 'not asked: the page is outside what the list covers', 'not-asked'],
       ['Class · Testus et al. 2020', 'not asked: the page has no Kew name to match by', 'not-asked'],
       ['Class · Testus et al. 2020', 'name not matched', 'not-matched'],
-      ['Class · Testus et al. 2020', 'not asked', 'not-asked']
+      ['Class · Testus et al. 2020', 'not asked', 'not-asked'],
+      ['Class · Testus et al. 2020', 'taken: matched by its accepted name; the same words are also an older name of another species', 'taken'],
+      ['Class · Testus et al. 2020', 'not shown: the list gives no ground for it', 'not-shown'],
+      ['Class · Testus et al. 2020', 'not shown: the list gives it as free-standing; matched by its accepted name; the same words are also an older name of another species', 'not-shown'],
+      ['Class · Testus et al. 2020', 'not shown: the list has it under two names whose entries differ', 'not-shown'],
+      ['Class · Testus et al. 2020', 'not shown: its entry holds a term the site has no words for; matched by its accepted name; the same words are also an older name of another species', 'not-shown'],
+      ['Class · Testus et al. 2020', 'not shown', 'not-shown']
     ]);
+    expect(LIST_ACCEPTED_WORDS).toBe('matched by its accepted name; the same words are also an older name of another species');
+    // The five states (reply 12, 1d), and no other word for one.
+    expect([...new Set(askedLines(page(cards, entries), LIST_SECTIONS_ALL).map((l) => l.says.split(':')[0]))].sort()).toEqual(['name not matched', 'no entry', 'not asked', 'not shown', 'taken']);
   });
   it('a page whose places could not be read, or whose records are all rounded, is not asked, and says which', () => {
     const c = card({ asked: { name: 'Mapped rock' } });
@@ -330,10 +372,10 @@ describe('r297b 10: "Lists asked for this page"', () => {
   it('no state is ever said as another: "no entry" only of a page in the read with no entry of the source', () => {
     const says = (e: Record<string, ListEntry> | null) => askedLines(page([card()], e), LIST_SECTIONS_ALL)[0].says;
     expect(says({})).toBe('no entry');
-    for (const e of [0, 1, 2, 10, 11, 12, 13, 20, 21, 'words']) expect(says({ 'test-class': e }), String(e)).not.toMatch(/no entry|none/);
+    for (const e of [0, 1, 2, 10, 11, 20, 21, 30, 36, 37, 40, 47, 'words', '\twords']) expect(says({ 'test-class': e }), String(e)).not.toMatch(/no entry|none/);
     expect(says(null)).toBe('not asked: the page joined after the lists were read');
-    expect(says({ 'test-class': 13 })).toBe('name not matched: the list has it under two names whose entries differ');
-    expect(says({ 'test-class': 12 })).toBe('name not matched: its entry holds a term the site has no words for');
+    expect(says({ 'test-class': 36 })).toBe('not shown: the list has it under two names whose entries differ');
+    expect(says({ 'test-class': 37 })).toBe('not shown: its entry holds a term the site has no words for');
   });
   it('the lines and the foot line, with the day read and the way to what the words mean; the wrapper and its heading are the page\'s', () => {
     const html = askedHtml([page(cards.slice(0, 2), entries)], LIST_SECTIONS_ALL);
@@ -349,8 +391,8 @@ describe('r297b 10: "Lists asked for this page"', () => {
     expect(listSpots([page(cards, entries)], NO_PAGE, LIST_SECTIONS_ALL).asked).toMatch(/^<table class="ls-asked"><tbody><tr data-ls="/);
   });
   it('every word of it is escaped', () => {
-    const html = askedHtml([page([card({ asked: { name: 'A <b> & c', quiet: '<i>' } })], { 'test-class': 2 })], LIST_SECTIONS_ALL);
-    expect(html).toContain('<th scope="row">A &lt;b&gt; &amp; c</th><td>&lt;i&gt;</td>');
+    const html = askedHtml([page([card({ asked: { name: 'A <b> & c', quiet: '<i>' } })], { 'test-class': 30 })], LIST_SECTIONS_ALL);
+    expect(html).toContain('<th scope="row">A &lt;b&gt; &amp; c</th><td>not shown: &lt;i&gt;</td>');
   });
 });
 
@@ -401,10 +443,10 @@ describe('r297b 11: "What it grows on"', () => {
     const s = listSpots([page(cards, { 'cold-one': 'x', 'name-one': 'x', 'trait-one': 'x' })], NO_PAGE, drawn);
     expect([ids(s.cold), ids(s.names), ids(s.traits), s.what, s.wild, s.life, s.ground]).toEqual([['cold-one'], ['name-one'], ['trait-one'], '', '', '', null]);
     // The traits stand in a description list of the page's own: bare rows. Under the four figures stands a line, a
-    // paragraph; among the paragraphs of "Names & registers" a line too, its label written as theirs, with no colon.
+    // paragraph; among the paragraphs of "Names & registers" a line too, its label written as theirs. No label is followed by a colon (reply 12, 1c).
     expect(s.names).toMatch(/^<p id="ls-name-one" class="ls-n" data-ls="taken"><b>Class<\/b> x<span class="ls-cr"> · .*<\/span><\/p>$/);
     expect(s.traits).toMatch(/^<div id="ls-trait-one" data-ls="taken"><dt>Class<\/dt><dd>/);
-    expect(s.cold).toMatch(/^<p id="ls-cold-one" data-ls="taken"><b>Class:<\/b> x<span class="ls-cr"> · .*<\/span><\/p>$/);
+    expect(s.cold).toMatch(/^<p id="ls-cold-one" data-ls="taken"><b>Class<\/b> x<span class="ls-cr"> · .*<\/span><\/p>$/);
     expect(cardFaults(card({ section: 'cold', rows: [{ section: 'cold', label: 'x', form: 'figures' }] }), drawn)).toEqual(['a row of the form "figures" in "cold": a line holds words only']);
   });
 });
@@ -478,5 +520,61 @@ describe('r297b 12: the reviewer\'s budget', () => {
     // to Brazil and to Europe with every list at its longest, so the page's budget is held on real pages, by the
     // read-back of a build (scripts/dev/r297-lines.ts, which fails on a page over it), and not by construction.
     expect(size.reduce((a, [, n]) => a + n, 0)).toBe(3219);
+  });
+});
+
+describe('r297b 14: no label is followed by a colon (the reviewer\'s reply 12, 1c)', () => {
+  it('in every form a row is drawn in, the label is an element of its own and ends with its last letter', () => {
+    const cards = [
+      card({ id: 'in-what' }), card({ id: 'in-wild', section: 'wild' }), card({ id: 'in-traits', section: 'traits' }), card({ id: 'in-cold', section: 'cold' }), card({ id: 'in-names', section: 'names' }),
+      card({ id: 'in-ground', section: 'ground' }), card({ id: 'in-figures', section: 'wild', rows: [{ section: 'wild', label: 'Class', form: 'figures' }] })
+    ];
+    const entries = Object.fromEntries(cards.map((c) => [c.id, c.id === 'in-figures' ? 'Moisture=5.0=higher: wetter ground' : 'x']));
+    const rows = listRows(page(cards, entries), LIST_SECTIONS_ALL);
+    expect(rows.length).toBe(cards.length);
+    for (const r of rows) {
+      const html = listRowHtml(r);
+      expect(html, r.id).toMatch(/<(b|dt)>Class<\/(b|dt)>/);
+      expect(html, r.id).not.toMatch(/:\s*<\/(b|dt)>/);
+    }
+    const s = listSpots([page(cards, entries)], NO_PAGE, LIST_SECTIONS_ALL);
+    for (const html of [s.what, s.wild, s.traits, s.cold, s.names, s.ground!.html]) expect(html).not.toMatch(/:\s*<\/(b|dt|th)>/);
+    // "Lists asked for this page": the list's name in one cell, what it gave in the next.
+    expect(s.asked).not.toMatch(/:\s*<\/th>/);
+  });
+});
+
+describe('r297b 15: no row without "Lists asked for this page" (the owner\'s ruling of 17 December 2026 on the short credits)', () => {
+  const f = JSON.parse(readFileSync('fixtures/lists.json', 'utf8')) as { cards: ListCard[]; now: ListNow; pages: Record<string, Record<string, ListEntry>> };
+  it('every fixture page that draws a row draws the closed list with it, a line for every source of the read', () => {
+    let withRows = 0;
+    for (const [key, entries] of Object.entries(f.pages)) {
+      const set: ListShown = { cards: f.cards.map((c) => ({ ...c, shown: true })), now: f.now, entries };
+      const rows = listRows(set, LIST_SECTIONS_ALL);
+      const s = listSpots([set], NO_PAGE, LIST_SECTIONS_ALL);
+      if (!rows.length) continue;
+      withRows++;
+      expect(s.asked, key).not.toBe('');
+      // Each source whose row is drawn has its own line in the closed list, said as taken.
+      const lines = askedLines(set, LIST_SECTIONS_ALL);
+      for (const r of rows) expect(lines.find((l) => r.id === l.id || r.id.startsWith(`${l.id}-`))?.says, `${key} ${r.id}`).toMatch(/^taken/);
+    }
+    expect(withRows).toBeGreaterThanOrEqual(1);
+  });
+  it('a page of any real card: a row drawn means the closed list is drawn', () => {
+    for (const c of LIST_CARDS) {
+      const set = page([{ ...c, shown: true }], { [c.id]: 'x' });
+      if (listRows(set, LIST_SECTIONS_ALL).length) expect(listSpots([set], NO_PAGE, LIST_SECTIONS_ALL).asked, c.id).not.toBe('');
+    }
+  });
+  it('a table of spots is sound only where no row\'s spot is drawn without the closed list', () => {
+    expect(sectionsSound(LIST_SECTIONS_ALL)).toBe(true);
+    const none = Object.fromEntries(Object.keys(LIST_SECTIONS_ALL).map((k) => [k, 'not yet drawn'])) as Record<keyof typeof LIST_SECTIONS_ALL, 'drawn' | 'not yet drawn'>;
+    expect(sectionsSound(none)).toBe(true);
+    expect(sectionsSound({ ...none, asked: 'drawn' })).toBe(true);
+    for (const k of Object.keys(none) as (keyof typeof none)[]) if (k !== 'asked') {
+      expect(sectionsSound({ ...none, [k]: 'drawn' }), k).toBe(false);
+      expect(sectionsSound({ ...none, [k]: 'drawn', asked: 'drawn' }), k).toBe(true);
+    }
   });
 });

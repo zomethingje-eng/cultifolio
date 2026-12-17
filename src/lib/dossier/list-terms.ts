@@ -116,3 +116,41 @@ export const BR_VEGETATION_TERMS: ListTerms = terms('Flora e Funga do Brasil: ve
 export const DORMANCY_TERMS: ListTerms = terms('The seed dormancy codes of Rosbakh et al. 2023', ['The file\'s code', 'What the row says'], DORMANCY);
 export const GRIN_TERMS: ListTerms = { title: 'GRIN Taxonomy\'s classes of use', head: ['GRIN\'s class', 'On the row'], rows: [...GRIN_USES.map((c) => [c, `named, as "${c.toLowerCase()}"`] as const), ...GRIN_POISON.map((c) => [c, 'never named; a page with it shows no use at all'] as const), ...Object.entries(GRIN_LEFT_OUT)] };
 export const EIVE_TERMS: ListTerms = { title: 'EIVE\'s indicator values, each on a scale of 0 to 10', head: ['The value', 'A higher value means'], rows: EIVE_DIMS.map(([, label, higher]) => [label, higher] as const) };
+
+// ---- 10. GloNAF 2.02: the regions that are no area of Kew's ---------------------------------------------------------
+
+/** The words of a GloNAF row that counts by continent ("65 areas: Northern America 31, ..."), as a pattern: such a row has its own credit. */
+export const GLONAF_BY_CONTINENT = '^\\d+ areas: ';
+/**
+ * GloNAF's regions that are whole countries and carry no code of a Kew area (glonaf_region.csv of version 2.02, read 17
+ * December 2026): GloNAF's code, the country's ISO 3166 code, the site's own name of it (src/lib/browse/tdwg-levels.json,
+ * Unicode CLDR's English; r297a holds the two to one) and the continent of Kew's it is counted in on a row that counts
+ * by continent: the continent of the Kew area that holds the country's capital, so Russia is counted in Europe, Türkiye
+ * and Yemen in Asia-Temperate, Spain and Portugal in Europe. A fixed table: a region whose code is not here, and none
+ * of whose parents' is, is said by no name.
+ */
+export const GLONAF_COUNTRY: ReadonlyArray<readonly [code: string, iso: string, name: string, continent: string]> = [
+  ['ARG', 'AR', 'Argentina', 'Southern America'], ['AUS', 'AU', 'Australia', 'Australasia'], ['AZE', 'AZ', 'Azerbaijan', 'Asia-Temperate'], ['BRA', 'BR', 'Brazil', 'Southern America'],
+  ['CAN', 'CA', 'Canada', 'Northern America'], ['CHL', 'CL', 'Chile', 'Southern America'], ['CHN', 'CN', 'China', 'Asia-Temperate'], ['COK', 'CK', 'Cook Islands', 'Pacific'],
+  ['ECU.ALL', 'EC', 'Ecuador', 'Southern America'], ['ESP', 'ES', 'Spain', 'Europe'], ['FRA', 'FR', 'France', 'Europe'], ['GBR', 'GB', 'United Kingdom', 'Europe'],
+  ['IDN', 'ID', 'Indonesia', 'Asia-Tropical'], ['IND', 'IN', 'India', 'Asia-Tropical'], ['ITA', 'IT', 'Italy', 'Europe'], ['JPN', 'JP', 'Japan', 'Asia-Temperate'],
+  ['KIR', 'KI', 'Kiribati', 'Pacific'], ['MEX', 'MX', 'Mexico', 'Northern America'], ['MYS', 'MY', 'Malaysia', 'Asia-Tropical'], ['NZL', 'NZ', 'New Zealand', 'Australasia'],
+  ['PNG', 'PG', 'Papua New Guinea', 'Asia-Tropical'], ['PRT', 'PT', 'Portugal', 'Europe'], ['PYF', 'PF', 'French Polynesia', 'Pacific'], ['RUS', 'RU', 'Russia', 'Europe'],
+  ['STP', 'ST', 'São Tomé & Príncipe', 'Africa'], ['TUR', 'TR', 'Türkiye', 'Asia-Temperate'], ['USA', 'US', 'United States', 'Northern America'], ['YEM', 'YE', 'Yemen', 'Asia-Temperate'],
+  ['ZAF', 'ZA', 'South Africa', 'Africa']
+];
+/**
+ * GloNAF's regions that are neither an area of Kew's nor a whole country, and hold a plant of the reference (the same
+ * file, the same day): GloNAF's code, its own name of the region, and the continent of Kew's that the region lies in.
+ * Such a region is counted on a row and never named: its name is GloNAF's, and no page of the site is of it.
+ */
+export const GLONAF_STRETCH: ReadonlyArray<readonly [code: string, label: string, continent: string]> = [
+  ['ANT', 'Netherlands Antilles', 'Southern America'], ['BOR', 'Borneo', 'Asia-Tropical'], ['CHN.THK', 'China incl. Taiwan and Hong Kong', 'Asia-Temperate'],
+  ['COM.ARC.MAY', 'Comoros Archipelago incl. Mayotte', 'Africa'], ['FRA.SAI', 'French Subantarctic Islands (Crozet, Kerguelen, St. Paul and Amsterdam)', 'Antarctic'],
+  ['FRA.SI', 'Scattered Islands', 'Africa'], ['KOR.PEN', 'Korea Peninsula', 'Asia-Temperate'], ['NAY', 'North Alaska - Yukon Territory', 'Northern America'], ['NGU', 'New Guinea', 'Asia-Tropical'],
+  ['RUS.RFE.AN', 'Anyui, Russia', 'Asia-Temperate'], ['RUS.RFE.AP', 'Anadyr-Penzhina, Russia', 'Asia-Temperate'], ['RUS.RFE.KR', 'Koryakia, Russia', 'Asia-Temperate'],
+  ['RUS.RFE.OK', 'Okhota, Russia', 'Asia-Temperate'], ['RUS.RFE.TEM', 'Russian Far East, temperate part, Russia', 'Asia-Temperate'], ['STM', 'St. Martin (island)', 'Southern America'],
+  ['VGI', 'Virgin Islands (including British and US Virgin Islands)', 'Southern America']
+];
+export const GLONAF_COUNTRY_TERMS: ListTerms = { title: 'GloNAF: a country listed as a whole', head: ['The country', 'Counted in Kew\'s continent'], rows: GLONAF_COUNTRY.map(([, , name, continent]) => [name, continent] as const) };
+export const GLONAF_STRETCH_TERMS: ListTerms = { title: 'GloNAF: regions that are no area of Kew\'s and no whole country, counted and never named', head: ['GloNAF\'s region', 'Counted in Kew\'s continent'], rows: GLONAF_STRETCH.map(([, label, continent]) => [label, continent] as const) };

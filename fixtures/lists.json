@@ -89,7 +89,7 @@
         {"key": "naturalised", "section": "wild", "order": 6, "label": "Naturalised in Testland", "parts": [0], "credit": "{Testus 2.0}, by Kew’s areas · {its terms by a fixed table>/about/data#ls-terms-test-dormancy-0}"},
         {"key": "invasive", "section": "wild", "order": 7, "label": "Reported as invasive in Testland", "parts": [1], "credit": "{Testus 2.0}"}
       ],
-      "asked": {"name": "Naturalised range · Testus 2.0", "covers": "the made-up list covers Testland only", "quiet": "listed as free-standing, which draws no line"}
+      "asked": {"name": "Naturalised range · Testus 2.0", "covers": "the made-up list covers Testland only", "quiet": "the list gives it as free-standing"}
     },
     {
       "id": "test-life",
@@ -148,7 +148,7 @@
   "now": {"v": 1, "set": "open", "read": "2026-12-17-0badf00d", "day": "2026-12-17", "shards": 256, "sources": [{"id": "test-dormancy", "version": "version 2"}, {"id": "test-naturalised", "version": "version 2"}, {"id": "test-form", "version": "version 2"}, {"id": "test-values", "version": "version 2"}, {"id": "test-range", "version": "version 2"}, {"id": "test-life", "version": "version 2"}, {"id": "test-organ", "version": "version 2"}, {"id": "test-soil", "version": "version 2"}]},
   "pages": {
     "k457911": {"test-dormancy": "physiological (PD)", "test-naturalised": "in 3 regions outside its native range", "test-form": "climber and hemiepiphyte", "test-values": "Moisture=5.5=higher: wetter ground|Nitrogen=4.4=higher: more fertile ground|Soil reaction=6.7=higher: more alkaline ground|Light=8.7=higher: more open sites|Temperature=7.7=higher: warmer sites", "test-range": "Bermuda, Channel Islands, Florida, Great Britain, Hawaii, New South Wales, New Zealand North, Réunion, Spain, Victoria and 9 more areas\nChina South-Central", "test-life": "climber", "test-organ": "bulb", "test-soil": "median {4.9\u00a0°C|40.8\u00a0°F} across its 83 places · 10th to 90th percentile {\u22122.5 to 10.7\u00a0°C|27.5 to 51.3\u00a0°F}"},
-    "k2735990": {"test-dormancy": 10, "test-range": 2},
+    "k2735990": {"test-dormancy": 10, "test-range": 30},
     "k2735933": {"test-form": 2, "test-organ": 20},
     "g999": {"test-dormancy": 1, "test-naturalised": 1}
   }

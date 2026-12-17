@@ -2,7 +2,7 @@
  * Round 291 (DATA-1's step 1): the list-source loader. A source is a description: its card (src/lib/dossier/list-cards.ts:
  * the file with its bytes and sha-256, the version, the licence, the label and the credit) and its reader here (the
  * columns that hold the name and the fact, and how the fact is worded). The loader does the rest, the same for every
- * source: the checksum guard, the name rule (scripts/lists/list-lib.ts, round 264's `matchName` as it stands), the four
+ * source: the checksum guard, the name rule (scripts/lists/list-lib.ts, round 264's `matchName` as it stands), the
  * states, and the shards the species page's server joins when a page is served (src/lib/dossier/lists.ts).
  *
  * Nothing here asks the internet or writes into a species file: a build reads files already on disk (the hand-off's
@@ -11,7 +11,7 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { cardFaults, LIST_SETS_READ, LIST_SHARDS, NOT_ASKED, NOT_MATCHED, listNowPath, listShardOf, listShardPath, type ListCard, type ListEntry, type ListNow, type ListSet, type ListShard } from '../../src/lib/dossier/lists';
+import { cardFaults, LIST_ACCEPTED_SHIFT, LIST_BY_ACCEPTED, LIST_SETS_READ, LIST_SHARDS, NOT_ASKED, NOT_MATCHED, NOT_SHOWN, listNowPath, listShardOf, listShardPath, type ListCard, type ListEntry, type ListNow, type ListSet, type ListShard } from '../../src/lib/dossier/lists';
 import { col, guard, matchRow, parseDelimited, readText, type How, type KewAll, type Places, type Row } from './list-lib';
 
 /** A page as the loader needs it: its key ("k" and Kew's number where Kew holds the species), and what a scope may read. */
@@ -31,15 +31,22 @@ export interface ListReader {
   /** The file as rows: a name, the author or IPNI number where the file gives one, and the fact as the file writes it. */
   rows(dir: string): Row[] | Promise<Row[]>;
   /**
-   * Round 297: true where the source states of a page only what the card leaves undrawn (its default class, such as
-   * "free-standing"). The page is stored as 2: held by the source, nothing drawn; never as none or not matched.
+   * The list writes no author beside its names (the owner's ruling of 17 December 2026): a bare name that fits two
+   * species is taken for the page whose own accepted name it is, where the other holds it only as a synonym. A list
+   * that does write an author leaves this out and keeps the strict rule.
    */
-  quiet?(facts: readonly string[]): boolean;
+  bare?: boolean;
+  /**
+   * Round 297: where the source states of a page only what the card leaves undrawn (its default class, such as
+   * "free-standing"). True, or the place of the reason among the card's own (`ListAsked.quiet`; true is the first). The
+   * page is stored as not shown, with that reason: held by the source, nothing drawn; never as none or not matched.
+   */
+  quiet?(facts: readonly string[]): boolean | number;
   /**
    * How a page's facts are worded. A string: the row's words. Several strings: the parts of the entry, one a row or a
    * part of a row as the card's rows say ('' for a part the page has none of). Null: these facts are not worded (a code
-   * the reader has no words for), and the page takes nothing. A number: the page takes nothing, for that reason
-   * (`NOT_MATCHED`, src/lib/dossier/lists.ts).
+   * the reader has no words for), and the page shows nothing. A number: the page shows nothing, for that reason
+   * (`NOT_SHOWN`, src/lib/dossier/lists.ts).
    */
   word(facts: readonly string[]): string | readonly string[] | number | null;
 }
@@ -87,15 +94,19 @@ export function describe(cards: readonly ListCard[], readers: readonly ListReade
 
 export interface Loaded {
   id: string;
-  /** The pages with an entry: the words taken, 2 (held, nothing drawn), or why it is not matched or not asked (`LIST_WHY`; 0 where no reason is kept). A page with none has no entry. */
+  /** The pages with an entry: the words taken, or why the page is not matched, not shown or not asked (`LIST_WHY`; 0 where no reason is kept). A page with none has no entry. */
   entries: Map<string, ListEntry>;
   count: {
     rows: number; names: number; how: Record<How, number>; refused: Record<string, number>;
     taken: number; none: number; notMatched: number; notAsked: number;
-    /** Pages whose rows matched and whose facts the reader does not word: stored as not matched, never as none. */
+    /** Pages the source holds and nothing is drawn of (round 297): `quiet` and `notWorded` together. */
+    notShown: number;
+    /** Among the not shown: pages whose facts the reader does not word, or holds under two names that differ. Never none. */
     notWorded: number;
-    /** Pages the source holds and states only what the card leaves undrawn (round 297): stored as 2, not among the four. */
+    /** Among the not shown: pages of which the source states only what the card leaves undrawn. */
     quiet: number;
+    /** Pages, taken or not shown, matched by their accepted name where the words are a synonym of another species (the owner's ruling of 17 December 2026). */
+    byAccepted: number;
     /** Pages the source holds and is not asked of, since it is shown only for the pages it covers (a strict scope; round 297). Among the not asked. */
     heldOutside: number;
   };
@@ -103,11 +114,12 @@ export interface Loaded {
   refusedNames: Array<{ name: string; why: string; detail: string }>;
 }
 
-/** The four states of every page for one source, from the source's rows. Pure. */
+/** The state of every page for one source, from the source's rows. Pure. */
 export function loadRows(d: Description, rows: readonly Row[], k: KewAll, index: readonly PageEntry[], places: ReadonlyMap<string, Places> = new Map()): Loaded {
   const byKey = new Set(index.map((e) => e.key));
   const site = { byKey };
-  const how: Record<How, number> = { ipni: 0, exact: 0, author: 0, homotypic: 0 };
+  const how: Record<How, number> = { ipni: 0, exact: 0, author: 0, homotypic: 0, accepted: 0 };
+  const accepted = new Set<string>();
   const refused: Record<string, number> = {};
   const refusedNames: Loaded['refusedNames'] = [];
   const facts = new Map<string, string[]>();
@@ -117,36 +129,40 @@ export function loadRows(d: Description, rows: readonly Row[], k: KewAll, index:
     const nk = `${r.ipni ?? ''}\u0000${r.name}\u0000${r.author ?? ''}`;
     let m = seen.get(nk);
     if (!m) {
-      m = matchRow(k, site, r);
+      m = matchRow(k, site, r, { bare: d.reader.bare });
       seen.set(nk, m);
       if (m.key !== null) how[m.how]++;
       else {
         refused[m.why] = (refused[m.why] ?? 0) + 1;
         refusedNames.push({ name: `${r.name}${r.author ? ` ${r.author}` : ''}`, why: m.why, detail: m.detail });
-        // The pages the name might have meant are not matched. `m.own` (the one page that holds the name as its own
-        // accepted name) is among them: the looser rule is not the loader's.
+        // The pages the name might have meant are not matched.
         const why = m.why === 'the name fits two species' ? NOT_MATCHED.twoSpecies : m.why === 'a heterotypic synonym' ? NOT_MATCHED.synonym : 0;
         for (const p of m.near) if (!near.get(p)) near.set(p, why);
       }
     }
     if (m.key === null) continue;
+    if (m.how === 'accepted') accepted.add(m.key);
     const f = facts.get(m.key) ?? [];
     if (r.fact && !f.includes(r.fact)) f.push(r.fact);
     facts.set(m.key, f);
   }
   const entries = new Map<string, ListEntry>();
-  const count = { rows: rows.length, names: seen.size, how, refused, taken: 0, none: 0, notMatched: 0, notAsked: 0, notWorded: 0, quiet: 0, heldOutside: 0 };
+  const count = { rows: rows.length, names: seen.size, how, refused, taken: 0, none: 0, notMatched: 0, notAsked: 0, notShown: 0, notWorded: 0, quiet: 0, byAccepted: 0, heldOutside: 0 };
   for (const e of index) {
     const f = facts.get(e.key);
     const outside = !!d.reader.scope && e.key.startsWith('k') && !d.reader.scope.has(e, places.get(e.key.slice(1)));
     // A source shown only for the pages it covers (`strict`) is not asked of another page, whatever it holds of it.
     if (outside && d.reader.scope!.strict) { entries.set(e.key, NOT_ASKED.outside); count.notAsked++; if (f?.length) count.heldOutside++; continue; }
     if (f?.length) {
-      if (d.reader.quiet?.(f)) { entries.set(e.key, 2); count.quiet++; continue; }
+      // A page any of whose rows was matched by its accepted name says so, whatever it then shows.
+      const acc = accepted.has(e.key), shift = acc ? LIST_ACCEPTED_SHIFT : 0;
+      if (acc) count.byAccepted++;
+      const q = d.reader.quiet?.(f);
+      if (q !== undefined && q !== false) { entries.set(e.key, NOT_SHOWN.own + (q === true ? 0 : q) + shift); count.quiet++; count.notShown++; continue; }
       const words = d.reader.word(f);
       const entry = typeof words === 'string' ? words : Array.isArray(words) ? words.join('\n') : '';
-      if (entry.replace(/\n/g, '')) { entries.set(e.key, entry); count.taken++; }
-      else { entries.set(e.key, typeof words === 'number' ? words : NOT_MATCHED.notWorded); count.notWorded++; count.notMatched++; }
+      if (entry.replace(/\n/g, '')) { entries.set(e.key, (acc ? LIST_BY_ACCEPTED : '') + entry); count.taken++; }
+      else { entries.set(e.key, (typeof words === 'number' ? words : NOT_SHOWN.notWorded) + shift); count.notWorded++; count.notShown++; }
       continue;
     }
     if (near.has(e.key)) { entries.set(e.key, near.get(e.key)!); count.notMatched++; continue; }

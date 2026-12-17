@@ -107,7 +107,7 @@ test('r297c 5: /about/data prints a source\'s terms, its notes and what the aske
   await expect(t.locator('tbody tr').first().locator('td')).toHaveText(['PD', 'physiological']);
   // The address "Lists asked for this page" links, with each state's word said once, and the source's note under it.
   const lists = page.locator('#lists');
-  for (const word of ['Taken', 'No entry', 'Name not matched', 'Not asked']) await expect(lists.locator('b', { hasText: new RegExp(`^${word}$`) }), word).toHaveCount(1);
+  for (const word of ['Taken', 'No entry', 'Name not matched', 'Not shown', 'Not asked']) await expect(lists.locator('b', { hasText: new RegExp(`^${word}$`) }), word).toHaveCount(1);
   await expect(lists).toContainText('that is not a statement about the plant');
   await expect(page.locator('#ls-note-test-values-0')).toHaveText('Testus et al. 2020. A made-up note: the values are shown only where the test says so.');
   await expect(page.locator('#ls-row-test-dormancy')).toBeVisible();

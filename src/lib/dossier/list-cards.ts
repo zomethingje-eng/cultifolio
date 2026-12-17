@@ -19,8 +19,11 @@
  * The UX-4 session's cards are a file of their own, joined here by one line.
  */
 import type { ListCard } from './lists';
-import { BR_SUBSTRATE_TERMS, BR_VEGETATION_TERMS, DORMANCY_KEY, DORMANCY_TERMS, EIVE_TERMS, GRIN_NOTE, GRIN_TERMS, ORGAN_KEY, ORGAN_TERMS, SUPPORT_TERMS } from './list-terms';
+import { BR_SUBSTRATE_TERMS, BR_VEGETATION_TERMS, DORMANCY_KEY, DORMANCY_TERMS, EIVE_TERMS, GLONAF_BY_CONTINENT, GLONAF_COUNTRY_TERMS, GLONAF_STRETCH_TERMS, GRIN_NOTE, GRIN_TERMS, ORGAN_KEY, ORGAN_TERMS, SUPPORT_TERMS } from './list-terms';
 import { LIST_CARDS_UX4 } from './list-cards-ux4';
+
+/** GloNAF's second credit, on a row that counts its areas by continent (the reviewer's reply 12, 1a). */
+const GLONAF_CONTINENTS = { words: GLONAF_BY_CONTINENT, credit: '{GloNAF 2.02}, by Kew’s areas and continents' } as const;
 
 const CC0 = 'https://creativecommons.org/publicdomain/zero/1.0/';
 const CC_BY = 'https://creativecommons.org/licenses/by/4.0/';
@@ -47,7 +50,7 @@ const CARDS_DATA1: readonly ListCard[] = [
     files: [{ file: 'growth_form.csv', bytes: 4051810, sha256: '822b46b1cc8bf0d902d02258516075f71c49b868886817df4f96337838df2cf4' }],
     terms: [SUPPORT_TERMS],
     rows: [{ section: 'life', label: 'Life form', form: 'under', credit: '{Taseski et al. 2019}' }],
-    asked: { name: 'Growth form · Taseski et al. 2019', quiet: 'listed as free-standing, which draws no line' },
+    asked: { name: 'Growth form · Taseski et al. 2019', quiet: 'the list gives it as free-standing' },
     notes: ['"Free-standing", the source’s word for a tree, shrub or herb that is none of the others, draws no line. Where the source’s word is a whole word of Kew’s life form, it is not said twice.']
   },
   {
@@ -72,7 +75,7 @@ const CARDS_DATA1: readonly ListCard[] = [
     files: [{ file: 'mean_monocot_climate_data.csv', bytes: 606047, sha256: '503083e40e76c92798bee967608bc21171dcc123ad88c893fee4d97cc9f648af' }],
     terms: [ORGAN_TERMS],
     rows: [{ section: 'traits', order: 10, label: 'Storage organ', credit: '{Howard et al. 2019}' }],
-    asked: { name: 'Storage organ · Howard et al. 2019', covers: 'the list covers monocots only', quiet: 'listed as a non-geophyte, which draws no line' },
+    asked: { name: 'Storage organ · Howard et al. 2019', covers: 'the list covers monocots only', quiet: 'the list gives it as a non-geophyte' },
     notes: [ORGAN_KEY]
   },
   {
@@ -122,7 +125,7 @@ const CARDS_DATA1: readonly ListCard[] = [
     files: [{ file: 'grin.zip', bytes: 10715423, sha256: 'e65f68841c249c778e560739e3eaf2a309c3f78a6e7343385385399c2e2ed6ce' }],
     terms: [GRIN_TERMS],
     rows: [{ section: 'what', order: 10, label: 'Recorded uses', credit: '{GRIN Taxonomy}, version of 13 December 2026. A record of use, not advice that a plant is safe to eat or to use.' }],
-    asked: { name: 'Recorded uses · GRIN Taxonomy', quiet: 'listed with uses that are not shown' },
+    asked: { name: 'Recorded uses · GRIN Taxonomy', quiet: 'its uses in the list are not ones the site shows' },
     notes: [GRIN_NOTE]
   },
   {
@@ -148,7 +151,7 @@ const CARDS_DATA1: readonly ListCard[] = [
     // The entry's parts: 0 the substrate, 1 the vegetation. When "What it grows on" ships, the substrate moves there by
     // a second row here (`parts: [0]` in 'ground', `parts: [1]` staying).
     rows: [{ section: 'wild', order: 30, label: 'In Brazil', parts: [0, 1], credit: '{Flora e Funga do Brasil}, v393.434 · {its terms put into English by a fixed table>/about/data#ls-terms-brazil-flora-0}' }],
-    asked: { name: 'Flora e Funga do Brasil', covers: 'Kew gives it no area of Brazil', quiet: 'listed as not native to Brazil, or with no substrate or vegetation known, which draws no line' },
+    asked: { name: 'Flora e Funga do Brasil', covers: 'Kew gives it no area of Brazil', quiet: ['the list gives it as not native to Brazil', 'the list gives no substrate or vegetation for it', 'the list does not say whether it is native to Brazil'] },
     notes: ['Shown only where the list itself gives the species as native to Brazil. A substrate the list gives as "Desconhecido" (not known) is not shown. Four vegetation types are named, in the list’s own order, then how many more.']
   },
   {
@@ -177,11 +180,12 @@ const CARDS_DATA1: readonly ListCard[] = [
     ],
     // The entry's parts: 0 every area GloNAF lists the plant for, 1 those where it reports it as invasive.
     rows: [
-      { key: 'naturalised', section: 'wild', order: 10, label: 'Naturalised', parts: [0], credit: '{GloNAF 2.02}, by Kew’s areas' },
-      { key: 'invasive', section: 'wild', order: 20, label: 'Reported as invasive', parts: [1], credit: '{GloNAF 2.02}' }
+      { key: 'naturalised', section: 'wild', order: 10, label: 'Naturalised', parts: [0], credit: '{GloNAF 2.02}, by Kew’s areas', creditFor: GLONAF_CONTINENTS },
+      { key: 'invasive', section: 'wild', order: 20, label: 'Reported as invasive', parts: [1], credit: '{GloNAF 2.02}', creditFor: GLONAF_CONTINENTS }
     ],
+    terms: [GLONAF_COUNTRY_TERMS, GLONAF_STRETCH_TERMS],
     asked: { name: 'Naturalised range · GloNAF 2.02' },
-    notes: ['The areas are Kew’s, by the code GloNAF gives each of its regions; a country GloNAF lists as a whole is named only where none of its areas is. Ten are named, then how many more. GloNAF’s lists and Kew’s range are each shown as given: neither is corrected by the other.']
+    notes: ['The areas are Kew’s, by the code GloNAF gives each of its regions, each under the name of its own page here; a country GloNAF lists as a whole is named, and counted, only where none of its areas is on the row. Up to ten areas are named, in the alphabet’s order. A longer list is counted by Kew’s continents, the largest first, and names no area. A whole country is counted in the continent of its capital, and a region GloNAF draws in its own way in the continent it lies in; such a region is counted and never named (the two tables). GloNAF’s lists and Kew’s range are each shown as given: neither is corrected by the other.']
   },
   {
     // The hand-off's source 12, shown only on a page Kew gives as native somewhere in Europe (reply 11, call 2). The
@@ -205,7 +209,7 @@ const CARDS_DATA1: readonly ListCard[] = [
     terms: [EIVE_TERMS],
     rows: [{ section: 'wild', order: 40, label: 'In Europe’s vegetation · indicator values, each on a scale of 0 to 10', form: 'figures', credit: '{EIVE 1.0}, Dengler et al. 2023 · where it is found in Europe’s vegetation, not what a plant needs' }],
     asked: { name: 'Indicator values · EIVE 1.0', covers: 'the values are shown only where Kew gives the plant as native in Europe' },
-    notes: ['Shown only on a page Kew gives as native somewhere in Europe: for a plant introduced there the values say where an alien is found. They say where a plant is found in Europe’s vegetation, not what it needs. A plant EIVE holds under two names with different values shows neither.']
+    notes: ['Shown only on a page Kew gives as native somewhere in Europe: for a plant introduced there the values say where an alien is found. They say where a plant is found in Europe’s vegetation, not what it needs. A plant EIVE holds under two names with different values shows neither. Each value rests on one or more of the indicator systems EIVE was made from; how many is not shown.']
   }
 ];
 

@@ -8,10 +8,11 @@
  * 2. No source is shown by this round: the committed cards are sound, each has its reader, and none is marked shown,
  *    so a build without --trial builds nothing and no About page lists a new source. A shown card's name must be in
  *    /about's list of sources (rule 5).
- * 3. The four states (the hand-off's part 1, point 3): taken, none, not matched, not asked. A page a refused name
- *    might have meant is not matched, never none (rule 2). The looser name rule is not the loader's (the
- *    coordinator's ruling of 17 December 2026): a name of two species is taken for neither, not even for the page
- *    that holds it as its own accepted name.
+ * 3. The states (the hand-off's part 1, point 3; round 297 adds not shown): taken, none, not matched, not shown, not
+ *    asked. A page a refused name might have meant is not matched, never none (rule 2). A list that writes no author
+ *    (the owner's ruling of 17 December 2026): a bare name of two species is taken for the page whose own accepted
+ *    name it is, where the other holds it only as a synonym, and the entry and the page say so; a row with an author,
+ *    a list that writes authors, and two accepted species of the same words keep the strict rule.
  * 4. The name rule is round 290's count's, unchanged: the IPNI number, the exact name with the author, a homotypic
  *    synonym; a heterotypic synonym and a name below species rank are not taken.
  * 5. The checksum guard: a file that is not the bytes its card states stops the source, and its reader is never run.
@@ -31,7 +32,7 @@ import { kewAllOf, matchRow } from '../../scripts/lists/list-lib';
 import { buildSet, columns, describe, loadRows, loadSource, readId, writeSet, type Description, type ListReader, type PageEntry } from '../../scripts/lists/loader';
 import { DORMANCY, LIST_READERS } from '../../scripts/lists/descriptions';
 import { LIST_CARDS } from '$dossier/list-cards';
-import { cardFaults, listState, isListNow, isListShard, listReader, listRows, listRowHtml, listShardOf, listShardPath, listNowPath, type ListCard } from '$dossier/lists';
+import { cardFaults, LIST_ACCEPTED_SHIFT, LIST_BY_ACCEPTED, NOT_SHOWN, askedLines, listState, isListNow, isListShard, listReader, listRows, listRowHtml, listShardOf, listShardPath, listNowPath, type ListCard } from '$dossier/lists';
 import { SOURCES } from '../../src/routes/about/sources';
 
 const HEAD = 'plant_name_id|ipni_id|taxon_rank|taxon_status|family|genus_hybrid|genus|species_hybrid|species|infraspecific_rank|infraspecies|parenthetical_author|primary_author|publication_author|place_of_publication|volume_and_page|first_published|nomenclatural_remarks|geographic_area|lifeform_description|climate_description|taxon_name|taxon_authors|accepted_plant_name_id|basionym_plant_name_id|replaced_synonym_author|homotypic_synonym|parent_plant_name_id|powo_id|hybrid_formula|reviewed';
@@ -123,7 +124,7 @@ group('r291a 3: the four states', () => {
     expect(s.entries.get('k7')).toBe('A');
     expect(s.count).toMatchObject({ taken: 1, none: 0, notMatched: 1, notAsked: 3 });
   });
-  it('a name of two species is taken for neither: the looser rule is not the loader\'s', () => {
+  it('a name of two species is taken for neither where the list writes authors', () => {
     // "Abies alba" with no author is page k1's own accepted name and a synonym of k2 under another author.
     const two = loadRows(d(), [{ name: 'Abies alba', fact: 'A' }], kew, index);
     expect(two.entries.get('k1')).toBe(10); // the name fits two species
@@ -131,11 +132,71 @@ group('r291a 3: the four states', () => {
     expect(two.count.taken).toBe(0);
     expect(two.refusedNames[0].why).toBe('the name fits two species');
   });
-  it('facts the reader has no words for are not worded, and the page is not matched rather than none', () => {
+  it('a list that writes no author: a bare name of two species is taken for the page whose accepted name it is, and the record says so', () => {
+    // The owner's ruling of 17 December 2026. "Abies alba" is k1's own accepted name and a synonym of k2 under another author.
+    const bare = loadRows(d({}, { bare: true }), [{ name: 'Abies alba', fact: 'A' }, { name: 'Larix decidua', fact: 'B' }], kew, index);
+    expect(bare.entries.get('k1')).toBe(`${LIST_BY_ACCEPTED}A`);
+    expect(bare.entries.has('k2')).toBe(false); // the other species: the list holds no row of it
+    expect(bare.entries.get('k7')).toBe('B'); // a name of one species is taken as it was, with no mark
+    expect(bare.count).toMatchObject({ taken: 2, notMatched: 0, byAccepted: 1 });
+    expect(bare.count.how).toMatchObject({ exact: 1, accepted: 1 });
+    expect(bare.refusedNames).toEqual([]);
+    expect(matchRow(kew, site, { name: 'Abies alba' }, { bare: true })).toEqual({ key: 'k1', how: 'accepted' });
+    // The page says it, in its line of the closed list.
+    const c = card();
+    const now = { v: 1 as const, set: 'open' as const, read: '2026-12-17-0badf00d', day: '2026-12-17', shards: 4, sources: [{ id: c.id, version: c.version }] };
+    const all = { what: 'drawn', wild: 'drawn', life: 'drawn', traits: 'drawn', cold: 'drawn', names: 'drawn', asked: 'drawn', ground: 'drawn' } as const;
+    expect(askedLines({ cards: [c], now, entries: { [c.id]: bare.entries.get('k1')! } }, all)[0].says).toBe('taken: matched by its accepted name; the same words are also an older name of another species');
+    expect(askedLines({ cards: [c], now, entries: { [c.id]: bare.entries.get('k7')! } }, all)[0].says).toBe('taken');
+  });
+  it('the looser rule is for a bare name in such a list only: an author decides as before, and a list that writes authors keeps the strict rule', () => {
+    // The same list, a row that does carry an author: the author chooses, and the entry has no mark.
+    const withAuthor = loadRows(d({}, { bare: true }), [{ name: 'Abies alba', author: '(Münchh.) Michx.', fact: 'A' }], kew, index);
+    expect(withAuthor.entries.get('k1')).toBe(11); // the author names the synonym, which the rule does not take: not matched, and no mark
+    expect(withAuthor.count.taken).toBe(0);
+    expect(withAuthor.count.byAccepted).toBe(0);
+    expect(matchRow(kew, site, { name: 'Abies alba', author: 'Mill.' }, { bare: true })).toMatchObject({ key: 'k1', how: 'author' });
+    // A list that writes authors, a row without one: not matched, both pages.
+    const strict = loadRows(d(), [{ name: 'Abies alba', fact: 'A' }], kew, index);
+    expect([strict.entries.get('k1'), strict.entries.get('k2')]).toEqual([10, 10]);
+    expect(matchRow(kew, site, { name: 'Abies alba' })).toMatchObject({ key: null, why: 'the name fits two species', own: 'k1' });
+  });
+  it('two accepted species of the same words stay not matched; so does a name with a row that is no synonym of a species', () => {
+    const twoAccepted = kewAllOf([HEAD, row('1', 'Accepted', 'Abies alba', 'Mill.', '1'), row('2', 'Accepted', 'Abies alba', 'Michx.', '2')]);
+    expect(matchRow(twoAccepted, site, { name: 'Abies alba' }, { bare: true })).toMatchObject({ key: null, why: 'the name fits two species' });
+    const l = loadRows(d({}, { bare: true }), [{ name: 'Abies alba', fact: 'A' }], twoAccepted, index);
+    expect([l.entries.get('k1'), l.entries.get('k2')]).toEqual([10, 10]);
+    expect(l.count).toMatchObject({ taken: 0, notMatched: 2, byAccepted: 0 });
+    // Another row of the words that is no synonym of a species: an artificial hybrid of the same words, or a third row
+    // Kew places nowhere beside the synonym. The words are then more than "an older name of another species", and the
+    // page does not take them.
+    const hybrid = [row('1', 'Accepted', 'Abies alba', 'Mill.', '1'), row('3', 'Artificial Hybrid', 'Abies alba', 'Michx.', '3')];
+    const third = [row('1', 'Accepted', 'Abies alba', 'Mill.', '1'), row('2', 'Accepted', 'Picea glauca', '(Moench) Voss', '2'), row('3', 'Synonym', 'Abies alba', '(Münchh.) Michx.', '2'), row('4', 'Unplaced', 'Abies alba', 'Hort.', '')];
+    for (const rows of [hybrid, third]) {
+      const k = kewAllOf([HEAD, ...rows]);
+      expect(matchRow(k, site, { name: 'Abies alba' }, { bare: true }), rows[rows.length - 1]).toMatchObject({ key: null, why: 'the name fits two species', own: 'k1' });
+      const x = loadRows(d({}, { bare: true }), [{ name: 'Abies alba', fact: 'A' }], k, index);
+      expect(x.count, rows[rows.length - 1]).toMatchObject({ taken: 0, byAccepted: 0 });
+      expect(x.entries.get('k1'), rows[rows.length - 1]).toBe(10);
+    }
+    // Beside one accepted species alone, a row Kew places nowhere is no second species: the strict rule takes the name
+    // as it always did, and the page carries no mark.
+    const alone = kewAllOf([HEAD, row('1', 'Accepted', 'Abies alba', 'Mill.', '1'), row('4', 'Unplaced', 'Abies alba', 'Hort.', '')]);
+    expect(matchRow(alone, site, { name: 'Abies alba' }, { bare: true })).toEqual({ key: 'k1', how: 'exact' });
+  });
+  it('a page matched that way and not shown says both', () => {
+    const q = loadRows(d({}, { bare: true, quiet: (f) => f.includes('A') }), [{ name: 'Abies alba', fact: 'A' }], kew, index);
+    expect(q.entries.get('k1')).toBe(NOT_SHOWN.own + LIST_ACCEPTED_SHIFT);
+    expect(listState({ x: q.entries.get('k1')! }, 'x')).toEqual({ state: 'not-shown', why: 30, accepted: true });
+    const second = loadRows(d({}, { quiet: () => 1 }), [{ name: 'Larix decidua', fact: 'A' }], kew, index);
+    expect(second.entries.get('k7')).toBe(NOT_SHOWN.own + 1);
+    expect(second.count).toMatchObject({ quiet: 1, notShown: 1, notMatched: 0 });
+  });
+  it('facts the reader has no words for are not worded, and the page is not shown rather than none or not matched', () => {
     const w = loadRows(d({}, { word: (f) => (f.every((x) => x === 'A') ? 'a' : null) }), [{ name: 'Larix decidua', fact: 'Z' }, { name: 'Picea glauca', fact: 'A' }], kew, index);
-    expect(w.entries.get('k7')).toBe(12); // matched and not worded
+    expect(w.entries.get('k7')).toBe(37); // matched and not worded
     expect(w.entries.get('k2')).toBe('a');
-    expect(w.count).toMatchObject({ taken: 1, notMatched: 1, notWorded: 1 });
+    expect(w.count).toMatchObject({ taken: 1, notMatched: 0, notShown: 1, notWorded: 1 });
   });
   it('two rows of one page give its facts once each, in the file\'s order', () => {
     const w = loadRows(d(), [{ name: 'Larix decidua', fact: 'B' }, { name: 'Larix decidua', fact: 'A' }, { name: 'Larix decidua', fact: 'B' }], kew, index);

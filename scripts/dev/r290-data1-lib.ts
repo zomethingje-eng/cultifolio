@@ -128,7 +128,7 @@ export function seeded(seed: number): () => number {
 export const CUT_PAGES = 200, CUT_SHARE = 0.03;
 
 export function countSource(s: ListSource, rows: readonly Row[], k: KewAll, site: Site, places: Map<string, Places>): Count {
-  const how: Record<How, number> = { ipni: 0, exact: 0, author: 0, homotypic: 0 };
+  const how: Record<How, number> = { ipni: 0, exact: 0, author: 0, homotypic: 0, accepted: 0 };
   const refused: Record<string, number> = {}, refusedExamples: Record<string, string[]> = {};
   const facts = new Map<string, { facts: string[]; how: How; asGiven: string; names: Set<string> }>();
   const near = new Map<string, string>();
