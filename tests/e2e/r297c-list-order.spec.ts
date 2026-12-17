@@ -45,15 +45,16 @@ test('r297c 2: one source, two rows, each with its label and its credit @phone',
   await page.goto('/species/hesperocyparis-lusitanica');
   await ready(page);
   const nat = page.locator('#ls-test-range-naturalised'), inv = page.locator('#ls-test-range-invasive');
-  await expect(nat.locator('dt')).toHaveText('Naturalised in Testland');
-  await expect(nat.locator('dd')).toHaveText('Bermuda, Channel Islands, Florida, Great Britain, Hawaii, New South Wales, New Zealand North, Réunion, Spain, Victoria and 9 more areas · Testus 2.0, by Kew’s areas · its terms by a fixed table');
-  await expect(inv.locator('dt')).toHaveText('Reported as invasive in Testland');
-  await expect(inv.locator('dd')).toHaveText('China South-Central · Testus 2.0');
+  // An item of the page's own list (round 305's page): the label in a line of its own over the value and the credit.
+  await expect(nat.locator('> b')).toHaveText('Naturalised in Testland');
+  await expect(nat).toHaveText('Naturalised in TestlandBermuda, Channel Islands, Florida, Great Britain, Hawaii, New South Wales, New Zealand North, Réunion, Spain, Victoria and 9 more areas · Testus 2.0, by Kew’s areas · its terms by a fixed table');
+  await expect(inv.locator('> b')).toHaveText('Reported as invasive in Testland');
+  await expect(inv).toHaveText('Reported as invasive in TestlandChina South-Central · Testus 2.0');
   // The linked words: the source, and a page of the site.
   await expect(nat.getByRole('link', { name: 'Testus 2.0' })).toHaveAttribute('href', 'https://example.org/testus-2020');
   await expect(nat.getByRole('link', { name: 'its terms by a fixed table' })).toHaveAttribute('href', '/about/data#ls-terms-test-dormancy-0');
   // The credit is the third ink, the value the text's.
-  const [value, credit] = await nat.evaluate((el) => [getComputedStyle(el.querySelector('dd')!).color, getComputedStyle(el.querySelector('.ls-cr')!).color]);
+  const [value, credit] = await nat.evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el.querySelector('.ls-cr')!).color]);
   expect(credit).not.toBe(value);
 });
 
@@ -63,7 +64,7 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.goto('/species/hesperocyparis-lusitanica');
     await ready(page);
     const row = page.locator('#ls-test-values');
-    await expect(row.locator('dt')).toHaveText('In Testland’s vegetation · indicator values, each on a scale of 0 to 10');
+    await expect(row.locator('> b')).toHaveText('In Testland’s vegetation · indicator values, each on a scale of 0 to 10');
     const figures = row.locator('ul > li');
     await expect(figures).toHaveCount(5);
     await expect(figures.locator('b')).toHaveText(['5.5', '4.4', '6.7', '8.7', '7.7']);

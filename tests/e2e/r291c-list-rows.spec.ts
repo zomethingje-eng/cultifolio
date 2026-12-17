@@ -41,11 +41,13 @@ test('r291c 1: a page that takes its facts: the row in "What it is" and the line
   await expect(row.getByRole('link', { name: 'Testus et al. 2020' })).toHaveAttribute('href', 'https://example.org/testus-2020');
   await expect(row).toHaveAttribute('data-ls', 'taken');
   const line = page.locator('[data-fold="s-habitat"] #ls-test-naturalised');
-  // Round 297 (the reviewer's reply 11): a label, the value and the credit, as the rows of "What it is" are built.
-  await expect(line.locator('dt')).toHaveText('Naturalised');
-  await expect(line.locator('dd')).toHaveText(`in 3 regions outside its native range · ${CREDIT}`);
-  // The stylesheet's classes are applied: the row's own padding and wrapping, the credit's muted ink.
-  expect(await line.evaluate((el) => { const c = getComputedStyle(el); return `${c.paddingTop} ${c.overflowWrap}`; })).toBe('8px anywhere');
+  // Round 297 (the reviewer's reply 11; round 305's page): an item of the page's own list there, the label in a line
+  // of its own over the value and the credit.
+  await expect(line.locator('> b')).toHaveText('Naturalised');
+  await expect(line).toHaveText(`Naturalisedin 3 regions outside its native range · ${CREDIT}`);
+  expect(await line.locator('> b').evaluate((b) => getComputedStyle(b).display)).toBe('block');
+  // The stylesheet's classes are applied: the item's own padding and wrapping, the credit's muted ink.
+  expect(await line.evaluate((el) => { const c = getComputedStyle(el); return `${c.paddingTop} ${c.overflowWrap}`; })).toBe('10px anywhere');
   const inks = await row.evaluate((el) => [getComputedStyle(el.querySelector('dd')!).color, getComputedStyle(el.querySelector('.ls-cr')!).color]);
   expect(inks[1]).not.toBe(inks[0]);
   expect(await page.evaluate(() => (window as unknown as { __refused: string[] }).__refused)).toEqual([]);

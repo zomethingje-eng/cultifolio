@@ -160,8 +160,10 @@ describe('r301a 8: escaped where drawn', () => {
     const odd = { name: () => 'Sand <b>& gravel</b>' };
     const [text] = groundParts(groundEntries({ key: 'g1', rock: { 'rock-usgs': { places: 4, rounded: 0, by: [[1, 4]], notMapped: 0, offMap: 0 } } }, { 'rock-usgs': odd })['rock-usgs'] as string);
     const c = GROUND_CARDS[1];
-    const html = listRowHtml({ id: c.id, section: 'wild', label: c.label, state: 'taken', text, card: c, day: '2026-12-17' });
-    expect(html).toContain('<b>Mapped rock under its places:</b> Of its 4 places on the map: sand &lt;b&gt;&amp; gravel&lt;/b&gt; under 4. <span');
+    // Round 297: a row carries its form, its few words and its credit (null: the card's full credit), and a row of "Where it
+    // grows wild" is an item of the page's list, its label a line of its own with no colon (the reviewer's reply 12, 1c).
+    const html = listRowHtml({ id: c.id, section: 'wild', label: c.label, state: 'taken', text, fact: text, form: 'words', credit: null, order: undefined, card: c, day: '2026-12-17' });
+    expect(html).toContain('<b>Mapped rock under its places</b>Of its 4 places on the map: sand &lt;b&gt;&amp; gravel&lt;/b&gt; under 4<span');
     expect(html).not.toContain('sand <b>');
   });
 });

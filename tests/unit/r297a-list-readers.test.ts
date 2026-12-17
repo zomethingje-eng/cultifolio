@@ -60,7 +60,7 @@ group('r297a 1: seven descriptions, none shown', () => {
     expect(describe(LIST_CARDS, LIST_READERS, 'open')).toEqual([]);
   });
   it('each is sound, of the open set under an open licence, with its files\' sizes and sums and the day its licence was read', () => {
-    for (const c of LIST_CARDS) {
+    for (const c of OWN) {
       expect(cardFaults(c), c.id).toEqual([]);
       expect(c.set, c.id).toBe('open');
       expect(OPEN_LICENCES.some((l) => c.licence.startsWith(l)), c.id).toBe(true);
@@ -514,6 +514,6 @@ group('r297a 9: the tables /about/data prints are the tables the readers word by
     expect(card('seed-dormancy').notes!.join(' ')).toContain('New Phytologist 240: 555-564');
     expect(card('grin-uses').notes!.join(' ')).toContain('none of its recorded uses is shown');
     expect(card('eive').notes!.join(' ')).toContain('native somewhere in Europe');
-    for (const c of LIST_CARDS) expect(c.notes?.length, c.id).toBeGreaterThan(0);
+    for (const c of OWN) expect(c.notes?.length, c.id).toBeGreaterThan(0);
   });
 });

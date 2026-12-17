@@ -270,6 +270,45 @@ the site. The six words turn after the rebase onto the round that adds the spots
 of each filled; `LIST_SECTIONS` is held to `sectionsSound` by a test in that push, not before, since it would fail on
 main's table today.
 
+## Rebased onto main; the proof of the spots filled waits (17 December 2026)
+
+The round is rebased onto main, which has round 305's spots on the page and round 301's four cards. Three files
+conflicted and each keeps both sides: `lists.css` (main's was a comment alone), `r297d 4` (this round's seven cards,
+then the maps' four) and r74's list (each round's allowance). `r297a 1` and `9` ask the day a licence was read and the
+notes of this round's seven cards, not of every card: the maps' four were read on another day.
+
+**`LIST_SECTIONS` is main's: `what` and `wild` drawn, the six others not yet.** The plan was to turn the six words in
+this push, with the proof of each spot filled that round 305's session wrote (`r297s`, on `spots-297`). Run for the
+first time on a served page, the proof does not pass for one spot: it asks every spot of *Hesperocyparis lusitanica*,
+whose fixture page has no climate, so the page draws no "How cold it gets" and the line under its figures has no
+place. The page's load carries the line; the HTML does not hold it.
+
+That is a gap on real pages too, and the finding that matters: a page with a soil temperature and no "How cold it
+gets" would draw nothing for it while "Lists asked for this page" said "taken" (rules 2 and 5). The coordinator's
+ruling of 17 December 2026, a condition on showing any list: for every spot, on every page, either the fact is drawn
+or the closed list says so, held by a test over every fixture page and by the read-back of a build. The reviewer's
+reply 22 gives the words and keeps the states at five: it is "not shown", never "taken", with a reason about the page
+(`not shown: this page has no "How cold it gets" section, where it would stand`), and /about/data is to say that
+"not shown" has two kinds of reason: the list's entry is one the site does not show, or the page has no place for it.
+That is round 315, with round 305's session: the page's side is its, `lists.ts` and /about/data are this session's.
+None of this round's seven lists stands in `cold`, and no other spot's section can be absent (the rows of "What it
+is" and "Names & registers" stand in lists always drawn; the Life form row and "What it grows on" open themselves;
+"Where it grows wild" is always drawn), so no fact of these seven is without a place. The cold line is round 301's
+list; how many of its pages have no "How cold it gets" is not counted yet.
+
+The work for the turn is kept on the branch `round-297-turn`, not pushed: the proof, the six words, a fixture read of
+ten cards, and the tests of the empty spots (`r305a 1`, `r305b 1` and `2`, `r291d 2` and `3`) asked of the four fixture
+pages that take nothing, where the closed list is then the one thing drawn.
+
+**This round's browser specs were run for the first time here** (they waited for the page that imports `lists.css`).
+`r291c 1` and `r297c 2` and `3` read a row of "Where it grows wild" as a `dt` and a `dd`; since this round's commit
+that made such a row an item of the page's own list, it is a `b` over its words, and the three tests read that.
+
+**One test of round 301's is changed** (`r301a 8`, which holds that a map's own name is escaped where the row is
+drawn). It built a row by hand as round 291 had it and read the label with a colon after it. A row now carries its
+form, its few words and its credit, and no label is followed by a colon (reply 12, 1c): the test builds the row whole
+and reads the label as it is drawn. What it holds is unchanged.
+
 ## Tests
 
 | File | What it proves | On main before this round (`27396b7d`) |
