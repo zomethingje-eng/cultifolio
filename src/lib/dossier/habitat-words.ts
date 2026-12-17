@@ -22,8 +22,10 @@
  * notes, quotations only; under 3, nothing. Up to two quotations, each linked to its record.
  */
 
-export type Group = 'rock' | 'soil material' | 'microsite' | 'growth form' | 'leave out';
-export const GROUPS: readonly Group[] = ['rock', 'soil material', 'microsite', 'growth form', 'leave out'];
+export type Group = 'rock' | 'soil material' | 'microsite' | 'growth form' | 'leave out' | 'ignore';
+export const GROUPS: readonly Group[] = ['rock', 'soil material', 'microsite', 'growth form', 'leave out', 'ignore'];
+/** Version 1.2's group of phrases that take their words and count nothing ("brejo de altitude", "cliff beardtongue"). */
+export const IGNORE: Group = 'ignore';
 /** Version 1.1's group whose hit leaves the record out of the count ("cultivated"): never counted, never quoted. */
 export const LEAVE_OUT: Group = 'leave out';
 
@@ -38,14 +40,15 @@ export interface WordSettings {
   version: string; date: string; fields: string[];
   fold: { extra: Record<string, string> };
   negation: { window_before: number; window_after: number; portuguese_field: { markers: string[] }; before: Record<string, string[]>; before_adjacent_only: string[]; after: Record<string, string[]> };
-  place_names: { particles: string[]; geographic_after: string[]; geographic_before: string[] };
+  place_names: { particles: string[]; geographic_after: string[]; geographic_before: string[]; formation_words?: string[] };
   organism_words: { after: string[]; applies_to?: string[] };
   man_made: { after: string[]; before: string[]; road_ground?: string[] };
   /** Version 1.1: a plant's name is not a habitat word; the build gives Kew's genera, the tests their own ten. */
   binomial?: { ranks: string[]; genera_for_tests: string[] };
   /** Version 1.1: a field with two or more labels is a form. */
   form_fields?: string;
-  terms: Array<{ term: string; group: Group }>;
+  /** Version 1.2: `in_line`, how a term reads after "mention" ("a cliff", "an epiphyte"). */
+  terms: Array<{ term: string; group: Group; in_line?: string }>;
 }
 
 /** A CSV's rows as objects by its header; quoted fields may hold commas, quotes ("") and line breaks. */
@@ -84,12 +87,12 @@ const FORM_LABEL = /[\p{L}\p{N}_]:\s/gu;
 const EPITHET_LANGS = new Set(['es', 'pt', 'la']);
 const SPACED_DASH = /\s[-–—]\s/;
 
-export type SkipReason = 'inside a consuming phrase' | 'capital required' | 'capitalised' | 'not after' | 'not before' | 'question mark' | 'negated' | 'plant name' | 'organism name' | 'man-made' | 'geographic name (a)' | 'geographic name (b)' | 'geographic name (c)' | 'geographic name (d)';
+export type SkipReason = 'inside a consuming phrase' | 'capital required' | 'capitalised' | 'not after' | 'not before' | 'question mark' | 'negated' | 'plant name' | 'organism name' | 'man-made' | 'geographic name (a)' | 'geographic name (b)' | 'geographic name (c)' | 'geographic name (d)' | 'geographic name (e)';
 /** A row that hit a field: the term, the row, the words as written. */
 export interface FieldHit { term: string; row: WordRow; words: string }
 export interface Skip { term: string; row: WordRow; reason: SkipReason; words: string }
 
-interface Tok { w: string; f: string; x: string; clause: number; first: boolean; hy: boolean; cap: boolean; q: boolean; gap: string; acc: boolean; lc: boolean }
+interface Tok { w: string; f: string; x: string; clause: number; first: boolean; hy: boolean; cap: boolean; q: boolean; qb: boolean; label: boolean; gap: string; acc: boolean; lc: boolean }
 type Form = { row: WordRow; toks: string[]; written: string[] };
 
 export class Matcher {
@@ -99,7 +102,9 @@ export class Matcher {
   private negB: Set<string>; private negA: Set<string>; private negAdj: Set<string>;
   private pt: Set<string>; private particles: string[][];
   private geoA: Set<string>; private geoB: Set<string>; private org: Set<string>; private orgOn: Set<string> | null; private mmA: Set<string>; private mmB: Set<string>; private roadOk: Set<string>;
-  private ranks: Set<string>; private genera: Set<string>;
+  private ranks: Set<string>; private genera: Set<string>; private formation: Set<string>; private since12: boolean;
+  /** Each term's words after "mention" (1.2's in_line), else the term. */
+  readonly inLine: Map<string, string>;
   private groupOf: Map<string, Group>; private genericTerms: Set<string>;
   private notAfter = new Map<WordRow, Set<string>>(); private notBefore = new Map<WordRow, Set<string>>(); private deny = new Map<WordRow, Set<string>>();
 
@@ -133,6 +138,10 @@ export class Matcher {
     this.roadOk = set(s.man_made.road_ground ?? []);
     this.ranks = set(s.binomial?.ranks ?? []);
     this.genera = new Set(genera ?? s.binomial?.genera_for_tests ?? []);
+    this.formation = set(s.place_names.formation_words ?? []);
+    // Rules a version brought, kept to that version and after, so each version's list reads its own tests as written.
+    this.since12 = Number.parseFloat(s.version) >= 1.2;
+    this.inLine = new Map(s.terms.map((t) => [t.term, t.in_line ?? t.term]));
     this.groupOf = new Map(s.terms.map((t) => [t.term, t.group]));
     this.genericTerms = new Set(rows.filter((r) => r.generic).map((r) => r.term));
   }
@@ -169,7 +178,7 @@ export class Matcher {
       if (HARD.test(gap) || SPACED_DASH.test(gap)) clause++;
       if (SENT.test(gap)) first = true;
       const w = m[0];
-      out.push({ w, f: this.fold(w), x: lower(w), clause, first, hy: gap === '-', cap: isCap(w), q: text[m.index! + w.length] === '?', gap, acc: this.letters(w).some(([, a]) => a), lc: w === w.toLowerCase() });
+      out.push({ w, f: this.fold(w), x: lower(w), clause, first, hy: gap === '-', cap: isCap(w), q: text[m.index! + w.length] === '?', qb: gap.endsWith('?'), label: text[m.index! + w.length] === ':', gap, acc: this.letters(w).some(([, a]) => a), lc: w === w.toLowerCase() });
       first = false; pos = m.index! + w.length;
     }
     return out;
@@ -223,7 +232,7 @@ export class Matcher {
       // Within the clause, as every rule (the list's note, 3).
       if (same(i, i - 1) && this.notAfter.get(row)!.has(tk[i - 1].f)) { skip('not after'); continue; }
       if (same(j, j + 1) && this.notBefore.get(row)!.has(tk[j + 1].f)) { skip('not before'); continue; }
-      if (tk[j].q) { skip('question mark'); continue; }
+      if (tk[j].q || (this.since12 && t.qb)) { skip('question mark'); continue; }
       let neg = false;
       for (let n = i - 1; n >= Math.max(0, i - this.s.negation.window_before); n--) {
         if (!same(i, n)) break;
@@ -232,13 +241,13 @@ export class Matcher {
       if (!neg && same(i, i - 1) && this.negAdj.has(tk[i - 1].f)) neg = true;
       if (!neg && same(j, j + 1) && this.negA.has(tk[j + 1].f)) neg = true;
       if (neg) { skip('negated'); continue; }
-      if (idx.length === 1 && row.group !== LEAVE_OUT) {
+      if (idx.length === 1 && row.group !== LEAVE_OUT && row.group !== IGNORE) {
         const nx = same(i, i + 1) ? tk[i + 1] : null, pv = same(i, i - 1) ? tk[i - 1] : null;
         if (this.genera.size || this.ranks.size) {
           // A plant's name (1.1): a lower-case, unaccented hit of an es, pt or la row right after a genus, an initial or a rank.
           if (row.lang.split('+').every((l) => EPITHET_LANGS.has(l)) && t.lc && !t.acc && i > 0) {
             const b = tk[i - 1], g = t.gap;
-            if ((g === ' ' && this.genera.has(b.w)) || (g === '. ' && b.w.length === 1 && b.cap) || ((g === ' ' || g === '. ') && this.ranks.has(b.f))) { skip('plant name'); continue; }
+            if ((/^\s+$/.test(g) && this.genera.has(b.w)) || (/^\.\s*$/.test(g) && b.w.length === 1 && b.cap) || (/^\.?\s+$/.test(g) && this.ranks.has(b.f))) { skip('plant name'); continue; }
           }
         }
         if (nx && (!this.orgOn || this.orgOn.has(t.f)) && this.org.has(nx.f)) { skip('organism name'); continue; }
@@ -257,9 +266,13 @@ export class Matcher {
         if (beforeIs(this.mmB, false)) { skip('man-made'); continue; }
         if (nx?.cap && this.geoA.has(nx.f)) { skip('geographic name (a)'); continue; }
         if (t.cap && beforeIs(this.geoB, true)) { skip('geographic name (b)'); continue; }
+        const specificRock = row.group === 'rock' && !row.generic;
+        // (e), 1.2: a capitalised hit, not a named rock, then a comma and a capitalised word that is no hit and no label
+        // ("Boulder, Colorado"); on in forms too. The next token may be past the comma's clause end.
+        const after = j + 1 < tk.length ? tk[j + 1] : null;
+        if (this.since12 && !capsField && t.cap && !specificRock && after && /^,\s*$/.test(after.gap) && after.cap && !hitTokens.has(j + 1) && !after.label) { skip('geographic name (e)'); continue; }
         if (!capsField && !formField && t.cap) {
-          if (!t.first && nx?.cap && !nx.hy && !hitTokens.has(i + 1)) { skip('geographic name (c)'); continue; }
-          const specificRock = row.group === 'rock' && !row.generic;
+          if (!t.first && nx?.cap && !nx.hy && !hitTokens.has(i + 1) && !(specificRock && this.formation.has(nx.f))) { skip('geographic name (c)'); continue; }
           if (pv?.cap && !t.hy && !hitTokens.has(i - 1) && !specificRock && (!pv.first || !row.lang.split('+').includes('de'))) { skip('geographic name (d)'); continue; }
         }
       }
@@ -281,6 +294,8 @@ export class Matcher {
       for (const h of r.hits) if (!terms.has(h.term)) terms.set(h.term, { ...f, ...h });
       for (const s of r.skips) skips.push({ ...f, ...s });
     }
+    // An "ignore" phrase (1.2) took its words and counts nothing.
+    for (const t of [...terms.keys()]) if (this.groupOf.get(t) === IGNORE) terms.delete(t);
     // A record that hits a term of "leave out" counts for nothing and is never quoted (1.1).
     const leftOut = new Map([...terms].filter(([t]) => this.groupOf.get(t) === LEAVE_OUT));
     if (leftOut.size) return { terms: new Map(), skips, leftOut };
@@ -319,12 +334,14 @@ export function namedTerms(n: number, counts: ReadonlyArray<{ term: string; k: n
 }
 
 /** "Of {n} wild records with a habitat note, {k} mention {term}, {j} {term} and {i} {term}." Null when no term is named. */
-export function habitatLine(n: number, counts: ReadonlyArray<{ term: string; k: number }>): string | null {
+export function habitatLine(n: number, counts: ReadonlyArray<{ term: string; k: number }>, inLine: ReadonlyMap<string, string> = new Map()): string | null {
   const named = namedTerms(n, counts);
   if (!named.length) return null;
-  const rest = named.slice(1).map((c) => `${c.k} ${c.term}`);
+  // 1.2: each term as the settings word it after "mention" ("a cliff", "an epiphyte"); the first keeps "mention".
+  const w = (t: string) => inLine.get(t) ?? t;
+  const rest = named.slice(1).map((c) => `${c.k} ${w(c.term)}`);
   const tail = rest.length ? (rest.length === 1 ? ` and ${rest[0]}` : `, ${rest[0]} and ${rest[1]}`) : '';
-  return `Of ${n} wild records with a habitat note, ${named[0].k} mention ${named[0].term}${tail}.`;
+  return `Of ${n} wild records with a habitat note, ${named[0].k} mention ${w(named[0].term)}${tail}.`;
 }
 
 /** The section's closed line and the index fact: "limestone in 31 of 39 notes", or "{n} habitat notes" where no term is named. */
@@ -384,7 +401,7 @@ export interface CollectionTerms {
  * A page's words from its counted collections: under 3 nothing (the foot's reason); 3 to 9 quotations only; 10 or more
  * the line where a term is in three records and a tenth of the notes, else the quotations over "{n} notes read; …".
  */
-export function pageHabitat(cols: CollectionTerms[], version: string, termOrder: readonly string[]): PageHabitat {
+export function pageHabitat(cols: CollectionTerms[], version: string, termOrder: readonly string[], inLine: ReadonlyMap<string, string> = new Map()): PageHabitat {
   const n = cols.length;
   if (n < 3) return { state: 'nothing', n, foot: habitatFootReason(n) };
   const tally = new Map<string, number>();
@@ -396,5 +413,5 @@ export function pageHabitat(cols: CollectionTerms[], version: string, termOrder:
   if (n < 10) return { state: 'quotations', n, quotations: pickQuotations(cands, null), credit };
   const named = namedTerms(n, counts);
   if (!named.length) return { state: 'unnamed', n, fact: habitatFact(n, undefined), counts, quotations: pickQuotations(cands, null), credit: habitatUnnamed(n) };
-  return { state: 'line', n, line: habitatLine(n, counts)!, fact: habitatFact(n, counts[0]), counts, quotations: pickQuotations(cands, named.map((c) => c.term)), credit };
+  return { state: 'line', n, line: habitatLine(n, counts, inLine)!, fact: habitatFact(n, counts[0]), counts, quotations: pickQuotations(cands, named.map((c) => c.term)), credit };
 }
