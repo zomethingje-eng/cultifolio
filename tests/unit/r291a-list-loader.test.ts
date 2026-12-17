@@ -4,7 +4,7 @@
  *
  * 1. A description is a card and a reader, and a build takes only what is sound: by default the cards marked shown,
  *    in a trial the cards named. It refuses, by name, an id with no card, a card with no reader, a reader with no
- *    card, a card whose section has no place on the page, a card of another set, and the held set whole.
+ *    card, a card whose section the page draws no row in, a card of another set, and the held set whole.
  * 2. No source is shown by this round: the committed cards are sound, each has its reader, and none is marked shown,
  *    so a build without --trial builds nothing and no About page lists a new source. A shown card's name must be in
  *    /about's list of sources (rule 5).
@@ -73,7 +73,7 @@ group('r291a 1: what a build takes', () => {
     expect(() => describe([card()], [], 'open')).toThrow(/test-class has no reader/);
     expect(() => describe([card()], [reader(), reader({ id: 'orphan' })], 'open')).toThrow(/reader orphan has no card/);
     expect(() => describe([card(), card()], [reader()], 'open')).toThrow(/two cards have the id test-class/);
-    expect(() => describe([card({ section: 'cold' as never })], [reader()], 'open')).toThrow(/section "cold" has no place on the page yet/);
+    expect(() => describe([card({ section: 'cold' as never })], [reader()], 'open')).toThrow(/section "cold" is not one the page draws a row in yet/);
     expect(() => describe([card({ url: 'http://example.org/x' })], [reader()], 'open')).toThrow(/not an https address/);
     expect(() => describe([card({ files: [{ file: 'a.csv', bytes: 10, sha256: 'abc' }] })], [reader()], 'open')).toThrow(/no size or sha-256/);
     expect(() => describe([card({ licenceRead: '' })], [reader()], 'open')).toThrow(/no day the licence was read/);

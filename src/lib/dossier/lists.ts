@@ -119,7 +119,7 @@ export function cardFaults(c: ListCard): string[] {
   const out: string[] = [];
   if (!ID.test(c.id)) out.push(`id "${c.id}" is not lower-case words joined by hyphens`);
   if (!isSet(c.set)) out.push(`set "${String(c.set)}" is neither open nor held`);
-  if (!LIST_SECTIONS.includes(c.section)) out.push(`section "${String(c.section)}" has no place on the page yet (${LIST_SECTIONS.join(', ')})`);
+  if (!LIST_SECTIONS.includes(c.section)) out.push(`section "${String(c.section)}" is not one the page draws a row in yet (${LIST_SECTIONS.join(', ')})`);
   for (const k of ['label', 'name', 'part', 'source', 'credit', 'version', 'licence'] as const) if (!c[k]?.trim()) out.push(`no ${k}`);
   if (!DAY.test(c.licenceRead ?? '')) out.push('no day the licence was read at the source');
   for (const u of [c.url, c.licenceUrl]) if (u !== undefined && !/^https:\/\/[^\s"<>]+$/.test(u)) out.push(`"${u}" is not an https address`);
