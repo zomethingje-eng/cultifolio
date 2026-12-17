@@ -8,6 +8,7 @@
  * 3. The hero card: the name and "Native to …" over the photograph, the year chart in the habitat's months with its
  *    caption saying so in the species page's words and naming the wild records, the six, the source line with the day
  *    read, "The whole page →", the credit. The months follow the reader's hemisphere as the species page's do.
+ *    Its photograph is a wild one where the species has one (the owner's decision of 17 December).
  * 4. The reference: both counts, the range rule, "wild records" as the glossary's button; the pair's five rows, each
  *    species a link; "Compare these two →" opens Compare with both. A figure a page lacks (Astrophytum asterias's layout
  *    fixture holds no daily light) is said "not in its page's figures", never a number or a dash (rule 2), and its row
@@ -22,6 +23,8 @@
  * 7. A photograph that does not load (its host refused, as for a reader offline) is the placeholder that says so, with no
  *    credit under it, as on a species page: the hero card's, each of the pair's, and the catalogue address's lead (which
  *    had no fallback before this round either: the browser's broken-image icon).
+ * 8. A photograph whose copy is missing (the host answers 404) is the placeholder too: the front page's wild picks ask
+ *    their plain copies, and one not made must never leave an empty box.
  *
  * On 458bcff8 (round 270): every test FAILED (no index, hero card, parts, pair or preview; no page named the licence in
  * its footer).
@@ -89,6 +92,11 @@ test('r271b 3: the hero card, its chart in the habitat\'s months, and in the rea
   await expect(hero.locator('.heroname p')).toHaveText(/^Native to \S/);
   // White over the photograph's dark foot, both lines (on round 271's first build the page's own h2 and p colours won).
   for (const sel of ['.heroname h2', '.heroname p']) await expect(hero.locator(sel), sel).toHaveCSS('color', 'rgb(255, 255, 255)');
+  // The owner's decision of 17 December: the front page's photograph is a wild one where the species has one (the
+  // fixture's lead has 14 wild of 20; its page and the catalogue address lead with a cultivated one, "In cultivation").
+  const mark = page.locator('p.herocredit #lead-photo-mark');
+  await expect(mark).toHaveCount(1);
+  await expect(mark).not.toHaveText(/cultivation/i);
   // Copiapoa cinerea's months may shift (a habitat 10° and more from the equator, with a season): "your months", as its page says.
   await expect(hero.locator('.heroyear .sechead')).toHaveText('The year in your months');
   await expect(hero.locator('.heroyear .ywords')).toHaveText(/^Days and nights by month, with rain below, in your months\. From [\d,]+ wild records? in [\d,]+ grid cells?\.$/);
@@ -215,3 +223,16 @@ test('r271b 7: a photograph that does not load is the placeholder saying so, wit
   expect(Math.abs(lb.height - leadImg.height)).toBeLessThanOrEqual(0.5);
   expect(Math.abs(lb.width - leadImg.width)).toBeLessThanOrEqual(0.5);
 });
+
+test('r271b 8: a front-page photograph whose copy is missing (its host answers 404) is the placeholder, never an empty box @phone', async ({ page }) => {
+  // The front page's wild picks ask their plain copies (`frontPhotoOf`); a copy not made answers 404 from the copies' host.
+  await page.route(/^https:\/\/(img\.cultifolio\.com|inaturalist-open-data\.s3\.amazonaws\.com|static\.inaturalist\.org|upload\.wikimedia\.org)\//, (r) => r.fulfill({ status: 404, contentType: 'text/html', body: '<!doctype html><title>Not found</title>' }));
+  await page.goto('/'); await ready(page);
+  await expect(page.locator('section.fronthero .heroph .phfail')).toContainText('photograph did not load');
+  const pair = page.locator('#front-ref .pairhead');
+  await pair.scrollIntoViewIfNeeded();
+  await expect(pair.locator('.pairnoph')).toHaveCount(2);
+  for (const ph of await pair.locator('.pairnoph').all()) await expect(ph).toContainText('photograph did not load');
+  await expect(page.locator('#front-ref .pairhead img, section.fronthero .heroph img')).toHaveCount(0);
+});
+

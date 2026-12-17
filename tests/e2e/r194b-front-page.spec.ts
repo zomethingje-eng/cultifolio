@@ -43,8 +43,9 @@ test('r194b 1: the pitch, the doors with their views\' counts, the kicker and th
   await expect(doors.first()).toHaveAttribute('title', 'Cactaceae');
   const n = (await doors.first().locator('.dn').innerText()).trim();
   expect(await doors.first().evaluate((a) => a.textContent!.replace(/\s+/g, ' ').trim())).toBe(`Cacti (Cactaceae) ${n}`);
-  // iNaturalist's mark on the lead photograph, in the species page's words (`markWords`): the fixture's hero is marked captive.
-  await expect(page.locator('#lead-photo-mark')).toHaveText('In cultivation.');
+  // iNaturalist's mark on the lead photograph, in the species page's words (`markWords`). Round 271 (the owner's decision
+  // of 17 December): the front page's photograph is a wild one where the species has one, as the fixture's lead does.
+  await expect(page.locator('#lead-photo-mark')).toHaveText('Not marked cultivated (iNaturalist).');
   await doors.first().click();
   await expect(page).toHaveURL(/\/browse\?f=cactaceae$/);
   await expect(page.locator('.count').first()).toHaveText(`${n} species`);
