@@ -9,6 +9,7 @@
  * `SOURCES` (src/routes/about/sources.ts), which tests/unit/r291a holds it to.
  */
 import type { ListCard } from './lists';
+import { LIST_CARDS_UX4 } from './list-cards-ux4';
 
 export const LIST_CARDS: readonly ListCard[] = [
   {
@@ -30,5 +31,6 @@ export const LIST_CARDS: readonly ListCard[] = [
     licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
     licenceRead: '2026-12-16',
     files: [{ file: 'Rosbakh et al.(2023)_NewPhyt_Seed dormancy.Rdata', bytes: 41074768, sha256: 'bcf988ee185ea75307b572448ed937f9a86f30fa68bba3cb6cb6933063ccdf91' }]
-  }
+  },
+  ...LIST_CARDS_UX4
 ];

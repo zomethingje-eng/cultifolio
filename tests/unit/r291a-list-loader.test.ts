@@ -73,7 +73,9 @@ group('r291a 1: what a build takes', () => {
     expect(() => describe([card()], [], 'open')).toThrow(/test-class has no reader/);
     expect(() => describe([card()], [reader(), reader({ id: 'orphan' })], 'open')).toThrow(/reader orphan has no card/);
     expect(() => describe([card(), card()], [reader()], 'open')).toThrow(/two cards have the id test-class/);
-    expect(() => describe([card({ section: 'cold' as never })], [reader()], 'open')).toThrow(/section "cold" is not one the page draws a row in yet/);
+    // Round 297's interface: "cold" is a spot now, one the page does not draw yet; a card shown there is not sound, and a section that is no spot is refused by name.
+    expect(() => describe([card({ section: 'cold' })], [reader()], 'open')).toThrow(/shown in "cold", which the page does not draw yet/);
+    expect(() => describe([card({ section: 'attic' as never })], [reader()], 'open')).toThrow(/section "attic" is not one a row is drawn in/);
     expect(() => describe([card({ url: 'http://example.org/x' })], [reader()], 'open')).toThrow(/not an https address/);
     expect(() => describe([card({ files: [{ file: 'a.csv', bytes: 10, sha256: 'abc' }] })], [reader()], 'open')).toThrow(/no size or sha-256/);
     expect(() => describe([card({ licenceRead: '' })], [reader()], 'open')).toThrow(/no day the licence was read/);

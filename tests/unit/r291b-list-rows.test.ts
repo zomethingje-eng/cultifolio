@@ -66,7 +66,8 @@ describe('r291b 2: the four states on the page', () => {
     expect(listState(null, 'a')).toEqual({ state: 'not-asked' });
   });
   it('an entry of a shape the code does not know is never a fact and never none', () => {
-    for (const odd of [2, '', true, null, { x: 1 }, ['A']]) expect(listState({ a: odd as never }, 'a').state, JSON.stringify(odd)).toBe('not-asked');
+    // Round 297 gave 2 a meaning (held by the source, nothing drawn: r297d 1); 3 has none.
+    for (const odd of [3, '', true, null, { x: 1 }, ['A']]) expect(listState({ a: odd as never }, 'a').state, JSON.stringify(odd)).toBe('not-asked');
     // A source id that is a property of every object is not read from the prototype.
     expect(listState({}, 'constructor')).toEqual({ state: 'none' });
     expect(listState({}, 'toString')).toEqual({ state: 'none' });

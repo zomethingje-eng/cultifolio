@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { readRData, frameOf, cell } from './rdata';
 import type { Row } from './list-lib';
 import type { ListReader } from './loader';
+import { LIST_READERS_UX4 } from './descriptions-ux4';
 
 /**
  * Rosbakh et al. 2023's four codes in words. The codes are the file's; the words are the seed-dormancy classes those
@@ -52,4 +53,4 @@ const seedDormancy: ListReader = {
   word: (facts) => (facts.length && facts.every((c) => DORMANCY[c]) ? facts.map((c) => `${DORMANCY[c]} (${c})`).join('; ') : null)
 };
 
-export const LIST_READERS: readonly ListReader[] = [seedDormancy];
+export const LIST_READERS: readonly ListReader[] = [seedDormancy, ...LIST_READERS_UX4];

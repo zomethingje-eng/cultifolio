@@ -33,12 +33,23 @@ export type ListSet = 'open' | 'held';
 export const LIST_SETS_READ: readonly ListSet[] = ['open'];
 
 /**
- * Where a row is drawn: `what`, a row of the fact list in "What it is"; `wild`, a line in "Where it grows wild". These
- * are the two places the page holds server-drawn markup today (round 277's). "How cold it gets" and "The record" get
- * theirs with the board for the rows; until then a card naming another section is refused by the build and the tests.
+ * The spots of the species page a list source's markup is put in (round 297's interface; the reviewer's reply 11 of
+ * 17 December 2026 says what stands where). `what`: a row of the fact list in "What it is". `wild`: "Where it grows
+ * wild". `life`: the inside of the page's own Life form row. `traits`: the rows under it. `cold`: under the four
+ * figures of "How cold it gets". `names`: "Names & registers". `ground`: "What it grows on". `asked`: "Lists asked for
+ * this page", at the foot of "The record"; no row is drawn there, it is the page's list of what each source gave it.
  */
-export type ListSection = 'what' | 'wild';
-export const LIST_SECTIONS: readonly ListSection[] = ['what', 'wild'];
+export type ListSection = 'what' | 'wild' | 'life' | 'traits' | 'cold' | 'names' | 'asked' | 'ground';
+/**
+ * Whether the page draws each spot. Today it draws two (round 277's two places for server-drawn markup). The round that
+ * adds a spot to the page changes that spot's word here, in the same commit, and changes nothing else: a card shown in
+ * a spot the page does not draw yet is not sound (`cardFaults`), so no source is named on an About page while its fact
+ * is seen nowhere.
+ */
+export type ListDrawn = Readonly<Record<ListSection, 'drawn' | 'not yet drawn'>>;
+export const LIST_SECTIONS: ListDrawn = { what: 'drawn', wild: 'drawn', life: 'not yet drawn', traits: 'not yet drawn', cold: 'not yet drawn', names: 'not yet drawn', asked: 'not yet drawn', ground: 'not yet drawn' };
+/** Every spot drawn: for a test, and for the session that builds a spot before the round that ships it. */
+export const LIST_SECTIONS_ALL: ListDrawn = { what: 'drawn', wild: 'drawn', life: 'drawn', traits: 'drawn', cold: 'drawn', names: 'drawn', asked: 'drawn', ground: 'drawn' };
 
 export interface ListFile { file: string; bytes: number; sha256: string }
 
@@ -78,8 +89,16 @@ export interface ListCard {
   none?: string;
 }
 
-/** 0: not matched. 1: not asked. A string: taken, the words the source states. */
-export type ListEntry = string | 0 | 1;
+/**
+ * What a shard holds of a page for one source. A string: taken, the words the source states. 0: not matched. 1: not
+ * asked. 2: the source holds the plant and states of it only what the card leaves undrawn. 10 to 19: not matched, and
+ * why; 20 to 29: not asked, and why (`NOT_MATCHED`, `NOT_ASKED`; the words for each reason come with the round that
+ * draws "Lists asked for this page"). None of the numbers draws a row, as none did before they were named: an entry of
+ * a shape this code did not know was already read as nothing drawn (tests/unit/r297d).
+ */
+export type ListEntry = string | number;
+export const NOT_MATCHED = { twoSpecies: 10, synonym: 11, notWorded: 12, twoEntries: 13 } as const;
+export const NOT_ASKED = { outside: 20, noKewName: 21 } as const;
 
 /** The read the site serves for one set: which build, the day it read the files, how many shards, and each source's version. */
 export interface ListNow { v: 1; set: ListSet; read: string; day: string; shards: number; sources: Array<{ id: string; version: string }> }
@@ -112,14 +131,15 @@ export function isListShard(x: unknown, now: ListNow): x is ListShard {
   return !!x && typeof x === 'object' && s.v === 1 && s.set === now.set && s.read === now.read && !!s.pages && typeof s.pages === 'object' && !Array.isArray(s.pages);
 }
 
-const isEntry = (x: unknown): x is ListEntry => x === 0 || x === 1 || (typeof x === 'string' && x.length > 0);
+const isEntry = (x: unknown): x is ListEntry => x === 0 || x === 1 || x === 2 || (typeof x === 'number' && Number.isInteger(x) && x >= 10 && x <= 29) || (typeof x === 'string' && x.length > 0);
 
 /** What a card must be before a build takes it or a page draws it; the reasons it is not, none where it is. */
-export function cardFaults(c: ListCard): string[] {
+export function cardFaults(c: ListCard, drawn: ListDrawn = LIST_SECTIONS): string[] {
   const out: string[] = [];
   if (!ID.test(c.id)) out.push(`id "${c.id}" is not lower-case words joined by hyphens`);
   if (!isSet(c.set)) out.push(`set "${String(c.set)}" is neither open nor held`);
-  if (!LIST_SECTIONS.includes(c.section)) out.push(`section "${String(c.section)}" is not one the page draws a row in yet (${LIST_SECTIONS.join(', ')})`);
+  if (!Object.prototype.hasOwnProperty.call(drawn, c.section) || c.section === 'asked') out.push(`section "${String(c.section)}" is not one a row is drawn in (${Object.keys(drawn).filter((k) => k !== 'asked').join(', ')})`);
+  else if (c.shown && drawn[c.section] !== 'drawn') out.push(`shown in "${c.section}", which the page does not draw yet`);
   for (const k of ['label', 'name', 'part', 'source', 'credit', 'version', 'licence'] as const) if (!c[k]?.trim()) out.push(`no ${k}`);
   if (!DAY.test(c.licenceRead ?? '')) out.push('no day the licence was read at the source');
   for (const u of [c.url, c.licenceUrl]) if (u !== undefined && !/^https:\/\/[^\s"<>]+$/.test(u)) out.push(`"${u}" is not an https address`);
@@ -129,45 +149,48 @@ export function cardFaults(c: ListCard): string[] {
 }
 
 /** The cards a read shows: marked shown, sound, of the read's set, named by the read, and of the version it read. In the cards' order. */
-export function cardsShown(cards: readonly ListCard[], now: ListNow | null): ListCard[] {
+export function cardsShown(cards: readonly ListCard[], now: ListNow | null, drawn: ListDrawn = LIST_SECTIONS): ListCard[] {
   if (!now) return [];
   const version = new Map(now.sources.map((s) => [s.id, s.version] as const));
-  return cards.filter((c) => c.shown && c.set === now.set && version.get(c.id) === c.version && !cardFaults(c).length);
+  return cards.filter((c) => c.shown && c.set === now.set && version.get(c.id) === c.version && !cardFaults(c, drawn).length);
 }
 
 /** What the species page's server reads for one set: the cards it may draw, the read, and the page's entries (null: the page is not in the read). */
 export interface ListShown { cards: readonly ListCard[]; now: ListNow; entries: Record<string, ListEntry> | null }
 
-export type ListState = 'taken' | 'none' | 'not-matched' | 'not-asked';
+export type ListState = 'taken' | 'none' | 'not-matched' | 'not-asked' | 'quiet';
 export interface ListRow { id: string; section: ListSection; label: string; state: ListState; text: string; card: ListCard; day: string }
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 export const listDayWords = (iso: string): string => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso); return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : iso; };
 
-/** One page's state for one source, from what the shard holds of it. */
-export function listState(entries: Record<string, ListEntry> | null, id: string): { state: ListState; fact?: string } {
+/** One page's state for one source, from what the shard holds of it; `why` where the shard says why (`NOT_MATCHED`, `NOT_ASKED`). */
+export function listState(entries: Record<string, ListEntry> | null, id: string): { state: ListState; fact?: string; why?: number } {
   if (!entries) return { state: 'not-asked' };
   const e: unknown = Object.prototype.hasOwnProperty.call(entries, id) ? entries[id] : undefined;
   if (e === undefined) return { state: 'none' };
   if (!isEntry(e)) return { state: 'not-asked' }; // an entry of a shape this code does not know: never read as a fact or as none
+  if (typeof e === 'string') return { state: 'taken', fact: e };
   if (e === 0) return { state: 'not-matched' };
   if (e === 1) return { state: 'not-asked' };
-  return { state: 'taken', fact: e };
+  if (e === 2) return { state: 'quiet' };
+  return e < 20 ? { state: 'not-matched', why: e } : { state: 'not-asked', why: e };
 }
 
 /**
  * The rows a page draws, in the cards' order. A page that takes a fact draws it. A page that takes none draws a row
  * only where the card says what none reads as, and then each of the other states in its own words: not matched is
- * never the card's words for none (rule 2).
+ * never the card's words for none (rule 2). A page the source holds and says nothing drawn of (2) draws no row at all.
+ * `drawn`: the spots the page has (`LIST_SECTIONS`).
  */
-export function listRows(s: ListShown | null): ListRow[] {
+export function listRows(s: ListShown | null, drawn: ListDrawn = LIST_SECTIONS): ListRow[] {
   if (!s) return [];
   const out: ListRow[] = [];
-  for (const card of cardsShown(s.cards, s.now)) {
+  for (const card of cardsShown(s.cards, s.now, drawn)) {
     const { state, fact } = listState(s.entries, card.id);
     let text: string;
     if (state === 'taken') text = fact!;
-    else if (!card.none) continue;
+    else if (state === 'quiet' || !card.none) continue;
     else if (state === 'none') text = card.none;
     else if (state === 'not-matched') text = `not matched: ${card.credit} lists this plant under a name the site's name rule does not take, so nothing is read from it here`;
     else text = s.entries ? `not asked: the page is outside what ${card.credit} covers, or has no Kew name to be matched by` : `not asked: the page joined the index after ${card.credit} was read (${listDayWords(s.now.day)})`;
@@ -198,11 +221,42 @@ export function listRowHtml(r: ListRow): string {
   return `<p id="${id}" class="lsline" data-ls="${r.state}" style="${LINE_STYLE}"><b>${esc(r.label)}:</b> ${esc(r.text)}. <span class="lscr" style="color:var(--ink3)">${creditHtml(r)}</span></p>`;
 }
 
-/** Every row of a page, by section: the markup the server adds to each section's place; '' where a section has none. */
-export function listsHtml(sets: ReadonlyArray<ListShown | null>): Record<ListSection, string> {
-  const out: Record<ListSection, string> = { what: '', wild: '' };
-  for (const s of sets) for (const r of listRows(s)) out[r.section] += listRowHtml(r);
+/** What the page knows that a row needs: Kew's life form as the page draws it, and whether the page has a wild photograph. */
+export interface ListPage { lifeform: string | null; wildPhoto: boolean }
+
+/**
+ * "What it grows on" as the page draws it: the section's lines, its closed line, the index's fact and its foot. Null:
+ * the page has no kind, and draws no section and no row in the index. The page adds only the wild photograph at the
+ * section's head.
+ */
+export interface ListGround { html: string; closed: string; index: string; foot: string }
+/**
+ * Whether a wild photograph alone opens "What it grows on". False by the coordinator's ruling of 17 December 2026 (a
+ * photograph alone opens no section and no index row); the question is with the reviewer.
+ */
+export const GROUND_PHOTO_ALONE = false;
+
+/**
+ * What the species page draws in each of its spots: the markup for the spot's one `{@html}`, '' where the page draws
+ * no element there; for "What it grows on" its four parts, or null.
+ */
+export interface ListSpots { what: string; wild: string; life: string; traits: string; cold: string; names: string; asked: string; ground: ListGround | null }
+
+/**
+ * Every spot of a page. This is the interface alone: `what` and `wild` are what the page draws today, and every other
+ * spot is empty whatever `page`, `drawn` and `photoAlone` are. Round 297 fills them, by these names and shapes.
+ */
+export function listSpots(sets: ReadonlyArray<ListShown | null>, page: ListPage, drawn: ListDrawn = LIST_SECTIONS, photoAlone: boolean = GROUND_PHOTO_ALONE): ListSpots {
+  void page; void photoAlone;
+  const out: ListSpots = { what: '', wild: '', life: '', traits: '', cold: '', names: '', asked: '', ground: null };
+  for (const s of sets) for (const r of listRows(s, drawn)) if (r.section === 'what' || r.section === 'wild') out[r.section] += listRowHtml(r);
   return out;
+}
+
+/** Round 291's call: the two spots the page draws today; '' where a spot has no row. */
+export function listsHtml(sets: ReadonlyArray<ListShown | null>): { what: string; wild: string } {
+  const { what, wild } = listSpots(sets, { lifeform: null, wildPhoto: false });
+  return { what, wild };
 }
 
 /** /about/data's rows for the sources the served read shows: generated from the same cards the page draws by (rule 5). */
