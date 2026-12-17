@@ -133,6 +133,7 @@ the source. The proof is of the loader, not of the source.
 | `tests/unit/r291a-list-loader.test.ts` (20) | What a build takes and refuses; no source shown by this round; the four states; the looser rule not taken; the name rule unchanged; the checksum guard stops a source before its reader runs; a table read by its columns; every page in one shard and the way back to its row; the dormancy reader's words | FAILED on `06f1dd13`: no loader |
 | `tests/unit/r291b-list-rows.test.ts` (22) | When a source is drawn; the four states on the page; the row and its escaping; /about/data's rows are the cards the page draws by; one read per set per page; the fixture's source is made up and says so; the pages' scripts carry no source | FAILED on `06f1dd13`: no model |
 | `tests/e2e/r291c-list-rows.spec.ts` | On the fixture's made-up source: the row and the line in the HTML as sent; not matched, none and not asked draw no row and never "none"; /about/data's rows; the facts in no species file, CSV or feed; the rows fit at 390 and 1,280 px in light and dark | 1, 3 and 5 FAILED; 2 and 4 passed and must keep passing |
+| `tests/unit/r291d-page-as-it-was.test.ts` (3) | The coordinator's condition of 17 December: with no read, or a read that names no source, every fixture page's load holds round 277's markup alone in the two places and null where it was null; with the fixture's read, a page that takes nothing (none, not matched, not asked, in no shard) is equal in every byte to its load with no read; the page that takes its facts differs in the two places only | New. Checked to fail: `\|\| null` dropped in the page's server ("" where null was), and a not-matched page given a row |
 | `tests/unit/r290a`, `r290b` | Round 290's, unchanged in what they prove; they now read the name rule and the R reader from `scripts/lists/` | pass |
 
 The fixture (`fixtures/lists.json`) is a made-up source, Testus et al. 2020, with a page of each state. Only
@@ -163,6 +164,33 @@ the data page's file is a new one. /about/data's 155 B are the table's loop.
 
 On a page that takes a fact, a row is about 355 B of HTML (the seed dormancy row above). The shards of one source over
 72,372 pages are 1,314,511 B in 256 files, 5,135 B a file on average and 6,622 B the largest; a page reads one.
+
+## After the first commit (17 December)
+
+**The coordinator's three conditions.** The species page's first download is 287,807 B on main's tip `7023ec5f` and
+287,818 B here: +11 B, none of it the page's script. `r291d` holds that a page with no read, or that takes nothing, is
+what it was. The round is rebased on main's tip before its push (the record of that is below, when it is done).
+
+**The rows' styles are style attributes** in the markup the server draws, not rules in a stylesheet (`theme.css` is
+not touched). The site's policy allows them (`style-src 'self' 'unsafe-inline'`, `svelte.config.js`). `r291c 1` now
+holds it in a browser: the attributes are applied, no `securitypolicyviolation` fires and the console says nothing of
+the policy.
+
+**The counts batch, finished** (step 0's left-overs, with scripts that ride on this branch; none of them builds a page
+or is read by the site):
+
+- `scripts/dev/r290-data1-sources.ts` gains the descriptions of sources 4 (Howard et al. 2019, storage organs of
+  monocots) and 5 (Taylor et al., epiphytes), counted once the owner had brought the files: 4,108 pages matched and
+  1,921 with a line; 5,771 pages matched, of which Kew's life form already says epiphyte on 5,622.
+- `scripts/dev/r291-usgs-lines.ts`: source 17's example lines. 313,732 polygons read as a stream in 93 seconds; all
+  40 example pages get a line.
+- `scripts/dev/r291-serp-lines.ts`: source 19's polygons under real pages' places. A line for 1 of the 400 most grown
+  American pages, 6 of 200 Californian endemics, 48 of 105 Cuban ones.
+- `scripts/dev/r291-gbif-send.ts`: sends the request round 290 wrote, once, by the owner's decision of 17 December
+  (D28): validation first, the account read from the environment and never printed or written, no address sent. Sent
+  at 00:58 UTC; it fetches nothing.
+
+The figures and the recommendations are in the counts report, outside the repository.
 
 ## Not done
 

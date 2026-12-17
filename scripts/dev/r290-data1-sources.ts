@@ -495,17 +495,97 @@ const rosbakh: Source = {
 
 // ---- Held: the file is missing, is not the file wanted, or needs a reader the repo lacks ------------------------------
 
-const held = (n_: number, id: string, folder: string, title: string, why: string): Source => ({
-  n: n_, id, folder, title, wave: 1, set: 'open', credit: '', version: '', licence: '', licenceRead: '',
-  // A file that is not there: the guard holds the source, and the count says why.
-  files: [{ file: why, bytes: -1, sha256: '' }],
-  read: () => ({ rows: [], notes: [] }), line: () => null
-});
+// ---- 4. Howard et al. 2019 -------------------------------------------------------------------------------------------
+
+/**
+ * The file's own column `geophyte_type` is a number with no legend in the file. The dataset's description on Dryad gives
+ * it (bulb 0, corm 1, rhizome 2, tuber 3, non-geophyte 4; the downloads list of 16 December), and twelve plants whose
+ * organ is not in doubt read so in the file (17 December: tulip, daffodil and onion 0; crocus, gladiolus and taro 1; ginger
+ * and bearded iris 2; lords-and-ladies and the greater yam 3; annual meadow grass 4). The dataset's own README is not here yet.
+ */
+export const ORGAN: Record<string, string> = { '0': 'bulb', '1': 'corm', '2': 'rhizome', '3': 'tuber', '4': 'none' };
+/**
+ * The monocot families, by APG IV's 77 and the three Kew keeps apart from them (Taccaceae, Thismiaceae, Afrothismiaceae):
+ * the source samples monocots only, so a page of another family was not asked. The count checks the list against the
+ * file: a matched page outside it is reported.
+ */
+export const MONOCOT_FAMILIES: ReadonlySet<string> = new Set(('Acoraceae Alismataceae Aponogetonaceae Araceae Butomaceae Cymodoceaceae Hydrocharitaceae Juncaginaceae Maundiaceae Posidoniaceae Potamogetonaceae Ruppiaceae Scheuchzeriaceae Tofieldiaceae Zosteraceae ' +
+  'Petrosaviaceae Burmanniaceae Dioscoreaceae Nartheciaceae Taccaceae Thismiaceae Afrothismiaceae Cyclanthaceae Pandanaceae Stemonaceae Triuridaceae Velloziaceae ' +
+  'Alstroemeriaceae Campynemataceae Colchicaceae Corsiaceae Liliaceae Melanthiaceae Petermanniaceae Philesiaceae Ripogonaceae Smilacaceae ' +
+  'Amaryllidaceae Asparagaceae Asphodelaceae Asteliaceae Blandfordiaceae Boryaceae Doryanthaceae Hypoxidaceae Iridaceae Ixioliriaceae Lanariaceae Orchidaceae Tecophilaeaceae Xeronemataceae ' +
+  'Arecaceae Dasypogonaceae Commelinaceae Haemodoraceae Hanguanaceae Philydraceae Pontederiaceae Cannaceae Costaceae Heliconiaceae Lowiaceae Marantaceae Musaceae Strelitziaceae Zingiberaceae ' +
+  'Bromeliaceae Cyperaceae Ecdeiocoleaceae Eriocaulaceae Flagellariaceae Joinvilleaceae Juncaceae Mayacaceae Poaceae Rapateaceae Restionaceae Thurniaceae Typhaceae Xyridaceae').split(' '));
+
+const howard: Source = {
+  n: 4, id: 'howard-geophytes', folder: '04-howard-geophytes', wave: 1, set: 'open',
+  title: 'Howard et al. 2019, storage organs of monocots',
+  credit: 'Howard et al. 2019',
+  version: 'Dryad doi:10.5061/dryad.jn67k8n, version 1 (published 21 August 2019), the one file mean_monocot_climate_data.csv; the paper is Howard, Folk, Beaulieu & Cellinese 2019, American Journal of Botany',
+  licence: 'CC0 1.0 (the Dryad record)',
+  licenceRead: READ,
+  files: [{ file: 'mean_monocot_climate_data.csv', bytes: 606047, sha256: '503083e40e76c92798bee967608bc21171dcc123ad88c893fee4d97cc9f648af' }],
+  scope: { words: 'monocots only: pages of another family', has: (e) => !!e.family && MONOCOT_FAMILIES.has(e.family) },
+  read(dir) {
+    const t = parseDelimited(readText(join(dir, 'mean_monocot_climate_data.csv')));
+    const h = t[0], iS = col(h, 'species'), iG = col(h, 'geophyte_type');
+    const rows: Row[] = [];
+    const codes: Record<string, number> = {};
+    let odd = 0;
+    for (const r of t.slice(1)) {
+      if (!r[iS]) continue;
+      const c = (r[iG] ?? '').trim();
+      codes[c] = (codes[c] ?? 0) + 1;
+      if (!ORGAN[c] || !/^[A-Z][a-z-]+_[a-z-]+$/.test(r[iS])) { odd++; continue; }
+      rows.push({ name: r[iS].replace('_', ' '), fact: ORGAN[c] });
+    }
+    return { rows, notes: [`mean_monocot_climate_data.csv: ${n(t.length - 1)} species, each once, written "Genus_species" with no author; the column geophyte_type: ${Object.entries(codes).sort((a, b) => a[0].localeCompare(b[0])).map(([k, v]) => `${k} (${ORGAN[k] ?? 'no word'}) ${n(v)}`).join(', ')}; ${n(odd)} rows left out for a code with no word or a name not of that form. The other nine columns are the species' mean climate (WorldClim's bio1 and eight more), which the count does not read.`] };
+  },
+  // "None" is the source's code for a monocot that is no geophyte: the draft draws the line for the four organs.
+  line: (facts) => { const f = facts.filter((x) => x !== 'none'); return f.length ? `Storage organ: ${list(f)} (Howard et al. 2019).` : null; },
+  after: ({ count, site }) => {
+    const by: Record<string, number> = {}, outside: string[] = [];
+    for (const [key, v] of count.lines) { for (const f of v.facts) by[f] = (by[f] ?? 0) + 1; const e = site.byKey.get(key)!; if (!e.family || !MONOCOT_FAMILIES.has(e.family)) outside.push(`${e.name} (${e.family ?? 'no family'})`); }
+    const none = [...count.lines.values()].filter((v) => v.facts.length === 1 && v.facts[0] === 'none').length;
+    return [
+      `By organ, of the ${n(count.pages.matched)} pages matched: ${['bulb', 'corm', 'rhizome', 'tuber', 'none'].map((o) => `${o} ${n(by[o] ?? 0)}`).join(', ')}. ${n(none)} pages read "none" alone: left without a line, as Taseski's "free-standing" is, ${n(count.pages.matched - none)} pages would carry one.`,
+      outside.length ? `Matched pages of a family outside the monocot list (the list or the match is wrong for these): ${outside.slice(0, 20).join('; ')}${outside.length > 20 ? ` and ${n(outside.length - 20)} more` : ''}.` : 'Every matched page is of a family in the monocot list.'
+    ];
+  }
+};
+
+// ---- 5. Taylor et al., vascular epiphytes -----------------------------------------------------------------------------
+
+const taylor: Source = {
+  n: 5, id: 'taylor-epiphytes', folder: '05-taylor-epiphytes', wave: 1, set: 'open',
+  title: 'Taylor et al., vascular epiphyte distributions',
+  credit: 'Taylor et al.',
+  version: 'Dryad doi:10.5061/dryad.kwh70rz46, version 4 (published 4 June 2022), the one workbook Supplementary_GEB.xlsx (sheets "seeds" and "ferns"); the year of the paper the credit should carry is not read at source',
+  licence: 'CC0 1.0 (the Dryad record)',
+  licenceRead: READ,
+  files: [{ file: 'Supplementary_GEB.xlsx', bytes: 1791463, sha256: '72a65db7963b1ef4875bcbdae730671b6ebd64baec772c37dea63b03313976f4' }],
+  read(dir) {
+    const wb = readWorkbook(readFileSync(join(dir, 'Supplementary_GEB.xlsx')));
+    const rows: Row[] = [];
+    const per: string[] = [];
+    const all = new Map<string, Set<string>>();
+    for (const sheet of ['seeds', 'ferns']) {
+      const t = wb.get(sheet);
+      if (!t) throw new Error(`taylor: the workbook holds no sheet "${sheet}"`);
+      const h = t[0].map((x) => x.trim()), iS = col(h, 'species_full'), iL = col(h, 'link_ID');
+      const here = new Set<string>();
+      for (const r of t.slice(1)) { const sp = (r[iS] ?? '').trim(); if (!sp) continue; here.add(sp); let c = all.get(sp); if (!c) all.set(sp, (c = new Set())); c.add((r[iL] ?? '').trim()); }
+      per.push(`"${sheet}" ${n(t.length - 1)} rows, ${n(here.size)} species`);
+    }
+    for (const sp of all.keys()) rows.push({ name: sp, fact: 'epiphyte' });
+    const one = [...all.values()].filter((c) => c.size === 1).length;
+    return { rows, notes: [`Supplementary_GEB.xlsx: a row is a species in a botanical country (Kew's level-3 area, by its code), with no author: ${per.join('; ')}; ${n(all.size)} species in the two together (the dataset's abstract says 27,850), ${n(one)} of them in one country only. The sheet "meta" describes the columns; the dataset's own README is not here yet. Two more sheets count epiphytes by country and are not read.`] };
+  },
+  line: (facts) => (facts.length ? 'Growth form: epiphyte (Taylor et al.).' : null)
+};
 
 export const SOURCES: readonly Source[] = [
   gypsum,
-  held(4, 'howard-geophytes', '04-howard-geophytes', 'Howard et al. 2019, storage organs of monocots', 'mean_monocot_climate_data.csv: not fetched (the folder is empty)'),
-  held(5, 'taylor-epiphytes', '05-taylor-epiphytes', 'Taylor et al., vascular epiphyte distributions', 'Supplementary_GEB.xlsx: not fetched (the folder is empty)'),
+  howard, taylor,
   taseski, brasil,
   rosbakh,
   grinUses, grinNames, glonaf, griis, eive
