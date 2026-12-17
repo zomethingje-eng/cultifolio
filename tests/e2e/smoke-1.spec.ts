@@ -343,7 +343,13 @@ test('photos: taken on the device, resized, stored, captioned, made the cover, s
   const jpeg = await page.screenshot({ type: 'jpeg', quality: 80 });
   await page.setViewportSize({ width: 1180, height: 900 });
   await page.locator('#acc-photo-file').setInputFiles({ name: 'bench.jpg', mimeType: 'image/jpeg', buffer: jpeg }); // the section's row, which stays open for the second
-  await expect(page.locator('.phgrid .ph')).toHaveCount(1);
+  // The store's own time, not a wait for something else: decoding, resizing, toBlob, the hash and the IndexedDB write of
+  // this 2000 x 1400 JPEG took 86 to 111 ms in 58 of 60 measured tries and 2,120 ms in the other two (17 December 2026, 30
+  // tries each on the commits before and after round 274b, 4 workers: the same tail on both), and on a two-core runner
+  // beside a full shard it once passed the 5 s default (round 274b's train, chromium 4/4: 0 tiles on 14 polls, then a
+  // pass on the retry). The tile is the first sign the photograph is stored; nothing truer comes sooner. So this one
+  // expect has the budget the other photograph stores have (r219b and r256d 15 s, r211b 20 s).
+  await expect(page.locator('.phgrid .ph')).toHaveCount(1, { timeout: 15_000 });
   await expect(page.locator('.hero.own')).toBeVisible();
   await openRow(page, 'log'); // round 274b: the Log, a row closed when the page opens
   await expect(page.locator('.tlphoto', { hasText: 'Photographed' })).toBeVisible();
