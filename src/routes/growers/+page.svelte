@@ -22,6 +22,8 @@
   const t = (c: number) => temp(c, data.units, 1);
   let mounted = $state(false);
   onMount(() => (mounted = true));
+  /** Round 273 (UX-5 5.2): the page reads first once at least one report is live and read. */
+  const reading = $derived(data.latestRows.length > 0);
   /** The reader's growing plants, read on this device; the first eight by number. */
   const mine = $derived(mounted && collection.ready ? collection.accessions.filter((a) => a.status === 'growing').slice(0, 8) : []);
   const more = $derived(mounted && collection.ready ? Math.max(0, collection.accessions.filter((a) => a.status === 'growing').length - 8) : 0);
@@ -44,35 +46,24 @@
 </script>
 
 <SiteHead title="Growers" path="/growers" description="Growers who post on Cultifolio, each with the reports and guides they signed and dated. A grower's words are their own." />
-<PageHead title="Growers" sub="What people who grow these plants have recorded and written, signed and dated." />
-{#if !data.open}<p class="notice" id="growers-not-yet">Growers' reports are not being taken yet. This is how they will work once posting opens.</p>{/if}
-
-<section class="write" aria-labelledby="write-h" id="growers-write">
-  <h2 class="sec" id="write-h">Write a report</h2>
+{#snippet mineList()}
   {#if mine.length}
     <p class="small">From one of your plants: built from its record, and you choose what goes in.</p>
     <ul class="mine small" id="growers-mine">{#each mine as p (p.id)}<li><span class="accno">{accNo(p)}</span> <i>{p.taxonName}</i> · <a href="/plants/{encodeURIComponent(p.id)}/report">Write a report</a></li>{/each}</ul>
     {#if more}<p class="small faint">And {more} more in <a href="/plants">My plants</a>: open one and choose Write a grower's report.</p>{/if}
   {:else if mounted}
-    <p class="small">No plant in your record on this device. A report from your own plant's record takes a few minutes: <a href="/plants/new">add one</a>, or write from memory below.</p>
+    <p class="small">No plant in your record on this device. A report from your own plant's record takes a few minutes: <a href="/plants/new">add one</a>, or write from memory.</p>
   {/if}
+{/snippet}
+{#snippet memoryForm()}
   <form class="frommem" id="growers-memory" onsubmit={fromMemory}>
     <label class="field"><span>Or from memory, for a plant you grew: the species</span><input id="growers-species" type="text" autocomplete="off" spellcheck="false" bind:value={spName} placeholder="Lithops lesliei" /></label>
     <button class="btn" type="submit" disabled={finding}>Write from memory</button>
   </form>
   {#if spMsg}<p class="small" role="status" id="growers-species-msg">{spMsg} {#if spMsg.startsWith('No species')}<a href="/search?q={encodeURIComponent(spName.trim())}" class="hit">Search for it ›</a>{/if}</p>{/if}
   {#if hasKey}<p class="small" id="growers-my-reports"><a href="/growers/mine" class="hit">My reports ›</a> every report this device's key has posted, with Change and Withdraw.</p>{/if}
-</section>
-
-{#if data.latest}
-  <section aria-labelledby="latest-h" id="growers-latest">
-    <h2 class="sec" id="latest-h">The newest report</h2>
-    <ReportCard report={data.latest.report as Report} grower={data.latest.grower} photo={data.latest.photo} posted={data.latest.posted} updated={data.latest.updated} rid={data.latest.rid} helpful={data.latest.helpful} temp={t} headingLevel={3} />
-  </section>
-{/if}
-
-<section class="how" aria-labelledby="how-h">
-  <h2 class="sec" id="how-h">How this works</h2>
+{/snippet}
+{#snippet howRules()}
   <ul class="rules">
     <li>A grower's report is one grower's account of one plant or batch, built from their own record in the app ("from their record") or written from memory, and it says which. Losses count as much as successes.</li>
     <li>A guide is a longer account of one species, or a group grown alike, signed by a named grower and added by the editor.</li>
@@ -80,9 +71,63 @@
     <li>Nobody tests what a report says. There are no comments: a grower who sees it differently writes their own. Counts across growers start at the third report, and each says how many reports it counts.</li>
     <li>Everything here is the growers' own, open to reuse with credit under CC BY 4.0. Nothing here changes the habitat's figures on a species page.</li>
   </ul>
-</section>
+{/snippet}
 
-<p class="links small"><a href="/growers/reports" class="hit">Every report{data.reports != null ? ` (${data.reports})` : ''} ›</a> <a href="/guides" class="hit">Every guide ({data.guides}) ›</a></p>
+{#if reading}
+  <PageHead title="Growers" sub="How others grow it: reports and guides from people who grow these plants, signed and dated. The site gives no care advice of its own." />
+{:else}
+  <PageHead title="Growers" sub="What people who grow these plants have recorded and written, signed and dated." />
+{/if}
+{#if !data.open}<p class="notice" id="growers-not-yet">Growers' reports are not being taken yet. This is how they will work once posting opens.</p>{/if}
+
+{#if reading}
+  <!-- Round 273 (UX-5 5.2): once a report exists the page reads first: the newest reports, the guides, then the way to
+       write one; "How this works" keeps its words, behind its link. With none, the writing card leads (below). -->
+  <section aria-labelledby="latest-h" id="growers-latest">
+    <div class="sechead"><h2 class="sec" id="latest-h">Latest reports</h2><a class="hit small" href="/growers/reports">All {data.reports} ›</a></div>
+    <ul class="rows" id="growers-latest-rows">
+      {#each data.latestRows as r (r.rid)}
+        <li><a href="/growers/report/{r.rid}"><span class="rtop"><i class="sp">{r.species}</i> <span class="tag">{r.tag}</span></span>
+          <span class="rmeta">{r.grower} · {r.where} · {r.day}</span>
+          {#if r.opening}<span class="ropen">{r.opening}</span>{/if}</a></li>
+      {/each}
+    </ul>
+  </section>
+  {#if data.guideRows.length}
+    <section aria-labelledby="guides-h" id="growers-guides">
+      <div class="sechead"><h2 class="sec" id="guides-h">Guides</h2><a class="hit small" href="/guides">All {data.guides} ›</a></div>
+      <ul class="rows">{#each data.guideRows as g (g.name)}<li><a href="/guides/{g.name}"><span class="rtop">{g.title}</span><span class="rmeta">{g.by} · {g.day}</span></a></li>{/each}</ul>
+    </section>
+  {/if}
+  <section class="writecard" aria-labelledby="write-h" id="growers-write">
+    <h2 id="write-h">Write your own</h2>
+    <p>From one of your plants’ records, in a few minutes. Or from memory, for a plant you grew.</p>
+    <details class="wway" id="growers-pick"><summary class="btn pri">Pick one of my plants</summary>{@render mineList()}</details>
+    <details class="wway" id="growers-frommem"><summary class="btn">Write from memory</summary>{@render memoryForm()}</details>
+    <p class="small"><a class="hit" href="#growers-how" onclick={() => { const h = document.getElementById('growers-how') as HTMLDetailsElement | null; if (h) h.open = true; }}>How reports work ›</a></p>
+  </section>
+  <details class="how" id="growers-how"><summary><h2 class="sec" id="how-h">How this works</h2></summary>{@render howRules()}</details>
+{:else}
+  <section class="write" aria-labelledby="write-h" id="growers-write">
+    <h2 class="sec" id="write-h">Write a report</h2>
+    {@render mineList()}
+    {@render memoryForm()}
+  </section>
+
+  {#if data.latest}
+    <section aria-labelledby="latest-h" id="growers-latest">
+      <h2 class="sec" id="latest-h">The newest report</h2>
+      <ReportCard report={data.latest.report as Report} grower={data.latest.grower} photo={data.latest.photo} posted={data.latest.posted} updated={data.latest.updated} rid={data.latest.rid} helpful={data.latest.helpful} temp={t} headingLevel={3} />
+    </section>
+  {/if}
+
+  <section class="how" aria-labelledby="how-h">
+    <h2 class="sec" id="how-h">How this works</h2>
+    {@render howRules()}
+  </section>
+
+  <p class="links small"><a href="/growers/reports" class="hit">Every report{data.reports != null ? ` (${data.reports})` : ''} ›</a> <a href="/guides" class="hit">Every guide ({data.guides}) ›</a></p>
+{/if}
 
 <h2 class="sec" id="growers-list">Growers, by their latest report</h2>
 {#if data.growers === null}
@@ -106,4 +151,22 @@
   .frommem { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; margin: 8px 0; }
   .frommem .field { flex: 1 1 16rem; }
   .frommem .btn { min-height: var(--tap); }
+  .sechead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .rows { list-style: none; margin: 0 0 8px; padding: 0; }
+  .rows li { border-top: 1px solid var(--rule); }
+  .rows li:last-child { border-bottom: 1px solid var(--rule); }
+  .rows a { display: grid; gap: 2px; padding: 10px 0; color: var(--ink); text-decoration: none; }
+  .rows a:hover .rtop { text-decoration: underline; text-underline-offset: 3px; }
+  .rtop { font-weight: 600; }
+  .tag { font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.04em; color: var(--ink2); background: var(--sunk); border-radius: var(--r); padding: 1px 6px; margin-left: 4px; white-space: nowrap; }
+  .rmeta { font-size: var(--fs-sm); color: var(--ink2); }
+  .ropen { font-size: var(--fs-sm); color: var(--ink3); }
+  .writecard { background: var(--card-bg); border: 1px solid var(--rule); border-radius: var(--r-card); padding: 14px 16px; margin: 20px 0; }
+  .writecard h2 { margin: 0 0 4px; font-size: var(--fs-lg); }
+  .wway { margin: 8px 0; }
+  .wway > summary { list-style: none; display: inline-flex; align-items: center; min-height: var(--tap); cursor: pointer; }
+  .wway > summary::-webkit-details-marker { display: none; }
+  .wway[open] > summary { margin-bottom: 6px; }
+  details.how > summary { cursor: pointer; }
+  details.how > summary h2 { display: inline; }
 </style>

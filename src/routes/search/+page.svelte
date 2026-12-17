@@ -6,7 +6,7 @@
    */
   import SiteSearch from '$lib/browse/SiteSearch.svelte';
   import { rowFigures } from '$lib/browse/row-words';
-  import { searchedSentence, narrowSentence } from '$lib/ui/ref/searched';
+  import { searchedSentence, narrowSentence, limitSentence } from '$lib/ui/ref/searched';
   import { units } from '$lib/ui/units.svelte';
   import { addLeavesExample } from '$lib/ui/grow/example.svelte';
   let { data } = $props();
@@ -36,7 +36,7 @@
   {#if data.state === 'own'}
     <p class="note" id="search-own">“{data.q}” is shaped like one of your plant numbers, which stay on this device and are never searched here. <a href="/plants?q={encodeURIComponent(data.q)}">Look in your plants</a>.</p>
   {:else if data.state === 'limited'}
-    <p class="note" role="status">Too many searches from this network. Try again in {Math.max(1, Math.round((data.wait ?? 60) / 60))} minute{Math.round((data.wait ?? 60) / 60) > 1 ? 's' : ''}.</p>
+    <p class="note" role="status">{limitSentence(data.wait)}</p>
   {:else if data.state === 'unreached'}
     <p class="note" role="status">The reference could not be reached, so no species are listed. Not a statement that nothing matches. <a href="/search?q={encodeURIComponent(data.q)}">Try again</a> in a moment.</p>
   {/if}

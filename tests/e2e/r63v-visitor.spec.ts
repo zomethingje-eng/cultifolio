@@ -69,7 +69,7 @@ test('r63v V1: on a desktop the top bar is the same places for a visitor', async
   const ctx = await browser.newContext({ baseURL, viewport: { width: 1280, height: 800 }, locale: 'en-GB', serviceWorkers: 'block' });
   const page = await ctx.newPage();
   await page.goto('/'); await ready(page);
-  await expect(page.locator('#topbar .topseg a:visible')).toHaveText(PLACES);
+  await expect(page.locator('#topbar .topseg a:visible')).toHaveText([...PLACES, 'Growers', 'Compare']); // round 273 (UX-5 amendment 11): the two from 1,200 px
   await ctx.close();
 });
 

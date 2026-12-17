@@ -21,6 +21,7 @@ import { inject, type Row } from './helpers/inject';
 import { ready } from './helpers/smoke';
 import { chromiumOnly } from './helpers/engines';
 import { E2E_EDITOR } from './helpers/editor';
+import { openWriting, WRITE_HEADING } from './helpers/growers-page';
 
 test.use({ serviceWorkers: 'block' });
 const POSTS_WHY = "it posts to the growers' server, which every engine's run shares, so the reports are posted in one engine";
@@ -49,7 +50,8 @@ test('r191b 1: /growers says how to write one; My reports with no key says why',
   await inject(page, Object.entries({ acc: '2025-0191', taxonName: 'Copiapoa cinerea', status: 'growing', nameKind: 'species', acquired: '2025-01-05' }).map(([f, v]) => ['accession', 'w191', f, v] as Row), Date.now() - 60 * DAY, 'r191bbbbbbbbb001');
   await page.goto('/growers'); await ready(page);
   const w = page.locator('#growers-write');
-  await expect(w.getByRole('heading', { name: 'Write a report' })).toBeVisible();
+  await expect(w.getByRole('heading', { name: WRITE_HEADING })).toBeVisible(); // round 273: "Write your own" once a report is live
+  await openWriting(page);
   await expect(page.locator('#growers-mine a[href="/plants/w191/report"]')).toBeVisible();
   await page.locator('#growers-species').fill('No such plantname');
   await page.locator('#growers-memory button[type=submit]').click();

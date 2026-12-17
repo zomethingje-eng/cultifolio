@@ -20,6 +20,7 @@ import { test, expect } from '@playwright/test';
 import { ready } from './helpers/smoke';
 import { seedWait } from './helpers/pace';
 import { allOpen } from './helpers/folds';
+import { WRITE_HEADING } from './helpers/growers-page';
 
 // Round 265: this file reads the long species page; on a phone every section starts open (helpers/folds.ts).
 test.beforeEach(async ({ context }) => allOpen(context));
@@ -84,7 +85,7 @@ test('r241b 5: /growers/write with no species lands on Write a report', async ({
   const r = await page.goto('/growers/write');
   expect(r?.status()).toBe(200);
   await expect(page).toHaveURL(/\/growers#growers-write$/);
-  await expect(page.locator('#write-h')).toHaveText('Write a report');
+  await expect(page.locator('#write-h')).toHaveText(WRITE_HEADING); // round 273: "Write your own" once a report is live
 });
 
 /**

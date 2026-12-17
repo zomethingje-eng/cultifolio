@@ -21,6 +21,7 @@
   import { frostWording } from '$core/extremes';
   import { setCrumb } from '$lib/ui/crumb.svelte';
   import { compare } from '$lib/ui/compare.svelte';
+  import { pairHref, pairLine } from '$lib/browse/compare-pairs';
   import { onMount } from 'svelte';
   import { searchCatalogue } from '$lib/ui/index.svelte';
   import { units } from '$lib/ui/units.svelte';
@@ -195,6 +196,13 @@
     <ul class="found">{#each found as f (f.slug)}<li><a href={withSlug(f.slug)} data-sveltekit-noscroll onclick={() => { pq = ''; }}><i>{f.name}</i></a>{#if cols.length >= 3}<span class="muted small">{' '}replaces <i>{cols[0].d.name.scientific}</i></span>{/if}</li>{/each}</ul>
   {/if}
 </div>
+{#if !cols.length && data.pairs?.length}
+  <!-- Round 273 (UX-5 5.3): an empty Compare starts from a pair, each figure its pages' own (compare-pairs.ts says the rule). -->
+  <section class="pairs" id="cmp-pairs" aria-labelledby="cmp-pairs-h">
+    <h2 id="cmp-pairs-h">Or start with a pair</h2>
+    <ul>{#each data.pairs as p (p.a.slug)}<li><a href={pairHref(p)}><i>{p.a.name}</i> and <i>{p.b.name}</i></a><span class="pline">{pairLine(p, u)}</span></li>{/each}</ul>
+  </section>
+{/if}
 {#if !cols.length}
   <div class="emptybox">
     <p>Search for a species above, or press <b>Compare</b> on a species page. Up to three. The tray at the foot of the page brings you here.</p>
@@ -345,6 +353,13 @@
   .notice { margin: 10px 0 0; }
   .row.differs .cell { background: color-mix(in srgb, var(--warm) 10%, var(--card)); }
   .drop { display: inline-flex; align-items: center; margin: 2px 14px 0; color: var(--ink3); min-height: var(--tap); min-width: var(--tap); } /* 44 px under a finger (round sixty; a11y 6) */
+  .pairs { margin: 20px 0 0; max-width: 40rem; }
+  .pairs h2 { font-size: var(--fs-md); margin: 0 0 6px; }
+  .pairs ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .pairs li { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--rule); }
+  .pairs li:last-child { border-bottom: 1px solid var(--rule); }
+  .pairs a { font-weight: 600; min-height: 24px; }
+  .pairs .pline { color: var(--ink2); font-size: var(--fs-sm); }
   .picker { position: relative; margin: 12px 0 0; display: grid; gap: 4px; max-width: 28rem; min-width: 0; }
   .picker .searchbar { min-width: 0; width: 100%; }
   .picker label { font-size: var(--fs-sm); font-weight: 600; color: var(--ink2); }

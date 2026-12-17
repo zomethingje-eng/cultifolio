@@ -34,7 +34,8 @@ describe('the single-tap check covers every <details> in the source', () => {
   it('each one is pressed, but for one whose reason is said', () => {
     const unreached = DISCLOSURES.filter((d) => d.unreached);
     // Round 214: More's two disclosures, drawn only before the page starts, are pressed by r214b.
-    expect(unreached.map((d) => d.sel)).toEqual(['details.bardet', 'details.tabdet', 'details#evidence-fold[open]', 'details#lit-other', 'details#six-cold', 'details#six-heat', 'details#six-rain', 'details#six-light', 'details#six-air', 'details#six-ground', 'details.sfold:not(.opener)', 'details.sfold.opener', '#clock-ahead details', 'details.orow']); // round 156: the six answers' panels, opened by their cards
+    // Round 273: Growers' three, drawn once a report is live, are pressed by r273b 1 after it posts one.
+    expect(unreached.map((d) => d.sel)).toEqual(['details.bardet', 'details.tabdet', 'details#growers-pick', 'details#growers-frommem', 'details#growers-how', 'details#evidence-fold[open]', 'details#lit-other', 'details#six-cold', 'details#six-heat', 'details#six-rain', 'details#six-light', 'details#six-air', 'details#six-ground', 'details.sfold:not(.opener)', 'details.sfold.opener', '#clock-ahead details', 'details.orow']); // round 156: the six answers' panels, opened by their cards
     for (const d of unreached) expect(d.unreached!.length).toBeGreaterThan(40);
   });
   it('the spec presses every listed disclosure through the list', () => {

@@ -273,7 +273,7 @@ test('the species page reads in reference order: the facts and the figures, then
 test('a visitor sees the same places in the top bar and the phone\'s tab bar, and the rest in the menu (round sixty; the visitor review; round sixty-three, V1; the owner\'s four of round eighty-seven)', async ({ page }) => {
   await page.goto('/'); await ready(page);
   // Round 155 (the look hand-off's 49): the three places alone; About, Labels and Settings in More.
-  await expect(page.locator('.topseg a:visible')).toHaveText(['Reference', 'My plants', 'Today']);
+  await expect(page.locator('.topseg a:visible')).toHaveText(['Reference', 'My plants', 'Today', 'Growers', 'Compare']); // round 273: Growers and Compare from 1,200 px
   // On a phone a visitor's tabs are the grower's five: an empty Today, My spaces or Propagation offers the example collection (round sixty-three, V1 and V2; a button since round seventy-four).
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('#tabbar :is(a, button.moretab):visible')).toHaveText([/^\s*Reference$/, /^\s*My plants$/, /^\s*Today$/, /^\s*More menu$/]);
@@ -291,7 +291,7 @@ test('a visitor sees the same places in the top bar and the phone\'s tab bar, an
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
   await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await page.goto('/plants');
-  await expect(page.locator('.topseg a:visible')).toHaveText(['Reference', 'My plants', 'Today']);
+  await expect(page.locator('.topseg a:visible')).toHaveText(['Reference', 'My plants', 'Today', 'Growers', 'Compare']); // round 273: Growers and Compare from 1,200 px
   // a grower's five, from the first plant, and on the next page load too (the hint is read before the first render)
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('#tabbar :is(a, button.moretab):visible')).toHaveText([/^\s*Reference$/, /^\s*My plants$/, /^\s*Today$/, /^\s*More menu$/]);

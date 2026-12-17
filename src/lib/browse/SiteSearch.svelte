@@ -20,7 +20,7 @@
   import { goto } from '$app/navigation';
   import { searchCatalogue, suggestRows, plantNumberShaped, type SearchFound } from '$lib/ui/index.svelte';
   import { collection } from '$lib/db/open';
-  import { olderNameOf, homonymOf, mergedOf, mergedSentence, gbifNameWords, isGbifName, searchedSentence, narrowSentence } from '$lib/ui/ref/searched';
+  import { olderNameOf, homonymOf, mergedOf, mergedSentence, gbifNameWords, isGbifName, searchedSentence, narrowSentence, limitSentence } from '$lib/ui/ref/searched';
   import { recentSearches, rememberSearch, forgetSearches, pinnedViews, type Recent } from './recent';
   import { openPin } from './pinned.svelte';
   import type { Suggestion } from './suggest';
@@ -163,7 +163,7 @@
       if (n !== asked) return; // a later query is on its way
       browse = b;
       species = Array.isArray(s) ? s : null;
-      note = s === null ? 'The reference could not be reached, so no species are listed.' : Array.isArray(s) && !s.length && !b.length && !s.held && !s.narrow ? NONE(text) : !Array.isArray(s) ? `Too many searches from this network. Try again in ${Math.max(1, Math.round(s.limited / 60))} minute${Math.round(s.limited / 60) > 1 ? 's' : ''}.` : s.narrow ? narrowSentence(text) : searchedSentence(text, s, s);
+      note = s === null ? 'The reference could not be reached, so no species are listed.' : Array.isArray(s) && !s.length && !b.length && !s.held && !s.narrow ? NONE(text) : !Array.isArray(s) ? limitSentence(s.limited) : s.narrow ? narrowSentence(text) : searchedSentence(text, s, s);
       busy = false;
       active = -1;
       answeredFor = text;

@@ -189,3 +189,14 @@ export function homonymOf(typed: string, hit: Searchable & { homBy?: string[][] 
 export const gbifNameWords = (name: string) => `GBIF's name for this plant: ${name}`;
 /** The older name a hit was found by is GBIF's name for its key (`gname`). */
 export const isGbifName = (older: string | null | undefined, hit: { gname?: string }) => !!older && !!hit.gname && nameWords(older).join(' ') === nameWords(hit.gname).join(' ');
+
+/**
+ * The search limit's one sentence (UX-5 amendment 13; round 273): the front page, the bar's box and /search each said it
+ * their own way, two rounding the wait down ("1 minute" for 100 seconds) and one up. One limit (the server's `search`
+ * count, which /search asks through /api/search too), one sentence, the wait rounded up to whole minutes, never under one.
+ * `wait` is the server's Retry-After in seconds; with none, a minute.
+ */
+export function limitSentence(wait: number | null | undefined): string {
+  const m = Math.max(1, Math.ceil((wait != null && wait > 0 ? wait : 60) / 60));
+  return `Too many searches from this network. Try again in ${m} minute${m > 1 ? 's' : ''}.`;
+}
