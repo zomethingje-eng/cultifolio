@@ -32,16 +32,24 @@ async function open(page: Page, rows: Row[], writer: string) {
   await page.locator('html[data-collection=open]').waitFor({ state: 'attached', timeout: 20_000 });
   await inject(page, rows, Date.now() - 60 * DAY, writer);
 }
-/** An element's top, once it is drawn: the rows below the card arrive with the collection (GitHub's gate on 648f8cd9 read
- * one before it was, and its box was null on the first try). */
-const top = async (page: Page, sel: string) => { const l = page.locator(sel).first(); await expect(l).toBeVisible({ timeout: 20_000 }); return (await l.boundingBox())!.y; };
+/** An element's top, read in one step (no gap between a check and a read for a redraw to fall into), once it is drawn. */
+const top = async (page: Page, sel: string) => { const l = page.locator(sel).first(); await expect(l).toBeVisible({ timeout: 20_000 }); return l.evaluate((e) => e.getBoundingClientRect().top); };
+/**
+ * The record as loaded: until the collection opens the page draws its skeleton, a card that already holds `h1.sci .accno`
+ * (the number from the address), and the loaded card replaces it. GitHub's gate on af48425b measured the skeleton's number
+ * and found it gone a moment later (a null box, first try only, chromium 2/4); the gate on 648f8cd9 met the same swap.
+ */
+async function loaded(page: Page) {
+  await page.locator('html[data-collection=open]').waitFor({ state: 'attached', timeout: 20_000 });
+  await expect(page.locator('.skel')).toHaveCount(0);
+}
 /** A colour token as the page computes it, through an element's color. */
 const token = (page: Page, name: string) => page.evaluate((n) => { const p = document.createElement('p'); p.style.color = `var(${n})`; document.body.appendChild(p); const c = getComputedStyle(p).color; p.remove(); return c; }, name);
 
 test('r274c 1: a plant\'s record on a phone, in the board\'s order, its sections one line each @phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, [...place('w1', { name: 'Kitchen windowsill', type: 'windowsill', indoor: true }), ...plant('p1', '2026-0001'), ...water('e1r274c', 'p1', ago(3))], 'r274cccccccccc01');
-  await page.goto('/plants/2026-0001'); await ready(page);
+  await page.goto('/plants/2026-0001'); await ready(page); await loaded(page);
   const h1 = page.locator('h1.sci');
   await expect(h1).toContainText('2026-0001');
   expect(await top(page, 'h1.sci .accno')).toBeLessThan(await top(page, 'h1.sci .sciname'));
