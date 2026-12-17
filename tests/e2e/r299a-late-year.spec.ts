@@ -4,6 +4,10 @@
  * the year as one chart, the climate class) are drawn by the server as before and their code arrives after the first
  * download (src/lib/ui/ref/Late.svelte). Proves, with the parts' chunk held 3 s where it says so:
  *
+ * 3d (the gate of 17 December): the year panel's opening lens, read once from the reader's plants, is read from the
+ *    page's plants: on c976eca3's gate r127b 1 and r148b 1 failed in every engine (it opened on Nothing: the part
+ *    hydrated with the server's props and ran its effects before it went live). 3d is run on c976eca3 and on the fix
+ *    before the push, and the record says what each gave.
  * 1. Condition 1, a tap is never lost: a press on "Table" (a tap on the phone) and an arrow key on the month slider,
  *    made while the chunk is held, each act when it lands. ("Show in my months" is not among them: the server's markup
  *    does not hold the switch, which appears once the page knows the reader's hemisphere, so it cannot be pressed early.)
@@ -202,6 +206,19 @@ for (const held of [true, false]) {
     await expectLens(page, 'Greenhouse');
     await page.locator('#year-panel').getByRole('button', { name: 'Table', exact: true }).click();
     await expect(page.locator('#year-panel table.bymonth thead th.ycol')).toHaveText(['Yours, held °C']);
+  });
+
+  // The gate of 17 December (r127b 1, r148b 1, every engine): the panel opens on the space of the reader's plant by itself,
+  // read once at its first run, so it must read the page's plants, not the server's none. It opened on Nothing.
+  test(`r299a 3d: a plant of the species in a greenhouse opens the year panel on Greenhouse, ${when}`, async ({ page }) => {
+    await seed(page, [
+      ...Object.entries({ name: 'Glasshouse', type: 'greenhouse', floorC: 5, floorHeld: true }).map(([k, v]) => ['location', 'gh', k, v] as Row),
+      ...Object.entries({ acc: '2026-0300', taxonName: 'Copiapoa cinerea', status: 'growing', nameKind: 'species', locationId: 'gh' }).map(([k, v]) => ['accession', 'p1', k, v] as Row)
+    ]);
+    if (held) { const h = await hold(page); await page.goto(SLUG); await h.asked; await startedHeld(page); } // the late parts held, on purpose: the page has started; its ready mark waits for them
+    else { await page.goto(SLUG); await ready(page); }
+    await ready(page);
+    await expectLens(page, 'Greenhouse');
   });
 }
 
