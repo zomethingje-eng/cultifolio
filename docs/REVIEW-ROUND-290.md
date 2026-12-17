@@ -19,6 +19,7 @@ The counts themselves are not in the repository: one file for the owner in the r
 | `r290-data1-points.ts` | The map sources: reach by Kew's native range, and the open records' cells of the most grown pages |
 | `r290-data1-maps.py` | Reads the SoilTemp and EGDI rasters at those cells and writes the example lines. Run with `-I` |
 | `r290-gbif-request.ts` | Writes the GBIF download request for the pages the held archive lacks. It does not send it |
+| `r290-rdata.ts` | A reader of R's serialisation format, decoding only (source 8 is one R workspace). See below |
 | `r290-zip-head.mjs` | The members of a zip and the first line of each, from its first bytes, without unpacking |
 | `r290-peek.ts` | The first lines of a file, a zip's member or a workbook's sheet |
 
@@ -51,14 +52,14 @@ download is run, and nothing is unpacked to disk (zips are read in memory, a mem
 | 2 gypsum flora (Pérez-García et al. 2018) | 171 | 171 | 0 (under the floor) |
 | 6 growth form (Taseski et al. 2019) | 38,309 | 8,241 | 791 |
 | 7 Flora e Funga do Brasil v393.434 | 9,531 | 5,322 | 666 |
+| 8 seed dormancy (Rosbakh et al. 2023) | 6,911 | 6,911 | 434 |
 | 9 GRIN economic uses | 9,311 | 9,311 | 882 |
 | 9 GRIN common names | 16,190 | 16,190 | 941 |
 | 10 GloNAF 2.02 | 10,745 | 10,745 | 907 |
 | 11 GRIIS Country Compendium 1.0 | 9,226 | 2,832 invasive | 874 |
 | 12 EIVE 1.0 | 5,885 | 5,885 | 363 |
 
-Not counted: 4, 5 and 19 (not fetched), 8 (an R workspace; the repository has no reader and `package.json` is not to
-change). 13 is in the size table since round 264; 15 is on the site since round 137.
+Not counted: 4, 5 and 19 (not fetched). 13 is in the size table since round 264; 15 is on the site since round 137.
 
 Found on the way, each in the report:
 
@@ -74,7 +75,31 @@ Found on the way, each in the report:
   occurrenceRemarks, fieldNotes, license, dataGeneralizations and informationWithheld for the 46,020 pages whose key
   was in its request. The request written here is for the 22,731 pages added since.
 
-## The test
+## The reader of the R workspace (`scripts/dev/r290-rdata.ts`)
+
+Source 8 comes as one file R wrote with `save()`. The repository has no R, and `package.json` is not to change, so
+the file is decoded with Node's own zlib and nothing else (the coordinator's answer of 16 December).
+
+- **A workspace can hold code.** The reader builds nothing that can run and evaluates nothing. It reads NULL, logical,
+  integer, double and character vectors, lists, attributes (so factors and data frames), the symbols that name them,
+  and the compact form of a plain sequence. **Anything else refuses the whole file**, naming the kind and where it
+  sits: a function, an environment, a promise, a call, an expression, byte-code, an external pointer, a weak
+  reference, an S4 object, a complex or raw vector, a namespace or package reference, any other compact form.
+- It reads the file as a stream (the table is some gigabytes unpacked) and keeps a character column as its distinct
+  strings and one index a value. The dormancy file reads in about ten seconds.
+- **What the file holds**, read before anything was counted: one variable, a data frame of 4,025,433 rows and 11
+  columns. A row is one place of a species, with the species' dormancy class repeated on it. 10,166 species; one
+  class each for all but four; the class is one of four codes (PD, ND, "PY(PD)", "M(P)D"). Nothing was refused.
+- It is TypeScript, not the Python first proposed: the unit suite runs no Python on any runner, and round 291's
+  loader can read the file through it directly.
+
+## The tests
+
+`tests/unit/r290b-rdata.test.ts`, 18 tests, on fixtures written by hand, byte for byte: a workspace with a data frame
+read whole (a factor, a missing string, a Latin-1 string, R's NA beside a computed NaN, a symbol by reference), in
+any chunk sizes and inside gzip; the compact form of 5:7; and each refusal with its words (a function, an
+environment, a call hidden in a column's attribute, an external pointer, byte-code, a compact form of another
+package), a cut file, bytes after the end, R's text form, bzip2. On 33f9f15e it FAILED: the reader did not exist.
 
 `tests/unit/r290a-data1-counts.test.ts`, 17 tests: the groups are the front page's doors; each branch of the name rule,
 with its reason where it refuses; the four states add up to the index; the cut; the seeded draw repeats; the guard
@@ -87,4 +112,4 @@ none of the scripts existed.
 - No browser test and no screenshot: no page changed.
 - The USGS polygons (948 MB) were not read: a heavy run on a shared PC.
 - The maps' reach is by Kew's native range, not by places: a page keeps only its open records' points.
-- Run on the PC: the one unit file, in Node. The whole unit suite and svelte-check run in the pre-push hook.
+- Run on the PC: the two unit files, in Node, and a type check of the round's own files. The whole unit suite and svelte-check run in the pre-push hook.
