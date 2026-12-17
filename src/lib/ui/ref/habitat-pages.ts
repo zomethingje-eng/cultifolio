@@ -17,12 +17,12 @@ export const HABITAT_PAGES: Readonly<Record<string, HabitatPage>> = {
   record: { what: "A plant's record, where it quotes the habitat (its habitat line and the month card)", where: '/plants/[acc]', state: 'held' },
   payoff: { what: 'The payoff after "Add one to my plants": the habitat figure set beside the space', where: '/plants/[acc]', state: 'held' },
   share: { what: "The share card: the og:image is the lead photograph or the site's fixed image, with no figure drawn; its description is the meta description, which names its sources (the page it opens says the day)", where: 'og:image', state: 'no figure' },
-  today: { what: 'Today: its line says each species page gives the day its figures were read (held by the species entry)', where: '/today', state: 'not yet', round: 311 },
-  frost: { what: 'Frost plants', where: '/frost', state: 'not yet', round: 311 },
-  search: { what: "Search rows' rain and season figures", where: '/search', state: 'not yet', round: 311 },
-  labels: { what: "Labels' care line", where: '/labels', state: 'not yet', round: 311 },
-  browse: { what: 'The browse, family, genus, group and region views', where: '/browse, /family, /genus, /group, /region', state: 'not yet', round: 311 },
-  sheet: { what: 'The genus print sheet: it prints the build day ("built …"), not the day read', where: '/genus/[slug]/sheet', state: 'not yet', round: 311 },
-  similar: { what: "The species page's similar-habitat tiles", where: '/species/[slug]', state: 'not yet', round: 311 },
-  growers: { what: "The growers' habitat tiles", where: '/species/[slug]', state: 'not yet', round: 311 }
+  today: { what: 'Today: one line under how it decides, its sources and the span of days its plants\' species were read (their sheets\' `src`)', where: '/today', state: 'held', round: 311 },
+  frost: { what: 'Frost plants: one line under the list, the listed species\' span', where: '/frost', state: 'held', round: 311 },
+  search: { what: 'Search: one line under the rows, the span of the rows shown (each hit\'s `rd`)', where: '/search', state: 'held', round: 311 },
+  labels: { what: 'Labels: one line beside the care notes, the picked plants\' species\' span', where: '/labels', state: 'held', round: 311 },
+  browse: { what: 'The browse, family, genus, group and region views: one line over the rows shown (the browse table\'s `rd`)', where: '/browse, /family, /genus, /group, /region', state: 'held', round: 311 },
+  sheet: { what: 'The genus print sheet: the span of its rows\' days read, beside the build day', where: '/genus/[slug]/sheet', state: 'held', round: 311 },
+  similar: { what: 'The species page\'s similar-habitat and genus strips: one line under each, the tiles\' span (each card\'s `rd`)', where: '/species/[slug]', state: 'held', round: 311 },
+  growers: { what: 'The growers\' habitat tiles: the page\'s own source line and day beside them', where: '/species/[slug]', state: 'held', round: 311 }
 };

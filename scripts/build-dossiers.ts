@@ -205,6 +205,7 @@ import { createGunzip, gzipSync, gunzipSync } from 'node:zlib';
 import { createInterface } from 'node:readline';
 import { loadKewNames, kewFileDay } from './kew-names-load';
 import { signEntries } from '../src/lib/core/hybrids';
+import { rdOf, rdFaults } from '../src/lib/dossier/read-day';
 import { fillWikidataNames } from '../src/lib/dossier/wikidata-names';
 import { fillKewNames, KewNamesIndex } from '../src/lib/dossier/kew-names';
 import { execSync, spawn } from 'node:child_process';
@@ -767,6 +768,9 @@ function indexEntry(d: Dossierish, held?: HeldNames | null): IndexEntry & { stat
   const gname = gAlias ? [...syn, ...older].find((n) => slugify(n) === gAlias.slug) : undefined;
   // The day the dossier last changed in substance, for the sitemap (round sixty-three).
   const changed = dayNumber(d.changed?.on);
+  // Round 311 (the owner's D52): the day or days its habitat figures were read, from its own source line (`rdOf`).
+  const rd = rdOf(d as Parameters<typeof rdOf>[0]);
+  if (rd !== undefined) c5.rd++;
   // The record low as the page shows it, and the day the page was first seen (round eighty-seven, C5; `index-entry.ts`).
   const low = recordLowOf(setAsideExtremes(d.climate as Climate));
   // The rain a year and the season, as the page's cards read them (round 104; `habitatYearOf`): the search's rows.
@@ -785,7 +789,7 @@ function indexEntry(d: Dossierish, held?: HeldNames | null): IndexEntry & { stat
   if (low !== undefined) c5.low++;
   if (first) { if (was !== undefined && first === was) c5.carried++; else c5.fromDossier++; }
   // The names with the other spellings the search alone reads (`indexNames`; round sixty-nine; triage-68 N2, S-F2).
-  return { status: d.name.status, key: d.key, ...(d.ids?.gbif != null ? { gbif: d.ids.gbif } : {}), slug: d.slug, name: d.name.scientific, family: d.name.family, ...indexNames(d.name.vernacular, { genus, older: olderOf.get(d.key) }), origin: d.distribution.native.map((n) => n.name), thumb, ...(credit ? { credit } : {}), photos, open: d.occurrences.nOpenInRange, climate: d.climate.status, ...(syn.length ? { syn } : {}), ...(older.length ? { older } : {}), ...(kew.length ? { kew } : {}), ...(merged.length ? { merged } : {}), ...(gname ? { gname } : {}), ...(changed ? { changed } : {}), ...(low !== undefined ? { low } : {}), ...(recordsOf(d.climate) !== undefined ? { rec: recordsOf(d.climate) } : {}), ...hy, ...kind, ...(first ? { first } : {}) };
+  return { status: d.name.status, key: d.key, ...(d.ids?.gbif != null ? { gbif: d.ids.gbif } : {}), slug: d.slug, name: d.name.scientific, family: d.name.family, ...indexNames(d.name.vernacular, { genus, older: olderOf.get(d.key) }), origin: d.distribution.native.map((n) => n.name), thumb, ...(credit ? { credit } : {}), photos, open: d.occurrences.nOpenInRange, climate: d.climate.status, ...(syn.length ? { syn } : {}), ...(older.length ? { older } : {}), ...(kew.length ? { kew } : {}), ...(merged.length ? { merged } : {}), ...(gname ? { gname } : {}), ...(changed ? { changed } : {}), ...(rd !== undefined ? { rd } : {}), ...(low !== undefined ? { low } : {}), ...(recordsOf(d.climate) !== undefined ? { rec: recordsOf(d.climate) } : {}), ...hy, ...kind, ...(first ? { first } : {}) };
 }
 
 /**
@@ -795,7 +799,7 @@ function indexEntry(d: Dossierish, held?: HeldNames | null): IndexEntry & { stat
  */
 let firstsHeld: Map<string, number> | null = null;
 /** What the index's `low` and `first` were written from, for --index's line (round eighty-seven, C5). */
-const c5 = { entries: 0, low: 0, rain: 0, night: 0, group: 0, life: 0, carried: 0, fromDossier: 0 };
+const c5 = { entries: 0, low: 0, rain: 0, night: 0, group: 0, life: 0, carried: 0, fromDossier: 0, rd: 0 };
 /** Round 180 (the review hand-off's 68): the pages whose map marker and climate's typical cell lie either side of the equator. */
 const hemiDisagree: string[] = [];
 /** The build check of round 180: every such page, in hemispheres.txt beside the index, its season now read at the cell. */
@@ -804,7 +808,7 @@ function hemispheresLine(): string {
   else if (existsSync('hemispheres.txt')) unlinkSync('hemispheres.txt');
   return `  hemispheres: ${hemiDisagree.length} page${hemiDisagree.length === 1 ? '' : 's'} whose map marker and typical climate cell lie either side of the equator, the season read at the cell${hemiDisagree.length ? ' (hemispheres.txt)' : ''}`;
 }
-const c5Line = () => `  ${c5.low} of the ${c5.entries} entries with a record low (low), ${c5.rain} with the rain a year and the season (rain, yr), ${c5.night} with the coldest month's mean night (night), ${c5.group} with a care group (group), ${c5.life} with Kew's life form (life); first seen (first): ${c5.carried} as the index before gave it, ${c5.fromDossier} the earliest day the dossier records${firstsHeld?.size ? '' : ' (no index before held one)'}`;
+const c5Line = () => `  ${c5.low} of the ${c5.entries} entries with a record low (low), ${c5.rain} with the rain a year and the season (rain, yr), ${c5.night} with the coldest month's mean night (night), ${c5.group} with a care group (group), ${c5.life} with Kew's life form (life), ${c5.rd} with the day its habitat figures were read (rd); first seen (first): ${c5.carried} as the index before gave it, ${c5.fromDossier} the earliest day the dossier records${firstsHeld?.size ? '' : ' (no index before held one)'}`;
 function firstsBefore(): Map<string, number> {
   if (firstsHeld) return firstsHeld;
   const at = fixtures ? `${outDir}/index.json` : `${outDir}/s/v${DOSSIER_V}/index.json`;
@@ -2998,6 +3002,10 @@ function writeIndexFromDisk(): void {
   // A dossier that cannot be read is never published by its absence: the index, the products and the manifest stay as
   // they were until it is rebuilt or restored (round seventy-two).
   if (unreadable.length) { sayUnreadable(); console.error('  the index, its products and the manifest are left as they were.'); return; }
+  // Round 311 (the coordinator's condition 1): an entry with a habitat climate and no `rd` is a fault, never an interim
+  // state: no index, product or manifest is written over it (a list would say "not held" for every row beside it).
+  const rdFault = rdFaults(index);
+  if (rdFault.length) { console.error(`  ${rdFault.length} entr${rdFault.length === 1 ? 'y has' : 'ies have'} a habitat climate and no day read (rd): ${rdFault.slice(0, 10).join(', ')}${rdFault.length > 10 ? ', …' : ''}; the index, its products and the manifest are left as they were.`); process.exitCode = 1; return; }
   nameEntries(index);
   // Kew's hybrid sign on the hybrids' names (round eighty-one, H; `$core/hybrids`): in the index and its products, not in the photographs' judgement.
   const shownIndex = signEntries(homonymIndex(index));

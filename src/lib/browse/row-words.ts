@@ -27,3 +27,12 @@ export function rowFigures(e: RowEntry, u: Units): string {
   const ph = typeof e.photos === 'number' ? `${e.photos.toLocaleString('en-GB')} photograph${e.photos === 1 ? '' : 's'}` : '';
   return [where, ph].filter(Boolean).join(' · ');
 }
+
+/**
+ * Round 311 (the coordinator's D76): the cards of a strip whose tiles print habitat figures, as `rowFigures` draws them.
+ * A strip's line says the day its tiles' figures were read (`RelRead`), so it spans these alone; a strip none of whose
+ * tiles prints a figure (the genus strip, whose catalogue rows carry none) has no line.
+ */
+export function figuredRows<T extends { climate?: string }>(cs: readonly T[], u: Units): T[] {
+  return cs.filter((c) => c.climate === 'ok' && !!rowFigures(c as unknown as RowEntry, u));
+}

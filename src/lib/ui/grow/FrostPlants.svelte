@@ -10,6 +10,8 @@
   import { plantHref } from '$lib/db/links';
   import { speciesSlug } from '$core/names';
   import { sheetsOr, isUnreached, type Sheet } from '$lib/ui/index.svelte';
+  import { listReadLine, LIST_SOURCES } from '$lib/ui/ref/source-line';
+  import { spanOf, sheetReadRow } from '$dossier/read-day';
   import { units } from '$lib/ui/units.svelte';
   import { temp } from '$core/units';
   import { frost } from '$lib/ui/frost.svelte';
@@ -39,6 +41,8 @@
     }
     return out.sort((x, y) => y.rec - x.rec);
   });
+  // Round 311: the listed plants' species' sheets, for the line's span of days read (only what the list shows).
+  const listedSheets = $derived(sheets ? [...new Set(rows.map((r) => speciesSlug(r.a.taxonName)))].map((k) => sheetReadRow(sheets!.get(k))) : []);
   const u = $derived(units.current);
   const where = (a: Accession) => (a.locationId ? collection.location(a.locationId)?.name ?? 'its space' : 'no space');
 </script>
@@ -53,6 +57,8 @@
         {/each}
       </ul>
       <p class="small muted">Two figures side by side: the forecast at your location, and the lowest night the habitat's record holds. Neither says what a plant in a pot survives.</p>
+      <!-- Round 311 (the owner's D52): the record lows' sources and the span of days the listed species were read. -->
+      {#if listReadLine(LIST_SOURCES, spanOf(listedSheets))}<p class="small muted" id="frost-read">{listReadLine(LIST_SOURCES, spanOf(listedSheets))}</p>{/if}
     {:else if failed}
       <p class="small muted">The habitats' record lows were not read: the reference did not answer. Nothing is said either way.</p>
     {:else if sheets}

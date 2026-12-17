@@ -10,11 +10,12 @@ import { corpusNow, fromFiles, searchedFromFiles, indexOf, product, stored, UNRE
 import type { Blocks } from '$core/search-files';
 import { SHOW_BLOCK } from '$core/search-files';
 import { tileCredit } from '$lib/ui/ref/head';
-import { browseTableOf, browseCountsOf, isBrowseTable, keyAt, slugAt, habitatAt, BROWSE_FILE, BROWSE_COUNTS_FILE, BROWSE_UNBUILT, type BrowseTable, type BrowseCounts } from './table';
+import { browseTableOf, browseCountsOf, isBrowseTable, keyAt, slugAt, habitatAt, readRowAt, BROWSE_FILE, BROWSE_COUNTS_FILE, BROWSE_UNBUILT, type BrowseTable, type BrowseCounts } from './table';
 import { habitatColumns, nightsOf, facetsOf, prepared, runQuery, parseQuery, queryString, titleOf, pillsOf, whereOf, filtered, wholeCounts, onlyHere, allRows, regionCounts, lowAt, famsOf, PAGE, EMPTY, GENUS_PAGE_MIN, type Prepared, type BrowseQuery, type BrowseAnswer } from './engine';
 import { regionOf, REGIONS, level3Of } from './tdwg';
 import { slugify, withoutSign } from '$core/names';
 import { builtWords } from './sources';
+import { spanOf } from '$dossier/read-day';
 import { nameOrder } from './order';
 import mapPoints from './map-points.json';
 import { lastmodOf } from '$lib/server/sitemap';
@@ -267,6 +268,9 @@ export async function browseView(c: Loaded, platform: Platform, fetch: Fetch, ur
     csv: `/browse/csv${queryString({ ...a.query, at: 0, view: 'tiles', in: '', more: '' })}`,
     sources: '/browse/csv?part=sources',
     built: builtWords(lastmodOf(c.manifest?.built)),
+    // Round 311 (the owner's D52): the span of days the rows shown were read, from the table's `rd` (none held in a table
+    // written before: the line says so); no line where no row shown has a habitat climate.
+    read: spanOf(rows.map((i) => readRowAt(t, i))),
     share: shareItem ? { src: shareItem.thumb!, alt: `${shareItem.name}. ${shareItem.credit}` } : null
   };
   return { view, p, answer: a };

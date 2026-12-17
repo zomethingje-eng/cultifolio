@@ -149,6 +149,12 @@ export type Card = {
   low?: number;
   rain?: number;
   yr?: import('../core/season-key').SeasonKey;
+  /**
+   * Round 311 (the owner's D52): the day its habitat figures were read (`IndexEntry.rd`), so a list of cards (the search's
+   * rows, the similar-habitat tiles) says the span of its rows' days. Absent in card files written before: the line then
+   * says the day read is not held for its rows.
+   */
+  rd?: import('./read-day').Rd;
   /** The record's older names (its dossier's `name.synonyms`, as `plainName`) that are another species' accepted name here, with that species. */
   x?: Record<string, Ref>;
 };
@@ -173,7 +179,7 @@ const ref = (e: IndexEntry): Ref => [e.key, e.slug, e.name];
  * species records the older names that are another's accepted name, `Card.x`).
  */
 /** A card's search-row figures (round 186), only those the entry holds. */
-export const figuresOf = (e: Pick<IndexEntry, 'low' | 'rain' | 'yr'>): Pick<Card, 'low' | 'rain' | 'yr'> => ({ ...(typeof e.low === 'number' ? { low: e.low } : {}), ...(typeof e.rain === 'number' ? { rain: e.rain } : {}), ...(e.yr ? { yr: e.yr } : {}) });
+export const figuresOf = (e: Pick<IndexEntry, 'low' | 'rain' | 'yr' | 'rd'>): Pick<Card, 'low' | 'rain' | 'yr' | 'rd'> => ({ ...(typeof e.low === 'number' ? { low: e.low } : {}), ...(typeof e.rain === 'number' ? { rain: e.rain } : {}), ...(e.yr ? { yr: e.yr } : {}), ...(e.rd !== undefined ? { rd: e.rd } : {}) });
 export function buildCardFiles(index: readonly IndexEntry[], synonymsOf?: (key: PageId) => readonly string[] | undefined): Map<string, CardFile> {
   const files = cardFilesFor(index.length);
   const m = indexMaps(index);

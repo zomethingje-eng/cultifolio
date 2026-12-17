@@ -43,6 +43,11 @@ export type Moves = {
   cross: Record<string, number>;
   /** Pages whose change stamp moved with no step writing them. */
   unwrittenStamps: string[];
+  /**
+   * Round 311: a field the index before held on no page at all, by the pages it is new on (`rd` once): counted here, never
+   * among the cross fields, and only that field: any other change to the same page still counts it as moved.
+   */
+  fresh: Record<string, number>;
 };
 
 const CROSS = new Set<string>(CROSS_FIELDS);
@@ -73,8 +78,17 @@ export const HYBRID_SIGN = 'the hybrid sign (src/lib/core/hybrids.json)';
 const unsigned = (v: unknown) => (typeof v === 'string' ? v.replace(/×\s?/g, '').replace(/\s+/g, ' ').trim() : null);
 export const signOnly = (a: unknown, b: unknown): boolean => { const x = unsigned(a), y = unsigned(b); return x !== null && x === y; };
 
+
+/**
+ * Round 311: the index fields a round adds in the code, counted on a line of their own the first time an index holds
+ * them. Once any page of the index before holds the field it is compared as every other; a name left here is harmless.
+ */
+export const NEW_IN_CODE: ReadonlySet<string> = new Set(['rd']);
+
 export function compareFigures(before: Figures, now: Figures, written: ReadonlySet<string>, stamped: ReadonlySet<string>): Moves {
-  const out: Moves = { compared: 0, written: 0, newPages: 0, gone: 0, moved: [], cross: {}, unwrittenStamps: [] };
+  const out: Moves = { compared: 0, written: 0, newPages: 0, gone: 0, moved: [], cross: {}, unwrittenStamps: [], fresh: {} };
+  const known = new Set<string>();
+  for (const o of Object.values(before.pages)) for (const k of Object.keys(o)) known.add(k);
   for (const [key, f] of Object.entries(now.pages)) {
     const was = before.pages[key];
     if (!was) { out.newPages++; continue; }
@@ -84,6 +98,11 @@ export function compareFigures(before: Figures, now: Figures, written: ReadonlyS
     for (const k of new Set([...Object.keys(was), ...Object.keys(f)])) {
       if (same(was[k], f[k])) continue;
       if (k === 'name' && signOnly(was[k], f[k])) { out.cross[HYBRID_SIGN] = (out.cross[HYBRID_SIGN] ?? 0) + 1; continue; }
+      // Round 311: a field the code names as new (NEW_IN_CODE), which the index before held on no page, arrives on every
+      // page at once with the code, not with the pages: the first index with `rd` would have named every page with a
+      // habitat climate. Only that field is set apart; the page's other fields are compared as before. A field the code
+      // does not name is a move however new (a change stamp that appears on a page no step wrote is one: r253a).
+      if (NEW_IN_CODE.has(k) && !known.has(k) && was[k] === undefined) { out.fresh[k] = (out.fresh[k] ?? 0) + 1; continue; }
       if (CROSS.has(k)) out.cross[k] = (out.cross[k] ?? 0) + 1;
       else fields.push(k);
     }
@@ -112,7 +131,9 @@ export function movesWords(m: Moves, since: string): string[] {
   return [
     `  the change check: ${m.moved.length} pages' own figures moved with no step writing them, of ${m.compared} compared with the index of ${since} (${m.written} written by a step since, ${m.newPages} new, ${m.gone} gone)${m.moved.length ? `: ${fieldWords}; listed in ${MOVES_FILE}` : ''}`,
     `  the change check: ${m.unwrittenStamps.length} pages whose change stamp moved with no step writing them${m.unwrittenStamps.length ? ` (${m.unwrittenStamps.slice(0, 5).join(', ')}${m.unwrittenStamps.length > 5 ? ', …' : ''}; listed in ${MOVES_FILE})` : ''}`,
-    `  the change check: fields another page or a file decides, moved on pages no step wrote: ${crossWords || 'none'} (counted, not stopped on)`
+    `  the change check: fields another page or a file decides, moved on pages no step wrote: ${crossWords || 'none'} (counted, not stopped on)`,
+    // Round 311: a fourth line only when a field is new to the index; the daily plan's stops read the first two.
+    ...Object.entries(m.fresh).sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([f, n]) => `  the change check: ${f}: new to the index on ${n} pages (counted, not stopped on)`)
   ];
 }
 

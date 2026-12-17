@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { listReadLine, LIST_SOURCES } from '$lib/ui/ref/source-line';
   import CompareButton from '$lib/ui/CompareButton.svelte';
   import { imgUrl } from '$core/img';
   /**
@@ -308,6 +309,7 @@
         {#if view.pages.next}<a href={view.pages.next} rel="next">Next {Math.min(48, view.total - view.pages.to)}</a>{/if}
       </nav>
     {/if}
+    {#if listReadLine(LIST_SOURCES, view.read)}<p class="foot" id="read-line">{listReadLine(LIST_SOURCES, view.read)}</p>{/if}
     <p class="foot">Grown: {GROWN_WORDS}; "not counted" where the species list does not count it. {RANGE_SOURCE} {GROWN_SOURCE} {CLIMATE_SOURCE} {view.lows ? LOW_SOURCE : 'Record low: not in this index.'}{view.sorts.night ? ` ${NIGHT_SOURCE}` : ''}{view.rail.habitat.some((h) => h.key === 'group' && !h.absent) ? ` ${GROUP_SOURCE}` : ''}{view.rail.habitat.some((h) => h.key === 'life' && !h.absent) ? ` ${LIFE_SOURCE}` : ''}{view.built ? ` Counts ${view.built}.` : ''} The CSV has every result, not only this page's.</p>
   </div>
 </div>

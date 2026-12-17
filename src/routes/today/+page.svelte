@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { listReadLine, LIST_SOURCES } from '$lib/ui/ref/source-line';
+  import { spanOf, sheetReadRow } from '$dossier/read-day';
   /**
    * The Today tab (round fifty-three, 3): the nights ahead first, then what needs you, place by place in walking order,
    * with a watering can in the other hand. The front page keeps its short lines; this is the long form. A plant with
@@ -112,6 +114,7 @@
   type Stop = { key: string; place: Location | null; depth: number; overdue: Accession[]; unknown: Accession[]; ahead: Accession[]; resting: Accession[]; restRain: Accession[]; restCool: Accession[]; unseen: Accession[]; noRhythm: Accession[]; keptDry: number; ownRest: Array<{ why: string; plants: Accession[] }>; n: number; watered: Watered | null };
   /** The species in their habitat's dry season now, by the sheets the front page reads too (round fifty-four, 4; the second reviewer's finding 23). Until the sheets have answered (or failed), the Water buttons wait: a button whose count changes as the sheets arrive moves under a reading eye (round fifty-five, 5). */
   let sheets = $state<Map<string, Sheet> | null>(null);
+  const sheetsLine = $derived(sheets ? listReadLine(LIST_SOURCES, spanOf([...sheets.values()].map(sheetReadRow))) : null);
   let sheetsSettled = $state(false);
   /** The sheets have answered once: the stops are drawn from then on, and a later re-read (a watering changed what is due) only holds the buttons, so a stop never vanishes under focus (round sixty-one). */
   let sheetsOnce = $state(false);
@@ -627,6 +630,8 @@
           <li><b>Done:</b> spaces come in the order you keep them, inner spaces after their parent, those with something to look at first. A plant past its rhythm opens ticked. One listed only for a look opens unticked. Done records a watering for each ticked plant and "looked at, left dry" for each unticked one. Skip, on an unticked plant you did not get to, records nothing: the plant stays on Today, and the skip is remembered on this device for the day. A plant left dry is off this list for half its rhythm, and at least three days. That does not change "since watered". "You have watered it about every N days" is the middle gap between its last waterings, up to six of them, shown with three or more. It changes nothing here.</li>
         </ul>
       </details>
+      <!-- Round 311 (the owner's D52): the habitat's figures Today reads (its dry seasons), their sources and the span of days read. -->
+      {#if sheetsLine}<p class="small muted" id="read-line">{sheetsLine}</p>{/if}
     {/if}
   </section>
 
