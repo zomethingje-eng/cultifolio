@@ -7,10 +7,17 @@
 // on this PC (node running predeploy.mjs, in any tree; a run beside a gate caused round 243's retry-passes) or while corpus-step.lock is
 // held; then GitHub's checks run is the check, read with node scripts/gh-wait.mjs <commit> before anything is stacked on
 // the commit or a gate started on it. CULTIFOLIO_PUSH_UNCHECKED=1 skips it, named in the output, for a push of docs alone.
+//
+// Round 287: it holds the PC's lease (scripts/pc-lease.mjs) while it checks, and waits its turn where another run holds
+// it: on 16 December two hooks started two seconds apart, each having looked for the other, and a suite beside another
+// session's build ran two tests out of time. It waits up to 45 minutes (PC_LEASE_WAIT_MIN), then refuses the push and says
+// who holds the PC: it never runs beside, and never passes a push it did not check. Each run's part of the log ends
+// with an "=== end" line, so one run's lines are not read as another's.
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { take } from './pc-lease.mjs';
 
 const MARK = join(tmpdir(), 'cultifolio-gate-running.json');
 // Every run's whole output kept (15 December: the first push through the hook failed one unit test that passed on the
@@ -40,6 +47,12 @@ if (g) { say(`a gate is running on this PC (pid ${g.pid}, ${g.cwd}, since ${g.st
 for (const lock of ['corpus-step.lock', join('..', 'Cultifolio v3', 'corpus-step.lock')]) {
   if (existsSync(lock)) { say(`corpus-step.lock is held: nothing run; read GitHub's checks run before stacking on this commit`); process.exit(0); }
 }
+const waitMin = Math.max(0.01, Number(process.env.PC_LEASE_WAIT_MIN) || 45);
+const lease = await take(`the pre-push checks of ${process.cwd()}`, { say, forMs: waitMin * 60_000, everyMs: Math.min(10_000, waitMin * 60_000) });
+const end = (code, line) => { say(line); lease.release(); appendFileSync(LOG, `=== end ${new Date().toISOString()} ${process.cwd()}: ${code === 0 ? 'passed' : 'refused'}\n`); process.exit(code); };
+process.on('exit', () => lease.release());
+if (!lease.held) end(1, `push refused: the PC was still held after ${waitMin} minutes${lease.by ? ` (pid ${lease.by.pid}, ${lease.by.what})` : ''}; nothing was checked. Push again when it is free (node scripts/pc-lease.mjs who)`);
+if (lease.waitedMs > 1000) say(`the PC is free after ${Math.round(lease.waitedMs / 1000)} s`);
 const npx = process.platform === 'win32' ? 'npx.cmd' : 'npx';
 // Git runs this hook through its own shell, whose PATH puts Git Bash's GNU tar first; GNU tar does not read zips, and 33
 // unit tests that read zipped downloads fail (CLAUDE.md: run the gate from PowerShell). Windows' own tar (bsdtar, in
@@ -65,7 +78,7 @@ const run = (what, args) => {
 };
 // As `npm run check` does: a fresh worktree has no .svelte-kit/ until svelte-kit sync writes it, and svelte-check then
 // reads no tsconfig (round 281's own first push, 15 December).
-if (!run('svelte-kit sync', ['svelte-kit', 'sync'])) { say('push refused: svelte-kit sync failed'); process.exit(1); }
-if (!run('svelte-check', ['svelte-check', '--tsconfig', './tsconfig.json', '--threshold', 'error'])) { say('push refused: svelte-check has errors'); process.exit(1); }
-if (!run('the unit tests', ['vitest', 'run', '--reporter=dot'])) { say('push refused: a unit test failed'); process.exit(1); }
-say(`svelte-check and the unit tests passed: pushing (the whole output: ${LOG})`);
+if (!run('svelte-kit sync', ['svelte-kit', 'sync'])) end(1, 'push refused: svelte-kit sync failed');
+if (!run('svelte-check', ['svelte-check', '--tsconfig', './tsconfig.json', '--threshold', 'error'])) end(1, 'push refused: svelte-check has errors');
+if (!run('the unit tests', ['vitest', 'run', '--reporter=dot'])) end(1, 'push refused: a unit test failed');
+end(0, `svelte-check and the unit tests passed: pushing (the whole output: ${LOG})`);
