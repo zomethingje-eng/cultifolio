@@ -7,6 +7,13 @@
  * Every frame from the first records where the trail, the head's "Add another" and the compare row are: none may move
  * within the article (a move of the whole article, from the bars above it, is read apart), and the trail stays one line high.
  *
+ * r269b 3 (round 269c; the gate's r269b 1 of 17 December, ".spcrumb 492 -> 440" on GitHub's WebKit): the example's bar
+ * is drawn by the server before the own-collection note is read, and the note, read on mount, took "Add your first plant"
+ * away (a note of '?', the collection not settled as the example opened) or put "Your own collection is kept apart" in
+ * (a note of '1'), so the bar changed height under the drawn page and the article moved with it: 52 px where the two
+ * buttons took two rows (390 px in Linux's fallback face; 320 px here). With each note, at 320 px, the article does not
+ * move from the first frame. On af48425b this FAILED for '?' and '1'.
+ *
  * r269b 2 (UX-5 4.1, points 1 and 4): the identity line under the names and the trust line under the six are in the HTML
  * sent without script, and the same once the page has started.
  *
@@ -71,6 +78,32 @@ test('r269b 1: the trail holds one line and nothing under it moves when the coll
   expect(await page.locator('.spcrumb').evaluate((e) => Math.round(e.getBoundingClientRect().height))).toBe(trailH);
   expect(await page.locator('.spcrumb').evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
 });
+
+for (const note of ['?', '1', '0'] as const) {
+  test(`r269b 3: the example's bar holds its height from the first frame, the own-collection note '${note}' (320 px)`, async ({ page, context }) => {
+    test.setTimeout(120_000);
+    allowWrites(2 * SEED_REQUESTS * WEBKIT_MS_PER_REQUEST);
+    await page.setViewportSize({ width: 320, height: 664 });
+    await context.addInitScript(quiet);
+    await photosLoad(page);
+    await page.goto('/plants'); await ready(page);
+    await page.click('#try-sample');
+    await expect(page.locator('html[data-demo]')).toBeAttached({ timeout: 20_000 });
+    await expect(page.locator('.rows > *')).toHaveCount(12, { timeout: seedWait() });
+    // The note as opening the example left it: '?' when the collection had not settled, '1' a grower's own, '0' none.
+    await context.addInitScript((n) => { try { sessionStorage.setItem('cultifolio.demo.own', n); } catch { /* fine */ } }, note);
+    await positionsFromStart(page, ['article.species', '#demobar']);
+    await page.goto('/species/copiapoa-cinerea'); await ready(page);
+    // Past the bar's mount: it then drops what the note does not keep (the button for '?' and '1', the sentence for '0').
+    await expect(page.locator('#demo-add')).toHaveCount(note === '0' ? 1 : 0);
+    await expect(page.locator('#demobar .demoown')).toHaveCount(note === '1' ? 1 : 0);
+    const words = (await page.locator('#demobar').innerText()).replace(/\s+/g, ' ');
+    expect(words.includes('Your own collection is kept apart')).toBe(note === '1');
+    const { moves, frames } = await positionMoves(page);
+    expect(frames, 'frames recorded').toBeGreaterThan(5);
+    expect(moves.map((m) => `${m.sel} ${m.from.top} -> ${m.to.top} at ${m.at} ms`)).toEqual([]);
+  });
+}
 
 test('r269b 2: the identity and trust lines are in the HTML without script, and the same once the page has started', async ({ page }) => {
   const ID = 'A “succulent subshrub”, in Kew’s words · native to Chile North';

@@ -120,3 +120,31 @@ The gate failed on three specs, none a retry-pass:
   each move is now read against the article's own in the same frame; the article's move is noted on the test result.
   The shift itself is a found issue, outside this round: a first-frame move of the page's head in WebKit on Linux, in the
   example, at 390 px.
+
+## Round 269c: the example's bar holds its height (17 December 2026)
+
+The train's gate at af48425b (run 49955667708, webkit 2/4) failed r269b 1 on its first try and passed it on its retry:
+".spcrumb 492 -> 440", the 52 px found on f0f27277 and left there as an issue of its own. Its cause, found on the PC:
+
+- The example's bar is drawn by the server before the own-collection note (`cultifolio.demo.own`) can be read, so it
+  draws "Add your first plant" and no "Your own collection is kept apart" sentence. The note is read on mount: with '?'
+  (the collection had not settled as the example opened) the button goes; with '1' (a grower's own collection) the
+  button goes and the sentence comes. A probe of every frame in WebKit on the PC, note '?' at 390 px: the button left
+  at 1,052 ms, the page drawn from 448 ms.
+- Where the bar's two buttons share a row (390 px in the web face on the PC, 271 of 356 px), the bar keeps its height;
+  where they take two rows (390 px in Linux's wider fallback face, 320 px anywhere), it loses a row, 44 px and its 8 px
+  gap, and everything under it rises 52 px. A reader sees this, on every page they open in the example, in every engine.
+- Why the filter let it through this time: each recorded move took its own clock, so the article's move and the trail's
+  in one frame could differ by a millisecond and be read as two frames. The recorder (tests/e2e/helpers/positions.ts)
+  now stamps the frame once.
+
+The fix is a held box: app.html, which already reads the session's storage before the first paint, sets
+`data-demo-own` by `hadOwn`'s own rule ('1', '0' or '?'), and the bar shows from it what mount will leave: the button
+only for '0', the sentence (in the HTML until mount) only for '1'. With no attribute (a browser that ran no inline
+script) the bar is drawn as the server draws it; the bar sets the attribute on mount as well. The CSP hash of app.html's
+line changes with it (svelte.config.js; r61h).
+
+r269b 3 holds it: inside the example at 320 px, with each note, the article does not move from the first frame, and the
+bar says what the note says. On af48425b it FAILED for '?' (article 256 -> 204, the 52 px) and '1' (256 -> 227) in
+Chromium and WebKit, and passed for '0'.
+

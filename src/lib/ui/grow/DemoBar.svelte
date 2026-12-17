@@ -26,6 +26,14 @@
    * Null when it was not known as the example opened (round sixty-nine; triage-68 X5): the bar then says neither.
    */
   let hasOwn = $state<boolean | null>(false);
+  /**
+   * Round 269c (the gate's r269b 1 of 17 December): the server draws the bar before the own-collection note is read, so
+   * the bar drew "Add your first plant" and no "kept apart" sentence, and the note, read on mount, took the button away or
+   * put the sentence in: the bar changed height under a page already drawn (52 px at 390 px where the two buttons took two
+   * rows, on GitHub's WebKit). app.html sets `data-demo-own` from the same note before the first paint, by `hadOwn`'s rule,
+   * and the bar shows from it what mount leaves: the sentence is in the HTML until mount and shown only where it stays.
+   */
+  let mounted = $state(false);
   /** The example was closed under this page by another tab (round sixty-seven; triage-66 V3): said here, with the way home. */
   let closedHere = $state(false);
   /** The example was not set out, because it already held records of the visitor's (round seventy; triage-69 X3). */
@@ -54,6 +62,8 @@
     const stop = keepSampleOpen();
     const unclosed = onExampleClosed(() => (closedHere = true));
     hasOwn = hadOwn();
+    document.documentElement.dataset.demoOwn = hasOwn ? '1' : hasOwn === false ? '0' : '?'; // as app.html set it, or for a browser that ran no inline script
+    mounted = true;
     // Shared with the pages, which say "Setting out the example collection" rather than draw their empty state under it (round sixty-three, V2).
     example.seeding = true;
     // The seed is loaded only in the sample: a visitor's page carries none of it (round sixty-one; the accessibility review, 3).
@@ -106,7 +116,7 @@
     <!-- The name begins with the word shown (WCAG 2.5.3), and says what is left. -->
     <span class="demoacts"><button class="btn small" type="button" id="demo-leave" aria-label={example.leaving ? undefined : 'Leave the example'} onclick={() => leaveExample('/')} disabled={example.leaving}>{example.leaving ? 'Leaving…' : 'Leave'}</button></span>
   {:else}
-    <span><b>An example collection,</b> so you can see what this page does. Nothing added here is kept: leaving deletes it.{hasOwn ? ' Your own collection is kept apart, as you left it.' : ''}{#if unseeded}{' '}<span role="status" id="demo-unseeded">Its own plants and spaces were not set out, because something had already been added to it.</span>{/if} <span class="sr" role="status">{example.seeding ? 'Setting it out…' : ''}</span></span>
+    <span><b>An example collection,</b> so you can see what this page does. Nothing added here is kept: leaving deletes it.{#if hasOwn || !mounted}<span class="demoown"> Your own collection is kept apart, as you left it.</span>{/if}{#if unseeded}{' '}<span role="status" id="demo-unseeded">Its own plants and spaces were not set out, because something had already been added to it.</span>{/if} <span class="sr" role="status">{example.seeding ? 'Setting it out…' : ''}</span></span>
     <span class="demoacts">
       {#if hasOwn === false}<button class="btn small pri" type="button" id="demo-add" onclick={() => leaveExample('/plants/new')} disabled={example.leaving}>Add your first plant</button>{/if}
       <button class="btn small" type="button" id="demo-leave" onclick={() => leaveExample('/')} disabled={example.leaving}>{example.leaving ? 'Leaving…' : 'Leave the example'}</button>
@@ -144,6 +154,9 @@
   .leftover .btn { min-height: var(--tap); }
   /* Shown only in the sample's tab, which app.html marks before the first paint. */
   :global(html:not([data-demo])) .demobar, :global(html:not([data-demo])) .demolock { display: none; }
+  /* Round 269c: what the own-collection note leaves, from the first paint (`data-demo-own`, app.html). With no note set (a
+     browser that ran no inline script), the server's drawing: the button, no sentence. */
+  :global(html:not([data-demo-own='1'])) .demoown, :global(html[data-demo-own='1']) #demo-add, :global(html[data-demo-own='?']) #demo-add { display: none; }
   /* The sync, backup and settings pages' own controls are put away while the sample is open; the line above says why.
      The page's head stays, so the page keeps its heading (round sixty-one; the accessibility review, 10). */
   :global(html[data-demo] #main:has(> .demolock) > :not(.demobar):not(.demolock):not(.toast):not(.install):not(.phead):not(.toastregion)),
