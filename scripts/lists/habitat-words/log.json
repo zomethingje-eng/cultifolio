@@ -2,7 +2,21 @@
   {
     "version": "1",
     "date": "2026-12-17",
-    "files": ["habitat-words-v1.csv", "habitat-words-v1.json", "habitat-words-v1-tests.csv"],
+    "files": [
+      "habitat-words-v1.csv",
+      "habitat-words-v1.json",
+      "habitat-words-v1-tests.csv"
+    ],
     "what": "The reviewer's first list: 1,247 rows, 2,202 word forms, 82 terms in four groups (rock, soil material, microsite, growth form), seven languages (English, Spanish, Portuguese, German, French, Afrikaans, Latin), and 144 test notes the matcher passes. Written from the languages; no word was proposed by a model."
+  },
+  {
+    "version": "1.1",
+    "date": "2026-12-17",
+    "files": [
+      "habitat-words-v1.1.csv",
+      "habitat-words-v1.1.json",
+      "habitat-words-v1.1-tests.csv"
+    ],
+    "what": "The reviewer's list after the hand check of the pilot (285 of 300 right, the bar with nothing to spare): 1,307 rows, 2,309 word forms, 83 terms. An accent may be missing from a note, never added; a plant's name is not a habitat word; a group \"leave out\" with one term, cultivated, whose record is left out of the count and never quoted; a row's field; forms; road cuts and banks are ground; the organism rule on 17 nouns; bog becomes bog or moor; three words dropped; not_after and not_before inside the clause; on one page the same text from the same dataset counts once. 193 test notes, version 1's 144 among them."
   }
 ]
