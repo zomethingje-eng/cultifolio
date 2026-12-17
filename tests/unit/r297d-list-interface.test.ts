@@ -1,0 +1,118 @@
+/**
+ * Round 297's interface for the list sources' spots on the species page (src/lib/dossier/lists.ts), landed before the
+ * rows so that the round that adds the spots to the page and the round that fills them build on one thing. What each
+ * part proves:
+ *
+ * 1. A shard's numbers that this round names (2; 10 to 21) draw no row. The first test passed on main before the
+ *    numbers were named (27396b7d: an entry of a shape the code did not know was read as nothing drawn), so a build
+ *    that writes them is safe beside the code main serves; the rest say what each is read as now.
+ * 2. The spots: the two the page draws and the six it does not yet. A card shown in a spot not drawn is not sound, so
+ *    it is drawn nowhere and listed on no About page; the round that adds a spot changes one word.
+ * 3. `listSpots` returns today's two strings and nothing elsewhere; `listsHtml` is what it was.
+ * 4. The UX-4 hand-off's cards and readers have a file of their own, empty, joined by one line each.
+ *
+ * On 27396b7d (main before this commit): 1's first test PASSED, as it must; the others cannot pass (they import what
+ * the commit adds).
+ */
+import { describe, it, expect } from 'vitest';
+import * as lists from '$dossier/lists';
+import { cardFaults, cardsShown, listRows, listsHtml, listState, listTable, type ListCard, type ListEntry, type ListNow, type ListShown } from '$dossier/lists';
+import { LIST_CARDS } from '$dossier/list-cards';
+import { LIST_CARDS_UX4 } from '$dossier/list-cards-ux4';
+import { LIST_READERS } from '../../scripts/lists/descriptions';
+import { LIST_READERS_UX4 } from '../../scripts/lists/descriptions-ux4';
+
+const card = (o: Partial<ListCard> = {}): ListCard => ({
+  id: 'test-class', shown: true, set: 'open', section: 'what', label: 'Class', name: 'Testus et al. 2020', part: 'The class', source: 'Testus et al. 2020, a made-up source', credit: 'Testus et al. 2020',
+  version: 'version 2', licence: 'CC BY 4.0', licenceRead: '2026-12-16', files: [{ file: 'testus.csv', bytes: 1, sha256: '0'.repeat(64) }], ...o
+});
+const nowOf = (cards: readonly ListCard[]): ListNow => ({ v: 1, set: 'open', read: '2026-12-17-0badf00d', day: '2026-12-17', shards: 4, sources: cards.map((c) => ({ id: c.id, version: c.version })) });
+const page = (cards: readonly ListCard[], entries: Record<string, ListEntry> | null): ListShown => ({ cards, now: nowOf(cards), entries });
+const CODES = [2, 10, 11, 12, 13, 20, 21];
+
+describe('r297d 1: a shard\'s numbers draw no row', () => {
+  it('2 and 10 to 21 draw nothing in either spot (so on main before they were named)', () => {
+    for (const code of CODES) {
+      const entries = { 'test-class': code } as unknown as Record<string, ListEntry>;
+      expect(listRows(page([card()], entries)), String(code)).toEqual([]);
+      expect(listsHtml([page([card()], entries), page([card({ section: 'wild' })], entries)]), String(code)).toEqual({ what: '', wild: '' });
+    }
+    // A fact beside them is drawn as it was.
+    expect(listRows(page([card(), card({ id: 'other' })], { 'test-class': 'A', other: 12 } as unknown as Record<string, ListEntry>)).map((r) => [r.id, r.text])).toEqual([['test-class', 'A']]);
+  });
+  it('what each is read as: 2 held with nothing drawn; 10 to 19 not matched and 20 to 29 not asked, with why', () => {
+    expect(listState({ a: 2 }, 'a')).toEqual({ state: 'quiet' });
+    expect(lists.NOT_MATCHED).toEqual({ twoSpecies: 10, synonym: 11, notWorded: 12, twoEntries: 13 });
+    expect(lists.NOT_ASKED).toEqual({ outside: 20, noKewName: 21 });
+    for (const why of Object.values(lists.NOT_MATCHED)) expect(listState({ a: why }, 'a')).toEqual({ state: 'not-matched', why });
+    for (const why of Object.values(lists.NOT_ASKED)) expect(listState({ a: why }, 'a')).toEqual({ state: 'not-asked', why });
+    expect(listState({ a: 0 }, 'a')).toEqual({ state: 'not-matched' });
+    expect(listState({ a: 1 }, 'a')).toEqual({ state: 'not-asked' });
+  });
+  it('a number outside them is never a fact and never none', () => {
+    for (const odd of [3, 9, 30, 10.5, -1]) expect(listState({ a: odd }, 'a'), String(odd)).toEqual({ state: 'not-asked' });
+  });
+  it('2 draws nothing also where the card says what none reads as: held is not none, not matched or not asked', () => {
+    const none = 'not in the list of Testus et al. 2020';
+    expect(listRows(page([card({ none })], { 'test-class': 2 }))).toEqual([]);
+    expect(listRows(page([card({ none })], {})).map((r) => r.state)).toEqual(['none']);
+    expect(listRows(page([card({ none })], { 'test-class': 11 })).map((r) => r.state)).toEqual(['not-matched']);
+    expect(listRows(page([card({ none })], { 'test-class': 20 })).map((r) => r.state)).toEqual(['not-asked']);
+  });
+});
+
+describe('r297d 2: the spots of the page', () => {
+  it('the two the page draws and the six it does not yet', () => {
+    expect(lists.LIST_SECTIONS).toEqual({ what: 'drawn', wild: 'drawn', life: 'not yet drawn', traits: 'not yet drawn', cold: 'not yet drawn', names: 'not yet drawn', asked: 'not yet drawn', ground: 'not yet drawn' });
+    expect(Object.keys(lists.LIST_SECTIONS_ALL)).toEqual(Object.keys(lists.LIST_SECTIONS));
+    expect(new Set(Object.values(lists.LIST_SECTIONS_ALL))).toEqual(new Set(['drawn']));
+  });
+  it('a card shown in a spot not drawn is not sound: on no page and no About page; unshown, or once the spot is drawn, it is', () => {
+    for (const section of ['life', 'traits', 'cold', 'names', 'ground'] as const) {
+      const c = card({ section });
+      expect(cardFaults(c), section).toEqual([`shown in "${section}", which the page does not draw yet`]);
+      expect(cardFaults({ ...c, shown: false }), section).toEqual([]);
+      expect(cardsShown([c], nowOf([c])), section).toEqual([]);
+      expect(listRows(page([c], { 'test-class': 'A' })), section).toEqual([]);
+      expect(listTable([{ cards: [c], now: nowOf([c]) }]), section).toEqual([]);
+      const then = { ...lists.LIST_SECTIONS, [section]: 'drawn' as const };
+      expect(cardFaults(c, then), section).toEqual([]);
+      expect(cardsShown([c], nowOf([c]), then).map((x) => x.id), section).toEqual(['test-class']);
+    }
+  });
+  it('no row is drawn in "asked", and a section that is no spot is refused by name', () => {
+    expect(cardFaults(card({ section: 'asked' }), lists.LIST_SECTIONS_ALL)).toEqual(['section "asked" is not one a row is drawn in (what, wild, life, traits, cold, names, ground)']);
+    expect(cardFaults(card({ section: 'attic' as never }))[0]).toMatch(/^section "attic" is not one a row is drawn in/);
+  });
+});
+
+describe('r297d 3: what the page asks for', () => {
+  const cards = [card({ id: 'a-row' }), card({ id: 'b-line', section: 'wild' })];
+  const entries = { 'a-row': '1', 'b-line': '2' };
+  it('listSpots: today\'s two strings in what and wild, the empty string elsewhere, no ground', () => {
+    const s = lists.listSpots([page(cards, entries), null], { lifeform: 'tree', wildPhoto: true });
+    expect(Object.keys(s)).toEqual(['what', 'wild', 'life', 'traits', 'cold', 'names', 'asked', 'ground']);
+    expect(s.what).toContain('id="ls-a-row"');
+    expect(s.wild).toContain('id="ls-b-line"');
+    expect([s.life, s.traits, s.cold, s.names, s.asked, s.ground]).toEqual(['', '', '', '', '', null]);
+    expect(lists.listSpots([], { lifeform: null, wildPhoto: false })).toEqual({ what: '', wild: '', life: '', traits: '', cold: '', names: '', asked: '', ground: null });
+  });
+  it('listsHtml is those two, as it was', () => {
+    const s = lists.listSpots([page(cards, entries)], { lifeform: null, wildPhoto: false });
+    expect(listsHtml([page(cards, entries)])).toEqual({ what: s.what, wild: s.wild });
+  });
+  it('a wild photograph alone opens no "What it grows on": the switch is off, and the interface draws none in any case', () => {
+    expect(lists.GROUND_PHOTO_ALONE).toBe(false);
+    expect(lists.listSpots([page(cards, entries)], { lifeform: null, wildPhoto: true }, lists.LIST_SECTIONS_ALL, true).ground).toBeNull();
+  });
+});
+
+describe('r297d 4: the UX-4 hand-off\'s file of its own', () => {
+  it('empty, and joined to the cards and the readers', () => {
+    expect(LIST_CARDS_UX4).toEqual([]);
+    expect(LIST_READERS_UX4).toEqual([]);
+    expect(LIST_CARDS.map((c) => c.id)).toEqual(['seed-dormancy']);
+    expect(LIST_READERS.map((r) => r.id)).toEqual(['seed-dormancy']);
+    expect(LIST_CARDS.filter((c) => c.shown)).toEqual([]);
+  });
+});
