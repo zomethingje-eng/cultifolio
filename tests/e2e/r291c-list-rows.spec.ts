@@ -3,7 +3,9 @@
  * on the fixture corpus's made-up source (fixtures/lists.json: Testus et al. 2020 is no publication):
  * 1. a page that takes its facts (Hesperocyparis lusitanica) has the row in "What it is": the label, what the source
  *    states, and the credit with its version, its licence and the day read, the credit linked; and the line in
- *    "Where it grows wild"; both are in the HTML the server sends, before any script runs;
+ *    "Where it grows wild"; both are in the HTML the server sends, before any script runs; their style attributes
+ *    are applied and the site's Content-Security-Policy refuses nothing on the page (no violation event, none said
+ *    in the console);
  * 2. a page that is not matched (Copiapoa humilis) draws no row and nowhere says "none" of the source; a page with
  *    none (Copiapoa cinerea), one not asked (Refusia testii, no Kew name) and one that joined after the read
  *    (Welwitschia mirabilis) draw no row: a list of some plants says nothing of the others;
@@ -22,6 +24,15 @@ async function ready(p: Page) { await p.locator('html[data-ready]').waitFor({ st
 const CREDIT = 'Testus et al. 2020, version 2, CC BY 4.0; read 17 December 2026';
 
 test('r291c 1: a page that takes its facts: the row in "What it is" and the line in "Where it grows wild" @phone', async ({ page, request }) => {
+  // The rows carry their styles as style attributes (drawn by the server, in no stylesheet). The site's policy lets
+  // them through (`style-src 'self' 'unsafe-inline'`, svelte.config.js); a refusal would be silent on the page, so it
+  // is caught here as r82o-csp catches one: in the page's own event and in the console.
+  await page.addInitScript(() => {
+    (window as unknown as { __refused: string[] }).__refused = [];
+    document.addEventListener('securitypolicyviolation', (e) => (window as unknown as { __refused: string[] }).__refused.push(`${e.effectiveDirective} ${e.blockedURI}`));
+  });
+  const said: string[] = [];
+  page.on('console', (m) => { if (/content security policy/i.test(m.text())) said.push(m.text()); });
   await page.goto('/species/hesperocyparis-lusitanica');
   await ready(page);
   const row = page.locator('dl.whatlist > #ls-test-dormancy');
@@ -31,6 +42,12 @@ test('r291c 1: a page that takes its facts: the row in "What it is" and the line
   await expect(row).toHaveAttribute('data-ls', 'taken');
   const line = page.locator('[data-fold="s-habitat"] #ls-test-naturalised');
   await expect(line).toHaveText(`Naturalised: in 3 regions outside its native range. ${CREDIT}`);
+  // The style attributes are applied, not refused: the line's own margin and wrapping, the credit's muted ink.
+  expect(await line.evaluate((el) => { const c = getComputedStyle(el); return `${c.marginTop} ${c.overflowWrap}`; })).toBe('6px anywhere');
+  const inks = await row.evaluate((el) => [getComputedStyle(el.querySelector('dd')!).color, getComputedStyle(el.querySelector('.lscr')!).color]);
+  expect(inks[1]).not.toBe(inks[0]);
+  expect(await page.evaluate(() => (window as unknown as { __refused: string[] }).__refused)).toEqual([]);
+  expect(said).toEqual([]);
   // Drawn by the server: both are in the HTML as sent.
   const html = await (await request.get('/species/hesperocyparis-lusitanica')).text();
   expect(html).toContain('<dt>Seed dormancy</dt><dd>physiological (PD)<span');
