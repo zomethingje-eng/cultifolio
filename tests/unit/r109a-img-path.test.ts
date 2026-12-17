@@ -99,6 +99,7 @@ describe('r109a a new place that shows a photograph is read for the copy', () =>
     // Round 206 (78.5): My plants' rows at the square size and its tiles at the small, which rowWanted already asks.
     // Round 274 (UX-5 6.1): My plants' rows show a plant's own photograph only, so their square call left; the catalogue
     // and the front page still ask the square, and the grid's tiles the small: the photographs wanted are the same.
-    expect(n).toEqual({ photoAt: 14, photoOf: 6, srcsetOf: 2, shownAt: 1 });
+    // Round 271: the front page's wild photograph (`frontPhotoOf`) asks its medium size, its thumb's own address, which pageWanted already asks (r271a 4).
+    expect(n).toEqual({ photoAt: 15, photoOf: 6, srcsetOf: 2, shownAt: 1 });
   });
 });

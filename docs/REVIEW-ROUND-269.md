@@ -137,6 +137,8 @@ The train's gate at af48425b (run 49955667708, webkit 2/4) failed r269b 1 on its
 - Why the filter let it through this time: each recorded move took its own clock, so the article's move and the trail's
   in one frame could differ by a millisecond and be read as two frames. The recorder (tests/e2e/helpers/positions.ts)
   now stamps the frame once.
+  That reading is an inference from the code: the run's trace and its "article moved" annotation were not opened. If
+  r269b 1 retries again with the bar held, that run's trace is read first.
 
 The fix is a held box: app.html, which already reads the session's storage before the first paint, sets
 `data-demo-own` by `hadOwn`'s own rule ('1', '0' or '?'), and the bar shows from it what mount will leave: the button
