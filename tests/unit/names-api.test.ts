@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi, onTestFinished } from 'vitest';
 import { version } from '$app/environment';
 import { GET, _PLANTAE as PLANTAE, _NAME_QUERY as NAME_QUERY } from '../../src/routes/api/names/+server';
 import { resetRateLimits, RATE } from '$lib/server/sync';
@@ -78,6 +78,11 @@ describe('/api/names', () => {
     expect(await (await call('ab', upstream)).json()).toEqual([]);
   });
   it('a flood from one address is 429 with Retry-After and plain JSON; a cache hit is never counted; another address goes on', async () => {
+    // The clock is held twenty seconds into a minute (Date alone; timers run as they are): GBIF's share is counted by the
+    // wall clock's minute, and where this loop ran across the turn of a minute the address had a second minute's part and
+    // `asked` was 120 for 60 (the pre-push hook of 17 December 2026, the whole suite beside it; alone it passed).
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-17T12:00:20Z') });
+    onTestFinished(() => { vi.useRealTimers(); });
     const cache = memCache();
     let asked = 0;
     const upstream = async () => {
