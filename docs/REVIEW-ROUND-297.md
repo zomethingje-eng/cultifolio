@@ -69,6 +69,10 @@ did, so that round's cards and tests stand.
   continent say "by Kew's areas and continents" (`r297a 6`).
 - **No label is followed by a colon** (reply 12, 1c): a label and its value are two elements in every form
   (`r297b 14`). The line under the four figures had one and has none.
+- **A row of the page's fact list is one element** (reply 16, part 4): the list of "What it is" reads down its left
+  column and then down its right, and a row made of two block siblings could break between them. Each row of `what`
+  and `traits` is one div holding its dt and its dd, and the growth form is words inside the page's own row
+  (`r297b 16`).
 - **Forms.** `words`; `figures` (an entry of "name=value=note" joined by "|", drawn as small figures); `under` (drawn
   inside the page's own Life form row, and only there: `cardFaults` refuses the form anywhere else and any other form
   in that spot) (`r297b 9`).
@@ -377,5 +381,7 @@ chosen says; the page of most rows and the heaviest). They went to both as a fil
 - No card is shown, no shard is built for upload, nothing is deployed.
 - The spots `life`, `traits`, `cold`, `names`, `ground` and `asked` on the species page: another session's round.
   `LIST_SECTIONS`' six words, and the test that holds the table to `sectionsSound`, come with the rebase onto it.
-- The glossary's term for seed dormancy: its text went to the reviewer first, as reply 12 asked.
+- The glossary's term for seed dormancy. Its text went to the reviewer first, as reply 12 asked, and reply 16 (part
+  5) accepted it as drafted, linked to the list's note on the data page. It says "The page shows the class", so it
+  is added in the push that shows the row, not before (rule 5).
 - GRIN's common names into the search: the next round.

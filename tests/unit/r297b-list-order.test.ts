@@ -33,6 +33,7 @@
  * 14. No label is followed by a colon: a label and its value are two elements (reply 12, 1c).
  * 15. No row without "Lists asked for this page": on every fixture page and for every real card a drawn row means
  *    the closed list is drawn, and a table of spots is sound only so (the owner's ruling on the short credits).
+ * 16. A row of the page's fact list is one element, so the page's two columns never split a row (reply 16, part 4).
  *
  * On 27396b7d (main before this round) it cannot pass: no order, no entry 2, no licence guard, no terms, none of 6 to
  * 12. Checked to fail one change at a time on this round's code: see the round's record.
@@ -576,5 +577,33 @@ describe('r297b 15: no row without "Lists asked for this page" (the owner\'s rul
       expect(sectionsSound({ ...none, [k]: 'drawn' }), k).toBe(false);
       expect(sectionsSound({ ...none, [k]: 'drawn', asked: 'drawn' }), k).toBe(true);
     }
+  });
+});
+
+describe('r297b 16: a row of the page\'s fact list is one block (the reviewer\'s reply 16, part 4)', () => {
+  it('in "What it is" each row is one element, a label and a value inside it, so the page\'s two columns never split a row', () => {
+    // The page's list reads down the left column and then down the right; a row made of two block siblings could
+    // break between them. Every real card whose row stands in that list, and the fixture's, at its form's markup.
+    const cards = [...LIST_CARDS.map((c) => ({ ...c, shown: true })), card({ id: 'in-what' }), card({ id: 'in-traits', section: 'traits' })];
+    const entries = Object.fromEntries(cards.map((c) => [c.id, c.id === 'eive' ? 'Moisture=5.0=higher: wetter ground' : 'x\ny']));
+    for (const c of cards) {
+      const set = page([c], entries);
+      const rows = listRows(set, LIST_SECTIONS_ALL).filter((r) => r.section === 'what' || r.section === 'traits');
+      if (!rows.length) continue;
+      const s = listSpots([set], NO_PAGE, LIST_SECTIONS_ALL);
+      for (const html of [s.what, s.traits]) {
+        if (!html) continue;
+        const blocks = html.match(/<div id="ls-[^"]+" data-ls="[^"]+"><dt>[\s\S]*?<\/dt><dd>[\s\S]*?<\/dd><\/div>/g) ?? [];
+        // Nothing stands outside the rows, and each is one div holding one dt and one dd.
+        expect(blocks.join(''), c.id).toBe(html);
+        for (const b of blocks) { expect(b.match(/<dt>/g)?.length, c.id).toBe(1); expect(b.match(/<dd>/g)?.length, c.id).toBe(1); expect(b.slice(1)).not.toMatch(/<div|<p[ >]|<dl|<ul|<table/); }
+      }
+      expect((s.what + s.traits).match(/<dt>/g)?.length, c.id).toBe(rows.length);
+    }
+    // The growth form stands inside the page's own Life form row, as words in a line: no block of its own.
+    const g = LIST_CARDS.find((c) => c.id === 'growth-form')!;
+    const life = listSpots([page([{ ...g, shown: true }], { 'growth-form': 'climber' })], { lifeform: 'shrub', wildPhoto: false }, LIST_SECTIONS_ALL).life;
+    expect(life).not.toBe('');
+    expect(life).not.toMatch(/<div|<p[ >]|<dl|<dt|<dd|<ul|<li|<table/);
   });
 });
