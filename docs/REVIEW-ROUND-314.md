@@ -37,7 +37,8 @@ rule tests had not been run by hand. GitHub's checks refused it: r85q-source-tex
 text only fall in number) counted one in r314a, which read `+page.server.ts` for the line it wanted. That test is
 replaced by the mounted ones above, which is also what the fault called for: the fault was one the rule's answer
 did not show and the page did. GitHub's gate on 6ace40c2 also had two tests pass only on their retry in WebKit's
-third shard (r63v V2, r64f 5; neither reads a name): read in GATE-FAILURES.
+third shard (r63v V2, r64f 5; neither reads a name). The job's kept trace says why: the test server on the runner
+answered nothing for about 10 s, with both tests in that window (GATE-FAILURES holds the row and its figures).
 
 ## Checked
 
@@ -45,6 +46,22 @@ third shard (r63v V2, r64f 5; neither reads a name): read in GATE-FAILURES.
   suite by hand under the lease.
 - After the deploy: both pages read again on the live site (the title, the heading's line, the structured data),
   in this record's last section.
+
+## Passed, deployed and read on the live site
+
+- 8740ea1b: GitHub's checks and gate, strict pass, 18 jobs, no retry (the branch's run, and the checks run again on
+  main). On the PC before the deploy: svelte-check, 8,839 unit tests, and the smoke tier's 73 tests first time in
+  every engine.
+- Deployed 17 December 2026 at about 21:14 UTC from the clean copy as version
+  8c5cb96e-2631-43bc-9bcb-f38b77bc5d18 (cpu_ms 10000 as Cloudflare says it); live check 27 of 27.
+- Read on cultifolio.com at 21:15 UTC, each page at its plain address and again with a query that makes the server
+  draw it anew. *Lycium afrum*: the title is "Lycium afrum: habitat hardiness zone and climate", no line of English
+  names under the heading, the structured data's other names are its botanical synonyms alone, and the set-back
+  name is nowhere in the page's HTML. *Carpobrotus edulis*: "Carpobrotus edulis (Ice plant): …", the line under the
+  heading reads Ice plant · Common Sourfig · Edible Sourfig · Hottentot-fig, and the set-back name is nowhere in the
+  page's HTML. The search's rows for both, read after the index step's upload at 20:21 UTC, show neither name.
+- Seen and left for round 308, whose list of words is the reviewer's: "Hottentot-fig" stands fourth in
+  *Carpobrotus edulis*'s line.
 
 ## Not yet
 
