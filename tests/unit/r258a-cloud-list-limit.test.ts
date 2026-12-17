@@ -13,7 +13,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { handle } from '../../src/hooks.server';
 import { resetRateLimits, RATE } from '$lib/server/sync';
-import { cloudListKey, ROBOTS_TXT, CLOUD_NETWORKS } from '$lib/server/crawl-limit';
+import { cloudListKey, ROBOTS_TXT, LIMIT_TXT, CRAWLER_ONLY, CLOUD_NETWORKS } from '$lib/server/crawl-limit';
 import { GET } from '../../src/routes/robots.txt/+server';
 import { atWindowStart } from './helpers/window-start';
 import { readFileSync } from 'node:fs';
@@ -39,6 +39,8 @@ beforeEach(() => resetRateLimits());
 describe('r258a', () => {
   it('1: robots.txt is served from the text the limit reads', async () => {
     expect(await (await GET({} as never)).text()).toBe(ROBOTS_TXT);
+    // round 295: the limit reads that text less the lines for crawlers alone, and nothing else differs (r295a)
+    expect(LIMIT_TXT.split('\n')).toEqual(ROBOTS_TXT.split('\n').filter((l) => !(CRAWLER_ONLY as readonly string[]).includes(l)));
   });
   it('2: the key: kept-out addresses from a listed cloud network only', () => {
     expect(cloudListKey('/browse?r=ALA,ALU&view=map', 45102)).toBe('as45102');

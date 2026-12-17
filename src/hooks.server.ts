@@ -221,7 +221,8 @@ export const handle: Handle = async ({ event, resolve }) => {
     }
   }
   // Round 258: an address robots.txt keeps out, asked from a cloud provider's network, that no held copy answered: counted
-  // for the whole network, thirty a minute ($lib/server/crawl-limit says why and who meets it: no reader does).
+  // for the whole network, thirty a minute ($lib/server/crawl-limit says why and who meets it: no reader does). It reads
+  // the file less the lines for crawlers alone (round 295): a grower adding a plant through a VPN is never counted.
   if (!building) {
     const cloud = cloudListKey(path + (event.url.search || ''), (event.platform as { cf?: { asn?: unknown } } | undefined)?.cf?.asn ?? (event.request as (Request & { cf?: { asn?: unknown } }) | undefined)?.cf?.asn);
     if (cloud) {

@@ -27,7 +27,9 @@ describe('robots.txt (round 285)', () => {
     const gs = groups(ROBOTS_TXT);
     expect(gs.map((g) => g[0])).toEqual(['User-agent: *', 'User-agent: SemrushBot']);
     expect(gs[1]).toEqual(['User-agent: SemrushBot', 'Disallow: /']);
-    expect(gs[0]).toEqual(['User-agent: *', 'Allow: /', 'Disallow: /api/', 'Disallow: /browse/csv', 'Disallow: /browse?', 'Disallow: /region/*?', 'Disallow: /genus/*?', 'Disallow: /family/*?', 'Disallow: /group/*?', 'Disallow: /search?']);
+    expect(gs[0]).toEqual(['User-agent: *', 'Allow: /', 'Disallow: /api/', 'Disallow: /browse/csv', 'Disallow: /browse?', 'Disallow: /region/*?', 'Disallow: /genus/*?', 'Disallow: /family/*?', 'Disallow: /group/*?', 'Disallow: /search?',
+      // round 295: the forms for adding a plant or a batch with a query, for crawlers alone (r295a)
+      'Disallow: /plants/new?', 'Disallow: /propagation/new?']);
     expect(ROBOTS_TXT.trimEnd().split('\n').at(-1)).toBe('Sitemap: https://cultifolio.com/sitemap.xml');
   });
 

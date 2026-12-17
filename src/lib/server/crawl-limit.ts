@@ -13,14 +13,41 @@
  * iCloud Private Relay and similar services send readers from them.
  */
 
-/** The file, as served at /robots.txt. */
-export const ROBOTS_TXT =
-  'User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /browse/csv\nDisallow: /browse?\nDisallow: /region/*?\nDisallow: /genus/*?\nDisallow: /family/*?\nDisallow: /group/*?\nDisallow: /search?\n\n' +
+/** The rules for every crawler that the cloud networks' limit also reads: each keeps out an address no reader needs. */
+const EVERYONE =
+  'User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /browse/csv\nDisallow: /browse?\nDisallow: /region/*?\nDisallow: /genus/*?\nDisallow: /family/*?\nDisallow: /group/*?\nDisallow: /search?\n';
+
+/**
+ * Round 295 (17 December 2026): rules for crawlers alone, in the first group of the file as served, and never read by
+ * the cloud networks' limit (`cloudListKey`) or the check in front of the site (`edgeChecked`, `EDGE_CHECK_EXPRESSION`).
+ *
+ * Search Console's export of that day listed 6,932 pages "Excluded by noindex"; its first 1,000 were all the forms for
+ * adding a plant or a batch from a species page (`/plants/new?species=…&key=…`, `/propagation/new?species=…`), crawled
+ * from 27 October to 15 December. Every species page links to them, two addresses a species, about 145,000 in all; each
+ * answers 200 with `X-Robots-Tag: noindex` (the page hook's PRIVATE), so a crawler had to fetch each to learn it was not
+ * wanted, while 50,809 real pages waited at "Discovered - currently not indexed". The bare forms stay open, as /browse
+ * does.
+ *
+ * They are kept apart because a grower adds a plant from these very addresses, and some do so through a VPN on one of
+ * CLOUD_NETWORKS: under the limit's rules they would be counted with every scraper on that network. The owner's
+ * condition: a reader is never affected. So the limit reads `LIMIT_TXT`, the file less these lines.
+ */
+export const CRAWLER_ONLY = ['Disallow: /plants/new?', 'Disallow: /propagation/new?'] as const;
+
+/** The file's last groups: one crawler kept out of everything, and the sitemap. */
+const REST =
+  '\n' +
   // Round 285 (the owner's decision of 16 December 2026, D25): Semrush's crawler, which reads pages for its customers'
   // marketing reports and sends no reader, is kept out of everything. It keeps to robots.txt. Search engines and link
   // previews are under the group above.
   'User-agent: SemrushBot\nDisallow: /\n\n' +
   'Sitemap: https://cultifolio.com/sitemap.xml\n';
+
+/** The file, as served at /robots.txt: every crawler's rules, the crawler-only lines in the same group, then the rest. */
+export const ROBOTS_TXT = EVERYONE + CRAWLER_ONLY.map((l) => l + '\n').join('') + REST;
+
+/** What the cloud networks' limit reads: the file as served, less the crawler-only lines (round 295). */
+export const LIMIT_TXT = EVERYONE + REST;
 
 /** RFC 9309, section 2.2.2: the most specific (longest) matching rule decides; on a tie Allow wins; none matching allows. */
 export function allowed(txt: string, address: string): boolean {
@@ -76,7 +103,8 @@ export function cloudListKey(pathAndQuery: string, asn: unknown): string | null 
   if (typeof asn !== 'number' || !CLOUD_NETWORKS[asn]) return null;
   // /api/ has its own limits per route; the limit here is on rendered pages.
   if (pathAndQuery.startsWith('/api/')) return null;
-  return allowed(ROBOTS_TXT, pathAndQuery) ? null : `as${asn}`;
+  // LIMIT_TXT, not ROBOTS_TXT: a grower adding a plant from a species page through a VPN is never counted (round 295).
+  return allowed(LIMIT_TXT, pathAndQuery) ? null : `as${asn}`;
 }
 
 /** The answer once a network is over: said plainly, kept by nothing, and not for indexing. */
