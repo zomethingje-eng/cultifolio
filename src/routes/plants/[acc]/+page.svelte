@@ -1274,7 +1274,7 @@
     </div>
   {:else if heroHeld}
     <!-- The hero's room while the sheet is asked, unseen and out of the accessibility tree (round seventy-nine; `heroHeld`). -->
-    {#if heroKeptWords}<div class="hero sp kept" id="hero-kept"><button class="cred" type="button" onclick={addOwnPhoto}>{heroKeptWords} · add your own</button><p class="spcred"></p></div>{:else}<div class="hero sp hold" aria-hidden="true"></div>{/if}
+    {#if heroKeptWords}<div class="hero sp kept" id="hero-kept"><p class="keptline">{heroKeptWords}</p><button class="linkish keptadd" type="button" aria-label="{heroKeptWords} · add your own" onclick={addOwnPhoto}>add your own</button><p class="spcred"></p></div>{:else}<div class="hero sp hold" aria-hidden="true"></div>{/if}
   {/if}
   <PhotoTimeline acc={id} onadd={addOwnPhoto} />
   <div class="idcard" class:flat={!heroRoom}>
@@ -1394,7 +1394,7 @@
     <button class="btn" class:pri={a.status !== 'growing'} onclick={() => quick('note')}>Record…</button>
     <!-- Round 274b (UX-5 6.2, board 29): the species page is the row's last action, after the three verbs (it stood in the
          card's corner beside "···"); while the sheet is asked its room is held at the row's end, where it moves nothing. -->
-    {#if asSpecies && ref === 'ok'}<a class="btn" href="/species/{speciesHref}" id="species-link">{#if compared}Compare: <SpeciesName name={compared} />{:else}Species page{/if}</a>{:else if asSpecies && (ref === 'loading' || roomsHeld)}<span class="btn skelbtn" aria-hidden="true">{#if compared}Compare: <SpeciesName name={compared} />{:else}Species page{/if}</span>{/if}
+    {#if asSpecies && ref === 'ok'}<a class="btn" href="/species/{speciesHref}" id="species-link">{#if compared}Compare: <SpeciesName name={compared} />{:else}Species page{/if}</a>{:else if asSpecies && (ref === 'loading' || (roomsHeld && sheetLate))}<span class="btn skelbtn" aria-hidden="true">{#if compared}Compare: <SpeciesName name={compared} />{:else}Species page{/if}</span>{/if}
     <!-- Round 125 (MYPLANTS 31): Water and Record… lead; Move, Edit, Label and the rest are in the "···" menu, the kinds in Record…'s grid. -->
     {#if a.status === 'growing'}{#if confirmArchive}<span class="confirmrow"><span class="small muted" id="archive-why">Still yours, not growing (resting, or lent out): it comes off the growing list and can be marked growing again.</span><button class="btn" id="status-toggle" onclick={() => { confirmArchive = false; setStatus('archived'); }}>Yes, archive</button><button class="btn" type="button" onclick={() => (confirmArchive = false)}>Keep</button></span>{/if}{:else if a.status === 'archived'}<button class="btn" id="status-toggle" onclick={() => setStatus('growing')}>Mark growing</button>{/if}
   </div>
@@ -1501,7 +1501,7 @@
   <p class="nameref" id="name-ref">
         {#if asSpecies && ref === 'ok' && foundBy}<span id="found-by">{foundBy.how === 'merged' ? 'Its page was merged into' : olderLead(foundBy.how === 'filed' ? null : foundBy.how)} <a href="/species/{speciesHref}"><SpeciesName name={foundBy.name} /></a></span> <button class="linkish tap" type="button" id="file-under-older" onclick={fileUnderOlder} aria-disabled={refiling}>File it under <SpeciesName name={foundBy.name} /></button>
         {:else if asSpecies && ref === 'none' && olderLook?.state === 'older'}<span id="older-name-of">{#if olderLook.via}A name below it, <SpeciesName name={olderLook.via} />, is an older name of{:else if olderLook.gbif}GBIF's name for{:else if olderLook.filed}The reference files it under{:else}An older name of{/if} {#if olderLook.slug}<a href="/species/{olderLook.slug}"><SpeciesName name={olderLook.name} /></a>{:else}<SpeciesName name={olderLook.name} />{/if}</span> <button class="linkish tap" type="button" id="file-under-older" onclick={fileUnderOlder} aria-disabled={refiling}>File it under <SpeciesName name={olderLook.name} /></button>
-        {:else if asSpecies && ref === 'none'}<span id="name-not-in-reference">No species page under this name</span>{#if parseName(a.taxonName).epithet && !parseName(a.taxonName).qualifier}{#if olderLook?.state === 'asking'}{' '}<span class="muted" role="status">looking among older names…</span>{:else if olderLook?.state === 'none'}<span id="older-name-none" role="status">, nor is it an older name of one</span>{:else if olderLook?.state === 'unreached'}<span id="older-name-unreached" role="status">; the reference's search did not answer, so older names were not checked. <button class="linkish tap" type="button" onclick={lookOlder}>Try again</button></span>{:else}{' '}<button class="linkish tap" type="button" id="look-older" onclick={lookOlder} title="Sends this name to the reference's search, as the search box does">Is it an older name?</button>{/if}{/if}{:else if !a.taxonKey && asSpecies && ref === 'unreachable'}<NotChecked inline what="Name" why={`${refused ?? 'The species reference could not be reached from here just now'}, so whether it holds this name is not known. It is asked again when this page opens.`} />{/if}
+        {:else if asSpecies && ref === 'none'}<span id="name-not-in-reference">No species page under this name</span>{#if parseName(a.taxonName).epithet && !parseName(a.taxonName).qualifier}{#if olderLook?.state === 'asking'}.{' '}<span class="muted" role="status">Looking among older names…</span>{:else if olderLook?.state === 'none'}<span id="older-name-none" role="status">, nor is it an older name of one</span>{:else if olderLook?.state === 'unreached'}<span id="older-name-unreached" role="status">; the reference's search did not answer, so older names were not checked. <button class="linkish tap" type="button" onclick={lookOlder}>Try again</button></span>{:else}.{' '}<button class="linkish tap" type="button" id="look-older" onclick={lookOlder} title="Sends this name to the reference's search, as the search box does">Is it an older name?</button>{/if}{/if}{:else if !a.taxonKey && asSpecies && ref === 'unreachable'}<NotChecked inline what="Name" why={`${refused ?? 'The species reference could not be reached from here just now'}, so whether it holds this name is not known. It is asked again when this page opens.`} />{/if}
   </p>
   {/if}
   <!-- Round 280 (the layout-shift audit, 8): what the species sheet says of this plant's name and key arrives with the
@@ -1835,7 +1835,7 @@
   .vern .kind { font-family: var(--ui); font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--cool); }
   .vern .place { font-weight: 600; color: var(--ink); }
   /* Round 316: the sheet's words about the name, first of the held notices, in the name line's voice. */
-  .nameref { font-size: var(--fs-md); color: var(--ink2); margin: 0 0 10px; }
+  .nameref { font-size: var(--fs-md); color: var(--ink2); margin: 14px 0 10px; } /* the gap above is the steps row's and the verbs row's own (.setup, .quickbar: 14px; theme.css has no spacing token) */
   /* Round 316 (D78): one line whatever it says, at every width. */
   .payroom { margin: 0 0 10px; height: 1.5em; line-height: 1.5em; font-size: var(--fs-sm); color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .idcard .pills:empty { display: none; }
@@ -1981,7 +1981,8 @@
   .hero.sp .cred { top: auto; bottom: 32px; } /* on the photograph's foot, above the credit's line */
   /* Round 316: the kept room, its line muted and centred, the button the photograph's credit is. */
   .hero.kept { display: flex; flex-direction: column; justify-content: center; align-items: center; }
-  .hero.kept .cred { position: static; max-width: 90%; text-align: center; color: var(--ink3); background: transparent; }
+  .hero.kept .keptline { margin: 0; max-width: 90%; text-align: center; font-size: var(--fs-xs); color: var(--ink3); }
+  .hero.kept .keptadd { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); min-width: var(--tap); font-size: var(--fs-xs); } /* on its own line under the words, at every width */
   .hero.kept .spcred { position: absolute; bottom: 0; }
   .monthcard { margin: 14px 0; padding: 14px 16px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--field); }
   .monthcard h2 { margin: 0; font-size: var(--fs-lg); }
