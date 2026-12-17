@@ -108,11 +108,13 @@ describe('r297d 3: what the page asks for', () => {
 });
 
 describe('r297d 4: the UX-4 hand-off\'s file of its own', () => {
-  it('empty, and joined to the cards and the readers', () => {
-    expect(LIST_CARDS_UX4).toEqual([]);
-    expect(LIST_READERS_UX4).toEqual([]);
-    expect(LIST_CARDS.map((c) => c.id)).toEqual(['seed-dormancy']);
-    expect(LIST_READERS.map((r) => r.id)).toEqual(['seed-dormancy']);
+  // Round 301 fills it: the four maps' cards, none shown, and their readers (by place), each joined once.
+  it('joined to the cards and the readers, once each', () => {
+    const ux4 = ['soil-temperature', 'rock-usgs', 'rock-egdi', 'rock-ultramafic'];
+    expect(LIST_CARDS_UX4.map((c) => c.id)).toEqual(ux4);
+    expect(LIST_READERS_UX4.map((r) => r.id)).toEqual(ux4);
+    expect(LIST_CARDS.map((c) => c.id)).toEqual(['seed-dormancy', ...ux4]);
+    expect(LIST_READERS.map((r) => r.id)).toEqual(['seed-dormancy', ...ux4]);
     expect(LIST_CARDS.filter((c) => c.shown)).toEqual([]);
   });
 });

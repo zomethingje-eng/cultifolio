@@ -1,0 +1,231 @@
+/**
+ * Round 301: `--fill ground`'s run (scripts/ground/fill.ts, src/lib/dossier/ground-fill.ts) and the maps' readers
+ * (scripts/ground/maps.ts, proj.ts), on small made-up files. Proves:
+ * 1. a page takes figures only where the climate derived for it is the page's (round 283's rule), and is otherwise "not
+ *    asked" with its reason; the tally file is a header naming each map, then one line a page; no page is written;
+ * 2. round 300's file of records with rounded coordinates is joined on the GBIF id, and a record's own flag holds too;
+ * 3. the run's last line counts the pages tallied, each source's lines and the pages left, by why;
+ * 4. the projections give EPSG's own worked example (LAEA Europe) and their origins;
+ * 5. a shapefile's polygons are read with their holes, a point in a hole is outside, and the one-degree index finds them;
+ * 6. a prepared raster is read by its header, and a file of the wrong size is refused;
+ * 7. the climate tells the fill the cells it rests on, the ones its tally counts, and places a point on them as it does;
+ * 8. the USGS raster's scanline fill sets exactly the pixels whose centres the even-odd rule puts inside, holes left out,
+ *    and a later polygon never takes a pixel an earlier one holds;
+ * 9. the shards' entries: the words, nothing where a source has no line (none), 1 where the page was not read or has no
+ *    figures (not asked), the counts adding up to the index; a reader read by place refuses to be read by name.
+ *
+ * On 27396b7d (round 301's base): FAILED (no scripts/ground/).
+ */
+import { describe, expect, it } from 'vitest';
+import { mkdtempSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { groundRun, loadRounded, readTally, type GroundReader } from '../../scripts/ground/fill';
+import { albersUsgs, laeaEurope } from '../../scripts/ground/proj';
+import { polygonsOf, insidePoly, hitMapOf, soilLayer, egdiMap } from '../../scripts/ground/maps';
+import { rockTally, OFF_MAP, type RockMap } from '../../src/lib/dossier/ground';
+import { groundWhy } from '../../src/lib/dossier/ground-fill';
+import { makeClimateProvider } from '../../src/lib/climate/provider';
+import { fillPolygon, type Grid } from '../../scripts/ground/rasterise';
+import { groundLoaded, GROUND_LIST_READERS } from '../../scripts/ground/shards';
+import { GROUND_CARDS } from '../../src/lib/dossier/list-cards-ux4';
+import type { GridSource } from '../../src/lib/climate/source';
+
+const dir = () => mkdtempSync(join(tmpdir(), 'r301b-'));
+const climate = (cells: number, records: number, cell = '10:10') => ({ status: 'ok', cells, records, cell }) as never;
+
+// West of 0 limestone (1), east shale (2).
+const halves: RockMap = { at: (_lat, lon) => (lon < 0 ? 1 : 2), name: (c) => ['', 'Limestone', 'Shale'][c] };
+const rockReader: GroundReader = { id: 'rock-usgs', label: 'made-up halves', names: halves, read: (i, l) => { (l.rock ??= {})['rock-usgs'] = rockTally(i, halves); } };
+
+describe('r301b 1: the run', () => {
+  it('tallies a page whose derived climate is the page\'s, and leaves the others with their reason', () => {
+    const d = dir(), tally = join(d, 't.jsonl');
+    const run = groundRun({ readers: [rockReader], rounded: new Set(), tally, day: '2026-12-17' });
+    const pts = (n: number, lon: number) => Array.from({ length: n }, (_, i) => ({ lat: 0, lon, key: 100 + i + (lon < 0 ? 0 : 50), rounded: false, cell: `c${i}${lon < 0 ? 'w' : 'e'}` }));
+    run.sink({ page: 'g1', cells: ['c0w', 'c1w', 'c2w', 'c0e'], points: [...pts(3, -1), ...pts(1, 1)] });
+    expect(run.take('g1', { climate: climate(4, 4) }, climate(4, 4)).why).toBeUndefined();
+    run.sink({ page: 'g2', cells: ['a'], points: [] });
+    expect(run.take('g2', { climate: climate(4, 4) }, climate(5, 4)).why).toBe('cells differ');
+    expect(run.take('g3', { climate: climate(4, 4) }, climate(4, 4)).why).toBe('not derived'); // the build gave no cells
+    expect(run.take('k4', null, undefined).why).toBe('no climate');
+    const t = readTally(tally);
+    expect(t.head).toEqual({ v: 1, day: '2026-12-17', maps: { 'rock-usgs': 'made-up halves' }, rounded: 0 });
+    expect(t.lines.map((l) => l.key)).toEqual(['g1', 'g2', 'g3', 'k4']);
+    expect(t.lines[0].rock!['rock-usgs']).toEqual({ places: 4, rounded: 0, by: [[1, 3], [2, 1]], notMapped: 0, offMap: 0 });
+    expect(run.end()).toBe('--fill ground: 4 pages read, 1 tallied; lines: rock-usgs 1; left without figures: 1 no climate, 1 not derived, 1 cells differ.');
+  });
+  it('follows round 283\'s checks in their order', () => {
+    expect(groundWhy({ climate: { status: 'ok', coarse: true } as never }, climate(1, 1), true)).toBe('coarse');
+    expect(groundWhy({ climate: climate(4, 4) }, climate(4, 5), true)).toBe('records differ');
+    expect(groundWhy({ climate: climate(4, 4) }, climate(4, 4, '1:1'), true)).toBe('typical cell differs');
+    expect(groundWhy({ climate: climate(4, 4) }, climate(4, 4), true)).toBeNull();
+  });
+});
+
+describe('r301b 2: rounded coordinates', () => {
+  it('reads round 300\'s file by its first field, a header allowed, and refuses a line with no id', () => {
+    const d = dir();
+    writeFileSync(join(d, 'a.tsv'), 'gbifID\tpage\tfield\n101\tg1\tdataGeneralizations\n102\tg1\tinformationWithheld\n');
+    expect([...loadRounded(join(d, 'a.tsv'))]).toEqual([101, 102]);
+    writeFileSync(join(d, 'b.csv'), '101,g1\nx,g2\n');
+    expect(() => loadRounded(join(d, 'b.csv'))).toThrow(/does not begin with a GBIF id/);
+  });
+  it('leaves out a record the file names, and one whose own record says so', () => {
+    const d = dir(), tally = join(d, 't.jsonl');
+    const run = groundRun({ readers: [rockReader], rounded: new Set([1]), tally, day: '2026-12-17' });
+    run.sink({ page: 'g1', cells: ['a', 'b', 'c'], points: [{ lat: 0, lon: -1, key: 1, rounded: false, cell: 'a' }, { lat: 0, lon: -1, key: 2, rounded: true, search: true, cell: 'b' }, { lat: 0, lon: 1, key: 3, rounded: false, cell: 'c' }] });
+    const line = run.take('g1', { climate: climate(3, 3) }, climate(3, 3));
+    expect(line.rock!['rock-usgs']).toEqual({ places: 1, rounded: 2, by: [[2, 1]], notMapped: 0, offMap: 0 });
+    // Which path each record took, and how its rounding was known: said on the line for the dry run's record.
+    expect(line.via).toEqual({ search: 1, download: 2, ownField: 1, fromFile: 1 });
+    expect(JSON.parse(readFileSync(tally, 'utf8').split('\n')[0]).rounded).toBe(1);
+  });
+});
+
+describe('r301b 4: the projections', () => {
+  it('gives EPSG\'s worked example for LAEA Europe and each origin', () => {
+    const [x, y] = laeaEurope(50, 5); // EPSG Guidance Note 7-2, 1.3.11: 3962799.45 m E, 2999718.85 m N
+    expect(x).toBeCloseTo(3962799.45, 1);
+    expect(y).toBeCloseTo(2999718.85, 1);
+    expect(laeaEurope(52, 10).map((v) => Math.round(v))).toEqual([4321000, 3210000]);
+    expect(albersUsgs(23, -96).map((v) => Math.abs(Math.round(v)))).toEqual([0, 0]);
+    const [ax] = albersUsgs(40, -90);
+    expect(ax).toBeGreaterThan(0);
+  });
+});
+
+/** A one-record shapefile of polygons: a ring and, inside it, a hole. */
+function shp(rings: Array<Array<[number, number]>>): Buffer {
+  const pts = rings.flat(), parts = rings.length;
+  const content = 44 + 4 * parts + 16 * pts.length;
+  const b = Buffer.alloc(100 + 8 + content);
+  b.writeInt32BE(9994, 0); b.writeInt32BE((100 + 8 + content) / 2, 24); b.writeInt32LE(1000, 28); b.writeInt32LE(5, 32);
+  b.writeInt32BE(1, 100); b.writeInt32BE(content / 2, 104);
+  const o = 108, xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  b.writeInt32LE(5, o); [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].forEach((v, i) => b.writeDoubleLE(v, o + 4 + 8 * i));
+  b.writeInt32LE(parts, o + 36); b.writeInt32LE(pts.length, o + 40);
+  let start = 0;
+  rings.forEach((r, i) => { b.writeInt32LE(start, o + 44 + 4 * i); start += r.length; });
+  pts.forEach(([x, y], i) => { b.writeDoubleLE(x, o + 44 + 4 * parts + 16 * i); b.writeDoubleLE(y, o + 44 + 4 * parts + 16 * i + 8); });
+  return b;
+}
+
+describe('r301b 5: polygons', () => {
+  const polys = polygonsOf(shp([[[-80, 10], [-80, 14], [-76, 14], [-76, 10], [-80, 10]], [[-79, 11], [-77, 11], [-77, 13], [-79, 13], [-79, 11]]]));
+  it('reads the rings and keeps a hole a hole', () => {
+    expect(polys).toHaveLength(1);
+    expect(insidePoly(polys[0], -79.5, 10.5)).toBe(true);
+    expect(insidePoly(polys[0], -78, 12)).toBe(false);
+    expect(insidePoly(polys[0], -70, 12)).toBe(false);
+  });
+  it('finds a polygon from any of the squares it covers', () => {
+    // The cover is given, never read off the polygons' box (the coordinator, 17 December).
+    const m = hitMapOf(polys, (_lat, lon) => lon < -77.5);
+    expect([m.hit(13.5, -76.5), m.hit(12, -78), m.hit(0, 0)]).toEqual([true, false, false]);
+    expect([m.covers!(12, -78), m.covers!(13.5, -76.5)]).toEqual([true, false]);
+  });
+});
+
+describe('r301b 6: prepared rasters', () => {
+  it('reads the soil grid by its header, the sea as no value, and refuses a file of the wrong size', () => {
+    const d = dir();
+    const h = { v: 1, cell: 0.05, cols: 7200, rows: 3600, north: 90, west: -180, scale: 0.1, nodata: -32768, built: '2026-12-17T00:00:00Z', source: { file: 'SBIO6.tif', sha256: 'd7676f0c'.padEnd(64, '0') } };
+    writeFileSync(join(d, 'soiltemp-005.json'), JSON.stringify(h));
+    const b = Buffer.alloc(7200 * 3600 * 2);
+    b.writeInt16LE(-123, (10 * 7200 + 20) * 2);
+    b.writeInt16LE(-32768, (10 * 7200 + 21) * 2);
+    writeFileSync(join(d, 'soiltemp-005.i16'), b);
+    const l = soilLayer(d)!;
+    expect(l.at(10, 20)).toBeCloseTo(-12.3, 6);
+    expect(l.at(10, 21)).toBeNull();
+    expect(l.at(-1, 0)).toBeNull();
+    writeFileSync(join(d, 'soiltemp-005.i16'), Buffer.alloc(10));
+    expect(() => soilLayer(d)).toThrow(/not 51840000/);
+    expect(soilLayer(join(d, 'none'))).toBeNull();
+  });
+  it('reads the EGDI raster, its gaps off the map and water not mapped', () => {
+    const d = dir();
+    mkdirSync(d, { recursive: true });
+    // Two by two pixels of 1 km from the LAEA origin's north-west: classes 3 (a rock), 9 (water), 0 (a gap), 3.
+    const [x, y] = laeaEurope(52, 10);
+    writeFileSync(join(d, 'egdi-250m.json'), JSON.stringify({ v: 1, cols: 2, rows: 2, x0: x - 1000, y0: y + 1000, res: 1000, built: '2026-12-17', source: { file: 'egdi.tif', sha256: 'c'.repeat(64) }, classes: { 3: 'granite', 9: 'water body' }, notRock: [9] }));
+    writeFileSync(join(d, 'egdi-250m.u8'), Buffer.from([3, 9, 0, 3]));
+    const m = egdiMap(d)!;
+    expect(m.at(52.004, 9.995)).toBe(3); // north-west pixel
+    expect(m.at(52.004, 10.005)).toBe(0); // north-east: water, not mapped
+    expect(m.at(51.996, 9.995)).toBe(OFF_MAP); // south-west: a gap
+    expect(m.at(40, 10)).toBe(OFF_MAP); // off the raster
+    expect(m.name(3)).toBe('granite');
+  });
+});
+
+describe('r301b 7: the climate hands over its cells', () => {
+  // Round 277's grid of land cells (every layer 10, elevation 100).
+  const header = { v: 1, built: 'test', cell: 0.05, cols: 7200, rows: 3600, north: 90, west: -180, nodata: -32768, bytesPerValue: 2, sources: [], layers: [...['tasmax', 'tasmin', 'tas', 'pr'].flatMap((v) => Array.from({ length: 12 }, (_, i) => ({ id: `${v}_${String(i + 1).padStart(2, '0')}`, var: v, month: i + 1, scale: 0.1, offset: 0, unit: '' }))), { id: 'elev', var: 'elev', scale: 1, offset: 0, unit: 'm' }] } as const;
+  const buf = () => { const b = new ArrayBuffer(header.layers.length * 2); const dv = new DataView(b); header.layers.forEach((_l, i) => dv.setInt16(i * 2, 100, true)); return b; };
+  const grid: GridSource = { header: async () => header as never, cell: async (lat: number, lon: number) => { const row = Math.floor((90 - lat) / 0.05), col = Math.floor((lon + 180) / 0.05); return { id: `${row}:${col}`, buf: buf() }; } } as never;
+  it('gives the cells the climate counts, and the rule that places a point on them', async () => {
+    const p = makeClimateProvider({ grid, fetcher: (async () => { throw new Error('no network'); }) as never, noExtremes: true });
+    let got: { cells: string[]; at: string } | null = null;
+    const c = await p.envelope([[20.01, -99.99], [20.02, -99.98], [20.11, -99.99], [20.21, -99.99]], { onUsed: (cells, cellOf) => { got = { cells, at: cellOf(20.02, -99.98) }; } });
+    expect(c.status).toBe('ok');
+    if (c.status !== 'ok' || !got) throw new Error('no cells handed over');
+    const g = got as { cells: string[]; at: string };
+    expect(g.cells).toHaveLength(c.cells);
+    expect(new Set(g.cells).size).toBe(c.cells);
+    expect(g.cells).toContain(g.at);
+    expect(g.at).toBe(`${Math.floor((90 - 20.02) / 0.05)}:${Math.floor((-99.98 + 180) / 0.05)}`);
+  });
+});
+
+describe('r301b 8: the scanline fill', () => {
+  // An irregular ring with a hole, drawn on 1 m pixels from (0, 40) to (40, 0).
+  const outer: Array<[number, number]> = [[2.3, 3.1], [37.2, 5.7], [30.4, 21.9], [38.6, 36.2], [6.1, 33.3], [12.7, 18.4], [2.3, 3.1]];
+  const hole: Array<[number, number]> = [[15.2, 8.4], [25.9, 9.1], [20.3, 16.8], [15.2, 8.4]];
+  const xy = [...outer, ...hole].flat();
+  const starts = [0, outer.length];
+  it('sets the pixels whose centres are inside, and no other', () => {
+    const g: Grid = { cols: 40, rows: 40, x0: 0, y0: 40, res: 1, px: new Uint16Array(1600) };
+    const set = fillPolygon(g, starts, xy, 7);
+    const poly = { box: [0, 0, 40, 40] as [number, number, number, number], starts: [...starts, outer.length + hole.length], xy: Float64Array.from(xy) };
+    let inside = 0;
+    for (let r = 0; r < 40; r++) for (let c = 0; c < 40; c++) {
+      const want = insidePoly(poly, c + 0.5, 40 - (r + 0.5));
+      if (want) inside++;
+      expect(g.px[r * 40 + c], `pixel ${r}, ${c}`).toBe(want ? 7 : 0);
+    }
+    expect(set).toBe(inside);
+    expect(g.px[(40 - 12) * 40 + 20]).toBe(0); // in the hole
+  });
+  it('keeps the first polygon where a second covers it', () => {
+    const g: Grid = { cols: 10, rows: 10, x0: 0, y0: 10, res: 1, px: new Uint16Array(100) };
+    expect(fillPolygon(g, [0], [0, 0, 5, 0, 5, 10, 0, 10, 0, 0], 1)).toBe(50);
+    expect(fillPolygon(g, [0], [3, 0, 10, 0, 10, 10, 3, 10, 3, 0], 2)).toBe(50);
+    expect([g.px[4], g.px[5]]).toEqual([1, 2]);
+  });
+});
+
+describe('r301b 9: the shards\' entries', () => {
+  const ds = GROUND_CARDS.map((card) => ({ card, reader: GROUND_LIST_READERS.find((r) => r.id === card.id)! }));
+  it('words, none and not asked, for every page of the index', () => {
+    const lines = [
+      { key: 'g1', soil: { places: 5, p10: -3, p50: -1, p90: 2 }, rock: { 'rock-usgs': { places: 5, rounded: 0, by: [[1, 4], [2, 1]] as Array<[number, number]>, notMapped: 0, offMap: 0 }, 'rock-egdi': { places: 5, rounded: 0, by: [], notMapped: 0, offMap: 5 } }, hit: { 'rock-ultramafic': { records: 9, hits: 0, rounded: 0 } } },
+      { key: 'k2', why: 'coarse' as const }
+    ];
+    const loaded = groundLoaded(ds, lines, { 'rock-usgs': halves, 'rock-egdi': halves }, [{ key: 'g1' }, { key: 'k2' }, { key: 'g3' }]);
+    const by = Object.fromEntries(loaded.map((l) => [l.id, l]));
+    expect(by['soil-temperature'].entries.get('g1')).toBe('median \u22121.0 °C across its 5 places · 10th to 90th percentile \u22123.0 to 2.0 °C\tmedian 30.2 °F across its 5 places · 10th to 90th percentile 26.6 to 35.6 °F');
+    expect(by['rock-usgs'].entries.get('g1')).toBe('Of its 5 places on the map: limestone under 4. 1 other rock type under the rest\tlimestone under 4 of 5 places');
+    expect(by['rock-egdi'].entries.get('g1')).toBe(20); // every place off the map: not asked, outside
+    expect(by['rock-ultramafic'].entries.has('g1')).toBe(false); // read, no record over the floor: nothing drawn
+    for (const l of loaded) {
+      expect(l.entries.get('k2'), l.id).toBe(22);
+      expect(l.entries.get('g3'), l.id).toBe(1);
+      expect(l.count.taken + l.count.none + l.count.notAsked + l.count.notMatched, l.id).toBe(3);
+    }
+  });
+  it('a reader by place is never read by name', () => {
+    expect(() => GROUND_LIST_READERS[0].rows('x')).toThrow(/read by place/);
+  });
+});

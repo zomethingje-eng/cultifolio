@@ -275,6 +275,8 @@ export function makeClimateProvider(o: ProviderOptions): ClimateProvider {
       // Round 277 (UX-4's 112): the same cells by the ecoregion each centre falls in, so the two counts are in one unit and
       // sum to `cells`. Only here: a climate of areas placed to within 30 km (`coarse`) or of one point is not tallied.
       const ecoregions = o.ecoregions ? { ...tallyEcoregions(used.map((c) => c.id), o.ecoregions), map: o.ecoregions.label } : undefined;
+      // Round 301: the same cells to the maps' fill (`ground.ts`), with the rule that places a point on them.
+      opts?.onUsed?.(used.map((c) => c.id), (lat, lon) => cellOf(h, lat, lon).id);
       return { status: 'ok', cells: used.length, records, cell: typical.id, ...(points.some((p) => p[2]) ? { admitted, ...(edge.length ? { edge } : {}) } : {}), at: { lat: +typical.lat.toFixed(3), lon: +typical.lon.toFixed(3) }, months, p10, p90, annualRain, extremes, extremesStatus, ...(hemispheres ? { hemispheres } : {}), ...(sea ? { seaCells: sea } : {}), landFraction: r2(landFraction), ...spreadOf(used), ...(ecoregions ? { ecoregions } : {}), src };
     },
     async coarse(points): Promise<Climate> {

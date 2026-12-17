@@ -46,7 +46,7 @@ import { viaSource, type RangeVia } from './range-via';
 import { ownNames, isOwnName, canonicalOf, type OwnNames } from './own-names';
 import { canonicalOfKew, sameTypeLabel, type SameTypeName } from './kew-rows';
 import { kewItemUrl, kewAskable, kewItemsOf, entityUrl } from './batch';
-import { regionsOf, readRecords, rangeTest, admissionRecord, apiDatasetsOf, ownShown, COMMONS_BELOW, commonsNotAsked, commonsNameCheck, kewIdOfPageKey, wideRangeWords, drawnLandOf, extremesUpstream, withPlace, withCoarse, defaultWords, noPlacedWords, extraOccurrences, extraKeyWords, noClimate, INAT_LEFT_TO_FILL, INAT_SETS_LEFT, type BuildResult, type SkippableSource, type ClimateProvider } from './build';
+import { regionsOf, readRecords, rangeTest, admissionRecord, apiDatasetsOf, ownShown, COMMONS_BELOW, commonsNotAsked, commonsNameCheck, kewIdOfPageKey, wideRangeWords, drawnLandOf, extremesUpstream, withPlace, withCoarse, defaultWords, noPlacedWords, extraOccurrences, extraKeyWords, noClimate, INAT_LEFT_TO_FILL, INAT_SETS_LEFT, type BuildResult, type BuildOptions, type EnvelopeOptions, type SkippableSource, type ClimateProvider } from './build';
 import { institutionWords, type PlaceIndex } from './clean';
 import type { ExtraKey, NoKeyLine } from './extra-keys';
 import type { Climate } from './schema';
@@ -82,6 +82,8 @@ export interface KewSpecies {
 }
 
 export interface KewBuildOptions {
+  /** Round 301: the maps' fill, told the cells and the records in them (`BuildOptions.ground`). */
+  ground?: BuildOptions['ground'];
   fetcher: JsonFetcher;
   builtBy: 'node' | 'worker';
   now?: () => Date;
@@ -357,7 +359,13 @@ export async function buildKewDossier(k: KewSpecies, o: KewBuildOptions): Promis
     // A cultigen has no wild habitat (round eighty-six; review D's D1), as for a page with a GBIF key: read from Kew's area text.
     else if (cultigenOf(k.area)) climate = { status: 'none', detail: cultigenClimateWhy(cultigenOf(k.area)!) };
     else if (!verified || !boxes.length) climate = { status: 'none', detail: !verified ? 'native range not verified: no WCVP distribution with native status for this name, so records cannot be told from cultivation and no habitat climate is derived' : wideRangeWords(native) };
-    else if (r.forClimate.length) climate = await withCoarse(withPlace(await (o.climate ?? noClimate).envelope(r.forClimate, drawnLandOf(native, o.regions)), o.regions), r.forCoarse, o);
+    else if (r.forClimate.length) {
+      // Round 301: the maps' fill is told the cells the climate rests on and the records in them (`o.ground`).
+      const land = drawnLandOf(native, o.regions);
+      const sink = o.ground;
+      const eo: EnvelopeOptions | undefined = sink ? { ...land, onUsed: (cells, cellOf) => sink({ page: pageId, cells, points: r.forClimate.map(([lat, lon], i) => ({ lat, lon, key: r.forClimateRec[i].key, rounded: r.forClimateRec[i].rounded, search: r.forClimateRec[i].search, cell: cellOf(lat, lon) })) }) } : land;
+      climate = await withCoarse(withPlace(await (o.climate ?? noClimate).envelope(r.forClimate, eo), o.regions), r.forCoarse, o);
+    }
     else if (r.allPts.length) climate = await withCoarse({ status: 'none', detail: noPlacedWords(r.nInRangeRecords, r.allPts.length) }, r.forCoarse, o);
     else climate = { status: 'none', detail: 'no georeferenced record inside the range' };
     // Extremes beyond a lapse correction's reach, or whose nights and the habitat's months disagree, are set aside too, and the record says why (round eighty, A; round eighty-four's words, `lapseCause`).

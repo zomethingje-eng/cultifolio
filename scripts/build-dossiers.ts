@@ -324,6 +324,7 @@ import { fillBhl, bhlLine, BHL_DAY_BUDGET } from '../src/lib/dossier/bhl';
 import { carryLinks, carryTitleLiterature } from '../src/lib/dossier/links-carry';
 import { fileEcoregionSource } from '../src/lib/climate/ecoregion-file';
 import { ecoregionFillOf, ecoFillCounts, ecoFillLine } from '../src/lib/dossier/ecoregion-fill';
+import { groundReaders, groundRun, loadRounded, type GroundRun } from './ground/fill';
 /** This checkout's folder: the builder's code, whose content the index's stamp holds (round eighty-one). */
 const CODE_ROOT = fileURLToPath(new URL('..', import.meta.url));
 // @ts-ignore a plain .mjs module, shared with scripts/corpus-step.mjs, with no declarations
@@ -460,7 +461,14 @@ const fill = (() => { const i = args.indexOf('--fill'); return i >= 0 ? args[i +
  * or answer written), writing only `climate.ecoregions`, and only where the derived climate is the page's.
  */
 const ecoFill = fill === 'ecoregions';
-const dryRun = args.includes('--dry-run') || ecoFill;
+/**
+ * `--fill ground` (round 301; `scripts/ground/fill.ts`): the maps under each page's places, from the same derivation as
+ * round 283's fill, written to one tally file (`--tally <file>`, default ground-tally.jsonl) and to no page.
+ */
+const groundFill = fill === 'ground';
+/** The fills that derive each page as the dry run does and write no dry-run list. */
+const derivedFill = ecoFill || groundFill;
+const dryRun = args.includes('--dry-run') || derivedFill;
 const rederive = args.includes('--rederive') || offline;
 /**
  * `--keys <file>`: the species of a list rebuilt online by backbone key, one key a line, a name after it optional ("9476326"
@@ -3099,7 +3107,7 @@ async function main() {
   if (fill === 'bhl') return fillBhlStep();
   if (fill === 'types') return fillTypesStep();
   if (fill === 'commons-record') return fillCommonsRecordStep();
-  if (fill && !ecoFill) throw new Error(`--fill ${fill}: ecoregions, commons-record, openalex, inat, inat-ids, inat-restore, inat-urls, wikidata, wikidata-names, gbif, gbif-open, gbif-licence, gbif-basis, commons, commons-kind, summaries, range-source, kew-links, kew-names, kew-why, gbif-infra, gbif-media-day, cultigens, sources, credits, flowering-gbif, elsewhere, kew-published, bhl, types, summary-leads (summary-revisions) or genus`);
+  if (fill && !derivedFill) throw new Error(`--fill ${fill}: ecoregions, ground, commons-record, openalex, inat, inat-ids, inat-restore, inat-urls, wikidata, wikidata-names, gbif, gbif-open, gbif-licence, gbif-basis, commons, commons-kind, summaries, range-source, kew-links, kew-names, kew-why, gbif-infra, gbif-media-day, cultigens, sources, credits, flowering-gbif, elsewhere, kew-published, bhl, types, summary-leads (summary-revisions) or genus`);
   if (args.includes('--list-rebuild')) return listRebuild();
   if (args.includes('--list-extra-keys')) return listExtraKeysStep();
   // Round eighty (A): the default points from the dossiers on disk, and the pages that hold one, for --keys.
@@ -3379,6 +3387,7 @@ async function main() {
     // at all: a POWER cell its cache lacks and a species the download leaves to GBIF's API are said as not read offline.
     // Round 283: the fill needs the grid and the ecoregion grid beside it; it is the dry run's derivation, so its rules too.
     if (ecoFill && (!offline || !bulkDir || !gridDir || upload || args.includes('--walk') || args.some((x) => x.startsWith('--offline-ask')) || !climateEcoMap)) { console.error(`--fill ecoregions derives each page as the dry run does, sends nothing and writes only its tally: run it as npm run dossier -- --fill ecoregions --offline --bulk bulk --grid climate [--keys <file>] (no --walk, no --upload, no --offline-ask)${gridDir && !climateEcoMap ? `; no ecoregion grid: ${bulkDir ?? '<bulk>'}/ecoregions/ecoregions-005.u16 (scripts/ecoregion-grid.ts), or --ecoregions <dir>` : ''}`); process.exit(2); }
+    if (groundFill && (!offline || !bulkDir || !gridDir || upload || args.includes('--walk') || args.some((x) => x.startsWith('--offline-ask')))) { console.error('--fill ground derives each page as the dry run does, sends nothing and writes only its tally file: run it as npm run dossier -- --fill ground --offline --bulk bulk --grid climate [--rounded <round 300 file>] [--tally <file>] [--keys <file>] (no --walk, no --upload, no --offline-ask)'); process.exit(2); }
     if (dryRun && (!offline || !bulkDir || upload || args.includes('--walk'))) { console.error('--dry-run derives as the walk does and writes nothing: run it as npm run dossier -- --dry-run --offline --bulk bulk [--grid climate] [--keys <file>] [--shapes-before <file>] (no --walk, no --upload)'); process.exit(2); }
     let file = keysFile ?? args.find((a) => !a.startsWith('--'));
     // Several files of lines at once (round eighty-one, review B8): `--keys a.txt,b.txt` builds the pages of both in one
@@ -3660,14 +3669,33 @@ async function main() {
   if (dryRun && !policyBefore) { console.error(`--policy-before: one of ${Object.keys(POLICIES).join(', ')}`); process.exit(2); }
   // The walk reports its changes as the dry run does (round eighty-eight, 2): offline, with the shapes, by the rule before.
   const walkReport = !dryRun && offline && !!walkSince && args.includes('--walk');
-  const beforeRegions = ((dryRun && !ecoFill) || walkReport) && regions ? regionTester(shapesBefore ? (JSON.parse(readFileSync(shapesBefore, 'utf8')) as ShapesFile) : (JSON.parse(readFileSync(SHAPES_FILE, 'utf8')) as ShapesFile), policyBefore) : undefined;
+  const beforeRegions = ((dryRun && !derivedFill) || walkReport) && regions ? regionTester(shapesBefore ? (JSON.parse(readFileSync(shapesBefore, 'utf8')) as ShapesFile) : (JSON.parse(readFileSync(SHAPES_FILE, 'utf8')) as ShapesFile), policyBefore) : undefined;
   // Round 277's trial file is removed when a dry run starts (the reviewer, 15 December: it was only ever appended to), and
   // written only where a page's ecoregions are derived, so a run with no grid leaves none (r86r: a dry run writes nothing
   // but its own lists). A dry run sends nothing: --offline-ask is refused with it, above.
-  if (dryRun && !ecoFill) rmSync('dry-run-ecoregions.jsonl', { force: true });
+  if (dryRun && !derivedFill) rmSync('dry-run-ecoregions.jsonl', { force: true });
   if (ecoFill) console.log(`  --fill ecoregions: each page derived as the dry run derives it (nothing sent, no cache written); its tally (${climateEcoMap}) written only where the derived climate's cells, records and typical cell are the page's`);
   const ecoCounts = ecoFillCounts();
-  if (dryRun && !ecoFill) console.log(`  dry run: nothing is written; each record is tested by rule ${RANGE_RULE} and by rule ${policyBefore.rule}${policyBefore === POLICY_BEFORE ? ', the one live,' : ''} on ${shapesBefore ? `${shapesBefore} (shapes rule ${beforeRegions?.rule ?? 'none'})` : `this shapes file${policyBefore === POLICY_BEFORE ? " (the shapes are the same; only how a record's stated state is read differs: its ISO 3166-2 code and old provinces' names)" : ''}`}`);
+  // Round 301: the maps' readers, from bulk\data1 (or --ground <dir>); the records with rounded coordinates, from round
+  // 300's file. Without that file the rock maps are not read (their pages are "not asked" for them): the soil, read at the
+  // cells, needs no record's own point.
+  let ground: GroundRun | null = null;
+  if (groundFill) {
+    const data1 = (() => { const i = args.indexOf('--ground'); return i >= 0 ? args[i + 1] : `${bulkDir}/data1`; })();
+    const roundedFile = (() => { const i = args.indexOf('--rounded'); return i >= 0 ? args[i + 1] : undefined; })();
+    const tally = (() => { const i = args.indexOf('--tally'); return i >= 0 ? args[i + 1] : 'ground-tally.jsonl'; })();
+    const found = groundReaders(data1);
+    const rounded = roundedFile ? loadRounded(roundedFile) : null;
+    const readers = rounded ? found.readers : found.readers.filter((r) => r.id === 'soil-temperature');
+    if (!readers.length) { console.error(`--fill ground: no map read from ${data1} (${found.missing.join('; ')})`); process.exit(2); }
+    for (const r of readers) console.log(`  --fill ground: ${r.id}, ${r.label}`);
+    for (const m of found.missing) console.log(`  --fill ground: not read (no prepared file): ${m}`);
+    if (!rounded) console.log('  --fill ground: no --rounded file, so the rock maps are not read: their pages are not asked');
+    else console.log(`  --fill ground: ${rounded.size.toLocaleString('en-GB')} records with rounded or withheld coordinates (${roundedFile}), left out of the rock maps`);
+    ground = groundRun({ readers, rounded, tally, day: new Date().toISOString().slice(0, 10) });
+    console.log(`  --fill ground: each page derived as the dry run derives it (nothing sent, no page written); its line written to ${tally} only where the derived climate's cells, records and typical cell are the page's`);
+  }
+  if (dryRun && !derivedFill) console.log(`  dry run: nothing is written; each record is tested by rule ${RANGE_RULE} and by rule ${policyBefore.rule}${policyBefore === POLICY_BEFORE ? ', the one live,' : ''} on ${shapesBefore ? `${shapesBefore} (shapes rule ${beforeRegions?.rule ?? 'none'})` : `this shapes file${policyBefore === POLICY_BEFORE ? " (the shapes are the same; only how a record's stated state is read differs: its ISO 3166-2 code and old provinces' names)" : ''}`}`);
   const dryTotals = new DryRunTotals();
   const dryLines: string[] = [];
   // The figures worked out from each page's climate, counted (round eighty-seven, derived agent: hardiness, Köppen).
@@ -3695,10 +3723,11 @@ async function main() {
         if (j.kew) {
           // Round seventy-nine: from Kew's file, by its plant_name_id (`build-kew.ts`); GBIF's records are not asked.
           // Round seventy-nine (the owner's decision on K's offer): the records under the keys Kew's synonymy gives it.
-          r = await buildKewDossier(kewSpecies.get(j.kew)!, { fetcher: j.fetcher, builtBy: 'node', quick, skip, held, sharedBefore: sharedOf(readKewPrev(`k${j.kew}` as PageId)), heldElsewhere: heldFor(j), kewInfra, extraKeys: kewExtra.get(`k${j.kew}`), noKey: kewNoKey.has(`k${j.kew}`) ? { line: kewNoKey.get(`k${j.kew}`)!, pageOf: idOfGbif } : undefined, climate, places, regions, defaults, genera: kewGenera, kewSameType: kewSameTypeOf?.(j.kew), ...(rangeAudit ? { rangeAudit } : {}) });
+          r = await buildKewDossier(kewSpecies.get(j.kew)!, { ...(ground ? { ground: ground.sink } : {}), fetcher: j.fetcher, builtBy: 'node', quick, skip, held, sharedBefore: sharedOf(readKewPrev(`k${j.kew}` as PageId)), heldElsewhere: heldFor(j), kewInfra, extraKeys: kewExtra.get(`k${j.kew}`), noKey: kewNoKey.has(`k${j.kew}`) ? { line: kewNoKey.get(`k${j.kew}`)!, pageOf: idOfGbif } : undefined, climate, places, regions, defaults, genera: kewGenera, kewSameType: kewSameTypeOf?.(j.kew), ...(rangeAudit ? { rangeAudit } : {}) });
         } else if (offline && !prevTaxon) {
           return { r: undefined, tally, ms: Date.now() - t0, note: `✗ ${j.name}: no previous dossier to carry the name from; build it online first` };
         } else r = await buildDossier(j.key ?? j.name, {
+          ...(ground ? { ground: ground.sink } : {}),
           fetcher: j.fetcher,
           builtBy: 'node',
           quick,
@@ -3906,6 +3935,13 @@ async function main() {
     // Round 283: the fill takes the derived tally alone, onto the page as it is on disk (read again here: what the build
     // carried above may share its parts with `d`), and writes nothing else; a page read from the last version's folder is
     // not this version's page, and is left.
+    // Round 301: as round 283's fill, against the page on disk; one line of the tally file, no page written.
+    if (ground) {
+      const line = ground.take(d.key, prevFile && prevPath === path ? (JSON.parse(readFileSync(path, 'utf8')) as typeof d) : null, d.climate);
+      say(`${line.why ? '·' : '✓'} ${d.name.scientific} [${d.key}]: ${line.why ?? 'tallied'}`);
+      built++;
+      continue;
+    }
     if (ecoFill) {
       ecoCounts.read++;
       const f = prevFile && prevPath === path ? ecoregionFillOf(JSON.parse(readFileSync(path, 'utf8')) as typeof d, d.climate) : { why: 'no climate' as const };
@@ -3984,6 +4020,13 @@ async function main() {
     if (upload) execSync(`npx wrangler r2 object put cultifolio/${dossierPath(d.key)} --file="${path}" --content-type=application/json`, { stdio: 'inherit' });
   }
   // Round 283: the fill's line, and what the offline derivation could not read; no index (run --index after, as for any fill).
+  if (ground) {
+    console.log(`\n${ground.end()}`);
+    if (answerStats) console.log(answerLine(answerStats));
+    if (offlineStats) for (const l of offlineWords(offlineStats)) console.log(`  ${l}`);
+    sayUnreadable();
+    return;
+  }
   if (ecoFill) {
     console.log(`\n${ecoFillLine(ecoCounts, climateEcoMap ?? '')}`);
     if (answerStats) console.log(answerLine(answerStats));
