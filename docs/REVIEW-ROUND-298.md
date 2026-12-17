@@ -58,7 +58,7 @@ The step's line, with the counts to check against the file's head:
 Entered and the seven kinds left out add up to the names read (r298a 3).
 
 **The index step's change check will name these pages.** `commons` is a page's own figure, and no step writes the
-pages the names enter, so the first `--index` after this round finds as many pages moved as the names enter (769 on
+pages the names enter, so the first `--index` after this round finds as many pages moved as the names enter (770 on
 17 December's index), by the one field `commons`, and keeps its figures until `--index --accept-moves`. That is the
 check doing its work: the plan reads the count against GRIN's line, then takes the figures. The same happens when
 the names file is made again or a list changes. The daily plan's index would stop on it, so the round's own plan
@@ -70,6 +70,11 @@ Two lists in `src/lib/dossier/grin-names.ts`, each entry a name, a reason and a 
 
 - `GRIN_EXCLUDED`: the names the owner has excluded.
 - `GRIN_WAITING`: names put to him that he has not ruled on, kept out until he has.
+
+**The owner ruled on the first eight on 17 December 2026**, as the session recommended and the reviewer's reply 12
+accepted. Five are excluded for good: "Kaffir-lily", "Kaffir-plum", "Kaffir-date", "Kaffir palm" and "squaw-apple",
+each holding a word that is a slur whatever it is joined to. Three go into the search: "bushman's-poison",
+"bastard-teak" and "bastard eurabbie". `GRIN_WAITING` is empty.
 
 A name on either is kept out of every page it names, compared as the index compares names. It is kept out when the
 index is written, not when the file is made, so the step counts it and a change of a list needs the index step alone.
@@ -95,11 +100,12 @@ English name of its own and GRIN holds exactly one, the card may take it from th
 
 `scripts/grin-names.txt`, 512,854 B, from `grin.zip` of 13 December 2026 against the index of 73,372 pages:
 
-- 26,275 English names of 12,048 pages read. The index already holds 24,978 of them from another source.
-- 1,288 are entered, on 769 pages; 392 of those pages hold no English name before. 1,266 distinct names, 20 of them
+- 26,275 English names of 12,048 pages read. The index already holds 24,979 of them from another source.
+- 1,291 are entered, on 770 pages; 393 of those pages hold no English name before. 1,269 distinct names, 20 of them
   on more than one page.
-- 9 are left out as waiting: the eight names of `GRIN_WAITING` (one of them on two pages, on one of which the index
-  holds the same name from another source, where it stays).
+- 5 are left out as excluded, none as waiting. Before the owner's ruling the figures were 1,288 entered on 769 pages
+  and 9 waiting: the eight names, one of them ("bushman's-poison") on two pages, on one of which the index holds the
+  same name from another source and it is counted as held.
 - GRIN marks no preferred name: `VernacularName.tsv` has three columns, the taxon's id, the name and the language.
 - The search files, built both ways from the same index before the eight were kept out: 81,265 files, 2,215,092,193
   B, 640,576,501 B gzipped as the index is; 81,419 files, 2,221,667,961 B (+0.30%), 643,003,246 B gzipped (+0.38%)
@@ -107,10 +113,11 @@ English name of its own and GRIN holds exactly one, the card may take it from th
 
 **The candidates.** The first run found 296 names holding one of the 35 words, 195 of them by "jap" at the start of
 "Japanese" and 18 by "jew" at the start of "jewel"; six words are now looked for as whole words only. Twelve
-candidates would have entered the search, four of them "Japanese ..." names; the eight that remain are on
-`GRIN_WAITING` and go to the owner. Most names that hold one of the words are in the index already from another
+candidates would have entered the search, four of them "Japanese ..." names; the eight that remained went to the
+owner, who excluded five and let three in (above). Most names that hold one of the words are in the index already from another
 source ("Kaffir lime", "squawroot", "Hottentot-fig", "wandering-Jew"); neither list removes those, and whether they
-should stay is put to the owner beside the eight.
+should stay was put to the owner beside the eight: a later round reads every source's names for the slur words (his
+ruling of 17 December 2026, the reviewer's reply 12, part 4).
 
 **An example on /about/how that GRIN's names made untrue.** The page said "loquat" finds Eriobotrya japonica, "which
 no source gives an English name"; GRIN gives it "loquat". The example is now "arctic", which finds Picea laxa
@@ -156,5 +163,6 @@ is, and the proof that a name is found is the unit test through the search files
 
 - The name card's one line (the species page's session).
 - A name in another language is counted in the row and not searched: the search reads English names only.
-- The owner's answer on the eight waiting names, and on the names with the same words the index holds already.
+- The names with the same words that the index holds from another source ("Kaffir lime", "squawroot"): a later
+  round's, which reads every source.
 - The names file is made once. Making it again when the reference has grown is a run of the script and a commit.

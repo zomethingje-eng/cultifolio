@@ -41,18 +41,18 @@ export const GRIN_NAMES_SHOWN = 5;
  * page it names. A name the index holds from another source is not removed by either list.
  */
 export interface GrinExcluded { name: string; why: string; day: string }
-export const GRIN_EXCLUDED: readonly GrinExcluded[] = [];
-// The candidates of 17 December 2026 that would enter the search, as scripts/grin-names.ts found and wrote them.
-export const GRIN_WAITING: readonly GrinExcluded[] = [
-  { name: 'bastard eurabbie', why: 'holds "bastard"; GRIN gives it to Eucalyptus pseudoglobulus', day: '2026-12-17' },
-  { name: 'bastard-teak', why: 'holds "bastard"; GRIN gives it to Butea monosperma', day: '2026-12-17' },
-  { name: 'bushman\'s-poison', why: 'holds "bushman"; GRIN gives it to Acokanthera oppositifolia and Adenium boehmianum', day: '2026-12-17' },
-  { name: 'Kaffir palm', why: 'holds "kaffir"; GRIN gives it to Jubaeopsis afra', day: '2026-12-17' },
-  { name: 'Kaffir-date', why: 'holds "kaffir"; GRIN gives it to Harpephyllum afrum', day: '2026-12-17' },
-  { name: 'Kaffir-lily', why: 'holds "kaffir"; GRIN gives it to Clivia miniata', day: '2026-12-17' },
-  { name: 'Kaffir-plum', why: 'holds "kaffir"; GRIN gives it to Harpephyllum afrum', day: '2026-12-17' },
-  { name: 'squaw-apple', why: 'holds "squaw"; GRIN gives it to Peraphyllum ramosissimum', day: '2026-12-17' }
+// The owner's rulings of 17 December 2026 on the eight candidates of that day that would have entered the search
+// (scripts/grin-names.ts found them). Five stay out for good; three ("bushman's-poison", "bastard-teak", "bastard
+// eurabbie") are searched as any name of GRIN's is.
+export const GRIN_EXCLUDED: readonly GrinExcluded[] = [
+  { name: 'Kaffir palm', why: 'holds "kaffir", a slur; GRIN gives it to Jubaeopsis afra. Excluded by the owner', day: '2026-12-17' },
+  { name: 'Kaffir-date', why: 'holds "kaffir", a slur; GRIN gives it to Harpephyllum afrum. Excluded by the owner', day: '2026-12-17' },
+  { name: 'Kaffir-lily', why: 'holds "kaffir", a slur; GRIN gives it to Clivia miniata. Excluded by the owner', day: '2026-12-17' },
+  { name: 'Kaffir-plum', why: 'holds "kaffir", a slur; GRIN gives it to Harpephyllum afrum. Excluded by the owner', day: '2026-12-17' },
+  { name: 'squaw-apple', why: 'holds "squaw", a slur; GRIN gives it to Peraphyllum ramosissimum. Excluded by the owner', day: '2026-12-17' }
 ];
+/** Names put to the owner that he has not ruled on. None: he ruled on all eight of 17 December 2026 that day. */
+export const GRIN_WAITING: readonly GrinExcluded[] = [];
 /** GRIN's version as the pages say it (the card's, src/lib/dossier/list-cards.ts; r298a holds the two to one). */
 export const GRIN_VERSION = 'version of 13 December 2026';
 /** The two lists' counts in a sentence each, for /about/data: true of the lists whatever they hold. */
