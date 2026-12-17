@@ -3,7 +3,7 @@
  * the reviewer's read of the lines (the data hand-off's send-back 3; the reviewer's reply 11) and for the reviewer's
  * budget (no row over 600 bytes of markup, one page's rows together under 3,000).
  *
- *   npx tsx scripts/dev/r297-lines.ts <out dir of scripts/list-build.ts> <corpus dir: static/s/v3> [--pages "Name one,Name two"] [--md <file>] [--bulk <bulk dir>]
+ *   npx tsx scripts/dev/r297-lines.ts <out dir of scripts/list-build.ts> <corpus dir: static/s/v3> [--pages "Name one,Name two"] [--pick <n>] [--md <file>] [--pages-md <file>] [--bulk <bulk dir>]
  *
  * It reads <out>/s/lists/open/now.json and every shard of that read, takes every card as shown and every spot as drawn
  * (the cards as committed show none, and the page on main draws two spots), and draws each page's rows with the page's
@@ -17,8 +17,12 @@
  *   the growth form is drawn inside that row.
  * With --bulk: the terms of Flora e Funga do Brasil's file, counted by field, with those the tables have no word for,
  * and GloNAF's regions that carry no code of one of Kew's areas.
- * With --md the same is written as a file. Read-only but for that file. It ends with exit code 1 where a row or a page
- * is over the budget.
+ * With --pick n: n pages chosen by what they show and not by hand, so that between them they draw every row some page
+ * draws: each time the page that draws the most rows not yet seen, the more grown first; among the 1,000 most grown
+ * while one of them adds a row, then among all pages.
+ * With --md the same is written as a file; with --pages-md the pages alone, as a file of their own (the owner's
+ * reading file is put together from several rounds' pages). Read-only but for those files. It ends with exit code 1
+ * where a row or a page is over the budget.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -31,10 +35,10 @@ import {
 import { LIST_READERS } from '../lists/descriptions';
 
 const args = process.argv.slice(2);
-const FLAGS = ['--pages', '--md', '--bulk'];
+const FLAGS = ['--pages', '--pick', '--md', '--pages-md', '--bulk'];
 const flag = (name: string): string | null => { const i = args.indexOf(name); return i >= 0 ? (args[i + 1] ?? null) : null; };
 const [out, corpus] = args.filter((a: string, i: number) => !a.startsWith('--') && !FLAGS.includes(args[i - 1] ?? ''));
-if (!out || !corpus) { console.error('usage: npx tsx scripts/dev/r297-lines.ts <out dir> <corpus dir> [--pages "Name one,Name two"] [--md <file>] [--bulk <bulk dir>]'); process.exit(2); }
+if (!out || !corpus) { console.error('usage: npx tsx scripts/dev/r297-lines.ts <out dir> <corpus dir> [--pages "Name one,Name two"] [--pick <n>] [--md <file>] [--pages-md <file>] [--bulk <bulk dir>]'); process.exit(2); }
 const n = (x: number) => x.toLocaleString('en-GB');
 const size = (s: string) => Buffer.byteLength(s, 'utf8');
 
@@ -97,17 +101,20 @@ for (const [key, entries] of pages) {
 
 /** Markup as the words a reader sees: a label, its value, its credit. */
 const asWords = (html: string) => html.replace(/<\/dt>/g, ': ').replace(/<br>/g, ' / ').replace(/<\/li>/g, '; ').replace(/<\/?b>/g, ' ').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
-const SPOT: Record<string, string> = { what: 'What it is', wild: 'Where it grows wild', life: 'What it is, inside the Life form row', traits: 'Traits', cold: 'The cold section', names: 'Names & registers', ground: 'What it grows on' };
+// The spots in the order a reader meets them on the page (reply 11, part 1).
+const SPOT: Record<string, string> = { life: 'What it is, inside the Life form row', traits: 'What it is, under Life form', what: 'What it is, after Ecoregion', wild: 'Where it grows wild', ground: 'What it grows on', cold: 'How cold it gets, under the four figures', names: 'Names & registers' };
+const SPOTS = Object.keys(SPOT);
 function pageOut(key: string, why: string): string[] {
   if (!pages.has(key)) return [`### ${nameOf.get(key) ?? key}`, '', `Not in the read (${why}).`, ''];
   const lifeform = lifeformOf(key), page: ListPage = { lifeform, wildPhoto: false };
-  const rows = listRows(shown(key), drawn);
+  // By spot, then by the rows' own order (the sort is stable).
+  const rows = listRows(shown(key), drawn).sort((a, b) => SPOTS.indexOf(a.section) - SPOTS.indexOf(b.section));
   const sized = rows.map((r) => ({ r, html: listRowHtml(r, page) }));
   const total = sized.reduce((a, x) => a + size(x.html), 0);
   const o = [`### ${nameOf.get(key) ?? key} (${why}${top.has(key) ? '; among the 1,000 most grown' : ''})`, '', `${rows.length} rows; their markup ${n(total)} B.${lifeform ? ` Kew's life form on the page: "${lifeform}".` : ' The page has no life form from Kew.'}`, ''];
   let at = '';
   for (const { r, html } of sized) {
-    if (r.section !== at) { at = r.section; o.push(`In "${SPOT[at] ?? at}":`, ''); }
+    if (r.section !== at) { if (at) o.push(''); at = r.section; o.push(`In "${SPOT[at] ?? at}":`, ''); }
     o.push(`- ${r.form === 'under' ? `Life form: ${lifeform ? `"${lifeform}" · in Kew's words ` : ''}${asWords(html)}` : asWords(html)} [${n(size(html))} B]`);
   }
   o.push('', 'Lists asked for this page:', '', ...askedLines(shown(key), drawn).map((l) => `- ${l.name}: ${l.says}`), '');
@@ -146,14 +153,43 @@ if (bulk) {
   md.push('## GloNAF: regions with no code of one of Kew\'s areas', '', `${whole.size} names, said on a row as GloNAF writes them, with the rows of a name in each: ${list(whole, null)}.`, '');
 }
 
-md.push('## The pages', '');
+/** n pages that between them draw every row some page draws: the page with the most rows not yet seen, the more grown first. */
+function pick(count: number): string[] {
+  const grownOf = new Map(index.map((e) => [e.key, e.grown ?? -1] as const));
+  const order = [...pages.keys()].sort((a, b) => (grownOf.get(b) ?? -1) - (grownOf.get(a) ?? -1) || ((nameOf.get(a) ?? a) < (nameOf.get(b) ?? b) ? -1 : 1));
+  const rowsOf = new Map(order.map((k) => [k, listRows({ cards, now, entries: pages.get(k)! }, drawn).map((r) => r.id)] as const));
+  const seen = new Set<string>(), chosen: string[] = [];
+  while (chosen.length < count) {
+    let best = '', gain = 0;
+    for (const among of [order.filter((k) => top.has(k)), order]) {
+      for (const k of among) { if (chosen.includes(k)) continue; const g = rowsOf.get(k)!.filter((id) => !seen.has(id)).length; if (g > gain) { best = k; gain = g; } }
+      if (best) break;
+    }
+    if (!best) break; // every row some page draws is on a page chosen
+    chosen.push(best);
+    for (const id of rowsOf.get(best)!) seen.add(id);
+  }
+  return chosen;
+}
+
+const pagesMd: string[] = [];
 const named = (flag('--pages') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
-for (const name of named) { const key = keyOf.get(name.toLowerCase()); md.push(...(key ? pageOut(key, 'named') : [`### ${name}`, '', 'No page of that name in the index.', ''])); }
-if (most.key) md.push(...pageOut(most.key, 'the page with the most rows'));
-if (heaviest.key && heaviest.key !== most.key) md.push(...pageOut(heaviest.key, 'the heaviest page'));
+for (const name of named) { const key = keyOf.get(name.toLowerCase()); pagesMd.push(...(key ? pageOut(key, 'named') : [`### ${name}`, '', 'No page of that name in the index.', ''])); }
+const picked = pick(Number(flag('--pick')) || 0).filter((k) => !named.some((name) => keyOf.get(name.toLowerCase()) === k));
+for (const key of picked) pagesMd.push(...pageOut(key, 'picked for the rows it draws'));
+if (most.key && !picked.includes(most.key)) pagesMd.push(...pageOut(most.key, 'the page with the most rows'));
+if (heaviest.key && heaviest.key !== most.key && !picked.includes(heaviest.key)) pagesMd.push(...pageOut(heaviest.key, 'the heaviest page'));
+md.push('## The pages', '', ...pagesMd);
 const text = md.join('\n');
 console.log(text);
 const file = flag('--md');
 if (file) { writeFileSync(file, text + '\n'); console.log(`\nr297-lines: written to ${file}`); }
+const pagesFile = flag('--pages-md');
+if (pagesFile) {
+  const head = [`# The list sources' lines on real pages (round 297; the read ${now.read}, read ${now.day})`, '',
+    'Each line as it would read: the label, the value, then the credit after the middle dot. The bytes are the line\'s markup. No source is shown on the site yet.', ''];
+  writeFileSync(pagesFile, [...head, ...pagesMd].join('\n') + '\n');
+  console.log(`r297-lines: the pages written to ${pagesFile}`);
+}
 const over = pagesOver + Object.values(byRow).reduce((a, x) => a + x.over, 0);
 if (over) { console.error(`r297-lines: OVER THE BUDGET: ${n(pagesOver)} pages, ${n(Object.values(byRow).reduce((a, x) => a + x.over, 0))} rows`); process.exit(1); }
