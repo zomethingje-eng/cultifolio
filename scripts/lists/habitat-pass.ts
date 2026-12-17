@@ -1,0 +1,70 @@
+/**
+ * Round 300: the one pass over a records file (a DWCA's occurrence.txt or an SQL download's <key>.csv) that writes the
+ * habitat notes file and the withheld file for every page (`habitat-records.ts` says what each holds). The pilot, the
+ * later build and track C read those two files; nothing here touches a page.
+ */
+import { readFileSync, readdirSync, existsSync, createWriteStream, type WriteStream } from 'node:fs';
+import { columnMap, pick, pagesOf, pageMap, rowsOf, NOTES_HEADER, WITHHELD_HEADER, type PageKeys, type PageMap, type Why } from '../../src/lib/dossier/habitat-records';
+import { parseExtraKeys, withKeysUnder } from '../../src/lib/dossier/extra-keys';
+import { lines } from './zip-member';
+import type { Readable } from 'node:stream';
+
+export interface PassCounts { lines: number; bytes: number; records: number; notes: number; withheld: number; kept: number; why: Record<Why, number> }
+
+/** Pages and the keys each reads: the index's own key per page, and `occurrences.keys` from the page's file where it has one. */
+export function readPages(dir: string): PageKeys[] {
+  const index = JSON.parse(readFileSync(`${dir}/index.json`, 'utf8')) as Array<{ key: string; gbif?: number | null }>;
+  const files = new Set(readdirSync(dir));
+  return index.map((e) => {
+    const f = `${e.key}.json`;
+    if (!files.has(f)) return { page: e.key, gbif: e.gbif ?? null };
+    const text = readFileSync(`${dir}/${f}`, 'utf8');
+    if (!text.includes('"keys":')) return { page: e.key, gbif: e.gbif ?? null };
+    const d = JSON.parse(text) as { ids?: { gbif?: number }; occurrences?: { keys?: PageKeys['keys'] } };
+    return { page: e.key, gbif: d.ids?.gbif ?? e.gbif ?? null, keys: d.occurrences?.keys ?? [] };
+  });
+}
+
+/** The keys that come with a key read from another page's species, as the build reads them (`withKeysUnder` of the infra list). */
+export function readUnder(infraPath: string): Map<number, number[]> {
+  return existsSync(infraPath) ? withKeysUnder(parseExtraKeys(readFileSync(infraPath, 'utf8')).filter((k) => k.from !== undefined && k.pageId)) : new Map();
+}
+
+export interface Sink { write(line: string): Promise<void> | void }
+export function fileSink(path: string): Sink & { close(): Promise<void> } {
+  const w: WriteStream = createWriteStream(path, { encoding: 'utf8' });
+  return {
+    write: (line) => (w.write(line + '\n') ? undefined : new Promise<void>((r) => w.once('drain', () => r()))),
+    close: () => new Promise<void>((r) => w.end(() => r()))
+  };
+}
+
+/**
+ * Read the records and write the two files' rows. `limitBytes` stops after that many bytes unpacked (the first
+ * gigabyte's measure); `progress` is called at each `every` bytes.
+ */
+export async function pass(stream: Readable, map: PageMap, under: ReadonlyMap<number, readonly number[]>, out: { notes: Sink; withheld: Sink; stamp: string }, o: { limitBytes?: number; every?: number; progress?: (c: PassCounts) => void } = {}): Promise<PassCounts> {
+  const bytes = { n: 0 };
+  const c: PassCounts = { lines: 0, bytes: 0, records: 0, notes: 0, withheld: 0, kept: 0, why: { 'no page': 0, 'not wild': 0, 'not CC0 or CC BY': 0, 'no note': 0 } };
+  let m: ReturnType<typeof columnMap> | null = null;
+  let next = o.every ?? Infinity;
+  await out.notes.write(`# ${out.stamp}`); await out.notes.write(NOTES_HEADER.join('\t'));
+  await out.withheld.write(`# ${out.stamp}`); await out.withheld.write(WITHHELD_HEADER.join('\t'));
+  for await (const line of lines(stream, bytes)) {
+    c.lines++;
+    if (!m) { m = columnMap(line); continue; }
+    if (!line) continue;
+    c.records++;
+    const r = pick(line, m);
+    const rows = rowsOf(r, pagesOf(r, map, under));
+    if (rows.why) c.why[rows.why]++; else c.kept++;
+    for (const l of rows.notes) { c.notes++; const p = out.notes.write(l); if (p) await p; }
+    for (const l of rows.withheld) { c.withheld++; const p = out.withheld.write(l); if (p) await p; }
+    c.bytes = bytes.n;
+    if (c.bytes >= next) { o.progress?.(c); next += o.every!; }
+    if (o.limitBytes && c.bytes >= o.limitBytes) break;
+  }
+  c.bytes = bytes.n;
+  return c;
+}
+export { pageMap };

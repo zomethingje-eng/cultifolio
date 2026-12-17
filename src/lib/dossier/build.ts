@@ -1303,7 +1303,8 @@ export type ExtraKeyRead = NonNullable<Dossier['occurrences']['keys']>[number];
  * Whether a record (or a photograph's record) under another key is read: not one GBIF identifies as a name the key's
  * exceptions leave out, and, where it has exceptions, only one whose name is known (round seventy-three).
  */
-const read = (x: ExtraKey, taxonKey?: number) => !x.except?.length || (taxonKey != null && !x.except.includes(taxonKey));
+export const readsUnderKey = (x: Pick<ExtraKey, 'except'>, taxonKey?: number) => !x.except?.length || (taxonKey != null && !x.except.includes(taxonKey));
+const read = readsUnderKey;
 
 /** The record's words for one other key the page's records come from. */
 export const extraKeyWords = (k: ExtraKeyRead) => `${k.n} record${k.n === 1 ? '' : 's'} of GBIF's key ${k.key}, ${k.name} (${k.kew}): ${k.from === 'download' ? 'the GBIF download' : 'GBIF occurrence search API'}${k.left ? `; ${leftWords(k.left)}` : ''}`;

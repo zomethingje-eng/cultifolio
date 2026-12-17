@@ -709,6 +709,16 @@ export interface OccDump {
   mediaBy: Array<[number, Array<[number, number]>]>;
 }
 
+/**
+ * The GBIF keys a record is indexed under: its species, taxon and accepted key, and the keys that come with its taxon or
+ * accepted key (`under`, round eighty-six, final review M1). `OccIndex.add` keeps a record for each of these that is
+ * wanted; round 300's habitat pass maps a record to its pages by the same keys.
+ */
+export function recordKeys(o: { speciesKey?: number; taxonKey?: number; acceptedTaxonKey?: number }, under?: ReadonlyMap<number, readonly number[]>): number[] {
+  const also = under ? [...(o.taxonKey ? under.get(o.taxonKey) ?? [] : []), ...(o.acceptedTaxonKey ? under.get(o.acceptedTaxonKey) ?? [] : [])] : [];
+  return [...new Set([o.speciesKey, o.taxonKey, o.acceptedTaxonKey, ...also])].filter((k): k is number => !!k);
+}
+
 export class OccIndex {
   private by = new Map<number, Rows>();
   private worst = new Map<number, number>(); // per species, the largest hash still inside the cap (Infinity until full)
@@ -784,9 +794,7 @@ export class OccIndex {
   add(o: GbifOccurrence & { speciesKey?: number; taxonKey?: number; acceptedTaxonKey?: number }): void {
     const h = idHash(o.key);
     this.addMedia(o);
-    const also = this.under ? [...(o.taxonKey ? this.under.get(o.taxonKey) ?? [] : []), ...(o.acceptedTaxonKey ? this.under.get(o.acceptedTaxonKey) ?? [] : [])] : [];
-    for (const k of new Set([o.speciesKey, o.taxonKey, o.acceptedTaxonKey, ...also])) {
-      if (!k) continue;
+    for (const k of recordKeys(o, this.under)) {
       if (!this.isWanted(k)) continue;
       if (h >= (this.worst.get(k) ?? Infinity)) continue;
       let rows = this.by.get(k);
