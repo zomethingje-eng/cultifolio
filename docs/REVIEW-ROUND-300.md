@@ -138,3 +138,13 @@ Rule (e) and the question mark before a word apply to lists of version 1.2 and a
 own tests as written. The line takes each term's `in_line` words after "mention" ("20 mention rocky ground, 11 sand and
 9 a road cut"); the index fact keeps the term. No third pilot: 1.2 runs on the same 12 genera for the "boulder" row's
 count before and after, the five lines judged wrong read again, and the ten pages (`v1.2-check.md`, `ten-pages.md`).
+
+## Version 1.3 (the reviewer's reply 21, 17 December): the build's list
+
+Line 249 of the second pilot counted a lithophyte from a web address ("…?Genus=Penstemon&Species=rupicola"); the
+reviewer's own script did the same. Version 1.3 mends it with the first of the two mends offered: a web address takes no
+terms. Its rows are version 1.2's (the same content; the repo keeps LF line ends), its settings gain the rule `links`
+(from http://, https:// or www. to the next white space, replaced by a clause break before a field is read), and its
+tests gain two, 205 in all. The rule applies to lists of version 1.3 and after, so 1, 1.1 and 1.2 still read their own
+tests as written. r300a holds the 205, line 249's whole note (nothing under 1.3, a lithophyte under 1.2), and that 1.3's
+rows are 1.2's. No further pilot. Version 1.3 is the list the build uses.
