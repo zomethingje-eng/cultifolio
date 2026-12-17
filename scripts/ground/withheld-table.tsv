@@ -1,32 +1,65 @@
-# Round 301: the table of withheld wordings (the reviewer's reply 13, part 1, 17 December). Each wording of
-# dataGeneralizations or informationWithheld is lower-cased and read against the two lists, the first checked first:
-#   rounded        the wording holds the pattern: the coordinates were moved or withheld; the record is left out.
-#   not the place  the wording holds the pattern and none of the first list: nothing about the place was withheld.
+# Round 301: the table of withheld wordings (the reviewer's reply 13, part 1, and reply 16, part 1, 17 December). Each
+# wording of dataGeneralizations or informationWithheld is lower-cased, trimmed and read against the two lists, the first
+# checked first:
+#   rounded        the wording matches a pattern: the coordinates were moved or withheld; the record is left out.
+#   not the place  the wording matches a pattern and none of the first list: nothing about the place was withheld.
 # A wording in neither list is rounded. A record is kept only if every flag value it carries, in both fields, is "not the
-# place". A pattern is lower-case text held anywhere in the wording; parts joined by " + " must all be held by that same
-# wording: "location + withheld" is a wording holding both "location" and "withheld", and "location + not given" one
-# holding both "location" and "not given". No other "near" is read.
-# A line: the class, a tab, the pattern, a tab, why, a tab, the rows whose wording it decided in round 300's two files of
-# 17 December (withheld-dwca.tsv and withheld-sql.tsv), first match in this order.
+# place".
+# The kind says how a pattern is matched against the wording:
+#   holds   the wording holds the text anywhere. Parts joined by " + " must all be held by that same wording:
+#           "location + withheld" is a wording holding both "location" and "withheld". No other "near" is read.
+#   whole   the whole wording is the text.
+#   begins  the wording begins with the text.
+#   date    the whole wording is digits, a slash, digits, a slash, digits ("1/1/2018"); the pattern column says so.
+# A line: the class, a tab, the kind, a tab, the pattern, a tab, why, a tab, the rows whose wording it decided in round
+# 300's two files of 17 December (withheld-dwca.tsv and withheld-sql.tsv), first match in this order.
 # A 0 is a pattern whose every wording an earlier one decided first (France's "floutage" wordings all also say
 # "generalized"), kept for wordings yet to come.
-rounded	generaliz	says the coordinates were generalized	10056858
-rounded	generalis	says the coordinates were generalised	90428
-rounded	floutage	French: the place was blurred	0
-rounded	obscur	says the place was obscured	34529
-rounded	rounded	says the coordinates were rounded	1987
-rounded	denatured	says the location was denatured to a grid	0
-rounded	centroid	says the point is a centroid, not the place	440908
-rounded	utm square	says the point is a UTM square	0
-rounded	grid	says the point is a grid square	0
-rounded	ifbl	the Belgian IFBL grid	509063
-rounded	mesh	says the point is a mesh square	0
-rounded	uncertainty increased	says the coordinate uncertainty was increased	2232047
-rounded	location + withheld	says a location was withheld	111058
-rounded	location + not given	says a location was not given	32314
-rounded	locality has been removed	says the locality was removed	21450
-rounded	exact location is available from	says the exact location is held elsewhere	438839
-not the place	libre acceso	Spanish: open access; nothing is withheld	1481812
-not the place	taxon initialement rattaché	TAXREF's note on a name's history, not a place	4884883
-not the place	associated ecological data	what was left out is ecological data and vouchers, not the place	44048
-not the place	authors of identifications	what was left out is the identifiers' names, not the place	74003
+rounded	holds	generaliz	says the coordinates were generalized	10056858
+rounded	holds	generalis	says the coordinates were generalised	90428
+rounded	holds	floutage	French: the place was blurred	0
+rounded	holds	obscur	says the place was obscured	34529
+rounded	holds	rounded	says the coordinates were rounded	1987
+rounded	holds	denatured	says the location was denatured to a grid	0
+rounded	holds	centroid	says the point is a centroid, not the place	440908
+rounded	holds	utm square	says the point is a UTM square	0
+rounded	holds	grid	says the point is a grid square	0
+rounded	holds	ifbl	the Belgian IFBL grid	509063
+rounded	holds	mesh	says the point is a mesh square	0
+rounded	holds	uncertainty increased	says the coordinate uncertainty was increased	2232047
+rounded	holds	location + withheld	says a location was withheld	111058
+rounded	holds	location + not given	says a location was not given	32314
+rounded	holds	locality has been removed	says the locality was removed	21450
+rounded	holds	exact location is available from	says the exact location is held elsewhere	438839
+rounded	holds	utm	says the point is a UTM square	36033
+rounded	holds	coordinat	speaks of the coordinates	3626
+rounded	holds	localit	speaks of the locality	513
+rounded	holds	localidad	Spanish: speaks of the locality	3
+rounded	holds	ubicaci	Spanish: speaks of the location	11621
+rounded	holds	location	speaks of the location	3159
+rounded	holds	undisclosed	says something was not disclosed	0
+rounded	holds	upon request	says the record is given on request	0
+not the place	holds	libre acceso	Spanish: open access; nothing is withheld	1481812
+not the place	holds	taxon initialement rattaché	TAXREF's note on a name's history, not a place	4884883
+not the place	holds	associated ecological data	what was left out is ecological data and vouchers, not the place	43959
+not the place	holds	authors of identifications	what was left out is the identifiers' names, not the place	74003
+not the place	whole	na	a field used for something else	13133
+not the place	whole	n/a	a field used for something else	0
+not the place	whole	no	a field used for something else	1273
+not the place	whole	none	a field used for something else	316
+not the place	whole	gift	a field used for something else	7604
+not the place	whole	purchase	a field used for something else	3353
+not the place	whole	donation	a field used for something else	2289
+not the place	whole	staff collection	a field used for something else	8665
+not the place	date	digits/digits/digits	a date, not a place	59725
+not the place	begins	[acquisition:	an accession note	19647
+not the place	begins	permit:	an accession note	9104
+not the place	begins	name checked	an accession note	8711
+not the place	whole	no se retuvo información	Spanish: no information was withheld	2770
+not the place	whole	sin restricción	Spanish: no restriction	1273
+not the place	whole	species abundance	what was withheld is a count	1856
+not the place	holds	collector identit	a person's name was withheld, not a place	28651
+not the place	holds	identidad de los colectores	a person's name was withheld, not a place	2260
+not the place	holds	recordedby identifiedby information withheld	a person's name was withheld, not a place	1657
+not the place	whole	personally identifiable information withheld.	a person's name was withheld, not a place	729
+not the place	holds	identifier obsfucation	an event's link was withheld (the source's spelling)	18985

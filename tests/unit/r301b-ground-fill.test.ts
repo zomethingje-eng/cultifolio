@@ -311,17 +311,19 @@ describe('r301b 11: step 2, the table of withheld wordings (the reviewer\'s repl
       [205, 3] // no field named
     ]);
   });
-  it('reads the real table: sixteen patterns rounded, four not the place, every count given', () => {
+  it('reads the real table: 24 patterns rounded, 24 not the place, every count given', () => {
     const real = loadWithheldTable('scripts/ground/withheld-table.tsv');
-    expect([real.rounded.length, real.notPlace.length]).toEqual([16, 4]);
-    expect(real.rounded).toContainEqual(['location', 'not given']);
+    expect([real.rounded.length, real.notPlace.length]).toEqual([24, 24]);
+    expect(real.rounded).toContainEqual({ kind: 'holds', parts: ['location', 'not given'] });
     const lines = readFileSync('scripts/ground/withheld-table.tsv', 'utf8').split('\n').filter((l) => l && !l.startsWith('#'));
-    for (const l of lines) expect(l.split('\t')[3], l).toMatch(/^\d+$/);
+    for (const l of lines) expect(l.split('\t')[4], l).toMatch(/^\d+$/);
     expect(withheldClass(real, TAXREF)).toBe(2);
   });
-  it('refuses a line of no class, with no reason, or in capitals', () => {
+  it('refuses a line of no class, no kind, no reason, in capitals, parts on a kind but holds, or a date not so written', () => {
     const d = dir();
-    for (const [name, text] of [['a', 'rounded\tgrid\n'], ['b', 'maybe\tgrid\twhy\t1\n'], ['c', 'rounded\tGrid\twhy\t1\n']]) {
+    for (const [name, text] of [['a', 'rounded\tholds\tgrid\n'], ['b', 'maybe\tholds\tgrid\twhy\t1\n'], ['c', 'rounded\tholds\tGrid\twhy\t1\n'],
+      ['d', 'rounded\tgrid\twhy\t1\n'], ['e', 'rounded\tnear\tgrid\twhy\t1\n'], ['f', 'rounded\twhole\ta + b\twhy\t1\n'],
+      ['g', 'not the place\tdate\t1/1/2018\twhy\t1\n'], ['h', 'rounded\twhole\t na\twhy\t1\n']]) {
       writeFileSync(join(d, name), text);
       expect(() => loadWithheldTable(join(d, name)), name).toThrow();
     }
@@ -397,4 +399,54 @@ describe('r301b 12: round 300\'s files streamed, not held as one string', () => 
     writeFileSync(join(d, 'b.tsv'), 'gbifID\tpage\tfield\n12\tg1\tdataGeneralizations\n12a\tg1\tdataGeneralizations\n');
     expect(() => loadRounded(join(d, 'b.tsv'))).toThrow(/does not begin with a GBIF id/);
   });
+});
+
+describe('r301b 13: step 3, the reviewer\'s reply 16, part 1: a test a row added to the table', () => {
+  const real = loadWithheldTable('scripts/ground/withheld-table.tsv');
+  const is = (w: string, c: 1 | 2 | 3) => expect(withheldClass(real, w), w).toBe(c);
+  it('rounds the eight wordings added to "rounded"', () => {
+    is('Coordinates UTM 1x1 km', 1);
+    is('Coordinates were not provided', 1); // "coordinat"
+    is('Locality information is sensitive', 1); // "localit"
+    is('Localidad suprimida', 1); // "localidad" (and "localit")
+    is('La ubicación no es provista por ser especie amenazada', 1); // "ubicaci"
+    is('Location of the herbarium sheet', 1); // "location", alone now
+    is('Undisclosed', 1);
+    is('Available upon request', 1);
+    // His check: rounded is tested first, so a wording that also withholds a person's name is rounded by "utm"
+    is('Identity of observers is whithheld. Only one record provided by UTM 1x1 km', 1);
+  });
+  it('keeps the whole wordings, and only when whole', () => {
+    for (const w of ['NA', 'n/a', ' No ', 'None', 'Gift', 'Purchase', 'Donation', 'Staff collection']) is(w, 2);
+    is('No coordinates', 1); // not whole, and "coordinat" is rounded
+    is('none given', 3); // not whole, in neither list
+    is('Gift of the collector', 3);
+  });
+  it('keeps a whole date of digits and two slashes, and nothing more', () => {
+    for (const w of ['1/1/2018', ' 12/31/1999 ', '2018/1/1']) is(w, 2);
+    for (const w of ['1/1', '1-1-2018', '1/1/2018 collected', 'a/b/c']) is(w, 3);
+  });
+  it('keeps the accession notes by how they begin', () => {
+    is('[Acquisition: purchased from a nursery 1998]', 2);
+    is('Permit: 2019-44', 2);
+    is('Name checked by D. Smith', 2);
+    is('No permit: given', 3); // "permit:" not at the beginning
+    is('[Acquisition: locality withheld]', 1); // rounded first
+  });
+  it('keeps the two that say nothing was withheld, a count withheld, and the two whole person wordings', () => {
+    is('No se retuvo información', 2);
+    is('Sin restricción', 2);
+    is('Species abundance', 2);
+    is('Species abundance and location', 1);
+    is('Personally identifiable information withheld.', 2);
+    is('Personally identifiable information withheld', 3); // whole means whole: no full stop, not this row
+  });
+  it('keeps the wordings that hold a person or an event\'s link withheld', () => {
+    is('Collector identity withheld', 2);
+    is('Identidad de los colectores reservada', 2);
+    is('recordedBy identifiedBy information withheld', 2);
+    is('Identifier obsfucation applied', 2); // the source's spelling
+    is('Collector identity and locality withheld', 1); // rounded first
+  });
+  it('leaves "see metadata" rounded tonight (class 3)', () => is('see metadata', 3));
 });
