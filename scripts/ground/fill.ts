@@ -14,7 +14,7 @@ import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs
 import { join } from 'node:path';
 import type { BuildOptions } from '../../src/lib/dossier/build';
 import type { Dossier } from '../../src/lib/dossier/schema';
-import { soilTally, rockTally, hitTally, groundEntries, type GroundInput, type GroundLine, type GroundPoint, type RockMap, type CellLayer, type HitMap } from '../../src/lib/dossier/ground';
+import { soilTally, rockTally, hitTally, groundEntries, withheldCount, WITHHELD, type GroundInput, type GroundLine, type GroundPoint, type RockMap, type CellLayer, type HitMap } from '../../src/lib/dossier/ground';
 import { groundWhy, groundCounts, countGround, groundLine } from '../../src/lib/dossier/ground-fill';
 import { soilLayer, usgsMap, egdiMap, ultramaficMap } from './maps';
 
@@ -54,21 +54,25 @@ export function groundReaders(data1: string, o: { ultramaficCover?: (lat: number
 }
 
 /**
- * Round 300's file of records mapped to a page whose `dataGeneralizations` or `informationWithheld` is set. Its form is
- * round 300's: a line a record, the GBIF id its first field (tab or comma between fields); a first line that is not a
- * number is a header. Anything else in a line is not read.
+ * Round 300's file of records mapped to a page whose `dataGeneralizations` or `informationWithheld` is set: each record's
+ * GBIF id to the fields set (`WITHHELD`'s bits). Its form is round 300's: lines starting `#` say where the file came from;
+ * then a header (a first line that is not a number); then a line a field, `gbifID  page  field  value` (tab or comma between
+ * fields), so a record with both fields has two lines. A line with no third field names none (`unnamed`).
  */
-export function loadRounded(file: string | readonly string[], out = new Set<number>()): Set<number> {
-  // Several files (round 300 writes one for the download's archive and one for the SQL download): one set.
+export function loadRounded(file: string | readonly string[], out = new Map<number, number>()): Map<number, number> {
+  // Several files (round 300 writes one for the download's archive and one for the SQL download): one map.
   if (typeof file !== 'string') { for (const f of file) loadRounded(f, out); return out; }
   const text = readFileSync(file, 'utf8');
   let first = true;
   for (const line of text.split(/\r?\n/)) {
-    if (!line) continue;
-    const id = line.split(/[\t,]/, 1)[0].trim();
+    if (!line || line.startsWith('#')) continue;
+    const parts = line.split(/[\t,]/, 3);
+    const id = parts[0].trim();
     if (!/^\d+$/.test(id)) { if (first) { first = false; continue; } throw new Error(`${file}: "${line.slice(0, 60)}" does not begin with a GBIF id`); }
     first = false;
-    out.add(Number(id));
+    const field = parts[2]?.trim() as keyof typeof WITHHELD | undefined;
+    const bit = field && field in WITHHELD && field !== 'unnamed' ? WITHHELD[field] : WITHHELD.unnamed;
+    out.set(Number(id), (out.get(Number(id)) ?? 0) | bit);
   }
   return out;
 }
@@ -80,7 +84,7 @@ export interface GroundRun {
 }
 
 /** The run: the tally file starts with one line naming each reader's map, so the shards are built from the maps it read. */
-export function groundRun(o: { readers: GroundReader[]; rounded: Set<number> | null; tally: string; day: string }): GroundRun {
+export function groundRun(o: { readers: GroundReader[]; rounded: ReadonlyMap<number, number> | null; tally: string; day: string }): GroundRun {
   const got = new Map<string, { cells: string[]; points: GroundPoint[] }>();
   const counts = groundCounts();
   const names = Object.fromEntries(o.readers.filter((r) => r.names).map((r) => [r.id, r.names!]));
@@ -95,13 +99,15 @@ export function groundRun(o: { readers: GroundReader[]; rounded: Set<number> | n
       if (why) line.why = why;
       else {
         const via = { search: 0, download: 0, ownField: 0, fromFile: 0 };
+        const left = { dataGeneralizations: 0, informationWithheld: 0, both: 0, unnamed: 0 };
         const points = g!.points.map((p) => {
           if (p.search) via.search++; else via.download++;
-          if (p.rounded) { via.ownField++; return p; }
-          if (o.rounded?.has(p.key)) { via.fromFile++; return { ...p, rounded: true }; }
+          if (p.rounded) { via.ownField++; withheldCount(left, p.withheld ?? WITHHELD.unnamed); return p; }
+          const bits = o.rounded?.get(p.key);
+          if (bits) { via.fromFile++; withheldCount(left, bits); return { ...p, rounded: true, withheld: bits }; }
           return p;
         });
-        line.via = via;
+        line.via = via.ownField || via.fromFile ? { ...via, left } : via;
         const input: GroundInput = { cells: g!.cells, points };
         for (const r of o.readers) r.read(input, line);
       }

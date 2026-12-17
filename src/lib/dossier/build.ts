@@ -630,7 +630,7 @@ export async function buildDossier(nameOrKey: string | number, o: BuildOptions):
     // Round 301: the maps' fill is told the cells the climate rests on and the records in them (`o.ground`).
     const land = drawnLandOf(native, o.regions);
     const sink = o.ground;
-    const eo: EnvelopeOptions | undefined = sink ? { ...land, onUsed: (cells, cellOf) => sink({ page: pageId, cells, points: forClimate.map(([lat, lon], i) => ({ lat, lon, key: recs.forClimateRec[i].key, rounded: recs.forClimateRec[i].rounded, search: recs.forClimateRec[i].search, cell: cellOf(lat, lon) })) }) } : land;
+    const eo: EnvelopeOptions | undefined = sink ? { ...land, onUsed: (cells, cellOf) => sink({ page: pageId, cells, points: forClimate.map(([lat, lon], i) => ({ lat, lon, key: recs.forClimateRec[i].key, rounded: recs.forClimateRec[i].rounded, withheld: recs.forClimateRec[i].withheld, search: recs.forClimateRec[i].search, cell: cellOf(lat, lon) })) }) } : land;
     climate = await withCoarse(withPlace(await (o.climate ?? noClimate).envelope(forClimate, eo), o.regions), recs.forCoarse, o);
   }
   else if (allPts.length) climate = await withCoarse({ status: 'none', detail: noPlacedWords(nInRangeRecords, allPts.length) }, recs.forCoarse, o);
@@ -1073,7 +1073,7 @@ export function readRecords(data: readonly gbif.GbifOccurrence[], boxes: readonl
   /** In-range coordinates precise enough to read climate at (uncertainty under 10 km, or unstated), each with why it is in range. */
   const forClimate: Array<[number, number, Admission]> = [];
   /** Round 301: each of `forClimate`'s records by its GBIF id, and whether it says its coordinates were rounded or withheld. */
-  const forClimateRec: Array<{ key: number; rounded: boolean; search: boolean }> = [];
+  const forClimateRec: Array<{ key: number; rounded: boolean; search: boolean; withheld: number }> = [];
   /**
    * Round 108 (`$core/coarse`): in-range records whose dataset states an uncertainty over 10 km and at most 30 km, inside a
    * region round 108's proof read; read for a climate only where `forClimate` gives none, and never mixed with it.
@@ -1170,7 +1170,8 @@ export function readRecords(data: readonly gbif.GbifOccurrence[], boxes: readonl
       if (placedForClimate(r)) {
         forClimate.push([lat, lon, how]);
         const raw = r as { dataGeneralizations?: unknown; informationWithheld?: unknown };
-        forClimateRec.push({ key: r.key, search: !r.downloadDoi, rounded: !!String(raw.dataGeneralizations ?? '').trim() || !!String(raw.informationWithheld ?? '').trim() });
+        const withheld = (String(raw.dataGeneralizations ?? '').trim() ? 1 : 0) | (String(raw.informationWithheld ?? '').trim() ? 2 : 0);
+        forClimateRec.push({ key: r.key, search: !r.downloadDoi, rounded: withheld > 0, withheld });
       }
       else {
         nVague++;

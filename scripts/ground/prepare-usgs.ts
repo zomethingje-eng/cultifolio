@@ -20,7 +20,7 @@ import { basename, join } from 'node:path';
 // @ts-ignore a plain module with no types of its own
 import { members } from '../dev/r290-zip-head.mjs';
 import { fillPolygon, type Grid } from './rasterise';
-import type { UsgsHeader } from './maps';
+import { NOT_GROUND, type UsgsHeader } from './maps';
 
 const RES = 250;
 const args = process.argv.slice(2);
@@ -74,7 +74,6 @@ const F1 = fieldOf('MAJOR1'), FG = fieldOf('GENERALIZE');
 const pairs: UsgsHeader['pairs'] = [];
 const pairOf = new Map<string, number>();
 const polyPair = new Uint16Array(rows + 1);
-const WATER = /\bwater\b/i;
 for (let i = 1; i <= rows; i++) {
   const r = await d.take(recBytes);
   if (!r) throw new Error(`the table ends at row ${i} of ${rows}`);
@@ -85,7 +84,7 @@ for (let i = 1; i <= rows; i++) {
   if (p === undefined) {
     p = pairs.length;
     if (p >= 65535) throw new Error('more than 65,534 pairs: not one u16 a pixel');
-    pairs.push({ rock, group, water: WATER.test(rock ?? '') || WATER.test(group ?? '') });
+    pairs.push({ rock, group, water: NOT_GROUND.test(rock ?? '') || NOT_GROUND.test(group ?? '') });
     pairOf.set(k, p);
   }
   polyPair[i] = p + 1;

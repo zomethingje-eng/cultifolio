@@ -325,6 +325,7 @@ import { carryLinks, carryTitleLiterature } from '../src/lib/dossier/links-carry
 import { fileEcoregionSource } from '../src/lib/climate/ecoregion-file';
 import { ecoregionFillOf, ecoFillCounts, ecoFillLine } from '../src/lib/dossier/ecoregion-fill';
 import { groundReaders, groundRun, loadRounded, type GroundRun } from './ground/fill';
+import { loadCover, coverTest } from './ground/cover';
 /** This checkout's folder: the builder's code, whose content the index's stamp holds (round eighty-one). */
 const CODE_ROOT = fileURLToPath(new URL('..', import.meta.url));
 // @ts-ignore a plain .mjs module, shared with scripts/corpus-step.mjs, with no declarations
@@ -3387,7 +3388,7 @@ async function main() {
     // at all: a POWER cell its cache lacks and a species the download leaves to GBIF's API are said as not read offline.
     // Round 283: the fill needs the grid and the ecoregion grid beside it; it is the dry run's derivation, so its rules too.
     if (ecoFill && (!offline || !bulkDir || !gridDir || upload || args.includes('--walk') || args.some((x) => x.startsWith('--offline-ask')) || !climateEcoMap)) { console.error(`--fill ecoregions derives each page as the dry run does, sends nothing and writes only its tally: run it as npm run dossier -- --fill ecoregions --offline --bulk bulk --grid climate [--keys <file>] (no --walk, no --upload, no --offline-ask)${gridDir && !climateEcoMap ? `; no ecoregion grid: ${bulkDir ?? '<bulk>'}/ecoregions/ecoregions-005.u16 (scripts/ecoregion-grid.ts), or --ecoregions <dir>` : ''}`); process.exit(2); }
-    if (groundFill && (!offline || !bulkDir || !gridDir || upload || args.includes('--walk') || args.some((x) => x.startsWith('--offline-ask')))) { console.error('--fill ground derives each page as the dry run does, sends nothing and writes only its tally file: run it as npm run dossier -- --fill ground --offline --bulk bulk --grid climate [--rounded <round 300 file>[,<file>]] [--tally <file>] [--keys <file>] (no --walk, no --upload, no --offline-ask)'); process.exit(2); }
+    if (groundFill && (!offline || !bulkDir || !gridDir || upload || args.includes('--walk') || args.some((x) => x.startsWith('--offline-ask')))) { console.error('--fill ground derives each page as the dry run does, sends nothing and writes only its tally file: run it as npm run dossier -- --fill ground --offline --bulk bulk --grid climate [--rounded <round 300 file>[,<file>]] [--ultramafic-cover scripts/ground/ultramafic-cover.txt] [--tally <file>] [--keys <file>] (no --walk, no --upload, no --offline-ask)'); process.exit(2); }
     if (dryRun && (!offline || !bulkDir || upload || args.includes('--walk'))) { console.error('--dry-run derives as the walk does and writes nothing: run it as npm run dossier -- --dry-run --offline --bulk bulk [--grid climate] [--keys <file>] [--shapes-before <file>] (no --walk, no --upload)'); process.exit(2); }
     let file = keysFile ?? args.find((a) => !a.startsWith('--'));
     // Several files of lines at once (round eighty-one, review B8): `--keys a.txt,b.txt` builds the pages of both in one
@@ -3684,7 +3685,13 @@ async function main() {
     const data1 = (() => { const i = args.indexOf('--ground'); return i >= 0 ? args[i + 1] : `${bulkDir}/data1`; })();
     const roundedFile = (() => { const i = args.indexOf('--rounded'); return i >= 0 ? args[i + 1] : undefined; })();
     const tally = (() => { const i = args.indexOf('--tally'); return i >= 0 ? args[i + 1] : 'ground-tally.jsonl'; })();
-    const found = groundReaders(data1);
+    // Source 19 is read only within its cover, from the file --ultramafic-cover names (scripts/ground/ultramafic-cover.txt):
+    // the regions its README says were compiled. Without it, source 19 is not read and says so.
+    const coverFile = (() => { const i = args.indexOf('--ultramafic-cover'); return i >= 0 ? args[i + 1] : undefined; })();
+    if (coverFile && !regions) { console.error(`--ultramafic-cover needs the regions' shapes (${SHAPES_FILE})`); process.exit(2); }
+    const cover = coverFile ? loadCover(coverFile) : null;
+    if (cover) console.log(`  --fill ground: source 19's cover, ${cover.size} regions (${coverFile})`);
+    const found = groundReaders(data1, cover && regions ? { ultramaficCover: coverTest(cover, regions) } : {});
     const roundedFiles = roundedFile?.split(',').map((f) => f.trim()).filter(Boolean) ?? [];
     const rounded = roundedFiles.length ? loadRounded(roundedFiles) : null;
     const readers = rounded ? found.readers : found.readers.filter((r) => r.id === 'soil-temperature');

@@ -44,6 +44,8 @@ export interface GroundPoint {
   cell: string;
   /** Its publisher rounded or withheld its coordinates (`dataGeneralizations` or `informationWithheld` set). */
   rounded: boolean;
+  /** Which of the two fields is set (`WITHHELD`'s bits), so the tally counts them apart (the coordinator, 17 December). */
+  withheld?: number;
   /** The record came by GBIF's search (its own answer holds both fields), not from the download (round 300's file says). */
   search?: boolean;
 }
@@ -314,7 +316,23 @@ export interface GroundLine {
    * Where the page's records came from and how a rounded one was known (the coordinator, 17 December: the record says it
    * for the dry run's pages): by GBIF's search or from the download; rounded by the record's own field or by round 300's file.
    */
-  via?: { search: number; download: number; ownField: number; fromFile: number };
+  via?: { search: number; download: number; ownField: number; fromFile: number; left?: WithheldCounts };
+}
+
+/**
+ * The fields that leave a record out, as bits: a record can carry both. `unnamed` is a line of a file that names no field.
+ * Kept apart in the tally (the coordinator, 17 December) because a large share of `informationWithheld`'s wordings are not
+ * about the location ("Libre acceso", a collector's name) and of `dataGeneralizations`' (TAXREF's taxon note): a narrower
+ * rule later, by the fields' own words, is a recount from round 300's file, not a guess.
+ */
+export const WITHHELD = { dataGeneralizations: 1, informationWithheld: 2, unnamed: 4 } as const;
+/** Records a page left out, by the field that left them out: `both` holds a record with the two, counted in neither other. */
+export interface WithheldCounts { dataGeneralizations: number; informationWithheld: number; both: number; unnamed: number }
+export function withheldCount(c: WithheldCounts, bits: number): void {
+  if ((bits & 3) === 3) c.both++;
+  else if (bits & 1) c.dataGeneralizations++;
+  else if (bits & 2) c.informationWithheld++;
+  else c.unnamed++;
 }
 
 /**

@@ -1,0 +1,111 @@
+# Round 301: the cover of source 19, Hulshof's geodatabase of ultramafic soils of the Americas: what its README says was
+# compiled, its ten source maps (the README's "Sources", [1] to [10]), as TDWG level-3 regions of the build's own shapes
+# (scripts/tdwg3-shapes.json). A record in a region listed here was asked: no mapped ultramafic rock under it is a finding.
+# A record in no region listed here is not asked. The coordinator's rulings of 17 December:
+#   - the source list, not the abstract's sixteen countries (the abstract names where ultramafic soil was found, omits
+#     Mexico, whose map [10] gives nine polygons, and says "nine datasets" of ten);
+#   - South America whole, by [5], a map of the continent at 1:5,000,000 (so Peru, Paraguay, Uruguay, Guyana and Suriname,
+#     which hold no polygon, are asked); Venezuela by [6] where it has polygons, [5] otherwise, as the dataset joins them;
+#   - not covered: Alaska, Hawaii, Belize, Honduras, El Salvador, Nicaragua, Panama, Haiti, Jamaica, the Bahamas, the Lesser
+#     Antilles, Greenland, everything outside the Americas.
+# This file's own reading, for the reviewer: the regions of islands off a mapped country are left out where the README does
+# not say its map draws them (Mexico's Pacific islands, MXI; the Galapagos, GAL; Juan Fernandez, JNF; the Desventurados,
+# DSV; the Falklands, FAL; Trinidad and Tobago, TRT; the Southwest Caribbean, SWC); the Venezuelan Antilles (VNA:
+# Margarita) are in, as part of Venezuela's own maps.
+# A line: the code, a tab, the source map.
+ABT	[8] Canada, National Soil Database
+BRC	[8] Canada, National Soil Database
+LAB	[8] Canada, National Soil Database
+MAN	[8] Canada, National Soil Database
+NBR	[8] Canada, National Soil Database
+NFL	[8] Canada, National Soil Database
+NSC	[8] Canada, National Soil Database
+NUN	[8] Canada, National Soil Database
+NWT	[8] Canada, National Soil Database
+ONT	[8] Canada, National Soil Database
+PEI	[8] Canada, National Soil Database
+QUE	[8] Canada, National Soil Database
+SAS	[8] Canada, National Soil Database
+YUK	[8] Canada, National Soil Database
+ALA	[9] the conterminous United States, STATSGO2 CONUS
+ARI	[9] the conterminous United States, STATSGO2 CONUS
+ARK	[9] the conterminous United States, STATSGO2 CONUS
+CAL	[9] the conterminous United States, STATSGO2 CONUS
+COL	[9] the conterminous United States, STATSGO2 CONUS
+CNT	[9] the conterminous United States, STATSGO2 CONUS
+DEL	[9] the conterminous United States, STATSGO2 CONUS
+FLA	[9] the conterminous United States, STATSGO2 CONUS
+GEO	[9] the conterminous United States, STATSGO2 CONUS
+IDA	[9] the conterminous United States, STATSGO2 CONUS
+ILL	[9] the conterminous United States, STATSGO2 CONUS
+INI	[9] the conterminous United States, STATSGO2 CONUS
+IOW	[9] the conterminous United States, STATSGO2 CONUS
+KAN	[9] the conterminous United States, STATSGO2 CONUS
+KTY	[9] the conterminous United States, STATSGO2 CONUS
+LOU	[9] the conterminous United States, STATSGO2 CONUS
+MAI	[9] the conterminous United States, STATSGO2 CONUS
+MAS	[9] the conterminous United States, STATSGO2 CONUS
+MIC	[9] the conterminous United States, STATSGO2 CONUS
+MIN	[9] the conterminous United States, STATSGO2 CONUS
+MNT	[9] the conterminous United States, STATSGO2 CONUS
+MRY	[9] the conterminous United States, STATSGO2 CONUS
+MSI	[9] the conterminous United States, STATSGO2 CONUS
+MSO	[9] the conterminous United States, STATSGO2 CONUS
+NCA	[9] the conterminous United States, STATSGO2 CONUS
+NDA	[9] the conterminous United States, STATSGO2 CONUS
+NEB	[9] the conterminous United States, STATSGO2 CONUS
+NEV	[9] the conterminous United States, STATSGO2 CONUS
+NWH	[9] the conterminous United States, STATSGO2 CONUS
+NWJ	[9] the conterminous United States, STATSGO2 CONUS
+NWM	[9] the conterminous United States, STATSGO2 CONUS
+NWY	[9] the conterminous United States, STATSGO2 CONUS
+OHI	[9] the conterminous United States, STATSGO2 CONUS
+OKL	[9] the conterminous United States, STATSGO2 CONUS
+ORE	[9] the conterminous United States, STATSGO2 CONUS
+PEN	[9] the conterminous United States, STATSGO2 CONUS
+RHO	[9] the conterminous United States, STATSGO2 CONUS
+SCA	[9] the conterminous United States, STATSGO2 CONUS
+SDA	[9] the conterminous United States, STATSGO2 CONUS
+TEN	[9] the conterminous United States, STATSGO2 CONUS
+TEX	[9] the conterminous United States, STATSGO2 CONUS
+UTA	[9] the conterminous United States, STATSGO2 CONUS
+VER	[9] the conterminous United States, STATSGO2 CONUS
+VRG	[9] the conterminous United States, STATSGO2 CONUS
+WAS	[9] the conterminous United States, STATSGO2 CONUS
+WDC	[9] the conterminous United States, STATSGO2 CONUS
+WIS	[9] the conterminous United States, STATSGO2 CONUS
+WVA	[9] the conterminous United States, STATSGO2 CONUS
+WYO	[9] the conterminous United States, STATSGO2 CONUS
+MXC	[10] Mexico, Servicio Geologico Mexicano 1:250,000
+MXE	[10] Mexico, Servicio Geologico Mexicano 1:250,000
+MXG	[10] Mexico, Servicio Geologico Mexicano 1:250,000
+MXN	[10] Mexico, Servicio Geologico Mexicano 1:250,000
+MXS	[10] Mexico, Servicio Geologico Mexicano 1:250,000
+MXT	[10] Mexico, Servicio Geologico Mexicano 1:250,000
+GUA	[1] Guatemala, Instituto Geografico Nacional
+PUE	[2] Puerto Rico, USGS (Bawiec 1998)
+COS	[3] Costa Rica, USGS 1:500,000 (Schruben 1997)
+DOM	[4] the Dominican Republic, 1:250,000 (Mollat et al. 2004)
+CUB	[7] Cuba, 1:100,000 (Garea et al. 2003)
+AGE	[5] South America, CGMW 1:5,000,000
+AGS	[5] South America, CGMW 1:5,000,000
+AGW	[5] South America, CGMW 1:5,000,000
+BOL	[5] South America, CGMW 1:5,000,000
+BZC	[5] South America, CGMW 1:5,000,000
+BZE	[5] South America, CGMW 1:5,000,000
+BZN	[5] South America, CGMW 1:5,000,000
+BZL	[5] South America, CGMW 1:5,000,000
+BZS	[5] South America, CGMW 1:5,000,000
+CLC	[5] South America, CGMW 1:5,000,000
+CLM	[5] South America, CGMW 1:5,000,000
+CLN	[5] South America, CGMW 1:5,000,000
+CLS	[5] South America, CGMW 1:5,000,000
+ECU	[5] South America, CGMW 1:5,000,000
+FRG	[5] South America, CGMW 1:5,000,000
+GUY	[5] South America, CGMW 1:5,000,000
+PAR	[5] South America, CGMW 1:5,000,000
+PER	[5] South America, CGMW 1:5,000,000
+SUR	[5] South America, CGMW 1:5,000,000
+URU	[5] South America, CGMW 1:5,000,000
+VNA	[5] South America, CGMW 1:5,000,000
+VEN	[6] Venezuela (Garrity and Hackley 2006), else [5] South America, CGMW 1:5,000,000
