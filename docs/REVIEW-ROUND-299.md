@@ -87,6 +87,33 @@ Both builds were served side by side: cinerea and humilis, at 390 and 1280 px, w
 - **The fix:** a part goes live between `hydrate()` and `flushSync()`. hydrate() adopts the markup with the server's props and leaves the part's effects pending. The effects then read the page's props as they are now. A change those props make is drawn in the flush, and is counted with the effects, not as a change to the server's markup.
 - **The test:** r299a 3d, held and landed: a plant in a greenhouse opens the year panel on Greenhouse. r127b and r148b are run beside it before the push.
 
+### The class, part by part (the coordinator's question of 17 December)
+
+**Which props a held part sees.** Late.svelte gives a part `first` until it goes live. `first` is the page's props when Late was built on the client, so it is not the server's: it is the page's props at the page's own hydration, before the device's collection opens (`plants` is `[]`). After that the part gets `current`. Each prop is a getter on `live`, a `$state`, so any reactive read sees the switch.
+
+- **What failed:** only a read that runs once and latches.
+- **When it runs:** under the old order, any such read in an effect ran in `flushSync()`, on `first`.
+- **The fix:** Svelte 5's `hydrate()`, like `mount()`, runs no effects and no onMount until a flush. Going live between them moves every effect's first run, and every onMount, onto `current`.
+- **What the fix does not reach:** a read in the component's script itself (construction) runs inside `hydrate()`, before going live, and still sees `first`.
+
+Read from the code, the three parts Late holds (YearPanel, Climograph, Koppen), and what each reads of its props once:
+
+- **YearPanel:**
+  - **The opening lens** (`opened`, an effect that marks itself done) reads `plants` (through `growing`). This was r127b's fault, and going live before the flush covers it (r299a 3d).
+  - **`busSeen = busFrom ?? lensBus.n`**, at construction, NOT covered. But `busFrom` is the page's `$derived` of `untrack(() => lensBus.n)` keyed on the page's dossier, the same value in `first` and `current` for one page. No other `$state(prop)` initial, `untrack` of a prop, or onMount reading a prop. `mine`, `sel`, `lens`, `chartW` and `spQ` start from constants. The other effects (the site's nights, the bus, the scroller, the species search) re-run on the props they read, so they followed the switch under either order.
+- **Climograph:** no read once. `mine`, `shown` and `label` start from constants; `cin` and the drawing are deriveds; its one effect (the text-size probe) reads no prop.
+- **Koppen:** no state, no effect: everything is derived from its props.
+
+So no part reads, at construction, a prop whose `first` differs from `current`. A part that ever does must not be held by Late as it stands. The fix there is for the page to pass the value only once it is final, or for Late to rebuild the part on the switch. Neither is needed today.
+
+### The count, and which test fails on a shift
+
+- **What the counts measure:** `mutations` counts changes to the server's markup made inside `hydrate()`, which r299a holds at 0. The first effects' changes, which now run on the live props, are counted in `effects`.
+- **What holds `effects`:** no test. Each part's measuring effects (the scroller's fade, the chart widths) write to it on any page, so the claim "counted as effects" says where they are counted, not that anything holds them.
+- **The new test:** what would fail on a live prop redrawing markup the server drew, and moving the page, is new: **r299a 3e**, held and landed. It counts Chromium's layout-shift entries from nodes inside the climate section, from the start to two frames after the last arrival, with no plant on the device, and expects 0.
+- **The greenhouse case** (3d) changes the panel's content on purpose, as the page before the split did at its own hydration, and is not held to 0.
+- **Status:** 3e is written, not yet run (the PC was under the train's gate). It is run before the push with the rest.
+
 ## Noted for a later round
 
 - The coordinator found this while fixing r305c on 17 December. On the live page at 390 px, a lead photograph that fails to load moves the page up 52 px, because the placeholder's box is shorter than the photograph's. This is a layout-shift item for a later round, not 299.

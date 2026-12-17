@@ -8,6 +8,8 @@
  *    page's plants: on c976eca3's gate r127b 1 and r148b 1 failed in every engine (it opened on Nothing: the part
  *    hydrated with the server's props and ran its effects before it went live). 3d is run on c976eca3 and on the fix
  *    before the push, and the record says what each gave.
+ * 3e (the coordinator's point of 17 December): the year section does not move as its code arrives (Chromium's
+ *    layout-shift entries). Written on 17 December, not yet run: the record says what it gave.
  * 1. Condition 1, a tap is never lost: a press on "Table" (a tap on the phone) and an arrow key on the month slider,
  *    made while the chunk is held, each act when it lands. ("Show in my months" is not among them: the server's markup
  *    does not hold the switch, which appears once the page knows the reader's hemisphere, so it cannot be pressed early.)
@@ -210,6 +212,29 @@ for (const held of [true, false]) {
 
   // The gate of 17 December (r127b 1, r148b 1, every engine): the panel opens on the space of the reader's plant by itself,
   // read once at its first run, so it must read the page's plants, not the server's none. It opened on Nothing.
+  // The coordinator's point of 17 December: the parts now run their first effects on the page's live props, so a live
+  // prop that redrew what the server drew would move the page as the code arrives. The arrival's `effects` count is not
+  // held anywhere (each part's measuring effects write to it); this holds the page still instead: no layout shift from a
+  // node inside the year section, from the start to two frames after the last arrival, with no plant on the device.
+  test(`r299a 3e: the year section does not move when its code arrives, ${when}`, async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = globalThis as unknown as { __yshift: number };
+      w.__yshift = 0;
+      new PerformanceObserver((l) => {
+        for (const e of l.getEntries() as Array<PerformanceEntry & { value: number; hadRecentInput: boolean; sources?: Array<{ node?: Node | null }> }>) {
+          if (e.hadRecentInput) continue;
+          if ((e.sources ?? []).some((x) => x.node instanceof Element && !!x.node.closest('#s-climate, #year-panel'))) w.__yshift += e.value;
+        }
+      }).observe({ type: 'layout-shift', buffered: true });
+    });
+    test.skip(test.info().project.name.includes('firefox') || test.info().project.name.includes('webkit'), 'layout-shift entries are Chromium\'s');
+    if (held) { const h = await hold(page); await page.goto(SLUG); await h.asked; await startedHeld(page); } // the late parts held, on purpose: the page has started; its ready mark waits for them
+    else { await page.goto(SLUG); }
+    await ready(page);
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    expect(await page.evaluate(() => (globalThis as unknown as { __yshift: number }).__yshift)).toBe(0);
+  });
+
   test(`r299a 3d: a plant of the species in a greenhouse opens the year panel on Greenhouse, ${when}`, async ({ page }) => {
     await seed(page, [
       ...Object.entries({ name: 'Glasshouse', type: 'greenhouse', floorC: 5, floorHeld: true }).map(([k, v]) => ['location', 'gh', k, v] as Row),
