@@ -18,7 +18,7 @@
  * until a file is seen. Ask GBIF's validation (POST /v1/occurrence/download/request/validate) before sending.
  *
  *   npx tsx scripts/dev/r290-gbif-request.ts --bulk "..\Cultifolio v3\bulk" --index "..\Cultifolio v3\static\s\v3\index.json" \
- *     --out "..\Cultifolio v3\bulk\data1-counts" [--all]
+ *     --out "..\Cultifolio v3\bulk\data1-counts" [--all] [--name gbif-request-data1]
  *
  * Writes <out>/gbif-request-data1.json (or -all.json with --all: every page's key, one file for the three jobs in
  * place of the held archive). No creator and no address is written: bulk-fetch.ts adds the account's when it sends.
@@ -26,11 +26,13 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { SQL_SELECT } from '../../src/lib/dossier/bulk';
-import { taxonFilter } from '../gbif-request-lib';
+import { SQL_FLAGS, taxonFilter } from '../gbif-request-lib';
 
 const arg = (k: string) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
 const BULK = arg('--bulk') ?? 'bulk', INDEX = arg('--index') ?? 'static/s/v3/index.json', OUT = arg('--out') ?? join(BULK, 'data1-counts');
 const ALL = process.argv.includes('--all');
+/** Round 292: the file's name, so a corrected request is written beside the one that was sent and not over it. */
+const NAME = arg('--name') ?? 'gbif-request-data1';
 
 /** The columns added to the build's: the hand-off's six fields, then what tells one collection from its duplicates. */
 export const DATA1_MORE: ReadonlyArray<readonly [expression: string, alias: string]> = [
@@ -42,7 +44,7 @@ export const DATA1_MORE: ReadonlyArray<readonly [expression: string, alias: stri
 
 export function data1Query(keys: readonly number[]): string {
   const cols = [...SQL_SELECT, ...DATA1_MORE].map(([e, a]) => (e === a || e === `"${a}"` ? e : `${e} AS ${a}`)).join(', ');
-  return `SELECT ${cols} FROM occurrence WHERE occurrence.hascoordinate = TRUE AND occurrence.hasgeospatialissues = FALSE AND occurrence.occurrencestatus = 'PRESENT' AND ${taxonFilter(keys)}`;
+  return `SELECT ${cols} FROM occurrence WHERE ${SQL_FLAGS} AND ${taxonFilter(keys)}`;
 }
 
 if (process.argv[1]?.replace(/\\/g, '/').endsWith('scripts/dev/r290-gbif-request.ts')) {
@@ -53,7 +55,7 @@ if (process.argv[1]?.replace(/\\/g, '/').endsWith('scripts/dev/r290-gbif-request
   const keys = [...new Set((ALL ? withKey : notHeld).map((e) => e.gbif!))].sort((a, b) => a - b);
   const body = { format: 'SQL_TSV_ZIP', sql: data1Query(keys) };
   mkdirSync(OUT, { recursive: true });
-  const file = join(OUT, ALL ? 'gbif-request-data1-all.json' : 'gbif-request-data1.json');
+  const file = join(OUT, `${NAME}${ALL ? '-all' : ''}.json`);
   writeFileSync(file, JSON.stringify(body) + '\n');
   console.log(`r290 gbif request: the index holds ${index.length} pages: ${inHeld.length} whose GBIF key is in the held download's request (${held.size} keys, bulk/keys.json), ${notHeld.length} whose key is not, ${index.length - withKey.length} with no GBIF key`);
   console.log(`r290 gbif request: ${file}: format SQL_TSV_ZIP, ${keys.length} keys${ALL ? ' (every page with a key)' : ' (the pages added since the held download)'}, ${SQL_SELECT.length + DATA1_MORE.length} columns, the request ${JSON.stringify(body).length.toLocaleString('en-GB')} B. NOT SENT.`);

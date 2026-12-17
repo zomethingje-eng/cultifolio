@@ -7,6 +7,13 @@
  * never said as changed (rule 2). The live check prints its sentence as a note: a change at GBIF is no fault of the site and
  * stops no deploy and no corpus step.
  *   node scripts/gbif-backbone-check.mjs     the three asked and the sentence printed; exit 0 always
+ *
+ * Round 292: and whether GBIF's search still takes `occurrenceStatus=PRESENT`. On 17 December 2026 GBIF's records read
+ * DETECTED or NOT_DETECTED and none PRESENT; an SQL download that asked for `= 'PRESENT'` came back empty, while the
+ * search answered `occurrenceStatus=PRESENT` as it answers DETECTED. The builder reads every page's records by that
+ * query (`occurrences`, src/lib/dossier/sources/gbif.ts): the day GBIF stops taking the old word, every page would read
+ * no records. So the same plant is counted both ways, by the builder's own query, and `statusVerdict` says a WARNING
+ * when the two counts differ or PRESENT finds nothing; a count that did not answer is "not checked", never a change.
  */
 export const BACKBONE = 'd7dddbf4-2cf0-4f39-9b2a-bb099caae36c';
 export const PROBE = { name: 'Fagus sylvatica', key: 2882316 };
@@ -16,6 +23,34 @@ export const PROBE_URLS = {
   species: `${API}/species/${PROBE.key}`,
   search: `${API}/occurrence/search?taxonKey=${PROBE.key}&checklistKey=${BACKBONE}&hasCoordinate=true&limit=0`
 };
+/** The builder's own records query for the probe plant (a count only), with the status as each word. */
+const statusUrl = (word) => `${API}/occurrence/search?taxonKey=${PROBE.key}&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=${word}&limit=0&checklistKey=${BACKBONE}`;
+export const STATUS_URLS = { present: statusUrl('PRESENT'), detected: statusUrl('DETECTED') };
+
+/**
+ * What the two counts say, each { status, data } (status 0: no answer). Returns { warning, unanswered, sentence }.
+ * A WARNING: PRESENT refused or finding nothing, or the two counts unequal. Not a warning: a count that did not answer
+ * (said as not checked), and DETECTED refused while PRESENT answers (GBIF then knows only the old word, as before).
+ */
+export function statusVerdict({ present, detected }) {
+  const down = (r) => !r || !r.status || r.status >= 500 || r.status === 429;
+  const says = (r) => (r?.status ? `HTTP ${r.status}` : 'no answer');
+  const n = (x) => x.toLocaleString('en-GB');
+  const unanswered = [];
+  if (down(present)) unanswered.push(`occurrenceStatus=PRESENT (${says(present)})`);
+  if (down(detected)) unanswered.push(`occurrenceStatus=DETECTED (${says(detected)})`);
+  const count = (r) => (r.status === 200 && typeof r.data?.count === 'number' ? r.data.count : null);
+  const why = 'The builder reads every page\'s records by occurrenceStatus=PRESENT (src/lib/dossier/sources/gbif.ts): see docs/REVIEW-ROUND-292.md.';
+  if (down(present)) return { warning: false, unanswered, sentence: `GBIF did not answer (${unanswered.join('; ')}): whether its search still takes occurrenceStatus=PRESENT was not checked.` };
+  const p = count(present);
+  if (p === null) return { warning: true, unanswered, sentence: `WARNING: GBIF's search no longer takes occurrenceStatus=PRESENT (${says(present)} for ${PROBE.name}). ${why}` };
+  if (p === 0) return { warning: true, unanswered, sentence: `WARNING: GBIF's search finds no record of ${PROBE.name} with occurrenceStatus=PRESENT${!down(detected) && count(detected) ? ` and ${n(count(detected))} with DETECTED` : ''}. ${why}` };
+  if (down(detected)) return { warning: false, unanswered, sentence: `GBIF's search takes occurrenceStatus=PRESENT (${PROBE.name}: ${n(p)} records); DETECTED was not checked (${says(detected)}).` };
+  const d = count(detected);
+  if (d === null) return { warning: false, unanswered, sentence: `GBIF's search takes occurrenceStatus=PRESENT (${PROBE.name}: ${n(p)} records) and not DETECTED (${says(detected)}).` };
+  if (d !== p) return { warning: true, unanswered, sentence: `WARNING: GBIF's search counts ${n(p)} records of ${PROBE.name} with occurrenceStatus=PRESENT and ${n(d)} with DETECTED: the two words no longer mean the same records. ${why}` };
+  return { warning: false, unanswered, sentence: `GBIF's search still takes occurrenceStatus=PRESENT as DETECTED (${PROBE.name}: ${n(p)} records either way).` };
+}
 
 /**
  * The verdict of the three answers, each { status, data } (status 0: no answer). Returns { changed: string[], unanswered:
@@ -38,7 +73,7 @@ export function backboneVerdict({ match, species, search }) {
   return { changed, unanswered, sentence };
 }
 
-/** The three asked (twenty seconds each, a generic client name) and read. */
+/** The three asked (twenty seconds each, a generic client name) and read; with them the two counts by status, as `status`. */
 export async function checkBackbone(ua = 'cultifolio-live-check (deploy; https://cultifolio.com)') {
   const ask = async (url) => {
     try {
@@ -46,11 +81,12 @@ export async function checkBackbone(ua = 'cultifolio-live-check (deploy; https:/
       return { status: r.status, data: await r.json().catch(() => ({})) };
     } catch { return { status: 0 }; }
   };
-  const [match, species, search] = await Promise.all([ask(PROBE_URLS.match), ask(PROBE_URLS.species), ask(PROBE_URLS.search)]);
-  return backboneVerdict({ match, species, search });
+  const [match, species, search, present, detected] = await Promise.all([ask(PROBE_URLS.match), ask(PROBE_URLS.species), ask(PROBE_URLS.search), ask(STATUS_URLS.present), ask(STATUS_URLS.detected)]);
+  return { ...backboneVerdict({ match, species, search }), status: statusVerdict({ present, detected }) };
 }
 
 if (import.meta.url === `file:///${process.argv[1]?.replace(/\\/g, '/').replace(/^\//, '')}` || process.argv[1]?.endsWith('gbif-backbone-check.mjs')) {
   const v = await checkBackbone();
   console.log(`  ${v.sentence}`);
+  console.log(`  ${v.status.sentence}`);
 }

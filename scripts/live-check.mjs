@@ -462,7 +462,10 @@ if (!skip.has('weight') && !process.env.LIVE_CHECK_FIXTURE_OK && species) {
 // found out late. `LIVE_CHECK_SKIP=backbone` leaves it out.
 if (!skip.has('backbone')) {
   const { checkBackbone } = await import('./gbif-backbone-check.mjs');
-  console.log(`  note  ${(await checkBackbone(ua)).sentence}`);
+  const backbone = await checkBackbone(ua);
+  console.log(`  note  ${backbone.sentence}`);
+  // Round 292: and whether GBIF's search still takes the status word the builder asks by; a note, as the line above.
+  console.log(`  note  ${backbone.status.sentence}`);
 }
 
 console.log(`live check passed (${n} checks)`);

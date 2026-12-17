@@ -62,7 +62,7 @@ describe('the SQL download', () => {
   const q = sqlQuery([5384013, 3084426]);
   it('is one SELECT on occurrence, of the reader\'s columns under the reader\'s names, filtered as the DWCA is', () => {
     expect(q).toBe(
-      "SELECT gbifid, occurrence.gbif_classification.specieskey AS specieskey, occurrence.gbif_classification.taxonkey AS taxonkey, occurrence.gbif_classification.acceptedtaxonkey AS acceptedtaxonkey, decimallatitude, decimallongitude, coordinateuncertaintyinmeters, coordinateprecision, \"year\", countrycode, stateprovince, basisofrecord, license, datasetkey, establishmentmeans.concept AS establishmentmeans, degreeofestablishment.concept AS degreeofestablishment FROM occurrence WHERE occurrence.hascoordinate = TRUE AND occurrence.hasgeospatialissues = FALSE AND occurrence.occurrencestatus = 'PRESENT' AND EXISTS(occurrence.gbif_classification.taxonkeys, taxonkey -> taxonkey IN ('5384013', '3084426'))"
+      "SELECT gbifid, occurrence.gbif_classification.specieskey AS specieskey, occurrence.gbif_classification.taxonkey AS taxonkey, occurrence.gbif_classification.acceptedtaxonkey AS acceptedtaxonkey, decimallatitude, decimallongitude, coordinateuncertaintyinmeters, coordinateprecision, \"year\", countrycode, stateprovince, basisofrecord, license, datasetkey, establishmentmeans.concept AS establishmentmeans, degreeofestablishment.concept AS degreeofestablishment FROM occurrence WHERE occurrence.hascoordinate = TRUE AND occurrence.hasgeospatialissues = FALSE AND occurrence.occurrencestatus IN ('PRESENT', 'DETECTED') AND EXISTS(occurrence.gbif_classification.taxonkeys, taxonkey -> taxonkey IN ('5384013', '3084426'))"
     );
     expect(SQL_SELECT.length).toBe(16); // round eighty-six (review D4): and the record's stated state or province
   });
@@ -79,8 +79,11 @@ describe('the SQL download', () => {
     const gbifs = "WHERE\n  ARRAYS_OVERLAP(occurrence.gbif_classification.taxonkeys, ARRAY('5384013', '3084426'))\n  AND occurrence.hascoordinate = TRUE\n  AND occurrence.hasgeospatialissues = FALSE\n  AND occurrence.occurrencestatus = 'PRESENT'";
     // Round eighty: the keys' clause in the pattern of GBIF's data analyst (2026-10-21), for the same records.
     const analysts = (w: string) => w.replace("ARRAYS_OVERLAP(occurrence.gbif_classification.taxonkeys, ARRAY('5384013', '3084426'))", "EXISTS(occurrence.gbif_classification.taxonkeys, taxonkey -> taxonkey IN ('5384013', '3084426'))");
+    // Round 292: and the status as either word. GBIF's conversion gave `= 'PRESENT'`; on 17 December 2026 its table read
+    // DETECTED and that clause matched no record (r292a 1).
+    const either = (w: string) => w.replace("occurrence.occurrencestatus = 'PRESENT'", "occurrence.occurrencestatus IN ('PRESENT', 'DETECTED')");
     const clauses = (w: string) => w.replace(/^WHERE\s+/, '').split(/\s+AND\s+/).map((c) => c.trim()).sort();
-    expect(clauses(q.slice(q.indexOf('WHERE')))).toEqual(clauses(analysts(gbifs)));
+    expect(clauses(q.slice(q.indexOf('WHERE')))).toEqual(clauses(either(analysts(gbifs))));
   });
   it('the request body: format SQL_TSV_ZIP and the query', () => {
     expect(sqlRequest([1], { creator: 'grower' })).toEqual({ creator: 'grower', sendNotification: false, format: 'SQL_TSV_ZIP', sql: sqlQuery([1]) });

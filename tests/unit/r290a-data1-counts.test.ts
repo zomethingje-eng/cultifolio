@@ -178,7 +178,8 @@ describe('r290a 8: the GBIF request for the coordinator', () => {
     for (const [, alias] of SQL_SELECT) expect(sql).toContain(alias);
     for (const f of ['habitat', 'occurrenceremarks', 'fieldnotes', 'license', 'datageneralizations', 'informationwithheld']) expect(sql).toMatch(new RegExp(`[ ,]${f}[, ]`));
     expect(DATA1_MORE.map(([, a]) => a)).toEqual(expect.arrayContaining(['recordedby', 'recordnumber', 'eventdate']));
-    expect(sql).toContain("occurrence.hascoordinate = TRUE AND occurrence.hasgeospatialissues = FALSE AND occurrence.occurrencestatus = 'PRESENT'");
+    // Round 292: the status as either word GBIF has written it in (r292a 1); `= 'PRESENT'` matched no record on 17 December.
+    expect(sql).toContain("occurrence.hascoordinate = TRUE AND occurrence.hasgeospatialissues = FALSE AND occurrence.occurrencestatus IN ('PRESENT', 'DETECTED')");
     expect(sql).toContain("taxonkey IN ('123', '456')");
   });
   it('names no creator and no address', () => {

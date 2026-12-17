@@ -14,7 +14,8 @@
  * the key, its subspecies and its synonyms' records among them), with coordinates, no geospatial issue, and present.
  * GBIF's own conversion of that predicate to SQL (`POST /v1/occurrence/download/request/sql`, asked 2026-10-20) gave
  * `ARRAYS_OVERLAP(occurrence.gbif_classification.taxonkeys, ARRAY(…))` and the three flags, which round seventy-nine sent;
- * since round eighty the keys are asked as GBIF's data analyst advised (`taxonFilter`), the same records by another form. Nothing else the build applies can be applied by GBIF without changing the dossiers: the build keeps a
+ * since round eighty the keys are asked as GBIF's data analyst advised (`taxonFilter`), the same records by another form;
+ * since round 292 the status flag is asked as either of the two words GBIF has written it in (`SQL_FLAGS`). Nothing else the build applies can be applied by GBIF without changing the dossiers: the build keeps a
  * uniform sample of each species' records (2,000, by a hash of the record's id) and judges each kept record after
  * (its licence, its basis, its establishment, its uncertainty, its place); a record left out by GBIF would change which
  * records are in the sample. SQL cannot take the sample itself: no sub-queries, HAVING or QUALIFY
@@ -77,10 +78,31 @@ export function dwcaRequest(keys: readonly number[], who: Who = {}) {
  * select the same records (a record whose backbone classification holds any of the keys); GBIF's download of the list's
  * 46,022 keys by ARRAYS_OVERLAP ran 23 hours and was cancelled, and the analyst advised this form, which GBIF runs as a
  * filter on each record's array rather than as an overlap of two arrays. The keys are strings, as `taxonkeys` holds them.
+ *
+ * Round 292: the inner name must stay `taxonkey`. GBIF's validation reads it as a column of the table and refuses any
+ * other ("Column 'k' not found in any table", 17 December 2026), though GBIF runs the filter on the array's items: a
+ * one-key request in this form returned the 18 records GBIF's search counts for the key (download
+ * 0006081-261214114630708), as did three plain lists on `gbif_classification`'s taxonkey, acceptedtaxonkey and
+ * specieskey (0006080-261214114630708). This form is kept: it also takes a key above species rank.
  */
 export function taxonFilter(keys: readonly number[]): string {
   return `EXISTS(occurrence.gbif_classification.taxonkeys, taxonkey -> taxonkey IN (${keys.map((k) => `'${k}'`).join(', ')}))`;
 }
+
+/**
+ * The records' three flags as the SQL asks them: with coordinates, no geospatial issue, and present (round 292).
+ *
+ * The status is asked as either of two words. GBIF's own conversion of the DWCA's predicate (2026-10-20) gave
+ * `occurrence.occurrencestatus = 'PRESENT'`, which every SQL request here sent until 17 December 2026. On that day a
+ * request for 22,731 keys came back with no record (download 0006014-261214114630708), and so did a request for one
+ * key that GBIF's search gives 18 records. The table now holds the status as DETECTED or NOT_DETECTED: GBIF's search
+ * counted 3,781,422,980 records DETECTED, 138,200,708 NOT_DETECTED and none PRESENT or ABSENT that day, and its list of
+ * the values holds all four. The search still takes `occurrenceStatus=PRESENT` as a query and answers as for DETECTED,
+ * which is why the build's reads by the search were not touched (scripts/gbif-backbone-check.mjs watches that); the
+ * SQL table holds the word as written. Both words are asked, so a table of either wording answers.
+ */
+export const SQL_STATUS = ['PRESENT', 'DETECTED'] as const;
+export const SQL_FLAGS = `occurrence.hascoordinate = TRUE AND occurrence.hasgeospatialissues = FALSE AND occurrence.occurrencestatus IN (${SQL_STATUS.map((x) => `'${x}'`).join(', ')})`;
 
 /**
  * The SQL query: one SELECT on `occurrence` of the columns the build reads, under the names it reads them by, filtered as
@@ -88,7 +110,7 @@ export function taxonFilter(keys: readonly number[]): string {
  */
 export function sqlQuery(keys: readonly number[]): string {
   const cols = SQL_SELECT.map(([e, a]) => (e === a || e === `"${a}"` ? e : `${e} AS ${a}`)).join(', ');
-  return `SELECT ${cols} FROM occurrence WHERE occurrence.hascoordinate = TRUE AND occurrence.hasgeospatialissues = FALSE AND occurrence.occurrencestatus = 'PRESENT' AND ${taxonFilter(keys)}`;
+  return `SELECT ${cols} FROM occurrence WHERE ${SQL_FLAGS} AND ${taxonFilter(keys)}`;
 }
 
 /** The SQL download request (format SQL_TSV_ZIP, the only one GBIF offers). */
