@@ -68,6 +68,9 @@ describe('r301b 2: rounded coordinates', () => {
     const d = dir();
     writeFileSync(join(d, 'a.tsv'), 'gbifID\tpage\tfield\n101\tg1\tdataGeneralizations\n102\tg1\tinformationWithheld\n');
     expect([...loadRounded(join(d, 'a.tsv'))]).toEqual([101, 102]);
+    // Several files, one set: round 300 writes the archive's and the SQL download's apart.
+    writeFileSync(join(d, 'c.tsv'), 'gbifID\tpage\tfield\n102\tg9\tdataGeneralizations\n103\tg9\tinformationWithheld\n');
+    expect([...loadRounded([join(d, 'a.tsv'), join(d, 'c.tsv')])].sort()).toEqual([101, 102, 103]);
     writeFileSync(join(d, 'b.csv'), '101,g1\nx,g2\n');
     expect(() => loadRounded(join(d, 'b.csv'))).toThrow(/does not begin with a GBIF id/);
   });
