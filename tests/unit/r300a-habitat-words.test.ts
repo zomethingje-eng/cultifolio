@@ -50,6 +50,8 @@ const M = matcherOf(readFileSync(`${DIR}habitat-words-v1.csv`, 'utf8'), readFile
 const M11 = matcherOf(readFileSync(`${DIR}habitat-words-v1.1.csv`, 'utf8'), readFileSync(`${DIR}habitat-words-v1.1.json`, 'utf8'));
 /** Version 1.2, the reviewer's of reply 19: the list the build uses. */
 const M12 = matcherOf(readFileSync(`${DIR}habitat-words-v1.2.csv`, 'utf8'), readFileSync(`${DIR}habitat-words-v1.2.json`, 'utf8'));
+/** Version 1.3, the reviewer's of reply 21: 1.2's rows and the links rule. The list the build uses. */
+const M13 = matcherOf(readFileSync(`${DIR}habitat-words-v1.3.csv`, 'utf8'), readFileSync(`${DIR}habitat-words-v1.3.json`, 'utf8'));
 const terms = (note: string) => M.termsOf(note);
 
 describe('r300a 1: the column map; locality never read', () => {
@@ -225,6 +227,30 @@ describe("r300a 6c: version 1.2's 203 test notes (reply 19), and what 1.2 adds",
   });
 });
 
+describe("r300a 6d: version 1.3's 205 test notes (reply 21): a web address takes no terms", () => {
+  const tests = parseCsv(readFileSync(`${DIR}habitat-words-v1.3-tests.csv`, 'utf8'));
+  it('the test file holds 205 notes; the rows are 1.2\'s byte for byte', () => {
+    expect(tests).toHaveLength(205);
+    // The repo keeps text files with LF line ends (.gitattributes), so the rows are compared line by line.
+    const lf = (f: string) => readFileSync(`${DIR}${f}`, 'utf8').replace(/\r\n/g, '\n');
+    expect(lf('habitat-words-v1.3.csv')).toBe(lf('habitat-words-v1.2.csv'));
+  });
+  it.each(tests.map((t) => [t.id, t.field, t.note, t.terms, t.left_out] as const))('%s (%s): %j gives %j, left out %j', (_id, field, note, want, left) => {
+    const r = M13.matchRecord([{ field, text: note }]);
+    expect([...r.terms.keys()].sort()).toEqual(want.split('|').filter(Boolean).sort());
+    expect([...r.leftOut.keys()].sort()).toEqual(left.split('|').filter(Boolean).sort());
+  });
+  it("the second pilot's line 249, whole, counts nothing under 1.3 (1.2 counted a lithophyte from its link)", () => {
+    const note = 'Penstemon rupicola rock penstemon, cliff beardtongue http://biology.burke.washington.edu/herbarium/imagecollection.php?Genus=Penstemon&Species=rupicola Rainier View Trail 1155, Pierce County, Washington, USA Elevation ~ 6000 feet (1830 m.) 22 July 2006 i072206 059';
+    expect([...M13.matchRecord([{ field: 'occurrenceRemarks', text: note }]).terms.keys()]).toEqual([]);
+    expect([...M12.matchRecord([{ field: 'occurrenceRemarks', text: note }]).terms.keys()]).toEqual(['lithophyte']);
+  });
+  it('the links rule is 1.3\'s: an address in upper case or from www. is dropped too', () => {
+    expect(M13.termsOf('Granite slope WWW.EXAMPLE.ORG/sand')).toEqual(['granite']);
+    expect(M13.termsOf('See HTTPS://example.org/clay')).toEqual([]);
+  });
+});
+
 describe("r300a 7: the page's words (reply 11, part 6; reply 14, part 4)", () => {
   const quote = (id: number, t: string, who = `Collector ${id}`, field = 'habitat', text = `Open slope with ${t} at note ${id}`): QuoteCandidate => ({ field, text, gbifID: String(id), link: `https://www.gbif.org/occurrence/${id}`, collector: who, terms: t ? [t] : [] });
   const col = (id: number, ts: string[], q = ts.map((t) => quote(id, t))): CollectionTerms => ({ gbifIDs: [String(id)], terms: new Map(ts.map((t) => [t, { hit: { term: t, row: M.rows[0], words: t }, field: 'habitat', text: `Open slope with ${t} at note ${id}`, gbifID: String(id), link: `https://www.gbif.org/occurrence/${id}` }])), quotes: q });
@@ -379,6 +405,10 @@ describe('r300a 8: the pass and the pilot', () => {
     expect(M12.rows).toHaveLength(1311);
     expect(M12.rows.filter((r) => !new Set(s12.terms.map((t) => t.term)).has(r.term))).toEqual([]);
     expect(s12.terms.every((t) => t.in_line)).toBe(true);
+    const s13 = JSON.parse(readFileSync(`${DIR}habitat-words-v1.3.json`, 'utf8')) as WordSettings;
+    expect(s13.version).toBe('1.3');
+    expect(s13.links).toMatch(/web address/);
+    expect(log.find((l) => l.version === '1.3')).toMatchObject({ date: s13.date, files: ['habitat-words-v1.3.csv', 'habitat-words-v1.3.json', 'habitat-words-v1.3-tests.csv'] });
   });
   it("the pass's source: the archive's day and key from its download.json, else the key from the zip's name", () => {
     const dj = JSON.stringify({ key: '0038605-260928105237408', doi: '10.15468/dl.x', created: '2026-10-21T10:00:00.000+00:00' });

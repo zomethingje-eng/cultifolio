@@ -40,6 +40,8 @@ export interface WordSettings {
   version: string; date: string; fields: string[];
   fold: { extra: Record<string, string> };
   negation: { window_before: number; window_after: number; portuguese_field: { markers: string[] }; before: Record<string, string[]>; before_adjacent_only: string[]; after: Record<string, string[]> };
+  /** Version 1.3: a web address takes no terms (the rule's words). */
+  links?: string;
   place_names: { particles: string[]; geographic_after: string[]; geographic_before: string[]; formation_words?: string[] };
   organism_words: { after: string[]; applies_to?: string[] };
   man_made: { after: string[]; before: string[]; road_ground?: string[] };
@@ -102,7 +104,7 @@ export class Matcher {
   private negB: Set<string>; private negA: Set<string>; private negAdj: Set<string>;
   private pt: Set<string>; private particles: string[][];
   private geoA: Set<string>; private geoB: Set<string>; private org: Set<string>; private orgOn: Set<string> | null; private mmA: Set<string>; private mmB: Set<string>; private roadOk: Set<string>;
-  private ranks: Set<string>; private genera: Set<string>; private formation: Set<string>; private since12: boolean;
+  private ranks: Set<string>; private genera: Set<string>; private formation: Set<string>; private since12: boolean; private since13: boolean;
   /** Each term's words after "mention" (1.2's in_line), else the term. */
   readonly inLine: Map<string, string>;
   private groupOf: Map<string, Group>; private genericTerms: Set<string>;
@@ -141,6 +143,7 @@ export class Matcher {
     this.formation = set(s.place_names.formation_words ?? []);
     // Rules a version brought, kept to that version and after, so each version's list reads its own tests as written.
     this.since12 = Number.parseFloat(s.version) >= 1.2;
+    this.since13 = Number.parseFloat(s.version) >= 1.3;
     this.inLine = new Map(s.terms.map((t) => [t.term, t.in_line ?? t.term]));
     this.groupOf = new Map(s.terms.map((t) => [t.term, t.group]));
     this.genericTerms = new Set(rows.filter((r) => r.generic).map((r) => r.term));
@@ -186,7 +189,8 @@ export class Matcher {
 
   /** One field's hits and skips. */
   matchField(raw: string, field = 'habitat'): { hits: FieldHit[]; skips: Skip[] } {
-    const text = raw.normalize('NFC');
+    // 1.3's links rule: a web address takes no terms; each becomes a clause break before anything is read.
+    const text = this.since13 ? raw.normalize('NFC').replace(/(?:https?:\/\/|www\.)\S+/giu, ' ; ') : raw.normalize('NFC');
     const tk = this.tokenize(text);
     const letters = [...text].filter((c) => /\p{L}/u.test(c));
     const capsField = letters.length > 0 && letters.filter((c) => /\p{Lu}/u.test(c)).length / letters.length > 0.6;
