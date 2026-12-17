@@ -22,6 +22,8 @@ export const DATASET_SOURCES: ReadonlyArray<{ name: string; license: string; doi
   { name: 'Bachman et al. 2024, Kew\'s data on Zenodo', license: CC_BY, doi: '10.5281/zenodo.10605228' },
   { name: 'ChromoDB, IAPT/IOPB chromosome data, version 3.1', license: CC_BY, doi: '10.5281/zenodo.24057855' },
   { name: 'WFO Plant List, release 2026-06', license: CC0, doi: '10.5281/zenodo.20782718' },
+  // Round 298: the index's `commons` hold GRIN's English common names. The CC0 is GBIF's record of the dataset, as the table says.
+  { name: 'GRIN Taxonomy, USDA Agricultural Research Service, as GBIF hosts it', license: CC0 },
   { name: 'CHELSA V2.1', license: CC0, citation: "Karger DN et al. Climatologies at high resolution for the earth's land surface areas. Scientific Data 4, 170122 (2017)." },
   { name: 'NASA POWER', license: PUBLIC_DOMAIN, citation: 'NASA Langley Research Center, Prediction Of Worldwide Energy Resources, daily data.' }
 ];

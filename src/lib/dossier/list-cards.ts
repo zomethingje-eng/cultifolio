@@ -19,7 +19,7 @@
  * The UX-4 session's cards are a file of their own, joined here by one line.
  */
 import type { ListCard } from './lists';
-import { BR_SUBSTRATE_TERMS, BR_VEGETATION_TERMS, DORMANCY_KEY, DORMANCY_TERMS, EIVE_TERMS, GLONAF_BY_CONTINENT, GLONAF_COUNTRY_TERMS, GLONAF_STRETCH_TERMS, GRIN_NOTE, GRIN_TERMS, ORGAN_KEY, ORGAN_TERMS, SUPPORT_TERMS } from './list-terms';
+import { BR_SUBSTRATE_TERMS, BR_VEGETATION_TERMS, DORMANCY_KEY, DORMANCY_TERMS, EIVE_TERMS, GLONAF_BY_CONTINENT, GLONAF_COUNTRY_TERMS, GLONAF_STRETCH_TERMS, GRIN_NAMES_NOTE, GRIN_NOTE, GRIN_TERMS, ORGAN_KEY, ORGAN_TERMS, SUPPORT_TERMS } from './list-terms';
 import { LIST_CARDS_UX4 } from './list-cards-ux4';
 
 /** GloNAF's second credit, on a row that counts its areas by continent (the reviewer's reply 12, 1a). */
@@ -127,6 +127,32 @@ const CARDS_DATA1: readonly ListCard[] = [
     rows: [{ section: 'what', order: 10, label: 'Recorded uses', credit: '{GRIN Taxonomy}, version of 13 December 2026. A record of use, not advice that a plant is safe to eat or to use.' }],
     asked: { name: 'Recorded uses · GRIN Taxonomy', quiet: 'its uses in the list are not ones the site shows' },
     notes: [GRIN_NOTE]
+  },
+  {
+    // Round 298 (reply 11, part 7): GRIN's common names, from the same archive. The row stands in "Names & registers",
+    // a spot the page does not draw yet, so the card is not shown. The search has the English names by another way
+    // (src/lib/dossier/grin-names.ts): the index step reads them from a file made with this card's reader.
+    id: 'grin-names',
+    shown: false,
+    set: 'open',
+    section: 'names',
+    order: 10,
+    label: 'Common names in GRIN',
+    name: 'GRIN Taxonomy',
+    part: 'Common names in GRIN',
+    source: 'GRIN Taxonomy, USDA Agricultural Research Service, as GBIF hosts it (grin.zip, generated from GRIN-Global\'s taxonomy data)',
+    credit: 'GRIN Taxonomy, USDA Agricultural Research Service, as GBIF hosts it',
+    url: 'https://www.gbif.org/dataset/66dd0960-2d7d-46ee-a491-87b9adcfe7b1',
+    version: 'version of 13 December 2026',
+    licence: 'CC0 1.0 by GBIF\'s record of the dataset, with GRIN\'s permission of 15 January 2024',
+    licenceUrl: CC0,
+    licenceRead: '2026-12-16',
+    files: [{ file: 'grin.zip', bytes: 10715423, sha256: 'e65f68841c249c778e560739e3eaf2a309c3f78a6e7343385385399c2e2ed6ce' }],
+    // The row draws the first part of the entry. The second is the one English name where GRIN holds exactly one: the
+    // page's name card may take it where the page has no English name of its own.
+    rows: [{ section: 'names', order: 10, label: 'Common names in GRIN', parts: [0], credit: '{GRIN Taxonomy}, version of 13 December 2026' }],
+    asked: { name: 'Common names · GRIN Taxonomy', quiet: 'listed, with no name that is shown' },
+    notes: [GRIN_NAMES_NOTE]
   },
   {
     // The hand-off's source 7. The row is drawn only where the list itself gives the species as native to Brazil. The

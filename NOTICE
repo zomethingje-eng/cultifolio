@@ -80,6 +80,13 @@ eighty-seven):
     https://doi.org/10.5281/zenodo.24057855. CC BY 4.0.
   World Flora Online Plant List, release 2026-06 (2026-06-21).
     https://doi.org/10.5281/zenodo.20782718. CC0 1.0.
+  GRIN Taxonomy, USDA Agricultural Research Service, as GBIF hosts it,
+    version of 13 December 2026: its English common names, which the search
+    reads where the reference did not hold them (a copy by page is
+    scripts/grin-names.txt).
+    https://www.gbif.org/dataset/66dd0960-2d7d-46ee-a491-87b9adcfe7b1.
+    CC0 1.0 by GBIF's record of the dataset, with GRIN's permission of
+    15 January 2024.
 
 Read, and published only as codes, names or links: the level-3 region codes
 and names of TDWG's World Geographical Scheme for Recording Plant

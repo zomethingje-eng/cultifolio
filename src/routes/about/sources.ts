@@ -21,6 +21,8 @@ export const SOURCES = [
   'CITES Appendices',
   'ChromoDB',
   'WFO Plant List',
+  // Round 298: English common names the search reads where the index did not hold them.
+  'GRIN Taxonomy',
   // Round 135: the works whose title names a species (literature, filled).
   'OpenAlex',
   'Biodiversity Heritage Library'

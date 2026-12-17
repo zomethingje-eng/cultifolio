@@ -85,6 +85,7 @@ describe('r87p about 2: the sources are /about/how\'s table, row for row', () =>
     'CITES Appendices': /^CITES Appendices$/,
     ChromoDB: /^ChromoDB/,
     'WFO Plant List': /^WFO Plant List$/,
+    'GRIN Taxonomy': /^GRIN Taxonomy$/,
     OpenAlex: /^OpenAlex$/,
     'Biodiversity Heritage Library': /^Biodiversity Heritage Library$/
   };

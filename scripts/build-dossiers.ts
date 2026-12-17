@@ -314,6 +314,7 @@ import { noReasonLines, type NoReasonPage } from '../src/lib/dossier/no-reason';
 import { kewInatList, type KewInatPage } from '../src/lib/dossier/kew-inat-list';
 import { dryLine } from '../src/lib/dossier/dry-line';
 import { upToDate, writeStamp, INDEX_STAMP } from '../src/lib/dossier/index-stamp';
+import { addGrinNames, grinLine, parseGrinNames, GRIN_NAMES_FILE } from '../src/lib/dossier/grin-names';
 import { loadSources, fillSources, sourcesLines, carrySources, sourcePage } from '../src/lib/dossier/sources-fill';
 // Round eighty-seven, stage 2 (links agent): flowering by month, the other registers, the first publication and BHL, a hybrid's parents.
 import { fillFloweringGbif, floweringGbifLine, sharplyApart, COMPARE_MIN, type FloweringGbifPage, type PageKeys } from '../src/lib/dossier/flowering-gbif';
@@ -655,6 +656,16 @@ function nameEntries(index: IndexEntry[]): void {
     }
     index[i] = o as unknown as IndexEntry;
   });
+  // Round 298: GRIN's English common names the index does not hold, after the names it holds, so the search finds a
+  // page by them (`addGrinNames`; the file is made by scripts/grin-names.ts and read here, with no archive and no
+  // service). Always said, with the counts or with why none was entered: names leaving the index must not be silent.
+  // Not for the made-up corpus (--fixtures), whose pages are not the file's.
+  const grin = !fixtures && existsSync(GRIN_NAMES_FILE) ? parseGrinNames(readFileSync(GRIN_NAMES_FILE, 'utf8')) : null;
+  if (grin) {
+    const g = addGrinNames(index, grin);
+    g.index.forEach((e, i) => { index[i] = e; });
+    console.log(`  ${grinLine(g.count, grin)}`);
+  } else if (!fixtures) console.log(`  GRIN's common names: ${existsSync(GRIN_NAMES_FILE) ? `${GRIN_NAMES_FILE} is not a names file as scripts/grin-names.ts writes it` : `no ${GRIN_NAMES_FILE}`}, so none is entered`);
   // The hand list's names applied (round 176; rule 6): each page a listed name was kept from heading, said once.
   const barredLines: string[] = [];
   for (const e of index) for (const n of [e.common, ...(e.commons ?? [])]) { const h = n ? handName(n, e.slug) : null; if (h) barredLines.push(`${e.name} [${e.slug}]: "${n}" (${h.why}; ${h.day})`); }

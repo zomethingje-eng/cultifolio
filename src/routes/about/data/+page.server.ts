@@ -4,6 +4,8 @@ import { citeOf } from './reference';
 import { limited } from '$lib/server/sync';
 import { listsNow } from '$lib/server/lists';
 import { listTable, LIST_SECTIONS } from '$dossier/lists';
+import { GRIN_EXCLUDED, GRIN_WAITING, GRIN_VERSION, excludedWords, waitingWords, grinReadWords } from '$dossier/grin-names';
+import grinOn from '$dossier/grin-names-on.json';
 import type { PageServerLoad } from './$types';
 
 /**
@@ -26,6 +28,9 @@ export const load: PageServerLoad = async ({ platform, fetch, setHeaders, getCli
   const lists = c ? listTable(await listsNow(platform, fetch, c).catch(() => [])) : [];
   return {
     lists,
+    // Round 298: GRIN's common names in the search: the day its file was read with that day's counts, and the two lists'
+    // own counts, each in the sentence the page prints (made here so the page's script carries none of the rule's code).
+    grin: { version: GRIN_VERSION, read: grinReadWords(grinOn), excluded: excludedWords(GRIN_EXCLUDED.length), waiting: waitingWords(GRIN_WAITING.length) },
     // Round 297: whether the species page draws "Lists asked for this page" yet, so this page says of it only what is so (rule 5).
     listsAsked: LIST_SECTIONS.asked === 'drawn',
     cite: citeOf(c),

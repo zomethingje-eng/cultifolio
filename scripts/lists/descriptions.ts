@@ -31,6 +31,7 @@ import { LIST_READERS_UX4 } from './descriptions-ux4';
 import { unitName } from '../../src/lib/core/regions';
 import { BR_NOT_KNOWN, BR_SUBSTRATE, BR_VEGETATION, DORMANCY, EIVE_DIMS, GLONAF_COUNTRY, GLONAF_STRETCH, GRIN_ALONE_NOT_SHOWN, GRIN_LEFT_OUT, GRIN_POISON, GRIN_USES, ORGAN, ORGAN_QUIET, SUPPORT, SUPPORT_QUIET } from '../../src/lib/dossier/list-terms';
 import { NOT_SHOWN } from '../../src/lib/dossier/lists';
+import { GRIN_NAMES_SHOWN, grinExcluded, grinNameOdd } from '../../src/lib/dossier/grin-names';
 
 export { DORMANCY };
 
@@ -257,6 +258,74 @@ export function grinUseRows(nameUsage: readonly string[][], taxonProperty: reado
   return rows;
 }
 const useOf = (f: string) => { const i = f.indexOf(': '); return i < 0 ? { cls: f, kind: '' } : { cls: f.slice(0, i), kind: f.slice(i + 2) }; };
+// ---- 9. GRIN Taxonomy: common names ---------------------------------------------------------------------------------
+
+/**
+ * "China-rose, Chinese hibiscus, Hawaiian hibiscus, rose-of-China, shoeblackplant and 2 more in English; 5 in other
+ * languages": GRIN's English names as it writes them and in its order, `show` at most and `chars` characters of names
+ * at most, then how many more and how many it holds in other languages (reply 11, part 7).
+ */
+export const NAMES_LINE = { between: ', ', more: ' and {n} more in English', other: '{n} in other languages', join: '; ', show: GRIN_NAMES_SHOWN, chars: 240 } as const;
+const NAME_SEP = '\u0001';
+/**
+ * VernacularName.tsv (a row a name: the taxon's id, the name, its language as a three-letter code). Only names of
+ * accepted names of species rank are read. The fact is the language and the name; a row with no name is not one.
+ */
+export function grinNameRows(nameUsage: readonly string[][], vernacular: readonly string[][]): Row[] {
+  const names = new Map<string, { rank: string; name: string; author: string; status: string }>();
+  for (const r of nameUsage.slice(1)) names.set(r[0], { rank: r[3], name: r[4], author: r[5] ?? '', status: r[6] ?? '' });
+  const rows: Row[] = [];
+  for (const r of vernacular.slice(1)) {
+    const u = names.get(r[0]), name = (r[1] ?? '').trim();
+    if (!u || u.rank !== 'species' || u.status || !name) continue;
+    rows.push({ name: u.name, author: u.author || undefined, fact: `${(r[2] ?? '').trim()}${NAME_SEP}${name}` });
+  }
+  return rows;
+}
+/**
+ * A page's facts as its English names, in the file's order, and how many names it holds in other languages. What is no
+ * name is in neither; nor, unless `all`, is a name kept out of the search (the excluded list and the waiting one).
+ */
+export function grinNamesOf(facts: readonly string[], all = false): { english: string[]; other: number } {
+  const english: string[] = [];
+  let other = 0;
+  for (const f of facts) {
+    const i = f.indexOf(NAME_SEP), lang = f.slice(0, i), name = f.slice(i + 1);
+    if (grinNameOdd(name) || (!all && grinExcluded(name))) continue;
+    if (lang === 'eng') { if (!english.includes(name)) english.push(name); } else other++;
+  }
+  return { english, other };
+}
+const grinNames: ListReader = {
+  id: 'grin-names',
+  folder: '09-grin',
+  rows(dir) {
+    const z = zipText(join(dir, 'grin.zip'), ['NameUsage.tsv', 'VernacularName.tsv']);
+    return grinNameRows(tsv(z['NameUsage.tsv']), tsv(z['VernacularName.tsv']));
+  },
+  // A page whose every name of GRIN's is excluded or no name: held by the source, nothing drawn.
+  quiet(facts) { const g = grinNamesOf(facts); return !g.english.length && !g.other; },
+  // Two parts: the row's words; and the one English name where GRIN holds exactly one, which the page's name card may
+  // take where the page has no English name of its own (reply 11, part 7), else ''.
+  word(facts) {
+    const { english, other } = grinNamesOf(facts);
+    // Five at most, and no more than `chars` characters of names (the first is always shown): the row keeps to the
+    // reviewer's 600 bytes whatever GRIN holds.
+    const shown: string[] = [];
+    let chars = 0;
+    for (const x of english) { if (shown.length === NAMES_LINE.show || (shown.length && chars + x.length > NAMES_LINE.chars)) break; shown.push(x); chars += x.length; }
+    const more = english.length - shown.length;
+    const eng = shown.join(NAMES_LINE.between) + (more > 0 ? fill(NAMES_LINE.more, { n: more }) : '');
+    const others = other ? fill(NAMES_LINE.other, { n: other }) : '';
+    return [[eng, others].filter(Boolean).join(NAMES_LINE.join), english.length === 1 ? english[0] : ''];
+  }
+};
+/**
+ * The reader the names file is made with (scripts/grin-names.ts): the same rows and the same name rule, a page's
+ * English names as they are, a tab between them, the excluded ones too (the index step keeps those out and counts them).
+ */
+export const grinNamesForSearch: ListReader = { ...grinNames, quiet: (facts) => !grinNamesOf(facts, true).english.length, word: (facts) => grinNamesOf(facts, true).english.join('\t') };
+
 const grinUses: ListReader = {
   id: 'grin-uses',
   folder: '09-grin',
@@ -439,4 +508,4 @@ const eive: ListReader = {
   word: (facts) => (facts.length === 1 ? facts[0] : facts.length ? NOT_SHOWN.twoEntries : null)
 };
 
-export const LIST_READERS: readonly ListReader[] = [growthForm, storageOrgan, seedDormancy, grinUses, brazilFlora, glonaf, eive, ...LIST_READERS_UX4];
+export const LIST_READERS: readonly ListReader[] = [growthForm, storageOrgan, seedDormancy, grinUses, grinNames, brazilFlora, glonaf, eive, ...LIST_READERS_UX4];

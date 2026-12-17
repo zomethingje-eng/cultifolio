@@ -54,6 +54,7 @@
         <tr><td>CITES Appendix status (in each species file)</td><td>The CITES Appendices, transcribed by hand</td><td>The Convention's text; no Species+ data</td></tr>
         <tr><td>Chromosome counts and their references (in each species file)</td><td>ChromoDB, IAPT/IOPB chromosome data, version 3.1 (10.5281/zenodo.24057855)</td><td><a href={CC_BY}>CC BY 4.0</a></td></tr>
         <tr><td>WFO's reading of the name (in each species file)</td><td>WFO Plant List, release 2026-06 (10.5281/zenodo.20782718)</td><td><a href={CC0}>CC0 1.0</a></td></tr>
+        <tr id="grin-names-row"><td>English common names the search reads where the index did not hold them (in the index, last among a species' other names; on no species page)</td><td>GRIN Taxonomy, USDA Agricultural Research Service, as GBIF hosts it, {data.grin.version}</td><td><a href={CC0}>CC0 1.0</a> by GBIF's record of the dataset, with GRIN's permission of 15 January 2024</td></tr>
         <tr><td>Wild plants observed in flower, counted by month (in each species file)</td><td>iNaturalist's research-grade observations, from a GBIF download of those iNaturalist shares with GBIF (its observers' CC0, CC BY and CC BY-NC); on a page not yet counted from it, iNaturalist's API</td><td>Counts only, no observation copied; each page cites the download by its DOI and day, as GBIF asks, or names the day iNaturalist's API was read and links its search</td></tr>
         <tr><td>The ecoregions the wild records fall in (in each species file, with the habitat climate)</td><td>RESOLVE Ecoregions 2017 (Dinerstein et al. 2017)</td><td><a href={CC_BY}>CC BY 4.0</a></td></tr>
         <tr><td>The type specimen: its herbarium, the year collected and its GBIF record (in each species file)</td><td>GBIF type specimens, preserved specimens only (doi:10.15468/dl.mmhn4x)</td><td>Per record: <a href={CC0}>CC0</a> or <a href={CC_BY}>CC BY 4.0</a> only</td></tr>
@@ -64,6 +65,8 @@
       </tbody>
     </table>
     </div>
+    <!-- Round 298: GRIN's common names in the search: the day its file was read, and the names kept out, by the two lists' own counts. -->
+    <p id="grin-names">The search reads the English common names GRIN Taxonomy gives a species, where the index did not hold them (<a href="/about/how#grin-names">how they are taken</a>).{#if data.grin.read} <span id="grin-names-read">{data.grin.read}</span>{/if} <span id="grin-names-out">{data.grin.excluded} {data.grin.waiting}</span> Neither list says that GRIN holds no other name a reader would object to: the names put to the owner were found by searching GRIN's English names for a fixed list of words, and a word not on that list was not looked for. A name the index holds from another source is not removed by either list. <a href="{REPO}/blob/main/src/lib/dossier/grin-names.ts" rel="noopener">Both lists, with each name's reason and day</a>, and <a href="{REPO}/blob/main/scripts/grin-names.ts" rel="noopener">the words searched for</a>, are in the source.</p>
     <!-- Round 297: the states a page can be in for a list (what the species page's "Lists asked for this page" says, once the page draws it), and each list's own notes: what is not shown from it and why, where its words come from. From the same cards as the rows above; nothing where the served read shows no list. -->
     {#if data.lists.length}
     <div id="lists">

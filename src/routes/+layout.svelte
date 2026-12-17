@@ -771,7 +771,7 @@
   <!-- Round 190 (the review hand-off's 76.21): each link and the dot after it one unit that never breaks, so a phone's
        second line never starts with a dot; Feed beside Changes (track A's round 175 left it to the layout). -->
   <p class="plain links1 linkrow">{#each footLinks as l, i (l.href)}{i ? ' ' : ''}<a href={l.href}>{l.label}</a>{/each}</p>
-  <p>Sources: GBIF Backbone, WCVP (RBG Kew), RESOLVE Ecoregions 2017, CHELSA, NASA POWER, ETOPO, Natural Earth, iNaturalist, Wikimedia Commons, Wikidata, Wikipedia, Kew's extinction risk predictions, CITES Appendices, ChromoDB, WFO Plant List, OpenAlex, Biodiversity Heritage Library; each figure and photograph names its own, with its licence. No account, no analytics. Your collection stays on this device{#if sync.configured}, and in a vault only your key opens{/if}.</p>
+  <p>Sources: GBIF Backbone, WCVP (RBG Kew), RESOLVE Ecoregions 2017, CHELSA, NASA POWER, ETOPO, Natural Earth, iNaturalist, Wikimedia Commons, Wikidata, Wikipedia, Kew's extinction risk predictions, CITES Appendices, ChromoDB, WFO Plant List, GRIN Taxonomy, OpenAlex, Biodiversity Heritage Library; each figure and photograph names its own, with its licence. No account, no analytics. Your collection stays on this device{#if sync.configured}, and in a vault only your key opens{/if}.</p>
 </footer>
 {/if}
 
