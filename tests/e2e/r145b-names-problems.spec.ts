@@ -54,7 +54,7 @@ test('r145b 1: Kew changed a plant\'s name: said once, two answers, nothing rena
   await page.locator('#name-keep').click();
   await expect(n).toHaveCount(0);
   await page.reload(); await ready(page);
-  await expect(page.locator('#found-by')).toHaveText("GBIF's name for Copiapoa cinerea"); // the line under the name still says it
+  await expect(page.locator('#found-by')).toHaveText("GBIF's name for Copiapoa cinerea"); // the name's line among the notices under the verbs still says it (round 316)
   await expect(page.locator('#name-change')).toHaveCount(0); // kept
   await expect(page.locator('h1.sci')).toContainText('Copiapoa oldname');
   // The other plant: the accepted name, the old one kept as received.

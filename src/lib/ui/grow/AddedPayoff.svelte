@@ -67,9 +67,8 @@
 
 <section class="payoff card" id="payoff" aria-labelledby="payoff-h">
   <div class="head"><h2 id="payoff-h">Your plant against its habitat</h2><button class="btn small" type="button" onclick={onclose}>Close</button><!-- the site's button, not a raw grey one (round 183; 76.8) --></div>
-  {#if phase === 'loading'}
-    <p class="small muted">Reading the species page…</p>
-  {:else if phase === 'none' || phase === 'unreachable'}
+  <!-- Round 316 (D78): drawn only once the sheet has answered (the plant page holds it until then), so no "Reading…" line. -->
+  {#if phase === 'none' || phase === 'unreachable'}
     <p class="small" id="payoff-line">{phase === 'none' ? 'This name has no species page here, so there is no habitat to set beside your plant.' : 'The species page was not reached, so its habitat is not set beside your plant now; the plant page below compares them once it is.'}</p>
   {:else if phase === 'noclimate' || !habitat}
     <p class="small" id="payoff-line">This species has no habitat climate, so there is nothing to set beside your space's figures.{#if slug}{' '}<a href="/species/{slug}#s-climate">Why, on its page</a>.{/if}</p>

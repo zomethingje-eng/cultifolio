@@ -128,5 +128,8 @@ Repeated causes and their guards:
 - LATE DRAW, the example's bar (r269b 1 on f0f27277 twice and af48425b): r269b 3 fails on a bar whose height the
   own-collection note changes after the first paint, at 320 px where the bar's buttons take two rows (round 269c,
   17 December 2026).
+- LATE DRAW, a sheet's blocks above a pressed row (smoke-1:649 in round 299's gate): r316a holds /api/sheets and
+  /api/corpus and measures every row's line on a plant's page before and after; round 318 measures every page's
+  pressable controls with every /api answer held, the second pass round 280's audit left (round 316, 17 December 2026).
 - LOAD, a unit test's honest work past 20 s in a whole run (sync-engine's 501 batches): measured alone and in the whole
   run, then its own time of two to four times the worst, the reason beside it; r233a (round 233, 7 December 2026).

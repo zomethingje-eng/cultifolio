@@ -110,6 +110,21 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 316,
+    date: '2026-12-17',
+    reader: "A plant's page no longer moves its Log and the rows under it when the species' figures arrive.",
+    lines: [
+      'On a plant\'s page, the habitat cards and the notes about its name arrive with the species\' figures; they used to push the Log and every row under it down, sometimes as you pressed one.',
+      'The part of the page under the buttons now waits for those figures, for at most 0.6 s, and says "Reading the species sheet…" meanwhile.',
+      'When the figures take longer, that visit shows them at the foot of the page, under every row.',
+      'A page that has nothing to wait for (the figures already read, the device offline, or a hybrid with no space to compare) is drawn at once.',
+      'Room kept at the top for the reference\'s photograph, or its offer, no longer closes when none comes: the buttons stay put.',
+      'A plant just added shows how it compares with its habitat under the buttons. When the figures come late, that line says "Against its habitat: at the foot of this page" and links it.',
+      'The notes about a plant\'s name (no species page under it, "Is it an older name?", a page found under another name) now stand together under the buttons, with the other name notices.',
+      'With reference photographs on, the kept room says why it is empty, such as "The reference has no photograph of this species", beside "add your own".'
+    ]
+  },
+  {
     n: 305,
     date: '2026-12-17',
     reader: 'On a species page, the Ecoregion row of "What it is" now comes after Life form and Group.',

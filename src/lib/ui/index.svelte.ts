@@ -310,6 +310,17 @@ import type { Sheet } from '$lib/server/sheets';
  * could not be reached; a species the reference lacks is absent from the map.
  */
 const sheetBucketCache = new Map<string, Promise<Bucket<Sheet>>>();
+/** Round 316: the buckets this page's life has already read, so a page can tell at once that a sheet will not be waited for. */
+const sheetBucketsRead = new Set<string>();
+/**
+ * Whether the sheet behind `name` is already in this page's memory: the corpus read, and its bucket answered. A plant's page
+ * then draws at once instead of waiting for the sheet (round 316). The worker's copy between visits still needs the
+ * corpus read (never cached), so a fresh page load answers false.
+ */
+export function sheetInMemory(name: string): boolean {
+  if (!corpusResolved) return false;
+  return sheetBucketsRead.has(ckey(corpusResolved, bucketOf(speciesSlug(name), corpusResolved.buckets)));
+}
 /** The sheets, or why the reference gave none: as `entriesOr` (round sixty-seven; triage-66 S8). */
 export async function sheetsOr(slugs: Iterable<string>, again = false): Promise<Map<string, Sheet> | Unreached> {
   const list = [...new Set(slugs)].filter(Boolean);
@@ -322,7 +333,7 @@ export async function sheetsOr(slugs: Iterable<string>, again = false): Promise<
   const missing = buckets.filter((b) => !sheetBucketCache.has(ckey(info, b)));
   // One bucket a request: the URL is then the edge cache's own key for that bucket, and the worker's, so it repeats
   // across devices and visits; the requests run in parallel.
-  for (const b of missing) sheetBucketCache.set(ckey(info, b), bucketFetch(`/api/sheets?b=${b}`, info).then((r) => bucketAnswer<Sheet>(r)).catch(() => unreachable()));
+  for (const b of missing) sheetBucketCache.set(ckey(info, b), bucketFetch(`/api/sheets?b=${b}`, info).then((r) => bucketAnswer<Sheet>(r)).catch(() => unreachable()).then((got) => { if (!isUnreached(got)) sheetBucketsRead.add(ckey(info, b)); return got; }));
   // Every bucket is waited for before a failure is answered, and each failed one let go, so the next call asks again for
   // all of them: returning at the first left the others' failures cached, and each "Check again" cleared one (round
   // sixty-two; agent A, Today's sheets).
