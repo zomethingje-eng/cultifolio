@@ -32,7 +32,7 @@ import {
   askedLines, isListNow, isListShard, listNowPath, listRowHtml, listRows, listShardPath, listSpots, listState, rowSpecs,
   LIST_BUDGET, LIST_SECTIONS_ALL, LIST_WHY, type ListEntry, type ListNow, type ListPage, type ListShown
 } from '../../src/lib/dossier/lists';
-import { AREA_NAME, LIST_READERS } from '../lists/descriptions';
+import { LIST_READERS, countryName } from '../lists/descriptions';
 
 const args = process.argv.slice(2);
 const FLAGS = ['--pages', '--pick', '--md', '--pages-md', '--bulk'];
@@ -73,6 +73,7 @@ const states: Record<string, Record<string, number>> = {}, topTaken: Record<stri
 const byRow: Record<string, { pages: number; top: number; heaviest: number; heaviestKey: string; over: number }> = {};
 const byCount: Record<number, number> = {};
 let most = { key: '', rows: 0 }, heaviest = { key: '', bytes: 0 }, withRow = 0, pagesOver = 0;
+const topRule: Record<number, Record<string, Set<string>>> = {};
 for (const [key, entries] of pages) {
   for (const s of now.sources) {
     const { state, why } = listState(entries, s.id);
@@ -80,6 +81,8 @@ for (const [key, entries] of pages) {
     const st = state === 'taken' ? 'taken' : state === 'quiet' ? 'held, not drawn' : state === 'none' ? 'no entry' : `${state === 'not-matched' ? 'name not matched' : 'not asked'}${why === 20 ? `: ${covers}` : why && LIST_WHY[why] ? `: ${LIST_WHY[why]}` : state === 'not-matched' ? ': the list has it under a name the name rule does not take as a species (below species rank, not a species name, or one Kew gives no species)' : ''}`;
     (states[s.id] ??= {})[st] = (states[s.id][st] ?? 0) + 1;
     if (state === 'taken' && top.has(key)) topTaken[s.id] = (topTaken[s.id] ?? 0) + 1;
+    // What the strict name rule costs among the most grown: a page the list's name might have meant and did not take.
+    if (state === 'not-matched' && top.has(key) && (why === 10 || why === 11)) { ((topRule[why] ??= {})[s.id] ??= new Set()).add(key); }
   }
   const rows = listRows({ cards, now, entries }, drawn);
   byCount[rows.length] = (byCount[rows.length] ?? 0) + 1;
@@ -101,7 +104,9 @@ for (const [key, entries] of pages) {
 }
 
 /** Markup as the words a reader sees: a label, its value, its credit. */
-const asWords = (html: string) => html.replace(/<\/dt>/g, ': ').replace(/<br>/g, ' / ').replace(/<\/li>/g, '; ').replace(/<\/?b>/g, ' ').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+// One form for every row's label: "Label: value". The colon is this file's (on the page a label stands above or beside
+// its value, with none), but for the line under the four figures, whose markup has it.
+const asWords = (html: string) => html.replace(/^(<(?:div|p)[^>]*>)<b>([^<]*?):?<\/b>/, '$1$2: ').replace(/<\/dt>/g, ': ').replace(/<br>/g, ' / ').replace(/<\/li>/g, '; ').replace(/<\/?b>/g, ' ').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 // The spots in the order a reader meets them on the page (reply 11, part 1).
 const SPOT: Record<string, string> = { life: 'What it is, inside the Life form row', traits: 'What it is, under Life form', what: 'What it is, after Ecoregion', wild: 'Where it grows wild', ground: 'What it grows on', cold: 'How cold it gets, under the four figures', names: 'Names & registers' };
 const SPOTS = Object.keys(SPOT);
@@ -136,6 +141,16 @@ const md: string[] = [`# The list sources' rows on real pages: the read ${now.re
   `Pages by how many rows they draw: ${Object.entries(byCount).map(([k, v]) => `${k} rows ${n(v)}`).join('; ')}.`, '',
   `The budget: ${LIST_BUDGET.row} B a row, under ${n(LIST_BUDGET.page)} B a page. The heaviest page is ${nameOf.get(heaviest.key) ?? heaviest.key} at ${n(heaviest.bytes)} B; ${n(pagesOver)} pages are at or over the page's budget; ${n(Object.values(byRow).reduce((a, x) => a + x.over, 0))} rows are over the row's. (Counted with the growth form on a line of its own, its longest.)`, ''];
 
+{
+  const all = (why: number) => new Set(Object.values(topRule[why] ?? {}).flatMap((x) => [...x]));
+  const line = (why: number) => now.sources.map((s) => `${s.id} ${n(topRule[why]?.[s.id]?.size ?? 0)}`).join('; ');
+  const two = all(10), syn = all(11);
+  md.push('## The strict name rule among the 1,000 most grown', '',
+    `Pages a list's name might have meant and that took nothing from it. A name that fits two species counts each of the two that has a page here, so at most one of a pair would have taken the row.`, '',
+    `- The name fits two species in Kew's list: ${n(two.size)} pages, in at least one list (${line(10)}). ${[...two].slice(0, 40).map((k) => nameOf.get(k) ?? k).sort().join(', ')}${two.size > 40 ? ', …' : ''}.`,
+    `- The list has it under a name Kew gives as a synonym: ${n(syn.size)} pages, in at least one list (${line(11)}).`,
+    `- Either: ${n(new Set([...two, ...syn]).size)} pages.`, '');
+}
 const bulk = flag('--bulk');
 if (bulk) {
   const reader = LIST_READERS.find((r) => r.id === 'brazil-flora')!;
@@ -147,11 +162,16 @@ if (bulk) {
     `- The origin field (establishmentMeans), ${by.origin.size} values: ${list(by.origin, null)}.`,
     `- Substrate (the list's "habitat"), ${by.substrate.size} terms: ${list(by.substrate, BR_SUBSTRATE)}.`,
     `- Vegetation type, ${by.vegetation.size} terms: ${list(by.vegetation, BR_VEGETATION)}.`, '');
-  // GloNAF's regions with no code of one of Kew's areas (a country listed as a whole): said by GloNAF's own name.
+  // GloNAF's regions that lie in no Kew area: the countries said by the site's name, and those said by no name.
   const g = LIST_READERS.find((r) => r.id === 'glonaf')!;
-  const whole = new Map<string, number>();
-  for (const r of await g.rows(join(bulk, 'data1', g.folder))) { const [, region, l3] = r.fact.split('\u0001'); if (!AREA_NAME.get(l3) && region) { const k = `${region} [${l3 || 'no code'}]`; whole.set(k, (whole.get(k) ?? 0) + 1); } }
-  md.push('## GloNAF: regions with no code of one of Kew\'s areas', '', `${whole.size} names, each with the code GloNAF gives it and its rows in the file; said on a row as GloNAF writes them, and only where the row names none of Kew's areas inside the region: ${list(whole, null)}.`, '');
+  const whole = new Map<string, number>(), other = new Map<string, number>();
+  for (const r of await g.rows(join(bulk, 'data1', g.folder))) {
+    const w = r.fact.split('\u0001')[1] ?? '';
+    if (w.startsWith('c:')) { const k = `${countryName(w.slice(2))} [${w.slice(2)}]`; whole.set(k, (whole.get(k) ?? 0) + 1); } else if (w.startsWith('x:')) other.set(w.slice(2), (other.get(w.slice(2)) ?? 0) + 1);
+  }
+  md.push('## GloNAF: regions that lie in no Kew area', '',
+    `${whole.size} countries, said by the site's own name after the areas, and only where none of the country's areas is on the row (rows of the file in each): ${list(whole, null)}.`, '',
+    `${other.size} regions said by no name and counted among the "more areas", by GloNAF's code (rows in each): ${list(other, null)}.`, '');
 }
 
 /** n pages that between them draw every row some page draws: the page with the most rows not yet seen, the more grown first. */
@@ -201,7 +221,7 @@ if (file) { writeFileSync(file, text + '\n'); console.log(`\nr297-lines: written
 const pagesFile = flag('--pages-md');
 if (pagesFile) {
   const head = [`# The list sources' lines on real pages (round 297; the read ${now.read}, read ${now.day})`, '',
-    'Each line as it would read: the label, the value, then the credit after the middle dot. The bytes are the line\'s markup. No source is shown on the site yet.', ''];
+    'Each line as it would read: the label, the value, then the credit after the middle dot. The colon after a label is this file\'s: on the page a label stands above or beside its value. The bytes are the line\'s markup. No source is shown on the site yet.', ''];
   writeFileSync(pagesFile, [...head, ...pagesMd].join('\n') + '\n');
   console.log(`r297-lines: the pages written to ${pagesFile}`);
 }

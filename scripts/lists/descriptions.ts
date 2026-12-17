@@ -41,7 +41,7 @@ const tsv = (text: string): string[][] => text.split(/\r?\n/).filter(Boolean).ma
 
 // ---- Kew's areas (TDWG level 3), for a scope and for GloNAF's regions -----------------------------------------------
 
-type Levels = { l2: Array<[string, string, string]>; l3: Array<[string, string, string]> };
+type Levels = { l2: Array<[string, string, string]>; l3: Array<[string, string, string]>; countries: Record<string, { name: string; own: string[]; main: string[]; also: string[] }> };
 const levels = JSON.parse(readFileSync(new URL('../../src/lib/browse/tdwg-levels.json', import.meta.url), 'utf8')) as Levels;
 /** Kew's level-3 areas by code, each with the name a person reads ("The Gambia"). */
 export const AREA_NAME: ReadonlyMap<string, string> = new Map(levels.l3.map(([code, name]) => [code, unitName(name).replace(/\s+/g, ' ')]));
@@ -280,52 +280,67 @@ const grinUses: ListReader = {
 // ---- 10. GloNAF 2.02 ------------------------------------------------------------------------------------------------
 
 /**
- * Two rows (reply 11): "Naturalised" and "Reported as invasive", each Kew's level-3 areas by name, by the code GloNAF
- * gives each of its regions, `show` at most and then how many more. A region with no such code (a country GloNAF lists
- * as a whole) is said by its name among them, and only where none of its own regions names an area on the row. Nothing
- * sets GloNAF's areas against Kew's range.
+ * Two rows (reply 11): "Naturalised" and "Reported as invasive". Each is Kew's level-3 areas by Kew's names, in the
+ * order the page's own range lists use (Kew's: by TDWG's region, then the area's code), `show` at most and then how
+ * many more. GloNAF gives a region the code of the Kew area it lies in; a region with none is one of two kinds:
+ * - a whole country (or a part of one that is no Kew area): said by the site's own name of the country
+ *   (src/lib/browse/tdwg-levels.json, Unicode CLDR's English), after the areas, and only where none of the country's
+ *   areas is on that row ("United States" adds nothing beside "California");
+ * - anything else (an island or a stretch of land GloNAF draws its own way: "St. Martin (island)", "China incl. Taiwan
+ *   and Hong Kong"): never said by GloNAF's label; counted among the "more areas".
+ * Nothing sets GloNAF's areas against Kew's range.
  */
-export const GLONAF_LINE = { between: ', ', more: ' and {n} more areas', more1: ' and 1 more area', show: 10 } as const;
+export const GLONAF_LINE = { between: ', ', more: ' and {n} more areas', more1: ' and 1 more area', only: '{n} areas GloNAF draws otherwise than Kew', only1: 'one area GloNAF draws otherwise than Kew', show: 10 } as const;
 /**
- * GloNAF's names of regions with no code of one of Kew's areas, where the name as its table writes it does not read in
- * a line of names joined by commas: ISO's article after the name, a bracket its table never closes, a comma inside
- * the name. A fixed table (round 297, read from glonaf_region.csv of version 2.02: 44 such names, these nine among
- * them); any other name is said as GloNAF writes it.
+ * GloNAF's codes of the regions that are whole countries and carry no code of a Kew area (glonaf_region.csv of version
+ * 2.02, read 17 December 2026), each with the country's ISO 3166 code, by which the site's table names it. A fixed
+ * table: a region whose code is not here, and none of whose parents' is, is said by no name.
  */
-export const GLONAF_REGION: Readonly<Record<string, string>> = {
-  'United States of America (the)': 'United States of America',
-  'Russian Federation (the)': 'Russian Federation',
-  'United Kingdom of Great Britain and Northern Ireland (the)': 'United Kingdom of Great Britain and Northern Ireland',
-  'French Subantarctic Islands (Crozet, Kerguelen, St. Paul and Amsterdam': 'French Subantarctic Islands',
-  'Russian Far East, temperate part, Russia': 'Russian Far East (temperate part)',
-  'Okhota, Russia': 'Okhota (Russia)',
-  'Anadyr-Penzhina, Russia': 'Anadyr-Penzhina (Russia)',
-  'Koryakia, Russia': 'Koryakia (Russia)',
-  'Anyui, Russia': 'Anyui (Russia)'
+export const GLONAF_COUNTRY: Readonly<Record<string, string>> = {
+  ARG: 'AR', AUS: 'AU', AZE: 'AZ', BRA: 'BR', CAN: 'CA', CHL: 'CL', CHN: 'CN', COK: 'CK', 'ECU.ALL': 'EC', ESP: 'ES', FRA: 'FR', GBR: 'GB', IDN: 'ID', IND: 'IN', ITA: 'IT', JPN: 'JP',
+  KIR: 'KI', MEX: 'MX', MYS: 'MY', NZL: 'NZ', PNG: 'PG', PRT: 'PT', PYF: 'PF', RUS: 'RU', STP: 'ST', TUR: 'TR', USA: 'US', YEM: 'YE', ZAF: 'ZA'
 };
+/** The page's own order of Kew's areas: TDWG's region, then the area's code (as Kew's file lists a range). */
+const AREA_ORDER: ReadonlyMap<string, string> = new Map(levels.l3.map(([code, , up]) => [code, `${up} ${code}`]));
+/** A country's areas: those that are its own or mainly its; for a country with neither, the areas it lies in. */
+const countryAreas = (iso: string): readonly string[] => { const c = levels.countries[iso]; return !c ? [] : c.own.length || c.main.length ? [...c.own, ...c.main] : c.also; };
+/** The site's own name of a country, by its ISO 3166 code. */
+export const countryName = (iso: string): string | undefined => levels.countries[iso]?.name;
 
 /**
  * GloNAF's three tables. glonaf_flora2.csv: a row is a name in a region, "Naturalized" or "Invasive".
  * glonaf_taxon_wcvp.csv: the names as the lists write them, each with the POWO number of that name where GloNAF found
- * one. glonaf_region.csv: the regions, which nest (a country and its provinces are both regions), each with the code of
- * a TDWG area where it lies in one. A fact is the status, the region's top-level name and the first three letters of
- * its TDWG code, which are Kew's level-3 area. GloNAF's own match of a name to Kew's list is not used: the name rule
- * decides, by the POWO number first.
+ * one. glonaf_region.csv: the regions, which nest (a country and its provinces are both regions), each with its own
+ * code and the code of a TDWG area where it lies in one. A fact is the status and where: the Kew level-3 area the
+ * region or the nearest of its parents lies in (the first three letters of the TDWG code); failing that the country
+ * the region or the nearest of its parents is (`GLONAF_COUNTRY`), written "c:" and its ISO code; failing that "x:" and
+ * the code of the region's topmost parent, which is said by no name. GloNAF's own match of a name to Kew's list is
+ * not used: the name rule decides, by the POWO number first.
  */
 export function glonafRows(taxon: readonly string[][], region: readonly string[][], flora: readonly string[][]): Row[] {
   const th = taxon[0] ?? [], tId = col(th, 'id'), tC = col(th, 'taxon_corrected'), tP = col(th, 'powo_id_orig');
   const names = new Map<string, { name: string; ipni: string }>();
   for (const r of taxon.slice(1)) names.set(r[tId], { name: r[tC], ipni: !r[tP] || r[tP] === 'NA' ? '' : r[tP] });
-  const rh = region[0] ?? [], rId = col(rh, 'id'), rN = col(rh, 'name'), rT = col(rh, 'tdwg4_id'), rP = col(rh, 'parent_id');
-  const raw = new Map<string, { name: string; l3: string; parent: string }>();
-  for (const r of region.slice(1)) raw.set(r[rId], { name: r[rN], l3: (r[rT] ?? '').slice(0, 3), parent: r[rP] ?? '' });
-  const top = (id: string) => { let x = raw.get(id), hops = 0; while (x?.parent && raw.get(x.parent) && hops++ < 8) x = raw.get(x.parent); return x?.name ?? ''; };
+  const rh = region[0] ?? [], rId = col(rh, 'id'), rC = col(rh, 'code'), rT = col(rh, 'tdwg4_id'), rP = col(rh, 'parent_id');
+  const raw = new Map<string, { code: string; l3: string; parent: string }>();
+  for (const r of region.slice(1)) raw.set(r[rId], { code: r[rC] ?? '', l3: (r[rT] ?? '').slice(0, 3), parent: r[rP] ?? '' });
+  const whereOf = new Map<string, string>();
+  const where = (id: string): string => {
+    const known = whereOf.get(id);
+    if (known != null) return known;
+    const chain: Array<{ code: string; l3: string }> = [];
+    for (let x = raw.get(id), hops = 0; x && hops++ < 9; x = x.parent ? raw.get(x.parent) : undefined) chain.push(x);
+    const area = chain.find((x) => AREA_NAME.has(x.l3)), country = chain.find((x) => GLONAF_COUNTRY[x.code]);
+    const w = area ? area.l3 : country ? `c:${GLONAF_COUNTRY[country.code]}` : `x:${chain[chain.length - 1]?.code || id}`;
+    whereOf.set(id, w);
+    return w;
+  };
   const fh = flora[0] ?? [], fT = col(fh, 'taxon_wcvp_id'), fS = col(fh, 'status'), fR = col(fh, 'region_id');
   const rows: Row[] = [];
   for (const r of flora.slice(1)) {
-    const t = names.get(r[fT]), g = raw.get(r[fR]);
-    if (!t || !g || !t.name) continue;
-    rows.push({ name: t.name, ipni: t.ipni || undefined, fact: `${r[fS] === 'Invasive' ? 'invasive' : 'naturalised'}\u0001${top(r[fR])}\u0001${g.l3}` });
+    const t = names.get(r[fT]);
+    if (!t || !raw.has(r[fR]) || !t.name) continue;
+    rows.push({ name: t.name, ipni: t.ipni || undefined, fact: `${r[fS] === 'Invasive' ? 'invasive' : 'naturalised'}\u0001${where(r[fR])}` });
   }
   return rows;
 }
@@ -336,18 +351,19 @@ const glonaf: ListReader = {
   word(facts) {
     // Every region GloNAF lists the plant for is where it is naturalised; "Invasive" is its word for some of them.
     const row = (only: (status: string) => boolean): string => {
-      const names = new Set<string>(), coded = new Set<string>(), whole = new Set<string>();
+      const areas = new Set<string>(), countries = new Set<string>(), other = new Set<string>();
       for (const f of facts) {
-        const [status, region, l3] = f.split('\u0001');
-        if (!only(status)) continue;
-        const area = AREA_NAME.get(l3);
-        if (area) { names.add(area); coded.add(region); } else if (region) whole.add(region);
+        const [status, where] = f.split('\u0001');
+        if (!only(status) || !where) continue;
+        if (where.startsWith('c:')) countries.add(where.slice(2)); else if (where.startsWith('x:')) other.add(where); else if (AREA_NAME.has(where)) areas.add(where);
       }
-      // "The United States" adds nothing beside "California".
-      for (const r of whole) if (!coded.has(r)) names.add(GLONAF_REGION[r] ?? r);
-      const all = [...names].sort((x, y) => x.localeCompare(y, 'en'));
-      const more = all.length - GLONAF_LINE.show;
-      return all.slice(0, GLONAF_LINE.show).join(GLONAF_LINE.between) + (more > 1 ? fill(GLONAF_LINE.more, { n: more }) : more === 1 ? GLONAF_LINE.more1 : '');
+      const order = (a: string) => AREA_ORDER.get(a) ?? a;
+      const names = [...areas].sort((x, y) => (order(x) < order(y) ? -1 : 1)).map((a) => AREA_NAME.get(a)!);
+      // A country as a whole, after the areas, and only where none of its areas is on the row.
+      names.push(...[...countries].filter((c) => countryName(c) && !countryAreas(c).some((a) => areas.has(a))).map((c) => countryName(c)!).sort((x, y) => x.localeCompare(y, 'en')));
+      if (!names.length) return other.size > 1 ? fill(GLONAF_LINE.only, { n: other.size }) : other.size === 1 ? GLONAF_LINE.only1 : '';
+      const more = Math.max(0, names.length - GLONAF_LINE.show) + other.size;
+      return names.slice(0, GLONAF_LINE.show).join(GLONAF_LINE.between) + (more > 1 ? fill(GLONAF_LINE.more, { n: more }) : more === 1 ? GLONAF_LINE.more1 : '');
     };
     const naturalised = row(() => true), invasive = row((s) => s === 'invasive');
     return naturalised ? [naturalised, invasive] : null;

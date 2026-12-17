@@ -250,25 +250,36 @@ wrote: 73,372 pages, 257 files, 7,969,745 B of shards, the largest 39,107 B. 29,
 | seed-dormancy | 6,936 | 434 | 275 |
 | grin-uses | 4,966 | 435 | 518 |
 | brazil-flora | 5,381 | 79 | 479 |
-| glonaf-naturalised | 10,783 | 907 | 417 |
-| glonaf-invasive | 3,730 | 574 | 399 |
+| glonaf-naturalised | 10,783 | 907 | 403 |
+| glonaf-invasive | 3,730 | 574 | 383 |
 | eive | 4,794 | 156 | 596 |
 
-No row is over 600 B on any page. The heaviest page is Typha angustifolia, seven rows, 2,487 B; four pages draw
+No row is over 600 B on any page. The heaviest page is Typha angustifolia, seven rows, 2,507 B; four pages draw
 seven rows and none eight. The counts after the reviewer's calls 1 and 2 are the uses row's 4,966 and EIVE's 4,794.
 
 What the real files showed that the tables written by hand did not:
 
-- **GloNAF names 44 regions with no code of one of Kew's areas** (its code for them begins "000"), whole countries
-  among them. Nine do not read in a line joined by commas: ISO's article after the name ("United States of America
-  (the)"), a comma inside the name ("Okhota, Russia"), a bracket its table never closes. `GLONAF_REGION` in
-  `scripts/lists/descriptions.ts` says those nine otherwise; any other is said as GloNAF writes it (r297a 6).
+- **GloNAF holds regions that lie in no Kew area** (its code for them begins "000"): 29 whole countries and 16
+  stretches it draws its own way ("St. Martin (island)", "China incl. Taiwan and Hong Kong", "Russian Far East,
+  temperate part, Russia"). The first version said each by GloNAF's label, and the coordinator's read of the five
+  pages found the labels raw beside Kew's names. Now: Kew's areas by Kew's names in the order the page's own range
+  lists use (TDWG's region, then the code); a whole country by the site's own name (`GLONAF_COUNTRY`, 29 codes, to
+  the country table of `tdwg-levels.json`), after the areas and only where none of the country's areas is on that
+  row; the 16 others by no name, counted among the "more areas" (r297a 6). "Leeward Is. AB Ant" is Kew's own name of
+  the area, as the page's range list writes it.
 - **Flora e Funga do Brasil's file holds 16 substrate terms; the table has words for nine.** The seven with none are
   terms of mosses, fungi and lichens, and no page here holds one (the build counted no page as matched and not
   worded for this source). All 24 vegetation types have words.
 - **87 pages are "name not matched" for GloNAF with no reason given**: beside a name of its list that the name rule
   does not take as a species (below species rank, not a species name, or one Kew gives no species). The closed list
   says "name not matched" and no more.
+
+- **What the strict name rule costs among the 1,000 most grown.** 73 of them are a page some list's name might have
+  meant where the name, given with no author, fits two species in Kew's list (growth form 60, seed dormancy 38, EIVE
+  10, storage organ 7, Brazil 2; GRIN and GloNAF none, since they give an author or Kew's number); 20 are a page
+  the list has under a name Kew gives as a synonym; 88 either. A pair of pages counts twice, and at most one of a
+  pair would have taken the row. Aloe vera is one: Kew holds "Aloe vera (L.) Burm.f.", accepted, and "Aloe vera
+  Mill.", illegitimate, which it places under Aloe succotrina (`scripts/dev/r297-kew-words.ts`).
 
 The read-back picks its pages by a rule (`--pick n`): first the pages that between them draw every row some page
 draws, the more grown first; then, to the count asked for, the much-grown pages whose closed list says the most

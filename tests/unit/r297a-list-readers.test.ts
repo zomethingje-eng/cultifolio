@@ -32,7 +32,7 @@
 import { describe as group, it, expect } from 'vitest';
 import { kewAllOf } from '../../scripts/lists/list-lib';
 import { describe, loadRows, type Description, type PageEntry } from '../../scripts/lists/loader';
-import { AREA_NAME, BRAZIL_L3, EUROPE_L3, GLONAF_LINE, GLONAF_REGION, LIST_READERS, MONOCOT_FAMILIES, brazilRows, eiveRows, glonafRows, grinUseRows, organRows, supportRows } from '../../scripts/lists/descriptions';
+import { AREA_NAME, BRAZIL_L3, EUROPE_L3, GLONAF_COUNTRY, GLONAF_LINE, LIST_READERS, countryName, MONOCOT_FAMILIES, brazilRows, eiveRows, glonafRows, grinUseRows, organRows, supportRows } from '../../scripts/lists/descriptions';
 import { LIST_CARDS } from '$dossier/list-cards';
 import { BR_SUBSTRATE, BR_SUBSTRATE_TERMS, BR_VEGETATION, BR_VEGETATION_TERMS, DORMANCY, DORMANCY_TERMS, EIVE_DIMS, EIVE_TERMS, GRIN_LEFT_OUT, GRIN_POISON, GRIN_TERMS, GRIN_USES, ORGAN, ORGAN_TERMS, SUPPORT, SUPPORT_TERMS } from '$dossier/list-terms';
 import { cardFaults, rowSpecs, NOT_ASKED, NOT_MATCHED, OPEN_LICENCES } from '$dossier/lists';
@@ -275,48 +275,59 @@ group('r297a 5: recorded uses (GRIN Taxonomy)', () => {
 group('r297a 6: naturalised (GloNAF)', () => {
   const r = reader('glonaf');
   const taxon = [['id', 'taxon_corrected', 'powo_id_orig', 'accepted_plant_name_id', 'wcvp_taxon_rank'], ['10', 'Nerium oleander', '81229-1', '136837', 'Species'], ['11', 'Acer palmatum', 'NA', '2616027', 'Species'], ['12', '', 'NA', '', '']];
-  const region = [['id', 'name', 'tdwg4_id', 'parent_id'],
-    ['1', 'United States of America (the)', '', ''], ['2', 'California', 'CAL-OO', '1'], ['3', 'Hawaii', 'HAW-HI', '1'], ['4', 'Armenia', 'TCS-AR', ''], ['5', 'Australia', '', ''], ['6', 'New South Wales, Australia', 'NSW-NS', '5'], ['7', 'Fiji', '', '']];
+  // As glonaf_region.csv writes them: a whole country has its own code and a TDWG code that is no Kew area ("000-31").
+  const region = [['id', 'code', 'name', 'tdwg4_id', 'parent_id'],
+    ['1', 'USA', 'United States of America (the)', '000-31', ''], ['2', 'USA.CA', 'California', 'CAL-OO', '1'], ['3', 'USA.HI', 'Hawaii', 'HAW-HI', '1'], ['4', 'ARM', 'Armenia', 'TCS-AR', ''],
+    ['5', 'AUS', 'Australia', '000-11', ''], ['6', 'AUS.NSW', 'New South Wales, Australia', 'NSW-NS', '5'], ['7', 'STM', 'St. Martin (island)', '000-38', ''], ['8', 'MAF', 'Saint-Martin (French part)', '000-40', '7'],
+    ['9', 'USA.CON', 'United States of America, contiguous (without Alaska and Hawaii)', '000-33', '1'], ['20', 'CHN.THK', 'China incl. Taiwan and Hong Kong', '000-44', ''], ['21', 'CHN', 'China', '000-15', '20']];
   const flora = [['taxon_wcvp_id', 'status', 'region_id'],
-    ['10', 'Naturalized', '1'], ['10', 'Naturalized', '2'], ['10', 'Invasive', '3'], ['10', 'Naturalized', '6'], ['10', 'Invasive', '7'],
-    ['11', 'Naturalized', '4'], ['11', 'Invasive', '1'], ['12', 'Naturalized', '4'], ['99', 'Naturalized', '4'], ['10', 'Naturalized', '404']];
+    ['10', 'Naturalized', '1'], ['10', 'Naturalized', '2'], ['10', 'Invasive', '3'], ['10', 'Naturalized', '6'], ['10', 'Invasive', '7'], ['10', 'Invasive', '8'],
+    ['11', 'Naturalized', '4'], ['11', 'Invasive', '9'], ['12', 'Naturalized', '4'], ['99', 'Naturalized', '4'], ['10', 'Naturalized', '404'], ['11', 'Naturalized', '21'], ['11', 'Naturalized', '20']];
   const rows = glonafRows(taxon, region, flora);
   const facts = (name: string) => [...new Set(rows.filter((x) => x.name === name).map((x) => x.fact))];
   it('a row a name in a region, with the POWO number of the name where GloNAF gives one; a row of no name or no region is not read', () => {
-    expect(rows.length).toBe(7);
-    expect(rows[1]).toEqual({ name: 'Nerium oleander', ipni: '81229-1', fact: 'naturalised\u0001United States of America (the)\u0001CAL' });
+    expect(rows.length).toBe(10);
+    expect(rows[1]).toEqual({ name: 'Nerium oleander', ipni: '81229-1', fact: 'naturalised\u0001CAL' });
     expect(rows.find((x) => x.name === 'Acer palmatum')!.ipni).toBeUndefined();
   });
-  it('two parts: every area GloNAF lists it for, and those it reports as invasive, by Kew\'s area names', () => {
-    expect(AREA_NAME.get('GAM')).toBe('The Gambia');
-    // California, Hawaii and New South Wales are Kew's areas. The United States as a whole adds nothing beside its
-    // states, and Australia nothing beside New South Wales; Fiji has no code in this table and is said by name.
-    expect(r.word(facts('Nerium oleander'))).toEqual(['California, Fiji, Hawaii, New South Wales', 'Fiji, Hawaii']);
+  it('where a region is: the Kew area it lies in; else the country it or a parent is; else its topmost parent, by no name', () => {
+    expect(facts('Nerium oleander')).toEqual(['naturalised\u0001c:US', 'naturalised\u0001CAL', 'invasive\u0001HAW', 'naturalised\u0001NSW', 'invasive\u0001x:STM']);
+    // The contiguous United States is no Kew area and no country: its parent is one. China's parent is no country: China is.
+    expect(facts('Acer palmatum')).toEqual(['naturalised\u0001TCS', 'invasive\u0001c:US', 'naturalised\u0001c:CN', 'naturalised\u0001x:CHN.THK']);
+    for (const iso of Object.values(GLONAF_COUNTRY)) expect(countryName(iso), iso).toBeTruthy();
   });
-  it('a region that is part of one of Kew\'s areas is said by the area; a country as a whole where none of its areas is on that row', () => {
-    // Invasive in the United States as a whole, naturalised in no state of it: the country is said on both rows.
-    // ISO's article after the name is not said (GLONAF_REGION).
-    expect(r.word(facts('Acer palmatum'))).toEqual(['Transcaucasus, United States of America', 'United States of America']);
+  it('two parts: every area GloNAF lists it for, and those it reports as invasive, by Kew\'s names in the page\'s own order', () => {
+    expect(AREA_NAME.get('GAM')).toBe('The Gambia');
+    // Kew's order: TDWG's region, then the code. New South Wales (50) before Hawaii (63) before California (76). The
+    // United States as a whole adds nothing beside its states. St. Martin, which GloNAF draws its own way and its
+    // table lists twice (the island and its French part), is one more area and is not said by GloNAF's label.
+    expect(r.word(facts('Nerium oleander'))).toEqual(['New South Wales, Hawaii, California and 1 more area', 'Hawaii and 1 more area']);
+  });
+  it('a country as a whole, by the site\'s own name, after the areas and only where none of its areas is on that row', () => {
+    expect(r.word(facts('Acer palmatum'))).toEqual(['Transcaucasus, China, United States and 1 more area', 'United States']);
     // Naturalised in California and invasive in the country as a whole: the first row names the state alone, the second the country.
-    expect(r.word(['naturalised\u0001United States of America (the)\u0001CAL', 'invasive\u0001United States of America (the)\u0001'])).toEqual(['California', 'United States of America']);
-    // A name of GloNAF's that would not read in a line joined by commas is said by the fixed table's: no comma, no
-    // open bracket and no article after the name is left in any of them.
-    for (const [theirs, ours] of Object.entries(GLONAF_REGION)) {
-      expect(r.word([`naturalised\u0001${theirs}\u0001`])).toEqual([ours, '']);
-      expect(ours).not.toMatch(/,|\(the\)$/);
-      expect((ours.match(/\(/g) ?? []).length).toBe((ours.match(/\)/g) ?? []).length);
-    }
+    expect(r.word(['naturalised\u0001CAL', 'invasive\u0001c:US'])).toEqual(['California', 'United States']);
+    // A country with no area of its own lies in another's: Azerbaijan adds nothing beside Transcaucasus.
+    expect(r.word(['naturalised\u0001TCS', 'naturalised\u0001c:AZ'])).toEqual(['Transcaucasus', '']);
+    expect(r.word(['naturalised\u0001c:AZ'])).toEqual(['Azerbaijan', '']);
+    // No name of the row is GloNAF's label: a country GloNAF writes "(the)" after, a name with a comma, an open bracket.
+    for (const iso of Object.values(GLONAF_COUNTRY)) expect((r.word([`naturalised\u0001c:${iso}`]) as string[])[0]).not.toMatch(/,|\(|\)/);
     expect(GLONAF_LINE.between).toBe(', ');
   });
-  it('ten at most, then how many more areas, as plain words', () => {
-    const many = ['CAL', 'HAW', 'NSW', 'FLA', 'REU', 'VIC', 'NZN', 'GRB', 'SPA', 'TCS', 'GAM', 'CPV'].map((c) => `naturalised\u0001R\u0001${c}`);
-    expect(r.word(many.slice(0, 10))).toEqual(['California, Florida, Great Britain, Hawaii, New South Wales, New Zealand North, Réunion, Spain, Transcaucasus, Victoria', '']);
-    expect(r.word(many.slice(0, 11))).toEqual(['California, Florida, Great Britain, Hawaii, New South Wales, New Zealand North, Réunion, Spain, The Gambia, Transcaucasus and 1 more area', '']);
+  it('ten at most, then how many more areas, as plain words; an area said by no name is among the more', () => {
+    const many = ['CAL', 'HAW', 'NSW', 'FLA', 'REU', 'VIC', 'NZN', 'GRB', 'SPA', 'TCS', 'GAM', 'CPV'].map((c) => `naturalised\u0001${c}`);
+    expect(r.word(many.slice(0, 10))).toEqual(['Great Britain, Spain, Réunion, Transcaucasus, New South Wales, Victoria, New Zealand North, Hawaii, California, Florida', '']);
+    expect(r.word(many.slice(0, 11))).toEqual(['Great Britain, Spain, The Gambia, Réunion, Transcaucasus, New South Wales, Victoria, New Zealand North, Hawaii, California and 1 more area', '']);
     expect((r.word(many) as string[])[0]).toMatch(/ and 2 more areas$/);
+    expect((r.word([...many, 'naturalised\u0001x:STM', 'naturalised\u0001c:JP']) as string[])[0]).toMatch(/ and 4 more areas$/);
   });
   it('not reported as invasive: the second part is empty, and its row is not drawn; nothing at all is not worded', () => {
-    expect(r.word(['naturalised\u0001Fiji\u0001'])).toEqual(['Fiji', '']);
+    expect(r.word(['naturalised\u0001c:JP'])).toEqual(['Japan', '']);
     expect(r.word([])).toBeNull();
+  });
+  it('only areas GloNAF draws its own way: the row says how many, and no label of GloNAF\'s', () => {
+    expect(r.word(['naturalised\u0001x:STM'])).toEqual(['one area GloNAF draws otherwise than Kew', '']);
+    expect(r.word(['naturalised\u0001x:STM', 'invasive\u0001x:BOR'])).toEqual(['2 areas GloNAF draws otherwise than Kew', 'one area GloNAF draws otherwise than Kew']);
   });
 });
 
@@ -382,8 +393,8 @@ group('r297a 8: what the loader stores', () => {
     expect(l.count).toMatchObject({ taken: 1, heldOutside: 1, none: 1 });
   });
   it('an entry of two parts is its two lines, the second empty where the page has none of it', () => {
-    const l = loadRows(of('glonaf'), [{ name: 'Hedera helix', fact: 'naturalised\u0001R\u0001CAL' }, { name: 'Hedera helix', fact: 'invasive\u0001R\u0001HAW' }, { name: 'Quercus robur', fact: 'naturalised\u0001R\u0001CAL' }], kew, index);
-    expect(l.entries.get('k1')).toBe('California, Hawaii\nHawaii');
+    const l = loadRows(of('glonaf'), [{ name: 'Hedera helix', fact: 'naturalised\u0001CAL' }, { name: 'Hedera helix', fact: 'invasive\u0001HAW' }, { name: 'Quercus robur', fact: 'naturalised\u0001CAL' }], kew, index);
+    expect(l.entries.get('k1')).toBe('Hawaii, California\nHawaii');
     expect(l.entries.get('k2')).toBe('California\n');
   });
 });
