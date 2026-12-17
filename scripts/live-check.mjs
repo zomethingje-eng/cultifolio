@@ -61,6 +61,7 @@ process.on('unhandledRejection', noAnswer);
 // The held pair (round seventy-eight) is scripts/live-check-pair.mjs, tested without the network (round seventy-nine).
 import { heldPair as askHeld, centres } from './live-check-pair.mjs';
 import { edgeHitGet, edgeVerdict, EDGE_ROUTES } from './live-check-cache.mjs';
+import { frontCount, cardCount } from './live-check-front.mjs';
 const heldPair = (path, init) => askHeld(get, path, init);
 function ok(what) {
   n++;
@@ -272,14 +273,10 @@ for (const path of ['/about/how', '/about/privacy', `/species/${species}`, '/off
   if (!process.env.LIVE_CHECK_FIXTURE_OK) {
     // Round 110: the list grows each day, so the card says the count rounded down to the thousand ("More than 49,000
     // species"): it fails here only when it says more than the reference holds, and a note says when it is 5,000 behind.
-    const card = /<meta property="og:image:alt" content="[^"]*?More than ([\d,]+) species/.exec(r.text)?.[1];
-    // Round 102: the front page's H1 says the count ("48,375 species, and every figure…"); the catalogue's facts line
-    // ("48,375 plant species") is read where an older page is served.
-    // Round 194 (5 December 2026): the H1 is the pitch, and the count is said under it, "47,111 of 61,372 species, and
-    // every figure says where it came from": the reference's count is the second figure.
-    // Round 263 (14 December 2026): the paragraph under the H1 begins with the count, "70,372 species, a habitat climate
-    // for 51,204 of them, and every figure names its source": the reference's count is the first figure.
-    const live = (/([\d,]+) species, a habitat climate for/.exec(r.text) ?? /\bof ([\d,]+) species, and every figure/.exec(r.text) ?? /<h1[^>]*>([\d,]+) species, and every figure/.exec(r.text) ?? /([\d,]+) plant species/.exec(r.text))?.[1];
+    const card = cardCount(r.text);
+    // The page's own count, in each wording the front page has had (scripts/live-check-front.mjs: round 271's line under
+    // the headline first, "72,372 species, every figure with its source.").
+    const live = frontCount(r.text);
     if (!card || !live) fail(`/: the share card's count (${card ?? 'not found in og:image:alt'}) or the page's (${live ?? 'not found'}) could not be read`, r);
     const num = (x) => Number(x.replace(/,/g, ''));
     const floor = (Math.floor(num(live) / 1000) * 1000).toLocaleString('en-GB');
