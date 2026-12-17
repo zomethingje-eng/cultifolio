@@ -22,6 +22,7 @@ import { cardTitle, factsLine, evidenceLine, stateChip, basisChip, kindTag, cutW
 import type { Report } from '$lib/growers/report';
 import { pairSide, pairHref, FRONT_PAIR } from '$lib/ui/front-pair';
 import { examplePreview, previewOf } from '$lib/ui/front-plants';
+import { frontPhotoOf, leadPhotoOf } from '$lib/ui/ref/lead-figure';
 import { sixPropsOf } from '$lib/ui/ref/six-props';
 import { sixAnswers } from '$lib/ui/ref/six-answers';
 import { yearLowsOf } from '$lib/ui/ref/cold-words';
@@ -163,5 +164,43 @@ describe('r271a 3: the example\'s preview is the example\'s own records', () => 
   it('with no batch, three plants; a plant with no space says so', () => {
     const p = previewOf([{ no: '1', name: 'A', space: null, acquired: '2026-01-01' }, { no: '2', name: 'B', space: 'Bench', acquired: '2026-02-01' }], 1, []);
     expect(p.rows).toEqual([{ no: '2', name: 'B', what: 'Bench' }, { no: '1', name: 'A', what: 'no space set' }]);
+  });
+});
+
+describe('r271a 4: the front page\'s photographs prefer the wild, a pinned one first (the owner\'s decision of 17 December)', () => {
+  // A record's photographs as the species page has them: iNaturalist's cultivated first (heroOf's lead), then the wild.
+  const ph = (id: string, captive: boolean | undefined, w: number, h: number, obs = id) => ({ src: 'inat', id, url: `https://inaturalist-open-data.s3.amazonaws.com/photos/${id}/large.jpeg`, thumb: `https://inaturalist-open-data.s3.amazonaws.com/photos/${id}/medium.jpeg`, width: w, height: h, licence: 'cc-by', attribution: `(c) grower ${id}, some rights reserved (CC BY)`, page: `https://www.inaturalist.org/observations/${obs}`, captive, read: '2026-11-04' });
+  const rec = (photos: ReturnType<typeof ph>[]) => ({ name: { scientific: 'Testia wildii' }, photos, upstream: {} }) as unknown as Parameters<typeof frontPhotoOf>[0];
+  const garden = ph('100', true, 2048, 1536);
+  const wildSmall = ph('200', false, 500, 375); // under the hero's floor (640 px)
+  const wildUpright = ph('300', false, 1536, 2048);
+  const wildWide = ph('400', false, 2048, 1365);
+  const wildSecond = ph('401', false, 2048, 1365, '400'); // the same observation's second photograph
+  it('the species page leads with the cultivated photograph; the front page with the wild one heroOf\'s rules rank first', () => {
+    const d = rec([garden, wildSmall, wildUpright, wildWide, wildSecond]);
+    expect(leadPhotoOf(d)!.captive).toBe(true);
+    const f = frontPhotoOf(d)!;
+    expect(f.captive).toBe(false);
+    expect(f.href).toBe(wildWide.page); // at the floor, not upright, the first of its observation
+    expect(f.src).toMatch(/\/400\/medium/);
+  });
+  it('a pinned photograph leads where the record holds it; where it does not, the wild rule picks', () => {
+    const d = rec([garden, wildUpright, wildWide]);
+    expect(frontPhotoOf(d, '300')!.src).toMatch(/\/300\/medium/);
+    expect(frontPhotoOf(d, '999')!.src).toMatch(/\/400\/medium/);
+  });
+  it('a species with no wild photograph keeps its page\'s lead, cultivation said', () => {
+    const d = rec([garden]);
+    expect(frontPhotoOf(d)).toEqual(leadPhotoOf(d));
+    expect(frontPhotoOf(d)!.captive).toBe(true);
+  });
+  it('a wild pick is asked as its plain copy, never a q80 copy made only for the page\'s own lead', () => {
+    const f = frontPhotoOf(rec([garden, wildWide]))!;
+    expect(f.src).not.toMatch(/\/q80\//);
+  });
+  it('Welwitschia mirabilis\'s pinned photograph is in its record', () => {
+    // the pin is the server's (src/routes/+page.server.ts, FRONT_PIN); its record on disk when there is one
+    const src = readFileSync('src/routes/+page.server.ts', 'utf8');
+    expect(src).toMatch(/'welwitschia-mirabilis': '145086665'/);
   });
 });

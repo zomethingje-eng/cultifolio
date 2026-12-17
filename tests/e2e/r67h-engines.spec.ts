@@ -88,13 +88,15 @@ test('r67h engines 3: at 320 px with the text at 200%, no page scrolls sideways 
   }
 });
 
-for (const path of ['/', '/species/copiapoa-cinerea']) {
-  test(`r67h engines 4: at 390 px, ${path} keeps its headings and text in place when the web fonts arrive late (r62ba N10, in every engine)`, async ({ browser, baseURL, browserName }) => {
+// Round 271: the front page at 320 and 430 px too, where its headline sat on a line's edge (one face wrapped a phrase the
+// other kept whole: 32 px at 320 px in WebKit, and a 428 to 430 px phone's box at the first phrase's length).
+for (const [path, width] of [['/', 390], ['/', 320], ['/', 430], ['/species/copiapoa-cinerea', 390]] as const) {
+  test(`r67h engines 4: at ${width} px, ${path} keeps its headings and text in place when the web fonts arrive late (r62ba N10, in every engine)`, async ({ browser, baseURL, browserName }) => {
     test.setTimeout(120_000);
     // The fallback faces are tuned for Linux's, Windows' and Apple's fonts (r62ba N10 says how); elsewhere a move would say
     // nothing about them.
     test.skip(!['linux', 'win32', 'darwin'].includes(process.platform), `the fallback faces are tuned for Linux's, Windows' and Apple's fonts, not ${process.platform}'s`);
-    const ctx = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, locale: 'en-GB', serviceWorkers: 'block' });
+    const ctx = await browser.newContext({ baseURL, viewport: { width, height: 844 }, locale: 'en-GB', serviceWorkers: 'block' });
     await ctx.addInitScript(quiet);
     await ctx.route(/img\.cultifolio\.com|inaturalist|wikimedia|staticflickr|gbif\.org\/.*\.(jpe?g|png)|api\.gbif\.org\/v1\/image/, (r) => (r.request().resourceType() === 'image' ? r.fulfill({ status: 200, contentType: 'image/png', body: PIXEL }) : r.continue()));
     await ctx.route(/\.woff2(\?|$)/, async (r) => { await new Promise((x) => setTimeout(x, 1500)); await r.continue(); });

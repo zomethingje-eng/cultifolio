@@ -1,6 +1,6 @@
 import { READY_VIEWS } from '$lib/browse/views';
 import { corpusNow, getDossier, resolveSlug } from '$lib/server/dossiers';
-import { leadFrom, leadPhotoOf } from '$lib/ui/ref/lead-figure';
+import { frontPhotoOf, leadFrom } from '$lib/ui/ref/lead-figure';
 import { unitsFor } from '$lib/server/units';
 import { temp } from '$core/units';
 import { catalogueRows, rowItemsOf, featuredOfCorpus, startersOfCorpus, byOf, chipOf, homeWindow, HOME_ITEMS, type Item } from '$lib/server/catalogue';
@@ -24,6 +24,12 @@ export { HOME_WINDOW as _WINDOW } from '$lib/server/catalogue';
 
 /** The front page's lead species (round 135, the owner's choice): its coldest night on record, and where it came from. */
 const LEAD_SLUG = 'welwitschia-mirabilis';
+/** Round 271 (the owner's decision of 17 December 2026): the front page's photograph pinned for a species, by its source's
+ *  id: Welwitschia mirabilis in open desert at low sun (iNaturalist, Thibaud Aronson, CC BY-SA, Erongo Region, 2016).
+ *  Where the record no longer holds it, the wild rule picks (`frontPhotoOf`). Its crop is the card's own, centred: the plant
+ *  fills the card's width, so no crop clears the name written over its foot, and one kept to the foot (tried) cut the
+ *  horizon and sky on a phone, which are why it was chosen. */
+const FRONT_PIN: Record<string, string> = { 'welwitschia-mirabilis': '145086665' };
 export const load: PageServerLoad = async ({ platform, fetch, setHeaders, url, cookies, request, locals }) => {
   // One corpus for the whole page: the rows, the opened row's species and the strip (round fifty-eight).
   const c = locals?.corpus ?? (await corpusNow(platform, fetch)); // the hook's load when it held the page (round fifty-nine)
@@ -84,8 +90,10 @@ export const load: PageServerLoad = async ({ platform, fetch, setHeaders, url, c
   const leadYear = leadD && leadD.climate.status === 'ok' && leadD.climate.months.length === 12 ? growingYear(leadD.climate.months, habitatLatOf(leadD)) : null;
   // Round 271 (UX-5 part 3): the front page's blocks, read only where the front page is drawn (no catalogue address).
   const catalogue = byParam != null || !!w.open || chip !== 'all' || fromValid || atValid;
+  // The front page's hero takes a wild photograph (`frontPhotoOf`); the catalogue address's lead stays its page's.
+  const leadShown = lead && leadD && !catalogue ? { ...lead, photo: frontPhotoOf(leadD, FRONT_PIN[lead.slug]) ?? lead.photo } : lead;
   // Item 7: the fixed pair, each figure read as its own page reads it (`pairSide`); a side not read leaves the pair out.
-  const pair = catalogue ? null : await Promise.all(FRONT_PAIR.map(async (slug) => { const d = await readLead(slug).catch(() => null); return d ? pairSide(slug, d.name.scientific, sixPropsOf(d), leadPhotoOf(d)) : null; })).then(([x, y]) => (x && y ? ([x, y] as [PairSide, PairSide]) : null));
+  const pair = catalogue ? null : await Promise.all(FRONT_PAIR.map(async (slug) => { const d = await readLead(slug).catch(() => null); return d ? pairSide(slug, d.name.scientific, sixPropsOf(d), frontPhotoOf(d, FRONT_PIN[slug])) : null; })).then(([x, y]) => (x && y ? ([x, y] as [PairSide, PairSide]) : null));
   // Item 8 (amendment 2): the live reports' count and the newest first report, which the editor has read.
   const u = unitsFor(cookies, request);
   const growersFront = catalogue ? null : await frontReport(platform as never, (x) => temp(x, u, 1));
@@ -117,7 +125,7 @@ export const load: PageServerLoad = async ({ platform, fetch, setHeaders, url, c
     featured,
     starters: starters ? startersOn(starters, day) : null,
     doors,
-    lead,
+    lead: leadShown,
     // The lead's first region with a page, for the "Try" line (round 102), read here: TDWG's table is 43 kB of the page's
     // script on the wire that a visitor's first download no longer carries (round 208; the review hand-off's 78.9).
     leadRegion: lead?.regionCodes?.map((code) => regionOf(code)).filter((r) => !!r?.slug).map((r) => ({ label: r!.label, slug: r!.slug }))[0] ?? null,

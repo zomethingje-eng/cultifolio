@@ -1820,6 +1820,10 @@
   .lead.proof .leadh { font-size: 2rem; }
   /* Round 271 (UX-5 part 3; board 26): the front page. The headline's three parts, each a line, the second in green. */
   #front-h span { display: block; }
+  /* The first phrase always takes the board's two lines ("Where each / plant grows wild."): at 28 px it is 394 px long,
+     and in a box of 394 to 400 px (a 428 or 430 px phone) one face kept it on a line and another did not, so the page moved
+     as the web face came. 13em is 7.6% under its length in the web face, so it wraps in every face and width. */
+  #front-h span:first-child { max-width: 13em; }
   #front-h .hg { color: var(--accent); }
   .frontindex { display: none; }
   /* The hero card: the photograph with the name and the native regions over it, the year, the six, the sources. */
@@ -1940,6 +1944,11 @@
        engines 4, merge4's gate); at 1.625rem, round 190's 26 px display step, it is two lines in every engine and face, and
        still two at 1.6875rem, a step of margin (r69p P4's pitch test). */
     .frontpitch h1 { font-size: 1.75rem; margin-top: 10px; } /* round 268: in the serif, three lines in every face and engine at 360 to 390 px from 1.6875 to 1.875rem (1.625 was on the edge; r69p P4) */
+    /* Round 271: under 360 px the headline's size follows the screen, so "A record of your own." (10.32em) keeps about 9%
+       of its box free in either engine (box: the screen less the 32 px of padding and Chromium's 15 px scrollbar). At 28 px
+       it was 289 px in the web face and 287 px in the fallback, in WebKit's 288 px box at 320 px: one line in one face,
+       two in the other, and the page moved 32 px as the web face came. */
+    @media (max-width: 359px) { .frontpitch h1 { font-size: min(1.75rem, calc((100vw - 47px) * 0.088)); } }
     /* Round 263: the three paragraphs at 1.0625rem wrap alike in every face (r69p P4's narrow, wide and fallback faces) at
        360, 375 and 390 px in Chromium, WebKit and Firefox, the middle of the band 1.04 to 1.08rem that does; at 0.9375rem
        the third sat on a line's edge, two lines in one face and three in another, so the page moved as the fonts came. */

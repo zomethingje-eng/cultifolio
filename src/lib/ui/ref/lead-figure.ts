@@ -19,7 +19,7 @@
  * review of stage 1, M2).
  */
 import type { Dossier } from '$dossier/schema';
-import { phoneImgUrl } from '$core/img';
+import { imgUrl, phoneImgUrl } from '$core/img';
 import { heroOf } from '$dossier/dedupe';
 import { showable } from '$lib/ui/ref/photos';
 import { photoAt } from '$dossier/photo-size';
@@ -94,14 +94,37 @@ export function leadOf(d: Pick<Dossier, 'slug' | 'name' | 'climate' | 'distribut
  */
 export function leadPhotoOf(d: Pick<Dossier, 'name' | 'photos' | 'upstream'>): Lead['photo'] {
   const hero = heroOf(d.photos.filter(showable));
-  if (!hero) return null;
+  return hero ? photoLine(d, hero, phoneImgUrl(photoAt(hero.thumb, 'medium'))) : null; // the lead's: at quality 80 once made (round 206; phoneWanted)
+}
+
+type Photo = Dossier['photos'][number];
+
+/** A photograph with its credit and the day the credit was read, shown from `src`; null without the day (M2). */
+function photoLine(d: Pick<Dossier, 'name' | 'upstream'>, hero: Photo, src: string): Lead['photo'] {
   const cp = creditParts(hero);
   const row = rowOf(hero);
   const rowUp = row ? d.upstream[row] : undefined;
   const read = DAY.exec(hero.read ?? '')?.[0] ?? (rowUp && rowUp.status === 'ok' ? DAY.exec(rowUp.asOf ?? rowUp.at ?? '')?.[0] ?? null : null);
   if (!read) return null;
-  return { src: phoneImgUrl(photoAt(hero.thumb, 'medium')), // round 206: at quality 80 once made (phoneWanted)
+  return { src,
     alt: `${d.name.scientific}${hero.place ? `, ${hero.place}` : ''}`, lic: cp.lic, who: cp.whoAlone, via: VIA[hero.src] ?? hero.src, read, href: hero.page ?? hero.url, captive: hero.captive ?? null };
+}
+
+/**
+ * Round 271 (the owner's decision of 17 December 2026: "use a wild picture"): the front page's photographs, the hero card's
+ * and the pair's, prefer one taken in the wild. A photograph `pin` names (by its source's id) where the record still holds
+ * it, open to show; else the wild ones (`captive === false`) ordered by heroOf's own size and shape rules; else, where a
+ * species has no wild photograph, its page's lead as `leadPhotoOf` gives it, credit and all ("In cultivation" said as
+ * before). The front page's rule only: the species page leads with a cultivated photograph on purpose, for a grower.
+ * A wild pick is asked as its plain copy (`imgUrl`): the `q80/` copies are made for each page's own lead alone
+ * (`phoneWanted`), and a wild pick that is not its page's lead has none.
+ */
+export function frontPhotoOf(d: Pick<Dossier, 'name' | 'photos' | 'upstream'>, pin?: string): Lead['photo'] {
+  const open = d.photos.filter(showable);
+  const pinned = pin ? open.find((p) => p.id === pin) : undefined;
+  const wild = open.filter((p) => p.captive === false);
+  const pick = pinned ?? (wild.length ? heroOf(wild) : undefined);
+  return (pick && photoLine(d, pick, imgUrl(photoAt(pick.thumb, 'medium')))) || leadPhotoOf(d);
 }
 
 /** The lead from the day's strip: the first of its first three species whose record holds the figure; null otherwise. */

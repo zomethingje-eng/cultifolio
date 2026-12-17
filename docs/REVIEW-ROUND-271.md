@@ -10,8 +10,8 @@ reports\2026-12-16-271-words.md (outside the repo); the card's rule in reports\2
 
 The front page's first download has a budget of 200 kB (check-bundle, round 208). Round 270 left it at 189,330 B (the
 PC's measure, compressed as the wire sends it). Drawn with the growers' card component it was 201 kB and the build
-refused it; the card's lines are now worked out on the server (below, 6), and the page is 193,779 B. The species page
-carries none of the front page's code; with 7.6's words it is 287,874 B, 9,086 B under its 296,960 B ceiling.
+refused it; the card's lines are now worked out on the server (below, 6), and the page is 193,765 B. The species page
+carries none of the front page's code; with 7.6's words it is 287,876 B, 9,084 B under its 296,960 B ceiling.
 
 ## What changed
 
@@ -96,6 +96,24 @@ carries none of the front page's code; with 7.6's words it is 287,874 B, 9,086 B
     eyebrow's own line height. In Linux's fallback face the eyebrow wraps where the web face keeps it on one line (on
     this PC, in Windows' fallback, it fits either way: 292 and 311 px in a 343 to 358 px box). With room for two lines
     held, a wrap moves nothing; on a phone the eyebrow has a line's space under it when it fits on one.
+18. **The headline wraps alike in every face** (the probe of item 17, the coordinator's ruling that it is this round's):
+    at 320 px "A record of your own." was 289 px in the web face and 287 px in the fallback, in WebKit's 288 px box, so
+    the page moved 32 px as the web face came. Under 360 px the headline's size now follows the screen, leaving that line
+    about 9% of its box in either engine. A second edge was found at 428 to 430 px phones: "Where each plant grows wild."
+    is 394 px, and the box there 394 to 398 px. The phrase is now held to 13em, so it always takes the board's two
+    lines. r67h engines 4 reads the front page at 320 and 430 px as well as 390.
+19. **The front page's photographs are wild ones** (the owner's decision of 17 December: "use a wild picture"): the hero
+    card's and the pair's prefer a photograph taken in the wild, by heroOf's own size and shape rules
+    (`frontPhotoOf`, src/lib/ui/ref/lead-figure.ts); a species with none keeps its page's lead and says "In
+    cultivation". The species page and the catalogue address are not touched. Welwitschia mirabilis's is pinned
+    (iNaturalist 145086665, Thibaud Aronson, CC BY-SA, Erongo Region, 2016: the plant in open desert at low sun; the
+    coordinator's choice). A wild pick asks its plain copy: the q80 copies are made for each page's own lead only, and
+    the pinned one's is absent (404). The copies asked, checked once: 145086665 57,692 B, Astrophytum asterias's
+    669758646 102,213 B, Copiapoa cinerea's 204629782 220,672 B, each 200. Both pair species have wild photographs (62
+    of 110, 40 of 66). The card's crop stays centred: the plant fills its width, so no crop clears the name, and one
+    kept to the foot (tried) cut the horizon on a phone. The pair's two photographs are `loading="lazy"` and start below
+    the first screen at 390 and 1,280 px (about 1,110 px down at 1,280), so Copiapoa cinerea's 220 kB is not asked
+    before the reader scrolls toward it.
 
 ## Tests
 
@@ -145,5 +163,13 @@ carries none of the front page's code; with 7.6's words it is 287,874 B, 9,086 B
   then r271b 7 4 of 4; r271b and r69p in Firefox, 9 passed, 1 skipped.
 - Not fixed here, seen by the probe: at 320 px in WebKit the headline breaks into one more line in the web face than in
   the fallback (32 px), so it moves as the face arrives. No test reads 320 px; a later round.
+- f07e92ad: strict pass, 18 jobs, no retry (r194b 1 in both WebKit projects among them).
+- Items 18 and 19, under the PC's lease: r271b, r67h-engines and r69p-engines in Chromium, the phone, WebKit and the
+  WebKit phone, 42 passed, 2 skipped (r67h at 320, 390 and 430 px; r271b 8 among them). r271a 4 (the wild rule, the
+  pin, the fall-back to the page's lead, the plain copy) and r271b 8 (a copy answering 404 is the placeholder) new;
+  r271b 3 reads that the hero's credit does not say cultivation where a wild photograph exists.
+  r194b 1 reads the front page's mark as the wild one's ("Not marked cultivated (iNaturalist)."). The round's changed
+  specs in Chromium desktop and phone (19 files): 193 passed, 1 skipped, 2 failed (r194b 1's old mark), then r194b 5 of
+  5.
 - After the fallback: Chromium desktop and phone, the specs that read a front-page photograph (r271b, r168a, r194b, r61w,
   r87u, smoke-3, r82u, r76p): 132 passed, 2 skipped, 1 failed (r271b 6's timeout, above); r271b again: 8 passed.
