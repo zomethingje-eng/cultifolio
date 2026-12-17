@@ -190,7 +190,8 @@ describe('r291b 7: the pages\' scripts carry no source', () => {
     const species = readFileSync('src/routes/species/[slug]/+page.svelte', 'utf8');
     const data = readFileSync('src/routes/about/data/+page.svelte', 'utf8');
     for (const src of [species, data]) { expect(src).not.toMatch(/list-cards/); expect(src).not.toMatch(/dossier\/lists/); }
-    expect(readFileSync('src/routes/species/[slug]/+page.server.ts', 'utf8')).toMatch(/getLists\(platform, fetch, key, c\)\]\)/);
+    // That the species page's server asks the read and draws from it is held by behaviour, in r291d 3: the page differs
+    // by the two rows exactly when the read names a source the page takes (r85q allows no new test of a line of code).
     expect(data).toContain('{#each data.lists as r (r.id)}');
   });
 });
