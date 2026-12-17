@@ -19,7 +19,7 @@ import { genusOf, slugify, canonicalSynonym, ranksClash } from '$core/names';
 import { isPageId, type PageId } from '$core/page-id';
 import { hybridOf, signedName, withKewLinks } from '$core/hybrids';
 import { unitsFor } from '$lib/server/units';
-import { englishNames, generaOf, mergedNamesOf, wikiOf } from '$dossier/index-entry';
+import { englishNames, shownNames, generaOf, mergedNamesOf, wikiOf } from '$dossier/index-entry';
 import { addressGenus } from '$lib/ui/ref/notes';
 import { authorKey, plainlyAnother } from '$dossier/authors';
 import { regionSvg, worldSvg, mapPoints, mapFiles } from '$lib/map/still';
@@ -423,8 +423,8 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
     heldUnder,
     /** A hybrid of the list: its parents as Kew's file states them, and whether its links are Kew's own numbers (round eighty-one, H). */
     hybrid: hybrid ? { parents: hybrid.parents ?? null, kewLinked: kewNo.kew } : null,
-    /** English common names, the index's choice first (round sixty-one; decision 7). */
-    commonNames: [names.common, ...(names.commons ?? [])].filter((x): x is string => !!x).slice(0, 4),
+    /** English common names, the index's choice first (round sixty-one; decision 7); a name the hand list sets back never the lead nor among the three shown first (round 314: `shownNames`). */
+    commonNames: shownNames(names, d.slug),
     /** The old name this page was reached by, when the address was a synonym the backbone resolved (round thirty, R2-8). */
     was: shownWas,
     /** The other species of the reference that hold the old name too: the line then says so, and never that GBIF accepts this species as it (round seventy; triage-69 F1). */

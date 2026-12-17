@@ -625,6 +625,25 @@ export function englishNames(vernacular: VernacularName[], scope: NameScope = {}
   return names.length > 1 ? { common: names[0], commons: names.slice(1) } : { common: names[0] };
 }
 
+/**
+ * The English names a species page shows by its heading (round 314), from `englishNames`' answer: at most four, the
+ * first its lead (the title's, the share text's, the structured data's), three shown and the fourth a tap away.
+ *
+ * A name the hand list sets back is never the lead and never among the three shown first. `englishNames` puts such a
+ * name after the first three others, which holds only where the page has three others: with fewer, the name stood
+ * second or third, and where it was the page's only English name the page led with it (Lycium afrum's title and the
+ * line under its heading on 17 December 2026, the day its name was set back). Here it is shown only as the fourth, behind
+ * three others; where there are not three others it is not shown by the heading at all, and a page left with no
+ * other English name shows its scientific name alone. Nothing is removed from the page's own data or from the
+ * search (round 176's rule; rule 3).
+ */
+export function shownNames(names: { common?: string; commons?: string[] }, page?: string): string[] {
+  const all = [names.common, ...(names.commons ?? [])].filter((x): x is string => !!x);
+  const open = all.filter((n) => !handName(n, page));
+  const first = open.slice(0, 3);
+  return first.length < 3 ? first : [...first, ...all.filter((n) => !first.includes(n))].slice(0, 4);
+}
+
 /** The quoted summary as `englishNames` reads it (`NameScope.wiki`): an English Wikipedia article's title and lead, else undefined. */
 export const wikiOf = (s: { title?: string; text?: string; url?: string } | null | undefined): NameScope['wiki'] =>
   s && typeof s.title === 'string' && /^https:\/\/en\.(?:m\.)?wikipedia\.org\//.test(s.url ?? '') ? { title: s.title, text: s.text } : undefined;

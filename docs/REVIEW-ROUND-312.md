@@ -17,8 +17,9 @@ after rounds 297 and 298. These two headings were not to wait for it.
 ## Checked
 
 - The rule run on the two pages' own data as the corpus holds it (k2701245, k2496320; read only), with the list as
-  this round leaves it: *Carpobrotus edulis* is headed "Ice plant"; *Lycium afrum* has no English heading and shows
-  its scientific name alone. Both names stay in the page's full list of names and in the search, as round 176 rules:
+  this round leaves it: *Carpobrotus edulis* is headed "Ice plant"; *Lycium afrum* is given no `common` by the rule.
+  (Corrected in round 314: this said the page "shows its scientific name alone", which was the rule's answer and not
+  the page's. The page still led with the name after this round's deploy; round 314 mends that.) Both names stay in the page's full list of names and in the search, as round 176 rules:
   the hand list sets a name back and never removes one. Round 308 removes them.
 - r312a and r176a: 18 tests.
 
