@@ -38,9 +38,10 @@
   import { myMonthsShift } from '$lib/climate/my-months';
   import { readerLat as readerLatOf } from '$lib/ui/ref/reader-lat.svelte';
   import { previewOf } from '$lib/ui/front-plants';
-  import { pairHref } from '$lib/ui/front-pair';
+  import { pairHref, PAIR_ROWS } from '$lib/ui/front-pair';
   import { temp, rain } from '$core/units';
   import { dayWords } from '$lib/ui/ref/lead-figure';
+  import { sourceLineOf, sourceLineText, sourceLinesOf } from '$lib/ui/ref/source-line';
   import { kindToSay, olderWords, type OlderKind } from '$lib/ui/ref/older-kind';
   import PinnedViews from '$lib/browse/PinnedViews.svelte';
   let { data } = $props();
@@ -850,14 +851,13 @@
   // The species page's words for its chart: "your months" wherever the habitat's months may be shifted (an unknown reader
   // is read as northern by `myMonthsShift`, as there), else the habitat's own.
   const heroMine = $derived(!!data.leadMonths?.shiftable);
-  /** The hero's source line: each source by its name alone, as the six name them, and the day the climate was read. */
-  const heroSrc = $derived.by(() => {
-    const s = data.leadSix?.src;
-    if (!s) return null;
-    const name = (x: string | null | undefined, d: string) => (x ?? d).split(',')[0].replace(/\s+V\d[\d.]*$/, '').trim();
-    const day = s.climateDay ?? s.extremesDay ?? null;
-    return { names: [name(s.extremes, 'NASA POWER'), name(s.normals, 'CHELSA'), name(s.elevation, 'ETOPO 2022')], day };
-  });
+  /** The hero's source line: each source by its name, as the six name them, and the day the climate was read (round 309:
+   *  `sourceLineOf`, the one the pair and /compare draw). */
+  const heroSrc = $derived.by(() => { const l = sourceLineOf(data.leadSix?.src); return l ? sourceLineText(l) : null; });
+  /** Round 309 (the reviewer's reply 15): the pair's sources and days, one line where the two agree. */
+  const pairSrc = $derived(data.pair ? sourceLinesOf(data.pair.map((p) => ({ name: p.name, src: p.src }))) : []);
+  /** The pair's species that have a photograph, for its credit line (round 309, D85). */
+  const pairShot = $derived((data.pair ?? []).filter((p) => p.photo));
   /** "Native to Angola and Namibia": Kew's regions for the lead, as a list. */
   const heroNative = $derived(lead?.regions.length ? new Intl.ListFormat('en-GB', { type: 'conjunction' }).format(lead.regions) : null);
   /**
@@ -1068,7 +1068,7 @@
             <!-- Round 168 (the owner's word): the photograph opens the species' page, as a tile does; its source keeps its link in
                  the credit, where the licence's credit is read (until round 168 the photograph itself went to the source). -->
             <a href="/species/{lead.slug}" tabindex="-1" aria-hidden="true">{#if failedPh.has('lead')}<span class="phfail"><Placeholder name={lead.name} caption="photograph did not load" /></span>{:else}<img src={lead.photo.src} alt="" width="300" height="300" fetchpriority="high" use:failedBeforeHydration={() => phFailed('lead')} />{/if}</a>
-            <figcaption class:gone={failedPh.has('lead')}>{#if lead.photo.captive != null}<span id="lead-photo-mark">{markSay(lead.photo.captive)}</span>{' '}{/if}{lead.photo.who}{lead.photo.lic ? `, ${lead.photo.lic}` : ''}, via {#if lead.photo.href}<a class="hit" href={lead.photo.href} rel="noopener" id="lead-photo-source">{lead.photo.via}</a>{:else}{lead.photo.via}{/if}{#if lead.photo.read}, credit read {dayWords(lead.photo.read)}{/if}</figcaption>
+            <svelte:element this={failedPh.has('lead') ? 'div' : 'figcaption'} class="leadcap" class:gone={failedPh.has('lead')} aria-hidden={failedPh.has('lead') ? 'true' : undefined}>{#if lead.photo.captive != null}<span id="lead-photo-mark">{markSay(lead.photo.captive)}</span>{' '}{/if}{lead.photo.who}{lead.photo.lic ? `, ${lead.photo.lic}` : ''}, via {#if lead.photo.href}<a class="hit" href={lead.photo.href} rel="noopener" id="lead-photo-source">{lead.photo.via}</a>{:else}{lead.photo.via}{/if}{#if lead.photo.read}, credit read {dayWords(lead.photo.read)}{/if}</svelte:element>
           </figure>
         {/if}
       </section>
@@ -1392,9 +1392,9 @@
             <HabitatLine {...data.leadSix} units={units.current} page="/species/{lead.slug}" href="/species/{lead.slug}#s-climate" coldHref="/species/{lead.slug}#{data.leadSix.extremes ? 'hardiness' : 's-climate'}" />
           </div>
         {/if}
-        <p class="herosrc">{#if heroSrc}<span>{heroSrc.names.join(' · ')}{#if heroSrc.day}{' · '}read {dayWords(heroSrc.day)}{/if}</span>{/if}<a class="hit" href="/species/{lead.slug}">The whole page →</a></p>
+        <p class="herosrc">{#if heroSrc}<span>{heroSrc}</span>{/if}<a class="hit" href="/species/{lead.slug}">The whole page →</a></p>
       </section>
-      {#if lead.photo && !failedPh.has('hero')}<p class="herocredit">Photograph: {#if lead.photo.captive != null}<span id="lead-photo-mark">{markSay(lead.photo.captive)}</span>{' '}{/if}{lead.photo.who}{lead.photo.lic ? `, ${lead.photo.lic}` : ''}, via {#if lead.photo.href}<a class="hit" href={lead.photo.href} rel="noopener" id="lead-photo-source">{lead.photo.via}</a>{:else}{lead.photo.via}{/if}.</p>{/if}
+      {#if lead.photo}<p class="herocredit" class:gone={failedPh.has('hero')} aria-hidden={failedPh.has('hero') ? 'true' : undefined}>Photograph: {#if lead.photo.captive != null}<span id="lead-photo-mark">{markSay(lead.photo.captive)}</span>{' '}{/if}{lead.photo.who}{lead.photo.lic ? `, ${lead.photo.lic}` : ''}, via {#if lead.photo.href}<a class="hit" href={lead.photo.href} rel="noopener" id="lead-photo-source">{lead.photo.via}</a>{:else}{lead.photo.via}{/if}.</p>{/if}
     {/if}
     <div class="frontparts">
       <!-- Item 7, with amendments 4 and 5: the count, the range rule and the site's one name for the records. -->
@@ -1412,16 +1412,15 @@
               <caption class="vh">{a.name} and {b.name}, five figures from their species pages</caption>
               <thead class="vh"><tr><th scope="col">Figure</th><th scope="col">{a.name}</th><th scope="col">{b.name}</th></tr></thead>
               <tbody>
-                <tr class="m-cold"><th scope="row">Coldest night of a typical year</th>{#each data.pair as p (p.slug)}<td>{p.coldTypical != null ? temp(p.coldTypical, units.current, 1) : 'not in its page\'s figures'}{#if p.coldTypical != null && !p.coldIsMean}<small> (coldest night in 100)</small>{/if}</td>{/each}</tr>
-                <tr class="m-cold"><th scope="row">Coldest on record</th>{#each data.pair as p (p.slug)}<td>{p.coldRecord != null ? temp(p.coldRecord, units.current, 1) : 'not in its page\'s figures'}</td>{/each}</tr>
-                <tr class="m-heat"><th scope="row">Warmest month, daily high</th>{#each data.pair as p (p.slug)}<td>{temp(p.warmHigh, units.current, 1)}</td>{/each}</tr>
-                <tr class="m-rain"><th scope="row">Rain in a year</th>{#each data.pair as p (p.slug)}<td>{rain(p.rainMm, units.current)}</td>{/each}</tr>
-                <tr class="m-light"><th scope="row">Light, low to high month</th>{#each data.pair as p (p.slug)}<td>{p.light ? `${p.light.min.toFixed(0)}–${p.light.max.toFixed(0)} DLI` : 'not in its page\'s figures'}</td>{/each}</tr>
+                {#each PAIR_ROWS as r (r.key)}<tr class={r.cls}><th scope="row">{r.label}</th>{#each data.pair as p (p.slug)}<td>{r.cell(p, units.current)}{#if r.note?.(p)}<small> {r.note(p)}</small>{/if}</td>{/each}</tr>{/each}
               </tbody>
             </table>
-            <p class="pairfoot"><span>Each figure from its species page, with its source.</span> <a class="hit" href={pairHref(a.slug, b.slug)} id="front-pair-compare">Compare these two →</a></p>
+            {#each pairSrc as l (l.name ?? '')}<p class="pairsrc">{#if l.name}<i>{l.name}</i>:{' '}{/if}{l.text}</p>{/each}
+            <p class="pairfoot"><span>Each figure from its species page.</span> <a class="hit" href={pairHref(a.slug, b.slug)} id="front-pair-compare">Compare these two →</a></p>
           </div>
-          {#if data.pair.some((p) => p.photo && !failedPh.has(`pair:${p.slug}`))}<p class="herocredit">Photographs: {data.pair.filter((p) => p.photo && !failedPh.has(`pair:${p.slug}`)).map((p) => `${p.photo!.who}${p.photo!.lic ? `, ${p.photo!.lic}` : ''}`).join('; ')}, via {[...new Set(data.pair.filter((p) => p.photo && !failedPh.has(`pair:${p.slug}`)).map((p) => p.photo!.via))].join(' and ')}.</p>{/if}
+          <!-- Round 309 (D85): each photograph's credit whole (who, licence, via), and hidden with its room kept when that photograph
+               did not load; each is its own sentence, so what remains reads as a whole credit. -->
+          {#if pairShot.length}<p class="herocredit" class:gone={pairShot.every((p) => failedPh.has(`pair:${p.slug}`))}>Photographs:{#each pairShot as p (p.slug)}{' '}<span class="pcred" class:gone={failedPh.has(`pair:${p.slug}`)}>{p.photo!.who}{p.photo!.lic ? `, ${p.photo!.lic}` : ''}, via {p.photo!.via}.</span>{/each}</p>{/if}
         {/if}
       </section>
       <!-- Item 8, with amendment 2: the count of live reports and the newest first report, the one kind the editor has read
@@ -1786,7 +1785,7 @@
   .muted2 { color: var(--mut); }
   .leadph { margin: 0; }
   .leadph img, .leadph .phfail { width: 300px; height: 300px; object-fit: cover; border-radius: var(--r-card); background: var(--sunk); }
-  .leadph figcaption { margin-top: 6px; font-size: 0.75rem; color: var(--mut); overflow-wrap: anywhere; }
+  .leadph figcaption, .leadph .leadcap { margin-top: 6px; font-size: 0.75rem; color: var(--mut); overflow-wrap: anywhere; }
   .factsline { padding: 24px 0; border-bottom: 1px solid var(--rule); }
   /* The front page (round 102): the pitch, the large box, "Try", then the proof and the rest, each under a rule. */
   .frontpitch { padding: 40px 0 20px; max-width: 54rem; }
@@ -1846,7 +1845,12 @@
   .herosrc { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 10px 14px; border-top: 1px solid var(--rule); font-size: var(--fs-sm); color: var(--mut); }
   /* A photograph that did not load: the placeholder takes the photograph's own box (the rules above and below name both). */
   .phfail { display: block; overflow: hidden; }
-  .leadph figcaption.gone { display: none; }
+  /* Hidden, never removed: a credit taken out of the flow when the photograph's failure came after the first paint moved
+     the trail under it 43 px at 390 (r67v V10 on this PC, 17 December; r309e), and the front page's hero and pair credits the
+     sections under them. No credit is seen under a photograph that did
+     not load, and its room is kept, as the tiles' credits keep theirs. A failed lead's credit is a div, not a figcaption: a
+     figure is named by its figcaption even when hidden, so a screen reader heard the credit in the figure's name (r309e). */
+  .leadph .leadcap.gone, .herocredit.gone, .herocredit .pcred.gone { visibility: hidden; }
   .herocredit { margin: 6px 0 0; font-size: 0.75rem; color: var(--mut); overflow-wrap: anywhere; }
   /* The parts: one column on a phone, three from 1,100 px; then how it is made beside Browse from 900 px. */
   .frontparts, .frontmade { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; padding: 32px 0 8px; }
@@ -1873,6 +1877,10 @@
   .pairt .m-heat { --mk: var(--m-heat); }
   .pairt .m-rain { --mk: var(--m-rain); }
   .pairt .m-light { --mk: var(--m-light); }
+  /* Round 309: the pair's sources and days, as the hero card's line, above its foot. */
+  .pairsrc { margin: 0; padding: 8px 10px 0; border-top: 1px solid var(--rule2); font-size: var(--fs-sm); color: var(--mut); }
+  .pairsrc + .pairsrc { border-top: 0; padding-top: 2px; }
+  .pairsrc ~ .pairfoot { border-top: 0; }
   .pairfoot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 10px; border-top: 1px solid var(--rule2); font-size: var(--fs-sm); color: var(--mut); }
   .frontcard { padding: 12px 14px; }
   .frontcard.loss { border-left: 4px solid var(--m-heat); }

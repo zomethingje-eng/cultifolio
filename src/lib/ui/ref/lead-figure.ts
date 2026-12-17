@@ -23,7 +23,8 @@ import { imgUrl, phoneImgUrl } from '$core/img';
 import { heroOf } from '$dossier/dedupe';
 import { showable } from '$lib/ui/ref/photos';
 import { photoAt } from '$dossier/photo-size';
-import { creditParts } from '$lib/ui/ref/head';
+import { creditParts, tileCreditOf } from '$lib/ui/ref/head';
+import type { Featured } from '$dossier/catalogue';
 import { rowOf } from '$lib/ui/ref/credit-days';
 import { unitName } from '$core/regions';
 
@@ -120,11 +121,31 @@ function photoLine(d: Pick<Dossier, 'name' | 'upstream'>, hero: Photo, src: stri
  * (`phoneWanted`), and a wild pick that is not its page's lead has none.
  */
 export function frontPhotoOf(d: Pick<Dossier, 'name' | 'photos' | 'upstream'>, pin?: string): Lead['photo'] {
+  const pick = frontPickOf(d, pin);
+  return (pick && photoLine(d, pick, imgUrl(photoAt(pick.thumb, 'medium')))) || leadPhotoOf(d);
+}
+
+/** The front page's rule's own pick (`frontPhotoOf`): the pinned photograph, else the wild ones by heroOf's rules; none
+ *  where the page has no wild photograph (the caller then keeps what it had). */
+export function frontPickOf(d: Pick<Dossier, 'photos'>, pin?: string): Photo | undefined {
   const open = d.photos.filter(showable);
   const pinned = pin ? open.find((p) => p.id === pin) : undefined;
   const wild = open.filter((p) => p.captive === false);
-  const pick = pinned ?? (wild.length ? heroOf(wild) : undefined);
-  return (pick && photoLine(d, pick, imgUrl(photoAt(pick.thumb, 'medium')))) || leadPhotoOf(d);
+  return pinned ?? (wild.length ? heroOf(wild) : undefined);
+}
+
+/**
+ * Round 309 (the reviewer's reply 13, part 3; the owner's rule by D28): a tile of "A few to start with" shows its page's
+ * photograph by the front page's rule, the hero's and the pair's (`frontPickOf`), with that photograph's own credit (rule
+ * 4). A page with no wild photograph keeps the tile as the index made it. The tile asks the photograph at `small`, a copy
+ * every photograph a page shows has (`pageWanted`), so a wild photograph that is not its page's lead is there to ask.
+ */
+export function frontTileOf(t: Featured, d: Pick<Dossier, 'photos'>, pin?: string): Featured {
+  const pick = frontPickOf(d, pin);
+  if (!pick?.thumb) return t;
+  const credit = tileCreditOf(pick as Parameters<typeof tileCreditOf>[0]);
+  const { credit: _was, ...rest } = t;
+  return { ...rest, thumb: pick.thumb, ...(credit ? { credit } : {}) };
 }
 
 /** The lead from the day's strip: the first of its first three species whose record holds the figure; null otherwise. */

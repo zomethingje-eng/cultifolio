@@ -326,7 +326,11 @@ test('r67v V10: a returning visitor\'s own line is drawn from the server, so the
   await ctx.addInitScript(() => {
     localStorage.setItem('cultifolio.welcomed', '1');
     (window as unknown as { __cls: number }).__cls = 0;
-    new PerformanceObserver((l) => { for (const e of l.getEntries() as unknown as Array<{ value: number; hadRecentInput: boolean }>) if (!e.hadRecentInput) (window as unknown as { __cls: number }).__cls += e.value; }).observe({ type: 'layout-shift', buffered: true });
+    // Round 309: each shift is kept with what moved (its node, and its box before and after), and said when the sum is over,
+    // so a failure names the element (the coordinator's ask, 17 December).
+    const w = window as unknown as { __cls: number; __shifts: string[] };
+    w.__shifts = [];
+    new PerformanceObserver((l) => { for (const e of l.getEntries() as unknown as Array<{ value: number; startTime: number; hadRecentInput: boolean; sources?: Array<{ node?: Node | null; previousRect: DOMRectReadOnly; currentRect: DOMRectReadOnly }> }>) if (!e.hadRecentInput) { w.__cls += e.value; w.__shifts.push(`${e.value.toFixed(4)} at ${Math.round(e.startTime)} ms: ${(e.sources ?? []).map((s) => { const n = s.node as Element | null; const what = n && n.nodeType === 1 ? `${n.nodeName.toLowerCase()}${n.id ? '#' + n.id : ''}${n.classList?.length ? '.' + [...n.classList].join('.') : ''}` : '(text)'; return `${what} y ${Math.round(s.previousRect.y)}->${Math.round(s.currentRect.y)} h ${Math.round(s.previousRect.height)}->${Math.round(s.currentRect.height)}`; }).join('; ')}`); } }).observe({ type: 'layout-shift', buffered: true });
   });
   const page = await ctx.newPage();
   const html = await (await page.request.get('/?by=genus')).text(); // round 102: the catalogue's address; the bare `/` is the front page
@@ -335,6 +339,7 @@ test('r67v V10: a returning visitor\'s own line is drawn from the server, so the
   await expect(page.locator('#welcome-after')).toBeVisible();
   await expect(page.locator('#welcome')).toHaveCount(0);
   await goneQuiet(page, 1_500); // a negative, read once the page has gone quiet (helpers/settled.ts): every shift is made
-  expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.01); // base: 0.039 at 390
+  const shifts = await page.evaluate(() => { const w = window as unknown as { __cls: number; __shifts: string[] }; return { __cls: w.__cls, __shifts: w.__shifts }; });
+  expect(shifts.__cls, shifts.__shifts.join(' | ')).toBeLessThan(0.01); // base: 0.039 at 390
   await ctx.close();
 });

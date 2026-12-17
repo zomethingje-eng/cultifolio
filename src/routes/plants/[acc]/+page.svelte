@@ -9,6 +9,7 @@
   import { plantMoments, restoredWithin, type Moment } from '$lib/growers/moments';
   import { CAUSES } from '$lib/growers/report';
   import { backLayer } from '$lib/ui/back-layer.svelte';
+  import { sourceLineOf, sourceLineText, readWords } from '$lib/ui/ref/source-line';
   import { climateReason } from '$dossier/range-via';
   import { noGbif, recordsUnchecked, keylessPlantNotice, NO_GBIF_SENTENCE } from '$core/no-gbif';
   import { units } from '$lib/ui/units.svelte';
@@ -428,6 +429,10 @@
     parentLinks = ps.map((pn) => ({ name: pn, slug: null }));
     entriesFor(ps.map((n) => slugify(n))).then((m) => { if (seq === asked) parentLinks = ps.map((pn) => ({ name: pn, slug: m?.has(slugify(pn)) ? slugify(pn) : null })); });
   });
+  /** Round 309 (the reviewer's reply 15; rule 1): the habitat figures' sources and the day they were read, from the
+   *  species' sheet as the species page's six read them (`sourceLineOf`); null where the climate is not read, and from a
+   *  sheet built before round 309, which holds no day, the record says the species page gives it. */
+  const habSrc = $derived(dossier?.climate.status === 'ok' && dossier.src ? sourceLineText(sourceLineOf(dossier.src)!) : null);
   /** A photograph of the species for the plant without one of its own: the index's thumb when the index was read, else the dossier's own first wild photograph. */
   const speciesThumb = $derived(prefs.referencePhotos ? dossier?.thumb : undefined); // a third-party request only when the grower switched it on (round twelve, A1)
   // Habitat versus here: the species' habitat figures, median with the 10th–90th span across the envelope cells, beside the bench's.
@@ -1543,7 +1548,7 @@
         <div class="mt cold"><span>Nights</span><b>{temp(thisMonth.m.tmin, u, 1)}</b></div>
         <div class="mt rain"><span>Rain</span><b>{rain(thisMonth.m.precipMm, u)}</b></div>
       </div>
-      <p class="small muted">CHELSA V2.1, 1981–2010, the median month across the habitat's grid cells. <a class="tap" href="/species/{speciesHref}#year-readout">Its year at the habitat</a></p>
+      <p class="small muted">CHELSA V2.1, 1981–2010, the median month across the habitat's grid cells{#if dossier?.src?.climateDay}, {readWords(dossier.src.climateDay)}{/if}. <a class="tap" href="/species/{speciesHref}#year-readout">Its year at the habitat</a></p>
     </section>
   {/if}
   {/snippet}
@@ -1551,7 +1556,7 @@
        "Reading…" line dropped). Where the sheet comes after the ceiling, a one-line room of fixed height stands here and the
        payoff goes to the foot with the other blocks: the room says the sheet is being read, then links the payoff. -->
   {#if showPayoff && a}
-    {#if !sheetLate}{#if ref !== 'loading'}<AddedPayoff acc={id} locationId={a.locationId} habitat={payoffHabitat} phase={payoffState} slug={ref === 'ok' ? speciesHref : null} onclose={() => (payoffClosed = true)} />{/if}
+    {#if !sheetLate}{#if ref !== 'loading'}<AddedPayoff acc={id} locationId={a.locationId} habitat={payoffHabitat} phase={payoffState} slug={ref === 'ok' ? speciesHref : null} onclose={() => (payoffClosed = true)} src={dossier?.src ?? null} />{/if}
     {:else}<p class="payroom" id="payoff-room">{#if ref === 'loading'}<span role="status">Reading the species sheet…</span>{:else}<a href="#payoff">Against its habitat: at the foot of this page</a>{/if}</p>{/if}
   {/if}
   {#if !sheetLate}{@render sheetNotices()}{/if}
@@ -1586,6 +1591,7 @@
       <div class="whybody">A comparison, not a verdict: the habitat figures are what the sky and the weather do where the species is recorded (CHELSA across the range, NASA POWER at a typical spot in the range), not measured tolerances of this plant. This space's figures are its own settings, inherited from the spaces above it where set. <a class="tap" href="/species/{speciesHref}#s-cultivation">Cultivation on its species page</a>.</div>
     </details>
     {/if}
+    {#if dossier?.climate.status === 'ok'}<p class="small muted" id="habitat-src">{#if habSrc}The habitat's figures: {habSrc}.{:else}The habitat's figures: {dossier.climate.extremes ? 'CHELSA and NASA POWER' : 'CHELSA'}; <a class="tap" href="/species/{speciesHref}#s-climate">its species page</a> says the day each was read.{/if}</p>{/if}
     {#if !site.current && cond?.lat == null}<p class="small muted siteline">No location is set: set it once in <a href="/settings#site">Settings</a> and the seasons here are read from where you grow.</p>{/if}
   </details>
 
@@ -1809,7 +1815,7 @@
       <span><button class="btn danger" onclick={remove}>Yes, remove {accNo(a)}</button> <button class="btn" onclick={() => (confirmRemove = false)}>Keep</button></span>
     </div>
   {/if}
-  {#if sheetLate}{#if showPayoff && a && ref !== 'loading'}<AddedPayoff acc={id} locationId={a.locationId} habitat={payoffHabitat} phase={payoffState} slug={ref === 'ok' ? speciesHref : null} onclose={() => (payoffClosed = true)} />{/if}{@render sheetNotices()}{@render sheetCards()}{/if}
+  {#if sheetLate}{#if showPayoff && a && ref !== 'loading'}<AddedPayoff acc={id} locationId={a.locationId} habitat={payoffHabitat} phase={payoffState} slug={ref === 'ok' ? speciesHref : null} onclose={() => (payoffClosed = true)} src={dossier?.src ?? null} />{/if}{@render sheetNotices()}{@render sheetCards()}{/if}
   {/if}
   {#if lightbox != null && photos.length}
     <Lightbox {photos} bind:index={lightbox} acc={id} onclose={() => (lightbox = null)} />
