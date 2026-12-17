@@ -93,7 +93,7 @@ describe('r253a 3: --index runs the check', () => {
     expect(second.status, second.stderr).toBe(0);
     expect(second.stdout).toMatch(new RegExp(`the change check: 1 pages' own figures moved with no step writing them, of ${files.length - 1} compared with the index of [0-9-]+ [0-9:]+ UTC \\(1 written by a step since, 0 new, 0 gone\\): (changed 1, open 1|open 1, changed 1); listed in index-moves.txt`));
     expect(second.stdout).toContain(`the change check: 1 pages whose change stamp moved with no step writing them (${a.replace('.json', '')}; listed in index-moves.txt)`);
-    expect(readFileSync(join(dir, MOVES_FILE), 'utf8')).toContain(`${a.replace('.json', '')}\t`);
+    expect(readFileSync(join(dir, MOVES_FILE), 'utf8')).toContain(`${a.replace('.json', '')}\t`); // source-text: not code, the builder's output in a scratch folder (index-moves.txt)
     // Round 254: a finding is held until it has been read. The figures and the ledger stay, so the next index, the one a
     // plan's review reads, names the same page (on 170ee7bd: FAILED, the figures replaced and the third run said 0).
     expect(second.stdout).toContain('the change check: the figures of ');

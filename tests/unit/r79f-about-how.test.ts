@@ -60,9 +60,9 @@ describe('the page', () => {
       // the page's counts line says the reference's); a count the page does say is the list's.
       const said = /made by rule on 19 October 2026[^<]*?([\d,]+) species\.<\/li>/.exec(page);
       if (said) expect(said[1]).toBe(f.listed.toLocaleString('en-GB'));
-      expect(page).toContain(`Aloe has ${f.aloe} of the 611 species Kew accepts, Euphorbia ${f.euphorbia} of 2,118.`);
-      expect(page).toContain(`${f.genera} collector genera`);
-      expect(page).toContain(`${f.alone} species are here for that reason alone`);
+      expect(page).toContain(`Aloe has ${f.aloe} of the 611 species Kew accepts, Euphorbia ${f.euphorbia} of 2,118.`); // source-text: not code, PAGE is the about/how page (scripts/about-how-r79.mjs), a written promise
+      expect(page).toContain(`${f.genera} collector genera`); // source-text: not code, PAGE is the about/how page (scripts/about-how-r79.mjs), a written promise
+      expect(page).toContain(`${f.alone} species are here for that reason alone`); // source-text: not code, PAGE is the about/how page (scripts/about-how-r79.mjs), a written promise
       return;
     }
     // Written by the script: the pending text but for the figures the build reached.
