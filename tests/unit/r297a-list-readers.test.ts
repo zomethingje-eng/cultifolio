@@ -32,7 +32,7 @@
 import { describe as group, it, expect } from 'vitest';
 import { kewAllOf } from '../../scripts/lists/list-lib';
 import { describe, loadRows, type Description, type PageEntry } from '../../scripts/lists/loader';
-import { AREA_NAME, BRAZIL_L3, EUROPE_L3, LIST_READERS, MONOCOT_FAMILIES, brazilRows, eiveRows, glonafRows, grinUseRows, organRows, supportRows } from '../../scripts/lists/descriptions';
+import { AREA_NAME, BRAZIL_L3, EUROPE_L3, GLONAF_LINE, GLONAF_REGION, LIST_READERS, MONOCOT_FAMILIES, brazilRows, eiveRows, glonafRows, grinUseRows, organRows, supportRows } from '../../scripts/lists/descriptions';
 import { LIST_CARDS } from '$dossier/list-cards';
 import { BR_SUBSTRATE, BR_SUBSTRATE_TERMS, BR_VEGETATION, BR_VEGETATION_TERMS, DORMANCY, DORMANCY_TERMS, EIVE_DIMS, EIVE_TERMS, GRIN_LEFT_OUT, GRIN_POISON, GRIN_TERMS, GRIN_USES, ORGAN, ORGAN_TERMS, SUPPORT, SUPPORT_TERMS } from '$dossier/list-terms';
 import { cardFaults, rowSpecs, NOT_ASKED, NOT_MATCHED, OPEN_LICENCES } from '$dossier/lists';
@@ -295,9 +295,18 @@ group('r297a 6: naturalised (GloNAF)', () => {
   });
   it('a region that is part of one of Kew\'s areas is said by the area; a country as a whole where none of its areas is on that row', () => {
     // Invasive in the United States as a whole, naturalised in no state of it: the country is said on both rows.
-    expect(r.word(facts('Acer palmatum'))).toEqual(['Transcaucasus, United States of America (the)', 'United States of America (the)']);
+    // ISO's article after the name is not said (GLONAF_REGION).
+    expect(r.word(facts('Acer palmatum'))).toEqual(['Transcaucasus, United States of America', 'United States of America']);
     // Naturalised in California and invasive in the country as a whole: the first row names the state alone, the second the country.
-    expect(r.word(['naturalised\u0001United States of America (the)\u0001CAL', 'invasive\u0001United States of America (the)\u0001'])).toEqual(['California', 'United States of America (the)']);
+    expect(r.word(['naturalised\u0001United States of America (the)\u0001CAL', 'invasive\u0001United States of America (the)\u0001'])).toEqual(['California', 'United States of America']);
+    // A name of GloNAF's that would not read in a line joined by commas is said by the fixed table's: no comma, no
+    // open bracket and no article after the name is left in any of them.
+    for (const [theirs, ours] of Object.entries(GLONAF_REGION)) {
+      expect(r.word([`naturalised\u0001${theirs}\u0001`])).toEqual([ours, '']);
+      expect(ours).not.toMatch(/,|\(the\)$/);
+      expect((ours.match(/\(/g) ?? []).length).toBe((ours.match(/\)/g) ?? []).length);
+    }
+    expect(GLONAF_LINE.between).toBe(', ');
   });
   it('ten at most, then how many more areas, as plain words', () => {
     const many = ['CAL', 'HAW', 'NSW', 'FLA', 'REU', 'VIC', 'NZN', 'GRB', 'SPA', 'TCS', 'GAM', 'CPV'].map((c) => `naturalised\u0001R\u0001${c}`);

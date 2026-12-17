@@ -286,6 +286,23 @@ const grinUses: ListReader = {
  * sets GloNAF's areas against Kew's range.
  */
 export const GLONAF_LINE = { between: ', ', more: ' and {n} more areas', more1: ' and 1 more area', show: 10 } as const;
+/**
+ * GloNAF's names of regions with no code of one of Kew's areas, where the name as its table writes it does not read in
+ * a line of names joined by commas: ISO's article after the name, a bracket its table never closes, a comma inside
+ * the name. A fixed table (round 297, read from glonaf_region.csv of version 2.02: 44 such names, these nine among
+ * them); any other name is said as GloNAF writes it.
+ */
+export const GLONAF_REGION: Readonly<Record<string, string>> = {
+  'United States of America (the)': 'United States of America',
+  'Russian Federation (the)': 'Russian Federation',
+  'United Kingdom of Great Britain and Northern Ireland (the)': 'United Kingdom of Great Britain and Northern Ireland',
+  'French Subantarctic Islands (Crozet, Kerguelen, St. Paul and Amsterdam': 'French Subantarctic Islands',
+  'Russian Far East, temperate part, Russia': 'Russian Far East (temperate part)',
+  'Okhota, Russia': 'Okhota (Russia)',
+  'Anadyr-Penzhina, Russia': 'Anadyr-Penzhina (Russia)',
+  'Koryakia, Russia': 'Koryakia (Russia)',
+  'Anyui, Russia': 'Anyui (Russia)'
+};
 
 /**
  * GloNAF's three tables. glonaf_flora2.csv: a row is a name in a region, "Naturalized" or "Invasive".
@@ -327,7 +344,7 @@ const glonaf: ListReader = {
         if (area) { names.add(area); coded.add(region); } else if (region) whole.add(region);
       }
       // "The United States" adds nothing beside "California".
-      for (const r of whole) if (!coded.has(r)) names.add(r);
+      for (const r of whole) if (!coded.has(r)) names.add(GLONAF_REGION[r] ?? r);
       const all = [...names].sort((x, y) => x.localeCompare(y, 'en'));
       const more = all.length - GLONAF_LINE.show;
       return all.slice(0, GLONAF_LINE.show).join(GLONAF_LINE.between) + (more > 1 ? fill(GLONAF_LINE.more, { n: more }) : more === 1 ? GLONAF_LINE.more1 : '');

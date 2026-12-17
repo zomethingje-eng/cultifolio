@@ -32,7 +32,7 @@ import {
   askedLines, isListNow, isListShard, listNowPath, listRowHtml, listRows, listShardPath, listSpots, listState, rowSpecs,
   LIST_BUDGET, LIST_SECTIONS_ALL, LIST_WHY, type ListEntry, type ListNow, type ListPage, type ListShown
 } from '../../src/lib/dossier/lists';
-import { LIST_READERS } from '../lists/descriptions';
+import { AREA_NAME, LIST_READERS } from '../lists/descriptions';
 
 const args = process.argv.slice(2);
 const FLAGS = ['--pages', '--pick', '--md', '--pages-md', '--bulk'];
@@ -76,7 +76,8 @@ let most = { key: '', rows: 0 }, heaviest = { key: '', bytes: 0 }, withRow = 0, 
 for (const [key, entries] of pages) {
   for (const s of now.sources) {
     const { state, why } = listState(entries, s.id);
-    const st = state === 'taken' ? 'taken' : state === 'quiet' ? 'held, not drawn' : state === 'none' ? 'no entry' : `${state === 'not-matched' ? 'name not matched' : 'not asked'}${why && LIST_WHY[why] ? `: ${LIST_WHY[why]}` : why === 20 ? ': outside what the list covers' : ''}`;
+    const covers = cards.find((c) => c.id === s.id)?.asked?.covers ?? 'the page is outside what the list covers';
+    const st = state === 'taken' ? 'taken' : state === 'quiet' ? 'held, not drawn' : state === 'none' ? 'no entry' : `${state === 'not-matched' ? 'name not matched' : 'not asked'}${why === 20 ? `: ${covers}` : why && LIST_WHY[why] ? `: ${LIST_WHY[why]}` : state === 'not-matched' ? ': the list has it under a name the name rule does not take as a species (below species rank, not a species name, or one Kew gives no species)' : ''}`;
     (states[s.id] ??= {})[st] = (states[s.id][st] ?? 0) + 1;
     if (state === 'taken' && top.has(key)) topTaken[s.id] = (topTaken[s.id] ?? 0) + 1;
   }
@@ -149,8 +150,8 @@ if (bulk) {
   // GloNAF's regions with no code of one of Kew's areas (a country listed as a whole): said by GloNAF's own name.
   const g = LIST_READERS.find((r) => r.id === 'glonaf')!;
   const whole = new Map<string, number>();
-  for (const r of await g.rows(join(bulk, 'data1', g.folder))) { const [, region, l3] = r.fact.split('\u0001'); if (!l3 && region) whole.set(region, (whole.get(region) ?? 0) + 1); }
-  md.push('## GloNAF: regions with no code of one of Kew\'s areas', '', `${whole.size} names, said on a row as GloNAF writes them, with the rows of a name in each: ${list(whole, null)}.`, '');
+  for (const r of await g.rows(join(bulk, 'data1', g.folder))) { const [, region, l3] = r.fact.split('\u0001'); if (!AREA_NAME.get(l3) && region) { const k = `${region} [${l3 || 'no code'}]`; whole.set(k, (whole.get(k) ?? 0) + 1); } }
+  md.push('## GloNAF: regions with no code of one of Kew\'s areas', '', `${whole.size} names, each with the code GloNAF gives it and its rows in the file; said on a row as GloNAF writes them, and only where the row names none of Kew's areas inside the region: ${list(whole, null)}.`, '');
 }
 
 /** n pages that between them draw every row some page draws: the page with the most rows not yet seen, the more grown first. */
@@ -169,14 +170,27 @@ function pick(count: number): string[] {
     chosen.push(best);
     for (const id of rowsOf.get(best)!) seen.add(id);
   }
+  byRows = chosen.length;
+  // Then, to the count asked for: the pages among the 1,000 most grown that say the most states no page chosen says
+  // ("held, not drawn", "name not matched: ...", "not asked: ..."), since a reader meets those lines too.
+  const statesOf = (k: string) => now.sources.map((s) => { const { state, why } = listState(pages.get(k)!, s.id); return `${s.id} ${state} ${why ?? ''}`; }).filter((x) => !/ (taken|none) /.test(x));
+  const said = new Set(chosen.flatMap(statesOf));
+  while (chosen.length < count) {
+    let best = '', gain = 0;
+    for (const k of order) { if (!top.has(k) || chosen.includes(k)) continue; const g = statesOf(k).filter((x) => !said.has(x)).length; if (g > gain) { best = k; gain = g; } }
+    if (!best) break;
+    chosen.push(best);
+    for (const x of statesOf(best)) said.add(x);
+  }
   return chosen;
 }
+let byRows = 0;
 
 const pagesMd: string[] = [];
 const named = (flag('--pages') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
 for (const name of named) { const key = keyOf.get(name.toLowerCase()); pagesMd.push(...(key ? pageOut(key, 'named') : [`### ${name}`, '', 'No page of that name in the index.', ''])); }
 const picked = pick(Number(flag('--pick')) || 0).filter((k) => !named.some((name) => keyOf.get(name.toLowerCase()) === k));
-for (const key of picked) pagesMd.push(...pageOut(key, 'picked for the rows it draws'));
+picked.forEach((key, i) => pagesMd.push(...pageOut(key, i < byRows ? 'picked for the rows it draws' : 'picked for what its closed list says')));
 if (most.key && !picked.includes(most.key)) pagesMd.push(...pageOut(most.key, 'the page with the most rows'));
 if (heaviest.key && heaviest.key !== most.key && !picked.includes(heaviest.key)) pagesMd.push(...pageOut(heaviest.key, 'the heaviest page'));
 md.push('## The pages', '', ...pagesMd);

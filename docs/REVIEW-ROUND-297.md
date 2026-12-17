@@ -238,10 +238,46 @@ one-change checks were run on the round's second version, before the styles move
 the code they change is as it was. Not run yet: the browser specs (they wait for the species page's import of
 `lists.css`), the site's build, the full unit suite.
 
+## The trial build on the real files (17 December 2026)
+
+`scripts/list-build.ts` as a trial (nothing uploaded, no card shown), then `scripts/dev/r297-lines.ts` on what it
+wrote: 73,372 pages, 257 files, 7,969,745 B of shards, the largest 39,107 B. 29,039 pages draw at least one row.
+
+| Row | Pages that draw it | Of the 1,000 most grown | Heaviest, B |
+|---|---:|---:|---:|
+| growth-form | 8,425 | 70 | 169 |
+| storage-organ | 1,937 | 68 | 203 |
+| seed-dormancy | 6,936 | 434 | 275 |
+| grin-uses | 4,966 | 435 | 518 |
+| brazil-flora | 5,381 | 79 | 479 |
+| glonaf-naturalised | 10,783 | 907 | 417 |
+| glonaf-invasive | 3,730 | 574 | 399 |
+| eive | 4,794 | 156 | 596 |
+
+No row is over 600 B on any page. The heaviest page is Typha angustifolia, seven rows, 2,487 B; four pages draw
+seven rows and none eight. The counts after the reviewer's calls 1 and 2 are the uses row's 4,966 and EIVE's 4,794.
+
+What the real files showed that the tables written by hand did not:
+
+- **GloNAF names 44 regions with no code of one of Kew's areas** (its code for them begins "000"), whole countries
+  among them. Nine do not read in a line joined by commas: ISO's article after the name ("United States of America
+  (the)"), a comma inside the name ("Okhota, Russia"), a bracket its table never closes. `GLONAF_REGION` in
+  `scripts/lists/descriptions.ts` says those nine otherwise; any other is said as GloNAF writes it (r297a 6).
+- **Flora e Funga do Brasil's file holds 16 substrate terms; the table has words for nine.** The seven with none are
+  terms of mosses, fungi and lichens, and no page here holds one (the build counted no page as matched and not
+  worded for this source). All 24 vegetation types have words.
+- **87 pages are "name not matched" for GloNAF with no reason given**: beside a name of its list that the name rule
+  does not take as a species (below species rank, not a species name, or one Kew gives no species). The closed list
+  says "name not matched" and no more.
+
+The read-back picks its pages by a rule (`--pick n`): first the pages that between them draw every row some page
+draws, the more grown first; then, to the count asked for, the much-grown pages whose closed list says the most
+states no page chosen says. With the page of most rows and the heaviest page they were, on this build: Bougainvillea
+glabra, Narcissus pseudonarcissus, Aloe vera, Typha domingensis and Typha angustifolia. They went to the owner and
+the reviewer as a file outside the repository.
+
 ## Not done
 
 - No card is shown, no shard is built for upload, nothing is deployed.
-- The trial build against the real files, the counts after calls 1 and 2, the five real pages, the heaviest real page:
-  they need the PC and the corpus lock free, and go to the owner and the reviewer as a file outside the repository.
 - The spots `life`, `traits`, `cold`, `names`, `ground` and `asked` on the species page: another session's round.
 - GRIN's common names into the search: the next round.
