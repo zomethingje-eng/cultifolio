@@ -53,3 +53,22 @@ whole, before any is run under the lock.
 `tests/unit/r286a-deploy-clean.test.ts` (the three readings; FAILED on 7023ec5f, no such module) and
 `tests/unit/r267a-github-gate.test.ts` (unsigned where no token is held, signed to api.github.com alone, the 401
 fallback, no line holding the token).
+
+## The first deploy through it (17 December 2026, 04:45 UTC; 11:45 pm Eastern on the 16th)
+
+`node scripts/deploy-clean.mjs`, run from the project folder under the PC's lease, the lock free, its whole output kept
+and read (1,121 lines). The commit: a90953f5 (origin/main: rounds 274, 274b, 269c, 286, 287 and 290 with three test
+fixes, the train's tip). It said: the config about to be sent, cpu_ms 10000; in the copy, deploy.mjs read GitHub's
+gate.yml and checks.yml as passed on a90953f5, built, and wrangler uploaded 131 files (989 already there); version
+109a0cc1-e4f7-4612-8ae3-b6f5174560ac; the live check passed, 27 checks; then "Cloudflare says version 109a0cc1-... runs
+with cpu_ms 10000" and "done: a90953f5 is live". The project folder held three round records and wrangler.jsonc changed
+throughout, and nothing was set aside. Not yet done: a deploy while the corpus lock is held.
+
+Two things seen in the output, neither a fault of the deploy: node's DEP0190 warning from `pc-lease.mjs run` (a shell
+with arguments, as Windows needs for a path with a space; the words are quoted by the script), and git's note that
+wrangler.jsonc's CRLF would become LF in the copy.
+
+Main's own push of a90953f5 was refused once from the project folder: r63h-qa-removed walks every code file under the
+folder it runs in, and the project holds the app's session worktrees under .claude (docs/GATE-FAILURES.md). It was
+pushed from a clean worktree at the same commit, the hook run in full there, and the test's walk now leaves `.claude`
+out.

@@ -15,9 +15,11 @@ const FOLDER = ['tests', 'qa'].join('/');
 
 // The corpus step's own folders (round seventy-two: backups/ holds a whole corpus, cache/ the day's answers) are data, not
 // code, and walking them took the owner's PC past the test's time (round seventy-three).
+// .claude holds the desktop app's session worktrees, each a whole checkout that its own run checks: with four of them the
+// walk was five trees long and the project's pre-push hook timed this test out (17 December 2026, main's push of a90953f5).
 function files(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
-    if (['node_modules', '.svelte-kit', '.wrangler', 'docs', 'test-results', 'playwright-report', '.git', 'static', 'fixtures', 'corpus', 'climate', 'bulk', 'dist', '__pycache__', 'backups', 'cache', 'backbone'].includes(name) || name.startsWith('.r6')) continue;
+    if (['.claude', 'node_modules', '.svelte-kit', '.wrangler', 'docs', 'test-results', 'playwright-report', '.git', 'static', 'fixtures', 'corpus', 'climate', 'bulk', 'dist', '__pycache__', 'backups', 'cache', 'backbone'].includes(name) || name.startsWith('.r6')) continue;
     const p = join(dir, name);
     const st = statSync(p);
     if (st.isDirectory()) files(p, out);
