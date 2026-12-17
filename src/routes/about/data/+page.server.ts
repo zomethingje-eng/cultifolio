@@ -3,7 +3,7 @@ import { today } from './today.server';
 import { citeOf } from './reference';
 import { limited } from '$lib/server/sync';
 import { listsNow } from '$lib/server/lists';
-import { listTable } from '$dossier/lists';
+import { listTable, LIST_SECTIONS } from '$dossier/lists';
 import type { PageServerLoad } from './$types';
 
 /**
@@ -26,6 +26,8 @@ export const load: PageServerLoad = async ({ platform, fetch, setHeaders, getCli
   const lists = c ? listTable(await listsNow(platform, fetch, c).catch(() => [])) : [];
   return {
     lists,
+    // Round 297: whether the species page draws "Lists asked for this page" yet, so this page says of it only what is so (rule 5).
+    listsAsked: LIST_SECTIONS.asked === 'drawn',
     cite: citeOf(c),
     species: c?.manifest?.species ?? null,
     downloads: t?.downloads ?? null,

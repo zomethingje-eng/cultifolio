@@ -24,9 +24,9 @@ async function ready(p: Page) { await p.locator('html[data-ready]').waitFor({ st
 const CREDIT = 'Testus et al. 2020, version 2, CC BY 4.0; read 17 December 2026';
 
 test('r291c 1: a page that takes its facts: the row in "What it is" and the line in "Where it grows wild" @phone', async ({ page, request }) => {
-  // The rows carry their styles as style attributes (drawn by the server, in no stylesheet). The site's policy lets
-  // them through (`style-src 'self' 'unsafe-inline'`, svelte.config.js); a refusal would be silent on the page, so it
-  // is caught here as r82o-csp catches one: in the page's own event and in the console.
+  // Round 297: the rows are drawn by the server and styled by a few rules of a stylesheet the species page imports
+  // (src/lib/ui/lists.css), no longer by style attributes. That the policy refuses nothing on the page is still held here, as
+  // r82o-csp holds it: in the page's own event and in the console.
   await page.addInitScript(() => {
     (window as unknown as { __refused: string[] }).__refused = [];
     document.addEventListener('securitypolicyviolation', (e) => (window as unknown as { __refused: string[] }).__refused.push(`${e.effectiveDirective} ${e.blockedURI}`));
@@ -41,10 +41,12 @@ test('r291c 1: a page that takes its facts: the row in "What it is" and the line
   await expect(row.getByRole('link', { name: 'Testus et al. 2020' })).toHaveAttribute('href', 'https://example.org/testus-2020');
   await expect(row).toHaveAttribute('data-ls', 'taken');
   const line = page.locator('[data-fold="s-habitat"] #ls-test-naturalised');
-  await expect(line).toHaveText(`Naturalised: in 3 regions outside its native range. ${CREDIT}`);
-  // The style attributes are applied, not refused: the line's own margin and wrapping, the credit's muted ink.
-  expect(await line.evaluate((el) => { const c = getComputedStyle(el); return `${c.marginTop} ${c.overflowWrap}`; })).toBe('6px anywhere');
-  const inks = await row.evaluate((el) => [getComputedStyle(el.querySelector('dd')!).color, getComputedStyle(el.querySelector('.lscr')!).color]);
+  // Round 297 (the reviewer's reply 11): a label, the value and the credit, as the rows of "What it is" are built.
+  await expect(line.locator('dt')).toHaveText('Naturalised');
+  await expect(line.locator('dd')).toHaveText(`in 3 regions outside its native range · ${CREDIT}`);
+  // The stylesheet's classes are applied: the row's own padding and wrapping, the credit's muted ink.
+  expect(await line.evaluate((el) => { const c = getComputedStyle(el); return `${c.paddingTop} ${c.overflowWrap}`; })).toBe('8px anywhere');
+  const inks = await row.evaluate((el) => [getComputedStyle(el.querySelector('dd')!).color, getComputedStyle(el.querySelector('.ls-cr')!).color]);
   expect(inks[1]).not.toBe(inks[0]);
   expect(await page.evaluate(() => (window as unknown as { __refused: string[] }).__refused)).toEqual([]);
   expect(said).toEqual([]);
@@ -70,7 +72,7 @@ test('r291c 3: /about/data lists the sources the read shows, from the same cards
   await ready(page);
   const table = page.getByRole('region', { name: 'The licences, part by part' }).locator('table');
   const rows = table.locator('tbody tr[id^="ls-row-"]');
-  await expect(rows).toHaveCount(2);
+  await expect(rows).toHaveCount(5); // round 297 added made-up cards to the fixture; two more stand in spots the page does not draw yet
   const first = table.locator('#ls-row-test-dormancy td');
   await expect(first.nth(0)).toHaveText('The seed dormancy class (a test source) (on the species page, joined when the page is served: in no species file)');
   await expect(first.nth(1)).toHaveText('Testus et al. 2020, a made-up source for the tests, version 2; read 17 December 2026');
@@ -105,7 +107,7 @@ for (const width of [390, 1280]) {
       const sizes = await page.locator('dl.whatlist').evaluate((dl) => [...dl.querySelectorAll('dt')].map((dt) => getComputedStyle(dt).fontSize + ' ' + getComputedStyle(dt).color));
       expect(new Set(sizes).size).toBe(1);
       // The credit is the muted ink, not the text's, in both themes.
-      const [fact, credit] = await row.evaluate((el) => [getComputedStyle(el.querySelector('dd')!).color, getComputedStyle(el.querySelector('.lscr')!).color]);
+      const [fact, credit] = await row.evaluate((el) => [getComputedStyle(el.querySelector('dd')!).color, getComputedStyle(el.querySelector('.ls-cr')!).color]);
       expect(credit).not.toBe(fact);
       await row.scrollIntoViewIfNeeded();
       await page.locator('[data-fold="s-summary"]').screenshot({ path: `test-results/r291c-what-${width}-${scheme}.png` });

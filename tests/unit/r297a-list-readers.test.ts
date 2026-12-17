@@ -1,0 +1,424 @@
+/**
+ * Round 297 (the data hand-off's wave 1 and the lists of wave 2; docs/REVIEW-ROUND-297.md): the seven list sources'
+ * descriptions, each a card (src/lib/dossier/list-cards.ts) and a reader (scripts/lists/descriptions.ts), as the
+ * reviewer's reply 11 (17 December 2026) puts and words them. The tables are written by hand here; no source's file is
+ * read. What each part proves:
+ *
+ * 1. The seven are described and none is shown: a build takes them only as a trial, each card is sound and of the open
+ *    set, and each has its reader. Where a row stands, its label and the words of its credit are the card's, and are
+ *    reply 11's.
+ * 2. Storage organ (source 4): the four organs only; the source's "non-geophyte" draws nothing and is stored as held,
+ *    not as none; a code with no word is not worded; a page of no monocot family is not asked.
+ * 3. Growth form (source 6): drawn only where the form is not "free-standing".
+ * 4. Brazil (source 7): a label and a value in two parts, the substrate and the vegetation; drawn only where the list
+ *    itself gives the species as native; "Desconhecido" draws nothing; four vegetation types, then how many more; a
+ *    name below species and a synonym are not read; a page Kew gives no Brazilian area is not asked.
+ * 5. Recorded uses (source 9): GRIN's classes in the file's order, four at most; no line on a page where GRIN holds a
+ *    poison class, none where the one use left is "ornamental"; the classes that are no uses left out; a class in no
+ *    list is not worded.
+ * 6. Naturalised (source 10): two parts, every area and those reported as invasive, by Kew's areas through the code
+ *    GloNAF gives its regions, ten at most; a region with no area of its own said by name only where no area inside
+ *    it is named; the POWO number carried for the name rule.
+ * 7. EIVE (source 12): species rank only; each value a figure with what a higher value means; only pages Kew gives as
+ *    native in Europe, whatever EIVE holds of another; two entries of one page draw neither.
+ * 8. The loader stores a page the source holds and says nothing drawn of as 2, a page outside a strict scope as not
+ *    asked though the source holds it, and an entry of two parts as its lines.
+ * 9. Each table /about/data prints is the table its reader words by, and the notes say where a source's words come
+ *    from (rule 5).
+ *
+ * On 27396b7d (main before this round) it cannot pass: the readers and tables it imports are not there. Checked to
+ * fail one change at a time on this round's code: see the round's record.
+ */
+import { describe as group, it, expect } from 'vitest';
+import { kewAllOf } from '../../scripts/lists/list-lib';
+import { describe, loadRows, type Description, type PageEntry } from '../../scripts/lists/loader';
+import { AREA_NAME, BRAZIL_L3, EUROPE_L3, LIST_READERS, MONOCOT_FAMILIES, brazilRows, eiveRows, glonafRows, grinUseRows, organRows, supportRows } from '../../scripts/lists/descriptions';
+import { LIST_CARDS } from '$dossier/list-cards';
+import { BR_SUBSTRATE, BR_SUBSTRATE_TERMS, BR_VEGETATION, BR_VEGETATION_TERMS, DORMANCY, DORMANCY_TERMS, EIVE_DIMS, EIVE_TERMS, GRIN_LEFT_OUT, GRIN_POISON, GRIN_TERMS, GRIN_USES, ORGAN, ORGAN_TERMS, SUPPORT, SUPPORT_TERMS } from '$dossier/list-terms';
+import { cardFaults, rowSpecs, NOT_ASKED, NOT_MATCHED, OPEN_LICENCES } from '$dossier/lists';
+import type { Places } from '../../scripts/lists/list-lib';
+
+const reader = (id: string) => { const r = LIST_READERS.find((x) => x.id === id); if (!r) throw new Error(`no reader ${id}`); return r; };
+const card = (id: string) => LIST_CARDS.find((c) => c.id === id)!;
+const places = (native: string[], introduced: string[] = []): Places => ({ native: new Set(native), introduced: new Set(introduced), regions: new Set(), continents: new Set() });
+const SEVEN = ['growth-form', 'storage-organ', 'seed-dormancy', 'grin-uses', 'brazil-flora', 'glonaf', 'eive'];
+
+group('r297a 1: seven descriptions, none shown', () => {
+  it('the seven cards, each with its reader and no reader without a card', () => {
+    expect(LIST_CARDS.map((c) => c.id)).toEqual(SEVEN);
+    expect(LIST_READERS.map((r) => r.id).sort()).toEqual([...SEVEN].sort());
+    expect(describe(LIST_CARDS, LIST_READERS, 'open', SEVEN).map((d) => d.card.id)).toEqual(SEVEN);
+  });
+  it('none is shown, so a build with no trial takes nothing', () => {
+    expect(LIST_CARDS.filter((c) => c.shown)).toEqual([]);
+    expect(describe(LIST_CARDS, LIST_READERS, 'open')).toEqual([]);
+  });
+  it('each is sound, of the open set under an open licence, with its files\' sizes and sums and the day its licence was read', () => {
+    for (const c of LIST_CARDS) {
+      expect(cardFaults(c), c.id).toEqual([]);
+      expect(c.set, c.id).toBe('open');
+      expect(OPEN_LICENCES.some((l) => c.licence.startsWith(l)), c.id).toBe(true);
+      expect(c.licenceRead, c.id).toBe('2026-12-16');
+      expect(c.url, c.id).toMatch(/^https:\/\//);
+    }
+  });
+  const rows = LIST_CARDS.flatMap((c) => rowSpecs(c).map((r) => ({ id: c.id + (r.key ? `-${r.key}` : ''), ...r })));
+  it('where each row stands: reply 11\'s table of sections and order', () => {
+    const by = (s: string) => rows.filter((r) => r.section === s).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).map((r) => r.id);
+    expect(by('life')).toEqual(['growth-form']);
+    expect(by('traits')).toEqual(['storage-organ', 'seed-dormancy']);
+    expect(by('what')).toEqual(['grin-uses']);
+    expect(by('wild')).toEqual(['glonaf-naturalised', 'glonaf-invasive', 'brazil-flora', 'eive']);
+    for (const s of ['traits', 'what', 'wild']) { const o = rows.filter((r) => r.section === s).map((r) => r.order); expect(new Set(o).size, s).toBe(o.length); expect(o.every((x) => Number.isFinite(x)), s).toBe(true); }
+    // The card's own section is its first row's: one place says where a source stands.
+    for (const c of LIST_CARDS) expect(c.section, c.id).toBe(rowSpecs(c)[0].section);
+  });
+  it('each row\'s label and the words of its credit are reply 11\'s', () => {
+    expect(Object.fromEntries(rows.map((r) => [r.id, [r.label, r.credit]]))).toEqual({
+      'growth-form': ['Life form', '{Taseski et al. 2019}'],
+      'storage-organ': ['Storage organ', '{Howard et al. 2019}'],
+      'seed-dormancy': ['Seed dormancy', '{Rosbakh et al. 2023}'],
+      'grin-uses': ['Recorded uses', '{GRIN Taxonomy}, version of 13 December 2026. A record of use, not advice that a plant is safe to eat or to use.'],
+      'glonaf-naturalised': ['Naturalised', '{GloNAF 2.02}, by Kew’s areas'],
+      'glonaf-invasive': ['Reported as invasive', '{GloNAF 2.02}'],
+      'brazil-flora': ['In Brazil', '{Flora e Funga do Brasil}, v393.434 · {its terms put into English by a fixed table>/about/data#ls-terms-brazil-flora-0}'],
+      eive: ['In Europe’s vegetation · indicator values, each on a scale of 0 to 10', '{EIVE 1.0}, Dengler et al. 2023 · where it is found in Europe’s vegetation, not what a plant needs']
+    });
+    expect(rows.find((r) => r.id === 'growth-form')!.form).toBe('under');
+    expect(rows.find((r) => r.id === 'eive')!.form).toBe('figures');
+  });
+  it('a version a credit names is the version the card reads, so the two cannot part', () => {
+    for (const [id, said] of [['grin-uses', '13 December 2026'], ['glonaf', '2.02'], ['brazil-flora', 'v393.434'], ['eive', '1.0']] as const) {
+      expect(card(id).version, id).toContain(said);
+      for (const r of rowSpecs(card(id))) expect(r.credit, id).toContain(said);
+    }
+    // The table the Brazilian row links is the card's first.
+    expect(card('brazil-flora').terms![0]).toBe(BR_SUBSTRATE_TERMS);
+  });
+  it('no card says what none reads as: a source with no entry draws nothing where its row would be', () => {
+    for (const c of LIST_CARDS) expect(c.none, c.id).toBeUndefined();
+  });
+  it('each card\'s line in "Lists asked for this page": the name, and the words of the cases that need their own', () => {
+    expect(LIST_CARDS.map((c) => c.asked?.name)).toEqual(['Growth form · Taseski et al. 2019', 'Storage organ · Howard et al. 2019', 'Seed dormancy · Rosbakh et al. 2023', 'Recorded uses · GRIN Taxonomy', 'Flora e Funga do Brasil', 'Naturalised range · GloNAF 2.02', 'Indicator values · EIVE 1.0']);
+    expect(card('growth-form').asked!.quiet).toBe('listed as free-standing, which draws no line');
+    expect(card('storage-organ').asked!.quiet).toBe('listed as a non-geophyte, which draws no line');
+    expect(card('grin-uses').asked!.quiet).toBe('listed with uses that are not shown');
+    expect(card('storage-organ').asked!.covers).toBe('the list covers monocots only');
+    // Every reader with a scope has the words for it, and every reader that holds pages undrawn the words for that.
+    for (const r of LIST_READERS) { if (r.scope) expect(card(r.id).asked?.covers, r.id).toBeTruthy(); if (r.quiet) expect(card(r.id).asked?.quiet, r.id).toBeTruthy(); }
+  });
+});
+
+group('r297a 2: storage organ (Howard et al. 2019)', () => {
+  const r = reader('storage-organ');
+  const rows = organRows([['species', 'bio1', 'geophyte_type'], ['Tulipa_gesneriana', '9.1', '0'], ['Crocus_sativus', '12', '1'], ['Iris_germanica', '11', '2'], ['Dioscorea_alata', '25', '3'], ['Poa_annua', '10', '4'], ['Musa_ignota', '22', '7'], ['', '1', '0']]);
+  it('one row a species, the code said by the fixed table in the source\'s own words, the name with a space', () => {
+    expect(rows).toEqual([{ name: 'Tulipa gesneriana', fact: 'bulb' }, { name: 'Crocus sativus', fact: 'corm' }, { name: 'Iris germanica', fact: 'rhizome' }, { name: 'Dioscorea alata', fact: 'tuber' }, { name: 'Poa annua', fact: 'non-geophyte' }, { name: 'Musa ignota', fact: 'code 7' }]);
+  });
+  it('the four organs are worded; "non-geophyte" is not, and is held rather than drawn', () => {
+    expect(r.word(['bulb'])).toBe('bulb');
+    expect(r.word(['rhizome', 'tuber'])).toBe('rhizome and tuber');
+    expect(r.quiet!(['non-geophyte'])).toBe(true);
+    expect(r.quiet!(['non-geophyte', 'bulb'])).toBe(false);
+    expect(r.word(['non-geophyte', 'bulb'])).toBe('bulb');
+    expect(r.word(['non-geophyte'])).toBeNull();
+  });
+  it('a code the table has no word for is not worded and not held as the default', () => {
+    expect(r.quiet!(['code 7'])).toBe(false);
+    expect(r.word(['code 7'])).toBeNull();
+    expect(r.word(['bulb', 'code 7'])).toBeNull();
+  });
+  it('monocots only: a page of another family is not asked', () => {
+    expect(r.scope!.has({ key: 'k1', family: 'Liliaceae' }, undefined)).toBe(true);
+    expect(r.scope!.has({ key: 'k1', family: 'Cactaceae' }, undefined)).toBe(false);
+    expect(r.scope!.has({ key: 'k1' }, undefined)).toBe(false);
+    expect(MONOCOT_FAMILIES.size).toBe(80);
+  });
+});
+
+group('r297a 3: growth form (Taseski et al. 2019)', () => {
+  const r = reader('growth-form');
+  it('the support column by the fixed table; the woodiness column is not read', () => {
+    expect(supportRows([['sp', 'support', 'woodiness'], ['Hedera helix', 'C', 'W'], ['Quercus robur', 'F', 'W'], ['Ficus aurea', 'H', 'NA'], ['Odd one', 'Q', 'H']]))
+      .toEqual([{ name: 'Hedera helix', fact: 'climber' }, { name: 'Quercus robur', fact: 'free-standing' }, { name: 'Ficus aurea', fact: 'hemiepiphyte' }, { name: 'Odd one', fact: 'code Q' }]);
+  });
+  it('drawn only where the form is not free-standing', () => {
+    expect(r.quiet!(['free-standing'])).toBe(true);
+    expect(r.word(['free-standing'])).toBeNull();
+    expect(r.word(['climber'])).toBe('climber');
+    expect(r.word(['free-standing', 'epiphyte', 'climber'])).toBe('epiphyte and climber');
+    expect(r.quiet!(['free-standing', 'epiphyte'])).toBe(false);
+    expect(r.word(['code Q'])).toBeNull();
+  });
+});
+
+group('r297a 4: Brazil (Flora e Funga do Brasil)', () => {
+  const r = reader('brazil-flora');
+  const taxon = [
+    'id\tkingdom\tgenus\tspecificEpithet\tinfraspecificEpithet\ttaxonRank\tscientificNameAuthorship\ttaxonomicStatus',
+    '1\tPlantae\tCereus\tjamacaru\t\tESPECIE\tDC.\tNOME_ACEITO',
+    '2\tPlantae\tHibiscus\trosa-sinensis\t\tESPECIE\tL.\tNOME_ACEITO',
+    '3\tPlantae\tCereus\tjamacaru\tcalcirupicola\tSUB_ESPECIE\t(F.Ritter) N.P.Taylor & Zappi\tNOME_ACEITO',
+    '4\tPlantae\tCereus\tvetus\t\tESPECIE\tHort.\tSINONIMO',
+    '5\tFungi\tAgaricus\tfalsus\t\tESPECIE\tX.\tNOME_ACEITO',
+    '6\tPlantae\tNudus\tsine\t\tESPECIE\tY.\tNOME_ACEITO'
+  ].join('\n');
+  const profile = [
+    'id\tlifeForm\thabitat',
+    '1\t{"lifeForm":["Árvore"],"habitat":["Rupícola","Terrícola"],"vegetationType":["Caatinga (stricto sensu)","Campo Rupestre","Campo rupestre"]}\t',
+    '2\t{"habitat":["Terrícola"],"vegetationType":["Área Antrópica"]}\t',
+    '3\t{"habitat":["Rupícola"]}\t',
+    '4\t{"habitat":["Terrícola"]}\t',
+    '5\t{"habitat":["Solo"]}\t',
+    '6\t{"lifeForm":["Erva"]}\t'
+  ].join('\n');
+  const distribution = ['id\tlocationID\tcountryCode\testablishmentMeans', '1\tBR-BA\tBR\tNativa', '1\tBR-PE\tBR\tNativa', '2\tBR-RJ\tBR\tExótica'].join('\n');
+  const rows = brazilRows({ taxon, profile, distribution });
+  it('accepted species of plants with a substrate or a vegetation type: a subspecies, a synonym, a fungus and a species with neither are not read', () => {
+    expect([...new Set(rows.map((x) => x.name))]).toEqual(['Cereus jamacaru', 'Hibiscus rosa-sinensis']);
+    expect(rows.filter((x) => x.name === 'Cereus jamacaru')).toEqual([
+      { name: 'Cereus jamacaru', author: 'DC.', fact: 'origin: Nativa' },
+      { name: 'Cereus jamacaru', author: 'DC.', fact: 'substrate: Rupícola' },
+      { name: 'Cereus jamacaru', author: 'DC.', fact: 'substrate: Terrícola' },
+      { name: 'Cereus jamacaru', author: 'DC.', fact: 'vegetation: Caatinga (stricto sensu)' },
+      { name: 'Cereus jamacaru', author: 'DC.', fact: 'vegetation: Campo Rupestre' },
+      { name: 'Cereus jamacaru', author: 'DC.', fact: 'vegetation: Campo rupestre' }
+    ]);
+  });
+  const facts = (name: string) => rows.filter((x) => x.name === name).map((x) => x.fact);
+  it('a label and a value in two parts, not a sentence: the substrate, then the vegetation, each term once', () => {
+    expect(r.word(facts('Cereus jamacaru'))).toEqual(['Substrate: on rock; terrestrial.', 'Vegetation: Caatinga, campo rupestre.']);
+    expect(r.word(['origin: Nativa', 'substrate: Epífita'])).toEqual(['Substrate: as an epiphyte.', '']);
+    expect(r.word(['origin: Nativa', 'vegetation: Restinga'])).toEqual(['', 'Vegetation: Restinga.']);
+    // "Terrestrial" is said like any other: nothing reads "it grows on the ground".
+    expect(r.word(['origin: Nativa', 'substrate: Terrícola'])).toEqual(['Substrate: terrestrial.', '']);
+  });
+  it('four vegetation types in the list\'s own order, then how many more', () => {
+    const veg = ['Restinga', 'Manguezal', 'Carrasco', 'Palmeiral', 'Campinarana', 'Cerrado (lato sensu)'].map((v) => `vegetation: ${v}`);
+    expect(r.word(['origin: Nativa', ...veg.slice(0, 4)])).toEqual(['', 'Vegetation: Restinga, mangrove, Carrasco, palm grove.']);
+    expect(r.word(['origin: Nativa', ...veg])).toEqual(['', 'Vegetation: Restinga, mangrove, Carrasco, palm grove and 2 more.']);
+  });
+  it('drawn only where the list gives the species as native to Brazil', () => {
+    expect(r.quiet!(facts('Hibiscus rosa-sinensis'))).toBe(true);
+    expect(r.quiet!(['origin: not stated', 'substrate: Terrícola'])).toBe(true);
+    expect(r.quiet!(facts('Cereus jamacaru'))).toBe(false);
+  });
+  it('the list\'s "Desconhecido" draws nothing: alone it is held, beside a vegetation type it is left out', () => {
+    expect(r.quiet!(['origin: Nativa', 'substrate: Desconhecido'])).toBe(true);
+    expect(r.word(['origin: Nativa', 'substrate: Desconhecido', 'vegetation: Cerrado (lato sensu)'])).toEqual(['', 'Vegetation: Cerrado.']);
+  });
+  it('a substrate the table has no words for is not worded; a vegetation type with none keeps the list\'s own name', () => {
+    expect(r.word(['origin: Nativa', 'substrate: Novo termo'])).toBeNull();
+    expect(r.word(['origin: Nativa', 'substrate: Corticícola'])).toBeNull(); // a moss's substrate: no word chosen yet
+    expect(r.word(['origin: Nativa', 'substrate: Terrícola', 'vegetation: Vegetação Nova'])).toEqual(['Substrate: terrestrial.', 'Vegetation: Vegetação Nova.']);
+  });
+  it('a page Kew gives no Brazilian area, native or introduced, is not asked; the list is not held to Kew\'s range beyond that', () => {
+    expect([...BRAZIL_L3].sort()).toEqual(['BZC', 'BZE', 'BZL', 'BZN', 'BZS']);
+    expect(r.scope!.has({ key: 'k1' }, places(['BZE']))).toBe(true);
+    expect(r.scope!.has({ key: 'k1' }, places(['MXC'], ['BZL']))).toBe(true);
+    expect(r.scope!.has({ key: 'k1' }, places(['MXC']))).toBe(false);
+    expect(r.scope!.has({ key: 'k1' }, undefined)).toBe(false);
+    expect(r.scope!.strict).toBeUndefined();
+  });
+});
+
+group('r297a 5: recorded uses (GRIN Taxonomy)', () => {
+  const r = reader('grin-uses');
+  const names = [['ID', 'parentID', 'basionymID', 'rank', 'scientificName', 'authorship', 'status'],
+    ['1', '', '', 'species', 'Ginkgo biloba', 'L.', ''], ['2', '', '', 'species', 'Nerium oleander', 'L.', ''], ['3', '', '', 'genus', 'Nerium', 'L.', ''],
+    ['4', '', '', 'species', 'Nerium odorum', 'Aiton', 'synonym'], ['5', '', '', 'species', 'Datura stramonium', 'L.', ''], ['6', '', '', 'subspecies', 'Beta vulgaris subsp. maritima', '(L.) Arcang.', ''],
+    ['7', '', '', 'species', 'Salvia rosmarinus', 'Spenn.', '']];
+  const props = [['taxonID', 'property', 'value'],
+    ['1', 'Economic Use - Environmental', 'ornamental'], ['1', 'Economic Use - Environmental', 'shade/shelter'], ['1', 'Economic Use - Human food', 'seeds'], ['1', 'Economic Use - Environmental', 'ornamental'],
+    ['2', 'Economic Use - Environmental', 'ornamental'], ['2', 'Economic Use - Vertebrate poisons', 'mammals'], ['2', 'Economic Use - Medicines', 'folklore'],
+    ['3', 'Economic Use - Materials', 'wood'], ['4', 'Economic Use - Materials', 'wood'], ['6', 'Economic Use - Human food', 'vegetable'],
+    ['5', 'Economic Use - Weed', 'potential seed contaminant'], ['5', 'Economic Use - Environmental', 'ornamental'],
+    ['7', 'Economic Use - Food additives', 'flavoring'], ['7', 'Economic Use - Materials', 'essential oils'], ['7', 'Economic Use - Bee plants', 'honey production'], ['7', 'Economic Use - Medicines', 'folklore'], ['7', 'Economic Use - Environmental', 'ornamental'], ['7', 'Economic Use - Weed', 'x']];
+  const rows = grinUseRows(names, props);
+  const facts = (name: string) => [...new Set(rows.filter((x) => x.name === name).map((x) => x.fact))];
+  it('accepted names of species rank only: a use of a genus, a subspecies or a synonym is given to no species', () => {
+    expect([...new Set(rows.map((x) => x.name))]).toEqual(['Ginkgo biloba', 'Nerium oleander', 'Datura stramonium', 'Salvia rosmarinus']);
+    expect(rows[0]).toEqual({ name: 'Ginkgo biloba', author: 'L.', fact: 'Environmental: ornamental' });
+  });
+  it('GRIN\'s classes in the file\'s order and GRIN\'s spelling, each with its kinds; "ornamental" stays where other uses stand', () => {
+    expect(r.word(facts('Ginkgo biloba'))).toBe('environmental (ornamental, shade/shelter); human food (seeds)');
+    expect(r.quiet!(facts('Ginkgo biloba'))).toBe(false);
+  });
+  it('four classes at most on the line, then how many more; a class that is no use is not counted', () => {
+    expect(r.word(facts('Salvia rosmarinus'))).toBe('food additives (flavoring); materials (essential oils); bee plants (honey production); medicines (folklore) and 1 more class');
+    expect(r.word([...facts('Salvia rosmarinus'), 'Fuels: charcoal'])).toBe('food additives (flavoring); materials (essential oils); bee plants (honey production); medicines (folklore) and 2 more classes');
+  });
+  it('no use at all on a page where GRIN holds a poison class (call 1): held, never drawn in part', () => {
+    expect(GRIN_POISON).toEqual(['Vertebrate poisons', 'Non-vertebrate poisons']);
+    expect(r.quiet!(facts('Nerium oleander'))).toBe(true);
+    expect(r.quiet!(['Medicines: folklore', 'Non-vertebrate poisons: insects'])).toBe(true);
+    // And were such facts to reach the wording, they are not worded: the class is in no list the row names.
+    expect(r.word(facts('Nerium oleander'))).toBeNull();
+    for (const c of GRIN_POISON) { expect(GRIN_USES, c).not.toContain(c); expect(c in GRIN_LEFT_OUT, c).toBe(false); }
+  });
+  it('no line where the one use left is "environmental (ornamental)", or where GRIN holds only classes that are no uses', () => {
+    expect(r.quiet!(facts('Datura stramonium'))).toBe(true); // a weed, and ornamental
+    expect(r.quiet!(['Environmental: ornamental'])).toBe(true);
+    expect(r.quiet!(['Weed: x', 'CITES Appendix II: y'])).toBe(true);
+    expect(r.quiet!(['Environmental: shade/shelter'])).toBe(false);
+    expect(r.quiet!(['Environmental: ornamental', 'Environmental: shade/shelter'])).toBe(false);
+  });
+  it('a class in no list is not worded, so a later version\'s class is seen in the build before a page', () => {
+    expect(r.word(['Environmental: shade/shelter', 'Novel class: thing'])).toBeNull();
+    expect(r.quiet!(['Novel class: thing'])).toBe(false);
+  });
+});
+
+group('r297a 6: naturalised (GloNAF)', () => {
+  const r = reader('glonaf');
+  const taxon = [['id', 'taxon_corrected', 'powo_id_orig', 'accepted_plant_name_id', 'wcvp_taxon_rank'], ['10', 'Nerium oleander', '81229-1', '136837', 'Species'], ['11', 'Acer palmatum', 'NA', '2616027', 'Species'], ['12', '', 'NA', '', '']];
+  const region = [['id', 'name', 'tdwg4_id', 'parent_id'],
+    ['1', 'United States of America (the)', '', ''], ['2', 'California', 'CAL-OO', '1'], ['3', 'Hawaii', 'HAW-HI', '1'], ['4', 'Armenia', 'TCS-AR', ''], ['5', 'Australia', '', ''], ['6', 'New South Wales, Australia', 'NSW-NS', '5'], ['7', 'Fiji', '', '']];
+  const flora = [['taxon_wcvp_id', 'status', 'region_id'],
+    ['10', 'Naturalized', '1'], ['10', 'Naturalized', '2'], ['10', 'Invasive', '3'], ['10', 'Naturalized', '6'], ['10', 'Invasive', '7'],
+    ['11', 'Naturalized', '4'], ['11', 'Invasive', '1'], ['12', 'Naturalized', '4'], ['99', 'Naturalized', '4'], ['10', 'Naturalized', '404']];
+  const rows = glonafRows(taxon, region, flora);
+  const facts = (name: string) => [...new Set(rows.filter((x) => x.name === name).map((x) => x.fact))];
+  it('a row a name in a region, with the POWO number of the name where GloNAF gives one; a row of no name or no region is not read', () => {
+    expect(rows.length).toBe(7);
+    expect(rows[1]).toEqual({ name: 'Nerium oleander', ipni: '81229-1', fact: 'naturalised\u0001United States of America (the)\u0001CAL' });
+    expect(rows.find((x) => x.name === 'Acer palmatum')!.ipni).toBeUndefined();
+  });
+  it('two parts: every area GloNAF lists it for, and those it reports as invasive, by Kew\'s area names', () => {
+    expect(AREA_NAME.get('GAM')).toBe('The Gambia');
+    // California, Hawaii and New South Wales are Kew's areas. The United States as a whole adds nothing beside its
+    // states, and Australia nothing beside New South Wales; Fiji has no code in this table and is said by name.
+    expect(r.word(facts('Nerium oleander'))).toEqual(['California, Fiji, Hawaii, New South Wales', 'Fiji, Hawaii']);
+  });
+  it('a region that is part of one of Kew\'s areas is said by the area; a country as a whole where none of its areas is on that row', () => {
+    // Invasive in the United States as a whole, naturalised in no state of it: the country is said on both rows.
+    expect(r.word(facts('Acer palmatum'))).toEqual(['Transcaucasus, United States of America (the)', 'United States of America (the)']);
+    // Naturalised in California and invasive in the country as a whole: the first row names the state alone, the second the country.
+    expect(r.word(['naturalised\u0001United States of America (the)\u0001CAL', 'invasive\u0001United States of America (the)\u0001'])).toEqual(['California', 'United States of America (the)']);
+  });
+  it('ten at most, then how many more areas, as plain words', () => {
+    const many = ['CAL', 'HAW', 'NSW', 'FLA', 'REU', 'VIC', 'NZN', 'GRB', 'SPA', 'TCS', 'GAM', 'CPV'].map((c) => `naturalised\u0001R\u0001${c}`);
+    expect(r.word(many.slice(0, 10))).toEqual(['California, Florida, Great Britain, Hawaii, New South Wales, New Zealand North, Réunion, Spain, Transcaucasus, Victoria', '']);
+    expect(r.word(many.slice(0, 11))).toEqual(['California, Florida, Great Britain, Hawaii, New South Wales, New Zealand North, Réunion, Spain, The Gambia, Transcaucasus and 1 more area', '']);
+    expect((r.word(many) as string[])[0]).toMatch(/ and 2 more areas$/);
+  });
+  it('not reported as invasive: the second part is empty, and its row is not drawn; nothing at all is not worded', () => {
+    expect(r.word(['naturalised\u0001Fiji\u0001'])).toEqual(['Fiji', '']);
+    expect(r.word([])).toBeNull();
+  });
+});
+
+group('r297a 7: EIVE', () => {
+  const r = reader('eive');
+  const head = ['TaxonConcept', 'TaxonRank', 'EIVEres-M', 'EIVEres-M.n', 'EIVEres-N', 'EIVEres-N.n', 'EIVEres-R', 'EIVEres-R.n', 'EIVEres-L', 'EIVEres-L.n', 'EIVEres-T', 'EIVEres-T.n'];
+  const rows = eiveRows([head,
+    ['Nerium oleander', 'Species', '5.46', '3', '4.44', '2', '6.7', '2', '8.71', '4', '7.65', '4'],
+    ['Picea pungens', 'Species', '5', '1', '4.9', '1', 'NA', '0', '6.2', '1', '4.5', '1'],
+    ['Festuca ovina subsp. ovina', 'Subspecies', '3', '1', '2', '1', '4', '1', '7', '1', '5', '1'],
+    ['Rubus fruticosus aggr.', 'Species Aggregate', '5', '1', '5', '1', '5', '1', '5', '1', '5', '1'],
+    ['Nullus valor', 'Species', 'NA', '0', 'NA', '0', '', '0', 'NA', '0', 'NA', '0']]);
+  it('rows of species rank only; each value a figure to one decimal with what a higher one means; a value the file lacks left out', () => {
+    expect(rows).toEqual([
+      { name: 'Nerium oleander', fact: 'Moisture=5.5=higher: wetter ground|Nitrogen=4.4=higher: more fertile ground|Soil reaction=6.7=higher: more alkaline ground|Light=8.7=higher: more open sites|Temperature=7.7=higher: warmer sites' },
+      { name: 'Picea pungens', fact: 'Moisture=5.0=higher: wetter ground|Nitrogen=4.9=higher: more fertile ground|Light=6.2=higher: more open sites|Temperature=4.5=higher: warmer sites' }
+    ]);
+  });
+  it('the entry is the figures as read: no word such as "alkaline" is put on the plant', () => {
+    expect(r.word([rows[0].fact])).toBe(rows[0].fact);
+    expect(r.word([])).toBeNull();
+  });
+  it('two of EIVE\'s names that reach one page with other values: neither is drawn, and the entry says why', () => {
+    expect(r.word([rows[0].fact, rows[1].fact])).toBe(NOT_MATCHED.twoEntries);
+  });
+  it('only pages Kew gives as native somewhere in Europe (call 2), and strictly so', () => {
+    expect(EUROPE_L3.size).toBe(41);
+    for (const c of ['GRB', 'SPA', 'TUE', 'RUS', 'KRY']) expect(EUROPE_L3.has(c), c).toBe(true);
+    for (const c of ['TUR', 'TCS', 'MOR', 'CAL']) expect(EUROPE_L3.has(c), c).toBe(false);
+    expect(r.scope!.strict).toBe(true);
+    expect(r.scope!.has({ key: 'k1' }, places(['SPA']))).toBe(true);
+    expect(r.scope!.has({ key: 'k1' }, places(['CAL', 'GRB']))).toBe(true);
+    expect(r.scope!.has({ key: 'k1' }, places(['CAL'], ['GRB']))).toBe(false); // introduced in Europe, native elsewhere
+    expect(r.scope!.has({ key: 'k1' }, places(['CAL'], ['NSW']))).toBe(false);
+    expect(r.scope!.has({ key: 'k1' }, undefined)).toBe(false);
+  });
+});
+
+group('r297a 8: what the loader stores', () => {
+  const HEAD = 'plant_name_id|ipni_id|taxon_rank|taxon_status|family|genus_hybrid|genus|species_hybrid|species|infraspecific_rank|infraspecies|parenthetical_author|primary_author|publication_author|place_of_publication|volume_and_page|first_published|nomenclatural_remarks|geographic_area|lifeform_description|climate_description|taxon_name|taxon_authors|accepted_plant_name_id|basionym_plant_name_id|replaced_synonym_author|homotypic_synonym|parent_plant_name_id|powo_id|hybrid_formula|reviewed';
+  const row = (id: string, name: string, authors: string) => [id, '', 'Species', 'Accepted', 'Araliaceae', '', name.split(' ')[0], '', '', '', '', '', '', '', '', '', '', '', '', '', '', name, authors, id, '', '', '', '', `${id}-1`, '', ''].join('|');
+  const kew = kewAllOf([HEAD, row('1', 'Hedera helix', 'L.'), row('2', 'Quercus robur', 'L.'), row('3', 'Ficus aurea', 'Nutt.'), row('4', 'Odd one', 'X.'), row('6', 'Magnolia grandiflora', 'L.')]);
+  const index: PageEntry[] = [{ key: 'k1' }, { key: 'k2' }, { key: 'k3' }, { key: 'k4' }, { key: 'k5' }, { key: 'k6' }, { key: 'g7' }];
+  const of = (id: string): Description => describe(LIST_CARDS, LIST_READERS, 'open', [id])[0];
+  it('a page the source holds and says nothing drawn of is 2: not none, not "not matched", and counted apart', () => {
+    const l = loadRows(of('growth-form'), supportRows([['sp', 'support'], ['Hedera helix', 'C'], ['Quercus robur', 'F'], ['Odd one', 'Q']]), kew, index);
+    expect(l.entries.get('k1')).toBe('climber');
+    expect(l.entries.get('k2')).toBe(2);
+    expect(l.entries.get('k4')).toBe(NOT_MATCHED.notWorded); // a code with no word: matched and not worded, never none
+    expect(l.entries.has('k3')).toBe(false); // none: the source holds no row of it
+    expect(l.entries.get('g7')).toBe(NOT_ASKED.noKewName);
+    expect(l.count).toMatchObject({ taken: 1, quiet: 1, notMatched: 1, notWorded: 1, none: 3, notAsked: 1 });
+    expect(l.count.taken + l.count.quiet + l.count.none + l.count.notMatched + l.count.notAsked).toBe(index.length);
+  });
+  it('a source shown only for the pages it covers is not asked of another, though it holds a row of it', () => {
+    const fig = 'Moisture=5.0=higher: wetter ground';
+    const where = new Map<string, Places>([['1', places(['GRB'])], ['6', places(['FLA'], ['SPA'])], ['2', places(['GRB'])]]);
+    const l = loadRows(of('eive'), [{ name: 'Hedera helix', fact: fig }, { name: 'Magnolia grandiflora', fact: fig }], kew, index, where);
+    expect(l.entries.get('k1')).toBe(fig);
+    expect(l.entries.get('k6')).toBe(NOT_ASKED.outside); // EIVE holds it; Kew gives it as introduced in Spain, native in Florida
+    expect(l.entries.has('k2')).toBe(false); // native in Europe, and EIVE holds no row of it: none
+    expect(l.entries.get('k3')).toBe(NOT_ASKED.outside); // Kew gives it no European area
+    expect(l.count).toMatchObject({ taken: 1, heldOutside: 1, none: 1 });
+  });
+  it('an entry of two parts is its two lines, the second empty where the page has none of it', () => {
+    const l = loadRows(of('glonaf'), [{ name: 'Hedera helix', fact: 'naturalised\u0001R\u0001CAL' }, { name: 'Hedera helix', fact: 'invasive\u0001R\u0001HAW' }, { name: 'Quercus robur', fact: 'naturalised\u0001R\u0001CAL' }], kew, index);
+    expect(l.entries.get('k1')).toBe('California, Hawaii\nHawaii');
+    expect(l.entries.get('k2')).toBe('California\n');
+  });
+});
+
+group('r297a 9: the tables /about/data prints are the tables the readers word by', () => {
+  const table = (id: string) => card(id).terms ?? [];
+  it('each card carries its source\'s fixed tables, row for row', () => {
+    expect(table('storage-organ')).toEqual([ORGAN_TERMS]);
+    expect(ORGAN_TERMS.rows).toEqual(Object.entries(ORGAN));
+    expect(table('growth-form')).toEqual([SUPPORT_TERMS]);
+    expect(SUPPORT_TERMS.rows).toEqual(Object.entries(SUPPORT));
+    expect(table('brazil-flora')).toEqual([BR_SUBSTRATE_TERMS, BR_VEGETATION_TERMS]);
+    expect(BR_SUBSTRATE_TERMS.rows).toEqual(Object.entries(BR_SUBSTRATE));
+    expect(BR_VEGETATION_TERMS.rows).toEqual(Object.entries(BR_VEGETATION));
+    expect(table('seed-dormancy')).toEqual([DORMANCY_TERMS]);
+    expect(DORMANCY_TERMS.rows).toEqual(Object.entries(DORMANCY));
+    expect(table('grin-uses')).toEqual([GRIN_TERMS]);
+    expect(GRIN_TERMS.rows.map((x) => x[0])).toEqual([...GRIN_USES, ...GRIN_POISON, ...Object.keys(GRIN_LEFT_OUT)]);
+    expect(table('eive')).toEqual([EIVE_TERMS]);
+    expect(EIVE_TERMS.rows).toEqual(EIVE_DIMS.map(([, label, higher]) => [label, higher]));
+    // GloNAF writes no code or foreign term of its own: its areas are Kew's, named as the page's range names them.
+    expect(table('glonaf')).toEqual([]);
+  });
+  it('the words the reviewer settled, and the sources\' own', () => {
+    expect(BR_SUBSTRATE['Terrícola']).toBe('terrestrial');
+    expect(BR_VEGETATION['Área Antrópica']).toBe('human-altered areas');
+    expect(DORMANCY).toEqual({ ND: 'non-dormant', PD: 'physiological', 'PY(PD)': 'physical, alone or with physiological', 'M(P)D': 'morphological or morphophysiological' });
+    expect(ORGAN).toEqual({ '0': 'bulb', '1': 'corm', '2': 'rhizome', '3': 'tuber', '4': 'non-geophyte' });
+  });
+  it('the readers word by those tables: a word changed in a table is the word on the row', () => {
+    expect(reader('storage-organ').word([ORGAN['0']])).toBe(ORGAN['0']);
+    expect(reader('growth-form').word([SUPPORT.E])).toBe(SUPPORT.E);
+    expect(reader('brazil-flora').word(['origin: Nativa', 'substrate: Rupícola'])).toEqual([`Substrate: ${BR_SUBSTRATE['Rupícola']}.`, '']);
+    expect(reader('seed-dormancy').word(['PD'])).toBe(`${DORMANCY.PD} (class PD)`);
+    expect(eiveRows([['TaxonConcept', 'TaxonRank', ...EIVE_DIMS.map((d) => d[0])], ['A b', 'Species', 'NA', 'NA', 'NA', '5', 'NA']])[0].fact).toBe(`Light=5.0=higher: ${EIVE_DIMS[3][2]}`);
+  });
+  it('GRIN\'s eighteen classes are each named, never named, or left out: none twice', () => {
+    const all = [...GRIN_USES, ...GRIN_POISON, ...Object.keys(GRIN_LEFT_OUT)];
+    expect(all.length).toBe(18);
+    expect(new Set(all).size).toBe(18);
+  });
+  it('the notes /about/data prints say where a source\'s words come from and what is not shown from it', () => {
+    expect(card('storage-organ').notes!.join(' ')).toContain('"character coding (bulb = 0, corm = 1, rhizome = 2, tuber = 3, non-geophyte = 4)"');
+    expect(card('storage-organ').notes!.join(' ')).toContain('no README');
+    expect(card('seed-dormancy').notes!.join(' ')).toContain('New Phytologist 240: 555-564');
+    expect(card('grin-uses').notes!.join(' ')).toContain('none of its recorded uses is shown');
+    expect(card('eive').notes!.join(' ')).toContain('native somewhere in Europe');
+    for (const c of LIST_CARDS) expect(c.notes?.length, c.id).toBeGreaterThan(0);
+  });
+});

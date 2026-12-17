@@ -1,11 +1,12 @@
 {
-  "_note": "Round 291's test source and entries, made up for the tests: Testus et al. 2020 is no publication and these are no plant's facts. The fixture corpus's species pages and /about/data read these in place of the bucket's read. Hesperocyparis lusitanica takes both rows; Copiapoa humilis is not matched for the first (it draws no row, and never \"none\"); Copiapoa cinerea has none; Refusia testii, which has no Kew name, is not asked; Welwitschia mirabilis is not in the read (not asked).",
+  "_note": "Round 291's test source and entries, made up for the tests: Testus et al. 2020 is no publication and these are no plant's facts. The fixture corpus's species pages and /about/data read these in place of the bucket's read. Hesperocyparis lusitanica takes both rows; Copiapoa humilis is not matched for the first (it draws no row, and never \"none\"); Copiapoa cinerea has none; Refusia testii, which has no Kew name, is not asked; Welwitschia mirabilis is not in the read (not asked). Round 297 adds two made-up cards and what they prove: test-form stands after test-dormancy in the cards and before it on the page, by its order alone; test-values is a long line, as a real source's can be. Copiapoa cinerea is held by test-form with nothing drawn (2). test-dormancy carries a made-up table of terms for /about/data. Round 297, after the reviewer's reply 11: test-values is small figures with a credit of its own words and a link into the site; test-range draws two rows from one entry of two parts; test-life and test-organ stand in spots the page does not draw yet (life, traits), so they are not sound and draw nothing until the round that adds each spot says it is drawn; Copiapoa humilis's entry says why it is not matched (10). test-soil is a line for \"How cold it gets\", a spot not drawn yet, with its temperatures in both units as the build writes them.",
   "cards": [
     {
       "id": "test-dormancy",
       "shown": true,
       "set": "open",
       "section": "what",
+      "order": 20,
       "label": "Seed dormancy",
       "name": "Testus et al. 2020",
       "part": "The seed dormancy class (a test source)",
@@ -16,7 +17,8 @@
       "licence": "CC BY 4.0",
       "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
       "licenceRead": "2026-12-16",
-      "files": [{ "file": "testus.csv", "bytes": 1, "sha256": "0000000000000000000000000000000000000000000000000000000000000000" }]
+      "files": [{"file": "testus.csv", "bytes": 1, "sha256": "0000000000000000000000000000000000000000000000000000000000000000"}],
+      "terms": [{"title": "The made-up codes of Testus et al. 2020", "head": ["The file's code", "What the row says"], "rows": [["PD", "physiological"], ["ND", "non-dormant"]]}]
     },
     {
       "id": "test-naturalised",
@@ -31,14 +33,123 @@
       "version": "version 2",
       "licence": "CC BY 4.0",
       "licenceRead": "2026-12-16",
-      "files": [{ "file": "testus.csv", "bytes": 1, "sha256": "0000000000000000000000000000000000000000000000000000000000000000" }]
+      "files": [{"file": "testus.csv", "bytes": 1, "sha256": "0000000000000000000000000000000000000000000000000000000000000000"}]
+    },
+    {
+      "id": "test-form",
+      "shown": true,
+      "set": "open",
+      "section": "what",
+      "order": 10,
+      "label": "Growth form",
+      "name": "Testus et al. 2020",
+      "part": "The growth form (a test source)",
+      "source": "Testus et al. 2020, a made-up source for the tests",
+      "credit": "Testus et al. 2020",
+      "version": "version 2",
+      "licence": "CC BY 4.0",
+      "licenceRead": "2026-12-16",
+      "files": [{"file": "testus.csv", "bytes": 1, "sha256": "0000000000000000000000000000000000000000000000000000000000000000"}]
+    },
+    {
+      "id": "test-values",
+      "shown": true,
+      "set": "open",
+      "section": "wild",
+      "order": 5,
+      "label": "Indicator values for Testland",
+      "name": "Testus et al. 2020",
+      "part": "Made-up indicator values (a test source)",
+      "source": "Testus et al. 2020, a made-up source for the tests",
+      "credit": "Testus et al. 2020",
+      "url": "https://example.org/testus-2020",
+      "version": "version 2",
+      "licence": "CC BY 4.0",
+      "licenceRead": "2026-12-16",
+      "files": [{"file": "testus.csv", "bytes": 1, "sha256": "0000000000000000000000000000000000000000000000000000000000000000"}],
+      "rows": [{"section": "wild", "order": 5, "label": "In Testland’s vegetation · indicator values, each on a scale of 0 to 10", "form": "figures", "credit": "{Testus 2.0}, Testus et al. 2020 · where it is found in Testland’s vegetation, not what a plant needs"}],
+      "notes": ["A made-up note: the values are shown only where the test says so."]
+    },
+    {
+      "id": "test-range",
+      "shown": true,
+      "set": "open",
+      "section": "wild",
+      "label": "Naturalised in Testland",
+      "name": "Testus et al. 2020",
+      "part": "A made-up naturalised range in two rows (a test source)",
+      "source": "Testus et al. 2020, a made-up source for the tests",
+      "credit": "Testus et al. 2020",
+      "url": "https://example.org/testus-2020",
+      "version": "version 2",
+      "licence": "CC BY 4.0",
+      "licenceRead": "2026-12-16",
+      "files": [{"file": "testus.csv", "bytes": 1, "sha256": "0000000000000000000000000000000000000000000000000000000000000000"}],
+      "rows": [
+        {"key": "naturalised", "section": "wild", "order": 6, "label": "Naturalised in Testland", "parts": [0], "credit": "{Testus 2.0}, by Kew’s areas · {its terms by a fixed table>/about/data#ls-terms-test-dormancy-0}"},
+        {"key": "invasive", "section": "wild", "order": 7, "label": "Reported as invasive in Testland", "parts": [1], "credit": "{Testus 2.0}"}
+      ],
+      "asked": {"name": "Naturalised range · Testus 2.0", "covers": "the made-up list covers Testland only", "quiet": "listed as free-standing, which draws no line"}
+    },
+    {
+      "id": "test-life",
+      "shown": true,
+      "set": "open",
+      "section": "life",
+      "label": "Life form",
+      "name": "Testus et al. 2020",
+      "part": "A made-up growth form under Kew's life form (a test source)",
+      "source": "Testus et al. 2020, a made-up source for the tests",
+      "credit": "Testus et al. 2020",
+      "url": "https://example.org/testus-2020",
+      "version": "version 2",
+      "licence": "CC BY 4.0",
+      "licenceRead": "2026-12-16",
+      "files": [{"file": "testus.csv", "bytes": 1, "sha256": "0000000000000000000000000000000000000000000000000000000000000000"}],
+      "rows": [{"section": "life", "label": "Life form", "form": "under", "credit": "{Testus et al. 2020}"}]
+    },
+    {
+      "id": "test-organ",
+      "shown": true,
+      "set": "open",
+      "section": "traits",
+      "order": 10,
+      "label": "Storage organ",
+      "name": "Testus et al. 2020",
+      "part": "A made-up storage organ (a test source)",
+      "source": "Testus et al. 2020, a made-up source for the tests",
+      "credit": "Testus et al. 2020",
+      "url": "https://example.org/testus-2020",
+      "version": "version 2",
+      "licence": "CC BY 4.0",
+      "licenceRead": "2026-12-16",
+      "files": [{"file": "testus.csv", "bytes": 1, "sha256": "0000000000000000000000000000000000000000000000000000000000000000"}],
+      "rows": [{"section": "traits", "order": 10, "label": "Storage organ", "credit": "{Testus et al. 2020}"}],
+      "asked": {"name": "Storage organ · Testus et al. 2020", "covers": "the list covers monocots only"}
+    },
+    {
+      "id": "test-soil",
+      "shown": true,
+      "set": "open",
+      "section": "cold",
+      "label": "Soil in Testland, coldest month",
+      "name": "Testus et al. 2020",
+      "part": "A made-up soil temperature (a test source)",
+      "source": "Testus et al. 2020, a made-up source for the tests",
+      "credit": "Testus et al. 2020",
+      "url": "https://example.org/testus-2020",
+      "version": "version 2",
+      "licence": "CC BY 4.0",
+      "licenceRead": "2026-12-16",
+      "files": [{"file": "testus.csv", "bytes": 1, "sha256": "0000000000000000000000000000000000000000000000000000000000000000"}],
+      "rows": [{"section": "cold", "label": "Soil in Testland, coldest month · modelled", "credit": "{Testus 2.0} · a model, not a measurement at these places"}]
     }
   ],
-  "now": { "v": 1, "set": "open", "read": "2026-12-17-0badf00d", "day": "2026-12-17", "shards": 256, "sources": [{ "id": "test-dormancy", "version": "version 2" }, { "id": "test-naturalised", "version": "version 2" }] },
+  "now": {"v": 1, "set": "open", "read": "2026-12-17-0badf00d", "day": "2026-12-17", "shards": 256, "sources": [{"id": "test-dormancy", "version": "version 2"}, {"id": "test-naturalised", "version": "version 2"}, {"id": "test-form", "version": "version 2"}, {"id": "test-values", "version": "version 2"}, {"id": "test-range", "version": "version 2"}, {"id": "test-life", "version": "version 2"}, {"id": "test-organ", "version": "version 2"}, {"id": "test-soil", "version": "version 2"}]},
   "pages": {
-    "k457911": { "test-dormancy": "physiological (PD)", "test-naturalised": "in 3 regions outside its native range" },
-    "k2735990": { "test-dormancy": 0 },
-    "k2735933": {},
-    "g999": { "test-dormancy": 1, "test-naturalised": 1 }
+    "k457911": {"test-dormancy": "physiological (PD)", "test-naturalised": "in 3 regions outside its native range", "test-form": "climber and hemiepiphyte", "test-values": "Moisture=5.5=higher: wetter ground|Nitrogen=4.4=higher: more fertile ground|Soil reaction=6.7=higher: more alkaline ground|Light=8.7=higher: more open sites|Temperature=7.7=higher: warmer sites", "test-range": "Bermuda, Channel Islands, Florida, Great Britain, Hawaii, New South Wales, New Zealand North, Réunion, Spain, Victoria and 9 more areas\nChina South-Central", "test-life": "climber", "test-organ": "bulb", "test-soil": "median {4.9\u00a0°C|40.8\u00a0°F} across its 83 places · 10th to 90th percentile {\u22122.5 to 10.7\u00a0°C|27.5 to 51.3\u00a0°F}"},
+    "k2735990": {"test-dormancy": 10, "test-range": 2},
+    "k2735933": {"test-form": 2, "test-organ": 20},
+    "g999": {"test-dormancy": 1, "test-naturalised": 1}
   }
 }

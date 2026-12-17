@@ -22,6 +22,15 @@
  *   not matched  0: a row of the source names this plant by a name the rule does not take; never shown as none (rule 2)
  *   not asked    1: the page is outside what the source covers, or has no Kew name to match by; and every page that is
  *                not in the shard at all (it joined the index after the read)
+ * Round 297 adds what the first sources needed, which is none of the four: a page the source does hold, of which it
+ * states only what the card leaves undrawn (the source's default class: "free-standing", "non-geophyte", a plant the
+ * list of Brazil gives as exotic there). Stored as 2 and drawn as nothing, whatever the card says of none: it is not
+ * none (the source lists the plant), not "not matched" (the name was taken) and not "not asked". And a reason: a number
+ * from 10 up is "not matched" or "not asked" with why (`LIST_WHY`), for the page's own list of what was asked.
+ *
+ * Round 297 also takes the reviewer's reply 11 (17 December 2026) for where a row stands and how it reads. A source
+ * that holds no entry of a page, a name not matched and a page not asked draw nothing where the row would be; the
+ * states are said once a page, in one closed list at the foot of "The record" (`askedHtml`), drawn from the cards.
  *
  * Pure: the build, the species page's server, the data page and the tests read this.
  */
@@ -33,25 +42,46 @@ export type ListSet = 'open' | 'held';
 export const LIST_SETS_READ: readonly ListSet[] = ['open'];
 
 /**
- * The spots of the species page a list source's markup is put in (round 297's interface; the reviewer's reply 11 of
- * 17 December 2026 says what stands where). `what`: a row of the fact list in "What it is". `wild`: "Where it grows
- * wild". `life`: the inside of the page's own Life form row. `traits`: the rows under it. `cold`: under the four
- * figures of "How cold it gets". `names`: "Names & registers". `ground`: "What it grows on". `asked`: "Lists asked for
- * this page", at the foot of "The record"; no row is drawn there, it is the page's list of what each source gave it.
+ * Where a row is drawn: a spot of the species page, each one `{@html}` of what `listSpots` returns for it.
+ *   what    rows of the fact list in "What it is", after Ecoregion (round 277's spot)
+ *   wild    rows in "Where it grows wild", after "Introduced to" (round 277's spot)
+ *   life    inside the Life form row's dd, after Kew's words and their credit; the row itself is drawn where Kew gives
+ *           a life form or this is not empty
+ *   traits  rows of the fact list between Life form and Group
+ *   cold    one line under the four figures of "How cold it gets"
+ *   names   a row of "Names & registers"
+ *   asked   the closed list "Lists asked for this page" at the foot of "The record": no card's section, drawn from all
+ *   ground  the section "What it grows on" (`ListGround`)
+ * `what` and `wild` are drawn by the page today. The others are drawn from the round that adds the spot to the page,
+ * which changes the id's word here. Until then a card marked shown in one of them is not sound: a source the About
+ * pages name would be drawn nowhere (rule 5).
  */
 export type ListSection = 'what' | 'wild' | 'life' | 'traits' | 'cold' | 'names' | 'asked' | 'ground';
-/**
- * Whether the page draws each spot. Today it draws two (round 277's two places for server-drawn markup). The round that
- * adds a spot to the page changes that spot's word here, in the same commit, and changes nothing else: a card shown in
- * a spot the page does not draw yet is not sound (`cardFaults`), so no source is named on an About page while its fact
- * is seen nowhere.
- */
 export type ListDrawn = Readonly<Record<ListSection, 'drawn' | 'not yet drawn'>>;
 export const LIST_SECTIONS: ListDrawn = { what: 'drawn', wild: 'drawn', life: 'not yet drawn', traits: 'not yet drawn', cold: 'not yet drawn', names: 'not yet drawn', asked: 'not yet drawn', ground: 'not yet drawn' };
 /** Every spot drawn: for a test, and for the session that builds a spot before the round that ships it. */
 export const LIST_SECTIONS_ALL: ListDrawn = { what: 'drawn', wild: 'drawn', life: 'drawn', traits: 'drawn', cold: 'drawn', names: 'drawn', asked: 'drawn', ground: 'drawn' };
+/**
+ * The spots that are lists of the page's own: their rows stand in the page's list (`what`: dl.whatlist; `traits` and
+ * `names`: the list the page draws there). The rows of any other spot stand in a list `listSpots` writes around them.
+ */
+const IN_A_LIST: ReadonlySet<ListSection> = new Set(['what', 'traits', 'names']);
 
 export interface ListFile { file: string; bytes: number; sha256: string }
+
+/**
+ * Round 297: a fixed table of a source's own terms and the words the site says them in (the source's codes, or its terms
+ * in another language), which /about/data prints under the sources' rows. The build's reader words a fact by the same
+ * table, so the page that explains a word and the row that uses it cannot differ (rule 5).
+ */
+export interface ListTerms { title: string; head: readonly [string, string]; rows: ReadonlyArray<readonly [string, string]> }
+
+/**
+ * Round 297 (D19, point 2): what a licence of the open set may read as. A source shown by permission, or under a
+ * non-commercial licence, is not of the open set, whose shards are plain files; a card of the open set with any other
+ * licence is not sound, so no build takes it and no page draws it.
+ */
+export const OPEN_LICENCES: readonly string[] = ['CC0 1.0', 'CC BY 4.0', 'public domain', 'no restrictions beyond citation'];
 
 /** A source as the pages state it. Data only: a new source adds a card here and a reader in the build, and no code to the species page. */
 export interface ListCard {
@@ -61,6 +91,12 @@ export interface ListCard {
   shown: boolean;
   set: ListSet;
   section: ListSection;
+  /**
+   * Round 297: the row's position among the rows of its section, lowest first; rows of one number, or of none, keep the
+   * cards' order after the numbered ones. With `section` this is the whole of where a row is drawn: the board for the
+   * rows moves one by changing these two fields, and no code.
+   */
+  order?: number;
   /** The row's label: "Seed dormancy". */
   label: string;
   /** The source's name as /about's sentence and /about/how's table list it (`src/routes/about/sources.ts`). */
@@ -87,16 +123,68 @@ export interface ListCard {
    * and never these words.
    */
   none?: string;
+  /** Round 297: the source's fixed tables of terms, printed on /about/data where the source is shown. */
+  terms?: readonly ListTerms[];
+  /**
+   * Round 297 (reply 11): the rows the source draws, where it draws more than one or draws one in another way than the
+   * card's own label and section say: its label, its section and order, which parts of the page's entry it states, how
+   * the value is drawn and the words of its credit. Without it the source draws one row: the card's label, the whole
+   * entry as words, and the full credit (the source, its version, its licence and the day read).
+   */
+  rows?: readonly ListRowSpec[];
+  /** Round 297: the source's line in "Lists asked for this page". */
+  asked?: ListAsked;
+  /** Round 297: sentences /about/data prints under the source's row: what is not shown from it and why, where its words come from. */
+  notes?: readonly string[];
+}
+
+/** One row of a source (reply 11, part 2). Data only: the board moves a row or changes its words here. */
+export interface ListRowSpec {
+  /** Added to the row's id where a source draws more than one: `ls-<id>-<key>`. */
+  key?: string;
+  section: ListSection;
+  order?: number;
+  label: string;
+  /** The parts of the page's entry the row states, joined by a space (an entry's parts are its lines). None: the whole entry. A row whose parts are all empty is not drawn. */
+  parts?: readonly number[];
+  /**
+   * How the value is drawn. `words`: as words. `figures`: small figures, the entry's "label=value=note" joined by "|".
+   * `under`: the words under another source's words in a row the page draws itself (the Life form row: Kew's words
+   * first), and not said twice where each is a whole word of that phrase.
+   */
+  form?: 'words' | 'figures' | 'under';
+  /**
+   * The credit after the middle dot, as the reviewer wrote it. `{words}` is linked to the card's address,
+   * `{words>/path}` to a page of the site. Without it: the full credit.
+   */
+  credit?: string;
+}
+
+/** A source's words in "Lists asked for this page" (reply 11, part 5). */
+export interface ListAsked {
+  /** The line's name: "Growth form · Taseski et al. 2019". Without it: the card's label and credit. */
+  name?: string;
+  /** Why a page outside what the source covers was not asked, after "not asked: ": "the list covers monocots only". */
+  covers?: string;
+  /** What is said of a page the source holds with nothing drawn: "listed as free-standing, which draws no line". */
+  quiet?: string;
 }
 
 /**
- * What a shard holds of a page for one source. A string: taken, the words the source states. 0: not matched. 1: not
- * asked. 2: the source holds the plant and states of it only what the card leaves undrawn. 10 to 19: not matched, and
- * why; 20 to 29: not asked, and why (`NOT_MATCHED`, `NOT_ASKED`; the words for each reason come with the round that
- * draws "Lists asked for this page"). None of the numbers draws a row, as none did before they were named: an entry of
- * a shape this code did not know was already read as nothing drawn (tests/unit/r297d).
+ * 0: not matched. 1: not asked. 2: held by the source, which states of it only what the card leaves undrawn. 10 to 19:
+ * not matched, and why; 20 to 29: not asked, and why (`LIST_WHY`). A string: taken, the words the source states, a part
+ * a line where the source draws more than one row.
  */
 export type ListEntry = string | number;
+/** Why a page is not matched (10 to 19) or not asked (20 to 29), as "Lists asked for this page" says it. `{covers}` is the card's. */
+export const LIST_WHY: Readonly<Record<number, string>> = {
+  10: 'it fits two species in Kew’s list',
+  11: 'the list has it under a name Kew gives as a synonym, which the name rule does not take',
+  12: 'its entry holds a term the site has no words for',
+  13: 'the list has it under two names whose entries differ',
+  20: '{covers}',
+  21: 'the page has no Kew name to match by'
+};
 export const NOT_MATCHED = { twoSpecies: 10, synonym: 11, notWorded: 12, twoEntries: 13 } as const;
 export const NOT_ASKED = { outside: 20, noKewName: 21 } as const;
 
@@ -138,8 +226,20 @@ export function cardFaults(c: ListCard, drawn: ListDrawn = LIST_SECTIONS): strin
   const out: string[] = [];
   if (!ID.test(c.id)) out.push(`id "${c.id}" is not lower-case words joined by hyphens`);
   if (!isSet(c.set)) out.push(`set "${String(c.set)}" is neither open nor held`);
-  if (!Object.prototype.hasOwnProperty.call(drawn, c.section) || c.section === 'asked') out.push(`section "${String(c.section)}" is not one a row is drawn in (${Object.keys(drawn).filter((k) => k !== 'asked').join(', ')})`);
-  else if (c.shown && drawn[c.section] !== 'drawn') out.push(`shown in "${c.section}", which the page does not draw yet`);
+  if (c.set === 'open' && !OPEN_LICENCES.some((l) => (c.licence ?? '').startsWith(l))) out.push(`licence "${String(c.licence)}" is not one the open set takes (${OPEN_LICENCES.join('; ')}): a source shown by permission is of the held set`);
+  for (const t of c.terms ?? []) if (!t.title?.trim() || t.head?.length !== 2 || !t.rows?.length || t.rows.some((r) => r.length !== 2 || !r[0] || !r[1])) out.push(`a table of terms ("${String(t.title)}") is not a title, two headings and rows of two words`);
+  const specs = rowSpecs(c);
+  for (const r of specs) {
+    if (!Object.prototype.hasOwnProperty.call(drawn, r.section) || r.section === 'asked') out.push(`section "${String(r.section)}" is not one a row is drawn in (${Object.keys(drawn).filter((k) => k !== 'asked').join(', ')})`);
+    else if (c.shown && drawn[r.section] !== 'drawn') out.push(`shown in "${r.section}", which the page does not draw yet`);
+    if (!r.label?.trim()) out.push('a row with no label');
+    if (r.order !== undefined && !Number.isFinite(r.order)) out.push(`order "${String(r.order)}" is not a number`);
+    // "life" is the inside of the page's own Life form row, and only a row of the form `under` is drawn inside a row.
+    if ((r.section === 'life') !== (r.form === 'under')) out.push(`a row of the form "${r.form ?? 'words'}" in "${String(r.section)}": the form "under" and the spot "life" go together`);
+    if (r.key !== undefined && !ID.test(r.key)) out.push(`a row's key "${r.key}" is not lower-case words joined by hyphens`);
+    if (r.credit !== undefined && creditFaults(r.credit)) out.push(`a row's credit "${r.credit}" is not words with {linked words} or {words>/a-page-of-the-site}`);
+  }
+  if (new Set(specs.map((r) => r.key ?? '')).size !== specs.length) out.push('two rows of the source have one id');
   for (const k of ['label', 'name', 'part', 'source', 'credit', 'version', 'licence'] as const) if (!c[k]?.trim()) out.push(`no ${k}`);
   if (!DAY.test(c.licenceRead ?? '')) out.push('no day the licence was read at the source');
   for (const u of [c.url, c.licenceUrl]) if (u !== undefined && !/^https:\/\/[^\s"<>]+$/.test(u)) out.push(`"${u}" is not an https address`);
@@ -155,16 +255,28 @@ export function cardsShown(cards: readonly ListCard[], now: ListNow | null, draw
   return cards.filter((c) => c.shown && c.set === now.set && version.get(c.id) === c.version && !cardFaults(c, drawn).length);
 }
 
+/** A source's rows: the ones its card writes out, or the one its label and section say. */
+export function rowSpecs(c: ListCard): readonly ListRowSpec[] {
+  return c.rows?.length ? c.rows : [{ section: c.section, order: c.order, label: c.label }];
+}
+
 /** What the species page's server reads for one set: the cards it may draw, the read, and the page's entries (null: the page is not in the read). */
 export interface ListShown { cards: readonly ListCard[]; now: ListNow; entries: Record<string, ListEntry> | null }
 
 export type ListState = 'taken' | 'none' | 'not-matched' | 'not-asked' | 'quiet';
-export interface ListRow { id: string; section: ListSection; label: string; state: ListState; text: string; card: ListCard; day: string }
+export interface ListRow {
+  /** The card's id, with the row's key where the source draws more than one. */
+  id: string; section: ListSection; label: string; state: ListState; text: string;
+  form: 'words' | 'figures' | 'under';
+  /** The row's own credit words, or null for the full credit. */
+  credit: string | null;
+  order: number | undefined; card: ListCard; day: string;
+}
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 export const listDayWords = (iso: string): string => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso); return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : iso; };
 
-/** One page's state for one source, from what the shard holds of it; `why` where the shard says why (`NOT_MATCHED`, `NOT_ASKED`). */
+/** One page's state for one source, from what the shard holds of it; `why` where the shard says why (`LIST_WHY`). */
 export function listState(entries: Record<string, ListEntry> | null, id: string): { state: ListState; fact?: string; why?: number } {
   if (!entries) return { state: 'not-asked' };
   const e: unknown = Object.prototype.hasOwnProperty.call(entries, id) ? entries[id] : undefined;
@@ -178,95 +290,208 @@ export function listState(entries: Record<string, ListEntry> | null, id: string)
 }
 
 /**
- * The rows a page draws, in the cards' order. A page that takes a fact draws it. A page that takes none draws a row
- * only where the card says what none reads as, and then each of the other states in its own words: not matched is
- * never the card's words for none (rule 2). A page the source holds and says nothing drawn of (2) draws no row at all.
- * `drawn`: the spots the page has (`LIST_SECTIONS`).
+ * The rows a page draws, by their `order` and then in the cards' own order. A page that takes a fact draws each row of
+ * the source that has words. A page that takes none draws a row only where the card says what none reads as, and then
+ * each of the other states in its own words: not matched is never the card's words for none (rule 2). A page the source
+ * holds and says nothing drawn of (2) draws no row at all. `drawn`: the spots the page has (`LIST_SECTIONS`).
  */
 export function listRows(s: ListShown | null, drawn: ListDrawn = LIST_SECTIONS): ListRow[] {
   if (!s) return [];
   const out: ListRow[] = [];
   for (const card of cardsShown(s.cards, s.now, drawn)) {
     const { state, fact } = listState(s.entries, card.id);
+    const specs = rowSpecs(card);
+    const row = (spec: ListRowSpec, text: string): ListRow => ({ id: card.id + (spec.key ? `-${spec.key}` : ''), section: spec.section, label: spec.label, state, text, form: spec.form ?? 'words', credit: spec.credit ?? null, order: spec.order, card, day: s.now.day });
+    if (state === 'taken') {
+      const parts = fact!.split('\n');
+      for (const spec of specs) {
+        const text = (spec.parts ? spec.parts.map((i) => parts[i] ?? '') : parts).filter(Boolean).join(' ');
+        if (text) out.push(row(spec, text));
+      }
+      continue;
+    }
+    if (state === 'quiet' || !card.none) continue;
     let text: string;
-    if (state === 'taken') text = fact!;
-    else if (state === 'quiet' || !card.none) continue;
-    else if (state === 'none') text = card.none;
+    if (state === 'none') text = card.none;
     else if (state === 'not-matched') text = `not matched: ${card.credit} lists this plant under a name the site's name rule does not take, so nothing is read from it here`;
     else text = s.entries ? `not asked: the page is outside what ${card.credit} covers, or has no Kew name to be matched by` : `not asked: the page joined the index after ${card.credit} was read (${listDayWords(s.now.day)})`;
-    out.push({ id: card.id, section: card.section, label: card.label, state, text, card, day: s.now.day });
+    out.push(row(specs[0], text));
   }
-  return out;
+  // Stable: rows of one order, or of none, stay in the cards' order; a row with no order follows the numbered ones.
+  const at = (r: ListRow) => r.order ?? Number.POSITIVE_INFINITY;
+  return out.map((r, i) => ({ r, i })).sort((a, b) => (at(a.r) === at(b.r) ? a.i - b.i : at(a.r) < at(b.r) ? -1 : 1)).map((x) => x.r);
 }
 
-/** The credit as markup: the source, its version, its licence and the day read. Every word escaped. */
+/** `{words}` or `{words>/a-page-of-the-site}` in a row's credit. */
+const CREDIT_LINK = /\{([^{}>]+)(?:>(\/[^{}\s"<>]*))?\}/g;
+const creditFaults = (t: string): boolean => !t.trim() || /[{}]/.test(t.replace(CREDIT_LINK, ''));
+
+/**
+ * The credit as markup, every word escaped. A row's own credit is the reviewer's words for it, the linked words leading
+ * to the source or to a page of the site; the source's version, its licence and the day read are then on /about/data
+ * and in "Lists asked for this page". Without one: the source, its version, its licence and the day read.
+ */
 function creditHtml(r: ListRow): string {
   const c = r.card;
-  const who = c.url ? `<a href="${esc(c.url)}" rel="noopener">${esc(c.credit)}</a>` : esc(c.credit);
-  return `${who}, ${esc(c.version)}, ${esc(c.licence)}; read ${esc(listDayWords(r.day))}`;
+  if (r.credit === null) {
+    const who = c.url ? `<a href="${esc(c.url)}" rel="noopener">${esc(c.credit)}</a>` : esc(c.credit);
+    return `${who}, ${esc(c.version)}, ${esc(c.licence)}; read ${esc(listDayWords(r.day))}`;
+  }
+  let out = '', at = 0;
+  for (const m of r.credit.matchAll(CREDIT_LINK)) {
+    const href = m[2] ?? c.url;
+    out += esc(r.credit.slice(at, m.index)) + (href ? `<a href="${esc(href)}"${m[2] ? '' : ' rel="noopener"'}>${esc(m[1])}</a>` : esc(m[1]));
+    at = m.index + m[0].length;
+  }
+  return out + esc(r.credit.slice(at));
 }
 
 /**
- * A row as markup, drawn by the species page's server and put in place by the page's one `{@html}` of the section, so
- * the page's script carries no source's words and does not grow with a source (the ceiling on its first download).
- * `what`: a row of the fact list, as the list's own rows are (a div of a dt and a dd, which the list styles). `wild`: a
- * line. The credit's and the line's few styles are written on them, from the theme's own variables: the page's
- * stylesheet is scoped to markup the page draws itself, and the board for the rows will give them their classes.
+ * A temperature in a row's words, in both units (the coordinator's ruling of 17 December 2026, for "Soil, coldest
+ * month"). A server-drawn row cannot follow a choice the reader makes in the browser, so the markup carries both
+ * figures, each made by the build and never by the page: a reader writes `listTemp(4.9)`, the entry holds
+ * "{4.9 °C|40.8 °F}", the row draws two spans (`ls-c`, `ls-f`) and the stylesheet shows one, by the unit the page's
+ * wrapper of the spot names. A true minus sign in each; a range is "{−2.5 to 10.7 °C|27.5 to 51.3 °F}". Only what
+ * `listTemp` writes is read so: any other braces in a source's words are drawn as the words they are.
  */
-const CREDIT_STYLE = 'color:var(--ink3);font-size:var(--fs-sm)';
-const LINE_STYLE = 'margin:6px 0 10px;font-size:var(--fs-sm);line-height:1.5;color:var(--ink2);overflow-wrap:anywhere';
-export function listRowHtml(r: ListRow): string {
-  const id = `ls-${esc(r.id)}`;
-  if (r.section === 'what') return `<div id="${id}" class="lsrow" data-ls="${r.state}"><dt>${esc(r.label)}</dt><dd>${esc(r.text)}<span class="lscr" style="${CREDIT_STYLE}"> · ${creditHtml(r)}</span></dd></div>`;
-  return `<p id="${id}" class="lsline" data-ls="${r.state}" style="${LINE_STYLE}"><b>${esc(r.label)}:</b> ${esc(r.text)}. <span class="lscr" style="color:var(--ink3)">${creditHtml(r)}</span></p>`;
+const TEMP_SPACE = '\u00a0';
+export function listTemp(c: number, to?: number, digits = 1): string {
+  const n = (x: number): string => { const s = x.toFixed(digits); return /^-0(\.0+)?$/.test(s) ? s.slice(1) : s.replace(/^-/, '\u2212'); };
+  const both = (f: (x: number) => number): string => (to === undefined ? n(f(c)) : `${n(f(c))} to ${n(f(to))}`);
+  return `{${both((x) => x)}${TEMP_SPACE}°C|${both((x) => x * 1.8 + 32)}${TEMP_SPACE}°F}`;
 }
+const TEMP_N = '\u2212?\\d+(?:\\.\\d+)?';
+const TEMP_PAIR = new RegExp(`\\{(${TEMP_N}(?: to ${TEMP_N})?${TEMP_SPACE}°C)\\|(${TEMP_N}(?: to ${TEMP_N})?${TEMP_SPACE}°F)\\}`, 'g');
+/** A row's words as markup: escaped, each temperature as its two spans. */
+const wordsHtml = (text: string): string => esc(text).replace(TEMP_PAIR, '<span class="ls-c">$1</span><span class="ls-f">$2</span>');
+/** A row's words where no markup is drawn (a section's closed line, the index's fact): each temperature in °C. */
+export const listPlain = (text: string): string => text.replace(TEMP_PAIR, '$1');
 
 /** What the page knows that a row needs: Kew's life form as the page draws it, and whether the page has a wild photograph. */
 export interface ListPage { lifeform: string | null; wildPhoto: boolean }
 
+const wholeWordOf = (phrase: string, word: string): boolean => new RegExp(`(^|[^\\p{L}])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}])`, 'iu').test(phrase);
+
 /**
- * "What it grows on" as the page draws it: the section's lines, its closed line, the index's fact and its foot. Null:
- * the page has no kind, and draws no section and no row in the index. The page adds only the wild photograph at the
- * section's head.
+ * A row as markup, drawn by the species page's server and put in place by the page's one `{@html}` of its spot, so the
+ * page's script carries no source's words and does not grow with a source (the ceiling on its first download). Every
+ * row is a div of a dt and a dd, as the rows of the page's own fact lists are: the label, the value and the credit as
+ * the reviewer's board 31 draws them. In a spot that is one of the page's lists (`IN_A_LIST`) the rows stand in that
+ * list; in any other, `listSpots` puts them in a list of their own (`dl.ls`). Their styles are a few rules in a
+ * stylesheet the species page alone imports (`[data-ls]`, `.ls`, `.ls-cr`, `.ls-asked`: src/lib/ui/lists.css), since
+ * the page's own stylesheet is scoped to markup the page draws, and neither styles nor a class written on each element
+ * would fit the reviewer's budget of 600 bytes a row (EIVE's row is 592 to 597 bytes as it is).
+ */
+export function listRowHtml(r: ListRow, page: ListPage = { lifeform: null, wildPhoto: false }): string {
+  const id = `ls-${esc(r.id)}`, credit = creditHtml(r);
+  if (r.form === 'under') {
+    // Inside a row the page draws itself. Each of the source's words a whole word of the other's phrase: not said twice.
+    const kew = page.lifeform?.trim() ?? '';
+    const said = `${esc(r.text)}<span class="ls-cr"> · ${credit}</span>`;
+    if (!kew) return `<span id="${id}">${said}</span>`;
+    const words = r.text.split(/, | and /).filter(Boolean);
+    if (words.every((w) => wholeWordOf(kew, w))) return `<span id="${id}" class="ls-cr"> · also ${credit}</span>`;
+    return `<br><span id="${id}">${said}</span>`;
+  }
+  const open = `<div id="${id}" data-ls="${r.state}"><dt>${esc(r.label)}</dt><dd>`;
+  if (r.form === 'figures') {
+    const figures = r.text.split('|').map((f) => f.split('=')).filter((f) => f.length === 3).map(([name, value, note]) => `<li>${esc(name)}<b>${esc(value)}</b>${esc(note)}</li>`).join('');
+    return `${open}<ul>${figures}</ul><span class="ls-cr">${credit}</span></dd></div>`;
+  }
+  return `${open}${wordsHtml(r.text)}<span class="ls-cr"> · ${credit}</span></dd></div>`;
+}
+
+/** A spot that is no list of the page's own holds its rows in a list of its own. */
+const inList = (rows: string): string => (rows ? `<dl class="ls">${rows}</dl>` : '');
+
+/**
+ * "Lists asked for this page" (reply 11, part 5): for every source the read shows, the page's state, said once and in
+ * one closed list, so no row says "not listed" on fifty thousand pages and no state is taken for another (rule 2). One
+ * line a source, from its card.
+ */
+export function askedLines(s: ListShown | null, drawn: ListDrawn = LIST_SECTIONS): Array<{ id: string; name: string; says: string; state: ListState }> {
+  if (!s) return [];
+  return cardsShown(s.cards, s.now, drawn).map((card) => {
+    const { state, why } = listState(s.entries, card.id);
+    let says: string;
+    if (state === 'taken') says = 'taken';
+    else if (state === 'none') says = 'no entry';
+    else if (state === 'quiet') says = card.asked?.quiet ?? 'listed, with nothing that draws a line';
+    else if (state === 'not-matched') says = `name not matched${why && LIST_WHY[why] ? `: ${LIST_WHY[why]}` : ''}`;
+    else if (!s.entries) says = 'not asked: the page joined after the lists were read';
+    else if (why === NOT_ASKED.outside) says = `not asked: ${card.asked?.covers ?? 'the page is outside what the list covers'}`;
+    else says = `not asked${why && LIST_WHY[why] ? `: ${LIST_WHY[why]}` : ''}`;
+    return { id: card.id, name: card.asked?.name ?? `${card.label} · ${card.credit}`, says, state };
+  });
+}
+export function askedHtml(sets: ReadonlyArray<ListShown | null>, drawn: ListDrawn = LIST_SECTIONS): string {
+  const lines = sets.flatMap((s) => askedLines(s, drawn));
+  if (!lines.length) return '';
+  const days = [...new Set(sets.filter((s): s is ListShown => !!s && cardsShown(s.cards, s.now, drawn).length > 0).map((s) => listDayWords(s.now.day)))];
+  return `<details id="ls-asked" class="ls-asked"><summary>Lists asked for this page</summary><table><tbody>${lines.map((l) => `<tr data-ls="${l.state}"><th scope="row">${esc(l.name)}</th><td>${esc(l.says)}</td></tr>`).join('')}</tbody></table>`
+    + `<p class="ls-cr">Read ${esc(days.join(' and '))}. Each list’s version and licence, and what each of these words means, are on <a href="/about/data#lists">the data page</a>.</p></details>`;
+}
+
+/**
+ * "What it grows on" as the page draws it (reply 11, part 6): the lines, the closed line, the index's fact and the
+ * foot. Null: no section and no row in the index. The page adds only the wild photograph at the section's head.
  */
 export interface ListGround { html: string; closed: string; index: string; foot: string }
 /**
  * Whether a wild photograph alone opens "What it grows on". False by the coordinator's ruling of 17 December 2026 (a
- * photograph alone opens no section and no index row); the question is with the reviewer.
+ * photograph alone opens no section and no index row); the reviewer is asked, since reply 11's part 6 reads either way.
  */
 export const GROUND_PHOTO_ALONE = false;
 
-/**
- * What the species page draws in each of its spots: the markup for the spot's one `{@html}`, '' where the page draws
- * no element there; for "What it grows on" its four parts, or null.
- */
+/** What the species page draws in each of its spots: '' or null where it draws no element. */
 export interface ListSpots { what: string; wild: string; life: string; traits: string; cold: string; names: string; asked: string; ground: ListGround | null }
 
-/**
- * Every spot of a page. This is the interface alone: `what` and `wild` are what the page draws today, and every other
- * spot is empty whatever `page`, `drawn` and `photoAlone` are. Round 297 fills them, by these names and shapes.
- */
 export function listSpots(sets: ReadonlyArray<ListShown | null>, page: ListPage, drawn: ListDrawn = LIST_SECTIONS, photoAlone: boolean = GROUND_PHOTO_ALONE): ListSpots {
-  void page; void photoAlone;
   const out: ListSpots = { what: '', wild: '', life: '', traits: '', cold: '', names: '', asked: '', ground: null };
-  for (const s of sets) for (const r of listRows(s, drawn)) if (r.section === 'what' || r.section === 'wild') out[r.section] += listRowHtml(r);
+  const ground: ListRow[] = [];
+  for (const s of sets) for (const r of listRows(s, drawn)) {
+    if (r.section === 'ground') ground.push(r);
+    else if (r.section !== 'asked') out[r.section] += listRowHtml(r, page);
+  }
+  for (const s of ['wild', 'cold'] as const) if (!IN_A_LIST.has(s)) out[s] = inList(out[s]);
+  if (drawn.asked === 'drawn') out.asked = askedHtml(sets, drawn);
+  // The kinds of "What it grows on" are the rows of that section and the page's wild photograph. Wave 3 adds the
+  // kinds' own closed lines and reasons; a list's row here says itself.
+  if (ground.length || (page.wildPhoto && photoAlone)) {
+    const first = ground[0];
+    out.ground = {
+      html: inList(ground.map((r) => listRowHtml(r, page)).join('')),
+      closed: first ? listPlain(first.text) : '',
+      index: first ? listPlain(first.text) : '',
+      foot: page.wildPhoto ? '' : 'Not found for this species: a wild photograph.'
+    };
+  }
   return out;
 }
 
-/** Round 291's call: the two spots the page draws today; '' where a spot has no row. */
+/** Round 291's call: the two spots the page on main draws. */
 export function listsHtml(sets: ReadonlyArray<ListShown | null>): { what: string; wild: string } {
   const { what, wild } = listSpots(sets, { lifeform: null, wildPhoto: false });
   return { what, wild };
 }
 
+/** Reply 11's budget: no row over 600 bytes of markup, one page's new rows together under 3,000. */
+export const LIST_BUDGET = { row: 600, page: 3000 } as const;
+
 /** /about/data's rows for the sources the served read shows: generated from the same cards the page draws by (rule 5). */
-export interface ListTableRow { id: string; part: string; source: string; licence: string; licenceUrl: string | null }
+export interface ListTableRow {
+  id: string; name: string; part: string; source: string; licence: string; licenceUrl: string | null;
+  /** The source's fixed tables of terms (round 297); none where it has none. */
+  terms: readonly ListTerms[];
+  /** What is not shown from the source and why, and where its words come from (round 297); none where the card says none. */
+  notes: readonly string[];
+}
 export function listTable(sets: ReadonlyArray<{ cards: readonly ListCard[]; now: ListNow } | null>): ListTableRow[] {
   const out: ListTableRow[] = [];
   for (const s of sets) {
     if (!s) continue;
     for (const c of cardsShown(s.cards, s.now)) {
-      out.push({ id: c.id, part: `${c.part} (on the species page, joined when the page is served: in no species file)`, source: `${c.source}, ${c.version}; read ${listDayWords(s.now.day)}`, licence: c.licence, licenceUrl: c.licenceUrl ?? null });
+      out.push({ id: c.id, name: c.name, part: `${c.part} (on the species page, joined when the page is served: in no species file)`, source: `${c.source}, ${c.version}; read ${listDayWords(s.now.day)}`, licence: c.licence, licenceUrl: c.licenceUrl ?? null, terms: c.terms ?? [], notes: c.notes ?? [] });
     }
   }
   return out;

@@ -1,10 +1,29 @@
-/*
- * The list sources' rows on a species page (round 297's interface; the reviewer's reply 11 of 17 December 2026): the
- * classes lists.ts draws (ls-row, ls-lab, ls-cr, ls-fig, ls-asked, ls-c, ls-f), styled here and nowhere else: not in
- * theme.css (r268b's global list) and not in the species page's scoped styles. Made empty in round 305, which imports
- * it from the species page; the DATA-1 session fills it in round 297.
- *
- * "How cold it gets"'s line holds both units (ls-c and ls-f); its wrapper carries the reader's unit as
- * `data-units="metric"` or `data-units="us"` (src/routes/species/[slug]/+page.svelte, `.spotcold`), set on the server
- * from the reader's cookie as the four figures are.
- */
+/* Round 297: the list sources' rows on a species page, drawn by its server (src/lib/dossier/lists.ts) and put in place
+   by the page's {@html}, so the page's own scoped stylesheet does not reach them. The species page imports this file and
+   no other page does: a rule in the site's stylesheet would be sent with every page of the site (the coordinator's
+   ruling of 17 December 2026). The reviewer's board 31: a small label, the value, the credit in the third ink; small
+   figures for a scale; a closed list at the foot of "The record". */
+/* A row is a div of a dt and a dd, as the rows of the page's fact lists are, and is known by its data-ls (the state it
+   says): a class on each would not fit the reviewer's budget of 600 bytes a row. In a spot that is no list of the
+   page's own the rows stand in dl.ls. */
+.ls { margin: 0; }
+[data-ls] { padding: 8px 0; border-top: 1px solid var(--rule); overflow-wrap: anywhere; break-inside: avoid; }
+[data-ls] dt { font-size: var(--fs-sm); color: var(--ink3); }
+[data-ls] dd { margin: 2px 0 0; font-size: var(--fs-md); }
+.ls-cr { font-size: var(--fs-sm); color: var(--ink3); }
+.ls-cr a { color: inherit; }
+[data-ls] ul { list-style: none; margin: 6px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 8px; }
+[data-ls] li { border: 1px solid var(--rule); border-radius: 8px; padding: 6px 8px; font-size: var(--fs-xs); line-height: 1.35; color: var(--ink3); }
+[data-ls] li b { display: block; font-size: var(--fs-lg); line-height: 1.25; color: var(--ink); }
+.ls-asked { margin-top: 12px; font-size: var(--fs-sm); }
+.ls-asked summary { cursor: pointer; font-weight: 600; padding: 11px 0; }
+.ls-asked table { width: 100%; border-collapse: collapse; margin: 0 0 6px; }
+.ls-asked tr { border-top: 1px solid var(--rule); }
+.ls-asked th { width: 46%; padding: 6px 12px 6px 0; text-align: left; font-weight: 400; vertical-align: top; }
+.ls-asked td { padding: 6px 0; color: var(--ink2); vertical-align: top; }
+/* A temperature is in the markup in both units, each figure made by the build (`listTemp`). The page's wrapper of the
+   spot says the reader's unit (data-units="us" or "metric", the units' own words); without it, and before the page's
+   script runs, the line reads in °C, as the four figures above it do. */
+.ls-f { display: none; }
+[data-units='us'] .ls-c { display: none; }
+[data-units='us'] .ls-f { display: inline; }

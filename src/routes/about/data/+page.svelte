@@ -64,6 +64,23 @@
       </tbody>
     </table>
     </div>
+    <!-- Round 297: the states a page can be in for a list (what the species page's "Lists asked for this page" says, once the page draws it), and each list's own notes: what is not shown from it and why, where its words come from. From the same cards as the rows above; nothing where the served read shows no list. -->
+    {#if data.lists.length}
+    <div id="lists">
+    <p>Some of these are lists of plants, read whole and matched to pages by name. {#if data.listsAsked}A species page says, in "Lists asked for this page" at the foot of "The record", what each list gave it.{:else}For each list a species page is in one of four states.{/if} <b>Taken</b>: the list holds the plant and the page shows what it states. <b>No entry</b>: the list was read and holds no row of the plant's names; that is not a statement about the plant, and the page draws nothing for it. <b>Name not matched</b>: a row of the list may mean this plant, under a name the site's name rule does not take, so nothing is read from it. <b>Not asked</b>: the page is outside what the list covers, has no Kew name to match by, or joined after the list was read. A list may also hold a plant and state of it only what the page does not draw{#if data.listsAsked}; the line then says so{/if}.</p>
+    {#each data.lists as r (r.id)}{#each r.notes as note, i (i)}<p id="ls-note-{r.id}-{i}"><b>{r.name}.</b> {note}</p>{/each}{/each}
+    </div>
+    {/if}
+    <!-- Round 297: the fixed tables by which a list source's codes, or its terms in another language, are said on a species page, printed from the same cards as the rows above; none where the served read shows no such source. -->
+    {#each data.lists as r (r.id)}{#each r.terms as t, i (t.title)}
+    <div class="tablewrap">
+    <table class="terms" id="ls-terms-{r.id}-{i}">
+      <caption>{t.title}</caption>
+      <thead><tr><th>{t.head[0]}</th><th>{t.head[1]}</th></tr></thead>
+      <tbody>{#each t.rows as [term, said] (term)}<tr><td>{term}</td><td>{said}</td></tr>{/each}</tbody>
+    </table>
+    </div>
+    {/each}{/each}
     <p>The habitat climates, map markers, seasons, cold floors, hardiness zones, climate classes and nearest climates are worked out by the build from these sources, by the rules on <a href="/about/how">How it is made</a>. The site states no licence of its own for them. The build's export, which packages a built reference as a dataset, releases them under CC BY-NC 4.0: they rest partly on CC BY-NC records, and the author decided so in writing on 6 December 2026. A copy is deposited in Zenodo under those terms (<a href="#deposit">How to cite it</a>). Each part above keeps its own licence.</p>
   </section>
 
@@ -120,6 +137,7 @@
   table { border-collapse: collapse; width: 100%; font-size: var(--fs-md); }
   th, td { text-align: left; vertical-align: top; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--rule); }
   thead th { font-weight: 600; border-bottom: 1px solid var(--ink); }
+  caption { text-align: left; font-weight: 600; padding: 4px 0; }
   @media (max-width: 520px) {
     /* A phone reads the table as stacked rows: each part a block, its source and licence under it. */
     thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

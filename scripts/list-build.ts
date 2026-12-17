@@ -49,7 +49,7 @@ for (const d of ds) {
   const l = isGround(d.card.id) ? ground!.loaded.find((x) => x.id === d.card.id)! : await loadSource(d, bulk, kew, index, places);
   loaded.push(l);
   const c = l.count;
-  const line = `${d.card.id}: ${n(c.rows)} rows, ${n(c.names)} names; taken ${n(c.taken)}, none ${n(c.none)}, not matched ${n(c.notMatched)}${c.notWorded ? ` (${n(c.notWorded)} of them matched and not worded)` : ''}, not asked ${n(c.notAsked)}`;
+  const line = `${d.card.id}: ${n(c.rows)} rows, ${n(c.names)} names; taken ${n(c.taken)}, none ${n(c.none)}, not matched ${n(c.notMatched)}${c.notWorded ? ` (${n(c.notWorded)} of them matched and not worded)` : ''}, not asked ${n(c.notAsked)}${c.heldOutside ? ` (${n(c.heldOutside)} of them held by the source, which is shown only for the pages it covers)` : ''}${c.quiet ? `; held by the source and not drawn ${n(c.quiet)}` : ''}`;
   console.log(`list-build: ${line}`);
   report.push(`## ${d.card.label} (${d.card.credit}, ${d.card.version})`, '', `- ${line}.`, `- Names taken: ${n(c.how.ipni)} by IPNI number, ${n(c.how.exact)} by the exact name, ${n(c.how.author)} by the name with Kew's author, ${n(c.how.homotypic)} by a homotypic synonym.`, `- Names not taken: ${Object.entries(c.refused).sort((a, b) => b[1] - a[1]).map(([w, x]) => `${n(x)} ${w}`).join('; ') || 'none'}.`, '');
   writeFileSync(join(out, `${d.card.id}-refused.tsv`), ['name\twhy\tdetail', ...l.refusedNames.map((r) => [r.name, r.why, r.detail].map((x) => x.replace(/[\t\r\n]+/g, ' ')).join('\t'))].join('\n') + '\n');

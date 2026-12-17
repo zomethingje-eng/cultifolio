@@ -11,7 +11,7 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { cardFaults, LIST_SETS_READ, LIST_SHARDS, listNowPath, listShardOf, listShardPath, type ListCard, type ListEntry, type ListNow, type ListSet, type ListShard } from '../../src/lib/dossier/lists';
+import { cardFaults, LIST_SETS_READ, LIST_SHARDS, NOT_ASKED, NOT_MATCHED, listNowPath, listShardOf, listShardPath, type ListCard, type ListEntry, type ListNow, type ListSet, type ListShard } from '../../src/lib/dossier/lists';
 import { col, guard, matchRow, parseDelimited, readText, type How, type KewAll, type Places, type Row } from './list-lib';
 
 /** A page as the loader needs it: its key ("k" and Kew's number where Kew holds the species), and what a scope may read. */
@@ -22,12 +22,26 @@ export interface ListReader {
   id: string;
   /** The folder under <bulk>/data1 that holds the card's files. */
   folder: string;
-  /** What the source covers, where it says: a page outside it is "not asked", never "none". */
-  scope?: { words: string; has(e: PageEntry, places: Places | undefined): boolean };
+  /**
+   * What the source covers, where it says: a page outside it is "not asked", never "none". `strict` (round 297): the
+   * source is shown only for the pages it covers, so a page outside is not asked even where the source holds a row of
+   * it (EIVE's values, drawn only where Kew gives the plant as native in Europe).
+   */
+  scope?: { words: string; strict?: boolean; has(e: PageEntry, places: Places | undefined): boolean };
   /** The file as rows: a name, the author or IPNI number where the file gives one, and the fact as the file writes it. */
   rows(dir: string): Row[] | Promise<Row[]>;
-  /** How a page's facts are worded on its row. Null: these facts are not worded (a code the reader has no words for), and the page takes nothing. */
-  word(facts: readonly string[]): string | null;
+  /**
+   * Round 297: true where the source states of a page only what the card leaves undrawn (its default class, such as
+   * "free-standing"). The page is stored as 2: held by the source, nothing drawn; never as none or not matched.
+   */
+  quiet?(facts: readonly string[]): boolean;
+  /**
+   * How a page's facts are worded. A string: the row's words. Several strings: the parts of the entry, one a row or a
+   * part of a row as the card's rows say ('' for a part the page has none of). Null: these facts are not worded (a code
+   * the reader has no words for), and the page takes nothing. A number: the page takes nothing, for that reason
+   * (`NOT_MATCHED`, src/lib/dossier/lists.ts).
+   */
+  word(facts: readonly string[]): string | readonly string[] | number | null;
 }
 
 export interface Description { card: ListCard; reader: ListReader }
@@ -73,13 +87,17 @@ export function describe(cards: readonly ListCard[], readers: readonly ListReade
 
 export interface Loaded {
   id: string;
-  /** The pages with an entry: the words taken, 0 (not matched) or 1 (not asked). A page with none has no entry. */
+  /** The pages with an entry: the words taken, 2 (held, nothing drawn), or why it is not matched or not asked (`LIST_WHY`; 0 where no reason is kept). A page with none has no entry. */
   entries: Map<string, ListEntry>;
   count: {
     rows: number; names: number; how: Record<How, number>; refused: Record<string, number>;
     taken: number; none: number; notMatched: number; notAsked: number;
     /** Pages whose rows matched and whose facts the reader does not word: stored as not matched, never as none. */
     notWorded: number;
+    /** Pages the source holds and states only what the card leaves undrawn (round 297): stored as 2, not among the four. */
+    quiet: number;
+    /** Pages the source holds and is not asked of, since it is shown only for the pages it covers (a strict scope; round 297). Among the not asked. */
+    heldOutside: number;
   };
   /** Each name not taken, once, and why (the build's report; "not matched, and why"). */
   refusedNames: Array<{ name: string; why: string; detail: string }>;
@@ -93,7 +111,7 @@ export function loadRows(d: Description, rows: readonly Row[], k: KewAll, index:
   const refused: Record<string, number> = {};
   const refusedNames: Loaded['refusedNames'] = [];
   const facts = new Map<string, string[]>();
-  const near = new Set<string>();
+  const near = new Map<string, number>();
   const seen = new Map<string, ReturnType<typeof matchRow>>();
   for (const r of rows) {
     const nk = `${r.ipni ?? ''}\u0000${r.name}\u0000${r.author ?? ''}`;
@@ -107,7 +125,8 @@ export function loadRows(d: Description, rows: readonly Row[], k: KewAll, index:
         refusedNames.push({ name: `${r.name}${r.author ? ` ${r.author}` : ''}`, why: m.why, detail: m.detail });
         // The pages the name might have meant are not matched. `m.own` (the one page that holds the name as its own
         // accepted name) is among them: the looser rule is not the loader's.
-        for (const p of m.near) near.add(p);
+        const why = m.why === 'the name fits two species' ? NOT_MATCHED.twoSpecies : m.why === 'a heterotypic synonym' ? NOT_MATCHED.synonym : 0;
+        for (const p of m.near) if (!near.get(p)) near.set(p, why);
       }
     }
     if (m.key === null) continue;
@@ -116,17 +135,23 @@ export function loadRows(d: Description, rows: readonly Row[], k: KewAll, index:
     facts.set(m.key, f);
   }
   const entries = new Map<string, ListEntry>();
-  const count = { rows: rows.length, names: seen.size, how, refused, taken: 0, none: 0, notMatched: 0, notAsked: 0, notWorded: 0 };
+  const count = { rows: rows.length, names: seen.size, how, refused, taken: 0, none: 0, notMatched: 0, notAsked: 0, notWorded: 0, quiet: 0, heldOutside: 0 };
   for (const e of index) {
     const f = facts.get(e.key);
+    const outside = !!d.reader.scope && e.key.startsWith('k') && !d.reader.scope.has(e, places.get(e.key.slice(1)));
+    // A source shown only for the pages it covers (`strict`) is not asked of another page, whatever it holds of it.
+    if (outside && d.reader.scope!.strict) { entries.set(e.key, NOT_ASKED.outside); count.notAsked++; if (f?.length) count.heldOutside++; continue; }
     if (f?.length) {
+      if (d.reader.quiet?.(f)) { entries.set(e.key, 2); count.quiet++; continue; }
       const words = d.reader.word(f);
-      if (words) { entries.set(e.key, words); count.taken++; } else { entries.set(e.key, 0); count.notWorded++; count.notMatched++; }
+      const entry = typeof words === 'string' ? words : Array.isArray(words) ? words.join('\n') : '';
+      if (entry.replace(/\n/g, '')) { entries.set(e.key, entry); count.taken++; }
+      else { entries.set(e.key, typeof words === 'number' ? words : NOT_MATCHED.notWorded); count.notWorded++; count.notMatched++; }
       continue;
     }
-    if (near.has(e.key)) { entries.set(e.key, 0); count.notMatched++; continue; }
-    if (!e.key.startsWith('k')) { entries.set(e.key, 1); count.notAsked++; continue; }
-    if (d.reader.scope && !d.reader.scope.has(e, places.get(e.key.slice(1)))) { entries.set(e.key, 1); count.notAsked++; continue; }
+    if (near.has(e.key)) { entries.set(e.key, near.get(e.key)!); count.notMatched++; continue; }
+    if (!e.key.startsWith('k')) { entries.set(e.key, NOT_ASKED.noKewName); count.notAsked++; continue; }
+    if (outside) { entries.set(e.key, NOT_ASKED.outside); count.notAsked++; continue; }
     count.none++;
   }
   return { id: d.card.id, entries, count, refusedNames };

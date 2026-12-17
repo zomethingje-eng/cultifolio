@@ -21,7 +21,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { cardFaults, cardsShown, isListNow, isListShard, listReader, listRowHtml, listRows, listsHtml, listShardOf, listShardPath, listNowPath, listState, listTable, LIST_SETS_READ, type ListCard, type ListEntry, type ListNow, type ListShard, type ListShown } from '$dossier/lists';
+import { cardFaults, cardsShown, isListNow, isListShard, listReader, listRowHtml, listRows, listsHtml, listShardOf, listShardPath, listNowPath, listState, listTable, LIST_SETS_READ, type ListCard, type ListEntry, type ListNow, type ListShard, type ListShown, LIST_SECTIONS_ALL } from '$dossier/lists';
 
 const card = (o: Partial<ListCard> = {}): ListCard => ({
   id: 'test-class', shown: true, set: 'open', section: 'what', label: 'Class', name: 'Testus et al. 2020', part: 'The class', source: 'Testus et al. 2020, a made-up source', credit: 'Testus et al. 2020',
@@ -66,7 +66,7 @@ describe('r291b 2: the four states on the page', () => {
     expect(listState(null, 'a')).toEqual({ state: 'not-asked' });
   });
   it('an entry of a shape the code does not know is never a fact and never none', () => {
-    // Round 297 gave 2 a meaning (held by the source, nothing drawn: r297d 1); 3 has none.
+    // Round 297 gave 2 a meaning (held by the source, nothing drawn: r297b 2); 3 has none.
     for (const odd of [3, '', true, null, { x: 1 }, ['A']]) expect(listState({ a: odd as never }, 'a').state, JSON.stringify(odd)).toBe('not-asked');
     // A source id that is a property of every object is not read from the prototype.
     expect(listState({}, 'constructor')).toEqual({ state: 'none' });
@@ -95,17 +95,19 @@ describe('r291b 3: the row', () => {
   it('a row of the fact list: the label, what the source states, the credit with its version, licence and the day read', () => {
     const [r] = listRows(shown({ 'test-class': 'physiological (PD)' }, { url: 'https://example.org/testus-2020' }));
     const html = listRowHtml(r);
-    expect(html).toMatch(/^<div id="ls-test-class" class="lsrow" data-ls="taken"><dt>Class<\/dt><dd>physiological \(PD\)<span class="lscr"[^>]*> · /);
+    expect(html).toMatch(/^<div id="ls-test-class" data-ls="taken"><dt>Class<\/dt><dd>physiological \(PD\)<span class="ls-cr"> · /);
     expect(html).toContain('<a href="https://example.org/testus-2020" rel="noopener">Testus et al. 2020</a>, version 2, CC BY 4.0; read 17 December 2026</span></dd></div>');
   });
-  it('a line of "Where it grows wild"', () => {
+  it('a row of "Where it grows wild": the label, the value and the credit, as the fact list\'s rows are built (round 297, the reviewer\'s reply 11)', () => {
     const [r] = listRows(shown({ 'test-class': 'in 3 regions' }, { section: 'wild', label: 'Naturalised' }));
     const html = listRowHtml(r);
-    expect(html).toMatch(/^<p id="ls-test-class" class="lsline" data-ls="taken"[^>]*><b>Naturalised:<\/b> in 3 regions\. <span class="lscr"[^>]*>Testus et al\. 2020, version 2, CC BY 4\.0; read 17 December 2026<\/span><\/p>$/);
+    expect(html).toBe('<div id="ls-test-class" data-ls="taken"><dt>Naturalised</dt><dd>in 3 regions<span class="ls-cr"> · Testus et al. 2020, version 2, CC BY 4.0; read 17 December 2026</span></dd></div>');
+    // The spot is no list of the page's own, so its rows stand in one.
+    expect(listsHtml([shown({ 'test-class': 'in 3 regions' }, { section: 'wild', label: 'Naturalised' })]).wild).toBe(`<dl class="ls">${html}</dl>`);
   });
   it('every word is escaped: markup in a fact, a label, a credit, a version or a licence is drawn as text', () => {
     const bad = '<img src=x onerror="alert(1)">';
-    const [r] = listRows(shown({ 'test-class': bad }, { label: bad, credit: `"${bad}`, version: bad, licence: bad, url: 'https://example.org/a?b=1&c=2' }, { sources: [{ id: 'test-class', version: bad }] }));
+    const [r] = listRows(shown({ 'test-class': bad }, { label: bad, credit: `"${bad}`, version: bad, licence: `CC BY 4.0 ${bad}`, url: 'https://example.org/a?b=1&c=2' }, { sources: [{ id: 'test-class', version: bad }] }));
     const html = listRowHtml(r);
     expect(html).not.toContain('<img');
     expect(html).not.toContain('onerror="');
@@ -128,7 +130,7 @@ describe('r291b 4: /about/data\'s rows are the cards the page draws by', () => {
     const cards = [card({ licenceUrl: 'https://creativecommons.org/licenses/by/4.0/' }), card({ id: 'hidden', shown: false }), card({ id: 'gone' })];
     const n = now({ sources: [{ id: 'test-class', version: 'version 2' }, { id: 'hidden', version: 'version 2' }] });
     const rows = listTable([{ cards, now: n }]);
-    expect(rows).toEqual([{ id: 'test-class', part: 'The class (on the species page, joined when the page is served: in no species file)', source: 'Testus et al. 2020, a made-up source, version 2; read 17 December 2026', licence: 'CC BY 4.0', licenceUrl: 'https://creativecommons.org/licenses/by/4.0/' }]);
+    expect(rows).toEqual([{ id: 'test-class', part: 'The class (on the species page, joined when the page is served: in no species file)', source: 'Testus et al. 2020, a made-up source, version 2; read 17 December 2026', name: 'Testus et al. 2020', licence: 'CC BY 4.0', licenceUrl: 'https://creativecommons.org/licenses/by/4.0/', terms: [], notes: [] }]);
     // The same cards, and no other, are the ones a page draws.
     expect(rows.map((r) => r.id)).toEqual(cardsShown(cards, n).map((c) => c.id));
     expect(listTable([null])).toEqual([]);
@@ -176,9 +178,10 @@ describe('r291b 6: the fixture\'s source', () => {
   const f = JSON.parse(readFileSync('fixtures/lists.json', 'utf8')) as { _note: string; cards: ListCard[]; now: ListNow; pages: Record<string, Record<string, ListEntry>> };
   it('is made up and says so, and is sound', () => {
     expect(f._note).toContain('made up for the tests');
-    for (const c of f.cards) { expect(cardFaults(c), c.id).toEqual([]); expect(c.source).toContain('made-up'); }
+    // Round 297: sound with every spot drawn; two of them stand in spots the page does not draw yet (r297b 6).
+    for (const c of f.cards) { expect(cardFaults(c, LIST_SECTIONS_ALL), c.id).toEqual([]); expect(c.source).toContain('made-up'); }
     expect(isListNow(f.now, 'open')).toBe(true);
-    expect(cardsShown(f.cards, f.now).map((c) => c.id)).toEqual(['test-dormancy', 'test-naturalised']);
+    expect(cardsShown(f.cards, f.now).map((c) => c.id)).toEqual(['test-dormancy', 'test-naturalised', 'test-form', 'test-values', 'test-range']);
   });
   it('holds a page of each state', () => {
     const state = (key: string) => listState(f.pages[key] ?? null, 'test-dormancy').state;

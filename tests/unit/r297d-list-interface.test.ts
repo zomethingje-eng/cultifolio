@@ -13,6 +13,9 @@
  *
  * On 27396b7d (main before this commit): 1's first test PASSED, as it must; the others cannot pass (they import what
  * the commit adds).
+ *
+ * Round 297 fills the spots: 3's last test and 4 say what holds from then (the switch opens a section of no lines; the
+ * seven sources' cards, none shown).
  */
 import { describe, it, expect } from 'vitest';
 import * as lists from '$dossier/lists';
@@ -69,7 +72,8 @@ describe('r297d 2: the spots of the page', () => {
   });
   it('a card shown in a spot not drawn is not sound: on no page and no About page; unshown, or once the spot is drawn, it is', () => {
     for (const section of ['life', 'traits', 'cold', 'names', 'ground'] as const) {
-      const c = card({ section });
+      // Round 297: the inside of the page's own Life form row takes a row of the form "under" and no other.
+      const c = section === 'life' ? card({ section, rows: [{ section, label: 'Class', form: 'under' }] }) : card({ section });
       expect(cardFaults(c), section).toEqual([`shown in "${section}", which the page does not draw yet`]);
       expect(cardFaults({ ...c, shown: false }), section).toEqual([]);
       expect(cardsShown([c], nowOf([c])), section).toEqual([]);
@@ -101,20 +105,21 @@ describe('r297d 3: what the page asks for', () => {
     const s = lists.listSpots([page(cards, entries)], { lifeform: null, wildPhoto: false });
     expect(listsHtml([page(cards, entries)])).toEqual({ what: s.what, wild: s.wild });
   });
-  it('a wild photograph alone opens no "What it grows on": the switch is off, and the interface draws none in any case', () => {
+  it('a wild photograph alone opens no "What it grows on": the switch is off; on, it opens a section of no lines', () => {
     expect(lists.GROUND_PHOTO_ALONE).toBe(false);
-    expect(lists.listSpots([page(cards, entries)], { lifeform: null, wildPhoto: true }, lists.LIST_SECTIONS_ALL, true).ground).toBeNull();
+    expect(lists.listSpots([page(cards, entries)], { lifeform: null, wildPhoto: true }, lists.LIST_SECTIONS_ALL).ground).toBeNull();
+    expect(lists.listSpots([page(cards, entries)], { lifeform: null, wildPhoto: true }, lists.LIST_SECTIONS_ALL, true).ground).toEqual({ html: '', closed: '', index: '', foot: '' });
   });
 });
 
 describe('r297d 4: the UX-4 hand-off\'s file of its own', () => {
-  // Round 301 fills it: the four maps' cards, none shown, and their readers (by place), each joined once.
-  it('joined to the cards and the readers, once each', () => {
+  // Round 301 fills it: the four maps' cards, none shown, and their readers (by place), joined after round 297's seven.
+  it('joined to the cards and the readers after round 297\'s seven, once each', () => {
     const ux4 = ['soil-temperature', 'rock-usgs', 'rock-egdi', 'rock-ultramafic'];
     expect(LIST_CARDS_UX4.map((c) => c.id)).toEqual(ux4);
     expect(LIST_READERS_UX4.map((r) => r.id)).toEqual(ux4);
-    expect(LIST_CARDS.map((c) => c.id)).toEqual(['seed-dormancy', ...ux4]);
-    expect(LIST_READERS.map((r) => r.id)).toEqual(['seed-dormancy', ...ux4]);
+    expect(LIST_CARDS.map((c) => c.id)).toEqual(['growth-form', 'storage-organ', 'seed-dormancy', 'grin-uses', 'brazil-flora', 'glonaf', 'eive', ...ux4]);
+    expect(LIST_READERS.map((r) => r.id).sort()).toEqual(LIST_CARDS.map((c) => c.id).sort());
     expect(LIST_CARDS.filter((c) => c.shown)).toEqual([]);
   });
 });

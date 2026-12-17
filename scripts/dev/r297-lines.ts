@@ -1,0 +1,159 @@
+/**
+ * Round 297: the list sources' rows as they would read on real pages, from a trial build's shards: for the owner's and
+ * the reviewer's read of the lines (the data hand-off's send-back 3; the reviewer's reply 11) and for the reviewer's
+ * budget (no row over 600 bytes of markup, one page's rows together under 3,000).
+ *
+ *   npx tsx scripts/dev/r297-lines.ts <out dir of scripts/list-build.ts> <corpus dir: static/s/v3> [--pages "Name one,Name two"] [--md <file>] [--bulk <bulk dir>]
+ *
+ * It reads <out>/s/lists/open/now.json and every shard of that read, takes every card as shown and every spot as drawn
+ * (the cards as committed show none, and the page on main draws two spots), and draws each page's rows with the page's
+ * own code (`listSpots`, src/lib/dossier/lists.ts). It prints:
+ * - each source's pages by state, with why a name is not matched or a page not asked;
+ * - each row's pages, and how many of them are among the 1,000 most grown (iNaturalist's observations in cultivation,
+ *   as scripts/dev/r290-data1-lib.ts orders them);
+ * - the budget: each row's heaviest page and the heaviest page of all, in bytes of markup, and how many are over;
+ * - for the pages named, the page with the most rows and the heaviest page: every row as words, each with its bytes,
+ *   and the page's "Lists asked for this page". For these the page's life form is read from its species file, since
+ *   the growth form is drawn inside that row.
+ * With --bulk: the terms of Flora e Funga do Brasil's file, counted by field, with those the tables have no word for,
+ * and GloNAF's regions that carry no code of one of Kew's areas.
+ * With --md the same is written as a file. Read-only but for that file. It ends with exit code 1 where a row or a page
+ * is over the budget.
+ */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { LIST_CARDS } from '../../src/lib/dossier/list-cards';
+import { BR_SUBSTRATE, BR_VEGETATION } from '../../src/lib/dossier/list-terms';
+import {
+  askedLines, isListNow, isListShard, listNowPath, listRowHtml, listRows, listShardPath, listSpots, listState, rowSpecs,
+  LIST_BUDGET, LIST_SECTIONS_ALL, LIST_WHY, type ListEntry, type ListNow, type ListPage, type ListShown
+} from '../../src/lib/dossier/lists';
+import { LIST_READERS } from '../lists/descriptions';
+
+const args = process.argv.slice(2);
+const FLAGS = ['--pages', '--md', '--bulk'];
+const flag = (name: string): string | null => { const i = args.indexOf(name); return i >= 0 ? (args[i + 1] ?? null) : null; };
+const [out, corpus] = args.filter((a: string, i: number) => !a.startsWith('--') && !FLAGS.includes(args[i - 1] ?? ''));
+if (!out || !corpus) { console.error('usage: npx tsx scripts/dev/r297-lines.ts <out dir> <corpus dir> [--pages "Name one,Name two"] [--md <file>] [--bulk <bulk dir>]'); process.exit(2); }
+const n = (x: number) => x.toLocaleString('en-GB');
+const size = (s: string) => Buffer.byteLength(s, 'utf8');
+
+const raw: unknown = JSON.parse(readFileSync(join(out, listNowPath('open')), 'utf8'));
+if (!isListNow(raw, 'open')) throw new Error('now.json is not a read of the open set');
+const now: ListNow = raw;
+type Entry = { key: string; name: string; grown?: number | null };
+const index = JSON.parse(readFileSync(join(corpus, 'index.json'), 'utf8')) as Entry[];
+const nameOf = new Map(index.map((e) => [e.key, e.name] as const));
+const keyOf = new Map(index.map((e) => [e.name.toLowerCase(), e.key] as const));
+// The 1,000 most grown, as scripts/dev/r290-data1-lib.ts's siteOf orders them.
+const top = new Set(index.filter((e) => e.grown != null).sort((a, b) => (b.grown ?? 0) - (a.grown ?? 0) || (a.name < b.name ? -1 : 1)).slice(0, 1000).map((e) => e.key));
+const cards = LIST_CARDS.map((c) => ({ ...c, shown: true }));
+const drawn = LIST_SECTIONS_ALL;
+
+const pages = new Map<string, Record<string, ListEntry>>();
+for (let i = 0; i < now.shards; i++) {
+  const s: unknown = JSON.parse(readFileSync(join(out, listShardPath('open', now.read, i.toString(16).padStart(2, '0'))), 'utf8'));
+  if (!isListShard(s, now)) throw new Error(`shard ${i} is not of the read ${now.read}`);
+  for (const [k, e] of Object.entries(s.pages)) pages.set(k, e);
+}
+const shown = (key: string): ListShown => ({ cards, now, entries: pages.get(key) ?? null });
+/** Kew's life form as the species file holds it; null where the file is not there or holds none. */
+function lifeformOf(key: string): string | null {
+  try { return (JSON.parse(readFileSync(join(corpus, `${key}.json`), 'utf8')) as { distribution?: { kew?: { lifeform?: string | null } } }).distribution?.kew?.lifeform?.trim() || null; } catch { return null; }
+}
+// For the count over every page the life form is not read (72,000 files): a phrase no source's word is a word of, so
+// the growth form's row is at its longest (its word on a line of its own under Kew's).
+const ANY: ListPage = { lifeform: '-', wildPhoto: false };
+
+const states: Record<string, Record<string, number>> = {}, topTaken: Record<string, number> = {};
+const byRow: Record<string, { pages: number; top: number; heaviest: number; heaviestKey: string; over: number }> = {};
+const byCount: Record<number, number> = {};
+let most = { key: '', rows: 0 }, heaviest = { key: '', bytes: 0 }, withRow = 0, pagesOver = 0;
+for (const [key, entries] of pages) {
+  for (const s of now.sources) {
+    const { state, why } = listState(entries, s.id);
+    const st = state === 'taken' ? 'taken' : state === 'quiet' ? 'held, not drawn' : state === 'none' ? 'no entry' : `${state === 'not-matched' ? 'name not matched' : 'not asked'}${why && LIST_WHY[why] ? `: ${LIST_WHY[why]}` : why === 20 ? ': outside what the list covers' : ''}`;
+    (states[s.id] ??= {})[st] = (states[s.id][st] ?? 0) + 1;
+    if (state === 'taken' && top.has(key)) topTaken[s.id] = (topTaken[s.id] ?? 0) + 1;
+  }
+  const rows = listRows({ cards, now, entries }, drawn);
+  byCount[rows.length] = (byCount[rows.length] ?? 0) + 1;
+  if (!rows.length) continue;
+  withRow++;
+  let total = 0;
+  for (const r of rows) {
+    const b = size(listRowHtml(r, ANY));
+    total += b;
+    const x = (byRow[r.id] ??= { pages: 0, top: 0, heaviest: 0, heaviestKey: '', over: 0 });
+    x.pages++;
+    if (top.has(key)) x.top++;
+    if (b > x.heaviest) { x.heaviest = b; x.heaviestKey = key; }
+    if (b > LIST_BUDGET.row) x.over++;
+  }
+  if (total >= LIST_BUDGET.page) pagesOver++;
+  if (rows.length > most.rows) most = { key, rows: rows.length };
+  if (total > heaviest.bytes) heaviest = { key, bytes: total };
+}
+
+/** Markup as the words a reader sees: a label, its value, its credit. */
+const asWords = (html: string) => html.replace(/<\/dt>/g, ': ').replace(/<br>/g, ' / ').replace(/<\/li>/g, '; ').replace(/<\/?b>/g, ' ').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+const SPOT: Record<string, string> = { what: 'What it is', wild: 'Where it grows wild', life: 'What it is, inside the Life form row', traits: 'Traits', cold: 'The cold section', names: 'Names & registers', ground: 'What it grows on' };
+function pageOut(key: string, why: string): string[] {
+  if (!pages.has(key)) return [`### ${nameOf.get(key) ?? key}`, '', `Not in the read (${why}).`, ''];
+  const lifeform = lifeformOf(key), page: ListPage = { lifeform, wildPhoto: false };
+  const rows = listRows(shown(key), drawn);
+  const sized = rows.map((r) => ({ r, html: listRowHtml(r, page) }));
+  const total = sized.reduce((a, x) => a + size(x.html), 0);
+  const o = [`### ${nameOf.get(key) ?? key} (${why}${top.has(key) ? '; among the 1,000 most grown' : ''})`, '', `${rows.length} rows; their markup ${n(total)} B.${lifeform ? ` Kew's life form on the page: "${lifeform}".` : ' The page has no life form from Kew.'}`, ''];
+  let at = '';
+  for (const { r, html } of sized) {
+    if (r.section !== at) { at = r.section; o.push(`In "${SPOT[at] ?? at}":`, ''); }
+    o.push(`- ${r.form === 'under' ? `Life form: ${lifeform ? `"${lifeform}" · in Kew's words ` : ''}${asWords(html)}` : asWords(html)} [${n(size(html))} B]`);
+  }
+  o.push('', 'Lists asked for this page:', '', ...askedLines(shown(key), drawn).map((l) => `- ${l.name}: ${l.says}`), '');
+  // What the page's spots hold is the rows and nothing more: a wrapper a spot, and the closed list.
+  const spots = listSpots([shown(key)], page, drawn);
+  o.push(`With the lists the spots stand in and the closed list: ${n(size(spots.what + spots.wild + spots.life + spots.traits + spots.cold + spots.names + (spots.ground?.html ?? '')))} B of rows, ${n(size(spots.asked))} B of "Lists asked for this page".`, '');
+  return o;
+}
+
+const rowIds = cards.flatMap((c) => rowSpecs(c).map((r) => c.id + (r.key ? `-${r.key}` : '')));
+const stateNames = [...new Set(Object.values(states).flatMap((s) => Object.keys(s)))].sort((a, b) => (a === 'taken' ? -1 : b === 'taken' ? 1 : a < b ? -1 : 1));
+const md: string[] = [`# The list sources' rows on real pages: the read ${now.read}`, '',
+  `Sources in the read: ${now.sources.map((s) => `${s.id} (${s.version})`).join(', ')}. ${n(pages.size)} pages in the shards; ${n(withRow)} draw at least one row.`, '',
+  '## Each source\'s pages by state', '',
+  ...now.sources.flatMap((s) => [`- ${s.id}: ${stateNames.filter((k) => states[s.id]?.[k]).map((k) => `${k} ${n(states[s.id][k])}${k === 'taken' ? ` (${n(topTaken[s.id] ?? 0)} of the 1,000 most grown)` : ''}`).join('; ')}.`]), '',
+  '## Each row', '', '| Row | Pages that draw it | Of the 1,000 most grown | Heaviest, B | On | Over 600 B |', '|---|---:|---:|---:|---|---:|',
+  ...rowIds.map((id) => { const x = byRow[id]; return x ? `| ${id} | ${n(x.pages)} | ${n(x.top)} | ${n(x.heaviest)} | ${nameOf.get(x.heaviestKey) ?? x.heaviestKey} | ${n(x.over)} |` : `| ${id} | 0 | 0 | | | 0 |`; }), '',
+  `Pages by how many rows they draw: ${Object.entries(byCount).map(([k, v]) => `${k} rows ${n(v)}`).join('; ')}.`, '',
+  `The budget: ${LIST_BUDGET.row} B a row, under ${n(LIST_BUDGET.page)} B a page. The heaviest page is ${nameOf.get(heaviest.key) ?? heaviest.key} at ${n(heaviest.bytes)} B; ${n(pagesOver)} pages are at or over the page's budget; ${n(Object.values(byRow).reduce((a, x) => a + x.over, 0))} rows are over the row's. (Counted with the growth form on a line of its own, its longest.)`, ''];
+
+const bulk = flag('--bulk');
+if (bulk) {
+  const reader = LIST_READERS.find((r) => r.id === 'brazil-flora')!;
+  const rows = await reader.rows(join(bulk, 'data1', reader.folder));
+  const by: Record<string, Map<string, number>> = { origin: new Map(), substrate: new Map(), vegetation: new Map() };
+  for (const r of rows) { const i = r.fact.indexOf(': '), kind = r.fact.slice(0, i), term = r.fact.slice(i + 2); by[kind]?.set(term, (by[kind].get(term) ?? 0) + 1); }
+  const list = (m: Map<string, number>, table: Readonly<Record<string, string>> | null) => [...m].sort((a, b) => b[1] - a[1]).map(([t, k]) => `${t} ${n(k)}${table ? (table[t] ? ` ("${table[t]}")` : ' (NO WORD)') : ''}`).join('; ');
+  md.push('## Flora e Funga do Brasil: the terms of its file', '', `Accepted species of plants with a substrate or a vegetation type, a row a term (${n(rows.length)} rows).`, '',
+    `- The origin field (establishmentMeans), ${by.origin.size} values: ${list(by.origin, null)}.`,
+    `- Substrate (the list's "habitat"), ${by.substrate.size} terms: ${list(by.substrate, BR_SUBSTRATE)}.`,
+    `- Vegetation type, ${by.vegetation.size} terms: ${list(by.vegetation, BR_VEGETATION)}.`, '');
+  // GloNAF's regions with no code of one of Kew's areas (a country listed as a whole): said by GloNAF's own name.
+  const g = LIST_READERS.find((r) => r.id === 'glonaf')!;
+  const whole = new Map<string, number>();
+  for (const r of await g.rows(join(bulk, 'data1', g.folder))) { const [, region, l3] = r.fact.split('\u0001'); if (!l3 && region) whole.set(region, (whole.get(region) ?? 0) + 1); }
+  md.push('## GloNAF: regions with no code of one of Kew\'s areas', '', `${whole.size} names, said on a row as GloNAF writes them, with the rows of a name in each: ${list(whole, null)}.`, '');
+}
+
+md.push('## The pages', '');
+const named = (flag('--pages') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+for (const name of named) { const key = keyOf.get(name.toLowerCase()); md.push(...(key ? pageOut(key, 'named') : [`### ${name}`, '', 'No page of that name in the index.', ''])); }
+if (most.key) md.push(...pageOut(most.key, 'the page with the most rows'));
+if (heaviest.key && heaviest.key !== most.key) md.push(...pageOut(heaviest.key, 'the heaviest page'));
+const text = md.join('\n');
+console.log(text);
+const file = flag('--md');
+if (file) { writeFileSync(file, text + '\n'); console.log(`\nr297-lines: written to ${file}`); }
+const over = pagesOver + Object.values(byRow).reduce((a, x) => a + x.over, 0);
+if (over) { console.error(`r297-lines: OVER THE BUDGET: ${n(pagesOver)} pages, ${n(Object.values(byRow).reduce((a, x) => a + x.over, 0))} rows`); process.exit(1); }

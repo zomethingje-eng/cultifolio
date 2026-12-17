@@ -31,7 +31,7 @@ import { kewAllOf, matchRow } from '../../scripts/lists/list-lib';
 import { buildSet, columns, describe, loadRows, loadSource, readId, writeSet, type Description, type ListReader, type PageEntry } from '../../scripts/lists/loader';
 import { DORMANCY, LIST_READERS } from '../../scripts/lists/descriptions';
 import { LIST_CARDS } from '$dossier/list-cards';
-import { cardFaults, isListNow, isListShard, listReader, listRows, listRowHtml, listShardOf, listShardPath, listNowPath, type ListCard } from '$dossier/lists';
+import { cardFaults, listState, isListNow, isListShard, listReader, listRows, listRowHtml, listShardOf, listShardPath, listNowPath, type ListCard } from '$dossier/lists';
 import { SOURCES } from '../../src/routes/about/sources';
 
 const HEAD = 'plant_name_id|ipni_id|taxon_rank|taxon_status|family|genus_hybrid|genus|species_hybrid|species|infraspecific_rank|infraspecies|parenthetical_author|primary_author|publication_author|place_of_publication|volume_and_page|first_published|nomenclatural_remarks|geographic_area|lifeform_description|climate_description|taxon_name|taxon_authors|accepted_plant_name_id|basionym_plant_name_id|replaced_synonym_author|homotypic_synonym|parent_plant_name_id|powo_id|hybrid_formula|reviewed';
@@ -73,7 +73,7 @@ group('r291a 1: what a build takes', () => {
     expect(() => describe([card()], [], 'open')).toThrow(/test-class has no reader/);
     expect(() => describe([card()], [reader(), reader({ id: 'orphan' })], 'open')).toThrow(/reader orphan has no card/);
     expect(() => describe([card(), card()], [reader()], 'open')).toThrow(/two cards have the id test-class/);
-    // Round 297's interface: "cold" is a spot now, one the page does not draw yet; a card shown there is not sound, and a section that is no spot is refused by name.
+    // Round 297: "cold" is a spot now, one the page does not draw yet; a card shown there is not sound, and a section that is no spot is refused by name.
     expect(() => describe([card({ section: 'cold' })], [reader()], 'open')).toThrow(/shown in "cold", which the page does not draw yet/);
     expect(() => describe([card({ section: 'attic' as never })], [reader()], 'open')).toThrow(/section "attic" is not one a row is drawn in/);
     expect(() => describe([card({ url: 'http://example.org/x' })], [reader()], 'open')).toThrow(/not an https address/);
@@ -109,29 +109,31 @@ group('r291a 3: the four states', () => {
     expect(l.entries.get('k7')).toBe('A');
     expect(l.entries.has('k1')).toBe(false); // none: no entry
     expect(l.entries.has('k99')).toBe(false);
-    expect(l.entries.get('k2')).toBe(0); // not matched, never none
-    expect(l.entries.get('g9')).toBe(1); // no Kew name to match by: not asked
+    // Round 297: the entry says why, for the page's list of what was asked (`LIST_WHY`): 11 a synonym the rule does not take, 21 no Kew name.
+    expect(l.entries.get('k2')).toBe(11); // not matched, never none
+    expect(l.entries.get('g9')).toBe(21); // no Kew name to match by: not asked
+    expect([listState({ a: 11 }, 'a').state, listState({ a: 21 }, 'a').state]).toEqual(['not-matched', 'not-asked']);
     expect(l.count).toMatchObject({ rows: 3, names: 3, taken: 1, none: 2, notMatched: 1, notAsked: 1, notWorded: 0 });
     expect(l.count.taken + l.count.none + l.count.notMatched + l.count.notAsked).toBe(index.length);
     expect(l.refusedNames.map((r) => `${r.name}: ${r.why}`)).toEqual(['Picea canadensis: a heterotypic synonym', 'Nomen ignotum: no Kew row of the name']);
   });
   it('a page outside what the source says it covers is not asked', () => {
     const s = loadRows(d({}, { scope: { words: 'larches', has: (e) => e.name!.startsWith('Larix') } }), rows, kew, index);
-    expect(s.entries.get('k1')).toBe(1);
+    expect(s.entries.get('k1')).toBe(20); // outside what the source covers
     expect(s.entries.get('k7')).toBe('A');
     expect(s.count).toMatchObject({ taken: 1, none: 0, notMatched: 1, notAsked: 3 });
   });
   it('a name of two species is taken for neither: the looser rule is not the loader\'s', () => {
     // "Abies alba" with no author is page k1's own accepted name and a synonym of k2 under another author.
     const two = loadRows(d(), [{ name: 'Abies alba', fact: 'A' }], kew, index);
-    expect(two.entries.get('k1')).toBe(0);
-    expect(two.entries.get('k2')).toBe(0);
+    expect(two.entries.get('k1')).toBe(10); // the name fits two species
+    expect(two.entries.get('k2')).toBe(10);
     expect(two.count.taken).toBe(0);
     expect(two.refusedNames[0].why).toBe('the name fits two species');
   });
   it('facts the reader has no words for are not worded, and the page is not matched rather than none', () => {
     const w = loadRows(d({}, { word: (f) => (f.every((x) => x === 'A') ? 'a' : null) }), [{ name: 'Larix decidua', fact: 'Z' }, { name: 'Picea glauca', fact: 'A' }], kew, index);
-    expect(w.entries.get('k7')).toBe(0);
+    expect(w.entries.get('k7')).toBe(12); // matched and not worded
     expect(w.entries.get('k2')).toBe('a');
     expect(w.count).toMatchObject({ taken: 1, notMatched: 1, notWorded: 1 });
   });
@@ -193,8 +195,8 @@ group('r291a 7: a build\'s shards, and the way back to a page\'s row', () => {
     for (const e of index) expect(where.get(e.key)).toEqual([listShardOf(e.key, 4)]);
     const page = (key: string) => built.shards.get(listShardOf(key, 4))!.pages[key];
     expect(page('k7')).toEqual({ 'test-class': 'A' });
-    expect(page('k2')).toEqual({ 'test-class': 0 });
-    expect(page('g9')).toEqual({ 'test-class': 1 });
+    expect(page('k2')).toEqual({ 'test-class': 11 });
+    expect(page('g9')).toEqual({ 'test-class': 21 });
     expect(page('k1')).toEqual({}); // there, with no entry: none
   });
   it('the read names each source with its version, and its name changes with a file\'s checksum', () => {
@@ -229,8 +231,9 @@ group('r291a 8: the seed dormancy reader\'s words', () => {
   const r = LIST_READERS.find((x) => x.id === 'seed-dormancy')!;
   it('each of the file\'s four codes in words with the code beside it; two classes are both said', () => {
     expect(Object.keys(DORMANCY)).toEqual(['ND', 'PD', 'PY(PD)', 'M(P)D']);
-    expect(r.word(['PD'])).toBe('physiological (PD)');
-    expect(r.word(['ND', 'PD'])).toBe('non-dormant (ND); physiological (PD)');
+    // Round 297: the words as the reviewer's reply 11 writes them.
+    expect(r.word(['PD'])).toBe('physiological (class PD)');
+    expect(r.word(['ND', 'PD'])).toBe('non-dormant (class ND); physiological (class PD)');
   });
   it('a code it has no words for is not worded', () => {
     expect(r.word(['XD'])).toBeNull();

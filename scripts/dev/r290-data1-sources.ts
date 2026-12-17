@@ -17,7 +17,9 @@ import { unzipSync, strFromU8 } from 'fflate';
 import { readWorkbook } from '../size/xlsx';
 import { splitAuthor } from '../size/size-lib';
 import { readRData, frameOf, cell, lengthOf } from '../lists/rdata';
-import { DORMANCY } from '../lists/descriptions';
+import { DORMANCY, EUROPE_L3, MONOCOT_FAMILIES } from '../lists/descriptions';
+// Round 297: the fixed tables have one home, which the build's readers and /about/data read too, so a count and a build word a term the same way.
+import { BR_SUBSTRATE, BR_VEGETATION, EIVE_DIMS, ORGAN, SUPPORT } from '../../src/lib/dossier/list-terms';
 import { col, parseDelimited, readText, matchRow, type Count, type Entry, type KewAll, type ListSource, type Places, type Row, type Site } from './r290-data1-lib';
 
 export type After = (x: { rows: Row[]; count: Count; site: Site; kew: KewAll; places: Map<string, Places>; dir: string }) => string[];
@@ -67,8 +69,6 @@ const gypsum: Source = {
 
 // ---- 6. Taseski et al. 2019 -----------------------------------------------------------------------------------------
 
-/** The `support` codes, as the repository's README gives them. */
-const SUPPORT: Record<string, string> = { F: 'free-standing', C: 'climber', E: 'epiphyte', P: 'parasite', M: 'mycoheterotroph', A: 'aquatic', H: 'hemiepiphyte' };
 
 const taseski: Source = {
   n: 6, id: 'taseski-growth-form', folder: '06-taseski-growth-form', wave: 1, set: 'open',
@@ -99,24 +99,7 @@ const taseski: Source = {
 
 // ---- 7. Flora e Funga do Brasil -------------------------------------------------------------------------------------
 
-/** The source's substrate terms (its `habitat` list) in English: a fixed table the data page would print. */
-export const BR_SUBSTRATE: Record<string, string> = {
-  'Terrícola': 'on the ground', 'Rupícola': 'on rock', 'Epífita': 'as an epiphyte', 'Hemiepífita': 'as a hemiepiphyte', 'Aquática': 'in water',
-  'Hemiparasita': 'as a hemiparasite', 'Parasita': 'as a parasite', 'Saprófita': 'as a saprophyte', 'Saxícola': 'on rock', 'Epixila': 'on wood',
-  'Corticícola': 'on bark', 'Epífila': 'on leaves', 'Folha': 'on leaves', 'Tronco em decomposição': 'on rotting wood', 'Solo': 'on soil', 'Rocha': 'on rock',
-  'Simbionte (incluindo fungos liquenizados)': 'as a symbiont', 'Sub-aérea': 'on surfaces in the air', 'Desconhecido': 'not known', 'Edáfica': 'in soil',
-  'Planta viva - córtex do caule': 'on live bark', 'Planta viva - folha': 'on live leaves', 'Planta viva - raiz': 'on live roots', 'Tronco vivo': 'on live trunks'
-};
-/** The source's vegetation types in English, where a plain English name exists; another keeps the source's own term. */
-export const BR_VEGETATION: Record<string, string> = {
-  'Área Antrópica': 'disturbed ground', 'Caatinga (stricto sensu)': 'Caatinga', 'Campinarana': 'Campinarana', 'Campo de Altitude': 'high-altitude grassland',
-  'Campo de Várzea': 'floodplain grassland', 'Campo Limpo': 'open grassland (campo limpo)', 'Campo Rupestre': 'rocky grassland (campo rupestre)', 'Campo rupestre': 'rocky grassland (campo rupestre)', 'Carrasco': 'Carrasco',
-  'Cerrado (lato sensu)': 'Cerrado', 'Floresta Ciliar ou Galeria': 'riverside or gallery forest', 'Floresta de Igapó': 'igapó forest', 'Floresta de Terra Firme': 'terra firme forest',
-  'Floresta de Várzea': 'várzea forest', 'Floresta Estacional Decidual': 'seasonal deciduous forest', 'Floresta Estacional Perenifólia': 'seasonal evergreen forest',
-  'Floresta Estacional Semidecidual': 'seasonal semideciduous forest', 'Floresta Ombrófila (= Floresta Pluvial)': 'rain forest', 'Floresta Ombrófila Mista': 'mixed rain forest (with Araucaria)',
-  'Manguezal': 'mangrove', 'Palmeiral': 'palm grove', 'Restinga': 'Restinga', 'Savana Amazônica': 'Amazonian savanna', 'Vegetação Aquática': 'aquatic vegetation',
-  'Vegetação Sobre Afloramentos Rochosos': 'vegetation on rock outcrops'
-};
+export { BR_SUBSTRATE, BR_VEGETATION };
 
 const brasil: Source = {
   n: 7, id: 'flora-do-brasil', folder: '07-flora-do-brasil', wave: 1, set: 'open',
@@ -407,11 +390,6 @@ const griis: Source = {
 
 // ---- 12. EIVE 1.0 ---------------------------------------------------------------------------------------------------
 
-/** EIVE's five dimensions: the column, the label, and what a higher value means (Dengler et al. 2023; the Readme sheet). */
-const EIVE_DIMS: ReadonlyArray<[col: string, label: string, higher: string]> = [
-  ['EIVEres-M', 'moisture', 'wetter ground'], ['EIVEres-N', 'nitrogen', 'more fertile ground'], ['EIVEres-R', 'soil reaction', 'more alkaline ground'],
-  ['EIVEres-L', 'light', 'more open, brighter sites'], ['EIVEres-T', 'temperature', 'warmer sites']
-];
 
 const eive: Source = {
   n: 12, id: 'eive', folder: '12-eive', wave: 2, set: 'open',
@@ -443,8 +421,6 @@ const eive: Source = {
   line: (facts) => (facts.length ? `EIVE's indicator values, each on a scale of 0 to 10: ${facts[0]}. (EIVE 1.0)` : null),
   after: () => ['The line of the hand-off states one value with its meaning ("Soil reaction value 7.8 on EIVE\'s scale of 0 to 10, where higher means more alkaline ground"); the draft here gives the five together, and the meaning of each scale would stand once under them: higher moisture means wetter ground, nitrogen more fertile ground, soil reaction more alkaline ground, light more open sites, temperature warmer sites.']
 };
-/** Kew's level-3 areas of Europe (continent 1), for an introduced range, which the distribution file's native sets do not hold. */
-const EUROPE_L3 = new Set(['DEN', 'FIN', 'FOR', 'GRB', 'ICE', 'IRE', 'NOR', 'SVA', 'SWE', 'AUT', 'BGM', 'CZE', 'GER', 'HUN', 'NET', 'POL', 'SWI', 'BAL', 'COR', 'FRA', 'POR', 'SAR', 'SPA', 'ALB', 'BUL', 'GRC', 'ITA', 'KRI', 'ROM', 'SIC', 'TUE', 'YUG', 'BLR', 'BLT', 'KRY', 'RUC', 'RUE', 'RUN', 'RUS', 'RUW', 'UKR']);
 
 // ---- 8. Rosbakh et al. 2023 -----------------------------------------------------------------------------------------
 
@@ -503,18 +479,13 @@ const rosbakh: Source = {
  * organ is not in doubt read so in the file (17 December: tulip, daffodil and onion 0; crocus, gladiolus and taro 1; ginger
  * and bearded iris 2; lords-and-ladies and the greater yam 3; annual meadow grass 4). The dataset's own README is not here yet.
  */
-export const ORGAN: Record<string, string> = { '0': 'bulb', '1': 'corm', '2': 'rhizome', '3': 'tuber', '4': 'none' };
+export { ORGAN };
 /**
  * The monocot families, by APG IV's 77 and the three Kew keeps apart from them (Taccaceae, Thismiaceae, Afrothismiaceae):
  * the source samples monocots only, so a page of another family was not asked. The count checks the list against the
  * file: a matched page outside it is reported.
  */
-export const MONOCOT_FAMILIES: ReadonlySet<string> = new Set(('Acoraceae Alismataceae Aponogetonaceae Araceae Butomaceae Cymodoceaceae Hydrocharitaceae Juncaginaceae Maundiaceae Posidoniaceae Potamogetonaceae Ruppiaceae Scheuchzeriaceae Tofieldiaceae Zosteraceae ' +
-  'Petrosaviaceae Burmanniaceae Dioscoreaceae Nartheciaceae Taccaceae Thismiaceae Afrothismiaceae Cyclanthaceae Pandanaceae Stemonaceae Triuridaceae Velloziaceae ' +
-  'Alstroemeriaceae Campynemataceae Colchicaceae Corsiaceae Liliaceae Melanthiaceae Petermanniaceae Philesiaceae Ripogonaceae Smilacaceae ' +
-  'Amaryllidaceae Asparagaceae Asphodelaceae Asteliaceae Blandfordiaceae Boryaceae Doryanthaceae Hypoxidaceae Iridaceae Ixioliriaceae Lanariaceae Orchidaceae Tecophilaeaceae Xeronemataceae ' +
-  'Arecaceae Dasypogonaceae Commelinaceae Haemodoraceae Hanguanaceae Philydraceae Pontederiaceae Cannaceae Costaceae Heliconiaceae Lowiaceae Marantaceae Musaceae Strelitziaceae Zingiberaceae ' +
-  'Bromeliaceae Cyperaceae Ecdeiocoleaceae Eriocaulaceae Flagellariaceae Joinvilleaceae Juncaceae Mayacaceae Poaceae Rapateaceae Restionaceae Thurniaceae Typhaceae Xyridaceae').split(' '));
+export { MONOCOT_FAMILIES };
 
 const howard: Source = {
   n: 4, id: 'howard-geophytes', folder: '04-howard-geophytes', wave: 1, set: 'open',
