@@ -92,8 +92,12 @@ asked, in the three queries named above.
 Checked to fail: with `SQL_STATUS` back to the one word, six tests FAILED (r292a 1's first three, r79d's two on the
 query, r290a 8).
 
-## The corrected request (not sent)
+## The corrected request
 
 `bulk\data1-counts\gbif-request-data1-r292.json`: the request of round 290 with the status mended and nothing else
 (22,731 keys, 27 columns, 251,877 B). GBIF's validation accepted it on 17 December 2026 at 02:20 UTC (HTTP 201).
-Sending it waits for the owner, through the coordinator.
+
+It was sent at 03:04 UTC, after this round's commit, under the owner's yes to the first request (the coordinator's
+word: the same request with the status word mended), with no address and no notification. GBIF prepared it at 03:27:
+download `0006111-261214114630708`, doi:10.15468/dl.kxksma, **12,330,292 records**, 734,448,673 B zipped, 7,030
+datasets, where the first request held none. It is not fetched: the fetch waits for the owner's yes on that size.
