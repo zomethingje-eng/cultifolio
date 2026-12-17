@@ -79,11 +79,15 @@ test('r269b 1: the trail holds one line and nothing under it moves when the coll
   expect(await page.locator('.spcrumb').evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
 });
 
+// 320 px wide by the project's own means, not page.setViewportSize: in Firefox, in this file's context (isMobile and
+// hasTouch asked above), that call never answered (the test's whole 120 s, on the PC and on GitHub's runner alike, every
+// note; the train's gate of 17 December on 4914671a). A describe's own `use` makes the context at that size.
+test.describe('r269b 3', () => {
+test.use({ viewport: { width: 320, height: 664 } });
 for (const note of ['?', '1', '0'] as const) {
   test(`r269b 3: the example's bar holds its height from the first frame, the own-collection note '${note}' (320 px)`, async ({ page, context }) => {
     test.setTimeout(120_000);
     allowWrites(2 * SEED_REQUESTS * WEBKIT_MS_PER_REQUEST);
-    await page.setViewportSize({ width: 320, height: 664 });
     await context.addInitScript(quiet);
     await photosLoad(page);
     await page.goto('/plants'); await ready(page);
@@ -104,6 +108,7 @@ for (const note of ['?', '1', '0'] as const) {
     expect(moves.map((m) => `${m.sel} ${m.from.top} -> ${m.to.top} at ${m.at} ms`)).toEqual([]);
   });
 }
+});
 
 test('r269b 2: the identity and trust lines are in the HTML without script, and the same once the page has started', async ({ page }) => {
   const ID = 'A “succulent subshrub”, in Kew’s words · native to Chile North';

@@ -222,6 +222,7 @@ test('settings: numbering is previewed and saved as the vault setting; appearanc
   expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark');
   await page.reload();
   expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark');
+  await ready(page); // the button does nothing until the page has started: GitHub's Firefox clicked it before (17 December, 4914671a: still "dark", passed on the retry)
   await page.getByRole('button', { name: 'Follow the system' }).click();
   expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBeUndefined();
 });
