@@ -120,6 +120,10 @@ export function keepFocusClear(): () => void {
       if (!fv) return;
     }
     for (let n: HTMLElement | null = el; n; n = n.parentElement) if (getComputedStyle(n).position === 'fixed') return; // a bar's own control, a dialog: the page's scroll does not move it
+    // The top bar is sticky, not fixed, and stuck to the top of the screen: its own controls are never under it, and scrolling
+    // the page never brings them further in. Measured against the bar, the magnifier given focus back by Escape was scrolled
+    // 12 px (round 273, r273b 2: the search sheet closed and the page moved).
+    if (el.closest('#topbar')) return;
     // A row that scrolls sideways (the plants list's chips on a phone) was left scrolled past the chip Shift+Tab reached:
     // the row is brought round to it first, by its own scroll alone (round fifty-nine; measured on /plants at 390).
     for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) {

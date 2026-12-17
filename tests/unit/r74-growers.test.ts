@@ -52,6 +52,9 @@ const ALLOWED: Array<[string, RegExp]> = [
   ['src/routes/plants/[acc]/+page.svelte', /Opens the British Cactus and Succulent Society's database/],
   // the example collection's own greenhouse bench
   ['src/lib/ui/grow/demo-seed.ts', /The cacti, in full sun\./],
+  // Round 273 (UX-5 5.3): Compare's first pair named for what both are, as the other two are (two pines, two calliandras):
+  // Astrophytum asterias and Copiapoa cinerea are both of Cactaceae, a fact of the two pages
+  ['src/lib/browse/compare-pairs.ts', /^Two cacti$/],
   // Round 194 (the review hand-off's 72, decision 5): the front page's doors, each a list of Kew's families named as growers
   // name them; /about/how names each door with the families it opens (a fact of the page, never a care group).
   ['src/routes/about/how/+page.svelte', /Cacti \(Cactaceae\), Mesembs \(Aizoaceae\), Orchids \(Orchidaceae\), Bulbs \(Amaryllidaceae, Iridaceae and Liliaceae\)/],

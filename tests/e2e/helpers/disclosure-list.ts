@@ -33,6 +33,10 @@ export const DISCLOSURES: Disclosure[] = [
   ...Array.from({ length: 13 }, (_, n) => ({ file: 'src/routes/about/formats/+page.svelte', cls: 'full in-full', at: 'formats', sel: `details.full.in-full >> nth=${n}` })),
   // Round 210 (80): the rule-read cards fold under one line below Growing it's panels; a card is pressed with that fold open.
   { file: 'src/routes/species/[slug]/+page.svelte', cls: 'byrule', at: 'species', sel: 'details#year-by-rule' },
+  // Round 273 (UX-5 5.2): Growers once a report is live; the fixture's registry holds none until a test posts one.
+  { file: 'src/routes/growers/+page.svelte', cls: 'wway', at: 'how', sel: 'details#growers-pick', unreached: 'drawn once a report is live; pressed by r273b 1 after it posts one' },
+  { file: 'src/routes/growers/+page.svelte', cls: 'wway', at: 'how', sel: 'details#growers-frommem', unreached: 'drawn once a report is live; pressed by r273b 1 after it posts one' },
+  { file: 'src/routes/growers/+page.svelte', cls: 'how', at: 'how', sel: 'details#growers-how', unreached: 'drawn once a report is live; opened by r273b 1 from "How reports work"' },
   { file: 'src/routes/species/[slug]/+page.svelte', cls: 'cult acc', at: 'species-byrule', sel: 'details.cult.acc >> nth=1' }, // round 106: the first is open at rest
   { file: 'src/routes/species/[slug]/+page.svelte', cls: 'why howmade', at: 'species', sel: 'details.why.howmade' },
   { file: 'src/routes/species/[slug]/+page.svelte', cls: 'figures', at: 'species', sel: 'details#one-chart-fold' },

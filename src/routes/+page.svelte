@@ -26,7 +26,7 @@
   import { failedBeforeHydration } from '$lib/ui/ref/failed';
   import { tileCredit, OG_ALT } from '$lib/ui/ref/head';
   import { SITE_SHORT, SITE_TITLE, SEARCH_PLACEHOLDER } from '$lib/ui/site-words';
-  import { searchedSentence, narrowSentence, countSentence, moreOf, regionSentence, olderNameOf, homonymOf, mergedOf, mergedSentence, gbifNameWords, isGbifName, SEARCH_PAGE, SEARCH_MORE, type SearchedAnswer } from '$lib/ui/ref/searched';
+  import { limitSentence, searchedSentence, narrowSentence, countSentence, moreOf, regionSentence, olderNameOf, homonymOf, mergedOf, mergedSentence, gbifNameWords, isGbifName, SEARCH_PAGE, SEARCH_MORE, type SearchedAnswer } from '$lib/ui/ref/searched';
   import { plantHref } from '$lib/db/links';
   import { site } from '$lib/ui/site.svelte';
   import { PAGE_IN_DEMO } from '$lib/db/demo';
@@ -1522,7 +1522,7 @@
   {#if flat}
     {#if q.trim()}{@render plantsFound()}{/if}
     {#if searchFailed}
-      <p class="seccount" style="margin-top: 14px" role="status">{searchFailed.kind === 'offline' ? 'Offline: searching the reference needs a connection. Your own plants are under “Your species”.' : searchFailed.kind === 'limited' ? `Too many searches from this network. Try again in ${Math.max(1, Math.ceil((searchFailed.wait ?? 60) / 60))} minute${(searchFailed.wait ?? 60) > 60 ? 's' : ''}.` : searchFailed.kind === 'unread' ? 'The search could not be read just now.' : searchFailed.kind === 'refused' ? 'The server refused this search just now.' : 'The reference could not be reached.'} <button class="linkish" type="button" onclick={retrySearch}>Try again</button></p>
+      <p class="seccount" style="margin-top: 14px" role="status">{searchFailed.kind === 'offline' ? 'Offline: searching the reference needs a connection. Your own plants are under “Your species”.' : searchFailed.kind === 'limited' ? limitSentence(searchFailed.wait) : searchFailed.kind === 'unread' ? 'The search could not be read just now.' : searchFailed.kind === 'refused' ? 'The server refused this search just now.' : 'The reference could not be reached.'} <button class="linkish" type="button" onclick={retrySearch}>Try again</button></p>
     {:else if keepLocal && collection.ready}
       <!-- Kept on this device: the text is one of the grower's plants' (round forty-nine, 3), so the catalogue was not asked, and the page says so rather than "nothing matches" (round eighty-one; rule 2). -->
       <p class="seccount" style="margin-top: 14px" role="status" id="kept-local">The reference was not searched for “{q.trim()}”: it {plantHits.length ? 'matches your own plants' : 'looks like one of your plant numbers'}, so it stayed on this device. <button class="linkish" type="button" onclick={searchTheCatalogue}>Search the reference for it</button></p>

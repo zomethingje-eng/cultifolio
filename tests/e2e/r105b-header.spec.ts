@@ -74,12 +74,13 @@ test('r105b 2: Sync shows once there is something to sync, and Sync and Add say 
   await ctx.close();
 });
 
-test('r105b 3: the bar is the three places at every width, Labels and Settings in More (round 155), one place current', async ({ browser, baseURL }) => {
+test('r105b 3: the bar is the three places, and Growers and Compare from 1,200 px (round 273), Labels and Settings in More (round 155), one place current', async ({ browser, baseURL }) => {
   const { ctx, page } = await at(browser, baseURL, 1280);
   const main = page.getByRole('navigation', { name: 'Main' });
   await page.goto('/labels'); await ready(page);
   // Round 155 (the look hand-off's 49): About, Labels and Settings left the row; they are in More at every width.
-  await expect(main.getByRole('link')).toHaveText(['Reference', 'My plants', 'Today']);
+  // Round 273 (UX-5 5.5, amendment 11): from 1,200 px the bar also holds Growers and Compare; below it they stay in More.
+  await expect(main.getByRole('link')).toHaveText(['Reference', 'My plants', 'Today', 'Growers', 'Compare']);
   await expect(main.locator('a[aria-current="page"]')).toHaveText(['My plants']);
   await page.goto('/settings'); await ready(page);
   await expect(main.locator('a[aria-current="page"]')).toHaveCount(0);

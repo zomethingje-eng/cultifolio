@@ -1,6 +1,7 @@
 import { getDossier, resolveSlug, corpusNow } from '$lib/server/dossiers';
 import { signedName } from '$core/hybrids';
 import { unitsFor } from '$lib/server/units';
+import { pairsFrom } from '$lib/server/compare-pairs';
 import type { PageServerLoad } from './$types';
 
 /**
@@ -28,5 +29,5 @@ export const load: PageServerLoad = async ({ url, platform, fetch, setHeaders, c
   const unreadable = found.filter((x) => !x.d && x.listed).map((x) => x.slug);
   // private: the page is rendered in the reader's units, so no shared cache may hand one reader's page to another
   setHeaders({ 'cache-control': unreadable.length ? 'no-store' : 'private, max-age=60', vary: 'accept-language, cookie' });
-  return { units: unitsFor(cookies, request), hemiLat: cookies.get('cultifolio.hemi') === 's' ? -1 : cookies.get('cultifolio.hemi') === 'n' ? 1 : null, items: found.filter((x) => x.d).map((x) => x.d!), missing: found.filter((x) => !x.listed).map((x) => x.slug), unreadable, leftOut };
+  return { units: unitsFor(cookies, request), hemiLat: cookies.get('cultifolio.hemi') === 's' ? -1 : cookies.get('cultifolio.hemi') === 'n' ? 1 : null, items: found.filter((x) => x.d).map((x) => x.d!), missing: found.filter((x) => !x.listed).map((x) => x.slug), unreadable, leftOut, pairs: asked.length ? [] : await pairsFrom(async (slug) => { const key = await resolveSlug(platform, fetch, slug, c); return key ? getDossier(platform, fetch, key, c) : null; }) }; // round 273 (UX-5 5.3): with nothing chosen, the three pairs
 };

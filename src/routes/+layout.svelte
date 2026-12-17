@@ -506,8 +506,16 @@
     { href: '/today', label: 'Today', on: TODAY }
   ];
   /* Round 155 (the look hand-off's 49): the bar is the three places at every width; About, Labels and Settings, in the
-     bar from round 105 (1200 px and over), are in More with the rest. */
-  const navs = tabs;
+     bar from round 105 (1200 px and over), are in More with the rest. Round 273 (UX-5 amendment 11): from 1,200 px the
+     bar also holds Growers and Compare (`wide`, drawn there only; More keeps them at every width). Compare is lit on its
+     own page, so the bar's Reference is not lit there too; the phone's tab bar, which has no Compare, still lights it. */
+  const navs: Array<{ href: string; label: string; on: (p: string) => boolean; wide?: boolean }> = [
+    { ...tabs[0], on: (p: string) => REFERENCE(p) && !/^\/compare(\/|$)/.test(p) },
+    tabs[1],
+    tabs[2],
+    { href: '/growers', label: 'Growers', on: (p: string) => /^\/growers(\/|$)/.test(p), wide: true },
+    { href: '/compare', label: 'Compare', on: (p: string) => /^\/compare(\/|$)/.test(p), wide: true }
+  ];
   /**
    * The footer's links, in their order (round 190: as data, so each is drawn with its dot as one unit). Round 198 (the
    * review hand-off's 72.10, 72.20): Growers and Guides first, then the about pages' one list whole, Feed beside Changes,
@@ -534,10 +542,29 @@
     if (ownSearch || !barBox()) return false;
     searchOpen = true;
     await tick();
-    barBox()?.focus();
+    // The field is in the sticky bar and already on screen; a plain focus() still scrolled the page under it (108 px on
+    // a phone at 300 px down: round 273, r273b 2), so the reader's place moved when the sheet opened.
+    barBox()?.focus({ preventScroll: true });
     return true;
   }
   afterNavigate(() => { searchOpen = false; });
+  /**
+   * Round 273 (UX-5 5.4): opened, the box is a sheet from the top of the page being read: "Search the reference", the
+   * field with the cursor in it, Search, the hint, and Cancel. Search goes to the results as Enter does with no row
+   * picked; Cancel or Escape closes it and gives the cursor back to the magnifier, the page where it was.
+   */
+  function closeBarSearch(): void {
+    // The words go with it, as the box's own Cancel did (round eighty-seven): reopened, it starts empty.
+    const b = barBox();
+    if (b && b.value) { b.value = ''; b.dispatchEvent(new Event('input', { bubbles: true })); }
+    searchOpen = false;
+    void tick().then(() => document.querySelector<HTMLElement>('#topbar .iconbtn.searchicon')?.focus({ preventScroll: true }));
+  }
+  function submitBarSearch(): void {
+    const q = barBox()?.value.trim() ?? '';
+    if (!q) { barBox()?.focus(); return; }
+    void goto(`/search?q=${encodeURIComponent(q)}`);
+  }
   /** The menu's two buttons, the bar's on a desktop and the tab bar's More on a phone: focus goes back to the one pressed. */
   let moreBtn = $state<HTMLButtonElement | null>(null);
   let openedBy: HTMLButtonElement | null = null;
@@ -637,7 +664,7 @@
   {#if !ownSearch}
     <!-- Its keys are the box's own; the wrapper hears only an Escape the box left alone, and closes the opened bar. -->
     <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div class="site-search" class:open={searchOpen} onfocusout={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) searchOpen = false; }} onkeydown={(e) => { if (e.key === 'Escape' && searchOpen && !e.defaultPrevented) barBox()?.blur(); }}><SiteSearch /></div>
+    <div class="site-search" class:open={searchOpen} onfocusout={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) searchOpen = false; }} onkeydown={(e) => { if (e.key === 'Escape' && searchOpen && !e.defaultPrevented) closeBarSearch(); }}>{#if searchOpen}<p class="sheettop"><span class="sheeth" aria-hidden="true">Search the reference</span> <button class="linkish" type="button" id="search-sheet-cancel" onmousedown={(e) => e.preventDefault()} onclick={closeBarSearch}>Cancel</button></p>{/if}<div class="sheetrow"><SiteSearch />{#if searchOpen}<button class="btn pri" type="button" id="search-sheet-go" onmousedown={(e) => e.preventDefault()} onclick={submitBarSearch}>Search</button>{/if}</div>{#if searchOpen}<p class="sheethint" id="search-sheet-hint">A plant, a genus, a family or a region.</p>{/if}</div>
   {:else}
     <!-- On the front page the bar's search is the way to the page's own box, which searches the catalogue and the grower's
          plants: it takes the cursor there, so the search is on the first screen under the lead (round eighty-seven). -->
@@ -647,7 +674,7 @@
   <!-- The places, from every page, in the bar that is always there; the phone has them in the tab bar instead. The
        current one says so to a screen reader, not only in colour (round fifty-eight; the accessibility review). -->
   <nav class="topseg plain" aria-label="Main">
-    {#each navs as pl}<a href={pl.href} class:on={pl.on(page.url.pathname)} aria-current={pl.on(page.url.pathname) ? 'page' : undefined}>{pl.label}</a>{/each}
+    {#each navs as pl}<a href={pl.href} class:on={pl.on(page.url.pathname)} class:wide={pl.wide} aria-current={pl.on(page.url.pathname) ? 'page' : undefined}>{pl.label}</a>{/each}
   </nav>
   <!-- A disclosure of links, not an ARIA menu: expanded and controls say all of it, and "has a popup" promised menu keys it never had (round fifty-eight; the accessibility review). -->
   {#if live}<button class="menubtn" type="button" bind:this={menuBtn} aria-expanded={menuOpen} aria-controls="menu" onclick={() => toggleMenu(menuBtn)}>More<span class="sr"> menu</span></button>{:else}<details class="menudet bardet"><summary class="menubtn">More<span class="sr"> menu</span></summary>{@render earlyMenu()}</details>{/if}
@@ -878,6 +905,7 @@
   .crumb .last :global(i) { font-family: var(--serif); }
   /* The search: the browse pages' component when it is mounted (it takes `.site-search`), a plain form until then. */
   .site-search { flex: 1 1 320px; max-width: 480px; min-width: 0; margin: 0 0 0 auto; }
+  .site-search:not(.open) .sheetrow { display: contents; } /* round 273: the sheet's row is the box alone in the bar */
   .site-search.tobox { color: var(--mut); text-decoration: none; cursor: text; }
   .site-search.tobox .ph { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .site-search.tobox:hover { border-color: var(--ink); text-decoration: none; color: var(--mut); }
@@ -887,13 +915,32 @@
      there, and a detail page's bar is Back and the page's name, as a phone's is (round eighty-seven; W14, P7's crumb). */
   @media (min-width: 701px) and (max-width: 960px) { .site-search { display: none; } .iconbtn.searchicon { display: inline-flex; margin-left: auto; color: var(--ink); } .wordmark.withback { padding-right: 0; min-width: var(--tap); justify-content: center; } .wordmark.withback .mark { margin-right: 0; } .wordmark.withback .wmtext { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .crumb { flex: 1 1 auto; } }
   /* The box opened by that button lies over the bar, the bar's own height, until it is left (round eighty-seven). */
-  @media (max-width: 960px) { .site-search.open { display: flex; align-items: center; position: absolute; inset: 0; z-index: 2; max-width: none; margin: 0; padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); background: var(--bg); } }
+  /* Round 273 (UX-5 5.4): opened, a sheet from the top of the page, over the bar and below it, its height its own. */
+  @media (max-width: 960px) {
+    .site-search.open { display: flex; flex-direction: column; align-items: stretch; gap: 8px; position: absolute; top: 0; left: 0; right: 0; bottom: auto; z-index: 2; max-width: none; margin: 0; padding: 12px max(16px, env(safe-area-inset-right)) 14px max(16px, env(safe-area-inset-left)); background: var(--bg); border-bottom: 1px solid var(--rule); box-shadow: 0 8px 24px rgb(0 0 0 / 0.12); }
+    .site-search.open :global(.sitesearch) { max-width: none; }
+    .site-search.open :global(.sitesearch .cancel) { display: none; } /* the sheet has its own Cancel, beside its title */
+    .site-search.open .sheettop { margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .site-search.open .sheeth { font-family: var(--serif, inherit); font-size: var(--fs-lg); color: var(--ink); }
+    .site-search.open .sheettop .linkish { min-height: var(--tap); }
+    .site-search.open .sheetrow { display: flex; align-items: center; gap: 8px; position: relative; }
+    .site-search.open .sheetrow .btn { flex: none; min-height: var(--tap); }
+    /* The list drops from under the field across the screen, not from under the bar, which the sheet covers. */
+    .site-search.open .sheetrow :global(.sitesearch .list) { position: absolute; top: calc(100% + 6px); left: calc(-1 * max(16px, env(safe-area-inset-left))); right: auto; width: 100vw; bottom: auto; max-height: calc(100dvh - 140px); }
+    .site-search.open .sheethint { margin: 0; font-size: var(--fs-sm); color: var(--ink2); }
+  }
   /* The places as words, plain, the current one in ink and underlined (round eighty-seven). */
   #topbar .topseg { display: flex; gap: 20px; flex: none; margin: 0 0 0 8px; font-size: var(--fs-md); }
   #topbar .topseg > a { color: var(--link); text-decoration: none; display: inline-flex; align-items: center; min-height: max(36px, var(--tap)); padding: 0; white-space: nowrap; }
   #topbar .topseg > a:hover { text-decoration: underline; text-underline-offset: 3px; color: var(--hov); }
   #topbar .topseg > a.on { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
   #topbar:not(:has(.site-search)) .topseg { margin-left: auto; }
+  /* Round 273 (UX-5 amendment 11): Growers and Compare in the bar from 1,200 px; below that they stay under More. */
+  #topbar .topseg > a.wide { display: none; }
+  @media (min-width: 1200px) { #topbar .topseg > a.wide { display: inline-flex; } }
+  /* The two places take 150 px of the bar, which the trail and the search field share by shrinking: the trail gives a
+     quarter of its share, so a species' name keeps 88 px of the 108 it had (51 at an even share; r85u's W14 asks 60). */
+  @media (min-width: 1200px) { #topbar .crumb { flex-shrink: 0.25; } }
   /* Labels and Settings, in the bar on a wide desktop only (round 105); "More" holds them everywhere. */
   /* Closer set where the bar is narrow (round eighty-four; P3). */
   @media (max-width: 960px) { #topbar .topseg { gap: 14px; } }

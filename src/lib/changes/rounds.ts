@@ -110,6 +110,18 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 273,
+    date: '2026-12-17',
+    reader: 'Growers opens on the latest reports, Compare offers three pairs, and on a phone the search opens over the page you are reading.',
+    lines: [
+      'Once a report is live, Growers leads with the latest reports and the guides, then "Write your own"; "How this works" is behind its link.',
+      'An empty Compare offers three pairs, each with the one figure that sets them apart, read from the two species\' pages; /about/how says the rule.',
+      'On a phone the magnifier opens a search sheet over the page, with Search and Cancel; Cancel or Escape leaves the page where it was.',
+      'From 1,200 px the top bar holds Growers and Compare; below that they stay under More.',
+      'Every page that searches says the same thing past the limit, the wait rounded up to the minute.'
+    ]
+  },
+  {
     n: 274,
     date: '2026-12-16',
     reader: 'My plants starts with one button and the example; a plant\'s record and Today put what you use first.',
