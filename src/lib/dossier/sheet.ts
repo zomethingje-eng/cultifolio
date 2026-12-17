@@ -48,7 +48,29 @@ export type Sheet = {
   /** The habitat's latitude for the season rules: the marker's, else the typical cell's; null only without a climate. A label printed from a sheet without a marker was six months off before this existed (round twelve, 1). */
   habitatLat: number | null;
   climate: SheetClimate;
+  /**
+   * Round 309 (the reviewer's reply 15; rule 1): the habitat figures' sources by name and the days they were read, as the
+   * species page's six read them (`sixPropsOf(d).src`, each name to its first comma), so a plant's page that quotes the
+   * habitat says from where and of what day (`sourceLineOf`). Only with an ok climate. Absent from a sheet built before:
+   * the page then sends the reader to the species page for the day.
+   */
+  src?: { normals: string; extremes?: string; elevation?: string; climateDay?: string; extremesDay?: string };
 };
+
+/** A source's name to its first comma: "CHELSA V2.1 1981–2010 climatology" (the cell's size is the species page's to say). */
+const shortName = (x: string) => x.split(',')[0].trim();
+function srcOf(d: Dossier): Sheet['src'] {
+  const c = d.climate;
+  if (c.status !== 'ok') return undefined;
+  const cd = d.upstream['climate']?.at, xd = d.upstream['climate.extremes']?.at;
+  return {
+    normals: shortName(c.src.normals),
+    ...(c.extremes && c.src.extremes ? { extremes: shortName(c.src.extremes) } : {}),
+    ...(c.src.elevation ? { elevation: shortName(c.src.elevation) } : {}),
+    ...(cd ? { climateDay: cd.slice(0, 10) } : {}),
+    ...(xd ? { extremesDay: xd.slice(0, 10) } : {})
+  };
+}
 
 const r1 = (x: number) => Math.round(x * 10) / 10;
 const slimYear = (y: Ok['months']): SheetMonth[] => y.map((m) => ({ tmax: r1(m.tmax), tmin: r1(m.tmin), tmean: r1(m.tmean), precipMm: r1(m.precipMm), ...(m.dli != null ? { dli: r1(m.dli) } : {}), ...(m.rh != null ? { rh: r1(m.rh) } : {}) }));
@@ -68,6 +90,7 @@ export function sheetOf(d: Dossier, thumb?: string, credit?: string): Sheet {
     habitatLat: habitatLatOf(d), // round 180 (68): the climate's typical cell first, the map's marker only without a climate
     climate: c.status === 'ok'
       ? { status: 'ok', cells: c.cells, records: c.records, at: { lat: c.at.lat }, months: slimYear(c.months), p10: slimSpan(c.p10), p90: slimSpan(c.p90), ...(c.extremes ? { extremes: c.extremes } : {}), ...(c.extremesStatus && c.extremesStatus !== 'ok' ? { extremesStatus: c.extremesStatus } : {}), ...(c.extremesStatus === 'lapse' && c.extremesLapse ? { extremesLapse: { minAbs: c.extremesLapse.minAbs, minP01: c.extremesLapse.minP01, ...(c.extremesLapse.lapseAppliedM != null ? { lapseAppliedM: c.extremesLapse.lapseAppliedM } : {}) } } : {}) }
-      : { status: c.status, ...(c.detail ? { detail: c.detail } : {}) }
+      : { status: c.status, ...(c.detail ? { detail: c.detail } : {}) },
+    ...(srcOf(d) ? { src: srcOf(d) } : {})
   };
 }

@@ -1,6 +1,6 @@
 import { READY_VIEWS } from '$lib/browse/views';
 import { corpusNow, getDossier, resolveSlug } from '$lib/server/dossiers';
-import { frontPhotoOf, leadFrom } from '$lib/ui/ref/lead-figure';
+import { frontPhotoOf, frontTileOf, leadFrom } from '$lib/ui/ref/lead-figure';
 import { unitsFor } from '$lib/server/units';
 import { temp } from '$core/units';
 import { catalogueRows, rowItemsOf, featuredOfCorpus, startersOfCorpus, byOf, chipOf, homeWindow, HOME_ITEMS, type Item } from '$lib/server/catalogue';
@@ -116,6 +116,11 @@ export const load: PageServerLoad = async ({ platform, fetch, setHeaders, url, c
   // "A few to start with" (72.8): one a day from each door, by the rule in $dossier/starters; the strip's six under a
   // corpus that holds no starters yet.
   const starters = await startersOfCorpus(c, platform, fetch).catch(() => null);
+  // Round 309 (reply 13, part 3): each of the day's six shows its page's photograph by the hero's own rule (`frontTileOf`),
+  // the six pages read together; a page not read, or with no wild photograph, keeps its tile. On every address that draws
+  // the strip, so a tile is the same wherever it is drawn.
+  const startersDay = starters ? startersOn(starters, day) : null;
+  const startersShown = startersDay ? await Promise.all(startersDay.map(async (t) => { const d = await readLead(t.slug).catch(() => null); return d ? frontTileOf(t, d, FRONT_PIN[t.slug]) : t; })) : null;
   const counts = browsable ? await browseCounts(c, platform, fetch).catch(() => null) : null;
   const rowsOf = (b: 'family' | 'origin' | 'genus') => (by === b && chip === 'all' ? Promise.resolve(rows.length) : catalogueRows(platform, fetch, b, 'all', c).then((r) => r.cat.rows.length, () => null));
   const catalogueGroups = browsable ? null : await Promise.all([rowsOf('origin'), rowsOf('family'), rowsOf('genus')]).then(([origins, families, genera]) => ({ origins, families, genera }));
@@ -123,7 +128,7 @@ export const load: PageServerLoad = async ({ platform, fetch, setHeaders, url, c
     viewsCount: READY_VIEWS.length, // round 250: the Browse row's count of ready-made views (the list stays off the page's script)
     units: unitsFor(cookies, request),
     featured,
-    starters: starters ? startersOn(starters, day) : null,
+    starters: startersShown,
     doors,
     lead: leadShown,
     // The lead's first region with a page, for the "Try" line (round 102), read here: TDWG's table is 43 kB of the page's

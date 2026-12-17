@@ -32,6 +32,9 @@
   import { climateDetail } from '$lib/ui/ref/upstream';
   import { showable } from '$lib/ui/ref/photos';
   import { yearRain } from '$climate/year-rain';
+  import { PAIR_ROWS, pairSide } from '$lib/ui/front-pair';
+  import { sixPropsOf } from '$lib/ui/ref/six-props';
+  import { sourceLinesOf } from '$lib/ui/ref/source-line';
   import { recordsUnchecked, uncheckedSentence } from '$core/no-gbif';
   import { failedBeforeHydration } from '$lib/ui/ref/failed';
   let { data } = $props();
@@ -69,6 +72,9 @@
     };
   };
   const cols = $derived(data.items.map(col));
+  /** Round 309: each column's five figures as the front page's pair reads them (`pairSide`), and the sources' line. */
+  const pairCols = $derived(data.items.map((d) => pairSide(d.slug, d.name.scientific, sixPropsOf(d))));
+  const srcLines = $derived(sourceLinesOf(data.items.map((d) => ({ name: d.name.scientific, src: sixPropsOf(d)?.src }))));
   const cardTitles = $derived(CARD_ORDER.filter((t) => cols.some((c) => c.cards.find((x) => x.title === t)?.rows.length)));
   /** Why a column has no climate, as its source did: a refusal said as one (round sixty-two, second pass; the grower review's 2). */
   const climateWhy = (d: D) => detailSentence(climateDetail(d.climate.status === 'refused' ? d.climate.detail : undefined, d.upstream), 'A source did not answer when this page was built').replace('when this page was built', 'when the species page was built');
@@ -253,6 +259,14 @@
       <div class="rowlab" role="rowheader">Open-sky light{#if differs.light}<span class="dif">differs</span>{/if}</div>
       {#each cols as c (c.d.key)}<div class="cell fig" role="cell">{#if c.dli}<b>{c.dli.lo.toFixed(0)}–{c.dli.hi.toFixed(0)} DLI</b><span>mol/m²/day, lowest to highest month, under the open sky (CHELSA shortwave)</span>{:else}<span class="muted small">{climateWord(c.d) || 'no figure'}</span>{/if}</div>{/each}
     </div>
+    <!-- Round 309 (the reviewer's reply 15, "one more thing"): the front page's pair's five rows, in its words and from its
+         list (PAIR_ROWS), so a reader who follows "Compare these two" finds the figure just read there. -->
+    {#each PAIR_ROWS as r (r.key)}
+      <div class="row pairrow {r.cls}" role="row">
+        <div class="rowlab" role="rowheader">{r.label}</div>
+        {#each pairCols as p, i (cols[i].d.key)}<div class="cell fig" role="cell">{#if p}<b>{r.cell(p, u)}</b>{#if r.note?.(p)}<span> {r.note(p)}</span>{/if}{:else}<span class="muted small">{climateWord(cols[i].d) || 'no figure'}</span>{/if}</div>{/each}
+      </div>
+    {/each}
     <!-- Each species' own chart is on its page: in a column of this table it was too small to read at any width, labels of
          four pixels at 1280 (round fifty-nine; the interface review). One small link per column (round sixty; visitor 10). -->
     <div class="row yearrow" role="row">
@@ -283,6 +297,9 @@
       </div>
     {/each}
   </div>
+  <!-- Round 309 (the reviewer's reply 15; rule 1): the figures' sources and the days they were read, one line where the
+       species agree, else one a species, from the function the front page's hero card and pair draw theirs with. -->
+  {#each srcLines as l (l.name ?? '')}<p class="small muted cmpsrc">{#if l.name}<i>{l.name}</i>:{' '}{/if}{l.text}</p>{/each}
   {#if overlay}
     <div class="rowlab">The year, overlaid</div>
     <figure class="overlay">
@@ -317,6 +334,8 @@
 
 <style>
   .cmp { display: grid; gap: 0; margin-top: 14px; }
+  /* Round 309: the sources and days under the table, as the front page names them. */
+  .cmpsrc { margin: 8px 0 0; }
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .row > .rowlab { grid-column: 1 / -1; }
   .head img { visibility: hidden; }

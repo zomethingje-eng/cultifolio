@@ -16,11 +16,16 @@
   import { settlePlaces } from '$lib/ui/places-pending';
   import LocationPicker from '$lib/ui/LocationPicker.svelte';
   import { payoff } from './payoff';
+  import { readWords, type SourceSrc } from '$lib/ui/ref/source-line';
   type Habitat = { coldFloor: { minP01: number; years: number } | null; coldMonth: { tmin: number; month: string } | null; sky: { lo: number; hi: number } | null };
-  let { acc, locationId, habitat, phase, slug, onclose }: { acc: string; locationId: string | null | undefined; habitat: Habitat | null; phase: 'loading' | 'ok' | 'none' | 'noclimate' | 'unreachable'; slug: string | null; onclose: () => void } = $props();
+  // Round 309 (the reviewer's reply 15; rule 1): `src`, the species' sheet's sources and days, so the figure set beside
+  // the space's says the day it was read (NASA POWER's for the cold floor, the climate's otherwise); absent from a sheet
+  // built before, when the plant page's habitat line sends the reader to the species page for it.
+  let { acc, locationId, habitat, phase, slug, onclose, src = null }: { acc: string; locationId: string | null | undefined; habitat: Habitat | null; phase: 'loading' | 'ok' | 'none' | 'noclimate' | 'unreachable'; slug: string | null; onclose: () => void; src?: SourceSrc | null } = $props();
   const placed = $derived(locationId && collection.placeOf(locationId) ? locationId : null);
   const cond = $derived(placed ? collection.conditions(placed) : null);
   const line = $derived(placed && cond && habitat ? payoff({ space: collection.locationName(placed), floorC: cond.floorC, floorHeld: cond.floorHeld, ppfd: cond.ppfd, lightHours: cond.lightHours, ...habitat, units: units.current }) : null);
+  const readOn = $derived(line && line.kind !== 'none' ? readWords((line.kind === 'cold' ? src?.extremesDay ?? src?.climateDay : src?.climateDay) ?? null) : null);
   let where = $state<string | null>(null);
   /** Every space, depth-first, each by its full path ("Greenhouse › Bench 2"), as the picker lists them. */
   const spaces = $derived.by(() => {
@@ -84,6 +89,7 @@
     {/if}
   {:else if line && line.kind !== 'none'}
     <p id="payoff-line">{line.text}</p>
+    {#if readOn}<p class="small muted" id="payoff-read">The habitat's figure {readOn}.</p>{/if}
     <p class="small muted" id="payoff-fixed">It compares. It does not say what the plant will do. <a href="#habitat">The plant page's habitat figures</a> hold the rest.</p>
   {:else if line}
     <p class="small" id="payoff-line">{line.text}</p>

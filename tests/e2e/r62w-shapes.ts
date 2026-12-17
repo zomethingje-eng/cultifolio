@@ -30,7 +30,7 @@ const GENERA: Array<[string, string]> = [
 export const LETTERS = 'ABCDEFGHIJKLMNOPRSTUVWXYZ'.split('');
 
 /** A 240 × 240 PNG, made here so no file is needed. */
-function png240(): Buffer {
+export function png240(): Buffer {
   const W = 240, crc = (b: Buffer) => { let c = ~0; for (const x of b) { c ^= x; for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xedb88320 : c >>> 1; } return ~c >>> 0; };
   const chunk = (t: string, d: Buffer) => { const len = Buffer.alloc(4); len.writeUInt32BE(d.length); const td = Buffer.concat([Buffer.from(t), d]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(td)); return Buffer.concat([len, td, c]); };
   const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(W, 0); ihdr.writeUInt32BE(W, 4); ihdr[8] = 8; ihdr[9] = 2;

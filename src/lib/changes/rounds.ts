@@ -125,6 +125,18 @@ export const ROUNDS: readonly Round[] = [
     ]
   },
   {
+    n: 309,
+    date: '2026-12-17',
+    reader: 'Compare, the front page\'s pair and a plant\'s record say the day each habitat figure was read; the front page\'s tiles show wild photographs.',
+    lines: [
+      'The compare page says, under its table, each figure\'s source and the day it was read: one line where the species agree, one for each where they differ.',
+      'The front page\'s pair of species says the same under its five figures, and the compare page shows those five figures in the same words among its own.',
+      'A plant\'s record says the day its habitat\'s figures were read, and so does the comparison shown when a plant is added.',
+      'The six tiles of "A few to start with" show a photograph taken in the wild where the species\' page has one, as the front page\'s leading photograph does, with its own credit. A species with none keeps its tile.',
+      'Where a front-page photograph fails after the page is drawn, the page no longer rises under the reader: its credit\'s room stays, empty.'
+    ]
+  },
+  {
     n: 305,
     date: '2026-12-17',
     reader: 'On a species page, the Ecoregion row of "What it is" now comes after Life form and Group.',

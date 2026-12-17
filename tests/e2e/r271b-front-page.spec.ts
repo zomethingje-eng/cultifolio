@@ -153,7 +153,10 @@ test('r271b 4: the reference, its pair of five rows, and Compare with the pair l
     expect(a.height, `${width}: the words in at most two lines`).toBeLessThan(60);
   }
   await page.setViewportSize({ width: 1280, height: 900 });
-  await expect(ref.locator('.pairfoot span')).toHaveText('Each figure from its species page, with its source.');
+  // Round 309 (the reviewer's reply 15): the sources and the day each was read stand on their own line above the foot
+  // (one where the two species agree), so the foot no longer says "with its source".
+  await expect(ref.locator('.pairsrc').first()).toContainText(/read \d+ \w+ \d{4}/);
+  await expect(ref.locator('.pairfoot span')).toHaveText('Each figure from its species page.');
   const go = ref.locator('#front-pair-compare');
   await expect(go).toHaveAttribute('href', '/compare?s=astrophytum-asterias,copiapoa-cinerea');
   await go.click();
@@ -210,7 +213,9 @@ test('r271b 7: a photograph that does not load is the placeholder saying so, wit
   await expect(hero.locator('.heroph .phfail')).toContainText('photograph did not load');
   await expect(hero.locator('.heroph img')).toHaveCount(0);
   await expect(hero.locator('.heroname h2')).not.toBeEmpty(); // the name still over it
-  await expect(page.locator('section.fronthero + p.herocredit')).toHaveCount(0);
+  // Round 309 (r309e): a credit under a photograph that did not load is hidden, keeping its room, so a failure heard after
+  // the first paint moves nothing under it; it was removed, and the next section rose 43 px.
+  await expect(page.locator('section.fronthero + p.herocredit')).toBeHidden();
   const box = (await hero.locator('.heroph .phfail').boundingBox())!;
   expect(Math.abs(box.height - heroImg.height)).toBeLessThanOrEqual(0.5); // the photograph's own box, so nothing under it moves
   expect(Math.abs(box.width - heroImg.width)).toBeLessThanOrEqual(0.5);
@@ -218,12 +223,12 @@ test('r271b 7: a photograph that does not load is the placeholder saying so, wit
   await pair.scrollIntoViewIfNeeded(); // the pair's photographs are lazy: asked for once near the screen
   await expect(pair.locator('.pairnoph')).toHaveCount(2);
   for (const ph of await pair.locator('.pairnoph').all()) await expect(ph).toContainText('photograph did not load');
-  await expect(page.locator('#front-ref p.herocredit')).toHaveCount(0);
+  await expect(page.locator('#front-ref p.herocredit')).toBeHidden();
   await page.goto('/?by=genus'); await ready(page);
   const lead = page.locator('section.lead .leadph');
   await expect(lead.locator('.phfail')).toContainText('photograph did not load');
   await expect(lead.locator('img')).toHaveCount(0);
-  await expect(lead.locator('figcaption')).toBeHidden();
+  await expect(lead.locator('.leadcap')).toBeHidden(); // round 309: a failed lead's credit is kept hidden, a plain block, not a figcaption
   const lb = (await lead.locator('.phfail').boundingBox())!;
   expect(Math.abs(lb.height - leadImg.height)).toBeLessThanOrEqual(0.5);
   expect(Math.abs(lb.width - leadImg.width)).toBeLessThanOrEqual(0.5);
