@@ -10,11 +10,13 @@
  * On af48425b: `SQL_FLAGS`, `SQL_STATUS`, `statusVerdict` and `STATUS_URLS` did not exist, the query held
  * `occurrence.occurrencestatus = 'PRESENT'` and the live check printed one note; every case FAILED.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { type JsonFetcher } from '$dossier/fetch';
+import { occurrences } from '$dossier/sources/gbif';
 import { SQL_FLAGS, SQL_STATUS, sqlQuery, sqlRequest, taxonFilter } from '../../scripts/gbif-request-lib';
 import { data1Query } from '../../scripts/dev/r290-gbif-request';
-import { statusVerdict, STATUS_URLS, BACKBONE, PROBE } from '../../scripts/gbif-backbone-check.mjs';
+import { checkBackbone, statusVerdict, STATUS_URLS, BACKBONE, PROBE } from '../../scripts/gbif-backbone-check.mjs';
 
 /** The WHERE's clauses, split at its top-level ANDs (none of the clauses holds an AND of its own). */
 const clauses = (sql: string) => sql.slice(sql.indexOf(' WHERE ') + 7).split(' AND ');
@@ -55,12 +57,41 @@ describe('r292a 1: the status the SQL asks for', () => {
 
 describe('r292a 2: whether the search still takes the word the builder asks by', () => {
   const n = (count: number) => ({ status: 200, data: { count } });
-  it('counts the probe plant by the builder\'s own query, once with each word', () => {
-    const src = readFileSync('src/lib/dossier/sources/gbif.ts', 'utf8');
-    expect(src).toContain('hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&limit=300');
+  afterEach(() => vi.unstubAllGlobals());
+  it('counts the probe plant by the builder\'s own query, once with each word', async () => {
+    // What the builder asks for the probe plant's records, read from the builder itself.
+    const asked: string[] = [];
+    const f = (async (url: string) => { asked.push(url); return { status: 'ok' as const, data: { results: [], count: 0, endOfRecords: true } }; }) as JsonFetcher;
+    await occurrences(f, PROBE.key, 1);
+    const builders = new URL(asked[0]).searchParams;
+    expect(builders.get('occurrenceStatus')).toBe('PRESENT');
     for (const [word, url] of [['PRESENT', STATUS_URLS.present], ['DETECTED', STATUS_URLS.detected]]) {
       expect(url).toBe(`https://api.gbif.org/v1/occurrence/search?taxonKey=${PROBE.key}&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=${word}&limit=0&checklistKey=${BACKBONE}`);
+      // The same filter as the builder's, but for the word asked and the page's size (a count only).
+      const probe = new URL(url).searchParams;
+      for (const k of ['taxonKey', 'hasCoordinate', 'hasGeospatialIssue', 'checklistKey']) expect(probe.getAll(k)).toEqual(builders.getAll(k));
+      expect([...probe.keys()].sort()).toEqual([...builders.keys()].filter((k) => k !== 'offset').sort());
     }
+  });
+  it('the check asks both counts with the backbone\'s three and hands back the verdict beside the backbone\'s', async () => {
+    const asked: string[] = [];
+    vi.stubGlobal('fetch', async (url: string) => {
+      asked.push(String(url));
+      const count = String(url).includes('occurrenceStatus=DETECTED') ? 7 : String(url).includes('occurrenceStatus=PRESENT') ? 0 : 5;
+      return { status: 200, json: async () => ({ count, usageKey: PROBE.key, matchType: 'EXACT', key: PROBE.key, datasetKey: BACKBONE }) };
+    });
+    const v = await checkBackbone('test');
+    expect(asked).toHaveLength(5);
+    expect(asked).toEqual(expect.arrayContaining([STATUS_URLS.present, STATUS_URLS.detected]));
+    expect(v.sentence).toMatch(/^GBIF still serves the backbone/);
+    expect(v.status.warning).toBe(true);
+    expect(v.status.sentence).toMatch(/^WARNING: GBIF's search finds no record of Fagus sylvatica with occurrenceStatus=PRESENT and 7 with DETECTED/);
+  });
+  it('GBIF not answering at all is no warning and no failure of the check', async () => {
+    vi.stubGlobal('fetch', async () => { throw new Error('offline'); });
+    const v = await checkBackbone('test');
+    expect(v.status.warning).toBe(false);
+    expect(v.status.sentence).toMatch(/was not checked\.$/);
   });
   it('reads GBIF\'s answers of 17 December 2026 (1,533,168 either way) as still taken', () => {
     const v = statusVerdict({ present: n(1533168), detected: n(1533168) });
@@ -105,8 +136,5 @@ describe('r292a 2: whether the search still takes the word the builder asks by',
     expect(block.match(/console\.log\(`  note  /g)).toHaveLength(2);
     expect(block).toContain('backbone.status.sentence');
     expect(block).not.toMatch(/fail\(/);
-    const check = readFileSync('scripts/gbif-backbone-check.mjs', 'utf8');
-    expect(check).toMatch(/ask\(STATUS_URLS\.present\), ask\(STATUS_URLS\.detected\)/);
-    expect(check).toMatch(/status: statusVerdict\(\{ present, detected \}\)/);
   });
 });

@@ -86,11 +86,16 @@ asked, in the three queries named above.
 | Test | What it holds |
 |---|---|
 | `tests/unit/r292a-gbif-status.test.ts` 1 (4 tests) | The flags as one string; the build's query split into its four clauses; a record of either wording passes the status clause and NOT_DETECTED or ABSENT does not; round 290's request asks the same flags |
-| `tests/unit/r292a-gbif-status.test.ts` 2 (8 tests) | The two counts are the builder's own query; 17 December's answers read as still taken; the three WARNINGs; not answered is not checked; DETECTED refused is no warning; the live check prints a second note and fails on neither |
+| `tests/unit/r292a-gbif-status.test.ts` 2 (10 tests) | The two counts are the builder's own query, read from what `occurrences` asks; the check asks both and hands the verdict back; GBIF offline is no warning; 17 December's answers read as still taken; the three WARNINGs; not answered is not checked; DETECTED refused is no warning; the live check prints a second note and fails on neither |
 | `r79d-gbif-requests`, `r290a-data1-counts` 8 (changed) | The whole query and round 290's request with the status as either word |
 
 Checked to fail: with `SQL_STATUS` back to the one word, six tests FAILED (r292a 1's first three, r79d's two on the
 query, r290a 8).
+
+The first push was refused by the hook, rightly: `r85q-source-text` allows no new test that reads a script's source
+for a line of code, and r292a's first form read `gbif-backbone-check.mjs` and `gbif.ts` so. Both are now tests of
+behaviour: the builder's query is read from what `occurrences` asks a recording fetcher, and the check is run with
+`fetch` stubbed.
 
 ## The corrected request
 
