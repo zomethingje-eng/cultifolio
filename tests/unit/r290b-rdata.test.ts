@@ -1,6 +1,6 @@
 /**
  * Round 290 (the data hand-off's source 8; docs/REVIEW-ROUND-290.md): the reader of R's serialisation format,
- * scripts/dev/r290-rdata.ts. The dormancy table comes as one R workspace; the repository has no R and takes no package
+ * scripts/lists/rdata.ts. The dormancy table comes as one R workspace; the repository has no R and takes no package
  * for it. A workspace can hold code, so the reader decodes data only and refuses the rest. The fixtures here are
  * written by hand, byte for byte, in the format: no R wrote them.
  *
@@ -15,14 +15,14 @@
  * 5. A file that is not what it says: R's text form, a version this does not read, an encoding it does not read, a
  *    file cut short, bytes after the end, bzip2.
  *
- * On 33f9f15e: FAILED (no scripts/dev/r290-rdata.ts).
+ * On 33f9f15e: FAILED (no scripts/lists/rdata.ts).
  */
 import { describe, it, expect } from 'vitest';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { readSerialized, readRData, frameOf, cell, describe as describeWorkspace, Refused, NA_INT, type Workspace } from '../../scripts/dev/r290-rdata';
+import { readSerialized, readRData, frameOf, cell, describe as describeWorkspace, Refused, NA_INT, type Workspace } from '../../scripts/lists/rdata';
 
 // ---- the format, written by hand ------------------------------------------------------------------------------------
 const int = (...xs: number[]) => { const b = Buffer.alloc(4 * xs.length); xs.forEach((x, i) => b.writeInt32BE(x | 0, i * 4)); return b; };

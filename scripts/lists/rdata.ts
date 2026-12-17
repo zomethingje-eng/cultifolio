@@ -3,7 +3,7 @@
  * serialisation format, decoding only. The repository has no R and takes no package for this (package.json is not to
  * change), so this reads the bytes with Node's own zlib and nothing else.
  *
- *   npx tsx scripts/dev/r290-rdata.ts <file.Rdata> [--tsv <variable> <out.tsv>] [--top 8]
+ *   npx tsx scripts/lists/rdata.ts <file.Rdata> [--tsv <variable> <out.tsv>] [--top 8]
  *
  * It prints what the workspace holds: each variable, and for a data frame each column with its kind, how many values
  * are missing, how many are distinct and the commonest. With --tsv it writes one data frame as a tab-separated table.
@@ -383,11 +383,11 @@ export function describe(w: Workspace, top = 8): string[] {
   return out;
 }
 
-if (process.argv[1]?.replace(/\\/g, '/').endsWith('scripts/dev/r290-rdata.ts')) {
+if (process.argv[1]?.replace(/\\/g, '/').endsWith('scripts/lists/rdata.ts')) {
   const args = process.argv.slice(2);
   const ti = args.indexOf('--tsv'), pi = args.indexOf('--top');
   const file = args.find((a: string, i: number) => !a.startsWith('--') && !(ti >= 0 && (i === ti + 1 || i === ti + 2)) && !(pi >= 0 && i === pi + 1));
-  if (!file) { console.error('usage: npx tsx scripts/dev/r290-rdata.ts <file.Rdata> [--tsv <variable> <out.tsv>] [--top 8]'); process.exit(2); }
+  if (!file) { console.error('usage: npx tsx scripts/lists/rdata.ts <file.Rdata> [--tsv <variable> <out.tsv>] [--top 8]'); process.exit(2); }
   readRData(file).then((w) => {
     for (const l of describe(w, pi >= 0 ? Number(args[pi + 1]) : 8)) console.log(l);
     if (ti >= 0) {

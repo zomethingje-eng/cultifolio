@@ -1,0 +1,55 @@
+/**
+ * Round 291 (DATA-1's step 1): the list sources' shards, built from the files on disk for the bucket, never into a
+ * species file (src/lib/dossier/lists.ts says what a list source is and how a page reads it).
+ *
+ *   node --import tsx scripts/list-build.ts <bulk dir> <corpus dir: static/s/v3> <out dir> [--trial <id>[,<id>]] [--day YYYY-MM-DD]
+ *
+ * It takes every card marked shown (src/lib/dossier/list-cards.ts) with its reader (scripts/lists/descriptions.ts), or,
+ * with --trial, the cards named, shown or not: a trial's shards draw nothing on a page whose code does not show the card.
+ * For each source: the checksum guard (a file that is not the one described stops the build), the name rule, the four
+ * states. Writes <out>/s/lists/open/<read>/<00..ff>.json and then <out>/s/lists/open/now.json, and beside them
+ * <out>/lists-open-report.md and one <id>-refused.tsv a source. To serve a build, upload <out>/s/lists/ to the bucket's
+ * s/lists/ (the coordinator's step). To take a source off, build without it and upload: now.json then names the new read.
+ *
+ * Asks no one and reads no token: the files are already on disk. Prints counts only.
+ */
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { LIST_CARDS } from '../src/lib/dossier/list-cards';
+import { LIST_READERS } from './lists/descriptions';
+import { loadKewAll, loadPlaces, type Places } from './lists/list-lib';
+import { buildSet, describe, loadSource, writeSet, type PageEntry } from './lists/loader';
+
+const args = process.argv.slice(2);
+const flag = (name: string): string | null => { const i = args.indexOf(name); return i >= 0 ? (args[i + 1] ?? null) : null; };
+const [bulk, corpus, out] = args.filter((a: string, i: number) => !a.startsWith('--') && !['--trial', '--day'].includes(args[i - 1] ?? ''));
+if (!bulk || !corpus || !out) { console.error('usage: node --import tsx scripts/list-build.ts <bulk dir> <corpus dir> <out dir> [--trial <id>[,<id>]] [--day YYYY-MM-DD]'); process.exit(2); }
+// The shards are built beside a corpus, never into one: a worktree's static\s is the project's own corpus.
+if (existsSync(join(out, 's', 'v3')) || resolve(out).startsWith(resolve(corpus, '..'))) { console.error(`${out} holds or is inside a corpus: build the lists into a folder of their own and upload its s/lists/`); process.exit(2); }
+const trial = flag('--trial')?.split(',').map((s) => s.trim()).filter(Boolean) ?? null;
+const day = flag('--day') ?? new Date().toISOString().slice(0, 10);
+const n = (x: number) => x.toLocaleString('en-GB');
+
+const ds = describe(LIST_CARDS, LIST_READERS, 'open', trial);
+if (!ds.length) { console.log('list-build: no card is marked shown, so there is nothing to build (name one with --trial to try it)'); process.exit(0); }
+const index = JSON.parse(readFileSync(join(corpus, 'index.json'), 'utf8')) as PageEntry[];
+console.log(`list-build: ${ds.map((d) => d.card.id).join(', ')}${trial ? ' (a trial)' : ''}; ${n(index.length)} pages; day read ${day}`);
+const kew = await loadKewAll(bulk);
+const places: Map<string, Places> = ds.some((d) => d.reader.scope) ? await loadPlaces(bulk, new Set(index.filter((e) => e.key.startsWith('k')).map((e) => e.key.slice(1)))) : new Map();
+mkdirSync(out, { recursive: true });
+const loaded = [];
+const report: string[] = [`# The list sources' build of ${day}${trial ? ' (a trial: not for upload)' : ''}`, '', `${n(index.length)} pages of the index. Kew's names: ${n(kew.rows)} rows.`, ''];
+for (const d of ds) {
+  const l = await loadSource(d, bulk, kew, index, places);
+  loaded.push(l);
+  const c = l.count;
+  const line = `${d.card.id}: ${n(c.rows)} rows, ${n(c.names)} names; taken ${n(c.taken)}, none ${n(c.none)}, not matched ${n(c.notMatched)}${c.notWorded ? ` (${n(c.notWorded)} of them matched and not worded)` : ''}, not asked ${n(c.notAsked)}`;
+  console.log(`list-build: ${line}`);
+  report.push(`## ${d.card.label} (${d.card.credit}, ${d.card.version})`, '', `- ${line}.`, `- Names taken: ${n(c.how.ipni)} by IPNI number, ${n(c.how.exact)} by the exact name, ${n(c.how.author)} by the name with Kew's author, ${n(c.how.homotypic)} by a homotypic synonym.`, `- Names not taken: ${Object.entries(c.refused).sort((a, b) => b[1] - a[1]).map(([w, x]) => `${n(x)} ${w}`).join('; ') || 'none'}.`, '');
+  writeFileSync(join(out, `${d.card.id}-refused.tsv`), ['name\twhy\tdetail', ...l.refusedNames.map((r) => [r.name, r.why, r.detail].map((x) => x.replace(/[\t\r\n]+/g, ' ')).join('\t'))].join('\n') + '\n');
+}
+const built = buildSet('open', day, ds, loaded, index);
+const w = writeSet(out, built);
+report.push(`Read ${built.now.read}: ${n(w.files)} files, ${n(w.bytes)} B of shards, the largest ${n(w.largest)} B.`, '');
+writeFileSync(join(out, 'lists-open-report.md'), report.join('\n'));
+console.log(`list-build: read ${built.now.read}: ${n(w.files)} files under ${join(out, 's', 'lists', 'open')}, ${n(w.bytes)} B of shards, the largest ${n(w.largest)} B`);

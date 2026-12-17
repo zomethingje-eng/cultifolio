@@ -16,7 +16,8 @@ import { join } from 'node:path';
 import { unzipSync, strFromU8 } from 'fflate';
 import { readWorkbook } from '../size/xlsx';
 import { splitAuthor } from '../size/size-lib';
-import { readRData, frameOf, cell, lengthOf } from './r290-rdata';
+import { readRData, frameOf, cell, lengthOf } from '../lists/rdata';
+import { DORMANCY } from '../lists/descriptions';
 import { col, parseDelimited, readText, matchRow, type Count, type Entry, type KewAll, type ListSource, type Places, type Row, type Site } from './r290-data1-lib';
 
 export type After = (x: { rows: Row[]; count: Count; site: Site; kew: KewAll; places: Map<string, Places>; dir: string }) => string[];
@@ -447,17 +448,8 @@ const EUROPE_L3 = new Set(['DEN', 'FIN', 'FOR', 'GRB', 'ICE', 'IRE', 'NOR', 'SVA
 
 // ---- 8. Rosbakh et al. 2023 -----------------------------------------------------------------------------------------
 
-/**
- * The file's four codes in words. The codes are the file's; the words are the seed-dormancy classes those letters
- * stand for in the literature (ND, PD, MD, MPD, PY, PY+PD), two of the file's codes each joining two classes. They are
- * to be held against the paper's own definitions before a line is built; the paper was not fetched.
- */
-export const DORMANCY: Record<string, string> = {
-  ND: 'non-dormant',
-  PD: 'physiological',
-  'PY(PD)': 'physical, or physical with physiological',
-  'M(P)D': 'morphological or morphophysiological'
-};
+// The four codes' words are the loader's reader's (round 291), so the count and a build word a class the same way.
+export { DORMANCY };
 
 const rosbakh: Source = {
   n: 8, id: 'rosbakh-dormancy', folder: '08-rosbakh-dormancy', wave: 1, set: 'open',
@@ -468,7 +460,7 @@ const rosbakh: Source = {
   licenceRead: READ,
   files: [{ file: 'Rosbakh et al.(2023)_NewPhyt_Seed dormancy.Rdata', bytes: 41074768, sha256: 'bcf988ee185ea75307b572448ed937f9a86f30fa68bba3cb6cb6933063ccdf91' }],
   async read(dir) {
-    // Decoding only: scripts/dev/r290-rdata.ts refuses a workspace that holds anything but vectors, lists and attributes.
+    // Decoding only: scripts/lists/rdata.ts refuses a workspace that holds anything but vectors, lists and attributes.
     const w = await readRData(join(dir, 'Rosbakh et al.(2023)_NewPhyt_Seed dormancy.Rdata'));
     const dat = w.vars.get('dat'), f = dat && frameOf(dat);
     if (!f) throw new Error('rosbakh: the workspace holds no data frame "dat"');
