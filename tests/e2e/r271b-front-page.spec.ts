@@ -28,7 +28,8 @@
  * 9. Under 370 px the line under the headline keeps three lines' room, so a face that sets it in two moves nothing: on the
  *    gate of 88d5f2d8, Chromium on Linux at 320 px set the fixture's line in three in its fallback face and in two in the
  *    web face (its third line is one word), and the page rose 26 px as the web face came. Here the line is set about 2%
- *    narrower, as that face set it. Before the hold this FAILED (two lines, 51 px).
+ *    narrower, as that face set it. Before the hold the line took two lines, 51 px: measured in a probe on the PC (the
+ *    first heading 647 -> 621, as on GitHub); this test was not run on the code before the hold.
  *
  * On 458bcff8 (round 270): every test FAILED (no index, hero card, parts, pair or preview; no page named the licence in
  * its footer).
