@@ -169,7 +169,15 @@ On a page that takes a fact, a row is about 355 B of HTML (the seed dormancy row
 
 **The coordinator's three conditions.** The species page's first download is 287,807 B on main's tip `7023ec5f` and
 287,818 B here: +11 B, none of it the page's script. `r291d` holds that a page with no read, or that takes nothing, is
-what it was. The round is rebased on main's tip before its push (the record of that is below, when it is done).
+what it was.
+
+**Rebased on the train's tip, `af48425b`** (rounds 287 to 290, which main takes before this round is pushed), with no
+conflict, and built there under the PC lease on 17 December 2026. The species page's first download: 287,817 B on
+`af48425b`, 287,781 B here, 36 B less; the page's script is the same and the difference is the compression's. That
+is 9,179 B under the ceiling of 296,960 B. `/about/data`: 154,944 B there, 155,090 B here, +146 B (the list of
+sources' markup, drawn only when a read shows a source). The round's own spec and the specs of the pages it touches,
+26 files, in Chromium at both sizes: 221 passed, 1 skipped, none failed and none retried. `r291c 1`'s check of the
+policy passed in both: no style attribute was refused.
 
 **The rows' styles are style attributes** in the markup the server draws, not rules in a stylesheet (`theme.css` is
 not touched). The site's policy allows them (`style-src 'self' 'unsafe-inline'`, `svelte.config.js`). `r291c 1` now
