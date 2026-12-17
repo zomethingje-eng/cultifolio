@@ -10,8 +10,8 @@ reports\2026-12-16-271-words.md (outside the repo); the card's rule in reports\2
 
 The front page's first download has a budget of 200 kB (check-bundle, round 208). Round 270 left it at 189,330 B (the
 PC's measure, compressed as the wire sends it). Drawn with the growers' card component it was 201 kB and the build
-refused it; the card's lines are now worked out on the server (below, 6), and the page is 193,801 B. The species page
-carries none of the front page's code; with 7.6's words it is 287,898 B, 9,062 B under its 296,960 B ceiling.
+refused it; the card's lines are now worked out on the server (below, 6), and the page is 193,779 B. The species page
+carries none of the front page's code; with 7.6's words it is 287,874 B, 9,086 B under its 296,960 B ceiling.
 
 ## What changed
 
@@ -91,6 +91,11 @@ carries none of the front page's code; with 7.6's words it is 287,898 B, 9,062 B
     page's script runs). The shots on the test corpus showed the browser's broken-image icon over the hero: what a reader
     offline, or with img.cultifolio.com failing, would have seen. The catalogue lead's lack predates this round (it had
     no fallback on round 270 either); it is fixed here, beside the hero's, as one rule.
+17. **The eyebrow keeps two lines' room under 420 px** (GitHub's gate on 781f5549, WebKit): r67h engines 4 saw the
+    headline move as the web face arrived at 390 px, and r69p P4 the pitch end 18.6 px apart between the faces, the
+    eyebrow's own line height. In Linux's fallback face the eyebrow wraps where the web face keeps it on one line (on
+    this PC, in Windows' fallback, it fits either way: 292 and 311 px in a 343 to 358 px box). With room for two lines
+    held, a wrap moves nothing; on a phone the eyebrow has a line's space under it when it fits on one.
 
 ## Tests
 
@@ -128,9 +133,17 @@ carries none of the front page's code; with 7.6's words it is 287,898 B, 9,062 B
   the tests did not: the pair's missing figure ran on into its neighbour ("not in its page's figures30–65 DLI"), and the
   hero's name and native line were the lead's grey, not white, over the photograph. Both fixed, and r271b 3 and 4 now
   hold them.
-- The push's hook refused the first push on r79d-gbif-forms (11 of 20, "exit 128"), a test of the bulk loader this
-  round does not touch, while another session's hook ran its unit suite beside it. The cause is not settled: the hook
-  puts Windows' own tar first, and from PowerShell the file passes, 20 of 20. The two runs that tell the causes apart
-  (the hook's PATH from Git Bash; beside a second unit run) are logged in GATE-FAILURES.md when made.
+- The push's hook refused the first push on two timeouts, r79z-index-memory (240 s) and r99a-aes-gcm (20 s), while
+  another session's clean-copy build and unit runs went beside it: two heavy runs at once on one PC. Neither file is this round's. The
+  r79d-gbif-forms lines quoted at first were 15 December's, in the same appended log, from before the hook's PATH fix.
+  Run alone, the second push's hook passed.
+- GitHub's gate on 781f5549 failed in WebKit on three tests, each understood: r271b 7 found no placeholder because it
+  had drawn the photographs first and WebKit drew them again from its memory cache (and keeps a failed photograph
+  failed for the page's life), so test 7 now reads the photographs' boxes in a context of their own; r67h engines 4
+  and r69p P4, the eyebrow (item 17). r271b 2 now holds the eyebrow's room in any face. Run here after the fixes:
+  r271b, r67h-engines and r69p-engines in Chromium, the phone, WebKit and the WebKit phone, 32 passed and 2 skipped,
+  then r271b 7 4 of 4; r271b and r69p in Firefox, 9 passed, 1 skipped.
+- Not fixed here, seen by the probe: at 320 px in WebKit the headline breaks into one more line in the web face than in
+  the fallback (32 px), so it moves as the face arrives. No test reads 320 px; a later round.
 - After the fallback: Chromium desktop and phone, the specs that read a front-page photograph (r271b, r168a, r194b, r61w,
   r87u, smoke-3, r82u, r76p): 132 passed, 2 skipped, 1 failed (r271b 6's timeout, above); r271b again: 8 passed.
