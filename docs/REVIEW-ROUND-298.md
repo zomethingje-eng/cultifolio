@@ -57,6 +57,13 @@ The step's line, with the counts to check against the file's head:
 
 Entered and the seven kinds left out add up to the names read (r298a 3).
 
+**The index step's change check will name these pages.** `commons` is a page's own figure, and no step writes the
+pages the names enter, so the first `--index` after this round finds as many pages moved as the names enter (769 on
+17 December's index), by the one field `commons`, and keeps its figures until `--index --accept-moves`. That is the
+check doing its work: the plan reads the count against GRIN's line, then takes the figures. The same happens when
+the names file is made again or a list changes. The daily plan's index would stop on it, so the round's own plan
+runs first.
+
 ## The excluded list and the names that wait
 
 Two lists in `src/lib/dossier/grin-names.ts`, each entry a name, a reason and a day:
