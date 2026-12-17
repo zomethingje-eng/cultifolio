@@ -11,41 +11,11 @@
  */
 import { dayWords } from './lead-figure';
 
-/** What the line reads of a species' climate: `sixPropsOf(d).src`. */
-export type SourceSrc = {
-  extremes?: string | null;
-  normals?: string | null;
-  elevation?: string | null;
-  climateDay?: string | null;
-  extremesDay?: string | null;
-};
-
-/** A source by its name and years alone: the part before its first comma ("CHELSA V2.1 1981–2010 climatology"). */
-const nameOf = (x: string | null | undefined, fallback: string) => (x ?? fallback).split(',')[0].trim();
-const DAY = /\d{4}-\d{2}-\d{2}/;
-const isoDay = (x: string | null | undefined) => DAY.exec(x ?? '')?.[0] ?? null;
-
-export type SourceLine = {
-  /** Each source by name, with its own day where the sources were read on different days. */
-  parts: Array<{ name: string; day: string | null }>;
-  /** The day all were read, where they agree (ISO); null where they differ or none is known. */
-  day: string | null;
-};
-
-/** The line's parts for one species: NASA POWER where its extremes are shown, CHELSA, and ETOPO. */
-export function sourceLineOf(src: SourceSrc | null | undefined): SourceLine | null {
-  if (!src) return null;
-  const climate = isoDay(src.climateDay);
-  const extremes = isoDay(src.extremesDay) ?? climate;
-  const parts = [
-    ...(src.extremes ? [{ name: nameOf(src.extremes, 'NASA POWER'), day: extremes }] : []),
-    { name: nameOf(src.normals, 'CHELSA'), day: climate },
-    { name: nameOf(src.elevation, 'ETOPO 2022'), day: climate }
-  ];
-  const days = new Set(parts.map((p) => p.day));
-  const day = days.size === 1 ? [...days][0] : null;
-  return { parts, day };
-}
+// Round 311: the line's parts and days live in `$core/source-days`, which the index step reads too (`rd`), so the index's
+// day and the page's line come from one function.
+export { sourceLineOf, type SourceSrc, type SourceLine } from '$core/source-days';
+import type { SourceLine, SourceSrc } from '$core/source-days';
+import { sourceLineOf } from '$core/source-days';
 
 /** "read 30 November 2026", or "read between 19 October and 17 December 2026" for a span; null where no day is known. */
 export function readWords(from: string | null, to: string | null = from): string | null {
@@ -75,3 +45,21 @@ export function sourceLinesOf(rows: Array<{ name: string; src: SourceSrc | null 
 /** A day read as a page writes it: one day ("read 30 November 2026", or the six panels' "read 2026-11-30"), or a span
  *  (round 311's list pages: "read between 19 October and 17 December 2026"). */
 export const READ_DAY = /\bread (?:\d{4}-\d{2}-\d{2}|\d{1,2} [A-Z][a-z]+ \d{4}|between \d{1,2} [A-Z][a-z]+(?: \d{4})? and \d{1,2} [A-Z][a-z]+ \d{4})/;
+
+/** Round 311: the habitat figures' sources a list page names (its rows' nights, rain and record lows). */
+export const LIST_SOURCES = ['CHELSA', 'NASA POWER'] as const;
+/** Round 311: what a list page's line ends with, after the span or the interim words. */
+export const EACH_PAGE = 'each species page says its own day';
+/** Round 311 (C4): the interim form, where the rows shown carry no day read (an index written before round 311). */
+export const NOT_HELD = 'the day read is not held for these rows';
+
+/**
+ * Round 311 (the owner's D52): a list page's one line: the sources by name, the span of days its rows were read (one day
+ * where all agree), and "each species page says its own day"; where a shown row with a habitat climate holds no day, the
+ * interim words instead of a span, never a made-up one. Null where no row shown has a habitat figure: no line.
+ */
+export function listReadLine(sources: readonly string[], s: { any: boolean; held: boolean; span: { from: string; to: string } | null } | null): string | null {
+  if (!s?.any) return null;
+  const when = s.held && s.span ? readWords(s.span.from, s.span.to) : null;
+  return `Habitat figures: ${[...sources, when ?? NOT_HELD, EACH_PAGE].join(' · ')}.`;
+}

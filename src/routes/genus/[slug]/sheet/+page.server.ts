@@ -1,9 +1,9 @@
 import { error } from '@sveltejs/kit';
 import { corpusOf, browseOf, countRender } from '$lib/browse/load.server';
 import { rowsWhere, lowAt, GENUS_PAGE_MIN } from '$lib/browse/engine';
-import { slugAt, habitatAt } from '$lib/browse/table';
+import { slugAt, habitatAt, readRowAt } from '$lib/browse/table';
+import { spanOf } from '$dossier/read-day';
 import { climateWordOf } from '$lib/browse/climate-words';
-import { lastmodOf } from '$lib/server/sitemap';
 import { unitsFor } from '$lib/server/units';
 import type { SeasonKey } from '$core/season-key';
 import type { PageServerLoad } from './$types';
@@ -42,7 +42,8 @@ export const load: PageServerLoad = async ({ params, platform, fetch, locals, ge
     units: unitsFor(cookies, request),
     genus: p.genera[g],
     slug: params.slug,
-    built: lastmodOf(c.manifest?.built),
+    // Round 311 (C5, the owner's ruling): the span of days the genus' rows were read, said on the sheet in place of the build day.
+    read: spanOf(rows.map((i) => readRowAt(t, i))),
     rows: withLow,
     without,
     lowsHeld: !!p.lows

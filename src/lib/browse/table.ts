@@ -14,6 +14,7 @@ import type { SeasonKey } from '$core/season-key';
 import { slugify, genusOf } from '$core/names';
 import type { IndexEntry } from '$dossier/index-entry';
 import { GROUP_LETTER } from './habitat-filters';
+import type { Rd } from '$dossier/read-day';
 
 export interface BrowseTable {
   v: 1;
@@ -62,6 +63,13 @@ export interface BrowseTable {
    * Kew's file gives none). Absent in a table written before: no such filter is offered.
    */
   night?: Array<number | null>;
+  /**
+   * Round 311 (the owner's D52): the day the habitat figures were read (`IndexEntry.rd`), days since 1 January 2026, null
+   * where none; where a species' sources were read on different days, its first day here and its last in `rdTo`, by row.
+   * Absent in a table written before: the page says the day read is not held for its rows.
+   */
+  rd?: Array<number | null>;
+  rdTo?: Record<number, number>;
   grp?: string;
   lifes?: string[];
   life?: number[];
@@ -75,6 +83,15 @@ export interface BrowseTable {
 /** One letter a season (`SeasonKey`), for the table's `yr`. */
 export const SEASON_LETTER: Record<SeasonKey, string> = { summer: 's', spread: 'p', winter: 'w', flat: 'f', frozen: 'z', even: 'e', fog: 'g', none: 'n' };
 const LETTER_SEASON = Object.fromEntries(Object.entries(SEASON_LETTER).map(([k, l]) => [l, k])) as Record<string, SeasonKey>;
+/** Round 311: row `i` as the rows `spanOf` reads: its climate, and its `rd` where the table holds one. */
+export function readRowAt(t: Pick<BrowseTable, 'climate' | 'rd' | 'rdTo'>, i: number): { climate: string; rd?: Rd } {
+  const climate = climateOfLetter(t.climate[i]);
+  const lo = t.rd?.[i];
+  if (typeof lo !== 'number' || !Number.isInteger(lo)) return { climate };
+  const hi = t.rdTo?.[i];
+  return { climate, rd: typeof hi === 'number' ? [lo, hi] : lo };
+}
+
 /** The records, the rain a year and the season of row `i`, each null where the table holds none. */
 export function habitatAt(t: Pick<BrowseTable, 'rec' | 'rain' | 'yr'>, i: number): { rec: number | null; rain: number | null; yr: SeasonKey | null } {
   const rec = t.rec?.[i], rain = t.rain?.[i], l = t.yr?.[i];
@@ -89,10 +106,10 @@ const CLIMATE: Record<string, string> = { ok: 'o', none: 'n', pending: 'p', refu
 export const climateOfLetter = (c: string): string => ({ o: 'ok', n: 'none', p: 'pending', r: 'refused' })[c] ?? '';
 
 /** The table of an index, in its order. Pure: the build and the Worker write the same table of the same index. */
-export function browseTableOf(index: ReadonlyArray<Pick<IndexEntry, 'key' | 'gbif' | 'slug' | 'name' | 'common' | 'family' | 'origin' | 'climate' | 'grown' | 'changed' | 'low' | 'rec' | 'rain' | 'yr' | 'night' | 'group' | 'life'>>): BrowseTable {
+export function browseTableOf(index: ReadonlyArray<Pick<IndexEntry, 'key' | 'gbif' | 'slug' | 'name' | 'common' | 'family' | 'origin' | 'climate' | 'grown' | 'changed' | 'low' | 'rec' | 'rain' | 'yr' | 'night' | 'group' | 'life' | 'rd'>>): BrowseTable {
   const families: string[] = [], famAt = new Map<string, number>();
   const origins: string[] = [], orAt = new Map<string, number>();
-  const t: BrowseTable = { v: 1, n: index.length, name: [], key: [], gbif: [], slug: {}, common: [], families, family: [], origins, origin: [], climate: '', grown: [], changed: [], low: [], rec: [], rain: [], yr: '', night: [], grp: '', lifes: [], life: [] };
+  const t: BrowseTable = { v: 1, n: index.length, name: [], key: [], gbif: [], slug: {}, common: [], families, family: [], origins, origin: [], climate: '', grown: [], changed: [], low: [], rec: [], rain: [], yr: '', night: [], rd: [], rdTo: {}, grp: '', lifes: [], life: [] };
   let yr = '', grp = '';
   const lifeAt = new Map<string, number>();
   let climate = '';
@@ -112,6 +129,7 @@ export function browseTableOf(index: ReadonlyArray<Pick<IndexEntry, 'key' | 'gbi
     t.rain!.push(typeof e.rain === 'number' && Number.isFinite(e.rain) && e.rain >= 0 ? Math.round(e.rain) : -1);
     yr += (e.yr && SEASON_LETTER[e.yr]) || '-';
     t.night!.push(typeof e.night === 'number' && Number.isFinite(e.night) ? Math.round(e.night * 10) / 10 : null);
+    if (Array.isArray(e.rd)) { t.rd!.push(e.rd[0]); t.rdTo![i] = e.rd[1]; } else t.rd!.push(typeof e.rd === 'number' && Number.isInteger(e.rd) ? e.rd : null);
     grp += (e.group && GROUP_LETTER[e.group]) || '-';
     const lf = typeof e.life === 'string' ? e.life.trim() : '';
     if (lf) { let k = lifeAt.get(lf); if (k === undefined) { lifeAt.set(lf, (k = t.lifes!.length)); t.lifes!.push(lf); } t.life!.push(k); } else t.life!.push(-1);

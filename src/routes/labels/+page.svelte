@@ -35,6 +35,8 @@
   import { slugify, speciesSlug, speciesOf, parseName } from '$core/names';
   import { numberOrNull } from '$core/units';
   import { careLine } from '$core/note';
+  import { listReadLine, LIST_SOURCES } from '$lib/ui/ref/source-line';
+  import { spanOf, sheetReadRow } from '$dossier/read-day';
   import SpeciesName from '$lib/ui/SpeciesName.svelte';
   import PlantName from '$lib/ui/PlantName.svelte';
   import { addLeavesExample } from '$lib/ui/grow/example.svelte'; // the add below leads out of the example first (round sixty-nine; triage-68 X7; S-C4)
@@ -193,6 +195,9 @@
   // The filter reads the place and the source too, and matches every word, as the plants list does: "Windowsill" and "Mesa" find their plants (round twenty-six, 15).
   const filtered = $derived.by(() => { const words = q.toLowerCase().split(/\s+/).filter(Boolean); return all.filter((a) => { const hay = `${a.no} ${a.taxonName} ${a.cultivar ?? ''} ${a.fieldNumber ?? ''} ${a.locationId ? collection.locationName(a.locationId) : ''} ${a.sourceFrom ?? ''}`.toLowerCase(); return words.every((w) => hay.includes(w)); }); });
   const picked = $derived(all.filter((a) => chosen.has(a.id)));
+  /** Round 311: each picked plant's species sheet as the read line's row, kept as its care line is. */
+  const careRead = $state<Record<string, ReturnType<typeof sheetReadRow>>>({});
+  const careReadLine = $derived(listReadLine(LIST_SOURCES, spanOf(picked.flatMap((a) => (careRead[a.id] ? [careRead[a.id]] : [])))));
   // A stable split, not a re-sort: within each part the list keeps its own order (round fifty-eight; the grower review).
   const arrivedFirst = (xs: Item[]) => (arrived.size ? [...xs.filter((x) => arrived.has(x.id)), ...xs.filter((x) => !arrived.has(x.id))] : xs);
   const plantsShown = $derived(arrivedFirst(filtered.filter((x) => !x.batch)));
@@ -288,6 +293,7 @@
           const p = parseName(a.taxonName);
           const asFor = line && line !== 'climate not checked' && line !== 'climate not asked' && line !== 'climate pending' && p.qualifier && p.epithet ? `care as for ${p.genus.charAt(0)}. ${p.epithet}: ` : '';
           care[a.id] = asFor + line; // one key, not a copy of the map per answer (round fifty-one, 5)
+          careRead[a.id] = sheetReadRow(d); // round 311: its species' day read, for the care lines' line
           if (d && d.climate.status === 'ok' && !d.climate.extremes) nightOff.add(a.id); // the night is left off this label; counted below (round seventeen, 7)
         }).catch(() => { done(); care[a.id] = null; });
       }
@@ -403,6 +409,8 @@
   <!-- Round 280 (the layout-shift audit, 6): the care lines' notices come once the species sheets are read; drawn here,
        over the preview, they move no control (they stood above the plant list and its checkboxes). -->
   <div class="noprint carenotes">
+        <!-- Round 311 (the owner's D52): the care lines' habitat figures, their sources and the span of days read. -->
+        {#if withCare && careReadLine}<p class="small muted" id="read-line">{careReadLine}</p>{/if}
         {#if withCare && stillPending.length}
           <p class="small muted" role="status">{stillPending.length === 1 ? 'One care line' : `${stillPending.length} care lines`} {stillPending.length === 1 ? 'says' : 'say'} "climate pending": the reference has not built that species' climate yet.</p>
         {/if}

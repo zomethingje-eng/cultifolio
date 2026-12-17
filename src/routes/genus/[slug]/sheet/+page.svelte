@@ -6,7 +6,7 @@
    */
   import { temp, rain } from '$core/units';
   import { SEASON_HEAD } from '$core/season-key';
-  import { builtWords } from '$lib/browse/sources';
+  import { listReadLine, LIST_SOURCES } from '$lib/ui/ref/source-line';
   let { data } = $props();
   const u = $derived(data.units);
   const fmt = (n: number) => n.toLocaleString('en-GB');
@@ -47,7 +47,9 @@
     <li>Records: the GBIF occurrence records in the native range, placed to within 10&nbsp;km (30&nbsp;km where its page says so), that the habitat climate rests on (each page names its download and DOI).</li>
     <li>Rain a year and season: CHELSA V2.1, 1981 to 2010 (Karger et al., CC0), read at the same records; the season in the species page's words.</li>
     <li>Native ranges: Kew's World Checklist of Vascular Plants (Govaerts et al., CC BY 4.0).</li>
-    <li>{builtWords(data.built) ? `The figures ${builtWords(data.built)}.` : 'The build day of the reference is not stated.'} Cultifolio, cultifolio.com/genus/{data.slug}.</li>
+    <!-- Round 311 (the owner's ruling, C5): the sheet prints the day its figures were read, in place of the build day. -->
+    {#if listReadLine(LIST_SOURCES, data.read)}<li id="read-line">{listReadLine(LIST_SOURCES, data.read)}</li>{/if}
+    <li>Cultifolio, cultifolio.com/genus/{data.slug}.</li>
   </ul>
 </article>
 

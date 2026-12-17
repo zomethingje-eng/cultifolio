@@ -75,6 +75,13 @@ export interface IndexEntry {
   /** The day the species' dossier last changed in substance, as whole days since 1970-01-01 (src/lib/dossier/changed.ts; round sixty-three): the sitemap's lastmod. Absent in an index built before. */
   changed?: number;
   /**
+   * Round 311 (the owner's D52): the day or days the species' habitat figures were read, as its own source line gives them
+   * (`rdOf`, src/lib/dossier/read-day.ts): days since 1 January 2026, one number, or [earliest, latest] where its sources
+   * were read on different days. Absent without an ok habitat climate, and in an index built before (a list then says the
+   * day read is not held for its rows).
+   */
+  rd?: import('./read-day').Rd;
+  /**
    * How many of iNaturalist's observations are marked captive or cultivated for the species, as `scripts/species-list.txt`
    * counts them by Kew's plant_name_id (round eighty-five; outside review A14): the search's tie-break before the
    * photographs ("saffron" is Crocus sativus). Absent in an index built before, and for a page the list does not count.

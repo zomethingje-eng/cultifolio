@@ -110,6 +110,16 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 311,
+    date: '2026-12-18',
+    reader: 'Every list of species that shows habitat figures now says, in one line, their sources and the days they were read.',
+    lines: [
+      'Search, the browse, family, genus, group and region pages, and the genus print sheet say under their rows where the habitat figures come from (CHELSA and NASA POWER) and the day, or span of days, the rows shown were read.',
+      'So do Today, the frost list, the labels page and the similar-habitat strip on a species page; the growers\' tiles say the species page\'s own sources and day beside the habitat\'s figures.',
+      'Each line ends by saying that each species page gives its own day. A list whose reference was built before the day was kept says the day read is not held for its rows, rather than give a span.'
+    ]
+  },
+  {
     n: 309,
     date: '2026-12-18',
     reader: 'Compare, the front page\'s pair and a plant\'s record say the day each habitat figure was read; the front page\'s tiles show wild photographs.',

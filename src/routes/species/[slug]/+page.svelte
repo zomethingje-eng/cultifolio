@@ -2,6 +2,7 @@
   import { imgUrl, imgSrcset, imgHosts, leadImgUrl, phoneImgUrl, LEAD_PHONE_Q80 } from '$core/img';
   import '$lib/ui/lists.css'; // round 305: the list sources' rows' styles (ls-*), filled by round 297
   import { rowFigures } from '$lib/browse/row-words';
+  import RelRead from '$lib/ui/ref/RelRead.svelte';
   import { leadQ80 } from '$dossier/img-wanted';
   import FromGrowers from '$lib/growers/FromGrowers.svelte';
   import { settingWords } from '$lib/growers/card';
@@ -16,6 +17,8 @@
   import HabitatLine from '$lib/ui/ref/HabitatLine.svelte';
   import CompareRow from '$lib/ui/ref/CompareRow.svelte';
   import { sixPropsOf } from '$lib/ui/ref/six-props';
+  // Round 311 (the owner's D52): the tiles' line (their sources and span of days read) and the growers' tiles' source line.
+  import { sourceLineOf, sourceLineText } from '$lib/ui/ref/source-line';
   import { SPAN_WORDS } from '$climate/small-scale';
   import Term from '$lib/ui/ref/Term.svelte';
   import Placeholder from '$lib/ui/Placeholder.svelte';
@@ -674,7 +677,7 @@
   const gReports = $derived(data.growers?.cards?.length ?? 0);
   const gGuide = $derived(!!data.growers?.guide);
   /** Round 161 (the look hand-off's 55 d): the habitat's figures set beside three of the growers' tiles; none without a climate. */
-  const growHabitat = $derived(d.climate.status === 'ok' ? { rain: rain(d.climate.annualRain?.p50 ?? d.climate.months.reduce((t, m) => t + m.precipMm, 0), u), fog: (d.climate.annualRain?.p50 ?? d.climate.months.reduce((t, m) => t + m.precipMm, 0)) < FOG_RAIN_MM, low: d.climate.extremes ? temp(d.climate.extremes.minAbs, u, 1) : null, years: d.climate.extremes?.years ?? null } : null);
+  const growHabitat = $derived(d.climate.status === 'ok' ? { rain: rain(d.climate.annualRain?.p50 ?? d.climate.months.reduce((t, m) => t + m.precipMm, 0), u), fog: (d.climate.annualRain?.p50 ?? d.climate.months.reduce((t, m) => t + m.precipMm, 0)) < FOG_RAIN_MM, low: d.climate.extremes ? temp(d.climate.extremes.minAbs, u, 1) : null, years: d.climate.extremes?.years ?? null , read: ((l) => (l ? sourceLineText(l) : undefined))(sourceLineOf(sixPropsOf(d)?.src)) } : null);
   /** Round 160: the genus's species that hold a habitat climate, for the band on a page with none. */
   const genusClimate = $derived(data.genusClimate ? { name: genusName, n: data.genusClimate, href: '#s-related' } : null);
   const genusExcerpt = $derived(data.genusRecord?.summary ? firstSentences(data.genusRecord.summary.text, 3) : null);
@@ -1526,6 +1529,7 @@
       <div class="relstrip">
         {#each youFirst(thumbFirst(data.near)) as c (c.key)}{@render rel(c)}{/each}
       </div>
+      <RelRead cards={data.near} id="near-read" climate={d.climate.status === 'ok'} />
     {/if}
     {#if data.siblings.length}
       <p class="relhead"><b>Other <i>{genusName}</i></b> <span class="small muted">{data.siblingCount} in the reference</span></p>
@@ -1533,6 +1537,7 @@
         {#each thumbFirst(data.siblings) as c (c.key)}{@render rel(c)}{/each}
         {#if data.siblingCount > 12}<a class="reltile more" href="/genus/{genusSlug}"><span>all {data.siblingCount + 1} ›</span></a>{/if}
       </div>
+      <RelRead cards={data.siblings} id="siblings-read" climate={d.climate.status === 'ok'} />
     {/if}
     </Fold>
   {/if}

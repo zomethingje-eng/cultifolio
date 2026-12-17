@@ -7,7 +7,7 @@
  * 2. `READ_DAY` reads a single day, the six panels' ISO day, and round 311's span ("read between 19 October and
  *    17 December 2026"); `readWords` writes the span with the year once where both days share it.
  * 3. The list of every page that shows a habitat figure (`HABITAT_PAGES`): Compare, the pair, the hero, a plant's record,
- *    the payoff and the species page 'held'; the list pages 'not yet', each for round 311; the share card 'no figure';
+ *    the payoff and the species page 'held'; the list pages 'not yet', each for round 311 (round 311 turned them 'held'); the share card 'no figure';
  *    every page the reviewer and the owner named is in it. A page is never dropped: the list's keys are held here.
  * 4. The five rows: the front page's pair and Compare draw them from one list (`PAIR_ROWS`), so Compare holds every label
  *    the pair shows, in the same words; the pair's foot no longer claims a source it does not name.
@@ -78,8 +78,9 @@ describe('r309b 3: every page that shows a habitat figure, in one list', () => {
   it('held in round 309: the species page, Compare, the hero, the pair, a plant\'s record and its payoff', () => {
     for (const k of ['species', 'compare', 'hero', 'pair', 'record', 'payoff']) expect(p[k]?.state, k).toBe('held');
   });
-  it('the list pages not yet, each for round 311; the share card shows no figure', () => {
-    for (const k of ['today', 'frost', 'search', 'labels', 'browse', 'sheet', 'similar', 'growers']) expect([p[k]?.state, p[k]?.round], k).toEqual(['not yet', 311]);
+  // Round 311 turned the list pages to 'held' (r311a holds each line); here, that each is still listed, with its round.
+  it('the list pages, each held by round 311; the share card shows no figure', () => {
+    for (const k of ['today', 'frost', 'search', 'labels', 'browse', 'sheet', 'similar', 'growers']) expect([p[k]?.state, p[k]?.round], k).toEqual(['held', 311]);
     expect(p.share.state).toBe('no figure');
   });
   it('no page dropped: the keys are these, at least', () => {

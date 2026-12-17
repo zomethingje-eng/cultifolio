@@ -6,6 +6,8 @@
    */
   import SiteSearch from '$lib/browse/SiteSearch.svelte';
   import { rowFigures } from '$lib/browse/row-words';
+  import { listReadLine, LIST_SOURCES } from '$lib/ui/ref/source-line';
+  import { spanOf } from '$dossier/read-day';
   import { searchedSentence, narrowSentence, limitSentence } from '$lib/ui/ref/searched';
   import { units } from '$lib/ui/units.svelte';
   import { addLeavesExample } from '$lib/ui/grow/example.svelte';
@@ -17,6 +19,9 @@
   const title = $derived(!data.q ? 'Search · Cultifolio' : a ? `${data.q}: ${hits.length ? `${fmt(total)} species` : 'no species'} · Cultifolio` : `${data.q} · Search · Cultifolio`);
   const said = $derived(a ? (a.narrow ? narrowSentence(data.q) : searchedSentence(data.q, a as never, hits as never)) : null);
   const more = $derived(!!a && !a.narrow && data.at + hits.length < Math.min(total, a.kept ?? total));
+  // Round 311 (the owner's D52): the rows' habitat figures, their sources and the span of days the rows shown were read
+  // (each row's `rd`, from its card or index entry); no line where no row shown has a habitat climate.
+  const readLine = $derived(listReadLine(LIST_SOURCES, spanOf(hits as Array<{ climate?: string; rd?: unknown }>)));
   const addHref = $derived(`/plants/new?species=${encodeURIComponent(data.q)}`);
   /** What the search reads, said once (68.35): a name in another language is not one of them. */
   const READS = 'Botanical names and English names are searched.';
@@ -59,6 +64,7 @@
             <li><a href="/species/{h.slug}"><i>{h.name}</i></a><span class="sub">{[h.common, rowFigures(h as never, units.current) || h.family].filter(Boolean).join(' · ')}</span></li>
           {/each}
         </ul>
+        {#if readLine}<p class="note small" id="read-line">{readLine}</p>{/if}
         {#if more}<p class="more"><a href="/search?q={encodeURIComponent(data.q)}&at={data.at + data.page}">The next {fmt(Math.min(data.page, total - data.at - hits.length))}</a></p>{/if}
       {:else if a.held}
         <p class="note" id="search-held">No name in the reference is spelt “{data.q}”. It has {fmt(a.held.n)} species of <i>{a.held.genus}</i>: <a href="/genus/{a.held.slug}">{a.held.n === 1 ? 'that one' : 'all of them'}</a>. The reference lists species (<a href="/about/how#list">which ones</a>), so a cultivar or a trade name has no page of its own. You can still <a href={addHref} onclick={(e) => addLeavesExample(e, addHref)}>add it as a plant</a>. Its record works without a species page.</p>

@@ -100,6 +100,8 @@ export interface BrowseView {
   csv: string;
   sources: string;
   built: string | null;
+  /** Round 311: the span of days the rows shown were read (`spanOf`); the page's line from it (`listReadLine`). */
+  read: { any: boolean; held: boolean; span: { from: string; to: string } | null };
   /** A photograph of the view's species for its share image, with its credit, or none. */
   share: { src: string; alt: string } | null;
 }

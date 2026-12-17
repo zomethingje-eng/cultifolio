@@ -29,7 +29,7 @@
     /** The species' GBIF key, sent with "Add it to my plants first" as the page's own add does (round 184, 68.11). */
     gbifKey?: number | null;
     /** Round 161 (the look hand-off's 55 d): the habitat's own figures, set beside three tiles; null on a page with no climate. */
-    habitat?: { rain: string; fog: boolean; low: string | null; years: number | null } | null;
+    habitat?: { rain: string; fog: boolean; low: string | null; years: number | null; /** Round 311: the page's source line, its sources and the day read (`sourceLineText`). */ read?: string | null } | null;
     /** Round 161 (55 c): live reports on other species of the genus, pointed to, never shown or counted here (rule 7). */
     relatives?: { genus: string; n: number; href: string } | null;
     /** Round 149: each grower's Helpful marks in all, beside their name. */
@@ -212,7 +212,7 @@
           {#if tf.holding}<div class="gtile" id="tile-flowered"><span class="eyebrow">First flowered, from seed</span><b>{tf.value != null ? `At ${ageWords(tf.value as number)}` : cap(tf.note ?? '')}</b><span class="small faint">{tf.holding > 1 ? `middle of ${tf.holding} · ${ageWords(tf.extra!.min)} to ${ageWords(tf.extra!.max)}` : `at ${ageWords(tf.extra!.min)}`}</span><span class="small faint tbasis">{basisLine(tf)}</span></div>{/if}
         </div>
         <!-- Two facts side by side, and no line drawn between them (rules 3 and 7). -->
-        <p class="small tilesfoot" id="growers-beside">{tally.reports} reports from {tally.growers} growers. Counts of what growers posted{habitat ? ", set beside the habitat's figures. Neither changes the other." : '.'}</p>
+        <p class="small tilesfoot" id="growers-beside">{tally.reports} reports from {tally.growers} growers. Counts of what growers posted{habitat ? ", set beside the habitat's figures. Neither changes the other." : '.'}{#if habitat?.read}{' '}<span id="growers-read">The habitat's figures: {habitat.read}.</span>{/if}</p>
       </div>
     {/if}
 
