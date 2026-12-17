@@ -100,15 +100,20 @@
         try { instance = hydrate(part, { target, props: shown }); } finally { app.started = wasStarted; }
         mutations = watch.takeRecords().filter(changed).length;
         if (!mutations && target.innerHTML !== before) mutations = 1;
+        // Live before the part's effects run: hydrate() adopts the markup with the server's props and leaves its effects
+        // pending, so an effect that reads once at its first run (the year panel's opening lens, from the reader's plants)
+        // reads the page's props as they are now, not the server's (the gate of 17 December: r127b and r148b opened on
+        // Nothing, the plants still the server's none).
+        live = true;
         flushSync();
         effects = watch.takeRecords().filter(changed).length;
         watch.disconnect();
         if (mutations) console.error(`late part ${name}: ${mutations} changes to the server's markup while it hydrated`);
       } else {
+        live = true;
         instance = mount(part, { target, props: shown });
       }
       done = true;
-      live = true;
       let replayed = 0;
       if (press?.target.isConnected) { press.target.dispatchEvent(new MouseEvent('click', { clientX: press.x, clientY: press.y, bubbles: true, cancelable: true, view: window })); replayed++; }
       for (const k of keys) if (k.target.isConnected) { k.target.dispatchEvent(new KeyboardEvent('keydown', { key: k.key, shiftKey: k.shiftKey, bubbles: true, cancelable: true })); replayed++; }

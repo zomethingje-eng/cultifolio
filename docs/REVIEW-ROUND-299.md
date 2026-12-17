@@ -76,6 +76,17 @@ Both builds were served side by side: cinerea and humilis, at 390 and 1280 px, w
   - The plugin gathers the late parts' styles only in a build. Served (the dev server, a mount), the sheet is empty and each late part keeps its own styles, as any component does: a served module has no compiled styles to gather, and a mount has no server markup to style before the code arrives.
 - **r305c.** Its two layout tests failed in the hook's run by 52 px, the train's known flake: the lead photograph asked of img.cultifolio.com failed in the mount and its placeholder is 52 px shorter. The coordinator's fix (1d63c4a7 on round-train-307) is taken onto this branch by cherry-pick, so the hook's run is the fixed test's; at the rebase onto main it is the same change.
 
+## The gate of 17 December on c976eca3: failed, and why
+
+- **The failures:** r127b 1 and r148b 1 failed in Chromium, phone and Firefox. Each test holds a plant of the species in a greenhouse held at 5 °C. Each expected the year panel to open on Greenhouse by itself, and it opened on Nothing.
+- **The cause** (found by reading the code; the PC was under the train's gate):
+  - The year panel picks its opening lens once, in an effect, at its first run after the collection is ready, from its `plants` prop.
+  - Late.svelte gives a part the server's props (its snapshot, `first`: no plants) until it goes live, so the hydration matches the server's markup.
+  - It went live only after `flushSync()`, which ran the panel's effects. So the opening effect read no plants, marked itself opened, and never read them again.
+  - r299a 3c did not catch it: its lens arrived by the bus ("Month by month on the year's charts"), not the opening.
+- **The fix:** a part goes live between `hydrate()` and `flushSync()`. hydrate() adopts the markup with the server's props and leaves the part's effects pending. The effects then read the page's props as they are now. A change those props make is drawn in the flush, and is counted with the effects, not as a change to the server's markup.
+- **The test:** r299a 3d, held and landed: a plant in a greenhouse opens the year panel on Greenhouse. r127b and r148b are run beside it before the push.
+
 ## Noted for a later round
 
 - The coordinator found this while fixing r305c on 17 December. On the live page at 390 px, a lead photograph that fails to load moves the page up 52 px, because the placeholder's box is shorter than the photograph's. This is a layout-shift item for a later round, not 299.
