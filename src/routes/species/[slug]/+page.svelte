@@ -1,5 +1,6 @@
 <script lang="ts">
   import { imgUrl, imgSrcset, imgHosts, leadImgUrl, phoneImgUrl, LEAD_PHONE_Q80 } from '$core/img';
+  import '$lib/ui/lists.css'; // round 305: the list sources' rows' styles (ls-*), filled by round 297
   import { rowFigures } from '$lib/browse/row-words';
   import { leadQ80 } from '$dossier/img-wanted';
   import FromGrowers from '$lib/growers/FromGrowers.svelte';
@@ -461,7 +462,7 @@
     // The stage-2 sections are each a <section> with its id, its heading inside it (round eighty-seven, stage 2).
     // Read again at each scroll (round 241, the owner's note of 8 December 2026): a section drawn after the page started,
     // From growers among them, was never in a list read once here, so the tab before it stayed marked through it.
-    const headsNow = () => [...document.querySelectorAll<HTMLElement>('h2.sec[id], section#hardiness, section#at-home')].filter((h) => ['s-summary', 'at-home', 's-cultivation', 'hardiness', 's-climate', 's-habitat', 's-photos', 's-photos-open', 's-research', 's-related', 's-growers', 's-registers', 's-facts'].includes(h.id));
+    const headsNow = () => [...document.querySelectorAll<HTMLElement>('h2.sec[id], section#hardiness, section#at-home')].filter((h) => ['s-summary', 'at-home', 's-cultivation', 'hardiness', 's-climate', 's-habitat', 's-ground', 's-photos', 's-photos-open', 's-research', 's-related', 's-growers', 's-registers', 's-facts'].includes(h.id));
     const first = headsNow();
     if (!first.length) return;
     // The line a heading counts as passed at: where a tab's jump puts it, the page's scroll padding (the top bar) and the
@@ -1008,7 +1009,7 @@
     <a href="#s-summary" class:on={active === 's-summary'} onclick={(e) => goTab(e, 's-summary')}><span class="ixn">What it is</span>{#if facts.what}<span class="ixf">{facts.what}</span>{/if}</a>
     {#if d.climate.status === 'ok'}<a href="#s-climate" class:on={active === 's-climate'} onclick={(e) => goTab(e, 's-climate')}><span class="ixn">The year at the habitat</span></a>{/if}
     {#if extremesShown || zoneWhy}<a href="#hardiness" class:on={active === 'hardiness'} onclick={(e) => goTab(e, 'hardiness')}><span class="ixn">How cold it gets</span>{#if facts.cold}<span class="ixf">{facts.cold}</span>{/if}</a>{/if}
-    <a href="#s-habitat" class:on={active === 's-habitat'} onclick={(e) => goTab(e, 's-habitat')}><span class="ixn">{noWild ? 'Where it is recorded' : 'Where it grows wild'}</span>{#if facts.wild}<span class="ixf">{facts.wild}</span>{/if}</a>
+    <a href="#s-habitat" class:on={active === 's-habitat'} onclick={(e) => goTab(e, 's-habitat')}><span class="ixn">{noWild ? 'Where it is recorded' : 'Where it grows wild'}</span>{#if facts.wild}<span class="ixf">{facts.wild}</span>{/if}</a>{#if data.ground}<a href="#s-ground" class:on={active === 's-ground'} onclick={(e) => goTab(e, 's-ground')}><span class="ixn">What it grows on</span>{#if data.ground.index}<span class="ixf">{data.ground.index}</span>{/if}</a>{/if}
     <a href="#{ix.cult}" class:on={active === 's-cultivation'} onclick={(e) => goTab(e, ix.cult)}><span class="ixn">Cultivation</span>{#if facts.growing}<span class="ixf">{facts.growing}</span>{/if}</a>
     {#if data.growers}<a href="#{ix.grow}" class:on={active === 's-growers'} onclick={(e) => goTab(e, ix.grow)}><span class="ixn">From growers</span>{#if data.growers.cards?.length}<span class="ixf">{data.growers.cards.length}</span>{/if}</a>{/if}
     {#if photos.length}<a href="#s-photos" class:on={active === 's-photos' || active === 's-photos-open'} onclick={(e) => goTab(e, 's-photos')}><span class="ixn">{photos.length === 1 ? 'Photograph' : 'Photographs'}</span>{#if facts.photos}<span class="ixf">{facts.photos}</span>{/if}</a>{/if}
@@ -1060,7 +1061,7 @@
     <span class="actsep" aria-hidden="true"></span>
     {#if extremesShown || zoneWhy}<a href="#hardiness" class:on={active === 'hardiness'} onclick={(e) => goTab(e, 'hardiness')}>How cold</a>{/if}
     {#if d.climate.status === 'ok'}<a href="#s-climate" class:on={active === 's-climate'} onclick={(e) => goTab(e, 's-climate')}>The year</a>{/if}
-    <a href="#s-habitat" class:on={active === 's-habitat'} onclick={(e) => goTab(e, 's-habitat')}>Where it grows</a>
+    <a href="#s-habitat" class:on={active === 's-habitat'} onclick={(e) => goTab(e, 's-habitat')}>Where it grows</a>{#if data.ground}<a href="#s-ground" class:on={active === 's-ground'} onclick={(e) => goTab(e, 's-ground')}>Grows on</a>{/if}
     <span class="actsep" aria-hidden="true"></span>
     <a href="#s-cultivation" class:on={active === 's-cultivation'} onclick={(e) => goTab(e, 's-cultivation')}>Cultivation</a>
     {#if data.growers}<a href="#s-growers" class:on={active === 's-growers'} onclick={(e) => goTab(e, 's-growers')}>From growers{#if data.growers.cards?.length}{' '}<span class="tabn">{data.growers.cards.length}</span>{/if}</a>{/if}
@@ -1093,10 +1094,14 @@
         {#if d.name.family}<div><dt>Family</dt><dd><a class="hit" href="/family/{slugify(d.name.family)}">{d.name.family}</a></dd></div>{/if}
         <div><dt>Described by</dt><dd>{d.name.authorship ?? (isAutonymName(d.name.scientific) ? 'no author of its own: an autonym, named by its species' : 'authorship not stated by the backbone')}</dd></div>
         <div><dt>Native to</dt><dd>{#if d.distribution.native.length}{#each d.distribution.native as r, i (r.name)}<span class="foldrest" hidden={i >= FOLD_AT && !listsOpen.native}>{i ? ', ' : ''}{#if regionHref(r.name)}<a class="hit" href={regionHref(r.name)}>{unitName(r.name)}</a>{:else}{unitName(r.name)}{/if}</span>{/each}{@render more('native', d.distribution.native.length)}{asCultigen}{#if (d.name as { kew?: { file?: string } }).kew?.file}<span class="src">{' · '}Kew's World Checklist, file of {(d.name as { kew?: { file?: string } }).kew?.file}</span>{:else}<span class="src">{' · '}{d.distribution.source}</span>{/if}{:else}<span class="src">{distWords}</span>{/if}</dd></div>
-        <!-- Round 277 (UX-4's 112): the ecoregion holding most of its wild records' places, the row drawn by the server. -->
-        {@html data.ecoRow ?? ''}
-        {#if d.distribution.kew?.lifeform}<div><dt>Life form</dt><dd>“{d.distribution.kew.lifeform}”<span class="src">{' · '}in Kew's words</span></dd></div>{/if}
-        {#if sheet.arch}<div><dt>Group</dt><dd><a class="grouped hit" id="group-chip" href="#s-cultivation">{groupLine(sheet.arch)}</a></dd></div>{/if}
+        <!-- Round 277 (UX-4's 112): the ecoregion holding most of its wild records' places, the row drawn by the server, and
+             after it the list sources' rows of "What it is" (round 291). After Group since round 305 (the reviewer's reply
+             11, part 1: Family, Described by, Native to, Life form, its traits, Group, Ecoregion, the lists' rows, Your plants).
+             Drawn at the end of the Group line, with no whitespace of its own; the empty tag here keeps the whitespace
+             the row's old place had, so a page with no ecoregion is the same in every byte as before the move. -->
+        {@html ''}
+        {#if d.distribution.kew?.lifeform || data.lifeRow}<div><dt>Life form</dt><dd>{#if d.distribution.kew?.lifeform}“{d.distribution.kew.lifeform}”<span class="src">{' · '}in Kew's words</span>{/if}{#if data.lifeRow}{@html data.lifeRow}{/if}</dd></div>{/if}{#if data.traitRows}{@html data.traitRows}{/if}
+        {#if sheet.arch}<div><dt>Group</dt><dd><a class="grouped hit" id="group-chip" href="#s-cultivation">{groupLine(sheet.arch)}</a></dd></div>{/if}{@html data.ecoRow ?? ''}
         <!-- Round 265: the row stays when the record is read, and says what it holds; it was taken out for a reader with the
              plant, about 2.5 s after load under WebKit's load, and everything below it moved up 62 px (r257d's click met the
              section where the button had been). -->
@@ -1133,7 +1138,7 @@
     <!-- The habitat's hardiness, its two scales beside "neither is a tested hardiness of the plant"; the grower's own place
          against the cold floor under it (round fifty, 3; under the figures until round 106). -->
     {#if extremesShown || zoneWhy}<Fold id="s-cold" hid="hard-t" hclass="hsec" line={lines.cold} anchors={['hardiness', 'rhs-night', 'zone-why']}>{#snippet heading()}How cold it gets{/snippet}
-        <Hardiness heading={false} hardiness={d.hardiness} {extremesShown} {zoneWhy} units={u} extremes={d.climate.extremes ?? null} cellElevation={d.climate.status === 'ok' ? (d.climate.src.elevation ?? null) : null} snowDays={d.climate.status === 'ok' ? (d.climate.snowDays ?? null) : null} freezeThaw={d.climate.status === 'ok' ? (d.climate.freezeThaw ?? null) : null} />
+        <Hardiness heading={false} hardiness={d.hardiness} {extremesShown} {zoneWhy} units={u} extremes={d.climate.extremes ?? null} cellElevation={d.climate.status === 'ok' ? (d.climate.src.elevation ?? null) : null} snowDays={d.climate.status === 'ok' ? (d.climate.snowDays ?? null) : null} freezeThaw={d.climate.status === 'ok' ? (d.climate.freezeThaw ?? null) : null} />{#if data.coldLine}<div class="spotcold" data-units={u}>{@html data.coldLine}</div>{/if}
     </Fold>{/if}
     {#if placeLine}
       <a class="placeline" class:warn={placeLine.under} href={placeLine.href}>{placeLine.text}<span class="chev">›</span></a>
@@ -1279,7 +1284,7 @@
             <span class="small muted">{' · '}ETOPO 2022, across {er.cells.toLocaleString('en-GB')} cells, on a scale from 0 to {ex(top)}</span></div>
         {/if}
         {#if d.centroid}<div class="wide"><b>Densest part</b>{d.centroid.lat}, {d.centroid.lon}<span class="small muted">{' · '}the map's marker, {d.centroid.n} records ({Math.round(d.centroid.share * 100)}% of {noWild ? 'them' : 'those in range'})</span></div>{/if}
-        {#if d.distribution.introduced.length}<div class="wide" id="introduced"><b>Introduced in</b>{d.distribution.introduced.slice(0, FOLD_AT).map((r) => unitName(r.name)).join(', ')}{#if d.distribution.introduced.length > FOLD_AT}<span class="foldrest" hidden={!listsOpen.introduced}>, {d.distribution.introduced.slice(FOLD_AT).map((r) => unitName(r.name)).join(', ')}</span>{/if}{@render more('introduced', d.distribution.introduced.length)}<span class="small muted">{' · '}WCVP, RBG Kew</span></div>{/if}
+        {#if d.distribution.introduced.length}<div class="wide" id="introduced"><b>Introduced in</b>{d.distribution.introduced.slice(0, FOLD_AT).map((r) => unitName(r.name)).join(', ')}{#if d.distribution.introduced.length > FOLD_AT}<span class="foldrest" hidden={!listsOpen.introduced}>, {d.distribution.introduced.slice(FOLD_AT).map((r) => unitName(r.name)).join(', ')}</span>{/if}{@render more('introduced', d.distribution.introduced.length)}<span class="small muted">{' · '}WCVP, RBG Kew</span></div>{/if}{#if data.wildRows}{@html data.wildRows}{/if}
       </div>
       <!-- When wild plants were seen in flower, by month (round eighty-seven, stage 2; the links agent's section). -->
       <div class="wgflower"><Flowering dossier={d} {readerLat} /></div>
@@ -1306,7 +1311,18 @@
     </details>
   {/if}
   </Fold>
+  </section>{#if data.ground}
+  <!-- Round 305 (the reviewer's reply 11, part 6): "What it grows on", after "Where it grows wild" and before "Cultivation",
+       only where lists.ts gives it lines: a photograph not marked cultivated at its head (beside the lines from 900 px,
+       above them on a phone), then the lines in lists.ts's order. No lines, no section and no row in the index. The
+       other four spots (life, cold, names, asked) are each one {#if} on the line of what comes before them, so an empty
+       one adds not even a space to the page. -->
+  <section class="sband b-plain">
+  <Fold id="s-ground" line={data.ground.closed}>{#snippet heading()}What it grows on{/snippet}
+    <div class="ground" class:withphoto={data.ground.photo}>{@html data.ground.html}</div>
+  </Fold>
   </section>
+  {/if}
   <section class="sband b-sunk" id="s-act-growing">
   <p class="actlab" aria-hidden="true">Growing it</p>
   <!-- Round 265 (item 8): with no habitat climate there is nothing to compare; on a phone the section is one quiet line
@@ -1528,7 +1544,7 @@
   <!-- Where the English names came from, under the names and not under the heading: the first screen is the plant's (round
        eighty-four; W12, P7, A10: "Wikidata's item Q1280651 gives “Cactus” … which the search finds" was the second thing a
        phone reader met). -->
-  {#if wdNames && 'item' in wdNames && wdNames.hidden}<p class="small muted names" id="names-source"><b>Found by search as</b> {wdNames.hidden.map((n) => `“${n}”`).join(', ')}, from Wikidata's <a href="https://www.wikidata.org/wiki/{wdNames.item}" rel="noopener">item {wdNames.item}</a>{#if wdNames.day}, read {wdNames.day}{/if} (CC0): a search for it finds this page. It is not among the English names under the heading, which are chosen by rule.</p>{:else if wdNames && 'item' in wdNames}<p class="small muted names" id="names-source"><b>English names</b> as Wikidata spells them, <a href="https://www.wikidata.org/wiki/{wdNames.item}" rel="noopener">item {wdNames.item}</a>{#if wdNames.day}, read {wdNames.day}{/if} (CC0), not corrected here.</p>{:else if wdNames}<p class="small muted names" id="names-source"><b>English names</b> {wdNames.word}: {wdNames.unchecked.replace(/\.$/, '')}.</p>{/if}
+  {#if wdNames && 'item' in wdNames && wdNames.hidden}<p class="small muted names" id="names-source"><b>Found by search as</b> {wdNames.hidden.map((n) => `“${n}”`).join(', ')}, from Wikidata's <a href="https://www.wikidata.org/wiki/{wdNames.item}" rel="noopener">item {wdNames.item}</a>{#if wdNames.day}, read {wdNames.day}{/if} (CC0): a search for it finds this page. It is not among the English names under the heading, which are chosen by rule.</p>{:else if wdNames && 'item' in wdNames}<p class="small muted names" id="names-source"><b>English names</b> as Wikidata spells them, <a href="https://www.wikidata.org/wiki/{wdNames.item}" rel="noopener">item {wdNames.item}</a>{#if wdNames.day}, read {wdNames.day}{/if} (CC0), not corrected here.</p>{:else if wdNames}<p class="small muted names" id="names-source"><b>English names</b> {wdNames.word}: {wdNames.unchecked.replace(/\.$/, '')}.</p>{/if}{#if data.namesRow}{@html data.namesRow}{/if}
   {#if older.kewAccepts.length}
     <p class="small muted names" id="kew-accepts"><b>Kew accepts as species of their own</b> {older.kewAccepts.join('; ')}: older names in GBIF's record of this species that Kew's World Checklist accepts as other species. <span class="faint">(WCVP, RBG Kew{(d.name as { kew?: { file?: string } }).kew?.file ? `, file of ${(d.name as { kew?: { file?: string } }).kew?.file}` : ''})</span></p>
   {/if}
@@ -1606,7 +1622,7 @@
          script left the page's first download to keep it under its ceiling). -->
     {#if deskOpen}{#await import('$lib/ui/ref/PageProblem.svelte') then { default: PageProblem }}<PageProblem slug={d.slug} name={d.name.scientific} photos={photos.flatMap((p) => (p.src === 'user' ? [] : [{ src: p.src, id: p.id, credit: p.attribution, thumb: p.thumb }]))} />{/await}{/if}
   </section>
-  <Provenance dossier={d} datasets={data.datasets} />
+  <Provenance dossier={d} datasets={data.datasets} />{#if data.askedHtml}<details class="asked" id="lists-asked"><summary>Lists asked for this page</summary>{@html data.askedHtml}</details>{/if}
   </Fold>
   </section>
   </div>
@@ -1614,6 +1630,16 @@
 </article>
 
 <style>
+  /* Round 305: DATA-1's spots, each drawn only where lists.ts gives markup; with none, nothing here applies. */
+  .spotcold { margin: 8px 0 0; }
+  .asked { margin-top: 14px; font-size: var(--fs-sm); }
+  .asked > summary { cursor: pointer; }
+  .ground.withphoto { display: grid; gap: 12px; }
+  @media (min-width: 900px) { .ground.withphoto { grid-template-columns: 240px minmax(0, 1fr); align-items: start; } }
+  /* The photograph's box is set here, never by the image, so nothing moves as it arrives. */
+  .ground :global(.gphoto) { margin: 0; width: 240px; max-width: 100%; }
+  .ground :global(.gphoto img) { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; background: var(--sunk); border-radius: var(--r-card); }
+  .ground :global(.gphoto figcaption) { font-size: var(--fs-xs); color: var(--ink3); margin-top: 4px; }
   /* A placeholder height only: the shorthand gave the unrendered sections a 480px width too, which on a phone narrower
      than that was a horizontal scroll until they rendered (round forty-nine, 2; round twenty-seven, 4). */
   /* One centred run of text: the sentence and its link were two flex columns, the link's words stacked, so the placeholder's

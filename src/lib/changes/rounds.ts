@@ -110,6 +110,15 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 305,
+    date: '2026-12-17',
+    reader: 'On a species page, the Ecoregion row of "What it is" now comes after Life form and Group.',
+    lines: [
+      'In "What it is" on a species page the rows read Family, Described by, Native to, Life form, Group, then Ecoregion; Ecoregion stood before Life form.',
+      'Nothing else on the page moves, and every row says what it said before.'
+    ]
+  },
+  {
     n: 274,
     date: '2026-12-16',
     reader: 'My plants starts with one button and the example; a plant\'s record and Today put what you use first.',
