@@ -16,6 +16,7 @@ import { join } from 'node:path';
 import { unzipSync, strFromU8 } from 'fflate';
 import { readWorkbook } from '../size/xlsx';
 import { splitAuthor } from '../size/size-lib';
+import { readRData, frameOf, cell, lengthOf } from './r290-rdata';
 import { col, parseDelimited, readText, matchRow, type Count, type Entry, type KewAll, type ListSource, type Places, type Row, type Site } from './r290-data1-lib';
 
 export type After = (x: { rows: Row[]; count: Count; site: Site; kew: KewAll; places: Map<string, Places>; dir: string }) => string[];
@@ -33,7 +34,7 @@ const gypsum: Source = {
   n: 2, id: 'perez-garcia-gypsum', folder: '02-perez-garcia-gypsum', wave: 1, set: 'open',
   title: 'Pérez-García et al. 2018, a first inventory of gypsum flora in the Palearctic and Australia',
   credit: 'Pérez-García et al. 2018',
-  version: 'Mediterranean Botany 39(1): 35-49, doi:10.5209/MBOT.59428; the checklist is the file the journal serves as "Supplement 1" (its files are shifted by one against their names: the one named Supplement 2, the checklist, holds genus counts)',
+  version: 'Mediterranean Botany 39(1): 35-49, doi:10.5209/MBOT.59428; the article\'s check-list of flora. The journal serves its five supplement files under each other\'s names: the check-list comes as "Supplement 1. Bibliographical sources", the genus counts as Supplement 2 ("Check-list of flora"), the counts by country as 3, by family and order as 4, and the 131 bibliographical sources as "Supplement 5. Number of taxa by countries". So the credit names the article and its check-list, never a supplement number',
   licence: '"All contents are distributed under a Creative Commons License 4.0 (CC BY 4.0)"; "it is mandatory to cite such source" (the journal\'s page)',
   licenceRead: READ,
   files: [{ file: 'supplement-1-sources.xlsx', bytes: 228531, sha256: '90f4f7d79cfead516926b905b676ef5f59defc8cc07c73b7f10841ff98decdc2' }],
@@ -53,13 +54,13 @@ const gypsum: Source = {
       const { name, author } = splitAuthor(r[iS].trim());
       rows.push({ name, author: author || undefined, fact: `${c}\u0001${countries.join(', ')}` });
     }
-    return { rows, notes: [`The one sheet: ${n(rows.length)} taxa (the paper says 935), each with its category (${Object.entries(cat).map(([k, v]) => `${k} ${n(v)}`).join(', ')}) and a 0 or 1 under each of ${h.length - iC - 1} countries; ${n(noCountry)} rows mark no country. The country names are the file's, with its spellings ("Switzeland", "Cyprius", "Bahrein"): a fixed table would correct them for the page.`] };
+    return { rows, notes: [`The one sheet: ${n(t.length)} rows, which are the header, ${n(rows.length)} taxa and ${n(t.length - 1 - rows.length)} empty rows (the paper says 935 taxa), each taxon with its category (${Object.entries(cat).map(([k, v]) => `${k} ${n(v)}`).join(', ')}) and a 0 or 1 under each of ${h.length - iC - 1} countries; ${n(noCountry)} rows mark no country. The country names are the file's, with its spellings ("Switzeland", "Cyprius", "Bahrein"): a fixed table would correct them for the page. The check-list has no column of citations: its rows do not point into the bibliographical sources, which are the article's list for the inventory as a whole.`] };
   },
   line(facts) {
     if (!facts.length) return null;
     const [c, countries] = facts[0].split('\u0001');
     const kind = /phile|phyte/i.test(c) ? 'a gypsophile (restricted to gypsum)' : /cline/i.test(c) ? 'a gypsocline (mostly on gypsum)' : 'a plant of gypsum';
-    return `Recorded on gypsum${countries ? ` in ${countries}` : ''}: listed as ${kind} in the gypsum flora of the Palearctic and Australia (Pérez-García et al. 2018).`;
+    return `Recorded on gypsum${countries ? ` in ${countries}` : ''}: listed as ${kind} in the check-list of the gypsum flora of the Palearctic and Australia (Pérez-García et al. 2018).`;
   }
 };
 
@@ -444,6 +445,62 @@ const eive: Source = {
 /** Kew's level-3 areas of Europe (continent 1), for an introduced range, which the distribution file's native sets do not hold. */
 const EUROPE_L3 = new Set(['DEN', 'FIN', 'FOR', 'GRB', 'ICE', 'IRE', 'NOR', 'SVA', 'SWE', 'AUT', 'BGM', 'CZE', 'GER', 'HUN', 'NET', 'POL', 'SWI', 'BAL', 'COR', 'FRA', 'POR', 'SAR', 'SPA', 'ALB', 'BUL', 'GRC', 'ITA', 'KRI', 'ROM', 'SIC', 'TUE', 'YUG', 'BLR', 'BLT', 'KRY', 'RUC', 'RUE', 'RUN', 'RUS', 'RUW', 'UKR']);
 
+// ---- 8. Rosbakh et al. 2023 -----------------------------------------------------------------------------------------
+
+/**
+ * The file's four codes in words. The codes are the file's; the words are the seed-dormancy classes those letters
+ * stand for in the literature (ND, PD, MD, MPD, PY, PY+PD), two of the file's codes each joining two classes. They are
+ * to be held against the paper's own definitions before a line is built; the paper was not fetched.
+ */
+export const DORMANCY: Record<string, string> = {
+  ND: 'non-dormant',
+  PD: 'physiological',
+  'PY(PD)': 'physical, or physical with physiological',
+  'M(P)D': 'morphological or morphophysiological'
+};
+
+const rosbakh: Source = {
+  n: 8, id: 'rosbakh-dormancy', folder: '08-rosbakh-dormancy', wave: 1, set: 'open',
+  title: 'Rosbakh et al. 2023, seed dormancy',
+  credit: 'Rosbakh et al. 2023',
+  version: 'Zenodo record 10207191, the one file "Rosbakh et al.(2023)_NewPhyt_Seed dormancy.Rdata" (an R workspace written by R 4.2.2); the record\'s own version and day are not in the download\'s README',
+  licence: 'cc-by-4.0 (the Zenodo record)',
+  licenceRead: READ,
+  files: [{ file: 'Rosbakh et al.(2023)_NewPhyt_Seed dormancy.Rdata', bytes: 41074768, sha256: 'bcf988ee185ea75307b572448ed937f9a86f30fa68bba3cb6cb6933063ccdf91' }],
+  async read(dir) {
+    // Decoding only: scripts/dev/r290-rdata.ts refuses a workspace that holds anything but vectors, lists and attributes.
+    const w = await readRData(join(dir, 'Rosbakh et al.(2023)_NewPhyt_Seed dormancy.Rdata'));
+    const dat = w.vars.get('dat'), f = dat && frameOf(dat);
+    if (!f) throw new Error('rosbakh: the workspace holds no data frame "dat"');
+    const at = (name: string) => { const i = f.names.indexOf(name); if (i < 0) throw new Error(`rosbakh: no column ${name}`); return f.cols[i]; };
+    const sp = cell(at('species')), cls = cell(at('DormancyShort'));
+    const bySpecies = new Map<string, Map<string, number>>(), codes: Record<string, number> = {};
+    for (let i = 0; i < f.rows; i++) {
+      const s_ = sp(i), c = cls(i);
+      if (s_ == null || c == null) continue;
+      codes[c] = (codes[c] ?? 0) + 1;
+      let m = bySpecies.get(s_);
+      if (!m) bySpecies.set(s_, (m = new Map()));
+      m.set(c, (m.get(c) ?? 0) + 1);
+    }
+    const rows: Row[] = [];
+    const perClass: Record<string, number> = {};
+    const several: string[] = [];
+    let unknown = 0;
+    for (const [name, m] of bySpecies) {
+      if (m.size > 1) several.push(`${name.replace(/_/g, ' ')} (${[...m].map(([c, k]) => `${c} on ${n(k)} rows`).join(', ')})`);
+      for (const c of m.keys()) { if (!DORMANCY[c]) unknown++; perClass[c] = (perClass[c] ?? 0) + 1; rows.push({ name, fact: c }); }
+    }
+    const tally = (o: Record<string, number>) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${n(v)}`).join(', ');
+    return { rows, notes: [
+      `The workspace (version ${w.version}, written by R ${w.writer}) holds one variable, "dat": a data frame of ${n(f.rows)} rows and ${f.names.length} columns (${f.names.join(', ')}). **It is not one row a species.** A row is one place of a species: a longitude and latitude, with the species' order, family and dormancy class repeated on it. ${n(bySpecies.size)} species; rows by class: ${tally(codes)}.`,
+      `${several.length === 0 ? '**It does hold one class a species**: no species carries two classes on its rows' : `**It holds one class a species for all but ${n(several.length)}**, which carry two on their rows: ${several.join('; ')}. The draft shows both for those`}. Species by class: ${tally(perClass)}.${unknown ? ` ${n(unknown)} codes have no entry in the draft's table.` : ''} The four codes join the six classes of the literature into four: "PY(PD)" is physical dormancy with or without physiological, "M(P)D" morphological or morphophysiological. The file does not say which of the two a species has.`,
+      `The columns DormancyBinary, ND, PD, MD and PY are the class again as 0 and 1. The coordinates are the paper's own occurrence points for its analysis (${n(lengthOf(at('decimallongitude')))} of them); nothing of them is read. The names are written "Genus_species" with no author.`
+    ] };
+  },
+  line: (facts) => (facts.length ? `Seed dormancy class: ${facts.map((c) => `${DORMANCY[c] ?? c} (${c})`).join('; ')} (Rosbakh et al. 2023).` : null)
+};
+
 // ---- Held: the file is missing, is not the file wanted, or needs a reader the repo lacks ------------------------------
 
 const held = (n_: number, id: string, folder: string, title: string, why: string): Source => ({
@@ -458,6 +515,6 @@ export const SOURCES: readonly Source[] = [
   held(4, 'howard-geophytes', '04-howard-geophytes', 'Howard et al. 2019, storage organs of monocots', 'mean_monocot_climate_data.csv: not fetched (the folder is empty)'),
   held(5, 'taylor-epiphytes', '05-taylor-epiphytes', 'Taylor et al., vascular epiphyte distributions', 'Supplementary_GEB.xlsx: not fetched (the folder is empty)'),
   taseski, brasil,
-  held(8, 'rosbakh-dormancy', '08-rosbakh-dormancy', 'Rosbakh et al. 2023, seed dormancy', 'an R workspace (gzip, RDX3): the repo has no reader; the options are with the coordinator'),
+  rosbakh,
   grinUses, grinNames, glonaf, griis, eive
 ];
