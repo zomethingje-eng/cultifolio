@@ -25,6 +25,10 @@
  *    had no fallback before this round either: the browser's broken-image icon).
  * 8. A photograph whose copy is missing (the host answers 404) is the placeholder too: the front page's wild picks ask
  *    their plain copies, and one not made must never leave an empty box.
+ * 9. Under 370 px the line under the headline keeps three lines' room, so a face that sets it in two moves nothing: on the
+ *    gate of 88d5f2d8, Chromium on Linux at 320 px set the fixture's line in three in its fallback face and in two in the
+ *    web face (its third line is one word), and the page rose 26 px as the web face came. Here the line is set about 2%
+ *    narrower, as that face set it. Before the hold this FAILED (two lines, 51 px).
  *
  * On 458bcff8 (round 270): every test FAILED (no index, hero card, parts, pair or preview; no page named the licence in
  * its footer).
@@ -236,3 +240,15 @@ test('r271b 8: a front-page photograph whose copy is missing (its host answers 4
   await expect(page.locator('#front-ref .pairhead img, section.fronthero .heroph img')).toHaveCount(0);
 });
 
+test.describe('at 320 px', () => {
+  test.use({ viewport: { width: 320, height: 844 } });
+  test('r271b 9: the line under the headline keeps three lines\' room where a face sets it in two', async ({ page }) => {
+    await page.goto('/'); await ready(page);
+    const what = page.locator('p.frontwhat');
+    await what.evaluate((e) => { (e as HTMLElement).style.wordSpacing = '-0.08em'; });
+    const lines = await what.evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; });
+    expect(lines, 'the line set in two, as Linux\'s web face sets it').toBe(2);
+    const { h, lh } = await what.evaluate((e) => ({ h: e.getBoundingClientRect().height, lh: parseFloat(getComputedStyle(e).lineHeight) }));
+    expect(h).toBeGreaterThanOrEqual(3 * lh - 0.5);
+  });
+});
