@@ -112,7 +112,12 @@ So no part reads, at construction, a prop whose `first` differs from `current`. 
 - **What holds `effects`:** no test. Each part's measuring effects (the scroller's fade, the chart widths) write to it on any page, so the claim "counted as effects" says where they are counted, not that anything holds them.
 - **The new test:** what would fail on a live prop redrawing markup the server drew, and moving the page, is new: **r299a 3e**, held and landed. It counts Chromium's layout-shift entries from nodes inside the climate section, from the start to two frames after the last arrival, with no plant on the device, and expects 0.
 - **The greenhouse case** (3d) changes the panel's content on purpose, as the page before the split did at its own hydration, and is not held to 0.
-- **Status:** 3e is written, not yet run (the PC was under the train's gate). It is run before the push with the rest.
+- **Status:** 3e passes held and landed in Chromium (0 shift from nodes in the climate section); Firefox skips it.
+
+## The run before the push (17 December 2026, on 3f5bea0e)
+
+- **3d before the fix:** with Late.svelte set back to its version on c976eca3 and the rest of the tree on 3f5bea0e, r299a 3d FAILED in Chromium, held and landed, and on the retry: Greenhouse's button `aria-pressed="false"`, the panel on Nothing, as the gate saw r127b 1 and r148b 1.
+- **With the fix:** r299a (every test), r127b and r148b in Chromium, phone and Firefox: 39 passed, 2 skipped (3e in Firefox, which has no layout-shift entries), no retry, 2.1 minutes.
 
 ## Noted for a later round
 
