@@ -3,7 +3,10 @@
  * habitat notes file and the withheld file for every page (`habitat-records.ts` says what each holds). The pilot, the
  * later build and track C read those two files; nothing here touches a page.
  */
-import { readFileSync, readdirSync, existsSync, createWriteStream, type WriteStream } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, createWriteStream, createReadStream, statSync, type WriteStream } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { dirname, basename } from 'node:path';
+import { downloadDay } from '../../src/lib/dossier/bulk';
 import { columnMap, pick, pagesOf, pageMap, rowsOf, NOTES_HEADER, WITHHELD_HEADER, type PageKeys, type PageMap, type Why } from '../../src/lib/dossier/habitat-records';
 import { parseExtraKeys, withKeysUnder } from '../../src/lib/dossier/extra-keys';
 import { lines } from './zip-member';
@@ -68,3 +71,27 @@ export async function pass(stream: Readable, map: PageMap, under: ReadonlyMap<nu
   return c;
 }
 export { pageMap };
+
+/**
+ * What a records zip is: the archive's own day and key from the download.json beside it (as the build reads it), else
+ * GBIF's download key from the zip's name (an SQL download is fetched under GBIF's own name, <key>.zip).
+ */
+export function sourceOf(zip: string, read: (p: string) => string | null = (p) => (existsSync(p) ? readFileSync(p, 'utf8') : null)): { key?: string; day?: string; doi?: string; words: string } {
+  const text = read(`${dirname(zip)}/download.json`);
+  const meta = text ? (JSON.parse(text) as { key?: string; doi?: string; created?: string; fetched?: string }) : null;
+  const key = meta?.key ?? /\d{7}-\d{15}/.exec(basename(zip))?.[0];
+  const day = meta ? downloadDay(meta) : undefined;
+  return { key, day, doi: meta?.doi, words: `GBIF download ${key ?? '(key not known)'}${day ? ` of ${day}` : ''}${meta?.doi ? `, doi:${meta.doi}` : ''}` };
+}
+
+/** A file's SHA-256 and size, read as a stream. */
+export async function fileDigest(path: string): Promise<{ sha256: string; bytes: number }> {
+  const h = createHash('sha256');
+  for await (const chunk of createReadStream(path)) h.update(chunk as Buffer);
+  return { sha256: h.digest('hex'), bytes: statSync(path).size };
+}
+
+/** The .done line: rows read, rows kept, and each file's SHA-256, so a reader can check it holds a whole file. */
+export function doneLine(c: PassCounts, files: Record<string, { sha256: string; bytes: number }>): string {
+  return `done: ${c.records} rows read, ${c.kept} records kept (${c.notes} note rows, ${c.withheld} withheld rows); ${Object.entries(files).map(([f, d]) => `${f} sha256 ${d.sha256} ${d.bytes} B`).join('; ')}`;
+}

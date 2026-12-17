@@ -16,7 +16,8 @@ import { readFileSync, writeFileSync, mkdirSync, createReadStream } from 'node:f
 import { createInterface } from 'node:readline';
 import { noteRow, NOTES_HEADER, type NoteRow } from '../../src/lib/dossier/habitat-records';
 import { matcherOf } from '../../src/lib/dossier/habitat-words';
-import { pilot, outputHead, PILOT_GENERA } from '../lists/habitat-pilot';
+import { pilot, outputHead, PILOT_GENERA, RULE_IN_LIST, CLAUSE_QUESTION } from '../lists/habitat-pilot';
+import type { SkipReason } from '../../src/lib/dossier/habitat-words';
 
 const args = process.argv.slice(2);
 const opt = (k: string, d?: string) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
@@ -48,18 +49,18 @@ const t = p.genera.reduce((a, g) => ({ pages: a.pages + g.pages, withNotes: a.wi
 const reasons = new Map<string, number>();
 for (const s of p.skips) reasons.set(s.reason, (reasons.get(s.reason) ?? 0) + 1);
 writeFileSync(`${outDir}/coverage.md`, [
-  head, `# Round 300's pilot: coverage`, '', `Read from ${notesFiles.join(', ')}. A collection is one collector, number and day across herbaria, counted once.`, '',
+  head, `# Round 300's pilot: coverage`, '', ...CLAUSE_QUESTION, '## Coverage', '', `Read from ${notesFiles.join(', ')}. A collection is one collector, number and day across herbaria, counted once.`, '',
   '| Genus | Pages | Pages with a note | Records with a note | Collections | Collections with a hit | Nothing (<3) | Quotations only (3 to 9) | Line (10+) |', '|---|---:|---:|---:|---:|---:|---:|---:|---:|',
   ...p.genera.map((g) => `| *${g.genus}* | ${g.pages} | ${g.withNotes} | ${g.records} | ${g.collections} | ${g.withHit} | ${g.nothing} | ${g.quotations} | ${g.line} |`),
   `| All | ${t.pages} | ${t.withNotes} | ${t.records} | ${t.collections} | ${t.withHit} | | | |`, '',
-  `Counted hits (a collection once a term): ${p.hits.length}; sampled: ${p.sample.length}. Skips: ${p.skips.length} (${[...reasons].sort((a, b) => b[1] - a[1]).map(([r, n]) => `${r} ${n}`).join(', ')}). Notes that matched nothing: ${p.unmatched.length}.`, ''
+  `Counted hits (a collection once a term): ${p.hits.length}; sampled: ${p.sample.length}. Skips: ${p.skips.length} (${[...reasons].sort((a, b) => b[1] - a[1]).map(([r, n]) => `${r} [${RULE_IN_LIST[r as SkipReason]}] ${n}`).join(', ')}). Notes that matched nothing: ${p.unmatched.length}.`, ''
 ].join('\n'));
 writeFileSync(`${outDir}/pages.tsv`, head + tsv([['genus', 'page', 'name', 'records', 'collections', 'with a hit', 'state', 'line', 'index fact', 'quotation 1', 'link 1', 'quotation 2', 'link 2', 'foot'], ...p.pageRows.map((r) => {
   const h = r.habitat, q = h.state === 'nothing' ? [] : h.quotations;
   return [r.genus, r.page, r.name, r.records, r.collections, r.withHit, h.state, h.state === 'line' ? h.line ?? '(no term from three records)' : '', h.state === 'line' ? h.fact ?? '' : '', q[0]?.words ?? '', q[0]?.link ?? '', q[1]?.words ?? '', q[1]?.link ?? '', h.state === 'nothing' ? h.foot : ''];
 })]));
 writeFileSync(`${outDir}/hits-300.tsv`, head + tsv([['#', 'right? (y/n)', 'record', 'field', 'note', 'term', 'row', 'words matched', 'language of the row', 'genus', 'page'], ...p.sample.map((h, i) => [i + 1, '', h.link, h.field, h.note, h.term, h.rowId, h.words, h.lang, h.genus, h.page])]));
-writeFileSync(`${outDir}/skips-100.tsv`, head + tsv([['#', 'reason', 'record', 'field', 'note', 'term', 'row', 'words', 'genus', 'page'], ...p.skipSample.map((s, i) => [i + 1, s.reason, s.link, s.field, s.note, s.term, s.rowId, s.words, s.genus, s.page])]));
+writeFileSync(`${outDir}/skips-100.tsv`, head + tsv([['#', 'reason', 'rule in the list', 'record', 'field', 'note', 'term', 'row', 'words', 'genus', 'page'], ...p.skipSample.map((s, i) => [i + 1, s.reason, RULE_IN_LIST[s.reason as SkipReason], s.link, s.field, s.note, s.term, s.rowId, s.words, s.genus, s.page])]));
 writeFileSync(`${outDir}/unmatched-100.tsv`, head + tsv([['#', 'record', 'field', 'note', 'genus', 'page'], ...p.unmatchedSample.map((u, i) => [i + 1, u.link, u.field, u.note, u.genus, u.page])]));
 writeFileSync(`${outDir}/hits-by-row.tsv`, head + tsv([['row', 'term', 'group', 'language', 'pattern', 'endings', 'counted hits'], ...m.rows.map((r) => [r.id, r.term, r.group, r.lang, r.pattern, r.endings, p.byRow.get(r.id) ?? 0])]));
 console.log(`r300: ${pages.size} pilot pages, ${rows.length} note rows; ${p.hits.length} counted hits, ${p.sample.length} sampled; ${p.skips.length} skips; ${p.unmatched.length} unmatched notes; ${outDir}`);

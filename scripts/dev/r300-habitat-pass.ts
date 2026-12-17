@@ -12,7 +12,7 @@
  */
 import { mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { memberStream } from '../lists/zip-member';
-import { readPages, readUnder, pass, pageMap, fileSink, type PassCounts } from '../lists/habitat-pass';
+import { readPages, readUnder, pass, pageMap, fileSink, sourceOf, fileDigest, doneLine, type PassCounts } from '../lists/habitat-pass';
 
 const args = process.argv.slice(2);
 const opt = (k: string, d?: string) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
@@ -33,8 +33,9 @@ console.log(`r300: ${pages.length} pages, ${map.size} keys read by a page, ${und
 
 mkdirSync(outDir, { recursive: true });
 const { stream, entry } = memberStream(zip, member === 'csv' ? (n) => n.endsWith('.csv') : member);
-console.log(`r300: ${zip} ${entry.name}, ${(entry.size / GB).toFixed(1)} GB unpacked`);
-const stamp = `round 300's habitat pass of ${new Date().toISOString().slice(0, 10)}: ${zip} ${entry.name}${limitGb ? `, the first ${limitGb} GB only` : ''}; wild (the build's rule), CC0 or CC BY by record, a note in habitat, occurrenceRemarks or fieldNotes (never locality)`;
+const source = sourceOf(zip);
+console.log(`r300: ${zip} ${entry.name}, ${(entry.size / GB).toFixed(1)} GB unpacked; ${source.words}`);
+const stamp = `round 300's habitat pass of ${new Date().toISOString().slice(0, 10)}: ${source.words}; ${zip} ${entry.name}${limitGb ? `, the first ${limitGb} GB only` : ''}; wild (the build's rule), CC0 or CC BY by record, a note in habitat, occurrenceRemarks or fieldNotes (never locality)`;
 const notesPath = `${outDir}/notes-${tag}.tsv`, withheldPath = `${outDir}/withheld-${tag}.tsv`;
 const notes = fileSink(notesPath), withheld = fileSink(withheldPath);
 const t1 = Date.now();
@@ -49,6 +50,10 @@ const secs = (Date.now() - t1) / 1000;
 say(c);
 const sizes = { notes: statSync(notesPath).size, withheld: statSync(withheldPath).size };
 const whole = c.bytes < entry.size ? { notes: Math.round((sizes.notes * entry.size) / c.bytes), withheld: Math.round((sizes.withheld * entry.size) / c.bytes) } : sizes;
-const report = { stamp, member: entry.name, unpacked: entry.size, read: c.bytes, seconds: Math.round(secs), pagesSeconds: Math.round(tPages), rateMBs: Math.round(c.bytes / secs / 1e6), wholeMinutes: Math.round(entry.size / (c.bytes / secs) / 60), counts: c, sizes, sizesAtWhole: whole };
+const digests = { [`notes-${tag}.tsv`]: await fileDigest(notesPath), [`withheld-${tag}.tsv`]: await fileDigest(withheldPath) };
+const done = doneLine(c, digests);
+writeFileSync(`${outDir}/pass-${tag}.done`, done + '\n');
+console.log(`r300: ${done}`);
+const report = { stamp, source, done, digests, member: entry.name, unpacked: entry.size, read: c.bytes, seconds: Math.round(secs), pagesSeconds: Math.round(tPages), rateMBs: Math.round(c.bytes / secs / 1e6), wholeMinutes: Math.round(entry.size / (c.bytes / secs) / 60), counts: c, sizes, sizesAtWhole: whole };
 writeFileSync(`${outDir}/pass-${tag}.json`, JSON.stringify(report, null, 2) + '\n');
 console.log(`r300: files ${(sizes.notes / 1e6).toFixed(1)} MB and ${(sizes.withheld / 1e6).toFixed(1)} MB; at the whole file about ${(whole.notes / GB).toFixed(2)} GB and ${(whole.withheld / GB).toFixed(2)} GB`);

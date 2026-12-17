@@ -19,7 +19,9 @@
  *    the index fact; at most two quotations, each the field whole, linked to its record.
  * 8. The pass writes the same rows from a DWCA zip and an SQL zip and stops at a byte limit; the 300 are 20 a genus, then
  *    60 from rows with no English, then the shortfall at random, the same for a seed; 100 skips across the reasons; the
- *    list's files agree with their version and its log.
+ *    list's files agree with their version and its log; the pass names its source (the archive's day, the SQL
+ *    download's key) and its .done line holds rows read, rows kept and each file's SHA-256; the reviewer's question on
+ *    clauses rests on a note the matcher reads as the question says; each skip reason names its rule in the list.
  * On 27396b7d (main) every test FAILED: none of the modules exists there (habitat-records.ts, habitat-words.ts,
  * scripts/lists/zip-member.ts, habitat-pass.ts, habitat-pilot.ts), and build.ts and bulk.ts export neither
  * `readsUnderKey` nor `recordKeys`.
@@ -32,8 +34,8 @@ import { join } from 'node:path';
 import { columnMap, pick, isWild, isOpenRecord, pageMap, pagesOf, rowsOf, noteRow, collectionKey, collections, NOTES_HEADER, type HabitatField, type NoteRow } from '../../src/lib/dossier/habitat-records';
 import { matcherOf, parseCsv, pageHabitat, habitatLine, habitatFact, habitatFootReason, habitatCredit, type CollectionTerms, type WordSettings } from '../../src/lib/dossier/habitat-words';
 import { memberStream, zipEntries } from '../../scripts/lists/zip-member';
-import { pass } from '../../scripts/lists/habitat-pass';
-import { pilot, sampleHits, sampleSkips, outputHead, PILOT_GENERA, type PilotHit, type PilotSkip } from '../../scripts/lists/habitat-pilot';
+import { pass, sourceOf, fileDigest, doneLine } from '../../scripts/lists/habitat-pass';
+import { pilot, sampleHits, sampleSkips, outputHead, PILOT_GENERA, CLAUSE_QUESTION, RULE_IN_LIST, type PilotHit, type PilotSkip } from '../../scripts/lists/habitat-pilot';
 
 const DWCA = ['gbifID', 'license', 'locality', 'institutionCode', 'catalogNumber', 'basisOfRecord', 'recordNumber', 'recordedBy', 'establishmentMeans', 'degreeOfEstablishment', 'occurrenceRemarks', 'eventDate', 'habitat', 'fieldNotes', 'decimalLatitude', 'decimalLongitude', 'informationWithheld', 'dataGeneralizations', 'taxonKey', 'acceptedTaxonKey', 'speciesKey'];
 type Rec = Partial<Record<HabitatField | 'locality', string>>;
@@ -256,5 +258,23 @@ describe('r300a 8: the pass and the pilot', () => {
     const known = new Set(settings.terms.map((t) => t.term));
     expect(M.rows.filter((r) => !known.has(r.term))).toEqual([]);
     expect(new Set(M.rows.map((r) => r.id)).size).toBe(1247);
+  });
+  it("the pass's source: the archive's day and key from its download.json, else the key from the zip's name", () => {
+    const dj = JSON.stringify({ key: '0038605-260928105237408', doi: '10.15468/dl.x', created: '2026-10-21T10:00:00.000+00:00' });
+    expect(sourceOf('bulk/occurrence.zip', (p) => (p === 'bulk/download.json' ? dj : null))).toEqual({ key: '0038605-260928105237408', day: '2026-10-21', doi: '10.15468/dl.x', words: 'GBIF download 0038605-260928105237408 of 2026-10-21, doi:10.15468/dl.x' });
+    expect(sourceOf('bulk/data1-counts/gbif-0006111-261214114630708/0006111-261214114630708.zip', () => null)).toEqual({ key: '0006111-261214114630708', day: undefined, doi: undefined, words: 'GBIF download 0006111-261214114630708' });
+  });
+  it('the .done line: rows read, rows kept and each file\'s SHA-256', async () => {
+    const f = join(mkdtempSync(join(tmpdir(), 'r300a-')), 'notes-x.tsv');
+    writeFileSync(f, 'abc');
+    const d = await fileDigest(f);
+    expect(d).toEqual({ sha256: 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad', bytes: 3 });
+    expect(doneLine({ lines: 5, bytes: 9, records: 4, notes: 2, withheld: 1, kept: 2, why: { 'no page': 1, 'not wild': 1, 'not CC0 or CC BY': 0, 'no note': 0 } }, { 'notes-x.tsv': d })).toBe(`done: 4 rows read, 2 records kept (2 note rows, 1 withheld rows); notes-x.tsv sha256 ${d.sha256} 3 B`);
+  });
+  it("the reviewer's question on clauses: its made-up note is read as the question says", () => {
+    const note = CLAUSE_QUESTION.find((l) => l.startsWith('> '))!.slice(2);
+    expect(terms(note)).toEqual(['saline or alkali ground']);
+    expect(M.matchField('brak water').skips.map((x) => [x.row.id, x.reason])).toEqual([['W0716', 'not before']]);
+    expect(RULE_IN_LIST['geographic name (c)']).toBe('place_names, rule (c)');
   });
 });

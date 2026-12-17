@@ -17,8 +17,10 @@ track C's so every page is filled once.
 
   Both files are written from both sources: the archive (`--tag dwca`) and GBIF's SQL download for the 22,731 pages
   added since 21 October (`--member csv --tag sql`); the reader takes a column map, so the rows are the same. The pilot,
-  the later build and track C read these and never the 200 GB again. `pass-<tag>.json` keeps the counts, the read rate
-  and the files' sizes.
+  the later build and track C read these and never the 200 GB again. The pass prints its source (the archive's day and
+  key from the download.json beside it, or the SQL download's key from its zip's name) and, once both files are closed,
+  writes `pass-<tag>.done`: rows read, records kept, and each file's SHA-256 and size, so a reader can check it holds a
+  whole file. `pass-<tag>.json` keeps the counts, the read rate and the files' sizes.
 - **The word list is the reviewer's, version 1,** in the repo as data under its version: `scripts/lists/habitat-words/`
   holds the list (`habitat-words-v1.csv`, 1,247 rows), its settings (`habitat-words-v1.json`) and its 144 test notes
   (`habitat-words-v1-tests.csv`), each the reviewer's file as written (git keeps the two CSVs with LF line endings; the parser reads either), and `log.json`, the versions' log the data page
@@ -40,8 +42,10 @@ term, two terms in one note one hit each, a generic term giving way to another o
 **It passes all 144 test notes,** each its own unit test, on its first run. One reading where the note and the reference
 script differ: the script tests `not_after` and `not_before` against the token before or after whatever the clause; the
 note says no rule looks across a clause's end, so the matcher keeps them inside the clause. No test note tells them
-apart. The skip reasons say "geographic name (a)" to "(d)" for the settings' four place-name tests (the house rule
-keeps "place" for where a plant grows wild).
+apart. The question goes to the reviewer at the head of the pilot's coverage.md, with a made-up note that tells the two
+readings apart ("Vlakte, brak; water staan na reën": row W0716, `not_before` water, across a semicolon). The skip
+reasons say "geographic name (a)" to "(d)" for the settings' four place-name tests (the house rule keeps "place" for
+where a plant grows wild); the reviewer's files name each reason's rule in the list beside it (`place_names, rule (a)`).
 
 ## Decisions
 
@@ -72,13 +76,13 @@ keeps "place" for where a plant grows wild).
 
 ## Tests
 
-r300a (171 unit tests, made-up rows and a zip made by the test; no archive or page read): the column map for a DWCA and
+r300a (174 unit tests, made-up rows and a zip made by the test; no archive or page read): the column map for a DWCA and
 an SQL header; locality never read; licence and wild; a record's pages by own key, other key, exceptions and keys under
 another; the two files; one collection; the 144 test notes, one test each; a record once a term across fields and
 languages; the generic rule across fields; skips logged with their reasons; the page's three states, the line with one
 to three terms and the floor of three, the credit, the fact and the foot; the pass on a DWCA zip and an SQL zip giving
 the same rows, and its byte limit; the 300's draw, the skips' draw, the pilot over a collection; the list's files agree
-with their version and the log. All FAILED on 27396b7d (none of the modules exists). The tests of OccIndex and the extra
+with their version and the log; the pass's source and .done line; the clause question's note. All FAILED on 27396b7d (none of the modules exists). The tests of OccIndex and the extra
 keys (13 files, 150 tests) pass unchanged.
 
 ## Not done here

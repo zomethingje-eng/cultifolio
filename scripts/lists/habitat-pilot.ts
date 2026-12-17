@@ -9,10 +9,34 @@
  * - the bar: 285 of 300 right, and no term wrong on more than three of its sampled hits.
  */
 import { collections, NOTE_FIELDS, type NoteRow } from '../../src/lib/dossier/habitat-records';
-import { pageHabitat, type Matcher, type FieldHit, type CollectionTerms, type PageHabitat } from '../../src/lib/dossier/habitat-words';
+import { pageHabitat, type Matcher, type FieldHit, type CollectionTerms, type PageHabitat, type SkipReason } from '../../src/lib/dossier/habitat-words';
 
 export const PILOT_GENERA = ['Ariocarpus', 'Haemanthus', 'Penstemon', 'Masdevallia', 'Lithops', 'Conophytum', 'Aloe', 'Agave', 'Tillandsia', 'Drosera', 'Sarracenia', 'Crocus'];
 export const SAMPLE = { perGenus: 20, nonEnglish: 60, total: 300 };
+
+/** Where each skip's rule is in the list: its settings key, or the row's column (the module's words for the four place-name tests differ). */
+export const RULE_IN_LIST: Record<SkipReason, string> = {
+  'inside a consuming phrase': 'row column consumes', 'capital required': 'row column require_capital', capitalised: 'row column skip_if_capital; place_names.skip_if_capital',
+  'not after': 'row column not_after', 'not before': 'row column not_before', 'question mark': 'question_mark', negated: 'negation',
+  'organism name': 'organism_words', 'man-made': 'man_made',
+  'geographic name (a)': 'place_names, rule (a)', 'geographic name (b)': 'place_names, rule (b)', 'geographic name (c)': 'place_names, rule (c)', 'geographic name (d)': 'place_names, rule (d)'
+};
+
+/**
+ * The question that goes to the reviewer with the pilot (the coordinator's of 17 December): whether not_after and
+ * not_before look across a clause's end. The note says no rule does; the reference script checks the neighbouring token
+ * whatever the clause. One made-up note tells the two apart: row W0716 ("brak", not before "water").
+ */
+export const CLAUSE_QUESTION = [
+  '## A question for the reviewer before the hits',
+  '',
+  "`not_after` and `not_before` are read inside the clause, as the note's rule 3 says (\"no rule looks across a clause's end\"). The reference script reads the token next to the hit whatever the clause. No test note tells the two apart; this made-up one does:",
+  '',
+  '> Vlakte, brak; water staan na reën',
+  '',
+  'Here "brak" (row W0716, saline or alkali ground, `not_before` water) is followed by "water" across a semicolon. This matcher counts saline or alkali ground; the reference script would skip it as "not before". Which is meant?',
+  ''
+];
 
 export interface PilotHit { genus: string; page: string; gbifID: string; link: string; field: string; note: string; term: string; rowId: string; lang: string; words: string }
 export interface PilotSkip { genus: string; page: string; gbifID: string; link: string; field: string; note: string; term: string; rowId: string; reason: string; words: string }
