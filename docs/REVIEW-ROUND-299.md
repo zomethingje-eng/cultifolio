@@ -72,8 +72,9 @@ Both builds were served side by side: cinerea and humilis, at 390 and 1280 px, w
   - r214a's list of goto markers gains one: "// the late parts held, on purpose".
   - Each held goto in r299a carries it.
 - **The mount helper (`tests/unit/helpers/mount.ts`).** It serves the page through its own Vite, which does not resolve `virtual:late-css`, so every mount of the species page failed to load.
-  - The helper now resolves that sheet to an empty one.
-  - In a mount, a late part has no server markup to style before its code arrives, so it is mounted with its own styles, as any component is.
+  - The helper now takes the app's own page plugins from the one list `vite.config.ts` reads (`pagePlugins`, scripts/late-css.mjs), so a mount resolves what the built page resolves (the coordinator's condition: no second copy of the plugin in the helper).
+  - The plugin gathers the late parts' styles only in a build. Served (the dev server, a mount), the sheet is empty and each late part keeps its own styles, as any component does: a served module has no compiled styles to gather, and a mount has no server markup to style before the code arrives.
+- **r305c.** Its two layout tests failed in the hook's run by 52 px, the train's known flake: the lead photograph asked of img.cultifolio.com failed in the mount and its placeholder is 52 px shorter. The coordinator's fix (1d63c4a7 on round-train-307) is taken onto this branch by cherry-pick, so the hook's run is the fixed test's; at the rebase onto main it is the same change.
 
 ## Noted for a later round
 
