@@ -116,7 +116,8 @@ test('r297c 5: /about/data prints a source\'s terms, its notes and what the aske
 
 test('r297c 6: a card in a spot the page does not draw yet is drawn nowhere and on no About page', async ({ page, request }) => {
   const html = await (await request.get('/species/hesperocyparis-lusitanica')).text();
-  for (const id of ['ls-test-life', 'ls-test-organ', 'ls-test-soil', 'ls-asked']) expect(html, id).not.toContain(`id="${id}"`);
+  for (const id of ['ls-test-life', 'ls-test-organ', 'ls-test-soil']) expect(html, id).not.toContain(`id="${id}"`);
+  expect(html).not.toContain('class="ls-asked"');
   await page.goto('/about/data');
   await ready(page);
   await expect(page.locator('#ls-row-test-life')).toHaveCount(0);

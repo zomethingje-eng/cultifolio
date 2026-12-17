@@ -15,15 +15,17 @@
 [data-ls] ul { list-style: none; margin: 6px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 8px; }
 [data-ls] li { border: 1px solid var(--rule); border-radius: 8px; padding: 6px 8px; font-size: var(--fs-xs); line-height: 1.35; color: var(--ink3); }
 [data-ls] li b { display: block; font-size: var(--fs-lg); line-height: 1.25; color: var(--ink); }
-.ls-asked { margin-top: 12px; font-size: var(--fs-sm); }
-.ls-asked summary { cursor: pointer; font-weight: 600; padding: 11px 0; }
-.ls-asked table { width: 100%; border-collapse: collapse; margin: 0 0 6px; }
+/* A line (under the four figures of "How cold it gets"): the label, its words and the credit in one paragraph. */
+p[data-ls] { margin: 8px 0 0; padding: 0; border: 0; font-size: var(--fs-sm); color: var(--ink2); }
+p[data-ls] b { font-weight: 600; }
+/* "Lists asked for this page": the lines inside the page's own closed list. */
+.ls-asked { width: 100%; border-collapse: collapse; margin: 0 0 6px; font-size: var(--fs-sm); }
 .ls-asked tr { border-top: 1px solid var(--rule); }
 .ls-asked th { width: 46%; padding: 6px 12px 6px 0; text-align: left; font-weight: 400; vertical-align: top; }
 .ls-asked td { padding: 6px 0; color: var(--ink2); vertical-align: top; }
 /* A temperature is in the markup in both units, each figure made by the build (`listTemp`). The page's wrapper of the
-   spot says the reader's unit (data-units="us" or "metric", the units' own words); without it, and before the page's
-   script runs, the line reads in °C, as the four figures above it do. */
+   spot says the reader's unit (data-units="us" or "metric", the units' own words, drawn by the server); without it
+   the line reads in °C. */
 .ls-f { display: none; }
 [data-units='us'] .ls-c { display: none; }
 [data-units='us'] .ls-f { display: inline; }

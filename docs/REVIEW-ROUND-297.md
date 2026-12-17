@@ -70,6 +70,13 @@ did, so that round's cards and tests stand.
 
 ## The spots of the page, and who draws them
 
+**The page owns every wrapper and its heading; `lists.ts` returns what goes inside, as whole block elements** (the
+coordinator's ruling of 17 December 2026). `what`, `traits`, `names`: bare rows for a list of the page's own. `wild`
+and `ground.html`: one list (`dl.ls`). `cold`: each row a paragraph, the label, its words and the credit in one line;
+the page's wrapper carries the reader's unit. `asked`: the lines (a table) and the foot line; the page draws the
+closed `details` and its summary "Lists asked for this page", only where the markup is not empty. `life`: inline,
+inside the page's own Life form row.
+
 `ListSection` names eight spots: `what`, `wild` (round 291's two), `life`, `traits`, `cold`, `names`, `ground` and
 `asked`. `LIST_SECTIONS` says of each whether the page draws it: today `what` and `wild` only. `listSpots(sets, page)`
 returns the markup of each spot ('' where the page draws no element) and, for "What it grows on", its lines, closed
@@ -77,9 +84,10 @@ line, index fact and foot, or null. `listsHtml`, round 291's call, is kept and r
 
 **A card shown in a spot the page does not draw yet is not sound** (`cardFaults`): no build takes it, no page draws
 it and it is on no About page, so a source is never named while its fact is seen nowhere (`r297b 6`, `r297c 6`). The
-species page's files belong to another session's round, which adds the spots and changes the spot's word in
-`LIST_SECTIONS`; the rows are then there with no other change. Growth form, storage organ and seed dormancy wait for
-that; uses, GloNAF, Brazil and EIVE stand in spots the page has.
+species page's files belong to another session's round (305), which adds the spots; this round changes each spot's
+word in `LIST_SECTIONS` in the push that carries the proof of that spot filled, and the rows are then there with no
+other change. Growth form, storage organ and seed dormancy wait for that; uses, GloNAF, Brazil and EIVE stand in spots
+the page has.
 
 The UX-4 session's four cards go in a file of their own: `list-cards.ts` and `descriptions.ts` each import one
 (`list-cards-ux4.ts`, `descriptions-ux4.ts`, empty in this round).
@@ -112,6 +120,8 @@ For the reasons a shard now holds more than round 291's 0 and 1 (`LIST_WHY`):
 | 13 | not matched | the list has it under two names whose entries differ |
 | 20 | not asked | the card's words for what the list covers |
 | 21 | not asked | the page has no Kew name to match by |
+| 22 | not asked | its places could not be read again in this pass (for round 301's cards) |
+| 23 | not asked | every record at its places has rounded coordinates (for round 301's cards) |
 | 0, 1 | not matched, not asked | no reason kept (round 291's entries, still read) |
 
 A number outside these is never read as a fact or as none (`r297b 2`). A source shown only for the pages it covers
@@ -180,8 +190,7 @@ four figures above it do. Only what `listTemp` writes is read so: other braces i
 minus or a figure with no unit are drawn as the words they are (`r297b 13`).
 
 What it costs against the 600 bytes: the reviewer's line at its longest (a four-figure count of places, every figure
-negative) is 496 bytes with its list around it, 132 of them the second unit: two pairs of spans and the two figures
-in °F. Where no markup is drawn (a section's closed line, the index's fact) a temperature is said in °C (`listPlain`).
+negative) is 463 bytes, 132 of them the second unit: two pairs of spans and the two figures in °F. Where no markup is drawn (a section's closed line, the index's fact) a temperature is said in °C (`listPlain`).
 
 None of the seven sources of this round states a temperature. The soil's source is the UX-4 session's; the fixture
 holds a made-up line (`test-soil`) in `cold`, a spot not drawn yet, so it is on no page today.

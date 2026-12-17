@@ -48,8 +48,8 @@ const page = (cards: readonly ListCard[], entries: Record<string, ListEntry> | n
 const ids = (html: string) => (html.match(/id="ls-[a-z-]+"/g) ?? []).map((x) => x.slice(7, -1));
 const NO_PAGE = { lifeform: null, wildPhoto: false };
 const bytes = (s: string) => Buffer.byteLength(s, 'utf8');
-/** The soil's line at its longest, with its list around it, and what the second unit adds to it (r297b 13). */
-const SOIL_BYTES = 496, SOIL_UNIT_BYTES = 132;
+/** The soil's line at its longest, and what the second unit adds to it (r297b 13). */
+const SOIL_BYTES = 463, SOIL_UNIT_BYTES = 132;
 
 describe('r297b 1: a row\'s section and order are data', () => {
   const cards = [card({ id: 'c-row', order: 30 }), card({ id: 'a-row', order: 10 }), card({ id: 'z-line', section: 'wild', order: 20 }), card({ id: 'b-row', order: 20 }), card({ id: 'y-line', section: 'wild', order: 10 })];
@@ -162,9 +162,9 @@ describe('r297b 5: the fixture holds each for the browser', () => {
     const spots = listSpots([{ cards: f.cards, now: f.now, entries: f.pages.k457911 }], { lifeform: 'tree', wildPhoto: true }, LIST_SECTIONS_ALL);
     expect(spots.life).toBe('<br><span id="ls-test-life">climber<span class="ls-cr"> · <a href="https://example.org/testus-2020" rel="noopener">Testus et al. 2020</a></span></span>');
     expect(spots.traits).toBe('<div id="ls-test-organ" data-ls="taken"><dt>Storage organ</dt><dd>bulb<span class="ls-cr"> · <a href="https://example.org/testus-2020" rel="noopener">Testus et al. 2020</a></span></dd></div>');
-    // The line under the four figures: each temperature in both units, as the build wrote them, in a list of its own.
-    expect(spots.cold).toBe('<dl class="ls"><div id="ls-test-soil" data-ls="taken"><dt>Soil in Testland, coldest month · modelled</dt><dd>median <span class="ls-c">4.9\u00a0°C</span><span class="ls-f">40.8\u00a0°F</span> across its 83 places · 10th to 90th percentile '
-      + '<span class="ls-c">\u22122.5 to 10.7\u00a0°C</span><span class="ls-f">27.5 to 51.3\u00a0°F</span><span class="ls-cr"> · <a href="https://example.org/testus-2020" rel="noopener">Testus 2.0</a> · a model, not a measurement at these places</span></dd></div></dl>');
+    // The line under the four figures: one paragraph, each temperature in both units as the build wrote them.
+    expect(spots.cold).toBe('<p id="ls-test-soil" data-ls="taken"><b>Soil in Testland, coldest month · modelled:</b> median <span class="ls-c">4.9\u00a0°C</span><span class="ls-f">40.8\u00a0°F</span> across its 83 places · 10th to 90th percentile '
+      + '<span class="ls-c">\u22122.5 to 10.7\u00a0°C</span><span class="ls-f">27.5 to 51.3\u00a0°F</span><span class="ls-cr"> · <a href="https://example.org/testus-2020" rel="noopener">Testus 2.0</a> · a model, not a measurement at these places</span></p>');
     const said = (key: string) => askedLines({ cards: f.cards, now: f.now, entries: f.pages[key] ?? null }, LIST_SECTIONS_ALL).map((l) => `${l.name}: ${l.says}`);
     expect(said('k2735990')).toEqual([
       'Seed dormancy · Testus et al. 2020: name not matched: it fits two species in Kew’s list', 'Naturalised · Testus et al. 2020: no entry', 'Growth form · Testus et al. 2020: no entry', 'Indicator values for Testland · Testus et al. 2020: no entry',
@@ -331,18 +331,18 @@ describe('r297b 10: "Lists asked for this page"', () => {
     expect(says({ 'test-class': 13 })).toBe('name not matched: the list has it under two names whose entries differ');
     expect(says({ 'test-class': 12 })).toBe('name not matched: its entry holds a term the site has no words for');
   });
-  it('closed, at one id, with the day read and the way to what the words mean', () => {
+  it('the lines and the foot line, with the day read and the way to what the words mean; the wrapper and its heading are the page\'s', () => {
     const html = askedHtml([page(cards.slice(0, 2), entries)], LIST_SECTIONS_ALL);
-    expect(html).toBe('<details id="ls-asked" class="ls-asked"><summary>Lists asked for this page</summary><table><tbody>'
+    expect(html).toBe('<table class="ls-asked"><tbody>'
       + '<tr data-ls="taken"><th scope="row">Class · Testus 2.0</th><td>taken</td></tr><tr data-ls="none"><th scope="row">Class · Testus et al. 2020</th><td>no entry</td></tr></tbody></table>'
-      + '<p class="ls-cr">Read 17 December 2026. Each list’s version and licence, and what each of these words means, are on <a href="/about/data#lists">the data page</a>.</p></details>');
-    expect(html).not.toMatch(/<details[^>]* open/);
+      + '<p class="ls-cr">Read 17 December 2026. Each list’s version and licence, and what each of these words means, are on <a href="/about/data#lists">the data page</a>.</p>');
+    expect(html).not.toMatch(/<details|<summary|Lists asked for this page/);
   });
   it('nothing where no list is shown, and nothing until the page draws the spot', () => {
     expect(askedHtml([null], LIST_SECTIONS_ALL)).toBe('');
     expect(askedHtml([page([card({ shown: false })], {})], LIST_SECTIONS_ALL)).toBe('');
     expect(listSpots([page(cards, entries)], NO_PAGE).asked).toBe('');
-    expect(listSpots([page(cards, entries)], NO_PAGE, LIST_SECTIONS_ALL).asked).toContain('<details id="ls-asked"');
+    expect(listSpots([page(cards, entries)], NO_PAGE, LIST_SECTIONS_ALL).asked).toMatch(/^<table class="ls-asked"><tbody><tr data-ls="/);
   });
   it('every word of it is escaped', () => {
     const html = askedHtml([page([card({ asked: { name: 'A <b> & c', quiet: '<i>' } })], { 'test-class': 2 })], LIST_SECTIONS_ALL);
@@ -396,10 +396,11 @@ describe('r297b 11: "What it grows on"', () => {
     const cards = [card({ id: 'cold-one', section: 'cold' }), card({ id: 'name-one', section: 'names' }), card({ id: 'trait-one', section: 'traits' }), ground];
     const s = listSpots([page(cards, { 'cold-one': 'x', 'name-one': 'x', 'trait-one': 'x' })], NO_PAGE, drawn);
     expect([ids(s.cold), ids(s.names), ids(s.traits), s.what, s.wild, s.life, s.ground]).toEqual([['cold-one'], ['name-one'], ['trait-one'], '', '', '', null]);
-    // "Names & registers" and the traits are lists of the page's own: bare rows. The cold section is not: a list of its own.
+    // "Names & registers" and the traits are lists of the page's own: bare rows. Under the four figures stands a line: a paragraph.
     expect(s.names).toMatch(/^<div id="ls-name-one" data-ls="taken"><dt>Class<\/dt><dd>/);
     expect(s.traits).toMatch(/^<div id="ls-trait-one" data-ls="taken"><dt>Class<\/dt><dd>/);
-    expect(s.cold).toMatch(/^<dl class="ls"><div id="ls-cold-one" data-ls="taken"><dt>Class<\/dt><dd>.*<\/dl>$/);
+    expect(s.cold).toMatch(/^<p id="ls-cold-one" data-ls="taken"><b>Class:<\/b> x<span class="ls-cr"> · .*<\/span><\/p>$/);
+    expect(cardFaults(card({ section: 'cold', rows: [{ section: 'cold', label: 'x', form: 'figures' }] }), drawn)).toEqual(['a row of the form "figures" in "cold": a line holds words only']);
   });
 });
 
@@ -417,14 +418,15 @@ describe('r297b 13: a temperature in both units', () => {
     expect(listTemp(8, undefined, 0)).toBe('{8\u00a0°C|46\u00a0°F}');
   });
   it('the row draws each as two spans, °C first, and the words around them as they are', () => {
-    expect(cold(`median ${listTemp(-3.2)} across its 83 places`)).toContain('<dd>median <span class="ls-c">\u22123.2\u00a0°C</span><span class="ls-f">26.2\u00a0°F</span> across its 83 places<span class="ls-cr">');
+    expect(cold(`median ${listTemp(-3.2)} across its 83 places`)).toContain('</b> median <span class="ls-c">\u22123.2\u00a0°C</span><span class="ls-f">26.2\u00a0°F</span> across its 83 places<span class="ls-cr">');
     expect((cold(`${listTemp(1)} and ${listTemp(2, 3)}`).match(/<span class="ls-[cf]">/g) ?? [])).toEqual(['<span class="ls-c">', '<span class="ls-f">', '<span class="ls-c">', '<span class="ls-f">']);
   });
   it('only what the build writes is read so: other braces, a hyphen for the minus, a figure with no unit are words', () => {
     for (const odd of ['{4.9 °C|40.8 °F}', '{-4.9\u00a0°C|23.2\u00a0°F}', '{4.9|40.8}', '{<b>\u00a0°C|1\u00a0°F}', '{4.9\u00a0°C|40.8\u00a0°F', '{a|b}']) {
       const html = cold(`median ${odd} here`);
       expect(html, odd).not.toContain('class="ls-c"');
-      expect(html, odd).not.toContain('<b>');
+      expect(html, odd).not.toContain('{<b>');
+      expect(html.match(/<b>/g), odd).toHaveLength(1); // the label's, and no other
       expect(html, odd).toContain('{');
     }
   });

@@ -66,6 +66,8 @@ export const LIST_SECTIONS_ALL: ListDrawn = { what: 'drawn', wild: 'drawn', life
  * `names`: the list the page draws there). The rows of any other spot stand in a list `listSpots` writes around them.
  */
 const IN_A_LIST: ReadonlySet<ListSection> = new Set(['what', 'traits', 'names']);
+/** A spot whose rows are lines, each a paragraph: under the four figures of "How cold it gets" stands a line, not a list. */
+const AS_LINES: ReadonlySet<ListSection> = new Set(['cold']);
 
 export interface ListFile { file: string; bytes: number; sha256: string }
 
@@ -245,6 +247,7 @@ export function cardFaults(c: ListCard, drawn: ListDrawn = LIST_SECTIONS): strin
     if (r.fact !== undefined && !(Number.isInteger(r.fact) && r.fact >= 0)) out.push(`a row's fact "${String(r.fact)}" is not the number of a part of the entry`);
     // "life" is the inside of the page's own Life form row, and only a row of the form `under` is drawn inside a row.
     if ((r.section === 'life') !== (r.form === 'under')) out.push(`a row of the form "${r.form ?? 'words'}" in "${String(r.section)}": the form "under" and the spot "life" go together`);
+    if (AS_LINES.has(r.section) && (r.form ?? 'words') !== 'words') out.push(`a row of the form "${r.form}" in "${r.section}": a line holds words only`);
     if (r.key !== undefined && !ID.test(r.key)) out.push(`a row's key "${r.key}" is not lower-case words joined by hyphens`);
     if (r.credit !== undefined && creditFaults(r.credit)) out.push(`a row's credit "${r.credit}" is not words with {linked words} or {words>/a-page-of-the-site}`);
   }
@@ -404,6 +407,8 @@ export function listRowHtml(r: ListRow, page: ListPage = { lifeform: null, wildP
     if (words.every((w) => wholeWordOf(kew, w))) return `<span id="${id}" class="ls-cr"> · also ${credit}</span>`;
     return `<br><span id="${id}">${said}</span>`;
   }
+  // A line: the label, its words and the credit in one paragraph. The page's wrapper of the spot names the reader's unit.
+  if (AS_LINES.has(r.section)) return `<p id="${id}" data-ls="${r.state}"><b>${esc(r.label)}:</b> ${wordsHtml(r.text)}<span class="ls-cr"> · ${credit}</span></p>`;
   const open = `<div id="${id}" data-ls="${r.state}"><dt>${esc(r.label)}</dt><dd>`;
   if (r.form === 'figures') {
     const figures = r.text.split('|').map((f) => f.split('=')).filter((f) => f.length === 3).map(([name, value, note]) => `<li>${esc(name)}<b>${esc(value)}</b>${esc(note)}</li>`).join('');
@@ -418,7 +423,8 @@ const inList = (rows: string): string => (rows ? `<dl class="ls">${rows}</dl>` :
 /**
  * "Lists asked for this page" (reply 11, part 5): for every source the read shows, the page's state, said once and in
  * one closed list, so no row says "not listed" on fifty thousand pages and no state is taken for another (rule 2). One
- * line a source, from its card.
+ * line a source, from its card. The page draws the list's wrapper and its heading (a closed `details` at the foot of
+ * "The record", only where this is not empty); `askedHtml` is what stands inside it: the lines and the foot line.
  */
 export function askedLines(s: ListShown | null, drawn: ListDrawn = LIST_SECTIONS): Array<{ id: string; name: string; says: string; state: ListState }> {
   if (!s) return [];
@@ -439,8 +445,8 @@ export function askedHtml(sets: ReadonlyArray<ListShown | null>, drawn: ListDraw
   const lines = sets.flatMap((s) => askedLines(s, drawn));
   if (!lines.length) return '';
   const days = [...new Set(sets.filter((s): s is ListShown => !!s && cardsShown(s.cards, s.now, drawn).length > 0).map((s) => listDayWords(s.now.day)))];
-  return `<details id="ls-asked" class="ls-asked"><summary>Lists asked for this page</summary><table><tbody>${lines.map((l) => `<tr data-ls="${l.state}"><th scope="row">${esc(l.name)}</th><td>${esc(l.says)}</td></tr>`).join('')}</tbody></table>`
-    + `<p class="ls-cr">Read ${esc(days.join(' and '))}. Each list’s version and licence, and what each of these words means, are on <a href="/about/data#lists">the data page</a>.</p></details>`;
+  return `<table class="ls-asked"><tbody>${lines.map((l) => `<tr data-ls="${l.state}"><th scope="row">${esc(l.name)}</th><td>${esc(l.says)}</td></tr>`).join('')}</tbody></table>`
+    + `<p class="ls-cr">Read ${esc(days.join(' and '))}. Each list’s version and licence, and what each of these words means, are on <a href="/about/data#lists">the data page</a>.</p>`;
 }
 
 /**
@@ -464,7 +470,9 @@ export function listSpots(sets: ReadonlyArray<ListShown | null>, page: ListPage,
     if (r.section === 'ground') ground.push(r);
     else if (r.section !== 'asked') out[r.section] += listRowHtml(r, page);
   }
-  for (const s of ['wild', 'cold'] as const) if (!IN_A_LIST.has(s)) out[s] = inList(out[s]);
+  // The page draws every wrapper and heading; a spot holds whole block elements: bare rows for a list of the page's
+  // own, a list of its own in "Where it grows wild" and "What it grows on", lines in "How cold it gets".
+  out.wild = inList(out.wild);
   if (drawn.asked === 'drawn') out.asked = askedHtml(sets, drawn);
   // The kinds of "What it grows on" are the rows of that section and the page's wild photograph. Wave 3 adds the
   // kinds' own closed lines and reasons; a list's row here says itself.

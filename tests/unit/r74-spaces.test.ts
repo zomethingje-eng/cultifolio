@@ -69,6 +69,8 @@ const ALLOWED: Array<[string, RegExp]> = [
   ['geographic', /a tenth of its places|a tenth of the page's places|The unit is the place|the page's places|places it holds|with the places|counted by place|a tenth of the places|holding the most places|counts the places its wild records|prefers or needs a place/],
   // Round 301 (DATA-1's track C): the maps under a page's places, a cell of the climate grid holding a wild record
   ['geographic', /places' cells held only rounded records|not a measurement at these places|[Mm]apped rock under its places/],
+  // Round 297 (for round 301's cards): why a page is not asked, said of the same unit, the page's places
+  ['geographic', /its places could not be read again|every record at its places has rounded/],
   // round eighty-four removed the species page's "cannot place a climate cell" (A7: a grower's words)
   // Kew's word for a name it does not place under an accepted species, and a verb
   ['Kew', /\bunplaced\b/i],
