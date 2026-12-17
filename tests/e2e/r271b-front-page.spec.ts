@@ -4,7 +4,7 @@
  *
  * 1. On a desktop the hero card stands at the right of the pitch, the search and the index; the index's three rows link
  *    the three parts, which stand side by side from 1,100 px; "How it is made" beside Browse.
- * 2. On a phone the search box sits at about 330 px and the hero card's photograph begins on the first screen; no index.
+ * 2. On a phone the search box sits at about 330 px and the hero card's photograph begins on the first screen; no index. The eyebrow keeps two lines' room, so the headline does not move with the face.
  * 3. The hero card: the name and "Native to …" over the photograph, the year chart in the habitat's months with its
  *    caption saying so in the species page's words and naming the wild records, the six, the source line with the day
  *    read, "The whole page →", the credit. The months follow the reader's hemisphere as the species page's do.
@@ -73,6 +73,10 @@ test('r271b 2: on a phone the search box at about 330 px and the hero\'s photogr
   expect(ph.y).toBeLessThan(page.viewportSize()!.height);
   await expect(page.locator('nav.frontindex')).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  // The eyebrow holds two lines' room whether it wraps or not, so the headline under it stays put in any face (in Linux's
+  // fallback it wrapped and the headline moved 18.6 px as the web face arrived: r67h engines 4, r69p P4 in WebKit).
+  const kick = await page.locator('.frontkick').evaluate((e) => ({ h: e.getBoundingClientRect().height, lh: parseFloat(getComputedStyle(e).lineHeight) }));
+  expect(kick.h).toBeGreaterThanOrEqual(2 * kick.lh - 0.5);
 });
 
 test('r271b 3: the hero card, its chart in the habitat\'s months, and in the reader\'s once their hemisphere is the other', async ({ page }) => {
@@ -174,12 +178,19 @@ test('r271b 6: every kind of page ends with the licence line, the licence and th
   }
 });
 
-test('r271b 7: a photograph that does not load is the placeholder saying so, with no credit under it @phone', async ({ page }) => {
-  // the boxes with the photographs drawn (beforeEach serves them), then the same pages with their host refused
-  await page.goto('/'); await ready(page);
-  const heroImg = (await page.locator('section.fronthero .heroph img').boundingBox())!;
-  await page.goto('/?by=genus'); await ready(page);
-  const leadImg = (await page.locator('section.lead .leadph img').boundingBox())!;
+test('r271b 7: a photograph that does not load is the placeholder saying so, with no credit under it @phone', async ({ page, browser, baseURL }) => {
+  // The photographs' own boxes first, in a context of their own with the project's screen: WebKit keeps what one page drew,
+  // and what failed, for the page's life, so the photographs drawn and refused cannot be read in one page (GitHub's gate,
+  // 17 December: no placeholder in WebKit when the photographs had been drawn first, and no photograph after a refusal).
+  const use = test.info().project.use;
+  const ctx = await browser.newContext({ baseURL, locale: 'en-GB', serviceWorkers: 'block', viewport: use.viewport, deviceScaleFactor: use.deviceScaleFactor, isMobile: use.isMobile, hasTouch: use.hasTouch, userAgent: use.userAgent });
+  const drawn = await ctx.newPage();
+  await servePhotos(drawn);
+  await drawn.goto('/'); await ready(drawn);
+  const heroImg = (await drawn.locator('section.fronthero .heroph img').boundingBox())!;
+  await drawn.goto('/?by=genus'); await ready(drawn);
+  const leadImg = (await drawn.locator('section.lead .leadph img').boundingBox())!;
+  await ctx.close();
   await page.route(/^https:\/\/(img\.cultifolio\.com|inaturalist-open-data\.s3\.amazonaws\.com|static\.inaturalist\.org|upload\.wikimedia\.org)\//, (r) => r.abort('connectionrefused'));
   await page.goto('/'); await ready(page);
   const hero = page.locator('section.fronthero');
@@ -187,13 +198,14 @@ test('r271b 7: a photograph that does not load is the placeholder saying so, wit
   await expect(hero.locator('.heroph img')).toHaveCount(0);
   await expect(hero.locator('.heroname h2')).not.toBeEmpty(); // the name still over it
   await expect(page.locator('section.fronthero + p.herocredit')).toHaveCount(0);
-  const pair = page.locator('#front-ref .pairhead');
-  await expect(pair.locator('.pairnoph')).toHaveCount(2);
-  for (const ph of await pair.locator('.pairnoph').all()) await expect(ph).toContainText('photograph did not load');
-  await expect(page.locator('#front-ref p.herocredit')).toHaveCount(0);
   const box = (await hero.locator('.heroph .phfail').boundingBox())!;
   expect(Math.abs(box.height - heroImg.height)).toBeLessThanOrEqual(0.5); // the photograph's own box, so nothing under it moves
   expect(Math.abs(box.width - heroImg.width)).toBeLessThanOrEqual(0.5);
+  const pair = page.locator('#front-ref .pairhead');
+  await pair.scrollIntoViewIfNeeded(); // the pair's photographs are lazy: asked for once near the screen
+  await expect(pair.locator('.pairnoph')).toHaveCount(2);
+  for (const ph of await pair.locator('.pairnoph').all()) await expect(ph).toContainText('photograph did not load');
+  await expect(page.locator('#front-ref p.herocredit')).toHaveCount(0);
   await page.goto('/?by=genus'); await ready(page);
   const lead = page.locator('section.lead .leadph');
   await expect(lead.locator('.phfail')).toContainText('photograph did not load');

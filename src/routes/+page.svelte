@@ -1791,6 +1791,10 @@
   /* The front page (round 102): the pitch, the large box, "Try", then the proof and the rest, each under a rule. */
   .frontpitch { padding: 40px 0 20px; max-width: 54rem; }
   .frontkick { margin: 0; letter-spacing: 0.12em; }
+  /* Under 420 px the eyebrow keeps room for two lines: in a wider fallback face (Linux's) it wraps where the web face does
+     not, and the headline under it moved by a line as the web face arrived (GitHub's gate in WebKit, 17 December:
+     r67h engines 4 and r69p P4, 18.6 px, this line's height). */
+  @media (max-width: 420px) { .frontkick { min-height: 3.1em; } }
   .frontpitch h1 { margin: 18px 0 0; font-weight: 400; font-size: 2.75rem; line-height: 1.15; text-wrap: balance; }
   .frontwhat { margin: 18px 0 0; font-size: 1.25rem; line-height: 1.6; color: var(--ink2); max-width: 46rem; text-wrap: pretty; } /* pretty: no line of one word ("it." at 1280 px), where the browser has it */
   /* The large box sits in the page, not pinned under the bar, until a search is typed (then it is pinned as ever). */
