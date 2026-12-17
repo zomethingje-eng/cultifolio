@@ -147,4 +147,14 @@ terms. Its rows are version 1.2's (the same content; the repo keeps LF line ends
 (from http://, https:// or www. to the next white space, replaced by a clause break before a field is read), and its
 tests gain two, 205 in all. The rule applies to lists of version 1.3 and after, so 1, 1.1 and 1.2 still read their own
 tests as written. r300a holds the 205, line 249's whole note (nothing under 1.3, a lithophyte under 1.2), and that 1.3's
-rows are 1.2's. No further pilot. Version 1.3 is the list the build uses.
+rows are 1.2's. No further pilot. (Version 1.4, below, replaced it as the build's list the same evening.)
+
+## Version 1.4 (the reviewer's reply 24, 17 December): the build's list
+
+Of rule (e)'s 7 skips in the 1.2 pilot's sample, two were wrong: "Sandy, E-facing hill, …" lost its sand and "Bogs, SW of
+the river, …" its bog. Exempting a note's first word, which this record offered, would have counted the stamp's
+"Boulder" again, since it follows a semicolon. The reviewer's mend is narrower: rule (e) does not apply where the token
+after the comma is one of sixteen compass words, matched as written ("Boulder, CO" stays a place). Version 1.4 holds 1.2's
+rows (the same content), 1.3's links rule, that clause (settings `place_names.compass`), and 209 tests. r300a holds the
+209 and the two notes. The three "Moss" skips in lists of associated plants are right as they are. The other 94 of rule
+(e)'s skips are read when the notes file is next open. Version 1.4 is the list the build uses.

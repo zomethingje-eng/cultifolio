@@ -50,8 +50,10 @@ const M = matcherOf(readFileSync(`${DIR}habitat-words-v1.csv`, 'utf8'), readFile
 const M11 = matcherOf(readFileSync(`${DIR}habitat-words-v1.1.csv`, 'utf8'), readFileSync(`${DIR}habitat-words-v1.1.json`, 'utf8'));
 /** Version 1.2, the reviewer's of reply 19: the list the build uses. */
 const M12 = matcherOf(readFileSync(`${DIR}habitat-words-v1.2.csv`, 'utf8'), readFileSync(`${DIR}habitat-words-v1.2.json`, 'utf8'));
-/** Version 1.3, the reviewer's of reply 21: 1.2's rows and the links rule. The list the build uses. */
+/** Version 1.3, the reviewer's of reply 21: 1.2's rows and the links rule. */
 const M13 = matcherOf(readFileSync(`${DIR}habitat-words-v1.3.csv`, 'utf8'), readFileSync(`${DIR}habitat-words-v1.3.json`, 'utf8'));
+/** Version 1.4, the reviewer's of reply 24: 1.2's rows, the links rule, and rule (e) giving way before a compass word. The list the build uses. */
+const M14 = matcherOf(readFileSync(`${DIR}habitat-words-v1.4.csv`, 'utf8'), readFileSync(`${DIR}habitat-words-v1.4.json`, 'utf8'));
 const terms = (note: string) => M.termsOf(note);
 
 describe('r300a 1: the column map; locality never read', () => {
@@ -251,6 +253,28 @@ describe("r300a 6d: version 1.3's 205 test notes (reply 21): a web address takes
   });
 });
 
+describe("r300a 6e: version 1.4's 209 test notes (reply 24): rule (e) gives way before a compass word", () => {
+  const tests = parseCsv(readFileSync(`${DIR}habitat-words-v1.4-tests.csv`, 'utf8'));
+  it("the test file holds 209 notes; the rows are 1.2's", () => {
+    expect(tests).toHaveLength(209);
+    const lf = (f: string) => readFileSync(`${DIR}${f}`, 'utf8').replace(/\r\n/g, '\n');
+    expect(lf('habitat-words-v1.4.csv')).toBe(lf('habitat-words-v1.2.csv'));
+  });
+  it.each(tests.map((t) => [t.id, t.field, t.note, t.terms, t.left_out] as const))('%s (%s): %j gives %j, left out %j', (_id, field, note, want, left) => {
+    const r = M14.matchRecord([{ field, text: note }]);
+    expect([...r.terms.keys()].sort()).toEqual(want.split('|').filter(Boolean).sort());
+    expect([...r.leftOut.keys()].sort()).toEqual(left.split('|').filter(Boolean).sort());
+  });
+  it("the two wrong skips of 1.2's pilot, whole as far as the sample shows them, now count; 1.3 skipped them", () => {
+    const sandy = 'Sandy, E-facing hill, Bouteloua gracilis, Muhlenbergia torreyi, Opuntia phaeacantha, Gutierrezia sarothrae, Juniperus monosperma';
+    const bogs = 'Bogs, SW of the river, have a good pool-system. Now surrounded by forestry.';
+    expect(M14.termsOf(sandy)).toContain('sand');
+    expect(M14.matchRecord([{ field: 'occurrenceRemarks', text: bogs }]).terms.has('bog or moor')).toBe(true);
+    expect(M13.termsOf(sandy)).not.toContain('sand');
+    expect(M14.matchField('Herbarium of the University of Colorado; Boulder, CO').skips.map((x) => x.reason)).toContain('geographic name (e)');
+  });
+});
+
 describe("r300a 7: the page's words (reply 11, part 6; reply 14, part 4)", () => {
   const quote = (id: number, t: string, who = `Collector ${id}`, field = 'habitat', text = `Open slope with ${t} at note ${id}`): QuoteCandidate => ({ field, text, gbifID: String(id), link: `https://www.gbif.org/occurrence/${id}`, collector: who, terms: t ? [t] : [] });
   const col = (id: number, ts: string[], q = ts.map((t) => quote(id, t))): CollectionTerms => ({ gbifIDs: [String(id)], terms: new Map(ts.map((t) => [t, { hit: { term: t, row: M.rows[0], words: t }, field: 'habitat', text: `Open slope with ${t} at note ${id}`, gbifID: String(id), link: `https://www.gbif.org/occurrence/${id}` }])), quotes: q });
@@ -408,6 +432,10 @@ describe('r300a 8: the pass and the pilot', () => {
     const s13 = JSON.parse(readFileSync(`${DIR}habitat-words-v1.3.json`, 'utf8')) as WordSettings;
     expect(s13.version).toBe('1.3');
     expect(s13.links).toMatch(/web address/);
+    const s14 = JSON.parse(readFileSync(`${DIR}habitat-words-v1.4.json`, 'utf8')) as WordSettings;
+    expect(s14.version).toBe('1.4');
+    expect(s14.place_names.compass).toHaveLength(16);
+    expect(log.find((l) => l.version === '1.4')).toMatchObject({ date: s14.date, files: ['habitat-words-v1.4.csv', 'habitat-words-v1.4.json', 'habitat-words-v1.4-tests.csv'] });
     expect(log.find((l) => l.version === '1.3')).toMatchObject({ date: s13.date, files: ['habitat-words-v1.3.csv', 'habitat-words-v1.3.json', 'habitat-words-v1.3-tests.csv'] });
   });
   it("the pass's source: the archive's day and key from its download.json, else the key from the zip's name", () => {

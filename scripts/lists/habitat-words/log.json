@@ -38,5 +38,15 @@
       "habitat-words-v1.3-tests.csv"
     ],
     "what": "The reviewer's list of reply 21 and the list the build uses: version 1.2's rows byte for byte, and one rule in the settings, \"links\": a web address (from http://, https:// or www. to the next white space) takes no terms and becomes a clause break. 205 test notes."
+  },
+  {
+    "version": "1.4",
+    "date": "2026-12-17",
+    "files": [
+      "habitat-words-v1.4.csv",
+      "habitat-words-v1.4.json",
+      "habitat-words-v1.4-tests.csv"
+    ],
+    "what": "The reviewer's list of reply 24 and the list the build uses: version 1.2's rows byte for byte, 1.3's links rule, and one clause in place-name rule (e): it does not apply where the token after the comma is one of sixteen compass words, matched as written (\"Sandy, E-facing hill\", \"Bogs, SW of the river\"; \"Boulder, CO\" stays a place). 209 test notes."
   }
 ]

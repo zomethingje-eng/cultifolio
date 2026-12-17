@@ -1,0 +1,944 @@
+{
+ "version": "1.4",
+ "links": "A web address takes no terms. Before a field is read, each run of characters that begins 'http://', 'https://' or 'www.' and runs to the next white space is replaced by a clause break ('…?Genus=Penstemon&Species=rupicola' is an address, not a habitat).",
+ "ignore": "A hit on the group 'ignore' counts nothing. Its rows are consuming phrases: they only keep their words from other rows ('Brejo de Altitude' is a kind of forest, not a marsh).",
+ "date": "2026-12-17",
+ "leave_out": "A record with a hit on a term of the group 'leave out' is left out of the count of notes and of every term's count, and is never quoted. The negation rule applies to it as to any hit ('No cultivada' is not cultivated). The place-name, organism and man-made rules do not.",
+ "fields": [
+  "habitat",
+  "occurrenceRemarks",
+  "fieldNotes"
+ ],
+ "fold": {
+  "case": true,
+  "accents": true,
+  "rule": "An accent may be missing from a note, never added. A token matches a pattern if their letters agree once accents are folded, and every accented letter of the token is accented in the pattern at the same place. So 'calcareo' and 'CALCAREA' match 'calcáreo', and Danish 'bøg' does not match 'bog', nor Swedish 'gräva' Spanish 'grava'.",
+  "extra": {
+   "ß": "ss",
+   "æ": "ae",
+   "œ": "oe",
+   "ø": "o",
+   "ł": "l"
+  },
+  "note": "A row with accents=exact is matched on the lower-cased, unfolded token."
+ },
+ "token": "A token is a run of letters (Unicode category L). A hyphen, an apostrophe and a space separate tokens and do not break a clause.",
+ "clause_breaks": [
+  ".",
+  ";",
+  ":",
+  "!",
+  "?",
+  ",",
+  "(",
+  ")",
+  "[",
+  "]",
+  "/",
+  "\n",
+  " - ",
+  " – ",
+  " — "
+ ],
+ "sentence_starts": "The first token of a field, and the token after . ! ? ; : or a line break.",
+ "row_neighbours": "not_after and not_before look at the token beside the hit inside the same clause only.",
+ "form_fields": "A field with two or more labels (a word, a colon, a space: 'Soil Texture: Sand Comments: None') is a form. In a form, place-name rules (c) and (d) are off: its values are written with capitals.",
+ "binomial": {
+  "rule": "A one-word hit is skipped as a plant's name if its row's languages are among es, pt and la only, the token as written has no accent and is in lower case, and the token before it is (i) a genus name written with a capital, with only white space between them (any run of spaces, a no-break space included); or (ii) a single capital letter and a full stop ('P. rupicola'); or (iii) one of the rank words, with or without a full stop ('subsp. uliginosa').",
+  "ranks": [
+   "subsp",
+   "ssp",
+   "var",
+   "forma",
+   "subvar",
+   "subf"
+  ],
+  "genera": "Every genus name in Kew's list, supplied by the build. The tests use genera_for_tests.",
+  "genera_for_tests": [
+   "Titanopsis",
+   "Orontium",
+   "Dryandra",
+   "Penstemon",
+   "Tillandsia",
+   "Agave",
+   "Drosera",
+   "Opuntia",
+   "Sedum",
+   "Bromelia"
+  ]
+ },
+ "negation": {
+  "window_before": 4,
+  "window_after": 1,
+  "rule": "A hit is skipped if one of the 'before' words (all languages together) is among the 4 tokens before it, or one of the 'after' words is the token right after it, inside the same clause. A 'before_adjacent_only' word negates only the token right after it ('non-calcareous sandstone' leaves the sandstone). The lists are grouped by language only for reading.",
+  "portuguese_field": {
+   "rule": "In Portuguese 'no' means 'in the'. A field looks Portuguese if it holds one of these words, or a word matched by a row whose language is pt alone. In such a field 'no' is not a negating word.",
+   "markers": [
+    "não",
+    "em",
+    "com",
+    "uma",
+    "das",
+    "nas",
+    "ao",
+    "à",
+    "são",
+    "beira",
+    "perto",
+    "pela",
+    "num",
+    "numa",
+    "também",
+    "floresta",
+    "da",
+    "restinga",
+    "caatinga",
+    "árvore",
+    "árvores",
+    "muito",
+    "onde",
+    "até"
+   ]
+  },
+  "before": {
+   "en": [
+    "no",
+    "not",
+    "without",
+    "lacking",
+    "never",
+    "nor",
+    "absent"
+   ],
+   "es": [
+    "no",
+    "sin",
+    "ni",
+    "nunca"
+   ],
+   "pt": [
+    "não",
+    "sem",
+    "nem",
+    "nunca"
+   ],
+   "de": [
+    "nicht",
+    "kein",
+    "keine",
+    "keinen",
+    "keinem",
+    "keiner",
+    "ohne",
+    "nie",
+    "weder"
+   ],
+   "fr": [
+    "pas",
+    "sans",
+    "ni",
+    "aucun",
+    "aucune",
+    "jamais"
+   ],
+   "af": [
+    "nie",
+    "geen",
+    "sonder"
+   ],
+   "la": [
+    "sine",
+    "haud",
+    "nec"
+   ]
+  },
+  "before_adjacent_only": [
+   "non"
+  ],
+  "after": {
+   "en": [
+    "free",
+    "absent",
+    "lacking"
+   ],
+   "de": [
+    "frei",
+    "arm"
+   ],
+   "es": [
+    "ausente"
+   ],
+   "pt": [
+    "ausente"
+   ],
+   "fr": [
+    "absent",
+    "absente"
+   ]
+  }
+ },
+ "question_mark": "A hit whose last token is directly followed by '?', or whose first token is directly preceded by '?', is skipped ('limestone?', '(?sandstone)').",
+ "place_names": {
+  "rule": "A one-word hit is skipped if (a) the next token is capitalised and is a geographic word; or (b) the hit is capitalised and the previous token, or the one before an intervening particle, is capitalised and is a geographic word ('Cerro de la Caliza' is a place; 'Cerro de caliza' is a limestone hill); or (c) the hit is capitalised, is not the first token of its sentence, and the next token in the clause is capitalised, is not joined to it by a hyphen and is not itself a hit; or (d) the hit is capitalised and the previous token in the clause is capitalised, is not joined to it by a hyphen and is not itself a hit. Rule (d) does not apply to a row of group rock that is not generic ('Kaibab Limestone' is a rock formation), nor, where the previous token begins its sentence, to a row whose languages include de ('Auf Kalk'). Rule (c) does not apply to a row of group rock that is not generic where the next token is one of formation_words ('Green River Shale Formation'). (e) A capitalised one-word hit, not of a row of group rock that is not generic, is skipped where a comma and then a capitalised token that is not itself a hit follow it ('Boulder, Colorado'), unless that token is one of compass ('Sandy, E-facing hill' and 'Bogs, SW of the river' are not places; 'Boulder, CO' is). Capitals are judged on the token as written. In a field where more than 60% of the letters are capitals, (c), (d), (e) and skip_if_capital are off and a require_capital row does not match. In a form, (c) and (d) are off; (e) stays on, except where the token after the comma is a label (a colon follows it).",
+  "compass": [
+   "N",
+   "S",
+   "E",
+   "W",
+   "NE",
+   "NW",
+   "SE",
+   "SW",
+   "NNE",
+   "ENE",
+   "ESE",
+   "SSE",
+   "SSW",
+   "WSW",
+   "WNW",
+   "NNW"
+  ],
+  "formation_words": [
+   "formation",
+   "fm",
+   "group",
+   "member",
+   "series",
+   "beds",
+   "supergroup"
+  ],
+  "skip_if_capital": "A row with skip_if_capital is skipped where its first token is capitalised and either is not the first token of its sentence or is followed in the clause by a capitalised token ('Peña Blanca').",
+  "particles": [
+   "de",
+   "del",
+   "de la",
+   "do",
+   "da",
+   "dos",
+   "das",
+   "of",
+   "du",
+   "des",
+   "la",
+   "el",
+   "le",
+   "van",
+   "von"
+  ],
+  "geographic_after": [
+   "creek",
+   "county",
+   "mountain",
+   "mountains",
+   "mt",
+   "mtn",
+   "mtns",
+   "hill",
+   "hills",
+   "canyon",
+   "road",
+   "rd",
+   "peak",
+   "ridge",
+   "river",
+   "lake",
+   "spring",
+   "springs",
+   "mine",
+   "pass",
+   "park",
+   "trail",
+   "falls",
+   "bluff",
+   "point",
+   "valley",
+   "gulch",
+   "township",
+   "station",
+   "ranch",
+   "highway",
+   "hwy",
+   "island",
+   "bay",
+   "city",
+   "town",
+   "flat",
+   "flats",
+   "butte",
+   "mesa",
+   "draw",
+   "fork",
+   "branch",
+   "gap",
+   "range",
+   "basin",
+   "reserve",
+   "forest",
+   "farm",
+   "district",
+   "bluffs",
+   "landing",
+   "cove",
+   "beach",
+   "junction",
+   "crossing",
+   "wash"
+  ],
+  "geographic_before": [
+   "sierra",
+   "serra",
+   "cerro",
+   "rio",
+   "río",
+   "arroyo",
+   "monte",
+   "mount",
+   "mt",
+   "lake",
+   "fort",
+   "cape",
+   "punta",
+   "morro",
+   "pico",
+   "lagoa",
+   "laguna",
+   "fazenda",
+   "rancho",
+   "farm",
+   "plaas",
+   "cañón",
+   "canyon",
+   "puerto",
+   "porto",
+   "san",
+   "santa",
+   "são",
+   "isla",
+   "ilha",
+   "île",
+   "col",
+   "pic",
+   "mont",
+   "berg",
+   "piz",
+   "val",
+   "valle",
+   "vale",
+   "cabo",
+   "playa",
+   "praia",
+   "estancia",
+   "hacienda",
+   "ejido",
+   "villa",
+   "vila",
+   "quebrada",
+   "camp",
+   "point",
+   "port"
+  ]
+ },
+ "organism_words": {
+  "rule": "A one-word hit is skipped if the hit is one of 'applies_to' and the next token is one of 'after': the two words are then a plant's or an animal's common name ('rock rose', 'sand verbena', 'bog rosemary'). 'Sandy sagebrush plains' is not such a name and counts.",
+  "applies_to": [
+   "rock",
+   "sand",
+   "bog",
+   "marsh",
+   "swamp",
+   "moss",
+   "cliff",
+   "crack",
+   "dune",
+   "chalk",
+   "gravel",
+   "fen",
+   "clay",
+   "mud",
+   "peat",
+   "lava",
+   "seep"
+  ],
+  "after": [
+   "rose",
+   "roses",
+   "cress",
+   "jasmine",
+   "elm",
+   "maple",
+   "oak",
+   "oaks",
+   "pine",
+   "pines",
+   "verbena",
+   "cherry",
+   "sage",
+   "sagebrush",
+   "plum",
+   "lily",
+   "lilies",
+   "fern",
+   "ferns",
+   "daisy",
+   "rosemary",
+   "marigold",
+   "birch",
+   "elder",
+   "wattle",
+   "fig",
+   "orchid",
+   "orchids",
+   "cypress",
+   "mahogany",
+   "gum",
+   "box",
+   "ash",
+   "palm",
+   "myrtle",
+   "laurel",
+   "bean",
+   "cotton",
+   "asphodel",
+   "pimpernel",
+   "violet",
+   "aster",
+   "phlox",
+   "spurge",
+   "clover",
+   "grape",
+   "dropseed",
+   "bluestem",
+   "reed",
+   "sedge",
+   "campion",
+   "wallaby",
+   "lizard",
+   "frog",
+   "pigeon",
+   "dove",
+   "martin",
+   "thyme",
+   "pink",
+   "cherry",
+   "spurrey",
+   "lupine",
+   "penstemon",
+   "beardtongue",
+   "nettle",
+   "currant",
+   "gooseberry",
+   "samphire",
+   "lettuce",
+   "primrose",
+   "buckwheat",
+   "cedar",
+   "holly",
+   "poppy",
+   "willow",
+   "wort",
+   "rocket",
+   "tea",
+   "apple",
+   "banksia",
+   "heath-myrtle",
+   "she-oak",
+   "sheoak",
+   "bloodwood",
+   "ironbark",
+   "wren",
+   "crab",
+   "plover",
+   "cricket"
+  ]
+ },
+ "man_made": {
+  "rule": "A one-word hit is skipped if the next token is one of 'after', or if one of 'before' is the previous token or stands before an intervening particle: the word then names a road or a pit, not the ground the plant grew in. A road cut or a road bank is ground: 'shale road cut' and 'rocky road bank' count ('road' followed by one of road_ground).",
+  "road_ground": [
+   "cut",
+   "cuts",
+   "cutting",
+   "cuttings",
+   "bank",
+   "banks"
+  ],
+  "after": [
+   "road",
+   "roads",
+   "track",
+   "tracks",
+   "pit",
+   "pits",
+   "quarry",
+   "quarries",
+   "mine",
+   "mines",
+   "parking",
+   "driveway",
+   "path",
+   "paths",
+   "highway",
+   "bridge",
+   "fence",
+   "pile",
+   "piles",
+   "fill",
+   "embankment",
+   "ballast",
+   "garden",
+   "gardens",
+   "mulch"
+  ],
+  "before": [
+   "camino",
+   "caminos",
+   "carretera",
+   "carreteras",
+   "pista",
+   "estrada",
+   "estradas",
+   "trilha",
+   "chemin",
+   "route",
+   "piste",
+   "cantera",
+   "carrière",
+   "mina",
+   "mine",
+   "pedreira",
+   "muro",
+   "mur",
+   "mauer"
+  ]
+ },
+ "counting": [
+  "One record counts at most once for a term, whatever the number of fields, languages or mentions.",
+  "A note that hits two terms counts once for each.",
+  "A row marked generic counts only if no other term of its group was hit in the same record.",
+  "A phrase marked consumes takes its tokens out of reach of every other row.",
+  "One collection counts once: the same collector, number and date across herbaria (hand-off 6.2).",
+  "On one page, the same text from the same dataset counts once, whatever the number of records that carry it: a land-cover class a dataset stamps on every record ('Zonas arenosas naturales') is not a collector's note said many times."
+ ],
+ "terms": [
+  {
+   "term": "limestone",
+   "group": "rock",
+   "in_line": "limestone"
+  },
+  {
+   "term": "calcareous ground",
+   "group": "rock",
+   "in_line": "calcareous ground"
+  },
+  {
+   "term": "chalk",
+   "group": "rock",
+   "in_line": "chalk"
+  },
+  {
+   "term": "dolomite",
+   "group": "rock",
+   "in_line": "dolomite"
+  },
+  {
+   "term": "marble",
+   "group": "rock",
+   "in_line": "marble"
+  },
+  {
+   "term": "gypsum",
+   "group": "rock",
+   "in_line": "gypsum"
+  },
+  {
+   "term": "calcrete",
+   "group": "rock",
+   "in_line": "calcrete"
+  },
+  {
+   "term": "tufa or travertine",
+   "group": "rock",
+   "in_line": "tufa or travertine"
+  },
+  {
+   "term": "karst",
+   "group": "rock",
+   "in_line": "karst"
+  },
+  {
+   "term": "coral limestone",
+   "group": "rock",
+   "in_line": "coral limestone"
+  },
+  {
+   "term": "sandstone",
+   "group": "rock",
+   "in_line": "sandstone"
+  },
+  {
+   "term": "quartzite",
+   "group": "rock",
+   "in_line": "quartzite"
+  },
+  {
+   "term": "quartz",
+   "group": "rock",
+   "in_line": "quartz"
+  },
+  {
+   "term": "conglomerate",
+   "group": "rock",
+   "in_line": "conglomerate"
+  },
+  {
+   "term": "shale",
+   "group": "rock",
+   "in_line": "shale"
+  },
+  {
+   "term": "mudstone or siltstone",
+   "group": "rock",
+   "in_line": "mudstone or siltstone"
+  },
+  {
+   "term": "slate",
+   "group": "rock",
+   "in_line": "slate"
+  },
+  {
+   "term": "schist",
+   "group": "rock",
+   "in_line": "schist"
+  },
+  {
+   "term": "slate or schist",
+   "group": "rock",
+   "in_line": "slate or schist"
+  },
+  {
+   "term": "phyllite",
+   "group": "rock",
+   "in_line": "phyllite"
+  },
+  {
+   "term": "chert or flint",
+   "group": "rock",
+   "in_line": "chert or flint"
+  },
+  {
+   "term": "granite",
+   "group": "rock",
+   "in_line": "granite"
+  },
+  {
+   "term": "granodiorite",
+   "group": "rock",
+   "in_line": "granodiorite"
+  },
+  {
+   "term": "diorite or gabbro",
+   "group": "rock",
+   "in_line": "diorite or gabbro"
+  },
+  {
+   "term": "gneiss",
+   "group": "rock",
+   "in_line": "gneiss"
+  },
+  {
+   "term": "basalt",
+   "group": "rock",
+   "in_line": "basalt"
+  },
+  {
+   "term": "dolerite",
+   "group": "rock",
+   "in_line": "dolerite"
+  },
+  {
+   "term": "lava",
+   "group": "rock",
+   "in_line": "lava"
+  },
+  {
+   "term": "volcanic rock",
+   "group": "rock",
+   "in_line": "volcanic rock"
+  },
+  {
+   "term": "tuff",
+   "group": "rock",
+   "in_line": "tuff"
+  },
+  {
+   "term": "pumice",
+   "group": "rock",
+   "in_line": "pumice"
+  },
+  {
+   "term": "cinder or scoria",
+   "group": "rock",
+   "in_line": "cinder or scoria"
+  },
+  {
+   "term": "rhyolite or andesite",
+   "group": "rock",
+   "in_line": "rhyolite or andesite"
+  },
+  {
+   "term": "serpentine (ultramafic rock)",
+   "group": "rock",
+   "in_line": "serpentine (ultramafic rock)"
+  },
+  {
+   "term": "laterite or ironstone",
+   "group": "rock",
+   "in_line": "laterite or ironstone"
+  },
+  {
+   "term": "silcrete",
+   "group": "rock",
+   "in_line": "silcrete"
+  },
+  {
+   "term": "siliceous rock",
+   "group": "rock",
+   "in_line": "siliceous rock"
+  },
+  {
+   "term": "rocky ground",
+   "group": "rock",
+   "in_line": "rocky ground"
+  },
+  {
+   "term": "sand",
+   "group": "soil material",
+   "in_line": "sand"
+  },
+  {
+   "term": "gravel or grit",
+   "group": "soil material",
+   "in_line": "gravel or grit"
+  },
+  {
+   "term": "clay",
+   "group": "soil material",
+   "in_line": "clay"
+  },
+  {
+   "term": "loam",
+   "group": "soil material",
+   "in_line": "loam"
+  },
+  {
+   "term": "silt",
+   "group": "soil material",
+   "in_line": "silt"
+  },
+  {
+   "term": "mud",
+   "group": "soil material",
+   "in_line": "mud"
+  },
+  {
+   "term": "peat",
+   "group": "soil material",
+   "in_line": "peat"
+  },
+  {
+   "term": "sphagnum moss",
+   "group": "soil material",
+   "in_line": "sphagnum moss"
+  },
+  {
+   "term": "moss",
+   "group": "soil material",
+   "in_line": "moss"
+  },
+  {
+   "term": "humus",
+   "group": "soil material",
+   "in_line": "humus"
+  },
+  {
+   "term": "leaf litter",
+   "group": "soil material",
+   "in_line": "leaf litter"
+  },
+  {
+   "term": "marl",
+   "group": "soil material",
+   "in_line": "marl"
+  },
+  {
+   "term": "loess",
+   "group": "soil material",
+   "in_line": "loess"
+  },
+  {
+   "term": "alluvium",
+   "group": "soil material",
+   "in_line": "alluvium"
+  },
+  {
+   "term": "volcanic ash",
+   "group": "soil material",
+   "in_line": "volcanic ash"
+  },
+  {
+   "term": "saline or alkali ground",
+   "group": "soil material",
+   "in_line": "saline or alkali ground"
+  },
+  {
+   "term": "acid soil",
+   "group": "soil material",
+   "in_line": "acid soil"
+  },
+  {
+   "term": "alkaline soil",
+   "group": "soil material",
+   "in_line": "alkaline soil"
+  },
+  {
+   "term": "crevice",
+   "group": "microsite",
+   "in_line": "a crevice"
+  },
+  {
+   "term": "cliff",
+   "group": "microsite",
+   "in_line": "a cliff"
+  },
+  {
+   "term": "ledge",
+   "group": "microsite",
+   "in_line": "a ledge"
+  },
+  {
+   "term": "outcrop",
+   "group": "microsite",
+   "in_line": "an outcrop"
+  },
+  {
+   "term": "scree",
+   "group": "microsite",
+   "in_line": "scree"
+  },
+  {
+   "term": "rock slab or pavement",
+   "group": "microsite",
+   "in_line": "a rock slab or pavement"
+  },
+  {
+   "term": "desert pavement",
+   "group": "microsite",
+   "in_line": "desert pavement"
+  },
+  {
+   "term": "quartz patch",
+   "group": "microsite",
+   "in_line": "a quartz patch"
+  },
+  {
+   "term": "dune",
+   "group": "microsite",
+   "in_line": "a dune"
+  },
+  {
+   "term": "stream or river bank",
+   "group": "microsite",
+   "in_line": "a stream or river bank"
+  },
+  {
+   "term": "wash, arroyo or stream bed",
+   "group": "microsite",
+   "in_line": "a wash, arroyo or stream bed"
+  },
+  {
+   "term": "seep",
+   "group": "microsite",
+   "in_line": "a seep"
+  },
+  {
+   "term": "bog or moor",
+   "group": "microsite",
+   "in_line": "a bog or moor"
+  },
+  {
+   "term": "pocosin",
+   "group": "microsite",
+   "in_line": "a pocosin"
+  },
+  {
+   "term": "fen",
+   "group": "microsite",
+   "in_line": "a fen"
+  },
+  {
+   "term": "marsh",
+   "group": "microsite",
+   "in_line": "a marsh"
+  },
+  {
+   "term": "swamp",
+   "group": "microsite",
+   "in_line": "a swamp"
+  },
+  {
+   "term": "seasonal wetland (vlei, dambo)",
+   "group": "microsite",
+   "in_line": "a seasonal wetland (vlei, dambo)"
+  },
+  {
+   "term": "road cut",
+   "group": "microsite",
+   "in_line": "a road cut"
+  },
+  {
+   "term": "on trees",
+   "group": "microsite",
+   "in_line": "growing on trees"
+  },
+  {
+   "term": "epiphyte",
+   "group": "growth form",
+   "in_line": "an epiphyte"
+  },
+  {
+   "term": "hemiepiphyte",
+   "group": "growth form",
+   "in_line": "a hemiepiphyte"
+  },
+  {
+   "term": "lithophyte",
+   "group": "growth form",
+   "in_line": "a lithophyte"
+  },
+  {
+   "term": "crevice plant (chasmophyte)",
+   "group": "growth form",
+   "in_line": "a crevice plant (chasmophyte)"
+  },
+  {
+   "term": "terrestrial",
+   "group": "growth form",
+   "in_line": "terrestrial growth"
+  },
+  {
+   "term": "aquatic",
+   "group": "growth form",
+   "in_line": "aquatic growth"
+  },
+  {
+   "term": "(ignored phrase)",
+   "group": "ignore",
+   "in_line": "(ignored phrase)"
+  },
+  {
+   "term": "cultivated",
+   "group": "leave out",
+   "in_line": "cultivated"
+  }
+ ],
+ "in_line": "Each term's 'in_line' is how it reads after 'mention' in a page's sentence: '5 mention a cliff, 3 an epiphyte and 2 growing on trees'. The index fact uses the term itself: 'cliff in 5 of 13 notes'."
+}

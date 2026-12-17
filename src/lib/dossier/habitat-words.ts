@@ -42,7 +42,7 @@ export interface WordSettings {
   negation: { window_before: number; window_after: number; portuguese_field: { markers: string[] }; before: Record<string, string[]>; before_adjacent_only: string[]; after: Record<string, string[]> };
   /** Version 1.3: a web address takes no terms (the rule's words). */
   links?: string;
-  place_names: { particles: string[]; geographic_after: string[]; geographic_before: string[]; formation_words?: string[] };
+  place_names: { particles: string[]; geographic_after: string[]; geographic_before: string[]; formation_words?: string[]; compass?: string[] };
   organism_words: { after: string[]; applies_to?: string[] };
   man_made: { after: string[]; before: string[]; road_ground?: string[] };
   /** Version 1.1: a plant's name is not a habitat word; the build gives Kew's genera, the tests their own ten. */
@@ -104,7 +104,7 @@ export class Matcher {
   private negB: Set<string>; private negA: Set<string>; private negAdj: Set<string>;
   private pt: Set<string>; private particles: string[][];
   private geoA: Set<string>; private geoB: Set<string>; private org: Set<string>; private orgOn: Set<string> | null; private mmA: Set<string>; private mmB: Set<string>; private roadOk: Set<string>;
-  private ranks: Set<string>; private genera: Set<string>; private formation: Set<string>; private since12: boolean; private since13: boolean;
+  private ranks: Set<string>; private genera: Set<string>; private formation: Set<string>; private compass: Set<string>; private since12: boolean; private since13: boolean;
   /** Each term's words after "mention" (1.2's in_line), else the term. */
   readonly inLine: Map<string, string>;
   private groupOf: Map<string, Group>; private genericTerms: Set<string>;
@@ -141,6 +141,8 @@ export class Matcher {
     this.ranks = set(s.binomial?.ranks ?? []);
     this.genera = new Set(genera ?? s.binomial?.genera_for_tests ?? []);
     this.formation = set(s.place_names.formation_words ?? []);
+    // 1.4: rule (e) gives way where the token after the comma is a compass word, matched as written ("Sandy, E-facing hill").
+    this.compass = new Set(s.place_names.compass ?? []);
     // Rules a version brought, kept to that version and after, so each version's list reads its own tests as written.
     this.since12 = Number.parseFloat(s.version) >= 1.2;
     this.since13 = Number.parseFloat(s.version) >= 1.3;
@@ -274,7 +276,7 @@ export class Matcher {
         // (e), 1.2: a capitalised hit, not a named rock, then a comma and a capitalised word that is no hit and no label
         // ("Boulder, Colorado"); on in forms too. The next token may be past the comma's clause end.
         const after = j + 1 < tk.length ? tk[j + 1] : null;
-        if (this.since12 && !capsField && t.cap && !specificRock && after && /^,\s*$/.test(after.gap) && after.cap && !hitTokens.has(j + 1) && !after.label) { skip('geographic name (e)'); continue; }
+        if (this.since12 && !capsField && t.cap && !specificRock && after && /^,\s*$/.test(after.gap) && after.cap && !hitTokens.has(j + 1) && !after.label && !this.compass.has(after.w)) { skip('geographic name (e)'); continue; }
         if (!capsField && !formField && t.cap) {
           if (!t.first && nx?.cap && !nx.hy && !hitTokens.has(i + 1) && !(specificRock && this.formation.has(nx.f))) { skip('geographic name (c)'); continue; }
           if (pv?.cap && !t.hy && !hitTokens.has(i - 1) && !specificRock && (!pv.first || !row.lang.split('+').includes('de'))) { skip('geographic name (d)'); continue; }
