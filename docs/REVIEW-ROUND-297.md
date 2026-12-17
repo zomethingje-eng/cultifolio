@@ -311,8 +311,11 @@ and reads the label as it is drawn. What it holds is unchanged.
 
 **One script of round 301's is changed** (`scripts/ground/shards.ts`). Its empty count named four ways a name is
 matched; this round adds the fifth, by the accepted name, and `svelte-check` refused the file on the two rounds
-together (the only error of 3,301 files). The count now names `accepted: 0`; the maps match no name by it, so
-no figure of round 301 moves.
+together (the only error of 3,301 files), and after that for the four counts this round adds to a list's tally
+(`notShown`, `quiet`, `byAccepted`, `heldOutside`). The empty count now names each as 0. The maps are read by place:
+they match no name by the accepted name, and `groundLoaded` counts a page as taken, none, not matched or not asked
+as before, so no figure of round 301 moves. Whether a map's page that is not shown (codes 22 to 24, round 301b's)
+is counted in `notShown` is that round's.
 
 ## Tests
 
