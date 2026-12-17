@@ -66,8 +66,8 @@ describe('r297b 1: a row\'s section and order are data', () => {
     expect(ids(html.wild)).toEqual(['z-line']);
     // In the fact list a row is a row of the list (a dt and a dd); the same card in the other section is a label and a value.
     expect(html.what).toMatch(/^<div id="ls-c-row" data-ls="taken"><dt>Class<\/dt><dd>C-ROW<span class="ls-cr">/);
-    // The same row in a spot that is no list of the page's own stands in a list written around the spot's rows.
-    expect(listsHtml([page(cards, all)]).wild).toMatch(/^<dl class="ls"><div id="ls-y-line" data-ls="taken"><dt>Class<\/dt><dd>Y-LINE<span class="ls-cr">.*<\/div><\/dl>$/);
+    // The same row in "Where it grows wild" is an item of the page's list there: no description list, nothing around it.
+    expect(listsHtml([page(cards, all)]).wild).toMatch(/^<div id="ls-y-line" class="ls-w" data-ls="taken"><b>Class<\/b>Y-LINE<span class="ls-cr">.*<\/span><\/div><div id="ls-z-line" class="ls-w" data-ls="taken"><b>Class<\/b>Z-LINE<span class="ls-cr">.*<\/span><\/div>$/);
   });
   it('rows of one order, or of none, keep the cards\' order; a row with no order follows the numbered ones', () => {
     const some = [card({ id: 'no-order-one' }), card({ id: 'ten', order: 10 }), card({ id: 'no-order-two' }), card({ id: 'ten-too', order: 10 }), card({ id: 'minus', order: -1 })];
@@ -244,7 +244,7 @@ describe('r297b 7: a source\'s rows are its card\'s', () => {
 });
 
 describe('r297b 8: the credit', () => {
-  const with_ = (credit: string | undefined, o: Partial<ListCard> = {}) => listRowHtml(listRows(page([card({ url: 'https://example.org/testus-2020', rows: [{ section: 'wild', label: 'L', credit }], ...o })], { 'test-class': 'v' }))[0]);
+  const with_ = (credit: string | undefined, o: Partial<ListCard> = {}) => listRowHtml(listRows(page([card({ url: 'https://example.org/testus-2020', rows: [{ section: 'what', label: 'L', credit }], ...o })], { 'test-class': 'v' }))[0]);
   it('the card\'s words; the linked words lead to the source, with rel="noopener", or to a page of the site, without', () => {
     expect(with_('{Testus 2.0}, by Kew’s areas · {its terms by a fixed table>/about/data#ls-terms-x-0}')).toBe(
       '<div id="ls-test-class" data-ls="taken"><dt>L</dt><dd>v<span class="ls-cr"> · <a href="https://example.org/testus-2020" rel="noopener">Testus 2.0</a>, by Kew’s areas · <a href="/about/data#ls-terms-x-0">its terms by a fixed table</a></span></dd></div>');
@@ -270,7 +270,10 @@ describe('r297b 9: the forms', () => {
   const fig = card({ url: 'https://example.org/testus-2020', rows: [{ section: 'wild', label: 'In Testland’s vegetation', form: 'figures', credit: '{Testus 2.0}' }] });
   it('figures: each a name, the figure and what a higher one means; the credit on a line of its own', () => {
     const html = listRowHtml(listRows(page([fig], { 'test-class': 'Moisture=5.5=higher: wetter ground|Light=8.7=higher: more open sites' }))[0]);
-    expect(html).toBe('<div id="ls-test-class" data-ls="taken"><dt>In Testland’s vegetation</dt><dd><ul><li>Moisture<b>5.5</b>higher: wetter ground</li><li>Light<b>8.7</b>higher: more open sites</li></ul><span class="ls-cr"><a href="https://example.org/testus-2020" rel="noopener">Testus 2.0</a></span></dd></div>');
+    expect(html).toBe('<div id="ls-test-class" class="ls-w" data-ls="taken"><b>In Testland’s vegetation</b><ul><li>Moisture<b>5.5</b>higher: wetter ground</li><li>Light<b>8.7</b>higher: more open sites</li></ul><span class="ls-cr"><a href="https://example.org/testus-2020" rel="noopener">Testus 2.0</a></span></div>');
+    // In a description list of the page's own the same figures stand in the row's dd.
+    const what = listRowHtml(listRows(page([{ ...fig, section: 'what', rows: [{ ...fig.rows![0], section: 'what' }] }], { 'test-class': 'Moisture=5.5=higher: wetter ground' }), LIST_SECTIONS_ALL)[0]);
+    expect(what).toBe('<div id="ls-test-class" data-ls="taken"><dt>In Testland’s vegetation</dt><dd><ul><li>Moisture<b>5.5</b>higher: wetter ground</li></ul><span class="ls-cr"><a href="https://example.org/testus-2020" rel="noopener">Testus 2.0</a></span></dd></div>');
   });
   it('figures: what is not a name, a figure and a note is not drawn as one, and every word is escaped', () => {
     const html = listRowHtml(listRows(page([fig], { 'test-class': 'Moisture=5.5=higher: <wetter>|odd one|a=b' }))[0]);
@@ -397,8 +400,9 @@ describe('r297b 11: "What it grows on"', () => {
     const cards = [card({ id: 'cold-one', section: 'cold' }), card({ id: 'name-one', section: 'names' }), card({ id: 'trait-one', section: 'traits' }), ground];
     const s = listSpots([page(cards, { 'cold-one': 'x', 'name-one': 'x', 'trait-one': 'x' })], NO_PAGE, drawn);
     expect([ids(s.cold), ids(s.names), ids(s.traits), s.what, s.wild, s.life, s.ground]).toEqual([['cold-one'], ['name-one'], ['trait-one'], '', '', '', null]);
-    // "Names & registers" and the traits are lists of the page's own: bare rows. Under the four figures stands a line: a paragraph.
-    expect(s.names).toMatch(/^<div id="ls-name-one" data-ls="taken"><dt>Class<\/dt><dd>/);
+    // The traits stand in a description list of the page's own: bare rows. Under the four figures stands a line, a
+    // paragraph; among the paragraphs of "Names & registers" a line too, its label written as theirs, with no colon.
+    expect(s.names).toMatch(/^<p id="ls-name-one" class="ls-n" data-ls="taken"><b>Class<\/b> x<span class="ls-cr"> · .*<\/span><\/p>$/);
     expect(s.traits).toMatch(/^<div id="ls-trait-one" data-ls="taken"><dt>Class<\/dt><dd>/);
     expect(s.cold).toMatch(/^<p id="ls-cold-one" data-ls="taken"><b>Class:<\/b> x<span class="ls-cr"> · .*<\/span><\/p>$/);
     expect(cardFaults(card({ section: 'cold', rows: [{ section: 'cold', label: 'x', form: 'figures' }] }), drawn)).toEqual(['a row of the form "figures" in "cold": a line holds words only']);
@@ -470,9 +474,9 @@ describe('r297b 12: the reviewer\'s budget', () => {
     expect(rows.map((r) => r.id).sort()).toEqual(['brazil-flora', 'eive', 'glonaf-invasive', 'glonaf-naturalised', 'grin-uses', 'growth-form', 'seed-dormancy', 'storage-organ']);
     const size = rows.map((r) => [r.id, bytes(listRowHtml(r, { lifeform: 'tree', wildPhoto: false }))] as const);
     for (const [id, n] of size) expect(n, `${id}: ${n} B`).toBeLessThanOrEqual(LIST_BUDGET.row);
-    // Together, each at its longest, the eight are 3,211 bytes: over the page's 3,000. No one page is a monocot native
+    // Together, each at its longest, the eight are 3,219 bytes: over the page's 3,000. No one page is a monocot native
     // to Brazil and to Europe with every list at its longest, so the page's budget is held on real pages, by the
     // read-back of a build (scripts/dev/r297-lines.ts, which fails on a page over it), and not by construction.
-    expect(size.reduce((a, [, n]) => a + n, 0)).toBe(3211);
+    expect(size.reduce((a, [, n]) => a + n, 0)).toBe(3219);
   });
 });

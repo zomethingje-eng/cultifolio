@@ -71,9 +71,12 @@ did, so that round's cards and tests stand.
 ## The spots of the page, and who draws them
 
 **The page owns every wrapper and its heading; `lists.ts` returns what goes inside, as whole block elements** (the
-coordinator's ruling of 17 December 2026). `what`, `traits`, `names`: bare rows for a list of the page's own. `wild`
-and `ground.html`: one list (`dl.ls`). `cold`: each row a paragraph, the label, its words and the credit in one line;
-the page's wrapper carries the reader's unit. `asked`: the lines (a table) and the foot line; the page draws the
+coordinator's ruling of 17 December 2026), each spot in the form of what the page draws around it (round 305's
+placements). `what`, `traits`: bare rows (a div of a dt and a dd) for a description list of the page's own. `wild`:
+items of the page's own list in "Where it grows wild" (`div.ls-w`, the label in bold over its words), straight after
+"Introduced in", with nothing around them. `ground.html`: one list (`dl.ls`). `cold`: each row a paragraph, the
+label, its words and the credit in one line; the page's wrapper carries the reader's unit. `names`: a paragraph too
+(`p.ls-n`), among the paragraphs of "Names & registers", its label written as theirs, with no colon. `asked`: the lines (a table) and the foot line; the page draws the
 closed `details` and its summary "Lists asked for this page", only where the markup is not empty. `life`: inline,
 inside the page's own Life form row.
 
@@ -130,10 +133,11 @@ those pages (`r297a 8`).
 
 ## The reviewer's budget: 600 bytes a row, 3,000 a page
 
-A row is a div of a dt and a dd, as the rows of the page's own fact lists are, known by its `data-ls`. In a spot that
-is a list of the page's own (`what`, `traits`, `names`) the rows stand in that list; in any other `listSpots` writes
-one list around them (`dl.ls`). The styles are a few rules in `src/lib/ui/lists.css` (`[data-ls]`, `.ls`, `.ls-cr`,
-`.ls-asked`, `.ls-c`, `.ls-f`), since the page's scoped stylesheet does not reach markup the server draws. Round 291's
+A row is known by its `data-ls`. In a description list of the page's own (`what`, `traits`) it is a div of a dt and
+a dd, as that list's rows are; in "What it grows on" the same, in a list of its own (`dl.ls`); in "Where it grows
+wild" an item of the page's list (`ls-w`); under the four figures and in "Names & registers" a paragraph. The styles
+are a few rules in `src/lib/ui/lists.css` (`[data-ls]`, `.ls`, `.ls-w`, `.ls-n`, `.ls-cr`, `.ls-asked`, `.ls-c`,
+`.ls-f`), since the page's scoped stylesheet does not reach markup the server draws. Round 291's
 style attributes are gone.
 
 **The styles are in a file the species page alone imports, not in the site's stylesheet** (the coordinator's ruling of
@@ -142,9 +146,9 @@ site-wide one; the first version of this round added the rules there. `theme.css
 import is one line of the species page, which is the other round's file: until that round is under this one the rows
 on a page are unstyled, and the browser specs are run after the rebase onto it.
 
-A class on each element did not fit: EIVE's row was 641 bytes with them. It is 592 as built and 597 with every value
+A class on each element did not fit: EIVE's row was 641 bytes with them. It is 594 as built and 599 with every value
 "10.0" (`r297b 12`, which fails with one class put back). The eight rows together, each at the longest its reader can
-write, are 3,211 bytes, over the page's 3,000. No page is a monocot native to both Brazil and Europe with every list
+write, are 3,219 bytes, over the page's 3,000. No page is a monocot native to both Brazil and Europe with every list
 at its longest, so the page's budget is held on real pages, not by construction: `scripts/dev/r297-lines.ts` reads a
 build's shards, reports the heaviest row and page, and ends with an error where either is over.
 

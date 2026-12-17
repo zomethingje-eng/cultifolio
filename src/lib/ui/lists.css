@@ -3,13 +3,15 @@
    no other page does: a rule in the site's stylesheet would be sent with every page of the site (the coordinator's
    ruling of 17 December 2026). The reviewer's board 31: a small label, the value, the credit in the third ink; small
    figures for a scale; a closed list at the foot of "The record". */
-/* A row is a div of a dt and a dd, as the rows of the page's fact lists are, and is known by its data-ls (the state it
-   says): a class on each would not fit the reviewer's budget of 600 bytes a row. In a spot that is no list of the
-   page's own the rows stand in dl.ls. */
+/* A row is known by its data-ls (the state it says). In a description list of the page's own it is a div of a dt and
+   a dd, as that list's rows are; in "What it grows on" the same, in a list of its own (dl.ls). */
 .ls { margin: 0; }
 [data-ls] { padding: 8px 0; border-top: 1px solid var(--rule); overflow-wrap: anywhere; break-inside: avoid; }
 [data-ls] dt { font-size: var(--fs-sm); color: var(--ink3); }
 [data-ls] dd { margin: 2px 0 0; font-size: var(--fs-md); }
+/* An item of "Where it grows wild"'s own list: the whole width, the label over its words, as the page's items are. */
+.ls-w { grid-column: 1 / -1; padding: 10px 0; }
+.ls-w > b { display: block; font-size: var(--fs-sm); font-weight: 400; color: var(--ink3); }
 .ls-cr { font-size: var(--fs-sm); color: var(--ink3); }
 .ls-cr a { color: inherit; }
 [data-ls] ul { list-style: none; margin: 6px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 8px; }
@@ -18,6 +20,8 @@
 /* A line (under the four figures of "How cold it gets"): the label, its words and the credit in one paragraph. */
 p[data-ls] { margin: 8px 0 0; padding: 0; border: 0; font-size: var(--fs-sm); color: var(--ink2); }
 p[data-ls] b { font-weight: 600; }
+/* A line among the paragraphs of "Names & registers". */
+p.ls-n { margin: 0 0 8px; }
 /* "Lists asked for this page": the lines inside the page's own closed list. */
 .ls-asked { width: 100%; border-collapse: collapse; margin: 0 0 6px; font-size: var(--fs-sm); }
 .ls-asked tr { border-top: 1px solid var(--rule); }

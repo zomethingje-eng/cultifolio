@@ -98,12 +98,12 @@ describe('r291b 3: the row', () => {
     expect(html).toMatch(/^<div id="ls-test-class" data-ls="taken"><dt>Class<\/dt><dd>physiological \(PD\)<span class="ls-cr"> · /);
     expect(html).toContain('<a href="https://example.org/testus-2020" rel="noopener">Testus et al. 2020</a>, version 2, CC BY 4.0; read 17 December 2026</span></dd></div>');
   });
-  it('a row of "Where it grows wild": the label, the value and the credit, as the fact list\'s rows are built (round 297, the reviewer\'s reply 11)', () => {
+  it('a row of "Where it grows wild": an item of the page\'s own list there, the label in bold over the value and the credit (round 297, the reviewer\'s reply 11; round 305\'s place for it)', () => {
     const [r] = listRows(shown({ 'test-class': 'in 3 regions' }, { section: 'wild', label: 'Naturalised' }));
     const html = listRowHtml(r);
-    expect(html).toBe('<div id="ls-test-class" data-ls="taken"><dt>Naturalised</dt><dd>in 3 regions<span class="ls-cr"> · Testus et al. 2020, version 2, CC BY 4.0; read 17 December 2026</span></dd></div>');
-    // The spot is no list of the page's own, so its rows stand in one.
-    expect(listsHtml([shown({ 'test-class': 'in 3 regions' }, { section: 'wild', label: 'Naturalised' })]).wild).toBe(`<dl class="ls">${html}</dl>`);
+    expect(html).toBe('<div id="ls-test-class" class="ls-w" data-ls="taken"><b>Naturalised</b>in 3 regions<span class="ls-cr"> · Testus et al. 2020, version 2, CC BY 4.0; read 17 December 2026</span></div>');
+    // The page draws the list; the spot is its items and nothing around them.
+    expect(listsHtml([shown({ 'test-class': 'in 3 regions' }, { section: 'wild', label: 'Naturalised' })]).wild).toBe(html);
   });
   it('every word is escaped: markup in a fact, a label, a credit, a version or a licence is drawn as text', () => {
     const bad = '<img src=x onerror="alert(1)">';

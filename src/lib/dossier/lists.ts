@@ -67,7 +67,9 @@ export const LIST_SECTIONS_ALL: ListDrawn = { what: 'drawn', wild: 'drawn', life
  */
 const IN_A_LIST: ReadonlySet<ListSection> = new Set(['what', 'traits', 'names']);
 /** A spot whose rows are lines, each a paragraph: under the four figures of "How cold it gets" stands a line, not a list. */
-const AS_LINES: ReadonlySet<ListSection> = new Set(['cold']);
+const AS_LINES: ReadonlySet<ListSection> = new Set(['cold', 'names']);
+/** The spots whose rows are items of a list of the page's own that is no description list: the label in bold over its words. */
+const AS_ITEMS: ReadonlySet<ListSection> = new Set(['wild']);
 
 export interface ListFile { file: string; bytes: number; sha256: string }
 
@@ -394,7 +396,7 @@ const wholeWordOf = (phrase: string, word: string): boolean => new RegExp(`(^|[^
  * list; in any other, `listSpots` puts them in a list of their own (`dl.ls`). Their styles are a few rules in a
  * stylesheet the species page alone imports (`[data-ls]`, `.ls`, `.ls-cr`, `.ls-asked`: src/lib/ui/lists.css), since
  * the page's own stylesheet is scoped to markup the page draws, and neither styles nor a class written on each element
- * would fit the reviewer's budget of 600 bytes a row (EIVE's row is 592 to 597 bytes as it is).
+ * would fit the reviewer's budget of 600 bytes a row (EIVE's row is 594 to 599 bytes as it is).
  */
 export function listRowHtml(r: ListRow, page: ListPage = { lifeform: null, wildPhoto: false }): string {
   const id = `ls-${esc(r.id)}`, credit = creditHtml(r);
@@ -408,13 +410,18 @@ export function listRowHtml(r: ListRow, page: ListPage = { lifeform: null, wildP
     return `<br><span id="${id}">${said}</span>`;
   }
   // A line: the label, its words and the credit in one paragraph. The page's wrapper of the spot names the reader's unit.
+  // Among the paragraphs of "Names & registers" the label is written as theirs are, with no colon.
+  if (r.section === 'names') return `<p id="${id}" class="ls-n" data-ls="${r.state}"><b>${esc(r.label)}</b> ${wordsHtml(r.text)}<span class="ls-cr"> · ${credit}</span></p>`;
   if (AS_LINES.has(r.section)) return `<p id="${id}" data-ls="${r.state}"><b>${esc(r.label)}:</b> ${wordsHtml(r.text)}<span class="ls-cr"> · ${credit}</span></p>`;
-  const open = `<div id="${id}" data-ls="${r.state}"><dt>${esc(r.label)}</dt><dd>`;
+  // An item of "Where it grows wild"'s own list (round 305 draws the spot inside it, after "Introduced in").
+  const item = AS_ITEMS.has(r.section);
+  const open = item ? `<div id="${id}" class="ls-w" data-ls="${r.state}"><b>${esc(r.label)}</b>` : `<div id="${id}" data-ls="${r.state}"><dt>${esc(r.label)}</dt><dd>`;
+  const close = item ? '</div>' : '</dd></div>';
   if (r.form === 'figures') {
     const figures = r.text.split('|').map((f) => f.split('=')).filter((f) => f.length === 3).map(([name, value, note]) => `<li>${esc(name)}<b>${esc(value)}</b>${esc(note)}</li>`).join('');
-    return `${open}<ul>${figures}</ul><span class="ls-cr">${credit}</span></dd></div>`;
+    return `${open}<ul>${figures}</ul><span class="ls-cr">${credit}</span>${close}`;
   }
-  return `${open}${wordsHtml(r.text)}<span class="ls-cr"> · ${credit}</span></dd></div>`;
+  return `${open}${wordsHtml(r.text)}<span class="ls-cr"> · ${credit}</span>${close}`;
 }
 
 /** A spot that is no list of the page's own holds its rows in a list of its own. */
@@ -470,9 +477,9 @@ export function listSpots(sets: ReadonlyArray<ListShown | null>, page: ListPage,
     if (r.section === 'ground') ground.push(r);
     else if (r.section !== 'asked') out[r.section] += listRowHtml(r, page);
   }
-  // The page draws every wrapper and heading; a spot holds whole block elements: bare rows for a list of the page's
-  // own, a list of its own in "Where it grows wild" and "What it grows on", lines in "How cold it gets".
-  out.wild = inList(out.wild);
+  // The page draws every wrapper and heading; a spot holds whole block elements: bare rows for a description list of
+  // the page's own ("What it is"), items of its list in "Where it grows wild", lines in "How cold it gets" and "Names
+  // & registers", a list of its own in "What it grows on".
   if (drawn.asked === 'drawn') out.asked = askedHtml(sets, drawn);
   // The kinds of "What it grows on" are the rows of that section and the page's wild photograph. Wave 3 adds the
   // kinds' own closed lines and reasons; a list's row here says itself.
