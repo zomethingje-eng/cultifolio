@@ -19,10 +19,11 @@ import { LIST_CARDS } from '../src/lib/dossier/list-cards';
 import { LIST_READERS } from './lists/descriptions';
 import { loadKewAll, loadPlaces, type Places } from './lists/list-lib';
 import { buildSet, describe, loadSource, writeSet, type PageEntry } from './lists/loader';
+import { GROUND_IDS, loadGround } from './ground/shards';
 
 const args = process.argv.slice(2);
 const flag = (name: string): string | null => { const i = args.indexOf(name); return i >= 0 ? (args[i + 1] ?? null) : null; };
-const [bulk, corpus, out] = args.filter((a: string, i: number) => !a.startsWith('--') && !['--trial', '--day'].includes(args[i - 1] ?? ''));
+const [bulk, corpus, out] = args.filter((a: string, i: number) => !a.startsWith('--') && !['--trial', '--day', '--ground'].includes(args[i - 1] ?? ''));
 if (!bulk || !corpus || !out) { console.error('usage: node --import tsx scripts/list-build.ts <bulk dir> <corpus dir> <out dir> [--trial <id>[,<id>]] [--day YYYY-MM-DD]'); process.exit(2); }
 // The shards are built beside a corpus, never into one: a worktree's static\s is the project's own corpus.
 if (existsSync(join(out, 's', 'v3')) || resolve(out).startsWith(resolve(corpus, '..'))) { console.error(`${out} holds or is inside a corpus: build the lists into a folder of their own and upload its s/lists/`); process.exit(2); }
@@ -30,7 +31,11 @@ const trial = flag('--trial')?.split(',').map((s) => s.trim()).filter(Boolean) ?
 const day = flag('--day') ?? new Date().toISOString().slice(0, 10);
 const n = (x: number) => x.toLocaleString('en-GB');
 
+// Round 301: the maps under a page's places are read by place, by --fill ground; --ground <its tally file> gives them.
+const groundTally = flag('--ground');
 const ds = describe(LIST_CARDS, LIST_READERS, 'open', trial);
+const isGround = (id: string) => (GROUND_IDS as readonly string[]).includes(id);
+if (ds.some((d) => isGround(d.card.id)) && !groundTally) { console.error(`list-build: ${ds.filter((d) => isGround(d.card.id)).map((d) => d.card.id).join(', ')} come from --fill ground's tally: give it with --ground <file>`); process.exit(2); }
 if (!ds.length) { console.log('list-build: no card is marked shown, so there is nothing to build (name one with --trial to try it)'); process.exit(0); }
 const index = JSON.parse(readFileSync(join(corpus, 'index.json'), 'utf8')) as PageEntry[];
 console.log(`list-build: ${ds.map((d) => d.card.id).join(', ')}${trial ? ' (a trial)' : ''}; ${n(index.length)} pages; day read ${day}`);
@@ -38,9 +43,10 @@ const kew = await loadKewAll(bulk);
 const places: Map<string, Places> = ds.some((d) => d.reader.scope) ? await loadPlaces(bulk, new Set(index.filter((e) => e.key.startsWith('k')).map((e) => e.key.slice(1)))) : new Map();
 mkdirSync(out, { recursive: true });
 const loaded = [];
+const ground = groundTally ? loadGround(ds.filter((d) => isGround(d.card.id)), groundTally, join(bulk, 'data1'), index) : null;
 const report: string[] = [`# The list sources' build of ${day}${trial ? ' (a trial: not for upload)' : ''}`, '', `${n(index.length)} pages of the index. Kew's names: ${n(kew.rows)} rows.`, ''];
 for (const d of ds) {
-  const l = await loadSource(d, bulk, kew, index, places);
+  const l = isGround(d.card.id) ? ground!.loaded.find((x) => x.id === d.card.id)! : await loadSource(d, bulk, kew, index, places);
   loaded.push(l);
   const c = l.count;
   const line = `${d.card.id}: ${n(c.rows)} rows, ${n(c.names)} names; taken ${n(c.taken)}, none ${n(c.none)}, not matched ${n(c.notMatched)}${c.notWorded ? ` (${n(c.notWorded)} of them matched and not worded)` : ''}, not asked ${n(c.notAsked)}`;

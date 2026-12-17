@@ -1,0 +1,346 @@
+/**
+ * Round 301 (DATA-1's track C; the hand-off's part 6, item 3 and "Cold"; the reviewer's reply 11, parts 2, 4 to 6): what
+ * the maps say under a page's places. Four map sources, read by one pass of every page (`--fill ground`), each a list
+ * source of round 291 whose entry the build writes from a tally here, never from a name:
+ *
+ * - `soil-temperature` (16, SoilTemp, version 2): the soil's temperature in the coldest month, 0 to 5 cm deep, a model's
+ *   output, read at the page's climate cells as CHELSA is: the median and the 10th to 90th percentile.
+ * - `rock-usgs` (17, the USGS State Geologic Map Compilation, 2017) and `rock-egdi` (18, EGDI 1:1M surface lithology):
+ *   the mapped rock under the page's places, a place being a climate cell (round 277's unit), read at the cell's own
+ *   records' points. Water and units with no rock type are "not mapped here", as are places off the map.
+ * - `rock-ultramafic` (19, ultramafic soils of the Americas): the records' own points, counted as records.
+ *
+ * Records whose coordinates were rounded or withheld by their publisher (`dataGeneralizations` or
+ * `informationWithheld` set) are left out of 17, 18 and 19: a rounded point can fall on the wrong rock. 16 reads cells,
+ * as the climate does.
+ *
+ * Pure: the maps are given as functions (`scripts/ground/` prepares and loads them), so the rules are tested on small
+ * fixtures. The words are the reviewer's reply 11, part 2.
+ */
+import { quantile } from '$core/extremes';
+import { NOT_ASKED, type ListEntry } from './lists';
+import { ECO_FLOOR } from './ecoregion-view';
+
+/** Round 277's floor: a rock is named only where it lies under a tenth of the places on the map and at least two. */
+export const GROUND_FLOOR = ECO_FLOOR;
+/** Three names at most (reply 11, part 4: "three rock types, then a count in plain text"). */
+export const GROUND_NAMED = 3;
+/** Rock types named in brackets after a broader class: "carbonate sedimentary rock under 75 (dolostone 38, limestone 37)". */
+export const GROUND_IN_BRACKETS = 2;
+/**
+ * The most bytes a rock line's value may take: reply 11's 600 bytes a row, less the row's own markup once the board's
+ * classes draw it, the label and the credit with its note. A line over it is cut by its list, never by its credit (reply
+ * 11, part 4): the bracketed rock types first, from the last class named, then the last name, which joins the rest.
+ */
+export const GROUND_TEXT_BYTES = 280;
+
+/** One in-range record placed to within 10 km (the climate's `forClimate`), with its cell of the climate grid. */
+export interface GroundPoint {
+  lat: number;
+  lon: number;
+  /** The record's GBIF id. */
+  key: number;
+  /** The id of the climate grid's cell it falls in ("row:col"), as the climate names its cells. */
+  cell: string;
+  /** Its publisher rounded or withheld its coordinates (`dataGeneralizations` or `informationWithheld` set). */
+  rounded: boolean;
+  /** The record came by GBIF's search (its own answer holds both fields), not from the download (round 300's file says). */
+  search?: boolean;
+}
+
+/** What one page gives the maps: the cells the habitat climate rests on, and the records in them. */
+export interface GroundInput {
+  cells: readonly string[];
+  points: readonly GroundPoint[];
+}
+
+// ---- 16: soil temperature at the cells ------------------------------------------------------------------------------
+
+/** A layer on the climate grid's cells: the value in °C, or null where the cell holds none (the sea). */
+export interface CellLayer {
+  at(row: number, col: number): number | null;
+}
+
+/** The cells holding a value, and the median and the 10th and 90th percentiles across them, in °C to a tenth. */
+export interface SoilTally {
+  places: number;
+  p10: number;
+  p50: number;
+  p90: number;
+}
+
+const tenth = (x: number) => Math.round(x * 10) / 10;
+
+/** Fewer than three cells with a value give no line, as the climate itself needs three. */
+export function soilTally(cells: readonly string[], layer: CellLayer): SoilTally | null {
+  const v: number[] = [];
+  for (const id of cells) {
+    const [row, col] = id.split(':').map(Number);
+    const x = layer.at(row, col);
+    if (x != null && Number.isFinite(x)) v.push(x);
+  }
+  if (v.length < 3) return null;
+  v.sort((a, b) => a - b);
+  return { places: v.length, p10: tenth(quantile(v, 0.1)), p50: tenth(quantile(v, 0.5)), p90: tenth(quantile(v, 0.9)) };
+}
+
+/** A number as the page writes one: a tenth, a true minus sign, °C or °F. */
+export function degrees(c: number, unit: 'C' | 'F' = 'C'): string {
+  const x = tenth(unit === 'F' ? (c * 9) / 5 + 32 : c);
+  return `${x < 0 ? '−' : ''}${Math.abs(x).toFixed(1)}`;
+}
+
+/** The count in the page's own words for its climate's unit: "83 places" (reply 11: whatever word the page uses). */
+const count = (n: number, word: string) => `${n.toLocaleString('en-GB')} ${n === 1 ? word.replace(/s$/, '') : word}`;
+
+/**
+ * The value of the soil line (reply 11, part 2): "median 4.9 °C across its 83 places · 10th to 90th percentile 2.5 to
+ * 10.7 °C". The label ("Soil, coldest month · modelled · 0 to 5 cm deep") and the credit are the card's.
+ */
+export function soilWords(t: SoilTally, unit: 'C' | 'F' = 'C', places = 'places'): string {
+  const u = unit === 'F' ? '°F' : '°C';
+  return `median ${degrees(t.p50, unit)} ${u} across its ${count(t.places, places)} · 10th to 90th percentile ${degrees(t.p10, unit)} to ${degrees(t.p90, unit)} ${u}`;
+}
+
+// ---- 17 and 18: the rock under the places ---------------------------------------------------------------------------
+
+/** What a map says at a point: off the map (`-1`), on it with no rock type (`0`: water, an unnamed unit), or a rock's code. */
+export type RockAt = number;
+export const OFF_MAP = -1;
+export const NOT_MAPPED = 0;
+
+/** A rock map: what it says at a point, and the words for its codes; `group` where the map gives a broader class of its own. */
+export interface RockMap {
+  at(lat: number, lon: number): RockAt;
+  /** The rock type's name, as the map writes it. */
+  name(code: number): string;
+  /** The map's own broader class of a rock type (USGS's generalised class), or undefined where the map gives none. */
+  group?(code: number): number | undefined;
+  groupName?(group: number): string;
+}
+
+/** A page's places by what the map says under them. `by` holds [code, places], most first, then the lower code. */
+export interface RockTally {
+  /** Places read: cells holding at least one record whose coordinates were not rounded. */
+  places: number;
+  /** Cells whose records were all rounded or withheld: not read. */
+  rounded: number;
+  by: Array<[number, number]>;
+  /** Places on the map's area with no rock type (water, unnamed units). */
+  notMapped: number;
+  /** Places off the map. */
+  offMap: number;
+}
+
+/**
+ * Each cell is one place, as in the climate and round 277's tally, so the counts sit beside the climate's. A cell reads
+ * the map at its records' own points, not at its centre; where its records lie on different rock, the rock under most
+ * of them (then the lower code) is the cell's. A cell whose points are all off the map, or on no rock type, is so.
+ */
+export function rockTally(input: GroundInput, map: Pick<RockMap, 'at'>): RockTally {
+  const byCell = new Map<string, GroundPoint[]>();
+  for (const p of input.points) (byCell.get(p.cell) ?? byCell.set(p.cell, []).get(p.cell)!).push(p);
+  const n = new Map<number, number>();
+  let places = 0, rounded = 0, notMapped = 0, offMap = 0;
+  for (const id of input.cells) {
+    const pts = (byCell.get(id) ?? []).filter((p) => !p.rounded);
+    if (!pts.length) { rounded++; continue; }
+    places++;
+    const votes = new Map<number, number>();
+    let unmapped = 0;
+    for (const p of pts) {
+      const r = map.at(p.lat, p.lon);
+      if (r > 0) votes.set(r, (votes.get(r) ?? 0) + 1);
+      else if (r === NOT_MAPPED) unmapped++;
+    }
+    if (votes.size) {
+      const [code] = [...votes].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
+      n.set(code, (n.get(code) ?? 0) + 1);
+    } else if (unmapped) notMapped++;
+    else offMap++;
+  }
+  return { places, rounded, by: [...n].sort((a, b) => b[1] - a[1] || a[0] - b[0]), notMapped, offMap };
+}
+
+const bytes = (s: string) => new TextEncoder().encode(s).length;
+const firstLower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+const over = (k: number, of: number) => k >= GROUND_FLOOR.places && k >= GROUND_FLOOR.share * of;
+
+/**
+ * The value of the mapped-rock line (reply 11, part 2): "Of its 201 places on the map: shale under 52, dolostone under
+ * 38, limestone under 37. 23 other rock types under the rest." then "4 places are not mapped here." where it applies.
+ * Where the map gives a broader class, the class is named with its leading rock types in brackets. Null where fewer than
+ * three places lie on the map: no line, as round 277 draws none below three.
+ */
+export function rockWords(t: RockTally, map: Omit<RockMap, 'at'>, places = 'places'): string | null {
+  const on = t.by.reduce((a, [, k]) => a + k, 0);
+  if (on < 3) return null;
+  const off = t.notMapped + t.offMap;
+  const tail = off ? ` ${count(off, places)} ${off === 1 ? 'is' : 'are'} not mapped here.` : '';
+  const grouped = !!(map.group && map.groupName);
+  if (!grouped) {
+    const named = t.by.filter(([, k]) => over(k, on)).slice(0, GROUND_NAMED);
+    if (!named.length) return `Spread across ${t.by.length} rock types: none lies under a tenth of its ${count(on, places)} on the map.${tail}`;
+    const say = (upTo: number) => {
+      const rest = t.by.length - upTo;
+      const list = named.slice(0, upTo).map(([c, k]) => `${firstLower(map.name(c))} under ${k.toLocaleString('en-GB')}`).join(', ');
+      return `Of its ${count(on, places)} on the map: ${list}.${rest ? ` ${rest} other rock type${rest === 1 ? '' : 's'} under the rest.` : ''}${tail}`;
+    };
+    let upTo = named.length;
+    let line = say(upTo);
+    while (upTo > 1 && bytes(line) > GROUND_TEXT_BYTES) line = say(--upTo);
+    return line;
+  }
+  // The map's own classes, each with the rock types under it, most places first (then the lower class or code).
+  const groups = new Map<number, { k: number; types: Array<[number, number]> }>();
+  const loose: Array<[number, number]> = []; // a rock type the map gives no class: counted on its own
+  for (const [c, k] of t.by) {
+    const g = map.group!(c);
+    if (g === undefined) { loose.push([c, k]); continue; }
+    const e = groups.get(g) ?? groups.set(g, { k: 0, types: [] }).get(g)!;
+    e.k += k;
+    e.types.push([c, k]);
+  }
+  const order = [...[...groups].map(([g, e]) => ({ kind: 'group' as const, id: g, k: e.k, types: e.types })), ...loose.map(([c, k]) => ({ kind: 'type' as const, id: c, k, types: [] as Array<[number, number]> }))].sort((a, b) => b.k - a.k || (a.kind === b.kind ? a.id - b.id : a.kind === 'group' ? -1 : 1));
+  const named = order.filter((e) => over(e.k, on)).slice(0, GROUND_NAMED);
+  if (!named.length) return `Spread across ${order.length} classes of rock: none lies under a tenth of its ${count(on, places)} on the map.${tail}`;
+  const leads = named.map((e) => (e.kind === 'type' ? [] : e.types.filter(([, k]) => over(k, on)).slice(0, GROUND_IN_BRACKETS).filter(([c]) => firstLower(map.name(c)) !== firstLower(map.groupName!(e.id)))));
+  const say = (upTo: number) => {
+    const list = named.slice(0, upTo).map((e, i) => {
+      const name = firstLower(e.kind === 'type' ? map.name(e.id) : map.groupName!(e.id));
+      const lead = leads[i];
+      return `${name} under ${e.k.toLocaleString('en-GB')}${lead.length ? ` (${lead.map(([c, k]) => `${firstLower(map.name(c))} ${k.toLocaleString('en-GB')}`).join(', ')})` : ''}`;
+    }).join(', ');
+    const rest = order.length - upTo;
+    return `Of its ${count(on, places)} on the map: ${list}.${rest ? ` ${rest} other class${rest === 1 ? '' : 'es'} of rock under the rest.` : ''}${tail}`;
+  };
+  let upTo = named.length;
+  let line = say(upTo);
+  // Cut by the list: the brackets from the last class back, then the last name.
+  for (let i = upTo - 1; i >= 0 && bytes(line) > GROUND_TEXT_BYTES; i--) while (leads[i].length && bytes(line) > GROUND_TEXT_BYTES) { leads[i].pop(); line = say(upTo); }
+  while (upTo > 1 && bytes(line) > GROUND_TEXT_BYTES) line = say(--upTo);
+  return line;
+}
+
+/**
+ * The index's fact for the rock line, plain text (the coordinator's interface of 17 December: "granodiorite under 26 of
+ * 41 places"): the rock type, or the map's class, under most places, where it is over the floor. Null where none is.
+ */
+export function rockIndex(t: RockTally, map: Omit<RockMap, 'at'>, places = 'places'): string | null {
+  const on = t.by.reduce((a, [, k]) => a + k, 0);
+  if (on < 3) return null;
+  const sums = new Map<string, { name: string; k: number; type: boolean; id: number }>();
+  for (const [c, k] of t.by) {
+    const g = map.group && map.groupName ? map.group(c) : undefined;
+    const key = g === undefined ? `t${c}` : `g${g}`;
+    const e = sums.get(key) ?? sums.set(key, { name: g === undefined ? map.name(c) : map.groupName!(g), k: 0, type: g === undefined, id: g ?? c }).get(key)!;
+    e.k += k;
+  }
+  const top = [...sums.values()].sort((a, b) => b.k - a.k || (a.type === b.type ? a.id - b.id : a.type ? 1 : -1))[0];
+  return top && over(top.k, on) ? `${firstLower(top.name)} under ${top.k.toLocaleString('en-GB')} of ${count(on, places)}` : null;
+}
+
+// ---- 19: ultramafic rock at the records' own points ----------------------------------------------------------------
+
+/** Whether a point lies on a mapped polygon. */
+export interface HitMap {
+  hit(lat: number, lon: number): boolean;
+  /** Whether the map covers the point at all: a record outside it is not tested (rule 2). Absent: it covers everywhere. */
+  covers?(lat: number, lon: number): boolean;
+}
+
+/** The records with exact coordinates in the climate's cells, and those on a polygon. */
+export interface HitTally {
+  records: number;
+  hits: number;
+  rounded: number;
+  /** Records with exact coordinates outside what the map covers: not tested. */
+  outside?: number;
+}
+
+export function hitTally(input: GroundInput, map: HitMap): HitTally {
+  const cells = new Set(input.cells);
+  let records = 0, hits = 0, rounded = 0, outside = 0;
+  for (const p of input.points) {
+    if (!cells.has(p.cell)) continue;
+    if (p.rounded) { rounded++; continue; }
+    if (map.covers && !map.covers(p.lat, p.lon)) { outside++; continue; }
+    records++;
+    if (map.hit(p.lat, p.lon)) hits++;
+  }
+  return { records, hits, rounded, ...(outside ? { outside } : {}) };
+}
+
+/**
+ * "Mapped ultramafic rock under 21 of its 141 records with exact coordinates." by round 277's floor (a tenth of the
+ * records and at least two), null under it: a widespread plant with two records of four hundred on a polygon has no line.
+ * The dataset's README does not use the word "serpentine", so the line does not (reply 11, part 2).
+ */
+export function hitWords(t: HitTally): string | null {
+  if (!over(t.hits, t.records)) return null;
+  return `Mapped ultramafic rock under ${t.hits.toLocaleString('en-GB')} of its ${t.records.toLocaleString('en-GB')} record${t.records === 1 ? '' : 's'} with exact coordinates.`;
+}
+
+// ---- One page's tally, and its entries ------------------------------------------------------------------------------
+
+/**
+ * The ground sources' reasons for "not asked", in round 297's range for them (20 to 29; `NOT_ASKED` in lists.ts holds 20,
+ * outside what the source covers, and 21): 22, the fill could not read the page's places again (its `why`, in the tally
+ * file); 23, every record in its places has rounded or withheld coordinates. Proposed to the round that words them.
+ */
+export const GROUND_NOT_ASKED = { notRead: 22, rounded: 23 } as const;
+/**
+ * A taken entry's parts, joined by a tab (never in a line's words): for the soil, the line in °C then in °F (the
+ * coordinator's ruling: the build makes both figures, the page's wrapper shows one); for the rock, the line then the
+ * index's plain-text fact ('' where no rock type is over the floor). `groundParts` splits one.
+ */
+export const GROUND_SEP = '\t';
+export function groundParts(e: string): [string, string] {
+  const i = e.indexOf(GROUND_SEP);
+  return i < 0 ? [e, ''] : [e.slice(0, i), e.slice(i + 1)];
+}
+
+/** Why a page has no tally: written beside the entries in the tally file, never on a page. */
+export type GroundWhy = 'no climate' | 'coarse' | 'not derived' | 'cells differ' | 'records differ' | 'typical cell differs';
+
+/** One line of the tally file: a page's figures for each source read, or why it has none. */
+export interface GroundLine {
+  key: string;
+  why?: GroundWhy;
+  soil?: SoilTally | null;
+  rock?: Record<string, RockTally>;
+  hit?: Record<string, HitTally>;
+  /**
+   * Where the page's records came from and how a rounded one was known (the coordinator, 17 December: the record says it
+   * for the dry run's pages): by GBIF's search or from the download; rounded by the record's own field or by round 300's file.
+   */
+  via?: { search: number; download: number; ownField: number; fromFile: number };
+}
+
+/**
+ * A page's list entries (round 291's states) from its tally line: the words where a source gives a line; nothing (none:
+ * read, nothing to draw) where it gives none; 1 (not asked) where the page has no tally. Reply 11, part 5: none and not
+ * asked draw nothing where the row would be.
+ */
+export function groundEntries(line: GroundLine, maps: Record<string, Omit<RockMap, 'at'>>): Record<string, ListEntry> {
+  const out: Record<string, ListEntry> = {};
+  // The row writes the last full stop itself (round 291's listRowHtml: "{label}: {text}. {credit}"), so an entry ends without one.
+  const stop = (w: string) => w.replace(/\.$/, '');
+  const ids = ['soil-temperature', ...Object.keys(maps), 'rock-ultramafic'];
+  if (line.why) { for (const id of ids) out[id] = GROUND_NOT_ASKED.notRead; return out; }
+  if (line.soil) out['soil-temperature'] = `${soilWords(line.soil, 'C')}${GROUND_SEP}${soilWords(line.soil, 'F')}`;
+  else if (line.soil === undefined) out['soil-temperature'] = 1; // the soil was not read in this pass
+  for (const [id, map] of Object.entries(maps)) {
+    const t = line.rock?.[id];
+    if (!t) { out[id] = 1; continue; } // this map was not read in this pass
+    if (!t.places) { out[id] = t.rounded ? GROUND_NOT_ASKED.rounded : GROUND_NOT_ASKED.notRead; continue; }
+    if (!t.by.length && !t.notMapped) { out[id] = NOT_ASKED.outside; continue; } // every place off the map
+    const w = rockWords(t, map);
+    if (w) out[id] = `${stop(w)}${GROUND_SEP}${rockIndex(t, map) ?? ''}`;
+  }
+  const h = line.hit?.['rock-ultramafic'];
+  if (!h) out['rock-ultramafic'] = 1;
+  else if (!h.records) out['rock-ultramafic'] = h.outside ? NOT_ASKED.outside : h.rounded ? GROUND_NOT_ASKED.rounded : GROUND_NOT_ASKED.notRead;
+  else { const w = hitWords(h); if (w) out['rock-ultramafic'] = `${stop(w)}${GROUND_SEP}ultramafic rock under ${h.hits.toLocaleString('en-GB')} of ${h.records.toLocaleString('en-GB')} records`; }
+  return out;
+}

@@ -1,7 +1,125 @@
 /**
  * The cards of the UX-4 hand-off's list sources (round 301), in a file of their own so that two rounds do not write one
- * list: `list-cards.ts` imports these by one line. None yet.
+ * list: `list-cards.ts` imports these by one line (round 297's interface, a92ef4f3).
+ *
+ * Round 301 (DATA-1's track C): the four map sources' cards. None is shown: the owner reads five pages' lines first, and the spots they are drawn in ("How cold it
+ * gets" for the soil, the new section "What it grows on" for the rock) are the species page's, added by its session.
+ * The words are the reviewer's reply 11, part 2; the files' bytes and sha-256 are their folders' READMEs in bulk\data1.
+ *
+ * `note` is the credit's second half in reply 11 ("the map's major rock type, not the soil"): what the source is not,
+ * said on the row after the credit.
  */
 import type { ListCard } from './lists';
 
-export const LIST_CARDS_UX4: readonly ListCard[] = [];
+/**
+ * The fields the coordinator's interface of 17 December gives a card beyond main's, held here until round 297's ListCard
+ * carries them: `order`, the row's place in its section; `asked`, the words of its line in "Lists asked for this page"
+ * (`covers`: what the source covers, said where a page is not asked; `quiet`: where it holds the plant and draws nothing).
+ */
+export interface GroundCard extends ListCard {
+  note: string;
+  order: number;
+  asked: { covers: string; quiet?: string };
+}
+
+/** `cold`: a line under the four figures of "How cold it gets"; `ground`: the mapped-rock lines of "What it grows on". */
+const COLD = 'cold';
+const GROUND = 'ground';
+
+export const GROUND_CARDS: readonly GroundCard[] = [
+  {
+    // Source 16. Held as version 2 (the downloads list's flag); a model's output, so the label says "modelled".
+    id: 'soil-temperature',
+    order: 1,
+    asked: { covers: 'the land, in 1 km squares' },
+    shown: false,
+    set: 'open',
+    section: COLD,
+    label: 'Soil, coldest month · modelled · 0 to 5 cm deep',
+    name: 'SoilTemp (Lembrechts et al. 2022)',
+    part: 'The soil temperature of the coldest month, 0 to 5 cm deep, at the habitat climate’s cells',
+    source: 'Lembrechts et al. 2022, Global Change Biology: SoilTemp’s global maps of soil temperature (SBIO6, the coldest month’s minimum, 0 to 5 cm), on Zenodo',
+    credit: 'SoilTemp, Lembrechts et al. 2022',
+    url: 'https://doi.org/10.5281/zenodo.7134169',
+    version: 'version 2',
+    licence: 'CC BY 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    licenceRead: '2026-12-16',
+    files: [{ file: 'SBIO6_0_5cm_MinT_coldestMonth.tif', bytes: 389367405, sha256: 'd7676f0c5eace495b2cc22ceb17a09bf1ade7d64965379ff5610ad5666874af3' }],
+    note: 'a model fitted to soil loggers, not a measurement at these places'
+  },
+  {
+    // Source 17. The 2017 release (the 2026 one is held by D27). The rock type is the unit's first major one (MAJOR1),
+    // named under the compilation's own generalised class (GENERALIZE).
+    id: 'rock-usgs',
+    order: 1,
+    asked: { covers: 'the lower 48 states of the United States' },
+    shown: false,
+    set: 'open',
+    section: GROUND,
+    label: 'Mapped rock under its places',
+    name: 'USGS State Geologic Map Compilation',
+    part: 'The mapped rock under its places in the lower 48 states',
+    source: 'Horton et al. 2017, U.S. Geological Survey: the State Geologic Map Compilation (SGMC) of the conterminous United States, on ScienceBase',
+    credit: 'USGS State Geologic Map Compilation',
+    url: 'https://www.sciencebase.gov/catalog/item/5888bf4fe4b05ccb964bab9d',
+    version: 'version 1.1 (2017)',
+    licence: 'CC0 1.0',
+    licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+    licenceRead: '2026-12-16',
+    files: [
+      { file: 'USGS_SGMC_Shapefiles.zip', bytes: 664943513, sha256: 'e346dee769cde2e53ead5e4fde53db3cba84ef1d1bfb90ae486fac6b0920091f' },
+      { file: 'USGS_SGMC_Tables_CSV.zip', bytes: 1573709, sha256: '8859dd1f00ec6ec3d397634dc86fa288e440b432aad8a98a5fb0c7f9b6bc0bde' }
+    ],
+    note: 'the map’s major rock type, not the soil'
+  },
+  {
+    // Source 18. Its legend comes with the companion raster of the same Zenodo record; it is checked against the EGDI
+    // file's own table before a line is drawn (scripts/ground/prepare-egdi.py), and the map's gaps are "not mapped here".
+    id: 'rock-egdi',
+    order: 2,
+    asked: { covers: 'the European countries its map holds' },
+    shown: false,
+    set: 'open',
+    section: GROUND,
+    label: 'Mapped rock under its places',
+    name: 'EGDI 1:1M surface lithology of Europe',
+    part: 'The mapped rock under its places in Europe',
+    source: 'The European Geological Data Infrastructure (EGDI): the 1:1 million surface lithology of Europe at 250 m, on Zenodo',
+    credit: 'EGDI 1:1M surface lithology',
+    url: 'https://doi.org/10.5281/zenodo.12607973',
+    version: 'version 2',
+    licence: 'CC BY 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    licenceRead: '2026-12-16',
+    files: [
+      { file: 'EGDI_GE_GeologicUnit_EN_1M_Surface_LithologyPolygon_v2_250m_epsg.3035.tif', bytes: 10518401, sha256: 'cdc5360e2df15fb2c14b016eb72122d38bbdb52716f94912e3a38bdb20795020' },
+      { file: 'dtm_surface.lithology_egdi.1m_c_250m_s_20000101_20221231_eu_epsg.3035_v20240530.tif.csv', bytes: 2170, sha256: 'b2b3d7fcc5e1be6a8d0abdd47a7d94b1e586a539030521298fd965d6425d594d' }
+    ],
+    note: 'the map’s major rock type, not the soil'
+  },
+  {
+    // Source 19. Read at the records' own points (its polygons are smaller than a cell), counted as records. Its README
+    // says "ultramafic", never "serpentine", so the line says the one word.
+    id: 'rock-ultramafic',
+    order: 3,
+    asked: { covers: 'the Americas' },
+    shown: false,
+    set: 'open',
+    section: GROUND,
+    label: 'Mapped rock under its records',
+    name: 'Ultramafic soils of the Americas (Dryad)',
+    part: 'The records with exact coordinates that lie on mapped ultramafic rock in the Americas',
+    source: 'A geodatabase of ultramafic soils of the Americas, compiled from ten source maps, on Dryad',
+    credit: 'Ultramafic soils of the Americas, Dryad',
+    url: 'https://doi.org/10.5061/dryad.4xgxd25gj',
+    version: 'version 3 (2024)',
+    licence: 'CC0 1.0',
+    licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+    licenceRead: '2026-12-17',
+    files: [{ file: 'geodatabase_Americas.zip', bytes: 1294959, sha256: '1c4749f0028081f169c945f921f1be3f2dad3af31e486e97709e8c7c0ae3d093' }],
+    note: 'mapped rock under the record’s point, not a statement that it grows only there'
+  }
+];
+
+export const LIST_CARDS_UX4: readonly ListCard[] = GROUND_CARDS;

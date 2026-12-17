@@ -34,6 +34,7 @@ import { ownNames, isOwnName, canonicalOf } from './own-names';
 import { plainlyAnother, ownByAuthor } from './authors';
 import type { Reference } from './reference';
 import type { KewInfra } from './kew-infra';
+import type { GroundPoint } from './ground';
 import { DOSSIER_V, parseDossier, setAsideExtremes, lapseSetAside, askedDetail, carriedParts, type Dossier, type OccPoint, type Photo, type Climate, type Upstream } from './schema';
 import { shownPhotos, kindNamesOf, photoIdentity, type HeldNames } from './photo-kind';
 import { gbifPage, type PageId } from '../core/page-id';
@@ -49,7 +50,14 @@ import { isCoarse, coarseRegionOf } from '../core/coarse';
  * shape or a minor island) lies in a cell's box, so a cell the elevation layer reads as sea, on an island narrower than its
  * 60″ pixels, is read all the same.
  */
-export interface EnvelopeOptions { drawnLand?: (box: { s: number; w: number; n: number; e: number }) => boolean }
+export interface EnvelopeOptions {
+  drawnLand?: (box: { s: number; w: number; n: number; e: number }) => boolean;
+  /**
+   * Round 301: told the cells an ok habitat climate rests on (`used`, the ids it names them by) and how a point is placed
+   * on them, so the maps under a page's places (`ground.ts`) read the same cells. Not called for a coarse climate.
+   */
+  onUsed?: (cells: string[], cellOf: (lat: number, lon: number) => string) => void;
+}
 export interface ClimateProvider {
   /** The envelope across every in-range record's grid cell: what a species page carries. */
   /** Each point: its position, and why it is in range. */
@@ -68,6 +76,13 @@ export const noClimate: ClimateProvider = { envelope: pending, at: pending };
 
 export interface BuildOptions {
   fetcher: JsonFetcher;
+  /**
+   * Round 301 (`--fill ground`): given, for a page whose habitat climate is read from cells, the cells and the records
+   * placed to within 10 km in them, each with its GBIF id and whether its own record says its coordinates were rounded or
+   * withheld (a search answer carries `dataGeneralizations` and `informationWithheld`; the download's columns are joined
+   * by the fill). The build itself writes nothing of it.
+   */
+  ground?: (g: { page: string; cells: string[]; points: GroundPoint[] }) => void;
   /**
    * Kew's accepted name, where it heads the page and GBIF names the key otherwise (round eighty-five, the owner's decision
    * 6; review-d D3: 75% of the renamed stapeliads had no photograph, since iNaturalist, Wikipedia and Commons were asked
@@ -611,7 +626,13 @@ export async function buildDossier(nameOrKey: string | number, o: BuildOptions):
   else if (dist.status === 'ambiguous') climate = { status: 'none', detail: `native range not verified: ${dist.detail}` };
   else if (dist.status === 'ok' && dist.data.held) climate = { status: 'none', detail: 'native range not verified: Kew holds this name with no native range, so records cannot be told from cultivation and no habitat climate is derived' };
   else if (!verified || !boxes.length) climate = { status: 'none', detail: !verified ? 'native range not verified: no WCVP distribution with native status for this name, so records cannot be told from cultivation and no habitat climate is derived' : wideRangeWords(native) };
-  else if (forClimate.length) climate = await withCoarse(withPlace(await (o.climate ?? noClimate).envelope(forClimate, drawnLandOf(native, o.regions)), o.regions), recs.forCoarse, o);
+  else if (forClimate.length) {
+    // Round 301: the maps' fill is told the cells the climate rests on and the records in them (`o.ground`).
+    const land = drawnLandOf(native, o.regions);
+    const sink = o.ground;
+    const eo: EnvelopeOptions | undefined = sink ? { ...land, onUsed: (cells, cellOf) => sink({ page: pageId, cells, points: forClimate.map(([lat, lon], i) => ({ lat, lon, key: recs.forClimateRec[i].key, rounded: recs.forClimateRec[i].rounded, search: recs.forClimateRec[i].search, cell: cellOf(lat, lon) })) }) } : land;
+    climate = await withCoarse(withPlace(await (o.climate ?? noClimate).envelope(forClimate, eo), o.regions), recs.forCoarse, o);
+  }
   else if (allPts.length) climate = await withCoarse({ status: 'none', detail: noPlacedWords(nInRangeRecords, allPts.length) }, recs.forCoarse, o);
   // Extremes read at a POWER cell that is mostly sea are set aside at the build, as the reader sets them aside (round
   // thirty-five, R1-11): a fresh file carries what the page will show, and every read-time mend is a no-op on it (round forty-one, R5).
@@ -1051,6 +1072,8 @@ export function readRecords(data: readonly gbif.GbifOccurrence[], boxes: readonl
   const restrictedInRange: Array<[number, number]> = [];
   /** In-range coordinates precise enough to read climate at (uncertainty under 10 km, or unstated), each with why it is in range. */
   const forClimate: Array<[number, number, Admission]> = [];
+  /** Round 301: each of `forClimate`'s records by its GBIF id, and whether it says its coordinates were rounded or withheld. */
+  const forClimateRec: Array<{ key: number; rounded: boolean; search: boolean }> = [];
   /**
    * Round 108 (`$core/coarse`): in-range records whose dataset states an uncertainty over 10 km and at most 30 km, inside a
    * region round 108's proof read; read for a climate only where `forClimate` gives none, and never mixed with it.
@@ -1144,7 +1167,11 @@ export function readRecords(data: readonly gbif.GbifOccurrence[], boxes: readonl
       // three) and the parser carries the count; a JSON number from the API has lost it, so the count from the number
       // is a floor, never an overstatement (round thirty-three, 9; round thirty-five, R2-2). A publisher's stated
       // coordinatePrecision of 0.001° or finer counts the same as three decimals.
-      if (placedForClimate(r)) forClimate.push([lat, lon, how]);
+      if (placedForClimate(r)) {
+        forClimate.push([lat, lon, how]);
+        const raw = r as { dataGeneralizations?: unknown; informationWithheld?: unknown };
+        forClimateRec.push({ key: r.key, search: !r.downloadDoi, rounded: !!String(raw.dataGeneralizations ?? '').trim() || !!String(raw.informationWithheld ?? '').trim() });
+      }
       else {
         nVague++;
         if (isCoarse(r.coordinateUncertaintyInMeters) && coarseRegionOf(lat, lon)) forCoarse.push([lat, lon, how]);
@@ -1175,7 +1202,7 @@ export function readRecords(data: readonly gbif.GbifOccurrence[], boxes: readonl
       how: `the map marker: ${at.snapped === 'open-record' ? 'the openly licensed record nearest the middle' : 'the centre of the tenth-degree cell nearest the middle (no openly licensed record lies in the population, so no record\'s coordinates are published)'} of the densest ${at.refined ? `1° population inside the densest ${cluster.cell}° block` : `${cluster.cell}° population`} of the ${allPts.length} in-range records; it decides nothing`
     };
   }
-  return { open, openHow, restrictedInRange, forClimate, forCoarse, nOutside, nVague, datasets, apiDatasets, nInstitution, institutionKinds, openPts, allPts, restrictedShiftKm, centroid, nDefault, nInRangeRecords, admitted };
+  return { open, openHow, restrictedInRange, forClimate, forClimateRec, forCoarse, nOutside, nVague, datasets, apiDatasets, nInstitution, institutionKinds, openPts, allPts, restrictedShiftKm, centroid, nDefault, nInRangeRecords, admitted };
 }
 
 /** The in-range records read through GBIF's search API, by dataset, as the dossier keeps them (`occurrences.api`): largest first. */
