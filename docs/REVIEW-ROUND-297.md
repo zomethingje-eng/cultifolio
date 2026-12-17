@@ -186,12 +186,21 @@ in °F. Where no markup is drawn (a section's closed line, the index's fact) a t
 None of the seven sources of this round states a temperature. The soil's source is the UX-4 session's; the fixture
 holds a made-up line (`test-soil`) in `cold`, a spot not drawn yet, so it is on no page today.
 
+## For the UX-4 session's cards (round 301)
+
+Two things its cards need are in this round's `lists.ts`, so one table holds them. Two more reasons a page is not
+asked: 22, "its places could not be read again in this pass" (`NOT_ASKED.placesNotRead`), and 23, "every record at its
+places has rounded coordinates" (`NOT_ASKED.roundedOnly`). And a row's `fact`: the part of the entry that says the row
+in a few words ("granodiorite under 26 of 41 places"). The closed line and the index's fact of "What it grows on" are
+the first row, in the rows' order, that has one (reply 11, part 6); the row itself draws its line and never those
+words (`r297b 11`).
+
 ## Tests
 
 | File | What it proves | On main before this round (`27396b7d`) |
 |---|---|---|
 | `tests/unit/r297a-list-readers.test.ts` (44) | The seven descriptions, none shown; each row's spot, order, label and credit; each reader on tables written by hand: what is read and what is not, the wording, what is held and not drawn, what is not worded, each scope; what the loader stores; the printed tables and notes | Cannot pass: it imports the readers and tables the round adds. Not run there |
-| `tests/unit/r297b-list-order.test.ts` (51) | Order, the entry 2 and the reasons, the open set's licences, the tables and notes on /about/data's rows, the fixture, the spots, a card's rows, the credit, the forms, "Lists asked for this page", "What it grows on", the row's budget, a temperature in both units | Cannot pass: it imports what the round adds. Not run there |
+| `tests/unit/r297b-list-order.test.ts` (53) | Order, the entry 2 and the reasons, the open set's licences, the tables and notes on /about/data's rows, the fixture, the spots, a card's rows, the credit, the forms, "Lists asked for this page", "What it grows on", the row's budget, a temperature in both units | Cannot pass: it imports what the round adds. Not run there |
 | `tests/unit/r297d-list-interface.test.ts` (11) | The interface commit's test, as it stands with the rows built: the shards' numbers draw nothing; the spots and the card shown in one not drawn; what `listSpots` returns; the UX-4 files | Its first test PASSED on `27396b7d` (run there before the commit); the others import what the commit adds |
 | `tests/e2e/r297c-list-order.spec.ts` | On the fixture: rows by their order numbers; two rows of one source with their credits and links; figures that fit at both widths, light and dark; a page with nothing drawn; /about/data's terms, notes and states; a card in a spot not drawn yet is nowhere | Not run in a browser yet, on either tip. 1, 2, 3 and 5 rest on what the round adds; 4 and 6 hold what must stay true |
 | `tests/unit/r291a`, `r291b`, `tests/e2e/r291c` | What they proved, on the new markup and entries: a row of "Where it grows wild" is a label, a value and a credit in a list; a not-matched or not-asked entry carries its reason; the dormancy words are "(class PD)" | pass |
@@ -211,7 +220,7 @@ and earlier on the page; one drawn as figures, with a note; one that draws two r
 the site; and three in spots the page does not draw yet (`life`, `traits`, `cold`), which must stay undrawn. One
 page's entry says why it is not matched.
 
-Run for this record: the unit files r290, r291 and r297 with the house-rule tests (14 files, 215 passed). The 23
+Run for this record: the unit files r290, r291 and r297 with the house-rule tests (14 files, 217 passed). The 23
 one-change checks were run on the round's second version, before the styles moved and the temperatures were added;
 the code they change is as it was. Not run yet: the browser specs (they wait for the species page's import of
 `lists.css`), the site's build, the full unit suite.

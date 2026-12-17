@@ -46,7 +46,8 @@ describe('r297d 1: a shard\'s numbers draw no row', () => {
   it('what each is read as: 2 held with nothing drawn; 10 to 19 not matched and 20 to 29 not asked, with why', () => {
     expect(listState({ a: 2 }, 'a')).toEqual({ state: 'quiet' });
     expect(lists.NOT_MATCHED).toEqual({ twoSpecies: 10, synonym: 11, notWorded: 12, twoEntries: 13 });
-    expect(lists.NOT_ASKED).toEqual({ outside: 20, noKewName: 21 });
+    // Round 297 adds two for the UX-4 cards' places (22, 23), in this one table.
+    expect(lists.NOT_ASKED).toEqual({ outside: 20, noKewName: 21, placesNotRead: 22, roundedOnly: 23 });
     for (const why of Object.values(lists.NOT_MATCHED)) expect(listState({ a: why }, 'a')).toEqual({ state: 'not-matched', why });
     for (const why of Object.values(lists.NOT_ASKED)) expect(listState({ a: why }, 'a')).toEqual({ state: 'not-asked', why });
     expect(listState({ a: 0 }, 'a')).toEqual({ state: 'not-matched' });

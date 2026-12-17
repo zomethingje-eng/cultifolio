@@ -154,6 +154,12 @@ export interface ListRowSpec {
    */
   form?: 'words' | 'figures' | 'under';
   /**
+   * The part of the entry that says the row in a few words ("granodiorite under 26 of 41 places"): the closed line and
+   * the index's fact of "What it grows on" are the first of its rows that has one (reply 11, part 6). A page whose
+   * part is empty has none from this row. Without it: the row's own words.
+   */
+  fact?: number;
+  /**
    * The credit after the middle dot, as the reviewer wrote it. `{words}` is linked to the card's address,
    * `{words>/path}` to a page of the site. Without it: the full credit.
    */
@@ -183,10 +189,12 @@ export const LIST_WHY: Readonly<Record<number, string>> = {
   12: 'its entry holds a term the site has no words for',
   13: 'the list has it under two names whose entries differ',
   20: '{covers}',
-  21: 'the page has no Kew name to match by'
+  21: 'the page has no Kew name to match by',
+  22: 'its places could not be read again in this pass',
+  23: 'every record at its places has rounded coordinates'
 };
 export const NOT_MATCHED = { twoSpecies: 10, synonym: 11, notWorded: 12, twoEntries: 13 } as const;
-export const NOT_ASKED = { outside: 20, noKewName: 21 } as const;
+export const NOT_ASKED = { outside: 20, noKewName: 21, placesNotRead: 22, roundedOnly: 23 } as const;
 
 /** The read the site serves for one set: which build, the day it read the files, how many shards, and each source's version. */
 export interface ListNow { v: 1; set: ListSet; read: string; day: string; shards: number; sources: Array<{ id: string; version: string }> }
@@ -234,6 +242,7 @@ export function cardFaults(c: ListCard, drawn: ListDrawn = LIST_SECTIONS): strin
     else if (c.shown && drawn[r.section] !== 'drawn') out.push(`shown in "${r.section}", which the page does not draw yet`);
     if (!r.label?.trim()) out.push('a row with no label');
     if (r.order !== undefined && !Number.isFinite(r.order)) out.push(`order "${String(r.order)}" is not a number`);
+    if (r.fact !== undefined && !(Number.isInteger(r.fact) && r.fact >= 0)) out.push(`a row's fact "${String(r.fact)}" is not the number of a part of the entry`);
     // "life" is the inside of the page's own Life form row, and only a row of the form `under` is drawn inside a row.
     if ((r.section === 'life') !== (r.form === 'under')) out.push(`a row of the form "${r.form ?? 'words'}" in "${String(r.section)}": the form "under" and the spot "life" go together`);
     if (r.key !== undefined && !ID.test(r.key)) out.push(`a row's key "${r.key}" is not lower-case words joined by hyphens`);
@@ -267,6 +276,8 @@ export type ListState = 'taken' | 'none' | 'not-matched' | 'not-asked' | 'quiet'
 export interface ListRow {
   /** The card's id, with the row's key where the source draws more than one. */
   id: string; section: ListSection; label: string; state: ListState; text: string;
+  /** The row in a few words (`ListRowSpec.fact`), '' where the page's entry has none. */
+  fact: string;
   form: 'words' | 'figures' | 'under';
   /** The row's own credit words, or null for the full credit. */
   credit: string | null;
@@ -301,12 +312,12 @@ export function listRows(s: ListShown | null, drawn: ListDrawn = LIST_SECTIONS):
   for (const card of cardsShown(s.cards, s.now, drawn)) {
     const { state, fact } = listState(s.entries, card.id);
     const specs = rowSpecs(card);
-    const row = (spec: ListRowSpec, text: string): ListRow => ({ id: card.id + (spec.key ? `-${spec.key}` : ''), section: spec.section, label: spec.label, state, text, form: spec.form ?? 'words', credit: spec.credit ?? null, order: spec.order, card, day: s.now.day });
+    const row = (spec: ListRowSpec, text: string, fact = text): ListRow => ({ id: card.id + (spec.key ? `-${spec.key}` : ''), section: spec.section, label: spec.label, state, text, fact, form: spec.form ?? 'words', credit: spec.credit ?? null, order: spec.order, card, day: s.now.day });
     if (state === 'taken') {
       const parts = fact!.split('\n');
       for (const spec of specs) {
         const text = (spec.parts ? spec.parts.map((i) => parts[i] ?? '') : parts).filter(Boolean).join(' ');
-        if (text) out.push(row(spec, text));
+        if (text) out.push(row(spec, text, spec.fact === undefined ? text : parts[spec.fact] ?? ''));
       }
       continue;
     }
@@ -458,11 +469,12 @@ export function listSpots(sets: ReadonlyArray<ListShown | null>, page: ListPage,
   // The kinds of "What it grows on" are the rows of that section and the page's wild photograph. Wave 3 adds the
   // kinds' own closed lines and reasons; a list's row here says itself.
   if (ground.length || (page.wildPhoto && photoAlone)) {
-    const first = ground[0];
+    // The first kind present, in a few words: the first row, in the rows' order, that has them.
+    const said = ground.map((r) => listPlain(r.fact)).find(Boolean) ?? '';
     out.ground = {
       html: inList(ground.map((r) => listRowHtml(r, page)).join('')),
-      closed: first ? listPlain(first.text) : '',
-      index: first ? listPlain(first.text) : '',
+      closed: said,
+      index: said,
       foot: page.wildPhoto ? '' : 'Not found for this species: a wild photograph.'
     };
   }

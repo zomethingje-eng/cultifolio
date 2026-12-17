@@ -317,6 +317,12 @@ describe('r297b 10: "Lists asked for this page"', () => {
       ['Class · Testus et al. 2020', 'not asked', 'not-asked']
     ]);
   });
+  it('a page whose places could not be read, or whose records are all rounded, is not asked, and says which', () => {
+    const c = card({ asked: { name: 'Mapped rock' } });
+    const says = (e: ListEntry) => askedLines(page([c], { 'test-class': e }), LIST_SECTIONS_ALL)[0];
+    expect(says(NOT_ASKED.placesNotRead)).toMatchObject({ state: 'not-asked', says: 'not asked: its places could not be read again in this pass' });
+    expect(says(NOT_ASKED.roundedOnly)).toMatchObject({ state: 'not-asked', says: 'not asked: every record at its places has rounded coordinates' });
+  });
   it('no state is ever said as another: "no entry" only of a page in the read with no entry of the source', () => {
     const says = (e: Record<string, ListEntry> | null) => askedLines(page([card()], e), LIST_SECTIONS_ALL)[0].says;
     expect(says({})).toBe('no entry');
@@ -358,6 +364,26 @@ describe('r297b 11: "What it grows on"', () => {
     expect(g.html).toMatch(/^<dl class="ls"><div id="ls-soil" data-ls="taken"><dt>Soil<\/dt><dd>sandy loam<span class="ls-cr"> · Testus 2\.0<\/span><\/dd><\/div><\/dl>$/);
     expect([g.closed, g.index, g.foot]).toEqual(['sandy loam', 'sandy loam', 'Not found for this species: a wild photograph.']);
     expect(listSpots([page([ground], { soil: 'sandy loam' })], { lifeform: null, wildPhoto: true }, drawn).ground!.foot).toBe('');
+  });
+  it('the closed line and the index\'s fact are the first row that says itself in a few words', () => {
+    const rock = card({ id: 'rock', section: 'ground', label: 'Rock', rows: [{ section: 'ground', order: 30, label: 'Mapped rock under its places', parts: [0], fact: 1 }] });
+    const notes = card({ id: 'notes', section: 'ground', label: 'Notes', rows: [{ section: 'ground', order: 10, label: 'Habitat notes', parts: [0], fact: 1 }] });
+    const of = (entries: Record<string, ListEntry>) => listSpots([page([rock, notes], entries)], NO_PAGE, drawn).ground!;
+    const line = 'Of its 41 places on the map: granodiorite under 26, gneiss under 9.';
+    // The row draws its line and never the few words; the section says the few words and never the line.
+    const one = of({ rock: `${line}\ngranodiorite under 26 of 41 places` });
+    expect([one.closed, one.index]).toEqual(['granodiorite under 26 of 41 places', 'granodiorite under 26 of 41 places']);
+    expect(one.html).toContain(`<dd>${line}<span class="ls-cr">`);
+    expect(one.html).not.toContain('26 of 41');
+    // The first kind present, in the rows' order, whatever the cards' order.
+    expect(of({ rock: `${line}\ngranodiorite under 26 of 41 places`, notes: 'Of 39 notes, 31 mention limestone.\nlimestone in 31 of 39 notes' }).index).toBe('limestone in 31 of 39 notes');
+    // A row with no few words on this page (under the floor) gives none, and the next row's are said; none at all: the empty string.
+    expect(of({ rock: `${line}\ngranodiorite under 26 of 41 places`, notes: 'Two notes, quoted.' }).index).toBe('granodiorite under 26 of 41 places');
+    expect(of({ rock: line })).toMatchObject({ closed: '', index: '' });
+    expect(of({ rock: line }).html).toContain(line);
+    // A fact that is no part's number is a fault.
+    expect(cardFaults(card({ rows: [{ section: 'what', label: 'x', fact: -1 }] }))).toEqual(['a row\'s fact "-1" is not the number of a part of the entry']);
+    expect(cardFaults(card({ rows: [{ section: 'what', label: 'x', fact: 1.5 }] }))).toEqual(['a row\'s fact "1.5" is not the number of a part of the entry']);
   });
   it('a wild photograph alone opens it only by the switch, which is off (the coordinator\'s ruling, put to the reviewer)', () => {
     expect(GROUND_PHOTO_ALONE).toBe(false);
