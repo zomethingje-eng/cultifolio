@@ -185,6 +185,10 @@ main takes before this round's push; no conflict. Built there under the lease th
 155,214 B here, +95 B. The same 26 spec files in Chromium at both sizes: 221 passed, 1 skipped, none failed;
 `r291c 1`'s check of the policy passed under round 269c's changed policy line too.
 
+Before the push, `r291b 7` lost one assertion that read the species page's server for a line of code:
+`r85q-source-text` allows no new one (round 292's first push was refused for the same). What it guarded is held by
+behaviour in `r291d 3`.
+
 **The rows' styles are style attributes** in the markup the server draws, not rules in a stylesheet (`theme.css` is
 not touched). The site's policy allows them (`style-src 'self' 'unsafe-inline'`, `svelte.config.js`). `r291c 1` now
 holds it in a browser: the attributes are applied, no `securitypolicyviolation` fires and the console says nothing of
