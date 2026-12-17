@@ -309,6 +309,11 @@ drawn). It built a row by hand as round 291 had it and read the label with a col
 form, its few words and its credit, and no label is followed by a colon (reply 12, 1c): the test builds the row whole
 and reads the label as it is drawn. What it holds is unchanged.
 
+**One script of round 301's is changed** (`scripts/ground/shards.ts`). Its empty count named four ways a name is
+matched; this round adds the fifth, by the accepted name, and `svelte-check` refused the file on the two rounds
+together (the only error of 3,301 files). The count now names `accepted: 0`; the maps match no name by it, so
+no figure of round 301 moves.
+
 ## Tests
 
 | File | What it proves | On main before this round (`27396b7d`) |

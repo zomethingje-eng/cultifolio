@@ -31,7 +31,7 @@ export const GROUND_LIST_READERS: readonly ListReader[] = [
   byPlace('rock-ultramafic', '19-ultramafic-americas')
 ];
 
-const emptyCount = (): Loaded['count'] => ({ rows: 0, names: 0, how: { ipni: 0, exact: 0, author: 0, homotypic: 0 }, refused: {}, taken: 0, none: 0, notMatched: 0, notAsked: 0, notWorded: 0 });
+const emptyCount = (): Loaded['count'] => ({ rows: 0, names: 0, how: { ipni: 0, exact: 0, author: 0, homotypic: 0, accepted: 0 }, refused: {}, taken: 0, none: 0, notMatched: 0, notAsked: 0, notWorded: 0 });
 
 /** Each description's entries from the tally's lines. Pure: the names and the tally are given. */
 export function groundLoaded(ds: readonly Description[], lines: readonly GroundLine[], names: Record<string, Omit<RockMap, 'at'>>, index: readonly PageEntry[]): Loaded[] {
