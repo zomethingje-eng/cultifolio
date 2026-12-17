@@ -54,7 +54,8 @@ writeFileSync(`${outDir}/coverage.md`, [
   '| Genus | Pages | Pages with a note | Records with a note | Collections | Collections with a hit | Nothing (<3) | Quotations only (3 to 9) | Line (10+) |', '|---|---:|---:|---:|---:|---:|---:|---:|---:|',
   ...p.genera.map((g) => `| *${g.genus}* | ${g.pages} | ${g.withNotes} | ${g.records} | ${g.collections} | ${g.withHit} | ${g.nothing} | ${g.quotations} | ${g.line} |`),
   `| All | ${t.pages} | ${t.withNotes} | ${t.records} | ${t.collections} | ${t.withHit} | | | |`, '',
-  `Counted hits (a collection once a term): ${p.hits.length}; sampled: ${p.sample.length}. Skips: ${p.skips.length} (${[...reasons].sort((a, b) => b[1] - a[1]).map(([r, n]) => `${r} [${RULE_IN_LIST[r as SkipReason]}] ${n}`).join(', ')}). Notes that matched nothing: ${p.unmatched.length}.`, ''
+  `Counted hits (a collection once a term): ${p.hits.length}; sampled: ${p.sample.length}. Skips: ${p.skips.length} (${[...reasons].sort((a, b) => b[1] - a[1]).map(([r, n]) => `${r} [${RULE_IN_LIST[r as SkipReason]}] ${n}`).join(', ')}). Notes that matched nothing: ${p.unmatched.length}.`, '',
+  `Notes holding U+FFFD (a letter lost before GBIF's file; the bytes are EF BF BD in the source, so they are read as written and a word with it matches nothing): ${(['habitat', 'occurrenceRemarks', 'fieldNotes'] as const).map((f) => `${f} ${rows.filter((r) => r[f]?.includes('\uFFFD')).length}`).join(', ')}, of ${rows.length} rows.`, ''
 ].join('\n'));
 writeFileSync(`${outDir}/pages.tsv`, head + tsv([['genus', 'page', 'name', 'records', 'collections', 'with a hit', 'state', 'line', 'index fact', 'quotation 1', 'link 1', 'quotation 2', 'link 2', 'foot'], ...p.pageRows.map((r) => {
   const h = r.habitat, q = h.state === 'nothing' ? [] : h.quotations;

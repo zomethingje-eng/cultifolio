@@ -33,7 +33,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { columnMap, pick, isWild, isOpenRecord, pageMap, pagesOf, rowsOf, noteRow, collectionKey, collections, NOTES_HEADER, type HabitatField, type NoteRow } from '../../src/lib/dossier/habitat-records';
 import { matcherOf, parseCsv, pageHabitat, habitatLine, habitatFact, habitatFootReason, habitatCredit, type CollectionTerms, type WordSettings } from '../../src/lib/dossier/habitat-words';
-import { memberStream, zipEntries } from '../../scripts/lists/zip-member';
+import { memberStream, zipEntries, lines } from '../../scripts/lists/zip-member';
+import { Readable } from 'node:stream';
 import { pass, sourceOf, fileDigest, doneLine } from '../../scripts/lists/habitat-pass';
 import { pilot, sampleHits, sampleSkips, outputHead, PILOT_GENERA, CLAUSE_QUESTION, RULE_IN_LIST, tenPages, TEN_PAGES_MARK, type PilotHit, type PilotSkip } from '../../scripts/lists/habitat-pilot';
 
@@ -286,5 +287,13 @@ describe('r300a 8: the pass and the pilot', () => {
     const heads = md.filter((l) => l.startsWith('## '));
     expect(heads.map((h) => /Aloe (line|quotations|nothing)/.exec(h)![1])).toEqual(['line', 'line', 'line', 'line', 'line', 'quotations', 'quotations', 'quotations', 'nothing', 'nothing']);
     expect(md).toContain('Not shown. The section\'s foot: "habitat notes (2 on its open wild records; 3 are needed)"');
+  });
+  it('the reader decodes as a stream: a letter split across two chunks comes out whole', async () => {
+    const all = Buffer.from('Géographie\tcalcário\nLöss 𝓧 end\n', 'utf8');
+    for (let cut = 1; cut < all.length; cut++) {
+      const got: string[] = [];
+      for await (const l of lines(Readable.from([all.subarray(0, cut), all.subarray(cut)]))) got.push(l);
+      expect(got, `cut at ${cut}`).toEqual(['Géographie\tcalcário', 'Löss 𝓧 end']);
+    }
   });
 });
