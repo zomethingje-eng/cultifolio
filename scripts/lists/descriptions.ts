@@ -299,23 +299,26 @@ const grinUses: ListReader = {
  *   English), and counted, only where none of the country's areas is on that row ("United States" adds nothing beside
  *   "California");
  * - anything else (an island or a stretch of land GloNAF draws its own way: "St. Martin (island)", "China incl. Taiwan
- *   and Hong Kong"): never said by GloNAF's label; counted.
- * An area is any of the three. A row of `show` areas or fewer names them all, in the alphabet's order, Kew's areas by
- * the names of their own pages under /region/, and counts the ones that have no name in words that say what they
- * are ("and 1 region GloNAF draws differently from Kew": the reviewer's reply 17 read "and 3 more areas" as a list
- * cut short). A longer row gives the count and then Kew's continents with theirs, the largest first and Kew's order between equals: "65
- * areas: Northern America 31, Europe 22, Australasia 6, Asia-Temperate 4, Southern America 2", and no area's name. A
+ *   and Hong Kong"): said in GloNAF's own words, after Kew's areas and words that say whose they are; counted.
+ * An area is any of the three. A row of `show` areas or fewer names them all (the reviewer's replies 17 and 18:
+ * "and 3 more areas" read as a list cut short, and a count hid where): first Kew's areas and the whole countries,
+ * in the alphabet's order, Kew's areas by the names of their own pages under /region/; then "; and in GloNAF's own
+ * regions: " and those, in the alphabet's order, as the fixed table says them. A longer row gives the count and
+ * then Kew's continents with theirs, the largest first and Kew's order between equals: "65 areas: Northern America
+ * 31, Europe 22, Australasia 6, Asia-Temperate 4, Southern America 2", and no area's name. A
  * whole country and a region of GloNAF's own drawing are counted in the continent the fixed tables give them
  * (`GLONAF_COUNTRY`, `GLONAF_STRETCH`: src/lib/dossier/list-terms.ts, printed on /about/data). Nothing sets GloNAF's
  * areas against Kew's range.
  */
 export const GLONAF_LINE = {
-  between: ', ', more: ' and {n} regions GloNAF draws differently from Kew', more1: ' and 1 region GloNAF draws differently from Kew', only: '{n} regions GloNAF draws differently from Kew', only1: 'one region GloNAF draws differently from Kew', show: 10,
+  between: ', ', own: '; and in GloNAF’s own regions: ', ownOnly: 'In GloNAF’s own regions: ', unnamed: '; and {n} of GloNAF’s regions the tables do not name', unnamedOnly: '{n} of GloNAF’s regions the tables do not name', show: 10,
   byContinent: '{n} areas: {continents}', continent: '{name} {n}', unplaced: '{n} in no continent of the tables'
 } as const;
 const GLONAF_ISO: ReadonlyMap<string, string> = new Map(GLONAF_COUNTRY.map(([code, iso]) => [code, iso]));
 const COUNTRY_CONTINENT: ReadonlyMap<string, string> = new Map(GLONAF_COUNTRY.map(([, iso, , continent]) => [iso, continent]));
 const STRETCH_CONTINENT: ReadonlyMap<string, string> = new Map(GLONAF_STRETCH.map(([code, , continent]) => [code, continent]));
+/** A region of GloNAF's own as a row says it: GloNAF's words, without a bracket that lists what the region holds. */
+const STRETCH_SAID: ReadonlyMap<string, string> = new Map(GLONAF_STRETCH.map(([code, label, , said]) => [code, said ?? label]));
 /** A country's areas: those that are its own or mainly its; for a country with neither, the areas it lies in. */
 const countryAreas = (iso: string): readonly string[] => { const c = levels.countries[iso]; return !c ? [] : c.own.length || c.main.length ? [...c.own, ...c.main] : c.also; };
 /** The site's own name of a country, by its ISO 3166 code. */
@@ -377,8 +380,11 @@ const glonaf: ListReader = {
       if (!total) return '';
       if (total <= GLONAF_LINE.show) {
         const names = [...[...areas].map((a) => AREA_NAME.get(a)!), ...whole.map((c) => countryName(c)!)].sort(nameOrder);
-        if (!names.length) return other.size > 1 ? fill(GLONAF_LINE.only, { n: other.size }) : GLONAF_LINE.only1;
-        return names.join(GLONAF_LINE.between) + (other.size > 1 ? fill(GLONAF_LINE.more, { n: other.size }) : other.size === 1 ? GLONAF_LINE.more1 : '');
+        // GloNAF's own regions after them, in its words; one the fixed table does not hold is counted, never guessed at.
+        const own = [...other].map((x) => STRETCH_SAID.get(x.slice(2))).filter((x): x is string => !!x).sort(nameOrder);
+        const unnamed = other.size - own.length;
+        const said = names.join(GLONAF_LINE.between) + (own.length ? (names.length ? GLONAF_LINE.own : GLONAF_LINE.ownOnly) + own.join(GLONAF_LINE.between) : '');
+        return said + (unnamed ? fill(said ? GLONAF_LINE.unnamed : GLONAF_LINE.unnamedOnly, { n: unnamed }) : '');
       }
       // A longer list: the count, then Kew's continents with theirs, the largest first, Kew's order between equals.
       const by = new Map<string, number>();

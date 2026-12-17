@@ -127,7 +127,7 @@ export const GLONAF_BY_CONTINENT = '^\\d+ areas: ';
  * Unicode CLDR's English; r297a holds the two to one) and the continent of Kew's it is counted in on a row that counts
  * by continent: the continent of the Kew area that holds the country's capital, so Russia is counted in Europe, Türkiye
  * and Yemen in Asia-Temperate, Spain and Portugal in Europe. A fixed table: a region whose code is not here, and none
- * of whose parents' is, is said by no name.
+ * of whose parents' is, is no whole country on a row (GLONAF_STRETCH names the sixteen regions that are GloNAF's own).
  */
 export const GLONAF_COUNTRY: ReadonlyArray<readonly [code: string, iso: string, name: string, continent: string]> = [
   ['ARG', 'AR', 'Argentina', 'Southern America'], ['AUS', 'AU', 'Australia', 'Australasia'], ['AZE', 'AZ', 'Azerbaijan', 'Asia-Temperate'], ['BRA', 'BR', 'Brazil', 'Southern America'],
@@ -142,15 +142,17 @@ export const GLONAF_COUNTRY: ReadonlyArray<readonly [code: string, iso: string, 
 /**
  * GloNAF's regions that are neither an area of Kew's nor a whole country, and hold a plant of the reference (the same
  * file, the same day): GloNAF's code, its own name of the region, and the continent of Kew's that the region lies in.
- * Such a region is counted on a row and never named: its name is GloNAF's, and no page of the site is of it.
+ * A short row names such a region after Kew's areas, in GloNAF's words (the reviewer's reply 18); a long row counts
+ * it in its continent. No page of the site is of it. The fourth part, where there is one, is the name as a row
+ * says it: GloNAF's without the bracket that lists what the region holds (the reply's own example, "Virgin Islands").
  */
-export const GLONAF_STRETCH: ReadonlyArray<readonly [code: string, label: string, continent: string]> = [
+export const GLONAF_STRETCH: ReadonlyArray<readonly [code: string, label: string, continent: string, said?: string]> = [
   ['ANT', 'Netherlands Antilles', 'Southern America'], ['BOR', 'Borneo', 'Asia-Tropical'], ['CHN.THK', 'China incl. Taiwan and Hong Kong', 'Asia-Temperate'],
-  ['COM.ARC.MAY', 'Comoros Archipelago incl. Mayotte', 'Africa'], ['FRA.SAI', 'French Subantarctic Islands (Crozet, Kerguelen, St. Paul and Amsterdam)', 'Antarctic'],
+  ['COM.ARC.MAY', 'Comoros Archipelago incl. Mayotte', 'Africa'], ['FRA.SAI', 'French Subantarctic Islands (Crozet, Kerguelen, St. Paul and Amsterdam)', 'Antarctic', 'French Subantarctic Islands'],
   ['FRA.SI', 'Scattered Islands', 'Africa'], ['KOR.PEN', 'Korea Peninsula', 'Asia-Temperate'], ['NAY', 'North Alaska - Yukon Territory', 'Northern America'], ['NGU', 'New Guinea', 'Asia-Tropical'],
   ['RUS.RFE.AN', 'Anyui, Russia', 'Asia-Temperate'], ['RUS.RFE.AP', 'Anadyr-Penzhina, Russia', 'Asia-Temperate'], ['RUS.RFE.KR', 'Koryakia, Russia', 'Asia-Temperate'],
   ['RUS.RFE.OK', 'Okhota, Russia', 'Asia-Temperate'], ['RUS.RFE.TEM', 'Russian Far East, temperate part, Russia', 'Asia-Temperate'], ['STM', 'St. Martin (island)', 'Southern America'],
-  ['VGI', 'Virgin Islands (including British and US Virgin Islands)', 'Southern America']
+  ['VGI', 'Virgin Islands (including British and US Virgin Islands)', 'Southern America', 'Virgin Islands']
 ];
 export const GLONAF_COUNTRY_TERMS: ListTerms = { title: 'GloNAF: a country listed as a whole', head: ['The country', 'Counted in Kew\'s continent'], rows: GLONAF_COUNTRY.map(([, , name, continent]) => [name, continent] as const) };
-export const GLONAF_STRETCH_TERMS: ListTerms = { title: 'GloNAF: regions that are no area of Kew\'s and no whole country, counted and never named', head: ['GloNAF\'s region', 'Counted in Kew\'s continent'], rows: GLONAF_STRETCH.map(([, label, continent]) => [label, continent] as const) };
+export const GLONAF_STRETCH_TERMS: ListTerms = { title: 'GloNAF: regions that are no area of Kew\'s and no whole country, named in GloNAF\'s words where a row names its areas', head: ['GloNAF\'s region', 'Counted in Kew\'s continent'], rows: GLONAF_STRETCH.map(([, label, continent]) => [label, continent] as const) };

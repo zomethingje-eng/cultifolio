@@ -206,7 +206,7 @@ if (bulk) {
     `- distribution.txt's establishmentMeans as the file writes it (a row an area of a taxon of any rank): ${list(means, null)}.`,
     `- Substrate (the list's "habitat"), ${by.substrate.size} terms: ${list(by.substrate, BR_SUBSTRATE)}.`,
     `- Vegetation type, ${by.vegetation.size} terms: ${list(by.vegetation, BR_VEGETATION)}.`, '');
-  // GloNAF's regions that lie in no Kew area: the countries said by the site's name, and those said by no name.
+  // GloNAF's regions that lie in no Kew area: the countries said by the site's name, and those said in GloNAF's words.
   const g = LIST_READERS.find((r) => r.id === 'glonaf')!;
   const whole = new Map<string, number>(), other = new Map<string, number>();
   for (const r of await g.rows(join(bulk, 'data1', g.folder))) {
@@ -215,7 +215,7 @@ if (bulk) {
   }
   md.push('## GloNAF: regions that lie in no Kew area', '',
     `${whole.size} countries, said by the site's own name, and only where none of the country's areas is on the row (rows of the file in each; the continent each is counted in): ${[...whole].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${n(v)} (${GLONAF_COUNTRY.find((c) => k.endsWith(`[${c[1]}]`))?.[3] ?? 'NO CONTINENT'})`).join('; ')}.`, '',
-    `${other.size} regions said by no name and counted, by GloNAF's code (rows in each; the continent each is counted in): ${[...other].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${n(v)} (${GLONAF_STRETCH.find((c) => c[0] === k)?.[2] ?? 'NO CONTINENT'})`).join('; ')}.`, '');
+    `${other.size} regions of GloNAF's own, named in its words on a short row, by GloNAF's code (rows in each; the continent each is counted in; NO NAME where the fixed table does not hold it): ${[...other].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${n(v)} (${GLONAF_STRETCH.find((c) => c[0] === k)?.[2] ?? 'NO NAME, NO CONTINENT'})`).join('; ')}.`, '');
 }
 
 /** n pages that between them draw every row some page draws: the page with the most rows not yet seen, the more grown first. */

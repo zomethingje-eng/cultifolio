@@ -185,7 +185,7 @@ const CARDS_DATA1: readonly ListCard[] = [
     ],
     terms: [GLONAF_COUNTRY_TERMS, GLONAF_STRETCH_TERMS],
     asked: { name: 'Naturalised range · GloNAF 2.02' },
-    notes: ['The areas are Kew’s, by the code GloNAF gives each of its regions, each under the name of its own page here; a country GloNAF lists as a whole is named, and counted, only where none of its areas is on the row. Up to ten areas are named, in the alphabet’s order. A longer list is counted by Kew’s continents, the largest first, and names no area. A whole country is counted in the continent of its capital, and a region GloNAF draws in its own way in the continent it lies in; such a region is counted and never named (the two tables). GloNAF’s lists and Kew’s range are each shown as given: neither is corrected by the other.']
+    notes: ['The areas are Kew’s, by the code GloNAF gives each of its regions, each under the name of its own page here; a country GloNAF lists as a whole is named, and counted, only where none of its areas is on the row. A region GloNAF draws in its own way, which is no area of Kew’s and no whole country, is named after them in GloNAF’s words, two of them without the bracket that lists what the region holds. Up to ten are named, each kind in the alphabet’s order. A longer list is counted by Kew’s continents, the largest first, and names none. A whole country is counted in the continent of its capital, and a region of GloNAF’s own in the continent it lies in (the two tables). GloNAF’s lists and Kew’s range are each shown as given: neither is corrected by the other.']
   },
   {
     // The hand-off's source 12, shown only on a page Kew gives as native somewhere in Europe (reply 11, call 2). The

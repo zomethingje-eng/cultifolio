@@ -185,7 +185,7 @@ on a page are unstyled, and the browser specs are run after the rebase onto it.
 
 A class on each element did not fit: EIVE's row was 641 bytes with them. It is 594 as built and 599 with every value
 "10.0" (`r297b 12`, which fails with one class put back). The eight rows together, each at the longest its reader can
-write, are 3,219 bytes, over the page's 3,000. No page is a monocot native to both Brazil and Europe with every list
+write, are 3,373 bytes (3,219 before reply 18 named GloNAF's own regions on a short row), over the page's 3,000. No page is a monocot native to both Brazil and Europe with every list
 at its longest, so the page's budget is held on real pages, not by construction: `scripts/dev/r297-lines.ts` reads a
 build's shards, reports the heaviest row and page, and ends with an error where either is over.
 
@@ -371,9 +371,17 @@ What the real files showed that the tables written by hand did not:
   areas and these rows all say the table's name. Not changed here: the region pages are not this round's, a name
   is a page's address, and it was put to the coordinator. The test names no area, so the rows follow a heading
   when it is set right.
-- **Regions with no name on a short row** (the reviewer's reply 17 read "and 3 more areas" on *Aloe vera* as a list
-  cut short). They are three of GloNAF's own regions (St. Martin, the Virgin Islands as one, China with Taiwan and
-  Hong Kong), and the row now says what they are: "and 3 regions GloNAF draws differently from Kew".
+- **GloNAF's own regions on a short row** (the reviewer's reply 17 read "and 3 more areas" on *Aloe vera* as a list
+  cut short; a count that said what they are, in `5f922fc2`, still hid where; reply 18 names them). A row of ten or
+  fewer says Kew's areas and the whole countries first, then "; and in GloNAF's own regions: " and those, each kind
+  in the alphabet's order: "Aruba, Cuba, Leeward Is. AB Ant, Netherlands Antilles, Puerto Rico; and in GloNAF's own
+  regions: China incl. Taiwan and Hong Kong, St. Martin (island), Virgin Islands". Both kinds count toward the ten.
+  The names are GloNAF's as the fixed table holds them (`GLONAF_STRETCH`, printed on /about/data); two are said
+  without the bracket that lists what the region holds ("Virgin Islands", "French Subantarctic Islands"), as the
+  reply's own example has the first. This withdraws the earlier rule that no label of GloNAF's stands on a row. A
+  region the table does not hold is counted and not named ("and 1 of GloNAF's regions the tables do not name"); the
+  real file holds none. A row with a region of GloNAF's own at its longest is 77 B longer than before
+  (`r297b 12`).
 - **Flora e Funga do Brasil's file holds 16 substrate terms; the table has words for nine.** The seven with none are
   terms of mosses, fungi and lichens, and no page here holds one (the build counted no page as matched and not
   worded for this source). All 24 vegetation types have words.

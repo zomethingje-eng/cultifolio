@@ -501,9 +501,10 @@ describe('r297b 12: the reviewer\'s budget', () => {
   });
   it('each row of the seven sources, at the longest its reader writes, is within the row\'s budget', () => {
     const cards = LIST_CARDS.map((c) => ({ ...c, shown: true }));
-    // The longest entries the readers' lines allow: ten of Kew's longest area names and "and 99 more areas", twice;
+    // The longest entries the readers' lines allow: six of Kew's longest names and four of GloNAF's own regions' longest
+    // after the words that say whose they are (ten in all: the reviewer's reply 18), twice;
     // four classes of use with their kinds; two substrates and four vegetation types with more; five figures.
-    const areas = 'Central European Russia, Northwest European Russia, South European Russia, North European Russia, East European Russia, Democratic Republic of the Congo, Central African Republic, Northern Provinces, Northwest Territories, Newfoundland and 99 more areas';
+    const areas = 'Central European Russia, Northwest European Russia, South European Russia, North European Russia, Democratic Republic of the Congo, Central African Republic; and in GloNAF’s own regions: China incl. Taiwan and Hong Kong, Comoros Archipelago incl. Mayotte, North Alaska - Yukon Territory, Russian Far East, temperate part, Russia';
     const entries: Record<string, ListEntry> = {
       'growth-form': 'mycoheterotroph and hemiepiphyte',
       'storage-organ': 'rhizome and tuber',
@@ -517,10 +518,10 @@ describe('r297b 12: the reviewer\'s budget', () => {
     expect(rows.map((r) => r.id).sort()).toEqual(['brazil-flora', 'eive', 'glonaf-invasive', 'glonaf-naturalised', 'grin-uses', 'growth-form', 'seed-dormancy', 'storage-organ']);
     const size = rows.map((r) => [r.id, bytes(listRowHtml(r, { lifeform: 'tree', wildPhoto: false }))] as const);
     for (const [id, n] of size) expect(n, `${id}: ${n} B`).toBeLessThanOrEqual(LIST_BUDGET.row);
-    // Together, each at its longest, the eight are 3,219 bytes: over the page's 3,000. No one page is a monocot native
+    // Together, each at its longest, the eight are 3,373 bytes: over the page's 3,000. No one page is a monocot native
     // to Brazil and to Europe with every list at its longest, so the page's budget is held on real pages, by the
     // read-back of a build (scripts/dev/r297-lines.ts, which fails on a page over it), and not by construction.
-    expect(size.reduce((a, [, n]) => a + n, 0)).toBe(3219);
+    expect(size.reduce((a, [, n]) => a + n, 0)).toBe(3373);
   });
 });
 
