@@ -200,7 +200,8 @@ describe('r297b 6: a spot the page does not draw yet', () => {
   it('the seven sources\' own cards are sound with every spot drawn, as they will be shown', () => {
     for (const c of LIST_CARDS) expect(cardFaults({ ...c, shown: true }, LIST_SECTIONS_ALL), c.id).toEqual([]);
     // Today four of them would not be: the spots of three (life, traits) are not on the page yet.
-    expect(LIST_CARDS.filter((c) => cardFaults({ ...c, shown: true }).length).map((c) => c.id)).toEqual(['growth-form', 'storage-organ', 'seed-dormancy']);
+    const seven = ['growth-form', 'storage-organ', 'seed-dormancy', 'grin-uses', 'brazil-flora', 'glonaf', 'eive'];
+    expect(LIST_CARDS.filter((c) => seven.includes(c.id) && cardFaults({ ...c, shown: true }).length).map((c) => c.id)).toEqual(['growth-form', 'storage-organ', 'seed-dormancy']);
   });
 });
 

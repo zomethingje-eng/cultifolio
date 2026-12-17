@@ -42,11 +42,14 @@ const reader = (id: string) => { const r = LIST_READERS.find((x) => x.id === id)
 const card = (id: string) => LIST_CARDS.find((c) => c.id === id)!;
 const places = (native: string[], introduced: string[] = []): Places => ({ native: new Set(native), introduced: new Set(introduced), regions: new Set(), continents: new Set() });
 const SEVEN = ['growth-form', 'storage-organ', 'seed-dormancy', 'grin-uses', 'brazil-flora', 'glonaf', 'eive'];
+/** This round's seven among the cards, in the cards' order: a later round's card (another source, the UX-4 hand-off's four) is its own round's to test. */
+const OWN = LIST_CARDS.filter((c) => SEVEN.includes(c.id));
 
 group('r297a 1: seven descriptions, none shown', () => {
   it('the seven cards, each with its reader and no reader without a card', () => {
-    expect(LIST_CARDS.map((c) => c.id)).toEqual(SEVEN);
-    expect(LIST_READERS.map((r) => r.id).sort()).toEqual([...SEVEN].sort());
+    expect(OWN.map((c) => c.id)).toEqual(SEVEN);
+    expect(LIST_READERS.map((r) => r.id).filter((id) => SEVEN.includes(id)).sort()).toEqual([...SEVEN].sort());
+    expect(LIST_READERS.map((r) => r.id).sort()).toEqual(LIST_CARDS.map((c) => c.id).sort());
     expect(describe(LIST_CARDS, LIST_READERS, 'open', SEVEN).map((d) => d.card.id)).toEqual(SEVEN);
   });
   it('none is shown, so a build with no trial takes nothing', () => {
@@ -62,7 +65,7 @@ group('r297a 1: seven descriptions, none shown', () => {
       expect(c.url, c.id).toMatch(/^https:\/\//);
     }
   });
-  const rows = LIST_CARDS.flatMap((c) => rowSpecs(c).map((r) => ({ id: c.id + (r.key ? `-${r.key}` : ''), ...r })));
+  const rows = OWN.flatMap((c) => rowSpecs(c).map((r) => ({ id: c.id + (r.key ? `-${r.key}` : ''), ...r })));
   it('where each row stands: reply 11\'s table of sections and order', () => {
     const by = (s: string) => rows.filter((r) => r.section === s).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).map((r) => r.id);
     expect(by('life')).toEqual(['growth-form']);
@@ -99,7 +102,7 @@ group('r297a 1: seven descriptions, none shown', () => {
     for (const c of LIST_CARDS) expect(c.none, c.id).toBeUndefined();
   });
   it('each card\'s line in "Lists asked for this page": the name, and the words of the cases that need their own', () => {
-    expect(LIST_CARDS.map((c) => c.asked?.name)).toEqual(['Growth form · Taseski et al. 2019', 'Storage organ · Howard et al. 2019', 'Seed dormancy · Rosbakh et al. 2023', 'Recorded uses · GRIN Taxonomy', 'Flora e Funga do Brasil', 'Naturalised range · GloNAF 2.02', 'Indicator values · EIVE 1.0']);
+    expect(OWN.map((c) => c.asked?.name)).toEqual(['Growth form · Taseski et al. 2019', 'Storage organ · Howard et al. 2019', 'Seed dormancy · Rosbakh et al. 2023', 'Recorded uses · GRIN Taxonomy', 'Flora e Funga do Brasil', 'Naturalised range · GloNAF 2.02', 'Indicator values · EIVE 1.0']);
     expect(card('growth-form').asked!.quiet).toBe('listed as free-standing, which draws no line');
     expect(card('storage-organ').asked!.quiet).toBe('listed as a non-geophyte, which draws no line');
     expect(card('grin-uses').asked!.quiet).toBe('listed with uses that are not shown');
