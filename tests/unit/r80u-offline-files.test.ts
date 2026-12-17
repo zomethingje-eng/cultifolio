@@ -50,7 +50,8 @@ describe('r80u offline files', () => {
     expect(sw).toMatch(/OFFLINE_FILES = new Set\(\['\/favicon\.svg', '\/manifest\.webmanifest', '\/icon-192\.png', '\/maps\/land110\.svg', '\/maps\/land50\.svg'\]\)/);
     expect(sw).toMatch(/\/\\\.woff\$\/\.test\(p\)/);
     expect(sw).toMatch(/if \(request\.mode === 'navigate'\) \{\n\s+try \{\n\s+return await fetch\(request\);\n\s+\} catch \{\n\s+return \(await cache\.match\('\/offline'\)\) \?\? Response\.error\(\);/);
-    // Agent O's dev-only corpus server comes first (the merge, round eighty).
-    expect(readFileSync('vite.config.ts', 'utf8')).toMatch(/plugins: \[corpusOnDisk\(\), sveltekit\(\), offlineFiles\(\)\]/);
+    // Agent O's dev-only corpus server comes before the kit (the merge, round eighty); from round 299 the page plugins
+    // (the late parts' styles, shared with the unit tests' mount helper) come first of all.
+    expect(readFileSync('vite.config.ts', 'utf8')).toMatch(/plugins: \[\.\.\.pagePlugins\(\), corpusOnDisk\(\), sveltekit\(\), offlineFiles\(\)\]/);
   });
 });
