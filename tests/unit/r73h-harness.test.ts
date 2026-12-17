@@ -33,7 +33,7 @@ describe('the smoke tests run as four files, each in order (round seventy-three)
     for (const n of [1, 2, 3, 4]) expect(existsSync(join(dir, `smoke-${n}.spec.ts`)), `smoke-${n}.spec.ts`).toBe(true);
   });
   it('each runs the hooks smoke.spec.ts ran (the own pages, the Save trace, the warm-up)', () => {
-    for (const n of [1, 2, 3, 4]) expect(readFileSync(join(dir, `smoke-${n}.spec.ts`), 'utf8')).toMatch(/^smokeSetup\(\);$/m);
+    for (const n of [1, 2, 3, 4]) expect(readFileSync(join(dir, `smoke-${n}.spec.ts`), 'utf8')).toMatch(/^smokeSetup\(\);$/m); // source-text: not code, the browser specs under tests/e2e
   });
 });
 
