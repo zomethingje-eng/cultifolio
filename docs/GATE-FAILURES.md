@@ -130,3 +130,7 @@ Repeated causes and their guards:
   17 December 2026).
 - LOAD, a unit test's honest work past 20 s in a whole run (sync-engine's 501 batches): measured alone and in the whole
   run, then its own time of two to four times the worst, the reason beside it; r233a (round 233, 7 December 2026).
+- LATE PART'S FIRST EFFECTS ON THE PAGE'S FIRST PROPS (r127b 1 and r148b 1 on c976eca3, every engine): a part held by
+  Late.svelte ran its effects in flushSync() before it went live, so the year panel's opening lens, read once, read the
+  plants as none; it went live between hydrate() and flushSync(), the parts audited for reads once (round 299, 17
+  December 2026).
