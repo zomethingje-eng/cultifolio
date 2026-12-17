@@ -42,7 +42,7 @@
   import { readSearch } from '$lib/import/check';
   import SpeciesPicker from '$lib/ui/SpeciesPicker.svelte';
   import { setCrumb } from '$lib/ui/crumb.svelte';
-  import { entriesFor, sheetForNameOr, gbifNamedOr, isUnreached, searchCatalogue, type Unreached } from '$lib/ui/index.svelte';
+  import { entriesFor, sheetForNameOr, sheetInMemory, gbifNamedOr, isUnreached, searchCatalogue, type Unreached } from '$lib/ui/index.svelte';
   import { kindToSay, olderLead, recordedKind } from '$lib/ui/ref/older-kind';
   import { unreachedClause } from '$lib/ui/reach-words';
   import ReplacedNotes from '$lib/ui/ReplacedNotes.svelte';
@@ -252,6 +252,19 @@
   const speciesHref = $derived(dossier?.page ?? dossier?.slug ?? (a ? speciesSlug(a.taxonName) : ''));
   /** What the reference said about this plant's species: still being asked, could not be reached (a different fact from absent), not there, or read. */
   let ref = $state<'loading' | 'unreachable' | 'none' | 'ok'>('loading');
+  // Round 316: the page under the verbs waits for the sheet up to this long; a sheet later than this draws what it decides at
+  // the foot (`sheetLate`), so nothing arrives above a row a reader may be pressing. Measured on the live site on 17 December
+  // 2026 (ten reads each, from a wired line): /api/corpus, asked on every page load, 54 to 79 ms; a sheet bucket the edge
+  // had not kept 230 to 555 ms (p90 450), one it had 80 to 117 ms. Nine in ten first reads land inside 600 ms.
+  const SHEET_CEILING_MS = 600;
+  let sheetCeiling = $state(false);
+  let sheetLate = $state(false);
+  let sheetTimer: ReturnType<typeof setTimeout> | null = null;
+  const sheetHeld = $derived(ref === 'loading' && !sheetCeiling);
+  // Round 316 (D75): the rooms the page's top holds while the sheet is asked (the photograph offer's line, the "Species
+  // page" button's place) are kept for the visit once held, empty and unseen when the sheet fills them with nothing, so
+  // the verbs never move. Nothing is held where the sheet is already in memory or the device is offline.
+  let roomsHeld = $state(false);
   /** Why the reference gave no answer, so a refusal or a limit is said as one, never as silence (round sixty-seven; triage-66 S8, R45-11). */
   let refWhy = $state<Unreached | null>(null);
   /** The reason as a sentence's start, or null for no answer at all, which keeps its own words. */
@@ -357,6 +370,20 @@
     askedFor = want;
     const seq = ++asked;
     dossier = null; ref = 'loading'; foundBy = null; change = null;
+    // Round 316: a new species' sheet is waited for afresh; the ceiling's timer is this ask's.
+    if (sheetTimer) clearTimeout(sheetTimer);
+    // Nothing is waited for when there is nothing to wait for: the sheet already in this page's memory (it comes before the
+    // next paint, in its place); a device offline (the ask fails at once); or a hybrid with no space to compare, which can
+    // draw neither card (a notice its sheet may still bring then goes to the foot).
+    const noCards = kindOf(a) === 'hybrid' && !(a.locationId && collection.placeOf(a.locationId) && collection.conditions(a.locationId));
+    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    roomsHeld = !sheetInMemory(name) && !offline;
+    if (sheetInMemory(name)) { sheetCeiling = true; sheetLate = false; }
+    else if (offline || noCards) { sheetCeiling = true; sheetLate = true; }
+    else {
+      sheetCeiling = false; sheetLate = false;
+      sheetTimer = setTimeout(() => { if (seq !== asked) return; sheetCeiling = true; if (ref === 'loading') sheetLate = true; }, SHEET_CEILING_MS);
+    }
     const olderOf = a.olderOf ?? null;
     const recorded = recordedKind(a); // only where recorded for this `olderOf` (round eighty-seven, M1)
     (async () => {
@@ -557,10 +584,16 @@
    * and moved the card and the verb bar down by its height. Held where a hero is the likely answer: the grower shows the
    * reference's photographs, the plant has no photograph of its own, and it is not a hybrid (which has no sheet of its
    * own); 6,318 of the reference's 8,947 species (71 %) have a photograph. Where none comes (a species without one, a
-   * name the reference does not hold or could not be asked for, a picture that does not load), the held box goes and the
-   * card takes the small tile: the card and the bar move up by the hero's height, the rarer move.
+   * name the reference does not hold or could not be asked for, a picture that does not load), the room is kept for the
+   * visit with a line saying why (round 316, below): nothing under it moves.
    */
-  const heroHeld = $derived(!hasHero && !cover && prefs.referencePhotos && ref === 'loading' && asSpecies);
+  const heroHeld = $derived(!hasHero && !cover && prefs.referencePhotos && asSpecies && (ref === 'loading' || roomsHeld || !!speciesThumb));
+  /**
+   * Round 316 (D75): a hero room held, or a species photograph drawn, is kept for the visit when none comes or it fails to
+   * load: one muted line in the room says why, beside the hero's own "add your own" (rule 2: not reached is never "none").
+   * The card and the bar no longer move up by the hero's height.
+   */
+  const heroKeptWords = $derived(ref === 'loading' ? null : speciesThumb && thumbFailed ? 'The reference\u2019s photograph did not load' : ref === 'unreachable' ? 'The reference was not reached, so its photograph was not asked for' : ref === 'none' ? 'No species page under this name, so no reference photograph' : 'The reference has no photograph of this species');
   /** The first screen is laid out for a hero: one shown, or one's room held. */
   const heroRoom = $derived(hasHero || heroHeld);
   const offerWhat = $derived(compared ? 'the reference’s photograph of the species it is compared with' : 'the reference’s photograph of this species');
@@ -1241,7 +1274,7 @@
     </div>
   {:else if heroHeld}
     <!-- The hero's room while the sheet is asked, unseen and out of the accessibility tree (round seventy-nine; `heroHeld`). -->
-    <div class="hero sp hold" aria-hidden="true"></div>
+    {#if heroKeptWords}<div class="hero sp kept" id="hero-kept"><button class="cred" type="button" onclick={addOwnPhoto}>{heroKeptWords} · add your own</button><p class="spcred"></p></div>{:else}<div class="hero sp hold" aria-hidden="true"></div>{/if}
   {/if}
   <PhotoTimeline acc={id} onadd={addOwnPhoto} />
   <div class="idcard" class:flat={!heroRoom}>
@@ -1264,16 +1297,13 @@
         {#if a.locationId && collection.placeOf(a.locationId)}{' · '}at <a class="place" href="/places/{collection.placeOf(a.locationId)}">{collection.locationName(a.locationId)}</a>{:else if a.locationId}{' · '}<span class="place">its space was removed; no space now</span>{/if}
         <!-- An answer is said as an answer, a silence as a silence (rule 2; round sixty-two, the grower review's 9): "none" is the reference holding no such name; "not checked" is the reference not reached. -->
         <!-- A page found for the plant by its key or by the form's answer, said as how (round eighty-five; review-c C4, review-s S2, outside review A16a). -->
-        {#if asSpecies && ref === 'ok' && foundBy}{' · '}<span id="found-by">{foundBy.how === 'merged' ? 'Its page was merged into' : olderLead(foundBy.how === 'filed' ? null : foundBy.how)} <a href="/species/{speciesHref}"><SpeciesName name={foundBy.name} /></a></span> <button class="linkish tap" type="button" id="file-under-older" onclick={fileUnderOlder} aria-disabled={refiling}>File it under <SpeciesName name={foundBy.name} /></button>
-        {:else if asSpecies && ref === 'none' && olderLook?.state === 'older'}{' · '}<span id="older-name-of">{#if olderLook.via}A name below it, <SpeciesName name={olderLook.via} />, is an older name of{:else if olderLook.gbif}GBIF's name for{:else if olderLook.filed}The reference files it under{:else}An older name of{/if} {#if olderLook.slug}<a href="/species/{olderLook.slug}"><SpeciesName name={olderLook.name} /></a>{:else}<SpeciesName name={olderLook.name} />{/if}</span> <button class="linkish tap" type="button" id="file-under-older" onclick={fileUnderOlder} aria-disabled={refiling}>File it under <SpeciesName name={olderLook.name} /></button>
-        {:else if asSpecies && ref === 'none'}{' · '}<span id="name-not-in-reference">No species page under this name</span>{#if parseName(a.taxonName).epithet && !parseName(a.taxonName).qualifier}{#if olderLook?.state === 'asking'}{' '}<span class="muted" role="status">looking among older names…</span>{:else if olderLook?.state === 'none'}<span id="older-name-none" role="status">, nor is it an older name of one</span>{:else if olderLook?.state === 'unreached'}<span id="older-name-unreached" role="status">; the reference's search did not answer, so older names were not checked. <button class="linkish tap" type="button" onclick={lookOlder}>Try again</button></span>{:else}{' '}<button class="linkish tap" type="button" id="look-older" onclick={lookOlder} title="Sends this name to the reference's search, as the search box does">Is it an older name?</button>{/if}{/if}{:else if !a.taxonKey && asSpecies && ref === 'unreachable'}{' · '}<NotChecked inline what="Name" why={`${refused ?? 'The species reference could not be reached from here just now'}, so whether it holds this name is not known. It is asked again when this page opens.`} />{/if}
       </p>
       {#if kind === 'hybrid'}
         <p class="vern parentage">{#if parentLinks.length}{#each parentLinks as pl, i}{#if i}{' × '}{/if}{#if pl.slug}<a href="/species/{pl.slug}"><SpeciesName name={pl.name} /></a>{:else}<SpeciesName name={pl.name} />{/if}{/each}{:else}A hybrid; parentage not stated. <button class="linkish" type="button" onclick={startEdit}>Add it</button> if you know it.{#if hybridOfCultivar}{' '}Not a cross? <button class="linkish" type="button" id="file-as-cultivar" onclick={fileAsCultivar} aria-disabled={refiling}>File it as a cultivar, species not stated</button>.{/if}{/if}</p>
       {/if}
-      {#if !hasHero && speciesThumb && thumbFailed}<p class="vern muted">The reference's photograph did not load.</p>{/if}
-      <!-- While the sheet is asked the offer's line is held, so its arrival does not move the verb bar below (round seventy-eight). A species without a photograph gives the room back: the rarer move. -->
-      {#if !hasHero && dossier?.thumb && !prefs.referencePhotos}<RefPhotoOffer link what={offerWhat} />{:else if !hasHero && ref === 'loading' && asSpecies && !prefs.referencePhotos}<RefPhotoOffer hold what={offerWhat} />{/if}
+      {#if !hasHero && speciesThumb && thumbFailed && !heroHeld}<p class="vern muted">The reference's photograph did not load.</p>{/if}
+      <!-- While the sheet is asked the offer's line is held, so its arrival does not move the verb bar below (round seventy-eight). A species without a photograph keeps the room, empty, for the visit (round 316, D75): giving it back moved the verbs. -->
+      {#if !hasHero && dossier?.thumb && !prefs.referencePhotos}<RefPhotoOffer link what={offerWhat} />{:else if !hasHero && (ref === 'loading' || roomsHeld) && asSpecies && !prefs.referencePhotos}<RefPhotoOffer hold what={offerWhat} />{/if}
       {#if a.status !== 'growing' || collection.isDue(a)}
         <div class="pills">
           {#if a.status !== 'growing'}<span class="pill {a.status === 'dead' ? 'b' : ''}">{a.status}</span>{/if}
@@ -1354,7 +1384,7 @@
     </form>
   {/if}
 
-  {#if showPayoff && a}<AddedPayoff acc={id} locationId={a.locationId} habitat={payoffHabitat} phase={payoffState} slug={ref === 'ok' ? speciesHref : null} onclose={() => (payoffClosed = true)} />{/if}
+  <!-- Round 316 (D78): the payoff is drawn with the held part, first under the verbs (below). -->
   <!-- The four verbs a grower uses most, then the rest on request: a new plant's page is not the tracker's whole vocabulary. A plant that is dead or archived is not watered first: Log leads and Water waits behind More (round twenty-three, 19). -->
   <div class="quickbar">
     <!-- aria-disabled, not disabled, while it saves: a disabled button drops keyboard focus to the page (round sixty; the accessibility review, 1). -->
@@ -1364,7 +1394,7 @@
     <button class="btn" class:pri={a.status !== 'growing'} onclick={() => quick('note')}>Record…</button>
     <!-- Round 274b (UX-5 6.2, board 29): the species page is the row's last action, after the three verbs (it stood in the
          card's corner beside "···"); while the sheet is asked its room is held at the row's end, where it moves nothing. -->
-    {#if asSpecies && ref === 'ok'}<a class="btn" href="/species/{speciesHref}" id="species-link">{#if compared}Compare: <SpeciesName name={compared} />{:else}Species page{/if}</a>{:else if asSpecies && ref === 'loading'}<span class="btn skelbtn" aria-hidden="true">Species page</span>{/if}
+    {#if asSpecies && ref === 'ok'}<a class="btn" href="/species/{speciesHref}" id="species-link">{#if compared}Compare: <SpeciesName name={compared} />{:else}Species page{/if}</a>{:else if asSpecies && (ref === 'loading' || roomsHeld)}<span class="btn skelbtn" aria-hidden="true">{#if compared}Compare: <SpeciesName name={compared} />{:else}Species page{/if}</span>{/if}
     <!-- Round 125 (MYPLANTS 31): Water and Record… lead; Move, Edit, Label and the rest are in the "···" menu, the kinds in Record…'s grid. -->
     {#if a.status === 'growing'}{#if confirmArchive}<span class="confirmrow"><span class="small muted" id="archive-why">Still yours, not growing (resting, or lent out): it comes off the growing list and can be marked growing again.</span><button class="btn" id="status-toggle" onclick={() => { confirmArchive = false; setStatus('archived'); }}>Yes, archive</button><button class="btn" type="button" onclick={() => (confirmArchive = false)}>Keep</button></span>{/if}{:else if a.status === 'archived'}<button class="btn" id="status-toggle" onclick={() => setStatus('growing')}>Mark growing</button>{/if}
   </div>
@@ -1456,6 +1486,24 @@
     </div>
   {/if}
 
+  <!-- Round 316 (a gate retry, run 50143874565): what the species sheet decides (the name notices, the compare card, the
+       month card, and the habitat fold's lines) came above the Log and the rows under it, and moved a row while it was
+       pressed. The part from here down is drawn once the sheet has answered, or at a ceiling of SHEET_CEILING_MS; a sheet
+       answering after the ceiling draws its blocks at the foot of the page, under every row, for this visit. -->
+  {#if sheetHeld}
+  <p class="small muted" id="sheet-wait" role="status">Reading the species sheet…</p>
+  {:else}
+  {#snippet sheetNotices()}
+  <!-- Round 316 (D77): the sheet's words about the name (no page under it and the older-name lookup, the page found by
+       another name, not reached) stood in the line under the name, where at 390 px they wrapped it and moved the verbs;
+       here, first of the notices, held with them. The line under the name holds only what the device knows. -->
+  {#if asSpecies && ((ref === 'ok' && foundBy) || ref === 'none' || (!a.taxonKey && ref === 'unreachable'))}
+  <p class="nameref" id="name-ref">
+        {#if asSpecies && ref === 'ok' && foundBy}<span id="found-by">{foundBy.how === 'merged' ? 'Its page was merged into' : olderLead(foundBy.how === 'filed' ? null : foundBy.how)} <a href="/species/{speciesHref}"><SpeciesName name={foundBy.name} /></a></span> <button class="linkish tap" type="button" id="file-under-older" onclick={fileUnderOlder} aria-disabled={refiling}>File it under <SpeciesName name={foundBy.name} /></button>
+        {:else if asSpecies && ref === 'none' && olderLook?.state === 'older'}<span id="older-name-of">{#if olderLook.via}A name below it, <SpeciesName name={olderLook.via} />, is an older name of{:else if olderLook.gbif}GBIF's name for{:else if olderLook.filed}The reference files it under{:else}An older name of{/if} {#if olderLook.slug}<a href="/species/{olderLook.slug}"><SpeciesName name={olderLook.name} /></a>{:else}<SpeciesName name={olderLook.name} />{/if}</span> <button class="linkish tap" type="button" id="file-under-older" onclick={fileUnderOlder} aria-disabled={refiling}>File it under <SpeciesName name={olderLook.name} /></button>
+        {:else if asSpecies && ref === 'none'}<span id="name-not-in-reference">No species page under this name</span>{#if parseName(a.taxonName).epithet && !parseName(a.taxonName).qualifier}{#if olderLook?.state === 'asking'}{' '}<span class="muted" role="status">looking among older names…</span>{:else if olderLook?.state === 'none'}<span id="older-name-none" role="status">, nor is it an older name of one</span>{:else if olderLook?.state === 'unreached'}<span id="older-name-unreached" role="status">; the reference's search did not answer, so older names were not checked. <button class="linkish tap" type="button" onclick={lookOlder}>Try again</button></span>{:else}{' '}<button class="linkish tap" type="button" id="look-older" onclick={lookOlder} title="Sends this name to the reference's search, as the search box does">Is it an older name?</button>{/if}{/if}{:else if !a.taxonKey && asSpecies && ref === 'unreachable'}<NotChecked inline what="Name" why={`${refused ?? 'The species reference could not be reached from here just now'}, so whether it holds this name is not known. It is asked again when this page opens.`} />{/if}
+  </p>
+  {/if}
   <!-- Round 280 (the layout-shift audit, 8): what the species sheet says of this plant's name and key arrives with the
        sheet; drawn here, under the card and the verb bar, its arrival moves neither. -->
   {#if a && keyDiffers && !PAGE_IN_DEMO}
@@ -1463,7 +1511,7 @@
   {/if}
   {#if a && change && !changeKept && !PAGE_IN_DEMO}
     <!-- Round 145 (GROWERS 44 a): Kew's name for this plant changed, said once with the two answers; nothing happens until one
-         is pressed, and the name as received stays on the plant either way. Kept, the line under the name still says it. -->
+         is pressed, and the name as received stays on the plant either way. Kept, the name's line among these notices still says it (round 316). -->
     <div class="notice namechange" id="name-change" role="status">
       <p>Kew now accepts <SpeciesName name={change.from} /> as <SpeciesName name={change.to} /> (Kew's file of {KEW_DAY}).</p>
       <div class="ncbtns"><button class="btn pri" type="button" id="name-use" onclick={fileUnderOlder} aria-disabled={refiling}>Use the accepted name</button><button class="btn" type="button" id="name-keep" onclick={keepName}>Keep the name on my label</button></div>
@@ -1477,16 +1525,8 @@
     <div class="notice" id="key-no-page">{keylessPlantNotice(dossier, a.taxonName, a.taxonKey)}</div>
   {/if}
 
-  <!-- The plant's own figures under the actions; then the log, the photographs, and the habitat comparison folded at the foot: on a phone the climate cards stood between the verbs and the log (round fifty-eight; the grower review). -->
-  {#if (a.status === 'growing' || (a.status !== 'dead' && collection.lastWatered(id))) || events.some((e) => e.t === 'audit') || lastMeasure}
-  <div class="cards">
-    {#if a.status === 'growing' || (a.status !== 'dead' && collection.lastWatered(id))}<div class="card"><div class="lab">Since watered</div><div class="val">{sinceWater === 0 ? 'today' : (sinceWater ?? '–')}{#if sinceWater}<span class="u"> d</span>{/if}</div><div class="sub">{sinceWater == null && collection.wateringAhead(id) ? `watering dated ${collection.wateringAhead(id)}, ahead of today` : sinceWater == null ? `no watering recorded${careDays === 0 ? ' yet; added today' : ` in the ${careDays} ${careDays === 1 ? 'day' : 'days'} since it was added`}` : `last ${collection.lastWatered(id)}`}{#if collection.wateringGap(id)}<span class="avg" id="water-avg">{'\u00a0· '}you average {collection.wateringGap(id)}{'\u00a0'}d</span><!-- round 256 (93.9.3): the "·" kept with the date before it; a phone wrapped the line at that space and read "25· you" -->{/if}</div></div>{/if}
-    {#if events.some((e) => e.t === 'audit')}<div class="card"><div class="lab">Last seen</div><div class="val">{seen == null ? '–' : seen}<span class="u">{seen == null ? '' : ' d'}</span></div><div class="sub">{#if collection.missedAt(id)}not seen at the audit of <span class="date">{collection.missedAt(id)}</span>;{' '}{/if}last logged <span class="date">{collection.lastSeen(id)}</span></div></div>{/if}
-    {#if !lastMeasure && a.status === 'growing'}<div class="card measureit"><div class="lab">Size</div><button class="linkish" type="button" id="measure-it" onclick={() => quick('measure')}>Measure it</button></div>{/if}
-    {#if lastMeasure}<div class="card"><div class="lab">{sizeKey ? (MEASURES.find((m) => m.k === sizeKey)?.label ?? 'Size') : 'Size'}</div><div class="val">{sizeKey && lastMeasure ? (MEASURES.find((m) => m.k === sizeKey)?.unit ? lenN(lastMeasure.measures![sizeKey]) : lastMeasure.measures![sizeKey]) : '–'}<span class="u">{sizeKey && MEASURES.find((m) => m.k === sizeKey)?.unit ? ' ' + lu : ''}</span></div>{#if growth != null}<div class="gauge"><i style="width: {Math.min(100, Math.max(8, (growth / Math.max(1, lastMeasure!.measures![sizeKey!])) * 100))}%"></i></div>{/if}<div class="sub">{growth != null ? `${growth >= 0 ? '+' : ''}${MEASURES.find((m) => m.k === sizeKey)?.unit ? len(growth) : growth} since ${firstMeasure!.d}` : `measured ${lastMeasure.d}`}</div></div>{/if}
-  </div>
-  {/if}
-
+  {/snippet}
+  {#snippet sheetCards()}
   <!-- "On <space>, against its habitat" (round 130; MYPLANTS 31, item 5): the lens for this plant's space, open, under its
        figures; the fold of rounds fifty-eight to 129 is its "how", with every figure and source it held. -->
   {#if a.locationId && collection.placeOf(a.locationId) && cond && dossier?.climate.status === 'ok'}
@@ -1506,6 +1546,26 @@
       <p class="small muted">CHELSA V2.1, 1981–2010, the median month across the habitat's grid cells. <a class="tap" href="/species/{speciesHref}#year-readout">Its year at the habitat</a></p>
     </section>
   {/if}
+  {/snippet}
+  <!-- Round 316 (D78): the payoff of a plant just added, first under the verbs, drawn once the sheet has answered (its own
+       "Reading…" line dropped). Where the sheet comes after the ceiling, a one-line room of fixed height stands here and the
+       payoff goes to the foot with the other blocks: the room says the sheet is being read, then links the payoff. -->
+  {#if showPayoff && a}
+    {#if !sheetLate}{#if ref !== 'loading'}<AddedPayoff acc={id} locationId={a.locationId} habitat={payoffHabitat} phase={payoffState} slug={ref === 'ok' ? speciesHref : null} onclose={() => (payoffClosed = true)} />{/if}
+    {:else}<p class="payroom" id="payoff-room">{#if ref === 'loading'}<span role="status">Reading the species sheet…</span>{:else}<a href="#payoff">Against its habitat: at the foot of this page</a>{/if}</p>{/if}
+  {/if}
+  {#if !sheetLate}{@render sheetNotices()}{/if}
+  <!-- The plant's own figures under the actions; then the log, the photographs, and the habitat comparison folded at the foot: on a phone the climate cards stood between the verbs and the log (round fifty-eight; the grower review). -->
+  {#if (a.status === 'growing' || (a.status !== 'dead' && collection.lastWatered(id))) || events.some((e) => e.t === 'audit') || lastMeasure}
+  <div class="cards">
+    {#if a.status === 'growing' || (a.status !== 'dead' && collection.lastWatered(id))}<div class="card"><div class="lab">Since watered</div><div class="val">{sinceWater === 0 ? 'today' : (sinceWater ?? '–')}{#if sinceWater}<span class="u"> d</span>{/if}</div><div class="sub">{sinceWater == null && collection.wateringAhead(id) ? `watering dated ${collection.wateringAhead(id)}, ahead of today` : sinceWater == null ? `no watering recorded${careDays === 0 ? ' yet; added today' : ` in the ${careDays} ${careDays === 1 ? 'day' : 'days'} since it was added`}` : `last ${collection.lastWatered(id)}`}{#if collection.wateringGap(id)}<span class="avg" id="water-avg">{'\u00a0· '}you average {collection.wateringGap(id)}{'\u00a0'}d</span><!-- round 256 (93.9.3): the "·" kept with the date before it; a phone wrapped the line at that space and read "25· you" -->{/if}</div></div>{/if}
+    {#if events.some((e) => e.t === 'audit')}<div class="card"><div class="lab">Last seen</div><div class="val">{seen == null ? '–' : seen}<span class="u">{seen == null ? '' : ' d'}</span></div><div class="sub">{#if collection.missedAt(id)}not seen at the audit of <span class="date">{collection.missedAt(id)}</span>;{' '}{/if}last logged <span class="date">{collection.lastSeen(id)}</span></div></div>{/if}
+    {#if !lastMeasure && a.status === 'growing'}<div class="card measureit"><div class="lab">Size</div><button class="linkish" type="button" id="measure-it" onclick={() => quick('measure')}>Measure it</button></div>{/if}
+    {#if lastMeasure}<div class="card"><div class="lab">{sizeKey ? (MEASURES.find((m) => m.k === sizeKey)?.label ?? 'Size') : 'Size'}</div><div class="val">{sizeKey && lastMeasure ? (MEASURES.find((m) => m.k === sizeKey)?.unit ? lenN(lastMeasure.measures![sizeKey]) : lastMeasure.measures![sizeKey]) : '–'}<span class="u">{sizeKey && MEASURES.find((m) => m.k === sizeKey)?.unit ? ' ' + lu : ''}</span></div>{#if growth != null}<div class="gauge"><i style="width: {Math.min(100, Math.max(8, (growth / Math.max(1, lastMeasure!.measures![sizeKey!])) * 100))}%"></i></div>{/if}<div class="sub">{growth != null ? `${growth >= 0 ? '+' : ''}${MEASURES.find((m) => m.k === sizeKey)?.unit ? len(growth) : growth} since ${firstMeasure!.d}` : `measured ${lastMeasure.d}`}</div></div>{/if}
+  </div>
+  {/if}
+
+  {#if !sheetLate}{@render sheetCards()}{/if}
   <details class="hab" id="habitat">
     <summary class="secrule"><h2>{#if compared}How it compares: <SpeciesName name={compared} />'s habitat and this space{:else}How it compares: the habitat and this space{/if}</h2><div class="line"></div><span class="n">{a.locationId && collection.placeOf(a.locationId) ? collection.locationName(a.locationId) : ''}</span></summary>
     <div class="cards">
@@ -1749,6 +1809,8 @@
       <span><button class="btn danger" onclick={remove}>Yes, remove {accNo(a)}</button> <button class="btn" onclick={() => (confirmRemove = false)}>Keep</button></span>
     </div>
   {/if}
+  {#if sheetLate}{#if showPayoff && a && ref !== 'loading'}<AddedPayoff acc={id} locationId={a.locationId} habitat={payoffHabitat} phase={payoffState} slug={ref === 'ok' ? speciesHref : null} onclose={() => (payoffClosed = true)} />{/if}{@render sheetNotices()}{@render sheetCards()}{/if}
+  {/if}
   {#if lightbox != null && photos.length}
     <Lightbox {photos} bind:index={lightbox} acc={id} onclose={() => (lightbox = null)} />
   {/if}
@@ -1772,6 +1834,10 @@
   .idcard.flat .who { flex-basis: 260px; }
   .vern .kind { font-family: var(--ui); font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--cool); }
   .vern .place { font-weight: 600; color: var(--ink); }
+  /* Round 316: the sheet's words about the name, first of the held notices, in the name line's voice. */
+  .nameref { font-size: var(--fs-md); color: var(--ink2); margin: 0 0 10px; }
+  /* Round 316 (D78): one line whatever it says, at every width. */
+  .payroom { margin: 0 0 10px; height: 1.5em; line-height: 1.5em; font-size: var(--fs-sm); color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .idcard .pills:empty { display: none; }
   .cardmenu { position: relative; }
   .cardmenu .dots { font-weight: 700; letter-spacing: 0.1em; padding-left: 12px; padding-right: 12px; }
@@ -1913,6 +1979,10 @@
   .hero.sp:not(.hold) { background: transparent; border-radius: 0; overflow: visible; }
   .hero.sp .spthumb { border-radius: var(--r-card, var(--r)); background: var(--sunk); }
   .hero.sp .cred { top: auto; bottom: 32px; } /* on the photograph's foot, above the credit's line */
+  /* Round 316: the kept room, its line muted and centred, the button the photograph's credit is. */
+  .hero.kept { display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .hero.kept .cred { position: static; max-width: 90%; text-align: center; color: var(--ink3); background: transparent; }
+  .hero.kept .spcred { position: absolute; bottom: 0; }
   .monthcard { margin: 14px 0; padding: 14px 16px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--field); }
   .monthcard h2 { margin: 0; font-size: var(--fs-lg); }
   .monthcard .mline { margin: 2px 0 10px; color: var(--ink2); }
