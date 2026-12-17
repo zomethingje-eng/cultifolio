@@ -91,14 +91,17 @@ describe('r291d 2: with the fixture\'s read, a page that takes nothing is equal 
 });
 
 describe('r291d 3: the comparison sees a source where one is drawn', () => {
+  // Round 305: the wild line is a value of its own, `wildRows` (drawn after "Introduced in"), and `ecoHtml` is the
+  // ecoregion's markup alone again, as round 277 wrote it.
   it('the page that takes its facts differs in the two places only, the ecoregion\'s markup first', async () => {
     const none = await page('hesperocyparis-lusitanica', 'none'), read = await page('hesperocyparis-lusitanica', 'fixture');
     expect(read.json).not.toBe(none.json);
     const was = asRound277(read.data.d);
     expect(read.data.ecoRow!.startsWith(was.ecoRow ?? '')).toBe(true);
-    expect(read.data.ecoHtml!.startsWith(was.ecoHtml ?? '')).toBe(true);
+    expect(read.data.ecoHtml).toBe(was.ecoHtml);
     expect(read.data.ecoRow).toContain('id="ls-test-dormancy"');
-    expect(read.data.ecoHtml).toContain('id="ls-test-naturalised"');
-    expect(JSON.stringify({ ...read.data, ecoRow: none.data.ecoRow, ecoHtml: none.data.ecoHtml })).toBe(none.json);
+    expect(read.data.wildRows).toContain('id="ls-test-naturalised"');
+    const { wildRows: _w, ...rest } = read.data;
+    expect(JSON.stringify({ ...rest, ecoRow: none.data.ecoRow })).toBe(none.json);
   });
 });

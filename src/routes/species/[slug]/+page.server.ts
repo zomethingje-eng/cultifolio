@@ -29,7 +29,8 @@ import { unitName } from '$core/regions';
 import { drawOnce } from '$lib/server/drawn';
 import { getRedList } from '$lib/server/redlist';
 import { getLists } from '$lib/server/lists';
-import { listsHtml } from '$dossier/lists';
+import { listSpots } from '$dossier/lists';
+import { groundPhotoHtml, groundPhotoOf } from '$lib/ui/ref/ground-photo';
 import { redListView, redListHtml } from '$dossier/redlist';
 import { typeWords, typeHtml } from '$dossier/type-specimen';
 import { ecoregionView, type EcoregionTable } from '$dossier/ecoregion-view';
@@ -382,9 +383,25 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   // TDWG's table names it; a name it does not stands unlinked. Worked out here, so the page does not carry the table.
   const regionSlugs: Record<string, string> = {};
   for (const r of d.distribution?.native ?? []) { const code = regionOfOrigin(r.name); const x = code ? regionOf(code) : undefined; if (x) regionSlugs[r.name] = x.slug; }
-  const listRows = listsHtml(lists);
+  // Round 305 (the reviewer's reply 11; round 297's interface, a92ef4f3): every spot a list source can be drawn in, as
+  // lists.ts draws it (`listSpots`); the page knows no source. A spot lists.ts leaves empty adds no key here, so a page
+  // that takes no source is served the same data as before and draws nothing where the spot would be. lists.ts decides
+  // whether "What it grows on" is drawn (null: no section and no index row), from its kinds and, by its switch
+  // (GROUND_PHOTO_ALONE), whether a photograph alone opens it; the page draws only the photograph at its head.
+  const photo = groundPhotoOf(d);
+  const spot = listSpots(lists, { lifeform: d.distribution.kew?.lifeform?.trim() || null, wildPhoto: !!photo });
+  const listRows = { what: spot.what, wild: spot.wild };
+  const spots = {
+    ...(spot.life ? { lifeRow: spot.life } : {}),
+    ...(spot.traits ? { traitRows: spot.traits } : {}),
+    ...(spot.cold ? { coldLine: spot.cold } : {}),
+    ...(spot.names ? { namesRow: spot.names } : {}),
+    ...(spot.asked ? { askedHtml: spot.asked } : {}),
+    ...(spot.ground ? { ground: { html: (photo ? groundPhotoHtml(d) : '') + (spot.ground.html ? `<div class="glines">${spot.ground.html}</div>` : '') + spot.ground.foot, photo: !!photo, closed: spot.ground.closed, index: spot.ground.index } } : {})
+  };
   const rlv = redListView(redList, { prediction: d.risk?.status === 'ok', cites: !!d.cites && ['ok', 'none', 'undecided'].includes(d.cites.status) });
   return {
+    ...spots,
     regionSlugs,
     growers,
     /** Round 276: the page's IUCN Red List entry (the category, the year, the link; never in the dossier or JSON-LD). */
@@ -395,9 +412,12 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
     elsewhereHead: publishedHtml(elsewhereView(d).published) + (typeHtml(typeWords(d.type, d.name.scientific)) ?? ''),
     /** Round 277: the fact list's row and the line, as markup (every word escaped there); null without a tally. */
     /** Round 291: the list sources' rows ride in the same two places, after the ecoregion's: a row of "What it is" and a
-     *  line of "Where it grows wild", each drawn here (`listsHtml`), so a source adds nothing to the page's script. */
+     *  line of "Where it grows wild", each drawn here (`listSpots`), so a source adds nothing to the page's script. */
     ecoRow: (eco ? ecoregionRowHtml(ecoregionRow(eco)) : '') + listRows.what || null,
-    ecoHtml: (eco ? ecoregionHtml(ecoregionWords(eco)) : '') + listRows.wild || null,
+    ecoHtml: eco ? ecoregionHtml(ecoregionWords(eco)) : null,
+    /** Round 305: the list sources' lines of "Where it grows wild", after "Introduced in" (the reviewer's reply 11, part
+     *  1); with the ecoregion's line until then. No key where there are none. */
+    ...(listRows.wild ? { wildRows: listRows.wild } : {}),
     viaPage: viaEntry ? { slug: viaEntry.slug, name: viaEntry.name } : null,
     /** The pages GBIF files this page's names under, when it reads no key for that reason (round eighty). */
     heldUnder,

@@ -1,0 +1,10 @@
+/*
+ * The list sources' rows on a species page (round 297's interface; the reviewer's reply 11 of 17 December 2026): the
+ * classes lists.ts draws (ls-row, ls-lab, ls-cr, ls-fig, ls-asked, ls-c, ls-f), styled here and nowhere else: not in
+ * theme.css (r268b's global list) and not in the species page's scoped styles. Made empty in round 305, which imports
+ * it from the species page; the DATA-1 session fills it in round 297.
+ *
+ * "How cold it gets"'s line holds both units (ls-c and ls-f); its wrapper carries the reader's unit as
+ * `data-units="metric"` or `data-units="us"` (src/routes/species/[slug]/+page.svelte, `.spotcold`), set on the server
+ * from the reader's cookie as the four figures are.
+ */
