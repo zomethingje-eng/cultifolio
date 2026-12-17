@@ -38,11 +38,14 @@ function record(sels: string[]): void {
   const frame = () => {
     if (rec.stop) return;
     rec.frames++;
+    // One time for the frame (round 269c): each move's own clock let two moves of one frame differ by a millisecond, and a
+    // test that reads a move against another of the same frame (r269b 1) took them for two frames.
+    const at = Math.round(performance.now() - t0);
     for (const sel of sels) {
       const p = read(sel);
       const had = rec.last.get(sel);
       // A move counts where a reader sees it: on the screen before or after (the Layout Instability API's rule too).
-      if (p && had && (had.top !== p.top || had.left !== p.left) && (had.seen || p.seen)) rec.moves.push({ sel, at: Math.round(performance.now() - t0), from: had, to: p });
+      if (p && had && (had.top !== p.top || had.left !== p.left) && (had.seen || p.seen)) rec.moves.push({ sel, at, from: had, to: p });
       if (p) rec.last.set(sel, p);
     }
     requestAnimationFrame(frame);
