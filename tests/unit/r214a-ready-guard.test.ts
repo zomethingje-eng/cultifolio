@@ -31,8 +31,9 @@ const READ = /\.(textContent|innerText|innerHTML|inputValue|getAttribute|boundin
 const WAIT = /ready\(|data-ready|html\[data-/;
 const JS_OFF = /javaScriptEnabled:\s*false/;
 /** A goto marked so acts before the start on purpose: a page with JavaScript off made by a helper, or a test of the
- *  fallbacks themselves (r214b). */
-const ON_PURPOSE = /\/\/ (JavaScript off|before the start|the server's HTML), on purpose/;
+ *  fallbacks themselves (r214b); or, from round 299, a page whose late parts' code a test holds back on purpose, the page
+ *  started and its ready mark waiting for them (r299a). */
+const ON_PURPOSE = /\/\/ (JavaScript off|before the start|the server's HTML|the late parts held), on purpose/;
 const TEST_START = /^\s*test(\.\w+)?\(/;
 
 /** The lines (1-based, "goto->action") where a goto is followed by an action (or, with 'read', a read that does not
