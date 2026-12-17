@@ -23,6 +23,8 @@ import type { Report } from '$lib/growers/report';
 import { pairSide, pairHref, FRONT_PAIR } from '$lib/ui/front-pair';
 import { examplePreview, previewOf } from '$lib/ui/front-plants';
 import { frontPhotoOf, leadPhotoOf } from '$lib/ui/ref/lead-figure';
+import { pageWanted } from '$dossier/img-wanted';
+import { imgUrl } from '$core/img';
 import { sixPropsOf } from '$lib/ui/ref/six-props';
 import { sixAnswers } from '$lib/ui/ref/six-answers';
 import { yearLowsOf } from '$lib/ui/ref/cold-words';
@@ -197,6 +199,15 @@ describe('r271a 4: the front page\'s photographs prefer the wild, a pinned one f
   it('a wild pick is asked as its plain copy, never a q80 copy made only for the page\'s own lead', () => {
     const f = frontPhotoOf(rec([garden, wildWide]))!;
     expect(f.src).not.toMatch(/\/q80\//);
+  });
+  it('the copy a wild pick asks is one the copy step makes for its page (pageWanted), on the fixtures\' records too', () => {
+    // r109a counts the places that ask a photograph at a size; this one asks an address pageWanted already holds (every
+    // showable photograph's own thumb). Over a 4,825-page sample of the corpus, 2,634 wild picks, every one held.
+    const recs = [rec([garden, wildSmall, wildUpright, wildWide, wildSecond]), JSON.parse(readFileSync('fixtures/dossiers/s/v3/k2735933.json', 'utf8'))];
+    for (const d of recs) {
+      const f = frontPhotoOf(d)!;
+      expect(pageWanted(d).map(imgUrl)).toContain(f.src);
+    }
   });
   it('Welwitschia mirabilis\'s pinned photograph is in its record', () => {
     // the pin is the server's (src/routes/+page.server.ts, FRONT_PIN); its record on disk when there is one

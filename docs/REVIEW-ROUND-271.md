@@ -168,6 +168,10 @@ carries none of the front page's code; with 7.6's words it is 287,876 B, 9,084 B
   WebKit phone, 42 passed, 2 skipped (r67h at 320, 390 and 430 px; r271b 8 among them). r271a 4 (the wild rule, the
   pin, the fall-back to the page's lead, the plain copy) and r271b 8 (a copy answering 404 is the placeholder) new;
   r271b 3 reads that the hero's credit does not say cultivation where a wild photograph exists.
+  The push's own unit run refused it: r109a counts the places that ask a photograph at a size, and the wild pick is a
+  new one (15 calls of photoAt on the train's tip, where round 274 took one away, not 14). The address it asks is the photograph's own thumb, which pageWanted already
+  copies: over a 4,825-page sample of the corpus, 2,634 wild picks, every one held. r109a's count is 15, and r271a 4
+  holds the rule (a pick's address is among its page's copies).
   r194b 1 reads the front page's mark as the wild one's ("Not marked cultivated (iNaturalist)."). The round's changed
   specs in Chromium desktop and phone (19 files): 193 passed, 1 skipped, 2 failed (r194b 1's old mark), then r194b 5 of
   5.
