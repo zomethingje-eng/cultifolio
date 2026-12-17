@@ -1,0 +1,145 @@
+# The trial of the gate on Windows (round 302, 17 December 2026). The gate of record runs on Linux (gate.yml); what only
+# Windows shows (its fonts, its form controls) has been read on the owner's PC: the smoke tier before each deploy and the
+# full suite for a round that touches fonts, form controls or focus (D17), 2 h 46 on 17 December and only while nothing
+# else runs there. This workflow runs the same suite, sharded the same way and as strict, on GitHub's standard Windows
+# runners (a public repository: no cost, no larger runner, no secret), so the same commit can be read on the PC and here.
+# It decides nothing yet: it runs only on branches named wintrial-* and by hand, and no deploy reads it. Two commits
+# read alike on both, and the owner decides whether it takes the PC gate's place.
+#
+# What differs from gate.yml, and why:
+# - the clock: a browser on Windows reads the system's zone, not TZ, so the runner is set to the PC's zone;
+# - tar: Windows' own tar (bsdtar) reads zips, as the tests need; a shell step started from Git Bash would find GNU tar
+#   first, so a folder holding only Windows' tar is put first on the path;
+# - the unit tests run here too (the PC's smoke tier runs them on Windows).
+name: gate-windows
+
+on:
+  push:
+    branches: ['wintrial-*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gate-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shard:
+    name: win ${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.of }}
+    runs-on: windows-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { project: chromium, engine: chromium, browsers: '', shard: 1, of: 4 }
+          - { project: chromium, engine: chromium, browsers: '', shard: 2, of: 4 }
+          - { project: chromium, engine: chromium, browsers: '', shard: 3, of: 4 }
+          - { project: chromium, engine: chromium, browsers: '', shard: 4, of: 4 }
+          - { project: phone, engine: chromium, browsers: '', shard: 1, of: 2 }
+          - { project: phone, engine: chromium, browsers: '', shard: 2, of: 2 }
+          - { project: files, engine: chromium, browsers: '', shard: 1, of: 1 }
+          - { project: webkit, engine: webkit, browsers: webkit, shard: 1, of: 4 }
+          - { project: webkit, engine: webkit, browsers: webkit, shard: 2, of: 4 }
+          - { project: webkit, engine: webkit, browsers: webkit, shard: 3, of: 4 }
+          - { project: webkit, engine: webkit, browsers: webkit, shard: 4, of: 4 }
+          - { project: phone-webkit, engine: webkit, browsers: phone-webkit, shard: 1, of: 2 }
+          - { project: phone-webkit, engine: webkit, browsers: phone-webkit, shard: 2, of: 2 }
+          - { project: firefox, engine: firefox, browsers: firefox, shard: 1, of: 3 }
+          - { project: firefox, engine: firefox, browsers: firefox, shard: 2, of: 3 }
+          - { project: firefox, engine: firefox, browsers: firefox, shard: 3, of: 3 }
+    env:
+      TZ: America/New_York
+      PW_BROWSERS: ${{ matrix.browsers }}
+      # The PC's own counts (CLAUDE.md, the working method): WebKit and Firefox one at a time.
+      PW_WORKERS: '2'
+      PW_WEBKIT_WORKERS: '1'
+      PW_FIREFOX_WORKERS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: The PC's zone, and Windows' own tar first on the path
+        shell: pwsh
+        run: |
+          tzutil /s "Eastern Standard Time"
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\wintar" | Out-Null
+          Copy-Item "$env:SystemRoot\System32\tar.exe" "$env:RUNNER_TEMP\wintar\tar.exe"
+          "$env:RUNNER_TEMP\wintar" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          "the zone: $(tzutil /g); Windows: $([System.Environment]::OSVersion.VersionString)"
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: npx svelte-kit sync
+      - name: Which tar, and the faces this Windows holds
+        shell: bash
+        run: |
+          command -v tar; tar --version | head -1
+          powershell -NoProfile -Command "(New-Object System.Drawing.Text.InstalledFontCollection).Families | Where-Object { \$_.Name -match 'Segoe|Arial|Georgia|Times|Consolas|Cambria' } | ForEach-Object { \$_.Name }" | tr '\r\n' ' ' || true
+      - name: The suite, strict (${{ matrix.project }}, shard ${{ matrix.shard }} of ${{ matrix.of }})
+        shell: bash
+        run: |
+          set -o pipefail
+          npx playwright test --project=${{ matrix.project }} --shard=${{ matrix.shard }}/${{ matrix.of }} --fail-on-flaky-tests --reporter=github,line 2>&1 | tee suite.log
+      - name: Say why, where anyone can read it
+        if: failure()
+        shell: bash
+        run: |
+          tail -n 400 suite.log 2>/dev/null | sed -e 's/\x1b\[[0-9;]*m//g' \
+            | grep -v -E '\[vite-plugin-svelte\]|svelte\.dev/e/|^\[WebServer\] +[0-9]+: |^\[WebServer\] +\^|^\[WebServer\] *$|PLUGIN_TIMINGS|The slowest callbacks' \
+            | tail -n 60 | tail -c 3500 | sed -e 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}' > tail.txt || true
+          echo "::error title=win ${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.of }}: the last lines::$(cat tail.txt)"
+      - name: The measurements, where anyone can read them
+        if: always()
+        shell: bash
+        run: |
+          for f in test-results/notice-*.txt; do [ -f "$f" ] || continue; echo "::notice title=$(basename "$f" .txt)::$(sed -e 's/%/%25/g' "$f" | awk 'BEGIN{ORS="%0A"} {print}')"; done
+      - name: Keep a failed shard's results (7 days)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: win-failed-${{ matrix.project }}-${{ matrix.shard }}
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # The unit tests on Windows, as the PC's smoke tier runs them.
+  unit:
+    name: win unit
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      TZ: America/New_York
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: The PC's zone, and Windows' own tar first on the path
+        shell: pwsh
+        run: |
+          tzutil /s "Eastern Standard Time"
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\wintar" | Out-Null
+          Copy-Item "$env:SystemRoot\System32\tar.exe" "$env:RUNNER_TEMP\wintar\tar.exe"
+          "$env:RUNNER_TEMP\wintar" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx svelte-kit sync
+      - name: The unit tests
+        shell: pwsh
+        run: npm test
+
+  gate-windows:
+    needs: [shard, unit]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every shard passed
+        run: |
+          if [ "${{ needs.shard.result }}" != "success" ] || [ "${{ needs.unit.result }}" != "success" ]; then echo "gate-windows: not passed (shards ${{ needs.shard.result }}, unit ${{ needs.unit.result }})"; exit 1; fi
+          echo "gate-windows: every shard and the unit tests passed"
