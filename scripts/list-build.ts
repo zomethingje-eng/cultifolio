@@ -16,6 +16,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { LIST_CARDS } from '../src/lib/dossier/list-cards';
+import { LIST_WHY, listState } from '../src/lib/dossier/lists';
 import { LIST_READERS } from './lists/descriptions';
 import { loadKewAll, loadPlaces, type Places } from './lists/list-lib';
 import { buildSet, describe, loadSource, writeSet, type PageEntry } from './lists/loader';
@@ -52,6 +53,14 @@ for (const d of ds) {
   const line = `${d.card.id}: ${n(c.rows)} rows, ${n(c.names)} names; taken ${n(c.taken)}, none ${n(c.none)}, not matched ${n(c.notMatched)}, not shown ${n(c.notShown)}${c.notWorded ? ` (${n(c.notWorded)} of them not worded, or under two names that differ)` : ''}, not asked ${n(c.notAsked)}${c.heldOutside ? ` (${n(c.heldOutside)} of them held by the source, which is shown only for the pages it covers)` : ''}${c.byAccepted ? `; matched by the page's accepted name where the words are also a synonym of another species: ${n(c.byAccepted)} pages` : ''}`;
   console.log(`list-build: ${line}`);
   report.push(`## ${d.card.label} (${d.card.credit}, ${d.card.version})`, '', `- ${line}.`, `- Names taken: ${n(c.how.ipni)} by IPNI number, ${n(c.how.exact)} by the exact name, ${n(c.how.author)} by the name with Kew's author, ${n(c.how.homotypic)} by a homotypic synonym${d.reader.bare ? `, ${n(c.how.accepted)} by the accepted name of two species' words (the list writes no author)` : ''}.`, `- Names not taken: ${Object.entries(c.refused).sort((a, b) => b[1] - a[1]).map(([w, x]) => `${n(x)} ${w}`).join('; ') || 'none'}.`, '');
+  // Round 301b (the reviewer's reply 16, part 3): a map's pages left, each reason counted apart, in its closed list's words.
+  const why = ground?.byWhy[d.card.id];
+  if (why) for (const [code, pages] of Object.entries(why).sort((x, y) => Number(x[0]) - Number(y[0]))) {
+    const c2 = Number(code), w = c2 === 1 ? 'not read in this pass' : (LIST_WHY[c2] ?? '').replace('{covers}', d.card.asked?.covers ?? 'outside what it covers');
+    const said = `${d.card.id}: ${n(pages)} pages ${listState({ x: c2 }, 'x').state === 'not-shown' ? 'not shown' : 'not asked'}, ${c2}: ${w}`;
+    console.log(`list-build: ${said}`);
+    report.push(`- ${said}.`);
+  }
   writeFileSync(join(out, `${d.card.id}-refused.tsv`), ['name\twhy\tdetail', ...l.refusedNames.map((r) => [r.name, r.why, r.detail].map((x) => x.replace(/[\t\r\n]+/g, ' ')).join('\t'))].join('\n') + '\n');
 }
 const built = buildSet('open', day, ds, loaded, index);

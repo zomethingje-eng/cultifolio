@@ -30,7 +30,7 @@ const codeLike = (t: string) => !/\s/.test(t) && (/^[/#.[]|[=?]/.test(t) || /^[a
 const BARE: Record<string, number> = {
   'src/lib/import/csv.ts': 2, // the import's field key `place` and its header alias "place" (the label says "Space")
   'src/lib/ui/ref/ecoregion-words.ts': 1, // round 277: `place${n === 1 ? '' : 's'}`, the climate's unit counted
-  'src/lib/dossier/ground.ts': 3, // round 301: the default word for a page's unit, `places = 'places'`, in the map lines' wording
+  'src/lib/dossier/ground.ts': 4, // round 301: the default word for a page's unit, `places = 'places'`, in the map lines' wording (301b: soilLine's too)
   'src/lib/import/rows.ts': 2, // the field key, read for the import key (hashed into importKey: unchanged)
   'src/lib/ui/grow/keep-draft.ts': 1, // the draft's form name, kept in the tab's storage
   'src/lib/ui/grow/ExampleAddLine.svelte': 1, // the same form name, as a prop's type
@@ -71,6 +71,8 @@ const ALLOWED: Array<[string, RegExp]> = [
   ['geographic', /places' cells held only rounded records|not a measurement at these places|[Mm]apped rock under its places/],
   // Round 297 (for round 301's cards): why a page is not asked, said of the same unit, the page's places
   ['geographic', /its places could not be read again|every record at its places has rounded/],
+  // Round 301b (the reviewer's replies 16 and 26): a page's recorded places, where a map is read; never a grower's space.
+  ['geographic', /no places to read a map at|not at recorded places|none of its places lies on a mapped unit|no map read covers its places/],
   // round eighty-four removed the species page's "cannot place a climate cell" (A7: a grower's words)
   // Kew's word for a name it does not place under an accepted species, and a verb
   ['Kew', /\bunplaced\b/i],

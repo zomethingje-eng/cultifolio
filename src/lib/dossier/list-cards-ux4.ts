@@ -12,26 +12,24 @@
 import type { ListCard } from './lists';
 
 /**
- * The fields the coordinator's interface of 17 December gives a card beyond main's, held here until round 297's ListCard
- * carries them: `order`, the row's place in its section; `asked`, the words of its line in "Lists asked for this page"
- * (`covers`: what the source covers, said where a page is not asked; `quiet`: where it holds the plant and draws nothing).
+ * Round 301b: round 297's card carries `order` and `asked`, so the four cards are ListCards. Each draws one row
+ * (`rows`): the rock maps' entries are two parts, the line (0) and the index's few words (1, the row's `fact`), so
+ * "What it grows on"'s closed line and the index read the few words; the soil's is one part, its temperatures written by
+ * `listTemp` (both units, the page's wrapper shows one). The credit is the reviewer's of reply 11: the source linked,
+ * its version and licence, then what the figure is not (once the card's `note`); the day read is the closed list's foot.
  */
-export interface GroundCard extends ListCard {
-  note: string;
-  order: number;
-  asked: { covers: string; quiet?: string };
-}
+const credit = (c: { credit: string; version: string; licence: string }, note: string) => `{${c.credit}}, ${c.version}, ${c.licence} · ${note}`;
 
 /** `cold`: a line under the four figures of "How cold it gets"; `ground`: the mapped-rock lines of "What it grows on". */
 const COLD = 'cold';
 const GROUND = 'ground';
 
-export const GROUND_CARDS: readonly GroundCard[] = [
+const CARDS = [
   {
     // Source 16. Held as version 2 (the downloads list's flag); a model's output, so the label says "modelled".
     id: 'soil-temperature',
     order: 1,
-    asked: { covers: 'the land, in 1 km squares' },
+    asked: { covers: 'the map covers the land, in 1 km squares' },
     shown: false,
     set: 'open',
     section: COLD,
@@ -53,7 +51,7 @@ export const GROUND_CARDS: readonly GroundCard[] = [
     // named under the compilation's own generalised class (GENERALIZE).
     id: 'rock-usgs',
     order: 1,
-    asked: { covers: 'the lower 48 states of the United States' },
+    asked: { covers: 'the map covers the lower 48 states of the United States' },
     shown: false,
     set: 'open',
     section: GROUND,
@@ -78,7 +76,7 @@ export const GROUND_CARDS: readonly GroundCard[] = [
     // file's own table before a line is drawn (scripts/ground/prepare-egdi.py), and the map's gaps are "not mapped here".
     id: 'rock-egdi',
     order: 2,
-    asked: { covers: 'the European countries its map holds' },
+    asked: { covers: 'the map covers the European countries it holds' },
     shown: false,
     set: 'open',
     section: GROUND,
@@ -103,7 +101,7 @@ export const GROUND_CARDS: readonly GroundCard[] = [
     // says "ultramafic", never "serpentine", so the line says the one word.
     id: 'rock-ultramafic',
     order: 3,
-    asked: { covers: 'the Americas' },
+    asked: { covers: 'the map covers the Americas', none: 'mapped ultramafic rock under fewer than a tenth of its records' },
     shown: false,
     set: 'open',
     section: GROUND,
@@ -120,6 +118,12 @@ export const GROUND_CARDS: readonly GroundCard[] = [
     files: [{ file: 'geodatabase_Americas.zip', bytes: 1294959, sha256: '1c4749f0028081f169c945f921f1be3f2dad3af31e486e97709e8c7c0ae3d093' }],
     note: 'mapped rock under the record’s point, not a statement that it grows only there'
   }
-];
+] as const satisfies ReadonlyArray<ListCard & { note: string; order: number }>;
+
+/** The cards, each with its one row: the line (part 0) and, for the rock, the few words (part 1). */
+export const GROUND_CARDS: readonly ListCard[] = CARDS.map(({ note, ...c }): ListCard => ({
+  ...c,
+  rows: [{ section: c.section, order: c.order, label: c.label, parts: [0], ...(c.section === GROUND ? { fact: 1 } : {}), credit: credit(c, note) }]
+}));
 
 export const LIST_CARDS_UX4: readonly ListCard[] = GROUND_CARDS;

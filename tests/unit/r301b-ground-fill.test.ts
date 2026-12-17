@@ -22,7 +22,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { groundRun, loadRounded, OFF_SHIFT, CLASS1, recordClass, readTally, fileLines, RoundedTable, type GroundReader } from '../../scripts/ground/fill';
 import { loadWithheldTable, withheldClass } from '../../scripts/ground/withheld';
-import { drawnLine } from '../../src/lib/dossier/ground';
+import { drawnLine, groundEntries, groundParts, type GroundLine } from '../../src/lib/dossier/ground';
+import { askedLines, listSpots, listState, GROUND_NO_MAP, LIST_SECTIONS_ALL, NOT_ASKED, NO_ENTRY, type ListEntry } from '../../src/lib/dossier/lists';
+type RockTallyLike = { places: number; rounded: number; by: Array<[number, number]>; notMapped: number; offMap: number };
 import { albersUsgs, laeaEurope } from '../../scripts/ground/proj';
 import { polygonsOf, insidePoly, hitMapOf, soilLayer, egdiMap, NOT_GROUND } from '../../scripts/ground/maps';
 import { loadCover, coverTest } from '../../scripts/ground/cover';
@@ -223,17 +225,23 @@ describe('r301b 9: the shards\' entries', () => {
       { key: 'g1', soil: { places: 5, p10: -3, p50: -1, p90: 2 }, rock: { 'rock-usgs': { places: 5, rounded: 0, by: [[1, 4], [2, 1]] as Array<[number, number]>, notMapped: 0, offMap: 0 }, 'rock-egdi': { places: 5, rounded: 0, by: [], notMapped: 0, offMap: 5 } }, hit: { 'rock-ultramafic': { records: 9, hits: 0, rounded: 0 } } },
       { key: 'k2', why: 'coarse' as const }
     ];
-    const loaded = groundLoaded(ds, lines, { 'rock-usgs': halves, 'rock-egdi': halves }, [{ key: 'g1' }, { key: 'k2' }, { key: 'g3' }]);
+    const byWhy = {} as Record<string, Record<number, number>>;
+    const loaded = groundLoaded(ds, lines, { 'rock-usgs': halves, 'rock-egdi': halves }, [{ key: 'g1' }, { key: 'k2' }, { key: 'g3' }], byWhy);
     const by = Object.fromEntries(loaded.map((l) => [l.id, l]));
-    expect(by['soil-temperature'].entries.get('g1')).toBe('median \u22121.0 °C across its 5 places · 10th to 90th percentile \u22123.0 to 2.0 °C\tmedian 30.2 °F across its 5 places · 10th to 90th percentile 26.6 to 35.6 °F');
-    expect(by['rock-usgs'].entries.get('g1')).toBe('Of its 5 places on the map: limestone under 4. 1 other rock type under the rest\tlimestone under 4 of 5 places');
+    expect(by['soil-temperature'].entries.get('g1')).toBe('median {\u22121.0\u00a0°C|30.2\u00a0°F} across its 5 places · 10th to 90th percentile {\u22123.0 to 2.0\u00a0°C|26.6 to 35.6\u00a0°F}');
+    expect(by['rock-usgs'].entries.get('g1')).toBe('Of its 5 places on the map: limestone under 4. 1 other rock type under the rest\nlimestone under 4 of 5 places');
     expect(by['rock-egdi'].entries.get('g1')).toBe(20); // every place off the map: not asked, outside
     expect(by['rock-ultramafic'].entries.has('g1')).toBe(false); // read, no record over the floor: nothing drawn
     for (const l of loaded) {
-      expect(l.entries.get('k2'), l.id).toBe(22);
+      expect(l.entries.get('k2'), l.id).toBe(26); // its climate is of areas (round 301b, reply 16 part 3)
       expect(l.entries.get('g3'), l.id).toBe(1);
-      expect(l.count.taken + l.count.none + l.count.notAsked + l.count.notMatched, l.id).toBe(3);
+      expect(l.count.taken + l.count.none + l.count.notAsked + l.count.notMatched + l.count.notShown, l.id).toBe(3);
+      expect(byWhy[l.id][26], l.id).toBe(1);
     }
+    // A code is never counted as taken: EGDI's outside (20) and the code of areas (26) and the page not read (1) are not asked.
+    expect(by['rock-egdi'].count).toMatchObject({ taken: 0, notAsked: 3, notShown: 0 });
+    expect(byWhy['rock-egdi']).toEqual({ 1: 1, 20: 1, 26: 1 });
+    expect(by['rock-usgs'].count).toMatchObject({ taken: 1, notAsked: 2 });
   });
   it('a reader by place is never read by name', () => {
     expect(() => GROUND_LIST_READERS[0].rows('x')).toThrow(/read by place/);
@@ -449,4 +457,78 @@ describe('r301b 13: step 3, the reviewer\'s reply 16, part 1: a test a row added
     is('Collector identity and locality withheld', 1); // rounded first
   });
   it('leaves "see metadata" rounded tonight (class 3)', () => is('see metadata', 3));
+});
+
+describe('r301b 14: round 301b, the five states (the reviewer\'s reply 16, parts 2 and 3)', () => {
+  const ds = GROUND_CARDS.map((card) => ({ card, reader: GROUND_LIST_READERS.find((r) => r.id === card.id)! }));
+  // As drawn once shown: the cards with shown set, read at their own versions.
+  const shown = GROUND_CARDS.map((c) => ({ ...c, shown: true }));
+  const asked = (entries: Record<string, ListEntry>) => askedLines({ cards: shown, now: { v: 1, set: 'open', read: 'r301b-test', day: '2026-12-17', shards: 256, sources: shown.map((c) => ({ id: c.id, version: c.version })) }, entries }, LIST_SECTIONS_ALL);
+  it('every card passes the card checks once shown (rows, parts, credit)', () => expect(asked({}).map((l) => l.id)).toEqual(GROUND_CARDS.map((c) => c.id)));
+  it('says each page left in its own words, and a rounded-only page is not shown and counted so', () => {
+    const lines: GroundLine[] = [
+      { key: 'a', why: 'not derived' }, { key: 'b', why: 'no climate' }, { key: 'c', why: 'coarse' }, { key: 'd', why: 'records differ' },
+      { key: 'e', soil: null, rock: { 'rock-usgs': { places: 0, rounded: 3, by: [], notMapped: 0, offMap: 0 } }, hit: { 'rock-ultramafic': { records: 0, hits: 0, rounded: 3 } } }
+    ];
+    const byWhy = {} as Record<string, Record<number, number>>;
+    const loaded = groundLoaded(ds, lines, { 'rock-usgs': halves }, lines.map((l) => ({ key: l.key })), byWhy);
+    const usgs = loaded.find((l) => l.id === 'rock-usgs')!;
+    const says = (key: string) => asked({ 'rock-usgs': usgs.entries.get(key)! }).find((l) => l.id === 'rock-usgs')!.says;
+    expect(says('a')).toBe('not asked: its records are not in the download that was read');
+    expect(says('b')).toBe('not asked: the page has no habitat climate, so there are no places to read a map at');
+    expect(says('c')).toBe('not asked: its climate is read across its native areas, not at recorded places');
+    expect(says('d')).toBe('not asked: its places could not be read again in this pass');
+    expect(says('e')).toBe('not shown: every record at its places has rounded coordinates');
+    expect(usgs.count).toMatchObject({ notAsked: 4, notShown: 1, taken: 0 });
+    expect(byWhy['rock-usgs']).toEqual({ 22: 1, 24: 1, 25: 1, 26: 1, 38: 1 });
+    for (const k of 'abcde') expect(says(k)).not.toMatch(/no (ultramafic )?rock/);
+  });
+  it('the ultramafic line counts inside the cover, says those outside, and under the floor is "no entry" in its words', () => {
+    const e = groundEntries({ key: 'u', hit: { 'rock-ultramafic': { records: 141, hits: 21, rounded: 0, outside: 12 } } }, {});
+    const [line, fact] = groundParts(e['rock-ultramafic'] as string);
+    expect(line).toBe('Mapped ultramafic rock under 21 of its 141 records with exact coordinates inside the map’s cover. 12 more of its records lie outside the cover');
+    expect(fact).toBe('ultramafic rock under 21 of 141 records');
+    const under = groundEntries({ key: 'u', hit: { 'rock-ultramafic': { records: 141, hits: 2, rounded: 0, outside: 12 } } }, {});
+    expect(under['rock-ultramafic']).toBeUndefined();
+    expect(asked({}).find((l) => l.id === 'rock-ultramafic')!.says).toBe('no entry: mapped ultramafic rock under fewer than a tenth of its records');
+    // Outside the cover entirely: not asked, in the card's words (part 2), never "no ultramafic rock".
+    const out = groundEntries({ key: 'u', hit: { 'rock-ultramafic': { records: 0, hits: 0, rounded: 0, outside: 9 } } }, {});
+    expect(asked(out as Record<string, ListEntry>).find((l) => l.id === 'rock-ultramafic')!.says).toBe('not asked: the map covers the Americas');
+  });
+  it('a map\'s own line, three cases and no fourth (the reviewer\'s reply 26)', () => {
+    const usgs = (rock: RockTallyLike) => {
+      const e = groundEntries({ key: 'p', rock: { 'rock-usgs': rock } }, { 'rock-usgs': halves })['rock-usgs'];
+      return asked({ 'rock-usgs': e as ListEntry }).find((l) => l.id === 'rock-usgs')!;
+    };
+    // No place inside the cover: not asked, the map's cover said.
+    expect(usgs({ places: 4, rounded: 0, by: [], notMapped: 0, offMap: 4 })).toMatchObject({ state: 'not-asked', says: 'not asked: the map covers the lower 48 states of the United States' });
+    // Places inside it, none on a mapped unit (a lake, a gap): the map was asked and had nothing to say.
+    expect(usgs({ places: 4, rounded: 0, by: [], notMapped: 3, offMap: 1 })).toMatchObject({ state: 'none', says: 'no entry: none of its places lies on a mapped unit' });
+    // Every record rounded: not shown.
+    expect(usgs({ places: 0, rounded: 4, by: [], notMapped: 0, offMap: 0 })).toMatchObject({ state: 'not-shown', says: 'not shown: every record at its places has rounded coordinates' });
+    // The page-wide words are on no map's line.
+    for (const r of [{ places: 4, rounded: 0, by: [], notMapped: 0, offMap: 4 }, { places: 4, rounded: 0, by: [], notMapped: 3, offMap: 1 }]) expect(usgs(r).says).not.toContain('none of the maps read');
+    expect(listState({ x: NO_ENTRY.noUnit }, 'x')).toEqual({ state: 'none', why: 50 });
+    // An unused number inside the opened range (51 to 59) is no entry with a reason the words do not hold: the line
+    // says the card's own words for none, or "no entry", and never an unnamed reason.
+    expect(listState({ x: 51 }, 'x')).toEqual({ state: 'none', why: 51 });
+    expect(asked({ 'rock-usgs': 51 }).find((l) => l.id === 'rock-usgs')!.says).toBe('no entry');
+    expect(asked({ 'rock-ultramafic': 59 }).find((l) => l.id === 'rock-ultramafic')!.says).toBe('no entry: mapped ultramafic rock under fewer than a tenth of its records');
+    for (const n of [51, 59]) expect(asked({ 'rock-usgs': n }).find((l) => l.id === 'rock-usgs')!.says).not.toMatch(/undefined|\d/);
+  });
+  it('"What it grows on"\'s foot says no map read covers its places only where another kind draws the section', () => {
+    const now = { v: 1 as const, set: 'open' as const, read: 'r301b-test', day: '2026-12-17', shards: 256, sources: shown.map((c) => ({ id: c.id, version: c.version })) };
+    const outside = { 'rock-usgs': NOT_ASKED.outside, 'rock-egdi': NOT_ASKED.outside, 'rock-ultramafic': NOT_ASKED.outside } as Record<string, ListEntry>;
+    // A wild photograph draws the section (photoAlone): the foot names mapped rock among the kinds not found.
+    const withPhoto = listSpots([{ cards: shown, now, entries: outside }], { lifeform: null, wildPhoto: true }, LIST_SECTIONS_ALL, true);
+    expect(withPhoto.ground!.foot).toBe(`Not found for this species: ${GROUND_NO_MAP}.`);
+    expect(GROUND_NO_MAP).toBe('mapped rock (no map read covers its places)');
+    // No kind draws it: no section, so the words appear nowhere.
+    const none = listSpots([{ cards: shown, now, entries: outside }], { lifeform: null, wildPhoto: false }, LIST_SECTIONS_ALL, true);
+    expect(none.ground).toBeNull();
+    expect(JSON.stringify(none)).not.toContain('no map read covers');
+    // One map covers a place (it has nothing on a unit there): mapped rock is not said not found for want of a map.
+    const oneIn = listSpots([{ cards: shown, now, entries: { ...outside, 'rock-usgs': NO_ENTRY.noUnit } }], { lifeform: null, wildPhoto: true }, LIST_SECTIONS_ALL, true);
+    expect(oneIn.ground!.foot).toBe('');
+  });
 });

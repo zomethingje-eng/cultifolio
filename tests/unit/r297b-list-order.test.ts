@@ -106,11 +106,12 @@ describe('r297b 2: a page the source holds and says nothing drawn of', () => {
     expect(listState({ a: NOT_MATCHED.twoSpecies }, 'a')).toEqual({ state: 'not-matched', why: 10 });
     expect(listState({ a: NOT_ASKED.outside }, 'a')).toEqual({ state: 'not-asked', why: 20 });
     expect(listState({ a: NOT_ASKED.noKewName }, 'a')).toEqual({ state: 'not-asked', why: 21 });
-    for (const odd of [3, 9, 50, 10.5, -1]) expect(listState({ a: odd }, 'a'), String(odd)).toEqual({ state: 'not-asked' });
+    // 50 to 59 are no entry, and why (round 301b): 60 is outside every code.
+    for (const odd of [3, 9, 60, 10.5, -1]) expect(listState({ a: odd }, 'a'), String(odd)).toEqual({ state: 'not-asked' });
     for (const why of [...Object.values(NOT_MATCHED), NOT_ASKED.noKewName, NOT_SHOWN.twoEntries, NOT_SHOWN.notWorded]) expect(LIST_WHY[why], String(why)).toBeTruthy();
   });
   it('not shown is a state of its own with its reason (reply 12, 1d): the card\'s own, or one of the two any source has', () => {
-    expect(NOT_SHOWN).toEqual({ own: 30, twoEntries: 36, notWorded: 37 });
+    expect(NOT_SHOWN).toEqual({ own: 30, twoEntries: 36, notWorded: 37, roundedOnly: 38 }); // 38: round 301b's
     expect(listState({ a: NOT_SHOWN.own }, 'a')).toEqual({ state: 'not-shown', why: 30 });
     expect(listState({ a: NOT_SHOWN.own + 2 }, 'a')).toEqual({ state: 'not-shown', why: 32 });
     expect(listState({ a: NOT_SHOWN.twoEntries }, 'a')).toEqual({ state: 'not-shown', why: 36 });
@@ -368,7 +369,11 @@ describe('r297b 10: "Lists asked for this page"', () => {
     const c = card({ asked: { name: 'Mapped rock' } });
     const says = (e: ListEntry) => askedLines(page([c], { 'test-class': e }), LIST_SECTIONS_ALL)[0];
     expect(says(NOT_ASKED.placesNotRead)).toMatchObject({ state: 'not-asked', says: 'not asked: its places could not be read again in this pass' });
-    expect(says(NOT_ASKED.roundedOnly)).toMatchObject({ state: 'not-asked', says: 'not asked: every record at its places has rounded coordinates' });
+    // Round 301b (the reviewer's reply 16, part 3): every record rounded is not shown, and each page left says why.
+    expect(says(NOT_SHOWN.roundedOnly)).toMatchObject({ state: 'not-shown', says: 'not shown: every record at its places has rounded coordinates' });
+    expect(says(NOT_ASKED.notDerived)).toMatchObject({ state: 'not-asked', says: 'not asked: its records are not in the download that was read' });
+    expect(says(NOT_ASKED.noClimate)).toMatchObject({ state: 'not-asked', says: 'not asked: the page has no habitat climate, so there are no places to read a map at' });
+    expect(says(NOT_ASKED.ofAreas)).toMatchObject({ state: 'not-asked', says: 'not asked: its climate is read across its native areas, not at recorded places' });
   });
   it('no state is ever said as another: "no entry" only of a page in the read with no entry of the source', () => {
     const says = (e: Record<string, ListEntry> | null) => askedLines(page([card()], e), LIST_SECTIONS_ALL)[0].says;

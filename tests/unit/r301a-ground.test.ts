@@ -20,7 +20,7 @@
  * On 27396b7d (round 301's base): FAILED (no src/lib/dossier/ground.ts).
  */
 import { describe, expect, it } from 'vitest';
-import { soilTally, soilWords, rockTally, rockWords, hitTally, hitWords, groundEntries, groundParts, degrees, OFF_MAP, NOT_MAPPED, GROUND_TEXT_BYTES, type GroundInput, type GroundPoint, type RockMap } from '../../src/lib/dossier/ground';
+import { soilTally, soilWords, soilLine, rockTally, rockWords, hitTally, hitWords, groundEntries, groundParts, degrees, OFF_MAP, NOT_MAPPED, GROUND_TEXT_BYTES, type GroundInput, type GroundPoint, type RockMap } from '../../src/lib/dossier/ground';
 import { GROUND_CARDS } from '../../src/lib/dossier/list-cards-ux4';
 import { listRowHtml } from '../../src/lib/dossier/lists';
 
@@ -98,7 +98,10 @@ describe('r301a 5: ultramafic rock, by records', () => {
     const input: GroundInput = { cells: ['a', 'b'], points: [pt('a', 6, 0), pt('a', 7, 0), pt('a', 8, 0, { rounded: true }), pt('b', 0, 0), pt('b', 1, 0), pt('z', 9, 0)] };
     const t = hitTally(input, serp);
     expect(t).toEqual({ records: 4, hits: 2, rounded: 1 });
-    expect(hitWords(t)).toBe('Mapped ultramafic rock under 2 of its 4 records with exact coordinates.');
+    // Round 301b (the reviewer's reply 16, part 2): the count is of records inside the cover, and those outside are said.
+    expect(hitWords(t)).toBe('Mapped ultramafic rock under 2 of its 4 records with exact coordinates inside the map’s cover.');
+    expect(hitWords({ records: 141, hits: 21, rounded: 0, outside: 12 })).toBe('Mapped ultramafic rock under 21 of its 141 records with exact coordinates inside the map’s cover. 12 more of its records lie outside the cover.');
+    expect(hitWords({ records: 141, hits: 21, rounded: 0, outside: 1 })).toMatch(/ 1 more of its records lies outside the cover\.$/);
     expect(hitWords({ records: 428, hits: 2, rounded: 0 })).toBeNull();
     expect(hitWords({ records: 10, hits: 1, rounded: 0 })).toBeNull();
   });
@@ -108,21 +111,27 @@ describe('r301a 6: the entries', () => {
   const maps = { 'rock-usgs': halves, 'rock-egdi': halves };
   it('writes the words where there is a line and nothing where there is none, never "none" in words', () => {
     const e = groundEntries({ key: 'k1', soil: { places: 4, p10: 1, p50: 2, p90: 3 }, rock: { 'rock-usgs': tally([[1, 5]]), 'rock-egdi': { places: 6, rounded: 0, by: [], notMapped: 0, offMap: 6 } }, hit: { 'rock-ultramafic': { records: 40, hits: 1, rounded: 0 } } }, maps);
-    // Both units, and the line then the index's fact, a tab between (GROUND_SEP); the row adds the full stop. EGDI's
-    // places are all off its map: not asked, outside (20). The ultramafic map was read and has one record of 40: none.
+    // Round 301b: the soil's temperatures by listTemp, both units in one part; the rock's line then the index's few words,
+    // its two parts (GROUND_SEP, a new line); no full stop at the end. EGDI's places are all off its map: not asked,
+    // outside (20). The ultramafic map was read and has one record of 40: none.
     expect(e).toEqual({
-      'soil-temperature': 'median 2.0 °C across its 4 places · 10th to 90th percentile 1.0 to 3.0 °C\tmedian 35.6 °F across its 4 places · 10th to 90th percentile 33.8 to 37.4 °F',
-      'rock-usgs': 'Of its 5 places on the map: limestone under 5\tlimestone under 5 of 5 places',
+      'soil-temperature': 'median {2.0\u00a0°C|35.6\u00a0°F} across its 4 places · 10th to 90th percentile {1.0 to 3.0\u00a0°C|33.8 to 37.4\u00a0°F}',
+      'rock-usgs': 'Of its 5 places on the map: limestone under 5\nlimestone under 5 of 5 places',
       'rock-egdi': 20
     });
     expect(groundParts(e['rock-usgs'] as string)).toEqual(['Of its 5 places on the map: limestone under 5', 'limestone under 5 of 5 places']);
     for (const v of Object.values(e)) expect(String(v)).not.toMatch(/\bnone\b/i);
   });
   it('says not asked where the page has no tally, or where every record was rounded', () => {
-    // 22: the fill could not read the page's places again; 23: every record in them rounded (round 297's not-asked range).
-    expect(groundEntries({ key: 'k2', why: 'no climate' }, maps)).toEqual({ 'soil-temperature': 22, 'rock-usgs': 22, 'rock-egdi': 22, 'rock-ultramafic': 22 });
+    // Round 301b (the reviewer's reply 16, part 3): each reason its own code; the three "differ" keep 22; every record
+    // rounded is not shown (38).
+    const all = (n: number) => ({ 'soil-temperature': n, 'rock-usgs': n, 'rock-egdi': n, 'rock-ultramafic': n });
+    expect(groundEntries({ key: 'k2', why: 'not derived' }, maps)).toEqual(all(24));
+    expect(groundEntries({ key: 'k2', why: 'no climate' }, maps)).toEqual(all(25));
+    expect(groundEntries({ key: 'k2', why: 'coarse' }, maps)).toEqual(all(26));
+    for (const why of ['cells differ', 'records differ', 'typical cell differs'] as const) expect(groundEntries({ key: 'k2', why }, maps)).toEqual(all(22));
     const e = groundEntries({ key: 'k3', soil: null, rock: { 'rock-usgs': { places: 0, rounded: 7, by: [], notMapped: 0, offMap: 0 } }, hit: { 'rock-ultramafic': { records: 0, hits: 0, rounded: 7 } } }, maps);
-    expect(e).toEqual({ 'rock-usgs': 23, 'rock-egdi': 1, 'rock-ultramafic': 23 });
+    expect(e).toEqual({ 'rock-usgs': 38, 'rock-egdi': 1, 'rock-ultramafic': 38 });
     // A map that covers none of the records: outside (20), never none.
     expect(groundEntries({ key: 'k5', hit: { 'rock-ultramafic': { records: 0, hits: 0, rounded: 0, outside: 9 } } }, {})['rock-ultramafic']).toBe(20);
   });
@@ -135,8 +144,13 @@ describe('r301a 7: the cards', () => {
       expect(c.shown).toBe(false);
       expect(c.files.length).toBeGreaterThan(0);
       for (const f of c.files) expect(f.sha256).toMatch(/^[0-9a-f]{64}$/);
-      expect(c.note.trim()).not.toBe('');
+      // Round 301b: one row, the line (part 0); the rock's few words are part 1; the credit ends with what it is not.
+      expect(c.rows).toHaveLength(1);
+      expect(c.rows![0]).toMatchObject({ section: c.section, label: c.label, parts: [0] });
+      expect(c.rows![0].fact).toBe(c.section === 'ground' ? 1 : undefined);
+      expect(c.rows![0].credit).toMatch(new RegExp(`^\\{${c.credit}\\}, ${c.version.replace(/[()]/g, '\\$&')}, ${c.licence.replace('.', '\\.')} · \\S`));
     }
+    expect(GROUND_CARDS[3].asked?.none).toBe('mapped ultramafic rock under fewer than a tenth of its records');
   });
   it('write no line over GROUND_TEXT_BYTES on the longest page these rules can draw, cut by the list', () => {
     const names = ['', 'Impure carbonate sedimentary rock', 'Siliciclastic sedimentary rock', 'Unconsolidated deposit', 'Clastic sediment', 'Metamorphic rock of mixed origin', 'Plutonic rock (phaneritic)', 'Coarse-detrital'];
@@ -148,7 +162,7 @@ describe('r301a 7: the cards', () => {
       groupName: (g) => ({ 10: 'Carbonate sedimentary rock', 20: 'Clastic sedimentary rock', 30: 'Unconsolidated material', 40: 'Igneous and metamorphic' })[g]!
     })!;
     expect(classes).toContain('(');
-    const lines: Record<string, string> = { 'soil-temperature': soilWords({ places: 12345, p10: -23.4, p50: -12.3, p90: -1.2 }, 'C', 'grid cells'), 'rock-usgs': classes, 'rock-egdi': plain, 'rock-ultramafic': hitWords({ records: 12345, hits: 12000, rounded: 0 })! };
+    const lines: Record<string, string> = { 'soil-temperature': soilLine({ places: 12345, p10: -23.4, p50: -12.3, p90: -1.2 }, 'grid cells'), 'rock-usgs': classes, 'rock-egdi': plain, 'rock-ultramafic': hitWords({ records: 12345, hits: 12000, rounded: 0, outside: 12345 })! };
     for (const c of GROUND_CARDS) expect(Buffer.byteLength(lines[c.id], 'utf8'), `${c.id}: ${lines[c.id]}`).toBeLessThanOrEqual(GROUND_TEXT_BYTES);
     // Cut by the list, never by the credit: the brackets went first, the names after, and the count of the rest says so.
     expect(classes).toMatch(/^Of its 66,871 places on the map: carbonate sedimentary rock under 23,579 .*\d other class(es)? of rock under the rest\. 12,345 places are not mapped here\.$/);

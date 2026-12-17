@@ -18,7 +18,7 @@
  * fixtures. The words are the reviewer's reply 11, part 2.
  */
 import { quantile } from '$core/extremes';
-import { NOT_ASKED, type ListEntry } from './lists';
+import { NOT_ASKED, NOT_SHOWN, NO_ENTRY, listTemp, type ListEntry } from './lists';
 import { ECO_FLOOR } from './ecoregion-view';
 
 /** Round 277's floor: a rock is named only where it lies under a tenth of the places on the map and at least two. */
@@ -101,6 +101,10 @@ const count = (n: number, word: string) => `${n.toLocaleString('en-GB')} ${n ===
  * The value of the soil line (reply 11, part 2): "median 4.9 °C across its 83 places · 10th to 90th percentile 2.5 to
  * 10.7 °C". The label ("Soil, coldest month · modelled · 0 to 5 cm deep") and the credit are the card's.
  */
+/** The soil's entry: soilWords with each temperature in both units by `listTemp`, the page's wrapper showing one. */
+export function soilLine(t: SoilTally, places = 'places'): string {
+  return `median ${listTemp(t.p50)} across its ${count(t.places, places)} · 10th to 90th percentile ${listTemp(t.p10, t.p90)}`;
+}
 export function soilWords(t: SoilTally, unit: 'C' | 'F' = 'C', places = 'places'): string {
   const u = unit === 'F' ? '°F' : '°C';
   return `median ${degrees(t.p50, unit)} ${u} across its ${count(t.places, places)} · 10th to 90th percentile ${degrees(t.p10, unit)} to ${degrees(t.p90, unit)} ${u}`;
@@ -282,23 +286,35 @@ export function hitTally(input: GroundInput, map: HitMap): HitTally {
  */
 export function hitWords(t: HitTally): string | null {
   if (!over(t.hits, t.records)) return null;
-  return `Mapped ultramafic rock under ${t.hits.toLocaleString('en-GB')} of its ${t.records.toLocaleString('en-GB')} record${t.records === 1 ? '' : 's'} with exact coordinates.`;
+  // The reviewer's reply 16, part 2: the count is of the records inside the map's cover, and those outside it are said.
+  const line = `Mapped ultramafic rock under ${t.hits.toLocaleString('en-GB')} of its ${t.records.toLocaleString('en-GB')} record${t.records === 1 ? '' : 's'} with exact coordinates inside the map’s cover.`;
+  const n = t.outside ?? 0;
+  return n ? `${line} ${n.toLocaleString('en-GB')} more of its records ${n === 1 ? 'lies' : 'lie'} outside the cover.` : line;
 }
 
 // ---- One page's tally, and its entries ------------------------------------------------------------------------------
 
 /**
- * The ground sources' reasons for "not asked", in round 297's range for them (20 to 29; `NOT_ASKED` in lists.ts holds 20,
- * outside what the source covers, and 21): 22, the fill could not read the page's places again (its `why`, in the tally
- * file); 23, every record in its places has rounded or withheld coordinates. Proposed to the round that words them.
+ * Round 301b (the reviewer's reply 16, part 3): a page the fill left, by its reason, each its own code in lists.ts, so
+ * "Lists asked for this page" says which and list-build counts each apart. "Cells differ", "records differ" and
+ * "typical cell differs" (none in round 283's corpus run) say the places could not be read again; no page is silent.
+ * A page read whose every record at its places is rounded is not shown (38): the map was read for it.
  */
-export const GROUND_NOT_ASKED = { notRead: 22, rounded: 23 } as const;
+export const GROUND_NOT_ASKED = { notRead: NOT_ASKED.placesNotRead, rounded: NOT_SHOWN.roundedOnly } as const;
+export const GROUND_WHY_CODE: Readonly<Record<GroundWhy, number>> = {
+  'not derived': NOT_ASKED.notDerived,
+  'no climate': NOT_ASKED.noClimate,
+  coarse: NOT_ASKED.ofAreas,
+  'cells differ': NOT_ASKED.placesNotRead,
+  'records differ': NOT_ASKED.placesNotRead,
+  'typical cell differs': NOT_ASKED.placesNotRead
+};
 /**
- * A taken entry's parts, joined by a tab (never in a line's words): for the soil, the line in °C then in °F (the
- * coordinator's ruling: the build makes both figures, the page's wrapper shows one); for the rock, the line then the
- * index's plain-text fact ('' where no rock type is over the floor). `groundParts` splits one.
+ * Round 301b: a taken entry's parts are its lines (round 297's entries: a row states the parts its card names), so the
+ * card's row reads the line (0) and the index's few words (1). The soil's entry is one part, its temperatures written
+ * by `listTemp`. `groundParts` splits one: the line and the few words ('' where there are none).
  */
-export const GROUND_SEP = '\t';
+export const GROUND_SEP = '\n';
 export function groundParts(e: string): [string, string] {
   const i = e.indexOf(GROUND_SEP);
   return i < 0 ? [e, ''] : [e.slice(0, i), e.slice(i + 1)];
@@ -357,17 +373,20 @@ export function withheldCount(c: WithheldCounts, bits: number): void {
  */
 export function groundEntries(line: GroundLine, maps: Record<string, Omit<RockMap, 'at'>>): Record<string, ListEntry> {
   const out: Record<string, ListEntry> = {};
-  // The row writes the last full stop itself (round 291's listRowHtml: "{label}: {text}. {credit}"), so an entry ends without one.
+  // Round 297's row draws "{label} {words} · {credit}": an entry ends without a full stop.
   const stop = (w: string) => w.replace(/\.$/, '');
   const ids = ['soil-temperature', ...Object.keys(maps), 'rock-ultramafic'];
-  if (line.why) { for (const id of ids) out[id] = GROUND_NOT_ASKED.notRead; return out; }
-  if (line.soil) out['soil-temperature'] = `${soilWords(line.soil, 'C')}${GROUND_SEP}${soilWords(line.soil, 'F')}`;
+  if (line.why) { for (const id of ids) out[id] = GROUND_WHY_CODE[line.why] ?? GROUND_NOT_ASKED.notRead; return out; }
+  if (line.soil) out['soil-temperature'] = soilLine(line.soil);
   else if (line.soil === undefined) out['soil-temperature'] = 1; // the soil was not read in this pass
   for (const [id, map] of Object.entries(maps)) {
     const t = line.rock?.[id];
     if (!t) { out[id] = 1; continue; } // this map was not read in this pass
     if (!t.places) { out[id] = t.rounded ? GROUND_NOT_ASKED.rounded : GROUND_NOT_ASKED.notRead; continue; }
+    // The reviewer's reply 26: no place inside the map's cover is not asked; places inside it, none on a mapped unit (a
+    // gap, water, a unit with no rock type), is no entry, and says so.
     if (!t.by.length && !t.notMapped) { out[id] = NOT_ASKED.outside; continue; } // every place off the map
+    if (!t.by.length) { out[id] = NO_ENTRY.noUnit; continue; }
     const w = rockWords(t, map);
     if (w) out[id] = `${stop(w)}${GROUND_SEP}${rockIndex(t, map) ?? ''}`;
   }

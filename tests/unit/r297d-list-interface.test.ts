@@ -47,17 +47,18 @@ describe('r297d 1: a shard\'s numbers draw no row', () => {
     expect(listState({ a: 2 }, 'a')).toEqual({ state: 'not-shown' });
     expect(lists.NOT_MATCHED).toEqual({ twoSpecies: 10, synonym: 11 });
     // Reply 12, 1d: a term with no words and two entries that differ are not about a name: not shown, with the card's own reasons.
-    expect(lists.NOT_SHOWN).toEqual({ own: 30, twoEntries: 36, notWorded: 37 });
+    expect(lists.NOT_SHOWN).toEqual({ own: 30, twoEntries: 36, notWorded: 37, roundedOnly: 38 }); // 38: round 301b's
     for (const why of Object.values(lists.NOT_SHOWN)) expect(listState({ a: why }, 'a')).toEqual({ state: 'not-shown', why });
     // Round 297 adds two for the UX-4 cards' places (22, 23), in this one table.
-    expect(lists.NOT_ASKED).toEqual({ outside: 20, noKewName: 21, placesNotRead: 22, roundedOnly: 23 });
+    expect(lists.NOT_ASKED).toEqual({ outside: 20, noKewName: 21, placesNotRead: 22, notDerived: 24, noClimate: 25, ofAreas: 26 }); // round 301b's
     for (const why of Object.values(lists.NOT_MATCHED)) expect(listState({ a: why }, 'a')).toEqual({ state: 'not-matched', why });
     for (const why of Object.values(lists.NOT_ASKED)) expect(listState({ a: why }, 'a')).toEqual({ state: 'not-asked', why });
     expect(listState({ a: 0 }, 'a')).toEqual({ state: 'not-matched' });
     expect(listState({ a: 1 }, 'a')).toEqual({ state: 'not-asked' });
   });
   it('a number outside them is never a fact and never none', () => {
-    for (const odd of [3, 9, 50, 10.5, -1]) expect(listState({ a: odd }, 'a'), String(odd)).toEqual({ state: 'not-asked' });
+    // 50 to 59 are no entry, and why (round 301b): 60 is outside every code.
+    for (const odd of [3, 9, 60, 10.5, -1]) expect(listState({ a: odd }, 'a'), String(odd)).toEqual({ state: 'not-asked' });
   });
   it('2 draws nothing also where the card says what none reads as: held is not none, not matched or not asked', () => {
     const none = 'not in the list of Testus et al. 2020';

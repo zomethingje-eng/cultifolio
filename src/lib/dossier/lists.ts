@@ -196,6 +196,11 @@ export interface ListAsked {
   /** Why a page outside what the source covers was not asked, after "not asked: ": "the list covers monocots only". */
   covers?: string;
   /**
+   * Round 301b: what "no entry" means for this source, after "no entry: " (the reviewer's reply 16, part 2: "mapped
+   * ultramafic rock under fewer than a tenth of its records"). Without it the line says "no entry".
+   */
+  none?: string;
+  /**
    * Why nothing is drawn on a page the source holds, after "not shown: ": "the list gives it as free-standing". A source
    * with more than one such reason gives them in a list, and its reader says which by its place (`ListReader.quiet`).
    */
@@ -217,14 +222,32 @@ export const LIST_WHY: Readonly<Record<number, string>> = {
   20: '{covers}',
   21: 'the page has no Kew name to match by',
   22: 'its places could not be read again in this pass',
-  23: 'every record at its places has rounded coordinates',
+  24: 'its records are not in the download that was read',
+  25: 'the page has no habitat climate, so there are no places to read a map at',
+  26: 'its climate is read across its native areas, not at recorded places',
   36: 'the list has it under two names whose entries differ',
-  37: 'its entry holds a term the site has no words for'
+  37: 'its entry holds a term the site has no words for',
+  38: 'every record at its places has rounded coordinates',
+  50: 'none of its places lies on a mapped unit'
 };
 export const NOT_MATCHED = { twoSpecies: 10, synonym: 11 } as const;
-export const NOT_ASKED = { outside: 20, noKewName: 21, placesNotRead: 22, roundedOnly: 23 } as const;
-/** Not shown: `own` and the five after it are the card's own reasons, in their order; the last two are any source's. */
-export const NOT_SHOWN = { own: 30, twoEntries: 36, notWorded: 37 } as const;
+/**
+ * Round 301b (the reviewer's reply 16, part 3): the maps' pages not asked, each by its reason: 22, the page's derived
+ * climate is not its own (cells, records or typical cell differ); 24, its records are not in the download read; 25, it
+ * has no habitat climate; 26, its climate is of areas. 23 is not used: round 297 gave it to "every record rounded",
+ * which is a page the map was read for and cannot show, so it is not shown (38) and counted so.
+ */
+export const NOT_ASKED = { outside: 20, noKewName: 21, placesNotRead: 22, notDerived: 24, noClimate: 25, ofAreas: 26 } as const;
+/** Not shown: `own` and the five after it are the card's own reasons, in their order; the rest are any source's. */
+export const NOT_SHOWN = { own: 30, twoEntries: 36, notWorded: 37, roundedOnly: 38 } as const;
+/**
+ * Round 301b (the reviewer's reply 26): no entry, and why, 50 to 59. A map asked for a page with places inside its cover,
+ * none of them on a mapped unit (a gap, water, a unit with no rock type), has nothing to say: no entry, not "not asked".
+ * Stored where the reason must be said; a page with no entry and no reason has none stored, as before.
+ */
+export const NO_ENTRY = { noUnit: 50 } as const;
+/** "What it grows on"'s foot, of the maps: the kind looked for and not found where no map read covers the page's places (reply 11, part 6; reply 26). */
+export const GROUND_NO_MAP = 'mapped rock (no map read covers its places)';
 /** Before the words of an entry taken by the page's accepted name, where the same words are a synonym of another species. */
 export const LIST_BY_ACCEPTED = '\t';
 /** Added to a not-shown reason (30 to 39) of a page matched that way. */
@@ -263,7 +286,7 @@ export function isListShard(x: unknown, now: ListNow): x is ListShard {
   return !!x && typeof x === 'object' && s.v === 1 && s.set === now.set && s.read === now.read && !!s.pages && typeof s.pages === 'object' && !Array.isArray(s.pages);
 }
 
-const isEntry = (x: unknown): x is ListEntry => x === 0 || x === 1 || x === 2 || (typeof x === 'number' && Number.isInteger(x) && x >= 10 && x <= 49) || (typeof x === 'string' && x.length > 0 && x !== LIST_BY_ACCEPTED);
+const isEntry = (x: unknown): x is ListEntry => x === 0 || x === 1 || x === 2 || (typeof x === 'number' && Number.isInteger(x) && x >= 10 && x <= 59) || (typeof x === 'string' && x.length > 0 && x !== LIST_BY_ACCEPTED);
 
 /** What a card must be before a build takes it or a page draws it; the reasons it is not, none where it is. */
 export function cardFaults(c: ListCard, drawn: ListDrawn = LIST_SECTIONS): string[] {
@@ -340,6 +363,7 @@ export function listState(entries: Record<string, ListEntry> | null, id: string)
   if (e === 2) return { state: 'not-shown' };
   if (e < 20) return { state: 'not-matched', why: e };
   if (e < 30) return { state: 'not-asked', why: e };
+  if (e >= 50) return { state: 'none', why: e };
   return e < 40 ? { state: 'not-shown', why: e } : { state: 'not-shown', why: e - LIST_ACCEPTED_SHIFT, accepted: true };
 }
 
@@ -482,7 +506,7 @@ export function askedLines(s: ListShown | null, drawn: ListDrawn = LIST_SECTIONS
     const { state, why, accepted } = listState(s.entries, card.id);
     let says: string;
     if (state === 'taken') says = accepted ? `taken: ${LIST_ACCEPTED_WORDS}` : 'taken';
-    else if (state === 'none') says = 'no entry';
+    else if (state === 'none') says = why !== undefined && LIST_WHY[why] ? `no entry: ${LIST_WHY[why]}` : card.asked?.none ? `no entry: ${card.asked.none}` : 'no entry';
     else if (state === 'not-shown') {
       const q = card.asked?.quiet, own = why === undefined || why < NOT_SHOWN.own || why >= NOT_SHOWN.twoEntries ? undefined : typeof q === 'string' ? (why === NOT_SHOWN.own ? q : undefined) : q?.[why - NOT_SHOWN.own];
       const reason = own ?? (why === undefined ? undefined : LIST_WHY[why]);
@@ -532,11 +556,16 @@ export function listSpots(sets: ReadonlyArray<ListShown | null>, page: ListPage,
   if (ground.length || (page.wildPhoto && photoAlone)) {
     // The first kind present, in a few words: the first row, in the rows' order, that has them.
     const said = ground.map((r) => listPlain(r.fact)).find(Boolean) ?? '';
+    // The kinds looked for and not found (reply 11, part 6): a wild photograph; mapped rock, where every map read and
+    // shown says the page's places are outside what it covers (reply 26: said here only, never on a map's line).
+    const maps = sets.flatMap((s) => (s ? cardsShown(s.cards, s.now, drawn).filter((c) => c.id.startsWith('rock-') && c.section === 'ground').map((c) => listState(s.entries, c.id)) : []));
+    const noMap = maps.length > 0 && maps.every((m) => m.state === 'not-asked' && m.why === NOT_ASKED.outside);
+    const notFound = [...(page.wildPhoto ? [] : ['a wild photograph']), ...(noMap ? [GROUND_NO_MAP] : [])];
     out.ground = {
       html: inList(ground.map((r) => listRowHtml(r, page)).join('')),
       closed: said,
       index: said,
-      foot: page.wildPhoto ? '' : 'Not found for this species: a wild photograph.'
+      foot: notFound.length ? `Not found for this species: ${notFound.join(', ')}.` : ''
     };
   }
   return out;
