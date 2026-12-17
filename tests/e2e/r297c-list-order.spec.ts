@@ -106,6 +106,11 @@ test('r297c 5: /about/data prints a source\'s terms, its notes and what the aske
   await expect(t.locator('thead th')).toHaveText(["The file's code", 'What the row says']);
   await expect(t.locator('tbody tr')).toHaveCount(2);
   await expect(t.locator('tbody tr').first().locator('td')).toHaveText(['PD', 'physiological']);
+  // On a phone the table is read as the licences' is: each term a block, what it says under it, the head kept for a screen reader.
+  if ((page.viewportSize()?.width ?? 1280) <= 520) {
+    await expect(t.locator('thead')).toHaveCSS('position', 'absolute');
+    await expect(t.locator('tbody td').first()).toHaveCSS('display', 'block');
+  }
   // The address "Lists asked for this page" links, with each state's word said once, and the source's note under it.
   const lists = page.locator('#lists');
   for (const word of ['Taken', 'No entry', 'Name not matched', 'Not shown', 'Not asked']) await expect(lists.locator('b', { hasText: new RegExp(`^${word}$`) }), word).toHaveCount(1);

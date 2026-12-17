@@ -317,6 +317,16 @@ they match no name by the accepted name, and `groundLoaded` counts a page as tak
 as before, so no figure of round 301 moves. Whether a map's page that is not shown (codes 22 to 24, round 301b's)
 is counted in `notShown` is that round's.
 
+**GitHub's first gate on the two rounds (28f5f362) failed on one test, twice: `r87p 7`** (phone and phone-webkit,
+shard 2 of 2; every other job passed). It holds that at 320 px no About page is wider than the screen and that the
+licences' table on /about/data stacks, and it found the table's head as `.data thead`. This round prints a list
+source's table of terms on that page, a second table with a head, so the words named two elements and the test
+stopped before it compared anything. The page is as meant: no page was wider than the screen, and the terms table
+stacks as the licences' does (a term, then what it says under it). The test now names the licences' table by its
+name, and `r297c 5` holds the terms table's phone reading. The cause on this side: `r87p 7` runs only on a phone
+and was not among the specs run before the push, which were this round's own. A round that adds to an About page
+runs the specs that open that page before its push.
+
 ## Tests
 
 | File | What it proves | On main before this round (`27396b7d`) |

@@ -142,7 +142,9 @@ test('r87p 7: at 320 px no about page is wider than the screen, and the licences
     expect(await wide(page), path).toBeLessThanOrEqual(0);
   }
   await page.goto('/about/data');
-  await expect(page.locator('.data thead')).toHaveCSS('position', 'absolute');
+  // The licences' table, by its name: since round 297 the page may hold a second table with a head (a list source's
+  // table of terms), and `.data thead` then named two.
+  await expect(page.getByRole('region', { name: 'The licences, part by part' }).locator('thead')).toHaveCSS('position', 'absolute');
 });
 
 // The kind of name the add form records with the plant (round eighty-seven; round 86's r86f U3 steps).
