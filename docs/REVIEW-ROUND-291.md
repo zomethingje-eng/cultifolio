@@ -179,6 +179,12 @@ sources' markup, drawn only when a read shows a source). The round's own spec an
 26 files, in Chromium at both sizes: 221 passed, 1 skipped, none failed and none retried. `r291c 1`'s check of the
 policy passed in both: no style attribute was refused.
 
+**Rebased again on `a90953f5`**, the train's passed tip (round 269c and three commits of tests on `af48425b`), which
+main takes before this round's push; no conflict. Built there under the lease the same night. The species page:
+287,972 B on `a90953f5`, 287,914 B here, 58 B less, 9,046 B under the ceiling. `/about/data`: 155,119 B there,
+155,214 B here, +95 B. The same 26 spec files in Chromium at both sizes: 221 passed, 1 skipped, none failed;
+`r291c 1`'s check of the policy passed under round 269c's changed policy line too.
+
 **The rows' styles are style attributes** in the markup the server draws, not rules in a stylesheet (`theme.css` is
 not touched). The site's policy allows them (`style-src 'self' 'unsafe-inline'`, `svelte.config.js`). `r291c 1` now
 holds it in a browser: the attributes are applied, no `securitypolicyviolation` fires and the console says nothing of
