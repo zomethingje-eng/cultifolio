@@ -109,7 +109,16 @@ test('r80u offline 2: the install fetches what offline use needs, not the share 
   // styles, pins, runs, season, tag, types), the vault and the seal became chunks (2) and $lib/db/open one (1), and the
   // front page's changelog left (-1, read on the server). None of the kinds above, none outside the collection's pages'
   // needs: so 272, WebKit's 262 with its wander of ten.
-  expect(files.length, report).toBeLessThan(272);
+  // Round 321 (17 December 2026): the margin was spent. offlineBuild lists 259 build files on main at 716eed64, and 262 with
+  // rounds 309 and 311 on top: their front-pair, six-props, source-line, read-day and reader-lat chunks (5), less two that
+  // fold into others (arch, dedupe; the shared styles keep their content under the new name), every one a file of the
+  // front page's, Compare's or a list page's own code. What phone-WebKit asked, read file by file in five runs on main: the
+  // same 17 files outside the list every run (the 12 pages the install keeps, the manifest, the favicon, the 192 px icon,
+  // the two coastlines), never 5 of the list (latin-ext faces), and 0 to 12 more of the list not asked when the page had
+  // loaded them before the count began; so at most the list and 12, wandering below it. Main 258 to 271 (webkit and
+  // phone-webkit, three runs each), the tip 268 to 274 (four runs, failing at 273 and 274 against 272, as on GitHub). So
+  // 285: the tip's 274 with the margin of ten restored.
+  expect(files.length, report).toBeLessThan(285);
   await ctx.close();
 });
 
