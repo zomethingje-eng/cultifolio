@@ -107,7 +107,8 @@ describe('r291d 3: the comparison sees a source where one is drawn', () => {
     expect(read.data.ecoRow).toContain('id="ls-test-dormancy"');
     expect(read.data.wildRows).toContain('id="ls-test-naturalised"');
     // Round 327: five further spots are filled on this page (tests/e2e/r297s-spots-filled.spec.ts proves each drawn). The
-    // cold spot is not drawn yet: its key is not taken out here, so a cold line in the load would fail the last line.
+    // cold spot is drawn since round 315, and this page has no "How cold it gets" for its line to stand in (r297s 2): its
+    // key is not taken out here, so a cold line in this load would fail the last line.
     const { wildRows: _w, lifeRow, traitRows, namesRow, askedHtml, ground, ...rest } = read.data as typeof read.data & Record<'lifeRow' | 'traitRows' | 'namesRow' | 'askedHtml', string> & { ground: { closed: string } };
     expect(lifeRow).toContain('id="ls-test-lifeform"');
     expect(traitRows).toContain('id="ls-test-storage"');
