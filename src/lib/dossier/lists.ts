@@ -282,7 +282,11 @@ export const LIST_ACCEPTED_SHIFT = 10;
 export const LIST_ACCEPTED_WORDS = 'matched by its accepted name; the same words are also an older name of another species';
 
 /** The read the site serves for one set: which build, the day it read the files, how many shards, and each source's version. */
-export interface ListNow { v: 1; set: ListSet; read: string; day: string; shards: number; sources: Array<{ id: string; version: string }> }
+/**
+ * `notInDownload` (round 326, the reviewer's replies 48 and 49): how many pages of the index the source was not asked
+ * for because their GBIF records are not in the download read (code 24); written only where there are some.
+ */
+export interface ListNow { v: 1; set: ListSet; read: string; day: string; shards: number; sources: Array<{ id: string; version: string; notInDownload?: number }> }
 
 /** One shard of a read: the pages whose key hashes to it; each page's entries by source id. */
 export interface ListShard { v: 1; set: ListSet; read: string; pages: Record<string, Record<string, ListEntry>> }

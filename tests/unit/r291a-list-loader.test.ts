@@ -358,6 +358,16 @@ group('r291a 7: a build\'s shards, and the way back to a page\'s row', () => {
     expect(pagesHash(built.shards)).toBe(pagesHash(new Map([...built.shards].map(([s, x]) => [s, { pages: x.pages }]))));
     expect(pagesHash(built.shards)).not.toBe(pagesHash(other.shards));
   });
+  // Round 326 (the reviewer's replies 48 and 49): a source's count of pages not asked for want of their records in the
+  // download read is the count of code 24 in the read's own shards, and is written only where there are some.
+  it('now.json gives a source\'s notInDownload, the count of code 24 its shards hold', () => {
+    expect(built.now.sources[0]).not.toHaveProperty('notInDownload');
+    const entries = new Map<string, ListEntry>([...loaded[0].entries, ['k1', 24], ['k7', 24], ['k2', 25]]);
+    const b = buildSet('open', '2026-12-17', ds, [{ ...loaded[0], entries }], index, 4);
+    const inShards = [...b.shards.values()].reduce((n, x) => n + Object.values(x.pages).filter((p) => p['test-class'] === 24).length, 0);
+    expect(inShards).toBe(2);
+    expect(b.now.sources[0].notInDownload).toBe(inShards);
+  });
 });
 
 group('r291a 8: the seed dormancy reader\'s words', () => {
