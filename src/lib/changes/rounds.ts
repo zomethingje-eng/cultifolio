@@ -110,6 +110,15 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 334,
+    date: '2026-12-18',
+    reader: "In inches, a species page's month table saved as CSV now holds rain in inches, as the table shows it.",
+    lines: [
+      'Until this fix, the month table\'s CSV gave rain in millimetres under an inches header: the three rain columns, and your own rain column with a comparison on.',
+      'Rain is now written as the table prints it, two decimals under an inch and one from an inch up; in millimetres the file is as before.'
+    ]
+  },
+  {
     n: 320,
     date: '2026-12-18',
     reader: "Where a species' photograph fails after its page is drawn, the page no longer rises under the reader.",
