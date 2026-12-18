@@ -120,6 +120,12 @@ of 716eed64 and of this round's tip, is in "Checked".
   the section with the reason the page has no zone and no figures (the weather cell set aside for its height on
   1,482, for the sea on 779), where the line would stand under that sentence.
 
+- **Two house rules broken by the first commit, mended before this round's own run.** The mapped-rock session ran
+  the whole unit suite on round 323's tree, which carries this round, and two tests failed that are this round's:
+  `r63h-engines` (r297s 4 reads layout-shift entries, Chromium's alone, and was not marked so: now `chromiumOnly`
+  with its reason) and `r87p about 4` (/about/data's sentence on "not shown" read as over sixty words, both branches
+  of the `{#if}` being read as one text: each branch now ends its own sentence). The rest of that suite passed.
+
 The runs are filled in before the push (the commit that adds them says what ran on which sha).
 
 ## Not yet

@@ -34,12 +34,14 @@
  * pass there is what turns each spot's word to 'drawn'.
  */
 import { test, expect, type Page } from '@playwright/test';
+import { chromiumOnly } from './helpers/engines';
 
 test.use({ serviceWorkers: 'block' });
 async function ready(p: Page) { await p.locator('html[data-ready]').waitFor({ state: 'attached' }); }
 const PATH = '/species/hesperocyparis-lusitanica';
 const IDS = { what: 'ls-test-dormancy', wild: 'ls-test-naturalised', life: 'ls-test-lifeform', traits: 'ls-test-storage', names: 'ls-test-grin-names' };
 const COLD = 'ls-test-soilcold';
+const SHIFT_WHY = 'layout-shift entries are read, which only Chromium reports; every engine holds that each row is in the served page, where the design puts it (r297s 1 and 2), and r305c holds in a mounted page that a filled spot moves nothing above it';
 
 for (const width of [390, 1280]) {
   test.describe(`r297s at ${width} px`, () => {
@@ -102,7 +104,7 @@ for (const width of [390, 1280]) {
       await expect(page.locator('details#lists-asked')).not.toContainText('Soil');
     });
 
-    test(`r297s 4: nothing moves once drawn @phone`, async ({ page }) => {
+    test(`r297s 4: nothing moves once drawn @phone`, chromiumOnly(SHIFT_WHY), async ({ page }) => {
       await page.addInitScript(() => {
         (window as unknown as { __shifts: string[] }).__shifts = [];
         new PerformanceObserver((l) => {
