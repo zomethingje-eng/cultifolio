@@ -123,7 +123,8 @@ describe('r327a 3: /about/data on "not shown" (the reviewer\'s reply 22)', () =>
     const data = JSON.parse(JSON.stringify(await dataLoad({ platform: undefined, fetch: fixtures, setHeaders: () => {}, getClientAddress: () => '192.0.2.1' } as never))) as Data;
     // A list in the served read, so the page prints its paragraph on the states.
     const card = { ...LIST_CARDS.find((c) => c.id === 'eive')!, shown: true };
-    const m = await mount('src/routes/about/data/+page.svelte', { data: { ...data, lists: listTable([{ cards: [card], now: nowOf([card]) }]), listsAsked: true, listsNoHome } }, { answer: nothing });
+    const lists = listTable([{ cards: [card], now: nowOf([card]) }]);
+    const m = await mount('src/routes/about/data/+page.svelte', { data: { ...data, lists, listsRead: lists.filter((r) => r.read), listsAsked: true, listsNoHome } }, { answer: nothing });
     try {
       await m.page.locator('#target #lists').waitFor();
       return (await m.page.locator('#target #lists > p').first().evaluate((el) => el.textContent ?? '')).replace(/\s+/g, ' ');

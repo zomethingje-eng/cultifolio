@@ -2,10 +2,11 @@ import { corpusNow } from '$lib/server/dossiers';
 import { today } from './today.server';
 import { citeOf } from './reference';
 import { limited } from '$lib/server/sync';
-import { listsNow } from '$lib/server/lists';
+import { listsNow, listsUnasked } from '$lib/server/lists';
 import { listTable, listNoHomeShown, LIST_SECTIONS } from '$dossier/lists';
 import { GRIN_EXCLUDED, GRIN_WAITING, GRIN_VERSION, excludedWords, waitingWords, grinReadWords } from '$dossier/grin-names';
 import grinOn from '$dossier/grin-names-on.json';
+import { LICENCE_ROWS } from './licences';
 import type { PageServerLoad } from './$types';
 
 /**
@@ -23,12 +24,18 @@ export const load: PageServerLoad = async ({ platform, fetch, setHeaders, getCli
   // says the download could not be read just now, as it says when the record does not answer.
   const held = c ? await limited(platform, getClientAddress, 'reference').catch(() => null) : null;
   const t = c && !held ? await today(platform, fetch, c).catch(() => null) : null;
-  // Round 291 (DATA-1's step 1): the list sources the served read shows, as rows of the licences' table, from the same
-  // cards the species page draws by; none where there is no read, which is so until a build is in the bucket.
-  const read = c ? await listsNow(platform, fetch, c).catch(() => []) : [];
-  const lists = listTable(read);
+  // Round 291 (DATA-1's step 1): the list sources as rows of the licences' table, from the same cards the species page
+  // draws by. Round 333: a row for every card the site is built to show, read or not, so a count of the table made
+  // when the site is built is never ahead of it; the read adds its day. What the page says of the closed list, a
+  // source's notes and its terms is said for the rows a served read holds (`listsRead`), since only those are on a
+  // species page (rule 5).
+  const sets = c ? await listsNow(platform, fetch, c).catch(() => listsUnasked(c)) : listsUnasked(null);
+  const lists = listTable(sets);
   return {
+    // Round 333: the table's rows, one for each source (licences.ts); the footer counts them.
+    licences: LICENCE_ROWS,
     lists,
+    listsRead: lists.filter((r) => r.read),
     // Round 298: GRIN's common names in the search: the day its file was read with that day's counts, and the two lists'
     // own counts, each in the sentence the page prints (made here so the page's script carries none of the rule's code).
     grin: { version: GRIN_VERSION, read: grinReadWords(grinOn), excluded: excludedWords(GRIN_EXCLUDED.length), waiting: waitingWords(GRIN_WAITING.length) },
@@ -37,7 +44,7 @@ export const load: PageServerLoad = async ({ platform, fetch, setHeaders, getCli
     // Round 315 (the reviewer's reply 22): whether a page can hold a list's fact and lack the section it stands in, which is
     // so once a list the served read shows states a fact in such a spot ("How cold it gets"); until then this page does
     // not say it (rule 5).
-    listsNoHome: listNoHomeShown(read),
+    listsNoHome: listNoHomeShown(sets),
     cite: citeOf(c),
     species: c?.manifest?.species ?? null,
     downloads: t?.downloads ?? null,

@@ -630,20 +630,54 @@ export function listsHtml(sets: ReadonlyArray<ListShown | null>): { what: string
 /** Reply 11's budget: no row over 600 bytes of markup, one page's new rows together under 3,000. */
 export const LIST_BUDGET = { row: 600, page: 3000 } as const;
 
-/** /about/data's rows for the sources the served read shows: generated from the same cards the page draws by (rule 5). */
+/**
+ * /about/data's rows for the list sources: generated from the same cards the page draws by (rule 5).
+ *
+ * Round 333: one row for every card the site is built to show (`cardsListed`), whether or not its read is served, so a
+ * count of the table's rows made when the site is built (the footer's "Sources: n") is never ahead of the table: a
+ * deploy comes before its read's upload, and a put-back serves an older read. The card gives the row its part, source,
+ * version and licence; the read adds only its day, and `read` says whether it did.
+ */
 export interface ListTableRow {
   id: string; name: string; part: string; source: string; licence: string; licenceUrl: string | null;
+  /** Whether a served read holds this card at its version: only then does a species page draw by it, and only then may
+   * /about/data speak of its notes, its terms or the closed list (rule 5). */
+  read: boolean;
   /** The source's fixed tables of terms (round 297); none where it has none. */
   terms: readonly ListTerms[];
   /** What is not shown from the source and why, and where its words come from (round 297); none where the card says none. */
   notes: readonly string[];
 }
-export function listTable(sets: ReadonlyArray<{ cards: readonly ListCard[]; now: ListNow } | null>): ListTableRow[] {
+/** The cards /about/data lists: marked shown and sound, in the cards' order. The one rule for the table and for any count of its rows. */
+export function cardsListed(cards: readonly ListCard[], drawn: ListDrawn = LIST_SECTIONS): ListCard[] {
+  return cards.filter((c) => c.shown && !cardFaults(c, drawn).length);
+}
+/**
+ * The cards the served table lists whatever the reads are: `cardsListed`, of the sets the site reads (`LIST_SETS_READ`).
+ * A count of the table's list rows made when the site is built is this list's length, and no other.
+ */
+export function listTableCards(cards: readonly ListCard[], drawn: ListDrawn = LIST_SECTIONS): ListCard[] {
+  return cardsListed(cards, drawn).filter((c) => LIST_SETS_READ.includes(c.set));
+}
+/** A row's words where no served read holds its card at its version. */
+export const LIST_UNREAD = 'not yet read onto the site';
+/**
+ * One set for the table: its cards with the read the site serves, or with none (`now: null`, and then the set's name,
+ * which a read otherwise gives). `failed`: the read could not be asked for just now, so the row says neither a day nor
+ * that there is no read.
+ */
+export type ListTableSet = { cards: readonly ListCard[]; now: ListNow } | { cards: readonly ListCard[]; now: null; set: ListSet; failed?: boolean };
+export function listTable(sets: ReadonlyArray<ListTableSet | null>): ListTableRow[] {
   const out: ListTableRow[] = [];
   for (const s of sets) {
     if (!s) continue;
-    for (const c of cardsShown(s.cards, s.now)) {
-      out.push({ id: c.id, name: c.name, part: `${c.part} (on the species page, joined when the page is served: in no species file)`, source: `${c.source}, ${c.version}; read ${listDayWords(s.now.day)}`, licence: c.licence, licenceUrl: c.licenceUrl ?? null, terms: c.terms ?? [], notes: c.notes ?? [] });
+    const set = s.now ? s.now.set : s.set, read = new Set(cardsShown(s.cards, s.now).map((c) => c.id));
+    for (const c of cardsListed(s.cards)) {
+      if (c.set !== set) continue;
+      const on = read.has(c.id);
+      const when = on ? `; read ${listDayWords(s.now!.day)}` : !s.now && s.failed ? '' : `; ${LIST_UNREAD}`;
+      const where = on ? 'on the species page, joined when the page is served: in no species file' : 'for the species page; in no species file';
+      out.push({ id: c.id, name: c.name, part: `${c.part} (${where})`, source: `${c.source}, ${c.version}${when}`, licence: c.licence, licenceUrl: c.licenceUrl ?? null, read: on, terms: c.terms ?? [], notes: c.notes ?? [] });
     }
   }
   return out;

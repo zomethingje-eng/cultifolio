@@ -182,7 +182,7 @@ describe('r297b 4: /about/data\'s rows carry the sources\' fixed tables and note
 describe('r297b 5: the fixture holds each for the browser', () => {
   const f = JSON.parse(readFileSync('fixtures/lists.json', 'utf8')) as { cards: ListCard[]; now: ListNow; pages: Record<string, Record<string, ListEntry>> };
   it('a later card earlier on the page; figures; two rows of one source; a table of terms; a page held and not drawn', () => {
-    expect(f.cards.map((c) => c.id)).toEqual(['test-dormancy', 'test-naturalised', 'test-form', 'test-values', 'test-range', 'test-lifeform', 'test-storage', 'test-soilcold', 'test-grin-names', 'test-substrate']);
+    expect(f.cards.map((c) => c.id)).toEqual(['test-dormancy', 'test-naturalised', 'test-form', 'test-values', 'test-range', 'test-lifeform', 'test-storage', 'test-soilcold', 'test-grin-names', 'test-substrate', 'test-unread']);
     const html = listsHtml([{ cards: f.cards, now: f.now, entries: f.pages.k457911 }]);
     expect(ids(html.what)).toEqual(['test-form', 'test-dormancy']);
     expect(ids(html.wild)).toEqual(['test-values', 'test-range-naturalised', 'test-range-invasive', 'test-naturalised']);

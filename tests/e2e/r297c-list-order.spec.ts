@@ -140,7 +140,7 @@ test('r297c 6: every card is on /about/data, a page a list does not cover says s
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   await page.goto('/about/data');
   await ready(page);
-  await expect(page.locator('tbody tr[id^="ls-row-"]')).toHaveCount(10);
+  await expect(page.locator('tbody tr[id^="ls-row-"]')).toHaveCount(11); // ten read, and round 333's test-unread, listed as not read
   for (const id of ['test-lifeform', 'test-storage', 'test-soilcold', 'test-grin-names', 'test-substrate']) await expect(page.locator(`#ls-row-${id}`), id).toHaveCount(1);
   // Round 315: the read shows a list in "How cold it gets", a section a page may lack, so the data page says "not shown" has two kinds of reason.
   await expect(page.locator('#lists')).toContainText('for one of two kinds of reason');

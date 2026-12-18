@@ -8,7 +8,7 @@
  *
  * Null where there is no read (the page then says what it said before: with no build in the bucket, nothing changes).
  */
-import { listReader, LIST_SETS_READ, type ListCard, type ListEntry, type ListNow, type ListRead, type ListSet, type ListShown } from '$dossier/lists';
+import { listReader, LIST_SETS_READ, type ListCard, type ListEntry, type ListNow, type ListRead, type ListSet, type ListShown, type ListTableSet } from '$dossier/lists';
 import { LIST_CARDS } from '$dossier/list-cards';
 import type { Loaded, Platform, Fetch } from './dossiers';
 
@@ -49,17 +49,30 @@ export async function getLists(platform: Platform, fetch: Fetch, key: string, c:
   }));
 }
 
-/** The reads the site serves, for /about/data's table: each set's read with the cards. */
-export async function listsNow(platform: Platform, fetch: Fetch, c: Loaded): Promise<Array<{ cards: readonly ListCard[]; now: ListNow } | null>> {
-  if (c.corpus === 'fixture') return [fixture ? { cards: fixture.cards, now: fixture.now } : null];
+/**
+ * Each set's cards with no read asked for (round 333): what /about/data lists by when the reads could not be asked
+ * for, or the corpus itself could not be read (then the real cards, since which corpus is served is the corpus's to say).
+ */
+export function listsUnasked(c: Loaded | null): ListTableSet[] {
+  if (c?.corpus === 'fixture') return fixture ? [{ cards: fixture.cards, now: null, set: fixture.now.set, failed: true }] : [];
+  return LIST_SETS_READ.map((set) => ({ cards: LIST_CARDS, now: null, set, failed: true }));
+}
+
+/**
+ * The reads the site serves, for /about/data's table: each set's cards with its read. Round 333: a set with no read
+ * still gives its cards (`now: null`), since the table lists every card the site is built to show; `failed` where the
+ * read could not be asked for.
+ */
+export async function listsNow(platform: Platform, fetch: Fetch, c: Loaded): Promise<ListTableSet[]> {
+  if (c.corpus === 'fixture') return fixture ? [{ cards: fixture.cards, now: fixture.now }] : [];
   const read = reading(platform, fetch, c);
-  return Promise.all([...readers.values()].map(async (r) => {
+  return Promise.all([...readers].map(async ([set, r]): Promise<ListTableSet> => {
     try {
       const now = await r.now(read);
-      return now ? { cards: LIST_CARDS, now } : null;
+      return now ? { cards: LIST_CARDS, now } : { cards: LIST_CARDS, now: null, set };
     } catch (e) {
       console.warn('the list sources could not be read', e);
-      return null;
+      return { cards: LIST_CARDS, now: null, set, failed: true };
     }
   }));
 }

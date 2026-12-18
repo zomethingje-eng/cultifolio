@@ -46,7 +46,7 @@
       <tbody>
         <!-- Round 333: the rows, one for each source, from licences.ts; the footer's "Sources: n" counts the same rows. -->
         {#each LICENCE_ROWS as r (r.from)}<tr id={r.id}><td>{r.part}</td><td>{r.from}{#if r.standIn}; {r.standIn}{/if}</td><td>{#each r.licence as l, i (i)}{#if typeof l === 'string'}{l}{:else}<a href={l[1]}>{l[0]}</a>{/if}{/each}</td></tr>{/each}
-        <!-- Round 291 (DATA-1's step 1): the list sources the site serves just now, generated from their cards. -->
+        <!-- Round 291 (DATA-1's step 1): the list sources, generated from their cards. Round 333: every card the site is built to show, with its read's day where a read is served. -->
         {#each data.lists as r (r.id)}<tr id="ls-row-{r.id}"><td>{r.part}</td><td>{r.source}</td><td>{#if r.licenceUrl}<a href={r.licenceUrl}>{r.licence}</a>{:else}{r.licence}{/if}</td></tr>{/each}
       </tbody>
     </table>
@@ -54,15 +54,15 @@
     <!-- Round 298: GRIN's common names in the search: the day its file was read, and the names kept out, by the two lists' own counts. -->
     <p id="grin-names">The search reads the English common names GRIN Taxonomy gives a species, where the index did not hold them (<a href="/about/how#grin-names">how they are taken</a>).{#if data.grin.read} <span id="grin-names-read">{data.grin.read}</span>{/if} <span id="grin-names-out">{data.grin.excluded} {data.grin.waiting}</span> Neither list says that GRIN holds no other name a reader would object to: the names put to the owner were found by searching GRIN's English names for a fixed list of words, and a word not on that list was not looked for. A name the index holds from another source is not removed by either list. <a href="{REPO}/blob/main/src/lib/dossier/grin-names.ts" rel="noopener">Both lists, with each name's reason and day</a>, and <a href="{REPO}/blob/main/scripts/grin-names.ts" rel="noopener">the words searched for</a>, are in the source.</p>
     <!-- Round 297: the states a page can be in for a list (what the species page's "Lists asked for this page" says, once the page draws it), and each list's own notes: what is not shown from it and why, where its words come from. From the same cards as the rows above; nothing where the served read shows no list. -->
-    {#if data.lists.length}
+    {#if data.listsRead.length}
     <div id="lists">
     <p>Some of these are lists of plants, read whole and matched to pages by name. {#if data.listsAsked}A species page says, in "Lists asked for this page" at the foot of "The record", what each list gave it.{:else}For each list a species page is in one of five states.{/if} <b>Taken</b>: the list holds the plant and the page shows what it states. <b>No entry</b>: the list was read and holds no row of the plant's names; that is not a statement about the plant, and the page draws nothing for it. <b>Name not matched</b>: a row of the list may mean this plant, under a name the site's name rule does not take, so nothing is read from it. <b>Not shown</b>: the list holds the plant and the page draws nothing of it{#if data.listsNoHome}, for one of two kinds of reason. The list's entry is one the site does not show: the list states only what the page does not draw, or its entry holds a term the site has no words for, or the list has the plant under two names whose entries differ. Or the page lacks the section the fact would stand in: a line for "How cold it gets" on a page that draws no such section{#if data.listsAsked}; the line says which{/if}.{:else}, because the list states only what the page does not draw, or its entry holds a term the site has no words for, or the list has the plant under two names whose entries differ{#if data.listsAsked}; the line says which{/if}.{/if} <b>Not asked</b>: the page is outside what the list covers, has no Kew name to match by, or joined after the list was read.</p>
     <p id="lists-name-rule">A list that writes an author beside each name, or Kew's own number of it, is matched by that. A list that writes no author may write two words Kew holds for two species. Such a name is taken only for the page whose accepted name it is, and only where every other species holds the words as an older name; the page's line then reads "taken: matched by its accepted name; the same words are also an older name of another species". Where two accepted species hold the same words the name is taken for neither.</p>
-    {#each data.lists as r (r.id)}{#each r.notes as note, i (i)}<p id="ls-note-{r.id}-{i}"><b>{r.name}.</b> {note}</p>{/each}{/each}
+    {#each data.listsRead as r (r.id)}{#each r.notes as note, i (i)}<p id="ls-note-{r.id}-{i}"><b>{r.name}.</b> {note}</p>{/each}{/each}
     </div>
     {/if}
     <!-- Round 297: the fixed tables by which a list source's codes, or its terms in another language, are said on a species page, printed from the same cards as the rows above; none where the served read shows no such source. -->
-    {#each data.lists as r (r.id)}{#each r.terms as t, i (t.title)}
+    {#each data.listsRead as r (r.id)}{#each r.terms as t, i (t.title)}
     {#if t.closed}
     <details class="terms-closed" id="ls-terms-{r.id}-{i}-d"><summary>{t.title}</summary>
     <div class="tablewrap">

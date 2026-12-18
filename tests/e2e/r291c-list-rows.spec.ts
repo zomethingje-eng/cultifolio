@@ -56,6 +56,9 @@ test('r291c 1: a page that takes its facts: the row in "What it is" and the line
   const html = await (await request.get('/species/hesperocyparis-lusitanica')).text();
   expect(html).toContain('<dt>Seed dormancy</dt><dd>physiological (PD)<span');
   expect(html).toContain('id="ls-test-naturalised"');
+  // Round 333: a card marked shown whose read is not served (the fixture's test-unread) is nowhere on a species page.
+  expect(html).not.toContain('test-unread');
+  expect(html).not.toContain('Testus et al. 2021');
 });
 
 test('r291c 2: not matched, none and not asked draw no row, and never "none"', async ({ page }) => {
@@ -78,7 +81,7 @@ test('r291c 3: /about/data lists the sources the read shows, from the same cards
   await ready(page);
   const table = page.getByRole('region', { name: 'The licences, part by part' }).locator('table');
   const rows = table.locator('tbody tr[id^="ls-row-"]');
-  await expect(rows).toHaveCount(10); // round 297 and r297s added made-up cards to the fixture; the cold spot's is among them since round 315 turned its word
+  await expect(rows).toHaveCount(11); // round 297 and r297s added made-up cards to the fixture; the cold spot's is among them since round 315 turned its word; round 333's test-unread is listed, not read
   const first = table.locator('#ls-row-test-dormancy td');
   await expect(first.nth(0)).toHaveText('The seed dormancy class (a test source) (on the species page, joined when the page is served: in no species file)');
   await expect(first.nth(1)).toHaveText('Testus et al. 2020, a made-up source for the tests, version 2; read 17 December 2026');
@@ -86,6 +89,16 @@ test('r291c 3: /about/data lists the sources the read shows, from the same cards
   // A card with no licence address says the licence as words.
   await expect(table.locator('#ls-row-test-naturalised td').nth(2)).toHaveText('CC BY 4.0');
   await expect(table.locator('#ls-row-test-naturalised td').nth(2).locator('a')).toHaveCount(0);
+  // Round 333: a card the site is built to show is a row whether or not its read is served (a count of the table made
+  // at the build is then never ahead of it); the row says so, and the page says nothing else of that source.
+  const unread = table.locator('#ls-row-test-unread td');
+  await expect(unread.nth(0)).toHaveText('A fact whose read is not on the site (a test source) (for the species page; in no species file)');
+  await expect(unread.nth(1)).toHaveText('Testus et al. 2021, a made-up source for the tests, version 1; not yet read onto the site');
+  await expect(unread.nth(2)).toHaveText('CC BY 4.0');
+  await expect(rows.last()).toHaveAttribute('id', 'ls-row-test-unread');
+  await expect(page.locator('[id^="ls-note-test-unread"], [id^="ls-terms-test-unread"]')).toHaveCount(0);
+  await expect(page.locator('#lists')).not.toContainText('A made-up note of a source that is not read');
+  await expect(page.locator('[id^="ls-note-test-values"]')).toHaveCount(1); // a read source's note is still printed
 });
 
 test('r291c 4: the facts are in no species file, CSV or feed', async ({ request }) => {

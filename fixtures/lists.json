@@ -1,5 +1,5 @@
 {
-  "_note": "Round 291's test source and entries, made up for the tests: Testus et al. 2020 is no publication and these are no plant's facts. The fixture corpus's species pages and /about/data read these in place of the bucket's read. Hesperocyparis lusitanica takes both rows; Copiapoa humilis is not matched for the first (it draws no row, and never \"none\"); Copiapoa cinerea has none; Refusia testii, which has no Kew name, is not asked; Welwitschia mirabilis is not in the read (not asked). Round 297 adds made-up cards and what they prove: test-form stands after test-dormancy in the cards and before it on the page, by its order alone; test-values is small figures with a credit of its own words and a link into the site, and a note for /about/data; test-range draws two rows from one entry of two parts; Copiapoa cinerea is held by test-form with nothing drawn (2) and is outside what test-storage covers (20); Copiapoa humilis's entry says why it is not matched (10) and that test-range is not shown (30); test-dormancy carries a made-up table of terms for /about/data. The filled-spot test (r297s, written in round 305's session) adds five cards, one for each further spot, and Hesperocyparis lusitanica takes a fact of each: test-lifeform (a row of the form under, as its spot takes), test-storage (which says what it covers), test-soilcold (a line with a temperature in both units, as the build writes it), test-grin-names, and test-substrate (two parts: the row's words, and the few words the closed line and the index say). Round 327: every spot is drawn but the cold one. Round 315 turns that spot's word, so test-soilcold is sound and on /about/data: Hesperocyparis lusitanica holds its figure and draws no \"How cold it gets\" (its closed list says not shown, with that reason), and Astrophytum asterias, which draws the section, holds a figure and shows it there.",
+  "_note": "Round 291's test source and entries, made up for the tests: Testus et al. 2020 is no publication and these are no plant's facts. The fixture corpus's species pages and /about/data read these in place of the bucket's read. Hesperocyparis lusitanica takes both rows; Copiapoa humilis is not matched for the first (it draws no row, and never \"none\"); Copiapoa cinerea has none; Refusia testii, which has no Kew name, is not asked; Welwitschia mirabilis is not in the read (not asked). Round 297 adds made-up cards and what they prove: test-form stands after test-dormancy in the cards and before it on the page, by its order alone; test-values is small figures with a credit of its own words and a link into the site, and a note for /about/data; test-range draws two rows from one entry of two parts; Copiapoa cinerea is held by test-form with nothing drawn (2) and is outside what test-storage covers (20); Copiapoa humilis's entry says why it is not matched (10) and that test-range is not shown (30); test-dormancy carries a made-up table of terms for /about/data. The filled-spot test (r297s, written in round 305's session) adds five cards, one for each further spot, and Hesperocyparis lusitanica takes a fact of each: test-lifeform (a row of the form under, as its spot takes), test-storage (which says what it covers), test-soilcold (a line with a temperature in both units, as the build writes it), test-grin-names, and test-substrate (two parts: the row's words, and the few words the closed line and the index say). Round 327: every spot is drawn but the cold one. Round 315 turns that spot's word, so test-soilcold is sound and on /about/data: Hesperocyparis lusitanica holds its figure and draws no \"How cold it gets\" (its closed list says not shown, with that reason), and Astrophytum asterias, which draws the section, holds a figure and shows it there. Round 333 adds test-unread, a card marked shown that the read does not name (a deploy comes before its read's upload): /about/data lists it and says it is not yet read onto the site, prints none of its notes, and no species page draws by it or names it.",
   "cards": [
     {
       "id": "test-dormancy",
@@ -170,6 +170,22 @@
       "licenceRead": "2026-12-16",
       "files": [{"file": "testus.csv", "bytes": 1, "sha256": "0000000000000000000000000000000000000000000000000000000000000000"}],
       "rows": [{"section": "ground", "label": "Substrate", "parts": [0], "fact": 1, "credit": "{Testus et al. 2020}"}]
+    },
+    {
+      "id": "test-unread",
+      "shown": true,
+      "set": "open",
+      "section": "what",
+      "label": "Unread",
+      "name": "Testus et al. 2021",
+      "part": "A fact whose read is not on the site (a test source)",
+      "source": "Testus et al. 2021, a made-up source for the tests",
+      "credit": "Testus et al. 2021",
+      "version": "version 1",
+      "licence": "CC BY 4.0",
+      "licenceRead": "2026-12-16",
+      "files": [{"file": "testus-2021.csv", "bytes": 1, "sha256": "0000000000000000000000000000000000000000000000000000000000000000"}],
+      "notes": ["A made-up note of a source that is not read: /about/data must not print it."]
     }
   ],
   "now": {"v": 1, "set": "open", "read": "2026-12-17-0badf00d", "day": "2026-12-17", "shards": 256, "sources": [{"id": "test-dormancy", "version": "version 2"}, {"id": "test-naturalised", "version": "version 2"}, {"id": "test-form", "version": "version 2"}, {"id": "test-values", "version": "version 2"}, {"id": "test-range", "version": "version 2"}, {"id": "test-lifeform", "version": "version 2"}, {"id": "test-storage", "version": "version 2"}, {"id": "test-soilcold", "version": "version 2"}, {"id": "test-grin-names", "version": "version 2"}, {"id": "test-substrate", "version": "version 2"}]},

@@ -21,7 +21,8 @@
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { cardFaults, cardsShown, isListNow, isListShard, listReader, listRowHtml, listRows, listsHtml, listShardOf, listShardPath, listNowPath, listState, listTable, LIST_SETS_READ, type ListCard, type ListEntry, type ListNow, type ListShard, type ListShown, LIST_SECTIONS_ALL } from '$dossier/lists';
+import { cardFaults, cardsListed, cardsShown, isListNow, isListShard, listReader, listRowHtml, listRows, listsHtml, listShardOf, listShardPath, listNowPath, listState, listTable, listTableCards, LIST_SETS_READ, type ListCard, type ListEntry, type ListNow, type ListShard, type ListShown, LIST_SECTIONS_ALL } from '$dossier/lists';
+import { LIST_CARDS } from '$dossier/list-cards';
 
 const card = (o: Partial<ListCard> = {}): ListCard => ({
   id: 'test-class', shown: true, set: 'open', section: 'what', label: 'Class', name: 'Testus et al. 2020', part: 'The class', source: 'Testus et al. 2020, a made-up source', credit: 'Testus et al. 2020',
@@ -40,7 +41,8 @@ describe('r291b 1: when a source is drawn', () => {
   });
   it('a read that does not name the source draws nothing: a source is taken off by a build without it', () => {
     expect(listRows(shown({ 'test-class': 'A' }, {}, { sources: [] }))).toEqual([]);
-    expect(listTable([{ cards: [card()], now: now({ sources: [] }) }])).toEqual([]);
+    // /about/data still lists the card, since the site is built to show it (round 333), and says its read is not there.
+    expect(listTable([{ cards: [card()], now: now({ sources: [] }) }]).map((r) => [r.id, r.read, r.source])).toEqual([['test-class', false, 'Testus et al. 2020, a made-up source, version 2; not yet read onto the site']]);
   });
   it('a read of another version than the card\'s draws nothing', () => {
     expect(listRows(shown({ 'test-class': 'A' }, {}, { sources: [{ id: 'test-class', version: 'version 3' }] }))).toEqual([]);
@@ -126,14 +128,46 @@ describe('r291b 3: the row', () => {
 });
 
 describe('r291b 4: /about/data\'s rows are the cards the page draws by', () => {
-  it('one row for each source the read shows, with where the fact is and is not; none with no read', () => {
+  it('one row for each source the read shows, with where the fact is and is not', () => {
     const cards = [card({ licenceUrl: 'https://creativecommons.org/licenses/by/4.0/' }), card({ id: 'hidden', shown: false }), card({ id: 'gone' })];
     const n = now({ sources: [{ id: 'test-class', version: 'version 2' }, { id: 'hidden', version: 'version 2' }] });
     const rows = listTable([{ cards, now: n }]);
-    expect(rows).toEqual([{ id: 'test-class', part: 'The class (on the species page, joined when the page is served: in no species file)', source: 'Testus et al. 2020, a made-up source, version 2; read 17 December 2026', name: 'Testus et al. 2020', licence: 'CC BY 4.0', licenceUrl: 'https://creativecommons.org/licenses/by/4.0/', terms: [], notes: [] }]);
-    // The same cards, and no other, are the ones a page draws.
-    expect(rows.map((r) => r.id)).toEqual(cardsShown(cards, n).map((c) => c.id));
+    expect(rows.filter((r) => r.read)).toEqual([{ id: 'test-class', part: 'The class (on the species page, joined when the page is served: in no species file)', source: 'Testus et al. 2020, a made-up source, version 2; read 17 December 2026', name: 'Testus et al. 2020', licence: 'CC BY 4.0', licenceUrl: 'https://creativecommons.org/licenses/by/4.0/', read: true, terms: [], notes: [] }]);
+    // The rows that are read are the cards a page draws by, and no other.
+    expect(rows.filter((r) => r.read).map((r) => r.id)).toEqual(cardsShown(cards, n).map((c) => c.id));
     expect(listTable([null])).toEqual([]);
+  });
+  // Round 333: a count of the table made when the site is built (the footer's) must never be ahead of the table as
+  // served, and a deploy comes before its read's upload; so the card alone makes the row, and the read adds its day.
+  it('a row for every card marked shown and sound, read or not: the read adds only the day', () => {
+    const cards = [card({ licenceUrl: 'https://creativecommons.org/licenses/by/4.0/' }), card({ id: 'hidden', shown: false }), card({ id: 'gone' }), card({ id: 'unsound', licence: '' }), card({ id: 'held', set: 'held' })];
+    expect(cardsListed(cards).map((c) => c.id)).toEqual(['test-class', 'gone', 'held']);
+    const ids = (sets: Parameters<typeof listTable>[0]) => listTable(sets).map((r) => r.id);
+    const unread = 'Testus et al. 2020, a made-up source, version 2; not yet read onto the site';
+    // No read at all (after a deploy, before the upload): each card of the set, none read.
+    const none = listTable([{ cards, now: null, set: 'open' }]);
+    expect(none.map((r) => [r.id, r.read, r.source])).toEqual([['test-class', false, unread], ['gone', false, unread]]);
+    expect(none[0].part).toBe('The class (for the species page; in no species file)');
+    expect({ ...none[0], part: '', source: '', read: true }).toEqual({ ...listTable([{ cards, now: now() }])[0], part: '', source: '' });
+    // A read that names one of them: that one has its day, the other says it is not read.
+    const some = listTable([{ cards, now: now() }]);
+    expect(some.map((r) => [r.id, r.read, r.source])).toEqual([['test-class', true, 'Testus et al. 2020, a made-up source, version 2; read 17 December 2026'], ['gone', false, unread]]);
+    // A read of another version than the card's (a put-back serves the older read): listed, not read.
+    expect(listTable([{ cards, now: now({ sources: [{ id: 'test-class', version: 'version 1' }] }) }]).map((r) => [r.id, r.read, r.source])).toEqual([['test-class', false, unread], ['gone', false, unread]]);
+    // The read could not be asked for just now: the row says what the card says and nothing of a read.
+    expect(listTable([{ cards, now: null, set: 'open', failed: true }]).map((r) => [r.id, r.read, r.source])).toEqual([['test-class', false, 'Testus et al. 2020, a made-up source, version 2'], ['gone', false, 'Testus et al. 2020, a made-up source, version 2']]);
+    // The same rows whatever the read: the count is the cards', of the sets the table is given.
+    const open = cardsListed(cards).filter((c) => c.set === 'open').map((c) => c.id);
+    for (const sets of [[{ cards, now: null, set: 'open' as const }], [{ cards, now: now() }], [{ cards, now: now({ sources: [] }) }], [{ cards, now: null, set: 'open' as const, failed: true }]]) expect(ids(sets)).toEqual(open);
+    // The count to make at the build: the cards of the sets the site reads, which are the rows whatever those sets' reads.
+    expect(LIST_SETS_READ).toEqual(['open']);
+    expect(listTableCards(cards).map((c) => c.id)).toEqual(open);
+    for (const failed of [false, true]) expect(ids(LIST_SETS_READ.map((set) => ({ cards, now: null, set, failed })))).toEqual(listTableCards(cards).map((c) => c.id));
+    expect(listTable(LIST_SETS_READ.map((set) => ({ cards: LIST_CARDS, now: null, set }))).map((r) => r.id)).toEqual(listTableCards(LIST_CARDS).map((c) => c.id));
+    // A card is listed once, under its own set, where two sets bring the same cards.
+    expect(ids([{ cards, now: null, set: 'open' }, { cards, now: null, set: 'held' }])).toEqual(['test-class', 'gone', 'held']);
+    // Never a card not marked shown or one with a fault, read or not.
+    expect(ids([{ cards, now: now({ sources: cards.map((c) => ({ id: c.id, version: c.version })) }) }])).toEqual(open);
   });
 });
 
@@ -181,8 +215,12 @@ describe('r291b 6: the fixture\'s source', () => {
     // Round 297: sound with every spot drawn. Round 327: the page draws every spot but `cold`. Round 315: `cold` too, so every card is shown (r297b 5 and 6).
     for (const c of f.cards) { expect(cardFaults(c, LIST_SECTIONS_ALL), c.id).toEqual([]); expect(c.source).toContain('made-up'); }
     expect(isListNow(f.now, 'open')).toBe(true);
-    expect(cardsShown(f.cards, f.now).map((c) => c.id)).toEqual(f.cards.map((c) => c.id));
-    expect(f.cards.length).toBe(10);
+    expect(cardsShown(f.cards, f.now).map((c) => c.id)).toEqual(f.cards.map((c) => c.id).filter((id) => id !== 'test-unread'));
+    expect(f.cards.length).toBe(11);
+    // Round 333: one card the site is built to show and the read does not name: listed on /about/data as not read, drawn by on no page.
+    expect(f.now.sources.map((s) => s.id)).not.toContain('test-unread');
+    expect(listTable([{ cards: f.cards, now: f.now }]).filter((r) => !r.read).map((r) => [r.id, r.source])).toEqual([['test-unread', 'Testus et al. 2021, a made-up source for the tests, version 1; not yet read onto the site']]);
+    for (const p of Object.values(f.pages)) expect(Object.keys(p)).not.toContain('test-unread');
   });
   it('holds a page of each state', () => {
     const state = (key: string) => listState(f.pages[key] ?? null, 'test-dormancy').state;
