@@ -158,3 +158,9 @@ Repeated causes and their guards:
   Late.svelte ran its effects in flushSync() before it went live, so the year panel's opening lens, read once, read the
   plants as none; it went live between hydrate() and flushSync(), the parts audited for reads once (round 299, 17
   December 2026).
+- KNOWN, NOT YET SEEN: the month CSV's rounding edge (r334b; the reviewer's replies 43 and 44, 18 December 2026). The table
+  rounds a temperature once from the held figure; the file holds it at one decimal. At a held °F figure of x.x5, for
+  example 62.45, the table prints 62 and the file 62.5, which r334b rounds to 63, so it fails. Both are true roundings of
+  the same figure: not a fault in the page. When YearPanel's csv() or r334b is next touched, the rule for temperatures
+  becomes "the file's figure is the held figure to the file's decimals, the cell the held figure to the cell's" (rain in
+  inches stays exact); until then a failure of r334b on such a figure is this case (round 315's push).
