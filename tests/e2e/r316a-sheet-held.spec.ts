@@ -26,9 +26,9 @@ test.use({ serviceWorkers: 'block' });
 const rows = (id: string, f: Record<string, unknown>): Row[] => Object.entries(f).map(([k, v]) => ['accession', id, k, v] as Row);
 const SPACE: Row[] = [['location', 'ws', 'name', 'Kitchen sill'], ['location', 'ws', 'type', 'windowsill']];
 /** Its page draws the compare card (a space, and a sheet whose climate is read) and the month card. */
-const WITH = rows('p1', { acc: '2026-0001', taxonName: 'Copiapoa cinerea', taxonKey: 5384013, status: 'growing', nameKind: 'species', locationId: 'ws' });
+const WITH = rows('p1', { acc: '2026-0001', taxonName: 'Copiapoa cinerea', taxonKey: 5384013, status: 'growing', nameKind: 'species', locationId: 'ws', acquired: '2026-12-16' });
 /** A name the reference does not hold: its page draws none of the sheet's blocks. */
-const NONE = rows('p2', { acc: '2026-0002', taxonName: 'Plantago imaginaria', status: 'growing', nameKind: 'species', locationId: 'ws' });
+const NONE = rows('p2', { acc: '2026-0002', taxonName: 'Plantago imaginaria', status: 'growing', nameKind: 'species', locationId: 'ws', acquired: '2026-12-16' });
 /** A hybrid of two species, not a named hybrid: its page shows no species page or reference photograph, so its top holds no room. */
 const HYB = rows('p3', { acc: '2026-0003', taxonName: 'Copiapoa cinerea × Copiapoa dealbata', status: 'growing', nameKind: 'hybrid', locationId: 'ws' });
 
@@ -195,7 +195,9 @@ for (const on of [false, true]) {
     expect(await tops(page)).toEqual(before);
     if (on) {
       await expect(page.locator('#hero-kept').locator('.keptline')).toHaveText('No species page under this name, so no reference photograph');
-      await expect(page.locator('#hero-kept').getByRole('button', { name: 'No species page under this name, so no reference photograph · add your own' })).toHaveText('add your own');
+      await expect(page.getByRole('button', { name: 'No species page under this name, so no reference photograph · add your own' })).toHaveId('hero-kept'); // the whole room is the one control (reviewer reply 27)
+      await expect(page.locator('#hero-kept .keptadd')).toHaveText('add your own');
+      await expect(page.locator('#hero-kept button, #hero-kept a')).toHaveCount(0);
     }
   });
 }
@@ -212,7 +214,9 @@ test('r316a 6: a reference photograph that fails to load keeps its room, with it
   await frames(page);
   const before = await tops(page);
   await expect(page.locator('#hero-kept').locator('.keptline')).toHaveText('The reference’s photograph did not load', { timeout: 20_000 });
-  await expect(page.locator('#hero-kept').getByRole('button', { name: 'The reference’s photograph did not load · add your own' })).toHaveText('add your own');
+  await expect(page.getByRole('button', { name: 'The reference’s photograph did not load · add your own' })).toHaveId('hero-kept'); // the whole room is the one control (reviewer reply 27)
+  await expect(page.locator('#hero-kept .keptadd')).toHaveText('add your own');
+  await expect(page.locator('#hero-kept button, #hero-kept a')).toHaveCount(0);
   await page.waitForLoadState('networkidle');
   await frames(page);
   expect(await tops(page)).toEqual(before);
@@ -289,13 +293,57 @@ for (const on of [false, true]) {
     await expect(page.locator('.skelbtn')).toHaveCount(0);
     if (on) {
       const add = page.getByRole('button', { name: 'No species page under this name, so no reference photograph · add your own' });
-      await expect(add).toHaveText('add your own');
+      await expect(add).toHaveId('hero-kept');
       const box = (await add.boundingBox())!;
       const tap = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tap')));
       expect(box.height, 'the page\'s minimum target').toBeGreaterThanOrEqual(tap);
       expect(box.width).toBeGreaterThanOrEqual(tap);
+      expect(Math.round(box.height), 'the whole room, 284 px').toBe(284);
     }
     await page.evaluate(() => scrollTo(0, 0)); await frames(page);
     await page.screenshot({ path: info.outputPath(`r316-plant-page-photographs-${on ? 'on' : 'off'}-390.png`) });
   });
 }
+
+test('r316a 10: the first line says "Acquired" with the grower\'s day, or that none is recorded (390 px)', async ({ page }) => {
+  // On 3f5bea0e the first line read "Added · at Kitchen sill" for a plant with no day: `Added {fmtDate(a.acquired)}` with
+  // fmtDate giving '' for none (the reviewer's reply 27, from round 316's screenshots, whose fixture held no day). Reply 28:
+  // the line says "Acquired", the field's own name, since the card under it counts "since it was added" from the record's
+  // making, and a plant acquired before it was entered read two meanings of "added" on one screen.
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await grower(page);
+  await page.goto('/plants/2026-0003'); await ready(page);
+  await expect(page.locator('.idcard .vern').first()).toContainText('Acquired, day not recorded · at Kitchen sill');
+  await page.goto('/plants/2026-0002'); await ready(page);
+  await expect(page.locator('.idcard .vern').first()).toContainText('Acquired 2026-12-16 · at Kitchen sill');
+});
+
+test('r316a 11: the screenshots of the wait and of a late card, for the owner (390 px)', async ({ page }, info) => {
+  test.setTimeout(120_000);
+  allowWrites(30_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await grower(page);
+  // The wait: the page's clock stopped, so the 0.6 s ceiling waits on the test; the sheet held.
+  await page.clock.install();
+  const sheet = await holdSheet(page);
+  await page.goto('/plants/2026-0001'); await ready(page);
+  await expect(page.locator('#sheet-wait')).toHaveText('Reading the species sheet…', { timeout: 20_000 });
+  await page.screenshot({ path: info.outputPath('r316-plant-page-wait-390.png') });
+  await page.clock.runFor(1000);
+  sheet.letGo();
+  await expect(page.locator('#compare-card')).toBeVisible({ timeout: 20_000 });
+  // A late card on the added visit: the line in the payoff's place, the payoff and the cards at the foot.
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
+  await page.route('**/api/sheets**', async (route) => {
+    if (page.url().includes('/plants/new')) return route.abort();
+    await new Promise((r) => setTimeout(r, 1500));
+    await route.continue().catch(() => undefined);
+  });
+  await addCinerea(page);
+  await page.clock.runFor(1000);
+  await expect(page.locator('#payoff-room')).toHaveText('Against its habitat: at the foot of this page', { timeout: 20_000 });
+  await page.waitForLoadState('networkidle');
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.screenshot({ path: info.outputPath('r316-plant-page-late-card-390.png'), fullPage: true });
+});
