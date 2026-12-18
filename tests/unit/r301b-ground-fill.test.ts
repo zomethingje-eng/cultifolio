@@ -36,7 +36,7 @@ import { groundWhy } from '../../src/lib/dossier/ground-fill';
 import { makeClimateProvider } from '../../src/lib/climate/provider';
 import { fillPolygon, type Grid } from '../../scripts/ground/rasterise';
 import { groundLoaded, GROUND_LIST_READERS } from '../../scripts/ground/shards';
-import { GROUND_CARDS } from '../../src/lib/dossier/list-cards-ux4';
+import { GROUND_CARDS, SOIL_GLOSSARY } from '../../src/lib/dossier/list-cards-ux4';
 import { continentOf, EGDI_COVER, ULTRAMAFIC_COVER } from '../../src/lib/dossier/ground-covers';
 import { regionOf } from '../../src/lib/browse/tdwg';
 import type { GridSource } from '../../src/lib/climate/source';
@@ -558,7 +558,7 @@ describe('r301b 15: the reviewer\'s reply 29', () => {
     const eg = GROUND_CARDS[2].terms![0];
     expect(eg.closed).toBe(true);
     expect(eg.rows).toHaveLength(EGDI_COVER.length);
-    expect(eg.title).toMatch(/^The \d+ regions inside the map’s cover\. The source does not state its cover as a list: this site read .* \(read 18 December 2026\)\.$/);
+    expect(eg.title).toMatch(/^The \d+ regions inside the map’s cover\. The source does not state its cover as a list: this site read .* \(read 18 December 2026\)\. The source’s record names Turkey; version 2 as downloaded holds no unit there\.$/);
     // Each region outside Europe (TDWG's continent 1) is marked so, with its continent.
     for (const c of EGDI_COVER) expect(eg.rows.find(([n]) => n === regionOf(c)!.label)![1], c).toEqual(continentOf(c) === '1' ? 'in Europe' : expect.stringMatching(/^outside Europe \(.+\)$/));
     // The list is the cover file's "held" regions, region for region.
@@ -575,5 +575,11 @@ describe('r301b 15: the reviewer\'s reply 29', () => {
     const soil = GROUND_CARDS[0];
     expect(soil.source).toContain('“Min Temperature of Coldest Month”');
     expect(soil.source.match(/minimum|Min /gi)).toHaveLength(1);
+    // The reviewer's reply 33: the glossary's line, word for word; held, not yet on /glossary.
+    expect(SOIL_GLOSSARY.text).toMatch(/the paper's words, "the 5% lowest … instantaneous measurement in that month"/);
+    expect(SOIL_GLOSSARY.text).toContain('It is not a record low.');
+    expect(SOIL_GLOSSARY.text).not.toMatch(/CHELSA|TerraClimate|5th percentile|lowest 5% of/);
+    expect(readFileSync('src/routes/glossary/+page.svelte', 'utf8')).not.toMatch(/Soil, coldest month/);
+
   });
 });

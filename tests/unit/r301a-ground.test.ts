@@ -12,7 +12,7 @@
  * 6. the entries: words where a source gives a line, nothing where it gives none (rule 2: never "none" in words), not
  *    asked (1) where the page has no tally or every record of it was rounded;
  * 8. a map's own name holding < and & is escaped where the row is drawn (round 291's listRowHtml);
- * 7. the four cards: not shown, their files' sizes and checksums; the longest line these rules can write within 280
+ * 7. the four cards: not shown, their files' sizes and checksums; the longest line these rules can write within 360
  *    bytes (`GROUND_TEXT_BYTES`), cut by its list and never by its credit (reply 11, part 4). Reply 11's budget is 600 bytes of markup a row; today's row shape (round 291's,
  *    inline styles) costs 394 to 502 bytes with no text at all, so the budget is met only by the board's classes,
  *    which round 297 and the species page's session give the rows: this holds the part that is this round's.
@@ -78,7 +78,8 @@ describe('r301a 3: the rock line', () => {
   });
   it('names none under the floor and says the places are spread', () => {
     const t = tally([[1, 2], [2, 2], [3, 2], [4, 2], [5, 2], [6, 2], [7, 2], [8, 2], [9, 2], [10, 2], [11, 2]]);
-    expect(rockWords(t, halves)).toBe('Of its 22 places inside the map’s cover: spread across 11 rock types, none under a tenth of them.');
+    // Reply 32, part 2: worded so it cannot be read as its opposite.
+    expect(rockWords(t, halves)).toBe('Of its 22 places inside the map’s cover: 11 rock types, no one of them under as many as a tenth of the places.');
   });
   it('needs two places for a name however few the places, and draws no line under three on the map', () => {
     expect(rockWords(tally([[6, 3], [1, 1]], 1), halves)).toBe('Of its 5 places inside the map’s cover: granite under 3. 1 other rock type under the rest. 1 lies on no mapped unit.');
@@ -95,14 +96,35 @@ describe('r301a 4: a map with its own classes', () => {
   it('names the class, then its leading rock types in brackets', () => {
     expect(rockWords(tally([[5, 38], [1, 37], [2, 20], [7, 5]]), usgs)).toBe('Of its 100 places inside the map’s cover: carbonate sedimentary rock under 75 (dolostone 38, limestone 37); clastic sedimentary rock under 25 (shale 20).');
   });
+  it('over budget cuts a bracket\'s second rock first, from the last class back, and never a bracket whole (reply 32, part 1)', () => {
+    const sgmc: Omit<RockMap, 'at'> = {
+      name: (c) => ({ 1: 'Sand', 2: 'Granite', 3: 'Basalt', 4: 'Gravel', 5: 'Gneiss', 6: 'Andesite' })[c]!,
+      group: (c) => ({ 1: 10, 4: 10, 2: 20, 5: 20, 3: 30, 6: 30 })[c],
+      groupName: (g) => ({ 10: 'Unconsolidated, undifferentiated', 20: 'Igneous, intrusive', 30: 'Igneous, volcanic' })[g]!
+    };
+    const t = tally([[1, 40], [4, 30], [2, 25], [5, 20], [3, 18], [6, 16]], 3, 239);
+    const full = rockWords(t, sgmc, 'places', Infinity)!;
+    expect(full).toBe('Of its 152 places inside the map’s cover: unconsolidated, undifferentiated under 70 (sand 40, gravel 30); igneous, intrusive under 45 (granite 25, gneiss 20); igneous, volcanic under 34 (basalt 18, andesite 16). 3 lie on no mapped unit. 239 more of its places lie outside the cover.');
+    const n = Buffer.byteLength(full, 'utf8');
+    // One byte short: the last class's second rock goes.
+    expect(rockWords(t, sgmc, 'places', n - 1)).toBe(full.replace(', andesite 16', ''));
+    // Shorter: every second rock, last class first, each class keeping its leading rock.
+    expect(rockWords(t, sgmc, 'places', n - 30)).toBe(full.replace(', andesite 16', '').replace(', gneiss 20', '').replace(', gravel 30', ''));
+    // Shorter still: then the last class goes whole, with its bracket; a class named never loses its bracket.
+    expect(rockWords(t, sgmc, 'places', n - 36)).toBe('Of its 152 places inside the map’s cover: unconsolidated, undifferentiated under 70 (sand 40); igneous, intrusive under 45 (granite 25). 1 other class of rock under the rest. 3 lie on no mapped unit. 239 more of its places lie outside the cover.');
+  });
+  it('says a USGS page with no leading class in its own word, classes of rock (reply 32, part 2)', () => {
+    const many = tally([[1, 2], [2, 2], [3, 2], [4, 2], [5, 2], [6, 2], [7, 2], [8, 2], [9, 2], [10, 2], [11, 2]].map(([c, k]) => [c, k] as [number, number]));
+    const g: Omit<RockMap, 'at'> = { name: (c) => `Type ${c}`, group: (c) => c, groupName: (c) => `Class ${c}` };
+    expect(rockWords(many, g)).toBe('Of its 22 places inside the map’s cover: 11 classes of rock, no one of them under as many as a tenth of the places.');
+  });
   it('lowers every letter of a name, and keeps a class name\'s own commas apart from the list\'s semicolons (reply 29, a and c)', () => {
     const sgmc: Omit<RockMap, 'at'> = {
       name: (c) => ({ 1: 'Sand', 2: 'Granite', 3: 'Basalt', 4: 'Gravel' })[c]!,
       group: (c) => ({ 1: 10, 4: 10, 2: 20, 3: 30 })[c],
       groupName: (g) => ({ 10: 'Unconsolidated and Sedimentary, undifferentiated', 20: 'Igneous, intrusive', 30: 'Igneous, volcanic' })[g]!
     };
-    // Over the byte budget, the last class's bracket goes first (r301a 7's rule): basalt's here.
-    expect(rockWords(tally([[1, 339], [4, 294], [2, 233], [3, 186]], 3, 239), sgmc)).toBe('Of its 1,055 places inside the map’s cover: unconsolidated and sedimentary, undifferentiated under 633 (sand 339, gravel 294); igneous, intrusive under 233 (granite 233); igneous, volcanic under 186. 3 lie on no mapped unit. 239 more of its places lie outside the cover.');
+    expect(rockWords(tally([[1, 339], [4, 294], [2, 233], [3, 186]], 3, 239), sgmc)).toBe('Of its 1,055 places inside the map’s cover: unconsolidated and sedimentary, undifferentiated under 633 (sand 339, gravel 294); igneous, intrusive under 233 (granite 233); igneous, volcanic under 186 (basalt 186). 3 lie on no mapped unit. 239 more of its places lie outside the cover.');
     expect(rockIndex(tally([[1, 339], [4, 294], [2, 233], [3, 186]], 3, 239), sgmc)).toBe('unconsolidated and sedimentary, undifferentiated under 633 of 1,055 places');
   });
 });
