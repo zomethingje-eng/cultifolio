@@ -993,6 +993,9 @@
   footer.credits { border-top: 1px solid var(--rule); margin: 44px auto 0; padding: 18px 0 40px; max-width: var(--maxw); font-size: var(--fs-sm); line-height: 1.6; color: var(--mut); overflow-anchor: none; } /* never a scroll anchor: what goes in above it must not carry the view down with it (round eighty; the phone review's 1) */
   footer.credits .made { font-size: 0.8125rem; max-width: 70ch; }
   footer.credits p:last-child { margin-top: 10px; font-size: var(--fs-xs); }
+  /* Round 333: the sources line's link ("the data page") in the small last line: 12 px of padding gave 19.2 + 24 = 43.2 px
+     (r247b's 44 on a phone); 13 px, the margin taking it back, so the line looks as it did. */
+  footer.credits p:last-child a { padding-block: 13px; margin-block: -13px; }
   @media (max-width: 700px) { footer.credits { padding-bottom: calc(64px + 2rem + env(safe-area-inset-bottom)); } }
   main:focus { outline: none; }
   /* Off the screen by its own height, whatever the text size: `top: -40px` left a strip of it showing at 200% text (round fifty-nine). */

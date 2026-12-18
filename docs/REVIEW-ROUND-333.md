@@ -176,6 +176,13 @@ December at 14:55 UTC (09:55 Eastern).
 
 ## Checked
 
+- **GitHub's gate on 89f61dce failed r247b** (no tap target under 44 px on a phone) on all five of its pages, in phone and
+  phone-webkit: the sources line's link, "the data page", was 88 by 43.2 px. The footer's last line is set small
+  (0.75rem, line height 1.6, so 19.2 px), and the footer's links take 12 px above and below, 43.2 in all. The mend: 13 px
+  there, the margin taking it back (`footer.credits p:last-child a`), 45.2 px. The footer at 390 px is the same picture
+  byte for byte with the rule and without it, in phone and phone-webkit; only the link's own box grows. Then the 26
+  @phone-only spec files (205 tests) in phone and phone-webkit on one build: 205 passed. r247b was not among the checks
+  before the first push: it is phone-only, and it opens no page this round adds to, only the footer every page has.
 On 18 December 2026, under the PC lease, at the gate's workers (PW_WORKERS=2, PW_WEBKIT_WORKERS=1,
 PW_FIREFOX_WORKERS=1), on the tree rebased onto main 463f080c (round 315 aboard), one build (`npm run build`; the service worker caches 262 build files at install).
 
