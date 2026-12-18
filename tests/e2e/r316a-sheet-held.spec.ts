@@ -20,6 +20,7 @@ import { inject, type Row } from './helpers/inject';
 import { ready } from './helpers/smoke';
 import { allowWrites } from './helpers/pace';
 import { addAndWait } from './helpers/added';
+import { fromAddress } from './helpers/address';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -298,7 +299,11 @@ for (const on of [false, true]) {
       const tap = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tap')));
       expect(box.height, 'the page\'s minimum target').toBeGreaterThanOrEqual(tap);
       expect(box.width).toBeGreaterThanOrEqual(tap);
-      expect(Math.round(box.height), 'the whole room, 284 px').toBe(284);
+      // Round 316b (reviewer reply 30, 4): the tile 270 px and the name block's 14 px under it, the room 284 px as before.
+      expect(Math.round(box.height), 'the tile, 270 px').toBe(270);
+      const under = await page.evaluate(() => Math.round(document.querySelector('.idcard')!.getBoundingClientRect().top - document.getElementById('hero-kept')!.getBoundingClientRect().bottom));
+      expect(under, 'the gap under the tile').toBeGreaterThanOrEqual(14);
+      expect(Math.round(box.height) + 14, 'the whole room, 284 px').toBe(284);
     }
     await page.evaluate(() => scrollTo(0, 0)); await frames(page);
     await page.screenshot({ path: info.outputPath(`r316-plant-page-photographs-${on ? 'on' : 'off'}-390.png`) });
@@ -346,4 +351,189 @@ test('r316a 11: the screenshots of the wait and of a late card, for the owner (3
   await page.waitForLoadState('networkidle');
   await page.evaluate(() => scrollTo(0, 0));
   await page.screenshot({ path: info.outputPath('r316-plant-page-late-card-390.png'), fullPage: true });
+});
+
+// Round 316b (reviewer reply 30): the slot under the steps row, the footer during the wait, and the verbs row as the
+// species link arrives. On a116bdb2 (round 316 as pushed): 12 FAILED (the wait line at 367 px, the name's note at 381 px
+// at 390), 13 FAILED (the footer on the first screen from about 425 px during the wait).
+
+/** The slot's top on the page, and its gap under the block before it (the steps row, or the verbs row with no steps). */
+const slot = (page: Page, sel: string) => page.evaluate((sel) => {
+  const el = document.querySelector(sel)!; const r = el.getBoundingClientRect();
+  let prev = el.previousElementSibling; while (prev && prev.getBoundingClientRect().height === 0) prev = prev.previousElementSibling;
+  return { top: Math.round(r.top + scrollY), gap: Math.round(r.top - prev!.getBoundingClientRect().bottom), line: getComputedStyle(el).lineHeight, size: getComputedStyle(el).fontSize };
+}, sel);
+
+test('r316b 12: one slot under the steps row: the wait line, the name\'s note and the late payoff\'s link stand at one top (390 px) @phone', async ({ page }) => {
+  test.setTimeout(150_000);
+  allowWrites(30_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await grower(page);
+  const sheet = await holdSheet(page);
+  await page.goto('/plants/2026-0002'); await ready(page);
+  await expect(page.locator('#sheet-wait')).toBeVisible({ timeout: 20_000 });
+  const wait = await slot(page, '#sheet-wait');
+  sheet.letGo();
+  await expect(page.locator('#name-ref')).toBeVisible({ timeout: 20_000 });
+  await page.waitForLoadState('networkidle'); await frames(page);
+  const note = await slot(page, '#name-ref');
+  expect(note.top, 'the name\'s note where the wait line stood').toBe(wait.top);
+  expect(note.gap).toBe(wait.gap);
+  expect(note.line).toBe(wait.line);
+  expect(note.size).toBe(wait.size);
+  // The late payoff's link, on an added plant whose sheet comes after the ceiling: the same gap and line.
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
+  await page.route('**/api/sheets**', async (route) => {
+    if (page.url().includes('/plants/new')) return route.abort();
+    await new Promise((r) => setTimeout(r, 1500));
+    await route.continue().catch(() => undefined);
+  });
+  await addCinerea(page);
+  await expect(page.locator('#payoff-room')).toBeVisible({ timeout: 20_000 });
+  const late = await slot(page, '#payoff-room');
+  expect(late.gap, 'the late link\'s gap').toBe(wait.gap);
+  expect(late.line).toBe(wait.line);
+  expect(late.size).toBe(wait.size);
+});
+
+test('r316b 13: while the sheet is waited for the footer stays under the first screen, and the wait shifts nothing on it (390 px) @phone', async ({ page }, info) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await grower(page);
+  await page.addInitScript(() => {
+    (window as unknown as { cls: number }).cls = 0;
+    new PerformanceObserver((l) => { for (const e of l.getEntries() as unknown as Array<{ value: number; hadRecentInput: boolean }>) if (!e.hadRecentInput) (window as unknown as { cls: number }).cls += e.value; }).observe({ type: 'layout-shift', buffered: true });
+  });
+  const sheet = await holdSheet(page);
+  await page.goto('/plants/2026-0001'); await ready(page);
+  await expect(page.locator('#sheet-wait')).toBeVisible({ timeout: 20_000 });
+  const foot = () => page.evaluate(() => { const f = document.querySelector('footer.credits')!; return { top: Math.round(f.getBoundingClientRect().top), screen: innerHeight }; });
+  const during = await foot();
+  expect(during.top, 'the footer under the first screen during the wait').toBeGreaterThanOrEqual(during.screen);
+  const before = await page.evaluate(() => (window as unknown as { cls: number }).cls);
+  sheet.letGo();
+  await expect(page.locator('#compare-card')).toBeVisible({ timeout: 20_000 });
+  await page.waitForLoadState('networkidle'); await frames(page);
+  const shift = await page.evaluate(() => (window as unknown as { cls: number }).cls) - before;
+  info.annotations.push({ type: 'layout shift across the answer', description: shift.toFixed(4) });
+  expect(shift, 'the layout shift the answer makes').toBeLessThan(0.01);
+});
+
+for (const width of [390, 360, 320]) {
+  test(`r316b 14: with photographs on, the verbs row does not change its lines when the sheet answers (${width} px) @phone`, async ({ page }, info) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/settings'); await ready(page);
+    await page.check('#pref-refphotos');
+    await grower(page);
+    const out: string[] = [];
+    for (const acc of ['2026-0001', '2026-0002']) {
+      const sheet = await holdSheet(page);
+      await page.goto(`/plants/${acc}`); await ready(page);
+      await expect(page.locator('#sheet-wait')).toBeVisible({ timeout: 20_000 });
+      const row = () => page.evaluate(() => { const q = document.querySelector('.quickbar')!.getBoundingClientRect(); const s = document.querySelector('#setup-steps')?.getBoundingClientRect(); return { h: Math.round(q.height), steps: s ? Math.round(s.top + scrollY) : null }; });
+      const held = await row();
+      sheet.letGo();
+      await page.waitForLoadState('networkidle'); await frames(page);
+      const after = await row();
+      out.push(`${acc}: row ${held.h} -> ${after.h} px, steps ${held.steps} -> ${after.steps}`);
+      expect(after, `${acc}: the verbs row and the steps under it`).toEqual(held);
+      await page.unrouteAll({ behavior: 'ignoreErrors' });
+    }
+    info.annotations.push({ type: 'verbs row', description: out.join('; ') });
+  });
+}
+
+test('r316b 15: a grower\'s own photograph the device no longer holds says so in its room, and the room keeps its height (390 and 1280 px)', async ({ page }) => {
+  // On a116bdb2 the room held PhotoImg's waiting tone for good, saying nothing (session 1's measure, 18 December; the
+  // reviewer's reply 34: "not loaded" must not read as "still coming").
+  test.setTimeout(90_000);
+  await page.goto('/plants'); await ready(page);
+  await page.locator('html[data-collection=open]').waitFor({ state: 'attached', timeout: 20_000 });
+  // A photograph's record with no bytes in the vault: the device's photographs cleared.
+  const PHOTO: Row[] = Object.entries({ acc: 'p1', d: '2026-12-01', w: 1200, h: 900 }).map(([k, v]) => ['photo', 'ph-gone1', k, v] as Row);
+  await inject(page, [...SPACE, ...WITH, ...PHOTO], Date.now() - 86_400_000, 'r316bbbbbbbbb015');
+  for (const [width, h] of [[390, 260], [1280, 430]] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/plants/2026-0001'); await ready(page);
+    const room = page.locator('.heroimg');
+    await expect(room.locator('[data-photo-gone]')).toHaveText('Your photograph is not on this device', { timeout: 20_000 });
+    await expect(room).toHaveAccessibleName('Your photograph is not on this device · open its record');
+    const box = (await room.locator('[data-photo-gone]').boundingBox())!;
+    expect(Math.round(box.height), `the room at ${width} px`).toBe(h);
+    const top = await page.evaluate(() => Math.round(document.getElementById('water-now')!.getBoundingClientRect().top + scrollY));
+    await page.waitForLoadState('networkidle'); await frames(page);
+    expect(await page.evaluate(() => Math.round(document.getElementById('water-now')!.getBoundingClientRect().top + scrollY)), 'nothing moved').toBe(top);
+  }
+});
+
+test('r316b 16: a copy the device holds but cannot open says it could not be read, in the same room (390 px)', async ({ page }) => {
+  // On a116bdb2 the vault's read threw, PhotoImg's promise was left unhandled, and the room waited for good.
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('/plants'); await ready(page);
+  await page.locator('html[data-collection=open]').waitFor({ state: 'attached', timeout: 20_000 });
+  const PHOTO: Row[] = Object.entries({ acc: 'p1', d: '2026-12-01', w: 1200, h: 900 }).map(([k, v]) => ['photo', 'ph-bad1', k, v] as Row);
+  await inject(page, [...SPACE, ...WITH, ...PHOTO], Date.now() - 86_400_000, 'r316bbbbbbbbb016');
+  // A sealed copy no key on this device opens: the vault's read throws.
+  await page.evaluate(() => new Promise<void>((res, rej) => {
+    const r = indexedDB.open('cultifolio');
+    r.onsuccess = () => { const tx = r.result.transaction(['photos'], 'readwrite'); tx.objectStore('photos').put({ id: 'ph-bad1', sealed: 1, full: new Uint8Array([1, 2, 3]), small: new Uint8Array([4, 5, 6]), fullType: 'image/jpeg', smallType: 'image/jpeg' }); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); };
+    r.onerror = () => rej(r.error);
+  }));
+  await page.goto('/plants/2026-0001'); await ready(page);
+  const room = page.locator('.heroimg');
+  await expect(room.locator('[data-photo-gone=unreadable]')).toHaveText('Your photograph could not be read on this device', { timeout: 20_000 });
+  await expect(room).toHaveAccessibleName('Your photograph could not be read on this device · open its record');
+  expect(Math.round((await room.locator('[data-photo-gone]').boundingBox())!.height)).toBe(260);
+});
+
+test('r316b 17: a photograph sync brings while the page says it is not on this device is drawn in the same room, nothing moving', async ({ browser, baseURL }) => {
+  // On a116bdb2 the cached "none" stood until a reload (collection.urls kept it; PhotoImg asked again only on a new id).
+  test.setTimeout(150_000);
+  allowWrites(60_000);
+  // Device A: a plant with a photograph, synced (as r85u's A17).
+  const A = await browser.newContext({ baseURL, locale: 'en-GB', serviceWorkers: 'block' });
+  await fromAddress(A);
+  const a = await A.newPage();
+  await a.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(a);
+  await addAndWait(a, () => a.getByRole('button', { name: /^Add/ }).click());
+  const acc = a.url().split('/').pop()!;
+  const jpeg = await a.screenshot({ type: 'jpeg', quality: 60 });
+  await a.locator('#acc-photo-file').setInputFiles({ name: 'a.jpg', mimeType: 'image/jpeg', buffer: jpeg });
+  await expect(a.locator('#photo-timeline .strip li, .phgrid .ph').first()).toBeVisible();
+  await a.goto('/sync'); await ready(a);
+  await a.click('#sync-start');
+  const key = (await a.locator('#vault-key').textContent())!.trim();
+  await a.fill('#key-typeback', key.slice(-5).toLowerCase());
+  await a.click('#sync-create');
+  await expect(a.locator('.card', { hasText: 'Status' })).toContainText('Synced', { timeout: 30_000 });
+  await expect(a.locator('.card', { hasText: 'Waiting to send' })).toContainText('0', { timeout: 30_000 });
+  await A.close();
+  // Device B joins while the server hands over no photograph: the record is here, its pixels are not.
+  const B = await browser.newContext({ baseURL, locale: 'en-GB', serviceWorkers: 'block' });
+  await fromAddress(B);
+  const failing = (route: import('@playwright/test').Route) => (route.request().method() === 'GET' ? route.fulfill({ status: 500, body: 'error code: 500' }) : route.continue());
+  await B.route('**/api/sync/photo/**', failing);
+  const b = await B.newPage();
+  await b.setViewportSize({ width: 390, height: 900 });
+  await b.goto('/sync'); await ready(b);
+  await b.click('#sync-have-key');
+  await b.fill('#sync-key', key.toLowerCase());
+  await b.click('#sync-join');
+  await expect(b.locator('.card', { hasText: 'Status' })).toContainText('Synced', { timeout: 30_000 });
+  await b.goto(`/plants/${acc}`); await ready(b);
+  const room = b.locator('.heroimg');
+  await expect(room.locator('[data-photo-gone=none]')).toHaveText('Your photograph is not on this device', { timeout: 20_000 });
+  await b.waitForLoadState('networkidle');
+  const at = () => b.evaluate(() => ({ room: Math.round(document.querySelector('.heroimg')!.getBoundingClientRect().height), water: Math.round(document.getElementById('water-now')!.getBoundingClientRect().top + scrollY) }));
+  const before = await at();
+  // The server hands it over again; the page's own pull runs (focus schedules one) and writes the pixels as sync does.
+  await B.unroute('**/api/sync/photo/**', failing);
+  await b.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(room.locator('img')).toBeVisible({ timeout: 30_000 });
+  await expect(room.locator('[data-photo-gone]')).toHaveCount(0);
+  await expect(room).toHaveAccessibleName(/^Open photograph: /);
+  expect(await at(), 'the room and the row under it').toEqual(before);
+  await B.close();
 });

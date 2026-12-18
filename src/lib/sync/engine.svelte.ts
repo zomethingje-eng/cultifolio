@@ -1467,6 +1467,7 @@ class Sync {
       if (pixels) {
         // A failed write is storage, not the photo: not quarantined, and the run stops so it is fetched again.
         await putPhotoBlobs({ id: p.id, blob: new Blob([pixels.full as BlobPart], { type: 'image/jpeg' }), thumb: new Blob([pixels.thumb as BlobPart], { type: 'image/jpeg' }) });
+        collection.photoArrived(p.id); // round 316b: an open page that said it is not on this device shows it now
         m.photosPushed.push(p.id); // it is on the server already; never push it back
       }
       await this.save(m);

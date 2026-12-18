@@ -145,6 +145,10 @@
   /* ---- photos ---- */
   const photos = $derived(collection.photos(id));
   const cover = $derived(collection.cover(id));
+  /** Round 316b (reviewer reply 34): the cover's id once the device's vault has answered that it holds none of it. */
+  let coverGone = $state<{ id: string; why: 'none' | 'unreadable' } | null>(null);
+  /** The reference room's words (heroKeptWords) with the owner's: true of each way a record has no pixels here. */
+  const OWN_GONE = { none: 'Your photograph is not on this device', unreadable: 'Your photograph could not be read on this device' } as const;
   let lightbox = $state<number | null>(null);
   let adding = $state(false);
   // Round 274b (UX-5 6.2): the Log and the Photographs are rows that open in place. A line written from this page opens the
@@ -1267,7 +1271,7 @@
   {#if cover}
     <div class="hero own">
       <!-- The button is named by what the photograph shows, and its image is then not read twice (round fifty-eight; the accessibility review). -->
-      <button class="heroimg" type="button" onclick={() => openPhoto(cover)} aria-label="Open photograph: {photoLabel(cover)}">{#key cover.id}<PhotoImg id={cover.id} size="full" alt="" />{/key}</button>
+      <button class="heroimg" type="button" onclick={() => openPhoto(cover)} aria-label={coverGone?.id === cover.id ? `${OWN_GONE[coverGone.why]} · open its record` : `Open photograph: ${photoLabel(cover)}`}>{#key cover.id}<!-- Round 316b (reviewer reply 34): a photograph the device no longer holds says so in its room, in the words of the reference's (heroKeptWords), never the waiting tone for good. --><PhotoImg id={cover.id} size="full" alt="" missing={OWN_GONE.none} unreadable={OWN_GONE.unreadable} onmissing={(why) => (coverGone = { id: cover.id, why })} />{/key}</button>
       <span class="cred">{cover.caption ? cover.caption + ' · ' : ''}{cover.d}{photos.length > 1 ? ` · ${plural(photos.length, 'photo')}` : ''}</span>
     </div>
   {:else if speciesThumb && !thumbFailed}
@@ -1496,14 +1500,17 @@
        pressed. The part from here down is drawn once the sheet has answered, or at a ceiling of SHEET_CEILING_MS; a sheet
        answering after the ceiling draws its blocks at the foot of the page, under every row, for this visit. -->
   {#if sheetHeld}
-  <p class="small muted" id="sheet-wait" role="status">Reading the species sheet…</p>
+  <!-- Round 316b (reviewer reply 30, 1 and 2): one slot under the steps row, the same gap and line whatever it holds (this
+       line, the name's note, the late payoff's link); and while it waits the slot stands a first screen tall, so the
+       site's footer is not on the first screen to be pushed off it when the sheet answers. -->
+  <p class="sheetslot muted" id="sheet-wait" role="status">Reading the species sheet…</p>
   {:else}
   {#snippet sheetNotices()}
   <!-- Round 316 (D77): the sheet's words about the name (no page under it and the older-name lookup, the page found by
        another name, not reached) stood in the line under the name, where at 390 px they wrapped it and moved the verbs;
        here, first of the notices, held with them. The line under the name holds only what the device knows. -->
   {#if asSpecies && ((ref === 'ok' && foundBy) || ref === 'none' || (!a.taxonKey && ref === 'unreachable'))}
-  <p class="nameref" id="name-ref">
+  <p class="sheetslot nameref" id="name-ref">
         {#if asSpecies && ref === 'ok' && foundBy}<span id="found-by">{foundBy.how === 'merged' ? 'Its page was merged into' : olderLead(foundBy.how === 'filed' ? null : foundBy.how)} <a href="/species/{speciesHref}"><SpeciesName name={foundBy.name} /></a></span> <button class="linkish tap" type="button" id="file-under-older" onclick={fileUnderOlder} aria-disabled={refiling}>File it under <SpeciesName name={foundBy.name} /></button>
         {:else if asSpecies && ref === 'none' && olderLook?.state === 'older'}<span id="older-name-of">{#if olderLook.via}A name below it, <SpeciesName name={olderLook.via} />, is an older name of{:else if olderLook.gbif}GBIF's name for{:else if olderLook.filed}The reference files it under{:else}An older name of{/if} {#if olderLook.slug}<a href="/species/{olderLook.slug}"><SpeciesName name={olderLook.name} /></a>{:else}<SpeciesName name={olderLook.name} />{/if}</span> <button class="linkish tap" type="button" id="file-under-older" onclick={fileUnderOlder} aria-disabled={refiling}>File it under <SpeciesName name={olderLook.name} /></button>
         {:else if asSpecies && ref === 'none'}<span id="name-not-in-reference">No species page under this name</span>{#if parseName(a.taxonName).epithet && !parseName(a.taxonName).qualifier}{#if olderLook?.state === 'asking'}.{' '}<span class="muted" role="status">Looking among older names…</span>{:else if olderLook?.state === 'none'}<span id="older-name-none" role="status">, nor is it an older name of one</span>{:else if olderLook?.state === 'unreached'}<span id="older-name-unreached" role="status">; the reference's search did not answer, so older names were not checked. <button class="linkish tap" type="button" onclick={lookOlder}>Try again</button></span>{:else}.{' '}<button class="linkish tap" type="button" id="look-older" onclick={lookOlder} title="Sends this name to the reference's search, as the search box does">Is it an older name?</button>{/if}{/if}{:else if !a.taxonKey && asSpecies && ref === 'unreachable'}<NotChecked inline what="Name" why={`${refused ?? 'The species reference could not be reached from here just now'}, so whether it holds this name is not known. It is asked again when this page opens.`} />{/if}
@@ -1557,7 +1564,7 @@
        payoff goes to the foot with the other blocks: the room says the sheet is being read, then links the payoff. -->
   {#if showPayoff && a}
     {#if !sheetLate}{#if ref !== 'loading'}<AddedPayoff acc={id} locationId={a.locationId} habitat={payoffHabitat} phase={payoffState} slug={ref === 'ok' ? speciesHref : null} onclose={() => (payoffClosed = true)} src={dossier?.src ?? null} />{/if}
-    {:else}<p class="payroom" id="payoff-room">{#if ref === 'loading'}<span role="status">Reading the species sheet…</span>{:else}<a href="#payoff">Against its habitat: at the foot of this page</a>{/if}</p>{/if}
+    {:else}<p class="sheetslot payroom" id="payoff-room">{#if ref === 'loading'}<span role="status">Reading the species sheet…</span>{:else}<a href="#payoff">Against its habitat: at the foot of this page</a>{/if}</p>{/if}
   {/if}
   {#if !sheetLate}{@render sheetNotices()}{/if}
   <!-- The plant's own figures under the actions; then the log, the photographs, and the habitat comparison folded at the foot: on a phone the climate cards stood between the verbs and the log (round fifty-eight; the grower review). -->
@@ -1841,9 +1848,12 @@
   .vern .kind { font-family: var(--ui); font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--cool); }
   .vern .place { font-weight: 600; color: var(--ink); }
   /* Round 316: the sheet's words about the name, first of the held notices, in the name line's voice. */
-  .nameref { font-size: var(--fs-md); color: var(--ink2); margin: 14px 0 10px; } /* the gap above is the steps row's and the verbs row's own (.setup, .quickbar: 14px; theme.css has no spacing token) */
+  /* Round 316b (reviewer reply 30, 1): one slot under the steps row: the gap above is the steps row's and the verbs row's
+     own (.setup, .quickbar: 14px; theme.css has no spacing token), and one size and line height for all three. */
+  .sheetslot { font-size: var(--fs-md); line-height: 1.5; color: var(--ink2); margin: 14px 0 10px; }
+  #sheet-wait { min-height: calc(100svh - 14px); } /* reply 30, 2: the footer stays under the first screen while the sheet is waited for */
   /* Round 316 (D78): one line whatever it says, at every width. */
-  .payroom { margin: 0 0 10px; height: 1.5em; line-height: 1.5em; font-size: var(--fs-sm); color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .payroom { height: 1.5em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .idcard .pills:empty { display: none; }
   .cardmenu { position: relative; }
   .cardmenu .dots { font-weight: 700; letter-spacing: 0.1em; padding-left: 12px; padding-right: 12px; }
@@ -1988,11 +1998,11 @@
   /* Round 316: the kept room, its line muted and centred, the button the photograph's credit is. */
   /* The room as the "Add a photo" tile (PhotoAdd's .tile): the dashed edge, the sunk ground, the camera mark, then the words. */
   .hero.sp.kept { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; width: 100%; padding: 12px; border: 1.5px dashed var(--line); border-radius: var(--r-lg); background: var(--sunk); color: var(--ink3); font: inherit; font-family: var(--ui); cursor: pointer; text-align: center; }
+  .hero.sp.kept { min-height: 270px; height: 270px; margin-bottom: 14px; } /* reply 30, 4: the name block's gap under the tile, taken from inside the 284 px room */
   .hero.sp.kept:hover { color: var(--accent); border-color: var(--accent); }
   .hero.sp.kept:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .hero.kept .keptline { max-width: 90%; font-size: var(--fs-xs); }
   .hero.kept .keptadd { font-size: var(--fs-xs); font-weight: 600; color: var(--link, var(--accent)); text-decoration: underline; text-underline-offset: 2px; } /* on its own line under the words, at every width */
-  .hero.kept .spcred { position: absolute; bottom: 0; }
   .monthcard { margin: 14px 0; padding: 14px 16px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--field); }
   .monthcard h2 { margin: 0; font-size: var(--fs-lg); }
   .monthcard .mline { margin: 2px 0 10px; color: var(--ink2); }
