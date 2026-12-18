@@ -53,7 +53,7 @@ With the rule above read by the page and told to the lists, the last of the eigh
 
 Tests changed with it:
 
-- **`r297s 3`, rewritten** (spec): on Hesperocyparis the figure is nowhere in the page as sent and the closed list
+- **`r297s 3`, rewritten, and split in three after its first Firefox run** (`3`, `3b`, `3c`; spec): on Hesperocyparis the figure is nowhere in the page as sent and the closed list
   says "not shown" with the reason; on Astrophytum the line is in the HTML as sent, inside "How cold it gets" after
   its figures, said "taken", in °C before any script and in °F for a reader whose cookie says so (the test kept on
   the branch round-297-turn, 6b13d053). `r297s 2` counts ten lines, nine taken.
@@ -80,6 +80,16 @@ Run by DATA-1 on this commit's tree before it was committed (18 December 2026, o
   reworded here and **not rerun by DATA-1**: session 1's runs on this commit, in every engine, are its first.
 - Not run by DATA-1: WebKit, phone-WebKit, Firefox, the other species-page specs, the whole unit suite. Session 1
   runs those on this commit before the push.
+- **Session 1's Firefox run on c28b1931 (about 10:45 UTC): `r297s 3` ran out of its 30 s at both widths**, "Test
+  timeout of 30000ms exceeded" ending in `browser.newContext: Test ended`; it passed in Chromium, phone, WebKit and
+  phone-WebKit, and the other 101 Firefox tests of the hold passed. The test as rewritten did in one 30 s what three
+  do: two requests, two pages opened and read with a press each, then three more browser contexts with a page
+  each. It is DATA-1's fault twice over: the test was made too long, and it was pushed to session 1 without the one
+  Firefox pass the house asks for a spec that rests on an engine's contexts. The commit after c28b1931 splits it as
+  `r297s 3` (the page with no such section), `3b` (the page with it) and `3c` (the reader's unit, the three
+  contexts); no expectation is changed or dropped. **The split is not run by DATA-1** (the train had the PC):
+  session 1's Firefox run on it, with each test's time, is its proof. If `3c` alone comes near 30 s in Firefox the
+  cause is not the test's length and it is looked for again.
 
 With it rides a correction to round 327's row in docs/GATE-FAILURES.md (the coordinator's word: on the next commit
 that stands on round 327): what the failed shard's kept results held once the owner allowed their download. They
