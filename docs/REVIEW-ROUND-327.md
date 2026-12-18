@@ -73,6 +73,8 @@ not shown is in no row and no line whatever the table says. `tests/unit/r327a-no
    site and holds words for the page under each: equal in every byte to its load with no read at all. No row, no
    closed list, no "What it grows on". The comparison can see a difference: with the same cards marked shown the
    load differs, the closed list has a line for each card in a drawn spot (eleven), and none for the soil card.
+   The test takes each card as not shown, so it stays this round's claim after a later round shows one (the
+   mapped-rock session's note); beside it, a card the site does show must be sound, in a spot the page draws.
 2. The page mounted on that load has no `details#lists-asked`, no row of a list and no "What it grows on".
 3. /about/data's sentence, mounted both ways (one kind of reason today; two once such a spot is drawn).
 
@@ -111,7 +113,14 @@ of 716eed64 and of this round's tip, is in "Checked".
 
 ## Checked
 
-Filled in before the push (the commit that adds this section's figures says what ran on which sha).
+- **The cold count: 0 of 38,023.** 18 December 2026, 05:15 UTC, read-only under the PC lease. The ground fill's
+  tally of 17 December holds a soil-temperature figure for 38,023 pages (of 38,069 tallied; 46 hold none), the
+  fill's own figure. Each of those pages' built files was opened: every one has a habitat climate, so every one
+  draws "How cold it gets". No page would lose the line. 35,762 of them have the section's four figures; 2,261 have
+  the section with the reason the page has no zone and no figures (the weather cell set aside for its height on
+  1,482, for the sea on 779), where the line would stand under that sentence.
+
+The runs are filled in before the push (the commit that adds them says what ran on which sha).
 
 ## Not yet
 
