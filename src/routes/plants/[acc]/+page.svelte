@@ -1271,7 +1271,7 @@
   {#if cover}
     <div class="hero own">
       <!-- The button is named by what the photograph shows, and its image is then not read twice (round fifty-eight; the accessibility review). -->
-      <button class="heroimg" type="button" onclick={() => openPhoto(cover)} aria-label={coverGone?.id === cover.id ? `${OWN_GONE[coverGone.why]} · open its record` : `Open photograph: ${photoLabel(cover)}`}>{#key cover.id}<!-- Round 316b (reviewer reply 34): a photograph the device no longer holds says so in its room, in the words of the reference's (heroKeptWords), never the waiting tone for good. --><PhotoImg id={cover.id} size="full" alt="" missing={OWN_GONE.none} unreadable={OWN_GONE.unreadable} onmissing={(why) => (coverGone = { id: cover.id, why })} />{/key}</button>
+      <button class="heroimg" type="button" onclick={() => openPhoto(cover)} aria-label={coverGone?.id === cover.id ? `${OWN_GONE[coverGone.why]} · open its record` : `Open photograph: ${photoLabel(cover)}`}>{#key cover.id}<!-- Round 316b (reviewer reply 34): a photograph the device no longer holds says so in its room, in the words of the reference's (heroKeptWords), never the waiting tone for good. --><PhotoImg id={cover.id} size="full" alt="" missing={OWN_GONE.none} unreadable={OWN_GONE.unreadable} onmissing={(why) => (coverGone = why ? { id: cover.id, why } : null)} />{/key}</button>
       <span class="cred">{cover.caption ? cover.caption + ' · ' : ''}{cover.d}{photos.length > 1 ? ` · ${plural(photos.length, 'photo')}` : ''}</span>
     </div>
   {:else if speciesThumb && !thumbFailed}
@@ -1402,8 +1402,10 @@
     <!-- "Record…", not "Log": it records any event, and "Log" read as "show the log" (round sixty; the grower review, 16). -->
     <button class="btn" class:pri={a.status !== 'growing'} onclick={() => quick('note')}>Record…</button>
     <!-- Round 274b (UX-5 6.2, board 29): the species page is the row's last action, after the three verbs (it stood in the
-         card's corner beside "···"); while the sheet is asked its room is held at the row's end, where it moves nothing. -->
-    {#if asSpecies && ref === 'ok'}<a class="btn" href="/species/{speciesHref}" id="species-link">{#if compared}Compare: <SpeciesName name={compared} />{:else}Species page{/if}</a>{:else if asSpecies && (ref === 'loading' || (roomsHeld && sheetLate))}<span class="btn skelbtn" aria-hidden="true">{#if compared}Compare: <SpeciesName name={compared} />{:else}Species page{/if}</span>{/if}
+         card's corner beside "···"); while the sheet is asked its room is held at the row's end, where it moves nothing.
+         Round 316b (reviewer reply 30, 3): a room held is kept for the visit, inside the ceiling too: let go when the sheet
+         answered "none", it took a line from the row at 390, 360 and 320 px with Photo in it, and the steps row rose 48 px. -->
+    {#if asSpecies && ref === 'ok'}<a class="btn" href="/species/{speciesHref}" id="species-link">{#if compared}Compare: <SpeciesName name={compared} />{:else}Species page{/if}</a>{:else if asSpecies && (ref === 'loading' || roomsHeld)}<span class="btn skelbtn" aria-hidden="true">{#if compared}Compare: <SpeciesName name={compared} />{:else}Species page{/if}</span>{/if}
     <!-- Round 125 (MYPLANTS 31): Water and Record… lead; Move, Edit, Label and the rest are in the "···" menu, the kinds in Record…'s grid. -->
     {#if a.status === 'growing'}{#if confirmArchive}<span class="confirmrow"><span class="small muted" id="archive-why">Still yours, not growing (resting, or lent out): it comes off the growing list and can be marked growing again.</span><button class="btn" id="status-toggle" onclick={() => { confirmArchive = false; setStatus('archived'); }}>Yes, archive</button><button class="btn" type="button" onclick={() => (confirmArchive = false)}>Keep</button></span>{/if}{:else if a.status === 'archived'}<button class="btn" id="status-toggle" onclick={() => setStatus('growing')}>Mark growing</button>{/if}
   </div>

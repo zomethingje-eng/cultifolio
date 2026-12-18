@@ -73,6 +73,16 @@ His two questions of fact, from the code (read only):
   the server answers and the page's own pull writes the pixels: the photograph in the same room, nothing under it moved.
 - r316a 9: the tile 270 px with the gap, the room 284 px.
 
+## The first run's findings (18 December, 03:52 to 04:15 UTC)
+
+The first run on the PC, on 716eed64 with round 316b over it, found three things, each mended before the second run:
+
+1. **Reply 30's point 3 was real.** For a name the reference lacks (2026-0002), with photographs on, the verbs row stood on two lines during the wait (the species link's held place took the second) and on one once the sheet answered "none", at 390, 360 and 320 px. The steps row under it rose 48 px (Chromium 580 to 532 px, the phone project 592 to 540). The matched name did not move. Round 316 let that place go inside the ceiling on the ground that nothing under the verbs is drawn yet; the steps row is. The mend keeps a held room for the visit, inside the ceiling too, as the photograph's room already is: the skeleton's condition is `ref === 'loading' || roomsHeld` (it was `... || (roomsHeld && sheetLate)`). The cost is an empty place at the row's end, on its own line at 390 px with Photo in the row, for a name the reference lacks; r316a 9 now expects it, and its photographs-on screenshot shows it for the reviewer's ruling.
+2. **A grower's photograph brought by sync was drawn, but the room kept the words of its absence as its name** ("Your photograph is not on this device · open its record"). PhotoImg now tells `onmissing(null)` when the pixels are there, and the page lets `coverGone` go. Found by r316b 17.
+3. **Tests 15 and 16 planted photograph records with no `bytes`,** a field a photograph's record must hold, so the page saw no photograph and drew the "Add a photo" tile. The tests' fault; their records now hold it.
+
+The offline install is unchanged: 259 files on main's build and on 316b's. The budget step of that run ran at two workers in every engine; its one failure, r85u A16f in the phone project, is round 322's, and the second run takes the gate's counts (2, WebKit 1, Firefox 1).
+
 ## Not done
 
 - A restore or merge writes pixels without telling an open page (io.ts); a restore reloads the collection, and a page

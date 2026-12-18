@@ -4,8 +4,9 @@
   /** Round 316b (reviewer reply 34): "not here" must not read as "still coming". `missing`: words drawn in the room when the
    *  vault answers that this device holds no copy of the photograph (a record that came by sync before its pixels, or from
    *  a backup made without them); `unreadable`: words when the vault holds a copy it cannot open (its read throws, where
-   *  the room waited for good). Without them the room stays blank. `onmissing` is told either way, with which. */
-  let { id, size = 'thumb', alt = '', missing, unreadable, onmissing, ...rest }: { id: string; size?: 'thumb' | 'full'; alt?: string; missing?: string; unreadable?: string; onmissing?: (why: 'none' | 'unreadable') => void; [k: string]: unknown } = $props();
+   *  the room waited for good). Without them the room stays blank. `onmissing` is told either way, with which, and told
+   *  null when the pixels are there, so a room that said "not here" is named again once sync brings them. */
+  let { id, size = 'thumb', alt = '', missing, unreadable, onmissing, ...rest }: { id: string; size?: 'thumb' | 'full'; alt?: string; missing?: string; unreadable?: string; onmissing?: (why: 'none' | 'unreadable' | null) => void; [k: string]: unknown } = $props();
   let src = $state<string | null>(null);
   let gone = $state<null | 'none' | 'unreadable'>(null);
   $effect(() => {
@@ -17,7 +18,7 @@
       (u) => {
         if (!live) return;
         src = u ? u[size] : null;
-        if (!u) { gone = 'none'; onmissing?.('none'); }
+        if (!u) { gone = 'none'; onmissing?.('none'); } else onmissing?.(null);
       },
       () => { if (live) { gone = 'unreadable'; onmissing?.('unreadable'); } }
     );
