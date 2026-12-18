@@ -30,9 +30,13 @@ export const GROUND_IN_BRACKETS = 2;
 /**
  * The most bytes a rock line's value may take: reply 11's 600 bytes a row, less the row's own markup once the board's
  * classes draw it, the label and the credit with its note. A line over it is cut by its list, never by its credit (reply
- * 11, part 4): the bracketed rock types first, from the last class named, then the last name, which joins the rest.
+ * 11, part 4). The reviewer's reply 32, part 1: the second rock in a bracket goes first, from the last class back; a
+ * class named keeps its leading rock (no bracket is cut whole); only then the last class, which joins the rest. The
+ * budget holds the longest line that rule makes on any page of the fill of 17 December, plus a margin (r301a 7): 340
+ * bytes, on k2919167's USGS line, read by scripts/dev/r301-longest-line.ts; the longest with both rocks in every bracket
+ * is 352 (k2469306), so at 360 no page of that fill is cut.
  */
-export const GROUND_TEXT_BYTES = 280;
+export const GROUND_TEXT_BYTES = 360;
 
 /** One in-range record placed to within 10 km (the climate's `forClimate`), with its cell of the climate grid. */
 export interface GroundPoint {
@@ -186,7 +190,7 @@ const over = (k: number, of: number) => k >= GROUND_FLOOR.places && k >= GROUND_
  * commas of their own. Where the map gives a broader class, the class is named with its leading rock types in brackets.
  * Null where fewer than three places lie on a mapped unit: no line, as round 277 draws none below three.
  */
-export function rockWords(t: RockTally, map: Omit<RockMap, 'at'>, places = 'places'): string | null {
+export function rockWords(t: RockTally, map: Omit<RockMap, 'at'>, places = 'places', budget = GROUND_TEXT_BYTES): string | null {
   const on = t.by.reduce((a, [, k]) => a + k, 0);
   if (on < 3) return null;
   const inside = on + t.notMapped;
@@ -195,7 +199,8 @@ export function rockWords(t: RockTally, map: Omit<RockMap, 'at'>, places = 'plac
   const grouped = !!(map.group && map.groupName);
   if (!grouped) {
     const named = t.by.filter(([, k]) => over(k, on)).slice(0, GROUND_NAMED);
-    if (!named.length) return `${opening} spread across ${t.by.length} rock types, none under a tenth of them.${tail}`;
+    // Reply 32, part 2: said so that it cannot be read as its opposite.
+    if (!named.length) return `${opening} ${t.by.length} rock types, no one of them under as many as a tenth of the places.${tail}`;
     const say = (upTo: number) => {
       const rest = t.by.length - upTo;
       const list = named.slice(0, upTo).map(([c, k]) => `${lower(map.name(c))} under ${k.toLocaleString('en-GB')}`).join('; ');
@@ -203,7 +208,7 @@ export function rockWords(t: RockTally, map: Omit<RockMap, 'at'>, places = 'plac
     };
     let upTo = named.length;
     let line = say(upTo);
-    while (upTo > 1 && bytes(line) > GROUND_TEXT_BYTES) line = say(--upTo);
+    while (upTo > 1 && bytes(line) > budget) line = say(--upTo);
     return line;
   }
   // The map's own classes, each with the rock types under it, most places first (then the lower class or code).
@@ -218,7 +223,7 @@ export function rockWords(t: RockTally, map: Omit<RockMap, 'at'>, places = 'plac
   }
   const order = [...[...groups].map(([g, e]) => ({ kind: 'group' as const, id: g, k: e.k, types: e.types })), ...loose.map(([c, k]) => ({ kind: 'type' as const, id: c, k, types: [] as Array<[number, number]> }))].sort((a, b) => b.k - a.k || (a.kind === b.kind ? a.id - b.id : a.kind === 'group' ? -1 : 1));
   const named = order.filter((e) => over(e.k, on)).slice(0, GROUND_NAMED);
-  if (!named.length) return `${opening} spread across ${order.length} classes of rock, none under a tenth of them.${tail}`;
+  if (!named.length) return `${opening} ${order.length} classes of rock, no one of them under as many as a tenth of the places.${tail}`;
   const leads = named.map((e) => (e.kind === 'type' ? [] : e.types.filter(([, k]) => over(k, on)).slice(0, GROUND_IN_BRACKETS).filter(([c]) => lower(map.name(c)) !== lower(map.groupName!(e.id)))));
   const say = (upTo: number) => {
     const list = named.slice(0, upTo).map((e, i) => {
@@ -231,9 +236,10 @@ export function rockWords(t: RockTally, map: Omit<RockMap, 'at'>, places = 'plac
   };
   let upTo = named.length;
   let line = say(upTo);
-  // Cut by the list: the brackets from the last class back, then the last name.
-  for (let i = upTo - 1; i >= 0 && bytes(line) > GROUND_TEXT_BYTES; i--) while (leads[i].length && bytes(line) > GROUND_TEXT_BYTES) { leads[i].pop(); line = say(upTo); }
-  while (upTo > 1 && bytes(line) > GROUND_TEXT_BYTES) line = say(--upTo);
+  // Cut by the list (reply 32, part 1): a bracket's second rock, from the last class back; each class named keeps its
+  // leading rock; then the last class, with its bracket.
+  for (let i = upTo - 1; i >= 0 && bytes(line) > budget; i--) while (leads[i].length > 1 && bytes(line) > budget) { leads[i].pop(); line = say(upTo); }
+  while (upTo > 1 && bytes(line) > budget) line = say(--upTo);
   return line;
 }
 

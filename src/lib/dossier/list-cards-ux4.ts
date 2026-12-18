@@ -21,6 +21,13 @@ import { EGDI_COVER, EGDI_TERMS, ULTRAMAFIC_COVER, ULTRAMAFIC_TERMS } from './gr
  */
 const credit = (c: { credit: string; version: string; licence: string }, note: string) => `{${c.credit}}, ${c.version}, ${c.licence} · ${note}`;
 
+/**
+ * The glossary's line for O14's label, word for word as the reviewer's reply 33 gives it (the logger sentence quotes the
+ * paper and chooses no reading of it; the air layer is left out). Held here, not drawn: /glossary takes it in the round
+ * that shows the soil card, after the owner's yes, so nothing on the site changes before then.
+ */
+export const SOIL_GLOSSARY = { term: 'Soil, coldest month’s minimum', text: 'The lowest of the twelve monthly minimum temperatures of the soil 0 to 5 cm deep, from a model fitted to soil temperature loggers. At a logger, a month\'s minimum is, in the paper\'s words, "the 5% lowest … instantaneous measurement in that month", which the paper says corrects for outliers. It is not a record low. Lembrechts et al. 2022, Global Change Biology.' } as const;
+
 /** `cold`: a line under the four figures of "How cold it gets"; `ground`: the mapped-rock lines of "What it grows on". */
 const COLD = 'cold';
 const GROUND = 'ground';
@@ -30,7 +37,7 @@ const CARDS = [
     // Source 16. Held as version 2 (the downloads list's flag); a model's output, so the label says "modelled".
     id: 'soil-temperature',
     order: 1,
-    asked: { covers: 'its places lie outside the map’s cover, the world’s land in 1 km squares' },
+    asked: { covers: 'its places lie outside the map’s cover, the world’s land' }, // reply 32: the cell size is not the cover
     shown: false,
     set: 'open',
     section: COLD,

@@ -129,7 +129,7 @@ const byName = (rows: Array<readonly [string, string]>) => rows.sort((a, b) => a
  * EGDI list marks each region outside Europe (TDWG's continent 1) with its continent.
  */
 export const EGDI_TERMS: ListTerms = {
-  title: `The ${EGDI_COVER.length} regions inside the map’s cover. The source does not state its cover as a list: this site read EGDI’s map at points 0.1° apart inside each TDWG level-3 region’s shape and lists the regions with half or more of their points on a mapped unit (read 18 December 2026).`,
+  title: `The ${EGDI_COVER.length} regions inside the map’s cover. The source does not state its cover as a list: this site read EGDI’s map at points 0.1° apart inside each TDWG level-3 region’s shape and lists the regions with half or more of their points on a mapped unit (read 18 December 2026). The source’s record names Turkey; version 2 as downloaded holds no unit there.`,
   head: ['Region', 'In Europe?'],
   rows: byName(EGDI_COVER.map((c) => [region(c)?.label ?? c, continentOf(c) === '1' ? 'in Europe' : `outside Europe (${continentName(c)})`] as const)),
   closed: true
