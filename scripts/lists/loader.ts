@@ -197,16 +197,33 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
  * `Loaded.from`). A map's card names the map's files, and its entries come from the ground fill's tally: two tallies
  * made on one day from the same maps had one name, and an isolate keeps a shard it has read under its read's name for
  * as long as it lives (`listReader`), so a mended read uploaded under the old name would be served mixed with the old.
- * The day stays the day the read was made, which the page prints. A source with no `from` is hashed as before, so a
- * list's read keeps the name it had.
+ * The day stays the day the read was made, which the page prints.
+ *
+ * Round 323, later: and of what is written (`written`, `pagesHash` of the shards' pages; `buildSet` always gives it).
+ * The files and the tally do not say everything an entry comes from: the code that words an entry or gives it a code,
+ * the index and Kew's names change entries too, and a build after such a change had the old name with other shards
+ * (seen on 18 December: the ultramafic map's "no entry" was given two codes and the read kept its name, 2,196,438 B
+ * of shards before and 2,427,598 B after). With it, two builds of one day share a name only when every page of every
+ * shard is the same, whatever changed. No read had been uploaded when this was added, so no served name changed.
  */
-export function readId(day: string, ds: readonly Description[], from: ReadonlyArray<string | undefined> = []): string {
+export function readId(day: string, ds: readonly Description[], from: ReadonlyArray<string | undefined> = [], written?: string): string {
   const h = createHash('sha256');
   ds.forEach((d, i) => {
     h.update(`${d.card.id}\n${d.card.version}\n${d.card.files.map((f) => f.sha256).join(',')}\n`);
     if (from[i]) h.update(`from ${from[i]}\n`);
   });
+  if (written) h.update(`written ${written}\n`);
   return `${day}-${h.digest('hex').slice(0, 8)}`;
+}
+
+/**
+ * A sha-256 of what a set's shards hold: each shard's letters and its pages as they are written (`writeSet` writes
+ * the same JSON), in the shards' order. The read's own name is not in it, since the name is made from it.
+ */
+export function pagesHash(shards: ReadonlyMap<string, { pages: ListShard['pages'] }>): string {
+  const h = createHash('sha256');
+  for (const [s, shard] of shards) h.update(`${s}\n${JSON.stringify(shard.pages)}\n`);
+  return h.digest('hex');
 }
 
 export interface Built { now: ListNow; shards: Map<string, ListShard> }
@@ -219,14 +236,17 @@ export function buildSet(set: ListSet, day: string, ds: readonly Description[], 
   if (!DAY.test(day)) throw new Error(`the day read is not a day: ${day}`);
   if (ds.length !== loaded.length || ds.some((d, i) => d.card.id !== loaded[i].id)) throw new Error('the descriptions and what was loaded from them are not the same list');
   for (const d of ds) if (d.card.set !== set) throw new Error(`the card ${d.card.id} is of the ${d.card.set} set, not the ${set} set`);
-  const read = readId(day, ds, loaded.map((l) => l.from));
-  const out = new Map<string, ListShard>();
-  for (let i = 0; i < shards; i++) { const s = i.toString(16).padStart(2, '0'); out.set(s, { v: 1, set, read, pages: {} }); }
+  const pages = new Map<string, { pages: ListShard['pages'] }>();
+  for (let i = 0; i < shards; i++) pages.set(i.toString(16).padStart(2, '0'), { pages: {} });
   for (const e of index) {
     const page: Record<string, ListEntry> = {};
     for (const l of loaded) { const x = l.entries.get(e.key); if (x !== undefined) page[l.id] = x; }
-    out.get(listShardOf(e.key, shards))!.pages[e.key] = page;
+    pages.get(listShardOf(e.key, shards))!.pages[e.key] = page;
   }
+  // The name last: it takes in what the shards hold (`readId`).
+  const read = readId(day, ds, loaded.map((l) => l.from), pagesHash(pages));
+  const out = new Map<string, ListShard>();
+  for (const [s, p] of pages) out.set(s, { v: 1, set, read, pages: p.pages });
   return { now: { v: 1, set, read, day, shards, sources: ds.map((d) => ({ id: d.card.id, version: d.card.version })) }, shards: out };
 }
 
@@ -234,13 +254,13 @@ export function buildSet(set: ListSet, day: string, ds: readonly Description[], 
  * Writes a set under <out>/s/lists/: the shards first and now.json last, so a read is named only once it is whole.
  *
  * Round 323: a read is never written over. Where <out> already holds a folder of this read's name it stops and writes
- * nothing: the name hashes the sources and what they were counted from, not the index or Kew's names, so a build made
- * again on one day after either changed has the old name and other shards, and what an isolate has read under a name
- * it keeps. Build into a folder of its own, or on another day.
+ * nothing: what an isolate has read under a name it keeps. Since the name takes in what is written (`readId`), a
+ * folder of this name holds these shards already, unless it was left half written or changed by hand; a build with
+ * other entries has another name and goes beside it.
  */
 export function writeSet(out: string, b: Built): { files: number; bytes: number; largest: number } {
   const folder = dirname(join(out, listShardPath(b.now.set, b.now.read, '00')));
-  if (existsSync(folder)) throw new Error(`${folder} is already there: a read is never written over (an isolate keeps the shards it has read under a read's name). Build into an empty folder; if this read was uploaded, a mended one needs another name`);
+  if (existsSync(folder)) throw new Error(`${folder} is already there: a read is never written over (an isolate keeps the shards it has read under a read's name). Build into an empty folder`);
   let bytes = 0, largest = 0;
   for (const [s, shard] of b.shards) {
     const p = join(out, listShardPath(b.now.set, b.now.read, s));
