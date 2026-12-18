@@ -290,8 +290,9 @@ for (const on of [false, true]) {
     await expect(page.locator('#name-not-in-reference')).toBeVisible({ timeout: 20_000 });
     await page.waitForLoadState('networkidle');
     await frames(page);
-    // Inside the ceiling the species link's room is let go before anything under the verbs is drawn: no blank row there.
-    await expect(page.locator('.skelbtn')).toHaveCount(0);
+    // Round 316b (reply 30, 3): the species link's room is kept for the visit, inside the ceiling too, as every held room
+    // is: let go, it took a line from the verbs row and the steps row under it rose (r316b 14).
+    await expect(page.locator('.quickbar .skelbtn')).toHaveCount(1);
     if (on) {
       const add = page.getByRole('button', { name: 'No species page under this name, so no reference photograph · add your own' });
       await expect(add).toHaveId('hero-kept');
@@ -458,7 +459,7 @@ test('r316b 15: a grower\'s own photograph the device no longer holds says so in
   await page.goto('/plants'); await ready(page);
   await page.locator('html[data-collection=open]').waitFor({ state: 'attached', timeout: 20_000 });
   // A photograph's record with no bytes in the vault: the device's photographs cleared.
-  const PHOTO: Row[] = Object.entries({ acc: 'p1', d: '2026-12-01', w: 1200, h: 900 }).map(([k, v]) => ['photo', 'ph-gone1', k, v] as Row);
+  const PHOTO: Row[] = Object.entries({ acc: 'p1', d: '2026-12-01', w: 1200, h: 900, bytes: 60_000 }).map(([k, v]) => ['photo', 'ph-gone1', k, v] as Row);
   await inject(page, [...SPACE, ...WITH, ...PHOTO], Date.now() - 86_400_000, 'r316bbbbbbbbb015');
   for (const [width, h] of [[390, 260], [1280, 430]] as const) {
     await page.setViewportSize({ width, height: 900 });
@@ -481,7 +482,7 @@ test('r316b 16: a copy the device holds but cannot open says it could not be rea
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto('/plants'); await ready(page);
   await page.locator('html[data-collection=open]').waitFor({ state: 'attached', timeout: 20_000 });
-  const PHOTO: Row[] = Object.entries({ acc: 'p1', d: '2026-12-01', w: 1200, h: 900 }).map(([k, v]) => ['photo', 'ph-bad1', k, v] as Row);
+  const PHOTO: Row[] = Object.entries({ acc: 'p1', d: '2026-12-01', w: 1200, h: 900, bytes: 60_000 }).map(([k, v]) => ['photo', 'ph-bad1', k, v] as Row);
   await inject(page, [...SPACE, ...WITH, ...PHOTO], Date.now() - 86_400_000, 'r316bbbbbbbbb016');
   // A sealed copy no key on this device opens: the vault's read throws.
   await page.evaluate(() => new Promise<void>((res, rej) => {
