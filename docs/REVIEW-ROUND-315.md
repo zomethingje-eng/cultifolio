@@ -120,4 +120,37 @@ hold no page snapshot, so the cause of `r207b 1`'s retry-pass stays not found.
 
 ## Checks
 
-The runs are written in below before the push.
+The runs, on the PC under the lease, at the gate's workers (2; WebKit 1; Firefox 1), in holds under ten minutes with the lease let go between them.
+
+**Failing first, on a5168708 (round 327 alone).**
+- r315a: 3 of 4 fail ("coldSectionDrawn is not a function"). Case 4 passes there too, because that page cannot draw the section either way.
+- r315b: passes (2), as a guard. The page's condition is unchanged in effect, so it holds the same pages either way.
+
+**Session 1's commit alone (1d7de995).**
+- The lists' unit tests and the house rules: 218 passed, 1 skipped, 1 failed. The failure is r305a 2c, DATA-1's expectation of what the page tells the lists, which DATA-1's commit mends.
+- svelte-check: 0 errors.
+- The 13 changed and budget specs: Chromium and phone 115 of 115; Firefox 65 of 65; WebKit and phone-WebKit 98 of 98.
+- The offline install: 259 files on the base and the tip. The routes are unchanged, and the only differences are 46 chunks named by their hash, renamed.
+
+**The round's tip with DATA-1's commit (c28b1931).**
+- The 17 changed and budget specs (DATA-1's nine with session 1's): Chromium and phone 188 passed, 1 skipped. This hold's build and first specs ran while another session's unit suite ran outside the lease (10:25 to 10:33 UTC); it was clean first time, so it stands.
+- Firefox: 101 passed, 1 skipped, 2 failed, both r297s 3 (below).
+- WebKit and phone-WebKit: 169 passed, 1 skipped.
+- The species-page specs, groups 1 to 3 of 4 (Chromium and phone): 688 passed, 2 skipped, 1 failed. The failure is r67v V10, main's known failure of 17 December (the catalogue's 0.0145), which round 309 mends; it is not in this round's base.
+
+**r297s 3 in Firefox, and the "Script terminated" lines.** DATA-1's rewritten r297s 3 timed out (30 s, both tries) at both widths in Firefox. Split in three (29ae95ce), 3 and 3b passed in 1.7 to 2.6 s, and 3c alone timed out.
+
+The cause was 3c's context with JavaScript off. It takes the config's stored sections, and Firefox never finishes making such a context (two probes, 120 s each, no page opened). This is the trap `NO_STATE` in tests/e2e/helpers/folds.ts records from round 265. With `storageState: NO_STATE` there (a122c970), r297s passes 10 of 10 in Firefox: 3c in 5.1 s at 390 and 6.5 s at 1280.
+
+Firefox's log still holds "Script terminated by timeout" lines in that passing run: four in ten tests, each straight after a test that ended on Hesperocyparis lusitanica.
+- Three stand in the species page's section-tab scroll handler (`onScroll` in src/routes/species/[slug]/+page.svelte, rounds 60, 82, 186 and 241).
+- One stands in Svelte's delegated-event dispatch at mount.
+
+The handler is not a loop. On each scroll event it reads the headings' boxes once, sets the marked tab, and moves only the tab strip's `scrollLeft`, never the page's scroll. It has no effect and nothing writes back to it.
+
+The tests before each line took 1.7 to 3.9 s in all, well under Firefox's ten seconds for a slow script. So the line is read as Firefox naming a script it stopped mid-run as the test's context closed (Playwright scrolls a page before it acts), not as a hang. This round neither adds nor changes the handler. It only takes "How cold it gets" off pages with no habitat climate, one heading fewer.
+
+Not shown:
+- (Since shown: the lines stand without this round. DATA-1's run on round 327's build, 13:18 UTC, has four, at the same places; see DATA-1's section.)
+- The handler's cost per scroll in Firefox. That goes to round 332 as a measure first (performance marks over a scripted scroll at 390 and 1280), and a mend there if it is above a frame.
+- Whether Chromium and WebKit stop the same script at a context's close. They print no such line, so their silence shows nothing either way.
