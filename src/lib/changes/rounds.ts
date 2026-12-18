@@ -110,6 +110,15 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 334,
+    date: '2026-12-18',
+    reader: "In inches, a species page's month table saved as CSV now holds rain in inches, as the table shows it.",
+    lines: [
+      'Until this fix, the month table\'s CSV gave rain in millimetres under an inches header: the three rain columns, and your own rain column with a comparison on.',
+      'Rain is now written as the table prints it, two decimals under an inch and one from an inch up; in millimetres the file is as before.'
+    ]
+  },
+  {
     n: 333,
     date: '2026-12-18',
     reader: 'The footer gives the number of sources and links the data page, which names each with its version or day read and licence.',
@@ -117,15 +126,6 @@ export const ROUNDS: readonly Round[] = [
       'The footer no longer lists the sources by name: it gives their number and links the data page, whose table has a row for each source, with its version or the day it was read, and its licence.',
       'The site named CC BY 4.0 as the licence of Kew\'s World Checklist of Vascular Plants until this round.',
       'The README inside the file the site read (version 16, extracted 4 June 2026) says CC BY 3.0, and the site now says that.'
-    ]
-  },
-  {
-    n: 334,
-    date: '2026-12-18',
-    reader: "In inches, a species page's month table saved as CSV now holds rain in inches, as the table shows it.",
-    lines: [
-      'Until this fix, the month table\'s CSV gave rain in millimetres under an inches header: the three rain columns, and your own rain column with a comparison on.',
-      'Rain is now written as the table prints it, two decimals under an inch and one from an inch up; in millimetres the file is as before.'
     ]
   },
   {

@@ -686,8 +686,9 @@ export function listTable(sets: ReadonlyArray<ListTableSet | null>): ListTableRo
  * Whether a list the served read shows states a fact in a spot whose section a page may lack (`LIST_NO_HOME`). Only
  * then can a page hold a list's fact and say "not shown" for want of the section, and only then does /about/data say
  * that "not shown" has that second kind of reason (rule 5: with no such list shown, no page's line can read so).
+ * A set with no read shows nothing, whatever its cards are marked (round 333's rows of them are listed, not shown).
  */
-export function listNoHomeShown(sets: ReadonlyArray<{ cards: readonly ListCard[]; now: ListNow } | null>, drawn: ListDrawn = LIST_SECTIONS): boolean {
+export function listNoHomeShown(sets: ReadonlyArray<ListTableSet | null>, drawn: ListDrawn = LIST_SECTIONS): boolean {
   return sets.some((s) => !!s && cardsShown(s.cards, s.now, drawn).some((c) => rowSpecs(c).some((r) => LIST_NO_HOME[r.section] !== undefined)));
 }
 
