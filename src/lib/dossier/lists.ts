@@ -59,13 +59,20 @@ export const LIST_SETS_READ: readonly ListSet[] = ['open'];
  *   names   a row of "Names & registers"
  *   asked   the closed list "Lists asked for this page" at the foot of "The record": no card's section, drawn from all
  *   ground  the section "What it grows on" (`ListGround`)
- * `what` and `wild` are drawn by the page today. The others are drawn from the round that adds the spot to the page,
- * which changes the id's word here. Until then a card marked shown in one of them is not sound: a source the About
- * pages name would be drawn nowhere (rule 5).
+ * Round 327: every spot but `cold` is drawn by the page: `what` and `wild` since round 291; `life`, `traits`, `names`,
+ * `asked` and `ground` since round 305 put them on the page and tests/e2e/r297s-spots-filled.spec.ts proved each
+ * filled on a served page, which is what changes a word here. `cold` is 'not yet drawn': "How cold it gets" is the
+ * one section a page may lack (`LIST_NO_HOME`), and until the page and its loader read one rule for whether it is
+ * drawn (round 315, `ListPage.homes`) a cold fact could be said "taken" on a page that draws no such section. A card
+ * marked shown in a spot not yet drawn is not sound, so it is on no page and no About page (rule 5) and the closed
+ * list never names it. A spot added later starts as 'not yet drawn' too.
+ *
+ * This line is DATA-1's alone (the coordinator's ruling of 18 December 2026): a round that shows a card changes the
+ * card's `shown` and never a word here.
  */
 export type ListSection = 'what' | 'wild' | 'life' | 'traits' | 'cold' | 'names' | 'asked' | 'ground';
 export type ListDrawn = Readonly<Record<ListSection, 'drawn' | 'not yet drawn'>>;
-export const LIST_SECTIONS: ListDrawn = { what: 'drawn', wild: 'drawn', life: 'not yet drawn', traits: 'not yet drawn', cold: 'not yet drawn', names: 'not yet drawn', asked: 'not yet drawn', ground: 'not yet drawn' };
+export const LIST_SECTIONS: ListDrawn = { what: 'drawn', wild: 'drawn', life: 'drawn', traits: 'drawn', cold: 'not yet drawn', names: 'drawn', asked: 'drawn', ground: 'drawn' };
 /**
  * Whether a table of spots keeps the reviewer's condition for the short credits (reply 12, point 12; the owner's
  * ruling of 17 December 2026): no row is drawn in any spot unless "Lists asked for this page" is drawn with it. A row
@@ -79,6 +86,19 @@ export const LIST_SECTIONS_ALL: ListDrawn = { what: 'drawn', wild: 'drawn', life
  * `names`: the list the page draws there). The rows of any other spot stand in a list `listSpots` writes around them.
  */
 const IN_A_LIST: ReadonlySet<ListSection> = new Set(['what', 'traits', 'names']);
+/**
+ * Round 315 (the reviewer's reply 22): the spots whose section a page may not draw, each with the section's heading
+ * as the page writes it. "How cold it gets" is drawn only where the page has cold figures or a zone's reason of its
+ * own; every other spot stands in a section every page draws, or opens its own ("What it grows on", the Life form
+ * row). The page says which of these it draws (`ListPage.homes`); where it draws none, `listSpots` draws nothing in
+ * the spot and the closed list says so (`noHomeWords`).
+ */
+export const LIST_NO_HOME: Readonly<Partial<Record<ListSection, string>>> = { cold: 'How cold it gets' };
+/**
+ * What "Lists asked for this page" says, after "not shown: ", of a fact whose section this page does not draw (reply
+ * 22, word for word). It is the state "not shown", never "taken": taken means the row is on the page.
+ */
+export const noHomeWords = (section: ListSection): string => (LIST_NO_HOME[section] ? `this page has no "${LIST_NO_HOME[section]}" section, where it would stand` : 'this page has no section where it would stand');
 /** A spot whose rows are lines, each a paragraph: under the four figures of "How cold it gets" stands a line, not a list. */
 const AS_LINES: ReadonlySet<ListSection> = new Set(['cold', 'names']);
 /** The spots whose rows are items of a list of the page's own that is no description list: the label in bold over its words. */
@@ -369,6 +389,20 @@ export function listState(entries: Record<string, ListEntry> | null, id: string)
 }
 
 /**
+ * The rows a taken entry draws: each row of the card that has words, a part a line where the card names its parts;
+ * `said` is the row in a few words (`ListRowSpec.fact`). Read by the rows and by the closed list, so the two agree
+ * on what an entry would draw.
+ */
+function takenRows(card: ListCard, fact: string): Array<{ spec: ListRowSpec; text: string; said: string }> {
+  const parts = fact.split('\n'), out: Array<{ spec: ListRowSpec; text: string; said: string }> = [];
+  for (const spec of rowSpecs(card)) {
+    const text = (spec.parts ? spec.parts.map((i) => parts[i] ?? '') : parts).filter(Boolean).join(' ');
+    if (text) out.push({ spec, text, said: spec.fact === undefined ? text : parts[spec.fact] ?? '' });
+  }
+  return out;
+}
+
+/**
  * The rows a page draws, by their `order` and then in the cards' own order. A page that takes a fact draws each row of
  * the source that has words. A page that takes none draws a row only where the card says what none reads as, and then
  * each of the other states in its own words: not matched is never the card's words for none (rule 2). A page the source
@@ -382,11 +416,7 @@ export function listRows(s: ListShown | null, drawn: ListDrawn = LIST_SECTIONS):
     const specs = rowSpecs(card);
     const row = (spec: ListRowSpec, text: string, fact = text): ListRow => ({ id: card.id + (spec.key ? `-${spec.key}` : ''), section: spec.section, label: spec.label, state, text, fact, form: spec.form ?? 'words', credit: (spec.creditFor && patternOf(spec.creditFor.words)?.test(text) ? spec.creditFor.credit : spec.credit) ?? null, order: spec.order, card, day: s.now.day });
     if (state === 'taken') {
-      const parts = fact!.split('\n');
-      for (const spec of specs) {
-        const text = (spec.parts ? spec.parts.map((i) => parts[i] ?? '') : parts).filter(Boolean).join(' ');
-        if (text) out.push(row(spec, text, spec.fact === undefined ? text : parts[spec.fact] ?? ''));
-      }
+      for (const { spec, text, said } of takenRows(card, fact!)) out.push(row(spec, text, said));
       continue;
     }
     if (state === 'not-shown' || !card.none) continue;
@@ -451,8 +481,13 @@ const wordsHtml = (text: string): string => esc(text).replace(TEMP_PAIR, '<span 
 /** A row's words where no markup is drawn (a section's closed line, the index's fact): each temperature in °C. */
 export const listPlain = (text: string): string => text.replace(TEMP_PAIR, '$1');
 
-/** What the page knows that a row needs: Kew's life form as the page draws it, and whether the page has a wild photograph. */
-export interface ListPage { lifeform: string | null; wildPhoto: boolean }
+/**
+ * What the page knows that a row needs: Kew's life form as the page draws it, and whether the page has a wild
+ * photograph. Round 315: `homes`, whether the page draws the section a spot stands in; absent or true, it does. The
+ * page fills it from the same rule that decides whether it draws the section, so the two cannot differ.
+ */
+export type ListHomes = Partial<Record<ListSection, boolean>>;
+export interface ListPage { lifeform: string | null; wildPhoto: boolean; homes?: ListHomes }
 
 const wholeWordOf = (phrase: string, word: string): boolean => new RegExp(`(^|[^\\p{L}])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}])`, 'iu').test(phrase);
 
@@ -501,12 +536,18 @@ const inList = (rows: string): string => (rows ? `<dl class="ls">${rows}</dl>` :
  * line a source, from its card. The page draws the list's wrapper and its heading (a closed `details` at the foot of
  * "The record", only where this is not empty); `askedHtml` is what stands inside it: the lines and the foot line.
  */
-export function askedLines(s: ListShown | null, drawn: ListDrawn = LIST_SECTIONS): Array<{ id: string; name: string; says: string; state: ListState }> {
+export function askedLines(s: ListShown | null, drawn: ListDrawn = LIST_SECTIONS, homes: ListHomes = {}): Array<{ id: string; name: string; says: string; state: ListState }> {
   if (!s) return [];
   return cardsShown(s.cards, s.now, drawn).map((card) => {
-    const { state, why, accepted } = listState(s.entries, card.id);
+    const { state: held, fact, why, accepted } = listState(s.entries, card.id);
+    // Round 315 (reply 22): a fact whose every row stands in a section this page does not draw is not shown, and the
+    // line says so of the page. Five states stay five; "taken" keeps meaning that the row is on the page.
+    const spots = held === 'taken' ? takenRows(card, fact!).map((r) => r.spec.section) : [];
+    const lost = spots.length > 0 && spots.every((x) => homes[x] === false);
+    const state: ListState = lost ? 'not-shown' : held;
     let says: string;
-    if (state === 'taken') says = accepted ? `taken: ${LIST_ACCEPTED_WORDS}` : 'taken';
+    if (lost) says = `not shown: ${noHomeWords(spots[0])}${accepted ? `; ${LIST_ACCEPTED_WORDS}` : ''}`;
+    else if (state === 'taken') says = accepted ? `taken: ${LIST_ACCEPTED_WORDS}` : 'taken';
     else if (state === 'none') says = why !== undefined && LIST_WHY[why] ? `no entry: ${LIST_WHY[why]}` : card.asked?.none ? `no entry: ${card.asked.none}` : 'no entry';
     else if (state === 'not-shown') {
       const q = card.asked?.quiet, own = why === undefined || why < NOT_SHOWN.own || why >= NOT_SHOWN.twoEntries ? undefined : typeof q === 'string' ? (why === NOT_SHOWN.own ? q : undefined) : q?.[why - NOT_SHOWN.own];
@@ -519,8 +560,8 @@ export function askedLines(s: ListShown | null, drawn: ListDrawn = LIST_SECTIONS
     return { id: card.id, name: card.asked?.name ?? `${card.label} · ${card.credit}`, says, state };
   });
 }
-export function askedHtml(sets: ReadonlyArray<ListShown | null>, drawn: ListDrawn = LIST_SECTIONS): string {
-  const lines = sets.flatMap((s) => askedLines(s, drawn));
+export function askedHtml(sets: ReadonlyArray<ListShown | null>, drawn: ListDrawn = LIST_SECTIONS, homes: ListHomes = {}): string {
+  const lines = sets.flatMap((s) => askedLines(s, drawn, homes));
   if (!lines.length) return '';
   const days = [...new Set(sets.filter((s): s is ListShown => !!s && cardsShown(s.cards, s.now, drawn).length > 0).map((s) => listDayWords(s.now.day)))];
   return `<table class="ls-asked"><tbody>${lines.map((l) => `<tr data-ls="${l.state}"><th scope="row">${esc(l.name)}</th><td>${esc(l.says)}</td></tr>`).join('')}</tbody></table>`
@@ -544,14 +585,17 @@ export interface ListSpots { what: string; wild: string; life: string; traits: s
 export function listSpots(sets: ReadonlyArray<ListShown | null>, page: ListPage, drawn: ListDrawn = LIST_SECTIONS, photoAlone: boolean = GROUND_PHOTO_ALONE): ListSpots {
   const out: ListSpots = { what: '', wild: '', life: '', traits: '', cold: '', names: '', asked: '', ground: null };
   const ground: ListRow[] = [];
+  // Round 315: a spot whose section this page does not draw holds nothing; the closed list says what was not shown.
+  const homes = page.homes ?? {};
   for (const s of sets) for (const r of listRows(s, drawn)) {
+    if (homes[r.section] === false) continue;
     if (r.section === 'ground') ground.push(r);
     else if (r.section !== 'asked') out[r.section] += listRowHtml(r, page);
   }
   // The page draws every wrapper and heading; a spot holds whole block elements: bare rows for a description list of
   // the page's own ("What it is"), items of its list in "Where it grows wild", lines in "How cold it gets" and "Names
   // & registers", a list of its own in "What it grows on".
-  if (drawn.asked === 'drawn') out.asked = askedHtml(sets, drawn);
+  if (drawn.asked === 'drawn') out.asked = askedHtml(sets, drawn, homes);
   // The kinds of "What it grows on" are the rows of that section and the page's wild photograph. Wave 3 adds the
   // kinds' own closed lines and reasons; a list's row here says itself.
   if (ground.length || (page.wildPhoto && photoAlone)) {

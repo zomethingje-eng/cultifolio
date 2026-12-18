@@ -11,7 +11,8 @@
  * **No card is shown.** Each waits for the owner's read of its lines (his decision of 16 December 2026, D27). The round
  * that shows one sets `shown` and adds its `name` to `SOURCES` (src/routes/about/sources.ts) and to /about/how's table,
  * which tests/unit/r291a holds it to; a build made before that draws nothing. A card in a spot the page does not draw
- * yet (`LIST_SECTIONS`) cannot be shown before the round that adds the spot.
+ * yet (`LIST_SECTIONS`: since round 327 that is `cold` alone) cannot be shown before the round that turns the spot's
+ * word, and a round that shows a card never changes that word.
  *
  * Every licence here was read at the source on 16 December 2026 (the downloads list), and every source is of the open
  * set: a source shown by permission is never in the open shards (D19, point 2; `cardFaults` refuses one).
@@ -130,7 +131,7 @@ const CARDS_DATA1: readonly ListCard[] = [
   },
   {
     // Round 298 (reply 11, part 7): GRIN's common names, from the same archive. The row stands in "Names & registers",
-    // a spot the page does not draw yet, so the card is not shown. The search has the English names by another way
+    // a spot the page draws since round 327; the card is not shown until a round shows it. The search has the English names by another way
     // (src/lib/dossier/grin-names.ts): the index step reads them from a file made with this card's reader.
     id: 'grin-names',
     shown: false,

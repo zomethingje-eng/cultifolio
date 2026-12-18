@@ -327,6 +327,13 @@ name, and `r297c 5` holds the terms table's phone reading. The cause on this sid
 and was not among the specs run before the push, which were this round's own. A round that adds to an About page
 runs the specs that open that page before its push.
 
+**Two pushes of this branch, and which is the tip** (added in round 327, 18 December 2026). 28f5f362 (21:51 UTC
+on 17 December): the gate failed as above. 4b770d3a (22:25 UTC): the mend, GitHub's checks and gate a strict pass
+(18 jobs, no retry); it is the tip that went to main with round 298, and it differs from 28f5f362 by `r87p 7`,
+`r297c 5` and this record, no file of the site. There was no third push. By the coordinator's word the test was to
+hold every table of the page, not the licences' alone; that stricter `r87p 7` was written the same evening, kept
+off the branch that had passed, and rides with round 327 (its record says what it was run on).
+
 ## Tests
 
 | File | What it proves | On main before this round (`27396b7d`) |

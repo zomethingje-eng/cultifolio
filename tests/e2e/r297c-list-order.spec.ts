@@ -9,12 +9,14 @@
  * 3. a scale's values are small figures, each with its name above and what a higher value means under it, and they fit
  *    at the desktop's width and the phone's, in light and dark: no sideways scroll, every figure inside the row (the
  *    pictures are kept as test-results/r297c-*.png);
- * 4. a page a source holds with nothing drawn (Copiapoa cinerea), and one whose name is not matched, draw no row and
- *    name no source;
+ * 4. a page a source holds with nothing drawn (Copiapoa cinerea), and one whose name is not matched, draw no row, and
+ *    name a source in one place only, the closed "Lists asked for this page";
  * 5. /about/data prints, from the same cards: a source's table of terms; its notes; and what the words of "Lists asked
  *    for this page" mean, at the address that list links;
- * 6. a card in a spot the page does not draw yet draws nothing and is on no About page (the fixture's test-life and
- *    test-organ): its source would otherwise be named and seen nowhere.
+ * 6. every spot of the page is drawn but the cold one (round 327 turned five words, with r297s's proof of each
+ *    filled): every card of the read in a drawn spot is on /about/data, and a page a list does not cover says so, in
+ *    the card's own words, in its closed list; the card in the spot not drawn yet (test-soilcold) is drawn nowhere,
+ *    is in no line of the closed list and is on no About page: its source would otherwise be named and seen nowhere.
  * No test resizes at run time: each runs at the desktop's width and at the phone's (@phone).
  *
  * On 27396b7d (main before this round) 1, 2, 3 and 5 rest on what the round adds (order, a card's own rows, figures,
@@ -28,7 +30,8 @@ const ids = (p: Page, within: string) => p.locator(`${within} [id^="ls-"]`).eval
 test('r297c 1: the rows of a spot stand by their order numbers @phone', async ({ page, request }) => {
   await page.goto('/species/hesperocyparis-lusitanica');
   await ready(page);
-  expect(await ids(page, 'dl.whatlist')).toEqual(['ls-test-form', 'ls-test-dormancy']);
+  // Round 327: the fact list also holds the rows of two further spots, before these: under Life form, and straight after it.
+  expect(await ids(page, 'dl.whatlist')).toEqual(['ls-test-lifeform', 'ls-test-storage', 'ls-test-form', 'ls-test-dormancy']);
   expect(await ids(page, '[data-fold="s-habitat"]')).toEqual(['ls-test-values', 'ls-test-range-naturalised', 'ls-test-range-invasive', 'ls-test-naturalised']);
   await expect(page.locator('#ls-test-form dt')).toHaveText('Growth form');
   await expect(page.locator('#ls-test-form dd')).toContainText('climber and hemiepiphyte');
@@ -93,7 +96,11 @@ test('r297c 4: a page a source holds with nothing drawn, or whose name is not ma
     await ready(page);
     await expect(page.locator('dl.whatlist'), slug).toBeVisible();
     await expect(page.locator('[id^="ls-"]'), slug).toHaveCount(0);
-    await expect(page.locator('main'), slug).not.toContainText('Testus');
+    // No source is named on the page but in the closed list of what each list gave it.
+    const asked = page.locator('details#lists-asked');
+    await expect(asked, slug).toHaveCount(1);
+    expect(await asked.evaluate((e) => (e as HTMLDetailsElement).open), slug).toBe(false);
+    expect(await page.locator('main').evaluate((m) => { const c = m.cloneNode(true) as HTMLElement; c.querySelector('#lists-asked')?.remove(); return (c.textContent ?? '').includes('Testus'); }), slug).toBe(false);
   }
 });
 
@@ -120,13 +127,22 @@ test('r297c 5: /about/data prints a source\'s terms, its notes and what the aske
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
 
-test('r297c 6: a card in a spot the page does not draw yet is drawn nowhere and on no About page', async ({ page, request }) => {
-  const html = await (await request.get('/species/hesperocyparis-lusitanica')).text();
-  for (const id of ['ls-test-life', 'ls-test-organ', 'ls-test-soil']) expect(html, id).not.toContain(`id="${id}"`);
-  expect(html).not.toContain('class="ls-asked"');
+test('r297c 6: every card in a drawn spot is on /about/data, a page a list does not cover says so in its closed list, and the card in the spot not drawn yet is nowhere @phone', async ({ page, request }) => {
+  await page.goto('/species/copiapoa-cinerea');
+  await ready(page);
+  const asked = page.locator('details#lists-asked');
+  await asked.locator('summary').click();
+  await expect(asked.locator('tbody tr')).toHaveCount(9);
+  await expect(asked).not.toContainText('Soil');
+  await expect(asked.locator('tr[data-ls="not-asked"]')).toHaveText('Storage organ · Testus et al. 2020not asked: the list covers monocots only');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   await page.goto('/about/data');
   await ready(page);
-  await expect(page.locator('#ls-row-test-life')).toHaveCount(0);
-  await expect(page.locator('#ls-row-test-organ')).toHaveCount(0);
-  await expect(page.locator('tbody tr[id^="ls-row-"]')).toHaveCount(5);
+  await expect(page.locator('tbody tr[id^="ls-row-"]')).toHaveCount(9);
+  for (const id of ['test-lifeform', 'test-storage', 'test-grin-names', 'test-substrate']) await expect(page.locator(`#ls-row-${id}`), id).toHaveCount(1);
+  await expect(page.locator('#ls-row-test-soilcold')).toHaveCount(0);
+  // With no spot drawn that a page may lack the section of, the data page says one kind of reason for "not shown".
+  await expect(page.locator('#lists')).not.toContainText('two kinds of reason');
+  const html = await (await request.get('/species/hesperocyparis-lusitanica')).text();
+  expect(html).not.toContain('id="ls-test-soilcold"');
 });

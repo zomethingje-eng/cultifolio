@@ -7,7 +7,8 @@
  * (the hand-off's part 0, point 3), and never what a plant wants. A term put into English is put by a fixed table
  * here, which the data page would print.
  *
- * Not here, and why: sources 1, 3 and 14 were not downloaded (the owner's decision D27); 13 (AusTraits) and 15 (CHELSA)
+ * Not here, and why: sources 1, 3 and 14 were not downloaded (the owner's decision D27). Source 1 (Mota et al. 2016)
+ * was read on 18 December 2026, by the owner's yes, and closed: the article holds no checklist. 13 (AusTraits) and 15 (CHELSA)
  * are on the site already and are counted by scripts/dev/r290-data1-size.ts and from the corpus; 16 to 19 are maps, not
  * lists, and are read by scripts/dev/r290-data1-maps.py.
  */

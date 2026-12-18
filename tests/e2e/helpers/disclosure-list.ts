@@ -66,8 +66,8 @@ export const DISCLOSURES: Disclosure[] = [
   { file: 'src/routes/species/[slug]/+page.svelte', cls: 'why', at: 'species', sel: 'details.why:not(.howmade) >> nth=1' },
   { file: 'src/lib/ui/Provenance.svelte', cls: 'prov', at: 'species', sel: 'details.prov' },
   { file: 'src/routes/species/[slug]/+page.svelte', cls: 'why unchecked-why', at: 'species-unchecked', sel: '#records-unchecked details.unchecked-why' },
-  // Round 305: "Lists asked for this page", drawn only where lists.ts names a source read for the page; no card is shown yet.
-  { file: 'src/routes/species/[slug]/+page.svelte', cls: 'asked', at: 'species', sel: 'details#lists-asked', unreached: 'Drawn only where lists.ts gives the page its list of sources asked, and every source card ships not shown (round 305): no fixture page draws it until DATA-1 shows a card; r305b holds that it is absent.' },
+  // Round 305: "Lists asked for this page", drawn only where lists.ts names a source read for the page. Round 327: the fixture read's cards draw it on every fixture page; no card of the site is shown yet.
+  { file: 'src/routes/species/[slug]/+page.svelte', cls: 'asked', at: 'species-unchecked', sel: 'details#lists-asked' }, // round 327: the fixture read's page draws it
   { file: 'src/routes/plants/new/+page.svelte', cls: 'namehelp', at: 'add', sel: 'details.namehelp' },
   { file: 'src/routes/plants/new/+page.svelte', cls: 'moredetails', at: 'add', sel: 'details.moredetails' },
   // Round 138 (GROWERS 32 a): the medium, folded and optional, on Add a plant and a new batch; the plant page's two lines.

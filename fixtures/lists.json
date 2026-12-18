@@ -1,5 +1,5 @@
 {
-  "_note": "Round 291's test source and entries, made up for the tests: Testus et al. 2020 is no publication and these are no plant's facts. The fixture corpus's species pages and /about/data read these in place of the bucket's read. Hesperocyparis lusitanica takes both rows; Copiapoa humilis is not matched for the first (it draws no row, and never \"none\"); Copiapoa cinerea has none; Refusia testii, which has no Kew name, is not asked; Welwitschia mirabilis is not in the read (not asked). Round 297 adds two made-up cards and what they prove: test-form stands after test-dormancy in the cards and before it on the page, by its order alone; test-values is a long line, as a real source's can be. Copiapoa cinerea is held by test-form with nothing drawn (2). test-dormancy carries a made-up table of terms for /about/data. Round 297, after the reviewer's reply 11: test-values is small figures with a credit of its own words and a link into the site; test-range draws two rows from one entry of two parts; test-life and test-organ stand in spots the page does not draw yet (life, traits), so they are not sound and draw nothing until the round that adds each spot says it is drawn; Copiapoa humilis's entry says why it is not matched (10). test-soil is a line for \"How cold it gets\", a spot not drawn yet, with its temperatures in both units as the build writes them.",
+  "_note": "Round 291's test source and entries, made up for the tests: Testus et al. 2020 is no publication and these are no plant's facts. The fixture corpus's species pages and /about/data read these in place of the bucket's read. Hesperocyparis lusitanica takes both rows; Copiapoa humilis is not matched for the first (it draws no row, and never \"none\"); Copiapoa cinerea has none; Refusia testii, which has no Kew name, is not asked; Welwitschia mirabilis is not in the read (not asked). Round 297 adds made-up cards and what they prove: test-form stands after test-dormancy in the cards and before it on the page, by its order alone; test-values is small figures with a credit of its own words and a link into the site, and a note for /about/data; test-range draws two rows from one entry of two parts; Copiapoa cinerea is held by test-form with nothing drawn (2) and is outside what test-storage covers (20); Copiapoa humilis's entry says why it is not matched (10) and that test-range is not shown (30); test-dormancy carries a made-up table of terms for /about/data. The filled-spot test (r297s, written in round 305's session) adds five cards, one for each further spot, and Hesperocyparis lusitanica takes a fact of each: test-lifeform (a row of the form under, as its spot takes), test-storage (which says what it covers), test-soilcold (a line with a temperature in both units, as the build writes it), test-grin-names, and test-substrate (two parts: the row's words, and the few words the closed line and the index say). Round 327: every spot is drawn but the cold one, so every card here is on the page and on /about/data but test-soilcold, which stands in a spot the page does not draw yet: it is not sound and draws nothing, in no row and in no line of the closed list, until round 315 turns that spot's word.",
   "cards": [
     {
       "id": "test-dormancy",
@@ -92,13 +92,13 @@
       "asked": {"name": "Naturalised range · Testus 2.0", "covers": "the made-up list covers Testland only", "quiet": "the list gives it as free-standing"}
     },
     {
-      "id": "test-life",
+      "id": "test-lifeform",
       "shown": true,
       "set": "open",
       "section": "life",
-      "label": "Life form",
+      "label": "Growth form",
       "name": "Testus et al. 2020",
-      "part": "A made-up growth form under Kew's life form (a test source)",
+      "part": "The growth form (a test source)",
       "source": "Testus et al. 2020, a made-up source for the tests",
       "credit": "Testus et al. 2020",
       "url": "https://example.org/testus-2020",
@@ -106,35 +106,62 @@
       "licence": "CC BY 4.0",
       "licenceRead": "2026-12-16",
       "files": [{"file": "testus.csv", "bytes": 1, "sha256": "0000000000000000000000000000000000000000000000000000000000000000"}],
-      "rows": [{"section": "life", "label": "Life form", "form": "under", "credit": "{Testus et al. 2020}"}]
+      "rows": [{"section": "life", "label": "Growth form", "form": "under", "credit": "{Testus et al. 2020}"}]
     },
     {
-      "id": "test-organ",
+      "id": "test-storage",
       "shown": true,
       "set": "open",
       "section": "traits",
-      "order": 10,
       "label": "Storage organ",
       "name": "Testus et al. 2020",
-      "part": "A made-up storage organ (a test source)",
+      "part": "The storage organ (a test source)",
       "source": "Testus et al. 2020, a made-up source for the tests",
       "credit": "Testus et al. 2020",
-      "url": "https://example.org/testus-2020",
       "version": "version 2",
       "licence": "CC BY 4.0",
       "licenceRead": "2026-12-16",
       "files": [{"file": "testus.csv", "bytes": 1, "sha256": "0000000000000000000000000000000000000000000000000000000000000000"}],
-      "rows": [{"section": "traits", "order": 10, "label": "Storage organ", "credit": "{Testus et al. 2020}"}],
       "asked": {"name": "Storage organ · Testus et al. 2020", "covers": "the list covers monocots only"}
     },
     {
-      "id": "test-soil",
+      "id": "test-soilcold",
       "shown": true,
       "set": "open",
       "section": "cold",
-      "label": "Soil in Testland, coldest month",
+      "label": "Soil, coldest month",
       "name": "Testus et al. 2020",
-      "part": "A made-up soil temperature (a test source)",
+      "part": "The soil temperature of the coldest month (a test source)",
+      "source": "Testus et al. 2020, a made-up source for the tests",
+      "credit": "Testus et al. 2020",
+      "version": "version 2",
+      "licence": "CC BY 4.0",
+      "licenceRead": "2026-12-16",
+      "files": [{"file": "testus.csv", "bytes": 1, "sha256": "0000000000000000000000000000000000000000000000000000000000000000"}]
+    },
+    {
+      "id": "test-grin-names",
+      "shown": true,
+      "set": "open",
+      "section": "names",
+      "label": "Common names in a test list",
+      "name": "Testus et al. 2020",
+      "part": "Common names (a test source)",
+      "source": "Testus et al. 2020, a made-up source for the tests",
+      "credit": "Testus et al. 2020",
+      "version": "version 2",
+      "licence": "CC BY 4.0",
+      "licenceRead": "2026-12-16",
+      "files": [{"file": "testus.csv", "bytes": 1, "sha256": "0000000000000000000000000000000000000000000000000000000000000000"}]
+    },
+    {
+      "id": "test-substrate",
+      "shown": true,
+      "set": "open",
+      "section": "ground",
+      "label": "Substrate",
+      "name": "Testus et al. 2020",
+      "part": "The ground it grows on (a test source)",
       "source": "Testus et al. 2020, a made-up source for the tests",
       "credit": "Testus et al. 2020",
       "url": "https://example.org/testus-2020",
@@ -142,14 +169,14 @@
       "licence": "CC BY 4.0",
       "licenceRead": "2026-12-16",
       "files": [{"file": "testus.csv", "bytes": 1, "sha256": "0000000000000000000000000000000000000000000000000000000000000000"}],
-      "rows": [{"section": "cold", "label": "Soil in Testland, coldest month · modelled", "credit": "{Testus 2.0} · a model, not a measurement at these places"}]
+      "rows": [{"section": "ground", "label": "Substrate", "parts": [0], "fact": 1, "credit": "{Testus et al. 2020}"}]
     }
   ],
-  "now": {"v": 1, "set": "open", "read": "2026-12-17-0badf00d", "day": "2026-12-17", "shards": 256, "sources": [{"id": "test-dormancy", "version": "version 2"}, {"id": "test-naturalised", "version": "version 2"}, {"id": "test-form", "version": "version 2"}, {"id": "test-values", "version": "version 2"}, {"id": "test-range", "version": "version 2"}, {"id": "test-life", "version": "version 2"}, {"id": "test-organ", "version": "version 2"}, {"id": "test-soil", "version": "version 2"}]},
+  "now": {"v": 1, "set": "open", "read": "2026-12-17-0badf00d", "day": "2026-12-17", "shards": 256, "sources": [{"id": "test-dormancy", "version": "version 2"}, {"id": "test-naturalised", "version": "version 2"}, {"id": "test-form", "version": "version 2"}, {"id": "test-values", "version": "version 2"}, {"id": "test-range", "version": "version 2"}, {"id": "test-lifeform", "version": "version 2"}, {"id": "test-storage", "version": "version 2"}, {"id": "test-soilcold", "version": "version 2"}, {"id": "test-grin-names", "version": "version 2"}, {"id": "test-substrate", "version": "version 2"}]},
   "pages": {
-    "k457911": {"test-dormancy": "physiological (PD)", "test-naturalised": "in 3 regions outside its native range", "test-form": "climber and hemiepiphyte", "test-values": "Moisture=5.5=higher: wetter ground|Nitrogen=4.4=higher: more fertile ground|Soil reaction=6.7=higher: more alkaline ground|Light=8.7=higher: more open sites|Temperature=7.7=higher: warmer sites", "test-range": "Bermuda, Channel Islands, Florida, Great Britain, Hawaii, New South Wales, New Zealand North, Réunion, Spain, Victoria and 9 more areas\nChina South-Central", "test-life": "climber", "test-organ": "bulb", "test-soil": "median {4.9\u00a0°C|40.8\u00a0°F} across its 83 places · 10th to 90th percentile {\u22122.5 to 10.7\u00a0°C|27.5 to 51.3\u00a0°F}"},
+    "k457911": {"test-dormancy": "physiological (PD)", "test-naturalised": "in 3 regions outside its native range", "test-form": "climber and hemiepiphyte", "test-values": "Moisture=5.5=higher: wetter ground|Nitrogen=4.4=higher: more fertile ground|Soil reaction=6.7=higher: more alkaline ground|Light=8.7=higher: more open sites|Temperature=7.7=higher: warmer sites", "test-range": "Bermuda, Channel Islands, Florida, Great Britain, Hawaii, New South Wales, New Zealand North, Réunion, Spain, Victoria and 9 more areas\nChina South-Central", "test-lifeform": "tree", "test-storage": "none", "test-soilcold": "median {4.9\u00a0°C|40.8\u00a0°F} across its 83 places", "test-grin-names": "Mexican cypress; cedar of Goa", "test-substrate": "volcanic soils under 9 of its 12 places, limestone under 3\nvolcanic soils"},
     "k2735990": {"test-dormancy": 10, "test-range": 30},
-    "k2735933": {"test-form": 2, "test-organ": 20},
+    "k2735933": {"test-form": 2, "test-storage": 20},
     "g999": {"test-dormancy": 1, "test-naturalised": 1}
   }
 }
