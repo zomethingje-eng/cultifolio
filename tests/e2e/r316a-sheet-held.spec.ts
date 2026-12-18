@@ -21,6 +21,7 @@ import { ready } from './helpers/smoke';
 import { allowWrites } from './helpers/pace';
 import { addAndWait } from './helpers/added';
 import { fromAddress } from './helpers/address';
+import { chromiumOnly } from './helpers/engines';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -403,7 +404,7 @@ test('r316b 12: one slot under the steps row: the wait line, the name\'s note an
   expect(late.size).toBe(wait.size);
 });
 
-test('r316b 13: while the sheet is waited for the footer stays under the first screen, and the wait shifts nothing on it (390 px) @phone', async ({ page }, info) => {
+test('r316b 13: while the sheet is waited for the footer stays under the first screen, and the wait shifts nothing on it (390 px) @phone', chromiumOnly('the layout-shift entries it reads are Chromium\'s alone; elsewhere the observer reads nothing and would pass on nothing'), async ({ page }, info) => {
   test.setTimeout(90_000);
   await page.setViewportSize({ width: 390, height: 844 });
   await grower(page);
@@ -500,7 +501,7 @@ test('r316b 16: a copy the device holds but cannot open says it could not be rea
   // A sealed copy no key on this device opens: the vault's read throws.
   await page.evaluate(() => new Promise<void>((res, rej) => {
     const r = indexedDB.open('cultifolio');
-    r.onsuccess = () => { const tx = r.result.transaction(['photos'], 'readwrite'); tx.objectStore('photos').put({ id: 'ph-bad1', sealed: 1, full: new Uint8Array([1, 2, 3]), small: new Uint8Array([4, 5, 6]), fullType: 'image/jpeg', smallType: 'image/jpeg' }); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); };
+    r.onsuccess = () => { const tx = r.result.transaction(['photos'], 'readwrite'); tx.objectStore('photos').put({ id: 'ph-bad1', sealed: 1, full: new Uint8Array([1, 2, 3]), small: new Uint8Array([4, 5, 6]), fullType: 'image/jpeg', smallType: 'image/jpeg' }); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }; // raw-ok: the photographs' pixel store only, no change and no arrival row: a sealed copy no key here opens
     r.onerror = () => rej(r.error);
   }));
   await page.goto('/plants/2026-0001'); await ready(page);

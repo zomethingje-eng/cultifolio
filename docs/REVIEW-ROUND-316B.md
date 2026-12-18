@@ -97,6 +97,14 @@ The third run repeated only the tests that read the photograph's room: r316a 9, 
 
 The round is pushed stacked on round 321 (39b12440): its new ceiling for r80u offline 2 keeps GitHub's gate from failing on a cold front page's count alone. Round 321 changes one test file and two docs, none of this round's, so the specs were not run again for that rebase.
 
+## The first push's refusals (18 December, 07:10 UTC)
+
+The pre-push hook refused the first push on three unit tests, each mended:
+
+- **fold-rules.** The fold's hashed source covers `pull()`, and the one line telling the collection a photograph's pixels were written is in its photograph loop. No fold or snapshot changes, so the hash is re-recorded under FOLD_RULES 8. DB_V, FOLD_RULES and BACKUP_V are unchanged.
+- **r63h-engines.** r316b 13 reads layout-shift entries, which only Chromium gives. In Firefox and WebKit it would pass on nothing. It is now marked `chromiumOnly` with that reason, and it runs in Chromium and the phone project.
+- **r67h-harness.** r316b 16 writes a sealed copy into the photographs' pixel store by hand. That is no change and no arrival row, so the line is marked `raw-ok:` with why.
+
 ## Not done
 
 - A restore or merge writes pixels without telling an open page (io.ts); a restore reloads the collection, and a page
