@@ -14,6 +14,7 @@ import { extraKeysFor, formatExtraKeys, parseExtraKeys, byPageId, type Usage, ty
 import { buildKewDossier, KEW_KEYS_WORDS, type KewSpecies } from '$dossier/build-kew';
 import { recordsUnchecked, kewKeysSentence, NO_GBIF_WHY } from '../../src/lib/core/no-gbif';
 import { kewDownloadKeysOf, parseSpeciesList, downloadKeysOf } from '../../scripts/select-species-lib';
+import { listRequest } from '../../scripts/read-keys';
 import type { FetchResult, JsonFetcher } from '../../src/lib/dossier/fetch';
 import type { Dossier } from '../../src/lib/dossier/schema';
 
@@ -86,9 +87,9 @@ describe('the download asks for them', () => {
     expect(k.keys.length).toBe(1933);
     expect(k.pages).toBe(1441);
     expect(Object.keys(k.byName)[0]).toMatch(/^k\d+ by /);
-    const fetch = readFileSync('scripts/bulk-fetch.ts', 'utf8');
-    expect(fetch).toContain("const kewFile = 'scripts/extra-keys-kew.txt';");
-    expect(fetch).toContain('const all = [...new Set([...keys, ...kew.keys])];');
+    // Round 335: the request (keysFor's listRequest) asks every key a page reads (r335a), Kew's synonymy's among them.
+    const asked = new Set(listRequest(readFileSync('scripts/species-list.txt', 'utf8')).all);
+    expect(kew.filter((x) => !asked.has(x.key))).toEqual([]);
     // the build's check of the download counts them, and its wanted keys and its builder take them
     const build = readFileSync('scripts/build-dossiers.ts', 'utf8');
     expect(build).toMatch(/downloadShortOf\(bulkDir, \[\.\.\.new Set\(\[\.\.\.downloadKeysOf\(parseSpeciesList\(text\)\)\.keys, \.\.\.\[\.\.\.kewExtra\.values\(\)\]/);

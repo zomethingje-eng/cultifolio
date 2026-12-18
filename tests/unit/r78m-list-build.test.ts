@@ -48,8 +48,12 @@ describe('the build reads the list as the merged code builds', () => {
   it('the bulk fetch takes the list\'s keys before any name match', () => {
     const bf = readFileSync('scripts/bulk-fetch.ts', 'utf8');
     // Since round seventy-nine (M) the list is parsed once and its keyless species' synonymy keys are added beside its keys.
-    expect(bf.indexOf('downloadKeysOf(listed)')).toBeGreaterThan(0);
-    expect(bf.indexOf('const listed = parseSpeciesList(text);')).toBeLessThan(bf.indexOf('downloadKeysOf(listed)'));
-    expect(bf.indexOf('downloadKeysOf(listed)')).toBeLessThan(bf.indexOf('await matchName(f, name)'));
+    // Round 335: the list's branch is listRequest (scripts/read-keys.ts), which parses the list and takes its keys
+    // (downloadKeysOf) before the other keys its pages read; keysFor returns it before any name is matched.
+    expect(bf.indexOf('listRequest(text)')).toBeGreaterThan(0);
+    expect(bf.indexOf('listRequest(text)')).toBeLessThan(bf.indexOf('await matchName(f, name)'));
+    const rk = readFileSync('scripts/read-keys.ts', 'utf8');
+    expect(rk.indexOf('parseSpeciesList(text)')).toBeLessThan(rk.indexOf('downloadKeysOf(listed)'));
+    expect(rk.indexOf('downloadKeysOf(listed)')).toBeGreaterThan(0);
   });
 });

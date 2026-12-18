@@ -14,6 +14,7 @@ import { KewNamesIndex, type KewRow } from '$dossier/kew-names';
 import { extraKeysFor, parseMerges, mergedToPrune, type Usage, type Backbone } from '$dossier/extra-keys';
 import { pageIds } from '$dossier/page-ids';
 import { slugify } from '$core/names';
+import { MERGES_FILE } from '../../scripts/key-files';
 
 // Round seventy-nine (D): its first change moved the seven lines into scripts/merged-pages.txt, after round seventy-three's two.
 const ALL = parseMerges(readFileSync('scripts/merged-pages.txt', 'utf8'));
@@ -40,8 +41,9 @@ describe('the seven merges, applied from round seventy-nine', () => {
   });
   it('the builder reads that one file, and merged-pages-79.txt is gone (round seventy-nine D; failed on r79base, where the file held two)', () => {
     expect(existsSync('scripts/merged-pages-79.txt')).toBe(false);
+    // Round 335: the name is one constant, which the builder and a download's request both read (scripts/key-files.ts).
+    expect(MERGES_FILE).toBe('scripts/merged-pages.txt');
     const src = readFileSync('scripts/build-dossiers.ts', 'utf8');
-    expect(src).toContain("const MERGES = 'scripts/merged-pages.txt';");
     expect(src).not.toContain('merged-pages-79');
   });
   it('the ids: without the merges both pages of a pair keep their GBIF key; with them the kept page takes the entry\'s Kew id', () => {
