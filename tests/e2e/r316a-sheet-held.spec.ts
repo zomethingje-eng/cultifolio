@@ -364,7 +364,7 @@ const slot = (page: Page, sel: string) => page.evaluate((sel) => {
   return { top: Math.round(r.top + scrollY), gap: Math.round(r.top - prev!.getBoundingClientRect().bottom), line: getComputedStyle(el).lineHeight, size: getComputedStyle(el).fontSize };
 }, sel);
 
-test('r316b 12: one slot under the steps row: the wait line, the name\'s note and the late payoff\'s link stand at one top (390 px) @phone', async ({ page }) => {
+test('r316b 12: one slot under the steps row: the wait line, the name\'s note and the late payoff\'s link stand at one top (390 px) @phone', async ({ page }, info) => {
   test.setTimeout(150_000);
   allowWrites(30_000);
   await page.setViewportSize({ width: 390, height: 844 });
@@ -373,10 +373,13 @@ test('r316b 12: one slot under the steps row: the wait line, the name\'s note an
   await page.goto('/plants/2026-0002'); await ready(page);
   await expect(page.locator('#sheet-wait')).toBeVisible({ timeout: 20_000 });
   const wait = await slot(page, '#sheet-wait');
+  await page.screenshot({ path: info.outputPath('r316b-plant-page-wait-390.png') });
   sheet.letGo();
   await expect(page.locator('#name-ref')).toBeVisible({ timeout: 20_000 });
   await page.waitForLoadState('networkidle'); await frames(page);
   const note = await slot(page, '#name-ref');
+  await page.evaluate(() => scrollTo(0, 0)); await frames(page);
+  await page.screenshot({ path: info.outputPath('r316b-plant-page-answer-390.png') });
   expect(note.top, 'the name\'s note where the wait line stood').toBe(wait.top);
   expect(note.gap).toBe(wait.gap);
   expect(note.line).toBe(wait.line);
@@ -391,6 +394,9 @@ test('r316b 12: one slot under the steps row: the wait line, the name\'s note an
   await addCinerea(page);
   await expect(page.locator('#payoff-room')).toBeVisible({ timeout: 20_000 });
   const late = await slot(page, '#payoff-room');
+  await page.waitForLoadState('networkidle'); await page.evaluate(() => scrollTo(0, 0)); await frames(page);
+  await page.screenshot({ path: info.outputPath('r316b-plant-page-late-card-390.png'), fullPage: true });
+  info.annotations.push({ type: 'slot', description: JSON.stringify({ wait, note, late }) });
   expect(late.gap, 'the late link\'s gap').toBe(wait.gap);
   expect(late.line).toBe(wait.line);
   expect(late.size).toBe(wait.size);
@@ -409,6 +415,7 @@ test('r316b 13: while the sheet is waited for the footer stays under the first s
   await expect(page.locator('#sheet-wait')).toBeVisible({ timeout: 20_000 });
   const foot = () => page.evaluate(() => { const f = document.querySelector('footer.credits')!; return { top: Math.round(f.getBoundingClientRect().top), screen: innerHeight }; });
   const during = await foot();
+  info.annotations.push({ type: 'footer during the wait', description: JSON.stringify(during) });
   expect(during.top, 'the footer under the first screen during the wait').toBeGreaterThanOrEqual(during.screen);
   const before = await page.evaluate(() => (window as unknown as { cls: number }).cls);
   sheet.letGo();
@@ -461,6 +468,7 @@ test('r316b 15: a grower\'s own photograph the device no longer holds says so in
     await expect(room).toHaveAccessibleName('Your photograph is not on this device · open its record');
     const box = (await room.locator('[data-photo-gone]').boundingBox())!;
     expect(Math.round(box.height), `the room at ${width} px`).toBe(h);
+    if (width === 390) await page.screenshot({ path: test.info().outputPath('r316b-plant-page-photograph-not-here-390.png') });
     const top = await page.evaluate(() => Math.round(document.getElementById('water-now')!.getBoundingClientRect().top + scrollY));
     await page.waitForLoadState('networkidle'); await frames(page);
     expect(await page.evaluate(() => Math.round(document.getElementById('water-now')!.getBoundingClientRect().top + scrollY)), 'nothing moved').toBe(top);
@@ -486,6 +494,7 @@ test('r316b 16: a copy the device holds but cannot open says it could not be rea
   await expect(room.locator('[data-photo-gone=unreadable]')).toHaveText('Your photograph could not be read on this device', { timeout: 20_000 });
   await expect(room).toHaveAccessibleName('Your photograph could not be read on this device · open its record');
   expect(Math.round((await room.locator('[data-photo-gone]').boundingBox())!.height)).toBe(260);
+  await page.screenshot({ path: test.info().outputPath('r316b-plant-page-photograph-unreadable-390.png') });
 });
 
 test('r316b 17: a photograph sync brings while the page says it is not on this device is drawn in the same room, nothing moving', async ({ browser, baseURL }) => {
@@ -528,6 +537,7 @@ test('r316b 17: a photograph sync brings while the page says it is not on this d
   await b.waitForLoadState('networkidle');
   const at = () => b.evaluate(() => ({ room: Math.round(document.querySelector('.heroimg')!.getBoundingClientRect().height), water: Math.round(document.getElementById('water-now')!.getBoundingClientRect().top + scrollY) }));
   const before = await at();
+  await b.screenshot({ path: test.info().outputPath('r316b-plant-page-sync-before-390.png') });
   // The server hands it over again; the page's own pull runs (focus schedules one) and writes the pixels as sync does.
   await B.unroute('**/api/sync/photo/**', failing);
   await b.evaluate(() => window.dispatchEvent(new Event('focus')));
@@ -535,5 +545,6 @@ test('r316b 17: a photograph sync brings while the page says it is not on this d
   await expect(room.locator('[data-photo-gone]')).toHaveCount(0);
   await expect(room).toHaveAccessibleName(/^Open photograph: /);
   expect(await at(), 'the room and the row under it').toEqual(before);
+  await b.screenshot({ path: test.info().outputPath('r316b-plant-page-sync-arrived-390.png') });
   await B.close();
 });
