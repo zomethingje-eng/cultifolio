@@ -8,6 +8,12 @@
  * The axe note on the units switch (aria-allowed-role): the group named "Units" is not the form.
  * 3. The "N photographs" pill over the lead is 32 px to the eye and takes a tap 6 px above and below it: 44 px, as
  *    REVIEW 71 set for first-screen controls (it measured 121 x 32).
+ *    Round 336: with the lead photograph loaded (answered by the test: without it, every photograph in the suite failed,
+ *    and the failed hero hid the fault). Under a coarse pointer the loaded credit's 44 px tap area (theme.css,
+ *    `.hero .cred::after`) was placed against the whole photograph and took every tap on the pill: the six points
+ *    5 px and 1 px above, 1 px inside the top and bottom, 1 px and 5 px below, each met a.cred on round 333 with the
+ *    photograph loaded, and the pill with it failed. Each is the pill's now (the photograph's box drawn above the
+ *    credit's area), and the credit line still takes its own.
  * 4. In the dark theme, My plants' space picker (#plants-space) is drawn on the theme's own field ground (#1d201e) in
  *    its ink, and reads at 4.5 to 1 or better. The review's axe pass measured 4.27; Chromium here measured 8.9, the
  *    picker on the browser's own grey (rgb(59, 59, 59)), the one select of the tracker not on the site's field.
@@ -21,6 +27,7 @@ import { ready } from './helpers/smoke';
 import { seedWait } from './helpers/pace';
 import { allOpen } from './helpers/folds';
 import { WRITE_HEADING } from './helpers/growers-page';
+import { servePhotos } from './r62w-shapes';
 
 // Round 265: this file reads the long species page; on a phone every section starts open (helpers/folds.ts).
 test.beforeEach(async ({ context }) => allOpen(context));
@@ -48,17 +55,30 @@ test('r241b 2: the share image says its size', async ({ page }) => {
   expect(Math.min(w, h)).toBeGreaterThan(0);
 });
 
-test('r241b 3: the photographs pill takes a tap 44 px tall @phone', async ({ page }) => {
+test('r241b 3: the photographs pill takes a tap 44 px tall, the lead photograph loaded; the credit takes its own @phone', async ({ page }) => {
+  await servePhotos(page); // round 336: the photograph loads (the runner refuses outside hosts otherwise)
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
+  const lead = page.locator('.hero.photo:not(.failed) .phbox img');
+  await expect.poll(() => lead.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0), { timeout: 15_000 }).toBe(true);
   const pill = page.locator('.phpill').first();
   await expect(pill).toBeVisible();
   const b = (await pill.boundingBox())!;
-  for (const y of [b.y - 5, b.y + b.height + 5]) {
-    const hit = await page.evaluate(([x, y]) => (document.elementFromPoint(x, y) as Element | null)?.closest('.phpill') != null, [b.x + b.width / 2, y]);
-    expect(hit, `a tap at ${Math.round(y - b.y)} px from the pill's top`).toBe(true);
+  for (const d of [-5, -1, 1, b.height - 1, b.height + 1, b.height + 5]) {
+    const hit = await page.evaluate(([x, y]) => (document.elementFromPoint(x, y) as Element | null)?.closest('.phpill') != null, [b.x + b.width / 2, b.y + d]);
+    expect(hit, `a tap at ${Math.round(d)} px from the pill's top`).toBe(true);
+  }
+  // The credit line under the photograph still takes a tap on it, and under a finger the room between it and the
+  // photograph as well (its area reaches up to the photograph; below it, the name card is drawn over it, as before).
+  const cred = page.locator('.hero.photo:not(.failed) a.cred');
+  const c = (await cred.boundingBox())!;
+  const coarse = await page.evaluate(() => matchMedia('(pointer: coarse)').matches);
+  for (const y of [c.y + c.height / 2, ...(coarse ? [c.y - 3] : [])]) {
+    const hit = await page.evaluate(([x, y]) => (document.elementFromPoint(x, y) as Element | null)?.closest('a.cred') != null, [c.x + Math.min(40, c.width / 2), y]);
+    expect(hit, `a tap at ${Math.round(y - c.y)} px from the credit's top`).toBe(true);
   }
 });
+
 
 test('r241b 4: the space picker reads at 4.5 to 1 in the dark theme', async ({ page }) => {
   test.setTimeout(120_000);
