@@ -37,7 +37,7 @@ import { makeClimateProvider } from '../../src/lib/climate/provider';
 import { fillPolygon, type Grid } from '../../scripts/ground/rasterise';
 import { groundLoaded, GROUND_LIST_READERS } from '../../scripts/ground/shards';
 import { GROUND_CARDS, SOIL_GLOSSARY } from '../../src/lib/dossier/list-cards-ux4';
-import { continentOf, EGDI_COVER, ULTRAMAFIC_COVER } from '../../src/lib/dossier/ground-covers';
+import { continentOf, EGDI_COVER, EGDI_PARTLY, ULTRAMAFIC_COVER } from '../../src/lib/dossier/ground-covers';
 import { regionOf } from '../../src/lib/browse/tdwg';
 import type { GridSource } from '../../src/lib/climate/source';
 
@@ -538,10 +538,11 @@ describe('r301b 14: round 301b, the five states (the reviewer\'s reply 16, parts
 describe('r301b 15: the reviewer\'s reply 29', () => {
   it('(d) the three maps\' "outside the cover" lines take one form, and the covers they point to are listed', () => {
     const covers = Object.fromEntries(GROUND_CARDS.map((c) => [c.id, c.asked?.covers]));
-    for (const id of ['rock-usgs', 'rock-egdi', 'rock-ultramafic']) expect(covers[id], id).toMatch(/^its places lie outside the map’s cover, /);
+    // One opening; then a comma and the cover named (USGS, ultramafic) or, by reply 34, a semicolon and the data page (EGDI).
+    for (const id of ['rock-usgs', 'rock-egdi', 'rock-ultramafic']) expect(covers[id], id).toMatch(/^its places lie outside the map’s cover[,;] /);
     expect(covers['rock-usgs']).toBe('its places lie outside the map’s cover, the lower 48 states of the United States');
     // Reply 31: the site's word for the areas read, no adjective not true of every one; "of the Americas" only as all 96 lie there.
-    expect(covers['rock-egdi']).toBe(`its places lie outside the map’s cover, the ${EGDI_COVER.length} regions listed on the data page`);
+    expect(covers['rock-egdi']).toBe('its places lie outside the map’s cover; the data page lists the regions the map covers');
     expect(covers['rock-ultramafic']).toBe('its places lie outside the map’s cover, the 96 regions of the Americas listed on the data page');
     for (const [c] of ULTRAMAFIC_COVER) expect(['7', '8'], c).toContain(continentOf(c));
     // The ultramafic list is the fill's own cover file, region for region, with its source map.
@@ -558,7 +559,18 @@ describe('r301b 15: the reviewer\'s reply 29', () => {
     const eg = GROUND_CARDS[2].terms![0];
     expect(eg.closed).toBe(true);
     expect(eg.rows).toHaveLength(EGDI_COVER.length);
-    expect(eg.title).toMatch(/^The \d+ regions inside the map’s cover\. The source does not state its cover as a list: this site read .* \(read 18 December 2026\)\. The source’s record names Turkey; version 2 as downloaded holds no unit there\.$/);
+    expect(eg.title).toMatch(/^The \d+ regions inside the map’s cover\. The source does not state its cover as a list: this site read .* \(read 18 December 2026\)\. Each place is read against the map itself, not against this list: a place in a listed region can lie in a gap of the map, and a place in another region can lie on a mapped unit\.$/);
+    // Reply 34: the partly covered regions, the cover file's "partly" line for line with their shares, then Turkey.
+    const partly = readFileSync('scripts/ground/egdi-cover.txt', 'utf8').split('\n').filter((l) => l.endsWith('\tpartly')).map((l) => l.split('\t'));
+    expect([...EGDI_PARTLY].sort()).toEqual(partly.map(([c]) => c).sort());
+    for (const [c, , share] of partly) {
+      const pct = Number(share) * 100;
+      const said = pct < 0.1 ? 'under 0.1%' : `${pct.toFixed(1)}%`;
+      expect(eg.after![0], c).toContain(`${c === 'BLT' ? 'the Baltic States' : regionOf(c)!.label} (${said})`);
+    }
+    expect(eg.after![0]).toMatch(/^Partly covered, under half of the region: Yugoslavia \(7\.9%\), Switzerland \(1\.9%\), /);
+    expect(eg.after![1]).toBe('The source’s record names Turkey; version 2 as downloaded holds no unit there.');
+    expect(readFileSync('src/routes/about/data/+page.svelte', 'utf8')).toContain('{#each t.after ?? [] as line (line)}<p>{line}</p>{/each}');
     // Each region outside Europe (TDWG's continent 1) is marked so, with its continent.
     for (const c of EGDI_COVER) expect(eg.rows.find(([n]) => n === regionOf(c)!.label)![1], c).toEqual(continentOf(c) === '1' ? 'in Europe' : expect.stringMatching(/^outside Europe \(.+\)$/));
     // The list is the cover file's "held" regions, region for region.
