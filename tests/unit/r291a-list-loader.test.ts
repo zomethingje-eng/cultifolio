@@ -29,10 +29,10 @@ import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { kewAllOf, matchRow } from '../../scripts/lists/list-lib';
-import { buildSet, columns, describe, loadRows, loadSource, readId, writeSet, type Description, type ListReader, type PageEntry } from '../../scripts/lists/loader';
+import { buildSet, columns, describe, loadRows, loadSource, pagesHash, readId, writeSet, type Description, type ListReader, type PageEntry } from '../../scripts/lists/loader';
 import { DORMANCY, LIST_READERS } from '../../scripts/lists/descriptions';
 import { LIST_CARDS } from '$dossier/list-cards';
-import { cardFaults, LIST_ACCEPTED_SHIFT, LIST_BY_ACCEPTED, NOT_SHOWN, askedLines, listState, isListNow, isListShard, listReader, listRows, listRowHtml, listShardOf, listShardPath, listNowPath, type ListCard } from '$dossier/lists';
+import { cardFaults, LIST_ACCEPTED_SHIFT, LIST_BY_ACCEPTED, NOT_SHOWN, askedLines, listState, isListNow, isListShard, listReader, listRows, listRowHtml, listShardOf, listShardPath, listNowPath, type ListCard, type ListEntry } from '$dossier/lists';
 import { SOURCES } from '../../src/routes/about/sources';
 
 const HEAD = 'plant_name_id|ipni_id|taxon_rank|taxon_status|family|genus_hybrid|genus|species_hybrid|species|infraspecific_rank|infraspecies|parenthetical_author|primary_author|publication_author|place_of_publication|volume_and_page|first_published|nomenclatural_remarks|geographic_area|lifeform_description|climate_description|taxon_name|taxon_authors|accepted_plant_name_id|basionym_plant_name_id|replaced_synonym_author|homotypic_synonym|parent_plant_name_id|powo_id|hybrid_formula|reviewed';
@@ -261,9 +261,10 @@ group('r291a 7: a build\'s shards, and the way back to a page\'s row', () => {
     expect(page('k1')).toEqual({}); // there, with no entry: none
   });
   it('the read names each source with its version, and its name changes with a file\'s checksum', () => {
-    expect(built.now).toEqual({ v: 1, set: 'open', read: readId('2026-12-17', ds), day: '2026-12-17', shards: 4, sources: [{ id: 'test-class', version: 'version 2' }] });
+    const written = pagesHash(built.shards);
+    expect(built.now).toEqual({ v: 1, set: 'open', read: readId('2026-12-17', ds, [], written), day: '2026-12-17', shards: 4, sources: [{ id: 'test-class', version: 'version 2' }] });
     expect(built.now.read).toMatch(/^2026-12-17-[0-9a-f]{8}$/);
-    expect(readId('2026-12-17', [d({ files: [{ file: 'testus.csv', bytes: 10, sha256: 'b'.repeat(64) }] })])).not.toBe(built.now.read);
+    expect(readId('2026-12-17', [d({ files: [{ file: 'testus.csv', bytes: 10, sha256: 'b'.repeat(64) }] })], [], written)).not.toBe(built.now.read);
     expect(() => buildSet('open', '17 December', ds, loaded, index)).toThrow(/not a day/);
     expect(() => buildSet('open', '2026-12-17', ds, [], index)).toThrow(/not the same list/);
   });
@@ -282,7 +283,7 @@ group('r291a 7: a build\'s shards, and the way back to a page\'s row', () => {
     // A list read from its own files alone keeps the name it had.
     expect(from().now.read).toBe(built.now.read);
     expect(a.now.read).not.toBe(built.now.read);
-    expect(readId('2026-12-17', ds, [tallyA])).toBe(a.now.read);
+    expect(readId('2026-12-17', ds, [tallyA], pagesHash(a.shards))).toBe(a.now.read);
     expect(readId('2026-12-17', ds, [undefined])).toBe(readId('2026-12-17', ds));
   });
   it('of two sources, the one counted from a tally changes the name and the other does not', () => {
@@ -316,10 +317,10 @@ group('r291a 7: a build\'s shards, and the way back to a page\'s row', () => {
     const out = mkdtempSync(join(tmpdir(), 'r291a-twice-'));
     writeSet(out, built);
     const shard = join(out, listShardPath('open', built.now.read, '00')), before = readFileSync(shard, 'utf8'), now = readFileSync(join(out, listNowPath('open')), 'utf8');
-    // The same name with other entries: the index or Kew's names changed between two builds of one day.
-    const other = buildSet('open', '2026-12-17', ds, [loadRows(ds[0], [{ name: 'Larix decidua', fact: 'B' }], kew, index)], index, 4);
-    expect(other.now.read).toBe(built.now.read);
-    expect(() => writeSet(out, other)).toThrow(/never written over/);
+    // The same build again has the same name.
+    const same = buildSet('open', '2026-12-17', ds, loaded, index, 4);
+    expect(same.now.read).toBe(built.now.read);
+    expect(() => writeSet(out, same)).toThrow(/never written over/);
     expect(readFileSync(shard, 'utf8')).toBe(before);
     expect(readFileSync(join(out, listNowPath('open')), 'utf8')).toBe(now);
     // A read of another name goes beside it, and the pointer then names the new one.
@@ -327,6 +328,31 @@ group('r291a 7: a build\'s shards, and the way back to a page\'s row', () => {
     expect(writeSet(out, next).files).toBe(5);
     expect(JSON.parse(readFileSync(join(out, listNowPath('open')), 'utf8')).read).toBe(next.now.read);
     expect(existsSync(shard)).toBe(true);
+  });
+  // Round 323, later: the files and the tally do not say everything an entry comes from (the code that words it, the
+  // index, Kew's names), so the name takes in what is written.
+  it('a read\'s name takes in what is written: the same files, tally and day with other entries have another name', () => {
+    const build = (rows: Array<{ name: string; fact: string }>, ix = index) => buildSet('open', '2026-12-17', ds, [loadRows(ds[0], rows, kew, ix)], ix, 4);
+    // Other words on one page, as a change of wording or of Kew's names would give.
+    const other = build([{ name: 'Larix decidua', fact: 'B' }]);
+    expect(other.now.read).not.toBe(built.now.read);
+    expect(build([{ name: 'Larix decidua', fact: 'B' }]).now.read).toBe(other.now.read);
+    // A reason's code in place of another on one page (the ultramafic map's "no entry" of 18 December).
+    const coded = (why: number) => buildSet('open', '2026-12-17', ds, [{ ...loaded[0], entries: new Map<string, ListEntry>([...loaded[0].entries, ['k1', why]]) }], index, 4);
+    expect(coded(51).now.read).not.toBe(coded(52).now.read);
+    expect(coded(51).now.read).not.toBe(built.now.read);
+    expect(coded(51).now.read).toBe(coded(51).now.read);
+    // A page more in the index, with no entry of its own.
+    const wider = [...index, { ...index[0], key: 'k999999' }];
+    expect(buildSet('open', '2026-12-17', ds, loaded, wider, 4).now.read).not.toBe(built.now.read);
+    // Both go into one folder beside the first, each under its own name; neither is written over.
+    const out = mkdtempSync(join(tmpdir(), 'r291a-names-'));
+    writeSet(out, built); writeSet(out, other);
+    expect(existsSync(join(out, listShardPath('open', built.now.read, '00')))).toBe(true);
+    expect(existsSync(join(out, listShardPath('open', other.now.read, '00')))).toBe(true);
+    // The hash is of the pages, not of the name the shards carry.
+    expect(pagesHash(built.shards)).toBe(pagesHash(new Map([...built.shards].map(([s, x]) => [s, { pages: x.pages }]))));
+    expect(pagesHash(built.shards)).not.toBe(pagesHash(other.shards));
   });
 });
 
