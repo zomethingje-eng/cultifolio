@@ -10,7 +10,7 @@ import { askedLines, LIST_SECTIONS_ALL, NO_ENTRY, type ListEntry } from '../../s
 import { GROUND_CARDS } from '../../src/lib/dossier/list-cards-ux4';
 
 /** The rock maps shown, one a round. */
-const ROCK = ['rock-egdi'];
+const ROCK = ['rock-usgs', 'rock-egdi'];
 const WORDING_B = 'no entry: fewer than three of its places lie on a mapped unit';
 
 const says = (id: string, e: ListEntry | undefined) => {

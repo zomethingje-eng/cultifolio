@@ -12,6 +12,8 @@ export const SOURCES = [
   'Ultramafic soils of the Americas (Dryad)',
   // Round 324: the second of the map cards shown (D108), the EGDI map of Europe's rock.
   'EGDI 1:1M surface lithology of Europe',
+  // Round 325: the third of the map cards shown (D108), the USGS map of the lower 48 states' rock.
+  'USGS State Geologic Map Compilation',
   'CHELSA',
   'ETOPO',
   'NASA POWER',
