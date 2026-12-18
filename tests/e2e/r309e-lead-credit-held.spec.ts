@@ -22,7 +22,10 @@ import { png240 } from './r62w-shapes';
  * The page quiet while its photograph is held (goneQuiet's rule, without `document.fonts.ready`). WebKit settles
  * `document.fonts.ready` only once the document has loaded, and a held photograph keeps it loading, so goneQuiet waited
  * out the test's 60 s in WebKit (GitHub's gate on 9346ae5b, all four cases); Chromium and Firefox settle it at once.
- * The fonts are read from `document.fonts.status` instead, then two frames and a task, as framesSettled draws them.
+ * The fonts are read from `document.fonts.status` instead. Then two tasks, not two frames: with the photographs held,
+ * WebKit at 1280 px draws no frame (a probe of 18 December: no requestAnimationFrame callback in 2 s, the page visible,
+ * timers running; at 390 px, and in Chromium at both, frames came), and the page's own work is done by then (Svelte's
+ * effects run in microtasks). What this test reads is layout, which a read of a box brings up to date, not paint.
  */
 async function heldQuiet(page: Page, ms = 500, timeout = 20_000): Promise<void> {
   const out = new Set<unknown>();
@@ -38,7 +41,7 @@ async function heldQuiet(page: Page, ms = 500, timeout = 20_000): Promise<void> 
     }
   } finally { page.off('request', began); page.off('requestfinished', ended); page.off('requestfailed', ended); }
   await page.waitForFunction(() => document.fonts.status === 'loaded', undefined, { timeout });
-  await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0)))));
+  await page.evaluate(() => new Promise<void>((r) => setTimeout(() => setTimeout(r, 0), 0)));
 }
 
 for (const [path, width, height] of [['/?by=genus', 390, 664], ['/?by=genus', 1280, 900], ['/', 390, 664], ['/', 1280, 900]] as const) {

@@ -63,7 +63,11 @@ test('r80u offline 2: the install fetches what offline use needs, not the share 
   await installed(page);
   // Settled: what the install asked for has arrived (the poll above waits for its last file, the offline page, to be kept).
   await goneQuiet(page); // a negative, read once the page has gone quiet (helpers/settled.ts): nothing more may follow
-  const asked = net.seen.slice(before).map((u) => u.split('?')[0]);
+  // What the browser asked, the page and its worker: not the server's own reads at its request's origin, which is the
+  // proxy's (helpers/cut.ts, `heard`). A front page the install fetched after the Worker's page cache had lapsed (60 s) read
+  // the corpus's manifest, index and its lead's and pair's species files through the proxy: five more, cold or warm by
+  // the clock (round 309, 18 December 2026).
+  const asked = net.heard.slice(before).filter((h) => !h.server).map((h) => h.path.split('?')[0]);
   // Counted as distinct files: WebKit on the owner's PC asked 33 of its 147 twice (180 requests), where Chromium asks each once.
   const all = asked.filter((u) => u !== '/service-worker.js');
   const files = [...new Set(all)];
@@ -117,7 +121,10 @@ test('r80u offline 2: the install fetches what offline use needs, not the share 
   // the two coastlines), never 5 of the list (latin-ext faces), and 0 to 12 more of the list not asked when the page had
   // loaded them before the count began; so at most the list and 12, wandering below it. Main 258 to 271 (webkit and
   // phone-webkit, three runs each), the tip 268 to 274 (four runs, failing at 273 and 274 against 272, as on GitHub). So
-  // 285: the tip's 274 with the margin of ten restored.
+  // 285: the tip's 274 with the margin of ten restored. Round 309 (18 December): that read was on a warm page cache. With
+  // it lapsed the server's own reads came through the proxy too (above), and the count was 270 on main and 279 on the tip;
+  // the browser's own, as now counted, 265 and 268 to 274: main 258 to 271 and the tip 268 to 274 cold or warm, so 285
+  // stands, 11 over the tip's most.
   expect(files.length, report).toBeLessThan(285);
   await ctx.close();
 });

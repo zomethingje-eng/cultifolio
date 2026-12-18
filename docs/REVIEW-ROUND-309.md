@@ -246,3 +246,34 @@ The genus print sheet prints, as its last source line, "The figures as the refer
   - A plant's own photograph (the reviewer's reply 27) comes from the device's vault, never from a host. Measured on main's page (18 December, 01:17 UTC, Chromium, a scratch probe not kept): a plant given a photograph, its page drawn again with the picture read after the first paint (late), and again with the vault's photographs cleared (never). The cover stays 260 px at 390 and 430 px at 1280 in both, and nothing under it moves; with none, PhotoImg's waiting placeholder holds the room. At 1280 two early shifts come either way, so not the photograph's: the header's controls (0.0059 at about 100 ms) and the habitat fold replaced by its month section (0.0072). They are sent to the coordinator for the plant page's round; nothing changed here.
 - **Set aside:** at 1280 on /?by=genus, under repeat load, an early shift (380 to 970 ms, before any photograph answers) moves section.factsline 22 px with text nodes and the nav, likely a font swap. It is main's and not this class; it is noted for its own row.
 - **Guard owed (GATE-FAILURES, repeated causes):** a test's page asking a fixture photograph of the real host. It is on round 319's list, as tooling.
+
+## The first gate on GitHub (9346ae5b, 17 December) and the push of 18 December
+
+The gate on 9346ae5b failed in two shards; everything else passed.
+
+- **webkit 2/4, r309e's four cases:** each timed out in the settle that follows the held photograph.
+  - `heldQuiet` (goneQuiet's rule without `document.fonts.ready`) was the first mend. It still hung in desktop WebKit
+    at 1280 px, 10 of 10 on the PC, in the two frames that followed.
+  - A probe (18 December, about 05:05 UTC): with the front page's photographs held, WebKit at 1280 px ran no animation
+    frame in 2 s, though the page was visible and its timers ran. At 390 px, and in Chromium at both widths, frames came.
+  - r309e now settles on two tasks; what it reads is layout. 15 of 15 in five engines, and 25 of 25 in WebKit.
+- **phone-webkit 2/2, r80u offline 2 (273 files against 272):** round 321 reset the ceiling.
+  - A cold page cache then showed that r80u counted the server's own reads through its proxy.
+  - This push counts the browser's requests alone (tests/e2e/helpers/cut.ts, r80u). The record is round 321's
+    correction and the GATE-FAILURES row.
+
+Rebased onto main at 716eed64 (rounds 297 to 316 under it) and stacked on round 321 (39b12440):
+
+- **The plant page.** Round 316 moved the payoff of a plant just added under the verbs, and to the foot when the sheet
+  is late. Both of its draws take 309's `src`, so the comparison says the day its figures were read wherever it
+  stands.
+- **The changes list.** 309's and 311's entries are dated 18 December, the day they reach readers.
+- **The offline install.** 309 and 311 add 3 files to it: offlineBuild 259 on main, 262 on the tip. The new files are
+  the front-pair, six-props, source-line, read-day and reader-lat chunks; arch and dedupe fold into others.
+
+Before the push, at the gate's worker counts:
+
+- The round's own specs, the payoff specs (r107b, r119b, r316a, r309c) and the budget specs ran in five engines:
+  390 passed, 9 skipped, and r309e's two WebKit cases at 1280 failed. That run was before the mend above; r309e and
+  r80u were run again after it.
+- r85u A16f passed in that run. It fails often at those counts (GATE-FAILURES), and round 322 mends it.

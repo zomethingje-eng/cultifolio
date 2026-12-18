@@ -36,7 +36,7 @@ phone-webkit and five in phone, on main's build:
 - **The wander:** 0 to 12 more of the list are not asked, when the page loaded them before the count began
   (the layout's entry, start and app scripts, its stylesheet, the latin faces).
 
-So WebKit asks at most the list plus 12, and fewer in a run whose page loaded more first. Repeats, which the
+So, on a warm page cache, WebKit asks at most the list plus 12, and fewer in a run whose page loaded more first (corrected below). Repeats, which the
 test does not count, held at 53 to 56 a run.
 
 | build | engine | runs | files asked | requests |
@@ -58,3 +58,26 @@ comment, after round 208's.
 
 r80u offline in Chromium, phone, Firefox, WebKit and phone-WebKit, and the budget specs (BUDGET_SPECS,
 scripts/predeploy-order.mjs) in WebKit beside the other engines, on this branch, before its push.
+
+## Correction (18 December 2026, with rounds 309 and 311's push)
+
+"At most the list plus 12" held only on a warm page cache. Every run above lasted under 60 s from the test server's
+start, and the server's readiness check renders /, so the Worker's page cache for / (60 s, hooks.server.ts) stayed
+warm. The mapped-rock session's pre-push run (main and three commits adding no client file, 04:20 UTC) met it lapsed:
+r80u offline 2 asked 274 files in phone-webkit, three of them species files after /offline and /.
+
+The install's fetch of / then renders the front page afresh, and its server reads the corpus at its request's origin,
+which in this test is the counting proxy. Five more files were counted: /s/v3/manifest.json, /s/v3/index.json and the
+lead's and the pair's species files (k2664164, k339841, k2735933). A probe that waited 61 s before the install, two
+runs each in phone-webkit: main 270 files, the tip 279 and 273.
+
+Those reads are not the install's. Each carries `cf-worker` (workerd sets it on a Worker's subrequests) and no user
+agent; every request of the page and its worker carries the browser's user agent and no `cf-worker`. Round 309's push
+counts only the browser's: tests/e2e/helpers/cut.ts notes whether each request was the server's own (`heard`), and
+r80u offline 2 leaves those out.
+
+Counted that way, the tip in phone-webkit is 268 and 274 warm, and 274 and 268 with / lapsed. Main is 265 with / lapsed
+and 258 to 271 warm (above). The blind check: main built with one more file in the install's list
+(/apple-touch-icon.png) counted it in both runs (265 and 266), with no corpus file among them.
+
+So the ceiling stays 285: the most on the tip is 274 cold or warm, 11 under the ceiling, and main's most is 271.

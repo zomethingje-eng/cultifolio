@@ -15,16 +15,25 @@ import type { AddressInfo } from 'node:net';
  * makes it drop every connection as it arrives, which is what the worker's own `fetch` meets when the phone has no
  * signal: a network error, in every engine, with nothing standing in front of the worker. `mend()` lets requests through
  * again.
+ *
+ * `heard` holds, beside each path `seen` notes (the same index), whether the request was the server's own: a Worker's
+ * subrequest carries `cf-worker` (workerd sets it), and the app's server reads its corpus files at its request's origin,
+ * which is this proxy's. So a front page rendered for the worker's install (the page cache lapsed after 60 s) read the
+ * corpus's manifest, index and the lead's and the pair's species files through here: what the browser asked is the rest
+ * (round 309: r80u's count rose by five on a cold front page, 18 December 2026).
  */
-export type Cut = { origin: string; seen: string[]; cut(): void; mend(): void; close(): Promise<void> };
+export type Heard = { path: string; server: boolean };
+export type Cut = { origin: string; seen: string[]; heard: Heard[]; cut(): void; mend(): void; close(): Promise<void> };
 
 export async function cuttableNetwork(target: string): Promise<Cut> {
   const to = new URL(target);
   let down = false;
   const seen: string[] = [];
+  const heard: Heard[] = [];
   const server = http.createServer((req, res) => {
     if (down) { req.socket.destroy(); return; }
     seen.push(req.url ?? '');
+    heard.push({ path: req.url ?? '', server: req.headers['cf-worker'] != null });
     const up = http.request({ host: to.hostname, port: to.port, method: req.method, path: req.url, headers: req.headers }, (r) => {
       res.writeHead(r.statusCode ?? 502, r.headers);
       r.pipe(res);
@@ -37,6 +46,7 @@ export async function cuttableNetwork(target: string): Promise<Cut> {
   return {
     origin: `http://127.0.0.1:${port}`,
     seen,
+    heard,
     cut() { down = true; server.closeIdleConnections(); },
     mend() { down = false; },
     close: () => new Promise<void>((res) => { server.closeAllConnections(); server.close(() => res()); })
