@@ -85,6 +85,7 @@
       <tbody>{#each t.rows as [term, said] (term)}<tr><td>{term}</td><td>{said}</td></tr>{/each}</tbody>
     </table>
     </div>
+    {#each t.after ?? [] as line (line)}<p>{line}</p>{/each}
     </details>
     {:else}
     <div class="tablewrap">

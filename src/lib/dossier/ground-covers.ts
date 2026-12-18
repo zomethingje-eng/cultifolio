@@ -129,11 +129,20 @@ const byName = (rows: Array<readonly [string, string]>) => rows.sort((a, b) => a
  * EGDI list marks each region outside Europe (TDWG's continent 1) with its continent.
  */
 export const EGDI_TERMS: ListTerms = {
-  title: `The ${EGDI_COVER.length} regions inside the map’s cover. The source does not state its cover as a list: this site read EGDI’s map at points 0.1° apart inside each TDWG level-3 region’s shape and lists the regions with half or more of their points on a mapped unit (read 18 December 2026). The source’s record names Turkey; version 2 as downloaded holds no unit there.`,
+  title: `The ${EGDI_COVER.length} regions inside the map’s cover. The source does not state its cover as a list: this site read EGDI’s map at points 0.1° apart inside each TDWG level-3 region’s shape and lists the regions with half or more of their points on a mapped unit (read 18 December 2026). Each place is read against the map itself, not against this list: a place in a listed region can lie in a gap of the map, and a place in another region can lie on a mapped unit.`,
   head: ['Region', 'In Europe?'],
   rows: byName(EGDI_COVER.map((c) => [region(c)?.label ?? c, continentOf(c) === '1' ? 'in Europe' : `outside Europe (${continentName(c)})`] as const)),
-  closed: true
+  closed: true,
+  // Reply 34, change 2: the regions under half covered, each with its share as read (scripts/ground/egdi-cover.txt's
+  // "partly", r301b 15), then the Turkey sentence.
+  after: [
+    'Partly covered, under half of the region: Yugoslavia (7.9%), Switzerland (1.9%), Bulgaria (0.3%), Belarus (0.1%), the Baltic States (0.1%), Romania (0.1%), North European Russia (under 0.1%), Ukraine (under 0.1%).',
+    'The source’s record names Turkey; version 2 as downloaded holds no unit there.'
+  ]
 };
+
+/** The regions EGDI's map covers under half of, by code, in the order the data page says them. */
+export const EGDI_PARTLY: readonly string[] = ['YUG', 'SWI', 'BUL', 'BLR', 'BLT', 'ROM', 'RUN', 'UKR'];
 export const ULTRAMAFIC_TERMS: ListTerms = {
   title: `The ${ULTRAMAFIC_COVER.length} regions of the Americas inside the map’s cover. The source names its ten source maps, not regions: this site placed the land each source map covers in TDWG level-3 regions, named beside each (read 17 December 2026).`,
   head: ['Region', 'Source map'],

@@ -89,7 +89,10 @@ const CARDS = [
     order: 2,
     // Reply 31: the count's noun is the site's own word for the areas read (the region pages'), with no adjective not true
     // of every one, and the line points to the data page's list.
-    asked: { covers: `its places lie outside the map’s cover, the ${EGDI_COVER.length} regions listed on the data page` },
+    // Reply 34, change 1: each place is read against the map itself and the list decides nothing, so the list is parted
+    // from the cover by a semicolon: it describes, it does not define. (The ultramafic map's cover is decided by region,
+    // coverTest in scripts/ground/fill.ts, so its line names the regions as the cover.)
+    asked: { covers: 'its places lie outside the map’s cover; the data page lists the regions the map covers' },
     shown: false,
     set: 'open',
     section: GROUND,
