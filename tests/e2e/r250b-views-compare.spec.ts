@@ -35,7 +35,8 @@ test('r250b 1: /views lists the views, each named and counted as the browse page
     seen.push({ title: (await a.innerText()).trim(), href: (await a.getAttribute('href'))!, n: /not in this index/.test(n) ? null : Number(n.replace(/[^\d]/g, '')) });
   }
   // Round 319: the fixture's index is the builder's, holding the care groups and the coldest month's night, so every view
-  // is counted (the not-held case, "not in this index", is the engine's `absent`, r200a and r202a).
+  // is counted. The views of an index without them ("not in this index") are held mounted, in Chromium:
+  // tests/unit/r250c-not-held-mounted.test.ts.
   expect(seen.some((v) => v.n === null)).toBe(false);
   for (const v of seen) {
     expect(v.href.startsWith('/browse?')).toBe(true);

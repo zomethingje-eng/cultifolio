@@ -1,8 +1,8 @@
 /**
  * Round 200 (docs/REVIEW-ROUND-200.md; the review hand-off's round 77, step one). Proves, as served on the test corpus.
  * Round 319: the corpus's index is the builder's own (scripts/dev/r319-fixture-index.ts) and holds the record low, the
- * rain a year and the season of the two Copiapoas, so the tests moved from "not held" to held. "Not held" is the engine's
- * `absent` (r200a); the rail's sentence for it has no browser test now.
+ * rain a year and the season of the two Copiapoas, so the tests moved from "not held" to held. The words for an index
+ * without them, as these tests held them before, are held mounted in Chromium (tests/unit/r200c-not-held-mounted.test.ts).
  *
  * 1. The rail names the three habitat filters and says of each that this build of the index does not hold it, with no
  *    tick and no count (rule 2: not held is said, never shown as 0).
