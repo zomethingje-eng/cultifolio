@@ -31,6 +31,8 @@
  * fail one change at a time on this round's code: see the round's record.
  */
 import { describe as group, it, expect } from 'vitest';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { kewAllOf } from '../../scripts/lists/list-lib';
 import { describe, loadRows, type Description, type PageEntry } from '../../scripts/lists/loader';
 import { AREA_CONTINENT, AREA_NAME, BRAZIL_L3, CONTINENTS, EUROPE_L3, GLONAF_LINE, LIST_READERS, countryName, MONOCOT_FAMILIES, brazilRows, eiveRows, glonafRows, grinUseRows, organRows, supportRows } from '../../scripts/lists/descriptions';
@@ -433,6 +435,24 @@ group('r297a 7: EIVE', () => {
     expect(r.scope!.has({ key: 'k1' }, places(['CAL'], ['GRB']))).toBe(false); // introduced in Europe, native elsewhere
     expect(r.scope!.has({ key: 'k1' }, places(['CAL'], ['NSW']))).toBe(false);
     expect(r.scope!.has({ key: 'k1' }, undefined)).toBe(false);
+  });
+  // Round 327 (the reviewer's reply 23): a page with no wild range heads its section "Where it is recorded", and a list's
+  // rows are drawn there. EIVE's cannot be: it needs a native area in Europe, and such a page has no native area at all.
+  it('a page with no wild range is never asked, whatever it holds as introduced; and every fixture page is asked only where a native area is European', () => {
+    expect(r.scope!.has({ key: 'k1' }, places([]))).toBe(false);
+    expect(r.scope!.has({ key: 'k1' }, places([], ['GRB', 'SPA', 'FRA']))).toBe(false);
+    const dirs = ['fixtures/dossiers/s/v3', 'fixtures/dossiers/layout'];
+    let pages = 0, noRange = 0;
+    for (const dir of dirs) for (const f of readdirSync(dir).filter((x) => /^k\d+\.json$/.test(x))) {
+      const d = JSON.parse(readFileSync(join(dir, f), 'utf8')) as { distribution?: { native?: Array<{ code: string }>; introduced?: Array<{ code: string }> } };
+      const native = (d.distribution?.native ?? []).map((a) => a.code), introduced = (d.distribution?.introduced ?? []).map((a) => a.code);
+      pages++;
+      if (!native.length) noRange++;
+      expect(r.scope!.has({ key: f.slice(0, -5) }, places(native, introduced)), f).toBe(native.some((c) => EUROPE_L3.has(c)));
+      if (!native.length) expect(r.scope!.has({ key: f.slice(0, -5) }, places(native, introduced)), f).toBe(false);
+    }
+    // Said, so a reader of this test knows what it could see: the fixture pages, and how many of them have no wild range.
+    expect([pages, noRange]).toEqual([6, 0]);
   });
 });
 

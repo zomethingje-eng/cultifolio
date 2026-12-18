@@ -34,6 +34,12 @@
  * 15. No row without "Lists asked for this page": on every fixture page and for every real card a drawn row means
  *    the closed list is drawn, and a table of spots is sound only so (the owner's ruling on the short credits).
  * 16. A row of the page's fact list is one element, so the page's two columns never split a row (reply 16, part 4).
+ * 17. Round 315 (the reviewer's reply 22), written in round 327: a fact whose section the page does not draw is
+ *    drawn nowhere and the closed list says "not shown: this page has no "How cold it gets" section, where it would
+ *    stand", never "taken"; a page that says nothing of its sections is as before; five states stay five.
+ *
+ * Round 327 turned every spot's word but `cold` (5 and 6): the closed list and five spots are drawn, and a card shown
+ * in `cold` is still not sound.
  *
  * On 27396b7d (main before this round) it cannot pass: no order, no entry 2, no licence guard, no terms, none of 6 to
  * 12. Checked to fail one change at a time on this round's code: see the round's record.
@@ -41,9 +47,9 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
-  askedHtml, askedLines, cardFaults, cardsShown, listPlain, listRowHtml, listRows, listSpots, listsHtml, listState, listTable, listTemp, rowSpecs, sectionsSound,
-  GROUND_PHOTO_ALONE, LIST_BUDGET, LIST_SECTIONS, LIST_ACCEPTED_SHIFT, LIST_ACCEPTED_WORDS, LIST_BY_ACCEPTED, LIST_SECTIONS_ALL, LIST_WHY, NOT_ASKED, NOT_MATCHED, NOT_SHOWN, OPEN_LICENCES,
-  type ListCard, type ListEntry, type ListNow, type ListShown
+  askedHtml, askedLines, cardFaults, cardsShown, listPlain, listRowHtml, listRows, listSpots, listsHtml, listState, listTable, listTemp, noHomeWords, rowSpecs, sectionsSound,
+  GROUND_PHOTO_ALONE, LIST_BUDGET, LIST_NO_HOME, LIST_SECTIONS, LIST_ACCEPTED_SHIFT, LIST_ACCEPTED_WORDS, LIST_BY_ACCEPTED, LIST_SECTIONS_ALL, LIST_WHY, NOT_ASKED, NOT_MATCHED, NOT_SHOWN, OPEN_LICENCES,
+  type ListCard, type ListDrawn, type ListEntry, type ListNow, type ListShown
 } from '$dossier/lists';
 import { LIST_CARDS } from '$dossier/list-cards';
 
@@ -55,6 +61,8 @@ const nowOf = (cards: readonly ListCard[]): ListNow => ({ v: 1, set: 'open', rea
 const page = (cards: readonly ListCard[], entries: Record<string, ListEntry> | null): ListShown => ({ cards, now: nowOf(cards), entries });
 const ids = (html: string) => (html.match(/id="ls-[a-z-]+"/g) ?? []).map((x) => x.slice(7, -1));
 const NO_PAGE = { lifeform: null, wildPhoto: false };
+/** The page as main drew it before round 327 turned five of the six words: for what a spot not yet drawn must do, which `cold` still does and a later spot will need again. */
+const BEFORE: ListDrawn = { ...LIST_SECTIONS_ALL, life: 'not yet drawn', traits: 'not yet drawn', cold: 'not yet drawn', names: 'not yet drawn', asked: 'not yet drawn', ground: 'not yet drawn' };
 const bytes = (s: string) => Buffer.byteLength(s, 'utf8');
 /** The soil's line at its longest, and what the second unit adds to it (r297b 13). */
 const SOIL_BYTES = 462, SOIL_UNIT_BYTES = 132;
@@ -174,7 +182,7 @@ describe('r297b 4: /about/data\'s rows carry the sources\' fixed tables and note
 describe('r297b 5: the fixture holds each for the browser', () => {
   const f = JSON.parse(readFileSync('fixtures/lists.json', 'utf8')) as { cards: ListCard[]; now: ListNow; pages: Record<string, Record<string, ListEntry>> };
   it('a later card earlier on the page; figures; two rows of one source; a table of terms; a page held and not drawn', () => {
-    expect(f.cards.map((c) => c.id)).toEqual(['test-dormancy', 'test-naturalised', 'test-form', 'test-values', 'test-range', 'test-life', 'test-organ', 'test-soil']);
+    expect(f.cards.map((c) => c.id)).toEqual(['test-dormancy', 'test-naturalised', 'test-form', 'test-values', 'test-range', 'test-lifeform', 'test-storage', 'test-soilcold', 'test-grin-names', 'test-substrate']);
     const html = listsHtml([{ cards: f.cards, now: f.now, entries: f.pages.k457911 }]);
     expect(ids(html.what)).toEqual(['test-form', 'test-dormancy']);
     expect(ids(html.wild)).toEqual(['test-values', 'test-range-naturalised', 'test-range-invasive', 'test-naturalised']);
@@ -184,46 +192,78 @@ describe('r297b 5: the fixture holds each for the browser', () => {
     expect(listsHtml([{ cards: f.cards, now: f.now, entries: f.pages.k2735933 }])).toEqual({ what: '', wild: '' });
     expect(listsHtml([{ cards: f.cards, now: f.now, entries: f.pages.k2735990 }])).toEqual({ what: '', wild: '' });
   });
-  it('three of its cards stand in spots the page does not draw yet: not sound today, and so on no page and no About page', () => {
-    const faulty = f.cards.filter((c) => cardFaults(c).length).map((c) => [c.id, cardFaults(c)]);
-    expect(faulty).toEqual([['test-life', ['shown in "life", which the page does not draw yet']], ['test-organ', ['shown in "traits", which the page does not draw yet']], ['test-soil', ['shown in "cold", which the page does not draw yet']]]);
-    expect(listTable([{ cards: f.cards, now: f.now }]).map((r) => r.id)).toEqual(['test-dormancy', 'test-naturalised', 'test-form', 'test-values', 'test-range']);
-    const spots = listSpots([{ cards: f.cards, now: f.now, entries: f.pages.k457911 }], { lifeform: 'tree', wildPhoto: true });
+  it('every card but the cold one stands in a spot the page draws: sound, on the page and on the About page; with five spots not drawn, five would be on neither', () => {
+    // Round 327: `cold` is the one spot not drawn yet, so the fixture's cold card is not sound and is on no page and no About page.
+    expect(f.cards.filter((c) => cardFaults(c).length).map((c) => [c.id, cardFaults(c)])).toEqual([['test-soilcold', ['shown in "cold", which the page does not draw yet']]]);
+    expect(listTable([{ cards: f.cards, now: f.now }]).map((r) => r.id)).toEqual(f.cards.map((c) => c.id).filter((id) => id !== 'test-soilcold'));
+    expect(f.cards.filter((c) => cardFaults(c, LIST_SECTIONS_ALL).length)).toEqual([]);
+    const faulty = f.cards.filter((c) => cardFaults(c, BEFORE).length).map((c) => [c.id, cardFaults(c, BEFORE)]);
+    expect(faulty).toEqual([['test-lifeform', ['shown in "life", which the page does not draw yet']], ['test-storage', ['shown in "traits", which the page does not draw yet']], ['test-soilcold', ['shown in "cold", which the page does not draw yet']],
+      ['test-grin-names', ['shown in "names", which the page does not draw yet']], ['test-substrate', ['shown in "ground", which the page does not draw yet']]]);
+    expect(cardsShown(f.cards, f.now, BEFORE).map((c) => c.id)).toEqual(['test-dormancy', 'test-naturalised', 'test-form', 'test-values', 'test-range']);
+    const spots = listSpots([{ cards: f.cards, now: f.now, entries: f.pages.k457911 }], { lifeform: 'tree', wildPhoto: true }, BEFORE);
     expect([spots.life, spots.traits, spots.cold, spots.names, spots.asked, spots.ground]).toEqual(['', '', '', '', '', null]);
   });
-  it('with every spot drawn the same fixture fills them, and says what each list gave the page', () => {
-    const spots = listSpots([{ cards: f.cards, now: f.now, entries: f.pages.k457911 }], { lifeform: 'tree', wildPhoto: true }, LIST_SECTIONS_ALL);
-    expect(spots.life).toBe('<br><span id="ls-test-life">climber<span class="ls-cr"> · <a href="https://example.org/testus-2020" rel="noopener">Testus et al. 2020</a></span></span>');
-    expect(spots.traits).toBe('<div id="ls-test-organ" data-ls="taken"><dt>Storage organ</dt><dd>bulb<span class="ls-cr"> · <a href="https://example.org/testus-2020" rel="noopener">Testus et al. 2020</a></span></dd></div>');
-    // The line under the four figures: one paragraph, each temperature in both units as the build wrote them.
-    expect(spots.cold).toBe('<p id="ls-test-soil" data-ls="taken"><b>Soil in Testland, coldest month · modelled</b> median <span class="ls-c">4.9\u00a0°C</span><span class="ls-f">40.8\u00a0°F</span> across its 83 places · 10th to 90th percentile '
-      + '<span class="ls-c">\u22122.5 to 10.7\u00a0°C</span><span class="ls-f">27.5 to 51.3\u00a0°F</span><span class="ls-cr"> · <a href="https://example.org/testus-2020" rel="noopener">Testus 2.0</a> · a model, not a measurement at these places</span></p>');
-    const said = (key: string) => askedLines({ cards: f.cards, now: f.now, entries: f.pages[key] ?? null }, LIST_SECTIONS_ALL).map((l) => `${l.name}: ${l.says}`);
+  it('the fixture fills every spot the page draws, and says what each list gave the page; the cold line only once its word is turned', () => {
+    const spots = listSpots([{ cards: f.cards, now: f.now, entries: f.pages.k457911 }], { lifeform: 'tree', wildPhoto: true });
+    const all = listSpots([{ cards: f.cards, now: f.now, entries: f.pages.k457911 }], { lifeform: 'tree', wildPhoto: true }, LIST_SECTIONS_ALL);
+    // Kew's phrase holds the list's one word, so it is not said twice: the credit alone, after Kew's.
+    expect(spots.life).toBe('<span id="ls-test-lifeform" class="ls-cr"> · also <a href="https://example.org/testus-2020" rel="noopener">Testus et al. 2020</a></span>');
+    expect(listSpots([{ cards: f.cards, now: f.now, entries: f.pages.k457911 }], { lifeform: 'shrub', wildPhoto: true }).life)
+      .toBe('<br><span id="ls-test-lifeform">tree<span class="ls-cr"> · <a href="https://example.org/testus-2020" rel="noopener">Testus et al. 2020</a></span></span>');
+    expect(spots.traits).toBe('<div id="ls-test-storage" data-ls="taken"><dt>Storage organ</dt><dd>none<span class="ls-cr"> · Testus et al. 2020, version 2, CC BY 4.0; read 17 December 2026</span></dd></div>');
+    // The line under the four figures: one paragraph, the temperature in both units as the build wrote them (r297b 13 holds a pair below zero).
+    expect(spots.cold).toBe('');
+    expect(all.cold).toBe('<p id="ls-test-soilcold" data-ls="taken"><b>Soil, coldest month</b> median <span class="ls-c">4.9\u00a0°C</span><span class="ls-f">40.8\u00a0°F</span> across its 83 places<span class="ls-cr"> · Testus et al. 2020, version 2, CC BY 4.0; read 17 December 2026</span></p>');
+    expect(spots.names).toBe('<p id="ls-test-grin-names" class="ls-n" data-ls="taken"><b>Common names in a test list</b> Mexican cypress; cedar of Goa<span class="ls-cr"> · Testus et al. 2020, version 2, CC BY 4.0; read 17 December 2026</span></p>');
+    // "What it grows on": the row's words are the entry's first part; the closed line and the index say its second.
+    expect(spots.ground).toEqual({
+      html: '<dl class="ls"><div id="ls-test-substrate" data-ls="taken"><dt>Substrate</dt><dd>volcanic soils under 9 of its 12 places, limestone under 3<span class="ls-cr"> · <a href="https://example.org/testus-2020" rel="noopener">Testus et al. 2020</a></span></dd></div></dl>',
+      closed: 'volcanic soils', index: 'volcanic soils', foot: ''
+    });
+    // Nine lines, all taken: the cold card is in none of them, and in no other spot's markup.
+    expect(spots.asked).toMatch(/^<table class="ls-asked"><tbody>(<tr data-ls="taken">.*?<\/tr>){9}<\/tbody><\/table>/);
+    expect(JSON.stringify(spots)).not.toMatch(/soilcold|Soil, coldest month/);
+    expect(all.asked).toMatch(/^<table class="ls-asked"><tbody>(<tr data-ls="taken">.*?<\/tr>){10}<\/tbody><\/table>/);
+    const said = (key: string) => askedLines({ cards: f.cards, now: f.now, entries: f.pages[key] ?? null }).map((l) => `${l.name}: ${l.says}`);
     expect(said('k2735990')).toEqual([
       'Seed dormancy · Testus et al. 2020: name not matched: it fits two species in Kew’s list', 'Naturalised · Testus et al. 2020: no entry', 'Growth form · Testus et al. 2020: no entry', 'Indicator values for Testland · Testus et al. 2020: no entry',
-      'Naturalised range · Testus 2.0: not shown: the list gives it as free-standing', 'Life form · Testus et al. 2020: no entry', 'Storage organ · Testus et al. 2020: no entry', 'Soil in Testland, coldest month · Testus et al. 2020: no entry'
+      'Naturalised range · Testus 2.0: not shown: the list gives it as free-standing', 'Growth form · Testus et al. 2020: no entry', 'Storage organ · Testus et al. 2020: no entry',
+      'Common names in a test list · Testus et al. 2020: no entry', 'Substrate · Testus et al. 2020: no entry'
     ]);
-    expect(said('k2735933').slice(-2, -1)).toEqual(['Storage organ · Testus et al. 2020: not asked: the list covers monocots only']);
+    expect(said('k2735933')[6]).toBe('Storage organ · Testus et al. 2020: not asked: the list covers monocots only');
     expect(said('k339841')[0]).toBe('Seed dormancy · Testus et al. 2020: not asked: the page joined after the lists were read');
   });
 });
 
 describe('r297b 6: a spot the page does not draw yet', () => {
-  it('the two spots the page on main draws, and the six it does not yet', () => {
-    expect(LIST_SECTIONS).toEqual({ what: 'drawn', wild: 'drawn', life: 'not yet drawn', traits: 'not yet drawn', cold: 'not yet drawn', names: 'not yet drawn', asked: 'not yet drawn', ground: 'not yet drawn' });
+  it('the page draws seven of the eight, each word turned in the push that carried its spot\'s filled proof (r297s); `cold` waits for round 315; the table keeps the short credits\' condition', () => {
+    expect(LIST_SECTIONS).toEqual({ what: 'drawn', wild: 'drawn', life: 'drawn', traits: 'drawn', cold: 'not yet drawn', names: 'drawn', asked: 'drawn', ground: 'drawn' });
+    // The spot not drawn is the one whose section a page may lack (round 315 turns it, with the page's own rule for the section).
+    expect(Object.keys(LIST_SECTIONS).filter((s) => LIST_SECTIONS[s as keyof typeof LIST_SECTIONS] !== 'drawn')).toEqual(Object.keys(LIST_NO_HOME));
+    // No row without "Lists asked for this page" (reply 12, point 12; the owner's ruling of 17 December 2026): held on the table the page ships with.
+    expect(sectionsSound(LIST_SECTIONS)).toBe(true);
+    expect(sectionsSound(BEFORE)).toBe(false);
+    for (const s of ['what', 'wild', 'life', 'traits', 'cold', 'names', 'ground'] as const) expect(sectionsSound({ ...LIST_SECTIONS, asked: 'not yet drawn', [s]: 'drawn' }), s).toBe(false);
     expect(Object.keys(LIST_SECTIONS_ALL)).toEqual(Object.keys(LIST_SECTIONS));
     expect(new Set(Object.values(LIST_SECTIONS_ALL))).toEqual(new Set(['drawn']));
   });
   it('a card shown there is not sound, so its source is named nowhere while its fact is seen nowhere; unshown it is sound', () => {
     for (const section of ['life', 'traits', 'cold', 'names', 'ground'] as const) {
       const c = card({ section, rows: [{ section, label: 'Class', form: section === 'life' ? 'under' : undefined }] });
-      expect(cardFaults(c), section).toEqual([`shown in "${section}", which the page does not draw yet`]);
-      expect(cardFaults({ ...c, shown: false }), section).toEqual([]);
-      expect(cardFaults(c, LIST_SECTIONS_ALL), section).toEqual([]);
-      expect(listRows(page([c], { 'test-class': 'A' })), section).toEqual([]);
-      expect(listTable([{ cards: [c], now: nowOf([c]) }]), section).toEqual([]);
-      // The round that adds the spot changes the spot's word, and the row is there.
-      expect(listRows(page([c], { 'test-class': 'A' }), { ...LIST_SECTIONS, [section]: 'drawn' }).map((r) => r.section), section).toEqual([section]);
+      expect(cardFaults(c, BEFORE), section).toEqual([`shown in "${section}", which the page does not draw yet`]);
+      expect(cardFaults({ ...c, shown: false }, BEFORE), section).toEqual([]);
+      // Today: every one of them drawn but `cold`, where the card is still not sound.
+      const today = section !== 'cold';
+      expect(cardFaults(c), section).toEqual(today ? [] : [`shown in "${section}", which the page does not draw yet`]);
+      expect(listRows(page([c], { 'test-class': 'A' }), BEFORE), section).toEqual([]);
+      expect(cardsShown([c], nowOf([c]), BEFORE), section).toEqual([]);
+      // The round that adds the spot changes the spot's word, and the row is there: as it is on the page today.
+      expect(listRows(page([c], { 'test-class': 'A' }), { ...BEFORE, [section]: 'drawn' }).map((r) => r.section), section).toEqual([section]);
+      expect(listRows(page([c], { 'test-class': 'A' })).map((r) => r.section), section).toEqual(today ? [section] : []);
+      expect(listTable([{ cards: [c], now: nowOf([c]) }]).map((r) => r.id), section).toEqual(today ? ['test-class'] : []);
+      // A card not sound is in no line of the closed list either: no page says "taken" of a fact it cannot draw.
+      expect(askedLines(page([c], { 'test-class': 'A' })).map((l) => l.says), section).toEqual(today ? ['taken'] : []);
     }
   });
   it('no row is drawn in "asked", and a section that is no spot is refused by name', () => {
@@ -232,9 +272,10 @@ describe('r297b 6: a spot the page does not draw yet', () => {
   });
   it('the seven sources\' own cards are sound with every spot drawn, as they will be shown', () => {
     for (const c of LIST_CARDS) expect(cardFaults({ ...c, shown: true }, LIST_SECTIONS_ALL), c.id).toEqual([]);
-    // Today four of them would not be: the spots of three (life, traits) are not on the page yet.
+    // Before the six words were turned three of the seven would not have been: their spots (life, traits) were not on the page.
     const seven = ['growth-form', 'storage-organ', 'seed-dormancy', 'grin-uses', 'brazil-flora', 'glonaf', 'eive'];
-    expect(LIST_CARDS.filter((c) => seven.includes(c.id) && cardFaults({ ...c, shown: true }).length).map((c) => c.id)).toEqual(['growth-form', 'storage-organ', 'seed-dormancy']);
+    expect(LIST_CARDS.filter((c) => seven.includes(c.id) && cardFaults({ ...c, shown: true }, BEFORE).length).map((c) => c.id)).toEqual(['growth-form', 'storage-organ', 'seed-dormancy']);
+    expect(LIST_CARDS.filter((c) => seven.includes(c.id) && cardFaults({ ...c, shown: true }).length)).toEqual([]);
   });
 });
 
@@ -393,8 +434,8 @@ describe('r297b 10: "Lists asked for this page"', () => {
   it('nothing where no list is shown, and nothing until the page draws the spot', () => {
     expect(askedHtml([null], LIST_SECTIONS_ALL)).toBe('');
     expect(askedHtml([page([card({ shown: false })], {})], LIST_SECTIONS_ALL)).toBe('');
-    expect(listSpots([page(cards, entries)], NO_PAGE).asked).toBe('');
-    expect(listSpots([page(cards, entries)], NO_PAGE, LIST_SECTIONS_ALL).asked).toMatch(/^<table class="ls-asked"><tbody><tr data-ls="/);
+    expect(listSpots([page(cards, entries)], NO_PAGE, BEFORE).asked).toBe('');
+    expect(listSpots([page(cards, entries)], NO_PAGE).asked).toMatch(/^<table class="ls-asked"><tbody><tr data-ls="/);
   });
   it('every word of it is escaped', () => {
     const html = askedHtml([page([card({ asked: { name: 'A <b> & c', quiet: '<i>' } })], { 'test-class': 30 })], LIST_SECTIONS_ALL);
@@ -611,5 +652,71 @@ describe('r297b 16: a row of the page\'s fact list is one block (the reviewer\'s
     const life = listSpots([page([{ ...g, shown: true }], { 'growth-form': 'climber' })], { lifeform: 'shrub', wildPhoto: false }, LIST_SECTIONS_ALL).life;
     expect(life).not.toBe('');
     expect(life).not.toMatch(/<div|<p[ >]|<dl|<dt|<dd|<ul|<li|<table/);
+  });
+});
+
+describe('r297b 17: a fact whose section the page does not draw (round 315; the reviewer\'s reply 22)', () => {
+  const cold = card({ id: 'soil', section: 'cold', label: 'Soil, coldest month', asked: { name: 'Soil, coldest month · Testus 2.0' } });
+  const what = card({ id: 'class' });
+  const two = card({ id: 'two', rows: [{ key: 'a', section: 'cold', label: 'Cold', parts: [0] }, { key: 'b', section: 'what', label: 'Class', parts: [1] }] });
+  const entries = { soil: 'median {4.9 °C|40.8 °F}', class: 'A', two: 'x\ny' };
+  const at = (homes?: Record<string, boolean>) => ({ lifeform: null, wildPhoto: false, ...(homes ? { homes } : {}) });
+  const LINE = 'not shown: this page has no "How cold it gets" section, where it would stand';
+  it('the line is the reviewer\'s, word for word, and the section\'s words come from the table', () => {
+    expect(LIST_NO_HOME).toEqual({ cold: 'How cold it gets' });
+    expect(`not shown: ${noHomeWords('cold')}`).toBe(LINE);
+    expect(noHomeWords('traits')).toBe('this page has no section where it would stand');
+  });
+  it('a page that says nothing of its sections, or says each is there, is as before', () => {
+    const set = page([cold, what], entries);
+    const plain = listSpots([set], at(), LIST_SECTIONS_ALL);
+    expect(plain.cold).toContain('id="ls-soil"');
+    expect(listSpots([set], at({}), LIST_SECTIONS_ALL)).toEqual(plain);
+    expect(listSpots([set], at({ cold: true, what: true }), LIST_SECTIONS_ALL)).toEqual(plain);
+    expect(askedLines(set, LIST_SECTIONS_ALL).map((l) => l.says)).toEqual(['taken', 'taken']);
+    expect(askedLines(set, LIST_SECTIONS_ALL, {}).map((l) => l.says)).toEqual(['taken', 'taken']);
+  });
+  it('with no such section: nothing in the spot, and the closed list says not shown, of the page', () => {
+    const set = page([cold, what], entries);
+    const s = listSpots([set], at({ cold: false }), LIST_SECTIONS_ALL);
+    expect(s.cold).toBe('');
+    expect(s.what).toContain('id="ls-class"');
+    expect(JSON.stringify({ ...s, asked: '' })).not.toMatch(/ls-soil|4\.9/);
+    expect(askedLines(set, LIST_SECTIONS_ALL, { cold: false }).map((l) => [l.name, l.says, l.state])).toEqual([['Soil, coldest month · Testus 2.0', LINE, 'not-shown'], ['Class · Testus et al. 2020', 'taken', 'taken']]);
+    // The page's closed list carries the same line, its row marked not shown.
+    expect(s.asked).toContain(`<tr data-ls="not-shown"><th scope="row">Soil, coldest month · Testus 2.0</th><td>${LINE.replace(/"/g, '&quot;')}</td></tr>`);
+    expect(s.asked).not.toMatch(/<tr data-ls="taken"><th scope="row">Soil/);
+  });
+  it('never "taken" for a row that is not on the page, and never "not shown" for one that is', () => {
+    for (const homes of [{ cold: false }, { cold: false, what: true }, { cold: false, what: false }, { what: false }, {}] as Array<Record<string, boolean>>) {
+      const set = page([cold, what, two], entries);
+      const s = listSpots([set], at(homes), LIST_SECTIONS_ALL);
+      const on = (id: string) => [s.what, s.cold].some((h) => h.includes(`id="ls-${id}`));
+      for (const l of askedLines(set, LIST_SECTIONS_ALL, homes)) expect(l.state === 'taken', `${JSON.stringify(homes)} ${l.id}: ${l.says}`).toBe(on(l.id));
+    }
+    // A source with a row in each of two sections, one of them missing: its other row is on the page, so it is taken.
+    const set = page([two], entries);
+    expect(ids(listSpots([set], at({ cold: false }), LIST_SECTIONS_ALL).what)).toEqual(['two-b']);
+    expect(askedLines(set, LIST_SECTIONS_ALL, { cold: false })[0].says).toBe('taken');
+    expect(askedLines(set, LIST_SECTIONS_ALL, { cold: false, what: false })[0].says).toBe(LINE);
+  });
+  it('the other states are untouched by a missing section, and a page matched by its accepted name still says so', () => {
+    const says = (e: ListEntry | undefined) => askedLines(page([cold], e === undefined ? {} : { soil: e }), LIST_SECTIONS_ALL, { cold: false })[0].says;
+    expect(says(undefined)).toBe('no entry');
+    expect(says(10)).toBe('name not matched: it fits two species in Kew’s list');
+    expect(says(21)).toBe('not asked: the page has no Kew name to match by');
+    expect(says(37)).toBe('not shown: its entry holds a term the site has no words for');
+    expect(says(`${LIST_BY_ACCEPTED}x`)).toBe(`${LINE}; ${LIST_ACCEPTED_WORDS}`);
+    // Five states, and no sixth word.
+    expect([...new Set([undefined, 10, 21, 37, 'x'].map((e) => says(e as ListEntry | undefined).split(':')[0]))].sort()).toEqual(['name not matched', 'no entry', 'not asked', 'not shown']);
+  });
+  it('today no page can be in that case: the spot is not drawn, so its card is in no line at all', () => {
+    const set = page([cold, what], entries);
+    for (const homes of [undefined, { cold: false }, { cold: true }]) {
+      const s = listSpots([set], at(homes));
+      expect(s.cold).toBe('');
+      expect(s.asked).not.toMatch(/Soil|How cold it gets/);
+      expect(askedLines(set, LIST_SECTIONS, homes ?? {}).map((l) => l.id)).toEqual(['class']);
+    }
   });
 });

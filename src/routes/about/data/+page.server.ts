@@ -3,7 +3,7 @@ import { today } from './today.server';
 import { citeOf } from './reference';
 import { limited } from '$lib/server/sync';
 import { listsNow } from '$lib/server/lists';
-import { listTable, LIST_SECTIONS } from '$dossier/lists';
+import { listTable, LIST_SECTIONS, LIST_NO_HOME, type ListSection } from '$dossier/lists';
 import { GRIN_EXCLUDED, GRIN_WAITING, GRIN_VERSION, excludedWords, waitingWords, grinReadWords } from '$dossier/grin-names';
 import grinOn from '$dossier/grin-names-on.json';
 import type { PageServerLoad } from './$types';
@@ -33,6 +33,9 @@ export const load: PageServerLoad = async ({ platform, fetch, setHeaders, getCli
     grin: { version: GRIN_VERSION, read: grinReadWords(grinOn), excluded: excludedWords(GRIN_EXCLUDED.length), waiting: waitingWords(GRIN_WAITING.length) },
     // Round 297: whether the species page draws "Lists asked for this page" yet, so this page says of it only what is so (rule 5).
     listsAsked: LIST_SECTIONS.asked === 'drawn',
+    // Round 315 (the reviewer's reply 22): whether a page can hold a list's fact and lack the section it stands in, which is
+    // so once a spot whose section a page may not draw is drawn; until then this page does not say it (rule 5).
+    listsNoHome: (Object.keys(LIST_NO_HOME) as ListSection[]).some((s) => LIST_SECTIONS[s] === 'drawn'),
     cite: citeOf(c),
     species: c?.manifest?.species ?? null,
     downloads: t?.downloads ?? null,

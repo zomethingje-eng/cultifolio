@@ -142,9 +142,18 @@ test('r87p 7: at 320 px no about page is wider than the screen, and the licences
     expect(await wide(page), path).toBeLessThanOrEqual(0);
   }
   await page.goto('/about/data');
-  // The licences' table, by its name: since round 297 the page may hold a second table with a head (a list source's
-  // table of terms), and `.data thead` then named two.
-  await expect(page.getByRole('region', { name: 'The licences, part by part' }).locator('thead')).toHaveCSS('position', 'absolute');
+  await ready(page);
+  // Every table of the page stacks, not the licences' alone: since round 297 the page may hold a list source's table of
+  // terms too, and `.data thead` then names more than one (GitHub's gate on 28f5f362 stopped there). The licences' table
+  // is there by its name, so the loop is never over nothing.
+  await expect(page.getByRole('region', { name: 'The licences, part by part' }).locator('thead')).toHaveCount(1);
+  const heads = page.locator('.data thead');
+  const n = await heads.count();
+  expect(n).toBeGreaterThanOrEqual(1);
+  for (let i = 0; i < n; i++) {
+    await expect(heads.nth(i), `table ${i + 1} of ${n}: its head`).toHaveCSS('position', 'absolute');
+    await expect(heads.nth(i).locator('xpath=following-sibling::tbody[1]/tr[1]/td[1]'), `table ${i + 1} of ${n}: a cell`).toHaveCSS('display', 'block');
+  }
 });
 
 // The kind of name the add form records with the plant (round eighty-seven; round 86's r86f U3 steps).

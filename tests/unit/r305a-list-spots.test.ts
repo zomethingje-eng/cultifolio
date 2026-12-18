@@ -3,9 +3,11 @@
  * every spot lists.ts names (`listSpots`): 'what', 'wild', 'life', 'traits', 'cold', 'names', 'asked', 'ground'. Every
  * source's card ships not shown, so on the live site every new spot is empty: the page must then be what it was.
  *
- * 1. Empty is exact: with no read, with a read that names no source, and with the fixture's read, every fixture page's
- *    load carries none of the new spots' keys (`lifeRow`, `traitRows`, `coldLine`, `namesRow`, `askedHtml`, `ground`),
- *    and `wildRows` only where the read gives a wild row; '' and null from lists.ts add no key either.
+ * 1. Empty is exact: with no read and with a read that names no source, every fixture page's load carries none of the
+ *    new spots' keys (`lifeRow`, `traitRows`, `coldLine`, `namesRow`, `askedHtml`, `ground`) and no `wildRows`; '' and
+ *    null from lists.ts add no key either. With the fixture's read (round 297, which turned the six spots' words in
+ *    lists.ts and gave the read a card for each spot): a page that takes nothing carries `askedHtml` alone, the closed
+ *    list of what each list gave it, and the one page that takes a fact of each (Hesperocyparis lusitanica) all six.
  * 2. Given markup for each spot, the load hands each to its place as given; "What it grows on" gets its photograph
  *    drawn here, before lists.ts's lines and foot, and its closed line and index fact as lists.ts words them. lists.ts
  *    decides whether the section is drawn (null: none), so a photograph alone opening it is lists.ts's switch: when it
@@ -74,11 +76,20 @@ const SPOTS = {
 };
 
 describe('r305a 1: an empty spot is nothing: the load carries no key for it', () => {
-  it('no read, a read naming no source, and the fixture\'s read: none of the new spots\' keys on any fixture page', async () => {
-    for (const read of ['none', 'names nothing', 'fixture'] as const) for (const slug of ALL) {
+  it('no read, and a read naming no source: none of the new spots\' keys on any fixture page', async () => {
+    for (const read of ['none', 'names nothing'] as const) for (const slug of ALL) {
       const data = await page(slug, read);
       for (const k of KEYS) expect(k in data, `${slug} (${read}) holds ${k}`).toBe(false);
-      if (read !== 'fixture') expect('wildRows' in data, `${slug} (${read})`).toBe(false);
+      expect('wildRows' in data, `${slug} (${read})`).toBe(false);
+    }
+  });
+  it('the fixture\'s read: a page that takes nothing carries the closed list alone, the page that takes a fact of each carries all six', async () => {
+    for (const slug of ALL) {
+      const data = await page(slug, 'fixture');
+      const held = KEYS.filter((k) => k in data);
+      // Round 327: every spot but `cold`, which is not drawn yet (round 315 turns it).
+      expect(held, slug).toEqual(slug === 'hesperocyparis-lusitanica' ? KEYS.filter((k) => k !== 'coldLine') : ['askedHtml']);
+      expect('wildRows' in data, slug).toBe(slug === 'hesperocyparis-lusitanica');
     }
   });
   it('the empty strings and null lists.ts gives draw nothing either', async () => {

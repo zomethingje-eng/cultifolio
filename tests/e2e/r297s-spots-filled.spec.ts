@@ -1,0 +1,123 @@
+/**
+ * Round 297 (written in round 305's session on the branch spots-297, the coordinator's order of 17 December 2026): each
+ * of the species page's spots filled by lists.ts's own markup, on a served page, in every engine. The fixture read
+ * (fixtures/lists.json) gives Hesperocyparis lusitanica a fact of a test source for each spot: test-dormancy (what),
+ * test-naturalised (wild), test-lifeform (life), test-storage (traits), test-soilcold (cold), test-grin-names (names),
+ * test-substrate (ground); "Lists asked for this page" (asked) is lists.ts's list of what each gave.
+ *
+ * Round 327 carries it, for every spot but `cold`. That spot's word stays 'not yet drawn': this fixture page has no
+ * "How cold it gets" (its climate is pending), and until the page and its loader read one rule for that section
+ * (round 315) a cold fact would be said "taken" and drawn nowhere. So the cold card is not sound: 3 holds that it is
+ * in no row and in no line of the closed list. Round 315 brings the cold line's own proof (on a page that has the
+ * section and on this one, which has not) and the reader's-unit test that stood here as 3 (kept in the commit
+ * 6b13d053 of the branch round-297-turn).
+ *
+ * This proves, at 390 and 1,280 px, on the page as sent and drawn:
+ * 1. Every spot's markup is in the HTML the server sends (no script draws a source's row).
+ * 2. Each is where the design puts it (round 305's record): life inside the Life form row's dd, after Kew's words;
+ *    traits rows straight after Life form; the what row after Life form, Group and Ecoregion, before Your plants;
+ *    the wild line last in "Where it grows wild"'s list, after "Introduced in"; the cold line under "How cold it gets"'s
+ *    figures, in the wrapper carrying the reader's units; the names row in "Names & registers"; "Lists asked for this
+ *    page" closed, after "Where this page came from", naming each source; "What it grows on" its own section straight
+ *    after "Where it grows wild", with its index row and its tab, its closed line shown when closed on a phone.
+ * 3. The cold spot, not drawn yet: its card is in no row, in no wrapper and in no line of the closed list.
+ * 4. Nothing moves once drawn: no layout shift is recorded after the first paint inside or above any spot.
+ *
+ * Round 297 changed one line when it carried this file: the fixture page draws four rows in "Where it grows wild" (a
+ * scale's figures, one source's two rows, then this test's), as a real page will (EIVE's figures and GloNAF's two
+ * rows), so "after Introduced in" is asked of the first of the rows that end in this test's row, not of that row alone.
+ * With one row, as on spots-297, it is the same question.
+ *
+ * A row is found by its id, `ls-<card id>`, as round 291's rows are (listRowHtml); round 297 keeps that, or changes the
+ * selectors here with its markup. On 795f1490 (round 305, the six spots' words 'not yet drawn' and listSpots filling
+ * only what and wild): every test here but the what and wild rows' FAILS, by design: round 297 carries it, and its strict
+ * pass there is what turns each spot's word to 'drawn'.
+ */
+import { test, expect, type Page } from '@playwright/test';
+
+test.use({ serviceWorkers: 'block' });
+async function ready(p: Page) { await p.locator('html[data-ready]').waitFor({ state: 'attached' }); }
+const PATH = '/species/hesperocyparis-lusitanica';
+const IDS = { what: 'ls-test-dormancy', wild: 'ls-test-naturalised', life: 'ls-test-lifeform', traits: 'ls-test-storage', names: 'ls-test-grin-names' };
+const COLD = 'ls-test-soilcold';
+
+for (const width of [390, 1280]) {
+  test.describe(`r297s at ${width} px`, () => {
+    test.use({ viewport: { width, height: 900 } });
+
+    test(`r297s 1: every spot in the HTML as sent @phone`, async ({ request }) => {
+      const html = await (await request.get(PATH)).text();
+      const sent = (mark: string) => html.includes(mark); // a boolean, so a failure names the mark, not the whole page
+      for (const id of Object.values(IDS)) expect(sent(`id="${id}"`), id).toBe(true);
+      for (const mark of ['id="lists-asked"', 'id="s-ground"', 'href="#s-ground"']) expect(sent(mark), mark).toBe(true);
+    });
+
+    test(`r297s 2: each spot where the design puts it @phone`, async ({ page }) => {
+      await page.goto(PATH); await ready(page);
+      for (const d of await page.locator('details:not(#lists-asked)').all()) await d.evaluate((e) => { (e as HTMLDetailsElement).open = true; });
+      const at = await page.evaluate((IDS) => {
+        const label = (el: Element | null) => (el?.id?.startsWith('ls-') ? el.id : el?.querySelector('dt')?.textContent?.trim() ?? el?.id ?? null);
+        const q = (id: string) => document.getElementById(id)!;
+        const life = q(IDS.life), lifeDd = life.closest('dd');
+        const facts = [...q(IDS.what).parentElement!.children].map(label);
+        const wild = q(IDS.wild), asked = document.querySelector<HTMLDetailsElement>('details#lists-asked')!;
+        // The sources' rows of the list stand together at its end: the first of the run that ends in this row.
+        let firstRow: Element = wild;
+        while (firstRow.previousElementSibling?.id.startsWith('ls-')) firstRow = firstRow.previousElementSibling;
+        const ground = document.querySelector('[data-fold="s-ground"]')!, groundSec = ground.closest('section')!;
+        return {
+          life: { dt: lifeDd?.previousElementSibling?.textContent, kewFirst: !!lifeDd?.textContent?.startsWith('“'), last: lifeDd?.lastElementChild === life || lifeDd?.lastElementChild?.contains(life) },
+          facts,
+          wild: { list: !!wild.closest('[data-fold="s-habitat"] .wglist'), last: wild.parentElement!.lastElementChild === wild, prev: firstRow.previousElementSibling?.id ?? null, introduced: !!document.getElementById('introduced') },
+          names: q(IDS.names).closest('[data-fold]')?.getAttribute('data-fold') ?? null,
+          asked: { open: asked.open, summary: asked.querySelector('summary')?.textContent, afterProvenance: !!asked.previousElementSibling?.textContent?.includes('Where this page came from') },
+          ground: { afterHabitat: !!groundSec.previousElementSibling?.querySelector('[data-fold="s-habitat"]'), heading: ground.querySelector('summary, h2')?.textContent?.includes('What it grows on') ?? false, links: document.querySelectorAll('a[href="#s-ground"]').length }
+        };
+      }, IDS);
+      expect(at.life).toEqual({ dt: 'Life form', kewFirst: true, last: true });
+      const f = at.facts;
+      expect(f.indexOf(IDS.traits), 'traits straight after Life form').toBe(f.indexOf('Life form') + 1);
+      expect(f.indexOf(IDS.what)).toBeGreaterThan(f.indexOf(IDS.traits));
+      for (const l of ['Group', 'Ecoregion']) if (f.includes(l)) expect(f.indexOf(IDS.what), `the what row after ${l}`).toBeGreaterThan(f.indexOf(l));
+      expect(f.slice(f.indexOf(IDS.what) + 1).filter((l) => l !== 'Your plants')).toEqual([]);
+      expect(at.wild.list && at.wild.last).toBe(true);
+      if (at.wild.introduced) expect(at.wild.prev).toBe('introduced');
+      expect(at.names).toBe('s-registers');
+      expect(at.asked).toEqual({ open: false, summary: 'Lists asked for this page', afterProvenance: true });
+      expect(at.ground).toEqual({ afterHabitat: true, heading: true, links: 2 });
+      // "Lists asked for this page" names each source the page was asked of, once opened.
+      await page.locator('details#lists-asked > summary').click();
+      for (const label of ['Seed dormancy', 'Naturalised', 'Growth form', 'Storage organ', 'Common names in a test list', 'Substrate']) await expect(page.locator('details#lists-asked'), label).toContainText(label);
+      // Every line says taken: each of those rows is on the page.
+      await expect(page.locator('details#lists-asked tbody tr')).toHaveCount(9);
+      await expect(page.locator('details#lists-asked tbody tr[data-ls="taken"]')).toHaveCount(9);
+    });
+
+    test(`r297s 3: the cold spot is not drawn yet: its card is in no row and in no line of the closed list @phone`, async ({ page, request }) => {
+      const html = await (await request.get(PATH)).text();
+      for (const mark of [`id="${COLD}"`, 'spotcold', 'Soil, coldest month']) expect(html.includes(mark), mark).toBe(false);
+      await page.goto(PATH); await ready(page);
+      await expect(page.locator(`#${COLD}, .spotcold`)).toHaveCount(0);
+      await page.locator('details#lists-asked > summary').click();
+      await expect(page.locator('details#lists-asked')).not.toContainText('Soil');
+    });
+
+    test(`r297s 4: nothing moves once drawn @phone`, async ({ page }) => {
+      await page.addInitScript(() => {
+        (window as unknown as { __shifts: string[] }).__shifts = [];
+        new PerformanceObserver((l) => {
+          for (const e of l.getEntries() as unknown as Array<{ hadRecentInput: boolean; value: number; sources?: Array<{ node?: Node }> }>) {
+            if (e.hadRecentInput) continue;
+            for (const s of e.sources ?? []) { const n = s.node as Element | undefined; (window as unknown as { __shifts: string[] }).__shifts.push(n && 'closest' in n ? (n.closest('[id^="ls-"], #lists-asked, [data-fold="s-ground"], .spotcold')?.id || n.id || n.tagName) : 'text'); }
+          }
+        }).observe({ type: 'layout-shift', buffered: true });
+      });
+      await page.goto(PATH); await ready(page);
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); // the last frame's entries
+      const shifts = await page.evaluate(() => (window as unknown as { __shifts: string[] }).__shifts);
+      for (const id of [...Object.values(IDS), 'lists-asked', 's-ground']) expect(shifts, id).not.toContain(id);
+    });
+
+    // r69p's press of "Lists asked for this page" is tests/e2e/r69p-disclosure.spec.ts's, on this page (species-unchecked).
+  });
+}

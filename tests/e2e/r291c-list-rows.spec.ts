@@ -64,8 +64,12 @@ test('r291c 2: not matched, none and not asked draw no row, and never "none"', a
     await ready(page);
     await expect(page.locator('dl.whatlist'), slug).toBeVisible();
     await expect(page.locator('[id^="ls-"]'), slug).toHaveCount(0);
-    await expect(page.locator('main'), slug).not.toContainText('Testus');
-    await expect(page.locator('main'), slug).not.toContainText('Seed dormancy');
+    // Round 327: the page names a source in one spot only, the closed "Lists asked for this page", which says what each
+    // list gave it; nowhere else, and never as "none".
+    const rest = await page.locator('main').evaluate((m) => { const c = m.cloneNode(true) as HTMLElement; c.querySelector('#lists-asked')?.remove(); return c.textContent ?? ''; });
+    expect(rest.includes('Testus'), slug).toBe(false);
+    expect(rest.includes('Seed dormancy'), slug).toBe(false);
+    await expect(page.locator('details#lists-asked'), slug).not.toContainText(/\bnone\b/);
   }
 });
 
@@ -74,7 +78,7 @@ test('r291c 3: /about/data lists the sources the read shows, from the same cards
   await ready(page);
   const table = page.getByRole('region', { name: 'The licences, part by part' }).locator('table');
   const rows = table.locator('tbody tr[id^="ls-row-"]');
-  await expect(rows).toHaveCount(5); // round 297 added made-up cards to the fixture; two more stand in spots the page does not draw yet
+  await expect(rows).toHaveCount(9); // round 297 and r297s added made-up cards to the fixture; one more stands in the spot the page does not draw yet (cold)
   const first = table.locator('#ls-row-test-dormancy td');
   await expect(first.nth(0)).toHaveText('The seed dormancy class (a test source) (on the species page, joined when the page is served: in no species file)');
   await expect(first.nth(1)).toHaveText('Testus et al. 2020, a made-up source for the tests, version 2; read 17 December 2026');
