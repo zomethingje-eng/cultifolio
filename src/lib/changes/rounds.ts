@@ -110,6 +110,15 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 320,
+    date: '2026-12-18',
+    reader: "Where a species' photograph fails after its page is drawn, the page no longer rises under the reader.",
+    lines: [
+      'On a species page, a photograph that failed to load after the page was drawn took its credit line with it, and everything under it rose, about 50 px on a phone.',
+      'The photograph\'s room now stays as it was, the credit\'s lines with it, empty; the placeholder says the photograph did not load, and "The photograph\'s own page" is still a link over it.'
+    ]
+  },
+  {
     n: 311,
     date: '2026-12-18',
     reader: 'Every list of species that shows habitat figures now says, in one line, their sources and the days they were read.',

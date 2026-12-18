@@ -88,7 +88,8 @@ test('r81u a11y 5: a photograph that fails leaves its placeholder filling the fr
     await page.goto('/species/copiapoa-cinerea'); await ready(page);
     const frame = page.locator('.hero.photo.failed');
     await expect(frame).toBeVisible({ timeout: 15_000 });
-    const f = (await frame.boundingBox())!;
+    // Round 320: the failed hero is the photograph's box and the credit's kept room under it; the placeholder fills the box.
+    const f = (await frame.locator('.phbox').boundingBox())!;
     const p = (await frame.locator('.ph').boundingBox())!;
     expect(Math.abs(p.height - f.height), `${width}: placeholder ${p.height} in a frame of ${f.height}`).toBeLessThanOrEqual(1);
     expect(Math.abs(p.y - f.y)).toBeLessThanOrEqual(1);

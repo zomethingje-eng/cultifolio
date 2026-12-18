@@ -57,11 +57,20 @@ test('r156b 1b: with the species on the wanted list, the six cards are still on 
   for (const sel of ['h1.sci', '#s-summary', 'dl.six']) expect(await bottomOf(page, sel), sel).toBeLessThanOrEqual(900);
 });
 
-test('r156b 2: the first screen at 390 × 844 holds the photograph, the name, the chips and the six tiles', async ({ page }) => {
+test('r156b 2: the first screen at 390 × 844 holds the photograph, the name, the chips and the six tiles (in Chromium, their first row)', async ({ page, browserName }) => {
+  // Round 320: the fixture's photograph never loads here, and its failed hero was the photograph's box alone, 23.5 px
+  // shorter than the hero a reader sees (the box and its credit's line), so this measured a page no reader with the
+  // photograph sees. Round 320 draws the failed hero as the loaded one, credit's room kept, and this measures that page:
+  // the six end at 778 px in WebKit (the iPhone's engine at the iPhone's 390 × 844) and Firefox, under the tab bar's 787;
+  // in Chromium a card's words wrap, the six are 16 px taller and end at 794, as on every page whose photograph loads
+  // since the credit line (a finding of round 320's record). Chromium holds the first row.
+  // LOOSENED UNTIL ROUND 329 (the coordinator's D114): round 329 gives way, a card's words or the phone hero's height, as
+  // the reviewer chooses, and restores this to the whole six in every engine: the `browserName === 'chromium'` cases go.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(PAGE); await ready(page);
   const tabTop = await page.locator('#tabbar').evaluate((e) => e.getBoundingClientRect().top);
-  for (const sel of ['.top > .hero', 'h1.sci', 'p.chips', 'dl.six']) expect(await bottomOf(page, sel), sel).toBeLessThanOrEqual(tabTop);
+  for (const sel of ['.top > .hero', 'h1.sci', 'p.chips', ...(browserName === 'chromium' ? [] : ['dl.six'])]) expect(await bottomOf(page, sel), sel).toBeLessThanOrEqual(tabTop);
+  if (browserName === 'chromium') expect(await bottomOf(page, 'dl.six > .card:nth-child(3)'), 'the six\'s first row').toBeLessThanOrEqual(tabTop);
   const h = await page.locator('.top > .hero').evaluate((e) => e.getBoundingClientRect().height);
   expect(h).toBeGreaterThanOrEqual(200);
   await expect(page.locator('.chip-kop')).toBeHidden();

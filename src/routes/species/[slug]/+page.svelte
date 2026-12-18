@@ -955,7 +955,11 @@
   {#if hero && heroFailed}
     <!-- The one placeholder, in the photograph's own box, so nothing below moves; the credit and its page stay (round sixty; visitor 12). -->
     <!-- No credit over a photograph that is not there (round sixty-seven; triage-66 P7, S-A incidental). -->
-    <div class="hero photo failed"><Placeholder name={d.name.scientific} family={d.name.family ?? ''} caption="photograph did not load" /><a class="cred" href={hero.page ?? hero.url} rel="noopener">The photograph's own page</a>{#if photos.length > 1}<a class="phpill" href="#{myPhotos.length ? 's-photos-open' : 's-photos'}">{photos.length} photographs ›</a>{/if}</div>
+    <!-- Round 320 (the reviewer's reply 34): the loaded hero's structure, the box and the credit's lines under it, so a failure
+         heard after the page was drawn moves nothing under it (52 px at 390 px). The credit keeps its words and so its wrap,
+         hidden with its room kept and out of the accessibility tree, as the front page's since round 309. -->
+    <div class="hero photo failed"><div class="phbox"><Placeholder name={d.name.scientific} family={d.name.family ?? ''} caption="photograph did not load" /><a class="cred" href={hero.page ?? hero.url} rel="noopener">The photograph's own page</a>{#if photos.length > 1}<a class="phpill" href="#{myPhotos.length ? 's-photos-open' : 's-photos'}">{photos.length} photographs ›</a>{/if}</div>
+      <span class="credkept" aria-hidden="true">{#if heroCredit.lic}<span class="lic">{heroCredit.lic}{heroCredit.disagree ? '; the author\'s line names another licence' : ''}</span>{/if}<span class="by">{heroCredit.whoAlone}<span class="xtra">{markWords(hero) ? ` · ${markWords(hero)}` : ''}{#if hero.observedOn}{' · '}<span class="nobr">observed {hero.observedOn}</span>{/if}</span></span></span></div>
   {:else if hero}
     <!-- Its box is reserved (4 to 3 on a desktop, a third of the window's height on a phone), so nothing moves when it lands. -->
     <div class="hero photo" class:only={photos.length < 2}>
@@ -1690,7 +1694,7 @@
     .top > .sixw { margin-top: 20px; } /* Round 269: 30 px until the identity line took a line of the name card */
   }
   /* The photograph: 4 to 3 and covering its box, a 10 px corner, the count of photographs on it, its credit on one line. */
-  .hero.photo:not(.failed) { margin: 0; background: none; }
+  .hero.photo { margin: 0; background: none; } /* failed or not: round 320 draws both with the box and the credit's room */
   .phbox { position: relative; aspect-ratio: 4 / 3; background: var(--sunk); border-radius: var(--r-card); overflow: hidden; }
   .phlink { display: block; width: 100%; height: 100%; }
   .hero.photo picture { display: block; width: 100%; height: 100%; }
@@ -1699,10 +1703,10 @@
   .phpill:hover { text-decoration: underline; color: #1b1d1c; }
   /* Round 241 (REVIEW-2's 88.3): the pill stays 32 px to the eye, and its hit area is 44 px, as the cards' labels are (REVIEW 71). */
   .phpill::after { content: ''; position: absolute; inset: -6px 0; }
-  .hero.photo:not(.failed) .cred { position: static; max-width: none; padding: 0; background: none; border-radius: 0; display: block; margin: 8px 0 0; color: var(--ink3); font-size: var(--fs-xs); line-height: 1.45; text-decoration: none; overflow-wrap: anywhere; }
+  .hero.photo:not(.failed) .cred, .hero.photo.failed .credkept { position: static; max-width: none; padding: 0; background: none; border-radius: 0; display: block; margin: 8px 0 0; color: var(--ink3); font-size: var(--fs-xs); line-height: 1.45; text-decoration: none; overflow-wrap: anywhere; }
   .hero.photo:not(.failed) .cred:hover { color: var(--ink2); text-decoration: underline; }
-  .hero.photo:not(.failed) .cred .lic::after { content: ' · '; }
-  .hero.failed { position: relative; aspect-ratio: 4 / 3; border-radius: var(--r-card); overflow: hidden; }
+  .hero.photo:not(.failed) .cred .lic::after, .hero.photo.failed .credkept .lic::after { content: ' · '; }
+  .hero.photo.failed .credkept { visibility: hidden; }
   .hero.failed .cred { position: absolute; left: 8px; top: 6px; right: auto; }
   .hero.failed :global(.ph) { position: absolute; inset: 0; height: auto; }
   /* Round 160: the native range in the photograph's place, 3 to 2, its caption under it. */
@@ -1800,10 +1804,10 @@
     .top :global(dl.six .src) { padding-top: 4px; }
     /* And the photograph (or the map in its place) 260 px tall, not 300, so the six's second row ends on a 1,280 x 900
        first screen: with the phone's tile it ended 38 px below it. 260 and no lower (the reviewer's reply 6). */
-    .top .phbox, .top .lmbox, .top .hero.failed { aspect-ratio: auto; height: 260px; }
+    .top .phbox, .top .lmbox { aspect-ratio: auto; height: 260px; }
     /* theme.css's .hero hides overflow; the photograph's and the map's own boxes clip them, so the block need not, and the
        credit's first letter, set at the column's half-pixel edge, is no longer shaved. */
-    .top > .hero.photo:not(.failed), .top > .hero.leadmap { overflow: visible; }
+    .top > .hero.photo, .top > .hero.leadmap { overflow: visible; }
     .top .idcard h1.sci { font-size: 2.25rem; }
     .rcol .actlab { display: none; }
     .rcol { display: flex; flex-direction: column; min-width: 0; margin: 26px 0 0 448px; }
@@ -1855,8 +1859,7 @@
     .hero.photo:not(.failed), .hero.failed { margin: 0 calc(50% - 50vw); }
     /* A whole number of px, so what is under it starts on a whole pixel (round eighty-seven's predeploy: Firefox measures a box's corners in single precision). */
     .phbox { aspect-ratio: auto; height: clamp(200px, 30.8vh, 300px); height: round(clamp(200px, 30.8vh, 300px), 1px); border-radius: 0; }
-    .hero.failed { aspect-ratio: auto; height: clamp(200px, 30.8vh, 300px); border-radius: 0; }
-    .hero.photo:not(.failed) .cred { padding: 0 16px; margin-top: 6px; }
+    .hero.photo:not(.failed) .cred, .hero.photo.failed .credkept { padding: 0 16px; margin-top: 6px; }
     .phpill { right: 10px; bottom: 10px; }
     .idcard { margin-top: 8px; } /* round 269: 12 px, and the name's 4 px under it, until the identity line */
     .idcard h1.sci { margin: 2px 0 2px; }
