@@ -10,6 +10,8 @@ export const SOURCES = [
   'RESOLVE Ecoregions 2017',
   // Round 323: the first of the map cards shown (D108), the ultramafic map under a page's records.
   'Ultramafic soils of the Americas (Dryad)',
+  // Round 324: the second of the map cards shown (D108), the EGDI map of Europe's rock.
+  'EGDI 1:1M surface lithology of Europe',
   'CHELSA',
   'ETOPO',
   'NASA POWER',

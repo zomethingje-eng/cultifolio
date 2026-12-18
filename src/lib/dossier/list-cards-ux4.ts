@@ -92,8 +92,9 @@ const CARDS = [
     // Reply 34, change 1: each place is read against the map itself and the list decides nothing, so the list is parted
     // from the cover by a semicolon: it describes, it does not define. (The ultramafic map's cover is decided by region,
     // coverTest in scripts/ground/fill.ts, so its line names the regions as the cover.)
-    asked: { covers: 'its places lie outside the map’s cover; the data page lists the regions the map covers' },
-    shown: false,
+    asked: { covers: 'its places lie outside the map’s cover; the data page lists the regions the map covers', none: 'fewer than three of its places lie on a mapped unit' },
+    // Round 324: the owner's yes (D108), the second card shown; wording B for a page with fewer than three places on a unit.
+    shown: true,
     set: 'open',
     section: GROUND,
     label: 'Mapped rock under its places · EGDI map',

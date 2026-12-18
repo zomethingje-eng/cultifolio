@@ -73,6 +73,8 @@ const ALLOWED: Array<[string, RegExp]> = [
   ['geographic', /its places could not be read again|every record at its places has rounded/],
   // Round 301b (the reviewer's replies 16 and 26): a page's recorded places, where a map is read; never a grower's space.
   ['geographic', /no places to read a map at|not at recorded places|none of its places lies on a mapped unit|no map read covers its places|places inside the map’s cover|more of its places lies? outside the cover|its places lie outside the map’s cover/],
+  // Rounds 324 to 326: the three cards' own words, a page's recorded places where a map is read; never a grower's space.
+  ['geographic', /fewer than three of its places lie on a mapped unit|a page's places inside the map's cover/],
   // Reply 34: the EGDI list's disclosure, a place where a wild record stands, read against the map
   ['geographic', /Each place is read against the map itself|a place in a listed region can lie in a gap of the map|a place in another region can lie on a mapped unit/],
   // round eighty-four removed the species page's "cannot place a climate cell" (A7: a grower's words)
