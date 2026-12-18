@@ -1706,6 +1706,12 @@
   /* Round 241 (REVIEW-2's 88.3): the pill stays 32 px to the eye, and its hit area is 44 px, as the cards' labels are (REVIEW 71). */
   .phpill::after { content: ''; position: absolute; inset: -6px 0; }
   .hero.photo:not(.failed) .cred, .hero.photo.failed .credkept { position: static; max-width: none; padding: 0; background: none; border-radius: 0; display: block; margin: 8px 0 0; color: var(--ink3); font-size: var(--fs-xs); line-height: 1.45; text-decoration: none; overflow-wrap: anywhere; }
+  /* Round 336 (found by round 319's photograph guard, r241b 3 on a phone): under a coarse pointer the loaded credit's
+     44 px tap area (theme.css, `.hero .cred::after`, absolute) is placed against the whole hero, the credit being static,
+     and it took every tap on the photograph's pill. The photograph's box is drawn above it: the photograph and the pill
+     take their own taps, and the credit's area answers where the box is not, its own line. The credit itself is not
+     moved (made relative, theme.css's overlay offsets moved it and r76p 4 measured it cut). */
+  .hero.photo:not(.failed) .phbox { z-index: 1; }
   .hero.photo:not(.failed) .cred:hover { color: var(--ink2); text-decoration: underline; }
   .hero.photo:not(.failed) .cred .lic::after, .hero.photo.failed .credkept .lic::after { content: ' · '; }
   .hero.photo.failed .credkept { visibility: hidden; }
