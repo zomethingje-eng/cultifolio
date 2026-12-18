@@ -62,6 +62,8 @@ test('in the sample collection the front page writes no "this device has plants"
   await expect(page.getByRole('heading', { name: 'You grow' })).toBeVisible({ timeout: 20_000 }); // the front page read the sample as a grower's
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   expect(await page.evaluate(() => localStorage.getItem('cultifolio.hasMine'))).toBeNull();
+  // Round 318: nor the counts the example's twelve plants would give (My plants' two columns, the growers page's list).
+  expect(await page.evaluate(() => [localStorage.getItem('cultifolio.plants2'), localStorage.getItem('cultifolio.growingN')])).toEqual([null, null]);
   // Leave loads the front page afresh (`location.href`) from the front page: the URL matches before that load has run, so
   // the test waits for the load itself; reading storage while it ran destroyed the context in the full run (round
   // sixty-two second pass; the harness's full run).

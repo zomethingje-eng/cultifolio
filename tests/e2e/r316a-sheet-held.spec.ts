@@ -511,6 +511,32 @@ test('r316b 15: a grower\'s own photograph the device no longer holds says so in
   }
 });
 
+test('r316b 18: the words of a photograph not here and the reason in the empty reference room, side by side at 390 px (reviewer reply 38, 1) @phone', async ({ page }, info) => {
+  // Round 318: the reviewer read "Your photograph is not on this device" as much smaller than the reason in the empty
+  // reference room. His two pictures were taken at different scales (the first in the chromium project at 1x, the second in
+  // phone at 3x); here both rooms are read in one project, their computed sizes compared, and pictured alike.
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/settings'); await ready(page);
+  await page.check('#pref-refphotos');
+  await page.locator('html[data-collection=open]').waitFor({ state: 'attached', timeout: 20_000 });
+  const PHOTO: Row[] = Object.entries({ acc: 'p1', d: '2026-12-01', w: 1200, h: 900, bytes: 60_000 }).map(([k, v]) => ['photo', 'ph-gone18', k, v] as Row);
+  await inject(page, [...SPACE, ...WITH, ...NONE, ...PHOTO], Date.now() - 86_400_000, 'r316bbbbbbbbb018'); // 2026-0002 (NONE): the reference room's reason
+  const read = (sel: string) => page.locator(sel).evaluate((e) => { const c = getComputedStyle(e); return { size: c.fontSize, weight: c.fontWeight, family: c.fontFamily.split(',')[0], colour: c.color }; });
+  await page.goto('/plants/2026-0001'); await ready(page);
+  await expect(page.locator('.heroimg [data-photo-gone]')).toBeVisible({ timeout: 20_000 });
+  await page.waitForLoadState('networkidle'); await frames(page);
+  const gone = await read('.heroimg [data-photo-gone]');
+  await page.locator('.heroimg').screenshot({ path: info.outputPath('r318-photograph-not-here-room-390.png') });
+  await page.goto('/plants/2026-0002'); await ready(page);
+  await expect(page.locator('#hero-kept .keptline')).toBeVisible({ timeout: 20_000 });
+  await page.waitForLoadState('networkidle'); await frames(page);
+  const reason = await read('#hero-kept .keptline');
+  await page.locator('#hero-kept').screenshot({ path: info.outputPath('r318-reference-room-reason-390.png') });
+  info.annotations.push({ type: 'sizes', description: `not here ${JSON.stringify(gone)}; reason ${JSON.stringify(reason)}` });
+  expect(gone.size, 'the two texts\' size').toBe(reason.size);
+});
+
 test('r316b 16: a copy the device holds but cannot open says it could not be read, in the same room (390 px)', async ({ page }) => {
   // On a116bdb2 the vault's read threw, PhotoImg's promise was left unhandled, and the room waited for good.
   test.setTimeout(90_000);

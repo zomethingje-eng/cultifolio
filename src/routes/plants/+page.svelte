@@ -467,7 +467,7 @@
 <!-- The sentence only while there is nothing yet (round 183; the review hand-off's 76.12): once there are plants, the list says it. -->
 <!-- Round 274 (UX-5 6.1, board 29): the count under the title on a phone, growing, spaces and batches; the first visit's
      lead kept on a phone too, and its own "Add your first plant" in place of the head's button. -->
-<div class="mp" class:side>
+<div class="mp" class:side class:held={!opened}>
 <div class="mpside">
 <PageHead compact countRow keepSub={firstVisit} title="My plants" sub={opened && collection.accessions.length ? undefined : FIRST_LEAD} count={!opened || !collection.accessions.length ? undefined : headCount}>
   <!-- Round 256 (the UX hand-off's 93.10): shown at every width, as New space and New batch are; the top bar's bare "+"
@@ -867,6 +867,13 @@
     .mp.side { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 0 40px; align-items: start; }
     .mp.side .sidenav { display: block; }
     .mp.side .plantstools :global(.showrow), .mp.side #plants-space { display: none; }
+    /* Round 318 (the layout-shift audit's second pass): until the collection opens, the two columns are drawn from the first
+       paint where the device's hint says it holds two plants or more (app.html, html[data-plants2], written by the layout
+       beside its other hints), so the head's "Add a plant" and menu are drawn in the left column they stay in, not across
+       the row and then moved 919 px left and 48 px down. A wrong hint ends in the right layout once the collection opens:
+       one way the move is today's, reversed; the other, today's. No hint draws as before. */
+    :global(html[data-plants2]) .mp.held { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 0 40px; align-items: start; }
+    :global(html[data-plants2]) .mp.held > .mpside, :global(html[data-plants2]) .mp.held > .mpmain { display: block; min-width: 0; }
     .sidenav .k { margin: 18px 0 6px; }
     .sidenav ul { list-style: none; margin: 0; padding: 0; }
     .sidenav button, .sidenav a { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 36px; padding: 4px 8px; border: 0; border-radius: var(--r-sm); background: none; color: var(--ink2); font: inherit; font-size: var(--fs-md); text-align: start; text-decoration: none; cursor: pointer; }

@@ -27,6 +27,17 @@
   /** The reader's growing plants, read on this device; the first eight by number. */
   const mine = $derived(mounted && collection.ready ? collection.accessions.filter((a) => a.status === 'growing').slice(0, 8) : []);
   const more = $derived(mounted && collection.ready ? Math.max(0, collection.accessions.filter((a) => a.status === 'growing').length - 8) : 0);
+  // Round 318 (reviewer reply 39, 4; the owner's yes): the device's count of growing plants, read before the first paint
+  // (app.html, html[data-growing-n], 1 to 9, 9 for more than eight), holds the list's room until the collection opens, so
+  // nothing under it moves when it comes. A device with no count holds the room of the line said when it has none. The
+  // room gives way, by rule, to the page's ordinary words: at once where the collection is sealed until the passcode
+  // (app.html, html[data-sealed]: the room held is then that line's, as the page says it under the lock today) or the
+  // browser refused its storage (collection.failed); and where the collection has not opened by OPEN_CEILING_MS.
+  const OPEN_CEILING_MS = 1000; // from the measure (docs/REVIEW-ROUND-318.md, 6): page start to open at most 280 ms in WebKit, 165 ms in Chromium at CPU x4
+  const hinted = typeof document !== 'undefined' && !!document.documentElement.dataset.growingN && !document.documentElement.dataset.sealed;
+  let pastCeiling = $state(false);
+  onMount(() => { const t = setTimeout(() => (pastCeiling = true), OPEN_CEILING_MS); return () => clearTimeout(t); });
+  const held = $derived(!mounted || (hinted && !collection.ready && !collection.failed && !pastCeiling));
   const hasKey = $derived(mounted && collection.ready && !!collection.grower?.key);
   let spName = $state('');
   let spMsg = $state('');
@@ -47,7 +58,18 @@
 
 <SiteHead title="Growers" path="/growers" description="Growers who post on Cultifolio, each with the reports and guides they signed and dated. A grower's words are their own." />
 {#snippet mineList()}
-  {#if mine.length}
+  {#if held}
+    <!-- The room only: hidden and out of the reading order; CSS shows as many rows as the device's count says. Its lines
+         are the drawn lines, links and all (inert, out of the tab order), so each stands as high as the one it holds room for;
+         but the name is upright: the room is drawn before the italic face has come, and WebKit's stand-in italic stood each row
+         25.5 px against the drawn 24 (r318b 12, 3 px over two rows, 18 December). -->
+    <div class="mineheld" aria-hidden="true" inert>
+      <p class="small hlead">From one of your plants: built from its record, and you choose what goes in.</p>
+      <ul class="mine small">{#each [1, 2, 3, 4, 5, 6, 7, 8] as k (k)}<li><span class="accno">2026-0000</span> <span>Genus species</span> · <a href="/plants" tabindex="-1">Write a report</a></li>{/each}</ul>
+      <p class="small faint hmore">And 9 more in <a href="/plants" tabindex="-1">My plants</a>: open one and choose Write a grower's report.</p>
+      <p class="small hnone">No plant in your record on this device. A report from your own plant's record takes a few minutes: <a href="/plants/new" tabindex="-1">add one</a>, or write from memory.</p>
+    </div>
+  {:else if mine.length}
     <p class="small">From one of your plants: built from its record, and you choose what goes in.</p>
     <ul class="mine small" id="growers-mine">{#each mine as p (p.id)}<li><span class="accno">{accNo(p)}</span> <i>{p.taxonName}</i> · <a href="/plants/{encodeURIComponent(p.id)}/report">Write a report</a></li>{/each}</ul>
     {#if more}<p class="small faint">And {more} more in <a href="/plants">My plants</a>: open one and choose Write a grower's report.</p>{/if}
@@ -148,6 +170,24 @@
   .links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
   .mine { padding-left: 1.1em; }
   .mine li { margin: 4px 0; }
+  /* Round 318: the held room, as many rows as html[data-growing-n] says (9: eight rows and the "more" line, as the page caps
+     its list); with no count, the room of the line said for none. */
+  .mineheld { visibility: hidden; }
+  .mineheld .hlead, .mineheld li, .mineheld .hmore, .mineheld ul { display: none; } /* the list too: empty, its margins stood 7 px off the line said for none (r318b 16, 17) */
+  :global(html[data-growing-n]:not([data-sealed])) .mineheld ul { display: block; }
+  :global(html:not([data-growing-n])) .mineheld .hnone, :global(html[data-sealed]) .mineheld .hnone { display: block; }
+  :global(html[data-growing-n]:not([data-sealed])) .mineheld .hnone { display: none; }
+  :global(html[data-growing-n]:not([data-sealed])) .mineheld .hlead { display: block; }
+  :global(html[data-growing-n='1']:not([data-sealed])) .mineheld li:nth-child(-n+1),
+  :global(html[data-growing-n='2']:not([data-sealed])) .mineheld li:nth-child(-n+2),
+  :global(html[data-growing-n='3']:not([data-sealed])) .mineheld li:nth-child(-n+3),
+  :global(html[data-growing-n='4']:not([data-sealed])) .mineheld li:nth-child(-n+4),
+  :global(html[data-growing-n='5']:not([data-sealed])) .mineheld li:nth-child(-n+5),
+  :global(html[data-growing-n='6']:not([data-sealed])) .mineheld li:nth-child(-n+6),
+  :global(html[data-growing-n='7']:not([data-sealed])) .mineheld li:nth-child(-n+7),
+  :global(html[data-growing-n='8']:not([data-sealed])) .mineheld li,
+  :global(html[data-growing-n='9']:not([data-sealed])) .mineheld li { display: list-item; }
+  :global(html[data-growing-n='9']:not([data-sealed])) .mineheld .hmore { display: block; }
   .frommem { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; margin: 8px 0; }
   .frommem .field { flex: 1 1 16rem; }
   .frommem .btn { min-height: var(--tap); }

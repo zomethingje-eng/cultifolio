@@ -23,7 +23,12 @@ export const backupReminder = $state({
    * What the vault holds since the last backup (round 177; 70.1): read by GrowLayer on each page and after a write, for
    * My plants' and Today's line. Undefined until read.
    */
-  since: undefined as Since | undefined
+  since: undefined as Since | undefined,
+  /**
+   * The read of `since` failed on this load (round 318): GrowLayer's read ended with no answer, so `since` stays as it was.
+   * Today holds its sections for that read, and a failure ends the hold as an answer does. Nothing else reads this.
+   */
+  sinceFailed: false
 });
 
 const NUDGE_HIDDEN = 'cultifolio.backupNudgeHidden';

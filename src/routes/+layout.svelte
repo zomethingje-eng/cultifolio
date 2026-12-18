@@ -609,6 +609,16 @@
       const growing = collection.accessions.some((a) => a.status === 'growing');
       if (growing) localStorage.setItem('cultifolio.growing', '1');
       else localStorage.removeItem('cultifolio.growing');
+      // Round 318: two plants or more, read before the first paint (app.html, html[data-plants2]) so My plants draws its two
+      // columns from the first paint; cleared here once the collection holds fewer.
+      if (collection.accessions.length >= 2) localStorage.setItem('cultifolio.plants2', '1');
+      else localStorage.removeItem('cultifolio.plants2');
+      // Round 318 (reviewer reply 39, 4): how many plants are growing, 1 to 9 (9 for more than eight, as the growers page
+      // lists eight and says how many more), read before the first paint (app.html, html[data-growing-n]) so the growers
+      // page holds its list's room; cleared here once none grows.
+      const growingN = collection.accessions.filter((a) => a.status === 'growing').length;
+      if (growingN) localStorage.setItem('cultifolio.growingN', String(Math.min(growingN, 9)));
+      else localStorage.removeItem('cultifolio.growingN');
       // Round 280: whether the header draws Sync, for app.html to hold its room before the first paint (html[data-sync-link]).
       if (sync.configured || collection.recordCount > 0) localStorage.setItem('cultifolio.syncLink', '1');
       else localStorage.removeItem('cultifolio.syncLink');
@@ -963,7 +973,11 @@
   .menubtn:hover { text-decoration: underline; text-underline-offset: 3px; color: var(--hov); }
   .menubtn[aria-expanded='true'] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
   /* On a phone the tab bar's More is the menu; where the tab bar steps away (short windows), the bar's own. */
-  @media (max-width: 700px) and (min-height: 481px) { .menubtn { display: none; } }
+  /* Round 318 (the audit's second pass): and so is the bar's disclosure that stands for it until the page starts. Its
+     summary (summary.menubtn, below) outranked the rule above, so the server's page drew More in the bar at 37 px, and the
+     search icon moved 44 px right when the started page hid it. The tab bar's own disclosure (.tabdet) is the menu
+     there without scripts. */
+  @media (max-width: 700px) and (min-height: 481px) { .menubtn, .bardet { display: none; } }
   .iconbtn { border: 1px solid transparent; background: none; color: var(--ink2); font: inherit; font-size: var(--fs-base); font-weight: 600; padding: 4px 8px; border-radius: var(--r); line-height: 1.2; min-width: max(40px, var(--tap)); min-height: max(40px, var(--tap)); display: inline-flex; align-items: center; justify-content: center; text-align: center; }
   .iconbtn:hover { background: var(--sunk); color: var(--ink); text-decoration: none; }
   /* Round 214: More as a native disclosure until the page starts, drawn as the button it becomes. */
@@ -989,7 +1003,16 @@
   #menu .menuhead { display: none; align-items: center; justify-content: space-between; padding: 0 4px 4px 16px; }
   #menu hr, .menu-early hr { border: 0; border-top: 1px solid var(--rule); margin: 6px 0; }
   @media (max-width: 700px) { #menu, .menu-early { top: 0; left: 0; right: auto; bottom: 0; max-height: none; width: min(78vw, 300px); border-radius: 0; border-width: 0 1px 0 0; padding-top: max(8px, env(safe-area-inset-top)); overflow-y: auto; } #menu .menuhead { display: flex; } }
+  /* Round 318 (the audit's second pass): main holds its first block's top margin (flow-root), where the margin fell
+     through main and set main's own top. A page drawn on the device changes its first block as it starts (My plants, a
+     space), so main's box moved 14 to 22 px and the browser counted main's whole area as a shift (My plants 0.3355 at
+     1280); the content was new, so a reader saw a page drawn, not a jump. Content stays where it was: only main's box
+     now starts under the bar. Its bottom padding already kept a last margin from the footer. The flow root is set with no
+     specificity (:where), so a page that makes main a grid (the front page, *:has(> section.frontpitch)) wins whatever
+     order the two stylesheets load in: at equal weight the layout's later sheet won, and the hero card fell under the
+     pitch (r271b 1, 18 December). */
   main { padding-block: 0 3rem; max-width: var(--maxw); }
+  :global(:where(main)) { display: flow-root; }
   footer.credits { border-top: 1px solid var(--rule); margin: 44px auto 0; padding: 18px 0 40px; max-width: var(--maxw); font-size: var(--fs-sm); line-height: 1.6; color: var(--mut); overflow-anchor: none; } /* never a scroll anchor: what goes in above it must not carry the view down with it (round eighty; the phone review's 1) */
   footer.credits .made { font-size: 0.8125rem; max-width: 70ch; }
   footer.credits p:last-child { margin-top: 10px; font-size: var(--fs-xs); }

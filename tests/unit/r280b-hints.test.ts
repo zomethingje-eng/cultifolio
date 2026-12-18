@@ -38,6 +38,23 @@ describe('r280b: the hints before the first paint', () => {
     expect(at('/species/copiapoa', 'aloe-vera copiapoa-cinerea')).toBeUndefined(); // a whole word, not a prefix
     expect(at('/genus/copiapoa-cinerea', 'copiapoa-cinerea')).toBeUndefined();
   });
+  // Round 318: My plants' two columns from the first paint.
+  it('sets data-plants2 where the device says it holds two plants or more, and not from another hint', () => {
+    expect(run({ 'cultifolio.plants2': '1' }).plants2).toBe('1');
+    expect(run({ 'cultifolio.growing': '1', 'cultifolio.hasMine': '1' }).plants2).toBeUndefined();
+  });
+  // Round 318 (reviewer reply 39, 4): the growers page's list held from the first paint by the count of growing plants.
+  it('sets data-growing-n from its own hint, 1 to 9 only', () => {
+    for (const n of ['1', '4', '8', '9']) expect(run({ 'cultifolio.growingN': n }).growingN).toBe(n);
+    for (const bad of ['0', '10', '12', 'x', '', '-1', '3.5']) expect(run({ 'cultifolio.growingN': bad }).growingN, bad).toBeUndefined();
+    expect(run({ 'cultifolio.growing': '1', 'cultifolio.plants2': '1' }).growingN).toBeUndefined();
+  });
+  it('sets data-sealed only where the stored lock says the collection is sealed until the passcode', () => {
+    expect(run({ 'cultifolio.lock': JSON.stringify({ v: 1, salt: 's', hash: 'h', rounds: 1, after: 0, sealed: true }) }).sealed).toBe('1');
+    expect(run({ 'cultifolio.lock': JSON.stringify({ v: 1, salt: 's', hash: 'h', rounds: 1, after: 0 }) }).sealed).toBeUndefined();
+    for (const bad of ['{', 'null', '"sealed"', '[]']) expect(run({ 'cultifolio.lock': bad, 'cultifolio.growingN': '3' }), bad).toMatchObject({ growingN: '3' });
+    expect(run({ 'cultifolio.lock': '{' }).sealed).toBeUndefined();
+  });
   it('neither without its hint', () => {
     const d = run({ 'cultifolio.growing': '1' });
     expect(d.syncLink).toBeUndefined();

@@ -62,8 +62,11 @@ test('r225b 3: three A4 sizes, as on Letter: L7163 holds 14 a sheet and L7651 65
     await page.locator('#lb-skip').blur();
     const pg = page.locator('.sheets .page').first();
     await expect(pg.locator('.label')).toHaveCount(n);
-    const box = (await pg.boundingBox())!;
-    const last = (await pg.locator('.label').last().boundingBox())!;
+    // The page and its last label read at one moment (round 318, 18 December): read by two calls, a line drawn late above
+    // the sheet (round 311's "Habitat figures: …", 62 px) could land between them, and the label read 4.6 px past a page
+    // read before it moved (1 in 5 on the PC, in every build of main's display; on paper the label stands 57 px inside). The late line's move is
+    // round 332's to mend.
+    const [box, last] = await pg.evaluate((p) => { const r = (e: Element) => { const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, width: b.width, height: b.height }; }; const ls = p.querySelectorAll('.label'); return [r(p), r(ls[ls.length - 1])]; });
     expect(last.x + last.width, k).toBeLessThanOrEqual(box.x + box.width + 0.5);
     expect(last.y + last.height, k).toBeLessThanOrEqual(box.y + box.height + 0.5);
   }

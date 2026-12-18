@@ -48,6 +48,7 @@
   import ExampleOffer from '$lib/ui/grow/ExampleOffer.svelte';
   import { addLeavesExample, example } from '$lib/ui/grow/example.svelte';
   import { frame } from '$lib/ui/frame.svelte';
+  import { backupReminder } from '$lib/ui/backup-reminder.svelte';
   import { onDestroy } from 'svelte';
   import TownSearch from '$lib/ui/TownSearch.svelte';
   import { LOCATION_WHY } from '$lib/weather/place';
@@ -118,11 +119,29 @@
   let sheetsSettled = $state(false);
   /** The sheets have answered once: the stops are drawn from then on, and a later re-read (a watering changed what is due) only holds the buttons, so a stop never vanishes under focus (round sixty-one). */
   let sheetsOnce = $state(false);
+  /**
+   * Round 318 (the layout-shift audit's second pass): day one's list (DayOne) is drawn once the last backup's reading
+   * (`backupReminder.since`, read by GrowLayer after the collection opens) is in, and it stands under the stops; drawn after
+   * "How Today decides" and the frost watch, it pushed them down 157 px at 390. Those two (and the footer) now wait for that
+   * reading as well, to a ceiling (SINCE_CEILING_MS, measured: see docs/REVIEW-ROUND-318.md). A reading that fails ends the
+   * wait as an answer does (`sinceFailed`), so the frost watch is never held by it. Where the ceiling comes first, day one's
+   * list is drawn at the page's foot for that visit, where its arrival moves nothing above it.
+   */
+  const SINCE_CEILING_MS = 600; // measured: at most 388 ms in 40 loads, 421 plants at CPU x4 (docs/REVIEW-ROUND-318.md)
+  let dayOneAt = $state<'inline' | 'foot' | null>(null);
+  $effect(() => {
+    if (dayOneAt || !collection.ready || !growing.length) return;
+    if (backupReminder.since !== undefined || backupReminder.sinceFailed) { dayOneAt = 'inline'; return; }
+    const t = setTimeout(() => { if (!dayOneAt) dayOneAt = 'foot'; }, SINCE_CEILING_MS);
+    return () => clearTimeout(t);
+  });
+  /** The sections under the stops wait for day one's place: decided, or no plant growing (no list to draw). */
+  const dayOnePlaced = $derived(!growing.length || dayOneAt !== null);
   // The footer waits until the stops and the sections under them are drawn (round eighty-four; P2): under "Reading the
   // species sheets…" it stood in view, and the stops pushed it off.
   const releaseFooter = frame.hold();
   onDestroy(releaseFooter);
-  $effect(() => { if (collection.ready && (!growing.length || sheetsOnce) && !example.entering && !(example.seeding && !growing.length)) releaseFooter(); });
+  $effect(() => { if (collection.ready && (!growing.length || sheetsOnce) && dayOnePlaced && !example.entering && !(example.seeding && !growing.length)) releaseFooter(); });
   /** The species whose sheets were asked for and answered: a watering that only shrinks what is due asks again for nothing, so the stops' buttons do not wait on every tap (round sixty-one). A request that failed leaves its species unasked, so the next look, or "Check again", asks again (round sixty-two; the outside review's A6). */
   let sheetsAsked = new Set<string>();
   /**
@@ -544,7 +563,7 @@
       <p class="small" id="nothing"><b>All caught up.</b> Nothing is past a watering rhythm you set.{#if nextDue}{' '}The next to come due is <a href={plantHref(nextDue.a)}>{accNo(nextDue.a)} {plantLabel(nextDue.a)}</a>, in {nextDue.days === 1 ? '1 day' : `${nextDue.days} days`}.{/if}</p>
       {#if firstWeeks}
         <!-- A new collection is quiet for its first weeks: say what will appear here and when, and how to start the count sooner (round sixty; the grower review, 6). -->
-        <p class="small muted" id="first-weeks">No watering is recorded yet, so each plant is counted from the day it was added. Cultifolio sets no watering rhythm. Once a rhythm you set on a space or a plant has passed, the plant shows here to look at, with a tick and Done. So does a plant missed at a stock check. To start the count, press Water on a plant's page, or give "Last watered" when you add plants.</p>{#if !PAGE_IN_DEMO}<DayOne />{/if}
+        <p class="small muted" id="first-weeks">No watering is recorded yet, so each plant is counted from the day it was added. Cultifolio sets no watering rhythm. Once a rhythm you set on a space or a plant has passed, the plant shows here to look at, with a tick and Done. So does a plant missed at a stock check. To start the count, press Water on a plant's page, or give "Last watered" when you add plants.</p>{#if !PAGE_IN_DEMO}{#if dayOneAt === 'inline'}<DayOne />{/if}{/if}
       {/if}
     {:else}
       <!-- Round 120 (MYPLANTS 28): spaces, not a list of plants. One line of how many have something to look at; each space
@@ -611,11 +630,11 @@
       {#if !todo}
         <p class="small" id="nothing"><b>All caught up.</b> Nothing is past a watering rhythm you set.{#if nextDue}{' '}The next to come due is <a href={plantHref(nextDue.a)}>{accNo(nextDue.a)} {plantLabel(nextDue.a)}</a>, in {nextDue.days === 1 ? '1 day' : `${nextDue.days} days`}.{/if}</p>
         {#if firstWeeks}
-          <p class="small muted" id="first-weeks">No watering is recorded yet, so each plant is counted from the day it was added. Cultifolio sets no watering rhythm. Once a rhythm you set on a space or a plant has passed, the plant shows here to look at, with a tick and Done. So does a plant missed at a stock check. To start the count, press Water on a plant's page, or give "Last watered" when you add plants.</p>{#if !PAGE_IN_DEMO}<DayOne />{/if}
+          <p class="small muted" id="first-weeks">No watering is recorded yet, so each plant is counted from the day it was added. Cultifolio sets no watering rhythm. Once a rhythm you set on a space or a plant has passed, the plant shows here to look at, with a tick and Done. So does a plant missed at a stock check. To start the count, press Water on a plant's page, or give "Last watered" when you add plants.</p>{#if !PAGE_IN_DEMO}{#if dayOneAt === 'inline'}<DayOne />{/if}{/if}
         {/if}
       {/if}
     {/if}
-    {#if collection.ready && growing.length && sheetsOnce}
+    {#if collection.ready && growing.length && sheetsOnce && dayOnePlaced}
       <!-- The method, one tap away rather than before the first plant (round sixty; the grower review, §3). -->
       <details class="why howdecides" id="how-today">
         <summary>How Today decides</summary>
@@ -638,7 +657,7 @@
   <!-- The frost watch and "Also today" wait for the collection, as the footer does: drawn under "Opening the collection…",
        they were pushed off the screen by the stops, a shift of 0.15 on a phone (round sixty-one; the accessibility review, 5). -->
   <!-- Nor while the page is on its way into the example, or the example is being set out: the empty page's sections would be drawn and gone (round sixty-three, V2). -->
-  {#if collection.ready && (!growing.length || sheetsOnce) && !example.entering && !(example.seeding && !growing.length)}
+  {#if collection.ready && (!growing.length || sheetsOnce) && dayOnePlaced && !example.entering && !(example.seeding && !growing.length)}
   <!-- Round 120 (MYPLANTS 28): frost first when the watch has something to say (the grid's order). -->
   <section id="frost" aria-labelledby="frost-h" class:first={!!data && data.risk.level !== 'none'}>
     <div class="secrule"><h2 id="frost-h">Frost watch</h2><div class="line"></div></div>
@@ -719,6 +738,8 @@
     <Today where="today" />
     <CalendarExport />
   </section>
+  <!-- Round 318: day one's list at the foot, for a visit where the backup's reading came after the ceiling. -->
+  {#if dayOneAt === 'foot'}<div class="dayonefoot"><DayOne /></div>{/if}
   {/if}
 </div>
 
@@ -732,6 +753,8 @@
   #frost.first { order: 1; }
   .page > :global(#habitat-months) { order: 4; }
   #rest { order: 5; }
+  .dayonefoot { order: 6; }
+  .dayonefoot:empty { display: none; }
   section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
   section.waiting { min-height: 80vh; align-content: start; }
   section.waiting .secrule { visibility: hidden; }

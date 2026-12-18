@@ -310,7 +310,9 @@ test('r82u 14: compare\'s photographs failing after its columns are drawn again 
   }
   await goneQuiet(page); // a negative, read once the page has gone quiet (helpers/settled.ts): an error would follow the photographs' arrival
   expect(errors).toEqual([]); // base: ["n is not a function"] in Chromium's build
-  await expect(page.locator('.head .cred')).toHaveCount(0);
+  // Round 318: the credit's room is kept, hidden and out of the keyboard's and a screen reader's reach; no link is left.
+  await expect(page.locator('.head a.cred')).toHaveCount(0);
+  for (const c of await page.locator('.head .cred').all()) await expect(c).toBeHidden();
 });
 
 test('r82u 15: the pages changed are no wider than a phone at 320, 375 and 430 px', async ({ page }) => {

@@ -90,7 +90,7 @@
     if (!collection.ready || n < 1 || PAGE_IN_DEMO) return; // from the first plant: the browser's answer reads it too
     hidden = nudgeHidden();
     // The last backup and what changed since, together (round 177; 70.1): the line says what a backup now would add.
-    void readSince((ms) => collection.photosSince(ms)).then((x) => { backupReminder.since = x; lastBackup = x.last; }, () => (lastBackup = null));
+    void readSince((ms) => collection.photosSince(ms)).then((x) => { backupReminder.since = x; lastBackup = x.last; }, () => { lastBackup = null; backupReminder.sinceFailed = true; }); // round 318: a failure ends Today's hold
   });
   // The cold-night bar only where a growing plant is not known to be indoors (round 179; the review hand-off's 74.2): in a
   // space that is not indoors, or in none. The example's collection says nothing about the grower's.

@@ -231,7 +231,10 @@
         <div class="cell" role="columnheader">
           <!-- A photograph that failed, or none on file, is said in the box with the name, as the tiles say it, never a blank slab (the merge, round eighty-five; review-w W11). -->
           <div class="hero">{#if c.hero && shownImg[c.d.key] !== 'fail'}<img src={phoneImgUrl(c.hero.thumb ?? c.hero.url)} alt="{c.d.name.scientific}; photograph {shownAttribution(c.hero)}" loading="eager" fetchpriority={ci === 0 ? 'high' : undefined} class:ready={shownImg[c.d.key] === 'ok'} use:loaded={String(c.d.key)} />{:else}<Placeholder name={c.d.name.scientific} family={c.d.name.family ?? ''} caption={c.hero ? 'photograph did not load' : 'no open photograph on file'} />{/if}</div>
-          {#if c.hero && shownImg[c.d.key] !== 'fail'}<a class="cred" href={c.hero.page ?? c.hero.url} rel="noopener">{creditOf(c.hero)}</a>{/if}
+          <!-- Round 318 (the audit's second pass; r67v V10's class, mended by round 309 on the front page): a photograph that
+               fails after the first paint keeps its credit's room, hidden and kept from a screen reader and the keyboard, so
+               the rows under it no longer rise (23 px at 1280, 41 at 390). -->
+          {#if c.hero && shownImg[c.d.key] !== 'fail'}<a class="cred" href={c.hero.page ?? c.hero.url} rel="noopener">{creditOf(c.hero)}</a>{:else if c.hero}<span class="cred gone" aria-hidden="true">{creditOf(c.hero)}</span>{/if}
           <a class="nm" href="/species/{c.d.slug}"><SpeciesName name={c.d.name.scientific} /></a>
           <!-- The first two regions and how many more, as the species page's line under the name says them (round eighty-two; the independent review's 20). -->
           <div class="fam">{c.d.name.family ?? ''}{c.d.distribution.native.length ? ' · ' + c.d.distribution.native.slice(0, 2).map((r) => unitName(r.name)).join(', ') + (c.d.distribution.native.length > 2 ? ` +${c.d.distribution.native.length - 2}` : '') + asCultigenWords(cultigenOf((c.d.distribution as { kew?: { area?: string } }).kew?.area)) : ''}</div>
@@ -341,6 +344,7 @@
   .head img { visibility: hidden; }
   .head img.ready { visibility: visible; }
   .head .cred { display: block; padding: 4px 14px 0; font-size: var(--fs-xs); color: var(--ink3); overflow-wrap: anywhere; }
+  .head .cred.gone { visibility: hidden; }
   .pinnames { position: sticky; top: var(--bar-h, 53px); z-index: 30; height: 0; overflow-x: clip; overflow-y: visible; pointer-events: none; } /* clipped sideways: unclipped, the moved row widened the page on a phone */
   .pinnames .pinrow { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 12px; background: var(--bg); border-bottom: 1px solid var(--rule); padding: 6px 0; opacity: 0; transition: opacity 0.15s; }
   .pinnames.on .pinrow { opacity: 1; }
