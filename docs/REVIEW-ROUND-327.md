@@ -151,8 +151,17 @@ from `offlineBuild` on this round's build, is in "Checked".
 - **The 323a commits** (the read's name carries the tally's hash; a read is never written over), which the
   mapped-rock session carries in round 323 and are not in this branch: `r291a` 27 of 27 on round-323a (08:01 UTC).
 
-What has not been checked here: GitHub's gate on the pushed commit (the gate of record), and the real corpus's
-pages in a served build with a list read in the bucket, which waits for the first card's round.
+- **GitHub's first gate (a5168708, run 50261191934): not a pass, by one retry-pass.** The checks run passed, and 15
+  of the gate's 16 jobs. In chromium 1/4, `r207b 1` (the collection's own fields) ran out of its 30 s before its
+  first Add's wait could end and passed on the retry; the other 335 tests of the shard passed. The cause is not
+  found. It is taken as a second sighting of the runner fault of 17 December (docs/GATE-FAILURES.md, with the
+  grounds): over 20 s gone before the Add, the shard's own time normal, and this round changing nothing the test
+  reads. On the PC, on a5168708, the test passed 20 times of 20 in Chromium at the gate's two workers with no
+  retries (09:38 UTC, 1.1 min). The mend for that fault is round 330. This commit adds the row and is pushed once
+  more; nothing but the two docs changes.
+
+What has not been checked here: the second gate on GitHub (the gate of record), and the real corpus's pages in a
+served build with a list read in the bucket, which waits for the first card's round.
 
 ## Not yet
 
