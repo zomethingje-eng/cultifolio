@@ -4,8 +4,9 @@
 (the footer at 390 and 1,280 px, before and after, and every new phrase: "may board"), reply 41 (Kew's row) and reply
 42 (Kew's licence). The licence is the owner's decision of 18 December 2026 (rule 4).
 
-The branch stands on round 323 (327f4c55, its record). Its commits are DATA-1's commit for the lists' side (the list
-cards' rows, its own message), then this round's.
+The branch stands on main 463f080c (the third train of 18 December, round 315 aboard); it was written on round 323
+(327f4c55) and rebased. Its commits are this round's, DATA-1's commit for the lists' side (the list cards' rows, its own
+message), and one over round 315 with DATA-1's six list files as DATA-1 settled them.
 
 ## What a reader sees
 
@@ -175,4 +176,25 @@ December at 14:55 UTC (09:55 Eastern).
 
 ## Checked
 
-(Filled in as the runs finish.)
+On 18 December 2026, under the PC lease, at the gate's workers (PW_WORKERS=2, PW_WEBKIT_WORKERS=1,
+PW_FIREFOX_WORKERS=1), on the tree rebased onto main 463f080c (round 315 aboard), one build (`npm run build`; the service worker caches 262 build files at install).
+
+- **The round's specs, 34 files**: the 33 that open the footer, /about, /about/data, /about/how, /changes or a page
+  this round adds to, with BUDGET_SPECS, and r315b (round 315's cold section, which meets the lists' rows):
+  - Chromium and phone: 322 passed, 1 skipped (its own skip).
+  - Firefox: 197 passed, 3 skipped.
+  - WebKit and phone-WebKit: 300 passed, 3 skipped.
+- **The other specs that open a species page or the front page, 105 files**, Chromium and phone, in two parts:
+  - Part 1: 373 passed, 2 skipped, 1 failed. The failure is r208b 8 at 1,280 px in Chromium: "no JavaScript 99.34375,
+    with it 120.734375", 21.4 px. This is docs/GATE-FAILURES.md's LATE DRAW row of round 271 (r208b 8, 1,280 px; with
+    scripts off, the browser's own jump to a letter on /?by=genus lands about 22 px lower; on main, round 270's own
+    build failed it 6 of 10 on the PC). This round does not change the front page; the footer is below the letters.
+    Not rerun.
+  - Part 2: 533 passed, 1 skipped.
+- **Before the rebase** (39b9394e, on round 323): svelte-check 0 errors; the unit suite 9,972 passed, 12 skipped, in
+  905 files; the house rules passed.
+- **After the rebase**, each alone: r333a 12, r333b 5, r291b 23, r297b 66, r291a 28, r297d 11, r305a 12, r87p 71, r298a
+  32, r327a 7, r102b 5, all passed. Two failed first and were mended in the commit over round 315: r87p (the order of
+  /changes) and r327a 3 (round 315 asked that /about/data has no row with no read; with this round each shown card
+  has a row, unread, so it asks that no row is read). DATA-1 read the r327a change.
+- **svelte-check, the unit suite and the house rules on the tip**: run from PowerShell under the lease before the push, and again by the pre-push hook.
