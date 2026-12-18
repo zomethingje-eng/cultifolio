@@ -171,3 +171,28 @@ Not shown:
 - (Since shown: the lines stand without this round. DATA-1's run on round 327's build, 13:18 UTC, has four, at the same places; see DATA-1's section.)
 - The handler's cost per scroll in Firefox. That goes to round 332 as a measure first (performance marks over a scripted scroll at 390 and 1280), and a mend there if it is above a frame.
 - Whether Chromium and WebKit stop the same script at a context's close. They print no such line, so their silence shows nothing either way.
+
+**On round 323 (327f4c55), the tree that ships (18 December, from 16:25 UTC).** The round was rebased there without a conflict:
+the two rounds share src/lib/dossier/lists.ts and tests/unit/r297d-list-interface.test.ts at different lines. Its tree is
+DATA-1's own rebased copy's (482285d2), with DATA-1's mend of r291a 1 (a build no longer refuses a card shown in `cold`).
+
+- The whole unit suite: 9,963 passed, 12 skipped; one file failed, r311c's teardown ("Hook timed out in 10000ms"), the
+  cause round 329 mended. Round 323 holds no round 329, so that commit is taken here as well (git drops it at assembly
+  as the same patch).
+- The build and the 17 changed and budget specs: Chromium and phone 196 passed, 1 skipped; Firefox 107 passed, 1
+  skipped; WebKit and phone-WebKit 177 passed, 1 skipped. No retries.
+- The specs that open the species page, /changes and /about (176 files, five groups), Chromium and phone: 131; 180
+  passed and 1 flaky; 302; 255; 374 passed; 4 skipped (their own). The flaky one is `r208b 8` at 1,280 px in Chromium,
+  passed on its retry ("no JavaScript 99.40625, with it 121.796875"): GATE-FAILURES' LATE DRAW row of round 271, the
+  same 22 px, a page this round does not touch.
+- Two more commits ride with the push, of no page:
+  - r305c's poll after its second mount, and r243a's first, have 30 s, not Vitest's one second (the PC's smoke tier on
+    e9d11213, 17:13 UTC; GATE-FAILURES' row);
+  - GATE-FAILURES holds r334b's rounding edge as a known case (the reviewer's reply 44).
+
+  The five mounted unit files (r305c, r243a, r268a, r85q-picker, r87s2-integration), each run alone, and the house rules
+  ran before the push (18:36 UTC), each alone: r305c 19, r243a 14, r268a 6, r85q-picker 5 and r87s2-integration 7
+  passed; the house rules with r102b, r84a, r281a and r311c, 74 of 74.
+- The offline install: 262 files against round 334's build (main with one component changed), 262 on the tip; the
+  only differences are 47 chunks renamed by their hash. No file added.
+- svelte-check and the unit suite: in the pre-push hook.
