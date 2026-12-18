@@ -48,12 +48,24 @@ for (const width of [320, 375, 414]) test(`A16f: My plants with 421 plants holds
   const fontsHeld = new Promise<void>((r) => { release = r; });
   // A font request the page gave up meanwhile (its navigation replaced) has nothing to continue: that is not the test's failure.
   await page.route(/\.woff2(\?|$)/, async (route) => { await fontsHeld; await route.continue().catch(() => { /* the request was cancelled by the page */ }); });
+  let where: string | null = null;
   const cdp = await context.newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   try {
     await page.goto('/plants', { waitUntil: 'commit' }); await ready(page);
     await expect(page.locator('a.accrow').first()).toBeVisible({ timeout: 60_000 });
+    // Round 322: the backup line waits on the last backup's read, over every plant's photographs, and the list waits on
+    // it 400 ms at most; the first row can stand with the read still going. The page says when its notices' answers are
+    // in, and where it drew them (`data-notices-read`): waited on here as the list is, not a 5 s timeout (15 of 60 failed
+    // at the gate's workers, 18 December).
+    const notices = page.locator('[data-notices-read]');
+    await notices.waitFor({ state: 'attached', timeout: writeWait(15_000, 50) });
+    where = await notices.getAttribute('data-notices-read');
     await expect(page.locator('#backup-nudge')).toBeVisible();
+    // Where the read missed its 400 ms the line is drawn at the list's foot (round 280), off this screen: the swap below
+    // cannot move the list through it, and the shift reading cannot see the line. The test says which page it read.
+    if (where === 'foot') await expect(page.locator('.keepbelow #backup-nudge')).toHaveCount(1);
+    else await expect(page.locator('.keepbelow #backup-nudge')).toHaveCount(0);
     release();
     // The swap's reflow, and any late one: read once the page has stopped asking for anything and has drawn two frames
     // since (the merge: in place of a 300 ms sleep, outside review A23).
@@ -67,6 +79,7 @@ for (const width of [320, 375, 414]) test(`A16f: My plants with 421 plants holds
   expect(loaded.length, 'the web fonts did arrive').toBeGreaterThan(0);
   const shifts = await page.evaluate(() => (window as unknown as { __cls: Array<{ v: number; src: string[] }> }).__cls);
   const cls = shifts.reduce((a, s) => a + s.v, 0);
-  console.log(`r85u A16f at ${width}: CLS ${cls.toFixed(4)} ${JSON.stringify(shifts)}`);
+  console.log(`r85u A16f at ${width}: the notices drawn ${where === 'foot' ? 'at the list\'s foot (the line\'s own swap off screen)' : 'above the list'}; CLS ${cls.toFixed(4)} ${JSON.stringify(shifts)}`);
+  if (where === 'foot') test.info().annotations.push({ type: 'notices at the foot', description: 'the backup line was drawn under the list: its own reflow was not on screen to be read' });
   expect(cls).toBeLessThan(0.01);
 });

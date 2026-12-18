@@ -495,7 +495,10 @@
   </nav>
 {/if}
 </div>
-<div class="mpmain">
+<!-- Round 322: the page says when the answers its notices read are in (`settled`: the keep line's, the backup line's, sync's and the
+     storage estimate's), and which way the list was drawn: with them above it, or before them, with them at its foot (round 280).
+     A test that reads a notice waits on this, not on a timeout (r85u A16f read the backup line 5 s after the first row). -->
+<div class="mpmain" data-notices-read={settled ? (drawnWith === false ? 'foot' : 'above') : undefined}>
 <CollectionSwitch /><!-- round 121 (MYPLANTS 29): one home, Plants, Spaces, Batches -->
 
 
