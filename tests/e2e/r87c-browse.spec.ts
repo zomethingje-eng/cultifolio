@@ -51,7 +51,8 @@ test('r87c 2: a continent opened and ticked, its parts then ticked with it; a re
   await expect.poll(() => total(page)).toBe(n);
   // The rail is now opened at it: its regions, each ticked with it.
   await expect(page.locator('#bv-rail .line')).toContainText('Southern America');
-  const parts = page.locator('#bv-rail ul.choices').first().locator('input:checked');
+  // Native to's list (round 319: the fixture's index holds the habitat filters, whose choices now come first in the rail).
+  const parts = page.locator('#bv-rail section[aria-labelledby="bv-native"] ul.choices').first().locator('input:checked');
   expect(await parts.count()).toBeGreaterThan(1);
   // In an any-of view, an unticked region's "+N" is how many it adds.
   await page.goto('/browse?r=CLN&in=85');

@@ -597,7 +597,7 @@ test('pages about your own plants ask no outside host for anything unless the re
   const api: string[] = [];
   await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, (r) => { outside.push(new URL(page.url()).pathname + ' -> ' + r.request().url()); r.abort(); });
   page.on('request', (r) => { const u = new URL(r.url()); if (u.pathname.startsWith('/api/')) api.push(u.pathname + u.search); });
-  // Welwitschia: its photograph (…/700/medium.jpg) is what an own page would fetch; the public front page shows it only as a small row thumbnail.
+  // Welwitschia: its photograph (…/800/medium.jpg, round 319: the index the builder writes) is what an own page would fetch; the public front page shows it only as a small row thumbnail.
   await page.goto('/plants/new?species=Welwitschia%20mirabilis&key=5411106'); await ready(page);
   await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   const acc = page.url().split('/').pop()!;
@@ -620,7 +620,7 @@ test('pages about your own plants ask no outside host for anything unless the re
   await expect(page.locator('a.tile', { hasText: 'Welwitschia' }).first()).toContainText('reference photograph off'); // the own tile, without its photograph
   await goneQuiet(page, 500); // a negative, read once the page has asked for nothing for 500 ms (helpers/settled.ts): no request may follow
   expect(outside.filter((u) => !u.startsWith('/ ->'))).toEqual([]); // the plant page and the list asked no outside host for anything
-  expect(outside.filter((u) => u.includes('700/medium'))).toEqual([]); // and the front page fetched nothing about the plant grown (its rows and strip are the public catalogue)
+  expect(outside.filter((u) => u.includes('800/medium'))).toEqual([]); // and the front page fetched nothing about the plant grown (its rows and strip are the public catalogue)
   // after a search (answered by the server, the index never fetched whole) the own tile still shows no photograph
   await page.fill('.searchbar', 'welwit');
   await expect(page.locator('.hitrow')).toHaveCount(1);
@@ -636,14 +636,14 @@ test('pages about your own plants ask no outside host for anything unless the re
   await page.locator('details.rpo summary', { hasText: 'Show the reference’s photographs on your tiles' }).click();
   await expect(page.locator('details.rpo')).toContainText("which so sees which species' photographs you are shown; a Wikimedia Commons photograph not yet copied comes from Commons"); // round 111: the copies
   await page.locator('details.rpo .go', { hasText: 'Show it' }).click();
-  await expect.poll(() => outside.some((u) => u === '/ -> https://img.cultifolio.com/inat/700/medium.jpg'), { timeout: 10000 }).toBe(true); // the tile asked the image host at once (the stub refuses it, so the tile says it did not load)
+  await expect.poll(() => outside.some((u) => u === '/ -> https://img.cultifolio.com/inat/800/medium.jpg'), { timeout: 10000 }).toBe(true); // the tile asked the image host at once (the stub refuses it, so the tile says it did not load)
   await expect(page.locator('a.tile', { hasText: 'Welwitschia' }).first()).toContainText('photograph did not load');
   await page.goto('/settings');
   await ready(page);
   await expect(page.locator('#pref-refphotos')).toBeChecked();
   await page.goto(`/plants/${acc}`);
   // The species' photograph at 500 px, its quality-80 copy since round 239 turned LEAD_PHONE_Q80 on (src/lib/core/img.ts).
-  await expect.poll(() => outside.some((u) => u === `/plants/${acc} -> https://img.cultifolio.com/q80/inat/700/medium.jpg`), { timeout: 10000 }).toBe(true);
+  await expect.poll(() => outside.some((u) => u === `/plants/${acc} -> https://img.cultifolio.com/q80/inat/800/medium.jpg`), { timeout: 10000 }).toBe(true);
   expect(outside.every((u) => u.includes('img.cultifolio.com'))).toBe(true); // the front page's and the plant page's requests, to the site's copies (round 111), and nothing to any other host
   expect(api.some((u) => u.startsWith('/api/dossier') || /welwitschia|5411106/.test(u))).toBe(false); // still no key and no name to this server
 });

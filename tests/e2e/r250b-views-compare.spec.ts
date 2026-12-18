@@ -34,8 +34,9 @@ test('r250b 1: /views lists the views, each named and counted as the browse page
     const n = await li.locator('.n').innerText();
     seen.push({ title: (await a.innerText()).trim(), href: (await a.getAttribute('href'))!, n: /not in this index/.test(n) ? null : Number(n.replace(/[^\d]/g, '')) });
   }
-  // This corpus's index was written before the care groups and the coldest month's night: those views say so.
-  expect(seen.some((v) => v.n === null)).toBe(true);
+  // Round 319: the fixture's index is the builder's, holding the care groups and the coldest month's night, so every view
+  // is counted (the not-held case, "not in this index", is the engine's `absent`, r200a and r202a).
+  expect(seen.some((v) => v.n === null)).toBe(false);
   for (const v of seen) {
     expect(v.href.startsWith('/browse?')).toBe(true);
     if (v.n === null) continue;
