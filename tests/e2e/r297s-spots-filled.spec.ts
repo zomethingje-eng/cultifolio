@@ -98,7 +98,9 @@ for (const width of [390, 1280]) {
       await expect(page.locator('details#lists-asked tbody tr[data-ls="taken"]')).toHaveCount(9);
     });
 
-    test(`r297s 3: the cold line stands in "How cold it gets" where the page draws it, and is said "not shown" where it does not @phone`, async ({ page, request, browser }) => {
+    // Three tests, not one: as one (two requests, two pages opened and read, three more browser contexts) it ran out of
+    // its 30 s in Firefox at both widths while opening the contexts (18 December 2026), and passed in the other four.
+    test(`r297s 3: the cold line is said "not shown" on a page that draws no "How cold it gets" @phone`, async ({ page, request }) => {
       // This page has no habitat climate, so no such section: the soil's figure is drawn nowhere, and the closed list says why.
       const html = await (await request.get(PATH)).text();
       for (const mark of [`id="${COLD}"`, 'spotcold', 'data-fold="s-cold"']) expect(html.includes(mark), mark).toBe(false);
@@ -109,6 +111,9 @@ for (const width of [390, 1280]) {
       await expect(lost).toHaveCount(1);
       await expect(lost).toContainText('Soil, coldest month');
       await expect(lost).toContainText('not shown: this page has no "How cold it gets" section, where it would stand');
+    });
+
+    test(`r297s 3b: the cold line stands in "How cold it gets" where the page draws it @phone`, async ({ page, request }) => {
       // A page with the section: the line is in the HTML as sent, inside the section, after its figures, and its line of the closed list says taken.
       const sent = await (await request.get(COLD_PATH)).text();
       expect(sent).toContain(`id="${COLD}"`);
@@ -124,7 +129,10 @@ for (const width of [390, 1280]) {
       const taken = page.locator('details#lists-asked tbody tr[data-ls="taken"]');
       await expect(taken).toHaveCount(1);
       await expect(taken).toContainText('Soil, coldest month');
-      // In the reader's unit: °C before any script, °F for a reader whose cookie says so.
+    });
+
+    test(`r297s 3c: the cold line in the reader's unit @phone`, async ({ browser }) => {
+      // °C before any script, °F for a reader whose cookie says so.
       for (const [js, cookie, shown, hidden] of [[false, null, '.ls-c', '.ls-f'], [true, null, '.ls-c', '.ls-f'], [true, 'us', '.ls-f', '.ls-c']] as const) {
         const ctx = await browser.newContext({ javaScriptEnabled: js, viewport: { width, height: 900 }, serviceWorkers: 'block' });
         if (cookie) await ctx.addCookies([{ name: 'cultifolio.units', value: cookie, url: test.info().project.use.baseURL ?? 'http://127.0.0.1' }]);
