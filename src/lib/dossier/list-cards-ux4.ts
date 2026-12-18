@@ -60,8 +60,9 @@ const CARDS = [
     // named under the compilation's own generalised class (GENERALIZE).
     id: 'rock-usgs',
     order: 1,
-    asked: { covers: 'its places lie outside the map’s cover, the lower 48 states of the United States' },
-    shown: false,
+    asked: { covers: 'its places lie outside the map’s cover, the lower 48 states of the United States', none: 'fewer than three of its places lie on a mapped unit' },
+    // Round 325: the owner's yes (D108), the third card shown; wording B for a page with fewer than three places on a unit.
+    shown: true,
     set: 'open',
     section: GROUND,
     // Reply 29 (e) as reply 31 changed it: 252 pages of the fill of 17 December have both a USGS and an EGDI line, so

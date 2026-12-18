@@ -518,7 +518,7 @@ describe('r301b 14: round 301b, the five states (the reviewer\'s reply 16, parts
     // entry with a reason the words do not hold: the line says the card's own words for none, or "no entry", and never
     // an unnamed reason.
     expect(listState({ x: 53 }, 'x')).toEqual({ state: 'none', why: 53 });
-    expect(asked({ 'rock-usgs': 53 }).find((l) => l.id === 'rock-usgs')!.says).toBe('no entry');
+    expect(asked({ 'rock-usgs': 53 }).find((l) => l.id === 'rock-usgs')!.says).toBe('no entry: fewer than three of its places lie on a mapped unit'); // round 325: the card's own words (wording B)
     expect(asked({ 'rock-ultramafic': 59 }).find((l) => l.id === 'rock-ultramafic')!.says).toBe('no entry: mapped ultramafic rock under fewer than a tenth of its records');
     for (const n of [53, 59]) expect(asked({ 'rock-usgs': n }).find((l) => l.id === 'rock-usgs')!.says).not.toMatch(/undefined|\d/);
   });
