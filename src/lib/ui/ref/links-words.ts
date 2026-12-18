@@ -4,7 +4,7 @@
  * (`Parents.svelte`). Pure, so each rule is tested without a page.
  */
 import type { Dossier, Flowering, Elsewhere, Parents, Cites } from '$dossier/schema';
-import { notAskedWords } from './source-words';
+import { notAskedWords, dayWords } from './source-words';
 import { FEW_RECORDS, FEW_CELLS } from '$core/few-records';
 import { MON3 } from '$core/months';
 import { yearRain } from '$climate/year-rain';
@@ -170,7 +170,9 @@ export type ElsewhereView = {
   /** What the line says of Wikidata: read (the item and day), not checked, or not asked (and why). */
   wikidata: { state: 'read'; item: string; read: string } | { state: 'not-checked'; item: string; read: string; why: string } | { state: 'not-asked'; why: string };
   /** `byIpni` (round ninety): BHL's page was found in the title IPNI links the name's publication to, BHL's title id. */
-  published: null | { text: string; file?: string; bhl?: string; byIpni?: number };
+  /** `asked` (round 332): the day BHL's resolver was last asked for this citation ("30 November 2026"), where it was asked for
+   *  the citation as it stands; with no `bhl`, BHL was asked and gave no one page. */
+  published: null | { text: string; file?: string; bhl?: string; byIpni?: number; asked?: string };
 };
 
 /** Kew's citation as Kew writes it: the place, its volume and page as given, and the year. */
@@ -201,7 +203,11 @@ export function elsewhereView(d: { ids: { wikidata?: string }; links: Record<str
   // BHL's page only where BHL answered one page for exactly this citation (`bhl.ts`); a citation changed since is not linked.
   const bhl = p?.bhl?.page != null && !('not' in bhlAsk(p)) ? `https://www.biodiversitylibrary.org/page/${p.bhl.page}` : undefined;
   const byIpni = bhl && p?.bhl?.ipni?.title != null && p.bhl.ipni.none == null ? p.bhl.ipni.title : undefined;
-  return { links, wikidata, published: p ? { text: citationText(p), ...(p.file ? { file: p.file } : {}), ...(bhl ? { bhl } : {}), ...(byIpni != null ? { byIpni } : {}) } : null };
+  // Round 332: the day BHL was asked. With a page, the day that page was given; with none, the later of the two asks (the
+  // second, in the title IPNI links, is made after the first). Not for a citation changed since it was asked (`bhlAsk`).
+  const askedIso = p?.bhl && !('not' in bhlAsk(p)) ? (bhl ? p.bhl.read : [p.bhl.read, p.bhl.ipni?.read ?? ''].sort().pop()!) : undefined;
+  const asked = askedIso ? dayWords(askedIso) : undefined;
+  return { links, wikidata, published: p ? { text: citationText(p), ...(p.file ? { file: p.file } : {}), ...(bhl ? { bhl } : {}), ...(byIpni != null ? { byIpni } : {}), ...(asked ? { asked } : {}) } : null };
 }
 
 /* ---------- A hybrid's parents ---------- */
