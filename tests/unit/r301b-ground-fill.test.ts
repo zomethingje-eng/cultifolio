@@ -37,6 +37,8 @@ import { makeClimateProvider } from '../../src/lib/climate/provider';
 import { fillPolygon, type Grid } from '../../scripts/ground/rasterise';
 import { groundLoaded, GROUND_LIST_READERS } from '../../scripts/ground/shards';
 import { GROUND_CARDS } from '../../src/lib/dossier/list-cards-ux4';
+import { continentOf, EGDI_COVER, ULTRAMAFIC_COVER } from '../../src/lib/dossier/ground-covers';
+import { regionOf } from '../../src/lib/browse/tdwg';
 import type { GridSource } from '../../src/lib/climate/source';
 
 const dir = () => mkdtempSync(join(tmpdir(), 'r301b-'));
@@ -229,7 +231,7 @@ describe('r301b 9: the shards\' entries', () => {
     const loaded = groundLoaded(ds, lines, { 'rock-usgs': halves, 'rock-egdi': halves }, [{ key: 'g1' }, { key: 'k2' }, { key: 'g3' }], byWhy);
     const by = Object.fromEntries(loaded.map((l) => [l.id, l]));
     expect(by['soil-temperature'].entries.get('g1')).toBe('median {\u22121.0\u00a0°C|30.2\u00a0°F} across its 5 places · 10th to 90th percentile {\u22123.0 to 2.0\u00a0°C|26.6 to 35.6\u00a0°F}');
-    expect(by['rock-usgs'].entries.get('g1')).toBe('Of its 5 places on the map: limestone under 4. 1 other rock type under the rest\nlimestone under 4 of 5 places');
+    expect(by['rock-usgs'].entries.get('g1')).toBe('Of its 5 places inside the map’s cover: limestone under 4. 1 other rock type under the rest\nlimestone under 4 of 5 places');
     expect(by['rock-egdi'].entries.get('g1')).toBe(20); // every place off the map: not asked, outside
     expect(by['rock-ultramafic'].entries.has('g1')).toBe(false); // read, no record over the floor: nothing drawn
     for (const l of loaded) {
@@ -493,7 +495,7 @@ describe('r301b 14: round 301b, the five states (the reviewer\'s reply 16, parts
     expect(asked({}).find((l) => l.id === 'rock-ultramafic')!.says).toBe('no entry: mapped ultramafic rock under fewer than a tenth of its records');
     // Outside the cover entirely: not asked, in the card's words (part 2), never "no ultramafic rock".
     const out = groundEntries({ key: 'u', hit: { 'rock-ultramafic': { records: 0, hits: 0, rounded: 0, outside: 9 } } }, {});
-    expect(asked(out as Record<string, ListEntry>).find((l) => l.id === 'rock-ultramafic')!.says).toBe('not asked: the map covers the Americas');
+    expect(asked(out as Record<string, ListEntry>).find((l) => l.id === 'rock-ultramafic')!.says).toBe('not asked: its places lie outside the map’s cover, the 96 regions of the Americas listed on the data page');
   });
   it('a map\'s own line, three cases and no fourth (the reviewer\'s reply 26)', () => {
     const usgs = (rock: RockTallyLike) => {
@@ -501,7 +503,7 @@ describe('r301b 14: round 301b, the five states (the reviewer\'s reply 16, parts
       return asked({ 'rock-usgs': e as ListEntry }).find((l) => l.id === 'rock-usgs')!;
     };
     // No place inside the cover: not asked, the map's cover said.
-    expect(usgs({ places: 4, rounded: 0, by: [], notMapped: 0, offMap: 4 })).toMatchObject({ state: 'not-asked', says: 'not asked: the map covers the lower 48 states of the United States' });
+    expect(usgs({ places: 4, rounded: 0, by: [], notMapped: 0, offMap: 4 })).toMatchObject({ state: 'not-asked', says: 'not asked: its places lie outside the map’s cover, the lower 48 states of the United States' });
     // Places inside it, none on a mapped unit (a lake, a gap): the map was asked and had nothing to say.
     expect(usgs({ places: 4, rounded: 0, by: [], notMapped: 3, offMap: 1 })).toMatchObject({ state: 'none', says: 'no entry: none of its places lies on a mapped unit' });
     // Every record rounded: not shown.
@@ -530,5 +532,48 @@ describe('r301b 14: round 301b, the five states (the reviewer\'s reply 16, parts
     // One map covers a place (it has nothing on a unit there): mapped rock is not said not found for want of a map.
     const oneIn = listSpots([{ cards: shown, now, entries: { ...outside, 'rock-usgs': NO_ENTRY.noUnit } }], { lifeform: null, wildPhoto: true }, LIST_SECTIONS_ALL, true);
     expect(oneIn.ground!.foot).toBe('');
+  });
+});
+
+describe('r301b 15: the reviewer\'s reply 29', () => {
+  it('(d) the three maps\' "outside the cover" lines take one form, and the covers they point to are listed', () => {
+    const covers = Object.fromEntries(GROUND_CARDS.map((c) => [c.id, c.asked?.covers]));
+    for (const id of ['rock-usgs', 'rock-egdi', 'rock-ultramafic']) expect(covers[id], id).toMatch(/^its places lie outside the map’s cover, /);
+    expect(covers['rock-usgs']).toBe('its places lie outside the map’s cover, the lower 48 states of the United States');
+    // Reply 31: the site's word for the areas read, no adjective not true of every one; "of the Americas" only as all 96 lie there.
+    expect(covers['rock-egdi']).toBe(`its places lie outside the map’s cover, the ${EGDI_COVER.length} regions listed on the data page`);
+    expect(covers['rock-ultramafic']).toBe('its places lie outside the map’s cover, the 96 regions of the Americas listed on the data page');
+    for (const [c] of ULTRAMAFIC_COVER) expect(['7', '8'], c).toContain(continentOf(c));
+    // The ultramafic list is the fill's own cover file, region for region, with its source map.
+    const file = readFileSync('scripts/ground/ultramafic-cover.txt', 'utf8').split('\n').filter((l) => l.trim() && !l.startsWith('#')).map((l) => l.split('\t'));
+    expect(ULTRAMAFIC_COVER.map((r) => [...r])).toEqual(file.map(([c, m]) => [c, m.replace(/'/g, '’')]));
+    expect(EGDI_COVER.length, 'the EGDI cover is read from the map before this round is committed').toBeGreaterThan(0);
+    for (const c of [...EGDI_COVER, ...ULTRAMAFIC_COVER.map(([c]) => c)]) expect(regionOf(c)?.name, c).toBeTruthy();
+    // On /about/data each list is a closed disclosure under the row, every region by name.
+    const um = GROUND_CARDS[3].terms![0];
+    expect(um.closed).toBe(true);
+    expect(um.rows).toHaveLength(96);
+    expect(um.rows.map(([n]) => n)).toContain(regionOf('CAL')!.label);
+    expect(um.title).toMatch(/The source names its ten source maps, not regions: this site placed .* \(read 17 December 2026\)\.$/);
+    const eg = GROUND_CARDS[2].terms![0];
+    expect(eg.closed).toBe(true);
+    expect(eg.rows).toHaveLength(EGDI_COVER.length);
+    expect(eg.title).toMatch(/^The \d+ regions inside the map’s cover\. The source does not state its cover as a list: this site read .* \(read 18 December 2026\)\.$/);
+    // Each region outside Europe (TDWG's continent 1) is marked so, with its continent.
+    for (const c of EGDI_COVER) expect(eg.rows.find(([n]) => n === regionOf(c)!.label)![1], c).toEqual(continentOf(c) === '1' ? 'in Europe' : expect.stringMatching(/^outside Europe \(.+\)$/));
+    // The list is the cover file's "held" regions, region for region.
+    const held = readFileSync('scripts/ground/egdi-cover.txt', 'utf8').split('\n').filter((l) => l.endsWith('\theld')).map((l) => l.split('\t')[0]);
+    expect([...EGDI_COVER]).toEqual(held);
+    expect(GROUND_CARDS[2].part).toBe('The mapped rock under its places inside the map’s cover');
+    const page = readFileSync('src/routes/about/data/+page.svelte', 'utf8');
+    expect(page).toMatch(/\{#if t\.closed\}\s*<details class="terms-closed"[^>]*><summary>\{t\.title\}<\/summary>/);
+  });
+  it('(e) as reply 31 changed it: the two rock maps\' labels name their map, so a page with both draws two labels', () => {
+    expect(GROUND_CARDS.map((c) => c.label)).toEqual(['Soil, coldest month’s minimum · modelled · 0 to 5 cm deep', 'Mapped rock under its places · USGS map', 'Mapped rock under its places · EGDI map', 'Mapped rock under its records']);
+  });
+  it('(f) the soil figure is the source\'s minimum, said once on the data page in its record\'s words', () => {
+    const soil = GROUND_CARDS[0];
+    expect(soil.source).toContain('“Min Temperature of Coldest Month”');
+    expect(soil.source.match(/minimum|Min /gi)).toHaveLength(1);
   });
 });

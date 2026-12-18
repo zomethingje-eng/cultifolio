@@ -72,7 +72,7 @@ const ALLOWED: Array<[string, RegExp]> = [
   // Round 297 (for round 301's cards): why a page is not asked, said of the same unit, the page's places
   ['geographic', /its places could not be read again|every record at its places has rounded/],
   // Round 301b (the reviewer's replies 16 and 26): a page's recorded places, where a map is read; never a grower's space.
-  ['geographic', /no places to read a map at|not at recorded places|none of its places lies on a mapped unit|no map read covers its places/],
+  ['geographic', /no places to read a map at|not at recorded places|none of its places lies on a mapped unit|no map read covers its places|places inside the map’s cover|more of its places lies? outside the cover|its places lie outside the map’s cover/],
   // round eighty-four removed the species page's "cannot place a climate cell" (A7: a grower's words)
   // Kew's word for a name it does not place under an accepted species, and a verb
   ['Kew', /\bunplaced\b/i],

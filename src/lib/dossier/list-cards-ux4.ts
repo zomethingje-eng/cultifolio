@@ -10,6 +10,7 @@
  * said on the row after the credit.
  */
 import type { ListCard } from './lists';
+import { EGDI_COVER, EGDI_TERMS, ULTRAMAFIC_COVER, ULTRAMAFIC_TERMS } from './ground-covers';
 
 /**
  * Round 301b: round 297's card carries `order` and `asked`, so the four cards are ListCards. Each draws one row
@@ -29,14 +30,15 @@ const CARDS = [
     // Source 16. Held as version 2 (the downloads list's flag); a model's output, so the label says "modelled".
     id: 'soil-temperature',
     order: 1,
-    asked: { covers: 'the map covers the land, in 1 km squares' },
+    asked: { covers: 'its places lie outside the map’s cover, the world’s land in 1 km squares' },
     shown: false,
     set: 'open',
     section: COLD,
-    label: 'Soil, coldest month · modelled · 0 to 5 cm deep',
+    // Reply 29 (f): SoilTemp's Zenodo record defines SBIO6 as "Min Temperature of Coldest Month", so the label says minimum.
+    label: 'Soil, coldest month’s minimum · modelled · 0 to 5 cm deep',
     name: 'SoilTemp (Lembrechts et al. 2022)',
-    part: 'The soil temperature of the coldest month, 0 to 5 cm deep, at the habitat climate’s cells',
-    source: 'Lembrechts et al. 2022, Global Change Biology: SoilTemp’s global maps of soil temperature (SBIO6, the coldest month’s minimum, 0 to 5 cm), on Zenodo',
+    part: 'The soil’s minimum temperature of the coldest month, 0 to 5 cm deep, at the habitat climate’s cells',
+    source: 'Lembrechts et al. 2022, Global Change Biology: SoilTemp’s global maps of soil temperature (SBIO6, in its record’s words “Min Temperature of Coldest Month”, 0 to 5 cm), on Zenodo',
     credit: 'SoilTemp, Lembrechts et al. 2022',
     url: 'https://doi.org/10.5281/zenodo.7134169',
     version: 'version 2',
@@ -51,11 +53,13 @@ const CARDS = [
     // named under the compilation's own generalised class (GENERALIZE).
     id: 'rock-usgs',
     order: 1,
-    asked: { covers: 'the map covers the lower 48 states of the United States' },
+    asked: { covers: 'its places lie outside the map’s cover, the lower 48 states of the United States' },
     shown: false,
     set: 'open',
     section: GROUND,
-    label: 'Mapped rock under its places',
+    // Reply 29 (e) as reply 31 changed it: 252 pages of the fill of 17 December have both a USGS and an EGDI line, so
+    // each label names its map, which is true whatever the cover.
+    label: 'Mapped rock under its places · USGS map',
     name: 'USGS State Geologic Map Compilation',
     part: 'The mapped rock under its places in the lower 48 states',
     source: 'Horton et al. 2017, U.S. Geological Survey: the State Geologic Map Compilation (SGMC) of the conterminous United States, on ScienceBase',
@@ -76,13 +80,15 @@ const CARDS = [
     // file's own table before a line is drawn (scripts/ground/prepare-egdi.py), and the map's gaps are "not mapped here".
     id: 'rock-egdi',
     order: 2,
-    asked: { covers: 'the map covers the European countries it holds' },
+    // Reply 31: the count's noun is the site's own word for the areas read (the region pages'), with no adjective not true
+    // of every one, and the line points to the data page's list.
+    asked: { covers: `its places lie outside the map’s cover, the ${EGDI_COVER.length} regions listed on the data page` },
     shown: false,
     set: 'open',
     section: GROUND,
-    label: 'Mapped rock under its places',
+    label: 'Mapped rock under its places · EGDI map',
     name: 'EGDI 1:1M surface lithology of Europe',
-    part: 'The mapped rock under its places in Europe',
+    part: 'The mapped rock under its places inside the map’s cover',
     source: 'The European Geological Data Infrastructure (EGDI): the 1:1 million surface lithology of Europe at 250 m, on Zenodo',
     credit: 'EGDI 1:1M surface lithology',
     url: 'https://doi.org/10.5281/zenodo.12607973',
@@ -94,6 +100,7 @@ const CARDS = [
       { file: 'EGDI_GE_GeologicUnit_EN_1M_Surface_LithologyPolygon_v2_250m_epsg.3035.tif', bytes: 10518401, sha256: 'cdc5360e2df15fb2c14b016eb72122d38bbdb52716f94912e3a38bdb20795020' },
       { file: 'dtm_surface.lithology_egdi.1m_c_250m_s_20000101_20221231_eu_epsg.3035_v20240530.tif.csv', bytes: 2170, sha256: 'b2b3d7fcc5e1be6a8d0abdd47a7d94b1e586a539030521298fd965d6425d594d' }
     ],
+    terms: [EGDI_TERMS],
     note: 'the map’s major rock type, not the soil'
   },
   {
@@ -101,7 +108,7 @@ const CARDS = [
     // says "ultramafic", never "serpentine", so the line says the one word.
     id: 'rock-ultramafic',
     order: 3,
-    asked: { covers: 'the map covers the Americas', none: 'mapped ultramafic rock under fewer than a tenth of its records' },
+    asked: { covers: `its places lie outside the map’s cover, the ${ULTRAMAFIC_COVER.length} regions of the Americas listed on the data page`, none: 'mapped ultramafic rock under fewer than a tenth of its records' },
     shown: false,
     set: 'open',
     section: GROUND,
@@ -116,6 +123,7 @@ const CARDS = [
     licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
     licenceRead: '2026-12-17',
     files: [{ file: 'geodatabase_Americas.zip', bytes: 1294959, sha256: '1c4749f0028081f169c945f921f1be3f2dad3af31e486e97709e8c7c0ae3d093' }],
+    terms: [ULTRAMAFIC_TERMS],
     note: 'mapped rock under the record’s point, not a statement that it grows only there'
   }
 ] as const satisfies ReadonlyArray<ListCard & { note: string; order: number }>;

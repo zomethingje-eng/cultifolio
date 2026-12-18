@@ -171,28 +171,35 @@ export function rockTally(input: GroundInput, map: Pick<RockMap, 'at'>): RockTal
 }
 
 const bytes = (s: string) => new TextEncoder().encode(s).length;
-const firstLower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+// Reply 29 (c): every letter of a class or type name lowered, not only the first ("unconsolidated and sedimentary,
+// undifferentiated"). The two maps' 328 names were read by hand on 18 December for a proper name: none (charnockite,
+// kimberlite, komatiite and norite are written lower case as rock names), so no name is kept from the lowering.
+const lower = (s: string) => s.toLowerCase();
+const lie = (n: number) => (n === 1 ? 'lies' : 'lie');
 const over = (k: number, of: number) => k >= GROUND_FLOOR.places && k >= GROUND_FLOOR.share * of;
 
 /**
- * The value of the mapped-rock line (reply 11, part 2): "Of its 201 places on the map: shale under 52, dolostone under
- * 38, limestone under 37. 23 other rock types under the rest." then "4 places are not mapped here." where it applies.
- * Where the map gives a broader class, the class is named with its leading rock types in brackets. Null where fewer than
- * three places lie on the map: no line, as round 277 draws none below three.
+ * The value of the mapped-rock line (reply 11, part 2; reply 29, a and b): "Of its 205 places inside the map’s cover:
+ * shale under 52; dolostone under 38; limestone under 37. 23 other rock types under the rest." then, where they apply,
+ * "4 lie on no mapped unit." (water, a gap inside the cover) and "9 more of its places lie outside the cover.", so a
+ * reader can tell a place the map leaves out from a hole in it. Semicolons between classes, as the USGS names carry
+ * commas of their own. Where the map gives a broader class, the class is named with its leading rock types in brackets.
+ * Null where fewer than three places lie on a mapped unit: no line, as round 277 draws none below three.
  */
 export function rockWords(t: RockTally, map: Omit<RockMap, 'at'>, places = 'places'): string | null {
   const on = t.by.reduce((a, [, k]) => a + k, 0);
   if (on < 3) return null;
-  const off = t.notMapped + t.offMap;
-  const tail = off ? ` ${count(off, places)} ${off === 1 ? 'is' : 'are'} not mapped here.` : '';
+  const inside = on + t.notMapped;
+  const tail = (t.notMapped ? ` ${t.notMapped.toLocaleString('en-GB')} ${lie(t.notMapped)} on no mapped unit.` : '') + (t.offMap ? ` ${t.offMap.toLocaleString('en-GB')} more of its ${places} ${lie(t.offMap)} outside the cover.` : '');
+  const opening = `Of its ${count(inside, places)} inside the map’s cover:`;
   const grouped = !!(map.group && map.groupName);
   if (!grouped) {
     const named = t.by.filter(([, k]) => over(k, on)).slice(0, GROUND_NAMED);
-    if (!named.length) return `Spread across ${t.by.length} rock types: none lies under a tenth of its ${count(on, places)} on the map.${tail}`;
+    if (!named.length) return `${opening} spread across ${t.by.length} rock types, none under a tenth of them.${tail}`;
     const say = (upTo: number) => {
       const rest = t.by.length - upTo;
-      const list = named.slice(0, upTo).map(([c, k]) => `${firstLower(map.name(c))} under ${k.toLocaleString('en-GB')}`).join(', ');
-      return `Of its ${count(on, places)} on the map: ${list}.${rest ? ` ${rest} other rock type${rest === 1 ? '' : 's'} under the rest.` : ''}${tail}`;
+      const list = named.slice(0, upTo).map(([c, k]) => `${lower(map.name(c))} under ${k.toLocaleString('en-GB')}`).join('; ');
+      return `${opening} ${list}.${rest ? ` ${rest} other rock type${rest === 1 ? '' : 's'} under the rest.` : ''}${tail}`;
     };
     let upTo = named.length;
     let line = say(upTo);
@@ -211,16 +218,16 @@ export function rockWords(t: RockTally, map: Omit<RockMap, 'at'>, places = 'plac
   }
   const order = [...[...groups].map(([g, e]) => ({ kind: 'group' as const, id: g, k: e.k, types: e.types })), ...loose.map(([c, k]) => ({ kind: 'type' as const, id: c, k, types: [] as Array<[number, number]> }))].sort((a, b) => b.k - a.k || (a.kind === b.kind ? a.id - b.id : a.kind === 'group' ? -1 : 1));
   const named = order.filter((e) => over(e.k, on)).slice(0, GROUND_NAMED);
-  if (!named.length) return `Spread across ${order.length} classes of rock: none lies under a tenth of its ${count(on, places)} on the map.${tail}`;
-  const leads = named.map((e) => (e.kind === 'type' ? [] : e.types.filter(([, k]) => over(k, on)).slice(0, GROUND_IN_BRACKETS).filter(([c]) => firstLower(map.name(c)) !== firstLower(map.groupName!(e.id)))));
+  if (!named.length) return `${opening} spread across ${order.length} classes of rock, none under a tenth of them.${tail}`;
+  const leads = named.map((e) => (e.kind === 'type' ? [] : e.types.filter(([, k]) => over(k, on)).slice(0, GROUND_IN_BRACKETS).filter(([c]) => lower(map.name(c)) !== lower(map.groupName!(e.id)))));
   const say = (upTo: number) => {
     const list = named.slice(0, upTo).map((e, i) => {
-      const name = firstLower(e.kind === 'type' ? map.name(e.id) : map.groupName!(e.id));
+      const name = lower(e.kind === 'type' ? map.name(e.id) : map.groupName!(e.id));
       const lead = leads[i];
-      return `${name} under ${e.k.toLocaleString('en-GB')}${lead.length ? ` (${lead.map(([c, k]) => `${firstLower(map.name(c))} ${k.toLocaleString('en-GB')}`).join(', ')})` : ''}`;
-    }).join(', ');
+      return `${name} under ${e.k.toLocaleString('en-GB')}${lead.length ? ` (${lead.map(([c, k]) => `${lower(map.name(c))} ${k.toLocaleString('en-GB')}`).join(', ')})` : ''}`;
+    }).join('; ');
     const rest = order.length - upTo;
-    return `Of its ${count(on, places)} on the map: ${list}.${rest ? ` ${rest} other class${rest === 1 ? '' : 'es'} of rock under the rest.` : ''}${tail}`;
+    return `${opening} ${list}.${rest ? ` ${rest} other class${rest === 1 ? '' : 'es'} of rock under the rest.` : ''}${tail}`;
   };
   let upTo = named.length;
   let line = say(upTo);
@@ -245,7 +252,8 @@ export function rockIndex(t: RockTally, map: Omit<RockMap, 'at'>, places = 'plac
     e.k += k;
   }
   const top = [...sums.values()].sort((a, b) => b.k - a.k || (a.type === b.type ? a.id - b.id : a.type ? 1 : -1))[0];
-  return top && over(top.k, on) ? `${firstLower(top.name)} under ${top.k.toLocaleString('en-GB')} of ${count(on, places)}` : null;
+  // Of the places inside the cover, as the line's opening says (reply 29, b); the floor stays of those on a mapped unit.
+  return top && over(top.k, on) ? `${lower(top.name)} under ${top.k.toLocaleString('en-GB')} of ${count(on + t.notMapped, places)}` : null;
 }
 
 // ---- 19: ultramafic rock at the records' own points ----------------------------------------------------------------
