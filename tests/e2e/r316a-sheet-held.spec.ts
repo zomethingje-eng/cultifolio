@@ -56,6 +56,17 @@ async function holdSheet(page: Page, ms: number | null = null) {
   return { letGo: () => go(), asked: () => asked };
 }
 
+/** The page's clock paused from its first script, so the 0.6 s ceiling (SHEET_CEILING_MS) waits on the test: a test that
+ *  measures inside the ceiling no longer races it (the train's gate of 18 December, run 50280359620: r316b 12's visit, its
+ *  wait line's measure and a WebKit screenshot outlasted the live ceiling, and the name's note went to the foot, as the
+ *  page draws a late sheet). Playwright's `clock.install()` alone leaves time running in real time (1.63: only `pauseAt`
+ *  stops it); `resume()` once the sheet's answer is drawn, when the ceiling finds it answered and moves nothing. A paused
+ *  clock also stops requestAnimationFrame: `frames()` waits for a resumed clock, `runFor` stands in for it while paused. */
+async function pauseClock(page: Page) {
+  await page.clock.install({ time: new Date('2026-12-18T12:00:00Z') });
+  await page.clock.pauseAt(new Date('2026-12-18T12:00:01Z'));
+}
+
 const ROWS = ['.idcard', '#water-now', '.quickbar [aria-label^="More for this plant"]', 'details#log > summary', 'details#plant-notes > summary', 'details#photos > summary', 'details#medium > summary', 'details#cold-nights > summary', 'details#provenance > summary', '#deacc-open'];
 
 /** Each selector's left, top and height on the page, as drawn now (the name's block, `.idcard`, by its height too: round 316, D77). */
@@ -86,6 +97,9 @@ for (const width of [1280, 390]) {
       await page.evaluate(() => document.fonts.ready.then(() => undefined));
       await frames(page);
       expect(sheet.asked(), 'the sheet was asked for and is held').toBe(true);
+      // Measured past the ceiling, as the test means: a quick run let the sheet go inside it and drew the card in place.
+      await expect(page.locator('#sheet-wait')).toHaveCount(0, { timeout: 20_000 });
+      await frames(page);
       const before = await where(page);
       sheet.letGo();
       if (draws) await expect(page.locator('#compare-card')).toBeVisible({ timeout: 20_000 });
@@ -331,7 +345,8 @@ test('r316a 11: the screenshots of the wait and of a late card, for the owner (3
   allowWrites(30_000);
   await page.setViewportSize({ width: 390, height: 844 });
   await grower(page);
-  // The wait: the page's clock stopped, so the 0.6 s ceiling waits on the test; the sheet held.
+  // The wait, the sheet held; runFor(1000) then passes the 0.6 s ceiling whatever the run's speed (install() alone
+  // leaves the page's clock running: see pauseClock).
   await page.clock.install();
   const sheet = await holdSheet(page);
   await page.goto('/plants/2026-0001'); await ready(page);
@@ -371,6 +386,7 @@ test('r316b 12: one slot under the steps row: the wait line, the name\'s note an
   allowWrites(30_000);
   await page.setViewportSize({ width: 390, height: 844 });
   await grower(page);
+  await pauseClock(page);
   const sheet = await holdSheet(page);
   await page.goto('/plants/2026-0002'); await ready(page);
   await expect(page.locator('#sheet-wait')).toBeVisible({ timeout: 20_000 });
@@ -378,6 +394,7 @@ test('r316b 12: one slot under the steps row: the wait line, the name\'s note an
   await page.screenshot({ path: info.outputPath('r316b-plant-page-wait-390.png') });
   sheet.letGo();
   await expect(page.locator('#name-ref')).toBeVisible({ timeout: 20_000 });
+  await page.clock.resume(); // the late payoff below waits on the live ceiling
   await page.waitForLoadState('networkidle'); await frames(page);
   const note = await slot(page, '#name-ref');
   await page.evaluate(() => scrollTo(0, 0)); await frames(page);
@@ -412,6 +429,7 @@ test('r316b 13: while the sheet is waited for the footer stays under the first s
     (window as unknown as { cls: number }).cls = 0;
     new PerformanceObserver((l) => { for (const e of l.getEntries() as unknown as Array<{ value: number; hadRecentInput: boolean }>) if (!e.hadRecentInput) (window as unknown as { cls: number }).cls += e.value; }).observe({ type: 'layout-shift', buffered: true });
   });
+  await pauseClock(page);
   const sheet = await holdSheet(page);
   await page.goto('/plants/2026-0001'); await ready(page);
   await expect(page.locator('#sheet-wait')).toBeVisible({ timeout: 20_000 });
@@ -422,6 +440,7 @@ test('r316b 13: while the sheet is waited for the footer stays under the first s
   const before = await page.evaluate(() => (window as unknown as { cls: number }).cls);
   sheet.letGo();
   await expect(page.locator('#compare-card')).toBeVisible({ timeout: 20_000 });
+  await page.clock.resume();
   await page.waitForLoadState('networkidle'); await frames(page);
   const shift = await page.evaluate(() => (window as unknown as { cls: number }).cls) - before;
   info.annotations.push({ type: 'layout shift across the answer', description: shift.toFixed(4) });
@@ -435,6 +454,7 @@ for (const width of [390, 360, 320]) {
     await page.goto('/settings'); await ready(page);
     await page.check('#pref-refphotos');
     await grower(page);
+    await pauseClock(page); // for both plants: paused throughout, runFor standing in for frames()
     const out: string[] = [];
     for (const acc of ['2026-0001', '2026-0002']) {
       const sheet = await holdSheet(page);
@@ -445,7 +465,8 @@ for (const width of [390, 360, 320]) {
       const shot = width === 390 && acc === '2026-0002';
       if (shot) await page.screenshot({ path: test.info().outputPath('r316b-plant-page-unmatched-wait-390.png') });
       sheet.letGo();
-      await page.waitForLoadState('networkidle'); await frames(page);
+      await expect(page.locator('#sheet-wait')).toHaveCount(0, { timeout: 20_000 });
+      await page.waitForLoadState('networkidle'); await page.clock.runFor(50);
       const after = await row();
       if (shot) {
         await page.screenshot({ path: test.info().outputPath('r316b-plant-page-unmatched-answer-390.png') });
