@@ -19,7 +19,6 @@
   });
   const cited = $derived(data.cite ? citation(data.cite) : null);
   import { datasetLd } from './dataset';
-  import { LICENCE_ROWS } from './licences';
   const ld = $derived(datasetLd({ species: data.species ?? null, built: data.cite?.built ?? null, derivedDoi: GBIF_DERIVED_DOI, deposit: DEPOSIT.every }));
 </script>
 
@@ -44,8 +43,9 @@
     <table>
       <thead><tr><th scope="col">Part</th><th scope="col">Source</th><th scope="col">Licence</th></tr></thead>
       <tbody>
-        <!-- Round 333: the rows, one for each source, from licences.ts; the footer's "Sources: n" counts the same rows. -->
-        {#each LICENCE_ROWS as r (r.from)}<tr id={r.id}><td>{r.part}</td><td>{r.from}{#if r.standIn}; {r.standIn}{/if}</td><td>{#each r.licence as l, i (i)}{#if typeof l === 'string'}{l}{:else}<a href={l[1]}>{l[0]}</a>{/if}{/each}</td></tr>{/each}
+        <!-- Round 333: the rows, one for each source, from licences.ts by the page's load (so no browser code carries them, nor
+             the modules they read their versions from); the footer's "Sources: n" counts the same rows. -->
+        {#each data.licences as r (r.from)}<tr id={r.id}><td>{r.part}</td><td>{r.from}{#if r.standIn}; {r.standIn}{/if}</td><td>{#each r.licence as l, i (i)}{#if typeof l === 'string'}{l}{:else}<a href={l[1]}>{l[0]}</a>{/if}{/each}</td></tr>{/each}
         <!-- Round 291 (DATA-1's step 1): the list sources, generated from their cards. Round 333: every card the site is built to show, with its read's day where a read is served. -->
         {#each data.lists as r (r.id)}<tr id="ls-row-{r.id}"><td>{r.part}</td><td>{r.source}</td><td>{#if r.licenceUrl}<a href={r.licenceUrl}>{r.licence}</a>{:else}{r.licence}{/if}</td></tr>{/each}
       </tbody>

@@ -34,7 +34,8 @@ export const READ_LIVE = 'read live; each page says the day';
 
 export const LICENCE_ROWS: readonly LicenceRow[] = [
   { part: 'Names, older names, GBIF keys and English names', from: `GBIF Backbone Taxonomy, its build of ${BACKBONE_BUILT}`, licence: [['CC BY 4.0', CC_BY]] },
-  { part: 'Accepted names and authors, families, native ranges, Kew\'s own descriptions, where a name was published and a hybrid\'s parents', from: 'World Checklist of Vascular Plants (WCVP), RBG Kew', standIn: 'Kew\'s file has no version; each page says the day it was read', licence: [['CC BY 4.0', CC_BY]] },
+  { part: 'Accepted names and authors, families, native ranges, Kew\'s own descriptions, where a name was published and a hybrid\'s parents', from: 'World Checklist of Vascular Plants (WCVP), RBG Kew, version 16 of 4 June 2026', // round 333: the README in Kew's zip as read (Version "16", Extracted 04/06/2026)
+    licence: [['CC BY 4.0', CC_BY]] },
   { part: 'Identifiers, article titles, and English names of a page with no GBIF key', from: 'Wikidata', standIn: READ_LIVE, licence: [['CC0 1.0', CC0]] },
   { part: 'Wild records, the points on the maps (in each species file)', from: 'GBIF occurrence records, dataset by dataset', standIn: 'each page cites its download by DOI and day', licence: ['Per record, as its dataset publishes it: ', ['CC0', CC0], ' or ', ['CC BY', CC_BY], '. CC BY-NC records are used for the derived figures and never published.'] },
   { part: 'Photographs: their addresses, authors and licences (the images are the photographers\'; the site serves copies at the sizes it shows, from img.cultifolio.com, under the same licences, and Wikimedia Commons\' from Commons until they are copied)', from: 'iNaturalist, GBIF and Wikimedia Commons', standIn: READ_LIVE, licence: ['Per file: ', ['CC0', CC0], ', public domain, ', ['CC BY', CC_BY], ' or ', ['CC BY-SA', CC_BY_SA]] },
@@ -52,7 +53,7 @@ export const LICENCE_ROWS: readonly LicenceRow[] = [
   // Round 333: ETOPO, NASA POWER and Natural Earth were one row; a count called "Sources" counts sources, so one row each.
   { part: 'Elevation', from: 'ETOPO 2022 (NOAA)', licence: [PUBLIC_DOMAIN] },
   { part: 'Daily temperatures', from: 'NASA POWER', standIn: READ_LIVE, licence: [PUBLIC_DOMAIN] },
-  { part: 'Coastlines and the regions\' shapes', from: 'Natural Earth', standIn: 'its provinces and minor islands version 5.1.1; its coastlines\' version is not recorded, and the files were added to the site on 22 October 2026', licence: [PUBLIC_DOMAIN] },
+  { part: 'Coastlines and the regions\' shapes', from: 'Natural Earth', standIn: 'its provinces and minor islands version 5.1.1; its coastlines\' version is not in the site\'s record, and the files were added to the site on 22 October 2026', licence: [PUBLIC_DOMAIN] },
   // Round 333: the three sources /about/how named and this table did not.
   { part: 'The works whose title names the species', from: 'OpenAlex', standIn: READ_LIVE, licence: [['CC0', CC0]] },
   { part: 'A link to the page where a name was published', from: 'Biodiversity Heritage Library', standIn: 'a link only; the day each was asked is in the species file ("The page\'s data" on each species page)', licence: ['A link only: nothing of BHL\'s is copied'] },

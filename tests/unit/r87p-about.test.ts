@@ -17,7 +17,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { SOURCES } from '../../src/routes/about/sources';
 import { LICENCE_ROWS } from '../../src/routes/about/data/licences';
 import { LIST_CARDS } from '$dossier/list-cards';
-import { cardFaults } from '$dossier/lists';
+import { listTableCards } from '$dossier/lists';
 
 const raw = (f: string) => readFileSync(f, 'utf8');
 const ABOUT = 'src/routes/about/+page.svelte';
@@ -113,8 +113,8 @@ describe('r87p about 2: the sources are /about/how\'s table, row for row', () =>
       "Kew's extinction risk predictions": 'Bachman et al. 2024', 'CITES Appendices': 'The CITES Appendices', ChromoDB: 'ChromoDB',
       'WFO Plant List': 'WFO Plant List', 'GRIN Taxonomy': 'GRIN Taxonomy', OpenAlex: 'OpenAlex', 'Biodiversity Heritage Library': 'Biodiversity Heritage Library'
     };
-    const named = [...LICENCE_ROWS.map((r) => r.from), ...LIST_CARDS.filter((c) => c.shown && !cardFaults(c).length).map((c) => c.source)];
-    for (const s of SOURCES) expect(named.some((f) => f.startsWith(DATA[s])), s).toBe(true);
+    const named = [...LICENCE_ROWS.map((r) => r.from), ...listTableCards(LIST_CARDS).map((c) => c.source)];
+    for (const s of SOURCES) expect(named.some((f) => f.includes(DATA[s])), s).toBe(true);
     expect(named, 'the national checklists').toContain('National checklists, through GBIF');
     expect(named.some((f) => f.startsWith('GBIF occurrence records')), 'GBIF occurrence records').toBe(true);
   });

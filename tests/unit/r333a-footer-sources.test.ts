@@ -15,9 +15,9 @@ import { LICENCE_ROWS, READ_LIVE } from '../../src/routes/about/data/licences';
 import { sourceCount } from '../../src/routes/about/data/source-count';
 import { SOURCE_COUNT, SOURCES_NAMED } from '$lib/ui/footer-sources';
 import { LIST_CARDS } from '$dossier/list-cards';
-import { cardFaults } from '$dossier/lists';
+import { listTableCards } from '$dossier/lists';
 
-const shown = LIST_CARDS.filter((c) => c.shown && !cardFaults(c).length);
+const shown = listTableCards(LIST_CARDS);
 
 describe('r333a 1: the footer counts the table', () => {
   it('the stored number is the count of the rows (run scripts/source-count.ts after a change)', () => {
@@ -81,8 +81,14 @@ describe('r333a 4: the footer\'s line', () => {
 
 describe('r333a 5: the page draws the rows', () => {
   const page = readFileSync('src/routes/about/data/+page.svelte', 'utf8');
+  it('the rows come from the page\'s load, so no browser code carries them (the offline install unchanged)', () => {
+    const load = readFileSync('src/routes/about/data/+page.server.ts', 'utf8');
+    expect(load).toContain("import { LICENCE_ROWS } from './licences';");
+    expect(load).toContain('licences: LICENCE_ROWS,');
+    expect(page).not.toMatch(/from '\.\/licences'/);
+  });
   it('from licences.ts, then the list cards\' rows', () => {
-    const a = page.indexOf('{#each LICENCE_ROWS as r (r.from)}');
+    const a = page.indexOf('{#each data.licences as r (r.from)}');
     const b = page.indexOf('{#each data.lists as r (r.id)}<tr id="ls-row-{r.id}">');
     expect(a).toBeGreaterThan(0);
     expect(b).toBeGreaterThan(a);

@@ -318,7 +318,7 @@ describe('r298a 8: the pages say so (rule 5)', () => {
     const row = LICENCE_ROWS.find((r) => r.id === 'grin-names-row')!;
     expect(row.from).toBe(`GRIN Taxonomy, USDA Agricultural Research Service, as GBIF hosts it, ${GRIN_VERSION}`);
     expect(row.licence).toEqual([['CC0 1.0', 'https://creativecommons.org/publicdomain/zero/1.0/'], LIC.slice('CC0 1.0</a>'.length)]);
-    expect(data).toContain('{#each LICENCE_ROWS as r (r.from)}<tr id={r.id}>');
+    expect(data).toContain('{#each data.licences as r (r.from)}<tr id={r.id}>');
     expect(data).toContain('<p id="grin-names">');
     expect(data).toContain('Neither list says that GRIN holds no other name a reader would object to');
     expect(data).toContain('a word not on that list was not looked for');
