@@ -64,3 +64,37 @@ The coordinator allowed one throwaway branch, `round-330-proof` (0e8988d3, never
 - A failed shard's artifact can't be downloaded without a GitHub sign-in: the API answers 401 unauthenticated, and there is no token here by the owner's terms. So the artifact's file list and the grep for "Bearer", "token", "secret" and "Authorization" were not run.
 - What the API shows openly is each artifact's name and size: 16 of them, `failed-<project>-<shard>`, from 7 KB (files) to 2.6 MB (phone-webkit 1).
 - The test failing on purpose was reported as intended. Its annotation, read from the public check-runs API, says "1 failed … r330 proof: fails on purpose" on chromium 2/4, with its retry.
+
+## The completed proof, read (18 December 2026)
+
+round-330-proof was reset to 7d75e400 (this follow-up, after its strict pass) plus the one test failing on purpose (047f44ec), and pushed once, at about 13:30 UTC. Gate run 50309159446 failed as intended:
+- **The one failure:** only chromium 2/4 failed, on r330-proof, try and retry, with 340 passed and 2 skipped.
+- **Everything else passed,** and each shard's `server-logs` notice was written.
+
+The DATA-1 session, which holds the read token, downloaded the one artifact (failed-chromium-2, 2,278,346 bytes, sha256 ac87533d…3fbc) on the owner's terms:
+- into its own empty folder;
+- unpacked refusing absolute paths and "..", with no path refused and nothing run;
+- deleted at 14:12:02 UTC.
+
+What it held:
+
+- **The files:** 33 files, 2,824,900 bytes unpacked.
+  - **server-logs/:** heartbeat.log, results.json and four wrangler-*.log files.
+  - **test-results/:** the failed test's error-context.md for each try (the error, the page as a tree, the test's source) and 25 pictures written by tests that passed.
+  - **No trace.zip:** Chromium keeps none in this configuration.
+  - **No failures-now.txt:** the gate names its reporters on the command line (`--reporter=github,line,json`), which replaces the config's list. So tests/e2e/helpers/now-reporter.ts has never run on GitHub; this is not new with round 330.
+- **heartbeat.log:** 279 lines, every one in the form `HH:MM:SS.mmm load a b c main <code> <seconds>`, a line every 1.04 s at the median (the largest gap 1.71 s).
+  - Sixteen `000` lines came first, before the server was up.
+  - **Every answer after that was 404:** the heartbeat asks for `/app/favicon.svg`, but static/app/ is served at the site's root, so the file is `/favicon.svg`. A 404 in 10 ms still says the server answered, so the heartbeat works as a witness, but not as written.
+  - Answer times: median 0.010 s, largest 0.696 s. Around the proof test's two tries they were 5 to 21 ms, with the load at 5.3 to 5.5.
+- **results.json:** the keys config, suites, errors and stats. 343 tests, 344 results, every result with its startTime and duration; the proof test at 13:55:51.663Z (673 ms), then 13:55:52.678Z (530 ms).
+- **The wrangler logs** hold the start, the bindings table (an environment variable shown as "(hidden)") and the inspector's messages, but **no request line**: the proof's page request is not in them. So for a stall like r207b 1's, the server's log would not say what it was asked or when. The witnesses that work are the heartbeat and results.json's times.
+- **The search** ("Bearer", "token", "secret", "Authorization", case-insensitive, every file): no hit except 2 for "secret". Both are one wrangler inspector message whose headers carry wrangler's own per-run shared secret between its local proxy workers.
+  - It is not GitHub's, Cloudflare's or the site's credential. It was made for 127.0.0.1 on a runner that no longer exists, and DATA-1 did not print it.
+  - But it is a value under a "secret" name in a file kept 7 days with a public repository's run. It should not be kept.
+
+Owed (the coordinator's ruling first; each is a gate.yml change, so it needs a gate):
+1. the heartbeat asks for `/favicon.svg`;
+2. lines naming a secret are removed from the wrangler logs before the upload;
+3. the now-reporter is added to the command line's reporters, so failures-now.txt is written;
+4. whether the server's request lines can be kept at all, a question for the round that takes it.
