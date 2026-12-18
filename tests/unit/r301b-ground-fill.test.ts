@@ -543,7 +543,7 @@ describe('r301b 15: the reviewer\'s reply 29', () => {
   it('(d) the three maps\' "outside the cover" lines take one form, and the covers they point to are listed', () => {
     const covers = Object.fromEntries(GROUND_CARDS.map((c) => [c.id, c.asked?.covers]));
     // One opening; then a comma and the cover named (USGS, ultramafic) or, by reply 34, a semicolon and the data page (EGDI).
-    for (const id of ['rock-usgs', 'rock-egdi', 'rock-ultramafic']) expect(covers[id], id).toMatch(/^its places lie outside the map’s cover[,;] /);
+    for (const id of ['soil-temperature', 'rock-usgs', 'rock-egdi', 'rock-ultramafic']) expect(covers[id], id).toMatch(/^its places lie outside the map’s cover[,;] /);
     expect(covers['rock-usgs']).toBe('its places lie outside the map’s cover, the lower 48 states of the United States');
     // Reply 31: the site's word for the areas read, no adjective not true of every one; "of the Americas" only as all 96 lie there.
     expect(covers['rock-egdi']).toBe('its places lie outside the map’s cover; the data page lists the regions the map covers');
@@ -591,11 +591,10 @@ describe('r301b 15: the reviewer\'s reply 29', () => {
     const soil = GROUND_CARDS[0];
     expect(soil.source).toContain('“Min Temperature of Coldest Month”');
     expect(soil.source.match(/minimum|Min /gi)).toHaveLength(1);
-    // The reviewer's reply 33: the glossary's line, word for word; held, not yet on /glossary.
+    // The reviewer's reply 33: the glossary's line, word for word; on /glossary since round 326 (r198a holds it there).
     expect(SOIL_GLOSSARY.text).toMatch(/the paper's words, "the 5% lowest … instantaneous measurement in that month"/);
     expect(SOIL_GLOSSARY.text).toContain('It is not a record low.');
     expect(SOIL_GLOSSARY.text).not.toMatch(/CHELSA|TerraClimate|5th percentile|lowest 5% of/);
-    expect(readFileSync('src/routes/glossary/+page.svelte', 'utf8')).not.toMatch(/Soil, coldest month/);
 
   });
 });

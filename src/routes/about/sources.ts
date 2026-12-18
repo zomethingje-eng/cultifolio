@@ -14,6 +14,8 @@ export const SOURCES = [
   'EGDI 1:1M surface lithology of Europe',
   // Round 325: the third of the map cards shown (D108), the USGS map of the lower 48 states' rock.
   'USGS State Geologic Map Compilation',
+  // Round 326: the soil card (D108), SoilTemp's modelled soil temperature under "How cold it gets".
+  'SoilTemp (Lembrechts et al. 2022)',
   'CHELSA',
   'ETOPO',
   'NASA POWER',

@@ -95,8 +95,8 @@ group('r291a 2: no source is shown by this round', () => {
     for (const c of LIST_CARDS) expect(cardFaults(c), c.id).toEqual([]);
     expect(describe(LIST_CARDS, LIST_READERS, 'open', LIST_CARDS.map((c) => c.id)).map((x) => x.reader.id)).toEqual(LIST_CARDS.map((c) => c.id));
     // Round 323: the ultramafic map is the first card shown (D108); each card's round adds its own id here.
-    expect(LIST_CARDS.filter((c) => c.shown).map((c) => c.id)).toEqual(['rock-usgs', 'rock-egdi', 'rock-ultramafic']);
-    expect(describe(LIST_CARDS, LIST_READERS, 'open').map((x) => x.card.id)).toEqual(['rock-usgs', 'rock-egdi', 'rock-ultramafic']);
+    expect(LIST_CARDS.filter((c) => c.shown).map((c) => c.id)).toEqual(['soil-temperature', 'rock-usgs', 'rock-egdi', 'rock-ultramafic']);
+    expect(describe(LIST_CARDS, LIST_READERS, 'open').map((x) => x.card.id)).toEqual(['soil-temperature', 'rock-usgs', 'rock-egdi', 'rock-ultramafic']);
   });
   it('a shown card is named among /about\'s sources (rule 5)', () => {
     for (const c of LIST_CARDS.filter((x) => x.shown)) expect(SOURCES as readonly string[], c.id).toContain(c.name);
