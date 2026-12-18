@@ -1,3 +1,4 @@
+import { notInDownload } from '$lib/dossier/not-in-download';
 import { corpusNow } from '$lib/server/dossiers';
 import { today } from './today.server';
 import { citeOf } from './reference';
@@ -36,6 +37,9 @@ export const load: PageServerLoad = async ({ platform, fetch, setHeaders, getCli
     licences: LICENCE_ROWS,
     lists,
     listsRead: lists.filter((r) => r.read),
+    // Round 326 (the reviewer's replies 48 and 49): the pages a source was not asked for because their GBIF records are
+    // not in the download read, from the read's own figures; one sentence where they are the same, else one a source.
+    notInDownload: notInDownload(sets, lists),
     // Round 298: GRIN's common names in the search: the day its file was read with that day's counts, and the two lists'
     // own counts, each in the sentence the page prints (made here so the page's script carries none of the rule's code).
     grin: { version: GRIN_VERSION, read: grinReadWords(grinOn), excluded: excludedWords(GRIN_EXCLUDED.length), waiting: waitingWords(GRIN_WAITING.length) },

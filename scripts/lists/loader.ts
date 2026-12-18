@@ -247,7 +247,11 @@ export function buildSet(set: ListSet, day: string, ds: readonly Description[], 
   const read = readId(day, ds, loaded.map((l) => l.from), pagesHash(pages));
   const out = new Map<string, ListShard>();
   for (const [s, p] of pages) out.set(s, { v: 1, set, read, pages: p.pages });
-  return { now: { v: 1, set, read, day, shards, sources: ds.map((d) => ({ id: d.card.id, version: d.card.version })) }, shards: out };
+  // Round 326 (the reviewer's replies 48 and 49): each source's count of pages not asked for want of their records in
+  // the download read (code 24), for /about/data's sentence; none written where there are none.
+  const notIn = (l: Loaded) => index.reduce((n, e) => n + (l.entries.get(e.key) === NOT_ASKED.notDerived ? 1 : 0), 0);
+  const sources = ds.map((d, i) => { const n = notIn(loaded[i]); return { id: d.card.id, version: d.card.version, ...(n ? { notInDownload: n } : {}) }; });
+  return { now: { v: 1, set, read, day, shards, sources }, shards: out };
 }
 
 /**
