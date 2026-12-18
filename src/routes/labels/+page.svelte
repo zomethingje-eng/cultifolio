@@ -193,6 +193,12 @@
   /** Round 311: each picked plant's species sheet as the read line's row, kept as its care line is. */
   const careRead = $state<Record<string, ReturnType<typeof sheetReadRow>>>({});
   const careReadLine = $derived(listReadLine(LIST_SOURCES, spanOf(picked.flatMap((a) => (careRead[a.id] ? [careRead[a.id]] : [])))));
+  /** Round 332 (found by round 318's audit): while a picked plant's sheet is still to be read, the line's room is held, in the
+   *  words of a span of days, so the preview under it does not drop when the line arrives (62 px on a phone). */
+  const careReadHeld = $derived(withCare && !careReadLine && picked.some((a) => kindOf(a.rec) !== 'hybrid' && (care[a.id] === undefined || asking.has(a.id))));
+  /** In the form the line will most likely take: one day for one species, a span of days for several (the reference's
+   *  pages were read over weeks). The words' length is what holds the room. */
+  const heldReadLine = $derived(listReadLine(LIST_SOURCES, { any: true, held: true, span: new Set(picked.map((a) => a.taxonName)).size > 1 ? { from: '2026-09-20', to: '2026-11-30' } : { from: '2026-11-30', to: '2026-11-30' } }));
   // A stable split, not a re-sort: within each part the list keeps its own order (round fifty-eight; the grower review).
   const arrivedFirst = (xs: Item[]) => (arrived.size ? [...xs.filter((x) => arrived.has(x.id)), ...xs.filter((x) => !arrived.has(x.id))] : xs);
   const plantsShown = $derived(arrivedFirst(filtered.filter((x) => !x.batch)));
@@ -405,7 +411,7 @@
        over the preview, they move no control (they stood above the plant list and its checkboxes). -->
   <div class="noprint carenotes">
         <!-- Round 311 (the owner's D52): the care lines' habitat figures, their sources and the span of days read. -->
-        {#if withCare && careReadLine}<p class="small muted" id="read-line">{careReadLine}</p>{/if}
+        {#if withCare && careReadLine}<p class="small muted" id="read-line">{careReadLine}</p>{:else if careReadHeld}<p class="small muted heldline" aria-hidden="true">{heldReadLine}</p>{/if}
         {#if withCare && stillPending.length}
           <p class="small muted" role="status">{stillPending.length === 1 ? 'One care line' : `${stillPending.length} care lines`} {stillPending.length === 1 ? 'says' : 'say'} "climate pending": the reference has not built that species' climate yet.</p>
         {/if}
@@ -517,6 +523,7 @@
   /* Two lines' room whether the line holds one or two, or is still asked: its arrival never moves the number and the name (round eighty-seven, t3; W12). */
   .care { height: 2.4em; }
   .sheets.t12 .care.held { display: none; }
+  .heldline { visibility: hidden; } /* round 332: the read line's room while the sheets are read */
   /* Two lines of whole clauses: a clause that does not end within them is dropped whole by fitClauses, with the
      separator before it, never cut to "…" mid-figure (round eighty-one; review W6). */
   .care :global([hidden]) { display: none; } /* set by fitClauses, after the markup: :global so the compiler keeps it */
