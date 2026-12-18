@@ -349,6 +349,8 @@
   };
   const selRange = (lo: Array<number | undefined> | null, hi: Array<number | undefined> | null, d: number) => (lo && hi && lo[sel] != null && hi[sel] != null ? `${fmt(lo[sel], d)}–${fmt(hi[sel], d)}` : '');
 
+  /** Round 334: rain in the CSV as the table prints it in inches (two decimals under an inch, one from an inch up); millimetres as held. */
+  const rC = (mm: number) => (units === 'us' ? rain(mm, units).replace(/\s(mm|in)$/, '') : mm);
   /** The reader's columns for the table and the CSV (round 210; 80.3): one a measure they hold. */
   const yCols = $derived.by(() => {
     if (!yours) return [] as Array<{ key: string; head: string; unit: string; cell: (k: number) => string; csv: (k: number) => string | number }>;
@@ -357,7 +359,7 @@
     const t = (v: Col) => ({ cell: (k: number) => (v[k] == null ? '–' : tempN(v[k]!, units, 0)), csv: (k: number) => (v[k] == null ? '' : T(v[k]!)) });
     if (yours.day) out.push({ key: 'day', head: `${w}, day`, unit: tu, ...t(yours.day) });
     if (yours.night) out.push({ key: 'night', head: `${w}, ${lens === 'greenhouse' ? 'held' : 'night'}`, unit: tu, ...t(yours.night) });
-    if (yours.rain) { const v = yours.rain; out.push({ key: 'rain', head: `${w}, rain`, unit: rainUnit(units), cell: (k) => (v[k] == null ? '–' : rain(v[k]!, units).replace(/\s(mm|in)$/, '')), csv: (k) => (v[k] == null ? '' : v[k]!) }); }
+    if (yours.rain) { const v = yours.rain; out.push({ key: 'rain', head: `${w}, rain`, unit: rainUnit(units), cell: (k) => (v[k] == null ? '–' : rain(v[k]!, units).replace(/\s(mm|in)$/, '')), csv: (k) => (v[k] == null ? '' : rC(v[k]!)) }); }
     if (yours.dli) { const v = yours.dli; out.push({ key: 'dli', head: `${w}, light`, unit: 'DLI', cell: (k) => (v[k] == null ? '–' : v[k]!.toFixed(1)), csv: (k) => (v[k] == null ? '' : +v[k]!.toFixed(2)) }); }
     return out;
   });
@@ -366,7 +368,7 @@
     // Round 210 (80.3): the reader's own columns after the habitat's, while a comparison is on, named as the table names them.
     const yc = yCols;
     const head = ['month', 'habitat month', `day ${tu}`, `day p10`, `day p90`, `night ${tu}`, 'night p10', 'night p90', `day to night ${tu}`, `rain ${rainUnit(units)}`, 'rain p10', 'rain p90', 'DLI', 'RH %', 'VPD kPa', 'wind m/s', 'day length h', ...(hasCloud ? ['cloud %'] : []), ...yc.map((c) => `${c.head} ${c.unit}`.replace(/"/g, "'")).map((h) => (h.includes(',') ? `"${h}"` : h))];
-    const lines = Array.from({ length: 12 }, (_, k) => { const h = hm(k); const m = months[h], a = p10[h], b = p90[h]; return [MON[k], MON[h], T(m.tmax), T(a.tmax), T(b.tmax), T(m.tmin), T(a.tmin), T(b.tmin), dayToNight(m, units), m.precipMm, a.precipMm, b.precipMm, m.dli ?? '', m.rh ?? '', m.vpdKpa ?? '', m.windMs ?? '', days[h], ...(hasCloud ? [m.cloudPct ?? ''] : []), ...yc.map((c) => c.csv(k))].join(','); });
+    const lines = Array.from({ length: 12 }, (_, k) => { const h = hm(k); const m = months[h], a = p10[h], b = p90[h]; return [MON[k], MON[h], T(m.tmax), T(a.tmax), T(b.tmax), T(m.tmin), T(a.tmin), T(b.tmin), dayToNight(m, units), rC(m.precipMm), rC(a.precipMm), rC(b.precipMm), m.dli ?? '', m.rh ?? '', m.vpdKpa ?? '', m.windMs ?? '', days[h], ...(hasCloud ? [m.cloudPct ?? ''] : []), ...yc.map((c) => c.csv(k))].join(','); });
     const blob = new Blob([`# ${name}, the habitat's months (median, 10th and 90th percentile across the range; day to night is the median day less the median night); ${src}${yours ? `; ${yours.who === 'Yours' ? 'yours' : yours.who}: ${yours.src}`.replace(/\n/g, ' ') : ''}\n${head.join(',')}\n${lines.join('\n')}\n`], { type: 'text/csv' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
