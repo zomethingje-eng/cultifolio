@@ -106,13 +106,16 @@ Run by DATA-1 on this commit's tree before it was committed (18 December 2026, o
     that keeps the section tabs' current tab (it reads each section's box on a scroll), and Svelte's own
     dispatch of a delegated event. (The probe kept the browser's log for its failed cases only, so it says
     nothing on this.)
-    **Not shown here:** how long that scroll listener takes in Firefox, and that the lines are there without
-    round 315 (`r297s 2` is older than the round, which suggests it; the run on round 327's build was not made,
-    the train having the PC from 12:20 UTC). Both are session 1's and the coordinator's to weigh before the push.
+    **The lines are there without round 315** (13:18 UTC, the same run on round 327's kept build, abd6452f, which
+    is on the site since the train of 18 December): `r297s` 6 of 6 in 33 s, and four such lines, again straight
+    after `r297s 2` and `r297s 3` at both widths, the tests that open Hesperocyparis lusitanica. So they are
+    neither this round's nor the hang's. **Not shown here:** how long that scroll listener takes in Firefox; it
+    is session 1's page (the section tabs' listener, from rounds 60, 82, 186 and 241, which this round does not
+    touch) and the coordinator's to weigh.
   - It is DATA-1's fault twice over: the helper's own warning was not read before a context with script off was
     made, and the test was handed on without a Firefox pass.
-- Not run with the mend: Chromium, phone, WebKit, phone-WebKit (they passed 44 of 44 on 29ae95ce, where the
-  context with script off still took the stored state); they wait for the PC.
+- The other four engines with the mend (13:19 UTC, the gate's workers, no retries): `r297s` in Chromium, phone,
+  WebKit and phone-WebKit, 44 of 44 in 58 s.
 
 With it rides a correction to round 327's row in docs/GATE-FAILURES.md (the coordinator's word: on the next commit
 that stands on round 327): what the failed shard's kept results held once the owner allowed their download. They
