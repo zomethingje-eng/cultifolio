@@ -1794,6 +1794,14 @@ class Collection {
   forgetPhotoUrls(id: string): void {
     this.urls.delete(id);
   }
+  /** Round 316b: per photograph, a count of the times sync wrote its pixels here; PhotoImg reads its own id's, so a room that
+   *  said the photograph is not on this device asks again when it arrives, and no other room is touched. Not stored. */
+  photoArrivals = $state<Record<string, number>>({});
+  /** Sync wrote a photograph's pixels: the cached answer (null, if it was asked before) goes, and its rooms ask again. */
+  photoArrived(id: string): void {
+    this.urls.delete(id);
+    this.photoArrivals[id] = (this.photoArrivals[id] ?? 0) + 1;
+  }
   /**
    * A photo's stored pixels as they are, for work on the device (round 172: the report form fetched the object URL, which
    * the site's own content policy, `connect-src 'self'`, forbids, so every report photograph failed at Preview).
