@@ -277,3 +277,39 @@ Before the push, at the gate's worker counts:
   390 passed, 9 skipped, and r309e's two WebKit cases at 1280 failed. That run was before the mend above; r309e and
   r80u were run again after it.
 - r85u A16f passed in that run. It fails often at those counts (GATE-FAILURES), and round 322 mends it.
+
+## The tiles taken out, the pair pinned (18 December 2026; rule 3)
+
+**What was found.** The reviewer's screenshots of 18 December, on the real corpus (f9315d19d5b43a60), showed Kroenleinia grusonii's tile as dry grass with no barrel cactus to be seen (the coordinator's reading).
+- The photograph is iNaturalist 451271761 (Kevin Faccenda, CC BY, observed 31 October 2024). It is the species' only wild photograph out of 30, so the rule had no choice.
+- Its record says nothing of its subject. The wild set is iNaturalist's open data, research-grade observations, the 24 received last (`inat-open.ts`). Research grade says the observation is the species; it says nothing about what each photograph shows.
+- Of today's other five tiles, Sarracenia leucophylla's showed a wetland with no pitcher plain to see, and Agapanthus praecox's showed burnt ground and one small flower.
+- So the tile rule (`frontTileOf` over `frontPickOf`) failed rule 3: a photograph's subject is matched by rule or left out.
+
+**What changed.**
+- **The tiles.** Each tile of "A few to start with" shows the index's photograph again, its species page's lead, as on the live site before this round. `frontTileOf`, r309a and `scripts/dev/starters-wild.ts` are gone.
+- **The pair.** Its two photographs were chosen by the same rule since round 271, with no pin. They are now pinned by the ids the rule gave them, which the screenshots show to be the plant:
+  - Astrophytum asterias: iNaturalist 669758646, Reid Hardin, CC BY, 2026.
+  - Copiapoa cinerea: iNaturalist 204629782, Nicolás Villaseca Merino, CC BY-SA, 2022.
+- **FRONT_PIN** moved from the front page's load to `src/lib/ui/front-pair.ts`, so its test can read it.
+- **The hero.** Welwitschia mirabilis's pin is unchanged.
+
+**What the pages say** (rule 5):
+- **/changes.** Round 309's entry no longer says the tiles show wild photographs: its summary ends with the day read, and the tiles' line is gone.
+- **/about/how.**
+  - The starters' rule loses the sentence on wild tiles. Its next rule, "A tile's photograph is its species page's lead photograph, chosen by that page's rule. Nothing reads what a photograph shows", is true again.
+  - The summary says the doors and tiles are chosen by rule, and the figure's photograph and the pair's two by hand.
+  - A new rule (`#front-photos`) says those three are each one photograph chosen by hand and looked at, by its source's id. It also says what the front page shows where a record no longer holds one: the rule's pick, which reads nothing of what a photograph shows.
+  - The page said nothing before of the hero's and the pair's photographs being chosen; round 271 left that unsaid.
+
+**Tests.**
+- **r309f (new):** the tile rule is gone (held by the export's absence; r85q allows no new source-text test); FRONT_PIN holds the three pins; a pin the record holds is the one shown over the rule's pick. On round 320's tree without this change (51b57166) both cases FAILED: `frontTileOf` is exported, and FRONT_PIN is not.
+- **r62w words:** reads the new summary.
+- **r271a:** reads the pin from front-pair.ts.
+- **r109a:** its comment is updated; the count is the same.
+- **r309c 5** (the served front page): each tile's photograph is its index entry's, with a stand-in photograph served so each tile draws its image.
+  - This is a guard, not a proof: it passed on round 320's tree too. The fixture's pages hold no photograph marked cultivated, so the index's photograph is also the wild rule's pick, and no spec on the fixture can tell the two apart.
+  - The rule's removal is held by r309f.
+  - r309c 5's empty alt and credit words are unchanged; r271b is unchanged.
+
+**What is to come.** A hand list for the tiles, read by a person, is in `ux-handoff\reports\2026-12-18-front-photographs-hand-list-candidates.md`, with every wild observation of today's six and the pair. The strip is 42 species a week (six doors, seven each), not a fixed six; that is the owner's and the reviewer's to weigh.

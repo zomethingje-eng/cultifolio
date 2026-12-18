@@ -20,6 +20,8 @@
  * on 17 December from r309a's reading of the markup (the house rule, r85q-source-text), to pass there as here.
  */
 import { test, expect, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { png240 } from './r62w-shapes';
 import { ready } from './helpers/smoke';
 import { allowWrites } from './helpers/pace';
 import { addAndWait } from './helpers/added';
@@ -116,10 +118,21 @@ test('r309c 4: from a sheet built before round 309 (no sources held) the record 
 });
 
 test('r309c 5: the starters\' photographs are decorative, and a credit drawn is words @phone', async ({ page }) => {
+  // The photograph host's answer stands in, so each tile draws its image (the fixture's photographs are not on the host,
+  // and a tile whose photograph fails draws its placeholder, with no address to read).
+  const img = png240();
+  await page.route((u) => u.hostname.startsWith('img.'), (r) => r.fulfill({ status: 200, contentType: 'image/png', body: img }));
   await page.goto('/'); await ready(page);
   const strip = page.locator('section.featured', { has: page.getByRole('heading', { name: 'A few to start with' }) });
   const tiles = strip.locator('a.ftile');
   expect(await tiles.count()).toBeGreaterThan(0);
   for (const alt of await tiles.locator('img').evaluateAll((im) => im.map((i) => i.getAttribute('alt')))) expect(alt).toBe('');
   for (const t of await strip.locator('.fcred').allTextContents()) expect(t.trim()).toMatch(/\w/);
+  // Round 309's mend of 18 December (rule 3): each tile's photograph is its index entry's, its species page's lead. A guard,
+  // not a proof of the mend: the fixture's pages hold no photograph marked cultivated, so the index's photograph is also
+  // the wild rule's pick, and this passed on round 320's tree too (r309f holds the rule's removal).
+  const thumbOf = new Map((JSON.parse(readFileSync('fixtures/dossiers/index.json', 'utf8')) as Array<{ slug: string; thumb?: string }>).map((e) => [e.slug, /photos\/(\d+)\//.exec(e.thumb ?? '')?.[1] ?? null]));
+  const shown = await tiles.evaluateAll((as) => as.map((a) => [a.getAttribute('href')!.replace(/^\/species\//, ''), a.querySelector('img')?.getAttribute('src') ?? '']));
+  expect(shown.filter(([, src]) => src).length, 'tiles with a photograph').toBeGreaterThan(0);
+  for (const [slug, src] of shown) if (src) expect(src, slug).toContain(`/${thumbOf.get(slug)}/`);
 });

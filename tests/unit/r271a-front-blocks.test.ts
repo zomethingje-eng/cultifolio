@@ -210,8 +210,8 @@ describe('r271a 4: the front page\'s photographs prefer the wild, a pinned one f
     }
   });
   it('Welwitschia mirabilis\'s pinned photograph is in its record', () => {
-    // the pin is the server's (src/routes/+page.server.ts, FRONT_PIN); its record on disk when there is one
-    const src = readFileSync('src/routes/+page.server.ts', 'utf8');
+    // the pin is the front page's (src/lib/ui/front-pair.ts, FRONT_PIN, from round 309's mend of 18 December); its record on disk when there is one
+    const src = readFileSync('src/lib/ui/front-pair.ts', 'utf8');
     expect(src).toMatch(/'welwitschia-mirabilis': '145086665'/);
   });
 });

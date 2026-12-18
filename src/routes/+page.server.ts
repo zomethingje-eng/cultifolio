@@ -1,6 +1,6 @@
 import { READY_VIEWS } from '$lib/browse/views';
 import { corpusNow, getDossier, resolveSlug } from '$lib/server/dossiers';
-import { frontPhotoOf, frontTileOf, leadFrom } from '$lib/ui/ref/lead-figure';
+import { frontPhotoOf, leadFrom } from '$lib/ui/ref/lead-figure';
 import { unitsFor } from '$lib/server/units';
 import { temp } from '$core/units';
 import { catalogueRows, rowItemsOf, featuredOfCorpus, startersOfCorpus, byOf, chipOf, homeWindow, HOME_ITEMS, type Item } from '$lib/server/catalogue';
@@ -8,7 +8,7 @@ import { grownChipFrom, grownFrom } from '$lib/ui/ref/most-grown';
 import { lookupOf } from '$lib/server/lookup';
 import { browseCounts, hasBrowse } from '$lib/browse/load.server';
 import { frontReport } from '$lib/server/front-report';
-import { FRONT_PAIR, pairSide, type PairSide } from '$lib/ui/front-pair';
+import { FRONT_PAIR, FRONT_PIN, pairSide, type PairSide } from '$lib/ui/front-pair';
 import { examplePreview } from '$lib/ui/front-plants';
 import { DOORS, startersOn } from '$dossier/starters';
 import { sixPropsOf } from '$lib/ui/ref/six-props';
@@ -24,12 +24,6 @@ export { HOME_WINDOW as _WINDOW } from '$lib/server/catalogue';
 
 /** The front page's lead species (round 135, the owner's choice): its coldest night on record, and where it came from. */
 const LEAD_SLUG = 'welwitschia-mirabilis';
-/** Round 271 (the owner's decision of 17 December 2026): the front page's photograph pinned for a species, by its source's
- *  id: Welwitschia mirabilis in open desert at low sun (iNaturalist, Thibaud Aronson, CC BY-SA, Erongo Region, 2016).
- *  Where the record no longer holds it, the wild rule picks (`frontPhotoOf`). Its crop is the card's own, centred: the plant
- *  fills the card's width, so no crop clears the name written over its foot, and one kept to the foot (tried) cut the
- *  horizon and sky on a phone, which are why it was chosen. */
-const FRONT_PIN: Record<string, string> = { 'welwitschia-mirabilis': '145086665' };
 export const load: PageServerLoad = async ({ platform, fetch, setHeaders, url, cookies, request, locals }) => {
   // One corpus for the whole page: the rows, the opened row's species and the strip (round fifty-eight).
   const c = locals?.corpus ?? (await corpusNow(platform, fetch)); // the hook's load when it held the page (round fifty-nine)
@@ -116,11 +110,10 @@ export const load: PageServerLoad = async ({ platform, fetch, setHeaders, url, c
   // "A few to start with" (72.8): one a day from each door, by the rule in $dossier/starters; the strip's six under a
   // corpus that holds no starters yet.
   const starters = await startersOfCorpus(c, platform, fetch).catch(() => null);
-  // Round 309 (reply 13, part 3): each of the day's six shows its page's photograph by the hero's own rule (`frontTileOf`),
-  // the six pages read together; a page not read, or with no wild photograph, keeps its tile. On every address that draws
-  // the strip, so a tile is the same wherever it is drawn.
+  // Each tile shows the index's photograph, its species page's lead. Round 309 had each show its page's wild photograph by
+  // the hero's rule; taken out on 18 December (rule 3): nothing in that rule reads what a photograph shows, and Kroenleinia
+  // grusonii's one wild photograph showed dry grass. A hand list read by a person is to come (docs/REVIEW-ROUND-309.md).
   const startersDay = starters ? startersOn(starters, day) : null;
-  const startersShown = startersDay ? await Promise.all(startersDay.map(async (t) => { const d = await readLead(t.slug).catch(() => null); return d ? frontTileOf(t, d, FRONT_PIN[t.slug]) : t; })) : null;
   const counts = browsable ? await browseCounts(c, platform, fetch).catch(() => null) : null;
   const rowsOf = (b: 'family' | 'origin' | 'genus') => (by === b && chip === 'all' ? Promise.resolve(rows.length) : catalogueRows(platform, fetch, b, 'all', c).then((r) => r.cat.rows.length, () => null));
   const catalogueGroups = browsable ? null : await Promise.all([rowsOf('origin'), rowsOf('family'), rowsOf('genus')]).then(([origins, families, genera]) => ({ origins, families, genera }));
@@ -128,7 +121,7 @@ export const load: PageServerLoad = async ({ platform, fetch, setHeaders, url, c
     viewsCount: READY_VIEWS.length, // round 250: the Browse row's count of ready-made views (the list stays off the page's script)
     units: unitsFor(cookies, request),
     featured,
-    starters: startersShown,
+    starters: startersDay,
     doors,
     lead: leadShown,
     // The lead's first region with a page, for the "Try" line (round 102), read here: TDWG's table is 43 kB of the page's

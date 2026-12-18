@@ -237,7 +237,7 @@ describe('the front page and the README (A2, A10, A35, visitor-words 10, 16, 17)
     const how = readFileSync('src/routes/about/how/+page.svelte', 'utf8');
     // Round eighty-five: a summary, then the rules folded under it.
     // Round 194: the doors and the starters first, then the catalogue's strip.
-    expect(how).toMatch(/id="feature">The photographs on the front page<\/h3>\s*<p class="sum">The front page's doors and photographs are chosen by rule; its figure is one species, the owner's choice\.<\/p>\s*<details class="full in-full"><summary>The rules in full(?:<span class="sr">[^<]*<\/span>)?<\/summary>\s*<ul class="rules">\s*<li id="doors">Under the search, six doors/);
+    expect(how).toMatch(/id="feature">The photographs on the front page<\/h3>\s*<p class="sum">The front page's doors and tiles are chosen by rule; its figure is one species, the owner's choice, and its photograph and the pair's two are chosen by hand\.<\/p>\s*<details class="full in-full"><summary>The rules in full(?:<span class="sr">[^<]*<\/span>)?<\/summary>\s*<ul class="rules">\s*<li id="doors">Under the search, six doors/);
     expect(how).not.toMatch(/shown whole/);
   });
   it('the phone search placeholder fits', () => {

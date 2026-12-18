@@ -101,9 +101,8 @@ describe('r109a a new place that shows a photograph is read for the copy', () =>
     // and the front page still ask the square, and the grid's tiles the small: the photographs wanted are the same.
     // Round 271: the front page's wild photograph (`frontPhotoOf`) asks its medium size, its thumb's own address, which pageWanted already asks (r271a 4).
     // Round 305: "What it grows on"'s photograph (`groundPhotoSrc`) asks the gallery's small size, which pageWanted asks of every showable photograph (r305a 3).
-    // Round 309: a tile of "A few to start with" may now ask its page's wild photograph (`frontTileOf`) at the strip's small
-    // size, through the strip's own call; pageWanted asks the small of every showable photograph, wild ones that are not
-    // the lead among them (r309a 2): the photographs wanted are the same, and the count with them.
+    // Round 309 had a tile of "A few to start with" ask its page's wild photograph through the strip's own call; taken out
+    // on 18 December (rule 3), the tile asks the index's photograph again: no call added or taken, the count the same.
     expect(n).toEqual({ photoAt: 16, photoOf: 6, srcsetOf: 2, shownAt: 1 });
   });
 });
