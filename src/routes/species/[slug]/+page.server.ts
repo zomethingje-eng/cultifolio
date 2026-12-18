@@ -33,6 +33,7 @@ import { listSpots } from '$dossier/lists';
 // Round 299: the server's renderer for the page's late parts (the year section), set when this module loads.
 import '$lib/server/late-ssr';
 import { groundPhotoHtml, groundPhotoOf } from '$lib/ui/ref/ground-photo';
+import { coldSectionDrawn } from '$lib/ui/ref/cold-words';
 import { redListView, redListHtml } from '$dossier/redlist';
 import { typeWords, typeHtml } from '$dossier/type-specimen';
 import { ecoregionView, type EcoregionTable } from '$dossier/ecoregion-view';
@@ -391,7 +392,9 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   // whether "What it grows on" is drawn (null: no section and no index row), from its kinds and, by its switch
   // (GROUND_PHOTO_ALONE), whether a photograph alone opens it; the page draws only the photograph at its head.
   const photo = groundPhotoOf(d);
-  const spot = listSpots(lists, { lifeform: d.distribution.kew?.lifeform?.trim() || null, wildPhoto: !!photo });
+  // Round 315: the page says which sections it draws by the rule its `{#if}` reads, so a fact whose section is not drawn
+  // is drawn nowhere and the closed list says why (lists.ts, `noHomeWords`).
+  const spot = listSpots(lists, { lifeform: d.distribution.kew?.lifeform?.trim() || null, wildPhoto: !!photo, homes: { cold: coldSectionDrawn(d.climate) } });
   const listRows = { what: spot.what, wild: spot.wild };
   const spots = {
     ...(spot.life ? { lifeRow: spot.life } : {}),

@@ -35,7 +35,7 @@
   import { lowYear } from '$lib/ui/ref/brief';
   import { frostWording } from '$core/extremes';
   import { habitatBrief, firstSentence, briefDescription, titleWords, coldTitle, placesPhrase } from '$lib/ui/ref/brief';
-  import { HABITAT_ZONE, notDerived } from '$lib/ui/ref/cold-words';
+  import { HABITAT_ZONE, notDerived, coldSectionDrawn } from '$lib/ui/ref/cold-words';
   import { firstSentences as cutSentences } from '$lib/ui/ref/sentences';
   import { growing, plantSlug } from '$lib/browse/lens';
   import { localDateOf, changedSince } from '$core/dates';
@@ -208,6 +208,8 @@
   const extremesShown = $derived(d.climate.status === 'ok' && !!d.climate.extremes);
   /** Round 178 (finding 69.6): why a page with a habitat climate has no zone, in its own reason; null where it has its nights. */
   const zoneWhy = $derived(d.climate.status === 'ok' ? notDerived(d.climate as never, u) : null);
+  /** Round 315: "How cold it gets" is drawn by the rule its load tells the lists (`coldSectionDrawn`), never by a second one. */
+  const coldDrawn = $derived(coldSectionDrawn(d.climate));
   // Round 178 (finding 69.16): the quoted summary may speak of threat; a fixed line points to the record's sourced lines, judging neither.
   /** Round 276 (UX-4's 111): the page's Red List assessment, where the build's read took one (`$lib/server/redlist`). */
   const redListTaken = $derived(data.redList?.kind === 'taken' ? data.redList : null);
@@ -1023,7 +1025,7 @@
   <nav class="sindex" aria-label="Sections of this page">
     <a href="#s-summary" class:on={active === 's-summary'} onclick={(e) => goTab(e, 's-summary')}><span class="ixn">What it is</span>{#if facts.what}<span class="ixf">{facts.what}</span>{/if}</a>
     {#if d.climate.status === 'ok'}<a href="#s-climate" class:on={active === 's-climate'} onclick={(e) => goTab(e, 's-climate')}><span class="ixn">The year at the habitat</span></a>{/if}
-    {#if extremesShown || zoneWhy}<a href="#hardiness" class:on={active === 'hardiness'} onclick={(e) => goTab(e, 'hardiness')}><span class="ixn">How cold it gets</span>{#if facts.cold}<span class="ixf">{facts.cold}</span>{/if}</a>{/if}
+    {#if coldDrawn}<a href="#hardiness" class:on={active === 'hardiness'} onclick={(e) => goTab(e, 'hardiness')}><span class="ixn">How cold it gets</span>{#if facts.cold}<span class="ixf">{facts.cold}</span>{/if}</a>{/if}
     <a href="#s-habitat" class:on={active === 's-habitat'} onclick={(e) => goTab(e, 's-habitat')}><span class="ixn">{noWild ? 'Where it is recorded' : 'Where it grows wild'}</span>{#if facts.wild}<span class="ixf">{facts.wild}</span>{/if}</a>{#if data.ground}<a href="#s-ground" class:on={active === 's-ground'} onclick={(e) => goTab(e, 's-ground')}><span class="ixn">What it grows on</span>{#if data.ground.index}<span class="ixf">{data.ground.index}</span>{/if}</a>{/if}
     <a href="#{ix.cult}" class:on={active === 's-cultivation'} onclick={(e) => goTab(e, ix.cult)}><span class="ixn">Cultivation</span>{#if facts.growing}<span class="ixf">{facts.growing}</span>{/if}</a>
     {#if data.growers}<a href="#{ix.grow}" class:on={active === 's-growers'} onclick={(e) => goTab(e, ix.grow)}><span class="ixn">From growers</span>{#if data.growers.cards?.length}<span class="ixf">{data.growers.cards.length}</span>{/if}</a>{/if}
@@ -1074,7 +1076,7 @@
     <span class="otp" aria-hidden="true">On this page</span>
     <a href="#s-summary" class:on={active === 's-summary'} onclick={(e) => goTab(e, 's-summary')}>What it is</a>
     <span class="actsep" aria-hidden="true"></span>
-    {#if extremesShown || zoneWhy}<a href="#hardiness" class:on={active === 'hardiness'} onclick={(e) => goTab(e, 'hardiness')}>How cold</a>{/if}
+    {#if coldDrawn}<a href="#hardiness" class:on={active === 'hardiness'} onclick={(e) => goTab(e, 'hardiness')}>How cold</a>{/if}
     {#if d.climate.status === 'ok'}<a href="#s-climate" class:on={active === 's-climate'} onclick={(e) => goTab(e, 's-climate')}>The year</a>{/if}
     <a href="#s-habitat" class:on={active === 's-habitat'} onclick={(e) => goTab(e, 's-habitat')}>Where it grows</a>{#if data.ground}<a href="#s-ground" class:on={active === 's-ground'} onclick={(e) => goTab(e, 's-ground')}>Grows on</a>{/if}
     <span class="actsep" aria-hidden="true"></span>
@@ -1152,7 +1154,7 @@
   {#if d.climate.status === 'ok'}
     <!-- The habitat's hardiness, its two scales beside "neither is a tested hardiness of the plant"; the grower's own place
          against the cold floor under it (round fifty, 3; under the figures until round 106). -->
-    {#if extremesShown || zoneWhy}<Fold id="s-cold" hid="hard-t" hclass="hsec" line={lines.cold} anchors={['hardiness', 'rhs-night', 'zone-why']}>{#snippet heading()}How cold it gets{/snippet}
+    {#if coldDrawn}<Fold id="s-cold" hid="hard-t" hclass="hsec" line={lines.cold} anchors={['hardiness', 'rhs-night', 'zone-why']}>{#snippet heading()}How cold it gets{/snippet}
         <Hardiness heading={false} hardiness={d.hardiness} {extremesShown} {zoneWhy} units={u} extremes={d.climate.extremes ?? null} cellElevation={d.climate.status === 'ok' ? (d.climate.src.elevation ?? null) : null} snowDays={d.climate.status === 'ok' ? (d.climate.snowDays ?? null) : null} freezeThaw={d.climate.status === 'ok' ? (d.climate.freezeThaw ?? null) : null} />{#if data.coldLine}<div class="spotcold" data-units={u}>{@html data.coldLine}</div>{/if}
     </Fold>{/if}
     {#if placeLine}

@@ -23,6 +23,15 @@ export type ColdIn = {
 };
 
 /**
+ * Round 315 (the reviewer's reply 22; round 327's `ListPage.homes`): whether a species page draws "How cold it gets". One
+ * rule, read by the page's `{#if}` (the section and its two index rows) and by its load, which tells the lists the page
+ * draws it (`homes.cold`), so a fact that stands there is never said "taken" on a page that has no such section. A page
+ * with a habitat climate draws it: with its daily extremes, the figures; without them, the reason it has no zone
+ * (`notDerived`, never null there). A page with no habitat climate draws neither.
+ */
+export const coldSectionDrawn = (c: { status: string }): boolean => c.status === 'ok';
+
+/**
  * Why a page with a habitat climate has no zone, as one plain sentence, and where the page says it in full; null where
  * the page has its daily extremes (a zone, or the record written before the zone was, which the section says) or no
  * climate at all. The reasons are the ones /about/how gives (#coarse, #set-aside, the sea cell).
