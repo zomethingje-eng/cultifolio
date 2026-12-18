@@ -189,7 +189,9 @@ async function held(spot: string, width: number, emptyLate = 0): Promise<void> {
   SPOTS[spot].set(data);
   const full = await mount('src/routes/species/[slug]/+page.svelte', { data }, { answer: nothing, viewport, before: outside() });
   try {
-    await expect.poll(() => full.page.locator(SPOTS[spot].sel).count()).toBe(1);
+    // Round 315: the mount returns at the component's mount, before every part is drawn; Vitest's poll gives up after one
+    // second by default, which the whole suite's load passed on 18 December (the PC's smoke tier on e9d11213).
+    await expect.poll(() => full.page.locator(SPOTS[spot].sel).count(), { timeout: 30_000 }).toBe(1);
     const now = await settled(full.page, SPOTS[spot].sel);
     EXPECT[spot](await where(full.page, spot));
     expect(Object.keys(now).length, 'measured elements above the spot').toBeGreaterThan(5);
