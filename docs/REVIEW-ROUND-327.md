@@ -80,8 +80,8 @@ not shown is in no row and no line whatever the table says. `tests/unit/r327a-no
 
 `r291d` (the page as it was) and `r305a 1` (an empty spot adds no key) hold the same from their sides.
 
-**The offline install:** the round adds no module, route or asset. The count of files, from `offlineBuild` on a build
-of 716eed64 and of this round's tip, is in "Checked".
+**The offline install:** the round adds no module, route or asset, and no file to the install's list. The count,
+from `offlineBuild` on this round's build, is in "Checked".
 
 ## What rides with it
 
@@ -126,7 +126,33 @@ of 716eed64 and of this round's tip, is in "Checked".
   with its reason) and `r87p about 4` (/about/data's sentence on "not shown" read as over sixty words, both branches
   of the `{#if}` being read as one text: each branch now ends its own sentence). The rest of that suite passed.
 
-The runs are filled in before the push (the commit that adds them says what ran on which sha).
+- **The runs before the push, all on 955775bf** (18 December 2026, on the PC under its lease, each hold under ten
+  minutes; specs at the gate's counts: 2 workers in Chromium and phone, 1 in WebKit and in Firefox):
+  - The round's own and changed unit tests with `r87p-about` and `r63h-engines` (07:59 UTC): 13 files, 301 passed,
+    1 skipped. The house-rule tests alone: 29 of 29.
+  - svelte-check (08:45 UTC): 0 errors, 7 warnings, none in a file of this round's (YearPanel, Late, a plant's page).
+  - The whole unit suite (08:45 to 08:50 UTC): 896 files passed, 1 skipped; 9,864 tests passed, 12 skipped.
+  - The six changed specs (r297s, r297c, r291c, r305b, r87p-pages, r69p-disclosure), which hold the 25 items not
+    run since their fixes: Chromium and phone 106 of 106; WebKit and phone-WebKit 102 of 102 (r297s 4 is
+    Chromium's); Firefox with the budget specs, below.
+  - The other 138 specs that open a species page, Chromium and phone, in three holds (08:11 to 08:28 UTC): 907
+    passed, 4 skipped, 1 failed. The failure is `r67v V10` in Chromium, both tries, a shift of 0.0145 on the
+    catalogue for a returning visitor: the figure and the page of docs/GATE-FAILURES.md's row of 17 December on
+    round 309's branch (a fixture photograph asked of the real image host, whose 404 after the first paint removes
+    the credit; main's code, mended by round 309). Not this round's: nothing the catalogue reads is changed here
+    (`lists.ts` is read by the species page's load and /about/data's alone). Not rerun on the base here.
+  - BUDGET_SPECS (eight files): Chromium and phone 64 of 64; WebKit and phone-WebKit 51 of 51; Firefox, with the
+    six changed specs, 92 of 92 (08:38 to 08:44 UTC).
+  - No pass in any run was on a retry. The two faults known on the PC (`r85u A16f` in phone, `r80u offline 2`) did
+    not show: A16f passed, and the install asked 265 files in WebKit and 274 in phone-WebKit against 285.
+- **The offline install: 259 files listed, none added.** `offlineBuild` on this round's build (955775bf, the
+  build the specs ran on) lists 259 build files, and the species page's 20 more. Round 321's record gives 259 for
+  main at 716eed64, and round 321 changes no file of the build. The base was not built again here.
+- **The 323a commits** (the read's name carries the tally's hash; a read is never written over), which the
+  mapped-rock session carries in round 323 and are not in this branch: `r291a` 27 of 27 on round-323a (08:01 UTC).
+
+What has not been checked here: GitHub's gate on the pushed commit (the gate of record), and the real corpus's
+pages in a served build with a list read in the bucket, which waits for the first card's round.
 
 ## Not yet
 
