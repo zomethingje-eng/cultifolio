@@ -23,8 +23,8 @@ const credit = (c: { credit: string; version: string; licence: string }, note: s
 
 /**
  * The glossary's line for O14's label, word for word as the reviewer's reply 33 gives it (the logger sentence quotes the
- * paper and chooses no reading of it; the air layer is left out). Held here, not drawn: /glossary takes it in the round
- * that shows the soil card, after the owner's yes, so nothing on the site changes before then.
+ * paper and chooses no reading of it; the air layer is left out). /glossary gives it word for word (round 326, the round
+ * that shows the soil card); r198a holds the two the same.
  */
 export const SOIL_GLOSSARY = { term: 'Soil, coldest month’s minimum', text: 'The lowest of the twelve monthly minimum temperatures of the soil 0 to 5 cm deep, from a model fitted to soil temperature loggers. At a logger, a month\'s minimum is, in the paper\'s words, "the 5% lowest … instantaneous measurement in that month", which the paper says corrects for outliers. It is not a record low. Lembrechts et al. 2022, Global Change Biology.' } as const;
 
@@ -37,8 +37,12 @@ const CARDS = [
     // Source 16. Held as version 2 (the downloads list's flag); a model's output, so the label says "modelled".
     id: 'soil-temperature',
     order: 1,
-    asked: { covers: 'its places lie outside the map’s cover, the world’s land' }, // reply 32: the cell size is not the cover
-    shown: false,
+    // Reply 32: the cell size is not the cover. Round 326 (the coordinator's word, 19 December): a page takes no entry only
+    // where `soilTally` gives none, fewer than three of its cells holding a value on the map (a cell with no land pixel
+    // holds none), so the closed list says that, never a bare "no entry".
+    asked: { covers: 'its places lie outside the map’s cover, the world’s land', none: 'fewer than three of its places have a value on the map' },
+    // Round 326: the owner's yes (D108), the fourth card shown; its glossary line (SOIL_GLOSSARY) goes onto /glossary with it.
+    shown: true,
     set: 'open',
     section: COLD,
     // Reply 29 (f): SoilTemp's Zenodo record defines SBIO6 as "Min Temperature of Coldest Month", so the label says minimum.

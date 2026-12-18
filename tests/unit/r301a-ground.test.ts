@@ -176,7 +176,7 @@ describe('r301a 6: the entries', () => {
 
 describe('r301a 7: the cards', () => {
   /** The cards shown: the ultramafic map (round 323), then one a round, 324 to 326 (D108). */
-  const SHOWN = ['rock-usgs', 'rock-egdi', 'rock-ultramafic'];
+  const SHOWN = ['soil-temperature', 'rock-usgs', 'rock-egdi', 'rock-ultramafic'];
   it('the cards shown are SHOWN, and they name their files by size and checksum', () => {
     expect(GROUND_CARDS.map((c) => c.id)).toEqual(['soil-temperature', 'rock-usgs', 'rock-egdi', 'rock-ultramafic']);
     for (const c of GROUND_CARDS) {
