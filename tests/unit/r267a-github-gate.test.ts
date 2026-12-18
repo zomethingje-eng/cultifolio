@@ -53,6 +53,15 @@ describe('r267a 1: the workflow keeps the owner\'s terms', () => {
     expect(wf).toMatch(/gate:\s*\n\s*needs: shard\s*\n\s*if: always\(\)/);
     expect(wf).toMatch(/needs\.shard\.result }}" != "success"/);
     expect(wf).toContain('TZ: America/New_York');
+  });  it('the heartbeat lives through a refused answer, and its count cannot end the step (round 330\'s proof, 18 December)', () => {
+    // GitHub runs a step's script as `bash -eo pipefail`; a subshell keeps -e, so a curl refused before the server was up
+    // (exit 7) ended the loop at its first beat and no line was written; an assignment from `wc` of the missing file then
+    // ended the step itself in every shard (run 50293940215).
+    const loop = /\(\s*\n\s*set \+e\s*\n\s*while kill -0 \$\$/.exec(wf);
+    expect(loop, 'the heartbeat\'s subshell turns -e off before its loop').not.toBeNull();
+    const counts = [...wf.matchAll(/\$\(wc -l < server-logs\/heartbeat\.log[^)]*\)/g)].map((m) => m[0]);
+    expect(counts.length).toBeGreaterThan(0);
+    for (const c of counts) expect(c, 'a missing heartbeat file is said, not an exit').toMatch(/2>\/dev\/null \|\| echo no\)$/);
   });
 });
 

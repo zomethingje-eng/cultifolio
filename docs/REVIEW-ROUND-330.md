@@ -32,3 +32,35 @@
 - **The heartbeat's end** was tried in a local bash stand-in of the step: after a pass, after a failure (the step's status kept), and on a TERM sent to the step's shell, the loop stopped each time. That was Git Bash on Windows; the runner's Linux is the branch's gate.
 - **The upload itself is not proven by a run**, since a passing run uploads nothing. The proof here is what the coordinator named: the files written and listed on every shard of a passing run, and the upload step's condition unchanged but for one more path. A throwaway branch with a test failing on purpose, to see the artifact, waits for the owner's word.
 - **The house-rule unit tests** (including r63h-engines, which reads the web servers' config) pass.
+
+## The proof, and what it found (18 December 2026)
+
+The coordinator allowed one throwaway branch, `round-330-proof` (0e8988d3, never merged, deleted after): bfa73832, plus this follow-up's notice and JSON report, plus one test failing on purpose in Chromium only (`tests/e2e/r330-proof.spec.ts`). It was pushed at 12:19 UTC and gated as run 50293940215. Its push took the PC's lease at 12:15:37 UTC, 37 seconds past the coordinator's cut-off for the train's smoke tier; it cost the train nothing.
+
+**What it showed: the heartbeat never ran, on bfa73832 or on main.**
+- Every one of the 17 jobs failed at the suite step, including shards whose tests all passed (phone 1/2: 189 passed, 1 skipped; files: 2 passed), and no `server-logs` notice was written.
+- The cause, read in the step as written and reproduced in a local `bash --noprofile --norc -eo pipefail` (the shell GitHub runs a step's script with):
+  - the heartbeat's subshell keeps `-e`. Its first `curl`, asked before the test server is up, is refused (exit 7). The assignment `line="$(… curl …)"` takes that status, so the loop ended at its first beat and wrote nothing;
+  - on bfa73832 the count was inside an `echo`, which succeeds whatever `wc` says. So each shard printed `heartbeat  lines` with an error, and the step went on;
+  - the follow-up's `kept="$(… wc -l < server-logs/heartbeat.log)"` is an assignment, so under `-e` the missing file ended the step with exit 1 in every shard.
+- **So the "Checks" above were wrong in two places.**
+  - The local stand-in of the heartbeat's end was run without `-e`, so it could not see this.
+  - The timing comparison measured a gate in which no heartbeat ran. The heartbeat's cost has not been measured yet; this follow-up's gate is its first measure. Separately, one run each can only bound the cost loosely: a single shard swings by up to 35% between runs, so one run each cannot show a difference of a few per cent.
+- The server's own log (`WRANGLER_LOG_PATH`) was not affected: it is an environment setting, not part of the loop.
+
+**The mend, in this follow-up:**
+- The heartbeat's subshell runs `set +e` before its loop, so a refused or slow answer is a line (`000`), not an end.
+- The count is `$(wc -l < server-logs/heartbeat.log 2>/dev/null || echo no)`, so a missing file is said, never an exit.
+- r267a holds both. Tried in the same local `-eo pipefail` stand-in: with nothing listening, the loop wrote `000 2.01` lines and lived; with the file removed, the count said `no` and the step went on.
+
+**What main holds until this follow-up lands** (from today's deploy of the train, 83146ecf):
+- a failed shard keeps its test server's log (`WRANGLER_LOG_PATH`, server-logs/wrangler-*.log), uploaded with its results;
+- no heartbeat: the file is never written, and each shard's log says "heartbeat  lines" with an error;
+- no per-test times: the JSON report is this follow-up's.
+
+**The proof, completed.** After this follow-up's strict pass, round-330-proof is reset to it plus the one failing Chromium test and pushed once more, with the owner's agreement: the same proof, completed. Its failed-chromium artifact is read by the DATA-1 session, which holds the read token, on the owner's terms. That means its own empty folder, unpacked refusing absolute paths and "..", the file list, the shape of heartbeat.log and results.json, and the grep for "Bearer", "token", "secret" and "Authorization", then deleted. Its findings are added here, and the branch is deleted after. The first run's artifacts are of a run that broke at the suite step and are left to expire.
+
+**What the first proof could not show.**
+- A failed shard's artifact can't be downloaded without a GitHub sign-in: the API answers 401 unauthenticated, and there is no token here by the owner's terms. So the artifact's file list and the grep for "Bearer", "token", "secret" and "Authorization" were not run.
+- What the API shows openly is each artifact's name and size: 16 of them, `failed-<project>-<shard>`, from 7 KB (files) to 2.6 MB (phone-webkit 1).
+- The test failing on purpose was reported as intended. Its annotation, read from the public check-runs API, says "1 failed … r330 proof: fails on purpose" on chromium 2/4, with its retry.
