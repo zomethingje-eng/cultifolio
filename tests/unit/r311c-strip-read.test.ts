@@ -28,7 +28,7 @@ async function lineOf(props: Record<string, unknown>): Promise<string | null> {
 }
 
 describe('r311c: a strip\'s line spans the tiles that print figures', () => {
-  afterAll(() => stopMounting());
+  afterAll(() => stopMounting(), 60_000); // round 329: its teardown ran past 10 s under the whole suite's load (the push hook, 18 December)
   it('1. tiles that print figures have the line, with their day', async () => {
     expect(await lineOf({ cards: [figured, { ...figured, low: 2 }] })).toBe(LINE);
   });
