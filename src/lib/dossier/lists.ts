@@ -59,20 +59,21 @@ export const LIST_SETS_READ: readonly ListSet[] = ['open'];
  *   names   a row of "Names & registers"
  *   asked   the closed list "Lists asked for this page" at the foot of "The record": no card's section, drawn from all
  *   ground  the section "What it grows on" (`ListGround`)
- * Round 327: every spot but `cold` is drawn by the page: `what` and `wild` since round 291; `life`, `traits`, `names`,
- * `asked` and `ground` since round 305 put them on the page and tests/e2e/r297s-spots-filled.spec.ts proved each
- * filled on a served page, which is what changes a word here. `cold` is 'not yet drawn': "How cold it gets" is the
- * one section a page may lack (`LIST_NO_HOME`), and until the page and its loader read one rule for whether it is
- * drawn (round 315, `ListPage.homes`) a cold fact could be said "taken" on a page that draws no such section. A card
- * marked shown in a spot not yet drawn is not sound, so it is on no page and no About page (rule 5) and the closed
- * list never names it. A spot added later starts as 'not yet drawn' too.
+ * Every spot is drawn by the page: `what` and `wild` since round 291; `life`, `traits`, `names`, `asked` and `ground`
+ * since round 327 (round 305 put them on the page and tests/e2e/r297s-spots-filled.spec.ts proved each filled on a
+ * served page, which is what changes a word here); `cold` since round 315. "How cold it gets" is the one section a
+ * page may lack (`LIST_NO_HOME`), and its word waited until the page and its loader read one rule for whether the
+ * section is drawn (`coldSectionDrawn`, told to the lists as `ListPage.homes`): before, a cold fact could be said
+ * "taken" on a page that draws no such section. A card marked shown in a spot not yet drawn is not sound, so it is
+ * on no page and no About page (rule 5) and the closed list never names it. A spot added later starts as 'not yet
+ * drawn'.
  *
  * This line is DATA-1's alone (the coordinator's ruling of 18 December 2026): a round that shows a card changes the
  * card's `shown` and never a word here.
  */
 export type ListSection = 'what' | 'wild' | 'life' | 'traits' | 'cold' | 'names' | 'asked' | 'ground';
 export type ListDrawn = Readonly<Record<ListSection, 'drawn' | 'not yet drawn'>>;
-export const LIST_SECTIONS: ListDrawn = { what: 'drawn', wild: 'drawn', life: 'drawn', traits: 'drawn', cold: 'not yet drawn', names: 'drawn', asked: 'drawn', ground: 'drawn' };
+export const LIST_SECTIONS: ListDrawn = { what: 'drawn', wild: 'drawn', life: 'drawn', traits: 'drawn', cold: 'drawn', names: 'drawn', asked: 'drawn', ground: 'drawn' };
 /**
  * Whether a table of spots keeps the reviewer's condition for the short credits (reply 12, point 12; the owner's
  * ruling of 17 December 2026): no row is drawn in any spot unless "Lists asked for this page" is drawn with it. A row
@@ -646,6 +647,14 @@ export function listTable(sets: ReadonlyArray<{ cards: readonly ListCard[]; now:
     }
   }
   return out;
+}
+/**
+ * Whether a list the served read shows states a fact in a spot whose section a page may lack (`LIST_NO_HOME`). Only
+ * then can a page hold a list's fact and say "not shown" for want of the section, and only then does /about/data say
+ * that "not shown" has that second kind of reason (rule 5: with no such list shown, no page's line can read so).
+ */
+export function listNoHomeShown(sets: ReadonlyArray<{ cards: readonly ListCard[]; now: ListNow } | null>, drawn: ListDrawn = LIST_SECTIONS): boolean {
+  return sets.some((s) => !!s && cardsShown(s.cards, s.now, drawn).some((c) => rowSpecs(c).some((r) => LIST_NO_HOME[r.section] !== undefined)));
 }
 
 /**

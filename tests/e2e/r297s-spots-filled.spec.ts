@@ -5,12 +5,12 @@
  * test-naturalised (wild), test-lifeform (life), test-storage (traits), test-soilcold (cold), test-grin-names (names),
  * test-substrate (ground); "Lists asked for this page" (asked) is lists.ts's list of what each gave.
  *
- * Round 327 carries it, for every spot but `cold`. That spot's word stays 'not yet drawn': this fixture page has no
- * "How cold it gets" (its climate is pending), and until the page and its loader read one rule for that section
- * (round 315) a cold fact would be said "taken" and drawn nowhere. So the cold card is not sound: 3 holds that it is
- * in no row and in no line of the closed list. Round 315 brings the cold line's own proof (on a page that has the
- * section and on this one, which has not) and the reader's-unit test that stood here as 3 (kept in the commit
- * 6b13d053 of the branch round-297-turn).
+ * Round 327 carried it, for every spot but `cold`: this fixture page has no "How cold it gets" (its climate is
+ * pending), and until the page and its loader read one rule for that section a cold fact would have been said
+ * "taken" and drawn nowhere. Round 315 gave them the rule and turned the word, and 3 is the cold line's own proof: on
+ * this page, which has no such section, the figure is drawn nowhere and the closed list says "not shown" with that
+ * reason; on Astrophytum asterias, which has the section and a figure in the fixture read, the line stands in it, in
+ * the reader's unit (the test that stood here as 3 on the branch round-297-turn, 6b13d053).
  *
  * This proves, at 390 and 1,280 px, on the page as sent and drawn:
  * 1. Every spot's markup is in the HTML the server sends (no script draws a source's row).
@@ -20,7 +20,8 @@
  *    figures, in the wrapper carrying the reader's units; the names row in "Names & registers"; "Lists asked for this
  *    page" closed, after "Where this page came from", naming each source; "What it grows on" its own section straight
  *    after "Where it grows wild", with its index row and its tab, its closed line shown when closed on a phone.
- * 3. The cold spot, not drawn yet: its card is in no row, in no wrapper and in no line of the closed list.
+ * 3. The cold line: nowhere on a page with no "How cold it gets", whose closed list says so; inside the section on a
+ *    page that has it, °C before any script and °F for a reader who chose it.
  * 4. Nothing moves once drawn: no layout shift is recorded after the first paint inside or above any spot.
  *
  * Round 297 changed one line when it carried this file: the fixture page draws four rows in "Where it grows wild" (a
@@ -41,6 +42,8 @@ async function ready(p: Page) { await p.locator('html[data-ready]').waitFor({ st
 const PATH = '/species/hesperocyparis-lusitanica';
 const IDS = { what: 'ls-test-dormancy', wild: 'ls-test-naturalised', life: 'ls-test-lifeform', traits: 'ls-test-storage', names: 'ls-test-grin-names' };
 const COLD = 'ls-test-soilcold';
+/** A fixture page with a habitat climate, so with "How cold it gets", and a soil figure in the fixture read. */
+const COLD_PATH = '/species/astrophytum-asterias';
 const SHIFT_WHY = 'layout-shift entries are read, which only Chromium reports; every engine holds that each row is in the served page, where the design puts it (r297s 1 and 2), and r305c holds in a mounted page that a filled spot moves nothing above it';
 
 for (const width of [390, 1280]) {
@@ -90,18 +93,50 @@ for (const width of [390, 1280]) {
       // "Lists asked for this page" names each source the page was asked of, once opened.
       await page.locator('details#lists-asked > summary').click();
       for (const label of ['Seed dormancy', 'Naturalised', 'Growth form', 'Storage organ', 'Common names in a test list', 'Substrate']) await expect(page.locator('details#lists-asked'), label).toContainText(label);
-      // Every line says taken: each of those rows is on the page.
-      await expect(page.locator('details#lists-asked tbody tr')).toHaveCount(9);
+      // Nine lines say taken: each of those rows is on the page. The tenth is the soil's, which this page has no section for (3).
+      await expect(page.locator('details#lists-asked tbody tr')).toHaveCount(10);
       await expect(page.locator('details#lists-asked tbody tr[data-ls="taken"]')).toHaveCount(9);
     });
 
-    test(`r297s 3: the cold spot is not drawn yet: its card is in no row and in no line of the closed list @phone`, async ({ page, request }) => {
+    test(`r297s 3: the cold line stands in "How cold it gets" where the page draws it, and is said "not shown" where it does not @phone`, async ({ page, request, browser }) => {
+      // This page has no habitat climate, so no such section: the soil's figure is drawn nowhere, and the closed list says why.
       const html = await (await request.get(PATH)).text();
-      for (const mark of [`id="${COLD}"`, 'spotcold', 'Soil, coldest month']) expect(html.includes(mark), mark).toBe(false);
+      for (const mark of [`id="${COLD}"`, 'spotcold', 'data-fold="s-cold"']) expect(html.includes(mark), mark).toBe(false);
       await page.goto(PATH); await ready(page);
-      await expect(page.locator(`#${COLD}, .spotcold`)).toHaveCount(0);
+      await expect(page.locator(`#${COLD}, .spotcold, [data-fold="s-cold"]`)).toHaveCount(0);
       await page.locator('details#lists-asked > summary').click();
-      await expect(page.locator('details#lists-asked')).not.toContainText('Soil');
+      const lost = page.locator('details#lists-asked tbody tr[data-ls="not-shown"]');
+      await expect(lost).toHaveCount(1);
+      await expect(lost).toContainText('Soil, coldest month');
+      await expect(lost).toContainText('not shown: this page has no "How cold it gets" section, where it would stand');
+      // A page with the section: the line is in the HTML as sent, inside the section, after its figures, and its line of the closed list says taken.
+      const sent = await (await request.get(COLD_PATH)).text();
+      expect(sent).toContain(`id="${COLD}"`);
+      await page.goto(COLD_PATH); await ready(page);
+      const at = await page.evaluate((id) => {
+        const line = document.getElementById(id)!, wrap = line.closest<HTMLElement>('.spotcold');
+        const fold = line.closest('[data-fold="s-cold"]');
+        return { ls: line.getAttribute('data-ls'), units: wrap?.dataset.units ?? null, inFold: !!fold, afterFigures: !!wrap?.previousElementSibling, text: (line.textContent ?? '').replace(/\u00a0/g, ' ') };
+      }, COLD);
+      expect({ ...at, text: '' }).toEqual({ ls: 'taken', units: 'metric', inFold: true, afterFigures: true, text: '' });
+      expect(at.text).toContain('Soil, coldest month median 9.6 °C49.3 °F across its 31 places');
+      await page.locator('details#lists-asked > summary').click();
+      const taken = page.locator('details#lists-asked tbody tr[data-ls="taken"]');
+      await expect(taken).toHaveCount(1);
+      await expect(taken).toContainText('Soil, coldest month');
+      // In the reader's unit: °C before any script, °F for a reader whose cookie says so.
+      for (const [js, cookie, shown, hidden] of [[false, null, '.ls-c', '.ls-f'], [true, null, '.ls-c', '.ls-f'], [true, 'us', '.ls-f', '.ls-c']] as const) {
+        const ctx = await browser.newContext({ javaScriptEnabled: js, viewport: { width, height: 900 }, serviceWorkers: 'block' });
+        if (cookie) await ctx.addCookies([{ name: 'cultifolio.units', value: cookie, url: test.info().project.use.baseURL ?? 'http://127.0.0.1' }]);
+        const p = await ctx.newPage();
+        await p.goto(COLD_PATH);
+        if (js) await ready(p);
+        const line = p.locator(`#${COLD}`);
+        await line.evaluate((e) => { e.closest('details')?.setAttribute('open', ''); });
+        await expect(line.locator(shown), `js ${js}, cookie ${cookie}`).toBeVisible();
+        await expect(line.locator(hidden), `js ${js}, cookie ${cookie}`).toBeHidden();
+        await ctx.close();
+      }
     });
 
     test(`r297s 4: nothing moves once drawn @phone`, chromiumOnly(SHIFT_WHY), async ({ page }) => {

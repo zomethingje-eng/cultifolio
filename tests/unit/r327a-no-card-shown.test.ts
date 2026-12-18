@@ -7,12 +7,14 @@
  *    hidden here, so the test stays this round's claim), and a read that names every one of them with words for the
  *    page, a species page's load is equal in every byte to its load with no read at all: no row, no closed list, no
  *    "What it grows on". So on every fixture page. The comparison can see a difference: with the same cards marked
- *    shown the load differs, and the closed list has a line for each card that stands in a drawn spot and none for
- *    the one in `cold`. And whatever the site shows, a shown card is sound: it stands in a spot the page draws.
+ *    shown the load differs, and the closed list has a line for each card (every spot is drawn since round 315
+ *    turned `cold`; at round 327 the soil's card waited and had none). And whatever the site shows, a shown card is
+ *    sound: it stands in a spot the page draws.
  * 2. The page drawn from that load has no "Lists asked for this page", no row of a list and no "What it grows on".
- * 3. /about/data's sentence on "not shown" (the reviewer's reply 22): two kinds of reason only once a spot whose
- *    section a page may lack is drawn; today, with `cold` not drawn, the sentence as it was. The page's own load says
- *    which, from lists.ts's table.
+ * 3. /about/data's sentence on "not shown" (the reviewer's reply 22): two kinds of reason only where a list the
+ *    served read shows stands in a spot whose section a page may lack ("How cold it gets"); with no such list, the
+ *    sentence as it was. The page's own load says which, from the read (`listNoHomeShown`; round 315, when `cold`
+ *    was turned: at round 327 it was the table's word).
  *
  * On 716eed64 (main before this round) 1 and 2 are the claim: before and after, the same (what was run on each is in
  * the record). 3 cannot pass there (no `listsNoHome`).
@@ -23,7 +25,7 @@ import type { Route } from '@playwright/test';
 import { _forgetIndex } from '$lib/server/dossiers';
 import { mount, stopMounting } from './helpers/mount';
 import { LIST_CARDS } from '$dossier/list-cards';
-import { listTable, rowSpecs, cardFaults, LIST_NO_HOME, LIST_SECTIONS, type ListCard, type ListNow, type ListSection } from '$dossier/lists';
+import { listTable, listNoHomeShown, rowSpecs, cardFaults, LIST_NO_HOME, LIST_SECTIONS, LIST_SECTIONS_ALL, type ListCard, type ListNow } from '$dossier/lists';
 
 afterAll(stopMounting, 60_000);
 const SLOW = 240_000; // the first mount of a file pays for the browser and the transform
@@ -79,17 +81,22 @@ describe('r327a 1: with no card shown, a species page is what it was', () => {
       expect(JSON.stringify(read), slug).not.toMatch(/ls-asked|id=\\"ls-|made-up words/);
     }
   });
-  it('the comparison sees a card once it is shown: a line for each card in a drawn spot, none for the one in a spot not drawn', async () => {
+  it('the comparison sees a card once it is shown: a line for each card, and the soil\'s figure only on a page that draws "How cold it gets"', async () => {
     const none = await page('hesperocyparis-lusitanica', 'none'), read = await page('hesperocyparis-lusitanica', 'real cards, each shown');
     expect(JSON.stringify(read)).not.toBe(JSON.stringify(none));
     const spots = (c: ListCard) => rowSpecs(c).map((r) => r.section);
     const drawn = LIST_CARDS.filter((c) => spots(c).every((s) => LIST_SECTIONS[s] === 'drawn')), waiting = LIST_CARDS.filter((c) => !drawn.includes(c));
-    // The one card that waits is the one in "How cold it gets", the spot round 315 turns.
-    expect(waiting.map((c) => [c.id, spots(c)])).toEqual([['soil-temperature', ['cold']]]);
+    // No card waits: round 315 turned `cold`, the spot the soil's card stands in (at round 327 it was the one that waited).
+    expect(waiting.map((c) => c.id)).toEqual([]);
+    expect(LIST_CARDS.filter((c) => spots(c).includes('cold')).map((c) => c.id)).toEqual(['soil-temperature']);
     const asked = String(read.askedHtml);
-    expect(asked.match(/<tr data-ls="/g)?.length).toBe(drawn.length);
+    expect(asked.match(/<tr data-ls="/g)?.length).toBe(LIST_CARDS.length);
+    // This page draws no "How cold it gets": the figure is nowhere in its load, and its line says not shown, with that reason.
     expect('coldLine' in read).toBe(false);
     expect(JSON.stringify(read)).not.toContain('ls-soil-temperature');
+    expect(asked).toContain('not shown: this page has no &quot;How cold it gets&quot; section, where it would stand');
+    // A page that draws it holds the line.
+    expect(String((await page('copiapoa-cinerea', 'real cards, each shown')).coldLine)).toContain('id="ls-soil-temperature"');
   });
 });
 
@@ -124,22 +131,37 @@ describe('r327a 3: /about/data on "not shown" (the reviewer\'s reply 22)', () =>
       await m.close();
     }
   }
-  it('the page\'s own load says whether a page can lack a fact\'s section: not while every such spot is not drawn', async () => {
+  it('the page\'s own load says whether a page can lack a fact\'s section: only where the read shows a list in such a spot', async () => {
     how.read = 'none';
     _forgetIndex();
     const data = (await dataLoad({ platform: undefined, fetch: fixtures, setHeaders: () => {}, getClientAddress: () => '192.0.2.1' } as never)) as Data;
     expect(Object.keys(LIST_NO_HOME)).toEqual(['cold']);
-    expect(data.listsNoHome).toBe((Object.keys(LIST_NO_HOME) as ListSection[]).some((s) => LIST_SECTIONS[s] === 'drawn'));
+    // No read here, so no list is shown and the page does not say it.
+    expect(data.lists).toEqual([]);
     expect(data.listsNoHome).toBe(false);
     expect(data.listsAsked).toBe(true);
+    // The fixture corpus's read shows a made-up list in "How cold it gets", so its data page says it (r297c 6, served).
+    const f = JSON.parse(readFileSync('fixtures/lists.json', 'utf8')) as { cards: ListCard[]; now: ListNow };
+    expect(listNoHomeShown([{ cards: f.cards, now: f.now }])).toBe(true);
+    expect(listNoHomeShown([{ cards: f.cards.filter((c) => c.id !== 'test-soilcold'), now: f.now }])).toBe(false);
+    // The rule, on the site's own cards: no read, no list shown, or a list shown in a spot every page draws: no. The soil's shown: yes.
+    const set = (ids: string[]) => { const cards = LIST_CARDS.map((c) => ({ ...c, shown: ids.includes(c.id) })); return [{ cards, now: nowOf(cards) }]; };
+    expect(listNoHomeShown([])).toBe(false);
+    expect(listNoHomeShown([null])).toBe(false);
+    expect(listNoHomeShown(set([]))).toBe(false);
+    expect(listNoHomeShown(set(['eive', 'rock-ultramafic']))).toBe(false);
+    expect(listNoHomeShown(set(LIST_CARDS.map((c) => c.id).filter((id) => id !== 'soil-temperature')))).toBe(false);
+    expect(listNoHomeShown(set(['soil-temperature']))).toBe(true);
+    // A card shown in a spot not drawn is on no page, so it turns nothing (the table as it was at round 327).
+    expect(listNoHomeShown(set(['soil-temperature']), { ...LIST_SECTIONS_ALL, cold: 'not yet drawn' })).toBe(false);
   });
-  it('today: one kind of reason, as the sentence was', async () => {
+  it('with no list in such a spot: one kind of reason, as the sentence was', async () => {
     const p = await drawnWith(false);
     expect(p).toContain('Not shown: the list holds the plant and the page draws nothing of it, because the list states only what the page does not draw, or its entry holds a term the site has no words for, or the list has the plant under two names whose entries differ; the line says which.');
     expect(p).not.toContain(TWO);
     expect(p).not.toContain('How cold it gets');
   }, SLOW);
-  it('once such a spot is drawn: two kinds of reason, the list\'s entry or the page\'s section', async () => {
+  it('with a list in such a spot: two kinds of reason, the list\'s entry or the page\'s section', async () => {
     const p = await drawnWith(true);
     expect(p).toContain(`Not shown: the list holds the plant and the page draws nothing of it, ${TWO}. The list's entry is one the site does not show: the list states only what the page does not draw, or its entry holds a term the site has no words for, or the list has the plant under two names whose entries differ. Or the page lacks the section the fact would stand in: a line for "How cold it gets" on a page that draws no such section; the line says which.`);
     // Five states, each named once, in both.

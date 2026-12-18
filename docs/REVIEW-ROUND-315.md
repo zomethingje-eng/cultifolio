@@ -32,6 +32,59 @@ The file is `ux-handoff\reports\2026-12-18-data1-cold-count.md`. So on the corpu
   4. The page mounted on those loads draws the line inside "How cold it gets" on the first, and on the second neither the section nor the line.
 - **r315b (new, spec).** On every served fixture page, at 1280 and on the phone: the section and its index rows are where the rule says, and no line of a list stands in the section.
 
+## The word for `cold` (DATA-1's half, the round's last commit)
+
+With the rule above read by the page and told to the lists, the last of the eight words is turned.
+
+- **`src/lib/dossier/lists.ts`:** `LIST_SECTIONS.cold` is "drawn", so the table is `LIST_SECTIONS_ALL`'s. A card
+  that stands in "How cold it gets" is sound, and on a page that draws no such section its line of "Lists asked for
+  this page" reads "not shown: this page has no "How cold it gets" section, where it would stand" (reply 22).
+- **No reader sees it.** The site's one card in that spot (the soil's temperature) is not shown, and round 326 is
+  where it is. `r327a` holds, as at round 327, that with no card shown a species page's load is equal in every byte
+  to its load with no read.
+- **/about/data says the second kind of reason only when it can be read on a page** (rule 5).
+  `listNoHomeShown(read)` is true where a list the served read shows stands in a spot whose section a page may lack.
+  At round 327 the page read the table's word, which would have had it speak of "How cold it gets" as soon as the
+  word turned, with no list in that section shown. Today the live read shows no list, and the paragraph is not drawn
+  at all.
+- **The fixture** (`fixtures/lists.json`): its made-up soil card is sound now. Hesperocyparis lusitanica holds its
+  figure and draws no such section; Astrophytum asterias (a layout fixture with a habitat climate, served by its
+  slug) is given a figure and shows it.
+
+Tests changed with it:
+
+- **`r297s 3`, rewritten** (spec): on Hesperocyparis the figure is nowhere in the page as sent and the closed list
+  says "not shown" with the reason; on Astrophytum the line is in the HTML as sent, inside "How cold it gets" after
+  its figures, said "taken", in °C before any script and in °F for a reader whose cookie says so (the test kept on
+  the branch round-297-turn, 6b13d053). `r297s 2` counts ten lines, nine taken.
+- **`r315b`** reads the layout fixture too: a list's line stands in the section exactly on a page that draws it and
+  holds a figure in the read.
+- **`r297c 6`**: ten rows on /about/data, the two kinds of reason said there, "no entry" for the soil's list on
+  Copiapoa cinerea.
+- **`r297b` 5 and 6, `r297d 2`, `r291b`**: every card sound; the table's eight words; the fixture page as served
+  (nine taken and the soil's "not shown") and as a page with the section.
+- **`r327a`**: no card waits; the soil's figure in the load only of a page that draws the section; /about/data's
+  rule on the site's own cards (no read, no list, lists in spots every page draws: no; the soil's shown: yes).
+
+Run by DATA-1 on this commit's tree before it was committed (18 December 2026, on the PC under its lease, on
+1d7de995 with the draft; 2ad6d6c2 differs from that by two docs files):
+
+- Unit (09:27 UTC): the sixteen files it touches or rests on, r315a among them: 338 passed, 1 skipped. The first run
+  (09:06 UTC) had 5 failures, each an expectation of the state before: four of DATA-1's (the word, the fixture's
+  soil card) and `r305a 2c`, which expected the page to tell the lists two things and now expects `homes` with them;
+  that one fails on 2ad6d6c2 alone and passes with this commit.
+- The house-rule tests: 26 of 26. svelte-check: 0 errors.
+- Specs, Chromium and phone at the gate's two workers (09:35 UTC), with its build: `r297s`, `r297c`, `r315b`,
+  `r291c`, `r305b`, `r87p-pages`, `r69p-disclosure`, and the two specs that read the Astrophytum page (`r271b`,
+  `r273b`): 122 passed, 1 skipped, 2 failed, both `r291c 3` (nine rows on /about/data, now ten). That count is
+  reworded here and **not rerun by DATA-1**: session 1's runs on this commit, in every engine, are its first.
+- Not run by DATA-1: WebKit, phone-WebKit, Firefox, the other species-page specs, the whole unit suite. Session 1
+  runs those on this commit before the push.
+
+With it rides a correction to round 327's row in docs/GATE-FAILURES.md (the coordinator's word: on the next commit
+that stands on round 327): what the failed shard's kept results held once the owner allowed their download. They
+hold no page snapshot, so the cause of `r207b 1`'s retry-pass stays not found.
+
 ## Checks
 
 The runs are written in below before the push.

@@ -78,7 +78,7 @@ test('r291c 3: /about/data lists the sources the read shows, from the same cards
   await ready(page);
   const table = page.getByRole('region', { name: 'The licences, part by part' }).locator('table');
   const rows = table.locator('tbody tr[id^="ls-row-"]');
-  await expect(rows).toHaveCount(9); // round 297 and r297s added made-up cards to the fixture; one more stands in the spot the page does not draw yet (cold)
+  await expect(rows).toHaveCount(10); // round 297 and r297s added made-up cards to the fixture; the cold spot's is among them since round 315 turned its word
   const first = table.locator('#ls-row-test-dormancy td');
   await expect(first.nth(0)).toHaveText('The seed dormancy class (a test source) (on the species page, joined when the page is served: in no species file)');
   await expect(first.nth(1)).toHaveText('Testus et al. 2020, a made-up source for the tests, version 2; read 17 December 2026');

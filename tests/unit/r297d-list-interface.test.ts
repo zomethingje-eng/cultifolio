@@ -31,7 +31,7 @@ const card = (o: Partial<ListCard> = {}): ListCard => ({
 });
 const nowOf = (cards: readonly ListCard[]): ListNow => ({ v: 1, set: 'open', read: '2026-12-17-0badf00d', day: '2026-12-17', shards: 4, sources: cards.map((c) => ({ id: c.id, version: c.version })) });
 const page = (cards: readonly ListCard[], entries: Record<string, ListEntry> | null): ListShown => ({ cards, now: nowOf(cards), entries });
-/** The table as this interface landed (a92ef4f3): two spots drawn. Round 327 turned five of the other six; `cold` and a later spot are as these were. */
+/** The table as this interface landed (a92ef4f3): two spots drawn. Round 327 turned five of the other six and round 315 `cold`; a later spot is as these were. */
 const BEFORE: lists.ListDrawn = { ...lists.LIST_SECTIONS_ALL, life: 'not yet drawn', traits: 'not yet drawn', cold: 'not yet drawn', names: 'not yet drawn', asked: 'not yet drawn', ground: 'not yet drawn' };
 const CODES = [2, 10, 11, 20, 21, 30, 31, 36, 37, 40, 47];
 
@@ -72,8 +72,8 @@ describe('r297d 1: a shard\'s numbers draw no row', () => {
 });
 
 describe('r297d 2: the spots of the page', () => {
-  it('the page draws seven of the eight (round 327 turned five, in the push that carried each spot\'s filled proof; `cold` waits for round 315)', () => {
-    expect(lists.LIST_SECTIONS).toEqual({ what: 'drawn', wild: 'drawn', life: 'drawn', traits: 'drawn', cold: 'not yet drawn', names: 'drawn', asked: 'drawn', ground: 'drawn' });
+  it('the page draws all eight (round 327 turned five, in the push that carried each spot\'s filled proof; round 315 turned `cold`)', () => {
+    expect(lists.LIST_SECTIONS).toEqual({ what: 'drawn', wild: 'drawn', life: 'drawn', traits: 'drawn', cold: 'drawn', names: 'drawn', asked: 'drawn', ground: 'drawn' });
     expect(lists.sectionsSound(lists.LIST_SECTIONS)).toBe(true);
     expect(Object.keys(lists.LIST_SECTIONS_ALL)).toEqual(Object.keys(lists.LIST_SECTIONS));
     expect(new Set(Object.values(lists.LIST_SECTIONS_ALL))).toEqual(new Set(['drawn']));
@@ -86,7 +86,7 @@ describe('r297d 2: the spots of the page', () => {
       expect(cardFaults({ ...c, shown: false }, BEFORE), section).toEqual([]);
       expect(cardsShown([c], nowOf([c]), BEFORE), section).toEqual([]);
       expect(listRows(page([c], { 'test-class': 'A' }), BEFORE), section).toEqual([]);
-      expect(listTable([{ cards: [c], now: nowOf([c]) }]).map((r) => r.id), section).toEqual(section === 'cold' ? [] : ['test-class']); // drawn today, so on the About page; `cold` is not
+      expect(listTable([{ cards: [c], now: nowOf([c]) }]).map((r) => r.id), section).toEqual(['test-class']); // drawn today, so on the About page (`cold` since round 315)
       const then = { ...BEFORE, [section]: 'drawn' as const };
       expect(cardFaults(c, then), section).toEqual([]);
       expect(cardsShown([c], nowOf([c]), then).map((x) => x.id), section).toEqual(['test-class']);

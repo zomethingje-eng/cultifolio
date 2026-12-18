@@ -178,10 +178,10 @@ describe('r291b 6: the fixture\'s source', () => {
   const f = JSON.parse(readFileSync('fixtures/lists.json', 'utf8')) as { _note: string; cards: ListCard[]; now: ListNow; pages: Record<string, Record<string, ListEntry>> };
   it('is made up and says so, and is sound', () => {
     expect(f._note).toContain('made up for the tests');
-    // Round 297: sound with every spot drawn. Round 327: the page draws every spot but `cold`, so every card is shown but that spot's (r297b 5 and 6).
+    // Round 297: sound with every spot drawn. Round 327: the page draws every spot but `cold`. Round 315: `cold` too, so every card is shown (r297b 5 and 6).
     for (const c of f.cards) { expect(cardFaults(c, LIST_SECTIONS_ALL), c.id).toEqual([]); expect(c.source).toContain('made-up'); }
     expect(isListNow(f.now, 'open')).toBe(true);
-    expect(cardsShown(f.cards, f.now).map((c) => c.id)).toEqual(f.cards.map((c) => c.id).filter((id) => id !== 'test-soilcold'));
+    expect(cardsShown(f.cards, f.now).map((c) => c.id)).toEqual(f.cards.map((c) => c.id));
     expect(f.cards.length).toBe(10);
   });
   it('holds a page of each state', () => {

@@ -13,10 +13,10 @@
  *    name a source in one place only, the closed "Lists asked for this page";
  * 5. /about/data prints, from the same cards: a source's table of terms; its notes; and what the words of "Lists asked
  *    for this page" mean, at the address that list links;
- * 6. every spot of the page is drawn but the cold one (round 327 turned five words, with r297s's proof of each
- *    filled): every card of the read in a drawn spot is on /about/data, and a page a list does not cover says so, in
- *    the card's own words, in its closed list; the card in the spot not drawn yet (test-soilcold) is drawn nowhere,
- *    is in no line of the closed list and is on no About page: its source would otherwise be named and seen nowhere.
+ * 6. every spot of the page is drawn (round 327 turned five words and round 315 the cold one, each with r297s's
+ *    proof of it filled): every card of the read is on /about/data, and a page a list does not cover says so, in the
+ *    card's own words, in its closed list; with a list in "How cold it gets", a section a page may lack, /about/data
+ *    says "not shown" has two kinds of reason.
  * No test resizes at run time: each runs at the desktop's width and at the phone's (@phone).
  *
  * On 27396b7d (main before this round) 1, 2, 3 and 5 rest on what the round adds (order, a card's own rows, figures,
@@ -127,22 +127,25 @@ test('r297c 5: /about/data prints a source\'s terms, its notes and what the aske
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
 
-test('r297c 6: every card in a drawn spot is on /about/data, a page a list does not cover says so in its closed list, and the card in the spot not drawn yet is nowhere @phone', async ({ page, request }) => {
+test('r297c 6: every card is on /about/data, a page a list does not cover says so in its closed list, and the data page says the second kind of reason for "not shown" @phone', async ({ page, request }) => {
   await page.goto('/species/copiapoa-cinerea');
   await ready(page);
   const asked = page.locator('details#lists-asked');
   await asked.locator('summary').click();
-  await expect(asked.locator('tbody tr')).toHaveCount(9);
-  await expect(asked).not.toContainText('Soil');
+  await expect(asked.locator('tbody tr')).toHaveCount(10);
+  // This page draws "How cold it gets" and the soil's list holds no row of it: "no entry", and no line in the section.
+  await expect(asked.locator('tr', { hasText: 'Soil, coldest month' })).toHaveText('Soil, coldest month · Testus et al. 2020no entry');
+  await expect(page.locator('[data-fold="s-cold"] [data-ls]')).toHaveCount(0);
   await expect(asked.locator('tr[data-ls="not-asked"]')).toHaveText('Storage organ · Testus et al. 2020not asked: the list covers monocots only');
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   await page.goto('/about/data');
   await ready(page);
-  await expect(page.locator('tbody tr[id^="ls-row-"]')).toHaveCount(9);
-  for (const id of ['test-lifeform', 'test-storage', 'test-grin-names', 'test-substrate']) await expect(page.locator(`#ls-row-${id}`), id).toHaveCount(1);
-  await expect(page.locator('#ls-row-test-soilcold')).toHaveCount(0);
-  // With no spot drawn that a page may lack the section of, the data page says one kind of reason for "not shown".
-  await expect(page.locator('#lists')).not.toContainText('two kinds of reason');
+  await expect(page.locator('tbody tr[id^="ls-row-"]')).toHaveCount(10);
+  for (const id of ['test-lifeform', 'test-storage', 'test-soilcold', 'test-grin-names', 'test-substrate']) await expect(page.locator(`#ls-row-${id}`), id).toHaveCount(1);
+  // Round 315: the read shows a list in "How cold it gets", a section a page may lack, so the data page says "not shown" has two kinds of reason.
+  await expect(page.locator('#lists')).toContainText('for one of two kinds of reason');
+  await expect(page.locator('#lists')).toContainText('a line for "How cold it gets" on a page that draws no such section; the line says which.');
+  // This page draws no such section: the figure is nowhere in its HTML (r297s 3 holds the page that has the section).
   const html = await (await request.get('/species/hesperocyparis-lusitanica')).text();
   expect(html).not.toContain('id="ls-test-soilcold"');
 });
