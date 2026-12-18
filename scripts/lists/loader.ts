@@ -94,6 +94,12 @@ export function describe(cards: readonly ListCard[], readers: readonly ListReade
 
 export interface Loaded {
   id: string;
+  /**
+   * Round 323: what the entries were counted from beside the card's own files, as that file's sha-256 (the ground
+   * fill's tally, for a map's card); absent for a list read from its files alone. It is part of the read's name
+   * (`readId`), so a tally made again gives a read of another name.
+   */
+  from?: string;
   /** The pages with an entry: the words taken, or why the page is not matched, not shown or not asked (`LIST_WHY`; 0 where no reason is kept). A page with none has no entry. */
   entries: Map<string, ListEntry>;
   count: {
@@ -183,10 +189,23 @@ export async function loadSource(d: Description, bulk: string, k: KewAll, index:
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-/** A build's name: the day and eight letters of a hash of what it read (each source's id, version and files' sha-256), so two builds of other files never share a folder. */
-export function readId(day: string, ds: readonly Description[]): string {
+/**
+ * A build's name: the day and eight letters of a hash of what it read (each source's id, version and files' sha-256), so
+ * two builds of other files never share a folder.
+ *
+ * Round 323: and of what else a source's entries were counted from (`from`, one for each description, in their order;
+ * `Loaded.from`). A map's card names the map's files, and its entries come from the ground fill's tally: two tallies
+ * made on one day from the same maps had one name, and an isolate keeps a shard it has read under its read's name for
+ * as long as it lives (`listReader`), so a mended read uploaded under the old name would be served mixed with the old.
+ * The day stays the day the read was made, which the page prints. A source with no `from` is hashed as before, so a
+ * list's read keeps the name it had.
+ */
+export function readId(day: string, ds: readonly Description[], from: ReadonlyArray<string | undefined> = []): string {
   const h = createHash('sha256');
-  for (const d of ds) h.update(`${d.card.id}\n${d.card.version}\n${d.card.files.map((f) => f.sha256).join(',')}\n`);
+  ds.forEach((d, i) => {
+    h.update(`${d.card.id}\n${d.card.version}\n${d.card.files.map((f) => f.sha256).join(',')}\n`);
+    if (from[i]) h.update(`from ${from[i]}\n`);
+  });
   return `${day}-${h.digest('hex').slice(0, 8)}`;
 }
 
@@ -200,7 +219,7 @@ export function buildSet(set: ListSet, day: string, ds: readonly Description[], 
   if (!DAY.test(day)) throw new Error(`the day read is not a day: ${day}`);
   if (ds.length !== loaded.length || ds.some((d, i) => d.card.id !== loaded[i].id)) throw new Error('the descriptions and what was loaded from them are not the same list');
   for (const d of ds) if (d.card.set !== set) throw new Error(`the card ${d.card.id} is of the ${d.card.set} set, not the ${set} set`);
-  const read = readId(day, ds);
+  const read = readId(day, ds, loaded.map((l) => l.from));
   const out = new Map<string, ListShard>();
   for (let i = 0; i < shards; i++) { const s = i.toString(16).padStart(2, '0'); out.set(s, { v: 1, set, read, pages: {} }); }
   for (const e of index) {
