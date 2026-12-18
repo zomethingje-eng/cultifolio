@@ -8,14 +8,32 @@
   "origin": [
    "Chile North"
   ],
-  "thumb": "https://inaturalist-open-data.s3.amazonaws.com/photos/900/medium.jpg",
+  "thumb": "https://inaturalist-open-data.s3.amazonaws.com/photos/1000/medium.jpg",
+  "credit": "CC BY, grower0",
   "photos": 20,
   "open": 52,
   "climate": "ok",
+  "syn": [
+   "Echinocactus cinereus"
+  ],
+  "kew": [
+   "Copiapoa columna-alba",
+   "Copiapoa melanohystrix",
+   "Copiapoa scopa"
+  ],
+  "changed": 20716,
+  "rd": 262,
+  "low": 4,
+  "rec": 352,
+  "rain": 72,
+  "yr": "fog",
+  "night": 9,
+  "group": "arid",
+  "life": "succulent subshrub",
+  "first": 20716,
   "near": [
    "k2735990"
-  ],
-  "rd": 262
+  ]
  },
  {
   "key": "k2735990",
@@ -29,11 +47,20 @@
   "photos": 0,
   "open": 52,
   "climate": "ok",
-  "near": [
-   "k2735933",
-   "k339841"
+  "syn": [
+   "Echinocactus humilis"
   ],
-  "rd": 262
+  "changed": 20716,
+  "rd": 262,
+  "low": 4,
+  "rec": 352,
+  "rain": 72,
+  "yr": "fog",
+  "night": 10.5,
+  "first": 20716,
+  "near": [
+   "k2735933"
+  ]
  },
  {
   "key": "k457911",
@@ -57,8 +84,8 @@
    "Honduras",
    "Nicaragua"
   ],
-  "thumb": "https://inaturalist-open-data.s3.amazonaws.com/photos/800/medium.jpg",
-  "credit": "CC BY, grower80",
+  "thumb": "https://inaturalist-open-data.s3.amazonaws.com/photos/852/medium.jpg",
+  "credit": "CC BY-SA, grower82",
   "photos": 3,
   "open": 0,
   "climate": "pending",
@@ -72,7 +99,10 @@
   ],
   "older": [
    "Hesperocyparis lindleyi"
-  ]
+  ],
+  "changed": 20747,
+  "life": "tree",
+  "first": 20746
  },
  {
   "key": "g999",
@@ -85,7 +115,9 @@
   ],
   "photos": 0,
   "open": 0,
-  "climate": "refused"
+  "climate": "refused",
+  "changed": 20716,
+  "first": 20716
  },
  {
   "key": "k339841",
@@ -98,9 +130,15 @@
    "Namibia",
    "Angola"
   ],
-  "thumb": "https://inaturalist-open-data.s3.amazonaws.com/photos/700/medium.jpg",
+  "thumb": "https://inaturalist-open-data.s3.amazonaws.com/photos/800/medium.jpg",
+  "credit": "CC BY, grower0",
   "photos": 12,
   "open": 210,
-  "climate": "pending"
+  "climate": "pending",
+  "syn": [
+   "Tumboa bainesii"
+  ],
+  "changed": 20716,
+  "first": 20716
  }
 ]
