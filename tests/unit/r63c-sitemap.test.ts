@@ -11,7 +11,12 @@ import { parseDossier } from '$dossier/schema';
 import type { IndexEntry } from '$lib/server/dossiers';
 import { gbifPage } from '../../src/lib/core/page-id';
 
-const fixture = () => JSON.parse(readFileSync('fixtures/dossiers/s/v3/k2735933.json', 'utf8')) as Record<string, unknown> & { built: string; upstream: Record<string, { status: string; at?: string; detail?: string }>; photos: unknown[] };
+// The page without its stamp: round 319's builder-written fixture index stamped every fixture page (`changed`), and these
+// tests start from a page the index step has not yet stamped.
+const fixture = () => {
+  const { changed: _stamp, ...d } = JSON.parse(readFileSync('fixtures/dossiers/s/v3/k2735933.json', 'utf8')) as Record<string, unknown>;
+  return d as Record<string, unknown> & { built: string; upstream: Record<string, { status: string; at?: string; detail?: string }>; photos: unknown[] };
+};
 const e = (key: number, slug: string, name: string, changed?: number): IndexEntry => ({ key: gbifPage(key), slug, name, photos: 0, open: 0, climate: 'ok', ...(changed ? { changed } : {}) });
 
 describe('the sitemap gives each species its own day', () => {
