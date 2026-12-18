@@ -27,7 +27,7 @@ const how = text('src/routes/about/how/+page.svelte');
 describe('the sources, both ways', () => {
   const footer = /<p>Sources: ([^;]+);/.exec(raw('src/routes/+layout.svelte'))![1].split(', ').map((s) => s.trim());
   /** The footer's names as the brief writes them. */
-  const BRIEF: Record<string, string> = { 'GBIF Backbone': 'GBIF', 'WCVP (RBG Kew)': "Kew's WCVP" };
+  const BRIEF: Record<string, string> = { 'GBIF Backbone': 'GBIF', 'WCVP (RBG Kew)': "Kew's WCVP", 'Ultramafic soils of the Americas (Dryad)': 'Ultramafic soils of the Americas' };
   it('the brief names every source the footer credits, and no other', () => {
     const brief = /built ahead of time from public data \(([^)]+)\)/.exec(how)![1].split(', ').map((s) => s.trim());
     expect(brief.sort()).toEqual(footer.map((f) => BRIEF[f] ?? f).sort());

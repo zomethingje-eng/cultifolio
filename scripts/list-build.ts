@@ -57,7 +57,15 @@ for (const d of ds) {
   const why = ground?.byWhy[d.card.id];
   if (why) for (const [code, pages] of Object.entries(why).sort((x, y) => Number(x[0]) - Number(y[0]))) {
     const c2 = Number(code), w = c2 === 1 ? 'not read in this pass' : (LIST_WHY[c2] ?? '').replace('{covers}', d.card.asked?.covers ?? 'outside what it covers');
-    const said = `${d.card.id}: ${n(pages)} pages ${listState({ x: c2 }, 'x').state === 'not-shown' ? 'not shown' : 'not asked'}, ${c2}: ${w}`;
+    const st = listState({ x: c2 }, 'x').state; // round 323: 50 to 59 are no entry, and said so
+    const said = `${d.card.id}: ${n(pages)} pages ${st === 'not-shown' ? 'not shown' : st === 'none' ? 'no entry' : 'not asked'}, ${c2}: ${w}`;
+    console.log(`list-build: ${said}`);
+    report.push(`- ${said}.`);
+  }
+  // Round 323: the no entries stored with no code, in the card's own words (the ultramafic map's "fewer than a tenth").
+  if (why && d.card.asked?.none) {
+    const coded = Object.entries(why).filter(([c]) => listState({ x: Number(c) }, 'x').state === 'none').reduce((a, [, k]) => a + k, 0);
+    const said = `${d.card.id}: ${n(c.none - coded)} pages no entry, no code: ${d.card.asked.none}`;
     console.log(`list-build: ${said}`);
     report.push(`- ${said}.`);
   }

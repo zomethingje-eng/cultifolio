@@ -119,10 +119,11 @@ const CARDS = [
     id: 'rock-ultramafic',
     order: 3,
     asked: { covers: `its places lie outside the map’s cover, the ${ULTRAMAFIC_COVER.length} regions of the Americas listed on the data page`, none: 'mapped ultramafic rock under fewer than a tenth of its records' },
-    shown: false,
+    // Round 323: the owner's yes (D108), the first of the four cards shown; reply 36's label, the form of the two rock rows.
+    shown: true,
     set: 'open',
     section: GROUND,
-    label: 'Mapped rock under its records',
+    label: 'Mapped rock under its records · ultramafic map',
     name: 'Ultramafic soils of the Americas (Dryad)',
     part: 'The records with exact coordinates that lie on mapped ultramafic rock in the Americas',
     source: 'A geodatabase of ultramafic soils of the Americas, compiled from ten source maps, on Dryad',

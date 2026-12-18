@@ -57,9 +57,10 @@ group('r297a 1: seven descriptions, none shown', () => {
     expect(LIST_READERS.map((r) => r.id).sort()).toEqual(LIST_CARDS.map((c) => c.id).sort());
     expect(describe(LIST_CARDS, LIST_READERS, 'open', SEVEN).map((d) => d.card.id)).toEqual(SEVEN);
   });
-  it('none is shown, so a build with no trial takes nothing', () => {
-    expect(LIST_CARDS.filter((c) => c.shown)).toEqual([]);
-    expect(describe(LIST_CARDS, LIST_READERS, 'open')).toEqual([]);
+  // Round 323: the seven stay unshown; the ultramafic map is shown (D108), so a build with no trial takes it alone.
+  it('none of the seven is shown, so a build with no trial takes only the shown map', () => {
+    expect(LIST_CARDS.filter((c) => c.shown).map((c) => c.id)).toEqual(['rock-ultramafic']);
+    expect(describe(LIST_CARDS, LIST_READERS, 'open').map((d) => d.card.id)).toEqual(['rock-ultramafic']);
   });
   it('each is sound, of the open set under an open licence, with its files\' sizes and sums and the day its licence was read', () => {
     for (const c of OWN) {

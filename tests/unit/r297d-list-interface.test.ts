@@ -130,6 +130,6 @@ describe('r297d 4: the UX-4 hand-off\'s file of its own', () => {
     expect(LIST_READERS_UX4.map((r) => r.id)).toEqual(ux4);
     expect(LIST_CARDS.map((c) => c.id)).toEqual(['growth-form', 'storage-organ', 'seed-dormancy', 'grin-uses', 'grin-names', 'brazil-flora', 'glonaf', 'eive', ...ux4]);
     expect(LIST_READERS.map((r) => r.id).sort()).toEqual(LIST_CARDS.map((c) => c.id).sort());
-    expect(LIST_CARDS.filter((c) => c.shown)).toEqual([]);
+    expect(LIST_CARDS.filter((c) => c.shown).map((c) => c.id)).toEqual(['rock-ultramafic']); // round 323
   });
 });

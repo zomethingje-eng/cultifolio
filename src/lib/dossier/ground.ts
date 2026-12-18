@@ -407,6 +407,13 @@ export function groundEntries(line: GroundLine, maps: Record<string, Omit<RockMa
   const h = line.hit?.['rock-ultramafic'];
   if (!h) out['rock-ultramafic'] = 1;
   else if (!h.records) out['rock-ultramafic'] = h.outside ? NOT_ASKED.outside : h.rounded ? GROUND_NOT_ASKED.rounded : GROUND_NOT_ASKED.notRead;
-  else { const w = hitWords(h); if (w) out['rock-ultramafic'] = `${stop(w)}${GROUND_SEP}ultramafic rock under ${h.hits.toLocaleString('en-GB')} of ${h.records.toLocaleString('en-GB')} records`; }
+  else {
+    const w = hitWords(h);
+    if (w) out['rock-ultramafic'] = `${stop(w)}${GROUND_SEP}ultramafic rock under ${h.hits.toLocaleString('en-GB')} of ${h.records.toLocaleString('en-GB')} records`;
+    // Round 323 (reply 38, part 4, wording A): a no entry says which of three. No record on the map: 51. One record, a
+    // tenth or more of them, under the floor's two: 52. Hits under a tenth: no code, the card's "fewer than a tenth".
+    else if (!h.hits) out['rock-ultramafic'] = NO_ENTRY.noHit;
+    else if (h.hits === 1 && h.hits >= GROUND_FLOOR.share * h.records) out['rock-ultramafic'] = NO_ENTRY.oneHit;
+  }
   return out;
 }
