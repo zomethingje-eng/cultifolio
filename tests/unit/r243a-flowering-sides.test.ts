@@ -171,7 +171,7 @@ describe('r243a 5: the switch in a browser', () => {
       const counts = () => m.page.locator('ol.months li .n').allTextContents();
       expect(await m.page.locator('ol.months').getAttribute('data-side')).toBe('north');
       expect((await counts()).map(Number)).toEqual(NORTH);
-      await expect.poll(() => m.page.getByRole('button', { name: /^South of the equator, 152$/ }).count()).toBe(1);
+      await expect.poll(() => m.page.getByRole('button', { name: /^South of the equator, 152$/ }).count(), { timeout: 30_000 }).toBe(1); // round 315: after the mount, not Vitest's one second
       await m.page.locator('#flowering-south').click();
       await expect.poll(() => m.page.locator('ol.months').getAttribute('data-side')).toBe('south');
       expect((await counts()).map(Number)).toEqual(SOUTH);
