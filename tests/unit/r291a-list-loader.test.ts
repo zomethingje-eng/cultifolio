@@ -267,6 +267,31 @@ group('r291a 7: a build\'s shards, and the way back to a page\'s row', () => {
     expect(() => buildSet('open', '17 December', ds, loaded, index)).toThrow(/not a day/);
     expect(() => buildSet('open', '2026-12-17', ds, [], index)).toThrow(/not the same list/);
   });
+  // Round 323: a map's entries are counted from the ground fill's tally, which is none of the card's files.
+  it('a read counted from another file too is named by it: two tallies on one day, two names; one tally, one name', () => {
+    const tallyA = '1'.repeat(64), tallyB = '2'.repeat(64);
+    const from = (sha?: string) => buildSet('open', '2026-12-17', ds, [{ ...loaded[0], ...(sha ? { from: sha } : {}) }], index, 4);
+    const a = from(tallyA), again = from(tallyA), b = from(tallyB);
+    expect(a.now.read).toBe(again.now.read);
+    expect(a.now.read).not.toBe(b.now.read);
+    // The day printed on the page is the day the read was made, whichever tally; only the letters after it differ.
+    for (const x of [a, b]) { expect(x.now.day).toBe('2026-12-17'); expect(x.now.read).toMatch(/^2026-12-17-[0-9a-f]{8}$/); }
+    // Every shard carries its read's name, so a shard of one tally is never taken for the other's.
+    expect(new Set([...a.shards.values()].map((s) => s.read))).toEqual(new Set([a.now.read]));
+    expect(new Set([...b.shards.values()].map((s) => s.read))).toEqual(new Set([b.now.read]));
+    // A list read from its own files alone keeps the name it had.
+    expect(from().now.read).toBe(built.now.read);
+    expect(a.now.read).not.toBe(built.now.read);
+    expect(readId('2026-12-17', ds, [tallyA])).toBe(a.now.read);
+    expect(readId('2026-12-17', ds, [undefined])).toBe(readId('2026-12-17', ds));
+  });
+  it('of two sources, the one counted from a tally changes the name and the other does not', () => {
+    const two = [ds[0], d({ id: 'test-other', files: [{ file: 'other.csv', bytes: 10, sha256: 'c'.repeat(64) }] })];
+    const tally = '1'.repeat(64);
+    expect(readId('2026-12-17', two, [undefined, tally])).not.toBe(readId('2026-12-17', two));
+    expect(readId('2026-12-17', two, [undefined, tally])).not.toBe(readId('2026-12-17', two, [tally, undefined]));
+    expect(readId('2026-12-17', two, [undefined, tally])).toBe(readId('2026-12-17', two, [undefined, tally]));
+  });
   it('what is written is what the page\'s server reads: the same row comes back', async () => {
     const out = mkdtempSync(join(tmpdir(), 'r291a-out-'));
     const w = writeSet(out, built);
