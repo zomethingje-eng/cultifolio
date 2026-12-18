@@ -1895,6 +1895,7 @@
   .hero.own .cred { top: 10px; bottom: auto; }
   .heroimg { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
   .heroimg :global(img), .heroimg :global(.ph-wait) { width: 100%; height: 430px; object-fit: cover; display: block; } /* a fixed height: the box is the same before the pixels arrive from the vault */
+  .heroimg :global(.ph-gone) { display: flex; } /* round 316b: the words of a photograph not here stand in the room's middle, clear of its date (the rule above would set them at its top) */
   /* Round 256 (r219b 10's second sighting): the placeholder too. A new cover is drawn again ({#key}), and until its picture
      was read from the vault the button held a 40 px placeholder: the hero fell from 430 or 260 px to 40 and back on every
      photograph added, and a tap released in that moment landed outside the button, so no click (1 in 40 in WebKit).

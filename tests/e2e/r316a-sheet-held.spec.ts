@@ -479,6 +479,9 @@ test('r316b 15: a grower\'s own photograph the device no longer holds says so in
     await expect(room).toHaveAccessibleName('Your photograph is not on this device · open its record');
     const box = (await room.locator('[data-photo-gone]').boundingBox())!;
     expect(Math.round(box.height), `the room at ${width} px`).toBe(h);
+    // The words stand in the room's middle, clear of the date in its corner (the first run's screenshot had them at its top).
+    const words = await room.locator('[data-photo-gone]').evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(), b = e.getBoundingClientRect(); return Math.round((t.top + t.bottom) / 2 - (b.top + b.bottom) / 2); });
+    expect(Math.abs(words), 'the words in the room\'s middle').toBeLessThanOrEqual(2);
     if (width === 390) await page.screenshot({ path: test.info().outputPath('r316b-plant-page-photograph-not-here-390.png') });
     const top = await page.evaluate(() => Math.round(document.getElementById('water-now')!.getBoundingClientRect().top + scrollY));
     await page.waitForLoadState('networkidle'); await frames(page);
