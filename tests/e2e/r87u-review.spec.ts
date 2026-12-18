@@ -97,7 +97,7 @@ test('r87u 6: not counted is said, never shown as 0, on /browse and an entrance 
   await page.goto('/browse?grown=1'); await ready(page);
   await expect(page.locator('.bv .head .count')).toHaveText('5 species'); // the base: "0 species"
   await expect(page.locator('.bv .wide').first()).toHaveText('Grown, per iNaturalist, is not counted in this build of the reference, so this view is not narrowed by it.');
-  await expect(page.locator('.bv .sort')).toHaveText('Order: A–Z (most grown is not counted in this build)');
+  await expect(page.locator('.bv .sort')).toHaveText('Order: A–Z coldest record low first coldest month\'s night first (most grown is not counted in this build)'); // round 319: the fixture's index holds the record low and the night, so both orders are offered
   if (await page.locator('.phonebar .filters').isVisible()) await page.locator('.phonebar .filters').click();
   const flag = page.locator('#bv-rail input[name="grown"]');
   await expect(flag).toBeDisabled();

@@ -6,8 +6,8 @@
  *
  * 1. Browse, a family, a genus, the search's results and the genus print sheet each draw the line once, in these words;
  *    the genus sheet no longer says the reference's build day in its place.
- * 2. A species page's strip whose tiles print no habitat figure has no line (the fixture's tiles print none; r311c holds,
- *    mounted, a strip whose tiles print figures, with its line over those tiles alone).
+ * 2. On a species page only the strip whose tile prints a habitat figure has the line (round 319: the fixture's index now
+ *    holds the figures, so one tile prints one; r311c holds, mounted, a strip's line over its own tiles alone).
  * 3. Today, with a plant due of a species that has a habitat climate, draws it under "How Today decides".
  * 4. Frost: with a forecast low below the habitat's record low (4.0 °C) and a plant of Copiapoa cinerea in no space,
  *    the frost list names the plant and draws the line under it.
@@ -38,17 +38,20 @@ test('r311b 1: browse, a family, a genus, the search and the genus sheet say the
   await expect(page.locator('body')).not.toContainText(/as the reference built on|build day of the reference/);
 });
 
-test('r311b 2: a species page\'s strip whose tiles print no habitat figure says nothing of when figures were read', async ({ page }) => {
-  // The fixture index, kept by hand from before rounds 87 and 104, holds no low, rain or yr, so no tile on the fixture
-  // pages prints a figure and neither strip has a line. The other half, a strip whose tiles print figures having its line
-  // over those tiles alone, is held mounted (r311c); round 319 brings the fixture index up to what a build writes, and this
-  // test then holds the near strip's line as served (the coordinator's D76).
+test('r311b 2: a species page\'s strip says when its tiles\' figures were read only where a tile prints one', async ({ page }) => {
+  // Round 319 brought the fixture index up to what a build writes (the coordinator's D76), so a tile on Copiapoa cinerea's
+  // page now prints a habitat figure: the strip holding it has its line, over its own tiles, and the other strip has none.
+  // Before, from the index kept by hand, no tile printed a figure and neither strip had a line.
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   const strips = page.locator('.relstrip');
   expect(await strips.count()).toBe(2);
-  await expect(page.locator('.relstrip .rfig')).toHaveCount(0);
-  await expect(page.locator('#near-read')).toHaveCount(0);
-  await expect(page.locator('#siblings-read')).toHaveCount(0);
+  await expect(page.locator('.relstrip .rfig')).toHaveCount(1);
+  const lines = page.locator('#near-read, #siblings-read');
+  await expect(lines).toHaveCount(1);
+  await expect(lines).toContainText('read 20 September 2026');
+  // The line is the strip's own (each strip's line is drawn after it: the near strip's first, the siblings' second).
+  const withFigure = await strips.evaluateAll((all) => all.findIndex((s) => !!s.querySelector('.rfig')));
+  await expect(page.locator(withFigure === 0 ? '#near-read' : '#siblings-read')).toHaveCount(1);
 });
 
 test('r311b 3: Today, with a plant due whose species has a habitat climate, says the sources and the day of the figures it reads', async ({ page }) => {

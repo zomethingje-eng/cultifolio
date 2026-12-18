@@ -164,18 +164,24 @@ test('r87b 6: the collection lens on a region page, worked out in the browser: t
   await expect(page.locator('section.lens .next')).toContainText('Angola, you grow 1 of its 1');
 });
 
-test('r87b 7: an index without record lows says so in the list and offers no order by it', async ({ page }) => {
+// Round 319: the fixture's index is the builder's and holds the record lows (Copiapoa cinerea's and humilis's, 4 °C), so
+// this test moved from "an index without record lows" to one with them; the index without them is the engine's
+// (`lows` false, r87a and r200a), and its words in the list ("not in this index") have no browser test now.
+test('r87b 7: the list gives each record low the index holds, and orders by it', async ({ page }) => {
   await page.goto('/browse?view=list'); await ready(page);
   await expect(page.locator('table.list thead')).toContainText('Record low');
   const cells = page.locator('table.list td[data-label="Record low"]');
   await expect(cells).toHaveCount(5);
-  for (const t of await cells.allInnerTexts()) expect(t).toBe('not in this index');
-  await expect(page.locator('.bv .sort')).not.toContainText('record low');
+  const lows = (await cells.allInnerTexts()).map((t) => t.replace(/\s/g, ' ')); // the figure and its unit stand apart by the site's unit space
+  expect(lows.filter((t) => t === '4.0 °C')).toHaveLength(2);
+  expect(lows).not.toContain('not in this index');
+  await expect(page.locator('.bv .sort')).toContainText('coldest record low first');
   // The column's footnote is in its header's tip, a button.
   await page.getByRole('button', { name: 'About Record low' }).click();
-  await expect(page.getByRole('note')).toContainText('This build of the index has no record lows') /* round 268's words */;
+  await expect(page.getByRole('note')).not.toContainText('This build of the index has no record lows');
   await page.goto('/browse?view=list&sort=low'); await ready(page);
   await expect(page.locator('table.list tbody tr')).toHaveCount(5);
+  await expect(page.locator('table.list tbody tr').first()).toContainText('Copiapoa');
 });
 
 test('r87b 8: a grower\'s front page lists the pinned views with what changed since, and a pin opens its view with its changes @phone', async ({ page }) => {
