@@ -441,9 +441,19 @@ for (const width of [390, 360, 320]) {
       await expect(page.locator('#sheet-wait')).toBeVisible({ timeout: 20_000 });
       const row = () => page.evaluate(() => { const q = document.querySelector('.quickbar')!.getBoundingClientRect(); const s = document.querySelector('#setup-steps')?.getBoundingClientRect(); return { h: Math.round(q.height), steps: s ? Math.round(s.top + scrollY) : null }; });
       const held = await row();
+      const shot = width === 390 && acc === '2026-0002';
+      if (shot) await page.screenshot({ path: test.info().outputPath('r316b-plant-page-unmatched-wait-390.png') });
       sheet.letGo();
       await page.waitForLoadState('networkidle'); await frames(page);
       const after = await row();
+      if (shot) {
+        await page.screenshot({ path: test.info().outputPath('r316b-plant-page-unmatched-answer-390.png') });
+        // The kept place holds nothing for a screen reader or the keyboard: hidden from both, and nothing in it to focus.
+        const kept = page.locator('.quickbar .skelbtn');
+        await expect(kept).toHaveCount(1);
+        await expect(kept).toHaveAttribute('aria-hidden', 'true');
+        expect(await kept.evaluate((e) => ({ vis: getComputedStyle(e).visibility, focusable: e.querySelectorAll('a,button,input,[tabindex]').length + (e.matches('a,button,[tabindex]') ? 1 : 0) }))).toEqual({ vis: 'hidden', focusable: 0 });
+      }
       out.push(`${acc}: row ${held.h} -> ${after.h} px, steps ${held.steps} -> ${after.steps}`);
       expect(after, `${acc}: the verbs row and the steps under it`).toEqual(held);
       await page.unrouteAll({ behavior: 'ignoreErrors' });
