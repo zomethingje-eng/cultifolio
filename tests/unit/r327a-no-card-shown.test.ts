@@ -3,11 +3,12 @@
  * lists.ts to "drawn" (life, traits, names, asked, ground) and writes round 315's half (a fact whose section a page
  * does not draw). No card of the site is shown by it, so a reader must see nothing from it. What is held here:
  *
- * 1. With the site's own cards, none of them shown, and a read that names every one of them with words for the page,
- *    a species page's load is equal in every byte to its load with no read at all: no row, no closed list, no "What it
- *    grows on". So on every fixture page. The comparison can see a difference: with the same cards marked shown the
- *    load differs, and the closed list has a line for each card that stands in a drawn spot and none for the one in
- *    `cold`.
+ * 1. With the site's own cards, each taken as not shown (as every one is at this round; a later round's shown card is
+ *    hidden here, so the test stays this round's claim), and a read that names every one of them with words for the
+ *    page, a species page's load is equal in every byte to its load with no read at all: no row, no closed list, no
+ *    "What it grows on". So on every fixture page. The comparison can see a difference: with the same cards marked
+ *    shown the load differs, and the closed list has a line for each card that stands in a drawn spot and none for
+ *    the one in `cold`. And whatever the site shows, a shown card is sound: it stands in a spot the page draws.
  * 2. The page drawn from that load has no "Lists asked for this page", no row of a list and no "What it grows on".
  * 3. /about/data's sentence on "not shown" (the reviewer's reply 22): two kinds of reason only once a spot whose
  *    section a page may lack is drawn; today, with `cold` not drawn, the sentence as it was. The page's own load says
@@ -22,7 +23,7 @@ import type { Route } from '@playwright/test';
 import { _forgetIndex } from '$lib/server/dossiers';
 import { mount, stopMounting } from './helpers/mount';
 import { LIST_CARDS } from '$dossier/list-cards';
-import { listTable, rowSpecs, LIST_NO_HOME, LIST_SECTIONS, type ListCard, type ListNow, type ListSection } from '$dossier/lists';
+import { listTable, rowSpecs, cardFaults, LIST_NO_HOME, LIST_SECTIONS, type ListCard, type ListNow, type ListSection } from '$dossier/lists';
 
 afterAll(stopMounting, 60_000);
 const SLOW = 240_000; // the first mount of a file pays for the browser and the transform
@@ -38,9 +39,10 @@ vi.mock('$lib/server/lists', async (original) => {
   return {
     ...real,
     // The bucket's read as a build would store it: every card of the site named, and words for this page under each.
+    // "real cards": every card not shown, whatever a later round shows; the other read marks each shown.
     getLists: async () => {
       if (how.read === 'none') return [null];
-      const shown = how.read === 'real cards' ? cards : cards.map((c) => ({ ...c, shown: true }));
+      const shown = cards.map((c) => ({ ...c, shown: how.read !== 'real cards' }));
       return [{ cards: shown, now: how.nowOf(shown), entries: Object.fromEntries(shown.map((c) => [c.id, 'made-up words\nmore of them'])) }];
     }
   };
@@ -65,9 +67,9 @@ const ALL = ['copiapoa-cinerea', 'copiapoa-humilis', 'hesperocyparis-lusitanica'
 const KEYS = ['lifeRow', 'traitRows', 'coldLine', 'namesRow', 'askedHtml', 'ground', 'wildRows'];
 
 describe('r327a 1: with no card shown, a species page is what it was', () => {
-  it('no card of the site is shown', () => {
+  it('a card the site shows stands in a spot the page draws (none is shown at this round)', () => {
     expect(LIST_CARDS.length).toBeGreaterThanOrEqual(8);
-    expect(LIST_CARDS.filter((c) => c.shown).map((c) => c.id)).toEqual([]);
+    for (const c of LIST_CARDS.filter((x) => x.shown)) expect(cardFaults(c), c.id).toEqual([]);
   });
   it('a read naming every card, with words for the page: the load is equal in every byte to the load with no read', async () => {
     for (const slug of ALL) {
