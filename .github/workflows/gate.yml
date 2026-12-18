@@ -103,7 +103,11 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p server-logs
+          # The loop runs with -e off: the step's shell is GitHub's `bash -eo pipefail`, which a subshell keeps, and curl's
+          # refused connection before the server is up (exit 7) ended the loop at its first beat, so on bfa73832 no line was
+          # ever written (round 330's proof, run 50293940215). A refused or slow answer is a line ("000"), not an end.
           (
+            set +e
             while kill -0 $$ 2>/dev/null; do
               line="$(date -u +%H:%M:%S.%3N) load $(cut -d' ' -f1-3 /proc/loadavg) main $(curl -s --head -o /dev/null --max-time 5 -w '%{http_code} %{time_total}' http://127.0.0.1:4173/app/favicon.svg)"
               case "${{ matrix.engine }}" in webkit) line="$line webkit $(curl -s --head -o /dev/null --max-time 5 -w '%{http_code} %{time_total}' http://127.0.0.1:4179/app/favicon.svg)";; esac
@@ -113,10 +117,16 @@ jobs:
           ) &
           beat=$!
           trap 'kill "$beat" 2>/dev/null || true' EXIT INT TERM
+          # Each test's start and duration, in Playwright's JSON report, kept with the logs (read with a failed shard's results):
+          # written to this file, not to the log, and it adds no note; what fails a job and what gh-wait reads are as before.
+          export PLAYWRIGHT_JSON_OUTPUT_NAME=server-logs/results.json
           status=0
-          npx playwright test --project=${{ matrix.project }} --shard=${{ matrix.shard }}/${{ matrix.of }} --fail-on-flaky-tests --reporter=github,line 2>&1 | tee suite.log || status=$?
+          npx playwright test --project=${{ matrix.project }} --shard=${{ matrix.shard }}/${{ matrix.of }} --fail-on-flaky-tests --reporter=github,line,json 2>&1 | tee suite.log || status=$?
           kill "$beat" 2>/dev/null || true
-          echo "server-logs: $(ls server-logs | wc -l) files, heartbeat $(wc -l < server-logs/heartbeat.log) lines"
+          # Also as a notice, which GitHub's public check-runs API serves for every shard, passed or failed (a run's log needs a sign-in).
+          kept="$(ls server-logs | wc -l) files, heartbeat $(wc -l < server-logs/heartbeat.log 2>/dev/null || echo no) lines"
+          echo "server-logs: $kept"
+          echo "::notice title=server-logs ${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.of }}::$kept"
           exit $status
       # A failure before any test ran (a server that did not start, a build that failed) has no test to annotate: its last
       # lines are written as one annotation.
