@@ -52,8 +52,8 @@ describe('r90g 1: the second ask, by IPNI\'s title', () => {
     expect(s.pages['k.json'].elsewhere.published.bhl).toEqual({ page: 28142661, read: DAY, ipni: { title: 40101, read: DAY } }); // base: { none: "…gave 2 citations, not one" }
     expect(c).toMatchObject({ asked: 1, none: 1, byIpni: { asked: 1, linked: 1, none: 0, unanswered: 0 } });
     expect(bhlLine(c, DAY)).toContain("; 1 that Kew's title gave several citations for asked again by the BHL title IPNI links their publication to: 1 linked, 0 with no page taken (said why), 0 not answered;");
-    // The page's line: BHL's page, with IPNI named for the title.
-    expect(elsewhereView({ ids: {}, links: {}, elsewhere: s.pages['k.json'].elsewhere as never }).published).toEqual({ text: 'Melet. Bot.: 20 (1832)', bhl: 'https://www.biodiversitylibrary.org/page/28142661', byIpni: 40101 });
+    // The page's line: BHL's page, with IPNI named for the title, and (round 332) the day that page was given.
+    expect(elsewhereView({ ids: {}, links: {}, elsewhere: s.pages['k.json'].elsewhere as never }).published).toEqual({ text: 'Melet. Bot.: 20 (1832)', bhl: 'https://www.biodiversitylibrary.org/page/28142661', byIpni: 40101, asked: '15 November 2026' });
   });
 
   it('a citation answered so on an earlier day is asked the second time only, never the first again', async () => {
@@ -69,7 +69,8 @@ describe('r90g 1: the second ask, by IPNI\'s title', () => {
     const s = storeOf({ 'k.json': page({ none: "BHL's resolver gave 3 citations, not one", read: '2026-11-14' }) });
     await fillBhl(s.store as never, asking({ [ipniNameUrl('87255-1')]: IPNI, [bhlTitleUrl(A, 40101)]: answer({ ...MELET, SPage: 'Page 21' }) }, s.urls), DAY, { gapMs: 0 });
     expect(s.pages['k.json'].elsewhere.published.bhl).toEqual({ none: "BHL's resolver gave 3 citations, not one", read: '2026-11-14', ipni: { title: 40101, none: 'BHL\'s page is numbered “Page 21”, not page 20', read: DAY } });
-    expect(elsewhereView({ ids: {}, links: {}, elsewhere: s.pages['k.json'].elsewhere as never }).published).toEqual({ text: 'Melet. Bot.: 20 (1832)' });
+    // The citation stays text; round 332: BHL was asked and gave no one page, on the later of the two asks.
+    expect(elsewhereView({ ids: {}, links: {}, elsewhere: s.pages['k.json'].elsewhere as never }).published).toEqual({ text: 'Melet. Bot.: 20 (1832)', asked: '15 November 2026' });
   });
 });
 
