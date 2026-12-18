@@ -2,8 +2,8 @@
  * r315a, round 315 (the reviewer's reply 22; session 1's half of round 315, on round 327's `ListPage.homes`): "How cold
  * it gets" is drawn by one rule (`coldSectionDrawn`), and the species page's load tells the lists that rule's answer, so
  * a fact that stands in that section is drawn only on a page that draws it, and the closed list says why it is not
- * where it is not. The word for `cold` stays "not yet drawn" here (DATA-1 turns it once this round is in); this test
- * runs the page's own load with the word turned, as it will be, and with the soil card shown.
+ * where it is not. The word for `cold` is turned in the round's last commit (DATA-1's); this test runs the page's own
+ * load with every spot drawn, as the table is since that commit, and with the soil card shown.
  *
  * 1. Over every fixture page, the rule is the page's old condition, word for word: its daily extremes shown, or the
  *    reason it has no zone (`notDerived`), in either unit.
