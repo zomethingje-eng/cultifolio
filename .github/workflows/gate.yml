@@ -55,6 +55,10 @@ jobs:
       PW_WORKERS: '2'
       PW_WEBKIT_WORKERS: '2'
       PW_FIREFOX_WORKERS: '2'
+      # Round 330 (GATE-FAILURES, 17 December, a second sighting on 18 December): each wrangler test server writes its own
+      # log here, every entry stamped to the millisecond (its start, build, reloads, warnings and errors); it is kept with
+      # a failed shard's results, so a server that stopped answering can be read after the run.
+      WRANGLER_LOG_PATH: ${{ github.workspace }}/server-logs
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -89,9 +93,31 @@ jobs:
         # Playwright's GitHub reporter writes each failed test as an annotation, which anyone can read without signing in
         # (a run's log needs a GitHub sign-in); the output is kept for the step after.
         shell: bash
+        # Round 330: a heartbeat beside the suite, one line a second in server-logs/heartbeat.log: the time, the runner's
+        # load, and how the main test server (and WebKit's own, in its shards) answered one small request, so a stalled
+        # runner (a gap in the clock, a high load) can be told from a stalled server (000, or a slow answer, on time).
+        # The request is for /app/favicon.svg, asked by HEAD (no body), a file of the build's assets that wrangler's asset server answers without
+        # running the Worker: no page is drawn and the Worker's page cache is not touched. The loop ends with this step
+        # however it ends: killed on the shell's exit (pass, failure, a cancel's signal), and it stops on its own once the
+        # step's shell is gone.
         run: |
           set -o pipefail
-          npx playwright test --project=${{ matrix.project }} --shard=${{ matrix.shard }}/${{ matrix.of }} --fail-on-flaky-tests --reporter=github,line 2>&1 | tee suite.log
+          mkdir -p server-logs
+          (
+            while kill -0 $$ 2>/dev/null; do
+              line="$(date -u +%H:%M:%S.%3N) load $(cut -d' ' -f1-3 /proc/loadavg) main $(curl -s --head -o /dev/null --max-time 5 -w '%{http_code} %{time_total}' http://127.0.0.1:4173/app/favicon.svg)"
+              case "${{ matrix.engine }}" in webkit) line="$line webkit $(curl -s --head -o /dev/null --max-time 5 -w '%{http_code} %{time_total}' http://127.0.0.1:4179/app/favicon.svg)";; esac
+              echo "$line" >> server-logs/heartbeat.log
+              sleep 1
+            done
+          ) &
+          beat=$!
+          trap 'kill "$beat" 2>/dev/null || true' EXIT INT TERM
+          status=0
+          npx playwright test --project=${{ matrix.project }} --shard=${{ matrix.shard }}/${{ matrix.of }} --fail-on-flaky-tests --reporter=github,line 2>&1 | tee suite.log || status=$?
+          kill "$beat" 2>/dev/null || true
+          echo "server-logs: $(ls server-logs | wc -l) files, heartbeat $(wc -l < server-logs/heartbeat.log) lines"
+          exit $status
       # A failure before any test ran (a server that did not start, a build that failed) has no test to annotate: its last
       # lines are written as one annotation.
       - name: Say why, where anyone can read it
@@ -116,7 +142,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: failed-${{ matrix.project }}-${{ matrix.shard }}
-          path: test-results/
+          path: |
+            test-results/
+            server-logs/
           retention-days: 7
           if-no-files-found: ignore
 
