@@ -110,6 +110,15 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 329,
+    date: '2026-12-18',
+    reader: 'On a species page, the heat card among the six figures now says "warmest month, daily high", as the front page does.',
+    lines: [
+      'The card said "warmest month\'s daily high"; on a phone in Chrome it took three lines, and the six figures ended under the tab bar.',
+      'With the front page\'s words it takes two lines, and on a 390 px phone the six end above the tab bar in Chrome, Firefox and Safari\'s engine.'
+    ]
+  },
+  {
     n: 320,
     date: '2026-12-18',
     reader: "Where a species' photograph fails after its page is drawn, the page no longer rises under the reader.",
