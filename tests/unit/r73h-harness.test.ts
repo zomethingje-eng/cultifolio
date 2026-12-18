@@ -67,7 +67,8 @@ describe("the plant page's photograph state is read after the reference's answer
     const b = blocks(readFileSync(join(dir, 'smoke-2.spec.ts'), 'utf8')).find((x) => x.title.startsWith('removing asks twice'));
     const body = b?.body ?? '';
     const answered = body.indexOf("page.locator('#species-link')).toBeVisible(");
-    const read = body.indexOf("The reference's photograph did not load.");
+    // Round 316: the line is the kept room's ("The reference’s photograph did not load", its own apostrophe, no stop).
+    const read = body.indexOf('The reference’s photograph did not load');
     expect(answered).toBeGreaterThan(0);
     expect(answered).toBeLessThan(read);
   });

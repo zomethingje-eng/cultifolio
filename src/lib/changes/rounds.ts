@@ -118,10 +118,10 @@ export const ROUNDS: readonly Round[] = [
       'The part of the page under the buttons now waits for those figures, for at most 0.6 s, and says "Reading the species sheet…" meanwhile.',
       'When the figures take longer, that visit shows them at the foot of the page, under every row.',
       'A page that has nothing to wait for (the figures already read, the device offline, or a hybrid with no space to compare) is drawn at once.',
-      'Room kept at the top for the reference\'s photograph, or its offer, no longer closes when none comes: the buttons stay put.',
+      'The room at the top for the reference\'s photograph, or its offer, stays when none comes, so the buttons stay put; with photographs on it is an "Add a photo" tile that says why it is empty.',
       'A plant just added shows how it compares with its habitat under the buttons. When the figures come late, that line says "Against its habitat: at the foot of this page" and links it.',
       'The notes about a plant\'s name (no species page under it, "Is it an older name?", a page found under another name) now stand together under the buttons, with the other name notices.',
-      'With reference photographs on, the kept room says why it is empty, such as "The reference has no photograph of this species", beside "add your own".'
+      'A plant\'s first line says "Acquired" and the day you acquired it, or "Acquired, day not recorded"; it said "Added", which the card under it uses for the day you entered it.'
     ]
   },
   {

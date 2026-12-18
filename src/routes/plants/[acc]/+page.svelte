@@ -1274,7 +1274,7 @@
     </div>
   {:else if heroHeld}
     <!-- The hero's room while the sheet is asked, unseen and out of the accessibility tree (round seventy-nine; `heroHeld`). -->
-    {#if heroKeptWords}<div class="hero sp kept" id="hero-kept"><p class="keptline">{heroKeptWords}</p><button class="linkish keptadd" type="button" aria-label="{heroKeptWords} · add your own" onclick={addOwnPhoto}>add your own</button><p class="spcred"></p></div>{:else}<div class="hero sp hold" aria-hidden="true"></div>{/if}
+    {#if heroKeptWords}<!-- Round 316 (reviewer reply 27): the empty room is drawn as the "Add a photo" tile is, and the whole room adds one. --><button class="hero sp kept" id="hero-kept" type="button" aria-label="{heroKeptWords} · add your own" onclick={addOwnPhoto}><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg><span class="keptline">{heroKeptWords}</span><span class="keptadd">add your own</span></button>{:else}<div class="hero sp hold" aria-hidden="true"></div>{/if}
   {/if}
   <PhotoTimeline acc={id} onadd={addOwnPhoto} />
   <div class="idcard" class:flat={!heroRoom}>
@@ -1291,7 +1291,7 @@
         {#if ident?.item && holder && holder.id !== a.id}<span id="item-of">item {ident.item} of <a class="mono" href={collection.accession(holder.id) ? plantHref(holder) : `/plants/${encodeURIComponent(holder.id)}`}>{accNo(holder)}</a></span> ·{' '}{/if}
         {#if ident?.clone}<span id="clone-name">clone {ident.clone}</span> ·{' '}{/if}
         {#if a.fieldNumber}<span class="fnchip">{a.fieldNumber}</span> ·{' '}{/if}
-        <!-- The provenance class only where one is stated (round 181, 75.15): "not stated" stays in Where it came from, not on the first line. -->{#if (a.provenance ?? 'unknown') === 'unknown' && !a.sourceFrom && !a.fieldNumber}Added {fmtDate(a.acquired)}{:else}{@const stated = (a.provenance ?? 'unknown') !== 'unknown'}{#if stated || (!a.acquired && !a.sourceFrom)}{provLabel(a.provenance)}{/if}{#if a.acquired}{stated ? ' · ' : ''}{a.sourceForm ?? 'acquired'}{a.sourceFrom ? ` from ${a.sourceFrom}` : ''}{' '}{fmtDate(a.acquired)}{:else if a.sourceFrom}{stated ? ' · ' : ''}from {a.sourceFrom}{/if}{/if}
+        <!-- The provenance class only where one is stated (round 181, 75.15): "not stated" stays in Where it came from, not on the first line. -->{#if (a.provenance ?? 'unknown') === 'unknown' && !a.sourceFrom && !a.fieldNumber}{#if a.acquired}Acquired {fmtDate(a.acquired)}{:else}<span id="acquired-no-day">Acquired, day not recorded</span>{/if}{:else}{@const stated = (a.provenance ?? 'unknown') !== 'unknown'}{#if stated || (!a.acquired && !a.sourceFrom)}{provLabel(a.provenance)}{/if}{#if a.acquired}{stated ? ' · ' : ''}{a.sourceForm ?? 'acquired'}{a.sourceFrom ? ` from ${a.sourceFrom}` : ''}{' '}{fmtDate(a.acquired)}{:else if a.sourceFrom}{stated ? ' · ' : ''}from {a.sourceFrom}{/if}{/if}
         {#if a.sowingId}{' · '}raised from <a class="mono" href={sowing ? batchHref(sowing) : `/propagation/${a.sowingId}`}>{sowing ? sowNo(sowing) : a.sowingId}</a>{#if sowing && sowing.parentAcc}{@const pa = collection.accession(sowing.parentAcc)} (from <a class="mono" href={pa ? plantHref(pa) : `/plants/${sowing.parentAcc}`}>{pa ? accNo(pa) : sowing.parentAcc}</a>){/if}{/if}
         {#if crossParents}{' · '}<span id="cross-of">cross <PlantRef id={crossParents.seed} short /> × <PlantRef id={crossParents.pollen} short /></span>{/if}
         {#if a.locationId && collection.placeOf(a.locationId)}{' · '}at <a class="place" href="/places/{collection.placeOf(a.locationId)}">{collection.locationName(a.locationId)}</a>{:else if a.locationId}{' · '}<span class="place">its space was removed; no space now</span>{/if}
@@ -1980,9 +1980,12 @@
   .hero.sp .spthumb { border-radius: var(--r-card, var(--r)); background: var(--sunk); }
   .hero.sp .cred { top: auto; bottom: 32px; } /* on the photograph's foot, above the credit's line */
   /* Round 316: the kept room, its line muted and centred, the button the photograph's credit is. */
-  .hero.kept { display: flex; flex-direction: column; justify-content: center; align-items: center; }
-  .hero.kept .keptline { margin: 0; max-width: 90%; text-align: center; font-size: var(--fs-xs); color: var(--ink3); }
-  .hero.kept .keptadd { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); min-width: var(--tap); font-size: var(--fs-xs); } /* on its own line under the words, at every width */
+  /* The room as the "Add a photo" tile (PhotoAdd's .tile): the dashed edge, the sunk ground, the camera mark, then the words. */
+  .hero.sp.kept { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; width: 100%; padding: 12px; border: 1.5px dashed var(--line); border-radius: var(--r-lg); background: var(--sunk); color: var(--ink3); font: inherit; font-family: var(--ui); cursor: pointer; text-align: center; }
+  .hero.sp.kept:hover { color: var(--accent); border-color: var(--accent); }
+  .hero.sp.kept:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .hero.kept .keptline { max-width: 90%; font-size: var(--fs-xs); }
+  .hero.kept .keptadd { font-size: var(--fs-xs); font-weight: 600; color: var(--link, var(--accent)); text-decoration: underline; text-underline-offset: 2px; } /* on its own line under the words, at every width */
   .hero.kept .spcred { position: absolute; bottom: 0; }
   .monthcard { margin: 14px 0; padding: 14px 16px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--field); }
   .monthcard h2 { margin: 0; font-size: var(--fs-lg); }

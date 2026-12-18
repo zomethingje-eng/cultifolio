@@ -68,6 +68,29 @@ measurement.
   inside the ceiling, since nothing under the verbs is drawn yet; it is kept only past the ceiling, where it can stand
   as an empty row under the verbs at 390 when Photo is in the row (48 px; the coordinator's question on the first
   screenshots).
+- The kept hero room (reviewer reply 27): drawn as the "Add a photo" tile is with photographs off (the dashed edge, the
+  sunk ground, the camera mark), the reason and "add your own" under the mark, and the whole room one button that adds
+  a photograph (the same action as the photograph's credit), named "<the reason> · add your own"; 284 px as before. It
+  stands empty, and so is drawn so, in four states: the sheet has no photograph of the species; no species page under
+  the name; the reference not reached; the reference's photograph did not load.
+- "Added · at Kitchen sill" (reviewer replies 27 and 28): the screenshots' fixture held no day of acquiring, and the
+  page drew "Added" with nothing after it for any plant without one (`Added {fmtDate(a.acquired)}`, fmtDate giving ''
+  for none; a date cleared in the add form, or an import with no Acquired column). Reply 28 ruled the word: the line
+  read the grower's day of acquiring while the card under it counts "since it was added" from the record's making, so a
+  plant acquired before it was entered contradicted itself. The line says "Acquired {day}", or "Acquired, day not
+  recorded" (r316a 10, FAILED on 3f5bea0e); the card keeps "added". Every other place that prints the day already uses
+  the field's word: the add and edit forms ("Acquired"), the log's first entry ("Acquired"), the plant table's column
+  and the list's filter ("Acquired", "Year acquired"), the import ("Acquired", "Date acquired", "date acquired"), the
+  export's heading (`acquired`), the report ("acquired {day}"), the first line for a stated provenance ("acquired" or
+  the form, "from …", the day). Places that print "Added" and stay: the toast "Added as <number>", a photograph "Added",
+  "Added on this walk", "Added to this view" (a pin), "Added <name> to your wanted list": each the act of adding here,
+  none the day of acquiring. The fixture's plants now carry a day.
+- Whether a plant's record says its name matched (reviewer reply 27): it does not, reliably. `taxonKey` holds the
+  reference's key where the add form's check found a sheet, and the picker's GBIF key where it found none or was not
+  reached; a typed name the form does not check holds none. So "checked, no match" and "matched" both hold a key, and
+  no field says which. A field that did (set by the check's "none", with the corpus id it was read under, cleared when
+  the name changes) would let such a plant hold no room from first paint; it goes stale when the reference gains the
+  species, which is the remembered absence below in another form. Not built.
 - The name's words (D77): the sheet's words about the plant's name (no species page under it with "Is it an older
   name?", the older-name result, the page found under another name with "File it under…", the not-reached line with
   "Try again") stood in the line under the name; at 390 px their arrival wrapped that line and moved the verbs 23 px
@@ -128,3 +151,17 @@ when the plant's name changes. Not built.
   On the first mend: the card's plant passed; the plant the reference lacks failed on the top's rooms (above).
 - docs/GATE-FAILURES.md: a LATE DRAW guard line. The sighting's row is round 299's (1ba35f1e on round-299), which names
   this round as the mend.
+
+## The checks before the push (18 December, 00:21 to 00:43 UTC)
+
+- One build. r316a and smoke-2 in Chromium and phone: 36 passed; in Firefox: 34 passed (no retries). The four
+  screenshots for the reviewer are from this run (r316a 9 and 11).
+- The 52 specs that read the name note, the kept rooms, the first line or a plant page's layout and budgets, Chromium
+  and phone, 2 workers, no retries: 490 passed, 1 skipped, 1 failed: r67v V10 (CLS 0.0145, round 309's own and failing
+  on its build too; not this round's).
+- svelte-check: 0 errors, 3 warnings (the two old ones, and `.hero.kept .spcred`, a selector left from the room's first
+  shape; 316b removes it).
+- The whole unit suite: 1 failure, r73h's harness rule reading smoke-2 for the failed photograph's old words; pointed at
+  the line's words (the rule unchanged: the line is read after the species link); then 891 files passed.
+- Reviewer reply 30's four points (one slot under the steps, the footer during the wait, "Species page" arriving, the
+  number's gap under the tile) go to round 316b, from this push, by the coordinator's ruling.

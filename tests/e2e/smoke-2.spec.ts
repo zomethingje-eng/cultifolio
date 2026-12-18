@@ -273,7 +273,9 @@ test('removing asks twice; a species photograph that fails to load leaves the na
   // placeholder (round seventy-three; round seventy-two read it as the photograph failing to say so).
   await expect(page.locator('#species-link')).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('#hero-kept').locator('.keptline')).toHaveText('The reference’s photograph did not load');
-  await expect(page.locator('#hero-kept').getByRole('button', { name: 'The reference’s photograph did not load · add your own' })).toHaveText('add your own');
+  await expect(page.getByRole('button', { name: 'The reference’s photograph did not load · add your own' })).toHaveId('hero-kept'); // the whole room is the one control (reviewer reply 27)
+  await expect(page.locator('#hero-kept .keptadd')).toHaveText('add your own');
+  await expect(page.locator('#hero-kept button, #hero-kept a')).toHaveCount(0);
   await expect(page.locator('.idcard.flat')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Photo', exact: true })).toBeVisible();
   const pos = await page.evaluate(() => ({ card: document.querySelector('.idcard')!.getBoundingClientRect().top, bar: document.querySelector('#topbar')!.getBoundingClientRect().bottom }));
