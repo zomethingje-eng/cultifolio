@@ -116,5 +116,10 @@ export const DISCLOSURES: Disclosure[] = [
     // Round 268: the row that opens in place, a shared piece rounds 269 to 275 put on their pages.
     file: 'src/lib/ui/kit/OpenRow.svelte', cls: 'orow', at: 'how', sel: 'details.orow',
     unreached: 'Drawn by no page until round 269 puts it on one; opened by a single press in tests/unit/r268a-kit.test.ts, and listed here so the page that first draws it is pressed here'
+  },
+  {
+    // Round 301b (the reviewer's replies 29 and 31): a map's cover, listed under its source's row on /about/data.
+    file: 'src/routes/about/data/+page.svelte', cls: 'terms-closed', at: 'how', sel: 'details.terms-closed',
+    unreached: 'Drawn only under the row of a list source that is shown, and the map cards of round 301 are shown: false until the owner says yes; r301b 15 reads its markup, and the round that shows the first card presses it here'
   }
 ];

@@ -91,7 +91,8 @@ export interface ListFile { file: string; bytes: number; sha256: string }
  * in another language), which /about/data prints under the sources' rows. The build's reader words a fact by the same
  * table, so the page that explains a word and the row that uses it cannot differ (rule 5).
  */
-export interface ListTerms { title: string; head: readonly [string, string]; rows: ReadonlyArray<readonly [string, string]> }
+/** `closed`: drawn in a closed disclosure under the row, for a long list (reply 29, d: a map's cover). */
+export interface ListTerms { title: string; head: readonly [string, string]; rows: ReadonlyArray<readonly [string, string]>; closed?: boolean }
 
 /**
  * Round 297 (D19, point 2): what a licence of the open set may read as. A source shown by permission, or under a

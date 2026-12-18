@@ -77,6 +77,16 @@
     {/if}
     <!-- Round 297: the fixed tables by which a list source's codes, or its terms in another language, are said on a species page, printed from the same cards as the rows above; none where the served read shows no such source. -->
     {#each data.lists as r (r.id)}{#each r.terms as t, i (t.title)}
+    {#if t.closed}
+    <details class="terms-closed" id="ls-terms-{r.id}-{i}-d"><summary>{t.title}</summary>
+    <div class="tablewrap">
+    <table class="terms" id="ls-terms-{r.id}-{i}">
+      <thead><tr><th>{t.head[0]}</th><th>{t.head[1]}</th></tr></thead>
+      <tbody>{#each t.rows as [term, said] (term)}<tr><td>{term}</td><td>{said}</td></tr>{/each}</tbody>
+    </table>
+    </div>
+    </details>
+    {:else}
     <div class="tablewrap">
     <table class="terms" id="ls-terms-{r.id}-{i}">
       <caption>{t.title}</caption>
@@ -84,6 +94,7 @@
       <tbody>{#each t.rows as [term, said] (term)}<tr><td>{term}</td><td>{said}</td></tr>{/each}</tbody>
     </table>
     </div>
+    {/if}
     {/each}{/each}
     <p>The habitat climates, map markers, seasons, cold floors, hardiness zones, climate classes and nearest climates are worked out by the build from these sources, by the rules on <a href="/about/how">How it is made</a>. The site states no licence of its own for them. The build's export, which packages a built reference as a dataset, releases them under CC BY-NC 4.0: they rest partly on CC BY-NC records, and the author decided so in writing on 6 December 2026. A copy is deposited in Zenodo under those terms (<a href="#deposit">How to cite it</a>). Each part above keeps its own licence.</p>
   </section>

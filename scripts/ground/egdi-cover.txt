@@ -1,0 +1,36 @@
+# Round 301b: the TDWG level-3 regions EGDI's map holds (scripts/dev/r301-egdi-cover.ts, EGDI_GE_GeologicUnit_EN_1M_Surface_LithologyPolygon_v2_250m_epsg.3035.tif (cdc5360e2df1), read 2026-12-17); code, name, share of the region's points at 0.1° on a mapped unit, points, held (half or more) or partly.
+AUT	Austria	0.996	1001	held
+AZO	Azores	0.917	24	held
+BAL	Baleares	0.962	52	held
+BGM	Belgium	0.993	419	held
+BLR	Belarus	0.001	2809	partly
+BLT	Baltic States	0.001	2745	partly
+BUL	Bulgaria	0.003	1232	partly
+CNY	Canary Is.	0.957	70	held
+COR	Corse	0.989	91	held
+CZE	Czechoslovakia	0.998	1576	held
+DEN	Denmark	0.953	614	held
+EAI	East Aegean Is.	0.942	52	held
+FIN	Finland	0.882	6230	held
+FRA	France	0.996	6328	held
+GER	Germany	0.990	4583	held
+GRB	Great Britain	0.984	3150	held
+GRC	Greece	0.975	1207	held
+HUN	Hungary	0.990	1100	held
+IRE	Ireland	0.971	1123	held
+ITA	Italy	0.987	2777	held
+KRI	Kriti	0.945	91	held
+MDR	Madeira	0.889	9	held
+NET	Netherlands	0.924	487	held
+NOR	Norway	0.999	5945	held
+POL	Poland	0.991	4115	held
+POR	Portugal	0.986	924	held
+ROM	Romania	0.001	2732	partly
+RUN	North European Russia	0.000	25466	partly
+SAR	Sardegna	0.984	258	held
+SIC	Sicilia	0.970	268	held
+SPA	Spain	0.983	5230	held
+SWE	Sweden	1.000	7848	held
+SWI	Switzerland	0.019	480	partly
+UKR	Ukraine	0.000	7434	partly
+YUG	Yugoslavia	0.079	2818	partly

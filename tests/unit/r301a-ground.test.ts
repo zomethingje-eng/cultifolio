@@ -20,7 +20,7 @@
  * On 27396b7d (round 301's base): FAILED (no src/lib/dossier/ground.ts).
  */
 import { describe, expect, it } from 'vitest';
-import { soilTally, soilWords, soilLine, rockTally, rockWords, hitTally, hitWords, groundEntries, groundParts, degrees, OFF_MAP, NOT_MAPPED, GROUND_TEXT_BYTES, type GroundInput, type GroundPoint, type RockMap } from '../../src/lib/dossier/ground';
+import { soilTally, soilWords, soilLine, rockTally, rockWords, rockIndex, hitTally, hitWords, groundEntries, groundParts, degrees, OFF_MAP, NOT_MAPPED, GROUND_TEXT_BYTES, type GroundInput, type GroundPoint, type RockMap } from '../../src/lib/dossier/ground';
 import { GROUND_CARDS } from '../../src/lib/dossier/list-cards-ux4';
 import { listRowHtml } from '../../src/lib/dossier/lists';
 
@@ -64,19 +64,24 @@ describe('r301a 2: places and their rock', () => {
   });
 });
 
-const tally = (by: Array<[number, number]>, off = 0) => ({ places: by.reduce((a, [, k]) => a + k, 0) + off, rounded: 0, by, notMapped: off, offMap: 0 });
+const tally = (by: Array<[number, number]>, notMapped = 0, offMap = 0) => ({ places: by.reduce((a, [, k]) => a + k, 0) + notMapped + offMap, rounded: 0, by, notMapped, offMap });
 
 describe('r301a 3: the rock line', () => {
   it('names three at most over the floor, counts the rest, and says what is not mapped', () => {
     const t = tally([[2, 52], [5, 38], [1, 37], [3, 20], [4, 1]], 4);
-    expect(rockWords(t, halves)).toBe('Of its 148 places on the map: shale under 52, dolostone under 38, limestone under 37. 2 other rock types under the rest. 4 places are not mapped here.');
+    // Round 301b (the reviewer's reply 29, a and b): semicolons between classes; the places inside the cover, then those
+    // on no mapped unit and those outside the cover, each said apart.
+    expect(rockWords(t, halves)).toBe('Of its 152 places inside the map’s cover: shale under 52; dolostone under 38; limestone under 37. 2 other rock types under the rest. 4 lie on no mapped unit.');
+    expect(rockWords(tally([[2, 52], [5, 38], [1, 37], [3, 20], [4, 1]], 4, 9), halves)).toBe('Of its 152 places inside the map’s cover: shale under 52; dolostone under 38; limestone under 37. 2 other rock types under the rest. 4 lie on no mapped unit. 9 more of its places lie outside the cover.');
+    expect(rockWords(tally([[2, 52]], 1, 1), halves)).toBe('Of its 53 places inside the map’s cover: shale under 52. 1 lies on no mapped unit. 1 more of its places lies outside the cover.');
+    expect(rockWords(tally([[2, 52]], 0, 239), halves)).toBe('Of its 52 places inside the map’s cover: shale under 52. 239 more of its places lie outside the cover.');
   });
   it('names none under the floor and says the places are spread', () => {
     const t = tally([[1, 2], [2, 2], [3, 2], [4, 2], [5, 2], [6, 2], [7, 2], [8, 2], [9, 2], [10, 2], [11, 2]]);
-    expect(rockWords(t, halves)).toBe('Spread across 11 rock types: none lies under a tenth of its 22 places on the map.');
+    expect(rockWords(t, halves)).toBe('Of its 22 places inside the map’s cover: spread across 11 rock types, none under a tenth of them.');
   });
   it('needs two places for a name however few the places, and draws no line under three on the map', () => {
-    expect(rockWords(tally([[6, 3], [1, 1]], 1), halves)).toBe('Of its 4 places on the map: granite under 3. 1 other rock type under the rest. 1 place is not mapped here.');
+    expect(rockWords(tally([[6, 3], [1, 1]], 1), halves)).toBe('Of its 5 places inside the map’s cover: granite under 3. 1 other rock type under the rest. 1 lies on no mapped unit.');
     expect(rockWords(tally([[6, 2]], 9), halves)).toBeNull();
   });
 });
@@ -88,7 +93,17 @@ describe('r301a 4: a map with its own classes', () => {
     groupName: (g) => ({ 10: 'Carbonate sedimentary rock', 20: 'Clastic sedimentary rock' })[g]!
   };
   it('names the class, then its leading rock types in brackets', () => {
-    expect(rockWords(tally([[5, 38], [1, 37], [2, 20], [7, 5]]), usgs)).toBe('Of its 100 places on the map: carbonate sedimentary rock under 75 (dolostone 38, limestone 37), clastic sedimentary rock under 25 (shale 20).');
+    expect(rockWords(tally([[5, 38], [1, 37], [2, 20], [7, 5]]), usgs)).toBe('Of its 100 places inside the map’s cover: carbonate sedimentary rock under 75 (dolostone 38, limestone 37); clastic sedimentary rock under 25 (shale 20).');
+  });
+  it('lowers every letter of a name, and keeps a class name\'s own commas apart from the list\'s semicolons (reply 29, a and c)', () => {
+    const sgmc: Omit<RockMap, 'at'> = {
+      name: (c) => ({ 1: 'Sand', 2: 'Granite', 3: 'Basalt', 4: 'Gravel' })[c]!,
+      group: (c) => ({ 1: 10, 4: 10, 2: 20, 3: 30 })[c],
+      groupName: (g) => ({ 10: 'Unconsolidated and Sedimentary, undifferentiated', 20: 'Igneous, intrusive', 30: 'Igneous, volcanic' })[g]!
+    };
+    // Over the byte budget, the last class's bracket goes first (r301a 7's rule): basalt's here.
+    expect(rockWords(tally([[1, 339], [4, 294], [2, 233], [3, 186]], 3, 239), sgmc)).toBe('Of its 1,055 places inside the map’s cover: unconsolidated and sedimentary, undifferentiated under 633 (sand 339, gravel 294); igneous, intrusive under 233 (granite 233); igneous, volcanic under 186. 3 lie on no mapped unit. 239 more of its places lie outside the cover.');
+    expect(rockIndex(tally([[1, 339], [4, 294], [2, 233], [3, 186]], 3, 239), sgmc)).toBe('unconsolidated and sedimentary, undifferentiated under 633 of 1,055 places');
   });
 });
 
@@ -116,10 +131,10 @@ describe('r301a 6: the entries', () => {
     // outside (20). The ultramafic map was read and has one record of 40: none.
     expect(e).toEqual({
       'soil-temperature': 'median {2.0\u00a0°C|35.6\u00a0°F} across its 4 places · 10th to 90th percentile {1.0 to 3.0\u00a0°C|33.8 to 37.4\u00a0°F}',
-      'rock-usgs': 'Of its 5 places on the map: limestone under 5\nlimestone under 5 of 5 places',
+      'rock-usgs': 'Of its 5 places inside the map’s cover: limestone under 5\nlimestone under 5 of 5 places',
       'rock-egdi': 20
     });
-    expect(groundParts(e['rock-usgs'] as string)).toEqual(['Of its 5 places on the map: limestone under 5', 'limestone under 5 of 5 places']);
+    expect(groundParts(e['rock-usgs'] as string)).toEqual(['Of its 5 places inside the map’s cover: limestone under 5', 'limestone under 5 of 5 places']);
     for (const v of Object.values(e)) expect(String(v)).not.toMatch(/\bnone\b/i);
   });
   it('says not asked where the page has no tally, or where every record was rounded', () => {
@@ -154,7 +169,7 @@ describe('r301a 7: the cards', () => {
   });
   it('write no line over GROUND_TEXT_BYTES on the longest page these rules can draw, cut by the list', () => {
     const names = ['', 'Impure carbonate sedimentary rock', 'Siliciclastic sedimentary rock', 'Unconsolidated deposit', 'Clastic sediment', 'Metamorphic rock of mixed origin', 'Plutonic rock (phaneritic)', 'Coarse-detrital'];
-    const big = tally([[1, 12345], [2, 11234], [3, 10987], [4, 10], [5, 10]], 12345);
+    const big = tally([[1, 12345], [2, 11234], [3, 10987], [4, 10], [5, 10]], 12345, 12345); // reply 29: both tails, the longest line
     const plain = rockWords(big, { name: (c) => names[c] })!;
     const classes = rockWords(tally([[1, 12345], [5, 11234], [2, 10987], [6, 10876], [3, 10765], [7, 10654], [4, 10]], 12345), {
       name: (c) => names[c],
@@ -165,7 +180,7 @@ describe('r301a 7: the cards', () => {
     const lines: Record<string, string> = { 'soil-temperature': soilLine({ places: 12345, p10: -23.4, p50: -12.3, p90: -1.2 }, 'grid cells'), 'rock-usgs': classes, 'rock-egdi': plain, 'rock-ultramafic': hitWords({ records: 12345, hits: 12000, rounded: 0, outside: 12345 })! };
     for (const c of GROUND_CARDS) expect(Buffer.byteLength(lines[c.id], 'utf8'), `${c.id}: ${lines[c.id]}`).toBeLessThanOrEqual(GROUND_TEXT_BYTES);
     // Cut by the list, never by the credit: the brackets went first, the names after, and the count of the rest says so.
-    expect(classes).toMatch(/^Of its 66,871 places on the map: carbonate sedimentary rock under 23,579 .*\d other class(es)? of rock under the rest\. 12,345 places are not mapped here\.$/);
+    expect(classes).toMatch(/^Of its 79,216 places inside the map’s cover: carbonate sedimentary rock under 23,579 .*\d other class(es)? of rock under the rest\. 12,345 lie on no mapped unit\.$/);
   });
 });
 
@@ -177,7 +192,7 @@ describe('r301a 8: escaped where drawn', () => {
     // Round 297: a row carries its form, its few words and its credit (null: the card's full credit), and a row of "Where it
     // grows wild" is an item of the page's list, its label a line of its own with no colon (the reviewer's reply 12, 1c).
     const html = listRowHtml({ id: c.id, section: 'wild', label: c.label, state: 'taken', text, fact: text, form: 'words', credit: null, order: undefined, card: c, day: '2026-12-17' });
-    expect(html).toContain('<b>Mapped rock under its places</b>Of its 4 places on the map: sand &lt;b&gt;&amp; gravel&lt;/b&gt; under 4<span');
+    expect(html).toContain('<b>Mapped rock under its places · USGS map</b>Of its 4 places inside the map’s cover: sand &lt;b&gt;&amp; gravel&lt;/b&gt; under 4<span');
     expect(html).not.toContain('sand <b>');
   });
 });
