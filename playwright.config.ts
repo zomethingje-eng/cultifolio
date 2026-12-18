@@ -149,6 +149,8 @@ export default defineConfig({
   // en-GB: the tests read metric figures; an en-US browser would be served Fahrenheit and inches on its first visit (by design).
   // Round 265: a species page's sections fold under 700 px. Every test context starts with them recorded as opened, the
   // page as it was drawn before the folds, at any width a test sets; r265b, which tests the folds, starts with nothing kept.
-  use: { baseURL: `http://127.0.0.1:${PORT}`, locale: 'en-GB', storageState: OPEN_SECTIONS },
+  // Round 319: the stand-in answers the photograph hosts with one fixed photograph under a certificate it makes at start
+  // (scripts/dev/no-internet.mjs), which the browsers take on this setting; no other host is answered.
+  use: { baseURL: `http://127.0.0.1:${PORT}`, locale: 'en-GB', storageState: OPEN_SECTIONS, ignoreHTTPSErrors: true },
   projects
 });

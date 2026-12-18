@@ -246,6 +246,11 @@ test('long and unicode names: nothing overflows at 360 px, the number chip never
   await ctx.close();
 });
 
+// Round 319: the suite's stand-in answers the photograph hosts with a photograph now (scripts/dev/no-internet.mjs), so this
+// test's failure is its own route's alone; with the worker controlling the page, Safari's engine sends the photograph past
+// `page.route` (the note above the describe below), where it would load. The worker is blocked here, as there.
+test.describe('a species photograph that fails, without the service worker', () => {
+test.use({ serviceWorkers: 'block' });
 test('removing asks twice; a species photograph that fails to load leaves the name where it can be read', async ({ page }) => {
   // A toast goes at a navigation landing more than 600 ms after it was raised (toast.svelte.ts, onNavigate), and the removal
   // raises its Undo as the app's own navigation to /plants begins: with the four smoke files running side by side the
@@ -332,6 +337,7 @@ test('removing asks twice; a species photograph that fails to load leaves the na
   await expect(page).toHaveURL(/\/plants\/new/);
   await page.goto('/plants');
   await expect(page.locator('.accrow', { hasText: '2099-0001' })).toHaveCount(0);
+});
 });
 
 test('the browser talks to no third-party host while a name is typed, and the error page promises nothing', async ({ page, baseURL }) => {
