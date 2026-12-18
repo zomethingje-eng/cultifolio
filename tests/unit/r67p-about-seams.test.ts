@@ -29,7 +29,7 @@ describe('the sources, both ways', () => {
   // Round 333: the footer counts the sources and no longer names them; the brief is held to the list /about/how's table is
   // (SOURCES, held row for row by r87p about 2).
   /** The list's names as the brief writes them. */
-  const BRIEF: Record<string, string> = { "Kew's World Checklist of Vascular Plants": "Kew's WCVP", 'Ultramafic soils of the Americas (Dryad)': 'Ultramafic soils of the Americas' };
+  const BRIEF: Record<string, string> = { "Kew's World Checklist of Vascular Plants": "Kew's WCVP", 'Ultramafic soils of the Americas (Dryad)': 'Ultramafic soils of the Americas', 'SoilTemp (Lembrechts et al. 2022)': 'SoilTemp' };
   it('the brief names every source of the list, and no other', () => {
     const brief = /built ahead of time from public data \(([^)]+)\)/.exec(how)![1].split(', ').map((s) => s.trim());
     expect(brief.sort()).toEqual(SOURCES.map((f) => BRIEF[f] ?? f).sort());

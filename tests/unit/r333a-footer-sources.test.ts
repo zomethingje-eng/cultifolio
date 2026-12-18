@@ -28,10 +28,12 @@ describe('r333a 1: the footer counts the table', () => {
     expect(LICENCE_ROWS.filter((r) => r.unused).map((r) => r.from)).toEqual(['National checklists, through GBIF']);
     for (const r of LICENCE_ROWS.filter((r) => r.unused)) expect(r.standIn, r.from).toMatch(/no page shows one today/);
   });
-  it('today: 22 written rows, one of them unused, and the one card shown (round 323)', () => {
+  // Rounds 324 to 326: each card shown adds one, and a card taken back before the push takes it off (by the script, the
+  // stale check above): the ultramafic map alone 22; with one more card 23, two 24, all three 25.
+  it('today: 22 written rows, one of them unused, and the cards shown, one source each', () => {
     expect(LICENCE_ROWS.length).toBe(22);
-    expect(shown.map((c) => c.id)).toEqual(['rock-ultramafic']);
-    expect(SOURCE_COUNT).toBe(22);
+    expect(shown.map((c) => c.id)).toEqual(['rock-egdi', 'rock-ultramafic']);
+    expect(SOURCE_COUNT).toBe(21 + shown.length);
   });
 });
 
