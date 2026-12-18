@@ -303,6 +303,7 @@ import { offlineFetcher, offlineWords, parseOfflineAsk, closedFetcher, type Offl
 import { startCorpusRun, prevIdsFor, heldElsewhereIn, fillOpenGbifAll, fillCommonsAll, type DossierStore } from '../src/lib/dossier/corpus-run';
 import { fillGbifLicenceAll, fillGbifBasisAll, fillRangeSource, fillKewLinks, fillInatIds, fillWikidata, wikidataRetryList, inatTaxonRow, checkSummaries, recordedProof, rebuildList, kewRebuildList, keysMissing } from '../src/lib/dossier/corpus-fills';
 import { proofByName } from '../src/lib/dossier/summary-proof';
+import { EXTRA_KEYS_FILE, KEW_EXTRA_KEYS_FILE, INFRA_KEYS_FILE, MERGES_FILE } from './key-files';
 import { parseExtraKeys, formatExtraKeys, byPage, byPageId, withKeysUnder, kewPlantWords, parseMerges, mergedToPrune, mergeKeys, withMergeExcept, extraRebuild, parseNoKeys, type ExtraKey, type Merge } from '../src/lib/dossier/extra-keys';
 import { listExtraKeys } from './extra-keys-list';
 import { parsePlaces, PlaceIndex, InstitutionEffect } from '../src/lib/dossier/clean';
@@ -1001,7 +1002,7 @@ let kewInfra: KewInfra | undefined;
  * The other GBIF keys each page reads records and photographs from (round seventy-three): `scripts/extra-keys.txt`, or the
  * file `--extra-keys` names. Every build reads it, so no rebuild of a page drops them; fixtures read none.
  */
-const EXTRA_KEYS = (() => { const i = args.indexOf('--extra-keys'); return i >= 0 ? args[i + 1] : 'scripts/extra-keys.txt'; })();
+const EXTRA_KEYS = (() => { const i = args.indexOf('--extra-keys'); return i >= 0 ? args[i + 1] : EXTRA_KEYS_FILE; })();
 // With every merge of scripts/merged-pages.txt the list does not give a line (round eighty, A; X's need): the page joined
 // reads the leaving page's key whatever the rule makes of it (`mergeKeys`), so the merge can be pruned.
 const extraKeys: Map<number, ExtraKey[]> = fixtures ? new Map() : byPage(withMergeKeys(existsSync(EXTRA_KEYS) ? parseExtraKeys(readFileSync(EXTRA_KEYS, 'utf8')) : []).filter((k) => !k.pageId));
@@ -1010,7 +1011,7 @@ const extraKeys: Map<number, ExtraKey[]> = fixtures ? new Map() : byPage(withMer
  * `scripts/extra-keys-kew.txt` (scripts/kew-extra-keys.ts writes it), or the file `--kew-extra-keys` names. Their records
  * are read into those pages, which keep no GBIF key of their own.
  */
-const KEW_EXTRA_KEYS = (() => { const i = args.indexOf('--kew-extra-keys'); return i >= 0 ? args[i + 1] : 'scripts/extra-keys-kew.txt'; })();
+const KEW_EXTRA_KEYS = (() => { const i = args.indexOf('--kew-extra-keys'); return i >= 0 ? args[i + 1] : KEW_EXTRA_KEYS_FILE; })();
 // With the lines of scripts/extra-keys.txt that name a page without a GBIF key (round eighty, A: a page merged into one, as
 // `mergeKeys` writes them), one line a key, the line of a merge first, so its old address is read.
 /**
@@ -1020,7 +1021,7 @@ const KEW_EXTRA_KEYS = (() => { const i = args.indexOf('--kew-extra-keys'); retu
  * (`givenAway`). The owner adopted the rule after its dry run (7 November 2026: 429 keys on 338 pages; 170 pages gain a
  * habitat climate, 2 lose theirs), so `scripts/extra-keys-infra.txt` is read by default, as the other key files are.
  */
-const INFRA_KEYS = (() => { const i = args.indexOf('--infra-keys'); return i >= 0 ? args[i + 1] : 'scripts/extra-keys-infra.txt'; })();
+const INFRA_KEYS = (() => { const i = args.indexOf('--infra-keys'); return i >= 0 ? args[i + 1] : INFRA_KEYS_FILE; })();
 const infraKeys: ExtraKey[] = fixtures ? [] : existsSync(INFRA_KEYS) ? parseExtraKeys(readFileSync(INFRA_KEYS, 'utf8')).filter((k) => k.from !== undefined && k.pageId) : args.includes('--infra-keys') ? (() => { console.error(`--infra-keys ${INFRA_KEYS}: no such file`); process.exit(2); })() : [];
 const kewExtra: Map<string, ExtraKey[]> = fixtures ? new Map() : byPageId(oneLineAKey([...(existsSync(KEW_EXTRA_KEYS) ? parseExtraKeys(readFileSync(KEW_EXTRA_KEYS, 'utf8')) : []), ...withMergeKeys(existsSync(EXTRA_KEYS) ? parseExtraKeys(readFileSync(EXTRA_KEYS, 'utf8')) : []).filter((k) => k.pageId), ...infraKeys, ...(handExtraKeys() as ExtraKey[])]));
 // Round 192 (67.8): the hand list's keys, matched by hand, read beside the rule's (said in the log at every build, rule 6).
@@ -1066,7 +1067,7 @@ let kewSameTypeOf: ((entry: string) => SameTypeName[] | undefined) | undefined;
 const regions: RegionTester | undefined = !fixtures && existsSync(SHAPES_FILE) ? regionTester(JSON.parse(readFileSync(SHAPES_FILE, 'utf8')) as ShapesFile) : undefined;
 /** The list's lines and a line for every merge the list does not give one (round eighty, A; `mergeKeys`). */
 function withMergeKeys(keys: ExtraKey[]): ExtraKey[] {
-  const ms = existsSync('scripts/merged-pages.txt') ? parseMerges(readFileSync('scripts/merged-pages.txt', 'utf8')) : [];
+  const ms = existsSync(MERGES_FILE) ? parseMerges(readFileSync(MERGES_FILE, 'utf8')) : [];
   return withMergeExcept(oneLineAKey([...keys, ...mergeKeys(ms, keys, slugify)]), ms);
 }
 /** Of a page's lines for one key, one: a merge's (which names the old address) before any other (round eighty, A). */
@@ -1076,7 +1077,7 @@ function oneLineAKey(keys: ExtraKey[]): ExtraKey[] {
   return [...by.values()];
 }
 /** The pages merged into another by the owner's decision (round seventy-three): `scripts/merged-pages.txt`. */
-const MERGES = 'scripts/merged-pages.txt';
+const MERGES = MERGES_FILE;
 const merges = (): Merge[] => (existsSync(MERGES) ? parseMerges(readFileSync(MERGES, 'utf8')) : []);
 
 /**

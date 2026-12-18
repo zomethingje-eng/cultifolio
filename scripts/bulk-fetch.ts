@@ -41,8 +41,8 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { makeFetcher } from '../src/lib/dossier/fetch';
 import { matchName, BACKBONE } from '../src/lib/dossier/sources/gbif';
-import { downloadKeysOf, kewDownloadKeysOf, isSpeciesList, parseSpeciesList } from './select-species-lib';
-import { parseExtraKeys } from '../src/lib/dossier/extra-keys';
+import { isSpeciesList } from './select-species-lib';
+import { listRequest, READ_KEY_FILES } from './read-keys';
 import { dwcaRequest, sqlRequest, mediaRequest, floweringRequest, predicateItems, splitKeys, partsNeeded, countUrl, sizes, PREDICATE_ITEMS_MAX, INAT_DATASET } from './gbif-request-lib';
 
 const DIR = 'bulk';
@@ -106,15 +106,13 @@ async function keysFor(file: string): Promise<number[]> {
   const cache: Record<string, number | null> = existsSync(cachePath) ? JSON.parse(readFileSync(cachePath, 'utf8')) : {};
   const text = readFileSync(file, 'utf8');
   if (isSpeciesList(text)) {
-    const listed = parseSpeciesList(text);
-    const { byName, keys, none } = downloadKeysOf(listed);
-    const kewFile = 'scripts/extra-keys-kew.txt';
-    const kew = existsSync(kewFile) ? kewDownloadKeysOf(listed, parseExtraKeys(readFileSync(kewFile, 'utf8'))) : { byName: {}, keys: [], pages: 0 };
-    Object.assign(cache, byName, kew.byName);
+    // Round 335 (the reviewer's reply 48): every key a page reads, from the build's own key files, not only Kew's
+    // synonymy for the pages with no key: a page's second key left out of the download leaves the page out offline.
+    const { all, own, read, keyless, none, byName } = listRequest(text);
+    Object.assign(cache, byName);
     writeFileSync(cachePath, JSON.stringify(cache, null, 1));
     writeFileSync(`${DIR}/unresolved.txt`, none.join('\n') + '\n');
-    const all = [...new Set([...keys, ...kew.keys])];
-    console.log(`  a species list: ${keys.length} GBIF keys from its last column, no name matched; of the ${none.length} species with no GBIF key in the list, ${kew.pages} are asked by the ${kew.keys.length} keys Kew's synonymy gives them (${kewFile}), never by their name; the other ${none.length - kew.pages} are left out of the download (all ${none.length} listed in ${DIR}/unresolved.txt); ${all.length} keys in all`);
+    console.log(`  a species list: ${own} GBIF keys from its last column, no name matched; and the ${read.keys.length} other keys ${read.pages} of its pages read (${READ_KEY_FILES.join(', ')}, the merges and the hand list), of them the keys of ${keyless} of the ${none.length} species with no GBIF key in the list, never asked by their name; the other ${none.length - keyless} are left out of the download (all ${none.length} listed in ${DIR}/unresolved.txt); ${all.length} keys in all`);
     return all;
   }
   const f = makeFetcher();
