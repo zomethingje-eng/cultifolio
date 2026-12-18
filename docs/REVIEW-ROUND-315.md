@@ -82,14 +82,37 @@ Run by DATA-1 on this commit's tree before it was committed (18 December 2026, o
   runs those on this commit before the push.
 - **Session 1's Firefox run on c28b1931 (about 10:45 UTC): `r297s 3` ran out of its 30 s at both widths**, "Test
   timeout of 30000ms exceeded" ending in `browser.newContext: Test ended`; it passed in Chromium, phone, WebKit and
-  phone-WebKit, and the other 101 Firefox tests of the hold passed. The test as rewritten did in one 30 s what three
-  do: two requests, two pages opened and read with a press each, then three more browser contexts with a page
-  each. It is DATA-1's fault twice over: the test was made too long, and it was pushed to session 1 without the one
-  Firefox pass the house asks for a spec that rests on an engine's contexts. The commit after c28b1931 splits it as
-  `r297s 3` (the page with no such section), `3b` (the page with it) and `3c` (the reader's unit, the three
-  contexts); no expectation is changed or dropped. **The split is not run by DATA-1** (the train had the PC):
-  session 1's Firefox run on it, with each test's time, is its proof. If `3c` alone comes near 30 s in Firefox the
-  cause is not the test's length and it is looked for again.
+  phone-WebKit, and the other 101 Firefox tests of the hold passed.
+  - **DATA-1's first reading was wrong.** It took the test for too long (it did what three do) and split it as
+    `r297s 3`, `3b` and `3c` (29ae95ce, unrun). Session 1's Firefox run on that: `3` 1.7 and 1.9 s, `3b` 2.6 and
+    2.3 s, `3c` 30 s on both tries at both widths. The split stays, since each test now names its part.
+  - **The cause, found by session 1:** in Firefox `browser.newContext` never returns for a context with JavaScript
+    off that is given the config's stored state. tests/e2e/helpers/folds.ts has said so since round 265 and
+    exports `NO_STATE` for it; four other specs use it; `3c`'s first context did not. DATA-1's probe on the same
+    build agrees (12:12 UTC, seven cases of one context each, every step timed): the two cases with script off
+    stopped at "start" and never reached "context made"; the five with script on were done in 2.5 to 6.5 s, the
+    fold already open before the test set it (the stored sections), the page answering 300 ms later. Why: the
+    stored state is one localStorage entry for three local addresses, which Firefox writes by a script in a page
+    of each; with script off the write cannot run.
+  - **The mend (this commit):** `3c`'s context with script off takes `storageState: NO_STATE`, and the test opens
+    nothing there (without script the page is as served, every section open, which is what it should hold).
+  - **Run with the mend (12:14 UTC, Firefox, one worker, no retries, the browser's own log kept):** `r297s` whole,
+    10 of 10 in 52 s; `3c` 5.1 s at 390 and 6.5 s at 1280.
+  - **Firefox's "Script terminated by timeout" lines are not a side effect of the hang: they are there in the run
+    that passed**, four of them, and none in `3c` or `3b`. Each stands straight after a test that opened
+    Hesperocyparis lusitanica and ended (`r297s 2` and `3`, at both widths), tests that took 1.7 to 3.9 s in all,
+    so no script of theirs ran for the ten seconds Firefox allows; the line is what Firefox prints for any script
+    it stops, and here it stops one as the test's page is closed. Two stacks: the species page's scroll listener
+    that keeps the section tabs' current tab (it reads each section's box on a scroll), and Svelte's own
+    dispatch of a delegated event. (The probe kept the browser's log for its failed cases only, so it says
+    nothing on this.)
+    **Not shown here:** how long that scroll listener takes in Firefox, and that the lines are there without
+    round 315 (`r297s 2` is older than the round, which suggests it; the run on round 327's build was not made,
+    the train having the PC from 12:20 UTC). Both are session 1's and the coordinator's to weigh before the push.
+  - It is DATA-1's fault twice over: the helper's own warning was not read before a context with script off was
+    made, and the test was handed on without a Firefox pass.
+- Not run with the mend: Chromium, phone, WebKit, phone-WebKit (they passed 44 of 44 on 29ae95ce, where the
+  context with script off still took the stored state); they wait for the PC.
 
 With it rides a correction to round 327's row in docs/GATE-FAILURES.md (the coordinator's word: on the next commit
 that stands on round 327): what the failed shard's kept results held once the owner allowed their download. They

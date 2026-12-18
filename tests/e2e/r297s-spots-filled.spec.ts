@@ -36,6 +36,7 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 import { chromiumOnly } from './helpers/engines';
+import { NO_STATE } from './helpers/folds';
 
 test.use({ serviceWorkers: 'block' });
 async function ready(p: Page) { await p.locator('html[data-ready]').waitFor({ state: 'attached' }); }
@@ -98,8 +99,7 @@ for (const width of [390, 1280]) {
       await expect(page.locator('details#lists-asked tbody tr[data-ls="taken"]')).toHaveCount(9);
     });
 
-    // Three tests, not one: as one (two requests, two pages opened and read, three more browser contexts) it ran out of
-    // its 30 s in Firefox at both widths while opening the contexts (18 December 2026), and passed in the other four.
+    // Three tests where round 315's first draft had one, so that each names what it holds and a failure names its part.
     test(`r297s 3: the cold line is said "not shown" on a page that draws no "How cold it gets" @phone`, async ({ page, request }) => {
       // This page has no habitat climate, so no such section: the soil's figure is drawn nowhere, and the closed list says why.
       const html = await (await request.get(PATH)).text();
@@ -134,13 +134,17 @@ for (const width of [390, 1280]) {
     test(`r297s 3c: the cold line in the reader's unit @phone`, async ({ browser }) => {
       // °C before any script, °F for a reader whose cookie says so.
       for (const [js, cookie, shown, hidden] of [[false, null, '.ls-c', '.ls-f'], [true, null, '.ls-c', '.ls-f'], [true, 'us', '.ls-f', '.ls-c']] as const) {
-        const ctx = await browser.newContext({ javaScriptEnabled: js, viewport: { width, height: 900 }, serviceWorkers: 'block' });
+        // The context with no script takes no stored state: Firefox never returns from newContext when the config's
+        // stored sections are set in one (helpers/folds.ts, NO_STATE; round 265). That was this test's 30 s in Firefox
+        // on 18 December 2026, at both widths, while the other four engines passed. Without script the page is as
+        // served, every section open, so nothing is opened by the test there.
+        const ctx = await browser.newContext({ javaScriptEnabled: js, viewport: { width, height: 900 }, serviceWorkers: 'block', ...(js ? {} : { storageState: NO_STATE }) });
         if (cookie) await ctx.addCookies([{ name: 'cultifolio.units', value: cookie, url: test.info().project.use.baseURL ?? 'http://127.0.0.1' }]);
         const p = await ctx.newPage();
         await p.goto(COLD_PATH);
         if (js) await ready(p);
         const line = p.locator(`#${COLD}`);
-        await line.evaluate((e) => { e.closest('details')?.setAttribute('open', ''); });
+        if (js) await line.evaluate((e) => { e.closest('details')?.setAttribute('open', ''); });
         await expect(line.locator(shown), `js ${js}, cookie ${cookie}`).toBeVisible();
         await expect(line.locator(hidden), `js ${js}, cookie ${cookie}`).toBeHidden();
         await ctx.close();
