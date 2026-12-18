@@ -98,3 +98,44 @@ Owed (the coordinator's ruling first; each is a gate.yml change, so it needs a g
 2. lines naming a secret are removed from the wrangler logs before the upload;
 3. the now-reporter is added to the command line's reporters, so failures-now.txt is written;
 4. whether the server's request lines can be kept at all, a question for the round that takes it.
+
+## Round 330c: the three mends (18 December 2026, the coordinator's ruling)
+
+One commit on the record above, for the second train. `.github/workflows/gate.yml` and r267a only. Four mends: the coordinator's three, and a fourth from DATA-1's file list.
+
+1. **The heartbeat asks for `/favicon.svg`.** svelte.config.js serves static/app/ at the site's root (`files: { assets: 'static/app' }`), so round 330's `/app/favicon.svg` answered 404 every time.
+   - r267a 4 reads every address the heartbeat asks and holds that each file exists under static/app/.
+2. **Nothing that names a credential leaves the runner.** After the suite, and before anything is uploaded, every line of server-logs/wrangler-*.log matching `secret|token|authorization|bearer|cookie|api[_-]?key` (any case) is dropped.
+   - The count of lines dropped, a number only, is added to the shard's notice ("…, heartbeat N lines, D dropped").
+   - heartbeat.log and results.json are not touched: the heartbeat writes only times, codes and loads, and the JSON report the tests' names and times.
+   - r267a 4 takes the step's own lines from the workflow, between its `r330c-strip` markers. It runs them under `bash --noprofile --norc -eo pipefail`, as GitHub does (Git's own bash on Windows, never WSL's), against a made-up log holding each word in another case. It holds that exactly those lines are gone, the rest kept in order, a log with none left as it was, and the count right.
+   - The house rule that the workflow names no secret or token now reads the workflow without the strip's own word list.
+3. **The now-reporter is named on the command line** (`--reporter=github,line,json,./tests/e2e/helpers/now-reporter.ts`), whose list replaces the config's. r267a 4 holds it.
+   - **Since when:** round 267 (e7b85a65, 14 December) first named the reporters on the command line. From then until this round, failures-now.txt was never written on GitHub: it was never in a failed shard's artifact and never read there.
+   - **Whether any record leaned on it:** none did. Its one mention outside the code (docs/AWAY-2026-11.md, 5 December) is of the PC gate, where the config's reporters run (predeploy.mjs). Every GitHub failure read since 14 December was read from the annotations, the line reporter's log and the failed shard's test-results.
+
+4. **A failed shard uploads nothing of a passed test** (the owner's rule: what is kept is kept for failed tests only). The completed proof's one artifact held 25 pictures of tests that passed.
+   - **They are (a):** pictures the specs write themselves into test-results/. r141b, r142b, r170a, r291c and r297c write them at its top, and r316a in its tests' own folders.
+   - **Not (b):** round 330 added none of them.
+   - **Since when:** the upload took the whole folder from round 267 (14 December), so every failed shard since then whose project runs one of those specs kept them. Round 327's artifact (run 50261191934, failed-chromium-1, 586,268 bytes) held them too. DATA-1 read it on the owner's terms this morning (ux-handoff\reports\2026-12-18-data1-r207b-kept-results.md):
+     - 8 files: seven pictures of tests that passed (r141b's four, r142b's one, r170a's two, 26 to 162 kB), and the failed try's 399-byte error context, with no page snapshot;
+     - so all but 399 bytes of the 586 kB were pictures of passed tests;
+     - the folder was deleted after that report was written.
+   - **The mend:** a step, "Keep only what failed", runs before the upload and only on a failure. It keeps a test's folder only if it holds what Playwright writes for a failed try (error-context.md, a trace, a test-failed picture), and of the files at the top only failures-now.txt; server-logs/ is kept (stripped above).
+   - **The check:** r267a 5 runs the step's own lines on a made-up test-results and holds what stays and what goes, and that a shard with no test-results does not fail the step. It also holds the step's place: after the measurements are read, before the upload.
+
+**The value under a "secret" name.** It was wrangler's own shared secret for its local proxy workers on 127.0.0.1, made anew for each run on a GitHub runner that no longer exists. It is not GitHub's, Cloudflare's or the site's credential, and it was never printed: DATA-1 did not show it, and nothing here quotes it.
+
+Until 330c is on main, any failed shard on any branch whose gate.yml sets `WRANGLER_LOG_PATH` (round 330, bfa73832, and the trains carrying it) uploads such a line for 7 days. The artifacts known to hold such logs today, each kept until it expires, are:
+
+| Run | Commit | Artifacts | Expire (UTC) | Read? |
+|---|---|---|---|---|
+| 50293940215 | round-330-proof, 0e8988d3 | sixteen (every failed-* but gate) | 25 Dec, 12:21 to 12:34 | No |
+| 50309159446 | round-330-proof, 047f44ec | one, failed-chromium-2 | 25 Dec, 13:57 | Yes, by DATA-1: the line was found here |
+| 50280359620 | the train, round-train-1218, 16f5c23d | one, failed-phone-webkit-1 | 25 Dec, 11:01 | No |
+
+The train's run was not among the two the coordinator named. Its gate.yml had round 330 too, so it presumably holds the same line.
+
+The owner deleted the artifacts of all three runs by hand, as told to the coordinator at about 14:32 UTC on 18 December. No session here holds a token that can, and none is to be got.
+
+**Open, not in 330c:** wrangler's logs keep no request line. Whether the server's request lines can be kept (wrangler's own request log goes to the web server's stdout, which the artifact does not keep) is left for a round that takes it.

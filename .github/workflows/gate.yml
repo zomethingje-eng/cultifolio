@@ -96,7 +96,8 @@ jobs:
         # Round 330: a heartbeat beside the suite, one line a second in server-logs/heartbeat.log: the time, the runner's
         # load, and how the main test server (and WebKit's own, in its shards) answered one small request, so a stalled
         # runner (a gap in the clock, a high load) can be told from a stalled server (000, or a slow answer, on time).
-        # The request is for /app/favicon.svg, asked by HEAD (no body), a file of the build's assets that wrangler's asset server answers without
+        # The request is for /favicon.svg (static/app/favicon.svg, served at the root: round 330's /app/favicon.svg answered 404
+        # every time, read in the completed proof's artifact), asked by HEAD (no body), a file of the build's assets that wrangler's asset server answers without
         # running the Worker: no page is drawn and the Worker's page cache is not touched. The loop ends with this step
         # however it ends: killed on the shell's exit (pass, failure, a cancel's signal), and it stops on its own once the
         # step's shell is gone.
@@ -109,8 +110,8 @@ jobs:
           (
             set +e
             while kill -0 $$ 2>/dev/null; do
-              line="$(date -u +%H:%M:%S.%3N) load $(cut -d' ' -f1-3 /proc/loadavg) main $(curl -s --head -o /dev/null --max-time 5 -w '%{http_code} %{time_total}' http://127.0.0.1:4173/app/favicon.svg)"
-              case "${{ matrix.engine }}" in webkit) line="$line webkit $(curl -s --head -o /dev/null --max-time 5 -w '%{http_code} %{time_total}' http://127.0.0.1:4179/app/favicon.svg)";; esac
+              line="$(date -u +%H:%M:%S.%3N) load $(cut -d' ' -f1-3 /proc/loadavg) main $(curl -s --head -o /dev/null --max-time 5 -w '%{http_code} %{time_total}' http://127.0.0.1:4173/favicon.svg)"
+              case "${{ matrix.engine }}" in webkit) line="$line webkit $(curl -s --head -o /dev/null --max-time 5 -w '%{http_code} %{time_total}' http://127.0.0.1:4179/favicon.svg)";; esac
               echo "$line" >> server-logs/heartbeat.log
               sleep 1
             done
@@ -121,10 +122,24 @@ jobs:
           # written to this file, not to the log, and it adds no note; what fails a job and what gh-wait reads are as before.
           export PLAYWRIGHT_JSON_OUTPUT_NAME=server-logs/results.json
           status=0
-          npx playwright test --project=${{ matrix.project }} --shard=${{ matrix.shard }}/${{ matrix.of }} --fail-on-flaky-tests --reporter=github,line,json 2>&1 | tee suite.log || status=$?
+          # The reporters named here replace the config's list, so the config's now-reporter (test-results/failures-now.txt, each
+          # failed try as it ends) is named here too: from round 267 (e7b85a65, 14 December) to round 330c it never ran here.
+          npx playwright test --project=${{ matrix.project }} --shard=${{ matrix.shard }}/${{ matrix.of }} --fail-on-flaky-tests --reporter=github,line,json,./tests/e2e/helpers/now-reporter.ts 2>&1 | tee suite.log || status=$?
           kill "$beat" 2>/dev/null || true
+          # r330c-strip-begin
+          # Nothing that names a credential leaves the runner: wrangler's debug log carries its own per-run shared secret for its
+          # local proxy on 127.0.0.1 in a header (round 330's completed proof). Every line naming one of these words is dropped
+          # from the server's logs before anything is uploaded, and only how many is said.
+          dropped=0
+          for f in server-logs/wrangler-*.log; do
+            [ -f "$f" ] || continue
+            n="$(grep -ciE 'secret|token|authorization|bearer|cookie|api[_-]?key' "$f" || true)"
+            dropped=$((dropped + n))
+            sed -i -E '/secret|token|authorization|bearer|cookie|api[_-]?key/Id' "$f"
+          done
+          # r330c-strip-end
           # Also as a notice, which GitHub's public check-runs API serves for every shard, passed or failed (a run's log needs a sign-in).
-          kept="$(ls server-logs | wc -l) files, heartbeat $(wc -l < server-logs/heartbeat.log 2>/dev/null || echo no) lines"
+          kept="$(ls server-logs | wc -l) files, heartbeat $(wc -l < server-logs/heartbeat.log 2>/dev/null || echo no) lines, $dropped dropped"
           echo "server-logs: $kept"
           echo "::notice title=server-logs ${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.of }}::$kept"
           exit $status
@@ -147,6 +162,23 @@ jobs:
         shell: bash
         run: |
           for f in test-results/notice-*.txt; do [ -f "$f" ] || continue; echo "::notice title=$(basename "$f" .txt)::$(sed -e 's/%/%25/g' "$f" | awk 'BEGIN{ORS="%0A"} {print}')"; done
+      # The owner's rule: what is kept is kept for failed tests only. Specs write their own pictures into test-results/ (r141b,
+      # r142b, r170a, r291c, r297c at its top; r316a in its tests' folders), which were uploaded with any failed shard from
+      # round 267 to round 330c (25 pictures of passed tests in run 50309159446's one artifact). A test's folder is kept only
+      # if it holds what Playwright writes for a failed try (error-context.md, a trace, a failure's picture); of the files at
+      # the top, only failures-now.txt. The server's logs are kept whole (stripped above).
+      - name: Keep only what failed
+        if: failure()
+        shell: bash
+        run: |
+          # r330c-narrow-begin
+          for d in test-results/*/; do
+            [ -d "$d" ] || continue
+            [ -f "${d}error-context.md" ] || [ -f "${d}trace.zip" ] || compgen -G "${d}test-failed-*.png" > /dev/null || rm -rf "$d"
+          done
+          find test-results -maxdepth 1 -type f ! -name failures-now.txt -delete 2>/dev/null || true
+          # r330c-narrow-end
+          echo "kept: $(find test-results -type f 2>/dev/null | wc -l) files of failed tries"
       - name: Keep a failed shard's results (7 days)
         if: failure()
         uses: actions/upload-artifact@v4

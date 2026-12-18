@@ -11,7 +11,7 @@
  * On 5cdbef7f: no gate.yml, no scripts/github-gate.mjs, the deploy read no gate, /about named a nightly: every test FAILED.
  */
 import { describe, it, expect } from 'vitest';
-import { readFileSync, existsSync, mkdtempSync, mkdirSync, copyFileSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdtempSync, mkdirSync, copyFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -30,7 +30,8 @@ describe('r267a 1: the workflow keeps the owner\'s terms', () => {
     const runners = [...wf.matchAll(/runs-on:\s*(\S+)/g)].map((m) => m[1]);
     expect(runners.length).toBeGreaterThan(1);
     expect(new Set(runners)).toEqual(new Set(['ubuntu-latest']));
-    expect(wf).not.toMatch(/secrets\.|GITHUB_TOKEN|\btoken\b/i);
+    // The strip's own word list (round 330c) names the words it removes; it is held to its task in r267a 4.
+    expect(wf.replace(/# r330c-strip-begin[\s\S]*?# r330c-strip-end/, '')).not.toMatch(/secrets\.|GITHUB_TOKEN|\btoken\b/i);
     expect(wf).toMatch(/permissions:\s*\n\s*contents: read/);
   });
   it('strict, in every engine and the files project, sharded, each shard to the end', () => {
@@ -62,6 +63,78 @@ describe('r267a 1: the workflow keeps the owner\'s terms', () => {
     const counts = [...wf.matchAll(/\$\(wc -l < server-logs\/heartbeat\.log[^)]*\)/g)].map((m) => m[0]);
     expect(counts.length).toBeGreaterThan(0);
     for (const c of counts) expect(c, 'a missing heartbeat file is said, not an exit').toMatch(/2>\/dev\/null \|\| echo no\)$/);
+  });
+});
+
+describe('r267a 4: what a failed shard keeps (round 330c, the completed proof read on 18 December)', () => {
+  it('the heartbeat asks for a file the asset server holds', () => {
+    // svelte.config.js serves static/app/ at the site's root; round 330 asked /app/favicon.svg and every answer was 404.
+    expect(readFileSync('svelte.config.js', 'utf8')).toContain("files: { assets: 'static/app' }");
+    const paths = [...wf.matchAll(/http:\/\/127\.0\.0\.1:\d+(\/[^\s)'"]+)/g)].map((m) => m[1]);
+    expect(paths.length).toBeGreaterThanOrEqual(2);
+    for (const p of paths) expect(existsSync(join('static/app', p)), `${p} under static/app`).toBe(true);
+  });
+  it('the config\'s now-reporter is named with the command line\'s reporters, which replace the config\'s', () => {
+    expect(wf).toMatch(/--reporter=[^\s]*\.\/tests\/e2e\/helpers\/now-reporter\.ts/);
+    expect(existsSync('tests/e2e/helpers/now-reporter.ts')).toBe(true);
+  });
+  it('every line naming a credential is dropped from the server\'s logs before the upload, and only the count is said: the step\'s own lines, run', () => {
+    const block = /# r330c-strip-begin\n([\s\S]*?)\n\s*# r330c-strip-end/.exec(wf)?.[1];
+    expect(block, 'the strip, marked in the suite step').toBeTruthy();
+    const shell = block!.split('\n').map((l) => l.replace(/^ {10}/, '')).join('\n');
+    // Git's own bash on Windows (never WSL's): from git --exec-path, .../mingw64/libexec/git-core -> .../bin/bash.exe.
+    const bash = process.platform === 'win32' ? join(execFileSync('git', ['--exec-path'], { encoding: 'utf8' }).trim(), '../../../bin/bash.exe') : 'bash';
+    const dir = mkdtempSync(join(tmpdir(), 'r267a-strip-'));
+    try {
+      mkdirSync(join(dir, 'server-logs'));
+      const lines = ['--- 2026-12-18T13:53:19Z debug', 'Starting local server...', '"headers": { "X-R330-Proxy-Shared-Secret": "made-up" }', 'a TOKEN read', 'Authorization: Basic made-up', 'bearer made-up', 'Set-Cookie: made-up', 'api_key=made-up', 'API-Key: made-up', 'apikey made-up', '---', 'GET /favicon.svg 200'];
+      const kept = ['--- 2026-12-18T13:53:19Z debug', 'Starting local server...', '---', 'GET /favicon.svg 200'];
+      writeFileSync(join(dir, 'server-logs', 'wrangler-a.log'), lines.join('\n') + '\n');
+      writeFileSync(join(dir, 'server-logs', 'wrangler-b.log'), 'nothing to drop\n');
+      writeFileSync(join(dir, 'server-logs', 'heartbeat.log'), 'secret stays: not a wrangler log\n');
+      const r = spawnSync(bash, ['--noprofile', '--norc', '-eo', 'pipefail', '-c', `${shell}\necho "dropped=$dropped"`], { cwd: dir, encoding: 'utf8' });
+      expect(r.status, r.stderr).toBe(0);
+      expect(r.stdout.trim()).toBe(`dropped=${lines.length - kept.length}`);
+      expect(readFileSync(join(dir, 'server-logs', 'wrangler-a.log'), 'utf8')).toBe(kept.join('\n') + '\n');
+      expect(readFileSync(join(dir, 'server-logs', 'wrangler-b.log'), 'utf8')).toBe('nothing to drop\n');
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+    // the count goes into the notice, a number only
+    expect(wf).toMatch(/kept="[^"\n]*, \$dropped dropped"/);
+  });
+});
+
+describe('r267a 5: a failed shard uploads nothing of a passed test (round 330c, the owner\'s rule)', () => {
+  it('the step\'s own lines, run on a made-up test-results, keep only the failed tries\' folders and failures-now.txt', () => {
+    const block = /# r330c-narrow-begin\n([\s\S]*?)\n\s*# r330c-narrow-end/.exec(wf)?.[1];
+    expect(block, 'the narrowing, marked').toBeTruthy();
+    const shell = block!.split('\n').map((l) => l.replace(/^ {10}/, '')).join('\n');
+    const bash = process.platform === 'win32' ? join(execFileSync('git', ['--exec-path'], { encoding: 'utf8' }).trim(), '../../../bin/bash.exe') : 'bash';
+    const dir = mkdtempSync(join(tmpdir(), 'r267a-narrow-'));
+    const put = (p: string) => { mkdirSync(join(dir, p, '..'), { recursive: true }); writeFileSync(join(dir, p), 'x'); };
+    try {
+      const kept = ['test-results/failures-now.txt', 'test-results/a-failed-chromium/error-context.md', 'test-results/a-failed-chromium-retry1/error-context.md',
+        'test-results/b-webkit/trace.zip', 'test-results/b-webkit/r316-own-picture.png', 'test-results/c-shot/test-failed-1.png'];
+      const gone = ['test-results/r291c-what-390-light.png', 'test-results/notice-r63u.txt', 'test-results/.last-run.json',
+        'test-results/r316a-sheet-held-passed-chromium/r316-plant-page-wait-390.png', 'test-results/empty-passed/sub/deep.txt'];
+      for (const p of [...kept, ...gone]) put(p);
+      put('server-logs/heartbeat.log');
+      const r = spawnSync(bash, ['--noprofile', '--norc', '-eo', 'pipefail', '-c', shell], { cwd: dir, encoding: 'utf8' });
+      expect(r.status, r.stderr).toBe(0);
+      for (const p of kept) expect(existsSync(join(dir, p)), `${p} kept`).toBe(true);
+      for (const p of gone) expect(existsSync(join(dir, p)), `${p} gone`).toBe(false);
+      expect(existsSync(join(dir, 'test-results/r316a-sheet-held-passed-chromium')), 'a passed test\'s folder').toBe(false);
+      expect(existsSync(join(dir, 'server-logs/heartbeat.log'))).toBe(true);
+      // with no test-results at all (a server that never started) it does not fail the step
+      rmSync(join(dir, 'test-results'), { recursive: true });
+      expect(spawnSync(bash, ['--noprofile', '--norc', '-eo', 'pipefail', '-c', shell], { cwd: dir, encoding: 'utf8' }).status).toBe(0);
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+  it('it runs before the upload, after the measurements are read, and only on a failure', () => {
+    const narrow = wf.indexOf('- name: Keep only what failed'), upload = wf.indexOf("- name: Keep a failed shard's results"), notices = wf.indexOf('- name: The measurements, where anyone can read them');
+    expect(notices).toBeGreaterThan(0);
+    expect(narrow).toBeGreaterThan(notices);
+    expect(upload).toBeGreaterThan(narrow);
+    expect(wf.slice(narrow, upload)).toContain('if: failure()');
   });
 });
 
