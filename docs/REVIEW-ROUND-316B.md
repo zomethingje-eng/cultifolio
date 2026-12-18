@@ -83,6 +83,20 @@ The first run on the PC, on 716eed64 with round 316b over it, found three things
 
 The offline install is unchanged: 259 files on main's build and on 316b's. The budget step of that run ran at two workers in every engine; its one failure, r85u A16f in the phone project, is round 322's, and the second run takes the gate's counts (2, WebKit 1, Firefox 1).
 
+## The second and third runs (18 December)
+
+The second run ran at the gate's worker counts (2, WebKit 1, Firefox 1), on the tree with the first run's mends. Its results:
+- The offline install: 259 files, as on main.
+- The round's own specs (r316a and smoke-2): Chromium with the phone project 49 passed; Firefox 42; WebKit 41 passed and 1 skipped.
+- The budget specs, in four engines: 140 passed, r85u A16f among them.
+- The 52 plant-page specs, in Chromium and the phone project: 490 passed and 1 skipped. The one failure is r67v V10, round 309's own.
+
+The pictures of that run showed the words of a photograph that is not here at the room's top, partly under its date. The cause: the page's rule for the waiting tone (`.heroimg :global(.ph-wait) { display: block }`) outranked PhotoImg's `.ph-gone { display: flex }`. One rule, `.heroimg :global(.ph-gone) { display: flex; }`, sets them in the middle, and r316b 15 now holds the words' middle within 2 px of the room's.
+
+The third run repeated only the tests that read the photograph's room: r316a 9, r316b 15 to 17, and smoke-2's failed-photograph test. It ran in Chromium, Firefox and WebKit at the gate's counts: 18 passed. So the centring check ran in three engines. The phone projects (phone, phone-webkit) run only tests tagged @phone, and r316b 15 to 17 carry no tag, so no run of this round has run them there: not the second run, not GitHub's gate. Only the tagged r316b 12 to 14 run in the phone projects.
+
+The round is pushed stacked on round 321 (39b12440): its new ceiling for r80u offline 2 keeps GitHub's gate from failing on a cold front page's count alone. Round 321 changes one test file and two docs, none of this round's, so the specs were not run again for that rebase.
+
 ## Not done
 
 - A restore or merge writes pixels without telling an open page (io.ts); a restore reloads the collection, and a page
