@@ -18,6 +18,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { SOURCES } from '../../src/routes/about/sources';
 
 const raw = (f: string) => readFileSync(f, 'utf8');
 const text = (f: string) => raw(f).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
@@ -25,12 +26,13 @@ const how = text('src/routes/about/how/+page.svelte');
 
 
 describe('the sources, both ways', () => {
-  const footer = /<p>Sources: ([^;]+);/.exec(raw('src/routes/+layout.svelte'))![1].split(', ').map((s) => s.trim());
-  /** The footer's names as the brief writes them. */
-  const BRIEF: Record<string, string> = { 'GBIF Backbone': 'GBIF', 'WCVP (RBG Kew)': "Kew's WCVP", 'Ultramafic soils of the Americas (Dryad)': 'Ultramafic soils of the Americas' };
-  it('the brief names every source the footer credits, and no other', () => {
+  // Round 333: the footer counts the sources and no longer names them; the brief is held to the list /about/how's table is
+  // (SOURCES, held row for row by r87p about 2).
+  /** The list's names as the brief writes them. */
+  const BRIEF: Record<string, string> = { "Kew's World Checklist of Vascular Plants": "Kew's WCVP", 'Ultramafic soils of the Americas (Dryad)': 'Ultramafic soils of the Americas' };
+  it('the brief names every source of the list, and no other', () => {
     const brief = /built ahead of time from public data \(([^)]+)\)/.exec(how)![1].split(', ').map((s) => s.trim());
-    expect(brief.sort()).toEqual(footer.map((f) => BRIEF[f] ?? f).sort());
+    expect(brief.sort()).toEqual(SOURCES.map((f) => BRIEF[f] ?? f).sort());
     expect(brief).toContain('Natural Earth');
     expect(brief).toContain('Wikidata');
   });

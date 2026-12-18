@@ -42,6 +42,7 @@
   import { frame } from '$lib/ui/frame.svelte';
   import { ABOUT_PAGES, MORE_ABOUT, ALL_ABOUT_HREF } from '$lib/ui/about-pages';
   import { SITE_SHORT, SEARCH_PLACEHOLDER } from '$lib/ui/site-words';
+  import { SOURCE_COUNT, SOURCES_NAMED } from '$lib/ui/footer-sources';
   let { children } = $props();
   // Seed before anything renders. A server-rendered page carries the reader's units in its data (from the cookie or the
   // language); a client-rendered page has no server data and the store reads the cookie itself. So the first paint is in
@@ -774,7 +775,9 @@
   <!-- Round 190 (the review hand-off's 76.21): each link and the dot after it one unit that never breaks, so a phone's
        second line never starts with a dot; Feed beside Changes (track A's round 175 left it to the layout). -->
   <p class="plain links1 linkrow">{#each footLinks as l, i (l.href)}{i ? ' ' : ''}<a href={l.href}>{l.label}</a>{/each}</p>
-  <p>Sources: GBIF Backbone, WCVP (RBG Kew), RESOLVE Ecoregions 2017, Ultramafic soils of the Americas (Dryad), CHELSA, NASA POWER, ETOPO, Natural Earth, iNaturalist, Wikimedia Commons, Wikidata, Wikipedia, Kew's extinction risk predictions, CITES Appendices, ChromoDB, WFO Plant List, GRIN Taxonomy, OpenAlex, Biodiversity Heritage Library; each figure and photograph names its own, with its licence. No account, no analytics. Your collection stays on this device{#if sync.configured}, and in a vault only your key opens{/if}.</p>
+  <!-- Round 333 (the reviewer's reply 39, part 2): the footer says how many sources there are and where each is named,
+       not the list: the number is /about/data's count of its rows ($lib/ui/footer-sources). -->
+  <p>Sources: {SOURCE_COUNT}, {SOURCES_NAMED} on <a href="/about/data#licences">the data page</a>. Each figure and photograph names its own. No account, no analytics. Your collection stays on this device{#if sync.configured}, and in a vault only your key opens{/if}.</p>
 </footer>
 {/if}
 

@@ -23,6 +23,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { sitemapParts, sitemapTier } from '$lib/server/sitemap';
 import { brandTitle, speciesTitle, climateOnlyDescription, noClimateDescription, TITLE_ROOM, type HeadInput } from '$lib/ui/ref/head';
 import { DATASET_SOURCES, PUBLIC_DOMAIN, datasetLd } from '../../src/routes/about/data/dataset';
+import { LICENCE_ROWS } from '../../src/routes/about/data/licences';
 import { shellTitle, withShellTitle } from '$lib/server/shell-title';
 import type { IndexEntry } from '$dossier/index-entry';
 
@@ -103,15 +104,14 @@ describe("r188a 4b: no climate, titled by Kew's life form where it fits", () => 
 });
 
 describe('r188a 5: /about/data as a Dataset, each licence as the page gives it', () => {
-  const page = readFileSync('src/routes/about/data/+page.svelte', 'utf8');
-  const LIC: Record<string, string> = { CC_BY: 'https://creativecommons.org/licenses/by/4.0/', CC_BY_SA: 'https://creativecommons.org/licenses/by-sa/4.0/', CC0: 'https://creativecommons.org/publicdomain/zero/1.0/' };
+  // Round 333: the table's rows are licences.ts's, which the page draws.
   it('every source in the table, with the same licence', () => {
     for (const s of DATASET_SOURCES) {
-      const row = page.split('<tr>').find((r) => r.includes(`<td>${s.name.replace(/'/g, "'")}`) || r.includes(s.name));
+      const row = LICENCE_ROWS.find((r) => r.from.includes(s.name));
       expect(row, s.name).toBeTruthy();
-      const cell = row!.slice(row!.indexOf(s.name));
-      if (s.license === PUBLIC_DOMAIN) expect(cell, s.name).toMatch(/<td>Public domain<\/td>/);
-      else expect(LIC[/<a href=\{(CC_BY_SA|CC_BY|CC0)\}/.exec(cell)![1]], s.name).toBe(s.license);
+      const first = row!.licence[0];
+      if (s.license === PUBLIC_DOMAIN) expect(row!.licence, s.name).toEqual([PUBLIC_DOMAIN]);
+      else expect(typeof first === 'string' ? null : first[1], s.name).toBe(s.license);
     }
   });
   it('no one licence for the whole; the index and the CSV as its downloads', () => {

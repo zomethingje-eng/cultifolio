@@ -106,7 +106,7 @@
       <tr><th scope="row">GRIN Taxonomy</th><td>English common names the search reads where the reference did not hold them (<a href="#grin-names">below</a>); never shown as a page's name.</td><td><a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a> by GBIF's record of the dataset, with GRIN's permission of 15 January 2024</td></tr>
       <tr><th scope="row">OpenAlex</th><td>The works whose title names the species (<a href="#papers">Published papers</a>).</td><td><a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></td></tr>
       <tr><th scope="row">Biodiversity Heritage Library</th><td>A link to the page where a name was published, where its resolver gives one page for exactly Kew's citation.</td><td>A link only: nothing of BHL's is copied</td></tr>
-      <tr><th scope="row">National checklists, through GBIF</th><td>A country-level range, only for a name Kew's checklist has no entry for, said as that.</td><td>Per checklist, as GBIF publishes it</td></tr>
+      <tr><th scope="row">National checklists, through GBIF</th><td>A country-level range, only for a name Kew's checklist has no entry for, said as that. No page shows one today.</td><td>Per checklist, as GBIF publishes it</td></tr>
     </tbody>
   </table>
   </div>

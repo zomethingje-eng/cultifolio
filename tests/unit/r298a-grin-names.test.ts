@@ -19,6 +19,7 @@
  *
  * Every name and species here is made up for the test or is a plant's ordinary name; no archive is read.
  */
+import { LICENCE_ROWS } from '../../src/routes/about/data/licences';
 import { describe, it, expect } from 'vitest';
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -313,8 +314,11 @@ describe('r298a 8: the pages say so (rule 5)', () => {
     expect(how).toContain('href="/about/data#grin-names"');
   });
   it('/about/data: its row of the licences, and the paragraph the rule points at', () => {
-    expect(data).toContain('<tr id="grin-names-row">');
-    expect(data.split('<tr id="grin-names-row">')[1].split('</tr>')[0]).toContain(LIC);
+    // Round 333: the table's rows are licences.ts's, drawn by the page.
+    const row = LICENCE_ROWS.find((r) => r.id === 'grin-names-row')!;
+    expect(row.from).toBe(`GRIN Taxonomy, USDA Agricultural Research Service, as GBIF hosts it, ${GRIN_VERSION}`);
+    expect(row.licence).toEqual([['CC0 1.0', 'https://creativecommons.org/publicdomain/zero/1.0/'], LIC.slice('CC0 1.0</a>'.length)]);
+    expect(data).toContain('{#each LICENCE_ROWS as r (r.from)}<tr id={r.id}>');
     expect(data).toContain('<p id="grin-names">');
     expect(data).toContain('Neither list says that GRIN holds no other name a reader would object to');
     expect(data).toContain('a word not on that list was not looked for');
@@ -332,10 +336,10 @@ describe('r298a 8: the pages say so (rule 5)', () => {
     expect(grinReadWords({ version: null, day: null, names: 0, pages: 0, indexPages: 0 })).toBe('');
     expect(grinReadWords({ version: 'version of 13 December 2026', day: '2026-12-17', names: 30456, pages: 16190, indexPages: 72372 })).toBe('GRIN\'s file, version of 13 December 2026, was read on 17 December 2026: it gave 30,456 English names for 16,190 of the 72,372 pages the reference had that day. A page added since has none of GRIN\'s names until the file is read again.');
   });
-  it('one version on the card and the pages; the footer, the sources list and the NOTICE name GRIN', () => {
+  it('one version on the card and the pages; /about/data\'s rows, the sources list and the NOTICE name GRIN', () => {
     expect(LIST_CARDS.find((c) => c.id === 'grin-names')!.version).toBe(GRIN_VERSION);
     expect(SOURCES).toContain('GRIN Taxonomy');
-    expect(readFileSync('src/routes/+layout.svelte', 'utf8')).toMatch(/<p>Sources: [^<]*GRIN Taxonomy/);
+    expect(LICENCE_ROWS.some((r) => r.from.startsWith('GRIN Taxonomy'))).toBe(true); // round 333: the footer counts the rows
     expect(readFileSync('NOTICE', 'utf8')).toMatch(/GRIN Taxonomy, USDA Agricultural Research Service, as GBIF hosts it,[\s\S]*scripts\/grin-names\.txt[\s\S]*CC0 1\.0 by GBIF's record of the dataset/);
   });
   it('the names file, once made, is the one the day file describes', () => {

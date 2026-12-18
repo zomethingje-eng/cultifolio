@@ -18,7 +18,8 @@
     return () => setCrumb([]);
   });
   const cited = $derived(data.cite ? citation(data.cite) : null);
-  import { CC_BY, CC_BY_SA, CC0, datasetLd } from './dataset';
+  import { datasetLd } from './dataset';
+  import { LICENCE_ROWS } from './licences';
   const ld = $derived(datasetLd({ species: data.species ?? null, built: data.cite?.built ?? null, derivedDoi: GBIF_DERIVED_DOI, deposit: DEPOSIT.every }));
 </script>
 
@@ -43,23 +44,8 @@
     <table>
       <thead><tr><th scope="col">Part</th><th scope="col">Source</th><th scope="col">Licence</th></tr></thead>
       <tbody>
-        <tr><td>Names, older names, GBIF keys and English names</td><td>GBIF Backbone Taxonomy</td><td><a href={CC_BY}>CC BY 4.0</a></td></tr>
-        <tr><td>Accepted names and authors, families, native ranges, Kew's own descriptions, where a name was published and a hybrid's parents</td><td>World Checklist of Vascular Plants (WCVP), RBG Kew</td><td><a href={CC_BY}>CC BY 4.0</a></td></tr>
-        <tr><td>Identifiers, article titles, and English names of a page with no GBIF key</td><td>Wikidata</td><td><a href={CC0}>CC0 1.0</a></td></tr>
-        <tr><td>Wild records, the points on the maps (in each species file)</td><td>GBIF occurrence records, dataset by dataset</td><td>Per record, as its dataset publishes it: <a href={CC0}>CC0</a> or <a href={CC_BY}>CC BY</a>. CC BY-NC records are used for the derived figures and never published.</td></tr>
-        <tr><td>Photographs: their addresses, authors and licences (the images are the photographers'; the site serves copies at the sizes it shows, from img.cultifolio.com, under the same licences, and Wikimedia Commons' from Commons until they are copied)</td><td>iNaturalist, GBIF and Wikimedia Commons</td><td>Per file: <a href={CC0}>CC0</a>, public domain, <a href={CC_BY}>CC BY</a> or <a href={CC_BY_SA}>CC BY-SA</a></td></tr>
-        <tr><td>The quoted summary (in each species file)</td><td>Wikipedia</td><td><a href={CC_BY_SA}>CC BY-SA 4.0</a>; reuse carries share-alike</td></tr>
-        <tr><td>Predicted extinction risk: the model's probability, interval and confidence (in each species file)</td><td>Bachman et al. 2024, Kew's data on Zenodo (10.5281/zenodo.10605228)</td><td><a href={CC_BY}>CC BY 4.0</a></td></tr>
-        <tr><td>The IUCN Red List category, the year of the assessment and its link (on the species page only: in no species file, CSV, feed, deposit or structured data)</td><td>The IUCN Red List of Threatened Species, read through IUCN's API by the build, version and day on each line</td><td>Shown with IUCN's written permission of 14 December 2026; not for reuse from this site, and left out of every download</td></tr>
-        <tr><td>CITES Appendix status (in each species file)</td><td>The CITES Appendices, transcribed by hand</td><td>The Convention's text; no Species+ data</td></tr>
-        <tr><td>Chromosome counts and their references (in each species file)</td><td>ChromoDB, IAPT/IOPB chromosome data, version 3.1 (10.5281/zenodo.24057855)</td><td><a href={CC_BY}>CC BY 4.0</a></td></tr>
-        <tr><td>WFO's reading of the name (in each species file)</td><td>WFO Plant List, release 2026-06 (10.5281/zenodo.20782718)</td><td><a href={CC0}>CC0 1.0</a></td></tr>
-        <tr id="grin-names-row"><td>English common names the search reads where the index did not hold them (in the index, last among a species' other names; on no species page)</td><td>GRIN Taxonomy, USDA Agricultural Research Service, as GBIF hosts it, {data.grin.version}</td><td><a href={CC0}>CC0 1.0</a> by GBIF's record of the dataset, with GRIN's permission of 15 January 2024</td></tr>
-        <tr><td>Wild plants observed in flower, counted by month (in each species file)</td><td>iNaturalist's research-grade observations, from a GBIF download of those iNaturalist shares with GBIF (its observers' CC0, CC BY and CC BY-NC); on a page not yet counted from it, iNaturalist's API</td><td>Counts only, no observation copied; each page cites the download by its DOI and day, as GBIF asks, or names the day iNaturalist's API was read and links its search</td></tr>
-        <tr><td>The ecoregions the wild records fall in (in each species file, with the habitat climate)</td><td>RESOLVE Ecoregions 2017 (Dinerstein et al. 2017)</td><td><a href={CC_BY}>CC BY 4.0</a></td></tr>
-        <tr><td>The type specimen: its herbarium, the year collected and its GBIF record (in each species file)</td><td>GBIF type specimens, preserved specimens only (doi:10.15468/dl.mmhn4x)</td><td>Per record: <a href={CC0}>CC0</a> or <a href={CC_BY}>CC BY 4.0</a> only</td></tr>
-        <tr><td>Monthly climate normals</td><td>CHELSA V2.1</td><td><a href={CC0}>CC0 1.0</a></td></tr>
-        <tr><td>Elevation; daily temperatures; coastlines and the regions' shapes</td><td>ETOPO 2022 (NOAA); NASA POWER; Natural Earth</td><td>Public domain</td></tr>
+        <!-- Round 333: the rows, one for each source, from licences.ts; the footer's "Sources: n" counts the same rows. -->
+        {#each LICENCE_ROWS as r (r.from)}<tr id={r.id}><td>{r.part}</td><td>{r.from}{#if r.standIn}; {r.standIn}{/if}</td><td>{#each r.licence as l, i (i)}{#if typeof l === 'string'}{l}{:else}<a href={l[1]}>{l[0]}</a>{/if}{/each}</td></tr>{/each}
         <!-- Round 291 (DATA-1's step 1): the list sources the site serves just now, generated from their cards. -->
         {#each data.lists as r (r.id)}<tr id="ls-row-{r.id}"><td>{r.part}</td><td>{r.source}</td><td>{#if r.licenceUrl}<a href={r.licenceUrl}>{r.licence}</a>{:else}{r.licence}{/if}</td></tr>{/each}
       </tbody>

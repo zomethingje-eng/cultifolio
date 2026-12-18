@@ -15,6 +15,9 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { SOURCES } from '../../src/routes/about/sources';
+import { LICENCE_ROWS } from '../../src/routes/about/data/licences';
+import { LIST_CARDS } from '$dossier/list-cards';
+import { cardFaults } from '$dossier/lists';
 
 const raw = (f: string) => readFileSync(f, 'utf8');
 const ABOUT = 'src/routes/about/+page.svelte';
@@ -97,9 +100,23 @@ describe('r87p about 2: the sources are /about/how\'s table, row for row', () =>
   it('every row of the table is a name of the list', () => {
     for (const r of rows) expect(SOURCES.some((s) => KEYS[s].test(r)), r).toBe(true);
   });
-  it('and the footer names each', () => {
-    const foot = /<footer class="credits">[\s\S]*?<p>Sources: ([^<]+)<\/p>/.exec(raw('src/routes/+layout.svelte'))?.[1] ?? '';
-    for (const s of SOURCES) expect(foot, s).toContain(s === "Kew's World Checklist of Vascular Plants" ? 'WCVP (RBG Kew)' : s);
+  // Round 333 (the reviewer's reply 39, part 2): the footer no longer lists the sources; it counts /about/data's rows, and
+  // nothing is lost only if /about/data has a row for every source this table names (r333a holds the count).
+  it('and /about/data has a row for each', () => {
+    const DATA: Record<(typeof SOURCES)[number], string> = {
+      GBIF: 'GBIF Backbone Taxonomy',
+      "Kew's World Checklist of Vascular Plants": 'World Checklist of Vascular Plants (WCVP), RBG Kew',
+      'RESOLVE Ecoregions 2017': 'RESOLVE Ecoregions 2017',
+      'Ultramafic soils of the Americas (Dryad)': 'A geodatabase of ultramafic soils of the Americas',
+      CHELSA: 'CHELSA', ETOPO: 'ETOPO 2022', 'NASA POWER': 'NASA POWER', 'Natural Earth': 'Natural Earth', iNaturalist: 'iNaturalist',
+      'Wikimedia Commons': 'Wikimedia Commons', Wikidata: 'Wikidata', Wikipedia: 'Wikipedia',
+      "Kew's extinction risk predictions": 'Bachman et al. 2024', 'CITES Appendices': 'The CITES Appendices', ChromoDB: 'ChromoDB',
+      'WFO Plant List': 'WFO Plant List', 'GRIN Taxonomy': 'GRIN Taxonomy', OpenAlex: 'OpenAlex', 'Biodiversity Heritage Library': 'Biodiversity Heritage Library'
+    };
+    const named = [...LICENCE_ROWS.map((r) => r.from), ...LIST_CARDS.filter((c) => c.shown && !cardFaults(c).length).map((c) => c.source)];
+    for (const s of SOURCES) expect(named.some((f) => f.startsWith(DATA[s])), s).toBe(true);
+    expect(named, 'the national checklists').toContain('National checklists, through GBIF');
+    expect(named.some((f) => f.startsWith('GBIF occurrence records')), 'GBIF occurrence records').toBe(true);
   });
 });
 
