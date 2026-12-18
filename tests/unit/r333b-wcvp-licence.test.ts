@@ -44,6 +44,17 @@ describe('r333b: Kew\'s licence, as the file read states it', () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+  it('each species list file\'s Kew line names the site\'s licence for the checklist (GBIF\'s line keeps its own)', () => {
+    // The three lines were edited by hand in round 333 to what scripts/select-species.ts now writes; a list written by
+    // an older script, or a constant changed without the lists, fails here.
+    for (const f of ['scripts/species-list.txt', 'scripts/species-new-r85.txt', 'scripts/species-queue.txt']) {
+      const head = readFileSync(f, 'utf8').split('\n').filter((l) => l.startsWith('# Source: '));
+      const kew = head.filter((l) => l.startsWith('# Source: Kew, World Checklist of Vascular Plants'));
+      expect(kew, f).toHaveLength(1);
+      expect(kew[0], f).toContain(`, ${WCVP_LICENCE}: `);
+      expect(head.find((l) => l.startsWith('# Source: GBIF Backbone Taxonomy')), f).toContain(', CC BY 4.0: ');
+    }
+  });
   it('every place the site names the checklist\'s licence says CC BY 3.0', () => {
     const row = LICENCE_ROWS.find((r) => r.from.startsWith('World Checklist of Vascular Plants (WCVP), RBG Kew'))!;
     expect(row.from).toBe('World Checklist of Vascular Plants (WCVP), RBG Kew, version 16, extracted 4 June 2026');

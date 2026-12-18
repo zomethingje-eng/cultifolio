@@ -96,9 +96,26 @@ JSON-LD (`DATASET_SOURCES`); NOTICE; species.csv's column sources (`species`, `k
 unchanged); the genus sheet's sources; the share card's image; the deposit's README table (export-corpus-lib.ts, for
 the next deposit); the header select-species.ts writes; the comments in kew-published.ts and schema.ts.
 
-Not changed: scripts/species-list.txt, species-new-r85.txt and species-queue.txt keep the header line select-species.ts
-wrote ("..., CC BY 4.0"); the index stamp hashes scripts/*.txt, and they change when the list is next written. The
-deposit of 7 December is fixed as published. No species file stores a licence for Kew (the schema has no such field).
+The species lists: scripts/species-list.txt, species-new-r85.txt and species-queue.txt each carried a header line
+naming Kew's file as CC BY 4.0. /about/how links two of them on GitHub (the species list, and the queue under "It grows
+each day"). The one Kew line in each was edited by hand to what scripts/select-species.ts now writes ("..., CC BY 3.0:
+365,813 accepted species."); select-species.ts was not run again (it would ask iNaturalist and GBIF again), and it now
+takes the licence from `WCVP_LICENCE`. GBIF's Backbone line keeps its CC BY 4.0, GBIF's licence. The daily run of 23
+December does not rewrite these headers: `--grow` writes scripts/species-added.txt and only reads the list and the
+queue. r333b holds each file's Kew line to the site's constant, so a list written by an older script, or the constant
+changed without the lists, fails.
+
+The index stamp (cache/index-stamp.json on the PC, never uploaded) hashes src/lib and the files at the top of
+scripts/, these three among them, and this round changes both. The stamp is read only by the builder's `--index`, to
+skip an index it would write the same; so the next `--index` asked for is written again rather than skipped (12 to 22
+minutes). The upload, the deploy and the live check do not read it. No change of this round alters a byte the index,
+its products or the manifest hold: the edited header lines are comments the list's parser skips, the licence words
+changed under src/lib are in comments (schema.ts, kew-published.ts) or in code only the site's pages and its CSV
+route read (csv.ts, sources.ts, card.ts), and wcvp-licence.ts is read by the bulk loader and select-species.ts, where
+the README's 3.0 passes. So an index written again from the same dossiers keeps the same corpus id.
+
+The deposit of 7 December is fixed as published. No species file stores a licence for Kew (the schema has no such
+field).
 
 **The standing rule, held by code.** The licence is re-read from the README each time a new file is taken.
 `wcvpFileDay` (scripts/bulk-load.ts), which reads the README's Extracted day for every Kew-reading step, now reads its

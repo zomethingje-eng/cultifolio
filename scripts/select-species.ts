@@ -30,6 +30,7 @@
  * missing file. A first run asks GBIF about 740 times (one a second: a dataset facet, then each dataset's metadata,
  * publisher and species) and iNaturalist about 120 times (one every two seconds): about 20 minutes.
  */
+import { WCVP_LICENCE } from '../src/lib/dossier/wcvp-licence';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createGunzip } from 'node:zlib';
 import { createInterface } from 'node:readline';
@@ -243,7 +244,7 @@ async function main() {
     deviations
       ? `iNaturalist's listed deviations from POWO applied from ${deviationsPath} (${n(deviations.size)} taxa).`
       : 'iNaturalist\'s listed deviations from POWO (4,117 on the framework page) are not applied: their list is not had (the pages are behind a browser check and the JSON form answers 500), so a name iNaturalist holds apart from POWO is matched by the rules above. --deviations reads the list when it is had.',
-    `Source: Kew, World Checklist of Vascular Plants (Govaerts et al.), ${wcvpPath} of ${new Date(statSync(wcvpPath).mtimeMs).toISOString().slice(0, 10)}, CC BY 3.0: ${n(acceptedSpecies)} accepted species.`,
+    `Source: Kew, World Checklist of Vascular Plants (Govaerts et al.), ${wcvpPath} of ${new Date(statSync(wcvpPath).mtimeMs).toISOString().slice(0, 10)}, ${WCVP_LICENCE}: ${n(acceptedSpecies)} accepted species.`,
     `Source: iNaturalist, ${inatPageUrl(1).replace('&page=1', '&page=<n>')}, read ${inatDays ? (inatDays.first === inatDays.last ? inatDays.first : `${inatDays.first} to ${inatDays.last}`) : day}, ${inat.pages} pages, ${n(inat.rows.length)} taxa (${n(inat.total ?? 0)} by its total), ${n(inat.rows.reduce((t, r) => t + r.count, 0))} observations. Counts read under iNaturalist's Terms of Use (https://www.inaturalist.org/pages/terms) and API Recommended Practices (https://www.inaturalist.org/pages/api+recommended+practices), one request every two seconds; counts are facts, no observation's text or photograph is taken. Credit: iNaturalist and its observers.`,
     `Source: GBIF.org, ${speciesFacetUrl('<dataset>', 0).replace('&facetOffset=0', '')} for each of ${n(living.datasets.length)} datasets, read ${gbifDays ? (gbifDays.first === gbifDays.last ? gbifDays.first : `${gbifDays.first} to ${gbifDays.last}`) : day}, under GBIF's data user agreement (https://www.gbif.org/terms/data-user), one request a second; counts of records, each dataset's licence in the dataset files. Counted: ${sideOf('counted').length} datasets, ${n(recordsOf('counted'))} records; excluded: ${sideOf('excluded').length}, ${n(recordsOf('excluded'))}; not decided: ${sideOf('not decided').length}, ${n(recordsOf('not decided'))}.`,
     `Source: GBIF Backbone Taxonomy (https://doi.org/10.15468/39omei), ${backbonePath}, CC BY 4.0: each species key's name and author, and the gbif_key column: for a species held by one page of the reference, that page's own GBIF key; for any other, the backbone's one accepted species of the name's words, or of several the one of Kew's author, or with none accepted the one doubtful; "-" where none is one.`,
