@@ -7,6 +7,8 @@
  * The rock lines are worded from the codes the fill counted, so the names are read from the same prepared files: a map
  * whose label is not the one the tally file names (another rasterising, another source file) is refused.
  */
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { listState, type ListEntry } from '../../src/lib/dossier/lists';
 import { groundEntries, drawnLine, type GroundLine, type RockMap } from '../../src/lib/dossier/ground';
@@ -64,6 +66,10 @@ export function groundLoaded(ds: readonly Description[], lines: readonly GroundL
 }
 
 /** The tally file and the prepared maps it was counted from, checked to be the same. */
+/**
+ * Round 323: each source's `from` is the tally file's sha-256 (the loader's `Loaded.from`), so a read counted from another
+ * tally of the same day has another name (the coordinator's yes of 18 December).
+ */
 export function loadGround(ds: readonly Description[], tallyFile: string, data1: string, index: readonly PageEntry[]): { loaded: Loaded[]; day: string; byWhy: GroundByWhy } {
   const t = readTally(tallyFile);
   const names: Record<string, Omit<RockMap, 'at'>> = {};
@@ -75,5 +81,6 @@ export function loadGround(ds: readonly Description[], tallyFile: string, data1:
   }
   for (const d of ds) if (!(d.card.id in t.head.maps)) throw new Error(`${d.card.id}: the tally file ${tallyFile} did not read its map, so its pages would all be not asked: run --fill ground with it`);
   const byWhy: GroundByWhy = {};
-  return { loaded: groundLoaded(ds, t.lines, names, index, byWhy), day: t.head.day, byWhy };
+  const from = createHash('sha256').update(readFileSync(tallyFile)).digest('hex');
+  return { loaded: groundLoaded(ds, t.lines, names, index, byWhy).map((l) => ({ ...l, from })), day: t.head.day, byWhy };
 }

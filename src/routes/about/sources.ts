@@ -8,6 +8,8 @@ export const SOURCES = [
   "Kew's World Checklist of Vascular Plants",
   // Round 277 (UX-4's 112): the map the ecoregions are read from.
   'RESOLVE Ecoregions 2017',
+  // Round 323: the first of the map cards shown (D108), the ultramafic map under a page's records.
+  'Ultramafic soils of the Americas (Dryad)',
   'CHELSA',
   'ETOPO',
   'NASA POWER',

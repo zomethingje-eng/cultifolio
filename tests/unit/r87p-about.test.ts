@@ -72,6 +72,7 @@ describe('r87p about 2: the sources are /about/how\'s table, row for row', () =>
     GBIF: /^GBIF |^National checklists, through GBIF$/,
     "Kew's World Checklist of Vascular Plants": /^World Checklist of Vascular Plants/,
     'RESOLVE Ecoregions 2017': /^RESOLVE Ecoregions 2017$/,
+    'Ultramafic soils of the Americas (Dryad)': /^Ultramafic soils of the Americas \(Dryad\)$/,
     CHELSA: /^CHELSA/,
     ETOPO: /^ETOPO/,
     'NASA POWER': /^NASA POWER$/,

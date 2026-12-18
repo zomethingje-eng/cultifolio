@@ -175,10 +175,11 @@ describe('r301a 6: the entries', () => {
 });
 
 describe('r301a 7: the cards', () => {
-  it('are not shown, and name their files by size and checksum', () => {
+  // Round 323: the ultramafic map is shown (D108); the other three are not yet.
+  it('only the ultramafic map is shown, and they name their files by size and checksum', () => {
     expect(GROUND_CARDS.map((c) => c.id)).toEqual(['soil-temperature', 'rock-usgs', 'rock-egdi', 'rock-ultramafic']);
     for (const c of GROUND_CARDS) {
-      expect(c.shown).toBe(false);
+      expect(c.shown, c.id).toBe(c.id === 'rock-ultramafic');
       expect(c.files.length).toBeGreaterThan(0);
       for (const f of c.files) expect(f.sha256).toMatch(/^[0-9a-f]{64}$/);
       // Round 301b: one row, the line (part 0); the rock's few words are part 1; the credit ends with what it is not.

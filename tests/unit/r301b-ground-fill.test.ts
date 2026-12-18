@@ -233,7 +233,10 @@ describe('r301b 9: the shards\' entries', () => {
     expect(by['soil-temperature'].entries.get('g1')).toBe('median {\u22121.0\u00a0°C|30.2\u00a0°F} across its 5 places · 10th to 90th percentile {\u22123.0 to 2.0\u00a0°C|26.6 to 35.6\u00a0°F}');
     expect(by['rock-usgs'].entries.get('g1')).toBe('Of its 5 places inside the map’s cover: limestone under 4. 1 other rock type under the rest\nlimestone under 4 of 5 places');
     expect(by['rock-egdi'].entries.get('g1')).toBe(20); // every place off the map: not asked, outside
-    expect(by['rock-ultramafic'].entries.has('g1')).toBe(false); // read, no record over the floor: nothing drawn
+    // Read, no record on the map: round 323 (reply 38, part 4) stores 51, "under none of its records"; still none, nothing drawn.
+    expect(by['rock-ultramafic'].entries.get('g1')).toBe(51);
+    expect(by['rock-ultramafic'].count).toMatchObject({ taken: 0, none: 1, notAsked: 2 });
+    expect(byWhy['rock-ultramafic']).toEqual({ 1: 1, 26: 1, 51: 1 });
     for (const l of loaded) {
       expect(l.entries.get('k2'), l.id).toBe(26); // its climate is of areas (round 301b, reply 16 part 3)
       expect(l.entries.get('g3'), l.id).toBe(1);
@@ -511,12 +514,13 @@ describe('r301b 14: round 301b, the five states (the reviewer\'s reply 16, parts
     // The page-wide words are on no map's line.
     for (const r of [{ places: 4, rounded: 0, by: [], notMapped: 0, offMap: 4 }, { places: 4, rounded: 0, by: [], notMapped: 3, offMap: 1 }]) expect(usgs(r).says).not.toContain('none of the maps read');
     expect(listState({ x: NO_ENTRY.noUnit }, 'x')).toEqual({ state: 'none', why: 50 });
-    // An unused number inside the opened range (51 to 59) is no entry with a reason the words do not hold: the line
-    // says the card's own words for none, or "no entry", and never an unnamed reason.
-    expect(listState({ x: 51 }, 'x')).toEqual({ state: 'none', why: 51 });
-    expect(asked({ 'rock-usgs': 51 }).find((l) => l.id === 'rock-usgs')!.says).toBe('no entry');
+    // An unused number inside the opened range (53 to 59; round 323 gave 51 and 52 the ultramafic map's words) is no
+    // entry with a reason the words do not hold: the line says the card's own words for none, or "no entry", and never
+    // an unnamed reason.
+    expect(listState({ x: 53 }, 'x')).toEqual({ state: 'none', why: 53 });
+    expect(asked({ 'rock-usgs': 53 }).find((l) => l.id === 'rock-usgs')!.says).toBe('no entry');
     expect(asked({ 'rock-ultramafic': 59 }).find((l) => l.id === 'rock-ultramafic')!.says).toBe('no entry: mapped ultramafic rock under fewer than a tenth of its records');
-    for (const n of [51, 59]) expect(asked({ 'rock-usgs': n }).find((l) => l.id === 'rock-usgs')!.says).not.toMatch(/undefined|\d/);
+    for (const n of [53, 59]) expect(asked({ 'rock-usgs': n }).find((l) => l.id === 'rock-usgs')!.says).not.toMatch(/undefined|\d/);
   });
   it('"What it grows on"\'s foot says no map read covers its places only where another kind draws the section', () => {
     const now = { v: 1 as const, set: 'open' as const, read: 'r301b-test', day: '2026-12-17', shards: 256, sources: shown.map((c) => ({ id: c.id, version: c.version })) };
@@ -581,7 +585,7 @@ describe('r301b 15: the reviewer\'s reply 29', () => {
     expect(page).toMatch(/\{#if t\.closed\}\s*<details class="terms-closed"[^>]*><summary>\{t\.title\}<\/summary>/);
   });
   it('(e) as reply 31 changed it: the two rock maps\' labels name their map, so a page with both draws two labels', () => {
-    expect(GROUND_CARDS.map((c) => c.label)).toEqual(['Soil, coldest month’s minimum · modelled · 0 to 5 cm deep', 'Mapped rock under its places · USGS map', 'Mapped rock under its places · EGDI map', 'Mapped rock under its records']);
+    expect(GROUND_CARDS.map((c) => c.label)).toEqual(['Soil, coldest month’s minimum · modelled · 0 to 5 cm deep', 'Mapped rock under its places · USGS map', 'Mapped rock under its places · EGDI map', 'Mapped rock under its records · ultramafic map']); // reply 36's label, round 323
   });
   it('(f) the soil figure is the source\'s minimum, said once on the data page in its record\'s words', () => {
     const soil = GROUND_CARDS[0];

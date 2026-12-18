@@ -249,7 +249,11 @@ export const LIST_WHY: Readonly<Record<number, string>> = {
   36: 'the list has it under two names whose entries differ',
   37: 'its entry holds a term the site has no words for',
   38: 'every record at its places has rounded coordinates',
-  50: 'none of its places lies on a mapped unit'
+  50: 'none of its places lies on a mapped unit',
+  // Round 323 (the reviewer's reply 38, part 4, wording A; the owner's yes): the ultramafic map's no entry in three lines.
+  // 51 and 52 are two of them; the third, hits under a tenth, is a no entry with no code, in the card's own words.
+  51: 'mapped ultramafic rock under none of its records with exact coordinates',
+  52: 'mapped ultramafic rock under one of its records only'
 };
 export const NOT_MATCHED = { twoSpecies: 10, synonym: 11 } as const;
 /**
@@ -266,7 +270,7 @@ export const NOT_SHOWN = { own: 30, twoEntries: 36, notWorded: 37, roundedOnly: 
  * none of them on a mapped unit (a gap, water, a unit with no rock type), has nothing to say: no entry, not "not asked".
  * Stored where the reason must be said; a page with no entry and no reason has none stored, as before.
  */
-export const NO_ENTRY = { noUnit: 50 } as const;
+export const NO_ENTRY = { noUnit: 50, noHit: 51, oneHit: 52 } as const;
 /** "What it grows on"'s foot, of the maps: the kind looked for and not found where no map read covers the page's places (reply 11, part 6; reply 26). */
 export const GROUND_NO_MAP = 'mapped rock (no map read covers its places)';
 /** Before the words of an entry taken by the page's accepted name, where the same words are a synonym of another species. */
