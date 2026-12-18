@@ -9,7 +9,7 @@
  * part 1, point 4) and writes shards into a folder of its own, which the coordinator uploads to the bucket's s/lists/.
  */
 import { createHash } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { cardFaults, LIST_ACCEPTED_SHIFT, LIST_BY_ACCEPTED, LIST_SETS_READ, LIST_SHARDS, NOT_ASKED, NOT_MATCHED, NOT_SHOWN, listNowPath, listShardOf, listShardPath, type ListCard, type ListEntry, type ListNow, type ListSet, type ListShard } from '../../src/lib/dossier/lists';
 import { col, guard, matchRow, parseDelimited, readText, type How, type KewAll, type Places, type Row } from './list-lib';
@@ -230,8 +230,17 @@ export function buildSet(set: ListSet, day: string, ds: readonly Description[], 
   return { now: { v: 1, set, read, day, shards, sources: ds.map((d) => ({ id: d.card.id, version: d.card.version })) }, shards: out };
 }
 
-/** Writes a set under <out>/s/lists/: the shards first and now.json last, so a read is named only once it is whole. */
+/**
+ * Writes a set under <out>/s/lists/: the shards first and now.json last, so a read is named only once it is whole.
+ *
+ * Round 323: a read is never written over. Where <out> already holds a folder of this read's name it stops and writes
+ * nothing: the name hashes the sources and what they were counted from, not the index or Kew's names, so a build made
+ * again on one day after either changed has the old name and other shards, and what an isolate has read under a name
+ * it keeps. Build into a folder of its own, or on another day.
+ */
 export function writeSet(out: string, b: Built): { files: number; bytes: number; largest: number } {
+  const folder = dirname(join(out, listShardPath(b.now.set, b.now.read, '00')));
+  if (existsSync(folder)) throw new Error(`${folder} is already there: a read is never written over (an isolate keeps the shards it has read under a read's name). Build into an empty folder; if this read was uploaded, a mended one needs another name`);
   let bytes = 0, largest = 0;
   for (const [s, shard] of b.shards) {
     const p = join(out, listShardPath(b.now.set, b.now.read, s));

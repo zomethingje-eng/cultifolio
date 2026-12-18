@@ -311,6 +311,23 @@ group('r291a 7: a build\'s shards, and the way back to a page\'s row', () => {
     const k2 = await r.page(read, 'k2');
     expect(listRows({ cards: [card()], now: k2!.now, entries: k2!.entries })).toEqual([]);
   });
+  // Round 323: an isolate keeps the shards it has read under a read's name, so a read is never written over.
+  it('a read is never written over: a second build of the same name into the same folder stops, and nothing is changed', () => {
+    const out = mkdtempSync(join(tmpdir(), 'r291a-twice-'));
+    writeSet(out, built);
+    const shard = join(out, listShardPath('open', built.now.read, '00')), before = readFileSync(shard, 'utf8'), now = readFileSync(join(out, listNowPath('open')), 'utf8');
+    // The same name with other entries: the index or Kew's names changed between two builds of one day.
+    const other = buildSet('open', '2026-12-17', ds, [loadRows(ds[0], [{ name: 'Larix decidua', fact: 'B' }], kew, index)], index, 4);
+    expect(other.now.read).toBe(built.now.read);
+    expect(() => writeSet(out, other)).toThrow(/never written over/);
+    expect(readFileSync(shard, 'utf8')).toBe(before);
+    expect(readFileSync(join(out, listNowPath('open')), 'utf8')).toBe(now);
+    // A read of another name goes beside it, and the pointer then names the new one.
+    const next = buildSet('open', '2026-12-18', ds, loaded, index, 4);
+    expect(writeSet(out, next).files).toBe(5);
+    expect(JSON.parse(readFileSync(join(out, listNowPath('open')), 'utf8')).read).toBe(next.now.read);
+    expect(existsSync(shard)).toBe(true);
+  });
 });
 
 group('r291a 8: the seed dormancy reader\'s words', () => {
