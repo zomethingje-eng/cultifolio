@@ -140,7 +140,7 @@ describe('r327a 3: /about/data on "not shown" (the reviewer\'s reply 22)', () =>
     // No read here, so no list is shown and the page does not say it. Round 333: the table still has a row for each card
     // the site shows, "not yet read onto the site", and none of them is read.
     expect(data.listsRead).toEqual([]);
-    expect(data.lists.every((r) => !r.read)).toBe(true);
+    expect((data.lists as Array<{ read: boolean }>).every((r) => !r.read)).toBe(true);
     expect(data.listsNoHome).toBe(false);
     expect(data.listsAsked).toBe(true);
     // The fixture corpus's read shows a made-up list in "How cold it gets", so its data page says it (r297c 6, served).
