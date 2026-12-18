@@ -2,7 +2,8 @@
  * Round 202 (docs/REVIEW-ROUND-202.md; the review hand-off's round 77, step one, the rest). Proves, as served on the test
  * corpus. Round 319: the corpus's index is the builder's own (scripts/dev/r319-fixture-index.ts) and holds the coldest
  * month's night, Copiapoa cinerea's care group (arid) and two life forms, so the tests moved from "not held" to held.
- * "Not held" is the engine's `absent` (r202a); the pages' sentences for it have no browser test now.
+ * The words for an index without them, as these tests held them before, are held mounted in Chromium
+ * (tests/unit/r202c-not-held-mounted.test.ts).
  *
  * 1. The rail draws Habitat and Kind of plant first, before Native to, as mock 11 has them; the coldest month's night,
  *    the care group and Kew's life form are each said as not held by this index, with no tick (rule 2).

@@ -165,8 +165,8 @@ test('r87b 6: the collection lens on a region page, worked out in the browser: t
 });
 
 // Round 319: the fixture's index is the builder's and holds the record lows (Copiapoa cinerea's and humilis's, 4 °C), so
-// this test moved from "an index without record lows" to one with them; the index without them is the engine's
-// (`lows` false, r87a and r200a), and its words in the list ("not in this index") have no browser test now.
+// this test moved from "an index without record lows" to one with them; the words for an index without them, as it held
+// them before, are held mounted in Chromium (tests/unit/r87b-low-not-held-mounted.test.ts).
 test('r87b 7: the list gives each record low the index holds, and orders by it', async ({ page }) => {
   await page.goto('/browse?view=list'); await ready(page);
   await expect(page.locator('table.list thead')).toContainText('Record low');
