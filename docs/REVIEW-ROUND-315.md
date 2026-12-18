@@ -116,6 +116,20 @@ Run by DATA-1 on this commit's tree before it was committed (18 December 2026, o
     made, and the test was handed on without a Firefox pass.
 - The other four engines with the mend (13:19 UTC, the gate's workers, no retries): `r297s` in Chromium, phone,
   WebKit and phone-WebKit, 44 of 44 in 58 s.
+- **A unit test the word left behind** (found 16:16 UTC, reading this round against round 323 before the rebase
+  onto it). `r291a 1` ("refuses by name what is not sound") still asked that a build refuse a card shown in
+  `cold`, the spot the page did not draw. With the word turned a build takes such a card, so the test FAILED on
+  054cb58c: 23 of 24, run alone. It is of this round by itself, not of the two rounds together. Mended: the fault
+  is asked of `cardFaults` with the table as it was, and `describe` is asked to take the card. `r291a` alone 24
+  of 24 (16:18 UTC). A comment in `r291d` said the cold spot is not drawn; it now says why that page has no cold
+  line (no "How cold it gets"). `r291d` alone 3 of 3 and `r301b` alone 44 of 44 on 054cb58c, both unchanged in
+  what they test.
+  - DATA-1's fault: the word's commit was checked by the unit files it changed, not by the whole unit suite, and
+    was handed on so. The whole suite on this round is the hold before its push.
+  - With round 323 under it: the two rounds change two files in common (`src/lib/dossier/lists.ts`,
+    `tests/unit/r297d-list-interface.test.ts`), at different lines; a trial merge has no conflict. Round 323
+    touches none of /about/data's load, `fixtures/lists.json`, `r291b`, `r297b`, `r305a` or `r327a`; those meet
+    round 333, not round 323.
 
 With it rides a correction to round 327's row in docs/GATE-FAILURES.md (the coordinator's word: on the next commit
 that stands on round 327): what the failed shard's kept results held once the owner allowed their download. They

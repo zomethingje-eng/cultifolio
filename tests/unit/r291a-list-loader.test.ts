@@ -74,8 +74,11 @@ group('r291a 1: what a build takes', () => {
     expect(() => describe([card()], [], 'open')).toThrow(/test-class has no reader/);
     expect(() => describe([card()], [reader(), reader({ id: 'orphan' })], 'open')).toThrow(/reader orphan has no card/);
     expect(() => describe([card(), card()], [reader()], 'open')).toThrow(/two cards have the id test-class/);
-    // Round 297: "cold" is a spot now, one the page does not draw yet; a card shown there is not sound, and a section that is no spot is refused by name.
-    expect(() => describe([card({ section: 'cold' })], [reader()], 'open')).toThrow(/shown in "cold", which the page does not draw yet/);
+    // Round 297: a card shown in a spot the page does not draw yet is not sound, and a section that is no spot is refused by name.
+    // `cold` was that spot until round 315 turned its word: the page draws all eight now, so the fault is asked with the table
+    // as it was, and a build takes a card shown there.
+    expect(cardFaults(card({ section: 'cold' }), { what: 'drawn', wild: 'drawn', life: 'drawn', traits: 'drawn', cold: 'not yet drawn', names: 'drawn', asked: 'drawn', ground: 'drawn' })).toEqual(['shown in "cold", which the page does not draw yet']);
+    expect(describe([card({ section: 'cold' })], [reader()], 'open').map((x) => x.card.id)).toEqual(['test-class']);
     expect(() => describe([card({ section: 'attic' as never })], [reader()], 'open')).toThrow(/section "attic" is not one a row is drawn in/);
     expect(() => describe([card({ url: 'http://example.org/x' })], [reader()], 'open')).toThrow(/not an https address/);
     expect(() => describe([card({ files: [{ file: 'a.csv', bytes: 10, sha256: 'abc' }] })], [reader()], 'open')).toThrow(/no size or sha-256/);
