@@ -110,6 +110,15 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 336,
+    date: '2026-12-19',
+    reader: "On a phone, the photographs pill over a species page's lead photograph takes you to its photographs again, not to the photograph's own page.",
+    lines: [
+      'With the lead photograph loaded, a tap on the pill opened the photograph\'s own page instead: the credit line\'s tap area, made for a finger, covered the whole photograph.',
+      'It covers the credit line alone now, and the pill takes its own taps.'
+    ]
+  },
+  {
     n: 334,
     date: '2026-12-18',
     reader: "In inches, a species page's month table saved as CSV now holds rain in inches, as the table shows it.",
