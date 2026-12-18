@@ -7,6 +7,7 @@ import { cacheKey, readCache, writeCache, CACHE_DIR } from './bulk-cache';
 import { createReadStream, existsSync, statSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { execSync, spawn, spawnSync } from 'node:child_process';
 import { createInterface } from 'node:readline';
+import { wcvpLicenceProblem } from '../src/lib/dossier/wcvp-licence';
 import { WcvpIndex, OccIndex, MediaIndex, parseWcvpName, parseWcvpDist, occHeader, parseOccRow, parseMediaRow, wcvpExtractedDay, downloadDay, ownText } from '../src/lib/dossier/bulk';
 import { USER_AGENT } from '../src/lib/dossier/fetch';
 import { parseFloweringRows, type FloweringTable, type FloweringDownload } from '../src/lib/dossier/flowering-gbif';
@@ -35,6 +36,9 @@ export function wcvpFileDay(dir: string): string | undefined {
   if (existsSync(readme)) {
     const [cmd, cmdArgs] = process.platform === 'win32' || !hasCmd('unzip') ? ['tar', ['-xOf', readme, 'xl/sharedStrings.xml']] : ['unzip', ['-p', readme, 'xl/sharedStrings.xml']];
     const r = spawnSync(cmd, cmdArgs, { encoding: 'utf8', maxBuffer: 1 << 24 });
+    // Round 333: the licence is re-read with the day; a README whose licence is not the one the site names stops the load.
+    const problem = r.status === 0 ? wcvpLicenceProblem(r.stdout) : null;
+    if (problem) throw new Error(problem);
     const day = r.status === 0 ? wcvpExtractedDay(r.stdout) : undefined;
     if (day) return day;
   }

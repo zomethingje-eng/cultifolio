@@ -1,6 +1,6 @@
 /**
  * Kew's own words for a page's name (round eighty-seven, stage 2; links agent), read offline from Kew's names file
- * (`wcvp_names.csv`, WCVP, CC BY 4.0, RBG Kew) for the page's Kew entry (its own id `k<plant_name_id>`, else the entry
+ * (`wcvp_names.csv`, WCVP, CC BY 3.0, RBG Kew) for the page's Kew entry (its own id `k<plant_name_id>`, else the entry
  * `--fill kew-names` stored for it):
  *
  *   - where the name was published (`place_of_publication`, `volume_and_page`, `first_published`), kept as Kew writes

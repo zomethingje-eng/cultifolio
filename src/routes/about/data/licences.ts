@@ -8,6 +8,7 @@
  * version's place, so the table is exact whichever footer sentence is chosen. A licence is its words, each link a pair.
  */
 import { CC_BY, CC_BY_SA, CC0, PUBLIC_DOMAIN } from './dataset';
+import { WCVP_LICENCE, WCVP_LICENCE_HREF } from '$dossier/wcvp-licence';
 import { GRIN_VERSION } from '$dossier/grin-names';
 import { BACKBONE_BUILT } from '$dossier/sources/gbif';
 
@@ -34,8 +35,8 @@ export const READ_LIVE = 'read live; each page says the day';
 
 export const LICENCE_ROWS: readonly LicenceRow[] = [
   { part: 'Names, older names, GBIF keys and English names', from: `GBIF Backbone Taxonomy, its build of ${BACKBONE_BUILT}`, licence: [['CC BY 4.0', CC_BY]] },
-  { part: 'Accepted names and authors, families, native ranges, Kew\'s own descriptions, where a name was published and a hybrid\'s parents', from: 'World Checklist of Vascular Plants (WCVP), RBG Kew, version 16 of 4 June 2026', // round 333: the README in Kew's zip as read (Version "16", Extracted 04/06/2026)
-    licence: [['CC BY 4.0', CC_BY]] },
+  { part: 'Accepted names and authors, families, native ranges, Kew\'s own descriptions, where a name was published and a hybrid\'s parents', from: 'World Checklist of Vascular Plants (WCVP), RBG Kew, version 16, extracted 4 June 2026', // round 333: the README in Kew's zip as read (Version "16", Extracted 04/06/2026)
+    licence: [[WCVP_LICENCE, WCVP_LICENCE_HREF]] }, // the README's own licence (wcvp-licence.ts)
   { part: 'Identifiers, article titles, and English names of a page with no GBIF key', from: 'Wikidata', standIn: READ_LIVE, licence: [['CC0 1.0', CC0]] },
   { part: 'Wild records, the points on the maps (in each species file)', from: 'GBIF occurrence records, dataset by dataset', standIn: 'each page cites its download by DOI and day', licence: ['Per record, as its dataset publishes it: ', ['CC0', CC0], ' or ', ['CC BY', CC_BY], '. CC BY-NC records are used for the derived figures and never published.'] },
   { part: 'Photographs: their addresses, authors and licences (the images are the photographers\'; the site serves copies at the sizes it shows, from img.cultifolio.com, under the same licences, and Wikimedia Commons\' from Commons until they are copied)', from: 'iNaturalist, GBIF and Wikimedia Commons', standIn: READ_LIVE, licence: ['Per file: ', ['CC0', CC0], ', public domain, ', ['CC BY', CC_BY], ' or ', ['CC BY-SA', CC_BY_SA]] },

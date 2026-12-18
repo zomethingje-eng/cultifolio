@@ -5,6 +5,8 @@
  * reads every entry here against the table (r188a). Its downloads: the index (/api/index, JSON) and the whole table as
  * CSV with its sources (/browse/csv, ?part=sources), which robots.txt keeps crawlers from fetching but a dataset index may list.
  */
+import { WCVP_LICENCE_HREF } from '$dossier/wcvp-licence';
+
 export const CC_BY = 'https://creativecommons.org/licenses/by/4.0/';
 export const CC_BY_SA = 'https://creativecommons.org/licenses/by-sa/4.0/';
 export const CC0 = 'https://creativecommons.org/publicdomain/zero/1.0/';
@@ -16,7 +18,7 @@ export const PUBLIC_DOMAIN = 'Public domain';
 /** The sources whose part carries one licence, by the table's own source words, with the citation the page asks for. */
 export const DATASET_SOURCES: ReadonlyArray<{ name: string; license: string; doi?: string; citation?: string }> = [
   { name: 'GBIF Backbone Taxonomy', license: CC_BY },
-  { name: 'World Checklist of Vascular Plants (WCVP), RBG Kew', license: CC_BY, citation: 'Govaerts R, Nic Lughadha E, Black N, Turner R, Paton A. The World Checklist of Vascular Plants, a continuously updated resource for exploring global plant diversity. Scientific Data 8, 215 (2021).' },
+  { name: 'World Checklist of Vascular Plants (WCVP), RBG Kew', license: WCVP_LICENCE_HREF, citation: 'Govaerts R, Nic Lughadha E, Black N, Turner R, Paton A. The World Checklist of Vascular Plants, a continuously updated resource for exploring global plant diversity. Scientific Data 8, 215 (2021).' },
   { name: 'Wikidata', license: CC0 },
   { name: 'Wikipedia', license: CC_BY_SA },
   { name: 'Bachman et al. 2024, Kew\'s data on Zenodo', license: CC_BY, doi: '10.5281/zenodo.10605228' },

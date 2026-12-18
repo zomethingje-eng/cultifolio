@@ -12,7 +12,7 @@
  * is the page's, or carries one of them; the iNaturalist taxon such an item gives. Never a name's words, never a synonym
  * on another type. And a page that is Kew's entry links Kew's IPNI record of its name or none: never another name's.
  *
- * Real data: Kew's rows (WCVP, RBG Kew, CC BY 4.0: wcvp_names.csv of 2026-06-04, trimmed to the columns read) for the
+ * Real data: Kew's rows (WCVP, RBG Kew, CC BY 3.0: wcvp_names.csv of 2026-06-04, trimmed to the columns read) for the
  * affected entries, every row filed under them and their basionyms, and Wikidata's items (CC0) and en.wikipedia's page
  * props read on 2 November 2026, in fixtures/r85h. The Wikipedia leads are
  * fixture text. FAILS on 91896bb (each test checked by running this file there): no item by a same-type name, no article

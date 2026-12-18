@@ -597,7 +597,7 @@ export const Flowering = v.union([FloweringGbif, FloweringApi]);
  *     by Wikidata property (`ELSEWHERE_PROPERTIES` names each and its formatter URL), and the day the item was read. Written
  *     by `--fill elsewhere`. Absent: not asked.
  *   - `published`: where the page's name was published, as Kew's World Checklist gives it for the page's Kew entry
- *     (`place_of_publication`, `volume_and_page`, `first_published` of WCVP, CC BY 4.0, RBG Kew), its row and the day of
+ *     (`place_of_publication`, `volume_and_page`, `first_published` of WCVP, CC BY 3.0, RBG Kew), its row and the day of
  *     Kew's file; written by the walk with `--bulk` and by `--fill kew-published`. `bhl`: Biodiversity Heritage Library's
  *     page for exactly that citation, by its OpenURL resolver (`--fill bhl`; `src/lib/dossier/bhl.ts`): `page` where BHL
  *     answered one page whose volume, page number and year are the citation's, else `none` with why; the day asked. A
@@ -621,7 +621,7 @@ export const Elsewhere = v.object({
 
 /**
  * Round eighty-seven, stage 2 (links agent; `src/lib/dossier/kew-published.ts`): a named hybrid's parents as Kew's World
- * Checklist states them (WCVP's `hybrid_formula` on the page's Kew entry, CC BY 4.0, RBG Kew), each parent the words Kew
+ * Checklist states them (WCVP's `hybrid_formula` on the page's Kew entry, CC BY 3.0, RBG Kew), each parent the words Kew
  * writes (its genus written out where Kew abbreviates the hybrid's own genus), the Kew row the words name exactly
  * (`row`), the entry Kew accepts for it (`entry`) and the page here that is that entry (`page`), where one is. A parent
  * whose words name no row, or rows of more than one plant, is listed with why and linked nowhere; where they name the one

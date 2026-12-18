@@ -11,7 +11,7 @@ export const GROWN_DAY = '2026-10-17';
 
 const long = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
-export const RANGE_SOURCE = `Native ranges: Kew's World Checklist of Vascular Plants (Govaerts et al., CC BY 4.0), file of ${long(KEW_DAY)}.`;
+export const RANGE_SOURCE = `Native ranges: Kew's World Checklist of Vascular Plants (Govaerts et al., CC BY 3.0), file of ${long(KEW_DAY)}.`;
 export const GROWN_SOURCE = `Grown: iNaturalist's observations marked captive or cultivated, counted ${long(GROWN_DAY)} (the species list's count).`;
 export const GROWN_WORDS = "iNaturalist's observations of the species marked captive or cultivated";
 export const CLIMATE_SOURCE = "Habitat climate known: the species page has a habitat climate, read from CHELSA's monthly climate and NASA POWER's daily extremes at its well-placed wild records inside Kew's native range; each page says its own sources and days.";

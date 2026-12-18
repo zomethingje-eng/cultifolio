@@ -51,7 +51,7 @@ test("r86r 1: Kew's area is shown, and beside the typical spot of a page from fe
     d.climate.records = 5; d.climate.cells = 3; d.climate.place = 'Auckland, New Zealand';
     d.distribution.kew = { ...(d.distribution.kew as object), area: 'New Zealand (Poor Knights Is., Hen I.)' };
   });
-  await expect(page.locator('#kew-area')).toHaveText("Range in Kew's words“New Zealand (Poor Knights Is., Hen I.)” · quoted from WCVP, RBG Kew (CC BY 4.0); not derived here");
+  await expect(page.locator('#kew-area')).toHaveText("Range in Kew's words“New Zealand (Poor Knights Is., Hen I.)” · quoted from WCVP, RBG Kew (CC BY 3.0); not derived here");
   await expect(page.locator('#few-records')).toContainText("The typical spot, where the cold figures are read, is in Auckland, New Zealand (Natural Earth's provinces); Kew gives its area as “New Zealand (Poor Knights Is., Hen I.)” (WCVP).");
   // A page whose dossier holds no area (built before the walk) shows neither (guard).
   await page.goto('/species/copiapoa-cinerea'); await ready(page);

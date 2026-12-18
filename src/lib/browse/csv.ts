@@ -36,7 +36,7 @@ export interface Column { head: string; meaning: string; source: string; asOf: s
 export function columns(built: string | null): Column[] {
   const b = built ?? 'not stated';
   return [
-    { head: 'species', meaning: 'The name the page heads: the accepted name in Kew\'s checklist', source: "Kew, World Checklist of Vascular Plants (Govaerts et al.), CC BY 4.0", asOf: KEW_DAY },
+    { head: 'species', meaning: 'The name the page heads: the accepted name in Kew\'s checklist', source: "Kew, World Checklist of Vascular Plants (Govaerts et al.), CC BY 3.0", asOf: KEW_DAY },
     { head: 'page', meaning: 'The species page', source: 'Cultifolio', asOf: b },
     { head: 'kew_plant_name_id', meaning: "Kew's plant_name_id for the name; empty where the page is not one of Kew's names", source: "Kew, World Checklist of Vascular Plants", asOf: KEW_DAY },
     { head: 'gbif_key', meaning: "The page's own GBIF backbone key; empty where it has none", source: 'GBIF Backbone Taxonomy, CC BY 4.0', asOf: b },
@@ -52,7 +52,7 @@ export function columns(built: string | null): Column[] {
     // Round 202 (the review hand-off's 77.2 and 77.3): three columns more, each with its meaning, source and day (rule 1).
     { head: 'coldest_month_night_c', meaning: "The habitat's coldest month's mean nightly low, in degrees Celsius to a tenth: the lowest of the twelve monthly mean nights of the habitat's median year, as the species page's chart gives it. A month's mean, not a record low, and never merged with record_low_c. Empty where the page has no habitat climate, and the whole column where this build of the index holds none", source: 'CHELSA V2.1, 1981–2010 (Karger et al.), CC0', asOf: b },
     { head: 'care_group', meaning: "The page's care group (Cactus or succulent; Bulb, tuber or caudex; Orchid; Carnivorous plant; Temperate garden plant; Tropical foliage plant; Epiphyte; Fern or moss), from the reference's own table, taken only where Kew's description of the species agrees. Empty where the page states no group, and the whole column where this build of the index holds none", source: "The reference's table of care groups, read against Kew's description (World Checklist of Vascular Plants)", asOf: KEW_DAY },
-    { head: 'kew_life_form', meaning: "Kew's description of the species' life form, in Kew's own words. Empty where Kew's file gives none, and the whole column where this build of the index holds none", source: "Kew, World Checklist of Vascular Plants (lifeform_description), CC BY 4.0", asOf: KEW_DAY },
+    { head: 'kew_life_form', meaning: "Kew's description of the species' life form, in Kew's own words. Empty where Kew's file gives none, and the whole column where this build of the index holds none", source: "Kew, World Checklist of Vascular Plants (lifeform_description), CC BY 3.0", asOf: KEW_DAY },
     { head: 'grown', meaning: "iNaturalist's observations of the species marked captive or cultivated, a count; empty where the species list does not count the species (not a count of none)", source: 'iNaturalist, observations/species_counts?captive=true, as scripts/species-list.txt counts them', asOf: GROWN_DAY },
     { head: 'page_changed', meaning: 'The day the page last changed in substance', source: 'Cultifolio', asOf: b }
   ];
