@@ -187,7 +187,7 @@ const CARDS_DATA1: readonly ListCard[] = [
     terms: [BR_SUBSTRATE_TERMS, BR_VEGETATION_TERMS],
     // The entry's parts: 0 the substrate, 1 the vegetation. When "What it grows on" ships, the substrate moves there by
     // a second row here (`parts: [0]` in 'ground', `parts: [1]` staying).
-    rows: [{ section: 'wild', order: 30, label: 'In Brazil', parts: [0, 1], credit: '{Flora e Funga do Brasil}, v393.434 · {its terms put into English by a fixed table>/about/data#ls-terms-brazil-flora-0}' }],
+    rows: [{ section: 'wild', order: 30, label: 'In Brazil', parts: [0, 1], fold: { after: 'Vegetation: ', at: 4, upTo: 3 }, credit: '{Flora e Funga do Brasil}, v393.434 · {its terms put into English by a fixed table>/about/data#ls-terms-brazil-flora-0}' }],
     asked: { name: 'Flora e Funga do Brasil', covers: 'Kew gives it no area of Brazil', quiet: ['the list gives it as not native to Brazil', 'the list gives no substrate or vegetation for it', 'the list does not say whether it is native to Brazil'] },
     notes: ['Shown only where the list itself gives the species as native to Brazil. A substrate the list gives as "Desconhecido" (not known) is not shown. Four vegetation types are named, in the list’s own order, then how many more.']
   },

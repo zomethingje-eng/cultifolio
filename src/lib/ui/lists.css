@@ -33,3 +33,12 @@ p.ls-n { margin: 0 0 8px; }
 .ls-f { display: none; }
 [data-units='us'] .ls-c { display: none; }
 [data-units='us'] .ls-f { display: inline; }
+/* Round 346 (the reviewer's reply 56, 2): a row's list past its first items, "and N more." opening the rest in place,
+   drawn and styled as the ecoregions' "and N more" (a plain details, no script). */
+.ls-more { display: inline; }
+.ls-more summary { display: inline; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.ls-more summary::-webkit-details-marker { display: none; }
+.ls-more summary::marker { content: ''; }
+@supports selector(::details-content) {
+  @media print { details.ls-more::details-content { content-visibility: visible; display: inline; } }
+}

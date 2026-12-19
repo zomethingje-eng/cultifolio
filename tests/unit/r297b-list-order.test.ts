@@ -554,8 +554,9 @@ describe('r297b 13: a temperature in both units', () => {
 });
 
 describe('r297b 12: the reviewer\'s budget', () => {
-  it('600 bytes a row and 3,000 a page', () => {
-    expect(LIST_BUDGET).toEqual({ row: 600, page: 3000 });
+  // Round 346: the reviewer's reply 56 set the page's ceiling at 3,450 (r346a holds the build to it).
+  it('600 bytes a row and 3,450 a page', () => {
+    expect(LIST_BUDGET).toEqual({ row: 600, page: 3450 });
   });
   it('each row of the seven sources, at the longest its reader writes, is within the row\'s budget', () => {
     const cards = LIST_CARDS.map((c) => ({ ...c, shown: true }));
@@ -576,9 +577,9 @@ describe('r297b 12: the reviewer\'s budget', () => {
     expect(rows.map((r) => r.id).sort()).toEqual(['brazil-flora', 'eive', 'glonaf-invasive', 'glonaf-naturalised', 'grin-uses', 'growth-form', 'seed-dormancy', 'storage-organ']);
     const size = rows.map((r) => [r.id, bytes(listRowHtml(r, { lifeform: 'tree', wildPhoto: false }))] as const);
     for (const [id, n] of size) expect(n, `${id}: ${n} B`).toBeLessThanOrEqual(LIST_BUDGET.row);
-    // Together, each at its longest, the eight are 3,373 bytes: over the page's 3,000. No one page is a monocot native
-    // to Brazil and to Europe with every list at its longest, so the page's budget is held on real pages, by the
-    // read-back of a build (scripts/dev/r297-lines.ts, which fails on a page over it), and not by construction.
+    // Together, each at its longest, the eight are 3,373 bytes. No one page is a monocot native to Brazil and to Europe
+    // with every list at its longest, so the page's ceiling is held on real pages, by the build (round 346: list-build
+    // refuses a read with a page over it), and not by construction.
     expect(size.reduce((a, [, n]) => a + n, 0)).toBe(3373);
   });
 });

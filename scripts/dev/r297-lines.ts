@@ -115,7 +115,7 @@ for (const [key, entries] of pages) {
     if (b > x.heaviest) { x.heaviest = b; x.heaviestKey = key; }
     if (b > LIST_BUDGET.row) x.over++;
   }
-  if (total >= LIST_BUDGET.page) pagesOver++;
+  if (total > LIST_BUDGET.page) pagesOver++;
   if (rows.length > most.rows) most = { key, rows: rows.length };
   if (total > heaviest.bytes) heaviest = { key, bytes: total };
 }
@@ -171,7 +171,7 @@ const md: string[] = [`# The list sources' rows on real pages: the read ${now.re
   ...rowIds.map((id) => { const x = byRow[id]; return x ? `| ${id} | ${n(x.pages)} | ${n(x.top)} | ${n(x.heaviest)} | ${nameOf.get(x.heaviestKey) ?? x.heaviestKey} | ${n(x.over)} |` : `| ${id} | 0 | 0 | | | 0 |`; }), '',
   `Pages by how many rows they draw: ${Object.entries(byCount).map(([k, v]) => `${k} rows ${n(v)}`).join('; ')}.`, '',
   `Every page that draws a row draws "Lists asked for this page" with it: ${n(withRow - rowsNoAsked)} of ${n(withRow)}${rowsNoAsked ? ` (${n(rowsNoAsked)} DO NOT)` : ''}.`, '',
-  `The budget: ${LIST_BUDGET.row} B a row, under ${n(LIST_BUDGET.page)} B a page. The heaviest page is ${nameOf.get(heaviest.key) ?? heaviest.key} at ${n(heaviest.bytes)} B; ${n(pagesOver)} pages are at or over the page's budget; ${n(Object.values(byRow).reduce((a, x) => a + x.over, 0))} rows are over the row's. (Counted with the growth form on a line of its own, its longest.)`, ''];
+  `The budget: ${LIST_BUDGET.row} B a row, at most ${n(LIST_BUDGET.page)} B a page (reply 56's ceiling). The heaviest page is ${nameOf.get(heaviest.key) ?? heaviest.key} at ${n(heaviest.bytes)} B; ${n(pagesOver)} pages are over the page's ceiling; ${n(Object.values(byRow).reduce((a, x) => a + x.over, 0))} rows are over the row's. (Counted with the growth form on a line of its own, its longest.)`, ''];
 
 {
   const all = (why: number) => new Set(Object.values(topRule[why] ?? {}).flatMap((x) => [...x]));

@@ -16,7 +16,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { LIST_CARDS } from '../src/lib/dossier/list-cards';
-import { LIST_WHY, listState } from '../src/lib/dossier/lists';
+import { LIST_BUDGET, LIST_WHY, listState, pagesOverCeiling } from '../src/lib/dossier/lists';
 import { LIST_READERS } from './lists/descriptions';
 import { loadKewAll, loadPlaces, type Places } from './lists/list-lib';
 import { buildSet, describe, loadSource, writeSet, type PageEntry } from './lists/loader';
@@ -72,6 +72,9 @@ for (const d of ds) {
   writeFileSync(join(out, `${d.card.id}-refused.tsv`), ['name\twhy\tdetail', ...l.refusedNames.map((r) => [r.name, r.why, r.detail].map((x) => x.replace(/[\t\r\n]+/g, ' ')).join('\t'))].join('\n') + '\n');
 }
 const built = buildSet('open', day, ds, loaded, index);
+// Round 346 (the reviewer's reply 56): no page's rows together over the page's ceiling, every card of the read as shown.
+const overPage = pagesOverCeiling(LIST_CARDS, built.now, [...built.shards.values()].flatMap((s) => Object.entries(s.pages)));
+if (overPage.length) { console.error(`list-build: ${overPage.length} pages' rows over the page's ceiling of ${LIST_BUDGET.page} B (LIST_BUDGET.page), nothing written: ${overPage.slice(0, 10).join(', ')}`); process.exit(1); }
 const w = writeSet(out, built);
 report.push(`Read ${built.now.read}: ${n(w.files)} files, ${n(w.bytes)} B of shards, the largest ${n(w.largest)} B.`, '');
 writeFileSync(join(out, 'lists-open-report.md'), report.join('\n'));

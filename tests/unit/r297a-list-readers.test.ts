@@ -208,10 +208,11 @@ group('r297a 4: Brazil (Flora e Funga do Brasil)', () => {
     // "Terrestrial" is said like any other: nothing reads "it grows on the ground".
     expect(r.word(['origin: Nativa', 'substrate: Terrícola'])).toEqual(['Substrate: terrestrial.', '']);
   });
-  it('four vegetation types in the list\'s own order, then how many more', () => {
+  // Round 346 (the reviewer's reply 56, 2): the entry holds every type; the card's row shows four and opens the rest.
+  it('every vegetation type in the list\'s own order', () => {
     const veg = ['Restinga', 'Manguezal', 'Carrasco', 'Palmeiral', 'Campinarana', 'Cerrado (lato sensu)'].map((v) => `vegetation: ${v}`);
     expect(r.word(['origin: Nativa', ...veg.slice(0, 4)])).toEqual(['', 'Vegetation: Restinga, mangrove, Carrasco, palm grove.']);
-    expect(r.word(['origin: Nativa', ...veg])).toEqual(['', 'Vegetation: Restinga, mangrove, Carrasco, palm grove and 2 more.']);
+    expect(r.word(['origin: Nativa', ...veg])).toEqual(['', 'Vegetation: Restinga, mangrove, Carrasco, palm grove, Campinarana, Cerrado.']);
   });
   it('drawn only where the list gives the species as native to Brazil', () => {
     // Which of the card's reasons: 0 the list gives it as not native, 2 the list does not say.

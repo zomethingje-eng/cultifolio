@@ -199,6 +199,12 @@ export interface ListRowSpec {
    */
   fact?: number;
   /**
+   * Round 346 (the reviewer's reply 56, 2): a list in the row's words after `after` ("Vegetation: a, b, c."), drawn as
+   * its first `at` items and "and N more" that opens the rest in place (a plain details, no script, as the ecoregions'
+   * "and N more"), unless the rest is `upTo` or fewer, when every item is listed. The entry holds every item.
+   */
+  fold?: { after: string; at: number; upTo: number };
+  /**
    * The credit after the middle dot, as the reviewer wrote it. `{words}` is linked to the card's address,
    * `{words>/path}` to a page of the site. Without it: the full credit.
    */
@@ -373,6 +379,8 @@ export interface ListRow {
   /** The row's own credit words, or null for the full credit. */
   credit: string | null;
   order: number | undefined; card: ListCard; day: string;
+  /** The row's list that opens (`ListRowSpec.fold`), or null. */
+  fold?: ListRowSpec['fold'] | null;
 }
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -423,7 +431,7 @@ export function listRows(s: ListShown | null, drawn: ListDrawn = LIST_SECTIONS):
   for (const card of cardsShown(s.cards, s.now, drawn)) {
     const { state, fact } = listState(s.entries, card.id);
     const specs = rowSpecs(card);
-    const row = (spec: ListRowSpec, text: string, fact = text): ListRow => ({ id: card.id + (spec.key ? `-${spec.key}` : ''), section: spec.section, label: spec.label, state, text, fact, form: spec.form ?? 'words', credit: (spec.creditFor && patternOf(spec.creditFor.words)?.test(text) ? spec.creditFor.credit : spec.credit) ?? null, order: spec.order, card, day: s.now.day });
+    const row = (spec: ListRowSpec, text: string, fact = text): ListRow => ({ id: card.id + (spec.key ? `-${spec.key}` : ''), section: spec.section, label: spec.label, state, text, fact, form: spec.form ?? 'words', credit: (spec.creditFor && patternOf(spec.creditFor.words)?.test(text) ? spec.creditFor.credit : spec.credit) ?? null, order: spec.order, card, day: s.now.day, fold: spec.fold ?? null });
     if (state === 'taken') {
       for (const { spec, text, said } of takenRows(card, fact!)) out.push(row(spec, text, said));
       continue;
@@ -487,6 +495,16 @@ const TEMP_N = '\u2212?\\d+(?:\\.\\d+)?';
 const TEMP_PAIR = new RegExp(`\\{(${TEMP_N}(?: to ${TEMP_N})?${TEMP_SPACE}°C)\\|(${TEMP_N}(?: to ${TEMP_N})?${TEMP_SPACE}°F)\\}`, 'g');
 /** A row's words as markup: escaped, each temperature as its two spans. */
 const wordsHtml = (text: string): string => esc(text).replace(TEMP_PAIR, '<span class="ls-c">$1</span><span class="ls-f">$2</span>');
+
+/** A row's words with its list folded (`ListRowSpec.fold`): the first items, then "and N more." opening the rest. */
+export function foldedHtml(text: string, fold: ListRowSpec['fold'] | null): string {
+  const i = fold ? text.lastIndexOf(fold.after) : -1;
+  if (!fold || i < 0 || !text.endsWith('.')) return wordsHtml(text);
+  const head = text.slice(0, i + fold.after.length), items = text.slice(i + fold.after.length, -1).split(', ');
+  if (items.length <= fold.at + fold.upTo) return wordsHtml(text);
+  const rest = items.slice(fold.at).join(', ');
+  return `${wordsHtml(head + items.slice(0, fold.at).join(', '))} <details class="ls-more"><summary>and ${items.length - fold.at} more.</summary><span class="ls-rest"> ${esc(rest.charAt(0).toUpperCase() + rest.slice(1))}.</span></details>`;
+}
 /** A row's words where no markup is drawn (a section's closed line, the index's fact): each temperature in °C. */
 export const listPlain = (text: string): string => text.replace(TEMP_PAIR, '$1');
 
@@ -533,7 +551,7 @@ export function listRowHtml(r: ListRow, page: ListPage = { lifeform: null, wildP
     const figures = r.text.split('|').map((f) => f.split('=')).filter((f) => f.length === 3).map(([name, value, note]) => `<li>${esc(name)}<b>${esc(value)}</b>${esc(note)}</li>`).join('');
     return `${open}<ul>${figures}</ul><span class="ls-cr">${credit}</span>${close}`;
   }
-  return `${open}${wordsHtml(r.text)}<span class="ls-cr"> · ${credit}</span>${close}`;
+  return `${open}${foldedHtml(r.text, r.fold)}<span class="ls-cr"> · ${credit}</span>${close}`;
 }
 
 /** A spot that is no list of the page's own holds its rows in a list of its own. */
@@ -631,8 +649,30 @@ export function listsHtml(sets: ReadonlyArray<ListShown | null>): { what: string
   return { what, wild };
 }
 
-/** Reply 11's budget: no row over 600 bytes of markup, one page's new rows together under 3,000. */
-export const LIST_BUDGET = { row: 600, page: 3000 } as const;
+/**
+ * Reply 11's budget: no row over 600 bytes of markup. One page's rows together were to be under 3,000; round 346's
+ * first wave put 15 pages over it (3,008 to 3,390 B, seven or eight rows each), and the reviewer's reply 56 let them
+ * stand and set the page's ceiling as every other ceiling here was set: the heaviest page plus a margin, 3,450 B. The
+ * build refuses a read with a page over it (`pagesOverCeiling`).
+ */
+export const LIST_BUDGET = { row: 600, page: 3450 } as const;
+
+/** A page's rows in bytes of markup, every card of the read as shown, the growth form on a line of its own (its longest). */
+export function pageRowBytes(s: ListShown): number {
+  const enc = new TextEncoder();
+  return listRows(s, LIST_SECTIONS_ALL).reduce((n, r) => n + enc.encode(listRowHtml(r, { lifeform: '-', wildPhoto: false })).length, 0);
+}
+
+/** Round 346 (reply 56): the pages whose rows together pass the page's ceiling, as `key bytes`, heaviest first. */
+export function pagesOverCeiling(cards: readonly ListCard[], now: ListNow, pages: Iterable<[string, Record<string, ListEntry>]>, ceiling: number = LIST_BUDGET.page): string[] {
+  const asShown = cards.map((c) => (now.sources.some((s) => s.id === c.id) ? { ...c, shown: true } : c));
+  const over: Array<[string, number]> = [];
+  for (const [key, entries] of pages) {
+    const b = pageRowBytes({ cards: asShown, now, entries });
+    if (b > ceiling) over.push([key, b]);
+  }
+  return over.sort((a, b) => b[1] - a[1]).map(([k, b]) => `${k} ${b}`);
+}
 
 /**
  * /about/data's rows for the list sources: generated from the same cards the page draws by (rule 5).

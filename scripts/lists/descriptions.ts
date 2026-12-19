@@ -129,9 +129,10 @@ const growthForm: ListReader = {
 /**
  * "In Brazil": "Substrate: terrestrial; on rock. Vegetation: Caatinga, Cerrado, Restinga, rain forest and 3 more." A
  * label and a value, not a sentence (reply 11). The two are parts of the entry, so the substrate can move to "What it
- * grows on" by the card's rows alone. `show` vegetation types in the list's own order, then how many more.
+ * grows on" by the card's rows alone. Every vegetation type in the list's own order: the card's row shows four and
+ * opens the rest (round 346, the reviewer's reply 56: until then the entry held four and "and N more" as plain words).
  */
-export const BRAZIL_LINE = { substrate: 'Substrate: {substrate}.', vegetation: 'Vegetation: {vegetation}.', between: '; ', more: ' and {n} more', show: 4 } as const;
+export const BRAZIL_LINE = { substrate: 'Substrate: {substrate}.', vegetation: 'Vegetation: {vegetation}.', between: '; ' } as const;
 
 /**
  * The archive's three tables as text. taxon.txt: the accepted species of plants. speciesprofile.txt: the substrate
@@ -192,7 +193,7 @@ const brazilFlora: ListReader = {
     const substrate = [...new Set(sub.map((s) => BR_SUBSTRATE[s]).filter((x) => x !== BR_NOT_KNOWN))];
     const vegetation = [...new Set(veg.map((v) => BR_VEGETATION[v] ?? v))];
     if (!substrate.length && !vegetation.length) return null;
-    const shown = vegetation.slice(0, BRAZIL_LINE.show).join(', ') + (vegetation.length > BRAZIL_LINE.show ? fill(BRAZIL_LINE.more, { n: vegetation.length - BRAZIL_LINE.show }) : '');
+    const shown = vegetation.join(', ');
     return [substrate.length ? fill(BRAZIL_LINE.substrate, { substrate: substrate.join(BRAZIL_LINE.between) }) : '', vegetation.length ? fill(BRAZIL_LINE.vegetation, { vegetation: shown }) : ''];
   }
 };

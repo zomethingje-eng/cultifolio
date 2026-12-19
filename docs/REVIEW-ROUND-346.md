@@ -128,3 +128,30 @@ On the rebased tip (main cc06c6d7 with rounds 340 to 343), on the PC under its l
     engine. GitHub's gate runs every engine.
 - The species-page specs read the fixture's cards (fixtures/lists.json), not the cards' `shown`, so the round changes
   nothing they draw.
+
+## The reviewer's reply 56 (second commit, not pushed: it rides the next train)
+
+Round 346 is yes: the rows, /about/how, /about/data, the glossary and "Sources: 30". Three asks before the read.
+
+- **The page's ceiling.** The 15 pages stand. `LIST_BUDGET.page` is 3,450 B (the heaviest page, 3,390 B, plus a
+  margin). scripts/list-build.ts now refuses a read with a page over it, before anything is written
+  (`pagesOverCeiling`, every card of the read as shown, the growth form at its longest). r346a 1 holds the figure
+  and the refusal; r297b 12 the figure; scripts/dev/r297-lines.ts counts a page over the ceiling, not at it.
+- **(1) Aloe vera's seed dormancy.** It is the species' own row in the dataset. The file ("dat", 11 columns: order,
+  family, species, the two coordinates, DormancyShort, DormancyBinary, ND, PD, MD, PY) has no column saying a class
+  was given at another rank. Aloe vera's rows, the coordinates left out, read under two families with one class:
+
+  | order | family | species | DormancyShort | DormancyBinary | ND | PD | MD | PY |
+  |---|---|---|---|---:|---:|---:|---:|---:|
+  | Asparagales | Asphodelaceae | Aloe_vera | M(P)D | 1 | 0 | 0 | 1 | 0 |
+  | Liliales | Liliaceae | Aloe_vera | M(P)D | 1 | 0 | 0 | 1 | 0 |
+
+  No genus or family fill shows: Aloe ferox is PD in the same file, and Asphodelaceae's 29 species are 17 M(P)D,
+  11 PD and 1 ND. The file cannot show how the authors came by each species' class; its flags say morphological alone
+  (MD 1, PD 0). The line stands, as the reply allows.
+- **(2) The Brazil row's "and N more".** The entry now holds every vegetation type, and the card's row draws four,
+  then "and N more." as a plain details that opens the rest in place, as the ecoregions' "and N more" does (no
+  script); where three or fewer are left, all are listed (`ListRowSpec.fold`, `foldedHtml`; lists.css styles it).
+  r346a 2 holds both; r297a's reader test now expects every type.
+- **(3) "not shown: the list gives it as free-standing".** Left: the owner read these words in D53's five pages, and
+  reply 12 set them.
