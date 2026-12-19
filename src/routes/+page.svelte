@@ -1551,7 +1551,7 @@
       {#if more.more}<p class="seccount moresearch"><button class="btn small" type="button" onclick={showMore} disabled={loadingMore}>{loadingMore ? 'Loading…' : `Show ${fmtN(more.more)} more`}</button></p>{:else if more.narrow}<p class="seccount moresearch">{more.narrow}</p>{/if}
     {/if}
   {:else if !front}
-    <div class="rows" class:withletters={data.letters.length > 1} style:padding-bottom={fromPad ? (tailPad ? `calc(100vh + ${tailPad}px)` : '100vh') : tailPad ? `${tailPad}px` : undefined}>
+    <div class="rows" class:withletters={data.letters.length > 1} class:own={live} style:padding-bottom={fromPad ? (tailPad ? `calc(100vh + ${tailPad}px)` : '100vh') : tailPad ? `${tailPad}px` : undefined}>
       {#if start > 0}<div class="more before" bind:this={topSentinel}><a class="btn small" href="?by={data.by}{chip !== 'all' ? `&chip=${chip}` : ''}&at={Math.max(0, start - 60)}" onclick={async (e) => { e.preventDefault(); if (!(await growBefore())) location.href = (e.currentTarget as HTMLAnchorElement).href; }}>Earlier {data.by === 'genus' ? 'genera' : data.by === 'family' ? 'families' : 'regions'}</a></div>{/if}
       {#each visibleRows as r, i (r.id)}
         {#if r.letter && (i === 0 || rows[i - 1].letter !== r.letter)}<h2 class="letter" id="l-{r.letter}">{r.letter}</h2>{/if}
@@ -1698,7 +1698,13 @@
   .stickyhead { display: contents; }
   .stickyhead .toolrow { position: sticky; top: var(--bar-h, 53px); z-index: 40; background: var(--bg); margin: 10px 0 0; padding: 4px 0 8px; border-bottom: 1px solid var(--rule); }
   @media (max-height: 30em) { .stickyhead .toolrow { position: static; } } /* in em: 960 px at 200% text (round sixty-two; the accessibility review, 1) */
-  .rows { overflow-anchor: none; }
+  /* Round 339 (r208b 8, GATE-FAILURES' LATE DRAW of round 271): the page's script keeps the scroll itself as a letter's
+     window fills in upward (round forty-eight), so the browser's scroll anchoring is off in the rows; but only once the
+     page has started (`live`, round 214: set in its mount, before any jump or fill, each of which waits a tick first).
+     Off from the first paint, a letter followed with no script (or before the start) had no anchor: when a line above
+     changed height after the load event (the lead's "The whole page for …", two lines in the stand-in face and one in
+     Source Sans at 1280 px), the heading moved 21.7 px and the browser no longer re-aimed its jump. */
+  .rows.own { overflow-anchor: none; }
   .azbtn { display: inline-flex; margin-left: auto; }
   .cancelsearch { margin-left: auto; }
   .filters { margin: 6px 0 0; }
