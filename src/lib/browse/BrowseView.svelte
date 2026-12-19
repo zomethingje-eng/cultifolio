@@ -73,6 +73,14 @@
   const r = $derived(view.rail);
   /** The grown count's standing (round eighty-seven, the review of stage 1, S1): not counted is said, never shown as 0. */
   const grownFlag = $derived(r.flags.find((x) => x.key === 'grown'));
+  /** The order now, in the order line's words (round 332: the phone's one-line order says it). */
+  const orderNow = $derived(
+    view.query.sort === 'grownc' && view.sorts.grownc ? 'most grown, habitat climate first'
+    : view.query.sort === 'grown' && view.sorts.grown ? 'most grown'
+    : view.query.sort === 'low' && view.sorts.low ? 'coldest record low first'
+    : view.query.sort === 'night' && view.sorts.night ? "coldest month's night first"
+    : 'A–Z'
+  );
 
   /** A box ticked or a choice picked follows its own link, in place of the address (C9: replaceState for ticks). */
   function follow(e: Event) {
@@ -222,7 +230,11 @@
         <a href={view.views.map} aria-current={view.query.view === 'map' ? 'page' : undefined}>Map</a>
       </nav>
       {#if view.query.view !== 'map'}
-        <span class="sort linkrow"><span>Order:</span>{#if view.sorts.grownc}{' '}<a class="hit" href={view.sorts.grownc} aria-current={view.query.sort === 'grownc' ? 'true' : undefined}>most grown, habitat climate first</a>{/if}{#if view.sorts.grown}{' '}<a class="hit" href={view.sorts.grown} aria-current={view.query.sort === 'grown' ? 'true' : undefined}>most grown</a>{/if}{' '}<a class="hit" href={view.sorts.az} aria-current={view.query.sort === 'az' || (!view.sorts.grown && (view.query.sort === 'grown' || view.query.sort === 'grownc')) ? 'true' : undefined}>A–Z</a>{#if view.sorts.low}{' '}<a class="hit" href={view.sorts.low} aria-current={view.query.sort === 'low' ? 'true' : undefined}>coldest record low first</a>{/if}{#if view.sorts.night}{' '}<a class="hit" href={view.sorts.night} aria-current={view.query.sort === 'night' ? 'true' : undefined}>coldest month's night first</a>{/if}{#if !view.sorts.grown}{' '}<span>(most grown is not counted in this build)</span>{/if}</span>
+        {#snippet orders()}{#if view.sorts.grownc}{' '}<a class="hit" href={view.sorts.grownc} aria-current={view.query.sort === 'grownc' ? 'true' : undefined}>most grown, habitat climate first</a>{/if}{#if view.sorts.grown}{' '}<a class="hit" href={view.sorts.grown} aria-current={view.query.sort === 'grown' ? 'true' : undefined}>most grown</a>{/if}{' '}<a class="hit" href={view.sorts.az} aria-current={view.query.sort === 'az' || (!view.sorts.grown && (view.query.sort === 'grown' || view.query.sort === 'grownc')) ? 'true' : undefined}>A–Z</a>{#if view.sorts.low}{' '}<a class="hit" href={view.sorts.low} aria-current={view.query.sort === 'low' ? 'true' : undefined}>coldest record low first</a>{/if}{#if view.sorts.night}{' '}<a class="hit" href={view.sorts.night} aria-current={view.query.sort === 'night' ? 'true' : undefined}>coldest month's night first</a>{/if}{#if !view.sorts.grown}{' '}<span>(most grown is not counted in this build)</span>{/if}{/snippet}
+        <span class="sort linkrow wide-sort"><span>Order:</span>{@render orders()}</span>
+        <!-- Round 332 (r260b-region 1, after round 319's fixture index): under 900 px the order's links, each 44 px tall,
+             took three lines and put a region's first plant below the first screen; there the order is one line that opens. -->
+        <details class="sortd"><summary>Order: <b>{orderNow}</b></summary><span class="sort-in linkrow">{@render orders()}</span></details>
       {/if}
       <span class="acts">
         <PinButton state={pinState} />
@@ -355,8 +367,16 @@
   /* Round 241 (REVIEW-2's 88, axe link-in-text-block): the order's links stand in a line of words, so they are underlined as
      running text's are; the current one is not a link to follow, ink and bold. The "Whole country:" line is no longer plain for
      the same reason. */
-  .sort a { text-decoration: underline; text-decoration-color: currentColor; text-decoration-thickness: 1px; text-underline-offset: 2px; }
-  .sort a[aria-current] { font-weight: 600; color: var(--ink); text-decoration: none; }
+  /* Round 332: the order as one line that opens, under 900 px (below); drawn as the site's other one-line folds are
+     (theme.css, details.why): the arrow drawn and not said, turned when open. */
+  .sortd { display: none; }
+  .sortd > summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; }
+  .sortd > summary::-webkit-details-marker { display: none; }
+  .sortd > summary::before { content: '›'; content: '›' / ''; display: inline-block; transition: transform 0.15s; }
+  .sortd[open] > summary::before { transform: rotate(90deg); }
+  .sortd > summary b { font-weight: 600; color: var(--ink); }
+  :is(.sort, .sort-in) a { text-decoration: underline; text-decoration-color: currentColor; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  :is(.sort, .sort-in) a[aria-current] { font-weight: 600; color: var(--ink); text-decoration: none; }
   .acts { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-left: auto; }
   .tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 18px 16px; }
   .tiles li { min-width: 0; }
@@ -402,6 +422,9 @@
     /* The count and the view's switch held at the top as the results scroll (C9); the switch is in the bar, not the tools. */
     .views.pv { display: flex; }
     .views.wide-only { display: none; }
+    .sort.wide-sort { display: none; }
+    .sortd { display: block; flex-basis: 100%; }
+    .sortd > summary { min-height: 44px; }
     .views.pv a { min-height: 44px; display: inline-flex; align-items: center; }
     .filters { min-height: 44px; padding: 0 14px; border: 1px solid var(--edge, var(--field-edge)); border-radius: var(--r-ctl); background: var(--field, var(--bg)); color: var(--ink); font: inherit; }
     .rail { display: none; padding: 8px 0 16px; border-bottom: 1px solid var(--ink); }

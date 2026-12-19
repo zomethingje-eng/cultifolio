@@ -76,8 +76,8 @@ for (const width of [320, 390]) {
       if (width === 390) expect((await el.boundingBox())!.height).toBeLessThan(180);
     }
     await at(page, width, '/browse?view=list');
-    const order = page.locator('.sort');
-    if (await order.count()) expect(await order.innerText()).not.toContain('·');
+    const order = page.locator('.bv .sort:visible, .bv details.sortd:visible').first(); // round 332: under 900 px the order is a fold
+    if (await order.count()) expect(await order.textContent()).not.toContain('·');
   });
 }
 
