@@ -382,7 +382,12 @@
   .short { display: none; }
   .panels { margin-top: 10px; }
   .sixpanel > summary { font-size: var(--fs-sm); color: var(--link); cursor: pointer; padding: 4px 0; }
-  :global(html[data-ready]) .sixpanel > summary { display: none; }
+  /* Round 332: hidden from the first paint wherever the page's script runs (app.html's first line marks html[data-js]), not
+     at its start: on a phone the six summaries stood 264 px tall until the page was ready, then went, and everything under
+     them moved up. With no script they stay, each opening its panel. Before the start, a figure's name followed lands on
+     its panel (#six-cold), whose summary is then shown, as before; once started, the panel opens itself (onMount). */
+  :global(html[data-js]) .sixpanel > summary, :global(html[data-ready]) .sixpanel > summary { display: none; } /* data-ready: should the first line fail before it marks */
+  :global(html[data-js]:not([data-ready])) .sixpanel:target > summary { display: block; }
   .sixpanel[open] { background: var(--card-bg); border-radius: var(--r-card); box-shadow: var(--card-sh); border-left: 3px solid var(--mc); padding: 14px 18px; margin: 0 0 4px; }
   .pbody { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: flex-start; }
   .plines { flex: 1 1 min(100%, 26rem); min-width: 0; }
