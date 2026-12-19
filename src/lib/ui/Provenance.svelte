@@ -4,8 +4,12 @@
   import { readerWords } from '$lib/ui/ref/words';
   import { unitJoin } from '$lib/ui/ref/src-words';
   import { changedSince } from '$core/dates';
+  import { sampleWords, withSampleWords } from '$lib/ui/ref/sample-words';
   // What it reads of the record, and the count of the datasets its open records came from: the species page carries the count, not the list (round seventy-seven).
-  let { dossier, datasets }: { dossier: Pick<Dossier, 'upstream' | 'built'> & Partial<Pick<Dossier, 'photos' | 'climate' | 'distribution' | 'changed'>>; datasets: number } = $props();
+  let { dossier, datasets }: { dossier: Pick<Dossier, 'upstream' | 'built'> & Partial<Pick<Dossier, 'photos' | 'climate' | 'distribution' | 'changed' | 'ids'>> & { occurrences?: Partial<Pick<Dossier['occurrences'], 'sample' | 'keys'>> }; datasets: number } = $props();
+  // Round 344 (reply 52, 14c; rule 2): the download's citation says how many of the page's records there it read, where
+  // the download holds more than a build reads of one key (`sample-words.ts`).
+  const sampled = $derived(sampleWords(dossier.occurrences?.sample, dossier.ids?.gbif, !!dossier.occurrences?.keys?.some((k) => k.from === 'download')));
   // Each row as the page shows it: a source read and set aside is "answered", never "nothing to report" (round eighty-five; A8, S8).
   const rows = $derived(Object.entries(dossier.upstream).map(([src, u]) => [src, registerRow(src, u, dossier)] as const));
   // "refused" for a refusal, as the photographs' line and the footer say it, never "did not answer"; each row named in
@@ -15,7 +19,7 @@
   // In a reader's words: no file of the repository, and a merged page's key said as that (round eighty-four; A6e).
   // The row's status word is its pill; the detail does not say it again (round eighty-five; round eighty-six, S15: `registerDetail`).
   const detail = (src: string, d: string | undefined) => { const t = detailAsStored(src, d); return t ? unitJoin(t) : t; }; // round 248: "6.5 °C/km" joined
-  const detailAsStored = (src: string, d: string | undefined) => registerDetail(dossier.upstream[src] ? registerRow(src, dossier.upstream[src]!, dossier).status : '', readerWords([src === 'climate' ? climateDetail(d, dossier.upstream) : d, foundNotShown(src, registerRow(src, dossier.upstream[src]!, dossier), dossier)].filter(Boolean).join('; ')));
+  const detailAsStored = (src: string, d: string | undefined) => registerDetail(dossier.upstream[src] ? registerRow(src, dossier.upstream[src]!, dossier).status : '', readerWords([src === 'climate' ? climateDetail(d, dossier.upstream) : src === 'gbif.occurrences' ? withSampleWords(d, sampled) : d, foundNotShown(src, registerRow(src, dossier.upstream[src]!, dossier), dossier)].filter(Boolean).join('; ')));
   // Two answers where one is taken is a settled answer, not a failure: no warning tone (round sixty-nine; triage-68 M8).
   const tone = (s: string) => (s === 'ok' ? 'ok' : s === 'none' || s === 'skipped' || s === 'ambiguous' ? '' : 'warn');
 </script>

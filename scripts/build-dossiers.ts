@@ -111,6 +111,9 @@
  *                                                                # its revision read in the same request, twenty titles a request (round eighty-six; its
  *                                                                # round-eighty-five name, --fill summary-revisions, runs it too); --dry-run prints each
  *                                                                # summary that would change and why (brackets, parentheticals, other) and writes nothing
+ *   npx tsx scripts/build-dossiers.ts --fill sample --bulk bulk [--dry-run]
+ *                                                                # round 344: occurrences.sample, the keys a page read from the download whose records
+ *                                                                # there exceed 2,000, with the download's count; offline, no cache; no index (--index after)
  *   npx tsx scripts/build-dossiers.ts --fill cultigens --bulk bulk [--dry-run]
  *                                                                # round eighty-six (review D's D1): every page Kew lists only as a cultigen says so and
  *                                                                # reads no habitat climate; offline, from wcvp_names.csv
@@ -278,6 +281,8 @@ import { batchSources, BATCH_CHUNK } from '../src/lib/dossier/batch';
 import { kewRowsFetcher, type SameTypeName } from '../src/lib/dossier/kew-rows';
 import { loadKewRows } from './kew-rows-load';
 import { nearestByClimate } from '../src/lib/core/near';
+import { sampleFillOf, withSample, type SamplePage, type SampleFillWhy } from '../src/lib/dossier/sample';
+import { OCC_SAMPLE_CAP } from '../src/lib/dossier/bulk';
 import { loadWcvp, loadOccurrences, wantedKeys, downloadShortOf, addCreated, mediaDownloadOf, loadFloweringDownload } from './bulk-load';
 import { answerStore } from './api-answers-store';
 import { keptAnswers, answerLine, type AnswerStats } from '../src/lib/dossier/api-answers';
@@ -2626,6 +2631,48 @@ async function fillGbifPhotos(): Promise<void> {
 }
 
 /**
+ * `--fill sample` (round 344; `src/lib/dossier/sample.ts`): each page on disk read from the download in `--bulk` given
+ * `occurrences.sample`, the keys it read from the download whose records there exceed what a build reads of one key
+ * (`OCC_SAMPLE_CAP`), each with the download's count, as a build now writes it. The download is read as a build reads it
+ * (the same wanted keys, the same keys filed under others), for its counts alone; no cache is read or written, nothing is
+ * asked of any server. Only `occurrences.sample` is written, and only where it differs; with `--dry-run` nothing is. No
+ * index: `--index` after, as the corpus plan does. A download in several parts has no count of distinct records, and
+ * the fill refuses it.
+ */
+async function fillSample(): Promise<void> {
+  if (!bulkDir || upload || args.includes('--walk')) { console.error('--fill sample needs --bulk <dir> holding the download the pages cite, and takes no --upload or --walk (its plan uploads after --index)'); process.exitCode = 2; return; }
+  const write = !args.includes('--dry-run');
+  const dir = `${outDir}/s/v${DOSSIER_V}`;
+  const files = existsSync(dir) ? readdirSync(dir).filter((f) => DOSSIER_FILE.test(f)) : [];
+  type D = SamplePage & { name?: { scientific?: string } };
+  // The keys the pages read from the download: each page's own key and its other keys read from it.
+  const wanted = new Set<number>();
+  for (const file of files) {
+    const d = JSON.parse(readFileSync(`${dir}/${file}`, 'utf8')) as D;
+    if (d.ids?.gbif != null) wanted.add(d.ids.gbif);
+    for (const k of d.occurrences?.keys ?? []) if (k.from === 'download') wanted.add(k.key);
+  }
+  console.log(`${files.length} dossiers on disk, ${wanted.size} GBIF keys; counting their records in ${bulkDir} (no cache read or written)…`);
+  const loaded = await loadOccurrences(bulkDir, 1, wanted, withKeysUnder(infraKeys), { cache: 'off' });
+  if (!loaded) { console.error(`  no download in ${bulkDir}`); process.exitCode = 2; return; }
+  const doi = loaded.occ.doi;
+  if (!doi || !loaded.occ.countsDistinct) { console.error(`  the download in ${bulkDir} ${doi ? 'is in several parts, which can hold a record twice: no count of distinct records' : 'names no DOI'}; nothing written`); process.exitCode = 2; return; }
+  const counts = new Map<SampleFillWhy, number>();
+  const named: string[] = [];
+  for (const file of files) {
+    const path = `${dir}/${file}`;
+    const d = JSON.parse(readFileSync(path, 'utf8')) as D;
+    const r = sampleFillOf(d, doi, (k) => loaded.occ.heldOf(k) ?? 0, OCC_SAMPLE_CAP);
+    counts.set(r.why, (counts.get(r.why) ?? 0) + 1);
+    if (/^Aster alpinus$/.test(d.name?.scientific ?? '')) named.push(`  ${d.name?.scientific} (${file}): ${r.why}${r.sample ? `, ${r.sample.keys.map((k) => `${k.n} records under key ${k.key}`).join(', ')}` : ''}`);
+    if (write && (r.why === 'gained' || r.why === 'changed' || r.why === 'removed')) writeAtomic(path, JSON.stringify(withSample(d, r.sample)));
+  }
+  const c = (w: SampleFillWhy) => counts.get(w) ?? 0;
+  console.log(`  --fill sample${write ? '' : ' (dry run: nothing written)'}: ${c('gained')} pages ${write ? 'given' : 'would be given'} a sample, ${c('changed')} ${write ? 'changed' : 'would change'}, ${c('removed')} ${write ? 'had theirs taken away' : 'would lose theirs'}; ${c('same')} already right; ${c('none over')} read from the download with no key over ${OCC_SAMPLE_CAP.toLocaleString('en-GB')} records; ${c('no download')} that cite no download; ${c('other download')} that cite another download than ${doi}`);
+  for (const l of named) console.log(l);
+}
+
+/**
  * The sheets of every species in the index (src/lib/dossier/sheet.ts), filed under the hash bucket of its slug for the
  * count given: one object read a bucket instead of a few hundred (`/api/sheets?b=`; round twelve, 8).
  */
@@ -3098,6 +3145,7 @@ async function main() {
   if (fill === 'openalex') return fillLiterature();
   if (fill === 'inat') return fillPhotos();
   if (fill === 'gbif') return fillGbifPhotos();
+  if (fill === 'sample') return fillSample();
   if (fill === 'gbif-open') return fillOpenGbifPhotos();
   if (fill === 'commons') return fillCommonsPhotos();
   if (fill === 'gbif-licence') return fillGbifLicencePhotos();
@@ -3582,6 +3630,7 @@ async function main() {
       // by it answers with them (round eighty-six, final review M1: a DOUBTFUL one is its own taxon and accepted key, and
       // the download held its records under neither the variety's key nor any key the receiving page reads).
       const withUnder = withKeysUnder(infraKeys);
+      // 2000: the cap --fill sample counts against, OCC_SAMPLE_CAP (round 344); r70b2 reads this line as written.
       const [wcvp, loaded] = await Promise.all([loadWcvp(bulkDir, [...names, ...olderGenera], fixtures ? undefined : scanDossiers().map((e) => e.name)), loadOccurrences(bulkDir, 2000, wanted, withUnder, { cache: args.includes('--no-bulk-cache') ? 'off' : dryRun ? 'read' : 'readwrite' })]);
       if (renew) {
         renewBefore = loaded?.occ.day;

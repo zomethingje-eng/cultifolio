@@ -56,6 +56,7 @@ import { kindNamesOf, type HeldNames } from './photo-kind';
 import type { KewInfra } from './kew-infra';
 import { statementsOfEntity, wikidataNames, wdNamesRecord, wdNamesNoItem, WD_NAMES, type WdNameStatement } from './wikidata-names';
 import { answeredWords } from './api-answers';
+import { sampleOf } from './sample';
 
 /** One species of Kew's file as this route reads it (`scripts/kew-species-load.ts` gives it). */
 export interface KewSpecies {
@@ -350,7 +351,9 @@ export async function buildKewDossier(k: KewSpecies, o: KewBuildOptions): Promis
       datasets: [...r.datasets.entries()].map(([key, d]) => ({ key, ...(d.title ? { title: d.title } : {}), licence: d.licence, n: d.n })),
       // The in-range records GBIF's search API gave, by dataset (round eighty-seven), where this build read the records.
       ...(occ.status === 'ok' || occ.status === 'none' ? { api: apiDatasetsOf(r.apiDatasets) } : {}),
-      ...(extra.keys.length ? { keys: extra.keys } : {})
+      ...(extra.keys.length ? { keys: extra.keys } : {}),
+      // Round 344 (`sample.ts`): the keys whose records in the download exceed what the page reads of one key.
+      ...(occ.status === 'ok' && sampleOf(extra.held) ? { sample: sampleOf(extra.held) } : {})
     };
     centroid = r.centroid;
     // As a page with a GBIF key reads it (`buildDossier`), its range Kew's own.

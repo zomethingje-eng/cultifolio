@@ -477,6 +477,9 @@ export interface OccPage {
   /** A page answered from a GBIF download's files (`bulkFetcher`; round eighty-six, review D's D5): the download's DOI and the day GBIF made it. */
   downloadDoi?: string;
   downloadDay?: string;
+  /** Round 344: the records the download holds under the key (`OccIndex.heldOf`), of which `downloadCap` at most are served. */
+  downloadHeld?: number;
+  downloadCap?: number;
 }
 
 /**
@@ -491,8 +494,9 @@ export const mediaFileWords = (doi: string | undefined, day: string | undefined)
  * sample is not the one asked for, and a climate read from it would say
  * nothing about what was not fetched.
  */
-export async function occurrences(f: JsonFetcher, key: number, pages = 3, regions: ReadonlyArray<{ s: number; w: number; n: number; e: number }> = []): Promise<FetchResult<GbifOccurrence[]>> {
+export async function occurrences(f: JsonFetcher, key: number, pages = 3, regions: ReadonlyArray<{ s: number; w: number; n: number; e: number }> = []): Promise<FetchResult<GbifOccurrence[]> & { held?: Held }> {
   const out: GbifOccurrence[] = [];
+  let held: Held | undefined;
   const base = `${GBIF}/occurrence/search?taxonKey=${key}&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&limit=300`;
   // Round eighty-five (G; the owner's decision 5, S3): where GBIF holds more records than the pages read, and the native
   // regions are known, the first page is GBIF's first 300 from anywhere, and each of up to `MAX_REGION_PAGES` native
@@ -508,6 +512,7 @@ export async function occurrences(f: JsonFetcher, key: number, pages = 3, region
     const k = otherTaxonomyKey(r.data.results);
     if (k) return foreign(out.length, k);
     out.push(...r.data.results);
+    if (p === 0 && r.data.downloadHeld != null && r.data.downloadCap != null) held = { n: r.data.downloadHeld, cap: r.data.downloadCap };
     if (r.data.endOfRecords) break;
     if (p === 0 && boxes.length && r.data.count > pages * 300) {
       const seen = new Set(out.map((o) => o.key));
@@ -521,8 +526,10 @@ export async function occurrences(f: JsonFetcher, key: number, pages = 3, region
       break;
     }
   }
-  return out.length ? { status: 'ok', data: out } : { status: 'none' };
+  return out.length ? { status: 'ok', data: out, ...(held ? { held } : {}) } : { status: 'none' };
 }
+/** Round 344: the records a GBIF download holds under a key, and the most of them its sample keeps (`OccIndex`). */
+export type Held = { n: number; cap: number };
 /** How many native regions' boxes a page read through GBIF's search asks for records of its own (round eighty-five). */
 export const MAX_REGION_PAGES = 5;
 

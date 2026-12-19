@@ -706,6 +706,8 @@ export interface OccDump {
   withMedia: Array<[number, number]>;
   mediaRank: Array<[number, number]>;
   mediaTaxon: Array<[number, number]>;
+  /** Round 344: each wanted key's records in the download (`OccIndex.heldOf`). Absent in a cache written before it. */
+  held?: Array<[number, number]>;
   mediaBy: Array<[number, Array<[number, number]>]>;
 }
 
@@ -719,9 +721,18 @@ export function recordKeys(o: { speciesKey?: number; taxonKey?: number; accepted
   return [...new Set([o.speciesKey, o.taxonKey, o.acceptedTaxonKey, ...also])].filter((k): k is number => !!k);
 }
 
+/** The most records a build reads of one GBIF key from a download (round eighty-five's sample; round 344 says it on the page). */
+export const OCC_SAMPLE_CAP = 2000;
+
 export class OccIndex {
   private by = new Map<number, Rows>();
   private worst = new Map<number, number>(); // per species, the largest hash still inside the cap (Infinity until full)
+  /**
+   * Round 344 (the reviewer's reply 52, entry 14c): each wanted key's records in the download, every row `add` is given
+   * under it (`recordKeys`), before the cap. One DWCA or SQL part holds a record once, so the count is of distinct GBIF ids;
+   * a download of several parts can hold a record in two, so `heldOf` says nothing for one.
+   */
+  private held = new Map<number, number>();
   private cc = new Strings('countryCode', 0xffff);
   private ds = new Strings('datasetKey');
   private est = new Strings('establishmentMeans', 0xffff);
@@ -796,6 +807,7 @@ export class OccIndex {
     this.addMedia(o);
     for (const k of recordKeys(o, this.under)) {
       if (!this.isWanted(k)) continue;
+      this.held.set(k, (this.held.get(k) ?? 0) + 1);
       if (h >= (this.worst.get(k) ?? Infinity)) continue;
       let rows = this.by.get(k);
       if (!rows) this.by.set(k, (rows = new Rows(8)));
@@ -877,6 +889,24 @@ export class OccIndex {
       this.reorder(rows, Array.from({ length: rows.n }, (_, i) => i).sort((a, b) => f[a * 10 + 1] - f[b * 10 + 1]), rows.n, 0);
     }
   }
+  /**
+   * Round 344: the records the download holds under `key`, as the sample was drawn from them (`add`), or undefined where
+   * that is not known: a download in more than one part, or an index read back from a cache written before round 344.
+   */
+  heldOf(key: number): number | undefined {
+    if (this.parts.length > 1 || !this.heldKnown) return undefined;
+    return this.held.get(key);
+  }
+  /** False for an index read back from a cache that kept no counts. */
+  private heldKnown = true;
+  /** Whether `heldOf` counts distinct records: one part, and counts kept. */
+  get countsDistinct(): boolean {
+    return this.parts.length <= 1 && this.heldKnown;
+  }
+  /** The most records the sample keeps of one key. */
+  get capOf(): number {
+    return this.cap;
+  }
   get(key: number): GbifOccurrence[] | undefined {
     const rows = this.by.get(key);
     if (!rows) return undefined;
@@ -925,7 +955,8 @@ export class OccIndex {
       withMedia: [...this.withMedia],
       mediaRank: [...this.mediaRank],
       mediaTaxon: [...this.mediaTaxon],
-      mediaBy: [...this.mediaBy]
+      mediaBy: [...this.mediaBy],
+      held: [...this.held]
     };
   }
   /** The index read back from the cache: what `dump` wrote, nothing derived again. `rowsOf` gives each key's bytes. */
@@ -955,6 +986,8 @@ export class OccIndex {
     for (const [a, b] of d.mediaRank) x.mediaRank.set(a, b);
     for (const [a, b] of d.mediaTaxon) x.mediaTaxon.set(a, b);
     for (const [a, b] of d.mediaBy) x.mediaBy.set(a, b.map((y) => [y[0], y[1]] as [number, number]));
+    if (d.held) for (const [a, b] of d.held) x.held.set(a, b);
+    else x.heldKnown = false;
     return x;
   }
   get species(): number {
@@ -1253,7 +1286,9 @@ export function bulkFetcher(base: JsonFetcher, src: BulkSources, stats: BulkStat
       const rows = src.occ.get(key);
       if (rows) {
         stats.occ++;
-        const page: OccPage = { results: rows, endOfRecords: true, count: rows.length };
+        // Round 344: how many records the download holds under the key, where that is known, and the cap the sample keeps.
+        const held = src.occ.heldOf(key);
+        const page: OccPage = { results: rows, endOfRecords: true, count: rows.length, ...(held != null ? { downloadHeld: held, downloadCap: src.occ.capOf } : {}) };
         return { status: 'ok', data: page as unknown as T };
       }
     }

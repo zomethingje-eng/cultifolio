@@ -110,6 +110,15 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 344,
+    date: '2026-12-19',
+    reader: "A species page whose GBIF download holds more of its records than it reads now says it read at most 2,000 of them.",
+    lines: [
+      'Its record names the download and how many of the plant\'s records it holds, and says the 2,000 were chosen the same way for every page.',
+      'Until now nothing on such a page said that its map and its figures rest on part of its records.'
+    ]
+  },
+  {
     n: 339,
     date: '2026-12-19',
     reader: "Before the page's scripts start, or with scripts off, a letter followed in the front page's list stays at its heading when fonts arrive.",

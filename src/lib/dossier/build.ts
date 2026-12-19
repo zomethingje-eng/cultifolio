@@ -43,6 +43,7 @@ import { countryOf, placeWords } from '../core/place-words';
 import { extraWhy, type ExtraKey } from './extra-keys';
 import { institutionWords, type InstitutionKind, type PlaceIndex } from './clean';
 import { answeredWords } from './api-answers';
+import { sampleOf } from './sample';
 import { isCoarse, coarseRegionOf } from '../core/coarse';
 
 /**
@@ -579,6 +580,8 @@ export async function buildDossier(nameOrKey: string | number, o: BuildOptions):
   // occurrence source not answering, and the build before's records stand (`gbif.occurrences` refused).
   const extra = await extraOccurrences(f, own, extraList, boxes);
   const occ = extra.occ;
+  // Round 344 (`sample.ts`): the page's own key and its other keys, each with its records in the download where known.
+  const sample = occ.status === 'ok' ? sampleOf([{ key, held: asked.status === 'ok' ? asked.held : undefined }, ...extra.held]) : undefined;
   mark('gbif.occurrences', occ);
   // Records from a GBIF download are cited by its DOI; records from the search API by the API.
   if (occ.status === 'ok' || (occ.status === 'none' && extra.keys.length)) {
@@ -1004,7 +1007,9 @@ export async function buildDossier(nameOrKey: string | number, o: BuildOptions):
       datasets: [...datasets.entries()].map(([k, d]) => ({ key: k, title: u(d.title), licence: d.licence, n: d.n })),
       // Where the records were read by this build (round eighty-seven): which of those in range came through the API.
       ...(occ.status === 'ok' || occ.status === 'none' ? { api: apiDatasetsOf(apiDatasets) } : {}),
-      ...(extra.keys.length ? { keys: extra.keys } : {})
+      ...(extra.keys.length ? { keys: extra.keys } : {}),
+      // Round 344: the keys whose records in the download exceed what the page reads of one key, with their counts.
+      ...(sample ? { sample } : {})
     },
     centroid,
     climate,
@@ -1343,15 +1348,18 @@ export const extraKeyWords = (k: ExtraKeyRead) => `${k.n} record${k.n === 1 ? ''
  * under another the page reads gives some records twice). Any key that did not answer makes the whole answer that
  * key's refusal, failure or skip: the sample is not the one asked for.
  */
-export async function extraOccurrences(f: JsonFetcher, own: FetchResult<gbif.GbifOccurrence[]>, list: readonly ExtraKey[], boxes: ReadonlyArray<{ s: number; w: number; n: number; e: number }> = []): Promise<{ occ: FetchResult<gbif.GbifOccurrence[]>; keys: ExtraKeyRead[] }> {
-  if (!list.length || (own.status !== 'ok' && own.status !== 'none')) return { occ: own, keys: [] };
+export async function extraOccurrences(f: JsonFetcher, own: FetchResult<gbif.GbifOccurrence[]>, list: readonly ExtraKey[], boxes: ReadonlyArray<{ s: number; w: number; n: number; e: number }> = []): Promise<{ occ: FetchResult<gbif.GbifOccurrence[]>; keys: ExtraKeyRead[]; held: Array<{ key: number; held?: gbif.Held }> }> {
+  if (!list.length || (own.status !== 'ok' && own.status !== 'none')) return { occ: own, keys: [], held: [] };
+  // Round 344: each key's records in the download, where it was read from one (`sample.ts`).
+  const held: Array<{ key: number; held?: gbif.Held }> = [];
   const rows = own.status === 'ok' ? [...own.data] : [];
   const seen = new Set(rows.map((r) => r.key));
   const keys: ExtraKeyRead[] = [];
   for (const x of list) {
     // Sampled as the page's own key is (the merge, round eighty-five; decision 5): region by region where GBIF's search holds more.
     const r = await gbif.occurrences(f, x.key, 3, boxes);
-    if (r.status !== 'ok' && r.status !== 'none') return { occ: { status: r.status, detail: `GBIF's key ${x.key} (${x.label}), whose records this page reads too: ${r.detail}` }, keys: [] };
+    if (r.status !== 'ok' && r.status !== 'none') return { occ: { status: r.status, detail: `GBIF's key ${x.key} (${x.label}), whose records this page reads too: ${r.detail}` }, keys: [], held: [] };
+    if (r.held) held.push({ key: x.key, held: r.held });
     const fresh = r.status === 'ok' ? r.data.filter((g) => !seen.has(g.key)) : [];
     const got = fresh.filter((g) => read(x, g.taxonKey));
     for (const g of got) { seen.add(g.key); rows.push(g); }
@@ -1361,7 +1369,7 @@ export async function extraOccurrences(f: JsonFetcher, own: FetchResult<gbif.Gbi
     const left = x.except?.length ? { keys: [...x.except], n: out.length - unnamed, ...(unnamed ? { unnamed } : {}) } : undefined;
     keys.push({ key: x.key, name: x.label, kew: extraWhy(x), n: got.length, from: r.status === 'ok' && r.data.some((g) => g.downloadDoi) ? 'download' : 'api', ...(x.merged ? { slug: x.merged } : {}), ...(left ? { left } : {}), ...(x.how === 'hand' ? { hand: true } : {}) });
   }
-  return { occ: rows.length ? { status: 'ok', data: rows } : { status: 'none' }, keys };
+  return { occ: rows.length ? { status: 'ok', data: rows } : { status: 'none' }, keys, held };
 }
 
 /** The photographs of the page's other keys after its own key's (round seventy-three); a key not answering is said, as the records are. */
