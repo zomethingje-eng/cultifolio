@@ -54,11 +54,10 @@ A reader on a slow connection with scripts off, or one following a letter before
 ## The test
 
 **tests/e2e/r339a-letter-anchor.spec.ts**
-1. **r339a 1 (Chromium; r208b 8's own engine).** Scripts off at 1,280 px, with the photographs refused and the fonts held by a route. After the jump to W and one wheel notch (which ends the browser's re-aiming, as the load event did in the gate's runs), the fonts are let through. The heading must stay within 1 px.
-   - On main it failed 5 of 5, every run the same: 81.1 px before the fonts, 59.3 px with them.
-   - On the round it passed 5 of 5.
-   - The first form waited on the load event. With the font held, Chromium never fires it, so one run in three timed out. It now waits for the HTML only.
-   - In Firefox a font held by a route and then let through never settles `document.fonts`: the test timed out 5 of 5 there. Safari's engine has no scroll anchoring. So it is marked `chromiumOnly` with that reason (r63h).
+1. **r339a 1 (every engine with scroll anchoring).** Scripts off at 1,280 px, with the photographs refused. Once the page has loaded (the browser no longer re-aims its jump) and W's heading is still for two reads in a row, the lead's link line above the rows is made 22 px taller, the change the font swap made. The heading must stay within 1 px.
+   - This is its third form (after the second gate, below). The first two held the fonts by a route and ended the re-aiming with a wheel notch; on GitHub's runner the notch's scroll landed after the test's read. The fault is the line growing above the rows, so the test grows it directly: no fonts held, no wheel, and it runs in Firefox too.
+   - It does not wait on `document.fonts.ready`: in Firefox with scripts off that never settles, and the test timed out on it 10 of 10.
+   - An engine with no scroll anchoring skips it (the test asks `CSS.supports('overflow-anchor', 'none')`). Playwright's WebKit has it, and the test runs there.
 2. **r339a 2 (@phone).** Once started, the rows have anchoring off, for the script's own fill. Skipped where the engine has no scroll anchoring.
 
 ## Checks
@@ -101,3 +100,24 @@ The GitHub gate was not a pass. In the chromium shard 2 of 4:
     changes.
   - Twenty runs under load passed on each side: main 20 of 20, the round 20 of 20.
   - It is a GATE-FAILURES row (LOAD?, one sighting).
+
+## The second gate (990a979d, 19 December)
+
+- **r339a 1 failed on its first try and passed on its retry,** with the same figures as the first gate (120.9 px, then 80.7):
+  the wheel's scroll again landed after the test's read. Waiting for the scroll was not enough on the runner.
+- **The test's third form** (above, under The test) grows the lead's line directly, which is the fault itself without the
+  timing: no fonts held and no wheel, so it runs in every engine with scroll anchoring. The coordinator agreed to it.
+- **Firefox holds the heading.** The rewrite's first run on the round timed out in Firefox 10 of 10, on a wait for
+  `document.fonts.ready`, which never settles there with scripts off. A probe with no such wait read W at 121.2 px before
+  the line grew and 121.2 px after it; the wait is gone from the test.
+- **On main's build** (7af9da76), the third form failed 15 of 15, every run the 22 px move:
+  - Chromium 5 of 5, 121.05 px before the change and 143.05 px after it;
+  - WebKit 5 of 5, 121.12 px, then 143.12;
+  - Firefox 5 of 5, once 121.34 px, then 143.34, and four times 99.34 px, then 121.34.
+- **On the round:** r339a in Chromium, Firefox, WebKit, phone and phone-webkit, 10 runs each, no retries: 80 passed,
+  none skipped.
+- **Under load:** r339a 1 twenty times in Chromium beside r208b's eight tests at 2 workers, no retries: 200 passed.
+- **The reader line** is now the reviewer's (reply 51, entry 13), 24 words by its count: before the page's scripts start, or with
+  scripts off, the rows keep the browser's scroll anchoring (`.rows.own` turns it off only once the page has started),
+  which is what holds the heading. The /changes lines under it stand.
+- A second GATE-FAILURES sighting of r339a 1 (TEST) is in its row.
