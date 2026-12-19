@@ -80,6 +80,9 @@ test('r273b 1: Growers reads first once a report is live @phone', chromiumOnly(P
 
 test('r273b 2: on a phone the magnifier opens a search sheet on the page; Search goes to the results; Escape puts the page back @phone-only', async ({ page }) => {
   await page.goto('/browse'); await ready(page);
+  // Round 341: tapped before the collection opens, WebKit sent the release to a page link under the sticky bar while
+  // /browse drew the collection's late parts, and the magnifier took no click (an engine fault; docs/REVIEW-ROUND-341.md).
+  await page.locator('html[data-collection=open]').waitFor({ state: 'attached', timeout: 20_000 });
   await page.evaluate(() => window.scrollTo(0, 300));
   const y = await page.evaluate(() => window.scrollY);
   const mag = page.locator('#topbar .iconbtn.searchicon');
