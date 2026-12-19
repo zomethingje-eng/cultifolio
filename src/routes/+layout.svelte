@@ -719,7 +719,7 @@
          plants: it takes the cursor there, so the search is on the first screen under the lead (round eighty-seven). -->
     <a class="site-search site-search-box tobox" href="#search" onclick={(e) => { const box = document.querySelector<HTMLInputElement>('main .toolrow .searchbar, main .frontsearch input'); if (box) { e.preventDefault(); box.scrollIntoView({ block: 'center' }); box.focus({ preventScroll: true }); } }}><span class="ph">{SEARCH_PLACEHOLDER}</span><kbd aria-hidden="true">/</kbd></a>
   {/if}
-  <!-- Round 337: its press takes no focus where it opens the sheet: WebKit scrolled the page 48 px on it, before the click, and a tap so pressed sometimes opened no sheet. -->
+  <!-- Round 337: its press takes no focus where it opens the sheet: WebKit scrolled the page 48 px on it, before the click. -->
   <a class="iconbtn searchicon" href="/#search" aria-label="Search the reference" onmousedown={(e) => { if (!ownSearch && barBox()) e.preventDefault(); }} onclick={(e) => { const box = document.querySelector<HTMLInputElement>('main .toolrow .searchbar, main .frontsearch input'); if (box) { e.preventDefault(); box.scrollIntoView({ block: 'center' }); box.focus(); } else if (!ownSearch && barBox()) { e.preventDefault(); void openBarSearch(); } }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg></a>
   <!-- The places, from every page, in the bar that is always there; the phone has them in the tab bar instead. The
        current one says so to a screen reader, not only in colour (round fifty-eight; the accessibility review). -->
