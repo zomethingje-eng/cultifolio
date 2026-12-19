@@ -4,6 +4,11 @@
    * The round records as a changelog (round eighty-seven; plan D6): each round's date, a few plain lines of what changed
    * for a reader, and a link to its full record, newest first. The lines are `$lib/changes/rounds`, written from the
    * records; the front page's "Changed lately" reads the same list (`changedLately`).
+   *
+   * Round 342 (the reviewer's reply 52): each round's reader sentence (`reader`, the one plain sentence the front page's
+   * "Changed lately" and the Atom entry's title read) stands under its heading, before its lines. No version of this page
+   * had drawn it, though the round files said it did; without it the lines lost their subject ("a slow font could move
+   * the letter up…": which letter).
    */
   import PageHead from '$lib/ui/PageHead.svelte';
   import AboutNav from '../about/AboutNav.svelte';
@@ -22,6 +27,7 @@
   {#each ROUNDS as r (r.n)}
     <section id="round-{r.n}" aria-labelledby="round-{r.n}-h">
       <h2 id="round-{r.n}-h"><span class="n">Round {r.n}</span> <time datetime={r.date}>{dayText(r.date)}</time></h2>
+      <p class="reader">{r.reader}</p>
       <ul>
         {#each r.lines as line, i (i)}<li>{line}</li>{/each}
       </ul>
@@ -37,6 +43,7 @@
   section:first-child { border-top: 1px solid var(--ink); }
   h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 0 0 6px; font-family: var(--serif); font-size: var(--fs-lg); font-weight: 400; }
   h2 time { font-size: var(--fs-md); font-weight: 400; color: var(--mut, var(--ink3)); font-variant-numeric: tabular-nums lining-nums; }
+  .reader { margin: 0 0 6px; line-height: 1.5; }
   ul { margin: 0 0 6px; padding-left: 1.1rem; }
   li { margin: 4px 0; line-height: 1.5; }
   .rec { margin: 4px 0 10px; font-size: var(--fs-md); }

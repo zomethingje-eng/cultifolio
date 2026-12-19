@@ -28,7 +28,8 @@ export interface Round {
   lines: readonly string[];
   /**
    * The round in one plain sentence, for someone who has never seen the site (round 102; the launch review): what a reader
-   * now sees differently. The front page's "Changed lately" shows the newest three; /changes keeps every line.
+   * now sees differently. The front page's "Changed lately" shows the newest three; /changes draws each under its round's
+   * heading, before the lines (round 342: until then only the front page and the Atom entry's title read it).
    */
   reader: string;
 }
@@ -109,6 +110,15 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 }
 
 export const ROUNDS: readonly Round[] = [
+  {
+    n: 342,
+    date: '2026-12-19',
+    reader: 'The Changes page now gives each round its one plain sentence under its heading, as the front page and the feed already did.',
+    lines: [
+      'Until now the sentence was on the front page and in the feed\'s titles alone, so a round\'s lines on Changes could leave unsaid what they were about.',
+      'The sentence is the same one the feed titles each round with.'
+    ]
+  },
   {
     n: 339,
     date: '2026-12-19',
