@@ -866,6 +866,10 @@
   /* Sync's and Add's names beside the sign from 901 px (round 105); under it the sign alone, its name the label's. */
   .iconbtn .iw { display: none; }
   @media (min-width: 901px) { .iconbtn .iw { display: inline; margin-left: 5px; font-size: var(--fs-md); } .iconbtn.sync, .iconbtn.addbtn { padding-inline: 8px 10px; } }
+  /* Round 332 (item 4 of its list): on a plant's page the back arrow and the crumb crowd the bar, and Sync and Add shrank
+     to make room (Add 59 to 41 px at 1280), so Add moved 18 px as the collection opened. They keep their width; the crumb
+     and the search box, which can, give way. More is already flex: none. */
+  #topbar .iconbtn.sync, #topbar .iconbtn.addbtn { flex: none; }
   .iconbtn.sync.err { color: var(--bad); }
   .iconbtn.sync .syncmark { display: inline-grid; place-items: center; width: 14px; height: 14px; margin-left: 2px; border-radius: 50%; background: var(--bad); color: var(--bg); font-size: 11px; font-weight: 700; line-height: 1; }
   @keyframes spin { to { transform: rotate(360deg); } }
