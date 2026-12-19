@@ -82,6 +82,22 @@ scripts/bulk-fetch.ts and scripts/read-keys.ts are at the top of scripts/, so th
 
 No file added: no app file is changed.
 
+## The first gate
+
+Pushed as db0727a7 on 18 December 2026 at 23:37 UTC (6:37 pm Eastern). The GitHub gate (run 50411786350) was not a strict pass: every job passed but phone-webkit 1/2, where r273b 2 (the search sheet on /browse) timed out on its first try at 23:42 UTC and passed on its retry. Round 335 changes no page. The cause, found on the PC on 19 December (docs/GATE-FAILURES.md's row): when the sheet opens, WebKit scrolls the page 48 px to the focused field 25 to 225 ms after the field takes the cursor, a fault in the sheet on main that round 337 mends. The gate's own failure, a second tap that opened no sheet, never appeared in a logged run: it is likely the same scroll (the tap landing where the magnifier was) but that is not shown, so the next sighting is read against it. This round is gated again as it stands, with this section and that row as its only change.
+
+## Round 337's brief
+
+Round 337 comes after the list cards round (324 to 326). What it mends: on a phone in WebKit, opening the top bar's search sheet on /browse scrolls the page under it. Round 273 made `openBarSearch` (src/routes/+layout.svelte) focus the field with `preventScroll`, which holds the page in the first frames; WebKit then scrolls to the focused field anyway, later.
+
+The figures, on db0727a7's build on the PC, phone-webkit, 19 December 2026:
+- r273b 2 at two workers: 20 of 20 passed.
+- r273b 2 at six WebKit workers: 14 of 60 failed, 13 with the page at 252 px when the sheet opened (the test scrolls to 300), 1 with the first tap opening no sheet.
+- A probe of r273b 2's steps logging the page from its start (an init script: clicks, focus, scrolls, the body's size, the sheet's class): 60 runs at six workers, 5 failed, all with the page at 252. In each: the tap reaches the magnifier and is prevented, the sheet takes `open`, the field takes the cursor at 300 px, and the page scrolls to 252 (48 px) 25, 32, 63, 123 and 225 ms after the focus. The page's height is 2,084 px throughout, so nothing drawn late moved it.
+- A probe with one more page command between the page's readiness and the scroll passed 60 of 60: the timing matters.
+
+What done looks like: its own test fails on main (the page's place, read for a while after the sheet opens, not only at once, in phone-webkit at six workers), and passes after the mend, which holds the reader's place when the sheet opens; r273b 2 is not changed to wait it out. If the gate's dropped second tap is seen again, it is read against this.
+
 ## Checks
 
 On 18 December 2026, each file run alone, no lease, nothing else running:
