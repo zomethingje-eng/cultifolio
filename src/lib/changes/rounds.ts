@@ -156,6 +156,18 @@ export const ROUNDS: readonly Round[] = [
     ]
   },
   {
+    n: 318,
+    date: '2026-12-18',
+    reader: "The growers page, My plants, Today and the phone's top bar hold their room from the start, so nothing moves as your plants arrive.",
+    lines: [
+      'On a phone, the top bar no longer shows More for a moment before the page starts, so the search button stays where it is.',
+      'The growers page holds the room for your growing plants from the first moment, so the form under them no longer jumps when they arrive.',
+      'My plants draws its two columns from the first moment when you keep two plants or more, so Add a plant and the menu stay put.',
+      'Today waits at most 0.6 s for its first list, so the sections under it are drawn where they stay, not pushed down.',
+      'On the compare page, a photograph that fails to load keeps its credit line\'s room, so the rows under it no longer rise.'
+    ]
+  },
+  {
     n: 311,
     date: '2026-12-18',
     reader: 'Every list of species that shows habitat figures now says, in one line, their sources and the days they were read.',
