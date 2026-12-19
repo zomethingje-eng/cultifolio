@@ -120,6 +120,16 @@ export const ROUNDS: readonly Round[] = [
     ]
   },
   {
+    n: 343,
+    date: '2026-12-19',
+    reader: 'A species page\'s rock line now also counts the places it could not read.',
+    lines: [
+      'On the US and European rock maps, the line in "What it grows on" now ends by counting the places whose records are rounded or withheld, which the line cannot read.',
+      'It follows the places on no mapped unit and those outside the map, so you can tell a place the map leaves out from one the line never read.',
+      'No line names fewer rock types to make room for it.'
+    ]
+  },
+  {
     n: 342,
     date: '2026-12-19',
     reader: 'The Changes page now gives each round its one plain sentence under its heading, as the front page and the feed already did.',
