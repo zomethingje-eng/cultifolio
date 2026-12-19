@@ -60,3 +60,26 @@ tests/unit/r344a-sample.test.ts:
 ## For the reviewer (through the coordinator)
 
 ux-handoff\reports\2026-12-19-r344-for-reviewer.md, with *Aster alpinus*'s record at 1,280 and 390 px in 2026-12-19-r344-pics. They were made from its page on disk with the dry run's count added, as a local fixture copy that was removed after. The reviewer rules on the words before the fill runs.
+
+## The sample's rule, reconciled from the code (reply 55)
+
+Two files described the sample differently. The reviewer file said "every distinct grid cell first, then by a hash". The figures file said "by a hash of the record id", and that *Aster alpinus*'s sample missed four exact lower-48 records. Both hold, each in its own case.
+
+The code (`OccIndex.trim` in src/lib/dossier/bulk.ts, round 85, decision 5) gives each record a rank:
+- its record id's hash, if it is the smallest hash in its 0.05° cell (the climate grid's own cell);
+- one more than that for every other record of the cell;
+- two more for a record with no coordinates.
+
+It keeps the 2,000 lowest ranks. `add` admits a newcomer only if its hash beats the current worst rank, which is the same cut made as the file streams.
+
+So up to 2,000 cells, every cell is in the sample, and the rest of the 2,000 are second records chosen by hash. Past 2,000 cells, the sample is the 2,000 cells whose best hash is smallest, one record each. A record alone in its cell is then left out when its hash loses, which is what the figures file saw.
+
+*Aster alpinus* is in the second case. The page's 1,737 cells are the climate's, counted after the page's own rules: the restricted records' placement, records too vague to place, the range test, and the climate's sea and hemisphere drops. They are not the download's.
+
+Its stored sample shows almost no second records: its 1,297 open points lie in 1,292 distinct 0.05° cells. Had its records lain in C cells, C under 2,000, the sample would also hold 2,000 minus C second records, in cells already taken. So its 46,308 records very likely lie in more than 2,000 cells. This is not proof: the 647 restricted records' positions are not stored. The exact count of cells would need a pass over the download, which this round did not make. So one description was not wrong but incomplete: the reviewer file's held only up to 2,000 cells.
+
+Wording: /about/how#sample said "So a sample covers the whole range", which is untrue past 2,000 cells. The sentence now there is the reviewer's, word for word (reply 57). The one first proposed opened with "every distinct cell first", which a reader stopping there takes for the old rule, and said "then more from each cell in turn", a round-robin the code does not do: the extra records come in hash order, from whichever cells they fall in. docs/METHOD.md says the same. /about/formats now says "a sample chosen by grid cell, as /about/how#sample says", with the link kept, since "every distinct cell first" is untrue past 2,000 cells.
+
+## The gate on 00119609
+
+Run 50536341371 failed one job, files 1/1, before any test: the web server did not start, and OpenSSL refused the photograph stand-in's certificate as "illegal padding". The cause is the certificate serial's non-minimal DER, about one start in 256 (scripts/dev/no-internet.mjs). Round 341 found and mended it the same way, live on main as cc06c6d7. This round's own copy of the mend, pushed as 81a07773, gave a strict pass but is dropped. The round is rebased onto cc06c6d7, and the gate of record is the train's.

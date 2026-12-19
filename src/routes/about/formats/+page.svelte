@@ -812,7 +812,7 @@ device.json          the exporting device's settings { site: { lat, lon, name? }
     <li><code>occurrences.rangeRule</code>: the rule of the regions' shapes its records were tested by, named by the round that wrote it. The build's range check lists every page tested by an older rule.</li>
     <li><code>occurrences.admitted</code> (<code>{`{ strict, buffer, coast, island }`}</code>): every record in the range counted by how it was let in, inside a native region's shape, by the buffer, by the coast reach, or on a small island. Since rule r86 the buffer counts a record within 0.02° across a border, let in by its stated country and, where it names a state or province the shapes can match to one of the two regions, by that state. <code>occurrences.edge</code> names the open records the last three took.</li>
     <li><code>climate.admitted</code> counts the climate's cells the same way, and <code>climate.edge</code> gives each cell not strictly inside a native shape, by its middle and why, which the build's range check tests. <code>climate.place</code>: the typical cell's state or province and country.</li>
-    <li>Where GBIF held more records than the build reads, they are a sample chosen by grid cell, every distinct cell first (<a href="/about/how#sample">the rule</a>).</li>
+    <li>Where GBIF held more records than the build reads, they are a sample chosen by grid cell, as <a href="/about/how#sample">/about/how#sample</a> says.</li>
   </ul>
   <h3 id="photo-fields">A photograph's fields</h3>
   <ul class="rules">

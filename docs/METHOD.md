@@ -8,8 +8,10 @@ them. The full rules, with every exception, are on `/about/how` in the app, and 
 
 A record is one GBIF occurrence: a place and a date where someone saw or collected the plant. The build reads up to 2,000
 georeferenced records per species with no flagged geospatial issue. It reads them from a GBIF download, or from GBIF's
-search where the download does not hold the species. Where there are more, it samples by grid cell, one record from each
-distinct 0.05° cell first, so the sample covers the range.
+search where the download does not hold the species. Where there are more, it samples by 0.05° grid cell, the same way for every page: each record is ranked by a hash of its
+GBIF id. Where the records lie in 2,000 cells or fewer, every cell gives one record, and the rest of the 2,000 are further
+records in that hash's order. Where they lie in more, the sample is one record from each of the 2,000 cells whose best
+record ranks first, so a record alone in its cell can be left out (round 344, reply 57).
 
 It then drops, and counts:
 
