@@ -53,14 +53,26 @@ const bar = (page: Page) => page.evaluate(readBar);
 /** The bar at the first frame that has one: the server's page before it starts, or, where the device draws the page (the
  *  grower's pages, no server render), the app's first frame. */
 async function watchFirst(page: Page) {
-  await page.addInitScript(`(() => { const readBar = ${readBar.toString()}; const w = window; w.__r331first = null;
-    const look = () => { if (document.getElementById('topbar')) { w.__r331first = readBar(); return; } requestAnimationFrame(look); };
+  // The first frame that has the whole bar: #main, which follows the bar's </header>, already parsed. Firefox runs frames
+  // while the page is still being parsed, and its first frame with #topbar had the search box and not yet the places
+  // (parsed after it), a bar half read, not one that moved (r331a 1 to 3 in Firefox, 19 December). Such a frame is noted.
+  await page.addInitScript(`(() => { const readBar = ${readBar.toString()}; const w = window; w.__r331first = null; w.__r331partial = 0;
+    const look = () => { if (document.getElementById('topbar')) { if (document.getElementById('main')) { w.__r331first = readBar(); return; } w.__r331partial++; } requestAnimationFrame(look); };
     requestAnimationFrame(look); })()`);
 }
 const close = (a: Bar, b: Bar) => (Object.keys(a) as Array<keyof Bar>).every((k) => (a[k] === null) === (b[k] === null) && (a[k] ?? []).every((v, i) => Math.abs(v - b[k]![i]) <= 1));
 
 async function firstAndRest(page: Page, path: string) {
   await page.goto(path); await ready(page);
+  // The app marks itself ready when it starts, which on a page the device draws can come before the browser's first frame:
+  // WebKit under load on GitHub read no first frame yet at ready (r331a 3, /propagation/s1, 509846cb). So the read waits for
+  // that frame's own record, polled on a timer, not by frames (WebKit can hold frames back: r318b 3).
+  const t0 = Date.now();
+  await page.waitForFunction(() => (window as unknown as { __r331first: Bar | null }).__r331first !== null, undefined, { polling: 50, timeout: 20_000 }).catch(() => undefined);
+  const waited = Date.now() - t0;
+  if (waited > 100) test.info().annotations.push({ type: 'r331a first frame after ready', description: `${path}: ${waited} ms` });
+  const partial = await page.evaluate(() => (window as unknown as { __r331partial: number }).__r331partial);
+  if (partial) test.info().annotations.push({ type: 'r331a frames with the bar half parsed', description: `${path}: ${partial}` });
   const first = await page.evaluate(() => (window as unknown as { __r331first: Bar | null }).__r331first);
   expect(first, `${path}: a bar at the first frame`).not.toBeNull();
   return { first: first!, rest: await bar(page) };
