@@ -101,4 +101,20 @@ All under the lease, on round 331's tree on round 318 (7af9da76, main since 02:4
   - **5:** with scripts off the bar has no trail ("About", "Privacy" expected, nothing found);
   - **6:** "/compare: the last name cut inside its item".
 - **r331a 6 on the committed CSS of 18 December** (the first mend): FAILED on the name's natural width (the species name 1.06 px short); passes on this round's CSS (0 on all three pages).
-- **Still to run before the push:** the pre-push hook (svelte-check and the whole unit suite) on the commit that is pushed.
+- **The push of 509846cb** (07:26 UTC, after the hook refused 70aec346 on r74-spaces: round 318's line said "places"): svelte-check and the whole unit suite passed.
+
+## The branch gate of 509846cb, and what followed
+
+- **Not a pass:** GitHub's gate (run 50459749143) had r331a 3 fail once in phone-webkit and pass on its retry: "/propagation/s1: a bar at the first frame", received null. Every other shard passed.
+- **The cause, in the test:** it read the first frame's record right after `ready()`, which waits for `html[data-ready]`. On a page the device draws, the app can mark itself ready before the browser's first frame, and WebKit under load had not drawn one yet.
+  - The test now waits for that record, polled every 50 ms on a timer (WebKit can hold frames back: r318b 3).
+  - On the PC the first frame came after ready on 81 page loads in 20 repeats in phone-webkit (100 to 300 ms each), 22 in WebKit, 7 in Firefox and 1 in Chromium.
+  - r331a 3, 20 of 20 in phone-webkit at two workers.
+- **Then r331a 1 to 3 failed in Firefox** on the PC, 509846cb's own test as well (9 of 9 each). The first frame's record had the search box at its full 480 px and no places nav.
+  - Firefox runs frames while the page is still being parsed: the bar was half read (the places nav comes after the search box), not moved.
+  - It had passed at 04:00 UTC and in GitHub's Firefox shards, by timing.
+  - The record is now the first frame that has the whole bar (`#main`, which follows `</header>`, parsed). Earlier frames are counted: 6 page loads in Firefox, none in any other engine.
+  - r331a 1 to 3 in Firefox, Chromium, phone and WebKit, twice each: 20 of 20; r331a 3 in phone-webkit 20 of 20 again.
+- **The final test on main's code** (7af9da76's `src` built in this tree, then put back): r331a 3 FAILED in phone-webkit and in Firefox, as it must. At "/about/corrections" the first frame had no Back and no trail and the whole wordmark (102 px); at rest Back, the trail, and the wordmark at 44 px.
+- **docs/GATE-FAILURES.md:** two rows.
+- These mends are a new commit on 509846cb (no amend: its gate is on record), pushed as usual.
