@@ -12,8 +12,8 @@
  * 6. the entries: words where a source gives a line, nothing where it gives none (rule 2: never "none" in words), not
  *    asked (1) where the page has no tally or every record of it was rounded;
  * 8. a map's own name holding < and & is escaped where the row is drawn (round 291's listRowHtml);
- * 7. the four cards: not shown, their files' sizes and checksums; the longest line these rules can write within 360
- *    bytes (`GROUND_TEXT_BYTES`), cut by its list and never by its credit (reply 11, part 4). Reply 11's budget is 600 bytes of markup a row; today's row shape (round 291's,
+ * 7. the four cards: not shown, their files' sizes and checksums; the longest line these rules can write within 430
+ *    bytes (`GROUND_TEXT_BYTES`; 430 from round 343, with the not-read sentence), cut by its list and never by its credit (reply 11, part 4). Reply 11's budget is 600 bytes of markup a row; today's row shape (round 291's,
  *    inline styles) costs 394 to 502 bytes with no text at all, so the budget is met only by the board's classes,
  *    which round 297 and the species page's session give the rows: this holds the part that is this round's.
  *
@@ -64,7 +64,7 @@ describe('r301a 2: places and their rock', () => {
   });
 });
 
-const tally = (by: Array<[number, number]>, notMapped = 0, offMap = 0) => ({ places: by.reduce((a, [, k]) => a + k, 0) + notMapped + offMap, rounded: 0, by, notMapped, offMap });
+const tally = (by: Array<[number, number]>, notMapped = 0, offMap = 0, rounded = 0) => ({ places: by.reduce((a, [, k]) => a + k, 0) + notMapped + offMap, rounded, by, notMapped, offMap });
 
 describe('r301a 3: the rock line', () => {
   it('names three at most over the floor, counts the rest, and says what is not mapped', () => {
@@ -193,9 +193,9 @@ describe('r301a 7: the cards', () => {
   });
   it('write no line over GROUND_TEXT_BYTES on the longest page these rules can draw, cut by the list', () => {
     const names = ['', 'Impure carbonate sedimentary rock', 'Siliciclastic sedimentary rock', 'Unconsolidated deposit', 'Clastic sediment', 'Metamorphic rock of mixed origin', 'Plutonic rock (phaneritic)', 'Coarse-detrital'];
-    const big = tally([[1, 12345], [2, 11234], [3, 10987], [4, 10], [5, 10]], 12345, 12345); // reply 29: both tails, the longest line
+    const big = tally([[1, 12345], [2, 11234], [3, 10987], [4, 10], [5, 10]], 12345, 12345, 12345); // reply 29: both tails, the longest line; round 343: and the not-read sentence
     const plain = rockWords(big, { name: (c) => names[c] })!;
-    const classes = rockWords(tally([[1, 12345], [5, 11234], [2, 10987], [6, 10876], [3, 10765], [7, 10654], [4, 10]], 12345), {
+    const classes = rockWords(tally([[1, 12345], [5, 11234], [2, 10987], [6, 10876], [3, 10765], [7, 10654], [4, 10]], 12345, 0, 12345), {
       name: (c) => names[c],
       group: (c) => [0, 10, 20, 30, 40, 10, 20, 30][c],
       groupName: (g) => ({ 10: 'Carbonate sedimentary rock', 20: 'Clastic sedimentary rock', 30: 'Unconsolidated material', 40: 'Igneous and metamorphic' })[g]!
@@ -204,7 +204,7 @@ describe('r301a 7: the cards', () => {
     const lines: Record<string, string> = { 'soil-temperature': soilLine({ places: 12345, p10: -23.4, p50: -12.3, p90: -1.2 }, 'grid cells'), 'rock-usgs': classes, 'rock-egdi': plain, 'rock-ultramafic': hitWords({ records: 12345, hits: 12000, rounded: 0, outside: 12345 })! };
     for (const c of GROUND_CARDS) expect(Buffer.byteLength(lines[c.id], 'utf8'), `${c.id}: ${lines[c.id]}`).toBeLessThanOrEqual(GROUND_TEXT_BYTES);
     // Cut by the list, never by the credit: the brackets went first, the names after, and the count of the rest says so.
-    expect(classes).toMatch(/^Of its 79,216 places inside the map’s cover: carbonate sedimentary rock under 23,579 .*\d other class(es)? of rock under the rest\. 12,345 lie on no mapped unit\.$/);
+    expect(classes).toMatch(/^Of its 79,216 places inside the map’s cover: carbonate sedimentary rock under 23,579 .*\d other class(es)? of rock under the rest\. 12,345 lie on no mapped unit\. 12,345 more of its places were not read: their points are rounded or withheld\.$/);
   });
 });
 

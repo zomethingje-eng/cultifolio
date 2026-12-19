@@ -34,9 +34,21 @@ export const GROUND_IN_BRACKETS = 2;
  * class named keeps its leading rock (no bracket is cut whole); only then the last class, which joins the rest. The
  * budget holds the longest line that rule makes on any page of the fill of 17 December, plus a margin (r301a 7): 340
  * bytes, on k2919167's USGS line, read by scripts/dev/r301-longest-line.ts; the longest with both rocks in every bracket
- * is 352 (k2469306), so at 360 no page of that fill is cut.
+ * is 352 (k2469306), so at 360 no page of that fill is cut. Round 343 (reply 52; the coordinator's decision A of 19
+ * December; the reviewer's reply 53, b): the line's not-read sentence, in reply 53's words ("1 more of its places was not
+ * read: …"), makes the longest 421 bytes (k2469306), so at 430 no page of that fill is cut by the sentence either; at
+ * 360, 284 USGS lines would have named a class or a bracketed rock fewer, and at 420 k2469306 a bracketed rock.
  */
-export const GROUND_TEXT_BYTES = 360;
+export const GROUND_TEXT_BYTES = 430;
+/**
+ * Round 343 (the reviewer's reply 53, c): the most bytes of markup a mapped-rock row may take as the species page draws
+ * it, a card's row a ceiling, set as the text's limit is: the largest row of the read, plus a margin. A US row costs 338
+ * bytes besides its line (the credit rule 2 asks for: the map's name and link, version, licence, "not the soil"), so
+ * reply 11's 600 is the EGDI row's alone: the US row's largest is 758 bytes (k2469306), its ceiling 800. The EGDI row's
+ * largest is 606 (k300503) with reply 53's words, its ceiling 620 (reply 54: by the same rule, as 600 would have cut a
+ * rock type from k300503 and k2712574). The list build stops on a row over its card's ceiling.
+ */
+export const GROUND_ROW_BYTES: Readonly<Record<string, number>> = { 'rock-usgs': 800, 'rock-egdi': 620 };
 
 /** One in-range record placed to within 10 km (the climate's `forClimate`), with its cell of the climate grid. */
 export interface GroundPoint {
@@ -186,7 +198,9 @@ const over = (k: number, of: number) => k >= GROUND_FLOOR.places && k >= GROUND_
  * The value of the mapped-rock line (reply 11, part 2; reply 29, a and b): "Of its 205 places inside the map’s cover:
  * shale under 52; dolostone under 38; limestone under 37. 23 other rock types under the rest." then, where they apply,
  * "4 lie on no mapped unit." (water, a gap inside the cover) and "9 more of its places lie outside the cover.", so a
- * reader can tell a place the map leaves out from a hole in it. Semicolons between classes, as the USGS names carry
+ * reader can tell a place the map leaves out from a hole in it; then, round 343 (replies 52 and 53), "313 more of its
+ * places were not read: their points are rounded or withheld." (or "1 more of its places was not read: its point is
+ * rounded or withheld."). Semicolons between classes, as the USGS names carry
  * commas of their own. Where the map gives a broader class, the class is named with its leading rock types in brackets.
  * Null where fewer than three places lie on a mapped unit: no line, as round 277 draws none below three.
  */
@@ -194,7 +208,10 @@ export function rockWords(t: RockTally, map: Omit<RockMap, 'at'>, places = 'plac
   const on = t.by.reduce((a, [, k]) => a + k, 0);
   if (on < 3) return null;
   const inside = on + t.notMapped;
-  const tail = (t.notMapped ? ` ${t.notMapped.toLocaleString('en-GB')} ${lie(t.notMapped)} on no mapped unit.` : '') + (t.offMap ? ` ${t.offMap.toLocaleString('en-GB')} more of its ${places} ${lie(t.offMap)} outside the cover.` : '');
+  // Round 343 (replies 52 and 53, the words matched to the cover's): the places whose every record is rounded or withheld, counted by rockTally and not read, said
+  // last, so that the line's counts add up to the page's places.
+  const unread = t.rounded === 1 ? ` 1 more of its ${places} was not read: its point is rounded or withheld.` : t.rounded > 1 ? ` ${t.rounded.toLocaleString('en-GB')} more of its ${places} were not read: their points are rounded or withheld.` : '';
+  const tail = (t.notMapped ? ` ${t.notMapped.toLocaleString('en-GB')} ${lie(t.notMapped)} on no mapped unit.` : '') + (t.offMap ? ` ${t.offMap.toLocaleString('en-GB')} more of its ${places} ${lie(t.offMap)} outside the cover.` : '') + unread;
   const opening = `Of its ${count(inside, places)} inside the map’s cover:`;
   const grouped = !!(map.group && map.groupName);
   if (!grouped) {

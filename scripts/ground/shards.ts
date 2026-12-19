@@ -10,8 +10,8 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { listState, type ListEntry } from '../../src/lib/dossier/lists';
-import { groundEntries, drawnLine, type GroundLine, type RockMap } from '../../src/lib/dossier/ground';
+import { listRows, listRowHtml, listState, type ListEntry } from '../../src/lib/dossier/lists';
+import { groundEntries, drawnLine, GROUND_ROW_BYTES, type GroundLine, type RockMap } from '../../src/lib/dossier/ground';
 import type { Description, ListReader, Loaded, PageEntry } from '../lists/loader';
 import { readTally } from './fill';
 import { usgsMap, egdiMap } from './maps';
@@ -42,6 +42,21 @@ const emptyCount = (): Loaded['count'] => ({ rows: 0, names: 0, how: { ipni: 0, 
  * codes and their pages, for list-build's report and the data page's table; the reviewer's reply 16, part 3).
  */
 export type GroundByWhy = Record<string, Record<number, number>>;
+
+/**
+ * Round 343 (the reviewer's reply 53, c): a page's taken rock row drawn as the species page draws it (`listRows`, then
+ * `listRowHtml`), its markup's bytes against the card's ceiling (`GROUND_ROW_BYTES`). Null where it is within it, or the
+ * card has none; else the row's bytes, which stop the build.
+ */
+export function rowOverCeiling(card: Description['card'], day: string, entry: ListEntry): number | null {
+  const ceiling = GROUND_ROW_BYTES[card.id];
+  if (ceiling === undefined || typeof entry !== 'string') return null;
+  const now = { v: 1 as const, set: card.set, read: 'check', day, shards: 256, sources: [{ id: card.id, version: card.version }] };
+  let most = 0;
+  for (const r of listRows({ cards: [{ ...card, shown: true }], now, entries: { [card.id]: entry } })) most = Math.max(most, Buffer.byteLength(listRowHtml(r), 'utf8'));
+  return most > ceiling ? most : null;
+}
+
 export function groundLoaded(ds: readonly Description[], lines: readonly GroundLine[], names: Record<string, Omit<RockMap, 'at'>>, index: readonly PageEntry[], byWhy: GroundByWhy = {}): Loaded[] {
   // Drawn by the table of withheld wordings (the reviewer's reply 13): the presence test is the rule nowhere.
   const byKey = new Map(lines.map((l) => [l.key, drawnLine(l)]));
@@ -82,5 +97,13 @@ export function loadGround(ds: readonly Description[], tallyFile: string, data1:
   for (const d of ds) if (!(d.card.id in t.head.maps)) throw new Error(`${d.card.id}: the tally file ${tallyFile} did not read its map, so its pages would all be not asked: run --fill ground with it`);
   const byWhy: GroundByWhy = {};
   const from = createHash('sha256').update(readFileSync(tallyFile)).digest('hex');
-  return { loaded: groundLoaded(ds, t.lines, names, index, byWhy).map((l) => ({ ...l, from })), day: t.head.day, byWhy };
+  const loaded = groundLoaded(ds, t.lines, names, index, byWhy);
+  // Round 343: no row over its card's ceiling reaches a read (the reviewer's reply 53, c).
+  for (const l of loaded) {
+    const card = ds.find((d) => d.card.id === l.id)!.card;
+    const over: string[] = [];
+    for (const [key, entry] of l.entries) { const b = rowOverCeiling(card, t.head.day, entry); if (b !== null) over.push(`${key} ${b}`); }
+    if (over.length) throw new Error(`${l.id}: ${over.length} rows over the ceiling of ${GROUND_ROW_BYTES[l.id]} bytes (GROUND_ROW_BYTES): ${over.slice(0, 5).join(', ')}${over.length > 5 ? ', …' : ''}`);
+  }
+  return { loaded: loaded.map((l) => ({ ...l, from })), day: t.head.day, byWhy };
 }
