@@ -544,14 +544,44 @@
   const barBox = () => document.querySelector<HTMLInputElement>('#topbar .site-search input');
   async function openBarSearch(): Promise<boolean> {
     if (ownSearch || !barBox()) return false;
+    const y = window.scrollY;
     searchOpen = true;
+    // Held from the moment the sheet opens, so a scroll while it is drawn is put back too (round 337).
+    holdPlace(y);
     await tick();
     // The field is in the sticky bar and already on screen; a plain focus() still scrolled the page under it (108 px on
     // a phone at 300 px down: round 273, r273b 2), so the reader's place moved when the sheet opened.
     barBox()?.focus({ preventScroll: true });
+    if (window.scrollY !== y) window.scrollTo(0, y);
     return true;
   }
-  afterNavigate(() => { searchOpen = false; });
+  /**
+   * Round 337: on a phone WebKit moved the page 48 px when the sheet opened (at 300 px down), on the magnifier's press
+   * before its click (held by the magnifier's mousedown, below) and to the focused field after preventScroll's first
+   * frames (docs/REVIEW-ROUND-335.md). While the sheet is open, a scroll the reader did not make puts the page back where
+   * it was. The reader's own touch, wheel or press ends the hold at once, so their scroll is never undone; so does the
+   * sheet closing.
+   */
+  let unhold: (() => void) | null = null;
+  function holdPlace(y: number): void {
+    unhold?.();
+    const ends = ['touchstart', 'wheel', 'pointerdown', 'keydown'] as const;
+    const stop = () => {
+      removeEventListener('scroll', back);
+      for (const t of ends) removeEventListener(t, end, true);
+      if (unhold === stop) unhold = null;
+    };
+    unhold = stop;
+    // A key typed into the field is not a scroll; one that scrolls the page from it is (the field takes the others).
+    const end = (e: Event) => { if (e.type !== 'keydown' || /^(PageUp|PageDown|Home|End)$/.test((e as KeyboardEvent).key)) stop(); };
+    const back = () => {
+      if (!searchOpen) { stop(); return; }
+      if (window.scrollY !== y) window.scrollTo(0, y);
+    };
+    addEventListener('scroll', back, { passive: true });
+    for (const t of ends) addEventListener(t, end, { capture: true, passive: true });
+  }
+  afterNavigate(() => { searchOpen = false; unhold?.(); });
   /**
    * Round 273 (UX-5 5.4): opened, the box is a sheet from the top of the page being read: "Search the reference", the
    * field with the cursor in it, Search, the hint, and Cancel. Search goes to the results as Enter does with no row
@@ -562,6 +592,7 @@
     const b = barBox();
     if (b && b.value) { b.value = ''; b.dispatchEvent(new Event('input', { bubbles: true })); }
     searchOpen = false;
+    unhold?.();
     void tick().then(() => document.querySelector<HTMLElement>('#topbar .iconbtn.searchicon')?.focus({ preventScroll: true }));
   }
   function submitBarSearch(): void {
@@ -688,7 +719,8 @@
          plants: it takes the cursor there, so the search is on the first screen under the lead (round eighty-seven). -->
     <a class="site-search site-search-box tobox" href="#search" onclick={(e) => { const box = document.querySelector<HTMLInputElement>('main .toolrow .searchbar, main .frontsearch input'); if (box) { e.preventDefault(); box.scrollIntoView({ block: 'center' }); box.focus({ preventScroll: true }); } }}><span class="ph">{SEARCH_PLACEHOLDER}</span><kbd aria-hidden="true">/</kbd></a>
   {/if}
-  <a class="iconbtn searchicon" href="/#search" aria-label="Search the reference" onclick={(e) => { const box = document.querySelector<HTMLInputElement>('main .toolrow .searchbar, main .frontsearch input'); if (box) { e.preventDefault(); box.scrollIntoView({ block: 'center' }); box.focus(); } else if (!ownSearch && barBox()) { e.preventDefault(); void openBarSearch(); } }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg></a>
+  <!-- Round 337: its press takes no focus where it opens the sheet: WebKit scrolled the page 48 px on it, before the click, and a tap so pressed sometimes opened no sheet. -->
+  <a class="iconbtn searchicon" href="/#search" aria-label="Search the reference" onmousedown={(e) => { if (!ownSearch && barBox()) e.preventDefault(); }} onclick={(e) => { const box = document.querySelector<HTMLInputElement>('main .toolrow .searchbar, main .frontsearch input'); if (box) { e.preventDefault(); box.scrollIntoView({ block: 'center' }); box.focus(); } else if (!ownSearch && barBox()) { e.preventDefault(); void openBarSearch(); } }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg></a>
   <!-- The places, from every page, in the bar that is always there; the phone has them in the tab bar instead. The
        current one says so to a screen reader, not only in colour (round fifty-eight; the accessibility review). -->
   <nav class="topseg plain" aria-label="Main">

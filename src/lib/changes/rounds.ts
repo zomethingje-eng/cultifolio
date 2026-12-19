@@ -119,6 +119,15 @@ export const ROUNDS: readonly Round[] = [
     ]
   },
   {
+    n: 337,
+    date: '2026-12-19',
+    reader: 'On a phone, opening search from the top bar keeps the page where you were reading.',
+    lines: [
+      'In Safari\'s engine, as tested on a phone-sized screen, the page under the search sheet could jump about 50 pixels as the sheet opened, and now and then a tap on the magnifier opened nothing.',
+      'The page stays put while the sheet is open, until you scroll it yourself.'
+    ]
+  },
+  {
     n: 336,
     date: '2026-12-19',
     reader: "On a phone, the photographs pill over a species page's lead photograph takes you to its photographs again, not to the photograph's own page.",
