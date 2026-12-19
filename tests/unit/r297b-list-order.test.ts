@@ -554,9 +554,9 @@ describe('r297b 13: a temperature in both units', () => {
 });
 
 describe('r297b 12: the reviewer\'s budget', () => {
-  // Round 346: the reviewer's reply 56 set the page's ceiling at 3,450 (r346a holds the build to it).
-  it('600 bytes a row and 3,450 a page', () => {
-    expect(LIST_BUDGET).toEqual({ row: 600, page: 3450 });
+  // Round 346: the reviewer's reply 56 set the page's ceiling at 3,450, and D154 at 3,600 (r346a holds the build to it).
+  it('600 bytes a row and 3,600 a page', () => {
+    expect(LIST_BUDGET).toEqual({ row: 600, page: 3600 });
   });
   it('each row of the seven sources, at the longest its reader writes, is within the row\'s budget', () => {
     const cards = LIST_CARDS.map((c) => ({ ...c, shown: true }));

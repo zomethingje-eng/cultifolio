@@ -155,3 +155,15 @@ Round 346 is yes: the rows, /about/how, /about/data, the glossary and "Sources: 
   r346a 2 holds both; r297a's reader test now expects every type.
 - **(3) "not shown: the list gives it as free-standing".** Left: the owner read these words in D53's five pages, and
   reply 12 set them.
+
+## D154: the two ceilings (third commit, not pushed)
+
+On main with round 343 in, the build refused the read: round 343's sentence on the rock rows put Bolboschoenus
+maritimus at 3,540 B and Lemna gibba at 3,461 B (24 pages over 3,000 B, 15 before). With the Brazil row holding every
+vegetation type, 185 of its rows pass 600 B, the heaviest 869 B (Scoparia dulcis). The coordinator decided under the
+reviewer's own rule (the heaviest plus a margin, no words cut), D154, with no new reply needed since no words change:
+
+- `LIST_BUDGET.page` is 3,600 B.
+- `LIST_ROW_CEILING` gives the Brazil row a ceiling of its own, 900 B, as round 343's GROUND_ROW_BYTES does the rock
+  rows. The build refuses a read with a row over it (`rowsOverCeiling`), before anything is written.
+- r346a 1 holds both figures and both refusals; r297b 12 the page's figure.

@@ -652,15 +652,38 @@ export function listsHtml(sets: ReadonlyArray<ListShown | null>): { what: string
 /**
  * Reply 11's budget: no row over 600 bytes of markup. One page's rows together were to be under 3,000; round 346's
  * first wave put 15 pages over it (3,008 to 3,390 B, seven or eight rows each), and the reviewer's reply 56 let them
- * stand and set the page's ceiling as every other ceiling here was set: the heaviest page plus a margin, 3,450 B. The
- * build refuses a read with a page over it (`pagesOverCeiling`).
+ * stand and set the page's ceiling as every other ceiling here was set: the heaviest page plus a margin, 3,450 B. Round
+ * 343's sentence on the rock rows then put two pages over it (3,540 and 3,461 B), and the same rule made it 3,600 B (D154).
+ * The build refuses a read with a page over it (`pagesOverCeiling`).
  */
-export const LIST_BUDGET = { row: 600, page: 3450 } as const;
+export const LIST_BUDGET = { row: 600, page: 3600 } as const;
+
+/**
+ * Round 346 (D154): a row's own ceiling where the row passes reply 11's 600 B, set as the page's is (the heaviest plus a
+ * margin; round 343's GROUND_ROW_BYTES holds the rock rows the same way). The Brazil row holds every vegetation type
+ * since reply 56 (2), the rest opened in place: the heaviest 869 B. The build refuses a read with a row over its ceiling.
+ */
+export const LIST_ROW_CEILING: Readonly<Record<string, number>> = { 'brazil-flora': 900 };
 
 /** A page's rows in bytes of markup, every card of the read as shown, the growth form on a line of its own (its longest). */
 export function pageRowBytes(s: ListShown): number {
   const enc = new TextEncoder();
   return listRows(s, LIST_SECTIONS_ALL).reduce((n, r) => n + enc.encode(listRowHtml(r, { lifeform: '-', wildPhoto: false })).length, 0);
+}
+
+/** Round 346 (D154): the rows over their own ceiling (`LIST_ROW_CEILING`), as `key id bytes`, heaviest first. */
+export function rowsOverCeiling(cards: readonly ListCard[], now: ListNow, pages: Iterable<[string, Record<string, ListEntry>]>, ceilings: Readonly<Record<string, number>> = LIST_ROW_CEILING): string[] {
+  const asShown = cards.map((c) => (now.sources.some((s) => s.id === c.id) ? { ...c, shown: true } : c));
+  const enc = new TextEncoder(), over: Array<[string, number]> = [];
+  for (const [key, entries] of pages) {
+    for (const r of listRows({ cards: asShown, now, entries }, LIST_SECTIONS_ALL)) {
+      const c = ceilings[r.card.id];
+      if (c === undefined) continue;
+      const b = enc.encode(listRowHtml(r, { lifeform: '-', wildPhoto: false })).length;
+      if (b > c) over.push([`${key} ${r.id}`, b]);
+    }
+  }
+  return over.sort((a, b) => b[1] - a[1]).map(([k, b]) => `${k} ${b}`);
 }
 
 /** Round 346 (reply 56): the pages whose rows together pass the page's ceiling, as `key bytes`, heaviest first. */

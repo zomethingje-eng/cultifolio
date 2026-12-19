@@ -1,9 +1,11 @@
 /**
  * Round 346: the reviewer's reply 56 on the first wave of list cards.
  *
- * 1. The page's ceiling: 3,450 bytes of markup for one page's rows together (the heaviest page of the first wave's
- *    read, 3,390 B, plus a margin, as every other ceiling here was set); the build refuses a read with a page over it
- *    (`pagesOverCeiling`, called by scripts/list-build.ts before anything is written), every card of the read as shown.
+ * 1. The page's ceiling: 3,600 bytes of markup for one page's rows together (D154: the heaviest page, 3,540 B with round
+ *    343's rock words, plus a margin, as every other ceiling here was set; reply 56 had set 3,450 on the read before
+ *    343); the Brazil row's own ceiling, 900 B (the heaviest, 869 B, once it holds every type). The build refuses a read
+ *    with a page or a row over its ceiling (`pagesOverCeiling`, `rowsOverCeiling`, called by scripts/list-build.ts before
+ *    anything is written), every card of the read as shown.
  * 2. The Brazil row's list: the entry holds every vegetation type; the row shows four and "and N more." opens the rest
  *    in place, a plain details as the ecoregions' "and N more", or lists them all where the rest is three or fewer.
  *
@@ -11,7 +13,7 @@
  * (the entry held "and N more" as plain words, which opened nothing).
  */
 import { describe, it, expect } from 'vitest';
-import { foldedHtml, listRowHtml, listRows, pageRowBytes, pagesOverCeiling, LIST_BUDGET, LIST_SECTIONS_ALL, type ListCard, type ListEntry, type ListNow } from '$dossier/lists';
+import { foldedHtml, listRowHtml, listRows, pageRowBytes, pagesOverCeiling, rowsOverCeiling, LIST_BUDGET, LIST_ROW_CEILING, LIST_SECTIONS_ALL, type ListCard, type ListEntry, type ListNow } from '$dossier/lists';
 import { LIST_CARDS } from '$dossier/list-cards';
 
 const nowOf = (ids: readonly string[]): ListNow => ({ v: 1, set: 'open', read: '2026-12-19-0badf00d', day: '2026-12-19', shards: 4, sources: ids.map((id) => ({ id, version: LIST_CARDS.find((c) => c.id === id)!.version })) });
@@ -21,8 +23,18 @@ const entry = (n: number) => `Substrate: terrestrial.\nVegetation: ${veg(n).join
 const html = (n: number) => listRowHtml(listRows({ cards: [{ ...brazil, shown: true }], now: nowOf(['brazil-flora']), entries: { 'brazil-flora': entry(n) } }, LIST_SECTIONS_ALL)[0]);
 
 describe('r346a 1: the page\'s ceiling', () => {
-  it('3,450 bytes a page, 600 a row', () => {
-    expect(LIST_BUDGET).toEqual({ row: 600, page: 3450 });
+  it('3,600 bytes a page, 600 a row, and the Brazil row 900', () => {
+    expect(LIST_BUDGET).toEqual({ row: 600, page: 3600 });
+    expect(LIST_ROW_CEILING).toEqual({ 'brazil-flora': 900 });
+  });
+  it('a row over its own ceiling is named with its page and bytes; a card with no ceiling of its own is not checked', () => {
+    const now = nowOf(['brazil-flora', 'grin-uses']);
+    const pages: Array<[string, Record<string, ListEntry>]> = [['k1', { 'brazil-flora': entry(30), 'grin-uses': 'medicines (folklore)' }], ['k2', { 'brazil-flora': entry(5) }]];
+    const b1 = Buffer.byteLength(html(30)), b2 = Buffer.byteLength(html(5));
+    expect(b1).toBeGreaterThan(b2);
+    expect(rowsOverCeiling(LIST_CARDS, now, pages, { 'brazil-flora': b2 - 1 })).toEqual([`k1 brazil-flora ${b1}`, `k2 brazil-flora ${b2}`]);
+    expect(rowsOverCeiling(LIST_CARDS, now, pages, { 'brazil-flora': b1 })).toEqual([]);
+    expect(rowsOverCeiling(LIST_CARDS, now, pages, {})).toEqual([]);
   });
   it('a page over the ceiling is named with its bytes, heaviest first; one at it or under is not', () => {
     const cards: ListCard[] = LIST_CARDS.filter((c) => c.id === 'grin-uses').map((c) => ({ ...c, shown: false }));
