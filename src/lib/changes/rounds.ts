@@ -198,6 +198,36 @@ export const ROUNDS: readonly Round[] = [
     ]
   },
   {
+    n: 326,
+    date: '2026-12-19',
+    reader: 'A species page says how cold its soil gets near the surface in the coldest month, from a model fitted to soil loggers.',
+    lines: [
+      '"How cold it gets" gains a row: the soil\'s coldest-month minimum, 0 to 5 cm deep, as the median across its places with the 10th to 90th percentile.',
+      'The row says it is a model fitted to soil loggers, not a measurement at those places, and the glossary explains the figure.',
+      'The data page says how many pages the maps were not asked for, because their GBIF records are not in the download that was read.'
+    ]
+  },
+  {
+    n: 325,
+    date: '2026-12-19',
+    reader: 'A species page with wild places in the lower 48 states says which rock lies under them, from the USGS map.',
+    lines: [
+      '"What it grows on" gains a row, "Mapped rock under its places · USGS map": how many of its places lie inside the map, and the classes of rock under the most of them, with their leading rock types.',
+      'Where none, or fewer than three, of its places lie on a mapped unit, "Lists asked for this page" says which.',
+      'The data page, the sources page and the page on how the reference is built name the map.'
+    ]
+  },
+  {
+    n: 324,
+    date: '2026-12-19',
+    reader: 'A species page with wild places in Europe says which rock lies under them, from a geological map of Europe.',
+    lines: [
+      '"What it grows on" gains a row, "Mapped rock under its places · EGDI map": how many of its places lie inside the map, and the rock types under the most of them.',
+      'Where fewer than three of its places lie on a mapped unit, "Lists asked for this page" says so in place of a row.',
+      'The data page, the sources page and the page on how the reference is built name the map.'
+    ]
+  },
+  {
     n: 334,
     date: '2026-12-18',
     reader: "In inches, a species page's month table saved as CSV now holds rain in inches, as the table shows it.",
@@ -223,6 +253,16 @@ export const ROUNDS: readonly Round[] = [
     lines: [
       'The card said "warmest month\'s daily high"; on a phone in Chrome it took three lines, and the six figures ended under the tab bar.',
       'With the front page\'s words it takes two lines, and on a 390 px phone the six end above the tab bar in Chrome, Firefox and Safari\'s engine.'
+    ]
+  },
+  {
+    n: 323,
+    date: '2026-12-18',
+    reader: 'A species page from the Americas says how many of its records lie on ultramafic rock, from a published map.',
+    lines: [
+      '"What it grows on" gains a row, "Mapped rock under its records · ultramafic map", where at least two, and a tenth or more, of its records with exact coordinates lie on the map of ultramafic soils of the Americas.',
+      '"Lists asked for this page" says, for every page the map covers, whether it took an entry, and if not, which of three reasons held.',
+      'The data page lists the map with its version and licence, and the sources page and the page on how the reference is built name it.'
     ]
   },
   {
