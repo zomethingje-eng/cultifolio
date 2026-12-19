@@ -57,10 +57,11 @@ group('r297a 1: seven descriptions, none shown', () => {
     expect(LIST_READERS.map((r) => r.id).sort()).toEqual(LIST_CARDS.map((c) => c.id).sort());
     expect(describe(LIST_CARDS, LIST_READERS, 'open', SEVEN).map((d) => d.card.id)).toEqual(SEVEN);
   });
-  // Round 323: the seven stay unshown; the ultramafic map is shown (D108), so a build with no trial takes it alone.
-  it('none of the seven is shown, so a build with no trial takes only the shown map', () => {
-    expect(LIST_CARDS.filter((c) => c.shown).map((c) => c.id)).toEqual(['soil-temperature', 'rock-usgs', 'rock-egdi', 'rock-ultramafic']);
-    expect(describe(LIST_CARDS, LIST_READERS, 'open').map((d) => d.card.id)).toEqual(['soil-temperature', 'rock-usgs', 'rock-egdi', 'rock-ultramafic']);
+  // Round 323: the ultramafic map is shown (D108). Round 346: six of the seven are shown (D53, D147); GloNAF is not (it
+  // waits for round 313's area names), and a build with no trial takes the shown cards and no other.
+  it('six of the seven are shown, GloNAF not, and a build with no trial takes the shown cards alone', () => {
+    expect(LIST_CARDS.filter((c) => c.shown).map((c) => c.id)).toEqual(['growth-form', 'storage-organ', 'seed-dormancy', 'grin-uses', 'brazil-flora', 'eive', 'soil-temperature', 'rock-usgs', 'rock-egdi', 'rock-ultramafic']);
+    expect(describe(LIST_CARDS, LIST_READERS, 'open').map((d) => d.card.id)).toEqual(['growth-form', 'storage-organ', 'seed-dormancy', 'grin-uses', 'brazil-flora', 'eive', 'soil-temperature', 'rock-usgs', 'rock-egdi', 'rock-ultramafic']);
   });
   it('each is sound, of the open set under an open licence, with its files\' sizes and sums and the day its licence was read', () => {
     for (const c of OWN) {

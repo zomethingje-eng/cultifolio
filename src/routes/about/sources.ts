@@ -16,6 +16,12 @@ export const SOURCES = [
   'USGS State Geologic Map Compilation',
   // Round 326: the soil card (D108), SoilTemp's modelled soil temperature under "How cold it gets".
   'SoilTemp (Lembrechts et al. 2022)',
+  // Round 346: the first wave's list cards shown (D53, D147), each by its card's name.
+  'Taseski et al. 2019',
+  'Howard et al. 2019',
+  'Rosbakh et al. 2023',
+  'Flora e Funga do Brasil',
+  'EIVE',
   'CHELSA',
   'ETOPO',
   'NASA POWER',

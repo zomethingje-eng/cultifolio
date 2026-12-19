@@ -17,6 +17,7 @@
  * said "A species reference that shows its sources").
  */
 import { SOIL_GLOSSARY } from '../../src/lib/dossier/list-cards-ux4';
+import { DORMANCY_GLOSSARY } from '../../src/lib/dossier/list-cards';
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -84,9 +85,9 @@ describe('r198a 3: the glossary at /glossary', () => {
   const g = read('src/routes/glossary/+page.svelte');
   const how = read('src/routes/about/how/+page.svelte');
   const entries = [...g.matchAll(/<dt>([^<]+)<\/dt><dd>([\s\S]*?)<\/dd>/g)];
-  // Round 257 (OUTSIDE 100): 54, with the wild record; round 276 (UX-4's 111): 55, with the IUCN Red List; round 277 (UX-4's 112): 57, with biome and ecoregion; round 278 (UX-4's 113): 58, with the type specimen; round 326: 59, with the soil card's label.
-  it('59 entries in eight headed groups, the species page\'s first, each alphabetical', () => {
-    expect(entries).toHaveLength(59);
+  // Round 257 (OUTSIDE 100): 54, with the wild record; round 276 (UX-4's 111): 55, with the IUCN Red List; round 277 (UX-4's 112): 57, with biome and ecoregion; round 278 (UX-4's 113): 58, with the type specimen; round 326: 59, with the soil card's label; round 346: 60, with seed dormancy.
+  it('60 entries in eight headed groups, the species page\'s first, each alphabetical', () => {
+    expect(entries).toHaveLength(60);
     const heads = [...g.matchAll(/<h2 id="g-[a-z-]+">([^<]+)<\/h2>/g)].map((m) => m[1]);
     expect(heads).toEqual(['On a species page', 'What a source answered', 'Names', 'Records and ranges', 'Your plants', 'Sync', 'Growers', 'The server']);
     const key = (t: string) => t.replace(/^(A|The) /, '').replace(/^\//, '').toLowerCase();
@@ -99,6 +100,13 @@ describe('r198a 3: the glossary at /glossary', () => {
   it('the soil card\'s entry is SOIL_GLOSSARY, word for word', () => {
     const e = entries.find((m) => m[1] === SOIL_GLOSSARY.term);
     expect(e?.[2]).toBe(SOIL_GLOSSARY.text);
+  });
+  // Round 346: the seed dormancy card's term, word for word as the reviewer's reply 16 accepted it.
+  it('the seed dormancy card\'s entry is DORMANCY_GLOSSARY, word for word, linking the list\'s note on the data page', () => {
+    const e = entries.find((m) => m[1] === DORMANCY_GLOSSARY.term);
+    expect(e?.[2]).toBe(DORMANCY_GLOSSARY.html);
+    expect(DORMANCY_GLOSSARY.html).toContain('The class is not sowing advice.');
+    expect(DORMANCY_GLOSSARY.html).toContain('href="/about/data#ls-note-seed-dormancy-0"');
   });
   it('/about/how keeps only a pointer under its anchor, and no entry of its own', () => {
     expect(how).not.toContain('<dl class="gloss">');

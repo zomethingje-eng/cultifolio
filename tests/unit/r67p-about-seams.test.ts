@@ -31,7 +31,9 @@ describe('the sources, both ways', () => {
   /** The list's names as the brief writes them. */
   const BRIEF: Record<string, string> = { "Kew's World Checklist of Vascular Plants": "Kew's WCVP", 'Ultramafic soils of the Americas (Dryad)': 'Ultramafic soils of the Americas', 'SoilTemp (Lembrechts et al. 2022)': 'SoilTemp' };
   it('the brief names every source of the list, and no other', () => {
-    const brief = /built ahead of time from public data \(([^)]+)\)/.exec(how)![1].split(', ').map((s) => s.trim());
+    // Round 346: the list sources shown in the first wave are a sentence of their own, the brief being at sixty words (r84a).
+    const lists = /Its lists also come from (.+?)\. Nothing about a species/.exec(how)![1].split(/, | and (?=[A-Z])/);
+    const brief = [...(/built ahead of time from public data \(([^)]+)\)/.exec(how)![1].split(', ')), ...lists].map((s) => s.trim());
     expect(brief.sort()).toEqual(SOURCES.map((f) => BRIEF[f] ?? f).sort());
     expect(brief).toContain('Natural Earth');
     expect(brief).toContain('Wikidata');

@@ -8,9 +8,11 @@
  * and as the reviewer's reply 11 puts it (17 December 2026): its section and order, its label, and the words of its
  * credit. Those are data here; moving a row or changing its words changes no code.
  *
- * **No card is shown.** Each waits for the owner's read of its lines (his decision of 16 December 2026, D27). The round
- * that shows one sets `shown` and adds its `name` to `SOURCES` (src/routes/about/sources.ts) and to /about/how's table,
- * which tests/unit/r291a holds it to; a build made before that draws nothing. A card in a spot the page does not draw
+ * Round 346 (the data hand-off's first wave, L1): six cards shown, the owner having read their lines (D53, with O3 and
+ * GRIN's licence words in D147): growth form, storage organ, seed dormancy, GRIN's uses, Brazil's flora and EIVE.
+ * GloNAF waits for round 313's area names, and GRIN's common names card is not shown (the search reads them another
+ * way). A round that shows a card sets `shown` and adds its `name` to `SOURCES` (src/routes/about/sources.ts) and to
+ * /about/how's table, which tests/unit/r291a holds it to; a build made before that draws nothing. A card in a spot the page does not draw
  * yet (`LIST_SECTIONS`: since round 327 that is `cold` alone) cannot be shown before the round that turns the spot's
  * word, and a round that shows a card never changes that word.
  *
@@ -26,6 +28,14 @@ import { LIST_CARDS_UX4 } from './list-cards-ux4';
 /** GloNAF's second credit, on a row that counts its areas by continent (the reviewer's reply 12, 1a). */
 const GLONAF_CONTINENTS = { words: GLONAF_BY_CONTINENT, credit: '{GloNAF 2.02}, by Kew’s areas and continents' } as const;
 
+/**
+ * Round 346: the seed dormancy card's glossary entry, as the reviewer's reply 16 (part 5) accepted it on 17 December 2026,
+ * word for word; it goes onto /glossary with the card, since it says "the page shows the class" (rule 5). Its source
+ * names link to the list's note on the data page (the reply's point 3). Markup, as the glossary's `<dd>` holds it;
+ * tests/unit/r198a holds the two the same.
+ */
+export const DORMANCY_GLOSSARY = { term: 'Seed dormancy', html: 'What keeps a live seed from germinating when it has water, air and warmth. The page shows the class Rosbakh et al. (2023) give the species. <b>Non-dormant</b>: no such block. <b>Physiological</b>: the seed\'s own hormones hold germination back. <b>Morphological or morphophysiological</b>: the embryo is not fully grown when the seed is shed, alone or with physiological dormancy. <b>Physical, alone or with physiological</b>: a seed or fruit coat that lets no water in. Each of the last two is two classes the data give under one code. The class is not sowing advice. <a href="/about/data#ls-note-seed-dormancy-0">Rosbakh et al. 2023</a>, New Phytologist 240: 555-564, after Baskin &amp; Baskin 2021.' } as const;
+
 const CC0 = 'https://creativecommons.org/publicdomain/zero/1.0/';
 const CC_BY = 'https://creativecommons.org/licenses/by/4.0/';
 
@@ -35,7 +45,7 @@ const CARDS_DATA1: readonly ListCard[] = [
     // words first, this word under them, and not said twice where it is a whole word of Kew's phrase (reply 11). The
     // file's woodiness column is Zanne et al. 2014's and is not read.
     id: 'growth-form',
-    shown: false,
+    shown: true, // round 346
     set: 'open',
     section: 'life',
     label: 'Life form',
@@ -59,7 +69,7 @@ const CARDS_DATA1: readonly ListCard[] = [
     // legend in the file and the dataset no README; the key is its usage notes on Dryad (`ORGAN`; the owner's decision
     // of 17 December 2026, D40).
     id: 'storage-organ',
-    shown: false,
+    shown: true, // round 346
     set: 'open',
     section: 'traits',
     order: 10,
@@ -83,7 +93,7 @@ const CARDS_DATA1: readonly ListCard[] = [
     // The hand-off's source 8, the one round 291 proved the loader with. The four classes' words are held against the
     // paper's methods (`DORMANCY`).
     id: 'seed-dormancy',
-    shown: false,
+    shown: true, // round 346
     set: 'open',
     section: 'traits',
     order: 20,
@@ -107,9 +117,9 @@ const CARDS_DATA1: readonly ListCard[] = [
     // The hand-off's source 9, the uses. No line on a page where GRIN holds a poison class, none where the one use left
     // is "ornamental", and never the classes that are no uses (`GRIN_TERMS`; reply 11, call 1).
     // The archive's own metadata says "license: unspecified"; the CC0 is GBIF's record of the dataset, so the row says
-    // whose statement it is. Those words are the owner's to settle (row O8 (b) of the decisions; rule 4).
+    // whose statement it is. The owner settled those words on 19 December 2026 (D147, row O8 (b); rule 4).
     id: 'grin-uses',
-    shown: false,
+    shown: true, // round 346
     set: 'open',
     section: 'what',
     order: 10,
@@ -159,7 +169,7 @@ const CARDS_DATA1: readonly ListCard[] = [
     // The hand-off's source 7. The row is drawn only where the list itself gives the species as native to Brazil. The
     // list is updated weekly: the version is the one read, held to its checksum.
     id: 'brazil-flora',
-    shown: false,
+    shown: true, // round 346
     set: 'open',
     section: 'wild',
     order: 30,
@@ -218,7 +228,7 @@ const CARDS_DATA1: readonly ListCard[] = [
     // The hand-off's source 12, shown only on a page Kew gives as native somewhere in Europe (reply 11, call 2). The
     // values are figures on the source's scale with what a higher one means under each, never a preference (`EIVE_TERMS`).
     id: 'eive',
-    shown: false,
+    shown: true, // round 346
     set: 'open',
     section: 'wild',
     order: 40,

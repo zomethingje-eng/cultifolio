@@ -28,6 +28,11 @@ export interface LicenceRow {
    * writes one; the check is in docs/REVIEW-ROUND-333.md.
    */
   unused?: true;
+  /**
+   * Round 346: list cards whose source is this row's own (the same file), each drawn as a row of its own for its own part.
+   * The footer counts the source once: a shown card named here adds no source to the count (`sourceCount`).
+   */
+  cards?: readonly string[];
 }
 
 /** A source read when each page is built, with no version of its own: each page's "Where this page came from" gives the day. */
@@ -46,7 +51,7 @@ export const LICENCE_ROWS: readonly LicenceRow[] = [
   { part: 'CITES Appendix status (in each species file)', from: 'The CITES Appendices, transcribed by hand', standIn: 'each page says the day its Appendices are valid from', licence: ['The Convention\'s text; no Species+ data'] },
   { part: 'Chromosome counts and their references (in each species file)', from: 'ChromoDB, IAPT/IOPB chromosome data, version 3.1 (10.5281/zenodo.24057855)', licence: [['CC BY 4.0', CC_BY]] },
   { part: 'WFO\'s reading of the name (in each species file)', from: 'WFO Plant List, release 2026-06 (10.5281/zenodo.20782718)', licence: [['CC0 1.0', CC0]] },
-  { id: 'grin-names-row', part: 'English common names the search reads where the index did not hold them (in the index, last among a species\' other names; on no species page)', from: `GRIN Taxonomy, USDA Agricultural Research Service, as GBIF hosts it, ${GRIN_VERSION}`, licence: [['CC0 1.0', CC0], ' by GBIF\'s record of the dataset, with GRIN\'s permission of 15 January 2024'] },
+  { id: 'grin-names-row', cards: ['grin-uses', 'grin-names'], part: 'English common names the search reads where the index did not hold them (in the index, last among a species\' other names; on no species page)', from: `GRIN Taxonomy, USDA Agricultural Research Service, as GBIF hosts it, ${GRIN_VERSION}`, licence: [['CC0 1.0', CC0], ' by GBIF\'s record of the dataset, with GRIN\'s permission of 15 January 2024'] },
   { part: 'Wild plants observed in flower, counted by month (in each species file)', from: 'iNaturalist\'s research-grade observations, from a GBIF download of those iNaturalist shares with GBIF (its observers\' CC0, CC BY and CC BY-NC); on a page not yet counted from it, iNaturalist\'s API', licence: ['Counts only, no observation copied; each page cites the download by its DOI and day, as GBIF asks, or names the day iNaturalist\'s API was read and links its search'] },
   { part: 'The ecoregions the wild records fall in (in each species file, with the habitat climate)', from: 'RESOLVE Ecoregions 2017 (Dinerstein et al. 2017)', licence: [['CC BY 4.0', CC_BY]] },
   { part: 'The type specimen: its herbarium, the year collected and its GBIF record (in each species file)', from: 'GBIF type specimens, preserved specimens only (doi:10.15468/dl.mmhn4x)', licence: ['Per record: ', ['CC0', CC0], ' or ', ['CC BY 4.0', CC_BY], ' only'] },
