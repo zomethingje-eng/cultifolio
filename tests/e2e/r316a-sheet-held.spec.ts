@@ -63,8 +63,11 @@ async function holdSheet(page: Page, ms: number | null = null) {
  *  stops it); `resume()` once the sheet's answer is drawn, when the ceiling finds it answered and moves nothing. A paused
  *  clock also stops requestAnimationFrame: `frames()` waits for a resumed clock, `runFor` stands in for it while paused. */
 async function pauseClock(page: Page) {
-  await page.clock.install({ time: new Date('2026-12-18T12:00:00Z') });
-  await page.clock.pauseAt(new Date('2026-12-18T12:00:01Z'));
+  // The clock starts at the test's own now, not a fixed day: the plants are put in at the real now less a day, and a
+  // fixed 18 December noon stood before them from 19 December 12:00 UTC on (every gate after it failed 12 to 14).
+  const now = Date.now();
+  await page.clock.install({ time: new Date(now) });
+  await page.clock.pauseAt(new Date(now + 1000));
 }
 
 const ROWS = ['.idcard', '#water-now', '.quickbar [aria-label^="More for this plant"]', 'details#log > summary', 'details#plant-notes > summary', 'details#photos > summary', 'details#medium > summary', 'details#cold-nights > summary', 'details#provenance > summary', '#deacc-open'];
