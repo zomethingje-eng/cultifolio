@@ -370,7 +370,7 @@
     <div class="cult picklist" id="lb-noplants"><p class="none">No plants yet. <a href="/plants/new" onclick={(e) => addLeavesExample(e, '/plants/new')}>Add a plant</a> and its label can be printed here.</p></div>
   {:else}
   <div class="toolrow" style="position: static">
-    <input id="lb-q" class="searchbar" type="search" placeholder="Filter by name, number, field number…" aria-label="Filter plants" bind:value={q} />
+    <input id="lb-q" class="searchbar" type="search" placeholder="Filter by name or number" aria-label="Filter plants" bind:value={q} />
     <button class="chipbtn" id="lb-pick-plants" onclick={() => pickAll(true)}>Pick all shown</button>
     <button class="chipbtn" onclick={() => pickAll(false)}>Clear shown</button>
   </div>

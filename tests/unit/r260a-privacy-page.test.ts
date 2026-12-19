@@ -72,12 +72,12 @@ describe('r260a 3: every link and list follows', () => {
 
 describe('r260a 4: one search placeholder', () => {
   it('is the front page\'s wording, from one constant, and no other wording is left', () => {
-    expect(SEARCH_PLACEHOLDER).toBe('Search a plant, a genus, a family or a region');
+    expect(SEARCH_PLACEHOLDER).toBe('Search plants'); // round 340: drawn whole in the narrowest box (r340a)
     expect(raw('src/lib/browse/SiteSearch.svelte')).toContain('placeholder = SEARCH_PLACEHOLDER');
     expect([...raw('src/routes/+error.svelte').matchAll(/placeholder=\{SEARCH_PLACEHOLDER\}/g)]).toHaveLength(2);
     expect(raw('src/routes/+layout.svelte')).toContain('{SEARCH_PLACEHOLDER}');
     expect(raw('src/routes/+page.svelte')).toContain("placeholder={front ? SEARCH_PLACEHOLDER :");
-    const old = files('src').filter((f) => /\.(svelte|ts)$/.test(f) && /Search a plant, a genus, a region|A name, a genus, a family or a region/.test(raw(f)));
+    const old = files('src').filter((f) => /\.(svelte|ts)$/.test(f) && /Search a plant, a genus|A name, a genus, a family or a region/.test(raw(f)));
     expect(old).toEqual([]);
   });
 });

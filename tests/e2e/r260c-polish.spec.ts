@@ -19,7 +19,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { ready } from './helpers/smoke';
 
 const SPECIES = '/species/copiapoa-cinerea';
-const PLACEHOLDER = 'Search a plant, a genus, a family or a region';
+const PLACEHOLDER = 'Search plants'; // round 340
 const MOVED = ['withdrawn-text', 'bcss', 'on-device', 'offline-fallback', 'site-square', 'problem-sent', 'lead-q80', 'nel', 'cloud-limit', 'keys-kept', 'http-cache'];
 
 async function at(page: Page, width: number, path: string) {

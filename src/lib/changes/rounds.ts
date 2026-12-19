@@ -120,6 +120,16 @@ export const ROUNDS: readonly Round[] = [
     ]
   },
   {
+    n: 340,
+    date: '2026-12-19',
+    reader: 'Search boxes now say "Search plants", which fits whole in the top bar at every width; they still find genera, families and regions.',
+    lines: [
+      'Beside a long page name, or on a narrower screen, the top bar\'s search box cut its words short, as in "Search a plant, a ge".',
+      'Every search box but Compare\'s now says "Search plants", which fits whole at every width; what it finds is unchanged.',
+      'The labels page\'s filter now says "Filter by name or number", which a phone no longer cuts short.'
+    ]
+  },
+  {
     n: 339,
     date: '2026-12-19',
     reader: "Before the page's scripts start, or with scripts off, a letter followed in the front page's list stays at its heading when fonts arrive.",

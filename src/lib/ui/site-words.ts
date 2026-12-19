@@ -16,7 +16,12 @@ export const SITE_SHORT = 'A reference for the plants people grow, with a privat
 export const SITE_TITLE = `Cultifolio: ${SITE_SHORT[0].toLowerCase()}${SITE_SHORT.slice(1, -1)}`;
 /**
  * Every search box's placeholder but /compare's (round 260; the UX hand-off's 94.5): the front page, the bar, the search
- * page and the not-found page said three things. The front page's wording, since families are searched; a box too narrow
- * for it is made wider, never given a second wording. /compare's "A name or a genus" asks for something else.
+ * page and the not-found page said three things; now one wording, never a second. /compare's "A name or a genus" asks for
+ * something else.
+ *
+ * Round 340 (the reviewer's reply 51): it is short enough to be drawn whole in the narrowest box. The bar's box gives way to
+ * the trail from 961 px (round 331): on a plant's page with a grower's Sync drawn it has 111 px of room, where the earlier
+ * wording (a plant, a genus, a family or a region) needed 252 and was drawn cut after "a ge". This needs 80 at the bar's
+ * 14 px. The box's list of answers, and its label ("Search the reference"), say what is searched.
  */
-export const SEARCH_PLACEHOLDER = 'Search a plant, a genus, a family or a region';
+export const SEARCH_PLACEHOLDER = 'Search plants';
