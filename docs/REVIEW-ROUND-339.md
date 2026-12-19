@@ -83,3 +83,21 @@ workers (WebKit and Firefox 1):
   - smoke-1's server-side front page.
 - **The proof copy with anchoring forced on,** on main's build: 12 passed (3 runs each of the copy and the original,
   Chromium and Firefox), and 2 more with the computed-style check and the scroll log.
+
+## The first gate (c42e9334, 19 December)
+
+The GitHub gate was not a pass. In the chromium shard 2 of 4:
+
+- **r339a 1 failed on both tries.** "Before the fonts" read 120.9 px, and "with them" 80.7 px. The 40.3 px between them
+  is one wheel notch: the runner delivered the wheel's scroll after the test's read of the heading had settled, so the
+  test took the notch for the fonts' move. On the PC the wheel landed first (81.1 px before the fonts, on main). The
+  test now waits until the wheel has scrolled before it reads. On the PC, main failed 5 of 5 (81.1 px, then 59.3) and
+  the round passed 10 of 10.
+- **r318a cold, / at 390 px, passed on its retry.** Its first try waited the whole 180 s for `html[data-ready]`, under
+  the test's own 4x CPU throttling and a 1.6 Mbit/s, 150 ms network. The cause is not found; it is the first sighting.
+  - Round 339 does not reach it. Its change in src/routes/+page.svelte is on `.rows` alone, drawn only off the front
+    page (`!front`), and it changes nothing in the layout. A probe of / on main and on the round (390 and 1,280 px,
+    scripts on and off) found no `.rows` on either. The one difference on / is the round's line, first in the latest
+    changes.
+  - Twenty runs under load passed on each side: main 20 of 20, the round 20 of 20.
+  - It is a GATE-FAILURES row (LOAD?, one sighting).
