@@ -7,7 +7,7 @@ commits and record). The branch stands on round 336 (187be05c), itself on main 7
 ## What a reader sees
 
 - On a phone, the list of species on /browse and on a region's, family's or group's page shows its order as one line,
-  "› Order: A–Z", which opens to the orders; a region's first plants are on the first screen again. From 900 px the
+  "› Order: A–Z", which opens to the orders; the plants start higher on the screen (about 70 px on Namibia's page). From 900 px the
   order line is as it was.
 - A species page's "Published in" line says the day Cultifolio asked the Biodiversity Heritage Library for the page.
 - /labels no longer drops 62 px when the species sheet's read line arrives.
@@ -91,3 +91,11 @@ In ux-handoff\reports\2026-12-19-r332-pics\ (22), with 2026-12-19-r332-for-revie
 - /browse?view=list at 1,280 px in Chromium: before and after byte-identical (from 900 px the order line is as it was).
 - A plant's page's bar at 1,280 px: before, Add at x 1,132 and 41 px wide at rest; after, at 1,114 and 59 px wide from
   the first frame, its words whole (r332e).
+
+## The reader line, after the reviewer (reply 51, entry 12, 19 December)
+
+The line as first offered said a region's first plants show on the first screen. In after--region-namibia-390 the first
+tiles start at about 783 px and the bottom bar covers from about 790 px, so a reader sees about 7 px of them: not true
+of the pictures. The reader line is now the reviewer's (21 words): "On a phone, a list of species folds its order into
+one line, so the plants start higher on the screen." The plant bar's picture at 1,280 px (after-plant-bar-1280) was
+taken before round 331's bar; the coordinator retakes it once the train stacks round 332 on round 331.

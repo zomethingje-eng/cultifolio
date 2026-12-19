@@ -121,7 +121,7 @@ export const ROUNDS: readonly Round[] = [
   {
     n: 332,
     date: '2026-12-19',
-    reader: "On a phone, a list of species folds its order into one line, so a region's first plants show on the first screen.",
+    reader: 'On a phone, a list of species folds its order into one line, so the plants start higher on the screen.',
     lines: [
       'The fold says the order now ("Order: A–Z") and opens to the others; on a wider screen the order line is as it was.',
       'A species page\'s "Published in" line says the day the Biodiversity Heritage Library was asked for its page.',

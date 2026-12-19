@@ -96,6 +96,10 @@ own stacking context, and Chromium draws the photograph and its rounded clip as 
 so otherwise; WebKit does not differ. The coordinator judged it explained (19 December) and kept this form; it goes to
 the reviewer with the reader line.
 
+Correction (the reviewer's reply 51, entry 9, 19 December, made in round 332's commit): the pill is not the same pixel
+for pixel in all six. In phone at 1,280 px, 100 of the pill's pixels differ by 1 level, at x 902 and 1,147: the pill
+lets the photograph's new layer show through slightly. Nothing a reader can see.
+
 ## For the reviewer (through the coordinator: ux-handoff\reports\2026-12-19-r336-for-reviewer.md)
 
 The round's words, in src/lib/changes/rounds.ts:
