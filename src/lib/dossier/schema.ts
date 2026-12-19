@@ -215,6 +215,12 @@ export const Occurrences = v.object({
    */
   api: v.optional(v.array(v.object({ key: v.string(), n: v.number() }))),
   /**
+   * Round 344 (`sample.ts`): each GBIF key the page read from a download whose records there exceed the most it reads of
+   * one key (`cap`, 2,000), with how many the download holds under it, the page's own key first. Absent: no key over the
+   * cap, a page read before round 344 and not filled (`--fill sample`), or a download in several parts.
+   */
+  sample: v.optional(v.object({ cap: v.number(), keys: v.array(v.object({ key: v.number(), n: v.number() })) })),
+  /**
    * The other GBIF keys the records come from, beside the page's own (round seventy-three; `extra-keys.ts`): each key, GBIF's
    * name for it, how Kew's file holds it as this plant, the records it added, whether they came from the download or the
    * search API, and, for a page merged into this one, its old address. Absent: the page's own key alone.
