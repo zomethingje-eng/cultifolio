@@ -1,0 +1,102 @@
+# Round 328 (D112, the reviewer's reply 38, 5): does the front page paint while its photographs are pending, in a real
+# Safari and in GitHub's Linux WebKit? In Playwright's WebKit on Windows at 1280 x 900 it painted nothing, ran no frame and
+# answered no scroll for as long as its four photographs above the fold were held (first paint 11.1 s after a 10 s hold).
+# Reply 45 adds: in real Safari, how long /growers takes from its start to the collection's open.
+#
+# Started by hand only, by the owner, in the Actions tab: there is no push or pull_request trigger, so no gate, branch or
+# deploy waits on it. Standard runners only (the repository is public: no recurring cost); no secret of any kind; nothing
+# is written to the site, its storage or the repository. Every reading goes to the log and the run's summary; there is no
+# artifact to download (the coordinator, 19 December 2026).
+name: safari-probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      which:
+        description: 'Which probe: both, safari (real Safari on macOS) or linux-webkit (Playwright WebKit on Linux)'
+        type: choice
+        options: [both, safari, linux-webkit]
+        default: both
+
+permissions:
+  contents: read
+
+concurrency:
+  group: safari-probe
+  cancel-in-progress: false
+
+jobs:
+  safari:
+    name: real Safari (macOS)
+    if: inputs.which != 'linux-webkit'
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      TZ: America/New_York
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx svelte-kit sync
+      - run: npm run build
+      # The gate's own test server (playwright.config.ts's first webServer), started by hand: the fixture corpus, offline,
+      # on 127.0.0.1:4173. The photographs' host is the real one (img.cultifolio.com); the probe holds it on this runner.
+      - name: The site, as the gate serves it
+        shell: bash
+        run: |
+          hash="$(npx tsx -e "import('./tests/e2e/helpers/editor.ts').then((m) => console.log(m.E2E_EDITOR_HASH))")"
+          node scripts/dev/fresh-state.mjs
+          nohup npx wrangler dev --port 4173 --inspector-port 9173 --var E2E_OFFLINE:1 --var EDITOR_KEY_HASH:"$hash" --var GROWERS_PER_ADDRESS:1000 --var DESK_FAILS_PER_HOUR:1000 --var REFERENCE_PER_ADDRESS:100000 > wrangler.log 2>&1 &
+          for i in $(seq 1 120); do curl -s -o /dev/null --max-time 2 http://127.0.0.1:4173/ && break; sleep 2; done
+          curl -s -o /dev/null -w 'the site: %{http_code} in %{time_total} s\n' http://127.0.0.1:4173/
+      - name: Safari's driver
+        run: |
+          sw_vers
+          /usr/bin/safaridriver --version || true
+          sudo /usr/bin/safaridriver --enable
+          nohup /usr/bin/safaridriver -p 4444 > safaridriver.log 2>&1 &
+          for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:4444/status && break; sleep 1; done
+          curl -s http://127.0.0.1:4444/status; echo
+      # The probe holds img.cultifolio.com with pf on this runner (a dummynet delay, then a drop lifted after 30 s), and takes
+      # the rules away itself; the step after takes them away again whatever happened.
+      - name: The probe
+        run: node scripts/dev/safari-probe.mjs --site http://127.0.0.1:4173 --driver http://127.0.0.1:4444 --pf >> "$GITHUB_STEP_SUMMARY"
+      - name: The runner's network as it was
+        if: always()
+        run: |
+          sudo pfctl -a com.apple/r328 -F all 2>/dev/null || true
+          sudo dnctl -q flush 2>/dev/null || true
+      - name: The server's last lines (no credential named)
+        if: always()
+        run: grep -viE 'secret|token|authorization|bearer|cookie|api[_-]?key' wrangler.log | tail -n 40 || true
+
+  linux-webkit:
+    name: Playwright WebKit (Linux)
+    if: inputs.which != 'safari'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TZ: America/New_York
+      PW_BROWSERS: webkit
+      PW_WORKERS: '1'
+      PW_WEBKIT_WORKERS: '1'
+      R328_PROBE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: npx svelte-kit sync
+      # The spec skips itself unless R328_PROBE is set, so the gate never runs it; here it is set, and only this file runs.
+      - name: The probe
+        shell: bash
+        run: |
+          set -o pipefail
+          npx playwright test tests/e2e/r328p-held-photographs.spec.ts --project=webkit --retries=0 --reporter=line 2>&1 | tee probe.log
+          { echo '## Playwright WebKit (Linux)'; echo; echo '```'; grep '^r328p ' probe.log || echo 'no reading was written'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
