@@ -4,7 +4,7 @@
   import { app } from '$lib/ui/started';
   import '$lib/ui/theme.css';
   import { page, updated, navigating } from '$app/state';
-  import { crumb } from '$lib/ui/crumb.svelte';
+  import { crumb, routeCrumb } from '$lib/ui/crumb.svelte';
   import { onMount, tick } from 'svelte';
   import SiteSearch from '$lib/browse/SiteSearch.svelte';
   import { sync } from '$lib/db/open';
@@ -631,9 +631,13 @@
   // The crumb: the trail a detail page set, drawn only where it is one (two parts or more). Round 105 (the first hand-off's
   // round 3): a list page's crumb was its section's name ("Species", "Today", "Cultifolio"), and About's and Settings' their
   // own one word, a label beside the wordmark that repeated the place lit in the bar and looked like a trail; it is gone.
-  const parts = $derived(crumb.parts);
-  const isDetail = $derived(crumb.parts.length > 1);
-  const back = $derived(isDetail ? (crumb.parts[crumb.parts.length - 2]?.href ?? '/') : null);
+  // Round 331: until (or unless) the page sets its trail, the route's own, which the server draws too (crumb.svelte.ts); a
+  // held one (a plant's, a batch's, a space's, whose name only the device has) keeps a fixed width, so the name moves nothing.
+  const fromRoute = $derived(routeCrumb(page.route.id, page.params as Record<string, string>, page.url));
+  const parts = $derived(crumb.parts.length ? crumb.parts : fromRoute.parts);
+  const held = $derived(fromRoute.held);
+  const isDetail = $derived(parts.length > 1);
+  const back = $derived(isDetail ? (parts[parts.length - 2]?.href ?? '/') : null);
 </script>
 
 <svelte:head>
@@ -663,7 +667,7 @@
   <a class="wordmark" class:withback={!!back} href="/"><svg class="mark" xmlns="http://www.w3.org/2000/svg" viewBox="14 4 100 104" fill="currentColor" aria-hidden="true" focusable="false"><path d="M64 104 C52 90 36 86 18 90 L18 54 C36 50 52 54 64 68 Z"/><path d="M64 104 C76 90 92 86 110 90 L110 54 C92 50 76 54 64 68 Z"/><path d="M61.6 72 C61 60 61.6 48 61.6 36 L66.4 36 C66.4 48 67 60 66.4 72 Z"/><path d="M64 42 C52 30 56 14 64 8 C72 14 76 30 64 42 Z"/><path d="M63 58 C44 56 30 40 34 26 C50 30 62 44 63 58 Z"/><path d="M65 52 C84 50 98 34 94 20 C78 24 66 38 65 52 Z"/></svg><span class="wmtext">Cultifolio</span></a>
   {#if back}<a class="iconbtn" href={back} aria-label="Back" onclick={(e) => { if (hops > 0) { e.preventDefault(); history.back(); } }}>‹</a>{/if}
   {#if isDetail}
-  <nav class="crumb" class:detail={isDetail} aria-label="Breadcrumb">
+  <nav class="crumb" class:detail={isDetail} class:held aria-label="Breadcrumb">
     <ol>
       {#each parts as c, i}
         <li>{#if i}<span class="sep" aria-hidden="true">›</span>{/if}{#if c.href && i < parts.length - 1}<a href={c.href}>{c.label}</a>{:else}<span class:last={i === parts.length - 1 && parts.length > 1} aria-current={i === parts.length - 1 ? 'page' : undefined}>{c.label}</span>{/if}</li>
@@ -884,7 +888,7 @@
   /* Padded as the body is, by the safe area where there is one: in landscape on a notched iPhone the menu button sat under
      the notch and "Add a plant" under the rounded corner, the bar padded 16 px inside a 47 px margin (round eighty-one;
      the phone review's 7). */
-  .crumb { font-size: var(--fs-sm); line-height: max(40px, var(--tap)); color: var(--mut); font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
+  .crumb { font-size: var(--fs-sm); line-height: max(40px, var(--tap)); min-height: max(40px, var(--tap)); color: var(--mut); font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; } /* the line's height when a held trail's name is still empty (round 331: the trail 0 px tall at the first frame, 40 at rest) */
   /* Round 148: on a wide screen the wordmark is whole and the trail takes what is left: at 1280 px on /desk it read
      "Cultifo" beside "Settings › The ed…". (A trail that gave way first lost a species' name: r85u's W14.) */
   @media (min-width: 961px) { .wordmark { flex-shrink: 0; } }
@@ -957,6 +961,29 @@
   /* The two places take 150 px of the bar, which the trail and the search field share by shrinking: the trail gives a
      quarter of its share, so a species' name keeps 88 px of the 108 it had (51 at an even share; r85u's W14 asks 60). */
   @media (min-width: 1200px) { #topbar .crumb { flex-shrink: 0.25; } }
+  /* Round 331: the search field gives way first, down to 10rem, and only then the trail: at 1280 px "Species › Compare" was
+     cut to "Species › Comp…" beside a 248 px field, on the server's page and at rest alike. The field keeps room to read
+     (r331a 6); a trail longer than what is left still ends in an ellipsis. */
+  @media (min-width: 961px) { #topbar .site-search { flex-shrink: 8; min-width: 10rem; } }
+  /* Round 331: above a phone's width too, a detail page's trail draws its own name alone, as a phone's does (480 px and
+     under): the bar lights the section, Back leads to the part before, and a species page names its family and genus under
+     the bar. The earlier parts stay in the list, read by a screen reader and not drawn. The bar is never wider than --maxw
+     (1080 px), so with a grower's Sync drawn the whole trail was cut at every width: "Species › Comp…" on /compare and
+     "Cactaceae ›… › Copiapoa cine…" on a species page (the pictures of 19 December). And a held trail's name, arriving
+     before the report's own word, moved that word (900 px, a plant's report: r331a 4). */
+  @media (min-width: 481px) {
+    #topbar .crumb.detail li:not(:last-child) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    #topbar .crumb.detail li:last-child .sep { display: none; }
+  }
+  /* And where it shares the bar with the search box (961 px and up), the name takes its own width, up to a held trail's
+     (240 px at 1280), and does not shrink: the search box gives way down to its 10rem. Shrinking by a part of a pixel drew
+     the ellipsis ("Comp…" with the box at 282 px, the pictures of 19 December). */
+  @media (min-width: 961px) { #topbar .crumb.detail:not(.held) { flex: 0 0 auto; max-width: clamp(10rem, 18vw, 15rem); } } /* a held trail keeps its fixed width (below) */
+  /* Round 331: a held trail (a plant's, a batch's, a space's: its last name is the device's) is drawn by the server with that
+     name empty; where the search box shares the bar (961 px and up) its width is fixed, so the name's arrival moves neither the
+     box nor the links. A long name ends in an ellipsis, as any trail's does. At 960 px and under the trail already fills what
+     is left before the search button, whose place is the bar's end, so nothing beside it moves there. */
+  @media (min-width: 961px) { #topbar .crumb.held { flex: 0 0 clamp(10rem, 18vw, 15rem); } } /* 240 px at 1280: a plant's "My plants › 2026-0001 · Copiapoa cinerea" whole, and the search box keeps room to read (at 22rem it kept 48 px) */
   /* Labels and Settings, in the bar on a wide desktop only (round 105); "More" holds them everywhere. */
   /* Closer set where the bar is narrow (round eighty-four; P3). */
   @media (max-width: 960px) { #topbar .topseg { gap: 14px; } }

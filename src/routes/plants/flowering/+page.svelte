@@ -11,16 +11,11 @@
   import Opening from '$lib/db/Opening.svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
   import SpeciesName from '$lib/ui/SpeciesName.svelte';
-  import { setCrumb } from '$lib/ui/crumb.svelte';
   import { accNo } from '$lib/db/types';
   import { plantHref } from '$lib/db/links';
   import { today as day } from '$lib/ui/day.svelte';
   import { floweringCalendar, monthTotals } from '$lib/ui/grow/flowered';
   onMount(() => collection.load());
-  $effect(() => {
-    setCrumb([{ label: 'My plants', href: '/plants' }, { label: 'Flowering calendar' }]);
-    return () => setCrumb([]);
-  });
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   /** Growing plants by default; every plant not removed, the dead included, on request: a dead plant's flowerings are still the grower's record. */

@@ -13,7 +13,6 @@
   import ToggleGroup from '$lib/ui/ToggleGroup.svelte';
   import LocationPicker from '$lib/ui/LocationPicker.svelte';
   import SpeciesName from '$lib/ui/SpeciesName.svelte';
-  import { setCrumb } from '$lib/ui/crumb.svelte';
   import { collection } from '$lib/db/open';
   import { accNo } from '$lib/db/types';
   import { getMeta } from '$lib/db/vault';
@@ -38,10 +37,6 @@
   const NO_AUTOCORRECT: Record<string, string> = { autocorrect: 'off' };
 
   onMount(() => { void collection.load(); });
-  $effect(() => {
-    setCrumb([{ label: 'My plants', href: '/plants' }, { label: 'Import' }]);
-    return () => setCrumb([]);
-  });
   const MAX_ROWS = 2000;
   let mode = $state<'paste' | 'csv'>('paste');
   /* ---- paste ---- */

@@ -19,7 +19,6 @@
   import { cultivationSheet, CARD_ORDER, tiedMonths, monthNames, extremesWhyTag } from '$core/sheet';
   import { lapseCause } from '$core/lapse';
   import { frostWording } from '$core/extremes';
-  import { setCrumb } from '$lib/ui/crumb.svelte';
   import { compare } from '$lib/ui/compare.svelte';
   import { pairHref, pairLine } from '$lib/browse/compare-pairs';
   import { onMount } from 'svelte';
@@ -82,10 +81,6 @@
   const ended = (t: string) => (/[.!?]$/.test(t) ? t : `${t}.`);
   // A page without a GBIF key (round seventy-nine): not checked, and why, before "pending".
   const climateWord = (d: D) => (d.climate.status === 'ok' ? '' : recordsUnchecked(d) ? `Climate not asked. ${uncheckedSentence(d)}` : d.climate.status === 'pending' ? 'Climate pending' : d.climate.status === 'refused' ? `Climate not checked. ${climateWhy(d)}` : 'No habitat climate derived');
-  $effect(() => {
-    setCrumb([{ label: 'Species', href: '/' }, { label: 'Compare' }]);
-    return () => setCrumb([]);
-  });
   onMount(() => { compare.load(); site.load(); collection.load(); });
 
   /* ---- what differs, by a fixed rule, said on the page (round fifty-eight; the first-impression review) ---- */

@@ -8,15 +8,10 @@
    */
   import PageHead from '$lib/ui/PageHead.svelte';
   import AboutNav from '../AboutNav.svelte';
-  import { setCrumb } from '$lib/ui/crumb.svelte';
   import { corrections, doneWords, whoseWords } from '$lib/corrections';
   import { dayText } from '$lib/changes/rounds';
   import { HAND } from '$lib/core/hand-list';
   import DeskOpen from '$lib/ui/DeskOpen.svelte';
-  $effect(() => {
-    setCrumb([{ label: 'About', href: '/about' }, { label: 'Corrections' }]);
-    return () => setCrumb([]);
-  });
   const c = corrections();
 </script>
 

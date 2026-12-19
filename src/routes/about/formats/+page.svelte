@@ -1,15 +1,10 @@
 <script lang="ts">
   import SiteHead from '$lib/ui/SiteHead.svelte';
   import { onMount } from 'svelte';
-  import { setCrumb } from '$lib/ui/crumb.svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
   import AboutNav from '../AboutNav.svelte';
   import { revealHash, printOpens } from '$lib/ui/about-fold';
   import { COUNTS_ON, countText, fileCounts } from '$lib/ui/about-counts';
-  $effect(() => {
-    setCrumb([{ label: 'About', href: '/about' }, { label: 'Formats' }]);
-    return () => setCrumb([]);
-  });
   // Each section reads as its summary, the format in full one tap away (round eighty-five; S11). A link to a part inside
   // a folded section opens it; print opens every one.
   onMount(() => { const a = revealHash(), b = printOpens(); return () => { a(); b(); }; });

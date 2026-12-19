@@ -8,7 +8,6 @@
    * links them. Every sentence is held to the code (rule 5) by tests/unit/r87p-about.test.ts.
    */
   import { onMount } from 'svelte';
-  import { setCrumb } from '$lib/ui/crumb.svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
   import AboutNav from './AboutNav.svelte';
   import { COUNTS_ON, liveCounts, countText, type Counts } from '$lib/ui/about-counts';
@@ -17,10 +16,6 @@
   import { CONTACT, CONTACT_HREF } from '$lib/ui/contact';
   import Coverage from '$lib/ui/Coverage.svelte';
   import { GBIF_DERIVED_DOI, DEPOSIT } from './data/reference';
-  $effect(() => {
-    setCrumb([{ label: 'About' }]);
-    return () => setCrumb([]);
-  });
   // The reference's counts now, read once the page runs; until then, and offline, those of a named day, as /about/how does.
   let live = $state<Counts | null>(null);
   onMount(() => { void liveCounts().then((c) => (live = c)); });

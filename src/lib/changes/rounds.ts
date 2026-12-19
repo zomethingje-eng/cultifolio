@@ -119,6 +119,17 @@ export const ROUNDS: readonly Round[] = [
     ]
   },
   {
+    n: 331,
+    date: '2026-12-19',
+    reader: "The top bar shows the page's own name beside Back as the page appears, and no longer shifts when the page starts.",
+    lines: [
+      'The name in the top bar used to arrive a moment after the page, and pushed the search box and the links aside; it is now drawn with the page.',
+      'On a plant, batch or space, the bar keeps the name\'s room until the device has read it, so its arrival moves nothing.',
+      'Wider than a phone, the bar now shows the page\'s own name alone, as it did on a phone; Back leads up, and screen readers still read the whole trail.',
+      'At 1280 px, the name in the bar (Compare, or a species\' name) is no longer cut short beside the search box.'
+    ]
+  },
+  {
     n: 334,
     date: '2026-12-18',
     reader: "In inches, a species page's month table saved as CSV now holds rain in inches, as the table shows it.",

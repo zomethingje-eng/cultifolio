@@ -10,7 +10,6 @@
   import { collection } from '$lib/db/open';
   import { accNo, kindOf, type Accession } from '$lib/db/types';
   import { localDate } from '$core/dates';
-  import { setCrumb } from '$lib/ui/crumb.svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
   import PhotoImg from '$lib/ui/PhotoImg.svelte';
   import PlantName from '$lib/ui/PlantName.svelte';
@@ -21,10 +20,6 @@
   import { readSetting, writeSetting } from '$lib/ui/stored';
 
   onMount(() => { void collection.load(); });
-  $effect(() => {
-    setCrumb([{ label: 'My plants', href: '/plants' }, { label: 'Collection report' }]);
-    return () => setCrumb([]);
-  });
   /** The report's choices, kept on this device as the labels' are. */
   const KEY = 'cultifolio.report';
   const kept = (() => { try { const o = JSON.parse(readSetting(KEY, 'device') ?? 'null'); return o && typeof o === 'object' ? (o as Record<string, unknown>) : {}; } catch { return {}; } })();

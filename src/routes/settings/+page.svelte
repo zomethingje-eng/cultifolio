@@ -11,7 +11,6 @@
   import { headerTaken } from '$lib/import/csv';
   import { prefs } from '$lib/ui/prefs.svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
-  import { setCrumb } from '$lib/ui/crumb.svelte';
   import { units } from '$lib/ui/units.svelte';
   import { site, SITE_NAME_MAX } from '$lib/ui/site.svelte';
   import { frost } from '$lib/ui/frost.svelte';
@@ -31,10 +30,6 @@
   import StorageFacts from '$lib/ui/StorageFacts.svelte';
   import { LOCATION_WHY } from '$lib/weather/place';
 
-  $effect(() => {
-    setCrumb([{ label: 'Settings' }]);
-    return () => setCrumb([]);
-  });
   onMount(async () => {
     site.load();
     theme.load();

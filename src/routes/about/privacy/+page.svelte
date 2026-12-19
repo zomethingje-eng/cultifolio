@@ -7,15 +7,10 @@
    * sentence and a link here, and the ids that moved as anchors beside that link, so an old link lands by it.
    */
   import { onMount } from 'svelte';
-  import { setCrumb } from '$lib/ui/crumb.svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
   import AboutNav from '../AboutNav.svelte';
   import { PROBLEMS_PER_DAY, REVISIONS_KEPT, WITHDRAWN_TEXT_WORDS } from '$lib/growers/limits';
   import { revealHash, printOpens } from '$lib/ui/about-fold';
-  $effect(() => {
-    setCrumb([{ label: 'About', href: '/about' }, { label: 'Privacy' }]);
-    return () => setCrumb([]);
-  });
   onMount(() => {
     // A link to a rule inside a folded list (#on-device, #keys-kept) opens the lists around it; print opens every one.
     const a = revealHash(), b = printOpens();

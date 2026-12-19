@@ -20,7 +20,6 @@
   import LocationPicker from '$lib/ui/LocationPicker.svelte';
   import SpeciesName from '$lib/ui/SpeciesName.svelte';
   import { settlePlaces } from '$lib/ui/places-pending';
-  import { setCrumb } from '$lib/ui/crumb.svelte';
   import { readSetting, writeSetting } from '$lib/ui/stored';
   import { parseName, speciesSlug, speciesName, type NameKind } from '$core/names';
   import { accNo, type Accession } from '$lib/db/types';
@@ -30,10 +29,6 @@
     await collection.load();
     const last = readSetting('cultifolio.lastLocation', 'collection');
     if (last && collection.location(last) && locationId == null) locationId = last;
-  });
-  $effect(() => {
-    setCrumb([{ label: 'My plants', href: '/plants' }, { label: 'Photo walk' }]);
-    return () => setCrumb([]);
   });
   let locationId = $state<string | null>(null);
   /** The photograph taken for the plant being named: resized on the device as soon as it is chosen, so a file that cannot be read is said before a plant is made for it. */

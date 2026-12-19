@@ -29,7 +29,6 @@
   type Item = { id: string; batch: boolean; no: string; taxonName: string; cultivar: string | null; fieldNumber: string | null; parentage: string | null; taxonKey: number | null; locationId: string | null; sourceFrom: string | null; lot: string | null; when: string | null; locality: string | null; count: number | null; method: string | null; rec: Accession | Sowing };
   const ofPlant = (a: Accession): Item => ({ id: a.id, batch: false, no: accNo(a), taxonName: a.taxonName, cultivar: a.cultivar ?? null, fieldNumber: a.fieldNumber ?? null, parentage: a.parentage ?? null, taxonKey: a.taxonKey ?? null, locationId: a.locationId ?? null, lot: a.sourceRef ?? null, sourceFrom: a.sourceFrom ?? null, when: a.acquired ?? null, locality: collectedAtOf(a as unknown as Record<string, unknown>).locality, count: null, method: null, rec: a });
   const ofBatch = (s: Sowing): Item => ({ id: s.id, batch: true, no: sowNo(s), taxonName: s.taxonName, cultivar: s.cultivar ?? null, fieldNumber: s.fieldNumber ?? null, parentage: s.parentage ?? null, taxonKey: s.taxonKey ?? null, locationId: s.locationId ?? null, lot: s.sourceRef ?? null, sourceFrom: s.sourceFrom ?? null, when: s.sown ?? null, locality: null, count: s.count ?? null, method: s.method ?? null, rec: s });
-  import { setCrumb } from '$lib/ui/crumb.svelte';
   import { sheetForNameOr, sheetsFor, isUnreached, waitLeft, type Sheet as SpeciesSheet, type Unreached } from '$lib/ui/index.svelte';
   import { unreachedClause, againWords } from '$lib/ui/reach-words';
   import { slugify, speciesSlug, speciesOf, parseName } from '$core/names';
@@ -147,10 +146,6 @@
       const growing = collection.accessions.filter((a) => a.status === 'growing');
       chosen = new Set(growing.length <= 24 ? growing.map((a) => a.id) : []);
     }
-  });
-  $effect(() => {
-    setCrumb([{ label: 'My plants', href: '/plants' }, { label: 'Labels' }]);
-    return () => setCrumb([]);
   });
   /**
    * The plants picked, kept for this tab across a reload (`stored.ts`, scope 'tab'): "Print 0 labels" after a reload lost a

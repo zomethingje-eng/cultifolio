@@ -9,17 +9,12 @@
   import Opening from '$lib/db/Opening.svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
   import PlantName from '$lib/ui/PlantName.svelte';
-  import { setCrumb } from '$lib/ui/crumb.svelte';
   import { plantHref } from '$lib/db/links';
   import { accNo, type Accession } from '$lib/db/types';
   import { DEACC_LABEL, DEACC_REASONS, identityOf, type DeaccReason } from '$core/identity';
   import { toast } from '$lib/ui/toast.svelte';
   import { restoredWords } from '$lib/ui/held-words';
   onMount(() => { collection.load(); });
-  $effect(() => {
-    setCrumb([{ label: 'My plants', href: '/plants' }, { label: 'No longer held' }]);
-    return () => setCrumb([]);
-  });
   const gone = $derived(collection.ready ? collection.noLongerHeld() : { deaccessioned: [], dead: [], removed: [] });
   /** The deaccessioned plants by reason, in the reasons' order, each list newest day first. */
   const byReason = $derived(DEACC_REASONS.map((r) => ({ r, plants: gone.deaccessioned.filter((a) => a.deacc === r).sort((x, y) => String(y.deaccOn ?? '').localeCompare(String(x.deaccOn ?? ''))) })).filter((g) => g.plants.length));

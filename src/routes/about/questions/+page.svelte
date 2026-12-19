@@ -7,12 +7,7 @@
    */
   import PageHead from '$lib/ui/PageHead.svelte';
   import AboutNav from '../AboutNav.svelte';
-  import { setCrumb } from '$lib/ui/crumb.svelte';
   import { QUESTIONS } from './questions';
-  $effect(() => {
-    setCrumb([{ label: 'About', href: '/about' }, { label: 'Questions' }]);
-    return () => setCrumb([]);
-  });
 </script>
 
 <SiteHead title="Questions" path="/about/questions" description="Is my data private, where the figures come from, whether to trust the zone, why a plant has no climate: the questions growers ask first, each with its answer and where it is said in full." />

@@ -7,7 +7,6 @@
   import { accNo } from '$lib/db/types';
   import { onMount } from 'svelte';
   import { page } from '$app/state';
-  import { setCrumb } from '$lib/ui/crumb.svelte';
   import { collection } from '$lib/db/open';
   import { today as day } from '$lib/ui/day.svelte';
   import SpeciesPicker from '$lib/ui/SpeciesPicker.svelte';
@@ -140,10 +139,6 @@
   let placeTyped = $state<{ name: string; kind: string; inside: { name: string; kind: string | null } | null } | null>(null);
   /** A place carried from the example that the grower does not have: the picker opens "New…" with it. */
   let startPlace = $state<StartPlace | null>(null);
-  $effect(() => {
-    setCrumb([{ label: 'My plants', href: '/plants' }, { label: 'Add a plant' }]);
-    return () => setCrumb([]);
-  });
 
   /** Round 138 (GROWERS 32 a): the medium, folded and optional, the last one set offered ("Same as 2026-0011"). */
   let medium = $state<Medium>(emptyMedium());
