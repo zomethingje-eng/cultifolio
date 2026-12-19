@@ -121,8 +121,9 @@ posts to the growers' server, which every engine's run shares); otherwise the wh
 Repeated causes and their guards:
 - NETWORK, a fixture photograph asked of the real host (r305c in the train's unit run, 17 December, a mount whose
   page asked the live site; r67v V10 in two whole e2e runs, 17 December): img.cultifolio.com answers 404 for the fixture's
-  photographs, and when that answer comes decides what a test sees. Guard OWED, as tooling, on round 319's list (the
-  fixture round): the e2e server (or one route for every spec) answers that host itself, the same way in every run.
+  photographs, and when that answer comes decides what a test sees. Guard DONE in round 319 (19 December): the suite's
+  no-internet stand-in (scripts/dev/no-internet.mjs) answers the four photograph hosts with one fixed 800 x 600 photograph,
+  over http and https, the same in every run; a spec's own route still answers first (r319b).
 - RUNNER, a stretch in which the test server answers nothing (r63v V2 and r64f 5 in round 314's gate, WebKit; r207b 1
   in round 327's, Chromium, taken as the same): cause not found either time. Guard OWED as round 330: the test
   server's own log kept with a failed shard, so a third sighting says what the server was doing.
