@@ -119,6 +119,17 @@ export const ROUNDS: readonly Round[] = [
     ]
   },
   {
+    n: 332,
+    date: '2026-12-19',
+    reader: "On a phone, a list of species folds its order into one line, so a region's first plants show on the first screen.",
+    lines: [
+      'The fold says the order now ("Order: A–Z") and opens to the others; on a wider screen the order line is as it was.',
+      'A species page\'s "Published in" line says the day the Biodiversity Heritage Library was asked for its page.',
+      'On a phone, a species page no longer moves up as it starts; on a plant\'s page, "+ Add" no longer moves as your collection opens.',
+      'The /labels page no longer drops when a species sheet\'s read line arrives.'
+    ]
+  },
+  {
     n: 331,
     date: '2026-12-19',
     reader: "The top bar shows the page's own name beside Back as the page appears, and no longer shifts when the page starts.",
