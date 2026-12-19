@@ -27,7 +27,7 @@ figures, the map and the counts, which read every wild record whatever its licen
 
 ## Tests
 
-`tests/unit/r347a-habitat-leave-out.test.ts` (9):
+`tests/unit/r347a-habitat-leave-out.test.ts` (12):
 - every licence counts, and "cultivated" takes a record under each;
 - not wild and no page are counted apart;
 - a record on two pages counts on both and once in the totals;
@@ -35,7 +35,14 @@ figures, the map and the counts, which read every wild record whatever its licen
 - the shares by both readings;
 - two passes add page by page;
 - the sample is bounded and seeded;
-- the limit stops the read.
+- the limit stops the read;
+- how a page reads each taken record (inside its range, outside, no point, an institution, a default point), per row and
+  per page, the share on the records the page reads;
+- the taken file: each taken record once, with what the range test needs, read back the same;
+- the range test over that file alone, per row and per page, the page's own records read as the denominator.
+
+`tests/unit/r300a-habitat-words.test.ts` 6f: list 1.5's 223 notes, each its own test; its rows are 1.4's but for the 38
+moved to "ignore"; a kept word takes nothing from a left-out one ("Ex hort. Kew" is still left out).
 
 ## Checks
 
@@ -48,4 +55,32 @@ figures, the map and the counts, which read every wild record whatever its licen
   cultivation ("Weed in garden bed", "Garden escape growing in the street", "seeded in from some that were planted").
   The list's "leave out" group takes them on purpose (1.1), so the count is an upper bound on cultivated plants. That is
   for the owner, with the count per term.
-- The whole pass: see the report, `ux-handoff\reports\2026-12-19-habitat-count\`.
+- With the range test on every record, the first gigabyte read at 19 MB/s (about 175 minutes for the archive). So the
+  pass writes its taken records to a file and the range test runs over that file alone (the coordinator's choice (c)).
+  Both steps on the first gigabyte: 61 MB/s, and 1 s for the range test of its 782 taken records.
+- The whole pass (19 December, 21:39 to 22:42 UTC, under the lease, read only): 158,763,415 records read,
+  154,342,337 wild on a page, 389,284 taken by 1.4's "leave out" rows, on 28,695 pages. The range test of the taken
+  records (22:54, 30 s, after a first try ran out of memory keeping whole dossiers) found 816 pages losing a tenth or more
+  of the records they read, 529 of them reading ten or more.
+- The hand check: 1,561 seeded notes, 50 for each of the 8 largest rows and 25 for the rest, each judged planted, wild or
+  unclear.
+- The map, like the climate, draws only records inside the native range. The "leave out" rows take a record from the
+  habitat words' tally alone, which reads the same records.
+
+## The outcome: list 1.5 (D150)
+
+D150's rule, applied term by term:
+- A row that says the plant itself was planted or tended is kept where its notes show fewer planted than wild.
+- A row that says where it grew or how it got there is left out only where half or more of its notes are planted.
+- "Garden" alone gives no clean split (1 of its 50 notes planted), so it is kept.
+- The judgment call, accepted by the coordinator (19 December): the first test is applied at every size, not only to
+  rows that remove many records inside the range. "Fewer planted than wild" is D150's "few cultivated plants", and a row
+  whose own notes are mostly wild costs real places at any size. It moves four small rows to keep: "en culture",
+  "gepflanzt", "estufa" and "Gewächshaus", each under 100 records inside the range.
+- Errors the rule still makes, named in the report: "cultivated" also names the field a weed grew in (13 of its 50 notes
+  wild); "planted" catches plants among planted trees (16 of 50); the kept "hort" lets some garden plants through (7 of
+  25).
+
+38 of 1.4's 59 "leave out" rows move to "ignore" under the term "(kept by D150)"; 21 stay. List 1.5 is 1.4 otherwise.
+The term list, each row's group, hand-check split and records inside and outside the range, is in the report,
+`ux-handoff\reports\2026-12-19-habitat-count-report.md`. No page shows the habitat line yet, so no page words change.

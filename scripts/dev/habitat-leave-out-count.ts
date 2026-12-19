@@ -68,7 +68,7 @@ if (!zip) { console.error('--zip or --merge is needed'); process.exit(2); }
 const member = opt('--member', 'occurrence.txt')!;
 const limitGb = opt('--limit-gb') ? Number(opt('--limit-gb')) : undefined;
 const tag = `${opt('--tag', 'dwca')}${limitGb ? `-first${limitGb}gb` : ''}`;
-const version = opt('--version', '1.4')!;
+const version = opt('--version', '1.4')!; // round 347's count was of 1.4's list; 1.5 is D150's outcome
 const listDir = opt('--list-dir', 'scripts/lists/habitat-words')!;
 const pagesDir = opt('--pages', 'static/s/v3')!;
 

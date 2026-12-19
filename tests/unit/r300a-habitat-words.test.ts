@@ -52,8 +52,10 @@ const M11 = matcherOf(readFileSync(`${DIR}habitat-words-v1.1.csv`, 'utf8'), read
 const M12 = matcherOf(readFileSync(`${DIR}habitat-words-v1.2.csv`, 'utf8'), readFileSync(`${DIR}habitat-words-v1.2.json`, 'utf8'));
 /** Version 1.3, the reviewer's of reply 21: 1.2's rows and the links rule. */
 const M13 = matcherOf(readFileSync(`${DIR}habitat-words-v1.3.csv`, 'utf8'), readFileSync(`${DIR}habitat-words-v1.3.json`, 'utf8'));
-/** Version 1.4, the reviewer's of reply 24: 1.2's rows, the links rule, and rule (e) giving way before a compass word. The list the build uses. */
+/** Version 1.4, the reviewer's of reply 24: 1.2's rows, the links rule, and rule (e) giving way before a compass word. */
 const M14 = matcherOf(readFileSync(`${DIR}habitat-words-v1.4.csv`, 'utf8'), readFileSync(`${DIR}habitat-words-v1.4.json`, 'utf8'));
+/** Version 1.5, D150's rule applied by round 347's count: 38 of 1.4's "leave out" rows take "ignore". The list the build uses. */
+const M15 = matcherOf(readFileSync(`${DIR}habitat-words-v1.5.csv`, 'utf8'), readFileSync(`${DIR}habitat-words-v1.5.json`, 'utf8'));
 const terms = (note: string) => M.termsOf(note);
 
 describe('r300a 1: the column map; locality never read', () => {
@@ -272,6 +274,33 @@ describe("r300a 6e: version 1.4's 209 test notes (reply 24): rule (e) gives way 
     expect(M14.matchRecord([{ field: 'occurrenceRemarks', text: bogs }]).terms.has('bog or moor')).toBe(true);
     expect(M13.termsOf(sandy)).not.toContain('sand');
     expect(M14.matchField('Herbarium of the University of Colorado; Boulder, CO').skips.map((x) => x.reason)).toContain('geographic name (e)');
+  });
+});
+
+describe("r300a 6f: version 1.5's 223 test notes (D150, round 347): 38 \"leave out\" rows count nothing and leave nothing out", () => {
+  const tests = parseCsv(readFileSync(`${DIR}habitat-words-v1.5-tests.csv`, 'utf8'));
+  const rows = (f: string) => parseCsv(readFileSync(`${DIR}${f}`, 'utf8'));
+  it("the test file holds 223 notes, 1.4's 209 first; the rows are 1.4's but for 38 \"leave out\" rows now \"ignore\"", () => {
+    expect(tests).toHaveLength(223);
+    const r14 = rows('habitat-words-v1.4.csv'), r15 = rows('habitat-words-v1.5.csv');
+    expect(r15.map((r) => r.id)).toEqual(r14.map((r) => r.id));
+    const changed = r15.filter((r, i) => JSON.stringify(r) !== JSON.stringify(r14[i]));
+    expect(changed).toHaveLength(38);
+    for (const r of changed) {
+      const was = r14.find((x) => x.id === r.id)!;
+      expect([was.group, r.group, r.term]).toEqual(['leave out', 'ignore', '(kept by D150)']);
+      expect({ ...r, group: was.group, term: was.term }).toEqual(was);
+    }
+    expect(r15.filter((r) => r.group === 'leave out')).toHaveLength(21);
+  });
+  it.each(tests.map((t) => [t.id, t.field, t.note, t.terms, t.left_out] as const))('%s (%s): %j gives %j, left out %j', (_id, field, note, want, left) => {
+    const r = M15.matchRecord([{ field, text: note }]);
+    expect([...r.terms.keys()].sort()).toEqual(want.split('|').filter(Boolean).sort());
+    expect([...r.leftOut.keys()].sort()).toEqual(left.split('|').filter(Boolean).sort());
+  });
+  it("a kept word takes no words from another row: \"ex hort\" is still left out though \"hort\" is kept", () => {
+    expect([...M15.matchRecord([{ field: 'habitat', text: 'Ex hort. Kew' }]).leftOut.keys()]).toEqual(['cultivated']);
+    expect([...M15.matchRecord([{ field: 'habitat', text: 'Garden weed, on sandy soil' }]).terms.keys()]).toEqual(['sand']);
   });
 });
 
