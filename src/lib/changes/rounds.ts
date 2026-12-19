@@ -110,6 +110,15 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 339,
+    date: '2026-12-19',
+    reader: "With scripts off, a letter followed in the front page's list stays at its heading when the page's fonts arrive late.",
+    lines: [
+      'Until this fix, a slow font could move the letter up by about 22 pixels once the page had loaded, on a wide screen.',
+      'With scripts on, the list fills in and keeps its scroll as before.'
+    ]
+  },
+  {
     n: 334,
     date: '2026-12-18',
     reader: "In inches, a species page's month table saved as CSV now holds rain in inches, as the table shows it.",
