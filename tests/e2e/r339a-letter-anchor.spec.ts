@@ -34,8 +34,12 @@ test('r339a 1: a letter followed with no script stays put when the fonts land la
     await expect.poll(top).toBeGreaterThan(0);
     // The browser re-aims a jump to its fragment until the load event or the reader's own scroll; one wheel notch ends it,
     // as the load event did in the gate's runs (the fonts landing after it).
+    // The wheel's scroll is waited for: on GitHub's runner it landed after a read that had already settled, so the test
+    // took the notch itself for the fonts' move (round 339's gate, c42e9334: 120.9 px, then 80.7, 40.3 px apart).
+    const y0 = await p.evaluate(() => scrollY);
     await p.mouse.move(640, 600);
     await p.mouse.wheel(0, 40);
+    await expect.poll(() => p.evaluate(() => scrollY), { message: 'the wheel scrolled the page' }).toBeGreaterThan(y0 + 20);
     let before = await top();
     await expect.poll(async () => { const was = before; before = await top(); return Math.abs(before - was) < 0.5; }, { intervals: [200, 200, 300] }).toBe(true);
     expect(await p.evaluate(() => document.fonts.status), 'the fonts still held').toBe('loading');
