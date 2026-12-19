@@ -20,7 +20,6 @@
   import { parseName, slugify, type NameKind, speciesSlug, speciesOf, speciesName } from '$core/names';
   import { sheetForName } from '$lib/ui/index.svelte';
   import { PROP_METHODS, kindOf, type Accession, type PropMethod, type Provenance } from '$lib/db/types';
-  import { setCrumb } from '$lib/ui/crumb.svelte';
   import ExampleAddLine from '$lib/ui/grow/ExampleAddLine.svelte';
   import { CLOSED_WORDS } from '$lib/db/demo';
   // Round eighty-seven, F4: a seed batch sown from a cross of the grower's own, and a graft batch's stock.
@@ -138,10 +137,6 @@
   const startBlocked = $derived(checking ? 'Checking the name against the reference…' : busy ? 'Saving the batch…' : !name.trim() ? 'Name the species first.' : '');
   const nextNo = $derived(collection.ready ? collection.nextSowingNumber(Number(sown.slice(0, 4)) || undefined) : '…');
 
-  $effect(() => {
-    setCrumb([{ label: 'Propagation', href: '/propagation' }, { label: 'New batch' }]);
-    return () => setCrumb([]);
-  });
   /** The reference's key for a species-rank name when the reference answers; otherwise the key as given (the plant page repairs it later). */
   async function checkedKey(sp: string | null, k: number): Promise<number | null> {
     if (!sp || speciesOf(sp) !== sp) return k;

@@ -9,7 +9,6 @@
   import { PIN_PREFIX } from '$lib/browse/pins';
   import { PAPERS_MAX_BYTES, PAPERS_WARN, sizeWords } from '$lib/attach/attach'; // the papers' room in all (round eighty-seven, the stage 3 fixes; S2)
   import { sync } from '$lib/db/open';
-  import { setCrumb } from '$lib/ui/crumb.svelte';
   import { heldWords } from '$lib/ui/held-words';
   import { listWords, plural, some } from '$lib/ui/words';
   import { keepWorking } from '$lib/ui/grow/example.svelte';
@@ -43,10 +42,6 @@
   /** Where the page is read (round 177; 70.2): an iPhone or iPad in the browser, inside an installed app, or elsewhere. */
   let ios = $state(false);
   let inApp = $state(false);
-  $effect(() => {
-    setCrumb([{ label: 'My plants', href: '/plants' }, { label: 'Backup' }]);
-    return () => setCrumb([]);
-  });
 
   /* ---- export ---- */
   let exporting = $state<string | null>(null);

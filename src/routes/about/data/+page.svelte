@@ -6,17 +6,12 @@
    * Worker serves (`+page.server.ts`), never written here. The derived dataset's section is drawn only once its DOI is
    * set (`GBIF_DERIVED_DOI`).
    */
-  import { setCrumb } from '$lib/ui/crumb.svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
   import AboutNav from '../AboutNav.svelte';
   import { REPO } from '$lib/changes/rounds';
   import { citation, GBIF_DERIVED_DOI, GBIF_DERIVED, DEPOSIT } from './reference';
   import { countText } from '$lib/ui/about-counts';
   let { data } = $props();
-  $effect(() => {
-    setCrumb([{ label: 'About', href: '/about' }, { label: 'The data' }]);
-    return () => setCrumb([]);
-  });
   const cited = $derived(data.cite ? citation(data.cite) : null);
   import { datasetLd } from './dataset';
   const ld = $derived(datasetLd({ species: data.species ?? null, built: data.cite?.built ?? null, derivedDoi: GBIF_DERIVED_DOI, deposit: DEPOSIT.every }));

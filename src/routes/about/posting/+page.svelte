@@ -8,14 +8,9 @@
    */
   import PageHead from '$lib/ui/PageHead.svelte';
   import AboutNav from '../AboutNav.svelte';
-  import { setCrumb } from '$lib/ui/crumb.svelte';
   import { NEVER } from '$lib/growers/report';
   import { WITHDRAWN_TEXT_WORDS } from '$lib/growers/limits';
   import { CONTACT, CONTACT_HREF } from '$lib/ui/contact';
-  $effect(() => {
-    setCrumb([{ label: 'About', href: '/about' }, { label: 'Posting terms' }]);
-    return () => setCrumb([]);
-  });
   const REASONS = ['not first-hand', 'selling something', 'about a person', 'abusive', 'not about this plant', 'a copyright complaint', 'a slip, please correct'];
 </script>
 

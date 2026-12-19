@@ -81,7 +81,8 @@ test('W7: with one species picked, the desktop tray leads to the compare page, a
 async function crumb(page: Page) {
   return page.evaluate(() => {
     const nav = document.querySelector('nav.crumb')!.getBoundingClientRect();
-    return [...document.querySelectorAll<HTMLElement>('nav.crumb li')].filter((li) => li.getClientRects().length).map((li, i, all) => {
+    // The parts drawn: a part read and not drawn (round 331: before the page's own name from 961 px, clipped to 1 px) is no box.
+    return [...document.querySelectorAll<HTMLElement>('nav.crumb li')].filter((li) => li.getClientRects().length && li.getBoundingClientRect().width > 1).map((li, i, all) => {
       const r = li.getBoundingClientRect();
       const s = getComputedStyle(li);
       return { text: li.textContent!.replace(/\s+/g, ' ').trim(), last: i === all.length - 1, left: r.left, right: r.right, navLeft: nav.left, navRight: nav.right, width: r.width, cut: li.scrollWidth > li.clientWidth + 1, ellipsis: s.textOverflow === 'ellipsis' && s.overflow === 'hidden' };

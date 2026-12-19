@@ -23,7 +23,6 @@
   import { PHOTO_SOURCE_WORDS, problemPhotoLink, handListLine, type ProblemPhoto } from '$lib/growers/problem-photo';
   import { onMount } from 'svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
-  import { setCrumb } from '$lib/ui/crumb.svelte';
   import { desk, deskPassphrase, keepDeskPassphrase } from '$lib/growers/client';
   import { cardTitle, factsLine, mediumWords, causeWords, kindTag, utcDay, basisChip, evidenceLine } from '$lib/growers/card';
   import { TRUST_OFFER_AFTER } from '$lib/growers/limits';
@@ -32,10 +31,6 @@
   import { temp } from '$core/units';
   import type { Report } from '$lib/growers/report';
 
-  $effect(() => {
-    setCrumb([{ label: 'Settings', href: '/settings' }, { label: "The editor's desk" }]);
-    return () => setCrumb([]);
-  });
 
   const REASONS = ['not first-hand', 'selling something', 'about a person', 'abusive', 'not about this plant', 'a copyright complaint', 'a slip, please correct'] as const;
   type GrowerRow = { id: string; name: string; first: string; state: string; trustPhotos: boolean; photosOk?: number; recognised: string | null; pending?: string | null; sameName?: boolean; pendingSame?: boolean; guideName?: boolean };

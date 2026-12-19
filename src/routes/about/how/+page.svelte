@@ -2,7 +2,6 @@
   import SiteHead from '$lib/ui/SiteHead.svelte';
   import { onMount } from 'svelte';
   import { SPAN_WORDS } from '$climate/small-scale';
-  import { setCrumb } from '$lib/ui/crumb.svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
   import { ALLOWED, NEVER } from '$lib/growers/report';
   import { PHOTO_LONG_EDGE } from '$lib/growers/photo';
@@ -13,10 +12,6 @@
   import { revealHash, printOpens } from '$lib/ui/about-fold';
   import DeskOpen from '$lib/ui/DeskOpen.svelte';
   import Coverage from '$lib/ui/Coverage.svelte';
-  $effect(() => {
-    setCrumb([{ label: 'About', href: '/about' }, { label: 'How it is made' }]);
-    return () => setCrumb([]);
-  });
   // The counts of the reference the site serves now, read once the page runs; until then, and offline, those of a named day.
   let live = $state<Counts | null>(null);
   onMount(() => {

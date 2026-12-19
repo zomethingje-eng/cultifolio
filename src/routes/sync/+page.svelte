@@ -16,7 +16,6 @@
   import { sync } from '$lib/db/open';
   import { VAULT_NEAR_FULL } from '$lib/sync/limits';
   import { newVaultKey, parseVaultKey, pairingUrl } from '$lib/sync/crypto';
-  import { setCrumb } from '$lib/ui/crumb.svelte';
   import { syncWords, refusalKept, checkAgainWords, syncedWords } from '$lib/ui/sync-words';
   import { heldWords } from '$lib/ui/held-words';
   import { PAGE_IN_DEMO } from '$lib/db/demo';
@@ -61,13 +60,7 @@
     } catch { /* no session storage: the key lives in the page only */ }
   });
   const dropFresh = () => { try { sessionStorage.removeItem(FRESH); } catch { /* fine */ } };
-  $effect(() => {
-    setCrumb([{ label: 'My plants', href: '/plants' }, { label: 'Sync' }]);
-    return () => {
-      setCrumb([]);
-      stopScan();
-    };
-  });
+  $effect(() => () => stopScan());
   $effect(() => {
     const k = showKey ? sync.key : mode === 'create' ? freshKey : null;
     if (k) QRCode.toString(pairingUrl(k), { type: 'svg', errorCorrectionLevel: 'M', margin: 1 }).then((s) => (qr = s));

@@ -5,14 +5,9 @@
    * for a reader, and a link to its full record, newest first. The lines are `$lib/changes/rounds`, written from the
    * records; the front page's "Changed lately" reads the same list (`changedLately`).
    */
-  import { setCrumb } from '$lib/ui/crumb.svelte';
   import PageHead from '$lib/ui/PageHead.svelte';
   import AboutNav from '../about/AboutNav.svelte';
   import { ROUNDS, recordHref, dayText, REPO } from '$lib/changes/rounds';
-  $effect(() => {
-    setCrumb([{ label: 'About', href: '/about' }, { label: 'Changes' }]);
-    return () => setCrumb([]);
-  });
 </script>
 
 <SiteHead title="Changes" path="/changes" description="What changed on Cultifolio, round by round: a few plain lines for each, with a link to the full record." />
