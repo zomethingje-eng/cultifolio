@@ -105,7 +105,8 @@ lets the photograph's new layer show through slightly. Nothing a reader can see.
 The round's words, in src/lib/changes/rounds.ts:
 
 - The reader line, shown on the front page among the three newest changes (`latestReaders(3)`), on /changes, and as
-  the Atom feed entry's title: "On a phone, the photographs pill over a species page's lead photograph takes you to its
+  the Atom feed entry's title (round 342, 19 December: /changes did not draw it then, and no version of the page had;
+  it does from round 342, under each round's heading): "On a phone, the photographs pill over a species page's lead photograph takes you to its
   photographs again, not to the photograph's own page." (24 words.)
 - Its two lines, on /changes and in the feed entry: "With the lead photograph loaded, a tap on the pill opened the
   photograph's own page instead: the credit line's tap area, made for a finger, covered the whole photograph." and "It
