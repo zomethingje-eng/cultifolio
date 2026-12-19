@@ -7,6 +7,7 @@ import { cacheKey, readCache, writeCache, CACHE_DIR } from './bulk-cache';
 import { createReadStream, existsSync, statSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { execSync, spawn, spawnSync } from 'node:child_process';
 import { createInterface } from 'node:readline';
+import { unzipSync, strFromU8 } from 'fflate';
 import { wcvpLicenceProblem } from '../src/lib/dossier/wcvp-licence';
 import { WcvpIndex, OccIndex, MediaIndex, parseWcvpName, parseWcvpDist, occHeader, parseOccRow, parseMediaRow, wcvpExtractedDay, downloadDay, ownText } from '../src/lib/dossier/bulk';
 import { USER_AGENT } from '../src/lib/dossier/fetch';
@@ -28,19 +29,32 @@ async function eachLine(path: string, each: (line: string, i: number) => void): 
  */
 /**
  * The day of Kew's files in `dir` (round seventy-two, B1), for every step that reads them: README_WCVP.xlsx's "Extracted:"
- * line, read from the workbook's shared strings with the same tar or unzip the occurrence reader uses; else the day of
- * wcvp_names.csv itself. Undefined when neither can be read.
+ * line, read from the workbook's shared strings; else the day of wcvp_names.csv itself. Undefined when neither can be read.
+ * Round 338: the workbook is read in Node (fflate, already the repo's), not by the tar first on PATH: under Git Bash that
+ * is GNU tar, which reads "C:\..." as a remote host and fails, and the day fell back to the names file's without a word,
+ * the licence (round 333) unchecked. A README that cannot be read, or has no day, now says so in the log.
  */
 export function wcvpFileDay(dir: string): string | undefined {
   const readme = `${dir}/README_WCVP.xlsx`, names = `${dir}/wcvp_names.csv`;
   if (existsSync(readme)) {
-    const [cmd, cmdArgs] = process.platform === 'win32' || !hasCmd('unzip') ? ['tar', ['-xOf', readme, 'xl/sharedStrings.xml']] : ['unzip', ['-p', readme, 'xl/sharedStrings.xml']];
-    const r = spawnSync(cmd, cmdArgs, { encoding: 'utf8', maxBuffer: 1 << 24 });
-    // Round 333: the licence is re-read with the day; a README whose licence is not the one the site names stops the load.
-    const problem = r.status === 0 ? wcvpLicenceProblem(r.stdout) : null;
-    if (problem) throw new Error(problem);
-    const day = r.status === 0 ? wcvpExtractedDay(r.stdout) : undefined;
-    if (day) return day;
+    let xml: string | undefined, why = '';
+    try {
+      const u = unzipSync(readFileSync(readme), { filter: (f) => f.name === 'xl/sharedStrings.xml' })['xl/sharedStrings.xml'];
+      if (u) xml = strFromU8(u);
+      else why = 'it holds no xl/sharedStrings.xml';
+    } catch (e) {
+      why = (e as Error).message;
+    }
+    if (xml !== undefined) {
+      // Round 333: the licence is re-read with the day; a README whose licence is not the one the site names stops the load.
+      const problem = wcvpLicenceProblem(xml);
+      if (problem) throw new Error(problem);
+      const day = wcvpExtractedDay(xml);
+      if (day) return day;
+      console.warn(`  ${readme}: its licence read, and no "Extracted:" day in it; Kew's files take wcvp_names.csv's own day`);
+    } else {
+      console.warn(`  ${readme} could not be read (${why}): Kew's licence is not checked, and Kew's files take wcvp_names.csv's own day`);
+    }
   }
   return existsSync(names) ? statSync(names).mtime.toISOString().slice(0, 10) : undefined;
 }
