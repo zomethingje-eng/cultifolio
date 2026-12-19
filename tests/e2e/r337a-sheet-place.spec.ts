@@ -15,6 +15,9 @@ const tapMag = async (page: Page) => {
 
 test('r337a 1: the search sheet keeps the page where it was while it is open, until the reader scrolls @phone-only', async ({ page }) => {
   await page.goto('/browse'); await ready(page);
+  // Round 341: tapped before the collection opens, WebKit sent the release to a page link under the sticky bar while
+  // /browse drew the collection's late parts, and the magnifier took no click (an engine fault; docs/REVIEW-ROUND-341.md).
+  await page.locator('html[data-collection=open]').waitFor({ state: 'attached', timeout: 20_000 });
   await page.evaluate(() => window.scrollTo(0, 300));
   const y = await page.evaluate(() => window.scrollY);
   expect(y).toBe(300);
