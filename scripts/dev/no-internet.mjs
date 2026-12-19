@@ -45,7 +45,11 @@ function certificate() {
   const name = seq(der(0x31, seq(oid('2.5.4.3'), der(0x0c, Buffer.from('cultifolio test photographs')))));
   const now = Date.now();
   const san = seq(oid('2.5.29.17'), der(0x04, seq(...PHOTO_HOSTS.map((h) => der(0x82, Buffer.from(h))))));
-  const serial = randomBytes(8); serial[0] &= 0x7f;
+  // A DER INTEGER is minimal: positive (the top bit clear) and, past one byte, never a leading zero byte before a byte
+  // under 0x80. Clearing the top bit alone left a 0x00 first byte about one start in 256, which OpenSSL refuses
+  // ("illegal padding", ERR_OSSL_ASN1_ILLEGAL_PADDING): the server did not start, and the gate's shard failed (round 344's
+  // gate, 00119609, files 1/1). The first byte is now 0x40 to 0x7f.
+  const serial = randomBytes(8); serial[0] = (serial[0] & 0x3f) | 0x40;
   const tbs = seq(der(0xa0, der(0x02, Buffer.from([2]))), der(0x02, serial), ecdsaSha256, name, seq(utc(new Date(now - 86_400_000)), utc(new Date(now + 30 * 86_400_000))), name, publicKey.export({ type: 'spki', format: 'der' }), der(0xa3, seq(san)));
   const sig = sign('sha256', tbs, { key: privateKey, dsaEncoding: 'der' });
   const cert = seq(tbs, ecdsaSha256, der(0x03, Buffer.from([0]), sig));

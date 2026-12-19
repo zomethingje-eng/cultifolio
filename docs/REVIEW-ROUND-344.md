@@ -60,3 +60,9 @@ tests/unit/r344a-sample.test.ts:
 ## For the reviewer (through the coordinator)
 
 ux-handoff\reports\2026-12-19-r344-for-reviewer.md, with *Aster alpinus*'s record at 1,280 and 390 px in 2026-12-19-r344-pics. They were made from its page on disk with the dry run's count added, as a local fixture copy that was removed after. The reviewer rules on the words before the fill runs.
+
+## The gate's first run (00119609, run 50536341371): the test servers' certificate
+
+The gate failed in one job, files 1/1, before any test ran: the files shard's web server did not start, and OpenSSL refused a certificate with "illegal padding" (ERR_OSSL_ASN1_ILLEGAL_PADDING). The cause is not this round's code. The stand-in for the photograph hosts (scripts/dev/no-internet.mjs, round 319) makes a self-signed certificate at each start, and its serial is 8 random bytes with only the top bit cleared. When the first byte comes out 0x00 and the next is under 0x80, the INTEGER is not minimal DER, and OpenSSL refuses it, about one start in 256. Each gate starts the stand-in in every shard.
+
+The fix, in its own commit: the serial's first byte is 0x40 to 0x7f, always positive and never zero. Checked by making 3,000 certificates by each rule and handing each to `tls.createSecureContext`: the old rule's were refused 12 times, the new rule's none. The row is in docs/GATE-FAILURES.md. Under the rule of 11 December, the fix rides this round's next gate, a new commit on the branch.
