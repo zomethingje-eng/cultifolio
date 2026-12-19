@@ -63,7 +63,10 @@ jobs:
       # The probe holds img.cultifolio.com with pf on this runner (a dummynet delay, then a drop lifted after 30 s), and takes
       # the rules away itself; the step after takes them away again whatever happened.
       - name: The probe
-        run: node scripts/dev/safari-probe.mjs --site http://127.0.0.1:4173 --driver http://127.0.0.1:4444 --pf >> "$GITHUB_STEP_SUMMARY"
+        # Into the log as well as the summary (19 December): a run's summary is served by no API, and the log is.
+        run: |
+          set -o pipefail
+          node scripts/dev/safari-probe.mjs --site http://127.0.0.1:4173 --driver http://127.0.0.1:4444 --pf | tee -a "$GITHUB_STEP_SUMMARY"
       - name: The runner's network as it was
         if: always()
         run: |

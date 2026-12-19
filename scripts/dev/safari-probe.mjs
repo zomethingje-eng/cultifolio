@@ -15,7 +15,7 @@
 //   - screenshots at about 1, 3 and 6 s: whether each came back, and in how long (no image is kept);
 //   - first-contentful-paint (performance's paint entries), and animation frames counted from the first read on;
 //   - each photograph's state, and its resource timing (a transfer of 0 bytes is the cache: such a hold is not a reading).
-// Then /growers ten times, in a same-origin frame: the time from the frame's own start to html[data-collection=open].
+// First /growers ten times (since 19 December, before the holds), in a same-origin frame: the time from the frame's own start to html[data-collection=open].
 // Every reading is printed as Markdown, for the run's summary; nothing else is written.
 
 import { execFileSync } from 'node:child_process';
@@ -43,12 +43,13 @@ async function timed(fn) {
   try { return { ok: true, value: await fn(), ms: Date.now() - t }; } catch (e) { return { ok: false, error: String(e.message ?? e).slice(0, 160), ms: Date.now() - t }; }
 }
 
-async function session(width, height) {
+async function session(width, height, strategy = 'none') {
   // 'none': navigate answers at once, so the reads after it are timed from the page's start; if Safari refuses that
   // strategy, its own (navigate answers at the load event, which the held photographs hold) and the summary says so.
   const caps = (strategy) => ({ capabilities: { alwaysMatch: { browserName: 'safari', ...(strategy ? { pageLoadStrategy: strategy } : {}), timeouts: { script: 30_000, pageLoad: 120_000 } } } });
   let s;
-  try { s = await wd('POST', '/session', caps('none')); } catch (e) { if (!strategyNoted) out(`- pageLoadStrategy 'none' refused (${String(e.message).slice(0, 100)}): navigate waits for the load event`); strategyNoted = true; s = await wd('POST', '/session', caps(null)); }
+  if (strategy !== 'none') s = await wd('POST', '/session', caps(strategy));
+  else try { s = await wd('POST', '/session', caps('none')); } catch (e) { if (!strategyNoted) out(`- pageLoadStrategy 'none' refused (${String(e.message).slice(0, 100)}): navigate waits for the load event`); strategyNoted = true; s = await wd('POST', '/session', caps(null)); }
   const id = s.sessionId;
   await timed(() => wd('POST', `/session/${id}/window/rect`, { width, height, x: 0, y: 0 }));
   return id;
@@ -87,12 +88,19 @@ function curlTime() {
 }
 
 // ---- The front page -------------------------------------------------------------------------------------------------
-const FRAMES = `if (!window.__r328) { window.__r328 = { t: [] }; const f = (ts) => { window.__r328.t.push(Math.round(performance.now())); requestAnimationFrame(f); }; requestAnimationFrame(f); } return Math.round(performance.now());`;
-const STATE = `const fcp = performance.getEntriesByType('paint').find((e) => e.name === 'first-contentful-paint');
+// The frame counter keeps its count on <html> (data-r328-frames, data-r328-last), not in a global: Safari's run of 19 December
+// read null in every reading. A global set by a script is not seen by a later one when the first ran on the document the
+// navigation then replaced (pageLoadStrategy 'none' answers before it commits), or in another script world than the page's.
+// An attribute is the document's, seen from any world; and every state read starts the counter if this document has none,
+// so a counter lost with the old document is started again on the new one (data-r328-from says when).
+const START = `const h = document.documentElement; if (!h.dataset.r328From) { h.dataset.r328From = String(Math.round(performance.now())); h.dataset.r328Frames = '0'; const f = () => { h.dataset.r328Frames = String(Number(h.dataset.r328Frames) + 1); h.dataset.r328Last = String(Math.round(performance.now())); requestAnimationFrame(f); }; requestAnimationFrame(f); }`;
+const FRAMES = `${START} return Math.round(performance.now());`;
+const STATE = `${START}
+  const fcp = performance.getEntriesByType('paint').find((e) => e.name === 'first-contentful-paint');
   const imgs = [...document.images].filter((i) => i.currentSrc.includes('${HOST}') || i.src.includes('${HOST}'));
   const r = imgs[0] ? imgs[0].getBoundingClientRect() : null;
   return { now: Math.round(performance.now()), ready: document.readyState, fcp: fcp ? Math.round(fcp.startTime) : null,
-    frames: window.__r328 ? window.__r328.t.length : null, lastFrame: window.__r328 && window.__r328.t.length ? window.__r328.t[window.__r328.t.length - 1] : null,
+    frames: Number(document.documentElement.dataset.r328Frames), lastFrame: document.documentElement.dataset.r328Last ? Number(document.documentElement.dataset.r328Last) : null, countedFrom: Number(document.documentElement.dataset.r328From),
     photos: imgs.length, complete: imgs.filter((i) => i.complete && i.naturalWidth > 0).length, firstPhotoTop: r ? Math.round(r.top) : null,
     timings: performance.getEntriesByType('resource').filter((e) => e.name.includes('${HOST}')).map((e) => ({ ms: Math.round(e.duration), bytes: e.transferSize })) };`;
 
@@ -156,17 +164,26 @@ const OPEN = `const done = arguments[arguments.length - 1];
   };
   f.src = '/growers'; look();`;
 
-async function growers() {
-  const id = await session(1280, 900);
+// Round 328's run of 19 December: "404 no such window" at the first script, after the stalled hold had hung Safari's driver
+// for minutes. So /growers now runs first, on a fresh Safari, with the normal load strategy (navigate answers at the load
+// event, so no script runs on a document being replaced); the window is made current before the first script; and each
+// step's answer or error is printed, so a failure names its step.
+async function growers(say) {
+  const id = await session(1280, 900, 'normal');
+  const step = async (name, fn) => { const r = await timed(fn); say(`- ${name}: ${r.ok ? 'answered' : r.error} (${r.ms} ms)`); if (!r.ok) throw new Error(`${name}: ${r.error}`); return r.value; };
   try {
-    await wd('POST', `/session/${id}/url`, { url: `${SITE}/plants` });
+    const handles = await step('the window handles', () => wd('GET', `/session/${id}/window/handles`));
+    await step('the first window made current', () => wd('POST', `/session/${id}/window`, { handle: handles[0] }));
+    await step('navigate to /plants', () => wd('POST', `/session/${id}/url`, { url: `${SITE}/plants` }));
     let w = null;
     for (let i = 0; i < 40 && w === null; i++) { const r = await timed(() => run(id, 'return document.documentElement.dataset.collection || null')); if (r.ok && r.value === 'open') w = r; else await new Promise((res) => setTimeout(res, 250)); }
+    say(`- the collection open on /plants before the plant is written: ${w ? 'yes' : 'not seen in 10 s'}`);
     const put = await timed(() => runAsync(id, PLANT));
-    await wd('POST', `/session/${id}/url`, { url: `${SITE}/plants` }); // a visit that opens the collection writes the device's hints
+    say(`- the plant written: ${put.ok ? put.value : put.error} (${put.ms} ms)`);
+    await step('navigate to /plants again', () => wd('POST', `/session/${id}/url`, { url: `${SITE}/plants` })); // a visit that opens the collection writes the device's hints
     for (let i = 0; i < 40; i++) { const r = await timed(() => run(id, "return document.querySelector('a.accrow') ? 1 : 0")); if (r.ok && r.value) break; await new Promise((res) => setTimeout(res, 250)); }
     const hint = await timed(() => run(id, "return localStorage.getItem('cultifolio.growingN')"));
-    await wd('POST', `/session/${id}/url`, { url: `${SITE}/about` });
+    await step('navigate to /about', () => wd('POST', `/session/${id}/url`, { url: `${SITE}/about` }));
     const times = [];
     for (let i = 0; i < 10; i++) { const r = await timed(() => runAsync(id, OPEN)); times.push(r.ok ? r.value : `error: ${r.error}`); }
     return { put: put.ok ? put.value : put.error, hint: hint.ok ? hint.value : hint.error, times };
@@ -187,6 +204,17 @@ if (PF) {
 // The stalled hold first, then slowed, then none: a photograph that came once may come from the cache after (its 0 bytes say so).
 const kinds = PF ? ['stalled', 'slowed', 'none'] : ['none'];
 try {
+  // /growers first (reply 45): the stalled hold can leave Safari's driver hung for minutes, as on 19 December.
+  out();
+  out('## Real Safari: /growers, its start to the collection\'s open (reply 45), ten opens in a frame');
+  const g = await timed(() => growers(out));
+  if (!g.ok) out(`- the probe failed: ${g.error}`);
+  else {
+    const ms = g.value.times.filter((t) => typeof t === 'number');
+    out(`- the plant written: ${g.value.put}; the device's count (cultifolio.growingN): ${g.value.hint}`);
+    out(`- the ten, in ms: ${g.value.times.join(', ')}`);
+    out(`- the slowest: ${ms.length ? Math.max(...ms) : 'none read'} ms; over the 1,000 ms ceiling: ${ms.filter((t) => t > 1000).length}`);
+  }
   for (const [w, h] of [[1280, 900], [390, 844]]) {
     for (const kind of kinds) {
       out();
@@ -199,16 +227,6 @@ try {
       out('| --- | --- | --- |');
       for (const row of r.value.rows) out(`| ${row.at} | ${row.ms} | ${String(row.note).replace(/\|/g, '/')} |`);
     }
-  }
-  out();
-  out('## Real Safari: /growers, its start to the collection\'s open (reply 45), ten opens in a frame');
-  const g = await timed(() => growers());
-  if (!g.ok) out(`- the probe failed: ${g.error}`);
-  else {
-    const ms = g.value.times.filter((t) => typeof t === 'number');
-    out(`- the plant written: ${g.value.put}; the device's count (cultifolio.growingN): ${g.value.hint}`);
-    out(`- the ten, in ms: ${g.value.times.join(', ')}`);
-    out(`- the slowest: ${ms.length ? Math.max(...ms) : 'none read'} ms; over the 1,000 ms ceiling: ${ms.filter((t) => t > 1000).length}`);
   }
 } finally {
   release();

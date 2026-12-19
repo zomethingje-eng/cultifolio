@@ -117,3 +117,47 @@ On round-328's tree (59f51fc7 plus these files), built, in one hold under the le
 - **The unit tests that read every spec, workflow or dev script:** 11 files. r214a 3 (a read before ready) first failed
   on r328p's goto. The probe reads the page before it has started on purpose, so its goto is marked as the rule asks.
   After that: 11 files, 673 passed.
+
+## The run (19 December 2026)
+
+Run 50529738832 on c73c5249 (main after train 1220c), started by the owner, 19:27 to 19:52 UTC (14:27 to 14:52 Eastern). Both jobs succeeded.
+
+### B: GitHub's Linux WebKit (Playwright), read from the job's log
+
+- **1280 px, photographs held 10 s:** no frame and no paint while held. The screenshots at 1, 3 and 6 s timed out at their 3 s limit. First-contentful-paint came at 10.1 s, once the hold ended, with 227 frames by the end.
+- **1280 px, held 30 s:** no frame before; first-contentful-paint at 30.1 s.
+- **390 px, held 10 s:** first-contentful-paint at 0.6 s, with frames running throughout (186 by 4 s). The screenshots still timed out, as on the PC: Playwright's WebKit screenshot waits on more than the paint.
+
+Linux agrees with Windows, so the gate's WebKit holds its paint too.
+
+### A: real Safari (macOS)
+
+The probe wrote its readings to the job's summary alone. GitHub's API serves no summary, and a signed-out page shows neither the summary nor the log, so the owner pasted the summary. The coordinator's reading of the paste is in ux-handoff\reports\2026-12-19-r328-safari-summary.md:
+
+| Width, hold | first-contentful-paint | the photographs answered |
+|---|---:|---|
+| 1280, none | 635 ms | 27 to 64 ms |
+| 1280, slowed (8 s a packet) | 24,904 ms | at 24.2 and 24.5 s |
+| 1280, stalled (dropped, lifted at 30 s) | only after the lift; WebDriver calls hung 145 to 303 s | not within the read |
+| 390, none | 650 ms | 135 to 185 ms |
+| 390, slowed | 1,259 ms | not yet at 6 s |
+| 390, stalled | 845 ms | after the lift |
+
+- At 1280, real Safari's first paint waits for the photographs, in both holds. At 390 it paints in about a second whatever the hold. This is what WebKit did on Windows and on Linux.
+- The frame counter read null in every Safari reading.
+- The /growers timing (reply 45) did not run: "404 no such window" at its first script, after the stalled hold had hung the driver. Round 318's 1,000 ms ceiling still rests on Playwright's WebKit alone.
+
+### What C decides
+
+Safari holds its paint too, so **the mend is the page's**: at desktop width, the first paint must not wait on the photographs. That is its own round, 345, before 16 January:
+- first, find the cause: the photograph boxes, a font, or the layout waiting on image sizes;
+- then the mend, held by a WebKit paint test at 1280 (first-contentful-paint under 2 s with the photographs held 10 s);
+- before and after pictures for the reviewer.
+Linux and Windows WebKit agree, so the gate can hold the paint test.
+
+### The probe, mended for its next run (this commit, on round-344)
+
+- **The readings go to the log as well** (`| tee -a "$GITHUB_STEP_SUMMARY"`, with `pipefail`), so the API can read a run.
+- **The frame counter keeps its count on `<html>`** (data-r328-frames, data-r328-last, data-r328-from), not on `window`, and every state read starts it if the document has none. A global set by a script is not seen by a later one if the first script ran on the document the navigation replaced (the 'none' strategy answers before the commit), or in another script world than the page's. Checked in a browser for one counter across reads. rAF itself could not be counted there, because the browser pane was hidden.
+- **/growers runs first**, on a fresh Safari, with the normal load strategy. It makes the first window current before its first script and prints each step's answer or error, so a failure names its step.
+- `node --check` passes. The probe needs Safari, so it was not run on the PC. The next run is the owner's to start.
