@@ -32,7 +32,7 @@ test('r345p: the front page at 1280 px paints within 2 s with its photographs he
     await sleep(HOLD_MS);
     await route.fulfill({ status: 404, body: '' }).catch(() => undefined);
   });
-  await page.goto('/', { waitUntil: 'commit' });
+  await page.goto('/', { waitUntil: 'commit' }); // before the start, on purpose: a wait for the page's start would let WebKit paint (the rule above)
   await sleep(READ_AT_MS); // Node's clock: nothing is sent to the page until the reading (the rule above)
   const r = await page.evaluate(() => {
     const fcp = performance.getEntriesByType('paint').find((e) => e.name === 'first-contentful-paint');
