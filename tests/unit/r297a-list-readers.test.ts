@@ -116,6 +116,8 @@ group('r297a 1: seven descriptions, none shown', () => {
     expect(card('grin-uses').asked!.quiet).toBe('its uses in the list are not ones the site shows');
     // Brazil's are two, since the build knows which; and a third for a plant whose origin the list does not state (rule 2).
     expect(card('brazil-flora').asked!.quiet).toEqual(['the list gives it as not native to Brazil', 'the list gives no substrate or vegetation for it', 'the list does not say whether it is native to Brazil']);
+    // Round 348b: GloNAF's, for a page whose every area Kew gives as native (no row left to draw).
+    expect(card('glonaf').asked!.quiet).toBe('every area it names Kew gives as native');
     // The lists that write no author beside a name, to which the owner's ruling of 17 December 2026 applies.
     expect(LIST_READERS.filter((r) => r.bare).map((r) => r.id)).toEqual(['growth-form', 'storage-organ', 'seed-dormancy', 'eive']);
     expect(card('storage-organ').asked!.covers).toBe('the list covers monocots only');
@@ -493,7 +495,9 @@ group('r297a 8: what the loader stores', () => {
     expect(l.count).toMatchObject({ taken: 1, heldOutside: 1, none: 1 });
   });
   it('an entry of two parts is its two lines, the second empty where the page has none of it', () => {
-    const l = loadRows(of('glonaf'), [{ name: 'Hedera helix', fact: 'naturalised\u0001CAL' }, { name: 'Hedera helix', fact: 'invasive\u0001HAW' }, { name: 'Quercus robur', fact: 'naturalised\u0001CAL' }], kew, index);
+    // Round 348b: GloNAF's rows are worded by Kew's places of each page; here native only in Great Britain (r348b holds the rest).
+    const gb = new Map<string, Places>([['1', places(['GRB'])], ['2', places(['GRB'])]]);
+    const l = loadRows(of('glonaf'), [{ name: 'Hedera helix', fact: 'naturalised\u0001CAL' }, { name: 'Hedera helix', fact: 'invasive\u0001HAW' }, { name: 'Quercus robur', fact: 'naturalised\u0001CAL' }], kew, index, gb);
     expect(l.entries.get('k1')).toBe('California, Hawaii\nHawaii');
     expect(l.entries.get('k2')).toBe('California\n');
   });

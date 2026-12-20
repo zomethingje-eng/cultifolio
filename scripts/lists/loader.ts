@@ -37,19 +37,27 @@ export interface ListReader {
    */
   bare?: boolean;
   /**
+   * Round 348b (the reviewer's reply 60, the coordinator's ruling of 20 December 2026): the reader words a page by Kew's
+   * places of it too (`ReaderPage`), so the build reads Kew's distribution file for it, and refuses to load it without.
+   */
+  places?: true;
+  /**
    * Round 297: where the source states of a page only what the card leaves undrawn (its default class, such as
    * "free-standing"). True, or the place of the reason among the card's own (`ListAsked.quiet`; true is the first). The
    * page is stored as not shown, with that reason: held by the source, nothing drawn; never as none or not matched.
    */
-  quiet?(facts: readonly string[]): boolean | number;
+  quiet?(facts: readonly string[], page?: ReaderPage): boolean | number;
   /**
    * How a page's facts are worded. A string: the row's words. Several strings: the parts of the entry, one a row or a
    * part of a row as the card's rows say ('' for a part the page has none of). Null: these facts are not worded (a code
    * the reader has no words for), and the page shows nothing. A number: the page shows nothing, for that reason
    * (`NOT_SHOWN`, src/lib/dossier/lists.ts).
    */
-  word(facts: readonly string[]): string | readonly string[] | number | null;
+  word(facts: readonly string[], page?: ReaderPage): string | readonly string[] | number | null;
 }
+/** What a reader that asks for `places` is told of the page: the level-3 areas Kew gives as native for it (none read: empty). */
+export type ReaderPage = { native: ReadonlySet<string> };
+const NO_NATIVE: ReadonlySet<string> = new Set();
 
 export interface Description { card: ListCard; reader: ListReader }
 
@@ -122,6 +130,7 @@ export interface Loaded {
 
 /** The state of every page for one source, from the source's rows. Pure. */
 export function loadRows(d: Description, rows: readonly Row[], k: KewAll, index: readonly PageEntry[], places: ReadonlyMap<string, Places> = new Map()): Loaded {
+  if (d.reader.places && !places.size) throw new Error(`${d.card.id}: its rows are worded by Kew's places of each page, and none were read`);
   const byKey = new Set(index.map((e) => e.key));
   const site = { byKey };
   const how: Record<How, number> = { ipni: 0, exact: 0, author: 0, homotypic: 0, accepted: 0 };
@@ -163,9 +172,10 @@ export function loadRows(d: Description, rows: readonly Row[], k: KewAll, index:
       // A page any of whose rows was matched by its accepted name says so, whatever it then shows.
       const acc = accepted.has(e.key), shift = acc ? LIST_ACCEPTED_SHIFT : 0;
       if (acc) count.byAccepted++;
-      const q = d.reader.quiet?.(f);
+      const page: ReaderPage | undefined = d.reader.places ? { native: (e.key.startsWith('k') ? places.get(e.key.slice(1))?.native : undefined) ?? NO_NATIVE } : undefined;
+      const q = d.reader.quiet?.(f, page);
       if (q !== undefined && q !== false) { entries.set(e.key, NOT_SHOWN.own + (q === true ? 0 : q) + shift); count.quiet++; count.notShown++; continue; }
-      const words = d.reader.word(f);
+      const words = d.reader.word(f, page);
       const entry = typeof words === 'string' ? words : Array.isArray(words) ? words.join('\n') : '';
       if (entry.replace(/\n/g, '')) { entries.set(e.key, (acc ? LIST_BY_ACCEPTED : '') + entry); count.taken++; }
       else { entries.set(e.key, (typeof words === 'number' ? words : NOT_SHOWN.notWorded) + shift); count.notWorded++; count.notShown++; }

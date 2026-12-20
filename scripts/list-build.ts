@@ -41,7 +41,7 @@ if (!ds.length) { console.log('list-build: no card is marked shown, so there is 
 const index = JSON.parse(readFileSync(join(corpus, 'index.json'), 'utf8')) as PageEntry[];
 console.log(`list-build: ${ds.map((d) => d.card.id).join(', ')}${trial ? ' (a trial)' : ''}; ${n(index.length)} pages; day read ${day}`);
 const kew = await loadKewAll(bulk);
-const places: Map<string, Places> = ds.some((d) => d.reader.scope) ? await loadPlaces(bulk, new Set(index.filter((e) => e.key.startsWith('k')).map((e) => e.key.slice(1)))) : new Map();
+const places: Map<string, Places> = ds.some((d) => d.reader.scope || d.reader.places) ? await loadPlaces(bulk, new Set(index.filter((e) => e.key.startsWith('k')).map((e) => e.key.slice(1)))) : new Map();
 mkdirSync(out, { recursive: true });
 const loaded = [];
 const ground = groundTally ? loadGround(ds.filter((d) => isGround(d.card.id)), groundTally, join(bulk, 'data1'), index) : null;
