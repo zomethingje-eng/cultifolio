@@ -8,7 +8,9 @@
  * 2. /about/how: one item under the English names, linking the data page's paragraph.
  * 3. /about/formats: where the page file's common names are described, that the rule's names are not in the file.
  * 4. /about/corrections: the hand list's rule printed as a rule (what it does, the owner's reason, the day), with the
- *    pages on which it set a first name back on the day of the counts, and no entry for those pages.
+ *    pages on which it set a first name back on the day of the counts, and no entry for those pages. Round 308b (the
+ *    reviewer's reply 61): where the name stays said as the page shows it (round 314's rule: fourth, behind "more", with
+ *    three other names or more; not by the heading with fewer), not "among the page's other names".
  * 5. No sentence of the new words is over 60 words (house rule r84a), and none of them prints a word on the rule's list.
  * On 8171b33d every test FAILED: none of the four held the words.
  */
@@ -88,7 +90,7 @@ describe('r308c: the About pages say the rules', () => {
   it('/about/corrections: the hand list\'s rule as a rule, with the pages it set back on the day of the counts', async () => {
     const p = await drawn('src/routes/about/corrections/+page.svelte', ['hand-rules', 'hand-rules-what', 'hand-rules-list .day', 'hand-rules-list .what', 'hand-rules-list .whose']);
     expect(p['hand-rules']).toBe('Words that set a name back (1)');
-    expect(p['hand-rules-what']).toBe('A name holding one of these words never leads a page, and is not among the first three names shown. This holds on every page, now and later, so no page needs an entry of its own. The name stays among the page\'s other names, in its data and in the search.');
+    expect(p['hand-rules-what']).toBe('A name holding one of these words never leads a page, and is not among the first three names shown. This holds on every page, now and later, so no page needs an entry of its own. The name stays in the page\'s data and in the search; under the page\'s heading it is shown fourth, behind "more", where the page has three other names or more, and not at all where it has fewer.');
     fair(p['hand-rules-what']);
     const r = HAND.rules![0];
     expect(COUNTS_ON.ruleFirst).toBeTypeOf('number');

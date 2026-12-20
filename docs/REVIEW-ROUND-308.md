@@ -18,8 +18,9 @@ The deploy and the corpus run's upload belong together, as round 298's did.
   on *Lycium afrum*), and the rule keeps them out for good.
 - 4 pages lead with another English name: the four of 17 December whose first name holds "Hottentot".
   *Helichrysum crispum* leads with "Woolly Everlasting", *Moraea fugax* with "Sweet Moraea", *Helichrysum nudifolium*
-  with "Icholocholo" and *Protea lacticolor* with "Baby Sugarbush". The "Hottentot" names stay among their other
-  names, after the first three, and in the search.
+  with "Icholocholo" and *Protea lacticolor* with "Baby Sugarbush". The "Hottentot" names stay in the page's data
+  and in the search; under the heading one is shown fourth, behind "more", where the page has three other names or
+  more, and not at all where it has fewer (round 314's rule; see round 308b below).
 - On 56 pages, names in other languages (Afrikaans, Dutch, French, German and seven more) leave the page's own file
   and its record of names. The record of the source that gave them says how many were left out, never which.
 - /about/data, /about/how, /about/formats and /about/corrections say the two rules (the words are in the reviewer's
@@ -178,6 +179,31 @@ pages' counts (`ruleFirst` in `src/lib/ui/about-counts-on.json`), which /about/c
   `r87p*`) and r308c, 48 files and 388 tests passed; svelte-check 0 errors; Chromium and phone, r87p-pages, r85a-about
   and the four r69p specs, 74 passed; /about/data's first download 162,058 B (+22 B; no ceiling of its own, under the
   200 kB every reader page is held to).
+
+## Round 308b: the corrections page's sentence (the reviewer's reply 61)
+
+The reviewer read the live pages and found "Hottentot Nut" nowhere on *Moraea fugax*, while /about/corrections said
+"The name stays among the page's other names, in its data and in the search." The sentence now says where it stays:
+
+> The name stays in the page's data and in the search; under the page's heading it is shown fourth, behind "more",
+> where the page has three other names or more, and not at all where it has fewer.
+
+Round 314's rule (`shownNames`) is kept as it is; r308b and r314a are unchanged. It was checked on the live site on
+20 December, on the 24 pages whose index entry holds a set-back name (17 under the hand list's rule, "Hottentot", and 7
+under its name entries):
+
+- 15 pages show it fourth, in the names hidden behind "1 more": *Acokanthera oblongifolia* and *A. oppositifolia*,
+  *Annona purpurea*, *Brabejum stellatifolium*, *Carpobrotus acinaciformis* and *C. edulis*, *Commelina
+  benghalensis*, *Dioscorea elephantipes*, *Lophophora williamsii*, *Maurocenia frangula*, *Protea lacticolor*,
+  *Schotia brachypetala*, *Tradescantia fluminensis*, *T. mundula* and *T. zebrina*. On a page with more than three
+  other names it comes before the rest, which are not shown by the heading at all.
+- 9 pages have fewer than three other names and do not show it by the heading: *Agathosma gonaquensis*, *Diosma
+  hirsuta*, *Fockea edulis*, *Helichrysum crispum* and *H. nudifolium*, *Moraea fugax*, *Othonna graveolens*,
+  *Schotia afra*, *Tradescantia pallida*.
+- Elsewhere on a page a set-back name appears only in quoted words: the species' quotation under "What it is" (as on
+  *Protea lacticolor*, *Dioscorea elephantipes*, *Carpobrotus edulis*, *Commelina benghalensis*, *Tradescantia
+  pallida*) or the genus's summary under "About the genus" (*Carpobrotus*, *Tradescantia*); and in the page's
+  structured data (`alternateName`), which lists the names the heading shows.
 
 ## Not done
 

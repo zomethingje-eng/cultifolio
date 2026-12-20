@@ -53,7 +53,7 @@
 <!-- Round 308 (the owner's ruling of 17 December 2026 on the reviewer's reply 25): a rule sets back every name holding its word, on every page, where an entry names one name. The count is the index step's, of the day the about pages' counts were written. -->
 <h3 id="hand-rules">Words that set a name back ({HAND.rules?.length ?? 0})</h3>
 {#if HAND.rules?.length}
-  <p id="hand-rules-what">A name holding one of these words never leads a page, and is not among the first three names shown. This holds on every page, now and later, so no page needs an entry of its own. The name stays among the page's other names, in its data and in the search.</p>
+  <p id="hand-rules-what">A name holding one of these words never leads a page, and is not among the first three names shown. This holds on every page, now and later, so no page needs an entry of its own. The name stays in the page's data and in the search; under the page's heading it is shown fourth, behind "more", where the page has three other names or more, and not at all where it has fewer.</p>
   <ul class="corr" id="hand-rules-list">
     {#each HAND.rules as r (r.word)}
       <li><span class="day mono">{r.day}</span><span class="what">Every English name holding "{r.word}"{#if COUNTS_ON.ruleFirst != null}; on {COUNTS_ON.on} it set the first name back on {countText(COUNTS_ON.ruleFirst)} page{COUNTS_ON.ruleFirst === 1 ? '' : 's'}{/if}</span><span class="whose">{r.why}</span></li>
