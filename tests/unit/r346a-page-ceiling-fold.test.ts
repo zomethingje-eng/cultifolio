@@ -13,7 +13,8 @@
  * (the entry held "and N more" as plain words, which opened nothing).
  */
 import { describe, it, expect } from 'vitest';
-import { foldedHtml, listRowHtml, listRows, pageRowBytes, pagesOverCeiling, rowsOverCeiling, LIST_BUDGET, LIST_ROW_CEILING, LIST_SECTIONS_ALL, type ListCard, type ListEntry, type ListNow } from '$dossier/lists';
+import { GROUND_ROW_BYTES } from '../../src/lib/dossier/ground';
+import { foldedHtml, listRowHtml, listRows, pageRowBytes, pagesOverCeiling, rowsOverCeiling, rowCeiling, LIST_BUDGET, LIST_ROW_CEILING, LIST_SECTIONS_ALL, type ListCard, type ListEntry, type ListNow } from '$dossier/lists';
 import { LIST_CARDS } from '$dossier/list-cards';
 
 const nowOf = (ids: readonly string[]): ListNow => ({ v: 1, set: 'open', read: '2026-12-19-0badf00d', day: '2026-12-19', shards: 4, sources: ids.map((id) => ({ id, version: LIST_CARDS.find((c) => c.id === id)!.version })) });
@@ -26,6 +27,13 @@ describe('r346a 1: the page\'s ceiling', () => {
   it('3,600 bytes a page, 600 a row, and the Brazil row 900', () => {
     expect(LIST_BUDGET).toEqual({ row: 600, page: 3600 });
     expect(LIST_ROW_CEILING).toEqual({ 'brazil-flora': 900 });
+  });
+  it('a row is counted against its own ceiling, as the read-back counts it: Brazil 900, the rock rows their builder\'s, else 600', () => {
+    expect(rowCeiling('brazil-flora', GROUND_ROW_BYTES)).toBe(900);
+    expect(rowCeiling('rock-usgs', GROUND_ROW_BYTES)).toBe(800);
+    expect(rowCeiling('rock-egdi', GROUND_ROW_BYTES)).toBe(620);
+    expect(rowCeiling('eive', GROUND_ROW_BYTES)).toBe(600);
+    expect(rowCeiling('rock-usgs')).toBe(600);
   });
   it('a row over its own ceiling is named with its page and bytes; a card with no ceiling of its own is not checked', () => {
     const now = nowOf(['brazil-flora', 'grin-uses']);

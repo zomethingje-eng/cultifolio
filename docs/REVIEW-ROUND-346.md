@@ -167,3 +167,11 @@ reviewer's own rule (the heaviest plus a margin, no words cut), D154, with no ne
 - `LIST_ROW_CEILING` gives the Brazil row a ceiling of its own, 900 B, as round 343's GROUND_ROW_BYTES does the rock
   rows. The build refuses a read with a row over it (`rowsOverCeiling`), before anything is written.
 - r346a 1 holds both figures and both refusals; r297b 12 the page's figure.
+
+## The read-back counts each row against its own ceiling (fourth commit, not pushed)
+
+scripts/dev/r297-lines.ts counted every row against reply 11's 600 B, so a read the build passes exited 1 on rows held
+by ceilings of their own (3,727 USGS, 2 EGDI and 185 Brazil rows in 2026-12-19-d783fcc3). It now counts a row against
+`rowCeiling` (lists.ts): the card's `LIST_ROW_CEILING` (Brazil 900), else the ceiling its builder holds it to
+(GROUND_ROW_BYTES: USGS 800, EGDI 620, passed in, since ground.ts reads lists.ts), else 600. The row table names each
+row's ceiling. r346a 1 holds the three. A clean read now exits 0.

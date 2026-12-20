@@ -665,6 +665,16 @@ export const LIST_BUDGET = { row: 600, page: 3600 } as const;
  */
 export const LIST_ROW_CEILING: Readonly<Record<string, number>> = { 'brazil-flora': 900 };
 
+/**
+ * Round 346: a card's row ceiling, as every check counts it: its own here, else the one its builder holds it to (the
+ * rock rows' GROUND_ROW_BYTES, passed in: ground.ts reads this module, so this one does not read it), else reply 11's
+ * 600 B. The read-back (scripts/dev/r297-lines.ts) counts a row over this, not over 600, so a read the builds pass
+ * reads back clean.
+ */
+export function rowCeiling(cardId: string, others: Readonly<Record<string, number>> = {}): number {
+  return LIST_ROW_CEILING[cardId] ?? others[cardId] ?? LIST_BUDGET.row;
+}
+
 /** A page's rows in bytes of markup, every card of the read as shown, the growth form on a line of its own (its longest). */
 export function pageRowBytes(s: ListShown): number {
   const enc = new TextEncoder();

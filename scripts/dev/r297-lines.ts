@@ -35,9 +35,10 @@ import { LIST_CARDS } from '../../src/lib/dossier/list-cards';
 import { BR_SUBSTRATE, BR_VEGETATION, GLONAF_COUNTRY, GLONAF_STRETCH } from '../../src/lib/dossier/list-terms';
 import {
   askedLines, isListNow, isListShard, listNowPath, listRowHtml, listRows, listShardPath, listSpots, listState, rowSpecs,
-  LIST_BUDGET, LIST_SECTIONS_ALL, type ListEntry, type ListNow, type ListPage, type ListShown
+  LIST_BUDGET, LIST_ROW_CEILING, LIST_SECTIONS_ALL, rowCeiling, type ListEntry, type ListNow, type ListPage, type ListShown
 } from '../../src/lib/dossier/lists';
 import { LIST_READERS, countryName } from '../lists/descriptions';
+import { GROUND_ROW_BYTES } from '../../src/lib/dossier/ground';
 
 const args = process.argv.slice(2);
 const FLAGS = ['--pages', '--pick', '--md', '--pages-md', '--bulk'];
@@ -75,7 +76,7 @@ function lifeformOf(key: string): string | null {
 const ANY: ListPage = { lifeform: '-', wildPhoto: false };
 
 const states: Record<string, Record<string, number>> = {}, topTaken: Record<string, number> = {};
-const byRow: Record<string, { pages: number; top: number; heaviest: number; heaviestKey: string; over: number }> = {};
+const byRow: Record<string, { pages: number; top: number; heaviest: number; heaviestKey: string; over: number; ceiling: number }> = {};
 const byCount: Record<number, number> = {};
 let most = { key: '', rows: 0 }, heaviest = { key: '', bytes: 0 }, withRow = 0, pagesOver = 0, rowsNoAsked = 0;
 /** Pages matched by their accepted name where the words are a synonym elsewhere: all, those that draw the row, and those among the most grown. */
@@ -109,11 +110,11 @@ for (const [key, entries] of pages) {
   for (const r of rows) {
     const b = size(listRowHtml(r, ANY));
     total += b;
-    const x = (byRow[r.id] ??= { pages: 0, top: 0, heaviest: 0, heaviestKey: '', over: 0 });
+    const x = (byRow[r.id] ??= { pages: 0, top: 0, heaviest: 0, heaviestKey: '', over: 0, ceiling: rowCeiling(r.card.id, GROUND_ROW_BYTES) });
     x.pages++;
     if (top.has(key)) x.top++;
     if (b > x.heaviest) { x.heaviest = b; x.heaviestKey = key; }
-    if (b > LIST_BUDGET.row) x.over++;
+    if (b > x.ceiling) x.over++; // the row's own ceiling (round 346): 600 B unless its card has one
   }
   if (total > LIST_BUDGET.page) pagesOver++;
   if (rows.length > most.rows) most = { key, rows: rows.length };
@@ -167,11 +168,11 @@ const md: string[] = [`# The list sources' rows on real pages: the read ${now.re
   `Sources in the read: ${now.sources.map((s) => `${s.id} (${s.version})`).join(', ')}. ${n(pages.size)} pages in the shards; ${n(withRow)} draw at least one row.`, '',
   '## Each source\'s pages by state', '',
   ...now.sources.flatMap((s) => [`- ${s.id}: ${stateNames.filter((k) => states[s.id]?.[k]).map((k) => `${k} ${n(states[s.id][k])}${k === 'taken' ? ` (${n(topTaken[s.id] ?? 0)} of the 1,000 most grown)` : ''}`).join('; ')}.`]), '',
-  '## Each row', '', '| Row | Pages that draw it | Of the 1,000 most grown | Heaviest, B | On | Over 600 B |', '|---|---:|---:|---:|---|---:|',
-  ...rowIds.map((id) => { const x = byRow[id]; return x ? `| ${id} | ${n(x.pages)} | ${n(x.top)} | ${n(x.heaviest)} | ${nameOf.get(x.heaviestKey) ?? x.heaviestKey} | ${n(x.over)} |` : `| ${id} | 0 | 0 | | | 0 |`; }), '',
+  '## Each row', '', '| Row | Pages that draw it | Of the 1,000 most grown | Heaviest, B | On | Ceiling, B | Over it |', '|---|---:|---:|---:|---|---:|---:|',
+  ...rowIds.map((id) => { const x = byRow[id]; return x ? `| ${id} | ${n(x.pages)} | ${n(x.top)} | ${n(x.heaviest)} | ${nameOf.get(x.heaviestKey) ?? x.heaviestKey} | ${n(x.ceiling)} | ${n(x.over)} |` : `| ${id} | 0 | 0 | | | | 0 |`; }), '',
   `Pages by how many rows they draw: ${Object.entries(byCount).map(([k, v]) => `${k} rows ${n(v)}`).join('; ')}.`, '',
   `Every page that draws a row draws "Lists asked for this page" with it: ${n(withRow - rowsNoAsked)} of ${n(withRow)}${rowsNoAsked ? ` (${n(rowsNoAsked)} DO NOT)` : ''}.`, '',
-  `The budget: ${LIST_BUDGET.row} B a row, at most ${n(LIST_BUDGET.page)} B a page (reply 56's ceiling). The heaviest page is ${nameOf.get(heaviest.key) ?? heaviest.key} at ${n(heaviest.bytes)} B; ${n(pagesOver)} pages are over the page's ceiling; ${n(Object.values(byRow).reduce((a, x) => a + x.over, 0))} rows are over the row's. (Counted with the growth form on a line of its own, its longest.)`, ''];
+  `The budget: ${LIST_BUDGET.row} B a row unless the row has a ceiling of its own (${Object.entries({ ...GROUND_ROW_BYTES, ...LIST_ROW_CEILING }).map(([k, v]) => `${k} ${v}`).join(', ')}), at most ${n(LIST_BUDGET.page)} B a page (D154). The heaviest page is ${nameOf.get(heaviest.key) ?? heaviest.key} at ${n(heaviest.bytes)} B; ${n(pagesOver)} pages are over the page's ceiling; ${n(Object.values(byRow).reduce((a, x) => a + x.over, 0))} rows are over their ceiling. (Counted with the growth form on a line of its own, its longest.)`, ''];
 
 {
   const all = (why: number) => new Set(Object.values(topRule[why] ?? {}).flatMap((x) => [...x]));
