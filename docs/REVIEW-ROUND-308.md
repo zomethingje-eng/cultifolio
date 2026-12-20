@@ -23,7 +23,9 @@ The deploy and the corpus run's upload belong together, as round 298's did.
 - On 56 pages, names in other languages (Afrikaans, Dutch, French, German and seven more) leave the page's own file
   and its record of names. The record of the source that gave them says how many were left out, never which.
 - /about/data, /about/how, /about/formats and /about/corrections say the two rules (the words are in the reviewer's
-  file of this round, and r308c holds them as drawn).
+  file of this round, and r308c holds them as drawn). The reviewer's reply 58 added one sentence to /about/data's
+  paragraph, so that it and /about/corrections agree: "One more word, on the corrections page, only keeps a name from
+  leading a page."
 
 | *Page* | English rows | other rows | index: `commons` | index: `spellings` |
 |---|---|---|---|---|
@@ -172,6 +174,10 @@ pages' counts (`ruleFirst` in `src/lib/ui/about-counts-on.json`), which /about/c
   162,036 B (+217 B). With round 313 the species page is about 270,107 B and /about/how about 218,826 B.
 - Rounds 313 and 308 merged in a scratch worktree (one conflict, the `--fill` error list's line, where each adds its
   fill's name): the whole unit suite, 927 files and 10,426 tests passed, and svelte-check 0 errors.
+- After reply 58's sentence, under the lease, 20 December: the house rules on About words (`r85*`, `r74*`, `r69p*`,
+  `r87p*`) and r308c, 48 files and 388 tests passed; svelte-check 0 errors; Chromium and phone, r87p-pages, r85a-about
+  and the four r69p specs, 74 passed; /about/data's first download 162,058 B (+22 B; no ceiling of its own, under the
+  200 kB every reader page is held to).
 
 ## Not done
 

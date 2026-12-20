@@ -2,7 +2,8 @@
  * Round 308 (rule 5): the About pages say the two rules as the site applies them, drawn as a reader gets them.
  *
  * 1. /about/data: the names rule in two sentences, the words not printed, the list linked in the site's code, and the
- *    caution; GRIN's paragraph says the rule holds for its names, and says the owner's two lists only where they hold a
+ *    caution, and that one more word (the corrections page's) only keeps a name from leading (the reviewer's reply 58);
+ *    GRIN's paragraph says the rule holds for its names, and says the owner's two lists only where they hold a
  *    name (both are empty since the rule took the five).
  * 2. /about/how: one item under the English names, linking the data page's paragraph.
  * 3. /about/formats: where the page file's common names are described, that the rule's names are not in the file.
@@ -63,7 +64,7 @@ describe('r308c: the About pages say the rules', () => {
     _forgetIndex();
     const data = JSON.parse(JSON.stringify(await dataLoad({ platform: undefined, fetch: fixtures, setHeaders: () => {}, getClientAddress: () => '192.0.2.1' } as never)));
     const p = await drawn('src/routes/about/data/+page.svelte', ['names-rule', 'grin-names'], data);
-    expect(p['names-rule']).toBe('A common name that holds one of a short list of slur words is neither shown nor searched, whatever source gives it, in any language; the list is in the site\'s code. The rule finds the names that hold these words, and is not a claim that no other name could offend.');
+    expect(p['names-rule']).toBe('A common name that holds one of a short list of slur words is neither shown nor searched, whatever source gives it, in any language; the list is in the site\'s code. The rule finds the names that hold these words, and is not a claim that no other name could offend. One more word, on the corrections page, only keeps a name from leading a page.');
     expect(p['names-rule@html']).toMatch(/href="https:\/\/github\.com\/[^"]+\/blob\/main\/src\/lib\/core\/names-rule\.ts"/);
     expect(p['grin-names']).toContain('The names rule above holds for them as for every source.');
     expect(p['grin-names@html']).toContain('href="#names-rule"');

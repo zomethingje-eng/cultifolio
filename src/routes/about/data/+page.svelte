@@ -30,7 +30,7 @@
     <p><a href="/api/index" download="cultifolio-index.json">The index</a> (JSON) lists every species page{#if data.species}{' '}({countText(data.species)} now){/if}: its id and address, its name, family, English names and older names, its native regions, how many photographs and open records it has, whether it has a habitat climate, the six species of nearest climate, and its photograph's address and credit. It is a large file, and requests for it are counted per address (<a href="/about/formats#limits">the limits</a>).</p>
     <p>Each species page's own file, with every figure the page shows and a record of every source asked, is at <code>/api/dossier/&lt;id&gt;</code>, the page's id (<a href="/about/formats#dossier">its format</a>).</p>
     <!-- Round 308 (the owner's decision of 17 December 2026; the reviewer's replies 12 and 17): the names rule, said without printing its words. -->
-    <p id="names-rule">A common name that holds one of a short list of slur words is neither shown nor searched, whatever source gives it, in any language; <a href="{REPO}/blob/main/src/lib/core/names-rule.ts" rel="noopener">the list</a> is in the site's code. The rule finds the names that hold these words, and is not a claim that no other name could offend.</p>
+    <p id="names-rule">A common name that holds one of a short list of slur words is neither shown nor searched, whatever source gives it, in any language; <a href="{REPO}/blob/main/src/lib/core/names-rule.ts" rel="noopener">the list</a> is in the site's code. The rule finds the names that hold these words, and is not a claim that no other name could offend. One more word, on the corrections page, only keeps a name from leading a page.</p>
   </section>
 
   <section aria-labelledby="licences">
