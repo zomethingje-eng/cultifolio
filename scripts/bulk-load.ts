@@ -9,6 +9,7 @@ import { execSync, spawn, spawnSync } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { unzipSync, strFromU8 } from 'fflate';
 import { wcvpLicenceProblem } from '../src/lib/dossier/wcvp-licence';
+import { kewAreaCheck } from '../src/lib/dossier/tdwg';
 import { WcvpIndex, OccIndex, MediaIndex, parseWcvpName, parseWcvpDist, occHeader, parseOccRow, parseMediaRow, wcvpExtractedDay, downloadDay, ownText } from '../src/lib/dossier/bulk';
 import { USER_AGENT } from '../src/lib/dossier/fetch';
 import { parseFloweringRows, type FloweringTable, type FloweringDownload } from '../src/lib/dossier/flowering-gbif';
@@ -76,13 +77,17 @@ export async function loadWcvp(dir: string, names: string[], reference?: Iterabl
   });
   const keep = idx.acceptedIds();
   console.log(`  Kew's files of ${idx.fileDay ?? 'a day not known'}; ${idx.size} names in ${genera.size} genera; WCVP distributions (${mb(statSync(distCsv).size)})…`);
+  const areas = kewAreaCheck();
   await eachLine(distCsv, (line, i) => {
     if (i === 0) h = line.replace(/^﻿/, '').split('|');
     else if (line) {
       const d = parseWcvpDist(h, line);
+      areas.add(d.l3, d.area); // every row, kept or not: the table names every area (round 313)
       if (keep.has(d.id)) idx.addDist(d);
     }
   });
+  const differ = areas.problem();
+  if (differ) throw new Error(differ);
   return idx;
 }
 

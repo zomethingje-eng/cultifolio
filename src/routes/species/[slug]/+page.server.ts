@@ -30,6 +30,7 @@ import { drawOnce } from '$lib/server/drawn';
 import { getRedList } from '$lib/server/redlist';
 import { getLists } from '$lib/server/lists';
 import { listSpots } from '$dossier/lists';
+import { rangeNamedByCode } from '$dossier/tdwg';
 // Round 299: the server's renderer for the page's late parts (the year section), set when this module loads.
 import '$lib/server/late-ssr';
 import { groundPhotoHtml, groundPhotoOf } from '$lib/ui/ref/ground-photo';
@@ -206,7 +207,10 @@ const loadPage = async ({ params, platform, fetch, setHeaders, cookies, request,
   if (!loaded) return unreadable();
   // The page's own slug is the index's: a homonym whose plain slug the index gave to the other species carries that
   // plain slug in its file, and every link, Compare, Follow and note keyed on it would point at the other (round seventeen, 6).
-  const d = params.slug !== loaded.slug ? { ...loaded, slug: params.slug } : loaded;
+  const slugged = params.slug !== loaded.slug ? { ...loaded, slug: params.slug } : loaded;
+  // Round 313: each area named by its code, as the table names it now, whatever name a file built before the round holds.
+  const named = rangeNamedByCode(slugged.distribution);
+  const d = named === slugged.distribution ? slugged : { ...slugged, distribution: named };
   // A hybrid's parents' own pages (round eighty-seven, stage 2; the links agent's Parents section): each parent Kew's ids
   // lead to a page here is read once, for its habitat figures, which the section shows side by side and never combines.
   // A parent whose page could not be read just now is null, and the section says it was not checked, never that it has no page.

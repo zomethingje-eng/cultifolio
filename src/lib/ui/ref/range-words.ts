@@ -37,6 +37,8 @@ export function rangeCaption(d: Dist, status: string | null | undefined): string
 
 /**
  * What the regions are (the independent review's 22: "Czechoslovakia", "Yugoslavia" and "Lebanon-Syria" read as errors on
- * Mentha × piperita's page). The names are Kew's own, for the units of the scheme Kew records ranges in. A clause: no capital, no full stop.
+ * Mentha × piperita's page). The names are Kew's own, for the units of the scheme Kew records ranges in; since round 313
+ * (D54) the site writes all of them as Kew's file does, so the two the review named are now NW. Balkan Pen. and
+ * Czechia-Slovakia. A clause: no capital, no full stop.
  */
-export const UNITS_NOTE = "regions are the level-3 units of the World Geographical Scheme for Recording Plant Distributions, as Kew's World Checklist records ranges, some under historical names such as Yugoslavia or Czechoslovakia";
+export const UNITS_NOTE = "regions are the level-3 units of the World Geographical Scheme for Recording Plant Distributions, as Kew's World Checklist records ranges and names them, some of them areas, not countries, such as NW. Balkan Pen. or Lebanon-Syria";

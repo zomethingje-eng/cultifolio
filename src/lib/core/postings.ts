@@ -21,6 +21,7 @@
  * word's postings (an entry must match every word), so "cop cin" ranks the few entries under both keys.
  */
 import { APOSTROPHES, RANK_MARKERS, queryTokens, wholeReading } from './search';
+import { originNames } from '$dossier/former-names';
 
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 /** A text's words as the postings read them: folded, apostrophes out, split on anything but a letter or digit, as the search reads them (round sixty-nine; triage-68 N2). */
@@ -53,7 +54,7 @@ export function entryWords(e: Wordy): string[] {
   // round eighty-two), whose words `syn` and `older` held before: the ranking reads them only as a name typed, and every
   // key holds the species it held. And the names of the pages merged into it (`merged`; round eighty-three), which the
   // index holds among those already: a superset whatever it holds.
-  return [...words(e.name), ...words(e.common ?? ''), ...(e.commons ?? []).flatMap(words), ...(e.spellings ?? []).flatMap(words), ...words(e.family ?? ''), ...(e.origin ?? []).flatMap(words), ...(e.syn ?? []).flatMap(words), ...(e.older ?? []).flatMap(words), ...(e.hom ?? []).flatMap(words), ...(e.merged ?? []).flatMap(words)];
+  return [...words(e.name), ...words(e.common ?? ''), ...(e.commons ?? []).flatMap(words), ...(e.spellings ?? []).flatMap(words), ...words(e.family ?? ''), ...originNames(e.origin ?? []).flatMap(words), ...(e.syn ?? []).flatMap(words), ...(e.older ?? []).flatMap(words), ...(e.hom ?? []).flatMap(words), ...(e.merged ?? []).flatMap(words)];
 }
 
 /** How many posting files a corpus of `n` species is split into: sixty-four up to about ten thousand, doubling past that, as the buckets do. */

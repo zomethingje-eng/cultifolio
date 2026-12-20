@@ -190,7 +190,7 @@
   <details class="full in-full"><summary>The rules in full<span class="sr">: the native range</span></summary>
   <ul class="rules">
     <li>The range is read from Kew's files of the day the page states: the "Extracted" day of Kew's README, 4 June 2026 for this reference. The record of the page's sources says "as of" that day, not the day the page was built.</li>
-    <li><span id="regions">A range is in Kew's units, the level-3 regions of the World Geographical Scheme for Recording Plant Distributions (TDWG), under the scheme's own names, some of them historical (Yugoslavia, Czechoslovakia, Lebanon-Syria). A species page names them as Kew does and says so beside the range.</span></li>
+    <li><span id="regions">A range is in Kew's units, the level-3 regions of the World Geographical Scheme for Recording Plant Distributions (TDWG), under the names Kew's checklist gives them, some of them areas, not countries (NW. Balkan Pen., Lebanon-Syria). A species page names them as Kew does and says so beside the range. Fifteen had other names here before (Yugoslavia, Zaïre): typed in the search they still find the region, and their old addresses lead to it.</span></li>
     <li>Regions where Kew records the plant as extinct, or as doubtfully present, are shown labelled so, and records are never tested against them.</li>
     <li>Where Kew gives only a broad region, the region is named and records are not tested against it.</li>
     <li>A page of the species list reads the range of its own Kew entry wherever GBIF's name leads to another entry or to none (GBIF's Chamaenerion angustifolium is Kew's Epilobium angustifolium), and says whose range it is.</li>

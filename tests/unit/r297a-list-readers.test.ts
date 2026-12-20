@@ -311,7 +311,7 @@ group('r297a 6: naturalised (GloNAF)', () => {
     for (const [, iso, name] of GLONAF_COUNTRY) expect(countryName(iso), iso).toBe(name);
   });
   it('two parts: every area GloNAF lists it for, and those it reports as invasive, by Kew\'s names in the alphabet\'s order', () => {
-    expect(AREA_NAME.get('GAM')).toBe('The Gambia');
+    expect(AREA_NAME.get('GAM')).toBe('Gambia'); // Kew's name since round 313 ("The Gambia" before)
     // The United States as a whole adds nothing beside its states. St. Martin, which GloNAF draws its own way and its
     // table lists twice (the island and its French part), is one region, said after Kew's areas in GloNAF's words.
     expect(r.word(facts('Nerium oleander'))).toEqual(['California, Hawaii, New South Wales; and in GloNAF’s own regions: St. Martin (island)', 'Hawaii; and in GloNAF’s own regions: St. Martin (island)']);

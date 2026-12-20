@@ -7,10 +7,13 @@
  * Socotra stand alone; Arabia is not "Asia").
  */
 import tdwg from '$dossier/tdwg3.json';
+import { FORMER_NAMES } from '$dossier/former-names';
 
 type Row = [string, string, number, number, number, number]; // code, name, s, w, n, e
 const byName = new Map<string, Row>();
 for (const r of tdwg as Row[]) byName.set(r[1], r);
+// Round 313: a name a region had before it took Kew's reads as the region (an index or a device made before the round).
+for (const [code, name] of FORMER_NAMES) { const r = (tdwg as Row[]).find((x) => x[0] === code); if (r && !byName.has(name)) byName.set(name, r); }
 
 const SPECIAL: Record<string, string> = {
   Madagascar: 'Madagascar',
@@ -63,10 +66,10 @@ export function broadRegion(unitName: string): string {
   if (lat > 5 && lon < 110) return 'Indochina';
   if (lat > -11 && lon < 155) return 'Malesia';
   if (lon > 110) return 'Australia & Oceania';
-  return unitName;
+  return r[1]; // the region alone, by its name now: a former name groups with it (round 313)
 }
 
-/** A TDWG unit's name as a person would say it: WCVP writes "Gambia,  The" and "Bahamas, The". */
+/** A TDWG unit's name as a person would say it: WCVP writes "Bahamas, The" (and "Gambia,  The" was the site's before round 313). */
 export const unitName = (u: string) => u.replace(/^(.+?),\s+The$/, 'The $1');
 
 /** The broad region most of a species' native units fall in; ties go to the first listed. The homepage groups by this, on the server and again on the client for the full list. */

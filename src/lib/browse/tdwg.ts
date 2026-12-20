@@ -11,6 +11,7 @@ import levels from './tdwg-levels.json';
 import { slugify } from '$core/names';
 import { unitName } from '$core/regions';
 import { nameOrder } from './order';
+import { FORMER_NAMES, NAMES_2001 } from '$dossier/former-names';
 
 export type Level = 1 | 2 | 3;
 export interface Region {
@@ -18,7 +19,7 @@ export interface Region {
   code: string;
   /** The name as Kew's checklist writes it (level 3) or TDWG's table (levels 1 and 2). */
   name: string;
-  /** The name as a person reads it ("The Gambia" for Kew's "Gambia,  The"). */
+  /** The name as a person reads it ("The Bahamas" for Kew's "Bahamas, The"). */
   label: string;
   level: Level;
   /** The code of the region it is part of; null for a continent. */
@@ -53,6 +54,16 @@ export const LEVEL3: readonly Region[] = all.filter((r) => r.level === 3);
 
 export const regionOf = (code: string): Region | undefined => REGIONS.get(code);
 export const regionBySlug = (slug: string): Region | undefined => bySlug.get(slug);
+// Round 313: the address a region had under a former name ("/region/turkey"), where no region holds it now
+// ("/region/panama" is Panamá's own). The region route answers it with a 301 to the region's address.
+const byFormerSlug = new Map<string, Region>();
+for (const [code, name] of FORMER_NAMES) { const r = REGIONS.get(code), s = slugify(unitName(name).replace(/\s+/g, ' ')); if (r && !bySlug.has(s) && !byFormerSlug.has(s)) byFormerSlug.set(s, r); }
+/** The region whose former name made this address, or undefined (round 313). */
+export const regionByFormerSlug = (slug: string): Region | undefined => byFormerSlug.get(slug);
+/** Every address a former name made, with its region now (round 313's redirects and their test). */
+export const formerSlugs = (): ReadonlyArray<readonly [string, Region]> => [...byFormerSlug];
+/** The scheme's 2001 table's name of a region where it differs from Kew's (ten regions; round 313), or undefined. */
+export const name2001 = (code: string): string | undefined => NAMES_2001[code];
 export const childrenOf = (code: string): readonly Region[] => kids.get(code) ?? [];
 /** The region and those above it, the continent first. */
 export function lineOf(code: string): Region[] {
@@ -79,10 +90,13 @@ const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 const byIndexName = new Map<string, string>();
 // Level 3 first, so a name that is both ("Mongolia") is the level-3 region, as Kew's checklist means it.
 for (const lv of [3, 2, 1] as const) for (const r of all.filter((x) => x.level === lv)) if (!byIndexName.has(fold(r.name))) byIndexName.set(fold(r.name), r.code);
+// Round 313: a former name read as its region ("Turkey", "Zaïre"), after every name in use, so none can take one's place.
+for (const [code, name] of FORMER_NAMES) if (!byIndexName.has(fold(name))) byIndexName.set(fold(name), code);
 /**
  * The region an origin of the index names: a level-3 region as Kew writes it, or, for the few pages Kew gives only a
  * wider region ("Mexico", "Brazil", "Malesia", "Southern America"; $dossier/wide-origins), that level-2 or level-1
- * region, by its name. Undefined for a name that is none of TDWG's (the empty origin of round eighty-five's index).
+ * region, by its name; or a level-3 region by a name it had before round 313 (an index made before it, or a device's).
+ * Undefined for a name that is none of these (the empty origin of round eighty-five's index).
  */
 export const regionOfOrigin = (name: string): string | undefined => byIndexName.get(fold(name));
 

@@ -45,7 +45,7 @@ describe("TDWG's hierarchy (C1)", () => {
     expect(regionBySlug('cape-provinces')?.code).toBe('CPP');
     expect(regionBySlug('mongolia')?.code).toBe('MON');
     expect(regionBySlug('mongolia-l2')?.code).toBe('37');
-    expect(regionBySlug('the-gambia')?.code).toBe('GAM');
+    expect(regionBySlug('gambia')?.code).toBe('GAM'); // Kew's "Gambia" since round 313 ("/region/the-gambia" moves to it: r313b)
     expect(codeOf('cpp')).toBe('CPP');
     expect(codeOf('27')).toBe('27');
     expect(codeOf('XYZ')).toBeUndefined();

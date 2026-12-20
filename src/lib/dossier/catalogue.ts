@@ -4,6 +4,7 @@ import { groupFor, unitName } from '$core/regions';
 import { slugify, genusOf, nameOrder } from '$core/names';
 import { worldSvg } from '$lib/map/still';
 import tdwg from '$dossier/tdwg3.json';
+import { FORMER_NAMES, areaNameNow } from '$dossier/former-names';
 
 /**
  * The catalogue's rows (genera, families or regions) for the front page and `/api/rows`, derived from the index once per
@@ -81,6 +82,8 @@ export type Catalogue = {
 
 type Box = [string, string, number, number, number, number];
 const boxByName = new Map((tdwg as Box[]).map((r) => [r[1], { s: r[2], w: r[3], n: r[4], e: r[5] }]));
+// Round 313: an index made before the round names fifteen areas by their former names; each is read as its area.
+for (const [code, name] of FORMER_NAMES) { const r = (tdwg as Box[]).find((x) => x[0] === code); if (r && !boxByName.has(name)) boxByName.set(name, { s: r[2], w: r[3], n: r[4], e: r[5] }); }
 
 const built = new WeakMap<IndexEntry[], Map<string, Catalogue>>();
 /** A kept catalogue's key: the grouping and the chip, and under "grown" which set of genera, so two sets never share one. */
@@ -212,7 +215,7 @@ export function catalogueFrom(shown: Item[], by: By, total: number, withClimate:
               // belongs under Eastern North America without putting the Yukon in that row's subtitle.
               const t = new Map<string, number>();
               for (const c of sorted) for (const u of c.origin) if (groupFor([u]) === label) t.set(u, (t.get(u) ?? 0) + 1);
-              const top = [...t.entries()].sort((a, b) => b[1] - a[1]).map(([u]) => unitName(u));
+              const top = [...t.entries()].sort((a, b) => b[1] - a[1]).map(([u]) => unitName(areaNameNow(u))); // its name now (round 313)
               return top.slice(0, 6).join(', ') + (top.length > 6 ? ' …' : '');
             })();
     return {

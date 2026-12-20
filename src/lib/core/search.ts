@@ -14,6 +14,8 @@
  * names the name's place, its spelling and the photographs, before the
  * alphabet (round sixty-nine; triage-68 N2).
  */
+import { originNames } from '$dossier/former-names';
+
 export interface Searchable {
   name: string;
   common?: string;
@@ -592,7 +594,8 @@ export function prepare<T extends Searchable>(items: T[], genera: ReadonlySet<st
     const commonNames = texts.map(words);
     const nameWords = words(item.name);
     const familyWords = words(item.family ?? '');
-    const placeWords = (item.origin ?? []).flatMap(words);
+    // An area's former names too (round 313): "turkey" finds a species native to Türkiye.
+    const placeWords = originNames(item.origin ?? []).flatMap(words);
     const commonWords = commonNames.flat();
     const synWords = [...(item.syn ?? []), ...(item.older ?? [])].map((x) => words(x).filter((w) => !RANK_MARKERS.has(w)));
     const shownSyn = (item.syn ?? []).length;

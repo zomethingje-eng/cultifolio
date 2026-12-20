@@ -2,7 +2,7 @@ import { error, redirect } from '@sveltejs/kit';
 import { browseView, corpusOf, figuresOf, hasBrowse, countRender, canonicalSearch, toCanonical, BROWSE_HEADERS } from '$lib/browse/load.server';
 import { wholeCounts, queryString, nativeNamesOf, EMPTY } from '$lib/browse/engine';
 import { nextDoor } from '$lib/browse/neighbours';
-import { regionBySlug, regionOf, codeOf, lineOf, childrenOf, countriesIn, level3Of } from '$lib/browse/tdwg';
+import { regionBySlug, regionByFormerSlug, regionOf, codeOf, lineOf, childrenOf, countriesIn, level3Of, name2001 } from '$lib/browse/tdwg';
 import { unitsFor } from '$lib/server/units';
 import type { PageServerLoad } from './$types';
 
@@ -16,7 +16,8 @@ import type { PageServerLoad } from './$types';
  */
 export const load: PageServerLoad = async ({ cookies, request, params, url, platform, fetch, setHeaders, getClientAddress, locals }) => {
   // Round 188 (73.12): "/region/Angola" was a 404; read in lower case, it moves to its own address below with a 301.
-  const r = regionBySlug(params.slug) ?? regionBySlug(params.slug.toLowerCase()) ?? (codeOf(params.slug) ? regionOf(codeOf(params.slug)!) : undefined);
+  // Round 313: an address a former name made ("/region/turkey") moves to the region's own the same way.
+  const r = regionBySlug(params.slug) ?? regionBySlug(params.slug.toLowerCase()) ?? (codeOf(params.slug) ? regionOf(codeOf(params.slug)!) : undefined) ?? regionByFormerSlug(params.slug.toLowerCase());
   // A 404 says whether the browse pages it links are there (B2): an unknown region of a corpus with no table links none.
   if (!r) error(404, { message: 'No region of TDWG\'s scheme has this address', browse: await Promise.resolve(corpusOf(locals, platform, fetch)).then(hasBrowse, () => false) });
   // The region's address and the page's own query in one move (round eighty-seven, S5).
@@ -31,7 +32,7 @@ export const load: PageServerLoad = async ({ cookies, request, params, url, plat
   setHeaders(BROWSE_HEADERS);
   return {
     units: unitsFor(cookies, request),
-    region: { code: r.code, label: r.label, name: r.name, level: r.level, slug: r.slug, parts: level3Of(r.code).length },
+    region: { code: r.code, label: r.label, name: r.name, level: r.level, slug: r.slug, parts: level3Of(r.code).length, name2001: name2001(r.code) ?? null },
     line: lineOf(r.code).slice(0, -1).map((x) => ({ label: x.label, href: `/region/${x.slug}` })),
     up: r.up ? link(r.up) : null,
     siblings: (r.up ? childrenOf(r.up) : []).filter((x) => x.code !== r.code).map((x) => link(x.code)),

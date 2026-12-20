@@ -572,7 +572,7 @@ describe('r301b 15: the reviewer\'s reply 29', () => {
       const said = pct < 0.1 ? 'under 0.1%' : `${pct.toFixed(1)}%`;
       expect(eg.after![0], c).toContain(`${c === 'BLT' ? 'the Baltic States' : regionOf(c)!.label} (${said})`);
     }
-    expect(eg.after![0]).toMatch(/^Partly covered, under half of the region: Yugoslavia \(7\.9%\), Switzerland \(1\.9%\), /);
+    expect(eg.after![0]).toMatch(/^Partly covered, under half of the region: NW\. Balkan Pen\. \(7\.9%\), Switzerland \(1\.9%\), /); // YUG by Kew's name since round 313
     expect(eg.after![1]).toBe('The source’s record names Turkey; version 2 as downloaded holds no unit there.');
     expect(readFileSync('src/routes/about/data/+page.svelte', 'utf8')).toContain('{#each t.after ?? [] as line (line)}<p>{line}</p>{/each}');
     // Each region outside Europe (TDWG's continent 1) is marked so, with its continent.

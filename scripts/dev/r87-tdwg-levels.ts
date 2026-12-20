@@ -9,8 +9,10 @@
  * header line. What is written:
  *
  * - `l1`, `l2`, `l3`: every region of levels 1 to 3 with its code, its name and the code of the region above it. The
- *   level-3 names are the ones the index writes (src/lib/dossier/tdwg3.json, Kew's spelling: "Zaïre", "Surinam"); where
- *   TDWG's own table spells a name otherwise ("Zaire", "Suriname"), that spelling is an alias.
+ *   level-3 names are the ones the index writes (src/lib/dossier/tdwg3.json: Kew's checklist's own since round 313,
+ *   "DR Congo", "Suriname"); where TDWG's own table spells a name otherwise, that spelling is an alias, unless it is
+ *   one of the site's former names (src/lib/dossier/former-names.ts: "Zaire", "Yugoslavia"), which the site reads as
+ *   the region itself and never offers as a place inside it.
  * - `countries`: for each ISO 3166 country that a level-3 region holds part of, by scripts/tdwg3-shapes.json `countries`
  *   (round eighty: Natural Earth's states and provinces placed in TDWG's level-3 regions by TDWG's tables), the regions it
  *   holds whole (`own`: no other country in the region), the regions it shares and is the principal country of (`main`:
@@ -24,6 +26,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { FORMER_NAMES } from '../../src/lib/dossier/former-names';
 
 const dir = process.argv[2];
 const out = process.argv[3] ?? 'src/lib/browse/tdwg-levels.json';
@@ -59,7 +62,7 @@ for (const [r, cs] of Object.entries(shapes.countries)) {
 }
 for (const x of Object.values(countries)) for (const k of ['own', 'main', 'also'] as const) x[k].sort();
 
-const own = new Set([...l3.map((r) => fold(r[1])), ...Object.values(countries).map((c) => fold(c.name))]);
+const own = new Set([...l3.map((r) => fold(r[1])), ...Object.values(countries).map((c) => fold(c.name)), ...FORMER_NAMES.map(([, n]) => fold(n))]);
 const aliases = new Map<string, { name: string; regions: Set<string>; from: Set<string> }>();
 const alias = (name: string, region: string, from: string) => {
   const n = name.replace(/\s+/g, ' ').trim();
@@ -80,7 +83,7 @@ for (const row of table('tblGazetteer.txt')) {
 for (const [r, ps] of Object.entries(shapes.places)) for (const p of ps) alias(p.split('|')[0], r, 'n');
 
 const json = {
-  source: "TDWG, World Geographical Scheme for Recording Plant Distributions, 2nd edition (Brummitt 2001): tblLevel1.txt to tblLevel4.txt and tblGazetteer.txt of github.com/tdwg/wgsrpd, 109-488-1-ED/2nd Edition, read 8 November 2026. Level-3 names as Kew's checklist writes them (src/lib/dossier/tdwg3.json).",
+  source: "TDWG, World Geographical Scheme for Recording Plant Distributions, 2nd edition (Brummitt 2001): tblLevel1.txt to tblLevel4.txt and tblGazetteer.txt of github.com/tdwg/wgsrpd, 109-488-1-ED/2nd Edition, read 8 November 2026. Level-3 names as Kew's checklist writes them (fixtures/kew-area-names.txt: version 16, extracted 4 June 2026), but for Bouvet I., which has no row in Kew's file and keeps the scheme's name; round 313.",
   countriesSource: "ISO 3166 countries of each level-3 region from scripts/tdwg3-shapes.json (Natural Earth 1:10m states and provinces, public domain, placed in TDWG's level-3 regions by TDWG's tables; round eighty). A region is a country's own when no other country is in it, its main one when more than half of the region's states and provinces are the country's. Names: Unicode CLDR English, by Intl.DisplayNames.",
   aliasesSource: "t: TDWG's level-3 table's spelling; 4: a TDWG level-4 unit; g: TDWG's gazetteer, its names with a level-3 code and their synonyms; n: Natural Earth's states and provinces as scripts/tdwg3-shapes.json places them.",
   l1, l2, l3,

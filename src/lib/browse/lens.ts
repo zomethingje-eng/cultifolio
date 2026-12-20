@@ -13,6 +13,7 @@
  * Pure: tests/unit/r87b-lens.test.ts holds it.
  */
 import { speciesSlug, genusOf, isGenusOnly, slugify } from '$core/names';
+import { originNames } from '$dossier/former-names';
 
 /** What the page is, as the lens reads it. */
 export type LensOf =
@@ -47,7 +48,8 @@ export function belongs(e: LensEntry, of: LensOf, native?: ReadonlySet<string>):
   if (of.kind === 'genus') return slugify(genusOf(e.name)) === slugify(of.genus);
   if (of.kind === 'family') return !!e.family && e.family === of.family;
   const set = native ?? new Set(of.native);
-  return (e.origin ?? []).some((o) => set.has(o));
+  // Round 313: an entry an older index gave and the region's names now meet under either name ("Turkey", "Türkiye").
+  return originNames(e.origin ?? []).some((o) => set.has(o));
 }
 
 /** The lens of a page over the grower's plants, from the entries the reference gave for their species (by slug). */

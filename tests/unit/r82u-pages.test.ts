@@ -52,9 +52,10 @@ describe('r82u: the world map\'s caption says what the page holds', () => {
     expect(rangeCaption({ native: [] }, undefined)).toMatch(/^Native range not checked: the distribution source did not answer/);
     expect(rangeCaption({ native: [] }, 'ambiguous')).toMatch(/^No native range taken/);
   });
-  it('the regions are said to be Kew\'s level-3 units, historical names and all', () => {
+  // Round 313 (D54): Kew's names since then, so the note says the names are Kew's and some name areas, not countries.
+  it('the regions are said to be Kew\'s level-3 units, under Kew\'s names, some of them areas, not countries', () => {
     expect(UNITS_NOTE).toMatch(/^regions are the level-3 units of the World Geographical Scheme for Recording Plant Distributions/);
-    expect(UNITS_NOTE).toContain('historical names');
+    expect(UNITS_NOTE).toContain('records ranges and names them, some of them areas, not countries');
   });
 });
 

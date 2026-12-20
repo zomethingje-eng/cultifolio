@@ -13,6 +13,7 @@ import { nearestGenus } from '$core/search';
 import { queryString, wholeCounts, countIn, facetsOf, EMPTY, GENUS_PAGE_MIN, type Prepared } from './engine';
 import { GROUPS, GROUP_SLUG, groupTitle, groupsTyped, LIFE_WORD } from './habitat-filters';
 import { COUNTRIES, LEVEL3, REGIONS, regionOf, regionFold, aliases, level3Of, type Country, type Region } from './tdwg';
+import { FORMER_NAMES } from '$dossier/former-names';
 
 export type SuggestKind = 'combined' | 'genus' | 'family' | 'country' | 'region' | 'group' | 'life';
 export interface Suggestion {
@@ -51,10 +52,12 @@ const placeName = (pl: Place) => (pl.kind === 'country' ? pl.c.name : pl.r.label
  * or one typing error away (`regionsTyped`), then an other name of a region ("Limpopo"). A country and a region that
  * hold the same level-3 regions (Mexico, both) are one row: the region's page.
  */
-let folded: { countries: Array<[string, Country]>; regions: Array<[string, Region]>; aliases: Array<[string, ReturnType<typeof aliases>[number]]>; labels: string[] } | null = null;
+let folded: { countries: Array<[string, Country]>; regions: Array<[string, Region]>; former: Array<[string, Region]>; aliases: Array<[string, ReturnType<typeof aliases>[number]]>; labels: string[] } | null = null;
 const places = () => (folded ??= {
   countries: [...COUNTRIES.values()].filter((c) => c.regions.length).map((c) => [fold(c.name), c]),
   regions: [...REGIONS.values()].sort((a, b) => b.level - a.level).map((r) => [fold(r.label), r]),
+  // Round 313: a region's former name ("Yugoslavia", "Turkey") offers the region, shown under its name now.
+  former: FORMER_NAMES.flatMap(([code, name]) => { const r = regionOf(code); return r ? [[fold(name), r] as [string, Region]] : []; }),
   aliases: aliases().filter((a) => a.regions.length <= 3).map((a) => [fold(a.name), a]),
   labels: LEVEL3.map((r) => r.label)
 });
@@ -81,6 +84,7 @@ function placesOf(phrase: string): Place[] {
   if (every?.region) { const r = regionOf(every.region); if (r) add({ kind: 'region', r, via: phrase.trim() }, 0); }
   for (const [x, c] of P.countries) if (x === f || (f.length >= 3 && x.startsWith(f))) add({ kind: 'country', c }, x === f ? 0 : 1);
   for (const [x, r] of P.regions) if (x === f || (f.length >= 3 && x.startsWith(f))) add({ kind: 'region', r }, x === f ? 0 : 1);
+  for (const [x, r] of P.former) if (x === f || (f.length >= 3 && x.startsWith(f))) add({ kind: 'region', r }, x === f ? 0 : 1);
   for (const name of regionsTyped(phrase, P.labels)) { const r = LEVEL3.find((x) => x.label === name); if (r) add({ kind: 'region', r }, 2); }
   // An other name begun so only from four letters: "usa" began "Usak" (round 184, 68.28). One spelt whole is exact.
   if (f.length >= 3) for (const [x, a] of P.aliases) if (x === f || (f.length >= 4 && x.startsWith(f))) for (const code of a.regions) { const r = regionOf(code); if (r) add({ kind: 'region', r, via: a.name }, x === f ? 0.5 : 3); }

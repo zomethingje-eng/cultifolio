@@ -283,6 +283,7 @@ import { loadKewRows } from './kew-rows-load';
 import { nearestByClimate } from '../src/lib/core/near';
 import { sampleFillOf, withSample, type SamplePage, type SampleFillWhy } from '../src/lib/dossier/sample';
 import { OCC_SAMPLE_CAP } from '../src/lib/dossier/bulk';
+import { fillAreaNames } from '../src/lib/dossier/area-names-fill';
 import { loadWcvp, loadOccurrences, wantedKeys, downloadShortOf, addCreated, mediaDownloadOf, loadFloweringDownload } from './bulk-load';
 import { answerStore } from './api-answers-store';
 import { keptAnswers, answerLine, type AnswerStats } from '../src/lib/dossier/api-answers';
@@ -2379,6 +2380,19 @@ async function fillGbifInfraStep(keys?: Set<PageId>, index = true): Promise<void
  * `--fill kew-why` (round eighty, R): each page without a GBIF key that reads no key says why, for itself
  * (`fillKewWhy`, from `scripts/extra-keys-kew-none.txt`); nothing is asked. Then the index.
  */
+/**
+ * `--fill area-names` (round 313; D54, D57): every page file's stored area names set to the table's by their codes
+ * (`fillAreaNames`): fifteen areas were stored under the site's names before it took Kew's. Offline, nothing asked;
+ * `--dry-run` writes nothing and says what it would. No index: the plan's one index step follows the fills.
+ */
+function fillAreaNamesStep(): void {
+  const write = !args.includes('--dry-run');
+  const c = fillAreaNames(diskStore(), write);
+  const by = [...c.byName].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([k, n]) => `${k} ${n.toLocaleString('en-GB')}`).join('; ');
+  console.log(`  --fill area-names${write ? '' : ' (dry run: nothing written)'}: ${c.pages.toLocaleString('en-GB')} pages ${write ? 'had' : 'would have'} their area names set to the table's (${c.areas.toLocaleString('en-GB')} areas), of ${c.read.toLocaleString('en-GB')} pages read; ${c.noRange.toLocaleString('en-GB')} with no range`);
+  console.log(`  by name: ${by || 'none'}`);
+}
+
 function fillKewWhyStep(): void {
   if (!existsSync(KEW_NO_KEYS)) { console.error(`--fill kew-why: no ${KEW_NO_KEYS} (npx tsx scripts/kew-extra-keys.ts writes it)`); process.exit(2); }
   const c = fillKewWhy(diskStore(), kewNoKey, idOfGbif);
@@ -3166,6 +3180,7 @@ async function main() {
   // Round eighty-seven: every page's summary that is another plant's article taken off, offline, then the index.
   if (fill === 'summary-owners') { summaryOwnersStep(); writeIndexFromDisk(); return; }
   if (fill === 'kew-why') return fillKewWhyStep();
+  if (fill === 'area-names') return fillAreaNamesStep();
   if (fill === 'gbif-infra') return fillGbifInfraStep();
   if (fill === 'gbif-media-day') return fillMediaDayStep();
   if (fill === 'cultigens') return fillCultigensStep();
@@ -3177,7 +3192,7 @@ async function main() {
   if (fill === 'bhl') return fillBhlStep();
   if (fill === 'types') return fillTypesStep();
   if (fill === 'commons-record') return fillCommonsRecordStep();
-  if (fill && !derivedFill) throw new Error(`--fill ${fill}: ecoregions, ground, commons-record, openalex, inat, inat-ids, inat-restore, inat-urls, wikidata, wikidata-names, gbif, gbif-open, gbif-licence, gbif-basis, commons, commons-kind, summaries, range-source, kew-links, kew-names, kew-why, gbif-infra, gbif-media-day, cultigens, sources, credits, flowering-gbif, elsewhere, kew-published, bhl, types, summary-leads (summary-revisions) or genus`);
+  if (fill && !derivedFill) throw new Error(`--fill ${fill}: ecoregions, ground, area-names, commons-record, openalex, inat, inat-ids, inat-restore, inat-urls, wikidata, wikidata-names, gbif, gbif-open, gbif-licence, gbif-basis, commons, commons-kind, summaries, range-source, kew-links, kew-names, kew-why, gbif-infra, gbif-media-day, cultigens, sources, credits, flowering-gbif, elsewhere, kew-published, bhl, types, summary-leads (summary-revisions) or genus`);
   if (args.includes('--list-rebuild')) return listRebuild();
   if (args.includes('--list-extra-keys')) return listExtraKeysStep();
   // Round eighty (A): the default points from the dossiers on disk, and the pages that hold one, for --keys.

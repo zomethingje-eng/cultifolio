@@ -10,10 +10,12 @@
  * named nothing before round eighty-six; it reads "Southern America" once the page is derived again).
  */
 import rows from './tdwg3.json';
+import { FORMER_NAMES } from './former-names';
 
-const LEVEL3 = new Set((rows as Array<[string, string, ...number[]]>).map((r) => r[1]));
+// Round 313: a level-3 region's former name ("Turkey", an index made before the round) is a level-3 region too.
+const LEVEL3 = new Set([...(rows as Array<[string, string, ...number[]]>).map((r) => r[1]), ...FORMER_NAMES.map(([, n]) => n)]);
 
-/** Whether a region's name is one of TDWG's 369 level-3 regions, as the index writes them. */
+/** Whether a region's name is one of TDWG's 369 level-3 regions, as the index writes them (or wrote them before round 313). */
 export const isLevel3Name = (name: string): boolean => LEVEL3.has(name);
 
 /** Each page whose origin holds a name that is no level-3 region, with those names. */

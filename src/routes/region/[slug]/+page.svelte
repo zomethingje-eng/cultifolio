@@ -38,6 +38,8 @@
 <header class="ehead">
   <h1 class="h1">{r.label}</h1>
   <p class="sub">{what}{r.name !== r.label ? ` · Kew writes "${r.name}"` : ''}</p>
+  <!-- Round 313 (D54, D57): the scheme's 2001 name, on the ten regions where it differs from Kew's, in its own spelling. -->
+  {#if r.name2001}<p class="sub" id="name-2001">The scheme’s 2001 edition names this area “{r.name2001}”.</p>{/if}
   <table class="figs">
     <tbody>
       <tr><th scope="row">Species native here</th><td>{fmt(f.total)}</td></tr>

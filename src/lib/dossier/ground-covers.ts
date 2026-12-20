@@ -134,9 +134,9 @@ export const EGDI_TERMS: ListTerms = {
   rows: byName(EGDI_COVER.map((c) => [region(c)?.label ?? c, continentOf(c) === '1' ? 'in Europe' : `outside Europe (${continentName(c)})`] as const)),
   closed: true,
   // Reply 34, change 2: the regions under half covered, each with its share as read (scripts/ground/egdi-cover.txt's
-  // "partly", r301b 15), then the Turkey sentence.
+  // "partly", r301b 15), then the Turkey sentence. YUG by Kew's name since round 313 (it was "Yugoslavia").
   after: [
-    'Partly covered, under half of the region: Yugoslavia (7.9%), Switzerland (1.9%), Bulgaria (0.3%), Belarus (0.1%), the Baltic States (0.1%), Romania (0.1%), North European Russia (under 0.1%), Ukraine (under 0.1%).',
+    'Partly covered, under half of the region: NW. Balkan Pen. (7.9%), Switzerland (1.9%), Bulgaria (0.3%), Belarus (0.1%), the Baltic States (0.1%), Romania (0.1%), North European Russia (under 0.1%), Ukraine (under 0.1%).',
     'The source’s record names Turkey; version 2 as downloaded holds no unit there.'
   ]
 };
