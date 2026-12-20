@@ -613,8 +613,8 @@ const awayOf = new Map<PageId, number>();
 const awayFormers = new Map<PageId, string[]>();
 /** Round 308: how many names each page's records say the names rule left out (`leftOutOnPage`), for the index step's line. */
 const leftOutBy = new Map<PageId, number>();
-/** Round 308: the pages on which the hand list's rule set the first English name back, at the last `nameEntries` (written beside the about pages' counts). */
-let ruleFirstPages = 0;
+/** Round 308: the pages on which the hand list's rule set the first English name back, at the last `nameEntries` (written beside the about pages' counts); by the rule's words since round 308b. */
+let ruleFirstPages: Record<string, number> = {};
 /** Each species' own author and GBIF's older names as its record writes them, with their authors: what `homonymEntries` reads (round eighty-two; review 1's 3). */
 const recordOf = new Map<PageId, HomonymRecord>();
 /**
@@ -662,7 +662,7 @@ function nameEntries(index: IndexEntry[]): void {
   const awayNames = [...awayOf.values()].reduce((a, b) => a + b, 0);
   if (awayNames) console.log(`  ${awayNames} of GBIF's names on ${awayOf.size} pages left out: Kew's file places each only in another plant (name.kew.elsewhere)`);
   // Round 308: what the names rule and the hand list's rule did, counted for the step's line (rule 6), never named.
-  const rules = { guard: 0, guardPages: 0, setBack: 0, setBackPages: 0, firstPages: 0 };
+  const rules = { guard: 0, guardPages: 0, setBack: 0, setBackPages: 0, firstPages: 0, firstBy: {} as Record<string, number> };
   index.forEach((e, i) => {
     const lost = shared.get(e.key);
     const held = (vernOf.get(e.key) ?? []).filter((v) => slurName(v.name)).length;
@@ -671,7 +671,8 @@ function nameEntries(index: IndexEntry[]): void {
     const names = englishNames(vernOf.get(e.key) ?? [], { genus: e.name, genera, older: olderOf.get(e.key) ?? [], shared: lost, wiki: wikiBy.get(e.key)?.wiki, page: e.slug, report });
     const byRule = (report.setBack ?? []).filter((n) => handName(n, e.slug)?.rule);
     if (byRule.length) { rules.setBack += byRule.length; rules.setBackPages++; }
-    if (report.first && handName(report.first, e.slug)?.rule) rules.firstPages++;
+    const firstRule = report.first ? handName(report.first, e.slug)?.rule : undefined;
+    if (firstRule) { rules.firstPages++; rules.firstBy[firstRule] = (rules.firstBy[firstRule] ?? 0) + 1; }
     // A name not shown for D9 is searched as a spelling: the spellings read again against the names shown, only where one was lost.
     const spellings = lost ? pooledSpellings(vernOf.get(e.key) ?? [], [names.common, ...(names.commons ?? [])].filter((x): x is string => !!x)) : e.spellings;
     // In the entry's own place, after `family`, so a rebuilt index differs from the last only where a name does.
@@ -683,12 +684,13 @@ function nameEntries(index: IndexEntry[]): void {
     }
     index[i] = o as unknown as IndexEntry;
   });
-  ruleFirstPages = rules.firstPages;
+  // Round 308b: each rule's own count, which /about/corrections says on the rule's line.
+  ruleFirstPages = Object.fromEntries((HAND.rules ?? []).map((r) => [r.word, rules.firstBy[r.word] ?? 0]));
   let recorded = 0, recordedPages = 0;
   for (const e of index) { const k = leftOutBy.get(e.key) ?? 0; if (k) { recorded += k; recordedPages++; } }
   // The page files' own records first (the fill's and the builder's counts), then what this step's second guard left out
   // (none once the fill has run), then the hand list's rule.
-  console.log(`  names rule (src/lib/core/names-rule.ts): the page files record ${recorded} name${recorded === 1 ? '' : 's'} left out on ${recordedPages} page${recordedPages === 1 ? '' : 's'}; ${rules.guard} more English name${rules.guard === 1 ? '' : 's'} left out here, on ${rules.guardPages} page${rules.guardPages === 1 ? '' : 's'}; the hand list's rule${(HAND.rules ?? []).length === 1 ? '' : 's'} (${(HAND.rules ?? []).map((r) => `"${r.word}"`).join(', ') || 'none'}) set back ${rules.setBack} name${rules.setBack === 1 ? '' : 's'} on ${rules.setBackPages} page${rules.setBackPages === 1 ? '' : 's'}, the first English name on ${rules.firstPages}`);
+  console.log(`  names rule (src/lib/core/names-rule.ts): the page files record ${recorded} name${recorded === 1 ? '' : 's'} left out on ${recordedPages} page${recordedPages === 1 ? '' : 's'}; ${rules.guard} more English name${rules.guard === 1 ? '' : 's'} left out here, on ${rules.guardPages} page${rules.guardPages === 1 ? '' : 's'}; the hand list's rule${(HAND.rules ?? []).length === 1 ? '' : 's'} (${(HAND.rules ?? []).map((r) => `"${r.word}"`).join(', ') || 'none'}) set back ${rules.setBack} name${rules.setBack === 1 ? '' : 's'} on ${rules.setBackPages} page${rules.setBackPages === 1 ? '' : 's'}, the first English name on ${rules.firstPages}${(HAND.rules ?? []).length > 1 ? ` (${(HAND.rules ?? []).map((r) => `"${r.word}" ${ruleFirstPages[r.word]}`).join(', ')})` : ''}`);
   // Round 298: GRIN's English common names the index does not hold, after the names it holds, so the search finds a
   // page by them (`addGrinNames`; the file is made by scripts/grin-names.ts and read here, with no archive and no
   // service). Always said, with the counts or with why none was entered: names leaving the index must not be silent.

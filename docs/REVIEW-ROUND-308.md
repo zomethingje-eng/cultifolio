@@ -205,6 +205,60 @@ under its name entries):
   pallida*) or the genus's summary under "About the genus" (*Carpobrotus*, *Tradescantia*); and in the page's
   structured data (`alternateName`), which lists the names the heading shows.
 
+## Round 308b: "Wandering Jew", a rule (the reviewer's reply 62, D164)
+
+The reviewer asked for "Wandering Jew" to move from the hand list's names to "Words that set a name back", beside
+"Hottentot", rather than for the names to match differently. Its entry ("Wandering-Jew", finding 67.3, 3 December)
+held one spelling, so "Small-leaf Wandering Jew" and "Purple wandering Jew" could still lead.
+
+- `corrections/hand-list.json`: the entry is taken out and the rule is added: "Wandering Jew", "an antisemitic name: a
+  name holding it never leads a page, on every page, now and later", 2026-12-20. Five names entries are left.
+- A rule may now be words, up to four, read as a run of whole words; the last is read at the start of a word, as the
+  one word of "Hottentot" is. It holds "Wandering-Jew", "Wandering Jews" and "Small-leaf Wandering Jew", and not
+  "Wandering-sailor" or "Jew's mallow". The names entries still match one name each.
+- Each rule's count is its own: the index step counts the pages whose first English name each rule set back, and
+  writes them to `src/lib/ui/about-counts-on.json` as `ruleFirst`, by word, with the day. /about/corrections says each
+  on the rule's own line, and the index step's line names both: `the hand list's rules ("Hottentot", "Wandering Jew")
+  set back 32 names on 20 pages, the first English name on 5 ("Hottentot" 4, "Wandering Jew" 1)`.
+- The line /about/corrections now prints: 2026-12-20 · Every English name holding "Wandering Jew"; on 20 December
+  2026 it set the first name back on 1 page · an antisemitic name: a name holding it never leads a page, on every page,
+  now and later.
+
+**No page file changes.** A rule acts where the page's names are read: in the index step (`englishNames`) and when
+the page is served (`shownNames`). The name stays in the page's data and in the search, as /about/corrections says. So
+the corpus plan needs no fill for it, only its index step, which is already in the plan. That step writes the index's
+names and the counts above.
+
+**Counted, read only**, on 20 December, over all 73,372 page files with the round's own code
+(`englishNames`, as the index step runs it). The same script gives "Hottentot" 20 names set back on 14 pages, the first
+on 4, which is the last index step's own line.
+- "Wandering Jew" sets back 12 names on 6 pages. It sets the first name back on 1, *Tradescantia fluminensis*, whose
+  rows lead with "Wandering-Jew"; the entry already set it back, so the page leads, as now, with "Small-leaf
+  spiderwort".
+- No page's first name changes, among the three Tradescantias or anywhere else. What changes is the names shown after
+  the first, where a name holding the words was among the first three:
+  - *Tradescantia fluminensis*: Small-leaf spiderwort · Spiderwort · Wandering-sailor, then "Wandering-Jew" fourth
+    (sets back "Wandering-Jew" and "Small-leaf Wandering Jew").
+  - *T. mundula*: Adorned Spiderwort · Small-leaf Spiderwort · Water spiderwort, then "Small-leaf Wandering Jew"
+    (sets back it and "Wandering Jew").
+  - *T. zebrina*: Inch-plant · Cockroach grass · Silver inch plant, then "Wandering Jew" (sets back it, "Purple
+    wandering Jew" and "Striped wandering Jew").
+  - *T. pallida*: Purple Heart · Purple queen; it has fewer than three other names, so neither "Wandering Jew" is
+    shown by the heading.
+  - *Commelina benghalensis*: Day flower · Benghal dayflower · Jio, then "Wandering Jew" (sets back it and "Hairy
+    wandering-Jew").
+  - *Commelina africana*: African Yellow Dayflower · Yellow Commelina · Yellow Dayflower, then "Yellow Wandering Jew".
+- The script's `common` differs from the index on 349 other pages, none of these six. It does not pass the index
+  step's names shared between pages (D9), which the index step does, so those 349 are not the rule's.
+
+No new pictures: no page's first name changes (the reviewer's reply 62).
+
+Tests: r308b 6 (4 tests): the rule as the reviewer gave it and no names entry left; the run of words, in any case,
+with a hyphen and as part of a longer name, and not names holding one of the words; a page leads with another name and
+shows the name fourth; an entry still matches its one name. r308b 1 and 2 read two rules, and a rule of words with a
+hyphen or two spaces is not one. r308c draws both lines, each with its own count. r308a reads the index step's new
+line.
+
 ## Not done
 
 - A page's Wikipedia quotation is a source's own words under its credit and is not edited (the plan): *Citrus

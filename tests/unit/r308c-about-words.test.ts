@@ -88,16 +88,24 @@ describe('r308c: the About pages say the rules', () => {
     fair(p['dossier-names-rule']);
   }, SLOW);
   it('/about/corrections: the hand list\'s rule as a rule, with the pages it set back on the day of the counts', async () => {
-    const p = await drawn('src/routes/about/corrections/+page.svelte', ['hand-rules', 'hand-rules-what', 'hand-rules-list .day', 'hand-rules-list .what', 'hand-rules-list .whose']);
-    expect(p['hand-rules']).toBe('Words that set a name back (1)');
+    const p = await drawn('src/routes/about/corrections/+page.svelte', ['hand-rules', 'hand-rules-what', 'hand-rules-list .day', 'hand-rules-list .what', 'hand-rules-list .whose', 'hand-rules-list li:nth-child(2) .day', 'hand-rules-list li:nth-child(2) .what', 'hand-rules-list li:nth-child(2) .whose']);
+    // Round 308b: "Wandering Jew" beside "Hottentot" (the reviewer's reply 62), each with its own count.
+    expect(p['hand-rules']).toBe('Words that set a name back (2)');
     expect(p['hand-rules-what']).toBe('A name holding one of these words never leads a page, and is not among the first three names shown. This holds on every page, now and later, so no page needs an entry of its own. The name stays in the page\'s data and in the search; under the page\'s heading it is shown fourth, behind "more", where the page has three other names or more, and not at all where it has fewer.');
     fair(p['hand-rules-what']);
     const r = HAND.rules![0];
-    expect(COUNTS_ON.ruleFirst).toBeTypeOf('number');
+    const first = COUNTS_ON.ruleFirst![r.word];
+    expect(first.n).toBeTypeOf('number');
     expect(p['hand-rules-list .day']).toBe(r.day);
-    expect(p['hand-rules-list .what']).toBe(`Every English name holding "${r.word}"; on ${COUNTS_ON.on} it set the first name back on ${COUNTS_ON.ruleFirst} page${COUNTS_ON.ruleFirst === 1 ? '' : 's'}`);
+    expect(p['hand-rules-list .what']).toBe(`Every English name holding "${r.word}"; on ${first.on} it set the first name back on ${first.n} page${first.n === 1 ? '' : 's'}`);
     expect(p['hand-rules-list .whose']).toBe(r.why);
     fair(p['hand-rules-list .what']);
     fair(p['hand-rules-list .whose']);
+    // The reviewer's line for "Wandering Jew" (reply 62): its count and day are the last index step's, each rule's own.
+    const wj = COUNTS_ON.ruleFirst!['Wandering Jew'];
+    expect(wj.n).toBeGreaterThan(0);
+    expect(p['hand-rules-list li:nth-child(2) .day']).toBe('2026-12-20');
+    expect(p['hand-rules-list li:nth-child(2) .what']).toBe(`Every English name holding "Wandering Jew"; on ${wj.on} it set the first name back on ${wj.n} page${wj.n === 1 ? '' : 's'}`);
+    expect(p['hand-rules-list li:nth-child(2) .whose']).toBe('an antisemitic name: a name holding it never leads a page, on every page, now and later');
   }, SLOW);
 });

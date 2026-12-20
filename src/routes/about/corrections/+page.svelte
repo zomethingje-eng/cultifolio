@@ -56,7 +56,8 @@
   <p id="hand-rules-what">A name holding one of these words never leads a page, and is not among the first three names shown. This holds on every page, now and later, so no page needs an entry of its own. The name stays in the page's data and in the search; under the page's heading it is shown fourth, behind "more", where the page has three other names or more, and not at all where it has fewer.</p>
   <ul class="corr" id="hand-rules-list">
     {#each HAND.rules as r (r.word)}
-      <li><span class="day mono">{r.day}</span><span class="what">Every English name holding "{r.word}"{#if COUNTS_ON.ruleFirst != null}; on {COUNTS_ON.on} it set the first name back on {countText(COUNTS_ON.ruleFirst)} page{COUNTS_ON.ruleFirst === 1 ? '' : 's'}{/if}</span><span class="whose">{r.why}</span></li>
+      {@const rf = COUNTS_ON.ruleFirst?.[r.word]}
+      <li><span class="day mono">{r.day}</span><span class="what">Every English name holding "{r.word}"{#if rf}; on {rf.on} it set the first name back on {countText(rf.n)} page{rf.n === 1 ? '' : 's'}{/if}</span><span class="whose">{r.why}</span></li>
     {/each}
   </ul>
 {:else}<p>None.</p>{/if}

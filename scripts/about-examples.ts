@@ -120,7 +120,7 @@ export const fixtureText = (f: ExamplesFixture) =>
  * otherwise said, so the owner sees at once which sentence of the about pages the new reference made untrue. A failure
  * here never stops the index; it is said, and the fixture is left as it was.
  */
-export function writeExamplesFixture(index: IndexEntry[], root = ROOT, made = new Date().toISOString().slice(0, 10), log: (s: string) => void = console.log, extra: { ruleFirst?: number } = {}): string[] {
+export function writeExamplesFixture(index: IndexEntry[], root = ROOT, made = new Date().toISOString().slice(0, 10), log: (s: string) => void = console.log, extra: { ruleFirst?: Record<string, number> } = {}): string[] {
   if (!existsSync(join(root, PAGES.how)) || !existsSync(join(root, 'tests/unit/fixtures'))) {
     log(`  the about pages' search examples: no about pages under ${root}, so their fixture is not made here`);
     return [];
@@ -132,7 +132,9 @@ export function writeExamplesFixture(index: IndexEntry[], root = ROOT, made = ne
     writeAtomic(join(root, FIXTURE), fixtureText(fixture));
     // Round 308: beside them, what the index step counted that the index does not hold (`extra`): the pages on which
     // the hand list's rule set the first English name back, which /about/corrections says as of the same day.
-    writeAtomic(join(root, COUNTS_FILE), JSON.stringify({ ...fixture.counts, ...extra, on: dayWords(made) }) + '\n');
+    // Round 308b: each rule's count with its own day, since a rule added after an index is counted on its own day.
+    const ruleFirst = extra.ruleFirst ? { ruleFirst: Object.fromEntries(Object.entries(extra.ruleFirst).map(([w, n]) => [w, { n, on: dayWords(made) }])) } : {};
+    writeAtomic(join(root, COUNTS_FILE), JSON.stringify({ ...fixture.counts, ...ruleFirst, on: dayWords(made) }) + '\n');
     log(`  the about pages' search examples: ${fixture.queries.length} queries, ${fixture.entries.length} entries written to ${FIXTURE}, and the counts of this index (${fixture.counts.species} species) to ${COUNTS_FILE}`);
     for (const w of wrong) log(`  NOT TRUE of this index: ${w}`);
     if (wrong.length) log(`  ${wrong.length} example${wrong.length === 1 ? '' : 's'} of the about pages ${wrong.length === 1 ? 'needs' : 'need'} rewording before the next deploy; the unit test r85a-about fails until then`);

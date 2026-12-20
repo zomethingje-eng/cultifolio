@@ -18,6 +18,10 @@
  * holding 'Hottentot' never leads a page": it is set back as a name entry sets one back, stays among the page's other
  * names, in its data and in the search. `handName` answers for a rule as for an entry, so no reader of a heading can
  * miss it. The word is read at the start of a word, in any case ("Hottentot's Holland Sugarbush", "Hottentot-fig").
+ *
+ * Round 308b (the reviewer's reply 62, D164): a rule may be words, read as a run of whole words with the last read at
+ * the start of a word ("Wandering Jew" holds "Wandering-Jew", "Small-leaf Wandering Jew" and "wandering jews", and not
+ * "Wandering-sailor"). "Wandering Jew" moved here from the names, where its one entry held one spelling only.
  */
 import raw from '../../../corrections/hand-list.json';
 
@@ -38,8 +42,8 @@ export function checkHandEntry(e: unknown, kind: Kind): string | null {
   if (typeof x.why !== 'string' || !x.why.trim() || x.why.length > 300) return 'why';
   if (kind === 'rules') {
     if (typeof x.day !== 'string' || !DAY.test(x.day)) return 'day';
-    // One word of letters, so it is read as a word and never as a pattern.
-    return typeof x.word === 'string' && /^\p{L}{3,40}$/u.test(x.word) ? null : 'word';
+    // Words of letters, so it is read as words and never as a pattern: one, or up to four with one space between.
+    return typeof x.word === 'string' && /^\p{L}{3,40}(?: \p{L}{3,40}){0,3}$/u.test(x.word) ? null : 'word';
   }
   if (typeof x.day !== 'string' || !DAY.test(x.day)) return 'day';
   if (x.page !== undefined && (typeof x.page !== 'string' || !SLUG.test(x.page))) return 'page';
@@ -92,9 +96,13 @@ export function handLead(p: { src?: string; id: string }, page?: string, list: H
 }
 
 /** Whether a name holds a rule's word at the start of one of its words, in any case (round 308). */
+const wordsOf = (s: string): string[] => s.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 export const ruleHolds = (word: string, name: string): boolean => {
-  const w = handFold(word);
-  return !!w && name.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().split(/[^\p{L}\p{N}]+/u).some((x) => x.startsWith(w));
+  const n = wordsOf(name), w = wordsOf(word);
+  if (w.length <= 1) { const f = handFold(word); return !!f && n.some((x) => x.startsWith(f)); }
+  // Round 308b: words, as a run of whole words, the last read at the start of a word.
+  for (let i = 0; i + w.length <= n.length; i++) if (w.every((x, k) => (k < w.length - 1 ? n[i + k] === x : n[i + k].startsWith(x)))) return true;
+  return false;
 };
 
 /** The entry that keeps an English name from heading `page` (a slug), or the rule that does (round 308, its `rule` the word), or null. */

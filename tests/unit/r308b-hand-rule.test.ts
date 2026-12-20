@@ -20,6 +20,11 @@
  * And no hand-list entry holds a word on the names rule's list: round 176's three such entries (Kaffir lime, Kaffir lily,
  * Squawroot) and round 312's two are taken out, since the rule leaves those names out before the list is read, and
  * /about/corrections, which prints every entry, would otherwise print the words /about/data says are never shown.
+ * 6. Round 308b (the reviewer's reply 62, D164): "Wandering Jew" is a rule beside "Hottentot", moved from the names,
+ *    where its one entry ("Wandering-Jew") held one spelling: it holds the words as a run of whole words, in any case
+ *    and with a hyphen ("Small-leaf Wandering Jew", "Purple wandering Jew", "Wandering-Jew"), and not names that hold
+ *    only one of them ("Wandering-sailor", "Jew's mallow"); no names entry is left for it. Hand-list entries still
+ *    match one name each.
  * On 8171b33d: 1 and 4 FAILED (no `rules`; the four led with their "Hottentot" names), 3 FAILED (the row's name was
  * the set-back one on the page with one other).
  */
@@ -46,7 +51,8 @@ const entry = (name: string, names: { common?: string; commons?: string[]; spell
 
 describe('r308b 1: the rule, as data', () => {
   it('one rule, with its reason and day, and no entry for the four pages', () => {
-    expect(HAND.rules).toHaveLength(1);
+    // Round 308b: a second rule, "Wandering Jew" (r308b 6).
+    expect(HAND.rules!.map((r) => r.word)).toEqual(['Hottentot', 'Wandering Jew']);
     const r = HAND.rules![0];
     expect(r.word).toBe('Hottentot');
     expect(r.day).toBe('2026-12-17');
@@ -82,7 +88,7 @@ describe('r308b 2: the list with rules, read', () => {
   it('a list with a sound rule reads it; a rule that is not one is not read, and the check says why', () => {
     expect(readHandList({ ...base, rules: [{ word: 'Hottentot', why: 'a reason', day: '2026-12-17' }] }).rules).toHaveLength(1);
     expect(readHandList(base).rules ?? []).toEqual([]);
-    for (const bad of [{ word: 'Hotten tot', why: 'a reason', day: '2026-12-17' }, { word: 'Hottentot', why: '', day: '2026-12-17' }, { word: 'Hottentot', why: 'a reason', day: '17 December' }, { word: 'ab', why: 'a reason', day: '2026-12-17' }])
+    for (const bad of [{ word: 'Hotten-tot', why: 'a reason', day: '2026-12-17' }, { word: 'Hotten  tot', why: 'a reason', day: '2026-12-17' }, { word: 'Hottentot', why: '', day: '2026-12-17' }, { word: 'Hottentot', why: 'a reason', day: '17 December' }, { word: 'ab', why: 'a reason', day: '2026-12-17' }])
     { expect(readHandList({ ...base, rules: [bad] }).rules, JSON.stringify(bad)).toEqual([]); expect(checkHandEntry(bad, 'rules'), JSON.stringify(bad)).not.toBeNull(); }
     expect(checkHandEntry({ word: 'Hottentot', why: 'a reason', day: '2026-12-17' }, 'rules')).toBeNull();
     for (const r of HAND.rules ?? []) expect(checkHandEntry(r, 'rules')).toBeNull();
@@ -151,5 +157,31 @@ describe('r308b 5: the kept words still lead', () => {
       expect(handName(n.common!, p.slug), name).toBeNull();
       expect([n.common, ...(n.commons ?? [])].some((x) => slurName(x)), name).toBe(false);
     }
+  });
+});
+
+describe('r308b 6: "Wandering Jew", a rule (reply 62)', () => {
+  it('is the reviewer\'s line, and no names entry is left for it', () => {
+    const r = HAND.rules!.find((x) => x.word === 'Wandering Jew')!;
+    expect(r).toEqual({ word: 'Wandering Jew', why: 'an antisemitic name: a name holding it never leads a page, on every page, now and later', day: '2026-12-20' });
+    expect(checkHandEntry(r, 'rules')).toBeNull();
+    expect(HAND.names.some((e) => /wandering/i.test(e.name))).toBe(false);
+  });
+  it('holds the words as a run, in any case, with a hyphen, and as a part of a longer name', () => {
+    for (const n of ['Wandering Jew', 'Wandering-Jew', 'wandering jew', 'Small-leaf Wandering Jew', 'Purple wandering Jew', 'Wandering Jews', 'Silver wandering-jew'])
+      expect(handName(n, 'any-page')?.rule, n).toBe('Wandering Jew');
+    for (const n of ['Wandering-sailor', 'Wandering dude', 'Jew\'s mallow', 'Jew wandering', 'Wanderingjew bush'])
+      expect(handName(n, 'any-page'), n).toBeNull();
+  });
+  it('a page leads with another name, and shows a name holding it only fourth, behind "more"', () => {
+    const n = englishNames([v('Small-leaf spiderwort'), v('Wandering-sailor'), v('Small-leaf Wandering Jew'), v('Wandering-Jew'), v('Inch plant')] as VernacularName[], { genus: 'Tradescantia fluminensis', genera: new Set(), page: 'tradescantia-fluminensis' } as never);
+    const shown = shownNames(n, 'tradescantia-fluminensis');
+    expect(shown.slice(0, 3).some((x) => /wandering jew/i.test(x.replace('-', ' ')))).toBe(false);
+    expect(shown).toHaveLength(4);
+  });
+  it('a hand-list entry still matches its one name only', () => {
+    const list = { photos: [], keys: [], names: [{ name: 'Negrohead', why: 'a reason', day: '2026-12-03' }], rules: [] };
+    expect(handName('Negrohead', 'p', list)).not.toBeNull();
+    expect(handName('Little negrohead', 'p', list)).toBeNull();
   });
 });

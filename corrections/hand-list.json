@@ -8,11 +8,11 @@
     { "name": "Hottentot-fig", "why": "a slur for the Khoikhoi, as a heading (finding 67.3)", "day": "2026-12-03" },
     { "name": "Hottentot bread", "why": "a slur for the Khoikhoi, as a heading (finding 67.3)", "day": "2026-12-03" },
     { "name": "Negrohead", "why": "a racial slur, as a heading (finding 67.3)", "day": "2026-12-03" },
-    { "name": "Wandering-Jew", "why": "an antisemitic legend's name, as a heading (finding 67.3)", "day": "2026-12-03" },
     { "name": "Indian-dope", "why": "a disparaging name; the page's own sources give Peyote (findings 67.3, 67.6)", "day": "2026-12-03" },
     { "name": "Clubed begonia", "why": "a misspelling of Clubbed begonia (finding 67.6)", "day": "2026-12-03" }
   ],
   "rules": [
-    { "word": "Hottentot", "why": "a slur for the Khoikhoi: a name holding it never leads a page, on every page, now and later (the owner's ruling on the reviewer's reply 25)", "day": "2026-12-17" }
+    { "word": "Hottentot", "why": "a slur for the Khoikhoi: a name holding it never leads a page, on every page, now and later (the owner's ruling on the reviewer's reply 25)", "day": "2026-12-17" },
+    { "word": "Wandering Jew", "why": "an antisemitic name: a name holding it never leads a page, on every page, now and later", "day": "2026-12-20" }
   ]
 }

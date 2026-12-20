@@ -209,7 +209,7 @@ describe('r308a 5: the fill and the index step, on the real builder', () => {
     expect(again.stdout).toContain(namesRuleLine({ read: 5, pages: 0, rows: 0, gbif: 0, wikidata: 0, unreadable: [] }, true));
     const ix = build(dir, '--index');
     expect(ix.status, ix.stderr).toBe(0);
-    expect(ix.stdout).toContain('names rule (src/lib/core/names-rule.ts): the page files record 8 names left out on 4 pages; 0 more English names left out here, on 0 pages; the hand list\'s rule ("Hottentot") set back 0 names on 0 pages, the first English name on 0');
+    expect(ix.stdout).toContain('names rule (src/lib/core/names-rule.ts): the page files record 8 names left out on 4 pages; 0 more English names left out here, on 0 pages; the hand list\'s rules ("Hottentot", "Wandering Jew") set back 0 names on 0 pages, the first English name on 0 ("Hottentot" 0, "Wandering Jew" 0)');
     const idx = JSON.parse(readFileSync(join(v3, 'index.json'), 'utf8')) as IndexEntry[];
     for (const e of idx) for (const n of [e.common, ...(e.commons ?? []), ...(e.spellings ?? [])]) expect(slurName(n), `${e.name}: ${n}`).toBe(false);
     expect(idx.find((e) => e.key === 'k601')!.common).toBe('Ice plant');
