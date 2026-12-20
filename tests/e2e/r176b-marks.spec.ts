@@ -24,12 +24,15 @@ test('r176b 2: /about/corrections lists the hand list, each entry with its day a
   await ready(page);
   await expect(page.locator('#hand-list')).toHaveText('The hand list');
   const names = page.locator('#hand-names-list li');
-  // Round 308: the names rule leaves out the five names that held one of its words, so the list holds six.
-  await expect(names).toHaveCount(6);
+  // Round 308: the names rule leaves out the five names that held one of its words, so the list holds six; round 308b
+  // moved "Wandering-Jew" to the rules (the reviewer's reply 62), so five.
+  await expect(names).toHaveCount(5);
   await expect(names.first()).toContainText('2026-12-03');
   await expect(names.first()).toContainText('"Hottentot-fig", on every page');
   // Round 308: the hand list's rule, printed as a rule.
-  await expect(page.locator('#hand-rules-list li')).toHaveCount(1);
-  await expect(page.locator('#hand-rules-list li')).toContainText('Every English name holding "Hottentot"');
+  await expect(page.locator('#hand-rules-list li')).toHaveCount(2);
+  await expect(page.locator('#hand-rules-list li').first()).toContainText('Every English name holding "Hottentot"');
+  await expect(page.locator('#hand-rules-list li').nth(1)).toContainText('Every English name holding "Wandering Jew"');
+  await expect(names.filter({ hasText: /Wandering/i })).toHaveCount(0);
   await expect(page.locator('#hand-photos-none')).toBeVisible();
 });
