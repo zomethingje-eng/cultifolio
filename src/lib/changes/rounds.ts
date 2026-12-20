@@ -111,6 +111,16 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 345,
+    date: '2026-12-20',
+    reader: 'In Safari on a computer, the front page now appears at once instead of waiting for its photographs to arrive.',
+    lines: [
+      'Safari drew nothing of the front page at desktop widths until the photographs had come in; on a slow connection that left a blank window for seconds.',
+      'The page looks exactly as before: the year chart in the lead card is now sized so that Safari counts it as something to draw.',
+      'A test now holds the photographs back for 10 seconds and checks that the page appears within 2.'
+    ]
+  },
+  {
     n: 344,
     date: '2026-12-19',
     reader: "A species page whose GBIF download holds more of its records than it reads now says it read at most 2,000 of them.",

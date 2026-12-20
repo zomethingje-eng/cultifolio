@@ -1847,6 +1847,12 @@
   .heroyear { padding: 12px 14px 6px; }
   .heroyear .sechead { margin: 0 0 6px; }
   .heroyear :global(.ystrip) { display: block; }
+  /* Round 345 (round 328's C): the desktop's first paint no longer waits on the photographs. WebKit paints a loading page
+     once it counts 200 characters of text or 32 x 32 px of picture; it counts no text in a web font still loading and no
+     SVG whose width is a percentage, so at 701 px and wider (no tab bar, whose 18 px icons count on a phone) it counted
+     nothing on this page until the load event, which waits on the photographs. The strip's width as a fixed length capped
+     at its box draws it as before (100% of its box) and is counted. r345p holds it. */
+  .heroyear :global(.ystrip svg) { width: 100vw; max-width: 100%; }
   .fronthero .frontsix { margin: 0; }
   .herosrc { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 10px 14px; border-top: 1px solid var(--rule); font-size: var(--fs-sm); color: var(--mut); }
   /* A photograph that did not load: the placeholder takes the photograph's own box (the rules above and below name both). */
