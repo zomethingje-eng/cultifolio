@@ -86,9 +86,12 @@ on the species pages is unchanged: no hold was reported there. The comment above
 The pictures before and after, in WebKit and Chromium at 1280 and 1000 px, are pixel-identical (the "before" taken
 with the rule reverted on the same build): the hero box 400 x 784.7 px and the strip 370 x 48 px in both.
 
-What it rests on: the strip is drawn whenever the lead species has climate months (`data.leadSix`). A lead without
-them draws no strip, and that day the desktop's first paint would wait on the photographs again. r345p fails if the
-fixture's lead draws no strip ("the hero's year strip is drawn").
+What it rests on: the strip is drawn whenever the lead has the six figures (`data.leadSix`). The page's own rule
+already ensures that, as the coordinator asked to be checked. `leadOf` gives a lead only from a record whose climate is
+`ok` with its extremes, and `sixPropsOf` is null only where the climate is not `ok`. So no species can lead without its
+strip. r345a holds the two rules together, over every fixture record and for each climate status that is not `ok`. The
+one gap left is a second read of the lead's record (`leadD`, +page.server.ts) failing after the first succeeded, a
+failed read and not a rule. r345p also fails if the fixture's lead draws no strip.
 
 ## The test
 
