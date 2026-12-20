@@ -7,7 +7,8 @@
  * counts no text set in a web font still loading, and no SVG whose width is a percentage; the desktop's first screen held
  * only those (the hero's year strip is width 100%), so nothing counted until the load event, which waits on the
  * photographs. A phone painted at once: its tab bar's 18 px icons count. The mend (+page.svelte, .heroyear) gives the
- * strip a fixed width capped at its box.
+ * strip a fixed width capped at its box. If the hero ever loses its strip, or the strip's width rule is changed, this is
+ * the test that will say so.
  *
  * THE RULE THIS TEST RESTS ON: nothing is sent to the page between the navigation and the reading. Any earlier Playwright
  * command to the page (an evaluate, a screenshot, a wait on the page, a routed document) lets WebKit paint, and this test

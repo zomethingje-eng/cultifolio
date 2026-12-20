@@ -104,6 +104,8 @@ tests/e2e/r345p-first-paint.spec.ts, in the WebKit desktop project only (the oth
 
 On the build without the mend it failed 3 of 3 (no paint by 3 s). With the mend it passed 5 of 5.
 
+If the hero ever loses its strip, or the strip's width rule is changed, r345p is the test that will say so.
+
 ## Checks
 
 On the PC, under the lease:
