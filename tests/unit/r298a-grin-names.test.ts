@@ -76,7 +76,7 @@ describe('r298a 2: only the names the index lacks', () => {
   });
   it('never the plant\'s own name or an older one, a second spelling, or what is no name', () => {
     const a = grinAdds(e, ['Lagerstroemia indica', 'lagerstroemia chinensis', 'Murtughas indica', 'Indian-lilac', 'Indian lilac', '', '   ', '1234', 'a <b>name</b>', 'x'.repeat(61), 'two\nlines']);
-    expect(a).toEqual({ add: ['Indian-lilac'], held: 0, excluded: 0, waiting: 0, own: 3, twice: 1, odd: 6 });
+    expect(a).toEqual({ add: ['Indian-lilac'], rule: 0, held: 0, excluded: 0, waiting: 0, own: 3, twice: 1, odd: 6 });
     expect(grinNameOdd('rose-of-China')).toBe(false);
   });
   it('a hybrid\'s sign does not hide its own name', () => {
@@ -109,9 +109,9 @@ describe('r298a 3: the excluded names and the names that wait', () => {
   });
   it('the counts say each apart, and add up to the names read', () => {
     const c = r.count;
-    expect(c).toEqual({ read: 12, pagesRead: 4, entered: 6, pages: 3, held: 2, excluded: 2, waiting: 1, own: 0, twice: 0, odd: 0, noPage: 1 });
-    expect(c.entered + c.held + c.excluded + c.waiting + c.own + c.twice + c.odd + c.noPage).toBe(c.read);
-    expect(grinLine(c, g)).toBe(`GRIN's common names (${GRIN_NAMES_FILE}: a test version, read 2026-12-17): 12 English names of 4 pages read; 6 entered on 3 pages; left out: 2 the index already holds, 2 excluded, 1 waiting for the owner's answer, 0 the plant's own scientific name, 0 a second spelling, 0 no name, 1 of a page no longer in the index`);
+    expect(c).toEqual({ read: 12, pagesRead: 4, entered: 6, pages: 3, rule: 0, held: 2, excluded: 2, waiting: 1, own: 0, twice: 0, odd: 0, noPage: 1 });
+    expect(c.entered + c.rule + c.held + c.excluded + c.waiting + c.own + c.twice + c.odd + c.noPage).toBe(c.read);
+    expect(grinLine(c, g)).toBe(`GRIN's common names (${GRIN_NAMES_FILE}: a test version, read 2026-12-17): 12 English names of 4 pages read; 6 entered on 3 pages; left out: 0 by the names rule, 2 the index already holds, 2 excluded, 1 waiting for the owner's answer, 0 the plant's own scientific name, 0 a second spelling, 0 no name, 1 of a page no longer in the index`);
   });
   it('the names the entry held stay first; an entry gains `commons` in its own place; one that gains none is the object it was', () => {
     expect(by('k1').commons).toEqual(['Shoeblackplant', 'China-rose', 'rose-of-China']);
@@ -276,7 +276,7 @@ describe('r298a 7: the index step, on the real builder', () => {
     const { dir, v3 } = folder(PAGES, NAMES);
     const r = build(dir, '--index');
     expect(r.status, r.stderr).toBe(0);
-    expect(r.stdout).toContain(`GRIN's common names (${GRIN_NAMES_FILE}: a test version, read 2026-12-17): 5 English names of 3 pages read; 2 entered on 2 pages; left out: 1 the index already holds, 0 excluded, 0 waiting for the owner's answer, 1 the plant's own scientific name, 0 a second spelling, 0 no name, 1 of a page no longer in the index`);
+    expect(r.stdout).toContain(`GRIN's common names (${GRIN_NAMES_FILE}: a test version, read 2026-12-17): 5 English names of 3 pages read; 2 entered on 2 pages; left out: 0 by the names rule, 1 the index already holds, 0 excluded, 0 waiting for the owner's answer, 1 the plant's own scientific name, 0 a second spelling, 0 no name, 1 of a page no longer in the index`);
     const idx = JSON.parse(readFileSync(join(v3, 'index.json'), 'utf8')) as IndexEntry[];
     const lag = idx.find((e) => e.key === 'k501')!, mel = idx.find((e) => e.key === 'k502')!;
     expect(lag.common).toBe('Crepe myrtle');
@@ -322,6 +322,8 @@ describe('r298a 8: the pages say so (rule 5)', () => {
     expect(data).toContain('<p id="grin-names">');
     expect(data).toContain('Neither list says that GRIN holds no other name a reader would object to');
     expect(data).toContain('a word not on that list was not looked for');
+    // Round 308: the names rule holds for GRIN's names as for every source's, and the lists are said where they hold a name.
+    expect(data).toContain('The <a href="#names-rule">names rule</a> above holds for them as for every source.');
     expect(DATASET_SOURCES.find((s) => s.name.startsWith('GRIN Taxonomy'))?.license).toBe('https://creativecommons.org/publicdomain/zero/1.0/');
   });
   it('the two lists\' counts, each in a sentence that is true of the list whatever it holds', () => {

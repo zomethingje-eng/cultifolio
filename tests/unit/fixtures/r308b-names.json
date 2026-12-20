@@ -1,0 +1,785 @@
+{
+ "note": "Round 308 (r308b): the English rows (and rows with no language, and rows a source marks preferred) of ten pages as the corpus of 17 December 2026 held them, for the rules' cases; rows holding a word on the names rule's list are not in this file (the test adds them back), and 'lead' is the first English name the owner's ruling and the plan say each page leads with.",
+ "pages": [
+  {
+   "name": "Helichrysum crispum",
+   "slug": "helichrysum-crispum",
+   "lead": "Woolly Everlasting",
+   "rows": [
+    {
+     "name": "Hottentot's Bedding",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Woolly Everlasting",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    }
+   ]
+  },
+  {
+   "name": "Moraea fugax",
+   "slug": "moraea-fugax",
+   "lead": "Sweet Moraea",
+   "rows": [
+    {
+     "name": "Hottentot Nut",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Sweet Moraea",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Sweet Tulp",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    }
+   ]
+  },
+  {
+   "name": "Helichrysum nudifolium",
+   "slug": "helichrysum-nudifolium",
+   "lead": "Icholocholo",
+   "rows": [
+    {
+     "name": "Hottentot Tea Everlasting",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Hottentot's Tea",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Icholocholo",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "kanyamasano",
+     "lang": "",
+     "source": "Vernacular names of the Flore d'Afrique Centrale"
+    }
+   ]
+  },
+  {
+   "name": "Protea lacticolor",
+   "slug": "protea-lacticolor",
+   "lead": "Baby Sugarbush",
+   "rows": [
+    {
+     "name": "Baby Sugarbush",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Baby-Pink Protea",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Hottentot Protea",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Hottentot Sugarbush",
+     "lang": "eng",
+     "source": "Catalogue of Life",
+     "preferred": true,
+     "sources": 2,
+     "alsoFrom": [
+      "The IUCN Red List of Threatened Species"
+     ]
+    },
+    {
+     "name": "Hottentot White Protea",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Hottentot White Sugarbush",
+     "lang": "eng",
+     "source": "Catalogue of Life",
+     "sources": 2,
+     "alsoFrom": [
+      "The IUCN Red List of Threatened Species"
+     ]
+    },
+    {
+     "name": "Hottentot's Holland Sugarbush",
+     "lang": "eng",
+     "source": "Catalogue of Life",
+     "sources": 2,
+     "alsoFrom": [
+      "The IUCN Red List of Threatened Species"
+     ]
+    },
+    {
+     "name": "Hottentot-White Sugarbush",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Hottentots Holland Sugarbush",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Mini-Rosette",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Silk-Fringed Erodendrum",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    }
+   ]
+  },
+  {
+   "name": "Carpobrotus edulis",
+   "slug": "carpobrotus-edulis",
+   "lead": "Ice plant",
+   "rows": [
+    {
+     "name": "Cape fig",
+     "lang": "",
+     "source": "Global Invasive Species Database"
+    },
+    {
+     "name": "Common Sourfig",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Edible Sourfig",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Hottentosvy",
+     "lang": "",
+     "source": "Global Invasive Species Database"
+    },
+    {
+     "name": "Hottentot Fig",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Hottentot fig",
+     "lang": "eng",
+     "source": "Global Register of Introduced and Invasive Species - United States (Contiguous) (ver.2.0, 2022)"
+    },
+    {
+     "name": "Hottentot-Fig",
+     "lang": "eng",
+     "source": "Catalogue of Life",
+     "sources": 2,
+     "alsoFrom": [
+      "United Kingdom Species Inventory (UKSI)"
+     ]
+    },
+    {
+     "name": "Hottentot-fig",
+     "lang": "eng",
+     "source": "GRIN Taxonomy",
+     "preferred": true,
+     "sources": 5,
+     "alsoFrom": [
+      "TAXREF",
+      "DAISIE - Inventory of alien invasive species in Europe",
+      "Integrated Taxonomic Information System (ITIS)",
+      "United Kingdom Species Inventory (UKSI)"
+     ]
+    },
+    {
+     "name": "Hottentottenfeige",
+     "lang": "",
+     "source": "Global Invasive Species Database"
+    },
+    {
+     "name": "Hottentotvijg",
+     "lang": "nld",
+     "source": "Catalogue of Life",
+     "preferred": true,
+     "sources": 2,
+     "alsoFrom": [
+      "Checklist Dutch Species Register - Nederlands Soortenregister"
+     ]
+    },
+    {
+     "name": "Kaapsevy",
+     "lang": "",
+     "source": "Global Invasive Species Database"
+    },
+    {
+     "name": "Wild Fig",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Yellow Sourfig",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "balsamo",
+     "lang": "",
+     "source": "Global Invasive Species Database"
+    },
+    {
+     "name": "figue marine",
+     "lang": "",
+     "source": "Global Invasive Species Database"
+    },
+    {
+     "name": "freeway iceplant",
+     "lang": "eng",
+     "source": "Integrated Taxonomic Information System (ITIS)"
+    },
+    {
+     "name": "freeway iceplant",
+     "lang": "",
+     "source": "Global Invasive Species Database"
+    },
+    {
+     "name": "ghaukum",
+     "lang": "",
+     "source": "Global Invasive Species Database"
+    },
+    {
+     "name": "ghoenavy",
+     "lang": "",
+     "source": "Global Invasive Species Database"
+    },
+    {
+     "name": "gul middagsblomma",
+     "lang": "swe",
+     "source": "GRIN Taxonomy",
+     "preferred": true,
+     "sources": 3,
+     "alsoFrom": [
+      "Catalogue of Life",
+      "Dyntaxa. Svensk taxonomisk databas"
+     ]
+    },
+    {
+     "name": "highway ice plant",
+     "lang": "",
+     "source": "Global Invasive Species Database"
+    },
+    {
+     "name": "higo del Cabo",
+     "lang": "",
+     "source": "Global Invasive Species Database"
+    },
+    {
+     "name": "higo marino",
+     "lang": "",
+     "source": "Global Invasive Species Database"
+    },
+    {
+     "name": "hornstråle",
+     "lang": "nob",
+     "source": "Catalogue of Life",
+     "preferred": true,
+     "sources": 2
+    },
+    {
+     "name": "hottentot fig",
+     "lang": "",
+     "source": "Global Invasive Species Database"
+    },
+    {
+     "name": "ice plant",
+     "lang": "eng",
+     "source": "Catalogue of Life",
+     "sources": 2,
+     "alsoFrom": [
+      "World Register of Marine Species"
+     ]
+    },
+    {
+     "name": "iceplant",
+     "lang": "",
+     "source": "Global Invasive Species Database"
+    },
+    {
+     "name": "ikhambi-lamabulawo",
+     "lang": "",
+     "source": "Global Invasive Species Database"
+    },
+    {
+     "name": "moshipse",
+     "lang": "",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "patata frita",
+     "lang": "",
+     "source": "Global Invasive Species Database"
+    },
+    {
+     "name": "perdevy",
+     "lang": "",
+     "source": "Global Invasive Species Database"
+    },
+    {
+     "name": "pigface",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "pigface",
+     "lang": "",
+     "source": "Global Invasive Species Database"
+    },
+    {
+     "name": "rankvy",
+     "lang": "",
+     "source": "Global Invasive Species Database"
+    },
+    {
+     "name": "sea fig",
+     "lang": "",
+     "source": "Global Invasive Species Database"
+    },
+    {
+     "name": "sea fig",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "sour fig",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "sour fig",
+     "lang": "",
+     "source": "Global Invasive Species Database"
+    },
+    {
+     "name": "suurvy",
+     "lang": "",
+     "source": "Global Invasive Species Database"
+    },
+    {
+     "name": "umgongozi",
+     "lang": "",
+     "source": "Global Invasive Species Database"
+    },
+    {
+     "name": "vyerank",
+     "lang": "",
+     "source": "Global Invasive Species Database"
+    },
+    {
+     "name": "hornstråle",
+     "lang": "nno",
+     "preferred": true
+    }
+   ]
+  },
+  {
+   "name": "Lycium afrum",
+   "slug": "lycium-afrum",
+   "lead": null,
+   "rows": [
+    {
+     "name": "Kraal Honey-thorn",
+     "lang": "",
+     "source": "Catalogue of Life"
+    }
+   ]
+  },
+  {
+   "name": "Acokanthera oppositifolia",
+   "slug": "acokanthera-oppositifolia",
+   "lead": "Bushman's-poison",
+   "rows": [
+    {
+     "name": "Buhman' Bush",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Bushman's Arrow Poison",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Bushman's Poison",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Bushman's Poison-Bush",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Bushman's Poisontree",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Bushmans Poison-bush",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Common Poison Bush",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Common Poison-bush",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Hottentots poison bush",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Ol- morijoi",
+     "lang": "",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Poison Plum",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Poison-Arrow Tree",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Poisonbush",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "bothrop",
+     "lang": "",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "bushman's arrow-poison",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "bushman's-poison",
+     "lang": "eng",
+     "source": "Catalogue of Life",
+     "sources": 2,
+     "alsoFrom": [
+      "GRIN Taxonomy"
+     ]
+    },
+    {
+     "name": "bushmans poison",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "common-poisonbush",
+     "lang": "eng",
+     "source": "Catalogue of Life",
+     "sources": 2,
+     "alsoFrom": [
+      "GRIN Taxonomy"
+     ]
+    },
+    {
+     "name": "mothoko-nyepe",
+     "lang": "",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "musongwa",
+     "lang": "",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "tsebedinthle",
+     "lang": "",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "tsėbėdinthlė",
+     "lang": "",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "wintersweet",
+     "lang": "eng",
+     "source": "GRIN Taxonomy",
+     "sources": 2,
+     "alsoFrom": [
+      "Catalogue of Life"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Rhoicissus rhomboidea",
+   "slug": "rhoicissus-rhomboidea",
+   "lead": "Bastard Forest Grape",
+   "rows": [
+    {
+     "name": "Bastard Forest Grape",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Glossy Forest Grape",
+     "lang": "",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Glossy Grape",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Ropewood",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Ropewood Grape",
+     "lang": "eng",
+     "source": "Catalogue of Life"
+    }
+   ]
+  },
+  {
+   "name": "Lycopus europaeus",
+   "slug": "lycopus-europaeus",
+   "lead": "Gypsywort",
+   "rows": [
+    {
+     "name": "European bugleweed",
+     "lang": "eng",
+     "source": "GRIN Taxonomy",
+     "sources": 6,
+     "alsoFrom": [
+      "Global Register of Introduced and Invasive Species - United States (Contiguous) (ver.2.0, 2022)",
+      "Integrated Taxonomic Information System (ITIS)",
+      "Catalogue of Life",
+      "Database of Vascular Plants of Canada (VASCAN)",
+      "Checklist of Vermont Species"
+     ]
+    },
+    {
+     "name": "European water-horehound",
+     "lang": "eng",
+     "source": "Catalogue of Life",
+     "preferred": true,
+     "sources": 2,
+     "alsoFrom": [
+      "Database of Vascular Plants of Canada (VASCAN)"
+     ]
+    },
+    {
+     "name": "Gipsy wort",
+     "lang": "eng",
+     "source": "Catalogue of Life",
+     "sources": 3,
+     "alsoFrom": [
+      "United Kingdom Species Inventory (UKSI)",
+      "Checklist of Vermont Species"
+     ]
+    },
+    {
+     "name": "Gypsywort",
+     "lang": "eng",
+     "source": "Catalogue of Life",
+     "preferred": true,
+     "sources": 4,
+     "alsoFrom": [
+      "TAXREF",
+      "United Kingdom Species Inventory (UKSI)",
+      "The IUCN Red List of Threatened Species"
+     ]
+    },
+    {
+     "name": "Ufer-Wolfstrapp (DE); European Gypsywort (EN)",
+     "lang": "",
+     "source": "Catalogue of Life"
+    },
+    {
+     "name": "Wolfspoot",
+     "lang": "nld",
+     "source": "Catalogue of Life",
+     "preferred": true,
+     "sources": 2,
+     "alsoFrom": [
+      "Checklist Dutch Species Register - Nederlands Soortenregister"
+     ]
+    },
+    {
+     "name": "bugleweed",
+     "lang": "eng",
+     "source": "Catalogue of Life",
+     "sources": 3,
+     "alsoFrom": [
+      "GRIN Taxonomy",
+      "Checklist of Vermont Species"
+     ]
+    },
+    {
+     "name": "gipsywort",
+     "lang": "eng",
+     "source": "Belgian Species List",
+     "sources": 2,
+     "alsoFrom": [
+      "Checklist of Vermont Species"
+     ]
+    },
+    {
+     "name": "gypsywort",
+     "lang": "eng",
+     "source": "GRIN Taxonomy",
+     "sources": 2,
+     "alsoFrom": [
+      "Checklist of Vermont Species"
+     ]
+    },
+    {
+     "name": "klourt",
+     "lang": "nob",
+     "source": "Nordic Crop Wild Relative (CWR) Checklist",
+     "preferred": true,
+     "sources": 3,
+     "alsoFrom": [
+      "Catalogue of Life"
+     ]
+    },
+    {
+     "name": "klourt",
+     "lang": "nno",
+     "source": "Nordic Crop Wild Relative (CWR) Checklist",
+     "preferred": true,
+     "sources": 2
+    },
+    {
+     "name": "lycope d'Europe",
+     "lang": "fra",
+     "source": "Catalogue of Life",
+     "preferred": true,
+     "sources": 2,
+     "alsoFrom": [
+      "Database of Vascular Plants of Canada (VASCAN)"
+     ]
+    },
+    {
+     "name": "ou di sun",
+     "lang": "",
+     "source": "GRIN Taxonomy"
+    },
+    {
+     "name": "strandklo",
+     "lang": "swe",
+     "source": "Catalogue of Life",
+     "preferred": true,
+     "sources": 4,
+     "alsoFrom": [
+      "GRIN Taxonomy",
+      "Nordic Crop Wild Relative (CWR) Checklist",
+      "Dyntaxa. Svensk taxonomisk databas"
+     ]
+    },
+    {
+     "name": "water horehound",
+     "lang": "eng",
+     "source": "Integrated Taxonomic Information System (ITIS)",
+     "sources": 2,
+     "alsoFrom": [
+      "Checklist of Vermont Species"
+     ]
+    },
+    {
+     "name": "European Water-horehound",
+     "lang": "eng",
+     "source": "Checklist of Vermont Species",
+     "preferred": true
+    },
+    {
+     "name": "Gipsywort",
+     "lang": "eng",
+     "source": "United Kingdom Species Inventory (UKSI)"
+    }
+   ]
+  },
+  {
+   "name": "Limnophila aromatica",
+   "slug": "limnophila-aromatica",
+   "lead": "Rice Paddy Herb",
+   "rows": [
+    {
+     "name": "Finger Grass",
+     "lang": "eng",
+     "source": "Catalogue of Life",
+     "sources": 2,
+     "alsoFrom": [
+      "The IUCN Red List of Threatened Species"
+     ]
+    },
+    {
+     "name": "Limnophila",
+     "lang": "eng",
+     "source": "TAXREF"
+    },
+    {
+     "name": "Rice Paddy Herb",
+     "lang": "eng",
+     "source": "Catalogue of Life",
+     "preferred": true,
+     "sources": 2,
+     "alsoFrom": [
+      "The IUCN Red List of Threatened Species"
+     ]
+    },
+    {
+     "name": "Rice paddy marshweed",
+     "lang": "eng",
+     "source": "Checklist of Vascular Plants in Korea"
+    },
+    {
+     "name": "kryddgälört",
+     "lang": "swe",
+     "source": "Catalogue of Life",
+     "preferred": true,
+     "sources": 2,
+     "alsoFrom": [
+      "Dyntaxa. Svensk taxonomisk databas"
+     ]
+    },
+    {
+     "name": "limnophila",
+     "lang": "eng",
+     "source": "Integrated Taxonomic Information System (ITIS)"
+    },
+    {
+     "name": "소엽풀",
+     "lang": "",
+     "source": "Korean Peninsula Flora"
+    }
+   ]
+  }
+ ]
+}

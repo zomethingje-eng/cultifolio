@@ -50,7 +50,7 @@ describe('1. the hand list', () => {
   });
   it('a name is matched folded, on every page or the one named', () => {
     expect(handName('Wandering Jew')).not.toBeNull();
-    expect(handName('kaffir-lime')).not.toBeNull();
+    expect(handName('hottentot fig')).not.toBeNull();
     expect(handName('Makrut lime')).toBeNull();
     const list = readHandList({ names: [{ name: 'Fig', page: 'ficus-carica', why: 'test', day: '2026-12-03' }], photos: [] });
     expect(handName('Fig', 'ficus-carica', list)).not.toBeNull();
@@ -71,7 +71,8 @@ describe('1. the hand list', () => {
   });
   it('a barred name heads no page and is not among the first three; it stays listed', () => {
     const r = englishNames([v('Kaffir lime'), v('Kaffir lime', 'B'), v('Kaffir lime', 'C'), v('Makrut lime')] as never, { genus: 'Citrus hystrix' });
-    expect(r).toEqual({ common: 'Makrut lime', commons: ['Kaffir lime'] });
+    // Round 308: the names rule now leaves the name out (`$core/names-rule`), so it is no longer kept among the others.
+    expect(r).toEqual({ common: 'Makrut lime' });
     const w = englishNames([v('Wandering-Jew'), v('Wandering-Jew', 'B'), v('Inch plant'), v('Spiderwort'), v('Small-leaf spiderwort'), v('Speedy Henry')] as never, { genus: 'Tradescantia fluminensis' });
     expect(w.common).not.toBe('Wandering-Jew');
     expect(w.commons!.indexOf('Wandering-Jew')).toBe(2); // after the first three shown (heading and two)

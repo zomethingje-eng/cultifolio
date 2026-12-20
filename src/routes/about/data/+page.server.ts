@@ -42,7 +42,9 @@ export const load: PageServerLoad = async ({ platform, fetch, setHeaders, getCli
     notInDownload: notInDownload(sets, lists),
     // Round 298: GRIN's common names in the search: the day its file was read with that day's counts, and the two lists'
     // own counts, each in the sentence the page prints (made here so the page's script carries none of the rule's code).
-    grin: { version: GRIN_VERSION, read: grinReadWords(grinOn), excluded: excludedWords(GRIN_EXCLUDED.length), waiting: waitingWords(GRIN_WAITING.length) },
+    // Round 308: the names rule keeps a slur out of GRIN's names as out of every source's; the two lists are said only
+    // where they hold a name (`lists`).
+    grin: { version: GRIN_VERSION, read: grinReadWords(grinOn), lists: GRIN_EXCLUDED.length + GRIN_WAITING.length > 0, excluded: excludedWords(GRIN_EXCLUDED.length), waiting: waitingWords(GRIN_WAITING.length) },
     // Round 297: whether the species page draws "Lists asked for this page" yet, so this page says of it only what is so (rule 5).
     listsAsked: LIST_SECTIONS.asked === 'drawn',
     // Round 315 (the reviewer's reply 22): whether a page can hold a list's fact and lack the section it stands in, which is

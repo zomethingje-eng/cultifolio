@@ -18,6 +18,8 @@ import { fromWikidata } from '../src/lib/dossier/wikidata-names';
 import { vernacular } from '../src/lib/dossier/sources/gbif';
 import { HAND_KEY_WORDS } from '../src/lib/dossier/build-kew';
 import type { JsonFetcher } from '../src/lib/dossier/fetch';
+import { leftOutOf, withLeftOut } from '../src/lib/core/names-rule';
+import { leaveOutNames } from '../src/lib/dossier/names-left-out';
 
 /** The start of the upstream record's detail for names fetched by this step. */
 export const NAMES_MARK = 'names fetched';
@@ -31,6 +33,12 @@ export const NAMES_MARK = 'names fetched';
  * over them, and the dandelion's record said only "names fetched".
  */
 export function vernacularMark(u: { status: string; at: string; detail?: string }, carried: { detail?: string } | null): string | undefined {
+  // Round 308: the count of names the names rule left out (`$core/names-rule`) is kept, whatever the mark says around it.
+  const n = leftOutOf(u.detail);
+  const m = markOf(u, carried);
+  return n ? withLeftOut(m, n) : m;
+}
+function markOf(u: { status: string; at: string; detail?: string }, carried: { detail?: string } | null): string | undefined {
   if (carried) return carried.detail?.startsWith(NAMES_MARK) ? `${carried.detail.replace(/; carried by an offline re-derivation.*$/, '')}; carried by an offline re-derivation of ${u.at.slice(0, 10)}` : u.detail;
   if (u.status !== 'ok' && u.status !== 'none') return u.detail;
   const kept = u.detail?.startsWith('truncated') || u.detail?.includes(HAND_KEY_WORDS) ? `; ${u.detail}` : '';
@@ -85,6 +93,8 @@ export async function refetchNames(dir: string, f: JsonFetcher, opts: { now?: ()
     d.name.vernacular = [...(r.status === 'ok' ? r.data : []), ...wd];
     d.upstream = d.upstream ?? {};
     d.upstream['gbif.vernacular'] = { status: r.status, at, detail: `${NAMES_MARK} ${at.slice(0, 10)}${truncated ? `; truncated: the first ${truncated} rows only` : ''}` };
+    // Round 308: GBIF's names asked afresh pass the names rule as a build's do (`$dossier/names-left-out`).
+    leaveOutNames(d as Parameters<typeof leaveOutNames>[0], at);
     writeAtomic(path, JSON.stringify(d));
     run.done++;
     if (truncated) run.truncated++;

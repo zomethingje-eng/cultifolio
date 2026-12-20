@@ -11,6 +11,7 @@
   import { corrections, doneWords, whoseWords } from '$lib/corrections';
   import { dayText } from '$lib/changes/rounds';
   import { HAND } from '$lib/core/hand-list';
+  import { COUNTS_ON, countText } from '$lib/ui/about-counts';
   import DeskOpen from '$lib/ui/DeskOpen.svelte';
   const c = corrections();
 </script>
@@ -46,6 +47,16 @@
   <ul class="corr" id="hand-names-list">
     {#each HAND.names as n, i (n.name + i)}
       <li><span class="day mono">{n.day}</span><span class="what">"{n.name}"{n.page ? ` on /species/${n.page}` : ', on every page'}</span><span class="whose">{n.why}</span></li>
+    {/each}
+  </ul>
+{:else}<p>None.</p>{/if}
+<!-- Round 308 (the owner's ruling of 17 December 2026 on the reviewer's reply 25): a rule sets back every name holding its word, on every page, where an entry names one name. The count is the index step's, of the day the about pages' counts were written. -->
+<h3 id="hand-rules">Words that set a name back ({HAND.rules?.length ?? 0})</h3>
+{#if HAND.rules?.length}
+  <p id="hand-rules-what">A name holding one of these words never leads a page, and is not among the first three names shown. This holds on every page, now and later, so no page needs an entry of its own. The name stays among the page's other names, in its data and in the search.</p>
+  <ul class="corr" id="hand-rules-list">
+    {#each HAND.rules as r (r.word)}
+      <li><span class="day mono">{r.day}</span><span class="what">Every English name holding "{r.word}"{#if COUNTS_ON.ruleFirst != null}; on {COUNTS_ON.on} it set the first name back on {countText(COUNTS_ON.ruleFirst)} page{COUNTS_ON.ruleFirst === 1 ? '' : 's'}{/if}</span><span class="whose">{r.why}</span></li>
     {/each}
   </ul>
 {:else}<p>None.</p>{/if}

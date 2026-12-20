@@ -14,7 +14,7 @@ export interface Counts { species: number; genera: number; withClimate: number }
  * eighty-five; the reviews' S4, A21: a hand-kept 29 October here went stale with the next upload). `gPages` is the
  * pages headed by GBIF's name, which `/api/counts` does not give, so the page says it as of that day only.
  */
-export const COUNTS_ON: Counts & { gPages: number; on: string } = ON;
+export const COUNTS_ON: Counts & { gPages: number; on: string; /** Round 308: pages whose first English name the hand list's rule set back, where the step counted them. */ ruleFirst?: number } = ON;
 
 const whole = (x: unknown): x is number => typeof x === 'number' && Number.isInteger(x) && x >= 0;
 

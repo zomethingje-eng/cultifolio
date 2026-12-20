@@ -122,6 +122,11 @@
  *                                                                # from the download's files say that download's day, so their credits do; offline
  *   npx tsx scripts/build-dossiers.ts --fill kew-names --bulk bulk # Kew's names for every page (name.kew), its citation as Kew's row for the number it
  *                                                                # links (name.cited), common names that are scientific names dropped; offline; then the index
+ *   npx tsx scripts/build-dossiers.ts --fill names-rule [--dry-run]
+ *                                                                # round 308: every page file holding a common name, in any language, that holds
+ *                                                                # a word on the names rule's list (src/lib/core/names-rule.ts) loses that row, its
+ *                                                                # source's record counting how many; only those files are written; offline; no
+ *                                                                # index (--index after, as the corpus plan does); --dry-run counts and writes nothing
  *   npx tsx scripts/build-dossiers.ts --fill sources --bulk bulk  # round eighty-seven (stage 2): Kew's predicted extinction risk, CITES Appendix status,
  *                                                                # ChromoDB's chromosome counts and the WFO Plant List's reading of the name for every
  *                                                                # page, from the files in bulk/ (src/lib/dossier/sources-fill.ts); offline; one line a
@@ -211,6 +216,8 @@ import { signEntries } from '../src/lib/core/hybrids';
 import { rdOf, rdFaults } from '../src/lib/dossier/read-day';
 import { fillWikidataNames } from '../src/lib/dossier/wikidata-names';
 import { fillKewNames, KewNamesIndex } from '../src/lib/dossier/kew-names';
+import { fillNamesRule, namesRuleLine, leftOutOnPage } from '../src/lib/dossier/names-left-out';
+import { slurName } from '../src/lib/core/names-rule';
 import { execSync, spawn } from 'node:child_process';
 import { sameNameAuthor, withoutInitials } from '../src/lib/dossier/authors';
 import { createHash } from 'node:crypto';
@@ -604,6 +611,10 @@ const infraOf = new Map<PageId, ReadonlySet<string>>();
 const awayOf = new Map<PageId, number>();
 /** Each page's former headings that Kew's file places in another plant (round eighty-five): that plant's page takes them as older names. */
 const awayFormers = new Map<PageId, string[]>();
+/** Round 308: how many names each page's records say the names rule left out (`leftOutOnPage`), for the index step's line. */
+const leftOutBy = new Map<PageId, number>();
+/** Round 308: the pages on which the hand list's rule set the first English name back, at the last `nameEntries` (written beside the about pages' counts). */
+let ruleFirstPages = 0;
 /** Each species' own author and GBIF's older names as its record writes them, with their authors: what `homonymEntries` reads (round eighty-two; review 1's 3). */
 const recordOf = new Map<PageId, HomonymRecord>();
 /**
@@ -650,9 +661,17 @@ function nameEntries(index: IndexEntry[]): void {
   }
   const awayNames = [...awayOf.values()].reduce((a, b) => a + b, 0);
   if (awayNames) console.log(`  ${awayNames} of GBIF's names on ${awayOf.size} pages left out: Kew's file places each only in another plant (name.kew.elsewhere)`);
+  // Round 308: what the names rule and the hand list's rule did, counted for the step's line (rule 6), never named.
+  const rules = { guard: 0, guardPages: 0, setBack: 0, setBackPages: 0, firstPages: 0 };
   index.forEach((e, i) => {
     const lost = shared.get(e.key);
-    const names = englishNames(vernOf.get(e.key) ?? [], { genus: e.name, genera, older: olderOf.get(e.key) ?? [], shared: lost, wiki: wikiBy.get(e.key)?.wiki, page: e.slug });
+    const held = (vernOf.get(e.key) ?? []).filter((v) => slurName(v.name)).length;
+    if (held) { rules.guard += held; rules.guardPages++; }
+    const report: { first?: string; setBack?: string[] } = {};
+    const names = englishNames(vernOf.get(e.key) ?? [], { genus: e.name, genera, older: olderOf.get(e.key) ?? [], shared: lost, wiki: wikiBy.get(e.key)?.wiki, page: e.slug, report });
+    const byRule = (report.setBack ?? []).filter((n) => handName(n, e.slug)?.rule);
+    if (byRule.length) { rules.setBack += byRule.length; rules.setBackPages++; }
+    if (report.first && handName(report.first, e.slug)?.rule) rules.firstPages++;
     // A name not shown for D9 is searched as a spelling: the spellings read again against the names shown, only where one was lost.
     const spellings = lost ? pooledSpellings(vernOf.get(e.key) ?? [], [names.common, ...(names.commons ?? [])].filter((x): x is string => !!x)) : e.spellings;
     // In the entry's own place, after `family`, so a rebuilt index differs from the last only where a name does.
@@ -664,6 +683,12 @@ function nameEntries(index: IndexEntry[]): void {
     }
     index[i] = o as unknown as IndexEntry;
   });
+  ruleFirstPages = rules.firstPages;
+  let recorded = 0, recordedPages = 0;
+  for (const e of index) { const k = leftOutBy.get(e.key) ?? 0; if (k) { recorded += k; recordedPages++; } }
+  // The page files' own records first (the fill's and the builder's counts), then what this step's second guard left out
+  // (none once the fill has run), then the hand list's rule.
+  console.log(`  names rule (src/lib/core/names-rule.ts): the page files record ${recorded} name${recorded === 1 ? '' : 's'} left out on ${recordedPages} page${recordedPages === 1 ? '' : 's'}; ${rules.guard} more English name${rules.guard === 1 ? '' : 's'} left out here, on ${rules.guardPages} page${rules.guardPages === 1 ? '' : 's'}; the hand list's rule${(HAND.rules ?? []).length === 1 ? '' : 's'} (${(HAND.rules ?? []).map((r) => `"${r.word}"`).join(', ') || 'none'}) set back ${rules.setBack} name${rules.setBack === 1 ? '' : 's'} on ${rules.setBackPages} page${rules.setBackPages === 1 ? '' : 's'}, the first English name on ${rules.firstPages}`);
   // Round 298: GRIN's English common names the index does not hold, after the names it holds, so the search finds a
   // page by them (`addGrinNames`; the file is made by scripts/grin-names.ts and read here, with no archive and no
   // service). Always said, with the counts or with why none was entered: names leaving the index must not be silent.
@@ -747,6 +772,9 @@ function indexEntry(d: Dossierish, held?: HeldNames | null): IndexEntry & { stat
   // is the owner's decision and stays (it is added back below).
   const { own, away } = keptNames(d.name);
   if (away.size) awayOf.set(d.key, away.size);
+  // Round 308: the names the names rule left out of this page, as its records say (`leftOutOnPage`).
+  const leftOut = leftOutOnPage((d as { upstream?: Record<string, { detail?: string }> }).upstream);
+  if (leftOut) leftOutBy.set(d.key, leftOut); else leftOutBy.delete(d.key);
   const mergedHere = (d.occurrences.keys ?? []).flatMap((x) => (x.slug && x.name && !own.includes(x.name) ? [x.name] : []));
   const names = mergedHere.length ? [...own, ...mergedHere] : own;
   olderOf.set(d.key, [...names, ...(d.name.kew?.synonyms ?? [])]);
@@ -1983,6 +2011,22 @@ async function fillKewNamesStep(keys?: Set<PageId>, index = true): Promise<void>
 }
 
 /**
+ * `--fill names-rule [--dry-run]` (round 308; `$dossier/names-left-out`): the names rule over the page files already
+ * built. Every file is read; only one whose text holds a word on the rule's list is parsed, and only a page that loses a
+ * row of `name.vernacular` is written, with its source's record saying how many were left out. Offline, nothing asked of
+ * any source. No index: the corpus plan runs `--index` after. A second run finds nothing.
+ */
+function fillNamesRuleStep(): void {
+  if (upload || args.includes('--walk')) { console.error('--fill names-rule takes no --upload or --walk (its plan uploads after --index)'); process.exitCode = 2; return; }
+  const write = !args.includes('--dry-run');
+  const dir = `${outDir}/s/v${DOSSIER_V}`;
+  const store = diskStore();
+  console.log(`${write ? '' : 'Dry run (nothing is written): '}the names rule (src/lib/core/names-rule.ts) over the page files in ${dir}…`);
+  const c = fillNamesRule({ files: store.files, text: (f) => readFileSync(`${dir}/${f}`, 'utf8'), write: store.write }, new Date().toISOString(), write);
+  console.log(namesRuleLine(c, write));
+}
+
+/**
  * `--fill sources --bulk <dir>` (round eighty-seven, stage 2; the sources agent): Kew's predicted extinction risk, CITES
  * Appendix status, ChromoDB's chromosome counts and the WFO Plant List's reading of each page's name, from the files in
  * `dir` and the CITES table in the repo (`sources-fill.ts`). Offline. A file not there leaves the pages "not asked", or
@@ -3083,7 +3127,7 @@ function writeIndexFromDisk(): void {
   // eighty-five, A; the reviews' S4, A21): the fixture the unit test reads is made again from the index that goes live.
   // In the tree the index is written in (the repository, as the owner runs it), never the script's own: a test that runs
   // the step in a scratch directory leaves the repository's fixture alone.
-  if (!fixtures) writeExamplesFixture(shownIndex, process.cwd());
+  if (!fixtures) writeExamplesFixture(shownIndex, process.cwd(), undefined, undefined, { ruleFirst: ruleFirstPages });
   // Old addresses of merged pages (round seventy-three): read from the kept pages' records, as `--prune-followed` reads them.
   const mergedAliases = aliases.filter((a) => a.via !== 'gbif');
   if (mergedAliases.length) console.log(`  ${mergedAliases.length} old address${mergedAliases.length === 1 ? '' : 'es'} of pages merged into another answered by the kept page: ${mergedAliases.map((a) => a.slug).join(', ')}`);
@@ -3177,6 +3221,7 @@ async function main() {
   if (fill === 'credits') return fillCreditsStep();
   if (fill === 'summary-revisions' || fill === 'summary-leads') return fillRevisionsStep();
   if (fill === 'kew-names') return fillKewNamesStep();
+  if (fill === 'names-rule') return fillNamesRuleStep();
   // Round eighty-seven: every page's summary that is another plant's article taken off, offline, then the index.
   if (fill === 'summary-owners') { summaryOwnersStep(); writeIndexFromDisk(); return; }
   if (fill === 'kew-why') return fillKewWhyStep();
@@ -3192,7 +3237,7 @@ async function main() {
   if (fill === 'bhl') return fillBhlStep();
   if (fill === 'types') return fillTypesStep();
   if (fill === 'commons-record') return fillCommonsRecordStep();
-  if (fill && !derivedFill) throw new Error(`--fill ${fill}: ecoregions, ground, area-names, commons-record, openalex, inat, inat-ids, inat-restore, inat-urls, wikidata, wikidata-names, gbif, gbif-open, gbif-licence, gbif-basis, commons, commons-kind, summaries, range-source, kew-links, kew-names, kew-why, gbif-infra, gbif-media-day, cultigens, sources, credits, flowering-gbif, elsewhere, kew-published, bhl, types, summary-leads (summary-revisions) or genus`);
+  if (fill && !derivedFill) throw new Error(`--fill ${fill}: ecoregions, ground, area-names, commons-record, openalex, inat, inat-ids, inat-restore, inat-urls, wikidata, wikidata-names, gbif, gbif-open, gbif-licence, gbif-basis, commons, commons-kind, summaries, range-source, kew-links, kew-names, names-rule, kew-why, gbif-infra, gbif-media-day, cultigens, sources, credits, flowering-gbif, elsewhere, kew-published, bhl, types, summary-leads (summary-revisions) or genus`);
   if (args.includes('--list-rebuild')) return listRebuild();
   if (args.includes('--list-extra-keys')) return listExtraKeysStep();
   // Round eighty (A): the default points from the dossiers on disk, and the pages that hold one, for --keys.
@@ -3833,7 +3878,7 @@ async function main() {
           climate,
           skip,
           mediaFirst: mediaFromFiles,
-          taxon: prevTaxon ? { key: prevTaxon.ids.gbif ?? j.key!, name: prevTaxon.name, accepted: prevTaxon.upstream?.['gbif.accepted'], species: prevTaxon.upstream?.['gbif.species'], synonyms: prevTaxon.upstream?.['gbif.synonyms'], builtOn: prevTaxon.built, ...(prevTaxon.upstream?.['wikidata.names'] ? { wdNames: prevTaxon.upstream['wikidata.names'] } : {}) } : undefined,
+          taxon: prevTaxon ? { key: prevTaxon.ids.gbif ?? j.key!, name: prevTaxon.name, accepted: prevTaxon.upstream?.['gbif.accepted'], species: prevTaxon.upstream?.['gbif.species'], synonyms: prevTaxon.upstream?.['gbif.synonyms'], builtOn: prevTaxon.built, ...(prevTaxon.upstream?.['wikidata.names'] ? { wdNames: prevTaxon.upstream['wikidata.names'] } : {}), ...(prevTaxon.upstream?.['gbif.vernacular'] ? { vernacular: prevTaxon.upstream['gbif.vernacular'] } : {}) } : undefined,
           // Kept when Wikidata does not answer, with the day they were read (round sixty-eight; round sixty-nine, triage-68 M5).
           ...prevIdsFor(prevOf(j.key)),
           heldElsewhere: heldFor(j),

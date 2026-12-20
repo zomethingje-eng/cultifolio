@@ -21,6 +21,9 @@
  * two tests of the page with a set-back name FAILED with the server's old line put back (run: it sent
  * ["Kaffir boxthorn"] and ["Ice plant", "Kaffir Fig"]), and the live page that day said "Lycium afrum (Kaffir
  * boxthorn)" in its title.
+ * Round 308: those two names are now left out by the names rule, not set back, so the tests set back names only the
+ * hand list's rule holds ("Hottentot", the owner's ruling of 17 December 2026): "Hottentot Sugarbush" for the page's
+ * only English name, "Hottentot Bean" beside the others.
  */
 import { describe, it, expect, afterAll } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
@@ -69,24 +72,24 @@ const of = (names: string[], sci: string) => englishNames(names.flatMap((n) => [
 
 describe('r314a: a set-back name never leads a species page', () => {
   it('the only English name set back: no name by the heading', () => {
-    const n = of(['Kaffir boxthorn'], 'Lycium afrum');
+    const n = of(['Hottentot Sugarbush'], 'Lycium afrum');
     expect(n.common).toBeUndefined();
-    expect(n.commons).toEqual(['Kaffir boxthorn']); // the rule keeps it for the search, as round 176 says
+    expect(n.commons).toEqual(['Hottentot Sugarbush']); // the rule keeps it for the search, as round 176 says
     expect(shownNames(n, 'lycium-afrum')).toEqual([]);
   });
   it('one other name, or two: the others only', () => {
-    expect(shownNames(of(['Kaffir Fig', 'Ice plant'], 'Carpobrotus edulis'))).toEqual(['Ice plant']);
-    const two = shownNames(of(['Kaffir Fig', 'Ice plant', 'Sour fig'], 'Carpobrotus edulis'));
+    expect(shownNames(of(['Hottentot Bean', 'Ice plant'], 'Carpobrotus edulis'))).toEqual(['Ice plant']);
+    const two = shownNames(of(['Hottentot Bean', 'Ice plant', 'Sour fig'], 'Carpobrotus edulis'));
     expect(two).toHaveLength(2);
-    expect(two).not.toContain('Kaffir Fig');
+    expect(two).not.toContain('Hottentot Bean');
   });
   it('three others or more: three others first, the set-back name the fourth at the earliest', () => {
-    const s = shownNames(of(['Kaffir Fig', 'Ice plant', 'Sour fig', 'Pigface', 'Sea fig'], 'Carpobrotus edulis'));
+    const s = shownNames(of(['Hottentot Bean', 'Ice plant', 'Sour fig', 'Pigface', 'Sea fig'], 'Carpobrotus edulis'));
     expect(s).toHaveLength(4);
-    expect(s.slice(0, 3)).not.toContain('Kaffir Fig');
+    expect(s.slice(0, 3)).not.toContain('Hottentot Bean');
     // whatever order the rule gives, a set-back name handed over second is still not among the first three
-    expect(shownNames({ common: 'Ice plant', commons: ['Kaffir Fig', 'Sour fig', 'Pigface'] }).slice(0, 3)).toEqual(['Ice plant', 'Sour fig', 'Pigface']);
-    expect(shownNames({ commons: ['Kaffir Fig', 'Hottentot-fig'] })).toEqual([]);
+    expect(shownNames({ common: 'Ice plant', commons: ['Hottentot Bean', 'Sour fig', 'Pigface'] }).slice(0, 3)).toEqual(['Ice plant', 'Sour fig', 'Pigface']);
+    expect(shownNames({ commons: ['Hottentot Bean', 'Hottentot-fig'] })).toEqual([]);
   });
   it('a page with no set-back name is as before: the lead, then up to three more', () => {
     expect(shownNames({ common: 'Fig', commons: ['Common fig', 'Edible fig', 'Higo', 'Figuier'] })).toEqual(['Fig', 'Common fig', 'Edible fig', 'Higo']);
@@ -94,20 +97,20 @@ describe('r314a: a set-back name never leads a species page', () => {
     expect(shownNames({})).toEqual([]);
   });
   it('the page, its only English name set back: no English name in the title, by the heading, in the structured data or anywhere on it', async () => {
-    const p = await drawn(['Kaffir boxthorn']);
+    const p = await drawn(['Hottentot Sugarbush']);
     expect(p.sent).toEqual([]);
     expect(p.title).toMatch(/^Copiapoa cinerea[:,]/); // the scientific name, then the title's own words: no "(…)"
     expect(p.title).not.toMatch(/\(/);
     expect(p.vern).toBeNull();
-    for (const part of [p.title, p.head, p.text]) expect(part).not.toMatch(/kaffir/i);
+    for (const part of [p.title, p.head, p.text]) expect(part).not.toMatch(/hottentot/i);
   }, SLOW);
   it('the page, with one other English name: that one leads, the set-back name nowhere on it', async () => {
-    const p = await drawn(['Kaffir Fig', 'Ice plant']);
+    const p = await drawn(['Hottentot Bean', 'Ice plant']);
     expect(p.sent).toEqual(['Ice plant']);
     expect(p.title).toContain('Copiapoa cinerea (Ice plant)');
     expect(p.vern).toBe('Ice plant');
     expect(p.head).toContain('"alternateName":["Ice plant"');
-    for (const part of [p.title, p.head, p.text]) expect(part).not.toMatch(/kaffir/i);
+    for (const part of [p.title, p.head, p.text]) expect(part).not.toMatch(/hottentot/i);
   }, SLOW);
   it('the page, with no name set back, is as before: its lead in the title and three by the heading', async () => {
     const p = await drawn(['Ash copiapoa', 'Grey copiapoa', 'Cinerea cactus', 'Fourth name', 'Fifth name']);

@@ -57,6 +57,7 @@ import type { KewInfra } from './kew-infra';
 import { statementsOfEntity, wikidataNames, wdNamesRecord, wdNamesNoItem, WD_NAMES, type WdNameStatement } from './wikidata-names';
 import { answeredWords } from './api-answers';
 import { sampleOf } from './sample';
+import { leaveOutNames } from './names-left-out';
 
 /** One species of Kew's file as this route reads it (`scripts/kew-species-load.ts` gives it). */
 export interface KewSpecies {
@@ -507,6 +508,8 @@ export async function buildKewDossier(k: KewSpecies, o: KewBuildOptions): Promis
     links,
     upstream
   };
+  // Round 308: the names rule over the page's names, as `buildDossier` runs it (`$dossier/names-left-out`).
+  leaveOutNames(dossier, now());
   return { ok: true, dossier: parseDossier(dossier, o.held) };
 }
 

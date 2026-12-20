@@ -189,6 +189,11 @@ export interface NameScope {
   wiki?: { title: string; text?: string };
   /** The page's address after /species/, for a hand-list name entry that holds on one page (`$core/hand-list`). */
   page?: string;
+  /**
+   * Round 308: filled by `englishNames` for a caller that counts (the index step's line): the name that would have led
+   * before the hand list set any back (`first`), and the names it set back (`setBack`).
+   */
+  report?: { first?: string; setBack?: string[] };
 }
 
 import { canonicalSynonym } from '../core/names';
@@ -196,6 +201,7 @@ import { authorKey, plainlyAnother } from './authors';
 import { words as searchWords } from '../core/postings';
 import { GENERIC_NOUNS } from '../core/search';
 import { handName } from '../core/hand-list';
+import { slurName } from '../core/names-rule';
 
 /**
  * A hybrid formula: a name followed by "×" or a lone "x" and another epithet or name ("Mentha aquatica × spicata",
@@ -493,7 +499,9 @@ function nameGroups(vernacular: VernacularName[]): { groups: Map<string, NameGro
     const total = Number.isInteger(v.sources) && v.sources! > 0 ? v.sources! : 1;
     const own = new Set(named);
     for (let j = own.size; j < total; j++) own.add(`#${i}:${j}`);
-    const names = namesOf(v.name).flatMap((n) => { const l = latinName(n); return l ? [l] : []; });
+    // Round 308: a name the names rule holds (`$core/names-rule`) is no name of the species here, whatever file it was
+    // read from: the second guard, after the builder's.
+    const names = namesOf(v.name).flatMap((n) => { const l = latinName(n); return l && !slurName(l) ? [l] : []; });
     for (const name of names) {
       const at = seq++;
       across.push({ words: spellingWords(name), from: own });
@@ -624,9 +632,11 @@ export function englishNames(vernacular: VernacularName[], scope: NameScope = {}
   // stood beside "Pago sago" as Cycas bougainvilleana's name (review D5). Where nothing fuller is given, no English name
   // is shown; the noun stays searchable as a spelling (`indexNames`), ranked after every fuller name (`$core/search`).
   names = names.filter((n) => !genericNoun(n));
+  if (scope.report) { scope.report.first = names[0]; scope.report.setBack = []; }
   // A name on the hand list heads no page and is not among the first three shown; it stays in the list and the search
-  // (round 176; `$core/hand-list`).
+  // (round 176; `$core/hand-list`). Round 308: so does a name its rule holds ("Hottentot", the owner's ruling D74).
   const barred = names.filter((n) => handName(n, scope.page));
+  if (scope.report) scope.report.setBack = barred;
   if (barred.length) { const rest = names.filter((n) => !barred.includes(n)); names = [...rest.slice(0, 3), ...barred, ...rest.slice(3)]; if (!rest.length) return { commons: barred }; }
   if (!names.length) return {};
   return names.length > 1 ? { common: names[0], commons: names.slice(1) } : { common: names[0] };
@@ -705,7 +715,7 @@ export function foldSlips<T extends Named>(xs: T[]): T[] {
  */
 function wikiHeading(scope: NameScope, ownWords: string[], other: (w: string) => boolean): string | undefined {
   const t = scope.wiki?.title?.trim().replace(/_/g, ' ');
-  if (!t || /[()[\]\d,:;/]/.test(t) || t.length > 60) return undefined;
+  if (!t || /[()[\]\d,:;/]/.test(t) || t.length > 60 || slurName(t)) return undefined;
   const ws = t.split(/\s+/);
   const first = foldWord(ws[0]).replace(/[^a-z]/g, '');
   if (!first || (ownWords[0] && first === foldWord(ownWords[0]).replace(/[^a-z]/g, ''))) return undefined;
@@ -730,7 +740,7 @@ function preferredInLead(vernacular: VernacularName[], scope: NameScope): string
     // Round 240 (REVIEW-2's 87): in the Latin script only, as Wikidata's names are (`wikidata-names.ts`). Camellia sasanqua
     // was headed "サザンカ", GreenList's preferred Japanese name, which the article's lead quotes in brackets.
     if (!IN_LATIN.test(n)) continue;
-    if (!n || debrisName(n) || n.includes(',') || genericNoun(n) || handName(n, scope.page) || scientificOfOwn(n, scope)) continue;
+    if (!n || debrisName(n) || n.includes(',') || genericNoun(n) || handName(n, scope.page) || slurName(n) || scientificOfOwn(n, scope)) continue;
     const re = new RegExp(`(^|[^\\p{L}])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[^\\p{L}])`, 'iu');
     if (re.test(text)) return n;
   }
@@ -768,7 +778,7 @@ export function pooledSpellings(vernacular: VernacularName[], shown: string[]): 
   const out: string[] = [];
   for (const v of vernacular) {
     if (!searchedAsEnglish(v) || typeof v.name !== 'string') continue;
-    for (const name of namesOf(v.name).flatMap((n) => { const l = latinName(n); return l ? [l] : []; })) {
+    for (const name of namesOf(v.name).flatMap((n) => { const l = latinName(n); return l && !slurName(l) ? [l] : []; })) {
       const k = searchWords(name).join(' ');
       if (!k || seen.has(k)) continue;
       seen.add(k);

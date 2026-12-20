@@ -37,6 +37,7 @@ import type { Upstream } from './schema';
 import type { VernacularName } from './index-entry';
 import { bareGenus, nameKey, englishNames, generaOf } from './index-entry';
 import type { JsonFetcher } from './fetch';
+import { slurName, withLeftOut } from '../core/names-rule';
 
 /** The source a row taken from Wikidata names: GBIF's rows name their dataset, these the database. */
 export const WIKIDATA_SOURCE = 'Wikidata';
@@ -131,6 +132,8 @@ export function statementsOfAnswer(items: readonly string[], bindings: readonly 
 export interface WdNames {
   rows: VernacularName[];
   refused: Array<{ name: string; why: string }>;
+  /** Round 308: statements whose name holds a word on the names rule's list (`$core/names-rule`): counted, never named. */
+  left?: number;
 }
 
 /** What the rule needs of the species: its name, Kew's names for it, the reference's genera, and its other species' names. */
@@ -167,9 +170,12 @@ export function wikidataNames(statements: readonly WdNameStatement[], scope: WdN
   const genera = new Set([...(scope.genera ?? []), ...ownGenera(scope.synonyms ?? [])]);
   const refused: WdNames['refused'] = [];
   const kept: WdNameStatement[] = [];
+  let left = 0;
   for (const s of statements) {
     const name = s.name.trim().replace(/\s+/g, ' ');
     if (!name) continue;
+    // Round 308: the names rule first, so such a name is neither taken nor listed among the refused, whatever its rank.
+    if (slurName(name)) { left++; continue; }
     const why =
       s.rank === 'deprecated' ? 'ranked deprecated in Wikidata'
       : !LATIN.test(name) ? 'not in the Latin script'
@@ -196,7 +202,7 @@ export function wikidataNames(statements: readonly WdNameStatement[], scope: WdN
     }
     rows.push({ name: s.name, lang: 'eng', source: WIKIDATA_SOURCE, ...(s.rank === 'preferred' ? { preferred: true } : {}), ...(s.refs.length ? { alsoFrom: [...s.refs] } : {}) });
   }
-  return { rows, refused };
+  return left ? { rows, refused, left } : { rows, refused };
 }
 
 /** Whether a row was taken from Wikidata. */
@@ -207,7 +213,7 @@ export function wdNamesRecord(item: string, r: WdNames, at: string): Upstream {
   const taken = r.rows.map((v) => `"${v.name}"`).join(', ');
   const refused = r.refused.map((x) => `"${x.name}" (${x.why})`).join(', ');
   const detail = [`Wikidata's item ${item}`, r.rows.length ? `${r.rows.length} English name${r.rows.length === 1 ? '' : 's'} taken: ${taken}` : 'no English name taken', ...(refused ? [`refused: ${refused}`] : [])].join('; ');
-  return { status: r.rows.length ? 'ok' : 'none', at, detail };
+  return { status: r.rows.length ? 'ok' : 'none', at, detail: r.left ? withLeftOut(detail, r.left)! : detail };
 }
 
 /**

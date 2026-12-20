@@ -45,6 +45,8 @@ import { institutionWords, type InstitutionKind, type PlaceIndex } from './clean
 import { answeredWords } from './api-answers';
 import { sampleOf } from './sample';
 import { isCoarse, coarseRegionOf } from '../core/coarse';
+import { withLeftOut } from '../core/names-rule';
+import { leaveOutNames, carriedLeftOut } from './names-left-out';
 
 /**
  * What the envelope may read beside the grid (round eighty-six; the Howea finding): whether a native region's drawn land (its
@@ -106,7 +108,7 @@ export interface BuildOptions {
    * synonyms and vernaculars are carried, and the upstream records say so. Only honoured when the build is by key
    * and the key matches; a build by name always asks the backbone.
    */
-  taxon?: { key: number; name: Dossier['name']; accepted?: Upstream; builtOn?: string; species?: Upstream; synonyms?: Upstream; wdNames?: Upstream };
+  taxon?: { key: number; name: Dossier['name']; accepted?: Upstream; builtOn?: string; species?: Upstream; synonyms?: Upstream; wdNames?: Upstream; vernacular?: Upstream };
   /**
    * The previous build's identifiers for this key. When Wikidata does not answer (its maxlag, a failure), the build keeps
    * them, above all iNaturalist's taxon id, which the photographs are asked by: a Wikidata outage had cost 113 species
@@ -496,7 +498,8 @@ export async function buildDossier(nameOrKey: string | number, o: BuildOptions):
     // Names a `--fill wikidata-names --keyed` run took from Wikidata (round eighty) are carried with their record, or not at all.
     vern = { status: 'ok', data: carried.wdNames ? carried.name.vernacular : carried.name.vernacular.filter((v) => !fromWikidata(v)) };
     upstream['gbif.synonyms'] = { status: 'ok', at: now(), detail: thatBuild(o.taxon?.synonyms) };
-    upstream['gbif.vernacular'] = { status: 'ok', at: now(), detail: carriedFrom };
+    // Round 308: the count of names the names rule left out of the build before is carried with its names (`carriedLeftOut`).
+    upstream['gbif.vernacular'] = { status: 'ok', at: now(), detail: withLeftOut(carriedFrom, carriedLeftOut(o.taxon?.vernacular)) };
     if (carried.wdNames) upstream[WD_NAMES] = { ...carried.wdNames, detail: [carried.wdNames.detail, carriedFrom].filter(Boolean).join('; ') };
   } else {
     [syn, vern] = await Promise.all([gbif.synonyms(f, key), gbif.vernacular(f, key)]);
@@ -1023,6 +1026,9 @@ export async function buildDossier(nameOrKey: string | number, o: BuildOptions):
   // Kew's accepted name heads a `k` page (round eighty-four, the owner's decision 1; `kew-heading.ts`), its id being Kew's
   // entry, which `--fill kew-names` stored; and no page's heading is malformed (an author cut short, a rank word left out).
   headWithKew(dossier as Parameters<typeof headWithKew>[0], pageId);
+  // Round 308: no common name that holds a word on the names rule's list, from any source, in any language; the records
+  // of the sources say how many were left out (`$dossier/names-left-out`).
+  leaveOutNames(dossier, now());
   // Never publish something the schema will refuse to serve.
   return { ok: true, dossier: parseDossier(dossier, o.held) };
 }

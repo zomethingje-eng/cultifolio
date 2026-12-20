@@ -153,6 +153,7 @@
   <details class="full in-full"><summary>The rules in full<span class="sr">: English names</span></summary>
   <ul class="rules">
     <li>The common name is one of the English names GBIF reports: the rows GBIF's sources mark as English. A row with no language marked is never shown, except as the heading where English Wikipedia's article bears its name (<a href="#names-heading">below</a>). A page with no GBIF key takes Wikidata's (<a href="#no-gbif-key">below</a>).</li>
+    <li id="names-slurs">A name that holds one of a short list of slur words is left out before these rules pick the name a page leads with, from every source and in every language, so it is neither shown nor searched (<a href="/about/data#names-rule">the data page</a>).</li>
     <li>The rows NCBI's taxonomy gives with no language marked are searched, never shown. Of 121 such names on 788 pages read, 114 were English ("peyote", "dragon fruit") and 7 were not ("babosa"), so they find a plant and never name it. Other sources' rows with no language marked are not read: Catalogue of Life's are in many languages ("Hingstkastanje", "Cekuh").</li>
     <li>A source that lists several names in one entry, separated by commas ("Sago palm, King sago, Sago cycad"), gives each as a name of its own. A comma inside brackets does not part names: "Prickly pear (Indian fig, Barbary fig)" is one.</li>
     <li>Spellings of one name count as one name: case, hyphens, spaces, apostrophes, accents, a full stop at the end, and a compound written open or closed ("Century plant" and "Centuryplant").</li>

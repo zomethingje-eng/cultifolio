@@ -120,7 +120,7 @@ export const fixtureText = (f: ExamplesFixture) =>
  * otherwise said, so the owner sees at once which sentence of the about pages the new reference made untrue. A failure
  * here never stops the index; it is said, and the fixture is left as it was.
  */
-export function writeExamplesFixture(index: IndexEntry[], root = ROOT, made = new Date().toISOString().slice(0, 10), log: (s: string) => void = console.log): string[] {
+export function writeExamplesFixture(index: IndexEntry[], root = ROOT, made = new Date().toISOString().slice(0, 10), log: (s: string) => void = console.log, extra: { ruleFirst?: number } = {}): string[] {
   if (!existsSync(join(root, PAGES.how)) || !existsSync(join(root, 'tests/unit/fixtures'))) {
     log(`  the about pages' search examples: no about pages under ${root}, so their fixture is not made here`);
     return [];
@@ -130,7 +130,9 @@ export function writeExamplesFixture(index: IndexEntry[], root = ROOT, made = ne
     // Both or neither: each file's folder is there before either is written.
     for (const f of [FIXTURE, COUNTS_FILE]) if (!existsSync(dirname(join(root, f)))) throw new Error(`no folder for ${f}`);
     writeAtomic(join(root, FIXTURE), fixtureText(fixture));
-    writeAtomic(join(root, COUNTS_FILE), JSON.stringify({ ...fixture.counts, on: dayWords(made) }) + '\n');
+    // Round 308: beside them, what the index step counted that the index does not hold (`extra`): the pages on which
+    // the hand list's rule set the first English name back, which /about/corrections says as of the same day.
+    writeAtomic(join(root, COUNTS_FILE), JSON.stringify({ ...fixture.counts, ...extra, on: dayWords(made) }) + '\n');
     log(`  the about pages' search examples: ${fixture.queries.length} queries, ${fixture.entries.length} entries written to ${FIXTURE}, and the counts of this index (${fixture.counts.species} species) to ${COUNTS_FILE}`);
     for (const w of wrong) log(`  NOT TRUE of this index: ${w}`);
     if (wrong.length) log(`  ${wrong.length} example${wrong.length === 1 ? '' : 's'} of the about pages ${wrong.length === 1 ? 'needs' : 'need'} rewording before the next deploy; the unit test r85a-about fails until then`);

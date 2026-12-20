@@ -14,6 +14,7 @@
  * name from GRIN until the file is made again (/about/data says the day).
  *
  * Left out, each counted in the index step's line:
+ * - (round 308) a name the names rule holds (`$core/names-rule`): one holding a word on its short list of slurs (rule);
  * - a name the index already holds for the species (held);
  * - a name on the excluded list below, or on the list of names waiting for the owner's answer (excluded, waiting);
  * - the species' own scientific name or one of its older names written as a common one (own);
@@ -23,6 +24,7 @@
  * index is written, so the step's line counts it and a change of either list needs the index step alone.
  */
 import { nameKey } from './index-entry';
+import { slurName } from '../core/names-rule';
 
 /** The names file, from the repository's root. Hashed with the builder's code by the index's stamp (a file at the top of scripts/). */
 export const GRIN_NAMES_FILE = 'scripts/grin-names.txt';
@@ -42,15 +44,12 @@ export const GRIN_NAMES_SHOWN = 5;
  */
 export interface GrinExcluded { name: string; why: string; day: string }
 // The owner's rulings of 17 December 2026 on the eight candidates of that day that would have entered the search
-// (scripts/grin-names.ts found them). Five stay out for good; three ("bushman's-poison", "bastard-teak", "bastard
-// eurabbie") are searched as any name of GRIN's is.
-export const GRIN_EXCLUDED: readonly GrinExcluded[] = [
-  { name: 'Kaffir palm', why: 'holds "kaffir", a slur; GRIN gives it to Jubaeopsis afra. Excluded by the owner', day: '2026-12-17' },
-  { name: 'Kaffir-date', why: 'holds "kaffir", a slur; GRIN gives it to Harpephyllum afrum. Excluded by the owner', day: '2026-12-17' },
-  { name: 'Kaffir-lily', why: 'holds "kaffir", a slur; GRIN gives it to Clivia miniata. Excluded by the owner', day: '2026-12-17' },
-  { name: 'Kaffir-plum', why: 'holds "kaffir", a slur; GRIN gives it to Harpephyllum afrum. Excluded by the owner', day: '2026-12-17' },
-  { name: 'squaw-apple', why: 'holds "squaw", a slur; GRIN gives it to Peraphyllum ramosissimum. Excluded by the owner', day: '2026-12-17' }
-];
+// (scripts/grin-names.ts found them): five out for good, three ("bushman's-poison", "bastard-teak", "bastard eurabbie")
+// searched as any name of GRIN's is. Round 308: the five (four holding "kaffir", one "squaw", on Jubaeopsis afra,
+// Harpephyllum afrum, Clivia miniata and Peraphyllum ramosissimum) are held by the names rule (`$core/names-rule`), which
+// keeps them out of every source, so they left this list (r308a holds the rule to each). The list stays for a name the
+// owner excludes for another reason.
+export const GRIN_EXCLUDED: readonly GrinExcluded[] = [];
 /** Names put to the owner that he has not ruled on. None: he ruled on all eight of 17 December 2026 that day. */
 export const GRIN_WAITING: readonly GrinExcluded[] = [];
 /** GRIN's version as the pages say it (the card's, src/lib/dossier/list-cards.ts; r298a holds the two to one). */
@@ -73,25 +72,26 @@ export type GrinOut = ReadonlyMap<string, 'excluded' | 'waiting'>;
 export const grinOut = (excluded: readonly { name: string }[] = GRIN_EXCLUDED, waiting: readonly { name: string }[] = GRIN_WAITING): GrinOut =>
   new Map<string, 'excluded' | 'waiting'>([...waiting.map((x) => [nameKey(x.name), 'waiting'] as const), ...excluded.map((x) => [nameKey(x.name), 'excluded'] as const)]);
 const OUT = grinOut();
-/** Whether a name is kept out of the search and off the page, by either list. */
-export const grinExcluded = (name: string, out: GrinOut = OUT): boolean => out.has(nameKey(name));
+/** Whether a name is kept out of the search and off the page, by either list or by the names rule (round 308). */
+export const grinExcluded = (name: string, out: GrinOut = OUT): boolean => slurName(name) || out.has(nameKey(name));
 
 /** Whether GRIN's value can be a name at all: some letters, one line, no markup, not longer than a name is. */
 export const grinNameOdd = (name: string): boolean => !name.trim() || name.length > 60 || /[\u0000-\u001f\u007f<>]/.test(name) || !/\p{L}/u.test(name);
 
 /** What of an index entry the rule reads. */
 export interface GrinHeld { name: string; common?: string; commons?: string[]; spellings?: string[]; syn?: string[]; older?: string[]; kew?: string[]; hom?: string[] }
-export interface GrinAdds { add: string[]; held: number; excluded: number; waiting: number; own: number; twice: number; odd: number }
+export interface GrinAdds { add: string[]; rule: number; held: number; excluded: number; waiting: number; own: number; twice: number; odd: number }
 
 /** GRIN's English names of one species that the index gains, in GRIN's order, and how many are left out and why. */
 export function grinAdds(e: GrinHeld, names: readonly string[], list: GrinOut = OUT): GrinAdds {
-  const out: GrinAdds = { add: [], held: 0, excluded: 0, waiting: 0, own: 0, twice: 0, odd: 0 };
+  const out: GrinAdds = { add: [], rule: 0, held: 0, excluded: 0, waiting: 0, own: 0, twice: 0, odd: 0 };
   const held = new Set([e.common, ...(e.commons ?? []), ...(e.spellings ?? [])].filter((x): x is string => !!x).map(nameKey));
   const own = new Set([e.name, ...(e.syn ?? []), ...(e.older ?? []), ...(e.kew ?? []), ...(e.hom ?? [])].map((n) => nameKey(n.replace(/×\s*/g, ''))));
   const seen = new Set<string>();
   for (const raw of names) {
     const name = raw.trim(), k = nameKey(name);
     if (grinNameOdd(name) || !k) out.odd++;
+    else if (slurName(name)) out.rule++;
     else if (list.has(k)) out[list.get(k)!]++;
     else if (held.has(k)) out.held++;
     else if (own.has(k)) out.own++;
@@ -139,9 +139,9 @@ export function grinNamesText(head: { version: string; day: string; sha256: stri
  * The index's entries with GRIN's names added to `commons`, and the counts for the step's line. An entry that gains
  * none is the object it was. `commons` keeps its own names first, so a name the index held ranks as it did.
  */
-export interface GrinCount { read: number; pagesRead: number; entered: number; pages: number; held: number; excluded: number; waiting: number; own: number; twice: number; odd: number; noPage: number }
+export interface GrinCount { read: number; pagesRead: number; entered: number; pages: number; rule: number; held: number; excluded: number; waiting: number; own: number; twice: number; odd: number; noPage: number }
 export function addGrinNames<E extends GrinHeld & { key: string }>(index: readonly E[], g: GrinNames, list: GrinOut = OUT): { index: E[]; count: GrinCount } {
-  const count: GrinCount = { read: 0, pagesRead: g.pages.size, entered: 0, pages: 0, held: 0, excluded: 0, waiting: 0, own: 0, twice: 0, odd: 0, noPage: 0 };
+  const count: GrinCount = { read: 0, pagesRead: g.pages.size, entered: 0, pages: 0, rule: 0, held: 0, excluded: 0, waiting: 0, own: 0, twice: 0, odd: 0, noPage: 0 };
   for (const names of g.pages.values()) count.read += names.length;
   const keys = new Set(index.map((e) => e.key));
   for (const [k, names] of g.pages) if (!keys.has(k)) count.noPage += names.length;
@@ -149,7 +149,7 @@ export function addGrinNames<E extends GrinHeld & { key: string }>(index: readon
     const names = g.pages.get(e.key);
     if (!names) return e;
     const a = grinAdds(e, names, list);
-    count.held += a.held; count.excluded += a.excluded; count.waiting += a.waiting; count.own += a.own; count.twice += a.twice; count.odd += a.odd;
+    count.rule += a.rule; count.held += a.held; count.excluded += a.excluded; count.waiting += a.waiting; count.own += a.own; count.twice += a.twice; count.odd += a.odd;
     if (!a.add.length) return e;
     count.entered += a.add.length; count.pages++;
     // In the entry's own place: `commons` where it stands, or after `common`, or after `family`, so an index written
@@ -166,5 +166,5 @@ export function addGrinNames<E extends GrinHeld & { key: string }>(index: readon
 const n = (x: number) => x.toLocaleString('en-GB');
 /** The index step's line: counts a reader of the log can check against the file's own. */
 export function grinLine(c: GrinCount, g: GrinNames): string {
-  return `GRIN's common names (${GRIN_NAMES_FILE}: ${g.version}, read ${g.day}): ${n(c.read)} English names of ${n(c.pagesRead)} pages read; ${n(c.entered)} entered on ${n(c.pages)} pages; left out: ${n(c.held)} the index already holds, ${n(c.excluded)} excluded, ${n(c.waiting)} waiting for the owner's answer, ${n(c.own)} the plant's own scientific name, ${n(c.twice)} a second spelling, ${n(c.odd)} no name, ${n(c.noPage)} of a page no longer in the index`;
+  return `GRIN's common names (${GRIN_NAMES_FILE}: ${g.version}, read ${g.day}): ${n(c.read)} English names of ${n(c.pagesRead)} pages read; ${n(c.entered)} entered on ${n(c.pages)} pages; left out: ${n(c.rule)} by the names rule, ${n(c.held)} the index already holds, ${n(c.excluded)} excluded, ${n(c.waiting)} waiting for the owner's answer, ${n(c.own)} the plant's own scientific name, ${n(c.twice)} a second spelling, ${n(c.odd)} no name, ${n(c.noPage)} of a page no longer in the index`;
 }

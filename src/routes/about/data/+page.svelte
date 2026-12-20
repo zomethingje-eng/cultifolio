@@ -29,6 +29,8 @@
     <h2 id="download">What you can download</h2>
     <p><a href="/api/index" download="cultifolio-index.json">The index</a> (JSON) lists every species page{#if data.species}{' '}({countText(data.species)} now){/if}: its id and address, its name, family, English names and older names, its native regions, how many photographs and open records it has, whether it has a habitat climate, the six species of nearest climate, and its photograph's address and credit. It is a large file, and requests for it are counted per address (<a href="/about/formats#limits">the limits</a>).</p>
     <p>Each species page's own file, with every figure the page shows and a record of every source asked, is at <code>/api/dossier/&lt;id&gt;</code>, the page's id (<a href="/about/formats#dossier">its format</a>).</p>
+    <!-- Round 308 (the owner's decision of 17 December 2026; the reviewer's replies 12 and 17): the names rule, said without printing its words. -->
+    <p id="names-rule">A common name that holds one of a short list of slur words is neither shown nor searched, whatever source gives it, in any language; <a href="{REPO}/blob/main/src/lib/core/names-rule.ts" rel="noopener">the list</a> is in the site's code. The rule finds the names that hold these words, and is not a claim that no other name could offend.</p>
   </section>
 
   <section aria-labelledby="licences">
@@ -46,8 +48,9 @@
       </tbody>
     </table>
     </div>
-    <!-- Round 298: GRIN's common names in the search: the day its file was read, and the names kept out, by the two lists' own counts. -->
-    <p id="grin-names">The search reads the English common names GRIN Taxonomy gives a species, where the index did not hold them (<a href="/about/how#grin-names">how they are taken</a>).{#if data.grin.read} <span id="grin-names-read">{data.grin.read}</span>{/if} <span id="grin-names-out">{data.grin.excluded} {data.grin.waiting}</span> Neither list says that GRIN holds no other name a reader would object to: the names put to the owner were found by searching GRIN's English names for a fixed list of words, and a word not on that list was not looked for. A name the index holds from another source is not removed by either list. <a href="{REPO}/blob/main/src/lib/dossier/grin-names.ts" rel="noopener">Both lists, with each name's reason and day</a>, and <a href="{REPO}/blob/main/scripts/grin-names.ts" rel="noopener">the words searched for</a>, are in the source.</p>
+    <!-- Round 298: GRIN's common names in the search: the day its file was read, and the names kept out, by the two lists' own counts.
+         Round 308: the names rule holds for them as for every source; the owner's two lists are said only where they hold a name. -->
+    <p id="grin-names">The search reads the English common names GRIN Taxonomy gives a species, where the index did not hold them (<a href="/about/how#grin-names">how they are taken</a>).{#if data.grin.read} <span id="grin-names-read">{data.grin.read}</span>{/if} The <a href="#names-rule">names rule</a> above holds for them as for every source.{#if data.grin.lists} <span id="grin-names-out">{data.grin.excluded} {data.grin.waiting}</span> Neither list says that GRIN holds no other name a reader would object to: the names put to the owner were found by searching GRIN's English names for a fixed list of words, and a word not on that list was not looked for. A name the index holds from another source is not removed by either list. <a href="{REPO}/blob/main/src/lib/dossier/grin-names.ts" rel="noopener">Both lists, with each name's reason and day</a>, and <a href="{REPO}/blob/main/scripts/grin-names.ts" rel="noopener">the words searched for</a>, are in the source.{/if}</p>
     <!-- Round 297: the states a page can be in for a list (what the species page's "Lists asked for this page" says, once the page draws it), and each list's own notes: what is not shown from it and why, where its words come from. From the same cards as the rows above; nothing where the served read shows no list. -->
     {#if data.listsRead.length}
     <div id="lists">

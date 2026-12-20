@@ -12,14 +12,21 @@
  * dandelion, Kew's Taraxacum sect. Taraxacum, read under GBIF's Taraxacum officinale). It is the list's one entry kind
  * that adds a match, so it is the owner's and says so: the build reads it beside the keys Kew's synonymy gives
  * (`handExtraKeys`, how "hand"), the page says the match is by hand, and /about/corrections lists it.
+ *
+ * Round 308 (the owner's ruling of 17 December 2026, D74, on the reviewer's reply 25): a fourth kind, `rules`, a word
+ * that sets back every English name holding it, on every page, now and later, where an entry names one name. "A name
+ * holding 'Hottentot' never leads a page": it is set back as a name entry sets one back, stays among the page's other
+ * names, in its data and in the search. `handName` answers for a rule as for an entry, so no reader of a heading can
+ * miss it. The word is read at the start of a word, in any case ("Hottentot's Holland Sugarbush", "Hottentot-fig").
  */
 import raw from '../../../corrections/hand-list.json';
 
 export type HandPhoto = { src: 'inat' | 'gbif' | 'commons'; id: string; do: 'lead' | 'not shown'; page?: string; why: string; day: string };
-export type HandName = { name: string; page?: string; why: string; day: string };
+export type HandName = { name: string; page?: string; why: string; day: string; /** The rule's word, where a rule and not an entry holds the name (round 308). */ rule?: string };
+export type HandRule = { word: string; why: string; day: string };
 export type HandKey = { page: string; pageId: string; key: number; label: string; status: string; except?: number[]; why: string; day: string };
-export type HandList = { photos: HandPhoto[]; names: HandName[]; keys: HandKey[] };
-type Kind = 'photos' | 'names' | 'keys';
+export type HandList = { photos: HandPhoto[]; names: HandName[]; keys: HandKey[]; rules?: HandRule[] };
+type Kind = 'photos' | 'names' | 'keys' | 'rules';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const SLUG = /^[a-z0-9][a-z0-9-]{1,160}$/;
@@ -29,6 +36,11 @@ export function checkHandEntry(e: unknown, kind: Kind): string | null {
   const x = e as Record<string, unknown> | null;
   if (!x || typeof x !== 'object') return 'not an object';
   if (typeof x.why !== 'string' || !x.why.trim() || x.why.length > 300) return 'why';
+  if (kind === 'rules') {
+    if (typeof x.day !== 'string' || !DAY.test(x.day)) return 'day';
+    // One word of letters, so it is read as a word and never as a pattern.
+    return typeof x.word === 'string' && /^\p{L}{3,40}$/u.test(x.word) ? null : 'word';
+  }
   if (typeof x.day !== 'string' || !DAY.test(x.day)) return 'day';
   if (x.page !== undefined && (typeof x.page !== 'string' || !SLUG.test(x.page))) return 'page';
   if (kind === 'keys') {
@@ -48,9 +60,9 @@ export function checkHandEntry(e: unknown, kind: Kind): string | null {
 }
 
 export function readHandList(r: unknown): HandList {
-  const o = (r ?? {}) as { photos?: unknown; names?: unknown; keys?: unknown };
+  const o = (r ?? {}) as { photos?: unknown; names?: unknown; keys?: unknown; rules?: unknown };
   const of = <T>(xs: unknown, kind: Kind): T[] => (Array.isArray(xs) ? xs.filter((e) => checkHandEntry(e, kind) === null) as T[] : []);
-  return { photos: of<HandPhoto>(o.photos, 'photos'), names: of<HandName>(o.names, 'names'), keys: of<HandKey>(o.keys, 'keys') };
+  return { photos: of<HandPhoto>(o.photos, 'photos'), names: of<HandName>(o.names, 'names'), keys: of<HandKey>(o.keys, 'keys'), rules: of<HandRule>(o.rules, 'rules') };
 }
 
 export const HAND: HandList = readHandList(raw);
@@ -79,10 +91,19 @@ export function handLead(p: { src?: string; id: string }, page?: string, list: H
   return e && (!page || e.page === page) ? e : null;
 }
 
-/** The entry that keeps an English name from heading `page` (a slug), or null. */
+/** Whether a name holds a rule's word at the start of one of its words, in any case (round 308). */
+export const ruleHolds = (word: string, name: string): boolean => {
+  const w = handFold(word);
+  return !!w && name.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().split(/[^\p{L}\p{N}]+/u).some((x) => x.startsWith(w));
+};
+
+/** The entry that keeps an English name from heading `page` (a slug), or the rule that does (round 308, its `rule` the word), or null. */
 export function handName(name: string, page?: string, list: HandList = HAND): HandName | null {
   const k = handFold(name);
-  return list.names.find((n) => handFold(n.name) === k && (!n.page || n.page === page)) ?? null;
+  const e = list.names.find((n) => handFold(n.name) === k && (!n.page || n.page === page));
+  if (e) return e;
+  const r = (list.rules ?? []).find((x) => ruleHolds(x.word, name));
+  return r ? { name, why: r.why, day: r.day, rule: r.word } : null;
 }
 
 /**
