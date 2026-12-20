@@ -45,7 +45,7 @@ draws holds a comma.
 
 - `src/lib/dossier/list-cards.ts`: GloNAF `shown: true`; the header comment; the note's clause on the five.
 - `src/lib/dossier/list-terms.ts`: the five regions' row names, and why.
-- `src/lib/dossier/lists.ts`: `LIST_BUDGET.page` 4,140 B (below).
+- `src/lib/dossier/lists.ts`: `LIST_BUDGET.page` 6,000 B (below; 4,140 B in the round's first commit).
 - `src/lib/ui/source-count.json`: n 31, written by `npx tsx scripts/source-count.ts`.
 - `src/routes/about/sources.ts`, `src/routes/about/how/+page.svelte`: GloNAF's name, its row and its licence.
 - `src/routes/about/data/+page.svelte`: the caption's line in the phone rule.
@@ -53,7 +53,7 @@ draws holds a comma.
   r87p GloNAF's row on /about/data and /about/how; r346a 1 and r297b 12 the page's ceiling.
 - /changes gains no entry, as rounds 323 to 326 and 346 gained none for their cards.
 
-## The page's ceiling: 4,140 B (the rule of reply 56 and D154)
+## The page's ceiling: 6,000 B (the reviewer's reply 60, D161)
 
 The build refused the first trial read: with GloNAF's two rows, 13 pages pass 3,600 B. GloNAF's own rows are light
 (the heaviest naturalised row 421 B, on Senecio dubitabilis; the heaviest invasive row 431 B, on Lepidium
@@ -76,10 +76,17 @@ both the United States and Europe, and naturalised widely.
 | Potamogeton nodosus | 3,626 | 3,356 |
 | Isolepis cernua | 3,603 | 3,289 |
 
-79 pages pass 3,000 B (24 without GloNAF). Every ceiling here has been set the same way: the heaviest plus a margin,
-no words cut (reply 56: 3,450 B; D154: 3,600 B). By that rule the page's ceiling is 4,140 B. The build still refuses
-a read with a page over it. The reviewer and the coordinator are asked whether it stands, or whether GloNAF's rows
-should give way on the heaviest pages instead (the reviewer's file of this round).
+79 pages pass 3,000 B (24 without GloNAF). Until now every ceiling here was set the same way: the heaviest plus a
+margin, no words cut (reply 56: 3,450 B; D154: 3,600 B). The round's first commit set 4,140 B by that rule.
+
+The reviewer's reply 60 (D161) changes the rule for the page's rows: a ceiling that rises with the heaviest page each
+time a list is added stops nothing. The page's ceiling is set once at **6,000 B**, as headroom for the lists still
+planned: a guard against a runaway list, not a measure of the heaviest page. When the planned lists are all in, it is
+sized against them once. The guards that matter stand beside it: each row's own ceiling, which keeps the
+heaviest-plus-margin rule (600 B, the Brazil row 900 B, the rock rows their builder's), and the species page's first
+download (296,960 B; with GloNAF 270,057 B, of which the rows' 4 KB is under 2%). No row is left off a page for its
+size: the invasive row stays on every page. The build still refuses a read with a page over 6,000 B (r346a 1, r297b
+12).
 
 ## The trial read
 
@@ -98,7 +105,7 @@ has run, after the reviewer reads the pictures; the upload is the coordinator's 
 - The other ten cards' counts are round 346's read's (2026-12-19-d783fcc3) exactly.
 - GloNAF: 349,271 rows, 54,673 names; 907 of the 1,000 most grown pages are taken.
 - The read holds 257 files and 21,172,100 B of shards (d783fcc3's: 19,927,192 B), the largest 107,530 B.
-- No row is over its ceiling; no page is over 4,140 B (scripts/dev/r297-lines.ts, which exits 0).
+- No row is over its ceiling, and no page over 6,000 B: the heaviest is 4,079 B (scripts/dev/r297-lines.ts, which exits 0).
 
 ## The first downloads
 

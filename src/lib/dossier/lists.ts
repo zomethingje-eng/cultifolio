@@ -655,9 +655,17 @@ export function listsHtml(sets: ReadonlyArray<ListShown | null>): { what: string
  * stand and set the page's ceiling as every other ceiling here was set: the heaviest page plus a margin, 3,450 B. Round
  * 343's sentence on the rock rows then put two pages over it (3,540 and 3,461 B), and the same rule made it 3,600 B (D154).
  * Round 348's GloNAF rows (at most 431 B each, two a page) put 13 pages over it, the heaviest Bolboschoenus maritimus at
- * 4,079 B (3,540 without them), and the same rule makes it 4,140 B. The build refuses a read with a page over it (`pagesOverCeiling`).
+ * 4,079 B (3,540 without them).
+ *
+ * Since round 348 (the reviewer's reply 60, D161) the page's figure is no longer the heaviest page plus a margin: a
+ * ceiling that rises with the heaviest page each time a list is added stops nothing. It is 6,000 B, set once as headroom
+ * for the lists still planned: a guard against a runaway list, not a measure of the heaviest page. When the planned
+ * lists are all in, it is sized against them once. The guards that matter stand beside it: each row's own ceiling
+ * (`LIST_BUDGET.row`, `LIST_ROW_CEILING`, still the heaviest plus a margin) and the species page's first download
+ * (296,960 B, scripts/check-bundle.mjs). No row is left off a page for its size. The build refuses a read with a page
+ * over it (`pagesOverCeiling`).
  */
-export const LIST_BUDGET = { row: 600, page: 4140 } as const;
+export const LIST_BUDGET = { row: 600, page: 6000 } as const;
 
 /**
  * Round 346 (D154): a row's own ceiling where the row passes reply 11's 600 B, set as the page's is (the heaviest plus a

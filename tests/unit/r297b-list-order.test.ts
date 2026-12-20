@@ -555,9 +555,9 @@ describe('r297b 13: a temperature in both units', () => {
 
 describe('r297b 12: the reviewer\'s budget', () => {
   // Round 346: the reviewer's reply 56 set the page's ceiling at 3,450, and D154 at 3,600 (r346a holds the build to it);
-  // round 348, with GloNAF's rows, 4,140 by the same rule.
-  it('600 bytes a row and 4,140 a page', () => {
-    expect(LIST_BUDGET).toEqual({ row: 600, page: 4140 });
+  // round 348 (reply 60, D161), 6,000 set once as headroom for the planned lists: a guard against a runaway list.
+  it('600 bytes a row and 6,000 a page', () => {
+    expect(LIST_BUDGET).toEqual({ row: 600, page: 6000 });
   });
   it('each row of the seven sources, at the longest its reader writes, is within the row\'s budget', () => {
     const cards = LIST_CARDS.map((c) => ({ ...c, shown: true }));

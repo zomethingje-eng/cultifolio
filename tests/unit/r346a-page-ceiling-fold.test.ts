@@ -1,10 +1,12 @@
 /**
  * Round 346: the reviewer's reply 56 on the first wave of list cards.
  *
- * 1. The page's ceiling: 3,600 bytes of markup for one page's rows together (D154: the heaviest page, 3,540 B with round
- *    343's rock words, plus a margin, as every other ceiling here was set; reply 56 had set 3,450 on the read before
- *    343); the Brazil row's own ceiling, 900 B (the heaviest, 869 B, once it holds every type). The build refuses a read
- *    with a page or a row over its ceiling (`pagesOverCeiling`, `rowsOverCeiling`, called by scripts/list-build.ts before
+ * 1. The page's ceiling: 6,000 bytes of markup for one page's rows together since round 348 (the reviewer's reply 60,
+ *    D161): set once as headroom for the lists still planned, a guard against a runaway list and not a measure of the
+ *    heaviest page (4,079 B with GloNAF), sized against the planned lists once they are all in. Before it the figure was
+ *    the heaviest page plus a margin (reply 56: 3,450; D154: 3,600, the heaviest 3,540 B with round 343's rock words);
+ *    that rule still sets each row's own ceiling: the Brazil row's, 900 B (the heaviest, 869 B, once it holds every
+ *    type). The build refuses a read with a page or a row over its ceiling (`pagesOverCeiling`, `rowsOverCeiling`, called by scripts/list-build.ts before
  *    anything is written), every card of the read as shown.
  * 2. The Brazil row's list: the entry holds every vegetation type; the row shows four and "and N more." opens the rest
  *    in place, a plain details as the ecoregions' "and N more", or lists them all where the rest is three or fewer.
@@ -24,9 +26,9 @@ const entry = (n: number) => `Substrate: terrestrial.\nVegetation: ${veg(n).join
 const html = (n: number) => listRowHtml(listRows({ cards: [{ ...brazil, shown: true }], now: nowOf(['brazil-flora']), entries: { 'brazil-flora': entry(n) } }, LIST_SECTIONS_ALL)[0]);
 
 describe('r346a 1: the page\'s ceiling', () => {
-  // Round 348: GloNAF's rows put the heaviest page at 4,079 B, and the same rule makes the page's ceiling 4,140 B.
-  it('4,140 bytes a page (3,600 before round 348), 600 a row, and the Brazil row 900', () => {
-    expect(LIST_BUDGET).toEqual({ row: 600, page: 4140 });
+  // Round 348 (reply 60, D161): 6,000 B, headroom for the planned lists; the heaviest page with GloNAF is 4,079 B.
+  it('6,000 bytes a page (3,600 before round 348), 600 a row, and the Brazil row 900', () => {
+    expect(LIST_BUDGET).toEqual({ row: 600, page: 6000 });
     expect(LIST_ROW_CEILING).toEqual({ 'brazil-flora': 900 });
   });
   it('a row is counted against its own ceiling, as the read-back counts it: Brazil 900, the rock rows their builder\'s, else 600', () => {
