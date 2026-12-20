@@ -12,6 +12,9 @@
  *    the two whose areas are all native is not drawn while the other is.
  * 5. The loader gives the reader Kew's native areas of each page, and refuses to word GloNAF's rows with none read.
  * 6. /about/data's note says why, and no longer says that neither source is corrected by the other.
+ * 7. The reviewer's reply 62 (D164): a whole country left off where Kew gives the plant as native in only some of its
+ *    areas makes the row's clause, and an empty page's reason, "in all or part"; a country native in all its areas,
+ *    or an area, does not. And the note says "in all or in part".
  * On 2fade982 (main) 1 to 5 FAIL: GloNAF's rows named every area, the reader read no page's places, and the card had no
  * reason of its own; 6 FAILS on the note's words.
  */
@@ -59,7 +62,8 @@ group('r348b 2: a row by continent', () => {
 
 group('r348b 3: countries and GloNAF\'s own regions', () => {
   it('a whole country is left off where any of its areas is native; GloNAF\'s own regions never are', () => {
-    expect(glonaf.word(nat('c:US', 'KHA'), page('FLA'))).toEqual([`${KHA}; 1 more area where Kew gives it as native`, '']);
+    // Native in Florida alone: since reply 62 the clause says "in all or part" (r348b 7).
+    expect(glonaf.word(nat('c:US', 'KHA'), page('FLA'))).toEqual([`${KHA}; 1 more area where Kew gives it as native, in all or part`, '']);
     expect(glonaf.word(nat('x:RUS.RFE.TEM', 'NOR'), page('NOR'))).toEqual(['In GloNAF’s own regions: Russian Far East (temperate part); 1 more area where Kew gives it as native', '']);
     // A country named beside one of its areas adds nothing, native or not.
     expect(glonaf.word(nat('c:US', 'CAL', 'KHA'), page('CAL'))).toEqual([`${KHA}; 1 more area where Kew gives it as native`, '']);
@@ -71,7 +75,7 @@ group('r348b 4: every area native', () => {
     expect(glonaf.quiet!(nat('NOR', 'SWE'), page('NOR', 'SWE'))).toBe(true);
     expect(glonaf.quiet!(nat('NOR', 'x:RUS.RFE.TEM'), page('NOR'))).toBe(false);
     expect(glonaf.quiet!(nat('NOR'), page())).toBe(false);
-    expect(card.asked?.quiet).toBe('every area it names Kew gives as native');
+    expect(card.asked?.quiet).toEqual(['every area it names Kew gives as native', 'every area it names Kew gives as native, in all or part']);
     const now = { v: 1 as const, set: 'open' as const, read: '2026-12-20-0badf00d', day: '2026-12-20', shards: 4, sources: [{ id: card.id, version: card.version }] };
     const all = { what: 'drawn', wild: 'drawn', life: 'drawn', traits: 'drawn', cold: 'drawn', names: 'drawn', asked: 'drawn', ground: 'drawn' } as const;
     expect(askedLines({ cards: [card], now, entries: { glonaf: NOT_SHOWN.own } }, all)[0]).toMatchObject({ state: 'not-shown', says: 'not shown: every area it names Kew gives as native' });
@@ -101,8 +105,30 @@ group('r348b 5: the loader', () => {
 group('r348b 6: /about/data\'s note', () => {
   it('says why, and that the page counts what it leaves off', () => {
     const note = card.notes!.join(' ');
-    expect(note).toContain('In GloNAF’s terms a plant is naturalised only where it is alien, so an area Kew gives as native for it is one where the two sources disagree on its native range.');
+    expect(note).toContain('In GloNAF’s terms a plant is naturalised only where it is alien, so an area Kew gives as native for it, in all or in part, is one where the two sources disagree on its native range.');
     expect(note).toContain('Such areas are left off GloNAF’s rows and counted at the end of the row (“3 more areas where Kew gives it as native”), and a page where every area is one of them draws no row.');
     expect(note).not.toContain('neither is corrected by the other');
+  });
+});
+
+group('r348b 7: a country native in only some of its areas (reply 62)', () => {
+  it('the clause says "in all or part" on that row only', () => {
+    // Native in Florida alone: the United States left off as a whole may be alien in the rest.
+    expect(glonaf.word([...nat('c:US', 'KHA'), ...inv('KHA', 'GRB')], page('FLA', 'GRB'))).toEqual([
+      // The naturalised row holds every area, Great Britain's too: two left off, one of them the United States.
+      `${KHA}; 2 more areas where Kew gives it as native, in all or part`,
+      `${KHA}; 1 more area where Kew gives it as native`
+    ]);
+    // An area left off, or a country native in every one of its areas, is no "part".
+    expect(glonaf.word(nat('NOR', 'KHA'), page('NOR'))).toEqual([`${KHA}; 1 more area where Kew gives it as native`, '']);
+    expect(glonaf.word(nat('c:IS', 'KHA'), page('ICE'))).toEqual([`${KHA}; 1 more area where Kew gives it as native`, '']);
+  });
+  it('a page with no row left on such a country gives the card\'s second reason', () => {
+    expect(glonaf.quiet!(nat('c:US'), page('FLA'))).toBe(1);
+    expect(glonaf.quiet!(nat('c:US', 'NOR'), page('FLA', 'NOR'))).toBe(1);
+    expect(glonaf.quiet!(nat('NOR'), page('NOR'))).toBe(true);
+    const now = { v: 1 as const, set: 'open' as const, read: '2026-12-20-0badf00d', day: '2026-12-20', shards: 4, sources: [{ id: card.id, version: card.version }] };
+    const all = { what: 'drawn', wild: 'drawn', life: 'drawn', traits: 'drawn', cold: 'drawn', names: 'drawn', asked: 'drawn', ground: 'drawn' } as const;
+    expect(askedLines({ cards: [card], now, entries: { glonaf: NOT_SHOWN.own + 1 } }, all)[0].says).toBe('not shown: every area it names Kew gives as native, in all or part');
   });
 });

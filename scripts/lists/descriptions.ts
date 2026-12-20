@@ -384,7 +384,9 @@ export const GLONAF_LINE = {
   between: ', ', own: '; and in GloNAF’s own regions: ', ownOnly: 'In GloNAF’s own regions: ', unnamed: '; and {n} of GloNAF’s regions the tables do not name', unnamedOnly: '{n} of GloNAF’s regions the tables do not name', show: 10,
   byContinent: '{n} areas: {continents}', continent: '{name} {n}', unplaced: '{n} in no continent of the tables',
   // Round 348b: the areas left off because Kew gives the plant as native there.
-  native: '; {n} more areas where Kew gives it as native', native1: '; 1 more area where Kew gives it as native'
+  native: '; {n} more areas where Kew gives it as native', native1: '; 1 more area where Kew gives it as native',
+  // Round 348b, reply 62: where a country left off is native in Kew in only some of its areas.
+  part: ', in all or part'
 } as const;
 const GLONAF_ISO: ReadonlyMap<string, string> = new Map(GLONAF_COUNTRY.map(([code, iso]) => [code, iso]));
 const COUNTRY_CONTINENT: ReadonlyMap<string, string> = new Map(GLONAF_COUNTRY.map(([, iso, , continent]) => [iso, continent]));
@@ -440,6 +442,9 @@ export function glonafRows(taxon: readonly string[][], region: readonly string[]
  * Kew gives it as native"), a row by continent too; a whole country is left off where any of its areas is native in
  * Kew. A row with nothing else left is not drawn, and a page with no row left is not shown, with that reason (`quiet`).
  * GloNAF's own regions have no Kew area and are never left off.
+ * Round 348b, the reviewer's reply 62 (D164): a whole country Kew gives as native in some of its areas and not all may be
+ * alien in the rest, so a row or a page that left one off says "in all or part" (`part`): 734 rows on 567 pages, and
+ * 99 of the 941 pages not shown, in round 348's trial read.
  */
 function glonafSplit(facts: readonly string[], only: (status: string) => boolean, native: ReadonlySet<string>) {
   const named = new Set<string>(), countries = new Set<string>(), other = new Set<string>();
@@ -451,7 +456,8 @@ function glonafSplit(facts: readonly string[], only: (status: string) => boolean
   // A country as a whole only where none of its areas is on the row, native in Kew or not.
   const whole = [...countries].filter((c) => countryName(c) && !countryAreas(c).some((a) => named.has(a)));
   const areas = [...named].filter((a) => !native.has(a)), kept = whole.filter((c) => !countryAreas(c).some((a) => native.has(a)));
-  return { areas, whole: kept, other, off: named.size - areas.length + whole.length - kept.length };
+  const part = whole.some((c) => !kept.includes(c) && countryAreas(c).some((a) => !native.has(a)));
+  return { areas, whole: kept, other, off: named.size - areas.length + whole.length - kept.length, part };
 }
 const NO_AREAS: ReadonlySet<string> = new Set();
 const glonaf: ListReader = {
@@ -462,15 +468,16 @@ const glonaf: ListReader = {
   quiet(facts, page) {
     // Every area GloNAF lists the plant for is one Kew gives as native: no row is drawn (the card's own reason).
     const s = glonafSplit(facts, () => true, page?.native ?? NO_AREAS);
-    return s.off > 0 && !s.areas.length && !s.whole.length && !s.other.size;
+    // The card's second reason where a country left off is native in Kew in only some of its areas (round 348b, reply 62).
+    return s.off > 0 && !s.areas.length && !s.whole.length && !s.other.size ? (s.part ? 1 : true) : false;
   },
   word(facts, page) {
     // Every region GloNAF lists the plant for is where it is naturalised; "Invasive" is its word for some of them.
     const row = (only: (status: string) => boolean): string => {
-      const { areas, whole, other, off } = glonafSplit(facts, only, page?.native ?? NO_AREAS);
+      const { areas, whole, other, off, part } = glonafSplit(facts, only, page?.native ?? NO_AREAS);
       const total = areas.length + whole.length + other.size;
       if (!total) return '';
-      const native = off ? fill(off === 1 ? GLONAF_LINE.native1 : GLONAF_LINE.native, { n: off }) : '';
+      const native = off ? fill(off === 1 ? GLONAF_LINE.native1 : GLONAF_LINE.native, { n: off }) + (part ? GLONAF_LINE.part : '') : '';
       if (total <= GLONAF_LINE.show) {
         const names = [...areas.map((a) => AREA_NAME.get(a)!), ...whole.map((c) => countryName(c)!)].sort(nameOrder);
         // GloNAF's own regions after them, in its words; one the fixed table does not hold is counted, never guessed at.

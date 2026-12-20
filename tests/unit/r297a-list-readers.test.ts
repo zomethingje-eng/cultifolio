@@ -117,7 +117,7 @@ group('r297a 1: seven descriptions, none shown', () => {
     // Brazil's are two, since the build knows which; and a third for a plant whose origin the list does not state (rule 2).
     expect(card('brazil-flora').asked!.quiet).toEqual(['the list gives it as not native to Brazil', 'the list gives no substrate or vegetation for it', 'the list does not say whether it is native to Brazil']);
     // Round 348b: GloNAF's, for a page whose every area Kew gives as native (no row left to draw).
-    expect(card('glonaf').asked!.quiet).toBe('every area it names Kew gives as native');
+    expect(card('glonaf').asked!.quiet).toEqual(['every area it names Kew gives as native', 'every area it names Kew gives as native, in all or part']);
     // The lists that write no author beside a name, to which the owner's ruling of 17 December 2026 applies.
     expect(LIST_READERS.filter((r) => r.bare).map((r) => r.id)).toEqual(['growth-form', 'storage-organ', 'seed-dormancy', 'eive']);
     expect(card('storage-organ').asked!.covers).toBe('the list covers monocots only');

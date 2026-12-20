@@ -25,9 +25,10 @@ the reviewer's own pick, on 20 December 2026.
 - **/about/data's GloNAF note** loses "GloNAF's lists and Kew's range are each shown as given: neither is corrected by
   the other.", which is no longer true, and says why:
 
-  > In GloNAF's terms a plant is naturalised only where it is alien, so an area Kew gives as native for it is one where
-  > the two sources disagree on its native range. Such areas are left off GloNAF's rows and counted at the end of the
-  > row ("3 more areas where Kew gives it as native"), and a page where every area is one of them draws no row.
+  > In GloNAF's terms a plant is naturalised only where it is alien, so an area Kew gives as native for it, in all or in
+  > part, is one where the two sources disagree on its native range. Such areas are left off GloNAF's rows and counted
+  > at the end of the row ("3 more areas where Kew gives it as native"), and a page where every area is one of them
+  > draws no row.
 
 ## What changed
 
@@ -38,6 +39,36 @@ the reviewer's own pick, on 20 December 2026.
   (`glonafSplit`), counts the rest, adds `GLONAF_LINE.native`/`native1` at the end, and is quiet where nothing is left.
 - `src/lib/dossier/list-cards.ts`: GloNAF's card gains `asked.quiet`, and its note's last sentence is replaced.
 - Tests: r348b (new, 9 tests) and r297a 2 (GloNAF's quiet reason among the cards').
+
+## The reviewer's reply 62: a country native in only part of it (D164)
+
+The reviewer passed the round, with one condition. A whole country left off because Kew gives the plant as native in
+some of its areas, and not all, may be alien in the rest, so "where Kew gives it as native" would overstate Kew. Counted
+on round 348's trial read:
+- 458 naturalised rows and 276 invasive rows, on 567 pages, left off such a country. The most common are Japan (169),
+  Mexico (78) and France (65) on naturalised rows, and the United States (43) on invasive rows.
+- 156 and 100 countries left off were native in Kew in every one of their areas.
+- Of the 941 pages with no row left, 99 rest on such a country.
+
+That is more than a handful, so by the reply:
+- Those rows only end "…; N more areas where Kew gives it as native, in all or part".
+- Those 99 pages' line reads "not shown: every area it names Kew gives as native, in all or part" (the card's second
+  reason).
+- The note reads "so an area Kew gives as native for it, in all or in part, is one where the two sources disagree on
+  its native range".
+- An area left off, or a country native in all its areas, keeps the plain clause.
+- r348b 7 holds these.
+
+The second trial read, 2026-12-20-28469dbc (bulk\data1-counts\r348b2-trial; not for upload), was built the same way:
+- GloNAF's line is unchanged: taken 9,842, none 62,114, not matched 470, not shown 941, not asked 5.
+- 359 naturalised rows and 209 invasive rows, on 445 pages, end "in all or part". The other 99 and 67 of the 458 and
+  276 rows have no area left to draw, so they draw nothing.
+- 99 pages not shown give the second reason.
+- The heaviest naturalised row is 481 B (*Elephantopus scaber*); the heaviest invasive row is 439 B (*Elaeis
+  guineensis*).
+- The heaviest page's rows are 4,139 B (*Bolboschoenus maritimus*). 8 pages are over 3,600 B and 105 over 3,000 B, and
+  none is over a ceiling.
+- 257 files, 21,288,982 B of shards, the largest 108,150 B.
 
 ## The trial read
 
@@ -72,6 +103,10 @@ intermedia 3,757, Lemna gibba 3,723, Prunella vulgaris 3,686, Zannichellia palus
 
 At 390 px, light, from a dev server on the trial read: *Lolium pratense*, *Picea abies* and *Lantana camara*'s rows and
 "Lists asked" lines; *Betula nigra*'s line; /about/data's note. They are in the reviewer's file of this round.
+
+After reply 62, from the second trial read: *Lantana camara*'s two rows (the naturalised one "in all or part", the
+invasive one not) and *Duranta erecta*'s naturalised row; *Casimiroa edulis*'s line with the second reason;
+/about/data's note with the new words. They are in the same file, under reply 62.
 
 ## Offline install
 
