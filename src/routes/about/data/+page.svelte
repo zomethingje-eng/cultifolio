@@ -146,6 +146,9 @@
     tr { border-bottom: 1px solid var(--rule); padding: 6px 0; }
     td { border: 0; padding: 2px 0; }
     td:first-child { font-weight: 600; }
+    /* Round 348: a block table's caption is laid out as a table's still, and a long one (GloNAF's second table) stood
+       one word a line in a narrow column. */
+    caption { display: block; }
   }
   a, code { overflow-wrap: anywhere; }
 </style>

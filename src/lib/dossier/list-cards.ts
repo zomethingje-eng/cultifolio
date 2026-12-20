@@ -10,8 +10,10 @@
  *
  * Round 346 (the data hand-off's first wave, L1): six cards shown, the owner having read their lines (D53, with O3 and
  * GRIN's licence words in D147): growth form, storage organ, seed dormancy, GRIN's uses, Brazil's flora and EIVE.
- * GloNAF waits for round 313's area names, and GRIN's common names card is not shown (the search reads them another
- * way). A round that shows a card sets `shown` and adds its `name` to `SOURCES` (src/routes/about/sources.ts) and to
+ * GRIN's common names card is not shown (the search reads them another way).
+ *
+ * Round 348 (the second wave, L2): GloNAF shown, on round 313's area names (its rows name Kew's areas as the region
+ * pages head them). A round that shows a card sets `shown` and adds its `name` to `SOURCES` (src/routes/about/sources.ts) and to
  * /about/how's table, which tests/unit/r291a holds it to; a build made before that draws nothing. A card in a spot the page does not draw
  * yet (`LIST_SECTIONS`: since round 327 that is `cold` alone) cannot be shown before the round that turns the spot's
  * word, and a round that shows a card never changes that word.
@@ -196,7 +198,7 @@ const CARDS_DATA1: readonly ListCard[] = [
     // rows (reply 11): where it is naturalised, and where GloNAF reports it as invasive. GloNAF's own match of its
     // names to Kew's list is not used.
     id: 'glonaf',
-    shown: false,
+    shown: true, // round 348
     set: 'open',
     section: 'wild',
     order: 10,
@@ -222,7 +224,7 @@ const CARDS_DATA1: readonly ListCard[] = [
     ],
     terms: [GLONAF_COUNTRY_TERMS, GLONAF_STRETCH_TERMS],
     asked: { name: 'Naturalised range · GloNAF 2.02' },
-    notes: ['The areas are Kew’s, by the code GloNAF gives each of its regions, each under the name of its own page here; a country GloNAF lists as a whole is named, and counted, only where none of its areas is on the row. A region GloNAF draws in its own way, which is no area of Kew’s and no whole country, is named after them in GloNAF’s words, two of them without the bracket that lists what the region holds. Up to ten are named, each kind in the alphabet’s order. A longer list is counted by Kew’s continents, the largest first, and names none. A whole country is counted in the continent of its capital, and a region of GloNAF’s own in the continent it lies in (the two tables). GloNAF’s lists and Kew’s range are each shown as given: neither is corrected by the other.']
+    notes: ['The areas are Kew’s, by the code GloNAF gives each of its regions, each under the name of its own page here; a country GloNAF lists as a whole is named, and counted, only where none of its areas is on the row. A region GloNAF draws in its own way, which is no area of Kew’s and no whole country, is named after them in GloNAF’s words, two of them without the bracket that lists what the region holds and five of Russia’s without a comma (“Okhota (Russia)”, “Russian Far East (temperate part)”). Up to ten are named, each kind in the alphabet’s order. A longer list is counted by Kew’s continents, the largest first, and names none. A whole country is counted in the continent of its capital, and a region of GloNAF’s own in the continent it lies in (the two tables). GloNAF’s lists and Kew’s range are each shown as given: neither is corrected by the other.']
   },
   {
     // The hand-off's source 12, shown only on a page Kew gives as native somewhere in Europe (reply 11, call 2). The

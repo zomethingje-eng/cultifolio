@@ -146,14 +146,17 @@ export const GLONAF_COUNTRY: ReadonlyArray<readonly [code: string, iso: string, 
  * file, the same day): GloNAF's code, its own name of the region, and the continent of Kew's that the region lies in.
  * A short row names such a region after Kew's areas, in GloNAF's words (the reviewer's reply 18); a long row counts
  * it in its continent. No page of the site is of it. The fourth part, where there is one, is the name as a row
- * says it: GloNAF's without the bracket that lists what the region holds (the reply's own example, "Virgin Islands").
+ * says it: GloNAF's without the bracket that lists what the region holds (the reply's own example, "Virgin Islands");
+ * and, round 348 (the DATA-1 session's open flag of 18 December), with no comma, since a short row parts its names by
+ * commas and "Okhota, Russia" would read as two places: GloNAF's ", Russia" in brackets, and "Russian Far East,
+ * temperate part, Russia" as "Russian Far East (temperate part)". The table on /about/data prints GloNAF's own words.
  */
 export const GLONAF_STRETCH: ReadonlyArray<readonly [code: string, label: string, continent: string, said?: string]> = [
   ['ANT', 'Netherlands Antilles', 'Southern America'], ['BOR', 'Borneo', 'Asia-Tropical'], ['CHN.THK', 'China incl. Taiwan and Hong Kong', 'Asia-Temperate'],
   ['COM.ARC.MAY', 'Comoros Archipelago incl. Mayotte', 'Africa'], ['FRA.SAI', 'French Subantarctic Islands (Crozet, Kerguelen, St. Paul and Amsterdam)', 'Antarctic', 'French Subantarctic Islands'],
   ['FRA.SI', 'Scattered Islands', 'Africa'], ['KOR.PEN', 'Korea Peninsula', 'Asia-Temperate'], ['NAY', 'North Alaska - Yukon Territory', 'Northern America'], ['NGU', 'New Guinea', 'Asia-Tropical'],
-  ['RUS.RFE.AN', 'Anyui, Russia', 'Asia-Temperate'], ['RUS.RFE.AP', 'Anadyr-Penzhina, Russia', 'Asia-Temperate'], ['RUS.RFE.KR', 'Koryakia, Russia', 'Asia-Temperate'],
-  ['RUS.RFE.OK', 'Okhota, Russia', 'Asia-Temperate'], ['RUS.RFE.TEM', 'Russian Far East, temperate part, Russia', 'Asia-Temperate'], ['STM', 'St. Martin (island)', 'Southern America'],
+  ['RUS.RFE.AN', 'Anyui, Russia', 'Asia-Temperate', 'Anyui (Russia)'], ['RUS.RFE.AP', 'Anadyr-Penzhina, Russia', 'Asia-Temperate', 'Anadyr-Penzhina (Russia)'], ['RUS.RFE.KR', 'Koryakia, Russia', 'Asia-Temperate', 'Koryakia (Russia)'],
+  ['RUS.RFE.OK', 'Okhota, Russia', 'Asia-Temperate', 'Okhota (Russia)'], ['RUS.RFE.TEM', 'Russian Far East, temperate part, Russia', 'Asia-Temperate', 'Russian Far East (temperate part)'], ['STM', 'St. Martin (island)', 'Southern America'],
   ['VGI', 'Virgin Islands (including British and US Virgin Islands)', 'Southern America', 'Virgin Islands']
 ];
 export const GLONAF_COUNTRY_TERMS: ListTerms = { title: 'GloNAF: a country listed as a whole', head: ['The country', 'Counted in Kew\'s continent'], rows: GLONAF_COUNTRY.map(([, , name, continent]) => [name, continent] as const) };

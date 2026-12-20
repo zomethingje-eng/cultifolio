@@ -58,10 +58,10 @@ group('r297a 1: seven descriptions, none shown', () => {
     expect(describe(LIST_CARDS, LIST_READERS, 'open', SEVEN).map((d) => d.card.id)).toEqual(SEVEN);
   });
   // Round 323: the ultramafic map is shown (D108). Round 346: six of the seven are shown (D53, D147); GloNAF is not (it
-  // waits for round 313's area names), and a build with no trial takes the shown cards and no other.
-  it('six of the seven are shown, GloNAF not, and a build with no trial takes the shown cards alone', () => {
-    expect(LIST_CARDS.filter((c) => c.shown).map((c) => c.id)).toEqual(['growth-form', 'storage-organ', 'seed-dormancy', 'grin-uses', 'brazil-flora', 'eive', 'soil-temperature', 'rock-usgs', 'rock-egdi', 'rock-ultramafic']);
-    expect(describe(LIST_CARDS, LIST_READERS, 'open').map((d) => d.card.id)).toEqual(['growth-form', 'storage-organ', 'seed-dormancy', 'grin-uses', 'brazil-flora', 'eive', 'soil-temperature', 'rock-usgs', 'rock-egdi', 'rock-ultramafic']);
+  // waited for round 313's area names); round 348 shows it (L2). A build with no trial takes the shown cards and no other.
+  it('all seven are shown (GloNAF since round 348), and a build with no trial takes the shown cards alone', () => {
+    expect(LIST_CARDS.filter((c) => c.shown).map((c) => c.id)).toEqual(['growth-form', 'storage-organ', 'seed-dormancy', 'grin-uses', 'brazil-flora', 'glonaf', 'eive', 'soil-temperature', 'rock-usgs', 'rock-egdi', 'rock-ultramafic']);
+    expect(describe(LIST_CARDS, LIST_READERS, 'open').map((d) => d.card.id)).toEqual(['growth-form', 'storage-organ', 'seed-dormancy', 'grin-uses', 'brazil-flora', 'glonaf', 'eive', 'soil-temperature', 'rock-usgs', 'rock-egdi', 'rock-ultramafic']);
   });
   it('each is sound, of the open set under an open licence, with its files\' sizes and sums and the day its licence was read', () => {
     for (const c of OWN) {
@@ -391,9 +391,16 @@ group('r297a 6: naturalised (GloNAF)', () => {
       expect(CONTINENTS, code).toContain(continent);
       const w = r.word([`naturalised\u0001x:${code}`, 'naturalised\u0001CAL']) as string[];
       expect(w[0], code).toBe(`California; and in GloNAF’s own regions: ${said ?? label}`);
-      if (said) expect(label.startsWith(`${said} (`), code).toBe(true);
+      // Round 348: no name a short row draws holds a comma, since the row parts its names by commas ("Okhota, Russia"
+      // would read as two places); a name is GloNAF's, its start before a bracket, or its commas made a bracket.
+      expect(said ?? label, code).not.toContain(',');
+      if (said && !code.startsWith('RUS.')) expect(label.startsWith(`${said} (`), code).toBe(true);
     }
-    expect(GLONAF_STRETCH.filter((x) => x[3]).map((x) => x[3])).toEqual(['French Subantarctic Islands', 'Virgin Islands']);
+    expect(Object.fromEntries(GLONAF_STRETCH.filter((x) => x[0].startsWith('RUS.')).map((x) => [x[1], x[3]]))).toEqual({
+      'Anyui, Russia': 'Anyui (Russia)', 'Anadyr-Penzhina, Russia': 'Anadyr-Penzhina (Russia)', 'Koryakia, Russia': 'Koryakia (Russia)',
+      'Okhota, Russia': 'Okhota (Russia)', 'Russian Far East, temperate part, Russia': 'Russian Far East (temperate part)'
+    });
+    expect(GLONAF_STRETCH.filter((x) => x[3]).map((x) => x[3])).toEqual(['French Subantarctic Islands', 'Anyui (Russia)', 'Anadyr-Penzhina (Russia)', 'Koryakia (Russia)', 'Okhota (Russia)', 'Russian Far East (temperate part)', 'Virgin Islands']);
     expect(new Set(GLONAF_STRETCH.map((x) => x[0])).size).toBe(16);
   });
   it('not reported as invasive: the second part is empty, and its row is not drawn; nothing at all is not worded', () => {

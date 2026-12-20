@@ -654,9 +654,10 @@ export function listsHtml(sets: ReadonlyArray<ListShown | null>): { what: string
  * first wave put 15 pages over it (3,008 to 3,390 B, seven or eight rows each), and the reviewer's reply 56 let them
  * stand and set the page's ceiling as every other ceiling here was set: the heaviest page plus a margin, 3,450 B. Round
  * 343's sentence on the rock rows then put two pages over it (3,540 and 3,461 B), and the same rule made it 3,600 B (D154).
- * The build refuses a read with a page over it (`pagesOverCeiling`).
+ * Round 348's GloNAF rows (at most 431 B each, two a page) put 13 pages over it, the heaviest Bolboschoenus maritimus at
+ * 4,079 B (3,540 without them), and the same rule makes it 4,140 B. The build refuses a read with a page over it (`pagesOverCeiling`).
  */
-export const LIST_BUDGET = { row: 600, page: 3600 } as const;
+export const LIST_BUDGET = { row: 600, page: 4140 } as const;
 
 /**
  * Round 346 (D154): a row's own ceiling where the row passes reply 11's 600 B, set as the page's is (the heaviest plus a

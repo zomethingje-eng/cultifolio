@@ -24,8 +24,9 @@ const entry = (n: number) => `Substrate: terrestrial.\nVegetation: ${veg(n).join
 const html = (n: number) => listRowHtml(listRows({ cards: [{ ...brazil, shown: true }], now: nowOf(['brazil-flora']), entries: { 'brazil-flora': entry(n) } }, LIST_SECTIONS_ALL)[0]);
 
 describe('r346a 1: the page\'s ceiling', () => {
-  it('3,600 bytes a page, 600 a row, and the Brazil row 900', () => {
-    expect(LIST_BUDGET).toEqual({ row: 600, page: 3600 });
+  // Round 348: GloNAF's rows put the heaviest page at 4,079 B, and the same rule makes the page's ceiling 4,140 B.
+  it('4,140 bytes a page (3,600 before round 348), 600 a row, and the Brazil row 900', () => {
+    expect(LIST_BUDGET).toEqual({ row: 600, page: 4140 });
     expect(LIST_ROW_CEILING).toEqual({ 'brazil-flora': 900 });
   });
   it('a row is counted against its own ceiling, as the read-back counts it: Brazil 900, the rock rows their builder\'s, else 600', () => {
