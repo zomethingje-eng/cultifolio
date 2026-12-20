@@ -950,7 +950,9 @@ test('round twenty-nine: the photo viewer removes the photograph it shows after 
   await page.setViewportSize({ width: 1180, height: 900 });
   // three at once: the add control stays on screen while the second and third store (round twenty-nine, 12)
   await page.locator('#acc-photo-file').setInputFiles([{ name: 'a.jpg', mimeType: 'image/jpeg', buffer: jpeg }, { name: 'b.jpg', mimeType: 'image/jpeg', buffer: jpeg }, { name: 'c.jpg', mimeType: 'image/jpeg', buffer: jpeg }]);
-  await expect(page.locator('.phgrid .ph')).toHaveCount(3);
+  // 15 s, as the other photograph stores have: the store's own time has a load-dependent tail (GATE-FAILURES row of
+  // e24c956b; this test met it once in round 345's pre-push run and passed 20 of 20 after)
+  await expect(page.locator('.phgrid .ph')).toHaveCount(3, { timeout: 15_000 });
   await expect(page.locator('.addrow')).toBeVisible();
   await expect(page.locator('.addrow')).toContainText('Added 3');
   // open the first, date it back to 2019 (it re-sorts to the end), then Remove: the 2019 one must be the one removed (round twenty-nine, 1)
