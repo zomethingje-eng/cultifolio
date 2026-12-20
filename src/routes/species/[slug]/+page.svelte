@@ -102,6 +102,7 @@
   import CitesLine from '$lib/ui/ref/CitesLine.svelte';
   import ChromosomeLine from '$lib/ui/ref/ChromosomeLine.svelte';
   import NameAgreement from '$lib/ui/ref/NameAgreement.svelte';
+  import { notesLine } from '$lib/ui/ref/notes-line';
   let { data } = $props();
   let allPapers = $state(false);
   const u = $derived(units.current);
@@ -144,6 +145,8 @@
   const gbifless = $derived(noGbif(d));
   // Its records not checked: a page without a GBIF key that read no key Kew's synonymy gives it (round seventy-nine).
   const unchecked = $derived(recordsUnchecked(d));
+  // Round 349 (D165): what the notes rule left out, under the records map; nothing where it left nothing out.
+  const notesSaid = $derived(unchecked ? '' : notesLine(d.upstream['gbif.occurrences']?.detail));
   // Why, for this page (round eighty): what GBIF's backbone holds of Kew's names for it, where the build wrote it; else the
   // general reason. Said once, under the name (round eighty-two), and referred to after.
   const noSentence = $derived(uncheckedSentence(d));
@@ -1274,7 +1277,7 @@
        densest part, the flowering); the evidence, how the regions are named and how the section is made in folds. -->
   <div class="maprow wgcols" bind:this={maprow}>
     <div class="wgleft">
-      <div class="mapbox">{@html regionMap}<div class="mapcap" id="records-caption">{unchecked ? 'No records drawn: see the note at the top.' : d.occurrences.nOpenInRange ? (d.occurrences.rangeTested === false ? 'Openly licensed records, not tested against the stated range, framed on where they fall.' : 'Openly licensed records inside the range, framed on where they fall.') : ['refused', 'error'].includes(d.upstream['gbif.occurrences']?.status ?? '') ? `No records drawn: the occurrence source ${notAnswered(d.upstream['gbif.occurrences']?.status)} when this page was built.` : d.occurrences.rangeTested === false ? 'No openly licensed georeferenced record to show; records were not tested against the stated range.' : 'No openly licensed record to show inside the range.'}</div></div>
+      <div class="mapbox">{@html regionMap}<div class="mapcap" id="records-caption">{unchecked ? 'No records drawn: see the note at the top.' : d.occurrences.nOpenInRange ? (d.occurrences.rangeTested === false ? 'Openly licensed records, not tested against the stated range, framed on where they fall.' : 'Openly licensed records inside the range, framed on where they fall.') : ['refused', 'error'].includes(d.upstream['gbif.occurrences']?.status ?? '') ? `No records drawn: the occurrence source ${notAnswered(d.upstream['gbif.occurrences']?.status)} when this page was built.` : d.occurrences.rangeTested === false ? 'No openly licensed georeferenced record to show; records were not tested against the stated range.' : 'No openly licensed record to show inside the range.'}{#if notesSaid}{' '}<span id="notes-left-out">{notesSaid}</span>{/if}</div></div>
     </div>
     <div class="wgright">
       <div class="mapbox">{@html worldMap}<div class="mapcap" id="range-caption">{rangeCaption(d.distribution as never, d.upstream['wcvp.distribution']?.status)}{#if d.centroid}. The marker is where the records are densest{#if d.climate.status === 'ok'}. The climate comes from all the well-placed records, not from this spot{/if}{/if}.</div></div>

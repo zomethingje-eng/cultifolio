@@ -33,6 +33,12 @@ export const LEAVE_OUT: Group = 'leave out';
 export interface WordRow {
   id: string; term: string; group: Group; lang: string; pattern: string; field: string; match: 'word' | 'phrase'; endings: string; gap: number; gap_deny: string;
   generic: boolean; consumes: boolean; require_capital: boolean; skip_if_capital: boolean; accents: 'fold' | 'exact'; not_after: string; not_before: string;
+  /**
+   * Version 1.7 (round 349, reply 64): where set, the hit counts only when the next token in its clause is one of these, or
+   * there is none ("planted" alone or before "in", "by", "as" is the plant itself; "planted Pinus", "planted fields" are
+   * its neighbours). A list without the column has it empty, and the rule is off.
+   */
+  only_before?: string;
 }
 
 /** The settings every row shares (the list's JSON), as far as the matcher reads them. */
@@ -75,7 +81,7 @@ export function parseCsv(text: string): Array<Record<string, string>> {
 export function wordRows(csv: string): WordRow[] {
   return parseCsv(csv).map((r) => ({
     id: r.id, term: r.term, group: r.group as Group, lang: r.lang, pattern: r.pattern, field: r.field ?? '', match: r.match as WordRow['match'], endings: r.endings, gap: Number(r.gap || 0), gap_deny: r.gap_deny,
-    generic: r.generic === 'yes', consumes: r.consumes === 'yes', require_capital: r.require_capital === 'yes', skip_if_capital: r.skip_if_capital === 'yes', accents: r.accents === 'exact' ? 'exact' : 'fold', not_after: r.not_after, not_before: r.not_before
+    generic: r.generic === 'yes', consumes: r.consumes === 'yes', require_capital: r.require_capital === 'yes', skip_if_capital: r.skip_if_capital === 'yes', accents: r.accents === 'exact' ? 'exact' : 'fold', not_after: r.not_after, not_before: r.not_before, only_before: r.only_before ?? ''
   }));
 }
 
@@ -89,7 +95,7 @@ const FORM_LABEL = /[\p{L}\p{N}_]:\s/gu;
 const EPITHET_LANGS = new Set(['es', 'pt', 'la']);
 const SPACED_DASH = /\s[-–—]\s/;
 
-export type SkipReason = 'inside a consuming phrase' | 'capital required' | 'capitalised' | 'not after' | 'not before' | 'question mark' | 'negated' | 'plant name' | 'organism name' | 'man-made' | 'geographic name (a)' | 'geographic name (b)' | 'geographic name (c)' | 'geographic name (d)' | 'geographic name (e)';
+export type SkipReason = 'inside a consuming phrase' | 'capital required' | 'capitalised' | 'not after' | 'not before' | 'not only before' | 'question mark' | 'negated' | 'plant name' | 'organism name' | 'man-made' | 'geographic name (a)' | 'geographic name (b)' | 'geographic name (c)' | 'geographic name (d)' | 'geographic name (e)';
 /** A row that hit a field: the term, the row, the words as written. */
 export interface FieldHit { term: string; row: WordRow; words: string }
 export interface Skip { term: string; row: WordRow; reason: SkipReason; words: string }
@@ -108,7 +114,7 @@ export class Matcher {
   /** Each term's words after "mention" (1.2's in_line), else the term. */
   readonly inLine: Map<string, string>;
   private groupOf: Map<string, Group>; private genericTerms: Set<string>;
-  private notAfter = new Map<WordRow, Set<string>>(); private notBefore = new Map<WordRow, Set<string>>(); private deny = new Map<WordRow, Set<string>>();
+  private notAfter = new Map<WordRow, Set<string>>(); private notBefore = new Map<WordRow, Set<string>>(); private onlyBefore = new Map<WordRow, Set<string>>(); private deny = new Map<WordRow, Set<string>>();
 
   constructor(rows: WordRow[], private s: WordSettings, genera?: Iterable<string>) {
     this.version = s.version;
@@ -125,6 +131,7 @@ export class Matcher {
       }
       this.notAfter.set(r, set(r.not_after.split('|').filter(Boolean)));
       this.notBefore.set(r, set(r.not_before.split('|').filter(Boolean)));
+      this.onlyBefore.set(r, set((r.only_before ?? '').split('|').filter(Boolean)));
       this.deny.set(r, set(r.gap_deny.split('|').filter(Boolean)));
     }
     this.negB = set(Object.values(s.negation.before).flat());
@@ -238,6 +245,9 @@ export class Matcher {
       // Within the clause, as every rule (the list's note, 3).
       if (same(i, i - 1) && this.notAfter.get(row)!.has(tk[i - 1].f)) { skip('not after'); continue; }
       if (same(j, j + 1) && this.notBefore.get(row)!.has(tk[j + 1].f)) { skip('not before'); continue; }
+      // 1.7: a row read only before some words (or at its clause's end) is skipped before any other word.
+      const only = this.onlyBefore.get(row)!;
+      if (only.size && same(j, j + 1) && !only.has(tk[j + 1].f)) { skip('not only before'); continue; }
       if (tk[j].q || (this.since12 && t.qb)) { skip('question mark'); continue; }
       let neg = false;
       for (let n = i - 1; n >= Math.max(0, i - this.s.negation.window_before); n--) {

@@ -304,6 +304,58 @@ describe("r300a 6f: version 1.5's 223 test notes (D150, round 347): 38 \"leave o
   });
 });
 
+describe("r300a 6g: version 1.6's 239 test notes (round 349, reply 64): phrases that keep a wild plant beside cultivation or planting", () => {
+  const tests = parseCsv(readFileSync(`${DIR}habitat-words-v1.6-tests.csv`, 'utf8'));
+  const rows = (f: string) => parseCsv(readFileSync(`${DIR}${f}`, 'utf8'));
+  const M16 = matcherOf(readFileSync(`${DIR}habitat-words-v1.6.csv`, 'utf8'), readFileSync(`${DIR}habitat-words-v1.6.json`, 'utf8'));
+  it("1.5's rows first and unchanged, then 54 consuming \"ignore\" phrases; the tests are 1.5's but T211, then 16 more", () => {
+    const r15 = rows('habitat-words-v1.5.csv'), r16 = rows('habitat-words-v1.6.csv');
+    expect(r16.slice(0, r15.length)).toEqual(r15);
+    const added = r16.slice(r15.length);
+    expect(added).toHaveLength(54);
+    for (const r of added) expect([r.term, r.group, r.match, r.consumes]).toEqual(['(kept by reply 64)', 'ignore', 'phrase', 'yes']);
+    expect(added.map((r) => r.pattern)).not.toContain('árboles plantados');
+    expect(added.map((r) => r.pattern)).not.toContain('planted tree');
+    const t15 = parseCsv(readFileSync(`${DIR}habitat-words-v1.5-tests.csv`, 'utf8'));
+    expect(tests).toHaveLength(239);
+    expect(tests.slice(0, 223).filter((t, i) => JSON.stringify(t) !== JSON.stringify(t15[i])).map((t) => [t.id, t.left_out])).toEqual([['T211', '']]);
+  });
+  it.each(tests.map((t) => [t.id, t.field, t.note, t.terms, t.left_out] as const))('%s (%s): %j gives %j, left out %j', (_id, field, note, want, left) => {
+    const r = M16.matchRecord([{ field, text: note }]);
+    expect([...r.terms.keys()].sort()).toEqual(want.split('|').filter(Boolean).sort());
+    expect([...r.leftOut.keys()].sort()).toEqual(left.split('|').filter(Boolean).sort());
+  });
+  it("a city tree survey's \"Mezcla de Árboles Plantados\" still leaves: the planted trees themselves", () => {
+    expect([...M16.matchRecord([{ field: 'habitat', text: 'Mezcla de Árboles Plantados (PMz)' }]).leftOut.keys()]).toEqual(['cultivated']);
+  });
+});
+
+describe("r300a 6h: version 1.7's 253 test notes (round 349): \"planted\" read only before the plant itself", () => {
+  const tests = parseCsv(readFileSync(`${DIR}habitat-words-v1.7-tests.csv`, 'utf8'));
+  const rows = (f: string) => parseCsv(readFileSync(`${DIR}${f}`, 'utf8'));
+  const M17 = matcherOf(readFileSync(`${DIR}habitat-words-v1.7.csv`, 'utf8'), readFileSync(`${DIR}habitat-words-v1.7.json`, 'utf8'));
+  it("1.6's rows with an only_before column, set on W1258 alone; five more consuming phrases; 1.6's tests first, unchanged", () => {
+    const r16 = rows('habitat-words-v1.6.csv'), r17 = rows('habitat-words-v1.7.csv');
+    expect(r17.slice(0, r16.length).map(({ only_before: _o, ...r }) => r)).toEqual(r16);
+    expect(r17.filter((r) => r.only_before).map((r) => r.id)).toEqual(['W1258']);
+    expect(r17.find((r) => r.id === 'W1258')!.only_before.split('|')).toEqual(expect.arrayContaining(['in', 'by', 'as', 'tree', 'hedge']));
+    expect(r17.find((r) => r.id === 'W1258')!.only_before.split('|')).not.toEqual(expect.arrayContaining(['with']));
+    const added = r17.slice(r16.length);
+    expect(added.map((r) => [r.pattern, r.group, r.consumes])).toEqual([['cultivated grounds', 'ignore', 'yes'], ['cultivated paddock', 'ignore', 'yes'], ['spread from cultivated', 'ignore', 'yes'], ['spread from a cultivated', 'ignore', 'yes'], ['rather than planted', 'ignore', 'yes']]);
+    expect(tests).toHaveLength(253);
+    expect(tests.slice(0, 239)).toEqual(parseCsv(readFileSync(`${DIR}habitat-words-v1.6-tests.csv`, 'utf8')));
+  });
+  it.each(tests.map((t) => [t.id, t.field, t.note, t.terms, t.left_out] as const))('%s (%s): %j gives %j, left out %j', (_id, field, note, want, left) => {
+    const r = M17.matchRecord([{ field, text: note }]);
+    expect([...r.terms.keys()].sort()).toEqual(want.split('|').filter(Boolean).sort());
+    expect([...r.leftOut.keys()].sort()).toEqual(left.split('|').filter(Boolean).sort());
+  });
+  it('a skip by only_before says so, and a list without the column reads as before', () => {
+    expect(M17.matchField('Edge of planted fields').skips.map((x) => [x.row.id, x.reason])).toEqual([['W1258', 'not only before']]);
+    expect([...M15.matchRecord([{ field: 'habitat', text: 'Edge of planted fields' }]).leftOut.keys()]).toEqual(['cultivated']);
+  });
+});
+
 describe("r300a 7: the page's words (reply 11, part 6; reply 14, part 4)", () => {
   const quote = (id: number, t: string, who = `Collector ${id}`, field = 'habitat', text = `Open slope with ${t} at note ${id}`): QuoteCandidate => ({ field, text, gbifID: String(id), link: `https://www.gbif.org/occurrence/${id}`, collector: who, terms: t ? [t] : [] });
   const col = (id: number, ts: string[], q = ts.map((t) => quote(id, t))): CollectionTerms => ({ gbifIDs: [String(id)], terms: new Map(ts.map((t) => [t, { hit: { term: t, row: M.rows[0], words: t }, field: 'habitat', text: `Open slope with ${t} at note ${id}`, gbifID: String(id), link: `https://www.gbif.org/occurrence/${id}` }])), quotes: q });

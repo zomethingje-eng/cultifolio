@@ -47,6 +47,7 @@ import { sampleOf } from './sample';
 import { isCoarse, coarseRegionOf } from '../core/coarse';
 import { withLeftOut } from '../core/names-rule';
 import { leaveOutNames, carriedLeftOut } from './names-left-out';
+import { notesRuleFor, notesTally, notesWords, notesClimateWords, type NotesFile, type NotesRule, type NotesTally } from './notes-left-out';
 
 /**
  * What the envelope may read beside the grid (round eighty-six; the Howea finding): whether a native region's drawn land (its
@@ -188,6 +189,12 @@ export interface BuildOptions {
   rangeAudit?: { regions: RegionTester; tally: RangeAudit['tally'] };
   /** The default points (round eighty, A; `default-points.ts`, `scripts/default-points.txt`): a record at one is left out. */
   defaults?: ReadonlySet<string>;
+  /**
+   * Round 349 (D165; `notes-left-out.ts`): the fixed file of records whose own notes say the plant was planted or tended.
+   * Each is left out of the map, the marker and the climate, and counted; without it no notes are read, and the record of
+   * the occurrence source says so. The corpus script gives it with `--bulk`, and refuses to start without it.
+   */
+  notes?: NotesFile;
   /** The page's own Kew entry for a GBIF key (the list's plant_name_id; round eighty, A): such a page is matched on Wikidata by its identifiers alone. */
   kewEntryOf?: (gbifKey: number) => string | undefined;
   /**
@@ -605,7 +612,7 @@ export async function buildDossier(nameOrKey: string | number, o: BuildOptions):
   // The dry run (round eighty-six): every record's reason by the rule before too, counted, never written.
   const before = o.rangeAudit ? rangeTest(native, o.rangeAudit.regions) : undefined;
   const audit: RangeAudit | undefined = o.rangeAudit && before ? { before: before.admit, tally: o.rangeAudit.tally } : undefined;
-  const recs = readRecords(occ.status === 'ok' ? occ.data : [], boxes, !!verified, o.places, inside?.admitBy, o.defaults, audit);
+  const recs = readRecords(occ.status === 'ok' ? occ.data : [], boxes, !!verified, o.places, inside?.admitBy, o.defaults, audit, o.notes ? notesRuleFor(o.notes, [key, ...extraList.map((x) => x.key)]) : undefined);
   const { open, restrictedInRange, forClimate, nOutside, nVague, datasets, apiDatasets, nInstitution, institutionKinds, allPts, restrictedShiftKm, centroid, nDefault, nInRangeRecords } = recs;
   if (occ.status === 'ok' && nDefault) upstream['gbif.occurrences'].detail = [upstream['gbif.occurrences'].detail, defaultWords(nDefault)].filter(Boolean).join('; ');
   if (occ.status === 'ok' && inside && boxes.length) upstream['gbif.occurrences'].detail = [upstream['gbif.occurrences'].detail, inside.words].filter(Boolean).join('; ');
@@ -613,6 +620,9 @@ export async function buildDossier(nameOrKey: string | number, o: BuildOptions):
     // The record says what the institution rule left out, or that it was not applied (rule 2: not tested is not none).
     const instSaid = o.places ? institutionWords(nInstitution, institutionKinds, o.places.radiusM) : 'records not tested against botanic gardens, herbaria and zoos: no list of them was given to this build';
     if (instSaid) upstream['gbif.occurrences'].detail = [upstream['gbif.occurrences'].detail, instSaid].filter(Boolean).join('; ');
+    // Round 349 (D165): the records the notes rule left out, from which notes, counted; notes not read said as not read.
+    const notesSaid = notesWords(recs.notes, o.notes?.list);
+    if (notesSaid) upstream['gbif.occurrences'].detail = [upstream['gbif.occurrences'].detail, notesSaid].filter(Boolean).join('; ');
   }
   let climate: Climate = { status: 'none', detail: 'no georeferenced record inside the range' };
   // A refusal said as a refusal, a failure as "did not answer" (round sixty-two; the grower review's 2, rule 2), each as a
@@ -640,6 +650,9 @@ export async function buildDossier(nameOrKey: string | number, o: BuildOptions):
     climate = await withCoarse(withPlace(await (o.climate ?? noClimate).envelope(forClimate, eo), o.regions), recs.forCoarse, o);
   }
   else if (allPts.length) climate = await withCoarse({ status: 'none', detail: noPlacedWords(nInRangeRecords, allPts.length) }, recs.forCoarse, o);
+  // Reply 64: a habitat climate not shown says when records inside the range were left out by their own notes, in the words
+  // of the line under the map (19 pages of the trial of 20 December lost their climate so: too few cells were left).
+  if (climate.status === 'none' && verified && boxes.length && recs.notes?.outIn) climate = { ...climate, detail: `${climate.detail ?? 'no habitat climate'}; ${notesClimateWords(recs.notes.outIn)}` };
   // Extremes read at a POWER cell that is mostly sea are set aside at the build, as the reader sets them aside (round
   // thirty-five, R1-11): a fresh file carries what the page will show, and every read-time mend is a no-op on it (round forty-one, R5).
   // Extremes beyond a lapse correction's reach, or whose nights and the habitat's months disagree, are set aside too, and the record says why (round eighty, A; round eighty-four's words, `lapseCause`).
@@ -1076,7 +1089,7 @@ export interface RangeAudit {
   before: (lat: number, lon: number, country?: string | null, state?: string | null) => Admission | null;
   tally: (before: Admission | null, after: Admission | null, n: number, rec: { country: boolean; state: boolean; by?: AdmissionBy }) => void;
 }
-export function readRecords(data: readonly gbif.GbifOccurrence[], boxes: readonly Box[], verified: boolean, places?: PlaceIndex, inside?: (lat: number, lon: number, country?: string | null, state?: string | null) => Admission | { how: Admission; by?: AdmissionBy } | boolean | null, defaults?: ReadonlySet<string>, audit?: RangeAudit) {
+export function readRecords(data: readonly gbif.GbifOccurrence[], boxes: readonly Box[], verified: boolean, places?: PlaceIndex, inside?: (lat: number, lon: number, country?: string | null, state?: string | null) => Admission | { how: Admission; by?: AdmissionBy } | boolean | null, defaults?: ReadonlySet<string>, audit?: RangeAudit, notes?: NotesRule) {
   const open: OccPoint[] = [];
   /** Why each open record is in range (round eighty-five; `Admission`), by its place in `open`. */
   const openHow: Admission[] = [];
@@ -1104,6 +1117,8 @@ export function readRecords(data: readonly gbif.GbifOccurrence[], boxes: readonl
   let nInstitution = 0;
   /** Records at a default point (round eighty, A). */
   let nDefault = 0;
+  /** Round 349 (D165): the records whose notes the rule read, and those it left out, by word; undefined with no rule. */
+  const notesT: NotesTally | undefined = notes ? notesTally() : undefined;
   /** The in-range records, each counted (the coordinates above are one a place). */
   let nInRangeRecords = 0;
   const institutionKinds = new Map<InstitutionKind, number>();
@@ -1117,6 +1132,27 @@ export function readRecords(data: readonly gbif.GbifOccurrence[], boxes: readonl
       if (r.decimalLatitude == null || r.decimalLongitude == null) continue;
       if (r.basisOfRecord === 'LIVING_SPECIMEN') continue; // a plant somebody planted
       if (CULTIVATED_RE.test(`${r.establishmentMeans ?? ''} ${r.degreeOfEstablishment ?? ''}`)) continue;
+      // Round 349 (D165): a record whose own notes say the plant was planted or tended (the word list's "leave out" rows, by
+      // the fixed file of `notes-left-out.ts`) is left out and counted, before the botanic-garden test, so a record both
+      // is counted once, by its notes. A record whose notes the file did not read is counted as not checked. Reply 64: a
+      // record left out is tested against the range as a kept one is, each record counted, for the page's share.
+      if (notesT && notes) {
+        if (!notes.read(r)) notesT.unread++;
+        else {
+          notesT.read++;
+          const w = notes.out.get(r.key);
+          if (w) {
+            notesT.out++;
+            notesT.by.set(w, (notesT.by.get(w) ?? 0) + 1);
+            if (boxes.length) {
+              const lat = +r.decimalLatitude.toFixed(3), lon = +r.decimalLongitude.toFixed(3);
+              const said = inside ? inside(lat, lon, r.countryCode ?? null, r.stateProvince ?? null) : boxes.some((b) => inBox(lat, lon, b));
+              if (said && typeof said === 'object' ? said.how : said) { notesT.outIn++; notesT.byIn.set(w, (notesT.byIn.get(w) ?? 0) + 1); }
+            }
+            continue;
+          }
+        }
+      }
       // A plant at a botanic garden, a herbarium or a zoo is a planted one, or a specimen placed at its keeper's address,
       // whatever its basis of record says: on round seventy-seven's corpus 20,701 kept points of 2,651 species lay within
       // 1 km of one (round seventy-nine, Q). Tested on the record's own coordinates, before they are rounded.
@@ -1215,7 +1251,8 @@ export function readRecords(data: readonly gbif.GbifOccurrence[], boxes: readonl
       how: `the map marker: ${at.snapped === 'open-record' ? 'the openly licensed record nearest the middle' : 'the centre of the tenth-degree cell nearest the middle (no openly licensed record lies in the population, so no record\'s coordinates are published)'} of the densest ${at.refined ? `1° population inside the densest ${cluster.cell}° block` : `${cluster.cell}° population`} of the ${allPts.length} in-range records; it decides nothing`
     };
   }
-  return { open, openHow, restrictedInRange, forClimate, forClimateRec, forCoarse, nOutside, nVague, datasets, apiDatasets, nInstitution, institutionKinds, openPts, allPts, restrictedShiftKm, centroid, nDefault, nInRangeRecords, admitted };
+  if (notesT) { notesT.tested = boxes.length > 0; notesT.kept = nInRangeRecords; }
+  return { open, openHow, restrictedInRange, forClimate, forClimateRec, forCoarse, nOutside, nVague, datasets, apiDatasets, nInstitution, institutionKinds, openPts, allPts, restrictedShiftKm, centroid, nDefault, nInRangeRecords, admitted, notes: notesT };
 }
 
 /** The in-range records read through GBIF's search API, by dataset, as the dossier keeps them (`occurrences.api`): largest first. */

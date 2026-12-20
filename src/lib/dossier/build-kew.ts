@@ -58,6 +58,7 @@ import { statementsOfEntity, wikidataNames, wdNamesRecord, wdNamesNoItem, WD_NAM
 import { answeredWords } from './api-answers';
 import { sampleOf } from './sample';
 import { leaveOutNames } from './names-left-out';
+import { notesRuleFor, notesWords, notesClimateWords, type NotesFile } from './notes-left-out';
 
 /** One species of Kew's file as this route reads it (`scripts/kew-species-load.ts` gives it). */
 export interface KewSpecies {
@@ -114,6 +115,8 @@ export interface KewBuildOptions {
   places?: PlaceIndex;
   /** The default points (round eighty, A), as for a page with a GBIF key. */
   defaults?: ReadonlySet<string>;
+  /** Round 349 (D165): the records whose notes say the plant was planted or tended, as `BuildOptions.notes`. */
+  notes?: NotesFile;
   /** The regions' shapes (round eighty, A), as for a page with a GBIF key. */
   regions?: import('./tdwg-shapes').RegionTester;
   /** The dry run's audit (round eighty-six), as for a page with a GBIF key. */
@@ -331,12 +334,15 @@ export async function buildKewDossier(k: KewSpecies, o: KewBuildOptions): Promis
     const inside = rangeTest(native, o.regions);
     // The dry run (round eighty-six): every record's reason by the rule before too, counted, never written.
     const before = o.rangeAudit ? rangeTest(native, o.rangeAudit.regions) : undefined;
-    const r = readRecords(occ.status === 'ok' ? occ.data : [], boxes, verified, o.places, inside?.admitBy, o.defaults, o.rangeAudit && before ? { before: before.admit, tally: o.rangeAudit.tally } : undefined);
+    const r = readRecords(occ.status === 'ok' ? occ.data : [], boxes, verified, o.places, inside?.admitBy, o.defaults, o.rangeAudit && before ? { before: before.admit, tally: o.rangeAudit.tally } : undefined, o.notes ? notesRuleFor(o.notes, keyList.map((x) => x.key)) : undefined);
     if (occ.status === 'ok' && r.nDefault) upstream['gbif.occurrences'].detail = [upstream['gbif.occurrences'].detail, defaultWords(r.nDefault)].filter(Boolean).join('; ');
     if (occ.status === 'ok' && inside && boxes.length) upstream['gbif.occurrences'].detail = [upstream['gbif.occurrences'].detail, inside.words].filter(Boolean).join('; ');
     if (occ.status === 'ok') {
       const instSaid = o.places ? institutionWords(r.nInstitution, r.institutionKinds, o.places.radiusM) : 'records not tested against botanic gardens, herbaria and zoos: no list of them was given to this build';
       if (instSaid) upstream['gbif.occurrences'].detail = [upstream['gbif.occurrences'].detail, instSaid].filter(Boolean).join('; ');
+      // Round 349 (D165): as for a page with a GBIF key.
+      const notesSaid = notesWords(r.notes, o.notes?.list);
+      if (notesSaid) upstream['gbif.occurrences'].detail = [upstream['gbif.occurrences'].detail, notesSaid].filter(Boolean).join('; ');
     }
     occurrences = {
       open: r.open,
@@ -372,6 +378,8 @@ export async function buildKewDossier(k: KewSpecies, o: KewBuildOptions): Promis
     }
     else if (r.allPts.length) climate = await withCoarse({ status: 'none', detail: noPlacedWords(r.nInRangeRecords, r.allPts.length) }, r.forCoarse, o);
     else climate = { status: 'none', detail: 'no georeferenced record inside the range' };
+    // Reply 64, as `buildDossier`: a climate not shown says the records in range its notes rule left out.
+    if (climate.status === 'none' && verified && boxes.length && r.notes?.outIn) climate = { ...climate, detail: `${climate.detail ?? 'no habitat climate'}; ${notesClimateWords(r.notes.outIn)}` };
     // Extremes beyond a lapse correction's reach, or whose nights and the habitat's months disagree, are set aside too, and the record says why (round eighty, A; round eighty-four's words, `lapseCause`).
     const lapseWhy = climate.status === 'ok' && !(climate.landFraction != null && climate.landFraction < 0.5) ? lapseSetAside(climate) : null;
     climate = setAsideExtremes(climate);

@@ -27,9 +27,9 @@ test('r257c 1: the front page\'s figure is a typical spot\'s, dated, and its wil
   await page.goto('/glossary'); await ready(page);
   const dd = page.locator('#term-wild-record dd');
   await expect(dd).toContainText("A record inside Kew's native range that passed the page's tests");
-  await expect(dd).toContainText('The tests leave out a garden plant its source marks, and cannot see one it does not.');
+  await expect(dd).toContainText('The tests leave out a garden plant that its source marks or its notes name, and cannot see one that neither does.'); // round 349: and its notes
   await page.goto('/about/how'); await ready(page);
-  await expect(page.locator('#records-unseen')).toHaveText('The tests leave out a garden plant its source marks, and cannot see one it does not.');
+  await expect(page.locator('#records-unseen')).toHaveText('The tests leave out a garden plant that its source marks or its notes name, and cannot see one that neither does.');
 });
 
 test('r257c 1b: the headline wraps within a phone\'s width @phone', async ({ page }) => {

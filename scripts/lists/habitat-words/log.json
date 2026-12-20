@@ -58,5 +58,25 @@
       "habitat-words-v1.5-tests.csv"
     ],
     "what": "D150's rule, applied term by term by round 347's count (every licence, the archive of 21 October and the SQL download): of 1.4's 59 'leave out' rows, the 38 whose own notes show more wild plants than planted ones, or that name a place (garden and its kin, beds, plantations, escapes) without most notes planted, take the group 'ignore' under the term '(kept by D150)'; 21 stay. Every other row is 1.4's. The tests: 1.4's 209, six of them now counting their words (T181, T182, T187, T189, T190, T191), and 14 notes from the hand check (T210 to T223)."
+  },
+  {
+    "version": "1.6",
+    "date": "2026-12-20",
+    "files": [
+      "habitat-words-v1.6.csv",
+      "habitat-words-v1.6.json",
+      "habitat-words-v1.6-tests.csv"
+    ],
+    "what": "The reviewer's reply 64 (round 349): 54 consuming phrases of the group 'ignore' under the term '(kept by reply 64)', so a 'leave out' word inside one keeps its record: cultivated fields, land, ground and areas, their edges and weeds, abandoned cultivation; among, near, under, beneath and between planted things; planted trees (plural), forests, woodlands, pines and eucalypts; pine and eucalyptus plantations; and their Spanish, Portuguese, German, Afrikaans and Latin forms (French's words already count nothing). Not 'árboles plantados' alone, nor 'planted tree' in the singular. Every other row is 1.5's. The tests: 1.5's 223, T211 now keeping its record, and 16 notes (T224 to T239)."
+  },
+  {
+    "version": "1.7",
+    "date": "2026-12-20",
+    "files": [
+      "habitat-words-v1.7.csv",
+      "habitat-words-v1.7.json",
+      "habitat-words-v1.7-tests.csv"
+    ],
+    "what": "After reply 64's second sample (round 349: 'cultivated' 9 of 50 still wild, 'planted' 15 of 50): a column only_before, set on W1258 'planted' (en) alone, so 'planted' leaves a record only where the next word in its clause is a preposition, an adverb of place or time, a year's company, or a word naming the plant itself (tree, specimen, hedge), or there is none; before any other word ('planted fields', 'planted Pinus', 'planted with', 'planted to', 'planted and') it names the plant's neighbours and keeps the record. Five more consuming phrases under '(kept by reply 64)': cultivated grounds, cultivated paddock(s), spread from (a) cultivated, rather than planted. Every other row is 1.6's. The tests: 1.6's 239, unchanged, and 14 notes (T240 to T253)."
   }
 ]

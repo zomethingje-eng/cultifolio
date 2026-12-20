@@ -20,7 +20,7 @@ export const SAMPLE = { perGenus: 20, nonEnglish: 60, total: 300 };
 /** Where each skip's rule is in the list: its settings key, or the row's column (the module's words for the four place-name tests differ). */
 export const RULE_IN_LIST: Record<SkipReason, string> = {
   'inside a consuming phrase': 'row column consumes', 'capital required': 'row column require_capital', capitalised: 'row column skip_if_capital; place_names.skip_if_capital',
-  'not after': 'row column not_after', 'not before': 'row column not_before', 'question mark': 'question_mark', negated: 'negation',
+  'not after': 'row column not_after', 'not before': 'row column not_before', 'not only before': 'row column only_before (1.7)', 'question mark': 'question_mark', negated: 'negation',
   'plant name': 'binomial', 'organism name': 'organism_words', 'man-made': 'man_made',
   'geographic name (a)': 'place_names, rule (a)', 'geographic name (b)': 'place_names, rule (b)', 'geographic name (c)': 'place_names, rule (c)', 'geographic name (d)': 'place_names, rule (d)', 'geographic name (e)': 'place_names, rule (e)'
 };

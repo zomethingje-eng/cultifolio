@@ -106,6 +106,12 @@
  *                                                                # dry run derives it (nothing sent, no cache written) and only `climate.ecoregions`
  *                                                                # written, where the derived climate's cells, records and typical cell are the page's;
  *                                                                # every other page left as it is, counted by why. No index: --index after
+ *   npx tsx scripts/build-dossiers.ts --fill notes-left-out --offline --bulk bulk --grid climate [--keys <file>]
+ *                                                                # round 349 (D165): the records whose notes say the plant was planted or tended
+ *                                                                # (<bulk>/notes-left-out-<download key>.tsv) taken off the pages on disk, each page
+ *                                                                # derived as round 283's fill derives it; written only where the derivation without
+ *                                                                # the file is the page's: records, marker, climate, figures and the clause, or the
+ *                                                                # clause alone where no record is taken. No index: --index after
  *   npx tsx scripts/build-dossiers.ts --fill summary-leads [--dry-run]
  *                                                                # every stored Wikipedia summary read again as the article's opening paragraph, with
  *                                                                # its revision read in the same request, twenty titles a request (round eighty-six; its
@@ -340,6 +346,8 @@ import { fillBhl, bhlLine, BHL_DAY_BUDGET } from '../src/lib/dossier/bhl';
 import { carryLinks, carryTitleLiterature } from '../src/lib/dossier/links-carry';
 import { fileEcoregionSource } from '../src/lib/climate/ecoregion-file';
 import { ecoregionFillOf, ecoFillCounts, ecoFillLine } from '../src/lib/dossier/ecoregion-fill';
+import { parseNotesFile, notesLeftOut, NOTES_FILE_SHA256, NOTES_DOWNLOAD_KEY, NOTES_LIST, type NotesFile } from '../src/lib/dossier/notes-left-out';
+import { notesFillOf, notesFillCounts, notesFillLine } from '../src/lib/dossier/notes-fill';
 import { groundReaders, groundRun, loadRounded, type GroundRun } from './ground/fill';
 import { loadWithheldTable } from './ground/withheld';
 import { loadCover, coverTest } from './ground/cover';
@@ -484,8 +492,14 @@ const ecoFill = fill === 'ecoregions';
  * round 283's fill, written to one tally file (`--tally <file>`, default ground-tally.jsonl) and to no page.
  */
 const groundFill = fill === 'ground';
+/**
+ * `--fill notes-left-out` (round 349, D165; `src/lib/dossier/notes-fill.ts`): the records whose own notes say the plant was
+ * planted or tended taken off the pages on disk, from the same derivation as round 283's fill, writing only what rests on
+ * the records, and only where the derivation without the notes file is the page's.
+ */
+const notesFill = fill === 'notes-left-out';
 /** The fills that derive each page as the dry run does and write no dry-run list. */
-const derivedFill = ecoFill || groundFill;
+const derivedFill = ecoFill || groundFill || notesFill;
 const dryRun = args.includes('--dry-run') || derivedFill;
 const rederive = args.includes('--rederive') || offline;
 /**
@@ -1096,6 +1110,25 @@ const places: PlaceIndex | undefined = existsSync(INSTITUTIONS) ? new PlaceIndex
  */
 const DEFAULT_POINTS = 'scripts/default-points.txt';
 const defaults: Set<string> | undefined = !fixtures && existsSync(DEFAULT_POINTS) ? parseDefaultPoints(readFileSync(DEFAULT_POINTS, 'utf8')) : undefined;
+/**
+ * Round 349 (D165; `notes-left-out.ts`): the fixed file of records whose own notes say the plant was planted or tended,
+ * `<bulk>/notes-left-out-<download key>.tsv`, made once by scripts/dev/notes-left-out-file.ts from round 347's pass of word
+ * list 1.6 (reply 64). Read from --bulk's folder, or from bulk\ where it holds a download; a build that derives pages from a download
+ * the file was read over (`NOTES_DOWNLOAD_KEY`) with no such file, in a checkout of the site, refuses (`notesMissing`), so
+ * no later build puts the records back. A build from any other download (a new download before its own pass and round)
+ * reads none, warns in a checkout (D165: planted records are never wild), and its pages make no claim about notes either
+ * way; the tests' builds, in folders of their own, read none and say so quietly. Fixtures read none.
+ */
+const NOTES_DIR = fixtures ? undefined : bulkDir ?? (existsSync('bulk/download.json') ? 'bulk' : undefined);
+// A download in parts (round 292's SQL parts) has no key of its own: its parts' keys, joined, name its file.
+const notesDl = NOTES_DIR && existsSync(`${NOTES_DIR}/download.json`) ? (JSON.parse(readFileSync(`${NOTES_DIR}/download.json`, 'utf8')) as { key?: string; parts?: Array<{ key?: string }> }) : undefined;
+const notesPath = notesDl ? `${NOTES_DIR}/notes-left-out-${notesDl.key ?? (notesDl.parts ?? []).map((x) => x.key).join('+')}.tsv` : undefined;
+const notesFile: NotesFile | undefined = notesPath && existsSync(notesPath) ? (() => { const t = readFileSync(notesPath, 'utf8'); return parseNotesFile(t, createHash('sha256').update(t).digest('hex')); })() : undefined;
+const notesKey = notesPath ? notesPath.replace(/^.*notes-left-out-(.*)\.tsv$/, '$1') : undefined;
+// A build of the site's own pages is one run in a checkout of it (svelte.config.js beside it); the tests' builds run in a
+// folder of their own, some from a copy of the real download's key, and are neither refused nor warned.
+const siteBuild = existsSync('svelte.config.js');
+const notesMissing = !!bulkDir && !fixtures && siteBuild && !notesFile && notesKey === NOTES_DOWNLOAD_KEY ? notesPath : undefined;
 /** The page's own Kew entry for a GBIF key, once the list or the disk says it (round eighty, A): `bulkFetcher`'s and `crossIds`' reading. */
 let entryOfKey: ((key: number) => string | undefined) | undefined;
 /** The names Kew's file holds with the same type as a page's Kew entry (round eighty-five, H), read with Kew's rows by `--bulk`. */
@@ -3515,9 +3548,22 @@ async function main() {
     if (!regions) { console.error(`${SHAPES_FILE} is not there: every record is tested against the native regions' shapes, so nothing is built without it (git checkout -- ${SHAPES_FILE})`); process.exit(2); }
     // Round eighty-six: the shapes file and the policy are one rule; a file of another round's rule derives nothing.
     if (regions.rule !== RANGE_RULE) { console.error(`${SHAPES_FILE} is of shapes rule ${regions.rule ?? 'none'}, and this code's rule is ${RANGE_RULE}: nothing is derived by the two mixed (git checkout -- ${SHAPES_FILE})`); process.exit(2); }
+    // Round 349 (D165): a derivation from the download reads the notes file, the one /about/how names by its sha256, or
+    // does not start, so no later build puts back the records it leaves out.
+    if (notesMissing) { console.error(`--bulk ${bulkDir}: no ${notesMissing}, the records whose notes say the plant was planted or tended (round 349; scripts/dev/notes-left-out-file.ts makes it): nothing derived`); process.exit(2); }
+    if (notesFile && notesFile.sha256 !== NOTES_FILE_SHA256) { console.error(`${notesPath}: sha256 ${notesFile.sha256}, where this code reads ${NOTES_FILE_SHA256} (notes-left-out.ts, /about/how#notes-planted): the list is fixed; nothing derived`); process.exit(2); }
+    if (!notesFile && notesKey && !fixtures) {
+      const said = `notes: no ${notesPath}${notesKey === NOTES_DOWNLOAD_KEY ? '' : `: the download ${notesKey} is not the one word list ${NOTES_LIST} was read over (${NOTES_DOWNLOAD_KEY})`}; no record is left out by its notes, and no page says anything of notes`;
+      // The coordinator, 20 December (D165): planted records are never wild, so a build of the site's own pages (run in a
+      // checkout of it) from another download, which would put them back, says so as a warning; the tests' fixture
+      // downloads, built in a folder of their own, stay quiet.
+      if (siteBuild) console.warn(`WARNING: ${said}. D165: records whose own notes say the plant was planted or tended are never wild, and this build counts them; make the notes file for this download (round 347's pass, scripts/dev/notes-left-out-file.ts) before its first build.`);
+      else console.log(`  ${said}`);
+    }
     // The dry run (round eighty-six) derives offline from the download and Kew's files, and since round 279 sends nothing
     // at all: a POWER cell its cache lacks and a species the download leaves to GBIF's API are said as not read offline.
     // Round 283: the fill needs the grid and the ecoregion grid beside it; it is the dry run's derivation, so its rules too.
+    if (notesFill && (!offline || !bulkDir || !gridDir || upload || args.includes('--walk') || args.some((x) => x.startsWith('--offline-ask')) || !climateEcoMap)) { console.error('--fill notes-left-out derives each page as the dry run does, sends nothing and writes only what rests on the records: run it as npm run dossier -- --fill notes-left-out --offline --bulk bulk --grid climate [--keys <file>] (no --walk, no --upload, no --offline-ask; the ecoregion grid present, so a written climate keeps its tally): nothing done'); process.exit(2); }
     if (ecoFill && (!offline || !bulkDir || !gridDir || upload || args.includes('--walk') || args.some((x) => x.startsWith('--offline-ask')) || !climateEcoMap)) { console.error(`--fill ecoregions derives each page as the dry run does, sends nothing and writes only its tally: run it as npm run dossier -- --fill ecoregions --offline --bulk bulk --grid climate [--keys <file>] (no --walk, no --upload, no --offline-ask)${gridDir && !climateEcoMap ? `; no ecoregion grid: ${bulkDir ?? '<bulk>'}/ecoregions/ecoregions-005.u16 (scripts/ecoregion-grid.ts), or --ecoregions <dir>` : ''}`); process.exit(2); }
     if (groundFill && (!offline || !bulkDir || !gridDir || upload || args.includes('--walk') || args.some((x) => x.startsWith('--offline-ask')))) { console.error('--fill ground derives each page as the dry run does, sends nothing and writes only its tally file: run it as npm run dossier -- --fill ground --offline --bulk bulk --grid climate [--rounded <round 300 file>[,<file>]] [--ultramafic-cover scripts/ground/ultramafic-cover.txt] [--withheld-table scripts/ground/withheld-table.tsv] [--tally <file>] [--keys <file>] (no --walk, no --upload, no --offline-ask)'); process.exit(2); }
     if (dryRun && (!offline || !bulkDir || upload || args.includes('--walk'))) { console.error('--dry-run derives as the walk does and writes nothing: run it as npm run dossier -- --dry-run --offline --bulk bulk [--grid climate] [--keys <file>] [--shapes-before <file>] (no --walk, no --upload)'); process.exit(2); }
@@ -3807,8 +3853,10 @@ async function main() {
   // written only where a page's ecoregions are derived, so a run with no grid leaves none (r86r: a dry run writes nothing
   // but its own lists). A dry run sends nothing: --offline-ask is refused with it, above.
   if (dryRun && !derivedFill) rmSync('dry-run-ecoregions.jsonl', { force: true });
+  if (notesFile) console.log(`  notes: ${notesFile.out.size} records whose notes say the plant was planted or tended left out (word list ${notesFile.list}; ${notesPath}, sha256 ${notesFile.sha256})`);
   if (ecoFill) console.log(`  --fill ecoregions: each page derived as the dry run derives it (nothing sent, no cache written); its tally (${climateEcoMap}) written only where the derived climate's cells, records and typical cell are the page's`);
   const ecoCounts = ecoFillCounts();
+  const notesCounts = notesFillCounts();
   // Round 301: the maps' readers, from bulk\data1 (or --ground <dir>); the records with rounded coordinates, from round
   // 300's file. Without that file the rock maps are not read (their pages are "not asked" for them): the soil, read at the
   // cells, needs no record's own point.
@@ -3864,15 +3912,23 @@ async function main() {
     trace?.('begin');
     const rangeAudit = beforeRegions ? { regions: beforeRegions, tally: tallyInto(tally) } : undefined;
     let r;
+    // Round 349's fill: the same page derived without the notes file, where the file takes a record from it.
+    let without: Awaited<ReturnType<typeof buildDossier>> | undefined;
     try {
         const prevTaxon = offline && j.key ? readPrev(j.key) : null;
         if (j.kew) {
           // Round seventy-nine: from Kew's file, by its plant_name_id (`build-kew.ts`); GBIF's records are not asked.
           // Round seventy-nine (the owner's decision on K's offer): the records under the keys Kew's synonymy gives it.
-          r = await buildKewDossier(kewSpecies.get(j.kew)!, { ...(ground ? { ground: ground.sink } : {}), fetcher: j.fetcher, builtBy: 'node', quick, skip, held, sharedBefore: sharedOf(readKewPrev(`k${j.kew}` as PageId)), heldElsewhere: heldFor(j), kewInfra, extraKeys: kewExtra.get(`k${j.kew}`), noKey: kewNoKey.has(`k${j.kew}`) ? { line: kewNoKey.get(`k${j.kew}`)!, pageOf: idOfGbif } : undefined, climate, places, regions, defaults, genera: kewGenera, kewSameType: kewSameTypeOf?.(j.kew), ...(rangeAudit ? { rangeAudit } : {}) });
+          const kew = j.kew;
+          const viaKew = (notes?: NotesFile) => buildKewDossier(kewSpecies.get(kew)!, { ...(notes ? { notes } : {}), ...(ground ? { ground: ground.sink } : {}), fetcher: j.fetcher, builtBy: 'node', quick, skip, held, sharedBefore: sharedOf(readKewPrev(`k${j.kew}` as PageId)), heldElsewhere: heldFor(j), kewInfra, extraKeys: kewExtra.get(`k${j.kew}`), noKey: kewNoKey.has(`k${j.kew}`) ? { line: kewNoKey.get(`k${j.kew}`)!, pageOf: idOfGbif } : undefined, climate, places, regions, defaults, genera: kewGenera, kewSameType: kewSameTypeOf?.(kew), ...(rangeAudit ? { rangeAudit } : {}) });
+          r = await viaKew(notesFile);
+          // Round 349's fill: a page the rule takes a record from is derived again without it, to be checked against the page on disk.
+          if (notesFill && r.ok && notesLeftOut(r.dossier.upstream['gbif.occurrences']?.detail)) without = await viaKew();
         } else if (offline && !prevTaxon) {
-          return { r: undefined, tally, ms: Date.now() - t0, note: `✗ ${j.name}: no previous dossier to carry the name from; build it online first` };
-        } else r = await buildDossier(j.key ?? j.name, {
+          return { r: undefined, without: undefined, tally, ms: Date.now() - t0, note: `✗ ${j.name}: no previous dossier to carry the name from; build it online first` };
+        } else {
+          const viaGbif = (notes?: NotesFile) => buildDossier(j.key ?? j.name, {
+          ...(notes ? { notes } : {}),
           ...(ground ? { ground: ground.sink } : {}),
           fetcher: j.fetcher,
           builtBy: 'node',
@@ -3909,14 +3965,17 @@ async function main() {
           // And, failing those, by Kew's identifiers for the names Kew holds with its entry's type (round eighty-five, H).
           kewSameType: kewSameTypeOf
         });
+          r = await viaGbif(notesFile);
+          if (notesFill && r.ok && notesLeftOut(r.dossier.upstream['gbif.occurrences']?.detail)) without = await viaGbif();
+        }
     } catch (e) {
       const issues = (e as { issues?: Array<{ path?: Array<{ key: unknown }>; message: string }> }).issues;
       const where = issues?.map((i) => (i.path ?? []).map((p) => String(p.key)).join('.') + ': ' + i.message).join('; ');
-      return { r: undefined, tally, ms: Date.now() - t0, note: `✗ ${j.name}: build crashed — ${where ?? (e instanceof Error ? e.message : String(e))}` };
+      return { r: undefined, without: undefined, tally, ms: Date.now() - t0, note: `✗ ${j.name}: build crashed — ${where ?? (e instanceof Error ? e.message : String(e))}` };
     }
     trace?.('end');
     // The page's own time, from its derivation's start to its end (with pages derived at once, not the wait for its turn).
-    return { r, tally, ms: Date.now() - t0, note: undefined as string | undefined };
+    return { r, without, tally, ms: Date.now() - t0, note: undefined as string | undefined };
   };
   const ahead = new Map<number, ReturnType<typeof derive> | null>();
   let started = 0;
@@ -4088,6 +4147,16 @@ async function main() {
       built++;
       continue;
     }
+    // Round 349: as round 283's fill, against the page on disk; the derivation without the notes file came with the job.
+    if (notesFill) {
+      notesCounts.read++;
+      const f = prevFile && prevPath === path ? notesFillOf(JSON.parse(readFileSync(path, 'utf8')) as typeof d, d, got.without?.ok ? got.without.dossier : undefined) : { why: 'not derived' as const };
+      notesCounts[f.why]++;
+      if ('page' in f && f.page) writeAtomic(path, JSON.stringify(f.page));
+      say(`${f.why === 'written' || f.why === 'said' || f.why === 'not checked' ? '✓' : '·'} ${d.name.scientific} [${d.key}]: ${f.why}`);
+      built++;
+      continue;
+    }
     if (ecoFill) {
       ecoCounts.read++;
       const f = prevFile && prevPath === path ? ecoregionFillOf(JSON.parse(readFileSync(path, 'utf8')) as typeof d, d.climate) : { why: 'no climate' as const };
@@ -4170,6 +4239,14 @@ async function main() {
     console.log(`\n${ground.end()}`);
     // The coordinator, 17 December: the fill's memory at its peak (round 300's 20 million records are held as numbers).
     console.log(`  --fill ground: peak memory ${(process.resourceUsage().maxRSS / 1024).toFixed(0)} MB (resident)`);
+    if (answerStats) console.log(answerLine(answerStats));
+    if (offlineStats) for (const l of offlineWords(offlineStats)) console.log(`  ${l}`);
+    sayUnreadable();
+    return;
+  }
+  // Round 349: the fill's line, and no dry-run list (the trial of 20 December wrote an empty dry-run-ranges.txt before this return).
+  if (notesFill) {
+    console.log(`\n${notesFillLine(notesCounts, notesFile?.sha256 ?? '')}`);
     if (answerStats) console.log(answerLine(answerStats));
     if (offlineStats) for (const l of offlineWords(offlineStats)) console.log(`  ${l}`);
     sayUnreadable();

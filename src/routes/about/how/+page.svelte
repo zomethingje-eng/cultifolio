@@ -12,6 +12,7 @@
   import { revealHash, printOpens } from '$lib/ui/about-fold';
   import DeskOpen from '$lib/ui/DeskOpen.svelte';
   import Coverage from '$lib/ui/Coverage.svelte';
+  import { NOTES_FILE_SHA256, NOTES_FILE_RECORDS, NOTES_FILE_DAY, NOTES_DOWNLOADS } from '$lib/dossier/notes-left-out';
   // The counts of the reference the site serves now, read once the page runs; until then, and offline, those of a named day.
   let live = $state<Counts | null>(null);
   onMount(() => {
@@ -725,7 +726,9 @@
     <li>GBIF's search has no order by location. Where it holds more than the pages read, the build also asks for the first 300 inside the box of each of up to five native regions, the largest first, so no region is read only where GBIF's order puts it.</li>
     <li>It drops living specimens (something somebody planted), and records marked introduced or managed.</li>
     <li>It drops every record within 1&nbsp;km of a botanic garden, arboretum, herbarium or zoo on Wikidata's list of them (CC0). Such a record is most often a planted plant, or a sheet placed at the herbarium that keeps it. A wild plant within that kilometre is left out with them, and counted.</li>
-    <li id="records-unseen">The tests leave out a garden plant its source marks, and cannot see one it does not.</li>
+    <!-- Round 349 (the owner's D165): the notes rule, with the fixed file it reads, named by its sha256 (notes-left-out.ts). -->
+    <li id="notes-planted">It drops every record whose own notes say the plant was planted or tended: its habitat notes, remarks or field notes, read by a fixed list of 21 words and phrases in six languages, such as "cultivated", "planted", "in cultivation", "potted", "greenhouse" and "nursery". A note that says only where a plant grew or how it got there (a garden, a roadside, a field, an escape) keeps its record. The list was read once, on {NOTES_FILE_DAY}, over the two GBIF downloads the site reads (<a href="https://doi.org/{NOTES_DOWNLOADS[0]}">{NOTES_DOWNLOADS[0]}</a> and <a href="https://doi.org/{NOTES_DOWNLOADS[1]}">{NOTES_DOWNLOADS[1]}</a>), into one file of {NOTES_FILE_RECORDS.toLocaleString('en-GB')} records that every build reads: sha256 <code>{NOTES_FILE_SHA256}</code>. A record GBIF's search gave a page, and neither download held, was not checked for such notes, and the page says how many.</li>
+    <li id="records-unseen">The tests leave out a garden plant that its source marks or its notes name, and cannot see one that neither does.</li>
   </ul>
   </details>
   <h3 id="default-points">Default points</h3>
