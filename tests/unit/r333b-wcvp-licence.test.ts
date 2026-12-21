@@ -47,7 +47,7 @@ describe('r333b: Kew\'s licence, as the file read states it', () => {
   it('each species list file\'s Kew line names the site\'s licence for the checklist (GBIF\'s line keeps its own)', () => {
     // The three lines were edited by hand in round 333 to what scripts/select-species.ts now writes; a list written by
     // an older script, or a constant changed without the lists, fails here.
-    for (const f of ['scripts/species-list.txt', 'scripts/species-new-r85.txt', 'scripts/species-queue.txt']) {
+    for (const f of ['scripts/species-list.txt', 'scripts/species-new-r85.txt', 'scripts/species-queue.txt', 'scripts/species-queue-second.txt']) {
       const head = readFileSync(f, 'utf8').split('\n').filter((l) => l.startsWith('# Source: '));
       const kew = head.filter((l) => l.startsWith('# Source: Kew, World Checklist of Vascular Plants'));
       expect(kew, f).toHaveLength(1);

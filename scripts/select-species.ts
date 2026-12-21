@@ -38,7 +38,7 @@ import { writeAtomic } from './write-atomic';
 import { gbifLiving, inatCaptive, cacheDays, datasetFacetUrl, inatPageUrl, speciesFacetUrl, type Cache, type LivingDataset } from './select-species-sources';
 import {
   DATASET_RULE, MIN_RECORDS, REFUSALS, backboneLine, backboneHigher, backboneTaxa, classifyDataset, collectorSpecies, deviationsOf, formatSpeciesList, gbifKeyFor, kewLoader,
-  matchInat, matchStrict, referenceSpecies, select, heldThroughRange, REASON_REFERENCE, queueOf, formatQueue, ADDED_FILE, QUEUED, type ReferencePage, words, type BackboneName, type DatasetFacts, type DatasetVerdict, type FrameworkRelationship, type Kew
+  matchInat, matchStrict, referenceSpecies, select, heldThroughRange, REASON_REFERENCE, queueOf, formatQueue, openSpecies, vascularGenera, withAncestry, secondQueueOf, formatSecondQueue, trialOf, SECOND_FILE, SECOND_MIN, SECOND_STOP, type OpenLine, ADDED_FILE, QUEUED, type ReferencePage, words, type BackboneName, type DatasetFacts, type DatasetVerdict, type FrameworkRelationship, type Kew
 } from './select-species-lib';
 
 const args = process.argv.slice(2);
@@ -55,7 +55,8 @@ const referenceDir = arg('--reference', existsSync('static/s/v3/index.json') ? '
 const mergedPath = arg('--merged', 'scripts/merged-pages.txt');
 const offline = args.includes('--offline');
 // Round 110: the queue alone, against the list as it stands; the list and the dataset files are left as they are.
-const queueOnly = args.includes('--queue-only');
+const secondOnly = args.includes('--second'); // round 352: the second queue alone, every other file left as it is
+const queueOnly = args.includes('--queue-only') || secondOnly;
 const log = (s: string) => console.log(s);
 
 /** A large file's lines, streamed: never the whole file in memory. */
@@ -261,6 +262,7 @@ async function main() {
   const written = formatSpeciesList(header, list);
   if (!queueOnly) writeAtomic(out, written);
   const addedText = existsSync(ADDED_FILE) ? readFileSync(ADDED_FILE, 'utf8') : '';
+  const listedLines = [queueOnly ? (before ?? '') : written, addedText].join('\n').split(/\r?\n/).filter((l) => l && !l.startsWith('#')).length;
   const listedIds = new Set([queueOnly ? (before ?? '') : written, addedText].join('\n').split(/\r?\n/).filter((l) => l && !l.startsWith('#')).map((l) => l.split('\t')[0]));
   // A species a page of the reference holds is not queued, whatever id the list gives that page (round 110: Handroanthus
   // impetiginosus, listed by its GBIF key g4092242 and filed as k317146, came first in the first queue).
@@ -268,6 +270,47 @@ async function main() {
   const queued = queueOf(kew, inatBy, gbifBy.counted, listedIds, (r) => gbifKeyFor(r, byWords, kew, taxa));
   const queueHeld = heldThroughRange(queued.map((x) => ({ kewId: x.id, name: x.name, author: x.author, gbifKey: x.gbifKey == null ? null : Number(x.gbifKey) })), pages);
   const queue = queued.filter((x) => !queueHeld.has(x.id));
+  if (secondOnly) {
+    // The second queue (round 352, D184 to D189). The first queue as it is on disk, and as it would be written now, both go first.
+    const openPath = arg('--open', `${bulkDir}/inat-wild.jsonl`);
+    const taken = new Set([...listedIds, ...queued.map((x) => x.id), ...readFileSync(`${outDir}/species-queue.txt`, 'utf8').split(/\r?\n/).filter((l) => l && !l.startsWith('#')).map((l) => l.split('\t')[1])]);
+    const open = new Map<string, number>(), how: Record<string, number> = {}, not: Record<string, number> = {};
+    const vascular = vascularGenera(inat.rows.map((r) => r.taxon));
+    let openDay = '', below = 0, taxaRead = 0;
+    const refusedOpen: string[] = [];
+    for await (const l of lines(openPath)) {
+      if (l.startsWith('{"inatOpenWild"')) { openDay = String((JSON.parse(l) as { day: string }).day); continue; }
+      if (!l.startsWith('{"t"') || /^\{"t":\d+,"n":0,/.test(l)) continue;
+      const o = JSON.parse(l) as OpenLine;
+      const s = openSpecies(o);
+      if (!s) { below++; continue; }
+      taxaRead++;
+      const m = 'refused' in s ? { id: null, refused: s.refused } : matchInat(kew, withAncestry(s.taxon, vascular), deviations);
+      if (m.id !== null && 'n' in s) { open.set(m.id, (open.get(m.id) ?? 0) + s.n); how[m.how] = (how[m.how] ?? 0) + 1; }
+      else if (m.id === null) { not[m.refused] = (not[m.refused] ?? 0) + 1; refusedOpen.push(tsv(o.t, 'taxon' in s ? s.taxon.name : '-', o.n, m.refused)); }
+    }
+    if (!openDay) throw new Error(`${openPath} has no header naming its day`);
+    const all = secondQueueOf(kew, open, inatBy, gbifBy.counted, taken, (r) => gbifKeyFor(r, byWords, kew, taxa));
+    const heldBy = heldThroughRange(all.map((x) => ({ kewId: x.id, name: x.name, author: x.author, gbifKey: x.gbifKey == null ? null : Number(x.gbifKey) })), pages);
+    const second = all.filter((x) => !heldBy.has(x.id));
+    const listNow = listedLines;
+    writeAtomic(SECOND_FILE, formatSecondQueue([
+      `Written by scripts/select-species.ts --second on ${day} (round 352; the owner's plan for ${n(SECOND_STOP)} species).`,
+      `The rule: every species Kew accepts that neither the list, its additions nor the first queue holds, with at least ${SECOND_MIN} open-licence, research-grade observations not marked cultivated in iNaturalist's open data of ${openDay}, of a genus where at least one species has ${MIN_RECORDS} cultivated records or more, counted as the list counts them. A species' subspecies are counted once, in it. Most observed first, then Kew's name. Taken only when the first queue is empty, until the list holds ${n(SECOND_STOP)}.`,
+      `Having no cultivated record counted does not mean that nobody grows the species.`,
+      `Queued: ${n(second.length)} species, ${n(second.filter((x) => x.gbifKey !== null).length)} with a GBIF key.`,
+      `iNaturalist's open data: ${n(taxaRead)} species read (${n(below)} taxa below species rank passed over, their observations being in their species'); ${n(taxaRead - refusedOpen.length)} matched (${fmt(how)}), ${n(refusedOpen.length)} refused (${fmt(not)}): ${cacheDir}/second-refused.tsv.`,
+      `Source: iNaturalist's open data (https://inaturalist-open-data.s3.amazonaws.com/), the files of ${openDay}: observations with at least one photograph under CC0, CC BY or CC BY-SA, counted by scripts/inat-open-load.ts.`,
+      ...header.filter((h) => h.startsWith('Source:') || h.startsWith('Names:') || h.startsWith('The dataset rule:'))
+      // A run from a worktree reads the project's bulk/ by its full path, which is no part of the record.
+    ].map((h) => h.replaceAll(bulkDir, 'bulk')), second, { open: openDay, counts: [inatDays?.last, gbifDays?.last].filter((x): x is string => !!x).sort()[0] ?? day }));
+    writeAtomic(`${cacheDir}/second-refused.tsv`, ['inat_taxon\tname\tobservations\treason', ...refusedOpen].join('\n') + '\n');
+    const trial = trialOf(second);
+    writeAtomic(`${cacheDir}/second-trial-keys.txt`, [`# The trial of ${trial.length}: ten each from the second queue's top, its bottom and three places between (${day}). Built, not published.`, ...trial.map((x) => (x.gbifKey != null ? `${x.gbifKey} ${x.name}` : `k${x.id} -`))].join('\n') + '\n');
+    const first = queued.length, at = (k: number) => second.filter((x) => x.open >= k).length;
+    log(`${SECOND_FILE}: ${n(second.length)} species (3 observations or more: ${n(at(3))}; 10: ${n(at(10))}; 24: ${n(at(24))}). The list holds ${n(listNow)}, the first queue ${n(first)}: ${n(listNow + first + second.length)} in all, the stop ${n(SECOND_STOP)}. Refused: ${fmt(not)}.`);
+    return;
+  }
   const queueFile = `${outDir}/species-queue.txt`;
   const two = queue.filter((x) => x.inat + x.gbif === 2).length;
   const three = queue.filter((x) => x.inat + x.gbif >= MIN_RECORDS).length;

@@ -307,7 +307,7 @@ import { cultigenOf } from '../src/lib/core/cultigen';
 import { wcvpRow } from '../src/lib/dossier/bulk';
 import { downloadDay } from '../src/lib/dossier/bulk';
 import { outsideLog } from '../src/lib/dossier/range-via';
-import { isSpeciesList, parseSpeciesList, jobsFromList, downloadKeysOf, heldThroughRange, growList, ADDED_FILE, type ListEntry } from './select-species-lib';
+import { isSpeciesList, parseSpeciesList, jobsFromList, downloadKeysOf, heldThroughRange, growList, ADDED_FILE, SECOND_FILE, type ListEntry } from './select-species-lib';
 import { buildKewDossier, kewInatTaxon, fillKewWhy, type KewSpecies } from '../src/lib/dossier/build-kew';
 import { canonicalOfKew } from '../src/lib/dossier/kew-rows';
 import { loadKewSpecies } from './kew-species-load';
@@ -3218,25 +3218,31 @@ function writeIndexFromDisk(): void {
  * for the build after it (`dossier --keys grow-keys.txt --grid climate --bulk bulk --skip inat`). A species is built when a
  * page on disk has its page id, or its GBIF key. With nothing to build, grow-keys.txt is removed, so the plan's
  * `if-exists grow-keys.txt` build is passed by.
+ *
+ * `--second-queue` (round 352): when the first queue runs out, the day is made up from scripts/species-queue-second.txt,
+ * until the list holds 100,000. Without the flag the second queue is never read, whether or not it is there.
  */
 function growStep(): void {
   const n = Number(args[args.indexOf('--grow') + 1]);
   if (!Number.isInteger(n) || n < 0) { console.error('--grow takes the number of species to build: --grow 1000'); process.exitCode = 2; return; }
   const listFile = 'scripts/species-list.txt', queueFile = 'scripts/species-queue.txt', out = 'grow-keys.txt';
   if (!existsSync(queueFile)) { console.error(`--grow reads ${queueFile}, which scripts/select-species.ts writes beside the list: run it first`); process.exitCode = 2; return; }
+  const useSecond = args.includes('--second-queue');
+  if (useSecond && !existsSync(SECOND_FILE)) { console.error(`--second-queue reads ${SECOND_FILE}, which scripts/select-species.ts --second writes: run it first`); process.exitCode = 2; return; }
+  const second = useSecond ? readFileSync(SECOND_FILE, 'utf8') : null;
   const dir = `${outDir}/s/v${DOSSIER_V}`;
   const ids = new Set(existsSync(dir) ? readdirSync(dir).filter((f) => DOSSIER_FILE.test(f)).map((f) => f.slice(0, -5)) : []);
   let idx: Array<{ gbif?: number }> = [];
   try { idx = JSON.parse(readFileSync(`${dir}/index.json`, 'utf8')); } catch { /* no index yet: the files alone */ }
   const gbifs = new Set(idx.flatMap((e) => (e.gbif != null ? [e.gbif] : [])));
   const built = (e: ListEntry) => ids.has(e.pageId) || (e.gbifKey != null && (gbifs.has(e.gbifKey) || ids.has(`g${e.gbifKey}`)));
-  const g = growList(readFileSync(listFile, 'utf8'), existsSync(ADDED_FILE) ? readFileSync(ADDED_FILE, 'utf8') : null, readFileSync(queueFile, 'utf8'), built, n, today());
+  const g = growList(readFileSync(listFile, 'utf8'), existsSync(ADDED_FILE) ? readFileSync(ADDED_FILE, 'utf8') : null, readFileSync(queueFile, 'utf8'), built, n, today(), second);
   if (g.added.length) writeAtomic(ADDED_FILE, g.addedText);
   const total = g.toBuild;
   if (total) writeAtomic(out, g.growText);
   else if (existsSync(out)) unlinkSync(out);
   const ends = g.added.length ? ` (the queue's ranks ${g.added[0].rank} to ${g.added[g.added.length - 1].rank}, ${g.added[0].reason} to ${g.added[g.added.length - 1].reason})` : '';
-  console.log(`grow: ${g.added.length} species added to ${ADDED_FILE} from ${queueFile}${ends}; ${g.carried} listed before with no page yet, ${g.added.length - (total - g.carried)} of the added with a page already; ${total} to build${total ? ` → ${out}` : ', nothing to build'}; ${g.left} left in the queue.`);
+  console.log(`grow: ${g.added.length} species added to ${ADDED_FILE} from ${queueFile}${ends}; ${g.carried} listed before with no page yet, ${g.added.length - (total - g.carried)} of the added with a page already; ${total} to build${total ? ` → ${out}` : ', nothing to build'}; ${g.left} left in the queue.${second ? ` From the second queue: ${g.second}.` : ''}`);
 }
 
 async function main() {

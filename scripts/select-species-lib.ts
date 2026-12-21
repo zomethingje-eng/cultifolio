@@ -706,16 +706,99 @@ export function formatQueue(header: string[], q: Queued[]): string {
   return [QUEUE_MAGIC, ...header.map((h) => `# ${h}`), `# ${QUEUE_COLUMNS.join('\t')}`, ...q.map((s, i) => [i + 1, s.id, clean(s.name), clean(s.author), clean(s.family), `inat ${s.inat} + gbif ${s.gbif}`, s.gbifKey ?? '-'].join('\t'))].join('\n') + '\n';
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// Round 352 (the owner's plan for 100,000 species, D184 to D189): the second queue, species of genera people grow.
+
+/** The first line of scripts/species-queue-second.txt. */
+export const SECOND_MAGIC = '# Cultifolio second species queue, v1';
+export const SECOND_FILE = 'scripts/species-queue-second.txt';
+/** At least this many open-licence, research-grade observations not marked cultivated (iNaturalist's open data). */
+export const SECOND_MIN = 2;
+/** The list stops at this many species by the second rule (the owner, 21 December 2026). */
+export const SECOND_STOP = 100_000;
+
+/** A line of bulk/inat-wild.jsonl (`src/lib/dossier/inat-open.ts`, `wildLines`), as the second queue reads it. */
+export interface OpenLine { t: number; n: number; active?: boolean; results: Array<{ taxon?: { id: number; name: string; rank: string } | null }> }
+/**
+ * The species a line of iNaturalist's open data counts, or null for a line of a rank below it. A species' line counts its
+ * subspecies' and varieties' observations already, and each of those has a line of its own, so only the species' line is
+ * read: read together, an observation of a subspecies counts twice. A line does not name its own taxon; a result
+ * identified to it does. Where every kept observation is identified to a rank below, the line is the species they share,
+ * the first two words of their names (three with a hybrid sign); where they share none, it is refused.
+ */
+export function openSpecies(o: OpenLine): { taxon: InatTaxon; n: number } | { refused: string } | null {
+  const at = { is_active: o.active !== false };
+  const own = o.results.find((r) => r.taxon?.id === o.t)?.taxon;
+  if (own) return own.rank === 'species' || own.rank === 'hybrid' ? { taxon: { id: o.t, name: own.name, rank: own.rank, ...at }, n: o.n } : null;
+  const names = new Set(o.results.flatMap((r) => (r.taxon ? [r.taxon.name.split(' ').slice(0, / × |^× /.test(r.taxon.name) ? 3 : 2).join(' ')] : [])));
+  return names.size === 1 ? { taxon: { id: o.t, name: [...names][0], rank: 'species', ...at }, n: o.n } : { refused: 'its observations are of taxa that share no species name' };
+}
+
+const genusWord = (name: string) => name.replace(/×\s*/g, '').trim().split(' ')[0];
+/**
+ * The genera iNaturalist holds as vascular plants, from its own answers with their ancestry (the cultivated counts'): a
+ * genus counts when every taxon read of it is under Tracheophyta. The open data's lines carry no ancestry, and
+ * `matchInat`'s framework rule holds for vascular plants alone.
+ */
+export function vascularGenera(taxa: Iterable<InatTaxon>): Set<string> {
+  const yes = new Set<string>(), no = new Set<string>();
+  for (const t of taxa) ((t.ancestor_ids ?? []).includes(TRACHEOPHYTA) ? yes : no).add(genusWord(t.name));
+  return new Set([...yes].filter((g) => !no.has(g)));
+}
+/** An open-data species with the ancestry its genus proves, for `matchInat`; as it is where the genus proves none. */
+export const withAncestry = (t: InatTaxon, vascular: ReadonlySet<string>): InatTaxon => (vascular.has(genusWord(t.name)) ? { ...t, ancestor_ids: [TRACHEOPHYTA] } : t);
+
+export interface SecondQueued { id: string; name: string; author: string; family: string; open: number; gbifKey: string | null }
+/**
+ * The second queue: every species Kew accepts that is `taken` by neither the list, its additions, a page nor the first
+ * queue; with `SECOND_MIN` open observations or more; of a genus where at least one species has `MIN_RECORDS` cultivated
+ * records, counted as the list counts them. The most observed first, then Kew's name and plant_name_id.
+ */
+export function secondQueueOf(kew: Kew, open: ReadonlyMap<string, number>, inat: ReadonlyMap<string, number>, gbif: ReadonlyMap<string, number>, taken: ReadonlySet<string>, keyOf: (r: KewRow) => string | null): SecondQueued[] {
+  const accepted = (id: string) => { const r = kew.rows.get(id); return r && r.rank === 'Species' && r.status === 'Accepted' ? r : null; };
+  const grown = new Set<string>();
+  for (const id of new Set([...inat.keys(), ...gbif.keys()])) { const r = accepted(id); if (r && (inat.get(id) ?? 0) + (gbif.get(id) ?? 0) >= MIN_RECORDS) grown.add(r.genus); }
+  const out: SecondQueued[] = [];
+  for (const [id, n] of open) {
+    const r = n >= SECOND_MIN && !taken.has(id) ? accepted(id) : null;
+    if (r && grown.has(r.genus)) out.push({ id, name: r.name, author: r.authors, family: r.family, open: n, gbifKey: keyOf(r) });
+  }
+  return out.sort((a, b) => b.open - a.open || a.name.localeCompare(b.name) || Number(a.id) - Number(b.id));
+}
+/** The days the second queue rests on: the open data's, and the cultivated counts'. */
+export interface SecondDays { open: string; counts: string }
+const SECOND_DAYS = /^# Days: open (\d{4}-\d{2}-\d{2}), counts (\d{4}-\d{2}-\d{2})$/m;
+/**
+ * An added species' reason read back, null for any species not of the second rule: its open observations, the day of the
+ * open data they were counted in and the day of the cultivated counts, as they stood when it was added, whatever the queue
+ * says since.
+ */
+export function secondRuleOf(reason: string): ({ n: number } & SecondDays) | null {
+  const m = /^open (\d+) of (\d{4}-\d{2}-\d{2}), counts of (\d{4}-\d{2}-\d{2});/.exec(reason);
+  return m ? { n: Number(m[1]), open: m[2], counts: m[3] } : null;
+}
+/** The second queue as a file, in the first's form; its reason is "open <observations>", never "inat", which is the count in cultivation. */
+export function formatSecondQueue(header: string[], q: SecondQueued[], days: SecondDays): string {
+  const clean = (s: string) => s.replace(/[\t\r\n]+/g, ' ');
+  return [SECOND_MAGIC, ...header.map((h) => `# ${h}`), `# Days: open ${days.open}, counts ${days.counts}`, `# ${QUEUE_COLUMNS.join('\t')}`, ...q.map((s, i) => [i + 1, s.id, clean(s.name), clean(s.author), clean(s.family), `open ${s.open}`, s.gbifKey ?? '-'].join('\t'))].join('\n') + '\n';
+}
+/** The trial's species: `each` from the queue's top, its bottom and three places evenly between, in the queue's order. */
+export function trialOf<T>(q: readonly T[], each = 10, places = 5): T[] {
+  if (q.length <= each * places) return [...q];
+  return Array.from({ length: places }, (_, p) => Math.round((p * (q.length - each)) / (places - 1))).flatMap((i) => q.slice(i, i + each));
+}
+
 export type QueueEntry = { rank: number; line: string; kewId: string; name: string; reason: string; gbifKey: number | null };
 
-/** The queue read back; throws on a line not of its form. */
-export function parseQueue(text: string): QueueEntry[] {
-  if (!text.startsWith(QUEUE_MAGIC)) throw new Error(`not a species queue: the first line is not "${QUEUE_MAGIC}"`);
+/** The queue read back, the first or (`second`) the second; throws on a line not of its form. */
+export function parseQueue(text: string, second = false): QueueEntry[] {
+  const magic = second ? SECOND_MAGIC : QUEUE_MAGIC, reason = second ? /^open \d+$/ : /^inat \d+ \+ gbif \d+$/;
+  if (!text.startsWith(magic)) throw new Error(`not a species queue: the first line is not "${magic}"`);
   const out: QueueEntry[] = [];
   for (const [i, l] of text.split(/\r?\n/).entries()) {
     if (!l || l.startsWith('#')) continue;
     const c = l.split('\t');
-    if (c.length !== QUEUE_COLUMNS.length || !/^\d+$/.test(c[0]) || !/^\d+$/.test(c[1]) || !/^inat \d+ \+ gbif \d+$/.test(c[5]) || !/^(\d+|-)$/.test(c[6]))
+    if (c.length !== QUEUE_COLUMNS.length || !/^\d+$/.test(c[0]) || !/^\d+$/.test(c[1]) || !reason.test(c[5]) || !/^(\d+|-)$/.test(c[6]))
       throw new Error(`species queue line ${i + 1} is not "${QUEUE_COLUMNS.join(' <tab> ')}": ${l.slice(0, 120)}`);
     out.push({ rank: Number(c[0]), line: c.slice(1).join('\t'), kewId: c[1], name: c[2], reason: c[5], gbifKey: c[6] === '-' ? null : Number(c[6]) });
   }
@@ -736,10 +819,13 @@ export const ADDED_HEADER = [
  * under another id, or merged away), then the queue's next species not listed, so that together they come to `n` (none
  * from the queue when the list's unbuilt alone reach it). The new ones are appended to the additions (`addedText`, begun
  * with its header when there is none yet), each with its counts and "queued, added <day>".
+ *
+ * `secondText` (round 352): the second queue, taken from only when the first has fewer waiting than the day needs, and
+ * only until the list holds `SECOND_STOP` species.
  */
-export function growList(listText: string, addedText: string | null, queueText: string, built: (e: ListEntry) => boolean, n: number, day: string): {
+export function growList(listText: string, addedText: string | null, queueText: string, built: (e: ListEntry) => boolean, n: number, day: string, secondText: string | null = null): {
   /** `growText`: the --keys file of the species to build. */
-  addedText: string; growText: string; carried: number; added: QueueEntry[]; toBuild: number; left: number;
+  addedText: string; growText: string; carried: number; added: QueueEntry[]; second: number; toBuild: number; left: number;
 } {
   const made = parseSpeciesList(listText);
   const before = addedText ? parseSpeciesList(addedText) : [];
@@ -751,13 +837,22 @@ export function growList(listText: string, addedText: string | null, queueText: 
   const listed = new Set(list.flatMap((e) => (e.kewId ? [e.kewId] : [])));
   const unbuilt = list.filter((e) => !built(e) && e.reason !== REASON_REFERENCE && !e.reason.endsWith(`; ${REASON_REFERENCE}`));
   const waiting = queue.filter((q) => !listed.has(q.kewId));
-  const added = waiting.slice(0, Math.max(0, n - unbuilt.length));
-  const lines = added.map((q) => {
+  const need = Math.max(0, n - unbuilt.length);
+  const first = waiting.slice(0, need);
+  const firstIds = new Set(queue.map((q) => q.kewId));
+  const after = secondText ? parseQueue(secondText, true).filter((q) => !listed.has(q.kewId) && !firstIds.has(q.kewId)) : [];
+  const second = after.slice(0, Math.max(0, Math.min(need - first.length, SECOND_STOP - list.length - first.length)));
+  const added = [...first, ...second];
+  const days = secondText ? SECOND_DAYS.exec(secondText) : null;
+  if (second.length && !days) throw new Error(`${SECOND_FILE} does not say the days of its counts ("# Days: open <day>, counts <day>")`);
+  const lines = added.map((q, i) => {
     const c = q.line.split('\t');
-    c[4] = `${q.reason}; ${QUEUED} ${day}`;
+    c[4] = `${q.reason}${i >= first.length ? ` of ${days![1]}, counts of ${days![2]}` : ''}; ${QUEUED} ${day}`;
     return c.join('\t');
   });
-  const base = addedText ?? formatSpeciesList(ADDED_HEADER, []);
+  const begun = addedText ?? formatSpeciesList(ADDED_HEADER, []);
+  // Said once, where the second rule's first species join.
+  const base = second.length && !begun.includes(SECOND_FILE) ? `${begun.endsWith('\n') ? begun : `${begun}\n`}# From here also ${SECOND_FILE} (round 352): reason "open <observations> of <day>, counts of <day>": iNaturalist's open-licence, research-grade observations not marked cultivated in its open data of that day; no cultivated record in the counts of the other.\n` : begun;
   const out = (base.endsWith('\n') ? base : `${base}\n`) + lines.map((l) => `${l}\n`).join('');
   // A --keys file (not a species list: a list given to the build is held to the GBIF download, which was not asked for
   // these): "<GBIF key> <name>", or "k<plant_name_id> -" for a species with no GBIF key, built from Kew's file by its id.
@@ -769,5 +864,5 @@ export function growList(listText: string, addedText: string | null, queueText: 
     ...unbuilt.map((e) => keyLine(e.gbifKey, e.kewId, e.name)),
     ...fresh.map((q) => keyLine(q.gbifKey, q.kewId, q.name))
   ].join('\n') + '\n';
-  return { addedText: out, growText, carried: unbuilt.length, added, toBuild: unbuilt.length + fresh.length, left: waiting.length - added.length };
+  return { addedText: out, growText, carried: unbuilt.length, added, second: second.length, toBuild: unbuilt.length + fresh.length, left: waiting.length - first.length };
 }
