@@ -5,6 +5,7 @@
  *    that lacks either.
  * 2. /views states the number of species /random draws from: the same list, counted.
  * 3. An index written before the column: drawn from whole, and /views gives no pool (the page then says the whole count).
+ *    The case is a daily run's index put back under the live code (reviewer reply 71): both still agree.
  * 4. The front page's starter tiles take only a species with a counted observation in cultivation, even where a door has
  *    fewer than its seven.
  *
@@ -46,9 +47,20 @@ describe('r351c: the species at random, and the starter tiles', () => {
     expect(r.pool).toBe(POOL.length);
     expect(r.total).toBe(5);
   });
-  it('3: a table written before the column has no pool', () => {
+  it('3: an index put back, with no such column: every species is drawn, /views gives the whole count, and the page words follow', async () => {
     const { ph: _ph, ...old } = browseTableOf(INDEX);
     expect(randomPool(old)).toBeNull();
+    const load = await import('$lib/browse/load.server');
+    const spy = vi.spyOn(load, 'browseOf').mockResolvedValue((await import('$lib/browse/engine')).prepared(old));
+    try {
+      const { GET } = await import('../../src/routes/random/+server');
+      const seen = new Set<string>();
+      for (let k = 0; k < 200; k++) seen.add((await GET(ev('/random'))).headers.get('location')!);
+      expect([...seen].sort()).toEqual(INDEX.map((x) => `/species/${x.slug}`).sort());
+      const r = (await (await import('../../src/routes/views/+page.server')).load(ev('/views'))) as { pool: number | null; total: number };
+      expect(r.pool).toBeNull();
+      expect(r.total).toBe(seen.size);
+    } finally { spy.mockRestore(); }
   });
   it('4: no starter tile without a counted observation in cultivation', () => {
     expect(startersOf(INDEX).find((d) => d.label === 'Cacti')!.picks.map((p) => p.name)).toEqual(['Mammillaria nullius', 'Mammillaria una']);

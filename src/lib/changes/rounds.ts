@@ -113,12 +113,10 @@ export const ROUNDS: readonly Round[] = [
   {
     n: 351,
     date: '2026-12-21',
-    reader: 'A species at random opens a page with a photograph and a habitat climate, and a half-typed name lists the most grown species first.',
+    reader: 'A species at random now always opens one with a photograph and a habitat climate.',
     lines: [
-      'A species at random is drawn from the species that have a photograph and a habitat climate; before, about one draw in three opened a page without one of them.',
-      'With a genus and the start of a second word typed, the search lists the species that fit by how much growers grow them, most first, then by name.',
-      "The front page's few to start with are species with at least one observation in cultivation counted.",
-      "The about pages say when a national checklist's range is read, and when no checklist is asked."
+      'A species at random now always opens one with a photograph and a habitat climate.',
+      'Search for a genus and the start of a second word, and the most grown species come first.'
     ]
   },
   {

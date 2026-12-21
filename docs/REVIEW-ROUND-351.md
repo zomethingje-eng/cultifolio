@@ -1,6 +1,6 @@
 # Round 351: a name's national checklists, asked and empty, are said as asked
 
-The coordinator's round of 21 December 2026, on round-351 from 0cf57ee5. Six commits, one push, one gate.
+The coordinator's round of 21 December 2026, on round-351 from 0cf57ee5. Seven commits, one push, one gate.
 
 ## 1. The record says the checklists were asked (D119, rule 2)
 
@@ -63,8 +63,14 @@ Written for the second growth rule (the plan for 100,000 species), and moved her
 **"A species at random"** draws from the species with a photograph and a habitat climate (`randomPool` in
 src/lib/browse/table.ts, over a new column of the browse table, `ph`). /views counts the same list. On corpus
 e9625b4a45f0353d the pool is 49,595 of 73,372: 42,708 with a cultivated count and 6,887 without. No species of the second
-rule exists yet. An index written before the column is drawn from whole, and /views then says the whole count; the deploy
-follows the index and upload that write it, so /about/how is not served over the old draw.
+rule exists yet. An index written before the column is drawn from whole; the deploy follows the index and
+upload that write it.
+
+**If the daily run's index is put back under the live code** (reply 71): it holds no column, so /random opens any species
+and /views says "any of the 73,372, each as likely as the next", as both did before this round. The two never disagree,
+since /views counts the list the draw uses. /about/how says what the draw does then too. The search order needs nothing
+of the new index, and the starter tiles are the put-back index's own (none without a count on corpus e9625b4a45f0353d).
+Test r351c 3.
 
 **Search.** A genus typed whole with a second word begun lists the species that fit by cultivated count, most first, then
 by name (`collect` in src/lib/core/search.ts). "crassula c" matched every Crassula, since "c" begins the genus too: the
