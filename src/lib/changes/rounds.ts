@@ -111,6 +111,16 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 349,
+    date: '2026-12-21',
+    reader: 'A record whose own notes say the plant was planted or tended no longer counts as a wild one, and the species page says how many were left out.',
+    lines: [
+      'A record whose own habitat notes, remarks or field notes say the plant was planted or tended is left out of the map, the habitat climate and the counts; the words are read by a fixed list.',
+      'The line under the records map says how many records in range were left out for this; where records were not checked for such notes, it says so.',
+      "The records read through GBIF's search are cited by a new GBIF derived dataset, registered on 21 December 2026: 4,871 datasets, 4,316,640 records."
+    ]
+  },
+  {
     n: 345,
     date: '2026-12-20',
     reader: 'In Safari on a computer, the front page now appears at once instead of waiting for its photographs to arrive.',

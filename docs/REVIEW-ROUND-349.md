@@ -217,3 +217,22 @@ search alone ("Its records from GBIF's search were not checked for such notes.")
 - 3,710 pages served by GBIF's search with no kept answer are not filled offline (above).
 - The trial ended through the dry run's summary and wrote an empty `dry-run-ranges.txt`; the fill now ends with its own
   line, as round 283's does.
+
+## The GBIF derived dataset registered again (21 December; its own commit, D126)
+
+The owner registered the derived dataset again on 21 December 2026: DOI 10.15468/dd.fs86cd. The list is
+derived-dataset-2026-12-21.csv, from `--list-derived` over the live pages after round 349b, at 11:50 UTC:
+- 4,316,640 in-range records read through GBIF's search API;
+- 24,009 of 73,372 pages, from 4,871 datasets;
+- 1,294 pages built before round eighty-seven hold no count, so they are not in it, as the command says.
+
+The coordinator read it back from GBIF's API the same day: 4,871 datasets, registration date 2026-12-21, source URL
+https://cultifolio.com/. The file's rows sum to the same 4,871 datasets and 4,316,640 records.
+
+What changed, as round 227 did it:
+- `GBIF_DERIVED_DOI` and `GBIF_DERIVED` (citation, counts and day) in src/routes/about/data/reference.ts, so /about/data links and cites the new DOI with its counts.
+- /changes has round 349's entry, its last line saying so.
+- The earlier DOIs (dd.pmx97y, dd.wewc53) stay GBIF's records of their lists.
+
+Tests: r87p-data, r196a and the spec r87p-pages read the new DOI, citation and counts; r87p-changes holds the entry;
+r217a is unchanged. The four unit files passed 54 of 54.

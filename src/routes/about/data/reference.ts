@@ -29,8 +29,15 @@
  * from 4,377 datasets; 736 pages derived before round eighty-seven hold no count and are not in it, said by the command).
  * Read back from GBIF's API the same day (https://api.gbif.org/v1/derivedDataset/10.15468/dd.wewc53): 4,377 datasets,
  * registration date 2026-12-06, source URL https://cultifolio.com. The 14 November DOI stays GBIF's record of that list.
+ *
+ * Round 349: registered again by the owner on 21 December 2026, the list having grown to 73,372 species, from
+ * derived-dataset-2026-12-21.csv (`--list-derived` over the live pages after round 349b, at 11:50 UTC: 4,316,640 in-range
+ * records on 24,009 pages from 4,871 datasets; 1,294 pages derived before round eighty-seven hold no count and are not in
+ * it, said by the command). Read back from GBIF's API the same day (https://api.gbif.org/v1/derivedDataset/10.15468/
+ * dd.fs86cd): 4,871 datasets, registration date 2026-12-21, source URL https://cultifolio.com/. The earlier DOIs stay
+ * GBIF's records of their lists.
  */
-export const GBIF_DERIVED_DOI: string | null = '10.15468/dd.wewc53';
+export const GBIF_DERIVED_DOI: string | null = '10.15468/dd.fs86cd';
 
 /**
  * GBIF's citation of the derived dataset, as its API gives it (`citation`), so the page credits it as GBIF asks; and how
@@ -45,7 +52,7 @@ export const GBIF_DERIVED_DOI: string | null = '10.15468/dd.wewc53';
  */
 export const DEPOSIT = { doi: '10.5281/zenodo.24952177', every: '10.5281/zenodo.24952176', version: '2026.12', built: '2026-12-07', species: 63372 } as const;
 
-export const GBIF_DERIVED = { citation: 'Derived dataset GBIF.org (6 December 2026) Filtered export of GBIF occurrence data', datasets: 4377, records: 2999104, counted: '2026-12-06' } as const;
+export const GBIF_DERIVED = { citation: 'Derived dataset GBIF.org (21 December 2026) Filtered export of GBIF occurrence data', datasets: 4871, records: 4316640, counted: '2026-12-21' } as const;
 
 /** A DOI as the pages take one: `10.<registrant>/<suffix>`, with or without the resolver's address before it. */
 export const doiOf = (x: string | null | undefined): string | null => {
