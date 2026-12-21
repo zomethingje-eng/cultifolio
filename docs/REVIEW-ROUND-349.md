@@ -298,3 +298,24 @@ The coordinator ran the fill from main 58f9270b (GitHub's gate a strict pass, 18
 **Pictures from cultifolio.com after the fill** (ux-handoff\reports\2026-12-21-r349-c-*.png, at 390 and 1280):
 - Juglans neotropica's line and the sources' clause.
 - /about/data's paragraph on the derived dataset, 10.15468/dd.fs86cd.
+
+## 349d, held: a share in spots on case-4 pages (reviewer reply 67's optional item)
+
+Reply 67 passed case 4 and the derived-dataset paragraph. Nothing is owed. Its one optional item: on a case-4 page, give
+the share in spots where the removed spots are a tenth or more of removed + kept. Removed spots are the in-range spots
+whose every record was left, with no kept record there. The form: "967 of the 1,732 records in range (56%) were left out
+…; 9 more stood at a spot that also holds a kept record".
+
+**The bound** (read only, from the live page files after 349c, 21 December):
+- **Not stored:** the case-4 clause holds the in-range records left (N) and the mixed spots (K); the page holds its kept spots. Nothing holds the removed spots: not the clause, not the page, not the fill's log (which names a page only as "recounted"). Counting them needs the records' places, so a download pass.
+- **The bound itself:** each mixed spot takes at least one left record, so removed spots ≤ N − K, equal only where every other left record stands at a spot of its own.
+- **The count:** pages where (N − K) × 10 ≥ (N − K) + kept number **at most 73 of the 2,492**. Juglans neotropica is among them (at most 967 removed against 765 kept, 56%). Several are just over a tenth at the bound (Agave tequilana 11%, Acacia covenyi 13%) and drop out if two left records share a spot.
+
+**The decision** (the coordinator, 21 December): no round now. A download pass and a fill are not worth a share on at
+most 73 pages, likely fewer. 349d is held, to be built and filled with the next fill that reads the download anyway.
+
+**Its four parts:**
+1. **The clause:** readRecords' tally already counts the removed spots (`outIn`), and the case-4 clause now drops them. It writes them beside N and K.
+2. **The line:** on a case-4 page where removed × 10 ≥ removed + kept, the share in spots, then the records at mixed spots ("…; N more stood at a spot that also holds a kept record"). Below a tenth it stays as now.
+3. **The test:** removed + kept = the page's in-range count before leaving, on case-4 pages too (r349a, against the same records read with no rule).
+4. **The fill:** `--fill notes-left-out` over the 2,492 case-4 pages, in that download pass.
