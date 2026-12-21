@@ -7,7 +7,20 @@
  *   the trail, the search, the places) have the same boxes at the first frame that has a bar (the server's page before it
  *   starts; for the grower's pages, which the device draws, the app's first frame) and at rest, within 1 px; the trail's
  *   text at rest is the page's own.
- * - r331a 4: no layout-shift entry of a plain reload names a node of the bar (Chromium's entries).
+ * - r331a 4: no layout-shift entry of a plain reload names a node of the bar (Chromium's entries), but for the nudge of a
+ *   web font landing after the first layout (round 350, below).
+ * - r331a 4b (round 350): with the fonts held 300 ms, that nudge is seen and told apart, and no other entry names the bar.
+ *
+ * Round 350, r331a 4's flake (GATE-FAILURES: one sighting on 19 December, a second on 21 December; then 5 of 60 in a hunt
+ * at two workers, each trace kept). Every failure named the bar's text, or what stands after it in its row: the main
+ * nav, the add button, "More" and the "/" hint at 1280; the search button at 900 and 390. The pages set their faces with
+ * font-display: swap and metric-matched fallback faces (src/lib/ui/theme.css, rounds 44 to 87): a face that lands after
+ * the first layout, on a cold visit or on a loaded machine (the hunt's /about/corrections answered in 1,992 ms), sets the
+ * same words a few pixels wider or narrower, and the items after them in the bar move. Held 300 ms, the fonts moved the
+ * bar on the first page at 1280 three times in three; not held, never. That nudge is the fallback faces' known residue,
+ * not the trail's fault this test guards, so an entry within a second of a face landing (document.fonts' loadingdone,
+ * either side)
+ * is kept apart and said, and any other entry still fails.
  * - r331a 5: two readers at once, each bar's trail its own (the trail is per request, never the Worker's module state).
  * - r331a 6: at 1280 px, a grower's Sync drawn, the trail draws the page's own name whole beside the search field (160 px at
  *   least), on /compare, a species page and a plant's page; its earlier parts are still the trail a screen reader reads.
@@ -100,31 +113,70 @@ for (const [width, tag] of [[1280, ''], [900, ''], [390, ' @phone']] as const) {
   });
 }
 
-test('r331a 4: a plain reload\'s layout shifts name no node of the bar', chromiumOnly('layout-shift entries with their sources are Chromium\'s'), async ({ page }) => {
-  test.setTimeout(240_000);
-  await grower(page);
+/** Records the bar's layout-shift entries with their times, and the times web fonts landed (round 350). */
+async function watchBar(page: Page) {
   await page.addInitScript(() => {
-    const w = window as unknown as { __r331: string[] };
-    w.__r331 = [];
+    const w = window as unknown as { __r331: { shifts: Array<[number, string]>; fonts: number[] } };
+    w.__r331 = { shifts: [], fonts: [] };
+    document.fonts.addEventListener('loadingdone', () => w.__r331.fonts.push(performance.now()));
     new PerformanceObserver((l) => {
-      for (const e of l.getEntries() as unknown as Array<{ sources?: Array<{ node?: Node | null }>; hadRecentInput: boolean }>) {
+      for (const e of l.getEntries() as unknown as Array<{ sources?: Array<{ node?: Node | null }>; hadRecentInput: boolean; startTime: number }>) {
         if (e.hadRecentInput) continue;
-        for (const s of e.sources ?? []) { const n = s.node; const el = n instanceof Element ? n : n?.parentElement; if (el?.closest('#topbar')) w.__r331.push(el.outerHTML.slice(0, 80)); }
+        for (const s of e.sources ?? []) { const n = s.node; const el = n instanceof Element ? n : n?.parentElement; if (el?.closest('#topbar')) w.__r331.shifts.push([e.startTime, el.outerHTML.slice(0, 80)]); }
       }
     }).observe({ type: 'layout-shift', buffered: true });
   });
-  const found: string[] = [];
+}
+/**
+ * The bar's entries on this page, split (read once the page has settled, so every face's landing is in): those within a
+ * second of a face landing, and the rest. Either side: the face is used as it lands and its loadingdone is dispatched
+ * after (held 300 ms: the entries at 391 ms and 355 ms, loadingdone at 449 ms and 390 ms).
+ */
+async function barShifts(page: Page) {
+  return page.evaluate(() => {
+    const { shifts, fonts } = (window as unknown as { __r331: { shifts: Array<[number, string]>; fonts: number[] } }).__r331;
+    const font: string[] = [], other: string[] = [];
+    for (const [t, html] of shifts) (fonts.some((f) => Math.abs(t - f) <= 1000) ? font : other).push(html);
+    return { font, other };
+  });
+}
+
+test('r331a 4: a plain reload\'s layout shifts name no node of the bar', chromiumOnly('layout-shift entries with their sources are Chromium\'s'), async ({ page }) => {
+  test.setTimeout(240_000);
+  await grower(page);
+  await watchBar(page);
+  const found: string[] = [], fonts: string[] = [];
   for (const width of [1280, 900, 390]) {
     await page.setViewportSize({ width, height: 844 });
     for (const [path, says] of [...FIXED.map((p) => [p, /./] as [string, RegExp]), ...HELD]) {
       await page.goto(path); await ready(page);
       await expect(page.locator('#topbar nav.crumb'), path).toHaveText(says, { timeout: 20_000 });
       await framesSettled(page); // the last frame's shifts reach the observer (no fixed pause: r85q-sleeps)
-      const s = await page.evaluate(() => (window as unknown as { __r331: string[] }).__r331);
-      if (s.length) found.push(`${width} ${path}: ${s.join(' | ')}`);
+      const s = await barShifts(page);
+      if (s.other.length) found.push(`${width} ${path}: ${s.other.join(' | ')}`);
+      if (s.font.length) fonts.push(`${width} ${path}`);
     }
   }
+  if (fonts.length) test.info().annotations.push({ type: 'font nudge', description: fonts.join('; ') });
   expect(found).toEqual([]);
+});
+
+test('r331a 4b: the fonts held 300 ms, their nudge is seen and told apart, and nothing else moves the bar', chromiumOnly('layout-shift entries with their sources are Chromium\'s'), async ({ page }) => {
+  test.setTimeout(120_000);
+  // No grower's state first: a page opened before would put the fonts in the memory cache, where no hold reaches them.
+  await page.route(/\.woff2$/, async (r) => { await new Promise((res) => setTimeout(res, 300)); await r.continue(); });
+  await watchBar(page);
+  await page.setViewportSize({ width: 1280, height: 844 });
+  const fonts: string[] = [], found: string[] = [];
+  for (const path of ['/about/corrections', '/about/how', '/about/posting']) {
+    await page.goto(path); await ready(page);
+    await framesSettled(page);
+    const s = await barShifts(page);
+    if (s.font.length) fonts.push(path);
+    if (s.other.length) found.push(`${path}: ${s.other.join(' | ')}`);
+  }
+  expect(found).toEqual([]);
+  expect(fonts.length, 'the held fonts nudged the bar (round 350: 3 of 3 before the split)').toBeGreaterThan(0);
 });
 
 // The server draws these four (the grower's pages are drawn on the device, where each tab has its own module state).
