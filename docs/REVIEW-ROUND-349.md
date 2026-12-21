@@ -236,3 +236,45 @@ What changed, as round 227 did it:
 
 Tests: r87p-data, r196a and the spec r87p-pages read the new DOI, citation and counts; r87p-changes holds the entry;
 r217a is unchanged. The four unit files passed 54 of 54.
+
+## 349c: the count in the page's units (reviewer reply 66, 21 December)
+
+Reply 66 passed the rule, 349b, Lithospermum and Euphorbia live. It found one fault. Juglans's "976 of its 1,952
+records in range" counted records as read, before records at one spot are merged into one. The rest of the page counts
+after that merge, and after leaving: "765 in range". So 976 + 765 is not 1,952.
+
+**The count, in the page's units.** readRecords now counts the records the notes left as the page counts "in range":
+- **One a spot:** one per three-decimal spot, past the garden and default-point tests. The merge's own choice says which record stands for a spot (open over restricted, then the better placed).
+- **Left only:** a spot whose every record was left counts as left, if the range takes it.
+- **Mixed:** a spot in range that also holds a kept record is still the page's. Its left records cannot be counted in those units.
+
+So, where no spot is mixed, left + kept = the page's in-range count before leaving. r349a checks this against the same
+records read with no rule.
+
+**What a reader sees:**
+- **No mixed spot:** "N of the M records in range (P%) were left out …", where M = N + the page's in-range count. Below a tenth it reads "N records were left out …". Where none in range was left there is no line, since the map lost nothing.
+- **A mixed spot** (reply 66's case 4): the clause, the line and a lost climate's reason count the records as read and say so, with no share: "976 records were left out because their own notes say the plant was planted or tended (…; word list 1.7), counted before records at one spot are merged."
+
+**Which of 1 or 4, from 15 live pages** (the probe of 21 December 11:56 to 12:56 UTC: the new code's fill on copies,
+offline, one download pass; the corpus untouched). All 15 were recounted:
+- **Mixed (case 4), 10 pages:**
+  - Juglans neotropica, 9 mixed spots;
+  - Euphorbia bourgaeana, 1 (its 3 left records lie at spots, one of which also holds a kept record);
+  - Garcinia mangostana 1, Banisteriopsis caapi 8, Cordyline obtecta 2, Lepisanthes amoena 1, Wahlenbergia vernicosa 1, Arachis repens 2, Juglans hindsii 5, Juglans californica 4.
+- **Page units (case 1), 5 pages:**
+  - Crocus flavus, 6 left and 156 kept;
+  - Allium barsczewskii, 17 of the 162 records in range (10%);
+  - Hicksbeachia pilosa, Ixora thwaitesii, Hibiscus waimeae.
+
+The probe's pages were chosen as the largest shares, so mixed pages are likely fewer across the corpus. The fill counts
+them.
+
+**Two smaller changes:**
+- **The fill:** `--fill notes-left-out` takes the clause as now counted, and a lost climate's reason, on a page the rule wrote before, where the derivation's records are the page's ("recounted"). Nothing else on the page changes. It cannot run from the page files and the notes file alone: the notes file holds a record's id and word, no place, and a page file keeps no place for its restricted records. So it needs one pass over the download.
+- **The lower case:** after "No habitat climate can be derived:" the reason keeps its own first letter ("only", as the page file holds it). The Climate section's sentence() had raised it; the strip at the top already kept it. The page changes alone, with no fill.
+
+**Tests:**
+- r349a: the units, a mixed spot (and one outside the range), left + kept = the in-range count before leaving, the recount and its second run.
+- r349b: the line, both cases.
+- r349c 1: the lower case, a mount of the species page; it FAILED on 6729111f.
+- Before the push: house rules and units 849 of 849 (68 files); svelte-check 0 errors; 10 specs in Chromium and phone, 117 passed and 1 flaky (r331a 4, GATE-FAILURES' second sighting, cause not found); r87p-pages, r79k, r82u and the budget specs in WebKit, 66 passed.
