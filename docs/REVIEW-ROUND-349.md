@@ -278,3 +278,23 @@ them.
 - r349b: the line, both cases.
 - r349c 1: the lower case, a mount of the species page; it FAILED on 6729111f.
 - Before the push: house rules and units 849 of 849 (68 files); svelte-check 0 errors; 10 specs in Chromium and phone, 117 passed and 1 flaky (r331a 4, GATE-FAILURES' second sighting, cause not found); r87p-pages, r79k, r82u and the budget specs in WebKit, 66 passed.
+
+### 349c live (21 December, 16:12 UTC)
+
+The coordinator ran the fill from main 58f9270b (GitHub's gate a strict pass, 18 jobs, no retry) with the plan lines of
+2026-12-21-r349c-plan-lines.txt. Corpus e9625b4a45f0353d; the live check 27 of 27; the index's change check MV 0.
+- **The fill** read 15,994 pages: 13,748 recounted, 2,246 already holding the new form, none left.
+- **The count script** (2026-12-21-r349c-count.mjs, read only), over the same pages:
+  - 176 with a share, 6,852 with the count alone and 6,440 with none in range left: these are counted in the page's units;
+  - 2,492 counted before the merge, since a spot of theirs holds both a left and a kept record;
+  - 34 with no range tested;
+  - checks: "units not the page's: 0" (on every page counted in the page's units, the clause's kept is the page's in-range count, so left + kept is the in-range count before leaving) and "old clauses: 0".
+
+**Why 2,246 pages already held the new form.** The clause changes only where two records share a spot.
+- On a page where every in-range record, kept or left, has a spot of its own, the counts are equal both ways: the left counted as records and as spots, and the kept counted as records (round 349's clause) and as spots (now). So the clause the fill derived was the page's own, and the fill left the page as it was ("unchanged", as a second run does).
+- Read back from the fill's own log: of the pages it names as already holding it, all but 33 have as many in-range records as spots (the sum of `admitted` equals `nOpenInRange + nRestrictedInRange`). The 33 hold no range test (no `admitted`); with one more, they are the 34 untested pages, whose clause has no in-range part to change.
+- **The plan's expect:** it put "recounted" at 15,900 or more and did not foresee these. It failed on them, and the coordinator passed it on the count's zeros.
+
+**Pictures from cultifolio.com after the fill** (ux-handoff\reports\2026-12-21-r349-c-*.png, at 390 and 1280):
+- Juglans neotropica's line and the sources' clause.
+- /about/data's paragraph on the derived dataset, 10.15468/dd.fs86cd.
