@@ -319,3 +319,21 @@ most 73 pages, likely fewer. 349d is held, to be built and filled with the next 
 2. **The line:** on a case-4 page where removed × 10 ≥ removed + kept, the share in spots, then the records at mixed spots ("…; N more stood at a spot that also holds a kept record"). Below a tenth it stays as now.
 3. **The test:** removed + kept = the page's in-range count before leaving, on case-4 pages too (r349a, against the same records read with no rule).
 4. **The fill:** `--fill notes-left-out` over the 2,492 case-4 pages, in that download pass.
+
+### 349d closed (21 December): 11 of 2,492, a handful
+
+The owner asked for the exact count. It was made read only (17:10 to 18:09 UTC):
+- **The pass:** one offline pass over the download, through the builder's own `--fill notes-left-out` on copies of the 2,492 case-4 pages. Every page came back "unchanged", so nothing was written.
+- **The print:** a temporary print of readRecords' tally, never committed, gave each page's removed spots.
+
+**11 pages** have removed spots at a tenth or more of removed + kept. The largest is Allium fuscum, 12 removed against 14 kept.
+
+**Juglans neotropica is under a tenth:** its 976 left records stood at 83 spots, 9 of them mixed, so 74 removed against 765 kept (8.8%). The bound's 967 assumed one record a spot.
+
+**Checks, holding on every page:**
+- removed ≤ N − K;
+- removed + kept = the in-range count derived with no notes rule;
+- kept and the clause's N and K are the page's own.
+
+The count file is ux-handoff\reports\2026-12-21-r349-case4-count.md, with the table beside it as
+2026-12-21-r349-case4-count.tsv. By the coordinator's rule (a handful closes it), 349d is closed and will not be built.
