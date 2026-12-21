@@ -807,6 +807,27 @@ export function parseQueue(text: string, second = false): QueueEntry[] {
 
 /** The days' growth (round 110): its own file beside the list, in the list's form. The list as made is never written with it. */
 export const ADDED_FILE = 'scripts/species-added.txt';
+/**
+ * Every species the site has or will have (round 354): the list as made, the days' additions, then what both queues still
+ * wait to add, once each, in the list's form. `scripts/kew-extra-keys.ts` reads it, so a species added after the list was
+ * made has its older-name keys too, and one still queued has them before its page is built.
+ */
+export function everySpecies(listText: string, addedText: string | null, queueText: string | null, secondText: string | null): ListEntry[] {
+  const out = [...parseSpeciesList(listText), ...(addedText ? parseSpeciesList(addedText) : [])];
+  const seen = new Set(out.map((e) => e.pageId));
+  for (const q of [...(queueText ? parseQueue(queueText) : []), ...(secondText ? parseQueue(secondText, true) : [])]) {
+    const pageId = kewPage(q.kewId);
+    if (seen.has(pageId)) continue;
+    seen.add(pageId);
+    const c = q.line.split('\t');
+    out.push({ kewId: q.kewId, pageId, name: q.name, author: c[2], family: c[3], reason: q.reason, gbifKey: q.gbifKey });
+  }
+  return out;
+}
+/** `everySpecies` written as one species list, which is how a GBIF request is asked for all of them at once (`every`, scripts/bulk-fetch.ts). */
+export function everyListText(all: readonly ListEntry[]): string {
+  return [LIST_MAGIC, ...all.map((e) => [e.kewId ?? '-', e.name, e.author, e.family, e.reason, e.gbifKey ?? '-'].join('\t'))].join('\n') + '\n';
+}
 export const ADDED_HEADER = [
   "The days' growth of the species list (round 110, docs/PLAN-110.md): the species of scripts/species-queue.txt that build-dossiers.ts --grow N added, a day at a time, in the queue's order. scripts/species-list.txt is left as made on 19 October 2026; the two files together are the list.",
   `reason: the species' counts in the queue ("inat <observations> + gbif <records>"), then "${QUEUED} <day>".`

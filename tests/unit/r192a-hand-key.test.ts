@@ -83,7 +83,11 @@ describe('r192a 3: what is left out', () => {
   it('only the two names Kew holds as another plant; the fifteen it holds as this one, and the key, read', () => {
     const k = handKeyOf('taraxacum-sect-taraxacum')!;
     const line = readFileSync('scripts/extra-keys-kew-none.txt', 'utf8').split('\n').find((l) => l.startsWith('k2916959\t'))!;
-    expect(line).toContain('Leontodon taraxacum L.');
+    // Until round 354 this line said "other-type", with the usages below. Taraxacum campylodes has had a page since 27
+    // November 2026, and GBIF files Leontodon vulgare Lam. under it, which the rule says first. The hand key is not changed.
+    expect(line).toContain('Leontodon vulgare Lam.');
+    expect(line).toContain('5394016');
+    expect(k.except).not.toContain(5394016);
     // Chondrilla taraxacum, Crepis taraxacum, Leontodon officinalis, Leontodon taraxacum L. and its var. vulgare Benth.:
     // GBIF's keys 5700866, 5394165, 4253295, 8019272, 8053998 (GBIF's API, 4 December 2026), read.
     for (const kept of [5700866, 5394165, 4253295, 8019272, 8053998, 5394163]) expect(k.except).not.toContain(kept);

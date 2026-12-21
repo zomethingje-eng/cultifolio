@@ -4,6 +4,7 @@
  *
  *   npx tsx scripts/bulk-fetch.ts wcvp                    # Kew's checklist → bulk/wcvp_names.csv, bulk/wcvp_distribution.csv
  *   npx tsx scripts/bulk-fetch.ts gbif names.txt          # one GBIF occurrence download for every name → bulk/occurrence.zip
+ *   npx tsx scripts/bulk-fetch.ts gbif every              # the same for every species: the list, its additions and both queues (round 354)
  *   npx tsx scripts/bulk-fetch.ts gbif names.txt --max-records 100000   # species with more records than this are left to the API path (default 100000)
  *   npx tsx scripts/bulk-fetch.ts gbif names.txt --wait   # request and wait for it (usually 5–30 min); without --wait, come back with `gbif-status`
  *   npx tsx scripts/bulk-fetch.ts gbif-status             # poll the pending download and fetch it when ready
@@ -41,11 +42,13 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { makeFetcher } from '../src/lib/dossier/fetch';
 import { matchName, BACKBONE } from '../src/lib/dossier/sources/gbif';
-import { isSpeciesList } from './select-species-lib';
+import { isSpeciesList, everySpecies, everyListText, ADDED_FILE, SECOND_FILE } from './select-species-lib';
 import { listRequest, READ_KEY_FILES } from './read-keys';
 import { dwcaRequest, sqlRequest, mediaRequest, floweringRequest, predicateItems, splitKeys, partsNeeded, countUrl, sizes, PREDICATE_ITEMS_MAX, INAT_DATASET } from './gbif-request-lib';
 
 const DIR = 'bulk';
+/** In place of a file: every species the site has or has queued, in one request (round 354). */
+const EVERY = 'every';
 const WCVP_URL = 'http://sftp.kew.org/pub/data-repositories/WCVP/wcvp.zip';
 const GBIF = 'https://api.gbif.org/v1';
 const args = process.argv.slice(2);
@@ -104,7 +107,8 @@ async function wcvp(): Promise<void> {
 async function keysFor(file: string): Promise<number[]> {
   const cachePath = `${DIR}/keys.json`;
   const cache: Record<string, number | null> = existsSync(cachePath) ? JSON.parse(readFileSync(cachePath, 'utf8')) : {};
-  const text = readFileSync(file, 'utf8');
+  const from = (f: string) => (existsSync(f) ? readFileSync(f, 'utf8') : null);
+  const text = file === EVERY ? everyListText(everySpecies(readFileSync('scripts/species-list.txt', 'utf8'), from(ADDED_FILE), from('scripts/species-queue.txt'), from(SECOND_FILE))) : readFileSync(file, 'utf8');
   if (isSpeciesList(text)) {
     // Round 335 (the reviewer's reply 48): every key a page reads, from the build's own key files, not only Kew's
     // synonymy for the pages with no key: a page's second key left out of the download leaves the page out offline.
@@ -376,7 +380,7 @@ async function getJson<T>(url: string): Promise<T> {
 
 async function main() {
   const num = (flag: string, d?: number) => { const i = args.indexOf(flag); return i >= 0 ? Number(args[i + 1]) : d; };
-  const list = () => { const file = args[1]; if (!file || !existsSync(file)) throw new Error(`usage: ${cmd} <names.txt or scripts/species-list.txt> [--wait] [--dry-run]`); return file; };
+  const list = () => { const file = args[1]; if (!file || (file !== EVERY && !existsSync(file))) throw new Error(`usage: ${cmd} <names.txt, scripts/species-list.txt or every> [--wait] [--dry-run]`); return file; };
   if (cmd === 'wcvp') await wcvp();
   else if (cmd === 'gbif' || cmd === 'gbif-sql' || cmd === 'gbif-media') {
     const route: Route = cmd === 'gbif' ? 'dwca' : cmd === 'gbif-sql' ? 'sql' : 'media';

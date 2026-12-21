@@ -13,7 +13,7 @@ import { KewNamesIndex, type KewRow } from '$dossier/kew-names';
 import { extraKeysFor, formatExtraKeys, parseExtraKeys, byPageId, type Usage, type Backbone } from '$dossier/extra-keys';
 import { buildKewDossier, KEW_KEYS_WORDS, type KewSpecies } from '$dossier/build-kew';
 import { recordsUnchecked, kewKeysSentence, NO_GBIF_WHY } from '../../src/lib/core/no-gbif';
-import { kewDownloadKeysOf, parseSpeciesList, downloadKeysOf } from '../../scripts/select-species-lib';
+import { kewDownloadKeysOf, everySpecies, everyListText, downloadKeysOf } from '../../scripts/select-species-lib';
 import { listRequest } from '../../scripts/read-keys';
 import type { FetchResult, JsonFetcher } from '../../src/lib/dossier/fetch';
 import type { Dossier } from '../../src/lib/dossier/schema';
@@ -56,9 +56,9 @@ describe('the rule, for a page without a GBIF key', () => {
 });
 
 describe('the download asks for them', () => {
-  const list = parseSpeciesList(readFileSync('scripts/species-list.txt', 'utf8'));
+  const list = everySpecies(readFileSync('scripts/species-list.txt', 'utf8'), readFileSync('scripts/species-added.txt', 'utf8'), readFileSync('scripts/species-queue.txt', 'utf8'), readFileSync('scripts/species-queue-second.txt', 'utf8'));
   const kew = parseExtraKeys(readFileSync('scripts/extra-keys-kew.txt', 'utf8'));
-  it('scripts/extra-keys-kew.txt: 1,933 keys on 1,441 of the list\'s 2,354 pages without a GBIF key (round eighty, A: Xanthoceras sorbifolium\'s key refused), none of them a list key', () => {
+  it('scripts/extra-keys-kew.txt: 4,393 keys on 3,453 of the pages without a GBIF key, listed, added or queued (round eighty, A: Xanthoceras sorbifolium\'s key refused), none of them a page\'s own key', () => {
     const keyless = new Set(list.filter((e) => e.gbifKey == null).map((e) => e.pageId as string));
     // Round eighty (X): 11 that a reference page holds through its range left out of the list, none of which read a key;
     // 19 whose key Kew's file reads as another species' name read none now, and no key of Kew's synonymy yet.
@@ -74,21 +74,23 @@ describe('the download asks for them', () => {
     // Round ninety-five (docs/PLAN-95.md, 2 and 3): made again whole and taken whole; k505095's 9592399 applied with the
     // owner's except:3577721 (the list script joins a merge's own exceptions), the build's own merge lines left out by the
     // script. 1,932 keys before; on 7b73054 these FAILED with 1933.
-    expect(keyless.size).toBe(2354);
-    expect(kew.length).toBe(1933);
+    // Round 354 (docs/REVIEW-ROUND-354.md): every species the site has or has queued, not October's list alone; 1,933 keys
+    // on 1,441 pages of 2,354 before; on 5a33184d these FAILED with 4393.
+    expect(keyless.size).toBe(5425);
+    expect(kew.length).toBe(4393);
     expect(kew.every((k) => k.pageId && keyless.has(k.pageId) && k.page === 0)).toBe(true);
-    expect(new Set(kew.map((k) => k.pageId)).size).toBe(1441);
+    expect(new Set(kew.map((k) => k.pageId)).size).toBe(3453);
     const listKeys = new Set(downloadKeysOf(list).keys);
     expect(kew.some((k) => listKeys.has(k.key))).toBe(false);
-    expect(new Set(kew.map((k) => k.key)).size).toBe(1933); // no key read by two pages
+    expect(new Set(kew.map((k) => k.key)).size).toBe(4393); // no key read by two pages
   });
   it('every request\'s keys hold them beside the list\'s, written into keys.json by page id', () => {
     const k = kewDownloadKeysOf(list, kew);
-    expect(k.keys.length).toBe(1933);
-    expect(k.pages).toBe(1441);
+    expect(k.keys.length).toBe(4393);
+    expect(k.pages).toBe(3453);
     expect(Object.keys(k.byName)[0]).toMatch(/^k\d+ by /);
     // Round 335: the request (keysFor's listRequest) asks every key a page reads (r335a), Kew's synonymy's among them.
-    const asked = new Set(listRequest(readFileSync('scripts/species-list.txt', 'utf8')).all);
+    const asked = new Set(listRequest(everyListText(list)).all);
     expect(kew.filter((x) => !asked.has(x.key))).toEqual([]);
     // the build's check of the download counts them, and its wanted keys and its builder take them
     const build = readFileSync('scripts/build-dossiers.ts', 'utf8');

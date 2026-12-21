@@ -15,15 +15,18 @@
  *
  *   npx tsx scripts/kew-extra-keys.ts --bulk bulk --backbone bulk/backbone/simple.txt.gz [--list scripts/species-list.txt]
  *
+ * Without `--list` it reads every species the site has or has queued (round 354): the list, its additions and both queues.
+ * Run it again, and `--infra-from-holder` after it, before a GBIF download is asked for and when the queues are written anew.
+ *
  * Offline: Kew's `wcvp_names.csv` in the bulk folder and GBIF's backbone export (466 MB, read twice, a few minutes). Writes
  * `scripts/extra-keys-kew.txt` (committed; the download and the build read it), `extra-keys-kew-refused.txt`, and (round
  * eighty) `scripts/extra-keys-kew-none.txt` (committed; the build and `--fill kew-why` read it): why each page that reads no
  * key reads none, for its page to say.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { listExtraKeys } from './extra-keys-list';
 import { formatExtraKeys, formatNoKeys, parseMerges, type NoKeyLine } from '../src/lib/dossier/extra-keys';
-import { parseSpeciesList } from './select-species-lib';
+import { parseSpeciesList, everySpecies, ADDED_FILE, SECOND_FILE } from './select-species-lib';
 
 export const KEW_EXTRA_KEYS = 'scripts/extra-keys-kew.txt';
 /** Round eighty (R): why each page that reads no key reads none, for its page to say (the build and `--fill kew-why` read it). */
@@ -31,13 +34,17 @@ export const KEW_NO_KEYS = 'scripts/extra-keys-kew-none.txt';
 
 const args = process.argv.slice(2);
 const arg = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
-const bulk = arg('--bulk'), backbone = arg('--backbone'), listFile = arg('--list') ?? 'scripts/species-list.txt';
+const bulk = arg('--bulk'), backbone = arg('--backbone'), only = arg('--list');
+// Round 354: with no --list, the list, its additions and both queues; with one, that file alone, as before.
+const listFile = only ?? 'scripts/species-list.txt', QUEUE = 'scripts/species-queue.txt';
 if (!bulk || !backbone) { console.error('usage: npx tsx scripts/kew-extra-keys.ts --bulk <dir with wcvp_names.csv> --backbone <simple.txt.gz> [--list scripts/species-list.txt]'); process.exit(2); }
 
-const list = parseSpeciesList(readFileSync(listFile, 'utf8'));
+const text = (f: string) => (existsSync(f) ? readFileSync(f, 'utf8') : null);
+const list = only ? parseSpeciesList(readFileSync(only, 'utf8')) : everySpecies(readFileSync(listFile, 'utf8'), text(ADDED_FILE), text(QUEUE), text(SECOND_FILE));
+const from = only ?? `${listFile}, ${ADDED_FILE}, ${QUEUE} and ${SECOND_FILE}`;
 const keyless = list.filter((e) => e.gbifKey == null && e.kewId);
 const reference = new Set(list.flatMap((e) => (e.gbifKey != null ? [e.gbifKey] : [])));
-console.log(`${listFile}: ${keyless.length} species without a GBIF key; the reference's ${reference.size} GBIF keys are the other pages`);
+console.log(`${from}: ${keyless.length} species without a GBIF key; the reference's ${reference.size} GBIF keys are the other pages`);
 const infra = args.includes('--infra-from-holder');
 // Round ninety-three: with it, a species GBIF holds as a synonym of another page's plant too (`speciesFromHolder`);
 // `--no-species` lists round eighty-six's varieties and subspecies alone, as that round's list was made.
@@ -60,7 +67,7 @@ if (infra) {
     species
       ? "Round eighty-six (review D's D6) and round ninety-three: the keys of varieties and subspecies, and of species GBIF holds as synonyms, that GBIF files under another page's key and Kew's synonymy places, same type, in a page without a GBIF key (scripts/kew-extra-keys.ts --infra-from-holder). Read by the build by default (another file with --infra-keys <file>); the page named in the last but one column leaves their records and photographs out."
       : "Round eighty-six (review D's D6): the keys of varieties and subspecies GBIF files under another page's key that Kew's synonymy places in a page without a GBIF key (scripts/kew-extra-keys.ts --infra-from-holder --no-species). Read by the build by default (another file with --infra-keys <file>); the page named in the last but one column leaves their records and photographs out.",
-    `Made ${new Date().toISOString().slice(0, 10)} from ${listFile} and GBIF's backbone export (${backbone.replace(/^.*[\\/]/, '')}): ${taken.length} keys on ${new Set(taken.map((k) => k.pageId)).size} pages.`,
+    `Made ${new Date().toISOString().slice(0, 10)} from ${from} and GBIF's backbone export (${backbone.replace(/^.*[\\/]/, '')}): ${taken.length} keys on ${new Set(taken.map((k) => k.pageId)).size} pages.`,
     "page id, key, GBIF's name, GBIF's status, Kew's row, Kew's reading, how, -, the keys under it not read (or -), the page key GBIF files it under, the keys under it read with it (or -)"
   ]));
   for (const k of taken) console.log(`  ${nameOf.get((k.pageId ?? '') as never) ?? k.pageId} [${k.pageId}] would read GBIF's key ${k.key}, ${k.label} (Kew: ${k.kewLabel})${k.with?.length ? `, with ${k.with.length} key${k.with.length === 1 ? '' : 's'} under it` : ''}${k.except?.length ? `, not ${k.except.length} under it (${k.except.join(', ')})` : ''}; ${byKeyName.get(k.from!) ?? `the page of key ${k.from}`} would leave them out`);
@@ -71,7 +78,7 @@ const pages = new Set(r.keys.map((k) => k.pageId));
 const day = /wcvp_names\.csv of (\d{4}-\d{2}-\d{2})/.exec(readFileSync(listFile, 'utf8'))?.[1] ?? 'a day not known';
 writeFileSync(KEW_EXTRA_KEYS, formatExtraKeys(r.keys, [
   "The GBIF keys whose records the species list's species without a GBIF key read (round seventy-nine; the owner's decision on K's offer, 2026-10-20). scripts/kew-extra-keys.ts says the rule: round seventy-three's (src/lib/dossier/extra-keys.ts), Kew's synonymy read, never a name matched.",
-  `Made ${new Date().toISOString().slice(0, 10)} by scripts/kew-extra-keys.ts from ${listFile} (Kew's file of ${day}) and GBIF's backbone export (${backbone.replace(/^.*[\\/]/, '')}): ${r.keys.length} keys on ${pages.size} of the ${keyless.length} pages without a GBIF key.`,
+  `Made ${new Date().toISOString().slice(0, 10)} by scripts/kew-extra-keys.ts from ${from} (Kew's file of ${day}) and GBIF's backbone export (${backbone.replace(/^.*[\\/]/, '')}): ${r.keys.length} keys on ${pages.size} of the ${keyless.length} pages without a GBIF key.`,
   "page id, key, GBIF's name, GBIF's status, Kew's row (plant_name_id), Kew's reading, how, - , the keys under it not read (or -)"
 ]));
 // Round eighty (R): the pages that read no key, each with why, the pages GBIF files their names under named as the list names them.
@@ -82,7 +89,7 @@ for (const x of none) kinds.set(x.kind, (kinds.get(x.kind) ?? 0) + 1);
 const kindWords = [...kinds].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} ${k}`).join(', ');
 writeFileSync(KEW_NO_KEYS, formatNoKeys(none, [
   "Why each of the species list's species without a GBIF key that reads no key (scripts/extra-keys-kew.txt) reads none (round eighty, R): what GBIF's backbone holds of the names Kew's file gives it, by the same rule (noKeyFor, src/lib/dossier/extra-keys.ts). The build and --fill kew-why write it into the page (occurrences.unread), which says it.",
-  `Made ${new Date().toISOString().slice(0, 10)} by scripts/kew-extra-keys.ts from ${listFile} (Kew's file of ${day}) and GBIF's backbone export (${backbone.replace(/^.*[\\/]/, '')}): ${none.length} pages, ${kindWords}.`,
+  `Made ${new Date().toISOString().slice(0, 10)} by scripts/kew-extra-keys.ts from ${from} (Kew's file of ${day}) and GBIF's backbone export (${backbone.replace(/^.*[\\/]/, '')}): ${none.length} pages, ${kindWords}.`,
   "page id, why (lumped: GBIF files the names under another page of the reference; other-type; pro-parte; other-author; none: no usage of any name; other), and as JSON: Kew's names counted, GBIF's names of the usages, the pages GBIF files them under (key, the names, the page's name, whether Kew accepts it)"
 ]));
 writeFileSync('extra-keys-kew-refused.txt', r.refused.map((x) => `${x.pageId ?? x.page}\t${x.key}\t${x.label}\t${x.why}`).join('\n') + '\n');

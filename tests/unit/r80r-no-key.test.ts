@@ -18,7 +18,7 @@ import { extraKeysFor, noKeyFor, formatNoKeys, parseNoKeys, parseExtraKeys, type
 import { buildKewDossier, unreadOf, fillKewWhy, type KewSpecies } from '$dossier/build-kew';
 import { noKeyWhy, uncheckedWhy, uncheckedSentence, recordsUnchecked, NO_GBIF_WHY, NO_GBIF_CLIMATE } from '../../src/lib/core/no-gbif';
 import { parseDossier, type Dossier } from '../../src/lib/dossier/schema';
-import { parseSpeciesList } from '../../scripts/select-species-lib';
+import { everySpecies } from '../../scripts/select-species-lib';
 import type { FetchResult, JsonFetcher } from '../../src/lib/dossier/fetch';
 
 const K = (id: string, name: string, authors: string, status: string, accepted: string, homotypic = false): KewRow => ({ id, name, authors, status, rank: 'Species', accepted, parent: '', powo: '', ...(homotypic ? { homotypic: true } : {}) });
@@ -89,15 +89,17 @@ describe('the words, and the file', () => {
   // (docs/PLAN-94.md): the list made again whole; the 12 read keys now, and k2808164 (Ferocactus hamatacanthus) reads its
   // merge's key (scripts/merged-pages.txt, which the build adds itself) and round 86's: 912 of the 913 apart from it; on
   // 62e9343 this FAILED with 912.
-  it('scripts/extra-keys-kew-none.txt: 912 of the 913 that read no key, each once, none of them a page that reads keys', () => {
-    const list = parseSpeciesList(readFileSync('scripts/species-list.txt', 'utf8'));
+  it('scripts/extra-keys-kew-none.txt: 1,971 of the 1,972 that read no key, each once, none of them a page that reads keys', () => {
+    // Round 354 (docs/REVIEW-ROUND-354.md): every species the site has or has queued, not October's list alone; 912 of 913
+    // before; on 5a33184d this FAILED with 1971.
+    const list = everySpecies(readFileSync('scripts/species-list.txt', 'utf8'), readFileSync('scripts/species-added.txt', 'utf8'), readFileSync('scripts/species-queue.txt', 'utf8'), readFileSync('scripts/species-queue-second.txt', 'utf8'));
     const keyless = new Set(list.filter((e) => e.gbifKey == null).map((e) => e.pageId as string));
     const keyed = new Set(parseExtraKeys(readFileSync('scripts/extra-keys-kew.txt', 'utf8')).map((k) => k.pageId));
     const text = readFileSync('scripts/extra-keys-kew-none.txt', 'utf8');
     const none = parseNoKeys(text);
-    expect(none.size).toBe(912);
+    expect(none.size).toBe(1971);
     expect([...none.keys()].every((id) => keyless.has(id) && !keyed.has(id))).toBe(true);
-    expect(keyless.size - keyed.size).toBe(913);
+    expect(keyless.size - keyed.size).toBe(1972);
     const later = [...keyless].filter((id) => !keyed.has(id) && !none.has(id));
     expect(later).toEqual(['k2808164']);
     expect(readFileSync('scripts/merged-pages.txt', 'utf8')).toMatch(/^7281739\tk2808164\t/m);
@@ -108,7 +110,7 @@ describe('the words, and the file', () => {
     for (const l of none.values()) kinds.set(l.kind, (kinds.get(l.kind) ?? 0) + 1);
     // Round ninety-three: the 10 that read a key now, by the name in another gender, were 1 lumped, 5 none, 3 other-type
     // and 1 other-author (657, 210, 46 and 9 before). Round ninety-four: k2808164, lumped, reads its merge's key.
-    expect(Object.fromEntries(kinds)).toEqual({ lumped: 655, none: 205, 'other-type': 43, 'other-author': 8, other: 1 });
+    expect(Object.fromEntries(kinds)).toEqual({ lumped: 1370, none: 489, 'other-type': 93, 'other-author': 14, other: 3, 'pro-parte': 2 });
     // every page GBIF files a lumped page's names under is a page of the list, named as the list names it
     const listKeys = new Set(list.flatMap((e) => (e.gbifKey != null ? [e.gbifKey] : [])));
     const lumps = [...none.values()].filter((l) => l.kind === 'lumped');
