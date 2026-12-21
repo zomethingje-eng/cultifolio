@@ -723,7 +723,14 @@ export const Dossier = v.object({
    */
   infra: v.optional(v.object({ file: v.optional(v.string()), of: v.array(v.object({ row: v.string(), name: v.string(), authors: v.optional(v.string()), area: v.optional(v.string()) })) })),
   /** Round 278: `TypeSpecimen` above. */
-  type: v.optional(TypeSpecimen)
+  type: v.optional(TypeSpecimen),
+  /**
+   * Round 353: a species the list took by its second rule (`scripts/species-queue-second.txt`): `n`, iNaturalist's
+   * open-licence, research-grade observations of it not marked cultivated in the open data of the day `open`, and `counts`,
+   * the day of the cultivated counts that held none of it. Written by the build from the list's additions. Absent: every
+   * other species.
+   */
+  listed: v.optional(v.object({ n: v.number(), open: v.string(), counts: v.string() }))
 });
 
 export type Dossier = v.InferOutput<typeof Dossier>;

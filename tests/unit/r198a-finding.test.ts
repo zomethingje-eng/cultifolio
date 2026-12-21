@@ -23,7 +23,7 @@ import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { sectionOf } from '$lib/ui/section';
 import { ABOUT_PAGES, MORE_ABOUT, ALL_ABOUT_HREF } from '$lib/ui/about-pages';
-import { SITE_SENTENCE, SITE_SHORT, SITE_TITLE } from '$lib/ui/site-words';
+import { SITE_SENTENCE, SITE_REACH, SITE_SHORT, SITE_TITLE } from '$lib/ui/site-words';
 
 const read = (f: string) => readFileSync(f, 'utf8');
 const plain = (h: string) => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
@@ -144,8 +144,8 @@ describe('r198a 4: redirects, no renames', () => {
 describe('r198a 5: one sentence, one short form', () => {
   it('the two', () => {
     expect(SITE_SENTENCE).toBe('A plant species reference in which every figure says where it came from, a private record of your own plants, and what growers share of how they grow.');
-    expect(SITE_SHORT).toBe('A reference for the plants people grow, with a private plant record.');
-    expect(SITE_TITLE).toBe('Cultifolio: a reference for the plants people grow, with a private plant record');
+    expect(SITE_SHORT).toBe('A reference for the plants people grow and their wild relatives, with a private plant record.');
+    expect(SITE_TITLE).toBe('Cultifolio: a reference for the plants people grow and their wild relatives, with a private plant record');
   });
   it('/about and the README say the sentence', () => {
     expect(read('src/routes/about/+page.svelte')).toContain('sub={SITE_SENTENCE}');
@@ -155,8 +155,8 @@ describe('r198a 5: one sentence, one short form', () => {
     const home = read('src/routes/+page.svelte');
     expect(home).toContain('<title>{SITE_TITLE}</title>');
     expect(home).toContain('<meta property="og:title" content={SITE_TITLE} />');
-    expect(home).toContain('const homeDesc = $derived(`${SITE_SHORT.slice(0, -1)}: ${fmtN(data.total)} species');
-    const desc = `${SITE_SHORT.slice(0, -1)}: 99,999 species, sourced habitat climate for 99,999. Your records, encrypted before sync.`;
+    expect(home).toContain('const homeDesc = $derived(`${SITE_REACH}: ${fmtN(data.total)} species');
+    const desc = `${SITE_REACH}: 100,000 species, sourced habitat climate for 100,000. Your records, encrypted before sync.`;
     expect(desc.length).toBeLessThan(160);
     expect(JSON.parse(read('static/app/manifest.webmanifest')).description).toBe(SITE_SHORT);
     expect(read('src/routes/+layout.svelte')).toContain('<p class="made">{SITE_SHORT} Every figure names its source');

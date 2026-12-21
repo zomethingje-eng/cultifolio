@@ -10,6 +10,7 @@
   import AboutNav from '../AboutNav.svelte';
   import { COUNTS_ON, liveCounts, countText, type Counts } from '$lib/ui/about-counts';
   import { revealHash, printOpens } from '$lib/ui/about-fold';
+  import { SECOND_SINCE, dayInWords } from '$lib/ui/second-since';
   import DeskOpen from '$lib/ui/DeskOpen.svelte';
   import Coverage from '$lib/ui/Coverage.svelte';
   import { NOTES_FILE_SHA256, NOTES_FILE_RECORDS, NOTES_FILE_DAY, NOTES_DOWNLOADS } from '$lib/dossier/notes-left-out';
@@ -549,7 +550,7 @@
   <!-- ─────────────────────────── The species list ─────────────────────────── -->
   <section aria-labelledby="list">
   <h2 id="list">Which species are here</h2>
-  <p class="sum">The list of species was derived by rule, not chosen by hand. It holds every species with at least three records of cultivated plants and every species of 173 collector genera, and grows each day by the next with fewer, most records first. A species that is not here says nothing about the plant, only about the list.</p>
+  <p class="sum">The list of species was derived by rule, not chosen by hand. It holds every species with at least three records of cultivated plants and every species of 173 collector genera, and grows {#if SECOND_SINCE}by those with fewer, most records first. Since {dayInWords(SECOND_SINCE)}, when none of those is waiting, it also takes other species of the genera people grow, where iNaturalist holds at least two open-licence, research-grade observations not marked cultivated, most observed first.{:else}each day by the next with fewer, most records first.{/if} A species that is not here says nothing about the plant, only about the list.</p>
   <details class="full in-full"><summary>The rules in full<span class="sr">: which species are here</span></summary>
   <ul class="rules">
     <li>The list is <a href="https://github.com/zomethingje-eng/cultifolio/blob/main/scripts/species-list.txt">the species list</a> in the source code, made by rule on 19 October 2026 and added to since only by the rules below.</li>
@@ -557,6 +558,7 @@
     <li>It holds every species Kew accepts of 173 collector genera taken whole: the cacti, the mesembs, the stapeliads and caudiciforms, the winter-growing bulbs and their like, less their hybrids, in <a href="https://github.com/zomethingje-eng/cultifolio/blob/main/scripts/specialist-genera.txt">the list of collector genera</a>.</li>
     <li>It keeps every species that was already in the reference, so that no page falls out; 26 species are here for that reason alone.</li>
     <li id="queue">It grows each day from <a href="https://github.com/zomethingje-eng/cultifolio/blob/main/scripts/species-queue.txt">the queue</a>: every other species Kew accepts with a record of cultivated plants, counted the same way. The queue is ranked by those records, then by iNaturalist's observations among them, then by name. Its head is the species whose records reached three after the list was made. Each day's run adds the next species to <a href="https://github.com/zomethingje-eng/cultifolio/blob/main/scripts/species-added.txt">the list's additions</a> and builds their pages. Each one's line there says its counts and the day it was added.</li>
+    {#if SECOND_SINCE}<li id="second">When none of those is waiting, it takes from <a href="https://github.com/zomethingje-eng/cultifolio/blob/main/scripts/species-queue-second.txt">a second queue</a>, by a second rule. Kew accepts the species, and neither the list nor the first queue holds it. iNaturalist's open data holds at least two open-licence, research-grade observations of it not marked cultivated. Its genus has at least one species with three or more records of cultivated plants. Its name is matched by the rule below. The most observed come first, then by name, and the list stops at 100,000 species. These are the front page's "wild relatives": of the same genus as a plant people grow, and nothing more. That the list counted no cultivated record of a species does not mean that nobody grows it, and its page says which rule brought it, in its record of sources.</li>{/if}
     <li>A new page is built without asking iNaturalist, which allows 4,000 requests a day. Its row for iNaturalist says it was not asked until that day's fill reads it.</li>
     <li>A species Kew accepts that GBIF folds into a variety or a synonym of another page's species gets a page of its own when growers name it. Echinopsis pachanoi, San Pedro, is one.</li>
     <li>Each page is the species of the Kew entry it cites, or of its name where Kew holds that name for one species alone. Pages whose names Kew's checklist does not place keep GBIF's key.</li>

@@ -15,7 +15,7 @@ import { ready } from './helpers/smoke';
 
 test.use({ serviceWorkers: 'block' });
 // Round 198 (the review hand-off's 72.13): the first words are the site's short form ($lib/ui/site-words).
-const LINE = 'A reference for the plants people grow, with a private plant record. Every figure names its source and the day it was read. No text about a species is generated.';
+const LINE = 'A reference for the plants people grow and their wild relatives, with a private plant record. Every figure names its source and the day it was read. No text about a species is generated.';
 
 test('r155a 1: the row is the places and Add (Growers and Compare among them at 1,280, round 273); About, Labels and Settings are in More at every width', async ({ page }) => {
   for (const w of [1280, 390]) {

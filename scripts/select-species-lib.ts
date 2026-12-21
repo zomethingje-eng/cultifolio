@@ -777,6 +777,13 @@ export function secondRuleOf(reason: string): ({ n: number } & SecondDays) | nul
   const m = /^open (\d+) of (\d{4}-\d{2}-\d{2}), counts of (\d{4}-\d{2}-\d{2});/.exec(reason);
   return m ? { n: Number(m[1]), open: m[2], counts: m[3] } : null;
 }
+/**
+ * The second rule's species in the additions (`ADDED_FILE`), for the page's own line (`listed` in its dossier): by page id, and
+ * by `g<GBIF key>`, the id a build by GBIF key files a new page under until `--index` gives it its own.
+ */
+export function secondRulePages(addedText: string): Map<string, { n: number } & SecondDays> {
+  return new Map(parseSpeciesList(addedText).flatMap((e) => { const s = secondRuleOf(e.reason); return s ? [[e.pageId as string, s] as const, ...(e.gbifKey != null ? [[`g${e.gbifKey}`, s] as const] : [])] : []; }));
+}
 /** The second queue as a file, in the first's form; its reason is "open <observations>", never "inat", which is the count in cultivation. */
 export function formatSecondQueue(header: string[], q: SecondQueued[], days: SecondDays): string {
   const clean = (s: string) => s.replace(/[\t\r\n]+/g, ' ');

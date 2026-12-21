@@ -95,7 +95,7 @@ describe('round seventy-four: the site speaks to every home grower, not to cactu
   it('the files a reader meets outside the pages say the same: the link preview, its image, the manifest, the app shell', () => {
     for (const [name, text] of [['OG_ALT', OG_ALT], ['scripts/dev/og.html', readFileSync('scripts/dev/og.html', 'utf8')], ['static/app/manifest.webmanifest', readFileSync('static/app/manifest.webmanifest', 'utf8')], ['src/app.html', readFileSync('src/app.html', 'utf8')]] as const) expect(text.match(KIND), name).toBeNull();
     // Round ninety-one: the card in the site's look, its words checked against /about (docs/REVIEW-ROUND-91.md).
-    expect(OG_ALT).toContain('A reference for the plants people grow. More than 69,000 species, every figure with its source.');
+    expect(OG_ALT).toContain('A reference for the plants people grow and their wild relatives. More than 73,000 species, every figure with its source.');
   });
   it('the README is for anyone who grows plants at home; succulents are named only as one end of that range', () => {
     const readme = readFileSync('README.md', 'utf8');
@@ -104,7 +104,7 @@ describe('round seventy-four: the site speaks to every home grower, not to cactu
   });
   it('the front page says what it is for every grower, with the live count, and the welcome says spaces', () => {
     const home = readFileSync('src/routes/+page.svelte', 'utf8');
-    expect(home).toContain('<li>A reference for the plants people grow, {fmtN(data.total)} species so far, each with its habitat climate where its records allow one.</li>');
+    expect(home).toContain('<li>{SITE_REACH}, {fmtN(data.total)} species so far, each with its habitat climate where its records allow one.</li>');
     // Round eighty-two (the second review's 7): its first sentence says both halves, the record's list after it.
     expect(home).toContain("<span class=\"wlead\"><b>A reference to {fmtN(data.total)} species, every figure sourced, and a record of your own plants, kept on this device.</b></span>");
     expect(home).toContain("<b>Keep your plants' record on this device:</b> watering read against each species' habitat season, spaces, seed batches");

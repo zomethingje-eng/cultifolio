@@ -24,7 +24,7 @@
   import RefPhotoOffer from '$lib/ui/RefPhotoOffer.svelte';
   import { failedBeforeHydration } from '$lib/ui/ref/failed';
   import { tileCredit, OG_ALT } from '$lib/ui/ref/head';
-  import { SITE_SHORT, SITE_TITLE, SEARCH_PLACEHOLDER } from '$lib/ui/site-words';
+  import { SITE_TITLE, SEARCH_PLACEHOLDER } from '$lib/ui/site-words';
   import { limitSentence, searchedSentence, narrowSentence, countSentence, moreOf, regionSentence, olderNameOf, homonymOf, mergedOf, mergedSentence, gbifNameWords, isGbifName, SEARCH_PAGE, SEARCH_MORE, type SearchedAnswer } from '$lib/ui/ref/searched';
   import { plantHref } from '$lib/db/links';
   import { site } from '$lib/ui/site.svelte';
@@ -818,7 +818,7 @@
    * the owner's decision): the site is for the plants people grow, indoors, on a patio or in a greenhouse.
    */
   // Round 198 (the review hand-off's 72.13): the site's short form, then the index's two counts; under 160 characters at 99,999 species.
-  const homeDesc = $derived(`${SITE_SHORT.slice(0, -1)}: ${fmtN(data.total)} species, sourced habitat climate for ${fmtN(data.withClimate)}. Your records, encrypted before sync.`);
+  const homeDesc = $derived(`${SITE_REACH}: ${fmtN(data.total)} species, sourced habitat climate for ${fmtN(data.withClimate)}. Your records, encrypted before sync.`);
   // A visitor: no plants on this device (until the collection has opened, the server's catalogue stands as the visitor's page).
   const visitor = $derived(!collection.ready || (!hasMine && !collection.accessions.length));
   /** The welcome line is drawn: a visitor's page, not dismissed, no search typed. */
@@ -1223,7 +1223,7 @@
            with the count the coordinator asked for, in place of round sixty-one's one count per screen, visitor 22). -->
       <!-- On a phone this line alone is the introduction, so the
            search, the grouping and a whole catalogue row fit above the tab bar (round sixty-two; outside review A10, B1). -->
-      <li>A reference for the plants people grow, {fmtN(data.total)} species so far, each with its habitat climate where its records allow one.</li>
+      <li>{SITE_REACH}, {fmtN(data.total)} species so far, each with its habitat climate where its records allow one.</li>
       <!-- Precise, and said first: the templates were written once, and nothing is written for one species (round sixty-one; visitor 11). -->
       <li>Every figure names its source. Nothing about a species is written per page by a person or by AI, apart from credited quotations (<a href="/about/how#written">how</a>).</li>
       <li>Your plants stay on your device unless you turn on sync. Free and <a href="/about#source">open source</a>, with no account.</li>

@@ -1,11 +1,12 @@
 <script lang="ts">
   /** The front page's first lines (round 360): the headline and what a look-up shows. The search box follows it. */
+  import { SITE_REACH } from '$lib/ui/site-words';
   import type { Snippet } from 'svelte';
   let { nights, children }: { nights: number; children?: Snippet } = $props();
 </script>
 
 <section class="frontpitch" aria-labelledby="front-h">
-  <p class="sechead frontkick">A reference for the plants people grow</p>
+  <p class="sechead frontkick">{SITE_REACH}</p>
   <!-- Round 271 (UX-5 part 3, items 1 to 3; the owner's ruling): the three parts of the site, the second in green. Where a
        species has no native range or is a cultigen its page says so; the owner does not count this headline as a break of rule 5. -->
   <h1 id="front-h"><span>Where each plant grows wild.</span> <span class="hg">How others grow it.</span> <span>A record of your own.</span></h1>

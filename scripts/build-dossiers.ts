@@ -307,7 +307,7 @@ import { cultigenOf } from '../src/lib/core/cultigen';
 import { wcvpRow } from '../src/lib/dossier/bulk';
 import { downloadDay } from '../src/lib/dossier/bulk';
 import { outsideLog } from '../src/lib/dossier/range-via';
-import { isSpeciesList, parseSpeciesList, jobsFromList, downloadKeysOf, heldThroughRange, growList, ADDED_FILE, SECOND_FILE, type ListEntry } from './select-species-lib';
+import { isSpeciesList, parseSpeciesList, jobsFromList, downloadKeysOf, heldThroughRange, growList, secondRulePages, ADDED_FILE, SECOND_FILE, type ListEntry } from './select-species-lib';
 import { buildKewDossier, kewInatTaxon, fillKewWhy, type KewSpecies } from '../src/lib/dossier/build-kew';
 import { canonicalOfKew } from '../src/lib/dossier/kew-rows';
 import { loadKewSpecies } from './kew-species-load';
@@ -2835,6 +2835,7 @@ function sheetBuckets(index: IndexEntry[], idxDir: string, count: number, aliase
  * Each species' count of iNaturalist's observations marked captive or cultivated, from `scripts/species-list.txt` ("inat
  * N", by Kew's plant_name_id, the page id without its k): the strip's rule and the index's `grown` (round eighty-five).
  */
+let secondPages: ReturnType<typeof secondRulePages> | null = null;
 function grownCounts(listFiles = ['scripts/species-list.txt', ADDED_FILE]): Map<string, number> {
   const species = new Map<string, number>();
   // Round 110: the list as made, and the days' growth beside it.
@@ -4255,6 +4256,10 @@ async function main() {
     // pages with a loss now are held, with the build before (`dropsAsWritten`, below).
     if (prevFile) { const lost = dropsBetween(prevFile, d, held); if (lost.length) pendingDrops.push({ key: d.key, ...(d.ids.gbif != null ? { gbif: d.ids.gbif } : {}), name: d.name.scientific, prev: prevFile, lines: lost }); }
     instEffect.add(d, prevFile);
+    // Which rule brought the species, where it was the list's second (round 353): the page says so in its record of sources.
+    secondPages ??= fixtures || !existsSync(ADDED_FILE) ? new Map() : secondRulePages(readFileSync(ADDED_FILE, 'utf8'));
+    const second = secondPages.get(d.key);
+    if (second) d.listed = second; else delete d.listed;
     // The habitat's hardiness and Köppen class, from the climate this page is written with (round eighty-seven; `habitat-figures.ts`).
     deriveFigures(d);
     figuresTally.add(d);
