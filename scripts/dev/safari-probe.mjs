@@ -26,6 +26,7 @@ const SITE = arg('--site', 'http://127.0.0.1:4173');
 const DRIVER = arg('--driver', 'http://127.0.0.1:4444');
 const PF = process.argv.includes('--pf');
 const HOST = 'img.cultifolio.com';
+import { openSummary } from './safari-probe-words.mjs';
 const out = (s = '') => process.stdout.write(`${s}\n`);
 // The probe's readings are taken at wall-clock times from the page's start: the waits are the measure's own clock.
 let strategyNoted = false;
@@ -152,18 +153,37 @@ const PLANT = `const done = arguments[arguments.length - 1];
     meta.delete('fold'); meta.put(gen, 'foldGen');
     tx.oncomplete = () => { d.close(); done('written'); }; tx.onerror = () => done('failed: ' + tx.error);
   })();`;
+// Round 350: every page refuses to be framed (hooks.server.ts: X-Frame-Options DENY and CSP frame-ancestors 'none'), so
+// round 328's frame never loaded /growers, and each of the ten came back null after 20 s, printed as nothing (the run of
+// 20 December: "none read"). A window it opens is not a frame: the same origin, so the opener reads the window's own
+// clock, from the window's start to html[data-collection=open], every 2 ms, as the frame was read. A blocked pop-up or a
+// window not open in 20 s answers why, never a bare null.
 const OPEN = `const done = arguments[arguments.length - 1];
-  const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:0;top:0;width:1280px;height:900px;border:0';
-  document.body.append(f);
   const t = Date.now();
+  let w = null; try { w = window.open('/growers', 'r350growers', 'width=1280,height=900'); } catch (e) { /* refused */ }
+  if (!w) return done({ none: 'the window was not opened (a pop-up blocked)' });
   const look = () => {
-    let doc = null; try { doc = f.contentDocument; } catch (e) { /* not yet ours */ }
-    if (doc && doc.URL.includes('/growers') && doc.documentElement.dataset.collection === 'open') { const ms = f.contentWindow.performance.now(); f.remove(); return done(Math.round(ms)); }
-    if (Date.now() - t > 20000) { f.remove(); return done(null); }
+    let doc = null; try { doc = w.document; } catch (e) { /* not yet ours */ }
+    if (doc && doc.URL.includes('/growers') && doc.documentElement.dataset.collection === 'open') { const ms = w.performance.now(); w.close(); return done({ ms: Math.round(ms), how: 'a window' }); }
+    if (Date.now() - t > 20000) { const why = doc ? 'at ' + doc.URL.replace(location.origin, '') + ', ' + doc.readyState + ', the collection ' + (doc.documentElement.dataset.collection || 'not open') : 'no document'; w.close(); return done({ none: 'not open in 20 s (' + why + ')' }); }
     setTimeout(look, 2);
   };
-  f.src = '/growers'; look();`;
-
+  look();`;
+/** Where a pop-up is blocked: the top window moves to /growers, read between two polls of its own clock (each a command's round trip apart). */
+async function openByPolling(id) {
+  await run(id, "location.assign('/growers'); return 1");
+  const t = Date.now();
+  let before = null;
+  while (Date.now() - t < 20000) {
+    const r = await timed(() => run(id, "return [location.pathname, document.documentElement.dataset.collection || '', Math.round(performance.now())]"));
+    if (r.ok && r.value[0] === '/growers') {
+      if (r.value[1] === 'open') { await wd('POST', `/session/${id}/url`, { url: `${SITE}/about` }); return { ms: r.value[2], after: before, how: 'polled' }; }
+      before = r.value[2];
+    }
+  }
+  await wd('POST', `/session/${id}/url`, { url: `${SITE}/about` });
+  return { none: `not open in 20 s, polled (last read at ${before ?? 'none'} ms)` };
+}
 // Round 328's run of 19 December: "404 no such window" at the first script, after the stalled hold had hung Safari's driver
 // for minutes. So /growers now runs first, on a fresh Safari, with the normal load strategy (navigate answers at the load
 // event, so no script runs on a document being replaced); the window is made current before the first script; and each
@@ -185,7 +205,12 @@ async function growers(say) {
     const hint = await timed(() => run(id, "return localStorage.getItem('cultifolio.growingN')"));
     await step('navigate to /about', () => wd('POST', `/session/${id}/url`, { url: `${SITE}/about` }));
     const times = [];
-    for (let i = 0; i < 10; i++) { const r = await timed(() => runAsync(id, OPEN)); times.push(r.ok ? r.value : `error: ${r.error}`); }
+    for (let i = 0; i < 10; i++) {
+      const r = await timed(() => runAsync(id, OPEN));
+      // A blocked pop-up: the top window instead, polled (round 350).
+      const v = r.ok && r.value?.none?.startsWith('the window was not opened') ? await timed(() => openByPolling(id)) : r;
+      times.push(v.ok ? v.value : `error: ${v.error}`);
+    }
     return { put: put.ok ? put.value : put.error, hint: hint.ok ? hint.value : hint.error, times };
   } finally {
     await end(id);
@@ -210,10 +235,8 @@ try {
   const g = await timed(() => growers(out));
   if (!g.ok) out(`- the probe failed: ${g.error}`);
   else {
-    const ms = g.value.times.filter((t) => typeof t === 'number');
     out(`- the plant written: ${g.value.put}; the device's count (cultifolio.growingN): ${g.value.hint}`);
-    out(`- the ten, in ms: ${g.value.times.join(', ')}`);
-    out(`- the slowest: ${ms.length ? Math.max(...ms) : 'none read'} ms; over the 1,000 ms ceiling: ${ms.filter((t) => t > 1000).length}`);
+    for (const l of openSummary(g.value.times)) out(l);
   }
   for (const [w, h] of [[1280, 900], [390, 844]]) {
     for (const kind of kinds) {
