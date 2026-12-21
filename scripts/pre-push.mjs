@@ -4,9 +4,12 @@
 // round has been stacked on it. Two of 15 December's five gate errors were of this kind.
 //
 // Run by .git/hooks/pre-push (node scripts/install-hooks.mjs writes it). It runs nothing, and says so, while a gate runs
-// on this PC (node running predeploy.mjs, in any tree; a run beside a gate caused round 243's retry-passes) or while corpus-step.lock is
-// held; then GitHub's checks run is the check, read with node scripts/gh-wait.mjs <commit> before anything is stacked on
+// on this PC (node running predeploy.mjs, in any tree; a run beside a gate caused round 243's retry-passes); then GitHub's checks run is the check, read with node scripts/gh-wait.mjs <commit> before anything is stacked on
 // the commit or a gate started on it. CULTIFOLIO_PUSH_UNCHECKED=1 skips it, named in the output, for a push of docs alone.
+//
+// Round 350t: while corpus-step.lock is held (a daily run's step) it refuses the push (exit 1) and says to push after the
+// lock clears. Until then it ran nothing and exited 0, so the push went up with none of its checks run and nothing
+// said it but one line. PUSH_UNDER_LOCK=1 lets such a push go unchecked, as before, and the line names it.
 //
 // Round 287: it holds the PC's lease (scripts/pc-lease.mjs) while it checks, and waits its turn where another run holds
 // it: on 16 December two hooks started two seconds apart, each having looked for the other, and a suite beside another
@@ -45,7 +48,11 @@ if (process.env.CULTIFOLIO_PUSH_UNCHECKED === '1') { say('skipped (CULTIFOLIO_PU
 const g = gateRunning();
 if (g) { say(`a gate is running on this PC (pid ${g.pid}, ${g.cwd}, since ${g.started}): nothing run beside it; read GitHub's checks run (node scripts/gh-wait.mjs <commit>) before stacking on this commit`); process.exit(0); }
 for (const lock of ['corpus-step.lock', join('..', 'Cultifolio v3', 'corpus-step.lock')]) {
-  if (existsSync(lock)) { say(`corpus-step.lock is held: nothing run; read GitHub's checks run before stacking on this commit`); process.exit(0); }
+  if (!existsSync(lock)) continue;
+  if (process.env.PUSH_UNDER_LOCK === '1') { say(`corpus-step.lock is held: nothing run (PUSH_UNDER_LOCK=1): pushing unchecked; read GitHub's checks run (node scripts/gh-wait.mjs <commit>) before stacking on this commit`); process.exit(0); }
+  say(`push refused: corpus-step.lock is held (${lock}), so nothing could be checked. Push again after the lock clears, or set PUSH_UNDER_LOCK=1 to push unchecked`);
+  appendFileSync(LOG, `=== end ${new Date().toISOString()} ${process.cwd()}: refused\n`);
+  process.exit(1);
 }
 const waitMin = Math.max(0.01, Number(process.env.PC_LEASE_WAIT_MIN) || 45);
 const lease = await take(`the pre-push checks of ${process.cwd()}`, { say, forMs: waitMin * 60_000, everyMs: Math.min(10_000, waitMin * 60_000) });
