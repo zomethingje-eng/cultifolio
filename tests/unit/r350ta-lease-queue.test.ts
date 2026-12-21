@@ -78,7 +78,7 @@ describe('the PC lease goes first come, first served (round 350t)', () => {
     L.enqueue('a waiter that was stopped', { path, pid: 111 });
     const old = L.enqueue('a pid used again', { path, pid: 222 });
     L.enqueue('a live waiter', { path, pid: 333 });
-    const past = new Date(Date.now() - L.STALE_MS - 60_000);
+    const past = new Date(Date.now() - (L.STALE_MS as unknown as number) - 60_000);
     utimesSync(old.file, past, past);
     const q = L.queue({ path, alive: (pid: number) => pid !== 111 });
     expect(q.map((x: { pid: number }) => x.pid)).toEqual([333]);
