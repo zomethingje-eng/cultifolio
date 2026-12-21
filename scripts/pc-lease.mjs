@@ -16,10 +16,18 @@
 //
 // What it does not promise: two waiters who find the same dead holder in the same instant can both take over. The
 // window is between one read and one delete; the cost is two runs at once, which is where this began.
+//
+// Round 350t: first come, first served. Until then each waiter looked every ten seconds and whoever looked first after
+// a release took the lease, so a short run could wait behind one long hold after another (a session looping long runs,
+// giving the lease back between them, took it again before a waiter's next look). Now a waiter writes a ticket in
+// <tmp>/cultifolio-pc-queue/ (its pid, when it came, what for), and only the oldest live ticket may take a free lease.
+// A ticket whose process has gone, or that its waiter has not touched for five minutes (a pid used again), is dropped
+// by whoever finds it. `who` shows the queue under the holder. A run that holds the PC already (PC_LEASE_PID) takes no
+// ticket. tryTake is still one try with no queue: the queue is take's.
 import { spawn } from 'node:child_process';
-import { openSync, writeSync, closeSync, readFileSync, unlinkSync } from 'node:fs';
+import { openSync, writeSync, closeSync, readFileSync, unlinkSync, mkdirSync, readdirSync, statSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, resolve, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export const LEASE = join(tmpdir(), 'cultifolio-pc-lease.json');
@@ -71,6 +79,59 @@ export function release(mine, path = LEASE) {
   return false;
 }
 
+/** The queue's folder: beside the lease. */
+export const queueDir = (path = LEASE) => join(dirname(path), 'cultifolio-pc-queue');
+/** A ticket untouched this long is dropped, live pid or not: its waiter touches it at every look. */
+export const STALE_MS = 5 * 60_000;
+
+/** Writes a waiter's ticket. Its name orders the queue: the time it came, then its pid. */
+export function enqueue(what, io = {}) {
+  const dir = io.queue ?? queueDir(io.path ?? LEASE);
+  mkdirSync(dir, { recursive: true });
+  const pid = io.pid ?? process.pid;
+  const at = (io.now ?? (() => new Date()))();
+  const name = `${String(at.getTime()).padStart(15, '0')}-${String(pid).padStart(10, '0')}.json`;
+  const file = join(dir, name);
+  const fd = openSync(file, 'wx');
+  try { writeSync(fd, JSON.stringify({ pid, what, cwd: io.cwd ?? process.cwd(), since: at.toISOString() })); } finally { closeSync(fd); }
+  return { file, pid, since: at.toISOString() };
+}
+
+/** Removes a ticket; one already gone is no fault. */
+export function dequeue(ticket) {
+  if (!ticket) return;
+  try { unlinkSync(ticket.file); } catch { /* dropped already */ }
+}
+
+/** Touches a ticket, so it is not taken for a stale one. */
+export function touch(ticket, now = new Date()) {
+  try { utimesSync(ticket.file, now, now); } catch { /* dropped by another as dead: written again by the next look */ }
+}
+
+/**
+ * The live tickets, oldest first. A ticket whose pid has gone, or untouched for STALE_MS, is removed. A ticket not yet
+ * readable (being written) keeps its place by its name.
+ */
+export function queue(io = {}) {
+  const dir = io.queue ?? queueDir(io.path ?? LEASE);
+  const isAlive = io.alive ?? alive;
+  const now = (io.now ?? (() => new Date()))().getTime();
+  let names;
+  try { names = readdirSync(dir).filter((n) => /^\d{15}-\d{10}\.json$/.test(n)).sort(); } catch { return []; }
+  const out = [];
+  for (const n of names) {
+    const file = join(dir, n);
+    const pid = Number(n.slice(16, 26));
+    let mtime;
+    try { mtime = statSync(file).mtimeMs; } catch { continue; }
+    if (!isAlive(pid) || now - mtime > STALE_MS) { try { unlinkSync(file); } catch { /* another dropped it */ } continue; }
+    let t = {};
+    try { t = JSON.parse(readFileSync(file, 'utf8')); } catch { /* half written */ }
+    out.push({ file, pid, what: typeof t.what === 'string' ? t.what : '(being written)', cwd: t.cwd ?? '', since: t.since ?? new Date(Number(n.slice(0, 15))).toISOString() });
+  }
+  return out;
+}
+
 /** How long a holder has held, said plainly. */
 export const heldFor = (h, now = new Date()) => {
   const s = Math.max(0, Math.round((now.getTime() - new Date(h.since).getTime()) / 1000));
@@ -92,21 +153,44 @@ export async function take(what, io = {}) {
   const over = Number((io.env ?? process.env).PC_LEASE_PID);
   const now = holder(io.path ?? LEASE);
   if (over && now && now.pid === over && (io.alive ?? alive)(over)) return { held: true, mine: now, waitedMs: 0, inherited: true, release: () => false };
+  let ticket = enqueue(what, io);
+  const leave = () => dequeue(ticket);
+  // A ticket is left only by a waiter that stops (a signal ends `run` through process.exit): its pid's end drops it too.
+  process.once('exit', leave);
   let told = '', toldAt = 0;
-  for (;;) {
-    const t = tryTake(what, io);
-    if (t.held) {
-      if (t.tookOver) say(`the PC's lease was left by a run that has gone (pid ${t.tookOver.pid}, ${t.tookOver.what}): taken over`);
-      const stop = () => release(t.mine, io.path ?? LEASE);
-      return { held: true, mine: t.mine, waitedMs: Date.now() - began, release: stop };
+  try {
+    for (;;) {
+      let q = queue(io);
+      if (!q.some((x) => x.file === ticket.file)) { ticket = enqueue(what, io); q = queue(io); } // dropped by another as stale
+      const ahead = q.findIndex((x) => x.file === ticket.file);
+      const first = q[0];
+      let t;
+      if (ahead === 0) {
+        t = tryTake(what, io);
+        if (t.held) {
+          if (t.tookOver) say(`the PC's lease was left by a run that has gone (pid ${t.tookOver.pid}, ${t.tookOver.what}): taken over`);
+          const stop = () => release(t.mine, io.path ?? LEASE);
+          return { held: true, mine: t.mine, waitedMs: Date.now() - began, release: stop };
+        }
+      } else {
+        const h = holder(io.path ?? LEASE);
+        t = { held: false, by: h && (io.alive ?? alive)(h.pid) ? h : null };
+      }
+      const place = ahead > 0 ? `, ${ahead} ahead in the queue (first pid ${first.pid}, ${first.what})` : '';
+      const key = `${t.by ? `${t.by.pid} ${t.by.since}` : 'free'} ${ahead}`;
+      if ((t.by || ahead > 0) && (key !== told || Date.now() - toldAt >= 300_000)) {
+        say(t.by
+          ? `the PC is held by pid ${t.by.pid} (${t.by.what}, in ${t.by.cwd}, for ${heldFor(t.by)}): waiting${place}, a look every ${Math.round(everyMs / 1000)} s`
+          : `the PC is free, but it goes first come, first served: waiting${place}, a look every ${Math.round(everyMs / 1000)} s`);
+        told = key; toldAt = Date.now();
+      }
+      if (forMs !== null && Date.now() - began >= forMs) return { held: false, by: t.by, ahead, waitedMs: Date.now() - began, release: () => false };
+      await sleep(everyMs);
+      touch(ticket, (io.now ?? (() => new Date()))());
     }
-    const key = t.by ? `${t.by.pid} ${t.by.since}` : '';
-    if (t.by && (key !== told || Date.now() - toldAt >= 300_000)) {
-      say(`the PC is held by pid ${t.by.pid} (${t.by.what}, in ${t.by.cwd}, for ${heldFor(t.by)}): waiting, a look every ${Math.round(everyMs / 1000)} s`);
-      told = key; toldAt = Date.now();
-    }
-    if (forMs !== null && Date.now() - began >= forMs) return { held: false, by: t.by, waitedMs: Date.now() - began, release: () => false };
-    await sleep(everyMs);
+  } finally {
+    leave();
+    process.removeListener('exit', leave);
   }
 }
 
@@ -118,6 +202,9 @@ async function main() {
     if (!h) say('no one holds the PC');
     else if (alive(h.pid)) say(`held by pid ${h.pid}: ${h.what}, in ${h.cwd}, for ${heldFor(h)}`);
     else say(`a lease is left by pid ${h.pid} (${h.what}), which has gone: the next run takes it over`);
+    const q = queue();
+    if (!q.length) say('no one is waiting');
+    else q.forEach((x, i) => say(`  ${i + 1}. pid ${x.pid}: ${x.what}, in ${x.cwd}, waiting for ${heldFor(x)}`));
     return 0;
   }
   const at = rest.indexOf('--');
