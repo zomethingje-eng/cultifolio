@@ -246,7 +246,8 @@ export async function distributions(f: JsonFetcher, key: number): Promise<Source
   // Kew's rows of the species' words by another author, which are another name (round seventy; triage-69 B4): said in the record.
   const other = r.data.otherAuthor ? { otherAuthor: r.data.otherAuthor } : {};
   if (r.data.ambiguous) return { status: 'ok', data: { rows: [], wcvp: false, ambiguous: r.data.ambiguous } };
-  if (r.data.olderAmbiguous) return { status: 'ambiguous', detail: `${r.data.otherAuthor ? `${r.data.otherAuthor}; ` : 'Kew holds no entry under this name, and '}${r.data.olderAmbiguous}: not taken` };
+  // Nothing taken, and the national checklists are not asked in this case: the page says so, and why (round 351; rule 2).
+  if (r.data.olderAmbiguous) return { status: 'ambiguous', detail: `${r.data.otherAuthor ? `${r.data.otherAuthor}; ` : 'Kew holds no entry under this name, and '}${r.data.olderAmbiguous}: not taken, so GBIF's national checklists were not asked` };
   const syn = { ...(r.data.synonymOf ? { synonymOf: r.data.synonymOf } : {}), ...(r.data.rangeVia ? { rangeVia: r.data.rangeVia } : {}), ...(r.data.kewFile ? { kewFile: r.data.kewFile } : {}) };
   if (r.data.held) return { status: 'ok', data: { rows: [], wcvp: true, kew: r.data.kew, held: r.data.held, ...syn } };
   const wcvp = (r.data.results ?? []).filter(isWcvpRow);

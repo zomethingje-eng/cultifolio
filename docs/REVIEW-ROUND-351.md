@@ -33,7 +33,16 @@ they are built: the about pages' lines (1b) are the app's.
 has no entry for". The three pages above are of names Kew does hold, under another author. The lines now say the code's
 own condition (`bulkFetcher` in src/lib/dossier/bulk.ts), which is narrower than the reviewer's proposed words by one step:
 the plant's older names are tried in Kew's files first. Where they lead to more than one entry, nothing is taken and no
-checklist is asked; where they give no range, the checklists are asked. "No page shows one today" stands until one does:
+checklist is asked; where they give no range, the checklists are asked. Reply 70 asked for every case to be said, and its
+words are held to the code in three places: the one entry must be a species that Kew gives a range (an entry of lower rank,
+or with no range, is not taken, and the checklists are then asked); "none" is none with a range; and older names that
+GBIF did not give (a refusal, a list cut short) count as none, so the checklists are asked then too.
+
+**The more-than-one case on a page.** Its record named the entries and ended at "not taken", with no word of the
+checklists. It now ends "not taken, so GBIF's national checklists were not asked" (`distributions` in gbif.ts; r351a 6, on
+0cf57ee5 failed). No page of the 73,372 is in that case today (read on 21 December 2026), so none needs building again.
+
+"No page shows one today" stands until one does:
 if a checklist lists one of the three plants, that line changes on /about/how and /about/data in the deploy that carries
 the page. Test r351b (on 0cf57ee5 both of its tests failed).
 

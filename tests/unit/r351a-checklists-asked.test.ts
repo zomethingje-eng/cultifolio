@@ -7,6 +7,8 @@
  * On 0cf57ee5: tests 1 and 2 FAILED (1: the detail ended at "which is another name"; 2: a bare "none", Kew's reason lost).
  * Tests 3 to 5 are guards: a refusal is never "holds none", an offline build still says "not asked", and a checklist's
  * countries are reported with no native status.
+ * Test 6 (reviewer reply 70): where the older names lead to more than one of Kew's entries, nothing is taken and no
+ * checklist is asked, and the page says both. On 0cf57ee5 FAILED: the detail ended at "not taken".
  */
 import { describe, it, expect } from 'vitest';
 import { WcvpIndex, bulkFetcher, type WcvpName } from '$dossier/bulk';
@@ -51,5 +53,20 @@ describe('r351a: the national checklists, asked for a name Kew holds only under 
   it('5: a checklist that lists it is taken, as no range of Kew\'s', async () => {
     const r = await asked({ status: 'ok', data: { results: [{ country: 'ZA', source: 'a national checklist' }] } });
     expect(r).toMatchObject({ status: 'ok', data: { wcvp: false, otherAuthor: KEW, rows: [{ country: 'ZA' }] } });
+  });
+  it('6: older names that lead to two entries: nothing taken, and the checklists said as not asked, with why', async () => {
+    const k = kew();
+    k.addName({ id: '2', name: 'Ceropegia una', status: 'Accepted', acceptedId: '2', rank: 'Species', authors: 'A.Smith' }, () => true);
+    k.addName({ id: '3', name: 'Ceropegia altera', status: 'Accepted', acceptedId: '3', rank: 'Species', authors: 'B.Jones' }, () => true);
+    let checklists = 0;
+    const base = (async (url: string) => {
+      if (/\/synonyms/.test(url)) return { status: 'ok', data: { results: [['Ceropegia una', 'A.Smith'], ['Ceropegia altera', 'B.Jones']].map(([canonicalName, authorship], i) => ({ key: 100 + i, canonicalName, scientificName: `${canonicalName} ${authorship}`, authorship, rank: 'SPECIES', taxonomicStatus: 'SYNONYM' })), endOfRecords: true } };
+      if (/\/distributions/.test(url)) { checklists++; return { status: 'ok', data: { results: [{ country: 'ZA', source: 'a national checklist' }] } }; }
+      return { status: 'ok', data: { key: KEY, canonicalName: 'Ceropegia macrocarpa', scientificName: 'Ceropegia macrocarpa (Sprenger) Bruyns', authorship: '(Sprenger) Bruyns' } };
+    }) as unknown as JsonFetcher;
+    const r = await distributions(bulkFetcher(base, { wcvp: k }) as JsonFetcher, KEY);
+    expect(r.status).toBe('ambiguous');
+    expect((r as { detail?: string }).detail).toMatch(/the older names lead to 2 Kew entries .*: not taken, so GBIF's national checklists were not asked$/);
+    expect(checklists).toBe(0);
   });
 });
