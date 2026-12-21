@@ -46,9 +46,11 @@ export function sameRecords(prev: Page, d: Page): Exclude<NotesFillWhy, 'written
  */
 export function notesFillOf<D extends Page>(prev: D, withNotes: Page, withoutNotes?: Page): { why: NotesFillWhy; page?: D } {
   // Reply 64: the occurrence source not read offline (GBIF's search, no answer kept; the offline fetcher sends nothing, so
-  // whatever status it gives): the page keeps records no notes rule checked, and says so.
+  // whatever status it gives): the page keeps records no notes rule checked, and says so. With or without a derivation
+  // without the file: a species the search download asked is derived twice, and neither derivation reads its records
+  // offline (the trial of 20 December left 21,995 such pages saying nothing while the test asked for no second one).
   const row = prev.upstream['gbif.occurrences'];
-  if (withNotes.upstream['gbif.occurrences']?.status !== 'ok' && !withoutNotes && row?.status === 'ok') {
+  if (withNotes.upstream['gbif.occurrences']?.status !== 'ok' && row?.status === 'ok') {
     const said = (row.detail ?? '').split('; ');
     if (said.includes(NOT_CHECKED_SEARCH) || said.includes(NOT_CHECKED_ALL)) return { why: 'unchanged' };
     const clause = /GBIF occurrence download/.test(row.detail ?? '') ? NOT_CHECKED_ALL : NOT_CHECKED_SEARCH;

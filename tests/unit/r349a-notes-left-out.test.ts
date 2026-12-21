@@ -199,6 +199,9 @@ describe('r349a 5: the fill', () => {
     expect(f.page).toEqual({ ...search, upstream: { ...search.upstream, 'gbif.occurrences': { status: 'ok', at: 't0', detail: `GBIF's occurrence search, 2026-11-13; ${NOT_CHECKED_SEARCH}` } } });
     expect(notesFillOf(page(5, BASE), skipped).page!.upstream['gbif.occurrences']!.detail).toBe(`${BASE}; ${NOT_CHECKED_ALL}`);
     expect(notesFillOf(f.page!, skipped).why).toBe('unchanged');
+    // A species the search download asked is derived twice, neither reading its records offline: said the same (the
+    // trial of 20 December left 21,995 such pages saying nothing).
+    expect(notesFillOf(search, skipped, skipped)).toEqual(f);
   });
   it('a second run writes nothing', () => {
     const prev = page(5, BASE);
