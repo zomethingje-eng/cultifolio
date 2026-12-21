@@ -4175,7 +4175,7 @@ async function main() {
       const f = prevFile && prevPath === path ? notesFillOf(JSON.parse(readFileSync(path, 'utf8')) as typeof d, d, got.without?.ok ? got.without.dossier : undefined) : { why: 'not derived' as const };
       notesCounts[f.why]++;
       if ('page' in f && f.page) writeAtomic(path, JSON.stringify(f.page));
-      say(`${f.why === 'written' || f.why === 'said' || f.why === 'not checked' ? '✓' : '·'} ${d.name.scientific} [${d.key}]: ${f.why}`);
+      say(`${f.why === 'written' || f.why === 'said' || f.why === 'not checked' || f.why === 'recounted' ? '✓' : '·'} ${d.name.scientific} [${d.key}]: ${f.why}`);
       built++;
       continue;
     }

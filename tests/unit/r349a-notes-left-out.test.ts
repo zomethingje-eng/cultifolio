@@ -51,11 +51,11 @@ describe('r349a 1: readRecords and the notes rule', () => {
     const r = readRecords([rec(1, 1.1, 1.1), rec(2, 2.2, 2.2), rec(3, 3.3, 3.3), rec(4, 4.4, 4.4)], [box], true, undefined, undefined, undefined, undefined, rule);
     expect(r.open.map((p) => [p[0], p[1]])).toEqual([[1.1, 1.1]]);
     expect(r.nInRangeRecords).toBe(1);
-    expect(r.notes).toEqual({ by: new Map([['cultivated', 2], ['planted', 1]]), out: 3, read: 4, unread: 0, tested: true, outIn: 3, byIn: new Map([['cultivated', 2], ['planted', 1]]), kept: 1 });
+    expect(r.notes).toEqual({ by: new Map([['cultivated', 2], ['planted', 1]]), out: 3, read: 4, unread: 0, tested: true, outRec: 3, byRec: new Map([['cultivated', 2], ['planted', 1]]), outIn: 3, byIn: new Map([['cultivated', 2], ['planted', 1]]), kept: 1, mixed: 0 });
   });
   it('counts a listed record in range only where the range test would admit it (reply 64)', () => {
     const r = readRecords([rec(1, 1.1, 1.1), rec(2, 2.2, 2.2), rec(3, 40, 40)], [box], true, undefined, undefined, undefined, undefined, notesRuleFor(file(['2\tcultivated', '3\tplanted']), [1]));
-    expect(r.notes).toMatchObject({ out: 2, outIn: 1, byIn: new Map([['cultivated', 1]]), kept: 1, tested: true });
+    expect(r.notes).toMatchObject({ out: 2, outRec: 1, outIn: 1, byIn: new Map([['cultivated', 1]]), kept: 1, tested: true, mixed: 0 });
     expect(readRecords([rec(2, 2.2, 2.2)], [], true, undefined, undefined, undefined, undefined, notesRuleFor(file(['2\tcultivated']), [1])).notes).toMatchObject({ out: 1, outIn: 0, tested: false });
   });
   it('counts a listed record near a botanic garden once, by its notes', () => {
@@ -73,6 +73,27 @@ describe('r349a 1: readRecords and the notes rule', () => {
   it('keeps the next record at a coordinate where the listed one goes', () => {
     const r = readRecords([rec(2, 5.5, 5.5, { license: 'CC_BY_4_0' }), rec(8, 5.5, 5.5, { license: 'CC_BY_NC_4_0' })], [box], true, undefined, undefined, undefined, undefined, rule);
     expect([r.open.length, r.restrictedInRange.length, r.nInRangeRecords]).toEqual([0, 1, 1]); // the restricted one, not the open one that went
+  });
+  // Reply 66 (round 349c): counted as the page counts "in range", one a three-decimal spot after the merge.
+  const spots = (r: ReturnType<typeof readRecords>) => r.open.length + r.restrictedInRange.length;
+  it('counts the records left in the page\'s units: two left at one spot are one, as the page would have counted them', () => {
+    const r = readRecords([rec(1, 1.1, 1.1), rec(2, 2.2, 2.2), rec(3, 2.2, 2.2), rec(4, 40, 40)], [box], true, undefined, undefined, undefined, undefined, notesRuleFor(file(['2\tcultivated', '3\tplanted', '4\tplanted']), [1]));
+    expect(r.notes).toMatchObject({ out: 3, outRec: 2, outIn: 1, kept: 1, mixed: 0 });
+    expect(r.notes!.byIn).toEqual(new Map([['cultivated', 1]])); // the merge's pick at the spot: the first, as placed alike
+  });
+  it('a spot holding both a left and a kept record is counted as mixed, not as left (reply 66, 4)', () => {
+    const r = readRecords([rec(1, 1.1, 1.1), rec(2, 1.1, 1.1), rec(3, 3.3, 3.3)], [box], true, undefined, undefined, undefined, undefined, notesRuleFor(file(['2\tplanted', '3\tplanted']), [1]));
+    expect(r.notes).toMatchObject({ outRec: 2, outIn: 1, kept: 1, mixed: 1 });
+    // A mixed spot outside the range is not counted (it was never on the page).
+    expect(readRecords([rec(1, 40, 40), rec(2, 40, 40)], [box], true, undefined, undefined, undefined, undefined, notesRuleFor(file(['2\tplanted']), [1])).notes).toMatchObject({ outIn: 0, mixed: 0 });
+  });
+  it('left + kept = the page\'s in-range count before leaving, the same records read with no rule (reply 66, 2)', () => {
+    const rows = [rec(1, 1.1, 1.1), rec(2, 1.1, 1.1), rec(3, 2.2, 2.2), rec(4, 2.2, 2.2), rec(5, 3.3, 3.3, { license: 'CC_BY_NC_4_0' }), rec(6, 4.4, 4.4), rec(7, 40, 40), rec(8, 5.5, 5.5)];
+    const before = spots(readRecords(rows, [box], true));
+    const r = readRecords(rows, [box], true, undefined, undefined, undefined, undefined, notesRuleFor(file(['2\tplanted', '3\tplanted', '4\tcultivated', '5\tplanted', '7\tplanted']), [1]));
+    expect(r.notes!.kept).toBe(spots(r));
+    expect(r.notes!.outIn + r.notes!.kept).toBe(before);
+    expect(r.notes).toMatchObject({ outIn: 2, kept: 3, mixed: 1 });
   });
   it('with no rule, nothing changes and nothing is counted', () => {
     const r = readRecords([rec(2, 2.2, 2.2), rec(3, 3.3, 3.3)], [box], true);
@@ -117,8 +138,10 @@ describe('r349a 3: the clause', () => {
     expect(notesLeftOut('1,976 records left out whose own notes say the plant was planted or tended (x)')).toBe(1976);
   });
   it("a climate not shown says the records in range its notes left out, in the line's words", () => {
-    expect(notesClimateWords(3)).toBe('3 records inside the range were left out because their own notes say the plant was planted or tended');
-    expect(notesClimateWords(1)).toBe('1 record inside the range was left out because its own notes say the plant was planted or tended');
+    expect(notesClimateWords({ outIn: 3, outRec: 3, mixed: 0 })).toBe('3 records inside the range were left out because their own notes say the plant was planted or tended');
+    expect(notesClimateWords({ outIn: 1, outRec: 4, mixed: 0 })).toBe('1 record inside the range was left out because its own notes say the plant was planted or tended');
+    // Reply 66: where a spot held both, the records as read, saying so.
+    expect(notesClimateWords({ outIn: 1, outRec: 4, mixed: 1 })).toBe('4 records inside the range were left out because their own notes say the plant was planted or tended, counted before records at one spot are merged');
   });
   it('with no rule, says nothing (no claim either way)', () => {
     expect(notesWords(undefined)).toBe('');
@@ -225,6 +248,18 @@ describe('r349a 5: the fill', () => {
     const said = page(5, `${row.detail}; no record's notes say the plant was planted or tended (the habitat notes, remarks and field notes of 2,000 records, read by word list 1.7)`);
     expect(notesNotCheckedOf(said)).toEqual({ why: 'unchanged' });
   });
+  it("a page the rule wrote before takes the clause as now counted, in the page's units, and nothing else (reply 66)", () => {
+    const old = `${two}; in range, 2 left out by their notes (cultivated 2) and 3 kept`;
+    const now = `${two}; in range, 1 left out by their notes (cultivated 1) and 3 kept`;
+    const prev = page(3, old, { status: 'none', detail: 'Only 1 distinct land cell; 2 records inside the range were left out because their own notes say the plant was planted or tended' } as P['climate']);
+    const withNotes = page(3, now, { status: 'none', detail: 'Only 1 distinct land cell; 1 record inside the range was left out because its own notes say the plant was planted or tended' } as P['climate']);
+    const f = notesFillOf(prev, withNotes, page(5, BASE));
+    expect(f.why).toBe('recounted');
+    expect(f.page).toEqual({ ...prev, climate: withNotes.climate, upstream: { ...prev.upstream, 'gbif.occurrences': { status: 'ok', at: 't0', detail: now } } });
+    expect(notesFillOf(f.page!, withNotes, page(5, BASE)).why).toBe('unchanged');
+    // Records the derivation does not give are left, as before.
+    expect(notesFillOf(prev, page(2, now), page(5, BASE)).why).toBe('records differ');
+  });
   it('a second run writes nothing', () => {
     const prev = page(5, BASE);
     const withNotes = page(3, two, okClimate(3, 3, 'c2'));
@@ -236,7 +271,7 @@ describe('r349a 5: the fill', () => {
   it('counts and its line', () => {
     const c = notesFillCounts();
     c.read = 5; c.written = 1; c.said = 1; c['not checked'] = 1; c['records differ'] = 2;
-    expect(notesFillLine(c, 'abc')).toBe('--fill notes-left-out (sha256 abc): 5 pages read, 1 written with records left out, 1 with the clause alone, 1 not derived offline and said not checked, 0 already holding it; left as they are: 2 records differ.');
+    expect(notesFillLine(c, 'abc')).toBe('--fill notes-left-out (sha256 abc): 5 pages read, 1 written with records left out, 1 with the clause alone, 1 not derived offline and said not checked, 0 recounted in the page\'s units, 0 already holding it; left as they are: 2 records differ.');
   });
 });
 

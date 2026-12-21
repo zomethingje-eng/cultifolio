@@ -379,7 +379,7 @@ export async function buildKewDossier(k: KewSpecies, o: KewBuildOptions): Promis
     else if (r.allPts.length) climate = await withCoarse({ status: 'none', detail: noPlacedWords(r.nInRangeRecords, r.allPts.length) }, r.forCoarse, o);
     else climate = { status: 'none', detail: 'no georeferenced record inside the range' };
     // Reply 64, as `buildDossier`: a climate not shown says the records in range its notes rule left out.
-    if (climate.status === 'none' && verified && boxes.length && r.notes?.outIn) climate = { ...climate, detail: `${climate.detail ?? 'no habitat climate'}; ${notesClimateWords(r.notes.outIn)}` };
+    if (climate.status === 'none' && verified && boxes.length && (r.notes?.mixed ? r.notes.outRec : r.notes?.outIn)) climate = { ...climate, detail: `${climate.detail ?? 'no habitat climate'}; ${notesClimateWords(r.notes!)}` };
     // Extremes beyond a lapse correction's reach, or whose nights and the habitat's months disagree, are set aside too, and the record says why (round eighty, A; round eighty-four's words, `lapseCause`).
     const lapseWhy = climate.status === 'ok' && !(climate.landFraction != null && climate.landFraction < 0.5) ? lapseSetAside(climate) : null;
     climate = setAsideExtremes(climate);

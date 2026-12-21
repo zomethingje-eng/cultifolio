@@ -21,7 +21,7 @@ import { deriveFigures } from './habitat-figures';
 import { notesLeftOut, NOT_CHECKED_ALL, NOT_CHECKED_SEARCH } from './notes-left-out';
 import { carriedParts } from './schema';
 
-export type NotesFillWhy = 'written' | 'said' | 'not checked' | 'unchanged' | 'not derived' | 'records differ' | 'marker differs' | 'climate differs';
+export type NotesFillWhy = 'written' | 'said' | 'not checked' | 'recounted' | 'unchanged' | 'not derived' | 'records differ' | 'marker differs' | 'climate differs';
 
 /** The reasons a page is left as it is, in the order the fill's line gives them. */
 export const NOTES_FILL_LEFT: readonly NotesFillWhy[] = ['not derived', 'records differ', 'marker differs', 'climate differs'];
@@ -31,7 +31,7 @@ type Page = Pick<Dossier, 'occurrences' | 'centroid' | 'climate' | 'upstream'> &
 const json = (v: unknown) => JSON.stringify(v ?? null);
 
 /** Why `d` is not `prev` in what rests on the records, or null where it is. */
-export function sameRecords(prev: Page, d: Page): Exclude<NotesFillWhy, 'written' | 'said' | 'not checked' | 'unchanged' | 'not derived'> | null {
+export function sameRecords(prev: Page, d: Page): Exclude<NotesFillWhy, 'written' | 'said' | 'not checked' | 'recounted' | 'unchanged' | 'not derived'> | null {
   const a = prev.occurrences, b = d.occurrences;
   if (a.nOpenInRange !== b.nOpenInRange || a.nRestrictedInRange !== b.nRestrictedInRange || a.nOutsideRange !== b.nOutsideRange || a.nVague !== b.nVague || json(a.admitted) !== json(b.admitted) || json(a.open) !== json(b.open)) return 'records differ';
   if (json(prev.centroid && [prev.centroid.lat, prev.centroid.lon, prev.centroid.n]) !== json(d.centroid && [d.centroid.lat, d.centroid.lon, d.centroid.n])) return 'marker differs';
@@ -69,6 +69,13 @@ export function notesFillOf<D extends Page>(prev: D, withNotes: Page, withoutNot
   // A page this fill has written already: the derivation with the file is the page, clause and all (a second run writes nothing).
   const row0 = prev.upstream['gbif.occurrences'];
   if (row0?.detail === clause && !sameRecords(prev, withNotes)) return { why: 'unchanged' };
+  // Reply 66 (round 349c): a page this rule wrote before, its records the derivation's, takes the clause as now counted
+  // (in the page's units), and a climate not shown its reason; nothing else.
+  if (notesLeftOut(row0?.detail) != null && !sameRecords(prev, withNotes)) {
+    const page: D = { ...prev, upstream: { ...prev.upstream, 'gbif.occurrences': { ...row0!, detail: clause }, ...(prev.upstream.climate && withNotes.upstream.climate ? { climate: { ...prev.upstream.climate, detail: withNotes.upstream.climate.detail } } : {}) } };
+    if (prev.climate.status !== 'ok' && 'detail' in withNotes.climate) page.climate = { ...prev.climate, detail: withNotes.climate.detail } as D['climate'];
+    return { why: 'recounted', page };
+  }
   const differs = sameRecords(prev, withoutNotes ?? withNotes);
   if (differs) return { why: differs };
   const said = { ...prev.upstream, 'gbif.occurrences': { ...row0!, detail: clause } };
@@ -80,7 +87,7 @@ export function notesFillOf<D extends Page>(prev: D, withNotes: Page, withoutNot
 }
 
 export type NotesFillCounts = Record<NotesFillWhy, number> & { read: number };
-export const notesFillCounts = (): NotesFillCounts => ({ read: 0, written: 0, said: 0, 'not checked': 0, unchanged: 0, 'not derived': 0, 'records differ': 0, 'marker differs': 0, 'climate differs': 0 });
+export const notesFillCounts = (): NotesFillCounts => ({ read: 0, written: 0, said: 0, 'not checked': 0, recounted: 0, unchanged: 0, 'not derived': 0, 'records differ': 0, 'marker differs': 0, 'climate differs': 0 });
 
 /**
  * `--fill notes-not-checked` (round 349, the live fill of 21 December): the not-checked clause from the page file alone,
@@ -103,5 +110,5 @@ export function notesNotCheckedOf<D extends Page>(prev: D): { why: NotesFillWhy;
 /** The fill's last line. */
 export function notesFillLine(c: NotesFillCounts, sha256: string): string {
   const left = NOTES_FILL_LEFT.filter((w) => c[w]).map((w) => `${c[w]} ${w}`);
-  return `--fill notes-left-out (sha256 ${sha256}): ${c.read} pages read, ${c.written} written with records left out, ${c.said} with the clause alone, ${c['not checked']} not derived offline and said not checked, ${c.unchanged} already holding it; left as they are: ${left.length ? left.join(', ') : 'none'}.`;
+  return `--fill notes-left-out (sha256 ${sha256}): ${c.read} pages read, ${c.written} written with records left out, ${c.said} with the clause alone, ${c['not checked']} not derived offline and said not checked, ${c.recounted} recounted in the page's units, ${c.unchanged} already holding it; left as they are: ${left.length ? left.join(', ') : 'none'}.`;
 }

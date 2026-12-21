@@ -652,7 +652,7 @@ export async function buildDossier(nameOrKey: string | number, o: BuildOptions):
   else if (allPts.length) climate = await withCoarse({ status: 'none', detail: noPlacedWords(nInRangeRecords, allPts.length) }, recs.forCoarse, o);
   // Reply 64: a habitat climate not shown says when records inside the range were left out by their own notes, in the words
   // of the line under the map (19 pages of the trial of 20 December lost their climate so: too few cells were left).
-  if (climate.status === 'none' && verified && boxes.length && recs.notes?.outIn) climate = { ...climate, detail: `${climate.detail ?? 'no habitat climate'}; ${notesClimateWords(recs.notes.outIn)}` };
+  if (climate.status === 'none' && verified && boxes.length && (recs.notes?.mixed ? recs.notes.outRec : recs.notes?.outIn)) climate = { ...climate, detail: `${climate.detail ?? 'no habitat climate'}; ${notesClimateWords(recs.notes!)}` };
   // Extremes read at a POWER cell that is mostly sea are set aside at the build, as the reader sets them aside (round
   // thirty-five, R1-11): a fresh file carries what the page will show, and every read-time mend is a no-op on it (round forty-one, R5).
   // Extremes beyond a lapse correction's reach, or whose nights and the habitat's months disagree, are set aside too, and the record says why (round eighty, A; round eighty-four's words, `lapseCause`).
@@ -1121,6 +1121,10 @@ export function readRecords(data: readonly gbif.GbifOccurrence[], boxes: readonl
   const notesT: NotesTally | undefined = notes ? notesTally() : undefined;
   /** The in-range records, each counted (the coordinates above are one a place). */
   let nInRangeRecords = 0;
+  // Reply 66 (round 349c): the records the notes rule left that the page would otherwise have counted (past the garden
+  // and default-point tests), one a three-decimal spot as the page counts, chosen as the merge below chooses; and their
+  // words. After the merge a spot here that the page still holds is a mixed one (a kept record there too).
+  const leftAt = new Map<string, { r: gbif.GbifOccurrence; w: string }>();
   const institutionKinds = new Map<InstitutionKind, number>();
   {
     // Same coordinate to three decimals is one place; when an open and a restricted record share it, the
@@ -1147,7 +1151,14 @@ export function readRecords(data: readonly gbif.GbifOccurrence[], boxes: readonl
             if (boxes.length) {
               const lat = +r.decimalLatitude.toFixed(3), lon = +r.decimalLongitude.toFixed(3);
               const said = inside ? inside(lat, lon, r.countryCode ?? null, r.stateProvince ?? null) : boxes.some((b) => inBox(lat, lon, b));
-              if (said && typeof said === 'object' ? said.how : said) { notesT.outIn++; notesT.byIn.set(w, (notesT.byIn.get(w) ?? 0) + 1); }
+              if (said && typeof said === 'object' ? said.how : said) { notesT.outRec++; notesT.byRec.set(w, (notesT.byRec.get(w) ?? 0) + 1); }
+              // Reply 66: where the page would have counted it, by spot.
+              const dk = `${lat},${lon}`;
+              if (!places?.near(r.decimalLatitude, r.decimalLongitude) && !(defaults?.has(dk) && !(r.coordinateUncertaintyInMeters != null && r.coordinateUncertaintyInMeters <= 10_000))) {
+                const held = leftAt.get(dk)?.r;
+                const unc = (x: typeof r) => x.coordinateUncertaintyInMeters ?? Infinity;
+                if (!held || (!isOpen(licenceTag(held.license)) && isOpen(licenceTag(r.license))) || (isOpen(licenceTag(held.license)) === isOpen(licenceTag(r.license)) && unc(r) < unc(held))) leftAt.set(dk, { r, w });
+              }
             }
             continue;
           }
@@ -1194,6 +1205,8 @@ export function readRecords(data: readonly gbif.GbifOccurrence[], boxes: readonl
       // Round eighty-six (review D4): and its stated state or province, which decides a border inside one country.
       const said = boxes.length ? (inside ? inside(lat, lon, r.countryCode ?? null, r.stateProvince ?? null) : boxes.some((b) => inBox(lat, lon, b))) : true;
       const got: Admission | true | false | null = said && typeof said === 'object' ? said.how : said;
+      // Reply 66: a spot the page holds that also held a record its notes left; mixed where the page counts it in range.
+      if (notesT && leftAt.delete(`${lat},${lon}`) && got) notesT.mixed++;
       if (audit && boxes.length && inside) audit.tally(audit.before(lat, lon, r.countryCode ?? null, r.stateProvince ?? null), got === true ? 'strict' : got || null, nAt.get(`${lat},${lon}`) ?? 1, { country: !!r.countryCode, state: !!r.stateProvince, ...(said && typeof said === 'object' && said.by ? { by: said.by } : {}) });
       if (!got) {
         nOutside++;
@@ -1251,7 +1264,17 @@ export function readRecords(data: readonly gbif.GbifOccurrence[], boxes: readonl
       how: `the map marker: ${at.snapped === 'open-record' ? 'the openly licensed record nearest the middle' : 'the centre of the tenth-degree cell nearest the middle (no openly licensed record lies in the population, so no record\'s coordinates are published)'} of the densest ${at.refined ? `1° population inside the densest ${cluster.cell}° block` : `${cluster.cell}° population`} of the ${allPts.length} in-range records; it decides nothing`
     };
   }
-  if (notesT) { notesT.tested = boxes.length > 0; notesT.kept = nInRangeRecords; }
+  if (notesT) {
+    notesT.tested = boxes.length > 0;
+    // Reply 66: counted as the page counts "in range", one a spot after the merge: the spots kept, and the spots in range
+    // whose every record the notes left (each by the word of the record the merge would have kept there).
+    notesT.kept = open.length + restrictedInRange.length;
+    for (const [dk, { r, w }] of leftAt) {
+      const [lat, lon] = dk.split(',').map(Number);
+      const said = inside ? inside(lat, lon, r.countryCode ?? null, r.stateProvince ?? null) : boxes.some((b) => inBox(lat, lon, b));
+      if (said && typeof said === 'object' ? said.how : said) { notesT.outIn++; notesT.byIn.set(w, (notesT.byIn.get(w) ?? 0) + 1); }
+    }
+  }
   return { open, openHow, restrictedInRange, forClimate, forClimateRec, forCoarse, nOutside, nVague, datasets, apiDatasets, nInstitution, institutionKinds, openPts, allPts, restrictedShiftKm, centroid, nDefault, nInRangeRecords, admitted, notes: notesT };
 }
 

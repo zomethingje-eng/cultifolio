@@ -71,11 +71,22 @@ describe('r349b 4: the line under the records map', () => {
     expect(notesLine(`${base}; ${t([['cultivated', 12], ['planted', 3]], 50, 0)}`)).toBe('15 records were left out because their own notes say the plant was planted or tended (cultivated 12, planted 3; word list 1.7).');
     expect(notesLine(t([['potted', 1]], 4, 0))).toBe('1 record was left out because its own notes say the plant was planted or tended (potted 1; word list 1.7).');
   });
-  it('gives the share where a tenth or more of the records in range left, the count alone below (reply 64)', () => {
-    expect(notesLine(`${base}; ${ranged([['planted', 973], ['cultivated', 3]], [['planted', 961], ['cultivated', 3]], 976)}`)).toBe('964 of its 1,940 records in range (50%) were left out because their own notes say the plant was planted or tended (planted 961, cultivated 3; word list 1.7).');
-    expect(notesLine(ranged([['planted', 1]], [['planted', 1]], 9))).toBe('1 of its 10 records in range (10%) was left out because its own notes say the plant was planted or tended (planted 1; word list 1.7).');
-    expect(notesLine(ranged([['cultivated', 2]], [['cultivated', 1]], 1872))).toBe('2 records were left out because their own notes say the plant was planted or tended (cultivated 2; word list 1.7).');
-    expect(notesLine(ranged([['planted', 1200]], [['planted', 1100]], 11000))).toBe('1,200 records were left out because their own notes say the plant was planted or tended (planted 1,200; word list 1.7).');
+  it('gives the share where a tenth or more of the records in range left, the count alone below, in the page\'s units (replies 64, 66)', () => {
+    // Reply 66: counted as the page counts "in range" (one a spot, after the merge), M = N + the page's in-range count.
+    expect(notesLine(`${base}; ${ranged([['planted', 973], ['cultivated', 3]], [['planted', 961], ['cultivated', 3]], 976)}`)).toBe('964 of the 1,940 records in range (50%) were left out because their own notes say the plant was planted or tended (planted 961, cultivated 3; word list 1.7).');
+    expect(notesLine(ranged([['planted', 1]], [['planted', 1]], 9))).toBe('1 of the 10 records in range (10%) was left out because its own notes say the plant was planted or tended (planted 1; word list 1.7).');
+    // Below a tenth the count is the one in range, in the same units, never more than "in range" could hold.
+    expect(notesLine(ranged([['cultivated', 2]], [['cultivated', 1]], 1872))).toBe('1 record was left out because its own notes say the plant was planted or tended (cultivated 1; word list 1.7).');
+    expect(notesLine(ranged([['planted', 1200]], [['planted', 1100]], 11000))).toBe('1,100 records were left out because their own notes say the plant was planted or tended (planted 1,100; word list 1.7).');
+    // Euphorbia bourgaeana (reply 66's example): 37 kept, 3 left.
+    expect(notesLine(ranged([['cultivated', 2], ['planted', 1]], [['cultivated', 2], ['planted', 1]], 37))).toBe('3 records were left out because their own notes say the plant was planted or tended (cultivated 2, planted 1; word list 1.7).');
+    // None in range left: the map lost nothing, and the line says nothing (the sources line keeps the count).
+    expect(notesLine(ranged([['planted', 2]], [], 1200))).toBe('');
+  });
+  it('where a spot held both a left and a kept record, counts the records as read, says so, and gives no share (reply 66)', () => {
+    const mixed = notesWords({ ...notesTally(), by: new Map([['planted', 973], ['cultivated', 3]]), out: 976, read: 3000, unread: 0, tested: true, outRec: 976, byRec: new Map([['planted', 973], ['cultivated', 3]]), outIn: 900, byIn: new Map([['planted', 900]]), kept: 765, mixed: 12 }, '1.7');
+    expect(mixed).toMatch(/; in range, 976 records left out by their notes \(planted 973, cultivated 3\), counted before records at one spot are merged, 12 of their spots also holding a kept record$/);
+    expect(notesLine(`${base}; ${mixed}`)).toBe('976 records were left out because their own notes say the plant was planted or tended (planted 973, cultivated 3; word list 1.7), counted before records at one spot are merged.');
   });
   it('says records not checked as not checked, with or without records left out (reply 64)', () => {
     expect(notesLine(t([], 0, 4))).toBe("4 records from GBIF's search were not checked for such notes.");

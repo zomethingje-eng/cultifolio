@@ -123,14 +123,22 @@ export interface NotesTally {
   read: number;
   /** Records whose notes were not checked. */
   unread: number;
-  /** Reply 64: whether the records were tested against a native range; of those left out, the ones inside it, by word. */
+  /** Reply 64: whether the records were tested against a native range. */
   tested: boolean;
+  /** Reply 64: the records left out inside the range, each counted, by word (before records at one spot are merged). */
+  outRec: number;
+  byRec: Map<string, number>;
+  /**
+   * Reply 66: counted as the page counts "in range", one a spot after the merge: the spots in range whose every record the
+   * notes left, by word; the spots kept (the page's in-range count); and the spots in range holding both a left and a kept
+   * record, where the left ones cannot be counted in the page's units.
+   */
   outIn: number;
   byIn: Map<string, number>;
-  /** The records kept inside the range (the page's own count, set when the records are read). */
   kept: number;
+  mixed: number;
 }
-export const notesTally = (): NotesTally => ({ by: new Map(), out: 0, read: 0, unread: 0, tested: false, outIn: 0, byIn: new Map(), kept: 0 });
+export const notesTally = (): NotesTally => ({ by: new Map(), out: 0, read: 0, unread: 0, tested: false, outRec: 0, byRec: new Map(), outIn: 0, byIn: new Map(), kept: 0, mixed: 0 });
 
 const s = (n: number) => (n === 1 ? '' : 's');
 /** Numbers as the site writes them: 2,000, not 2000 (reply 64). */
@@ -153,14 +161,27 @@ export function notesWords(t: NotesTally | undefined, list?: string): string {
   if (t.out) {
     parts.push(`${num(t.out)} record${s(t.out)} left out whose own notes say the plant was planted or tended (${byWords(t.by)}; habitat notes, remarks and field notes, read by word list ${list})`);
     // Reply 64: how many of them lay inside the native range, beside the records kept there, for the page's share.
-    if (t.tested) parts.push(t.outIn ? `in range, ${num(t.outIn)} left out by their notes (${byWords(t.byIn)}) and ${num(t.kept)} kept` : `in range, none left out by their notes and ${num(t.kept)} kept`);
+    // Reply 66: in the page's own units (one a spot, after the merge), so the left and the kept add up to the page's in-range
+    // count before leaving; where a spot held both a left and a kept record that cannot be done, and the records are
+    // counted as read, saying so.
+    if (t.tested) parts.push(t.mixed
+      ? `in range, ${num(t.outRec)} record${s(t.outRec)} left out by their notes (${byWords(t.byRec)}), ${MERGED_BEFORE}, ${num(t.mixed)} of their spots also holding a kept record`
+      : t.outIn ? `in range, ${num(t.outIn)} left out by their notes (${byWords(t.byIn)}) and ${num(t.kept)} kept` : `in range, none left out by their notes and ${num(t.kept)} kept`);
   } else if (t.read) parts.push(`no record's notes say the plant was planted or tended (the habitat notes, remarks and field notes of ${num(t.read)} record${s(t.read)}, read by word list ${list})`);
   if (t.unread) parts.push(`${num(t.unread)} record${s(t.unread)} from GBIF's search not checked for such notes`);
   return parts.join('; ');
 }
 
-/** Reply 64: the clause a habitat climate not shown takes when records in range were left out by their own notes. */
-export const notesClimateWords = (n: number) => `${num(n)} record${s(n)} inside the range ${n === 1 ? 'was' : 'were'} left out because ${n === 1 ? 'its' : 'their'} own notes say the plant was planted or tended`;
+/** Reply 66: the words for records counted as read where a spot held both a left and a kept record. */
+export const MERGED_BEFORE = 'counted before records at one spot are merged';
+/**
+ * Reply 64: the clause a habitat climate not shown takes when records in range were left out by their own notes; reply
+ * 66: in the page's units, or as read where they cannot be, saying so.
+ */
+export const notesClimateWords = (t: Pick<NotesTally, 'outIn' | 'outRec' | 'mixed'>) => {
+  const n = t.mixed ? t.outRec : t.outIn;
+  return `${num(n)} record${s(n)} inside the range ${n === 1 ? 'was' : 'were'} left out because ${n === 1 ? 'its' : 'their'} own notes say the plant was planted or tended${t.mixed ? `, ${MERGED_BEFORE}` : ''}`;
+};
 
 /** The count `notesWords` wrote on a page, or null where the page's detail holds none (an older build). */
 export function notesLeftOut(detail: string | undefined): number | null {
