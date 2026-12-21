@@ -35,7 +35,25 @@ a fresh sample of 50 notes each of "cultivated" and "planted", boarding with no 
   records ("planted/escaping garden plants"), "too odd ... to be considered planted, so I marked it wild", and "beside
   and through a planted hedge".
 - **The 1.7 pass** (20 December, 21:08 to 22:03 UTC, under the lease): 164,993 records taken (158,279 and 6,714), on
-  20,528 pages. The trial with 1.7 follows in the next commit.
+  20,528 pages.
+
+### The trial with list 1.7 (20 December 22:30 to 21 December 00:42 UTC, under the lease, on 5e37c9ad)
+
+On copies of the 44,114 pages of `bulk\r349-keys.json` (sha256 5209bbb0…948c: the 23,055 with a record 1.5 took and
+21,059 more whose records came from GBIF's search), in this worktree, the live corpus untouched; 2 hours 12 minutes.
+
+- **The fill's line**: 44,114 read; **15,994 written with records left out, 5,734 with the clause alone, 391 said not
+  checked**, 0 already holding it; left as they are: **21,995 not derived**, every one a page whose source is GBIF's
+  search. **A fault, fixed in f4f89529**: a species whose key the search download asked is derived with the file and
+  without it, and neither derivation reads its records offline; the not-checked branch asked for no derivation without
+  the file, so these pages fell through to "not derived" and said nothing, the 3,710 of reply 64 among them. With the fix
+  about 22,386 are said not checked (391 + 21,995), and the plan's expects say so.
+- **Against the live pages** (`2026-12-20-r349-notes-17\trial-pages.tsv`): **27,127 records in range left out, on 9,520
+  pages; 227 pages lose a tenth or more** (112 reading under 10, 102 reading 10 to 99, 12 reading 100 to 999, 1 reading
+  1,000 or more: Juglans neotropica, 1,940 to 976 after records at one spot are merged; its line, counting records as
+  read, says "976 of its 1,952 records in range (50%)"). Climates: 17,207 the same, 4,607 with other cells or records,
+  289 with another typical cell, **16 lost**, each now naming the records left out (400 climates not shown do, the 16
+  among them). 281 USDA zones and 44 Köppen classes change.
 
 ## The fixed file (src/lib/dossier/notes-left-out.ts; scripts/dev/notes-left-out-file.ts)
 
