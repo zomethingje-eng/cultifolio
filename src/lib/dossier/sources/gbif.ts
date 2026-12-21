@@ -261,7 +261,11 @@ export async function distributions(f: JsonFetcher, key: number): Promise<Source
   // Kew's file answered and GBIF's national checklists were not asked (an offline re-derivation; round eighty-six, review
   // D's D12): Kew's answer, with the checklists said as not asked, never as holding none.
   if (!seen.size && r.data.unasked && (r.data.otherAuthor || r.data.noKew)) return { status: 'none', detail: `${r.data.otherAuthor ?? r.data.noKew}; GBIF's national checklists not asked (${r.data.unasked})` };
-  return seen.size ? { status: 'ok', data: { rows: [...seen.values()], wcvp: false, ...other } } : r.data.otherAuthor ? { status: 'none', detail: r.data.otherAuthor } : r.data.noKew ? { status: 'none', detail: `${r.data.noKew}; GBIF holds no national checklist's range for it` } : { status: 'none' };
+  if (seen.size) return { status: 'ok', data: { rows: [...seen.values()], wcvp: false, ...other } };
+  // Asked, and none held: said for both of Kew's reasons (round 351; D119). The other-author one said Kew's half alone, so a
+  // page whose checklists were asked read the same as one that never asked them (Albuca longifolia, g7570556).
+  const why = r.data.otherAuthor ?? r.data.noKew;
+  return why ? { status: 'none', detail: `${why}; GBIF holds no national checklist's range for it` } : { status: 'none' };
 }
 
 /** A distribution row from Kew's WCVP, as GBIF republishes it or the bulk path serves it. */

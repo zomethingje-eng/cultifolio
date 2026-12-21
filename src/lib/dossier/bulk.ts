@@ -1249,7 +1249,9 @@ export function bulkFetcher(base: JsonFetcher, src: BulkSources, stats: BulkStat
           // became "not asked" and its climate "pending", where round eighty-four said truly that Kew holds the name only
           // under another author). Kew's answer is the file's, and stands; only the national checklists were not asked.
           if (r.status === 'skipped') return { status: 'ok', data: { results: [], otherAuthor, unasked: r.detail } } as unknown as FetchResult<T>;
-          return (r.status === 'ok' ? { status: 'ok', data: { ...r.data, results: (r.data.results ?? []).filter((d) => !isWcvpRow(d)), otherAuthor } } : r) as unknown as FetchResult<T>;
+          // GBIF answering that it holds nothing for the key is an answer too, as below for `noKew` (round 351): Kew's reason
+          // is kept beside it. A refusal or a failure passes on as itself, never as "holds none".
+          return (r.status === 'ok' || r.status === 'none' ? { status: 'ok', data: { ...(r.status === 'ok' ? r.data : {}), results: (r.status === 'ok' ? (r.data.results ?? []) : []).filter((d) => !isWcvpRow(d)), otherAuthor } } : r) as unknown as FetchResult<T>;
         }
         // GBIF's older names not asked (an offline re-derivation; round eighty-seven, the walk's drop: Conophytum tomasii,
         // g3702919, whose range an online build reads from Kew's entry under one of them): the range is not known, and is

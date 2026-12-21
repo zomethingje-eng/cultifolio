@@ -53,7 +53,7 @@ const range = (key: number) => distributions(bulkFetcher(api, { wcvp: kew() }) a
 describe('Kew\'s rows of the species\' own name, by author and by spelling', () => {
   it('Ceropegia macrocarpa (Sprenger) Bruyns is not Kew\'s "Ceropegia macrocarpa J.N.Haage & E.Schmidt", and that row\'s lack of a range is not its answer', async () => {
     const r = await range(9263110);
-    expect(r).toEqual({ status: 'none', detail: 'Kew holds Ceropegia macrocarpa only under another author (Ceropegia macrocarpa J.N.Haage & E.Schmidt), which is another name' }); // base: ok, held "Ceropegia macrocarpa J.N.Haage & E.Schmidt", no range
+    expect(r).toEqual({ status: 'none', detail: "Kew holds Ceropegia macrocarpa only under another author (Ceropegia macrocarpa J.N.Haage & E.Schmidt), which is another name; GBIF holds no national checklist's range for it" }); // base: ok, held "Ceropegia macrocarpa J.N.Haage & E.Schmidt", no range
   });
   it('Cyphostemma congoensis (Hort.) Desc. is Kew\'s Cyphostemma congoense (Anon.) Desc., with DR Congo', async () => {
     const r = await range(4052649);
@@ -85,7 +85,7 @@ describe('Kew\'s rows of the species\' own name, by author and by spelling', () 
   it('the build records why Kew\'s row was not taken', async () => {
     const f = (async (url: string) => (/\/distributions/.test(url) ? { status: 'ok', data: { results: [], otherAuthor: 'Kew holds Aus bus only under another author (Aus bus Mill.), which is another name' } } : /\/species\/1$/.test(url) ? { status: 'ok', data: { key: 1, canonicalName: 'Aus bus', scientificName: 'Aus bus L.', rank: 'SPECIES', taxonomicStatus: 'ACCEPTED' } } : { status: 'none' })) as unknown as JsonFetcher;
     const r = await buildDossier(1, { fetcher: f, builtBy: 'node', skip: ['wikidata', 'wikipedia', 'inat', 'commons', 'openalex', 'gbif.media'] });
-    expect(r.ok && r.dossier.upstream['wcvp.distribution']).toMatchObject({ status: 'none', detail: 'Kew holds Aus bus only under another author (Aus bus Mill.), which is another name' }); // base: none, no reason
+    expect(r.ok && r.dossier.upstream['wcvp.distribution']).toMatchObject({ status: 'none', detail: "Kew holds Aus bus only under another author (Aus bus Mill.), which is another name; GBIF holds no national checklist's range for it" }); // base: none, no reason
   });
 });
 
