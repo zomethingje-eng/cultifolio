@@ -1,6 +1,7 @@
 import { browseOf, corpusOf, countRender, canonicalSearch, toCanonical, BROWSE_HEADERS } from '$lib/browse/load.server';
 import { facetsOf, runQuery, titleOf } from '$lib/browse/engine';
 import { FACET_KEYS, type FacetKey } from '$lib/browse/habitat-filters';
+import { randomPool } from '$lib/browse/table';
 import { READY_VIEWS, queryOfView, hrefOfView } from '$lib/browse/views';
 import { unitsFor } from '$lib/server/units';
 import type { PageServerLoad } from './$types';
@@ -35,5 +36,6 @@ export const load: PageServerLoad = async ({ cookies, request, url, platform, fe
     const unplaced = FIGURES.filter((k) => q[k].length && a.habitat[k].unplaced > 0).map((k) => ({ key: k, n: a.habitat[k].unplaced }));
     return { ...base, held: true as const, n: a.total, unplaced };
   });
-  return { units: u, views, total: p.t.n };
+  // What /random draws from, counted from the same list (round 351): null where the index holds no such column.
+  return { units: u, views, total: p.t.n, pool: randomPool(p.t)?.length || null };
 };

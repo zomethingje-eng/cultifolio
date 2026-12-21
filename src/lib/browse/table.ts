@@ -70,6 +70,12 @@ export interface BrowseTable {
    */
   rd?: Array<number | null>;
   rdTo?: Record<number, number>;
+  /**
+   * Round 351 (Design's hand-off of 21 December 2026): one digit a species, 1 where its page has a photograph
+   * (`IndexEntry.photos` above 0), 0 where not: what "A species at random" draws by (`randomPool`). Absent in a table
+   * written before.
+   */
+  ph?: string;
   grp?: string;
   lifes?: string[];
   life?: number[];
@@ -106,11 +112,11 @@ const CLIMATE: Record<string, string> = { ok: 'o', none: 'n', pending: 'p', refu
 export const climateOfLetter = (c: string): string => ({ o: 'ok', n: 'none', p: 'pending', r: 'refused' })[c] ?? '';
 
 /** The table of an index, in its order. Pure: the build and the Worker write the same table of the same index. */
-export function browseTableOf(index: ReadonlyArray<Pick<IndexEntry, 'key' | 'gbif' | 'slug' | 'name' | 'common' | 'family' | 'origin' | 'climate' | 'grown' | 'changed' | 'low' | 'rec' | 'rain' | 'yr' | 'night' | 'group' | 'life' | 'rd'>>): BrowseTable {
+export function browseTableOf(index: ReadonlyArray<Pick<IndexEntry, 'key' | 'gbif' | 'slug' | 'name' | 'common' | 'family' | 'origin' | 'climate' | 'grown' | 'changed' | 'low' | 'rec' | 'rain' | 'yr' | 'night' | 'group' | 'life' | 'rd'> & Partial<Pick<IndexEntry, 'photos'>>>): BrowseTable {
   const families: string[] = [], famAt = new Map<string, number>();
   const origins: string[] = [], orAt = new Map<string, number>();
   const t: BrowseTable = { v: 1, n: index.length, name: [], key: [], gbif: [], slug: {}, common: [], families, family: [], origins, origin: [], climate: '', grown: [], changed: [], low: [], rec: [], rain: [], yr: '', night: [], rd: [], rdTo: {}, grp: '', lifes: [], life: [] };
-  let yr = '', grp = '';
+  let yr = '', grp = '', ph = '';
   const lifeAt = new Map<string, number>();
   let climate = '';
   index.forEach((e, i) => {
@@ -122,6 +128,7 @@ export function browseTableOf(index: ReadonlyArray<Pick<IndexEntry, 'key' | 'gbi
     if (e.family) { let f = famAt.get(e.family); if (f === undefined) { famAt.set(e.family, (f = families.length)); families.push(e.family); } t.family.push(f); } else t.family.push(-1);
     t.origin.push([...new Set(e.origin ?? [])].map((o) => { let k = orAt.get(o); if (k === undefined) { orAt.set(o, (k = origins.length)); origins.push(o); } return k; }));
     climate += CLIMATE[e.climate] ?? '?';
+    ph += (e.photos ?? 0) > 0 ? '1' : '0';
     t.grown.push(typeof e.grown === 'number' && Number.isFinite(e.grown) && e.grown >= 0 ? e.grown : -1);
     t.changed.push(typeof e.changed === 'number' && Number.isInteger(e.changed) && e.changed > 0 ? e.changed : 0);
     t.low!.push(typeof e.low === 'number' && Number.isFinite(e.low) ? Math.round(e.low * 10) / 10 : null);
@@ -136,6 +143,7 @@ export function browseTableOf(index: ReadonlyArray<Pick<IndexEntry, 'key' | 'gbi
   });
   t.grp = grp;
   t.climate = climate;
+  t.ph = ph;
   t.yr = yr;
   return t;
 }
@@ -184,6 +192,18 @@ export function isBrowseTable(x: unknown, species?: number): x is BrowseTable {
     && !!t.slug && typeof t.slug === 'object'
     // Round eighty-seven (C5): the column is optional, a table written before has none; one present is whole.
     && (t.low === undefined || (Array.isArray(t.low) && t.low.length === n && t.low.every((x) => x === null || (typeof x === 'number' && Number.isFinite(x)))));
+}
+
+/**
+ * The species "A species at random" draws from (round 351; Design's hand-off of 21 December 2026): the rows with a
+ * photograph and a habitat climate, whichever rule brought them to the list. /random draws from this list and /views
+ * counts it, so the number said is the number drawn from. Null for a table written before the photographs' column.
+ */
+export function randomPool(t: Pick<BrowseTable, 'n' | 'climate' | 'ph'>): number[] | null {
+  if (typeof t.ph !== 'string' || t.ph.length !== t.n) return null;
+  const out: number[] = [];
+  for (let i = 0; i < t.n; i++) if (t.ph[i] === '1' && t.climate[i] === 'o') out.push(i);
+  return out;
 }
 
 /** A species' record low as the table holds it (°C, one decimal), or null where none is known (round eighty-seven, C5). */

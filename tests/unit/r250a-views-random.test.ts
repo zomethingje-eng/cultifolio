@@ -6,8 +6,8 @@
  * 2. /views names each view as the browse engine heads its address (`titleOf`), each filter in its words, and counts what
  *    the address gives; a filter on a habitat figure says how many it cannot place; a view whose filter the index does
  *    not hold says so and counts nothing (rule 2), never the wider view.
- * 3. /random sends a species of the index, as a redirect no cache keeps, and draws every species: over many visits each
- *    of the index's species is sent.
+ * 3. /random sends a species of the index, as a redirect no cache keeps, and draws every species of its pool (since round 351 the
+ *    species with a photograph and a habitat climate; r351c): over many visits each is sent.
  *
  * On 19899923: FAILED (no $lib/browse/views, no /views, no /random).
  */
@@ -106,7 +106,7 @@ describe('r250a 3: a species at random', () => {
       expect(res.headers.get('cache-control')).toBe('no-store');
       seen.add(res.headers.get('location')!);
     }
-    expect([...seen].sort()).toEqual(INDEX.map((x) => `/species/${x.slug}`).sort());
+    expect([...seen].sort()).toEqual(INDEX.filter((x) => x.climate === 'ok').map((x) => `/species/${x.slug}`).sort());
   });
 });
 void EMPTY;

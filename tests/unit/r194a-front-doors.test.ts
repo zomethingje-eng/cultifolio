@@ -53,7 +53,7 @@ describe('r194a 1: the doors, and browse by several families', () => {
 
 describe('r194a 2: "A few to start with", by its rule', () => {
   const cacti = Array.from({ length: 10 }, (_, i) => e(100 + i, `Mammillaria sp${String.fromCharCode(97 + i)}`, 'Cactaceae', { thumb: `t${i}`, grown: i === 3 ? 500 : 10, photos: i }));
-  const idx = [...cacti, e(200, 'Ariocarpus nophoto', 'Cactaceae', { grown: 9999 }), ...INDEX.map((x) => ({ ...x, thumb: 't' }))];
+  const idx = [...cacti, e(200, 'Ariocarpus nophoto', 'Cactaceae', { grown: 9999 }), ...INDEX.map((x) => ({ ...x, thumb: 't', grown: 5 }))]; // counted: required since round 351 (r351c 4)
   it("each door's seven with a photograph, most grown first, then the most photographed, then by name", () => {
     const s = startersOf(idx as never);
     expect(s.map((d) => d.label)).toEqual(DOORS.map((d) => d.label));

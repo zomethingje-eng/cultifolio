@@ -1019,6 +1019,16 @@ function collect<T>(prepared: Prepared<T>[], qs: string[], match: (q: string, w:
   // review 1's 2: "peppermint" put Mentha × piperita, whose headline is "Peppermint", 18th, after eleven Eucalyptus,
   // since one Eucalyptus is called "Peppermint" among its other names): a species whose own headline is the query is
   // the one the reference names so, and comes first.
+  // A genus typed whole and a second word begun (round 351; Design's hand-off of 21 December 2026, its amendment): the
+  // species whose name beyond the genus holds the words, the most grown first, then the alphabet ("aloe ma" is Aloe
+  // maculata, 6,314, before A. macra, 13; the alphabet put uncounted species above grown ones). A word that only begins
+  // the genus again ("crassula c" matches every Crassula) is no fit: those come after. A name typed whole keeps its place
+  // (`closeness`, compared before this).
+  if (!near && qs.length > 1) for (const h of hits) if (h.g === Group.Name) {
+    const [first, ...rest] = h.p.nameWords;
+    if (first !== qs[0]) h.k = 2e12;
+    else h.k = (qs.slice(1).every((q) => rest.some((w) => match(q, w))) ? 0 : 1e12) - grownOf(h.p);
+  }
   if (qs.length === 1) {
     const genera = new Set<string>();
     const alone = (p: Prepared<unknown>) => p.commonNames.some((cn) => cn.length === 1 && cn[0] === qs[0]);

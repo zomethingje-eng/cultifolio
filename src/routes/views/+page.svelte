@@ -44,7 +44,7 @@
     </li>
   {/each}
 </ul>
-<p class="random"><a class="hit" href="/random" data-sveltekit-preload-data="off" data-sveltekit-reload>A species at random ›</a> <span class="mut">any of the {fmt(data.total)}, each as likely as the next.</span></p>
+<p class="random"><a class="hit" href="/random" data-sveltekit-preload-data="off" data-sveltekit-reload>A species at random ›</a> <span class="mut">any of the {data.pool ? `${fmt(data.pool)} with a photograph and a habitat climate` : fmt(data.total)}, each as likely as the next.</span></p>
 <p class="foot">How the filters are read: <a href="/about/how#ready-views">the views and the random species</a>; <a href="/about/how#browse-filters">the browse page&#39;s filters</a>.</p>
 
 <style>

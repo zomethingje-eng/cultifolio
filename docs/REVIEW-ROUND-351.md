@@ -1,6 +1,6 @@
 # Round 351: a name's national checklists, asked and empty, are said as asked
 
-The coordinator's round of 21 December 2026, on round-351 from 0cf57ee5. Four commits, one push, one gate.
+The coordinator's round of 21 December 2026, on round-351 from 0cf57ee5. Six commits, one push, one gate.
 
 ## 1. The record says the checklists were asked (D119, rule 2)
 
@@ -55,3 +55,26 @@ looks for it to settle. The cause is likely, not proven, as the comment says.
 ## 3. The deploy records of rounds 276, 280 and 281
 
 Written after their deploys on 15 and 16 December, uncommitted in the project folder since.
+
+## 4. The random draw, the search order and the starter tiles (D188; Design's hand-off of 21 December; replies 69 and 70)
+
+Written for the second growth rule (the plan for 100,000 species), and moved here because none of it depends on that rule.
+
+**"A species at random"** draws from the species with a photograph and a habitat climate (`randomPool` in
+src/lib/browse/table.ts, over a new column of the browse table, `ph`). /views counts the same list. On corpus
+e9625b4a45f0353d the pool is 49,595 of 73,372: 42,708 with a cultivated count and 6,887 without. No species of the second
+rule exists yet. An index written before the column is drawn from whole, and /views then says the whole count; the deploy
+follows the index and upload that write it, so /about/how is not served over the old draw.
+
+**Search.** A genus typed whole with a second word begun lists the species that fit by cultivated count, most first, then
+by name (`collect` in src/lib/core/search.ts). "crassula c" matched every Crassula, since "c" begins the genus too: the
+species whose own name goes on with "c" come first, and the rest after them. A misspelt genus keeps its order by distance.
+
+**The starter tiles** required a photograph and only sorted by the cultivated count. They now require a count. Nothing
+changes on the page: on this corpus the least grown species in any door's seven has 225.
+
+**Design's three questions.** 1: /random drew any species, each as likely. 2: search broke ties by the count for a genus
+word and for common names, not once a second word was begun. 3: a tile says nothing where there is no count; a row says
+"grown not counted" and the table "not counted".
+
+**Tests.** r351c (on 0cf57ee5 1, 2 and 4 failed), r351d (1 and 2 failed). r250a 3 and r194a 2 follow the new rules.

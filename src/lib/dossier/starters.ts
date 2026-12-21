@@ -7,7 +7,7 @@
  * door is one of them; a door that opens several families says so and names each.
  *
  * "A few to start with": one species a day from each door, by a stated rule: of the door's species with an open
- * photograph, the seven most recorded in cultivation (iNaturalist's observations marked captive or cultivated, the index's
+ * photograph and a counted observation in cultivation (required since round 351, never only sorted by), the seven most recorded in cultivation (iNaturalist's observations marked captive or cultivated, the index's
  * `grown`, from scripts/species-list.txt), then the most photographed, then the alphabet; the day picks one of the seven,
  * so a week shows each. It replaced the strip's six (the popular genera's most grown, round eighty-four), which greeted
  * the site's first audience with oleander and coleus. /about/how#starters states the list and the rule.
@@ -36,7 +36,7 @@ export type Starters = Array<{ label: string; families: string[]; picks: Feature
 export function startersOf(index: readonly IndexEntry[]): Starters {
   return DOORS.map((d) => {
     const fams = new Set(d.families);
-    const xs = index.filter((e) => e.thumb && e.family && fams.has(e.family));
+    const xs = index.filter((e) => e.thumb && (e.grown ?? 0) > 0 && e.family && fams.has(e.family));
     xs.sort((a, b) => (b.grown ?? 0) - (a.grown ?? 0) || b.photos - a.photos || nameOrder(a.name, b.name));
     return { label: d.label, families: [...d.families], picks: xs.slice(0, STARTERS_PER_DOOR).map((e) => ({ slug: e.slug, name: e.name, thumb: e.thumb!, credit: e.credit, common: e.common, family: e.family })) };
   });
