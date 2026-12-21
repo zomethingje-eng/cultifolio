@@ -111,7 +111,7 @@
       <tr><th scope="row">GRIN Taxonomy</th><td>English common names the search reads where the reference did not hold them (<a href="#grin-names">below</a>), never shown as a page's name; and the uses GRIN records, in its own classes.</td><td><a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a> by GBIF's record of the dataset, with GRIN's permission of 15 January 2024</td></tr>
       <tr><th scope="row">OpenAlex</th><td>The works whose title names the species (<a href="#papers">Published papers</a>).</td><td><a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></td></tr>
       <tr><th scope="row">Biodiversity Heritage Library</th><td>A link to the page where a name was published, where its resolver gives one page for exactly Kew's citation.</td><td>A link only: nothing of BHL's is copied</td></tr>
-      <tr><th scope="row">National checklists, through GBIF</th><td>A country-level range, only for a name Kew's checklist has no entry for, said as that. No page shows one today.</td><td>Per checklist, as GBIF publishes it</td></tr>
+      <tr><th scope="row">National checklists, through GBIF</th><td>A country-level range, said as that, only for a name Kew's checklist has no entry for, or holds only under another author whose entry is not taken as this plant's, and only where its older names give no range of Kew's. No page shows one today.</td><td>Per checklist, as GBIF publishes it</td></tr>
     </tbody>
   </table>
   </div>
@@ -197,7 +197,7 @@
     <li>Regions where Kew records the plant as extinct, or as doubtfully present, are shown labelled so, and records are never tested against them.</li>
     <li>Where Kew gives only a broad region, the region is named and records are not tested against it.</li>
     <li>A page of the species list reads the range of its own Kew entry wherever GBIF's name leads to another entry or to none (GBIF's Chamaenerion angustifolium is Kew's Epilobium angustifolium), and says whose range it is.</li>
-    <li>Where Kew has no entry, the range is the countries that national checklists report through GBIF, said as that. Those checklists state presence, not native status, so no record is tested against them.</li>
+    <li>Where Kew has no entry, or holds the name only under another author and that entry is not taken as this plant's, the plant's older names are tried in Kew's files. Where they lead to more than one entry, no range is taken. Where they give none, the range is the countries that national checklists report through GBIF, said as that. Those checklists state presence, not native status, so no record is tested against them.</li>
     <li>Kew's own one-line description of a species, its life form and climate class, is quoted and credited to WCVP, RBG Kew. Nothing is derived from it.</li>
     <li id="cultigen">A plant Kew lists only as a cultigen, its area given as "as a cultigen from Peru" (the tomato) or "as a cultigen from Greece" (saffron), has no wild range: its region is the one the crop comes from. The page names that region "(as a cultigen)" wherever it names it, quotes Kew's words, and reads no habitat climate from the plant's records, which are of gardens and fields.</li>
     <li id="artificial-hybrid">A plant Kew calls an artificial hybrid in its area text ("as a naturalised artificial hybrid", the garden strawberry) is read the same way: made in cultivation, with no wild habitat, so no habitat climate. The page names its regions "(as an artificial hybrid)". The test is Kew's words, never the × alone.</li>

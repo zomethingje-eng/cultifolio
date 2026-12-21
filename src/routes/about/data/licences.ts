@@ -63,5 +63,5 @@ export const LICENCE_ROWS: readonly LicenceRow[] = [
   // Round 333: the three sources /about/how named and this table did not.
   { part: 'The works whose title names the species', from: 'OpenAlex', standIn: READ_LIVE, licence: [['CC0', CC0]] },
   { part: 'A link to the page where a name was published', from: 'Biodiversity Heritage Library', standIn: 'a link only; the day each was asked is in the species file ("The page\'s data" on each species page)', licence: ['A link only: nothing of BHL\'s is copied'] },
-  { part: 'A country-level range, only for a name Kew\'s checklist has no entry for, said as that', from: 'National checklists, through GBIF', standIn: 'read when asked; no page shows one today', unused: true, licence: ['Per checklist, as GBIF publishes it'] }
+  { part: 'A country-level range, said as that, only where Kew\'s checklist has no entry taken as this plant\'s and gives no range by its older names', from: 'National checklists, through GBIF', standIn: 'read when asked; no page shows one today', unused: true, licence: ['Per checklist, as GBIF publishes it'] }
 ];

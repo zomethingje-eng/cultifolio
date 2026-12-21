@@ -1,6 +1,6 @@
 # Round 351: a name's national checklists, asked and empty, are said as asked
 
-The coordinator's round of 21 December 2026, on round-351 from 0cf57ee5. Three commits, one push, one gate.
+The coordinator's round of 21 December 2026, on round-351 from 0cf57ee5. Four commits, one push, one gate.
 
 ## 1. The record says the checklists were asked (D119, rule 2)
 
@@ -24,7 +24,18 @@ never "holds none", offline still "not asked", a checklist's country taken as re
 the new words.
 
 **Not in this round:** the three pages themselves. They are built online after the 23 December daily run, in a plan of
-their own, and the record of what came back goes here. No deploy: the change is builder code.
+their own, and the record of what came back goes here. The round is deployed before
+they are built: the about pages' lines (1b) are the app's.
+
+## 1b. The about pages say when the checklists are read (reply 69; rule 5)
+
+/about/how said twice, and /about/data and NOTICE once each, that the checklists are read "only for a name Kew's checklist
+has no entry for". The three pages above are of names Kew does hold, under another author. The lines now say the code's
+own condition (`bulkFetcher` in src/lib/dossier/bulk.ts), which is narrower than the reviewer's proposed words by one step:
+the plant's older names are tried in Kew's files first. Where they lead to more than one entry, nothing is taken and no
+checklist is asked; where they give no range, the checklists are asked. "No page shows one today" stands until one does:
+if a checklist lists one of the three plants, that line changes on /about/how and /about/data in the deploy that carries
+the page. Test r351b (on 0cf57ee5 both of its tests failed).
 
 ## 2. r208b 8 waits for the browser's own jump
 
