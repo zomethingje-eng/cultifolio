@@ -47,4 +47,18 @@ entry for round 280.
 
 ## Gate
 
-To come: the hook on push, then gh-wait's strict pass on GitHub, then the smoke tier on the PC before the deploy.
+The hook on push passed (svelte-check 44 s, the unit tests 197 s). GitHub: strict pass on 44154b11 (checks and gate,
+18 jobs, no retry). The PC's smoke tier on 44154b11, in the round's worktree, 16 December 00:10 to 00:22 UTC: 5 and 68
+passed, every one first time in every engine.
+
+## Deploy (16 December 2026)
+
+44154b11 holds rounds 277 and 278 below it (each with its own strict pass), so the three went live together. main
+fast-forwarded from 8a8a55fb to 44154b11 and pushed through the hook (svelte-check 43 s, the unit tests 206 s);
+`gh-wait 44154b11 --fresh`: strict pass, 18 jobs. Deployed as version 801ee084 at about 00:35 UTC; live check 27 of 27.
+
+Round 278's data then ran from an ad-hoc plan outside scripts/ (corpus-plan-r278-types.txt: backup, `--fill types --bulk
+bulk`, index, review, img, upload, live check; 00:37 to 01:24 UTC): 3,251,660 rows of the type download read, 73,040
+placed on a page; 15,206 pages with a type line, 9,588 with records found and none named, 46,573 with none found; the
+review's checks held (71,372 species, 0 pages moved with no step writing them); corpus e7c80dbfb5dde044 live, live check
+27 of 27. /species/homoranthus-croftianus shows the holotype at NSW, collected 1997.

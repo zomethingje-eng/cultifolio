@@ -69,3 +69,10 @@ tile's small line and the sentence below). The first tile is now "Lowest night":
 its year and how many years were read (`yearLowsOf`, the same figures the sentence and the chart use). The RHS tile's
 small line says "from the lowest night" when its night is that one. The hottest day in 100 leaves the cold section; it is
 in the Heat panel of the six answers, where it already was. /about/how says the four figures as they are. r280a 4.
+
+## Deploy (15 December 2026)
+
+The PC gate on cc49e29f: 4,034 passed first time in every engine (2.2 h), "the deploy may go ahead". main fast-forwarded
+to cc49e29f and pushed through the hook (the unit tests passed in 195 s). The first `node scripts/deploy.mjs` refused:
+main's own checks run was still going (gh-wait had read the branch's earlier runs; round 281 fixes it). After main's
+checks passed at 22:42 UTC, deployed as version bdf210f0 at 22:43 UTC; live check 27 of 27.

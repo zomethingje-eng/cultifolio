@@ -132,3 +132,13 @@ carry the line once their held copy turns over.
 ## Not in this round
 
 The CSV, the feed and the deposit are unchanged by design. A Red List browse view is not in UX-4.
+
+## Deploy (15 December 2026)
+
+GitHub's checks and gate: strict pass on 8a8a55fb (18 jobs, no retry). The PC's smoke tier on the same commit: 5 and 68
+passed, every one first time in every engine. main fast-forwarded to 8a8a55fb and pushed through the hook; `gh-wait
+--fresh` gave main's own run a strict pass. Deployed as version ee6a7db8 at about 23:17 UTC; live check 27 of 27.
+
+The data: `scripts/redlist-build.ts` read 71,372 pages and gave 19,713 a category (the record's 19,534 was counted on a
+smaller corpus); rclone copied the 256 shards to s/redlist/2026-2/ and its check found 0 differences; now.json uploaded
+last. Live, /species/adenia-racemosa says "Red List: Endangered, assessed 2013" with IUCN's citation for version 2026-2.
