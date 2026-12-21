@@ -26,15 +26,16 @@
  */
 import { describe, it, expect } from 'vitest';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, readdirSync, statSync, copyFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, statSync, copyFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { readRecords } from '../../src/lib/dossier/build';
 import { PlaceIndex } from '../../src/lib/dossier/clean';
 import { NOTES_FORMAT, notesClimateWords, NOT_CHECKED_ALL, NOT_CHECKED_SEARCH, parseNotesFile, notesRuleFor, notesWords, notesLeftOut, notesTally, NOTES_DOWNLOAD_KEY, type NotesFile } from '../../src/lib/dossier/notes-left-out';
-import { notesFillOf, notesFillCounts, notesFillLine } from '../../src/lib/dossier/notes-fill';
+import { notesFillOf, notesFillCounts, notesFillLine, notesNotCheckedOf } from '../../src/lib/dossier/notes-fill';
 import { deriveFigures } from '../../src/lib/dossier/habitat-figures';
+import { carriedDetail } from '../../src/lib/dossier/rederive';
 import type { Dossier } from '../../src/lib/dossier/schema';
 
 const DOI = '10.15468/dl.hbdw64', SQL = '10.15468/dl.kxksma';
@@ -203,6 +204,27 @@ describe('r349a 5: the fill', () => {
     // trial of 20 December left 21,995 such pages saying nothing).
     expect(notesFillOf(search, skipped, skipped)).toEqual(f);
   });
+  it('a page whose records the offline build carried as one snapshot (status "ok") is said not checked: Lithospermum mirabile, k2343346, as it is live', () => {
+    // The live page's occurrence row (21 December 2026), and the row the offline build gives it: the build before's, carried
+    // whole with the records (`carriesCore`), its status "ok". The live fill of 21 December left this page, and 21,994 more,
+    // "not derived" on it.
+    const row = {"status": "ok", "at": "2026-12-08T00:29:42.264Z", "detail": "GBIF occurrence search API; records tested against the native regions' shapes, openly licensed and restricted alike (Natural Earth 1:10m states and provinces (public domain), placed in TDWG's level-3 regions (WGSRPD second edition) by TDWG's tables and gazetteer; shapes rule r87); a record within the margin, off a coast or on an island too small to draw counted only when it states the region's country, and only on no other region's land but within 0.02° of a native shape across a border, where its stated state or province does not name the other region (read by Natural Earth's name, its ISO 3166-2 code or an old province's name)"} as const;
+    const prev = page(5, row.detail); prev.upstream['gbif.occurrences'] = { ...row };
+    const carried = page(5, row.detail); carried.upstream['gbif.occurrences'] = { ...row, detail: carriedDetail(row, "2026-12-08T00:29:42.817Z", 'gbif.occurrences skipped', 'carried from build of 2026-12-08 as one snapshot') };
+    expect(carried.upstream['gbif.occurrences']!.status).toBe('ok');
+    for (const f of [notesFillOf(prev, carried), notesFillOf(prev, carried, carried)]) {
+      expect(f.why).toBe('not checked');
+      expect(f.page!.upstream['gbif.occurrences']).toEqual({ ...row, detail: `${row.detail}; ${NOT_CHECKED_SEARCH}` });
+      expect(notesFillOf(f.page!, carried).why).toBe('unchanged');
+      // The page-only fill gives this page byte for byte (--fill notes-not-checked, from the page file alone).
+      expect(JSON.stringify(notesNotCheckedOf(prev).page)).toBe(JSON.stringify(f.page));
+    }
+    expect(notesNotCheckedOf(notesNotCheckedOf(prev).page!).why).toBe('unchanged');
+    const notOk = page(5, row.detail); notOk.upstream['gbif.occurrences'] = { ...row, status: 'none' };
+    expect(notesNotCheckedOf(notOk)).toEqual({ why: 'not derived' });
+    const said = page(5, `${row.detail}; no record's notes say the plant was planted or tended (the habitat notes, remarks and field notes of 2,000 records, read by word list 1.7)`);
+    expect(notesNotCheckedOf(said)).toEqual({ why: 'unchanged' });
+  });
   it('a second run writes nothing', () => {
     const prev = page(5, BASE);
     const withNotes = page(3, two, okClimate(3, 3, 'c2'));
@@ -216,6 +238,34 @@ describe('r349a 5: the fill', () => {
     c.read = 5; c.written = 1; c.said = 1; c['not checked'] = 1; c['records differ'] = 2;
     expect(notesFillLine(c, 'abc')).toBe('--fill notes-left-out (sha256 abc): 5 pages read, 1 written with records left out, 1 with the clause alone, 1 not derived offline and said not checked, 0 already holding it; left as they are: 2 records differ.');
   });
+});
+
+describe('r349a 7: --fill notes-not-checked writes the clause from the page files alone, through the ledger', () => {
+  const ROOT = resolve('.');
+  const run = (cwd: string, ...a: string[]) => spawnSync(process.execPath, ['--import', pathToFileURL(join(ROOT, 'node_modules/tsx/dist/loader.mjs')).href, join(ROOT, 'scripts/build-dossiers.ts'), ...a], { cwd, encoding: 'utf8', timeout: 120_000, env: { ...process.env, TSX_TSCONFIG_PATH: join(ROOT, 'tsconfig.json') } });
+  it('says not checked on an ok row, leaves one already saying notes and one not ok, writes the ledger, and a second run writes nothing', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'r349a7-'));
+    mkdirSync(join(dir, 'static/s/v3'), { recursive: true });
+    mkdirSync(join(dir, 'scripts'));
+    copyFileSync(resolve('scripts/tdwg3-shapes.json'), join(dir, 'scripts/tdwg3-shapes.json'));
+    const search = page(5, "GBIF occurrence search API; records tested"), dl = page(5, 'GBIF occurrence download 10.15468/dl.hbdw64; records tested');
+    const said = page(5, `GBIF occurrence search API; ${NOT_CHECKED_SEARCH}`), none = page(0, 'x'); none.upstream['gbif.occurrences'] = { status: 'none', at: 't0' };
+    const pages: Record<string, P> = { k1: search, k2: dl, k3: said, k4: none };
+    for (const [k, p] of Object.entries(pages)) writeFileSync(join(dir, `static/s/v3/${k}.json`), JSON.stringify(p));
+    writeFileSync(join(dir, 'keys.json'), JSON.stringify(['k1', 'k2', 'k3', 'k4', 'k5'].map((key) => ({ key }))));
+    const r = run(dir, '--fill', 'notes-not-checked', '--keys', 'keys.json');
+    expect(r.status, r.stderr + r.stdout).toBe(0);
+    expect(r.stdout).toContain('--fill notes-not-checked: 4 pages read, 2 said not checked, 1 already saying notes; left as they are: 1 with no occurrence row "ok", 1 with no page file.');
+    const read = (k: string) => readFileSync(join(dir, `static/s/v3/${k}.json`), 'utf8');
+    expect(read('k1')).toBe(JSON.stringify(notesNotCheckedOf(search).page));
+    expect(JSON.parse(read('k1')).upstream['gbif.occurrences'].detail).toBe(`GBIF occurrence search API; records tested; ${NOT_CHECKED_SEARCH}`);
+    expect(JSON.parse(read('k2')).upstream['gbif.occurrences'].detail).toBe(`GBIF occurrence download 10.15468/dl.hbdw64; records tested; ${NOT_CHECKED_ALL}`);
+    expect(read('k3')).toBe(JSON.stringify(said));
+    expect(read('k4')).toBe(JSON.stringify(none));
+    expect(readFileSync(join(dir, 'corpus-writes.txt'), 'utf8').split('\n').filter(Boolean).map((l) => l.split('\t')[0])).toEqual(['k1', 'k2']);
+    const again = run(dir, '--fill', 'notes-not-checked', '--keys', 'keys.json');
+    expect(again.stdout).toContain('4 pages read, 0 said not checked, 3 already saying notes');
+  }, 150_000);
 });
 
 describe('r349a 6: the builder refuses a derivation from the file\'s download with no notes file', () => {

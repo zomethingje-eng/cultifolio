@@ -170,9 +170,26 @@ it. Run from PowerShell: under Git Bash `tar` is GNU tar, which reads "C:" as a 
   lower, as round 347's report said they would be: one record a coordinate, records already out at a garden or a default
   point, and the 2,000-record sample.
 
+### The live fill (21 December, on f4f89529) and the follow-up
+
+The live fill printed the trial's line again, 21,995 left "not derived": f4f89529's fix asked that the derivation's
+occurrence row not be "ok", but a page whose records the offline build cannot read has its records and their row carried
+from the build before as one snapshot (`carriesCore`), status "ok", detail "carried from build of ...; this build:
+gbif.occurrences skipped". f4f89529's test used a "skipped" row the build never gives here. Now a row counts as read only
+when it is "ok" and not carried (`carriedParts`); r349a holds it on Lithospermum mirabile's live row (k2343346), the
+carried row made by the build's own `carriedDetail`.
+
+For such a page the fill's result rests on the page file alone, so the follow-up is `--fill notes-not-checked --keys
+bulk/r349b-keys.json` (`notesNotCheckedOf`): the page files alone, no derivation, no download pass, through the ledger,
+byte for byte what the derived fill gives (r349a). The 21,995 (read live 21 December 07:02 UTC): 21,205 from GBIF's
+search alone ("Its records from GBIF's search were not checked for such notes."), 790 holding download records too
+("Its records were not checked for such notes."). Plan lines: `2026-12-21-r349b-plan-lines.txt`.
+
 ## Tests
 
 - **r300a 6g, 6h**: list 1.6's and 1.7's rows and test notes; `only_before`'s skip; Mezcla still leaves.
+- **r349a**: also a page derived twice with neither read, the live carried row, the page-only fill against the
+  derived one, and the builder's `--fill notes-not-checked` (r349a 7: written, left, ledger, a second run).
 - **r349a (28)**: the rule in `readRecords` (left out and counted by word; kept; once near a garden; not read counted and
   kept; the next record at a coordinate kept; no rule, no change); whose notes were read; the clause; the file's reader's
   refusals; the fill (said, written in the page's key order with figures worked out again, each reason left, a second run

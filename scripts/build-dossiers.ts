@@ -347,7 +347,7 @@ import { carryLinks, carryTitleLiterature } from '../src/lib/dossier/links-carry
 import { fileEcoregionSource } from '../src/lib/climate/ecoregion-file';
 import { ecoregionFillOf, ecoFillCounts, ecoFillLine } from '../src/lib/dossier/ecoregion-fill';
 import { parseNotesFile, notesLeftOut, NOTES_FILE_SHA256, NOTES_DOWNLOAD_KEY, NOTES_LIST, type NotesFile } from '../src/lib/dossier/notes-left-out';
-import { notesFillOf, notesFillCounts, notesFillLine } from '../src/lib/dossier/notes-fill';
+import { notesFillOf, notesFillCounts, notesFillLine, notesNotCheckedOf } from '../src/lib/dossier/notes-fill';
 import { groundReaders, groundRun, loadRounded, type GroundRun } from './ground/fill';
 import { loadWithheldTable } from './ground/withheld';
 import { loadCover, coverTest } from './ground/cover';
@@ -2464,6 +2464,27 @@ async function fillGbifInfraStep(keys?: Set<PageId>, index = true): Promise<void
  * (`fillAreaNames`): fifteen areas were stored under the site's names before it took Kew's. Offline, nothing asked;
  * `--dry-run` writes nothing and says what it would. No index: the plan's one index step follows the fills.
  */
+/**
+ * `--fill notes-not-checked --keys <file>` (round 349; `notesNotCheckedOf`): the not-checked clause onto the listed pages
+ * from their files alone, no derivation and no download read: the pages the derived fill left "not derived" because the
+ * offline build carried their records. Writes only the occurrence row's detail, through the ledger; no index.
+ */
+function fillNotesNotCheckedStep(): void {
+  if (!keysFile || !existsSync(keysFile)) { console.error('--fill notes-not-checked: --keys <file> names the pages (an index-shaped list, as bulk/r349b-keys.json)'); process.exit(2); }
+  const entries = JSON.parse(readFileSync(keysFile, 'utf8')) as Array<{ key: string }>;
+  const c = { read: 0, said: 0, unchanged: 0, 'not ok': 0, missing: 0 };
+  for (const e of entries) {
+    const path = `${outDir}/s/v${DOSSIER_V}/${e.key}.json`;
+    if (!existsSync(path)) { c.missing++; continue; }
+    c.read++;
+    const f = notesNotCheckedOf(JSON.parse(readFileSync(path, 'utf8')) as Dossier);
+    if (f.why === 'not checked' && f.page) { writeAtomic(path, JSON.stringify(f.page)); c.said++; }
+    else if (f.why === 'unchanged') c.unchanged++;
+    else c['not ok']++;
+  }
+  console.log(`--fill notes-not-checked: ${c.read} pages read, ${c.said} said not checked, ${c.unchanged} already saying notes; left as they are: ${c['not ok']} with no occurrence row "ok", ${c.missing} with no page file.`);
+}
+
 function fillAreaNamesStep(): void {
   const write = !args.includes('--dry-run');
   const c = fillAreaNames(diskStore(), write);
@@ -3272,7 +3293,8 @@ async function main() {
   if (fill === 'bhl') return fillBhlStep();
   if (fill === 'types') return fillTypesStep();
   if (fill === 'commons-record') return fillCommonsRecordStep();
-  if (fill && !derivedFill) throw new Error(`--fill ${fill}: ecoregions, ground, area-names, commons-record, openalex, inat, inat-ids, inat-restore, inat-urls, wikidata, wikidata-names, gbif, gbif-open, gbif-licence, gbif-basis, commons, commons-kind, summaries, range-source, kew-links, kew-names, names-rule, kew-why, gbif-infra, gbif-media-day, cultigens, sources, credits, flowering-gbif, elsewhere, kew-published, bhl, types, summary-leads (summary-revisions) or genus`);
+  if (fill === 'notes-not-checked') return fillNotesNotCheckedStep();
+  if (fill && !derivedFill) throw new Error(`--fill ${fill}: ecoregions, ground, notes-not-checked, area-names, commons-record, openalex, inat, inat-ids, inat-restore, inat-urls, wikidata, wikidata-names, gbif, gbif-open, gbif-licence, gbif-basis, commons, commons-kind, summaries, range-source, kew-links, kew-names, names-rule, kew-why, gbif-infra, gbif-media-day, cultigens, sources, credits, flowering-gbif, elsewhere, kew-published, bhl, types, summary-leads (summary-revisions) or genus`);
   if (args.includes('--list-rebuild')) return listRebuild();
   if (args.includes('--list-extra-keys')) return listExtraKeysStep();
   // Round eighty (A): the default points from the dossiers on disk, and the pages that hold one, for --keys.

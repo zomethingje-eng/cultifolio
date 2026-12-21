@@ -19,6 +19,7 @@
 import type { Dossier } from './schema';
 import { deriveFigures } from './habitat-figures';
 import { notesLeftOut, NOT_CHECKED_ALL, NOT_CHECKED_SEARCH } from './notes-left-out';
+import { carriedParts } from './schema';
 
 export type NotesFillWhy = 'written' | 'said' | 'not checked' | 'unchanged' | 'not derived' | 'records differ' | 'marker differs' | 'climate differs';
 
@@ -49,8 +50,13 @@ export function notesFillOf<D extends Page>(prev: D, withNotes: Page, withoutNot
   // whatever status it gives): the page keeps records no notes rule checked, and says so. With or without a derivation
   // without the file: a species the search download asked is derived twice, and neither derivation reads its records
   // offline (the trial of 20 December left 21,995 such pages saying nothing while the test asked for no second one).
+  // Read is "ok" and not carried: a build that cannot read a page's records carries its records and their row from the
+  // build before as one snapshot (`carriesCore`), status "ok" and all, its detail "carried from build of …; this build:
+  // gbif.occurrences skipped (not asked: offline …)"; the live fill of 21 December left the 21,995 again on that.
+  const got = withNotes.upstream['gbif.occurrences'];
+  const read = got?.status === 'ok' && !carriedParts(got.detail);
   const row = prev.upstream['gbif.occurrences'];
-  if (withNotes.upstream['gbif.occurrences']?.status !== 'ok' && row?.status === 'ok') {
+  if (!read && row?.status === 'ok') {
     const said = (row.detail ?? '').split('; ');
     if (said.includes(NOT_CHECKED_SEARCH) || said.includes(NOT_CHECKED_ALL)) return { why: 'unchanged' };
     const clause = /GBIF occurrence download/.test(row.detail ?? '') ? NOT_CHECKED_ALL : NOT_CHECKED_SEARCH;
@@ -75,6 +81,24 @@ export function notesFillOf<D extends Page>(prev: D, withNotes: Page, withoutNot
 
 export type NotesFillCounts = Record<NotesFillWhy, number> & { read: number };
 export const notesFillCounts = (): NotesFillCounts => ({ read: 0, written: 0, said: 0, 'not checked': 0, unchanged: 0, 'not derived': 0, 'records differ': 0, 'marker differs': 0, 'climate differs': 0 });
+
+/**
+ * `--fill notes-not-checked` (round 349, the live fill of 21 December): the not-checked clause from the page file alone,
+ * for the pages the derived fill left "not derived" because the offline build carried their records as one snapshot.
+ * The derived path gives such a page `notesFillOf(prev, <prev with its occurrence row carried>)`, which reads only the
+ * page's own row; this gives the same with a row marked carried here, so the page written is byte for byte the derived
+ * path's (r349a holds both on a live page's row). It does not know whether the offline build could have read the records:
+ * the key file says which pages (those the derived fill left), and a page whose row is not "ok", or already says notes, is
+ * left and counted.
+ */
+export const CARRIED_HERE = 'carried from build of ? as one snapshot; this build: gbif.occurrences skipped (the page file alone)';
+export function notesNotCheckedOf<D extends Page>(prev: D): { why: NotesFillWhy; page?: D } {
+  const row = prev.upstream['gbif.occurrences'];
+  if (row?.status !== 'ok') return { why: 'not derived' };
+  if (notesLeftOut(row.detail) != null || /no record's notes say/.test(row.detail ?? '')) return { why: 'unchanged' };
+  const carried = { ...prev, upstream: { ...prev.upstream, 'gbif.occurrences': { ...row, detail: CARRIED_HERE } } } as Page;
+  return notesFillOf(prev, carried);
+}
 
 /** The fill's last line. */
 export function notesFillLine(c: NotesFillCounts, sha256: string): string {
