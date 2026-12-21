@@ -258,6 +258,11 @@ for (const width of [390, 1280]) {
       // Read after the browser's own jump has settled, by polling the place: with scripts off a page's own animation frames
       // are not a clock the test can wait on (it timed out so in every engine).
       const top = () => p.locator('#l-W').evaluate((e) => e.getBoundingClientRect().top);
+      // First the jump itself: W on the screen. On the train's gate of 19 December (7f0067ce, chromium 1/4) the first try
+      // read W at 1,472.9 px, the page still at its top, twice 200 ms apart, so the poll below took it as settled; the retry
+      // passed, and 30 runs on the PC did. Most likely the browser makes its jump in a rendering update that a read does not
+      // force, and a busy runner had made none yet (not proven).
+      await expect.poll(async () => { const t = await top(); return t > 0 && t < 844; }, { timeout: 15_000 }).toBe(true);
       let withoutJs = await top();
       await expect.poll(async () => { const was = withoutJs; withoutJs = await top(); return Math.abs(withoutJs - was) < 0.5; }, { intervals: [200, 200, 300] }).toBe(true);
       expect(Math.abs(withoutJs - withJs), `no JavaScript ${withoutJs}, with it ${withJs}`).toBeLessThanOrEqual(4);
