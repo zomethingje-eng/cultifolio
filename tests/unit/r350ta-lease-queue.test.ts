@@ -49,20 +49,24 @@ describe('the PC lease goes first come, first served (round 350t)', () => {
 
   it('3. long holds one after another do not starve a waiter: a holder that asks again goes behind it', async () => {
     const path = join(dir(), 'lease.json');
-    const first = await lease.take('long batch 1', { path, pid: 111, alive: () => true, forMs: 0, sleep: async () => {} });
+    // A clock of its own, a millisecond on at each reading: a ticket is ordered by its millisecond, then its pid, and on
+    // GitHub's runner both tickets were written within one (round 351's first gate, 21 December 2026), so the pid decided.
+    let t = Date.now();
+    const now = () => new Date(++t);
+    const first = await lease.take('long batch 1', { path, now, pid: 111, alive: () => true, forMs: 0, sleep: async () => {} });
     expect(first.held).toBe(true);
     // The short run comes while batch 1 holds, and waits.
     let looks = 0;
     let second: Awaited<ReturnType<typeof lease.take>> | undefined;
     const short = lease.take('a short run', {
-      path, pid: 222, alive: () => true, everyMs: 10_000,
+      path, now, pid: 222, alive: () => true, everyMs: 10_000,
       sleep: async () => {
         looks++;
         if (looks > 5) throw new Error('starved: batch 2 took the lease ahead of the waiter'); // a stub sleep never lets time pass
         if (looks === 1) {
           // Batch 1 ends and its session asks at once for batch 2, before the short run's next look.
           first.release();
-          second = await lease.take('long batch 2', { path, pid: 111, alive: () => true, forMs: 0, sleep: async () => {} });
+          second = await lease.take('long batch 2', { path, now, pid: 111, alive: () => true, forMs: 0, sleep: async () => {} });
         }
       },
     });

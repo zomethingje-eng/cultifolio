@@ -84,3 +84,12 @@ word and for common names, not once a second word was begun. 3: a tile says noth
 "grown not counted" and the table "not counted".
 
 **Tests.** r351c (on 0cf57ee5 1, 2 and 4 failed), r351d (1 and 2 failed). r250a 3 and r194a 2 follow the new rules.
+
+## The gate
+
+797d07da, 21 December 2026: GitHub's browser suite passed; its unit tests failed on one test, r350ta 3 (the PC's lease,
+round 350t), which this round does not touch. A lease ticket is ordered by the millisecond it was written, then by its
+pid, and on the runner both of the test's tickets were written within one, so the pid decided and the later run went first.
+With a clock that stands still the failure is the same every time. The test now reads a clock of its own that moves at each
+reading. The lease is unchanged: waiters look ten seconds apart, and a tie within a millisecond is between two runs that
+came together. The next gate runs on this round and round 352 at once.
