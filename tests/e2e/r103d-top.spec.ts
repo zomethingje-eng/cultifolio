@@ -42,11 +42,11 @@ for (const [width, height] of [[1024, 768], [1280, 800], [1440, 900]] as const) 
     // screen of 900 px, the first row whole on every one.
     { const c = (await line.locator('dl.six > .card').first().boundingBox())!; expect(c.y + c.height, 'the first row').toBeLessThanOrEqual(height); }
     if (height >= 900) { const six = (await line.locator('dl.six').boundingBox())!; expect(six.y + six.height, 'all six').toBeLessThanOrEqual(height); }
-    expect((await page.locator('#set-beside').boundingBox())!.y).toBeLessThan(height / 2);
+    expect((await page.locator('#set-beside').boundingBox())!.y).toBeLessThan(height * 0.6); // under what the site is, on a first visit
     const what = (await page.locator('#s-summary').boundingBox())!;
     expect(what.y).toBeGreaterThan((await page.locator('#growers-card').boundingBox())!.y);
     expect(what.x).toBeGreaterThan(b.x + b.width);
-    expect((await page.locator('section.brief').boundingBox())!.y).toBeGreaterThan(what.y);
+    expect((await page.locator('section.brief').boundingBox())!.y).toBeLessThan(what.y);
     // Round 358: each figure's source in short under its one sentence (rounds 144 to 357: with the cells or the spot behind it,
     // which its sheet says now), and "How we know" over the six.
     for (const [i, src] of [/^\d+ yearly lows · NASA POWER$/, /^CHELSA 1981–2010$/, /^(median across its range · )?CHELSA 1981–2010$/, /^darkest to brightest month · CHELSA$/, /^CHELSA$/, /^(median across its range · )?ETOPO$/].entries()) await expect(figs.nth(i).locator('dd i.src')).toHaveText(src);

@@ -5,8 +5,8 @@
    * "Where you grow" sheet at its kind, and what is saved is answered here, in the same box. The words are `$core/beside`'s,
    * which a plant's own page reads too.
    *
-   * Nothing below it moves (r359 e2e 1 and 2): the answer's room is kept from the first paint, whatever is read from the
-   * device or saved after. Every sentence the box can hold is laid, unseen, in the answer's own cell (`.gh`, drawn by CSS
+   * Nothing below it moves (r359 e2e 1 and 2) but at the reader's own first answer: on a device that has one, the answer's
+   * room is kept from the first paint, whatever is read from the device or saved after. Every sentence the box can hold is laid, unseen, in the answer's own cell (`.gh`, drawn by CSS
    * from an attribute, so it is not in the page's words), at this page's figures and the longest name the box prints
    * (NAME_MAX); a longer name is said as its kind. The links' cell is held the same way.
    *
@@ -56,7 +56,7 @@
     if (besideSaved.view) show(besideSaved.view, besideSaved.spaceId);
   });
   /** The view is kept as the year's "Compare with" keeps it, so the two open on the same one next time. */
-  function show(v: WhereView, id: string | null = null) { picked = v; pickedSpace = id; light = false; writeSetting('cultifolio.lensView', 'device', v); }
+  function show(v: WhereView, id: string | null = null) { document.documentElement.dataset.beside = '1'; picked = v; pickedSpace = id; light = false; writeSetting('cultifolio.lensView', 'device', v); }
 
   // The reader's spaces that hold a figure their view compares.
   const holds = (v: WhereView, c: BesideYours) => (v === 'greenhouse' ? c.floorC != null : v === 'windowsill' ? c.floorC != null || c.ppfd != null : v === 'lights' ? c.lightHours != null : false);
@@ -76,6 +76,8 @@
     if (l && has(l)) return l;
     return (['windowsill', 'greenhouse', 'lights', 'outdoors'] as const).find(has) ?? null;
   });
+  // Figures held before the box kept its view (an older device, a restored backup): marked now, for the pages after this one.
+  $effect(() => { if (view && !last && !picked) { writeSetting('cultifolio.lensView', 'device', view); document.documentElement.dataset.beside = '1'; } });
   const fits = $derived(usable.filter((x) => x.v === view));
   const here = $derived(fits.find((x) => x.l.id === pickedSpace) ?? spaceFor(fits, holding));
 
@@ -177,6 +179,9 @@
   .kind { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 10px; border: 1px solid var(--field-edge); border-radius: 10px; background: var(--card-bg); color: var(--ink); text-decoration: none; text-align: center; cursor: pointer; }
   .kind:hover { border-color: var(--ink2); }
   .kind.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  /* Round 358: the room is kept on a device that has used the box (app.html marks it before the first paint, from the view
+     kept). On one that has not, the box is as tall as its two lines: the unseen sentences left a phone 150 px of blank. */
+  :global(html:not([data-beside])) .gh { display: none; }
   /* One cell: what is shown, and unseen under it every sentence it could hold, so its height is the longest one's. */
   .cell { display: grid; margin: 10px 0 0; }
   .cell > * { grid-area: 1 / 1; min-width: 0; }

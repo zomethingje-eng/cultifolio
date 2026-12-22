@@ -18,6 +18,9 @@ taken as 12 hours of it. A room's temperature at night, typed for want of a ther
    no difference, and why. The difference is that of the two figures printed, in either unit.
 3. **`floorRoom`** on a space: its `floorC` is the room's at night. Set in the sheet or the space's form. Optional and
    additive: absent means the coldest at the plant.
+   Changed when the rounds were joined: the room is kept only on a device that has used the box (`data-beside`, set in
+   app.html before the first paint from the view kept). On any other the box is as tall as its two lines, where the unseen
+   sentences had left a phone about 150 px of blank; the first answer makes its room, once a device.
 4. **Light** in lux or µmol/m²/s, saved with or without its hours, compared only with them. A lamp's reading is taken in
    µmol/m²/s only, since the factor from lux (0.0185) is for sunlight.
 

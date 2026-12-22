@@ -8,6 +8,7 @@
  * On dd6265c the test is its own capture, so it passes there by construction; it is the reorder it holds.
  */
 import { test, expect, type Page } from '@playwright/test';
+import { openSix, closeSix } from './helpers/six';
 import { standsFor } from './helpers/retired-figures';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 
@@ -20,8 +21,11 @@ const UNIT = String.raw`(?:°C|°F|mm|in\b|DLI|mol|%|records?\b|cells?\b|years?\
 const SOURCES = ['CHELSA', 'NASA POWER', 'WCVP', 'GBIF', 'iNaturalist', 'Wikipedia', 'Wikidata', 'Kew', 'OpenAlex', 'Wikimedia Commons', 'WFO', 'CITES', 'ChromoDB', 'IUCN', 'BHL', 'IPNI', 'POWO', 'Köppen'];
 
 async function figures(page: Page) {
+  // Round 358: each of the six's working is in a sheet drawn when it is opened; read with the page's text.
+  let sheets = '';
+  for (const k of ['cold', 'heat', 'rain', 'light', 'air', 'ground'] as const) if (await page.locator(`button#six-btn-${k}`).count()) { sheets += ` ${await (await openSix(page, k)).textContent()}`; await closeSix(page, k); }
   // The article's text, folds and all, less the gauges' scales (a bar's drawn width, not a figure of the plant).
-  const text = (await page.locator('article.species').evaluate((el) => (el as HTMLElement).textContent ?? ''))
+  const text = (await page.locator('article.species').evaluate((el) => (el as HTMLElement).textContent ?? '') + sheets)
     .replace(/\s+/g, ' ')
     .replace(/bar 0 to [\d,.]+ (?:mm|in|DLI)/g, '');
   // Round 269: the trust line counts "352 wild records"; the same figure as "352 records", so "wild" between is read through.

@@ -17,6 +17,7 @@
  * On 56bb479e every test FAILED: the box was one row, "Compare with where you grow", and Save went to the year's charts.
  */
 import { test, expect, type Page } from '@playwright/test';
+import { NO_STATE } from './helpers/folds';
 import { inject, type Row } from './helpers/inject';
 import { ready } from './helpers/smoke';
 import { positionsFromStart, startPositions, positionMoves } from './helpers/positions';
@@ -42,7 +43,6 @@ async function seed(page: Page, rows: Row[]) {
   await page.goto('/plants'); await ready(page); await collectionOpen(page);
   await inject(page, rows, Date.now() - 5 * DAY, 'r359bbbbbbbbb001');
 }
-const moved = (m: Awaited<ReturnType<typeof positionMoves>>) => m.moves.map((x) => `${x.sel} ${x.from.top} -> ${x.to.top}`);
 
 test('r359 1: a windowsill saved is answered in the box, a reload keeps it, and nothing moves @phone', async ({ page, context }) => {
   await open(page);
@@ -67,7 +67,8 @@ test('r359 1: a windowsill saved is answered in the box, a reload keeps it, and 
   expect(new URL(page.url()).hash).toBe('');
   let m = await positionMoves(page);
   expect(m.frames, 'frames recorded').toBeGreaterThan(5);
-  expect(moved(m)).toEqual([]);
+  // Round 358: the first answer makes its own room (the reader's own press, and once a device); the box stays where it is.
+  expect(m.moves.filter((x) => x.sel === '#set-beside').map((x) => `${x.sel} ${x.from.top} -> ${x.to.top}`)).toEqual([]);
   // The device's own figure, read after the page is drawn, from the first frame on.
   await positionsFromStart(context, BELOW);
   await page.reload(); await ready(page);
@@ -112,14 +113,15 @@ test('r359 2: the room at night is said as the room\'s wherever its figure stand
 
 test('r359 3: light alone, then both, in one height @phone', async ({ page }) => {
   await open(page);
-  const h = await height(page);
+  const first = await height(page);
   await choice(page, 'windowsill').click();
   await expect(page.locator('#where-unit')).toHaveValue('lux');
   await page.locator('#where-ppfd').fill('16000');
   await expect(page.locator('#where-lux')).toContainText('lux × 0.0185, Apogee Instruments’ factor for sunlight');
   await page.locator('#where-save').click();
   await expect(answer(page)).toHaveText("Light at your windowsill: 296 µmol/m²/s when it was read. The habitat's figure is for a whole day, so setting the two side by side needs the hours of light a day.");
-  expect(await height(page)).toBe(h);
+  const h = await height(page); // the room from the first answer on
+  expect(first, 'before one, no blank room').toBeLessThan(h);
   // Two spaces with both figures, one of a long name (24 characters, the longest the box prints) and one longer.
   await seed(page, [
     ...space('a1', { name: 'Upstairs bathroom window', type: 'windowsill', floorC: -12.4, ppfd: 296, lightHours: 8 }),
@@ -158,7 +160,7 @@ test('r359 5: a lamp\'s hours alone; the reader\'s own plants; Undo', async ({ p
 });
 
 test.describe('r359 6: scripts off', () => {
-  test.use({ javaScriptEnabled: false });
+  test.use({ javaScriptEnabled: false, storageState: NO_STATE }); // Firefox writes a kept state with a script, so it waits for ever here
   test('the box is on the page, its choices links to Cultivation @phone', async ({ page }) => {
     await page.goto(SLUG);
     await expect(page.locator('#set-beside h2')).toHaveText('Set it beside where you grow');

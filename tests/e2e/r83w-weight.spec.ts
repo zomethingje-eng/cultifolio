@@ -99,7 +99,7 @@ test.describe('the page as sent', () => {
       // And painted: a path of no length is drawn only by its round cap, so the map is taken as the engine paints it with
       // the dots and without, and the two must differ by the dots' pixels (52 dots of about 3 px across, 300 or more).
       const map = page.locator('.mapbox svg.map-region');
-      await map.scrollIntoViewIfNeeded();
+      await map.evaluate((x) => x.scrollIntoView({ block: 'center' })); // round 358: clear of the section's sticky heading and the row of chips
       const withDots = [...(await map.screenshot())];
       await page.addStyleTag({ content: '.map g.occ { display: none }' });
       const without = [...(await map.screenshot())];

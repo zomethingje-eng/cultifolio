@@ -479,10 +479,13 @@
     // The line a heading counts as passed at: where a tab's jump puts it, the page's scroll padding (the top bar) and the
     // headings' scroll margin (this row), and a little more. At 110 px, a heading a tab or a #s-climate address put at
     // 176 to 181 px was not counted, and the tab before it stayed marked (round eighty-two; the independent review's 19).
-    const line = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + (parseFloat(getComputedStyle(first[0]).scrollMarginTop) || 110) + 8;
+    // Round 358: read at each pass, not once as the page starts, when the bar's and the row's heights are not yet measured:
+    // an address that opened at The year left How cold marked.
+    const lineNow = () => (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + (parseFloat(getComputedStyle(first[0]).scrollMarginTop) || 110) + 8;
     const onScroll = () => {
       const prev = active;
       const heads = headsNow();
+      const line = lineNow();
       let cur = '';
       for (const h of heads) {
         const r = h.getBoundingClientRect();
@@ -509,8 +512,9 @@
       } else if (nav && !cur) nav.scrollLeft = 0; // round 186 (71.13): back at the top with no section passed, the strip at its start
     };
     onScroll();
+    const settled = requestAnimationFrame(onScroll);
     addEventListener('scroll', onScroll, { passive: true });
-    return () => removeEventListener('scroll', onScroll);
+    return () => { cancelAnimationFrame(settled); removeEventListener('scroll', onScroll); };
   });
   // Yours: by the name's slug, or by the reference key, so a suffixed homonym's page lists its own plants (round eighteen, 6).
   /**
@@ -1000,7 +1004,7 @@
       <!-- Round 269 (UX-5 4.1, point 1; amendment 7): the identity line, Kew's life form and the native regions, from
            src/lib/ui/ref/identity-words.ts. -->
       <!-- Round 358 (Design, 4.2): the habitat zone ends the same line; it stood as a chip under it (round 178). -->
-      {#if identity || zoneChip}<div class="idrow">{@html identity ?? ''}{#if zoneChip}{#if identity}<span class="isep"> · </span>{/if}<span class="chip-usda"><Term k="usda">{zoneChip.label}</Term> <a href={zoneChip.href}>{zoneChip.value}</a></span>{/if}</div>{/if}
+      {#if identity || zoneChip}<div class="idrow">{@html identity ?? ''}{#if zoneChip}{#if identity}{' · '}{/if}<span class="chip-usda"><Term k="usda">{zoneChip.label}</Term> <a href={zoneChip.href}>{zoneChip.value}</a></span>{/if}</div>{/if}
       <!-- Its other names, as the record holds them; the whole list under Names and registers (round eighty-seven). -->
       {#if (gbifOwn && d.name.gbif) || synonyms.length}<p class="also">Also called {#if gbifOwn && d.name.gbif}<i class="sciname">{d.name.gbif.scientific}</i> (GBIF's name){#if synonyms.length}{', '}{/if}{/if}{#each synonyms.slice(0, 2) as n, i (n)}{i ? ', ' : ''}<i class="sciname">{n}</i>{/each}{#if synonyms.length > 2}, and <a href="#s-registers">{synonyms.length - 2} more</a>{/if}.</p>{/if}
       <!-- Round 115 (SPECIES 18 b): the page's classes as chips, each only where the page holds it (never "none"). Köppen

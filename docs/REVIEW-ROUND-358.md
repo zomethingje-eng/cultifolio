@@ -50,3 +50,12 @@ name the cold card gives it (Design, 22 December: one name everywhere); the cold
 New: r358a (the sheet's words and sums), r358b (the page). Rewritten, each saying what it held before: r103c, r103d, r106b,
 r108a, r144b, r156b, r186a, r186b, r225b, r265b, r269a, r269b, r270b, r280a, r61w, r69p, r82u, r84e, r85e, r87l, smoke 2
 and 3.
+
+## Found when the rounds were joined (22 December 2026)
+
+- **The marked section.** An address that opened at "The year" left "How cold" marked. The line a heading counts as passed
+  at was read once, as the page started, before the bar's height was measured; it is now read at each pass (r82u 6).
+- **The kind and the zone** stood with no space between them on a desktop.
+- **A fold's landing** counted the top bar twice, so a section opened by an address landed too low.
+- **Tests that read the old order** (r103d, r84e, r85e), the six's old panels (r106c and r309c now open each sheet and read
+  it), and a map picture taken under the sticky heading (r83w) follow the page as Design drew it.

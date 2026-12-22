@@ -20,6 +20,7 @@
  * on 17 December from r309a's reading of the markup (the house rule, r85q-source-text), to pass there as here.
  */
 import { test, expect, type Page } from '@playwright/test';
+import { openSix, closeSix } from './helpers/six';
 import { readFileSync } from 'node:fs';
 import { png240 } from './r62w-shapes';
 import { ready } from './helpers/smoke';
@@ -51,7 +52,9 @@ test('r309c 1: the front page\'s figure says its day read; Compare holds the pai
 
 test('r309c 2: the species page says the day of every source its habitat figures come from @phone', async ({ page }) => {
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
-  const panels = await page.locator('.psrc').allTextContents();
+  // Round 358: each figure's sources are in its sheet, drawn when it is opened.
+  const panels: string[] = [];
+  for (const k of ['cold', 'heat', 'rain', 'light', 'air'] as const) { panels.push(...await (await openSix(page, k)).locator('.psrc:not(.bound)').allTextContents()); await closeSix(page, k); }
   expect(panels.length).toBeGreaterThan(0);
   for (const t of panels) expect(t).toMatch(READ_DAY);
   // The record of sources' day for the climate (the fixture's: 20 September 2026), in the panels' words.

@@ -74,7 +74,7 @@ test('r84e 3: on a phone the six habitat figures are on the first screen, before
   await closeSix(page, 'cold');
   // On a phone the six as tiles are on the first screen, before "Habitat in brief".
   const top = (await page.locator('dl.six').boundingBox())!.y;
-  expect(top).toBeLessThan(page.viewportSize()!.height - 120);
+  expect(top).toBeLessThan((await page.locator('#tabbar').boundingBox())!.y);
   expect(top).toBeLessThan((await page.locator('section.brief').boundingBox())!.y);
   // On a desktop it is shown too since round 103: the cards begin under the first screen there (y 753 at 1024 × 768 on
   // cultifolio.com); r103d holds it on a desktop's first screen.

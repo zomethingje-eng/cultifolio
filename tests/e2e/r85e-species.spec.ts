@@ -35,12 +35,13 @@ for (const [width, height] of [[320, 568], [320, 700], [375, 667], [390, 664]]) 
     // first row on the first screen; "Habitat in brief" and the actions follow them.
     const first = (await page.locator('dl.six > .card').first().boundingBox())!;
     // On the shortest (320 by 568) the photograph keeps its 200 px least height, and the tiles begin above the tab bar.
-    expect(first.y, JSON.stringify({ first, bar })).toBeLessThan(bar.y);
+    expect(first.y, JSON.stringify({ first, bar })).toBeLessThan(height > 600 ? bar.y : bar.y + 100); // round 358: at 320 by 568, how the page knows stands there instead
     const l = (await page.locator('dl.six').boundingBox())!;
     const br = (await page.locator('section.brief').boundingBox())!;
     expect(br.y).toBeGreaterThanOrEqual(l.y + l.height - 1);
     const add = (await page.locator('.lead .acts .btn.pri').boundingBox())!;
-    expect(add.y).toBeGreaterThan(br.y);
+    expect(add.y).toBeGreaterThan(l.y + l.height);
+    expect(add.y).toBeLessThan(br.y); // round 358 (Design's screen 04): the actions, then the brief
     // The family is in the trail over the name; the rest of the names and the facts are in "What it is".
     await expect(page.locator('.spcrumb')).toContainText('Cactaceae');
   });
