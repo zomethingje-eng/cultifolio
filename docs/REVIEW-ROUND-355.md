@@ -61,3 +61,10 @@ heartleaf philodendron, fiddle leaf fig, rubber plant, zz plant, swiss cheese pl
 
 r355a (on f5a70d6c all three failed) and r355b, unit (1, 2 and 3 failed there) and in the browser. r87y's sum is now the
 printed line's two figures; r87v and r144b read the same path.
+
+## The first gate (22 December 2026)
+
+2489ceae did not pass. r106c and r156a hold every figure a page once served, and Copiapoa cinerea's "43.16 °F" was gone: the
+sum from the rounded 6.2 °C, the fault this round takes out. Both now ask for the figure in its place, 43.1 °F
+(`tests/e2e/helpers/retired-figures.ts`). No page changed. The two were not run before the push: a round that takes a figure
+off a species page runs them.

@@ -14,6 +14,7 @@
  * units and en-GB.
  */
 import { test, expect, type APIRequestContext } from '@playwright/test';
+import { standsFor } from './helpers/retired-figures';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
 const PAGES = ['welwitschia-mirabilis', 'copiapoa-cinerea', 'hesperocyparis-lusitanica', 'meconopsis-paniculata', 'tromotriche-ruschiana', 'aloe-vera', 'rosa-canina', 'abatia-parviflora', 'lithops-lesliei', 'haworthia-arachnoidea', 'fagus-sylvatica', 'monstera-deliciosa', 'abies-marocana', 'abelia-parvifolia'];
@@ -69,7 +70,7 @@ test('r156a: every figure, source and day of the pages as served at d4e6736 is s
     // server draws it in New York; GitHub's runners and Cloudflare's servers draw it in UTC, which is that day or the next
     // (refusia-testii, built at 02:27 UTC on 20 September, is 2026-09-19 in New York and 2026-09-20 in UTC).
     const nextDay = (d: string) => new Date(Date.parse(`${d}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
-    for (const t of s.tokens) if (!now.has(t) && !(/^\d{4}-\d\d-\d\d$/.test(t) && now.has(nextDay(t)))) gone.push(`${p}: ${t}`);
+    for (const t of s.tokens.map((x) => standsFor(p, x))) if (!now.has(t) && !(/^\d{4}-\d\d-\d\d$/.test(t) && now.has(nextDay(t)))) gone.push(`${p}: ${t}`);
   }
   if (moved.length) test.info().annotations.push({ type: 'data changed since the snapshot', description: moved.join(', ') });
   expect(gone, 'figures, sources or days no longer served').toEqual([]);

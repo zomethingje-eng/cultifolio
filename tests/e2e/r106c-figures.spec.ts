@@ -8,6 +8,7 @@
  * On dd6265c the test is its own capture, so it passes there by construction; it is the reorder it holds.
  */
 import { test, expect, type Page } from '@playwright/test';
+import { standsFor } from './helpers/retired-figures';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 
 test.use({ serviceWorkers: 'block' });
@@ -60,7 +61,7 @@ test('r106c: every figure and source the species page held before the reorder is
     // A figure is the same figure with or without a space before its unit ("22 °C" in a card, "22°C" in a line).
     const flat = (xs: string[]) => new Set(xs.map((x) => x.replace(/\s/g, '')));
     const has = flat(now[slug].figs);
-    expect([...flat(b.figs)].filter((x) => !has.has(x)), `${slug}: figures gone`).toEqual([]);
+    expect([...flat(b.figs)].map((x) => standsFor(slug, x)).filter((x) => !has.has(x)), `${slug}: figures gone`).toEqual([]);
     expect(b.srcs.filter((x) => !now[slug].srcs.includes(x)), `${slug}: sources gone`).toEqual([]);
   }
   // The lengths, before and after, for the record (docs/REVIEW-ROUND-106.md).
