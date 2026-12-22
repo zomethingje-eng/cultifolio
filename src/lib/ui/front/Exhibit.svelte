@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * Today's plant (round 360): the site's one worked example, every figure and word read from that species' record by the
+   * The front page's plant (round 360; Welwitschia every day since round 371): the site's one worked example, every figure and word read from that species' record by the
    * server (`$lib/server/todays-plant`), so nothing here can disagree with its page.
    */
   import SpeciesName from '$lib/ui/SpeciesName.svelte';
@@ -16,6 +16,17 @@
   const t = (c: number) => temp(c, units.current, 1).replace(/^-/, '−');
   const at = $derived(`/species/${today.slug}`);
   const day = $derived(`${Number(today.date.slice(8, 10))} ${today.month}`);
+  /**
+   * The season's phrase as this card says it (round 371; the Reviewer's words): the page's row says "No rainy season read",
+   * which a first reader cannot place. Under the rule's 120 mm the reason is said, then the cooler months.
+   */
+  const year = $derived.by(() => {
+    const m = /^No rainy season read(?:; the cooler months are (.+)|, and an even temperature)$/.exec(today.year ?? '');
+    if (!m) return today.year;
+    return `Under ${rain(120, units.current)} of rain a year, so no rainy season is named. ${m[1] ? `The cooler months are ${m[1]}` : 'The temperature is even'}`;
+  });
+  /** The front page's own plant (round 371), or the day's standing in for it. */
+  const chosen = $derived(today.chosen);
   const mark = $derived(markWords(today.photo));
   let failed = $state(false);
 </script>
@@ -24,17 +35,17 @@
   <div class="top">
     <a class="ph" href={at} tabindex="-1" aria-hidden="true">{#if failed}<Placeholder name={today.name} />{:else}<img src={today.photo.src} alt="" width="84" height="84" fetchpriority="high" use:failedBeforeHydration={() => (failed = true)} />{/if}</a>
     <div class="who">
-      <p class="sechead kick">Today's plant<span class="dot">{' · '}</span><span class="day">{day}</span></p>
+      <p class="sechead kick">{chosen ? 'From the reference' : "Today's plant"}<span class="dot">{' · '}</span><span class="day">{day}</span></p>
       <h2 id="front-today-h"><a href={at}><SpeciesName name={today.name} /></a></h2>
       {#if today.common}<p class="cn">{today.common}</p>{/if}
     </div>
   </div>
-  {#if today.turn}<p class="now">This month where it grows wild: {today.turn}.</p>{:else if today.year}<p class="now">{today.year}.</p>{/if}
+  {#if today.turn}<p class="now">This month where it grows wild: {today.turn}.</p>{:else if year}<p class="now">{year}.</p>{/if}
   <YearChart months={today.months} />
   <ul class="figs" id="front-figs">
     <li class="heat"><b>{t(today.highC)}, a typical {today.month} day's high</b><span>median across the {n(today.places)} place{today.places === 1 ? '' : 's'} it grows wild · CHELSA, 1981 to 2010</span></li>
     <li class="cold"><b>{t(today.low.c)}, its coldest night on record</b><span>in {today.low.year}, the lowest of {today.years} years of nights · NASA POWER</span></li>
-    <li class="rain"><b>{rain(today.rainMm, units.current)} of rain in an average year</b><span>{today.turn && today.year ? `${today.year} · ` : ''}{today.rainAcross ? 'median across its range' : "the months' medians added"} · CHELSA 1981–2010</span></li>
+    <li class="rain"><b>{rain(today.rainMm, units.current)} of rain in an average year</b><span>{today.turn && year ? `${year} · ` : ''}{today.rainAcross ? 'median across its range' : "the months' medians added"} · CHELSA 1981–2010</span></li>
   </ul>
   <p class="know"><b>How we know:</b> {today.read != null ? `${n(today.read)} published record${today.read === 1 ? '' : 's'}` : 'Published records'} → {n(today.kept)} records kept{today.wild ? " inside Kew's native range" : ''}, in {n(today.places)} place{today.places === 1 ? '' : 's'} → the climate at those places → this chart</p>
   <p class="all">Every plant with a habitat climate has a page like this: {n(withClimate)} so far.</p>
@@ -66,8 +77,8 @@
   .open { margin-top: 6px; font-weight: 600; }
   .cred { margin-top: 6px; font-size: var(--fs-xs); color: var(--mut); overflow-wrap: anywhere; }
   .cred.gone { visibility: hidden; }
-  /* On the narrowest phones the day has its own line, in every face: beside the words it fitted one face and not the other. */
-  @media (max-width: 359px) { .kick .dot { display: none; } .kick .day { display: block; } }
+  /* On narrower phones the day has its own line, in every face (round 371: up to 379 px, "From the reference" being the longer). */
+  @media (max-width: 379px) { .kick .dot { display: none; } .kick .day { display: block; } }
   @media (min-width: 900px) {
     .exhibit { margin: 28px 0 0; padding: 16px 18px; }
     .top { grid-template-columns: 84px minmax(0, 1fr); }

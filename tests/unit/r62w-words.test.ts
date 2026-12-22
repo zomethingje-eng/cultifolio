@@ -240,7 +240,7 @@ describe('the front page and the README (A2, A10, A35, visitor-words 10, 16, 17)
     const how = readFileSync('src/routes/about/how/+page.svelte', 'utf8');
     // Round eighty-five: a summary, then the rules folded under it.
     // Round 194: the doors and the starters first, then the catalogue's strip.
-    expect(how).toMatch(/id="feature">What the front page shows<\/h3>\s*<p class="sum">Today's plant, the search's examples and the tiles are chosen by rule\. The two plants compared and the example windowsill are fixed choices\.<\/p>\s*<details class="full in-full"><summary>The rules in full(?:<span class="sr">[^<]*<\/span>)?<\/summary>\s*<ul class="rules">\s*<li id="today">Today's plant is one of the fifty species[\s\S]*<li id="doors">Near the foot of the page, six doors/); // round 360: today's plant first
+    expect(how).toMatch(/id="feature">What the front page shows<\/h3>\s*<p class="sum">The plant under the search, the two plants compared and the example windowsill are fixed choices\. The search's examples and the tiles are chosen by rule\.<\/p>\s*<details class="full in-full"><summary>The rules in full(?:<span class="sr">[^<]*<\/span>)?<\/summary>\s*<ul class="rules">\s*<li id="today">The plant under the search is <i>Welwitschia mirabilis<\/i> every day[\s\S]*one of the fifty species[\s\S]*<li id="doors">Near the foot of the page, six doors/); // round 360: today's plant first
     expect(how).not.toMatch(/shown whole/);
   });
   it('the phone search placeholder fits', () => {

@@ -21,6 +21,8 @@ import { MON } from '$core/runs';
 const DAY = /^\d{4}-\d{2}-\d{2}/;
 
 export interface Today {
+  /** The front page's fixed plant (`FRONT_PLANT`), not one the date took. */
+  chosen: boolean;
   slug: string;
   key: string;
   name: string;
@@ -63,7 +65,8 @@ export function todayOf(d: Dossier, date: string, common: string | null = null):
   if (c.status !== 'ok' || c.months.length !== 12 || !c.extremes || (c.extremesStatus && c.extremesStatus !== 'ok')) return null;
   const yl = yearLowsOf(c.extremes.lows);
   // Its page's own lead: a rule that picks another reads nothing of what a photograph shows (round 309's mend).
-  const photo = leadPhotoOf(d, 'small');
+  // Round 371: the front page's own plant has a photograph chosen by eye.
+  const photo = leadPhotoOf(d, 'small', d.slug === FRONT_PLANT ? FRONT_PHOTO : undefined);
   const text = d.summary ? firstSentences(d.summary.text, 1).text : '';
   if (!yl || !c.extremes.lows || !photo || !d.summary || !text) return null;
   const lat = habitatLatOf(d);
@@ -76,6 +79,7 @@ export function todayOf(d: Dossier, date: string, common: string | null = null):
   const cultigen = cultigenOf((d.distribution as { kew?: { area?: string } }).kew?.area);
   const from = c.extremes.lows.from;
   return {
+    chosen: d.slug === FRONT_PLANT,
     slug: d.slug,
     key: String(d.key),
     name: d.name.scientific,
@@ -123,6 +127,18 @@ export async function todayPoolOf(c: Loaded, platform: Platform, fetch: Fetch): 
 
 /** The UTC date of a day's number, the day the front page is made for: 2026-12-22. */
 export const utcDay = (day: number): string => new Date(day * 86_400_000).toISOString().slice(0, 10);
+
+/**
+ * The plant the front page opens with, every day (round 371; the owner's choice of 22 December 2026): not taken by the rule
+ * of `$dossier/todays-plant`, which gives the plant that stands in where this one's record cannot be read or lacks a part.
+ * Kept here, not beside that rule: the index's stamp reads the builder's files, and no index depends on it.
+ */
+export const FRONT_PLANT = 'welwitschia-mirabilis';
+/** Its photograph (the owner: one in the wild, the best there is): iNaturalist's 145086665, a whole plant on open desert in Namibia's Erongo Region. */
+export const FRONT_PHOTO = '145086665';
+
+/** What the front page asks for, in order: its own plant, then the day's. */
+export const frontPicks = <T extends { slug: string; common?: string }>(days: readonly T[]): Array<{ slug: string; common?: string }> => [{ slug: FRONT_PLANT }, ...days];
 
 /** At most this many records are read for a day's plant. */
 const TRIES = 6;

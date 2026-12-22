@@ -13,7 +13,7 @@ import { examplePreview } from '$lib/ui/front-plants';
 import { DOORS, startersOn } from '$dossier/starters';
 import { sixPropsOf } from '$lib/ui/ref/six-props';
 import { exampleNames, fromDay } from '$dossier/todays-plant';
-import { todayPoolOf, todaysPlant, utcDay } from '$lib/server/todays-plant';
+import { frontPicks, todayPoolOf, todaysPlant, utcDay } from '$lib/server/todays-plant';
 import { genusOf, slugify } from '$core/names';
 import { POWER_YEARS } from '$climate/power';
 import { SOURCE_COUNT } from '$lib/ui/footer-sources';
@@ -111,9 +111,10 @@ export const load: PageServerLoad = async ({ platform, fetch, setHeaders, url, c
   const startersDay = starters ? startersOn(starters, day) : null;
   // Round 360: today's plant, by the rule of $dossier/todays-plant: the build's list from the UTC day's place on; until an
   // index has written that list, the day's starters; then the day's strip (the test corpus counts nothing in cultivation).
+  // Round 371 (the owner's choice): the plant is Welwitschia every day; the day's stands in where its record cannot be read.
   const date = utcDay(day);
   const todayList = catalogue ? null : await todayPoolOf(c, platform, fetch).catch(() => null);
-  const today = catalogue ? null : await todaysPlant([...fromDay(todayList ?? [], day).slice(0, 4), ...(todayList?.length ? [] : (startersDay ?? [])).slice(0, 4), ...(todayList?.length ? [] : featured)], date, readLead);
+  const today = catalogue ? null : await todaysPlant(frontPicks([...fromDay(todayList ?? [], day).slice(0, 4), ...(todayList?.length ? [] : (startersDay ?? [])).slice(0, 4), ...(todayList?.length ? [] : featured)]), date, readLead);
   // The search's example names: everyday names from the same list, one genus of the day's starters, and the first native
   // region of today's plant that has a page.
   const named = catalogue ? [] : exampleNames(todayList?.length ? todayList : (startersDay ?? []).flatMap((s) => (s.common ? [{ slug: s.slug, name: s.name, common: s.common }] : [])), day, today?.slug ?? null);

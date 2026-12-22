@@ -111,6 +111,16 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 371,
+    date: '2026-12-22',
+    reader: 'The front page opens with Welwitschia, a desert plant of Angola and Namibia.',
+    lines: [
+      'It stands under the search every day, where a different plant stood each day. Its figures are its own page\'s.',
+      'Its photograph is of a plant in the wild, in Namibia.',
+      'How it is made says that this is a choice and not a rule, and which plant stands in if its page cannot be read.'
+    ]
+  },
+  {
     n: 370,
     date: '2026-12-22',
     reader: 'Compare gives each figure once, with its source, and on a phone all five for two plants are on one screen.',
