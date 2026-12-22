@@ -16,6 +16,7 @@
  * and 1440 × 900), there were no tips, and a page without a habitat climate was titled by its name: every test FAILED.
  */
 import { test, expect, type Page } from '@playwright/test';
+import { openSix, closeSix } from './helpers/six';
 
 test.use({ locale: 'en-GB', serviceWorkers: 'block' });
 async function ready(p: Page) { await p.locator('html[data-ready]').waitFor({ state: 'attached' }); }
@@ -36,9 +37,14 @@ for (const [width, height] of [[1024, 768], [1280, 800], [1440, 900]] as const) 
     const first = (await figs.first().locator('dd b').boundingBox())!;
     expect(first.y + first.height, `the first figure at ${first.y} of ${height}`).toBeLessThanOrEqual(height);
     expect((await figs.nth(2).locator('dd b').boundingBox())!.y).toBeCloseTo(first.y, 0);
-    { const six = (await line.locator('dl.six').boundingBox())!; expect(six.y + six.height, 'all six').toBeLessThanOrEqual(height); }
+    // Round 358 (Design's screen 03): the right column is the name, the comparison, the growers' card and the actions, then
+    // "What it is" (rounds 270 to 357: under the name). The six stand taller, with how the page knows over them: all six on a
+    // screen of 900 px, the first row whole on every one.
+    { const c = (await line.locator('dl.six > .card').first().boundingBox())!; expect(c.y + c.height, 'the first row').toBeLessThanOrEqual(height); }
+    if (height >= 900) { const six = (await line.locator('dl.six').boundingBox())!; expect(six.y + six.height, 'all six').toBeLessThanOrEqual(height); }
+    expect((await page.locator('#set-beside').boundingBox())!.y).toBeLessThan(height / 2);
     const what = (await page.locator('#s-summary').boundingBox())!;
-    expect(what.y).toBeLessThan(height / 2); // round 270, reply 7: under the name card, which heads the right column
+    expect(what.y).toBeGreaterThan((await page.locator('#growers-card').boundingBox())!.y);
     expect(what.x).toBeGreaterThan(b.x + b.width);
     expect((await page.locator('section.brief').boundingBox())!.y).toBeGreaterThan(what.y);
     // Round 358: each figure's source in short under its one sentence (rounds 144 to 357: with the cells or the spot behind it,
@@ -97,7 +103,8 @@ test('r103d 5: every word of art in the cards is a tip, named and reachable by T
   await page.goto('/species/copiapoa-cinerea');
   await ready(page);
   const words = (await page.locator('button.tw').allTextContents()).map((w) => w.trim()); // the climate note's are in a folded section
-  for (const w of ['Cold floor', 'DLI', 'a typical spot in the range', 'cells', '10th–90th percentile span']) expect(words, w).toContain(w);
+  for (const w of ['DLI', 'a typical spot in the range', 'cells', '10th–90th percentile span']) expect(words, w).toContain(w);
+  { const cold = await openSix(page, 'cold'); await expect(cold.locator('button.tw', { hasText: /cold floor/i }).first()).toBeVisible(); await closeSix(page, 'cold'); } // round 358: in its sheet
   for (const b of await page.locator('button.tw').all()) expect(await b.getAttribute('tabindex')).not.toBe('-1');
 });
 

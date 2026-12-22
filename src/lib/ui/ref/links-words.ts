@@ -127,8 +127,8 @@ export function floweringView(d: { ids: { inat?: number; gbif?: number }; flower
 /** The strip's caption, its source and day: the download's citation as GBIF gives it, or the API and the day read. */
 export const floweringCaption = (v: { source: 'gbif' | 'api'; read: string; made?: string }) =>
   v.source === 'gbif'
-    ? `Flowering observations of wild plants on iNaturalist, as iNaturalist shares them with GBIF: GBIF.org (${v.made}) GBIF Occurrence Download`
-    : `Flowering observations of wild plants, iNaturalist, read ${v.read}`;
+    ? `Flowering observations not marked cultivated on iNaturalist, as iNaturalist shares them with GBIF: GBIF.org (${v.made}) GBIF Occurrence Download`
+    : `Flowering observations not marked cultivated, iNaturalist, read ${v.read}`;
 
 /** What the counted observations are, after the link. */
 export const floweringWhat = (source: 'gbif' | 'api') =>

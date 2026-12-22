@@ -30,11 +30,12 @@ async function dossier(page: Page): Promise<D> {
 test('r144b 1: each answer says how much stands behind it; the yearly lows say how often a year fell below the zone', async ({ page }) => {
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   const d = await dossier(page);
+  const lows = d.climate.extremes!.lows!.t.filter((x) => x != null).length; // round 358: the lows the average is of; a year with no low read is not one of them
   const cells = `${d.climate.cells.toLocaleString('en-GB')} grid cells`;
-  await expect(page.locator('section.hline dl > div dd i.src').first()).toHaveText(`${d.climate.extremes!.years} yearly lows · NASA POWER`);
+  await expect(page.locator('section.hline dl > div dd i.src').first()).toHaveText(`${lows} yearly lows · NASA POWER`);
   const cold = await openSix(page, 'cold');
   await expect(cold.locator('ol.steps')).toContainText('One typical spot');
-  await expect(cold).toContainText(`each of ${d.climate.extremes!.years} years at a typical spot`);
+  await expect(cold).toContainText(`each of ${lows} years at a typical spot`);
   await closeSix(page, 'cold');
   for (const k of ['heat', 'rain', 'light', 'air'] as const) { await expect((await openSix(page, k)).locator('ol.steps'), k).toContainText(cells); await closeSix(page, k); }
   await expect(page.locator('section.hline .hfrom')).toContainText('Fog, dew and shade are not measured.');

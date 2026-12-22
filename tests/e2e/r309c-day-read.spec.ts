@@ -32,26 +32,18 @@ test.use({ serviceWorkers: 'block' });
 const READ_DAY = /\bread (?:\d{4}-\d{2}-\d{2}|\d{1,2} [A-Z][a-z]+ \d{4}|between \d{1,2} [A-Z][a-z]+(?: \d{4})? and \d{1,2} [A-Z][a-z]+ \d{4})/;
 const ROWS = ['Coldest night of a typical year', 'Coldest on record', 'Warmest month, daily high', 'Rain in a year', 'Light, low to high month'];
 
-test('r309c 1: the hero and the pair say their day read; Compare holds the pair\'s five rows and its own line', async ({ page }) => {
+test('r309c 1: the front page\'s figure says its day read; Compare holds the pair\'s five rows and its own line', async ({ page }) => {
+  // Round 360: the hero and the pair's table left the front page: the worked example under "A figure with its source" says
+  // the day, and the pair is a door to Compare, whose five rows are read here on their own.
   await page.goto('/'); await ready(page);
-  await expect(page.locator('.fronthero .herosrc span')).toHaveText(READ_DAY);
-  const pair = page.locator('#front-pair');
-  const lines = pair.locator('.pairsrc');
-  expect(await lines.count()).toBeGreaterThan(0);
-  for (const t of await lines.allTextContents()) expect(t).toMatch(READ_DAY);
-  await expect(pair.locator('.pairfoot span')).toHaveText('Each figure from its species page.');
-  await expect(pair.locator('tbody th')).toHaveText(ROWS);
-  const shown = await pair.locator('tbody tr').evaluateAll((trs) => trs.map((tr) => [...tr.querySelectorAll('td')].map((td) => td.textContent!.trim())));
-  await pair.locator('#front-pair-compare').click();
+  await expect(page.locator('#front-mean-low ~ .src')).toHaveText(READ_DAY);
+  await expect(page.locator('#front-pair-compare')).toHaveAttribute('href', '/compare?s=astrophytum-asterias,copiapoa-cinerea');
+  await page.locator('#front-pair-compare').click();
   await expect(page).toHaveURL(/\/compare\?s=/);
   await ready(page);
   const rows = page.locator('.cmp .pairrow');
   await expect(rows.locator('.rowlab')).toHaveText(ROWS);
-  for (let i = 0; i < ROWS.length; i++) {
-    const cells = (await rows.nth(i).locator('.cell').allTextContents()).map((t) => t.trim());
-    // The same figure, in the same units: the pair's cell, its note in brackets where it has one.
-    expect(cells.map((c) => c.replace(/\s+/g, ' ')), ROWS[i]).toEqual(shown[i].map((c) => c.replace(/\s+/g, ' ')));
-  }
+  for (let i = 0; i < ROWS.length; i++) await expect(rows.nth(i).locator('.cell')).toHaveText([/\S/, /\S/]);
   const src = page.locator('.cmpsrc');
   expect(await src.count()).toBeGreaterThan(0);
   for (const t of await src.allTextContents()) expect(t).toMatch(READ_DAY);

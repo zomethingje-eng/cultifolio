@@ -19,7 +19,7 @@ test('a species page from a dossier with no median keeps "monthly medians added"
   await page.goto('/species/copiapoa-cinerea');
   await ready(page);
   // Round 106: the glance cards are gone; "Habitat in short" says the rain's name ("sum of monthly medians" on the card until then).
-  await expect(page.locator('section.hline dd', { hasText: /a year, monthly medians added/ })).toHaveCount(1);
+  await expect(page.locator('section.hline dd', { hasText: /Rain in a year, its months added/ })).toHaveCount(1);
   await expect(page.locator('section.hline', { hasText: /median across the range/ })).toHaveCount(0);
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /of rain in the median year \(CHELSA\)/);
 });

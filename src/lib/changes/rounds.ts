@@ -120,6 +120,28 @@ export const ROUNDS: readonly Round[] = [
     ]
   },
   {
+    n: 360,
+    date: '2026-12-22',
+    reader: 'The front page now shows a real plant from the reference each day, and what you can do here.',
+    lines: [
+      "Under the search is today's plant: its year where it grows wild, three of its figures with their sources, and how they were worked out.",
+      'The plant is chosen by a stated rule from the hundred species most recorded in cultivation, one a day.',
+      'Nine doors show what the site does, for someone with a plant, someone choosing one and someone keeping a collection.',
+      "A new section shows the three kinds of line on a plant's page, with links to check one of them yourself.",
+      'The lists, the tiles to start with and what changed lately are now at the foot of the page; the two species compared are now a link to the compare page.',
+      "The footer now says which cookies the site sets, and that a page's fonts, photographs and scripts come from the site's own addresses."
+    ]
+  },
+  {
+    n: 359,
+    date: '2026-12-22',
+    reader: 'Set your windowsill, greenhouse, lamp or garden beside a plant\'s habitat, on its page.',
+    lines: [
+      'A species page sets your own figure beside its habitat\'s: outdoors, a greenhouse, a windowsill or under lights.',
+      'The coldest you enter is compared with the average coldest night of the year, there and on your plant\'s page.'
+    ]
+  },
+  {
     n: 358,
     date: '2026-12-22',
     reader: 'Tap any of the six figures on a species page to see where it comes from, step by step.',

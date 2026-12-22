@@ -4,7 +4,6 @@
   import { imgUrl, imgHosts } from '$core/img';
   import Placeholder from '$lib/ui/Placeholder.svelte';
   import SpeciesName from '$lib/ui/SpeciesName.svelte';
-  import Term from '$lib/ui/ref/Term.svelte';
   import { goto, replaceState, afterNavigate } from '$app/navigation';
   import { browser } from '$app/environment';
   import { page } from '$app/state';
@@ -33,15 +32,12 @@
   import { addLeavesExample, enterExample, notEnteredWords, type NotEntered } from '$lib/ui/grow/example.svelte';
   import { units } from '$lib/ui/units.svelte';
   import { markWords } from '$lib/ui/ref/photos';
-  import HabitatLine from '$lib/ui/ref/HabitatLine.svelte';
-  import YearStrip from '$lib/ui/ref/YearStrip.svelte';
-  import { myMonthsShift } from '$lib/climate/my-months';
-  import { readerLat as readerLatOf } from '$lib/ui/ref/reader-lat.svelte';
   import { previewOf } from '$lib/ui/front-plants';
-  import { pairHref, PAIR_ROWS } from '$lib/ui/front-pair';
+  import Term from '$lib/ui/ref/Term.svelte';
+  import Pitch from '$lib/ui/front/Pitch.svelte';
+  import Below from '$lib/ui/front/Below.svelte';
   import { temp, rain } from '$core/units';
   import { dayWords } from '$lib/ui/ref/lead-figure';
-  import { sourceLineOf, sourceLineText, sourceLinesOf } from '$lib/ui/ref/source-line';
   import { kindToSay, olderWords, type OlderKind } from '$lib/ui/ref/older-kind';
   import PinnedViews from '$lib/browse/PinnedViews.svelte';
   let { data } = $props();
@@ -840,27 +836,6 @@
   const front = $derived((visitor || !mineAsked) && !data.browse && !browsing);
   const frontIdle = $derived(front && !searchMode);
   /**
-   * Round 271 (UX-5 part 3, item 6): the hero card's year chart follows the species page's month rule at that moment, from
-   * the same inputs that page reads (`myMonthsShift`: a habitat whose months may shift is drawn in the reader's months,
-   * a reader not known read as northern, as there), and its label and caption say which, in that page's words. The
-   * hemisphere's cookie is kept to /species and /compare and never reaches this address: the server draws a reader not
-   * known, and the reader's place or chosen hemisphere redraws the chart's lines once the page has started (the chart
-   * keeps its size).
-   */
-  const heroShift = $derived(data.leadMonths ? myMonthsShift(data.leadMonths.south, readerLatOf(null), data.leadMonths.shiftable) : 0);
-  // The species page's words for its chart: "your months" wherever the habitat's months may be shifted (an unknown reader
-  // is read as northern by `myMonthsShift`, as there), else the habitat's own.
-  const heroMine = $derived(!!data.leadMonths?.shiftable);
-  /** The hero's source line: each source by its name, as the six name them, and the day the climate was read (round 309:
-   *  `sourceLineOf`, the one the pair and /compare draw). */
-  const heroSrc = $derived.by(() => { const l = sourceLineOf(data.leadSix?.src); return l ? sourceLineText(l) : null; });
-  /** Round 309 (the reviewer's reply 15): the pair's sources and days, one line where the two agree. */
-  const pairSrc = $derived(data.pair ? sourceLinesOf(data.pair.map((p) => ({ name: p.name, src: p.src }))) : []);
-  /** The pair's species that have a photograph, for its credit line (round 309, D85). */
-  const pairShot = $derived((data.pair ?? []).filter((p) => p.photo));
-  /** "Native to Angola and Namibia": Kew's regions for the lead, as a list. */
-  const heroNative = $derived(lead?.regions.length ? new Intl.ListFormat('en-GB', { type: 'conjunction' }).format(lead.regions) : null);
-  /**
    * Item 9: the preview of this device's collection, where it holds plants; otherwise the example's, read on the server.
    * Plants still growing, the spaces, the batches still going with how many came up (as a batch's page counts them).
    */
@@ -874,34 +849,6 @@
   const plantsPreview = $derived(myPreview ?? data.examplePlants ?? null);
   /** "Changed lately" on the front page: one plain sentence a round, the newest three (round 102). */
   const readers = $derived(data.readers); // `latestReaders(3)`, read by the server load (round 208)
-  /**
-   * The "Try" line (round 102): a species, an English name, a genus and a place, each read from the day's own species so
-   * each lands on a page that holds it, and none is typed here. The species is the lead's (else the strip's first); the
-   * English name the first of the strip's others that has one of its own; the genus the next one's; the place the lead's
-   * first native region, as its region page. A search's link sets the box, as typing it does; the address is its fallback.
-   */
-  const tries = $derived.by(() => {
-    const out: Array<{ label: string; href: string; sci?: boolean; search?: string }> = [];
-    const first = lead ? { name: lead.name, slug: lead.slug } : data.featured[0];
-    if (first) out.push({ label: first.name, href: `/species/${first.slug}`, sci: true });
-    const rest = data.featured.filter((f) => f.slug !== first?.slug);
-    const named = rest.find((f) => f.common && f.common.toLowerCase() !== genusOf(f.name).toLowerCase());
-    if (named?.common) out.push({ label: named.common.toLowerCase(), href: `/search?q=${encodeURIComponent(named.common.toLowerCase())}`, search: named.common.toLowerCase() });
-    const g = rest.find((f) => f !== named && genusOf(f.name) !== genusOf(first?.name ?? ''));
-    if (g) out.push({ label: genusOf(g.name), href: `/genus/${slugify(genusOf(g.name))}`, sci: true });
-    const r = lead ? data.leadRegion : null; // read on the server (round 208)
-    if (r && has('/region')) out.push({ label: `plants native to ${r.label}`, href: `/region/${r.slug}` });
-    return out;
-  });
-  /** A "Try" search: put in the box, as if typed (the address `/?q=` is the link's fallback with no script). */
-  function trySearch(e: MouseEvent, text: string) {
-    e.preventDefault();
-    // The front page's large box (round 104) takes the words and opens its panel; elsewhere the catalogue's box, as before.
-    if (frontSearch) { frontSearch.fill(text); return; }
-    q = text;
-    document.getElementById('search')?.focus();
-  }
-  let frontSearch = $state<ReturnType<typeof SiteSearch> | undefined>(undefined);
   const openRow = $derived(data.rows.find((r) => r.id === data.open));
   const rowDesc = $derived(openRow ? `${openRow.label}: ${fmtN(openRow.count)} species in the reference, ${fmtN(openRow.withClimate)} with a habitat climate; every figure sourced.` : '');
   /** Species per page of an opened row (the server's HOME_ITEMS). */
@@ -1008,7 +955,13 @@
     <meta property="og:image:alt" content={OG_ALT} />
     <meta name="twitter:card" content="summary_large_image" />
   {/if}
-  {#if (visitor || !mineAsked) && lead?.photo && !searchMode}
+  {#if frontIdle}
+    <!-- Round 360: today's plant's photograph is the front page's first; the strip is at its foot. -->
+    {#if data.today}
+      <link rel="preload" as="image" href={data.today.photo.src} fetchpriority="high" />
+      {#each imgHosts([data.today.photo.src]) as h (h)}<link rel="preconnect" href={h} />{/each}
+    {/if}
+  {:else if (visitor || !mineAsked) && lead?.photo && !searchMode}
     <!-- The lead's photograph is a visitor's largest first-screen paint since round eighty-seven, and the strip starts
          past a desktop's first screen (1,091 px at 1280): the lead's is preloaded at high priority, and the strip's first
          tile is not, where it once took the bandwidth from the photograph the page leads with (the review of stage 1, S6). -->
@@ -1227,17 +1180,11 @@
   {#if front}
     <!-- The front page (round 102): what the site is, first. Every count is the index's; every claim is /about's own. -->
     {#if frontIdle}
-      <section class="frontpitch" aria-labelledby="front-h">
-        <p class="sechead frontkick">A reference for the plants people grow</p>
-        <!-- Round 271 (UX-5 part 3, items 1 to 3; amendment 1, the owner's ruling): the three parts of the site, the second in
-             green. Where a species has no native range or is a cultigen its page says so; the owner does not count this
-             headline as a break of rule 5. One line under it, with the source link on "open source" (amendment 4). -->
-        <h1 id="front-h"><span>Where each plant grows wild.</span> <span class="hg">How others grow it.</span> <span>A record of your own.</span></h1>
-        <p class="frontwhat">{fmtN(data.total)} species, every figure with its source. Free and <a href="/about#source">open source</a>, with no account.</p>
+      <Pitch nights={data.nights.n}>
         <!-- Round 280 (the layout-shift audit, 9): drawn from the first paint where the device's hint says a collection is kept
              (html[data-mine], app.html), its counts filled once the collection opens; it used to arrive over the search box. -->
         <p class="frontmine small" class:shown={hasMine} id="front-mine"><a href="/?view=mine">Your species</a>{#if hasMine}: {grownN} you grow{followingN ? `, ${followingN} following` : ''}{/if}. <a href="/plants">My plants</a></p>
-      </section>
+      </Pitch>
     {/if}
   {:else if leading && lead}
     {@render leadBlock(false)}
@@ -1326,7 +1273,7 @@
       <!-- One search, the header's, everywhere (round 104; the second hand-off's round 9): the front page's large box is the
            header's engine and rows (Your plants, Browse, Species), its panel under it; the catalogue's list of every species
            matching is its last row (/?q=), which draws the box below as before. -->
-      <div class="frontsearch"><SiteSearch bind:this={frontSearch} size="large" id="search" label="Search the reference and your own plants" /></div>
+      <div class="frontsearch"><span class="searchlab" aria-hidden="true"><span class="wide">Search by everyday name, botanical name, genus or place</span><span class="slim">Everyday name, botanical name, genus or place</span></span><SiteSearch size="large" id="search" label="Search by everyday name, botanical name, genus or place" placeholder="Search {fmtN(data.total)} species" /></div>
     {:else}
     <input class="searchbar" type="search" placeholder={front ? SEARCH_PLACEHOLDER : 'Search species, genus, family or origin…'} id="search" bind:value={q} onkeydown={openTop} onfocus={pinSearch} aria-label="Search the whole reference" />
     {/if}
@@ -1361,143 +1308,22 @@
   {#if searchedLine && searchMode}<p class="seccount relaxed" role="status">{searchedLine}</p>{/if}
 
   {#if frontIdle}
-    <!-- The front page under its box (round 102): where to start, then the day's figure as the proof, the principles, the
-         ways to browse beside what changed, six plants and the record's invitation. -->
-    {#if tries.length}<p class="tries"><span class="trylabel">Try</span>{#each tries as t (t.href)}<a href={t.href} onclick={t.search ? (e) => trySearch(e, t.search!) : undefined}>{#if t.sci}<SpeciesName name={t.label} />{:else}{t.label}{/if}</a>{/each}</p>{/if}
-    <!-- Round 271 (UX-5 part 3, item 5): from 900 px, beside the search, the three parts, each a link to its block below. -->
-    <nav class="frontindex" aria-label="The parts of the site">
-      <a href="#front-ref"><span class="ixn">1</span><span class="ixh">The reference</span><span class="ixd">The habitat climate of {fmtN(data.withClimate)} species, month by month, with every source named.</span></a>
-      <a href="#front-growers"><span class="ixn">2</span><span class="ixh">From growers</span><span class="ixd">Signed, dated reports of what growers did. The site gives no advice of its own.</span></a>
-      <a href="#front-plants"><span class="ixn">3</span><span class="ixh">My plants</span><span class="ixd">Your collection, spaces, seed batches and log, kept on your device unless you turn on sync.</span></a>
-    </nav>
-    {#if lead}
-      <!-- Round 271 (item 6): the hero card for the species the page picks (round 135: Welwitschia mirabilis, else the
-           day's strip): its photograph with the name and Kew's native regions over it, the year chart in the species page's
-           months, the six tiles on its own record, the sources with the day read, and the photograph's credit. -->
-      <section class="fronthero" aria-labelledby="hero-h">
-        {#if lead.photo}
-          <figure class="leadph heroph">
-            <a href="/species/{lead.slug}" tabindex="-1" aria-hidden="true">{#if failedPh.has('hero')}<span class="phfail"><Placeholder name={lead.name} caption="photograph did not load" /></span>{:else}<img src={lead.photo.src} alt="" width="400" height="240" fetchpriority="high" use:failedBeforeHydration={() => phFailed('hero')} />{/if}</a>
-            <figcaption class="heroname"><h2 id="hero-h"><SpeciesName name={lead.name} /></h2>{#if heroNative}<p>Native to {heroNative}</p>{/if}</figcaption>
-          </figure>
-        {:else}
-          <h2 id="hero-h" class="heroname plain"><SpeciesName name={lead.name} /></h2>
-        {/if}
-        {#if data.leadSix}
-          <div class="heroyear">
-            <p class="sechead">{heroMine ? 'The year in your months' : 'The year at the habitat'}</p>
-            <YearStrip months={data.leadSix.months} shift={heroShift} words="Days and nights by month, with rain below{heroMine ? ', in your months' : ', in the habitat\'s own months'}. From {fmtN(lead.records)} wild record{lead.records === 1 ? '' : 's'} in {fmtN(lead.cells)} grid cell{lead.cells === 1 ? '' : 's'}." />
-          </div>
-          <div class="frontsix" id="front-six">
-            <HabitatLine {...data.leadSix} units={units.current} page="/species/{lead.slug}" href="/species/{lead.slug}#s-climate" coldHref="/species/{lead.slug}#{data.leadSix.extremes ? 'hardiness' : 's-climate'}" />
-          </div>
-        {/if}
-        <p class="herosrc">{#if heroSrc}<span>{heroSrc}</span>{/if}<a class="hit" href="/species/{lead.slug}">The whole page →</a></p>
-      </section>
-      {#if lead.photo}<p class="herocredit" class:gone={failedPh.has('hero')} aria-hidden={failedPh.has('hero') ? 'true' : undefined}>Photograph: {#if lead.photo.captive != null}<span id="lead-photo-mark">{markSay(lead.photo.captive)}</span>{' '}{/if}{lead.photo.who}{lead.photo.lic ? `, ${lead.photo.lic}` : ''}, via {#if lead.photo.href}<a class="hit" href={lead.photo.href} rel="noopener" id="lead-photo-source">{lead.photo.via}</a>{:else}{lead.photo.via}{/if}.</p>{/if}
-    {/if}
-    <div class="frontparts">
-      <!-- Item 7, with amendments 4 and 5: the count, the range rule and the site's one name for the records. -->
-      <section class="part" id="front-ref" aria-labelledby="front-ref-h">
-        <p class="sechead partn">1 · The reference</p>
-        <h2 id="front-ref-h">Where each plant grows wild</h2>
-        <p class="partwhat">A habitat climate for <b>{fmtN(data.withClimate)} of {fmtN(data.total)}</b> species, month by month, worked out from <Term k="wildRecord">wild records</Term>. Only records inside a species' native range are used. Set two side by side.</p>
-        {#if data.pair}
-          {@const [a, b] = data.pair}
-          <div class="pair" id="front-pair">
-            <div class="pairhead">
-              {#each data.pair as p (p.slug)}<a class="pairsp" href="/species/{p.slug}">{#if p.photo && failedPh.has(`pair:${p.slug}`)}<span class="pairnoph"><Placeholder name={p.name} caption="photograph did not load" /></span>{:else if p.photo}<img src={p.photo.src} alt="" width="160" height="110" loading="lazy" use:failedBeforeHydration={() => phFailed(`pair:${p.slug}`)} />{:else}<span class="pairnoph"></span>{/if}<span class="pn"><SpeciesName name={p.name} /></span>{#if p.place}<span class="pp">{p.place}</span>{/if}</a>{/each}
-            </div>
-            <table class="pairt">
-              <caption class="vh">{a.name} and {b.name}, five figures from their species pages</caption>
-              <thead class="vh"><tr><th scope="col">Figure</th><th scope="col">{a.name}</th><th scope="col">{b.name}</th></tr></thead>
-              <tbody>
-                {#each PAIR_ROWS as r (r.key)}<tr class={r.cls}><th scope="row">{r.label}</th>{#each data.pair as p (p.slug)}<td>{r.cell(p, units.current)}{#if r.note?.(p)}<small> {r.note(p)}</small>{/if}</td>{/each}</tr>{/each}
-              </tbody>
-            </table>
-            {#each pairSrc as l (l.name ?? '')}<p class="pairsrc">{#if l.name}<i>{l.name}</i>:{' '}{/if}{l.text}</p>{/each}
-            <p class="pairfoot"><span>Each figure from its species page.</span> <a class="hit" href={pairHref(a.slug, b.slug)} id="front-pair-compare">Compare these two →</a></p>
-          </div>
-          <!-- Round 309 (D85): each photograph's credit whole (who, licence, via), and hidden with its room kept when that photograph
-               did not load; each is its own sentence, so what remains reads as a whole credit. -->
-          {#if pairShot.length}<p class="herocredit" class:gone={pairShot.every((p) => failedPh.has(`pair:${p.slug}`))}>Photographs:{#each pairShot as p (p.slug)}{' '}<span class="pcred" class:gone={failedPh.has(`pair:${p.slug}`)}>{p.photo!.who}{p.photo!.lic ? `, ${p.photo!.lic}` : ''}, via {p.photo!.via}.</span>{/each}</p>{/if}
-        {/if}
-      </section>
-      <!-- Item 8, with amendment 2: the count of live reports and the newest first report, the one kind the editor has read
-           (reports\2026-12-16-271-report-card.md). No report: the sentence without its count. Not read: no count either. -->
-      <section class="part" id="front-growers" aria-labelledby="front-growers-h">
-        <p class="sechead partn">2 · From growers</p>
-        <h2 id="front-growers-h">How others grow it</h2>
-        <p class="partwhat">{#if data.growersFront?.n}<b>{fmtN(data.growersFront.n)} report{data.growersFront.n === 1 ? '' : 's'}</b> so far, each signed and dated.{:else}Each report is signed and dated.{/if} The site gives no care advice of its own. Growers say what they did, under their names.</p>
-        {#if data.growersFront?.card}
-          {@const c = data.growersFront.card}
-          <!-- The card's lines are worked out on the server by the growers' cards' rules (`frontCard`): no card code here. -->
-          <article class="frontcard" class:loss={c.loss} id="report-{c.rid}" aria-labelledby="report-{c.rid}-h">
-            <p class="fcwho"><a href="/growers/{c.grower.id}">{c.grower.name}</a> <span>{c.day}</span></p>
-            <p class="fckind">{c.kind}</p>
-            <h3 class="fctitle" id="report-{c.rid}-h"><i>{c.name}</i>{c.rest ? `, ${c.rest}` : ''}</h3>
-            <p class="fcchips">{#each c.chips as x (x)}<span class="chip">{x}</span>{/each}</p>
-            <p class="fcline">{c.where}</p>
-            {#if c.evidence}<p class="fcline"><b>From their record:</b> {c.evidence}</p>{/if}
-            {#if c.facts.length}<p class="fcline">{c.facts.join(' · ')}</p>{/if}
-            {#if c.medium}<p class="fcline"><b>Medium:</b> {c.medium}</p>{/if}
-            {#if c.cause}<p class="fcline"><b>What they think killed it:</b> {c.cause}</p>{/if}
-            {#if c.words}<p class="fcwords">{c.words}</p>{/if}
-            <p class="fcmore"><a class="hit" href="/growers/report/{c.rid}">Read the whole report ›</a></p>
-          </article>
-        {/if}
-        <p class="acts">{#if data.growersFront?.n}<a class="btn" href="/growers/reports">Read growers' reports</a>{/if}<a class="btn" href="/growers/write">Write one</a></p>
-      </section>
-      <!-- Item 9, with amendments 3 and 4: on a device with plants its own collection, otherwise the example's. -->
-      <section class="part" id="front-plants" aria-labelledby="front-plants-h">
-        <p class="sechead partn">3 · My plants</p>
-        <h2 id="front-plants-h">A record of your own</h2>
-        <p class="partwhat">Plants, spaces, seed batches and a log, kept <b>on your device</b> unless you turn on sync. A plant's space, outdoors, in a greenhouse, on a windowsill or under lights, is shown beside its habitat. No account, no tracking, no analytics, no advertising.</p>
-        {#if plantsPreview}
-          <div class="pv" id="front-preview" data-of={myPreview ? 'mine' : 'example'}>
-            <dl class="pvn"><div><dd>{fmtN(plantsPreview.plants)}</dd><dt>plant{plantsPreview.plants === 1 ? '' : 's'}</dt></div><div><dd>{fmtN(plantsPreview.spaces)}</dd><dt>space{plantsPreview.spaces === 1 ? '' : 's'}</dt></div><div><dd>{fmtN(plantsPreview.batches)}</dd><dt>seed batch{plantsPreview.batches === 1 ? '' : 'es'}</dt></div></dl>
-            <ul class="pvrows">{#each plantsPreview.rows as r (r.no)}<li><span class="pvno">{r.no}</span><span class="pvname"><SpeciesName name={r.name} /></span><span class="pvwhat">{r.what}</span></li>{/each}</ul>
-          </div>
-        {/if}
-        <div class="acts">
-          {#if myPreview}
-            <a class="btn pri" href="/plants">Open My plants</a>
-            <a class="btn" href="/plants/new" onclick={(e) => addLeavesExample(e, '/plants/new')}>Add a plant</a>
-          {:else}
-            {#if live}<button class="btn pri trysample" type="button" id="try-sample-home" onclick={() => { const r = enterExample('/plants'); exampleRefused = r === true ? null : r; }}>See the example collection</button>{:else}<a class="btn pri trysample" id="try-sample-home" href="/plants?example=1">See the example collection</a>{/if}
-            <a class="btn" href="/plants/new" onclick={(e) => addLeavesExample(e, '/plants/new')}>Add your first plant</a>
-          {/if}
-        </div>
-        {#if exampleRefused}<p class="small" role="status" id="try-sample-home-refused">{notEnteredWords(exampleRefused)}</p>{/if}
-      </section>
-    </div>
-    <div class="frontmade">
-      <!-- Item 10: how it is made, with the hero species' record low and the chain it came from. -->
-      <section class="part" id="front-how" aria-labelledby="front-how-h">
-        <p class="sechead partn">How it is made</p>
-        <h2 id="front-how-h">Every figure names its source</h2>
-        <p class="partwhat">No text about a species is generated. Each sentence is a quotation, a figure with its source, or a template filled in by a fixed rule.</p>
-        {#if lead}
-          <div class="chain">
-            <p class="chainh">The coldest night on record at a typical spot where <SpeciesName name={lead.name} /> grows wild: <span class="leadfig">{temp(lead.coldC, units.current, 1).replace(/^-/, '−')}</span></p>
-            {@render trail(lead)}
-          </div>
-        {/if}
-      </section>
-      <!-- Item 11: Browse as now, under its new heading; the doors as chips under the table. -->
-      <section class="part browselate front" aria-labelledby="front-browse-h">
-        <p class="sechead partn">Browse</p>
-        <h2 id="front-browse-h">Find a plant another way</h2>
-        <p class="partwhat">Every list is made by a stated rule.</p>
-        <table class="browse plain">
-          <tbody>
-            {#each browseRows as b (b.label)}<tr><td><a class="hit" href={b.href}>{b.label}</a></td><td class="note">{b.note}</td><td class="n">{b.n != null ? fmtN(b.n) : ''}</td></tr>{/each}
-          </tbody>
-        </table>
-        {#if data.doors.length}<p class="doors" id="front-doors">{#each data.doors as d (d.label)}<a class="door" href={d.href} title={d.families.join(', ')}>{d.label}<span class="vh">{` (${d.families.join(', ')})`}</span> <span class="dn">{fmtN(d.n)}</span></a>{/each}</p>{/if}
-        <p class="latemore"><a class="hit" href={has('/browse') ? '/browse' : '/?by=genus'}>All {fmtN(data.total)} species</a>{#if has('/views')}{' · '}<a class="hit" href="/random" data-sveltekit-preload-data="off" data-sveltekit-reload>A species at random</a>{/if}</p>
-      </section>
-    </div>
+    <!-- The first visit's page under its box (round 360; Design's hand-off of 22 December 2026, stage 2), in its order;
+         then what the page had that the hand-off does not draw, kept at the foot: the Browse table with its doors, the day's
+         starters and what changed lately. -->
+    <Below {data} preview={plantsPreview} mine={!!myPreview} {live} refused={exampleRefused ? notEnteredWords(exampleRefused) : null}
+      ontry={() => { const r = enterExample('/plants'); exampleRefused = r === true ? null : r; }} onadd={(e) => addLeavesExample(e, '/plants/new')} />
+    <section class="part browselate front" aria-labelledby="front-browse-h">
+      <h2 id="front-browse-h">Find a plant another way</h2>
+      <p class="partwhat">Every list is made by a stated rule.</p>
+      <table class="browse plain">
+        <tbody>
+          {#each browseRows as b (b.label)}<tr><td><a class="hit" href={b.href}>{b.label}</a></td><td class="note">{b.note}</td><td class="n">{b.n != null ? fmtN(b.n) : ''}</td></tr>{/each}
+        </tbody>
+      </table>
+      {#if data.doors.length}<p class="doors" id="front-doors">{#each data.doors as d (d.label)}<a class="door" href={d.href} title={d.families.join(', ')}>{d.label}<span class="vh">{` (${d.families.join(', ')})`}</span> <span class="dn">{fmtN(d.n)}</span></a>{/each}</p>{/if}
+      <p class="latemore"><a class="hit" href={has('/browse') ? '/browse' : '/?by=genus'}>All {fmtN(data.total)} species</a>{#if has('/views')}{' · '}<a class="hit" href="/random" data-sveltekit-preload-data="off" data-sveltekit-reload>A species at random</a>{/if}</p>
+    </section>
     {#if data.starters?.length}{@render featured('A few to start with', 6, data.starters)}{:else if data.featured.length}{@render featured('A few to start with', 6)}{/if}
     <!-- Round 194 (72.17): what changed lately, at the foot, as proof of life. -->
     {#if readers.length}
@@ -1794,14 +1620,6 @@
   .leadph figcaption, .leadph .leadcap { margin-top: 6px; font-size: 0.75rem; color: var(--mut); overflow-wrap: anywhere; }
   .factsline { padding: 24px 0; border-bottom: 1px solid var(--rule); }
   /* The front page (round 102): the pitch, the large box, "Try", then the proof and the rest, each under a rule. */
-  .frontpitch { padding: 40px 0 20px; max-width: 54rem; }
-  .frontkick { margin: 0; letter-spacing: 0.12em; }
-  /* Under 420 px the eyebrow keeps room for two lines: in a wider fallback face (Linux's) it wraps where the web face does
-     not, and the headline under it moved by a line as the web face arrived (GitHub's gate in WebKit, 17 December:
-     r67h engines 4 and r69p P4, 18.6 px, this line's height). */
-  @media (max-width: 420px) { .frontkick { min-height: 3.1em; } }
-  .frontpitch h1 { margin: 18px 0 0; font-weight: 400; font-size: 2.75rem; line-height: 1.15; text-wrap: balance; }
-  .frontwhat { margin: 18px 0 0; font-size: 1.25rem; line-height: 1.6; color: var(--ink2); max-width: 46rem; text-wrap: pretty; } /* pretty: no line of one word ("it." at 1280 px), where the browser has it */
   /* The large box sits in the page, not pinned under the bar, until a search is typed (then it is pinned as ever). */
   .stickyhead.frontidle .toolrow { position: static; border-bottom: 0; margin-top: 4px; }
   /* One search box in view (round 102; the launch review): the bar's stand-in box, which only takes the cursor to the
@@ -1812,10 +1630,7 @@
   .frontsearch :global(.sitesearch) { max-width: none; }
   .frontsearch :global(.site-search-box) { height: 56px; font-size: 1.25rem; padding-left: 18px; border-width: 1.5px; }
   .toolrow.frontbox .searchbar { font-size: 1.25rem; min-height: 56px; padding-left: 18px; border-width: 1.5px; }
-  .tries { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 12px 0 28px; font-size: 0.9375rem; }
-  .tries .trylabel { color: var(--mut); }
-  .tries a { min-height: var(--tap); display: inline-flex; align-items: center; }
-  /* Round 194 (72.5; mock 5a): the doors, as the filter pills are drawn; under Try, the gap closed between the two. */
+  /* Round 194 (72.5; mock 5a): the doors, as the filter pills are drawn. */
   .doors { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 28px; font-size: 0.9375rem; }
   .door { display: inline-flex; align-items: baseline; gap: 6px; min-height: var(--tap); box-sizing: border-box; padding: 6px 14px; border: 1px solid var(--edge); border-radius: 999px; color: var(--ink); text-decoration: none; }
   .door:hover { border-color: var(--ink3); background: var(--sunk); }
@@ -1823,38 +1638,6 @@
   .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .lead.proof { border-top: 1px solid var(--rule); padding-top: 28px; }
   .lead.proof .leadh { font-size: 2rem; }
-  /* Round 271 (UX-5 part 3; board 26): the front page. The headline's three parts, each a line, the second in green. */
-  #front-h span { display: block; }
-  /* The first phrase always takes the board's two lines ("Where each / plant grows wild."): at 28 px it is 394 px long,
-     and in a box of 394 to 400 px (a 428 or 430 px phone) one face kept it on a line and another did not, so the page moved
-     as the web face came. 13em is 7.6% under its length in the web face, so it wraps in every face and width. */
-  #front-h span:first-child { max-width: 13em; }
-  #front-h .hg { color: var(--accent); }
-  .frontindex { display: none; }
-  /* The hero card: the photograph with the name and the native regions over it, the year, the six, the sources. */
-  .fronthero { margin: 4px 0 0; border: 1px solid var(--rule); border-radius: var(--r-card); background: var(--card-bg); overflow: hidden; }
-  .heroph { position: relative; margin: 0; }
-  .heroph a { display: block; }
-  .heroph img, .heroph .phfail { display: block; width: 100%; height: 240px; object-fit: cover; background: var(--sunk); }
-  .heroname { position: absolute; left: 0; right: 0; bottom: 0; padding: 32px 14px 10px; color: var(--on-photo); background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.62)); }
-  .heroname h2, h2.heroname { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1.375rem; line-height: 1.2; }
-  h2.heroname.plain { position: static; padding: 14px 14px 0; color: var(--ink); background: none; }
-  .heroname p { margin: 2px 0 0; font-size: var(--fs-sm); }
-  /* White over the photograph's foot: the lead's own `.leadph figcaption` (muted, 0.75rem, a margin) set the caption's
-     colour over the line above, and the page's h2 and p their own. */
-  .leadph figcaption.heroname { margin-top: 0; font-size: inherit; color: var(--on-photo); }
-  figcaption.heroname :is(h2, p) { color: inherit; }
-  .heroyear { padding: 12px 14px 6px; }
-  .heroyear .sechead { margin: 0 0 6px; }
-  .heroyear :global(.ystrip) { display: block; }
-  /* Round 345 (round 328's C): the desktop's first paint no longer waits on the photographs. WebKit paints a loading page
-     once it counts 200 characters of text or 32 x 32 px of picture; it counts no text in a web font still loading and no
-     SVG whose width is a percentage, so at 701 px and wider (no tab bar, whose 18 px icons count on a phone) it counted
-     nothing on this page until the load event, which waits on the photographs. The strip's width as a fixed length capped
-     at its box draws it as before (100% of its box) and is counted. r345p holds it. */
-  .heroyear :global(.ystrip svg) { width: 100vw; max-width: 100%; }
-  .fronthero .frontsix { margin: 0; }
-  .herosrc { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 10px 14px; border-top: 1px solid var(--rule); font-size: var(--fs-sm); color: var(--mut); }
   /* A photograph that did not load: the placeholder takes the photograph's own box (the rules above and below name both). */
   .phfail { display: block; overflow: hidden; }
   /* Hidden, never removed: a credit taken out of the flow when the photograph's failure came after the first paint moved
@@ -1862,122 +1645,19 @@
      sections under them. No credit is seen under a photograph that did
      not load, and its room is kept, as the tiles' credits keep theirs. A failed lead's credit is a div, not a figcaption: a
      figure is named by its figcaption even when hidden, so a screen reader heard the credit in the figure's name (r309e). */
-  .leadph .leadcap.gone, .herocredit.gone, .herocredit .pcred.gone { visibility: hidden; }
-  .herocredit { margin: 6px 0 0; font-size: 0.75rem; color: var(--mut); overflow-wrap: anywhere; }
-  /* The parts: one column on a phone, three from 1,100 px; then how it is made beside Browse from 900 px. */
-  .frontparts, .frontmade { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; padding: 32px 0 8px; }
-  .frontmade { border-top: 1px solid var(--rule); margin-top: 28px; }
+  .leadph .leadcap.gone { visibility: hidden; }
   .part h2 { margin: 4px 0 8px; font-family: var(--serif); font-weight: 400; font-size: 1.5rem; line-height: 1.25; }
-  .part .partn { margin: 0; color: var(--accent); }
   .partwhat { margin: 0 0 14px; color: var(--ink2); line-height: 1.55; }
-  .part .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0 0; }
-  .pair, .pv, .chain, .frontcard { border: 1px solid var(--rule); border-radius: var(--r-card); background: var(--card-bg); overflow: hidden; }
-  .pairhead { display: grid; grid-template-columns: 1fr 1fr; }
-  .pairsp { display: grid; align-content: start; gap: 2px; padding: 0 0 10px; color: var(--ink); text-decoration: none; }
-  .pairsp + .pairsp { border-left: 1px solid var(--rule); }
-  .pairsp img, .pairnoph { display: block; width: 100%; height: 110px; object-fit: cover; background: var(--sunk); }
-  .pairsp .pn { padding: 6px 10px 0; font-family: var(--serif); font-size: 1.0625rem; line-height: 1.25; }
-  .pairsp:hover .pn { text-decoration: underline; }
-  .pairsp .pp { padding: 0 10px; font-size: var(--fs-xs); color: var(--mut); }
-  .pairt { width: 100%; border-collapse: collapse; font-variant-numeric: var(--figs); }
-  .pairt tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; padding: 8px 10px; border-top: 1px solid var(--rule2); } /* each cell its half and a gap, so a cell's words wrap in it, never into the other's */
-  .pairt th[scope='row'] { grid-column: 1 / -1; text-align: left; font-weight: 400; font-size: var(--fs-xs); color: var(--mut); }
-  .pairt th[scope='row']::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--mk); }
-  .pairt td { padding: 2px 0 0; font-weight: 600; }
-  .pairt td small { font-weight: 400; color: var(--mut); }
-  .pairt .m-cold { --mk: var(--m-cold); }
-  .pairt .m-heat { --mk: var(--m-heat); }
-  .pairt .m-rain { --mk: var(--m-rain); }
-  .pairt .m-light { --mk: var(--m-light); }
-  /* Round 309: the pair's sources and days, as the hero card's line, above its foot. */
-  .pairsrc { margin: 0; padding: 8px 10px 0; border-top: 1px solid var(--rule2); font-size: var(--fs-sm); color: var(--mut); }
-  .pairsrc + .pairsrc { border-top: 0; padding-top: 2px; }
-  .pairsrc ~ .pairfoot { border-top: 0; }
-  .pairfoot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 10px; border-top: 1px solid var(--rule2); font-size: var(--fs-sm); color: var(--mut); }
-  .frontcard { padding: 12px 14px; }
-  .frontcard.loss { border-left: 4px solid var(--m-heat); }
-  .frontcard p { margin: 0; }
-  .fcwho { display: flex; justify-content: space-between; gap: 8px; font-size: var(--fs-sm); }
-  .fcwho span, .fckind { color: var(--mut); font-size: var(--fs-xs); }
-  /* The grower's name a whole tap target (r247b): 44 px tall, its extra height taken back by the margins, so the line keeps its height. */
-  .fcwho a { display: inline-flex; align-items: center; min-height: var(--tap); margin: -12px 0; }
-  .frontcard .fckind { margin-top: 8px; letter-spacing: 0.08em; text-transform: uppercase; }
-  .fctitle { margin: 2px 0 6px; font-family: var(--serif); font-weight: 400; font-size: 1.1875rem; line-height: 1.3; }
-  .frontcard .fcchips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-  .fcline { font-size: var(--fs-sm); color: var(--ink2); padding: 5px 0; border-top: 1px solid var(--rule2); }
-  .frontcard .fcwords { margin-top: 8px; padding: 10px 12px; border-radius: var(--r-sm); background: var(--accent-soft); font-size: var(--fs-sm); line-height: 1.5; overflow-wrap: anywhere; }
-  .frontcard .fcmore { margin-top: 8px; font-size: var(--fs-sm); }
-  .pvn { display: flex; gap: 28px; margin: 0; padding: 12px 14px; border-bottom: 1px solid var(--rule2); }
-  .pvn div { display: flex; flex-direction: column-reverse; }
-  .pvn dd { margin: 0; font-size: 1.375rem; font-variant-numeric: var(--figs); }
-  .pvn dt { font-size: var(--fs-xs); color: var(--mut); }
-  .pvrows { list-style: none; margin: 0; padding: 0; }
-  .pvrows li { display: grid; gap: 1px; padding: 10px 14px; border-top: 1px solid var(--rule2); }
-  .pvrows li:first-child { border-top: 0; }
-  .pvno { font-family: var(--mono); font-size: var(--fs-xs); color: var(--mut); }
-  .pvname { font-size: 1.0625rem; }
-  .pvwhat { font-size: var(--fs-xs); color: var(--mut); }
-  .chain { padding: 14px 16px; }
-  .chainh { margin: 0; font-family: var(--serif); font-size: 1.1875rem; line-height: 1.35; }
-  .chain .trail { margin-top: 10px; }
-  .browselate.front { display: block; padding: 0; border-bottom: 0; }
+  .browselate.front { display: block; padding: 24px 0 0; margin-top: 32px; border-top: 1px solid var(--rule); border-bottom: 0; }
+  .searchlab { display: block; margin: 0 0 4px; font-size: var(--fs-sm); color: var(--mut); }
+  .searchlab .slim { display: none; }
   .browselate.front .doors { margin: 14px 0 0; }
   .latefoot { padding: 24px 0; border-top: 1px solid var(--rule); max-width: 46rem; }
   .latefoot h2 { margin: 0 0 8px; }
-  @media (min-width: 900px) {
-    /* The hero card at the right of the pitch, the search, the "Try" line and the index (the blocks are siblings: their
-       {#if}s draw no element), each placed by row; every other block of the page takes the whole width under them. */
-    :global(*:has(> section.frontpitch)) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); grid-template-rows: auto auto auto 1fr; column-gap: 56px; }
-    :global(*:has(> section.frontpitch) > *) { grid-column: 1 / -1; }
-    section.frontpitch { grid-column: 1; grid-row: 1; }
-    .stickyhead.frontidle > .toolrow.frontbox { grid-column: 1; grid-row: 2; } /* the sticky head is display: contents: its row is the grid's item */
-    /* The six in the card's 400 px take the species page's tile from 900 px (its left column is 400 px too): three by two,
-       the label, the figure on one line, one short line and the source by its name (src/routes/species/[slug]). */
-    .fronthero :global(dl.six) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    .fronthero :global(.hline) { padding: 12px 14px 10px; }
-    .fronthero :global(dl.six .card) { padding: 10px 8px 8px; }
-    .fronthero :global(dl.six .fig) { white-space: nowrap; margin: 4px 0 2px; }
-    .fronthero :global(dl.six .fig small), .fronthero :global(dl.six .what) { font-size: var(--fs-xs); }
-    .fronthero :global(dl.six .long), .fronthero :global(dl.six .nm), .fronthero :global(.hline .htap > span) { display: none; }
-    .fronthero :global(dl.six .short), .fronthero :global(.hline .nmline) { display: inline; }
-    .fronthero :global(dl.six .src) { padding-top: 4px; }
-    p.tries { grid-column: 1; grid-row: 3; }
-    nav.frontindex { grid-column: 1; grid-row: 4; align-self: start; display: grid; border-top: 1px solid var(--rule); }
-    section.fronthero { grid-column: 2; grid-row: 1 / span 4; align-self: start; margin-top: 40px; }
-    section.fronthero + p.herocredit { grid-column: 2; grid-row: 5; }
-    .frontpitch h1 { font-size: 3.25rem; line-height: 1.1; }
-    .frontindex a { display: grid; grid-template-columns: 22px 150px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--rule); color: var(--ink); text-decoration: none; }
-    .frontindex .ixn { font-size: var(--fs-xs); color: var(--mut); }
-    .frontindex .ixh { font-family: var(--serif); font-size: 1.125rem; }
-    .frontindex a:hover .ixh { text-decoration: underline; }
-    .frontindex .ixd { font-size: var(--fs-sm); color: var(--mut); line-height: 1.45; }
-    .frontmade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
-  }
-  @media (min-width: 1100px) { .frontparts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; } }
   @media (max-width: 640px) {
-    .frontpitch { padding: 22px 0 14px; }
-    /* Sized to wrap alike in the web face and in Segoe UI unadjusted, which Firefox sets until its tuned fallback face has
-       loaded: at 2rem and 1rem the title took three lines there and two here, the sentence five and four, and the page
-       moved 60 px as the fonts came (r67h engines 4, Firefox).
-       Round 194's title ("The climate each plant comes from, month by month.") at 1.8125rem took three lines in the web face
-       and two in WebKit's and Firefox's fallback faces, and what followed moved 33 px as the fonts came (r69p P4, r67h
-       engines 4, merge4's gate); at 1.625rem, round 190's 26 px display step, it is two lines in every engine and face, and
-       still two at 1.6875rem, a step of margin (r69p P4's pitch test). */
-    .frontpitch h1 { font-size: 1.75rem; margin-top: 10px; } /* round 268: in the serif, three lines in every face and engine at 360 to 390 px from 1.6875 to 1.875rem (1.625 was on the edge; r69p P4) */
-    /* Round 271: under 360 px the headline's size follows the screen, so "A record of your own." (10.32em) keeps about 9%
-       of its box free in either engine (box: the screen less the 32 px of padding and Chromium's 15 px scrollbar). At 28 px
-       it was 289 px in the web face and 287 px in the fallback, in WebKit's 288 px box at 320 px: one line in one face,
-       two in the other, and the page moved 32 px as the web face came. */
-    @media (max-width: 359px) { .frontpitch h1 { font-size: min(1.75rem, calc((100vw - 47px) * 0.088)); } }
-    /* Round 263: the three paragraphs at 1.0625rem wrap alike in every face (r69p P4's narrow, wide and fallback faces) at
-       360, 375 and 390 px in Chromium, WebKit and Firefox, the middle of the band 1.04 to 1.08rem that does; at 0.9375rem
-       the third sat on a line's edge, two lines in one face and three in another, so the page moved as the fonts came. */
-    .frontwhat { font-size: 1.0625rem; margin-top: 12px; line-height: 1.5; }
-    /* Round 271 (the gate on 88d5f2d8, chromium at 320 px): the line under the headline is two lines and a word there, and
-       Linux's fallback face, a few px narrower, set it in two, so the page rose 26 px when the web face came. Under 370 px
-       it keeps three lines' room; from 370 px the real count's two lines leave 8% of their width or more. */
-    @media (max-width: 369px) { .frontwhat { min-height: 4.5em; } }
-    
+    .searchlab { font-size: var(--fs-xs); }
+    .searchlab .wide { display: none; }
+    .searchlab .slim { display: inline; }
     /* The lead's own phone size (round eighty-seven): at 1.5rem its sentence then took three lines in the fallback face and two
        in the web one, and the page moved 30 px as the fonts came (r62ba N10, 0.115). Round 257's longer sentence ("at a
        typical spot") took four lines in a wider face at 1.6875rem and three in the others; at 1.5625rem it is three in every

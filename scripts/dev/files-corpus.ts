@@ -15,6 +15,7 @@ import { buildProducts } from '../../src/lib/dossier/products';
 import { manifestPath, productPath } from '../../src/lib/dossier/manifest';
 import { dossierPath, genusPath, parseDossier } from '../../src/lib/dossier/schema';
 import { sheetOf, type Sheet } from '../../src/lib/dossier/sheet';
+import { PositionsTally } from '../../src/lib/dossier/positions';
 import { bucketOf } from '../../src/lib/core/bucket';
 import type { IndexEntry } from '../../src/lib/dossier/index-entry';
 import type { PageId } from '../../src/lib/core/page-id';
@@ -28,18 +29,22 @@ const indexText = readFileSync(join(FIX, 'index.json'), 'utf8');
 const index = JSON.parse(indexText) as IndexEntry[];
 // Each species' sheet in its bucket, as the build files them (scripts/build-dossiers.ts, sheetBuckets): a plant's page
 // reads its species through these, so a corpus without them answers that the reference holds no page for it.
+// The six figures' places (round 361), tallied as the build tallies them; the fixture index read whole has no table.
+let tally = new PositionsTally();
 const sheetsOf = (count: number) => {
+  tally = new PositionsTally();
   const buckets = new Map<string, Sheet[]>();
   for (const e of index) {
     const f = join(FIX, 's/v3', `${e.key}.json`);
     if (!existsSync(f)) continue;
     const d = parseDossier(JSON.parse(readFileSync(f, 'utf8')));
+    tally.add(d);
     const b = bucketOf(e.slug, count);
     (buckets.get(b) ?? buckets.set(b, []).get(b)!).push({ ...sheetOf(d, e.thumb, e.credit), slug: e.slug });
   }
   return buckets;
 };
-const p = buildProducts(index, indexText, sheetsOf, '2026-12-03T00:00:00Z');
+const p = buildProducts(index, indexText, sheetsOf, '2026-12-03T00:00:00Z', [], undefined, undefined, { positions: () => tally.table() });
 
 const { env, dispose } = await getPlatformProxy<{ STORE: R2Bucket }>({ configPath: 'wrangler.jsonc', persist: { path: join(dir, 'v3') } });
 let n = 0;

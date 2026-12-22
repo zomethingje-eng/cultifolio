@@ -17,7 +17,7 @@ test('r92a 1: a page counted from the download cites GBIF.org, its day and its D
   await page.goto('/species/welwitschia-mirabilis'); await ready(page);
   const src = page.locator('section#flowering #flowering-source');
   await expect(src).toHaveAttribute('data-source', 'gbif');
-  await expect(src).toContainText("Flowering observations of wild plants on iNaturalist, as iNaturalist shares them with GBIF: GBIF.org (2026-11-15) GBIF Occurrence Download");
+  await expect(src).toContainText("Flowering observations not marked cultivated on iNaturalist, as iNaturalist shares them with GBIF: GBIF.org (2026-11-15) GBIF Occurrence Download");
   await expect(src.locator('a')).toHaveAttribute('href', 'https://doi.org/10.15468/dl.fx92wm');
   await expect(src.locator('a')).toHaveText('https://doi.org/10.15468/dl.fx92wm');
   await expect(src).toContainText("20 observations, research grade, openly licensed (CC0, CC BY or CC BY-NC), counted under the page's GBIF keys.");
@@ -31,7 +31,7 @@ test('r92a 2: a page still on the API count keeps the API line and its link to i
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   const src = page.locator('section#flowering #flowering-source');
   await expect(src).toHaveAttribute('data-source', 'api');
-  await expect(src).toContainText('Flowering observations of wild plants, iNaturalist, read 2026-11-09');
+  await expect(src).toContainText('Flowering observations not marked cultivated, iNaturalist, read 2026-11-09');
   await expect(src.locator('a')).toHaveAttribute('href', /^https:\/\/www\.inaturalist\.org\/observations\?taxon_id=135254&/);
   await expect(src).not.toContainText('GBIF');
 });

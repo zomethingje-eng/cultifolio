@@ -1,0 +1,76 @@
+<script lang="ts">
+  /**
+   * Today's plant (round 360): the site's one worked example, every figure and word read from that species' record by the
+   * server (`$lib/server/todays-plant`), so nothing here can disagree with its page.
+   */
+  import SpeciesName from '$lib/ui/SpeciesName.svelte';
+  import Placeholder from '$lib/ui/Placeholder.svelte';
+  import { failedBeforeHydration } from '$lib/ui/ref/failed';
+  import { markWords } from '$lib/ui/ref/photos';
+  import { temp, rain } from '$core/units';
+  import { units } from '$lib/ui/units.svelte';
+  import YearChart from './YearChart.svelte';
+  import type { Today } from '$lib/server/todays-plant';
+  let { today, withClimate }: { today: Today; withClimate: number } = $props();
+  const n = (x: number) => x.toLocaleString('en-US');
+  const t = (c: number) => temp(c, units.current, 1).replace(/^-/, '−');
+  const at = $derived(`/species/${today.slug}`);
+  const day = $derived(`${Number(today.date.slice(8, 10))} ${today.month}`);
+  const mark = $derived(markWords(today.photo));
+  let failed = $state(false);
+</script>
+
+<section class="exhibit" id="front-today" aria-labelledby="front-today-h">
+  <div class="top">
+    <a class="ph" href={at} tabindex="-1" aria-hidden="true">{#if failed}<Placeholder name={today.name} />{:else}<img src={today.photo.src} alt="" width="84" height="84" fetchpriority="high" use:failedBeforeHydration={() => (failed = true)} />{/if}</a>
+    <div class="who">
+      <p class="sechead kick">Today's plant<span class="dot">{' · '}</span><span class="day">{day}</span></p>
+      <h2 id="front-today-h"><a href={at}><SpeciesName name={today.name} /></a></h2>
+      {#if today.common}<p class="cn">{today.common}</p>{/if}
+    </div>
+  </div>
+  {#if today.turn}<p class="now">This month where it grows wild: {today.turn}.</p>{:else if today.year}<p class="now">{today.year}.</p>{/if}
+  <YearChart months={today.months} />
+  <ul class="figs" id="front-figs">
+    <li class="heat"><b>{t(today.highC)}, a typical {today.month} day's high</b><span>median across the {n(today.places)} place{today.places === 1 ? '' : 's'} it grows wild · CHELSA, 1981 to 2010</span></li>
+    <li class="cold"><b>{t(today.low.c)}, its coldest night on record</b><span>in {today.low.year}, the lowest of {today.years} years of nights · NASA POWER</span></li>
+    <li class="rain"><b>{rain(today.rainMm, units.current)} of rain in an average year</b><span>{today.turn && today.year ? `${today.year} · ` : ''}{today.rainAcross ? 'median across its range' : "the months' medians added"} · CHELSA 1981–2010</span></li>
+  </ul>
+  <p class="know"><b>How we know:</b> {today.read != null ? `${n(today.read)} published record${today.read === 1 ? '' : 's'}` : 'Published records'} → {n(today.kept)} kept{today.wild ? ", inside Kew's native range" : ''} → the climate at those places → this chart</p>
+  <p class="all">Every plant with a habitat climate has a page like this: {n(withClimate)} so far.</p>
+  <p class="open"><a class="hit" href={at}>Open this one →</a></p>
+  <p class="cred" class:gone={failed}>Photograph: {#if mark}<span id="today-photo-mark">{mark.charAt(0).toUpperCase()}{mark.slice(1)}.</span>{' '}{/if}{today.photo.who}{today.photo.lic ? `, ${today.photo.lic}` : ''}, via {#if today.photo.href}<a class="hit" href={today.photo.href} rel="noopener" id="today-photo-source">{today.photo.via}</a>{:else}{today.photo.via}{/if}.</p>
+</section>
+
+<style>
+  .exhibit { margin: 16px 0 0; padding: 14px; border: 1px solid var(--ink); border-radius: var(--r-card); background: var(--card-bg); }
+  .top { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: center; }
+  .ph { display: block; width: 64px; height: 64px; border-radius: var(--r-ctl); overflow: hidden; background: var(--sunk); }
+  img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  p, h2 { margin: 0; }
+  .kick { font-size: 0.6875rem; letter-spacing: 0.06em; }
+  h2 { font-family: var(--serif); font-weight: 400; font-size: 1.5rem; line-height: 1.2; overflow-wrap: anywhere; }
+  h2 a { color: var(--ink); text-decoration: none; }
+  h2 a:hover { text-decoration: underline; }
+  .cn { color: var(--ink2); }
+  .now { margin: 10px 0 12px; font-size: var(--fs-md); line-height: 1.45; }
+  .figs { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 8px; }
+  .figs li { border-left: 3px solid var(--c); padding-left: 10px; }
+  .figs .heat { --c: var(--m-heat); }
+  .figs .cold { --c: var(--m-cold); }
+  .figs .rain { --c: var(--m-rain); }
+  .figs b { display: block; font-weight: 600; line-height: 1.35; }
+  .figs span { display: block; font-size: var(--fs-xs); line-height: 1.4; color: var(--mut); }
+  .know { padding: 8px 12px; border-radius: var(--r-ctl); background: var(--sunk); font-size: var(--fs-sm); line-height: 1.45; }
+  .all { margin-top: 10px; font-size: var(--fs-sm); color: var(--ink2); }
+  .open { margin-top: 6px; font-weight: 600; }
+  .cred { margin-top: 6px; font-size: var(--fs-xs); color: var(--mut); overflow-wrap: anywhere; }
+  .cred.gone { visibility: hidden; }
+  /* On the narrowest phones the day has its own line, in every face: beside the words it fitted one face and not the other. */
+  @media (max-width: 359px) { .kick .dot { display: none; } .kick .day { display: block; } }
+  @media (min-width: 900px) {
+    .exhibit { margin: 28px 0 0; padding: 16px 18px; }
+    .top { grid-template-columns: 84px minmax(0, 1fr); }
+    .ph { width: 84px; height: 84px; }
+  }
+</style>

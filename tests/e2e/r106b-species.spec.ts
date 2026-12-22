@@ -19,7 +19,7 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 import { allOpen } from './helpers/folds';
-import { openSix } from './helpers/six';
+import { openSix, closeSix } from './helpers/six';
 
 // Round 265: this test reads the long page; every section starts open (helpers/folds.ts).
 test.beforeEach(async ({ context }) => allOpen(context));
@@ -45,6 +45,7 @@ test('r106b 1: the sections in the grower\'s order, and the section row in their
   // The glance cards and the year strip are gone; the four figures are "Habitat in short"'s, and "Figures" goes to the chart.
   await expect(page.locator('#s-glance, .glance, .gseason')).toHaveCount(0);
   await expect((await openSix(page, 'heat')).locator('a[href="#s-climate"]')).toHaveCount(1); // round 156: each card's working links to its section
+  await closeSix(page, 'heat');
   // The first cultivation card is open; the climate class and the figures by month are closed folds.
   await expect(page.locator('details.cult.acc').first()).toHaveAttribute('open', '');
   await expect(page.locator('#climate-class-fold')).not.toHaveAttribute('open', '');

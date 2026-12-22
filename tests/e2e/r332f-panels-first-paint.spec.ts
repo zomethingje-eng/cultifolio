@@ -25,7 +25,6 @@ test('r332f 1: at 390 px the panels take no room before the start, as after it @
   const early = await page.evaluate(() => (window as unknown as { __early: { h: number | null; js: string | null; ready: string | null } }).__early);
   expect(early.ready, 'read before the start').toBeNull();
   expect(early.js).toBe('1');
-  const late = await page.locator('.hline .panels').evaluate((p) => Math.round(p.getBoundingClientRect().height));
-  expect(early.h).toBe(late);
-  expect(late).toBe(0);
+  expect(early.h).toBe(0);
+  await expect(page.locator('.hline .panels')).toHaveCount(0); // round 358: started, the page has a sheet in their place
 });

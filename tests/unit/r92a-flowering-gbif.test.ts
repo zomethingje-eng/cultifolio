@@ -222,7 +222,7 @@ describe("r92a 6: the page's words, the record, the carry", () => {
     const view = floweringView({ ids: { gbif: 10, inat: 7 }, flowering: gbif });
     expect(view).toMatchObject({ state: 'read', source: 'gbif', total: 33, made: '2026-11-15', href: 'https://doi.org/10.15468/dl.test92' });
     const h = html({ dossier: { ids: { gbif: 10, inat: 7 }, flowering: gbif } });
-    expect(h).toContain('Flowering observations of wild plants on iNaturalist, as iNaturalist shares them with GBIF: GBIF.org (2026-11-15) GBIF Occurrence Download');
+    expect(h).toContain('Flowering observations not marked cultivated on iNaturalist, as iNaturalist shares them with GBIF: GBIF.org (2026-11-15) GBIF Occurrence Download');
     expect(h).toContain('href="https://doi.org/10.15468/dl.test92"');
     expect(h.replace(/<span class="term[^"]*"[^>]*><(?:button|a)[^>]*>([^<]*)<\/(?:button|a)><span class="tip[^"]*"[^>]*><\/span><\/span>/g, '$1')).toContain("33 observations, research grade, openly licensed (CC0, CC BY or CC BY-NC), counted under the page's GBIF keys."); // round 103: 'research grade' is a word with a tip (a link as served since round 214)
     expect(h).not.toContain('inaturalist.org/observations');

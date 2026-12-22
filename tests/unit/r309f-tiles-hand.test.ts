@@ -17,19 +17,17 @@
  */
 import { describe, it, expect } from 'vitest';
 import * as lead from '$lib/ui/ref/lead-figure';
-import { FRONT_PAIR, FRONT_PIN } from '$lib/ui/front-pair';
-import { frontPickOf } from '$lib/ui/ref/lead-figure';
+import * as pair from '$lib/ui/front-pair';
 
 describe('r309f: the tiles are the index\'s; the front page\'s photographs are pinned by hand', () => {
   it('1. no tile rule', () => {
     expect('frontTileOf' in lead).toBe(false);
   });
-  it('2. the pair\'s two and Welwitschia mirabilis are pinned, each by one id', () => {
-    expect(FRONT_PIN).toEqual({ 'welwitschia-mirabilis': '145086665', 'astrophytum-asterias': '669758646', 'copiapoa-cinerea': '204629782' });
-    for (const slug of FRONT_PAIR) expect(FRONT_PIN[slug], slug).toMatch(/^\d+$/);
-    const ph = (id: string, captive: boolean) => ({ src: 'inat', id, url: `https://inaturalist-open-data.s3.amazonaws.com/photos/${id}/large.jpg`, thumb: `https://inaturalist-open-data.s3.amazonaws.com/photos/${id}/medium.jpg`, width: 2048, height: 1365, licence: 'by', attribution: '(c) A. Observer, some rights reserved (CC BY)', page: `https://www.inaturalist.org/observations/${id}`, captive });
-    const d = { photos: [ph('1', false), ph(FRONT_PIN['copiapoa-cinerea'], false), ph('2', true)] } as unknown as Parameters<typeof frontPickOf>[0];
-    expect(frontPickOf(d)?.id).toBe('1'); // the rule's own pick, which a pin overrules
-    expect(frontPickOf(d, FRONT_PIN['copiapoa-cinerea'])?.id).toBe(FRONT_PIN['copiapoa-cinerea']);
+  it('2. no photograph is chosen by a rule that cannot read what it shows, and none is pinned (round 360)', () => {
+    // Round 360: the pair's photographs and the hero's are drawn no more, so the wild rule and the hand pins went with them;
+    // today's plant shows its species page's lead (r271a 4).
+    expect(['frontPhotoOf', 'frontPickOf'].filter((x) => x in lead)).toEqual([]);
+    expect('FRONT_PIN' in pair).toBe(false);
+    expect(pair.FRONT_PAIR).toEqual(['astrophytum-asterias', 'copiapoa-cinerea']);
   });
 });

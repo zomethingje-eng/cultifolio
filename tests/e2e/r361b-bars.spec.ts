@@ -1,13 +1,15 @@
 /**
  * Round 361 (stage 3 of the first-visit rework): on the served page each of the six figures the page has carries a bar, its
  * sheet says the bar in words, and the line under the six says among how many species. On acc41f50 there was no bar.
+ * Run on the server whose corpus is read through its lookup files (@files): the bars' table is one of them.
  */
 import { test, expect, type Page } from '@playwright/test';
 import { openSix, closeSix } from './helpers/six';
 
 async function ready(p: Page) { await p.locator('html[data-ready]').waitFor({ state: 'attached' }); }
 
-test('r361b 1: a bar a figure, its words for a screen reader and in the sheet the same @phone', async ({ page }) => {
+for (const [width, height] of [[390, 844], [1280, 900]] as const) test(`r361b 1: at ${width} px a bar a figure, its words for a screen reader and in the sheet the same @files`, async ({ page }) => {
+  await page.setViewportSize({ width, height });
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   const cards = page.locator('dl.six .card');
   const barred = cards.filter({ has: page.locator('.pbar') });
@@ -23,7 +25,7 @@ test('r361b 1: a bar a figure, its words for a screen reader and in the sheet th
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 
-test('r361b 2: the bars are in the page the server sends', async ({ request }) => {
+test('r361b 2: the bars are in the page the server sends @files', async ({ request }) => {
   const html = await (await request.get('/species/copiapoa-cinerea')).text();
   expect(html).toMatch(/class="pbar[^"]*"/);
   expect(html).toContain('id="six-bars"');

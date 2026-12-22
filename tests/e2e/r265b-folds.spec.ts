@@ -187,7 +187,7 @@ test.describe('r265b on a phone', () => {
     const sec = page.locator('details[data-fold="s-climate"]');
     await sec.locator('> summary').click();
     await expect(sec).toHaveAttribute('open', '');
-    const bar = (await page.locator('#topbar').boundingBox())!.height;
+    const bar = (await page.locator('#topbar').boundingBox())!.height + (await page.locator('nav.tabs').boundingBox())!.height; // round 358: under the bar and the row of chips
     // Scroll into the middle of the section: its heading stands under the bar, with Close.
     await sec.evaluate((el) => { const r = el.getBoundingClientRect(); scrollTo(0, r.top + scrollY + r.height / 2 - 200); });
     const head = sec.locator('> summary');

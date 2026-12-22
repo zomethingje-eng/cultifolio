@@ -1,6 +1,6 @@
 import { READY_VIEWS } from '$lib/browse/views';
 import { corpusNow, getDossier, resolveSlug } from '$lib/server/dossiers';
-import { frontPhotoOf, leadFrom } from '$lib/ui/ref/lead-figure';
+import { leadFrom } from '$lib/ui/ref/lead-figure';
 import { unitsFor } from '$lib/server/units';
 import { temp } from '$core/units';
 import { catalogueRows, rowItemsOf, featuredOfCorpus, startersOfCorpus, byOf, chipOf, homeWindow, HOME_ITEMS, type Item } from '$lib/server/catalogue';
@@ -8,13 +8,15 @@ import { grownChipFrom, grownFrom } from '$lib/ui/ref/most-grown';
 import { lookupOf } from '$lib/server/lookup';
 import { browseCounts, hasBrowse } from '$lib/browse/load.server';
 import { frontReport } from '$lib/server/front-report';
-import { FRONT_PAIR, FRONT_PIN, pairSide, type PairSide } from '$lib/ui/front-pair';
+import { FRONT_PAIR, pairSide, type PairSide } from '$lib/ui/front-pair';
 import { examplePreview } from '$lib/ui/front-plants';
 import { DOORS, startersOn } from '$dossier/starters';
 import { sixPropsOf } from '$lib/ui/ref/six-props';
-import { growingYear } from '$core/sheet';
-import { habitatLatOf } from '$core/hemisphere';
-import { slugify } from '$core/names';
+import { exampleNames, fromDay } from '$dossier/todays-plant';
+import { todayPoolOf, todaysPlant, utcDay } from '$lib/server/todays-plant';
+import { genusOf, slugify } from '$core/names';
+import { POWER_YEARS } from '$climate/power';
+import { SOURCE_COUNT } from '$lib/ui/footer-sources';
 import { regionOf } from '$lib/browse/tdwg';
 import { changedLately, latestReaders } from '$lib/changes/rounds';
 import type { PageServerLoad } from './$types';
@@ -22,7 +24,7 @@ import type { PageServerLoad } from './$types';
 /** Rows in the first window: a phone shows about ten; the rest come from /api/rows as the reader nears the end (round forty-seven, 1). */
 export { HOME_WINDOW as _WINDOW } from '$lib/server/catalogue';
 
-/** The front page's lead species (round 135, the owner's choice): its coldest night on record, and where it came from. */
+/** The lead on the catalogue's addresses (round 135, the owner's choice; the front page's until round 360): its coldest night on record, and where it came from. */
 const LEAD_SLUG = 'welwitschia-mirabilis';
 export const load: PageServerLoad = async ({ platform, fetch, setHeaders, url, cookies, request, locals }) => {
   // One corpus for the whole page: the rows, the opened row's species and the strip (round fifty-eight).
@@ -68,26 +70,19 @@ export const load: PageServerLoad = async ({ platform, fetch, setHeaders, url, c
   const sum = (rs: ReadonlyArray<{ notChecked?: number; notAsked?: number; pending?: number }>) => rs.reduce<{ notChecked: number; notAsked: number | null; pending: number }>((a, r) => ({ notChecked: a.notChecked + (r.notChecked ?? 0), notAsked: a.notAsked == null || r.notAsked == null ? (r.notChecked ? null : a.notAsked) : a.notAsked + r.notAsked, pending: a.pending + (r.pending ?? 0) }), { notChecked: 0, notAsked: 0, pending: 0 });
   const without = chip === 'all' || chip === 'noclimate' ? sum(rows) : sum((await catalogueRows(platform, fetch, by, 'noclimate', c)).cat.rows);
   const featured = pool.length ? Array.from({ length: Math.min(12, pool.length) }, (_, i) => pool[(day * 12 + i) % pool.length]) : [];
+  // The front page's blocks are read only where the front page is drawn (no catalogue address; round 271).
+  const catalogue = byParam != null || !!w.open || chip !== 'all' || fromValid || atValid;
   // The lead (round eighty-seven; plan D1): one figure from the reference and where it came from, read from the record of
   // the day's first species in the strip that holds it (`leadFrom`). A record that cannot be read leaves the lead out; the
   // page is drawn without it, never with a figure whose source it could not read.
   // Round 135 (the owner's decision, 28 November 2026): Welwitschia mirabilis leads every day; the day's strip is asked
   // only where its record cannot give the lead (a corpus without its climate, as the test corpus is).
   const readLead = async (slug: string) => { const k = await resolveSlug(platform, fetch, slug, c); return k ? getDossier(platform, fetch, k, c) : null; };
-  const lead = await leadFrom([{ slug: LEAD_SLUG }, ...featured.filter((f) => f.slug !== LEAD_SLUG)], readLead).catch(() => null);
-  // Round 194 (the review hand-off's 72, decision 5): the lead species' six cards, read from its record as its own page
-  // reads them (`sixPropsOf`). None where the record is not read.
-  const leadD = lead ? await readLead(lead.slug).catch(() => null) : null;
-  const leadSix = leadD ? sixPropsOf(leadD) : null;
-  // Round 271 (item 6): the hero's year chart follows the species page's month rule; the habitat's hemisphere and whether
-  // its months may be shifted, read as that page reads them (`growingYear` at the habitat's latitude).
-  const leadYear = leadD && leadD.climate.status === 'ok' && leadD.climate.months.length === 12 ? growingYear(leadD.climate.months, habitatLatOf(leadD)) : null;
-  // Round 271 (UX-5 part 3): the front page's blocks, read only where the front page is drawn (no catalogue address).
-  const catalogue = byParam != null || !!w.open || chip !== 'all' || fromValid || atValid;
-  // The front page's hero takes a wild photograph (`frontPhotoOf`); the catalogue address's lead stays its page's.
-  const leadShown = lead && leadD && !catalogue ? { ...lead, photo: frontPhotoOf(leadD, FRONT_PIN[lead.slug]) ?? lead.photo } : lead;
-  // Item 7: the fixed pair, each figure read as its own page reads it (`pairSide`); a side not read leaves the pair out.
-  const pair = catalogue ? null : await Promise.all(FRONT_PAIR.map(async (slug) => { const d = await readLead(slug).catch(() => null); return d ? pairSide(slug, d.name.scientific, sixPropsOf(d), frontPhotoOf(d, FRONT_PIN[slug])) : null; })).then(([x, y]) => (x && y ? ([x, y] as [PairSide, PairSide]) : null));
+  // Round 360: the first visit's front page shows today's plant instead, so the lead is read for the catalogue's addresses only.
+  const lead = !catalogue ? null : await leadFrom([{ slug: LEAD_SLUG }, ...featured.filter((f) => f.slug !== LEAD_SLUG)], readLead).catch(() => null);
+  // The fixed pair, each figure read as its own page reads it (`pairSide`): since round 360 the small picture on the
+  // door to /compare. A side not read leaves it out.
+  const pair = catalogue ? null : await Promise.all(FRONT_PAIR.map(async (slug) => { const d = await readLead(slug).catch(() => null); return d ? pairSide(slug, d.name.scientific, sixPropsOf(d)) : null; })).then(([x, y]) => (x && y ? ([x, y] as [PairSide, PairSide]) : null));
   // Item 8 (amendment 2): the live reports' count and the newest first report, which the editor has read.
   const u = unitsFor(cookies, request);
   const growersFront = catalogue ? null : await frontReport(platform as never, (x) => temp(x, u, 1));
@@ -114,6 +109,21 @@ export const load: PageServerLoad = async ({ platform, fetch, setHeaders, url, c
   // the hero's rule; taken out on 18 December (rule 3): nothing in that rule reads what a photograph shows, and Kroenleinia
   // grusonii's one wild photograph showed dry grass. A hand list read by a person is to come (docs/REVIEW-ROUND-309.md).
   const startersDay = starters ? startersOn(starters, day) : null;
+  // Round 360: today's plant, by the rule of $dossier/todays-plant: the build's list from the UTC day's place on; until an
+  // index has written that list, the day's starters; then the day's strip (the test corpus counts nothing in cultivation).
+  const date = utcDay(day);
+  const todayList = catalogue ? null : await todayPoolOf(c, platform, fetch).catch(() => null);
+  const today = catalogue ? null : await todaysPlant([...fromDay(todayList ?? [], day).slice(0, 4), ...(todayList?.length ? [] : (startersDay ?? [])).slice(0, 4), ...(todayList?.length ? [] : featured)], date, readLead);
+  // The search's example names: everyday names from the same list, one genus of the day's starters, and the first native
+  // region of today's plant that has a page.
+  const named = catalogue ? [] : exampleNames(todayList?.length ? todayList : (startersDay ?? []).flatMap((s) => (s.common ? [{ slug: s.slug, name: s.name, common: s.common }] : [])), day, today?.slug ?? null);
+  const exGenus = (startersDay ?? featured).map((s) => genusOf(s.name)).filter((g) => !named.some((n) => genusOf(n.name) === g));
+  const exRegion = today?.regionCodes.map((code) => regionOf(code)).find((r) => !!r?.slug) ?? null;
+  const examples = [
+    ...named.map((n) => ({ label: n.common, href: `/species/${n.slug}` })),
+    ...(exGenus.length ? [{ label: exGenus[day % exGenus.length], href: `/genus/${slugify(exGenus[day % exGenus.length])}`, sci: true }] : []),
+    ...(exRegion ? [{ label: `plants native to ${exRegion.label}`, href: `/region/${exRegion.slug}`, place: true }] : [])
+  ] as Array<{ label: string; href: string; sci?: boolean; place?: boolean }>;
   const counts = browsable ? await browseCounts(c, platform, fetch).catch(() => null) : null;
   const rowsOf = (b: 'family' | 'origin' | 'genus') => (by === b && chip === 'all' ? Promise.resolve(rows.length) : catalogueRows(platform, fetch, b, 'all', c).then((r) => r.cat.rows.length, () => null));
   const catalogueGroups = browsable ? null : await Promise.all([rowsOf('origin'), rowsOf('family'), rowsOf('genus')]).then(([origins, families, genera]) => ({ origins, families, genera }));
@@ -123,13 +133,11 @@ export const load: PageServerLoad = async ({ platform, fetch, setHeaders, url, c
     featured,
     starters: startersDay,
     doors,
-    lead: leadShown,
-    // The lead's first region with a page, for the "Try" line (round 102), read here: TDWG's table is 43 kB of the page's
-    // script on the wire that a visitor's first download no longer carries (round 208; the review hand-off's 78.9).
-    leadRegion: lead?.regionCodes?.map((code) => regionOf(code)).filter((r) => !!r?.slug).map((r) => ({ label: r!.label, slug: r!.slug }))[0] ?? null,
-    leadSix,
-    leadMonths: leadYear ? { south: leadYear.south, shiftable: leadYear.shiftable } : null,
-    // The reader's hemisphere as the species page reads it from its cookie (the months above follow it).
+    lead,
+    today,
+    examples,
+    nights: POWER_YEARS,
+    sources: SOURCE_COUNT,
     // "Changed lately" (round 87) and the readers' lines (round 102), read here: the changelog is 19 kB of script on the
     // wire that a visitor's first download no longer carries (round 208).
     lately: changedLately(4),

@@ -61,11 +61,12 @@ test('r84e 2: on a desktop the six habitat figures stand three by two, the year\
 });
 
 test('r84e 3: on a phone the six habitat figures are on the first screen, before the brief @phone-only', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('cultifolio.stanceSeen', '1')); // round 358: a reader who has read what the site is
   await quiet(page);
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   const line = page.locator('section.hline');
   await expect(line).toBeVisible();
-  await expect(line.locator('dt')).toHaveText(['Cold', 'Heat', 'Rain', 'Light', 'Air', 'Ground']); // round 114
+  await expect(line.locator('dt')).toHaveText([/^Cold\b/, /^Heat\b/, /^Rain\b/, /^Light\b/, /^Air\b/, /^Ground\b/]); // round 114
   // Round 156 (the look hand-off's 50): each card's face, its line and its source; the cold floor's sentence in its panel.
   await expect(line.locator('dd').first()).toContainText('Average coldest night of the year'); // round 358's words; round 178 (69): the card leads with the mean, the cold floor in its sheet
   await expect(line.locator('dd').first()).toContainText('NASA POWER');

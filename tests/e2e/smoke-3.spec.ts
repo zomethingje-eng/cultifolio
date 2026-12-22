@@ -41,7 +41,7 @@ test('the species page answers in the first screen and relates the species by ge
   await expect(await openSix(page, 'cold')).toContainText('6.5 °C');
   await closeSix(page, 'cold');
   await expect(page.locator('[data-fold="s-climate"] details.why .whybody').first()).toContainText('absolute minimum 4.0 °C'); // the figure says what it is (round sixty)
-  await expect(glance.locator('dl > div', { has: page.locator('dt', { hasText: /^Rain$/ }) }).locator('dd')).toContainText('72');
+  await expect(glance.locator('dl > div', { has: page.locator('dt', { hasText: /^Rain\b/ }) }).locator('dd')).toContainText('72');
   // related: the nearest habitat climate from the index, with the rule beside it
   await expect(page.locator('#s-related')).toBeVisible();
   await expect(page.locator('.relhead', { hasText: 'Similar habitat climate' })).toContainText('nearest by mean daily high, mean nightly low and rain, month by month');
@@ -192,7 +192,7 @@ test('settings: units switch every figure and sentence, survive a reload through
   await closeSix(page, 'cold');
   await expect(glance.locator('dd').first()).toContainText('°F');
   await expect(page.locator('#year-lines')).not.toContainText('°C');
-  await expect(glance.locator('dl > div', { has: page.locator('dt', { hasText: /^Rain$/ }) }).locator('dd')).toContainText('2.8');
+  await expect(glance.locator('dl > div', { has: page.locator('dt', { hasText: /^Rain\b/ }) }).locator('dd')).toContainText('2.8');
   await expect(page.locator('.climo .panel').first()).toHaveText('°F · day and night');
   // the cookie carries it: a fresh load is Fahrenheit from the server, no flash
   const html = await (await page.request.get('/species/copiapoa-cinerea')).text();
@@ -1204,7 +1204,7 @@ test('round forty-two: the species photograph is preloaded from the head, one si
 test('round forty-two: the home page preloads its first screen\'s photograph (the lead\'s, since round eighty-seven) and preconnects to its host (1)', async ({ page }) => {
   await servePhotos(page); // round 271: the photographs answered (the runner refuses outside hosts, and a photograph that did not load is the placeholder)
   await page.goto('/'); // the server's HTML, on purpose: what is read is in the page as sent, before any script
-  await expect(page.locator('head link[rel="preload"][as="image"]')).toHaveAttribute('href', (await page.locator('.fronthero .leadph img').getAttribute('src'))!); // round 271: the hero card's
+  await expect(page.locator('head link[rel="preload"][as="image"]')).toHaveAttribute('href', (await page.locator('#front-today .ph img').getAttribute('src'))!); // round 360: today's plant's
   await expect(page.locator('head link[rel="preconnect"]').first()).toHaveAttribute('href', /^https:\/\/(img\.cultifolio\.com|inaturalist-open-data\.s3\.amazonaws\.com|api\.gbif\.org)$/);
 });
 

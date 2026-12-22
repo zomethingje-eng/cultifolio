@@ -60,6 +60,16 @@ export function habitatMonth(sheet: Pick<Sheet, 'climate' | 'habitatLat'>, reade
   return { at, atName: MON[i], moved: shift !== 0, m: months[i], turn };
 }
 
+/**
+ * Round 360: the same turn after "This month where it grows wild:", where the habitat is already the subject: "the last
+ * month of the rains", never "its habitat's". The words alone change; the rule is `habitatMonth`'s.
+ */
+export const turnHere = (turn: string): string => turn
+  .replace(/\.$/, '')
+  .replace(/one of its habitat's/gi, 'one of the')
+  .replace(/its habitat's/gi, 'the')
+  .replace(/^./, (c) => c.toLowerCase());
+
 /** Which rows are drawn first: a species whose month is a turn, then the longest held (its earliest plant), then by name. */
 export function rowOrder<T extends { turn: boolean; since: string | null; name: string }>(rows: T[]): T[] {
   return [...rows].sort((a, b) => Number(b.turn) - Number(a.turn) || (a.since ?? '9999').localeCompare(b.since ?? '9999') || a.name.localeCompare(b.name));

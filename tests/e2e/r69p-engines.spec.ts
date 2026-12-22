@@ -12,11 +12,11 @@ test.use({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
 
 /**
  * Round eighty-seven (plan D1, DESIGN-87): the visitor's front page leads with one figure, not a title and a count; the
- * count is in the plain facts under it. Round 271: the figure's sentence heads "How it is made" (UX-5 part 3, item 10). What IND-13 asked of the head is asked of the lead: its sentence wraps at the same
+ * count is in the plain facts under it. Round 360: the figure is the catalogue address's lead, not the front page's. What IND-13 asked of the head is asked of the lead: its sentence wraps at the same
  * words in a narrower and a wider face and in the fallback faces, so what follows it does not move a line.
  */
 async function leadLines(p: Page) {
-  return p.locator('#front-how .chainh').evaluate((h) => Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight)));
+  return p.locator('#lead-h').evaluate((h) => Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight)));
 }
 
 test('r69p P4: at 390 px the front page\'s lead is as many lines in a narrow face, a wide one and the fallback faces alike (IND-13)', async ({ browser, baseURL }) => {
@@ -28,9 +28,9 @@ test('r69p P4: at 390 px the front page\'s lead is as many lines in a narrow fac
     const ctx = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, locale: 'en-GB', serviceWorkers: 'block' });
     if (face === 'fallback') await ctx.route(/\.woff2(\?|$)/, (r) => r.abort()); // the site's own files never arrive
     const page = await ctx.newPage();
-    await page.goto('/'); await ready(page);
+    await page.goto('/?by=genus'); await ready(page);
     await page.evaluate(() => document.fonts.ready);
-    if (face === 'narrow' || face === 'wide') await page.addStyleTag({ content: `#front-how .chainh { letter-spacing: ${face === 'narrow' ? '-0.01em' : '0.01em'}; }` });
+    if (face === 'narrow' || face === 'wide') await page.addStyleTag({ content: `#lead-h { letter-spacing: ${face === 'narrow' ? '-0.01em' : '0.01em'}; }` });
     lines[face] = await leadLines(page);
     await ctx.close();
   }

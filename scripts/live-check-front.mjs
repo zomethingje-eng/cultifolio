@@ -11,6 +11,8 @@ export function frontCount(html) {
   const at = html.search(/<body[\s>]/);
   const body = at < 0 ? html : html.slice(at);
   return (
+    // Round 360: the proof numbers under the search, "54,677 habitat climates, of 73,372 species"
+    /habitat climates, of (\d[\d,]*) species/.exec(body) ??
     // Round 271: the line under the headline, "72,372 species, every figure with its source."
     /(?<![\d,])(?<!More than )(\d[\d,]*) species, every figure with its source/.exec(body) ??
     // Round 263: "70,372 species, a habitat climate for 51,204 of them, and every figure names its source"

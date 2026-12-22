@@ -710,9 +710,7 @@
    */
   const placeLine = $derived.by(() => {
     if (!collection.ready || !glance) return null;
-    // The habitat's cold floor only: the archetype table's convention is never a floor (round sixty; self-review 3).
-    const floorC = glance.ex ? glance.ex.minP01 : null;
-    if (floorC == null) return null;
+    if (!glance.ex) return null; // the habitat's own extremes only: the archetype table's convention is never a floor (round sixty; self-review 3)
     const places = collection.locations;
     if (!places.length) return null;
     const withFloor = places.map((l) => ({ l, c: collection.conditions(l.id) })).find((x) => x.c.floorC != null);
@@ -822,7 +820,7 @@
   const growingN = $derived(collection.ready ? mine.filter((a) => a.status === 'growing').length : 0);
   /** Round 265 (item 10): whether every section is open, read from the folds as they stand (a toggle reaches the article
    * by capture: it does not bubble). */
-  const foldsOf = () => [...document.querySelectorAll<HTMLDetailsElement>('article.species details.sfold')].filter((x) => x.getClientRects().length > 0);
+  const foldsOf = () => [...document.querySelectorAll<HTMLDetailsElement>('article.species details.sfold')]; // one not drawn at this width too: it may be drawn later, when a reader's own note fills it
   // Round 358 (stage 1 of the first-visit rework): the control is two-way, Brief and Full, and kept on the device. Brief is
   // the page as each width folds it, with the sections this reader opened; Full is every section open. The first paint has
   // it from app.html's line (html[data-view]); the buttons read the same key.
@@ -2219,7 +2217,7 @@
   /* Round 265 (item 7): the record's card. */
   .rc1 { margin: 0 0 6px; font-weight: 600; }
   .species :global(.fcard p) { margin: 0 0 6px; }
-  /* Round 269 (UX-5 4.1): the compare row (CompareRow.svelte) under the units, before the brief on a phone. */
+  /* Round 269 (UX-5 4.1): the box that sets a space beside the habitat (SetBeside.svelte) under the units, before the brief on a phone. */
   .top > .cmpw { grid-area: cmp; min-width: 0; }
   /* Round 269 (UX-5 4.1): the identity line, small and on one line where it fits, so the six stay on the first screen. */
   .idrow { margin: 2px 0 0; font-size: var(--fs-sm); line-height: 1.4; color: var(--ink2); }

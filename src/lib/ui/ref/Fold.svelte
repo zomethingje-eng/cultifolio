@@ -137,7 +137,9 @@
     /* Item 5: an open section's heading stays under the top bar while the reader is in it, with Close at its end; the
        band's colour reaches both edges of the screen behind it. */
     .sfold {
-      scroll-margin-top: calc(var(--bar-h, 53px) + var(--chips-h, 0px));
+      /* Round 358: over html's scroll padding, which holds the top bar already; the bar was counted twice, and with the row of
+         chips a section landed under the line the marked chip is read at. */
+      scroll-margin-top: calc(var(--chips-h, 0px) + 4px);
     }
     .sfold:not(.opener)[open] > summary {
       position: sticky;

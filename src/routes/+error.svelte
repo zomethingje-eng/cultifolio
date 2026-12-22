@@ -103,11 +103,11 @@
     {@render browse()}
     <p><a href="/">The front page</a> · <a href="/plants">My plants</a> · <a href="/about">About</a></p>
     {#if plant?.photo && !photoFailed}
-      <!-- One species, by the front page's own rule: its lead photograph, credited in full (rule 4). -->
+      <!-- One species, the first of the day's strip (/about/how#feature): its lead photograph, credited in full (rule 4). -->
       <figure class="today" aria-labelledby="today-name">
         <a href="/species/{plant.slug}" class="plain"><img src={plant.photo.src} alt="{plant.name}{plant.photo.captive ? ', in cultivation' : ''}" width="500" height="375" loading="lazy" onerror={() => (photoFailed = true)} /></a>
         <figcaption>
-          <p id="today-name"><a href="/species/{plant.slug}"><i>{plant.name}</i></a>{plant.common ? `, ${plant.common}` : ''}: the first species the front page shows today, by <a href="/about/how#feature">its rule</a>.</p>
+          <p id="today-name"><a href="/species/{plant.slug}"><i>{plant.name}</i></a>{plant.common ? `, ${plant.common}` : ''}: a species from the reference, another each day, by <a href="/about/how#feature">its rule</a>.</p>
           <p class="credit">Photograph: <a href={plant.photo.page} rel="noopener">{plant.photo.credit}</a>{plant.photo.captive ? ', in cultivation' : ''}. {plant.photo.read}.</p>
         </figcaption>
       </figure>

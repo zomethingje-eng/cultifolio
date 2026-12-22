@@ -40,6 +40,8 @@ const BARE: Record<string, number> = {
   'src/routes/plants/[acc]/+page.svelte': 3, // the first steps' row key and the idcard's class
   'src/lib/server/sync.ts': 5, // the sync fault kind `place`, counted per day (FAULTS)
   'src/lib/dossier/build.ts': 1, // round eighty-four (G, A6f): the climate's reason, "4 in-range records at 2 places", geographic
+  'src/lib/ui/front/Exhibit.svelte': 1, // round 360: `place${n === 1 ? '' : 's'}`, the climate's unit counted
+  'src/lib/ui/front/sentence.ts': 2, // round 360: a sentence part's kind, where the wild records are
   'src/routes/about/formats/+page.svelte': 1, // round eighty-four (A): the vault ceilings' section anchor, id="places"
   'src/lib/ui/TownSearch.svelte': 1, // round 107: the town search's route, /api/place
   'src/routes/api/place/+server.ts': 2 // round 107: its cache key's name and its request window's
@@ -81,6 +83,11 @@ const ALLOWED: Array<[string, RegExp]> = [
   ['geographic', /counts the places it could not read|counting the places whose records are rounded or withheld|follows the places on no mapped unit|tell a place the map leaves out|median across its places|wild places in (?:the lower 48 states|Europe)|how many of its places lie inside the map|of its places lie on a mapped unit/],
   // Reply 34: the EGDI list's disclosure, a place where a wild record stands, read against the map
   ['geographic', /Each place is read against the map itself|a place in a listed region can lie in a gap of the map|a place in another region can lie on a mapped unit/],
+  // Round 360 (the front page's first visit): where a species grows, a search by where one comes from, and one row of
+  // "More than climate", "Place". The door's line is the approved words for wherever a visitor keeps a plant, before any
+  // space is filed; the app's own word stays "space".
+  ['geographic', /climate of those places|climate at those places|at one typical place|Find plants by (?:the )?place|botanical name, genus or place|median of the places' monthly highs/],
+  ['front', /beside the place you keep it|^\s*Place\s*$/],
   // round eighty-four removed the species page's "cannot place a climate cell" (A7: a grower's words)
   // Kew's word for a name it does not place under an accepted species, and a verb
   ['Kew', /\bunplaced\b/i],

@@ -10,6 +10,8 @@ import { reduceExtremes, extremesUsable, type Extremes, type DailySeries } from 
 
 const POWER_START = '19810101';
 const POWER_END = '20241231';
+/** The years of nights asked for: what the front page counts (round 360), so its figure is never typed. */
+export const POWER_YEARS = { from: Number(POWER_START.slice(0, 4)), to: Number(POWER_END.slice(0, 4)), n: Number(POWER_END.slice(0, 4)) - Number(POWER_START.slice(0, 4)) + 1 };
 
 interface PowerResponse {
   geometry?: { coordinates?: [number, number, number] };

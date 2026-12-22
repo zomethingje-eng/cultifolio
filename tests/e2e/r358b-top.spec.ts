@@ -29,7 +29,7 @@ test('r358b 1: what the site is, once; "Got it" puts it away for the next page, 
   await stance.getByRole('button', { name: 'Got it' }).click();
   await expect(stance).toHaveCount(0);
   expect(await key(page, 'cultifolio.stanceSeen')).toBe('1');
-  await positionsFromStart(page, ['h1.sci', '#how-we-know', 'dl.six', '#compare-row']);
+  await positionsFromStart(page, ['h1.sci', '#how-we-know', 'dl.six', '#set-beside']);
   await page.goto('/species/copiapoa-humilis'); await ready(page);
   await expect(page.locator('#stance')).toHaveCount(0);
   await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
@@ -89,7 +89,7 @@ for (const [w, h] of [[390, 844], [1280, 900]] as const) {
     await page.setViewportSize({ width: w, height: h });
     await page.goto(PAGE); await ready(page);
     const top = async (s: string) => (await page.locator(s).first().boundingBox())!;
-    const flow = w < 700 ? ['.top > .hero', 'h1.sci', '#stance', '#how-we-know', 'dl.six', '#compare-row', '#growers-card', '.lead .acts', 'section.brief', 'nav.tabs'] : ['h1.sci', '#stance', '#compare-row', '#growers-card', '.lead .acts', 'section.brief', '#s-summary'];
+    const flow = w < 700 ? ['.top > .hero', 'h1.sci', '#stance', '#how-we-know', 'dl.six', '#set-beside', '#growers-card', '.lead .acts', 'section.brief', 'nav.tabs'] : ['h1.sci', '#stance', '#set-beside', '#growers-card', '.lead .acts', 'section.brief', '#s-summary'];
     const ys: number[] = [];
     for (const s of flow) ys.push((await top(s)).y);
     expect(ys, flow.join(' > ')).toEqual([...ys].sort((a, b) => a - b));

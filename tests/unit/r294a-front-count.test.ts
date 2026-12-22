@@ -13,6 +13,10 @@ import { describe, it, expect } from 'vitest';
 import { frontCount, cardCount } from '../../scripts/live-check-front.mjs';
 
 describe('the front page\'s count, as the live check reads it', () => {
+  it('round 360\'s proof numbers, the reference\'s count and not the climates\'', () => {
+    const html = '<body><p>Every figure shows where it came from.</p><dl><div><dt>habitat climates, of 73,372 species</dt><dd>54,677</dd></div></dl></body>';
+    expect(frontCount(html)).toBe('73,372');
+  });
   it('round 271\'s line under the headline', () => {
     const html = '<p class="frontwhat">72,372 species, every figure with its source. Free and <a href="/about#source">open source</a>, with no account.</p>';
     expect(frontCount(html)).toBe('72,372');

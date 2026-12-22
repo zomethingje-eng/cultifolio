@@ -63,7 +63,7 @@ test('r270b 1: two columns at 1,280 px, the index at the left', async ({ page })
   expect(Math.round(what.x)).toBe(Math.round(card.x));
   expect(what.y).toBeGreaterThan(card.y + card.height);
   // Round 358 (Design's screen 03): the comparison heads what follows the name (it stood under the six at the left).
-  const cmp = await box(page, '#compare-row');
+  const cmp = await box(page, '#set-beside');
   expect(Math.round(cmp.x)).toBe(Math.round(card.x));
   expect(cmp.y).toBeLessThan(what.y);
   // The six under the photograph, all on a 1,280 x 720 screen; the name before them in the source.
@@ -186,7 +186,7 @@ test('r270b 8: on a tall name card the six start and end where they do on a shor
   const tall = await at('arctostaphylos-coloradensis');
   expect(tall.card - short.card, 'the name card taller').toBeGreaterThan(60);
   expect(Math.abs(tall.gap - short.gap), 'the six the same distance under the photograph').toBeLessThanOrEqual(1);
-  expect(Math.abs(tall.sixH - short.sixH)).toBeLessThanOrEqual(1);
+  expect(Math.abs(tall.sixH - short.sixH), 'one line of a source more, and no other').toBeLessThanOrEqual(20); // round 358: the ground's source says "median across its range" where it is
   // Its photograph's credit runs to two lines (cinerea's to one): the six end about 18 px lower, and still on the screen.
   for (const [k, v] of Object.entries({ short, tall })) expect(v.end, k).toBeLessThanOrEqual(900);
 });

@@ -19,10 +19,10 @@ const SUN = 'rgb(255, 208, 46)';
 const INK_LIGHT = 'rgb(27, 29, 28)';
 const INK_DARK = 'rgb(236, 235, 228)'; // round 268's dark ink, #ecebe4
 async function ready(p: Page) { await p.locator('html[data-ready]').waitFor({ state: 'attached', timeout: 60_000 }); }
-async function home(page: Page, scheme: 'light' | 'dark') {
+async function home(page: Page, scheme: 'light' | 'dark', at = '/') {
   await page.emulateMedia({ colorScheme: scheme });
   await servePhotos(page);
-  await page.goto('/');
+  await page.goto(at);
   await ready(page);
 }
 
@@ -69,20 +69,21 @@ test('r91b 2: selected text is ink on the icon\'s sunflower, in both modes', asy
   }
 });
 
+// Round 360: the lead figure is the catalogue address's alone.
 test('r91b 3: the lead figure marked in sunflower, a stroke on white and a line on the dark ground; nowhere else', async ({ page }) => {
   const mark = () => page.locator('.leadfig').evaluate((e) => { const s = getComputedStyle(e); return { bg: s.backgroundImage, line: s.textDecorationColor, thick: s.textDecorationThickness, offset: s.textUnderlineOffset }; });
-  await home(page, 'light');
+  await home(page, 'light', '/?by=genus');
   await expect(page.locator('.leadfig')).toHaveText(/^−?\d+(\.\d)?\s°[CF]$/);
   const light = await mark();
   expect(light.bg).toContain(SUN);
   expect(light.bg).toMatch(/^linear-gradient/);
   expect(light.line).toBe('rgba(0, 0, 0, 0)');
   // The system's dark.
-  await home(page, 'dark');
+  await home(page, 'dark', '/?by=genus');
   const dark = await mark();
   expect(dark).toEqual({ bg: 'none', line: SUN, thick: '5px', offset: '8px' });
   // The site's own switch, on a light system: the same.
-  await home(page, 'light');
+  await home(page, 'light', '/?by=genus');
   await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
   expect(await mark()).toEqual({ bg: 'none', line: SUN, thick: '5px', offset: '8px' });
   // On paper, the stroke, whatever the screen.

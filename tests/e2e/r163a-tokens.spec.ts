@@ -81,9 +81,9 @@ test('r163a 2: the front page shows a live report as a card, with the count, a w
   // The front page may be held a minute in the Worker's cache: read again until it shows.
   await expect(async () => { await page.goto('/'); await ready(page); await expect(sec.locator('article.frontcard')).toBeVisible({ timeout: 2000 }); }).toPass({ timeout: 90_000, intervals: [5000] });
   expect(rid).toBeTruthy();
-  await expect(sec.locator('h2')).toHaveText('How others grow it');
+  await expect(sec.locator('h2')).toHaveText('From growers');
   await expect(sec.locator('article.frontcard')).toHaveCount(1);
-  await expect(sec.locator('.partwhat')).toHaveText(/^\d[\d,]* reports? so far, each signed and dated\. The site gives no care advice of its own\. Growers say what they did, under their names\.$/);
+  await expect(sec.locator('h2 + p')).toHaveText(/^\d[\d,]* reports? so far\. A report is one grower's signed, dated account of one plant: .* The site gives no care advice of its own\.$/); // round 360
   await expect(sec.getByRole('link', { name: "Read growers' reports" })).toHaveAttribute('href', '/growers/reports');
   await expect(sec.getByRole('link', { name: 'Write one' })).toHaveAttribute('href', '/growers/write');
 });

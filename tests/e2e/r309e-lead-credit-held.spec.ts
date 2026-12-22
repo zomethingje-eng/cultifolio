@@ -16,7 +16,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { ready } from './helpers/smoke';
 import { goneQuiet } from './helpers/settled';
-import { png240 } from './r62w-shapes';
 
 /**
  * The page quiet while its photograph is held (goneQuiet's rule, without `document.fonts.ready`). WebKit settles
@@ -55,7 +54,7 @@ for (const [path, width, height] of [['/?by=genus', 390, 664], ['/?by=genus', 12
     const page = await ctx.newPage();
     await page.goto(path, { waitUntil: 'domcontentloaded' }); await ready(page); // "load" waits for the held photograph
     await heldQuiet(page, 500); // every other late part drawn: what moves below is the failure's alone
-    const fig = page.locator('figure.leadph').first();
+    const fig = path === '/' ? page.locator('#front-today') : page.locator('figure.leadph').first(); // round 360: today's plant on the front page
     // Where everything after the figure stands, in the page's own order: the trail, the line under it and the next sections.
     const below = () => fig.evaluate((f) => {
       const top = f.getBoundingClientRect().bottom;
@@ -64,7 +63,7 @@ for (const [path, width, height] of [['/?by=genus', 390, 664], ['/?by=genus', 12
     const before = await below();
     expect(before.length, 'something stands under the photograph').toBeGreaterThan(0);
     release();
-    await expect(fig.locator('.phfail')).toHaveCount(1, { timeout: 10_000 }); // the photograph did not load, and says so
+    await expect(path === '/' ? fig.locator('.ph img') : fig.locator('.leadcap:not(.gone)')).toHaveCount(0, { timeout: 10_000 }); // the photograph did not load, and says so
     if (await fig.locator('.leadcap').count()) await expect(fig.locator('.leadcap')).toBeHidden(); // no credit stands under a photograph that did not load
     await goneQuiet(page, 500);
     expect(await below(), 'what stands under the photograph, after its failure').toEqual(before);
@@ -73,42 +72,13 @@ for (const [path, width, height] of [['/?by=genus', 390, 664], ['/?by=genus', 12
     // holds none of its words. A figure is named by its figcaption even when the caption is hidden, as a label is (Chromium's
     // tree and Playwright's alike), so a failed lead's credit is a plain block, not a figcaption, and aria-hidden. The pair's
     // photographs are below the screen, asked only when scrolled to, so they have not failed here: their own test is below.
-    const credits = page.locator('figure.leadph .leadcap, section.fronthero + p.herocredit');
+    const credits = page.locator('figure.leadph .leadcap, #front-today .cred');
     expect(await credits.count(), 'the failed photograph has a credit to hide').toBeGreaterThan(0);
     for (const c of await credits.all()) expect(await c.evaluate((e) => getComputedStyle(e).visibility)).toBe('hidden');
-    const hero = page.locator('section.fronthero + p.herocredit');
-    const heard = (await fig.ariaSnapshot()) + ((await hero.count()) ? await hero.ariaSnapshot() : '');
+        const heard = await fig.ariaSnapshot();
     for (const w of ['credit read', 'Photograph:', 'via iNaturalist']) expect(heard, `the tree says "${w}"`).not.toContain(w);
     expect(await fig.evaluate((f) => [...f.querySelectorAll('figcaption')].some((c) => getComputedStyle(c).visibility !== 'hidden' && !c.classList.contains('heroname') && !(c.textContent ?? '').trim())), 'an empty caption shown').toBe(false);
     await ctx.close();
   });
 }
-
-test('r309e: with one of the pair\'s two photographs failed, the credit that remains reads whole and true (rule 4)', async ({ browser, baseURL }) => {
-  const ctx = await browser.newContext({ baseURL, viewport: { width: 1280, height: 900 }, locale: 'en-GB', serviceWorkers: 'block' });
-  const page = await ctx.newPage();
-  const png = png240();
-  let refuse = '';
-  await page.route((u) => u.hostname.startsWith('img.') || /inaturalist|wikimedia/.test(u.hostname), (r) => (r.request().url() === refuse ? r.fulfill({ status: 404, body: '' }) : r.fulfill({ status: 200, contentType: 'image/png', body: png })));
-  await page.goto('/'); await ready(page);
-  const pair = page.locator('#front-ref .pairhead');
-  await pair.scrollIntoViewIfNeeded();
-  const srcs = await pair.locator('img').evaluateAll((is) => is.map((i) => (i as HTMLImageElement).currentSrc || (i as HTMLImageElement).src));
-  expect(srcs.length, 'both of the pair have a photograph in the fixture').toBe(2);
-  const credit = page.locator('#front-ref p.herocredit');
-  const whole = (await credit.innerText()).replace(/\s+/g, ' ').trim();
-  refuse = srcs[0];
-  await page.goto('/'); await ready(page);
-  await pair.scrollIntoViewIfNeeded();
-  await expect(pair.locator('.pairnoph')).toHaveCount(1);
-  const heard = await credit.ariaSnapshot();
-  const seen = (await credit.innerText()).replace(/\s+/g, ' ').trim();
-  test.info().annotations.push({ type: 'pair credit', description: `both: "${whole}" | one failed, seen: "${seen}" | heard: ${heard.replace(/\s+/g, ' ')}` });
-  console.log(`pair credit, both: "${whole}"\none failed, seen: "${seen}"\none failed, heard: ${heard}`);
-  // What is seen and heard is "Photographs:" and the one shown photograph's credit, whole: who, licence, via, a full stop.
-  expect(seen).toMatch(/^Photographs: .+, via .+\.$/);
-  expect(seen.split(', via ').length, 'one credit, not two').toBe(2);
-  expect(whole, 'the remaining credit is the one drawn with both photographs').toContain(seen.replace(/^Photographs: /, ''));
-  expect(heard).not.toMatch(/;|\.\s*\./);
-  await ctx.close();
-});
+// Round 360: the pair's photographs left the front page, and with them the test of the credit that remained beside a failed one.

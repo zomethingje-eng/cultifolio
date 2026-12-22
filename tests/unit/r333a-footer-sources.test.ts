@@ -84,8 +84,9 @@ describe('r333a 3: a version, or what stands in its place', () => {
 describe('r333a 4: the footer\'s line', () => {
   const layout = readFileSync('src/routes/+layout.svelte', 'utf8');
   const line = /<p>Sources: [\s\S]*?<\/p>/.exec(layout)![0];
-  it('the count, the constant, the link, and the sentence after it unchanged', () => {
-    expect(line).toBe('<p>Sources: {SOURCE_COUNT}, {SOURCES_NAMED} on <a href="/about/data#licences">the data page</a>. Each figure and photograph names its own. No account, no analytics. Your collection stays on this device{#if sync.configured}, and in a vault only your key opens{/if}.</p>');
+  // Round 360 (reply 73 B): the sentence after them says the two cookies, and where the page's parts come from (r360a).
+  it('the count, the constant, the link, and the sentences after it', () => {
+    expect(line).toBe('<p>Sources: {SOURCE_COUNT}, {SOURCES_NAMED} on <a href="/about/data#licences">the data page</a>. Each figure and photograph names its own. No account. This site sets two cookies, for your units and your hemisphere. No analytics and no tracking cookies.{#if ownAddresses(page.url)}{\' \'}This page\'s fonts, photographs and scripts all come from this site\'s own addresses.{/if} Your collection stays on this device{#if sync.configured}, and in a vault only your key opens{/if}.</p>');
     expect(SOURCES_NAMED).toBe('each named with its version or the day read, and its licence,');
   });
   it('the footer names no source', () => {

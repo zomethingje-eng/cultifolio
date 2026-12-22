@@ -22,7 +22,7 @@ import type { Dossier } from '$dossier/schema';
 import { imgUrl, phoneImgUrl } from '$core/img';
 import { heroOf } from '$dossier/dedupe';
 import { showable } from '$lib/ui/ref/photos';
-import { photoAt } from '$dossier/photo-size';
+import { photoAt, type PhotoSize } from '$dossier/photo-size';
 import { creditParts } from '$lib/ui/ref/head';
 import { rowOf } from '$lib/ui/ref/credit-days';
 import { unitName } from '$core/regions';
@@ -89,12 +89,12 @@ export function leadOf(d: Pick<Dossier, 'slug' | 'name' | 'climate' | 'distribut
 
 /**
  * A species' lead photograph as the lead shows it: the page's hero among its open photographs, with its credit and the day
- * the credit was read; null when there is none, or the credit's day is not known (M2). Round 271: the front page's pair
- * reads its two photographs by the same rule.
+ * the credit was read; null when there is none, or the credit's day is not known (M2). `size`: today's
+ * plant on the front page (round 360) is drawn at 84 px, so it asks the small copy.
  */
-export function leadPhotoOf(d: Pick<Dossier, 'name' | 'photos' | 'upstream'>): Lead['photo'] {
+export function leadPhotoOf(d: Pick<Dossier, 'name' | 'photos' | 'upstream'>, size: PhotoSize = 'medium'): Lead['photo'] {
   const hero = heroOf(d.photos.filter(showable));
-  return hero ? photoLine(d, hero, phoneImgUrl(photoAt(hero.thumb, 'medium'))) : null; // the lead's: at quality 80 once made (round 206; phoneWanted)
+  return hero ? photoLine(d, hero, size === 'medium' ? phoneImgUrl(photoAt(hero.thumb, 'medium')) : imgUrl(photoAt(hero.thumb, size))) : null; // the lead's: at quality 80 once made (round 206; phoneWanted)
 }
 
 type Photo = Dossier['photos'][number];
@@ -108,29 +108,6 @@ function photoLine(d: Pick<Dossier, 'name' | 'upstream'>, hero: Photo, src: stri
   if (!read) return null;
   return { src,
     alt: `${d.name.scientific}${hero.place ? `, ${hero.place}` : ''}`, lic: cp.lic, who: cp.whoAlone, via: VIA[hero.src] ?? hero.src, read, href: hero.page ?? hero.url, captive: hero.captive ?? null };
-}
-
-/**
- * Round 271 (the owner's decision of 17 December 2026: "use a wild picture"): the front page's photographs, the hero card's
- * and the pair's, prefer one taken in the wild. A photograph `pin` names (by its source's id) where the record still holds
- * it, open to show; else the wild ones (`captive === false`) ordered by heroOf's own size and shape rules; else, where a
- * species has no wild photograph, its page's lead as `leadPhotoOf` gives it, credit and all ("In cultivation" said as
- * before). The front page's rule only: the species page leads with a cultivated photograph on purpose, for a grower.
- * A wild pick is asked as its plain copy (`imgUrl`): the `q80/` copies are made for each page's own lead alone
- * (`phoneWanted`), and a wild pick that is not its page's lead has none.
- */
-export function frontPhotoOf(d: Pick<Dossier, 'name' | 'photos' | 'upstream'>, pin?: string): Lead['photo'] {
-  const pick = frontPickOf(d, pin);
-  return (pick && photoLine(d, pick, imgUrl(photoAt(pick.thumb, 'medium')))) || leadPhotoOf(d);
-}
-
-/** The front page's rule's own pick (`frontPhotoOf`): the pinned photograph, else the wild ones by heroOf's rules; none
- *  where the page has no wild photograph (the caller then keeps what it had). */
-export function frontPickOf(d: Pick<Dossier, 'photos'>, pin?: string): Photo | undefined {
-  const open = d.photos.filter(showable);
-  const pinned = pin ? open.find((p) => p.id === pin) : undefined;
-  const wild = open.filter((p) => p.captive === false);
-  return pinned ?? (wild.length ? heroOf(wild) : undefined);
 }
 
 /** The lead from the day's strip: the first of its first three species whose record holds the figure; null otherwise. */

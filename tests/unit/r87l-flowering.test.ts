@@ -103,7 +103,7 @@ describe('the strip on the page', () => {
   });
   it('twelve counts, January first, the caption with its source and day, the link to what was counted', () => {
     const h = html({ dossier: { ids: { inat: 7 }, flowering: { taxon: 7, months: [0, 0, 3, 9, 14, 6, 1, 0, 0, 0, 0, 0], read: '2026-11-09' } } });
-    expect(h).toContain('Flowering observations of wild plants, iNaturalist, read 2026-11-09');
+    expect(h).toContain('Flowering observations not marked cultivated, iNaturalist, read 2026-11-09');
     expect(h.match(/<li\b/g)?.length).toBe(12);
     expect(h).toMatch(/<span class="n[^"]*">0<\/span>.*<span class="mo[^"]*">Jan<\/span>/);
     expect(h).toContain('https://www.inaturalist.org/observations?taxon_id=7&amp;term_id=12&amp;term_value_id=13&amp;captive=false&amp;quality_grade=research');

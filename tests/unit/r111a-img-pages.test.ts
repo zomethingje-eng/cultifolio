@@ -75,7 +75,7 @@ describe('r111a every page asks the copy', () => {
         if (/^\{(stripGo \? )?(imgUrl|leadImgUrl|phoneImgUrl)\(/.test(v) || /^\{(preview|url|src|objectUrl|blobUrl)\}$/.test(v) || /^"\//.test(v)) continue;
         // Converted where they are made: the front page's lead (lead-figure.ts) and the not-found page's species of the day
         // (about/data/today.server.ts), each `imgUrl(photo…)`, which the first test reads.
-        if (v === '{lead.photo.src}' || v === '{plant.photo.src}' || v === '{p.photo.src}') continue; // round 271: the front page's pair, read by the front page's rule (`frontPhotoOf`, a copy)
+        if (v === '{lead.photo.src}' || v === '{plant.photo.src}' || v === '{today.photo.src}') continue; // round 360: today's plant, its page's lead at the small size (`leadPhotoOf`, a copy), in place of the pair's two
         odd.push(`${f}: ${v}`);
       }
     }

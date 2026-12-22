@@ -58,8 +58,8 @@ test('r168a 2: Where it grows wild, the maps level and the list under both', asy
 test('r168a 3: the front page\'s photograph opens the species page; the credit links its source @phone', async ({ page }) => {
   await servePhotos(page); // round 271: the photographs answered (the runner refuses outside hosts, and a photograph that did not load is the placeholder)
   await page.goto('/'); await ready(page);
-  const more = await page.locator('.fronthero .herosrc a').getAttribute('href'); // round 271: the hero card's "The whole page →"
+  const more = await page.locator('#front-today .open a').getAttribute('href'); // round 360: today's plant's "Open this one →"
   expect(more).toMatch(/^\/species\/[a-z0-9-]+$/);
-  await expect(page.locator('.fronthero .leadph a:has(img)')).toHaveAttribute('href', more!);
-  await expect(page.locator('p.herocredit a#lead-photo-source')).toHaveAttribute('href', /^https:\/\//);
+  await expect(page.locator('#front-today a.ph:has(img)')).toHaveAttribute('href', more!);
+  await expect(page.locator('#front-today a#today-photo-source')).toHaveAttribute('href', /^https:\/\//);
 });

@@ -31,13 +31,13 @@ test.use({ serviceWorkers: 'block' });
 const PAGE = '/species/copiapoa-cinerea';
 const bottomOf = (page: Page, sel: string) => page.locator(sel).first().evaluate((e) => e.getBoundingClientRect().bottom);
 
-test('r156b 1: the first screen at 1280 × 900 holds the photograph, the name, "What it is" and the six cards', async ({ page }) => {
+test('r156b 1: the first screen at 1280 × 900 holds the photograph, the name, the comparison and the six cards', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(PAGE); await ready(page);
   // Round 270 (UX-5 4.3, the reviewer's reply 7 and 8): the left column, 400 px, holds the photograph (260 px) and the six
   // three by two in the phone's tile under it; the name heads the right column, beside the photograph, and "What it is"
   // follows it (rounds 156 to 269: the brief and all six, the photograph at the name's left).
-  for (const sel of ['.top > .hero', 'h1.sci', '#s-summary', 'dl.six']) expect(await bottomOf(page, sel), sel).toBeLessThanOrEqual(900);
+  for (const sel of ['.top > .hero', 'h1.sci', '#set-beside h2', 'dl.six']) expect(await bottomOf(page, sel), sel).toBeLessThanOrEqual(900);
   const hero = (await page.locator('.top > .hero').boundingBox())!;
   const name = (await page.locator('h1.sci').boundingBox())!;
   expect(name.x, 'the name beside the photograph').toBeGreaterThan(hero.x + hero.width);
@@ -55,20 +55,23 @@ test('r156b 1b: with the species on the wanted list, the six cards are still on 
   await expect(page.getByRole('button', { name: 'On your wanted list ✓' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('link', { name: 'See the list ›' })).toBeVisible();
   // Round 270: the verbs stand under the brief in the right column; the six, at the left, do not move with them.
-  for (const sel of ['h1.sci', '#s-summary', 'dl.six']) expect(await bottomOf(page, sel), sel).toBeLessThanOrEqual(900);
+  for (const sel of ['h1.sci', '#set-beside h2', 'dl.six']) expect(await bottomOf(page, sel), sel).toBeLessThanOrEqual(900);
 });
 
-test('r156b 2: the first screen at 390 × 844 holds the photograph, the name, the chips and the six tiles, 4 px clear of the tab bar', async ({ page }) => {
+test('r156b 2: the first screen at 390 × 844 holds the photograph, the name, how the page knows and the first two figures, 4 px clear of the tab bar', async ({ page }) => {
   // Round 320: the fixture's photograph never loads here; its failed hero is drawn as the loaded one (the box and its
   // credit's room), so this measures the page a reader with the photograph sees. Round 329 (reviewer reply 38): the Heat
   // card says "warmest month, daily high", the front-page pair's words, and takes two lines in every engine, so the whole
   // six clear the tab bar again in Chromium too, by 4 px or more; the hero's height is left alone. Round 320's loosening
   // (the first row alone in Chromium) is gone.
   await page.setViewportSize({ width: 390, height: 844 });
+  // Round 358 (Design's screen 04): the six two across, each saying in full what it is, and what the site is over them until
+  // "Got it"; so for a reader who has pressed it, the first two of the six (rounds 156 to 357: all six).
+  await page.addInitScript(() => localStorage.setItem('cultifolio.stanceSeen', '1'));
   await page.goto(PAGE); await ready(page);
   const tabTop = await page.locator('#tabbar').evaluate((e) => e.getBoundingClientRect().top);
-  for (const sel of ['.top > .hero', 'h1.sci', 'p.chips']) expect(await bottomOf(page, sel), sel).toBeLessThanOrEqual(tabTop);
-  expect(await bottomOf(page, 'dl.six'), 'dl.six, 4 px clear').toBeLessThanOrEqual(tabTop - 4);
+  for (const sel of ['.top > .hero', 'h1.sci', '#how-we-know']) expect(await bottomOf(page, sel), sel).toBeLessThanOrEqual(tabTop);
+  expect(await bottomOf(page, 'dl.six > .card'), 'the first row, 4 px clear').toBeLessThanOrEqual(tabTop - 4);
   const h = await page.locator('.top > .hero').evaluate((e) => e.getBoundingClientRect().height);
   expect(h).toBeGreaterThanOrEqual(200);
   await expect(page.locator('.chip-kop')).toBeHidden();

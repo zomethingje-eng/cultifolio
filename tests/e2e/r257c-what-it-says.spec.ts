@@ -1,7 +1,7 @@
 /**
  * r257c: what the site says about its figures (round 257; OUTSIDE 99, 100, 101).
  *
- * 1. The front page's figure (round 271: the sentence over the lead's chain, under "How it is made") says it is a typical spot's; its temperature line ends with the day its figures
+ * 1. The catalogue address's figure (on the front page until round 360) says it is a typical spot's; its temperature line ends with the day its figures
  *    were read; "wild records" carries the term's tip and link, and /glossary#term-wild-record holds the entry, whose
  *    last sentence /about/how#records says too.
  * 2. A species page prints no "growing season" (99), and its Ground card's source line gives no elevation without whose
@@ -16,8 +16,8 @@ import { test, expect } from '@playwright/test';
 import { ready } from './helpers/smoke';
 
 test('r257c 1: the front page\'s figure is a typical spot\'s, dated, and its wild records are a defined term', async ({ page }) => {
-  await page.goto('/'); await ready(page);
-  const h = page.locator('#front-how .chainh'); // round 271: the lead's figure heads its chain under "How it is made"
+  await page.goto('/?by=genus'); await ready(page); // round 360: the figure and its trail are the catalogue address's lead alone
+  const h = page.locator('#lead-h');
   await expect(h).toContainText('The coldest night on record at a typical spot where');
   await expect(page.locator('table.trail tr', { hasText: 'Temperatures' }).locator('td')).toContainText(/; read \d{1,2} [A-Z][a-z]+ 20\d\d$/);
   const term = page.locator('table.trail .term').filter({ hasText: 'wild record' });
@@ -34,8 +34,8 @@ test('r257c 1: the front page\'s figure is a typical spot\'s, dated, and its wil
 
 test('r257c 1b: the headline wraps within a phone\'s width @phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/'); await ready(page);
-  const w = await page.evaluate(() => ({ doc: document.documentElement.scrollWidth, h: document.querySelector('#front-how .chainh')!.getBoundingClientRect().right }));
+  await page.goto('/?by=genus'); await ready(page);
+  const w = await page.evaluate(() => ({ doc: document.documentElement.scrollWidth, h: document.querySelector('#lead-h')!.getBoundingClientRect().right }));
   expect(w.doc).toBeLessThanOrEqual(390);
   expect(w.h).toBeLessThanOrEqual(390);
 });

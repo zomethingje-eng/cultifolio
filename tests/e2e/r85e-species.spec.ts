@@ -23,6 +23,7 @@ const ready = (p: Page) => p.locator('html[data-ready]').waitFor({ state: 'attac
 
 for (const [width, height] of [[320, 568], [320, 700], [375, 667], [390, 664]]) {
   test(`r85e 1: at ${width} by ${height} the habitat's figures begin on the first screen, before the brief and the actions @phone-only`, async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('cultifolio.stanceSeen', '1')); // round 358: a reader who has read what the site is
     await page.setViewportSize({ width, height });
     await quiet(page);
     await page.goto('/species/copiapoa-cinerea');
@@ -51,11 +52,12 @@ test('r85e 2: each of the six is a control the size of its card under a finger, 
   await ready(page);
   // Round 156: "Figures ›" left the head; each card opens its own panel, and the whole card is its button.
   const card = page.locator('dl.six > .card').first();
+  await card.scrollIntoViewIfNeeded(); // round 358: under what the site is, on a first visit
   const b = (await card.boundingBox())!;
   expect(b.width).toBeGreaterThanOrEqual(44);
   expect(b.height).toBeGreaterThanOrEqual(44);
   const hit = await page.evaluate(([x, y]) => (document.elementFromPoint(x, y) as HTMLElement | null)?.closest('.card')?.querySelector('button.open')?.textContent ?? null, [b.x + b.width / 2, b.y + b.height - 6]);
-  expect(hit).toBe('Cold');
+  expect(hit).toMatch(/^Cold\b/);
   await page.mouse.click(b.x + b.width / 2, b.y + b.height - 6);
   await expect(page.locator('dialog[open] #six-cold')).toBeVisible(); // round 358: its sheet
 });

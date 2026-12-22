@@ -22,7 +22,7 @@ import { cardTitle, factsLine, evidenceLine, stateChip, basisChip, kindTag, cutW
 import type { Report } from '$lib/growers/report';
 import { pairSide, pairHref, FRONT_PAIR } from '$lib/ui/front-pair';
 import { examplePreview, previewOf } from '$lib/ui/front-plants';
-import { frontPhotoOf, leadPhotoOf } from '$lib/ui/ref/lead-figure';
+import { leadPhotoOf } from '$lib/ui/ref/lead-figure';
 import { pageWanted } from '$dossier/img-wanted';
 import { imgUrl } from '$core/img';
 import { sixPropsOf } from '$lib/ui/ref/six-props';
@@ -169,49 +169,14 @@ describe('r271a 3: the example\'s preview is the example\'s own records', () => 
   });
 });
 
-describe('r271a 4: the front page\'s photographs prefer the wild, a pinned one first (the owner\'s decision of 17 December)', () => {
-  // A record's photographs as the species page has them: iNaturalist's cultivated first (heroOf's lead), then the wild.
-  const ph = (id: string, captive: boolean | undefined, w: number, h: number, obs = id) => ({ src: 'inat', id, url: `https://inaturalist-open-data.s3.amazonaws.com/photos/${id}/large.jpeg`, thumb: `https://inaturalist-open-data.s3.amazonaws.com/photos/${id}/medium.jpeg`, width: w, height: h, licence: 'cc-by', attribution: `(c) grower ${id}, some rights reserved (CC BY)`, page: `https://www.inaturalist.org/observations/${obs}`, captive, read: '2026-11-04' });
-  const rec = (photos: ReturnType<typeof ph>[]) => ({ name: { scientific: 'Testia wildii' }, photos, upstream: {} }) as unknown as Parameters<typeof frontPhotoOf>[0];
-  const garden = ph('100', true, 2048, 1536);
-  const wildSmall = ph('200', false, 500, 375); // under the hero's floor (640 px)
-  const wildUpright = ph('300', false, 1536, 2048);
-  const wildWide = ph('400', false, 2048, 1365);
-  const wildSecond = ph('401', false, 2048, 1365, '400'); // the same observation's second photograph
-  it('the species page leads with the cultivated photograph; the front page with the wild one heroOf\'s rules rank first', () => {
-    const d = rec([garden, wildSmall, wildUpright, wildWide, wildSecond]);
-    expect(leadPhotoOf(d)!.captive).toBe(true);
-    const f = frontPhotoOf(d)!;
-    expect(f.captive).toBe(false);
-    expect(f.href).toBe(wildWide.page); // at the floor, not upright, the first of its observation
-    expect(f.src).toMatch(/\/400\/medium/);
-  });
-  it('a pinned photograph leads where the record holds it; where it does not, the wild rule picks', () => {
-    const d = rec([garden, wildUpright, wildWide]);
-    expect(frontPhotoOf(d, '300')!.src).toMatch(/\/300\/medium/);
-    expect(frontPhotoOf(d, '999')!.src).toMatch(/\/400\/medium/);
-  });
-  it('a species with no wild photograph keeps its page\'s lead, cultivation said', () => {
-    const d = rec([garden]);
-    expect(frontPhotoOf(d)).toEqual(leadPhotoOf(d));
-    expect(frontPhotoOf(d)!.captive).toBe(true);
-  });
-  it('a wild pick is asked as its plain copy, never a q80 copy made only for the page\'s own lead', () => {
-    const f = frontPhotoOf(rec([garden, wildWide]))!;
-    expect(f.src).not.toMatch(/\/q80\//);
-  });
-  it('the copy a wild pick asks is one the copy step makes for its page (pageWanted), on the fixtures\' records too', () => {
-    // r109a counts the places that ask a photograph at a size; this one asks an address pageWanted already holds (every
-    // showable photograph's own thumb). Over a 4,825-page sample of the corpus, 2,634 wild picks, every one held.
-    const recs = [rec([garden, wildSmall, wildUpright, wildWide, wildSecond]), JSON.parse(readFileSync('fixtures/dossiers/s/v3/k2735933.json', 'utf8'))];
-    for (const d of recs) {
-      const f = frontPhotoOf(d)!;
-      expect(pageWanted(d).map(imgUrl)).toContain(f.src);
-    }
-  });
-  it('Welwitschia mirabilis\'s pinned photograph is in its record', () => {
-    // the pin is the front page's (src/lib/ui/front-pair.ts, FRONT_PIN, from round 309's mend of 18 December); its record on disk when there is one
-    const src = readFileSync('src/lib/ui/front-pair.ts', 'utf8');
-    expect(src).toMatch(/'welwitschia-mirabilis': '145086665'/);
+describe('r271a 4: the front page\'s photograph is its species page\'s own lead (round 360)', () => {
+  // Round 271 had the hero and the pair show a wild photograph by a rule of size and shape, or one pinned by hand; neither
+  // is drawn since round 360, and the rule is gone with them: today's plant shows its page's lead, at the small size.
+  it('the same photograph, credit and day, asked as a copy the copy step makes (pageWanted)', () => {
+    const d = JSON.parse(readFileSync('fixtures/dossiers/s/v3/k2735933.json', 'utf8'));
+    const page = leadPhotoOf(d)!, small = leadPhotoOf(d, 'small')!;
+    expect({ ...small, src: '' }).toEqual({ ...page, src: '' });
+    expect(small.src).toMatch(/\/small\./);
+    expect(pageWanted(d).map(imgUrl)).toContain(small.src);
   });
 });

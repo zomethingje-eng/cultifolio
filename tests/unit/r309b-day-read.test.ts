@@ -90,20 +90,17 @@ describe('r309b 3: every page that shows a habitat figure, in one list', () => {
 });
 
 describe('r309b 4: the five rows, one list for the pair and Compare', () => {
-  const front = readFileSync('src/routes/+page.svelte', 'utf8');
   const compare = readFileSync('src/routes/compare/+page.svelte', 'utf8');
   it('the pair\'s words', () => {
     expect(PAIR_ROWS.map((r) => r.label)).toEqual(['Coldest night of a typical year', 'Coldest on record', 'Warmest month, daily high', 'Rain in a year', 'Light, low to high month']);
   });
-  it('both pages draw the rows from PAIR_ROWS, and neither writes a row\'s label itself', () => {
-    for (const src of [front, compare]) {
+  // Round 360: the front page's table of the two is a door to the compare page, which alone draws the rows (r309c 1 reads
+  // the five on the page and follows the door).
+  it('the compare page writes no row\'s label itself', () => {
+    for (const src of [compare]) {
       expect(src).toMatch(/\{#each PAIR_ROWS as r \(r\.key\)\}/);
       for (const r of PAIR_ROWS) expect(src.includes(`>${r.label}<`), r.label).toBe(false);
     }
-  });
-  it('the pair\'s foot says no more than it shows; its sources are drawn under the rows', () => {
-    expect(front).toContain('<span>Each figure from its species page.</span>');
-    expect(front).not.toContain('Each figure from its species page, with its source.');
   });
   it('a side carries the six\'s sources, so the pair\'s line is the species page\'s', () => {
     const d = parseDossier(JSON.parse(readFileSync('fixtures/dossiers/s/v3/k2735933.json', 'utf8')));

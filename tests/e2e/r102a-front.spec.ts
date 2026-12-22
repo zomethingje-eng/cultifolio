@@ -31,10 +31,9 @@ test('r102a 1: the pitch and the one search box are on the first screen, with no
   // No catalogue on the bare address: no grouping, chips, letters or rows; the welcome card and the pitch list are gone.
   // nav.letters: the catalogue's letter index (round 271's hero chart has a span.letters of its own, the months')
   for (const gone of ['nav.seg', '.chiprow', 'nav.letters', '.rows .grow', '#welcome', 'ul.pitch']) await expect(page.locator(gone), gone).toHaveCount(0);
-  // The proof is the lead's figure, its mark on the number and unit alone; round 271 sets it under "How it is made".
-  await expect(page.locator('#front-how .chainh')).toContainText('The coldest night on record at a typical spot where'); // round 257 (OUTSIDE 100)
-  await expect(page.locator('#front-how .chainh .leadfig')).toHaveText(/^−?\d+(\.\d)?\s°[CF]$/);
-  // The invitation keeps the welcome's ways in, the example first by its id (round 271: in "My plants").
+  // Round 360: the proof is today's plant's three figures (r360b); the lead's sentence is the catalogue address's alone.
+  await expect(page.locator('#front-figs li.cold b')).toHaveText(/^−?\d+(\.\d)?\s°[CF], its coldest night on record$/);
+  // The invitation keeps the welcome's ways in, the example first by its id (round 360: in the example's section).
   await expect(page.locator('#front-plants #try-sample-home')).toBeVisible();
   await expect(page.locator('#front-plants a[href="/plants/new"]')).toBeVisible();
 });
@@ -48,16 +47,16 @@ test('r102a 2: the counts are the index\'s, and the strip shows six at most', as
   const [, total, climate] = /([\d,]+) (?:plant )?species.*?(?:for |· )([\d,]+)(?: of them| with habitat climate)/.exec(facts)!;
   await page.goto('/');
   await ready(page);
-  // Round 271 (UX-5 part 3, items 3 and 7): the whole count under the H1, the climate's of the whole in "The reference".
-  await expect(page.locator('.frontwhat')).toContainText(`${total} species, every figure with its source.`);
-  await expect(page.locator('#front-ref .partwhat')).toContainText(`A habitat climate for ${climate} of ${total} species`);
+  // Round 360: both counts are proof numbers under the search, and the whole count is the box's own words.
+  await expect(page.locator('#front-proof div').nth(1)).toHaveText(new RegExp(`habitat climates, of ${total} species\\s*${climate}`));
+  await expect(page.locator('#search')).toHaveAttribute('placeholder', `Search ${total} species`);
   await expect(page.locator('.browselate.front .latemore a').first()).toHaveText(`All ${total} species`);
   expect(await page.locator('section.featured .ftile').count()).toBeLessThanOrEqual(6);
   // "Changed lately" is one reader's sentence a round, three rounds (at the foot since round 194, 72.17).
   expect(await page.locator('.latefoot .lateline').count()).toBe(3);
 });
 
-test('r102a 3: each "Try" link lands on a page that answers, and a search link fills the box', async ({ page, request }) => {
+test('r102a 3: each example under the search lands on a page that answers', async ({ page, request }) => {
   await page.goto('/');
   await ready(page);
   const links = page.locator('.tries a');
@@ -68,12 +67,8 @@ test('r102a 3: each "Try" link lands on a page that answers, and a search link f
     const r = await request.get(href, { maxRedirects: 0 });
     expect([200, 301, 302], href).toContain(r.status());
   }
-  const search = page.locator('.tries a[href^="/search?q="]'); // round 184: the results page
-  if (await search.count()) {
-    const typed = decodeURIComponent((await search.first().getAttribute('href'))!.slice('/search?q='.length));
-    await search.first().click();
-    await expect(page.locator('#search')).toHaveValue(typed);
-  }
+  // Round 360: an everyday name goes straight to its page; none is a search any more.
+  await expect(page.locator('.tries a[href^="/search?q="]')).toHaveCount(0);
 });
 
 test('r102a 4: every catalogue address and a search still draw what they drew @phone', async ({ page }) => {

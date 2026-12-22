@@ -22,16 +22,16 @@ test('r263a 1: with scripts off the home page serves its opening line (round 271
     await expect(what).toHaveCount(1); // round 271 (UX-5 part 3, item 3): one line
     const desc = (await p.locator('meta[name="description"]').getAttribute('content')) ?? '';
     const [, total, climate] = /([\d,]+) species, sourced habitat climate for ([\d,]+)/.exec(desc)!;
-    await expect(what).toHaveText(`${total} species, every figure with its source. Free and open source, with no account.`);
-    await expect(p.locator('#front-ref .partwhat')).toContainText(`A habitat climate for ${climate} of ${total} species`);
+    await expect(what).toHaveText(/^Look up a plant and see the climate it comes from: .* for most, .* Every figure shows where it came from\.$/); // round 360
+    await expect(p.locator('#front-proof div').nth(1)).toHaveText(new RegExp(`habitat climates, of ${total} species\\s*${climate}`));
     const body = await p.locator('main').innerText();
     for (const old of ['Worked out from wild records for', 'says where it came from and the day it was read', 'For people who grow plants', 'Keep your own plants beside it']) expect(body).not.toContain(old);
   } finally { await ctx.close(); }
 });
 
-test('r263a 2: "open source" is the one link in the opening line, and goes where "the source" goes', async ({ page }) => {
+test('r263a 2: "open source" is the one link in the line under the search, and goes where "the source" goes', async ({ page }) => {
   await page.goto('/'); await ready(page);
-  const links = page.locator('.frontpitch .frontwhat a');
+  const links = page.locator('.under .free a'); // round 360: the line is under the examples
   await expect(links).toHaveCount(1);
   await expect(links).toHaveText('open source');
   // Round 271: "the source" ("Open, private, free") left the page with its block; the link goes where it went.
