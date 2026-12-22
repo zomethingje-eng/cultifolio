@@ -1,7 +1,9 @@
 # Round 362: the pass over every live page from GBIF's new file (10.15468/dl.cjxdbm; docs/REVIEW-ROUND-362.md):
 #   node scripts\corpus-step.mjs --plan scripts\corpus-plan-r362-walk.txt
-# Before it: round 362 on main and deployed; the new file, its photographs (10.15468/dl.ptkw6s) and its notes in bulk/ in
-# place of the old ones; that day's daily run done. It is not the daily run and grows nothing. Begin it early in a UTC day.
+# Round 362 is deployed with this plan's upload, not before it: /about/how names the file the pages were built from. The
+# project folder is on round 362's commit while the plan runs. Before it: the new file, its photographs (10.15468/dl.ptkw6s) and its notes in bulk/ in
+# place of the old ones; no daily run
+# between its start and its upload. It is not the daily run and grows nothing. Begin it early in a UTC day.
 # A walk stopped is run again with the same command after that day's daily run, and carries on where it stopped (walk.json).
 # It asks GBIF's search for the pages the file leaves to it, and NASA POWER for a typical spot not read before.
 # `stop` after the walk: the owner reads what moved before anything is indexed or uploaded.
