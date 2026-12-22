@@ -31,6 +31,7 @@
   import { climateDetail } from '$lib/ui/ref/upstream';
   import { showable } from '$lib/ui/ref/photos';
   import { yearRain } from '$climate/year-rain';
+  import { yearLowsOf } from '$lib/ui/ref/cold-words';
   import { PAIR_ROWS, pairSide } from '$lib/ui/front-pair';
   import { sixPropsOf } from '$lib/ui/ref/six-props';
   import { sourceLinesOf } from '$lib/ui/ref/source-line';
@@ -105,11 +106,18 @@
 
   /** Round 370 (Design's reply 6): how each leading figure is read, opened from its row; the older rows that gave the same figure again are gone. */
   type C = (typeof cols)[number];
+  /**
+   * Round 371 (the reviewer's reply 81): the year the rain rule uses, the twelve monthly medians added, is said here, in the
+   * rain row's working, where it is not the row's own figure; the older Rain and Seasons rows say no second total.
+   */
+  const ruleYear = (c: C) => (c.rainYr?.cells && c.sheet.year && rain(c.sheet.year.annualMm, u) !== rain(c.rainYr.mm, u) ? `. The rain rule uses ${rain(c.sheet.year.annualMm, u)}, the twelve monthly medians added up; the two need not agree` : '');
+  const oneTotal = (t: string) => t.replace(/^Habitat rain .+? in the median year, w/, 'W').replace(/\([^()]+ in the median year\)/, `(under the rule's ${ruleRain(120, u)})`);
   const working = (key: (typeof PAIR_ROWS)[number]['key'], c: C): string => {
+    if (key === 'cold-typical') { const l = c.ex?.lows, yl = l ? yearLowsOf(l) : null; return l && yl ? `the lowest night of each year, averaged over ${yl.n} years, ${l.from} to ${l.from + l.t.length - 1}, at a typical spot in the range` : ''; }
     if (key === 'cold-record') return c.ex ? `the lowest in ${c.ex.years} years, ${frostWording(c.ex)}` : '';
     if (key === 'warm-high') return c.hot ? `${c.hot.mo} at the habitat, the month's mean daily high` : '';
     if (key === 'light') return c.dli ? 'mol/m²/day, lowest to highest month, under the open sky (CHELSA shortwave)' : '';
-    if (key === 'rain' && c.rainYr && c.wet) return `${c.rainYr.cells ? "the median of the range's cells' own yearly totals" : 'the twelve monthly medians added up'}; ${c.wet.n === 0 ? `no month of ${ruleRain(25, u)} or more` : `${c.wet.n} month${c.wet.n === 1 ? '' : 's'} of ${ruleRain(25, u)} or more`} · ${c.wet.mo === 'every month' ? 'the same in every month' : `wettest ${c.wet.mo}`} at the habitat`;
+    if (key === 'rain' && c.rainYr && c.wet) return `${c.rainYr.cells ? "the median of the range's cells' own yearly totals" : 'the twelve monthly medians added up'}; ${c.wet.n === 0 ? `no month of ${ruleRain(25, u)} or more` : `${c.wet.n} month${c.wet.n === 1 ? '' : 's'} of ${ruleRain(25, u)} or more`} · ${c.wet.mo === 'every month' ? 'the same in every month' : `wettest ${c.wet.mo}`} at the habitat${ruleYear(c)}`;
     return '';
   };
 
@@ -233,7 +241,7 @@
   <div class="pinnames" class:on={headGone} aria-hidden="true"><div class="pinrow" style="--n: {cols.length}; transform: translateX({-shift}px)">{#each cols as c (c.d.key)}<span><i>{c.d.name.scientific}</i></span>{/each}</div></div>
   <!-- A table to assistive technology: each value is announced with its row's figure and its column's species (round sixty; a11y 11). It scrolls sideways on a phone: reachable and scrollable by keyboard, and named (round fifty-eight; the accessibility review). -->
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-  <div class="cmp" style="--n: {cols.length}" tabindex="0" role="table" aria-label="Species side by side" bind:this={table}>
+  <div class="cmp" class:three={cols.length > 2} style="--n: {cols.length}" tabindex="0" role="table" aria-label="Species side by side" bind:this={table}>
     <div class="row head" role="row">
       <span class="visually-hidden" role="columnheader">Figure</span>
       {#each cols as c, ci (c.d.key)}
@@ -259,7 +267,7 @@
     {#each PAIR_ROWS as r (r.key)}
       {@const works = cols.map((c) => ({ c, t: working(r.key, c) })).filter((x) => x.t)}
       <div class="row pairrow {r.cls}" class:differs={differs[r.key]} role="row">
-        <div class="rowlab" role="rowheader"><span class="rl">{r.label}</span> <span class="src">· {r.src}</span>{#if differs[r.key]}<span class="dif">differs</span>{:else if r.key === 'rain' && rainKinds.size > 1}<span class="kinds">figures of different kinds, not compared</span>{/if}{#if works.length}{' '}<details class="work"><summary class="hit">Working<span class="visually-hidden">: {r.label}</span></summary>{#each works as x (x.c.d.key)}<p><i>{x.c.d.name.scientific}</i>: {x.t}.</p>{/each}</details>{/if}</div>
+        <div class="rowlab" role="rowheader"><span class="rl">{r.label}</span> <span class="tail"><span class="src">· {r.src}</span>{#if differs[r.key]}<span class="dif">differs</span>{:else if r.key === 'rain' && rainKinds.size > 1}<span class="kinds">figures of different kinds, not compared</span>{/if}{#if works.length}{' '}<details class="work"><summary class="hit">Working<span class="visually-hidden">: {r.label}</span></summary>{#each works as x (x.c.d.key)}<p><i>{x.c.d.name.scientific}</i>: {x.t}.</p>{/each}</details>{/if}</span></div>
         {#each pairCols as p, i (cols[i].d.key)}{@const v = p ? r.cell(p, u) : null}<div class="cell fig" role="cell">{#if v}<b>{v}</b>{:else}<span class="muted small">{p ? r.none : climateWord(cols[i].d) || 'no figure'}</span>{/if}</div>{/each}
       </div>
     {/each}
@@ -290,10 +298,7 @@
         <div class="rowlab" role="rowheader">{t}</div>
         {#each cols as c (c.d.key)}
           <div class="cell sheet" role="cell">
-            {#each c.cards.find((x) => x.title === t)?.rows ?? [] as r}<p>{r.short ?? r.s}</p>{:else}<p class="muted small">{climateWord(c.d) || 'no figure'}</p>{/each}
-            <!-- The two rain totals, each said as what it is, where they differ (round eighty-two; the second review's 5:
-                 agavoides read 573 mm above and 582 mm here, with nothing to say why). -->
-            {#if t === 'Rain' && c.rainYr?.cells && c.sheet.year && rain(c.sheet.year.annualMm, u) !== rain(c.rainYr.mm, u)}<p class="muted small rainnote">The {rain(c.sheet.year.annualMm, u)} here is the twelve monthly medians added up, which is the year the rain rule uses. The {rain(c.rainYr.mm, u)} in "Rain in an average year" is the median of the yearly totals of the range's cells. The two need not agree.</p>{/if}
+            {#each c.cards.find((x) => x.title === t)?.rows ?? [] as r}<p>{oneTotal(r.short ?? r.s)}</p>{:else}<p class="muted small">{climateWord(c.d) || 'no figure'}</p>{/each}
           </div>
         {/each}
       </div>
@@ -367,6 +372,9 @@
   .rowlab .dif { color: var(--warm-ink); }
   .rowlab .kinds { color: var(--ink3); font-weight: 500; }
   .rowlab .src { letter-spacing: 0; text-transform: none; font-weight: 500; white-space: nowrap; }
+  /* Round 371 (Design's reply 8): the source, "differs" and Working keep together, so Working ends the label's last line on every row. */
+  .tail { white-space: nowrap; }
+  .tail .kinds, .work p { white-space: normal; }
   .work { display: inline-block; margin-left: 8px; letter-spacing: 0; text-transform: none; font-weight: 400; color: var(--ink2); }
   .work[open] { display: block; margin-left: 0; }
   .work summary { cursor: pointer; font-weight: 500; text-decoration: underline; list-style: none; }
@@ -383,7 +391,6 @@
   .fig span { display: block; font-size: var(--fs-sm); color: var(--ink2); line-height: 1.45; margin-top: 3px; }
   .sheet p { margin: 0 0 6px; font-size: var(--fs-md); line-height: 1.5; }
   .sheet p:last-child { margin: 0; }
-  .sheet .rainnote { margin-top: 6px; font-size: var(--fs-sm); }
   .muted { color: var(--ink3); }
   .cell :global(.climo) { margin: 0; padding: 0; box-shadow: none; }
   .notice { margin: 10px 0 0; }
@@ -434,6 +441,10 @@
     .head .cell { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 8px; align-items: center; padding: 8px; }
     .head .hero { width: 52px; height: 52px; aspect-ratio: 1; border-radius: var(--r-card); overflow: hidden; grid-column: 1; grid-row: 1; }
     .head .nm { grid-column: 2; grid-row: 1; padding: 0; display: flex; align-items: center; }
+    /* Round 371: three plants' columns are 148 px, where "Astrophytum" lost its last letter: a smaller head there, and a longer word breaks. */
+    .cmp.three .head .cell { grid-template-columns: 36px minmax(0, 1fr); column-gap: 6px; }
+    .cmp.three .head .hero { width: 36px; height: 36px; }
+    .cmp.three .head .nm { font-size: var(--fs-sm); overflow-wrap: anywhere; }
     .head .cred, .head .fam, .head .drop { display: none; } /* under the table (.cmpfoot) */
     .head .hnote { grid-column: 1 / -1; margin: 0; padding: 0; }
     .cmpfoot { display: block; margin: 10px 0 0; color: var(--ink2); }

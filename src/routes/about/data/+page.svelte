@@ -121,7 +121,7 @@
   {#if GBIF_DERIVED_DOI}
     <section aria-labelledby="derived">
       <h2 id="derived">The records read through GBIF's search</h2>
-      <p>The records the build read through GBIF's search, not a download, are cited together as a GBIF derived dataset: <a href="https://doi.org/{GBIF_DERIVED_DOI}" rel="noopener">https://doi.org/{GBIF_DERIVED_DOI}</a>. It names each of the {GBIF_DERIVED.datasets.toLocaleString('en-GB')} datasets those {GBIF_DERIVED.records.toLocaleString('en-GB')} records came from, counted from the pages as built on {new Date(`${GBIF_DERIVED.counted}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}.</p>
+      <p>The records the build read through GBIF's search, not a download, are cited together as a GBIF derived dataset: <a href="https://doi.org/{GBIF_DERIVED_DOI}" rel="noopener">https://doi.org/{GBIF_DERIVED_DOI}</a>. It names each of the {GBIF_DERIVED.datasets.toLocaleString('en-GB')} datasets those {GBIF_DERIVED.records.toLocaleString('en-GB')} records came from, counted from the pages as built on {new Date(`${GBIF_DERIVED.counted}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}.{GBIF_DERIVED.counted < '2026-12-22' ? ' Most pages were built again on 22 December 2026; a new dataset will be registered for them.' : ''}</p>
       <p id="derived-cite">{GBIF_DERIVED.citation} https://doi.org/{GBIF_DERIVED_DOI}</p>
     </section>
   {/if}

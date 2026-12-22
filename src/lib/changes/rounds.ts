@@ -117,7 +117,10 @@ export const ROUNDS: readonly Round[] = [
     lines: [
       'It stands under the search every day, where a different plant stood each day. Its figures are its own page\'s.',
       'Its photograph is of a plant in the wild, in Namibia, and is larger than the plant\'s picture was.',
-      'How it is made says that this is a choice and not a rule, and which plant stands in if its page cannot be read.'
+      'How it is made says that this is a choice and not a rule, and which plant stands in if its page cannot be read.',
+      'On a phone, Compare with three plants no longer cuts off a long name.',
+      'Compare gives a year\'s rain once, and says how the average coldest night was worked out.',
+      'A species page\'s "How we know" says when GBIF\'s total is not on the page.'
     ]
   },
   {

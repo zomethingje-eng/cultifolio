@@ -170,9 +170,10 @@ test('r82u 7: compare gives the regions\' "+N" and says what each rain total is 
   await page.locator('#cmp-q').fill('humilis');
   await page.locator('.found a', { hasText: 'Copiapoa humilis' }).click();
   await expect(page).toHaveURL(/s=copiapoa-cinerea,copiapoa-humilis/);
-  await expect(page.locator('.rainnote')).toHaveCount(2);
-  await expect(page.locator('.rainnote').first()).toContainText('is the twelve monthly medians added up, which is the year the rain rule uses'); // round 268's words
-  await expect(page.locator('.rainnote').first()).toContainText('"Rain in an average year" is the median of the yearly totals of the range\'s cells' /* round 268's words */);
+  // Round 371 (the reviewer's reply 81): the rule's own total is in the row's working, once a species, and no older row says a total.
+  const work = page.locator('.row', { hasText: 'Rain in an average year' }).first().locator('.work p');
+  await expect(work).toHaveCount(2);
+  for (const w of await work.all()) await expect(w).toContainText(/The rain rule uses \d+\smm, the twelve monthly medians added up; the two need not agree\.$/);
   await expect(page.locator('.row', { hasText: 'Rain in an average year' }).first().locator('.work')).toContainText("the median of the range's cells' own yearly totals");
 });
 

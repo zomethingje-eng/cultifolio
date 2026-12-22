@@ -35,6 +35,9 @@ describe('r358a: where a figure comes from', () => {
   });
   it('2b. a total is said only where one key tells it whole', () => {
     expect(gbifTotal(snake({ keys: [{ key: 2, name: 'x', kew: 'y', n: 3, from: 'download' }] }).occurrences)).toBeNull();
+    // Round 371 (the reviewer's reply 81): a page that counts its records read and holds no total says so.
+    expect(recordSteps(snake({ sample: undefined })).steps[0]).toEqual({ t: '2,000 published records of it with a position read', s: "GBIF. GBIF's total is not on this page" });
+    expect(recordSteps(snake()).steps[0].s).toBe('GBIF');
   });
   it('3. the kept count, and a range not tested is not claimed', () => {
     expect(howWeKnow(snake(), 44)).toBe("17 wild records, inside Kew's native range. Cold from 44 years of nights at one place.");

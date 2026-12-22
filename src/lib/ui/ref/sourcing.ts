@@ -62,7 +62,7 @@ export function recordSteps(s: SourceIn): { steps: Step[]; left: string } {
     ? all != null && all > f.read ? `${n(all)} published records of it with a position; ${n(f.read)} read` : `${plural(f.read, 'published record')} of it with a position read`
     : all != null ? `${n(all)} published records of it with a position; at most ${n(s.occurrences.sample!.cap)} read` : 'Published records of it with a position';
   const steps: Step[] = [
-    { t: one, s: f || all != null ? 'GBIF' : "GBIF. Its total was not kept when this page was built" },
+    { t: one, s: all != null ? 'GBIF' : f ? "GBIF. GBIF's total is not on this page" : "GBIF. Its total was not kept when this page was built" },
     { t: `${n(c.records)} kept`, s: `${s.wild ? "Inside its native range (Kew's World Checklist), placed " : 'Placed '}to within ${km}\u00a0km, and not noted as planted` }
   ];
   const left = leftOut(s);
