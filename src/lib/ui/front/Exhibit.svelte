@@ -50,7 +50,7 @@
   p, h2 { margin: 0; }
   .kick { font-size: 0.6875rem; letter-spacing: 0.06em; }
   h2 { font-family: var(--serif); font-weight: 400; font-size: 1.5rem; line-height: 1.2; overflow-wrap: anywhere; }
-  h2 a { color: var(--ink); text-decoration: none; }
+  h2 a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--ink); text-decoration: none; }
   h2 a:hover { text-decoration: underline; }
   .cn { color: var(--ink2); }
   .now { margin: 10px 0 12px; font-size: var(--fs-md); line-height: 1.45; }

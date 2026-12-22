@@ -17,9 +17,8 @@
 <style>
   .frontpitch { padding: 40px 0 14px; max-width: 54rem; }
   .frontkick { margin: 0; letter-spacing: 0.12em; }
-  /* Under 420 px the eyebrow keeps room for two lines: in a wider fallback face (Linux's) it wraps where the web face does
-     not, and the headline under it moved by a line as the web face arrived (GitHub's gate in WebKit, 17 December:
-     r67h engines 4 and r69p P4). Round 360 takes that room back by setting it closer on a phone: 243 of a 320 px phone's 288 px, so no face wraps it, and larger text still may. */
+  /* On a phone the line over the headline (longer since round 353) is two lines at every width and in every face: left to
+     its box it was one line at 430 px in the web face and two before it arrived, and the headline moved (r360b 6). */
   h1 { margin: 14px 0 0; font-weight: 400; font-size: 2.625rem; line-height: 1.14; text-wrap: nowrap; }
   h1 span { display: block; }
   @media (max-width: 999px) and (min-width: 641px) { h1 { font-size: 2rem; } }
@@ -27,7 +26,7 @@
   .frontwhat { margin: 14px 0 0; font-size: 1.125rem; line-height: 1.5; color: var(--ink2); max-width: 40rem; }
   @media (max-width: 640px) {
     .frontpitch { padding: 14px 0 6px; }
-    .frontkick { font-size: 0.6875rem; letter-spacing: 0.06em; }
+    .frontkick { font-size: 0.6875rem; letter-spacing: 0.06em; max-width: 20rem; }
     /* Each part one line: 13.8em at the longest, sized to the screen so it keeps 7% of its box free in every face. */
     h1 { font-size: min(1.75rem, calc((100vw - 47px) * 0.066)); margin-top: 6px; }
     /* Four lines' room, whether a face sets the last word on the third or the fourth, so nothing under it moves. */

@@ -21,7 +21,7 @@ describe('r354a', () => {
   it('1. the list, the additions and both queues, once each', () => {
     const list = `${LIST_MAGIC}\n1\tAloe alpha\tL.\tAizoaceae\tinat 3 + gbif 0\t9001\n`, added = `${LIST_MAGIC}\n2\tAloe beta\tL.\tAizoaceae\tinat 1 + gbif 0; queued, added 2026-12-01\t-\n`;
     const first = formatQueue(['t'], [{ ...sp('2', 'Aloe beta', null), inat: 1, gbif: 0 }, { ...sp('3', 'Aloe gamma', '9003'), inat: 1, gbif: 0 }]);
-    const second = formatSecondQueue(['t'], [{ ...sp('3', 'Aloe gamma', '9003'), open: 5 }, { ...sp('4', 'Aloe delta', null), open: 2 }], { open: '2026-09-27', counts: '2026-11-22' });
+    const second = formatSecondQueue(['t'], [{ ...sp('3', 'Aloe gamma', '9003'), open: 5, taxa: [{ id: 7, name: 'Aloe gamma' }] }, { ...sp('4', 'Aloe delta', null), open: 2, taxa: [{ id: 8, name: 'Aloe delta' }] }], { open: '2026-09-27', counts: '2026-11-22' });
     expect(everySpecies(list, added, first, second).map((e) => [e.pageId, e.name, e.author, e.family, e.gbifKey])).toEqual([
       ['k1', 'Aloe alpha', 'L.', 'Aizoaceae', 9001], ['k2', 'Aloe beta', 'L.', 'Aizoaceae', null], ['k3', 'Aloe gamma', 'L.', 'Aizoaceae', 9003], ['k4', 'Aloe delta', 'L.', 'Aizoaceae', null]
     ]);

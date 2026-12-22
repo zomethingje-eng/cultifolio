@@ -1582,6 +1582,7 @@ test('round fifty-two: a device a year ahead is corrected by the server\'s clock
 });
 
 test('round fifty-three: the Today tab lists what needs you by place, "no watering recorded" apart from "not watered", Water here writes dated lines with Undo, a frost in the forecast is a bar on every tab, and /frost goes there (3)', async ({ browser }) => {
+  test.setTimeout(60_000); // ten page loads and two plants added: 7 s alone, 25 s beside other tests, and past 30 s at the end of a full run on the PC (22 December 2026)
   // One context whose clock can be moved: the plant's record must be three weeks old for "no watering recorded" to count.
   // Without the service worker, so the forecast mock below is what answers (a worker would fetch the real route).
   const C = await browser.newContext({ serviceWorkers: 'block' });

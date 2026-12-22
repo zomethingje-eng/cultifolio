@@ -24,7 +24,7 @@
   import RefPhotoOffer from '$lib/ui/RefPhotoOffer.svelte';
   import { failedBeforeHydration } from '$lib/ui/ref/failed';
   import { tileCredit, OG_ALT } from '$lib/ui/ref/head';
-  import { SITE_TITLE, SEARCH_PLACEHOLDER } from '$lib/ui/site-words';
+  import { SITE_REACH, SITE_TITLE, SEARCH_PLACEHOLDER } from '$lib/ui/site-words';
   import { limitSentence, searchedSentence, narrowSentence, countSentence, moreOf, regionSentence, olderNameOf, homonymOf, mergedOf, mergedSentence, gbifNameWords, isGbifName, SEARCH_PAGE, SEARCH_MORE, type SearchedAnswer } from '$lib/ui/ref/searched';
   import { plantHref } from '$lib/db/links';
   import { site } from '$lib/ui/site.svelte';

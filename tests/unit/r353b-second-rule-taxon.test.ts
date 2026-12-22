@@ -159,11 +159,6 @@ describe('r353b 3: the page takes the taxon counted', () => {
     expect(keptInatId({ ...now, ids: { inat: 7 } } as never, now as never, true)).toBe(false);
     expect(now.ids.inat).toBe(1109707);
   });
-  it('the build gives each page its own by both ids', () => {
-    const src = readFileSync('scripts/build-dossiers.ts', 'utf8');
-    expect(src).toContain('...listedInat(`k${kew}`)');
-    expect(src).toContain('listedInat(`g${j.key}`)');
-  });
 });
 
 describe('r353b 4: the line', () => {

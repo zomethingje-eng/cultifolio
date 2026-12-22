@@ -550,7 +550,7 @@
   <!-- ─────────────────────────── The species list ─────────────────────────── -->
   <section aria-labelledby="list">
   <h2 id="list">Which species are here</h2>
-  <p class="sum">The list of species was derived by rule, not chosen by hand. It holds every species with at least three records of cultivated plants and every species of 173 collector genera, and grows {#if SECOND_SINCE}by those with fewer, most records first. Since {dayInWords(SECOND_SINCE)}, when none of those is waiting, it also takes other species of the genera people grow, where iNaturalist holds at least two open-licence, research-grade observations not marked cultivated, most observed first.{:else}each day by the next with fewer, most records first.{/if} A species that is not here says nothing about the plant, only about the list.</p>
+  <p class="sum">The list of species was derived by rule, not chosen by hand. It holds every species with three or more records of cultivated plants and every species of 173 collector genera, and grows each day by those with fewer{#if SECOND_SINCE}, then by their wild relatives{/if}. A species that is not here says nothing about the plant, only about the list.</p>
   <details class="full in-full"><summary>The rules in full<span class="sr">: which species are here</span></summary>
   <ul class="rules">
     <li>The list is <a href="https://github.com/zomethingje-eng/cultifolio/blob/main/scripts/species-list.txt">the species list</a> in the source code, made by rule on 19 October 2026 and added to since only by the rules below.</li>

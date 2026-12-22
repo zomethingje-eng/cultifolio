@@ -141,7 +141,8 @@ for (const width of [320, 390]) {
       });
       for (const b of boxes) {
         if (b.ph.startsWith('Search species, genus')) continue; // the catalogue's own filter, not a search of the site
-        expect(b.ph, path).toBe(PLACEHOLDER);
+        if (path === '/') expect(b.ph, path).toMatch(/^Search [\d,]+ species$/); // round 360 (Design's front page): the front box counts what it searches
+        else expect(b.ph, path).toBe(PLACEHOLDER);
         expect(b.room, `${path}: #${b.id}, ${b.w} px wide, ${b.fs}`).toBeGreaterThanOrEqual(8);
       }
     }

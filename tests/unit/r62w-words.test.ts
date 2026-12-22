@@ -207,7 +207,8 @@ describe('the front page and the README (A2, A10, A35, visitor-words 10, 16, 17)
     expect(SITE_SHORT.toLowerCase().startsWith(reach)).toBe(true);
     expect(SITE_TITLE.toLowerCase()).toContain(reach);
     expect(home.match(/\{SITE_TITLE\}/g)?.length).toBeGreaterThanOrEqual(2);
-    expect(home.match(/(?<!\$)\{SITE_REACH\}/g)?.length).toBe(2); // the line over the heading and the pitch's list item (round 353: one constant)
+    expect(home.match(/(?<!\$)\{SITE_REACH\}/g)?.length).toBe(1); // the pitch's list item (round 353: one constant)
+    expect(code('src/lib/ui/front/Pitch.svelte').match(/\{SITE_REACH\}/g)?.length).toBe(1); // the line over the heading (round 360: its own component)
     expect(home).toContain('${SITE_REACH}: ${fmtN(data.total)} species, sourced habitat climate for ${fmtN(data.withClimate)}.');
     expect(home).toMatch(/Your records, encrypted before sync\./); // round sixty-two, second pass: the words review's 11
   });
