@@ -40,3 +40,10 @@ Those species are too large for the download and are read from GBIF's search. Th
 holds their records under the species' key too: 591 of ivy's 1,290,262. The reader took those as the species' whole answer and
 never asked the search. It now asks the search for every species in `bulk/api-path.txt` (test r362b). The 47 pages, and 204
 whose other names GBIF's search refused for asking too fast, were put back as they were and built again by the same walk.
+
+## Part 6: what the pass did not reach
+
+GBIF's search also refused 2,763 pages whose records are read under GBIF's keys for their older names. They kept the range, records
+and climate of the build before, as the builder's rule is, and each page's record says so. One page (Conophytum tomasii) waits on
+a name GBIF was not asked. `--list-offline` lists all 2,764. The owner's report of the day gave 204 refused pages, which was only those
+left with nothing. The 2,764 are to be built again, two at a time, after this upload; /changes says "most", not "every".

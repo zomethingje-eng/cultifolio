@@ -179,9 +179,10 @@ export const ROUNDS: readonly Round[] = [
   {
     n: 362,
     date: '2026-12-22',
-    reader: "Every species page now reads GBIF's records of 22 December 2026, so some habitat figures and photographs have changed.",
+    reader: "Most species pages now read GBIF's records of 22 December 2026, so some habitat figures and photographs have changed.",
     lines: [
-      "Every species page was built again from GBIF's records of 22 December 2026. More species have a habitat climate and a height on record.",
+      "Over 70,000 species pages were built again from GBIF's records of 22 December 2026. The rest still read older ones; every page says which.",
+      'More species have a habitat climate and a height on record.',
       'Most figures hold still. Where many more records were found, a typical spot can move, and its coldest night with it.',
       'More threatened plants now have their locations given only roughly by iNaturalist, so a few pages lost their climate.'
     ]
