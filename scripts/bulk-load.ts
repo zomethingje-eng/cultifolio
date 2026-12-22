@@ -245,7 +245,7 @@ const notBackboneKey = (raw: string | undefined) => !!raw && !/^\d+$/.test(raw.t
  * occurrence.csv is read too, for the small case. The same records give the same sample and the same photographs by
  * either form: the reader reads each column by its name, in any order and either case.
  */
-export async function loadOccurrences(dir: string, cap = 2000, wanted?: Set<number>, under?: ReadonlyMap<number, readonly number[]>, opts: { cache?: 'off' | 'read' | 'readwrite' } = {}): Promise<{ occ: OccIndex; media: MediaIndex | null; format: 'dwca' | 'sql' | 'csv'; photos: string; mediaDoi?: string; mediaDay?: string } | null> {
+export async function loadOccurrences(dir: string, cap = 2000, wanted?: Set<number>, under?: ReadonlyMap<number, readonly number[]>, opts: { cache?: 'off' | 'read' | 'readwrite' } = {}): Promise<{ occ: OccIndex; media: MediaIndex | null; format: 'dwca' | 'sql' | 'csv'; photos: string; mediaDoi?: string; mediaDay?: string; mediaInat?: boolean } | null> {
   // A names file with nothing in the download (a handful of extras) should not cost a pass over 28 M rows.
   if (wanted && wanted.size === 0) {
     console.log('  none of these species are in the occurrence download: occurrences will come from the API');
@@ -320,6 +320,7 @@ export async function loadOccurrences(dir: string, cap = 2000, wanted?: Set<numb
   // The day GBIF made the download the photographs come from (round eighty-six; review D's D5): their credits were read
   // from it, so the record says "as of" that day, never the build's.
   let mediaDay: string | undefined;
+  let mediaInat: boolean | undefined; // false: asked without iNaturalist's dataset (round 357, part 3)
   let imageRows = 0;
   const withMedia = parts.filter((p) => p.media);
   const mediaZip = `${dir}/media.zip`, mediaMeta = `${dir}/media-download.json`;
@@ -352,12 +353,13 @@ export async function loadOccurrences(dir: string, cap = 2000, wanted?: Set<numb
       photos = 'media.zip';
       mediaDoi = mmeta.doi;
       mediaDay = downloadDay(mmeta);
+      mediaInat = mmeta.inat;
       imageRows += await readMedia(mp, mm.media, media);
     }
   }
-  const result = { occ: idx, media, format, photos, mediaDoi, mediaDay };
+  const result = { occ: idx, media, format, photos, mediaDoi, mediaDay, mediaInat };
   if (key && mode === 'readwrite') {
-    const at = writeCache(dir, key, result, { format, photos, mediaDoi, mediaDay, rows: n, imageRows });
+    const at = writeCache(dir, key, result, { format, photos, mediaDoi, mediaDay, mediaInat, rows: n, imageRows });
     if (at) console.log(`  kept in the bulk cache (${at}): the next build of these files and species reads it in place of them`);
   }
   return result;

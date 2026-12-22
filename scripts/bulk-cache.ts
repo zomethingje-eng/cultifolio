@@ -66,10 +66,11 @@ export interface LoadNote {
   photos: string;
   mediaDoi?: string;
   mediaDay?: string;
+  mediaInat?: boolean;
   rows: number;
   imageRows?: number;
 }
-export type Loaded = { occ: OccIndex; media: MediaIndex | null; format: 'dwca' | 'sql' | 'csv'; photos: string; mediaDoi?: string; mediaDay?: string };
+export type Loaded = { occ: OccIndex; media: MediaIndex | null; format: 'dwca' | 'sql' | 'csv'; photos: string; mediaDoi?: string; mediaDay?: string; mediaInat?: boolean };
 
 const ROW_HEAD = 16;
 
@@ -154,7 +155,7 @@ export function readCache(bulk: string, key: string, wanted?: Set<number>, under
       const { seq } = JSON.parse(lines[0]) as { seq: number };
       media = MediaIndex.restore({ seq, owners: lines.slice(1).map((l) => JSON.parse(l)) }, occ.withMedia, occ.mediaRank, occ.mediaTaxon);
     }
-    return { loaded: { occ, media, format: note.format, photos: note.photos, mediaDoi: note.mediaDoi, mediaDay: note.mediaDay }, note };
+    return { loaded: { occ, media, format: note.format, photos: note.photos, mediaDoi: note.mediaDoi, mediaDay: note.mediaDay, mediaInat: note.mediaInat }, note };
   } catch (e) {
     console.log(`  the bulk cache in ${dir} could not be read (${e instanceof Error ? e.message : String(e)}): the files are read instead`);
     return null;

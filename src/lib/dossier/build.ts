@@ -362,6 +362,19 @@ export function mergeGbifPhotos(prev: Photo[], fresh: Photo[]): Photo[] {
   return dedupePhotos([...prev.filter((p) => p.src !== 'gbif'), ...fresh]);
 }
 
+/**
+ * The photographs of a page read again from the images' download (round 357, part 3). The file's set replaces the page's
+ * GBIF set, an empty one too; but a download asked without iNaturalist's dataset says nothing of iNaturalist's
+ * photographs, so those a page has through GBIF's search (a species added since October has its wild ones that way) stay,
+ * in front of the file's, 24 of GBIF's in all as a build takes. In a trial of 500 pages the replacement had taken 5,176
+ * photographs off 303 of them, and all of them off 39.
+ */
+export function gbifPhotosFromFile(prev: Photo[], fresh: Photo[], inatInFile: boolean): Photo[] {
+  const kept = inatInFile ? [] : prev.filter((p) => p.src === 'gbif' && /^https:\/\/(www\.)?inaturalist(-open-data\.s3\.amazonaws\.com|\.org)\//.test(p.url));
+  const gbif = [...kept, ...fresh.filter((p) => p.src === 'gbif')];
+  return [...prev.filter((p) => p.src !== 'gbif'), ...(kept.length ? dedupePhotos(gbif).slice(0, 24) : gbif)];
+}
+
 
 /**
  * A range's rows as the page's regions (exported in round seventy-nine, so the route without a GBIF key reads Kew's rows

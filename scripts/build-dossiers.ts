@@ -237,7 +237,7 @@ import { POLICY_BEFORE, POLICIES } from '../src/lib/dossier/admission-policy';
 import { pageChange, changeLine, tallyInto, DryRunTotals, type DryPage, type RangeTally, type PageChange } from '../src/lib/dossier/range-dry-run';
 import { carriesCore } from '../src/lib/dossier/carry-core';
 import { offlinePages, offlineWhy, type OfflinePage } from '../src/lib/dossier/offline-list';
-import { buildDossier, sharedOf, NETWORK_EXTRAS, photosFromMedia, mergeGbifPhotos, withoutGivenMedia, commonsEnough, type SkippableSource } from '../src/lib/dossier/build';
+import { buildDossier, sharedOf, NETWORK_EXTRAS, photosFromMedia, mergeGbifPhotos, gbifPhotosFromFile, withoutGivenMedia, commonsEnough, type SkippableSource } from '../src/lib/dossier/build';
 import { commonsRecordOf } from '../src/lib/dossier/commons-record';
 import { mendGbifThumb, mendCommonsThumb } from '../src/lib/dossier/md5';
 import { heroOf } from '../src/lib/dossier/dedupe';
@@ -1047,6 +1047,8 @@ let kewRowsStats: { answered: number; through: number } | null = null;
 let batch: ReturnType<typeof batchSources> | null = null;
 /** The download carried photographs: GBIF media is then the first wild-photo source, not a fallback. */
 let mediaFromFiles = false;
+/** Whether that download was asked with iNaturalist's dataset in it (round 357, part 3): without, it says nothing of iNaturalist's photographs. */
+let mediaHasInat = true;
 /** Kew's names below species from `--bulk` (round seventy-two, C1), for the build's iNaturalist filter. */
 let kewInfra: KewInfra | undefined;
 /**
@@ -3802,6 +3804,7 @@ async function main() {
       entryOfKey = entryOf;
       const bf = bulkFetcher(f, { wcvp: wcvp ?? undefined, occ: loaded?.occ, media: loaded?.media ?? undefined, apiPath, covered, entryOf, ...(loaded?.media ? { mediaFrom: { doi: loaded.mediaDoi ?? loaded.occ.doi, day: loaded.mediaDay } } : {}) });
       mediaFromFiles = !!loaded?.media;
+      mediaHasInat = loaded?.mediaInat !== false;
       // Kew's names below species, so an iNaturalist observation of a taxon Kew places under another species is not taken (round seventy-two, C1).
       // Read for iNaturalist's observations only; a build that skips iNaturalist (the full build's --skip inat) does not hold
       // it (round eighty, X: 0.5 to 0.9 GB of heap at the list's size).
@@ -4154,7 +4157,10 @@ async function main() {
         // download that covers the species and has no observation photographs for it replaces the set with nothing
         // (an older build's herbarium sheets would otherwise stay for good: round thirty-two, 3).
         const fromFiles = mediaFromFiles && ['ok', 'none'].includes(d.upstream['gbif.media']?.status ?? '');
-        d.photos = fromFiles ? [...prev.photos.filter((p) => p.src !== 'gbif'), ...d.photos.filter((p) => p.src === 'gbif')] : d.upstream['gbif.media']?.status === 'ok' ? mergeGbifPhotos(prev.photos, d.photos.filter((p) => p.src === 'gbif')) : prev.photos;
+        d.photos = fromFiles ? gbifPhotosFromFile(prev.photos, d.photos, mediaHasInat) : d.upstream['gbif.media']?.status === 'ok' ? mergeGbifPhotos(prev.photos, d.photos.filter((p) => p.src === 'gbif')) : prev.photos;
+        // The record says so beside the file's own answer, "none" too: the page then shows photographs the file does not hold.
+        const keptInat = fromFiles && !mediaHasInat ? gbifPhotosFromFile(prev.photos, [], false).filter((p) => p.src === 'gbif').length : 0;
+        if (keptInat) { const row = d.upstream['gbif.media']; row.detail = `${row.detail ? `${row.detail}; ` : ''}${keptInat} of iNaturalist's photographs, read through GBIF before, kept: this download was asked without iNaturalist's dataset`; }
         // Never the papers (round eighty-seven): literature is off on every path, offline included (`literatureOff`).
         literatureOff(d);
         d.summary = prev.summary;
