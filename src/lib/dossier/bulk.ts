@@ -1283,7 +1283,9 @@ export function bulkFetcher(base: JsonFetcher, src: BulkSources, stats: BulkStat
       // thirty-two, 3; round thirty-three).
       stats.media++;
       return { status: 'ok', data: { results: [], endOfRecords: true, count: 0, ...from } as unknown as T };
-    } else if (src.occ && (m = RE_OCC.exec(url))) {
+    } else if (src.occ && (m = RE_OCC.exec(url)) && !src.apiPath?.has(Number(m[1]))) {
+      // Round 362, part 5: never for a species left to the API path. A file that names a subspecies' key holds that
+      // subspecies' records under its species' key too: 591 of ivy's 1,290,262, read as all of them, left 47 pages bare.
       const key = Number(m[1]);
       const rows = src.occ.get(key);
       if (rows) {

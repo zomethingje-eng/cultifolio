@@ -32,3 +32,11 @@ The first run took 5,176 iNaturalist photographs off 303 pages; round 357, part 
 
 **The corpus step** refuses a word it does not know and does nothing (test r362a). `--help`, asked in the trial folder,
 had begun the default plan: it copied the 500 trial pages aside and was stopped a second later. Nothing changed.
+
+## Part 5: 47 common species read from a scrap of the file
+
+The first pass took nearly every record off 47 pages, Hedera helix, Aquilegia vulgaris and Achillea millefolium among them.
+Those species are too large for the download and are read from GBIF's search. The new file names subspecies' keys as well, and
+holds their records under the species' key too: 591 of ivy's 1,290,262. The reader took those as the species' whole answer and
+never asked the search. It now asks the search for every species in `bulk/api-path.txt` (test r362b). The 47 pages, and 204
+whose other names GBIF's search refused for asking too fast, were put back as they were and built again by the same walk.
