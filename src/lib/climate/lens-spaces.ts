@@ -61,7 +61,7 @@ export type SpaceLine = { k: string; text: string };
 type Fmt = { temp: (c: number) => string; dtemp: (c: number) => string };
 
 const coolestNight = (h: HabitatMonth[]) => Math.min(...h.map((m) => m.tmin));
-/** "0.5 °C under its cold floor (5.5 °C)", "over", or "at", in the reader's units. */
+/** "0.5 °C under the average coldest night … (5.5 °C)", "over", or "at", in the reader's units. */
 // Round 268 (UX-5 10.12): a difference is converted to the reader's unit first and rounded once, as shown; it was rounded
 // to a tenth of a °C and then multiplied, so a °F difference could be a tenth off. "At" and "the same as" are said when
 // the difference as shown is nought.
@@ -73,24 +73,28 @@ function against(yours: number, its: number, what: string, f: Fmt): string {
 
 export const GLASS = 'Light under glass is not estimated.';
 
-/** Greenhouse or cold frame: the temperature the space is held at (or bottoms out at) against the floor and the coolest nights. */
-export function greenhouseLines(o: { heldC: number; held: boolean; room?: boolean; floorC: number | null; habitat: HabitatMonth[] } & Fmt): SpaceLine[] {
+/** The habitat's cold figure everywhere a space's coldest is set beside it (D197; the reviewer's reply 76, A5). */
+const YEAR_LOW = 'the average coldest night of the year where it grows wild';
+
+/** Greenhouse or cold frame: the temperature the space is held at (or bottoms out at) against the average coldest night of the year and the coolest month's nights. A room at night is no coldest night: the month's alone. */
+export function greenhouseLines(o: { heldC: number; held: boolean; room?: boolean; yearLowC: number | null; habitat: HabitatMonth[] } & Fmt): SpaceLine[] {
   const out: SpaceLine[] = [];
   const said = `${o.held ? 'Held at' : o.room ? 'Your room at night,' : 'Its coldest'} ${o.temp(o.heldC)}`; // the room's figure said as the room's (round 359)
-  if (o.floorC != null) out.push({ k: 'floor', text: `${said}: ${against(o.heldC, o.floorC, 'its cold floor', o)}.` });
+  if (o.yearLowC != null && (o.held || !o.room)) out.push({ k: 'year', text: `${said}: ${against(o.heldC, o.yearLowC, YEAR_LOW, o)}.` });
   out.push({ k: 'nights', text: `${said}: ${against(o.heldC, coolestNight(o.habitat), "its coolest month's average night", o)}.` });
   return out;
 }
 
-/** Windowsill: the space's light and hours as mol/m²/day against the habitat's darkest and brightest months; its winter night against the coolest nights. */
-export function windowsillLines(o: { ppfd: number | null; hours: number | null; nightC: number | null; room?: boolean; habitat: HabitatMonth[] } & Fmt): SpaceLine[] {
+/** Windowsill: the space's light and hours as mol/m²/day against the habitat's darkest and brightest months; its coldest night against the average coldest night of the year, and the coolest month's average for a room at night or where the page has no yearly lows. */
+export function windowsillLines(o: { ppfd: number | null; hours: number | null; nightC: number | null; room?: boolean; yearLowC: number | null; habitat: HabitatMonth[] } & Fmt): SpaceLine[] {
   const out: SpaceLine[] = [];
   const dli = o.habitat.map((m) => m.dli).filter((v): v is number => v != null);
   if (o.ppfd != null && o.hours != null && dli.length === 12) {
     const mol = molADay(o.ppfd, o.hours), dark = Math.min(...dli), bright = Math.max(...dli);
     out.push({ k: 'light', text: `${o.ppfd}\u00a0µmol/m²/s for ${o.hours}\u00a0h is ${mol.toFixed(1)}\u00a0mol/m²/day: ${Math.round((mol / dark) * 100)}% of its darkest month (${dark.toFixed(1)}) and ${Math.round((mol / bright) * 100)}% of its brightest (${bright.toFixed(1)}).` });
   }
-  if (o.nightC != null) {
+  if (o.nightC != null && o.yearLowC != null && !o.room) out.push({ k: 'year', text: `Its coldest night, ${o.temp(o.nightC)}: ${against(o.nightC, o.yearLowC, YEAR_LOW, o)}.` });
+  else if (o.nightC != null) {
     const its = coolestNight(o.habitat), d = o.nightC - its, shown = o.dtemp(Math.abs(d));
     out.push({ k: 'nights', text: `${o.room ? 'Your room at night' : 'Your winter night'}, ${o.temp(o.nightC)}: ${shownZero(shown) ? 'the same as' : `${shown} ${d > 0 ? 'warmer' : 'cooler'} than`} its coolest month's average night (${o.temp(its)}).` });
   }

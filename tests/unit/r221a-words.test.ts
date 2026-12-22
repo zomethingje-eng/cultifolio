@@ -40,7 +40,7 @@ describe('3. the habitat\'s light written one way (84.17)', () => {
   const habitat = JSON.parse(readFileSync('tests/unit/fixtures/r114a-k339841.json', 'utf8')).climate.months as Array<{ tmax: number; tmin: number; dli: number }>;
   const fmt = { temp: (c: number) => `${c.toFixed(1)} °C`, dtemp: (c: number) => `${c.toFixed(1)} °C` };
   it('a windowsill and a lamp are said in mol/m²/day, never "mol a day"', () => {
-    const w = windowsillLines({ ppfd: 296, hours: 8, nightC: 15, habitat, ...fmt });
+    const w = windowsillLines({ ppfd: 296, hours: 8, nightC: 15, yearLowC: 5.5, habitat, ...fmt });
     const l = lightsLines({ ppfd: 300, hours: 14, habitat, days: dayLengths(-20.5), ...fmt });
     const all = [...w, ...l].map((x) => x.text);
     expect(all.some((t) => t.includes('mol/m²/day'))).toBe(true);

@@ -824,7 +824,7 @@
   <p class="plain links1 linkrow">{#each footLinks as l, i (l.href)}{i ? ' ' : ''}<a href={l.href}>{l.label}</a>{/each}</p>
   <!-- Round 333 (the reviewer's reply 39, part 2): the footer says how many sources there are and where each is named,
        not the list: the number is /about/data's count of its rows ($lib/ui/footer-sources). -->
-  <p>Sources: {SOURCE_COUNT}, {SOURCES_NAMED} on <a href="/about/data#licences">the data page</a>. Each figure and photograph names its own. No account. This site sets two cookies, for your units and your hemisphere. No analytics and no tracking cookies.{#if ownAddresses(page.url)}{' '}This page's fonts, photographs and scripts all come from this site's own addresses.{/if} Your collection stays on this device{#if sync.configured}, and in a vault only your key opens{/if}.</p>
+  <p>Sources: {SOURCE_COUNT}, {SOURCES_NAMED} on <a href="/about/data#licences">the data page</a>. Each figure and photograph names its own. No account. This site sets two cookies, for your units and your hemisphere. No analytics and no tracking cookies.{#if ownAddresses(page.url)}{' '}This page's fonts, photographs and scripts all come from this site's own addresses.{/if} Your collection stays on this device{#if sync.configured}, and in a vault only your key opens{:else}{' '}unless you turn on sync{/if}.</p>
 </footer>
 {/if}
 

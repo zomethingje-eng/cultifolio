@@ -153,13 +153,13 @@
         onclick={(e) => { e.preventDefault(); void press(c.k); }} onkeydown={(e) => { if (e.key === ' ') { e.preventDefault(); void press(c.k); } }}>{c.label}</a>
     {/each}
   </div>
+  <!-- One cell: what is shown, at its top, and unseen under it the longest sentence, the links and the note, so the room is
+       one band at the foot (Design's reply 2). -->
   <div class="cell">
-    {#each room as t (t)}<span class="gh" data-t={t} aria-hidden="true"></span>{/each}
+    <div class="gh" aria-hidden="true"><div class="cell">{#each room as t (t)}<span data-t={t}></span>{/each}</div><span class="gl links">{#each [coldLink, 'See it month by month', 'Change', 'Show its temperature', 'You grow 10 of these ›'] as t (t)}<span data-t={t}></span>{/each}</span><span class="close0" data-t={BESIDE_CLOSING}></span></div>
+    <div>
     <p class="ans" id="set-beside-answer" role="status">{#if text}{text}{#if text === UNREACHED}{' '}<button type="button" class="linkish" onclick={() => tries++}>Try again</button>{/if}{:else}{INTRO}{/if}</p>
-  </div>
-  <div class="cell links">
-    <span class="gl" aria-hidden="true">{#each [coldLink, 'See it month by month', 'Change', 'Show its temperature', 'You grow 10 of these ›'] as t (t)}<span class="gh" data-t={t}></span>{/each}</span>
-    <span class="gl shown">
+    <span class="gl links shown">
       <a href="#hardiness">{coldLink}</a>
       {#if text}
         <button type="button" class="linkish" onclick={charts}>See it month by month</button>
@@ -168,8 +168,9 @@
       {/if}
       {#if mine}<a href={plantsHref} class="mine">{mine}</a>{/if}
     </span>
+    <p class="close">{BESIDE_CLOSING}</p>
+    </div>
   </div>
-  <p class="close">{BESIDE_CLOSING}</p>
 </section>
 
 <style>
@@ -183,15 +184,15 @@
      the mark kept). On one that has not, the box is as tall as its two lines: the unseen sentences left a phone 150 px of blank. */
   :global(html:not([data-beside])) .gh { display: none; }
   /* One cell: what is shown, and unseen under it every sentence it could hold, so its height is the longest one's. */
-  .cell { display: grid; margin: 10px 0 0; }
+  .cell { display: grid; align-items: start; margin: 10px 0 0; } .gh .cell { margin: 0; }
   .cell > * { grid-area: 1 / 1; min-width: 0; }
   .gh { visibility: hidden; pointer-events: none; }
-  .gh::before { content: attr(data-t); }
-  .cell > .gh, .ans { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--ink); }
+  .gh [data-t]::before { content: attr(data-t); }
+  .gh .cell, .ans { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--ink); }
   .links { margin-top: 4px; font-size: var(--fs-sm); }
   .gl { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0 18px; }
   .gl > * { display: inline-flex; align-items: center; min-height: 44px; padding: 0; font: inherit; line-height: 1.4; white-space: nowrap; }
   .shown a { text-decoration: underline; text-underline-offset: 2px; }
-  .close { margin: 2px 0 0; font-size: var(--fs-sm); color: var(--ink2); }
+  .close, .close0 { display: block; margin: 2px 0 0; font-size: var(--fs-sm); color: var(--ink2); }
   @media print { .beside { display: none; } }
 </style>

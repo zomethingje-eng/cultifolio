@@ -80,7 +80,7 @@ test('r358b 4: the sheet\'s counts are the record\'s own, and it says what the r
   const rain = await openSix(page, 'rain');
   await expect(rain.locator('ol.steps')).toContainText(`${n(d.climate.records)} kept`);
   await expect(rain.locator('ol.steps')).toContainText(`${n(d.climate.cells)} grid cells of about 5 km`);
-  if (!d.occurrences.funnel) await expect(rain).toContainText('How many were left out, and why, was not recorded when this page was built.');
+  if (!d.occurrences.funnel) await expect(rain).toContainText('The full count of what was left out, and why, was not kept when this page was built. The record has the counts that were.');
   await closeSix(page, 'rain');
 });
 
@@ -89,7 +89,7 @@ for (const [w, h] of [[390, 844], [1280, 900]] as const) {
     await page.setViewportSize({ width: w, height: h });
     await page.goto(PAGE); await ready(page);
     const top = async (s: string) => (await page.locator(s).first().boundingBox())!;
-    const flow = w < 700 ? ['.top > .hero', 'h1.sci', '#stance', '#how-we-know', 'dl.six', '#set-beside', '#growers-card', '.lead .acts', 'section.brief', 'nav.tabs'] : ['h1.sci', '#stance', '#set-beside', '#growers-card', '.lead .acts', 'section.brief', '#s-summary'];
+    const flow = w < 700 ? ['.top > .hero', 'h1.sci', '#how-we-know', 'dl.six', '#stance', '#set-beside', '#growers-card', '.lead .acts', 'section.brief', 'nav.tabs'] : ['h1.sci', '#stance', '#set-beside', '#growers-card', '.lead .acts', 'section.brief', '#s-summary'];
     const ys: number[] = [];
     for (const s of flow) ys.push((await top(s)).y);
     expect(ys, flow.join(' > ')).toEqual([...ys].sort((a, b) => a - b));

@@ -12,7 +12,7 @@ type K = keyof Places['of'];
 const n = (x: number) => x.toLocaleString('en-GB');
 const MORE: Record<Exclude<K, 'cold'>, string> = { heat: 'Hotter', rain: 'Wetter', light: 'Brighter', air: 'More humid', ground: 'Higher' };
 /** What is ranked, said where the card's own words do not say it alone. */
-const BY: Partial<Record<K, string>> = { light: ', by the average of its twelve months', air: ', by the average of its twelve months' };
+const BY: Partial<Record<K, string>> = { light: ', by its yearly average', air: ', by its yearly average' };
 
 export function placeWords(k: K, p: Place): string {
   const of = p.at < 1 ? 'fewer than 1 in 100' : `${n(p.at)} in 100`;

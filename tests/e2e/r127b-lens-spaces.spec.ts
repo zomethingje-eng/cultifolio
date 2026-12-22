@@ -4,7 +4,7 @@
  * checked exactly in r127a):
  *
  * - With a plant of the species in a greenhouse held at 5 °C, the panel opens on Greenhouse: its lines name the held
- *   temperature against the cold floor and the coolest nights, with "Light under glass is not estimated.", and nothing is
+ *   temperature against the average coldest night of the year (the cold floor until round 363) and the coolest nights, with "Light under glass is not estimated.", and nothing is
  *   asked of the site.
  * - With no plant, the view used last opens; Windowsill reads a space's light and its winter night; Under lights draws
  *   the table and marks the lamp's cell. A view whose space lacks its input names the input and links to where it is set.
@@ -34,7 +34,8 @@ async function habitat(page: Page) {
   const j = await (await page.request.get(href!)).json();
   const m = j.climate.months as Hab[];
   const dli = m.map((x) => x.dli);
-  return { floor: j.climate.extremes?.minP01 as number, cool: Math.min(...m.map((x) => x.tmin)), dark: Math.min(...dli), bright: Math.max(...dli) };
+  const lows = (j.climate.extremes!.lows!.t as Array<number | null>).filter((v): v is number => v != null);
+  return { year: lows.reduce((a, v) => a + v, 0) / lows.length, cool: Math.min(...m.map((x) => x.tmin)), dark: Math.min(...dli), bright: Math.max(...dli) };
 }
 const c1 = (v: number) => (Math.round(v * 10) / 10).toFixed(1);
 const FORBIDDEN = /\b(will|should|needs?|wants?|tolerates?|survive|die|safe)\b/i;
@@ -61,7 +62,7 @@ test('r127b 1: a plant in a greenhouse held at 5 °C opens Greenhouse; two figur
   await expectLens(page, 'Greenhouse'); // round 182: one select on a phone
   const h = await habitat(page);
   const vs = (its: number) => { const d = Math.round((5 - its) * 10) / 10; return d === 0 ? 'at' : `${c1(Math.abs(d))} °C ${d < 0 ? 'under' : 'over'}`; };
-  await expect(page.locator('#lens-floor')).toContainText(`${vs(h.floor)} its cold floor (${c1(h.floor)} °C).`);
+  await expect(page.locator('#lens-year')).toContainText(`${vs(h.year)} the average coldest night of the year where it grows wild (${c1(h.year)} °C).`);
   await expect(page.locator('#lens-nights')).toContainText(`${vs(h.cool)} its coolest month's average night (${c1(h.cool)} °C).`);
   await expect(page.locator('#lens-card')).toContainText('Light under glass is not estimated.');
   await expect(page.locator('#lens-card')).toContainText('It compares. It does not say what the plant will do.');
@@ -87,8 +88,8 @@ test('r127b 2: with no plant the view used last opens; Windowsill and Under ligh
   const h = await habitat(page);
   const mol = (296 * 8 * 3600) / 1e6;
   await expect(page.locator('#lens-light')).toContainText(`8.5 mol/m²/day: ${Math.round((mol / h.dark) * 100)}% of its darkest month (${c1(h.dark)}) and ${Math.round((mol / h.bright) * 100)}% of its brightest (${c1(h.bright)})`);
-  const dn = Math.round((15 - h.cool) * 10) / 10;
-  await expect(page.locator('#lens-nights')).toContainText(dn === 0 ? 'the same as' : `${c1(Math.abs(dn))} °C ${dn > 0 ? 'warmer' : 'cooler'} than`);
+  const dn = Math.round((15 - h.year) * 10) / 10;
+  await expect(page.locator('#lens-year')).toContainText(dn === 0 ? ': at the average' : `${c1(Math.abs(dn))} °C ${dn > 0 ? 'over' : 'under'} the average coldest night of the year`);
   await page.locator('#lens-space').selectOption({ label: 'Spare room' });
   await expect(page.locator('#lens-ask')).toContainText('Set the light at Spare room and its hours');
   await expect(page.locator('#lens-ask a')).toHaveAttribute('href', '/places/rm?edit=1&back=%2Fspecies%2Fcopiapoa-cinerea%23year-panel'); // round 210 (80.4): its form, and back here after Save

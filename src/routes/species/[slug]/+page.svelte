@@ -44,7 +44,7 @@
   import { identityHtml } from '$lib/ui/ref/identity-words';
   import { trustHtml } from '$lib/ui/ref/trust-words';
   import { VIEW_KEY, foldsHere, fullView, openedSections, startsOpen } from '$lib/ui/ref/fold-rule';
-  import { usdaRead } from '$dossier/hardiness';
+  import { usdaRead, meanOfLows } from '$dossier/hardiness';
   import { commonOf, speciesTitle, speciesDescription, climateOnlyDescription, noClimateDescription, brandTitle, tileCredit, detailSentence, creditParts, groupLine, OG_ALT, shownAttribution } from '$lib/ui/ref/head';
   import { plantHref } from '$lib/db/links';
   import NotChecked from '$lib/ui/NotChecked.svelte';
@@ -875,7 +875,8 @@
   <p class="small"><a href="#cite-h" class="hit">Cite this page</a>{' · '}<a href="/api/dossier/{d.key}" class="hit">The page's data</a>{#if deskOpen}{' · '}<a href="#page-problem" class="hit">Report a problem</a>{/if}</p>
 {/snippet}
 {#snippet decadeBars()}
-  <!-- Round 265 (UX-3's round 109, item 4): Literature's closed row, works by decade as bars; the section holds the counts. -->
+  <!-- Round 265 (UX-3's round 109, item 4): Literature's closed row, works by decade as bars; the section holds the counts. Two decades at
+       least: one bar alone filled the row as a plain grey block. -->
   {@const dec = d.literatureCounts?.decades ?? []}
   {@const top = Math.max(1, ...dec.map(([, k]) => k))}
   <svg class="decbars" viewBox="0 0 {dec.length * 10} 24" preserveAspectRatio="none" aria-hidden="true">{#each dec as [y, k], i (y)}<rect x={i * 10 + 1} y={24 - Math.max(1, (k / top) * 24)} width="8" height={Math.max(1, (k / top) * 24)} />{/each}</svg>
@@ -1031,8 +1032,8 @@
       {/if}
     </div>
   {/if}
-  <!-- Round 358 (stage 1 of the first-visit rework, 4.3): what the site is, on a first visit, until "Got it". Under the name
-       on a phone (the grid places it); after the six in the source, so on a desktop it does not hold them down. -->
+  <!-- Round 358 (stage 1 of the first-visit rework, 4.3): what the site is, on a first visit, until "Got it". Under the
+       six on a phone (Design's reply 2: the figures are what a first visit came for), under the name on a desktop. -->
   {#if stance}
     <div class="stance" id="stance"><p>Cultifolio shows where a plant grows wild and what the weather does there, with a source for every figure, so you can decide how to grow it. It gives no care advice of its own. What growers did is in <a href="/growers">their own reports</a>.</p><button type="button" class="btn" onclick={gotIt}>Got it</button></div>
   {/if}
@@ -1214,7 +1215,7 @@
     {#if coarse}<p class="notice small" id="coarse-records">{coarseSentence(coarse, d.climate.records)} <a class="help" href="/about/how#coarse">The rule</a>.</p>{/if}<!-- round 108 -->
     {#if few}<p class="notice small" id="few-records">{fewRecordsSentence(few, kewArea)} <a class="help" href="/about/how#few">The rule</a>.</p>{/if}<!-- linked to its rule, as the other notices are (round eighty-six; review P's P11) -->
     <!-- Round 118 (SPECIES 19): the year panel, three charts and four thin rows on one month axis, Chart | Table, the halves. -->
-    <Late name="YearPanel" props={() => ({ months: okClimate().months, p10: okClimate().p10, p90: okClimate().p90, lat: okClimate().at.lat, shift: myShift, floorC: okClimate().extremes?.minP01 ?? null, annualMm: okClimate().annualRain?.p50 ?? null, units: u, year: sheet.year ?? null, dossierKey: d.key, name: d.name.scientific, src: `CHELSA V2.1, 1981–2010; ${count(okClimate().cells)} ${coarse ? 'areas' : 'cells'}`, plants: mine, slug: d.slug, busFrom })} />
+    <Late name="YearPanel" props={() => ({ months: okClimate().months, p10: okClimate().p10, p90: okClimate().p90, lat: okClimate().at.lat, shift: myShift, floorC: okClimate().extremes?.minP01 ?? null, yearLowC: meanOfLows(okClimate().extremes?.lows), annualMm: okClimate().annualRain?.p50 ?? null, units: u, year: sheet.year ?? null, dossierKey: d.key, name: d.name.scientific, src: `CHELSA V2.1, 1981–2010; ${count(okClimate().cells)} ${coarse ? 'areas' : 'cells'}`, plants: mine, slug: d.slug, busFrom })} />
     {#if glance && sheet.year}
       <!-- One line on whose months are shown (round 158). -->
       <p class="small muted yhemi" id="year-hemi">{#if !sheet.year.shiftable}The habitat's own months: it lies too near the equator, or its warmth changes too little, for them to be moved to your hemisphere.{:else}{myShift ? 'Your hemisphere is not the habitat\'s: "My months" above draws the charts in yours, and "Show in my months" moves the folded chart by six months.' : 'Your hemisphere is the habitat\'s, so its months are yours.'}{' '}{#if readerFrom === 'site'}Your hemisphere from your location.{:else if readerFrom === 'cookie'}Your hemisphere as this device keeps it.{:else if readerFrom === 'places'}Your hemisphere from your spaces.{:else}<HemiChoice />{/if}{/if}</p>
@@ -1387,7 +1388,7 @@
       {#await import('$lib/ui/ref/GrowingPanels.svelte')}
         <div class="gp-wait" aria-hidden="true"></div>
       {:then { default: GrowingPanels }}
-        <GrowingPanels months={d.climate.months} lat={d.climate.at.lat} floorC={d.climate.extremes?.minP01 ?? null} annualMm={d.climate.annualRain?.p50 ?? null} units={u} plants={mine} slug={d.slug} />
+        <GrowingPanels months={d.climate.months} lat={d.climate.at.lat} floorC={d.climate.extremes?.minP01 ?? null} yearLowC={meanOfLows(d.climate.extremes?.lows)} annualMm={d.climate.annualRain?.p50 ?? null} units={u} plants={mine} slug={d.slug} />
       {/await}
     {/if}
     {#if sheetCards.length}
@@ -1622,7 +1623,7 @@
   {/if}
   {#if (refused('openalex') && !papers.length && !litOff) || papers.length}
   <section class="sband b-sunk" class:litquiet={!papers.length}>
-  <Fold row id="s-research" line={papers.length ? lines.literature : `Not checked: OpenAlex ${notAnswered(d.upstream['openalex']?.status)}`} picture={litNew && papers.length && d.literatureCounts?.decades.length ? decadeBars : undefined}>{#snippet heading()}{litNew && papers.length ? 'Literature' : 'Papers naming this species'}{/snippet}
+  <Fold row id="s-research" line={papers.length ? lines.literature : `Not checked: OpenAlex ${notAnswered(d.upstream['openalex']?.status)}`} picture={litNew && papers.length && (d.literatureCounts?.decades.length ?? 0) > 1 ? decadeBars : undefined}>{#snippet heading()}{litNew && papers.length ? 'Literature' : 'Papers naming this species'}{/snippet}
   {#if refused('openalex') && !papers.length && !litOff}
     <!-- Literature off (round seventy-eight, the owner's decision 2) has no section: nothing is asked, and the record of
          sources says so, "not asked" with why (round eighty-two; the independent review's 23). A source that did not answer is said here. -->
@@ -1697,7 +1698,7 @@
   /* Round 156 (the look hand-off's 50): the first screen. A phone: the photograph, the name card, the six, then the brief
      and the actions. A desktop: the photograph at the left over two rows, the name card and then the brief and actions at
      the right, the six across the width under both. */
-  .top { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'hero' 'card' 'stance' 'six' 'cmp'; margin-top: 18px; }
+  .top { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'hero' 'card' 'six' 'stance' 'cmp'; margin-top: 18px; }
   .top > .stance { grid-area: stance; }
   .top > .hero { grid-area: hero; min-width: 0; }
   /* The reviewer's reply 7: the name's words stay on one line wherever they fit, and the author drops to its own line
@@ -1709,8 +1710,8 @@
   /* Round 186 (the review hand-off's 71.9): the two columns from 701 px, the photograph 320 px wide to 859 px. Between the
      phone's cap and the desktop's columns an upright tablet opened on one photograph 540 to 580 px tall, the name under it. */
   @media (min-width: 701px) and (max-width: 859.98px) {
-    .top { grid-template-areas: 'card' 'stance' 'six' 'cmp'; margin-top: 20px; }
-    .top.withhero { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); grid-template-areas: 'hero card' 'stance stance' 'six six' 'cmp cmp'; grid-template-rows: auto auto auto auto; column-gap: 28px; align-items: start; }
+    .top { grid-template-areas: 'card' 'six' 'stance' 'cmp'; margin-top: 20px; }
+    .top.withhero { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); grid-template-areas: 'hero card' 'six six' 'stance stance' 'cmp cmp'; grid-template-rows: auto auto auto auto; column-gap: 28px; align-items: start; }
     .top > .sixw { margin-top: 22px; }
   }
   /* Round 221, fixed after merge6's gate f: the photograph 460 px and the gap 40 (were 500 and 48), so the name card's
@@ -1718,8 +1719,8 @@
      list ✓" with "See the list ›" once on) took a second line, and in WebKit the name with its author a second line too,
      and the six ended at 933 px of a 1280 × 900 window (r156b 1). */
   @media (min-width: 860px) {
-    .top { grid-template-areas: 'card' 'stance' 'six' 'cmp'; margin-top: 26px; }
-    .top.withhero { grid-template-columns: minmax(0, 460px) minmax(0, 1fr); grid-template-areas: 'hero card' 'stance stance' 'six six' 'cmp cmp'; grid-template-rows: auto auto auto auto; column-gap: 40px; align-items: start; }
+    .top { grid-template-areas: 'card' 'six' 'stance' 'cmp'; margin-top: 26px; }
+    .top.withhero { grid-template-columns: minmax(0, 460px) minmax(0, 1fr); grid-template-areas: 'hero card' 'six six' 'stance stance' 'cmp cmp'; grid-template-rows: auto auto auto auto; column-gap: 40px; align-items: start; }
     .top > .sixw { margin-top: 20px; } /* Round 269: 30 px until the identity line took a line of the name card */
   }
   /* The photograph: 4 to 3 and covering its box, a 10 px corner, the count of photographs on it, its credit on one line. */
@@ -2188,7 +2189,7 @@
        any paper width; A4's 794 px drew it across the page, about 60% of page one. */
     .spgrid, .rcol { display: block !important; }
     .sindex { display: none !important; }
-    .top.withhero, .spgrid > .top.withhero { display: grid; grid-template-columns: 300px minmax(0, 1fr); grid-template-areas: 'hero card' 'stance stance' 'six six' 'cmp cmp'; grid-template-rows: auto auto auto auto; column-gap: 24px; align-items: start; }
+    .top.withhero, .spgrid > .top.withhero { display: grid; grid-template-columns: 300px minmax(0, 1fr); grid-template-areas: 'hero card' 'six six' 'stance stance' 'cmp cmp'; grid-template-rows: auto auto auto auto; column-gap: 24px; align-items: start; }
     .hero.photo:not(.failed) { margin: 0; }
     .phbox { aspect-ratio: 4 / 3; height: auto; border-radius: var(--r-card); }
     .phpill { display: none; }

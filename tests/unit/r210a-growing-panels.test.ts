@@ -85,8 +85,8 @@ describe('r210a 4: no verdict in the panels', () => {
     const site = habitat.map((m) => ({ tmax: m.tmax - 8, tmin: m.tmin - 9, precipMm: m.precipMm + 40 }));
     const lines = [
       ...outdoorsLines({ site, siteLat: 51.5, habitat, habitatLat: -22.6, floorC: 5.5, temp: fmt.temp, mm: (n) => `${Math.round(n)} mm` }),
-      ...greenhouseLines({ heldC: 5, held: true, floorC: 5.5, habitat, ...fmt }),
-      ...windowsillLines({ ppfd: 296, hours: 8, nightC: 15, habitat, ...fmt }),
+      ...greenhouseLines({ heldC: 5, held: true, yearLowC: 5.5, habitat, ...fmt }),
+      ...windowsillLines({ ppfd: 296, hours: 8, nightC: 15, yearLowC: 5.5, habitat, ...fmt }),
       ...lightsLines({ ppfd: 400, hours: 14, habitat, days: dayLengths(-22.6), ...fmt })
     ];
     expect(lines.length).toBeGreaterThan(6);

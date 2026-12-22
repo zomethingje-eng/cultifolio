@@ -4,7 +4,7 @@
  *
  * The rule, as /about/how#today says it: of the species with a counted observation in cultivation (iNaturalist's
  * observations marked captive or cultivated, the index's `grown`), a habitat climate, a record low, a photograph and an
- * everyday name, the hundred most recorded in cultivation, then the most photographed, then by name. The UTC date takes
+ * everyday name, the fifty most recorded in cultivation, then the most photographed, then by name. The UTC date takes
  * one in turn. The quotation and the yearly lows are in the page's record, not the index, so the day's species is passed
  * over for the next where its record holds none (`$lib/server/todays-plant`).
  */
@@ -12,7 +12,7 @@ import type { IndexEntry } from './index-entry';
 import { genusOf, nameOrder } from '$core/names';
 
 /** How many of the most grown the date takes in turn. */
-export const TODAY_POOL = 100;
+export const TODAY_POOL = 50; // Design's reply 2: plants a casual grower knows, the search's examples from the same list
 /** The build's file of them, best first. */
 export const TODAY_FILE = 'todays-plants.json';
 export interface TodayPick { slug: string; name: string; common: string }

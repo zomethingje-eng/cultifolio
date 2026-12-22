@@ -35,7 +35,7 @@
     const reading = space.ppfd != null && space.lightHours == null ? lightBeside({ name: space.name, yours: space, habitat }) : null;
     // Under its own lamp, the temperature's line too where the space has a floor (round 175; 66.3): the lamp's line dropped the held temperature.
     if (view === 'lights') return [...lightsLines({ ppfd: space.ppfd, hours: space.lightHours, habitat: months, days: dayLengths(lat ?? 0), ...f }).filter((l) => l.k === 'lamp'), ...colds];
-    if (view === 'windowsill') return [...windowsillLines({ ppfd: space.ppfd, hours: space.lightHours, nightC: null, habitat: months, ...f }), ...(reading ? [{ k: 'light', text: reading.text }] : []), ...colds];
+    if (view === 'windowsill') return [...windowsillLines({ ppfd: space.ppfd, hours: space.lightHours, nightC: null, yearLowC: null, habitat: months, ...f }), ...(reading ? [{ k: 'light', text: reading.text }] : []), ...colds];
     // Greenhouse, and Outdoors: what the space is set to hold or bottom out at.
     return colds;
   });

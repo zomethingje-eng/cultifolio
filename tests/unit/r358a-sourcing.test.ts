@@ -29,7 +29,7 @@ describe('r358a: where a figure comes from', () => {
     expect(leftOut(snake({ funnel: { read: 1999, living: 40, introduced: 60, notes: 35, gardens: 60, defaults: 7, outside: 1749, inRange: 49 } }))).toBeNull();
     const old = snake({ funnel: undefined });
     expect(leftOut(old)).toBeNull();
-    expect(recordSteps(old).left).toMatch(/not recorded when this page was built/);
+    expect(recordSteps(old).left).toMatch(/not kept when this page was built/);
     expect(recordSteps(old).steps[0].t).toBe('3,007 published records of it with a position; at most 2,000 read');
     expect(recordSteps(snake({ funnel: undefined, sample: undefined })).steps[0].s).toMatch(/total was not kept/);
   });

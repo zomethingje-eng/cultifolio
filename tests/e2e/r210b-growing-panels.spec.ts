@@ -134,7 +134,7 @@ test('r210b 4: a windowsill set here; its night drawn over its winter months onl
   await expect(ws.locator('.pwho')).toHaveText('Kitchen sill · nothing set yet');
   await ws.locator('#gp-cold').fill('8');
   await ws.locator('#gp-set-cold').click();
-  await expect(ws.locator('p[data-k=nights]')).toContainText('Your winter night, 8.0 °C:');
+  await expect(ws.locator('p[data-k=year]')).toContainText('Its coldest night, 8.0 °C:');
   await ws.getByRole('button', { name: /Month by month on the year/ }).click();
   await expectLens(page, 'Windowsill');
   await expect(page.locator('#year-panel line.sill')).toHaveCount(3);

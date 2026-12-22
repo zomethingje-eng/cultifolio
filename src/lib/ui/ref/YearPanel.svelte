@@ -26,8 +26,8 @@
   import UnitSwitch from './UnitSwitch.svelte';
   type M = { tmax: number; tmin: number; tmean: number; precipMm: number; dli?: number; rh?: number; vpdKpa?: number; windMs?: number; cloudPct?: number };
   type YearRead = { grow: string; fog: boolean; frozen: boolean; growMonths: number[] } | null;
-  let { months, p10, p90, lat, shift = 0, floorC = null, annualMm = null, units, year = null, dossierKey, name, src, plants = [], slug = '', busFrom }: {
-    months: M[]; p10: M[]; p90: M[]; lat: number; shift?: number; floorC?: number | null; /** Round 182 (68.15): the card's year of rain. */ annualMm?: number | null; units: Units; year?: YearRead; dossierKey: string; name: string; src: string;
+  let { months, p10, p90, lat, shift = 0, floorC = null, yearLowC = null, annualMm = null, units, year = null, dossierKey, name, src, plants = [], slug = '', busFrom }: {
+    months: M[]; p10: M[]; p90: M[]; lat: number; shift?: number; floorC?: number | null; /** The mean of the yearly lows (`meanOfLows`). */ yearLowC?: number | null; /** Round 182 (68.15): the card's year of rain. */ annualMm?: number | null; units: Units; year?: YearRead; dossierKey: string; name: string; src: string;
     /** Round 299: the lens bus's count when the page started. The panel's code arrives after the page's (Late.svelte), so
      *  a "Month by month on the year's charts" pressed before it is a send this panel has not seen, and is shown as it
      *  arrives (the coordinator's condition 3). Absent, the count at the panel's own start, as before. */
@@ -156,8 +156,8 @@
   const fmtT = (c: number) => `${tempN(c, units, 1)}\u00a0${tempUnit(units)}`;
   const fmtD = (c: number) => deltaT(c, units);
   const sp = $derived(here ? { name: here.l.name, id: here.l.id, ...here.c } : null);
-  const ghLines = $derived(lens === 'greenhouse' && sp?.floorC != null ? greenhouseLines({ heldC: sp.floorC, held: sp.floorHeld, room: sp.floorRoom, floorC, habitat: months, temp: fmtT, dtemp: fmtD }) : []);
-  const wsLines = $derived(lens === 'windowsill' && sp ? windowsillLines({ ppfd: sp.ppfd, hours: sp.lightHours, nightC: sp.floorC, room: sp.floorRoom, habitat: months, temp: fmtT, dtemp: fmtD }) : []);
+  const ghLines = $derived(lens === 'greenhouse' && sp?.floorC != null ? greenhouseLines({ heldC: sp.floorC, held: sp.floorHeld, room: sp.floorRoom, yearLowC, habitat: months, temp: fmtT, dtemp: fmtD }) : []);
+  const wsLines = $derived(lens === 'windowsill' && sp ? windowsillLines({ ppfd: sp.ppfd, hours: sp.lightHours, nightC: sp.floorC, room: sp.floorRoom, yearLowC, habitat: months, temp: fmtT, dtemp: fmtD }) : []);
   const ltLines = $derived(lens === 'lights' && sp ? lightsLines({ ppfd: sp.ppfd, hours: sp.lightHours, habitat: months, days, temp: fmtT, dtemp: fmtD }) : []);
   const table = $derived(lens === 'lights' ? lampTable(months) : null);
   const mark = $derived(table && sp ? lampCell(table, sp.ppfd, sp.lightHours) : null);
@@ -558,7 +558,7 @@
             <!-- Round 186 (71.4): each chart prints its scale's two ends at its right edge, where "wider scale" said only that
                  it differed. -->
             <div class="sbox"><span class="send hi" aria-hidden="true">{fmt(r.sc.hi, r.d)}</span><span class="send lo" aria-hidden="true">{fmt(r.sc.lo, r.d)}</span>
-            <svg viewBox="0 0 {SW} 48" class="thinsvg" aria-hidden="true" data-w={SW} data-l={SL} data-r={SR}>
+            <svg viewBox="0 0 {SW} 48" preserveAspectRatio="none" class="thinsvg" aria-hidden="true" data-w={SW} data-l={SL} data-r={SR}>
               <rect x={xs(sel) - scw / 2} y="0" width={scw} height="48" class="nowcol" />
               {#if r.lo && r.hi}<path d={sband(r.lo, r.hi, r.sc, 48)} class="bandc" />{/if}
               <path d={spath(r.v, r.sc, 48)} class="linec" />
@@ -632,6 +632,8 @@
      the air, kPa") does not push its chart below its neighbours'. */
   .small1 { min-width: 0; display: grid; grid-template-rows: subgrid; grid-row: span 4; row-gap: 0; align-content: start; }
   .small1 .sbox { align-self: end; position: relative; padding-right: 3.2em; }
+  /* Five across, the chart was 12 px tall and its scale's two ends printed over one another (the reviewer's reply 76). */
+  .charts .thinsvg { min-height: 32px; } .thinsvg path { vector-effect: non-scaling-stroke; }
   .send { position: absolute; right: 0; font-size: var(--fs-xs); line-height: 1; color: var(--ink3); font-variant-numeric: tabular-nums; }
   .send.hi { top: 0; } .send.lo { bottom: 0; }
   .small1 .chartname { margin: 0; font-weight: 600; color: var(--ink); }

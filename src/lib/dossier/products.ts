@@ -128,7 +128,7 @@ export function buildProducts(index: IndexEntry[], indexText: string, sheetsOf: 
   // Round 194 (the review hand-off's 72): the front page's doors' starters, each door's seven most grown with a photograph
   // (`startersOf`). Optional: a Worker under a manifest without it shows the strip's six, as before.
   put('starters.json', JSON.stringify(startersOf(index)));
-  // Round 360: the hundred the front page's plant of the day is taken from. Optional, as the starters are.
+  // Round 360: the fifty the front page's plant of the day is taken from. Optional, as the starters are.
   put(TODAY_FILE, JSON.stringify(todayPool(index)));
   // The browse pages' table (round eighty-seven, C1): written in the same pass as the index, so its places are the index's.
   // A Worker under a manifest that names it reads it; under one that does not, it derives the table from an index it holds.

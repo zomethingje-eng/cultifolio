@@ -36,7 +36,7 @@
     <li class="cold"><b>{t(today.low.c)}, its coldest night on record</b><span>in {today.low.year}, the lowest of {today.years} years of nights · NASA POWER</span></li>
     <li class="rain"><b>{rain(today.rainMm, units.current)} of rain in an average year</b><span>{today.turn && today.year ? `${today.year} · ` : ''}{today.rainAcross ? 'median across its range' : "the months' medians added"} · CHELSA 1981–2010</span></li>
   </ul>
-  <p class="know"><b>How we know:</b> {today.read != null ? `${n(today.read)} published record${today.read === 1 ? '' : 's'}` : 'Published records'} → {n(today.kept)} kept{today.wild ? ", inside Kew's native range" : ''} → the climate at those places → this chart</p>
+  <p class="know"><b>How we know:</b> {today.read != null ? `${n(today.read)} published record${today.read === 1 ? '' : 's'}` : 'Published records'} → {n(today.kept)} records kept{today.wild ? " inside Kew's native range" : ''}, in {n(today.places)} place{today.places === 1 ? '' : 's'} → the climate at those places → this chart</p>
   <p class="all">Every plant with a habitat climate has a page like this: {n(withClimate)} so far.</p>
   <p class="open"><a class="hit" href={at}>Open this one →</a></p>
   <p class="cred" class:gone={failed}>Photograph: {#if mark}<span id="today-photo-mark">{mark.charAt(0).toUpperCase()}{mark.slice(1)}.</span>{' '}{/if}{today.photo.who}{today.photo.lic ? `, ${today.photo.lic}` : ''}, via {#if today.photo.href}<a class="hit" href={today.photo.href} rel="noopener" id="today-photo-source">{today.photo.via}</a>{:else}{today.photo.via}{/if}.</p>

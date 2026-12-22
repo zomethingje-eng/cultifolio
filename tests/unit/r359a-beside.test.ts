@@ -168,8 +168,9 @@ describe("r359a 7: the year's views say a room's figure is the room's", () => {
   const habitat = Array.from({ length: 12 }, () => ({ tmax: 25, tmin: 12.5, dli: 30 }));
   const fmt = { temp: (c: number) => `${c.toFixed(1)} °C`, dtemp: (c: number) => `${c.toFixed(1)} °C` };
   it('windowsill and greenhouse', () => {
-    expect(windowsillLines({ ppfd: null, hours: null, nightC: 15, room: true, habitat, ...fmt })[0].text).toBe("Your room at night, 15.0 °C: 2.5 °C warmer than its coolest month's average night (12.5 °C).");
-    expect(windowsillLines({ ppfd: null, hours: null, nightC: 15, habitat, ...fmt })[0].text).toMatch(/^Your winter night, /);
-    expect(greenhouseLines({ heldC: 5, held: false, room: true, floorC: 4, habitat, ...fmt }).every((l) => l.text.startsWith('Your room at night, 5.0 °C: '))).toBe(true);
+    expect(windowsillLines({ ppfd: null, hours: null, nightC: 15, room: true, yearLowC: 4, habitat, ...fmt })[0].text).toBe("Your room at night, 15.0 °C: 2.5 °C warmer than its coolest month's average night (12.5 °C).");
+    expect(windowsillLines({ ppfd: null, hours: null, nightC: 15, yearLowC: null, habitat, ...fmt })[0].text).toMatch(/^Your winter night, /);
+    // Round 363: a room at night is set beside a month's average, never beside a coldest night, as the box does.
+    expect(greenhouseLines({ heldC: 5, held: false, room: true, yearLowC: 4, habitat, ...fmt }).map((l) => l.text)).toEqual(["Your room at night, 5.0 °C: 7.5 °C under its coolest month's average night (12.5 °C)."]);
   });
 });

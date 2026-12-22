@@ -3,7 +3,7 @@
  * first visit. Proves:
  *
  * 1. Today's plant is taken by its stated rule: only a species counted in cultivation, with a habitat climate, a record
- *    low, a photograph and an everyday name; the hundred most recorded, then the most photographed, then by name; the UTC
+ *    low, a photograph and an everyday name; the fifty most recorded, then the most photographed, then by name; the UTC
  *    day takes one in turn; the build writes the list from the index it writes. /about/how#today says that rule.
  * 2. What the page says of it is its record's own: the month's high, the lowest night and its year, the mean of the yearly
  *    lows, the rain the tile shows, the count of places; a record without yearly lows, a quotation, a dated photograph or
@@ -46,13 +46,13 @@ describe('r360a 1: the rule', () => {
     expect(todayPool([...out, ...ok] as never).map((p) => p.slug)).toEqual(['testia-s2', 'testia-s3', 'testia-s1', 'testia-s4']);
     expect(todayPool([e(5, { low: 0 })] as never)).toHaveLength(1); // a record low of 0 is a figure
   });
-  it('a hundred at most, the day takes one in turn, and the build writes the list', () => {
+  it('fifty at most, the day takes one in turn, and the build writes the list', () => {
     const idx = Array.from({ length: 130 }, (_, i) => e(i + 1, { grown: 1000 - i }));
     const pool = todayPool(idx as never);
-    expect([TODAY_POOL, pool.length]).toEqual([100, 100]);
-    expect(fromDay(pool, 100)[0].slug).toBe(pool[0].slug);
-    expect(fromDay(pool, 103)[0].slug).toBe(pool[3].slug);
-    expect(new Set(fromDay(pool, 37).map((p) => p.slug)).size).toBe(100);
+    expect([TODAY_POOL, pool.length]).toEqual([50, 50]);
+    expect(fromDay(pool, 50)[0].slug).toBe(pool[0].slug);
+    expect(fromDay(pool, 53)[0].slug).toBe(pool[3].slug);
+    expect(new Set(fromDay(pool, 37).map((p) => p.slug)).size).toBe(50);
     expect(fromDay([], 3)).toEqual([]);
     expect(TODAY_FILE).toBe('todays-plants.json');
     expect(JSON.parse(buildProducts(idx as never, JSON.stringify(idx), () => new Map()).files.get(TODAY_FILE)!)).toEqual(pool);
@@ -64,7 +64,7 @@ describe('r360a 1: the rule', () => {
   it('/about/how says the rule', () => {
     const how = read('src/routes/about/how/+page.svelte');
     const li = /<li id="today">(.*?)<\/li>/s.exec(how)![1];
-    for (const w of ['hundred species most recorded in cultivation', 'a habitat climate, a record low, a photograph and an everyday name', 'The date in UTC', 'the next in the list']) expect(li).toContain(w);
+    for (const w of ['fifty species most recorded in cultivation', 'a habitat climate, a record low, a photograph and an everyday name', 'The date in UTC', 'the next in the list']) expect(li).toContain(w);
   });
 });
 

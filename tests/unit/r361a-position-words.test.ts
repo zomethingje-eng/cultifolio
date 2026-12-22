@@ -25,7 +25,7 @@ describe('the words', () => {
     expect(placeWords('cold', { at: 91, n: 55000 })).toBe('Its coldest nights are milder than 91 in 100 species with yearly lows here. 55,000 species counted.');
   });
   it('light and air name what is ranked, since their cards show a range', () => {
-    for (const k of ['light', 'air'] as const) expect(placeWords(k, { at: 50, n: 9 })).toContain('by the average of its twelve months');
+    for (const k of ['light', 'air'] as const) expect(placeWords(k, { at: 50, n: 9 })).toContain('by its yearly average');
   });
   it('below one in a hundred is said so, never as 0', () => {
     for (const k of FIGURES) { const w = placeWords(k, { at: 0, n: 9 }); expect(w).toContain('than fewer than 1 in 100 species'); expect(w).not.toMatch(/\b0 in 100/); }

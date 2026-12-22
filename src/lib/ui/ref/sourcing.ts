@@ -66,7 +66,7 @@ export function recordSteps(s: SourceIn): { steps: Step[]; left: string } {
     { t: `${n(c.records)} kept`, s: `${s.wild ? "Inside its native range (Kew's World Checklist), placed " : 'Placed '}to within ${km}\u00a0km, and not noted as planted` }
   ];
   const left = leftOut(s);
-  return { steps, left: left ? (left.length ? `Left out: ${left.map((x) => `${n(x.n)} ${x.words}`).join('; ')}.` : 'None was left out.') : 'How many were left out, and why, was not recorded when this page was built.' };
+  return { steps, left: left ? (left.length ? `Left out: ${left.map((x) => `${n(x.n)} ${x.words}`).join('; ')}.` : 'None was left out.') : 'The full count of what was left out, and why, was not kept when this page was built. The record has the counts that were.' };
 }
 
 export type Figure = 'cold' | 'heat' | 'rain' | 'light' | 'air' | 'ground';

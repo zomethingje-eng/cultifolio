@@ -65,7 +65,7 @@
         {@render door('Compare plants', `Two or three habitats row by row, and the six closest climates among ${n(withClimate)} species.`, `Habitats row by row. The closest climates among ${n(withClimate)}.`)}
       </a>
       <a class="d" href={at}>
-        <span class="pic" aria-hidden="true">{#if today}<span class="sci"><SpeciesName name={today.name} /></span><span class="ok">On your wanted list ✓</span>{/if}</span>
+        <span class="pic" aria-hidden="true">{#if today}<span class="m">Example</span><span class="sci"><SpeciesName name={today.name} /></span><span class="ok">On your wanted list ✓</span>{/if}</span>
         {@render door('Keep a wanted list', 'One tap on any plant. The list stays on your device unless you turn on sync, with each plant beside its habitat.', 'One tap on any plant. On your device unless you turn on sync.')}
       </a>
     </div>
@@ -74,7 +74,7 @@
     <div class="gh"><h3>I keep a collection</h3><p>A private record on your own device unless you turn on sync, with each plant beside its habitat.</p></div>
     <div class="ds" data-sveltekit-preload-data="off">
       <a class="d" href="/plants">
-        <span class="pic" aria-hidden="true">{#if plant && example}<span>{plant.name}</span><span class="m">{plant.what}</span><span>{example.plants} plants in {example.spaces} spaces</span>{/if}</span>
+        <span class="pic" aria-hidden="true">{#if plant && example}<span class="m">Example</span><span>{plant.name}</span><span class="m">{plant.what}</span><span>{example.plants} plants in {example.spaces} spaces</span>{/if}</span>
         {@render door('Keep your own record', 'Plants, spaces, a watering log, photographs and measurements. Import a list or walk the shelf with a camera.', 'Plants, spaces, a watering log, photographs.')}
       </a>
       <a class="d" href="/today">
@@ -82,7 +82,7 @@
         {@render door('Today and frost watch', 'What needs a look, space by space, and the forecast lows for your town.', 'What needs a look, and the forecast lows.')}
       </a>
       <a class="d" href="/propagation">
-        <span class="pic" aria-hidden="true">{#if batch}<span>Seed batch: {batch.what}</span>{/if}<span>Labels with a QR code</span><span class="m">Encrypted sync, key held by you</span></span>
+        <span class="pic" aria-hidden="true">{#if batch}<span class="m">Example</span><span>Seed batch: {batch.what}</span>{/if}<span>Labels with a QR code</span><span class="m">Encrypted sync, key held by you</span></span>
         {@render door('Propagation, labels, backup', 'Seed and cutting batches, printable labels, backups, and sync between your phone and computer.', 'Seed batches, printable labels, backup and sync.')}
       </a>
     </div>

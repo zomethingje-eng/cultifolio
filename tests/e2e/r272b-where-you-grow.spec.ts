@@ -90,7 +90,7 @@ test.describe('r272b 1, the phone with its sections closed', () => {
     await expect(s).toBeHidden();
     await expect(page.locator('details[data-fold="s-climate"]')).toHaveAttribute('open', '');
     await expectLens(page, 'Windowsill');
-    await expect(page.locator('#lens-nights')).toContainText('8.0 °C');
+    await expect(page.locator('#lens-year')).toContainText('8.0 °C');
     const toast = page.locator('.toast');
     await expect(toast).toContainText('Saved: Windowsill, coldest 8.0 °C.');
     await toast.getByRole('button', { name: 'Undo' }).click();
@@ -135,7 +135,7 @@ test('r272b 3: a cold frame held by a heater; the first view lists your own spac
   await s.locator('#where-yours .row', { hasText: 'Kitchen sill' }).click();
   await expect(s).toBeHidden();
   await expectLens(page, 'Windowsill');
-  await expect(page.locator('#lens-nights')).toContainText('12.0 °C');
+  await expect(page.locator('#lens-year')).toContainText('12.0 °C');
 });
 
 test('r272b 4: Escape closes it, nothing saved, focus back on the link', async ({ page }) => {

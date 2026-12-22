@@ -40,7 +40,7 @@ const BARE: Record<string, number> = {
   'src/routes/plants/[acc]/+page.svelte': 3, // the first steps' row key and the idcard's class
   'src/lib/server/sync.ts': 5, // the sync fault kind `place`, counted per day (FAULTS)
   'src/lib/dossier/build.ts': 1, // round eighty-four (G, A6f): the climate's reason, "4 in-range records at 2 places", geographic
-  'src/lib/ui/front/Exhibit.svelte': 1, // round 360: `place${n === 1 ? '' : 's'}`, the climate's unit counted
+  'src/lib/ui/front/Exhibit.svelte': 2, // round 360: `place${n === 1 ? '' : 's'}`, the climate's unit counted
   'src/lib/ui/front/sentence.ts': 2, // round 360: a sentence part's kind, where the wild records are
   'src/routes/about/formats/+page.svelte': 1, // round eighty-four (A): the vault ceilings' section anchor, id="places"
   'src/lib/ui/TownSearch.svelte': 1, // round 107: the town search's route, /api/place
