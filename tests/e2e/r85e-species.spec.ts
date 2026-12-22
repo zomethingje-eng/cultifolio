@@ -57,7 +57,7 @@ test('r85e 2: each of the six is a control the size of its card under a finger, 
   const hit = await page.evaluate(([x, y]) => (document.elementFromPoint(x, y) as HTMLElement | null)?.closest('.card')?.querySelector('button.open')?.textContent ?? null, [b.x + b.width / 2, b.y + b.height - 6]);
   expect(hit).toBe('Cold');
   await page.mouse.click(b.x + b.width / 2, b.y + b.height - 6);
-  await expect(page.locator('#six-cold')).toHaveJSProperty('open', true);
+  await expect(page.locator('dialog[open] #six-cold')).toBeVisible(); // round 358: its sheet
 });
 
 test("r85e 3: an old name's line says whose verdict it is, never that GBIF's backbone accepts the heading", async ({ page }) => {

@@ -72,21 +72,19 @@ describe("r186a 4: a browse tile's refused or unasked climate says why on hover"
 describe('r186a 3: under the six cards, the site in one line; the soil in its panel', () => {
   const months = Array.from({ length: 12 }, (_, i) => ({ tmax: 24 + (i % 3), tmin: 8, tmean: 16, precipMm: 30, dli: 40, rh: 60 }));
   const h = flat(render(HabitatLine, { props: { months, units: 'metric', records: 46, cells: 12 } as never }).body);
-  it('one line says what the site is and links /about; /about says the same', () => {
-    const line = /<p class="hsite[^"]*" id="site-line">([\s\S]*?)<\/p>/.exec(h)?.[1] ?? '';
-    expect(line).toContain('href="/about"');
-    expect(text(line).trim()).toBe('Cultifolio is a free plant reference. Every figure names its source, and your own plants stay on your device unless you turn on sync.');
+  it('what the site is: the stance on a first visit (round 358), and /about says it is free and local', () => {
+    // Rounds 186 to 357 drew a line under the six on every visit (#site-line); round 358's stance says it once, until "Got it".
+    expect(h).not.toContain('id="site-line"');
+    const page = readFileSync('src/routes/species/[slug]/+page.svelte', 'utf8');
+    expect(page).toContain('Cultifolio shows where a plant grows wild and what the weather does there, with a source for every figure, so you can decide how to grow it. It gives no care advice of its own.');
     // Rule 5: /about says it is free and that the plants stay on the device unless sync is turned on.
     const about = text(readFileSync('src/routes/about/+page.svelte', 'utf8'));
     expect(about).toContain('It is free.');
     expect(about).toContain('Your plants stay on your device unless you turn on sync');
-    // After the line of records, before the units.
-    expect(h.indexOf('id="site-line"')).toBeGreaterThan(h.indexOf('class="hrec'));
-    expect(h.indexOf('id="site-line"')).toBeLessThan(h.indexOf('class="useg'));
   });
   it('the soil is said nowhere: not planned (round 252, the owner, 11 December 2026; the Ground panel said "Soil pH and texture: not in the reference yet." from round 186)', () => {
     const panel = /<details class="sixpanel m-ground[\s\S]*?<\/details>/.exec(h)![0];
-    expect(text(panel)).toContain('Ground: its range, its working and the day read'); // the panel is still drawn
+    expect(text(panel)).toContain('Ground: where this figure comes from'); // the panel is still drawn
     expect(text(h).includes('Soil pH and texture')).toBe(false);
   });
   it('each panel is named by its card, whose control has the id Escape returns the focus to (a link as served, round 214)', () => {

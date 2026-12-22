@@ -1,0 +1,92 @@
+/**
+ * Round 358 (stage 1 of the first-visit rework): where a figure on the species page comes from, step by step, as the sheet
+ * under each of the six says it, and the "How we know" line over them. Every count is the page's own record.
+ *
+ * 1. the published records with a position the page read (GBIF), and how many GBIF holds where the page kept that;
+ * 2. those kept, and why; then every record left out, by its reason, adding up to those read (`leftOut`, null where they
+ *    cannot be made to: a page built before round 356 kept no such counts, and says so);
+ * 3. the place or places the figure is read at; 4. the source and its years.
+ *
+ * A figure read across the range has every cell in step 3; the cold figure one typical spot. No sentence says what the
+ * plant needs or stands.
+ */
+import type { Dossier } from '$dossier/schema';
+
+export type Funnel = { read: number; living: number; introduced: number; notes?: number; gardens: number; defaults: number; outside: number; inRange: number };
+export interface SourceIn {
+  occurrences: Pick<Dossier['occurrences'], 'nOpenInRange' | 'nRestrictedInRange' | 'nVague' | 'funnel' | 'sample' | 'rangeTested' | 'keys'>;
+  climate: { records: number; cells: number; coarse?: { km: number } | null; hemispheres?: unknown; place?: string | null };
+  /** Kew gives a native range the records were tested by, and the plant is no cultigen. */
+  wild: boolean;
+}
+const n = (x: number) => x.toLocaleString('en-GB');
+const plural = (x: number, one: string, many = `${one}s`) => `${n(x)} ${x === 1 ? one : many}`;
+
+export type Left = { k: string; n: number; words: string };
+/** Every record read and not kept, by its reason; null where the page holds no counts, or they do not add up. */
+export function leftOut(s: SourceIn): Left[] | null {
+  const f = s.occurrences.funnel, o = s.occurrences, c = s.climate;
+  if (!f) return null;
+  const spots = o.nOpenInRange + o.nRestrictedInRange;
+  const merged = f.inRange - spots;
+  const rough = c.coarse ? 0 : (o.nVague ?? 0);
+  const unread = spots - rough - c.records;
+  const km = c.coarse?.km ?? 10;
+  const no = c.coarse ? `placed more roughly than ${km}\u00a0km, or in an area with no land to read` : c.hemispheres ? 'in grid cells not read: no land there, or the other side of the equator' : 'in grid cells with no land to read';
+  const all: Left[] = [
+    { k: 'living', n: f.living, words: 'marked as living in a collection' },
+    { k: 'introduced', n: f.introduced, words: 'marked introduced or managed' },
+    { k: 'notes', n: f.notes ?? 0, words: 'planted or tended, by their own notes' },
+    { k: 'gardens', n: f.gardens, words: 'near a garden, herbarium or zoo' },
+    { k: 'defaults', n: f.defaults, words: "at a dataset's default point" },
+    { k: 'outside', n: f.outside, words: 'outside the native range' },
+    { k: 'merged', n: merged, words: 'at the same spot as another' },
+    { k: 'rough', n: rough, words: `placed more roughly than ${km}\u00a0km` },
+    { k: 'unread', n: unread, words: no }
+  ];
+  if (all.some((x) => x.n < 0) || all.reduce((t, x) => t + x.n, 0) + c.records !== f.read) return null;
+  return all.filter((x) => x.n > 0);
+}
+
+/** How many records GBIF holds, where one key's sample tells it whole; null where the page did not keep it. */
+export function gbifTotal(o: SourceIn['occurrences']): number | null {
+  const k = o.sample?.keys;
+  return k?.length === 1 && !o.keys?.length ? k[0].n : null;
+}
+
+export type Step = { t: string; s: string };
+/** Steps 1 and 2: the records, the same under each of the six. */
+export function recordSteps(s: SourceIn): { steps: Step[]; left: string } {
+  const f = s.occurrences.funnel, all = gbifTotal(s.occurrences), c = s.climate, km = c.coarse?.km ?? 10;
+  const one = f
+    ? all != null && all > f.read ? `${n(all)} published records of it with a position; ${n(f.read)} read` : `${plural(f.read, 'published record')} of it with a position read`
+    : all != null ? `${n(all)} published records of it with a position; at most ${n(s.occurrences.sample!.cap)} read` : 'Published records of it with a position';
+  const steps: Step[] = [
+    { t: one, s: f || all != null ? 'GBIF' : "GBIF. Its total was not kept when this page was built." },
+    { t: `${n(c.records)} kept`, s: `${s.wild ? "Inside its native range (Kew's World Checklist), placed " : 'Placed '}to within ${km}\u00a0km, and not noted as planted` }
+  ];
+  const left = leftOut(s);
+  return { steps, left: left ? (left.length ? `Left out: ${left.map((x) => `${n(x.n)} ${x.words}`).join('; ')}.` : 'None was left out.') : 'How many were left out, and why, was not recorded when this page was built.' };
+}
+
+export type Figure = 'cold' | 'heat' | 'rain' | 'light' | 'air' | 'ground';
+/** Steps 3 and 4: the places, and the source. `spot`: the cold figure is NASA POWER's, at the typical spot. */
+export function placeSteps(k: Figure, s: SourceIn, o: { spot: { from: number; to: number; corrected: boolean } | null; cellGround?: boolean }): Step[] {
+  const c = s.climate;
+  if (k === 'cold' && o.spot) return [
+    { t: `One typical spot${c.place ? `: ${c.place}` : ''}`, s: `The place whose coldest month's nights are nearest the middle of its range, of the places the weather model can be read at` },
+    { t: `Every night there, ${o.spot.from} to ${o.spot.to}`, s: `NASA POWER, a weather model, not a station${o.spot.corrected ? ", corrected for the spot's height" : ''}` }
+  ];
+  if (k === 'ground' && o.cellGround) return [{ t: `One typical spot${c.place ? `: ${c.place}` : ''}`, s: "The place whose coldest month's nights are nearest the middle of its range" }, { t: 'Its height above sea level', s: 'ETOPO 2022, a map of heights' }];
+  const at: Step = { t: c.coarse ? plural(c.cells, 'area') : `${plural(c.cells, 'grid cell')} of about 5\u00a0km`, s: c.coarse ? 'Each kept record read as an area, since it is placed only roughly' : 'Each cell holding a kept record is read once' };
+  if (k === 'ground') return [at, { t: 'The height of each, and their median', s: 'ETOPO 2022, a map of heights' }];
+  const what = { cold: "Each cell's average nightly low, month by month", heat: "Each cell's average daily high, month by month", rain: "Each cell's rain in an average year", light: "Each cell's average daily light, month by month", air: "Each cell's average humidity, month by month" }[k];
+  return [at, { t: `${c.coarse ? what.replace('cell', 'area') : what}, and the median across them`, s: 'CHELSA V2.1, 1981–2010, a climate map, not a station' }];
+}
+
+/** "How we know", over the six: the records kept, and the nights behind the cold figure where the page has yearly lows. */
+export function howWeKnow(s: SourceIn, years: number | null): string {
+  const c = s.climate;
+  const recs = plural(c.records, s.wild ? 'wild record' : 'record');
+  return `${recs}${s.wild ? ", inside Kew's native range" : ''}${c.coarse ? `, placed only to within ${c.coarse.km}\u00a0km` : ''}.${years ? ` Cold from ${years} years of nights at one place.` : ''}`;
+}

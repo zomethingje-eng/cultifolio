@@ -41,10 +41,11 @@ for (const [width, height] of [[1024, 768], [1280, 800], [1440, 900]] as const) 
     expect(what.y).toBeLessThan(height / 2); // round 270, reply 7: under the name card, which heads the right column
     expect(what.x).toBeGreaterThan(b.x + b.width);
     expect((await page.locator('section.brief').boundingBox())!.y).toBeGreaterThan(what.y);
-    // Round 144 (GROWERS 42 a): each source with what stands behind it, the cells across the range or the one typical spot and its years.
-    const C = '[\\d,]+ cells?', SPOT = '1 typical spot, \\d+ years';
-    for (const [i, src] of [`NASA POWER · ${SPOT}`, `CHELSA · ${C}`, `CHELSA · ${C}`, `CHELSA · ${C}`, `CHELSA · ${C}`, `ETOPO 2022( · (${C}|1 typical cell))?`].entries()) await expect(figs.nth(i).locator('dd i.src .long')).toHaveText(new RegExp(`^${src}$`));
-    await expect(line.locator('.hrec')).toHaveText(/^From [\d,]+ (wild )?records? in [\d,]+ grid cells?\.[^]*Fog, dew and shade are not measured\.[^]* How this is worked out · The record$/); // round 269: the trust line (was "The wild habitat’s figures, from N records in N grid cells…") // round 265: the record's link last (UX-3 109, item 1); round 256: the link's words stand alone
+    // Round 358: each figure's source in short under its one sentence (rounds 144 to 357: with the cells or the spot behind it,
+    // which its sheet says now), and "How we know" over the six.
+    for (const [i, src] of [/^\d+ yearly lows · NASA POWER$/, /^CHELSA 1981–2010$/, /^(median across its range · )?CHELSA 1981–2010$/, /^darkest to brightest month · CHELSA$/, /^CHELSA$/, /^(median across its range · )?ETOPO$/].entries()) await expect(figs.nth(i).locator('dd i.src')).toHaveText(src);
+    await expect(line.locator('#how-we-know')).toContainText(/How we know\. [\d,]+ (wild )?records?/);
+    await expect(line.locator('.hrec')).toHaveText(/Fog, dew and shade are not measured\.[^]* How this is worked out · The record$/);
   });
 }
 

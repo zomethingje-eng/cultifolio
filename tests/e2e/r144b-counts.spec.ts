@@ -2,8 +2,8 @@
  * Round 144 (GROWERS 42 a to c; docs/REVIEW-ROUND-144.md), on Copiapoa cinerea's page, every figure checked against its
  * own dossier:
  *
- * - Each of the six answers' source lines says how much stands behind it: "· N cells" as the page's header counts them,
- *   or "· 1 typical spot, Y years" for a figure from the daily extremes.
+ * - Each of the six answers says how much stands behind it: the grid cells, or the one typical spot and its years. Round
+ *   358: in the sheet the figure opens (rounds 144 to 357: on the card's source line), and the years on the cold card.
  * - Under the yearly lows, "In N years, the lowest night fell below X, the lower edge of zone Z, in K": a count of the
  *   bars drawn below the habitat's own half zone's lower edge.
  * - The year panel's table and its CSV hold "Day to night", the median day less the median night, and say so.
@@ -15,6 +15,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { yearLows, belowZone } from '../../src/lib/ui/ref/year-lows';
 import { usdaRead } from '../../src/lib/dossier/hardiness';
 import { dayToNight } from '../../src/lib/ui/ref/day-night';
+import { openSix, closeSix } from './helpers/six';
 
 test.use({ serviceWorkers: 'block' });
 async function ready(p: Page) { await p.locator('html[data-ready]').waitFor({ state: 'attached' }); }
@@ -29,15 +30,14 @@ async function dossier(page: Page): Promise<D> {
 test('r144b 1: each answer says how much stands behind it; the yearly lows say how often a year fell below the zone', async ({ page }) => {
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   const d = await dossier(page);
-  const cells = `${d.climate.cells.toLocaleString('en-GB')} cells`;
-  // Round 156: each card's source in short on its face; the heat card's hottest day in 100 and its source in its panel.
-  const src = page.locator('section.hline dl > div dd i.src .long');
-  await expect(src).toHaveCount(6);
-  await expect(src.nth(0)).toHaveText(`NASA POWER · 1 typical spot, ${d.climate.extremes!.years} years`);
-  await expect(src.nth(1)).toHaveText(`CHELSA · ${cells}`);
-  await expect(page.locator('#six-heat')).toContainText(`NASA POWER · 1 typical spot, ${d.climate.extremes!.years} years`);
-  for (const i of [2, 3, 4]) await expect(src.nth(i)).toHaveText(`CHELSA · ${cells}`);
-  await expect(page.locator('section.hline .hfrom')).toContainText(`in ${d.climate.cells.toLocaleString('en-GB')} grid cells`);
+  const cells = `${d.climate.cells.toLocaleString('en-GB')} grid cells`;
+  await expect(page.locator('section.hline dl > div dd i.src').first()).toHaveText(`${d.climate.extremes!.years} yearly lows · NASA POWER`);
+  const cold = await openSix(page, 'cold');
+  await expect(cold.locator('ol.steps')).toContainText('One typical spot');
+  await expect(cold).toContainText(`each of ${d.climate.extremes!.years} years at a typical spot`);
+  await closeSix(page, 'cold');
+  for (const k of ['heat', 'rain', 'light', 'air'] as const) { await expect((await openSix(page, k)).locator('ol.steps'), k).toContainText(cells); await closeSix(page, k); }
+  await expect(page.locator('section.hline .hfrom')).toContainText('Fog, dew and shade are not measured.');
   // The count under the lows, from the bars the chart draws.
   const z = usdaRead(d.hardiness!.usda!, d.climate.extremes!.lows).zone;
   const b = belowZone(yearLows(d.climate.extremes!.lows)!, z)!;

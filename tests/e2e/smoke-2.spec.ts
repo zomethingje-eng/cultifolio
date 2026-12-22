@@ -749,8 +749,8 @@ test('a returning grower never sees the catalogue or "You grow 0" while the coll
 
 test('at 390 px every tap target is a finger wide: top-bar icons, breadcrumb, section tabs, log-entry removes, footer links', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  // Round 265: on a species page at 390 px the sections' rows and "Open all sections" are the navigation (no link row).
-  const SEL = 'a.btn, button.btn, #tabbar a, .chipbtn, #topbar .iconbtn, .crumb a, nav.tabs a, .rm, footer.credits a, details.sfold > summary, #open-all';
+  // Round 265: on a species page at 390 px the sections' rows are the navigation, and since round 358 the chips and Brief | Full too.
+  const SEL = 'a.btn, button.btn, #tabbar a, .chipbtn, #topbar .iconbtn, .crumb a, nav.tabs a, .rm, footer.credits a, details.sfold > summary, .viewsw button';
   const sample = () => page.evaluate((sel) => [...document.querySelectorAll(sel)].map((e) => { const r = e.getBoundingClientRect(); return { t: (e.textContent ?? e.getAttribute('aria-label') ?? '').trim().slice(0, 20), h: Math.round(r.height), w: Math.round(r.width) }; }).filter((x) => x.h > 0 && (x.h < 40 || x.w < 40)), SEL);
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
   // The link's key checked before Add: at 390 px its pill wraps under the field and moves Add 30 px down, and in Safari's
@@ -764,7 +764,7 @@ test('at 390 px every tap target is a finger wide: top-bar icons, breadcrumb, se
   expect(await sample()).toEqual([]);
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   await expect(page.locator('details.sfold > summary').first()).toBeVisible();
-  await expect(page.locator('#open-all')).toBeVisible();
+  await expect(page.locator('.viewsw')).toBeVisible();
   expect(await sample()).toEqual([]);
   // the sticky bars are opaque: nothing ghosts through them (the top bar, and an open section's heading, which stays under it)
   // Opened by a tap where it is closed (the config records every section as opened; a reader's first visit has it closed).

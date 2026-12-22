@@ -143,9 +143,6 @@ test('r82u 5: the lead photograph is the cultivated set\'s first @phone', async 
 });
 
 test('r82u 6: the section row marks the section an address or a tab scrolled to @phone', async ({ page }) => {
-  // Round 265 (UX-3's round 109, item 5): the link row is not drawn under 700 px; the sections' rows are the navigation
-  // there (r265b). This reads the row where it is drawn.
-  test.skip((page.viewportSize()?.width ?? 1280) <= 700, 'no link row under 700 px since round 265');
   // Round 270 (UX-5 4.3): from 900 px the index of sections replaces the row (r270b); the row is read at 800 px.
   if ((page.viewportSize()?.width ?? 1280) >= 900) await page.setViewportSize({ width: 800, height: 900 });
   await noThirdParty(page);

@@ -112,11 +112,13 @@ for (const note of ['?', '1', '0'] as const) {
 
 test('r269b 2: the identity and trust lines are in the HTML without script, and the same once the page has started', async ({ page }) => {
   const ID = 'A “succulent subshrub”, in Kew’s words · native to Chile North';
-  const TRUST = /^From 352 wild records in 40 grid cells\. The cold figure is at one typical spot, over 40 years\. The others are taken across the cells\. Fog, dew and shade are not measured\./;
+  // Round 358: the records and the years are said over the figures; under them, what is not measured.
+  const TRUST = /^Fog, dew and shade are not measured\./, KNOW = /How we know\. 352 wild records, inside Kew's native range\. Cold from 40 years of nights at one place\./;
   const html = await (await page.request.get('/species/copiapoa-cinerea')).text();
   expect(html).toContain('<p class="ident" id="identity-line">A “succulent subshrub”, in Kew’s words<span class="isep"> · </span>native to Chile North</p>');
-  expect(html).toContain('From 352 wild records in 40 grid cells.');
+  expect(html).toContain('352 wild records, inside Kew');
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   await expect(page.locator('#identity-line')).toHaveText(ID);
   await expect(page.locator('section.hline .hrec')).toHaveText(TRUST);
+  await expect(page.locator('#how-we-know')).toContainText(KNOW);
 });

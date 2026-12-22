@@ -111,6 +111,18 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 358,
+    date: '2026-12-22',
+    reader: 'Tap any of the six figures on a species page to see where it comes from, step by step.',
+    lines: [
+      'Each of the six figures on a species page opens a sheet: the records it began with, those kept, the places read and the source.',
+      'The top of the page has a new order, and a first visit says what the site is and is not.',
+      'Brief and Full, beside the plant\'s family, fold or open every section, and your choice is kept on this device.',
+      'On a phone the sections\' names stay under the top bar as you scroll.',
+      'How cold it gets gives the lowest night on record, the average coldest night of the year and the cold floor, in that order.'
+    ]
+  },
+  {
     n: 355,
     date: '2026-12-22',
     reader: 'Search for a plant by its everyday name, such as pothos or snake plant, and a species growers record under that name comes first.',

@@ -217,6 +217,8 @@
     <li><code>cultifolio.persistAfterFirst</code>: that the browser's answer to whether it will keep this site's storage was said (once there was a plant to keep, whichever page asked).</li>
     <li><code>cultifolio.persistAskedAt</code>: when a page last asked the browser that question, written before it asks. Every ask, the one after your first plant included, waits a month from the last, and a page asks once at most. The installed app asks again when it is installed, and on its first load each day while the browser has not promised.</li>
     <li><code>cultifolio.persistAskedDay</code>: the day the installed app last asked the browser to keep this site's storage.</li>
+    <li><code>cultifolio.view</code>: that you chose Full on a species page, every section open; Brief takes it out. Never synced or in a backup.</li>
+    <li><code>cultifolio.stanceSeen</code>: that you pressed Got it on the lines that say what the site is, so a species page does not show them again. Never synced or in a backup.</li>
     <li><code>cultifolio.openSections</code>: the sections of a species page you opened on a phone, by name, so they are open on the next species page; closing one takes it out. Never synced or in a backup.</li>
     <li><code>cultifolio.todaySkips</code>: the plants skipped on Today, and the day; let go the next day, never synced or in a backup.</li>
     <li><code>cultifolio.lastImport</code>: the plants and spaces the last import made, and when, so My plants can offer to undo it for a day; removed by the undo or by Keep, and not read once the day has passed.</li>

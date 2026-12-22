@@ -23,8 +23,10 @@
   import { app } from '$lib/ui/started';
   import { yearLowsOf } from './cold-words';
   import { lowYear } from './brief';
-  import { onMount, tick } from 'svelte';
+  import { onMount } from 'svelte';
   import UnitSwitch from './UnitSwitch.svelte';
+  import Sheet from '$lib/ui/kit/Sheet.svelte';
+  import { howWeKnow, placeSteps, recordSteps, type SourceIn } from './sourcing';
   type M = { tmax: number; tmin: number; precipMm: number; dli?: number; rh?: number; vpdKpa?: number; windMs?: number };
   type Ex = { minP01: number; minAbs?: number; maxP99?: number; years?: number; frostDaysPerYear?: number; frostNights?: number; lows?: { from: number; t: Array<number | null> } };
   let {
@@ -54,10 +56,13 @@
     spotPlace = null,
     page = null,
     trust = null,
+    source = null,
     back = '/'
   }: {
     /** Round 269 (UX-5 4.1, point 4): the trust line under the tiles, as markup (`trustHtml`, every word escaped there), the page's to give. */
     trust?: string | null;
+    /** Round 358: the record's own counts, for "How we know" and the sheet under each figure (`sourcing.ts`); the species page's to give. */
+    source?: SourceIn | null;
     /** Round 265 (UX-3's round 109, item 1): the figures' source line links the page's record. */
     recordHref?: string | null;
     months: M[];
@@ -159,26 +164,33 @@
   /** A figure's name followed before the page started (`#six-cold`, …): the browser lands on that panel's summary, and
    *  once started the panel is opened as a tap would (round 214). */
   onMount(() => { live = true; const m = /^#six-(\w+)$/.exec(location.hash); if (m && (KEYS as readonly string[]).includes(m[1]) && open !== m[1]) toggle(m[1] as K); });
-  function toggle(k: K) {
-    open = open === k ? null : k;
-    for (const x of KEYS) { const el = document.getElementById(`six-${x}`) as HTMLDetailsElement | null; if (el) el.open = x === open; }
-    // Round 186 (the review hand-off's 71.5): the panel opened is brought into the screen, the least scroll that shows it;
-    // on a phone it opened under the fold, below the other cards, and looked like nothing had happened.
-    if (open) void tick().then(() => { const el = document.getElementById(`six-${k}`); if (el && 'scrollIntoView' in el) el.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
-  }
-  /** Escape closes the open panel and leaves the focus on its card (round 186, 71.5). Heard on the document while a panel
-   *  is open: Safari does not focus a button or summary that is pressed, so after a tap the focus is on the page's body
-   *  and a keydown on the section never came (iPad and iPhone readers with keyboards). An Escape another part of the page
-   *  took (a term's tip) is left to it. */
-  function onKey(e: KeyboardEvent) {
-    if (e.key !== 'Escape' || !open || e.defaultPrevented) return;
-    const k = open;
-    toggle(k);
-    (document.getElementById(`six-btn-${k}`) as HTMLButtonElement | null)?.focus();
-    e.preventDefault();
-  }
-  /** A panel opened another way (its own summary, with scripts off until the app is drawn) is the open one. */
-  function sync(k: K, e: Event) { const el = e.currentTarget as HTMLDetailsElement; if (el.open) open = k; else if (open === k) open = null; }
+  // Round 358 (stage 1 of the first-visit rework): a figure opens the sheet that says where it comes from, in place of the
+  // panel under the row; the sheet takes Escape, the focus and its return (Sheet.svelte). Without the page's script the
+  // same words stand in the panels, as before.
+  function toggle(k: K) { open = k; }
+  const spotYears = $derived(yl && extremes?.lows ? { from: extremes.lows.from, to: extremes.lows.from + extremes.lows.t.length - 1, corrected: !!(extremes as { lapseAppliedM?: number }).lapseAppliedM } : null);
+  const know = $derived(source ? howWeKnow(source, yl?.n ?? null) : null);
+  const mildest = $derived(six?.cold.lows?.max ?? null);
+  /** What each figure is, the same words on its card and at the head of its sheet. */
+  const WHAT = $derived<Record<K, string>>({
+    cold: yl ? 'Average coldest night of the year' : six?.cold.floor != null ? 'One night in a hundred is colder' : 'Average nightly low in the coldest month',
+    heat: 'Typical daily high in the warmest month',
+    rain: yr.cells ? 'Rain in an average year' : 'Rain in a year, its months added',
+    light: 'Daily light under open sky',
+    air: 'Humidity, driest to dampest month',
+    ground: six?.ground.range || six?.ground.m != null ? 'Height above sea level' : 'Height not in the record'
+  });
+  const FROM = $derived<Record<K, string>>({
+    cold: yl ? `${yl.n} yearly lows · NASA POWER` : six?.cold.floor != null ? 'NASA POWER' : 'CHELSA 1981–2010',
+    heat: 'CHELSA 1981–2010',
+    rain: yr.cells ? 'median across its range · CHELSA 1981–2010' : 'CHELSA 1981–2010',
+    light: 'darkest to brightest month · CHELSA',
+    air: 'CHELSA',
+    ground: `${six?.ground.range ? 'median across its range · ' : ''}ETOPO`
+  });
+  const sheetOpen = { get on() { return open != null; }, set on(v: boolean) { if (!v) open = null; } };
+  let last: K = 'cold';
+  $effect(() => { if (open) last = open; });
   /** The page's "not measured" and "not read" lines, each on its card on a wide screen and on the line under the tiles on a phone. */
   const nm = $derived.by(() => {
     if (!six) return {} as Partial<Record<K, string>>;
@@ -215,44 +227,13 @@
     </dd>
   </div>
 {/snippet}
-{#snippet body(k: K)}
+{#snippet facts(k: K)}
   {#if six}
-    {#if k === 'cold'}{@render fig(six.cold.floor != null ? t1(yl ? yl.mean : six.cold.floor) : t1(six.cold.coolest.mid))}
-    {:else if k === 'heat'}{@render fig(t1(six.heat.warmest.mid))}
-    {:else if k === 'rain'}{@render fig(rain(yr.mm, units))}
-    {:else if k === 'light'}{#if six.light}<b class="fig">{six.light.min.toFixed(0)}–{six.light.max.toFixed(0)}<small>{' '}<Term k="dli" /></small></b>{/if}
-    {:else if k === 'air'}{#if six.air.rh}<b class="fig">{six.air.rh.min.toFixed(0)}–{six.air.rh.max.toFixed(0)}<small>%</small></b>{/if}
-    {:else if k === 'ground'}{#if six.ground.range}{@render fig(elev(six.ground.range.p50))}{:else if six.ground.m != null}{@render fig(elev(six.ground.m))}{/if}{/if}
-  {/if}
-{/snippet}
-
-<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<svelte:document onkeydown={onKey} />
-
-<section class="hline" class:hstate={!ok} aria-labelledby="hline-t">
-  {#if ok && six}
-    <h2 id="hline-t" class="vh">The habitat in six figures</h2>
-    <dl class="six">
-      <!-- The typical spot is the source line's ("1 typical spot, 40 years"), not said twice: with it the Cold line ran a line
-           longer, every card with it, and in Safari's engine the six ended past a 1280 × 900 screen (r156b, the gate on 54a2c29). -->
-      {@render face('cold', six.cold.floor != null ? (yl ? 'yearly lowest, mean' : 'coldest night in 100') : 'coldest month\'s mean night, not the lowest', six.cold.floor != null ? (yl ? `the mean of each year's lowest night${extremes?.minAbs != null ? `; record ${t1(extremes.minAbs)}${lowY != null ? ` in ${lowY}` : ''}` : ''}` : 'the coldest night in 100, at a typical spot') : 'the coldest month\'s mean nightly low, not a floor', six.cold.floor != null ? `NASA POWER${spot}` : `CHELSA${across}`, six.cold.floor != null ? 'NASA POWER' : 'CHELSA')}
-      {@render face('heat', 'warmest month, daily high', 'mean daily high of the warmest month', `CHELSA${across}`, 'CHELSA')}
-      {@render face('rain', yr.cells ? 'a year, median' : 'a year, added', yr.cells ? 'a year, median across the range' : 'a year, monthly medians added', `CHELSA${across}`, 'CHELSA')}
-      {@render face('light', 'lowest to highest month', 'lowest to highest month, under open sky', `CHELSA${across}`, 'CHELSA')}
-      {@render face('air', 'humidity, low to high month', 'humidity, lowest to highest month', `CHELSA${across}`, 'CHELSA')}
-      {@render face('ground', six.ground.range ? 'median elevation' : six.ground.m != null ? 'typical cell\'s elevation' : 'elevation not in the record', six.ground.range ? 'the median elevation across the range' : six.ground.m != null ? 'the elevation of the typical cell' : 'elevation not in this page\'s record', `ETOPO 2022${six.ground.range ? ` · ${n(six.ground.range.cells, 'cell', 'cells')}` : six.ground.m != null ? ' · 1 typical cell' : ''}`, 'ETOPO 2022')}
-    </dl>
-    <!-- The panels: each card's second and third lines, its chart, its source in full and the day read, and the way to the
-         section with the working. Closed, in the HTML the server sends (round 156; the look hand-off's 50). Drawn elsewhere
-         (`page`, round 194), the cards are links and the page holds the panels. -->
-    {#if !page}
-    <div class="panels">
-      <details class="sixpanel m-cold" id="six-cold" name="six" aria-labelledby="six-btn-cold" ontoggle={(e) => sync('cold', e)}>
-        <summary>Cold: its range, its working and the day read</summary>
+    {#if k === 'cold'}
         <div class="pbody">
           <div class="plines">
             {#if six.cold.floor != null && yl}<p><b>{t1(yl.mean)}</b>: the mean of the lowest night of each of {yl.n} years at a typical spot{spotPlace ? ` (${spotPlace}${six.ground.m != null ? `, ${elev(six.ground.m)}` : ''})` : six.ground.m != null ? ` (${elev(six.ground.m)})` : ''}, the figure a hardiness zone is built on.</p>{/if}
-            {#if six.cold.floor != null && extremes?.minAbs != null}<p id="cold-record">The record low, {t1(extremes.minAbs)}{lowY != null ? `, in ${lowY}` : ''}{yl?.next && lowY != null && yl.low.year === lowY ? `; the next lowest ${t1(yl.next.c)}, in ${yl.next.year}` : ''}.</p>{/if}
+            {#if yl}<p id="cold-record">Of the {yl.n} yearly lows: the coldest was {t1(yl.low.c)} in {yl.low.year}{yl.next ? `, the next ${t1(yl.next.c)} in ${yl.next.year}` : ''}{mildest != null ? `, the mildest ${t1(mildest)}` : ''}.</p>{:else if six.cold.floor != null && extremes?.minAbs != null}<p id="cold-record">The record low, {t1(extremes.minAbs)}{lowY != null ? `, in ${lowY}` : ''}.</p>{/if}
             {#if six.cold.floor != null}<p><b>{t1(six.cold.floor)}</b>: the <Term k="coldFloor" />, 1 night in 100 is colder at a typical spot.</p>{/if}
             {#if six.cold.floor != null && six.cold.coolest.p10 != null && six.cold.coolest.p90 != null && six.cold.coolest.p90 - six.cold.coolest.p10 > WIDE_SPAN_C}<p id="cold-wide">Across the range the coldest month's nights span {tRange(six.cold.coolest.p10, six.cold.coolest.p90)}: one spot cannot stand for it.</p>{/if}
             {#if six.cold.floor != null && tRange(six.cold.coolest.p10, six.cold.coolest.p90)}<p>The coolest month's nights, {tRange(six.cold.coolest.p10, six.cold.coolest.p90)} across the range.</p>{/if}
@@ -262,9 +243,7 @@
           </div>
           {#if six.cold.lows}<svg class="pc" viewBox="0 0 240 56" aria-hidden="true">{#each bars(six.spark.cold) as r, i (i)}<rect x={r.x} y={r.y} width={r.w} height={r.h} />{/each}</svg>{/if}
         </div>
-      </details>
-      <details class="sixpanel m-heat" id="six-heat" name="six" aria-labelledby="six-btn-heat" ontoggle={(e) => sync('heat', e)}>
-        <summary>Heat: its range, its working and the day read</summary>
+    {:else if k === 'heat'}
         <div class="pbody">
           <div class="plines">
             <p>The warmest month's mean daily high{tRange(six.heat.warmest.p10, six.heat.warmest.p90) ? `, ${tRange(six.heat.warmest.p10, six.heat.warmest.p90)} across the range` : ''}.</p>
@@ -274,9 +253,7 @@
           </div>
           <svg class="pc" viewBox="0 0 240 56" aria-hidden="true"><path d={spark(six.spark.heat)} /></svg>
         </div>
-      </details>
-      <details class="sixpanel m-rain" id="six-rain" name="six" aria-labelledby="six-btn-rain" ontoggle={(e) => sync('rain', e)}>
-        <summary>Rain: its range, its working and the day read</summary>
+    {:else if k === 'rain'}
         <div class="pbody">
           <div class="plines">
             <p>{rainSay(yr.mm, units)} a year, {yr.cells ? 'median across the range' : 'monthly medians added'}{six.rain.p10 != null && six.rain.p90 != null ? `, ${rain(six.rain.p10, units)}–${rain(six.rain.p90, units)}` : ''}.</p>
@@ -287,9 +264,7 @@
           </div>
           <svg class="pc" viewBox="0 0 240 56" aria-hidden="true">{#each bars(six.spark.rain) as r, i (i)}<rect x={r.x} y={r.y} width={r.w} height={r.h} />{/each}</svg>
         </div>
-      </details>
-      <details class="sixpanel m-light" id="six-light" name="six" aria-labelledby="six-btn-light" ontoggle={(e) => sync('light', e)}>
-        <summary>Light: its range, its working and the day read</summary>
+    {:else if k === 'light'}
         <div class="pbody">
           <div class="plines">
             {#if six.light}<p>{six.light.min.toFixed(0)}–{six.light.max.toFixed(0)} <Term k="dli" />, lowest to highest month, under open sky: the open sky's light, not the shade a plant grows in.</p>{:else}<p>Not in this page's figures.</p>{/if}
@@ -298,9 +273,7 @@
           </div>
           {#if six.light}<svg class="pc" viewBox="0 0 240 56" aria-hidden="true"><path d={spark(six.spark.light)} /></svg>{/if}
         </div>
-      </details>
-      <details class="sixpanel m-air" id="six-air" name="six" aria-labelledby="six-btn-air" ontoggle={(e) => sync('air', e)}>
-        <summary>Air: its range, its working and the day read</summary>
+    {:else if k === 'air'}
         <div class="pbody">
           <div class="plines">
             {#if six.air.rh}<p>Humidity {six.air.rh.min.toFixed(0)}–{six.air.rh.max.toFixed(0)}%, lowest to highest month.</p>{:else}<p>Humidity not in this page's figures.</p>{/if}
@@ -311,9 +284,7 @@
           </div>
           {#if six.air.rh}<svg class="pc" viewBox="0 0 240 56" aria-hidden="true"><path d={spark(six.spark.air)} /></svg>{/if}
         </div>
-      </details>
-      <details class="sixpanel m-ground" id="six-ground" name="six" aria-labelledby="six-btn-ground" ontoggle={(e) => sync('ground', e)}>
-        <summary>Ground: its range, its working and the day read</summary>
+    {:else if k === 'ground'}
         <div class="pbody">
           <div class="plines">
             {#if six.ground.range}
@@ -327,8 +298,82 @@
             <p><a href="#ground" class="hit">Where it grows wild ›</a></p>
           </div>
         </div>
-      </details>
-    </div>
+    {/if}
+  {/if}
+{/snippet}
+{#snippet steps(k: K)}
+  {#if source}
+    {@const rec = recordSteps(source)}
+    <ol class="steps">
+      {#each [...rec.steps, ...placeSteps(k, source, { spot: k === 'cold' ? spotYears : null, cellGround: k === 'ground' && !six?.ground.range })] as st, i (i)}
+        <li><span class="st">{st.t}</span><span class="ss">{st.s}.</span></li>
+      {/each}
+    </ol>
+    <p class="leftout">{rec.left}</p>
+  {/if}
+{/snippet}
+{#snippet working(k: K)}
+  {@render steps(k)}
+  {@render facts(k)}
+  <p class="psrc bound">A fact about a place. Not a tested limit for the plant.</p>
+  <p class="slinks"><a href={coarse ? '/about/how#coarse' : k === 'cold' && six?.cold.floor != null ? '/about/how#extremes' : '/about/how#climate'}>The method in full</a></p>
+{/snippet}
+
+{#snippet body(k: K)}
+  {#if six}
+    {#if k === 'cold'}{@render fig(six.cold.floor != null ? t1(yl ? yl.mean : six.cold.floor) : t1(six.cold.coolest.mid))}
+    {:else if k === 'heat'}{@render fig(t1(six.heat.warmest.mid))}
+    {:else if k === 'rain'}{@render fig(rain(yr.mm, units))}
+    {:else if k === 'light'}{#if six.light}<b class="fig">{six.light.min.toFixed(0)}–{six.light.max.toFixed(0)}<small>{' '}<Term k="dli" /></small></b>{/if}
+    {:else if k === 'air'}{#if six.air.rh}<b class="fig">{six.air.rh.min.toFixed(0)}–{six.air.rh.max.toFixed(0)}<small>%</small></b>{/if}
+    {:else if k === 'ground'}{#if six.ground.range}{@render fig(elev(six.ground.range.p50))}{:else if six.ground.m != null}{@render fig(elev(six.ground.m))}{/if}{/if}
+  {/if}
+{/snippet}
+
+<section class="hline" class:hstate={!ok} aria-labelledby="hline-t">
+  {#if ok && six}
+    <h2 id="hline-t" class="vh">The habitat in six figures</h2>
+    {#if know && !page}
+      <!-- Round 358: how the page knows, over the figures: the records kept and the nights behind the cold one. It opens the
+           cold figure's sheet where the page has yearly lows, the heat's where it has none. -->
+      <p class="know" id="how-we-know">{#if live}<button type="button" class="knowb" onclick={() => toggle(yl ? 'cold' : 'heat')}><b>How we know.</b> {know}</button>{:else}<a class="knowb" href="#six-{yl ? 'cold' : 'heat'}"><b>How we know.</b> {know}</a>{/if}</p>
+    {/if}
+    <dl class="six" class:onpage={!!page}>
+      {#if page}
+      <!-- The typical spot is the source line's ("1 typical spot, 40 years"), not said twice: with it the Cold line ran a line
+           longer, every card with it, and in Safari's engine the six ended past a 1280 × 900 screen (r156b, the gate on 54a2c29). -->
+      {@render face('cold', six.cold.floor != null ? (yl ? 'yearly lowest, mean' : 'coldest night in 100') : 'coldest month\'s mean night, not the lowest', six.cold.floor != null ? (yl ? `the mean of each year's lowest night${extremes?.minAbs != null ? `; record ${t1(extremes.minAbs)}${lowY != null ? ` in ${lowY}` : ''}` : ''}` : 'the coldest night in 100, at a typical spot') : 'the coldest month\'s mean nightly low, not a floor', six.cold.floor != null ? `NASA POWER${spot}` : `CHELSA${across}`, six.cold.floor != null ? 'NASA POWER' : 'CHELSA')}
+      {@render face('heat', 'warmest month, daily high', 'mean daily high of the warmest month', `CHELSA${across}`, 'CHELSA')}
+      {@render face('rain', yr.cells ? 'a year, median' : 'a year, added', yr.cells ? 'a year, median across the range' : 'a year, monthly medians added', `CHELSA${across}`, 'CHELSA')}
+      {@render face('light', 'lowest to highest month', 'lowest to highest month, under open sky', `CHELSA${across}`, 'CHELSA')}
+      {@render face('air', 'humidity, low to high month', 'humidity, lowest to highest month', `CHELSA${across}`, 'CHELSA')}
+      {@render face('ground', six.ground.range ? 'median elevation' : six.ground.m != null ? 'typical cell\'s elevation' : 'elevation not in the record', six.ground.range ? 'the median elevation across the range' : six.ground.m != null ? 'the elevation of the typical cell' : 'elevation not in this page\'s record', `ETOPO 2022${six.ground.range ? ` · ${n(six.ground.range.cells, 'cell', 'cells')}` : six.ground.m != null ? ' · 1 typical cell' : ''}`, 'ETOPO 2022')}
+      {:else}{#each KEYS as k (k)}
+        <div class="card m-{k}">
+          <dt>{#if live}<button type="button" class="open" id="six-btn-{k}" aria-haspopup="dialog" onclick={() => toggle(k)}>{LABEL[k]}<span class="vh">: where this figure comes from</span></button>{:else}<a class="open" id="six-btn-{k}" href="#six-{k}">{LABEL[k]}</a>{/if}</dt>
+          <dd>{@render body(k)}<span class="what">{WHAT[k]}</span>{#if nm[k]}<span class="nm">{nm[k]}</span>{/if}<i class="src">{FROM[k]}</i></dd>
+        </div>
+      {/each}{/if}
+    </dl>
+    <!-- The panels: each card's second and third lines, its chart, its source in full and the day read, and the way to the
+         section with the working. Closed, in the HTML the server sends (round 156; the look hand-off's 50). Drawn elsewhere
+         (`page`, round 194), the cards are links and the page holds the panels. -->
+    {#if !page}
+    {#if !live}
+      <!-- Before the page's script, or without it: the same words, closed under the row, each opened by its own line. -->
+      <div class="panels">
+        {#each KEYS as k (k)}
+          <details class="sixpanel m-{k}" id="six-{k}" name="six" aria-labelledby="six-btn-{k}"><summary>{LABEL[k]}: where this figure comes from</summary>{@render working(k)}</details>
+        {/each}
+      </div>
+    {:else}
+      <Sheet bind:open={sheetOpen.on} id="six-sheet" title="Where this figure comes from" refocus={() => document.getElementById(`six-btn-${last}`)}>
+        {#if open}{@const k = open}
+          <div class="m-{k}" id="six-{k}"><p class="shead">{@render body(k)}<span class="what">{WHAT[k]}</span></p>
+          {@render working(k)}</div>
+        {/if}
+      </Sheet>
+    {/if}
     <div class="hfrom">
       <!-- Round 256 (the UX hand-off's 93.2): each thing said once. The sentence's own words are the link to the records
            (a second link after it said "Placed to 30 km" or "From 7 records" again, and on a phone the note under it a
@@ -338,9 +383,7 @@
       <p class="hrec">{#if trust}{@html trust}{/if}
         {#each KEYS as k (k)}{@const line = k === 'cold' ? coldLine : nm[k]}{#if line}<span class="nmline">{' '}{line}</span>{/if}{/each}
         {' '}<a href={coarse ? '/about/how#coarse' : '/about/how#climate'}>How this is worked out</a>{#if recordHref}{' · '}<a href={recordHref} id="to-record">The record</a>{/if}</p>
-      <!-- Round 186 (71.7): what the site is, once, where a visitor arriving on a species page reads it; /about says the same. -->
-      <p class="hsite" id="site-line"><a href="/about">Cultifolio</a> is a free plant reference. Every figure names its source, and your own plants stay on your device unless you turn on sync.</p>
-      <div class="htap"><span>Tap a figure for its range, its working and its day read.</span><UnitSwitch {back} /></div>
+      <div class="htap"><span>Tap a figure for where it comes from.</span><UnitSwitch {back} /></div>
     </div>
     {/if}
   {:else}
@@ -380,7 +423,23 @@
   .nm { margin-top: 4px; font-size: var(--fs-xs); color: var(--ink3); }
   .src { margin-top: auto; padding-top: 10px; font-style: normal; font-size: var(--fs-xs); color: var(--ink3); }
   .short { display: none; }
-  .panels { margin-top: 10px; }
+  .panels { margin: 0; } /* round 358: none of its own, so nothing moves when the script takes the panels' place */
+  .know { margin: 0 0 12px; }
+  .knowb { all: unset; box-sizing: border-box; cursor: pointer; position: relative; display: block; width: 100%; min-height: 44px; padding: 10px 34px 10px 14px; font-size: var(--fs-sm); line-height: 1.45; color: var(--ink2); background: var(--card-bg); border: 1px solid var(--rule); border-radius: var(--r-card); }
+  .knowb b { color: var(--ink); font-weight: 600; }
+  .knowb::after { content: '›'; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--accent); }
+  .knowb:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .six:not(.onpage) .card::after { content: '›'; position: absolute; right: 10px; top: 8px; color: var(--mc); pointer-events: none; }
+  .shead { margin: 0 0 10px; }
+  .shead .what { font-size: var(--fs-base); color: var(--ink); }
+  .steps { list-style: none; counter-reset: s; margin: 0 0 10px; padding: 0; border-top: 1px solid var(--rule); }
+  .steps li { counter-increment: s; position: relative; padding: 10px 0 10px 34px; border-bottom: 1px solid var(--rule); line-height: 1.4; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 10px; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: var(--bg); font-size: var(--fs-xs); font-weight: 600; display: grid; place-items: center; }
+  .st { display: block; color: var(--ink); font-size: var(--fs-md); }
+  .ss { display: block; color: var(--ink3); font-size: var(--fs-sm); }
+  .leftout { margin: 0 0 12px; font-size: var(--fs-sm); line-height: 1.45; color: var(--ink2); }
+  .bound { margin: 8px 0; }
+  .slinks { margin: 8px 0 0; font-size: var(--fs-sm); }
   .sixpanel > summary { font-size: var(--fs-sm); color: var(--link); cursor: pointer; padding: 4px 0; }
   /* Round 332: hidden from the first paint wherever the page's script runs (app.html's first line marks html[data-js]), not
      at its start: on a phone the six summaries stood 264 px tall until the page was ready, then went, and everything under
@@ -398,9 +457,7 @@
   .hfrom { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 20px; margin: 12px 0 0; font-size: var(--fs-sm); color: var(--ink3); }
   .hfrom p, .hfrom .htap { margin: 0; }
   .hrec { flex: 1 1 22rem; min-width: 0; }
-  .hsite { flex: 1 1 100%; color: var(--ink2); margin-top: 14px; } /* round 256: a paragraph's space, so it is not read as the line above's end */
-  .hsite a { color: inherit; }
-  @media print { .htap, .hsite { display: none; } }
+  @media print { .htap { display: none; } }
   .htap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .nmline { display: none; }
   .hrec :global(.few) { white-space: nowrap; }
@@ -415,7 +472,9 @@
   @media (max-width: 700px) {
     .hline { padding: 12px 0 10px; }
     /* Three across at the browser's own text size; fewer as the text grows, so no label runs past its card. */
-    dl.six { gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(5.6rem, 100%), 1fr)); }
+    dl.six.onpage { gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(5.6rem, 100%), 1fr)); }
+    /* Round 358 (Design's screen 04): the species page's six two across, so each says what it is in full. */
+    dl.six:not(.onpage) { gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(8.5rem, 100%), 1fr)); }
     .card { padding: 10px 10px 8px; }
     .fig { font-size: var(--fs-figure); margin: 4px 0 2px; }
     .fig small { font-size: var(--fs-xs); }

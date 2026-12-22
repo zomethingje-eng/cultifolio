@@ -20,6 +20,7 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 import { ready, addPlant } from './helpers/smoke';
+import { openSix, closeSix } from './helpers/six';
 
 const PAGE = '/species/copiapoa-cinerea';
 const PHONE = { width: 390, height: 844 };
@@ -67,17 +68,13 @@ test('r186b 2: at 390 px the panel\'s controls are one line @phone', async ({ pa
   expect(new Set(tops).size).toBe(1);
 });
 
-test('r186b 3: at 390 px a tapped card\'s panel opens inside the screen; Escape closes it, the focus on its card @phone', async ({ page }) => {
+test('r186b 3: at 390 px a tapped card\'s sheet opens inside the screen; Escape closes it, the focus on its card @phone', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await page.goto(PAGE); await ready(page);
-  const ground = page.locator('#six-btn-ground');
-  await ground.click();
-  await expect(page.locator('#six-ground')).toHaveJSProperty('open', true);
-  await expect.poll(() => page.locator('#six-ground').evaluate((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; })).toBe(true);
-  await expect(page.locator('#six-ground')).not.toContainText('Soil'); // round 252: the soil is not planned, and not said (round 186 to 251: "Soil pH and texture: not in the reference yet.")
-  await page.keyboard.press('Escape');
-  await expect(page.locator('#six-ground')).toHaveJSProperty('open', false);
-  await expect(ground).toBeFocused();
+  const ground = await openSix(page, 'ground');
+  await expect.poll(() => ground.evaluate((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; })).toBe(true);
+  await expect(ground).not.toContainText('Soil'); // round 252: the soil is not planned, and not said
+  await closeSix(page, 'ground');
 });
 
 test('r186b 4: at 390 px a detail page shows the site\'s mark beside Back, and one line says what the site is @phone', async ({ page }) => {
@@ -87,10 +84,10 @@ test('r186b 4: at 390 px a detail page shows the site\'s mark beside Back, and o
   await expect(mark).toBeVisible();
   await expect(mark).toHaveAccessibleName('Cultifolio');
   await expect(page.locator('#topbar a[aria-label="Back"]')).toBeVisible();
-  const line = page.locator('#site-line');
+  // Round 358: the stance says what the site is, on a first visit, until "Got it" (rounds 186 to 357: a line on every visit).
+  const line = page.locator('#stance');
   await expect(line).toBeVisible();
-  await expect(line).toHaveText('Cultifolio is a free plant reference. Every figure names its source, and your own plants stay on your device unless you turn on sync.');
-  await expect(line.locator('a')).toHaveAttribute('href', '/about');
+  await expect(line).toContainText('It gives no care advice of its own.');
 });
 
 test('r186b 5: at 820 × 1180 the name and the six cards are on the first screen', async ({ page }) => {

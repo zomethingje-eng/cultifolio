@@ -154,25 +154,25 @@ test.describe('r265b on a phone', () => {
     await expect(row).toContainText('Outdoors, a greenhouse, a windowsill or under lights');
   });
 
-  test('r265b 10: no link row; "Open all sections" opens every one, then closes them, and a reload keeps it (items 5, 10)', async ({ page }) => {
+  test('r265b 10: the chips and the rows; Full opens every section and a reload keeps it, Brief folds them again (items 5, 10; round 358)', async ({ page }) => {
+    // Round 358 (stage 1 of the first-visit rework): Brief and Full, in place of "Open all sections"; the section chips are
+    // back on a phone (round 265 had left the link row out).
     await page.goto(CL);
     await ready(page);
     await page.waitForLoadState('networkidle');
-    await expect(page.locator('nav.tabs[aria-label="Sections"]')).toBeHidden();
-    const all = page.locator('#open-all');
-    await expect(all).toHaveText('Open all sections');
-    const box = await all.boundingBox();
-    const first = await page.locator('details[data-fold="s-summary"]').boundingBox();
-    expect(box!.y).toBeLessThan(first!.y);
-    await all.click();
-    await expect(all).toHaveText('Close all sections');
+    await expect(page.locator('nav.tabs[aria-label="Sections"]')).toBeVisible();
+    const sw = page.getByRole('group', { name: 'How much of the page is open' });
+    const brief = sw.getByRole('button', { name: 'Brief' }), full = sw.getByRole('button', { name: 'Full' });
+    await expect(brief).toHaveAttribute('aria-pressed', 'true');
+    for (const s of await folds(page)) expect(s.open, s.id).toBe(false);
+    await full.click();
+    await expect(full).toHaveAttribute('aria-pressed', 'true');
     for (const s of await folds(page)) expect(s.open, s.id).toBe(true);
     await page.reload();
     await page.waitForLoadState('networkidle');
     for (const s of await folds(page)) expect(s.open, `${s.id} after a reload`).toBe(true);
-    await expect(all).toHaveText('Close all sections');
-    await all.click();
-    await expect(all).toHaveText('Open all sections');
+    await expect(full).toHaveAttribute('aria-pressed', 'true');
+    await brief.click();
     for (const s of await folds(page)) expect(s.open, s.id).toBe(false);
     await page.reload();
     for (const s of await folds(page)) expect(s.open, `${s.id} after a reload`).toBe(false);

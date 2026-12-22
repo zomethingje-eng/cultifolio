@@ -57,7 +57,9 @@ const ALLOWED: Array<[string, RegExp]> = [
   ['geographic', /the coordinates are not a place on Earth/],
   ['geographic', /No weather alerts are read for this place/],
   ['geographic', /so a place it does not cover/],
-  ['geographic', /a (figure|fact) about a place/],
+  ['geographic', /[Aa] (figure|fact) about a place/],
+  // round 358: the sheet under each figure and the bar over the six: the places a species' records stand in
+  ['geographic', /those kept, the places read|describe the place, not a tested limit|The place whose coldest month|of the places the weather model|years of nights at one place|The next steps are the places|It describes a place/],
   // round 107: a town typed for the frost watch's site, found in OpenStreetMap
   ['geographic', /[Aa] town or (a )?place|The place search|No place found|Places from OpenStreetMap|up to five places|The place you choose|The places it offers|a place name of 2/],
   // round eighty-four's /about/how (A, rewritten for a grower): where a record or a weather cell is

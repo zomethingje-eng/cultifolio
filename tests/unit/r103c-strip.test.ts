@@ -26,14 +26,16 @@ const draw = async (props: Record<string, unknown>) => {
 const text = (h: string) => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
 describe('r103c: the habitat in short', () => {
-  it('with a climate: the records and cells under the figures, with "How"', async () => {
-    // Round 269 (UX-5 4.1, point 4): the line is the server's markup (trust-words.ts), worded to what each tile is.
-    const trust = trustHtml({ records: 521, cells: 48, wild: true, few: false, coarse: null, spot: { years: 44 }, ground: 'range' });
-    const h = await draw({ months, extremes: { minP01: -2.5 }, records: 521, cells: 48, trust });
-    expect(text(h)).toContain('From 521 wild records in 48 grid cells. The cold figure is at one typical spot, over 44 years. The others are taken across the cells. Fog, dew and shade are not measured.');
-    // Round 186: the line that says what the site is stands between them (the review hand-off's 71.6).
-    expect(text(h)).toMatch(/not measured\..* How this is worked out Cultifolio is a free plant reference\..* Tap a figure for its range, its working and its day read\./);
-    // Round 256 (the UX hand-off's 93.2): no link's whole text is "How" (it read on into the site's sentence below).
+  it('with a climate: "How we know" over the figures, what is not measured under them, and the method\'s link', async () => {
+    // Round 358: the records and the years are said over the figures; rounds 269 to 357 said them, and at how many places
+    // each figure was taken, in the line under them (each figure's sheet says it now).
+    const trust = trustHtml({ records: 521, cells: 48, wild: true, few: false, coarse: null });
+    const source = { occurrences: { total: 900, georeferencedUsed: 521, uncertaintyMaxM: 10000 }, climate: { records: 521, cells: 48 }, wild: true };
+    const h = await draw({ months, extremes: { minP01: -2.5 }, records: 521, cells: 48, trust, source });
+    expect(text(h)).toMatch(/How we know\. 521 wild records, inside Kew's native range\./);
+    expect(text(h)).not.toContain('grid cells. The cold figure');
+    expect(text(h)).toMatch(/Fog, dew and shade are not measured\..* How this is worked out/);
+    // Round 256 (the UX hand-off's 93.2): no link's whole text is "How" (it read on into the sentence below).
     expect(h).not.toMatch(/>How<\/a>/);
     expect(h).toContain('href="/about/how#climate"');
   });
@@ -58,14 +60,14 @@ describe('r103c: the habitat in short', () => {
   it('each figure keeps its source; a closed tip adds no words', async () => {
     const h = await draw({ months, extremes: { minP01: -2.5 }, records: 3, cells: 2 });
     const t = text(h);
-    // Round 114: the six answers' words.
-    expect(t).toMatch(/Cold [-−]?2\.5 °C the coldest night in 100, at a typical spot/);
+    // Round 358: one short sentence says what each figure is, and its source stands under it (round 114's words before).
+    expect(t).toMatch(/Cold [-−]?2\.5 °C One night in a hundred is colder NASA POWER/);
     expect(t).toMatch(/[-−]?2\.5 °C : the Cold floor , 1 night in 100 is colder at a typical spot/); // in its panel, the tip's button set apart by the tags' removal
     // Round 156: each card's panel is in the HTML, closed.
     for (const k of ['cold', 'heat', 'rain', 'light', 'air', 'ground']) expect(new RegExp(`<details[^>]*id="six-${k}"[^>]*>`).exec(h)?.[0] ?? '').not.toMatch(/^$| open/);
     expect(t).toContain('NASA POWER');
-    expect(t).toMatch(/Rain \d+ mm a year, monthly medians added/);
-    expect(t).toMatch(/Light 20–31 DLI lowest to highest month, under open sky lowest to highest month CHELSA/);
+    expect(t).toMatch(/Rain \d+ mm Rain in a year, its months added CHELSA 1981–2010/);
+    expect(t).toMatch(/Light 20–31 DLI Daily light under open sky darkest to brightest month · CHELSA/);
     expect(t).not.toContain(TERMS.coldFloor.tip.slice(0, 30));
     // Round 214: as served, before the page has started, a term is a link to its glossary entry; once started, the button.
     expect(h).toMatch(/<a class="tw[^"]*" href="\/glossary#[\w-]+"/);

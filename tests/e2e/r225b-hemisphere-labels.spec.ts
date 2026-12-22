@@ -13,6 +13,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { ready, addPlant } from './helpers/smoke';
 import { allOpen } from './helpers/folds';
+import { openSix, closeSix } from './helpers/six';
 
 // Round 265: this file reads the long species page; on a phone every section starts open (helpers/folds.ts).
 test.beforeEach(async ({ context }) => allOpen(context));
@@ -44,7 +45,8 @@ test('r225b 1: "in the south" with no location: the habitat\'s months are the re
 test('r225b 2: the Ground answer says nothing of the soil (round 252: not planned; "not in the reference yet" from round 225 to 251)', async ({ page }) => {
   await noThirdParty(page);
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
-  await expect(page.locator('#six-ground')).not.toContainText('Soil');
+  await expect(await openSix(page, 'ground')).not.toContainText('Soil');
+  await closeSix(page, 'ground');
   await expect(page.locator('#ground')).not.toContainText('soil');
 });
 

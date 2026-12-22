@@ -14,6 +14,7 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 import { NO_STATE } from './helpers/folds';
+import { openSix, closeSix } from './helpers/six';
 
 test.use({ serviceWorkers: 'block' });
 const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
@@ -66,9 +67,10 @@ test('r84e 3: on a phone the six habitat figures are on the first screen, before
   await expect(line).toBeVisible();
   await expect(line.locator('dt')).toHaveText(['Cold', 'Heat', 'Rain', 'Light', 'Air', 'Ground']); // round 114
   // Round 156 (the look hand-off's 50): each card's face, its line and its source; the cold floor's sentence in its panel.
-  await expect(line.locator('dd').first()).toContainText("the mean of each year's lowest night"); // round 178 (69): the card leads with the mean, the cold floor in its panel
+  await expect(line.locator('dd').first()).toContainText('Average coldest night of the year'); // round 358's words; round 178 (69): the card leads with the mean, the cold floor in its sheet
   await expect(line.locator('dd').first()).toContainText('NASA POWER');
-  await expect(line.locator('#six-cold')).toContainText('1 night in 100 is colder');
+  await expect(await openSix(page, 'cold')).toContainText('1 night in 100 is colder');
+  await closeSix(page, 'cold');
   // On a phone the six as tiles are on the first screen, before "Habitat in brief".
   const top = (await page.locator('dl.six').boundingBox())!.y;
   expect(top).toBeLessThan(page.viewportSize()!.height - 120);

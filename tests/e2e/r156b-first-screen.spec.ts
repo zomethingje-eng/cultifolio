@@ -25,6 +25,7 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 import { ready } from './helpers/smoke';
+import { openSix, closeSix } from './helpers/six';
 
 test.use({ serviceWorkers: 'block' });
 const PAGE = '/species/copiapoa-cinerea';
@@ -93,25 +94,26 @@ test('r156b 4: the "not measured" and "not read" lines are outside any fold at b
       await expect(el, `${w}: ${t}`).toBeVisible();
       expect(await el.evaluate((e) => !!e.closest('details')), `${w}: ${t}`).toBe(false);
     }
-    await expect(page.locator('#six-ground')).not.toContainText('Soil'); // round 252: the soil is not planned, and not said (round 186 to 251: "Soil pH and texture: not in the reference yet.")
+    await expect(await openSix(page, 'ground')).not.toContainText('Soil'); // round 252: the soil is not planned, and not said
+    await closeSix(page, 'ground');
   }
 });
 
-test('r156b 5: a card opens its panel, one at a time, by pointer and by keyboard', async ({ page }) => {
+test('r156b 5: a card opens the sheet that says where its figure comes from, by pointer and by keyboard; Escape and the cross give the focus back', async ({ page }) => {
+  // Round 358 (stage 1 of the first-visit rework): a sheet; rounds 156 to 357 opened a panel under the row, one at a time.
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(PAGE); await ready(page);
-  const cold = page.getByRole('button', { name: 'Cold', exact: true }), heat = page.getByRole('button', { name: 'Heat', exact: true });
-  await expect(cold).toHaveAttribute('aria-expanded', 'false');
-  await cold.click();
-  await expect(cold).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.locator('#six-cold')).toHaveJSProperty('open', true);
-  await expect(page.locator('#six-cold')).toContainText('read 20');
-  await heat.click();
-  await expect(page.locator('#six-cold')).toHaveJSProperty('open', false);
-  await expect(page.locator('#six-heat')).toHaveJSProperty('open', true);
-  await heat.focus(); await page.keyboard.press('Enter');
-  await expect(page.locator('#six-heat')).toHaveJSProperty('open', false);
-  await expect(heat).toHaveAttribute('aria-expanded', 'false');
+  const cold = await openSix(page, 'cold');
+  await expect(page.getByRole('dialog', { name: 'Where this figure comes from' })).toBeVisible();
+  await expect(cold.locator('ol.steps > li')).toHaveCount(4);
+  await expect(cold).toContainText('read 20');
+  await expect(cold).toContainText('A fact about a place. Not a tested limit for the plant.');
+  await closeSix(page, 'cold');
+  await page.locator('#six-btn-heat').focus(); await page.keyboard.press('Enter');
+  await expect(page.locator('dialog[open] #six-heat')).toBeVisible();
+  await page.locator('dialog[open]').getByRole('button', { name: /close/i }).click();
+  await expect(page.locator('#six-heat')).toHaveCount(0);
+  await expect(page.locator('#six-btn-heat')).toBeFocused();
 });
 
 test('r156b 6: °F from the first screen shows °F in the brief, the cards and the year', async ({ page }) => {

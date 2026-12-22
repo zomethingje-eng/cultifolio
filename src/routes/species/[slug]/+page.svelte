@@ -42,6 +42,7 @@
   import { elevationOf } from '$lib/ui/ref/six-answers';
   import { identityHtml } from '$lib/ui/ref/identity-words';
   import { trustHtml } from '$lib/ui/ref/trust-words';
+  import { VIEW_KEY, foldsHere, fullView, openedSections, startsOpen } from '$lib/ui/ref/fold-rule';
   import { usdaRead } from '$dossier/hardiness';
   import { commonOf, speciesTitle, speciesDescription, climateOnlyDescription, noClimateDescription, brandTitle, tileCredit, detailSentence, creditParts, groupLine, OG_ALT, shownAttribution } from '$lib/ui/ref/head';
   import { plantHref } from '$lib/db/links';
@@ -239,9 +240,7 @@
     cells: d.climate.cells,
     wild: !!d.distribution.native.length && d.occurrences.rangeTested !== false && !cultigen,
     few: !!few,
-    coarse,
-    spot: d.climate.extremes?.minP01 != null ? { years: d.climate.extremes.years ?? null } : null,
-    ground: d.climate.elevationRange ? 'range' : elevationOf(d.climate.src.elevation) != null ? 'cell' : 'none'
+    coarse
   }) : null);
   // Round eighty-six (the plan's B16): a range Kew gives only as a level-2 region or a continent ("Mexico"), said as Kew's.
   const wide = $derived(wideRange(d.distribution as Parameters<typeof wideRange>[0]));
@@ -283,13 +282,14 @@
   const FOLD_AT = 10;
   let listsOpen = $state<Record<string, boolean>>({});
   let revOpen = $state(false);
+  const zoneChip = $derived(extremesShown && d.hardiness?.usda ? { label: HABITAT_ZONE, value: usdaRead(d.hardiness.usda, d.climate.status === 'ok' ? d.climate.extremes?.lows : null).zone, href: '#hardiness' } : null);
   const chipList = $derived.by(() => {
-    const out: Array<{ k: string; label: string; value: string; href: string; term?: 'koppen' | 'usda' | 'rhs' | 'cites' }> = [];
+    const out: Array<{ k: string; label: string; value: string; href: string; term?: 'koppen' | 'cites' }> = [];
     if (koppenShown && d.koppen?.cls) out.push({ k: 'kop', label: 'Köppen', value: d.koppen.cls, href: '#climate-class', term: 'koppen' });
     // Round 178 (the review hand-off's 69): "Habitat zone 8a", a statement about a place; the RHS band, one night of a coarse
     // model, stays in "How cold it gets" with its year; a page with a climate and no zone says "not derived" and why.
-    if (extremesShown && d.hardiness?.usda) out.push({ k: 'usda', label: HABITAT_ZONE, value: usdaRead(d.hardiness.usda, d.climate.status === 'ok' ? d.climate.extremes?.lows : null).zone, href: '#hardiness', term: 'usda' });
-    else if (zoneWhy) out.push({ k: 'usda-none', label: 'USDA zone:', value: 'not derived', href: '#zone-why' });
+    // Round 358: the zone stands on the identity line (`zoneChip`).
+    if (!zoneChip && zoneWhy) out.push({ k: 'usda-none', label: 'USDA zone:', value: 'not derived', href: '#zone-why' });
     if (d.cites?.status === 'ok' && d.cites.appendix) out.push({ k: 'cites', label: 'CITES', value: `Appendix ${d.cites.appendix}`, href: '#conservation', term: 'cites' });
     // Round 276 (UX-4's 111): the Red List's mark beside CITES's, drawn as it is, for every category; linked to the record's line.
     if (redListTaken) out.push({ k: 'redlist', label: 'Red List', value: redListTaken.mark, href: '#risk-iucn' });
@@ -826,21 +826,33 @@
   const growingN = $derived(collection.ready ? mine.filter((a) => a.status === 'growing').length : 0);
   /** Round 265 (item 10): whether every section is open, read from the folds as they stand (a toggle reaches the article
    * by capture: it does not bubble). */
-  let allOpen = $state(false);
   const foldsOf = () => [...document.querySelectorAll<HTMLDetailsElement>('article.species details.sfold')].filter((x) => x.getClientRects().length > 0);
-  const readAll = () => { const f = foldsOf(); allOpen = f.length > 0 && f.every((x) => x.open); };
-  function openAll() {
-    const to = !allOpen;
-    for (const x of foldsOf()) if (x.open !== to) x.open = to;
-    allOpen = to;
-    if (!to) document.getElementById('open-all')?.scrollIntoView({ block: 'nearest' });
+  // Round 358 (stage 1 of the first-visit rework): the control is two-way, Brief and Full, and kept on the device. Brief is
+  // the page as each width folds it, with the sections this reader opened; Full is every section open. The first paint has
+  // it from app.html's line (html[data-view]); the buttons read the same key.
+  let full = $state(false);
+  onMount(() => { full = fullView(localStorage); });
+  function setView(to: boolean) {
+    full = to;
+    try { if (to) localStorage.setItem(VIEW_KEY, 'full'); else localStorage.removeItem(VIEW_KEY); } catch { /* a full store keeps nothing; the page still changes */ }
+    if (to) document.documentElement.dataset.view = 'full'; else delete document.documentElement.dataset.view;
+    const opened = openedSections(localStorage);
+    for (const x of foldsOf()) {
+      const open = to || startsOpen(foldsHere(!!x.dataset.row), x.dataset.fold ?? '', opened, false);
+      if (x.open !== open) { x.dataset.byview = '1'; x.open = open; setTimeout(() => delete x.dataset.byview, 0); }
+    }
   }
-  onMount(() => {
-    readAll();
-    const art = document.querySelector('article.species');
-    art?.addEventListener('toggle', readAll, true);
-    return () => art?.removeEventListener('toggle', readAll, true);
-  });
+  /** The stance line, until "Got it"; the first paint has it from the same key (html[data-stance]). Its room closes at the
+   *  reader's own tap and at nothing else. */
+  let stance = $state(true);
+  onMount(() => { if (document.documentElement.dataset.stance === 'seen') stance = false; });
+  function gotIt() {
+    stance = false;
+    document.documentElement.dataset.stance = 'seen';
+    try { localStorage.setItem('cultifolio.stanceSeen', '1'); } catch { /* it comes back on the next page */ }
+    document.querySelector<HTMLElement>('#how-we-know .knowb, .hline .open')?.focus({ preventScroll: true });
+  }
+  const source = $derived(d.climate.status === 'ok' ? { occurrences: d.occurrences, climate: { records: d.climate.records, cells: d.climate.cells, coarse, hemispheres: d.climate.hemispheres, place: d.climate.place }, wild: !!d.distribution.native.length && d.occurrences.rangeTested !== false && !cultigen } : null);
   /** Round 265 (item 8): Cultivation with no habitat climate and nothing else in it. */
   const cultQuiet = $derived(d.climate.status !== 'ok' && !sheet.arch && !gReports && !writeSites.length);
   /** FromGrowers' word on what it holds for this reader alone (round 270): their waiting report, or a plant of it. */
@@ -984,7 +996,7 @@
   <div class="idcard" class:nophoto={!hero}>
     <div class="who">
       <!-- The trail of the reference: the family, the genus, and where the species stands in the genus's row. -->
-      <p class="spcrumb plain"><span class="trail">{#if d.name.family}<a href="/family/{slugify(d.name.family)}">{d.name.family}</a>{' › '}{/if}<a href="/genus/{genusSlug}"><i>{genusName}</i></a>{#if data.genusAt && data.genusAt.of > 1}{' › '}{data.genusAt.n} of {data.genusAt.of}{/if}</span>{#if !collection.ready}<span class="yougrow1 hint" aria-hidden="true"><span>You grow 1</span>{' · '}<span class="accno">2026-0001</span>{' '}›</span>{/if}{#if collection.ready && mine.length}<!-- Round 186 (the review hand-off's 71.5): a species the reader grows says so on its first screen, drawn on the device once the collection opens, in a line that is there for every visitor. --><span class="yougrow1" id="you-grow"><a href="#s-cultivation">You grow {mine.length}</a>{#each mine.slice(0, 3) as a (a.id)}{' · '}<a class="accno" href={plantHref(a)} title={a.status !== 'growing' ? a.status : 'yours'}>{accNo(a)}</a>{/each}{#if mine.length > 3}<span class="more">{' '}+{mine.length - 3}</span>{/if}{' '}›</span>{/if}{#if gReports || gGuide}<a class="gchip hit" id="growers-chip" href="#s-growers">{#if gReports}<span class="gl">{gReports} {gReports === 1 ? "grower's report" : "growers' reports"}</span><span class="gs">{gReports} report{gReports === 1 ? '' : 's'}</span>{/if}{#if gReports && gGuide}{' · '}{/if}{#if gGuide}1 guide{/if} ›</a>{/if}</p>
+      <div class="crumbrow"><div class="viewsw" role="group" aria-label="How much of the page is open"><button type="button" class="vbrief" aria-pressed={!full} onclick={() => setView(false)}>Brief</button><button type="button" class="vfull" aria-pressed={full} onclick={() => setView(true)}>Full</button></div><p class="spcrumb plain"><span class="trail">{#if d.name.family}<a href="/family/{slugify(d.name.family)}">{d.name.family}</a>{' › '}{/if}<a href="/genus/{genusSlug}"><i>{genusName}</i></a>{#if data.genusAt && data.genusAt.of > 1}{' › '}{data.genusAt.n} of {data.genusAt.of}{/if}</span>{#if !collection.ready}<span class="yougrow1 hint" aria-hidden="true"><span>You grow 1</span>{' · '}<span class="accno">2026-0001</span>{' '}›</span>{/if}{#if collection.ready && mine.length}<!-- Round 186 (the review hand-off's 71.5): a species the reader grows says so on its first screen, drawn on the device once the collection opens, in a line that is there for every visitor. --><span class="yougrow1" id="you-grow"><a href="#s-cultivation">You grow {mine.length}</a>{#each mine.slice(0, 3) as a (a.id)}{' · '}<a class="accno" href={plantHref(a)} title={a.status !== 'growing' ? a.status : 'yours'}>{accNo(a)}</a>{/each}{#if mine.length > 3}<span class="more">{' '}+{mine.length - 3}</span>{/if}{' '}›</span>{/if}{#if gReports || gGuide}<a class="gchip hit" id="growers-chip" href="#s-growers">{#if gReports}<span class="gl">{gReports} {gReports === 1 ? "grower's report" : "growers' reports"}</span><span class="gs">{gReports} report{gReports === 1 ? '' : 's'}</span>{/if}{#if gReports && gGuide}{' · '}{/if}{#if gGuide}1 guide{/if} ›</a>{/if}</p></div>
       <h1 class="sci"><SpeciesName name={d.name.scientific} authorship={d.name.authorship} /></h1>
       <!-- Up to three common names, a middle dot between them; the rest a tap away (round 156). -->
       {#if common.length || d.name.status !== 'accepted'}<p class="vern">
@@ -993,7 +1005,8 @@
       </p>{/if}
       <!-- Round 269 (UX-5 4.1, point 1; amendment 7): the identity line, Kew's life form and the native regions, from
            src/lib/ui/ref/identity-words.ts. -->
-      {@html identity ?? ''}
+      <!-- Round 358 (Design, 4.2): the habitat zone ends the same line; it stood as a chip under it (round 178). -->
+      {#if identity || zoneChip}<div class="idrow">{@html identity ?? ''}{#if zoneChip}{#if identity}<span class="isep"> · </span>{/if}<span class="chip-usda"><Term k="usda">{zoneChip.label}</Term> <a href={zoneChip.href}>{zoneChip.value}</a></span>{/if}</div>{/if}
       <!-- Its other names, as the record holds them; the whole list under Names and registers (round eighty-seven). -->
       {#if (gbifOwn && d.name.gbif) || synonyms.length}<p class="also">Also called {#if gbifOwn && d.name.gbif}<i class="sciname">{d.name.gbif.scientific}</i> (GBIF's name){#if synonyms.length}{', '}{/if}{/if}{#each synonyms.slice(0, 2) as n, i (n)}{i ? ', ' : ''}<i class="sciname">{n}</i>{/each}{#if synonyms.length > 2}, and <a href="#s-registers">{synonyms.length - 2} more</a>{/if}.</p>{/if}
       <!-- Round 115 (SPECIES 18 b): the page's classes as chips, each only where the page holds it (never "none"). Köppen
@@ -1013,12 +1026,19 @@
     <div class="sixw">
       {#if glance}
         <!-- Round 194: the six's figures by one reading of the record (`sixPropsOf`), as the front page draws its lead's. -->
-        <HabitatLine {...sixPropsOf(d)!} trust={trust} recordHref="#s-facts" back="/species/{d.slug}" year={sheet.year} {readerLat} units={u} fewHref="#few-records" href="#s-climate" coldHref={extremesShown ? '#hardiness' : '#s-climate'} />
+        <HabitatLine {...sixPropsOf(d)!} trust={trust} {source} recordHref="#s-facts" back="/species/{d.slug}" year={sheet.year} {readerLat} units={u} fewHref="#few-records" href="#s-climate" coldHref={extremesShown ? '#hardiness' : '#s-climate'} />
       {:else}
         <!-- No habitat climate: the band says the state and why, in the Climate section's words (round 103; rule 2). -->
         <HabitatLine months={[]} units={u} state={d.climate.status === 'pending' ? 'pending' : 'none'} why={climWhy} genus={genusClimate} />
       {/if}
     </div>
+  {/if}
+  <!-- Round 358 (stage 1 of the first-visit rework, 4.3): what the site is, on a first visit, until "Got it". Under the name
+       on a phone (the grid places it); after the six in the source, so on a desktop it does not hold them down. -->
+  {#if stance}
+    <div class="stance" id="stance"><p>Cultifolio shows where a plant grows wild and what the weather does there, with a source for every figure, so you can decide how to grow it. It gives no care advice of its own. What growers did is in <a href="/growers">their own reports</a>.</p><button type="button" class="btn" onclick={gotIt}>Got it</button></div>
+  {/if}
+  {#if glance || (!unchecked && d.climate.status !== 'refused')}
     {#if glance}
       <!-- Round 265 (UX-3's round 109, item 2): one row under the units switch, every width, to Cultivation. Round 269 (UX-5 4.1,
            point 5): its own component, and on a phone before the brief (board 27). -->
@@ -1043,18 +1063,10 @@
   </div>
   <div class="rcol">
   <div class="lead">
-    <!-- Round 114 (SPECIES 18 d): the six answers read aloud, fixed sentences filled from the page's figures, each figure's
-         source on the line under it, in the HTML the server sends. None on a page without a habitat climate. -->
-    {#if !brief && fromLine}
-      <!-- Round 160 (the look hand-off's 54): on a page with no habitat climate, where it is from, in fixed words filled by
-           rule, Kew's own words quoted and never reworded, each part only where Kew gives it. Departs from round 18 d,
-           which gave such a page no block; its title and description are as round 18 d left them. -->
-      <section class="brief" aria-labelledby="from-h"><h2 id="from-h" class="brief-h">Where it is from</h2><p class="brieftext">Native to <b>{fromLine.places}</b>.{#if fromLine.kew}{' '}In Kew's words: {fromLine.kew}.{/if}</p><p class="briefsrc">{fromLine.src}</p></section>
+    {#if d.key && data.growers}{@const gn = data.growers.cards?.length ?? 0}
+      <!-- Round 358 (4.7): what growers have written of this plant, in one card before the verbs; the section is below. -->
+      <div class="gcard" id="growers-card"><div><h2 class="gch">From growers</h2><p>{#if data.growers.cards === null}The reports could not be loaded.{:else if gn}{gn} {gn === 1 ? 'report' : 'reports'} on this plant, signed and dated.{:else if data.growers.guide}A grower's guide, and no report yet.{:else}Reports are just opening. None for this plant yet.{/if}</p></div>{#if gn || data.growers.guide}<a class="btn" href="#s-growers">Read {gn === 1 && !data.growers.guide ? 'it' : 'them'}</a>{:else if data.growers.cards !== null}<a class="btn" href="/growers/write?species={d.slug}">Write the first</a>{/if}</div>
     {/if}
-    {#if brief}<section class="brief" aria-labelledby="brief-h"><h2 id="brief-h" class="brief-h">Habitat in brief</h2>{#snippet runsOf(rs: typeof brief.runs)}{#each rs as r, i (i)}{#if r.i}<i>{r.t}</i>{:else if r.b}<b>{r.t}</b>{:else}{r.t}{/if}{/each}{/snippet}{#if briefParts?.rest.length}<!-- Round 265 (item 3): under 700 px the first sentence, whole, then "more": a checkbox laid over its word, so the word is
-         what a finger and the keyboard reach (no script, no flash). --><p class="brieftext">{@render runsOf(briefParts.first)}<span class="brest">{' '}{@render runsOf(briefParts.rest)}</span>{' '}<label class="briefml"><input type="checkbox" id="brief-more" class="briefmore" aria-label="Show the rest of the brief" /><span aria-hidden="true">more</span></label></p>{:else}<p class="brieftext">{@render runsOf(brief.runs)}</p>{/if}<p class="briefsrc">{brief.sources.join(' · ')}</p></section>{/if}
-    <!-- Round 276 (UX-4's 111): the Red List's line under the brief, its words the server's (`redListView`). -->
-    {#if redListTaken}<p class="rlbrief" id="redlist-brief">{redListTaken.brief} <a href="#conservation">The record</a>{redListTaken.briefRest}</p>{/if}
     <!-- The one filled button, the reader's own plants beside it, and the other verbs as quiet links (round fifty, 3; round 156). -->
     <div class="acts">
       <a class="btn pri" href="/plants/new?{addQuery}" onclick={(e) => addLeavesExample(e, `/plants/new?${addQuery}`)}><span class="addw"><span>{collection.ready && mine.length ? 'Add another' : 'Add one to my plants'}</span></span></a>
@@ -1069,6 +1081,18 @@
         <span class="vern mine compared" id="compared-plants">Compared with this species: {#each compared.slice(0, 3) as a (a.id)}<a class="accno" href={plantHref(a)} title={a.taxonName}>{accNo(a)}</a>{/each}{#if compared.length > 3}<span class="more">+{compared.length - 3}</span>{/if}</span>
       {/if}
     </div>
+    <!-- Round 114 (SPECIES 18 d): the six answers read aloud, fixed sentences filled from the page's figures, each figure's
+         source on the line under it, in the HTML the server sends. None on a page without a habitat climate. -->
+    {#if !brief && fromLine}
+      <!-- Round 160 (the look hand-off's 54): on a page with no habitat climate, where it is from, in fixed words filled by
+           rule, Kew's own words quoted and never reworded, each part only where Kew gives it. Departs from round 18 d,
+           which gave such a page no block; its title and description are as round 18 d left them. -->
+      <section class="brief" aria-labelledby="from-h"><h2 id="from-h" class="brief-h">Where it is from</h2><p class="brieftext">Native to <b>{fromLine.places}</b>.{#if fromLine.kew}{' '}In Kew's words: {fromLine.kew}.{/if}</p><p class="briefsrc">{fromLine.src}</p></section>
+    {/if}
+    {#if brief}<section class="brief" aria-labelledby="brief-h"><h2 id="brief-h" class="brief-h">Habitat in brief</h2>{#snippet runsOf(rs: typeof brief.runs)}{#each rs as r, i (i)}{#if r.i}<i>{r.t}</i>{:else if r.b}<b>{r.t}</b>{:else}{r.t}{/if}{/each}{/snippet}{#if briefParts?.rest.length}<!-- Round 265 (item 3): under 700 px the first sentence, whole, then "more": a checkbox laid over its word, so the word is
+         what a finger and the keyboard reach (no script, no flash). --><p class="brieftext">{@render runsOf(briefParts.first)}<span class="brest">{' '}{@render runsOf(briefParts.rest)}</span>{' '}<label class="briefml"><input type="checkbox" id="brief-more" class="briefmore" aria-label="Show the rest of the brief" /><span aria-hidden="true">more</span></label></p>{:else}<p class="brieftext">{@render runsOf(brief.runs)}</p>{/if}<p class="briefsrc">{brief.sources.join(' · ')}</p></section>{/if}
+    <!-- Round 276 (UX-4's 111): the Red List's line under the brief, its words the server's (`redListView`). -->
+    {#if redListTaken}<p class="rlbrief" id="redlist-brief">{redListTaken.brief} <a href="#conservation">The record</a>{redListTaken.briefRest}</p>{/if}
   </div>
   {#if unchecked}
     <!-- Why GBIF's records were not asked, said once, under the name (round eighty-two; round eighty-four, P7; A10). -->
@@ -1101,7 +1125,6 @@
   <section class="whatsec sband b-plain" aria-labelledby="s-summary">
     <!-- Round 265 (item 10): one link for the whole page at once, under 700 px. Each section it opens or closes is kept as
          the reader's own choice (item 9). -->
-    <p class="openall"><button type="button" class="linkish" id="open-all" onclick={openAll}>{allOpen ? 'Close all sections' : 'Open all sections'}</button></p>
     <Fold id="s-summary" line={lines.what} anchors={['summary-source', 'summary-conserve', 'group-chip', 'kew-cited', 's-genus']}>{#snippet heading()}What it is{/snippet}
     <div class="whatcols" class:nosum={!d.summary && !refused('wikipedia')}>
       {#if d.summary || refused('wikipedia')}<div class="whatq">
@@ -1676,7 +1699,8 @@
   /* Round 156 (the look hand-off's 50): the first screen. A phone: the photograph, the name card, the six, then the brief
      and the actions. A desktop: the photograph at the left over two rows, the name card and then the brief and actions at
      the right, the six across the width under both. */
-  .top { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'hero' 'card' 'six' 'cmp'; margin-top: 18px; }
+  .top { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'hero' 'card' 'stance' 'six' 'cmp'; margin-top: 18px; }
+  .top > .stance { grid-area: stance; }
   .top > .hero { grid-area: hero; min-width: 0; }
   /* The reviewer's reply 7: the name's words stay on one line wherever they fit, and the author drops to its own line
      first ("Copiapoa" over "humilis (Phil.) Hutchison" before). One box, moved whole to the next line; inside it the
@@ -1687,8 +1711,8 @@
   /* Round 186 (the review hand-off's 71.9): the two columns from 701 px, the photograph 320 px wide to 859 px. Between the
      phone's cap and the desktop's columns an upright tablet opened on one photograph 540 to 580 px tall, the name under it. */
   @media (min-width: 701px) and (max-width: 859.98px) {
-    .top { grid-template-areas: 'card' 'six' 'cmp'; margin-top: 20px; }
-    .top.withhero { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); grid-template-areas: 'hero card' 'six six' 'cmp cmp'; grid-template-rows: auto auto auto; column-gap: 28px; align-items: start; }
+    .top { grid-template-areas: 'card' 'stance' 'six' 'cmp'; margin-top: 20px; }
+    .top.withhero { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); grid-template-areas: 'hero card' 'stance stance' 'six six' 'cmp cmp'; grid-template-rows: auto auto auto auto; column-gap: 28px; align-items: start; }
     .top > .sixw { margin-top: 22px; }
   }
   /* Round 221, fixed after merge6's gate f: the photograph 460 px and the gap 40 (were 500 and 48), so the name card's
@@ -1696,8 +1720,8 @@
      list ✓" with "See the list ›" once on) took a second line, and in WebKit the name with its author a second line too,
      and the six ended at 933 px of a 1280 × 900 window (r156b 1). */
   @media (min-width: 860px) {
-    .top { grid-template-areas: 'card' 'six' 'cmp'; margin-top: 26px; }
-    .top.withhero { grid-template-columns: minmax(0, 460px) minmax(0, 1fr); grid-template-areas: 'hero card' 'six six' 'cmp cmp'; grid-template-rows: auto auto auto; column-gap: 40px; align-items: start; }
+    .top { grid-template-areas: 'card' 'stance' 'six' 'cmp'; margin-top: 26px; }
+    .top.withhero { grid-template-columns: minmax(0, 460px) minmax(0, 1fr); grid-template-areas: 'hero card' 'stance stance' 'six six' 'cmp cmp'; grid-template-rows: auto auto auto auto; column-gap: 40px; align-items: start; }
     .top > .sixw { margin-top: 20px; } /* Round 269: 30 px until the identity line took a line of the name card */
   }
   /* The photograph: 4 to 3 and covering its box, a 10 px corner, the count of photographs on it, its credit on one line. */
@@ -1766,7 +1790,8 @@
   .spcrumb a { color: var(--ink3); text-decoration: none; }
   .spcrumb a:hover { color: var(--link); text-decoration: underline; }
   .idcard h1.sci { margin: 6px 0 8px; font-size: var(--fs-name); line-height: 1.08; }
-  .idcard .vern { margin: 0 0 4px; font-size: var(--fs-lg); line-height: 1.4; color: var(--ink2); }
+  .idcard .vern { margin: 0 0 4px; font-size: var(--fs-lg); line-height: 1.4; color: var(--ink); font-weight: 600; } /* round 358 (Design, 4.2): the everyday names in the heavier type */
+  .idcard .vern button, .idcard .vern .pill { font-weight: 400; }
   .also { margin: 0; font-size: var(--fs-md); color: var(--ink3); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
   .chip { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 14px; border: 1px solid var(--rule); border-radius: 999px; background: var(--card-bg); font-size: var(--fs-sm); color: var(--ink2); }
@@ -1795,7 +1820,8 @@
        containing block is the whole grid, so it stays in the window down the page. */
     .spgrid { display: flow-root; }
     .spgrid > .top, .spgrid > .top.withhero { display: contents; }
-    .top > .hero, .top > .sixw, .top > .cmpw, .top > .sindex { float: left; clear: left; width: 400px; }
+    .top > .hero, .top > .sixw, .top > .sindex { float: left; clear: left; width: 400px; }
+    .top > .cmpw, .top > .stance { margin-left: 448px; } /* round 358 (Design's screen 03): the comparison heads the right column, under the name */
     .spgrid > .top > .hero { margin-top: 26px; } /* above .hero.photo:not(.failed)'s margin: 0 */
     .top > .idcard { margin: 26px 0 0 448px; }
     .top > .sixw { margin-top: 18px; }
@@ -1823,12 +1849,12 @@
     .top > .hero.photo, .top > .hero.leadmap { overflow: visible; }
     .top .idcard h1.sci { font-size: 2.25rem; }
     .rcol .actlab { display: none; }
-    .rcol { display: flex; flex-direction: column; min-width: 0; margin: 26px 0 0 448px; }
+    .rcol { display: flex; flex-direction: column; min-width: 0; margin: 14px 0 0 448px; }
     .rcol > * { order: 3; }
-    .rcol > .whatsec { order: 0; padding-top: 0; }
-    .rcol > .lead { order: 1; }
+    .rcol > .lead { order: 0; }
+    .rcol > .whatsec { order: 1; }
     .rcol > .yearsec { order: 2; }
-    .rcol > .lead .brief { margin-top: 0; padding-top: 0; border-top: 0; }
+    .rcol > .lead .brief { margin-top: 22px; padding-top: 0; border-top: 0; }
     .top :global(section.hline::before) { inset: 0 -16px; border-radius: var(--r-card); } /* its band a card in the column, not the window's width */
     .rcol .sband::before { inset: 0 -24px; border-radius: var(--r-card); }
     nav.tabs { display: none; }
@@ -1895,8 +1921,17 @@
   nav.tabs .actsep { flex: none; align-self: center; width: 1px; height: 18px; margin: 0 6px; background: var(--rule); }
   nav.tabs .tabn { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: 4px; padding: 0 6px; border-radius: 999px; background: var(--band-warm); color: var(--ink); font-size: var(--fs-xs); }
   @media (max-width: 700px) { nav.tabs .otp { display: none; } }
-  /* Round 265 (item 5): under 700 px the sections' rows are the navigation; the link row is not drawn. */
-  @media (max-width: 700px) { nav.tabs { display: none; } }
+  /* Round 358 (stage 1 of the first-visit rework): under 700 px the sections' links are a row of chips that stays under the
+     top bar while the page scrolls, over the rows (round 265 had taken the link row out). An open section's heading stands
+     under them (--chips-h, Fold.svelte). */
+  @media (max-width: 700px) {
+    .species { --chips-h: 56px; }
+    nav.tabs { position: sticky; top: var(--bar-h, 53px); z-index: 6; display: flex; flex-wrap: nowrap; gap: 8px; height: 56px; box-sizing: border-box; align-items: center; margin: 12px calc(50% - 50vw) 0; padding: 0 16px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; background: var(--bg); border: solid var(--rule); border-width: 1px 0; }
+    nav.tabs::-webkit-scrollbar { display: none; }
+    nav.tabs a { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--rule); border-radius: 999px; background: var(--card-bg); color: var(--ink); text-decoration: none; font-size: var(--fs-sm); white-space: nowrap; }
+    nav.tabs a.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    nav.tabs .actsep { display: none; }
+  }
   /* Round 157 (the look hand-off's 51): each section on its band, the band the window's width and the content held to the
      page's; a section's title a real h2 at the section size; an act's label in small capitals above its first title. */
   .sband { position: relative; isolation: isolate; padding: var(--pad-section) 0; }
@@ -2104,8 +2139,8 @@
     /* Round 186 (the review hand-off's 71.10 and 71.11): each half of a chip 44 px tall under a finger, the chip itself as
        tall, the value at least 24 px wide; the trail's family and genus take 44 px as an invisible margin. */
     .chip { min-height: var(--tap); }
-    .chip > a { position: relative; display: inline-block; min-width: 24px; text-align: center; }
-    .chip > a::after, .spcrumb .trail a::after, .yougrow1 a::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(calc(100% + 4px), var(--tap)); height: var(--tap); transform: translate(-50%, -50%); }
+    .chip > a, .chip-usda > a { position: relative; display: inline-block; min-width: 24px; text-align: center; }
+    .chip > a::after, .chip-usda > a::after, .spcrumb .trail a::after, .yougrow1 a::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(calc(100% + 4px), var(--tap)); height: var(--tap); transform: translate(-50%, -50%); }
     .spcrumb .trail a, .yougrow1 a { position: relative; } /* the plant numbers in "You grow" too (r81u 5) */
     .yougrow1 a { z-index: 1; } /* round 249: where the line wraps, the growers' chip's area (.hit) reaches up to these; the plant number keeps its own (r81u 5) */
     nav.tabs a { min-height: var(--tap); min-width: var(--tap); justify-content: center; } /* "Names" was 43 px wide (round 247) */
@@ -2155,7 +2190,7 @@
        any paper width; A4's 794 px drew it across the page, about 60% of page one. */
     .spgrid, .rcol { display: block !important; }
     .sindex { display: none !important; }
-    .top.withhero, .spgrid > .top.withhero { display: grid; grid-template-columns: 300px minmax(0, 1fr); grid-template-areas: 'hero card' 'six six' 'cmp cmp'; grid-template-rows: auto auto auto; column-gap: 24px; align-items: start; }
+    .top.withhero, .spgrid > .top.withhero { display: grid; grid-template-columns: 300px minmax(0, 1fr); grid-template-areas: 'hero card' 'stance stance' 'six six' 'cmp cmp'; grid-template-rows: auto auto auto auto; column-gap: 24px; align-items: start; }
     .hero.photo:not(.failed) { margin: 0; }
     .phbox { aspect-ratio: 4 / 3; height: auto; border-radius: var(--r-card); }
     .phpill { display: none; }
@@ -2191,7 +2226,10 @@
   /* Round 269 (UX-5 4.1): the compare row (CompareRow.svelte) under the units, before the brief on a phone. */
   .top > .cmpw { grid-area: cmp; min-width: 0; }
   /* Round 269 (UX-5 4.1): the identity line, small and on one line where it fits, so the six stay on the first screen. */
-  .idcard :global(.ident) { margin: 2px 0 0; font-size: var(--fs-sm); line-height: 1.4; color: var(--ink2); }
+  .idrow { margin: 2px 0 0; font-size: var(--fs-sm); line-height: 1.4; color: var(--ink2); }
+  .idrow :global(.ident) { display: inline; margin: 0; }
+  .idrow .chip-usda { white-space: nowrap; }
+  .idrow .chip-usda a { font-weight: 600; color: var(--ink); }
   /* Round 265 (item 3): the brief's "more", under 700 px only. */
   .briefmore { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
   .briefml { display: none; }
@@ -2203,10 +2241,20 @@
     .briefml:has(.briefmore:focus-visible) { outline: 2px solid var(--focus, currentColor); outline-offset: 2px; }
   }
   /* Round 265 (item 10). */
-  .openall { display: none; }
-  @media (max-width: 700px) {
-    .openall { display: flex; justify-content: flex-end; margin: 0; }
-    .openall button { min-height: 44px; padding: 0 4px; font-size: var(--fs-sm); }
-  }
-  @media print { .openall { display: none !important; } }
+  .crumbrow { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 8px 14px; }
+  .crumbrow .spcrumb { min-width: 0; flex: 1 1 auto; margin: 0; }
+  .viewsw { flex: none; display: inline-flex; border: 1px solid var(--ink); border-radius: var(--r-ctl); overflow: hidden; }
+  .viewsw button { all: unset; box-sizing: border-box; cursor: pointer; min-width: 52px; min-height: 44px; padding: 0 12px; text-align: center; font-size: var(--fs-sm); color: var(--ink); background: var(--card-bg); }
+  .viewsw button:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+  /* Which is on, from the first paint: the device's own word (html[data-view]), not the script's start. */
+  :global(html:not([data-view='full'])) .viewsw .vbrief, :global(html[data-view='full']) .viewsw .vfull { background: var(--ink); color: var(--bg); font-weight: 600; }
+  @media (scripting: none) { .viewsw, .stance button { display: none; } }
+  .stance { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 14px; padding: 12px 14px; border-radius: var(--r-card); background: var(--sunk); font-size: var(--fs-md); line-height: 1.45; }
+  .stance p { margin: 0; flex: 1 1 18rem; min-width: 0; }
+  :global(html[data-stance='seen']) .stance { display: none; }
+  .gcard { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 14px 0; padding: 12px 16px; border: 1px solid var(--rule); border-radius: var(--r-card); background: var(--card-bg); }
+  .gcard > div { flex: 1 1 14rem; min-width: 0; }
+  .gch { margin: 0 0 2px; font-size: var(--fs-lg); font-weight: 600; }
+  .gcard p { margin: 0; font-size: var(--fs-md); color: var(--ink2); }
+  @media print { .viewsw, .stance { display: none !important; } }
 </style>

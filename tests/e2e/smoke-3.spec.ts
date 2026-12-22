@@ -14,6 +14,7 @@ import { addAndWait } from './helpers/added';
 import { servePhotos } from './r62w-shapes';
 
 import { openRow } from './helpers/record';
+import { openSix, closeSix } from './helpers/six';
 smokeSetup();
 
 /* ---------------------------------------------------------------- the round after deploy: search, first screen, related, compare, card, today */
@@ -37,7 +38,8 @@ test('the species page answers in the first screen and relates the species by ge
   // Round 106: the four figures are "Habitat in short"'s; the record low is the Climate section's "How".
   const glance = page.locator('section.hline');
   await expect(glance.locator('dd').first()).toContainText('6.2'); // round 178 (69): the Cold card leads with the mean of the yearly lowest nights (6.18); the cold floor, 6.5, is in its panel
-  await expect(page.locator('#six-cold')).toContainText('6.5 °C');
+  await expect(await openSix(page, 'cold')).toContainText('6.5 °C');
+  await closeSix(page, 'cold');
   await expect(page.locator('[data-fold="s-climate"] details.why .whybody').first()).toContainText('absolute minimum 4.0 °C'); // the figure says what it is (round sixty)
   await expect(glance.locator('dl > div', { has: page.locator('dt', { hasText: /^Rain$/ }) }).locator('dd')).toContainText('72');
   // related: the nearest habitat climate from the index, with the rule beside it
@@ -186,7 +188,8 @@ test('settings: units switch every figure and sentence, survive a reload through
   await expect(glance.locator('dd').first()).toContainText('6.2'); // round 178 (69): the Cold card leads with the mean of the yearly lowest nights (6.18); the cold floor, 6.5, is in its panel
   await page.locator('#year-panel .useg button', { hasText: '°F' }).click(); // round 158: the units in the year's one toolbar
   await expect(glance.locator('dd').first()).toContainText('43.1');
-  await expect(page.locator('#six-cold')).toContainText('43.7 °F');
+  await expect(await openSix(page, 'cold')).toContainText('43.7 °F');
+  await closeSix(page, 'cold');
   await expect(glance.locator('dd').first()).toContainText('°F');
   await expect(page.locator('#year-lines')).not.toContainText('°C');
   await expect(glance.locator('dl > div', { has: page.locator('dt', { hasText: /^Rain$/ }) }).locator('dd')).toContainText('2.8');
@@ -509,8 +512,9 @@ test('the one search box finds a plant by its number, and the cold floor is one 
   await page.locator('.searchbar').press('Enter');
   await expect(page).toHaveURL(new RegExp(`/plants/${year()}-0001$`));
   await page.goto('/species/copiapoa-cinerea');
-  const glance = page.locator('#six-cold'); // round 178 (69): the cold floor is the Cold card's panel's, the card leading with the yearly lows' mean
+  const glance = await openSix(page, 'cold'); // round 178 (69): the cold floor is the Cold card's panel's, the card leading with the yearly lows' mean
   await expect(glance).toContainText('6.5 °C');
+  await closeSix(page, 'cold');
   await expect(page.locator('.cult', { hasText: /^Warmth and air/ }).first().locator('.body')).toContainText('Cold floor: 6.5 °C');
 });
 

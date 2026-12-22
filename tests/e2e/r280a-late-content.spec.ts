@@ -18,6 +18,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { inject, type Row } from './helpers/inject';
 import { ready } from './helpers/smoke';
+import { openSix } from './helpers/six';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -141,9 +142,9 @@ test('r280a 4: "How cold it gets" leads with the lowest night, its year and the 
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   const hard = page.locator('#hardiness');
   const low = hard.locator('#low-night');
-  await expect(low.locator('.tl')).toHaveText('Lowest night');
+  await expect(low.locator('.tl')).toHaveText('Lowest night on record');
   await expect(low.locator('.tv')).toHaveText(/^−?\d+\.\d °[CF]$/);
   await expect(low.locator('.ty')).toHaveText(/^in (19|20)\d\d, of \d+ years$/);
   await expect(hard).not.toContainText('Hottest day in 100');
-  await expect(page.locator('#six-heat')).toContainText('The hottest day in 100');
+  await expect(await openSix(page, 'heat')).toContainText('The hottest day in 100');
 });

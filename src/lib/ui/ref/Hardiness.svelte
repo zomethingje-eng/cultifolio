@@ -49,15 +49,16 @@
           <div class="tiles">
             <!-- Round 280 (the owner's note of 15 December): "How cold it gets" leads with the lowest night of the series, its year
                  and the years read; the hottest day in 100 is heat, and is in the Heat panel above, where it was also. -->
-            {#if yl}<div class="htile" id="low-night"><div class="tl">Lowest night</div><div class="tv">{minus(t(yl.low.c)).replace(UNIT_SPACE, ' ')}</div><div class="ty">in {yl.low.year}, of {yl.n} years</div></div>{/if}
-            <!-- Round 270 (UX-5 4.3): four figures: the lowest night, the cold floor, the zone and band, frost. UX-5's fourth, the
-                 hottest day in 100, stays in the Heat panel (the owner's note of 15 December, above). -->
-            {#if extremes.minP01 != null}<div class="htile" id="cold-floor"><div class="tl">Cold floor</div><div class="tv">{minus(t(extremes.minP01)).replace(UNIT_SPACE, ' ')}</div><div class="ty">1 night in 100 is colder</div></div>{/if}
+            {#if yl}<div class="htile" id="low-night"><div class="tl">Lowest night on record</div><div class="tv">{minus(t(yl.low.c)).replace(UNIT_SPACE, ' ')}</div><div class="ty">in {yl.low.year}, of {yl.n} years</div></div>{/if}
+            <!-- Round 358 (Design, 22 December): the three cold figures in the order of cold, lowest first, the middle one under
+                 the name the cold card gives it; then the zone and band, and frost. -->
+            {#if yl}<div class="htile" id="mean-low"><div class="tl">Average coldest night of the year</div><div class="tv">{minus(t(yl.mean)).replace(UNIT_SPACE, ' ')}</div><div class="ty">the average of each year&rsquo;s lowest, {yl.n} years</div></div>{/if}
+            {#if extremes.minP01 != null}<div class="htile" id="cold-floor"><div class="tl">Cold floor</div><div class="tv">{minus(t(extremes.minP01)).replace(UNIT_SPACE, ' ')}</div><div class="ty">one night in a hundred is colder than this</div></div>{/if}
             {#if h}<div class="htile"><div class="tl">{#if h.usda && u}<Term k="usda">USDA zone</Term> ·{' '}{/if}<Term k="rhs">RHS band</Term></div><div class="tv">{#if h.usda && u}{u.zone} ·{' '}{/if}{h.rhs.band}</div><div class="ty" id="rhs-night">{yl && lowY != null && yl.low.year === lowY ? 'from the lowest night' : `from one night, ${minus(t(h.rhs.lowC))}${lowY != null ? `, in ${lowY}` : ''}`}</div></div>{/if}
             <div class="htile"><div class="tl">Frost</div><div class="tv small">{frostWording(extremes)}</div></div>
           </div>
         {/if}
-        {#if h}<p class="lead" id="hard-habitat">Both are the habitat&rsquo;s, worked out from where it grows wild: neither is a tested hardiness of the plant.</p>
+        {#if h}<p class="lead" id="hard-habitat">These describe the place, not a tested limit for the plant. The zone and the band are the habitat&rsquo;s too, worked out from where it grows wild.</p>
           <p class="lead" id="record-low">The lowest night was {minus(t(h.rhs.lowC))}{lowY != null ? `, in ${lowY}` : ''}{nextLow ? `; the next lowest ${minus(t(nextLow.c))}, in ${nextLow.year}` : ''}. The RHS band rests on that one night of a coarse weather model. The USDA zone rests on the mean of every year&rsquo;s lowest.{#if extremes}{' '}The cold floor, 1 night in 100 colder, is {minus(t(extremes.minP01))}.{/if}</p>{:else}<p class="note">Not worked out for this page yet: its record was written before the hardiness figures were.</p>{/if}
         {#if extremes && extremes.lapseAppliedM != null && Math.abs(extremes.lapseAppliedM) > BIG_LAPSE_M}<p class="note" id="lapse-big">The typical cell lies {heightWords(extremes.lapseAppliedM)} {extremes.lapseAppliedM > 0 ? 'above' : 'below'} NASA POWER's cell, so these figures are corrected {degWords(extremes.lapseAppliedM)} {extremes.lapseAppliedM > 0 ? 'colder' : 'warmer'}. At mountain stations, corrections this large missed by several degrees, most often too cold on summits. <a href="/about/how#stations">The stations</a></p>{/if}
         {#if extremes && ((snowDays && snowDays.p50 > 0) || (freezeThaw && freezeThaw.p50 > 0))}

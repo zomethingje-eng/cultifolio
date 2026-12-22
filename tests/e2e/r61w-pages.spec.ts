@@ -11,6 +11,7 @@ import zlib from 'node:zlib';
 import { inject } from './helpers/inject';
 import { servePhotos } from './r62w-shapes';
 import { textSize } from './helpers/text-size';
+import { openSix, closeSix } from './helpers/six';
 
 // The service worker is not under test here; once it controls a page its fetches pass by `page.route` (flaky in the first
 // deploy's strict run on Windows; round sixty-two).
@@ -141,10 +142,11 @@ test.describe('desktop', () => {
     const g = page.locator('section.hline');
     // Round 114: the six answers, Cold first.
     await expect(g.locator('dt').first()).toHaveText('Cold');
-    await expect(g.locator('#six-cold')).toContainText('1 night in 100 is colder'); // round 156: in the Cold card's panel
+    await expect(await openSix(page, 'cold')).toContainText('1 night in 100 is colder'); // round 358: in the Cold card's sheet
+    await closeSix(page, 'cold');
     await expect(page.locator('.climo desc').first()).toContainText('Warmest months January and February, mean daily high'); // round sixty-two (visitor-words 3)
     await expect(page.locator('[data-fold="s-climate"] details.why .whybody').first()).toContainText('absolute minimum 4.0 °C');
-    await expect(g.locator('dd', { hasText: 'monthly medians added' })).toHaveCount(1); // the Rain card's face says it
+    await expect(g.locator('dd', { hasText: /Rain in (an average year|a year, its months added)/ })).toHaveCount(1); // the Rain card's face says it
     await expect(g.locator('dt', { hasText: /^Light$/ })).toHaveCount(1);
     await expect(g).not.toContainText('in the wild');
     await page.goto('/compare?s=copiapoa-cinerea,copiapoa-humilis');

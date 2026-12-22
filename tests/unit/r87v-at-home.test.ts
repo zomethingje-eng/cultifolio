@@ -26,7 +26,7 @@ describe('the sections rendered', () => {
     expect(t).toContain('USDA zone of the habitat 9b');
     expect(t).toContain('lowest night in each of 43 complete years, 1981–2024: −3.0 °C, or 26.6 °F, each rounded from the exact mean, in zone 9b (25 to 30 °F)');
     expect(t).toContain('the record low falls in RHS’s H3 band (−5 to 1 °C: half-hardy, unheated glasshouse or mild winter;');
-    expect(t).toContain('neither is a tested hardiness of the plant');
+    expect(t).toContain('These describe the place, not a tested limit for the plant.'); // round 358, Design's words; "neither is a tested hardiness of the plant" until then
     // A page whose record has extremes but no hardiness yet: said, never "none".
     expect(text(render(Hardiness, { props: { hardiness: undefined, extremesShown: true, units: 'metric' } as never }).body)).toContain('Not worked out for this page yet');
     expect(render(Hardiness, { props: { hardiness, extremesShown: false, units: 'metric' } as never }).body.replace(/<!--[^]*?-->/g, '').trim()).toBe('');

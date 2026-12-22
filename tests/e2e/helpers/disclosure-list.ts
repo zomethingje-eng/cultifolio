@@ -57,9 +57,9 @@ export const DISCLOSURES: Disclosure[] = [
   // Round 176: the papers OpenAlex classes outside the plant's fields.
   { file: 'src/lib/ui/ref/Literature.svelte', cls: 'lit-other', at: 'species', sel: 'details#lit-other', unreached: "Drawn only on a page whose papers OpenAlex classed outside the plant's fields, which no fixture page holds until the OpenAlex fill asks again; it is a plain details with its count in the summary, as the folds pressed here are." },
   { file: 'src/lib/ui/ref/YearPanel.svelte', cls: 'yfold halves', at: 'species', sel: 'details#year-halves' },
-  // Round 156 (the look hand-off's 50): each of the six answers' panels is opened by its card, a button (tests/e2e/r156b),
-  // and its summary is drawn only until the page's script runs, for a reader without it.
-  ...(['cold', 'heat', 'rain', 'light', 'air', 'ground'] as const).map((k) => ({ file: 'src/lib/ui/ref/HabitatLine.svelte', cls: `sixpanel m-${k}`, at: 'species', sel: `details#six-${k}`, unreached: "Opened by its card's button, which tests/e2e/r156b-first-screen.spec.ts presses: the summary is a reader's way in only while the page's script has not run, and is not drawn once it has." })),
+  // Round 358: where each of the six figures comes from, one details each, drawn only until the page's script runs; once it
+  // has, the figure's button opens the same words in a sheet (tests/e2e/r156b 5). Rounds 156 to 357: a panel under the row.
+  { file: 'src/lib/ui/ref/HabitatLine.svelte', cls: 'sixpanel m-{k}', at: 'species', sel: 'details#six-cold', unreached: "Drawn only while the page's script has not run, for a reader without it (tests/e2e/r214b-before-start.spec.ts presses its summary); once it has, the figure's button opens a sheet, which tests/e2e/r156b-first-screen.spec.ts presses." },
   // Round 106: the climate class and the Walter–Lieth diagram, folded under the chart.
   { file: 'src/routes/species/[slug]/+page.svelte', cls: 'figures', at: 'species', sel: 'details#climate-class-fold' },
   { file: 'src/routes/species/[slug]/+page.svelte', cls: 'why', at: 'species', sel: 'details.why:not(.howmade) >> nth=0' },

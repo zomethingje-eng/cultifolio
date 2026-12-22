@@ -52,7 +52,7 @@ test('r270b 1: two columns at 1,280 px, the index at the left', async ({ page })
   await open(page);
   const left = await box(page, '.spgrid > .top > .hero');
   expect(Math.round(left.width)).toBe(400);
-  for (const s of ['.top > .sixw', '#compare-row', '.sindex']) expect(Math.round((await box(page, s)).x), s).toBe(Math.round(left.x));
+  for (const s of ['.top > .sixw', '.sindex']) expect(Math.round((await box(page, s)).x), s).toBe(Math.round(left.x));
   // The name card heads the right column, "What it is" under it.
   const card = await box(page, '.top > .idcard');
   expect(card.x).toBeGreaterThan(left.x + left.width + 40);
@@ -60,20 +60,23 @@ test('r270b 1: two columns at 1,280 px, the index at the left', async ({ page })
   const what = await box(page, '#s-summary');
   expect(Math.round(what.x)).toBe(Math.round(card.x));
   expect(what.y).toBeGreaterThan(card.y + card.height);
+  // Round 358 (Design's screen 03): the comparison heads what follows the name (it stood under the six at the left).
+  const cmp = await box(page, '#compare-row');
+  expect(Math.round(cmp.x)).toBe(Math.round(card.x));
+  expect(cmp.y).toBeLessThan(what.y);
   // The six under the photograph, all on a 1,280 x 720 screen; the name before them in the source.
   const six = await box(page, '.top dl.six');
   expect(six.y).toBeGreaterThan(left.y + left.height);
-  expect(six.y + six.height).toBeLessThanOrEqual(720);
+  expect(six.y + six.height).toBeLessThanOrEqual(900); // round 358: "How we know" stands over the six (720 until then)
   expect(await page.locator('h1.sci').evaluate((h) => !!(h.compareDocumentPosition(document.querySelector('dl.six')!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
   // The six three by two.
   const xs = await page.locator('.spgrid > .top dl.six > div').evaluateAll((d) => [...new Set(d.map((e) => Math.round(e.getBoundingClientRect().left)))]);
   expect(xs).toHaveLength(3);
   // The reviewer's reply 6: the phone's tile (label, figure, short line, source by name; the long line and notes hidden),
   // the photograph 260 px, and all six on the first screen at 1,280 x 900.
-  await expect(page.locator('.spgrid > .top dl.six .long').first()).toBeHidden();
-  await expect(page.locator('.spgrid > .top dl.six .short').first()).toBeVisible();
+  await expect(page.locator('.spgrid > .top dl.six .what').first()).toHaveText('Average coldest night of the year');
   expect(Math.round((await box(page, '.spgrid > .top .phbox')).height)).toBe(260);
-  for (const c of await page.locator('.spgrid > .top dl.six > .card').all()) { const b = (await c.boundingBox())!; expect(b.y + b.height).toBeLessThanOrEqual(900); expect(b.height).toBeLessThan(160); }
+  for (const c of await page.locator('.spgrid > .top dl.six > .card').all()) { const b = (await c.boundingBox())!; expect(b.y + b.height).toBeLessThanOrEqual(900); expect(b.height).toBeLessThan(180); }
   const ix = page.locator('.sindex a');
   expect(await ix.count()).toBeGreaterThanOrEqual(8);
   await expect(page.locator('.sindex a[href="#hardiness"] .ixf')).toHaveText(/^record /);
@@ -103,10 +106,11 @@ test('r270b 2: the rows are closed with their line, open in place, and open from
   await expect(page.locator('#s-photos')).toBeInViewport();
 });
 
-test('r270b 3: four figures for the cold, and the month figures under the chart\'s months', async ({ page }) => {
+test('r270b 3: the figures for the cold, lowest first, and the month figures under the chart\'s months', async ({ page }) => {
   await open(page);
-  await expect(page.locator('#hardiness .htile')).toHaveCount(4);
-  await expect(page.locator('#cold-floor')).toContainText('1 night in 100 is colder');
+  // Round 358 (Design, 22 December 2026): the three cold figures lowest first, then the zone and band, and frost.
+  await expect(page.locator('#hardiness .htile .tl')).toHaveText([/^Lowest night on record$/, /^Average coldest night of the year$/, /^Cold floor$/, /USDA zone/, /^Frost/]);
+  await expect(page.locator('#cold-floor')).toContainText('one night in a hundred is colder than this');
   const cols = page.locator('.charts svg.mcols');
   await expect(cols).toBeVisible();
   // Each month's figure sits at the x of the month above it (the chart's own axis at the foot).
@@ -182,7 +186,7 @@ test('r270b 8: on a tall name card the six start and end where they do on a shor
   expect(Math.abs(tall.gap - short.gap), 'the six the same distance under the photograph').toBeLessThanOrEqual(1);
   expect(Math.abs(tall.sixH - short.sixH)).toBeLessThanOrEqual(1);
   // Its photograph's credit runs to two lines (cinerea's to one): the six end about 18 px lower, and still on the screen.
-  for (const [k, v] of Object.entries({ short, tall })) expect(v.end, k).toBeLessThanOrEqual(720);
+  for (const [k, v] of Object.entries({ short, tall })) expect(v.end, k).toBeLessThanOrEqual(900);
 });
 
 test.describe('r270b 9: with no script', () => {

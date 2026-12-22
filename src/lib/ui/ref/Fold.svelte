@@ -137,11 +137,11 @@
     /* Item 5: an open section's heading stays under the top bar while the reader is in it, with Close at its end; the
        band's colour reaches both edges of the screen behind it. */
     .sfold {
-      scroll-margin-top: var(--bar-h, 53px);
+      scroll-margin-top: calc(var(--bar-h, 53px) + var(--chips-h, 0px));
     }
     .sfold:not(.opener)[open] > summary {
       position: sticky;
-      top: var(--bar-h, 53px);
+      top: calc(var(--bar-h, 53px) + var(--chips-h, 0px)); /* round 358: under the section chips */
       z-index: 5;
       background: var(--bandc, var(--bg));
       box-shadow: 0 0 0 100vmax var(--bandc, var(--bg));

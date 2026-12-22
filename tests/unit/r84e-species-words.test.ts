@@ -135,12 +135,12 @@ describe('3. the phone\'s line (the glance grid, Glance.svelte, gone in round 10
     const { render } = await import('svelte/server');
     const { default: HabitatLine } = await import('$lib/ui/ref/HabitatLine.svelte');
     const text = render(HabitatLine, { props: { months, year, units: 'metric', annualRain: { p50: 157.5 }, readerLat: 40, few: { records: 3, cells: 3 } } }).body.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-    // Round 156: each card's face, then its second and third lines in its panel.
-    expect(text).toContain("Cold 6.8 °C the coldest month's mean nightly low, not a floor");
-    expect(text).toContain('Rain 158 mm a year, median across the range');
+    // Round 156: each card's face, then its second and third lines in its panel. Round 358: each face in one line of plain words.
+    expect(text).toContain('Cold 6.8 °C Average nightly low in the coldest month');
+    expect(text).toContain('Rain 158 mm Rain in an average year');
     expect(text).toContain('Wet winters, Nov–Feb, your months; 7 months under 5 mm.');
-    expect(text).toContain('Light 20–57 DLI lowest to highest month, under open sky');
-    expect(text).toMatch(/under open sky lowest to highest month CHELSA/);
+    expect(text).toContain('Light 20–57 DLI Daily light under open sky');
+    expect(text).toContain('darkest to brightest month · CHELSA');
     for (const k of ['Heat', 'Air', 'Ground']) expect(text).toContain(` ${k} `);
     expect(text).toContain('From 3 records');
   });

@@ -163,7 +163,7 @@ describe('8. the phone\'s line, one word, the rain bar (P4, B4, A16g, W12)', () 
     const { render } = await import('svelte/server');
     const HabitatLine = (await import('$lib/ui/ref/HabitatLine.svelte')).default;
     const { trustHtml } = await import('$lib/ui/ref/trust-words');
-    const trust = trustHtml({ records: 3, cells: 3, wild: true, few: true, coarse: null, spot: null, ground: 'none' });
+    const trust = trustHtml({ records: 3, cells: 3, wild: true, few: true, coarse: null });
     const body = render(HabitatLine, { props: { months, units: 'metric', few: { records: 3, cells: 3 }, fewHref: '#few-records', records: 3, cells: 3, trust } as never }).body;
     expect(body).toMatch(/<a class="few[^"]*" href="#few-records" id="few-records-line">3 wild records<\/a>/); // round 269: the trust line's count (round 256 to 268: "from 3 records")
     // Round 156: "Figures ›" left the head; each card's panel links to the section with its working.

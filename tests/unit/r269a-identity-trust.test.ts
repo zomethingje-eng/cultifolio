@@ -40,23 +40,21 @@ describe('r269a 1: the identity line', () => {
 });
 
 describe('r269a 2: the trust line', () => {
-  const base = { records: 521, cells: 202, wild: true, few: false, coarse: null, spot: { years: 44 }, ground: 'range' as const };
-  it('the cold figure at the typical spot; the others across the cells; the fixed sentence', () => {
-    expect(trustText(base)).toBe('From 521 wild records in 202 grid cells. The cold figure is at one typical spot, over 44 years. The others are taken across the cells. Fog, dew and shade are not measured.');
+  // Round 358: the records and years stand over the figures and each figure's places in its sheet (r358a); the line keeps
+  // what is not measured and the way to the page's note on its records. Rounds 269 to 357 said each figure's places here.
+  const base = { records: 521, cells: 202, wild: true, few: false, coarse: null };
+  it('records enough and placed well: the fixed sentence alone', () => {
+    expect(trustText(base)).toBe('Fog, dew and shade are not measured.');
   });
-  it('no cold floor: every figure across the cells; the ground at the typical cell where there is no range', () => {
-    expect(trustText({ ...base, spot: null })).toBe('From 521 wild records in 202 grid cells. Each figure is taken across the cells. Fog, dew and shade are not measured.');
-    expect(trustText({ ...base, ground: 'cell' })).toContain('The others are taken across the cells, the ground at the typical cell.');
-    expect(trustText({ ...base, spot: { years: null } })).toContain('The cold figure is at one typical spot. The others');
-  });
-  it('"wild records" only where tested against a range; few records and 30 km link their notes', () => {
-    expect(trustText({ ...base, wild: false })).toMatch(/^From 521 records in 202 grid cells\./);
-    expect(trustText({ ...base, records: 1, cells: 1 })).toMatch(/^From 1 wild record in 1 grid cell\./);
-    const few = trustHtml({ ...base, records: 7, cells: 3, few: true });
-    expect(few).toContain('<a class="few" href="#few-records" id="few-records-line">7 wild records</a>');
-    const coarse = trustHtml({ ...base, coarse: { km: 30 }, spot: null });
-    expect(coarse).toContain('<a class="few" href="#coarse-records" id="coarse-line">placed only to within 30 km</a>, in 202 areas.');
-    expect(trustText({ ...base, coarse: { km: 30 }, spot: null })).toContain('Each figure is taken across the areas.');
+  it('few records, or placed to 30 km: the count or the phrase links its note; "wild" only where tested against a range', () => {
+    const few = { ...base, records: 7, cells: 3, few: true };
+    expect(trustText(few)).toBe('From 7 wild records in 3 grid cells. Fog, dew and shade are not measured.');
+    expect(trustText({ ...few, wild: false })).toMatch(/^From 7 records in 3 grid cells\./);
+    expect(trustText({ ...few, records: 1, cells: 1 })).toMatch(/^From 1 wild record in 1 grid cell\./);
+    expect(trustHtml(few)).toContain('<a class="few" href="#few-records" id="few-records-line">7 wild records</a>');
+    const coarse = { ...base, coarse: { km: 30 } };
+    expect(trustText(coarse)).toBe('521 wild records placed only to within 30\u00a0km, in 202 areas. Fog, dew and shade are not measured.');
+    expect(trustHtml(coarse)).toContain('<a class="few" href="#coarse-records" id="coarse-line">placed only to within 30\u00a0km</a>, in 202 areas.');
   });
   it('no counts: the fixed sentence alone', () => {
     expect(trustText({ ...base, records: null, cells: null })).toBe('Fog, dew and shade are not measured.');
