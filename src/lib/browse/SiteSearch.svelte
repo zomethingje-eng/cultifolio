@@ -170,7 +170,7 @@
       { id: `${id}-regions`, group: 'all' as const, label: 'Browse plants by place', href: '/region' }
     ] : [];
     if (placed || noPlace) return [...mine, ...b, { id: `${id}-all`, group: 'all', label: placed ? 'Every place this names, on a page' : `Search for “${typed}”`, href: resultsHref(typed) }, ...(noPlace ? [{ id: `${id}-regions`, group: 'all' as const, label: 'Browse plants by place', href: '/region' }] : [])];
-    return [...mine, ...lead, ...b, ...sp, { id: `${id}-all`, group: 'all', label: kept ? `Your plants matching “${typed}”` : `Every species matching “${typed}”`, href: kept ? `/plants?q=${encodeURIComponent(typed)}` : resultsHref(typed) }, ...none];
+    return [...mine, ...lead, ...b, ...sp, { id: `${id}-all`, group: 'all', label: kept ? `Your plants matching “${typed}”` : none.length ? `Search for “${typed}”` : `Every species matching “${typed}”`, href: kept ? `/plants?q=${encodeURIComponent(typed)}` : resultsHref(typed) }, ...none];
   });
   /** The first row the arrows reach: a full species name typed, else the first row. */
   const firstPick = $derived.by(() => { const e = options.findIndex((o) => o.exact); return e >= 0 ? e : options.length ? 0 : -1; });

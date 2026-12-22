@@ -102,7 +102,7 @@
       {:else if a.held}
         <p class="note" id="search-held">No name in the reference is spelt “{data.q}”. It has {fmt(a.held.n)} species of <i>{a.held.genus}</i>: <a href="/genus/{a.held.slug}">{a.held.n === 1 ? 'that one' : 'all of them'}</a>. The reference lists species (<a href="/about/how#list">which ones</a>), so a cultivar or a trade name has no page of its own. You can still <a href={addHref} onclick={(e) => addLeavesExample(e, addHref)}>add it as a plant</a>. Its record works without a species page.</p>
       {:else if !a.narrow}
-        <p class="note" id="search-none">No name in the reference matches “{data.q}”. {READS} {NONE_NEAR} It has a fixed list of species (<a href="/about/how#list">which ones</a>), so a plant you grow may not be on it. Its record works without a species page.</p>
+        <p class="note" id="search-none">No name in the reference matches “{data.q}”. {READS} {NONE_NEAR} The reference has a fixed list of species (<a href="/about/how#list">which ones</a>), so a plant you grow may not be on it. Its record works without a species page.</p>
         <p class="ways" id="search-ways"><a class="btn pri" href={addHref} onclick={(e) => addLeavesExample(e, addHref)}>Add “{data.q}” to my plants anyway</a> <a class="btn" href="/region">Browse plants by place</a></p>
       {/if}
     </section>

@@ -62,6 +62,7 @@ test('r365b 3: nothing matches: two ways on; a near genus is the nearest name', 
   await expect(page.locator('#search-none')).toContainText('No name in the reference matches “zzyzx plant”.');
   await expect(page.locator('#search-ways a')).toHaveText(['Add “zzyzx plant” to my plants anyway', 'Browse plants by place']);
   await page.locator('#search-again').fill('zzyzx plant');
+  await expect(page.locator('#search-again-all')).toContainText('Search for “zzyzx plant”'); // not "Every species matching", where none does
   await expect(page.locator('#search-again-add')).toHaveAttribute('href', '/plants/new?species=zzyzx%20plant');
   await expect(page.locator('#search-again-regions')).toHaveAttribute('href', '/region');
   await page.goto('/search?q=copiopoa'); await ready(page);
