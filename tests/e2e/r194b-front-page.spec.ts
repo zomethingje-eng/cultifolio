@@ -51,17 +51,15 @@ test('r194b 1: the pitch, the doors with their views\' counts, the kicker and th
   await expect(page.locator('.count').first()).toHaveText(`${n} species`);
 });
 
-test('r194b 3: the order down the page, the starters one a day from each door, Changed lately at the foot', async ({ page }) => {
+test('r194b 3: the order down the page, the last change at the foot', async ({ page }) => {
   await page.goto('/'); await ready(page);
   // Round 360: the first visit's order (r360b holds the whole of it); what it replaced stands at the foot, in its old order.
   // r194b 2 (the lead species' six cards on the front page) went with the cards: today's plant shows three (r360b 2).
-  const order = await page.evaluate(() => ['#front-today', '#front-proof', '#front-do', '#front-growers', '#front-how', '#front-plants', 'section.browselate.front', '#front-doors', 'section.featured', 'section.latefoot'].map((s) => { const e = document.querySelector(s); return e ? e.getBoundingClientRect().top + scrollY : -1; }));
+  const order = await page.evaluate(() => ['#front-today', '#front-proof', '#front-do', '#front-growers', '#front-how', '#front-plants', 'section.browselate.front', '#front-doors', '#front-last'].map((s) => { const e = document.querySelector(s); return e ? e.getBoundingClientRect().top + scrollY : -1; }));
   expect(order.every((y) => y >= 0)).toBe(true);
   expect([...order].sort((a, b) => a - b)).toEqual(order);
-  // One door on this corpus, so one tile: its one species with a photograph.
-  await expect(page.locator('section.featured h2')).toHaveText('A few to start with');
-  await expect(page.locator('section.featured .ftile')).toHaveCount(1);
-  await expect(page.locator('section.featured .ftile').first()).toHaveAttribute('href', '/species/copiapoa-cinerea');
+  // Round 363 (Design's reply 2): "A few to start with" is gone from the front page.
+  await expect(page.locator('section.featured')).toHaveCount(0);
   // The Browse table in plain words (72.17).
   await expect(page.locator('table.browse tr a')).toHaveText(['By country or region', 'By family', 'By genus', 'Recorded in cultivation (iNaturalist)', 'Ready-made views']);
   await expect(page.locator('section.browselate.front .lateline')).toHaveCount(0);

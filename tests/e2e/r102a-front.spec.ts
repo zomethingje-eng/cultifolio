@@ -52,8 +52,8 @@ test('r102a 2: the counts are the index\'s, and the strip shows six at most', as
   await expect(page.locator('#search')).toHaveAttribute('placeholder', `Search ${total} species`);
   await expect(page.locator('.browselate.front .latemore a').first()).toHaveText(`All ${total} species`);
   expect(await page.locator('section.featured .ftile').count()).toBeLessThanOrEqual(6);
-  // "Changed lately" is one reader's sentence a round, three rounds (at the foot since round 194, 72.17).
-  expect(await page.locator('.latefoot .lateline').count()).toBe(3);
+  // What changed lately is one dated line at the foot (three readers' sentences until round 363).
+  await expect(page.locator('#front-last')).toHaveText(/^Last changed \d{1,2} [A-Z][a-z]+ \d{4} · Changes$/);
 });
 
 test('r102a 3: each example under the search lands on a page that answers', async ({ page, request }) => {

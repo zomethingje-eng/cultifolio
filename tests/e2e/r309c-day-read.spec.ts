@@ -117,8 +117,9 @@ test('r309c 5: the starters\' photographs are decorative, and a credit drawn is 
   // and a tile whose photograph fails draws its placeholder, with no address to read).
   const img = png240();
   await page.route((u) => u.hostname.startsWith('img.'), (r) => r.fulfill({ status: 200, contentType: 'image/png', body: img }));
-  await page.goto('/'); await ready(page);
-  const strip = page.locator('section.featured', { has: page.getByRole('heading', { name: 'A few to start with' }) });
+  // Round 363: the catalogue's strip, the front page's own tiles being gone.
+  await page.goto('/?by=genus'); await ready(page);
+  const strip = page.locator('section.featured').first();
   const tiles = strip.locator('a.ftile');
   expect(await tiles.count()).toBeGreaterThan(0);
   for (const alt of await tiles.locator('img').evaluateAll((im) => im.map((i) => i.getAttribute('alt')))) expect(alt).toBe('');

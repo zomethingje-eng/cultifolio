@@ -102,7 +102,7 @@ export const load: PageServerLoad = async ({ platform, fetch, setHeaders, url, c
   // rows, from the same index). A family the index does not hold counts none; a door with none is not drawn.
   const famRows = browsable ? await catalogueRows(platform, fetch, 'family', 'all', c).then((r) => r.cat.rows, () => null) : null;
   const doors = famRows ? DOORS.map((d) => ({ label: d.label, families: [...d.families], n: d.families.reduce((a, f) => a + (famRows.find((r) => r.label === f)?.count ?? 0), 0), href: `/browse?f=${d.families.map(slugify).join(',')}` })).filter((d) => d.n > 0) : [];
-  // "A few to start with" (72.8): one a day from each door, by the rule in $dossier/starters; the strip's six under a
+  // The doors' species (72.8; "A few to start with" until round 363): one a day from each door, by the rule in $dossier/starters; the strip's six under a
   // corpus that holds no starters yet.
   const starters = await startersOfCorpus(c, platform, fetch).catch(() => null);
   // Each tile shows the index's photograph, its species page's lead. Round 309 had each show its page's wild photograph by
@@ -131,17 +131,16 @@ export const load: PageServerLoad = async ({ platform, fetch, setHeaders, url, c
     viewsCount: READY_VIEWS.length, // round 250: the Browse row's count of ready-made views (the list stays off the page's script)
     units: unitsFor(cookies, request),
     featured,
-    starters: startersDay,
     doors,
     lead,
     today,
     examples,
     nights: POWER_YEARS,
     sources: SOURCE_COUNT,
-    // "Changed lately" (round 87) and the readers' lines (round 102), read here: the changelog is 19 kB of script on the
+    // "Changed lately" (round 87) and the day of the last change, read here: the changelog is 19 kB of script on the
     // wire that a visitor's first download no longer carries (round 208).
     lately: changedLately(4),
-    readers: latestReaders(3),
+    last: latestReaders(1)[0]?.date ?? null,
     // `grownUncounted`: the counts were read and the index counts no cultivated observations (said so); with no counts read, not known.
     groups: browsable ? { regions: counts?.regions ?? null, families: counts?.families ?? null, genera: counts?.genera ?? null, grown: counts?.grown ?? null, grownNotCounted: counts?.grown != null ? (counts.grownNotCounted ?? null) : null, grownUncounted: !!counts && counts.grown === null } : null,
     catalogueGroups,

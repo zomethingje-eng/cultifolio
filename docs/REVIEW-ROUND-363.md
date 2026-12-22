@@ -33,3 +33,9 @@ is what they asked for.
 index step on this code goes up before the deploy.
 
 Tests: r363a (browser), and the tests of rounds 127, 210, 221, 272, 333, 358, 359, 360 and 361 brought to the new words.
+
+## Part 2: the foot of the front page
+
+"A few to start with" is gone from the front page, since today's plant and the search's examples do what it did, and what
+changed lately is one dated line. The browse table and a random plant stay. The page is 6,846 px on a 390 px phone (7,453
+before). The doors' species of the day still give the example genus, and /about/how says so.

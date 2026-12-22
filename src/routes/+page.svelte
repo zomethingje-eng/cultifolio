@@ -847,8 +847,6 @@
     return previewOf(plants, collection.locations.length, batches);
   });
   const plantsPreview = $derived(myPreview ?? data.examplePlants ?? null);
-  /** "Changed lately" on the front page: one plain sentence a round, the newest three (round 102). */
-  const readers = $derived(data.readers); // `latestReaders(3)`, read by the server load (round 208)
   const openRow = $derived(data.rows.find((r) => r.id === data.open));
   const rowDesc = $derived(openRow ? `${openRow.label}: ${fmtN(openRow.count)} species in the reference, ${fmtN(openRow.withClimate)} with a habitat climate; every figure sourced.` : '');
   /** Species per page of an opened row (the server's HOME_ITEMS). */
@@ -1324,15 +1322,9 @@
       {#if data.doors.length}<p class="doors" id="front-doors">{#each data.doors as d (d.label)}<a class="door" href={d.href} title={d.families.join(', ')}>{d.label}<span class="vh">{` (${d.families.join(', ')})`}</span> <span class="dn">{fmtN(d.n)}</span></a>{/each}</p>{/if}
       <p class="latemore"><a class="hit" href={has('/browse') ? '/browse' : '/?by=genus'}>All {fmtN(data.total)} species</a>{#if has('/views')}{' · '}<a class="hit" href="/random" data-sveltekit-preload-data="off" data-sveltekit-reload>A species at random</a>{/if}</p>
     </section>
-    {#if data.starters?.length}{@render featured('A few to start with', 6, data.starters)}{:else if data.featured.length}{@render featured('A few to start with', 6)}{/if}
-    <!-- Round 194 (72.17): what changed lately, at the foot, as proof of life. -->
-    {#if readers.length}
-      <section class="latefoot" aria-labelledby="front-late-h">
-          <h2 class="sechead" id="front-late-h">Changed lately</h2>
-          {#each readers as c (c.round)}<div class="lateline"><span class="d">{dayWords(c.date)}</span><span>{c.text}</span></div>{/each}
-          <p class="latemore">{#if has('/changes')}<a class="hit" href="/changes">Every change, round by round</a>{:else}<a href="https://github.com/zomethingje-eng/cultifolio/tree/main/docs">Every change, round by round</a>{/if}</p>
-      </section>
-    {/if}
+    <!-- Round 363 (Design's reply 2, on the owner's yes): what changed lately is one dated line; "A few to start with" is
+         gone, since today's plant and the search's examples do what it did. -->
+    {#if data.last}<p class="latefoot small" id="front-last">Last changed {dayWords(data.last)} · <a class="hit" href={has('/changes') ? '/changes' : 'https://github.com/zomethingje-eng/cultifolio/tree/main/docs'}>Changes</a></p>{/if}
   {/if}
 
   {#if !searchMode && !front && data.letters.length > 1}
@@ -1652,8 +1644,7 @@
   .searchlab { display: block; margin: 0 0 4px; font-size: var(--fs-sm); color: var(--mut); }
   .searchlab .slim { display: none; }
   .browselate.front .doors { margin: 14px 0 0; }
-  .latefoot { padding: 24px 0; border-top: 1px solid var(--rule); max-width: 46rem; }
-  .latefoot h2 { margin: 0 0 8px; }
+  .latefoot { margin: 20px 0 0; }
   @media (max-width: 640px) {
     .searchlab { font-size: var(--fs-xs); }
     .searchlab .wide { display: none; }

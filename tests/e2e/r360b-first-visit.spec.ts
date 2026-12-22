@@ -71,7 +71,7 @@ test('r360b 2: today\'s plant says what its own page\'s record says @phone', asy
 
 test('r360b 3: the order down the page, and the jump links @phone-only', async ({ page }) => {
   await page.goto('/'); await ready(page);
-  const tops = await page.evaluate(() => ['#front-h', '#search', '.tries', '#front-proof', '#front-today', '#front-say-h', '#front-do', '#front-growers', '#front-how', '.steps', '.beyond', '#front-plants', '#front-browse-h', 'section.featured', '.latefoot'].map((s) => Math.round(document.querySelector(s)!.getBoundingClientRect().top + scrollY)));
+  const tops = await page.evaluate(() => ['#front-h', '#search', '.tries', '#front-proof', '#front-today', '#front-say-h', '#front-do', '#front-growers', '#front-how', '.steps', '.beyond', '#front-plants', '#front-browse-h', '#front-last'].map((s) => Math.round(document.querySelector(s)!.getBoundingClientRect().top + scrollY)));
   expect([...tops].sort((a, b) => a - b)).toEqual(tops);
   const jumps = page.locator('nav.jump a');
   await expect(jumps).toHaveText(['What you can do', 'The evidence', 'An example']);
