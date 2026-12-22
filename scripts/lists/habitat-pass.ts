@@ -10,6 +10,8 @@ import { downloadDay } from '../../src/lib/dossier/bulk';
 import { columnMap, pick, pagesOf, pageMap, rowsOf, NOTES_HEADER, WITHHELD_HEADER, type PageKeys, type PageMap, type Why } from '../../src/lib/dossier/habitat-records';
 import { parseExtraKeys, withKeysUnder } from '../../src/lib/dossier/extra-keys';
 import { lines } from './zip-member';
+import type { ListEntry } from '../select-species-lib';
+import type { ExtraKey } from '../../src/lib/dossier/extra-keys';
 import type { Readable } from 'node:stream';
 
 export interface PassCounts { lines: number; bytes: number; records: number; notes: number; withheld: number; kept: number; why: Record<Why, number> }
@@ -26,6 +28,20 @@ export function readPages(dir: string): PageKeys[] {
     const d = JSON.parse(text) as { ids?: { gbif?: number }; occurrences?: { keys?: PageKeys['keys'] } };
     return { page: e.key, gbif: d.ids?.gbif ?? e.gbif ?? null, keys: d.occurrences?.keys ?? [] };
   });
+}
+
+/**
+ * The pages of every species the site has or has queued (round 357; `everySpecies`), with the keys the build's own key
+ * files give each (`readKeyLines`): a pass over a download asked for them all reads the notes of a species still queued
+ * too, and those of a key given to a page since it was built. Joined to `readPages`' in one map (`pageMap`), a page twice.
+ */
+export function queuedPages(list: readonly ListEntry[], keyLines: readonly ExtraKey[]): PageKeys[] {
+  const byPage = new Map<string, ExtraKey[]>();
+  for (const k of keyLines) { const at = k.pageId ?? String(k.page); byPage.set(at, [...(byPage.get(at) ?? []), k]); }
+  return list.map((e) => ({
+    page: e.pageId, gbif: e.gbifKey,
+    keys: [...(byPage.get(e.pageId) ?? []), ...(e.gbifKey != null ? byPage.get(String(e.gbifKey)) ?? [] : [])].map((k) => ({ key: k.key, ...(k.except?.length ? { left: { keys: k.except } } : {}) }))
+  }));
 }
 
 /** The keys that come with a key read from another page's species, as the build reads them (`withKeysUnder` of the infra list). */

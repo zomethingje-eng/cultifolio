@@ -7,6 +7,7 @@
  *   npx tsx scripts/dev/habitat-leave-out-count.ts --merge dwca,sql --out <dir>
  *
  * Reads the records zip, the corpus's pages (--pages, static/s/v3) and the word list (--version, 1.4); writes only under
+ * --every (round 357) reads the species still queued as well.
  * --out, which must be outside bulk\ and static\s: count-<tag>.json (the counts and the source), pages-<tag>.tsv (every page
  * with a wild record: wild, with coordinates, taken, taken with coordinates, the two shares), terms-<tag>.tsv, samples-<tag>.tsv
  * (200 taken records for the hand check, drawn evenly) and count-<tag>.done. --merge adds two tags' files into one
@@ -15,7 +16,9 @@
 import { mkdirSync, readFileSync, writeFileSync, existsSync, createWriteStream } from 'node:fs';
 import { resolve, sep } from 'node:path';
 import { memberStream } from '../lists/zip-member';
-import { readPages, readUnder, pageMap, sourceOf } from '../lists/habitat-pass';
+import { readPages, readUnder, pageMap, queuedPages, sourceOf } from '../lists/habitat-pass';
+import { readKeyLines } from '../read-keys';
+import { everySpecies, ADDED_FILE, SECOND_FILE } from '../select-species-lib';
 import { matcherOf } from '../../src/lib/dossier/habitat-words';
 import { countPass, mergeCounts, pageShares, summary, VERDICTS, TAKEN_HEADER, type LeaveOutCounts, type PageCount, type Verdict, type VerdictOf } from '../lists/habitat-leave-out';
 import { rangeTest } from '../../src/lib/dossier/build';
@@ -73,12 +76,15 @@ const listDir = opt('--list-dir', 'scripts/lists/habitat-words')!;
 const pagesDir = opt('--pages', 'static/s/v3')!;
 
 const t0 = Date.now();
-const pages = readPages(pagesDir);
+// Round 357: --every reads the notes of every species queued too, whose pages the next days build from the same download.
+const text = (f: string) => (existsSync(f) ? readFileSync(f, 'utf8') : null);
+const every = args.includes('--every') ? everySpecies(readFileSync('scripts/species-list.txt', 'utf8'), text(ADDED_FILE), text('scripts/species-queue.txt'), text(SECOND_FILE)) : [];
+const pages = [...readPages(pagesDir), ...queuedPages(every, readKeyLines())];
 const map = pageMap(pages);
 const under = readUnder(opt('--infra', 'scripts/extra-keys-infra.txt')!);
 // Kew's genera for the plant's-name rule, as round 300's pilot reads them: the first word of every page's accepted name.
 const index = JSON.parse(readFileSync(`${pagesDir}/index.json`, 'utf8')) as Array<{ key: string; name: string }>;
-const genera = new Set(index.map((e) => e.name.split(' ')[0]).filter((g) => /^\p{Lu}\p{Ll}+$/u.test(g)));
+const genera = new Set([...index, ...every].map((e) => e.name.split(' ')[0]).filter((g) => /^\p{Lu}\p{Ll}+$/u.test(g)));
 const m = matcherOf(readFileSync(`${listDir}/habitat-words-v${version}.csv`, 'utf8'), readFileSync(`${listDir}/habitat-words-v${version}.json`, 'utf8'), genera);
 // How the build reads a record for a page, as round 300's pilot reads it (build.ts's readRecords' order, the same functions):
 // the page's native range tested on first need, from its own file.
