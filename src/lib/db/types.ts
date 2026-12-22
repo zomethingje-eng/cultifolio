@@ -39,6 +39,12 @@ export interface Accession {
   taxonName: string; // as accepted by the backbone, or as typed if unresolved
   taxonKey?: number | null; // GBIF key, when resolved
   nameAsReceived?: string | null;
+  /**
+   * The name the grower uses for it (round 368): the everyday name picked on the add form, or typed there under "Just call
+   * it", or set in Edit. It leads on the grower's own screens, with the botanical name under it; a label, an export and a
+   * report keep the botanical name. Unset on every plant added before, and on one added by its botanical name.
+   */
+  knownAs?: string | null;
   cultivar?: string | null;
   /**
    * species: a wild taxon (taxonName is a binomial, cultivar empty).

@@ -10,6 +10,7 @@
  * A chip the grower leaves out is absent, never present and empty. A missing field reads "not recorded" or "not said"
  * wherever it would show (rule 2). Temperatures in °C. Pure.
  */
+import { ALLOWED, NEVER } from './report-lists';
 
 /**
  * The format's version. 2 since round 161 (the look hand-off's 55 e): a report from the record may carry three whole
@@ -136,12 +137,9 @@ export interface Report {
   licence: typeof LICENCE;
 }
 
-/** The allow-list: the fields a report may hold, and nothing else. /about/how prints it from here (round 141). */
-export const ALLOWED: readonly (keyof Report)[] = ['format', 'draft', 'kind', 'basis', 'subject', 'species', 'written', 'setting', 'hemisphere', 'climate', 'raised', 'since', 'count', 'status', 'light', 'watered', 'waterings', 'dryMonths', 'germination', 'cold', 'flowered', 'fed', 'size', 'form', 'medium', 'mounted', 'water', 'sun', 'cause', 'words', 'photo', 'evidence', 'licence'];
+export { ALLOWED, NEVER };
 /** Round 187: the fields new in format 3; a document of an older format holding one is refused. */
 export const FORMAT_3: readonly (keyof Report)[] = ['waterings', 'dryMonths', 'germination', 'fed', 'size', 'form', 'mounted', 'water', 'sun'];
-/** What is never in a report, said on the preview and on /about/how (rounds 38 and 41). */
-export const NEVER = ['your town or coordinates', 'plant numbers', 'sources and prices', 'your notes', 'your other plants'] as const;
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const isDay = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));

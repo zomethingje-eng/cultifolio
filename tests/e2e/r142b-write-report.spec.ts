@@ -68,6 +68,11 @@ test('r142b 1: a report from a plant\'s record: chips, the first-time sheet, the
   expect(mine.doc.cold).toBeUndefined(); // the chip left out is absent from the document
   await request.post('/api/growers/desk', { headers: { 'x-editor-key': E2E_EDITOR }, data: { op: 'act', act: 'accept', rid: mine.rid } });
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
+  // The page draws three reports; other specs post on this species to the same server, and with more than three this one may
+  // be behind "All N reports" (round 368: "element(s) not found" on a first try, among 1,644 tests).
+  await expect(page.locator('.rcard').first()).toBeVisible();
+  const all = page.locator('#growers-all', { hasText: /^All / });
+  if (!(await page.locator(`#report-${mine.rid}`).count()) && (await all.count())) await all.click();
   await expect(page.locator(`#report-${mine.rid}`)).toContainText('E2E Writer');
 });
 

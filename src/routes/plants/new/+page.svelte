@@ -21,6 +21,7 @@
   import type { Accession, Provenance } from '$lib/db/types';
   import { MOTHER_HOW, MOTHER_HOW_LABEL, kindOf, type MotherHow } from '$lib/db/types';
   import PlantChoice from '$lib/ui/grow/PlantChoice.svelte';
+  import { KNOWN_MAX, knownName } from '$lib/ui/plant-label';
   import { plantLabel } from '$lib/ui/plant-label';
   import { addedWords } from '$lib/ui/added-words';
   import { plantHref } from '$lib/db/links';
@@ -75,7 +76,7 @@
       const mp = moHit[0] as Accession;
       motherAcc = mp.id; motherOpen = true;
       // The mother's name, key and kind, as Propagate takes the parent's: an offset is the plant it came from.
-      name = mp.taxonName; taxonKey = mp.taxonKey ?? null; cultivar = mp.cultivar ?? null; kind = kindOf(mp); parentage = mp.parentage ?? null; nameArmed = true;
+      name = mp.taxonName; known = knownName(mp); taxonKey = mp.taxonKey ?? null; cultivar = mp.cultivar ?? null; kind = kindOf(mp); parentage = mp.parentage ?? null; nameArmed = true;
       locationId = mp.locationId ?? null;
       return;
     }
@@ -118,12 +119,12 @@
   function draftOf(): Omit<Draft, 'form'> {
     // With the place it sits inside, by name and kind (round seventy; triage-69 X2; S-D7a, IND-7).
     const place = carriedPlace(placeTyped ?? (locationId ? collection.location(locationId) : undefined), (id) => collection.location(id));
-    return { place, fields: { name, taxonKey, cultivar, kind, parentage, nameAsReceived, pickReceived, fieldNumber, collector, collected, locality, collLatT, collLonT, collAltT, exChain, clone, provenance, acquired, sourceFrom, price, sourceForm, notes, lastWatered, count, useOwnNumber, ownNumber, moreOpen, motherHow, motherOpen, medium: toFlat(medium), mediumOpen } }; // not the plant it was taken from, which is the example's (round eighty-seven, F4)
+    return { place, fields: { name, known, taxonKey, cultivar, kind, parentage, nameAsReceived, pickReceived, fieldNumber, collector, collected, locality, collLatT, collLonT, collAltT, exChain, clone, provenance, acquired, sourceFrom, price, sourceForm, notes, lastWatered, count, useOwnNumber, ownNumber, moreOpen, motherHow, motherOpen, medium: toFlat(medium), mediumOpen } }; // not the plant it was taken from, which is the example's (round eighty-seven, F4)
   }
   /** A draft carried from the example, field by field, each only as the type it holds; its place is the grower's own of that name, or a new one to make. */
   function applyDraft(d: Draft) {
     const f = d.fields;
-    name = str(f.name, ''); cultivar = typeof f.cultivar === 'string' ? f.cultivar : null; kind = oneOf(f.kind, KINDS, 'species') as NameKind;
+    name = str(f.name, ''); known = typeof f.known === 'string' ? f.known : null; cultivar = typeof f.cultivar === 'string' ? f.cultivar : null; kind = oneOf(f.kind, KINDS, 'species') as NameKind;
     parentage = typeof f.parentage === 'string' ? f.parentage : null; nameAsReceived = str(f.nameAsReceived, ''); pickReceived = typeof f.pickReceived === 'string' ? f.pickReceived : null;
     fieldNumber = str(f.fieldNumber, ''); collector = str(f.collector, ''); collected = str(f.collected, ''); locality = str(f.locality, ''); collLatT = str(f.collLatT, ''); collLonT = str(f.collLonT, ''); collAltT = str(f.collAltT, ''); exChain = str(f.exChain, ''); clone = str(f.clone, ''); provenance = oneOf(f.provenance, PROVENANCES, 'unknown'); acquired = str(f.acquired, acquired);
     sourceFrom = str(f.sourceFrom, ''); price = str(f.price, ''); sourceForm = oneOf(f.sourceForm, FORMS, 'plant'); notes = str(f.notes, '');
@@ -147,6 +148,8 @@
   let mediumKey = $state(0);
   function useLastMedium() { if (prevMedium) { medium = structuredClone($state.snapshot(prevMedium.m)); mediumKey++; } }
   let name = $state('');
+  /** The everyday name it was picked by, or typed under "Just call it": the name kept (round 368). */
+  let known = $state<string | null>(null);
   let taxonKey = $state<number | null>(null);
   let cultivar = $state<string | null>(null);
   let kind = $state<NameKind>('species');
@@ -269,7 +272,7 @@
     // The number is minted for the acquisition year and never reused, so a future date (2099 for 2026) would give the plant a wrong identity for good; refused before anything is checked or written (round twenty-six, 3).
     // And a year before any living collection (1026 for 2026) would mint 1026-0001 for good, the same way (round fifty-two, 4).
     dateMsg = acquired && acquired > localDate() ? `${acquired} is in the future.` : acquired && acquired < '1900-01-01' ? `${acquired} is before 1900; the number would be minted for that year, for good.` : '';
-    if (dateMsg) { document.getElementById('f-date')?.focus(); return; }
+    if (dateMsg) { moreOpen = true; setTimeout(() => document.getElementById('f-date')?.focus(), 0); return; } // under More since round 368
     // Before the acquisition date only when that date was given: the form's default is today, and a grower entering
     // plants they have had for years knows when they last watered them better than when they bought them.
     waterMsg = lastWatered && lastWatered > localDate() ? `${lastWatered} is in the future.` : lastWatered && acquired && acquired !== acquiredDefault && lastWatered < acquired ? `${lastWatered} is before the plant was acquired (${acquired}).` : '';
@@ -321,6 +324,7 @@
         acc: useOwnNumber && ownNumber.trim() ? ownNumber.trim() : undefined,
         taxonName,
         taxonKey,
+        ...(known?.trim() ? { knownAs: known.trim().slice(0, KNOWN_MAX) } : {}),
         cultivar: cultivar ?? p.cultivar ?? null,
         // The picker parses the name on a debounce; the form parses it again here so a quick Add cannot file a hybrid as a species.
         nameKind: p.kind !== 'species' ? p.kind : kind,
@@ -364,7 +368,7 @@
         // Mid-batch the toast offers Undo, not Open: a tap on "Open" left the form and its typed plant behind (round sixty; the grower review, 3).
         const undo = { label: 'Undo', run: () => { void Promise.all(recs.map((r) => collection.remove('accession', r.id))).then(() => toast.show(wanted > 1 ? `Undone: the ${wanted} plants removed; their numbers stay reserved.` : `Undone: ${firstId} removed; its number stays reserved.`)); } };
         toast.show(addedWords({ count: wanted, firstId, waterFailed }), waterFailed ? 12000 : 8000, undo);
-        name = ''; taxonKey = null; cultivar = null; kind = 'species'; parentage = null; nameAsReceived = ''; fieldNumber = ''; collector = ''; collected = ''; locality = ''; collLatT = ''; collLonT = ''; collAltT = ''; clone = ''; notes = ''; price = ''; count = 1; useOwnNumber = false; ownNumber = ''; nameArmed = false;
+        name = ''; known = null; taxonKey = null; cultivar = null; kind = 'species'; parentage = null; nameAsReceived = ''; fieldNumber = ''; collector = ''; collected = ''; locality = ''; collLatT = ''; collLonT = ''; collAltT = ''; clone = ''; notes = ''; price = ''; count = 1; useOwnNumber = false; ownNumber = ''; nameArmed = false;
         setTimeout(() => document.querySelector<HTMLElement>('.picker input')?.focus(), 0);
         return;
       }
@@ -408,21 +412,20 @@
   <div class="cult sheet">
 
   <!-- One hint line under the field; the ways to write a cultivar or a cross are one tap away, not a fourth paragraph (round sixty; the grower review, 18). -->
-  <label class="field"><span id="f-species-lab">Species</span><SpeciesPicker reserve required labelledby="f-species-lab" describedby={nameMsg ? 'f-species-need' : undefined} {linked} addLabel={`Add${countN > 1 ? ` ${countN}` : ''} as typed`} bind:value={name} bind:taxonKey bind:cultivar bind:kind bind:parentage bind:unresolved={nameUnresolved} bind:armed={nameArmed} bind:received={pickReceived} pressing={checking} bind:this={picker} /></label>
+  <label class="field"><span id="f-species-lab">Its name <span class="faint">(everyday or botanical)</span></span><SpeciesPicker callIt bind:known reserve required labelledby="f-species-lab" describedby={nameMsg ? 'f-species-need' : undefined} {linked} addLabel={`Add${countN > 1 ? ` ${countN}` : ''} as typed`} bind:value={name} bind:taxonKey bind:cultivar bind:kind bind:parentage bind:unresolved={nameUnresolved} bind:armed={nameArmed} bind:received={pickReceived} pressing={checking} bind:this={picker} /></label>
   {#if nameMsg}<p class="small bad" id="f-species-need" role="alert">{nameMsg}</p>{/if}
   <details class="namehelp"><summary class="faint">How to write cultivars and hybrids</summary><p class="faint small">A cultivar after its species (<i>Monstera deliciosa</i> 'Thai Constellation'), or after its genus when the species is not known (<i>Echeveria</i> 'Blue Curls'). A hybrid as the cross (<i>Paphiopedilum rothschildianum</i> × <i>philippinense</i>), or the genus and × when the parents are not known (<i>Echeveria</i> × 'Blue Curls').</p><!-- a cultivar under a genus is a cultivar, never a hybrid (round eighty-four; review-w W5) --></details>
   {#if kind === 'hybrid'}
     <label class="field"><span>Parentage <span class="faint">(if known)</span></span><input id="f-parentage" type="text" bind:value={parentage} placeholder="Seed parent × pollen parent" /><span class="faint small">The plant is filed under the genus. Its parents' species pages carry the biology. A hybrid has no habitat of its own, so the climate-derived cultivation rows do not apply to it.</span></label>
   {/if}
 
-  <div class="two">
-    <div class="field"><span>Space</span><LocationPicker bind:value={locationId} id="f-loc" label="Space" lastUsed={lastUsedLoc} bind:typed={placeTyped} start={startPlace} /></div>
-    <label class="field"><span>Acquired</span><input id="f-date" type="date" bind:value={acquired} oninput={() => (dateMsg = '')} aria-invalid={!!dateMsg} aria-describedby={dateMsg ? 'f-date-bad' : undefined} />{#if dateMsg}<span class="bad small" id="f-date-bad">{dateMsg}</span>{/if}</label>
-  </div>
+  <!-- Round 368 (Design's stage 5): the first screen is the name, where it lives and Add; the day it came is under More. -->
+    <div class="field"><span>Where it lives</span><LocationPicker bind:value={locationId} id="f-loc" label="Where it lives" lastUsed={lastUsedLoc} bind:typed={placeTyped} start={startPlace} /></div>
 
-  <!-- The short form is the species, the place and the date: what every plant has. The rest is one tap away, and stays open once opened (round forty-nine, 3; U3). -->
+  <!-- The short form is the name and the place (the day it came is today's until said; round 368). The rest is one tap away, and stays open once opened (round forty-nine, 3; U3). -->
   <details class="moredetails" bind:open={moreOpen}>
-  <summary class="faint">More: name as received, field number, collector, provenance, source, price, last watered, how many, notes</summary>
+  <summary class="faint">More: day acquired, name as received, field number, collector, provenance, source, price, last watered, how many, notes</summary>
+  <label class="field"><span>Acquired</span><input id="f-date" type="date" bind:value={acquired} oninput={() => (dateMsg = '')} aria-invalid={!!dateMsg} aria-describedby={dateMsg ? 'f-date-bad' : undefined} />{#if dateMsg}<span class="bad small" id="f-date-bad">{dateMsg}</span>{/if}</label>
   <div class="two">
     <label class="field"><span>Name as received <span class="faint">(if different)</span></span><input id="f-received" type="text" bind:value={nameAsReceived} placeholder="e.g. Copiapoa cinerea v. albispina" /></label>
     <label class="field"><span>Field number</span><input id="f-field" type="text" autocapitalize="characters" autocorrect="off" spellcheck="false" bind:value={fieldNumber} placeholder="e.g. KK 1462" /></label>

@@ -105,6 +105,7 @@ test('a grower\'s home says what needs them: sowings in the tray and plants with
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
   // acquired seven months ago: the photograph line counts records older than six months, not a plant filed today (round forty-nine, 3)
   const ago = new Date(); ago.setMonth(ago.getMonth() - 7);
+  await page.locator('details.moredetails > summary').click(); // the day it came is under More (round 368)
   await page.fill('#f-date', `${ago.getFullYear()}-${String(ago.getMonth() + 1).padStart(2, '0')}-${String(ago.getDate()).padStart(2, '0')}`);
   await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
   await page.goto('/?view=mine');

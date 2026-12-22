@@ -30,7 +30,7 @@
   import { numberFirst } from '$lib/db/number-order'; // the sort and search (agent L, round sixty-three)
   import PlantName from '$lib/ui/PlantName.svelte';
   import HeldNote from '$lib/ui/HeldNote.svelte';
-  import { placeTail, plantName } from '$lib/ui/plant-label';
+  import { placeTail, plantName, leadName } from '$lib/ui/plant-label';
   // Each by its own path, not the barrel: a barrel import carries every grower component into this page's chunk (round sixty-one; the accessibility review, 3).
   import PlantsMenu from '$lib/ui/grow/PlantsMenu.svelte'; // round sixty, agent F: import, the sample, selection, Wanted and spending
   import WayRows from '$lib/ui/grow/WayRows.svelte';
@@ -179,9 +179,9 @@
     return words.every((w) => hay.includes(w));
   };
   const hayOf = (a: (typeof collection.accessions)[number]) => {
-    return fold(`${a.taxonName} ${a.cultivar ?? ''} ${a.parentage ?? ''} ${a.nameAsReceived ?? ''} ${accNo(a)} ${a.fieldNumber ?? ''} ${a.locality ?? ''} ${a.locationId ? collection.locationName(a.locationId) : ''} ${a.notes ?? ''} ${a.sourceFrom ?? ''} ${a.collector ?? ''} ${a.clone ?? ''} ${Array.isArray(a.exChain) ? a.exChain.join(' ') : ''} ${OWN_KEYS.map((k) => ownValue(a as unknown as Record<string, unknown>, k) ?? '').join(' ')} ${refWords(a)}`); // and the reference entry's family and common names (round 209) // and the grower's own fields (round 207) // the collector, a clone and earlier holders too (round eighty-seven, t1)
+    return fold(`${a.knownAs ?? ''} ${a.taxonName} ${a.cultivar ?? ''} ${a.parentage ?? ''} ${a.nameAsReceived ?? ''} ${accNo(a)} ${a.fieldNumber ?? ''} ${a.locality ?? ''} ${a.locationId ? collection.locationName(a.locationId) : ''} ${a.notes ?? ''} ${a.sourceFrom ?? ''} ${a.collector ?? ''} ${a.clone ?? ''} ${Array.isArray(a.exChain) ? a.exChain.join(' ') : ''} ${OWN_KEYS.map((k) => ownValue(a as unknown as Record<string, unknown>, k) ?? '').join(' ')} ${refWords(a)}`); // and the reference entry's family and common names (round 209) // and the grower's own fields (round 207) // the collector, a clone and earlier holders too (round eighty-seven, t1)
   };
-  const byName = (a: (typeof collection.accessions)[number], b: (typeof collection.accessions)[number]) => a.taxonName.localeCompare(b.taxonName) || (a.cultivar ?? '').localeCompare(b.cultivar ?? '') || accNo(a).localeCompare(accNo(b));
+  const byName = (a: (typeof collection.accessions)[number], b: (typeof collection.accessions)[number]) => leadName(a).localeCompare(leadName(b)) || a.taxonName.localeCompare(b.taxonName) || (a.cultivar ?? '').localeCompare(b.cultivar ?? '') || accNo(a).localeCompare(accNo(b));
   /** Round 207 (85.2): by a field of the grower's own, as text with its numbers read as numbers; a plant with none stated last. */
   const byOwn = (k: OwnKey) => (a: (typeof collection.accessions)[number], b: (typeof collection.accessions)[number]) => { const va = ownValue(a as unknown as Record<string, unknown>, k), vb = ownValue(b as unknown as Record<string, unknown>, k); return (va == null ? 1 : 0) - (vb == null ? 1 : 0) || (va ?? '').localeCompare(vb ?? '', undefined, { numeric: true, sensitivity: 'base' }) || byName(a, b); };
   const sorterOf = (s: Sort) => (s in sorters ? sorters[s as keyof typeof sorters] : (OWN_KEYS as readonly string[]).includes(s) ? byOwn(s as OwnKey) : colSorter(s as ColId, tableCtx, byName));

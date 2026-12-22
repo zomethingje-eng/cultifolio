@@ -30,6 +30,18 @@ export function plantLabel(a: Named): string {
   return n.cultivar ? `${n.sci} ‘${n.cultivar}’` : n.sci;
 }
 
+/** The longest name of the grower's own kept with a plant (round 368). */
+export const KNOWN_MAX = 80;
+/** The name the grower uses for a plant, trimmed, or null where none is set (round 368). */
+export const knownName = (a: { knownAs?: string | null }): string | null => (typeof a.knownAs === 'string' && a.knownAs.trim()) || null;
+/** Whether the botanical name says anything the grower's own does not: not under "Just call it", which files the words typed as both. */
+export const botanicalUnder = (a: Named & { knownAs?: string | null }): boolean => {
+  const k = knownName(a);
+  return !!k && plantLabel(a).trim().toLowerCase() !== k.toLowerCase();
+};
+/** The name a plant leads with on the grower's own screens: theirs, else the botanical name. */
+export const leadName = (a: Named & { knownAs?: string | null }): string => knownName(a) ?? plantLabel(a);
+
 /**
  * The part of a place path that tells two rows apart: its last segment. The list cut "Greenhouse › Bench 1 › Tray A"
  * from the right, so Tray A and Bench 2 both read "Greenhouse › Benc…" (round sixty; the grower review, 8).

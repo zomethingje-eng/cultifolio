@@ -51,13 +51,13 @@ test('r81u a11y 2: a search result is named by its species, not by the thumbnail
   await expect(hit).not.toHaveAccessibleName(/›/);
 });
 
-test('r81u a11y 3: the species field of the batch form and of the add form is named "Species", the hint describing it @phone', async ({ page }) => {
+test('r81u a11y 3: the species field of the batch form is named "Species" and that of the add form by its own label, the hint describing it @phone', async ({ page }) => {
   await page.goto('/propagation/new'); await ready(page);
   await expect(page.locator('#species-name')).toHaveAccessibleName('Species');
   await expect(page.locator('#species-name')).toHaveAccessibleDescription(/^A species, a cultivar/);
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
   await expect(page.locator('.picker .pill').first()).toBeVisible({ timeout: 15_000 }); // the check's pill, inside the label
-  await expect(page.locator('#species-name')).toHaveAccessibleName('Species');
+  await expect(page.locator('#species-name')).toHaveAccessibleName('Its name (everyday or botanical)'); // round 368
 });
 
 test('r81u a11y 4: on a desktop the add form puts focus in the species field', async ({ page }) => {

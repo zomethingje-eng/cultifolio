@@ -74,7 +74,7 @@
           {#if withPhotos}<div class="pic">{#if cover}<PhotoImg id={cover.id} size="full" alt="" />{:else}<span class="nopic">No photograph</span>{/if}</div>{/if}
           <div class="facts">
             <p class="no">{accNo(a)}{#if statusWords(a)}<span class="st"> · {statusWords(a)}</span>{/if}</p>
-            <p class="nm"><PlantName plant={a} /></p>
+            <p class="nm"><PlantName plant={a} botanical /></p>
             <dl>
               {#if kindOf(a) === 'hybrid' && a.parentage}<dt>Parentage</dt><dd>{a.parentage}</dd>{/if}
               {#if a.fieldNumber}<dt>Field number</dt><dd>{a.fieldNumber}</dd>{/if}

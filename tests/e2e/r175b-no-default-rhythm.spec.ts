@@ -43,7 +43,7 @@ test('r175b 1: a plant with no rhythm is never due; its space lists it by the da
 
 test('r175b 2: a new windowsill is indoors by its kind, said as it is made', async ({ page }) => {
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
-  await page.locator('.field', { hasText: 'Space' }).getByRole('button', { name: 'New…' }).click();
+  await page.locator('.field', { hasText: 'Where it lives' }).getByRole('button', { name: 'New…' }).click();
   await page.fill('#f-loc-new-name', 'Kitchen sill');
   await page.selectOption('#f-loc-new-kind', 'windowsill');
   await expect(page.locator('#f-loc-new-indoor')).toContainText('Indoors: yes (a windowsill), so the frost watch leaves it out');

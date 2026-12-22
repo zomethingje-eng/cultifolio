@@ -111,6 +111,25 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 369,
+    date: '2026-12-22',
+    reader: 'On a phone, Filters opens over the list and leaves it where it was, and Compare leads with five figures.',
+    lines: [
+      'The foot of the filters says how many species have no figure for a filter in use, and are left out.',
+      'Compare names its first five figures as the species pages do. Every row it had is still there.'
+    ]
+  },
+  {
+    n: 368,
+    date: '2026-12-22',
+    reader: 'Add a plant by the everyday name you know, and that name leads on its page, in My plants and on Today.',
+    lines: [
+      'The botanical name stays beside it. Labels, exports and reports keep the botanical name.',
+      '"Just call it" keeps any name you type. "Name you use", in a plant\'s Edit, sets or changes it later.',
+      'The day a plant came is under More on the add form.'
+    ]
+  },
+  {
     n: 367,
     date: '2026-12-22',
     reader: 'With no report published yet, Growers says so first, and what a report holds, before the way to write one.',

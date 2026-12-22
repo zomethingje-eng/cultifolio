@@ -149,6 +149,7 @@ test('the add form\'s pinned bar never hides the field being filled: the window 
   await page.setViewportSize({ width: 489, height: 627 });
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
   const bar = page.locator('.actions.sticky');
+  await page.locator('details.moredetails > summary').click(); // the day it came is under More (round 368)
   const field = page.locator('#f-date');
   await expect(bar).toBeVisible();
   // Out of sight: under the bar, or below it (under the tab bar, past the window's foot).

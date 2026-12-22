@@ -64,7 +64,7 @@
   import NotChecked from '$lib/ui/NotChecked.svelte';
   import { plantHref, batchHref } from '$lib/db/links';
   import PlantName from '$lib/ui/PlantName.svelte';
-  import { plantLabel } from '$lib/ui/plant-label';
+  import { plantLabel, knownName, botanicalUnder, KNOWN_MAX } from '$lib/ui/plant-label';
   import { readerLat, readerFrom } from '$lib/ui/site.svelte';
   import { habitatMonth } from '$climate/habitat-month';
   import type { Accession } from '$lib/db/types';
@@ -754,7 +754,7 @@
   let edChecking = $state(false);
   let edArmed = $state(false);
   let edPicker = $state<{ check: () => Promise<boolean>; olderFirst: () => Promise<boolean>; olderAnswer: () => string | null } | null>(null);
-  let f = $state({ taxonName: '', cultivar: '', nameKind: 'species' as string, parentage: '', nameAsReceived: '', fieldNumber: '', provenance: 'unknown' as string, acquired: '', sourceFrom: '', sourceForm: '', price: '', waterDays: '', locationId: null as string | null, clone: '', exChain: '', collector: '', collected: '', provType: '', propHistory: '', idLevel: '', idBy: '', idOn: '', motherAcc: null as string | null, motherHow: 'offset' as string, locality: '', collLat: '', collLon: '', collAlt: '' });
+  let f = $state({ taxonName: '', knownAs: '', cultivar: '', nameKind: 'species' as string, parentage: '', nameAsReceived: '', fieldNumber: '', provenance: 'unknown' as string, acquired: '', sourceFrom: '', sourceForm: '', price: '', waterDays: '', locationId: null as string | null, clone: '', exChain: '', collector: '', collected: '', provType: '', propHistory: '', idLevel: '', idBy: '', idOn: '', motherAcc: null as string | null, motherHow: 'offset' as string, locality: '', collLat: '', collLon: '', collAlt: '' });
   /** Whether the Collector's record fold opens with the form: only when one of its fields holds something (round 181). */
   let recOpen = $state(false);
   function startEdit() {
@@ -762,7 +762,7 @@
     edDateMsg = ''; // a refusal belongs to the edit that was refused, not to the next one opened (round twenty-seven, R2-2)
     edKey = a.taxonKey ?? null;
     edArmed = false;
-    f = { taxonName: a.taxonName, cultivar: a.cultivar ?? '', nameKind: a.nameKind && !['species', 'cultivar', 'hybrid'].includes(a.nameKind) ? a.nameKind : kindOf(a), parentage: a.parentage ?? '', nameAsReceived: a.nameAsReceived ?? '', fieldNumber: a.fieldNumber ?? '', provenance: a.provenance ?? 'unknown', acquired: a.acquired ?? '', sourceFrom: a.sourceFrom ?? '', sourceForm: a.sourceForm ?? '', price: a.price ?? '', waterDays: a.waterDays != null ? String(a.waterDays) : '', locationId: a.locationId ?? null, clone: a.clone ?? '', exChain: exChainText(ident?.exChain ?? []), collector: a.collector ?? '', collected: a.collected ?? '', provType: typeof a.provType === 'string' ? a.provType : '', propHistory: typeof a.propHistory === 'string' ? a.propHistory : '', idLevel: typeof a.idLevel === 'string' ? a.idLevel : '', idBy: a.idBy ?? '', idOn: a.idOn ?? '', motherAcc: linkId(a.motherAcc, a.id), motherHow: a.motherHow ?? 'offset', locality: a.locality ?? '', collLat: a.collLat != null ? String(a.collLat) : '', collLon: a.collLon != null ? String(a.collLon) : '', collAlt: a.collAltM != null ? String(a.collAltM) : '' };
+    f = { taxonName: a.taxonName, knownAs: a.knownAs ?? '', cultivar: a.cultivar ?? '', nameKind: a.nameKind && !['species', 'cultivar', 'hybrid'].includes(a.nameKind) ? a.nameKind : kindOf(a), parentage: a.parentage ?? '', nameAsReceived: a.nameAsReceived ?? '', fieldNumber: a.fieldNumber ?? '', provenance: a.provenance ?? 'unknown', acquired: a.acquired ?? '', sourceFrom: a.sourceFrom ?? '', sourceForm: a.sourceForm ?? '', price: a.price ?? '', waterDays: a.waterDays != null ? String(a.waterDays) : '', locationId: a.locationId ?? null, clone: a.clone ?? '', exChain: exChainText(ident?.exChain ?? []), collector: a.collector ?? '', collected: a.collected ?? '', provType: typeof a.provType === 'string' ? a.provType : '', propHistory: typeof a.propHistory === 'string' ? a.propHistory : '', idLevel: typeof a.idLevel === 'string' ? a.idLevel : '', idBy: a.idBy ?? '', idOn: a.idOn ?? '', motherAcc: linkId(a.motherAcc, a.id), motherHow: a.motherHow ?? 'offset', locality: a.locality ?? '', collLat: a.collLat != null ? String(a.collLat) : '', collLon: a.collLon != null ? String(a.collLon) : '', collAlt: a.collAltM != null ? String(a.collAltM) : '' };
     fOpen = { ...f };
     ownF = Object.fromEntries(OWN_KEYS.map((k) => [k, (a as unknown as Record<string, unknown>)[k] as string ?? ''])); ownOpen = { ...ownF };
     recOpen = !!(f.provType || f.propHistory || f.collector || f.collected || f.locality || f.collLat || f.collAlt || f.exChain || f.clone || f.idLevel || f.idBy || f.idOn);
@@ -882,7 +882,7 @@
     // A page the add form found for the old name is not the new name's (round eighty-five; `olderOf`).
     const all: Record<string, unknown> = { taxonName, taxonKey, ...(taxonName !== a.taxonName && olderNamed ? { olderOf: olderNamed } : taxonName !== a.taxonName && a.olderOf ? { olderOf: null } : {}), ...(taxonName !== a.taxonName && a.olderKind != null ? { olderKind: null } : {}), ...(taxonName !== a.taxonName && a.olderKindOf != null ? { olderKindOf: null } : {}), cultivar: f.cultivar.trim() || null, nameKind: nameKindOut, parentage, nameAsReceived: f.nameAsReceived.trim() || (oldFull !== newFull && !a.nameAsReceived ? oldFull : null), fieldNumber: f.fieldNumber.trim() || null, provenance: provenanceOut, acquired: f.acquired || null, sourceFrom: f.sourceFrom.trim() || null, sourceForm: f.sourceForm.trim() || null, price: f.price.trim() || null, waterDays: wd == null ? null : Math.round(wd), locationId: f.locationId ?? null,
       // Round eighty-seven (t1): identity and provenance. A code this version does not know, left as it opened, is not written.
-      clone: f.clone.trim().slice(0, 80) || null, exChain: readExChain(f.exChain).length ? readExChain(f.exChain) : null, collector: f.collector.trim() || null, collected: collectedOut, locality: f.locality.trim().slice(0, LOCALITY_MAX) || null, collLat: cLat != null && cLon != null ? cLat : null, collLon: cLat != null && cLon != null ? cLon : null, collAltM: cAlt, provType: f.provType || null, propHistory: f.propHistory || null, idLevel: f.idLevel || null, idBy: f.idBy.trim() || null, idOn: idOnOut,
+      knownAs: f.knownAs.trim().slice(0, KNOWN_MAX) || null, clone: f.clone.trim().slice(0, 80) || null, exChain: readExChain(f.exChain).length ? readExChain(f.exChain) : null, collector: f.collector.trim() || null, collected: collectedOut, locality: f.locality.trim().slice(0, LOCALITY_MAX) || null, collLat: cLat != null && cLon != null ? cLat : null, collLon: cLat != null && cLon != null ? cLon : null, collAltM: cAlt, provType: f.provType || null, propHistory: f.propHistory || null, idLevel: f.idLevel || null, idBy: f.idBy.trim() || null, idOn: idOnOut,
       // A change of name keeps the name it had, the day it stopped and how it had been identified (F6).
       ...(oldFull !== newFull ? { idHistory: withEarlierName(collection.earlierNames(a.id).list, a, localDate()) } : {}),
       // Round eighty-seven (t2): the plant it was taken from and how.
@@ -892,7 +892,7 @@
     const write = new Set<string>();
     if (touched.has('taxonName') || touched.has('nameKind') || touched.has('parentage') || touched.has('cultivar') || touched.has('nameAsReceived')) for (const k of ['taxonName', 'taxonKey', 'nameKind', 'parentage', 'nameAsReceived', 'cultivar', 'olderOf', 'olderKind', 'olderKindOf']) write.add(k);
     if (touched.has('locationId')) write.add('locationId');
-    for (const k of ['fieldNumber', 'provenance', 'acquired', 'sourceFrom', 'sourceForm', 'price', 'waterDays', 'clone', 'exChain', 'collector', 'collected', 'provType', 'propHistory', 'idLevel', 'idBy', 'idOn']) if (touched.has(k as keyof typeof f)) write.add(k);
+    for (const k of ['fieldNumber', 'provenance', 'acquired', 'sourceFrom', 'sourceForm', 'price', 'waterDays', 'knownAs', 'clone', 'exChain', 'collector', 'collected', 'provType', 'propHistory', 'idLevel', 'idBy', 'idOn']) if (touched.has(k as keyof typeof f)) write.add(k);
     if ('idHistory' in all && write.has('taxonName')) write.add('idHistory');
     // Round 205: where it was collected; the point is written as a pair, so half of it is never left behind.
     if (touched.has('locality')) write.add('locality');
@@ -1202,7 +1202,7 @@
 
 </script>
 
-<svelte:head><title>{a ? `${accNo(a)} ${a.taxonName}` : strangerLabel || labelCase?.kind === 'foreign' ? 'A plant label' : removed ? accNo(removed) : param} · Cultifolio</title></svelte:head>
+<svelte:head><title>{a ? `${accNo(a)} ${knownName(a) ?? a.taxonName}` : strangerLabel || labelCase?.kind === 'foreign' ? 'A plant label' : removed ? accNo(removed) : param} · Cultifolio</title></svelte:head>
 <svelte:window onbeforeunload={guardUnload} onkeydown={(e) => { if (e.key === 'Escape' && cardMenu) closeCardMenu(true); }} onclick={(e) => { if (cardMenu && !(e.target as Element).closest('.cardmenu')) closeCardMenu(); }} />
 
 {#if collection.lastWriteError}
@@ -1300,7 +1300,8 @@
       <PhotoAdd acc={id} id="hero-photo" tile />
     {/if}
     <div class="who">
-      <h1 class="sci"><span class="accno big lead">{accNo(a)}</span>{' '}<SpeciesName name={a.taxonName} />{#if a.cultivar}{' '}<span style="font-style: normal">‘{a.cultivar}’</span>{/if}</h1>
+      <h1 class="sci"><span class="accno big lead">{accNo(a)}</span>{' '}{#if knownName(a)}<span class="known" id="known-as" style="font-style: normal">{knownName(a)}</span>{:else}<SpeciesName name={a.taxonName} />{#if a.cultivar}{' '}<span style="font-style: normal">‘{a.cultivar}’</span>{/if}{/if}</h1>
+      {#if botanicalUnder(a)}<p class="botan" id="known-botanical"><SpeciesName name={a.taxonName} />{#if a.cultivar}{' '}‘{a.cultivar}’{/if}</p>{/if}
       <p class="vern">
         {#if kind === 'hybrid'}<span class="kind">hybrid</span> ·{' '}{:else if kind === 'cultivar'}<span class="kind">cultivar</span>{#if notStated}<span id="species-not-stated">, species not stated</span>{/if} ·{' '}{/if}
         {#if a.nameAsReceived}received as <i>{a.nameAsReceived}</i> ·{' '}{/if}
@@ -1359,6 +1360,7 @@
   {#if editing}
     <form class="cult editform" onsubmit={(e) => { e.preventDefault(); saveEdit(); }}>
       <label class="wide"><span>Species</span><SpeciesPicker reserve addLabel="Save" bind:value={f.taxonName} bind:taxonKey={edKey} bind:armed={edArmed} pressing={edChecking} bind:this={edPicker} id="ed-name" /></label>
+      <label class="wide"><span>Name you use <span class="hint">leads here, in My plants and on Today; labels, exports and reports keep the botanical name</span></span><input id="ed-known" type="text" maxlength={KNOWN_MAX} bind:value={f.knownAs} placeholder="e.g. Golden pothos" /></label>
       <label><span>Cultivar</span><input id="ed-cv" type="text" bind:value={f.cultivar} /></label>
       <!-- "this version of the app", not "this build", here and under Provenance (round fifty-eight; the accessibility review). -->
       <label><span>What it is</span><select id="ed-kind" bind:value={f.nameKind}>{#if !['species', 'cultivar', 'hybrid'].includes(f.nameKind)}<option value={f.nameKind}>{f.nameKind} (a kind this version of the app does not know)</option>{/if}<option value="species">A species</option><option value="cultivar">A cultivar (of the species, or of the genus when no species is named)</option><option value="hybrid">A hybrid (filed under the genus)</option></select></label>
@@ -1991,6 +1993,7 @@
   .cardmenu .menu > :not(hr) { min-height: var(--tap); display: flex; align-items: center; }
   .cardmenu .dots { min-width: max(44px, var(--tap)); }
   /* A name wraps between words, never inside one ("Copia / poa"), and a pill wraps rather than pushing the page sideways at 200% text (round sixty; the accessibility review, 5; the outside review's A40). */
+  .botan { margin: 0 0 2px; font-size: var(--fs-md); color: var(--ink2); }
   .idcard h1.sci { overflow-wrap: break-word; word-break: normal; hyphens: manual; }
   .idcard .pills .pill { white-space: normal; overflow-wrap: break-word; max-width: 100%; }
   /* Round eighty-seven, stage-3 integration (DESIGN-87: data looks like data, no chips or bordered pills): the plant's

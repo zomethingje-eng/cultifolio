@@ -26,7 +26,8 @@
   // name as received (round sixty-two; the grower review, 9).
   // `reserve`: keep the room the check's words take under the field, so what follows never moves when they arrive
   // (round sixty-seven; triage-66 P10).
-  let { reserve = false, linked = false, addLabel = 'Add', value = $bindable(''), taxonKey = $bindable<number | null>(null), cultivar = $bindable<string | null>(null), kind = $bindable<NameKind>('species'), parentage = $bindable<string | null>(null), id = 'species-name', required = false, labelledby = undefined, describedby = undefined, unresolved = $bindable(false), armed = $bindable(false), received = $bindable<string | null>(null), pressing = false }: { /** The form cannot be sent without a name: said to assistive technology (round 219; the review hand-off's 84.21). */ required?: boolean; /** The form's press is being checked (its "Checking the name…"): a check concluding meanwhile is the press's to answer, and arms nothing itself (round eighty-six; review-s S3, review-c C2). */ pressing?: boolean; /** The field's name, by id: the label around the field also holds the check's pills and lines, which a screen reader read as its name (round eighty-one; the desktop review's 7). */ labelledby?: string; /** The form's own hint under the field, by id. */ describedby?: string; reserve?: boolean; /** the name and its key came with the link (a species page's "Add one"): until the grower types, only the key's pill can still change, so the room kept is one line (round eighty) */ linked?: boolean; /** what the form's button reads once the name is armed, for the line that names it (round eighty) */ addLabel?: string; value?: string; taxonKey?: number | null; cultivar?: string | null; kind?: NameKind; parentage?: string | null; id?: string; unresolved?: boolean; armed?: boolean; received?: string | null } = $props();
+  // `callIt`: the list ends with "Just call it …" (round 368, the add form); `known`: the everyday name the pick was made by.
+  let { callIt = false, known = $bindable<string | null>(null), reserve = false, linked = false, addLabel = 'Add', value = $bindable(''), taxonKey = $bindable<number | null>(null), cultivar = $bindable<string | null>(null), kind = $bindable<NameKind>('species'), parentage = $bindable<string | null>(null), id = 'species-name', required = false, labelledby = undefined, describedby = undefined, unresolved = $bindable(false), armed = $bindable(false), received = $bindable<string | null>(null), pressing = false }: { callIt?: boolean; known?: string | null; /** The form cannot be sent without a name: said to assistive technology (round 219; the review hand-off's 84.21). */ required?: boolean; /** The form's press is being checked (its "Checking the name…"): a check concluding meanwhile is the press's to answer, and arms nothing itself (round eighty-six; review-s S3, review-c C2). */ pressing?: boolean; /** The field's name, by id: the label around the field also holds the check's pills and lines, which a screen reader read as its name (round eighty-one; the desktop review's 7). */ labelledby?: string; /** The form's own hint under the field, by id. */ describedby?: string; reserve?: boolean; /** the name and its key came with the link (a species page's "Add one"): until the grower types, only the key's pill can still change, so the room kept is one line (round eighty) */ linked?: boolean; /** what the form's button reads once the name is armed, for the line that names it (round eighty) */ addLabel?: string; value?: string; taxonKey?: number | null; cultivar?: string | null; kind?: NameKind; parentage?: string | null; id?: string; unresolved?: boolean; armed?: boolean; received?: string | null } = $props();
   // `similar`: found by a similar spelling (the server's near pass); `asCultivar`: the genus offered for a genus followed by
   // capitalised words, the rest kept as a cultivar; a key below 1 is a row with no key to file (round sixty-two; A7).
   // `merged`: a reference row found by the name of a page merged into it, which the search lists first for that name (round eighty-three).
@@ -120,16 +121,19 @@
    */
   // Round 112: the options in the groups' order, GBIF's other names behind one row until it is picked.
   /** A row's identity across answers, for the highlight. */
-  const rowId = (r: Sugg) => `${r.more ? 'more' : r.local ? 'p' : 'g'}:${r.key}:${r.rank ?? ''}:${r.name}`;
+  const rowId = (r: Sugg) => `${r.call ? 'call' : r.more ? 'more' : r.local ? 'p' : 'g'}:${r.key}:${r.rank ?? ''}:${r.name}`;
   const options = $derived<Sugg[]>([...groups.pages, ...groups.others, ...(moreOpen ? groups.more : groups.more.length ? [{ key: -2, name: '', more: groups.more.length }] : [])]);
-  const rows = $derived.by(() => {
-    const want = parseName(value).scientific;
-    const first = options[0];
-    if (!first?.local || first.similar || !want || !sameName(first.name, want)) return options;
-    return options.filter((x) => !x.more && sameName(x.name, want));
+  /** The first row is a page whose own name is typed whole. */
+  const whole = $derived.by(() => {
+    const want = parseName(value).scientific, first = options[0];
+    return !!first?.local && !first.similar && !!want && sameName(first.name, want);
   });
+  const found = $derived(whole ? options.filter((x) => !x.more && sameName(x.name, parseName(value).scientific)) : options);
+  /** The last row, once the reference has answered: the words typed kept as the plant's name (round 368). Not under a page's own name typed whole. */
+  const calls = $derived(callIt && refState === 'done' && value.trim().length > 1 && !whole);
+  const rows = $derived<Sugg[]>(calls ? [...found, { key: -3, name: value.trim(), call: true }] : found);
   /** The list cut to the name typed (`rows`): its groups' "Looking…" is not shown then. */
-  const cut = $derived(rows.length !== options.length);
+  const cut = $derived(found.length !== options.length);
   /**
    * What the list draws, in order: each group's heading, its rows (`i`, the option's index), or one line in its place while
    * its source is asked or when it answered none (rule 2: said, never an empty group).
@@ -138,7 +142,7 @@
   const items = $derived.by((): Item[] => {
     const out: Item[] = [];
     const pageRows = rows.filter((r) => r.local);
-    const otherRows = rows.filter((r) => !r.local);
+    const otherRows = rows.filter((r) => !r.local && !r.call);
     let i = 0;
     if (pageRows.length || (!cut && refState !== 'off')) {
       out.push({ kind: 'head', text: 'Species pages' });
@@ -150,6 +154,7 @@
       for (const s of otherRows) out.push({ kind: 'row', s, i: i++ });
       if (!otherRows.length) out.push({ kind: 'note', text: 'Looking…' });
     }
+    if (calls) out.push({ kind: 'row', s: rows[rows.length - 1], i });
     return out;
   });
   const menuOpen = $derived(open && (rows.length > 0 || (!cut && (refState === 'looking' || namesState === 'looking'))));
@@ -348,6 +353,8 @@
 
   /** The grower has typed in the field: the full room for the check's words is kept from then on. */
   let typed = $state(false);
+  /** "Just call it …" was picked for the words in the field: no page is offered for them (round 368). */
+  let called = $state(false);
   function onInput() {
     typed = true;
     // Read as the server reads a query, before anything: a full-width name or a pasted zero-width space (round sixty-two;
@@ -360,6 +367,8 @@
     keyFrom = null;
     keyless = false;
     received = null;
+    known = null;
+    called = false;
     readAsCultivar = null;
     resolved = 'unknown';
     armed = false;
@@ -371,6 +380,15 @@
     // The row that opens GBIF's other names: opened in place, below every row already shown; the highlight stays on the
     // place, now the first of them (round 112).
     if (s.more) { moreOpen = true; return; }
+    // "Just call it …": the words as typed, kept as the grower's name and filed with no key; nothing more is asked.
+    if (s.call) {
+      ownValue = value; reparse(value);
+      known = value.trim(); called = true; received = null; readAsCultivar = null;
+      taxonKey = null; keyFrom = 'pick'; keyless = true; resolved = 'yes'; armed = false; open = false; hi = -1;
+      return;
+    }
+    known = s.known ?? null;
+    called = false;
     // Keep the cross as typed; only the matched part changes, and a species keeps the rank and epithet typed after it (`pickedName`).
     // A key only when the name filed is the picked taxon's own (round sixty-two; B3, A7): a kept qualifier, an unmatched
     // variety or a variety reached through a synonym is filed with no key, and said.
@@ -489,7 +507,7 @@
    * reference heads (round eighty-five; review-s S1, review-p P2: `olderLine`).
    */
   export async function olderFirst(): Promise<boolean> {
-    if (!typed || armed || !value.trim()) return false;
+    if (!typed || armed || called || !value.trim()) return false;
     if (current && current.q === value && current.gen === reqGen) await current.ref; // the reference's answer alone (outside review A13)
     if (!olderRow) return false;
     armed = true;
@@ -784,7 +802,7 @@
     onblur={onBlur}
   />
   <ul class="menu" role="listbox" id={listId} aria-label="Suggested names" hidden={!menuOpen} bind:this={menuEl} style:max-height={room != null ? `${room}px` : undefined}>
-    {#each items as it, n (it.kind === 'row' ? (it.s.more ? 'more' : it.s.key > 0 ? `${it.s.local ? 'p' : 'g'}${it.s.key}` : `${it.s.local ? 'page' : 'row'}:${it.s.rank ?? ''}:${it.s.name}`) : `${it.kind}${n}`)}
+    {#each items as it, n (it.kind === 'row' ? (it.s.call ? 'call' : it.s.more ? 'more' : it.s.key > 0 ? `${it.s.local ? 'p' : 'g'}${it.s.key}` : `${it.s.local ? 'page' : 'row'}:${it.s.rank ?? ''}:${it.s.name}`) : `${it.kind}${n}`)}
       {#if it.kind === 'head'}
         <!-- Each group's heading, in its fixed place (round 112; round eighty-five, outside review A16g). Hidden from a screen
              reader, which reads each row's own words, "has a species page" among them. -->
@@ -793,12 +811,14 @@
         <li class="wait" role="presentation" onmousedown={(e) => e.preventDefault()}>{it.text}</li>
       {:else if it.s.more}
         <li role="option" class="more" id={optionId(it.i)} aria-selected={it.i === hi} class:hi={it.i === hi} tabindex="-1" onmousedown={(e) => e.preventDefault()} onclick={() => pick(it.s)} onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(it.s); } }} onmousemove={() => (hi = it.i)}>{it.s.more} more name{it.s.more === 1 ? '' : 's'} in GBIF ›</li>
+      {:else if it.s.call}
+        <li role="option" class="call" id={optionId(it.i)} aria-selected={it.i === hi} class:hi={it.i === hi} tabindex="-1" onmousedown={(e) => e.preventDefault()} onclick={() => pick(it.s)} onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(it.s); } }} onmousemove={() => (hi = it.i)}>Just call it “{it.s.name}”<span class="faint">{' '}its record works without a species page</span></li>
       {:else}
       {@const s = it.s}
       {@const i = it.i}
       {@const note = rowNote(s)}
       <!-- "has a species page", not "has a dossier": the glossary's plain words (round fifty-eight; the accessibility review). -->
-      <li role="option" id={optionId(i)} aria-selected={i === hi} class:hi={i === hi} tabindex="-1" onmousedown={(e) => e.preventDefault()} onclick={() => pick(s)} onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(s); } }} onmousemove={() => (hi = i)}><SpeciesName name={s.asCultivar ? `${s.name} '${s.asCultivar}'` : s.name} typed={value} /> <span class="faint">{s.family ?? ''}{s.rank === 'GENUS' ? ' · genus' : /\s(?:(?:notho)?(?:var|subsp)|f|nothof)\.\s/.test(s.name) ? '' : s.rank === 'SUBSPECIES' ? ' · subspecies' : s.rank === 'VARIETY' ? ' · variety' : s.rank === 'FORM' ? ' · form' : ''}{#if s.local && s.yr && s.yr !== 'none'}{' · '}{SEASON_HEAD[s.yr].charAt(0).toLowerCase() + SEASON_HEAD[s.yr].slice(1)}{/if}{#if note.sr}<span class="sr">{note.sr}</span>{/if}{note.shown}</span></li>
+      <li role="option" id={optionId(i)} aria-selected={i === hi} class:hi={i === hi} tabindex="-1" onmousedown={(e) => e.preventDefault()} onclick={() => pick(s)} onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(s); } }} onmousemove={() => (hi = i)}>{#if s.known}<b class="known">{s.known}</b>{' '}{/if}<SpeciesName name={s.asCultivar ? `${s.name} '${s.asCultivar}'` : s.name} typed={value} /> <span class="faint">{s.family ?? ''}{s.rank === 'GENUS' ? ' · genus' : /\s(?:(?:notho)?(?:var|subsp)|f|nothof)\.\s/.test(s.name) ? '' : s.rank === 'SUBSPECIES' ? ' · subspecies' : s.rank === 'VARIETY' ? ' · variety' : s.rank === 'FORM' ? ' · form' : ''}{#if s.local && s.yr && s.yr !== 'none'}{' · '}{SEASON_HEAD[s.yr].charAt(0).toLowerCase() + SEASON_HEAD[s.yr].slice(1)}{/if}{#if note.sr}<span class="sr">{note.sr}</span>{/if}{note.shown}</span></li>
       {/if}
     {/each}
   </ul>
@@ -808,10 +828,10 @@
        120 px, so a tap begun before the answer landed on nothing (round sixty-seven; triage-66 P10, S-E2, decision D5). -->
   <div class="status" bind:this={statusEl} class:held={held != null} style:height={held ? `${held.h}px` : undefined} style:margin-top={held ? held.m : undefined}>
   <!-- Plain words on the form, the key in the chip's title and data-key (round 181; the review hand-off's 75.12). -->
-  {#if taxonKey}<span class="pill ok" data-key={taxonKey} title="Filed under GBIF's key {taxonKey}, the number GBIF's backbone gives this name">matched to the reference</span>{:else if keyless}<span class="pill">filed as written, with no reference key</span>{:else if resolved === 'no'}<span class="pill warn">not a name in the reference{nearest ? '' : '; kept as you typed it'}</span>{:else if resolved === 'unreached'}<span class="pill warn">{nameRefusal ? 'name service not asked' : 'name service not reached'}{nearest ? '' : ', kept as typed'}</span>{/if}
+  {#if called}<span class="pill">kept as you call it</span>{:else if taxonKey}<span class="pill ok" data-key={taxonKey} title="Filed under GBIF's key {taxonKey}, the number GBIF's backbone gives this name">matched to the reference</span>{:else if keyless}<span class="pill">filed as written, with no reference key</span>{:else if resolved === 'no'}<span class="pill warn">not a name in the reference{nearest ? '' : '; kept as you typed it'}</span>{:else if resolved === 'unreached'}<span class="pill warn">{nameRefusal ? 'name service not asked' : 'name service not reached'}{nearest ? '' : ', kept as typed'}</span>{/if}
   {#if kind === 'hybrid'}<span class="pill">hybrid{parentage ? '' : ', parentage not stated'}</span>{:else if kind === 'cultivar'}<span class="pill">cultivar{notStated ? ', species not stated' : ''}</span>{/if}
   <!-- One line under the field, not three stacked: the service's silence is folded into the line that asks (round sixty; the grower review, 18). -->
-  {#if olderRow}<p class="hint" id={armed ? `${listId}-hint` : undefined} role="status">{older?.why === 'merged' ? 'Its page was merged into ' : gbifNamed ? "GBIF's name for " : 'An older name of '}<button type="button" class="linkish" onclick={() => pick(olderRow)}><SpeciesName name={olderRow.name} /></button>, which has a species page: pick it, or {armed ? `press “${addLabel}” to keep` : 'Add keeps'} exactly what you typed.</p>
+  {#if called}<!-- the pill says it all -->{:else if olderRow}<p class="hint" id={armed ? `${listId}-hint` : undefined} role="status">{older?.why === 'merged' ? 'Its page was merged into ' : gbifNamed ? "GBIF's name for " : 'An older name of '}<button type="button" class="linkish" onclick={() => pick(olderRow)}><SpeciesName name={olderRow.name} /></button>, which has a species page: pick it, or {armed ? `press “${addLabel}” to keep` : 'Add keeps'} exactly what you typed.</p>
   {:else if nearest}<p class="hint" id={armed ? `${listId}-hint` : undefined} role="status">Not a reference name. Did you mean <button type="button" class="linkish" onclick={() => pick(nearest)}><SpeciesName name={nearest.name} /></button>? Otherwise {armed ? `“${addLabel}”` : 'Add'} keeps exactly what you typed.</p><!-- the button's own words once armed (round eighty-six; review-s S3) -->
   {:else if readAsCultivar && armed}<p class="hint" id="{listId}-hint" role="status">No species of that name was found, so it is taken as the genus <i>{readAsCultivar}</i> with a cultivar. Press Add to keep it, or change the name.</p>
   {:else if armed}<p class="hint" id="{listId}-hint" role="status">{resolved === 'unreached' && !gbifRefused && !nameRefusal ? '' : namesSaid}{refSaid}Pick a name from the list, or press {addLabel === 'Add' ? 'Add' : `“${addLabel}”`} to keep exactly what you typed.</p><!-- a plain failure of the name service is the pill's to say ("name service not reached"): said twice, the line ran to a fourth line on a phone once a leave armed it, and moved what follows (round eighty-six; r67p P10) --><!-- the button's own words: it reads "Add as typed" by then (round eighty; the desktop review's 11) -->
@@ -825,6 +845,7 @@
 </div>
 
 <style>
+  .menu .known { font-weight: 700; }
   .picker { display: block; }
   /* The menu hangs from the field itself, not from the words under it. */
   .inputrow { position: relative; display: flex; }

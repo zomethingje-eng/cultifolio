@@ -162,8 +162,8 @@ test('r85k 6: with a phone\'s keyboard up, no row of the list runs under the pin
   await input.fill('Copiapoa x');
   const menu = page.locator('.picker .menu');
   await expect(menu).toBeVisible();
-  // Round 112: at most six species pages are listed.
-  await expect(page.locator('.picker [role=option]')).toHaveCount(6);
+  // Round 112: at most six species pages are listed; "Just call it" is a row after them (round 368).
+  await expect(page.locator('.picker [role=option]:not(.call)')).toHaveCount(6);
   // The list's foot against the bar's top, both where they are drawn now.
   await expect.poll(async () => { const m = (await menu.boundingBox())!; const bar = (await page.locator('.actions.sticky').boundingBox())!; return Math.round(m.y + m.height) - Math.round(bar.y); }).toBeLessThanOrEqual(0); // base: 555 against 380
   // Every row is still there, the list scrolling within its room.
@@ -180,12 +180,12 @@ test('r85k 7: an accepted name typed in full narrows the list to its own row, an
   await ready(page);
   const input = page.locator('#species-name');
   await input.fill('Crassula ova');
-  await expect(page.locator('.picker [role=option]')).toHaveCount(4); // still choosing: every row
+  await expect(page.locator('.picker [role=option]')).toHaveCount(5); // still choosing: every row, and "Just call it" (round 368)
   await input.fill('Crassula ovata');
   await expect(page.locator('.picker [role=option]')).toHaveCount(1); // base: four
   await expect(page.locator('.picker [role=option]')).toContainText('Crassula ovata');
-  await press(page.locator('#f-date'));
-  await expect(page.locator('#f-date')).toBeFocused(); // base: the tap picked a row under it
+  await press(page.locator('#f-loc'));
+  await expect(page.locator('#f-loc')).toBeFocused(); // base: the tap picked a row under it
   await expect(input).toHaveValue('Crassula ovata');
 });
 

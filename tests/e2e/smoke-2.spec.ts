@@ -330,6 +330,7 @@ test('removing asks twice; a species photograph that fails to load leaves the na
   await page.locator('.editform').getByRole('button', { name: 'Cancel' }).click();
   // a future acquisition date is refused before any number is minted (round twenty-six, 3)
   await page.goto('/plants/new?species=Copiapoa%20cinerea&key=5384013'); await ready(page);
+  await page.locator('details.moredetails > summary').click(); // the day it came is under More (round 368)
   await page.fill('#f-date', '2099-01-01');
   await expect(page.locator('.secsub')).toContainText('2099-0001'); // the preview follows the date
   await page.getByRole('button', { name: /^Add/ }).click();

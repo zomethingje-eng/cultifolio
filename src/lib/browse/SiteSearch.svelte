@@ -26,6 +26,7 @@
   import type { Suggestion } from './suggest';
   import { rowFigures } from './row-words';
   import { placeSentence, noPlaceWords, unreadWords } from './place-sentence';
+  import { knownName, botanicalUnder } from '$lib/ui/plant-label';
   import { NEAREST, NONE_NEAR } from './nearest-words';
   import { PAGE_IN_DEMO } from '$lib/db/demo';
   import { everydayName, namesTheHit } from '$core/search';
@@ -126,7 +127,7 @@
     const by = new Map<string, Accession[]>();
     for (const a of collection.accessions) {
       if (a.status !== 'growing') continue;
-      const hit = [accNo(a), a.fieldNumber, a.nameAsReceived, a.cultivar, a.taxonName].some((x) => (x ?? '').toLowerCase().includes(needle));
+      const hit = [accNo(a), a.fieldNumber, a.nameAsReceived, a.knownAs, a.cultivar, a.taxonName].some((x) => (x ?? '').toLowerCase().includes(needle));
       if (!hit) continue;
       const k = a.taxonName.trim() || accNo(a);
       (by.get(k) ?? by.set(k, []).get(k)!).push(a);
@@ -135,7 +136,7 @@
       const nos = as.slice(0, 3).map(accNo).join(', ') + (as.length > 3 ? ` and ${as.length - 3} more` : '');
       const places = [...new Set(as.map((a) => (a.locationId ? collection.locationName(a.locationId) : '')).filter(Boolean))];
       const sub = [`${as.length} plant${as.length === 1 ? '' : 's'}`, nos, places.slice(0, 2).join(', ') + (places.length > 2 ? ` and ${places.length - 2} more` : '')].filter(Boolean).join(' · ');
-      return { id: `${id}-m${i}`, group: 'mine' as const, label: name, sci: true, sub, href: as.length === 1 ? plantHref(as[0]) : `/plants?q=${encodeURIComponent(name)}` };
+      return { id: `${id}-m${i}`, group: 'mine' as const, label: name, sci: true, ...(as.every((a) => a.knownAs && a.knownAs === as[0].knownAs) && botanicalUnder(as[0]) ? { name: knownName(as[0])! } : {}), sub, href: as.length === 1 ? plantHref(as[0]) : `/plants?q=${encodeURIComponent(name)}` };
     });
   });
 

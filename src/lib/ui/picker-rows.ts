@@ -17,7 +17,7 @@ import { sameName, cleanTyped } from '$lib/ui/picked-name';
 import { words as nameWords } from '$core/postings';
 import { speciesOf, nameParts } from '$core/names';
 import { isSeasonKey, type SeasonKey } from '$core/season-key';
-import type { Searchable } from '$core/search';
+import { everydayName, type Searchable } from '$core/search';
 
 /** A row of the list. `key` is the GBIF key a pick files (below 1: none). */
 export type PickerRow = {
@@ -45,6 +45,10 @@ export type PickerRow = {
   gname?: string;
   /** The name of this page's record under another author that the row was found by. */
   hom?: { name: string; text: string };
+  /** The everyday name of the page that the words typed match, as the page shows it (round 368): it leads the row, and is the name kept. */
+  known?: string;
+  /** "Just call it …", the list's last row on the add form (round 368): the words typed, kept as the plant's name. */
+  call?: boolean;
   /** The page's rain season, as the browse rows say it (round 112; MYPLANTS 25). */
   yr?: SeasonKey;
   /** The row that opens GBIF's other names in place: how many (round 112). */
@@ -72,8 +76,10 @@ export function localRow(text: string, hit: Hit, similar: boolean): PickerRow {
   const hom = similar || merged || older ? null : homonymOf(text, hit);
   const typedGenus = (nameWords(text)[0] ?? '').slice(0, 4);
   const far = !!typedGenus && !hit.name.toLowerCase().startsWith(typedGenus) && !byCommonName(text, hit);
+  // Leads only where the everyday name is what was typed (round 368): "monstera" begins the botanical name too, and keeps it.
+  const known = merged || older || hom || similar || cleanTyped(hit.name).toLowerCase().startsWith(cleanTyped(text).trim().toLowerCase()) ? null : everydayName(text, hit);
   const gname = older && hit.gname && sameName(older, hit.gname) ? older : null;
-  return { key: hit.gbif ?? -1, name: hit.name, family: hit.family, local: true, similar, far, ...(merged ? { merged } : {}), ...(older ? { older } : {}), ...(gname ? { gname } : {}), ...(hom ? { hom } : {}), ...(isSeasonKey(hit.yr) ? { yr: hit.yr } : {}) };
+  return { key: hit.gbif ?? -1, name: hit.name, family: hit.family, local: true, similar, far, ...(merged ? { merged } : {}), ...(older ? { older } : {}), ...(gname ? { gname } : {}), ...(hom ? { hom } : {}), ...(known ? { known } : {}), ...(isSeasonKey(hit.yr) ? { yr: hit.yr } : {}) };
 }
 
 /**

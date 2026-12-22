@@ -104,7 +104,7 @@ test('r87pd 4: a browse view\'s actions hold the pin\'s room until the collectio
 test('r87pd 5: the add form does not move when the collection opens and the next number comes', async ({ page }) => {
   await collectionLate(page);
   await page.goto('/plants/new'); await ready(page);
-  await fromFontsToCollection(page, '.phead .accno.pending', ['details.moredetails > summary', '#f-date']);
+  await fromFontsToCollection(page, '.phead .accno.pending', ['details.moredetails > summary', '#f-loc']);
   await expect(page.locator('.phead .accno')).toHaveText(/^\d{4}-\d{4}$/, { timeout: 15_000 }); // the collection open
   await framesSettled(page);
   const { moves, frames } = await positionMoves(page);
