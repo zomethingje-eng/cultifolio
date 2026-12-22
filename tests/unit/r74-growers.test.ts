@@ -20,6 +20,7 @@ const KIND = /\b(cact(us|i|uses)|succulents?|bulbs?|caudex|caudices|caudiciforms
 
 /** Each factual mention, by file and the words around it. Every entry must still be found (a stale one fails). */
 const ALLOWED: Array<[string, RegExp]> = [
+  ['src/lib/browse/place-sentence.ts', /^(?:succulents?|bulbs?)$/], // round 366: words a searcher types for plants, read by the rule; shown only as the searcher typed them, quoted
   // the care groups, a table of convention the species page and the about page name as such
   ['src/lib/core/arch.ts', /Cactus or succulent|cacti and succulents|Bulb, tuber or caudex|bulbs, tubers and caudiciforms/],
   // the groups' agreement with Kew's lifeform, and Kew's own words quoted (round eighty-one, the owner's decision on D2)

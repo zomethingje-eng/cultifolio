@@ -43,6 +43,7 @@ const BARE: Record<string, number> = {
   'src/lib/ui/front/Exhibit.svelte': 2, // round 360: `place${n === 1 ? '' : 's'}`, the climate's unit counted
   'src/lib/ui/front/sentence.ts': 2, // round 360: a sentence part's kind, where the wild records are
   'src/routes/about/formats/+page.svelte': 1, // round eighty-four (A): the vault ceilings' section anchor, id="places"
+  'src/lib/browse/suggest.ts': 1, // round 366: a row's field `place`, named in a type (a sentence's row)
   'src/lib/ui/TownSearch.svelte': 1, // round 107: the town search's route, /api/place
   'src/routes/api/place/+server.ts': 2 // round 107: its cache key's name and its request window's
 };
@@ -88,6 +89,9 @@ const ALLOWED: Array<[string, RegExp]> = [
   // space is filed; the app's own word stays "space".
   ['geographic', /climate of those places|climate at those places|at one typical place|Find plants by (?:the )?place|botanical name, genus or place|median of the places' monthly highs/],
   ['front', /beside the place you keep it|^\s*Place\s*$/],
+  // Round 366 (a sentence in the search box that names a country or a region): where a species is native, never a space.
+  ['geographic', /Browse plants by place|Every place this names, on a page|[Aa] sentence that names a place (?:lists|opens) places|to browse by place|only before a place spelt as/],
+  ['geographic', /^\s*Places\s*$/], // the heading over those rows, in the box and on the results page
   // round eighty-four removed the species page's "cannot place a climate cell" (A7: a grower's words)
   // Kew's word for a name it does not place under an accepted species, and a verb
   ['Kew', /\bunplaced\b/i],

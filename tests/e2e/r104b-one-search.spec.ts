@@ -63,7 +63,7 @@ test('r104b 3: nothing at all: the panel says so in one line @phone', async ({ p
   await page.goto('/');
   await ready(page);
   await box(page).fill('qzxwvk');
-  await expect(page.locator('main .frontsearch .note')).toHaveText('No name in the reference matches “qzxwvk”. Botanical names and English names are searched.'); // round 184 (68.35)
+  await expect(page.locator('main .frontsearch .note')).toHaveText('No name in the reference matches “qzxwvk”. Botanical names and English names are searched. None is close to it in spelling either.'); // round 184 (68.35), round 366
 });
 
 test('r104b 4: Your plants first in the header\'s panel, matched on the device; the plant\'s number is sent nowhere', async ({ page }) => {

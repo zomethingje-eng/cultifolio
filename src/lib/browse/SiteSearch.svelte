@@ -167,9 +167,9 @@
     // example collection is not the visitor's own, so nothing is added to it from here.
     const none = note !== null && note === NONE(typed) ? [
       ...(PAGE_IN_DEMO ? [] : [{ id: `${id}-add`, group: 'all' as const, label: `Add “${typed}” to my plants anyway`, sub: 'its record works without a species page', href: `/plants/new?species=${encodeURIComponent(typed)}` }]),
-      { id: `${id}-places`, group: 'all' as const, label: 'Browse plants by place', href: '/region' }
+      { id: `${id}-regions`, group: 'all' as const, label: 'Browse plants by place', href: '/region' }
     ] : [];
-    if (placed || noPlace) return [...mine, ...b, { id: `${id}-all`, group: 'all', label: placed ? 'Every place this names, on a page' : `Search for “${typed}”`, href: resultsHref(typed) }, ...(noPlace ? [{ id: `${id}-places`, group: 'all' as const, label: 'Browse plants by place', href: '/region' }] : [])];
+    if (placed || noPlace) return [...mine, ...b, { id: `${id}-all`, group: 'all', label: placed ? 'Every place this names, on a page' : `Search for “${typed}”`, href: resultsHref(typed) }, ...(noPlace ? [{ id: `${id}-regions`, group: 'all' as const, label: 'Browse plants by place', href: '/region' }] : [])];
     return [...mine, ...lead, ...b, ...sp, { id: `${id}-all`, group: 'all', label: kept ? `Your plants matching “${typed}”` : `Every species matching “${typed}”`, href: kept ? `/plants?q=${encodeURIComponent(typed)}` : resultsHref(typed) }, ...none];
   });
   /** The first row the arrows reach: a full species name typed, else the first row. */
