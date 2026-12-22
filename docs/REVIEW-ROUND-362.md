@@ -29,3 +29,6 @@ The first run took 5,176 iNaturalist photographs off 303 pages; round 357, part 
 ## The pass
 
 `scripts/corpus-plan-r362-walk.txt`. It stops after the walk, before the index and the upload, for the owner to read.
+
+**The corpus step** refuses a word it does not know and does nothing (test r362a). `--help`, asked in the trial folder,
+had begun the default plan: it copied the 500 trial pages aside and was stopped a second later. Nothing changed.

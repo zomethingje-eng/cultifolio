@@ -58,6 +58,8 @@ import { fileURLToPath } from 'node:url';
 import { takeLock, LOCK } from './run-lock.mjs';
 import { parseExpect, runChecks } from './review-checks.mjs';
 
+/** The words a run takes. */
+const KNOWN = ['--plan', '--go-on', '--status', '--backup', '--compare', '--prune'];
 export const EXIT = { done: 0, failed: 1, review: 2, blocked: 2, unfinished: 3, interrupted: 130 };
 /** The dossier version (src/lib/dossier/schema.ts): the corpus is `static/s/v<N>` and the bucket's `s/v<N>`, as the Worker reads it. */
 export const VERSION = Number(/export const DOSSIER_V = (\d+) as const/.exec(readFileSync(new URL('../src/lib/dossier/schema.ts', import.meta.url), 'utf8'))?.[1] ?? NaN);
@@ -321,6 +323,8 @@ export async function run({ root = process.cwd(), argv = [], exec = spawnExec, f
   };
   const flush = () => { if (pending) appendFileSync(logFile, collapse(pending) + '\n'); pending = ''; };
   const stamp = () => now().toISOString().replace('T', ' ').slice(0, 19);
+  // Round 362: a word it does not know is refused before anything is read or written. `--help` began the default plan.
+  { const other = argv.find((x) => x.startsWith('-') && !KNOWN.includes(x)); if (other) { log(`corpus-step does not know ${other}, so it did nothing. It takes ${KNOWN.join(', ')}; with none of them it runs the plan.\n`); return EXIT.failed; } }
   // Round eighty-one (review B5): --status reads, and writes nothing: no record renamed or put aside, no line in the log.
   if (argv.includes('--status')) return status({ root, argv, log });
   { const half = partialSentence(root); if (half && !argv.includes('--compare')) say(`\n  ${half}\n`); }
