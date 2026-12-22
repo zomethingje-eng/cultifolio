@@ -60,7 +60,7 @@ test('r360b 2: today\'s plant says what its own page\'s record says @phone', asy
   expect(await num('li.cold')).toBeCloseTo(d.climate.extremes.minAbs, 1);
   await expect(ex.locator('li.heat b')).toContainText(`a typical ${MONTHS[m]} day's high`);
   await expect(ex.locator('li.heat span')).toHaveText(`median across the ${d.climate.cells} places it grows wild · CHELSA, 1981 to 2010`);
-  await expect(ex.locator('.know')).toContainText(`${d.climate.records} kept`);
+  await expect(ex.locator('.know')).toContainText(`${d.climate.records} records kept inside Kew's native range, in ${d.climate.cells} places`);
   // Its record does not count the records read, so no number is said for them.
   expect(d.occurrences.funnel).toBeUndefined();
   await expect(ex.locator('.know')).toContainText('How we know: Published records →');

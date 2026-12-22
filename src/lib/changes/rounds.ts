@@ -128,7 +128,7 @@ export const ROUNDS: readonly Round[] = [
       'The plant is chosen by a stated rule from the fifty species most recorded in cultivation, one a day.',
       'Nine doors show what the site does, for someone with a plant, someone choosing one and someone keeping a collection.',
       "A new section shows the three kinds of line on a plant's page, with links to check one of them yourself.",
-      'The lists and the day of the last change are at the foot of the page. The species to start with are gone: today\'s plant and the search\'s examples stand in. The two species compared are a link to the compare page.',
+      'The lists and the day of the last change are at the foot of the page. Today\'s plant and the search\'s examples stand in for the species to start with.',
       "The footer now says which cookies the site sets, and that a page's fonts, photographs and scripts come from the site's own addresses."
     ]
   },

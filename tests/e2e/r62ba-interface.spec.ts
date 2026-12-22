@@ -193,7 +193,7 @@ test('r62ba grower 5 (guard): "Check again" that is refused again keeps focus on
 
 test('r62ba grower: in forced colours the front page\'s catalogue rows and strip tiles keep an edge', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active' });
-  await page.goto('/'); await ready(page);
+  await page.goto('/?by=genus'); await ready(page);
   const edge = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('a.grow, .ftile')].slice(0, 6).map((el) => { const s = getComputedStyle(el); return `${el.className.split(' ')[0]}:${s.outlineStyle}:${s.outlineWidth}`; }));
   expect(edge.length).toBeGreaterThan(0);
   for (const e of edge) expect(e).toMatch(/:solid:1px$/);

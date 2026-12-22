@@ -31,7 +31,7 @@ test('r63fv front 1: one strip at every width, and the photographs it fetches ar
     const ctx = await browser.newContext({ baseURL, ...opts, locale: 'en-GB', serviceWorkers: 'block' });
     const p = await ctx.newPage();
     await photos(p);
-    await p.goto('/'); await ready(p);
+    await p.goto('/?by=genus'); await ready(p);
     await expect(p.locator('section.featured')).toHaveCount(1);
     const shown = await sources(p);
     expect(shown.length).toBeGreaterThan(0);
@@ -44,7 +44,7 @@ test('r63fv front 2: a photograph\'s placeholder prints dark on white in the dar
   // Every outside photograph refused, so the strip draws its placeholders.
   await page.route((u) => !/^https?:\/\/(127\.0\.0\.1|localhost)/.test(u.href), (r) => r.abort());
   await page.emulateMedia({ colorScheme: 'dark' });
-  await page.goto('/'); await ready(page);
+  await page.goto('/?by=genus'); await ready(page);
   const ini = page.locator('.featured .ph .ini').first();
   await expect(ini).toBeAttached({ timeout: 20_000 });
   const lightness = () => ini.evaluate((el) => { const [r, g, b] = getComputedStyle(el).color.match(/[\d.]+/g)!.map(Number); return (Math.max(r, g, b) + Math.min(r, g, b)) / 2 / 255; });
