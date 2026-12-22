@@ -7,11 +7,12 @@
  *   npx tsx scripts/dev/habitat-leave-out-count.ts --merge dwca,sql --out <dir>
  *
  * Reads the records zip, the corpus's pages (--pages, static/s/v3) and the word list (--version, 1.4); writes only under
- * --every (round 357) reads the species still queued as well.
  * --out, which must be outside bulk\ and static\s: count-<tag>.json (the counts and the source), pages-<tag>.tsv (every page
  * with a wild record: wild, with coordinates, taken, taken with coordinates, the two shares), terms-<tag>.tsv, samples-<tag>.tsv
  * (200 taken records for the hand check, drawn evenly) and count-<tag>.done. --merge adds two tags' files into one
- * (count-all.*). Fetches nothing. Run under the PC lease.
+ * (count-all.*). --every (round 357) reads the species still queued as well. --part i/n counts every n-th record only, so n
+ * processes read one archive side by side; --merge dwca-p1of4,dwca-p2of4,... --as dwca adds them into the whole and joins
+ * their taken records. Fetches nothing. Run under the PC lease.
  */
 import { mkdirSync, readFileSync, writeFileSync, existsSync, createWriteStream } from 'node:fs';
 import { resolve, sep } from 'node:path';
@@ -62,7 +63,15 @@ if (merge) {
   };
   const tags = merge.split(',');
   for (const t of tags) if (!existsSync(`${outDir}/count-${t}.done`)) { console.error(`count-${t}.done is not there: that pass did not finish`); process.exit(2); }
-  write('all', tags.map(read).reduce((a, b) => mergeCounts(a, b)), { merged: tags });
+  const as = opt('--as', 'all')!;
+  const parts = tags.map((t) => /-p(\d+)of(\d+)(-first[\d.]+gb)?$/.exec(t));
+  if (parts.some(Boolean)) {
+    const of = parts[0]?.[2];
+    if (parts.some((p) => p?.[2] !== of) || tags.length !== Number(of) || new Set(parts.map((p) => p![1])).size !== Number(of)) { console.error(`--merge of parts needs every part of one pass, once: ${tags.join(', ')}`); process.exit(2); }
+    const takens = tags.map((t) => readFileSync(`${outDir}/taken-${t}.tsv`, 'utf8').split('\n'));
+    writeFileSync(`${outDir}/taken-${as}.tsv`, [takens[0][0], ...takens.flatMap((l) => l.slice(1).filter(Boolean)), ''].join('\n'));
+  }
+  write(as, tags.map(read).reduce((a, b) => mergeCounts(a, b)), { merged: tags });
   process.exit(0);
 }
 
@@ -70,7 +79,10 @@ const zip = opt('--zip');
 if (!zip) { console.error('--zip or --merge is needed'); process.exit(2); }
 const member = opt('--member', 'occurrence.txt')!;
 const limitGb = opt('--limit-gb') ? Number(opt('--limit-gb')) : undefined;
-const tag = `${opt('--tag', 'dwca')}${limitGb ? `-first${limitGb}gb` : ''}`;
+const partOf = /^(\d+)\/(\d+)$/.exec(opt('--part', '') ?? '');
+const part = partOf ? { i: +partOf[1], of: +partOf[2] } : undefined;
+if (opt('--part') && (!part || part.i < 1 || part.i > part.of)) { console.error('--part is i/n, i from 1 to n'); process.exit(2); }
+const tag = `${opt('--tag', 'dwca')}${part ? `-p${part.i}of${part.of}` : ''}${limitGb ? `-first${limitGb}gb` : ''}`;
 const version = opt('--version', '1.4')!; // round 347's count was of 1.4's list; 1.5 is D150's outcome
 const listDir = opt('--list-dir', 'scripts/lists/habitat-words')!;
 const pagesDir = opt('--pages', 'static/s/v3')!;
@@ -131,10 +143,12 @@ const say = (c: LeaveOutCounts) => {
 const takenPath = `${outDir}/taken-${tag}.tsv`;
 const takenOut = createWriteStream(takenPath, { encoding: 'utf8' });
 takenOut.write(TAKEN_HEADER.join('\t') + '\n');
-const c = await countPass(stream, map, under, m, { limitBytes: limitGb ? limitGb * GB : undefined, every: 10 * GB, progress: say, verdictOf: args.includes('--range') ? verdictOf : undefined, onTaken: (l) => { takenOut.write(l + '\n'); } });
+const c = await countPass(stream, map, under, m, { part, limitBytes: limitGb ? limitGb * GB : undefined, every: 10 * GB, progress: say, verdictOf: args.includes('--range') ? verdictOf : undefined, onTaken: (l) => { takenOut.write(l + '\n'); } });
 await new Promise<void>((r) => takenOut.end(() => r()));
 stream.destroy();
 const secs = (Date.now() - t1) / 1000;
 say(c);
+const read = c.bytes;
+if (part && part.i !== 1) c.bytes = 0; // every part reads the same bytes: the first says them, so the parts add to the whole
 write(tag, c, { stamp: `the habitat words' count of D48, ${new Date().toISOString().slice(0, 10)}: ${source.words}; ${zip} ${entry.name}${limitGb ? `, the first ${limitGb} GB only` : ''}; word list ${version}; wild as the build reads wild, every licence`,
-  source, member: entry.name, unpacked: entry.size, read: c.bytes, seconds: Math.round(secs), rateMBs: Math.round(c.bytes / secs / 1e6), wholeMinutes: Math.round(entry.size / (c.bytes / secs) / 60) });
+  source, member: entry.name, unpacked: entry.size, read, ...(part ? { part } : {}), seconds: Math.round(secs), rateMBs: Math.round(read / secs / 1e6), wholeMinutes: Math.round(entry.size / (read / secs) / 60) });

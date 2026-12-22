@@ -109,15 +109,22 @@ export function countRecord(c: LeaveOutCounts, r: ReturnType<typeof pick>, pages
 }
 
 /** Read a records file (a DWCA's occurrence.txt or an SQL download's csv) and count. `limitBytes` stops after that many bytes unpacked. */
-export async function countPass(stream: Readable, map: PageMap, under: ReadonlyMap<number, readonly number[]>, m: Matcher, o: { limitBytes?: number; every?: number; progress?: (c: LeaveOutCounts) => void; keep?: number; perRow?: number; seed?: number; verdictOf?: VerdictOf; onTaken?: (line: string) => void } = {}): Promise<LeaveOutCounts> {
+export async function countPass(stream: Readable, map: PageMap, under: ReadonlyMap<number, readonly number[]>, m: Matcher, o: { part?: { i: number; of: number }; limitBytes?: number; every?: number; progress?: (c: LeaveOutCounts) => void; keep?: number; perRow?: number; seed?: number; verdictOf?: VerdictOf; onTaken?: (line: string) => void } = {}): Promise<LeaveOutCounts> {
   const bytes = { n: 0 };
   const c = emptyCounts();
   const sample = { keep: o.keep ?? 200, perRow: o.perRow, draw: seeded(o.seed ?? 48) };
   let cm: ReturnType<typeof columnMap> | null = null;
   let next = o.every ?? Infinity;
+  // Round 357: one part of `of`, every of-th line from the part's own; the parts add to the whole (r357b).
+  let at = -1;
   for await (const line of lines(stream, bytes)) {
+    if (!cm) { cm = columnMap(line); if (!o.part || o.part.i === 1) c.lines++; continue; }
+    at++;
+    if (o.part && at % o.part.of !== o.part.i - 1) {
+      if (o.limitBytes && bytes.n >= o.limitBytes) break;
+      continue;
+    }
     c.lines++;
-    if (!cm) { cm = columnMap(line); continue; }
     if (!line) continue;
     const r = pick(line, cm);
     countRecord(c, r, pagesOf(r, map, under), m, sample, o.verdictOf, o.onTaken);
