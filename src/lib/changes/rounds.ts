@@ -111,6 +111,15 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 361,
+    date: '2026-12-22',
+    reader: 'Each of the six figures on a species page has a bar that shows where the habitat sits among all the species with that figure.',
+    lines: [
+      'Under each of the six figures a bar shows where the habitat sits among the species with a habitat climate here.',
+      'The figure\'s sheet says it in words, and gives how many species were counted.'
+    ]
+  },
+  {
     n: 358,
     date: '2026-12-22',
     reader: 'Tap any of the six figures on a species page to see where it comes from, step by step.',

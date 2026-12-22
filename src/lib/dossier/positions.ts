@@ -13,12 +13,14 @@
  *   rain    the year's rain;
  *   light   the mean of the twelve months' daily light (the card gives the lowest and highest month);
  *   air     the mean of the twelve months' humidity (as light);
- *   ground  the typical spot's elevation.
+ *   ground  the median elevation of the places read, as the card shows it (round 361; the typical spot's until then), only
+ *           where the record holds the range.
  */
 import { setAsideExtremes, type Dossier } from './schema';
 import { sixAnswers } from '$lib/ui/ref/six-answers';
 import { sixPropsOf } from '$lib/ui/ref/six-props';
 import { yearLowsOf } from '$lib/ui/ref/cold-words';
+import type { Places } from '$lib/ui/ref/position-words';
 
 export const POSITIONS_FILE = 'positions.json';
 export const FIGURES = ['cold', 'heat', 'rain', 'light', 'air', 'ground'] as const;
@@ -33,7 +35,7 @@ export function figuresOf(d: Pick<Dossier, 'climate' | 'upstream'>): Record<Figu
   const props = sixPropsOf({ climate: setAsideExtremes(d.climate), upstream: d.upstream });
   const six = props && sixAnswers(props);
   if (!six) return null;
-  return { cold: yearLowsOf(props.extremes?.lows)?.mean ?? null, heat: six.heat.warmest.mid, rain: six.rain.mm, light: mean(six.spark.light), air: mean(six.spark.air), ground: six.ground.m };
+  return { cold: yearLowsOf(props.extremes?.lows)?.mean ?? null, heat: six.heat.warmest.mid, rain: six.rain.mm, light: mean(six.spark.light), air: mean(six.spark.air), ground: six.ground.range?.p50 ?? null };
 }
 
 /** The cut points of one figure over every species that has it. */
@@ -61,6 +63,15 @@ export class PositionsTally {
   table(): Positions | null {
     return this.climates ? { v: 1, climates: this.climates, of: Object.fromEntries(FIGURES.map((f) => [f, cutsOf(this.got[f])])) as Positions['of'] } : null;
   }
+}
+
+/** Round 361: a page's places, each with the species counted; null with no table or no habitat climate (no bar is then drawn). */
+export function placesOf(p: Positions | null | undefined, d: Pick<Dossier, 'climate' | 'upstream'>): Places | null {
+  const f = p?.v === 1 ? figuresOf(d) : null;
+  if (!p || !f) return null;
+  const of: Places['of'] = {};
+  for (const k of FIGURES) { const at = placeOf(p, k, f[k]); if (at !== null) of[k] = { at, n: p.of[k].n }; }
+  return Object.keys(of).length ? { climates: p.climates, of } : null;
 }
 
 /** Of 100 species with the figure, how many are strictly below `x` (0 to 99); null with no table or no figure. */

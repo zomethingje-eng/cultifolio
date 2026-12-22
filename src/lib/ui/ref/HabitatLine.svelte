@@ -26,6 +26,7 @@
   import { onMount } from 'svelte';
   import UnitSwitch from './UnitSwitch.svelte';
   import Sheet from '$lib/ui/kit/Sheet.svelte';
+  import { barsLine, placeWords, type Places } from './position-words';
   import { howWeKnow, placeSteps, recordSteps, type SourceIn } from './sourcing';
   type M = { tmax: number; tmin: number; precipMm: number; dli?: number; rh?: number; vpdKpa?: number; windMs?: number };
   type Ex = { minP01: number; minAbs?: number; maxP99?: number; years?: number; frostDaysPerYear?: number; frostNights?: number; lows?: { from: number; t: Array<number | null> } };
@@ -57,12 +58,15 @@
     page = null,
     trust = null,
     source = null,
+    places = null,
     back = '/'
   }: {
     /** Round 269 (UX-5 4.1, point 4): the trust line under the tiles, as markup (`trustHtml`, every word escaped there), the page's to give. */
     trust?: string | null;
     /** Round 358: the record's own counts, for "How we know" and the sheet under each figure (`sourcing.ts`); the species page's to give. */
     source?: SourceIn | null;
+    /** Round 361: where each figure sits among the species that have it (`placesOf`); null until the corpus holds the table. */
+    places?: Places | null;
     /** Round 265 (UX-3's round 109, item 1): the figures' source line links the page's record. */
     recordHref?: string | null;
     months: M[];
@@ -312,7 +316,9 @@
     <p class="leftout">{rec.left}</p>
   {/if}
 {/snippet}
+{#snippet bar(k: K)}{@const p = places?.of[k]}{#if p}<span class="pbar" aria-hidden="true"><span style:left="{p.at}%"></span></span><span class="vh">{placeWords(k, p)}</span>{/if}{/snippet}
 {#snippet working(k: K)}
+  {#if places?.of[k]}<p class="among" id="among-{k}">{placeWords(k, places.of[k]!)}</p>{/if}
   {@render steps(k)}
   {@render facts(k)}
   <p class="psrc bound">A fact about a place. Not a tested limit for the plant.</p>
@@ -351,7 +357,7 @@
       {:else}{#each KEYS as k (k)}
         <div class="card m-{k}">
           <dt>{#if live}<button type="button" class="open" id="six-btn-{k}" aria-haspopup="dialog" onclick={() => toggle(k)}>{LABEL[k]}<span class="vh">: where this figure comes from</span></button>{:else}<a class="open" id="six-btn-{k}" href="#six-{k}">{LABEL[k]}</a>{/if}</dt>
-          <dd>{@render body(k)}<span class="what">{WHAT[k]}</span>{#if nm[k]}<span class="nm">{nm[k]}</span>{/if}<i class="src">{FROM[k]}</i></dd>
+          <dd>{@render body(k)}<span class="what">{WHAT[k]}</span>{@render bar(k)}{#if nm[k]}<span class="nm">{nm[k]}</span>{/if}<i class="src">{FROM[k]}</i></dd>
         </div>
       {/each}{/if}
     </dl>
@@ -375,6 +381,7 @@
       </Sheet>
     {/if}
     <div class="hfrom">
+      {#if places}<p class="hbars" id="six-bars">{barsLine(places)}</p>{/if}
       <!-- Round 256 (the UX hand-off's 93.2): each thing said once. The sentence's own words are the link to the records
            (a second link after it said "Placed to 30 km" or "From 7 records" again, and on a phone the note under it a
            third time), and the last link's words stand alone ("How" ran into the site's sentence below). -->
@@ -407,6 +414,11 @@
   .m-cold { --mc: var(--m-cold); } .m-heat { --mc: var(--m-heat); } .m-rain { --mc: var(--m-rain); }
   .m-light { --mc: var(--m-light); } .m-air { --mc: var(--m-air); } .m-ground { --mc: var(--m-ground); }
   dt { margin: 0; }
+  /* Round 361: a figure's place among the species that have it, a mark on a line 0 to 100; no colour says good or bad. */
+  .pbar { position: relative; display: block; height: 4px; margin: 7px 4px 5px; border-radius: 2px; background: var(--rule); }
+  .pbar > span { position: absolute; top: -3px; width: 4px; height: 10px; margin-left: -2px; border-radius: 1px; background: var(--mc); }
+  .among { margin: 0 0 10px; font-weight: 600; color: var(--ink); }
+  .hfrom .hbars { flex: 1 1 100%; }
   /* The card is one control: its label is the button, and the button's area covers the card. */
   .open { all: unset; cursor: pointer; font-family: var(--ui); font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mc); }
   .open::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-card); }
