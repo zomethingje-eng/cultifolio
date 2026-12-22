@@ -448,6 +448,14 @@ export async function judgeIdTaxon(f: JsonFetcher, to: number, check: IdCheck | 
   return { status: 'ok', data: { ...v.data, to, name: check.name } };
 }
 
+/**
+ * The iNaturalist taxon the second queue counted for a species (round 353), from the list's additions: matched there to the
+ * species Kew accepts by the list's rule, so the page takes it and no name is searched. iNaturalist's own search does not
+ * always give it (Zygophyllum orientale found nothing; iNaturalist holds it as Fagonia orientalis, Kew's older name).
+ */
+export interface ListedTaxon { id: number; name: string; day: string }
+export const listedTaxonRow = (t: ListedTaxon, at: string) => ({ status: 'ok' as const, at, asOf: t.day, detail: `iNaturalist's taxon ${t.id} (${t.name}), the one whose observations the list counted in iNaturalist's open data, matched to this species by Kew's names` });
+
 /** A species as `taxonFor` asks iNaturalist for it. */
 export interface InatAsk {
   scientific: string;

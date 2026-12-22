@@ -167,12 +167,13 @@ export function carriedOrigin(u: { at?: string }, prevBuilt: string | undefined,
  * Whether a build that skipped iNaturalist keeps the previous build's iNaturalist id (round eighty, agent I), and if so
  * sets it on the new dossier: where this build has no id, or the same one, or where the previous was checked (`inat.taxon`
  * "ok") and this build's (an item's, unchecked) is another. Never when iNaturalist was asked: then the build's own check
- * decides.
+ * decides. Nor another id than the one the list's second rule counted (round 353), which a build that skips iNaturalist
+ * records as "ok".
  */
 export function keptInatId(prev: InatPage, d: InatPage, skipped: boolean): boolean {
   const was = prev.ids?.inat;
   if (!skipped || !was) return false;
-  if (d.ids.inat && d.ids.inat !== was && prev.upstream?.['inat.taxon']?.status !== 'ok') return false;
+  if (d.ids.inat && d.ids.inat !== was && (prev.upstream?.['inat.taxon']?.status !== 'ok' || d.upstream['inat.taxon']?.status === 'ok')) return false;
   d.ids.inat = was;
   d.links.inat = prev.links?.inat ?? `https://www.inaturalist.org/taxa/${was}`;
   return true;

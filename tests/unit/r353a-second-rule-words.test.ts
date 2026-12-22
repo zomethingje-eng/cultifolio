@@ -25,8 +25,8 @@ const files = (d: string): string[] => readdirSync(d, { withFileTypes: true }).f
 
 describe('r353a 1: which pages carry it', () => {
   it('the second rule\'s species by page id, with their count and both days, and by the id a new page is built under', () => {
-    const text = `${LIST_MAGIC}\n12\tAloe alpha\tL.\tAizoaceae\topen 40 of 2026-09-27, counts of 2026-11-22; queued, added 2027-01-02\t9012\n13\tAloe beta\tL.\tAizoaceae\tinat 2 + gbif 0; queued, added 2027-01-02\t9013\n`;
-    expect([...secondRulePages(text)]).toEqual(['k12', 'g9012'].map((id) => [id, { n: 40, open: '2026-09-27', counts: '2026-11-22' }]));
+    const text = `${LIST_MAGIC}\n12\tAloe alpha\tL.\tAizoaceae\topen 40 of 2026-09-27, counts of 2026-11-22, as 712 Aloe alpha; queued, added 2027-01-02\t9012\n13\tAloe beta\tL.\tAizoaceae\tinat 2 + gbif 0; queued, added 2027-01-02\t9013\n`;
+    expect([...secondRulePages(text)]).toEqual(['k12', 'g9012'].map((id) => [id, { listed: { n: 40, open: '2026-09-27', counts: '2026-11-22' }, inat: { id: 712, name: 'Aloe alpha', day: '2026-09-27' } }]));
   });
   it('the schema holds the field, and refuses one without its days', () => {
     const f = Dossier.entries.listed;
@@ -38,8 +38,8 @@ describe('r353a 1: which pages carry it', () => {
 
 it('r353a 2: the line is in the record of sources alone, and claims no more than the counts', () => {
   const src = read('src/lib/ui/Provenance.svelte');
-  const line = /\{#if dossier\.listed\}.*?\{\/if\}/s.exec(src)?.[0] ?? '';
-  expect(line).toContain('open-licence, research-grade observations of it not marked cultivated. The list counted no cultivated record of it on {l.counts}; genebank records are not counted.');
+  const line = /\{#if dossier\.listed\}.*?<\/p>\{\/if\}/s.exec(src)?.[0] ?? '';
+  expect(line).toContain('open-licence, research-grade observations of it{#if l.as?.length}, as {asNames(l.as)},{/if} not marked cultivated. The list counted no cultivated record of it on {l.counts}; genebank records are not counted.');
   expect(line).not.toMatch(/\bwild\b|nobody|not grown|uncultivated/i);
   const others = files('src').filter((f) => /\.(svelte|ts)$/.test(f) && /\.listed\.n\b|Here by .{0,40}second rule/.test(read(f)) && !f.endsWith('Provenance.svelte'));
   expect(others).toEqual([]);

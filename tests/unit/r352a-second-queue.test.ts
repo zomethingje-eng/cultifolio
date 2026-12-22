@@ -48,7 +48,8 @@ it('r352a 1: a genus is vascular by iNaturalist\'s own ancestry, or its ambiguou
 describe('r352a 2 and 3: the second queue and the day\'s growth', () => {
   // Aloe: a species of 3 cultivated records (6, listed). Ficus: two at most, so no species of it.
   const inat = new Map([['6', 2], ['7', 2]]), gbif = new Map([['6', 1]]);
-  const open = new Map([['1', 2], ['2', 40], ['3', 1], ['4', 40], ['5', 9], ['6', 99], ['8', 50]]);
+  // Each counted from one iNaturalist taxon of Kew's own name (round 353: the queue keeps the taxa).
+  const open = new Map(([['1', 2], ['2', 40], ['3', 1], ['4', 40], ['5', 9], ['6', 99], ['8', 50]] as const).map(([id, n]) => [id as string, { n, taxa: [{ id: 700 + Number(id), name: kew.rows.get(id)!.name, n }] }]));
   const q = secondQueueOf(kew, open, inat, gbif, new Set(['6']), keyOf);
   it('two or more, accepted, not taken, of a genus grown; most observed first, then by name', () => {
     expect(q.map((x) => `${x.name} ${x.open}`)).toEqual(['Aloe beta 40', 'Aloe delta 40', 'Aloe alpha 2']);
@@ -59,7 +60,7 @@ describe('r352a 2 and 3: the second queue and the day\'s growth', () => {
   const SECOND = formatSecondQueue(['test'], q, { open: '2026-09-27', counts: '2026-11-22' });
   const built = (e: { kewId: string | null }) => e.kewId === '6';
   it('read back only as the queue it is', () => {
-    expect(parseQueue(SECOND, true).map((x) => x.reason)).toEqual(['open 40', 'open 40', 'open 2']);
+    expect(parseQueue(SECOND, true).map((x) => x.reason)).toEqual(['open 40 as 702 Aloe beta', 'open 40 as 704 Aloe delta', 'open 2 as 701 Aloe alpha']);
     expect(() => parseQueue(SECOND)).toThrow(/not a species queue/);
     expect(() => parseQueue(FIRST, true)).toThrow(/not a species queue/);
   });
@@ -70,8 +71,8 @@ describe('r352a 2 and 3: the second queue and the day\'s growth', () => {
     expect(g.added.map((x) => x.name)).toEqual(['Ficus una', 'Aloe beta', 'Aloe delta']);
     expect(g.second).toBe(2);
     const e = parseSpeciesList(g.addedText).find((x) => x.name === 'Aloe beta')!;
-    expect(e.reason).toBe('open 40 of 2026-09-27, counts of 2026-11-22; queued, added 2027-01-02');
-    expect(secondRuleOf(e.reason)).toEqual({ n: 40, open: '2026-09-27', counts: '2026-11-22' });
+    expect(e.reason).toBe('open 40 of 2026-09-27, counts of 2026-11-22, as 702 Aloe beta; queued, added 2027-01-02');
+    expect(secondRuleOf(e.reason)).toEqual({ n: 40, open: '2026-09-27', counts: '2026-11-22', taxa: [{ id: 702, name: 'Aloe beta' }] });
     expect(secondRuleOf('inat 2 + gbif 0; queued, added 2027-01-02')).toBeNull();
     expect(() => growList(LIST, null, FIRST, built, 3, '2027-01-02', SECOND.replace(/^# Days.*$/m, '#'))).toThrow(/does not say the days/);
     expect(e.reason).not.toMatch(/\binat (\d+)/); // the cultivated count's own words (grownCounts)

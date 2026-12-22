@@ -199,7 +199,7 @@ export type InatIdCounts = {
   lines: string[];
   failed?: string;
 };
-type IdDossier = Pick<Dossier, 'key' | 'ids' | 'links' | 'upstream' | 'photos'> & { name: { scientific: string; family?: string; synonyms?: string[]; authorship?: string } };
+type IdDossier = Pick<Dossier, 'key' | 'ids' | 'links' | 'upstream' | 'photos' | 'listed'> & { name: { scientific: string; family?: string; synonyms?: string[]; authorship?: string } };
 
 /** The words of a follow made before round seventy, which read nothing of the taxon it went to: read again. */
 const EARLIER_FOLLOW = /followed to its current taxon (\d+)$/;
@@ -278,6 +278,8 @@ export async function fillInatIds(store: DossierStore, f: JsonFetcher, now = () 
       // An active id of another name, from Wikidata or carried, is read by B5's rule; one of the species' own names by
       // what the dossier holds (`ownNames` over its stored synonyms) asks nothing (round seventy, second pass).
       const carried = got.active && !earlier && !restore;
+      // iNaturalist's names for the taxa the second rule counted, matched to this species by Kew's (round 353), are its own.
+      const counted = d.listed?.as ?? [];
       // A carried id checked and kept is recorded, where the record does not already say an answer (round seventy-one, F's
       // need; S-F5): 25 of 32 live pages said "iNaturalist taxon: not asked" of an id this fill had checked. A row the
       // build wrote ('ok') is left as it is, so a rerun rewrites nothing.
@@ -286,7 +288,7 @@ export async function fillInatIds(store: DossierStore, f: JsonFetcher, now = () 
         d.upstream['inat.taxon'] = { status: 'ok', at: now(), detail: `iNaturalist's taxon ${id}${got.name ? ` (${got.name})` : ''}, kept from an earlier build, checked ${day(now())}: ${what}` };
         store.write(file, d);
       };
-      if (carried && (!got.name || ownNames({ scientific: name, synonyms: d.name.synonyms ?? [], heldElsewhere }).own.has(got.name.toLowerCase()))) { checkedKept(got.name ? "active and this species' own" : 'active'); continue; }
+      if (carried && (!got.name || ownNames({ scientific: name, synonyms: [...(d.name.synonyms ?? []), ...counted], heldElsewhere }).own.has(got.name.toLowerCase()))) { checkedKept(got.name ? "active and this species' own" : 'active'); continue; }
       const reopen = { status: 'skipped' as const, at: now(), detail: `the iNaturalist taxon changed (${day(now())}); ask again (--fill inat)` };
       if (!got.active && !got.current) {
         delete d.ids.inat;
@@ -305,7 +307,7 @@ export async function fillInatIds(store: DossierStore, f: JsonFetcher, now = () 
       const st = await sameTypeOfRows(f, gbifKey);
       if ('failed' in st) return stop(st);
       const sameType = st.rows.map((x) => x.name);
-      const owned = ownNames({ scientific: name, sameType, synonyms: st.all, heldElsewhere });
+      const owned = ownNames({ scientific: name, sameType, synonyms: [...st.all, ...counted], heldElsewhere });
       const named = `${to}${target?.name ? ` (${target.name})` : ''}`;
       const before = d.upstream['inat.taxon']?.detail ?? '';
       // Judged as the build judges it (`judgeIdTaxon`; round seventy, the owner's run): one of the species' own names in

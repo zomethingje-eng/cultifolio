@@ -714,6 +714,8 @@ export const SECOND_MAGIC = '# Cultifolio second species queue, v1';
 export const SECOND_FILE = 'scripts/species-queue-second.txt';
 /** At least this many open-licence, research-grade observations not marked cultivated (iNaturalist's open data). */
 export const SECOND_MIN = 2;
+/** What the second queue's reason says after "as" (round 353). */
+export const SECOND_TAXA_NOTE = 'reason: "open <observations> as <iNaturalist taxon> <its name>": the taxon the observations were counted from, which the page takes. Where Kew joins several, each is named and the page takes the first: iNaturalist\'s taxon of Kew\'s own name, else the most observed.';
 /** The list stops at this many species by the second rule (the owner, 21 December 2026). */
 export const SECOND_STOP = 100_000;
 
@@ -748,20 +750,36 @@ export function vascularGenera(taxa: Iterable<InatTaxon>): Set<string> {
 /** An open-data species with the ancestry its genus proves, for `matchInat`; as it is where the genus proves none. */
 export const withAncestry = (t: InatTaxon, vascular: ReadonlySet<string>): InatTaxon => (vascular.has(genusWord(t.name)) ? { ...t, ancestor_ids: [TRACHEOPHYTA] } : t);
 
-export interface SecondQueued { id: string; name: string; author: string; family: string; open: number; gbifKey: string | null }
+/** An iNaturalist taxon the second queue counted for a species, by its id and iNaturalist's name for it. */
+export interface CountedTaxon { id: number; name: string }
+/** A species' open observations, with every iNaturalist taxon they were counted from (round 353). */
+export interface OpenCount { n: number; taxa: Array<CountedTaxon & { n: number }> }
+/**
+ * The taxa counted for a species, the one its page takes first: iNaturalist's taxon of Kew's own name where one was
+ * counted, then the most observed, then the lowest id. Kew joins species iNaturalist keeps apart, so there may be several.
+ */
+export function countedTaxa(name: string, taxa: OpenCount['taxa']): CountedTaxon[] {
+  const own = (t: CountedTaxon) => (words(t.name) === words(name) ? 0 : 1);
+  return [...taxa].sort((a, b) => own(a) - own(b) || b.n - a.n || a.id - b.id).map(({ id, name }) => ({ id, name }));
+}
+/** The taxa as the queue and the additions write them: "1109707 Fagonia orientalis", several joined by " + ". */
+const taxaText = (t: readonly CountedTaxon[]) => t.map((x) => `${x.id} ${x.name}`).join(' + ');
+const taxaRead = (s: string): CountedTaxon[] => s.split(' + ').map((x) => { const m = /^(\d+) (\S.*)$/.exec(x); if (!m) throw new Error(`not an iNaturalist taxon's id and name: "${x}"`); return { id: Number(m[1]), name: m[2] }; });
+
+export interface SecondQueued { id: string; name: string; author: string; family: string; open: number; taxa: CountedTaxon[]; gbifKey: string | null }
 /**
  * The second queue: every species Kew accepts that is `taken` by neither the list, its additions, a page nor the first
  * queue; with `SECOND_MIN` open observations or more; of a genus where at least one species has `MIN_RECORDS` cultivated
  * records, counted as the list counts them. The most observed first, then Kew's name and plant_name_id.
  */
-export function secondQueueOf(kew: Kew, open: ReadonlyMap<string, number>, inat: ReadonlyMap<string, number>, gbif: ReadonlyMap<string, number>, taken: ReadonlySet<string>, keyOf: (r: KewRow) => string | null): SecondQueued[] {
+export function secondQueueOf(kew: Kew, open: ReadonlyMap<string, OpenCount>, inat: ReadonlyMap<string, number>, gbif: ReadonlyMap<string, number>, taken: ReadonlySet<string>, keyOf: (r: KewRow) => string | null): SecondQueued[] {
   const accepted = (id: string) => { const r = kew.rows.get(id); return r && r.rank === 'Species' && r.status === 'Accepted' ? r : null; };
   const grown = new Set<string>();
   for (const id of new Set([...inat.keys(), ...gbif.keys()])) { const r = accepted(id); if (r && (inat.get(id) ?? 0) + (gbif.get(id) ?? 0) >= MIN_RECORDS) grown.add(r.genus); }
   const out: SecondQueued[] = [];
-  for (const [id, n] of open) {
+  for (const [id, { n, taxa }] of open) {
     const r = n >= SECOND_MIN && !taken.has(id) ? accepted(id) : null;
-    if (r && grown.has(r.genus)) out.push({ id, name: r.name, author: r.authors, family: r.family, open: n, gbifKey: keyOf(r) });
+    if (r && grown.has(r.genus)) out.push({ id, name: r.name, author: r.authors, family: r.family, open: n, taxa: countedTaxa(r.name, taxa), gbifKey: keyOf(r) });
   }
   return out.sort((a, b) => b.open - a.open || a.name.localeCompare(b.name) || Number(a.id) - Number(b.id));
 }
@@ -770,24 +788,34 @@ export interface SecondDays { open: string; counts: string }
 const SECOND_DAYS = /^# Days: open (\d{4}-\d{2}-\d{2}), counts (\d{4}-\d{2}-\d{2})$/m;
 /**
  * An added species' reason read back, null for any species not of the second rule: its open observations, the day of the
- * open data they were counted in and the day of the cultivated counts, as they stood when it was added, whatever the queue
- * says since.
+ * open data they were counted in, the day of the cultivated counts and the iNaturalist taxa counted, the page's first, as
+ * they stood when it was added, whatever the queue says since. Throws on a second rule's reason not of that form: a page
+ * without its taxon would say iNaturalist has none (round 353).
  */
-export function secondRuleOf(reason: string): ({ n: number } & SecondDays) | null {
-  const m = /^open (\d+) of (\d{4}-\d{2}-\d{2}), counts of (\d{4}-\d{2}-\d{2});/.exec(reason);
-  return m ? { n: Number(m[1]), open: m[2], counts: m[3] } : null;
+export function secondRuleOf(reason: string): ({ n: number; taxa: CountedTaxon[] } & SecondDays) | null {
+  if (!reason.startsWith('open ')) return null;
+  const m = /^open (\d+) of (\d{4}-\d{2}-\d{2}), counts of (\d{4}-\d{2}-\d{2}), as ([^;]+);/.exec(reason);
+  if (!m) throw new Error(`a second rule's reason that does not say its days and iNaturalist's taxon: "${reason}"`);
+  return { n: Number(m[1]), open: m[2], counts: m[3], taxa: taxaRead(m[4]) };
 }
 /**
- * The second rule's species in the additions (`ADDED_FILE`), for the page's own line (`listed` in its dossier): by page id, and
- * by `g<GBIF key>`, the id a build by GBIF key files a new page under until `--index` gives it its own.
+ * The second rule's species in the additions (`ADDED_FILE`): by page id, and by `g<GBIF key>`, the id a build by GBIF key
+ * files a new page under until `--index` gives it its own. `listed` is the page's own line (its dossier's `listed`), with
+ * `as`, iNaturalist's names, where any counted is not Kew's (a hybrid sign apart); `inat` is the taxon the page takes.
  */
-export function secondRulePages(addedText: string): Map<string, { n: number } & SecondDays> {
-  return new Map(parseSpeciesList(addedText).flatMap((e) => { const s = secondRuleOf(e.reason); return s ? [[e.pageId as string, s] as const, ...(e.gbifKey != null ? [[`g${e.gbifKey}`, s] as const] : [])] : []; }));
+export function secondRulePages(addedText: string): Map<string, { listed: { n: number; as?: string[] } & SecondDays; inat: CountedTaxon & { day: string } }> {
+  return new Map(parseSpeciesList(addedText).flatMap((e) => {
+    const s = secondRuleOf(e.reason);
+    if (!s) return [];
+    const { taxa, ...days } = s;
+    const page = { listed: { ...days, ...(taxa.some((t) => words(t.name) !== words(e.name)) ? { as: taxa.map((t) => t.name) } : {}) }, inat: { ...taxa[0], day: s.open } };
+    return [[e.pageId as string, page] as const, ...(e.gbifKey != null ? [[`g${e.gbifKey}`, page] as const] : [])];
+  }));
 }
-/** The second queue as a file, in the first's form; its reason is "open <observations>", never "inat", which is the count in cultivation. */
+/** The second queue as a file, in the first's form; its reason is "open <observations> as <iNaturalist taxon>", never "inat", which is the count in cultivation. */
 export function formatSecondQueue(header: string[], q: SecondQueued[], days: SecondDays): string {
   const clean = (s: string) => s.replace(/[\t\r\n]+/g, ' ');
-  return [SECOND_MAGIC, ...header.map((h) => `# ${h}`), `# Days: open ${days.open}, counts ${days.counts}`, `# ${QUEUE_COLUMNS.join('\t')}`, ...q.map((s, i) => [i + 1, s.id, clean(s.name), clean(s.author), clean(s.family), `open ${s.open}`, s.gbifKey ?? '-'].join('\t'))].join('\n') + '\n';
+  return [SECOND_MAGIC, ...header.map((h) => `# ${h}`), `# Days: open ${days.open}, counts ${days.counts}`, `# ${QUEUE_COLUMNS.join('\t')}`, ...q.map((s, i) => [i + 1, s.id, clean(s.name), clean(s.author), clean(s.family), `open ${s.open} as ${clean(taxaText(s.taxa))}`, s.gbifKey ?? '-'].join('\t'))].join('\n') + '\n';
 }
 /** The trial's species: `each` from the queue's top, its bottom and three places evenly between, in the queue's order. */
 export function trialOf<T>(q: readonly T[], each = 10, places = 5): T[] {
@@ -799,7 +827,7 @@ export type QueueEntry = { rank: number; line: string; kewId: string; name: stri
 
 /** The queue read back, the first or (`second`) the second; throws on a line not of its form. */
 export function parseQueue(text: string, second = false): QueueEntry[] {
-  const magic = second ? SECOND_MAGIC : QUEUE_MAGIC, reason = second ? /^open \d+$/ : /^inat \d+ \+ gbif \d+$/;
+  const magic = second ? SECOND_MAGIC : QUEUE_MAGIC, reason = second ? /^open \d+ as \d+ [^;+]+(?: \+ \d+ [^;+]+)*$/ : /^inat \d+ \+ gbif \d+$/;
   if (!text.startsWith(magic)) throw new Error(`not a species queue: the first line is not "${magic}"`);
   const out: QueueEntry[] = [];
   for (const [i, l] of text.split(/\r?\n/).entries()) {
@@ -875,12 +903,13 @@ export function growList(listText: string, addedText: string | null, queueText: 
   if (second.length && !days) throw new Error(`${SECOND_FILE} does not say the days of its counts ("# Days: open <day>, counts <day>")`);
   const lines = added.map((q, i) => {
     const c = q.line.split('\t');
-    c[4] = `${q.reason}${i >= first.length ? ` of ${days![1]}, counts of ${days![2]}` : ''}; ${QUEUED} ${day}`;
+    // "open 2 as <taxon>" becomes "open 2 of <day>, counts of <day>, as <taxon>".
+    c[4] = `${i >= first.length ? q.reason.replace(/^(open \d+) as /, `$1 of ${days![1]}, counts of ${days![2]}, as `) : q.reason}; ${QUEUED} ${day}`;
     return c.join('\t');
   });
   const begun = addedText ?? formatSpeciesList(ADDED_HEADER, []);
   // Said once, where the second rule's first species join.
-  const base = second.length && !begun.includes(SECOND_FILE) ? `${begun.endsWith('\n') ? begun : `${begun}\n`}# From here also ${SECOND_FILE} (round 352): reason "open <observations> of <day>, counts of <day>": iNaturalist's open-licence, research-grade observations not marked cultivated in its open data of that day; no cultivated record in the counts of the other.\n` : begun;
+  const base = second.length && !begun.includes(SECOND_FILE) ? `${begun.endsWith('\n') ? begun : `${begun}\n`}# From here also ${SECOND_FILE} (round 352): reason "open <observations> of <day>, counts of <day>, as <iNaturalist taxon> <its name>": iNaturalist's open-licence, research-grade observations not marked cultivated in its open data of that day; no cultivated record in the counts of the other.\n` : begun;
   const out = (base.endsWith('\n') ? base : `${base}\n`) + lines.map((l) => `${l}\n`).join('');
   // A --keys file (not a species list: a list given to the build is held to the GBIF download, which was not asked for
   // these): "<GBIF key> <name>", or "k<plant_name_id> -" for a species with no GBIF key, built from Kew's file by its id.

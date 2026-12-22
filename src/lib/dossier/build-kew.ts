@@ -100,6 +100,8 @@ export interface KewBuildOptions {
   sharedBefore?: ReadonlySet<string>;
   /** Whether the reference holds a name as another of its species: such a taxon is never taken for this one. */
   heldElsewhere?: (name: string) => boolean;
+  /** The iNaturalist taxon the list's second rule counted, as `BuildOptions.inatListed` (round 353). */
+  inatListed?: BuildOptions['inatListed'];
   /** Kew's names below species, as `BuildOptions.kewInfra`. */
   kewInfra?: KewInfra;
   /** The GBIF keys Kew's synonymy gives this species (`scripts/extra-keys-kew.txt`, round seventy-nine): their records are read. */
@@ -441,12 +443,14 @@ export async function buildKewDossier(k: KewSpecies, o: KewBuildOptions): Promis
   const photos: Photo[] = [];
   if (skip('inat')) {
     // The item's id is kept unchecked, as a page with a GBIF key keeps it, for `--fill inat` to read; each row says why (round eighty).
-    skipped('inat.taxon', ids.inat ? `not asked: this build left iNaturalist to the daily fill (--fill inat), which checks taxon ${ids.inat}, as Wikidata gives it, by this species' own and Kew's names` : INAT_LEFT_TO_FILL);
+    if (o.inatListed) { ids.inat = o.inatListed.id; upstream['inat.taxon'] = inat.listedTaxonRow(o.inatListed, now()); }
+    else skipped('inat.taxon', ids.inat ? `not asked: this build left iNaturalist to the daily fill (--fill inat), which checks taxon ${ids.inat}, as Wikidata gives it, by this species' own and Kew's names` : INAT_LEFT_TO_FILL);
     skipped('inat.photos.wild', INAT_SETS_LEFT);
     skipped('inat.photos.cultivated', INAT_SETS_LEFT);
   } else {
-    const t = await kewInatTaxon(f, { scientific, own, id: ids.inat, heldElsewhere: o.heldElsewhere });
-    mark('inat.taxon', t);
+    const t: Awaited<ReturnType<typeof kewInatTaxon>> = o.inatListed ? { status: 'ok', data: o.inatListed } : await kewInatTaxon(f, { scientific, own, id: ids.inat, heldElsewhere: o.heldElsewhere });
+    if (o.inatListed) upstream['inat.taxon'] = inat.listedTaxonRow(o.inatListed, now());
+    else mark('inat.taxon', t);
     if (t.status === 'ok') ids.inat = t.data.id;
     else delete ids.inat;
     if (ids.inat) {

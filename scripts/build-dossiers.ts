@@ -2835,7 +2835,6 @@ function sheetBuckets(index: IndexEntry[], idxDir: string, count: number, aliase
  * Each species' count of iNaturalist's observations marked captive or cultivated, from `scripts/species-list.txt` ("inat
  * N", by Kew's plant_name_id, the page id without its k): the strip's rule and the index's `grown` (round eighty-five).
  */
-let secondPages: ReturnType<typeof secondRulePages> | null = null;
 function grownCounts(listFiles = ['scripts/species-list.txt', ADDED_FILE]): Map<string, number> {
   const species = new Map<string, number>();
   // Round 110: the list as made, and the days' growth beside it.
@@ -3943,6 +3942,10 @@ async function main() {
   // Commons, whose lag one page's answer decides for the next (`lag`), so it derives one page at a time.
   const inFlight = pagesInFlight();
   if (inFlight > 1) console.log(`  ${inFlight} pages derived at once (offline; --pages sets another number, --pages 1 one at a time)`);
+  // The second rule's species (round 353): the page's line, and the iNaturalist taxon the rule counted, which the page takes.
+  const secondPages: ReturnType<typeof secondRulePages> = fixtures || !existsSync(ADDED_FILE) ? new Map() : secondRulePages(readFileSync(ADDED_FILE, 'utf8'));
+  const secondOf = (id: string) => secondPages.get(id);
+  const listedInat = (id: string) => { const s = secondOf(id); return s ? { inatListed: s.inat } : {}; };
   const derive = async (j: (typeof jobs)[number]) => {
     // Each page's range audit counts into its own tally (the dry run), so a page derived ahead counts only its own records.
     const tally: RangeTally = new Map();
@@ -3960,7 +3963,7 @@ async function main() {
           // Round seventy-nine: from Kew's file, by its plant_name_id (`build-kew.ts`); GBIF's records are not asked.
           // Round seventy-nine (the owner's decision on K's offer): the records under the keys Kew's synonymy gives it.
           const kew = j.kew;
-          const viaKew = (notes?: NotesFile) => buildKewDossier(kewSpecies.get(kew)!, { ...(notes ? { notes } : {}), ...(ground ? { ground: ground.sink } : {}), fetcher: j.fetcher, builtBy: 'node', quick, skip, held, sharedBefore: sharedOf(readKewPrev(`k${j.kew}` as PageId)), heldElsewhere: heldFor(j), kewInfra, extraKeys: kewExtra.get(`k${j.kew}`), noKey: kewNoKey.has(`k${j.kew}`) ? { line: kewNoKey.get(`k${j.kew}`)!, pageOf: idOfGbif } : undefined, climate, places, regions, defaults, genera: kewGenera, kewSameType: kewSameTypeOf?.(kew), ...(rangeAudit ? { rangeAudit } : {}) });
+          const viaKew = (notes?: NotesFile) => buildKewDossier(kewSpecies.get(kew)!, { ...(notes ? { notes } : {}), ...(ground ? { ground: ground.sink } : {}), fetcher: j.fetcher, builtBy: 'node', quick, skip, held, sharedBefore: sharedOf(readKewPrev(`k${j.kew}` as PageId)), heldElsewhere: heldFor(j), kewInfra, extraKeys: kewExtra.get(`k${j.kew}`), noKey: kewNoKey.has(`k${j.kew}`) ? { line: kewNoKey.get(`k${j.kew}`)!, pageOf: idOfGbif } : undefined, climate, places, regions, defaults, genera: kewGenera, kewSameType: kewSameTypeOf?.(kew), ...listedInat(`k${kew}`), ...(rangeAudit ? { rangeAudit } : {}) });
           r = await viaKew(notesFile);
           // Round 349's fill: a page the rule takes a record from is derived again without it, to be checked against the page on disk.
           if (notesFill && r.ok && notesLeftOut(r.dossier.upstream['gbif.occurrences']?.detail)) without = await viaKew();
@@ -4003,7 +4006,8 @@ async function main() {
           // A page of the list with a Kew id is matched on Wikidata by its identifiers alone (round eighty, A).
           kewEntryOf: entryOfKey,
           // And, failing those, by Kew's identifiers for the names Kew holds with its entry's type (round eighty-five, H).
-          kewSameType: kewSameTypeOf
+          kewSameType: kewSameTypeOf,
+          ...(j.key != null ? listedInat(`g${j.key}`) : {})
         });
           r = await viaGbif(notesFile);
           if (notesFill && r.ok && notesLeftOut(r.dossier.upstream['gbif.occurrences']?.detail)) without = await viaGbif();
@@ -4257,9 +4261,8 @@ async function main() {
     if (prevFile) { const lost = dropsBetween(prevFile, d, held); if (lost.length) pendingDrops.push({ key: d.key, ...(d.ids.gbif != null ? { gbif: d.ids.gbif } : {}), name: d.name.scientific, prev: prevFile, lines: lost }); }
     instEffect.add(d, prevFile);
     // Which rule brought the species, where it was the list's second (round 353): the page says so in its record of sources.
-    secondPages ??= fixtures || !existsSync(ADDED_FILE) ? new Map() : secondRulePages(readFileSync(ADDED_FILE, 'utf8'));
-    const second = secondPages.get(d.key);
-    if (second) d.listed = second; else delete d.listed;
+    const second = secondOf(d.key);
+    if (second) d.listed = second.listed; else delete d.listed;
     // The habitat's hardiness and Köppen class, from the climate this page is written with (round eighty-seven; `habitat-figures.ts`).
     deriveFigures(d);
     figuresTally.add(d);

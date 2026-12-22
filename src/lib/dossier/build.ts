@@ -154,6 +154,8 @@ export interface BuildOptions {
    * else the id the rule gives a new page. Absent, or no answer: `g<key>`, which `--index` puts right by the rule.
    */
   pageIdOf?: (gbifKey: number) => PageId | undefined;
+  /** The iNaturalist taxon the list's second rule counted for the species (round 353). */
+  inatListed?: inat.ListedTaxon;
   /** Kew's names below species (`--bulk`; round seventy-two, C1): an iNaturalist observation of a taxon Kew places under another species is not taken. */
   kewInfra?: KewInfra;
   /**
@@ -862,7 +864,9 @@ export async function buildDossier(nameOrKey: string | number, o: BuildOptions):
   const owned = ownNames({ scientific, sameType: [...(kewAsked ? [kewAsked] : []), ...sameType.map((r) => r.name)], synonyms: synRows ?? [], heldElsewhere: o.heldElsewhere });
   // A taxon of another name is judged at GBIF (`judgeIdTaxon`; round seventy, the owner's run, R47's rule).
   const judgeFor: inat.JudgeFor = { key, scientific, authorship, family: u(s.family), own: owned, heldElsewhere: o.heldElsewhere, reference: o.reference };
-  if (inatId && !skip('inat')) inatId = await checkedInatId(inatId);
+  // The taxon the list's second rule counted (round 353) goes before Wikidata's, a kept one and the name search.
+  if (o.inatListed) { inatId = ids.inat = o.inatListed.id; upstream['inat.taxon'] = inat.listedTaxonRow(o.inatListed, now()); }
+  else if (inatId && !skip('inat')) inatId = await checkedInatId(inatId);
   if (!inatId && !skip('inat')) {
     // By Kew's name first where it heads the page (round eighty-five, D3), then GBIF's and the same-type names.
     let t: SourceResult<inat.InatTaxon> = await inat.taxonFor(f, { scientific: kewAsked ?? scientific, key, family: u(s.family), own: owned, sameType: [...(kewAsked ? [scientific] : []), ...sameType.map((r) => r.name)], heldElsewhere: o.heldElsewhere, reference: o.reference, refused });
@@ -936,7 +940,7 @@ export async function buildDossier(nameOrKey: string | number, o: BuildOptions):
     // Not asked either: a rederive carries the previous answer forward only for keys marked skipped. Each says why (round
     // eighty, agent I: 7 of 36 sampled new pages said "not asked" with no reason): the build leaves iNaturalist to the
     // daily fill, which asks the taxon by name, or checks the id an item gave, before any photograph.
-    skipped('inat.taxon', inatId ? `not asked: this build left iNaturalist to the daily fill (--fill inat), which checks taxon ${inatId}, ${inatFrom}, before its photographs` : INAT_LEFT_TO_FILL);
+    if (!o.inatListed) skipped('inat.taxon', inatId ? `not asked: this build left iNaturalist to the daily fill (--fill inat), which checks taxon ${inatId}, ${inatFrom}, before its photographs` : INAT_LEFT_TO_FILL);
     skipped('inat.photos.wild', INAT_SETS_LEFT);
     skipped('inat.photos.cultivated', INAT_SETS_LEFT);
   } else if (inatId) {

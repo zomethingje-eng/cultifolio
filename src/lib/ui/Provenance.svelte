@@ -20,6 +20,8 @@
   // The row's status word is its pill; the detail does not say it again (round eighty-five; round eighty-six, S15: `registerDetail`).
   const detail = (src: string, d: string | undefined) => { const t = detailAsStored(src, d); return t ? unitJoin(t) : t; }; // round 248: "6.5 °C/km" joined
   const detailAsStored = (src: string, d: string | undefined) => registerDetail(dossier.upstream[src] ? registerRow(src, dossier.upstream[src]!, dossier).status : '', readerWords([src === 'climate' ? climateDetail(d, dossier.upstream) : src === 'gbif.occurrences' ? withSampleWords(d, sampled) : d, foundNotShown(src, registerRow(src, dossier.upstream[src]!, dossier), dossier)].filter(Boolean).join('; ')));
+  // Round 353: iNaturalist's names for the plant, where they are not Kew's ("Fagonia orientalis"; "A, B and C").
+  const asNames = (n: string[]) => [n.slice(0, -1).join(', '), n[n.length - 1]].filter(Boolean).join(' and ');
   // Two answers where one is taken is a settled answer, not a failure: no warning tone (round sixty-nine; triage-68 M8).
   const tone = (s: string) => (s === 'ok' ? 'ok' : s === 'none' || s === 'skipped' || s === 'ambiguous' ? '' : 'warn');
 </script>
@@ -32,7 +34,7 @@
     {/each}
   </div>
   <!-- Round 353 (the reviewer's reply 69): why a species with no cultivated record is here, once on the page and here only. -->
-  {#if dossier.listed}{@const l = dossier.listed}<p class="faint small" id="listed">Here by <a href="/about/how#second">the second rule</a>: on {l.open}, iNaturalist held {l.n.toLocaleString('en-GB')} open-licence, research-grade observations of it not marked cultivated. The list counted no cultivated record of it on {l.counts}; genebank records are not counted.</p>{/if}
+  {#if dossier.listed}{@const l = dossier.listed}<p class="faint small" id="listed">Here by <a href="/about/how#second">the second rule</a>: on {l.open}, iNaturalist held {l.n.toLocaleString('en-GB')} open-licence, research-grade observations of it{#if l.as?.length}, as {asNames(l.as)},{/if} not marked cultivated. The list counted no cultivated record of it on {l.counts}; genebank records are not counted.</p>{/if}
   <!-- Not "this build", which reads as the app's version: the build of this page (round fifty-eight; the accessibility review). -->
   <p class="faint small">Every source is recorded as having answered, reported nothing, refused, failed, not been asked, or answered twice where one answer is taken (“not taken: two items answered”), and, for a source asked when this page was built, when: the figures are as the source held them that day; a source read from a file (Kew's World Checklist, a GBIF download) says "as of" the file's day instead; a row carried from an earlier build of the page names that build instead. Only “nothing to report” is ever shown as an absence. {#if datasets}Records came from {datasets} datasets via GBIF.org; each carries its own licence.{/if}</p>
 </details>
