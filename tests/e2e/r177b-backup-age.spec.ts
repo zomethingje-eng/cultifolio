@@ -1,7 +1,8 @@
 /**
  * r177b: a collection is not lost quietly (round 177; the review hand-off's 70).
  *
- * 1. After a backup and three changes, My plants says three changes since.
+ * 1. After a backup and three changes, My plants says what was added or changed since is on this device only (round 365; it
+ *    counted the changes until then).
  * 2. "Saved" only when it is known: the stamp does not move when a download is started and "No, try again" is pressed.
  * 3. /backup in an iPhone's browser does not say "so they are safe".
  * 4. A label this device does not hold never says whose it is.
@@ -32,14 +33,14 @@ async function download(page: Page) {
   await expect(page.locator('#bk-saved-q')).toContainText('Did the file save?');
 }
 
-test('r177b 1: after a backup and three changes, My plants says three changes since', async ({ page }) => {
+test('r177b 1: after a backup and three changes, My plants says what changed since is on this device only', async ({ page }) => {
   await open(page);
   await download(page);
   await page.locator('#bk-saved-yes').click();
   await expect(page.locator('#bk-since')).toContainText(': nothing changed since.');
   await inject(page, [['accession', 'k1', 'note', 'one'], ['accession', 'k1', 'note', 'two'], ['accession', 'k1', 'note', 'three']], Date.now() + 2_000, 'r177bbbbbbbbbb02');
   await page.goto('/plants'); await ready(page);
-  await expect(page.locator('#backup-age').first()).toContainText(/Last backup \d{1,2} \w+: 3 changes since\./);
+  await expect(page.locator('#backup-age').first()).toContainText(/Last backup \d{1,2} \w+\. What you added or changed since is on this device only\./);
 });
 
 test('r177b 2: the stamp does not move when a download is started and "No, try again" is pressed', async ({ page }) => {
@@ -49,7 +50,7 @@ test('r177b 2: the stamp does not move when a download is started and "No, try a
   await page.locator('#bk-saved-no').click();
   await again;
   await page.goto('/backup'); await ready(page);
-  await expect(page.locator('#bk-since')).toContainText('No backup yet:');
+  await expect(page.locator('#bk-since')).toContainText('1 plant and its log are on this device only.');
   const last = await page.evaluate(async () => {
     const d = await new Promise<IDBDatabase>((res, rej) => { const r = indexedDB.open('cultifolio'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
     const v = await new Promise<unknown>((res) => { const r = d.transaction('meta').objectStore('meta').get('lastBackup'); r.onsuccess = () => res(r.result); r.onerror = () => res('error'); });

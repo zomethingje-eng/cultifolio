@@ -70,10 +70,13 @@ export const turnHere = (turn: string): string => turn
   .replace(/its habitat's/gi, 'the')
   .replace(/^./, (c) => c.toLowerCase());
 
-/** Which rows are drawn first: a species whose month is a turn, then the longest held (its earliest plant), then by name. */
-export function rowOrder<T extends { turn: boolean; since: string | null; name: string }>(rows: T[]): T[] {
-  return [...rows].sort((a, b) => Number(b.turn) - Number(a.turn) || (a.since ?? '9999').localeCompare(b.since ?? '9999') || a.name.localeCompare(b.name));
+/**
+ * Which rows are drawn first: a species whose month is a turn, then one with a month to show, then the one added last, then
+ * by name (round 365, Design's reply 5; the longest held came first before).
+ */
+export function rowOrder<T extends { turn: boolean; shows: boolean; added: string | null; name: string }>(rows: T[]): T[] {
+  return [...rows].sort((a, b) => Number(b.turn) - Number(a.turn) || Number(b.shows) - Number(a.shows) || (b.added ?? '').localeCompare(a.added ?? '') || a.name.localeCompare(b.name));
 }
 
-/** Rows drawn before "N more species". */
-export const HABITAT_ROWS = 4;
+/** Rows drawn before "Show all N species". */
+export const HABITAT_ROWS = 5;

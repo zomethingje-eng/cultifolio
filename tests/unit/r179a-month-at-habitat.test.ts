@@ -75,13 +75,14 @@ describe('r179a the habitat month', () => {
 });
 
 describe('r179a which rows', () => {
-  it('a turn first, then the longest held; four drawn of twelve', () => {
-    const rows = Array.from({ length: 12 }, (_, i) => ({ name: `Sp ${String(i).padStart(2, '0')}`, turn: i === 7, since: `20${String(10 + i)}-01-01` }));
+  it('a turn first, then a month to show, then the one added last (round 365; the longest held before); five drawn of twelve', () => {
+    const rows = Array.from({ length: 12 }, (_, i) => ({ name: `Sp ${String(i).padStart(2, '0')}`, turn: i === 7, shows: i !== 11, added: `20${String(10 + i)}-01-01` }));
     const o = rowOrder(rows);
     expect(o[0].name).toBe('Sp 07');
-    expect(o.slice(1, 4).map((r) => r.name)).toEqual(['Sp 00', 'Sp 01', 'Sp 02']);
-    expect(HABITAT_ROWS).toBe(4);
-    expect(o.length - HABITAT_ROWS).toBe(8);
+    expect(o.slice(1, 4).map((r) => r.name)).toEqual(['Sp 10', 'Sp 09', 'Sp 08']);
+    expect(o.at(-1)!.name).toBe('Sp 11');
+    expect(HABITAT_ROWS).toBe(5);
+    expect(o.length - HABITAT_ROWS).toBe(7);
   });
 });
 

@@ -1,8 +1,8 @@
 <script lang="ts">
   /**
-   * "This month at your plants' habitats" at the top of Today (round 179; the review hand-off's 74, decision 7, mock 7):
+   * "This month where they grow wild" (its heading since round 365), the foot of Today's jobs (round 179; the review hand-off's 74, decision 7, mock 7):
    * one row a species grown, where the reader keeps it, and the habitat's month with its figures, a line where the month
-   * is a turn in that habitat's year (`$climate/habitat-month`), four rows and then "N more species". A species with no
+   * is a turn in that habitat's year (`$climate/habitat-month`), five rows and then "Show all N species". A species with no
    * habitat climate is listed, with why; sheets that did not answer are said as not read. Read from the sheets the device
    * reads by hash bucket, so no plant's name is sent to the server. It says what a habitat is doing, never what to do.
    */
@@ -20,17 +20,17 @@
 
   let { month }: { month: number } = $props();
 
-  type Group = { slug: string; name: string; species: boolean; plants: Accession[]; since: string | null };
+  type Group = { slug: string; name: string; species: boolean; plants: Accession[]; added: string | null };
   const groups = $derived.by<Group[]>(() => {
     if (!collection.ready) return [];
     const by = new Map<string, Group>();
     for (const a of collection.accessions) {
       if (a.status !== 'growing' || a.deacc || !a.taxonName) continue;
       const slug = speciesSlug(a.taxonName);
-      const g = by.get(slug) ?? { slug, name: a.taxonName, species: kindOf(a) !== 'hybrid', plants: [], since: null };
+      const g = by.get(slug) ?? { slug, name: a.taxonName, species: kindOf(a) !== 'hybrid', plants: [], added: null };
       g.plants.push(a);
-      const d = a.acquired ?? null;
-      if (d && (!g.since || d < g.since)) g.since = d;
+      const d = collection.madeOn('accession', a.id);
+      if (d && (!g.added || d > g.added)) g.added = d;
       by.set(slug, g);
     }
     return [...by.values()];
@@ -70,12 +70,12 @@
     return `no habitat climate${c.detail ? `: ${climateReason(c.detail)}` : ''}`;
   };
 
-  type Row = Group & { hm: HabitatMonth | null; turn: boolean; where: string };
+  type Row = Group & { hm: HabitatMonth | null; shows: boolean; turn: boolean; where: string };
   const lat = $derived(readerLat(collection.locations));
   const rows = $derived.by<Row[]>(() => rowOrder(groups.map((g) => {
     const s = sheets?.get(g.slug);
     const hm = s && g.species ? habitatMonth(s, month, lat) : null;
-    return { ...g, hm, turn: !!hm?.turn, where: where(g) };
+    return { ...g, hm, shows: !!hm, turn: !!hm?.turn, where: where(g) };
   })));
   let all = $state(false);
   const shown = $derived(all ? rows : rows.slice(0, HABITAT_ROWS));
@@ -89,7 +89,7 @@
 
 {#if rows.length}
   <section class="hm" id="habitat-months" aria-labelledby="habitat-months-h">
-    <h2 id="habitat-months-h">This month at your plants' habitats</h2>
+    <h2 id="habitat-months-h">This month where they grow wild</h2>
     <p class="small muted lead">{MON[month - 1]} for you. What each habitat's figures are for the same point in its year.</p>
     <ul>
       {#if !settled}{#each shown as r (r.slug)}<li class="ph" aria-hidden="true"></li>{/each}{:else}
@@ -106,7 +106,7 @@
       {/each}{/if}
     </ul>
     {#if rest.length && !all}
-      <p class="more"><button type="button" class="linkish" id="habitat-months-more" onclick={() => (all = true)}>{rest.length} more species</button>{#if restNone}<span class="muted">{' · '}{restNone === 1 ? 'one has' : `${restNone} have`} no habitat month to show</span>{/if}</p>
+      <p class="more"><button type="button" class="linkish" id="habitat-months-more" onclick={() => (all = true)}>Show all {rows.length} species</button>{#if restNone}<span class="muted">{' · '}{restNone === 1 ? 'one has' : `${restNone} have`} no habitat month to show</span>{/if}</p>
     {:else if all && noneAll && rest.length}
       <p class="more muted">{noneAll === 1 ? 'One has' : `${noneAll} have`} no habitat month to show.</p>
     {/if}

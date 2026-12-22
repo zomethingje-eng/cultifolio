@@ -1,6 +1,6 @@
 /**
- * The backup's age where the grower works (round 177; the review hand-off's 70.1 and 70.4): "Last backup 12 November: 37
- * changes and 4 photographs since. Back up", counted from the change log, on My plants and Today. Until round 176 nothing
+ * The backup's age where the grower works (round 177; the review hand-off's 70.1 and 70.4): "Last backup 12 November. What you
+ * added or changed since is on this device only. Back up" (round 365; it counted changes until then), on My plants and Today. Until round 176 nothing
  * asked for a second backup, ever: the line said "backup 92 d ago" in the same words as on day one, and one backup silenced
  * the iPhone sheet for good.
  *
@@ -36,7 +36,9 @@ export function changesSince(stamps: readonly string[], lastMs: number | null): 
   return n;
 }
 
-export type Since = { last: string | null; changes: number; photos: number };
+export type Since = { last: string | null; changes: number; photos: number; /** The first write on this device's log, in ms (round 365): the first backup's line waits for a day or three plants. */ first?: number | null };
+/** What the collection holds, for the line of a collection never backed up (round 365). */
+export type Holds = { plants: number; batches: number };
 
 const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 /** "12 November", and the year where it is not this one: "12 November 2025". */
@@ -48,22 +50,31 @@ export function dayWords(iso: string, today: string): string | null {
 }
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-/** "37 changes and 4 photographs", "1 change", "no change": what a backup taken now would add. */
-export function sinceWords(s: Pick<Since, 'changes' | 'photos'>): string {
-  if (!s.changes && !s.photos) return 'no change';
-  return [s.changes ? count(s.changes, 'change', 'changes') : '', s.photos ? count(s.photos, 'photograph', 'photographs') : ''].filter(Boolean).join(' and ');
-}
-
 /**
- * The line: "Last backup 12 November: 37 changes and 4 photographs since.", "Last backup 12 November: nothing changed
- * since.", "No backup yet: 37 changes and 4 photographs on this device only." A mark this device cannot read as a date is
- * said as that, never as today.
+ * The line, in the grower's terms (round 365; Design's hand-off of 22 December 2026, stage 4): what is at risk, never a
+ * count of changes, which counted a write a field ("22 changes" after one plant). "3 plants, their log and 4 photographs are
+ * on this device only."; "Last backup 12 November. What you added or changed since is on this device only."; "Last backup
+ * 12 November: nothing changed since." A mark this device cannot read as a date is said as that, never as today.
  */
-export function backupLine(s: Since, today: string): string {
-  if (!s.last) return `No backup yet: ${sinceWords(s)} on this device only.`;
+export function backupLine(s: Since, today: string, holds: Holds): string {
+  const photos = s.photos ? count(s.photos, 'photograph', 'photographs') : '';
+  if (!s.last) return `${heldWords(holds, photos)} on this device only.`;
   const day = dayWords(s.last, today);
   const head = day ? `Last backup ${day}` : 'Last backup on a date this device cannot read';
-  return !s.changes && !s.photos ? `${head}: nothing changed since.` : `${head}: ${sinceWords(s)} since.`;
+  if (!s.changes && !s.photos) return `${head}: nothing changed since.`;
+  return `${head}. What you added or changed since${photos ? `, ${photos} among it,` : ''} is on this device only.`;
+}
+/** "1 plant and its log are", "3 plants, 2 seed batches, their log and 4 photographs are"; "What you keep here is" with neither. */
+function heldWords(h: Holds, photos: string): string {
+  const things = [h.plants ? count(h.plants, 'plant', 'plants') : '', h.batches ? count(h.batches, 'seed batch', 'seed batches') : ''].filter(Boolean);
+  if (!things.length) return 'What you keep here is';
+  const all = [...things, `${h.plants + h.batches === 1 ? 'its' : 'their'} log`, ...(photos ? [photos] : [])];
+  return `${all.slice(0, -1).join(', ')} and ${all[all.length - 1]} are`;
+}
+/** Plants, or a day, before the first backup's line is shown under a list (round 365); /backup says it always. */
+export const FIRST_LINE_PLANTS = 3;
+export function firstLineDue(s: Since, holds: Holds, now = Date.now()): boolean {
+  return !!s.last || holds.plants >= FIRST_LINE_PLANTS || (s.first != null && now - s.first >= DAY_MS);
 }
 
 /**
@@ -84,5 +95,7 @@ export async function readSince(photosSince: (ms: number) => number): Promise<Si
   const last = (await getMeta<string>('lastBackup')) ?? null;
   const ms = backupMs(last);
   const stamps = await changeKeys();
-  return { last, changes: changesSince(stamps, ms), photos: photosSince(ms ?? 0) };
+  let first: number | null = null;
+  for (const t of stamps) { const w = hlcWall(t); if (Number.isFinite(w) && (first == null || w < first)) first = w; }
+  return { last, changes: changesSince(stamps, ms), photos: photosSince(ms ?? 0), first };
 }

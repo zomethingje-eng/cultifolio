@@ -22,6 +22,8 @@ interface Prefs {
    * one a reader can turn off (WCAG 2.1.4), since speech input that types a "/" took the reader's place on the page.
    */
   noSlash?: boolean;
+  /** "Keep a log without reminders" on Today, where no watering rhythm is set (round 365): the question put away. */
+  logOnly?: boolean;
 }
 export type LengthUnits = 'mm' | 'in';
 const DEFAULTS: Prefs = { referencePhotos: false };
@@ -37,7 +39,7 @@ class PrefStore {
       const s = readSetting(KEY, 'device');
       const v = s ? (JSON.parse(s) as Partial<Prefs>) : null;
       const lu = v?.lengthUnits;
-      this.current = { ...DEFAULTS, referencePhotos: v?.referencePhotos === true, hideKeeping: v?.hideKeeping === true, noSlash: v?.noSlash === true, lengthUnits: lu === 'mm' || lu === 'in' ? lu : null };
+      this.current = { ...DEFAULTS, referencePhotos: v?.referencePhotos === true, hideKeeping: v?.hideKeeping === true, noSlash: v?.noSlash === true, logOnly: v?.logOnly === true, lengthUnits: lu === 'mm' || lu === 'in' ? lu : null };
       this.stored = !!s;
     } catch {
       this.current = { ...DEFAULTS };
@@ -54,6 +56,12 @@ class PrefStore {
     this.current = { ...this.current, ...p };
     // In the sample collection, for its tab only (round sixty-one; the grower review, 14); a private window keeps it for the page.
     if (writeSetting(KEY, 'device', JSON.stringify(this.current))) this.stored = true;
+  }
+  get logOnly(): boolean {
+    return this.loaded && !!this.current.logOnly;
+  }
+  set logOnly(v: boolean) {
+    this.set({ logOnly: v });
   }
   get hideKeeping(): boolean {
     return this.loaded && !!this.current.hideKeeping;

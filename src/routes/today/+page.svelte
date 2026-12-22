@@ -30,6 +30,7 @@
   import NameChanges from '$lib/ui/grow/NameChanges.svelte'; // round 145: names Kew changed under the grower's plants
   import FrostPlants from '$lib/ui/grow/FrostPlants.svelte'; // round 179: plants beside the forecast, the bar put away (74.2)
   import HabitatMonths from '$lib/ui/grow/HabitatMonths.svelte';
+  import NoRhythm from '$lib/ui/grow/NoRhythm.svelte'; // round 365: no rhythm set, said as that
   import DayOne from '$lib/ui/grow/DayOne.svelte'; // round 179: day one's list that ends (74.6) // round 179: this month at the plants' habitats (74, mock 7)
   import CalendarExport from '$lib/ui/grow/CalendarExport.svelte';
   import { collection } from '$lib/db/open';
@@ -423,6 +424,8 @@
   });
   /** The first weeks: no watering recorded on any plant yet, so every plant is counted from the day it was added (round sixty; the grower review, 6). */
   const waterWaiting = $derived(!collection.ready || (growing.length > 0 && !sheetsOnce) || example.entering || (example.seeding && !growing.length));
+  /** Whether a watering rhythm is set for any growing plant, on it or on its space: "All caught up" is said only then (round 365). */
+  const anyRhythm = $derived(growing.some((a) => collection.rhythm(a) != null));
   const firstWeeks = $derived(growing.length > 0 && growing.every((a) => !collection.lastWatered(a.id)));
   let watering = $state<string | null>(null);
   /**
@@ -560,15 +563,16 @@
       <ExampleOffer><div class="emptybox" id="today-empty"><p class="muted" style="margin: 0 0 10px">No growing plants yet.</p><a class="btn pri" id="today-add" href="/plants/new" onclick={(e) => addLeavesExample(e, '/plants/new')}>{collection.accessions.length ? 'Add a plant' : 'Add your first plant'}</a></div></ExampleOffer>
     {:else if !stops.length}<!-- every growing plant is under a stop since round 120, so this is not reached with a plant -->
       <!-- What is true: no record meets the checks; not that every plant was watered. The outcome first, the rule one tap away (round sixty; the grower review, §3). -->
-      <p class="small" id="nothing"><b>All caught up.</b> Nothing is past a watering rhythm you set.{#if nextDue}{' '}The next to come due is <a href={plantHref(nextDue.a)}>{accNo(nextDue.a)} {plantLabel(nextDue.a)}</a>, in {nextDue.days === 1 ? '1 day' : `${nextDue.days} days`}.{/if}</p>
+      {#if anyRhythm}<p class="small" id="nothing"><b>All caught up.</b> Nothing is past a watering rhythm you set.{#if nextDue}{' '}The next to come due is <a href={plantHref(nextDue.a)}>{accNo(nextDue.a)} {plantLabel(nextDue.a)}</a>, in {nextDue.days === 1 ? '1 day' : `${nextDue.days} days`}.{/if}</p>{:else}<!-- the head above says it -->{/if}
       {#if firstWeeks}
         <!-- A new collection is quiet for its first weeks: say what will appear here and when, and how to start the count sooner (round sixty; the grower review, 6). -->
-        <p class="small muted" id="first-weeks">No watering is recorded yet, so each plant is counted from the day it was added. Cultifolio sets no watering rhythm. Once a rhythm you set on a space or a plant has passed, the plant shows here to look at, with a tick and Done. So does a plant missed at a stock check. To start the count, press Water on a plant's page, or give "Last watered" when you add plants.</p>{#if !PAGE_IN_DEMO}{#if dayOneAt === 'inline'}<DayOne />{/if}{/if}
+        <p class="small muted" id="first-weeks">No watering is recorded yet, so each plant is counted from the day it was added.{#if anyRhythm}{' '}Cultifolio sets no watering rhythm.{/if} Once a rhythm you set on a space or a plant has passed, the plant shows here to look at, with a tick and Done. So does a plant missed at a stock check. To start the count, press Water on a plant's page, or give "Last watered" when you add plants.</p>{#if !PAGE_IN_DEMO}{#if dayOneAt === 'inline'}<DayOne />{/if}{/if}
       {/if}
     {:else}
       <!-- Round 120 (MYPLANTS 28): spaces, not a list of plants. One line of how many have something to look at; each space
            one row in walking order, those to look at first; the one open shows its plants with a tick each and one Done. -->
-      <p class="small" id="today-count">{#if workPlaces || workNoPlace}<b>{workPlaces + (workNoPlace ? 1 : 0)} {workPlaces + (workNoPlace ? 1 : 0) === 1 ? 'space' : 'spaces'} to look at</b>, in your walking order.{:else}Nothing to look at; your spaces, in your walking order.{/if}</p>
+      {#if !anyRhythm}<NoRhythm {growing} />{/if}
+      <p class="small" id="today-count">{#if workPlaces || workNoPlace}<b>{workPlaces + (workNoPlace ? 1 : 0)} {workPlaces + (workNoPlace ? 1 : 0) === 1 ? 'space' : 'spaces'} to look at</b>, in your walking order.{:else if anyRhythm}Nothing to look at; your spaces, in your walking order.{:else}Your spaces, in your walking order.{/if}</p>
       <ol class="stops spaces">
         {#each stops as s (s.key)}
           {@const ls = shown(s)}
@@ -628,9 +632,9 @@
         {/each}
       </ol>
       {#if !todo}
-        <p class="small" id="nothing"><b>All caught up.</b> Nothing is past a watering rhythm you set.{#if nextDue}{' '}The next to come due is <a href={plantHref(nextDue.a)}>{accNo(nextDue.a)} {plantLabel(nextDue.a)}</a>, in {nextDue.days === 1 ? '1 day' : `${nextDue.days} days`}.{/if}</p>
+        {#if anyRhythm}<p class="small" id="nothing"><b>All caught up.</b> Nothing is past a watering rhythm you set.{#if nextDue}{' '}The next to come due is <a href={plantHref(nextDue.a)}>{accNo(nextDue.a)} {plantLabel(nextDue.a)}</a>, in {nextDue.days === 1 ? '1 day' : `${nextDue.days} days`}.{/if}</p>{:else}<!-- the head above says it -->{/if}
         {#if firstWeeks}
-          <p class="small muted" id="first-weeks">No watering is recorded yet, so each plant is counted from the day it was added. Cultifolio sets no watering rhythm. Once a rhythm you set on a space or a plant has passed, the plant shows here to look at, with a tick and Done. So does a plant missed at a stock check. To start the count, press Water on a plant's page, or give "Last watered" when you add plants.</p>{#if !PAGE_IN_DEMO}{#if dayOneAt === 'inline'}<DayOne />{/if}{/if}
+          <p class="small muted" id="first-weeks">No watering is recorded yet, so each plant is counted from the day it was added.{#if anyRhythm}{' '}Cultifolio sets no watering rhythm.{/if} Once a rhythm you set on a space or a plant has passed, the plant shows here to look at, with a tick and Done. So does a plant missed at a stock check. To start the count, press Water on a plant's page, or give "Last watered" when you add plants.</p>{#if !PAGE_IN_DEMO}{#if dayOneAt === 'inline'}<DayOne />{/if}{/if}
         {/if}
       {/if}
     {/if}

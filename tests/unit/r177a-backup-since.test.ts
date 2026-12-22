@@ -2,9 +2,8 @@
  * r177a: the backup's age said where the grower works, and asked for again (round 177; the review hand-off's 70.1 and 70.4).
  *
  * What it proves:
- * 1. The line says what a backup taken now would add, counted from the change log: "Last backup 12 November: 37 changes
- *    and 4 photographs since.", "nothing changed since", "No backup yet: … on this device only."; a mark this device cannot
- *    read is said as that, never as today.
+ * 1. The line says what is on this device only: the plants, their log and photographs; after a backup, what was added or
+ *    changed since (round 365; it counted changes until then); a mark this device cannot read is said as that, never as today.
  * 2. The changes since are the stamps whose wall clock is past the backup, whoever wrote them.
  * 3. A backup is asked for again after 30 days with changes and no sync; not with sync, not with nothing changed, not
  *    sooner. "Not now" holds 30 days and then lapses if there are changes (it held for good).
@@ -18,7 +17,7 @@
  */
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { backupLine, changesSince, askAgain, AGAIN_DAYS, AGAIN_DAYS_IOS, sinceWords, dayWords } from '$lib/ui/backup-since';
+import { backupLine, changesSince, askAgain, AGAIN_DAYS, AGAIN_DAYS_IOS, firstLineDue, dayWords } from '$lib/ui/backup-since';
 import { nudgeDue, hideNudge, nudgeHidden, nudgePutAwayAt, backupReminder } from '$lib/ui/backup-reminder.svelte';
 import { sheetDue } from '$lib/ui/grow/keep-sheet.svelte';
 
@@ -26,17 +25,27 @@ const DAY = 86_400_000;
 const stamp = (ms: number, n = 0) => `${String(ms).padStart(13, '0')}${String(n).padStart(4, '0')}abcdefghabcdefgh`;
 
 describe('r177a the line', () => {
-  it('says what a backup now would add', () => {
-    expect(backupLine({ last: '2026-11-12T10:00:00', changes: 37, photos: 4 }, '2026-12-04')).toBe('Last backup 12 November: 37 changes and 4 photographs since.');
-    expect(backupLine({ last: '2026-11-12T10:00:00', changes: 1, photos: 0 }, '2026-12-04')).toBe('Last backup 12 November: 1 change since.');
-    expect(backupLine({ last: '2026-11-12T10:00:00', changes: 0, photos: 0 }, '2026-12-04')).toBe('Last backup 12 November: nothing changed since.');
-    expect(backupLine({ last: null, changes: 37, photos: 4 }, '2026-12-04')).toBe('No backup yet: 37 changes and 4 photographs on this device only.');
-    expect(backupLine({ last: '2025-11-12T10:00:00', changes: 2, photos: 0 }, '2026-12-04')).toBe('Last backup 12 November 2025: 2 changes since.');
+  const one = { plants: 1, batches: 0 }, three = { plants: 3, batches: 2 };
+  it('says what is at risk, never a count of changes (round 365)', () => {
+    expect(backupLine({ last: '2026-11-12T10:00:00', changes: 37, photos: 4 }, '2026-12-04', one)).toBe('Last backup 12 November. What you added or changed since, 4 photographs among it, is on this device only.');
+    expect(backupLine({ last: '2026-11-12T10:00:00', changes: 1, photos: 0 }, '2026-12-04', one)).toBe('Last backup 12 November. What you added or changed since is on this device only.');
+    expect(backupLine({ last: '2026-11-12T10:00:00', changes: 0, photos: 0 }, '2026-12-04', one)).toBe('Last backup 12 November: nothing changed since.');
+    expect(backupLine({ last: null, changes: 22, photos: 0 }, '2026-12-04', one)).toBe('1 plant and its log are on this device only.');
+    expect(backupLine({ last: null, changes: 37, photos: 4 }, '2026-12-04', three)).toBe('3 plants, 2 seed batches, their log and 4 photographs are on this device only.');
+    expect(backupLine({ last: null, changes: 9, photos: 0 }, '2026-12-04', { plants: 0, batches: 1 })).toBe('1 seed batch and its log are on this device only.');
+    expect(backupLine({ last: null, changes: 2, photos: 0 }, '2026-12-04', { plants: 0, batches: 0 })).toBe('What you keep here is on this device only.');
+    expect(backupLine({ last: '2025-11-12T10:00:00', changes: 2, photos: 0 }, '2026-12-04', one)).toContain('Last backup 12 November 2025. ');
+  });
+  it('the first line waits for three plants or a day (round 365)', () => {
+    const now = Date.parse('2026-12-20T12:00:00Z'), s = { last: null, changes: 22, photos: 0, first: now - 3_600_000 };
+    expect(firstLineDue(s, one, now)).toBe(false);
+    expect(firstLineDue(s, three, now)).toBe(true);
+    expect(firstLineDue({ ...s, first: now - DAY }, one, now)).toBe(true);
+    expect(firstLineDue({ ...s, last: '2026-12-20T10:00:00Z' }, one, now)).toBe(true);
   });
   it('a mark it cannot read is said as that, never as today', () => {
     expect(dayWords('not a date', '2026-12-04')).toBeNull();
-    expect(backupLine({ last: 'not a date', changes: 3, photos: 0 }, '2026-12-04')).toBe('Last backup on a date this device cannot read: 3 changes since.');
-    expect(sinceWords({ changes: 0, photos: 2 })).toBe('2 photographs');
+    expect(backupLine({ last: 'not a date', changes: 3, photos: 0 }, '2026-12-04', one)).toBe('Last backup on a date this device cannot read. What you added or changed since is on this device only.');
   });
   it('counts the stamps past the backup, whoever wrote them', () => {
     const at = Date.parse('2026-11-12T10:00:00Z');

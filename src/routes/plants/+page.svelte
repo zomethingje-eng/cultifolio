@@ -43,7 +43,7 @@
   import PlantsFoot from '$lib/ui/grow/PlantsFoot.svelte';
   import { backupReminder, hideNudge } from '$lib/ui/backup-reminder.svelte';
   import { readImport, importedWords, forgetImport, type ImportMark } from '$lib/import/undo';
-  import { backupLine } from '$lib/ui/backup-since';
+  import { backupLine, firstLineDue } from '$lib/ui/backup-since';
   import InstallButton from '$lib/ui/InstallButton.svelte';
   import { isIos } from '$lib/ui/grow/ios';
   /** An iPhone or iPad, in Safari or the Home Screen app (round 177; 70.3): the empty list says the two keep separate collections. */
@@ -215,6 +215,8 @@
   // backup read) and whether sync is set up (sync's key read, `example.settled`). Drawn with the list, not after it, so
   // nothing arrives over a list already on screen; at most 400 ms, then the list is drawn whatever is still unread.
   let persistWaited = $state(false);
+  /** What the backup line says is on this device (round 365). */
+  const holds = $derived({ plants: collection.accessions.length, batches: collection.sowings.length });
   const settled = $derived(collection.persisted !== null && backupReminder.known && example.settled && estimateRead);
   $effect(() => {
     if (!collection.ready || settled) return;
@@ -582,13 +584,13 @@
 {:else if opened && backupReminder.nudge}
   <!-- The layer's line, drawn here with the list, under the search, never above the title (round eighty-four; P2, A12). -->
   <!-- With a backup behind it, what changed since (round 177; 70.1): it comes back after 30 days with changes. -->
-  <p class="backupnudge" id="backup-nudge">{#if backupReminder.since?.last}{backupLine(backupReminder.since, day.current)}{:else}{collection.accessions.length} plants and no backup yet: a backup is one file you keep somewhere else.{/if} <a href="/backup">Back up now</a> <button class="linkish nudgehide" type="button" onclick={hideNudge}>Not now</button></p>
+  <p class="backupnudge" id="backup-nudge">{#if backupReminder.since?.last}{backupLine(backupReminder.since, day.current, holds)}{:else}{collection.accessions.length} plants and no backup yet: a backup is one file you keep somewhere else.{/if} <a href="/backup">Back up now</a> <button class="linkish nudgehide" type="button" onclick={hideNudge}>Not now</button></p>
 {:else if opened && collection.persisted === false && !sync.configured && collection.accessions.length}<!-- one backup reminder at a time, and none over an empty list (round eighty-two; the independent review's 15) -->
   <!-- Round 116 (MYPLANTS 26): true of the device it is read on; on an iPhone or iPad in Safari it opens the sheet. -->
   <!-- Round 177 (70.1, 70.7): the backup's age and what changed since, and Install as a button where the browser offers one. -->
-  {#if iosInBrowser()}<p class="small muted keepline" id="storage-notice">{storageWords(true).lead} <button type="button" class="linkish" onclick={() => (keepSheet.open = true)}>{storageWords(true).act}</button>.{#if backupReminder.since}{' '}<span id="backup-age">{backupLine(backupReminder.since, day.current)}</span>{/if}</p>{:else}<p class="small muted keepline" id="storage-notice">Kept in this browser only.{#if backupReminder.since}{' '}<span id="backup-age">{backupLine(backupReminder.since, day.current)}</span>{/if} <a href="/backup">Back up</a> <InstallButton /></p>{/if}
-{:else if opened && !sync.configured && collection.accessions.length && backupReminder.since}
-  <p class="small muted keepline" id="backup-age">{backupLine(backupReminder.since, day.current)} <a href="/backup">Back up</a></p>
+  {#if iosInBrowser()}<p class="small muted keepline" id="storage-notice">{storageWords(true).lead} <button type="button" class="linkish" onclick={() => (keepSheet.open = true)}>{storageWords(true).act}</button>.{#if backupReminder.since && firstLineDue(backupReminder.since, holds)}{' '}<span id="backup-age">{backupLine(backupReminder.since, day.current, holds)}</span>{/if}</p>{:else}<p class="small muted keepline" id="storage-notice">Kept in this browser only.{#if backupReminder.since && firstLineDue(backupReminder.since, holds)}{' '}<span id="backup-age">{backupLine(backupReminder.since, day.current, holds)}</span>{/if} <a href="/backup">Back up</a> <InstallButton /></p>{/if}
+{:else if opened && !sync.configured && collection.accessions.length && backupReminder.since && firstLineDue(backupReminder.since, holds)}
+  <p class="small muted keepline" id="backup-age">{backupLine(backupReminder.since, day.current, holds)} <a href="/backup">Back up</a></p>
 {/if}
 {/snippet}
 {#if drawnWith === true}{@render keepLines()}{/if}

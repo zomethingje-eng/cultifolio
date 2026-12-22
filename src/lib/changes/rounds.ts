@@ -111,6 +111,34 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 367,
+    date: '2026-12-22',
+    reader: 'With no report published yet, Growers says so first, and what a report holds, before the way to write one.',
+    lines: [
+      'Growers opens with what there is to read. The form to write a report follows it.',
+      'Guides said a grower\'s own report needs no editor. A first report is read by the editor, and both pages now say so.'
+    ]
+  },
+  {
+    n: 366,
+    date: '2026-12-22',
+    reader: 'A search such as "plants native to Mexico" opens the country and each of its regions, never one unrelated plant.',
+    lines: [
+      'A sentence that names a place lists places, each with its count of species.',
+      'A genus not spelt as typed is headed "The nearest name". Where nothing matches, the page offers to add the name to your plants, or to browse by place.'
+    ]
+  },
+  {
+    n: 365,
+    date: '2026-12-22',
+    reader: 'Where you have set no watering rhythm, Today now says that, and no longer says "All caught up".',
+    lines: [
+      'With no rhythm set, Today offers to set one, or to keep a log without reminders.',
+      'The backup line says what is on this device only: your plants, their log and photographs. It counted changes before.',
+      '"This month where they grow wild" shows five species first, those added last before the others.'
+    ]
+  },
+  {
     n: 364,
     date: '2026-12-22',
     reader: 'A coldest night you set is no longer compared with a habitat\'s average nights, only with its average coldest night of the year.',

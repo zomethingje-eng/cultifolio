@@ -46,7 +46,7 @@ for (const [w, h] of [[390, 844], [1280, 900]] as const) {
     await expect(page.locator('.rows > *')).toHaveCount(12, { timeout: seedWait() });
     await page.goto('/today'); await ready(page);
     await expect(page.locator('#habitat-months li').first()).toBeVisible({ timeout: 20_000 });
-    await expect(page.locator('#habitat-months h2')).toHaveText("This month at your plants' habitats");
+    await expect(page.locator('#habitat-months h2')).toHaveText('This month where they grow wild');
     const bySpace = await top(page, '#water-h'), frost = await top(page, '#frost-h'), card = await top(page, '#habitat-months');
     expect(bySpace).toBeLessThan(frost);
     expect(frost).toBeLessThan(card);

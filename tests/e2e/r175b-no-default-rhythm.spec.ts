@@ -30,7 +30,8 @@ test('r175b 1: a plant with no rhythm is never due; its space lists it by the da
   await expect(stop.locator('.row.norhythm')).toContainText('No watering rhythm set: longest since watering first, never counted as due' /* round 268's words */);
   await expect(stop.locator('.row.norhythm .chip')).toHaveCount(2);
   await expect(stop.locator('.look')).toHaveCount(0);
-  await expect(page.locator('#nothing')).toContainText('Nothing is past a watering rhythm you set.');
+  await expect(page.locator('#nothing')).toHaveCount(0); // round 365: nothing is "caught up" with no rhythm set
+  await expect(page.locator('#today-no-rhythm')).toContainText('Your 2 plants have no watering check yet.');
   await expect(page.locator('#calendar')).toHaveCount(0);
   // a rhythm on the space: now both are past it
   await inject(page, [['location', 'b1', 'waterDays', 7]], Date.now(), 'r175bbbbbbbbbb02');

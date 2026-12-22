@@ -23,7 +23,7 @@
   import { wateredHere } from '$lib/ui/watered.svelte';
   import { vault } from '$lib/db/open';
   import { backupReminder } from '$lib/ui/backup-reminder.svelte';
-  import { backupLine, askAgain } from '$lib/ui/backup-since';
+  import { backupLine, askAgain, firstLineDue } from '$lib/ui/backup-since';
   import { sync } from '$lib/db/open';
   import { prefs } from '$lib/ui/prefs.svelte';
   import { PAGE_IN_DEMO } from '$lib/db/demo';
@@ -151,8 +151,10 @@
     // and brings the line back if it was hidden.
     const since = backupReminder.since;
     if (since && !sync.configured) {
+      const holds = { plants: collection.accessions.length, batches: collection.sowings.length };
+      if (!firstLineDue(since, holds)) return null; // round 365: from three plants or a day
       const again = askAgain({ last: since.last, changes: since.changes, photos: since.photos, synced: false, now: Date.now() });
-      return { text: `${backupLine(since, day.current)}${waiting ? ` Kept on this device${waiting}.` : ''}`, tone: again || (!since.last && stale) ? 'warn' : 'muted', again };
+      return { text: `${backupLine(since, day.current, holds)}${waiting ? ` Kept on this device${waiting}.` : ''}`, tone: again || (!since.last && stale) ? 'warn' : 'muted', again };
     }
     return { text: `Kept on this device: ${backup}, ${synced}${waiting}.`, tone: stale && !sync.configured ? 'warn' : 'muted', again: false };
   });
