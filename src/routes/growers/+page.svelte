@@ -13,6 +13,7 @@
   import PageHead from '$lib/ui/PageHead.svelte';
   import ReportCard from '$lib/growers/ReportCard.svelte';
   import { utcDay } from '$lib/growers/card';
+  import { FIRST_READ } from '$lib/growers/first-read';
   import { collection } from '$lib/db/open';
   import { sheetForName } from '$lib/ui/index.svelte';
   import { accNo } from '$lib/db/types';
@@ -89,7 +90,7 @@
   <ul class="rules">
     <li>A grower's report is one grower's account of one plant or batch, built from their own record in the app ("from their record") or written from memory, and it says which. Losses count as much as successes.</li>
     <li>A guide is a longer account of one species, or a group grown alike, signed by a named grower and added by the editor.</li>
-    <li>A grower's first report is read by the editor before it appears. Their later ones appear at once. A photograph is always looked at first. Words with a web address, an email address or a phone number wait.</li>
+    <li>{FIRST_READ} Their later ones appear at once. A photograph is always looked at first. Words with a web address, an email address or a phone number wait.</li>
     <li>Nobody tests what a report says. There are no comments: a grower who sees it differently writes their own. Counts across growers start at the third report, and each says how many reports it counts.</li>
     <li>Everything here is the growers' own, open to reuse with credit under CC BY 4.0. Nothing here changes the habitat's figures on a species page.</li>
   </ul>
@@ -130,6 +131,24 @@
   </section>
   <details class="how" id="growers-how"><summary><h2 class="sec" id="how-h">How this works</h2></summary>{@render howRules()}</details>
 {:else}
+  <!-- Round 367 (Design's hand-off of 22 December 2026, stage 9): with no report published the page still reads first: that
+       there is none yet, what one holds, then the way to write the first. Said only where the list was read (rule 2). -->
+  {#if data.open && data.reports === 0}
+    <section aria-labelledby="opening-h" id="growers-opening">
+      <h2 class="sec" id="opening-h">Reports are just opening. None published yet.</h2>
+      <p>When there are some, the newest appear here first, and on each plant’s page.</p>
+      <h3 class="holdsh">What a report holds</h3>
+      <dl class="holds">
+        <div><dt>One grower, one plant</dt><dd>built from their own record, or written from memory, and it says which</dd></div>
+        <div><dt>The setting</dt><dd>windowsill, greenhouse, outdoors or under lights, with its figures</dd></div>
+        <div><dt>The period</dt><dd>from when to when</dd></div>
+        <div><dt>What they did and measured</dt><dd>watering, light, cold nights, repotting</dd></div>
+        <div><dt>What changed</dt><dd>growth, flowering, losses: losses count as much as successes</dd></div>
+      </dl>
+      <p class="small" id="growers-first-read">{FIRST_READ}</p>
+      <p><a class="btn pri" id="growers-first" href="#growers-write">Write the first</a></p>
+    </section>
+  {/if}
   <section class="write" aria-labelledby="write-h" id="growers-write">
     <h2 class="sec" id="write-h">Write a report</h2>
     {@render mineList()}
@@ -165,6 +184,11 @@
 {/if}
 
 <style>
+  .holdsh { margin: 16px 0 4px; font-size: var(--fs-md); }
+  .holds { margin: 0 0 12px; }
+  .holds > div { padding: 8px 0; border-top: 1px solid var(--rule); }
+  .holds dt { font-weight: 600; }
+  .holds dd { margin: 0; color: var(--ink2); }
   .glist { padding-left: 1.1em; }
   .glist li { margin: 4px 0; }
   .links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
