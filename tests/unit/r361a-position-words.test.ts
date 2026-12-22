@@ -33,6 +33,8 @@ describe('the words', () => {
   it('the line counts the species with a climate, and cold\'s apart where they are fewer', () => {
     expect(barsLine({ climates: 1200, of: { cold: { at: 1, n: 1100 }, rain: { at: 1, n: 1200 } } })).toBe('The bar under each figure shows where this plant’s habitat sits among the 1,200 species with a habitat climate here; for cold, the 1,100 with yearly lows.');
     expect(barsLine({ climates: 1200, of: { rain: { at: 1, n: 1200 } } })).not.toContain('yearly lows');
+    // Round 364 (the reviewer's reply 77, 2): the height bar counts its own.
+    expect(barsLine({ climates: 54677, of: { cold: { at: 1, n: 50879 }, ground: { at: 1, n: 49207 } } })).toMatch(/54,677 species with a habitat climate here; for cold, the 50,879 with yearly lows; for height, the 49,207 with one on record\.$/);
   });
 });
 

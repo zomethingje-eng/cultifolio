@@ -10,7 +10,7 @@
  * On 3ca5a0f: FAILED (no lens-range).
  */
 import { describe, it, expect } from 'vitest';
-import { rangeLine, whereOf, NIGHTS, RAIN, LIGHT, HELD, NEVER_SAID, RANGE_NOTE } from '$climate/lens-range';
+import { rangeLine, whereOf, NIGHTS, RAIN, LIGHT, ROOM_NIGHT, NEVER_SAID, RANGE_NOTE } from '$climate/lens-range';
 
 const lo = [-2, -1, 1, 4, 8, 12, 14, 14, 10, 6, 2, -1];
 const hi = lo.map((x) => x + 6);
@@ -32,7 +32,7 @@ describe('r148a: where the figure sits', () => {
   it('every month inside, every month above, and the other words', () => {
     expect(rangeLine(RAIN, lo.map((x) => x + 1), lo, hi)).toBe('Your rain. Every month: inside the range it is recorded in.');
     expect(rangeLine(LIGHT, lo.map(() => 99), lo, hi)).toBe('Its light. Every month: above it, brighter than nine in ten of the cells it is recorded in.');
-    expect(rangeLine(HELD, lo.map(() => -50), lo, hi)).toBe('The temperature it is held at. Every month: below it, colder than nine in ten of the cells it is recorded in.');
+    expect(rangeLine(ROOM_NIGHT, lo.map(() => -50), lo, hi)).toBe('Your room at night. Every month: below it, colder than nine in ten of the cells it is recorded in.');
   });
 
   it('a month with no figure is left out; none gives no line', () => {
@@ -43,7 +43,7 @@ describe('r148a: where the figure sits', () => {
   });
 
   it('no line, and not the note under them, says too, will, needs, safe or risk', () => {
-    const lines = [NIGHTS, RAIN, LIGHT, HELD].flatMap((w) => [rangeLine(w, lo.map((x) => x - 9), lo, hi), rangeLine(w, lo.map((x) => x + 1), lo, hi), rangeLine(w, lo.map((x) => x + 99), lo, hi)]);
+    const lines = [NIGHTS, RAIN, LIGHT, ROOM_NIGHT].flatMap((w) => [rangeLine(w, lo.map((x) => x - 9), lo, hi), rangeLine(w, lo.map((x) => x + 1), lo, hi), rangeLine(w, lo.map((x) => x + 99), lo, hi)]);
     for (const l of [...lines, RANGE_NOTE]) for (const w of NEVER_SAID) expect(` ${l} `.toLowerCase()).not.toMatch(new RegExp(`\\b${w}\\b`));
   });
 });

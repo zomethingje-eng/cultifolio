@@ -18,9 +18,11 @@ export const NIGHTS: RangeWords = { label: 'Your nights', below: 'colder', above
 export const DAYS: RangeWords = { label: 'Your days', below: 'cooler', above: 'warmer' };
 export const RAIN: RangeWords = { label: 'Your rain', below: 'drier', above: 'wetter' };
 export const LIGHT: RangeWords = { label: 'Its light', below: 'dimmer', above: 'brighter' };
-export const HELD: RangeWords = { label: 'The temperature it is held at', below: 'colder', above: 'warmer' };
-export const COLDEST: RangeWords = { label: 'Its coldest night', below: 'colder', above: 'warmer' };
-/** The room's night, where no thermometer stands at the plant (round 359). */
+/**
+ * The room's night, where no thermometer stands at the plant (round 359). The one figure of a space's cold read against the
+ * months' average nights: a coldest night, or the temperature a space is held at, is an extreme, and was read against
+ * them until round 364 (the reviewer's reply 77, 1).
+ */
 export const ROOM_NIGHT: RangeWords = { label: 'Your room at night', below: 'colder', above: 'warmer' };
 
 export const RANGE_NOTE = 'The range is where its records are, not the limit of where it can grow.';

@@ -169,7 +169,7 @@ describe("r359a 7: the year's views say a room's figure is the room's", () => {
   const fmt = { temp: (c: number) => `${c.toFixed(1)} °C`, dtemp: (c: number) => `${c.toFixed(1)} °C` };
   it('windowsill and greenhouse', () => {
     expect(windowsillLines({ ppfd: null, hours: null, nightC: 15, room: true, yearLowC: 4, habitat, ...fmt })[0].text).toBe("Your room at night, 15.0 °C: 2.5 °C warmer than its coolest month's average night (12.5 °C).");
-    expect(windowsillLines({ ppfd: null, hours: null, nightC: 15, yearLowC: null, habitat, ...fmt })[0].text).toMatch(/^Your winter night, /);
+    expect(windowsillLines({ ppfd: null, hours: null, nightC: 15, yearLowC: null, habitat, ...fmt })[0].text).toMatch(/^Its coldest night, 15\.0 °C\. This page has no yearly lows\./);
     // Round 363: a room at night is set beside a month's average, never beside a coldest night, as the box does.
     expect(greenhouseLines({ heldC: 5, held: false, room: true, yearLowC: 4, habitat, ...fmt }).map((l) => l.text)).toEqual(["Your room at night, 5.0 °C: 7.5 °C under its coolest month's average night (12.5 °C)."]);
   });

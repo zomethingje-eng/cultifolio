@@ -24,19 +24,19 @@ const fmt = { temp: (c: number) => `${c.toFixed(1)} °C`, dtemp: (c: number) => 
 const FORBIDDEN = /\b(will|should|needs?|wants?|tolerates?|survive|die|safe)\b/i;
 
 describe('the lens on the reader\'s spaces', () => {
-  it('Greenhouse held at 5.0 °C: 0.5 °C under the average coldest night of the year (5.5 °C; its cold floor until round 363), 7.5 °C under its coolest nights (12.5 °C)', () => {
+  it('Greenhouse held at 5.0 °C: 0.5 °C under the average coldest night of the year (5.5 °C; its cold floor until round 363), and no line against average nights (round 364)', () => {
     const l = greenhouseLines({ heldC: 5, held: true, yearLowC: floorC, habitat, ...fmt });
     expect(l.find((x) => x.k === 'year')!.text).toBe('Held at 5.0 °C: 0.5 °C under the average coldest night of the year where it grows wild (5.5 °C).');
-    expect(l.find((x) => x.k === 'nights')!.text).toBe("Held at 5.0 °C: 7.5 °C under its coolest month's average night (12.5 °C).");
+    expect(l).toHaveLength(1);
     expect(greenhouseLines({ heldC: 5.5, held: false, yearLowC: floorC, habitat, ...fmt })[0].text).toBe('Its coldest 5.5 °C: at the average coldest night of the year where it grows wild (5.5 °C).');
-    expect(greenhouseLines({ heldC: 8, held: true, yearLowC: null, habitat, ...fmt }).map((x) => x.k)).toEqual(['nights']); // no yearly lows: its line not drawn
+    expect(greenhouseLines({ heldC: 8, held: true, yearLowC: null, habitat, ...fmt }).map((x) => x.text)).toEqual(["Held at 8.0 °C. This page has no yearly lows. Its coolest month's average night is 12.5 °C, an average, not a coldest night."]); // no difference is said
   });
-  it('Windowsill at 16,000 lux over 8 h, nights 15 °C: 296 µmol/m²/s, 8.5 mol/m²/day, 28% and 16%, 2.5 °C warmer', () => {
+  it('Windowsill at 16,000 lux over 8 h, nights 15 °C: 296 µmol/m²/s, 8.5 mol/m²/day, 28% and 16%; with no yearly lows, no difference', () => {
     const ppfd = luxToPpfd(16000);
     expect(ppfd).toBe(296);
     const l = windowsillLines({ ppfd, hours: 8, nightC: 15, yearLowC: null, habitat, ...fmt });
     expect(l[0].text).toBe('296\u00a0µmol/m²/s for 8\u00a0h is 8.5\u00a0mol/m²/day: 28% of its darkest month (30.4) and 16% of its brightest (53.3).');
-    expect(l[1].text).toBe("Your winter night, 15.0 °C: 2.5 °C warmer than its coolest month's average night (12.5 °C).");
+    expect(l[1].text).toBe("Its coldest night, 15.0 °C. This page has no yearly lows. Its coolest month's average night is 12.5 °C, an average, not a coldest night.");
     expect(windowsillLines({ ppfd: null, hours: null, nightC: 15, yearLowC: 5.5, habitat, ...fmt }).map((x) => x.text)).toEqual(['Its coldest night, 15.0 °C: 9.5 °C over the average coldest night of the year where it grows wild (5.5 °C).']); // round 363: the box's figure
     expect(windowsillLines({ ppfd: null, hours: 8, nightC: null, yearLowC: 5.5, habitat, ...fmt })).toEqual([]); // inputs missing: no figure
   });

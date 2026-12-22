@@ -63,7 +63,7 @@ test('r127b 1: a plant in a greenhouse held at 5 °C opens Greenhouse; two figur
   const h = await habitat(page);
   const vs = (its: number) => { const d = Math.round((5 - its) * 10) / 10; return d === 0 ? 'at' : `${c1(Math.abs(d))} °C ${d < 0 ? 'under' : 'over'}`; };
   await expect(page.locator('#lens-year')).toContainText(`${vs(h.year)} the average coldest night of the year where it grows wild (${c1(h.year)} °C).`);
-  await expect(page.locator('#lens-nights')).toContainText(`${vs(h.cool)} its coolest month's average night (${c1(h.cool)} °C).`);
+  await expect(page.locator('#lens-nights')).toHaveCount(0); // round 364: no coldest night beside an average night
   await expect(page.locator('#lens-card')).toContainText('Light under glass is not estimated.');
   await expect(page.locator('#lens-card')).toContainText('It compares. It does not say what the plant will do.');
   for (const t of await page.locator('#lens-card p[id^=lens-]').allTextContents()) expect(t).not.toMatch(FORBIDDEN);

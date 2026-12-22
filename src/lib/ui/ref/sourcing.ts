@@ -15,7 +15,7 @@ import type { Dossier } from '$dossier/schema';
 export type Funnel = { read: number; living: number; introduced: number; notes?: number; gardens: number; defaults: number; outside: number; inRange: number };
 export interface SourceIn {
   occurrences: Pick<Dossier['occurrences'], 'nOpenInRange' | 'nRestrictedInRange' | 'nVague' | 'funnel' | 'sample' | 'rangeTested' | 'keys'>;
-  climate: { records: number; cells: number; coarse?: { km: number } | null; hemispheres?: unknown; place?: string | null };
+  climate: { records: number; cells: number; coarse?: { km: number } | null; /** The cells the map of heights reads on land. */ elevationRange?: { cells: number } | null; hemispheres?: unknown; place?: string | null };
   /** Kew gives a native range the records were tested by, and the plant is no cultigen. */
   wild: boolean;
 }
@@ -62,7 +62,7 @@ export function recordSteps(s: SourceIn): { steps: Step[]; left: string } {
     ? all != null && all > f.read ? `${n(all)} published records of it with a position; ${n(f.read)} read` : `${plural(f.read, 'published record')} of it with a position read`
     : all != null ? `${n(all)} published records of it with a position; at most ${n(s.occurrences.sample!.cap)} read` : 'Published records of it with a position';
   const steps: Step[] = [
-    { t: one, s: f || all != null ? 'GBIF' : "GBIF. Its total was not kept when this page was built." },
+    { t: one, s: f || all != null ? 'GBIF' : "GBIF. Its total was not kept when this page was built" },
     { t: `${n(c.records)} kept`, s: `${s.wild ? "Inside its native range (Kew's World Checklist), placed " : 'Placed '}to within ${km}\u00a0km, and not noted as planted` }
   ];
   const left = leftOut(s);
@@ -79,7 +79,14 @@ export function placeSteps(k: Figure, s: SourceIn, o: { spot: { from: number; to
   ];
   if (k === 'ground' && o.cellGround) return [{ t: `One typical spot${c.place ? `: ${c.place}` : ''}`, s: "The place whose coldest month's nights are nearest the middle of its range" }, { t: 'Its height above sea level', s: 'ETOPO 2022, a map of heights' }];
   const at: Step = { t: c.coarse ? plural(c.cells, 'area') : `${plural(c.cells, 'grid cell')} of about 5\u00a0km`, s: c.coarse ? 'Each kept record read as an area, since it is placed only roughly' : 'Each cell holding a kept record is read once' };
-  if (k === 'ground') return [at, { t: 'The height of each, and their median', s: 'ETOPO 2022, a map of heights' }];
+  if (k === 'ground') {
+    // Round 364 (the reviewer's reply 77, 3): a cell the map of heights reads as sea, kept because a native region's own
+    // land lies in it (`readCell`, provider.ts: an island narrower than the map's pixels), has no height.
+    const have = c.elevationRange?.cells ?? c.cells, none = c.cells - have;
+    return [at, none > 0
+      ? { t: `The height of those with one, and their median`, s: `ETOPO 2022, a map of heights. ${n(have)} of the ${n(c.cells)} have a height on land; the map reads the other${none === 1 ? '' : ` ${n(none)}`} as sea` }
+      : { t: 'The height of each, and their median', s: 'ETOPO 2022, a map of heights' }];
+  }
   const what = { cold: "Each cell's average nightly low, month by month", heat: "Each cell's average daily high, month by month", rain: "Each cell's rain in an average year", light: "Each cell's average daily light, month by month", air: "Each cell's average humidity, month by month" }[k];
   return [at, { t: `${c.coarse ? what.replace('cell', 'area') : what}, and the median across them`, s: 'CHELSA V2.1, 1981–2010, a climate map, not a station' }];
 }

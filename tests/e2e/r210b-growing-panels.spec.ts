@@ -56,7 +56,7 @@ test('r210b 1: four panels, the closing line, and the cards under one fold with 
   await page.goto(SLUG); await ready(page);
   const p = panels(page);
   await expect(p.locator('section.panel h3')).toHaveText(['Outdoors at your location', 'In your greenhouse', 'On your windowsill', 'Under your lights']);
-  await expect(page.locator('#growing-closing')).toHaveText('It compares. It does not say what the plant will do. Your figures stay on this device.');
+  await expect(page.locator('#growing-closing')).toHaveText('It compares. It does not say what the plant will do. Your figures stay on this device unless you turn on sync.');
   const boxes = await p.locator('section.panel').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ x: Math.round(r.x), y: Math.round(r.y) })));
   const phone = (page.viewportSize()?.width ?? 1280) < 701;
   if (phone) expect(new Set(boxes.map((b) => b.x)).size, 'one above another').toBe(1);

@@ -29,25 +29,35 @@ async function page$(page: Page) {
   return (await (await page.request.get(href!)).json()) as { climate: { p10: Array<{ tmin: number }>; p90: Array<{ tmin: number }>; extremes?: { lapseAppliedM?: number } } };
 }
 
-test('r148b 1: a greenhouse held at 5 °C: where it sits, month by month, and the note @phone', async ({ page }) => {
+test('r148b 1: a room at 5 °C at night: where it sits, month by month, and the note @phone', async ({ page }) => {
+  await page.goto('/plants'); await ready(page);
+  await page.locator('html[data-collection=open]').waitFor({ state: 'attached', timeout: 20_000 });
+  await inject(page, [
+    ...space('gh', { name: 'Sill', type: 'windowsill', floorC: 5, floorRoom: true }),
+    ...Object.entries({ acc: '2026-0001', taxonName: 'Copiapoa cinerea', status: 'growing', nameKind: 'species', locationId: 'gh' }).map(([f, v]) => ['accession', 'p1', f, v] as Row)
+  ], Date.now() - 5 * 86_400_000, 'r148bbbbbbbbb001');
+  await page.goto(SLUG); await ready(page);
+  await expectLens(page, 'Windowsill'); // round 182: one select on a phone
+  const r = page.locator('#lens-range');
+  await expect(r).toContainText('Your room at night.');
+  await expect(r).toContainText('The range is where its records are, not the limit of where it can grow.');
+  await expect(r.locator('p').first()).toHaveText(/^Your room at night\. .*(inside the range it is recorded in|nine in ten of the cells it is recorded in)\.$/);
+  // The range lines alone: the lens's closing line says what it does not do ("It does not say what the plant will do.").
+  const card = (await r.innerText()).toLowerCase();
+  for (const w of ['too', 'will', 'needs', 'safe', 'risk']) expect(card, w).not.toMatch(new RegExp(`\\b${w}\\b`));
+});
+
+test('r148b 1b (round 364): a greenhouse held at 5 °C is an extreme: no line against the months\' average nights @phone', async ({ page }) => {
   await page.goto('/plants'); await ready(page);
   await page.locator('html[data-collection=open]').waitFor({ state: 'attached', timeout: 20_000 });
   await inject(page, [
     ...space('gh', { name: 'Glasshouse', type: 'greenhouse', floorC: 5, floorHeld: true }),
     ...Object.entries({ acc: '2026-0001', taxonName: 'Copiapoa cinerea', status: 'growing', nameKind: 'species', locationId: 'gh' }).map(([f, v]) => ['accession', 'p1', f, v] as Row)
-  ], Date.now() - 5 * 86_400_000, 'r148bbbbbbbbb001');
+  ], Date.now() - 5 * 86_400_000, 'r148bbbbbbbbb002');
   await page.goto(SLUG); await ready(page);
-  await expectLens(page, 'Greenhouse'); // round 182: one select on a phone
-  const j = await page$(page);
-  const r = page.locator('#lens-range');
-  await expect(r).toContainText('The temperature it is held at.');
-  await expect(r).toContainText('The range is where its records are, not the limit of where it can grow.');
-  // Where the habitat's coolest 10th percentile of nights is above 5 °C in every month, the line is said whole.
-  if (j.climate.p10.every((m) => m.tmin > 5)) await expect(r.locator('p').first()).toHaveText('The temperature it is held at. Every month: below it, colder than nine in ten of the cells it is recorded in.');
-  else await expect(r.locator('p').first()).toHaveText(/^The temperature it is held at\. .*(inside the range it is recorded in|nine in ten of the cells it is recorded in)\.$/);
-  // The range lines alone: the lens's closing line says what it does not do ("It does not say what the plant will do.").
-  const card = (await r.innerText()).toLowerCase();
-  for (const w of ['too', 'will', 'needs', 'safe', 'risk']) expect(card, w).not.toMatch(new RegExp(`\\b${w}\\b`));
+  await expectLens(page, 'Greenhouse');
+  await expect(page.locator('#lens-year')).toContainText('the average coldest night of the year where it grows wild');
+  await expect(page.locator('#lens-range')).toHaveCount(0);
 });
 
 test('r148b 2: "How cold it gets" says a height correction over 800 m, and only then', async ({ page }) => {

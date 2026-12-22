@@ -234,7 +234,7 @@
     {#if lt}{@render charts('lights', lt.l.id)}{:else}<p class="pmore"><a class="hit" id="gp-add-lt" href="/places" onclick={where('lights')}>{collection.ready ? 'Add a shelf or tray with a lamp ›' : 'Your spaces ›'}</a></p>{/if}
   </section>
 </div>
-<p class="pclose" id="growing-closing">{CLOSING} Your figures stay on this device.</p>
+<p class="pclose" id="growing-closing">{CLOSING} Your figures stay on this device unless you turn on sync.</p>
 
 <style>
   .panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 14px 0 8px; }

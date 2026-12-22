@@ -49,6 +49,15 @@ describe('r358a: where a figure comes from', () => {
     expect(flat(placeSteps('rain', snake(), { spot }))).toMatch(/17 grid cells.*rain in an average year.*median.*CHELSA/);
     expect(flat(placeSteps('cold', snake(), { spot: null }))).toMatch(/average nightly low/);
   });
+  it('4b. round 364: a cell with no height is counted, and why (the map of heights reads it as sea); all with one, nothing is said', () => {
+    const ground = (elevationRange?: { cells: number }) => flat(placeSteps('ground', snake({}, { cells: 15, elevationRange }), { spot: null }));
+    expect(ground({ cells: 14 })).toMatch(/14 of the 15 have a height on land; the map reads the other as sea$/);
+    expect(ground({ cells: 12 })).toMatch(/12 of the 15 have a height on land; the map reads the other 3 as sea$/);
+    for (const g of [ground({ cells: 15 }), ground()]) expect(g).toMatch(/The height of each, and their median \| ETOPO 2022, a map of heights$/);
+  });
+  it('4c. round 364: no sentence of the steps ends in a stop of its own, since the sheet adds one', () => {
+    for (const s of [snake({ funnel: undefined, sample: undefined }), snake()]) for (const x of [...recordSteps(s).steps, ...placeSteps('ground', s, { spot: null })]) expect(x.s).not.toMatch(/\.$/);
+  });
   it('5. no yearly lows: nothing is said of nights; records placed to 30 km say so', () => {
     expect(howWeKnow(snake(), null)).toBe("17 wild records, inside Kew's native range.");
     expect(howWeKnow(snake({}, { coarse: { km: 30 } }), null)).toMatch(/placed only to within 30\u00a0km/);

@@ -111,6 +111,15 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 364,
+    date: '2026-12-22',
+    reader: 'A coldest night you set is no longer compared with a habitat\'s average nights, only with its average coldest night of the year.',
+    lines: [
+      'In "See it month by month" a coldest night, or the temperature a greenhouse is held at, is set beside the habitat\'s average coldest night of the year alone. A room at night is still set beside average nights.',
+      'The line under the six figures says how many species have a height on record, and a height\'s sheet says where a cell has none.'
+    ]
+  },
+  {
     n: 361,
     date: '2026-12-22',
     reader: 'Each of the six figures on a species page has a bar that shows where the habitat sits among the species with that figure.',

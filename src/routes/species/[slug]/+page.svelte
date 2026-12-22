@@ -850,7 +850,7 @@
     try { localStorage.setItem('cultifolio.stanceSeen', '1'); } catch { /* it comes back on the next page */ }
     document.querySelector<HTMLElement>('#how-we-know .knowb, .hline .open')?.focus({ preventScroll: true });
   }
-  const source = $derived(d.climate.status === 'ok' ? { occurrences: d.occurrences, climate: { records: d.climate.records, cells: d.climate.cells, coarse, hemispheres: d.climate.hemispheres, place: d.climate.place }, wild: !!d.distribution.native.length && d.occurrences.rangeTested !== false && !cultigen } : null);
+  const source = $derived(d.climate.status === 'ok' ? { occurrences: d.occurrences, climate: { records: d.climate.records, cells: d.climate.cells, coarse, elevationRange: d.climate.elevationRange, hemispheres: d.climate.hemispheres, place: d.climate.place }, wild: !!d.distribution.native.length && d.occurrences.rangeTested !== false && !cultigen } : null);
   /** Round 265 (item 8): Cultivation with no habitat climate and nothing else in it. */
   const cultQuiet = $derived(d.climate.status !== 'ok' && !sheet.arch && !gReports && !writeSites.length);
   /** FromGrowers' word on what it holds for this reader alone (round 270): their waiting report, or a plant of it. */
@@ -1781,6 +1781,10 @@
     .spcrumb .trail { flex: 0 10 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .spcrumb .yougrow1 { flex: 0 1 auto; min-width: 0; flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
     .spcrumb .gchip { flex: none; }
+    /* Round 364 (Design's reply 4): beside the Brief and Full switch the trail was cut ("Dracaena › 96 of …"). It runs to a
+       second line within the height the switch already gives the row, so nothing under it moves. Where the "You grow" chip
+       shares the line it stays one line, as round 269 has it. */
+    :global(html:not([data-grows-this])) .spcrumb:not(:has(#you-grow)) .trail { white-space: normal; line-height: 1.3; }
   }
   .cultgrow { margin: 12px 0 0; font-size: var(--fs-md); }
   .writesites { margin: 12px 0 0; color: var(--ink2); }

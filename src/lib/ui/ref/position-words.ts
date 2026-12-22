@@ -23,6 +23,6 @@ export function placeWords(k: K, p: Place): string {
 
 /** The line under the six: what a bar is, and among how many species. */
 export function barsLine(p: Places): string {
-  const cold = p.of.cold;
-  return `The bar under each figure shows where this plant’s habitat sits among the ${n(p.climates)} species with a habitat climate here${cold && cold.n !== p.climates ? `; for cold, the ${n(cold.n)} with yearly lows` : ''}.`;
+  const cold = p.of.cold, ground = p.of.ground;
+  return `The bar under each figure shows where this plant’s habitat sits among the ${n(p.climates)} species with a habitat climate here${cold && cold.n !== p.climates ? `; for cold, the ${n(cold.n)} with yearly lows` : ''}${ground && ground.n !== p.climates ? `; for height, the ${n(ground.n)} with one on record` : ''}.`;
 }

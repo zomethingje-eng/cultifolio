@@ -54,7 +54,7 @@
                  the name the cold card gives it; then the zone and band, and frost. -->
             {#if yl}<div class="htile" id="mean-low"><div class="tl">Average coldest night of the year</div><div class="tv">{minus(t(yl.mean)).replace(UNIT_SPACE, ' ')}</div><div class="ty">the average of each year&rsquo;s lowest, {yl.n} years</div></div>{/if}
             {#if extremes.minP01 != null}<div class="htile" id="cold-floor"><div class="tl">Cold floor</div><div class="tv">{minus(t(extremes.minP01)).replace(UNIT_SPACE, ' ')}</div><div class="ty">one night in a hundred is colder than this</div></div>{/if}
-            {#if h}<div class="htile"><div class="tl">{#if h.usda && u}<Term k="usda">USDA zone</Term> ·{' '}{/if}<Term k="rhs">RHS band</Term></div><div class="tv">{#if h.usda && u}{u.zone} ·{' '}{/if}{h.rhs.band}</div><div class="ty" id="rhs-night">{yl && lowY != null && yl.low.year === lowY ? 'from the lowest night' : `from one night, ${minus(t(h.rhs.lowC))}${lowY != null ? `, in ${lowY}` : ''}`}</div></div>{/if}
+            {#if h}<div class="htile"><div class="tl">{#if h.usda && u}<Term k="usda">USDA zone</Term> ·{' '}{/if}<Term k="rhs">RHS band</Term></div><div class="tv">{#if h.usda && u}{u.zone} ·{' '}{/if}{h.rhs.band}</div><div class="ty" id="rhs-night">{yl && lowY != null && yl.low.year === lowY ? `${h.usda && u ? 'the zone from the average, the band ' : ''}from the lowest night` : `${h.usda && u ? 'the zone from the average, the band ' : ''}from one night, ${minus(t(h.rhs.lowC))}${lowY != null ? `, in ${lowY}` : ''}`}</div></div>{/if}
             <div class="htile"><div class="tl">Frost</div><div class="tv small">{frostWording(extremes)}</div></div>
           </div>
         {/if}

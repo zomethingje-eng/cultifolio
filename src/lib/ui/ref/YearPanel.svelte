@@ -22,7 +22,7 @@
   import type { Accession } from '$lib/db/types';
   import { dayToNight } from './day-night';
   import { smallScale, type SmallKey } from '$climate/small-scale';
-  import { rangeLine, RANGE_NOTE, NIGHTS, DAYS, RAIN, LIGHT, HELD, COLDEST, ROOM_NIGHT } from '$climate/lens-range';
+  import { rangeLine, RANGE_NOTE, NIGHTS, DAYS, RAIN, LIGHT, ROOM_NIGHT } from '$climate/lens-range';
   import UnitSwitch from './UnitSwitch.svelte';
   type M = { tmax: number; tmin: number; tmean: number; precipMm: number; dli?: number; rh?: number; vpdKpa?: number; windMs?: number; cloudPct?: number };
   type YearRead = { grow: string; fog: boolean; frozen: boolean; growMonths: number[] } | null;
@@ -220,9 +220,9 @@
   const rangeLines = $derived.by(() => {
     const out: Array<string | null> = [];
     if (lens === 'outdoors' && sm) out.push(ranged(NIGHTS, sm.map((m) => m.tmin), (m) => m.tmin), ranged(DAYS, sm.map((m) => m.tmax), (m) => m.tmax), ranged(RAIN, sm.map((m) => m.precipMm), (m) => m.precipMm));
-    if (lens === 'greenhouse' && sp?.floorC != null) out.push(ranged(sp.floorRoom ? ROOM_NIGHT : HELD, all12(sp.floorC), (m) => m.tmin));
+    if (lens === 'greenhouse' && sp?.floorRoom && !sp.floorHeld && sp.floorC != null) out.push(ranged(ROOM_NIGHT, all12(sp.floorC), (m) => m.tmin)); // a room's night alone (round 364)
     if ((lens === 'windowsill' || lens === 'lights') && spaceMol != null) out.push(ranged(LIGHT, all12(spaceMol), (m) => m.dli));
-    if (lens === 'windowsill' && sp?.floorC != null) out.push(ranged(sp.floorRoom ? ROOM_NIGHT : COLDEST, winterOnly(sp.floorC), (m) => m.tmin)); // its winter months alone (round 210; 80.4)
+    if (lens === 'windowsill' && sp?.floorRoom && sp.floorC != null) out.push(ranged(ROOM_NIGHT, winterOnly(sp.floorC), (m) => m.tmin)); // its winter months alone (round 210; 80.4)
     return out.filter((x): x is string => !!x);
   });
   const lensLines = $derived(sm && siteStore.current ? outdoorsLines({ site: sm, siteLat: siteStore.current.lat, habitat: months, habitatLat: lat, floorC, habitatYearMm: annualMm, temp: (c) => `${tempN(c, units, 1)}\u00a0${tempUnit(units)}`, mm: (n) => rain(n, units), dtemp: (c) => deltaT(c, units, 1) }) : []);
@@ -239,7 +239,7 @@
   const yours = $derived.by<Yours | null>(() => {
     if (lens === 'outdoors' && sm) return { who: 'Yours', src: `your location's figures: CHELSA V2.1, 1981–2010, the 0.05° cell your location falls in${siteStore.current?.name ? ` (${siteStore.current.name})` : ''}`, day: sm.map((m) => m.tmax), night: sm.map((m) => m.tmin), rain: sm.map((m) => m.precipMm), dli: null };
     if (lens === 'greenhouse' && sp?.floorC != null) return { who: 'Yours', src: `${sp.name}'s own figure, ${sp.floorHeld ? 'the temperature it is held at' : sp.floorRoom ? 'your room at night' : 'the coldest it gets'}, kept on this device`, day: null, night: all12(sp.floorC), rain: null, dli: null };
-    if (lens === 'windowsill' && sp && (sp.floorC != null || spaceMol != null)) return { who: 'Yours', src: `${sp.name}'s own figures, kept on this device; ${sp.floorRoom ? 'your room at night' : 'its coldest night'} is set against the habitat's three coolest months`, day: null, night: sp.floorC != null ? winterOnly(sp.floorC) : null, rain: null, dli: spaceMol != null && hasDli ? all12(spaceMol) : null };
+    if (lens === 'windowsill' && sp && (sp.floorC != null || spaceMol != null)) return { who: 'Yours', src: `${sp.name}'s own figures, kept on this device; ${sp.floorRoom ? 'your room at night is set against' : 'its coldest night is drawn over'} the habitat's three coolest months`, day: null, night: sp.floorC != null ? winterOnly(sp.floorC) : null, rain: null, dli: spaceMol != null && hasDli ? all12(spaceMol) : null };
     if (lens === 'lights' && sp && spaceMol != null && hasDli) return { who: 'Yours', src: `${sp.name}'s lamp, kept on this device`, day: null, night: null, rain: null, dli: all12(spaceMol) };
     if (lens === 'species' && oth) { const at = (f: (m: M) => number) => Array.from({ length: 12 }, (_, k) => f(oth.months[(hm(k) + oS) % 12])); return { who: oth.name, src: `${oth.name}'s medians, from its page${oS ? ', its months moved six to the same season' : ''}`, day: at((m) => m.tmax), night: at((m) => m.tmin), rain: at((m) => m.precipMm), dli: oth.months.every((m) => m.dli != null) && hasDli ? at((m) => m.dli!) : null }; }
     return null;
@@ -475,7 +475,7 @@
           {@render where()}
           {#if sp?.ppfd == null || sp.lightHours == null}<p id="lens-ask">Set your lamp's light at the plant and its hours on <a href={editHref(here.l.id)}>{here.l.name}'s page</a> to mark it in the table.</p>{/if}
         {/if}
-        <p class="small muted">{CLOSING} Your figures are the space's own, or the nearest space above it that sets them, and stay on this device.</p>
+        <p class="small muted">{CLOSING} Your figures are the space's own, or the nearest space above it that sets them, and stay on this device unless you turn on sync.</p>
       {/if}
       {#if lens === 'lights' && table}
         <div class="scroll-x" role="region" aria-label="Light at the plant for the habitat's darkest month">
@@ -498,7 +498,7 @@
         <!-- Round 186 (71.1): on a phone one row of single letters; the habitat's month is the read-out's. -->
         {#each MON as m, k (k)}<text x={x(k)} y={12 * u} text-anchor="middle">{narrow ? m[0] : m}</text>{#if s && !narrow}<text x={x(k)} y="26" text-anchor="middle" class="hab">{MON[hm(k)]}</text>{/if}{/each}
       </svg>
-      <p class="chartname">Temperature, {tu} <span class="key"><span class="kd">— days</span> <span class="kn">- - nights</span>{floorC != null ? ' · dotted: the cold floor' : ''}{#if tKey}<span class="ky" id="yours-key"> · {tKey}</span>{/if}</span></p>
+      <p class="chartname">Temperature, {tu} <span class="key"><span class="kd">— days</span> <span class="kn">- - nights</span>{#if floorC != null}{' · dotted: the cold floor'}{/if}{#if tKey}<span class="ky" id="yours-key"> · {tKey}</span>{/if}</span></p>
       <svg viewBox="0 0 {W} {hT}" aria-hidden="true" data-w={W} data-l={L} data-r={R}>
         <rect x={x(sel) - cw / 2} y="0" width={cw} height={hT} class="nowcol" />
         {#each tSc.ticks as t (t)}<line x1={L} x2={W - R} y1={y(t, tSc, hT)} y2={y(t, tSc, hT)} class="grid" /><text x={L - 6} y={y(t, tSc, hT) + 4 * u} text-anchor="end">{tickText(t, tSc.step)}</text>{/each}

@@ -192,8 +192,8 @@
             <label class="field empty"><span>Its unit</span><span class="in"><select id="where-unit" bind:value={f.unit}><option value="lux">lux</option><option value="umol">µmol/m²/s</option></select></span></label>
             <label class="field empty"><span>Hours of light a day</span><span class="in"><input id="where-hours" type="text" inputmode="decimal" autocomplete="off" bind:value={f.hours} /> h</span></label>
           </div>
-          <p class="hint">A phone light meter reads lux. Or enter µmol/m²/s. One reading is a moment and the habitat&rsquo;s figure is a whole day, so the two are compared only with the hours, the reading taken as held for them.</p>
-          {#if f.unit === 'lux' && f.ppfd.trim()}<p class="hint" id="where-lux">Lux is converted by one factor, for daylight. Saved as µmol/m²/s: lux × 0.0185, Apogee Instruments&rsquo; factor for sunlight, daylight through glass taken as sunlight.</p>{/if}
+          <p class="hint">A phone light meter reads lux. Or enter µmol/m²/s. One reading is a moment and the habitat&rsquo;s figure is a whole day, so the two are compared only with the hours, the reading taken as held for them.{#if f.unit === 'lux' && !f.ppfd.trim()}{' '}Lux is converted by one factor, for sunlight.{/if}</p>
+          {#if f.unit === 'lux' && f.ppfd.trim()}<p class="hint" id="where-lux">Lux is converted by one factor, for sunlight. Saved as µmol/m²/s: lux × 0.0185, Apogee Instruments&rsquo; factor for sunlight, daylight through glass taken as sunlight.</p>{/if}
           <p class="hint">{EMPTY}</p>
         {:else}
           <label class="field" class:empty={!f.hours.trim()}><span>Hours the lamp is on</span><span class="in"><input id="where-hours" type="text" inputmode="decimal" autocomplete="off" bind:value={f.hours} /> h</span></label>
