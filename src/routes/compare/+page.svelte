@@ -239,6 +239,15 @@
       {/each}
     </div>
 
+    <!-- Round 309 (the reviewer's reply 15, "one more thing"): the front page's pair's five rows, in its words and from its
+         list (PAIR_ROWS), so a reader who follows "Compare these two" finds the figure just read there.
+         Round 369 (Design's hand-off of 22 December, stage 7): they lead the table, in the species page's names. -->
+    {#each PAIR_ROWS as r (r.key)}
+      <div class="row pairrow {r.cls}" role="row">
+        <div class="rowlab" role="rowheader">{r.label}</div>
+        {#each pairCols as p, i (cols[i].d.key)}<div class="cell fig" role="cell">{#if p}<b>{r.cell(p, u)}</b>{#if r.note?.(p)}<span> {r.note(p)}</span>{/if}{:else}<span class="muted small">{climateWord(cols[i].d) || 'no figure'}</span>{/if}</div>{/each}
+      </div>
+    {/each}
     <!-- "not used", not "set aside": what it means (round fifty-eight; the accessibility review). -->
     <div class="row" class:differs={differs.cold} role="row">
       <!-- The figure's own name, as on the species page's glance row (round sixty-one; visitor 1). -->
@@ -257,14 +266,6 @@
       <div class="rowlab" role="rowheader">Open-sky light{#if differs.light}<span class="dif">differs</span>{/if}</div>
       {#each cols as c (c.d.key)}<div class="cell fig" role="cell">{#if c.dli}<b>{c.dli.lo.toFixed(0)}–{c.dli.hi.toFixed(0)} DLI</b><span>mol/m²/day, lowest to highest month, under the open sky (CHELSA shortwave)</span>{:else}<span class="muted small">{climateWord(c.d) || 'no figure'}</span>{/if}</div>{/each}
     </div>
-    <!-- Round 309 (the reviewer's reply 15, "one more thing"): the front page's pair's five rows, in its words and from its
-         list (PAIR_ROWS), so a reader who follows "Compare these two" finds the figure just read there. -->
-    {#each PAIR_ROWS as r (r.key)}
-      <div class="row pairrow {r.cls}" role="row">
-        <div class="rowlab" role="rowheader">{r.label}</div>
-        {#each pairCols as p, i (cols[i].d.key)}<div class="cell fig" role="cell">{#if p}<b>{r.cell(p, u)}</b>{#if r.note?.(p)}<span> {r.note(p)}</span>{/if}{:else}<span class="muted small">{climateWord(cols[i].d) || 'no figure'}</span>{/if}</div>{/each}
-      </div>
-    {/each}
     <!-- Each species' own chart is on its page: in a column of this table it was too small to read at any width, labels of
          four pixels at 1280 (round fifty-nine; the interface review). One small link per column (round sixty; visitor 10). -->
     <div class="row yearrow" role="row">
@@ -410,6 +411,17 @@
     .head .hero { aspect-ratio: 3 / 2; max-height: none; }
     .head .hero img { max-height: none; }
     .swipehint { display: block; }
-    .head .nm { font-size: var(--fs-lg); }
+    .head .nm { font-size: var(--fs-md); line-height: 1.25; }
+    /* Round 369: the photographs are small heads to the columns, and the five figures that lead are close set, so two plants'
+       five are on one screen. */
+    .head .cell { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 8px; align-items: center; padding: 8px; }
+    .head .hero { width: 52px; height: 52px; aspect-ratio: 1; border-radius: var(--r-card); overflow: hidden; grid-column: 1; grid-row: 1; }
+    .head .nm { grid-column: 2; grid-row: 1; padding: 0; display: flex; align-items: center; }
+    .head .cred, .head .fam, .head .hnote, .head .drop { grid-column: 1 / -1; margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
+    .head .cred { grid-row: 2; }
+    .pairrow .rowlab { margin: 8px 0 3px; }
+    .pairrow .cell { padding: 6px 10px; }
+    .pairrow .fig b { font-size: var(--fs-lg); }
+    .pairrow .fig span { margin-top: 0; line-height: 1.3; }
   }
 </style>

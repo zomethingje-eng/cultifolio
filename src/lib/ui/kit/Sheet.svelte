@@ -6,11 +6,13 @@
    * where the reader has not asked for less. Without scripts nothing opens it: each caller keeps its link (UX-5 1.8).
    */
   import type { Snippet } from 'svelte';
-  let { open = $bindable(false), title, from = 'bottom', id, onclose, refocus, children, foot }: {
+  let { open = $bindable(false), title, from = 'bottom', id, onclose, refocus, stickyFoot = false, children, foot }: {
     open?: boolean; title: string; from?: 'bottom' | 'top'; id: string; onclose?: () => void;
     /** Round 272: where focus goes on closing, when the sheet's work moved the reader elsewhere (Save in "Where you grow"
      *  lands on the year's comparison); null, or not given, returns it to the control that opened the sheet. */
     refocus?: () => HTMLElement | null;
+    /** Round 369: the foot stays in view as the body scrolls (the filters' one button). */
+    stickyFoot?: boolean;
     children: Snippet; foot?: Snippet;
   } = $props();
   let dlg: HTMLDialogElement;
@@ -22,7 +24,7 @@
   const closed = () => {
     open = false; onclose?.();
     const to = refocus?.() ?? null, o = opener; opener = null;
-    if (to?.isConnected) to.focus({ preventScroll: true }); else if (o?.isConnected) o.focus();
+    if (to?.isConnected) to.focus({ preventScroll: true }); else if (o?.isConnected) o.focus({ preventScroll: true }); // it was just pressed, so it is on the screen: without this the page scrolled the 5 px of a pinned bar's scroll padding (round 369)
   };
   // A press on the dimmed page (the dialog's own box outside its panel) closes it, as Escape does.
   const backdrop = (e: MouseEvent) => { if (e.target === dlg) dlg.close(); };
@@ -32,7 +34,7 @@
   <div class="panel">
     <header><h2 id="{id}-h">{title}</h2><button type="button" class="x" aria-label="Close" onclick={() => dlg.close()}>×</button></header>
     <div class="body">{@render children()}</div>
-    {#if foot}<footer>{@render foot()}</footer>{/if}
+    {#if foot}<footer class:sticky={stickyFoot}>{@render foot()}</footer>{/if}
   </div>
 </dialog>
 
@@ -47,6 +49,7 @@
   .x { min-width: 44px; min-height: 44px; border: 0; background: none; color: var(--ink2); font-size: 1.6rem; line-height: 1; border-radius: 10px; cursor: pointer; }
   .x:hover { color: var(--ink); background: var(--sunk); }
   footer { border-top: 1px solid var(--rule); margin-top: 14px; padding-top: 12px; font-size: 0.875rem; color: var(--ink2); }
+  footer.sticky { position: sticky; bottom: calc(-18px - env(safe-area-inset-bottom)); background: var(--card); margin-top: 0; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
   @media (prefers-reduced-motion: no-preference) {
     .sheet[open] .panel { animation: up 0.22s ease-out; }
     .sheet.top[open] .panel { animation-name: down; }

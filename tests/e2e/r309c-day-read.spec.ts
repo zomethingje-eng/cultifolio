@@ -31,7 +31,7 @@ test.use({ serviceWorkers: 'block' });
 
 /** source-line.ts's READ_DAY, written out (r309b holds that the two are the same): one day, the panels' ISO day, or a span. */
 const READ_DAY = /\bread (?:\d{4}-\d{2}-\d{2}|\d{1,2} [A-Z][a-z]+ \d{4}|between \d{1,2} [A-Z][a-z]+(?: \d{4})? and \d{1,2} [A-Z][a-z]+ \d{4})/;
-const ROWS = ['Coldest night of a typical year', 'Coldest on record', 'Warmest month, daily high', 'Rain in a year', 'Light, low to high month'];
+const ROWS = ['Average coldest night of the year', 'Lowest night on record', 'Typical daily high in the warmest month', 'Rain in an average year', 'Light, lowest to highest month'];
 
 test('r309c 1: the front page\'s figure says its day read; Compare holds the pair\'s five rows and its own line', async ({ page }) => {
   // Round 360: the hero and the pair's table left the front page: the worked example under "A figure with its source" says

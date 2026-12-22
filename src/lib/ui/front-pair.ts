@@ -39,11 +39,11 @@ const NOT_SHOWN = 'not in its page\'s figures';
  * in the same words (Compare's cold row was the cold floor, 3.7 °C, where the pair said 1.3 °C).
  */
 export const PAIR_ROWS: ReadonlyArray<{ key: string; cls: string; label: string; cell: (p: PairSide, u: Units) => string; note?: (p: PairSide) => string | null }> = [
-  { key: 'cold-typical', cls: 'm-cold', label: 'Coldest night of a typical year', cell: (p, u) => (p.coldTypical != null ? temp(p.coldTypical, u, 1) : NOT_SHOWN), note: (p) => (p.coldTypical != null && !p.coldIsMean ? '(coldest night in 100)' : null) },
-  { key: 'cold-record', cls: 'm-cold', label: 'Coldest on record', cell: (p, u) => (p.coldRecord != null ? temp(p.coldRecord, u, 1) : NOT_SHOWN) },
-  { key: 'warm-high', cls: 'm-heat', label: 'Warmest month, daily high', cell: (p, u) => temp(p.warmHigh, u, 1) },
-  { key: 'rain', cls: 'm-rain', label: 'Rain in a year', cell: (p, u) => rain(p.rainMm, u) },
-  { key: 'light', cls: 'm-light', label: 'Light, low to high month', cell: (p) => (p.light ? `${p.light.min.toFixed(0)}–${p.light.max.toFixed(0)} DLI` : NOT_SHOWN) }
+  { key: 'cold-typical', cls: 'm-cold', label: 'Average coldest night of the year', cell: (p, u) => (p.coldTypical != null ? temp(p.coldTypical, u, 1) : NOT_SHOWN), note: (p) => (p.coldTypical != null && !p.coldIsMean ? 'no yearly lows on this page: this is the coldest night in 100' : null) },
+  { key: 'cold-record', cls: 'm-cold', label: 'Lowest night on record', cell: (p, u) => (p.coldRecord != null ? temp(p.coldRecord, u, 1) : NOT_SHOWN) },
+  { key: 'warm-high', cls: 'm-heat', label: 'Typical daily high in the warmest month', cell: (p, u) => temp(p.warmHigh, u, 1) },
+  { key: 'rain', cls: 'm-rain', label: 'Rain in an average year', cell: (p, u) => rain(p.rainMm, u) },
+  { key: 'light', cls: 'm-light', label: 'Light, lowest to highest month', cell: (p) => (p.light ? `${p.light.min.toFixed(0)}–${p.light.max.toFixed(0)} DLI` : NOT_SHOWN) }
 ];
 
 export function pairSide(slug: string, name: string, six: SixProps | null): PairSide | null {

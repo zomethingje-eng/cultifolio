@@ -24,6 +24,7 @@
   import MapPicker from './MapPicker.svelte';
   import ResultsMap from './ResultsMap.svelte';
   import Tip from './Tip.svelte';
+  import Sheet from '$lib/ui/kit/Sheet.svelte';
   import { PinState } from './pinned.svelte';
   import type { LensState } from './lens-state.svelte';
   import { photoAt } from '$dossier/photo-size';
@@ -68,6 +69,21 @@
   const nightHeld = $derived(view.rail.habitat.some((h) => h.key === 'night' && !h.absent));
   const count = (l: { n?: number; plus?: boolean }) => (l.n === undefined ? '' : `${l.plus ? '+' : ''}${fmt(l.n)}`);
   let railOpen = $state(false);
+  /** Under 900 px, where the filters open as a sheet; a window widened past it closes the sheet. */
+  let narrow = $state(false);
+  $effect(() => {
+    const mq = matchMedia('(max-width: 899px)');
+    const set = () => { narrow = mq.matches; if (!mq.matches) railOpen = false; };
+    set(); mq.addEventListener('change', set);
+    return () => mq.removeEventListener('change', set);
+  });
+  /** Held until the sheet has closed: taken away as it closed, it never gave the reader's place back (Firefox). */
+  let sheetUp = $state(false);
+  $effect(() => { if (railOpen) sheetUp = true; });
+  const inSheet = $derived(scripted && narrow && (railOpen || sheetUp));
+  let filtersBtn = $state<HTMLElement | null>(null);
+  /** For each filter in use, how many species have no figure for it and are left out (rule 2), at the sheet's foot. */
+  const leftOut = $derived(view.rail.habitat.filter((h) => h.unplaced && h.choices.some((x) => x.on)).map((h) => `${UNPLACED[h.key](h.unplaced!)}, and ${h.unplaced === 1 ? 'is' : 'are'} left out.`));
   let copied = $state(false);
   const active = $derived(view.pills.length);
   const r = $derived(view.rail);
@@ -102,7 +118,7 @@
     <!-- Round 214 (the owner's rule of 6 December 2026, b): until the page has started, Filters is a link to the rail, which
          the phone's style shows while it is the address's target; the rail is a form with its own Show. Once started, the
          button below; a rail opened by the link stays open. -->
-    {#if scripted}<button class="filters" type="button" aria-expanded={railOpen} aria-controls="bv-rail" onclick={() => (railOpen = !railOpen)}>Filters{active ? ` (${active})` : ''}</button>{:else}<a class="filters" href="#bv-rail">Filters{active ? ` (${active})` : ''}</a>{/if}
+    {#if scripted}<button class="filters" type="button" bind:this={filtersBtn} aria-expanded={railOpen} aria-controls="bv-rail" onclick={() => (railOpen = !railOpen)}>Filters{active ? ` (${active})` : ''}</button>{:else}<a class="filters" href="#bv-rail">Filters{active ? ` (${active})` : ''}</a>{/if}
     <span class="cnt" aria-hidden="true"><b>{fmt(view.total)}</b> species</span>
     <nav class="views pv plain" aria-label="View">
       <a href={view.views.tiles} aria-current={view.query.view === 'tiles' ? 'page' : undefined}>Tiles</a>
@@ -111,7 +127,8 @@
     </nav>
   </div>
 
-  <form id="bv-rail" class="rail" class:open={railOpen} method="get" action="/browse" aria-label="Filters" onchange={follow}>
+  {#snippet rail()}
+  <form id="bv-rail" class="rail" class:open={railOpen} class:insheet={inSheet} method="get" action="/browse" aria-label="Filters" onchange={follow}>
     <!-- Round 200 and 202 (the review hand-off's 77, step one; drawn first in the rail, as mock 11 has them): the habitat's
          figures, named as the habitat's, never the plant's; then the kind of plant, the site's groups and Kew's words; what
          a filter cannot place is counted and said (rule 2). -->
@@ -206,6 +223,19 @@
     <noscript><button class="show" type="submit">Show</button></noscript>
     <p class="note">Each number is what ticking it gives. "+" is how many a region adds to the regions ticked. Beside a ticked region, the number is how many of these are native to it.</p>
   </form>
+  {/snippet}
+  <!-- Round 369 (Design's hand-off of 22 December, stage 7): on a phone the filters are a sheet from the foot of the screen, over
+       the list where the reader is; from 900 px they stand beside the list as they did, and before the page has started the
+       rail opens in its place. -->
+  {#if inSheet}
+    <Sheet bind:open={railOpen} title="Filters" id="bv-filters" stickyFoot onclose={() => (sheetUp = false)} refocus={() => filtersBtn}>
+      {@render rail()}
+      {#snippet foot()}
+        {#each leftOut as l (l)}<p class="leftout">{l}</p>{/each}
+        <button class="btn pri showall" type="button" id="bv-show" onclick={() => (railOpen = false)}>Show {fmt(view.total)} species</button>
+      {/snippet}
+    </Sheet>
+  {:else}{@render rail()}{/if}
 
   <div class="main">
     <div class="head">
@@ -352,6 +382,8 @@
   .modes legend { font-size: var(--fs-head); color: var(--mut, var(--ink3)); padding: 0; }
   .modes label { display: flex; align-items: center; gap: 6px; min-height: 32px; }
   .show { margin-top: 12px; }
+  .showall { width: 100%; }
+  .leftout { margin: 0 0 8px; }
   .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; border-bottom: 1px solid var(--ink); padding-bottom: 6px; }
   .count { margin: 0; font-size: 1.625rem; font-weight: 400; line-height: 1.2; }
   .title { margin: 0; color: var(--ink2); }
@@ -436,6 +468,7 @@
        r87b 4). Clipped across, not down, so a target keeps its height and a tip's words, which open leftwards inside the
        rail, are whole. */
     .rail { overflow-x: clip; }
+    .rail.insheet { padding: 0 0 8px; border-bottom: 0; }
     .choices label, .modes label { min-height: 44px; }
     .into { min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; }
     .acts { margin-left: 0; }

@@ -1777,7 +1777,9 @@
      chip, drawn once the collection opens, wrapped it to two lines at 390 px and moved the actions 34 px; now the family and
      genus give way first (cut with an ellipsis, still a link), then the chip's numbers, and the line keeps its height. */
   @media (max-width: 700px) {
-    .spcrumb { flex-wrap: nowrap; }
+    /* Round 369: two lines' height from the first, so the line does not shift by 4 px as "You grow" lands and makes it one
+       (r269b 1 on 09db0824: ".spcrumb 439 -> 443"); the Brief and Full switch beside it is taller still. */
+    .spcrumb { flex-wrap: nowrap; min-height: 2.6em; }
     .spcrumb .trail { flex: 0 10 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .spcrumb .yougrow1 { flex: 0 1 auto; min-width: 0; flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
     .spcrumb .gchip { flex: none; }
