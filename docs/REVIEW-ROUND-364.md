@@ -21,3 +21,5 @@ seven small things.
    gives that row, so nothing under it moves. Where "You grow" shares the line it stays one line, as round 269 has it.
 
 Tests: r364a; r127a, r148a, r148b, r358a, r359a and r361a changed or added to.
+
+Checked on 22 December 2026, before the push: svelte-check without an error; the browser suite's 27 spec groups near the change in Chromium, desktop and phone (319 passed), six of them in WebKit and Firefox (48 passed), and r364a in every engine; the unit suite whole (the 12 files that read a zip run with Windows' own tar, as they need). r364a's own two tests failed at first by how they measured: the first counted the links' 44 px tap areas as text, the second waited for the line of the six bars, which the suite's small corpus does not draw (r361a's unit test holds its words).
