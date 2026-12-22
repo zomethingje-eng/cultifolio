@@ -1013,6 +1013,7 @@ export async function buildDossier(nameOrKey: string | number, o: BuildOptions):
       nRestrictedInRange: restrictedInRange.length,
       nOutsideRange: nOutside,
       nVague,
+      ...(occ.status === 'ok' ? { funnel: funnelOf(recs) } : {}),
       rangeTested: boxes.length > 0,
       // The shapes' rule the records were tested by (round eighty-four; `--check-ranges` lists a page derived before it).
       ...(inside?.rule && boxes.length ? { rangeRule: inside.rule } : {}),
@@ -1107,6 +1108,10 @@ export function readRecords(data: readonly gbif.GbifOccurrence[], boxes: readonl
   const admitted: Record<Admission, number> = { strict: 0, buffer: 0, coast: 0, island: 0 };
   let nOutside = 0,
     nVague = 0;
+  // Round 356: what is left out before the range test and was counted nowhere, so the page can say where every record went.
+  let nRead = 0,
+    nLiving = 0,
+    nIntroduced = 0;
   const datasets = new Map<string, { title?: string; licence: string; n: number }>();
   /**
    * The in-range records GBIF's search API gave rather than a download, by dataset (round eighty-seven; GBIF's derived
@@ -1134,8 +1139,9 @@ export function readRecords(data: readonly gbif.GbifOccurrence[], boxes: readonl
     const nAt = new Map<string, number>();
     for (const r of data) {
       if (r.decimalLatitude == null || r.decimalLongitude == null) continue;
-      if (r.basisOfRecord === 'LIVING_SPECIMEN') continue; // a plant somebody planted
-      if (CULTIVATED_RE.test(`${r.establishmentMeans ?? ''} ${r.degreeOfEstablishment ?? ''}`)) continue;
+      nRead++;
+      if (r.basisOfRecord === 'LIVING_SPECIMEN') { nLiving++; continue; } // a plant somebody planted
+      if (CULTIVATED_RE.test(`${r.establishmentMeans ?? ''} ${r.degreeOfEstablishment ?? ''}`)) { nIntroduced++; continue; }
       // Round 349 (D165): a record whose own notes say the plant was planted or tended (the word list's "leave out" rows, by
       // the fixed file of `notes-left-out.ts`) is left out and counted, before the botanic-garden test, so a record both
       // is counted once, by its notes. A record whose notes the file did not read is counted as not checked. Reply 64: a
@@ -1275,7 +1281,18 @@ export function readRecords(data: readonly gbif.GbifOccurrence[], boxes: readonl
       if (said && typeof said === 'object' ? said.how : said) { notesT.outIn++; notesT.byIn.set(w, (notesT.byIn.get(w) ?? 0) + 1); }
     }
   }
-  return { open, openHow, restrictedInRange, forClimate, forClimateRec, forCoarse, nOutside, nVague, datasets, apiDatasets, nInstitution, institutionKinds, openPts, allPts, restrictedShiftKm, centroid, nDefault, nInRangeRecords, admitted, notes: notesT };
+  return { open, openHow, restrictedInRange, forClimate, forClimateRec, forCoarse, nOutside, nVague, datasets, apiDatasets, nInstitution, institutionKinds, openPts, allPts, restrictedShiftKm, centroid, nDefault, nInRangeRecords, admitted, notes: notesT, nRead, nLiving, nIntroduced };
+}
+
+/**
+ * Where every record the page read went (round 356; `occurrences.funnel`): each record in one line, in the order the rules
+ * are applied, so the lines add to `read`. `read` is of records with a position, each once across the page's keys, at most
+ * `sample.cap` of a key; `sample` holds what the download has under a key over it. No range to test: no `outside`, and
+ * `inRange` is then of records untested (`rangeTested`).
+ */
+export function funnelOf(r: Pick<ReturnType<typeof readRecords>, 'nRead' | 'nLiving' | 'nIntroduced' | 'nInstitution' | 'nDefault' | 'nInRangeRecords' | 'notes'>): NonNullable<Dossier['occurrences']['funnel']> {
+  const notes = r.notes?.out ?? 0;
+  return { read: r.nRead, living: r.nLiving, introduced: r.nIntroduced, ...(r.notes ? { notes } : {}), gardens: r.nInstitution, defaults: r.nDefault, outside: r.nRead - r.nLiving - r.nIntroduced - notes - r.nInstitution - r.nDefault - r.nInRangeRecords, inRange: r.nInRangeRecords };
 }
 
 /** The in-range records read through GBIF's search API, by dataset, as the dossier keeps them (`occurrences.api`): largest first. */

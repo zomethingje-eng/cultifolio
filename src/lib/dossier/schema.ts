@@ -189,6 +189,12 @@ export const Occurrences = v.object({
   pointsRounded: v.optional(v.object({ deg: v.number(), appendix: v.picklist(['I', 'II']) })),
   /** In-range records too vaguely placed (over 10 km) to read climate at; they stay on the map. */
   nVague: v.optional(v.number()),
+  /**
+   * Round 356 (`funnelOf`): where each record the page read went, one line each, adding to `read`: marked living in a
+   * collection, marked introduced or managed, planted by its own notes (absent where no notes file was read), near a
+   * garden, herbarium or zoo, at a dataset's default point, outside the range, in range. Absent: built before.
+   */
+  funnel: v.optional(v.object({ read: v.number(), living: v.number(), introduced: v.number(), notes: v.optional(v.number()), gardens: v.number(), defaults: v.number(), outside: v.number(), inRange: v.number() })),
   /** False when there was no range to test against (the range source refused, or a country-level range): every record then counted as "in range" untested (round sixteen, 6). */
   rangeTested: v.optional(v.boolean()),
   /**
@@ -710,6 +716,12 @@ export const Dossier = v.object({
   flowering: v.optional(Flowering),
   elsewhere: v.optional(Elsewhere),
   parents: v.optional(Parents),
+  /**
+   * Round 356: the subspecies and varieties Kew accepts under the page's Kew entry (WCVP, CC BY 3.0: rank subsp. or var.,
+   * `parent_plant_name_id` the entry), each by its row, its name, its authors and where Kew says it grows, in Kew's
+   * words; forms and hybrids of the rank are not listed. `file`: the day of Kew's file. Absent: none, or not read.
+   */
+  infra: v.optional(v.object({ file: v.optional(v.string()), of: v.array(v.object({ row: v.string(), name: v.string(), authors: v.optional(v.string()), area: v.optional(v.string()) })) })),
   /** Round 278: `TypeSpecimen` above. */
   type: v.optional(TypeSpecimen)
 });

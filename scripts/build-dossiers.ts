@@ -313,6 +313,7 @@ import { canonicalOfKew } from '../src/lib/dossier/kew-rows';
 import { loadKewSpecies } from './kew-species-load';
 import { refetchNames, vernacularMark } from './names-step';
 import { stampOnBuild, restamp, dayNumber, type Changed } from '../src/lib/dossier/changed';
+import { PositionsTally, FIGURES, type Positions } from '../src/lib/dossier/positions';
 import { deriveFigures, FiguresTally } from '../src/lib/dossier/habitat-figures';
 import { tileCreditOf } from '../src/lib/ui/ref/head';
 import { dropsBetween, dropsAsWritten, type PendingDrop } from '../src/lib/dossier/drops';
@@ -2790,7 +2791,7 @@ async function fillSample(): Promise<void> {
  * The sheets of every species in the index (src/lib/dossier/sheet.ts), filed under the hash bucket of its slug for the
  * count given: one object read a bucket instead of a few hundred (`/api/sheets?b=`; round twelve, 8).
  */
-function sheetBuckets(index: IndexEntry[], idxDir: string, count: number, aliases: readonly Alias[] = []): { buckets: Map<string, Sheet[]>; n: number } {
+function sheetBuckets(index: IndexEntry[], idxDir: string, count: number, aliases: readonly Alias[] = [], positions?: PositionsTally): { buckets: Map<string, Sheet[]>; n: number } {
   const buckets = new Map<string, Sheet[]>();
   let n = 0;
   // The old addresses of pages merged into these (round seventy-three; `aliasesOf`): the kept page's sheet under each, so a plant under the old name finds it.
@@ -2801,6 +2802,7 @@ function sheetBuckets(index: IndexEntry[], idxDir: string, count: number, aliase
   for (const e of index) {
     try {
       const d = parseDossier(JSON.parse(readFileSync(`${idxDir}/${e.key}.json`, 'utf8')));
+      positions?.add(d);
       const b = bucketOf(e.slug, count);
       (buckets.get(b) ?? buckets.set(b, []).get(b)!).push({ ...sheetOf(d, e.thumb, e.credit), slug: e.slug }); // filed under the index slug, and carrying it: a suffixed homonym's sheet must not answer to the plain name (round sixteen, 8)
       for (const old of alias.get(e.key) ?? []) { const ob = bucketOf(old.slug, count); (buckets.get(ob) ?? buckets.set(ob, []).get(ob)!).push({ ...sheetOf(d, e.thumb, e.credit), slug: old.slug, via: old.via, page: e.slug }); }
@@ -2850,7 +2852,7 @@ function grownRule(index: IndexEntry[]): GrownRule | null {
   console.log(`  the front page's strip: from the ${genera.length} popular genera, each by its species most observed in cultivation (${species.size} species counted in ${listFile})`);
   return { genera, species };
 }
-function writeProducts(index: IndexEntry[], idxDir: string, indexText: string, sheetsOf: (count: number) => Map<string, Sheet[]>, aliases: readonly Alias[] = [], synonymsOf?: (key: PageId) => readonly string[] | undefined): Manifest {
+function writeProducts(index: IndexEntry[], idxDir: string, indexText: string, sheetsOf: (count: number) => Map<string, Sheet[]>, aliases: readonly Alias[] = [], synonymsOf?: (key: PageId) => readonly string[] | undefined, positions?: () => Positions | null): Manifest {
   let prev: Manifest | null = null;
   try { prev = JSON.parse(readFileSync(`${idxDir}/manifest.json`, 'utf8')) as Manifest; } catch { /* the first build with a manifest */ }
   if (prev && (typeof prev.files !== 'object' || !Object.values(prev.files).every(isFileHash))) prev = null; // a manifest of round fifty-three's layout names directories, not files
@@ -2867,7 +2869,7 @@ function writeProducts(index: IndexEntry[], idxDir: string, indexText: string, s
   // The search's key files are written as they are made (round seventy-seven): at fifty thousand species they are
   // gigabytes, and holding them all before writing would not fit.
   const grown = grownRule(index);
-  const { manifest, files, storedHashes } = buildProducts(index, indexText, sheetsOf, undefined, aliases, synonymsOf, (hash, body) => { keyBytes += body.length; write(hash, body); }, grown ? { grown } : {});
+  const { manifest, files, storedHashes } = buildProducts(index, indexText, sheetsOf, undefined, aliases, synonymsOf, (hash, body) => { keyBytes += body.length; write(hash, body); }, { ...(grown ? { grown } : {}), ...(positions ? { positions } : {}) });
   for (const [name, body] of files) write(manifest.files[name], body);
   const changed = prev?.id !== manifest.id || prev.buckets !== manifest.buckets || prev.postings !== manifest.postings;
   if (changed) {
@@ -3196,7 +3198,13 @@ function writeIndexFromDisk(): void {
   // The photograph judgement with every name of the reference, stored in each dossier (round seventy-six), and each
   // record's older names for the name files: the Worker then reads a page without the index.
   const synonyms = judgeDossiers(idxDir, index);
-  writeProducts(shownIndex, idxDir, indexText, (count) => sheetBuckets(index, idxDir, count, aliases).buckets, aliases, (key) => synonyms.get(key));
+  // Round 356: the six figures of every page, read as its sheet is, for the positions' table.
+  let tally = new PositionsTally();
+  writeProducts(shownIndex, idxDir, indexText, (count) => { tally = new PositionsTally(); return sheetBuckets(index, idxDir, count, aliases, tally).buckets; }, aliases, (key) => synonyms.get(key), () => {
+    const t = tally.table();
+    console.log(t ? `  the six figures' places: ${t.climates} species with a habitat climate (${FIGURES.map((f) => `${f} ${t.of[f].n}`).join(', ')})` : '  the six figures\' places: no species with a habitat climate, so no table');
+    return t;
+  });
   // A dossier under a synonym is a page the backbone would not put its records under: a rebuild follows it to
   // the accepted species. A doubtful name has nothing to follow to (the backbone holds it as doubtful, with no
   // accepted name in its place), so the page stays under it and says so; listed for information, not for rebuilding.

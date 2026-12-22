@@ -14,12 +14,14 @@
  *     (homonyms), the accepted one is the parent, as a formula on an entry Kew accepts names its parents as Kew does, and
  *     the page says how many other names the words carry (`others`).
  *
+ *   - the subspecies and varieties Kew accepts under the entry (round 356; `infra`), by Kew's own parent id.
+ *
  * The step streams Kew's file (twice, or three times where a parent's row is a synonym), with `lines` giving its lines
  * each time; it holds only the rows it needs. The walk runs it after deriving the pages (`--walk … --bulk bulk`), and
  * `--fill kew-published --bulk bulk` runs it alone. A second run changes nothing.
  */
 import type { DossierStore } from './corpus-run';
-import type { Elsewhere, Parents } from './schema';
+import type { Dossier, Elsewhere, Parents } from './schema';
 import type { PageId } from '../core/page-id';
 import { wcvpRow } from './bulk';
 
@@ -28,20 +30,17 @@ export type KewRowLite = { id: string; name: string; genus: string; status: stri
 
 const lite = (r: Record<string, string>): KewRowLite => ({ id: r.plant_name_id ?? '', name: r.taxon_name ?? '', genus: r.genus ?? '', status: r.taxon_status ?? '', accepted: r.accepted_plant_name_id ?? '', place: r.place_of_publication ?? '', volPage: r.volume_and_page ?? '', year: r.first_published ?? '', formula: r.hybrid_formula ?? '' });
 
-/** Kew's file read once, keeping the rows `keep` takes. */
-async function scan(lines: Lines, keep: (id: string, name: string) => boolean): Promise<KewRowLite[]> {
-  const out: KewRowLite[] = [];
+/** Kew's file read once, each row `keep` takes given to `take` (round 356: with the row's parent, its status and its rank). */
+async function scan(lines: Lines, keep: (id: string, name: string, more: { parent: string; status: string; rank: string }) => boolean, take: (r: Record<string, string>) => void): Promise<void> {
   let h: string[] | null = null;
-  let iId = 0, iName = 0;
+  let iId = 0, iName = 0, iParent = 0, iStatus = 0, iRank = 0;
   for await (const line of lines()) {
-    if (!h) { h = line.replace(/^﻿/, '').split('|'); iId = h.indexOf('plant_name_id'); iName = h.indexOf('taxon_name'); continue; }
+    if (!h) { h = line.replace(/^\uFEFF/, '').split('|'); [iId, iName, iParent, iStatus, iRank] = ['plant_name_id', 'taxon_name', 'parent_plant_name_id', 'taxon_status', 'infraspecific_rank'].map((k) => h!.indexOf(k)); continue; }
     if (!line) continue;
-    // The two fields read before the row is split whole: a row not wanted costs one split.
+    // The fields read before the row is split whole: a row not wanted costs one split.
     const c = line.split('|');
-    if (!keep(c[iId] ?? '', c[iName] ?? '')) continue;
-    out.push(lite(wcvpRow(h, line)));
+    if (keep(c[iId] ?? '', c[iName] ?? '', { parent: c[iParent] ?? '', status: c[iStatus] ?? '', rank: c[iRank] ?? '' })) take(wcvpRow(h, line));
   }
-  return out;
 }
 
 /**
@@ -96,8 +95,9 @@ export function parentOf(name: string, rows: readonly KewRowLite[], pageOfEntry:
   return { name, ...(row ? { row: row.id } : {}), entry, ...(page ? { page } : {}) };
 }
 
-export type KewPublishedPage = { key: string; name: { scientific: string; kew?: { entry?: string } }; elsewhere?: Elsewhere; parents?: Parents };
-export interface KewPublishedCounts { read: number; entries: number; changed: number; published: number; hybrids: number; parents: number; linked: number; unlinked: number; unmatched: number; lines: string[] }
+export type KewPublishedPage = { key: string; name: { scientific: string; kew?: { entry?: string } }; elsewhere?: Elsewhere; parents?: Parents; infra?: Infra };
+type Infra = Dossier['infra'];
+export interface KewPublishedCounts { infraPages: number; infra: number; read: number; entries: number; changed: number; published: number; hybrids: number; parents: number; linked: number; unlinked: number; unmatched: number; lines: string[] }
 
 /** The Kew entry a page is read by: its own id, else the entry stored for it (as `entryOfPage` in cultigen-fill.ts). */
 export const entryOf = (d: Pick<KewPublishedPage, 'key' | 'name'>): string | undefined => (/^k\d+$/.test(d.key) ? d.key.slice(1) : d.name.kew?.entry || undefined);
@@ -107,7 +107,7 @@ export const entryOf = (d: Pick<KewPublishedPage, 'key' | 'name'>): string | und
  * gives the page of a Kew entry across the whole reference, `file` the day of Kew's file.
  */
 export async function fillKewPublished(store: DossierStore, lines: Lines, pageOfEntry: (entry: string) => PageId | undefined, file: string | undefined, files: readonly string[] = store.files()): Promise<KewPublishedCounts> {
-  const c: KewPublishedCounts = { read: 0, entries: 0, changed: 0, published: 0, hybrids: 0, parents: 0, linked: 0, unlinked: 0, unmatched: 0, lines: [] };
+  const c: KewPublishedCounts = { infraPages: 0, infra: 0, read: 0, entries: 0, changed: 0, published: 0, hybrids: 0, parents: 0, linked: 0, unlinked: 0, unmatched: 0, lines: [] };
   const want = new Map<string, string[]>();
   for (const f of files) {
     let d: KewPublishedPage;
@@ -117,16 +117,28 @@ export async function fillKewPublished(store: DossierStore, lines: Lines, pageOf
     if (e) want.set(e, [...(want.get(e) ?? []), f]);
   }
   c.entries = want.size;
-  const rows = new Map((await scan(lines, (id) => want.has(id))).map((r) => [r.id, r]));
+  const rows = new Map<string, KewRowLite>();
+  // Round 356: in the same reading, the subspecies and varieties Kew accepts under each entry (rule 3: Kew's own parent id).
+  const infra = new Map<string, NonNullable<Infra>['of']>();
+  const isInfra = (parent: string, status: string, rank: string) => status === 'Accepted' && (rank === 'subsp.' || rank === 'var.') && want.has(parent);
+  await scan(lines, (id, _name, m) => want.has(id) || isInfra(m.parent, m.status, m.rank), (r) => {
+    if (want.has(r.plant_name_id)) rows.set(r.plant_name_id, lite(r));
+    const parent = r.parent_plant_name_id ?? '';
+    if (!isInfra(parent, r.taxon_status ?? '', r.infraspecific_rank ?? '')) return;
+    const authors = (r.taxon_authors ?? '').trim(), area = (r.geographic_area ?? '').trim();
+    infra.set(parent, [...(infra.get(parent) ?? []), { row: r.plant_name_id, name: r.taxon_name, ...(authors ? { authors } : {}), ...(area ? { area } : {}) }]);
+  });
+  for (const of of infra.values()) of.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
   // The parents' words, for the second reading of the file.
   const names = new Set<string>();
   for (const r of rows.values()) if (r.formula) for (const p of formulaParts(r.formula)) { const n = partName(p, r.genus); if (!n.why) names.add(n.name); }
-  const named = names.size ? await scan(lines, (_id, name) => names.has(name)) : [];
+  const named: KewRowLite[] = [];
+  if (names.size) await scan(lines, (_id, name) => names.has(name), (r) => { named.push(lite(r)); });
   for (const [entry, fs] of want) {
     const r = rows.get(entry);
     for (const f of fs) {
       const d = store.read<KewPublishedPage>(f);
-      const before = JSON.stringify([d.elsewhere?.published ?? null, d.parents ?? null]);
+      const before = JSON.stringify([d.elsewhere?.published ?? null, d.parents ?? null, d.infra ?? null]);
       // The citation: kept with the BHL answer asked for exactly it, which goes when the citation changes.
       if (r?.place.trim()) {
         const was = d.elsewhere?.published;
@@ -143,7 +155,9 @@ export async function fillKewPublished(store: DossierStore, lines: Lines, pageOf
         c.hybrids++;
         for (const p of of) { c.parents++; if (p.page) c.linked++; else if (p.entry) c.unlinked++; else { c.unmatched++; c.lines.push(`${d.name.scientific} [${d.key}]: parent “${p.name}” of “${r.formula}”: ${p.why}`); } }
       } else if (r && d.parents) delete d.parents;
-      if (JSON.stringify([d.elsewhere?.published ?? null, d.parents ?? null]) !== before) { c.changed++; store.write(f, d); }
+      const under = infra.get(entry);
+      if (under) { d.infra = { ...(file ? { file } : {}), of: under }; c.infraPages++; c.infra += under.length; } else if (r && d.infra) delete d.infra;
+      if (JSON.stringify([d.elsewhere?.published ?? null, d.parents ?? null, d.infra ?? null]) !== before) { c.changed++; store.write(f, d); }
     }
   }
   return c;
@@ -151,5 +165,5 @@ export async function fillKewPublished(store: DossierStore, lines: Lines, pageOf
 
 /** The step's last line (rule 6). */
 export function kewPublishedLine(c: KewPublishedCounts, file: string | undefined): string {
-  return `  Kew's file of ${file ?? 'a day not known'}: ${c.read} pages read, ${c.entries} Kew entries; ${c.published} pages say where their name was published; ${c.hybrids} hybrids list ${c.parents} parents as Kew states them: ${c.linked} linked to their pages here, ${c.unlinked} Kew entries with no page here, ${c.unmatched} not matched (said why); ${c.changed} pages written${c.lines.length ? `:\n${c.lines.slice(0, 100).map((l) => `    ${l}`).join('\n')}${c.lines.length > 100 ? `\n    … ${c.lines.length - 100} more` : ''}` : '.'}`;
+  return `  Kew's file of ${file ?? 'a day not known'}: ${c.read} pages read, ${c.entries} Kew entries; ${c.published} pages say where their name was published; ${c.hybrids} hybrids list ${c.parents} parents as Kew states them: ${c.linked} linked to their pages here, ${c.unlinked} Kew entries with no page here, ${c.unmatched} not matched (said why); ${c.infraPages} pages list ${c.infra} subspecies and varieties Kew accepts; ${c.changed} pages written${c.lines.length ? `:\n${c.lines.slice(0, 100).map((l) => `    ${l}`).join('\n')}${c.lines.length > 100 ? `\n    … ${c.lines.length - 100} more` : ''}` : '.'}`;
 }

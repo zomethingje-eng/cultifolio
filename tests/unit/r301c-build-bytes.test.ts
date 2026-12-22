@@ -8,6 +8,8 @@
  * The bytes compared are tests/unit/fixtures/r301c-built.json, written by this file at a92ef4f3 (round 297's interface,
  * round 301's base, before the hook) with R301C_WRITE=1; there the `ground` option is unknown and ignored. Also: the
  * fill is handed the climate's own cells, as many as the page's climate says, and the flags each record carries.
+ * Round 356 added one field to a built page, where each record read went (`occurrences.funnel`): it is taken out before the
+ * bytes are compared, and held to be there, and the same with the fill off and on.
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -80,8 +82,9 @@ describe('r301c: the fill off, the same bytes as before the hook; the fill on, t
     const before = JSON.parse(readFileSync(FIXTURE, 'utf8')) as typeof off;
     // Both pages read an ok climate, so the hook's branch ran.
     for (const s of [off.gbif, off.kew]) expect((JSON.parse(s) as Dossier).climate.status).toBe('ok');
-    expect(off).toEqual(before);
-    expect(on).toEqual(before);
+    const less = (x: typeof off) => Object.fromEntries(Object.entries(x).map(([k, s]) => { const m = /"funnel":\{[^{}]*\},/g; expect(s.match(m), k).toHaveLength(1); return [k, s.replace(m, '')]; }));
+    expect(less(off)).toEqual(before);
+    expect(on).toEqual(off);
     if (process.env.R301C_WRITE) return; // at a92ef4f3 the hook is not there to hand anything over
     // The fill is handed the cells the climate rests on, and each record's flags.
     expect(got.map((g) => g.page)).toEqual(['g1', 'k2609490']);
