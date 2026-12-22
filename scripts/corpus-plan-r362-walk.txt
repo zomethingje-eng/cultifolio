@@ -1,0 +1,23 @@
+# Round 362: the pass over every live page from GBIF's new file (10.15468/dl.cjxdbm; docs/REVIEW-ROUND-362.md):
+#   node scripts\corpus-step.mjs --plan scripts\corpus-plan-r362-walk.txt
+# Before it: round 362 on main and deployed; the new file, its photographs (10.15468/dl.ptkw6s) and its notes in bulk/ in
+# place of the old ones; that day's daily run done. It is not the daily run and grows nothing. Begin it early in a UTC day.
+# A walk stopped is run again with the same command after that day's daily run, and carries on where it stopped (walk.json).
+# It asks GBIF's search for the pages the file leaves to it, and NASA POWER for a typical spot not read before.
+# `stop` after the walk: the owner reads what moved before anything is indexed or uploaded.
+backup
+dossier --list-walk --again
+dossier --walk --offline --offline-ask=power,gbif --grid climate --bulk bulk
+stop The owner reads the walk's report beside the trial of 500 pages (docs/REVIEW-ROUND-362.md): climates gained and lost, typical spots moved, the photographs kept, drops.txt if one was written. Nothing is uploaded until the owner's yes.
+expect let L /climates: [\d,]+ gained, ([\d,]+) lost/
+expect L <= 150
+expect no /COULD NOT BE READ/
+dossier --list-offline
+dossier --index
+dossier --check-ranges
+review Read drops.txt (each line expected, or stop), rebuild-offline.txt (no page should wait on NASA POWER or GBIF), the change check's lines and the index's count.
+expect let I /index: ([\d,]+) species/
+expect I >= 73372
+img --asked-once --served-only --hours 3
+upload
+live-check

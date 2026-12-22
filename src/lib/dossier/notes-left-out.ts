@@ -22,12 +22,12 @@ import type { GbifOccurrence } from './sources/gbif';
  * The file every build reads, as made once (round 349): its sha256, its records, the day it was made and the downloads it
  * read. The corpus script refuses a file whose sha256 is not this one, and /about/how cites these.
  */
-export const NOTES_FILE_SHA256 = '1780b6656f731ad02cb77fffab0923467436395905b2c03f3a668890928c4fc0';
-export const NOTES_FILE_RECORDS = 164990;
-export const NOTES_FILE_DAY = '20 December 2026';
-export const NOTES_DOWNLOADS = ['10.15468/dl.hbdw64', '10.15468/dl.kxksma'] as const;
+export const NOTES_FILE_SHA256 = '208e92489c5fdef5e8e64bb8aebbb48af37a5ee3035c73704b064a255c7fc619';
+export const NOTES_FILE_RECORDS = 174251;
+export const NOTES_FILE_DAY = '22 December 2026';
+export const NOTES_DOWNLOADS = ['10.15468/dl.cjxdbm', '10.15468/dl.kxksma'] as const;
 /** The download the file was read over whole (its key, as bulk/download.json names it): a build from it without the file refuses. */
-export const NOTES_DOWNLOAD_KEY = '0038605-260928105237408';
+export const NOTES_DOWNLOAD_KEY = '0011963-261214114630708';
 
 /** The file's first line. */
 export const NOTES_FORMAT = '# notes-left-out 1';

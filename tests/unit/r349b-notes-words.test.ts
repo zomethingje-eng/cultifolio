@@ -59,7 +59,7 @@ describe('r349b 3: the constants are the file\'s', () => {
     expect(NOTES_FILE_SHA256).toMatch(/^[0-9a-f]{64}$/);
     expect(NOTES_FILE_RECORDS).toBeGreaterThan(100_000);
     expect(NOTES_FILE_DAY).toMatch(/^\d{1,2} [A-Z][a-z]+ 2026$/);
-    expect(NOTES_DOWNLOADS).toEqual(['10.15468/dl.hbdw64', '10.15468/dl.kxksma']);
+    expect(NOTES_DOWNLOADS).toEqual(['10.15468/dl.cjxdbm', '10.15468/dl.kxksma']);
   });
 });
 
