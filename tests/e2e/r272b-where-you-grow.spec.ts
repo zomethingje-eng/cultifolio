@@ -11,7 +11,8 @@
  *    picking one shows it with no form.
  * 4. Escape closes the sheet with nothing saved, and focus returns to the link that opened it.
  * 5. Outdoors: a place found by name is the location; the comparison is Outdoors; Undo takes the location back.
- * 6. The species page's compare row (round 269's) opens the sheet at its first view, rather than going to Cultivation.
+ * 6. "Set it beside where you grow" (round 359, in place of round 269's compare row, which opened the sheet at its first
+ *    view) opens it at the kind chosen, rather than going to Cultivation.
  *
  * On da54ee79 (main 7a858a9c for test 6, whose row came with round 269): every test FAILED (the links went to /places, where a space is made with a name, a kind and a parent,
  * and nothing led back to the plant).
@@ -79,12 +80,12 @@ test.describe('r272b 1, the phone with its sections closed', () => {
     await expect(page).toHaveURL(new RegExp(`${SLUG}$`));
     await expect(s.locator('h2')).toHaveText('A windowsill');
     await expect(page.locator('#where-save')).toBeDisabled();
-    await expect(page.locator('#where-foot')).toHaveText('Saved as a space named “Windowsill”. Rename it under My plants › Spaces.');
-    await expect(s).toContainText('A figure you leave empty is left out of the comparison, and nothing is assumed in its place.');
-    await page.locator('#where-ppfd').fill('120');
-    await expect(page.locator('#where-save')).toBeDisabled(); // half the light pair is not enough
+    await expect(page.locator('#where-foot')).toHaveText('Saved as a space named “Windowsill”, on this device. Rename it under My plants › Spaces.');
+    await expect(s).toContainText('A figure you leave empty is left out of the comparison. Nothing is assumed in its place.');
+    await page.locator('#where-hours').fill('10');
+    await expect(page.locator('#where-save')).toBeDisabled(); // the hours alone are not enough (a reading alone is, since round 359)
+    await page.locator('#where-hours').fill('');
     await page.locator('#where-temp').fill('8');
-    await page.locator('#where-ppfd').fill('');
     await page.locator('#where-save').click();
     await expect(s).toBeHidden();
     await expect(page.locator('details[data-fold="s-climate"]')).toHaveAttribute('open', '');
@@ -172,13 +173,13 @@ test('r272b 5: Outdoors, a place found by name; Undo takes the location back', a
   await expect(page.locator('#growing-outdoors .pwho')).toHaveText('No location set on this device');
 });
 
-test('r272b 6: "Compare with where you grow" opens the sheet at its first view, and the page stays where it is', async ({ page }) => {
+test('r272b 6: a choice of "Set it beside where you grow" opens the sheet at its kind, and the page stays where it is', async ({ page }) => {
   await page.goto(SLUG); await ready(page);
   await addLink(page, 'gp-add-ws'); // Growing it is drawn, so the sheet's host is mounted
-  await page.locator('#compare-row .cmpmain').click();
+  await page.locator('#set-beside [data-kind=windowsill]').click();
   const s = sheet(page);
   await expect(s).toBeVisible();
-  await expect(s.locator('#where-kinds .row[data-kind=outdoors]')).toBeVisible();
+  await expect(s.locator('h2')).toHaveText('A windowsill');
   expect(new URL(page.url()).hash).toBe(''); // not sent to #s-cultivation
   await page.keyboard.press('Escape');
   await expect(s).toBeHidden();

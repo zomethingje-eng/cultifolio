@@ -15,7 +15,8 @@
   import { myMonthsShift } from '$climate/my-months';
   import UnitSwitch from '$lib/ui/ref/UnitSwitch.svelte';
   import HabitatLine from '$lib/ui/ref/HabitatLine.svelte';
-  import CompareRow from '$lib/ui/ref/CompareRow.svelte';
+  import { besideHabitat, coldBeside } from '$core/beside';
+  import SetBeside from '$lib/ui/ref/SetBeside.svelte';
   import { sixPropsOf } from '$lib/ui/ref/six-props';
   // Round 311 (the owner's D52): the tiles' line (their sources and span of days read) and the growers' tiles' source line.
   import { sourceLineOf, sourceLineText } from '$lib/ui/ref/source-line';
@@ -703,8 +704,8 @@
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   // The numbers a grower reads first, each with the month it belongs to.
   /**
-   * The grower's places against this habitat's cold floor: the first place with a floor set, its floor beside the
-   * habitat's, and the difference; or, with places but no floor, the way to set one (round fifty, 3). Only once the
+   * The grower's places beside this habitat's coldest nights: the first place with a floor set, its figure beside the
+   * habitat's of the same kind, and the difference; or, with places but no floor, the way to set one (round fifty, 3). Only once the
    * collection is open, and only when the page has a floor to compare with.
    */
   const placeLine = $derived.by(() => {
@@ -719,19 +720,14 @@
     if (!withFloor) {
       const grown = mine.find((a) => a.status === 'growing' && a.locationId);
       const p = (grown && places.find((l) => l.id === grown.locationId)) ?? null;
-      const whose = "this habitat's cold floor";
       // Said only to a grower who grows this species in a space: "None of your spaces has a floor set" stood on every page
       // with a climate, for a reader of the reference who may have no space at all (round eighty-four; A13).
-      return p ? { text: `Your ${p.name}, where you grow it, has no "coldest it gets" set. Set it to see how it compares with ${whose}.`, short: `Your ${p.name}: no "coldest it gets" set`, href: `/places/${p.id}`, under: false } : null;
+      return p ? { text: `Your ${p.name}, where you grow it, has no "coldest it gets" set. Set it to see it beside this habitat's.`, href: `/places/${p.id}`, under: false } : null;
     }
-    const diff = withFloor.c.floorC! - floorC;
-    // A difference in the reader's degrees, never through temp() (which adds 32 for °F: a 2 °C gap read as 35.6 °F), and
-    // the figure itself, not "about the same" (round fifty-nine): the same only when it shows as nothing.
-    const gap = deltaT(Math.abs(diff), u, 1);
-    const by = Number(gap.split(/\s/)[0]) === 0 ? 'the same as' : `${gap} ${diff < 0 ? 'under' : 'over'}`;
-    const ref = `this habitat's cold floor, ${temp(floorC, u, 1)} (one night in a hundred colder, NASA POWER)`;
-    // Round 265 (item 2): `short`, the same comparison and figures for the compare row's one line.
-    return { text: `Your ${withFloor.l.name}: ${withFloor.c.floorHeld ? 'held at' : 'coldest it gets'} ${temp(withFloor.c.floorC!, u, 1)}, ${by} ${ref}.`, short: `Your ${withFloor.l.name}: ${by} the habitat's cold floor`, href: `/places/${withFloor.l.id}`, under: diff < 0 && Number(gap.split(/\s/)[0]) !== 0 };
+    // Round 359: the same sentence as the box at the top of the page and a plant's own page give, with the same figure of the
+    // habitat's (`$core/beside`); until then this line set the space beside the cold floor, and the two said two differences.
+    const said = coldBeside({ name: withFloor.l.name, yours: withFloor.c, habitat: besideHabitat(okClimate()), units: u });
+    return said ? { text: said.text, href: `/places/${withFloor.l.id}`, under: / cooler than /.test(said.text) } : null;
   });
   // What the distribution source said when no native region is listed: its own answer, never "did not answer" for an
   // answer (round fifty-nine; the round forty-one review, 2: an answer listing only introduced or extinct regions, or a
@@ -1042,7 +1038,7 @@
     {#if glance}
       <!-- Round 265 (UX-3's round 109, item 2): one row under the units switch, every width, to Cultivation. Round 269 (UX-5 4.1,
            point 5): its own component, and on a phone before the brief (board 27). -->
-      <div class="cmpw"><CompareRow growing={growingN} plantsHref="/plants?q={encodeURIComponent(d.name.scientific)}" place={placeLine?.short ?? null} /></div>
+      <div class="cmpw"><SetBeside climate={okClimate()} units={u} slug={d.slug} plants={mine} growing={growingN} plantsHref="/plants?q={encodeURIComponent(d.name.scientific)}" /></div>
     {/if}
   {/if}
   <!-- Round 270 (UX-5 4.3): the desktop's index of the sections, each row a link with its one fact at the right (indexFacts
@@ -1754,7 +1750,7 @@
   .leadmap .short { display: none; }
   @media (max-width: 700px) {
     .leadmap { margin: 0 calc(50% - 50vw); }
-    .lmbox { border-radius: 0; aspect-ratio: auto; height: clamp(200px, 30.8vh, 300px); }
+    .lmbox { border-radius: 0; aspect-ratio: auto; height: 200px; }
     .leadmap .lmcap { padding: 0 16px; }
     .leadmap .long { display: none; }
     .leadmap .short { display: inline; }
@@ -1896,8 +1892,8 @@
   @media (max-width: 700px) {
     .top { margin-top: 0; }
     .hero.photo:not(.failed), .hero.failed { margin: 0 calc(50% - 50vw); }
-    /* A whole number of px, so what is under it starts on a whole pixel (round eighty-seven's predeploy: Firefox measures a box's corners in single precision). */
-    .phbox { aspect-ratio: auto; height: clamp(200px, 30.8vh, 300px); height: round(clamp(200px, 30.8vh, 300px), 1px); border-radius: 0; }
+    /* Round 358 (Design's screen 04): 200 px, so the first figures come sooner; 30.8% of the screen's height until then. */
+    .phbox { aspect-ratio: auto; height: 200px; border-radius: 0; }
     .hero.photo:not(.failed) .cred, .hero.photo.failed .credkept { padding: 0 16px; margin-top: 6px; }
     .phpill { right: 10px; bottom: 10px; }
     .idcard { margin-top: 8px; } /* round 269: 12 px, and the name's 4 px under it, until the identity line */

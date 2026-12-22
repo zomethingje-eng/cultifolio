@@ -20,6 +20,8 @@
  * On da54ee79 (before round 269): the chip wrapped the trail to two lines and moved "Add another" and everything under it
  * 34 px down, about 0.6 s after the page; this FAILED (`.top .acts .btn.pri` moved). Neither
  * line existed; r269b 2 FAILED.
+ *
+ * Round 359: the compare row these positions watched is now "Set it beside where you grow" (`#set-beside`), in its place.
  */
 import { test, expect, type Page } from '@playwright/test';
 import { positionsFromStart, positionMoves } from './helpers/positions';
@@ -58,7 +60,7 @@ test('r269b 1: the trail holds one line and nothing under it moves when the coll
       return req;
     };
   });
-  const SELS = ['article.species', '.spcrumb', '.lead .acts .btn.pri', '#compare-row', '#s-summary'];
+  const SELS = ['article.species', '.spcrumb', '.lead .acts .btn.pri', '#set-beside', '#s-summary'];
   await positionsFromStart(page, SELS);
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   const trailH = await page.locator('.spcrumb').evaluate((e) => Math.round(e.getBoundingClientRect().height));

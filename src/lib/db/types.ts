@@ -389,6 +389,8 @@ export interface Location {
   floorC?: number | null;
   /** True when `floorC` is held by a heater: outside reaching it is the heater's job, not the plants'. Inherited with the floor. */
   floorHeld?: boolean | null;
+  /** True when `floorC` is the room's temperature at night, no thermometer standing at the plant (round 359): every line that shows it says "room at night". Unset, as on every space saved before, means the coldest at the plant. Inherited with the floor; a heater's set-point (`floorHeld`) is said first. */
+  floorRoom?: boolean | null;
   /** Light at plant level, µmol/m²/s, and hours per day, when known. */
   ppfd?: number | null;
   lightHours?: number | null;

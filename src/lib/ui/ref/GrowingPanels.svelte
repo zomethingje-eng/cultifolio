@@ -86,8 +86,8 @@
   /** Which plant of this species a space holds, for its muted line: "where your 2025-0003 is kept". */
   const keptHere = (x: SpaceIn) => growing.find((a) => a.locationId && collection.placeOf(a.locationId) === x.l.id) ?? null;
   const pathName = (x: SpaceIn) => collection.locationPath(x.l.id).map((l) => l.name).join(' › ');
-  const ghLines = $derived(gh?.c.floorC != null ? greenhouseLines({ heldC: gh.c.floorC, held: gh.c.floorHeld, floorC, habitat: months, temp: fmtT, dtemp: fmtD }) : []);
-  const wsLines = $derived(ws ? windowsillLines({ ppfd: ws.c.ppfd, hours: ws.c.lightHours, nightC: ws.c.floorC, habitat: months, temp: fmtT, dtemp: fmtD }) : []);
+  const ghLines = $derived(gh?.c.floorC != null ? greenhouseLines({ heldC: gh.c.floorC, held: gh.c.floorHeld, room: gh.c.floorRoom, floorC, habitat: months, temp: fmtT, dtemp: fmtD }) : []);
+  const wsLines = $derived(ws ? windowsillLines({ ppfd: ws.c.ppfd, hours: ws.c.lightHours, nightC: ws.c.floorC, room: ws.c.floorRoom, habitat: months, temp: fmtT, dtemp: fmtD }) : []);
   const ltLines = $derived(lt ? lightsLines({ ppfd: lt.c.ppfd, hours: lt.c.lightHours, habitat: months, days, temp: fmtT, dtemp: fmtD }) : []);
   const table = $derived(lampTable(months));
   const mark = $derived(table && lt ? lampCell(table, lt.c.ppfd, lt.c.lightHours) : null);
@@ -99,7 +99,7 @@
   // The host of "Where you grow" for the whole page (lens-bus): the sheet's chunk is loaded on the first ask.
   $effect(() => { whereBus.host = true; return () => { whereBus.host = false; }; });
   // Each ask answered once, by whichever panels are on the page (`asked`, kept across pages).
-  $effect(() => { const n = whereBus.n; if (n === asked.n) return; asked.n = n; void import('$lib/ui/where/open.svelte').then((m) => m.show(whereBus.kind)); });
+  $effect(() => { const n = whereBus.n; if (n === asked.n) return; asked.n = n; void import('$lib/ui/where/open.svelte').then((m) => m.show(whereBus.kind, whereBus.box)); });
   const editHref = (id: string, slug: string) => `/places/${id}?edit=1&back=${encodeURIComponent(`/species/${slug}#year-panel`)}`;
 
   // The windowsill's one figure, set here: written to the space as its page writes it (°C as stored).
@@ -112,7 +112,7 @@
     const c = units === 'us' ? fToC(v) : v;
     if (c < -50 || c > 50) { coldMsg = `${units === 'us' ? '−58 to 122\u00a0°F' : '−50 to 50\u00a0°C'} is the range a coldest night can be.`; return; }
     try {
-      await collection.put('location', ws.l.id, { floorC: units === 'us' ? +c.toFixed(2) : v });
+      await collection.put('location', ws.l.id, { floorC: units === 'us' ? +c.toFixed(2) : v, ...(ws.l.floorRoom ? { floorRoom: false } : {}) }); // the coldest at the plant, not the room's (round 359)
       coldMsg = '';
       coldIn = '';
     } catch (e) {

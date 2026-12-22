@@ -76,6 +76,7 @@
   // Round eighty-seven, F4: the plant's parents and offspring, the plant chosen as a cross's pollen parent or a graft's parts.
   import Lineage from '$lib/ui/grow/Lineage.svelte';
   import PlantRef from '$lib/ui/grow/PlantRef.svelte';
+  import { besideHabitat, coldBeside } from '$core/beside';
   import AddedPayoff from '$lib/ui/grow/AddedPayoff.svelte';
   import CompareCard from '$lib/ui/grow/CompareCard.svelte';
   import { PAGE_IN_DEMO } from '$lib/db/demo';
@@ -481,9 +482,10 @@
   /** The payoff card after the add form's save of this one plant (round 107): put away by Close or by leaving. */
   let payoffClosed = $state(false);
   const showPayoff = $derived(page.state.added === true && !payoffClosed);
-  const payoffHabitat = $derived(habitat ? { coldFloor: habitat.ex ? { minP01: habitat.ex.minP01, years: habitat.ex.years } : null, coldMonth: { tmin: habitat.night.v, month: habitat.night.at }, sky: habitat.dli ? { lo: habitat.dli.lo, hi: habitat.dli.hi } : null } : null);
+  /** The habitat's side of every comparison on this page, as the species page reads it (round 359). */
+  const beside = $derived(dossier?.climate.status === 'ok' ? besideHabitat(dossier.climate) : null);
   const payoffState = $derived(ref === 'loading' ? 'loading' : ref === 'unreachable' ? 'unreachable' : ref === 'none' || !dossier ? 'none' : dossier.climate.status !== 'ok' ? 'noclimate' : 'ok');
-  const hereDli = $derived(cond?.ppfd != null ? (cond.ppfd * (cond.lightHours ?? 12) * 3600) / 1e6 : null);
+  const hereDli = $derived(cond?.ppfd != null ? cond.lightHours != null ? (cond.ppfd * cond.lightHours * 3600) / 1e6 : null : null);
   const r0 = (x: number) => x.toFixed(0);
   // Side by side, no verdict: a regional radiation figure and a climate percentile are facts about the
   // places the species is recorded, not measured tolerances of this plant. The comparison is shown; the judgement is the grower's.
@@ -493,18 +495,24 @@
     if (!habitat?.dli) return null;
     const d = habitat.dli;
     const sky = `open sky over the habitat ${r0(d.lo)}–${r0(d.hi)}\u00a0mol/m²/day across the year (median year${d.lo10 != null && d.hi90 != null ? `; across the range, ${habitat.cells} grid cells, ${r0(d.lo10)} to ${r0(d.hi90)}` : ''}; CHELSA)`;
-    if (hereDli == null) return { here: null, text: `${sky}; no light figure for this space` };
-    // Hours not set are taken as 12 and said so: "from this place's settings" claimed a figure the grower never gave (round fifty-nine).
-    return { here: hereDli, text: `${r0(hereDli)}\u00a0mol/m²/day here, from this space's light${cond?.lightHours == null ? ' and 12 hours assumed (no hours set)' : ` over ${cond.lightHours} hours`}; ${sky}` };
+    // Round 359: a reading with no hours is shown as the reading. It was taken as 12 hours of it, and said so.
+    if (hereDli == null) return { here: null, text: cond?.ppfd != null ? `${cond.ppfd}\u00a0µmol/m²/s here when it was read, and no hours of light set, so no figure for the day; ${sky}` : `${sky}; no light figure for this space` };
+    return { here: hereDli, text: `${r0(hereDli)}\u00a0mol/m²/day here, from this space's light${` over ${cond!.lightHours} hours`}; ${sky}` };
   });
+  /**
+   * Round 359: the sentence is `$core/beside`'s, the species page's own, and the habitat's two figures it chooses from
+   * follow with their sources. The space's coldest was set beside the coldest month's nights and the cold floor.
+   */
   const coldCompare = $derived.by(() => {
-    if (!habitat) return null;
+    if (!habitat || !beside) return null;
     const n = habitat.night;
-    const night = `coldest month's mean nightly low at the habitat ${temp(n.v, u, 1)} in ${n.at} (median year; across the range, ${habitat.cells} grid cells, ${tempN(n.lo, u)} to ${tempN(n.hi, u)}; CHELSA)`;
-    // With no extremes, say why, as the species page and compare do: a refusal or a skip is not an absence (round eighteen, 8).
-    const p01 = habitat.ex ? `; 1st-percentile night over ${habitat.ex.years} years at a typical spot in the range ${temp(habitat.ex.minP01, u, 1)} (NASA POWER)` : habitat.exStatus === 'refused' ? '; the daily extremes were not checked (NASA POWER did not answer when the species page was built)' : habitat.exStatus === 'skipped' ? '; the daily extremes were not asked for when the species page was built' : habitat.exStatus === 'sea' ? '; the daily extremes were read at a weather cell that is mostly sea and are not used, so no floor is read (the species page says what that cell gave)' : habitat.exStatus === 'lapse' ? `; ${extremesWhyShort('lapse', habitat.setAside, u)}, so no floor is read` : habitat.exStatus === 'coarse' ? `; ${extremesWhyShort('coarse', null, u)}` : ''; // the cause that applied (round eighty-four; D1)
-    if (cond?.floorC == null) return { here: null, text: `${night}${p01}; the coldest this space gets is not set` };
-    return { here: cond.floorC, text: `this space is ${cond.floorHeld ? 'held at' : 'set to bottom out at'} ${temp(cond.floorC, u, 1)}; ${night}${p01}` };
+    const night = ` The average nightly low in its habitat's coldest month (${n.at}) is ${temp(n.v, u, 1)}: the median year; across the range, ${habitat.cells} grid cells, ${tempN(n.lo, u)} to ${tempN(n.hi, u)}; CHELSA.`;
+    // With no yearly lows, say why, as the species page and compare do: a refusal or a skip is not an absence (round eighteen, 8).
+    const why = habitat.exStatus === 'refused' ? 'the daily extremes were not checked (NASA POWER did not answer when the species page was built)' : habitat.exStatus === 'skipped' ? 'the daily extremes were not asked for when the species page was built' : habitat.exStatus === 'sea' ? 'the daily extremes were read at a weather cell that is mostly sea and are not used (the species page says what that cell gave)' : habitat.exStatus === 'lapse' ? extremesWhyShort('lapse', habitat.setAside, u) : habitat.exStatus === 'coarse' ? extremesWhyShort('coarse', null, u) : habitat.ex ? "the species page's record does not hold them yet" : ''; // the cause that applied (round eighty-four; D1)
+    const year = beside.yearLowC != null ? ` The average coldest night of the year where it grows wild is ${temp(beside.yearLowC, u, 1)}, over ${beside.years} years at a typical spot in the range (NASA POWER).` : why ? ` No yearly lows: ${why}.` : '';
+    const line = cond ? coldBeside({ name: collection.location(collection.placeOf(a?.locationId ?? '') ?? '')?.name ?? 'space', yours: cond, habitat: beside, units: u, on: 'plant' }) : null;
+    if (!line) return { here: null, text: `${year}${night} The coldest this space gets is not set.`.trim() };
+    return { here: cond!.floorC, text: `${line.text}${year}${night}` };
   });
   // The habitat rain season as a figure: the rain rule's reading in habitat months and shifted to this place's hemisphere. No verdict.
   const season = $derived.by(() => {
@@ -1544,7 +1552,7 @@
   <!-- "On <space>, against its habitat" (round 130; MYPLANTS 31, item 5): the lens for this plant's space, open, under its
        figures; the fold of rounds fifty-eight to 129 is its "how", with every figure and source it held. -->
   {#if a.locationId && collection.placeOf(a.locationId) && cond && dossier?.climate.status === 'ok'}
-    <CompareCard months={dossier.climate.months} floorC={dossier.climate.extremes?.minP01 ?? null} lat={dossier.climate.at?.lat ?? null} space={{ id: collection.placeOf(a.locationId)!, name: collection.location(collection.placeOf(a.locationId)!)?.name ?? collection.locationName(a.locationId), kinds: spaceKinds, lampAt: spaceLampAt, floorC: cond.floorC, floorHeld: cond.floorHeld, ppfd: cond.ppfd, lightHours: cond.lightHours }} units={u} speciesHref={speciesHref} />
+    <CompareCard months={dossier.climate.months} habitat={beside!} lat={dossier.climate.at?.lat ?? null} space={{ id: collection.placeOf(a.locationId)!, name: collection.location(collection.placeOf(a.locationId)!)?.name ?? collection.locationName(a.locationId), kinds: spaceKinds, lampAt: spaceLampAt, floorC: cond.floorC, floorHeld: cond.floorHeld, floorRoom: cond.floorRoom, ppfd: cond.ppfd, lightHours: cond.lightHours }} units={u} speciesHref={speciesHref} />
   {/if}
   {#if thisMonth}
     <!-- Round 274b (UX-5 6.2, board 29): a card, the month and its turn, three tiles in their measures' colours, the source
@@ -1565,7 +1573,7 @@
        "Reading…" line dropped). Where the sheet comes after the ceiling, a one-line room of fixed height stands here and the
        payoff goes to the foot with the other blocks: the room says the sheet is being read, then links the payoff. -->
   {#if showPayoff && a}
-    {#if !sheetLate}{#if ref !== 'loading'}<AddedPayoff acc={id} locationId={a.locationId} habitat={payoffHabitat} phase={payoffState} slug={ref === 'ok' ? speciesHref : null} onclose={() => (payoffClosed = true)} src={dossier?.src ?? null} />{/if}
+    {#if !sheetLate}{#if ref !== 'loading'}<AddedPayoff acc={id} locationId={a.locationId} habitat={beside} phase={payoffState} slug={ref === 'ok' ? speciesHref : null} onclose={() => (payoffClosed = true)} src={dossier?.src ?? null} />{/if}
     {:else}<p class="sheetslot payroom" id="payoff-room">{#if ref === 'loading'}<span role="status">Reading the species sheet…</span>{:else}<a href="#payoff">Against its habitat: at the foot of this page</a>{/if}</p>{/if}
   {/if}
   {#if !sheetLate}{@render sheetNotices()}{/if}
@@ -1591,8 +1599,8 @@
     {/if}
     {#if habitat && a.locationId}
     <div class="factgrid hvh">
-      {#if lightCompare}<div><b>Light</b>{lightCompare.text}.{#if lightCompare.here == null}{#if a.locationId}{' '}<a class="tap" href="/places/{a.locationId}?edit=1">Set its light</a>.{:else}{' '}<button type="button" class="linkish tap" onclick={() => (moving = true)}>Give it a space</button> first.{/if}{/if}</div>{/if}
-      {#if coldCompare}<div><b>Cold</b>{coldCompare.text}.{#if coldCompare.here == null}{#if a.locationId}{' '}<a class="tap" href="/places/{a.locationId}?edit=1">Set the coldest it gets</a>.{:else}{' '}<button type="button" class="linkish tap" onclick={() => (moving = true)}>Give it a space</button> first.{/if}{/if}</div>{/if}
+      {#if lightCompare}<div><b>Light</b>{lightCompare.text}.{#if lightCompare.here == null}{#if a.locationId}{' '}<a class="tap" href="/places/{a.locationId}?edit=1">{cond?.ppfd != null ? 'Set its hours of light' : 'Set its light'}</a>.{:else}{' '}<button type="button" class="linkish tap" onclick={() => (moving = true)}>Give it a space</button> first.{/if}{/if}</div>{/if}
+      {#if coldCompare}<div><b>Cold</b>{coldCompare.text}{#if coldCompare.here == null}{#if a.locationId}{' '}<a class="tap" href="/places/{a.locationId}?edit=1">Set the coldest it gets</a>.{:else}{' '}<button type="button" class="linkish tap" onclick={() => (moving = true)}>Give it a space</button> first.{/if}{/if}</div>{/if}
     </div>
     <!-- "across the range" and "a typical spot in the range", the glossary's words (round fifty-eight; the accessibility review). -->
     <details class="why">
@@ -1708,7 +1716,7 @@
   <summary class="secrule"><h2>Cold nights</h2><div class="line"></div><span class="n" id="cold-state">{coldest ? `came through ${temp(coldest.lowC!, u, 1)}` : 'not recorded'}</span></summary>
   <div class="factgrid">
     <div id="cold-through"><b>The coldest night it has come through</b>{#if coldest}{temp(coldest.lowC!, u, 1)} on {coldest.d}{coldest.roots || coldest.outcome ? ` (${[coldest.roots ? `roots ${coldest.roots}` : '', coldest.outcome ? OUTCOMES.find((o) => o.k === coldest.outcome)?.label ?? coldest.outcome : 'outcome not said'].filter(Boolean).join(', ')})` : ''}{:else}not recorded{/if}</div>
-    <div id="cold-floor"><b>The space gets no colder than</b>{#if cond?.floorC != null}{temp(cond.floorC, u, 1)}{cond.floorHeld ? ', held by a heater' : ''}<span class="muted"> · the space's setting, not a night recorded</span>{:else}not set{/if}</div>
+    <div id="cold-floor"><b>{cond?.floorRoom ? 'Your room at night' : 'The space gets no colder than'}</b>{#if cond?.floorC != null}{temp(cond.floorC, u, 1)}{cond.floorHeld ? ', held by a heater' : ''}<span class="muted"> · the space's setting, not a night recorded</span>{:else}not set{/if}</div>
     {#if coldLines.length}<div><b>Cold nights recorded</b>{coldLines.length}{coldLines.some((e) => e.outcome === 'died') ? `, ${coldLines.filter((e) => e.outcome === 'died').length} it did not come through` : ''}</div>{/if}
   </div>
   <p class="small"><button class="linkish" type="button" id="cold-record" onclick={() => quick('cold')}>Record a cold night</button></p>
@@ -1824,7 +1832,7 @@
       <span><button class="btn danger" onclick={remove}>Yes, remove {accNo(a)}</button> <button class="btn" onclick={() => (confirmRemove = false)}>Keep</button></span>
     </div>
   {/if}
-  {#if sheetLate}{#if showPayoff && a && ref !== 'loading'}<AddedPayoff acc={id} locationId={a.locationId} habitat={payoffHabitat} phase={payoffState} slug={ref === 'ok' ? speciesHref : null} onclose={() => (payoffClosed = true)} src={dossier?.src ?? null} />{/if}{@render sheetNotices()}{@render sheetCards()}{/if}
+  {#if sheetLate}{#if showPayoff && a && ref !== 'loading'}<AddedPayoff acc={id} locationId={a.locationId} habitat={beside} phase={payoffState} slug={ref === 'ok' ? speciesHref : null} onclose={() => (payoffClosed = true)} src={dossier?.src ?? null} />{/if}{@render sheetNotices()}{@render sheetCards()}{/if}
   {/if}
   {#if lightbox != null && photos.length}
     <Lightbox {photos} bind:index={lightbox} acc={id} onclose={() => (lightbox = null)} />

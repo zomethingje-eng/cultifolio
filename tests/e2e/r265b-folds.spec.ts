@@ -125,7 +125,7 @@ test.describe('r265b on a phone', () => {
     await expect(page.locator('#cite-text')).toBeVisible();
   });
 
-  test('r265b 7: "The record" under the figures opens its section and lands on it, again after the reader closed it; the compare row opens "Where you grow" (items 1, 2; round 272)', async ({ page }) => {
+  test('r265b 7: "The record" under the figures opens its section and lands on it, again after the reader closed it; a choice of "Set it beside where you grow" opens "Where you grow" (items 1, 2; rounds 272, 359)', async ({ page }) => {
     await page.goto(CL);
     await ready(page);
     await page.waitForLoadState('networkidle');
@@ -137,21 +137,23 @@ test.describe('r265b on a phone', () => {
     await expect(page.locator('details[data-fold="s-facts"]')).not.toHaveAttribute('open', '');
     await page.locator('#to-record').click();
     await expect(page.locator('details[data-fold="s-facts"]')).toHaveAttribute('open', '');
-    // Round 272: the compare row opens the "where you grow" sheet where it is mounted (a link to Cultivation without it).
-    await page.locator('#compare-row .cmpmain').click();
-    await expect(page.locator('#where-kinds')).toBeVisible({ timeout: 10_000 });
+    // Round 272: the compare row opened the "where you grow" sheet; round 359: each of the four choices that replaced it
+    // opens it at its own kind.
+    await page.locator('#set-beside [data-kind=greenhouse]').click();
+    await expect(page.locator('#where-temp')).toBeVisible({ timeout: 10_000 });
   });
 
-  test('r265b 8: the compare row with nothing set, two lines, in its words (item 2); none without a climate', async ({ page }) => {
+  test('r265b 8: "Set it beside where you grow" (the compare row until round 359) with nothing set, in its words (item 2); none without a climate', async ({ page }) => {
     await page.goto(SP);
     await ready(page);
-    await expect(page.locator('#compare-row')).toHaveCount(0);
+    await expect(page.locator('#set-beside')).toHaveCount(0);
     await page.goto(CL);
     await ready(page);
     await page.waitForLoadState('networkidle');
-    const row = page.locator('#compare-row');
-    await expect(row).toContainText('Compare with where you grow');
-    await expect(row).toContainText('Outdoors, a greenhouse, a windowsill or under lights');
+    const box = page.locator('#set-beside');
+    await expect(box.locator('h2')).toHaveText('Set it beside where you grow');
+    await expect(box.locator('.kind')).toHaveText(['Outdoors', 'Greenhouse', 'Windowsill', 'Under lights']);
+    await expect(box.locator('#set-beside-answer')).toHaveText('Each asks one or two figures. The answer appears here, and stays on this device unless you turn on sync.');
   });
 
   test('r265b 10: the chips and the rows; Full opens every section and a reload keeps it, Brief folds them again (items 5, 10; round 358)', async ({ page }) => {
@@ -292,12 +294,12 @@ test.describe('r265b on a desktop', () => {
     await expect(page.locator('details[data-fold="s-habitat"]')).toHaveAttribute('open', '');
     expect(await page.evaluate(() => (window as unknown as { foldChanges: string[] }).foldChanges)).toEqual([]);
   });
-  test('r265b 9: on a desktop too, "The record" under the figures and the compare row (items 1, 2)', async ({ page }) => {
+  test('r265b 9: on a desktop too, "The record" under the figures and "Set it beside where you grow", the compare row until round 359 (items 1, 2)', async ({ page }) => {
     await page.goto(CL);
     await ready(page);
     await page.waitForLoadState('networkidle');
-    await expect(page.locator('#compare-row')).toBeVisible();
-    await expect(page.locator('#compare-row')).toContainText('Compare with where you grow');
+    await expect(page.locator('#set-beside')).toBeVisible();
+    await expect(page.locator('#set-beside')).toContainText('Set it beside where you grow');
     await page.locator('#to-record').click();
     await expect(page.locator('#s-facts')).toBeInViewport();
   });

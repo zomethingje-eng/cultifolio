@@ -1266,7 +1266,7 @@ class Collection {
     if (parentId && !this.location(parentId)) throw new Error('That parent space does not exist.');
   }
   /** Conditions as they apply at a node: the nearest ancestor's value wins for anything the node leaves null. */
-  conditions(id: string): { indoor: boolean | null; indoorByKind: boolean; floorC: number | null; floorHeld: boolean; ppfd: number | null; lightHours: number | null; lat: number | null; lon: number | null; altM: number | null; waterDays: number | null; dryMonths: number[] | null; from: Record<string, string> } {
+  conditions(id: string): { indoor: boolean | null; indoorByKind: boolean; floorC: number | null; floorHeld: boolean; floorRoom: boolean; ppfd: number | null; lightHours: number | null; lat: number | null; lon: number | null; altM: number | null; waterDays: number | null; dryMonths: number[] | null; from: Record<string, string> } {
     const path = this.locationPath(id).reverse(); // node first
     const pick = <K extends keyof Location>(k: K): { v: Location[K] | null; from: string } => {
       for (const l of path) if (l[k] != null) return { v: l[k], from: l.name };
@@ -1282,7 +1282,7 @@ class Collection {
     const floorFrom = path.find((l) => l.floorC != null);
     const ind = indoorAlong(path);
     if (ind.from) from.indoor = ind.from;
-    return { indoor: ind.v, indoorByKind: ind.byKind, floorC: g('floorC') as number | null, floorHeld: !!floorFrom?.floorHeld, ppfd: g('ppfd') as number | null, lightHours: g('lightHours') as number | null, lat: g('lat') as number | null, lon: g('lon') as number | null, altM: g('altM') as number | null, waterDays: g('waterDays') as number | null, dryMonths: g('dryMonths') as number[] | null, from };
+    return { indoor: ind.v, indoorByKind: ind.byKind, floorC: g('floorC') as number | null, floorHeld: !!floorFrom?.floorHeld, floorRoom: !!floorFrom?.floorRoom && !floorFrom.floorHeld, ppfd: g('ppfd') as number | null, lightHours: g('lightHours') as number | null, lat: g('lat') as number | null, lon: g('lon') as number | null, altM: g('altM') as number | null, waterDays: g('waterDays') as number | null, dryMonths: g('dryMonths') as number[] | null, from };
   }
   /** Growing plants at a node (deep: including every node beneath it). A plant whose own place was removed counts at the nearest place above it. */
   plantsAt(id: string, deep = true): Accession[] {

@@ -53,10 +53,17 @@ export function showOnCharts(view: LensView, spaceId: string | null = null): voi
  * import's list of files was 378 B past the page's ceiling). `openWhere` says whether a host will open it: until the
  * panels are there, a link that calls it goes where it points, as it does without scripts.
  */
-export const whereBus = $state<{ kind: 'outdoors' | 'greenhouse' | 'windowsill' | 'lights' | null; n: number; host: boolean }>({ kind: null, n: 0, host: false });
-export function openWhere(kind: typeof whereBus.kind = null): boolean {
+export type WhereView = 'outdoors' | 'greenhouse' | 'windowsill' | 'lights';
+/**
+ * Round 359: `box` says the ask came from "Set it beside where you grow", so what is saved or picked is answered there
+ * (`besideSaved`), with the page where it was; every other ask opens the year's charts on it, as before.
+ */
+export const whereBus = $state<{ kind: WhereView | null; n: number; host: boolean; box: boolean }>({ kind: null, n: 0, host: false, box: false });
+export const besideSaved = $state<{ view: WhereView | null; spaceId: string | null; n: number }>({ view: null, spaceId: null, n: 0 });
+export function openWhere(kind: WhereView | null = null, box = false): boolean {
   if (!whereBus.host) return false;
   whereBus.kind = kind;
+  whereBus.box = box;
   whereBus.n++;
   return true;
 }

@@ -177,6 +177,7 @@
   <h3 id="f-location">location (a space)</h3>
   <ul class="rules">
     <li><code>name</code>, <code>parentId</code>, <code>type</code>, <code>indoor</code>, <code>floorC</code>, and <code>floorHeld</code>: true when the floor is a heater's set-point rather than what the space bottoms out at.</li>
+    <li><code>floorRoom</code>: true when <code>floorC</code> is the room's temperature at night, because no thermometer stands at the plant; every line that shows the figure then says so. Absent, as on every space saved by an earlier version, it is the coldest at the plant. An earlier version keeps the field, syncs it and backs it up, and shows the figure without the words. When <code>floorHeld</code> is true too, the heater's set-point is what is said.</li>
     <li><code>ppfd</code>, <code>lightHours</code>, <code>lat</code>, <code>lon</code> and <code>altM</code>.</li>
     <li><code>waterDays</code>: water about every this many days, 1 to 365, which is what "due" means for the plants here. It is 21 when neither the plant nor any space above it sets one.</li>
     <li><code>dryMonths</code>: an array of months, 1 to 12, the plants here are kept dry and not due.</li>

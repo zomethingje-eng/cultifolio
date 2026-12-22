@@ -8,7 +8,7 @@
    *
    * Round 119 (MYPLANTS 27 b): with six spaces or fewer, each is a chip, one tap places the plant and the comparison
    * shows at once in the same card; "+ New space" last opens the picker, as do more than six spaces. Under the line, the
-   * fixed words "It compares. It does not say what the plant will do."
+   * fixed words of every comparison and the way to all three cold figures (round 359).
    */
   import { collection } from '$lib/db/open';
   import { units } from '$lib/ui/units.svelte';
@@ -16,16 +16,16 @@
   import { settlePlaces } from '$lib/ui/places-pending';
   import LocationPicker from '$lib/ui/LocationPicker.svelte';
   import { payoff } from './payoff';
+  import { BESIDE_CLOSING, type BesideHabitat } from '$core/beside';
   import { readWords, type SourceSrc } from '$lib/ui/ref/source-line';
-  type Habitat = { coldFloor: { minP01: number; years: number } | null; coldMonth: { tmin: number; month: string } | null; sky: { lo: number; hi: number } | null };
   // Round 309 (the reviewer's reply 15; rule 1): `src`, the species' sheet's sources and days, so the figure set beside
-  // the space's says the day it was read (NASA POWER's for the cold floor, the climate's otherwise); absent from a sheet
+  // the space's says the day it was read (NASA POWER's for the average coldest night of the year, the climate's otherwise); absent from a sheet
   // built before, when the plant page's habitat line sends the reader to the species page for it.
-  let { acc, locationId, habitat, phase, slug, onclose, src = null }: { acc: string; locationId: string | null | undefined; habitat: Habitat | null; phase: 'loading' | 'ok' | 'none' | 'noclimate' | 'unreachable'; slug: string | null; onclose: () => void; src?: SourceSrc | null } = $props();
+  let { acc, locationId, habitat, phase, slug, onclose, src = null }: { acc: string; locationId: string | null | undefined; habitat: BesideHabitat | null; phase: 'loading' | 'ok' | 'none' | 'noclimate' | 'unreachable'; slug: string | null; onclose: () => void; src?: SourceSrc | null } = $props();
   const placed = $derived(locationId && collection.placeOf(locationId) ? locationId : null);
   const cond = $derived(placed ? collection.conditions(placed) : null);
-  const line = $derived(placed && cond && habitat ? payoff({ space: collection.locationName(placed), floorC: cond.floorC, floorHeld: cond.floorHeld, ppfd: cond.ppfd, lightHours: cond.lightHours, ...habitat, units: units.current }) : null);
-  const readOn = $derived(line && line.kind !== 'none' ? readWords((line.kind === 'cold' ? src?.extremesDay ?? src?.climateDay : src?.climateDay) ?? null) : null);
+  const line = $derived(placed && cond && habitat ? payoff({ space: collection.location(placed)?.name ?? collection.locationName(placed), yours: cond, habitat, units: units.current }) : null);
+  const readOn = $derived(line && line.kind !== 'none' ? readWords((line.src === 'NASA POWER' ? src?.extremesDay ?? src?.climateDay : src?.climateDay) ?? null) : null);
   let where = $state<string | null>(null);
   /** Every space, depth-first, each by its full path ("Greenhouse › Bench 2"), as the picker lists them. */
   const spaces = $derived.by(() => {
@@ -63,7 +63,7 @@
     if (!floor.trim() || !Number.isFinite(v) || Math.abs(v) > 200) { msg = `Type the coldest the space gets, in ${tempUnit(units.current)}.`; return; }
     busy = true; msg = '';
     try {
-      await collection.put('location', placed, { floorC: units.current === 'us' ? +fToC(v).toFixed(2) : v });
+      await collection.put('location', placed, { floorC: units.current === 'us' ? +fToC(v).toFixed(2) : v, ...(collection.location(placed)?.floorRoom ? { floorRoom: false } : {}) });
     } catch {
       msg = `Not saved: ${(collection.lastWriteError ?? 'the browser refused the write').replace(/\.$/, '')}.`;
     } finally { busy = false; }
@@ -89,8 +89,8 @@
     {/if}
   {:else if line && line.kind !== 'none'}
     <p id="payoff-line">{line.text}</p>
-    {#if readOn}<p class="small muted" id="payoff-read">The habitat's figure {readOn}.</p>{/if}
-    <p class="small muted" id="payoff-fixed">It compares. It does not say what the plant will do. <a href="#habitat">The plant page's habitat figures</a> hold the rest.</p>
+    {#if line.src}<p class="small muted" id="payoff-read">The habitat's figure: {line.src}{line.src === 'NASA POWER' && habitat ? `, ${habitat.years} years at a typical spot in the range` : ', the median year across the range'}{readOn ? `, ${readOn}` : ''}.</p>{/if}
+    <p class="small muted" id="payoff-fixed">{BESIDE_CLOSING}{#if slug}{' '}<a href="/species/{slug}#hardiness">{habitat?.yearLowC != null ? 'All three cold figures' : 'How cold it gets'}</a>.{/if} <a href="#habitat">The plant page's habitat figures</a> hold the rest.</p>
   {:else if line}
     <p class="small" id="payoff-line">{line.text}</p>
     <div class="row"><label class="fl"><span>Coldest it gets ({tempUnit(units.current)})</span><input id="payoff-floor" type="text" inputmode="decimal" bind:value={floor} /></label><button class="btn pri" type="button" onclick={setFloor} aria-disabled={busy}>Use this floor</button></div>

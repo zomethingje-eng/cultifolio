@@ -31,6 +31,8 @@
  * Tests 1, 5 and 8 as they stand were written for reply 7. On reply 6's layout (the name card in the left column) the
  * six ended at 898 px on Copiapoa cinerea and at 1,033 on Arctostaphylos coloradensis, measured in Chromium: 1's name
  * card at the left and 8's 135 px FAILED there.
+ *
+ * Round 359: the compare row these positions watched is now "Set it beside where you grow" (`#set-beside`), in its place.
  */
 import { test, expect, type Page } from '@playwright/test';
 import { positionsFromStart, positionMoves } from './helpers/positions';
@@ -124,7 +126,7 @@ test('r270b 3: the figures for the cold, lowest first, and the month figures und
 test('r270b 4: nothing in either column moves from the first frame', async ({ page }) => {
   test.setTimeout(90_000);
   await photosLoad(page);
-  const SELS = ['.sindex', '#compare-row', '#s-summary', '#hardiness', 'details[data-fold="s-photos"]', '#s-facts'];
+  const SELS = ['.sindex', '#set-beside', '#s-summary', '#hardiness', 'details[data-fold="s-photos"]', '#s-facts'];
   await positionsFromStart(page, SELS);
   await page.goto('/species/copiapoa-cinerea');
   await page.locator('html[data-ready]').waitFor({ state: 'attached', timeout: 60_000 });

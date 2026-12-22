@@ -22,7 +22,7 @@
   import type { Accession } from '$lib/db/types';
   import { dayToNight } from './day-night';
   import { smallScale, type SmallKey } from '$climate/small-scale';
-  import { rangeLine, RANGE_NOTE, NIGHTS, DAYS, RAIN, LIGHT, HELD, COLDEST } from '$climate/lens-range';
+  import { rangeLine, RANGE_NOTE, NIGHTS, DAYS, RAIN, LIGHT, HELD, COLDEST, ROOM_NIGHT } from '$climate/lens-range';
   import UnitSwitch from './UnitSwitch.svelte';
   type M = { tmax: number; tmin: number; tmean: number; precipMm: number; dli?: number; rh?: number; vpdKpa?: number; windMs?: number; cloudPct?: number };
   type YearRead = { grow: string; fog: boolean; frozen: boolean; growMonths: number[] } | null;
@@ -156,8 +156,8 @@
   const fmtT = (c: number) => `${tempN(c, units, 1)}\u00a0${tempUnit(units)}`;
   const fmtD = (c: number) => deltaT(c, units);
   const sp = $derived(here ? { name: here.l.name, id: here.l.id, ...here.c } : null);
-  const ghLines = $derived(lens === 'greenhouse' && sp?.floorC != null ? greenhouseLines({ heldC: sp.floorC, held: sp.floorHeld, floorC, habitat: months, temp: fmtT, dtemp: fmtD }) : []);
-  const wsLines = $derived(lens === 'windowsill' && sp ? windowsillLines({ ppfd: sp.ppfd, hours: sp.lightHours, nightC: sp.floorC, habitat: months, temp: fmtT, dtemp: fmtD }) : []);
+  const ghLines = $derived(lens === 'greenhouse' && sp?.floorC != null ? greenhouseLines({ heldC: sp.floorC, held: sp.floorHeld, room: sp.floorRoom, floorC, habitat: months, temp: fmtT, dtemp: fmtD }) : []);
+  const wsLines = $derived(lens === 'windowsill' && sp ? windowsillLines({ ppfd: sp.ppfd, hours: sp.lightHours, nightC: sp.floorC, room: sp.floorRoom, habitat: months, temp: fmtT, dtemp: fmtD }) : []);
   const ltLines = $derived(lens === 'lights' && sp ? lightsLines({ ppfd: sp.ppfd, hours: sp.lightHours, habitat: months, days, temp: fmtT, dtemp: fmtD }) : []);
   const table = $derived(lens === 'lights' ? lampTable(months) : null);
   const mark = $derived(table && sp ? lampCell(table, sp.ppfd, sp.lightHours) : null);
@@ -220,9 +220,9 @@
   const rangeLines = $derived.by(() => {
     const out: Array<string | null> = [];
     if (lens === 'outdoors' && sm) out.push(ranged(NIGHTS, sm.map((m) => m.tmin), (m) => m.tmin), ranged(DAYS, sm.map((m) => m.tmax), (m) => m.tmax), ranged(RAIN, sm.map((m) => m.precipMm), (m) => m.precipMm));
-    if (lens === 'greenhouse' && sp?.floorC != null) out.push(ranged(HELD, all12(sp.floorC), (m) => m.tmin));
+    if (lens === 'greenhouse' && sp?.floorC != null) out.push(ranged(sp.floorRoom ? ROOM_NIGHT : HELD, all12(sp.floorC), (m) => m.tmin));
     if ((lens === 'windowsill' || lens === 'lights') && spaceMol != null) out.push(ranged(LIGHT, all12(spaceMol), (m) => m.dli));
-    if (lens === 'windowsill' && sp?.floorC != null) out.push(ranged(COLDEST, winterOnly(sp.floorC), (m) => m.tmin)); // its winter months alone (round 210; 80.4)
+    if (lens === 'windowsill' && sp?.floorC != null) out.push(ranged(sp.floorRoom ? ROOM_NIGHT : COLDEST, winterOnly(sp.floorC), (m) => m.tmin)); // its winter months alone (round 210; 80.4)
     return out.filter((x): x is string => !!x);
   });
   const lensLines = $derived(sm && siteStore.current ? outdoorsLines({ site: sm, siteLat: siteStore.current.lat, habitat: months, habitatLat: lat, floorC, habitatYearMm: annualMm, temp: (c) => `${tempN(c, units, 1)}\u00a0${tempUnit(units)}`, mm: (n) => rain(n, units), dtemp: (c) => deltaT(c, units, 1) }) : []);
@@ -238,8 +238,8 @@
   type Yours = { who: string; src: string; day: Col | null; night: Col | null; rain: Col | null; dli: Col | null };
   const yours = $derived.by<Yours | null>(() => {
     if (lens === 'outdoors' && sm) return { who: 'Yours', src: `your location's figures: CHELSA V2.1, 1981–2010, the 0.05° cell your location falls in${siteStore.current?.name ? ` (${siteStore.current.name})` : ''}`, day: sm.map((m) => m.tmax), night: sm.map((m) => m.tmin), rain: sm.map((m) => m.precipMm), dli: null };
-    if (lens === 'greenhouse' && sp?.floorC != null) return { who: 'Yours', src: `${sp.name}'s own figure, ${sp.floorHeld ? 'the temperature it is held at' : 'the coldest it gets'}, kept on this device`, day: null, night: all12(sp.floorC), rain: null, dli: null };
-    if (lens === 'windowsill' && sp && (sp.floorC != null || spaceMol != null)) return { who: 'Yours', src: `${sp.name}'s own figures, kept on this device; its coldest night is set against the habitat's three coolest months`, day: null, night: sp.floorC != null ? winterOnly(sp.floorC) : null, rain: null, dli: spaceMol != null && hasDli ? all12(spaceMol) : null };
+    if (lens === 'greenhouse' && sp?.floorC != null) return { who: 'Yours', src: `${sp.name}'s own figure, ${sp.floorHeld ? 'the temperature it is held at' : sp.floorRoom ? 'your room at night' : 'the coldest it gets'}, kept on this device`, day: null, night: all12(sp.floorC), rain: null, dli: null };
+    if (lens === 'windowsill' && sp && (sp.floorC != null || spaceMol != null)) return { who: 'Yours', src: `${sp.name}'s own figures, kept on this device; ${sp.floorRoom ? 'your room at night' : 'its coldest night'} is set against the habitat's three coolest months`, day: null, night: sp.floorC != null ? winterOnly(sp.floorC) : null, rain: null, dli: spaceMol != null && hasDli ? all12(spaceMol) : null };
     if (lens === 'lights' && sp && spaceMol != null && hasDli) return { who: 'Yours', src: `${sp.name}'s lamp, kept on this device`, day: null, night: null, rain: null, dli: all12(spaceMol) };
     if (lens === 'species' && oth) { const at = (f: (m: M) => number) => Array.from({ length: 12 }, (_, k) => f(oth.months[(hm(k) + oS) % 12])); return { who: oth.name, src: `${oth.name}'s medians, from its page${oS ? ', its months moved six to the same season' : ''}`, day: at((m) => m.tmax), night: at((m) => m.tmin), rain: at((m) => m.precipMm), dli: oth.months.every((m) => m.dli != null) && hasDli ? at((m) => m.dli!) : null }; }
     return null;
@@ -251,7 +251,7 @@
   const yL = (v: Col | null | undefined, k: number) => (v && v[k] != null ? `${v[k]!.toFixed(1)} DLI` : null);
 
   /** The dashed and solid lines on Temperature, named (round 210; 80.3): they were drawn without a word. */
-  const tKey = $derived(lens === 'outdoors' && sDay ? "long dashes: your location's days, short: its nights" : lens === 'species' && oDay ? `long dashes: ${oth?.name}'s days, short: its nights` : heldT != null ? `solid ink: ${sp?.floorHeld ? 'held at' : 'the coldest at'} ${sp?.name}` : sillT != null ? `solid ink over its winter months: the coldest at ${sp?.name}` : '');
+  const tKey = $derived(lens === 'outdoors' && sDay ? "long dashes: your location's days, short: its nights" : lens === 'species' && oDay ? `long dashes: ${oth?.name}'s days, short: its nights` : heldT != null ? `solid ink: ${sp?.floorHeld ? 'held at' : sp?.floorRoom ? 'your room at night, for' : 'the coldest at'} ${sp?.name}` : sillT != null ? `solid ink over its winter months: ${sp?.floorRoom ? 'your room at night, for' : 'the coldest at'} ${sp?.name}` : '');
   const W = 600, R = 8;
   /**
    * Round 186 (the review hand-off's 71.1): under 500 px the charts are drawn in their own boxes, not 600 units scaled to
@@ -358,7 +358,7 @@
     const out: Array<{ key: string; head: string; unit: string; cell: (k: number) => string; csv: (k: number) => string | number }> = [];
     const t = (v: Col) => ({ cell: (k: number) => (v[k] == null ? '–' : tempN(v[k]!, units, 0)), csv: (k: number) => (v[k] == null ? '' : T(v[k]!)) });
     if (yours.day) out.push({ key: 'day', head: `${w}, day`, unit: tu, ...t(yours.day) });
-    if (yours.night) out.push({ key: 'night', head: `${w}, ${lens === 'greenhouse' ? 'held' : 'night'}`, unit: tu, ...t(yours.night) });
+    if (yours.night) out.push({ key: 'night', head: `${w}, ${lens === 'greenhouse' ? (sp?.floorRoom ? 'room at night' : 'held') : sp?.floorRoom && lens === 'windowsill' ? 'room at night' : 'night'}`, unit: tu, ...t(yours.night) });
     if (yours.rain) { const v = yours.rain; out.push({ key: 'rain', head: `${w}, rain`, unit: rainUnit(units), cell: (k) => (v[k] == null ? '–' : rain(v[k]!, units).replace(/\s(mm|in)$/, '')), csv: (k) => (v[k] == null ? '' : rC(v[k]!)) }); }
     if (yours.dli) { const v = yours.dli; out.push({ key: 'dli', head: `${w}, light`, unit: 'DLI', cell: (k) => (v[k] == null ? '–' : v[k]!.toFixed(1)), csv: (k) => (v[k] == null ? '' : +v[k]!.toFixed(2)) }); }
     return out;

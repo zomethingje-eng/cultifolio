@@ -42,10 +42,11 @@ describe('r272a 1: each kind asks its least, and refuses what is out of range', 
     expect(readForm('greenhouse', form({ temp: '60' }), 'metric')).toMatchObject({ ready: false, bad: '−50 to 50 °C is the range a temperature here can be.' });
     expect(readForm('greenhouse', form({ temp: 'cold' }), 'metric').bad).toBe('Type a figure such as 5.');
   });
-  it('windowsill: the coldest, or the light pair; one half of the pair is not enough', () => {
+  // Round 359: a reading alone is enough (its comparison says the day's figure lacks the hours); it was asked with them.
+  it('windowsill: the coldest, or its light; the hours alone are not enough', () => {
     expect(readForm('windowsill', form({ temp: '8' }), 'metric').ready).toBe(true);
-    expect(readForm('windowsill', form({ ppfd: '120', hours: '10' }), 'metric').ready).toBe(true);
-    expect(readForm('windowsill', form({ ppfd: '120' }), 'metric').ready).toBe(false);
+    expect(readForm('windowsill', form({ unit: 'umol', ppfd: '120', hours: '10' }), 'metric').ready).toBe(true);
+    expect(readForm('windowsill', form({ unit: 'umol', ppfd: '120' }), 'metric').ready).toBe(true);
     expect(readForm('windowsill', form({ hours: '10' }), 'metric').ready).toBe(false);
     expect(readForm('windowsill', form({ temp: '8', hours: '30' }), 'metric')).toMatchObject({ ready: false, bad: 'Hours are a figure from 1 to 24.' });
   });
@@ -103,7 +104,7 @@ describe('r272a 4: the toast', () => {
     const w = (k: 'greenhouse' | 'windowsill' | 'lights', f: WhereForm, name: string, u: 'metric' | 'us' = 'metric') => savedWords(name, k, f, readForm(k, f, u), u);
     expect(w('windowsill', form({ temp: '8' }), 'Windowsill')).toBe('Saved: Windowsill, coldest 8.0 °C.');
     expect(w('windowsill', form({ temp: '46.4' }), 'Windowsill', 'us')).toBe('Saved: Windowsill, coldest 46.4 °F.');
-    expect(w('windowsill', form({ ppfd: '120', hours: '10' }), 'Windowsill 2')).toBe('Saved: Windowsill 2, light 120 µmol/m²/s for 10 h.');
+    expect(w('windowsill', form({ unit: 'umol', ppfd: '120', hours: '10' }), 'Windowsill 2')).toBe('Saved: Windowsill 2, light 120 µmol/m²/s for 10 h.');
     expect(w('greenhouse', form({ temp: '2' }), 'Greenhouse')).toBe('Saved: Greenhouse, lowest 2.0 °C, unheated.');
     expect(w('greenhouse', form({ temp: '5', held: 'heater' }), 'Greenhouse')).toBe('Saved: Greenhouse, held at 5.0 °C by a heater.');
     expect(w('lights', form({ hours: '14', ppfd: '200' }), 'Lights')).toBe('Saved: Lights, lamp on 14 h, light 200 µmol/m²/s.');

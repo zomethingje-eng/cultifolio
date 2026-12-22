@@ -1,25 +1,28 @@
 <script lang="ts">
   /**
    * "Where you grow" (round 272; UX-5 5.1, amendment 8; board 28's first frames): one sheet, opened from the species page's
-   * compare row, from each of Growing it's "Add a …" links and from the year panel's prompts, at the kind the link names.
+   * "Set it beside where you grow", from each of Growing it's "Add a …" links and from the year panel's prompts, at the kind the link names.
    * Its first view lists the reader's location and spaces to pick, then the four kinds; a kind's view asks the least its
    * comparison needs (where-save.ts), saves an ordinary space (or the location in Settings), closes, and the year section
    * opens with that place under "Compare with". A toast says what was saved, with Undo. Nothing has a guessed default and
    * nothing here says what the plant needs: the comparison's own lines do the rest, in the live card's words.
+   *
+   * Round 359: asked from "Set it beside where you grow" (`st.box`), what is saved or picked is answered in that box
+   * (`besideSaved`) and the page stays where it is. A windowsill with no thermometer takes the room at night, labelled so.
    */
   import { tick } from 'svelte';
   import Sheet from '$lib/ui/kit/Sheet.svelte';
   import { site as siteStore, type Site } from '$lib/ui/site.svelte';
   import { units } from '$lib/ui/units.svelte';
-  import { collection } from '$lib/db/open';
+  import { collection, sync } from '$lib/db/open';
   import { toast } from '$lib/ui/toast.svelte';
   import { tempUnit } from '$core/units';
   import { LOCATION_WHY, PLACE_MIN, PLACE_MAX, shortPlace, type Place } from '$lib/weather/place';
   import { LENS_VIEWS, type LensView } from '$climate/lens-spaces';
-  import { readSpaces, viewOf, showOnCharts, type SpaceIn } from '$lib/ui/ref/lens-bus.svelte';
+  import { readSpaces, viewOf, showOnCharts, besideSaved, type SpaceIn, type WhereView } from '$lib/ui/ref/lens-bus.svelte';
   import { WHERE_KINDS, emptyForm, readForm, spaceName, spaceRecord, savedWords, savedPlaceWords, type WhereKind } from './where-save';
 
-  let { st }: { st: { open: boolean; kind: WhereKind | null; n: number } } = $props();
+  let { st }: { st: { open: boolean; kind: WhereKind | null; n: number; box: boolean } } = $props();
 
   let kind = $state<WhereKind | null>(null);
   let f = $state(emptyForm());
@@ -37,7 +40,9 @@
   });
   siteStore.load();
 
+  const EMPTY = 'A figure you leave empty is left out of the comparison. Nothing is assumed in its place.';
   const ready = $derived(!!collection?.ready);
+  const synced = $derived(!!sync?.configured);
   const spaces = $derived<SpaceIn[]>(ready ? readSpaces() : []);
   const mine = $derived(spaces.map((x) => ({ x, v: viewOf(x) })).filter((s): s is { x: SpaceIn; v: LensView } => s.v === 'greenhouse' || s.v === 'windowsill' || s.v === 'lights'));
   const label = (v: LensView) => LENS_VIEWS.find((x) => x.k === v)?.label ?? v;
@@ -49,6 +54,14 @@
 
   /** The year section opened, the place chosen under "Compare with", focus on that choice. */
   function shown(v: LensView, id: string | null) {
+    if (st.box) {
+      besideSaved.view = v as WhereView;
+      besideSaved.spaceId = id;
+      besideSaved.n++;
+      landed = () => document.querySelector<HTMLElement>(`#set-beside [data-kind="${v}"]`);
+      st.open = false;
+      return;
+    }
     const fold = document.querySelector<HTMLDetailsElement>('details[data-fold="s-climate"]');
     if (fold && !fold.open) fold.open = true;
     showOnCharts(v, id);
@@ -157,6 +170,7 @@
       <p class="hint">For this comparison, only the one-degree square around it is asked of this site. {LOCATION_WHY}</p>
     {:else}
       <form id="where-form" onsubmit={(e) => { e.preventDefault(); void save(); }}>
+        <p class="lead">One or two figures. Then this plant&rsquo;s habitat is shown beside them.</p>
         {#if kind === 'greenhouse'}
           <fieldset class="seg"><legend class="cap">Which</legend>
             <label><input type="radio" name="where-glass" value="greenhouse" bind:group={f.glass} /> Greenhouse</label>
@@ -167,20 +181,25 @@
             <label><input type="radio" name="where-held" value="unheated" bind:group={f.held} /> Its coldest, unheated</label>
             <label><input type="radio" name="where-held" value="heater" bind:group={f.held} /> Held there by a heater</label>
           </fieldset>
+          <p class="hint">{EMPTY}</p>
           <p class="hint" id="where-frost">An unheated one&rsquo;s lowest temperature is also used by the frost watch: a night forecast colder than it starts a &ldquo;Forecast colder than&nbsp;…&rdquo; bar under the top bar.</p>
         {:else if kind === 'windowsill'}
-          <label class="field" class:empty={!f.temp.trim()}><span>Coldest it gets at the plant</span><span class="in"><input id="where-temp" type="text" inputmode="decimal" autocomplete="off" bind:value={f.temp} /> {tu}</span></label>
-          <p class="hint">The lowest a thermometer by the pot has read.</p>
-          <p class="cap">Or its light</p>
+          <label class="field" class:empty={!f.temp.trim()}><span>{f.room ? 'Your room at night' : 'Coldest it gets at the plant'}</span><span class="in"><input id="where-temp" type="text" inputmode="decimal" autocomplete="off" bind:value={f.temp} /> {tu}</span></label>
+          <p class="hint">{f.room ? 'How warm the room is at night, not the plant’s own spot.' : 'The lowest a thermometer by the pot has read.'}</p>
+          <label class="tick"><input id="where-room" type="checkbox" bind:checked={f.room} /> <span>No thermometer there. Use the room at night instead, and label it so.</span></label>
           <div class="pair">
-            <label class="field empty"><span>Light at the plant · if you have measured it</span><span class="in"><input id="where-ppfd" type="text" inputmode="decimal" autocomplete="off" bind:value={f.ppfd} /> µmol/m²/s</span></label>
-            <label class="field empty"><span>Hours</span><span class="in"><input id="where-hours" type="text" inputmode="decimal" autocomplete="off" bind:value={f.hours} /> h</span></label>
+            <label class="field empty"><span>Light at the plant, if you have measured it</span><span class="in"><input id="where-ppfd" type="text" inputmode="decimal" autocomplete="off" bind:value={f.ppfd} /></span></label>
+            <label class="field empty"><span>Its unit</span><span class="in"><select id="where-unit" bind:value={f.unit}><option value="lux">lux</option><option value="umol">µmol/m²/s</option></select></span></label>
+            <label class="field empty"><span>Hours of light a day</span><span class="in"><input id="where-hours" type="text" inputmode="decimal" autocomplete="off" bind:value={f.hours} /> h</span></label>
           </div>
-          <p class="hint">Either one is enough. A figure you leave empty is left out of the comparison, and nothing is assumed in its place.</p>
+          <p class="hint">A phone light meter reads lux. Or enter µmol/m²/s. One reading is a moment and the habitat&rsquo;s figure is a whole day, so the two are compared only with the hours, the reading taken as held for them.</p>
+          {#if f.unit === 'lux' && f.ppfd.trim()}<p class="hint" id="where-lux">Saved as µmol/m²/s: lux × 0.0185, Apogee Instruments&rsquo; factor for sunlight, daylight through glass taken as sunlight.</p>{/if}
+          <p class="hint">{EMPTY}</p>
         {:else}
           <label class="field" class:empty={!f.hours.trim()}><span>Hours the lamp is on</span><span class="in"><input id="where-hours" type="text" inputmode="decimal" autocomplete="off" bind:value={f.hours} /> h</span></label>
-          <label class="field empty"><span>Light at the plant · if you have measured it</span><span class="in"><input id="where-ppfd" type="text" inputmode="decimal" autocomplete="off" bind:value={f.ppfd} /> µmol/m²/s</span></label>
-          <p class="hint">With the hours alone you get the habitat&rsquo;s day length and the lamp table. A reading adds your own lamp&rsquo;s line.</p>
+          <label class="field empty"><span>Light at the plant, if you have measured it</span><span class="in"><input id="where-ppfd" type="text" inputmode="decimal" autocomplete="off" bind:value={f.ppfd} /> µmol/m²/s</span></label>
+          <p class="hint">With the hours alone you get the habitat&rsquo;s day length and the lamp table. A reading adds your own lamp&rsquo;s line, in µmol/m²/s only: the site&rsquo;s factor from lux is for sunlight, not for a lamp.</p>
+          <p class="hint">{EMPTY}</p>
         {/if}
         {#if space?.bad}<p class="bad" role="status" id="where-bad">{space.bad}</p>{/if}
         <p class="prow"><button type="submit" class="btn primary big" id="where-save" disabled={!space?.ready} aria-disabled={busy}>{busy ? 'Saving…' : 'Save and compare'}</button></p>
@@ -189,7 +208,7 @@
     {#if msg}<p class="bad" role="status" id="where-msg">{msg}</p>{/if}
   {/if}
   {#snippet foot()}
-    {#if kind && kind !== 'outdoors'}<p id="where-foot">Saved as a space named &ldquo;{name}&rdquo;. Rename it under My plants › Spaces.</p>
+    {#if kind && kind !== 'outdoors'}<p id="where-foot">Saved as a space named &ldquo;{name}&rdquo;, on this device{synced ? ' and, through sync, on your others' : ''}. Rename it under My plants › Spaces.</p>
     {:else if kind === 'outdoors'}<p id="where-foot">Kept on this device, with no account.</p>
     {:else}<p id="where-foot">Kept on this device, with no account. A space goes to your other devices only if you turn on sync.</p>{/if}
   {/snippet}
@@ -216,6 +235,9 @@
   .seg { border: 0; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
   .seg legend { padding: 0; margin: 0 0 4px; }
   .seg label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+  .tick { display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 6px 0 0; }
+  .tick input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+  .field select { min-height: 48px; padding: 0 10px; font: inherit; color: var(--ink); background: var(--card); border: 1.5px solid var(--rule); border-radius: 10px; }
   .seg input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
   .town { margin: 0; }
   .trow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

@@ -67,7 +67,7 @@
   let editing = $state(false);
   /** The light field's unit as typed (round 127): lux is turned to µmol/m²/s on save; what is stored is always µmol/m²/s. */
   let lightIn = $state<'umol' | 'lux'>('umol');
-  let f = $state<{ name: string; kind: LocationKind | string; parent: string | null; indoor: '' | 'yes' | 'no'; floorC: string; floorHeld: 'held' | 'bottoms'; ppfd: string; lightHours: string; lat: string; lon: string; altM: string; waterDays: string; dryMonths: number[] | null; notes: string }>({ name: '', kind: '', parent: null, indoor: '', floorC: '', floorHeld: 'bottoms', ppfd: '', lightHours: '', lat: '', lon: '', altM: '', waterDays: '', dryMonths: null, notes: '' });
+  let f = $state<{ name: string; kind: LocationKind | string; parent: string | null; indoor: '' | 'yes' | 'no'; floorC: string; floorHeld: 'held' | 'bottoms' | 'room'; ppfd: string; lightHours: string; lat: string; lon: string; altM: string; waterDays: string; dryMonths: number[] | null; notes: string }>({ name: '', kind: '', parent: null, indoor: '', floorC: '', floorHeld: 'bottoms', ppfd: '', lightHours: '', lat: '', lon: '', altM: '', waterDays: '', dryMonths: null, notes: '' });
   /** Places this one could sit inside: everything but itself and what is under it. */
   const homes = $derived.by(() => {
     const under = new Set(collection.subtree(id));
@@ -76,7 +76,7 @@
   function startEdit() {
     if (!loc) return;
     lightIn = 'umol';
-    f = { name: loc.name, kind: loc.type ?? '', parent: path.length > 1 ? path[path.length - 2].id : null, indoor: loc.indoor == null ? '' : loc.indoor ? 'yes' : 'no', floorC: loc.floorC == null ? '' : (units.current === 'us' ? +cToF(loc.floorC).toFixed(1) : +loc.floorC.toFixed(1)).toString(), floorHeld: loc.floorHeld ? 'held' : 'bottoms', ppfd: loc.ppfd?.toString() ?? '', lightHours: loc.lightHours?.toString() ?? '', lat: loc.lat?.toString() ?? '', lon: loc.lon?.toString() ?? '', altM: loc.altM == null ? '' : (altFt ? Math.round(loc.altM / FT) : loc.altM).toString(), waterDays: loc.waterDays?.toString() ?? '', dryMonths: loc.dryMonths ? [...loc.dryMonths] : null, notes: loc.notes ?? '' };
+    f = { name: loc.name, kind: loc.type ?? '', parent: path.length > 1 ? path[path.length - 2].id : null, indoor: loc.indoor == null ? '' : loc.indoor ? 'yes' : 'no', floorC: loc.floorC == null ? '' : (units.current === 'us' ? +cToF(loc.floorC).toFixed(1) : +loc.floorC.toFixed(1)).toString(), floorHeld: loc.floorHeld ? 'held' : loc.floorRoom ? 'room' : 'bottoms', ppfd: loc.ppfd?.toString() ?? '', lightHours: loc.lightHours?.toString() ?? '', lat: loc.lat?.toString() ?? '', lon: loc.lon?.toString() ?? '', altM: loc.altM == null ? '' : (altFt ? Math.round(loc.altM / FT) : loc.altM).toString(), waterDays: loc.waterDays?.toString() ?? '', dryMonths: loc.dryMonths ? [...loc.dryMonths] : null, notes: loc.notes ?? '' };
     fOpen = { ...f, dryMonths: f.dryMonths ? f.dryMonths.join(',') : null };
     bad = {};
     formMsg = '';
@@ -164,10 +164,10 @@
     // "Bottoms out" is the unset reading too: a place that never said is not given `floorHeld: false` by an unrelated edit (round forty-nine, 2; round thirty-five, R1-6).
     // The place's fields and its new parent are one commit: a page closed between the two left a place edited but not moved (round fifty-one, 3).
     const moving = (f.parent ?? null) !== (loc?.parentId ?? null) || collection.needsHome(id);
-    const all: Record<string, unknown> = { name: f.name.trim() || loc?.name, type: f.kind || null, indoor: f.indoor === '' ? null : f.indoor === 'yes', floorC: (() => { const v = num(f.floorC); return v == null ? null : units.current === 'us' ? +fToC(v).toFixed(2) : v; })(), floorHeld: num(f.floorC) == null ? null : f.floorHeld === 'held' ? true : loc?.floorHeld ? false : (loc?.floorHeld ?? null), ppfd: (() => { const v = num(f.ppfd); return v == null || lightIn !== 'lux' ? v : luxToPpfd(v); })(), lightHours: num(f.lightHours), lat: num(f.lat), lon: num(f.lon), altM: alt, waterDays: num(f.waterDays), dryMonths: f.dryMonths ? [...f.dryMonths].sort((x, y) => x - y) : null, notes: f.notes.trim() || null };
+    const all: Record<string, unknown> = { name: f.name.trim() || loc?.name, type: f.kind || null, indoor: f.indoor === '' ? null : f.indoor === 'yes', floorC: (() => { const v = num(f.floorC); return v == null ? null : units.current === 'us' ? +fToC(v).toFixed(2) : v; })(), floorHeld: num(f.floorC) == null ? null : f.floorHeld === 'held' ? true : loc?.floorHeld ? false : (loc?.floorHeld ?? null), floorRoom: num(f.floorC) == null ? null : f.floorHeld === 'room' ? true : loc?.floorRoom ? false : (loc?.floorRoom ?? null), ppfd: (() => { const v = num(f.ppfd); return v == null || lightIn !== 'lux' ? v : luxToPpfd(v); })(), lightHours: num(f.lightHours), lat: num(f.lat), lon: num(f.lon), altM: alt, waterDays: num(f.waterDays), dryMonths: f.dryMonths ? [...f.dryMonths].sort((x, y) => x - y) : null, notes: f.notes.trim() || null };
     const asOpened = { ...f, dryMonths: f.dryMonths ? f.dryMonths.join(',') : null };
     const touched = new Set(Object.keys(asOpened).filter((k) => (asOpened as Record<string, unknown>)[k] !== fOpen[k]));
-    const byForm: Record<string, string[]> = { name: ['name'], kind: ['type'], indoor: ['indoor'], floorC: ['floorC', 'floorHeld'], floorHeld: ['floorHeld', 'floorC'], ppfd: ['ppfd'], lightHours: ['lightHours'], lat: ['lat'], lon: ['lon'], altM: ['altM'], waterDays: ['waterDays'], dryMonths: ['dryMonths'], notes: ['notes'] };
+    const byForm: Record<string, string[]> = { name: ['name'], kind: ['type'], indoor: ['indoor'], floorC: ['floorC', 'floorHeld', 'floorRoom'], floorHeld: ['floorHeld', 'floorRoom', 'floorC'], ppfd: ['ppfd'], lightHours: ['lightHours'], lat: ['lat'], lon: ['lon'], altM: ['altM'], waterDays: ['waterDays'], dryMonths: ['dryMonths'], notes: ['notes'] };
     const write = new Set<string>();
     for (const k of touched) for (const fld of byForm[k] ?? []) write.add(fld);
     // A latitude and its longitude go together: one changed writes both, so the place never holds half a pair.
@@ -364,14 +364,15 @@
     if (floor == null) return forecast.risk;
     if (forecast.risk.level === 'warning') return forecast.risk;
     const F = temp(floor, units.current, 1);
+    const gets = cond.floorRoom ? 'your room at night' : 'the coldest this space gets'; // round 359
     const nights = forecast.forecast.days.filter((d) => d.tmin <= floor);
     // A heater's set-point: outside reaching it is the heater's work, and the line says what the plants get, not a warning (round forty, own).
     if (cond.floorHeld) {
       const coldest = forecast.forecast.days.length ? forecast.forecast.days.reduce((a, b) => (b.tmin < a.tmin ? b : a)) : null;
       return { level: 'none', text: `Held at ${F} by its heater${coldest ? `; outside falls to ${temp(coldest.tmin, units.current, 1)} on ${coldest.date} (MET Norway)` : ''}. A plant that needs more than ${F} is the one at risk here.` };
     }
-    if (nights.length) return { level: 'floor', text: `Forecast reaches ${F}, the coldest this space gets, on ${nights[0].date} (${temp(nights[0].tmin, units.current, 1)} outside).` };
-    const above = `Outside stays above ${F}, the coldest this space gets, for the ${forecast.forecast.hoursCovered} hours of forecast.`;
+    if (nights.length) return { level: 'floor', text: `Forecast reaches ${F}, ${gets}, on ${nights[0].date} (${temp(nights[0].tmin, units.current, 1)} outside).` };
+    const above = `Outside stays above ${F}, ${gets}, for the ${forecast.forecast.hoursCovered} hours of forecast.`;
     return forecast.risk.level === 'none' ? { level: 'none', text: above } : { level: forecast.risk.level, text: `${forecast.risk.text} ${above}` };
   });
   // The forecast route no longer answers 'held' for alerts: an NWS call always takes MET's share too (round sixty-two
@@ -438,7 +439,7 @@
       <div class="wide grp" id="e-grp-cold"><h3>Coldest it gets</h3><p class="small muted">The lowest temperature it reaches in winter, and whether a heater holds it there.</p></div>
       <label><span>Coldest it gets {tempUnit(units.current)}</span><input id="e-floor" type="text" inputmode="decimal" bind:value={f.floorC} placeholder="the coldest it gets" oninput={() => clearBad('floorC')} aria-invalid={!!bad.floorC} aria-describedby={bad.floorC ? 'e-floor-bad' : undefined} />{#if bad.floorC}<span class="bad small" id="e-floor-bad">{bad.floorC}</span>{/if}</label>
       <!-- A set-point and a bottoming-out figure read oppositely on a cold night: outside reaching a set-point is the heater's job; reaching a bottoming-out figure is the plants' (round forty, own). -->
-      <label><span>That is</span><select id="e-floorkind" bind:value={f.floorHeld}><option value="bottoms">what it bottoms out at (unheated)</option><option value="held">held by a heater (its set-point)</option></select></label>
+      <label><span>That is</span><select id="e-floorkind" bind:value={f.floorHeld}><option value="bottoms">what it bottoms out at (unheated)</option><option value="held">held by a heater (its set-point)</option><option value="room">the room at night (no thermometer at the plant)</option></select></label>
       <div class="wide grp" id="e-grp-light"><h3>Light</h3><p class="small muted">At the plant: a phone's light-meter app reads lux at the leaf at midday; a grow light's sheet gives µmol/m²/s at a stated distance. A daylight reading is one moment's light, and the comparison reads it as held for the hours given. Light × hours gives this space's DLI, in mol/m²/day, which a plant's page sets beside its habitat's.</p></div>
       <label><span>{#if lightIn === 'lux'}Light in lux{:else}<span style="text-transform: none">µ</span>mol/m²/s of light{/if}</span><input id="e-ppfd" type="text" inputmode="decimal" bind:value={f.ppfd} oninput={() => clearBad('ppfd')} aria-invalid={!!bad.ppfd} aria-describedby={bad.ppfd ? 'e-ppfd-bad' : 'e-ppfd-in'} />{#if bad.ppfd}<span class="bad small" id="e-ppfd-bad">{bad.ppfd}</span>{/if}</label>
       <!-- A light meter's reading in lux, turned to µmol/m²/s as it is saved (round 127; SPECIES 20): × 0.0185, Apogee Instruments' factor for sunlight, daylight through glass taken as sunlight. -->
@@ -519,7 +520,7 @@
   <!-- Round 123 (MYPLANTS 30): the three conditions as figures, each "from <space>" when inherited; one set nowhere is not shown. -->
   {#if cond.floorC != null || cond.waterDays != null || cond.dryMonths?.length}
   <div class="conds" id="space-conds">
-    {#if cond.floorC != null}<div class="cond"><b>{tempN(cond.floorC, units.current, 1)}&nbsp;{tempUnit(units.current)}</b><span>{cond.floorHeld ? 'held at' : 'bottoms out at'}</span>{#if cond.from.floorC && cond.from.floorC !== loc.name}<span class="muted">from {cond.from.floorC}</span>{/if}</div>{/if}
+    {#if cond.floorC != null}<div class="cond"><b>{tempN(cond.floorC, units.current, 1)}&nbsp;{tempUnit(units.current)}</b><span>{cond.floorHeld ? 'held at' : cond.floorRoom ? 'room at night' : 'bottoms out at'}</span>{#if cond.from.floorC && cond.from.floorC !== loc.name}<span class="muted">from {cond.from.floorC}</span>{/if}</div>{/if}
     {#if cond.waterDays != null}<div class="cond"><b>{cond.waterDays} days</b><span>between waterings</span>{#if cond.from.waterDays && cond.from.waterDays !== loc.name}<span class="muted">from {cond.from.waterDays}</span>{/if}</div>{/if}
     {#if cond.dryMonths?.length}<div class="cond"><b>{monthRuns(cond.dryMonths)}</b><span>kept dry</span>{#if cond.from.dryMonths && cond.from.dryMonths !== loc.name}<span class="muted">from {cond.from.dryMonths}</span>{/if}</div>{/if}
   </div>

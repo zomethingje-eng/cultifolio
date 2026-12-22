@@ -1,9 +1,9 @@
 /**
  * Round 107 (docs/PLAN-107.md; the first hand-off's round 7, the tracker's payoff):
  *
- * - The payoff after "Add one to my plants": one comparison of two figures, each named with its source, no advice: the
- *   space's floor against the habitat's cold floor (NASA POWER), else against the coldest month's mean nightly low
- *   (CHELSA), else the space's light against the open sky (CHELSA), else the space has no floor and the card asks for it.
+ * - The payoff after "Add one to my plants": one comparison of two figures, each named, no advice: the space's
+ *   coldest against the average coldest night of the year (NASA POWER; the cold floor until round 359), else beside the
+ *   coldest month's average nightly low (CHELSA), else its light against the open sky (CHELSA), else the card asks.
  * - The backup line asks once, at the tenth plant, with no backup and no sync, until "Not now", a backup or sync.
  * - A town for the frost watch: the words asked bounded, Nominatim's answer read to five places with coordinates in range,
  *   three decimals, and the site's name its first part; the reason said before the browser asks is true of the code.
@@ -16,37 +16,40 @@ import { payoff, type PayoffIn } from '$lib/ui/grow/payoff';
 import { nudgeDue, NUDGE_AT, hideNudge, nudgeHidden, backupReminder } from '$lib/ui/backup-reminder.svelte';
 import { placeQuery, readPlaces, nominatimUrl, shortPlace, LOCATION_WHY, PLACE_CREDIT } from '$lib/weather/place';
 
-const base: PayoffIn = { space: 'windowsill', floorC: 15, floorHeld: false, ppfd: null, lightHours: null, coldFloor: { minP01: 4.4, years: 30 }, coldMonth: { tmin: 7.2, month: 'July' }, sky: { lo: 18, hi: 52 }, units: 'metric' };
+// Round 359: the sentences are $core/beside's (r359a holds them): the coldest beside the average coldest night of the year,
+// not the cold floor, and no hours assumed for a light. What stays this file's: the order, and that the card asks.
+const yours = { floorC: 15, floorHeld: false, floorRoom: false, ppfd: null as number | null, lightHours: null as number | null };
+const base: PayoffIn = { space: 'windowsill', yours, habitat: { yearLowC: 4.4, years: 30, coldMonthC: 7.2, darkest: 18 }, units: 'metric' };
 
 describe('r107a payoff: one comparison, two figures, each with its source', () => {
-  it('the floor against the cold floor', () => {
+  it('the coldest at the plant against the average coldest night of the year (the cold floor until round 359)', () => {
     const p = payoff(base);
-    expect(p.kind).toBe('cold');
-    expect(p.text).toBe("Your windowsill: coldest it gets 15.0\u00a0°C (as you set it), 10.6\u00a0°C over this habitat's cold floor, 4.4\u00a0°C (one night in a hundred colder, over 30 years, NASA POWER).");
+    expect([p.kind, p.src]).toEqual(['cold', 'NASA POWER']);
+    expect(p.text).toBe("Your windowsill's coldest night, 15\u00a0°C, is 10.6\u00a0°C warmer than the average coldest night of the year where it grows wild (4.4\u00a0°C).");
   });
   it('a floor held, under the habitat, in °F', () => {
-    const p = payoff({ ...base, floorC: 2, floorHeld: true, units: 'us' });
-    expect(p.text).toBe("Your windowsill: held at 35.6\u00a0°F (as you set it), 4.3\u00a0°F under this habitat's cold floor, 39.9\u00a0°F (one night in a hundred colder, over 30 years, NASA POWER).");
+    const p = payoff({ ...base, yours: { ...yours, floorC: 2, floorHeld: true }, units: 'us' });
+    expect(p.text).toBe("Your windowsill, held at 35.6\u00a0°F, is 4.3\u00a0°F cooler than the average coldest night of the year where it grows wild (39.9\u00a0°F).");
   });
   it('the same figure is said as the same', () => {
-    expect(payoff({ ...base, floorC: 4.4 }).text).toContain('the same as this habitat');
+    expect(payoff({ ...base, yours: { ...yours, floorC: 4.4 } }).text).toContain('is the same as the average coldest night');
   });
-  it("no cold floor read: the coldest month's mean nightly low, CHELSA", () => {
-    const p = payoff({ ...base, coldFloor: null });
-    expect(p.kind).toBe('night');
-    expect(p.text).toBe("Your windowsill: coldest it gets 15.0\u00a0°C (as you set it), 7.8\u00a0°C over the habitat's coldest-month mean nightly low, 7.2\u00a0°C in July (median year, CHELSA).");
+  it("no yearly lows: both figures, CHELSA's coldest month, and why no difference", () => {
+    const p = payoff({ ...base, habitat: { ...base.habitat, yearLowC: null } });
+    expect([p.kind, p.src]).toEqual(['cold', 'CHELSA']);
+    expect(p.text).toBe("Your windowsill's coldest night is 15\u00a0°C. The average nightly low in its habitat's coldest month is 7.2\u00a0°C. Its species page has no yearly lows, so the nearest figure is an average, not a coldest night.");
   });
-  it('no floor, a light: the light against the open sky, the hours said or assumed', () => {
-    const p = payoff({ ...base, floorC: null, ppfd: 200 });
+  it('no floor, a light: compared once its hours are given, and none assumed (12 until round 359)', () => {
+    const p = payoff({ ...base, yours: { ...yours, floorC: null, ppfd: 200 } });
     expect(p.kind).toBe('light');
-    expect(p.text).toBe('Your windowsill: 9\u00a0mol/m²/day (from the light you set, 12 hours assumed); the open sky over the habitat 18–52\u00a0mol/m²/day across the year (median year, CHELSA).');
-    expect(payoff({ ...base, floorC: null, ppfd: 200, lightHours: 14 }).text).toContain('over 14 hours');
+    expect(p.text).toMatch(/^Light at your windowsill: 200\u00a0µmol\/m²\/s when it was read\. .* needs the hours of light a day\.$/);
+    expect(payoff({ ...base, yours: { ...yours, floorC: null, ppfd: 200, lightHours: 14 } }).text).toContain('held for 14\u00a0h');
   });
   it('neither figure: the card asks for the floor; no advice in any sentence', () => {
-    const p = payoff({ ...base, floorC: null });
+    const p = payoff({ ...base, yours: { ...yours, floorC: null } });
     expect(p.kind).toBe('none');
     expect(p.text).toContain('has no "coldest it gets" set');
-    for (const x of [base, { ...base, coldFloor: null }, { ...base, floorC: null, ppfd: 300 }]) expect(payoff(x).text).not.toMatch(/\b(should|too cold|too warm|safe|move it|protect)\b/i);
+    for (const x of [base, { ...base, habitat: { ...base.habitat, yearLowC: null } }, { ...base, yours: { ...yours, floorC: null, ppfd: 300 } }]) expect(payoff(x).text).not.toMatch(/\b(should|too cold|too warm|safe|move it|protect)\b/i);
   });
 });
 

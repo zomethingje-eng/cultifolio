@@ -5,15 +5,19 @@
    * inherited temperature and light are set against the habitat's figures, a small chart beside, then the fixed closing
    * line and the species page. A missing input is its prompt, never a figure. Nothing leaves the device: the habitat's
    * figures are the species page's, already read for this page, and the space's are the collection's.
+   *
+   * Round 359: the temperature's sentence is `$core/beside`'s, as on the species page and in the line after a plant is
+   * added: the coldest at the plant beside the average coldest night of the year, a room at night beside the coldest
+   * month's average nightly low. It was set beside the cold floor and the coolest month's average night.
    */
   import { tempN, tempUnit, deltaT, type Units } from '$core/units';
-  import { viewOfPath, greenhouseLines, windowsillLines, lightsLines, molADay, type SpaceLine } from '$climate/lens-spaces';
-  import { CLOSING } from '$climate/lens-outdoors';
+  import { viewOfPath, windowsillLines, lightsLines, molADay, type SpaceLine } from '$climate/lens-spaces';
+  import { coldBeside, lightBeside, BESIDE_CLOSING, type BesideHabitat } from '$core/beside';
   import { dayLengths } from '$climate/day-length';
   type M = { tmax: number; tmin: number; dli?: number };
-  let { months, floorC, lat, space, units, speciesHref }: {
-    months: M[]; floorC: number | null; lat: number | null;
-    space: { id: string; name: string; kinds: Array<string | null>; lampAt?: number; floorC: number | null; floorHeld: boolean; ppfd: number | null; lightHours: number | null };
+  let { months, habitat, lat, space, units, speciesHref }: {
+    months: M[]; habitat: BesideHabitat; lat: number | null;
+    space: { id: string; name: string; kinds: Array<string | null>; lampAt?: number; floorC: number | null; floorHeld: boolean; floorRoom: boolean; ppfd: number | null; lightHours: number | null };
     units: Units; speciesHref: string;
   } = $props();
 
@@ -25,20 +29,24 @@
   const view = $derived(viewOfPath(space.kinds, lamp, space.lampAt ?? 0) ?? (space.floorC != null ? 'greenhouse' : 'windowsill'));
   const lines = $derived.by((): SpaceLine[] => {
     const f = { temp: fmtT, dtemp: fmtD };
-    // Under its own lamp, the temperature lines too where the space has a floor (round 175; 66.3): the lamp's line dropped the held temperature.
-    if (view === 'lights') return [...lightsLines({ ppfd: space.ppfd, hours: space.lightHours, habitat: months, days: dayLengths(lat ?? 0), ...f }).filter((l) => l.k === 'lamp'), ...(space.floorC != null ? greenhouseLines({ heldC: space.floorC, held: space.floorHeld, floorC, habitat: months, ...f }) : [])];
-    if (view === 'windowsill') return windowsillLines({ ppfd: space.ppfd, hours: space.lightHours, nightC: space.floorC, habitat: months, ...f });
-    // Greenhouse, and Outdoors: what the space is set to hold or bottom out at, against the floor and the coolest nights.
-    return space.floorC != null ? greenhouseLines({ heldC: space.floorC, held: space.floorHeld, floorC, habitat: months, ...f }) : [];
+    const cold = coldBeside({ name: space.name, yours: space, habitat, units, on: 'plant' });
+    const colds: SpaceLine[] = cold ? [{ k: 'cold', text: cold.text }] : [];
+    // A reading with no hours is shown, with what the day's figure lacks (round 359): it was asked for and not said.
+    const reading = space.ppfd != null && space.lightHours == null ? lightBeside({ name: space.name, yours: space, habitat }) : null;
+    // Under its own lamp, the temperature's line too where the space has a floor (round 175; 66.3): the lamp's line dropped the held temperature.
+    if (view === 'lights') return [...lightsLines({ ppfd: space.ppfd, hours: space.lightHours, habitat: months, days: dayLengths(lat ?? 0), ...f }).filter((l) => l.k === 'lamp'), ...colds];
+    if (view === 'windowsill') return [...windowsillLines({ ppfd: space.ppfd, hours: space.lightHours, nightC: null, habitat: months, ...f }), ...(reading ? [{ k: 'light', text: reading.text }] : []), ...colds];
+    // Greenhouse, and Outdoors: what the space is set to hold or bottom out at.
+    return colds;
   });
   const ask = $derived(
     view === 'windowsill' || view === 'lights'
-      ? (space.ppfd == null || space.lightHours == null ? { what: 'Set its light', why: 'and its hours, in µmol/m²/s or lux, to compare its light' } : null)
+      ? (space.ppfd == null || space.lightHours == null ? space.ppfd != null ? { what: 'Set its hours of light', why: 'to compare its light' } : { what: 'Set its light', why: 'and its hours, in µmol/m²/s or lux, to compare its light' } : null)
       : space.floorC == null ? { what: 'Set its temperature', why: 'the coldest it gets or the heater holds, to compare it' } : null
   );
   // The coldest it gets first, the easy figure, whether or not the light is set (round 181; the review hand-off's 75.3): it was
   // asked only once the light was, so a windowsill with nothing set asked only for µmol or lux.
-  const askNight = $derived(view === 'windowsill' && space.floorC == null ? { what: 'Set its coldest temperature', why: 'to compare its winter night' } : null);
+  const askNight = $derived(view === 'windowsill' && space.floorC == null ? { what: 'Set its coldest temperature', why: 'to compare it' } : null);
 
   // The small chart: the habitat's days and nights through its year, and the space's own temperature or light across it.
   const W = 260, H = 70, P = 4;
@@ -57,7 +65,7 @@
    * the space's figure in the ink, as on the species page; no axis figures, since the sentences beside it carry them.
    */
   const MI = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
-  const lineWord = $derived(series.line == null ? null : own != null ? `this space, ${space.floorHeld ? 'held at' : 'coldest'} ${fmtT(own)}` : `this space, ${series.line.toFixed(1)}\u00a0mol/m²/day`);
+  const lineWord = $derived(series.line == null ? null : own != null ? `this space, ${space.floorHeld ? 'held at' : space.floorRoom ? 'the room at night' : 'coldest'} ${fmtT(own)}` : `this space, ${series.line.toFixed(1)}\u00a0mol/m²/day`);
   const path = (v: number[]) => v.map((y, k) => `${k ? 'L' : 'M'}${xx(k).toFixed(1)},${yy(y).toFixed(1)}`).join('');
 </script>
 
@@ -81,7 +89,7 @@
       {#each lines as l (l.k)}<p id="cmp-{l.k}">{l.text}</p>{/each}
       {#if askNight}<p id="cmp-ask-night"><a class="tap" href="/places/{space.id}?edit=1">{askNight.what}</a> {askNight.why}.</p>{/if}
       {#if ask}<p id="cmp-ask"><a class="tap" href="/places/{space.id}?edit=1">{ask.what}</a> {ask.why}.</p>{/if}
-      <p class="small muted">{CLOSING} <a href="/species/{speciesHref}#year-panel">The species page</a> compares it month by month.</p>
+      <p class="small muted" id="cmp-closing">{BESIDE_CLOSING} <a href="/species/{speciesHref}#hardiness">{habitat.yearLowC != null ? 'All three cold figures' : 'How cold it gets'}</a>. <a href="/species/{speciesHref}#year-panel">The species page</a> compares it month by month.</p>
     </div>
   </div>
 </section>

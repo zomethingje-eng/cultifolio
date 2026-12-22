@@ -88,14 +88,14 @@ async function addInSpace(page: Page, name: string) {
   const opt = await page.locator('#f-loc option', { hasText: name }).getAttribute('value');
   await page.selectOption('#f-loc', opt!);
   await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
-  await expect(page.locator('#payoff-line')).toContainText("this habitat's cold floor");
+  await expect(page.locator('#payoff-line')).toContainText('the average coldest night of the year where it grows wild'); // the cold floor until round 359
 }
 
 test('r309c 3: a plant\'s record and its payoff say the day the habitat\'s figure was read', async ({ page }) => {
   allowWrites(30_000);
   await addInSpace(page, 'West sill');
   await expect(page.locator('#payoff-read')).toHaveText(READ_DAY);
-  await expect(page.locator('#payoff-read')).toHaveText("The habitat's figure read 20 September 2026.");
+  await expect(page.locator('#payoff-read')).toHaveText("The habitat's figure: NASA POWER, 39 years at a typical spot in the range, read 20 September 2026."); // named with its source since round 359, whose sentence holds none
   // The habitat line, in the "How it compares" fold (drawn closed: its words are on the page all the same).
   await expect(page.locator('#habitat-src')).toHaveCount(1);
   expect(await page.locator('#habitat-src').textContent()).toMatch(READ_DAY);
@@ -110,7 +110,7 @@ test('r309c 4: from a sheet built before round 309 (no sources held) the record 
     await r.fulfill({ response: res, json: sheets.map(({ src: _src, ...rest }) => rest) });
   });
   await addInSpace(page, 'North sill');
-  await expect(page.locator('#payoff-read')).toHaveCount(0);
+  await expect(page.locator('#payoff-read')).toHaveText("The habitat's figure: NASA POWER, 39 years at a typical spot in the range."); // its source since round 359, and no day claimed (no line at all before)
   const line = (await page.locator('#habitat-src').textContent())!.replace(/\s+/g, ' ').trim();
   expect(line).toBe("The habitat's figures: CHELSA and NASA POWER; its species page says the day each was read.");
   expect(line).not.toMatch(READ_DAY);

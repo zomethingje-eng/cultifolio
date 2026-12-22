@@ -20,6 +20,8 @@ export const RAIN: RangeWords = { label: 'Your rain', below: 'drier', above: 'we
 export const LIGHT: RangeWords = { label: 'Its light', below: 'dimmer', above: 'brighter' };
 export const HELD: RangeWords = { label: 'The temperature it is held at', below: 'colder', above: 'warmer' };
 export const COLDEST: RangeWords = { label: 'Its coldest night', below: 'colder', above: 'warmer' };
+/** The room's night, where no thermometer stands at the plant (round 359). */
+export const ROOM_NIGHT: RangeWords = { label: 'Your room at night', below: 'colder', above: 'warmer' };
 
 export const RANGE_NOTE = 'The range is where its records are, not the limit of where it can grow.';
 /** Words a range line never holds (the owner's decision; tests/unit/r148a-lens-range.test.ts reads every line for them). */

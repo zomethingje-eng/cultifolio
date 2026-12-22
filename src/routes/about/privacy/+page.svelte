@@ -202,7 +202,7 @@
     <li><code>cultifolio.visits</code>, <code>cultifolio.lastVisit</code> and <code>cultifolio.installSnoozedUntil</code>: when to offer installing the app.</li>
     <li><code>cultifolio.plantsView</code>: how My plants lists your plants on this device, as photographs, rows or a table.</li>
     <li><code>cultifolio.plantsCols</code>: the columns you added to My plants' table on this device.</li>
-    <li><code>cultifolio.lensView</code>: the view you last chose to compare a species with, on this device.</li>
+    <li><code>cultifolio.lensView</code>: the view you last chose to compare a species with, in the year or in “Set it beside where you grow”, on this device. The figures you give there are saved as a space of yours, in your collection, and your location as the one in Settings.</li>
     <li><code>cultifolio.views</code>: 1 or 2, whether this device has opened a page of the site before, so the service worker is installed from the second.</li>
     <li><code>cultifolio.recentSearches</code>: the last eight searches you opened from the search box at the top of every page (the words typed, the row's name and its address), shown when the box is empty and forgotten by its "Clear recent searches". Never sent.</li>
     <li><code>cultifolio.welcomed</code>: the front page's welcome dismissed. <code>cultifolio.hasMine</code>: that this device has species of its own, so the front page opens on them; never written from the example collection.</li>

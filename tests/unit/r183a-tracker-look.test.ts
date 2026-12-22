@@ -62,7 +62,7 @@ describe('r183a: the tracker as the boards draw it', () => {
     expect(s).toMatch(/<figcaption class="cmpkey" id="cmp-key">/);
     expect(s).toMatch(/habitat days<\/span>/);
     expect(s).toMatch(/habitat nights<\/span>/);
-    expect(s).toMatch(/`this space, \$\{space\.floorHeld \? 'held at' : 'coldest'\}/);
+    expect(s).toMatch(/`this space, \$\{space\.floorHeld \? 'held at' : space\.floorRoom \? 'the room at night' : 'coldest'\}/); // the room's figure since round 359
     expect(s).toMatch(/const MI = \['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'\];/);
     expect(s).toMatch(/\.ca \{ fill: none; stroke: var\(--m-heat\);/);
     expect(s).toMatch(/\.cb \{ fill: none; stroke: var\(--m-cold\);[^}]*stroke-dasharray/);

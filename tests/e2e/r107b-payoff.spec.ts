@@ -1,8 +1,9 @@
 /**
  * Round 107 (docs/PLAN-107.md; the first hand-off's round 7, the tracker's payoff), in the browser:
  *
- * - A plant added from a species page opens its page on one comparison: the space's floor against Copiapoa cinerea's
- *   cold floor (6.5 °C over 40 years, NASA POWER, in the fixture), each figure with its source; a reload shows no card.
+ * - A plant added from a species page opens its page on one comparison: the space's coldest against Copiapoa cinerea's
+ *   average coldest night of the year (6.2 °C, NASA POWER, in the fixture; the cold floor, 6.5 °C, until round 359), the
+ *   habitat's figure with its source; a reload shows no card.
  * - A plant added with no space is asked for one in the card, then for the space's floor, and the line follows.
  * - Today with no plants is one button to add one; the frost watch says why before it asks where you are, and takes a
  *   town (OpenStreetMap's Nominatim, answered here by a route), which becomes the site.
@@ -46,13 +47,13 @@ async function addFromSpecies(page: Page, spaceName: string | null) {
   await addAndWait(page, () => page.getByRole('button', { name: /^Add/ }).click());
 }
 
-test('r107b 1: a plant just added opens on its space\'s floor beside the habitat\'s cold floor, and a reload shows no card', async ({ page }) => {
+test('r107b 1: a plant just added opens on its space\'s coldest beside the average coldest night of the year, and a reload shows no card', async ({ page }) => {
   allowWrites(30_000);
   await space(page, 'East sill', '2');
   await addFromSpecies(page, 'East sill');
   const card = page.locator('#payoff');
   await expect(card.locator('h2')).toHaveText('Your plant against its habitat');
-  await expect(page.locator('#payoff-line')).toHaveText("Your East sill: coldest it gets 2.0 °C (as you set it), 4.5 °C under this habitat's cold floor, 6.5 °C (one night in a hundred colder, over 40 years, NASA POWER).");
+  await expect(page.locator('#payoff-line')).toHaveText("Your East sill's coldest night, 2 °C, is 4.2 °C cooler than the average coldest night of the year where it grows wild (6.2 °C).");
   await expect(card).not.toContainText(/should|too cold|protect/i);
   await page.reload(); await ready(page);
   await expect(page.locator('h1.sci')).toBeVisible();
@@ -70,7 +71,7 @@ test('r107b 2: with no space, the card asks for one, then for its floor, and the
   await expect(page.locator('#payoff-line')).toContainText('Your Bench 2 has no "coldest it gets" set') // round 178: a space's floor is "Coldest it gets";
   await page.fill('#payoff-floor', '10');
   await card.getByRole('button', { name: 'Use this floor' }).click();
-  await expect(page.locator('#payoff-line')).toHaveText("Your Bench 2: coldest it gets 10.0 °C (as you set it), 3.5 °C over this habitat's cold floor, 6.5 °C (one night in a hundred colder, over 40 years, NASA POWER).");
+  await expect(page.locator('#payoff-line')).toHaveText("Your Bench 2's coldest night, 10 °C, is 3.8 °C warmer than the average coldest night of the year where it grows wild (6.2 °C).");
   await card.getByRole('button', { name: 'Close' }).click();
   await expect(page.locator('#payoff')).toHaveCount(0);
 });
