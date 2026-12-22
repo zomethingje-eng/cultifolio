@@ -43,7 +43,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'list', q: 'Why is my species not here?',
-    a: ['The list of species was derived by rule, not chosen by hand.', 'A species that is not here says nothing about the plant, only about the list.'],
+    a: ['The list of species was derived by rule, not by hand.', 'A species not here says nothing about the plant, only the list.'],
     href: '/about/how#list', more: 'Which species are here', at: 'src/routes/about/how/+page.svelte'
   },
   {
