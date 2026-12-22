@@ -956,7 +956,8 @@
   {#if frontIdle}
     <!-- Round 360: today's plant's photograph is the front page's first; the strip is at its foot. -->
     {#if data.today}
-      <link rel="preload" as="image" href={data.today.photo.src} fetchpriority="high" />
+      <!-- On a wide screen it is on the first screen; on a phone it is on the second, and is asked in its turn (round 371). -->
+      <link rel="preload" as="image" href={data.today.photo.src} media="(min-width: 900px)" fetchpriority="high" />
       {#each imgHosts([data.today.photo.src]) as h (h)}<link rel="preconnect" href={h} />{/each}
     {/if}
   {:else if (visitor || !mineAsked) && lead?.photo && !searchMode}

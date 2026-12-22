@@ -89,14 +89,15 @@ export function leadOf(d: Pick<Dossier, 'slug' | 'name' | 'climate' | 'distribut
 
 /**
  * A species' lead photograph as the lead shows it: the page's hero among its open photographs, with its credit and the day
- * the credit was read; null when there is none, or the credit's day is not known (M2). `size`: today's
- * plant on the front page (round 360) is drawn at 84 px, so it asks the small copy. `chosen`: a photograph asked for by its
+ * the credit was read; null when there is none, or the credit's day is not known (M2). The front
+ * page's plant card asks the medium size too since round 371 (Design's reply 7); `size` 'small' is for a small picture. `chosen`: a photograph asked for by its
  * id (round 371), shown only while the page holds it, open, and not marked cultivated; else the hero.
  */
 export function leadPhotoOf(d: Pick<Dossier, 'name' | 'photos' | 'upstream'>, size: PhotoSize = 'medium', chosen?: string): Lead['photo'] {
   const open = d.photos.filter(showable);
   const hero = (chosen && open.find((p) => p.src === 'inat' && String(p.id) === chosen && p.captive === false)) || heroOf(open);
-  return hero ? photoLine(d, hero, size === 'medium' ? phoneImgUrl(photoAt(hero.thumb, 'medium')) : imgUrl(photoAt(hero.thumb, size))) : null; // the lead's: at quality 80 once made (round 206; phoneWanted)
+  // The copies at quality 80 are made of a page's lead alone, so a chosen photograph asks the plain copy.
+  return hero ? photoLine(d, hero, size === 'medium' && String(hero.id) !== chosen ? phoneImgUrl(photoAt(hero.thumb, 'medium')) : imgUrl(photoAt(hero.thumb, size))) : null; // the lead's: at quality 80 once made (round 206; phoneWanted)
 }
 
 type Photo = Dossier['photos'][number];

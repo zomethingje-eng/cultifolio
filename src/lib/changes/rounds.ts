@@ -116,7 +116,7 @@ export const ROUNDS: readonly Round[] = [
     reader: 'The front page opens with Welwitschia, a desert plant of Angola and Namibia.',
     lines: [
       'It stands under the search every day, where a different plant stood each day. Its figures are its own page\'s.',
-      'Its photograph is of a plant in the wild, in Namibia.',
+      'Its photograph is of a plant in the wild, in Namibia, and is larger than the plant\'s picture was.',
       'How it is made says that this is a choice and not a rule, and which plant stands in if its page cannot be read.'
     ]
   },

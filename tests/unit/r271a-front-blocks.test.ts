@@ -171,7 +171,7 @@ describe('r271a 3: the example\'s preview is the example\'s own records', () => 
 
 describe('r271a 4: the front page\'s photograph is its species page\'s own lead (round 360)', () => {
   // Round 271 had the hero and the pair show a wild photograph by a rule of size and shape, or one pinned by hand; neither
-  // is drawn since round 360, and the rule is gone with them: today's plant shows its page's lead, at the small size.
+  // is drawn since round 360, and the rule is gone with them: today's plant shows its page's lead.
   it('the same photograph, credit and day, asked as a copy the copy step makes (pageWanted)', () => {
     const d = JSON.parse(readFileSync('fixtures/dossiers/s/v3/k2735933.json', 'utf8'));
     const page = leadPhotoOf(d)!, small = leadPhotoOf(d, 'small')!;

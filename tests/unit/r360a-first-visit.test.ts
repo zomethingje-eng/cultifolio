@@ -80,7 +80,7 @@ describe('r360a 2: what it says is its record\'s', () => {
     expect(t.rainMm).toBe(yearRain(c.months, c.annualRain).mm);
     expect([t.places, t.kept]).toEqual([c.cells, c.records]);
     expect(d.summary!.text.startsWith(t.quote.text)).toBe(true);
-    expect(t.photo.src).toMatch(/small/);
+    expect(t.photo.src).toMatch(/medium/); // round 371: a larger picture
     expect(t.read).toBeNull(); // the record counts no records read: none is said
     const counted = rec(); (counted.occurrences as { funnel?: unknown }).funnel = { read: 512 };
     expect(todayOf(counted, '2026-07-04')!.read).toBe(512);

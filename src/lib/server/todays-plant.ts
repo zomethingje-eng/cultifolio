@@ -66,7 +66,7 @@ export function todayOf(d: Dossier, date: string, common: string | null = null):
   const yl = yearLowsOf(c.extremes.lows);
   // Its page's own lead: a rule that picks another reads nothing of what a photograph shows (round 309's mend).
   // Round 371: the front page's own plant has a photograph chosen by eye.
-  const photo = leadPhotoOf(d, 'small', d.slug === FRONT_PLANT ? FRONT_PHOTO : undefined);
+  const photo = leadPhotoOf(d, 'medium', d.slug === FRONT_PLANT ? FRONT_PHOTO : undefined);
   const text = d.summary ? firstSentences(d.summary.text, 1).text : '';
   if (!yl || !c.extremes.lows || !photo || !d.summary || !text) return null;
   const lat = habitatLatOf(d);

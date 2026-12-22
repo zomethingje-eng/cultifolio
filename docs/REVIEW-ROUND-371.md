@@ -16,7 +16,11 @@
    only; one date gives the heading's day and the figure's month. The sample picture's "22 September" was typed in by hand to try the
    longest day, not read from a clock; r371a 5 now holds the two together.
 
+7. The photograph is larger (Design's reply 7): on a phone the card's full width at 3:2, edge to edge at its top; on a wide screen 200 px
+   wide at the head's left. Its credit stands under it. Its room is kept from the first paint, a photograph that does not load says so
+   there, and on a phone it is no longer asked before the page's own parts. It asks the 500 px copy (58 kB, where 13 kB was).
+
 It shows no everyday
 name: the index's first, "Angolan Welwitschia", names one of its subspecies' countries, not the species.
 
-Tests: r371a; r62w reads the new summary line. The browser tests' corpus holds no Welwitschia, so they still read the plant that stands in.
+Tests: r371a; r371b (the photograph's room, place and credit; the whole card on a 1,280 by 800 screen); r62w reads the new summary line. The browser tests' corpus holds no Welwitschia, so they still read the plant that stands in.

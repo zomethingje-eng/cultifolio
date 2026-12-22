@@ -37,7 +37,7 @@ describe('r371a', () => {
     const lead = todayOf(d, '2026-12-23')!.photo.src;
     const wild = { ...d.photos[0], src: 'inat', id: FRONT_PHOTO, captive: false, url: `https://inaturalist-open-data.s3.amazonaws.com/photos/${FRONT_PHOTO}/large.jpeg`, thumb: `https://inaturalist-open-data.s3.amazonaws.com/photos/${FRONT_PHOTO}/medium.jpeg` };
     const withIt = (p: object) => ({ ...d, photos: [...d.photos, { ...wild, ...p }] }) as Dossier;
-    expect(todayOf(withIt({}), '2026-12-23')!.photo.src).toContain(`/${FRONT_PHOTO}/small`);
+    expect(todayOf(withIt({}), '2026-12-23')!.photo.src).toContain(`/${FRONT_PHOTO}/medium`);
     expect(todayOf(withIt({ captive: true }), '2026-12-23')!.photo.src).toBe(lead);
     expect(todayOf({ ...withIt({}), slug: 'copiapoa-cinerea' } as Dossier, '2026-12-23')!.photo.src).toBe(lead);
   });
