@@ -3,7 +3,7 @@ import { corpusNow } from '$lib/server/dossiers';
 import { forBuild } from '$lib/server/build';
 import { limited } from '$lib/server/sync';
 import { browseOf, hasBrowse } from '$lib/browse/load.server';
-import { suggest } from '$lib/browse/suggest';
+import { suggest, ALL_PLACES } from '$lib/browse/suggest';
 import { _clean } from '../search/+server';
 import type { RequestHandler } from './$types';
 
@@ -31,5 +31,6 @@ export const GET: RequestHandler = async ({ url, platform, fetch, getClientAddre
   const headers = { 'cache-control': asked && asked === c.corpus ? forBuild(url, 'public, max-age=300') : 'no-store' };
   if (!hasBrowse(c)) return json({ rows: [], unbuilt: true }, { headers });
   const p = await browseOf(c, platform, fetch);
-  return json({ rows: suggest(p, q) }, { headers });
+  // `all`: the results page's, a sentence's every place (round 366); the box's six otherwise.
+  return json({ rows: suggest(p, q, url.searchParams.get('all') === '1' ? ALL_PLACES : undefined) }, { headers });
 };

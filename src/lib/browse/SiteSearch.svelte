@@ -25,6 +25,9 @@
   import { openPin } from './pinned.svelte';
   import type { Suggestion } from './suggest';
   import { rowFigures } from './row-words';
+  import { placeSentence, noPlaceWords, unreadWords } from './place-sentence';
+  import { NEAREST, NONE_NEAR } from './nearest-words';
+  import { PAGE_IN_DEMO } from '$lib/db/demo';
   import { everydayName, namesTheHit } from '$core/search';
   import { everydayHeading, everydayCount, everydayCountOf, onlyThatGenus, placeTyped, GENUS_OF_NAME } from './everyday';
   import { units } from '$lib/ui/units.svelte';
@@ -57,7 +60,7 @@
   let browse = $state<Suggestion[]>([]);
   let species = $state<SearchFound | null>(null);
   /** What the panel says when no name of the reference matches at all (the third hand-off's 15a): one line, not silence. */
-  const NONE = (t: string) => `No name in the reference matches “${t}”. Botanical names and English names are searched.`;
+  const NONE = (t: string) => `No name in the reference matches “${t}”. Botanical names and English names are searched. ${NONE_NEAR}`;
   let note = $state<string | null>(null);
   let busy = $state(false);
   let recent = $state<Recent[]>([]);
@@ -136,6 +139,9 @@
     });
   });
 
+  /** The rows are a sentence's places (round 366), or the sentence's place is none the reference knows. */
+  const placed = $derived(browse.some((x) => x.place));
+  const noPlace = $derived.by(() => { const s = answeredFor === null || browse.length ? null : placeSentence(answeredFor); return !!s?.strong && Array.isArray(species) && !species.length; });
   const options = $derived.by((): Option[] => {
     const typed = q.trim();
     if (!typed) {
@@ -157,7 +163,14 @@
     // An everyday name's species before the browse rows (round 355: Enter on "pothos" opened the genus Pothos), but never
     // before a place spelt as typed.
     const lead = everyday && !placeTyped(answeredFor ?? typed, browse) ? sp.splice(0, 1) : [];
-    return [...mine, ...lead, ...b, ...sp, { id: `${id}-all`, group: 'all', label: kept ? `Your plants matching “${typed}”` : `Every species matching “${typed}”`, href: kept ? `/plants?q=${encodeURIComponent(typed)}` : resultsHref(typed) }];
+    // Nothing at all (round 366, Design's stage 6): two ways on, after the results page's row, which Enter still opens. The
+    // example collection is not the visitor's own, so nothing is added to it from here.
+    const none = note !== null && note === NONE(typed) ? [
+      ...(PAGE_IN_DEMO ? [] : [{ id: `${id}-add`, group: 'all' as const, label: `Add “${typed}” to my plants anyway`, sub: 'its record works without a species page', href: `/plants/new?species=${encodeURIComponent(typed)}` }]),
+      { id: `${id}-places`, group: 'all' as const, label: 'Browse plants by place', href: '/region' }
+    ] : [];
+    if (placed || noPlace) return [...mine, ...b, { id: `${id}-all`, group: 'all', label: placed ? 'Every place this names, on a page' : `Search for “${typed}”`, href: resultsHref(typed) }, ...(noPlace ? [{ id: `${id}-places`, group: 'all' as const, label: 'Browse plants by place', href: '/region' }] : [])];
+    return [...mine, ...lead, ...b, ...sp, { id: `${id}-all`, group: 'all', label: kept ? `Your plants matching “${typed}”` : `Every species matching “${typed}”`, href: kept ? `/plants?q=${encodeURIComponent(typed)}` : resultsHref(typed) }, ...none];
   });
   /** The first row the arrows reach: a full species name typed, else the first row. */
   const firstPick = $derived.by(() => { const e = options.findIndex((o) => o.exact); return e >= 0 ? e : options.length ? 0 : -1; });
@@ -185,7 +198,8 @@
       if (n !== asked) return; // a later query is on its way
       browse = b;
       species = Array.isArray(s) ? s : null;
-      note = s === null ? 'The reference could not be reached, so no species are listed.' : Array.isArray(s) && !s.length && !b.length && !s.held && !s.narrow ? NONE(text) : !Array.isArray(s) ? limitSentence(s.limited) : s.narrow ? narrowSentence(text) : searchedSentence(text, s, s);
+      const said = placeSentence(text);
+      note = said && b.some((x) => x.place) ? unreadWords(said) || null : said?.strong && Array.isArray(s) && !s.length && !b.length ? noPlaceWords(said) : s === null ? 'The reference could not be reached, so no species are listed.' : Array.isArray(s) && !s.length && !b.length && !s.held && !s.narrow ? NONE(text) : !Array.isArray(s) ? limitSentence(s.limited) : s.narrow ? narrowSentence(text) : searchedSentence(text, s, s);
       busy = false;
       active = -1;
       answeredFor = text;
@@ -231,7 +245,7 @@
   function onfocus() { focused = true; recent = recentSearches(); pinned = pinnedViews(); pinsRead = collection.ready; open = true; }
   function onblur() { focused = false; setTimeout(() => { if (!focused) open = false; }, 120); }
 
-  const groupLabel = $derived<Record<Group, string>>({ mine: 'Your plants', pinned: 'Pinned', recent: 'Recent searches', everyday: everyday ?? '', browse: everyday && onlyThatGenus(answeredFor ?? '', browse) ? GENUS_OF_NAME : 'Browse', species: 'Species', all: '', clear: '' });
+  const groupLabel = $derived<Record<Group, string>>({ mine: 'Your plants', pinned: 'Pinned', recent: 'Recent searches', everyday: everyday ?? '', browse: everyday && onlyThatGenus(answeredFor ?? '', browse) ? GENUS_OF_NAME : placed ? 'Places' : browse[0]?.near ? NEAREST : 'Browse', species: 'Species', all: '', clear: '' });
   const groups = $derived.by(() => {
     const out: Array<{ g: Group; items: Array<{ o: Option; i: number }> }> = [];
     options.forEach((o, i) => { const last = out[out.length - 1]; const g = o.group === 'clear' ? 'recent' : o.group; if (last && last.g === g) last.items.push({ o, i }); else out.push({ g, items: [{ o, i }] }); });

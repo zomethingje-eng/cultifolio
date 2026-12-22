@@ -6,6 +6,8 @@
    */
   import SiteSearch from '$lib/browse/SiteSearch.svelte';
   import { rowFigures } from '$lib/browse/row-words';
+  import { placeSentence, noPlaceWords, unreadWords } from '$lib/browse/place-sentence';
+  import { NEAREST, NONE_NEAR } from '$lib/browse/nearest-words';
   import { listReadLine, LIST_SOURCES } from '$lib/ui/ref/source-line';
   import { spanOf } from '$dossier/read-day';
   import { searchedSentence, narrowSentence, limitSentence } from '$lib/ui/ref/searched';
@@ -18,7 +20,9 @@
   const a = $derived(data.answer);
   const hits = $derived(a?.hits ?? []);
   const total = $derived(a?.total ?? (a ? data.at + hits.length : 0));
-  const title = $derived(!data.q ? 'Search · Cultifolio' : a ? `${data.q}: ${hits.length ? `${fmt(total)} species` : 'no species'} · Cultifolio` : `${data.q} · Search · Cultifolio`);
+  /** A sentence that names a place (round 366): its places alone, and no species section, since no species answers it. */
+  const sentence = $derived.by(() => { const s = placeSentence(data.q); return s && (s.strong || data.browse.some((r) => r.place)) ? s : null; });
+  const title = $derived(sentence ? `${data.q} · Search · Cultifolio` : !data.q ? 'Search · Cultifolio' : a ? `${data.q}: ${hits.length ? `${fmt(total)} species` : 'no species'} · Cultifolio` : `${data.q} · Search · Cultifolio`);
   const said = $derived(a ? (a.narrow ? narrowSentence(data.q) : searchedSentence(data.q, a as never, hits as never)) : null);
   const more = $derived(!!a && !a.narrow && data.at + hits.length < Math.min(total, a.kept ?? total));
   /** The heading over the first species where an everyday name typed whole put it there (round 355); on the first page alone. */
@@ -69,14 +73,20 @@
   {#if lead && !placeFirst}{@render everydayRow(lead)}{/if}
   {#if data.browse.length}
     <section aria-labelledby="search-browse-h">
-      <h2 class="sec" id="search-browse-h">{everyday && onlyThatGenus(data.q, data.browse) ? GENUS_OF_NAME : 'Browse'}</h2>
+      <h2 class="sec" id="search-browse-h">{everyday && onlyThatGenus(data.q, data.browse) ? GENUS_OF_NAME : sentence ? 'Places' : data.browse[0].near ? NEAREST : 'Browse'}</h2>
+      {#if sentence && unreadWords(sentence)}<p class="note" id="search-unread">{unreadWords(sentence)}</p>{/if}
       <ul class="rows">{#each data.browse as r (r.href)}<li><a href={r.href}>{#if r.sci && r.label.includes(r.sci)}{r.label.slice(0, r.label.indexOf(r.sci))}<i>{r.sci}</i>{r.label.slice(r.label.indexOf(r.sci) + r.sci.length)}{:else}{r.label}{/if}</a>{#if r.sub}<span class="sub">{r.sub}</span>{/if}</li>{/each}</ul>
     </section>
   {/if}
 
   {#if lead && placeFirst}{@render everydayRow(lead)}{/if}
 
-  {#if a && (rest.length || !lead)}
+  {#if sentence && !data.browse.length && data.state === 'answered'}
+    <p class="note" id="search-no-place">{noPlaceWords(sentence)}</p>
+    <p class="ways"><a class="btn" href="/region">Browse plants by place</a></p>
+  {/if}
+
+  {#if a && !sentence && (rest.length || !lead)}
     <section aria-labelledby="search-species-h">
       <h2 class="sec" id="search-species-h">Species</h2>
       {#if said}<p class="note" id="search-said">{said}</p>{/if}
@@ -92,7 +102,8 @@
       {:else if a.held}
         <p class="note" id="search-held">No name in the reference is spelt “{data.q}”. It has {fmt(a.held.n)} species of <i>{a.held.genus}</i>: <a href="/genus/{a.held.slug}">{a.held.n === 1 ? 'that one' : 'all of them'}</a>. The reference lists species (<a href="/about/how#list">which ones</a>), so a cultivar or a trade name has no page of its own. You can still <a href={addHref} onclick={(e) => addLeavesExample(e, addHref)}>add it as a plant</a>. Its record works without a species page.</p>
       {:else if !a.narrow}
-        <p class="note" id="search-none">No name in the reference matches “{data.q}”. {READS} It has a fixed list of species (<a href="/about/how#list">which ones</a>), so a plant you grow may not be on it. You can still <a href={addHref} onclick={(e) => addLeavesExample(e, addHref)}>add it as a plant</a>. Its record works without a species page.</p>
+        <p class="note" id="search-none">No name in the reference matches “{data.q}”. {READS} {NONE_NEAR} It has a fixed list of species (<a href="/about/how#list">which ones</a>), so a plant you grow may not be on it. Its record works without a species page.</p>
+        <p class="ways" id="search-ways"><a class="btn pri" href={addHref} onclick={(e) => addLeavesExample(e, addHref)}>Add “{data.q}” to my plants anyway</a> <a class="btn" href="/region">Browse plants by place</a></p>
       {/if}
     </section>
   {/if}
@@ -105,6 +116,8 @@
   .reads { margin: 6px 0 0; font-size: var(--fs-sm); color: var(--mut, var(--ink3)); }
   .sec { margin: 22px 0 6px; }
   .note { margin: 8px 0; color: var(--ink2); }
+  .ways { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .ways .btn { white-space: normal; overflow-wrap: anywhere; }
   .count { margin: 4px 0; font-size: var(--fs-sm); color: var(--mut, var(--ink3)); }
   .rows { list-style: none; margin: 0; padding: 0; }
   .rows li { display: grid; padding: 8px 0; border-top: 1px solid var(--rule2, var(--rule)); }

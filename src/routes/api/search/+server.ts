@@ -8,7 +8,7 @@ import { slugify } from '$core/names';
 import { limited } from '$lib/server/sync';
 import { droppedLabel, nearAnswer, genusReading, genusOfReading, leftOut, shorterReadings, nearestGenus, rankedWords } from '$core/search';
 import { lookupOf } from '$lib/server/lookup';
-import { placeSpelt as placeSpeltAs } from '$lib/browse/suggest';
+import { placeSpelt as placeSpeltAs, sentenceOf } from '$lib/browse/suggest';
 import { genusOf } from '$core/names';
 
 /**
@@ -97,6 +97,9 @@ export const GET: RequestHandler = async ({ url, platform, fetch, getClientAddre
     ...(Number.isInteger(x.kept) ? { kept: x.kept as number } : {}),
     ...(Array.isArray(x.regions) ? { regions: (x.regions as Region[]).filter((r) => r && typeof r.name === 'string' && r.row && typeof r.row.id === 'string' && typeof r.row.label === 'string') } : {})
   });
+  // A sentence that names a place (round 366, `placeSentence`) is no species' name: its places are /api/suggest's, and no
+  // species answers it. "plants native to mexico" was retried as "plants native" and answered Neptunia gracilis.
+  if (sentenceOf(q)) return answer(c.corpus, [], undefined, false, false, { total: 0 });
   // A cache that fails to answer is a search, not a 500.
   const hit = edge ? await edge.match(key).catch(() => undefined) : undefined;
   if (hit) {

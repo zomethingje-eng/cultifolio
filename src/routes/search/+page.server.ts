@@ -29,7 +29,7 @@ export const load: PageServerLoad = async ({ url, fetch, cookies, request, setHe
   if (OWN.test(q)) return { ...base, state: 'own' as const, answer: null, browse: [] as Suggestion[] };
   const [s, b] = await Promise.all([
     fetch(`/api/search?q=${encodeURIComponent(q)}&n=${_PAGE}&shape=2${at ? `&at=${at}` : ''}`).catch(() => null),
-    at ? Promise.resolve(null) : fetch(`/api/suggest?q=${encodeURIComponent(q)}`).catch(() => null)
+    at ? Promise.resolve(null) : fetch(`/api/suggest?q=${encodeURIComponent(q)}&all=1`).catch(() => null)
   ]);
   const browse = b?.ok ? (((await b.json().catch(() => null)) as { rows?: Suggestion[] } | null)?.rows ?? []) : [];
   if (!s) return { ...base, state: 'unreached' as const, answer: null, browse };

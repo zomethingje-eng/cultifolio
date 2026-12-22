@@ -10,10 +10,12 @@
 import { slugify, withoutSign } from '$core/names';
 import { regionsTyped } from '$core/regions';
 import { nearestGenus } from '$core/search';
+import { nameOrder } from './order';
 import { queryString, wholeCounts, countIn, facetsOf, EMPTY, GENUS_PAGE_MIN, type Prepared } from './engine';
 import { GROUPS, GROUP_SLUG, groupTitle, groupsTyped, LIFE_WORD } from './habitat-filters';
 import { COUNTRIES, LEVEL3, REGIONS, regionOf, regionFold, aliases, level3Of, type Country, type Region } from './tdwg';
 import { FORMER_NAMES } from '$dossier/former-names';
+import { placeSentence, type PlaceSentence } from './place-sentence';
 
 export type SuggestKind = 'combined' | 'genus' | 'family' | 'country' | 'region' | 'group' | 'life';
 export interface Suggestion {
@@ -25,8 +27,14 @@ export interface Suggestion {
   sub: string;
   href: string;
   n: number;
+  /** A row of a sentence that names a place (round 366; `placeSentence`): the box and the results page head these "Places". */
+  place?: true;
+  /** A genus not spelt as typed but nearest to it by the search's rule (`nearestGenus`), headed "The nearest name" (round 366). */
+  near?: true;
 }
 const MAX = 6;
+/** The rows a results page lists for a sentence: a country's every region (the United States have 51). */
+export const ALL_PLACES = 80;
 const fold = regionFold;
 const fmt = (n: number) => n.toLocaleString('en-GB');
 
@@ -63,6 +71,8 @@ const places = () => (folded ??= {
 });
 /** Whether the last `placesOf` found a place spelt as typed (read straight after the call). */
 let lastExact = false;
+/** The places the last `placesOf` found spelt as typed, in its order. */
+let exactPlaces: Place[] = [];
 /**
  * Whether the words are a place spelt as typed: a country, a TDWG region, an everyday name or an other name of one,
  * whole (round 184, 68.2). The species search reads it too, so "Atacama" is never retried as the genus Atalaya.
@@ -74,6 +84,7 @@ export function placeSpelt(phrase: string): boolean {
 function placesOf(phrase: string): Place[] {
   const f = fold(phrase);
   lastExact = false;
+  exactPlaces = [];
   const P = places();
   if (f.length < 2) return [];
   const scored: Array<{ pl: Place; score: number; order: number }> = [];
@@ -92,13 +103,14 @@ function placesOf(phrase: string): Place[] {
   lastExact = scored.some((x) => x.score < EXACT);
   const out: Place[] = [];
   const seen = new Set<string>();
-  for (const { pl } of scored) {
+  for (const { pl, score } of scored) {
     const set = [...placeCodes(pl).flatMap((c) => level3Of(c))].sort().join(',');
     if (seen.has(set)) continue;
     seen.add(set);
     // Of a country and a region with the same regions, the region's page (it has its own figures), named as the country is.
     const twin = pl.kind === 'country' ? scored.find((x) => x.pl.kind === 'region' && !x.pl.via && [...level3Of(x.pl.r.code)].sort().join(',') === set) : undefined;
     out.push(twin ? twin.pl : pl);
+    if (score < EXACT) exactPlaces.push(twin ? twin.pl : pl);
   }
   return out.slice(0, 4);
 }
@@ -116,7 +128,7 @@ function taxa(p: Prepared) {
   return x;
 }
 
-interface Taxon { kind: 'genus' | 'family'; name: string; slug: string; n: number; family?: string }
+interface Taxon { kind: 'genus' | 'family'; name: string; slug: string; n: number; family?: string; near?: true }
 function taxaOf(p: Prepared, word: string, counts: Int32Array, w: ReturnType<typeof wholeCounts>, noGuess = false): Taxon[] {
   const f = fold(word);
   if (f.length < 2 || /\s/.test(word.trim())) return [];
@@ -133,7 +145,7 @@ function taxaOf(p: Prepared, word: string, counts: Int32Array, w: ReturnType<typ
     // A genus two letters off and no other ("hodia" is Hoodia), as the catalogue's search reads one.
     const near = nearestGenus(word, p.genera);
     const i = near ? p.genera.indexOf(near) : -1;
-    if (i >= 0) out = [{ kind: 'genus', name: near!, slug: slugify(near!), n: counts[i], family: w.genusFamily[i] }];
+    if (i >= 0) out = [{ kind: 'genus', name: near!, slug: slugify(near!), n: counts[i], family: w.genusFamily[i], near: true }];
   }
   if (f.length >= 3) T.families.forEach((x, i) => { if (x.startsWith(f)) out.push({ kind: 'family', name: p.t.families[i], slug: slugify(p.t.families[i]), n: 0 }); });
   return out;
@@ -168,11 +180,59 @@ function kindRows(p: Prepared, text: string): Suggestion[] {
   return out;
 }
 
-/** The rows for a query, the combined ones first, at most six. */
-export function suggest(p: Prepared, q: string): Suggestion[] {
+/**
+ * The rows of a sentence that names a place (round 366): the taxon in it with the place, where the sentence has one; then
+ * the place, and, where one place is meant, each level-3 region of it with its count, the most first. A name that is a
+ * country and a region of another ("Georgia") gives both and no parts, since the reader says which. A country Kew's regions
+ * do not draw ("Croatia") is the region that takes it in, said so.
+ */
+function sentenceRows(p: Prepared, s: PlaceSentence, max: number): Suggestion[] {
+  const w = wholeCounts(p);
+  const found = placesOf(s.place);
+  const lead = exactPlaces.length ? [...exactPlaces] : found.slice(0, 3);
+  const out: Suggestion[] = [];
+  const add = (x: Omit<Suggestion, 'place'>) => { if (x.n && !out.some((o) => o.href === x.href)) out.push({ ...x, place: true }); };
+  if (s.taxon && !/\s/.test(s.taxon)) {
+    const [tx] = taxaOf(p, s.taxon, taxa(p).genus, w);
+    if (tx) for (const pl of lead) {
+      const q2 = { ...(tx.kind === 'genus' ? { g: tx.slug } : { f: tx.slug }), r: placeCodes(pl) };
+      const n = countIn(p, q2, q2.r);
+      add({ kind: 'combined', label: `${tx.name} native to ${placeName(pl)}`, ...(tx.kind === 'genus' ? { sci: tx.name } : {}), sub: `${fmt(n)} species here`, href: `/browse${queryString({ ...EMPTY, ...q2 })}`, n });
+    }
+  }
+  for (const pl of lead) {
+    if (pl.kind === 'country') {
+      const c = pl.c, n = w.countries.get(c.iso) ?? 0;
+      if (c.shared) {
+        const names = c.regions.map((x) => regionOf(x)!.label);
+        add({ kind: 'country', label: `Plants native to ${names.join(', ')}`, sub: `${names.length === 1 ? 'the region that takes' : 'the regions that take'} in the country ${c.name} · ${fmt(n)} species here`, href: `/browse${queryString({ ...EMPTY, r: [...c.regions] })}`, n });
+      } else add({ kind: 'country', label: `Plants native to ${c.name}`, sub: `${lead.length > 1 ? 'the country · ' : ''}${fmt(n)} species here`, href: `/browse${queryString({ ...EMPTY, r: [...c.regions] })}`, n });
+    } else {
+      const r = pl.r, n = w.regions.get(r.code) ?? 0, up = r.up ? regionOf(r.up)?.label : undefined;
+      const said = pl.via && fold(pl.via) !== fold(r.label) ? `the region that takes in ${pl.via} · ` : lead.length > 1 && up ? `a region of ${up} · ` : '';
+      add({ kind: 'region', label: `Plants native to ${r.label}`, sub: `${said}${fmt(n)} species here`, href: `/region/${r.slug}`, n });
+    }
+  }
+  if (lead.length === 1) {
+    const parts = [...new Set(placeCodes(lead[0]).flatMap((c) => level3Of(c)))].map((c) => ({ r: regionOf(c)!, n: w.regions.get(c) ?? 0 }));
+    if (parts.length > 1) for (const { r, n } of parts.sort((a, b) => b.n - a.n || nameOrder(a.r.label, b.r.label))) add({ kind: 'region', label: r.label, sub: `${fmt(n)} native species here`, href: `/region/${r.slug}`, n });
+  }
+  return out.slice(0, max);
+}
+
+/** The sentence a query is, where its place holds: a weak one ("flowers of …") only where the place is spelt whole. */
+export function sentenceOf(q: string): PlaceSentence | null {
+  const s = placeSentence(q);
+  return s && (s.strong || placeSpelt(s.place)) ? s : null;
+}
+
+/** The rows for a query, the combined ones first, at most six; a sentence's places alone, `max` of them. */
+export function suggest(p: Prepared, q: string, max = MAX): Suggestion[] {
   const text = q.normalize('NFKC').replace(/\s+/g, ' ').trim().slice(0, 80);
   const words = text.split(' ').filter(Boolean);
   if (!words.length || fold(text).length < 2) return [];
+  const sentence = sentenceOf(text);
+  if (sentence) return sentence.place ? sentenceRows(p, sentence, max) : [];
   const w = wholeCounts(p);
   const { genus: counts, family: famCount, climate: climCount } = taxa(p);
   const out: Suggestion[] = [];
@@ -213,7 +273,7 @@ export function suggest(p: Prepared, q: string): Suggestion[] {
       if (tx.n < GENUS_PAGE_MIN) continue; // a genus of one species is its species' row
       // Said once here, where the whole genus has no habitat climate, so its species' rows need not each say it (round 104).
       const none = climCount[p.genera.indexOf(tx.name)] === 0;
-      taxonRows.push({ kind: 'genus', label: tx.name, sci: tx.name, sub: `genus${tx.family ? ` · ${tx.family}` : ''} · ${fmt(tx.n)} species${none ? ', 0 with a habitat climate' : ''}`, href: `/genus/${tx.slug}`, n: tx.n });
+      taxonRows.push({ kind: 'genus', label: tx.name, sci: tx.name, sub: `genus${tx.family ? ` · ${tx.family}` : ''} · ${fmt(tx.n)} species${none ? ', 0 with a habitat climate' : ''}`, href: `/genus/${tx.slug}`, n: tx.n, ...(tx.near ? { near: true as const } : {}) });
     } else {
       const i = p.familyBySlug.get(tx.slug)!;
       taxonRows.push({ kind: 'family', label: tx.name, sub: `family · ${fmt(famCount[i])} species`, href: `/family/${tx.slug}`, n: famCount[i] });
