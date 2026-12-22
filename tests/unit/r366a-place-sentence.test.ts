@@ -40,7 +40,7 @@ describe('r366a 1: what a sentence is', () => {
 
 describe('r366a 2: its rows', () => {
   it('a country, then each region of it, the most first', () => {
-    expect(rows('plants native to mexico')).toEqual(['Plants native to Mexico | 5 species here', 'Mexico Northeast | 3 native species here', 'Mexico Gulf | 2 native species here', 'Mexico Central | 1 native species here']);
+    expect(rows('plants native to mexico')).toEqual(['Plants native to Mexico | 5 native species in this reference', 'Mexico Northeast | 3 native species', 'Mexico Gulf | 2 native species', 'Mexico Central | 1 native species']);
     expect(suggest(P, 'plants native to mexico').every((r) => r.place)).toBe(true);
     expect(rows('plants native to mex')[0]).toContain('Mexico');
     expect(rows('what grows in turkey')[0]).toContain('Türkiye');
@@ -48,12 +48,12 @@ describe('r366a 2: its rows', () => {
   it('a country and a state of one name: both, and no parts', () => {
     const r = rows('plants native to georgia');
     expect(r).toHaveLength(2);
-    expect(r.join('\n')).toContain('Plants native to Transcaucasus | the region that takes in the country Georgia · 1 species here');
-    expect(r.join('\n')).toMatch(/Plants native to Georgia \| a region of .+ · 1 species here/);
+    expect(r.join('\n')).toContain('Plants native to Transcaucasus | the region that takes in the country Georgia · 1 native species in this reference');
+    expect(r.join('\n')).toMatch(/Plants native to Georgia \| a region of .+ · 1 native species in this reference/);
   });
   it('a genus or a family in the sentence comes first', () => {
-    expect(rows('hoodia native to namibia')[0]).toBe('Hoodia native to Namibia | 2 species here');
-    expect(rows('cacti native to mexico')[0]).toBe('Cactaceae native to Mexico | 1 species here');
+    expect(rows('hoodia native to namibia')[0]).toBe('Hoodia native to Namibia | 2 native species in this reference');
+    expect(rows('cacti native to mexico')[0]).toBe('Cactaceae native to Mexico | 1 native species in this reference');
   });
   it('a place not known, or not typed yet: no row, and the words for it', () => {
     expect(suggest(P, 'plants native to narnia')).toEqual([]);

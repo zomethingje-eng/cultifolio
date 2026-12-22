@@ -90,17 +90,28 @@
   // figures, and ranking one against another was a comparison the rule does not make (round fifty-nine).
   const coldKind = (c: (typeof cols)[number]) => (c.ex ? 'night' : c.cold ? 'mean' : null);
   const coldKinds = $derived(new Set(cols.map(coldKind).filter(Boolean)));
-  // The year's rain of one kind across the row: the median of the cells' own years when every column with a climate has it,
-  // else every column's monthly medians added, under that name (round sixty-three; REVIEW-TRIAGE-61), as the nights are.
-  const rainCells = $derived(cols.some((c) => c.rainYr) && cols.every((c) => !c.rainYr || c.rainYr.cells));
-  const rainOf = (c: (typeof cols)[number]) => (c.rainYr && rainCells ? c.rainYr.mm : c.rain);
+  // The year's rain is compared only where it is of one kind across the row: the median of the cells' own years, or the
+  // monthly medians added (round sixty-three; REVIEW-TRIAGE-61), as the nights are.
+  const rainKinds = $derived(new Set(cols.filter((c) => c.rainYr).map((c) => (c.rainYr!.cells ? 'cells' : 'months'))));
   const spread = (xs: Array<number | null>) => { const v = xs.filter((x): x is number => x != null); return v.length > 1 ? Math.max(...v) - Math.min(...v) : 0; };
   const differs = $derived({
     cold: coldKinds.size === 1 && spread(cols.map(coldOf)) > 2,
-    hot: spread(cols.map((c) => c.hot?.v ?? null)) > 2,
-    rain: (() => { const v = cols.map(rainOf).filter((x): x is number => x != null); return v.length > 1 && Math.max(...v) > 1.25 * Math.min(...v) + 10; })(),
+    'cold-typical': spread(pairCols.map((p) => (p?.coldIsMean ? p.coldTypical : null))) > 2,
+    'cold-record': spread(pairCols.map((p) => p?.coldRecord ?? null)) > 2,
+    'warm-high': spread(cols.map((c) => c.hot?.v ?? null)) > 2,
+    rain: (() => { const v = cols.map((c) => c.rainYr?.mm ?? null).filter((x): x is number => x != null); return v.length > 1 && rainKinds.size === 1 && Math.max(...v) > 1.25 * Math.min(...v) + 10; })(),
     light: spread(cols.map((c) => c.dli?.hi ?? null)) > 5
   });
+
+  /** Round 370 (Design's reply 6): how each leading figure is read, opened from its row; the older rows that gave the same figure again are gone. */
+  type C = (typeof cols)[number];
+  const working = (key: (typeof PAIR_ROWS)[number]['key'], c: C): string => {
+    if (key === 'cold-record') return c.ex ? `the lowest in ${c.ex.years} years, ${frostWording(c.ex)}` : '';
+    if (key === 'warm-high') return c.hot ? `${c.hot.mo} at the habitat, the month's mean daily high` : '';
+    if (key === 'light') return c.dli ? 'mol/m²/day, lowest to highest month, under the open sky (CHELSA shortwave)' : '';
+    if (key === 'rain' && c.rainYr && c.wet) return `${c.rainYr.cells ? "the median of the range's cells' own yearly totals" : 'the twelve monthly medians added up'}; ${c.wet.n === 0 ? `no month of ${ruleRain(25, u)} or more` : `${c.wet.n} month${c.wet.n === 1 ? '' : 's'} of ${ruleRain(25, u)} or more`} · ${c.wet.mo === 'every month' ? 'the same in every month' : `wettest ${c.wet.mo}`} at the habitat`;
+    return '';
+  };
 
   /* ---- the overlaid year: every column's mean day and mean night on one chart, so a phone sees them together ---- */
   // Round 219 (the review hand-off's 84.11): each species' lines are named at their right end, beside a mark of the
@@ -174,6 +185,8 @@
   const withSlug = (slug: string) => `/compare?s=${[...new Set([...shownSlugs, slug])].slice(-3).join(',')}`;
   /** A slug said as the name it was made from ("welwitschia-mirabilis" as "Welwitschia mirabilis"), for a species this page did not load. */
   const slugWords = (slug: string) => { const t = slug.replace('-', ' '); return t.charAt(0).toUpperCase() + t.slice(1); }; // the genus ends at the first hyphen; an epithet keeps its own ("ficus-indica")
+  /** The family and the first two regions, and how many more, as the species page's line says them. */
+  const famLine = (d: D) => `${d.name.family ?? ''}${d.distribution.native.length ? ' · ' + d.distribution.native.slice(0, 2).map((r) => unitName(r.name)).join(', ') + (d.distribution.native.length > 2 ? ` +${d.distribution.native.length - 2}` : '') + asCultigenWords(cultigenOf((d.distribution as { kew?: { area?: string } }).kew?.area)) : ''}`;
   const without = (slug: string) => `/compare?s=${cols.map((c) => c.d.slug).filter((x) => x !== slug).join(',')}`;
 </script>
 
@@ -187,6 +200,7 @@
   <p class="notice" id="left-out">Three at a time: {#each data.leftOut as s, i (s)}{i ? (i === data.leftOut.length - 1 ? ' and ' : ', ') : ''}<i>{slugWords(s)}</i>{/each} {data.leftOut.length === 1 ? 'was' : 'were'} left out. {#if cols.length}<a href={withSlug(data.leftOut[0])} data-sveltekit-noscroll>Compare <i>{slugWords(data.leftOut[0])}</i> in place of <i>{cols[0].d.name.scientific}</i></a>.{/if}</p>
 {/if}
 {#if data.unreadable?.length}<p class="notice">Could not be read just now: {data.unreadable.join(', ')}. The reference lists {data.unreadable.length === 1 ? 'it' : 'them'}; reload to try again.</p>{/if}
+<div class="cmpwrap" class:under={cols.length > 1}>
 <div class="picker">
   <label for="cmp-q">{cols.length >= 3 ? 'Swap in a species' : 'Add a species'}</label>
   <input id="cmp-q" class="searchbar" type="search" bind:value={pq} placeholder="A name or a genus" autocomplete="off" />
@@ -232,39 +246,28 @@
           {#if c.hero && shownImg[c.d.key] !== 'fail'}<a class="cred" href={c.hero.page ?? c.hero.url} rel="noopener">{creditOf(c.hero)}</a>{:else if c.hero}<span class="cred gone" aria-hidden="true">{creditOf(c.hero)}</span>{/if}
           <a class="nm" href="/species/{c.d.slug}"><SpeciesName name={c.d.name.scientific} /></a>
           <!-- The first two regions and how many more, as the species page's line under the name says them (round eighty-two; the independent review's 20). -->
-          <div class="fam">{c.d.name.family ?? ''}{c.d.distribution.native.length ? ' · ' + c.d.distribution.native.slice(0, 2).map((r) => unitName(r.name)).join(', ') + (c.d.distribution.native.length > 2 ? ` +${c.d.distribution.native.length - 2}` : '') + asCultigenWords(cultigenOf((c.d.distribution as { kew?: { area?: string } }).kew?.area)) : ''}</div>
+          <div class="fam">{famLine(c.d)}</div>
           {#if cols.length > 1}<a class="drop small" href={without(c.d.slug)} data-sveltekit-noscroll aria-label="Remove {c.d.name.scientific} from the comparison">Remove</a>{/if}
           {#if c.d.climate.status === 'refused'}<div class="small muted hnote"><NotChecked what="Climate" why={climateWhy(c.d)} /></div>{:else if !c.ok}<div class="small muted hnote">{climateWord(c.d)}</div>{/if}
         </div>
       {/each}
     </div>
 
-    <!-- Round 309 (the reviewer's reply 15, "one more thing"): the front page's pair's five rows, in its words and from its
-         list (PAIR_ROWS), so a reader who follows "Compare these two" finds the figure just read there.
-         Round 369 (Design's hand-off of 22 December, stage 7): they lead the table, in the species page's names. -->
+    <!-- Round 369 (Design's hand-off of 22 December, stage 7): the five figures lead the table, in the species page's names
+         (PAIR_ROWS). Round 370 (Design's reply 6, the reviewer's reply 78): each names its source and is marked by the fixed
+         rules, and holds the working of the older row that gave the same figure again, which is gone. -->
     {#each PAIR_ROWS as r (r.key)}
-      <div class="row pairrow {r.cls}" role="row">
-        <div class="rowlab" role="rowheader">{r.label}</div>
-        {#each pairCols as p, i (cols[i].d.key)}<div class="cell fig" role="cell">{#if p}<b>{r.cell(p, u)}</b>{#if r.note?.(p)}<span> {r.note(p)}</span>{/if}{:else}<span class="muted small">{climateWord(cols[i].d) || 'no figure'}</span>{/if}</div>{/each}
+      {@const works = cols.map((c) => ({ c, t: working(r.key, c) })).filter((x) => x.t)}
+      <div class="row pairrow {r.cls}" class:differs={differs[r.key]} role="row">
+        <div class="rowlab" role="rowheader"><span class="rl">{r.label}</span> <span class="src">· {r.src}</span>{#if differs[r.key]}<span class="dif">differs</span>{:else if r.key === 'rain' && rainKinds.size > 1}<span class="kinds">figures of different kinds, not compared</span>{/if}{#if works.length}{' '}<details class="work"><summary class="hit">Working<span class="visually-hidden">: {r.label}</span></summary>{#each works as x (x.c.d.key)}<p><i>{x.c.d.name.scientific}</i>: {x.t}.</p>{/each}</details>{/if}</div>
+        {#each pairCols as p, i (cols[i].d.key)}{@const v = p ? r.cell(p, u) : null}<div class="cell fig" role="cell">{#if v}<b>{v}</b>{:else}<span class="muted small">{p ? r.none : climateWord(cols[i].d) || 'no figure'}</span>{/if}</div>{/each}
       </div>
     {/each}
     <!-- "not used", not "set aside": what it means (round fifty-eight; the accessibility review). -->
     <div class="row" class:differs={differs.cold} role="row">
       <!-- The figure's own name, as on the species page's glance row (round sixty-one; visitor 1). -->
       <div class="rowlab" role="rowheader">{coldKinds.has('mean') ? (coldKinds.has('night') ? 'Cold floor (1 night in 100), or coldest month, mean nightly low' : 'Coldest month, mean nightly low') : 'Cold floor (1 night in 100)'}{#if differs.cold}<span class="dif">differs</span>{:else if coldKinds.size > 1}<span class="kinds">figures of different kinds, not compared</span>{/if}</div>
-      {#each cols as c (c.d.key)}<div class="cell fig" role="cell">{#if c.ex}<b>{temp(c.ex.minP01, u, 1)}</b><span>cold floor, 1 night in 100 colder at a typical spot in the range; record low {temp(c.ex.minAbs, u, 1)} in {c.ex.years} years, {frostWording(c.ex)} (NASA POWER)</span>{:else if c.cold}<b>{temp(c.cold.v, u, 1)}</b><span>coldest month's mean nightly low, {c.cold.mo}, at the habitat (CHELSA), not a floor; {extremesWhyTag(c.d.climate.status === 'ok' ? c.d.climate.extremesStatus : null, c.d.climate.status === 'ok' && c.d.climate.extremesLapse ? lapseCause({ months: c.d.climate.months, extremes: c.d.climate.extremesLapse }) : null, u)}</span>{:else}<span class="muted small">{climateWord(c.d) || 'no figure'}</span>{/if}</div>{/each}
-    </div>
-    <div class="row" class:differs={differs.hot} role="row">
-      <div class="rowlab" role="rowheader">Warmest month, mean daily high{#if differs.hot}<span class="dif">differs</span>{/if}</div>
-      {#each cols as c (c.d.key)}<div class="cell fig" role="cell">{#if c.hot}<b>{temp(c.hot.v, u)}</b><span>{c.hot.mo} at the habitat (CHELSA)</span>{:else}<span class="muted small">{climateWord(c.d) || 'no figure'}</span>{/if}</div>{/each}
-    </div>
-    <div class="row" class:differs={differs.rain} role="row">
-      <div class="rowlab" role="rowheader">{rainCells ? 'Rain a year (median across the range)' : 'Rain a year (sum of monthly medians)'}{#if differs.rain}<span class="dif">differs</span>{/if}</div>
-      {#each cols as c (c.d.key)}<div class="cell fig" role="cell">{#if rainOf(c) != null && c.wet}<b>{rain(rainOf(c)!, u)}</b><span>{#if rainCells && c.rainYr?.cells}the median of the range's cells' own yearly totals;{' '}{/if}{c.wet.n === 0 ? `no month of ${ruleRain(25, u)} or more` : `${c.wet.n} month${c.wet.n === 1 ? '' : 's'} of ${ruleRain(25, u)} or more`} · {c.wet.mo === 'every month' ? 'the same in every month' : `wettest ${c.wet.mo}`} at the habitat (CHELSA)</span>{:else}<span class="muted small">{climateWord(c.d) || 'no figure'}</span>{/if}</div>{/each}
-    </div>
-    <div class="row" class:differs={differs.light} role="row">
-      <div class="rowlab" role="rowheader">Open-sky light{#if differs.light}<span class="dif">differs</span>{/if}</div>
-      {#each cols as c (c.d.key)}<div class="cell fig" role="cell">{#if c.dli}<b>{c.dli.lo.toFixed(0)}–{c.dli.hi.toFixed(0)} DLI</b><span>mol/m²/day, lowest to highest month, under the open sky (CHELSA shortwave)</span>{:else}<span class="muted small">{climateWord(c.d) || 'no figure'}</span>{/if}</div>{/each}
+      {#each cols as c (c.d.key)}<div class="cell fig" role="cell">{#if c.ex}<b>{temp(c.ex.minP01, u, 1)}</b><span>cold floor, 1 night in 100 colder at a typical spot in the range (NASA POWER)</span>{:else if c.cold}<b>{temp(c.cold.v, u, 1)}</b><span>coldest month's mean nightly low, {c.cold.mo}, at the habitat (CHELSA), not a floor; {extremesWhyTag(c.d.climate.status === 'ok' ? c.d.climate.extremesStatus : null, c.d.climate.status === 'ok' && c.d.climate.extremesLapse ? lapseCause({ months: c.d.climate.months, extremes: c.d.climate.extremesLapse }) : null, u)}</span>{:else}<span class="muted small">{climateWord(c.d) || 'no figure'}</span>{/if}</div>{/each}
     </div>
     <!-- Each species' own chart is on its page: in a column of this table it was too small to read at any width, labels of
          four pixels at 1280 (round fifty-nine; the interface review). One small link per column (round sixty; visitor 10). -->
@@ -290,11 +293,17 @@
             {#each c.cards.find((x) => x.title === t)?.rows ?? [] as r}<p>{r.short ?? r.s}</p>{:else}<p class="muted small">{climateWord(c.d) || 'no figure'}</p>{/each}
             <!-- The two rain totals, each said as what it is, where they differ (round eighty-two; the second review's 5:
                  agavoides read 573 mm above and 582 mm here, with nothing to say why). -->
-            {#if t === 'Rain' && rainCells && c.rainYr?.cells && c.sheet.year && rain(c.sheet.year.annualMm, u) !== rain(c.rainYr.mm, u)}<p class="muted small rainnote">The {rain(c.sheet.year.annualMm, u)} here is the twelve monthly medians added up, which is the year the rain rule uses. The {rain(c.rainYr.mm, u)} in "Rain a year" is the median of the yearly totals of the range's cells. The two need not agree.</p>{/if}
+            {#if t === 'Rain' && c.rainYr?.cells && c.sheet.year && rain(c.sheet.year.annualMm, u) !== rain(c.rainYr.mm, u)}<p class="muted small rainnote">The {rain(c.sheet.year.annualMm, u)} here is the twelve monthly medians added up, which is the year the rain rule uses. The {rain(c.rainYr.mm, u)} in "Rain in an average year" is the median of the yearly totals of the range's cells. The two need not agree.</p>{/if}
           </div>
         {/each}
       </div>
     {/each}
+  </div>
+  <!-- Round 370 (Design's reply 6): on a phone a head is a small photograph and a name, so the five figures are on one
+       screen; what the heads hold on a wider screen stands here. -->
+  <div class="cmpfoot small">
+    {#if cols.some((c) => c.hero && shownImg[c.d.key] !== 'fail')}<p class="creds">Photographs: {#each cols.filter((c) => c.hero && shownImg[c.d.key] !== 'fail') as c, i (c.d.key)}{i ? ' · ' : ''}<i>{shortName(c.d.name.scientific)}</i>, <a class="hit" href={c.hero!.page ?? c.hero!.url} rel="noopener">{creditOf(c.hero!)}</a>{/each}</p>{/if}
+    {#each cols as c (c.d.key)}<p class="who"><span><i>{c.d.name.scientific}</i>{famLine(c.d) ? ` · ${famLine(c.d)}` : ''}</span>{#if cols.length > 1}<a class="hit" href={without(c.d.slug)} data-sveltekit-noscroll aria-label="Remove {c.d.name.scientific} from the comparison">Remove</a>{/if}</p>{/each}
   </div>
   <!-- Round 309 (the reviewer's reply 15; rule 1): the figures' sources and the days they were read, one line where the
        species agree, else one a species, from the function the front page's hero card and pair draw theirs with. -->
@@ -328,8 +337,9 @@
       </table>
     </div>
   {/if}
-  <p class="small muted" style="margin-top: 14px">Each figure is the species page's own, with the same source. The sheet lines are the cards' one-line forms. A row marked "differs" is shaded by a fixed rule, not a verdict. Cold: the coldest nights, when they are figures of one kind, are more than {ruleDeltaT(2, u)} apart. Heat: the warmest months' mean daily highs are more than {ruleDeltaT(2, u)} apart. Rain: the larger year is more than a quarter above the smaller, and by more than {ruleRain(10, u)}. Light: the brightest months are more than 5 DLI apart. Open a column's page for the spans, the cells and the evidence.</p>
+  <p class="small muted" style="margin-top: 14px">Each figure is the species page's own, with the same source. The sheet lines are the cards' one-line forms. A row marked "differs" is shaded by a fixed rule, not a verdict. Cold: the average coldest nights, the lowest nights on record, or the cold floors where they are figures of one kind, are more than {ruleDeltaT(2, u)} apart. Heat: the warmest months' typical daily highs are more than {ruleDeltaT(2, u)} apart. Rain: the larger year is more than a quarter above the smaller, and by more than {ruleRain(10, u)}, where both are read the same way. Light: the brightest months are more than 5 DLI apart. Open a column's page for the spans, the cells and the evidence.</p>
 {/if}
+</div>
 
 <style>
   .cmp { display: grid; gap: 0; margin-top: 14px; }
@@ -356,6 +366,13 @@
   .rowlab .dif, .rowlab .kinds { margin-left: 8px; letter-spacing: 0.04em; text-transform: none; font-weight: 600; }
   .rowlab .dif { color: var(--warm-ink); }
   .rowlab .kinds { color: var(--ink3); font-weight: 500; }
+  .rowlab .src { letter-spacing: 0; text-transform: none; font-weight: 500; white-space: nowrap; }
+  .work { display: inline-block; margin-left: 8px; letter-spacing: 0; text-transform: none; font-weight: 400; color: var(--ink2); }
+  .work[open] { display: block; margin-left: 0; }
+  .work summary { cursor: pointer; font-weight: 500; text-decoration: underline; list-style: none; }
+  .work summary::-webkit-details-marker { display: none; }
+  .work p { margin: 4px 0; font-size: var(--fs-sm); line-height: 1.45; }
+  .cmpfoot { display: none; }
   .btn.wrap { white-space: normal; height: auto; }
   .head .nm { display: block; padding: 10px 14px 0; font-family: var(--serif); font-style: italic; font-size: var(--fs-xl); font-weight: 400; color: var(--ink); }
   /* The names and the chart's link under a finger (round eighty-one; the phone review's 10: 36 to 38 px and 16 px tall). */
@@ -417,9 +434,19 @@
     .head .cell { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 8px; align-items: center; padding: 8px; }
     .head .hero { width: 52px; height: 52px; aspect-ratio: 1; border-radius: var(--r-card); overflow: hidden; grid-column: 1; grid-row: 1; }
     .head .nm { grid-column: 2; grid-row: 1; padding: 0; display: flex; align-items: center; }
-    .head .cred, .head .fam, .head .hnote, .head .drop { grid-column: 1 / -1; margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
-    .head .cred { grid-row: 2; }
+    .head .cred, .head .fam, .head .drop { display: none; } /* under the table (.cmpfoot) */
+    .head .hnote { grid-column: 1 / -1; margin: 0; padding: 0; }
+    .cmpfoot { display: block; margin: 10px 0 0; color: var(--ink2); }
+    .cmpfoot p { margin: 4px 0; overflow-wrap: anywhere; }
+    .cmpfoot .who { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .cmpwrap.under { display: flex; flex-direction: column; align-items: stretch; }
+    .cmpwrap.under > :global(*) { min-width: 0; }
+    .cmpwrap.under > .picker { order: 1; max-width: none; margin-top: 18px; }
     .pairrow .rowlab { margin: 8px 0 3px; }
+    /* The finger's 44 px stays; its room is the row's own, so five rows are on one screen (Design's reply 6). */
+    .row.pairrow { row-gap: 4px; }
+    .pairrow .work:not([open]) { height: 22px; margin-bottom: -10px; }
+    .pairrow .work:not([open]) summary { margin-block: -11px; }
     .pairrow .cell { padding: 6px 10px; }
     .pairrow .fig b { font-size: var(--fs-lg); }
     .pairrow .fig span { margin-top: 0; line-height: 1.3; }

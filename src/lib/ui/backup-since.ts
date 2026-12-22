@@ -54,14 +54,14 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
  * The line, in the grower's terms (round 365; Design's hand-off of 22 December 2026, stage 4): what is at risk, never a
  * count of changes, which counted a write a field ("22 changes" after one plant). "3 plants, their log and 4 photographs are
  * on this device only."; "Last backup 12 November. What you added or changed since is on this device only."; "Last backup
- * 12 November: nothing changed since." A mark this device cannot read as a date is said as that, never as today.
+ * 12 November. Nothing added or changed since." A mark this device cannot read as a date is said as that, never as today.
  */
 export function backupLine(s: Since, today: string, holds: Holds): string {
   const photos = s.photos ? count(s.photos, 'photograph', 'photographs') : '';
   if (!s.last) return `${heldWords(holds, photos)} on this device only.`;
   const day = dayWords(s.last, today);
   const head = day ? `Last backup ${day}` : 'Last backup on a date this device cannot read';
-  if (!s.changes && !s.photos) return `${head}: nothing changed since.`;
+  if (!s.changes && !s.photos) return `${head}. Nothing added or changed since.`;
   return `${head}. What you added or changed since${photos ? `, ${photos} among it,` : ''} is on this device only.`;
 }
 /** "1 plant and its log are", "3 plants, 2 seed batches, their log and 4 photographs are"; "What you keep here is" with neither. */

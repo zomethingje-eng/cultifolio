@@ -90,7 +90,7 @@
 {#if rows.length}
   <section class="hm" id="habitat-months" aria-labelledby="habitat-months-h">
     <h2 id="habitat-months-h">This month where they grow wild</h2>
-    <p class="small muted lead">{MON[month - 1]} for you. What each habitat's figures are for the same point in its year.</p>
+    <p class="small muted lead">{MON[month - 1]} for you. Each habitat's figures are for the same point in its own year.</p>
     <ul>
       {#if !settled}{#each shown as r (r.slug)}<li class="ph" aria-hidden="true"></li>{/each}{:else}
       {#each shown as r (r.slug)}

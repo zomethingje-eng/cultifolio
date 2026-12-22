@@ -32,6 +32,8 @@ export interface Suggestion {
   /** A genus not spelt as typed but nearest to it by the search's rule (`nearestGenus`), headed "The nearest name" (round 366). */
   near?: true;
 }
+/** What a place's or a genus's count is of (round 370): "here" could be read as the country. */
+const HELD = 'native species in this reference';
 const MAX = 6;
 /** The rows a results page lists for a sentence: a country's every region (the United States have 51). */
 export const ALL_PLACES = 80;
@@ -197,7 +199,7 @@ function sentenceRows(p: Prepared, s: PlaceSentence, max: number): Suggestion[] 
     if (tx) for (const pl of lead) {
       const q2 = { ...(tx.kind === 'genus' ? { g: tx.slug } : { f: tx.slug }), r: placeCodes(pl) };
       const n = countIn(p, q2, q2.r);
-      add({ kind: 'combined', label: `${tx.name} native to ${placeName(pl)}`, ...(tx.kind === 'genus' ? { sci: tx.name } : {}), sub: `${fmt(n)} species here`, href: `/browse${queryString({ ...EMPTY, ...q2 })}`, n });
+      add({ kind: 'combined', label: `${tx.name} native to ${placeName(pl)}`, ...(tx.kind === 'genus' ? { sci: tx.name } : {}), sub: `${fmt(n)} ${HELD}`, href: `/browse${queryString({ ...EMPTY, ...q2 })}`, n });
     }
   }
   for (const pl of lead) {
@@ -205,17 +207,17 @@ function sentenceRows(p: Prepared, s: PlaceSentence, max: number): Suggestion[] 
       const c = pl.c, n = w.countries.get(c.iso) ?? 0;
       if (c.shared) {
         const names = c.regions.map((x) => regionOf(x)!.label);
-        add({ kind: 'country', label: `Plants native to ${names.join(', ')}`, sub: `${names.length === 1 ? 'the region that takes' : 'the regions that take'} in the country ${c.name} · ${fmt(n)} species here`, href: `/browse${queryString({ ...EMPTY, r: [...c.regions] })}`, n });
-      } else add({ kind: 'country', label: `Plants native to ${c.name}`, sub: `${lead.length > 1 ? 'the country · ' : ''}${fmt(n)} species here`, href: `/browse${queryString({ ...EMPTY, r: [...c.regions] })}`, n });
+        add({ kind: 'country', label: `Plants native to ${names.join(', ')}`, sub: `${names.length === 1 ? 'the region that takes' : 'the regions that take'} in the country ${c.name} · ${fmt(n)} ${HELD}`, href: `/browse${queryString({ ...EMPTY, r: [...c.regions] })}`, n });
+      } else add({ kind: 'country', label: `Plants native to ${c.name}`, sub: `${lead.length > 1 ? 'the country · ' : ''}${fmt(n)} ${HELD}`, href: `/browse${queryString({ ...EMPTY, r: [...c.regions] })}`, n });
     } else {
       const r = pl.r, n = w.regions.get(r.code) ?? 0, up = r.up ? regionOf(r.up)?.label : undefined;
       const said = pl.via && fold(pl.via) !== fold(r.label) ? `the region that takes in ${pl.via} · ` : lead.length > 1 && up ? `a region of ${up} · ` : '';
-      add({ kind: 'region', label: `Plants native to ${r.label}`, sub: `${said}${fmt(n)} species here`, href: `/region/${r.slug}`, n });
+      add({ kind: 'region', label: `Plants native to ${r.label}`, sub: `${said}${fmt(n)} ${HELD}`, href: `/region/${r.slug}`, n });
     }
   }
   if (lead.length === 1) {
     const parts = [...new Set(placeCodes(lead[0]).flatMap((c) => level3Of(c)))].map((c) => ({ r: regionOf(c)!, n: w.regions.get(c) ?? 0 }));
-    if (parts.length > 1) for (const { r, n } of parts.sort((a, b) => b.n - a.n || nameOrder(a.r.label, b.r.label))) add({ kind: 'region', label: r.label, sub: `${fmt(n)} native species here`, href: `/region/${r.slug}`, n });
+    if (parts.length > 1) for (const { r, n } of parts.sort((a, b) => b.n - a.n || nameOrder(a.r.label, b.r.label))) add({ kind: 'region', label: r.label, sub: `${fmt(n)} native species`, href: `/region/${r.slug}`, n });
   }
   return out.slice(0, max);
 }

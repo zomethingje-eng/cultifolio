@@ -167,15 +167,15 @@
     {@render howRules()}
   </section>
 
-  <p class="links small"><a href="/growers/reports" class="hit">Every report{data.reports != null ? ` (${data.reports})` : ''} ›</a> <a href="/guides" class="hit">Every guide ({data.guides}) ›</a></p>
+  <p class="links small">{#if data.reports != null}<a href="/growers/reports" class="hit">Every report ({data.reports}) ›</a> {/if}<a href="/guides" class="hit">Every guide ({data.guides}) ›</a></p>
 {/if}
 
-<h2 class="sec" id="growers-list">Growers, by their latest report</h2>
+<!-- With no grower to list the section is left out: the head of the page has said so (round 370). -->
 {#if data.growers === null}
+  <h2 class="sec" id="growers-list">Growers, by their latest report</h2>
   <p class="empty">The growers could not be read just now.</p>
-{:else if !data.growers.length}
-  <p class="empty" id="growers-none"><b>No grower has posted yet.</b> To write the first, open one of <a href="/plants">your plants</a> and choose Write a grower's report, or write from memory above.</p>
-{:else}
+{:else if data.growers.length}
+  <h2 class="sec" id="growers-list">Growers, by their latest report</h2>
   <ul class="glist">
     {#each data.growers as g (g.id)}
       <li><a href="/growers/{g.id}">{g.name}</a>{#if g.recognised} <a class="pill small plain" href="/growers/{g.id}#recognised" title="Recognised by the editor: whose judgment it is, on the grower's page">Recognised</a>{/if} <span class="faint small">· {g.reports} report{g.reports === 1 ? '' : 's'} · latest {utcDay(g.latest)}</span></li>

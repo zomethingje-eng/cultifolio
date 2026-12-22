@@ -92,7 +92,7 @@ describe('r309b 3: every page that shows a habitat figure, in one list', () => {
 describe('r309b 4: the five rows, one list for the pair and Compare', () => {
   const compare = readFileSync('src/routes/compare/+page.svelte', 'utf8');
   it('the pair\'s words', () => {
-    expect(PAIR_ROWS.map((r) => r.label)).toEqual(['Average coldest night of the year', 'Lowest night on record', 'Typical daily high in the warmest month', 'Rain in an average year', 'Light, lowest to highest month']);
+    expect(PAIR_ROWS.map((r) => r.label)).toEqual(['Average coldest night of the year', 'Lowest night on record', 'Typical daily high in the warmest month', 'Rain in an average year', 'Daily light under open sky, darkest to brightest month']);
   });
   // Round 360: the front page's table of the two is a door to the compare page, which alone draws the rows (r309c 1 reads
   // the five on the page and follows the door).

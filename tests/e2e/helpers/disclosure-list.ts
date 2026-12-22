@@ -103,6 +103,7 @@ export const DISCLOSURES: Disclosure[] = [
   { file: 'src/lib/browse/Lens.svelte', cls: 'more', at: 'lens', sel: 'section.lens details.more' },
   // Round 332: the order as one line that opens, drawn under 900 px only (r260b-region 1: a region's first plant on the first screen).
   { file: 'src/lib/browse/BrowseView.svelte', cls: 'sortd', at: 'browse-phone', sel: 'details.sortd' },
+  { file: 'src/routes/compare/+page.svelte', cls: 'work', at: 'compare', sel: '.pairrow.m-rain details.work' }, // round 370
   { file: 'src/routes/backup/+page.svelte', cls: 'infile', at: 'backup', sel: 'details.infile' },
   { file: 'src/routes/sync/+page.svelte', cls: 'tech', at: 'sync', sel: 'details.tech:has(#fold)' },
   { file: 'src/routes/sync/+page.svelte', cls: 'tech', at: 'sync', sel: '#sync-error-detail' },

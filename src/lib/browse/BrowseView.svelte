@@ -55,10 +55,10 @@
   const HABITAT_HEAD: Record<FacetKey, string> = { cold: "Habitat's record low", night: "Habitat's coldest month, mean night", rain: "Habitat's rain a year", season: "Habitat's season", group: "Care group", life: "Kew's life form" };
   /** What a species a filter cannot place lacks, as the note says it. */
   const UNPLACED: Record<FacetKey, (n: number) => string> = {
-    cold: (n) => `${fmt(n)} ${n === 1 ? 'species has' : 'species have'} no record low in the index`,
-    night: (n) => `${fmt(n)} ${n === 1 ? 'species has' : 'species have'} no coldest month's night in the index`,
-    rain: (n) => `${fmt(n)} ${n === 1 ? 'species has' : 'species have'} no rain a year in the index`,
-    season: (n) => `${fmt(n)} ${n === 1 ? 'species has' : 'species have'} no season in the index`,
+    cold: (n) => `${fmt(n)} ${n === 1 ? 'species has' : 'species have'} no record low here`,
+    night: (n) => `${fmt(n)} ${n === 1 ? 'species has' : 'species have'} no coldest month's night here`,
+    rain: (n) => `${fmt(n)} ${n === 1 ? 'species has' : 'species have'} no yearly rain figure here`,
+    season: (n) => `${fmt(n)} ${n === 1 ? 'species has' : 'species have'} no rain season here`,
     group: (n) => `${fmt(n)} ${n === 1 ? 'species is' : 'species are'} in no care group`,
     life: (n) => `${fmt(n)} ${n === 1 ? 'species has' : 'species have'} no life form in Kew's file`
   };

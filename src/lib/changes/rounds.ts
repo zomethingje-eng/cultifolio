@@ -111,12 +111,22 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 370,
+    date: '2026-12-22',
+    reader: 'Compare gives each figure once, with its source, and on a phone all five for two plants are on one screen.',
+    lines: [
+      'It gave the warmest month, the rain and the light twice, under two names. How each is read opens from its row.',
+      'A search result found by an older name says so on the results page, as the search box does.',
+      'A name typed in My plants no longer lists plants of another genus with nothing to say why.'
+    ]
+  },
+  {
     n: 369,
     date: '2026-12-22',
     reader: 'On a phone, Filters opens over the list and leaves it where it was, and Compare leads with five figures.',
     lines: [
       'The foot of the filters says how many species have no figure for a filter in use, and are left out.',
-      'Compare names its first five figures as the species pages do. Every row it had is still there.'
+      'Compare names its first five figures as the species pages do.'
     ]
   },
   {
@@ -124,7 +134,7 @@ export const ROUNDS: readonly Round[] = [
     date: '2026-12-22',
     reader: 'Add a plant by the everyday name you know, and that name leads on its page, in My plants and on Today.',
     lines: [
-      'The botanical name stays beside it. Labels, exports and reports keep the botanical name.',
+      'The botanical name stays beside it. Labels, exports and reports keep the botanical name, where the plant has one.',
       '"Just call it" keeps any name you type. "Name you use", in a plant\'s Edit, sets or changes it later.',
       'The day a plant came is under More on the add form.'
     ]
@@ -152,7 +162,7 @@ export const ROUNDS: readonly Round[] = [
     date: '2026-12-22',
     reader: 'Where you have set no watering rhythm, Today now says that, and no longer says "All caught up".',
     lines: [
-      'With no rhythm set, Today offers to set one, or to keep a log without reminders.',
+      'With no rhythm set, Today offers to set one, or to keep a log without watering reminders.',
       'The backup line says what is on this device only: your plants, their log and photographs. It counted changes before.',
       '"This month where they grow wild" shows five species first, those added last before the others.'
     ]

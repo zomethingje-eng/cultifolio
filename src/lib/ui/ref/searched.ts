@@ -200,3 +200,17 @@ export function limitSentence(wait: number | null | undefined): string {
   const m = Math.max(1, Math.ceil((wait != null && wait > 0 ? wait : 60) / 60));
   return `Too many searches from this network. Try again in ${m} minute${m > 1 ? 's' : ''}.`;
 }
+
+/**
+ * Why a search listed a species whose name is not what was typed (round 370): the older name, GBIF's name, the merged
+ * page or another author's name it was found by; empty where the name shown answers the words. The box's row and the
+ * results page say it alike: the page listed Onoclea orientalis for "monstra" with nothing to say why.
+ */
+export function foundBy(typed: string, h: Parameters<typeof homonymOf>[1] & { gname?: string }): string {
+  const merged = mergedOf(typed, h);
+  if (merged) return mergedSentence(merged);
+  const older = olderNameOf(typed, h);
+  if (older) return isGbifName(older, h) ? gbifNameWords(older) : `older name: ${older}`;
+  const homonym = homonymOf(typed, h);
+  return homonym ? `older name under another author: ${homonym.text}` : '';
+}

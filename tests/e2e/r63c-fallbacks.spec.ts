@@ -27,7 +27,7 @@ test('a species page from a dossier with no median keeps "monthly medians added"
 test('compare: two dossiers with no median compare their monthly medians added, under that name', async ({ page }) => {
   await page.goto('/compare?s=copiapoa-cinerea,copiapoa-humilis');
   await ready(page);
-  await expect(page.locator('[role="rowheader"]', { hasText: /^Rain a year \(sum of monthly medians\)/ })).toHaveCount(1);
+  await expect(page.locator('.pairrow', { hasText: 'Rain in an average year' }).locator('.work')).toContainText('the twelve monthly medians added up'); // round 370: in the row's working
 });
 
 test("a dossier built before the full clauses still reads its refusal as one, with its article and its time", async ({ page }) => {

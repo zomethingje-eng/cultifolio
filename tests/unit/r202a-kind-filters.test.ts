@@ -131,7 +131,7 @@ describe('r202a 3: Lithops and the record low', () => {
     units.seed('metric');
     // The component's scoped class names set aside, so the words and the structure are read.
     const html = render(BrowseView, { props: { view: r.view } as never }).body.replace(/<!--[^]*?-->/g, '').replace(/ class="[^"]*"/g, '');
-    expect(html).toContain('2 species have no record low in the index: not counted here.');
+    expect(html).toContain('2 species have no record low here: not counted here.');
     expect(html).toContain('<a href="#bv-filter-night">Use the coldest month\'s night instead</a>');
     expect(html).toMatch(/<h2 id="bv-habitat">Habitat<\/h2>[^]*<h2 id="bv-kind">Kind of plant<\/h2>[^]*<h2 id="bv-native">Native to<\/h2>/);
     expect(html).toContain('Coldest month\'s night');

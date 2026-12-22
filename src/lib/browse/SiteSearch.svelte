@@ -20,7 +20,7 @@
   import { goto } from '$app/navigation';
   import { searchCatalogue, suggestRows, plantNumberShaped, type SearchFound } from '$lib/ui/index.svelte';
   import { collection } from '$lib/db/open';
-  import { olderNameOf, homonymOf, mergedOf, mergedSentence, gbifNameWords, isGbifName, searchedSentence, narrowSentence, limitSentence } from '$lib/ui/ref/searched';
+  import { olderNameOf, homonymOf, mergedOf, foundBy, searchedSentence, narrowSentence, limitSentence } from '$lib/ui/ref/searched';
   import { recentSearches, rememberSearch, forgetSearches, pinnedViews, type Recent } from './recent';
   import { openPin } from './pinned.svelte';
   import type { Suggestion } from './suggest';
@@ -95,7 +95,7 @@
     const older = merged ? null : olderNameOf(typed, h);
     const homonym = older || merged ? null : homonymOf(typed, h);
     const was = older ?? homonym?.name;
-    const why = merged ? mergedSentence(merged) : older && isGbifName(older, h) ? gbifNameWords(older) : older ? `older name: ${older}` : homonym ? `older name under another author: ${homonym.text}` : '';
+    const why = foundBy(typed, h);
     const t = fold(typed);
     const exact = !!t && (fold(h.name) === t || (!!older && fold(older) === t) || (!!merged && fold(merged) === t));
     // Figures, never "climate known" (round 104): the record low, the rain a year and the season in words, or, with no

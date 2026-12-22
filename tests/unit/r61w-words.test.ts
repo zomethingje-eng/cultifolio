@@ -59,9 +59,9 @@ describe("the labels are the figures' own names, with the record low beside the 
     const compare = code('src/routes/compare/+page.svelte');
     const svg = card();
     for (const lab of ['Cold floor (1 night in 100)', 'Warmest month, mean daily high', 'Rain a year (sum of monthly medians)', 'Open-sky light']) { // round sixty-two (visitor-words 3, A3)
-      expect(compare).toContain(lab);
       expect(svg).toContain(lab.toUpperCase());
     }
+    expect(compare).toContain('Cold floor (1 night in 100)'); // round 370: the other three stand once, in the leading rows (r309b)
     for (const src of [compare, svg]) expect(src).not.toMatch(/Coldest nights|Warmest days|Rain in the wild|Light in the wild|COLDEST NIGHTS|WARMEST DAYS/);
     expect(svg).toContain('record low 4.0\u00a0°C in 40 years at a typical spot · NASA POWER'); // round sixty-two (A3)
   });

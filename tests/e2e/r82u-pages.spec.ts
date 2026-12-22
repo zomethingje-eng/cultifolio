@@ -172,8 +172,8 @@ test('r82u 7: compare gives the regions\' "+N" and says what each rain total is 
   await expect(page).toHaveURL(/s=copiapoa-cinerea,copiapoa-humilis/);
   await expect(page.locator('.rainnote')).toHaveCount(2);
   await expect(page.locator('.rainnote').first()).toContainText('is the twelve monthly medians added up, which is the year the rain rule uses'); // round 268's words
-  await expect(page.locator('.rainnote').first()).toContainText('"Rain a year" is the median of the yearly totals of the range\'s cells' /* round 268's words */);
-  await expect(page.locator('.row', { hasText: 'Rain a year' }).locator('.cell.fig').first()).toContainText("the median of the range's cells' own yearly totals");
+  await expect(page.locator('.rainnote').first()).toContainText('"Rain in an average year" is the median of the yearly totals of the range\'s cells' /* round 268's words */);
+  await expect(page.locator('.row', { hasText: 'Rain in an average year' }).first().locator('.work')).toContainText("the median of the range's cells' own yearly totals");
 });
 
 test('r82u 8: the world map\'s caption says a page has no range, and the regions are said to be Kew\'s units @phone', async ({ page }) => {

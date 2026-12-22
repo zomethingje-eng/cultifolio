@@ -152,9 +152,9 @@ test.describe('desktop', () => {
     await page.goto('/compare?s=copiapoa-cinerea,copiapoa-humilis');
     await ready(page);
     await expect(page.locator('.rowlab', { hasText: 'Cold floor (1 night in 100)' })).toHaveCount(1);
-    await expect(page.locator('.rowlab', { hasText: 'Warmest month, mean daily high' })).toHaveCount(1);
+    await expect(page.locator('.rowlab', { hasText: 'Typical daily high in the warmest month' })).toHaveCount(1);
     await expect(page.locator('.cmp')).not.toContainText('in the wild');
-    await expect(page.locator('.row', { hasText: 'Warmest month, mean daily high' }).locator('.cell').first()).toContainText('Jan and Feb');
+    await expect(page.locator('.row', { hasText: 'Typical daily high in the warmest month' }).locator('.work')).toContainText('Jan and Feb');
   });
 
   test('a plain 404 says which address, then offers the search (visitor 18)', async ({ page }) => {

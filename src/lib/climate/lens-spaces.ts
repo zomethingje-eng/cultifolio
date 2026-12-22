@@ -81,7 +81,7 @@ const YEAR_LOW = 'the average coldest night of the year where it grows wild';
  * average night, each said and no difference between them, since one is an extreme and the other an average (the box's
  * rule, D197, held here since round 364; the reviewer's reply 77, 1).
  */
-const noYearLows = (said: string, its: number, f: Fmt): SpaceLine => ({ k: 'nights', text: `${said}. This page has no yearly lows. Its coolest month's average night is ${f.temp(its)}, an average, not a coldest night.` });
+const noYearLows = (said: string, its: number, f: Fmt): SpaceLine => ({ k: 'nights', text: `${said}. This page has no yearly lows. The average nightly low in its habitat's coldest month is ${f.temp(its)}, an average, not a coldest night.` });
 
 /** Greenhouse or cold frame: the temperature the space is held at (or bottoms out at) against the average coldest night of the year alone (round 364: the month's average beside it was a figure of another kind). A room at night is no coldest night: the coolest month's nights alone. */
 export function greenhouseLines(o: { heldC: number; held: boolean; room?: boolean; yearLowC: number | null; habitat: HabitatMonth[] } & Fmt): SpaceLine[] {

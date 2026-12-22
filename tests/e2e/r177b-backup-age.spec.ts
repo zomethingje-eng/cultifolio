@@ -37,7 +37,7 @@ test('r177b 1: after a backup and three changes, My plants says what changed sin
   await open(page);
   await download(page);
   await page.locator('#bk-saved-yes').click();
-  await expect(page.locator('#bk-since')).toContainText(': nothing changed since.');
+  await expect(page.locator('#bk-since')).toContainText('. Nothing added or changed since.');
   await inject(page, [['accession', 'k1', 'note', 'one'], ['accession', 'k1', 'note', 'two'], ['accession', 'k1', 'note', 'three']], Date.now() + 2_000, 'r177bbbbbbbbbb02');
   await page.goto('/plants'); await ready(page);
   await expect(page.locator('#backup-age').first()).toContainText(/Last backup \d{1,2} \w+\. What you added or changed since is on this device only\./);

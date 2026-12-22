@@ -80,7 +80,7 @@ export function groupFor(origin: string[]): string {
 }
 
 /** Damerau-Levenshtein distance of at most one: one letter more, less, changed or two swapped. */
-function oneEdit(a: string, b: string): boolean {
+export function oneEdit(a: string, b: string): boolean {
   if (a === b) return true;
   if (Math.abs(a.length - b.length) > 1) return false;
   let i = 0;

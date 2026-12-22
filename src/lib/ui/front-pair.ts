@@ -31,19 +31,17 @@ export type PairSide = {
   src: SourceSrc;
 };
 
-const NOT_SHOWN = 'not in its page\'s figures';
-
 /**
- * Round 309 (the reviewer's reply 15, "one more thing"): the five rows, their words and their figures, in one list that
- * the front page's pair and /compare both draw, so a reader who follows "Compare these two" finds the figure just read,
- * in the same words (Compare's cold row was the cold floor, 3.7 °C, where the pair said 1.3 °C).
+ * Round 309 (the reviewer's reply 15, "one more thing"): the five rows, their words and their figures, in one list.
+ * Round 370 (the reviewer's reply 78): each names its source, and the first never holds the cold floor, which is another
+ * figure (the night one in a hundred is colder than): a page with no yearly lows says so there, with no figure.
  */
-export const PAIR_ROWS: ReadonlyArray<{ key: string; cls: string; label: string; cell: (p: PairSide, u: Units) => string; note?: (p: PairSide) => string | null }> = [
-  { key: 'cold-typical', cls: 'm-cold', label: 'Average coldest night of the year', cell: (p, u) => (p.coldTypical != null ? temp(p.coldTypical, u, 1) : NOT_SHOWN), note: (p) => (p.coldTypical != null && !p.coldIsMean ? 'no yearly lows on this page: this is the coldest night in 100' : null) },
-  { key: 'cold-record', cls: 'm-cold', label: 'Lowest night on record', cell: (p, u) => (p.coldRecord != null ? temp(p.coldRecord, u, 1) : NOT_SHOWN) },
-  { key: 'warm-high', cls: 'm-heat', label: 'Typical daily high in the warmest month', cell: (p, u) => temp(p.warmHigh, u, 1) },
-  { key: 'rain', cls: 'm-rain', label: 'Rain in an average year', cell: (p, u) => rain(p.rainMm, u) },
-  { key: 'light', cls: 'm-light', label: 'Light, lowest to highest month', cell: (p) => (p.light ? `${p.light.min.toFixed(0)}–${p.light.max.toFixed(0)} DLI` : NOT_SHOWN) }
+export const PAIR_ROWS: ReadonlyArray<{ key: 'cold-typical' | 'cold-record' | 'warm-high' | 'rain' | 'light'; cls: string; label: string; src: string; cell: (p: PairSide, u: Units) => string | null; none: string }> = [
+  { key: 'cold-typical', cls: 'm-cold', label: 'Average coldest night of the year', src: 'NASA POWER', cell: (p, u) => (p.coldTypical != null && p.coldIsMean ? temp(p.coldTypical, u, 1) : null), none: 'no yearly lows on this page' },
+  { key: 'cold-record', cls: 'm-cold', label: 'Lowest night on record', src: 'NASA POWER', cell: (p, u) => (p.coldRecord != null ? temp(p.coldRecord, u, 1) : null), none: 'no record low on this page' },
+  { key: 'warm-high', cls: 'm-heat', label: 'Typical daily high in the warmest month', src: 'CHELSA', cell: (p, u) => temp(p.warmHigh, u, 1), none: '' },
+  { key: 'rain', cls: 'm-rain', label: 'Rain in an average year', src: 'CHELSA', cell: (p, u) => rain(p.rainMm, u), none: '' },
+  { key: 'light', cls: 'm-light', label: 'Daily light under open sky, darkest to brightest month', src: 'CHELSA', cell: (p) => (p.light ? `${p.light.min.toFixed(0)}–${p.light.max.toFixed(0)} DLI` : null), none: 'no light figure on this page' }
 ];
 
 export function pairSide(slug: string, name: string, six: SixProps | null): PairSide | null {

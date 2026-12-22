@@ -10,7 +10,7 @@ import { test, expect } from '@playwright/test';
 import { ready } from './helpers/smoke';
 
 test.use({ serviceWorkers: 'block' });
-const FIVE = ['Average coldest night of the year', 'Lowest night on record', 'Typical daily high in the warmest month', 'Rain in an average year', 'Light, lowest to highest month'];
+const FIVE = ['Average coldest night of the year', 'Lowest night on record', 'Typical daily high in the warmest month', 'Rain in an average year', 'Daily light under open sky, darkest to brightest month'];
 
 test('r369b 1: the filters are a sheet on a phone and leave the list where it was', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 560 });
@@ -48,10 +48,12 @@ test('r369b 2: Compare leads with the five figures, two plants\' within one scre
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/compare?s=copiapoa-cinerea,copiapoa-humilis'); await ready(page);
   const labs = page.locator('.cmp > .row:not(.head) > .rowlab');
-  expect((await labs.allInnerTexts()).slice(0, 5).map((t) => t.trim())).toEqual(FIVE);
-  expect(await labs.count()).toBeGreaterThan(9); // the cold floor, the warmest month, rain, light, the year and the cards
-  const h = await page.evaluate(() => { const r = [...document.querySelectorAll('.cmp > .pairrow')].map((e) => e.getBoundingClientRect()); return r[r.length - 1].bottom - r[0].top; });
-  expect(h).toBeLessThan(844 - 53 - 57); // between the top bar and the tab bar
+  expect(await labs.locator('.rl').allInnerTexts()).toEqual(FIVE);
+  for (let i = 0; i < 5; i++) await expect(labs.nth(i).locator('.rl')).toHaveCount(1); // they lead
+  expect(await labs.count()).toBeGreaterThan(6); // the cold floor, the year and the cards follow
+  // Round 370 (Design's reply 6): whole above the tab bar, the page not scrolled.
+  const foot = await page.evaluate(() => Math.max(...[...document.querySelectorAll('.cmp > .pairrow')].map((e) => e.getBoundingClientRect().bottom)) + scrollY);
+  expect(foot).toBeLessThanOrEqual(844 - 57);
   expect((await page.locator('.head .hero').first().boundingBox())!.width).toBeLessThan(60);
-  await expect(page.locator('.head .cred').first()).toBeVisible(); // a photograph's credit stays
+  await expect(page.locator('.cmpfoot .creds a').first()).toBeVisible(); // a photograph's credit stays, under the table
 });

@@ -18,6 +18,7 @@ import { words as nameWords } from '$core/postings';
 import { speciesOf, nameParts } from '$core/names';
 import { isSeasonKey, type SeasonKey } from '$core/season-key';
 import { everydayName, type Searchable } from '$core/search';
+import { oneEdit } from '$core/regions';
 
 /** A row of the list. `key` is the GBIF key a pick files (below 1: none). */
 export type PickerRow = {
@@ -32,6 +33,10 @@ export type PickerRow = {
   far?: boolean;
   /** Found by a similar spelling (the server's near pass). */
   similar?: boolean;
+  /** Found by a similar spelling of this English name of the page's, which the row shows (round 370). */
+  nearName?: string;
+  /** Found by a similar spelling of names the row cannot show, under another genus: the list leaves it out (round 370). */
+  unread?: boolean;
   /** The genus offered for a genus followed by capitalised words, the rest kept as a cultivar. */
   asCultivar?: string;
   /** The name of a page merged into this one that the words typed are. */
@@ -69,6 +74,12 @@ export function byCommonName(typed: string, hit: Searchable): boolean {
   return [hit.common, ...(hit.commons ?? []), ...(hit.spellings ?? [])].some((c) => { if (!c) return false; const ws = nameWords(c); return qs.every((q) => ws.some((w) => w.startsWith(q))); });
 }
 
+/** Whether each word typed is the start of a word of the name, or one typing error from one, or from its start. */
+function nearly(typed: string, name: string): boolean {
+  const qs = nameWords(typed), ws = nameWords(name);
+  return !!qs.length && qs.every((q) => ws.some((w) => w.startsWith(q) || (q.length >= 4 && (oneEdit(q, w) || oneEdit(q, w.slice(0, q.length))))));
+}
+
 /** A reference hit as a row of the list, for the text typed. `similar`: the answer came by a similar spelling. */
 export function localRow(text: string, hit: Hit, similar: boolean): PickerRow {
   const merged = similar ? null : mergedOf(text, hit);
@@ -78,8 +89,12 @@ export function localRow(text: string, hit: Hit, similar: boolean): PickerRow {
   const far = !!typedGenus && !hit.name.toLowerCase().startsWith(typedGenus) && !byCommonName(text, hit);
   // Leads only where the everyday name is what was typed (round 368): "monstera" begins the botanical name too, and keeps it.
   const known = merged || older || hom || similar || cleanTyped(hit.name).toLowerCase().startsWith(cleanTyped(text).trim().toLowerCase()) ? null : everydayName(text, hit);
+  // Of another genus and by a similar spelling: the English name it is near is shown; near neither that nor the botanical
+  // name, nothing on the row could say why it is there ("Mum's lily" listed Canna indica), and it is left out (round 370).
+  const nearName = similar && far && !nearly(text, hit.name) ? [hit.common, ...(hit.commons ?? [])].find((c) => !!c && nearly(text, c)) : undefined;
+  const unread = similar && far && !nearName && !nearly(text, hit.name);
   const gname = older && hit.gname && sameName(older, hit.gname) ? older : null;
-  return { key: hit.gbif ?? -1, name: hit.name, family: hit.family, local: true, similar, far, ...(merged ? { merged } : {}), ...(older ? { older } : {}), ...(gname ? { gname } : {}), ...(hom ? { hom } : {}), ...(known ? { known } : {}), ...(isSeasonKey(hit.yr) ? { yr: hit.yr } : {}) };
+  return { key: hit.gbif ?? -1, name: hit.name, family: hit.family, local: true, similar, far, ...(nearName ? { nearName } : {}), ...(unread ? { unread } : {}), ...(merged ? { merged } : {}), ...(older ? { older } : {}), ...(gname ? { gname } : {}), ...(hom ? { hom } : {}), ...(known ? { known } : {}), ...(isSeasonKey(hit.yr) ? { yr: hit.yr } : {}) };
 }
 
 /**

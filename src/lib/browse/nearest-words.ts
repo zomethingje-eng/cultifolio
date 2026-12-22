@@ -4,4 +4,4 @@
  * letters off and no other (`nearestGenus`), or a name one typing error away; where neither finds one, that is said.
  */
 export const NEAREST = 'The nearest name';
-export const NONE_NEAR = 'None is close to it in spelling either.';
+export const NONE_NEAR = 'No botanical name is close to it in spelling either.';

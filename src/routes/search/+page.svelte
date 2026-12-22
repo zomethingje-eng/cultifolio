@@ -10,7 +10,7 @@
   import { NEAREST, NONE_NEAR } from '$lib/browse/nearest-words';
   import { listReadLine, LIST_SOURCES } from '$lib/ui/ref/source-line';
   import { spanOf } from '$dossier/read-day';
-  import { searchedSentence, narrowSentence, limitSentence } from '$lib/ui/ref/searched';
+  import { searchedSentence, narrowSentence, limitSentence, foundBy } from '$lib/ui/ref/searched';
   import { everydayName } from '$core/search';
   import { everydayHeading, everydayCount, everydayCountOf, onlyThatGenus, placeTyped, GENUS_OF_NAME } from '$lib/browse/everyday';
   import { units } from '$lib/ui/units.svelte';
@@ -94,7 +94,7 @@
         <p class="count" role="status">{data.at ? `${fmt(data.at + 1)} to ${fmt(data.at + hits.length)} of ` : hits.length < total ? `${fmt(rest.length)} of ` : ''}{everyday && total > 1 ? `${fmt(total - 1)} more` : fmt(total)} species</p>
         <ul class="rows" id="search-hits">
           {#each rest as h (h.slug)}
-            <li><a href="/species/{h.slug}"><i>{h.name}</i></a><span class="sub">{[everydayName(data.q, h) ?? h.common, everydayCountOf(everyday, data.q, h) || rowFigures(h as never, units.current) || h.family].filter(Boolean).join(' · ')}</span></li>
+            <li><a href="/species/{h.slug}"><i>{h.name}</i></a><span class="sub">{[foundBy(data.q, h), everydayName(data.q, h) ?? h.common, everydayCountOf(everyday, data.q, h) || rowFigures(h as never, units.current) || h.family].filter(Boolean).join(' · ')}</span></li>
           {/each}
         </ul>
         {#if readLine}<p class="note small" id="read-line">{readLine}</p>{/if}
@@ -102,7 +102,7 @@
       {:else if a.held}
         <p class="note" id="search-held">No name in the reference is spelt “{data.q}”. It has {fmt(a.held.n)} species of <i>{a.held.genus}</i>: <a href="/genus/{a.held.slug}">{a.held.n === 1 ? 'that one' : 'all of them'}</a>. The reference lists species (<a href="/about/how#list">which ones</a>), so a cultivar or a trade name has no page of its own. You can still <a href={addHref} onclick={(e) => addLeavesExample(e, addHref)}>add it as a plant</a>. Its record works without a species page.</p>
       {:else if !a.narrow}
-        <p class="note" id="search-none">No name in the reference matches “{data.q}”. {READS} {NONE_NEAR} The reference has a fixed list of species (<a href="/about/how#list">which ones</a>), so a plant you grow may not be on it. Its record works without a species page.</p>
+        <p class="note" id="search-none">No name in the reference matches “{data.q}”. {READS} {NONE_NEAR} The reference holds the species its rule has reached so far (<a href="/about/how#list">which ones</a>), so a plant you grow may not be on it. Its record works without a species page.</p>
         <p class="ways" id="search-ways"><a class="btn pri" href={addHref} onclick={(e) => addLeavesExample(e, addHref)}>Add “{data.q}” to my plants anyway</a> <a class="btn" href="/region">Browse plants by place</a></p>
       {/if}
     </section>

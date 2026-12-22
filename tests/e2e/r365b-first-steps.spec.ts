@@ -31,7 +31,7 @@ test('r365b 1: no rhythm set is said as that; a log without reminders holds and 
   await expect(main).not.toContainText(/\d+ changes?\b/);
   await expect(main).not.toContainText('on this device only'); // one plant, an hour old: the first backup's line waits
   await page.locator('#rhythm-none').click();
-  await expect(page.locator('#today-log-only')).toContainText('You keep a log without reminders.');
+  await expect(page.locator('#today-log-only')).toContainText('You keep a log without watering reminders.');
   await page.goto('/today'); await ready(page);
   await expect(page.locator('#today-log-only')).toBeVisible();
   await expect(page.locator('#today-no-rhythm')).toHaveCount(0);
@@ -44,7 +44,7 @@ test('r365b 1: no rhythm set is said as that; a log without reminders holds and 
 test('r365b 2: a sentence naming a place lists places and no species', async ({ page }) => {
   await page.goto('/search?q=plants%20native%20to%20chile'); await ready(page);
   await expect(page.locator('#search-browse-h')).toHaveText('Places');
-  await expect(page.locator('.search-page .rows li').first()).toContainText(/Plants native to Chile\s*[\d,]+ species here/);
+  await expect(page.locator('.search-page .rows li').first()).toContainText(/Plants native to Chile\s*[\d,]+ native species in this reference/);
   await expect(page.locator('#search-hits, #search-said, #search-none')).toHaveCount(0);
   expect(await page.locator('.search-page .rows a[href^="/species/"]').count()).toBe(0);
   await page.goto('/search?q=plants%20native%20to%20narnia'); await ready(page);

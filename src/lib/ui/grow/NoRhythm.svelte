@@ -22,11 +22,11 @@
 </script>
 
 {#if prefs.logOnly}
-  <p class="small" id="today-log-only">You keep a log without reminders. <a class="hit" href={way.href} onclick={() => (prefs.logOnly = false)}>Set a rhythm</a></p>
+  <p class="small" id="today-log-only">You keep a log without watering reminders. <a class="hit" href={way.href} onclick={() => (prefs.logOnly = false)}>Set a rhythm</a></p>
 {:else}
   <div class="norhythm" id="today-no-rhythm">
     <p class="lead"><b>Your {n} {n === 1 ? 'plant has' : 'plants have'} no watering check yet.</b></p>
-    <p class="small">Cultifolio sets no watering rhythm. Set one yourself for a plant or a space, or keep a log without reminders.</p>
+    <p class="small">Cultifolio sets no watering rhythm. Set one yourself for a plant or a space, or keep a log without watering reminders.</p>
     <p class="ways"><a class="btn pri" id="rhythm-set" href={way.href}>{way.text}</a> <button class="btn" type="button" id="rhythm-none" onclick={() => (prefs.logOnly = true)}>Keep a log without reminders</button></p>
   </div>
 {/if}

@@ -1360,7 +1360,7 @@
   {#if editing}
     <form class="cult editform" onsubmit={(e) => { e.preventDefault(); saveEdit(); }}>
       <label class="wide"><span>Species</span><SpeciesPicker reserve addLabel="Save" bind:value={f.taxonName} bind:taxonKey={edKey} bind:armed={edArmed} pressing={edChecking} bind:this={edPicker} id="ed-name" /></label>
-      <label class="wide"><span>Name you use <span class="hint">leads here, in My plants and on Today; labels, exports and reports keep the botanical name</span></span><input id="ed-known" type="text" maxlength={KNOWN_MAX} bind:value={f.knownAs} placeholder="e.g. Golden pothos" /></label>
+      <label class="wide"><span>Name you use <span class="hint">leads here, in My plants and on Today; labels, exports and reports keep the botanical name, where it has one</span></span><input id="ed-known" type="text" maxlength={KNOWN_MAX} bind:value={f.knownAs} placeholder="e.g. Golden pothos" /></label>
       <label><span>Cultivar</span><input id="ed-cv" type="text" bind:value={f.cultivar} /></label>
       <!-- "this version of the app", not "this build", here and under Provenance (round fifty-eight; the accessibility review). -->
       <label><span>What it is</span><select id="ed-kind" bind:value={f.nameKind}>{#if !['species', 'cultivar', 'hybrid'].includes(f.nameKind)}<option value={f.nameKind}>{f.nameKind} (a kind this version of the app does not know)</option>{/if}<option value="species">A species</option><option value="cultivar">A cultivar (of the species, or of the genus when no species is named)</option><option value="hybrid">A hybrid (filed under the genus)</option></select></label>

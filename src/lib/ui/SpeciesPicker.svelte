@@ -302,7 +302,7 @@
       // A row found by an older name, or by the name of its record under another author, says so, as the catalogue's
       // row does (round eighty-four; review-s S8). "Under another genus" only for a row not found by a common name
       // (round eighty-five; review-s S7). `localRow`.
-      local = (offered ? hits : []).map((e) => localRow(text, e as Found & { homBy?: string[][] }, similar));
+      local = (offered ? hits : []).map((e) => localRow(text, e as Found & { homBy?: string[][] }, similar)).filter((r) => !r.unread);
       show();
       // The reference answered after the field's check had concluded (a leave, or Enter, before this answer, with the name
       // service silent), or after the grower had left the field (a leave within the search's 180 ms, whose check this
@@ -533,6 +533,7 @@
   function rowNote(s: Sugg): { sr: string; shown: string } {
     const said = (shown: string) => ({ sr: '', shown });
     if (s.asCultivar) return said(` · '${s.asCultivar}' kept as the cultivar${s.key > 0 ? '' : '; no key filed'}`);
+    if (s.nearName) return said(` · English name: ${s.nearName}`);
     if (s.similar) return said(s.far ? ' · similar spelling, another genus' : ' · similar spelling');
     const keyed = s.key > 0 && filesKey(value, s);
     // "Compared" is the wording of "cf." and "aff."; a variety or a cultivar typed after its species is that species' own
@@ -787,7 +788,7 @@
     autocorrect="off"
     enterkeyhint="search"
     aria-required={required ? 'true' : undefined}
-    placeholder="Genus species"
+    placeholder={callIt ? 'Golden pothos, or Epipremnum aureum' : 'Genus species'}
     role="combobox"
     aria-autocomplete="list"
     aria-expanded={menuOpen}
@@ -828,7 +829,7 @@
        120 px, so a tap begun before the answer landed on nothing (round sixty-seven; triage-66 P10, S-E2, decision D5). -->
   <div class="status" bind:this={statusEl} class:held={held != null} style:height={held ? `${held.h}px` : undefined} style:margin-top={held ? held.m : undefined}>
   <!-- Plain words on the form, the key in the chip's title and data-key (round 181; the review hand-off's 75.12). -->
-  {#if called}<span class="pill">kept as you call it</span>{:else if taxonKey}<span class="pill ok" data-key={taxonKey} title="Filed under GBIF's key {taxonKey}, the number GBIF's backbone gives this name">matched to the reference</span>{:else if keyless}<span class="pill">filed as written, with no reference key</span>{:else if resolved === 'no'}<span class="pill warn">not a name in the reference{nearest ? '' : '; kept as you typed it'}</span>{:else if resolved === 'unreached'}<span class="pill warn">{nameRefusal ? 'name service not asked' : 'name service not reached'}{nearest ? '' : ', kept as typed'}</span>{/if}
+  {#if called}<span class="pill">kept as you call it</span>{:else if taxonKey}<span class="pill ok" data-key={taxonKey} title="Filed under GBIF's key {taxonKey}, the number GBIF's backbone gives this name">matched to the reference{callIt && known ? ` · it will be listed as ${known}` : ''}</span>{:else if keyless}<span class="pill">filed as written, with no reference key</span>{:else if resolved === 'no'}<span class="pill warn">not a name in the reference{nearest ? '' : '; kept as you typed it'}</span>{:else if resolved === 'unreached'}<span class="pill warn">{nameRefusal ? 'name service not asked' : 'name service not reached'}{nearest ? '' : ', kept as typed'}</span>{/if}
   {#if kind === 'hybrid'}<span class="pill">hybrid{parentage ? '' : ', parentage not stated'}</span>{:else if kind === 'cultivar'}<span class="pill">cultivar{notStated ? ', species not stated' : ''}</span>{/if}
   <!-- One line under the field, not three stacked: the service's silence is folded into the line that asks (round sixty; the grower review, 18). -->
   {#if called}<!-- the pill says it all -->{:else if olderRow}<p class="hint" id={armed ? `${listId}-hint` : undefined} role="status">{older?.why === 'merged' ? 'Its page was merged into ' : gbifNamed ? "GBIF's name for " : 'An older name of '}<button type="button" class="linkish" onclick={() => pick(olderRow)}><SpeciesName name={olderRow.name} /></button>, which has a species page: pick it, or {armed ? `press “${addLabel}” to keep` : 'Add keeps'} exactly what you typed.</p>

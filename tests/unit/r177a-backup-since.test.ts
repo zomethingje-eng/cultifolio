@@ -29,7 +29,7 @@ describe('r177a the line', () => {
   it('says what is at risk, never a count of changes (round 365)', () => {
     expect(backupLine({ last: '2026-11-12T10:00:00', changes: 37, photos: 4 }, '2026-12-04', one)).toBe('Last backup 12 November. What you added or changed since, 4 photographs among it, is on this device only.');
     expect(backupLine({ last: '2026-11-12T10:00:00', changes: 1, photos: 0 }, '2026-12-04', one)).toBe('Last backup 12 November. What you added or changed since is on this device only.');
-    expect(backupLine({ last: '2026-11-12T10:00:00', changes: 0, photos: 0 }, '2026-12-04', one)).toBe('Last backup 12 November: nothing changed since.');
+    expect(backupLine({ last: '2026-11-12T10:00:00', changes: 0, photos: 0 }, '2026-12-04', one)).toBe('Last backup 12 November. Nothing added or changed since.');
     expect(backupLine({ last: null, changes: 22, photos: 0 }, '2026-12-04', one)).toBe('1 plant and its log are on this device only.');
     expect(backupLine({ last: null, changes: 37, photos: 4 }, '2026-12-04', three)).toBe('3 plants, 2 seed batches, their log and 4 photographs are on this device only.');
     expect(backupLine({ last: null, changes: 9, photos: 0 }, '2026-12-04', { plants: 0, batches: 1 })).toBe('1 seed batch and its log are on this device only.');
