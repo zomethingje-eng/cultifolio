@@ -1,4 +1,5 @@
 import { niceAxis, tickText, MAX_TICKS } from '../../climate/axis';
+import { meanOfLows } from '../../dossier/hardiness';
 import { cToF, fToC, type Units } from '../../core/units';
 /**
  * "How cold it gets" (round 113; SPECIES 21): the habitat's lowest night of each year, drawn. The page held the 44 yearly
@@ -23,7 +24,7 @@ export function yearLows(lows: { from: number; t: ReadonlyArray<number | null> }
   const bars = lows.t.map((c, i) => ({ year: lows.from + i, c: typeof c === 'number' && Number.isFinite(c) ? c : null }));
   const held = bars.filter((b): b is YearLow => b.c !== null);
   if (!held.length) return null;
-  const meanC = held.reduce((s, b) => s + b.c, 0) / held.length;
+  const meanC = meanOfLows(lows)!;
   // The first year of the coldest low: a tie names the earlier year.
   const coldest = held.reduce((a, b) => (b.c < a.c ? b : a));
   const warmest = held.reduce((a, b) => (b.c > a.c ? b : a));

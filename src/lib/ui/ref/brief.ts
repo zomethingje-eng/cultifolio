@@ -5,7 +5,7 @@
  * Rule 3: every sentence is fixed and filled by code, never written by hand or by a model; each says "in habitat" or "its
  * habitat", never "hardy to", "tolerates", "survives" or "needs". Rule 2: a sentence or clause whose figure is missing is
  * left out, never written as none or 0. Rule 1: each figure's source is on the line beneath, and every figure is the one
- * the six answers show, by the same rounding and the reader's units (`temp`, `rain`, `usdaOfShown`).
+ * the six answers show, by the same rounding and the reader's units (`temp`, `rain`, `usdaRead`).
  *
  * The sentences, in order, each only when its figures are held (round 178, the review hand-off's 69: the mean of the
  * yearly lows first, the figure a zone is built on; the record low with its year; no "rarely", since one night in 100 is
@@ -20,7 +20,7 @@
  * "In habitat, Name" opens whichever of 1 and 4 comes first.
  */
 import { temp, rain, rainSay, ruleRain, type Units } from '$core/units';
-import { usdaOfShown } from '$dossier/hardiness';
+import { usdaRead } from '$dossier/hardiness';
 import { yearLowsOf } from './cold-words';
 
 type Month = { tmax: number; tmin: number; precipMm: number };
@@ -95,7 +95,7 @@ export function habitatBrief(b: BriefIn, u: Units): Brief | null {
   if (e) {
     opener(); opened = true;
     const yl = yearLowsOf(e.lows);
-    const meanC = b.hardiness?.usda?.meanC ?? yl?.mean ?? null;
+    const meanC = yl?.mean ?? null; // round 355: the exact mean, the tile's own
     const at = `at a typical spot${b.spot ? ` (${b.spot})` : ''}`;
     if (yl && meanC != null) {
       say(' has a coldest night of the year averaging '); fig(t1(meanC, u)); say(` ${at}, over ${yl.n} years. `);
@@ -125,7 +125,7 @@ export function habitatBrief(b: BriefIn, u: Units): Brief | null {
   if (b.coarse && (m || e)) say(`Read from records placed only to within ${b.coarse.km}\u00a0km. `);
   else if (b.few && (m || e)) say(`Read from only ${b.few.records.toLocaleString('en-GB')} record${b.few.records === 1 ? '' : 's'} in ${b.few.cells.toLocaleString('en-GB')} cell${b.few.cells === 1 ? '' : 's'}. `);
   // 3. The hardiness of the habitat, as the page shows it.
-  const zone = e && b.hardiness?.usda ? usdaOfShown(b.hardiness.usda.meanC).zone : null;
+  const zone = e && b.hardiness?.usda ? usdaRead(b.hardiness.usda, e.lows).zone : null;
   const band = e && b.hardiness?.rhs ? b.hardiness.rhs.band : null;
   if (zone || band) {
     say('That places its habitat in ');
@@ -192,7 +192,7 @@ export function briefDescription(b: BriefIn, u: Units): string | null {
   const m = b.months && b.months.length === 12 ? b.months : null;
   const e = b.extremes ?? null;
   if (!m && !e) return null;
-  const zone = e && b.hardiness?.usda ? usdaOfShown(b.hardiness.usda.meanC).zone : null;
+  const zone = e && b.hardiness?.usda ? usdaRead(b.hardiness.usda, e.lows).zone : null;
   const band = e && b.hardiness?.rhs ? b.hardiness.rhs.band : null;
   const head = zone ? `USDA zone ${zone} (NASA POWER)` : band ? `habitat RHS ${band} (NASA POWER)` : e && b.noZone ? 'no hardiness zone derived' : null;
   let coldFull: string | null = null, coldShort: string | null = null;

@@ -41,6 +41,7 @@
  *
  * Pure: the build, the species page's server, the data page and the tests read this.
  */
+import { cToF } from '../core/units';
 import { esc } from '../ui/ref/server-markup';
 import { redListShardOf } from './redlist';
 
@@ -489,7 +490,7 @@ const TEMP_SPACE = '\u00a0';
 export function listTemp(c: number, to?: number, digits = 1): string {
   const n = (x: number): string => { const s = x.toFixed(digits); return /^-0(\.0+)?$/.test(s) ? s.slice(1) : s.replace(/^-/, '\u2212'); };
   const both = (f: (x: number) => number): string => (to === undefined ? n(f(c)) : `${n(f(c))} to ${n(f(to))}`);
-  return `{${both((x) => x)}${TEMP_SPACE}°C|${both((x) => x * 1.8 + 32)}${TEMP_SPACE}°F}`;
+  return `{${both((x) => x)}${TEMP_SPACE}°C|${both(cToF)}${TEMP_SPACE}°F}`;
 }
 const TEMP_N = '\u2212?\\d+(?:\\.\\d+)?';
 const TEMP_PAIR = new RegExp(`\\{(${TEMP_N}(?: to ${TEMP_N})?${TEMP_SPACE}°C)\\|(${TEMP_N}(?: to ${TEMP_N})?${TEMP_SPACE}°F)\\}`, 'g');

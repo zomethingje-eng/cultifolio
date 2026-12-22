@@ -154,7 +154,7 @@
   });
   const editHref = (id: string) => `/places/${id}?edit=1${slug ? `&back=${encodeURIComponent(`/species/${slug}#year-panel`)}` : ''}`;
   const fmtT = (c: number) => `${tempN(c, units, 1)}\u00a0${tempUnit(units)}`;
-  const fmtD = (c: number) => `${units === 'us' ? (c * 1.8).toFixed(1) : c.toFixed(1)}\u00a0${tempUnit(units)}`;
+  const fmtD = (c: number) => deltaT(c, units);
   const sp = $derived(here ? { name: here.l.name, id: here.l.id, ...here.c } : null);
   const ghLines = $derived(lens === 'greenhouse' && sp?.floorC != null ? greenhouseLines({ heldC: sp.floorC, held: sp.floorHeld, floorC, habitat: months, temp: fmtT, dtemp: fmtD }) : []);
   const wsLines = $derived(lens === 'windowsill' && sp ? windowsillLines({ ppfd: sp.ppfd, hours: sp.lightHours, nightC: sp.floorC, habitat: months, temp: fmtT, dtemp: fmtD }) : []);

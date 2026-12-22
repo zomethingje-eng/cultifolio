@@ -4,6 +4,7 @@
  * as none; rule 3: a zone is the habitat's, never the plant's hardiness).
  */
 import { lapseCause, causeShort } from '$core/lapse';
+import { meanOfLows } from '../../dossier/hardiness';
 import type { Units } from '$core/units';
 
 /** The header chip's label for the habitat's USDA zone: "Habitat zone 8a", never "USDA zone 8a" under a plant's name. */
@@ -55,5 +56,5 @@ export function yearLowsOf(lows: { from: number; t: ReadonlyArray<number | null>
   const ys = lows.t.map((c, i) => ({ c, year: lows.from + i })).filter((x): x is { c: number; year: number } => x.c != null && Number.isFinite(x.c));
   if (!ys.length) return null;
   const by = [...ys].sort((a, b) => a.c - b.c || a.year - b.year);
-  return { mean: ys.reduce((s, x) => s + x.c, 0) / ys.length, n: ys.length, low: by[0], next: by[1] ?? null };
+  return { mean: meanOfLows(lows)!, n: ys.length, low: by[0], next: by[1] ?? null };
 }

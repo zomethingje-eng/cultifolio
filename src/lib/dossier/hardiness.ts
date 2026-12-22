@@ -20,6 +20,8 @@
  * sentence on /about/how names the exception).
  */
 
+import { cToF, fixed } from '../core/units';
+
 export interface HardinessFigures {
   /** USDA's zone of the mean yearly low; absent where the yearly lows are not held or too few years are whole. */
   usda?: {
@@ -27,10 +29,7 @@ export interface HardinessFigures {
     years: number;
     from: number;
     to: number;
-    /**
-     * The mean of the yearly lows, °C to one decimal, and that figure in °F exactly (two decimals at most: −12.2 °C is
-     * 10.04 °F), so the page's sum is true (`usdaOfShown`; round eighty-seven's review of stage 2, M1).
-     */
+    /** The mean of the yearly lows, °C and °F, each to one decimal from the exact mean (`usdaOfMean`; round 355). */
     meanC: number;
     meanF: number;
     /** "9b"; "below 1a" or "above 13b" outside USDA's scale. */
@@ -70,8 +69,6 @@ export function rhsBand(c: number): RhsBand {
 }
 export const rhsOf = (band: RhsBand) => RHS_BANDS.find((b) => b.band === band)!;
 
-/** °C as °F, unrounded. */
-export const cToF = (c: number) => (c * 9) / 5 + 32;
 const r1 = (x: number) => Math.round(x * 10) / 10;
 
 /** USDA's zone of a temperature in °F: 1a from −60 °F, each half-zone 5 °F; "below 1a" under −60, "above 13b" from 70. */
@@ -82,20 +79,28 @@ export function usdaZone(f: number): string {
   return `${Math.floor(steps / 2) + 1}${steps % 2 ? 'b' : 'a'}`;
 }
 /**
- * The USDA line as the page prints it (round eighty-seven's review of stage 2, M1): the mean °C to one decimal, that
- * figure × 9 ÷ 5 + 32 exactly (in hundredths of a degree, so no rounding at all: a tenth of a °C is 0.18 °F), and the zone
- * of that °F. Every figure the sum prints is the one the next is worked from, so the sum is true and the zone follows
- * from it. Before, the zone was the unrounded mean's: a mean of 4.44 °C printed "4.4 × 9 ÷ 5 + 32 = 40.0 °F, in zone
- * 10b (35 to 40 °F)", and −12.24 °C "10.0 °F, in zone 7b".
+ * The USDA line as the page prints it. Round 355: the mean of the yearly lows is converted once, from the exact mean, and
+ * rounded last, as `temp` prints it everywhere; the zone is that printed °F's. From round eighty-seven's review (M1) to
+ * round 354 the mean was rounded to a tenth of a °C first and that converted, so the printed sum held, and the snake
+ * plant's sentence said 54.7 °F under a tile that said 54.6. M1's rule still holds: the zone never disagrees with the °F
+ * beside it (4.44 °C prints 40.0 °F and is 11a, not the unrounded 39.99's 10b).
  */
-export function usdaOfShown(meanC: number): { c: number; f: number; fText: string; zone: string } {
-  const tenths = Math.round(meanC * 10);
-  const hundredths = tenths * 18 + 3200;
-  const a = Math.abs(hundredths), whole = Math.floor(a / 100), frac = a % 100;
-  const fText = `${hundredths < 0 ? '-' : ''}${whole}.${frac % 10 === 0 ? frac / 10 : String(frac).padStart(2, '0')}`;
-  // The zone from the hundredths themselves: an edge (−6000, 1000, 3500 …) is a whole number of them, never a float's near miss.
-  const zone = hundredths < -6000 ? 'below 1a' : hundredths >= 7000 ? 'above 13b' : (() => { const steps = Math.floor((hundredths + 6000) / 500); return `${Math.floor(steps / 2) + 1}${steps % 2 ? 'b' : 'a'}`; })();
-  return { c: tenths / 10, f: hundredths / 100, fText, zone };
+export function usdaOfMean(meanC: number): { c: string; f: string; zone: string } {
+  const f = fixed(cToF(meanC), 1);
+  return { c: fixed(meanC, 1), f, zone: usdaZone(Number(f)) };
+}
+type Lows = { t: ReadonlyArray<number | null> } | null | undefined;
+/** The exact mean of the yearly lows held, or null: the one place it is worked out. */
+export function meanOfLows(lows: Lows): number | null {
+  const held = (lows?.t ?? []).filter((x): x is number => typeof x === 'number' && Number.isFinite(x));
+  return held.length ? held.reduce((a, x) => a + x, 0) / held.length : null;
+}
+/**
+ * A record's USDA line from the yearly lows it holds, whatever its stored `meanC` and `zone` say: a record written before
+ * round 355 holds a mean rounded to a tenth. The stored mean stands only where the lows are not at hand.
+ */
+export function usdaRead(usda: { meanC: number }, lows: Lows): ReturnType<typeof usdaOfMean> {
+  return usdaOfMean(meanOfLows(lows) ?? usda.meanC);
 }
 
 /** A zone's range in °F, as USDA's legend gives it ("10 to 15 °F"). */
@@ -126,8 +131,6 @@ export function hardinessOf(c: ClimateIn): HardinessFigures | null {
   if (!lows || !Array.isArray(lows.t) || !lows.t.length) return { rhs, usdaWhy: 'the yearly lows are not held in this page’s record yet', src };
   const whole = lows.t.filter((x): x is number => typeof x === 'number' && Number.isFinite(x));
   if (whole.length < USDA_YEARS_MIN) return { rhs, usdaWhy: `only ${whole.length} of the ${lows.t.length} years are complete; a mean needs ${USDA_YEARS_MIN}`, src };
-  const meanC = whole.reduce((a, x) => a + x, 0) / whole.length;
-  // The zone of the mean as shown (one decimal) in °F as shown, so the page's sum and zone agree (M1).
-  const u = usdaOfShown(meanC);
-  return { usda: { years: whole.length, from: lows.from, to: lows.from + lows.t.length - 1, meanC: u.c, meanF: u.f, zone: u.zone }, rhs, src };
+  const u = usdaOfMean(meanOfLows(lows)!);
+  return { usda: { years: whole.length, from: lows.from, to: lows.from + lows.t.length - 1, meanC: Number(u.c), meanF: Number(u.f), zone: u.zone }, rhs, src };
 }

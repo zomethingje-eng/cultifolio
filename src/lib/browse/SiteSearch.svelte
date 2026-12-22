@@ -25,6 +25,8 @@
   import { openPin } from './pinned.svelte';
   import type { Suggestion } from './suggest';
   import { rowFigures } from './row-words';
+  import { everydayName, namesTheHit } from '$core/search';
+  import { everydayHeading, everydayCount, everydayCountOf, onlyThatGenus, placeTyped, GENUS_OF_NAME } from './everyday';
   import { units } from '$lib/ui/units.svelte';
   import { accNo, type Accession } from '$lib/db/types';
   import { plantHref } from '$lib/db/links';
@@ -37,8 +39,8 @@
   /** The results page for the words (round 184, 68.4 and 68.31): its own address, never the front page's `/?q=`. */
   const resultsHref = (t: string) => `/search?q=${encodeURIComponent(t)}`;
 
-  type Group = 'mine' | 'pinned' | 'recent' | 'browse' | 'species' | 'all' | 'clear';
-  type Option = { id: string; group: Group; label: string; /** The whole label is a scientific name, or this part of it is. */ sci?: boolean | string; sub?: string; href: string; exact?: boolean; /** A pin's browse query. */ view?: string };
+  type Group = 'mine' | 'pinned' | 'recent' | 'everyday' | 'browse' | 'species' | 'all' | 'clear';
+  type Option = { id: string; group: Group; label: string; /** The whole label is a scientific name, or this part of it is. */ sci?: boolean | string; /** The everyday name typed, as the page shows it: set heavier, before `sub`. */ name?: string; sub?: string; href: string; exact?: boolean; /** A species whose names do not say why it answers. */ unsaid?: boolean; /** A pin's browse query. */ view?: string };
 
   // svelte-ignore state_referenced_locally
   let q = $state(value);
@@ -95,8 +97,20 @@
     // Figures, never "climate known" (round 104): the record low, the rain a year and the season in words, or, with no
     // habitat climate, the first native region and the photographs (`rowFigures`); the family where an older index gives
     // neither, so no row stands bare.
-    return { id: `${id}-s${i}`, group: 'species', label: h.name, sci: true, sub: [why, h.common, rowFigures(h, units.current) || h.family].filter(Boolean).join(' · '), href: `/species/${h.slug}${was ? `?was=${encodeURIComponent(was)}` : ''}`, exact };
+    // The English name shown is the one the words matched, else the page's own (round 355): "golden pothos" listed
+    // Epipremnum aureum as "Devil's ivy", with nothing to say why.
+    const matched = why ? null : everydayName(answeredFor ?? typed, h);
+    const figures = rowFigures(h, units.current) || h.family;
+    const unsaid = !exact && !why && !namesTheHit(answeredFor ?? typed, h);
+    if (i === 0 && everyday) {
+      const name = matched ?? h.common;
+      return { id: `${id}-s${i}`, group: 'everyday', label: h.name, sci: true, ...(name ? { name } : {}), sub: everydayCount(h.grown) || figures, href: `/species/${h.slug}`, exact, unsaid };
+    }
+    return { id: `${id}-s${i}`, group: 'species', label: h.name, sci: true, sub: [why, matched ?? h.common, everydayCountOf(everyday, answeredFor ?? typed, h) || figures].filter(Boolean).join(' · '), href: `/species/${h.slug}${was ? `?was=${encodeURIComponent(was)}` : ''}`, exact, unsaid };
   }
+
+  /** The heading over the first species where an everyday name typed whole put it there (round 355), else null. */
+  const everyday = $derived(species && answeredFor !== null ? everydayHeading(answeredFor, species, species) : null);
 
   /**
    * Your plants (round 104; the second hand-off's round 9): matched here, in the browser, from the open collection, as the
@@ -140,10 +154,18 @@
     const sp: Option[] = Array.isArray(species) ? species.slice(0, 6).map((h, i) => speciesOption(h, i, typed)) : [];
     // Text kept on this device (a plant number) opens your plants; anything else the results page (round 184).
     const kept = note === KEPT_HERE;
-    return [...mine, ...b, ...sp, { id: `${id}-all`, group: 'all', label: kept ? `Your plants matching “${typed}”` : `Every species matching “${typed}”`, href: kept ? `/plants?q=${encodeURIComponent(typed)}` : resultsHref(typed) }];
+    // An everyday name's species before the browse rows (round 355: Enter on "pothos" opened the genus Pothos), but never
+    // before a place spelt as typed.
+    const lead = everyday && !placeTyped(answeredFor ?? typed, browse) ? sp.splice(0, 1) : [];
+    return [...mine, ...lead, ...b, ...sp, { id: `${id}-all`, group: 'all', label: kept ? `Your plants matching “${typed}”` : `Every species matching “${typed}”`, href: kept ? `/plants?q=${encodeURIComponent(typed)}` : resultsHref(typed) }];
   });
-  /** The row Enter opens with nothing picked: a full species name typed, else the first row. */
+  /** The first row the arrows reach: a full species name typed, else the first row. */
   const firstPick = $derived.by(() => { const e = options.findIndex((o) => o.exact); return e >= 0 ? e : options.length ? 0 : -1; });
+  /**
+   * The row Enter opens with nothing picked: that row, or the whole list where that row is a species whose names do not say
+   * why it answers (`namesTheHit`; round 355, Design's amendment of 22 December 2026).
+   */
+  const enterPick = $derived(options[firstPick]?.unsaid ? options.findIndex((o) => o.group === 'all') : firstPick);
   const shown = $derived(open && options.length > 0);
   const activeId = $derived(shown && active >= 0 && options[active] ? options[active].id : undefined);
 
@@ -200,7 +222,7 @@
     } else if (e.key === 'Tab') { open = false; }
   }
   function enterNow() {
-    if (open && options.length) choose(options[active >= 0 ? active : firstPick]);
+    if (open && options.length) choose(options[active >= 0 ? active : enterPick]);
     else if (q.trim()) choose({ id: '', group: 'all', label: q.trim(), href: resultsHref(q.trim()) });
   }
   /** The words put in the box from outside (the front page's "Try" line; round 104), and its panel opened for them. */
@@ -209,7 +231,7 @@
   function onfocus() { focused = true; recent = recentSearches(); pinned = pinnedViews(); pinsRead = collection.ready; open = true; }
   function onblur() { focused = false; setTimeout(() => { if (!focused) open = false; }, 120); }
 
-  const groupLabel: Record<Group, string> = { mine: 'Your plants', pinned: 'Pinned', recent: 'Recent searches', browse: 'Browse', species: 'Species', all: '', clear: '' };
+  const groupLabel = $derived<Record<Group, string>>({ mine: 'Your plants', pinned: 'Pinned', recent: 'Recent searches', everyday: everyday ?? '', browse: everyday && onlyThatGenus(answeredFor ?? '', browse) ? GENUS_OF_NAME : 'Browse', species: 'Species', all: '', clear: '' });
   const groups = $derived.by(() => {
     const out: Array<{ g: Group; items: Array<{ o: Option; i: number }> }> = [];
     options.forEach((o, i) => { const last = out[out.length - 1]; const g = o.group === 'clear' ? 'recent' : o.group; if (last && last.g === g) last.items.push({ o, i }); else out.push({ g, items: [{ o, i }] }); });
@@ -271,8 +293,8 @@
             onmousedown={(e) => e.preventDefault()} onmousemove={() => (active = i)}
             onclick={(e) => { e.preventDefault(); choose(o); }}>
             <span class="lab">{#if o.sci === true}<i>{o.label}</i>{:else if typeof o.sci === 'string' && o.label.includes(o.sci)}{o.label.slice(0, o.label.indexOf(o.sci))}<i>{o.sci}</i>{o.label.slice(o.label.indexOf(o.sci) + o.sci.length)}{:else}{o.label}{/if}</span>
-            {#if o.sub}<span class="sub">{o.sub}</span>{/if}
-            {#if i === (active >= 0 ? active : firstPick) && o.group !== 'clear'}<span class="enter" aria-hidden="true">Enter</span>{/if}
+            {#if o.name || o.sub}<span class="sub">{#if o.name}<b>{o.name}</b>{o.sub ? ' · ' : ''}{/if}{o.sub ?? ''}</span>{/if}
+            {#if i === (active >= 0 ? active : enterPick) && o.group !== 'clear'}<span class="enter" aria-hidden="true">Enter</span>{/if}
           </a>
         {/each}
       </div>

@@ -111,6 +111,16 @@ export function liveLines(lines: readonly StagedLine[], live: number): string[] 
 
 export const ROUNDS: readonly Round[] = [
   {
+    n: 355,
+    date: '2026-12-22',
+    reader: 'Search for a plant by its everyday name, such as pothos or snake plant, and a species growers record under that name comes first.',
+    lines: [
+      'An everyday name typed whole puts one species first, chosen mainly by its observations marked cultivated on iNaturalist; the genus of that name follows.',
+      'Each row shows the name that matched, and the full rule is in How it is made.',
+      "A species' mean yearly lowest night is the same figure wherever it is shown, in °C and °F. The USDA zone of 491 species' habitats moves by half a zone."
+    ]
+  },
+  {
     n: 351,
     date: '2026-12-21',
     reader: 'A species at random now always opens one with a photograph and a habitat climate.',

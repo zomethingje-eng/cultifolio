@@ -30,7 +30,7 @@
   import { collection, sync } from '$lib/db/open';
   import { accNo, sowNo, type Accession, type Sowing } from '$lib/db/types';
   import { units } from '$lib/ui/units.svelte';
-  import { temp, fToC, tempUnit } from '$core/units';
+  import { temp, fToC, cToF, tempUnit } from '$core/units';
   import { site } from '$lib/ui/site.svelte';
   import { localDate, localDateOf } from '$core/dates';
   import { fromRecord, settingAlong, batchAlive, FORM_OPT_IN, type Chip } from './from-record';
@@ -246,7 +246,7 @@
       water = p.water ?? ''; mounted = !!p.mounted; sunKind = p.sun?.kind ?? ''; sunPct = p.sun?.pct ?? '';
       if (memory) {
         // Round 191 (65.12): a report from memory opened from My reports: its fields as posted, each the grower's to change.
-        const inU = (c: number | undefined) => (c == null ? '' : u === 'us' ? Math.round((c * 1.8 + 32) * 10) / 10 : c);
+        const inU = (c: number | undefined) => (c == null ? '' : u === 'us' ? Math.round(cToF(c) * 10) / 10 : c);
         mSetting = p.setting; mRaised = p.raised ?? ''; mSince = p.since ?? ''; mAge = p.status.ageMonths != null ? Math.round((p.status.ageMonths / 12) * 10) / 10 : '';
         mAlive = p.status.state === 'alive'; mLost = p.status.lostMonth ?? '';
         mFloor = inU(p.cold?.floorC); mCold = inU(p.cold?.cameThrough?.lowC);

@@ -6,7 +6,7 @@
    * line and the species page. A missing input is its prompt, never a figure. Nothing leaves the device: the habitat's
    * figures are the species page's, already read for this page, and the space's are the collection's.
    */
-  import { tempN, tempUnit, type Units } from '$core/units';
+  import { tempN, tempUnit, deltaT, type Units } from '$core/units';
   import { viewOfPath, greenhouseLines, windowsillLines, lightsLines, molADay, type SpaceLine } from '$climate/lens-spaces';
   import { CLOSING } from '$climate/lens-outdoors';
   import { dayLengths } from '$climate/day-length';
@@ -18,7 +18,7 @@
   } = $props();
 
   const fmtT = (c: number) => `${tempN(c, units, 1)}\u00a0${tempUnit(units)}`;
-  const fmtD = (c: number) => `${units === 'us' ? (c * 1.8).toFixed(1) : c.toFixed(1)}\u00a0${tempUnit(units)}`;
+  const fmtD = (c: number) => deltaT(c, units);
   // Round 272 (UX-5 amendment 8): the hours alone make a lamp, as on the species page (lens-bus's lampOf).
   const lamp = $derived(space.lightHours);
   /** Its view by its kind; a space of no kind is read by what it sets: a temperature as under glass, a light as a sill. */

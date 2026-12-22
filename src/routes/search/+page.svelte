@@ -9,6 +9,8 @@
   import { listReadLine, LIST_SOURCES } from '$lib/ui/ref/source-line';
   import { spanOf } from '$dossier/read-day';
   import { searchedSentence, narrowSentence, limitSentence } from '$lib/ui/ref/searched';
+  import { everydayName } from '$core/search';
+  import { everydayHeading, everydayCount, everydayCountOf, onlyThatGenus, placeTyped, GENUS_OF_NAME } from '$lib/browse/everyday';
   import { units } from '$lib/ui/units.svelte';
   import { addLeavesExample } from '$lib/ui/grow/example.svelte';
   let { data } = $props();
@@ -19,9 +21,14 @@
   const title = $derived(!data.q ? 'Search · Cultifolio' : a ? `${data.q}: ${hits.length ? `${fmt(total)} species` : 'no species'} · Cultifolio` : `${data.q} · Search · Cultifolio`);
   const said = $derived(a ? (a.narrow ? narrowSentence(data.q) : searchedSentence(data.q, a as never, hits as never)) : null);
   const more = $derived(!!a && !a.narrow && data.at + hits.length < Math.min(total, a.kept ?? total));
+  /** The heading over the first species where an everyday name typed whole put it there (round 355); on the first page alone. */
+  const everyday = $derived(data.at ? null : everydayHeading(data.q, a, hits));
+  const lead = $derived(everyday ? hits[0] : null);
+  const rest = $derived(everyday ? hits.slice(1) : hits);
+  const placeFirst = $derived(placeTyped(data.q, data.browse));
   // Round 311 (the owner's D52): the rows' habitat figures, their sources and the span of days the rows shown were read
   // (each row's `rd`, from its card or index entry); no line where no row shown has a habitat climate.
-  const readLine = $derived(listReadLine(LIST_SOURCES, spanOf(hits as Array<{ climate?: string; rd?: unknown }>)));
+  const readLine = $derived(listReadLine(LIST_SOURCES, spanOf((everydayCount(lead?.grown) ? rest.filter((h) => !everydayCountOf(everyday, data.q, h)) : hits) as Array<{ climate?: string; rd?: unknown }>)));
   const addHref = $derived(`/plants/new?species=${encodeURIComponent(data.q)}`);
   /** What the search reads, said once (68.35): a name in another language is not one of them. */
   const READS = 'Botanical names and English names are searched.';
@@ -32,6 +39,17 @@
   <!-- Round 254: nofollow too, as the filtered views say (round 169): each results page links to the next, and a crawler that reads the page and not robots.txt walked every query to its end. The species it lists are each in the sitemap. -->
   <meta name="robots" content="noindex, nofollow" />
 </svelte:head>
+
+{#snippet everydayRow(h: (typeof hits)[number])}
+  {@const name = everydayName(data.q, h) ?? h.common}
+  <section aria-labelledby="search-everyday-h">
+    <h2 class="sec" id="search-everyday-h">{everyday}</h2>
+    <ul class="rows" id="search-everyday">
+      <li><a href="/species/{h.slug}"><i>{h.name}</i></a><span class="sub">{#if name}<b>{name}</b>{' · '}{/if}{everydayCount(h.grown) || rowFigures(h as never, units.current) || h.family}</span></li>
+    </ul>
+    {#if !rest.length}<p class="count" role="status">1 species</p>{#if readLine}<p class="note small" id="read-line">{readLine}</p>{/if}{/if}
+  </section>
+{/snippet}
 
 <div class="search-page">
   <h1 class="h1">{data.q ? `Search: “${data.q}”` : 'Search the reference'}</h1>
@@ -46,22 +64,27 @@
     <p class="note" role="status">The reference could not be reached, so no species are listed. Not a statement that nothing matches. <a href="/search?q={encodeURIComponent(data.q)}">Try again</a> in a moment.</p>
   {/if}
 
+  <!-- Round 355 (Design's hand-off of 22 December 2026, stage 0): the species an everyday name means, under that name and
+       before the genus of it, as the box lists them. A place spelt as typed keeps its row first, as in the box. -->
+  {#if lead && !placeFirst}{@render everydayRow(lead)}{/if}
   {#if data.browse.length}
     <section aria-labelledby="search-browse-h">
-      <h2 class="sec" id="search-browse-h">Browse</h2>
+      <h2 class="sec" id="search-browse-h">{everyday && onlyThatGenus(data.q, data.browse) ? GENUS_OF_NAME : 'Browse'}</h2>
       <ul class="rows">{#each data.browse as r (r.href)}<li><a href={r.href}>{#if r.sci && r.label.includes(r.sci)}{r.label.slice(0, r.label.indexOf(r.sci))}<i>{r.sci}</i>{r.label.slice(r.label.indexOf(r.sci) + r.sci.length)}{:else}{r.label}{/if}</a>{#if r.sub}<span class="sub">{r.sub}</span>{/if}</li>{/each}</ul>
     </section>
   {/if}
 
-  {#if a}
+  {#if lead && placeFirst}{@render everydayRow(lead)}{/if}
+
+  {#if a && (rest.length || !lead)}
     <section aria-labelledby="search-species-h">
       <h2 class="sec" id="search-species-h">Species</h2>
       {#if said}<p class="note" id="search-said">{said}</p>{/if}
       {#if hits.length}
-        <p class="count" role="status">{data.at ? `${fmt(data.at + 1)} to ${fmt(data.at + hits.length)} of ` : hits.length < total ? `${fmt(hits.length)} of ` : ''}{fmt(total)} species</p>
+        <p class="count" role="status">{data.at ? `${fmt(data.at + 1)} to ${fmt(data.at + hits.length)} of ` : hits.length < total ? `${fmt(rest.length)} of ` : ''}{everyday && total > 1 ? `${fmt(total - 1)} more` : fmt(total)} species</p>
         <ul class="rows" id="search-hits">
-          {#each hits as h (h.slug)}
-            <li><a href="/species/{h.slug}"><i>{h.name}</i></a><span class="sub">{[h.common, rowFigures(h as never, units.current) || h.family].filter(Boolean).join(' · ')}</span></li>
+          {#each rest as h (h.slug)}
+            <li><a href="/species/{h.slug}"><i>{h.name}</i></a><span class="sub">{[everydayName(data.q, h) ?? h.common, everydayCountOf(everyday, data.q, h) || rowFigures(h as never, units.current) || h.family].filter(Boolean).join(' · ')}</span></li>
           {/each}
         </ul>
         {#if readLine}<p class="note small" id="read-line">{readLine}</p>{/if}

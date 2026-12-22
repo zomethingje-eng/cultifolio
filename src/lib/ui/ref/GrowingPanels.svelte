@@ -30,7 +30,7 @@
 
   const tu = $derived(tempUnit(units));
   const fmtT = (c: number) => `${tempN(c, units, 1)}\u00a0${tempUnit(units)}`;
-  const fmtD = (c: number) => `${units === 'us' ? (c * 1.8).toFixed(1) : c.toFixed(1)}\u00a0${tempUnit(units)}`;
+  const fmtD = (c: number) => deltaT(c, units);
   const days = $derived(dayLengths(lat));
   /** The first sentence's lead, up to its colon, in the heavier weight; the rest as written. */
   const lead = (t: string): [string, string] => { const i = t.indexOf(': '); return i > 0 && i < 90 ? [t.slice(0, i + 1), t.slice(i + 1)] : ['', t]; };

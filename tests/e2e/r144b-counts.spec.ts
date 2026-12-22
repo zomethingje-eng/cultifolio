@@ -13,7 +13,7 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 import { yearLows, belowZone } from '../../src/lib/ui/ref/year-lows';
-import { usdaOfShown } from '../../src/lib/dossier/hardiness';
+import { usdaRead } from '../../src/lib/dossier/hardiness';
 import { dayToNight } from '../../src/lib/ui/ref/day-night';
 
 test.use({ serviceWorkers: 'block' });
@@ -39,7 +39,7 @@ test('r144b 1: each answer says how much stands behind it; the yearly lows say h
   for (const i of [2, 3, 4]) await expect(src.nth(i)).toHaveText(`CHELSA · ${cells}`);
   await expect(page.locator('section.hline .hfrom')).toContainText(`in ${d.climate.cells.toLocaleString('en-GB')} grid cells`);
   // The count under the lows, from the bars the chart draws.
-  const z = usdaOfShown(d.hardiness!.usda!.meanC).zone;
+  const z = usdaRead(d.hardiness!.usda!, d.climate.extremes!.lows).zone;
   const b = belowZone(yearLows(d.climate.extremes!.lows)!, z)!;
   const edge = `${(Math.round(b.edgeC * 10) / 10).toFixed(1)} °C`.replace(/^-/, '−');
   await expect(page.locator('#lows-below')).toHaveText(`In ${b.n} years, the lowest night fell below ${edge}, the lower edge of zone ${z}, in ${b.k} of them.`); // round 182 (68's small faults): "in 11 of them"

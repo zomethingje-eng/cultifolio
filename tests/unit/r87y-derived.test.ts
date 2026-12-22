@@ -7,7 +7,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { render } from 'svelte/server';
-import { hardinessOf, usdaOfShown, usdaRange, rhsBand } from '$dossier/hardiness';
+import { hardinessOf, usdaOfMean, usdaRange, rhsBand } from '$dossier/hardiness';
 import { koppenOf, koppenReasons } from '$dossier/koppen';
 import { FiguresTally } from '$dossier/habitat-figures';
 import Hardiness from '$lib/ui/ref/Hardiness.svelte';
@@ -15,47 +15,46 @@ import Hardiness from '$lib/ui/ref/Hardiness.svelte';
 const text = (html: string) => html.replace(/<!--[^]*?-->/g, '').replace(/<[^>]+>/g, '').replace(/&rsquo;/g, '’').replace(/\s+/g, ' ');
 const lows = (c: number) => ({ from: 1981, t: Array(44).fill(c) });
 
-/** The printed sum read back: "A °C = A × 9 ÷ 5 + 32 = F °F, in zone Z (lo to hi °F)". */
-function sumOf(t: string) {
-  const m = /: (−?[\d.]+) °C = (−?[\d.]+) × 9 ÷ 5 \+ 32 = (−?[\d.]+) °F, in zone (\w+(?: \w+)*?)(?: \((−?\d+) to (−?\d+) °F\))?\./.exec(t);
+/** The printed line read back: "A °C, or F °F, each rounded from the exact mean, in zone Z (lo to hi °F)" (round 355; before it, the sum). */
+function lineOf(t: string) {
+  const m = /: (−?[\d.]+) °C, or (−?[\d.]+) °F, each rounded from the exact mean, in zone (\w+(?: \w+)*?)(?: \((−?\d+) to (−?\d+) °F\))?\./.exec(t);
   if (!m) throw new Error(t);
   const n = (s: string) => Number(s.replace('−', '-'));
-  return { c: n(m[1]), c2: n(m[2]), f: n(m[3]), zone: m[4], lo: m[5] === undefined ? null : n(m[5]), hi: m[6] === undefined ? null : n(m[6]) };
+  return { c: n(m[1]), f: n(m[2]), zone: m[3], lo: m[4] === undefined ? null : n(m[4]), hi: m[5] === undefined ? null : n(m[5]) };
 }
 
-describe('M1: every printed USDA sum is true, and its zone follows from the °F printed', () => {
+describe('M1, as round 355 amends it: the °C and the °F are the exact mean\'s, and the zone is the printed °F\'s', () => {
   // The mean °C as the series gives it, unrounded; the review's −12.24 and 4.44, and the edges of zones either side.
   const means = [-12.24, 4.44, 10.0, 9.94, -15.0, -15.06, -51.1, -51.2, 21.1, 21.2, -3, 0.04, -0.05];
   for (const mean of means) {
     it(`a mean of ${mean} °C`, () => {
-      const h = hardinessOf({ status: 'ok', extremes: { years: 44, minAbs: mean - 5, lows: lows(mean) } })!;
-      const t = text(render(Hardiness as never, { props: { hardiness: h, extremesShown: true, units: 'metric' } } as never).body);
-      const s = sumOf(t);
-      expect(s.c).toBe(s.c2);
-      // The sum, in hundredths of a degree so no float decides it.
-      expect(Math.round(s.c * 10) * 18 + 3200).toBe(Math.round(s.f * 100));
+      const extremes = { years: 44, minAbs: mean - 5, lows: lows(mean) };
+      const h = hardinessOf({ status: 'ok', extremes })!;
+      const t = text(render(Hardiness as never, { props: { hardiness: h, extremesShown: true, units: 'metric', extremes: { ...extremes, minP01: mean, maxP99: 40, frostDaysPerYear: 0 } } } as never).body);
+      const s = lineOf(t);
+      expect(Math.abs(s.c - mean)).toBeLessThan(0.0501);
+      expect(Math.abs(s.f - (mean * 1.8 + 32))).toBeLessThan(0.0501);
       // The zone is the printed °F's, and the range printed holds it (a lower edge in, the upper edge the next zone's).
       expect(s.zone).toBe(h.usda!.zone);
       if (s.lo !== null) { expect(s.f).toBeGreaterThanOrEqual(s.lo); expect(s.f).toBeLessThan(s.hi!); }
       else expect(s.zone).toMatch(s.f < -60 ? /^below 1a$/ : /^above 13b$/);
     });
   }
-  it('the review\'s two: −12.24 °C is 10.04 °F, zone 8a (it printed 10.0 °F, zone 7b); 4.44 °C is 39.92 °F, zone 10b', () => {
-    expect(usdaOfShown(-12.24)).toEqual({ c: -12.2, f: 10.04, fText: '10.04', zone: '8a' });
-    expect(usdaOfShown(4.44)).toMatchObject({ c: 4.4, f: 39.92, fText: '39.92', zone: '10b' });
-    expect(usdaRange('10b')).toBe('35 to 40\u00a0°F');
-    // An edge exactly: 10.0 °C is 50 °F, the first of 12a; 9.9 °C is 49.82 °F, 11b.
-    expect(usdaOfShown(10)).toMatchObject({ fText: '50.0', zone: '12a' });
-    expect(usdaOfShown(9.9)).toMatchObject({ fText: '49.82', zone: '11b' });
-    expect(usdaOfShown(-15)).toMatchObject({ fText: '5.0', zone: '7b' });
-    expect(usdaOfShown(-51.2)).toMatchObject({ fText: '-60.16', zone: 'below 1a' });
-    expect(usdaOfShown(21.2)).toMatchObject({ fText: '70.16', zone: 'above 13b' });
+  it('the review\'s two: −12.24 °C is 10.0 °F, zone 8a; 4.44 °C is 40.0 °F, zone 11a: never a zone the printed °F is outside', () => {
+    expect(usdaOfMean(-12.24)).toEqual({ c: '-12.2', f: '10.0', zone: '8a' });
+    expect(usdaOfMean(4.44)).toEqual({ c: '4.4', f: '40.0', zone: '11a' });
+    expect(usdaRange('11a')).toBe('40 to 45\u00a0°F');
+    expect(usdaOfMean(10)).toMatchObject({ f: '50.0', zone: '12a' });
+    expect(usdaOfMean(9.9)).toMatchObject({ f: '49.8', zone: '11b' });
+    expect(usdaOfMean(-15)).toMatchObject({ f: '5.0', zone: '7b' });
+    expect(usdaOfMean(-51.2)).toMatchObject({ f: '-60.2', zone: 'below 1a' });
+    expect(usdaOfMean(21.2)).toMatchObject({ f: '70.2', zone: 'above 13b' });
   });
-  it('a record written before (its zone the unrounded mean\'s) is printed from its mean as shown, so its sum still holds', () => {
-    const before = { usda: { years: 44, from: 1981, to: 2024, meanC: -12.2, meanF: 10, zone: '7b' }, rhs: { lowC: -20, band: 'H6', years: 44 }, src: 'NASA POWER' };
-    const t = text(render(Hardiness as never, { props: { hardiness: before, extremesShown: true, units: 'metric' } } as never).body);
-    expect(t).toContain('−12.2 °C = −12.2 × 9 ÷ 5 + 32 = 10.04 °F, in zone 8a (10 to 15 °F).');
-    expect(t).toMatch(/USDA zone of the habitat ?8a/);
+  it('a record written before is printed from the yearly lows it holds, not from its stored mean and zone', () => {
+    const before = { usda: { years: 44, from: 1981, to: 2024, meanC: 4.4, meanF: 39.92, zone: '10b' }, rhs: { lowC: 1, band: 'H2', years: 44 }, src: 'NASA POWER' };
+    const t = text(render(Hardiness as never, { props: { hardiness: before, extremesShown: true, units: 'metric', extremes: { years: 44, minAbs: 1, minP01: 5, maxP99: 40, frostDaysPerYear: 0, lows: lows(4.44) } } } as never).body);
+    expect(t).toContain('4.4 °C, or 40.0 °F, each rounded from the exact mean, in zone 11a (40 to 45 °F).');
+    expect(t).toMatch(/USDA zone of the habitat ?11a/);
   });
 });
 

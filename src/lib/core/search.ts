@@ -12,7 +12,8 @@
  * common name holding every word; then the other matches; within each, the
  * nearest, an exact name, whole words and the headline, and among common
  * names the name's place, its spelling and the photographs, before the
- * alphabet (round sixty-nine; triage-68 N2).
+ * alphabet (round sixty-nine; triage-68 N2). Before all of it, one species where an everyday name is typed whole
+ * (`everydayFirst`; round 355).
  */
 import { originNames } from '$dossier/former-names';
 
@@ -152,6 +153,8 @@ export interface Prepared<T> {
   commonNames: string[][];
   /** Whether `commonNames[0]` is the headline (`common`). */
   headed: boolean;
+  /** How many of `commonNames` a page shows (`common`, then `commons`); the rest are searched only (`spellings`). */
+  shownCommon: number;
   /** Each common name as written, folded, apostrophes out and spaces closed up, in `commonNames`' order: a name written as typed wins a tie ("bleeding heart" is "Bleeding heart" before "Bleeding-heart"). */
   commonTexts: string[];
   /** Every word of the entry (name, common names, places, older names), for the order's whole-word test. */
@@ -611,6 +614,7 @@ export function prepare<T extends Searchable>(items: T[], genera: ReadonlySet<st
       commonWords,
       commonNames,
       headed: !!item.common && words(item.common).length > 0,
+      shownCommon: [item.common ?? '', ...(item.commons ?? [])].filter((t) => words(t).length).length,
       commonTexts: texts.map(typedText),
       synWords,
       shownSyn,
@@ -978,6 +982,159 @@ function known(e: Searchable): number {
  * oak", grown 116 times; "almond" Prunus amygdalus 39th of 40).
  */
 export const GROWN_AMONG_NAMES = 1000;
+/* ---------------- an everyday name typed whole (round 355) ---------------- */
+
+/**
+ * The rule for a longer name (round 355; Design has yet to confirm it): a species whose shown English name ends with the
+ * words typed ("False Christmas cactus", "Golden pothos") comes before the species that hold the words as a whole name,
+ * or whose genus the word is, only when it is recorded in cultivation at least `grown` times and `times` as often as the
+ * most recorded of those; where a species holds the words whole, the longer name must also be the one its page is headed
+ * by. To count whole names alone, make `times` Infinity; nothing else has to change.
+ */
+export const LONGER_NAME = { grown: 5000, times: 10 } as const;
+/**
+ * How firmly a page holds a name is its place in the page's own list, which puts the names more sources give first
+ * (`englishNames`). Of the species that hold the name typed, one that holds it further down comes before one that holds it
+ * higher only when it is recorded in cultivation `times` as often; past the first `first` names it counts only where no
+ * species holds it higher, and never for a genus's word. A spelling that is searched and never shown does not count here,
+ * unless it is a shown name closed up ("heartleaf philodendron", "Heart-leaf philodendron"). So "sweet william" is Dianthus
+ * barbatus, headed "Sweet William", and not the more recorded Phlox paniculata, whose eighth name it is; "japanese laurel"
+ * is Aucuba japonica and not Crassula ovata; and "jack in the pulpit", the thirteenth name of Zantedeschia aethiopica, is
+ * Arisaema triphyllum.
+ */
+export const NAME_PLACE = { first: 6, times: 10 } as const;
+const farMoreGrown = (n: number, than: number) => n >= LONGER_NAME.grown && n >= LONGER_NAME.times * than;
+
+/**
+ * How a common name fits the words typed as an everyday name: 'whole', the name itself; 'longer', a shown name that
+ * ends with them after a space, since an English name's last words say what the plant is called: "False Christmas
+ * cactus" is a Christmas cactus, "Chinese evergreen oak" is no Chinese evergreen, and "Bird-of-paradise tree" no paradise
+ * tree. Null for a generic noun ("cactus", "lily"), which names no species.
+ *
+ * One word is weaker evidence than a phrase, as rounds eighty-one and eighty-four found: it is a species' whole name only
+ * where the name its page is headed by holds it too ("honeysuckle" is Lonicera periclymenum, "European honeysuckle", and
+ * not the more grown Aquilegia canadensis, "Red columbine", which a source also calls so). For a word that is a genus
+ * (`genus`) any shown name of that one word counts: the genus's own species are what it is weighed against.
+ */
+export function everydayFit(p: Prepared<unknown>, qs: string[], genus = false): 'whole' | 'longer' | null {
+  if (!qs.length || genericAlone(qs)) return null;
+  const counts = (i: number) => qs.length > 1 || (genus ? i < p.shownCommon : i === 0 && p.headed) || headlineHolds(p, qs);
+  const at = placeOfName(p, qs);
+  if (at !== null && !(genus && at >= NAME_PLACE.first) && (counts(at) || p.commonNames.some((cn, i) => sameName(cn, qs) && counts(i)))) return 'whole';
+  return p.commonTexts.slice(0, p.shownCommon).some((t) => endsWithWords(t, qs)) ? 'longer' : null;
+}
+/** The place of the name typed among those the page shows (0 the name it is headed by), closed up or not; null where it shows none. */
+function placeOfName(p: Prepared<unknown>, qs: string[]): number | null {
+  const joined = qs.join('');
+  const i = p.commonNames.findIndex((cn, k) => k < p.shownCommon && (sameName(cn, qs) || (qs.length > 1 && cn.join('') === joined)));
+  return i < 0 ? null : i;
+}
+/** Whether a name ends with the words typed, begun after a space (never inside a hyphened word). */
+function endsWithWords(text: string, qs: string[]): boolean {
+  for (let i = text.indexOf(' '); i >= 0; i = text.indexOf(' ', i + 1)) if (sameName(words(text.slice(i + 1)), qs)) return true;
+  return false;
+}
+/**
+ * The species an everyday name typed whole puts first (round 355; Design's hand-off of 22 December 2026, stage 0), or null
+ * where the order stands as it is. Of the species that hold the name whole, the one most often recorded in cultivation
+ * (`grown`, iNaturalist's observations so marked), weighed by how firmly each holds it (`NAME_PLACE`); one that only ends a
+ * longer name with it, by `LONGER_NAME`, or where none holds it whole and it is two words or more.
+ *
+ * A scientific name typed keeps its order: words that are a species' own name with its genus typed whole, or an older name
+ * held exactly. A genus typed alone does too, unless a species of another genus is far more grown (`LONGER_NAME`'s
+ * figures) and holds the word as its whole English name ("nasturtium" is Tropaeolum majus), or ends a longer one with it
+ * and was once named in that genus ("pothos" is Epipremnum aureum, "Golden pothos", once Pothos aureus). The older name
+ * is asked because a longer name alone is weak evidence: "Mexican Aster" is Cosmos bipinnatus, which was never an Aster.
+ *
+ * `today` is the first of the order as it stands without this rule.
+ */
+function everydayFirst<H extends { p: Prepared<unknown>; g: number; o: number }>(hits: H[], qs: string[], today: H | undefined): H | null {
+  const isGenus = qs.length === 1 && !!hits[0]?.p.genera.has(qs[0]);
+  if (qs.length > 1 && hits.some((h) => (h.g === Group.Name && h.p.nameWords[0] === qs[0]) || (h.g === Group.Older && h.o < 4))) return null;
+  const most = (a: H | null, h: H) => (grownOf(h.p) > (a ? grownOf(a.p) : 0) ? h : a);
+  let whole: H | null = null, longer: H | null = null, headedLonger: H | null = null, own: H | null = null;
+  const holders: Array<{ h: H; at: number }> = [];
+  for (const h of hits) {
+    if (isGenus && h.p.nameWords[0] === qs[0]) { own = most(own, h); continue; }
+    const fit = everydayFit(h.p, qs, isGenus);
+    if (fit === 'whole') holders.push({ h, at: placeOfName(h.p, qs)! });
+    else if (fit === 'longer' && (qs.length > 1 || (isGenus && h.p.synWords.some((g) => g[0] === qs[0])))) {
+      longer = most(longer, h);
+      if (h.p.headed && endsWithWords(h.p.commonTexts[0], qs)) headedLonger = most(headedLonger, h);
+    }
+  }
+  const grown = (h: H | null) => (h ? grownOf(h.p) : 0);
+  // The firmest holders first, the most recorded of a place before the rest of it; each later place has to be far more recorded.
+  let place = -1;
+  const firm = (x: { at: number }) => Math.min(x.at, NAME_PLACE.first);
+  for (const x of holders.sort((a, b) => firm(a) - firm(b) || grown(b.h) - grown(a.h))) {
+    const h = x.h, at = firm(x);
+    if (at === place || (at === NAME_PLACE.first && whole)) continue;
+    place = at;
+    if (!grown(h)) continue;
+    if (!whole || grown(h) >= NAME_PLACE.times * grown(whole)) whole = h;
+  }
+  if (isGenus) { const best = grown(longer) > grown(whole) ? longer : whole; return best && farMoreGrown(grown(best), grown(own)) ? best : null; }
+  // Never set back what already stands first and is recorded in cultivation as often: "ponytail palm" is Beaucarnea
+  // recurvata, whose second name it is, though B. gracilis's page is headed by it. A phrase's first counts only where it holds the name
+  // whole; of one word, any does ("houseleek" is Sempervivum tectorum, "House-leek").
+  if (today && grown(today) >= grown(whole) && (qs.length === 1 || everydayFit(today.p, qs) === 'whole')) whole = today;
+  if (qs.length === 1) return whole;
+  if (!holders.length) return longer ?? whole;
+  return headedLonger && farMoreGrown(grown(headedLonger), grown(whole)) ? headedLonger : whole;
+}
+/**
+ * The English name of a hit that the words typed match, as the page shows it: the name itself, then one that ends with
+ * the words, then one that holds them whole, then one whose words they begin. Null where none does, or only a name that is
+ * searched and never shown.
+ */
+export function everydayName(typed: string, hit: Searchable): string | null {
+  const qs = wholeReading(typed) ?? rankedWords(typed);
+  if (!qs.length) return null;
+  const names = [...(hit.common ? [hit.common] : []), ...(hit.commons ?? [])];
+  const begins = commonMatch(EXACT, qs);
+  const joined = qs.join('');
+  return names.find((n) => sameName(words(n), qs))
+    ?? names.find((n) => words(n).join('') === joined)
+    ?? names.find((n) => endsWithWords(typedText(n), qs))
+    ?? names.find((n) => holds(words(n), qs, (q, w) => q === w || (qs.length > 1 && singularStart(q) === w)))
+    ?? names.find((n) => holds(words(n), qs, begins))
+    ?? null;
+}
+/**
+ * Whether Enter may open a hit's page from the words typed (round 355; Design's amendment of 22 December 2026): the words
+ * are one of its shown English names whole, closed up or not, or how its scientific name begins. A page headed "False
+ * Christmas cactus" does not say why "christmas cactus" opened it, so there Enter opens the list, which does.
+ */
+export function namesTheHit(typed: string, hit: Searchable): boolean {
+  const qs = wholeReading(typed) ?? rankedWords(typed);
+  if (!qs.length) return false;
+  return typedText(hit.name).startsWith(typedText(typed)) || holdsTheName(typed, hit);
+}
+/** Whether the words typed are one of a hit's shown English names whole, closed up or not. */
+export function holdsTheName(typed: string, hit: Searchable): boolean {
+  const qs = wholeReading(typed) ?? rankedWords(typed);
+  if (!qs.length) return false;
+  const joined = qs.join('');
+  return [...(hit.common ? [hit.common] : []), ...(hit.commons ?? [])].some((n) => sameName(words(n), qs) || words(n).join('') === joined);
+}
+/**
+ * Whether an answer's first hit is there by an everyday name typed whole (`everydayFirst`), so the box and the results page
+ * set it apart under the name, before the genus of that name: never for words that are its scientific name or an older one.
+ * `hits` are the answer's first; an answer by other words than those typed, or by a similar spelling, is the caller's to
+ * leave out.
+ */
+export function ledByEverydayName(typed: string, hits: readonly Searchable[]): boolean {
+  if (!hits.length) return false;
+  const qs = wholeReading(typed) ?? rankedWords(typed);
+  if (!qs.length) return false;
+  const [p, ...rest] = prepare([...hits]);
+  if (p.nameWords[0] === qs[0] || holds(p.nameWords, qs, prefix) || (qs.length > 1 && olderTyped(p, qs, EXACT).length)) return false;
+  const genus = rest.some((x) => x.nameWords[0] === qs[0]);
+  const fit = everydayFit(p, qs, genus);
+  return fit === 'whole' || (fit === 'longer' && (qs.length > 1 || genus));
+}
+
 function collect<T>(prepared: Prepared<T>[], qs: string[], match: (q: string, w: string) => boolean, near = false, typed = '') {
   const hits: Array<{ p: Prepared<T>; g: number; d: number; o: number; c: number; t: [number, number, number, number]; k: number }> = [];
   for (const p of prepared) {
@@ -1098,5 +1255,15 @@ function collect<T>(prepared: Prepared<T>[], qs: string[], match: (q: string, w:
     // Opuntia ficus-indica's second name, before O. stricta's "Erect prickly pear").
     if (qs.length === 1) for (const h of hits) if (h.g === Group.Common && h.c === 1 && h.t[0] !== SHARED_HEADLINE && headlineHolds(h.p, qs)) h.t[0] = 0;
   }
-  return hits.sort((a, b) => a.g - b.g || a.d - b.d || a.o - b.o || a.c - b.c || a.k - b.k || a.t[0] - b.t[0] || a.t[1] - b.t[1] || a.t[2] - b.t[2] || a.t[3] - b.t[3] || (a.p.sortKey < b.p.sortKey ? -1 : a.p.sortKey > b.p.sortKey ? 1 : 0));
+  hits.sort((a, b) => a.g - b.g || a.d - b.d || a.o - b.o || a.c - b.c || a.k - b.k || a.t[0] - b.t[0] || a.t[1] - b.t[1] || a.t[2] - b.t[2] || a.t[3] - b.t[3] || (a.p.sortKey < b.p.sortKey ? -1 : a.p.sortKey > b.p.sortKey ? 1 : 0));
+  // An everyday name typed whole puts the species it means before all of them, the rest as they stand (round 355).
+  const first = near ? null : everydayFirst(hits, qs, hits[0]);
+  if (!first) return hits;
+  // The other species that show the name keep the places they hold between them, the most recorded in cultivation first and
+  // one with no count last, as their rows say (Design's reply 1, entry 3): Cylindropuntia leptocaulis (383) above
+  // Schlumbergera kautskyi (2) under "christmas cactus".
+  const rest = hits.filter((h) => h !== first), at = rest.flatMap((h, i) => (placeOfName(h.p, qs) === null ? [] : [i]));
+  const by = at.map((i) => rest[i]).sort((a, b) => grownOf(b.p) - grownOf(a.p));
+  at.forEach((i, n) => { rest[i] = by[n]; });
+  return [first, ...rest];
 }

@@ -17,6 +17,7 @@
  * Pure: the maps are given as functions (`scripts/ground/` prepares and loads them), so the rules are tested on small
  * fixtures. The words are the reviewer's reply 11, part 2.
  */
+import { cToF } from '../core/units';
 import { quantile } from '$core/extremes';
 import { NOT_ASKED, NOT_SHOWN, NO_ENTRY, listTemp, type ListEntry } from './lists';
 import { ECO_FLOOR } from './ecoregion-view';
@@ -106,7 +107,7 @@ export function soilTally(cells: readonly string[], layer: CellLayer): SoilTally
 
 /** A number as the page writes one: a tenth, a true minus sign, °C or °F. */
 export function degrees(c: number, unit: 'C' | 'F' = 'C'): string {
-  const x = tenth(unit === 'F' ? (c * 9) / 5 + 32 : c);
+  const x = tenth(unit === 'F' ? cToF(c) : c);
   return `${x < 0 ? '−' : ''}${Math.abs(x).toFixed(1)}`;
 }
 

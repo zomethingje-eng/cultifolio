@@ -24,7 +24,7 @@ describe('the sections rendered', () => {
     const hardiness = { usda: { years: 43, from: 1981, to: 2024, meanC: -3, meanF: 26.6, zone: '9b' }, rhs: { lowC: -4, band: 'H3', years: 44 }, src: 'NASA POWER (MERRA-2) daily 1981–2024, cell -33.50_18.750' };
     const t = text(render(Hardiness, { props: { hardiness, extremesShown: true, units: 'metric' } as never }).body);
     expect(t).toContain('USDA zone of the habitat 9b');
-    expect(t).toContain('lowest night in each of 43 complete years, 1981–2024: −3.0 °C = −3.0 × 9 ÷ 5 + 32 = 26.6 °F, in zone 9b (25 to 30 °F)');
+    expect(t).toContain('lowest night in each of 43 complete years, 1981–2024: −3.0 °C, or 26.6 °F, each rounded from the exact mean, in zone 9b (25 to 30 °F)');
     expect(t).toContain('the record low falls in RHS’s H3 band (−5 to 1 °C: half-hardy, unheated glasshouse or mild winter;');
     expect(t).toContain('neither is a tested hardiness of the plant');
     // A page whose record has extremes but no hardiness yet: said, never "none".

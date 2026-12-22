@@ -42,7 +42,7 @@
   import { elevationOf } from '$lib/ui/ref/six-answers';
   import { identityHtml } from '$lib/ui/ref/identity-words';
   import { trustHtml } from '$lib/ui/ref/trust-words';
-  import { usdaOfShown } from '$dossier/hardiness';
+  import { usdaRead } from '$dossier/hardiness';
   import { commonOf, speciesTitle, speciesDescription, climateOnlyDescription, noClimateDescription, brandTitle, tileCredit, detailSentence, creditParts, groupLine, OG_ALT, shownAttribution } from '$lib/ui/ref/head';
   import { plantHref } from '$lib/db/links';
   import NotChecked from '$lib/ui/NotChecked.svelte';
@@ -288,7 +288,7 @@
     if (koppenShown && d.koppen?.cls) out.push({ k: 'kop', label: 'Köppen', value: d.koppen.cls, href: '#climate-class', term: 'koppen' });
     // Round 178 (the review hand-off's 69): "Habitat zone 8a", a statement about a place; the RHS band, one night of a coarse
     // model, stays in "How cold it gets" with its year; a page with a climate and no zone says "not derived" and why.
-    if (extremesShown && d.hardiness?.usda) out.push({ k: 'usda', label: HABITAT_ZONE, value: usdaOfShown(d.hardiness.usda.meanC).zone, href: '#hardiness', term: 'usda' });
+    if (extremesShown && d.hardiness?.usda) out.push({ k: 'usda', label: HABITAT_ZONE, value: usdaRead(d.hardiness.usda, d.climate.status === 'ok' ? d.climate.extremes?.lows : null).zone, href: '#hardiness', term: 'usda' });
     else if (zoneWhy) out.push({ k: 'usda-none', label: 'USDA zone:', value: 'not derived', href: '#zone-why' });
     if (d.cites?.status === 'ok' && d.cites.appendix) out.push({ k: 'cites', label: 'CITES', value: `Appendix ${d.cites.appendix}`, href: '#conservation', term: 'cites' });
     // Round 276 (UX-4's 111): the Red List's mark beside CITES's, drawn as it is, for every category; linked to the record's line.

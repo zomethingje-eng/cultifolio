@@ -9,7 +9,7 @@
   import Term from './Term.svelte';
   import YearLows from './YearLows.svelte';
   import { frostWording } from '$core/extremes';
-  import { rhsOf, usdaRange, usdaOfShown, USDA_YEARS_MIN, type HardinessFigures } from '$dossier/hardiness';
+  import { rhsOf, usdaRange, usdaRead, USDA_YEARS_MIN, type HardinessFigures } from '$dossier/hardiness';
   import { tempN, tempUnit, UNIT_SPACE, type Units } from '$core/units';
   import { yearLowsOf } from './cold-words';
   import { lowYear } from './brief';
@@ -27,9 +27,9 @@
   const h = $derived(extremesShown ? (hardiness ?? null) : null);
   const t = (c: number) => `${tempN(c, units, 1)}\u00a0${tempUnit(units)}`;
   const minus = (s: string) => s.replace(/(^|\s)-(?=\d)/g, '$1−');
-  // The sum as printed, worked from the mean as shown (round eighty-seven's review of stage 2, M1): every figure true, and
-  // the zone the printed °F's, also for a record written before, whose zone was the unrounded mean's.
-  const u = $derived(h?.usda ? usdaOfShown(h.usda.meanC) : null);
+  // Round 355: °C and °F each from the exact mean, the tile's own, and the zone the printed °F's (`usdaRead`). The sum is no
+  // longer written out: from the rounded °C it gives another tenth of a °F on 4 pages in 10.
+  const u = $derived(h?.usda ? usdaRead(h.usda, extremes?.lows) : null);
   /** Round 178 (finding 69.5): the record low's year and the next lowest, from the yearly lows of the same series. */
   const yl = $derived(yearLowsOf(extremes?.lows));
   const lowY = $derived(h ? lowYear(h.rhs.lowC, extremes?.lows) : null);
@@ -75,7 +75,7 @@
       <div class="folds">
         <details class="hfold" id="usda-how">
           <summary>How the USDA zone is worked out</summary>
-          <p class="how"><span class="hk"><Term k="usda">USDA zone</Term> of the habitat</span> {#if h.usda && u}<b class="v">{u.zone}</b>: the mean of the typical spot&rsquo;s lowest night in each of {h.usda.years} complete years, {h.usda.from}–{h.usda.to}: {minus(`${u.c.toFixed(1)}\u00a0°C`)} = {minus(`${u.c.toFixed(1)}`)} × 9 ÷ 5 + 32 = {minus(`${u.fText}\u00a0°F`)}, in zone {u.zone}{usdaRange(u.zone) ? ` (${minus(usdaRange(u.zone)!)})` : ''}. USDA&rsquo;s zones are the 30-year mean of each year&rsquo;s lowest temperature, in 10&nbsp;°F zones with 5&nbsp;°F half-zones (<a href="https://planthardiness.ars.usda.gov/">USDA Plant Hardiness Zone Map</a>). This mean is of the years the series holds, not USDA&rsquo;s 1991–2020.{:else}<b class="v none">not worked out</b>: {h.usdaWhy ?? `a mean needs ${USDA_YEARS_MIN} complete years`}.{/if}</p>
+          <p class="how"><span class="hk"><Term k="usda">USDA zone</Term> of the habitat</span> {#if h.usda && u}<b class="v">{u.zone}</b>: the mean of the typical spot&rsquo;s lowest night in each of {h.usda.years} complete years, {h.usda.from}–{h.usda.to}: {minus(`${u.c}\u00a0°C`)}, or {minus(`${u.f}\u00a0°F`)}, each rounded from the exact mean, in zone {u.zone}{usdaRange(u.zone) ? ` (${minus(usdaRange(u.zone)!)})` : ''}. USDA&rsquo;s zones are the 30-year mean of each year&rsquo;s lowest temperature, in 10&nbsp;°F zones with 5&nbsp;°F half-zones (<a href="https://planthardiness.ars.usda.gov/">USDA Plant Hardiness Zone Map</a>). This mean is of the years the series holds, not USDA&rsquo;s 1991–2020.{:else}<b class="v none">not worked out</b>: {h.usdaWhy ?? `a mean needs ${USDA_YEARS_MIN} complete years`}.{/if}</p>
         </details>
         <details class="hfold" id="rhs-how">
           <summary>How the RHS band is worked out</summary>
