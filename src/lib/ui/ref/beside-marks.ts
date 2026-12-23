@@ -1,0 +1,28 @@
+/**
+ * What the comparison box draws of a comparison (round 379; Design's reply 14, 5): the reader's own figure and the
+ * habitat's, in the page's two inks, as two marks on one line. No hue says good or bad; where the marks stand does the
+ * telling, the colder or darker at the left. The sentence says all of it, so the drawing is hidden from a screen reader.
+ *
+ * The line is never shorter than `WIDTH` units (°C, or mol/m²/day), so two figures a degree apart stand beside each other
+ * and are not drawn at its two ends.
+ */
+import type { BesideAt } from '$core/beside';
+
+const WIDTH = 20;
+/** Where each stands along the line, in per cent of it. */
+export function besidePlaces(a: BesideAt): { yours: number; its: number; lo?: number; hi?: number } {
+  const all = [a.yours, a.its, a.lo ?? a.its, a.hi ?? a.its];
+  const lo = Math.min(...all), hi = Math.max(...all), w = Math.max(WIDTH, (hi - lo) * 1.1);
+  const at = (v: number) => Math.round((50 + ((v - (lo + hi) / 2) / w) * 100) * 10) / 10;
+  return { yours: at(a.yours), its: at(a.its), ...(a.lo != null && a.hi != null ? { lo: at(a.lo), hi: at(a.hi) } : {}) };
+}
+
+/** The sentence in parts, the reader's figure and the habitat's each marked with its ink; the words are not changed. */
+export function besideParts(text: string, a: BesideAt | undefined): Array<{ t: string; k?: 'yo' | 'its' }> {
+  if (!a) return [{ t: text }];
+  const y = text.indexOf(a.yoursS), from = y + a.yoursS.length;
+  // The habitat's figure stands in brackets, or after "reads" where the reader's is inside the typical places' span.
+  const i = Math.max(text.indexOf(`(${a.itsS})`, from) + 1, text.indexOf(`reads ${a.itsS}`, from) + 6);
+  if (y < 0 || !text.startsWith(a.itsS, i)) return [{ t: text }];
+  return [{ t: text.slice(0, y) }, { t: a.yoursS, k: 'yo' as const }, { t: text.slice(from, i) }, { t: a.itsS, k: 'its' as const }, { t: text.slice(i + a.itsS.length) }].filter((p) => p.t);
+}

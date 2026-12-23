@@ -735,12 +735,12 @@
       const p = (grown && places.find((l) => l.id === grown.locationId)) ?? null;
       // Said only to a grower who grows this species in a space: "None of your spaces has a floor set" stood on every page
       // with a climate, for a reader of the reference who may have no space at all (round eighty-four; A13).
-      return p ? { text: `Your ${p.name}, where you grow it, has no "coldest it gets" set. Set it to see it beside this habitat's.`, href: `/places/${p.id}`, under: false } : null;
+      return p ? { text: `Your ${p.name}, where you grow it, has no "coldest it gets" set. Set it to see it beside this habitat's.`, href: `/places/${p.id}` } : null;
     }
     // Round 359: the same sentence as the box at the top of the page and a plant's own page give, with the same figure of the
     // habitat's (`$core/beside`); until then this line set the space beside the cold floor, and the two said two differences.
     const said = coldBeside({ name: withFloor.l.name, yours: withFloor.c, habitat: besideHabitat(okClimate()), units: u });
-    return said ? { text: said.text, href: `/places/${withFloor.l.id}`, under: / cooler than /.test(said.text) } : null;
+    return said ? { text: said.text, href: `/places/${withFloor.l.id}` } : null;
   });
   // What the distribution source said when no native region is listed: its own answer, never "did not answer" for an
   // answer (round fifty-nine; the round forty-one review, 2: an answer listing only introduced or extinct regions, or a
@@ -1206,7 +1206,7 @@
         <Hardiness heading={false} alike={d.climate.alike ?? null} land={d.climate.landFraction ?? null} hardiness={d.hardiness} {extremesShown} {zoneWhy} units={u} extremes={d.climate.extremes ?? null} cellElevation={d.climate.status === 'ok' ? (d.climate.src.elevation ?? null) : null} snowDays={d.climate.status === 'ok' ? (d.climate.snowDays ?? null) : null} freezeThaw={d.climate.status === 'ok' ? (d.climate.freezeThaw ?? null) : null} />{#if data.coldLine}<div class="spotcold" data-units={u}>{@html data.coldLine}</div>{/if}
     </Fold>{/if}
     {#if placeLine}
-      <a class="placeline" class:warn={placeLine.under} href={placeLine.href}>{placeLine.text}<span class="chev">›</span></a>
+      <a class="placeline" href={placeLine.href}>{placeLine.text}<span class="chev">›</span></a>
     {/if}
   {:else}
   <!-- Round 256 (the UX hand-off's 93.3): with no habitat climate the band holds why, under its label (it held the label and nothing, and the fold followed in a white block, like a section that failed to load). -->
@@ -2056,9 +2056,9 @@
   .rlbrief { margin: 8px 0 0; font-size: var(--fs-sm); line-height: 1.45; color: var(--ink2); font-variant-numeric: var(--figs); }
   .acts2 :global(.btn) { background: none; border: 0; box-shadow: none; padding: 6px 0; min-height: var(--tap); min-width: max(40px, var(--tap)); justify-content: center; color: var(--accent); font-weight: 600; font-size: var(--fs-md); }
   .acts2 :global(.btn:hover) { text-decoration: underline; }
-  .placeline { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 10px 0 0; padding: 9px 0 9px 12px; background: none; border-left: 2px solid var(--accent); border-radius: 0; color: var(--ink); font-size: var(--fs-md); text-decoration: none; }
-  .placeline.warn { border-left-color: var(--bad); background: none; }
-  .placeline .chev { color: var(--accent); font-weight: 700; }
+  /* Round 379 (Design's reply 14, 5): one bar, in a grey, whichever is the colder; it was red where yours was. */
+  .placeline { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 10px 0 0; padding: 9px 0 9px 12px; background: none; border-left: 2px solid var(--ink3); border-radius: 0; color: var(--ink); font-size: var(--fs-md); text-decoration: none; }
+  .placeline .chev { color: var(--ink3); font-weight: 700; }
   .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0; margin: 12px 0 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); overflow: hidden; }
   .fact { padding: 8px 16px 8px 0; min-width: 0; }
   .fact:last-child { border-right: 0; }
