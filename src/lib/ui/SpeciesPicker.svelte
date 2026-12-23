@@ -16,7 +16,7 @@
   import { parseName, speciesNotStated } from '$core/names';
   import { version } from '$app/environment';
   import { searchCatalogue, type Found } from '$lib/ui/index.svelte';
-  import { mergedSentence, gbifNameWords } from '$lib/ui/ref/searched';
+  import { mergedSentence, gbifNameWords, olderRowWords } from '$lib/ui/ref/searched';
   import { localRow, olderLine, offeredReading, genusReading, pickerGroups, type PickerRow } from '$lib/ui/picker-rows';
   import { SEASON_HEAD } from '$core/season-key';
   import { pickedName, filesKey, requestName, cultivarRest, searchText, cleanTyped, sameName, droppedByPick, rankedName } from '$lib/ui/picked-name';
@@ -546,7 +546,7 @@
     // Why the row is offered, when it is by an older name or another author's (round eighty-four; review-s S8).
     // GBIF's name for the page's key is said as that, never "older name" (round eighty-six; review-w W1).
     if (s.local && s.gname) return { ...page, shown: ` · ${gbifNameWords(s.gname)}${keyed ? '' : '; no key filed'}` };
-    if (s.local && (s.older || s.hom)) return { ...page, shown: ` · ${s.older ? `older name: ${s.older}` : `older name under another author: ${s.hom!.text}`}${keyed ? '' : '; no key filed'}` };
+    if (s.local && (s.older || s.hom)) return { ...page, shown: ` · ${s.older ? olderRowWords(s.older, s.name) : `older name under another author: ${s.hom!.text}`}${keyed ? '' : '; no key filed'}` };
     // A page without a GBIF key (round seventy-nine): its own page, with no key to file, which is said as that, whenever a
     // pick files its own name, typed in full or not (round eighty-five; review-s S7: "Echinopsis cuzcoensis · its species
     // is in the reference" was said of the page that is the species).

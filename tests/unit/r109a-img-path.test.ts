@@ -103,6 +103,8 @@ describe('r109a a new place that shows a photograph is read for the copy', () =>
     // Round 305: "What it grows on"'s photograph (`groundPhotoSrc`) asks the gallery's small size, which pageWanted asks of every showable photograph (r305a 3).
     // Round 309 had a tile of "A few to start with" ask its page's wild photograph through the strip's own call; taken out
     // on 18 December (rule 3), the tile asks the index's photograph again: no call added or taken, the count the same.
-    expect(n).toEqual({ photoAt: 16, photoOf: 6, srcsetOf: 2, shownAt: 1 });
+    // Round 381: a photograph opened in place (PhotoSheet.svelte) asks the lead's own large size and srcset, which pageWanted
+    // already asks; any other photograph is asked at its kept thumbnail, the gallery's: the photographs wanted are the same.
+    expect(n).toEqual({ photoAt: 16, photoOf: 7, srcsetOf: 3, shownAt: 2 });
   });
 });
