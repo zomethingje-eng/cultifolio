@@ -112,5 +112,5 @@ test('r186b 6: a species the reader grows says so on its first screen, and the b
   const grow = page.locator('.spcrumb #you-grow');
   await expect(grow).toContainText(/^You grow 1 · \d{4}-\d{4} ›$/);
   expect(await grow.evaluate((e) => e.getBoundingClientRect().bottom)).toBeLessThan(844);
-  await expect(page.locator('.lead .acts .btn.pri')).toHaveText('Add another');
+  await expect(page.locator('#top-add .btn.pri, .lead .acts .btn.pri').filter({ visible: true })).toHaveText('Add another');
 });
