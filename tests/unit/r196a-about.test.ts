@@ -86,7 +86,7 @@ describe('r196a 2: what this is not, what it will not do, who pays, if it closes
     expect(pays).toContain('{#if GBIF_DERIVED_DOI}');
     expect(GBIF_DERIVED_DOI).toBe('10.15468/dd.fs86cd'); // round 349: registered again, 21 December 2026
     // Round 238 (7 December 2026): deposited in Zenodo; until then "The reference itself is not deposited in an archive."
-    expect(pays).toContain('A copy of the reference as built on 7 December 2026 is deposited in Zenodo, an open archive, as <a href="https://doi.org/{DEPOSIT.doi}" rel="noopener">{DEPOSIT.doi}</a>.');
+    expect(pays).toContain('A copy of the reference as built on 7 December 2026 is deposited in Zenodo as <a href="https://doi.org/{DEPOSIT.doi}" rel="noopener">{DEPOSIT.doi}</a>; its files are being replaced.');
     expect(pays).not.toContain('not deposited');
     expect(pays).toContain('licensed CC BY 4.0, so anyone may rehost them with credit');
   });

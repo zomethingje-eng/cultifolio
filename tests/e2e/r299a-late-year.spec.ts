@@ -50,15 +50,17 @@ const HOLD = 3000;
 type Arrival = { name: string; mutations: number; effects: number; at: number; how: string; replayed: number };
 const arrivals = (page: Page) => page.evaluate(() => (globalThis as unknown as { __late?: Arrival[] }).__late ?? []);
 
-/** Holds the late parts' chunk for 3 s from its request, and with `manual` until `release()` as well (a test whose
- *  presses take longer than 3 s); `asked` resolves when it is asked for. */
-async function hold(page: Page, manual = false) {
+/** Holds the late parts' chunk for 3 s from its request and until `release()`; `asked` resolves when it is asked for. The
+ *  gate of 23 December (round 375): held for 3 s alone, a slow WebKit runner had it land before the page's own start was seen
+ *  (arrivals at 4.5 s), and 3d passed on its retry. With `HOLD` at 0 five of the
+ *  six held tests failed so in WebKit before; all six pass now. */
+async function hold(page: Page) {
   let asked!: () => void, release!: () => void;
+  const released = new Promise<void>((r) => (release = r));
   const was = new Promise<void>((r) => (asked = r));
-  const released = manual ? new Promise<void>((r) => (release = r)) : Promise.resolve();
   let landed = 0;
   await page.route(CHUNK, async (r: Route) => { asked(); await Promise.all([new Promise((t) => setTimeout(t, HOLD)), released]); landed = Date.now(); await r.continue(); });
-  return { asked: was, landedAt: () => landed, release: () => release?.() };
+  return { asked: was, landedAt: () => landed, release: () => release() };
 }
 /** A press as the device makes it: a tap on the phone, a click on a desktop. */
 async function press(page: Page, info: TestInfo, sel: ReturnType<Page['locator']>) {
@@ -87,7 +89,7 @@ function tile(): Buffer {
 }
 
 test('r299a 1: presses made while the chunk is held act when it lands, a tap on the phone @phone', async ({ page }, info) => {
-  const h = await hold(page, true);
+  const h = await hold(page);
   await page.goto(SLUG); // the late parts held, on purpose: the page has started; its ready mark waits for them
   await h.asked;
   await startedHeld(page);
@@ -117,6 +119,7 @@ test('r299a 1b: an arrow key on the month slider while the chunk is held moves t
   await slider.focus();
   await page.keyboard.press('ArrowRight');
   expect(await arrivals(page)).toEqual([]);
+  h.release();
   await expect(slider).toHaveAttribute('aria-valuenow', String((was % 12) + 1), { timeout: HOLD + 10_000 });
   await ready(page);
 });
@@ -143,6 +146,7 @@ test('r299a 2: one ready signal, every part hydrated with no change; the parts i
   await h.asked;
   await startedHeld(page); // the page has arrived and the chunk is still held
   expect(await page.locator('html[data-ready]').count(), 'no ready mark while the chunk is held').toBe(0);
+  h.release();
   await ready(page);
   const a = await arrivals(page);
   expect(a.map((x) => x.name).sort()).toEqual(['Climograph', 'Koppen', 'YearPanel']);
@@ -165,6 +169,7 @@ test('r299a 3a: the units, changed in the habitat line while the chunk is held a
   const sw = page.locator('.htap .useg');
   await press(page, info, sw.locator('button[value=us]'));
   await expect(sw.locator('button[value=us]')).toHaveAttribute('aria-pressed', 'true');
+  h.release();
   await ready(page);
   await expect(page.locator('#year-readout')).toContainText('°F');
   await expect(page.locator('#year-panel .useg button[value=us]')).toHaveAttribute('aria-pressed', 'true');
@@ -179,7 +184,8 @@ for (const held of [true, false]) {
   const when = held ? 'while the chunk is held' : 'after it has landed';
   test(`r299a 3b: the place, set in the Outdoors panel ${when}, is the year parts'`, async ({ page }) => {
     await page.route('**/api/site-climate?**', (r) => r.fulfill({ status: 200, contentType: 'application/gzip', body: tile() }));
-    if (held) { const h = await hold(page); await page.goto(SLUG); await h.asked; await startedHeld(page); } // the late parts held, on purpose: the page has started; its ready mark waits for them
+    const h = held ? await hold(page) : null;
+    if (h) { await page.goto(SLUG); await h.asked; await startedHeld(page); } // the late parts held, on purpose: the page has started; its ready mark waits for them
     else { await page.goto(SLUG); await ready(page); }
     const out = page.locator('#growing-outdoors');
     await expect(out).toContainText('No location set on this device');
@@ -188,6 +194,7 @@ for (const held of [true, false]) {
     await out.locator('#gp-set-site').click();
     await expect(out.locator('p[data-k=nights] b')).toBeVisible();
     if (held) expect(await arrivals(page), 'the chunk still held').toEqual([]);
+    h?.release();
     await ready(page);
     await expect(page.locator('#year-hemi')).toContainText('Your hemisphere is the habitat\'s');
     await expect(page.getByRole('button', { name: 'Show in my months' })).toHaveCount(0);
@@ -201,12 +208,14 @@ for (const held of [true, false]) {
       ...Object.entries({ name: 'Glasshouse', type: 'greenhouse', floorC: 5, floorHeld: true }).map(([k, v]) => ['location', 'gh', k, v] as Row),
       ...Object.entries({ acc: '2026-0299', taxonName: 'Copiapoa cinerea', status: 'growing', nameKind: 'species', locationId: 'gh' }).map(([k, v]) => ['accession', 'p1', k, v] as Row)
     ]);
-    if (held) { const h = await hold(page); await page.goto(SLUG); await h.asked; await startedHeld(page); } // the late parts held, on purpose: the page has started; its ready mark waits for them
+    const h = held ? await hold(page) : null;
+    if (h) { await page.goto(SLUG); await h.asked; await startedHeld(page); } // the late parts held, on purpose: the page has started; its ready mark waits for them
     else { await page.goto(SLUG); await ready(page); }
     const gh = page.locator('#growing-greenhouse');
     await expect(gh.locator('.pwho')).toHaveText('Glasshouse · where your 2026-0299 is kept');
     if (held) expect(await arrivals(page), 'the chunk still held').toEqual([]);
     await gh.getByRole('button', { name: /Month by month on the year/ }).click();
+    h?.release();
     await ready(page);
     await expectLens(page, 'Greenhouse');
     await page.locator('#year-panel').getByRole('button', { name: 'Table', exact: true }).click();
@@ -230,8 +239,10 @@ for (const held of [true, false]) {
         }
       }).observe({ type: 'layout-shift', buffered: true });
     });
-    if (held) { const h = await hold(page); await page.goto(SLUG); await h.asked; await startedHeld(page); } // the late parts held, on purpose: the page has started; its ready mark waits for them
+    const h = held ? await hold(page) : null;
+    if (h) { await page.goto(SLUG); await h.asked; await startedHeld(page); } // the late parts held, on purpose: the page has started; its ready mark waits for them
     else { await page.goto(SLUG); }
+    h?.release();
     await ready(page);
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     expect(await page.evaluate(() => (globalThis as unknown as { __yshift: number }).__yshift)).toBe(0);
@@ -242,8 +253,10 @@ for (const held of [true, false]) {
       ...Object.entries({ name: 'Glasshouse', type: 'greenhouse', floorC: 5, floorHeld: true }).map(([k, v]) => ['location', 'gh', k, v] as Row),
       ...Object.entries({ acc: '2026-0300', taxonName: 'Copiapoa cinerea', status: 'growing', nameKind: 'species', locationId: 'gh' }).map(([k, v]) => ['accession', 'p1', k, v] as Row)
     ]);
-    if (held) { const h = await hold(page); await page.goto(SLUG); await h.asked; await startedHeld(page); } // the late parts held, on purpose: the page has started; its ready mark waits for them
+    const h = held ? await hold(page) : null;
+    if (h) { await page.goto(SLUG); await h.asked; await startedHeld(page); } // the late parts held, on purpose: the page has started; its ready mark waits for them
     else { await page.goto(SLUG); await ready(page); }
+    h?.release();
     await ready(page);
     await expectLens(page, 'Greenhouse');
   });
