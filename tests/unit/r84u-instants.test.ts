@@ -72,6 +72,7 @@ const ALLOWED: Array<{ file: string; has: string; why: string }> = [
   { file: 'src/lib/ui/Provenance.svelte', has: 'u.at.slice(0, 10)', why: 'the day a source was asked during the build, in UTC like the build' },
   { file: 'src/lib/ui/ref/HabitatLine.svelte', has: 'iso.slice(0, 10)', why: 'the day a source was asked during the build, in a six-answer panel, in UTC like the build (round 156)' },
   { file: 'src/lib/ui/ref/Literature.svelte', has: 'at.slice(0, 10)', why: 'the day OpenAlex was asked for the page\'s papers, in UTC like the build (round 133)' },
+  { file: 'src/lib/climate/kept-spot.ts', has: "(d!.upstream?.climate?.at ?? d!.built ?? '').slice(0, 10)", why: 'the day of the build that read the typical spot, in UTC as the builder writes it (round 372)' },
   { file: 'src/lib/ui/ref/upstream.ts', has: "(rec.at ?? '').slice(0, 10)", why: 'the reference build\'s own record of when a source was asked, in UTC' }
 ];
 const SKIP = ['src/lib/server', 'src/lib/dossier', 'src/routes/api'];

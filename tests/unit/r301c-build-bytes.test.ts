@@ -9,7 +9,8 @@
  * round 301's base, before the hook) with R301C_WRITE=1; there the `ground` option is unknown and ignored. Also: the
  * fill is handed the climate's own cells, as many as the page's climate says, and the flags each record carries.
  * Round 356 added one field to a built page, where each record read went (`occurrences.funnel`): it is taken out before the
- * bytes are compared, and held to be there, and the same with the fill off and on.
+ * bytes are compared, and held to be there, and the same with the fill off and on. Round 372 added another, the day the
+ * typical spot was chosen (`climate.chosen`), and says the spot "close to" the median where it said "nearest": each held here too.
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -82,7 +83,7 @@ describe('r301c: the fill off, the same bytes as before the hook; the fill on, t
     const before = JSON.parse(readFileSync(FIXTURE, 'utf8')) as typeof off;
     // Both pages read an ok climate, so the hook's branch ran.
     for (const s of [off.gbif, off.kew]) expect((JSON.parse(s) as Dossier).climate.status).toBe('ok');
-    const less = (x: typeof off) => Object.fromEntries(Object.entries(x).map(([k, s]) => { const m = /"funnel":\{[^{}]*\},/g; expect(s.match(m), k).toHaveLength(1); return [k, s.replace(m, '')]; }));
+    const less = (x: typeof off) => Object.fromEntries(Object.entries(x).map(([k, s]) => { const m = /"funnel":\{[^{}]*\},/g; expect(s.match(m), k).toHaveLength(1); const c = /"chosen":\{"on":"2026-12-17","records":\d+\},/g; expect(s.match(c), k).toHaveLength(1); const w = 'mean nightly low close to the median across cells'; expect(s.split(w), k).toHaveLength(2); return [k, s.replace(m, '').replace(c, '').replace(w, w.replace('close to', 'nearest'))]; }));
     expect(less(off)).toEqual(before);
     expect(on).toEqual(off);
     if (process.env.R301C_WRITE) return; // at a92ef4f3 the hook is not there to hand anything over
