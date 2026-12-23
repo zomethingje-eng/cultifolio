@@ -14,6 +14,7 @@
 import type { LocationKind } from '$lib/db/types';
 import type { Alike } from './alike';
 import { besideLine, rangeText, spanOf, within } from '$core/alike-words';
+import { isPartSea, seaWarning } from '../core/extremes';
 import type { Units } from '$core/units';
 
 export type LensView = 'none' | 'outdoors' | 'greenhouse' | 'windowsill' | 'lights' | 'species';
@@ -75,11 +76,11 @@ function against(yours: number, its: number, what: string, f: Fmt): string {
 }
 
 /** Its coldest night against the year's: inside what the typical places read no difference is said; outside, the span after it (round 374; `$core/beside`'s rule). */
-function againstYear(yours: number, its: number, a: { alike?: Alike | null; units?: Units }, f: Fmt): string {
-  const s = spanOf(a.alike), u = a.units ?? 'metric';
-  if (s && within(a.alike, yours, u)) return `within what ${s.most ? 'most of ' : ''}its typical places read, ${rangeText(s.lo, s.hi, u, 1)}. The place shown reads ${f.temp(its)}.`;
+function againstYear(yours: number, its: number, a: { alike?: Alike | null; land?: number | null; units?: Units }, f: Fmt): string {
+  const s = spanOf(a.alike), u = a.units ?? 'metric', sea = isPartSea(a.land) ? ` ${seaWarning(a.land!)}` : '';
+  if (s && within(a.alike, yours, u)) return `within what ${s.most ? 'most of ' : ''}its typical places read, ${rangeText(s.lo, s.hi, u, 1)}. The place shown reads ${f.temp(its)}.${sea}`;
   const line = besideLine(a.alike, u);
-  return `${against(yours, its, YEAR_LOW, f)}.${line ? ` ${line}` : ''}`;
+  return `${against(yours, its, YEAR_LOW, f)}.${line ? ` ${line}` : ''}${sea}`;
 }
 
 export const GLASS = 'Light under glass is not estimated.';
@@ -95,7 +96,7 @@ const YEAR_LOW = 'the average coldest night of the year where it grows wild';
 const noYearLows = (said: string, its: number, f: Fmt): SpaceLine => ({ k: 'nights', text: `${said}. This page has no yearly lows. The average nightly low in its habitat's coldest month is ${f.temp(its)}, an average, not a coldest night.` });
 
 /** Greenhouse or cold frame: the temperature the space is held at (or bottoms out at) against the average coldest night of the year alone (round 364: the month's average beside it was a figure of another kind). A room at night is no coldest night: the coolest month's nights alone. */
-export function greenhouseLines(o: { heldC: number; held: boolean; room?: boolean; yearLowC: number | null; alike?: Alike | null; units?: Units; habitat: HabitatMonth[] } & Fmt): SpaceLine[] {
+export function greenhouseLines(o: { heldC: number; held: boolean; room?: boolean; yearLowC: number | null; alike?: Alike | null; land?: number | null; units?: Units; habitat: HabitatMonth[] } & Fmt): SpaceLine[] {
   const out: SpaceLine[] = [];
   const said = `${o.held ? 'Held at' : o.room ? 'Your room at night,' : 'Its coldest'} ${o.temp(o.heldC)}`; // the room's figure said as the room's (round 359)
   if (o.room && !o.held) out.push({ k: 'nights', text: `${said}: ${against(o.heldC, coolestNight(o.habitat), "its coolest month's average night", o)}.` });
@@ -105,7 +106,7 @@ export function greenhouseLines(o: { heldC: number; held: boolean; room?: boolea
 }
 
 /** Windowsill: the space's light and hours as mol/m²/day against the habitat's darkest and brightest months; its coldest night against the average coldest night of the year, and the coolest month's average for a room at night. */
-export function windowsillLines(o: { ppfd: number | null; hours: number | null; nightC: number | null; room?: boolean; yearLowC: number | null; alike?: Alike | null; units?: Units; habitat: HabitatMonth[] } & Fmt): SpaceLine[] {
+export function windowsillLines(o: { ppfd: number | null; hours: number | null; nightC: number | null; room?: boolean; yearLowC: number | null; alike?: Alike | null; land?: number | null; units?: Units; habitat: HabitatMonth[] } & Fmt): SpaceLine[] {
   const out: SpaceLine[] = [];
   const dli = o.habitat.map((m) => m.dli).filter((v): v is number => v != null);
   if (o.ppfd != null && o.hours != null && dli.length === 12) {

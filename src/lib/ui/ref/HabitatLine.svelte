@@ -15,7 +15,7 @@
    * said as that, never as none), and where other species of the genus hold a climate, a way to them.
    */
   import { temp, rain, rainSay, ruleRain, tempN, tempRangeN, tempUnit } from '$core/units';
-  import { frostWording } from '$core/extremes';
+  import { frostWording, isPartSea, readsWarm, seaWarning } from '$core/extremes';
   import { sixAnswers } from './six-answers';
   import type { Units } from '$core/units';
   import type { Year } from '$core/sheet';
@@ -129,12 +129,14 @@
   const spot = $derived(` · 1 typical spot${spotPlace ? ` (${spotPlace})` : ''}${extremes?.years ? `, ${extremes.years} years` : ''}`);
   /** Round 178 (finding 69.8): the card leads with the mean of the yearly lowest nights, the figure a USDA zone is built on. */
   const yl = $derived(yearLowsOf(extremes?.lows));
-  const alikeLine = $derived(yl ? cardLine(alike, units, yl.mean) : null);
   const lowY = $derived(extremes?.minAbs != null ? lowYear(extremes.minAbs, extremes.lows) : null);
   /** Round 178 (finding 69.11): where the coldest month's nights span widely across the range, one spot cannot stand for it. */
   const WIDE_SPAN_C = 15;
   const elev = (m: number) => (units === 'us' ? `${Math.round(m * 3.28084).toLocaleString('en-GB')}\u00a0ft` : `${m.toLocaleString('en-GB')}\u00a0m`);
   const six = $derived(ok ? sixAnswers({ months, p10, p90, annualRain, extremes, elevation, elevationRange }) : null);
+  /** Round 376 (the reviewer's reply 92): where the weather cell is part sea the card says it reads warm, and the span goes to the sheet. */
+  const sea = $derived(isPartSea(landFraction) && six?.cold.floor != null ? landFraction! : null);
+  const alikeLine = $derived(sea != null ? readsWarm(sea) : yl ? cardLine(alike, units, yl.mean) : null);
   const minus = (x: string) => x.replace(/(^|[\s–(])-(?=\d)/g, '$1−');
   const t1 = (c: number) => minus(temp(c, units, 1));
   const tRange = (a: number | null | undefined, b: number | null | undefined) => (a == null || b == null ? null : `${tempRangeN(a, b, units, 0)}\u00a0${tempUnit(units)}`);
@@ -212,13 +214,9 @@
     const tags: string[] = [];
     if (coarse) tags.push(`Placed to ${coarse.km}\u00a0km.`);
     else if (few) tags.push(`From ${few.records} record${few.records === 1 ? '' : 's'} in ${few.cells} cell${few.cells === 1 ? '' : 's'}.`);
-    if (six.cold.floor != null && landFraction != null && landFraction < 0.8) tags.push(`Weather cell ${Math.round(landFraction * 100)}% land.`);
     if (tags.length) out.cold = tags.join(' ');
     return out;
   });
-  /** The cold card's note as the line under the cards gives it on a phone: less what the line's sentence already says
-   *  (round 256: "Placed to 30 km" was said there twice). */
-  const coldLine = $derived(six && six.cold.floor != null && landFraction != null && landFraction < 0.8 ? `Weather cell ${Math.round(landFraction * 100)}% land.` : '');
   /** Round 186 (the review hand-off's 71.16, REVIEW round 71): what is not read of the ground, in the Ground panel only; a
    *  caveat about something absent was among the six headline answers on every climate page. Round 252: the soil is not
    *  planned (the owner, 11 December 2026), so the panel no longer names it; only a range the page lacks is said. */
@@ -243,6 +241,7 @@
         <div class="pbody">
           <div class="plines">
             {#if six.cold.floor != null && yl}<p><b>{t1(yl.mean)}</b>: the mean of the lowest night of each of {yl.n} years at a typical spot{spotPlace ? ` (${spotPlace}${six.ground.m != null ? `, ${elev(six.ground.m)}` : ''})` : six.ground.m != null ? ` (${elev(six.ground.m)})` : ''}, the figure a hardiness zone is built on.</p>{/if}
+            {#if sea != null}<p id="cold-sea">{seaWarning(sea)}</p>{/if}
             {#if yl}<p id="cold-span">{sheetLines(alike, yl.mean, units).join(' ')}</p>{/if}
             {#if yl}<p id="cold-record">Of the {yl.n} yearly lows: the coldest was {t1(yl.low.c)} in {yl.low.year}{yl.next ? `, the next ${t1(yl.next.c)} in ${yl.next.year}` : ''}{mildest != null ? `, the mildest ${t1(mildest)}` : ''}.</p>{:else if six.cold.floor != null && extremes?.minAbs != null}<p id="cold-record">The record low, {t1(extremes.minAbs)}{lowY != null ? `, in ${lowY}` : ''}.</p>{/if}
             {#if six.cold.floor != null}<p><b>{t1(six.cold.floor)}</b>: the <Term k="coldFloor" />, 1 night in 100 is colder at a typical spot.</p>{/if}
@@ -395,7 +394,7 @@
       <!-- Round 269 (UX-5 4.1, point 4; amendment 6): the trust line, worded to what is true of each tile
            (src/lib/ui/ref/trust-words.ts), from the species page. -->
       <p class="hrec">{#if trust}{@html trust}{/if}
-        {#each KEYS as k (k)}{@const line = k === 'cold' ? coldLine : nm[k]}{#if line}<span class="nmline">{' '}{line}</span>{/if}{/each}
+        {#each KEYS as k (k)}{@const line = k === 'cold' ? '' : nm[k]}{#if line}<span class="nmline">{' '}{line}</span>{/if}{/each}
         {' '}<a href={coarse ? '/about/how#coarse' : '/about/how#climate'}>How this is worked out</a>{#if recordHref}{' · '}<a href={recordHref} id="to-record">The record</a>{/if}</p>
       <div class="htap"><span>Tap a figure for where it comes from.</span><UnitSwitch {back} /></div>
     </div>

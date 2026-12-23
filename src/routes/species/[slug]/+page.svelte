@@ -37,7 +37,7 @@
   import { asCultigenWords, cultigenOf } from '$core/cultigen';
   import { habitatLatOf } from '$core/hemisphere';
   import { lowYear } from '$lib/ui/ref/brief';
-  import { frostWording } from '$core/extremes';
+  import { frostWording, isPartSea, NO_ZONE_SEA } from '$core/extremes';
   import { habitatBrief, firstSentence, briefDescription, titleWords, coldTitle, placesPhrase } from '$lib/ui/ref/brief';
   import { HABITAT_ZONE, notDerived, coldSectionDrawn } from '$lib/ui/ref/cold-words';
   import { firstSentences as cutSentences } from '$lib/ui/ref/sentences';
@@ -287,6 +287,8 @@
   let listsOpen = $state<Record<string, boolean>>({});
   let revOpen = $state(false);
   const zoneChip = $derived.by(() => {
+    // Round 376 (the reviewer's reply 92): no zone from a weather cell part sea, said under the name and why on its tap.
+    if (extremesShown && d.climate.status === 'ok' && isPartSea(d.climate.landFraction)) return { label: HABITAT_ZONE, value: 'not given', href: '#hardiness', words: NO_ZONE_SEA };
     if (!extremesShown || !d.hardiness?.usda) return null;
     const c = d.climate.status === 'ok' ? d.climate : null, zone = usdaRead(d.hardiness.usda, c?.extremes?.lows).zone;
     // Round 374 (Design's reply 11): one zone, the shown place's; whose it is and the run of the typical places' on its tap and for a screen reader.
@@ -1013,7 +1015,7 @@
       <!-- Round 269 (UX-5 4.1, point 1; amendment 7): the identity line, Kew's life form and the native regions, from
            src/lib/ui/ref/identity-words.ts. -->
       <!-- Round 358 (Design, 4.2): the habitat zone ends the same line; it stood as a chip under it (round 178). -->
-      {#if identity || zoneChip}<div class="idrow">{@html identity ?? ''}{#if zoneChip}{#if identity}{' · '}{/if}<span class="chip-usda"><Term k="usda">{zoneChip.label}</Term> <a href={zoneChip.href} title={zoneChip.words}>{zoneChip.value}{#if zoneChip.words}<span class="vh">{zoneChip.words.slice(zoneChip.value.length)}</span>{/if}</a></span>{/if}</div>{/if}
+      {#if identity || zoneChip}<div class="idrow">{@html identity ?? ''}{#if zoneChip}{#if identity}{' · '}{/if}<span class="chip-usda"><Term k="usda">{zoneChip.label}</Term> <a href={zoneChip.href} title={zoneChip.words}>{zoneChip.value}{#if zoneChip.words}<span class="vh">{zoneChip.words.startsWith(zoneChip.value) ? zoneChip.words.slice(zoneChip.value.length) : `: ${zoneChip.words}`}</span>{/if}</a></span>{/if}</div>{/if}
       <!-- Its other names, as the record holds them; the whole list under Names and registers (round eighty-seven). -->
       {#if (gbifOwn && d.name.gbif) || synonyms.length}<p class="also">Also called {#if gbifOwn && d.name.gbif}<i class="sciname">{d.name.gbif.scientific}</i> (GBIF's name){#if synonyms.length}{', '}{/if}{/if}{#each synonyms.slice(0, 2) as n, i (n)}{i ? ', ' : ''}<i class="sciname">{n}</i>{/each}{#if synonyms.length > 2}, and <a href="#s-registers">{synonyms.length - 2} more</a>{/if}.</p>{/if}
       <!-- Round 115 (SPECIES 18 b): the page's classes as chips, each only where the page holds it (never "none"). Köppen
@@ -1223,7 +1225,7 @@
     {#if coarse}<p class="notice small" id="coarse-records">{coarseSentence(coarse, d.climate.records)} <a class="help" href="/about/how#coarse">The rule</a>.</p>{/if}<!-- round 108 -->
     {#if few}<p class="notice small" id="few-records">{fewRecordsSentence(few, kewArea)} <a class="help" href="/about/how#few">The rule</a>.</p>{/if}<!-- linked to its rule, as the other notices are (round eighty-six; review P's P11) -->
     <!-- Round 118 (SPECIES 19): the year panel, three charts and four thin rows on one month axis, Chart | Table, the halves. -->
-    <Late name="YearPanel" props={() => ({ months: okClimate().months, p10: okClimate().p10, p90: okClimate().p90, lat: okClimate().at.lat, shift: myShift, floorC: okClimate().extremes?.minP01 ?? null, yearLowC: meanOfLows(okClimate().extremes?.lows), alike: okClimate().alike ?? null, annualMm: okClimate().annualRain?.p50 ?? null, units: u, year: sheet.year ?? null, dossierKey: d.key, name: d.name.scientific, src: `CHELSA V2.1, 1981–2010; ${count(okClimate().cells)} ${coarse ? 'areas' : 'cells'}`, plants: mine, slug: d.slug, busFrom })} />
+    <Late name="YearPanel" props={() => ({ months: okClimate().months, p10: okClimate().p10, p90: okClimate().p90, lat: okClimate().at.lat, shift: myShift, floorC: okClimate().extremes?.minP01 ?? null, yearLowC: meanOfLows(okClimate().extremes?.lows), alike: okClimate().alike ?? null, land: okClimate().landFraction ?? null, annualMm: okClimate().annualRain?.p50 ?? null, units: u, year: sheet.year ?? null, dossierKey: d.key, name: d.name.scientific, src: `CHELSA V2.1, 1981–2010; ${count(okClimate().cells)} ${coarse ? 'areas' : 'cells'}`, plants: mine, slug: d.slug, busFrom })} />
     {#if glance && sheet.year}
       <!-- One line on whose months are shown (round 158). -->
       <p class="small muted yhemi" id="year-hemi">{#if !sheet.year.shiftable}The habitat's own months: it lies too near the equator, or its warmth changes too little, for them to be moved to your hemisphere.{:else}{myShift ? 'Your hemisphere is not the habitat\'s: "My months" above draws the charts in yours, and "Show in my months" moves the folded chart by six months.' : 'Your hemisphere is the habitat\'s, so its months are yours.'}{' '}{#if readerFrom === 'site'}Your hemisphere from your location.{:else if readerFrom === 'cookie'}Your hemisphere as this device keeps it.{:else if readerFrom === 'places'}Your hemisphere from your spaces.{:else}<HemiChoice />{/if}{/if}</p>
@@ -1396,7 +1398,7 @@
       {#await import('$lib/ui/ref/GrowingPanels.svelte')}
         <div class="gp-wait" aria-hidden="true"></div>
       {:then { default: GrowingPanels }}
-        <GrowingPanels months={d.climate.months} lat={d.climate.at.lat} floorC={d.climate.extremes?.minP01 ?? null} yearLowC={meanOfLows(d.climate.extremes?.lows)} alike={d.climate.alike ?? null} annualMm={d.climate.annualRain?.p50 ?? null} units={u} plants={mine} slug={d.slug} />
+        <GrowingPanels months={d.climate.months} lat={d.climate.at.lat} floorC={d.climate.extremes?.minP01 ?? null} yearLowC={meanOfLows(d.climate.extremes?.lows)} alike={d.climate.alike ?? null} land={d.climate.landFraction ?? null} annualMm={d.climate.annualRain?.p50 ?? null} units={u} plants={mine} slug={d.slug} />
       {/await}
     {/if}
     {#if sheetCards.length}

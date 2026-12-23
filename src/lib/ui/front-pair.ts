@@ -10,6 +10,7 @@ import type { SixProps } from './ref/six-props';
 import type { Alike } from '../climate/alike';
 import type { SourceSrc } from './ref/source-line';
 import { temp, rain, type Units } from '$core/units';
+import { isPartSea } from '$core/extremes';
 
 /** The pair (UX-5 part 3, item 7): fixed, as the lead species is. */
 export const FRONT_PAIR = ['astrophytum-asterias', 'copiapoa-cinerea'] as const;
@@ -24,6 +25,8 @@ export type PairSide = {
   coldIsMean: boolean;
   /** Round 374: what the plant's other typical places read. */
   alike?: Alike | null;
+  /** Round 376: the weather cell's share of land where it is part sea. */
+  seaLand?: number;
   coldRecord: number | null;
   warmHigh: number;
   rainMm: number;
@@ -59,6 +62,7 @@ export function pairSide(slug: string, name: string, six: SixProps | null): Pair
     coldTypical: floor != null ? (yl ? yl.mean : floor) : null,
     coldIsMean: floor != null && !!yl,
     alike: six.alike,
+    ...(isPartSea(six.landFraction) ? { seaLand: six.landFraction! } : {}),
     coldRecord: six.extremes?.minAbs ?? null,
     warmHigh: s.heat.warmest.mid,
     rainMm: yearRain(six.months, six.annualRain).mm,

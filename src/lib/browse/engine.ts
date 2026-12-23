@@ -396,6 +396,8 @@ export interface BrowseAnswer {
    * figure and follow, A to Z; 0 in any other order.
    */
   sortUnplaced: number;
+  /** Round 376: with a record-low band ticked, how many of the results have theirs from a weather cell part sea; 0 with none ticked. */
+  partSea: number;
   /**
    * Round 202 (77.1): places to jump to in a long ordered list (more than one page): A to Z, each letter's first result; by
    * the record low or the night, each band's first (its id). `at` is the page that holds it.
@@ -572,6 +574,7 @@ export function runQuery(p: Prepared, asked: BrowseQuery): BrowseAnswer {
     // An order by a figure the index does not hold is the default order, and its links say so (no `sort`).
     query: { ...q, at, sort: (q.sort === 'low' && !p.lows) || (q.sort === 'night' && facets.night.absent) ? 'grownc' : q.sort },
     sortUnplaced,
+    partSea: q.cold.length && t.sea?.length ? (() => { const s = new Set(t.sea); return result.filter((i) => s.has(i)).length; })() : 0,
     jumps: jumpsOf(p, sorted, sort),
     total,
     rows: sorted.slice(at, at + PAGE),

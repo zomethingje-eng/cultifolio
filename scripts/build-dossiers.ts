@@ -247,6 +247,7 @@ import { uncreditedPhoto } from '../src/lib/dossier/photo-credit';
 import { HAND, handName, handHidden, handLead, handExtraKeys, handKeysLine } from '../src/lib/core/hand-list';
 import { hemispheresDisagree } from '../src/lib/core/hemisphere';
 import { recordsOf, wikiOf, keptNames, englishNames, indexNames, generaOf, olderNamesOf, kewOlderOf, homonymEntries, mergedNamesOf, oneWordNames, sharedHeadlines, pooledSpellings, searchedAsEnglish, recordLowOf, habitatYearOf, kindOf, firstSeen, firstsOf, type VernacularName, type HomonymRecord } from '../src/lib/dossier/index-entry';
+import { isPartSea } from '../src/lib/core/extremes';
 import * as gbif from '../src/lib/dossier/sources/gbif';
 import { LITERATURE_OFF, titleLiterature } from '../src/lib/dossier/sources/openalex';
 import * as inat from '../src/lib/dossier/sources/inat';
@@ -846,7 +847,7 @@ function indexEntry(d: Dossierish, held?: HeldNames | null): IndexEntry & { stat
   if (low !== undefined) c5.low++;
   if (first) { if (was !== undefined && first === was) c5.carried++; else c5.fromDossier++; }
   // The names with the other spellings the search alone reads (`indexNames`; round sixty-nine; triage-68 N2, S-F2).
-  return { status: d.name.status, key: d.key, ...(d.ids?.gbif != null ? { gbif: d.ids.gbif } : {}), slug: d.slug, name: d.name.scientific, family: d.name.family, ...indexNames(d.name.vernacular, { genus, older: olderOf.get(d.key) }), origin: d.distribution.native.map((n) => n.name), thumb, ...(credit ? { credit } : {}), photos, open: d.occurrences.nOpenInRange, climate: d.climate.status, ...(syn.length ? { syn } : {}), ...(older.length ? { older } : {}), ...(kew.length ? { kew } : {}), ...(merged.length ? { merged } : {}), ...(gname ? { gname } : {}), ...(changed ? { changed } : {}), ...(rd !== undefined ? { rd } : {}), ...(low !== undefined ? { low } : {}), ...(recordsOf(d.climate) !== undefined ? { rec: recordsOf(d.climate) } : {}), ...hy, ...kind, ...(first ? { first } : {}) };
+  return { status: d.name.status, key: d.key, ...(d.ids?.gbif != null ? { gbif: d.ids.gbif } : {}), slug: d.slug, name: d.name.scientific, family: d.name.family, ...indexNames(d.name.vernacular, { genus, older: olderOf.get(d.key) }), origin: d.distribution.native.map((n) => n.name), thumb, ...(credit ? { credit } : {}), photos, open: d.occurrences.nOpenInRange, climate: d.climate.status, ...(syn.length ? { syn } : {}), ...(older.length ? { older } : {}), ...(kew.length ? { kew } : {}), ...(merged.length ? { merged } : {}), ...(gname ? { gname } : {}), ...(changed ? { changed } : {}), ...(rd !== undefined ? { rd } : {}), ...(low !== undefined ? { low, ...(isPartSea((d.climate as { landFraction?: number }).landFraction) ? { sea: 1 as const } : {}) } : {}), ...(recordsOf(d.climate) !== undefined ? { rec: recordsOf(d.climate) } : {}), ...hy, ...kind, ...(first ? { first } : {}) };
 }
 
 /**

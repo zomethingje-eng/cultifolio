@@ -10,7 +10,7 @@
   import { zoneWords } from '$core/alike-words';
   import type { Alike } from '$climate/alike';
   import YearLows from './YearLows.svelte';
-  import { frostWording } from '$core/extremes';
+  import { frostWording, isPartSea, NO_ZONE_SEA, seaWarning } from '$core/extremes';
   import { rhsOf, usdaRange, usdaRead, USDA_YEARS_MIN, type HardinessFigures } from '$dossier/hardiness';
   import { tempN, tempUnit, UNIT_SPACE, type Units } from '$core/units';
   import { yearLowsOf } from './cold-words';
@@ -60,6 +60,7 @@
             <div class="htile"><div class="tl">Frost</div><div class="tv small">{frostWording(extremes, land)}</div></div>
           </div>
         {/if}
+        {#if isPartSea(land)}<p class="lead" id="zone-why">Habitat zone: not given. {NO_ZONE_SEA} {seaWarning(land!).replace('this figure is', 'these figures are')}</p>{/if}
         {#if h}<p class="lead" id="hard-habitat">These describe the place, not a tested limit for the plant. The zone and the band are the habitat&rsquo;s too, worked out from where it grows wild.</p>
           {#if h.usda && u}<p class="lead" id="zone-run">{zoneWords(alike, u.zone, units)}</p>{/if}
           <p class="lead" id="record-low">The lowest night was {minus(t(h.rhs.lowC))}{lowY != null ? `, in ${lowY}` : ''}{nextLow ? `; the next lowest ${minus(t(nextLow.c))}, in ${nextLow.year}` : ''}. The RHS band rests on that one night of a coarse weather model. The USDA zone rests on the mean of every year&rsquo;s lowest.{#if extremes}{' '}The cold floor, 1 night in 100 colder, is {minus(t(extremes.minP01))}.{/if}</p>{:else}<p class="note">Not worked out for this page yet: its record was written before the hardiness figures were.</p>{/if}

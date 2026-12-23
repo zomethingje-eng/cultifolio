@@ -21,8 +21,8 @@
   import { accNo, type Accession } from '$lib/db/types';
   import { readSite, showOnCharts, spaceFor, readSpaces, viewOf, holdingOf, openWhere, whereBus, type SpaceIn } from './lens-bus.svelte';
   type M = { tmax: number; tmin: number; tmean: number; precipMm: number; dli?: number };
-  let { months, lat, floorC = null, yearLowC = null, alike = null, annualMm = null, units, plants = [], slug = '' }: {
-    months: M[]; lat: number; floorC?: number | null; /** The mean of the yearly lows (`meanOfLows`). */ yearLowC?: number | null; alike?: Alike | null; annualMm?: number | null; units: Units;
+  let { months, lat, floorC = null, yearLowC = null, alike = null, land = null, annualMm = null, units, plants = [], slug = '' }: {
+    months: M[]; lat: number; floorC?: number | null; /** The mean of the yearly lows (`meanOfLows`). */ yearLowC?: number | null; alike?: Alike | null; /** Round 376: the weather cell's share of land. */ land?: number | null; annualMm?: number | null; units: Units;
     /** The reader's plants of this species: of several spaces of one kind, the one holding one is shown. */
     plants?: Accession[];
     /** The page's address name, so a space's page opened from here comes back to the year panel after Save. */
@@ -87,8 +87,8 @@
   /** Which plant of this species a space holds, for its muted line: "where your 2025-0003 is kept". */
   const keptHere = (x: SpaceIn) => growing.find((a) => a.locationId && collection.placeOf(a.locationId) === x.l.id) ?? null;
   const pathName = (x: SpaceIn) => collection.locationPath(x.l.id).map((l) => l.name).join(' › ');
-  const ghLines = $derived(gh?.c.floorC != null ? greenhouseLines({ heldC: gh.c.floorC, held: gh.c.floorHeld, room: gh.c.floorRoom, yearLowC, alike, units, habitat: months, temp: fmtT, dtemp: fmtD }) : []);
-  const wsLines = $derived(ws ? windowsillLines({ ppfd: ws.c.ppfd, hours: ws.c.lightHours, nightC: ws.c.floorC, room: ws.c.floorRoom, yearLowC, alike, units, habitat: months, temp: fmtT, dtemp: fmtD }) : []);
+  const ghLines = $derived(gh?.c.floorC != null ? greenhouseLines({ heldC: gh.c.floorC, held: gh.c.floorHeld, room: gh.c.floorRoom, yearLowC, alike, land, units, habitat: months, temp: fmtT, dtemp: fmtD }) : []);
+  const wsLines = $derived(ws ? windowsillLines({ ppfd: ws.c.ppfd, hours: ws.c.lightHours, nightC: ws.c.floorC, room: ws.c.floorRoom, yearLowC, alike, land, units, habitat: months, temp: fmtT, dtemp: fmtD }) : []);
   const ltLines = $derived(lt ? lightsLines({ ppfd: lt.c.ppfd, hours: lt.c.lightHours, habitat: months, days, temp: fmtT, dtemp: fmtD }) : []);
   const table = $derived(lampTable(months));
   const mark = $derived(table && lt ? lampCell(table, lt.c.ppfd, lt.c.lightHours) : null);

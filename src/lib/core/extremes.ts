@@ -89,6 +89,12 @@ const COUNT = new Intl.NumberFormat('en-US');
 /** Under this share of land a weather cell part sea reads its nights warmer, and the page says so (round 178). */
 export const PART_SEA = 0.8;
 export const isPartSea = (land: number | null | undefined): boolean => land != null && land < PART_SEA;
+/** The share of land as said of a cell part sea: whole, and never "80%", which is not one. */
+const landPct = (land: number): number => Math.min(PART_SEA * 100 - 1, Math.round(land * 100));
+/** Round 376 (the reviewer's reply 92, 2): on the card and Compare; on the sheet and after every comparison; and why there is no zone. */
+export const readsWarm = (land: number): string => `Reads warm: cell ${landPct(land)}% land`;
+export const seaWarning = (land: number): string => `This weather cell is ${landPct(land)}% land. The sea keeps its nights warmer than the land's, so this figure is likely too mild.`;
+export const NO_ZONE_SEA = 'Its weather cell is part sea, so its nights read too mild for a zone.';
 /** Round 376 (the reviewer's reply 91, 4): no frost read there is not no frost at the plant, on a coast. */
 export const NO_FROST_READ = 'no frost read in this weather cell';
 export function frostWording(ex: { frostDaysPerYear: number; frostNights?: number; years: number }, land?: number | null): string {

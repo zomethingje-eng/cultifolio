@@ -27,8 +27,8 @@
   import UnitSwitch from './UnitSwitch.svelte';
   type M = { tmax: number; tmin: number; tmean: number; precipMm: number; dli?: number; rh?: number; vpdKpa?: number; windMs?: number; cloudPct?: number };
   type YearRead = { grow: string; fog: boolean; frozen: boolean; growMonths: number[] } | null;
-  let { months, p10, p90, lat, shift = 0, floorC = null, yearLowC = null, alike = null, annualMm = null, units, year = null, dossierKey, name, src, plants = [], slug = '', busFrom }: {
-    months: M[]; p10: M[]; p90: M[]; lat: number; shift?: number; floorC?: number | null; /** The mean of the yearly lows (`meanOfLows`). */ yearLowC?: number | null; alike?: Alike | null; /** Round 182 (68.15): the card's year of rain. */ annualMm?: number | null; units: Units; year?: YearRead; dossierKey: string; name: string; src: string;
+  let { months, p10, p90, lat, shift = 0, floorC = null, yearLowC = null, alike = null, land = null, annualMm = null, units, year = null, dossierKey, name, src, plants = [], slug = '', busFrom }: {
+    months: M[]; p10: M[]; p90: M[]; lat: number; shift?: number; floorC?: number | null; /** The mean of the yearly lows (`meanOfLows`). */ yearLowC?: number | null; alike?: Alike | null; /** Round 376: the weather cell's share of land. */ land?: number | null; /** Round 182 (68.15): the card's year of rain. */ annualMm?: number | null; units: Units; year?: YearRead; dossierKey: string; name: string; src: string;
     /** Round 299: the lens bus's count when the page started. The panel's code arrives after the page's (Late.svelte), so
      *  a "Month by month on the year's charts" pressed before it is a send this panel has not seen, and is shown as it
      *  arrives (the coordinator's condition 3). Absent, the count at the panel's own start, as before. */
@@ -157,8 +157,8 @@
   const fmtT = (c: number) => `${tempN(c, units, 1)}\u00a0${tempUnit(units)}`;
   const fmtD = (c: number) => deltaT(c, units);
   const sp = $derived(here ? { name: here.l.name, id: here.l.id, ...here.c } : null);
-  const ghLines = $derived(lens === 'greenhouse' && sp?.floorC != null ? greenhouseLines({ heldC: sp.floorC, held: sp.floorHeld, room: sp.floorRoom, yearLowC, alike, units, habitat: months, temp: fmtT, dtemp: fmtD }) : []);
-  const wsLines = $derived(lens === 'windowsill' && sp ? windowsillLines({ ppfd: sp.ppfd, hours: sp.lightHours, nightC: sp.floorC, room: sp.floorRoom, yearLowC, alike, units, habitat: months, temp: fmtT, dtemp: fmtD }) : []);
+  const ghLines = $derived(lens === 'greenhouse' && sp?.floorC != null ? greenhouseLines({ heldC: sp.floorC, held: sp.floorHeld, room: sp.floorRoom, yearLowC, alike, land, units, habitat: months, temp: fmtT, dtemp: fmtD }) : []);
+  const wsLines = $derived(lens === 'windowsill' && sp ? windowsillLines({ ppfd: sp.ppfd, hours: sp.lightHours, nightC: sp.floorC, room: sp.floorRoom, yearLowC, alike, land, units, habitat: months, temp: fmtT, dtemp: fmtD }) : []);
   const ltLines = $derived(lens === 'lights' && sp ? lightsLines({ ppfd: sp.ppfd, hours: sp.lightHours, habitat: months, days, temp: fmtT, dtemp: fmtD }) : []);
   const table = $derived(lens === 'lights' ? lampTable(months) : null);
   const mark = $derived(table && sp ? lampCell(table, sp.ppfd, sp.lightHours) : null);

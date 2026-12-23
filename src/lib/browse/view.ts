@@ -80,6 +80,7 @@ export interface BrowseView {
   sorts: { grownc?: string; grown?: string; az: string; low?: string; night?: string };
   /** Round 202 (77.11): in an order by the record low or the night, how many results have no such figure and follow, A to Z. */
   sortUnplaced: number;
+  partSea: number;
   /** Round 202 (77.1): where a long ordered list can be jumped to, each a label and its page. */
   jumps: Link[];
   /** Whether the index holds record lows (round eighty-seven, stage 2). */

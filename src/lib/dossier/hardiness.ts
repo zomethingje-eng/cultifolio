@@ -20,6 +20,7 @@
  * sentence on /about/how names the exception).
  */
 
+import { isPartSea } from '../core/extremes';
 import { cToF, fixed } from '../core/units';
 
 export interface HardinessFigures {
@@ -116,14 +117,15 @@ export function usdaRange(zone: string): string | null {
 export const USDA_YEARS_MIN = 20;
 
 type Ex = { years: number; minAbs: number; lows?: { from: number; t: Array<number | null> } | null };
-type ClimateIn = { status: string; extremes?: Ex | null; src?: { extremes?: string } };
+type ClimateIn = { status: string; landFraction?: number | null; extremes?: Ex | null; src?: { extremes?: string } };
 
 /**
  * The page's hardiness figures from its climate as shown (`setAsideExtremes` already applied: extremes read at sea or
- * beyond a lapse correction are none here). Null where the page shows no daily extremes: no record low, no band.
+ * beyond a lapse correction are none here). Null where the page shows no daily extremes: no record low, no band; and where
+ * its weather cell is part sea (round 376; the reviewer's reply 92), whose nights read too mild for either.
  */
 export function hardinessOf(c: ClimateIn): HardinessFigures | null {
-  if (c.status !== 'ok' || !c.extremes) return null;
+  if (c.status !== 'ok' || !c.extremes || isPartSea(c.landFraction)) return null;
   const ex = c.extremes;
   const src = c.src?.extremes ?? 'NASA POWER (MERRA-2) daily';
   const rhs = { lowC: r1(ex.minAbs), band: rhsBand(r1(ex.minAbs)), years: ex.years };

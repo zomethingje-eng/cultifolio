@@ -117,7 +117,8 @@ export const ROUNDS: readonly Round[] = [
     lines: [
       'Those pages said the spot their cold is read at was close to the middle of where the plant grows. For the common oak and ivy, among others, that was not so.',
       'Until they are read again they are not named as the closest climate of another plant, nor chosen for the front page.',
-      'On a coast, "no frost" is now "no frost read in this weather cell" where the cell is under 80% land.'
+      'On a coast, a cold figure from a weather cell under 80% land now says that it reads warm. It gives no hardiness zone, and "no frost" is "no frost read in this weather cell".',
+      'Comparisons with such a figure are still made, with the same warning after them.'
     ]
   },
   {

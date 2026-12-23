@@ -18,7 +18,7 @@
   import PageHead from '$lib/ui/PageHead.svelte';
   import { cultivationSheet, CARD_ORDER, tiedMonths, monthNames, extremesWhyTag } from '$core/sheet';
   import { lapseCause } from '$core/lapse';
-  import { frostWording } from '$core/extremes';
+  import { frostWording, isPartSea, readsWarm, seaWarning } from '$core/extremes';
   import { compare } from '$lib/ui/compare.svelte';
   import { pairHref, pairLine } from '$lib/browse/compare-pairs';
   import { onMount } from 'svelte';
@@ -97,11 +97,13 @@
   // monthly medians added (round sixty-three; REVIEW-TRIAGE-61), as the nights are.
   const rainKinds = $derived(new Set(cols.filter((c) => c.rainYr).map((c) => (c.rainYr!.cells ? 'cells' : 'months'))));
   const spread = (xs: Array<number | null>) => { const v = xs.filter((x): x is number => x != null); return v.length > 1 ? Math.max(...v) - Math.min(...v) : 0; };
+  const partSea = $derived(cols.some((c) => c.ex && isPartSea(c.land)));
   const differs = $derived({
-    cold: coldKinds.size === 1 && spread(cols.map(coldOf)) > 2,
+    // Round 376 (the reviewer's reply 92): a night read in a weather cell part sea reads too mild, so its rows are not marked.
+    cold: !partSea && coldKinds.size === 1 && spread(cols.map(coldOf)) > 2,
     // Round 374 (the reviewer's reply 85): only where the typical places' spans do not meet and the figures are over 2 °C apart.
-    'cold-typical': spansApart(pairCols.flatMap((p) => (p?.coldIsMean && p.coldTypical != null ? [{ meanC: p.coldTypical, a: p.alike }] : []))),
-    'cold-record': spread(pairCols.map((p) => p?.coldRecord ?? null)) > 2,
+    'cold-typical': !partSea && spansApart(pairCols.flatMap((p) => (p?.coldIsMean && p.coldTypical != null ? [{ meanC: p.coldTypical, a: p.alike }] : []))),
+    'cold-record': !partSea && spread(pairCols.map((p) => p?.coldRecord ?? null)) > 2,
     'warm-high': spread(cols.map((c) => c.hot?.v ?? null)) > 2,
     rain: (() => { const v = cols.map((c) => c.rainYr?.mm ?? null).filter((x): x is number => x != null); return v.length > 1 && rainKinds.size === 1 && Math.max(...v) > 1.25 * Math.min(...v) + 10; })(),
     light: spread(cols.map((c) => c.dli?.hi ?? null)) > 5
@@ -116,7 +118,7 @@
   const ruleYear = (c: C) => (c.rainYr?.cells && c.sheet.year && rain(c.sheet.year.annualMm, u) !== rain(c.rainYr.mm, u) ? `. The rain rule uses ${rain(c.sheet.year.annualMm, u)}, the twelve monthly medians added up; the two need not agree` : '');
   const oneTotal = (t: string) => t.replace(/^Habitat rain .+? in the median year, w/, 'W').replace(/\([^()]+ in the median year\)/, `(under the rule's ${ruleRain(120, u)})`);
   const working = (key: (typeof PAIR_ROWS)[number]['key'], c: C): string => {
-    if (key === 'cold-typical') { const l = c.ex?.lows, yl = l ? yearLowsOf(l) : null; return l && yl ? `the lowest night of each year, averaged over ${yl.n} years, ${l.from} to ${l.from + l.t.length - 1}, at a typical spot in the range` : ''; }
+    if (key === 'cold-typical') { const l = c.ex?.lows, yl = l ? yearLowsOf(l) : null; return l && yl ? `the lowest night of each year, averaged over ${yl.n} years, ${l.from} to ${l.from + l.t.length - 1}, at a typical spot in the range${isPartSea(c.land) ? `. ${seaWarning(c.land!).replace(/\.$/, '')}` : ''}` : ''; }
     if (key === 'cold-record') return c.ex ? `the lowest in ${c.ex.years} years, ${frostWording(c.ex, c.land)}` : '';
     if (key === 'warm-high') return c.hot ? `${c.hot.mo} at the habitat, the month's mean daily high` : '';
     if (key === 'light') return c.dli ? 'mol/m²/day, lowest to highest month, under the open sky (CHELSA shortwave)' : '';
@@ -271,7 +273,7 @@
       {@const works = cols.map((c) => ({ c, t: working(r.key, c) })).filter((x) => x.t)}
       <div class="row pairrow {r.cls}" class:differs={differs[r.key]} role="row">
         <div class="rowlab" role="rowheader"><span class="rl">{r.label}</span> <span class="tail"><span class="src">· {r.src}</span>{#if r.key === 'cold-typical' && pairCols.some((p) => spanOf(p?.alike))}<span class="kinds">under each figure, what its typical places read</span>{/if}{#if differs[r.key]}<span class="dif">differs</span>{:else if r.key === 'rain' && rainKinds.size > 1}<span class="kinds">figures of different kinds, not compared</span>{/if}{#if works.length}{' '}<details class="work"><summary class="hit">Working<span class="visually-hidden">: {r.label}</span></summary>{#each works as x (x.c.d.key)}<p><i>{x.c.d.name.scientific}</i>: {x.t}.</p>{/each}</details>{/if}</span></div>
-        {#each pairCols as p, i (cols[i].d.key)}{@const v = p ? r.cell(p, u) : null}<div class="cell fig" role="cell">{#if v}<b>{v}</b>{#if r.key === 'cold-typical' && p?.coldIsMean}{@const s = spanOf(p.alike)}<span class="alk">{s ? spanText(s, p.coldTypical, u) : cardLine(p.alike, u)}</span>{/if}{:else}<span class="muted small">{p ? r.none : climateWord(cols[i].d) || 'no figure'}</span>{/if}</div>{/each}
+        {#each pairCols as p, i (cols[i].d.key)}{@const v = p ? r.cell(p, u) : null}<div class="cell fig" role="cell">{#if v}<b>{v}</b>{#if r.key === 'cold-typical' && p?.coldIsMean}{@const s = spanOf(p.alike)}<span class="alk">{p.seaLand != null ? readsWarm(p.seaLand) : s ? spanText(s, p.coldTypical, u) : cardLine(p.alike, u)}</span>{/if}{:else}<span class="muted small">{p ? r.none : climateWord(cols[i].d) || 'no figure'}</span>{/if}</div>{/each}
       </div>
     {/each}
     <!-- "not used", not "set aside": what it means (round fifty-eight; the accessibility review). -->

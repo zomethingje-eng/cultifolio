@@ -144,6 +144,8 @@
           </ul>
           {#if h.more}<p class="more plain"><a href={h.more}>All {fmt(h.with ?? 0)} of Kew's words</a></p>{/if}
           {#if h.unplaced}<p class="note unplaced">{UNPLACED[h.key](h.unplaced)}: not counted here{h.choices.some((x) => x.on) ? ', and left out' : ''}.{#if h.key === 'cold' && nightHeld}{' '}<a href="#bv-filter-night">Use the coldest month's night instead</a>.{/if}</p>{/if}
+          <!-- Round 376 (the reviewer's reply 92). -->
+          {#if h.key === 'cold' && view.partSea}<p class="note" id="bv-part-sea">{fmt(view.partSea)} of these {view.partSea === 1 ? 'has its' : 'have their'} record low from a weather cell that is part sea, which reads warm.</p>{/if}
         {/if}
       </section>
     {/snippet}
