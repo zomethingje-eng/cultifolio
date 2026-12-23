@@ -14,6 +14,7 @@
  */
 import { droppedLabel, rankedWords, homTyped, mergedTyped, RANK_MARKERS, type Searchable } from '$core/search';
 import { words as nameWords } from '$core/postings';
+import { belowOwn } from '$core/shown-names';
 
 export interface SearchedAnswer {
   relaxed?: { query?: unknown; left?: unknown; retry?: unknown } | null;
@@ -202,6 +203,13 @@ export function limitSentence(wait: number | null | undefined): string {
 }
 
 /**
+ * What a row says of the older name it was found by. A name below the page's own species ("Rubia peregrina subsp.
+ * requienii") may be a part Kew accepts within it or a synonym, and a row holds no word on which, so it is said as what it
+ * is by its words alone, never as an older name (round 381; the reviewer's reply 91, 5). The page it opens says which.
+ */
+export const olderRowWords = (older: string, accepted: string): string => (belowOwn(older, accepted) ? `a name below this species: ${older}` : `older name: ${older}`);
+
+/**
  * Why a search listed a species whose name is not what was typed (round 370): the older name, GBIF's name, the merged
  * page or another author's name it was found by; empty where the name shown answers the words. The box's row and the
  * results page say it alike: the page listed Onoclea orientalis for "monstra" with nothing to say why.
@@ -210,7 +218,7 @@ export function foundBy(typed: string, h: Parameters<typeof homonymOf>[1] & { gn
   const merged = mergedOf(typed, h);
   if (merged) return mergedSentence(merged);
   const older = olderNameOf(typed, h);
-  if (older) return isGbifName(older, h) ? gbifNameWords(older) : `older name: ${older}`;
+  if (older) return isGbifName(older, h) ? gbifNameWords(older) : olderRowWords(older, h.name);
   const homonym = homonymOf(typed, h);
   return homonym ? `older name under another author: ${homonym.text}` : '';
 }

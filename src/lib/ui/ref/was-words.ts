@@ -19,6 +19,7 @@
  * The parts are text with the heading or GBIF's name in italics, so the page renders them without HTML.
  */
 import { canonicalSynonym, ranksClash } from '$core/names';
+import { ownTypicalPart, partKind, partOf } from '$core/shown-names';
 
 export type Part = { t: string; i?: true; /** a link to another page of the reference (round eighty-six) */ href?: string };
 
@@ -54,6 +55,8 @@ export type WasIn = {
   kewHolder?: { slug: string; name: string } | null;
   /** Whether a page holds it was not checked: the search file it is read from could not be read (round eighty-six, the final review's U5). */
   kewHolderUnchecked?: boolean;
+  /** Round 381: the parts Kew accepts within the species (the record's `infra`): one of them is no older name of it. */
+  parts?: { of: ReadonlyArray<{ name: string }> } | null;
 };
 
 /** Words alone: no case, no hybrid sign, no rank marker, one space. */
@@ -103,6 +106,11 @@ export function wasLine(w: WasIn): Part[] {
   const gbifName = w.gbifName && plainWords(w.gbifName) !== plainWords(w.heading) ? w.gbifName : null;
   // The name GBIF's backbone files the key under: its own where Kew's heads the page, else the heading (GBIF's).
   const G: Part = gbifName ? { t: gbifName, i: true } : H;
+  // Round 381 (the reviewer's reply 91, 5): a part of the species is said as that, by Kew's hierarchy, never as an older
+  // name of it: "Rubia peregrina subsp. requienii is an older name of this species in GBIF's backbone".
+  const part = partOf(w.was, w.parts);
+  if (part && !ranksClash(part.name, w.was)) return [{ t: `is a ${partKind(part.name)} of this species: Kew's World Checklist accepts it within ` }, H, { t: '. The reference files species, so the name is shown here.' }];
+  if (ownTypicalPart(w.was, w.heading)) return [{ t: "repeats the species' own name, and stands for the typical part of " }, H, { t: '. The reference files species, so the name is shown here.' }];
   // A name Kew's file places in another plant: GBIF's filing, then Kew's placement (round eighty-six; review-c C1:
   // "Echinopsis chalaensis … Kew's World Checklist accepts the species as Echinopsis macrogona" left out that Kew accepts
   // E. chalaensis apart).

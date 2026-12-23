@@ -8,7 +8,7 @@
   import { leadQ80 } from '$dossier/img-wanted';
   import FromGrowers from '$lib/growers/FromGrowers.svelte';
   import { settingWords } from '$lib/growers/card';
-  import { ownSynonyms, isAutonymName } from '$core/shown-names';
+  import { ownSynonyms, isAutonymName, namesAndParts, partShort, partsShown } from '$core/shown-names';
   import Fold from '$lib/ui/ref/Fold.svelte';
   import YearStrip from '$lib/ui/ref/YearStrip.svelte';
   import { closedLines, indexFacts } from '$lib/ui/ref/closed-lines';
@@ -196,12 +196,15 @@
   const viaNote = $derived(rangeNote(d.distribution as never, d.name));
   const viaKind = $derived((d.distribution as { via?: { kind?: string } }).via?.kind ?? null);
   /** The `?was=` line's words, by whose record holds the name (round eighty-five; `was-words.ts`). */
-  const wasParts = $derived(data.was ? wasLine({ was: data.was, heading: d.name.scientific, gbifName: d.name.gbif?.scientific ?? null, viaKind, gbifSynonyms: d.name.synonyms.map(canonicalSynonym).filter((x): x is string => !!x), kewSynonyms: d.name.kew?.synonyms ?? null, variety: !!data.wasVariety, ofOlder: !!data.wasOfOlder, below: !!data.wasBelow, gbifless, kewElsewhere: d.name.kew?.elsewhere ?? null, kewAcceptedElsewhere: d.name.kew?.acceptedElsewhere ?? null, kewHolder: data.wasKew?.holder ?? null, kewHolderUnchecked: !!data.wasKew?.unchecked }) : []);
+  const wasParts = $derived(data.was ? wasLine({ was: data.was, heading: d.name.scientific, gbifName: d.name.gbif?.scientific ?? null, viaKind, gbifSynonyms: d.name.synonyms.map(canonicalSynonym).filter((x): x is string => !!x), kewSynonyms: d.name.kew?.synonyms ?? null, variety: !!data.wasVariety, ofOlder: !!data.wasOfOlder, below: !!data.wasBelow, gbifless, kewElsewhere: d.name.kew?.elsewhere ?? null, kewAcceptedElsewhere: d.name.kew?.acceptedElsewhere ?? null, kewHolder: data.wasKew?.holder ?? null, kewHolderUnchecked: !!data.wasKew?.unchecked, parts: d.infra }) : []);
   /** GBIF's own name, on a page Kew's name heads: said as GBIF's accepted name, not listed as a GBIF synonym (W1). */
   const gbifOwn = $derived(gbifNameLine(d.name.scientific, d.name.gbif, viaKind));
   // GBIF's accepted name for the key, on a page Kew's name heads, is said on its own line, not among GBIF's synonyms (W1).
   // Kew's synonyms first, and no slip of the accepted name among the two shown first (round 176; finding 67.10: `alsoCalledOrder`).
-  const synonyms = $derived(alsoCalledOrder(gbifOwn && d.name.gbif ? older.older.filter((x) => plainWords(x) !== plainWords(d.name.gbif!.scientific)) : older.older, d.name.scientific, d.name.kew?.synonyms ?? []));
+  // Round 381: none of them a part of the species, by Kew's hierarchy; its parts are said on their own line (`namesAndParts`).
+  const ownParts = $derived(namesAndParts(gbifOwn && d.name.gbif ? older.older.filter((x) => plainWords(x) !== plainWords(d.name.gbif!.scientific)) : older.older, d.name.scientific, d.infra));
+  const synonyms = $derived(alsoCalledOrder(ownParts.names, d.name.scientific, d.name.kew?.synonyms ?? []));
+  const includes = $derived(partsShown(d.infra, d.name.scientific));
   /*
    * The head says what only this page has: with a climate, the title names it and the description is the page's own
    * figures with their sources; without one, the name alone and a line naming only what the page holds. Never the
@@ -1019,6 +1022,8 @@
       {#if identity || zoneChip}<div class="idrow">{@html identity ?? ''}{#if zoneChip}{#if identity}{' · '}{/if}<span class="chip-usda"><Term k="usda">{zoneChip.label}</Term> <a href={zoneChip.href} title={zoneChip.words}>{zoneChip.value}{#if zoneChip.words}<span class="vh">{zoneChip.words.startsWith(zoneChip.value) ? zoneChip.words.slice(zoneChip.value.length) : `: ${zoneChip.words}`}</span>{/if}</a></span>{/if}</div>{/if}
       <!-- Its other names, as the record holds them; the whole list under Names and registers (round eighty-seven). -->
       {#if (gbifOwn && d.name.gbif) || synonyms.length}<p class="also">Also called {#if gbifOwn && d.name.gbif}<i class="sciname">{d.name.gbif.scientific}</i> (GBIF's name){#if synonyms.length}{', '}{/if}{/if}{#each synonyms.slice(0, 2) as n, i (n)}{i ? ', ' : ''}<i class="sciname">{n}</i>{/each}{#if synonyms.length > 2}, and <a href="#s-registers">{synonyms.length - 2} more</a>{/if}.</p>{/if}
+      <!-- Round 381: the parts Kew accepts within the species, never among its other names; all of them under Names and registers. -->
+      {#if includes.shown.length}<p class="also" id="includes">Includes {#each includes.shown as n, i (n)}{i ? (i === includes.shown.length - 1 && !includes.more ? ' and ' : ', ') : ''}<i class="sciname">{n}</i>{/each}{#if includes.more}, and <a href="#s-registers">{includes.more} more</a>{/if}.</p>{/if}
       <!-- Round 115 (SPECIES 18 b): the page's classes as chips, each only where the page holds it (never "none"). Köppen
            leaves a phone's first screen (round 156); it stays in "Climate class and the Walter–Lieth diagram". -->
       {#if chipList.length}<p class="chips">{#each chipList as c (c.k)}<span class="chip chip-{c.k}">{#if c.term}<Term k={c.term}>{c.label}</Term>{:else}{c.label}{/if} <a href={c.href}>{c.value}</a></span>{/each}</p>{/if}
@@ -1595,6 +1600,13 @@
   {/if}
   {#if synonyms.length}
     <p class="small muted names"><b>Also known as</b> {synonyms.slice(0, 5).join('; ')}{synonyms.length > 5 ? ` and ${synonyms.length - 5} more` : ''}{synonyms.slice(0, 5).join('; ').endsWith('.') && synonyms.length <= 5 ? '' : '.'} <span class="faint">({gbifless ? 'WCVP, RBG Kew' : 'GBIF Backbone'})</span></p>
+  {/if}
+  <!-- Round 381: the species' parts by Kew's hierarchy, and GBIF's name for its typical part where Kew accepts none. -->
+  {#if d.infra?.of.length}
+    <p class="small muted names" id="kew-parts"><b>Includes</b> {#each d.infra.of as x, i (x.row)}<span class="foldrest" hidden={i >= FOLD_AT && !listsOpen.parts}>{i ? '; ' : ''}{partShort(x.name, d.name.scientific)}</span>{/each}{@render more('parts', d.infra.of.length)} <span class="faint">(WCVP, RBG Kew{d.infra.file ? `, file of ${d.infra.file}` : ''})</span></p>
+  {/if}
+  {#if ownParts.typical.length}
+    <p class="small muted names" id="typical-part"><b>Typical part</b> {ownParts.typical.join('; ')}: the species' own name repeated, not another name for it <span class="faint">(GBIF Backbone)</span></p>
   {/if}
   <!-- WFO's reading of the name, beside Kew's (round eighty-seven, stage 2; the sources agent), after "Also known as". -->
   <div class="srclines"><NameAgreement agreement={d.nameAgreement} /></div>

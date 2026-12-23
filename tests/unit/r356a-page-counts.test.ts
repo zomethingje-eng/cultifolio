@@ -55,12 +55,13 @@ const FILE = [H,
 describe('2. the subspecies and varieties Kew accepts', () => {
   const lines = async function* () { yield* FILE; };
   const store = (pages: Record<string, object>) => { const m = new Map(Object.entries(pages)); return { m, files: () => [...m.keys()], read: (f: string) => structuredClone(m.get(f)), write: (f: string, d: unknown) => { m.set(f, d as object); } }; };
-  it('Kew\'s own rows under the entry, accepted, subsp. and var. only; a second run changes nothing; a dropped list goes', async () => {
+  // Round 381 (the reviewer's reply 91, 5): forms too. A part left out here was shown among the species' other names.
+  it('Kew\'s own rows under the entry, accepted, of every rank below species; a second run changes nothing; a dropped list goes', async () => {
     const s = store({ 'k10.json': { key: 'k10', name: { scientific: 'Aloe b' } }, 'k20.json': { key: 'k20', name: { scientific: 'Aloe e' } } });
     const c = await fillKewPublished(s as never, lines, () => undefined, '2026-06-04');
-    expect((s.m.get('k10.json') as { infra: unknown }).infra).toEqual({ file: '2026-06-04', of: [{ row: '11', name: 'Aloe b subsp. b' }, { row: '13', name: 'Aloe b var. z', authors: 'L.', area: 'Cape Prov.' }] });
+    expect((s.m.get('k10.json') as { infra: unknown }).infra).toEqual({ file: '2026-06-04', of: [{ row: '14', name: 'Aloe b f. alba' }, { row: '11', name: 'Aloe b subsp. b' }, { row: '13', name: 'Aloe b var. z', authors: 'L.', area: 'Cape Prov.' }] });
     expect((s.m.get('k20.json') as { infra?: unknown }).infra).toBeUndefined();
-    expect(kewPublishedLine(c, '2026-06-04')).toContain('1 pages list 2 subspecies and varieties Kew accepts');
+    expect(kewPublishedLine(c, '2026-06-04')).toContain('1 pages list 3 names below species Kew accepts');
     expect((await fillKewPublished(s as never, lines, () => undefined, '2026-06-04')).changed).toBe(0);
     await fillKewPublished(s as never, async function* () { yield* FILE.slice(0, 2); }, () => undefined, '2026-06-04');
     expect('infra' in s.m.get('k10.json')!).toBe(false);

@@ -14,7 +14,7 @@
  *     (homonyms), the accepted one is the parent, as a formula on an entry Kew accepts names its parents as Kew does, and
  *     the page says how many other names the words carry (`others`).
  *
- *   - the subspecies and varieties Kew accepts under the entry (round 356; `infra`), by Kew's own parent id.
+ *   - the subspecies, varieties and forms Kew accepts under the entry (round 356; `infra`), by Kew's own parent id.
  *
  * The step streams Kew's file (twice, or three times where a parent's row is a synonym), with `lines` giving its lines
  * each time; it holds only the rows it needs. The walk runs it after deriving the pages (`--walk … --bulk bulk`), and
@@ -119,8 +119,9 @@ export async function fillKewPublished(store: DossierStore, lines: Lines, pageOf
   c.entries = want.size;
   const rows = new Map<string, KewRowLite>();
   // Round 356: in the same reading, the subspecies and varieties Kew accepts under each entry (rule 3: Kew's own parent id).
+  // Round 381: and the forms, subvarieties and hybrid subspecies it accepts there, so none is shown as another name.
   const infra = new Map<string, NonNullable<Infra>['of']>();
-  const isInfra = (parent: string, status: string, rank: string) => status === 'Accepted' && (rank === 'subsp.' || rank === 'var.') && want.has(parent);
+  const isInfra = (parent: string, status: string, rank: string) => status === 'Accepted' && rank.trim() !== '' && want.has(parent);
   await scan(lines, (id, _name, m) => want.has(id) || isInfra(m.parent, m.status, m.rank), (r) => {
     if (want.has(r.plant_name_id)) rows.set(r.plant_name_id, lite(r));
     const parent = r.parent_plant_name_id ?? '';
@@ -165,5 +166,5 @@ export async function fillKewPublished(store: DossierStore, lines: Lines, pageOf
 
 /** The step's last line (rule 6). */
 export function kewPublishedLine(c: KewPublishedCounts, file: string | undefined): string {
-  return `  Kew's file of ${file ?? 'a day not known'}: ${c.read} pages read, ${c.entries} Kew entries; ${c.published} pages say where their name was published; ${c.hybrids} hybrids list ${c.parents} parents as Kew states them: ${c.linked} linked to their pages here, ${c.unlinked} Kew entries with no page here, ${c.unmatched} not matched (said why); ${c.infraPages} pages list ${c.infra} subspecies and varieties Kew accepts; ${c.changed} pages written${c.lines.length ? `:\n${c.lines.slice(0, 100).map((l) => `    ${l}`).join('\n')}${c.lines.length > 100 ? `\n    … ${c.lines.length - 100} more` : ''}` : '.'}`;
+  return `  Kew's file of ${file ?? 'a day not known'}: ${c.read} pages read, ${c.entries} Kew entries; ${c.published} pages say where their name was published; ${c.hybrids} hybrids list ${c.parents} parents as Kew states them: ${c.linked} linked to their pages here, ${c.unlinked} Kew entries with no page here, ${c.unmatched} not matched (said why); ${c.infraPages} pages list ${c.infra} names below species Kew accepts; ${c.changed} pages written${c.lines.length ? `:\n${c.lines.slice(0, 100).map((l) => `    ${l}`).join('\n')}${c.lines.length > 100 ? `\n    … ${c.lines.length - 100} more` : ''}` : '.'}`;
 }
