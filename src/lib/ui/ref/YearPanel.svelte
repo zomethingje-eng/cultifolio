@@ -139,7 +139,7 @@
   $effect(() => {
     if (opened || !collection.ready) return;
     opened = true;
-    const o = openingView(growing.map((a) => { const sp = plantSpace(a); return { space: sp ? { kind: viewOf(sp) === 'lights' ? 'shelf' : (sp.kinds.find((k) => k === 'garden' || k === 'outdoor' || k === 'greenhouse' || k === 'coldframe' || k === 'windowsill') ?? sp.kinds.find((k) => k) ?? null), lampHours: viewOf(sp) === 'lights' ? lampOf(sp) : null } : null, latest: collection.events(a.id)[0]?.d ?? a.acquired ?? '' }; }), readSetting('cultifolio.lensView', 'device'));
+    const o = openingView(growing.map((a) => { const sp = plantSpace(a); return { space: sp ? { kind: viewOf(sp) === 'lights' ? 'shelf' : (sp.kinds.find((k) => k === 'garden' || k === 'outdoor' || k === 'greenhouse' || k === 'coldframe' || k === 'windowsill') ?? sp.kinds.find((k) => k) ?? null), lampHours: viewOf(sp) === 'lights' ? lampOf(sp) : null } : null, latest: collection.events(a.id)[0]?.d ?? a.acquired ?? collection.madeOn('accession', a.id) ?? '' }; }), readSetting('cultifolio.lensView', 'device'));
     if (o.view === 'outdoors' && !siteStore.current && o.from === 'last') return;
     lens = o.view;
     if (o.from === 'plant') { const sp = plantSpace(growing[o.index]); if (sp) spaceId = sp.l.id; }

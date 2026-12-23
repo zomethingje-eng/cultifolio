@@ -357,7 +357,7 @@
 <h2 class="sec" id="numbering">Numbering</h2>
 <div class="cult">
   <div class="body">
-    <p class="small" style="margin: 0 0 10px">How new plants are numbered; a number is never reused, and numbers already given are kept. With the year scheme the year is the plant's acquisition year (a plant acquired on 31 December and filed on 2 January is a 2026 plant), and a batch's is the year it was started.</p>
+    <p class="small" style="margin: 0 0 10px">How new plants are numbered; a number is never reused, and numbers already given are kept. With the year scheme a plant's year is the year acquired, or the year added where that is not known (a plant acquired on 31 December 2026 and filed on 2 January is a 2026 plant), and a batch's is the year it was started.</p>
     <!-- Year needs nothing typed, so the tap is the save; Prefix waits for its letters and Save (round forty-nine, 3). The one toggle group (round fifty-eight; the accessibility review). -->
     <!-- Waits for the collection, whose scheme it shows: a choice made before it opened was overwritten by it (round sixty; the harness review, 12). -->
     <ToggleGroup label="Numbering scheme" disabled={!collection.ready} options={[{ value: 'year', label: 'Year: 2026-0001' }, { value: 'prefix', label: 'Prefix: ABC-0001' }]} bind:value={mode} onchange={(v) => { touched.mode = true; if (v === 'year' && collection.ready) void saveScheme(); }} />

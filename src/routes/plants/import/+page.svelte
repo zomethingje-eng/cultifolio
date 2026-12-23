@@ -215,7 +215,7 @@
     const before = again ? new Map(rows.map((r) => [r.key, r])) : null;
     let next: ImportRow[];
     if (mode === 'paste') {
-      pasteMsg = acquired && acquired > localDate() ? `${acquired} is in the future; the number is minted for the acquisition year, for good.` : acquired && acquired < '1900-01-01' ? `${acquired} is before 1900.` : '';
+      pasteMsg = acquired && acquired > localDate() ? `${acquired} is in the future; the number is minted for the year acquired, for good.` : acquired && acquired < '1900-01-01' ? `${acquired} is before 1900.` : '';
       if (pasteMsg) return;
       // The place picker is read now, as the rows are: a new place named in it and not yet added is made first, so the rows
       // get it (round sixty-seven; triage-66 R12, the self-review's E13). One that cannot be made says why in the picker.
@@ -519,7 +519,7 @@
     </label>
     <p class="hint full">The same for every line:</p>
     <div class="full"><span class="lab">Space</span><LocationPicker bind:value={placeId} id="imp-loc" label="Space" /></div>
-    <label><span class="lab">Date acquired</span><input id="imp-date" type="date" bind:value={acquired} /><span class="hint">Blank: not stated; numbers take this year.</span></label>
+    <label><span class="lab">Date acquired</span><input id="imp-date" type="date" bind:value={acquired} /><span class="hint">Blank: not recorded. A number's year is the year acquired, or the year added where that is not known.</span></label>
     <label><span class="lab">From</span><input id="imp-from" type="text" bind:value={source} placeholder="a nursery, a club sale, a friend" /></label>
     {#if pasteMsg}<p class="bad full" role="alert">{pasteMsg}</p>{/if}
     <div class="full acts"><button class="btn pri" type="button" id="imp-check" onclick={() => review()} aria-disabled={!text.trim() || checking || !collection.ready} aria-describedby={!collection.ready ? 'imp-check-why' : undefined}>{checking ? 'Checking names…' : 'Check names'}</button>{#if !collection.ready}<span class="small muted" id="imp-check-why">Waiting for your collection to open, so each line can be compared with the plants already here.</span>{/if}</div>

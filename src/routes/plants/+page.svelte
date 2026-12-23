@@ -671,7 +671,7 @@
         {#if !place}<tr class="grp"><th scope="rowgroup" colspan={4 + shownCols.length}><span>{g.name}</span> <span class="muted small">{(g.all ?? g.plants).length}</span> <button class="linkish small" type="button" onclick={() => waterGroup(g)} aria-disabled={!!wateringGroup}>Watered</button></th></tr>{/if}
         {#each g.plants as a (a.id)}
           {@const w = sinceWater(a.id)}
-          <tr><td class="mono"><a href={plantHref(a)}>{accNo(a)}</a></td><td><PlantName plant={a} /></td><td class="small">{a.acquired ?? ''}{a.sourceFrom ? ` · ${a.sourceFrom}` : ''}</td><td class="num" class:due={collection.isDue(a)}>{a.status !== 'growing' ? '' : w == null ? '–' : `${w} d`}</td>{#each shownCols as c (c)}{@const v = colValue(c, a, tableCtx)}<td class="small" class:num={typeof v === 'number'} data-col={c}>{v ?? ''}</td>{/each}</tr>
+          <tr><td class="mono"><a href={plantHref(a)}>{accNo(a)}</a></td><td><PlantName plant={a} /></td><td class="small">{a.acquired ?? 'day not recorded'}{a.sourceFrom ? ` · ${a.sourceFrom}` : ''}</td><td class="num" class:due={collection.isDue(a)}>{a.status !== 'growing' ? '' : w == null ? '–' : `${w} d`}</td>{#each shownCols as c (c)}{@const v = colValue(c, a, tableCtx)}<td class="small" class:num={typeof v === 'number'} data-col={c}>{v ?? ''}</td>{/each}</tr>
         {/each}
       </tbody>
     {/each}

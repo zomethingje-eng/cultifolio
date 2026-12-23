@@ -89,6 +89,7 @@ async function plant(p: Page, name: string, opts: { place?: string | null; price
   if (opts.price != null) {
     if (!(await p.locator('#f-price').isVisible())) await p.locator('details.moredetails > summary').click();
     await p.fill('#f-price', opts.price);
+    await p.click('#f-today'); // bought today, said since round 380: a plant whose day is not recorded is in no year's spending
   }
   await addPlant(p);
   return p.url().split('/').pop()!;

@@ -879,6 +879,8 @@
     const acq = events.find((e) => e.t === 'acquire');
     const newDate = f.acquired || null, newNote = f.sourceFrom.trim() ? `from ${f.sourceFrom.trim()}` : null;
     const also = acq && newDate && (acq.d !== newDate || (acq.note ?? null) !== newNote) ? [{ kind: 'event' as const, id: acq.id, fields: { d: newDate, note: newNote } }] : [];
+    // A plant filed with no day acquired has no such line: it is written when the day is given (round 380, since a new plant's day starts empty).
+    if (!acq && !a.acquired && newDate) lines.push({ acc: id, d: newDate, t: 'acquire', note: newNote });
     // A page the add form found for the old name is not the new name's (round eighty-five; `olderOf`).
     const all: Record<string, unknown> = { taxonName, taxonKey, ...(taxonName !== a.taxonName && olderNamed ? { olderOf: olderNamed } : taxonName !== a.taxonName && a.olderOf ? { olderOf: null } : {}), ...(taxonName !== a.taxonName && a.olderKind != null ? { olderKind: null } : {}), ...(taxonName !== a.taxonName && a.olderKindOf != null ? { olderKindOf: null } : {}), cultivar: f.cultivar.trim() || null, nameKind: nameKindOut, parentage, nameAsReceived: f.nameAsReceived.trim() || (oldFull !== newFull && !a.nameAsReceived ? oldFull : null), fieldNumber: f.fieldNumber.trim() || null, provenance: provenanceOut, acquired: f.acquired || null, sourceFrom: f.sourceFrom.trim() || null, sourceForm: f.sourceForm.trim() || null, price: f.price.trim() || null, waterDays: wd == null ? null : Math.round(wd), locationId: f.locationId ?? null,
       // Round eighty-seven (t1): identity and provenance. A code this version does not know, left as it opened, is not written.
@@ -1242,7 +1244,7 @@
   <p class="muted" id="number-chooser-why">{choices.length} plants have the number {param}: two devices gave it out while offline, or a file was merged in. Open the one you mean; its page offers to renumber it.</p>
   <ul class="chooser" id="number-chooser">
     {#each choices as c (c.id)}
-      <li><a class="azrow accrow" href="/plants/{encodeURIComponent(c.id)}"><span class="txt"><span class="nm"><span class="accno lead">{accNo(c)}</span>{' '}<PlantName plant={c} /></span><span class="fam">{c.locationId && collection.placeOf(c.locationId) ? collection.locationName(c.locationId) : 'no space'} · added {c.acquired ?? collection.madeOn('accession', c.id) ?? 'on a day not recorded'}{c.status !== 'growing' ? ` · ${c.status}` : ''}</span></span></a></li>
+      <li><a class="azrow accrow" href="/plants/{encodeURIComponent(c.id)}"><span class="txt"><span class="nm"><span class="accno lead">{accNo(c)}</span>{' '}<PlantName plant={c} /></span><span class="fam">{c.locationId && collection.placeOf(c.locationId) ? collection.locationName(c.locationId) : 'no space'} · {c.acquired ? `acquired ${c.acquired}` : `added ${collection.madeOn('accession', c.id) ?? 'on a day not recorded'}`}{c.status !== 'growing' ? ` · ${c.status}` : ''}</span></span></a></li>
     {/each}
   </ul>
 {:else if !a}
@@ -1618,7 +1620,7 @@
        line is written from this page (`linesSeen`). -->
   <details class="hab fold1 logfold" id="log" bind:open={logFold}>
   <summary class="secrule"><h2>Log</h2><div class="line"></div><span class="n">{plural(timeline.length, 'entry', 'entries')}</span>{#if timeline[0]}{@const t0 = timeline[0]}<span class="nl" id="log-latest">{' · '}{t0.k === 'e' ? (t0.e.t === 'audit' && t0.e.note === 'not seen' ? 'not seen at a stock check' : (EVENT_LABEL[t0.e.t] ?? t0.e.t).toLowerCase()) : 'photographed'} {t0.d}</span>{/if}</summary>
-  {#if !events.length}
+  {#if !timeline.length}<!-- a photograph is a line too: with no day acquired it can be the only one (round 380) -->
     <p class="empty">Nothing recorded yet; each button above adds a line here.</p>
   {:else}
     <div class="tl">

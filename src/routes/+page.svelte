@@ -842,7 +842,7 @@
   const myPreview = $derived.by(() => {
     if (!hasMine || !collection?.ready) return null;
     const where = new Map(collection.locations.map((l) => [l.id, l.name]));
-    const plants = collection.accessions.filter((a) => a.status === 'growing').map((a) => ({ no: accNo(a), name: a.taxonName, space: a.locationId ? (where.get(a.locationId) ?? null) : null, acquired: a.acquired ?? null }));
+    const plants = collection.accessions.filter((a) => a.status === 'growing').map((a) => ({ no: accNo(a), name: a.taxonName, space: a.locationId ? (where.get(a.locationId) ?? null) : null, acquired: a.acquired ?? collection.madeOn('accession', a.id) ?? null })); // the order alone is read from it: a plant with no day acquired stands by the day it was added (round 380)
     const batches = collection.sowings.filter((b) => b.status === 'active').map((b) => ({ no: b.no ?? b.id, name: b.taxonName, sown: b.count, up: collection.sowingStats(b.id).germinated }));
     return previewOf(plants, collection.locations.length, batches);
   });

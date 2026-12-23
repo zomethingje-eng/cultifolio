@@ -479,8 +479,8 @@ test('backup: export a zip, wipe the device, restore it, and the collection is i
   // restore by merge into the empty device
   await page.goto('/backup'); await ready(page);
   await page.locator('#bk-file').setInputFiles(path!);
-  await expect(page.locator('.preview')).toContainText('1 plant · 2 log entries · 1 space · 0 batches · 1 photo');
-  await expect(page.locator('#bk-preview')).toContainText('1 plant, 1 space, 2 log entries and 1 photo will be added. Nothing here is removed.');
+  await expect(page.locator('.preview')).toContainText('1 plant · 1 log entry · 1 space · 0 batches · 1 photo'); // two until round 380: no acquired line where no day was given
+  await expect(page.locator('#bk-preview')).toContainText('1 plant, 1 space, 1 log entry and 1 photo will be added. Nothing here is removed.');
   await page.click('#bk-merge');
   await expect(page.locator('#bk-done')).toContainText('1 photo');
   await expect(page.locator('#bk-done')).toContainText(/This device had no location( or preferences)? of its own, so the file's (was|were) applied/);
@@ -718,7 +718,7 @@ test('sync: two devices share one encrypted vault; changes and photos cross both
   await a.goto(`/plants/${acc}`); await ready(a);
   await openRow(a, 'log'); // round 274b: the Log, a row closed when the page opens
   await expect(a.locator('.tlrow', { hasText: 'from device B' })).toBeVisible();
-  await expect(a.locator('.tl .tlrow')).toHaveCount(4); // acquired, watered, photographed, fed
+  await expect(a.locator('.tl .tlrow')).toHaveCount(3); // watered, photographed, fed; no acquired line since round 380 (the reviewer's reply 91): the day starts empty
 
   // Concurrent edit of the same field: both change the notes offline; the later one wins on both.
   await openFold(a, 'plant-notes'); // round 136: the section is folded to one line
