@@ -146,7 +146,7 @@ describe('r196a 5: the desk said as it is', () => {
       expect(raw(f), f).toContain('<DeskOpen />');
       expect(raw(f), f).not.toMatch(/once the editor's desk is open|once the editor has opened posting|Once the editor's desk is open/);
     }
-    expect(raw('src/lib/ui/DeskOpen.svelte')).toContain("import { postingOpen } from '$lib/growers/client';");
+    expect(raw('src/lib/ui/DeskOpen.svelte')).toContain("import('$lib/growers/client').then((c) => c.postingOpen())"); // on demand since round 383: the client's key code is not in the first download
   });
   it('/about/how names the section by its heading', () => {
     expect(raw(HOW)).not.toContain('The Climate section further down');
