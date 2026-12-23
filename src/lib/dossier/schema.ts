@@ -334,6 +334,8 @@ export const Climate = v.variant('status', [
     hemispheres: v.optional(v.object({ north: v.number(), south: v.number(), used: v.picklist(['north', 'south']), equatorial: v.optional(v.number()) })),
     /** How much of the typical cell's NASA POWER cell (0.5°) is land, by sampling the climate grid: a figure read at a cell that is mostly sea is said to be (round thirty-one, 2). */
     landFraction: v.optional(v.number()),
+    /** Set only on the copy served (round 376, `read-in-part.ts`): too many records at GBIF to read them all, some regions read far more than others. */
+    readInPart: v.optional(v.literal(true)),
     /**
      * Round 137 (SPECIES 24): across the cells read, the elevation (ETOPO 2022, each cell's land mean) and, where the grid
      * holds them, CHELSA V2.1's snow cover days and frost change frequency a year: the 10th, 50th and 90th percentile and

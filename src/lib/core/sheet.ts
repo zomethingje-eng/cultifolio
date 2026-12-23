@@ -48,6 +48,8 @@ export interface SheetInput {
    * asked, so it was not checked, and says why.
    */
   climateStatus?: 'ok' | 'pending' | 'refused' | 'none' | 'unchecked';
+  /** How much of the weather cell the cold is read at is land (round 376: `frostWording`). */
+  landFraction?: number | null;
   /** 10th and 90th percentile of the per-cell annual rain totals, when the dossier carries them. */
   annualP10?: number | null;
   annualP90?: number | null;
@@ -423,7 +425,7 @@ export function cultivationSheet(input: SheetInput): { rows: Row[]; arch: ArchGu
     const hotI = m.reduce((b, x, j) => (x.tmax > m[b].tmax ? j : b), 0);
     const bits: string[] = [];
     if (ex) {
-      const frost = frostWording(ex);
+      const frost = frostWording(ex, input.landFraction);
       bits.push(`Coldest: the 1st-percentile night over ${ex.years} years at a typical spot in the range is ${T1(ex.minP01)}, the absolute minimum ${T1(ex.minAbs)}, ${frost} (NASA POWER daily minima). Warmest: the 99th-percentile day is ${T1(ex.maxP99)}.`);
     }
     const spread10 = p10 && p90 ? ` (across the grid cells of the range ${T1(p10[coldI].tmin)} to ${T1(p90[coldI].tmin)})` : '';

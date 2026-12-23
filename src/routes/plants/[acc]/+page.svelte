@@ -450,7 +450,7 @@
     const ex = c.extremes ?? null;
     const exStatus = c.extremesStatus ?? null;
     const coldI = m.reduce((b, x, j) => (x.tmin < m[b].tmin ? j : b), 0);
-    const sheet = cultivationSheet({ scientific: dossier.name.scientific, family: dossier.name.family, months: m, p10: c.p10, p90: c.p90, extremes: ex, extremesStatus: exStatus, extremesLapse: c.extremesLapse ?? null, lat: dossier.habitatLat ?? c.at.lat, units: u });
+    const sheet = cultivationSheet({ scientific: dossier.name.scientific, family: dossier.name.family, months: m, p10: c.p10, p90: c.p90, extremes: ex, extremesStatus: exStatus, extremesLapse: c.extremesLapse ?? null, landFraction: c.landFraction ?? null, lat: dossier.habitatLat ?? c.at.lat, units: u });
     return {
       dli: dlis.length ? { lo: Math.min(...dlis), hi: Math.max(...dlis), lo10: dli10.length ? Math.min(...dli10) : null, hi90: dli90.length ? Math.max(...dli90) : null } : null,
       night: { v: m[coldI].tmin, mo: coldI + 1, at: monthNames(tiedMonths(m.map((x) => x.tmin), false, (v) => temp(v, u, 1))), lo: c.p10[coldI].tmin, hi: c.p90[coldI].tmin }, // a tie names every month (round sixty-one; visitor 5)

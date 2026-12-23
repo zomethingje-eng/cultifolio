@@ -107,7 +107,7 @@ describe('round 375: every place of a CITES Appendix I or II species, rounded wh
     expect(d.photos[0].place).toBe(photo.place);
     expect(asServed({ ...d, photos: [rest] }).photos[0]).toBe(rest);
     expect(bundle(d).files['species/copiapoa-cinerea.json']).not.toContain('a street');
-    expect(readFileSync('src/lib/server/dossiers.ts', 'utf8').match(/asServed\(/g)).toHaveLength(3);
+    expect(readFileSync('src/lib/server/dossiers.ts', 'utf8').match(/[^a-zA-Z]served\(/g)).toHaveLength(3);
     expect(readFileSync('src/lib/server/dossiers.ts', 'utf8')).not.toContain('withRoundedPoints');
   });
   it('no figure moves, and a page not listed keeps its places', () => {

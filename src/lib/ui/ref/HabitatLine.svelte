@@ -248,7 +248,7 @@
             {#if six.cold.floor != null}<p><b>{t1(six.cold.floor)}</b>: the <Term k="coldFloor" />, 1 night in 100 is colder at a typical spot.</p>{/if}
             {#if six.cold.floor != null && six.cold.coolest.p10 != null && six.cold.coolest.p90 != null && six.cold.coolest.p90 - six.cold.coolest.p10 > WIDE_SPAN_C}<p id="cold-wide">Across the range the coldest month's nights span {tRange(six.cold.coolest.p10, six.cold.coolest.p90)}: one spot cannot stand for it.</p>{/if}
             {#if six.cold.floor != null && tRange(six.cold.coolest.p10, six.cold.coolest.p90)}<p>The coolest month's nights, {tRange(six.cold.coolest.p10, six.cold.coolest.p90)} across the range.</p>{/if}
-            {#if six.cold.lows}<p>Yearly lows {tRange(six.cold.lows.min, six.cold.lows.max)}{extremes?.frostDaysPerYear != null && extremes.years != null ? `, ${frostWording({ frostDaysPerYear: extremes.frostDaysPerYear, frostNights: extremes.frostNights, years: extremes.years })}` : ''}.</p>{/if}
+            {#if six.cold.lows}<p>Yearly lows {tRange(six.cold.lows.min, six.cold.lows.max)}{extremes?.frostDaysPerYear != null && extremes.years != null ? `, ${frostWording({ frostDaysPerYear: extremes.frostDaysPerYear, frostNights: extremes.frostNights, years: extremes.years }, landFraction)}` : ''}.</p>{/if}
             <p class="psrc">{#if six.cold.floor != null}{srcWords(src?.extremes ?? 'NASA POWER')}{read(src?.extremesDay)}{:else}{srcWords(src?.normals ?? 'CHELSA V2.1')}{read(src?.climateDay)}{/if}</p>
             <p><a href={six.cold.floor != null ? coldHref : href} class="hit">{six.cold.floor != null ? 'How cold it gets' : 'The year at the habitat'} ›</a></p>
           </div>

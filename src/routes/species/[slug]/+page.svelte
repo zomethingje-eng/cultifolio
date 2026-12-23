@@ -1,6 +1,6 @@
 <script lang="ts">
   import { alikeOf, chosenOf } from '$climate/kept-spot';
-  import { chosenWords } from '$lib/ui/ref/sourcing';
+  import { chosenWords, IN_PART } from '$lib/ui/ref/sourcing';
   import { imgUrl, imgSrcset, imgHosts, leadImgUrl, phoneImgUrl, LEAD_PHONE_Q80 } from '$core/img';
   import '$lib/ui/lists.css'; // round 305: the list sources' rows' styles (ls-*), filled by round 297
   import { rowFigures } from '$lib/browse/row-words';
@@ -610,7 +610,7 @@
   }
   // The site once loaded; before that (and on the server) the hemisphere cookie, so a southern grower never sees northern months first.
   const readerLat = $derived(readerLatOf(data.hemiLat));
-  const sheetIn = $derived({ readerLat, scientific: d.name.scientific, climateStatus: unchecked ? ('unchecked' as const) : d.climate.status, family: d.name.family, months: d.climate.status === 'ok' ? d.climate.months : null, p10: d.climate.status === 'ok' ? d.climate.p10 : null, p90: d.climate.status === 'ok' ? d.climate.p90 : null, annualP10: d.climate.status === 'ok' ? (d.climate.annualRain?.p10 ?? null) : null, annualP90: d.climate.status === 'ok' ? (d.climate.annualRain?.p90 ?? null) : null, annualP50: d.climate.status === 'ok' ? (d.climate.annualRain?.p50 ?? null) : null, extremes: d.climate.status === 'ok' ? (d.climate.extremes ?? null) : null, extremesStatus: d.climate.status === 'ok' ? d.climate.extremesStatus : null, extremesLapse: d.climate.status === 'ok' ? (d.climate.extremesLapse ?? null) : null, lat: habitatLatOf(d), units: u, kew: d.distribution.kew ?? null });
+  const sheetIn = $derived({ readerLat, landFraction: d.climate.status === 'ok' ? (d.climate.landFraction ?? null) : null, scientific: d.name.scientific, climateStatus: unchecked ? ('unchecked' as const) : d.climate.status, family: d.name.family, months: d.climate.status === 'ok' ? d.climate.months : null, p10: d.climate.status === 'ok' ? d.climate.p10 : null, p90: d.climate.status === 'ok' ? d.climate.p90 : null, annualP10: d.climate.status === 'ok' ? (d.climate.annualRain?.p10 ?? null) : null, annualP90: d.climate.status === 'ok' ? (d.climate.annualRain?.p90 ?? null) : null, annualP50: d.climate.status === 'ok' ? (d.climate.annualRain?.p50 ?? null) : null, extremes: d.climate.status === 'ok' ? (d.climate.extremes ?? null) : null, extremesStatus: d.climate.status === 'ok' ? d.climate.extremesStatus : null, extremesLapse: d.climate.status === 'ok' ? (d.climate.extremesLapse ?? null) : null, lat: habitatLatOf(d), units: u, kew: d.distribution.kew ?? null });
   const sheet = $derived(cultivationSheet(sheetIn));
   // Round 201 (the review hand-off's 81; decision 10): searches of the sites where growers write, chosen by rule from Kew's family and words and the native range.
   const writeSites = $derived(growersSites({ family: d.name.family, lifeform: d.distribution.kew?.lifeform, climate: d.distribution.kew?.climate, native: d.distribution.native }, d.name.scientific));
@@ -794,7 +794,7 @@
         asCultigen,
         record:
           d.climate.status === 'ok' && d.climate.extremes
-            ? { lowC: d.climate.extremes.minAbs, year: lowYear(d.climate.extremes.minAbs, d.climate.extremes.lows), frost: frostWording(d.climate.extremes) }
+            ? { lowC: d.climate.extremes.minAbs, year: lowYear(d.climate.extremes.minAbs, d.climate.extremes.lows), frost: frostWording(d.climate.extremes, d.climate.landFraction) }
             : null,
         seasonLead: seasonRow?.plain?.closed ?? null,
         site: site.current ? (site.current.name ?? 'your location') : null,
@@ -858,7 +858,7 @@
     try { localStorage.setItem('cultifolio.stanceSeen', '1'); } catch { /* it comes back on the next page */ }
     document.querySelector<HTMLElement>('#how-we-know .knowb, .hline .open')?.focus({ preventScroll: true });
   }
-  const source = $derived(d.climate.status === 'ok' ? { occurrences: d.occurrences, climate: { records: d.climate.records, cells: d.climate.cells, coarse, elevationRange: d.climate.elevationRange, hemispheres: d.climate.hemispheres, place: d.climate.place, chosen: chosenOf(d), alike: alikeOf(d), spanned: !!d.climate.alike }, wild: !!d.distribution.native.length && d.occurrences.rangeTested !== false && !cultigen } : null);
+  const source = $derived(d.climate.status === 'ok' ? { occurrences: d.occurrences, climate: { records: d.climate.records, cells: d.climate.cells, coarse, elevationRange: d.climate.elevationRange, hemispheres: d.climate.hemispheres, place: d.climate.place, chosen: chosenOf(d), alike: alikeOf(d), spanned: !!d.climate.alike, inPart: d.climate.readInPart }, wild: !!d.distribution.native.length && d.occurrences.rangeTested !== false && !cultigen } : null);
   /** Round 265 (item 8): Cultivation with no habitat climate and nothing else in it. */
   const cultQuiet = $derived(d.climate.status !== 'ok' && !sheet.arch && !gReports && !writeSites.length);
   /** FromGrowers' word on what it holds for this reader alone (round 270): their waiting report, or a plant of it. */
@@ -1190,7 +1190,7 @@
     <!-- The habitat's hardiness, its two scales beside "neither is a tested hardiness of the plant"; the grower's own place
          against the cold floor under it (round fifty, 3; under the figures until round 106). -->
     {#if coldDrawn}<Fold id="s-cold" hid="hard-t" hclass="hsec" line={lines.cold} anchors={['hardiness', 'rhs-night', 'zone-why']}>{#snippet heading()}How cold it gets{/snippet}
-        <Hardiness heading={false} alike={d.climate.alike ?? null} hardiness={d.hardiness} {extremesShown} {zoneWhy} units={u} extremes={d.climate.extremes ?? null} cellElevation={d.climate.status === 'ok' ? (d.climate.src.elevation ?? null) : null} snowDays={d.climate.status === 'ok' ? (d.climate.snowDays ?? null) : null} freezeThaw={d.climate.status === 'ok' ? (d.climate.freezeThaw ?? null) : null} />{#if data.coldLine}<div class="spotcold" data-units={u}>{@html data.coldLine}</div>{/if}
+        <Hardiness heading={false} alike={d.climate.alike ?? null} land={d.climate.landFraction ?? null} hardiness={d.hardiness} {extremesShown} {zoneWhy} units={u} extremes={d.climate.extremes ?? null} cellElevation={d.climate.status === 'ok' ? (d.climate.src.elevation ?? null) : null} snowDays={d.climate.status === 'ok' ? (d.climate.snowDays ?? null) : null} freezeThaw={d.climate.status === 'ok' ? (d.climate.freezeThaw ?? null) : null} />{#if data.coldLine}<div class="spotcold" data-units={u}>{@html data.coldLine}</div>{/if}
     </Fold>{/if}
     {#if placeLine}
       <a class="placeline" class:warn={placeLine.under} href={placeLine.href}>{placeLine.text}<span class="chev">›</span></a>
@@ -1269,7 +1269,7 @@
       <summary>How this section is made</summary>
       <div class="whybody">
       {#if coarse}Each figure is the median across the {count(d.climate.cells)} areas of the {count(d.climate.records)} in-range records placed only to within {coarse.km}&nbsp;km, each area the mean of the land <Term k="cell">cells</Term> around it, with the <Term k="range">10th–90th percentile span</Term> across those areas under it where it differs. No cold floor or other daily extreme is derived from such records. The typical area, near {d.climate.at.lat}, {d.climate.at.lon}, is the one whose coldest month is nearest the median.
-      {:else}Each figure is the median across the {count(d.climate.cells)} grid <Term k="cell">cells</Term> {#if d.climate.seaCells}on land that hold in-range records ({count(d.climate.records)} records in those cells; {d.climate.seaCells} more {d.climate.seaCells === 1 ? 'cell holds' : 'cells hold'} records but no land by the elevation layer, so those records sit at sea and the {d.climate.seaCells === 1 ? 'cell is' : 'cells are'} left out){:else}holding the {count(d.climate.records)} in-range records{/if}, with the <Term k="range">10th–90th percentile span</Term> across those cells under it where it differs. A dash is a month one or more of those cells has no figure for in the grid (a variable CHELSA does not carry there), so no median is taken rather than one over fewer cells. Extremes and elevation were read at <Term k="typicalSpot">a typical spot in the range</Term>, {d.occurrences.pointsRounded ? 'rounded to 0.1°' : `cell ${d.climate.cell}`} ({d.climate.at.lat}, {d.climate.at.lon}).{@const spot = chosenOf(d)}{#if spot}{' '}{chosenWords(spot)}{/if}{/if}
+      {:else}Each figure is the median across the {count(d.climate.cells)} grid <Term k="cell">cells</Term> {#if d.climate.seaCells}on land that hold in-range records ({count(d.climate.records)} records in those cells; {d.climate.seaCells} more {d.climate.seaCells === 1 ? 'cell holds' : 'cells hold'} records but no land by the elevation layer, so those records sit at sea and the {d.climate.seaCells === 1 ? 'cell is' : 'cells are'} left out){:else}holding the {count(d.climate.records)} in-range records{/if}, with the <Term k="range">10th–90th percentile span</Term> across those cells under it where it differs. A dash is a month one or more of those cells has no figure for in the grid (a variable CHELSA does not carry there), so no median is taken rather than one over fewer cells. Extremes and elevation were read at <Term k="typicalSpot">a typical spot in the range</Term>, {d.occurrences.pointsRounded ? 'rounded to 0.1°' : `cell ${d.climate.cell}`} ({d.climate.at.lat}, {d.climate.at.lon}).{@const spot = chosenOf(d)}{#if spot}{' '}{chosenWords(spot)}{/if}{#if d.climate.readInPart}{' '}{IN_PART}{/if}{/if}
       {#if d.climate.extremes}Over {d.climate.extremes.years} years there: absolute minimum {temp(d.climate.extremes.minAbs, u, 1)}, 1st-percentile night {temp(d.climate.extremes.minP01, u, 1)}, 99th-percentile day {temp(d.climate.extremes.maxP99, u, 1)}.{/if}{#if u === 'us'}{' '}Shown in Fahrenheit and inches. The sources measure in °C and mm.{/if}
       Each small chart under the year is scaled to this species, from its lowest figure to its highest (10th to 90th percentile included), and never tighter than {SPAN_WORDS}. The two ends of its scale are printed at its right edge.
       Normals: {srcWords(d.climate.src.normals)}. Across the range: {srcWords(rangeWords(d.climate.src.envelope))}.{#if d.climate.src.extremes}{' '}Extremes: {srcWords(d.climate.src.extremes)}.{/if}{#if d.climate.src.elevation}{' '}Elevation: {srcWords(d.climate.src.elevation, u)}.{/if}

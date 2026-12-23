@@ -5,11 +5,12 @@
  * The rule, as /about/how#today says it: of the species with a counted observation in cultivation (iNaturalist's
  * observations marked captive or cultivated, the index's `grown`), a habitat climate, a record low, a photograph and an
  * everyday name, the fifty most recorded in cultivation, then the most photographed, then by name. The UTC date takes
- * one in turn. The quotation and the yearly lows are in the page's record, not the index, so the day's species is passed
+ * one in turn. A species whose climate was read in part (`read-in-part.ts`) is none of them until it is read again (round 376). The quotation and the yearly lows are in the page's record, not the index, so the day's species is passed
  * over for the next where its record holds none (`$lib/server/todays-plant`).
  */
 import type { IndexEntry } from './index-entry';
 import { genusOf, nameOrder } from '$core/names';
+import { readInPart } from './read-in-part';
 
 /** How many of the most grown the date takes in turn. */
 export const TODAY_POOL = 50; // Design's reply 2: plants a casual grower knows, the search's examples from the same list
@@ -20,7 +21,7 @@ export interface TodayPick { slug: string; name: string; common: string }
 /** The rule over an index. */
 export function todayPool(index: readonly IndexEntry[]): TodayPick[] {
   return index
-    .filter((e) => (e.grown ?? 0) > 0 && e.climate === 'ok' && e.low != null && !!e.thumb && !!e.common)
+    .filter((e) => (e.grown ?? 0) > 0 && e.climate === 'ok' && e.low != null && !!e.thumb && !!e.common && !readInPart(e.key))
     .sort((a, b) => (b.grown ?? 0) - (a.grown ?? 0) || b.photos - a.photos || nameOrder(a.name, b.name))
     .slice(0, TODAY_POOL)
     .map((e) => ({ slug: e.slug, name: e.name, common: e.common! }));

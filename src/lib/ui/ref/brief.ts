@@ -19,6 +19,7 @@
  * 6. "Kew gives its climate as “P”; it is native to L." (Kew's climate field, quoted; the native list)
  * "In habitat, Name" opens whichever of 1 and 4 comes first.
  */
+import { isPartSea, NO_FROST_READ } from '$core/extremes';
 import { temp, rain, rainSay, ruleRain, type Units } from '$core/units';
 import { usdaRead } from '$dossier/hardiness';
 import { yearLowsOf } from './cold-words';
@@ -112,14 +113,15 @@ export function habitatBrief(b: BriefIn, u: Units): Brief | null {
     // The frost its own sentence after the two years, so it is never read as the next lowest year's.
     const frost = frostCount(e);
     const ownLine = !!(yl && meanC != null);
-    if (frost === 0) say(ownLine ? '. No frost nights in those years' : ', with no frost nights');
+    if (frost === 0 && isPartSea(b.landFraction)) say(ownLine ? `. ${NO_FROST_READ[0].toUpperCase()}${NO_FROST_READ.slice(1)} in those years` : `, with ${NO_FROST_READ}`);
+    else if (frost === 0) say(ownLine ? '. No frost nights in those years' : ', with no frost nights');
     // Round 182 (68.36): a total over 44 years read as a year's ("with 6,279 frost nights"): a year's share where it is one
     // or more a year, the count in those years where it is rarer.
     else if (frost != null && e.years > 0 && frost / e.years >= 1) say(`${ownLine ? '. Frost' : ', with frost'} on about ${Math.round(frost / e.years).toLocaleString('en-GB')} night${Math.round(frost / e.years) === 1 ? '' : 's'} a year`);
     else if (frost != null) say(ownLine ? `. ${frost.toLocaleString('en-GB')} frost night${frost === 1 ? '' : 's'} in those years` : `, with ${frost.toLocaleString('en-GB')} frost night${frost === 1 ? '' : 's'} in those years`);
     say('. ');
     say('One night in 100 is colder than '); fig(t1(e.minP01, u)); say(', the cold floor. ');
-    if (b.landFraction != null && b.landFraction < 0.8) say(`The weather cell they are read at is ${Math.round(b.landFraction * 100)}% land, and a cell part sea reads its nights warmer. `);
+    if (b.landFraction != null && isPartSea(b.landFraction)) say(`The weather cell they are read at is ${Math.round(b.landFraction * 100)}% land, and a cell part sea reads its nights warmer. `);
   }
   // What the figures rest on, where it is thin (finding 69.14).
   if (b.coarse && (m || e)) say(`Read from records placed only to within ${b.coarse.km}\u00a0km. `);
@@ -202,7 +204,7 @@ export function briefDescription(b: BriefIn, u: Units): string | null {
     const other: Units = u === 'us' ? 'metric' : 'us';
     const floor = `1 night in 100 below ${t1(e.minP01, u)} (${t1(e.minP01, other)}; NASA POWER)`;
     coldShort = floor;
-    coldFull = `${floor}, lowest ${t1(e.minAbs, u)} in ${n} years${frost === 0 ? ', no frost' : frost != null ? `, ${frost.toLocaleString('en-GB')} frost night${frost === 1 ? '' : 's'}` : ''}`;
+    coldFull = `${floor}, lowest ${t1(e.minAbs, u)} in ${n} years${frost === 0 ? `, ${isPartSea(b.landFraction) ? NO_FROST_READ : 'no frost'}` : frost != null ? `, ${frost.toLocaleString('en-GB')} frost night${frost === 1 ? '' : 's'}` : ''}`;
   }
   let wet: string | null = null;
   if (m) {

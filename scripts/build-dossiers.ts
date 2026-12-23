@@ -295,6 +295,7 @@ import { batchSources, BATCH_CHUNK } from '../src/lib/dossier/batch';
 import { kewRowsFetcher, type SameTypeName } from '../src/lib/dossier/kew-rows';
 import { loadKewRows } from './kew-rows-load';
 import { nearestByClimate } from '../src/lib/core/near';
+import { forNearest } from '../src/lib/dossier/read-in-part';
 import { sampleFillOf, withSample, type SamplePage, type SampleFillWhy } from '../src/lib/dossier/sample';
 import { OCC_SAMPLE_CAP } from '../src/lib/dossier/bulk';
 import { fillAreaNames } from '../src/lib/dossier/area-names-fill';
@@ -943,7 +944,7 @@ function scanDossiers(stamp = false): Array<IndexEntry & { status?: string }> {
       const viaGbif = gbifAliasOf(d);
       if (viaGbif) aliases.push(viaGbif);
       forPhotos.push(`${dir}/${f}`);
-      if (d.climate.status === 'ok' && d.climate.months?.length === 12) withClimate.push({ key: d.key, gbif: d.ids?.gbif, months: d.climate.months });
+      if (forNearest(d) && d.climate.status === 'ok') withClimate.push({ key: d.key, gbif: d.ids?.gbif, months: d.climate.months });
       if (d.name.status && d.name.status !== 'accepted') notAccepted.push({ key: d.key, name: d.name.scientific, status: d.name.status, records: d.occurrences.nOpenInRange + (d.occurrences.nRestrictedInRange ?? 0) + (d.occurrences.nOutsideRange ?? 0) });
     } catch {
       // A half-written file from a killed run: rebuilt when its name comes round, but never left out of the index without a

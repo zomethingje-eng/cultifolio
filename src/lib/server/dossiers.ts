@@ -9,6 +9,7 @@ import { queryPlan, candidates, postingFileOf } from '$core/postings';
 import { searchFromFiles, searchDirsFor, searchDirsOfQuery, kewHoldersFromFiles, kewHoldersOfIndex, type SearchReader, type Dir, type Answers, type Tables, type Blocks } from '$core/search-files';
 import { bucketOf, BUCKETS } from '$core/bucket';
 import { asServed } from '$core/cites-points';
+import { markedInPart } from '$dossier/read-in-part';
 import { parseDossier, dossierPath, genusPath, GenusRecord, DOSSIER_V, type Dossier } from '$dossier/schema';
 import { heldNamesOf } from '$dossier/photo-kind';
 import { manifestPath, productPath, isManifest, isFileHash, hasLookups, hasSearchFiles, SHORT_HITS, type Manifest } from '$dossier/manifest';
@@ -21,6 +22,9 @@ import { error, isHttpError } from '@sveltejs/kit';
 export type { IndexEntry } from '$dossier/index-entry';
 import type { IndexEntry } from '$dossier/index-entry';
 import type { PageId } from '$core/page-id';
+
+/** What every page and file is given of a stored dossier. */
+const served = (d: Dossier): Dossier => markedInPart(asServed(d));
 
 export type Fetch = typeof fetch;
 
@@ -40,7 +44,7 @@ function fixturesByKey(): Map<PageId, Dossier> {
   for (const [path, json] of Object.entries(fixtureFiles)) {
     try {
       const d = parseDossier(json);
-      fixturesParsed.set(d.key, asServed(d)); // round 180: served as the bucket's are
+      fixturesParsed.set(d.key, served(d)); // round 180: served as the bucket's are
     } catch (e) {
       console.warn(`fixture ${path} does not parse as a v${DOSSIER_V} dossier and is ignored`, e);
     }
@@ -516,7 +520,7 @@ export async function getDossier(platform: Platform, fetch: Fetch, key: PageId, 
     const obj = await store.get(dossierPath(key));
     if (obj) {
       try {
-        return asServed(parseDossier(await obj.json(), names));
+        return served(parseDossier(await obj.json(), names));
       } catch (e) {
         // A stored dossier that no longer parses is not served; it is rebuilt.
         console.warn(`dossier ${key} failed schema`, e);
@@ -527,7 +531,7 @@ export async function getDossier(platform: Platform, fetch: Fetch, key: PageId, 
   const stat = c.fromStore ? null : await staticJson<unknown>(fetch, dossierPath(key));
   if (stat) {
     try {
-      return asServed(parseDossier(stat, names));
+      return served(parseDossier(stat, names));
     } catch (e) {
       console.warn(`static dossier ${key} failed schema`, e);
     }
