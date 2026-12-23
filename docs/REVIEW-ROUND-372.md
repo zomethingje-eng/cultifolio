@@ -36,3 +36,6 @@
 
 Tests: r372a (the front page and Compare), r372b (the licence's link), r372c (the rest), r372d (the rule). r358a, r87v, r87y and r87l read
 the new words.
+
+The rule as built, run on the pages of B and C with the old file's places offered to the new file's records (`scripts/dev/r372-built-check.ts`), kept
+1,575 of 1,635 and moved 56 by more than 2 °C, the proof's own counts. The browser tests' corpus holds the older pages, so they read the "first known" line.

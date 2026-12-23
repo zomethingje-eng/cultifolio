@@ -8,6 +8,7 @@
  */
 import { test, expect } from '@playwright/test';
 import { ready } from './helpers/smoke';
+import { openSix } from './helpers/six';
 import { servePhotos } from './r62w-shapes';
 
 test('r372a 1: the sentence beside the photograph, the day on one line', async ({ page }) => {
@@ -45,7 +46,7 @@ test('r372a 3: Compare shows a missing photograph\'s letter whole @phone-only', 
 
 test('r372a 5: the cold sheet says why that place, that it is kept, and since when', async ({ page }) => {
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
-  const step = page.locator('ol.steps li', { hasText: 'One typical spot' }).first();
+  const step = (await openSix(page, 'cold')).locator('ol.steps li', { hasText: 'One typical spot' }).first();
   await expect(step).toHaveCount(1);
   const text = (await step.textContent())!;
   expect(text).toMatch(/close to the middle of all the places where the plant grows wild\. The page keeps this place while it still fits, so the figures do not jump when a few records are added\. (?:The page of \d+ \w+ \d{4} is the first known to read it|Chosen on \d+ \w+ \d{4}), on [\d,]+ records?(?:, and (?:it has been )?kept since)?\.$/);

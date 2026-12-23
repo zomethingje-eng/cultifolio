@@ -160,7 +160,7 @@ test('r87 look 8: the front page leads with one figure from the reference and wh
   await expect(lead.locator('.leadmore a[href="/species/copiapoa-cinerea"]')).toContainText('The whole page for Copiapoa cinerea');
   await expect(lead.locator('.leadph a:has(img)')).toHaveAttribute('href', '/species/copiapoa-cinerea'); // round 168: the photograph opens the species too
   // Round 194 (72.19): iNaturalist's mark first, in the species page's words.
-  await expect(lead.locator('figcaption')).toHaveText('In cultivation. (c) grower0, CC BY, via iNaturalist, credit read 20 September 2026');
+  await expect(lead.locator('figcaption')).toHaveText('In cultivation. (c) grower0, CC BY 4.0, via iNaturalist, credit read 20 September 2026');
   // The plain facts, counted from the reference, and the Browse table's counts, each the number its page lists (the
   // review of stage 1, B1: they were the catalogue's groupings, "4" genera where /genus lists the one of two species).
   await expect(page.locator('.factsline')).toContainText('5 plant species, named as Kew\'s World Checklist names them');
