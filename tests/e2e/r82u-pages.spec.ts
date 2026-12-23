@@ -272,7 +272,8 @@ test('r82u 13: a photograph whose source names no author says "author not stated
 test('r82u 14: compare\'s photographs failing after its columns are drawn again throw nothing @phone', async ({ page, context, baseURL }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  // A southern hemisphere cookie: the columns are drawn again once the site is read, as the reviewer's were.
+  // A southern hemisphere cookie: the columns were drawn again once the site was read, as the reviewer's were. Compare
+  // reads no hemisphere since round 380 (the reviewer's reply 91); an old browser may still send the cookie, and nothing throws.
   await context.addCookies([{ name: 'cultifolio.hemi', value: 's', url: `${baseURL}/compare` }]);
   let release!: () => void;
   const held = new Promise<void>((r) => (release = r));

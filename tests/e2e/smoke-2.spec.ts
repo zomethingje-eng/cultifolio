@@ -115,7 +115,7 @@ test('the species page carries the envelope: median with its span, the cells it 
   const t = page.locator('.card', { hasText: 'Habitat rain season' });
   await page.locator('#habitat > summary').click(); // folded under the log since round fifty-eight
   await expect(t).toContainText('No rainy season to read');
-  await expect(t).toContainText("72 mm of rain in the median year; the temperature rule's cooler six months May–Oct (S), shifted to the north (no location or hemisphere set): Nov–Apr (CHELSA).");
+  await expect(t).toContainText("72 mm of rain in the median year; the temperature rule's cooler six months May–Oct (S), the habitat's own months: which hemisphere you grow in is not said (CHELSA).");
   await expect(t.getByRole('link', { name: 'Cultivation on its species page' })).toBeVisible(); // 'The sheet' until round 221 (84.15)
   await expect(t).not.toContainText(/Rest expected|Growth expected|Water when/);
 });

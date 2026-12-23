@@ -4,18 +4,26 @@
   import { tempUnit, rainUnit, dryLabel, temp, rain } from '$core/units';
   import { tiedMonths, monthNames } from '$core/sheet';
   import { inMyMonths } from '$climate/my-months';
+  import HemiChoice from '$lib/ui/HemiChoice.svelte';
   /** `name`: the species, for the figure's title (round fifty-eight; the accessibility review). */
   /** `south`: the habitat's hemisphere, so the chart says whose months it draws (round sixty; visitor 3); unset, it says "habitat months" alone. */
   /**
    * `shift`: the months between the reader's calendar and the habitat's (`myMonthsShift`), 6 where the year can be moved
    * and the reader is in the other hemisphere; then "Show in my months" redraws the chart in the reader's months (round
    * 106; the first hand-off's round 4), in place of the separate year strip. Off at first: the habitat's own months.
+   * `ask`: the year can be moved and the reader has not said where they grow (round 380; the reviewer's reply 91): the
+   * button is drawn, and pressing it asks which hemisphere before it shows anyone's months but the habitat's.
    */
-  let { climate, id = 'climograph', name, south = null, shift = 0 }: { climate: ClimoInput; id?: string; name?: string; south?: boolean | null; shift?: number } = $props();
+  let { climate, id = 'climograph', name, south = null, shift = 0, ask = false }: { climate: ClimoInput; id?: string; name?: string; south?: boolean | null; shift?: number; ask?: boolean } = $props();
   let mine = $state(false);
+  let asking = $state(false);
+  /** Once answered here, the button stays: a reader in the habitat's own hemisphere has their answer in the line beside it. */
+  let kept = $state(false);
+  const press = () => { if (ask) asking = !asking; else mine = !mine; };
+  const answered = () => { asking = false; kept = true; mine = true; document.getElementById(`${id}-mym`)?.focus(); };
   const by = $derived(mine ? shift : 0);
   const cin = $derived(by ? { ...climate, months: inMyMonths(climate.months, by), p10: inMyMonths(climate.p10, by), p90: inMyMonths(climate.p90, by) } : climate);
-  const calendar = $derived(by && south != null ? `Your months, ${south ? 'northern' : 'southern'} hemisphere: the habitat's moved by six` : `Habitat months${south == null ? '' : `, ${south ? 'southern' : 'northern'} hemisphere`}`);
+  const calendar = $derived(mine && !ask && !shift && kept && south != null ? `Your months and the habitat's, ${south ? 'southern' : 'northern'} hemisphere` : by && south != null ? `Your months, ${south ? 'northern' : 'southern'} hemisphere: the habitat's moved by six` : `Habitat months${south == null ? '' : `, ${south ? 'southern' : 'northern'} hemisphere`}`);
   /**
    * The figure in one sentence, for the description a screen reader gives with the title: the warmest month's mean daily
    * high, the coldest month's mean nightly low and the year's rain, from the figures drawn, and whose figures they are; the longer
@@ -132,8 +140,9 @@
   <!-- Whose calendar: the chart is in the habitat's months, the season card in the reader's (round sixty; visitor 3, words 14). -->
   <div class="calrow">
     <p class="cal" id="{id}-cal">{calendar}</p>
-    {#if shift}<button type="button" class="mym" aria-pressed={mine} onclick={() => (mine = !mine)}>Show in my months</button>{/if}
+    {#if shift || ask || kept}<button type="button" class="mym" id="{id}-mym" aria-pressed={mine && !ask} aria-expanded={ask ? asking : undefined} onclick={press}>Show in my months</button>{/if}
   </div>
+  {#if ask && asking}<p class="small ask"><HemiChoice id="{id}-hemi" onpick={answered} /></p>{/if}
   <!-- The title names the species, and the description is one sentence of the figures with the longer account after it
        (round fifty-eight; the accessibility review). -->
   {#if narrow}{@render chart(narrow, `${id}-n`, 'narrow')}{/if}
@@ -154,6 +163,7 @@
 <style>
   .fsp { display: block; width: 1rem; height: 0; }
   .climo { margin: 14px 0 0; background: transparent; border-radius: 0; border-top: 1px solid var(--ink); padding: 12px 0 8px; }
+  .ask { margin: 0 0 6px; }
   .calrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin: 0 0 6px; }
   /* The switch works by script: hidden, not removed, until the app is drawn, as the unit switch is. */
   :global(html:not([data-ready])) .mym { visibility: hidden; }

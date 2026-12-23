@@ -30,6 +30,7 @@
   import NameChanges from '$lib/ui/grow/NameChanges.svelte'; // round 145: names Kew changed under the grower's plants
   import FrostPlants from '$lib/ui/grow/FrostPlants.svelte'; // round 179: plants beside the forecast, the bar put away (74.2)
   import HabitatMonths from '$lib/ui/grow/HabitatMonths.svelte';
+  import HemiChoice from '$lib/ui/HemiChoice.svelte';
   import NoRhythm from '$lib/ui/grow/NoRhythm.svelte'; // round 365: no rhythm set, said as that
   import DayOne from '$lib/ui/grow/DayOne.svelte'; // round 179: day one's list that ends (74.6) // round 179: this month at the plants' habitats (74, mock 7)
   import CalendarExport from '$lib/ui/grow/CalendarExport.svelte';
@@ -42,7 +43,8 @@
   import { sheetsOr, isUnreached, waitLeft, type Sheet, type Unreached } from '$lib/ui/index.svelte';
   import { unreachedClause, againWords } from '$lib/ui/reach-words';
   import { alertsUnchecked, alertsWhy } from '$lib/ui/alert-words';
-  import { growingYear, forReader } from '$core/sheet';
+  import { growingYear } from '$core/sheet';
+  import { outsideGrow } from '$core/runs';
   import { speciesSlug } from '$core/names';
   import { PAGE_IN_DEMO } from '$lib/db/demo';
   // An empty collection's Today offers the example collection under its own empty state; nothing opens it by itself (round seventy-four).
@@ -217,7 +219,7 @@
    * months, and this month is not among them). The two are worded apart: a fog-belt cactus has no rainy season to be
    * outside of, and its species page says so (round fifty-nine). Null when the plant is not resting by either.
    */
-  const restRule = (a: Accession): 'rain' | 'cool' | null => {
+  const restRule = (a: Accession): 'rain' | 'cool' | 'ask' | null => {
     // A plant whose growing season the grower set or confirmed follows its own months, not the sheet's reading (round
     // eighty-seven, t3; plan F7): outside its rest months it is watered as any plant is.
     if (!sheets || kindOf(a) !== 'species' || seasonOf(a)) return null;
@@ -226,10 +228,13 @@
     const year = growingYear(sh.climate.months, sh.habitatLat);
     if (!year || year.none || year.grow === 'even' || year.frozen) return null;
     // The reader's hemisphere as the species page and the labels read it: the site, else the first place with coordinates (round sixty; the self-review's 10).
-    if (forReader(year, readerLat(collection.locations)).includes(Number(today.slice(5, 7)))) return null;
-    return year.fog ? 'cool' : 'rain';
+    const outside = outsideGrow(year, readerLat(collection.locations), Number(today.slice(5, 7)));
+    return outside == null ? 'ask' : !outside ? null : year.fog ? 'cool' : 'rain';
   };
-  const isResting = (a: Accession) => restRule(a) != null;
+  const isResting = (a: Accession) => { const r = restRule(a); return r === 'rain' || r === 'cool'; };
+  /** Due plants whose habitat's dry months turn on a hemisphere nobody has said (round 380): none is set apart, and the page asks. */
+  const restAsks = $derived.by(() => (collection.ready ? stops.reduce((n, s) => n + [...s.overdue, ...s.unknown].filter((a) => restRule(a) === 'ask').length, 0) : 0));
+  const hemiSaid = () => void tick().then(() => document.getElementById('water-h')?.focus());
   const byNo = (a: Accession, b: Accession) => accNo(a).localeCompare(accNo(b)); // the order of the labels on the bench
   /** The places with work: a stop listed only for a dry-month rule, a watering dated ahead or a done row is not one (round fifty-nine). */
   const hasWork = (s: Stop) => !!(s.overdue.length || s.unknown.length || s.resting.length || s.unseen.length);
@@ -573,6 +578,7 @@
            one row in walking order, those to look at first; the one open shows its plants with a tick each and one Done. -->
       {#if !anyRhythm}<NoRhythm {growing} />{/if}
       <p class="small" id="today-count">{#if workPlaces || workNoPlace}<b>{workPlaces + (workNoPlace ? 1 : 0)} {workPlaces + (workNoPlace ? 1 : 0) === 1 ? 'space' : 'spaces'} to look at</b>, in your walking order.{:else if anyRhythm}Nothing to look at; your spaces, in your walking order.{:else}Your spaces, in your walking order.{/if}</p>
+      {#if restAsks}<p class="small" id="rest-ask">{restAsks === 1 ? 'One plant' : `${restAsks} plants`} to look at may be listed apart by {restAsks === 1 ? 'its' : 'their'} habitat's seasons, which turn on your hemisphere. <HemiChoice id="today-hemi" onpick={hemiSaid} /></p>{/if}
       <ol class="stops spaces">
         {#each stops as s (s.key)}
           {@const ls = shown(s)}

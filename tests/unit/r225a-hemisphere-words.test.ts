@@ -3,8 +3,8 @@
  * code that reads and words it (no reading of source text, r85q):
  *
  * 1. A hemisphere chosen with no location (84.13) is read as the grower's: a location set wins over it, it wins over a
- *    space's coordinates, and it is said as the grower's choice; with none of them, nothing is read (the north is assumed
- *    by the page, and said so).
+ *    space's coordinates, and it is said as the grower's choice; with none of them, nothing is read (the north was assumed
+ *    by the page until round 380; it now says it is not known, r380a).
  * 2. The choice writes the same one-letter cookie a location writes, while no location is set, and takes it back.
  * 3. The growing-season suggestion (84.19) says what the habitat is, never what the plant does.
  *
@@ -39,7 +39,7 @@ describe('1. the hemisphere chosen with no location (84.13)', () => {
 });
 
 describe('2. the choice writes the location\'s cookie while no location is set', () => {
-  it('one letter on the two paths that read it; a location overrides it; null takes it back', async () => {
+  it('one letter on the path that reads it; a location overrides it; null takes it back', async () => {
     const cookies: string[] = [];
     const store = new Map<string, string>();
     vi.stubGlobal('document', { set cookie(v: string) { cookies.push(v); }, get cookie() { return ''; } });
@@ -48,13 +48,16 @@ describe('2. the choice writes the location\'s cookie while no location is set',
     const { site } = await import('../../src/lib/ui/site.svelte');
     site.setHemi('s');
     expect(site.hemi).toBe('s');
-    expect(cookies.filter((c) => c.startsWith('cultifolio.hemi=s;')).map((c) => /path=([^;]+)/.exec(c)![1])).toEqual(['/species', '/compare']);
+    // Species pages alone since round 380: Compare prints the habitats' months, and its copy of the cookie is expired.
+    const species = () => cookies.filter((c) => c.includes('path=/species;'));
+    expect(cookies.filter((c) => c.startsWith('cultifolio.hemi=s;')).map((c) => /path=([^;]+)/.exec(c)![1])).toEqual(['/species']);
+    expect(cookies.filter((c) => c.includes('path=/compare;')).every((c) => c.startsWith('cultifolio.hemi=;') && /max-age=0/.test(c))).toBe(true);
     cookies.length = 0;
     site.set({ lat: 51.5, lon: -0.12 }); // a northern location set: its letter, whatever was chosen
-    expect(cookies.every((c) => c.startsWith('cultifolio.hemi=n;'))).toBe(true);
+    expect(species().map((c) => c.slice(0, 18))).toEqual(['cultifolio.hemi=n;']);
     cookies.length = 0;
     site.set(null); // the location cleared: the choice is the hemisphere again
-    expect(cookies.every((c) => c.startsWith('cultifolio.hemi=s;'))).toBe(true);
+    expect(species().map((c) => c.slice(0, 18))).toEqual(['cultifolio.hemi=s;']);
     cookies.length = 0;
     site.setHemi(null);
     expect(cookies.length).toBe(2);

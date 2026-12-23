@@ -307,10 +307,10 @@
     <!-- Round 225 (the review hand-off's 84.13): the hemisphere alone, for a grower who gives no location. Kept on this device. -->
     <fieldset class="opt hemi" id="pref-hemi">
       <legend class="small">Your hemisphere, with no location</legend>
-      <label class="check"><input type="radio" name="hemi" checked={site.hemi === null} onchange={() => site.setHemi(null)} /><span>Not said (north is assumed)</span></label>
+      <label class="check"><input type="radio" name="hemi" checked={site.hemi === null} onchange={() => site.setHemi(null)} /><span>Not said</span></label>
       <label class="check"><input type="radio" name="hemi" checked={site.hemi === 'n'} onchange={() => site.setHemi('n')} /><span>I grow in the north</span></label>
       <label class="check"><input type="radio" name="hemi" checked={site.hemi === 's'} onchange={() => site.setHemi('s')} /><span>I grow in the south</span></label>
-      <p class="hint">The months on species pages and your plants' pages follow it. {site.current ? 'Your location is set, so its hemisphere is read instead.' : 'A location, once set, is read instead.'} Kept on this device.</p>
+      <p class="hint">The months on species pages and your plants' pages follow it. While it is not said, the hemisphere of your first space with coordinates is read; with no such space, months stay the habitat's own and the page names its hemisphere. {site.current ? 'Your location is set, so its hemisphere is read instead.' : 'A location, once set, is read instead.'} Kept on this device.</p>
     </fieldset>
   </div>
 </div>

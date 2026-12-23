@@ -25,10 +25,11 @@
   import { smallScale, type SmallKey } from '$climate/small-scale';
   import { rangeLine, RANGE_NOTE, NIGHTS, DAYS, RAIN, LIGHT, ROOM_NIGHT } from '$climate/lens-range';
   import UnitSwitch from './UnitSwitch.svelte';
+  import HemiChoice from '$lib/ui/HemiChoice.svelte';
   type M = { tmax: number; tmin: number; tmean: number; precipMm: number; dli?: number; rh?: number; vpdKpa?: number; windMs?: number; cloudPct?: number };
-  type YearRead = { grow: string; fog: boolean; frozen: boolean; growMonths: number[] } | null;
-  let { months, p10, p90, lat, shift = 0, floorC = null, yearLowC = null, alike = null, land = null, annualMm = null, units, year = null, dossierKey, name, src, plants = [], slug = '', busFrom }: {
-    months: M[]; p10: M[]; p90: M[]; lat: number; shift?: number; floorC?: number | null; /** The mean of the yearly lows (`meanOfLows`). */ yearLowC?: number | null; alike?: Alike | null; /** Round 376: the weather cell's share of land. */ land?: number | null; /** Round 182 (68.15): the card's year of rain. */ annualMm?: number | null; units: Units; year?: YearRead; dossierKey: string; name: string; src: string;
+  type YearRead = { grow: string; fog: boolean; frozen: boolean; growMonths: number[]; south?: boolean } | null;
+  let { months, p10, p90, lat, shift = 0, ask = false, floorC = null, yearLowC = null, alike = null, land = null, annualMm = null, units, year = null, dossierKey, name, src, plants = [], slug = '', busFrom }: {
+    months: M[]; p10: M[]; p90: M[]; lat: number; shift?: number; /** Round 380: the year can be moved and the reader has not said where they grow. */ ask?: boolean; floorC?: number | null; /** The mean of the yearly lows (`meanOfLows`). */ yearLowC?: number | null; alike?: Alike | null; /** Round 376: the weather cell's share of land. */ land?: number | null; /** Round 182 (68.15): the card's year of rain. */ annualMm?: number | null; units: Units; year?: YearRead; dossierKey: string; name: string; src: string;
     /** Round 299: the lens bus's count when the page started. The panel's code arrives after the page's (Late.svelte), so
      *  a "Month by month on the year's charts" pressed before it is a send this panel has not seen, and is shown as it
      *  arrives (the coordinator's condition 3). Absent, the count at the panel's own start, as before. */
@@ -56,6 +57,16 @@
     return () => ro.disconnect();
   });
   let mine = $state(true);
+  /**
+   * Round 380 (the reviewer's reply 91): with no location or hemisphere said the charts are in the habitat's own months, and
+   * "My months" asks which hemisphere before it moves them. The two buttons stay once drawn, so an answer that moves
+   * nothing (the reader's side is the habitat's) does not take the toolbar's row away.
+   */
+  let asking = $state(false);
+  let kept = $state(false);
+  $effect(() => { if (ask) kept = true; });
+  const pressMine = () => { if (ask) asking = !asking; else mine = true; };
+  const answered = () => { asking = false; mine = true; document.getElementById('yp-mine')?.focus(); };
   /** The 10th–90th span is shown only where it differs from the median, as the month table showed it (rounds 61 to 117). */
   const spread = (med: unknown, lo: unknown, hi: unknown) => lo != null && hi != null && lo !== '' && hi !== '' && !(String(lo) === String(med) && String(hi) === String(med)) && !String(lo).includes('–') && !String(hi).includes('–');
   const s = $derived(mine ? shift : 0);
@@ -391,10 +402,10 @@
     </div>
     <label class="lenssel"><span class="small muted">Compare with</span> <select value={lens} onchange={(e) => { const v = (e.currentTarget as HTMLSelectElement).value; if (isLensView(v)) pick(v); }}>{#each LENS_VIEWS as v (v.k)}<option value={v.k}>{v.label}</option>{/each}</select></label>
     <div class="ytool2">
-      {#if shift}
+      {#if shift || ask || kept}
         <div class="yps" role="group" aria-label="Whose months">
-          <button type="button" aria-pressed={mine} onclick={() => (mine = true)}>My months</button>
-          <button type="button" aria-pressed={!mine} aria-disabled={lens !== 'none'} title={lens !== 'none' ? 'Held on your months while comparing: the year at your location is in your months' : undefined} onclick={() => { if (lens === 'none') mine = false; }}>Its months</button>
+          <button type="button" id="yp-mine" aria-pressed={mine && !ask} aria-expanded={ask ? asking : undefined} onclick={pressMine}>My months</button>
+          <button type="button" aria-pressed={!mine || ask} aria-disabled={lens !== 'none' && !ask} title={lens !== 'none' && !ask ? 'Held on your months while comparing: the year at your location is in your months' : undefined} onclick={() => { if (ask) asking = false; else if (lens === 'none') mine = false; }}>Its months</button>
         </div>
       {/if}
       <UnitSwitch back={slug ? `/species/${slug}#year-panel` : '/'} />
@@ -404,6 +415,8 @@
       </div>
     </div>
   </div>
+
+  {#if ask && asking}<p class="small yask"><HemiChoice id="year-ask" onpick={answered} /></p>{/if}
 
   {#snippet where()}
     {#if rangeLines.length}<div class="lensrange" id="lens-range">{#each rangeLines as t, i (i)}<p>{t}</p>{/each}<p class="small muted">{RANGE_NOTE}</p></div>{/if}
@@ -476,6 +489,7 @@
           {@render where()}
           {#if sp?.ppfd == null || sp.lightHours == null}<p id="lens-ask">Set your lamp's light at the plant and its hours on <a href={editHref(here.l.id)}>{here.l.name}'s page</a> to mark it in the table.</p>{/if}
         {/if}
+        {#if ask}<p class="small muted" id="lens-months">The months are the habitat's own{year?.south == null ? '' : ` (${year.south ? 'southern' : 'northern'} hemisphere)`}: which hemisphere you grow in is not said.</p>{/if}
         <p class="small muted">{CLOSING} Your figures are the space's own, or the nearest space above it that sets them, and stay on this device unless you turn on sync.</p>
       {/if}
       {#if lens === 'lights' && table}
@@ -610,6 +624,7 @@
 <style>
   .yp { margin: 8px 0 14px; }
   .ytool { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  .yask { margin: 8px 0 0; }
   .ytool2 { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
   .lenssel { display: none; flex-wrap: wrap; align-items: center; gap: 4px 8px; max-width: 100%; }
   .lenssel select { max-width: 100%; }

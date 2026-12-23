@@ -585,7 +585,7 @@ test('labels: pick plants, choose a sheet, print at true size with a code that o
   expect(box!.height).toBeGreaterThan(90); // 25.4 mm ≈ 96 px
   expect(box!.height).toBeLessThan(102);
   // the care line arrives from the dossier for the species with climate
-  await expect(page.locator('.page .label .care', { hasText: 'cooler six months Nov–Apr · floor 6.5 °C (1 in 100, NASA POWER) · open sky 30–65 DLI' })).toHaveCount(1); // the same rules and the same month formatter as the sheet
+  await expect(page.locator('.page .label .care', { hasText: 'cooler six months May–Oct (hab., S) · floor 6.5 °C (1 in 100, NASA POWER) · open sky 30–65 DLI' })).toHaveCount(1); // "Nov–Apr", as the north's, until round 380 (the reviewer's reply 91); the same rules and the same month formatter as the sheet
   // and it was asked for by hash bucket only: no key, no slug, no species name left the browser (round ten, 1)
   // Each also names the build (`v=`, round sixty-seven; triage-66 S7): a version, never a name, so it is left out here.
   const noBuild = (u: string) => u.replace(/&v=[^&]*$/, '');
@@ -601,7 +601,7 @@ test('the species page condenses its cultivation sheet into a note by rule', asy
   await page.goto('/species/copiapoa-cinerea'); await ready(page);
   // the reading, fact first and its rule and source after: the season card's from round sixty, under the chart since round 106
   const season = page.locator('#year-lines');
-  await expect(season).toContainText("72 mm of rain in the median year, under the rule's 120 mm, so no rainy season is read; the cooler six months are November to April");
+  await expect(season).toContainText("72 mm of rain in the median year, under the rule's 120 mm, so no rainy season is read; the cooler six months are May to October at the habitat (southern hemisphere)"); // "November to April", as the north's, until round 380 (the reviewer's reply 91)
   await expect(season).toContainText('How the rain and temperature rules read it');
   await expect(season).not.toContainText(/fog/);
   await expect(page.locator('[data-fold="s-climate"] details.why .whybody').first()).toContainText('absolute minimum 4.0 °C');

@@ -15,6 +15,7 @@
   import { aLabel } from '$core/arch';
   import { growersSites } from '$lib/ui/ref/growers-sites';
   import { myMonthsShift } from '$climate/my-months';
+  import { sideUnknown } from '$core/runs';
   import UnitSwitch from '$lib/ui/ref/UnitSwitch.svelte';
   import HabitatLine from '$lib/ui/ref/HabitatLine.svelte';
   import { besideHabitat, coldBeside } from '$core/beside';
@@ -660,8 +661,8 @@
     const r = climateReason(detail)?.trim();
     return r ? sentence(r, '').replace(/^./, r[0]) : 'no in-range records to read one at.';
   }
-  /** The grower's hemisphere, from the first place with coordinates, else north. Only the months in the note depend on it. */
-  // Your location's latitude decides the hemisphere of the months; a place with coordinates stands in when no site is set.
+  // Your location's latitude decides the hemisphere of the months, else the one chosen, else a space's with coordinates. With
+  // none of them the months are the habitat's own and said so (round 380; the reviewer's reply 91), never the north's.
   /** The season card's sentence: the sheet's own reading of this year, in plain words (the row the In short list used to repeat). */
   const seasonRow = $derived(sheet.rows.find((r) => r.k === 'Its year') ?? null);
   /** Where the reader's hemisphere came from, for the season card. */
@@ -676,6 +677,7 @@
   const okClimate = () => d.climate as Extract<typeof d.climate, { status: 'ok' }>;
   const busFrom = $derived.by(() => { void d.key; return untrack(() => lensBus.n); });
   const myShift = $derived(myMonthsShift(sheet.year?.south ?? null, readerLat, !!sheet.year?.shiftable));
+  const askSide = $derived(!!sheet.year && sideUnknown(sheet.year, readerLat));
   // "rain rule, CHELSA": the source, and the rule that read it (the year strip's words until round 106, `Glance`).
   const seasonSrc = $derived((seasonRow?.plain?.rule ?? '').split(', ').pop() ?? '');
   const seasonHow = $derived.by(() => {
@@ -875,7 +877,7 @@
 
 {#snippet yearStrip()}
   <!-- Round 265 (board 22a): the year's closed row, the section's own monthly medians as a strip, in its months. -->
-  {#if d.climate.status === 'ok' && d.climate.months.length === 12}<YearStrip months={d.climate.months} shift={myShift} words={sheet.year?.shiftable ? 'days, nights and rain by month, your months' : 'days, nights and rain by month, the habitat\'s own months'} />{/if}
+  {#if d.climate.status === 'ok' && d.climate.months.length === 12}<YearStrip months={d.climate.months} shift={myShift} words={`days, nights and rain by month, ${sheet.year && askSide ? `the habitat's own months, ${sheet.year.south ? 'southern' : 'northern'} hemisphere` : sheet.year?.shiftable ? 'your months' : "the habitat's own months"}`} />{/if}
 {/snippet}
 {#snippet recordCard()}
   <!-- Round 265 (UX-3's round 109, item 7): the record is never behind a click. The card under its heading on a phone, in
@@ -1226,14 +1228,14 @@
     {#if coarse}<p class="notice small" id="coarse-records">{coarseSentence(coarse, d.climate.records)} <a class="help" href="/about/how#coarse">The rule</a>.</p>{/if}<!-- round 108 -->
     {#if few}<p class="notice small" id="few-records">{fewRecordsSentence(few, kewArea)} <a class="help" href="/about/how#few">The rule</a>.</p>{/if}<!-- linked to its rule, as the other notices are (round eighty-six; review P's P11) -->
     <!-- Round 118 (SPECIES 19): the year panel, three charts and four thin rows on one month axis, Chart | Table, the halves. -->
-    <Late name="YearPanel" props={() => ({ months: okClimate().months, p10: okClimate().p10, p90: okClimate().p90, lat: okClimate().at.lat, shift: myShift, floorC: okClimate().extremes?.minP01 ?? null, yearLowC: meanOfLows(okClimate().extremes?.lows), alike: okClimate().alike ?? null, land: okClimate().landFraction ?? null, annualMm: okClimate().annualRain?.p50 ?? null, units: u, year: sheet.year ?? null, dossierKey: d.key, name: d.name.scientific, src: `CHELSA V2.1, 1981–2010; ${count(okClimate().cells)} ${coarse ? 'areas' : 'cells'}`, plants: mine, slug: d.slug, busFrom })} />
+    <Late name="YearPanel" props={() => ({ months: okClimate().months, p10: okClimate().p10, p90: okClimate().p90, lat: okClimate().at.lat, shift: myShift, ask: askSide, floorC: okClimate().extremes?.minP01 ?? null, yearLowC: meanOfLows(okClimate().extremes?.lows), alike: okClimate().alike ?? null, land: okClimate().landFraction ?? null, annualMm: okClimate().annualRain?.p50 ?? null, units: u, year: sheet.year ?? null, dossierKey: d.key, name: d.name.scientific, src: `CHELSA V2.1, 1981–2010; ${count(okClimate().cells)} ${coarse ? 'areas' : 'cells'}`, plants: mine, slug: d.slug, busFrom })} />
     {#if glance && sheet.year}
       <!-- One line on whose months are shown (round 158). -->
-      <p class="small muted yhemi" id="year-hemi">{#if !sheet.year.shiftable}The habitat's own months: it lies too near the equator, or its warmth changes too little, for them to be moved to your hemisphere.{:else}{myShift ? 'Your hemisphere is not the habitat\'s: "My months" above draws the charts in yours, and "Show in my months" moves the folded chart by six months.' : 'Your hemisphere is the habitat\'s, so its months are yours.'}{' '}{#if readerFrom === 'site'}Your hemisphere from your location.{:else if readerFrom === 'cookie'}Your hemisphere as this device keeps it.{:else if readerFrom === 'places'}Your hemisphere from your spaces.{:else}<HemiChoice />{/if}{/if}</p>
+      <p class="small muted yhemi" id="year-hemi">{#if !sheet.year.shiftable}The habitat's own months: it lies too near the equator, or its warmth changes too little, for them to be moved to your hemisphere.{:else if askSide}The habitat's own months ({sheet.year.south ? 'southern' : 'northern'} hemisphere). <HemiChoice />{:else}{myShift ? 'Your hemisphere is not the habitat\'s: "My months" above draws the charts in yours, and "Show in my months" moves the folded chart by six months.' : 'Your hemisphere is the habitat\'s, so its months are yours.'}{' '}{#if readerFrom === 'site'}Your hemisphere from your location.{:else if readerFrom === 'cookie'}Your hemisphere as this device keeps it.{:else if readerFrom === 'places'}Your hemisphere from your spaces.{:else}<HemiChoice />{/if}{/if}</p>
     {/if}
     <details class="figures" id="one-chart-fold">
       <summary>The year as one chart</summary>
-    <Late name="Climograph" props={() => ({ name: d.name.scientific, south: sheet.year?.south ?? null, shift: myShift, climate: { areas: !!coarse, months: okClimate().months, p10: okClimate().p10, p90: okClimate().p90, cells: okClimate().cells, extremes: okClimate().extremes ?? null } })} /><!-- named: round fifty-eight; the accessibility review; its calendar named, round sixty -->
+    <Late name="Climograph" props={() => ({ name: d.name.scientific, south: sheet.year?.south ?? null, shift: myShift, ask: askSide, climate: { areas: !!coarse, months: okClimate().months, p10: okClimate().p10, p90: okClimate().p90, cells: okClimate().cells, extremes: okClimate().extremes ?? null } })} /><!-- named: round fifty-eight; the accessibility review; its calendar named, round sixty -->
     </details>
     {#if glance}
       <!-- The year's reading by the rain and temperature rules, and the months of rain, in a fold (round 158). -->

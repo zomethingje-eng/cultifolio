@@ -518,18 +518,18 @@
   const season = $derived.by(() => {
     if (!habitat?.year) return null;
     const y = habitat.year;
-    // This place's coordinates, else the site set in Settings, else the north with a note: the same order as the species page.
+    // This place's coordinates, else the site set in Settings, else a chosen hemisphere, else a space's: the same order as the
+    // species page. With none of them the habitat's months stand alone and the note says so (round 380): they were moved to "the north".
     const hereLat = cond?.lat ?? readerLat(collection.locations); // the place, the site, else the first place with coordinates, as the species page, the labels and Today do (round fifteen, 4; round sixty)
-    const southHere = (hereLat ?? 40) < 0;
-    const here = runs(forReader(y, hereLat ?? 40), 'short');
+    const here = runs(forReader(y, hereLat), 'short');
     const home = `${runs(y.growMonths, 'short')} (${y.south ? 'S' : 'N'})`;
     // Named by where the hemisphere came from (round 225; 84.13): a hemisphere the grower chose is said as theirs.
     const from = cond?.lat != null ? 'space' : readerFrom(collection.locations);
-    const shift = `shifted to ${from === 'space' ? 'this space' : from === 'site' ? 'your location' : from === 'choice' ? 'your hemisphere, as you said' : from === 'spaces' ? "your spaces' hemisphere" : 'the north'}${from == null ? ' (no location or hemisphere set)' : ''}: ${here}`;
+    const shift = `shifted to ${from === 'space' ? 'this space' : from === 'site' ? 'your location' : from === 'choice' ? 'your hemisphere, as you said' : "your spaces' hemisphere"}: ${here}`;
     // The median year's total, named as that: the species page's glance card shows the median of the cells' own yearly
     // totals, a different figure (round sixty-three; the fix pass, R2 1).
     if (y.none) return { label: 'No season to read', note: `${rain(y.annualMm, u)} of rain in the median year and a flat temperature curve (${deltaT(y.rangeT, u)} of range): no rainy season and no cooler half (CHELSA).` };
-    const same = !y.shiftable ? 'not shifted: no thermal season to reverse' : southHere === y.south ? 'the same here' : shift;
+    const same = !y.shiftable ? 'not shifted: no thermal season to reverse' : hereLat == null ? "the habitat's own months: which hemisphere you grow in is not said" : (hereLat < 0) === y.south ? 'the same here' : shift;
     if (y.fog) return { label: 'No rainy season to read', note: `${rain(y.annualMm, u)} of rain in the median year; the temperature rule's cooler six months ${home}, ${same} (CHELSA).` };
     if (y.spread) return { label: 'Rain spread, no season', note: `70% of the rain takes ${y.growMonths.length} months, ${home} (CHELSA).` };
     if (y.flat) return { label: `Rain ${home}, flat temperature`, note: `a sharp rainy season in a temperature curve that moves ${deltaT(y.rangeT, u)}; ${same} (CHELSA).` };
