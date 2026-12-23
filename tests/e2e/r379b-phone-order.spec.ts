@@ -13,7 +13,7 @@
  * 6. Nothing on the first screens moves as the page opens, for a visitor and for a reader who grows the plant.
  *
  * On f5dfdb10: 1 FAILED (no sentence; Add under From growers), 3 FAILED (no sentence), 5 FAILED (the card on a phone).
- * 2, 4 and 6 passed, and hold.
+ * 6 for a reader who grows the plant FAILED too, for want of the Add it waits for. 2, 4 and 6 for a visitor passed, and hold.
  */
 import { test, expect, type Page } from '@playwright/test';
 import { servePhotos } from './r62w-shapes';

@@ -11,9 +11,9 @@
  * 6. What was kept goes when the last figure does, before the next species page opens.
  * 7. "How cold it gets" says the same comparison beside a grey bar, whichever is the colder.
  *
- * On f5dfdb10: 1 FAILED (a green box and choice), 2 FAILED (up to 90 px of blank under the note), 3 passed by keeping the longest
- * sentence's room, 4 passed the same way, 6 FAILED (the mark stayed), 7 FAILED (a
- * red bar where the reader's was the colder, a green one where not).
+ * On f5dfdb10: 1 FAILED (a green box and choice), 2 and 3, one test, FAILED (blank under the note: the room of the longest
+ * sentence was kept), 6 FAILED (the mark stayed), 7 FAILED (a red bar where the reader's was the colder, a green one where
+ * not). 4 and 5 passed, 4 by that same room, and hold.
  */
 import { test, expect, type Page } from '@playwright/test';
 import { inject, type Row } from './helpers/inject';
