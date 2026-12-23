@@ -18,7 +18,7 @@
 <AboutNav at="glossary" />
 
 <article class="glossary">
-  <p class="sum" id="glossary-sum">A word dotted on a species page opens its first words here in a tip. The groups: <a href="#g-species-page">On a species page</a> · <a href="#g-answers">What a source answered</a> · <a href="#g-names">Names</a> · <a href="#g-records">Records and ranges</a> · <a href="#g-plants">Your plants</a> · <a href="#g-sync">Sync</a> · <a href="#g-growers">Growers</a> · <a href="#g-server">The server</a>.</p>
+  <p class="sum" id="glossary-sum">A word dotted on a species page opens its first words here in a tip. Under a finger they open in a sheet. The groups: <a href="#g-species-page">On a species page</a> · <a href="#g-answers">What a source answered</a> · <a href="#g-names">Names</a> · <a href="#g-records">Records and ranges</a> · <a href="#g-plants">Your plants</a> · <a href="#g-sync">Sync</a> · <a href="#g-growers">Growers</a> · <a href="#g-server">The server</a>.</p>
 
   <section aria-labelledby="g-species-page">
   <h2 id="g-species-page">On a species page</h2>

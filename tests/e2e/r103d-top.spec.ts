@@ -88,14 +88,23 @@ test('r103d 3: a dotted word opens by keyboard, is described while open, closes 
   await expect(page.locator('#term-dli dt')).toHaveText('DLI');
 });
 
-test('r103d 4: on a phone a tap opens a word\'s meaning and a tap elsewhere closes it @phone', async ({ page }) => {
+// Round 381 (Design's reply 14, 9): a phone has no hover, so a tap opens the sheet with the tip's words; the tip it opened
+// here until then is a pointer's and a keyboard's (r103d 3). r381d holds the rest.
+test('r103d 4: on a phone a tap opens a word\'s meaning in the sheet and a tap on the dimmed page closes it @phone', async ({ page }, info) => {
   await page.goto('/species/copiapoa-cinerea');
   await ready(page);
   const word = page.locator('section.hline .card button.tw', { hasText: 'DLI' });
   await word.click();
-  await expect(page.locator('section.hline .tip:not([hidden])')).toContainText('Daily light integral');
-  await page.locator('h1').click();
+  if (!info.project.name.startsWith('phone')) { // a desktop's engine: the tip, and a press elsewhere closes it
+    await expect(page.locator('section.hline .tip:not([hidden])')).toContainText('Daily light integral');
+    await page.locator('h1').click();
+    await expect(page.locator('section.hline .tip:not([hidden])')).toHaveCount(0);
+    return;
+  }
+  await expect(page.locator('dialog[open] #term-sheet-words')).toContainText('Daily light integral');
   await expect(page.locator('section.hline .tip:not([hidden])')).toHaveCount(0);
+  await page.mouse.click(195, 20);
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
 });
 
 test('r103d 5: every word of art in the cards is a tip, named and reachable by Tab', async ({ page }) => {
