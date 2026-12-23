@@ -39,7 +39,6 @@
   <div><dt>habitat climates, of {n(data.total)} species</dt><dd>{n(data.withClimate)}</dd></div>
   <div><dt>of nightly lows behind each yearly cold figure</dt><dd>{nights.n} years</dd></div>
   <div><dt>named, dated sources</dt><dd>{data.sources}</dd></div>
-  <div><dt>sentences written by AI for any plant's page</dt><dd>0</dd></div>
 </dl>
 <nav class="jump" aria-label="On this page"><a href="#front-do">What you can do</a><a href="#front-how">The evidence</a><a href="#front-plants">An example</a></nav>
 {#if today}<Exhibit {today} withClimate={data.withClimate} />{/if}
@@ -132,7 +131,7 @@
   .tries a { display: inline-flex; align-items: center; min-height: var(--tap); box-sizing: border-box; padding: 4px 12px; border: 1px solid var(--edge); border-radius: 999px; color: var(--ink); background: var(--card-bg); text-decoration: none; }
   .tries a:hover { border-color: var(--accent); }
   .free { margin: 8px 0 0; font-size: var(--fs-sm); line-height: 1.45; color: var(--mut); max-width: 40rem; }
-  .proof { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; margin: 12px 0 0; padding: 10px 0; border: solid var(--ink); border-width: 1px 0; }
+  .proof { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 14px; margin: 12px 0 0; padding: 10px 0; border: solid var(--ink); border-width: 1px 0; }
   .proof div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
   .proof dd { margin: 0; font-family: var(--serif); font-size: 1.25rem; line-height: 1.2; font-variant-numeric: var(--figs); }
   .proof dt { font-size: var(--fs-xs); line-height: 1.35; color: var(--ink2); }
@@ -209,7 +208,7 @@
     .tries { margin-top: 12px; gap: 8px; }
     .free { margin-top: 14px; }
     .jump { display: none; }
-    .proof { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; margin-top: 28px; padding: 18px 0; }
+    .proof { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 28px; padding: 18px 0; }
     .proof dd { font-size: 2rem; }
     .proof dt { font-size: var(--fs-md); }
     .sec { padding-top: 32px; }
