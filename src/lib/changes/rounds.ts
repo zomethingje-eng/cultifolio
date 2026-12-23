@@ -130,7 +130,6 @@ export const ROUNDS: readonly Round[] = [
       'How cold it gets gives the run of hardiness zones across those places. The zone under the name stays the shown place\'s.',
       'Set it beside where you grow says neither warmer nor cooler where your figure is within that range.',
       'Compare marks the coldest nights as different only where the two plants\' ranges do not meet.',
-      'More than 7,000 pages whose coldest night was far from what their typical places read now use the place nearest the middle. Their coldest night has moved, once, and often their zone.',
       'A figure\'s sheet no longer shows its text over its title as it is scrolled.'
     ]
   },

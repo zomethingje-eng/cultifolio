@@ -1,0 +1,66 @@
+"""The finished export, read back: no species CITES lists in Appendix I or II is placed more finely than a tenth of a degree
+in any file of it (round 375). The listing and the fine positions are read from the stored pages, not from the zip, and by
+this file's own reading, not the site's. Counts only: no position is printed.
+
+  python -I scripts/dev/r375-zip-check.py <zip> <static/s/v3>
+"""
+import collections, csv, io, json, os, re, sys, zipfile
+from concurrent.futures import ProcessPoolExecutor
+
+ZIP, SRC = sys.argv[1], sys.argv[2]
+dec = lambda v: len(repr(v).split('.')[1]) if isinstance(v, float) and '.' in repr(v) else 0
+# A NASA POWER cell's own centre (half a degree by five eighths) is the model's grid and no record's place: it may stand.
+grid = lambda la, lo: (la * 2) % 1 == 0 and (lo * 1.6) % 1 == 0
+PAIR = re.compile(r'(-?\d{1,2}\.\d{2,})\s*[°NS]*\s*,\s*(-?\d{1,3}\.\d{2,})')
+
+def listed(d):
+    c = d.get('cites') or {}
+    return c.get('status') == 'ok' and bool({'I', 'II'} & {c.get('appendix'), *[i.get('appendix') for i in c.get('infra') or []]})
+
+def fine(o, path=''):
+    """Every fine position in a value: a lat with a lon, an array that opens with two such numbers, or a pair in words."""
+    if isinstance(o, dict):
+        for a, b in (('lat', 'lon'), ('latitude', 'longitude'), ('lat', 'lng')):
+            la, lo = o.get(a), o.get(b)
+            if isinstance(la, (int, float)) and isinstance(lo, (int, float)) and max(dec(la), dec(lo)) > 1 and not grid(la, lo): yield path, la, lo
+        for k, v in o.items(): yield from fine(v, f'{path}.{k}' if path else k)
+    elif isinstance(o, list):
+        if len(o) >= 2 and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in o[:2]) and re.search(r'open|edge|point|span|spots?$|cells?$', path) and max(dec(o[0]), dec(o[1])) > 1 and not grid(*o[:2]): yield path, o[0], o[1]
+        for v in o:
+            if isinstance(v, (dict, list, str)): yield from fine(v, path + '[]')
+    elif isinstance(o, str):
+        for m in PAIR.finditer(o):
+            la, lo = float(m[1]), float(m[2])
+            if not grid(la, lo): yield path + ' (words)', la, lo
+
+def one(names):
+    z = zipfile.ZipFile(ZIP); n = collections.Counter(); where = collections.Counter(); raw = {}
+    for name in names:
+        out = json.loads(z.read(name)); n['species'] += 1
+        n['photographs with words of place'] += sum(p.get('place') is not None for p in out.get('photos') or [])
+        d = json.load(open(os.path.join(SRC, out['key'] + '.json'), encoding='utf8'))
+        if not listed(d): continue
+        n['listed'] += 1
+        before = {(a, b) for _, a, b in fine(d)}; n['stored positions finer than 0.1'] += len(before)
+        # Each number of a stored fine position, as text, looked for anywhere in the file given out.
+        text = z.read(name).decode('utf8'); f = {repr(x) for p in before for x in p if dec(x) > 2}
+        n['numbers of them found as text'] += sum(1 for x in f if re.search(rf'(?<![\d.]){re.escape(x)}(?!\d)', text))
+        for p, _, _ in fine(out): where[p] += 1
+        raw[out['key']] = (before, (out.get('name') or {}).get('scientific'))
+    return n, where, raw
+
+if __name__ == '__main__':
+    z = zipfile.ZipFile(ZIP); names = [n for n in z.namelist() if n.startswith('species/')]; W = 5
+    n = collections.Counter(); where = collections.Counter(); raw = {}
+    with ProcessPoolExecutor(W) as ex:
+        for a, b, c in ex.map(one, [names[i::40] for i in range(40)]): n += a; where += b; raw.update(c)
+    print(dict(n)); print('finer than 0.1 in the species files, by field:', dict(where) or 'none')
+    bad = sum(where.values()) + n['photographs with words of place'] + n['numbers of them found as text']
+    rows = list(csv.DictReader(io.StringIO(z.read('species.csv').decode('utf-8-sig')))); m = 0
+    for r in rows:
+        if r['key'] in raw and any(len(r[c].split('.')[1]) > 1 for c in ('marker_lat', 'marker_lon') if '.' in r[c]): m += 1
+    print('species.csv:', len(rows), 'rows,', m, 'listed with a fine marker'); bad += m
+    for f in sorted(x for x in z.namelist() if not x.startswith('species/')):
+        t = z.read(f).decode('utf8'); pairs = {(float(a), float(b)) for a, b in PAIR.findall(t)}; allraw = set().union(*[v[0] for v in raw.values()]) if raw else set()
+        h = len(pairs & allraw); bad += h; print(f'{f}: {len(t):,} characters, {h} stored fine positions')
+    print('PASS' if not bad and n['listed'] else f'FAIL: {bad}'); sys.exit(1 if bad or not n['listed'] else 0)

@@ -20,7 +20,8 @@ and on 59% of 1,923 pages drawn at random they differ by more than 3 °C. The pa
 - **A sheet's title** (`src/lib/ui/kit/Sheet.svelte`) stays over what scrolls under it; found in this round's own pictures, and on the live site.
 - **The built pages far from their middle** choose their spot afresh once by the rule above (`--spot-afresh` with `--keys`) where the figure is outside the span or more than 2 °C from the
   middle, and every weather cell is read, and another typical place is nearer the middle by half a
-  degree: some 7,500 of 49,970 before the last weather cells were in (the owner's D205 and D206, the reviewer's replies 89 and 90).
+  degree: some 7,500 of 49,970 before the last weather cells were in (the owner's D205 and D206, the reviewer's replies 89 and 90). That move is data, not code: it goes up after the owner
+  has read its counts, and /changes says it then.
 - **The line under the six cards** gives no count for height: every page with a climate now has one, so it is the count already given.
 
 Tests: r374a (unit), r374b (browser).
